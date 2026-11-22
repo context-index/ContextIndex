@@ -45,7 +45,7 @@ public static class OAuthEndpoints
         app.MapPost("/connect/register", RegisterAsync).AllowAnonymous().RequireRateLimiting("auth").DisableAntiforgery().ExcludeFromDescription();
 
         var admin = app.MapGroup("/api/v1/admin/oauth-clients").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>()
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithTags("Administration").WithProblemResponses();
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting("api").WithTags("Administration").WithProblemResponses();
         admin.MapGet("", async (HttpContext http, OAuthClientService clients) =>
             Results.Ok(await clients.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted))).WithSummary("Registered OAuth clients.").Produces<IReadOnlyList<OAuthClientSummary>>();
         admin.MapGet("/{clientId}", async (HttpContext http, OAuthClientService clients, string clientId) =>

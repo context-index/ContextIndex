@@ -4449,4 +4449,53 @@
   <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>Η GPU «{0}» δεν εντοπίζεται σε αυτόν τον διακομιστή: επιλέξτε Αυτόματα, Μόνο CPU ή μια GPU που εντοπίστηκε.</value></data>
   <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>Η GPU «{0}» δεν μπορεί να εκτελέσει μοντέλα ({1}): επιλέξτε άλλη συσκευή.</value></data>
   <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>Ενσωματωμένη GPU: πολύ λίγη ελεύθερη μνήμη συστήματος (χρησιμοποιεί τη μνήμη του συστήματος· όριο είναι η ελεύθερη μνήμη συστήματος, όχι η μνήμη που βλέπει η GPU).</value></data>
+  <data name="DbConnUsage" xml:space="preserve"><value>Συνδέσεις</value></data>
+  <data name="DbConnUsageHint" xml:space="preserve"><value>Δεξαμενές συνδέσεων αυτής της διεργασίας, οι συνδέσεις σε χρήση και τα όρια του διακομιστή. Κωδικοί πρόσβασης και συμβολοσειρές σύνδεσης δεν εμφανίζονται ποτέ.</value></data>
+  <data name="DbConnSqliteTitle" xml:space="preserve"><value>Βάση διαχείρισης SQLite</value></data>
+  <data name="DbConnJournalMode" xml:space="preserve"><value>Λειτουργία ημερολογίου</value></data>
+  <data name="DbConnBusyTimeout" xml:space="preserve"><value>Χρονικό όριο κλειδώματος</value></data>
+  <data name="DbConnCommandTimeout" xml:space="preserve"><value>Χρονικό όριο εντολής</value></data>
+  <data name="DbConnSqliteProjects" xml:space="preserve"><value>Βάσεις έργων SQLite</value></data>
+  <data name="DbConnSqliteHint" xml:space="preserve"><value>Η SQLite δεν έχει όριο συνδέσεων διακομιστή. Σε λειτουργία WAL οι αναζητήσεις συνεχίζουν να διαβάζουν ενώ η ευρετηρίαση γράφει· μια κλειδωμένη βάση δοκιμάζεται ξανά μέχρι να λήξουν τα χρονικά όρια.</value></data>
+  <data name="DbConnNoPostgres" xml:space="preserve"><value>Δεν χρησιμοποιείται διακομιστής PostgreSQL: η βάση διαχείρισης και οι βάσεις έργων είναι αρχεία SQLite.</value></data>
+  <data name="DbConnProcesses" xml:space="preserve"><value>Διεργασίες ContextIndex</value></data>
+  <data name="DbConnProcessesHint" xml:space="preserve"><value>Web hosts, εντολές CLI και διακομιστές MCP stdio που συνδέονται ταυτόχρονα. Κάθε διεργασία έχει δικές της δεξαμενές· οι εργασίες παρασκηνίου της τις μοιράζονται.</value></data>
+  <data name="DbConnServerTitle" xml:space="preserve"><value>Διακομιστής PostgreSQL {0}</value></data>
+  <data name="DbConnServerUnavailable" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση των στατιστικών συνδέσεων του διακομιστή. Οι λεπτομέρειες βρίσκονται στο αρχείο καταγραφής του διακομιστή.</value></data>
+  <data name="DbConnBudgetExceeded" xml:space="preserve"><value>Ο διακομιστής μπορεί να ξεμείνει από συνδέσεις</value></data>
+  <data name="DbConnBudgetExceededText" xml:space="preserve"><value>Στη χειρότερη περίπτωση {0} διεργασίες χρειάζονται {1} συνδέσεις, αλλά ο διακομιστής δέχεται μόνο {2} (max_connections μείον τις δεσμευμένες συνδέσεις). Οι νέες συνδέσεις τότε αποτυγχάνουν με «too many clients».</value></data>
+  <data name="DbConnFixManagementPool" xml:space="preserve"><value>Μειώστε το Maximum Pool Size στη συμβολοσειρά σύνδεσης της βάσης διαχείρισης (για παράδειγμα Maximum Pool Size=20).</value></data>
+  <data name="DbConnFixProjectPools" xml:space="preserve"><value>Μειώστε το ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (τώρα {0}) ή το ContextIndex:Storage:PostgresMaxOpenDatabases (τώρα {1}).</value></data>
+  <data name="DbConnFixServer" xml:space="preserve"><value>Αυξήστε το max_connections στον διακομιστή (τώρα {0}) ή βάλτε μπροστά του έναν pooler συνδέσεων όπως το PgBouncer.</value></data>
+  <data name="DbConnFixProcesses" xml:space="preserve"><value>Εκτελέστε λιγότερες διεργασίες ContextIndex ταυτόχρονα σε αυτόν τον διακομιστή.</value></data>
+  <data name="DbConnBudgetOk" xml:space="preserve"><value>Χειρότερη περίπτωση {0} συνδέσεις για {1} διεργασίες· ο διακομιστής δέχεται {2}.</value></data>
+  <data name="DbConnNearLimit" xml:space="preserve"><value>{0} από τις {1} διαθέσιμες συνδέσεις του διακομιστή χρησιμοποιούνται αυτή τη στιγμή.</value></data>
+  <data name="DbConnMaxConnections" xml:space="preserve"><value>Μέγιστες συνδέσεις</value></data>
+  <data name="DbConnReserved" xml:space="preserve"><value>Δεσμευμένες συνδέσεις</value></data>
+  <data name="DbConnAvailable" xml:space="preserve"><value>Διαθέσιμες συνδέσεις</value></data>
+  <data name="DbConnServerNow" xml:space="preserve"><value>Σε χρήση στον διακομιστή</value></data>
+  <data name="DbConnContextIndexNow" xml:space="preserve"><value>{0} από αυτές από το ContextIndex</value></data>
+  <data name="DbConnWorstCase" xml:space="preserve"><value>Χειρότερη περίπτωση ανά διεργασία</value></data>
+  <data name="DbConnPools" xml:space="preserve"><value>Δεξαμενές συνδέσεων</value></data>
+  <data name="DbConnPool" xml:space="preserve"><value>Δεξαμενή</value></data>
+  <data name="DbConnPoolCount" xml:space="preserve"><value>Δεξαμενές</value></data>
+  <data name="DbConnPoolSize" xml:space="preserve"><value>Μέγεθος δεξαμενής (ελάχ.–μέγ.)</value></data>
+  <data name="DbConnTimeouts" xml:space="preserve"><value>Χρονικά όρια (σύνδεση / εντολή)</value></data>
+  <data name="DbConnIdleLifetime" xml:space="preserve"><value>Διάρκεια αδράνειας</value></data>
+  <data name="DbConnMultiplexing" xml:space="preserve"><value>Πολυπλεξία</value></data>
+  <data name="DbConnApplicationName" xml:space="preserve"><value>Όνομα εφαρμογής</value></data>
+  <data name="DbConnInUseIdle" xml:space="preserve"><value>Σε χρήση / αδρανείς</value></data>
+  <data name="DbConnActivity" xml:space="preserve"><value>Συνεδρίες διακομιστή</value></data>
+  <data name="DbConnActivityHint" xml:space="preserve"><value>Συνεδρίες των βάσεων του ContextIndex ανά εφαρμογή και κατάσταση, από όλες τις διεργασίες (pg_stat_activity).</value></data>
+  <data name="DbConnStatesHidden" xml:space="preserve"><value>Αυτός ο ρόλος δεν βλέπει την κατάσταση των συνεδριών άλλων ρόλων. Παραχωρήστε του το pg_read_all_stats για να τη δει.</value></data>
+  <data name="DbConnState" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="DbConnSessions" xml:space="preserve"><value>Συνεδρίες</value></data>
+  <data name="DbConnStateUnknown" xml:space="preserve"><value>άγνωστη</value></data>
+  <data name="DbConnNoSessions" xml:space="preserve"><value>Καμία συνεδρία.</value></data>
+  <data name="DbConnSeconds" xml:space="preserve"><value>{0} δευτ.</value></data>
+  <data name="DbConnMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="DbPoolManagement" xml:space="preserve"><value>Βάση διαχείρισης</value></data>
+  <data name="DbPoolShared" xml:space="preserve"><value>Κοινόχρηστοι πίνακες γνώσης</value></data>
+  <data name="DbPoolProjects" xml:space="preserve"><value>Βάσεις έργων</value></data>
+  <data name="DbPoolSchemaOwner" xml:space="preserve"><value>Κάτοχος σχήματος (μόνο DDL)</value></data>
 </root>

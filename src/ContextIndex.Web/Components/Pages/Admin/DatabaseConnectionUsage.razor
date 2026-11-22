@@ -1,0 +1,195 @@
+@using System.Globalization
+@using ContextIndex.Infrastructure.Storage
+@inject IStringLocalizer<SharedResource> L
+@* Administration → Database connections: pools of this process, connections in use, the server's limits and the
+   worst-case budget (PostgreSQL); file, journal mode and timeouts (SQLite). Never shows passwords or connection strings. *@
+<Section Title="@L["DbConnUsage"]" Description="@L["DbConnUsageHint"]" data-testid="connection-usage">
+    <Actions>
+        <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Refresh" OnClick="OnRefresh" Loading="Loading" data-testid="connection-usage-refresh">@L["Refresh"]</Button>
+    </Actions>
+    <ChildContent>
+        @if (Report is null)
+        {
+            <Skeleton Lines="4" />
+        }
+        else
+        {
+            @if (Report.Sqlite is { } sqlite)
+            {
+                <div class="ci-stack ci-stack-sm" data-testid="sqlite-connections">
+                    <h3 class="ci-conn-title">@L["DbConnSqliteTitle"]</h3>
+                    <dl class="ci-facts">
+                        <div><dt>@L["File"]</dt><dd class="ci-mono ci-small" dir="ltr">@(sqlite.File ?? "–")</dd></div>
+                        <div><dt>@L["Size"]</dt><dd>@(sqlite.SizeBytes is { } size ? Ui.Bytes(size) : "–")</dd></div>
+                        <div>
+                            <dt>@L["DbConnJournalMode"]</dt>
+                            <dd data-testid="sqlite-journal-mode">
+                                <Badge Tone="@(IsWal(sqlite) ? Tone.Success : Tone.Warning)">@(sqlite.JournalMode?.ToUpperInvariant() ?? "–")</Badge>
+                            </dd>
+                        </div>
+                        <div><dt>@L["DbConnBusyTimeout"]</dt><dd>@(sqlite.BusyTimeoutMilliseconds is { } busy ? Milliseconds(busy) : "–")</dd></div>
+                        <div><dt>@L["DbConnCommandTimeout"]</dt><dd>@Seconds(sqlite.CommandTimeoutSeconds)</dd></div>
+                        <div><dt>@L["DbConnSqliteProjects"]</dt><dd>@Number(sqlite.ProjectDatabases) <span class="ci-mono ci-small ci-text-2 ci-conn-block" dir="ltr">@sqlite.ProjectDirectory</span></dd></div>
+                    </dl>
+                    <p class="ci-help ci-m0">@L["DbConnSqliteHint"]</p>
+                </div>
+            }
+            @if (Report.Servers.Count == 0)
+            {
+                @if (Report.Sqlite is not null)
+                {
+                    <p class="ci-help ci-m0" data-testid="no-postgres">@L["DbConnNoPostgres"]</p>
+                }
+            }
+            else
+            {
+                <div class="ci-conn-processes">
+                    <NumberField TValue="int" Value="Processes" ValueChanged="ProcessesChangedAsync" Label="@L["DbConnProcesses"]" HelperText="@L["DbConnProcessesHint"]"
+                                 Min="1" Max="1000" Id="connection-processes" />
+                </div>
+                @foreach (var server in Report.Servers)
+                {
+                    var budget = server.Assess(Processes);
+                    <div class="ci-stack ci-conn-server" @key="server.Server" data-testid="pg-server" data-server="@server.Server">
+                        <h3 class="ci-conn-title">@L["DbConnServerTitle", server.Server] @if (server.Facts?.Version is { } version) {<span class="ci-text-2 ci-small"> · PostgreSQL @version</span>}</h3>
+                        @if (server.Error is not null)
+                        {
+                            <Callout Tone="Tone.Error" Dense="true">@L["DbConnServerUnavailable"]</Callout>
+                        }
+                        @if (budget.CanExceed)
+                        {
+                            <Callout Tone="Tone.Warning" Title="@L["DbConnBudgetExceeded"]" data-testid="budget-warning" Live="true">
+                                <p class="ci-m0">@L["DbConnBudgetExceededText", Number(budget.Processes), Number(budget.WorstCase), Number(budget.Available ?? 0)]</p>
+                                <ul class="ci-conn-fixes">
+                                    @if (server.Pools.Any(p => p.Kind is ConnectionPoolKinds.Management or ConnectionPoolKinds.SharedKnowledge))
+                                    {
+                                        <li>@L["DbConnFixManagementPool"]</li>
+                                    }
+                                    @if (server.Pools.Any(p => p.Kind == ConnectionPoolKinds.ProjectDatabases))
+                                    {
+                                        <li>@L["DbConnFixProjectPools", Number(Report.PostgresMaxPoolSizePerDatabase), Number(Report.PostgresMaxOpenDatabases)]</li>
+                                    }
+                                    <li>@L["DbConnFixServer", Number(server.Facts?.MaxConnections ?? 0)]</li>
+                                    @if (budget.Processes > 1)
+                                    {
+                                        <li>@L["DbConnFixProcesses"]</li>
+                                    }
+                                </ul>
+                            </Callout>
+                        }
+                        else if (budget.Available is not null)
+                        {
+                            <Callout Tone="Tone.Success" Dense="true" data-testid="budget-ok">@L["DbConnBudgetOk", Number(budget.WorstCase), Number(budget.Processes), Number(budget.Available.Value)]</Callout>
+                        }
+                        @if (server.Facts is { } facts && server.Available is { } available && available > 0 && facts.ClientConnections * 5 >= available * 4)
+                        {
+                            <Callout Tone="Tone.Warning" Dense="true" data-testid="near-limit">@L["DbConnNearLimit", Number(facts.ClientConnections), Number(available)]</Callout>
+                        }
+                        @if (server.Facts is { } serverFacts)
+                        {
+                            <div class="ci-grid ci-kpis" style="--ci-min:150px;--ci-gap:12px">
+                                <StatTile Label="@L["DbConnMaxConnections"]" Value="@Number(serverFacts.MaxConnections)" Hint="max_connections" data-testid="max-connections" />
+                                <StatTile Label="@L["DbConnReserved"]" Value="@Number(serverFacts.SuperuserReservedConnections + serverFacts.ReservedConnections)"
+                                          Hint="@ReservedHint(serverFacts)" data-testid="reserved-connections" />
+                                <StatTile Label="@L["DbConnAvailable"]" Value="@Number(server.Available ?? 0)" data-testid="available-connections" />
+                                <StatTile Label="@L["DbConnServerNow"]" Value="@Number(serverFacts.ClientConnections)" Hint="@L["DbConnContextIndexNow", Number(server.ContextIndexConnections ?? 0)]"
+                                          data-testid="server-connections" />
+                                <StatTile Label="@L["DbConnWorstCase"]" Value="@Number(server.WorstCasePerProcess)" data-testid="worst-case" />
+                            </div>
+                        }
+                        <DataTable Items="server.Pools" Caption="@L["DbConnPools"]" MinWidth="760px" Paginate="false" Dense="true" Key="p => p.Kind" TestId="connection-pools">
+                            <HeaderContent>
+                                <th scope="col">@L["DbConnPool"]</th>
+                                <th scope="col" class="ci-num">@L["DbConnPoolCount"]</th>
+                                <th scope="col" class="ci-num">@L["DbConnPoolSize"]</th>
+                                <th scope="col">@L["DbConnTimeouts"]</th>
+                                <th scope="col">@L["DbConnIdleLifetime"]</th>
+                                <th scope="col">@L["DbConnMultiplexing"]</th>
+                                <th scope="col">@L["DbConnApplicationName"]</th>
+                                <th scope="col" class="ci-num">@L["DbConnInUseIdle"]</th>
+                                <th scope="col" class="ci-num">@L["DbConnWorstCase"]</th>
+                            </HeaderContent>
+                            <RowTemplate>
+                                <td data-pool="@context.Kind">
+                                    <span>@PoolLabel(context.Kind)</span>
+                                    @if (context.Database is { } name)
+                                    {
+                                        <span class="ci-mono ci-small ci-text-2 ci-conn-block" dir="ltr">@name</span>
+                                    }
+                                </td>
+                                <td class="ci-num">@Number(context.Pools)</td>
+                                <td class="ci-num" dir="ltr">@(context.Settings.Pooling ? $"{Number(context.Settings.MinPoolSize)}–{Number(context.Settings.MaxPoolSize)}" : L["Disabled"].Value)</td>
+                                <td class="ci-nowrap">@Seconds(context.Settings.ConnectionTimeoutSeconds) / @Seconds(context.Settings.CommandTimeoutSeconds)</td>
+                                <td class="ci-nowrap">@Seconds(context.Settings.ConnectionIdleLifetimeSeconds)</td>
+                                <td>@(context.Settings.Multiplexing ? L["Enabled"] : L["Disabled"])</td>
+                                <td class="ci-mono ci-small" dir="ltr">@(context.Settings.ApplicationName ?? "–")</td>
+                                <td class="ci-num">@(context.InUse is { } inUse ? $"{Number(inUse)} / {Number(context.Idle ?? 0)}" : "–")</td>
+                                <td class="ci-num">@Number(context.WorstCase)</td>
+                            </RowTemplate>
+                        </DataTable>
+                        @if (server.Facts is { } activityFacts)
+                        {
+                            <h4 class="ci-conn-subtitle">@L["DbConnActivity"]</h4>
+                            <p class="ci-help ci-m0">@L["DbConnActivityHint"]</p>
+                            @if (server.StatesHidden)
+                            {
+                                <Callout Tone="Tone.Info" Dense="true" data-testid="states-hidden">@L["DbConnStatesHidden"]</Callout>
+                            }
+                            <DataTable Items="activityFacts.Activity" Caption="@L["DbConnActivity"]" MinWidth="520px" Dense="true" PageSize="10" TestId="connection-activity"
+                                       Key="@(a => a.Database + "|" + a.ApplicationName + "|" + a.State)">
+                                <HeaderContent>
+                                    <th scope="col">@L["Database"]</th>
+                                    <th scope="col">@L["DbConnApplicationName"]</th>
+                                    <th scope="col">@L["DbConnState"]</th>
+                                    <th scope="col" class="ci-num">@L["DbConnSessions"]</th>
+                                </HeaderContent>
+                                <RowTemplate>
+                                    <td class="ci-mono ci-small ci-break" dir="ltr">@context.Database</td>
+                                    <td class="ci-mono ci-small" dir="ltr">@(string.IsNullOrEmpty(context.ApplicationName) ? "–" : context.ApplicationName)</td>
+                                    <td>@(context.State == PostgresActivityStates.Unknown ? L["DbConnStateUnknown"].Value : context.State)</td>
+                                    <td class="ci-num">@Number(context.Connections)</td>
+                                </RowTemplate>
+                                <EmptyContent><span class="ci-muted">@L["DbConnNoSessions"]</span></EmptyContent>
+                            </DataTable>
+                        }
+                    </div>
+                }
+            }
+        }
+    </ChildContent>
+</Section>
+
+@code {
+    [Parameter] public DatabaseConnectionsReport? Report { get; set; }
+    [Parameter] public int Processes { get; set; } = 2;
+    [Parameter] public EventCallback<int> ProcessesChanged { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public EventCallback OnRefresh { get; set; }
+
+    private async Task ProcessesChangedAsync(int value)
+    {
+        Processes = Math.Clamp(value, 1, 1000);
+        await ProcessesChanged.InvokeAsync(Processes);
+    }
+
+    private static bool IsWal(SqliteDatabaseView sqlite) => string.Equals(sqlite.JournalMode, "wal", StringComparison.OrdinalIgnoreCase);
+
+    private static string Number(int value) => value.ToString("N0", CultureInfo.CurrentCulture);
+
+    private string Seconds(int value) => L["DbConnSeconds", Number(value)];
+
+    private string Milliseconds(int value) => L["DbConnMilliseconds", Number(value)];
+
+    private static string ReservedHint(PostgresServerFacts facts) => facts.ReservedConnections > 0
+        ? $"superuser_reserved_connections {facts.SuperuserReservedConnections} + reserved_connections {facts.ReservedConnections}"
+        : "superuser_reserved_connections";
+
+    private string PoolLabel(string kind) => kind switch
+    {
+        ConnectionPoolKinds.Management => L["DbPoolManagement"],
+        ConnectionPoolKinds.SharedKnowledge => L["DbPoolShared"],
+        ConnectionPoolKinds.ProjectDatabases => L["DbPoolProjects"],
+        ConnectionPoolKinds.SchemaOwner => L["DbPoolSchemaOwner"],
+        _ => kind,
+    };
+}
