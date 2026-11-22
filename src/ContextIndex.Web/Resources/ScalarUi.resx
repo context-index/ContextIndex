@@ -1,0 +1,575 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- English UI text of Scalar (Scalar.AspNetCore 3.1.1, keys are its localization paths). Only languages without a built-in Scalar locale have a translation file (it, tr, el); see ApiReferenceLocalization. -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="actions.copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="actions.copyAsMarkdown" xml:space="preserve"><value>Copy as Markdown</value></data>
+  <data name="actions.copyEndpointUrl" xml:space="preserve"><value>Copy endpoint URL</value></data>
+  <data name="actions.copyLink" xml:space="preserve"><value>Copy link</value></data>
+  <data name="actions.copyLinkTo" xml:space="preserve"><value>Copy link to {name}</value></data>
+  <data name="actions.copyMarkdownFailed" xml:space="preserve"><value>Failed to copy Markdown</value></data>
+  <data name="actions.copyToClipboard" xml:space="preserve"><value>Copy link to clipboard</value></data>
+  <data name="actions.showMore" xml:space="preserve"><value>Show More</value></data>
+  <data name="agent.askAi" xml:space="preserve"><value>Ask AI</value></data>
+  <data name="agent.askAiAgent" xml:space="preserve"><value>Ask AI Agent</value></data>
+  <data name="agent.close" xml:space="preserve"><value>Close Client</value></data>
+  <data name="apiClient.addressBar.browserUrlRequired" xml:space="preserve"><value>Enter a valid HTTP or HTTPS URL to open in the browser.</value></data>
+  <data name="apiClient.addressBar.copyUrl" xml:space="preserve"><value>Copy URL</value></data>
+  <data name="apiClient.addressBar.desktopBrowserUrlRequired" xml:space="preserve"><value>The desktop app can only open HTTPS URLs or local HTTP servers in the browser.</value></data>
+  <data name="apiClient.addressBar.duplicateRequest" xml:space="preserve"><value>A {method} request to {path} already exists in this document</value></data>
+  <data name="apiClient.addressBar.openInBrowser" xml:space="preserve"><value>Open in browser</value></data>
+  <data name="apiClient.addressBar.openInBrowserHint" xml:space="preserve"><value>Open in a new tab using browser cookies, without custom headers or a request body. Query credentials may be saved in browser history.</value></data>
+  <data name="apiClient.addressBar.path" xml:space="preserve"><value>Path</value></data>
+  <data name="apiClient.addressBar.send" xml:space="preserve"><value>Send</value></data>
+  <data name="apiClient.addressBar.sendRequest" xml:space="preserve"><value>Send {method} request to {url}</value></data>
+  <data name="apiClient.addressBar.urlPlaceholder" xml:space="preserve"><value>Enter a URL</value></data>
+  <data name="apiClient.addressBar.webhookUrlPlaceholder" xml:space="preserve"><value>Enter the full webhook URL, e.g. https://example.com/hook</value></data>
+  <data name="apiClient.addressBarHistory.requestHistory" xml:space="preserve"><value>Request History</value></data>
+  <data name="apiClient.authOptions.apiKeyCookie" xml:space="preserve"><value>API Key in Cookies</value></data>
+  <data name="apiClient.authOptions.apiKeyHeader" xml:space="preserve"><value>API Key in Headers</value></data>
+  <data name="apiClient.authOptions.apiKeyQuery" xml:space="preserve"><value>API Key in Query Params</value></data>
+  <data name="apiClient.authOptions.httpBasic" xml:space="preserve"><value>HTTP Basic</value></data>
+  <data name="apiClient.authOptions.httpBearer" xml:space="preserve"><value>HTTP Bearer</value></data>
+  <data name="apiClient.authOptions.oauth2AuthorizationFlow" xml:space="preserve"><value>Oauth2 Authorization Code</value></data>
+  <data name="apiClient.authOptions.oauth2ClientCredentials" xml:space="preserve"><value>Oauth2 Client Credentials</value></data>
+  <data name="apiClient.authOptions.oauth2DeviceAuthorization" xml:space="preserve"><value>OAuth2 Device Authorization</value></data>
+  <data name="apiClient.authOptions.oauth2Implicit" xml:space="preserve"><value>Oauth2 Implicit Flow</value></data>
+  <data name="apiClient.authOptions.oauth2Password" xml:space="preserve"><value>Oauth2 Password Flow</value></data>
+  <data name="apiClient.authSelector.addGroup" xml:space="preserve"><value>Add new authentication</value></data>
+  <data name="apiClient.authSelector.availableGroup" xml:space="preserve"><value>Available authentication</value></data>
+  <data name="apiClient.authSelector.deleteScheme" xml:space="preserve"><value>Delete {name}</value></data>
+  <data name="apiClient.authSelector.multipleTypes" xml:space="preserve"><value>Multiple Auth Types Selected</value></data>
+  <data name="apiClient.authSelector.optional" xml:space="preserve"><value>Optional</value></data>
+  <data name="apiClient.authSelector.required" xml:space="preserve"><value>Required</value></data>
+  <data name="apiClient.authSelector.requiredGroup" xml:space="preserve"><value>Required authentication</value></data>
+  <data name="apiClient.authSelector.selectType" xml:space="preserve"><value>Select Auth Type</value></data>
+  <data name="apiClient.authSelector.selectedType" xml:space="preserve"><value>Selected Auth Type: {type}</value></data>
+  <data name="apiClient.codeInput.exitHint" xml:space="preserve"><value>Press {escape} then {tab} to exit</value></data>
+  <data name="apiClient.codeInput.required" xml:space="preserve"><value>Required</value></data>
+  <data name="apiClient.codeInputLite.required" xml:space="preserve"><value>Required</value></data>
+  <data name="apiClient.collapsibleSection.collapsed" xml:space="preserve"><value>(Collapsed)</value></data>
+  <data name="apiClient.collapsibleSection.item" xml:space="preserve"><value>Item</value></data>
+  <data name="apiClient.collapsibleSection.items" xml:space="preserve"><value>Items</value></data>
+  <data name="apiClient.commandActionForm.continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="apiClient.confirmationForm.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="apiClient.confirmationForm.save" xml:space="preserve"><value>Save</value></data>
+  <data name="apiClient.dataTableCheckbox.toggle" xml:space="preserve"><value>Toggle</value></data>
+  <data name="apiClient.dataTableInput.clearValue" xml:space="preserve"><value>Clear Value</value></data>
+  <data name="apiClient.dataTableInput.hidePassword" xml:space="preserve"><value>Hide Password</value></data>
+  <data name="apiClient.dataTableInput.resetValue" xml:space="preserve"><value>Reset to default</value></data>
+  <data name="apiClient.dataTableInput.showPassword" xml:space="preserve"><value>Show Password</value></data>
+  <data name="apiClient.dataTableInputSelect.addValue" xml:space="preserve"><value>Add value</value></data>
+  <data name="apiClient.dataTableInputSelect.value" xml:space="preserve"><value>Value</value></data>
+  <data name="apiClient.datePicker.calendar" xml:space="preserve"><value>Calendar</value></data>
+  <data name="apiClient.datePicker.currentTimestamp" xml:space="preserve"><value>Current timestamp</value></data>
+  <data name="apiClient.datePicker.done" xml:space="preserve"><value>Done</value></data>
+  <data name="apiClient.datePicker.hour" xml:space="preserve"><value>Hour</value></data>
+  <data name="apiClient.datePicker.insertVariable" xml:space="preserve"><value>Insert a variable</value></data>
+  <data name="apiClient.datePicker.minute" xml:space="preserve"><value>Minute</value></data>
+  <data name="apiClient.datePicker.nextMonth" xml:space="preserve"><value>Next month</value></data>
+  <data name="apiClient.datePicker.now" xml:space="preserve"><value>Now</value></data>
+  <data name="apiClient.datePicker.pickDate" xml:space="preserve"><value>Pick a date</value></data>
+  <data name="apiClient.datePicker.pickDateFor" xml:space="preserve"><value>Pick a date for {name}</value></data>
+  <data name="apiClient.datePicker.pickTime" xml:space="preserve"><value>Pick a time</value></data>
+  <data name="apiClient.datePicker.pickTimeFor" xml:space="preserve"><value>Pick a time for {name}</value></data>
+  <data name="apiClient.datePicker.previousMonth" xml:space="preserve"><value>Previous month</value></data>
+  <data name="apiClient.datePicker.randomFutureDate" xml:space="preserve"><value>Random future date</value></data>
+  <data name="apiClient.datePicker.randomPastDate" xml:space="preserve"><value>Random past date</value></data>
+  <data name="apiClient.datePicker.randomRecentDate" xml:space="preserve"><value>Random recent date</value></data>
+  <data name="apiClient.datePicker.second" xml:space="preserve"><value>Second</value></data>
+  <data name="apiClient.datePicker.time" xml:space="preserve"><value>Time</value></data>
+  <data name="apiClient.datePicker.today" xml:space="preserve"><value>Today</value></data>
+  <data name="apiClient.deleteModal.delete" xml:space="preserve"><value>Delete {name}</value></data>
+  <data name="apiClient.deleteRequestAuthModal.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="apiClient.deleteRequestAuthModal.confirmation" xml:space="preserve"><value>This cannot be undone. You're about to delete the {name} security scheme from the collection.</value></data>
+  <data name="apiClient.deleteRequestAuthModal.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="apiClient.deleteRequestAuthModal.deleteSecurityScheme" xml:space="preserve"><value>Delete Security Scheme</value></data>
+  <data name="apiClient.deleteSidebarListElement.delete" xml:space="preserve"><value>Delete {name}</value></data>
+  <data name="apiClient.documentSearchModal.documentSearch" xml:space="preserve"><value>Document Search</value></data>
+  <data name="apiClient.documentSearchModal.documentSearchResults" xml:space="preserve"><value>Document Search Results</value></data>
+  <data name="apiClient.documentSearchModal.keyboardInstructions" xml:space="preserve"><value>Press up arrow / down arrow to navigate, enter to select, type to filter results</value></data>
+  <data name="apiClient.documentSearchModal.navigate" xml:space="preserve"><value>↑↓ Navigate</value></data>
+  <data name="apiClient.documentSearchModal.select" xml:space="preserve"><value>⏎ Select</value></data>
+  <data name="apiClient.environment.active" xml:space="preserve"><value>Active</value></data>
+  <data name="apiClient.environment.deleteEnvironment" xml:space="preserve"><value>Delete Environment</value></data>
+  <data name="apiClient.environment.editEnvironment" xml:space="preserve"><value>Edit Environment</value></data>
+  <data name="apiClient.environment.thisIsTheActiveEnvironment" xml:space="preserve"><value>This is the active environment</value></data>
+  <data name="apiClient.environmentCreateModal.add" xml:space="preserve"><value>Add Environment</value></data>
+  <data name="apiClient.environmentCreateModal.environmentName" xml:space="preserve"><value>Environment name</value></data>
+  <data name="apiClient.environmentCreateModal.thisEnvironmentNameIsAlreadyInUse" xml:space="preserve"><value>This environment name is already in use.</value></data>
+  <data name="apiClient.environmentCreateModal.update" xml:space="preserve"><value>Update Environment</value></data>
+  <data name="apiClient.environmentDeleteModal.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="apiClient.environmentDeleteModal.deleteConfirmation" xml:space="preserve"><value>Are you sure you want to delete this environment? This action cannot be undone.</value></data>
+  <data name="apiClient.environmentDeleteModal.deleteEnvironment" xml:space="preserve"><value>Delete Environment</value></data>
+  <data name="apiClient.environmentDeleteModal.title" xml:space="preserve"><value>Delete {name}</value></data>
+  <data name="apiClient.environmentSelector.add" xml:space="preserve"><value>Add Environment</value></data>
+  <data name="apiClient.environmentSelector.current" xml:space="preserve"><value>Current environment: {name}</value></data>
+  <data name="apiClient.environmentSelector.environmentHint" xml:space="preserve"><value>Environments let you manage variables like API keys and base URLs across different contexts.</value></data>
+  <data name="apiClient.environmentSelector.noEnvironment" xml:space="preserve"><value>No Environment</value></data>
+  <data name="apiClient.environmentSelector.notAvailableInThisContext" xml:space="preserve"><value>Not available in this context</value></data>
+  <data name="apiClient.environmentSelector.select" xml:space="preserve"><value>Select Environment</value></data>
+  <data name="apiClient.environmentSelector.unavailable" xml:space="preserve"><value>{name} (Unavailable)</value></data>
+  <data name="apiClient.environmentVariablesDropdown.addVariable" xml:space="preserve"><value>Add Variable</value></data>
+  <data name="apiClient.environmentVariablesDropdown.variableSuggestions" xml:space="preserve"><value>Variable suggestions</value></data>
+  <data name="apiClient.environmentVariablesTable.actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="apiClient.environmentVariablesTable.environmentVariableName" xml:space="preserve"><value>Environment Variable Name</value></data>
+  <data name="apiClient.environmentVariablesTable.environmentVariableValue" xml:space="preserve"><value>Environment Variable Value</value></data>
+  <data name="apiClient.environmentVariablesTable.name" xml:space="preserve"><value>Name</value></data>
+  <data name="apiClient.environmentVariablesTable.value" xml:space="preserve"><value>Value</value></data>
+  <data name="apiClient.environmentsList.addEnvironment" xml:space="preserve"><value>Add Environment</value></data>
+  <data name="apiClient.header.closeClient" xml:space="preserve"><value>Close Client</value></data>
+  <data name="apiClient.header.operationSettings" xml:space="preserve"><value>Operation settings</value></data>
+  <data name="apiClient.headers.headerKey" xml:space="preserve"><value>Header Key</value></data>
+  <data name="apiClient.headers.headerValue" xml:space="preserve"><value>Header Value</value></data>
+  <data name="apiClient.headers.noHeaders" xml:space="preserve"><value>No headers</value></data>
+  <data name="apiClient.modal.noDocumentSelected" xml:space="preserve"><value>No document selected</value></data>
+  <data name="apiClient.modalClientContainer.label" xml:space="preserve"><value>API Client</value></data>
+  <data name="apiClient.oauth2.accessToken" xml:space="preserve"><value>Access Token</value></data>
+  <data name="apiClient.oauth2.authUrl" xml:space="preserve"><value>Auth URL</value></data>
+  <data name="apiClient.oauth2.authorize" xml:space="preserve"><value>Authorize</value></data>
+  <data name="apiClient.oauth2.cancelDeviceAuthorization" xml:space="preserve"><value>Cancel</value></data>
+  <data name="apiClient.oauth2.clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="apiClient.oauth2.clearTokens" xml:space="preserve"><value>Clear tokens</value></data>
+  <data name="apiClient.oauth2.clientID" xml:space="preserve"><value>Client ID</value></data>
+  <data name="apiClient.oauth2.clientSecret" xml:space="preserve"><value>Client Secret</value></data>
+  <data name="apiClient.oauth2.credentialsLocation" xml:space="preserve"><value>Credentials Location</value></data>
+  <data name="apiClient.oauth2.deviceAuthorizationUrl" xml:space="preserve"><value>Device Authorization URL</value></data>
+  <data name="apiClient.oauth2.deviceVerificationPrompt" xml:space="preserve"><value>Open the verification page and enter this code:</value></data>
+  <data name="apiClient.oauth2.failedToRefreshToken" xml:space="preserve"><value>Failed to refresh token</value></data>
+  <data name="apiClient.oauth2.failedToauthorize" xml:space="preserve"><value>Failed to authorize</value></data>
+  <data name="apiClient.oauth2.optionalRedirectUrl" xml:space="preserve"><value>Optional redirect URL</value></data>
+  <data name="apiClient.oauth2.password" xml:space="preserve"><value>Password</value></data>
+  <data name="apiClient.oauth2.redirectUrl" xml:space="preserve"><value>Redirect URL</value></data>
+  <data name="apiClient.oauth2.refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="apiClient.oauth2.refreshUrl" xml:space="preserve"><value>Refresh URL</value></data>
+  <data name="apiClient.oauth2.resetDiscovery" xml:space="preserve"><value>Reset discovery</value></data>
+  <data name="apiClient.oauth2.tokenUrl" xml:space="preserve"><value>Token URL</value></data>
+  <data name="apiClient.oauth2.usePKCE" xml:space="preserve"><value>Use PKCE</value></data>
+  <data name="apiClient.oauth2.username" xml:space="preserve"><value>Username</value></data>
+  <data name="apiClient.oauth2.waitingForAuthorization" xml:space="preserve"><value>Waiting for authorization…</value></data>
+  <data name="apiClient.oauthScopesAddModal.add" xml:space="preserve"><value>Add Scope</value></data>
+  <data name="apiClient.oauthScopesAddModal.description" xml:space="preserve"><value>Description:</value></data>
+  <data name="apiClient.oauthScopesAddModal.duplicate" xml:space="preserve"><value>A scope named "{name}" already exists.</value></data>
+  <data name="apiClient.oauthScopesAddModal.edit" xml:space="preserve"><value>Edit Scope</value></data>
+  <data name="apiClient.oauthScopesAddModal.name" xml:space="preserve"><value>Name:</value></data>
+  <data name="apiClient.oauthScopesAddModal.readUserData" xml:space="preserve"><value>Read user data</value></data>
+  <data name="apiClient.oauthScopesAddModal.required" xml:space="preserve"><value>Scope name is required.</value></data>
+  <data name="apiClient.oauthScopesAddModal.save" xml:space="preserve"><value>Save</value></data>
+  <data name="apiClient.oauthScopesInput.addScope" xml:space="preserve"><value>Add Scope</value></data>
+  <data name="apiClient.oauthScopesInput.deleteScope" xml:space="preserve"><value>Delete {name}</value></data>
+  <data name="apiClient.oauthScopesInput.deselectAll" xml:space="preserve"><value>Deselect All</value></data>
+  <data name="apiClient.oauthScopesInput.editScope" xml:space="preserve"><value>Edit {name}</value></data>
+  <data name="apiClient.oauthScopesInput.noScopesDefined" xml:space="preserve"><value>No Scopes Defined</value></data>
+  <data name="apiClient.oauthScopesInput.selectAll" xml:space="preserve"><value>Select All</value></data>
+  <data name="apiClient.oauthScopesInput.selectScope" xml:space="preserve"><value>Select {name} scope</value></data>
+  <data name="apiClient.oauthScopesInput.selectedScopes" xml:space="preserve"><value>Scopes Selected {count} / {total}</value></data>
+  <data name="apiClient.openApiClientButton.openAPIClient" xml:space="preserve"><value>Open API Client</value></data>
+  <data name="apiClient.openIdConnect.discoveryUrl" xml:space="preserve"><value>Discovery URL</value></data>
+  <data name="apiClient.openIdConnect.failedToFetchConfiguration" xml:space="preserve"><value>Failed to fetch OpenID Connect configuration</value></data>
+  <data name="apiClient.openIdConnect.fetchConfiguration" xml:space="preserve"><value>Fetch Configuration</value></data>
+  <data name="apiClient.operation.selectAnOperationToViewDetails" xml:space="preserve"><value>Select an operation to view details</value></data>
+  <data name="apiClient.operationBlock.forbiddenMethod" xml:space="preserve"><value>The Fetch API cannot send {method} requests.</value></data>
+  <data name="apiClient.operationBlock.pathParametersRequired" xml:space="preserve"><value>Path parameters must have values.</value></data>
+  <data name="apiClient.operationBlock.webhookUrlRequired" xml:space="preserve"><value>Webhook URL required. Enter a destination first.</value></data>
+  <data name="apiClient.pillTooltipHost.computedAtExecution" xml:space="preserve"><value>Computed at request execution</value></data>
+  <data name="apiClient.pillTooltipHost.noValue" xml:space="preserve"><value>No value</value></data>
+  <data name="apiClient.requestAuthDataTable.noauthenticationSelected" xml:space="preserve"><value>No authentication selected</value></data>
+  <data name="apiClient.requestAuthTab.authorize" xml:space="preserve"><value>Authorize</value></data>
+  <data name="apiClient.requestAuthTab.authorizeVia" xml:space="preserve"><value>Authorize via {name}</value></data>
+  <data name="apiClient.requestAuthTab.bearerToken" xml:space="preserve"><value>Bearer Token</value></data>
+  <data name="apiClient.requestAuthTab.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="apiClient.requestAuthTab.configure" xml:space="preserve"><value>Configure {name}</value></data>
+  <data name="apiClient.requestAuthTab.failedToRefresh" xml:space="preserve"><value>Failed to refresh</value></data>
+  <data name="apiClient.requestAuthTab.failedToauthorize" xml:space="preserve"><value>Failed to authorize</value></data>
+  <data name="apiClient.requestAuthTab.getAToken" xml:space="preserve"><value>Get a token</value></data>
+  <data name="apiClient.requestAuthTab.missingType" xml:space="preserve"><value>The security scheme is missing a type, please double check your {type} document or Authentication Configuration</value></data>
+  <data name="apiClient.requestAuthTab.mutualTlsHint" xml:space="preserve"><value>Mutual TLS authenticates with a client certificate presented during the TLS handshake, so there is nothing to enter here.</value></data>
+  <data name="apiClient.requestAuthTab.name" xml:space="preserve"><value>Name</value></data>
+  <data name="apiClient.requestAuthTab.password" xml:space="preserve"><value>Password</value></data>
+  <data name="apiClient.requestAuthTab.refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="apiClient.requestAuthTab.token" xml:space="preserve"><value>Token</value></data>
+  <data name="apiClient.requestAuthTab.unsupportedCredentials" xml:space="preserve"><value>Credentials for this AsyncAPI security scheme are not sent by the browser client.</value></data>
+  <data name="apiClient.requestAuthTab.unsupportedType" xml:space="preserve"><value>The {type} security scheme type is not supported yet.</value></data>
+  <data name="apiClient.requestAuthTab.username" xml:space="preserve"><value>Username</value></data>
+  <data name="apiClient.requestAuthTab.value" xml:space="preserve"><value>Value</value></data>
+  <data name="apiClient.requestBlock.authentication" xml:space="preserve"><value>Authentication</value></data>
+  <data name="apiClient.requestBlock.cookies" xml:space="preserve"><value>Cookies</value></data>
+  <data name="apiClient.requestBlock.headers" xml:space="preserve"><value>Headers</value></data>
+  <data name="apiClient.requestBlock.label" xml:space="preserve"><value>Request: {name}</value></data>
+  <data name="apiClient.requestBlock.queryParameters" xml:space="preserve"><value>Query Parameters</value></data>
+  <data name="apiClient.requestBlock.queryString" xml:space="preserve"><value>Query String</value></data>
+  <data name="apiClient.requestBlock.queryStringDescription" xml:space="preserve"><value>This parameter supplies the entire query string, so additional named parameters cannot be added. Existing named parameters are sent after it; duplicate keys are preserved.</value></data>
+  <data name="apiClient.requestBlock.requestBody" xml:space="preserve"><value>Request Body</value></data>
+  <data name="apiClient.requestBlock.requestName" xml:space="preserve"><value>Request Name</value></data>
+  <data name="apiClient.requestBlock.variables" xml:space="preserve"><value>Variables</value></data>
+  <data name="apiClient.requestBody.addPart" xml:space="preserve"><value>Add part</value></data>
+  <data name="apiClient.requestBody.binaryFile" xml:space="preserve"><value>Binary File</value></data>
+  <data name="apiClient.requestBody.createExampleFromSchema" xml:space="preserve"><value>Create example from schema</value></data>
+  <data name="apiClient.requestBody.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="apiClient.requestBody.formUrlEncoded" xml:space="preserve"><value>Form URL Encoded</value></data>
+  <data name="apiClient.requestBody.invalidPart" xml:space="preserve"><value>Enter valid JSON for this part.</value></data>
+  <data name="apiClient.requestBody.multipartForm" xml:space="preserve"><value>Multipart Form</value></data>
+  <data name="apiClient.requestBody.noBody" xml:space="preserve"><value>No Body</value></data>
+  <data name="apiClient.requestBody.none" xml:space="preserve"><value>None</value></data>
+  <data name="apiClient.requestBody.other" xml:space="preserve"><value>Other</value></data>
+  <data name="apiClient.requestBody.part" xml:space="preserve"><value>Part {number}</value></data>
+  <data name="apiClient.requestBody.restoreOriginalBody" xml:space="preserve"><value>Restore original body</value></data>
+  <data name="apiClient.requestBody.selectFile" xml:space="preserve"><value>Select File</value></data>
+  <data name="apiClient.requestBodyStructured.body" xml:space="preserve"><value>Body</value></data>
+  <data name="apiClient.requestBodyViewToggle.fixBody" xml:space="preserve"><value>Fix the body to switch to the form view</value></data>
+  <data name="apiClient.requestBodyViewToggle.form" xml:space="preserve"><value>Form</value></data>
+  <data name="apiClient.requestBodyViewToggle.raw" xml:space="preserve"><value>Raw</value></data>
+  <data name="apiClient.requestBodyViewToggle.schema" xml:space="preserve"><value>Schema</value></data>
+  <data name="apiClient.requestCodeSnippet.codeSnippet" xml:space="preserve"><value>Code Snippet</value></data>
+  <data name="apiClient.requestCodeSnippet.unavailable" xml:space="preserve"><value>No code sample available for this example.</value></data>
+  <data name="apiClient.requestParams.addParameter" xml:space="preserve"><value>Add parameter</value></data>
+  <data name="apiClient.requestParams.clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="apiClient.requestParams.clearAll" xml:space="preserve"><value>Clear All {title}</value></data>
+  <data name="apiClient.requestParams.clearOptionalParameters" xml:space="preserve"><value>Clear optional parameters</value></data>
+  <data name="apiClient.requestParams.noParametersFound" xml:space="preserve"><value>No matching parameters</value></data>
+  <data name="apiClient.requestParams.searchParameters" xml:space="preserve"><value>Search parameters</value></data>
+  <data name="apiClient.requestTable.enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="apiClient.requestTable.key" xml:space="preserve"><value>Key</value></data>
+  <data name="apiClient.requestTable.value" xml:space="preserve"><value>Value</value></data>
+  <data name="apiClient.requestTableRow.addFiles" xml:space="preserve"><value>Add files</value></data>
+  <data name="apiClient.requestTableRow.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="apiClient.requestTableRow.deleteRow" xml:space="preserve"><value>Delete {name}</value></data>
+  <data name="apiClient.requestTableRow.globalCookieHint" xml:space="preserve"><value>Global cookies are shared across the whole workspace. Click to navigate.</value></data>
+  <data name="apiClient.requestTableRow.include" xml:space="preserve"><value>Include {name} in request</value></data>
+  <data name="apiClient.requestTableRow.key" xml:space="preserve"><value>Key</value></data>
+  <data name="apiClient.requestTableRow.keyLabel" xml:space="preserve"><value>{name} Key</value></data>
+  <data name="apiClient.requestTableRow.readOnlyHint" xml:space="preserve"><value>This is a readonly property and you can not modify it! If you want to change it you have to override it or disable it using the checkbox</value></data>
+  <data name="apiClient.requestTableRow.removeFile" xml:space="preserve"><value>Remove {name} from {field}</value></data>
+  <data name="apiClient.requestTableRow.row" xml:space="preserve"><value>row</value></data>
+  <data name="apiClient.requestTableRow.selectFile" xml:space="preserve"><value>Select File</value></data>
+  <data name="apiClient.requestTableRow.selectFiles" xml:space="preserve"><value>Select files</value></data>
+  <data name="apiClient.requestTableRow.uploadFor" xml:space="preserve"><value>{action} for {name}</value></data>
+  <data name="apiClient.requestTableRow.value" xml:space="preserve"><value>Value</value></data>
+  <data name="apiClient.requestTableRow.valueLabel" xml:space="preserve"><value>{name} Value</value></data>
+  <data name="apiClient.requestTableTooltip.default" xml:space="preserve"><value>default:</value></data>
+  <data name="apiClient.requestTableTooltip.invalid" xml:space="preserve"><value>Input is invalid</value></data>
+  <data name="apiClient.requestTableTooltip.max" xml:space="preserve"><value>max:</value></data>
+  <data name="apiClient.requestTableTooltip.min" xml:space="preserve"><value>min:</value></data>
+  <data name="apiClient.requestTableTooltip.moreInformation" xml:space="preserve"><value>More Information</value></data>
+  <data name="apiClient.responseBlock.body" xml:space="preserve"><value>Body</value></data>
+  <data name="apiClient.responseBlock.networkErrorHelp" xml:space="preserve"><value>Possible causes include CORS restrictions or a network connection problem. Check the browser console for details. If CORS is blocking the request, configure the API server to allow this origin or use a trusted proxy.</value></data>
+  <data name="apiClient.responseBlock.requestFailed" xml:space="preserve"><value>Request failed</value></data>
+  <data name="apiClient.responseBlock.requestHeaders" xml:space="preserve"><value>Request Headers</value></data>
+  <data name="apiClient.responseBlock.response" xml:space="preserve"><value>Response</value></data>
+  <data name="apiClient.responseBlock.responseHeaders" xml:space="preserve"><value>Response Headers</value></data>
+  <data name="apiClient.responseBody.binaryFile" xml:space="preserve"><value>Binary file</value></data>
+  <data name="apiClient.responseBodyDownload.body" xml:space="preserve"><value>Response Body</value></data>
+  <data name="apiClient.responseBodyDownload.download" xml:space="preserve"><value>Download Response Body</value></data>
+  <data name="apiClient.responseBodyDownload.label" xml:space="preserve"><value>Download</value></data>
+  <data name="apiClient.responseBodyPreview.previewUnavailable" xml:space="preserve"><value>Preview unavailable</value></data>
+  <data name="apiClient.responseBodyStreaming.body" xml:space="preserve"><value>Body</value></data>
+  <data name="apiClient.responseBodyStreaming.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="apiClient.responseBodyStreaming.listening" xml:space="preserve"><value>Listening…</value></data>
+  <data name="apiClient.responseBodyToggle.preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="apiClient.responseBodyToggle.raw" xml:space="preserve"><value>Raw</value></data>
+  <data name="apiClient.responseBodyVirtual.body" xml:space="preserve"><value>Body</value></data>
+  <data name="apiClient.responseBodyVirtual.largeBodyHint" xml:space="preserve"><value>This response body is massive! Syntax highlighting won't work here.</value></data>
+  <data name="apiClient.responseCookies.cookieName" xml:space="preserve"><value>Cookie Name</value></data>
+  <data name="apiClient.responseCookies.cookieValue" xml:space="preserve"><value>Cookie Value</value></data>
+  <data name="apiClient.responseCookies.cookies" xml:space="preserve"><value>Cookies</value></data>
+  <data name="apiClient.responseCookies.noCookies" xml:space="preserve"><value>No cookies</value></data>
+  <data name="apiClient.responseEmpty.getStarted" xml:space="preserve"><value>Get Started</value></data>
+  <data name="apiClient.responseEmpty.newRequest" xml:space="preserve"><value>New Request</value></data>
+  <data name="apiClient.responseEmpty.poweredByScalarcom" xml:space="preserve"><value>Powered By Scalar.com</value></data>
+  <data name="apiClient.responseEmpty.roadmap" xml:space="preserve"><value>Roadmap</value></data>
+  <data name="apiClient.responseEmpty.sendRequest" xml:space="preserve"><value>Send Request</value></data>
+  <data name="apiClient.responseEmpty.version" xml:space="preserve"><value>Scalar App V{version} Beta</value></data>
+  <data name="apiClient.responseLoadingOverlay.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="apiClient.responseMetaInformation.duration" xml:space="preserve"><value>Response Information, Duration:</value></data>
+  <data name="apiClient.responseMetaInformation.size" xml:space="preserve"><value>, Size:</value></data>
+  <data name="apiClient.responseMetaInformation.status" xml:space="preserve"><value>, Status:</value></data>
+  <data name="apiClient.searchResult.description" xml:space="preserve"><value>Description:</value></data>
+  <data name="apiClient.searchResult.heading" xml:space="preserve"><value>Heading</value></data>
+  <data name="apiClient.searchResult.httpMethod" xml:space="preserve"><value>HTTP Method:</value></data>
+  <data name="apiClient.searchResult.operation" xml:space="preserve"><value>Operation</value></data>
+  <data name="apiClient.searchResult.path" xml:space="preserve"><value>Path:</value></data>
+  <data name="apiClient.searchResult.tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="apiClient.sectionFilter.all" xml:space="preserve"><value>All</value></data>
+  <data name="apiClient.sectionFilter.auth" xml:space="preserve"><value>Auth</value></data>
+  <data name="apiClient.sectionFilter.body" xml:space="preserve"><value>Body</value></data>
+  <data name="apiClient.sectionFilter.cookies" xml:space="preserve"><value>Cookies</value></data>
+  <data name="apiClient.sectionFilter.headers" xml:space="preserve"><value>Headers</value></data>
+  <data name="apiClient.sectionFilter.query" xml:space="preserve"><value>Query</value></data>
+  <data name="apiClient.sectionFilter.variables" xml:space="preserve"><value>Variables</value></data>
+  <data name="apiClient.serverDropdown.addServer" xml:space="preserve"><value>Add Server</value></data>
+  <data name="apiClient.serverDropdown.server" xml:space="preserve"><value>Server:</value></data>
+  <data name="apiClient.serverDropdown.unknownServer" xml:space="preserve"><value>Unknown server</value></data>
+  <data name="apiClient.serverDropdown.updateServers" xml:space="preserve"><value>Update Servers</value></data>
+  <data name="apiClient.serverVariablesSelect.selected" xml:space="preserve"><value>Selected:</value></data>
+  <data name="apiClient.serverVariablesTextbox.value" xml:space="preserve"><value>value</value></data>
+  <data name="apiClient.sidebar.search" xml:space="preserve"><value>Search</value></data>
+  <data name="apiClient.sidebarListElementForm.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="apiClient.sidebarMenu.settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="apiClient.sidebarToggle.hide" xml:space="preserve"><value>Hide sidebar</value></data>
+  <data name="apiClient.sidebarToggle.show" xml:space="preserve"><value>Show sidebar</value></data>
+  <data name="asyncapi.address" xml:space="preserve"><value>Address</value></data>
+  <data name="asyncapi.applicationIdentifier" xml:space="preserve"><value>Application identifier</value></data>
+  <data name="asyncapi.protocols" xml:space="preserve"><value>Protocols</value></data>
+  <data name="asyncapi.servers" xml:space="preserve"><value>Servers</value></data>
+  <data name="asyncapi.unknownAddress" xml:space="preserve"><value>Unknown</value></data>
+  <data name="authentication.accepts" xml:space="preserve"><value>Accepts</value></data>
+  <data name="authentication.allOf" xml:space="preserve"><value>all of:</value></data>
+  <data name="authentication.apiKey" xml:space="preserve"><value>API key</value></data>
+  <data name="authentication.apiKeyCookie" xml:space="preserve"><value>Send the API key in the “{name}” cookie.</value></data>
+  <data name="authentication.apiKeyHeader" xml:space="preserve"><value>Send the API key in the “{name}” header.</value></data>
+  <data name="authentication.apiKeyQuery" xml:space="preserve"><value>Send the API key in the “{name}” query parameter.</value></data>
+  <data name="authentication.authentication" xml:space="preserve"><value>authentication</value></data>
+  <data name="authentication.detailsOptional" xml:space="preserve"><value>Authentication optional</value></data>
+  <data name="authentication.detailsRequired" xml:space="preserve"><value>Authentication required</value></data>
+  <data name="authentication.mutualTLS" xml:space="preserve"><value>Mutual TLS</value></data>
+  <data name="authentication.oneOf" xml:space="preserve"><value>one of:</value></data>
+  <data name="authentication.optional" xml:space="preserve"><value>Auth Optional</value></data>
+  <data name="authentication.required" xml:space="preserve"><value>Auth Required</value></data>
+  <data name="authentication.requires" xml:space="preserve"><value>Requires</value></data>
+  <data name="authentication.scopes" xml:space="preserve"><value>OAuth scopes</value></data>
+  <data name="authentication.title" xml:space="preserve"><value>Authentication</value></data>
+  <data name="clientLibraries.changeClient" xml:space="preserve"><value>Change code sample language</value></data>
+  <data name="clientLibraries.heading" xml:space="preserve"><value>Client Libraries</value></data>
+  <data name="clientLibraries.more" xml:space="preserve"><value>More</value></data>
+  <data name="clientLibraries.searchLabel" xml:space="preserve"><value>Search clients</value></data>
+  <data name="clientLibraries.selectAll" xml:space="preserve"><value>Select from all clients</value></data>
+  <data name="common.copyDefault" xml:space="preserve"><value>Copy default value</value></data>
+  <data name="common.copyExample" xml:space="preserve"><value>Copy example value</value></data>
+  <data name="common.description" xml:space="preserve"><value>Description</value></data>
+  <data name="common.httpMethod" xml:space="preserve"><value>HTTP Method</value></data>
+  <data name="common.path" xml:space="preserve"><value>Path</value></data>
+  <data name="common.streamItem" xml:space="preserve"><value>Stream item</value></data>
+  <data name="developerTools.additionalFeaturesMightRequire" xml:space="preserve"><value>Additional features might require</value></data>
+  <data name="developerTools.alphabeticalOrder" xml:space="preserve"><value>Alphabetical</value></data>
+  <data name="developerTools.askAi" xml:space="preserve"><value>Ask AI</value></data>
+  <data name="developerTools.cdnInfrastructure" xml:space="preserve"><value>CDN Infrastructure</value></data>
+  <data name="developerTools.configure" xml:space="preserve"><value>Configure</value></data>
+  <data name="developerTools.customDomains" xml:space="preserve"><value>Custom Domains</value></data>
+  <data name="developerTools.defaultOpenAllTags" xml:space="preserve"><value>Default Open All Tags</value></data>
+  <data name="developerTools.defaultOpenFirstTag" xml:space="preserve"><value>Default Open First Tag</value></data>
+  <data name="developerTools.deploy" xml:space="preserve"><value>Deploy</value></data>
+  <data name="developerTools.deployApiButton" xml:space="preserve"><value>Deploy API</value></data>
+  <data name="developerTools.deployApiDescription" xml:space="preserve"><value>Run it on Scalar. $5 of free credits, no card.</value></data>
+  <data name="developerTools.deployApiTitle" xml:space="preserve"><value>Deploy your API on Scalar</value></data>
+  <data name="developerTools.deployDescription" xml:space="preserve"><value>Deploy your documentation on Scalar, the modern documentation platform for your API and everything else.</value></data>
+  <data name="developerTools.deployFrameworkButton" xml:space="preserve"><value>Deploy {framework}</value></data>
+  <data name="developerTools.deployFrameworkTitle" xml:space="preserve"><value>Deploy your {framework} app on Scalar</value></data>
+  <data name="developerTools.deployFree" xml:space="preserve"><value>Deploy your documentation for free.</value></data>
+  <data name="developerTools.deployOnScalar" xml:space="preserve"><value>Deploy on Scalar</value></data>
+  <data name="developerTools.disableToolbarAfter" xml:space="preserve"><value>in your configuration.</value></data>
+  <data name="developerTools.disableToolbarBefore" xml:space="preserve"><value>To disable the toolbar, set</value></data>
+  <data name="developerTools.documentOrder" xml:space="preserve"><value>Document Order</value></data>
+  <data name="developerTools.expandAll" xml:space="preserve"><value>Expand All {label}</value></data>
+  <data name="developerTools.expandAllParameters" xml:space="preserve"><value>Expand All Parameters</value></data>
+  <data name="developerTools.expandAllResponses" xml:space="preserve"><value>Expand All Responses</value></data>
+  <data name="developerTools.expandAllSchemaProperties" xml:space="preserve"><value>Expand All Schema Properties</value></data>
+  <data name="developerTools.freeFormContent" xml:space="preserve"><value>Free-form content</value></data>
+  <data name="developerTools.generate" xml:space="preserve"><value>Generate</value></data>
+  <data name="developerTools.hideClientButton" xml:space="preserve"><value>Hide Client Button</value></data>
+  <data name="developerTools.hideDarkModeToggle" xml:space="preserve"><value>Hide Dark Mode Toggle</value></data>
+  <data name="developerTools.hideModelNames" xml:space="preserve"><value>Hide Model Names</value></data>
+  <data name="developerTools.hideModels" xml:space="preserve"><value>Hide {label}</value></data>
+  <data name="developerTools.hideSearch" xml:space="preserve"><value>Hide Search</value></data>
+  <data name="developerTools.hideTestRequestButton" xml:space="preserve"><value>Hide Test Request Button</value></data>
+  <data name="developerTools.hostingDeploysDescription" xml:space="preserve"><value>Previews for pull requests, logs and metrics, and private networking to your other services.</value></data>
+  <data name="developerTools.hostingDeploysTitle" xml:space="preserve"><value>Deploys on every push</value></data>
+  <data name="developerTools.hostingIdleDescription" xml:space="preserve"><value>Billed per second for what runs. No request fees.</value></data>
+  <data name="developerTools.hostingIdleTitle" xml:space="preserve"><value>Sleeps when idle, $0</value></data>
+  <data name="developerTools.hostingPlans" xml:space="preserve"><value>Then $1/mo on Free · Hobby $5/mo with $5 of usage included · Pro $20/mo</value></data>
+  <data name="developerTools.hostingScaleDescription" xml:space="preserve"><value>From 1 vCPU · 0.5 GB up to 48 vCPU · 48 GB.</value></data>
+  <data name="developerTools.hostingScaleTitle" xml:space="preserve"><value>Scales with your traffic</value></data>
+  <data name="developerTools.hostingSeePlans" xml:space="preserve"><value>See plans</value></data>
+  <data name="developerTools.intro" xml:space="preserve"><value>The developer tools allow you to customize the appearance and behavior of your documentation. You can also share your documentation using the Scalar Registry.</value></data>
+  <data name="developerTools.joinWaitlist" xml:space="preserve"><value>Join Waitlist</value></data>
+  <data name="developerTools.jsonSchemaHosting" xml:space="preserve"><value>JSON Schema Hosting</value></data>
+  <data name="developerTools.layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="developerTools.layoutClassic" xml:space="preserve"><value>Classic</value></data>
+  <data name="developerTools.layoutModern" xml:space="preserve"><value>Modern</value></data>
+  <data name="developerTools.layoutOptions" xml:space="preserve"><value>Layout Options</value></data>
+  <data name="developerTools.localhostOnly" xml:space="preserve"><value>The developer tools will only appear when running on localhost.</value></data>
+  <data name="developerTools.markdownMdx" xml:space="preserve"><value>Markdown/MDX</value></data>
+  <data name="developerTools.mcpServers" xml:space="preserve"><value>MCP Servers</value></data>
+  <data name="developerTools.orderRequiredPropertiesFirst" xml:space="preserve"><value>Required Properties First</value></data>
+  <data name="developerTools.orderSchemaPropertiesBy" xml:space="preserve"><value>Schema Property Order</value></data>
+  <data name="developerTools.passwordProtection" xml:space="preserve"><value>Password Protection</value></data>
+  <data name="developerTools.pullFromGitHub" xml:space="preserve"><value>Pull from GitHub</value></data>
+  <data name="developerTools.scalarConfiguration" xml:space="preserve"><value>Scalar Configuration</value></data>
+  <data name="developerTools.scalarDocs" xml:space="preserve"><value>Scalar Docs</value></data>
+  <data name="developerTools.share" xml:space="preserve"><value>Share</value></data>
+  <data name="developerTools.shareDescription" xml:space="preserve"><value>Upload your OpenAPI document to share your API Reference with others. As easy as pressing a button.</value></data>
+  <data name="developerTools.shareTitle" xml:space="preserve"><value>Share your API Reference</value></data>
+  <data name="developerTools.showOperationId" xml:space="preserve"><value>Show Operation ID</value></data>
+  <data name="developerTools.showSidebar" xml:space="preserve"><value>Show Sidebar</value></data>
+  <data name="developerTools.spectralLinting" xml:space="preserve"><value>Spectral Linting</value></data>
+  <data name="developerTools.temporaryLinkExpiration" xml:space="preserve"><value>Your document will automatically be deleted after 7 days.</value></data>
+  <data name="developerTools.theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="developerTools.title" xml:space="preserve"><value>Developer Tools</value></data>
+  <data name="developerTools.unableToExportDocument" xml:space="preserve"><value>Unable to export active document</value></data>
+  <data name="developerTools.unknownError" xml:space="preserve"><value>An unknown error occurred</value></data>
+  <data name="developerTools.uploadDocument" xml:space="preserve"><value>Upload Document</value></data>
+  <data name="developerTools.waitlistBack" xml:space="preserve"><value>Back</value></data>
+  <data name="developerTools.waitlistEmail" xml:space="preserve"><value>Email</value></data>
+  <data name="developerTools.waitlistError" xml:space="preserve"><value>Oops! Something went wrong, please try again</value></data>
+  <data name="developerTools.waitlistPlaceholder" xml:space="preserve"><value>you@example.com</value></data>
+  <data name="developerTools.waitlistRateLimit" xml:space="preserve"><value>Too many signups, please try again in a little while</value></data>
+  <data name="developerTools.waitlistSuccess" xml:space="preserve"><value>Thanks! We'll be in touch!</value></data>
+  <data name="download.asFormat" xml:space="preserve"><value>{label} as {format}</value></data>
+  <data name="download.asyncapi" xml:space="preserve"><value>Download AsyncAPI Document</value></data>
+  <data name="download.openapi" xml:space="preserve"><value>Download OpenAPI Document</value></data>
+  <data name="exploreScalar.back" xml:space="preserve"><value>Back</value></data>
+  <data name="exploreScalar.bookDemo" xml:space="preserve"><value>Book a demo with Marc, our CEO</value></data>
+  <data name="exploreScalar.close" xml:space="preserve"><value>Close</value></data>
+  <data name="exploreScalar.cta" xml:space="preserve"><value>Generate SDKs &amp; MCP</value></data>
+  <data name="exploreScalar.dmMarc" xml:space="preserve"><value>or just DM me on X!</value></data>
+  <data name="exploreScalar.generateDescription" xml:space="preserve"><value>Typed client libraries and an MCP server, generated from this document and kept in sync.</value></data>
+  <data name="exploreScalar.generateTitle" xml:space="preserve"><value>SDKs &amp; MCP servers</value></data>
+  <data name="exploreScalar.getDemo" xml:space="preserve"><value>or get a demo with Marc</value></data>
+  <data name="exploreScalar.headline" xml:space="preserve"><value>Instantly generate SDKs, MCPs &amp; docs for your API</value></data>
+  <data name="exploreScalar.messageMarc" xml:space="preserve"><value>Message Marc on X</value></data>
+  <data name="exploreScalar.openBookingPage" xml:space="preserve"><value>Open the booking page</value></data>
+  <data name="exploreScalar.opensInNewTab" xml:space="preserve"><value>Opens in a new tab</value></data>
+  <data name="exploreScalar.platformDescription" xml:space="preserve"><value>Publish this reference with guides, host your APIs in a registry and test them in the API client.</value></data>
+  <data name="exploreScalar.platformTitle" xml:space="preserve"><value>Docs, developer portals &amp; registry</value></data>
+  <data name="exploreScalar.popupBlocked" xml:space="preserve"><value>Your browser blocked the new tab. Click the button again to open it.</value></data>
+  <data name="exploreScalar.signUp" xml:space="preserve"><value>Try it out for free</value></data>
+  <data name="exploreScalar.title" xml:space="preserve"><value>Everything your API needs, from one OpenAPI document</value></data>
+  <data name="footer.poweredByScalar" xml:space="preserve"><value>Powered by Scalar</value></data>
+  <data name="gettingStarted.codeSamples" xml:space="preserve"><value>Code Samples</value></data>
+  <data name="gettingStarted.codeSamplesDescription" xml:space="preserve"><value>Code samples to show off your API in most popular languages</value></data>
+  <data name="gettingStarted.customize" xml:space="preserve"><value>Customize</value></data>
+  <data name="gettingStarted.customizeDescription" xml:space="preserve"><value>Bring your typography &amp; color palettes, or use our themes!</value></data>
+  <data name="gettingStarted.description" xml:space="preserve"><value>Welcome to the Scalar API References + Swagger Editor, a Free &amp; Open-Source tool that takes your Swagger/OAS file and generates Beautiful API references.</value></data>
+  <data name="gettingStarted.features" xml:space="preserve"><value>Features</value></data>
+  <data name="gettingStarted.hosting" xml:space="preserve"><value>Hosting</value></data>
+  <data name="gettingStarted.hostingDescription" xml:space="preserve"><value>Free subdomain hosting on https://apidocumentation.com</value></data>
+  <data name="gettingStarted.integrations" xml:space="preserve"><value>INTEGRATIONS</value></data>
+  <data name="gettingStarted.openApiSwagger" xml:space="preserve"><value>OpenAPI &amp; Swagger</value></data>
+  <data name="gettingStarted.openApiSwaggerDescription" xml:space="preserve"><value>Support for OpenAPI 3.1, OpenAPI 3.0, and Swagger 2.0</value></data>
+  <data name="gettingStarted.search" xml:space="preserve"><value>Search</value></data>
+  <data name="gettingStarted.searchDescription" xml:space="preserve"><value>Fully integrated Search (Using fuse.js)</value></data>
+  <data name="gettingStarted.showExample" xml:space="preserve"><value>Show Example</value></data>
+  <data name="gettingStarted.swaggerEditor" xml:space="preserve"><value>Swagger Editor</value></data>
+  <data name="gettingStarted.testing" xml:space="preserve"><value>Testing</value></data>
+  <data name="gettingStarted.testingDescription" xml:space="preserve"><value>A deeply integrated Rest API Client (Also Free &amp; Open-Source)</value></data>
+  <data name="gettingStarted.theming" xml:space="preserve"><value>THEMING</value></data>
+  <data name="gettingStarted.uploadFile" xml:space="preserve"><value>Upload File</value></data>
+  <data name="info.termsOfService" xml:space="preserve"><value>Terms of Service</value></data>
+  <data name="mcp.connect" xml:space="preserve"><value>Connect MCP</value></data>
+  <data name="mcp.generate" xml:space="preserve"><value>Generate MCP</value></data>
+  <data name="models.label" xml:space="preserve"><value>Models</value></data>
+  <data name="navigation.channels" xml:space="preserve"><value>Channels</value></data>
+  <data name="navigation.closeGroup" xml:space="preserve"><value>Close Group</value></data>
+  <data name="navigation.closeMenu" xml:space="preserve"><value>Close Menu</value></data>
+  <data name="navigation.collapsed" xml:space="preserve"><value>Collapsed</value></data>
+  <data name="navigation.endpoints" xml:space="preserve"><value>{name} endpoints</value></data>
+  <data name="navigation.introduction" xml:space="preserve"><value>Introduction</value></data>
+  <data name="navigation.mainContent" xml:space="preserve"><value>API documentation for {name}</value></data>
+  <data name="navigation.openGroup" xml:space="preserve"><value>Open Group</value></data>
+  <data name="navigation.openMenu" xml:space="preserve"><value>Open Menu</value></data>
+  <data name="navigation.operations" xml:space="preserve"><value>Operations</value></data>
+  <data name="navigation.showAllEndpoints" xml:space="preserve"><value>Show all {name} endpoints</value></data>
+  <data name="navigation.sidebarFor" xml:space="preserve"><value>Sidebar for {name}</value></data>
+  <data name="navigation.webhooks" xml:space="preserve"><value>Webhooks</value></data>
+  <data name="operation.audience" xml:space="preserve"><value>Audience</value></data>
+  <data name="operation.body" xml:space="preserve"><value>Body</value></data>
+  <data name="operation.callbacks" xml:space="preserve"><value>Callbacks</value></data>
+  <data name="operation.codeSample" xml:space="preserve"><value>Code sample</value></data>
+  <data name="operation.codeSampleUnavailable" xml:space="preserve"><value>No code sample available for this example.</value></data>
+  <data name="operation.cookies" xml:space="preserve"><value>Cookies</value></data>
+  <data name="operation.headers" xml:space="preserve"><value>Headers</value></data>
+  <data name="operation.pathParameters" xml:space="preserve"><value>Path Parameters</value></data>
+  <data name="operation.queryParameters" xml:space="preserve"><value>Query Parameters</value></data>
+  <data name="operation.requestBody" xml:space="preserve"><value>Request Body</value></data>
+  <data name="operation.responses" xml:space="preserve"><value>Responses</value></data>
+  <data name="operation.selectedContentType" xml:space="preserve"><value>Selected Content Type</value></data>
+  <data name="operation.testRequest" xml:space="preserve"><value>Test Request</value></data>
+  <data name="operation.webhook" xml:space="preserve"><value>Webhook</value></data>
+  <data name="response.exampleResponses" xml:space="preserve"><value>Example Responses</value></data>
+  <data name="response.noBody" xml:space="preserve"><value>No Body</value></data>
+  <data name="response.showSchema" xml:space="preserve"><value>Show Schema</value></data>
+  <data name="response.status" xml:space="preserve"><value>Status</value></data>
+  <data name="response.xmlGenerationFailed" xml:space="preserve"><value>Unable to generate an XML example: {message}</value></data>
+  <data name="response.xmlGenerationLimit" xml:space="preserve"><value>The XML example exceeds the generation limit. Supply a serialized XML example to display the complete payload.</value></data>
+  <data name="schema.additionalProperties" xml:space="preserve"><value>additional properties</value></data>
+  <data name="schema.allOf" xml:space="preserve"><value>All of</value></data>
+  <data name="schema.anyOf" xml:space="preserve"><value>Any of</value></data>
+  <data name="schema.const" xml:space="preserve"><value>const</value></data>
+  <data name="schema.copyPattern" xml:space="preserve"><value>Copy pattern</value></data>
+  <data name="schema.default" xml:space="preserve"><value>Default</value></data>
+  <data name="schema.deprecated" xml:space="preserve"><value>deprecated</value></data>
+  <data name="schema.discriminator" xml:space="preserve"><value>Discriminator</value></data>
+  <data name="schema.discriminatorValue" xml:space="preserve"><value>Discriminator value</value></data>
+  <data name="schema.emptyObject" xml:space="preserve"><value>Empty object</value></data>
+  <data name="schema.enum" xml:space="preserve"><value>enum</value></data>
+  <data name="schema.example" xml:space="preserve"><value>Example</value></data>
+  <data name="schema.examples" xml:space="preserve"><value>Examples</value></data>
+  <data name="schema.forName" xml:space="preserve"><value>for {name}</value></data>
+  <data name="schema.format" xml:space="preserve"><value>Format</value></data>
+  <data name="schema.formatBase64" xml:space="preserve"><value>base64-encoded characters, for example, U3dhZ2dlciByb2Nrcw==</value></data>
+  <data name="schema.formatBinary" xml:space="preserve"><value>binary data, used to describe files</value></data>
+  <data name="schema.formatDate" xml:space="preserve"><value>full-date notation as defined by RFC 3339, section 5.6, for example, 2017-07-21</value></data>
+  <data name="schema.formatDateTime" xml:space="preserve"><value>the date-time notation as defined by RFC 3339, section 5.6, for example, 2017-07-21T17:32:28Z</value></data>
+  <data name="schema.formatInt32" xml:space="preserve"><value>Signed 32-bit integers (commonly used integer type).</value></data>
+  <data name="schema.formatInt64" xml:space="preserve"><value>Signed 64-bit integers (long type).</value></data>
+  <data name="schema.formatPassword" xml:space="preserve"><value>a hint to UIs to mask the input</value></data>
+  <data name="schema.greaterThan" xml:space="preserve"><value>greater than</value></data>
+  <data name="schema.headerCount" xml:space="preserve"><value>Headers: {count}</value></data>
+  <data name="schema.hideValues" xml:space="preserve"><value>Hide values</value></data>
+  <data name="schema.keys" xml:space="preserve"><value>keys</value></data>
+  <data name="schema.lessThan" xml:space="preserve"><value>less than</value></data>
+  <data name="schema.max" xml:space="preserve"><value>max</value></data>
+  <data name="schema.maxLength" xml:space="preserve"><value>max length</value></data>
+  <data name="schema.min" xml:space="preserve"><value>min</value></data>
+  <data name="schema.minLength" xml:space="preserve"><value>min length</value></data>
+  <data name="schema.multipleOf" xml:space="preserve"><value>multiple of</value></data>
+  <data name="schema.noAllowedValues" xml:space="preserve"><value>No values satisfy this enum constraint.</value></data>
+  <data name="schema.not" xml:space="preserve"><value>Not</value></data>
+  <data name="schema.nullable" xml:space="preserve"><value>nullable</value></data>
+  <data name="schema.oneOf" xml:space="preserve"><value>One of</value></data>
+  <data name="schema.pattern" xml:space="preserve"><value>Pattern</value></data>
+  <data name="schema.propertyCount" xml:space="preserve"><value>Properties: {count}</value></data>
+  <data name="schema.propertyNames" xml:space="preserve"><value>property names</value></data>
+  <data name="schema.readOnly" xml:space="preserve"><value>read-only</value></data>
+  <data name="schema.recursive" xml:space="preserve"><value>recursive</value></data>
+  <data name="schema.recursiveReference" xml:space="preserve"><value>Recursive reference to {name}</value></data>
+  <data name="schema.required" xml:space="preserve"><value>required</value></data>
+  <data name="schema.schema" xml:space="preserve"><value>Schema</value></data>
+  <data name="schema.showAdditionalProperties" xml:space="preserve"><value>Show additional properties</value></data>
+  <data name="schema.showAllValues" xml:space="preserve"><value>Show all values</value></data>
+  <data name="schema.showMoreProperties" xml:space="preserve"><value>Show {count} more properties</value></data>
+  <data name="schema.showOneMoreProperty" xml:space="preserve"><value>Show 1 more property</value></data>
+  <data name="schema.showSchemaDetails" xml:space="preserve"><value>Show Schema Details</value></data>
+  <data name="schema.type" xml:space="preserve"><value>Type</value></data>
+  <data name="schema.typeInteger" xml:space="preserve"><value>Integer numbers.</value></data>
+  <data name="schema.unique" xml:space="preserve"><value>unique</value></data>
+  <data name="schema.unknownType" xml:space="preserve"><value>unknown type</value></data>
+  <data name="schema.values" xml:space="preserve"><value>values</value></data>
+  <data name="schema.variants" xml:space="preserve"><value>Variants</value></data>
+  <data name="schema.writeOnly" xml:space="preserve"><value>write-only</value></data>
+  <data name="sdk.generate" xml:space="preserve"><value>Generate SDK</value></data>
+  <data name="search.clear" xml:space="preserve"><value>Clear Search</value></data>
+  <data name="search.command" xml:space="preserve"><value>Command</value></data>
+  <data name="search.control" xml:space="preserve"><value>Control</value></data>
+  <data name="search.entryChannel" xml:space="preserve"><value>Channel</value></data>
+  <data name="search.entryHeading" xml:space="preserve"><value>Heading</value></data>
+  <data name="search.entryMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="search.entryOperation" xml:space="preserve"><value>Operation</value></data>
+  <data name="search.entryTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="search.entryTagGroup" xml:space="preserve"><value>Tag Group</value></data>
+  <data name="search.entryWebhook" xml:space="preserve"><value>Webhook</value></data>
+  <data name="search.inputLabel" xml:space="preserve"><value>Enter search query</value></data>
+  <data name="search.instructions" xml:space="preserve"><value>Press up arrow / down arrow to navigate, enter to select, type to filter results</value></data>
+  <data name="search.keyboardShortcut" xml:space="preserve"><value>Keyboard Shortcut:</value></data>
+  <data name="search.label" xml:space="preserve"><value>Search</value></data>
+  <data name="search.navigate" xml:space="preserve"><value>Navigate</value></data>
+  <data name="search.noResults" xml:space="preserve"><value>No results found</value></data>
+  <data name="search.open" xml:space="preserve"><value>Open Search</value></data>
+  <data name="search.placeholder" xml:space="preserve"><value>Search...</value></data>
+  <data name="search.results" xml:space="preserve"><value>Reference Search Results</value></data>
+  <data name="search.select" xml:space="preserve"><value>Select</value></data>
+  <data name="server.label" xml:space="preserve"><value>Server</value></data>
+  <data name="server.select" xml:space="preserve"><value>Select a server</value></data>
+</root>
