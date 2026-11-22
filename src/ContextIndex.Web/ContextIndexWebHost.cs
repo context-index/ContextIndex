@@ -401,7 +401,7 @@ public static class ContextIndexWebHost
         app.MapOpenApi("/openapi/{documentName}.json").RequireAuthorization(Policies.KnowledgeRead);
         app.MapScalarApiReference("/api/docs", (o, http) =>
         {
-            ConfigureApiReference(o);
+            ConfigureApiReference(o, http);
             // The page's script tags carry the nonce of the response's Content-Security-Policy.
             o.Nonce = ContentSecurityPolicy.Nonce(http);
         }).RequireAuthorization(Policies.Interactive);
@@ -430,11 +430,13 @@ public static class ContextIndexWebHost
     /// Cookie header, which browsers drop). The authentication panel opens on the Bearer scheme for API keys; with the token
     /// left empty the request falls back to the session (see <see cref="SelectScheme"/>). Nothing is prefilled or persisted.
     /// Offline: no telemetry, no AI agent, no MCP integration and no web fonts (the page loads nothing from outside the server).
+    /// The page follows the UI language of the culture cookie: Scalar's interface (right-to-left for Arabic) and the content
+    /// of the document, which it loads as <c>/openapi/v1.json?lang=&lt;code&gt;</c> (<see cref="ApiReferenceLocalization"/>).
     /// </summary>
-    internal static void ConfigureApiReference(ScalarOptions o)
+    internal static void ConfigureApiReference(ScalarOptions o, HttpContext context)
     {
         o.Title = "ContextIndex API";
-        o.OpenApiRoutePattern = "/openapi/{documentName}.json";
+        ApiReferenceLocalization.Apply(o, context, "/openapi/{documentName}.json");
         o.AddPreferredSecuritySchemes([OpenApiSecurity.BearerScheme]);
         o.DisableTelemetry().DisableAgent().DisableMcp().DisableDefaultFonts();
         o.PersistentAuthentication = false;

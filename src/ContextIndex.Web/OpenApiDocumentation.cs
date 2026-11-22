@@ -18,7 +18,8 @@ namespace ContextIndex.Web;
 /// realistic examples from <see cref="ApiParameterCatalog"/>; every JSON request body gets named examples from
 /// <see cref="ApiRequestExamples"/> (Scalar's example selector fills the body); state-changing session endpoints document the
 /// CSRF header as a prefilled header parameter; problem responses reference shared examples; the document description explains
-/// authentication, public endpoints, 401 vs 403 and the error format.
+/// authentication, public endpoints, 401 vs 403 and the error format. All of this text is shown in the UI language of the
+/// API reference (<c>?lang=</c>, see <see cref="ApiDocsLocalizer"/>); the plain document stays English.
 /// </summary>
 public static class OpenApiDocumentation
 {
@@ -49,25 +50,32 @@ public static class OpenApiDocumentation
 
     public static OpenApiOptions AddContextIndexDocumentation(this OpenApiOptions options)
     {
-        options.AddDocumentTransformer((document, _, _) =>
+        options.AddDocumentTransformer((document, context, _) =>
         {
+            var localizer = ApiDocsLocalizer.For(context.ApplicationServices);
+            var culture = ApiDocsLocalizer.RequestedCulture(context.ApplicationServices);
             document.Info.Title = "ContextIndex API";
             document.Info.Version = "v1";
-            document.Info.Description = Introduction;
+            document.Info.Description = localizer.Translate(Introduction, culture);
             document.Components ??= new OpenApiComponents();
             document.Components.Examples ??= new Dictionary<string, IOpenApiExample>();
             foreach (var (_, name, summary, json) in ProblemExamples)
-                document.Components.Examples[name] = new OpenApiExample { Summary = summary, Value = JsonNode.Parse(json) };
+                document.Components.Examples[name] = new OpenApiExample { Summary = localizer.Translate(summary, culture), Value = JsonNode.Parse(json) };
+            localizer.TranslateDocument(document, culture);
             return Task.CompletedTask;
         });
         options.AddOperationTransformer((operation, context, _) =>
         {
             var json = context.ApplicationServices.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions;
+            var localizer = ApiDocsLocalizer.For(context.ApplicationServices);
+            var culture = ApiDocsLocalizer.RequestedCulture(context.ApplicationServices);
+            string T(string english) => localizer.Translate(english, culture);
             var route = ApiParameterCatalog.NormalizeRoute(context.Description.RelativePath ?? "");
             foreach (var parameter in operation.Parameters?.OfType<OpenApiParameter>() ?? [])
             {
                 var location = parameter.In == ParameterLocation.Path ? "path" : "query";
-                if (parameter.Name is { } name && ApiParameterCatalog.Find(route, name, location) is { } doc) Apply(parameter, doc, json);
+                if (parameter.Name is { } name && ApiParameterCatalog.Find(route, name, location) is { } doc) Apply(parameter, doc, json, T);
+                else if (parameter.Description is { } description) parameter.Description = T(description);
             }
             if (operation.RequestBody is OpenApiRequestBody { Content: { } content }
                 && context.Description.ParameterDescriptions.FirstOrDefault(p => p.Source == BindingSource.Body)?.Type is { } bodyType
@@ -78,7 +86,7 @@ public static class OpenApiDocumentation
                     if (!mediaType.Contains("json", StringComparison.OrdinalIgnoreCase) || media is not OpenApiMediaType concrete) continue;
                     concrete.Examples = examples.ToDictionary(e => e.Name, e => (IOpenApiExample)new OpenApiExample
                     {
-                        Summary = e.Summary, Value = JsonSerializer.SerializeToNode(e.Value, e.Value.GetType(), json),
+                        Summary = T(e.Summary), Value = JsonSerializer.SerializeToNode(e.Value, e.Value.GetType(), json),
                     }, StringComparer.Ordinal);
                 }
             }
@@ -89,7 +97,7 @@ public static class OpenApiDocumentation
                 operation.Parameters ??= [];
                 operation.Parameters.Add(new OpenApiParameter
                 {
-                    Name = CsrfHeaderFilter.HeaderName, In = ParameterLocation.Header, Required = true, Description = CsrfHeaderDescription,
+                    Name = CsrfHeaderFilter.HeaderName, In = ParameterLocation.Header, Required = true, Description = T(CsrfHeaderDescription),
                     Schema = new OpenApiSchema { Type = JsonSchemaType.String, Enum = [JsonValue.Create(CsrfHeaderFilter.HeaderValue)], Default = JsonValue.Create(CsrfHeaderFilter.HeaderValue) },
                     Example = JsonValue.Create(CsrfHeaderFilter.HeaderValue),
                 });
@@ -105,18 +113,18 @@ public static class OpenApiDocumentation
         return options;
     }
 
-    private static void Apply(OpenApiParameter parameter, ApiParameterDoc doc, JsonSerializerOptions json)
+    private static void Apply(OpenApiParameter parameter, ApiParameterDoc doc, JsonSerializerOptions json, Func<string, string> T)
     {
-        var text = new StringBuilder(doc.Description);
+        var text = new StringBuilder(T(doc.Description));
         if (doc.Values.Count > 0)
         {
-            text.Append(doc.Closed ? "\n\nAllowed values:" : "\n\nCommon values:");
-            foreach (var value in doc.Values) text.Append("\n- `").Append(value.Value).Append("`: ").Append(value.Meaning);
+            text.Append("\n\n").Append(doc.Closed ? T("Allowed values:") : T("Common values:"));
+            foreach (var value in doc.Values) text.Append("\n- `").Append(value.Value).Append("`: ").Append(T(value.Meaning));
         }
-        if (doc.Default is not null) text.Append("\n\nDefault: `").Append(doc.Default).Append("`.");
+        if (doc.Default is not null) text.Append("\n\n").Append(string.Format(CultureInfo.InvariantCulture, T("Default: `{0}`."), doc.Default));
         if (doc.Minimum is not null || doc.Maximum is not null)
-            text.Append("\n\nRange: ").Append(doc.Minimum?.ToString(CultureInfo.InvariantCulture) ?? "any").Append(" to ")
-                .Append(doc.Maximum?.ToString(CultureInfo.InvariantCulture) ?? "the server limit").Append('.');
+            text.Append("\n\n").Append(string.Format(CultureInfo.InvariantCulture, T("Range: {0} to {1}."),
+                doc.Minimum?.ToString(CultureInfo.InvariantCulture) ?? T("any"), doc.Maximum?.ToString(CultureInfo.InvariantCulture) ?? T("the server limit")));
         parameter.Description = text.ToString();
         if (parameter.Schema is OpenApiSchema schema)
         {
@@ -137,7 +145,7 @@ public static class OpenApiDocumentation
             parameter.Example = null;
             parameter.Examples = doc.Examples.ToDictionary(e => e.Name, e => (IOpenApiExample)new OpenApiExample
             {
-                Summary = e.Summary, Value = JsonSerializer.SerializeToNode(e.Value, json),
+                Summary = T(e.Summary), Value = JsonSerializer.SerializeToNode(e.Value, json),
             }, StringComparer.Ordinal);
         }
     }
