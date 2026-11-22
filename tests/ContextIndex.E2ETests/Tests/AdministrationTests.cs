@@ -272,7 +272,16 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         Assert.Contains("curl", curl, StringComparison.Ordinal);
         Assert.Contains(Server.BaseUrl + "/api/v1/search", curl, StringComparison.Ordinal);
 
-        await CopyAndReadClipboardAsync(Page.GetByRole(AriaRole.Button, new() { Name = "Copy URL" }).First, text => text == mcpUrl, "the MCP URL");
+        await CopyAndReadClipboardAsync(Page.GetByRole(AriaRole.Button, new() { Name = "Copy URL: Endpoint", Exact = true }), text => text == mcpUrl, "the MCP URL");
+
+        // The HTTP API: its base URL and the interactive docs of this host, copyable, and how requests authenticate.
+        var apiUrl = Server.BaseUrl + "/api/v1";
+        await Expect(Page.GetByTestId("api-endpoint")).ToHaveTextAsync(apiUrl);
+        await Expect(Page.GetByTestId("api-docs-url")).ToHaveTextAsync(Server.BaseUrl + "/api/docs");
+        await CopyAndReadClipboardAsync(Page.GetByTestId("api-endpoint-copy"), text => text == apiUrl, "the API URL");
+        await CopyAndReadClipboardAsync(Page.GetByTestId("api-docs-copy"), text => text == Server.BaseUrl + "/api/docs", "the docs URL");
+        await Expect(Page.GetByTestId("api-key-hint")).ToContainTextAsync("Authorization: Bearer");
+        await Expect(Page.GetByTestId("api-key-link")).ToHaveAttributeAsync("href", "/account/api-keys");
 
         var docs = await Context.RunAndWaitForPageAsync(() => Page.GetByRole(AriaRole.Link, new() { Name = "API reference" }).First.ClickAsync());
         await docs.WaitForLoadStateAsync();
@@ -285,6 +294,13 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         Assert.EndsWith("/openapi/v1.json", openApi.Url, StringComparison.Ordinal);
         await Expect(openApi.Locator("body")).ToContainTextAsync("\"openapi\"");
         await openApi.CloseAsync();
+
+        // From any page, the account menu leads to the developers page.
+        await GotoAsync("/projects");
+        await Page.GetByTestId("user-menu").ClickAsync();
+        await Page.GetByRole(AriaRole.Menuitem, new() { Name = "Developers: API & MCP" }).ClickAsync();
+        await Expect(Page.GetByTestId("api-endpoint")).ToHaveTextAsync(apiUrl);
+        Assert.Equal("/developers", CurrentPath);
         await AssertHealthyAsync();
     }
 

@@ -81,25 +81,24 @@
                             <Button Variant="ButtonVariant.Danger" Icon="@Icons.Trash" OnClick="RemoveAsync" Loading="removing">@L["RemoveConnection"]</Button>
                         }
                     </div>
+                    @if (profile is not null)
+                    {
+                        <p class="ci-help" data-testid="connector-last-check">
+                            @if (profile.LastTestedAt is { } checkedAt)
+                            {
+                                @(L["ConnectorLastCheck", Ui.Relative(L, checkedAt), TriggerLabel(profile.LastTest?.Trigger),
+                                    profile.LastTestSucceeded == true ? L["ConnectorLastCheckPassed"] : L["ConnectorLastCheckFailed"]])
+                            }
+                            else
+                            {
+                                @L["ConnectionNotTested"]
+                            }
+                            @(" ")@(CheckInterval is { } minutes ? L["ConnectorCheckSchedule", minutes] : L["ConnectorCheckScheduleOff"])
+                        </p>
+                    }
                     @if (report is not null)
                     {
-                        <div class="ci-stack ci-stack-sm" data-testid="connector-checks" aria-live="polite">
-                            <Callout Tone="@(report.CanProvision ? Tone.Success : Tone.Warning)" Dense="true">
-                                @(report.CanProvision ? L["ConnectorReady", report.ElapsedMs] : L["ConnectorNotReady"])
-                            </Callout>
-                            <ul class="ci-checks" role="list">
-                                @foreach (var check in report.Checks)
-                                {
-                                    <li class="ci-check" @key="check.Id" data-check="@check.Id">
-                                        <StatusChip Kind="@CheckKind(check.Status)" Label="@CheckStatusLabel(check.Status)" />
-                                        <div class="ci-check-body">
-                                            <span class="ci-check-name">@CheckName(check.Id)</span>
-                                            <span class="ci-small ci-text-2">@L.Localize(check.Message)</span>
-                                        </div>
-                                    </li>
-                                }
-                            </ul>
-                        </div>
+                        <ConnectorChecks Report="report" />
                     }
                 </ChildContent>
             </Section>
@@ -180,7 +179,8 @@
     private IReadOnlyList<UiOption<string>> DefaultOptions =>
     [
         new(ProjectStorageProviders.Sqlite, L["StorageSqlite"], L["NewProjectSqliteHint"], Icons.Database),
-        new(ProjectStorageProviders.PostgreSql, L["StoragePostgreSql"], L["NewProjectPostgresHint"], Icons.Server, profile is null),
+        new(ProjectStorageProviders.PostgreSql, L["StoragePostgreSql"], L["NewProjectPostgresHint"], Icons.Server,
+            profile is null || profile.LastTest?.LacksCreateDatabase == true),
         .. Options.Storage.AllowSharedStorage
             ? [new UiOption<string>(ProjectStorageProviders.Shared, L["StorageShared"], L["NewProjectSharedHint"], Icons.Layers)]
             : Array.Empty<UiOption<string>>(),
@@ -284,17 +284,39 @@
         new("connectTimeoutSeconds", L["ConnectionTimeout"], "pg-connect-timeout-seconds"),
         new("maintenanceDatabase", L["MaintenanceDatabase"], "pg-maintenance-database"));
 
+    private int? CheckInterval => DatabaseConnectorHealthMonitor.Interval(Options.Storage) is { } interval ? (int)interval.TotalMinutes : null;
+
+    private string TriggerLabel(string? trigger) => trigger switch
+    {
+        ConnectorTestTriggers.Scheduled => L["ConnectorTriggerScheduled"],
+        ConnectorTestTriggers.Save => L["ConnectorTriggerSave"],
+        _ => L["ConnectorTriggerManual"],
+    };
+
     private async Task SaveAsync()
     {
         saving = true;
         var request = Draft();
         DatabaseConnectorView? saved = null;
-        var ok = await TryAsync(async () => saved = await QueryAdminAsync((sp, scope, ct) => profile is null
-            ? sp.Get<DatabaseConnectorService>().CreateAsync(scope, ConnectorTypes.PostgreSql, request, ct)
-            : sp.Get<DatabaseConnectorService>().UpdateAsync(scope, ConnectorTypes.PostgreSql, request, ct)), L["ConnectionSaved"]);
+        var ok = await TryAsync(async () =>
+        {
+            try
+            {
+                saved = await QueryAdminAsync((sp, scope, ct) => profile is null
+                    ? sp.Get<DatabaseConnectorService>().CreateAsync(scope, ConnectorTypes.PostgreSql, request, ct)
+                    : sp.Get<DatabaseConnectorService>().UpdateAsync(scope, ConnectorTypes.PostgreSql, request, ct));
+            }
+            catch (CreateDatabasePrivilegeMissingException ex)
+            {
+                // Not saved: show the checks with the CREATEDB fix next to the form.
+                report = ex.Report;
+                throw;
+            }
+        }, L["ConnectionSaved"]);
         if (ok && saved is not null)
         {
             profile = saved;
+            report = saved.LastTest ?? report;
             Fill(saved);
         }
         saving = false;
@@ -320,6 +342,8 @@
         var provider = defaultProvider;
         await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
         {
+            // PostgreSQL only while its provisioning role can create databases (tested now).
+            if (provider == ProjectStorageProviders.PostgreSql) await sp.Get<DatabaseConnectorService>().EnsureUsableForNewProjectsAsync(scope, ct);
             await sp.Get<ProjectStorageSettings>().SaveDefaultsAsync(new ProjectStorageDefaults { DefaultProvider = provider }, scope.DisplayName, ct);
             await sp.Get<ContextIndex.Core.Auditing.IAuditLog>().WriteAsync(new ContextIndex.Core.Auditing.AuditEvent
             {
@@ -327,38 +351,6 @@
             }, ct);
         }), L["Saved"]);
     }
-
-    private static StatusKind CheckKind(CheckStatus status) => status switch
-    {
-        CheckStatus.Verified => StatusKind.Success,
-        CheckStatus.NotPermitted => StatusKind.Warning,
-        CheckStatus.Failed => StatusKind.Failed,
-        _ => StatusKind.Neutral,
-    };
-
-    private string CheckStatusLabel(CheckStatus status) => status switch
-    {
-        CheckStatus.Verified => L["CheckVerified"],
-        CheckStatus.NotPermitted => L["CheckNotPermitted"],
-        CheckStatus.Failed => L["CheckFailed"],
-        _ => L["CheckUnknown"],
-    };
-
-    private string CheckName(string id) => id switch
-    {
-        ConnectorCheckIds.Connectivity => L["CheckConnectivity"],
-        ConnectorCheckIds.Authentication => L["CheckAuthentication"],
-        ConnectorCheckIds.ServerVersion => L["CheckServerVersion"],
-        ConnectorCheckIds.Tls => L["CheckTls"],
-        ConnectorCheckIds.CreateDatabase => L["CheckCreateDatabase"],
-        ConnectorCheckIds.PgvectorAvailable => L["CheckPgvectorAvailable"],
-        ConnectorCheckIds.PgvectorInstallable => L["CheckPgvectorInstallable"],
-        ConnectorCheckIds.SchemaPrivileges => L["CheckSchemaPrivileges"],
-        ConnectorCheckIds.RuntimeRole => L["CheckRuntimeRole"],
-        ConnectorCheckIds.ProjectDatabases => L["CheckProjectDatabases"],
-        ConnectorCheckIds.ProvisioningProbe => L["CheckProvisioningProbe"],
-        _ => id,
-    };
 
     private string StateLabel(string state) => state switch
     {

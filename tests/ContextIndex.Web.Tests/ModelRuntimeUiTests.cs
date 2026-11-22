@@ -146,6 +146,52 @@ public sealed class ModelRuntimeUiTests : IAsyncDisposable
         Assert.Empty(All(empty, "[data-testid=runtime-system]"));
     }
 
+    private static List<string?> MetricRows(IRenderedComponent<ModelRuntimePanel> cut) =>
+        All(cut, ".ci-rt-metrics > div").Select(d => d.QuerySelector("dd")!.GetAttribute("data-testid")).ToList();
+
+    [Fact]
+    public void The_card_renders_the_same_rows_in_every_state_so_that_the_layout_does_not_move()
+    {
+        var idle = Model("local:a", ModelRuntimeStates.NotLoaded) with { Placement = null, UptimeSeconds = null, IdleSeconds = null, UnloadAt = null, LastTokensPerSecond = null };
+        var cut = context.Render<ModelRuntimePanel>(p => p.Add(s => s.Status, Status(idle)));
+        var rows = MetricRows(cut);
+        // Not loaded: every row is there, "–" until known; the slots fill the activity row.
+        Assert.Equal("–", One(cut, "[data-testid=runtime-uptime]").TextContent.Trim());
+        Assert.Equal("–", One(cut, "[data-testid=runtime-device]").TextContent.Trim());
+        Assert.NotNull(One(cut, "[data-testid=runtime-activity]").QuerySelector("[data-testid=runtime-slots]"));
+
+        // Loading: the same rows; the load takes the slots' place in the same row.
+        var loading = idle with { State = ModelRuntimeStates.Loading, LoadProgress = new ModelLoadProgress { Phase = ModelLoadPhases.Offloading, Percent = 42 } };
+        cut.Render(p => p.Add(s => s.Status, Status(loading)));
+        Assert.Equal(rows, MetricRows(cut));
+        var activity = One(cut, "[data-testid=runtime-activity]");
+        Assert.NotNull(activity.QuerySelector("[data-testid=runtime-load-progress]"));
+        Assert.Null(activity.QuerySelector("[data-testid=runtime-slots]"));
+
+        // Loaded: the same rows with values; an instance shows its speed ("–" until it answered).
+        var ready = Model("local:a", ModelRuntimeStates.Ready) with
+        {
+            Instances = [new ModelInstanceStatus { Id = "0", State = ModelRuntimeStates.Ready, MaxParallel = 1 }],
+        };
+        cut.Render(p => p.Add(s => s.Status, Status(ready)));
+        Assert.Equal(rows, MetricRows(cut));
+        Assert.Contains("idle 3m 00s", One(cut, "[data-testid=runtime-uptime]").TextContent, StringComparison.Ordinal);
+        Assert.Equal("– tokens/s", One(cut, "[data-testid=runtime-instance-speed]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void The_machine_load_keeps_the_gpu_figure_once_shown()
+    {
+        var cut = context.Render<ModelRuntimePanel>(p => p.Add(s => s.Status, Status()));
+        Assert.Contains("GPU 71 %", One(cut, "[data-testid=runtime-system]").TextContent, StringComparison.Ordinal);
+        // A sample without the GPU (the sampler missed it for a moment): "–" instead of a tile that shrinks and grows again.
+        cut.Render(p => p.Add(s => s.Status, Status() with { System = new RuntimeSystemLoad { ProcessCpuPercent = 38, SystemCpuPercent = 52 } }));
+        Assert.Contains("GPU –", One(cut, "[data-testid=runtime-system]").TextContent, StringComparison.Ordinal);
+        // A machine without a GPU never shows it.
+        var other = context.Render<ModelRuntimePanel>(p => p.Add(s => s.Status, Status() with { System = new RuntimeSystemLoad { ProcessCpuPercent = 1, SystemCpuPercent = 2 } }));
+        Assert.Equal(2, other.FindAll("[data-testid=runtime-system] .ci-rt-system > span").Count);
+    }
+
     [Theory]
     [InlineData(null, 0, 0, "not-loaded", "Not loaded")]
     [InlineData(ModelRuntimeStates.Loading, 0, 0, "loading", "Loading")]

@@ -252,6 +252,15 @@ public static class ServiceMessages
     public const string PgProbeOkRuntime = "A temporary database was created, pgvector enabled, a table created and used by the runtime role, and the database removed again.";
     public const string PgProbeFailed = "Provisioning failed: {0}";
     public const string PgDatabaseExists = "A database named '{0}' already exists on the server.";
+    public const string PgCreateDbRequired = "'{0}' cannot create databases. Each project can get its own PostgreSQL database, so this role needs CREATEDB. Grant it with: ALTER ROLE {1} CREATEDB;";
+    public const string PgCreateDbConfirmed = "'{0}' can create databases (CREATEDB), as project databases require.";
+    public const string ConnectorNotSaved = "The PostgreSQL connection was not saved. {0}";
+    public const string StorageDefaultPostgresRefused = "PostgreSQL cannot be the default for new projects. {0}";
+    public const string ManagementDatabaseNotSaved = "The management database was not changed. {0}";
+    public const string ManagementDatabaseLocked = "The management database is set by configuration (appsettings or environment variables) and cannot be changed here.";
+    public const string ManagementDatabaseProviderUnknown = "Unknown database provider '{0}'. Use sqlite or postgresql.";
+    public const string ManagementConnectionStringRequired = "Enter a connection string, or use the saved PostgreSQL connection with a database name.";
+    public const string ManagementSavedConnectionPostgresOnly = "The saved connection can only be used for PostgreSQL.";
 
     // ------------------------------------------------------------------ updates
     public const string UpdateChannelInvalid = "The update channel must be stable or prerelease.";

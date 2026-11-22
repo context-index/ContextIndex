@@ -182,6 +182,8 @@ public static class ContextIndexWebHost
         builder.Services.AddScoped<UiSession>();
         builder.Services.AddScoped<ExternalLogin>();
         builder.Services.AddSingleton<SetupState>();
+        builder.Services.AddSingleton<HostRestart>();
+        builder.Services.AddSingleton<SetupDatabaseResults>();
 
         // ---------------------------------------------------------------- rate limiting
         builder.Services.AddContextIndexRateLimiting(builder.Configuration, options);

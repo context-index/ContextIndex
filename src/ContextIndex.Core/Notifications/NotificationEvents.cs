@@ -118,6 +118,7 @@ public static class NotificationEventTypes
     public const string DatabaseUnreachable = "database.unreachable";
     public const string StorageChangeFailed = "storage.change_failed";
     public const string LargeSqliteProject = "storage.large_sqlite";
+    public const string DatabaseConnectorCheckFailed = "storage.connector_check_failed";
     public const string IndexingFailed = "indexing.failed";
     public const string IndexingFileErrors = "indexing.file_errors";
     public const string IndexStale = "index.stale";

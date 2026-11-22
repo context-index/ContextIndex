@@ -40,3 +40,10 @@
 .ci-ai-guide-steps { margin: 0; padding-inline-start: 1.3em; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
 .ci-ai-row-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .ci-ai-project-add { align-items: flex-end; }
+/* The default model with its live state: two columns where there is room, so the state's text never wraps the line. */
+@media (min-width: 720px) {
+    .ci-ai-fact-wide { grid-column: span 2; }
+}
+.ci-ai-facts dd { font-variant-numeric: tabular-nums; }
+/* The name and the state chip side by side, centered: the chip's icon or pulse never changes the line's height. */
+.ci-ai-facts .ci-ai-fact-state { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
