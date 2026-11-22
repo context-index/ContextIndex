@@ -88,7 +88,7 @@
                 }
             </dd>
         </div>
-        <div><dt>@L["MonSystemUptime"]</dt><dd>@(system.UptimeSeconds is { } up ? Ui.Duration(up) : "–")</dd></div>
+        <div><dt>@L["MonSystemUptime"]</dt><dd>@(system.UptimeSeconds is { } up ? Durations.Format(L, up) : "–")</dd></div>
         <div><dt>@L["Architecture"]</dt><dd class="ci-mono">@View.Current.Architecture</dd></div>
         <div><dt>@L["OperatingSystem"]</dt><dd>@View.Current.OperatingSystem</dd></div>
         <div><dt>@L["Runtime"]</dt><dd>@View.Current.Runtime</dd></div>

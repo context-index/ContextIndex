@@ -107,6 +107,8 @@
   <data name="ModeKeywordHint" xml:space="preserve"><value>الكلمات والمعرّفات والرموز المطابقة تمامًا فقط.</value></data>
   <data name="ModeHybridHint" xml:space="preserve"><value>المعرّفات المطابقة تمامًا + المعنى + العلاقات. موصى به.</value></data>
   <data name="MinutesShort" xml:space="preserve"><value>د</value></data>
+  <data name="SecondsShort" xml:space="preserve"><value>ث</value></data>
+  <data name="MillisecondsShort" xml:space="preserve"><value>مللي ث</value></data>
   <data name="MinimumCertainty" xml:space="preserve"><value>الحد الأدنى لدرجة اليقين</value></data>
   <data name="McpTransport" xml:space="preserve"><value>آلية نقل MCP</value></data>
   <data name="MatchSemanticHint" xml:space="preserve"><value>معنى مشابه، ربما بلغة أخرى.</value></data>
@@ -211,6 +213,12 @@
   <data name="AgoHours" xml:space="preserve"><value>منذ {0} ساعة</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>منذ {0} دقيقة</value></data>
   <data name="AgoNow" xml:space="preserve"><value>الآن</value></data>
+  <data name="DurHoursMinutes" xml:space="preserve"><value>{0} س {1} د</value></data>
+  <data name="DurMinutesSeconds" xml:space="preserve"><value>{0} د {1} ث</value></data>
+  <data name="DurSeconds" xml:space="preserve"><value>{0} ث</value></data>
+  <data name="DurUnderMinute" xml:space="preserve"><value>أقل من دقيقة</value></data>
+  <data name="DurMilliseconds" xml:space="preserve"><value>{0} مللي ث</value></data>
+  <data name="DurLatencySeconds" xml:space="preserve"><value>{0} ث</value></data>
   <data name="Why" xml:space="preserve"><value>السبب</value></data>
   <data name="VectorStore" xml:space="preserve"><value>مخزن المتجهات</value></data>
   <data name="Value" xml:space="preserve"><value>القيمة</value></data>
@@ -3704,6 +3712,7 @@
   <data name="AiRtVramEstimated" xml:space="preserve"><value>VRAM ≈ {0}</value></data>
   <data name="AiRtPerChat" xml:space="preserve"><value>لكل محادثة متوازية</value></data>
   <data name="AiRtPerChatValue" xml:space="preserve"><value>≈ {0} عند {1} رمز</value></data>
+  <data name="AiRtPerChatBytes" xml:space="preserve"><value>≈ {0}</value></data>
   <data name="AiRtSpeed" xml:space="preserve"><value>رموز في الثانية</value></data>
   <data name="AiRtSpeedValue" xml:space="preserve"><value>الآن {0} · الأخيرة {1}</value></data>
   <data name="AiRtUptime" xml:space="preserve"><value>محمَّل منذ</value></data>

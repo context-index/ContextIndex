@@ -10,8 +10,8 @@
     <div class="ci-grid ci-kpis" style="--ci-min:170px;--ci-gap:12px" data-testid="analytics-totals">
         <StatTile Label="@L["Requests"]" Value="@MonitoringUi.Number(T.Requests)" Icon="@Icons.Activity" Hint="@L["PerSecondValue", MonitoringUi.Rate(T.RequestsPerSecond)]" data-testid="total-requests" />
         <StatTile Label="@L["Failures"]" Value="@MonitoringUi.Number(T.Failures)" Icon="@Icons.ErrorCircle" Hint="@L["ErrorRateValue", MonitoringUi.Percent(T.ErrorRatePercent)]" />
-        <StatTile Label="@L["LatencyP50P95"]" Value="@($"{MonitoringUi.Ms(T.P50Ms)} / {MonitoringUi.Ms(T.P95Ms)}")" Icon="@Icons.Timer"
-                  Hint="@L["LatencyP99Max", MonitoringUi.Ms(T.P99Ms), MonitoringUi.Ms(T.MaxMs), MonitoringUi.Ms(T.AverageMs)]" />
+        <StatTile Label="@L["LatencyP50P95"]" Value="@($"{Durations.Milliseconds(L, T.P50Ms)} / {Durations.Milliseconds(L, T.P95Ms)}")" Icon="@Icons.Timer"
+                  Hint="@L["LatencyP99Max", Durations.Milliseconds(L, T.P99Ms), Durations.Milliseconds(L, T.MaxMs), Durations.Milliseconds(L, T.AverageMs)]" />
         <StatTile Label="@L["PayloadSizes"]" Value="@MonitoringUi.Bytes(T.AverageResponseBytes)" Icon="@Icons.Download"
                   Hint="@L["PayloadTotals", Ui.Bytes(T.RequestBytes), Ui.Bytes(T.ResponseBytes)]" />
         <StatTile Label="@L["RejectedRequests"]" Value="@MonitoringUi.Number(T.RateLimited + T.AuthFailures)" Icon="@Icons.Shield"
@@ -36,7 +36,7 @@
         </Section>
         <Section Title="@L["LatencyTrend"]" Level="3" Description="@ResolutionText">
             <LineChart Title="@L["LatencyTrend"]" ShowLegend="true" Height="160" From="Analytics.From" To="Analytics.To" MaxGap="MonitoringUi.GapFor(Analytics.ResolutionMinutes)"
-                       EmptyText="@L["NoRequestsInPeriod"]" ValueFormat="v => MonitoringUi.Ms(v)" Threshold="SlowThresholdMs" ThresholdLabel="@L["SlowRequestThreshold"]"
+                       EmptyText="@L["NoRequestsInPeriod"]" ValueFormat="v => Durations.Milliseconds(L, v)" Threshold="SlowThresholdMs" ThresholdLabel="@L["SlowRequestThreshold"]"
                        Series="@([new ChartSeries(L["LatencyP95"], Analytics.Series.Select(p => new ChartPoint(p.Start, p.P95Ms)).ToList()), new ChartSeries(L["LatencyAverage"], Analytics.Series.Select(p => new ChartPoint(p.Start, p.AverageMs)).ToList())])" />
         </Section>
         <Section Title="@L["StatusDistribution"]" Level="3" data-testid="status-distribution">
@@ -72,9 +72,9 @@
                 <td class="ci-num">@MonitoringUi.Number(context.Stats.Requests)</td>
                 <td class="ci-num">@MonitoringUi.Rate(context.Stats.RequestsPerSecond)</td>
                 <td class="ci-num @(context.Stats.ErrorRatePercent > 0 ? "ci-error-text" : "")">@MonitoringUi.Percent(context.Stats.ErrorRatePercent)</td>
-                <td class="ci-num">@MonitoringUi.Ms(context.Stats.P50Ms)</td>
-                <td class="ci-num">@MonitoringUi.Ms(context.Stats.P95Ms)</td>
-                <td class="ci-num">@MonitoringUi.Ms(context.Stats.P99Ms)</td>
+                <td class="ci-num">@Durations.Milliseconds(L, context.Stats.P50Ms)</td>
+                <td class="ci-num">@Durations.Milliseconds(L, context.Stats.P95Ms)</td>
+                <td class="ci-num">@Durations.Milliseconds(L, context.Stats.P99Ms)</td>
                 <td class="ci-num">@MonitoringUi.Bytes(context.Stats.AverageResponseBytes)</td>
                 @if (ShowTokens)
                 {
@@ -128,7 +128,7 @@
     /// <summary>The service's threshold warnings in the UI language (values from the totals).</summary>
     private IEnumerable<string> Warnings => Analytics.Warnings.Select(w =>
         w.StartsWith("Error rate", StringComparison.Ordinal) ? L["WarnErrorRate", MonitoringUi.Percent(T.ErrorRatePercent)].Value
-        : w.StartsWith("P95 latency", StringComparison.Ordinal) ? L["WarnP95Latency", MonitoringUi.Ms(T.P95Ms)].Value
+        : w.StartsWith("P95 latency", StringComparison.Ordinal) ? L["WarnP95Latency", Durations.Milliseconds(L, T.P95Ms)].Value
         : w.StartsWith("More than", StringComparison.Ordinal) ? L["AnalyticsTruncated"].Value
         : w);
 }

@@ -216,7 +216,9 @@ internal sealed partial class PluginProtectedStore(PluginRuntime runtime, string
             {
                 if (await db.PluginProtectedValues.CountAsync(v => v.PluginId == pluginId, cancellationToken) >= MaxKeys)
                     throw new InvalidOperationException($"A plugin can store at most {MaxKeys} protected values.");
-                db.PluginProtectedValues.Add(row = new PluginProtectedEntry { PluginId = pluginId, Key = key });
+                // Two writes of a new key at the same time: inserted once (atomically), then both update the stored row.
+                await db.InsertIfMissingAsync(new PluginProtectedEntry { PluginId = pluginId, Key = key, Value = Convert.ToBase64String(protectedBytes) }, cancellationToken);
+                row = await db.PluginProtectedValues.FirstAsync(v => v.PluginId == pluginId && v.Key == key, cancellationToken);
             }
             row.Value = Convert.ToBase64String(protectedBytes);
             row.UpdatedAt = DateTimeOffset.UtcNow;

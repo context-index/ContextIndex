@@ -54,7 +54,7 @@
                     <div class="ci-grid ci-kpis" style="--ci-min:180px;--ci-gap:12px">
                         <StatTile Label="@L["Requests"]" Value="@MonitoringUi.Number(mcp.Tools.Totals.Requests)" Icon="@Icons.Terminal" data-testid="my-mcp-requests" />
                         <StatTile Label="@L["ErrorRate"]" Value="@MonitoringUi.Percent(mcp.Tools.Totals.ErrorRatePercent)" Icon="@Icons.Warning" />
-                        <StatTile Label="@L["LatencyP95"]" Value="@MonitoringUi.Ms(mcp.Tools.Totals.P95Ms)" Icon="@Icons.Timer" />
+                        <StatTile Label="@L["LatencyP95"]" Value="@Durations.Milliseconds(L, mcp.Tools.Totals.P95Ms)" Icon="@Icons.Timer" />
                         <StatTile Label="@L["MyUsageMcpTokens"]" Value="@MonitoringUi.Number(mcp.Tools.Totals.EstimatedTokens)" Icon="@Icons.Layers" Hint="@L["MyUsageMcpTokensHint"]" />
                     </div>
                     <RequestAnalyticsView Analytics="mcp.Tools" GroupTitle="@L["GroupBy_operation"]" ShowTokens="true" ShowCallers="false" />

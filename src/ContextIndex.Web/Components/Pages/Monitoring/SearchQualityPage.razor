@@ -96,7 +96,7 @@
                             <StatTile Label="@L["HitAt3"]" Value="@MonitoringUi.Percent(e.HitAt3Percent)" />
                             <StatTile Label="@L["HitAt10"]" Value="@MonitoringUi.Percent(e.HitAt10Percent)" />
                             <StatTile Label="@L["MeanReciprocalRank"]" Value="@e.MeanReciprocalRank.ToString("0.000", System.Globalization.CultureInfo.CurrentCulture)" />
-                            <StatTile Label="@L["AverageLatency"]" Value="@MonitoringUi.Ms(e.AverageLatencyMs)" Hint="@L["EvaluatedOf", e.Evaluated, e.Queries]" />
+                            <StatTile Label="@L["AverageLatency"]" Value="@Durations.Milliseconds(L, e.AverageLatencyMs)" Hint="@L["EvaluatedOf", e.Evaluated, e.Queries]" />
                         </div>
                     }
                     <ErrorSummary Issues="ReferenceIssues" Attempt="ValidationAttempt" />
@@ -147,7 +147,7 @@
                                     <Badge Tone="Tone.Error" Icon="@Icons.Ban">@L["NotInTop10"]</Badge>
                                 }
                             </td>
-                            <td class="ci-num">@(context.LastLatencyMs is { } ms ? MonitoringUi.Ms(ms) : "–")</td>
+                            <td class="ci-num">@(context.LastLatencyMs is { } ms ? Durations.Milliseconds(L, ms) : "–")</td>
                             <td class="ci-nowrap ci-small">@Ui.Relative(L, context.LastEvaluatedAt)</td>
                             <td class="ci-actions">
                                 <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Trash" AriaLabel="@L["DeleteReferenceQuery", context.Query]"
@@ -306,9 +306,9 @@
             <RowTemplate>
                 <td class="ci-mono">@context.Name</td>
                 <td class="ci-num">@MonitoringUi.Number(context.Requests)</td>
-                <td class="ci-num">@MonitoringUi.Ms(context.AverageMs)</td>
-                <td class="ci-num">@MonitoringUi.Ms(context.P50Ms)</td>
-                <td class="ci-num">@MonitoringUi.Ms(context.P95Ms)</td>
+                <td class="ci-num">@Durations.Milliseconds(L, context.AverageMs)</td>
+                <td class="ci-num">@Durations.Milliseconds(L, context.P50Ms)</td>
+                <td class="ci-num">@Durations.Milliseconds(L, context.P95Ms)</td>
             </RowTemplate>
             <EmptyContent><span class="ci-muted ci-small">@L["NoSearchesInPeriod"]</span></EmptyContent>
         </DataTable>

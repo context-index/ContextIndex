@@ -322,6 +322,11 @@ public sealed record ChatRuntimeStatus
     public int MaxLoadedModels { get; init; }
     public long MemoryTotalBytes { get; init; }
     public long MemoryBudgetBytes { get; init; }
+    /// <summary>
+    /// The context length of the settings (tokens of each parallel chat): what local models are loaded with, also known while a model is still
+    /// loading (its <see cref="ModelPlacement.ContextLength"/> is reported once it is loaded).
+    /// </summary>
+    public int ContextLength { get; init; }
     /// <summary>Memory reserved by the loaded local models (their estimates).</summary>
     public long MemoryReservedBytes { get; init; }
     public bool AutoLoad { get; init; }
