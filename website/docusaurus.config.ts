@@ -1,0 +1,165 @@
+import {themes as prismThemes} from 'prism-react-renderer';
+import type {Config} from '@docusaurus/types';
+import type * as Preset from '@docusaurus/preset-classic';
+
+/*
+ * ContextIndex documentation site. website/README.md explains previewing, building, writing and translating.
+ *
+ * LICENSE_URL is the single switch of the "License" link in the header and the footer. While it is null, the link opens the
+ * placeholder page /license, which is clearly marked "License pending". When the license is final, set it to the published
+ * license text (for example the LICENSE file on the repository's main branch); the placeholder page is then no longer linked.
+ */
+const LICENSE_URL: string | null = null;
+
+/** Public URL and base path of the site; override them for a preview deployment (DOCS_URL, DOCS_BASE_URL). */
+const SITE_URL = process.env.DOCS_URL ?? 'https://contextindex.example';
+const BASE_URL = process.env.DOCS_BASE_URL ?? '/';
+
+/** The nine UI languages of the product. English is the source of the documentation. */
+const LOCALES = ['en', 'de', 'fr', 'es', 'it', 'pt', 'tr', 'el', 'ar'];
+
+const licenseLink = LICENSE_URL ? {href: LICENSE_URL} : {to: '/license'};
+
+const config: Config = {
+  title: 'ContextIndex',
+  tagline: 'Project knowledge, ready for your AI agents.',
+  favicon: 'img/brand/favicon.svg',
+  url: SITE_URL,
+  baseUrl: BASE_URL,
+  trailingSlash: false,
+
+  onBrokenLinks: 'throw',
+  onBrokenAnchors: 'throw',
+  onDuplicateRoutes: 'throw',
+  markdown: {
+    hooks: {onBrokenMarkdownLinks: 'throw', onBrokenMarkdownImages: 'throw'},
+  },
+
+  // Preview phase: not indexed by search engines. The site loads nothing from third parties (no analytics, no font CDN, no
+  // external search service).
+  noIndex: true,
+
+  i18n: {
+    defaultLocale: 'en',
+    locales: LOCALES,
+    localeConfigs: {
+      en: {label: 'English', htmlLang: 'en'},
+      de: {label: 'Deutsch', htmlLang: 'de-CH'},
+      fr: {label: 'Français', htmlLang: 'fr'},
+      es: {label: 'Español', htmlLang: 'es'},
+      it: {label: 'Italiano', htmlLang: 'it'},
+      pt: {label: 'Português', htmlLang: 'pt'},
+      tr: {label: 'Türkçe', htmlLang: 'tr'},
+      el: {label: 'Ελληνικά', htmlLang: 'el'},
+      ar: {label: 'العربية', htmlLang: 'ar', direction: 'rtl'},
+    },
+  },
+
+  presets: [
+    [
+      'classic',
+      {
+        docs: {
+          routeBasePath: 'docs',
+          sidebarPath: './sidebars.ts',
+          breadcrumbs: true,
+        },
+        blog: false,
+        theme: {customCss: './src/css/custom.css'},
+      } satisfies Preset.Options,
+    ],
+  ],
+
+  themes: [
+    [
+      // Local search: the index is built with the site and searched in the browser. No query leaves the page.
+      '@easyops-cn/docusaurus-search-local',
+      {
+        hashed: true,
+        language: ['en', 'de', 'fr', 'es', 'it', 'pt', 'tr', 'el', 'ar'],
+        indexBlog: false,
+        docsRouteBasePath: 'docs',
+        highlightSearchTermsOnTargetPage: true,
+        explicitSearchResultPath: true,
+      },
+    ],
+  ],
+
+  themeConfig: {
+    image: 'img/brand/social-preview.png',
+    colorMode: {defaultMode: 'dark', respectPrefersColorScheme: true},
+    docs: {sidebar: {hideable: true, autoCollapseCategories: false}},
+    tableOfContents: {minHeadingLevel: 2, maxHeadingLevel: 3},
+    navbar: {
+      title: '',
+      logo: {
+        alt: 'ContextIndex',
+        src: 'img/brand/contextindex-lockup-horizontal-light.svg',
+        srcDark: 'img/brand/contextindex-lockup-horizontal-dark.svg',
+        width: 160,
+        height: 34,
+      },
+      items: [
+        {to: '/docs/getting-started', label: 'Get started', position: 'left', activeBaseRegex: '/docs/getting-started(/|$)'},
+        {to: '/docs/user-guide', label: 'User guide', position: 'left', activeBaseRegex: '/docs/user-guide(/|$)'},
+        {to: '/docs/administration', label: 'Administration', position: 'left', activeBaseRegex: '/docs/administration(/|$)'},
+        {to: '/docs/developer-guide', label: 'Developers', position: 'left', activeBaseRegex: '/docs/developer-guide(/|$)'},
+        {
+          type: 'dropdown',
+          label: 'Reference',
+          position: 'left',
+          items: [
+            {type: 'doc', docId: 'cli/index', label: 'CLI'},
+            {type: 'doc', docId: 'mcp/index', label: 'MCP'},
+            {type: 'doc', docId: 'http-api/index', label: 'HTTP API'},
+            {type: 'doc', docId: 'troubleshooting/index', label: 'Troubleshooting'},
+            {type: 'doc', docId: 'benchmarks/index', label: 'Benchmarks'},
+          ],
+        },
+        {type: 'custom-madeInSwitzerland', position: 'right'},
+        {...licenseLink, label: 'License', position: 'right', className: 'ci-nav-license'},
+        {type: 'localeDropdown', position: 'right'},
+        {type: 'search', position: 'right'},
+      ],
+    },
+    footer: {
+      style: 'dark',
+      links: [
+        {
+          title: 'Documentation',
+          items: [
+            {label: 'Get started', to: '/docs/getting-started'},
+            {label: 'User guide', to: '/docs/user-guide'},
+            {label: 'Administration', to: '/docs/administration'},
+            {label: 'Installation', to: '/docs/installation'},
+          ],
+        },
+        {
+          title: 'Reference',
+          items: [
+            {label: 'Developer guide', to: '/docs/developer-guide'},
+            {label: 'CLI', to: '/docs/cli'},
+            {label: 'MCP', to: '/docs/mcp'},
+            {label: 'HTTP API', to: '/docs/http-api'},
+          ],
+        },
+        {
+          title: 'About',
+          items: [
+            {label: 'Troubleshooting', to: '/docs/troubleshooting'},
+            {label: 'Example projects', to: '/docs/about/example-projects'},
+            {...licenseLink, label: 'License'},
+          ],
+        },
+      ],
+      copyright: '© ContextIndex contributors',
+    },
+    prism: {
+      theme: prismThemes.github,
+      darkTheme: prismThemes.vsDark,
+      additionalLanguages: ['bash', 'powershell', 'csharp', 'json', 'sql', 'docker', 'ini', 'yaml'],
+    },
+  } satisfies Preset.ThemeConfig,
+};
+
+export default config;
