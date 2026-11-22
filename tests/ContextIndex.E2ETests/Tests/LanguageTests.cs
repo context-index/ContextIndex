@@ -219,14 +219,14 @@ public sealed class LanguageE2ETests(SeededServerFixture fixture, PlaywrightFixt
         await Expect(line).ToBeVisibleAsync();
         await Expect(line.Locator(".ci-sr-only")).ToHaveTextAsync("Made with love in Switzerland");
         await Expect(line.Locator(".ci-madein-visual")).ToHaveAttributeAsync("aria-hidden", "true");
-        await Expect(line.Locator("img.ci-madein-flag")).ToHaveAttributeAsync("alt", "");
-        Assert.True(await line.Locator("img.ci-madein-flag").EvaluateAsync<bool>("i => i.complete && i.naturalWidth > 0"), "The Swiss flag did not load.");
+        var swissFlag = await line.Locator("svg.ci-madein-flag").BoundingBoxAsync();
+        Assert.True(swissFlag is { Width: > 0 } && Math.Abs(swissFlag.Width - swissFlag.Height) < 0.5, "The Swiss flag is square.");
 
         // Collapsed sidebar: heart and flag with the sentence as tooltip.
         await Page.Locator(".ci-topbar-collapse").ClickAsync();
         await Expect(line).ToHaveClassAsync(new Regex("ci-madein-compact"));
         await Expect(line).ToHaveAttributeAsync("title", "Made with love in Switzerland");
-        await Expect(line.Locator("img.ci-madein-flag")).ToBeVisibleAsync();
+        await Expect(line.Locator("svg.ci-madein-flag")).ToBeVisibleAsync();
         await Page.Locator(".ci-topbar-collapse").ClickAsync();
 
         // Arabic: translated, laid out right-to-left (the flag ends the line on the left).
@@ -234,7 +234,7 @@ public sealed class LanguageE2ETests(SeededServerFixture fixture, PlaywrightFixt
         await WaitForInteractiveAsync();
         await Expect(line.Locator(".ci-sr-only")).ToHaveTextAsync(Text("MadeInSwitzerland", "ar"));
         var heart = await line.Locator("svg.ci-madein-heart").BoundingBoxAsync();
-        var flag = await line.Locator("img.ci-madein-flag").BoundingBoxAsync();
+        var flag = await line.Locator("svg.ci-madein-flag").BoundingBoxAsync();
         Assert.True(flag!.X < heart!.X, "In Arabic the flag follows the text on the left.");
         var sidebar = await Page.Locator("#ci-sidebar").BoundingBoxAsync();
         Assert.True(flag.X >= sidebar!.X && flag.X + flag.Width <= sidebar.X + sidebar.Width, "The line stays inside the sidebar.");
