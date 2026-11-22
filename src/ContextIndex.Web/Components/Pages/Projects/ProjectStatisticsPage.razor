@@ -66,17 +66,17 @@
                     <div class="ci-grid-2">
                         <Section Title="@L["DurationsThroughput"]" data-testid="durations">
                             <dl class="ci-facts">
-                                <div><dt>@L["LastRunDuration"]</dt><dd>@Ui.Duration(s.Durations.LastRunSeconds)</dd></div>
-                                <div><dt>@L["LastFullRebuild"]</dt><dd>@Ui.Duration(s.Durations.LastFullRebuildSeconds)</dd></div>
-                                <div><dt>@L["AverageFullRebuild"]</dt><dd>@Ui.Duration(s.Durations.AverageFullRebuildSeconds)</dd></div>
-                                <div><dt>@L["AverageIncremental"]</dt><dd>@Ui.Duration(s.Durations.AverageIncrementalSeconds)</dd></div>
-                                <div><dt>@L["AverageQueueWait"]</dt><dd>@Ui.Duration(s.Durations.AverageQueueWaitSeconds)</dd></div>
+                                <div><dt>@L["LastRunDuration"]</dt><dd>@Durations.Format(L, s.Durations.LastRunSeconds)</dd></div>
+                                <div><dt>@L["LastFullRebuild"]</dt><dd>@Durations.Format(L, s.Durations.LastFullRebuildSeconds)</dd></div>
+                                <div><dt>@L["AverageFullRebuild"]</dt><dd>@Durations.Format(L, s.Durations.AverageFullRebuildSeconds)</dd></div>
+                                <div><dt>@L["AverageIncremental"]</dt><dd>@Durations.Format(L, s.Durations.AverageIncrementalSeconds)</dd></div>
+                                <div><dt>@L["AverageQueueWait"]</dt><dd>@Durations.Format(L, s.Durations.AverageQueueWaitSeconds)</dd></div>
                                 <div><dt>@L["Throughput"]</dt><dd>@L["ThroughputSummary", MonitoringUi.Rate(s.Durations.FilesPerSecond), MonitoringUi.Rate(s.Durations.ReadMegabytesPerSecond), MonitoringUi.Rate(s.Durations.EmbeddingsPerSecond)]</dd></div>
                             </dl>
                         </Section>
                         <Section Title="@L["ReindexEstimate"]" data-testid="reindex-estimate">
                             <dl class="ci-facts">
-                                <div><dt>@L["EstimatedDuration"]</dt><dd class="ci-strong">@(s.Reindex.EstimatedSeconds is { } seconds ? Ui.Duration(seconds) : L["NotEnoughData"].Value)</dd></div>
+                                <div><dt>@L["EstimatedDuration"]</dt><dd class="ci-strong">@(s.Reindex.EstimatedSeconds is { } seconds ? Durations.Format(L, seconds) : L["NotEnoughData"].Value)</dd></div>
                                 <div><dt>@L["Basis"]</dt><dd>@MonitoringUi.ReindexBasis(L, s.Reindex.Basis)</dd></div>
                                 <div><dt>@L["Documents"]</dt><dd>@MonitoringUi.Number(s.Reindex.Documents)</dd></div>
                                 <div><dt>@L["Chunks"]</dt><dd>@MonitoringUi.Number(s.Reindex.Chunks)</dd></div>
@@ -121,7 +121,7 @@
                                     <td><div class="ci-cluster"><RunStatusChip Status="@context.Status" />@if (context.FullRebuild){<Badge>@L["FullRebuild"]</Badge>}</div></td>
                                     <td class="ci-nowrap">@Ui.Date(context.QueuedAt)</td>
                                     <td>@MonitoringUi.TriggerName(L, context.Trigger)</td>
-                                    <td class="ci-num ci-mono">@Ui.Duration(context.DurationSeconds)</td>
+                                    <td class="ci-num ci-mono">@Durations.Format(L, context.DurationSeconds)</td>
                                     <td class="ci-num">@MonitoringUi.Number(context.FilesChanged)</td>
                                     <td class="ci-num">@MonitoringUi.Number(context.FilesFailed)</td>
                                     <td class="ci-num">@MonitoringUi.Number(context.ChunksEmbedded)</td>

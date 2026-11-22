@@ -107,6 +107,8 @@
   <data name="ModeKeywordHint" xml:space="preserve"><value>Exact words, identifiers and symbols only.</value></data>
   <data name="ModeHybridHint" xml:space="preserve"><value>Exact identifiers + meaning + relationships. Recommended.</value></data>
   <data name="MinutesShort" xml:space="preserve"><value>min</value></data>
+  <data name="SecondsShort" xml:space="preserve"><value>s</value></data>
+  <data name="MillisecondsShort" xml:space="preserve"><value>ms</value></data>
   <data name="MinimumCertainty" xml:space="preserve"><value>Minimum certainty</value></data>
   <data name="McpTransport" xml:space="preserve"><value>MCP transport</value></data>
   <data name="MatchSemanticHint" xml:space="preserve"><value>Similar meaning, possibly in another language.</value></data>
@@ -211,6 +213,12 @@
   <data name="AgoHours" xml:space="preserve"><value>{0} h ago</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>{0} min ago</value></data>
   <data name="AgoNow" xml:space="preserve"><value>now</value></data>
+  <data name="DurHoursMinutes" xml:space="preserve"><value>{0}h {1}m</value></data>
+  <data name="DurMinutesSeconds" xml:space="preserve"><value>{0}m {1}s</value></data>
+  <data name="DurSeconds" xml:space="preserve"><value>{0}s</value></data>
+  <data name="DurUnderMinute" xml:space="preserve"><value>&lt; 1m</value></data>
+  <data name="DurMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="DurLatencySeconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="Why" xml:space="preserve"><value>Why</value></data>
   <data name="VectorStore" xml:space="preserve"><value>Vector store</value></data>
   <data name="Value" xml:space="preserve"><value>Value</value></data>
@@ -3716,6 +3724,7 @@
   <data name="AiRtVramEstimated" xml:space="preserve"><value>VRAM ≈ {0}</value></data>
   <data name="AiRtPerChat" xml:space="preserve"><value>Per parallel chat</value></data>
   <data name="AiRtPerChatValue" xml:space="preserve"><value>≈ {0} at {1} tokens</value></data>
+  <data name="AiRtPerChatBytes" xml:space="preserve"><value>≈ {0}</value></data>
   <data name="AiRtSpeed" xml:space="preserve"><value>Tokens per second</value></data>
   <data name="AiRtSpeedValue" xml:space="preserve"><value>now {0} · last {1}</value></data>
   <data name="AiRtUptime" xml:space="preserve"><value>Loaded for</value></data>
