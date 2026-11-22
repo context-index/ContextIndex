@@ -111,7 +111,7 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
             await Expect(thinking).ToHaveAttributeAsync("title", new Regex("when Think is on"));
             await Expect(Entry(id).Locator("[data-capability=tools]")).ToContainTextAsync("Uses project tools");
         }
-        await Expect(Entry("gemma-3-4b-it-q4km").Locator("[data-capability=none]")).ToContainTextAsync("No reasoning");
+        await Expect(Entry("gemma-3-4b-it-q4km").Locator("[data-capability=none]")).ToContainTextAsync("No thinking");
         // The new Qwen3 entries fit an ordinary machine and are pinned to the official repositories.
         await Expect(Entry("qwen3-8b-q4km")).ToContainTextAsync("Qwen/Qwen3-8B-GGUF@7c41481f57");
         await Expect(Entry("qwen3-1.7b-q8")).ToContainTextAsync("Qwen/Qwen3-1.7B-GGUF@90862c4b9d");

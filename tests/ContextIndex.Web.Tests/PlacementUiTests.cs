@@ -52,7 +52,8 @@ public sealed class PlacementUiTests : IAsyncDisposable
             .Add(s => s.SettingsChanged, changed)
             .Add(s => s.Models, [(Model, "Qwen3 4B")])
             .Add(s => s.Devices, [Rtx, Igpu])
-            .Add(s => s.Strategies, strategies ?? []));
+            .Add(s => s.Strategies, strategies ?? [])
+            .Add(s => s.EditingModel, Model));
 
     [Fact]
     public void The_device_selector_offers_automatic_cpu_only_and_every_detected_gpu_by_its_stable_identity()
@@ -158,12 +159,13 @@ public sealed class PlacementUiTests : IAsyncDisposable
             DevicePin = ModelDevicePins.Cpu,
         };
         var cut = context.Render<ModelRuntimePanel>(p => p.Add(s => s.Status, Status(model)));
-        Assert.Equal("CPU · Pinned to the CPU in the model's settings.", One(cut, "[data-testid=runtime-device]").TextContent.Trim());
+        Assert.Equal("CPU · pinned", One(cut, "[data-testid=runtime-device]").TextContent.Trim());
+        Assert.Empty(All(cut, "[data-testid=runtime-device-warning]"));
         Assert.Equal("Pinned: CPU", One(cut, "[data-testid=runtime-pinned]").TextContent.Trim());
         var instances = One(cut, "[data-testid=runtime-instances]");
         Assert.Equal("1", instances.GetAttribute("data-count"));
         Assert.Contains("Instances (1)", instances.TextContent, StringComparison.Ordinal);
-        Assert.Equal("CPU · Pinned to the CPU in the model's settings.", One(cut, "[data-testid=runtime-instance-device]").TextContent.Trim());
+        Assert.Equal("CPU · pinned", One(cut, "[data-testid=runtime-instance-device]").TextContent.Trim());
         // One instance: no share of the questions.
         Assert.Empty(All(cut, "[data-testid=runtime-instance-share]"));
         Assert.Empty(All(cut, "[data-testid=runtime-pin-fallback]"));
@@ -216,7 +218,9 @@ public sealed class PlacementUiTests : IAsyncDisposable
         var cut = context.Render<ModelRuntimePanel>(p => p.Add(s => s.Status, Status(model)));
         var pin = One(cut, "[data-testid=runtime-pin-fallback]");
         Assert.Equal(GpuFallbackReasons.DeviceInitFailed, pin.GetAttribute("data-reason"));
-        Assert.Contains("Pinned to Radeon 890M, but it cannot be used now:", pin.TextContent, StringComparison.Ordinal);
+        Assert.Equal("Pinned to Radeon 890M, running on RTX 5080", One(cut, "[data-testid=runtime-pin-title]").TextContent.Trim());
+        Assert.Equal("llama.cpp's Vulkan backend could not initialize the GPU.", One(cut, "[data-testid=runtime-pin-reason]").TextContent.Trim());
+        Assert.Contains("did not initialize it", pin.QuerySelector("details")!.TextContent, StringComparison.Ordinal);
         Assert.Equal(RuntimeSettingAnchors.InPage(RuntimeSettingAnchors.ModelDevice(Model)), One(cut, "[data-testid=runtime-pin-link]").GetAttribute("href"));
         Assert.Equal("Pinned: Radeon 890M", One(cut, "[data-testid=runtime-pinned]").TextContent.Trim());
         var plugin = One(cut, "[data-testid=runtime-placement-fallback]");

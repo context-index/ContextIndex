@@ -155,6 +155,14 @@ public static class ModelRuntimeEventKinds
 
     public static readonly IReadOnlyList<string> All =
         [Loaded, AutoLoaded, Reloaded, LoadFailed, EjectRequested, Ejected, EjectedForced, UnloadedIdle, UnloadedSchedule, UnloadedForRoom, Refused, PlacementFallback, DevicePinFallback];
+
+    /// <summary>The <see cref="ModelRuntimeEvent.Reason"/> of a refusal because the model does not fit (memory budget).</summary>
+    public const string NoMemoryReason = "not enough memory";
+    /// <summary>The <see cref="ModelRuntimeEvent.Reason"/> of a refusal because the most models are loaded.</summary>
+    public const string TooManyReason = "too many loaded models";
+
+    /// <summary>A refusal because there was no room for the model (not because automatic loading is off).</summary>
+    public static bool IsNoRoom(ModelRuntimeEvent entry) => entry.Kind == Refused && entry.Reason is NoMemoryReason or TooManyReason;
 }
 
 /// <summary>One entry of a model's event log (kept in memory, the most recent first; also written to the application log and the audit log).</summary>

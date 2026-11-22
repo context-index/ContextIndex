@@ -87,7 +87,7 @@
                 @if (runtimeStatus is { } live)
                 {
                     <ModelRuntimePanel Status="live" BusyModel="@busyModel" OnEject="EjectAsync" OnReload="ReloadModelAsync" OnSetDefault="SetDefaultAsync"
-                                       ConfigurableModels="@ConfigurableModels" DeviceEditor="@CardDevice" />
+                                       ConfigurableModels="@ConfigurableModels" DeviceEditor="@CardDevice" OnEditModel="EditModel" />
                 }
             </div>
         </Section>
@@ -381,7 +381,9 @@
 
                 <RuntimeSettingsFields Settings="draft" SettingsChanged="v => draft = v" Models="@RuntimeModelChoices" Estimate="EstimateOf"
                                        MemoryTotalBytes="@(runtimeStatus?.MemoryTotalBytes ?? overview.AvailableMemoryBytes)" TimeZoneLabel="@TimeZoneLabel" ErrorFor="ErrorFor"
-                                       Devices="@(overview.Acceleration?.Devices ?? [])" Strategies="@overview.PlacementStrategies" />
+                                       Devices="@(overview.Acceleration?.Devices ?? [])" Strategies="@overview.PlacementStrategies"
+                                       EditingModel="@editingModel" EditingModelChanged="EditingChanged" FocusField="@editingField" LoadedModels="@LoadedModels"
+                                       OnSave="SaveFromEditorAsync" />
 
                 @* The GPU defaults for all models (models set to Automatic), apart from the default-model choice so that it is not read as that model's. *@
                 <GpuSettingsFields Settings="draft" SettingsChanged="v => draft = v" Devices="@(overview.Acceleration?.Devices ?? [])" Error="ErrorFor" />
@@ -872,6 +874,13 @@
         fragmentHandled = true;
         var fragment = new Uri(Navigation.Uri).Fragment.TrimStart('#');
         if (!RuntimeSettingAnchors.IsRuntimeField(Uri.UnescapeDataString(fragment))) return;
+        // A model's own field is in its editor: open it (the dialog focuses the field).
+        if (RuntimeSettingAnchors.ModelOf(Uri.UnescapeDataString(fragment), RuntimeModelChoices.Select(m => m.Ref)) is { } model)
+        {
+            EditModel((model, Uri.UnescapeDataString(fragment)));
+            StateHasChanged();
+            return;
+        }
         try { await JS.InvokeAsync<bool>("ci.goToFragment", Uri.UnescapeDataString(fragment), false); }
         catch (JSException) { }
         catch (JSDisconnectedException) { }
@@ -950,7 +959,7 @@
     /// <summary>The device selector of a live card: the stored device, the live state (reload prompt, running elsewhere than pinned).</summary>
     private RenderFragment<ModelRuntimeStatus> CardDevice => model =>
         @<ModelDeviceSelect Model="@model.Ref" ModelName="@(model.DisplayName ?? model.Ref)" Device="@model.DevicePin" DeviceName="@model.DevicePinName" Settings="settings"
-                            Devices="@Gpus" Status="model" Busy="@(busyModel == model.Ref)" OnChange="d => SetDeviceAsync(model.Ref, d)"
+                            Devices="@Gpus" Status="model" Busy="@(busyModel == model.Ref)" ShowMismatch="false" OnChange="d => SetDeviceAsync(model.Ref, d)"
                             OnReload="() => ReloadModelAsync(model.Ref)" />;
 
     /// <summary>Sets one model's device (validated, audited, merged into the stored settings); the form's draft takes the same value.</summary>
@@ -1039,8 +1048,34 @@
 
     private async Task SaveSettingsAsync() => await SaveAsync(draft, L["AiSettingsSaved"]);
 
-    private async Task SaveAsync(ChatSettings next, string message)
+    // ------------------------------------------------------------------ one model's own settings (editor dialog)
+
+    /// <summary>The model whose settings editor is open, and the field it focuses (a link to that field).</summary>
+    private string? editingModel;
+    private string? editingField;
+
+    /// <summary>A model card's link to one of the model's own settings: its editor opens with that field focused.</summary>
+    private void EditModel((string Model, string Field) request)
     {
+        editingModel = request.Model;
+        editingField = request.Field;
+    }
+
+    private void EditingChanged(string? model)
+    {
+        editingModel = model;
+        if (model is null) editingField = null;
+    }
+
+    /// <summary>The models in memory now (the per-model list's "Loaded" filter).</summary>
+    private IReadOnlyCollection<string> LoadedModels => RuntimeModelChoices.Select(m => m.Ref).Where(IsLoaded).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>Save in the model's editor: the settings form is saved (validated and audited); the editor stays open when it was not saved.</summary>
+    private Task<bool> SaveFromEditorAsync() => SaveAsync(draft, L["AiSettingsSaved"]);
+
+    private async Task<bool> SaveAsync(ChatSettings next, string message)
+    {
+        var saved = false;
         if (await TryAsync(async () =>
             {
                 settings = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().SaveSettingsAsync(scope,
@@ -1050,8 +1085,10 @@
         {
             remoteConsentGiven = false;
             webConsentGiven = false;
+            saved = true;
             await RefreshAsync();
         }
+        return saved;
     }
 
     /// <summary>Activates a model for the chat (users may choose it) or removes it from the choice; saved immediately.</summary>

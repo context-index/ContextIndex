@@ -104,6 +104,7 @@ public sealed class ChatService(
             DefaultShowReasoning = settings.DefaultShowReasoning, PreferredShowReasoning = lastShowReasoning ?? settings.DefaultShowReasoning,
             WebSearchCanBeEnabled = !web && options.WebSearchAllowed && webSearch is not null,
             ProjectTools = settings.ProjectTools && tools is not null,
+            UnloadIdleForRoom = settings.Runtime.UnloadIdleForRoom,
         };
     }
 

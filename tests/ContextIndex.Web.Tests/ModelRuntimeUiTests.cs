@@ -222,9 +222,14 @@ public sealed class ModelRuntimeUiTests : IAsyncDisposable
         Assert.Contains("Each further parallel chat needs about 600.0 MB more memory at 8,192 tokens", One(cut, "[data-testid=ai-runtime-settings]").TextContent, StringComparison.Ordinal);
         Assert.Contains("24.0 GB of 32.0 GB", One(cut, "[data-testid=ai-runtime-settings]").TextContent, StringComparison.Ordinal);
         Assert.Contains("Central European Standard Time (UTC+01:00)", One(cut, "[data-testid=ai-energy-settings]").TextContent, StringComparison.Ordinal);
-        var costs = All(cut, "[data-testid=ai-rt-model-cost]");
-        Assert.Equal(2, costs.Count);
-        Assert.Contains("with 1 parallel chat(s), 600.0 MB per chat", costs[0].TextContent, StringComparison.Ordinal);
+        // One compact row per model with its memory; the editor (with the cost per chat) opens from Edit.
+        Assert.Equal(["2.6 GB", "2.6 GB"], All(cut, "[data-testid=ai-rt-model-memory]").Select(m => m.TextContent.Trim()));
+        Assert.Equal(["Defaults", "Defaults"], All(cut, "[data-testid=ai-rt-model-summary]").Select(m => m.TextContent.Trim()));
+        Assert.Empty(All(cut, "[data-testid=ai-rt-model-cost]"));
+        All(cut, "[data-testid=ai-rt-model-edit]")[0].Click();
+        Assert.Contains("with 1 parallel chat(s), 600.0 MB per chat", One(cut, "[data-testid=ai-rt-model-cost]").TextContent, StringComparison.Ordinal);
+        One(cut, "[data-testid=ai-rt-model-done]").Click();
+        Assert.Empty(All(cut, "[data-testid=ai-rt-model-editor]"));
 
         One(cut, "[data-testid=ai-rt-add-nightly]").Click();
         var nightly = Assert.Single(changed!.Runtime.Schedules);
@@ -236,12 +241,11 @@ public sealed class ModelRuntimeUiTests : IAsyncDisposable
         Assert.Contains("idle models are unloaded after 5 min", One(cut, "[data-testid=ai-rt-schedule]").TextContent, StringComparison.Ordinal);
 
         // Per model: never unload, and its own automatic loading.
-        var gemma = All(cut, "[data-testid=ai-rt-model]").Single(m => m.GetAttribute("data-model") == "local:gemma");
-        gemma.QuerySelector("[data-testid=ai-rt-model-never]")!.Change(true);
+        One(cut, "[data-testid=ai-rt-model-edit][data-model='local:gemma']").Click();
+        One(cut, "[data-testid=ai-rt-model-editor][data-model='local:gemma'] [data-testid=ai-rt-model-never]").Change(true);
         Assert.True(changed!.Runtime.For("local:gemma").NeverUnload);
         cut.Render(p => p.Add(s => s.Settings, changed));
-        All(cut, "[data-testid=ai-rt-model]").Single(m => m.GetAttribute("data-model") == "local:gemma")
-            .QuerySelector("[data-testid=ai-rt-model-auto-load]")!.Change("off");
+        One(cut, "[data-testid=ai-rt-model-editor] [data-testid=ai-rt-model-auto-load]").Change("off");
         Assert.Equal(false, changed!.Runtime.For("local:gemma").AutoLoad);
         Assert.True(changed.Runtime.For("local:gemma").NeverUnload);
         Assert.False(changed.Runtime.AutoLoadAllowed("local:gemma"));

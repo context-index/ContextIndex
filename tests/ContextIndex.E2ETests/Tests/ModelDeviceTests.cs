@@ -82,8 +82,9 @@ public sealed class ModelDeviceTests(ModelDeviceServerFixture fixture, Playwrigh
 
     private static ILocator DeviceSelect(ILocator card) => card.Locator("select[data-testid=model-device-select]");
 
+    /// <summary>The summary of the model's own settings in the settings form's per-model list (its device among them).</summary>
     private ILocator FormDevice(string model) =>
-        Page.GetByTestId("ai-rt-model").And(Page.Locator($"[data-model='{model}']")).Locator("select[data-testid=ai-rt-model-device]");
+        Page.GetByTestId("ai-rt-model").Filter(new() { Has = Page.Locator($"td[data-model='{model}']") }).GetByTestId("ai-rt-model-summary");
 
     private async Task ResetAsync()
     {
@@ -120,14 +121,14 @@ public sealed class ModelDeviceTests(ModelDeviceServerFixture fixture, Playwrigh
         await EventuallyAsync(async () => (await Fixture.SettingsAsync()).Runtime.For(FakeResidentChatBackend.Alpha).Device, pin => pin == ModelDevicePins.Cpu, "the CPU pin is saved");
         await Expect(alpha.GetByTestId("runtime-device")).ToContainTextAsync("Test GPU 8 GB");
         // The settings form shows the same value (live, without reloading the page).
-        await Expect(FormDevice(FakeResidentChatBackend.Alpha)).ToHaveValueAsync(ModelDevicePins.Cpu);
+        await Expect(FormDevice(FakeResidentChatBackend.Alpha)).ToHaveTextAsync("CPU");
         await ShootAsync("card-device-reload-prompt", alpha);
 
         await alpha.GetByTestId("model-device-reload").ClickAsync();
-        await Expect(alpha.GetByTestId("runtime-device")).ToHaveTextAsync("CPU · Pinned to the CPU in the model's settings.", new() { Timeout = 20_000 });
+        await Expect(alpha.GetByTestId("runtime-device")).ToHaveTextAsync("CPU · pinned", new() { Timeout = 20_000 });
         await Expect(alpha.GetByTestId("model-device-reload-prompt")).ToHaveCountAsync(0);
         await Expect(DeviceSelect(alpha)).ToHaveValueAsync(ModelDevicePins.Cpu);
-        await Expect(FormDevice(FakeResidentChatBackend.Alpha)).ToHaveValueAsync(ModelDevicePins.Cpu);
+        await Expect(FormDevice(FakeResidentChatBackend.Alpha)).ToHaveTextAsync("CPU");
         // The global GPU is clearly the default for the models on Automatic, apart from the default-model choice.
         await Expect(Page.GetByTestId("ai-gpu-settings").Locator("legend")).ToHaveTextAsync("Defaults for all models: GPU acceleration");
         await Expect(Page.GetByTestId("ai-gpu-settings")).ToContainTextAsync("Default GPU for models set to Automatic");
@@ -163,8 +164,8 @@ public sealed class ModelDeviceTests(ModelDeviceServerFixture fixture, Playwrigh
         await WaitForInteractiveAsync();
         await Expect(DeviceSelect(alpha)).ToHaveValueAsync(amd, new() { Timeout = 20_000 });
         await Expect(DeviceSelect(beta)).ToHaveValueAsync(nvidia);
-        await Expect(FormDevice(FakeResidentChatBackend.Alpha)).ToHaveValueAsync(amd);
-        await Expect(FormDevice(FakeResidentChatBackend.Beta)).ToHaveValueAsync(nvidia);
+        await Expect(FormDevice(FakeResidentChatBackend.Alpha)).ToHaveTextAsync("Radeon 890M");
+        await Expect(FormDevice(FakeResidentChatBackend.Beta)).ToHaveTextAsync("RTX 5080");
 
         // Unloaded and loaded again from the cards: each runs on its own GPU, pinned.
         await Fixture.Runtime.UnloadAllAsync();
@@ -176,6 +177,7 @@ public sealed class ModelDeviceTests(ModelDeviceServerFixture fixture, Playwrigh
         await Expect(alpha.GetByTestId("runtime-device")).ToContainTextAsync("pinned");
         await Expect(beta.GetByTestId("runtime-device")).ToContainTextAsync("pinned");
         await Expect(Page.GetByTestId("model-device-mismatch")).ToHaveCountAsync(0);
+        await Expect(Page.GetByTestId("runtime-pin-fallback")).ToHaveCountAsync(0);
         await ShootAsync("two-models-two-gpus", Page.GetByTestId("runtime-panel"));
 
         // The pinned GPU refuses the model at load (the integrated GPU is capped by the free system memory): never silent.
@@ -183,8 +185,11 @@ public sealed class ModelDeviceTests(ModelDeviceServerFixture fixture, Playwrigh
             "The integrated GPU shares the system memory: 2.1 GB of 32 GB are free (86 % used), the model needs about 3.0 GB.");
         await Expect(alpha.GetByTestId("runtime-reload")).ToBeEnabledAsync(new() { Timeout = 20_000 });
         await alpha.GetByTestId("runtime-reload").ClickAsync();
-        var warning = alpha.GetByTestId("model-device-mismatch");
-        await Expect(warning).ToContainTextAsync("Pinned to Radeon 890M, running on RTX 5080", new() { Timeout = 20_000 });
+        // Said once, in the card's banner: not again under the device selector or on the device row.
+        await Expect(alpha.GetByTestId("runtime-pin-title")).ToHaveTextAsync("Pinned to Radeon 890M, running on RTX 5080", new() { Timeout = 20_000 });
+        await Expect(alpha.GetByTestId("runtime-pin-fallback")).ToHaveCountAsync(1);
+        await Expect(alpha.GetByTestId("model-device-mismatch")).ToHaveCountAsync(0);
+        await Expect(alpha.GetByTestId("runtime-device")).Not.ToContainTextAsync("system memory");
         await Expect(alpha.GetByTestId("runtime-pin-fallback")).ToContainTextAsync("86 % used");
         await Expect(alpha.GetByTestId("runtime-pin-fallback")).ToContainTextAsync("Integrated GPU: too little free system memory");
         await ShootAsync("card-device-mismatch", alpha);
