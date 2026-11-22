@@ -1,0 +1,14 @@
+/* "How to fix" under a failed pgvector check: a disclosure with numbered steps, method tabs (or an accordion on static pages) and code. */
+.ci-pgv-guide { margin-top: 6px; padding: 8px 12px; border: 1px dashed var(--ci-border-strong); border-radius: var(--ci-radius-md); background: var(--ci-surface); min-width: 0; }
+.ci-pgv-guide > summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--ci-text-strong); }
+.ci-pgv-body { margin-top: 10px; min-width: 0; }
+.ci-pgv-step { margin: 6px 0 0; font-size: 13.5px; font-weight: 600; color: var(--ci-text-strong); }
+.ci-pgv-steps { margin: 0; padding-inline-start: 1.3em; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.ci-pgv-steps > li { min-width: 0; }
+.ci-pgv-steps > li > ::deep .ci-codeblock { margin-top: 6px; }
+.ci-pgv-panel, ::deep .ci-pgv-panel { padding-top: 10px; min-width: 0; }
+::deep .ci-pgv-tabs .ci-tabs { flex-wrap: wrap; }
+.ci-pgv-methods { display: flex; flex-direction: column; gap: 6px; }
+.ci-pgv-method { border: 1px solid var(--ci-border); border-radius: var(--ci-radius-md); padding: 6px 10px; min-width: 0; }
+.ci-pgv-method > summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+.ci-pgv-guide a { overflow-wrap: anywhere; }

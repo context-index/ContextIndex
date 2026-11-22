@@ -4606,4 +4606,68 @@
   <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Bilinmeyen veritabanı sağlayıcısı '{0}'. sqlite veya postgresql kullanın.</value></data>
   <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Bir bağlantı dizesi girin veya kayıtlı PostgreSQL bağlantısını bir veritabanı adıyla kullanın.</value></data>
   <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>Kayıtlı bağlantı yalnızca PostgreSQL için kullanılabilir.</value></data>
+  <data name="PgvGuideTitle" xml:space="preserve"><value>Nasıl düzeltilir</value></data>
+  <data name="PgvDetected" xml:space="preserve"><value>Algılandı: {1} üzerinde PostgreSQL {0}.</value></data>
+  <data name="PgvRoleSuperuser" xml:space="preserve"><value>{0} rolü bir süper kullanıcıdır.</value></data>
+  <data name="PgvRoleNotSuperuser" xml:space="preserve"><value>{0} rolü bir süper kullanıcı değildir.</value></data>
+  <data name="PgvStepInstall" xml:space="preserve"><value>1. pgvector'ü sunucuya yükleyin</value></data>
+  <data name="PgvStepInstallHint" xml:space="preserve"><value>pgvector bu sunucuda henüz yüklü değil. PostgreSQL {0} paketini, sunucunun kendisi nasıl kurulduysa o şekilde yükleyin:</value></data>
+  <data name="PgvRecommended" xml:space="preserve"><value>Bu sunucu için önerilen: {0}</value></data>
+  <data name="PgvMethodsLabel" xml:space="preserve"><value>Kurulum yöntemi</value></data>
+  <data name="PgvOtherPlatforms" xml:space="preserve"><value>Diğer platformlar (FreeBSD, Alpine, conda, kaynaktan derleme): pgvector kurulum notlarına bakın:</value></data>
+  <data name="PgvNotInstallableHint" xml:space="preserve"><value>pgvector {0} sunucuda yüklü, ancak yeni proje veritabanları henüz etkinleştiremiyor: güvenilir bir uzantı değil, {1} rolü süper kullanıcı değil ve template1 onu içermiyor.</value></data>
+  <data name="PgvStepEnableNumbered" xml:space="preserve"><value>2. Yeni proje veritabanları için etkinleştirin</value></data>
+  <data name="PgvStepEnable" xml:space="preserve"><value>pgvector'ü yeni proje veritabanları için etkinleştirin</value></data>
+  <data name="PgvEnableHint" xml:space="preserve"><value>Bir süper kullanıcı olarak uzantıyı template1 veritabanında bir kez oluşturun. Her yeni veritabanı template1'den kopyalanır ve onu devralır:</value></data>
+  <data name="PgvEnableSuperuserNote" xml:space="preserve"><value>{0} rolü süper kullanıcı değil: bu adım için bir süper kullanıcı olarak oturum açın (örneğin postgres).</value></data>
+  <data name="PgvEnablePsql" xml:space="preserve"><value>Veya psql ile (parolayı sorar; parolayı asla komuta yazmayın):</value></data>
+  <data name="PgvEnablePgAdmin" xml:space="preserve"><value>pgAdmin'de: template1 veritabanında Query Tool'u açın ve yukarıdaki SQL'i çalıştırın.</value></data>
+  <data name="PgvVerify" xml:space="preserve"><value>Sonucu template1'de kontrol edin:</value></data>
+  <data name="PgvRetest" xml:space="preserve"><value>Yeniden test et</value></data>
+  <data name="PgvRetestPasswordHint" xml:space="preserve"><value>Önce formdaki parolayı yeniden girin.</value></data>
+  <data name="PgvTabWindows" xml:space="preserve"><value>Windows (EDB yükleyicisi)</value></data>
+  <data name="PgvTabDebian" xml:space="preserve"><value>Debian / Ubuntu</value></data>
+  <data name="PgvTabRhel" xml:space="preserve"><value>RHEL / Fedora</value></data>
+  <data name="PgvTabMacos" xml:space="preserve"><value>macOS (Homebrew)</value></data>
+  <data name="PgvTabDocker" xml:space="preserve"><value>Docker</value></data>
+  <data name="PgvTabCloud" xml:space="preserve"><value>Yönetilen bulut</value></data>
+  <data name="PgvTabAi" xml:space="preserve"><value>Bir yapay zekâ asistanına sorun</value></data>
+  <data name="PgvWinStep1" xml:space="preserve"><value>C++ derleme araçlarını yükleyin: Visual Studio Installer'da (Visual Studio veya ücretsiz Build Tools for Visual Studio) "Desktop development with C++" (C++ ile masaüstü geliştirme) iş yükünü seçin. Git de yüklü olmalıdır.</value></data>
+  <data name="PgvWinStep2" xml:space="preserve"><value>Başlat menüsünden "x64 Native Tools Command Prompt for VS" uygulamasını yönetici olarak açın (sağ tıklayın, Yönetici olarak çalıştır).</value></data>
+  <data name="PgvWinStep3" xml:space="preserve"><value>Bu komutları çalıştırın. PGROOT, PostgreSQL kurulum klasörüdür (EDB yükleyicisinin varsayılanı gösterilmiştir):</value></data>
+  <data name="PgvWinStep4" xml:space="preserve"><value>PostgreSQL'in yeniden başlatılması gerekmez. 2. adımla devam edin.</value></data>
+  <data name="PgvReleaseTag" xml:space="preserve"><value>{0}, bu ContextIndex sürümü derlendiğinde güncel olan pgvector sürümüdür; daha yeni bir sürüm etiketi olabilir (pgvector README'sine bakın).</value></data>
+  <data name="PgvWinTrouble" xml:space="preserve"><value>Derleme "Cannot open include file: 'postgres.h'" ile başarısız olursa PGROOT'u kontrol edin. "error C2196" görürseniz x64 komut istemini kullanın, nmake /F Makefile.win clean çalıştırın ve tekrarlayın. "Access is denied" görürseniz komut istemini yönetici olarak başlatın.</value></data>
+  <data name="PgvDebianHint" xml:space="preserve"><value>Paket, PostgreSQL APT deposundan (PGDG) gelir. Depoyu orada anlatıldığı gibi kurun, ardından şunu çalıştırın:</value></data>
+  <data name="PgvRhelHint" xml:space="preserve"><value>Paket, PostgreSQL Yum deposundan gelir. Depoyu dağıtımınız için orada anlatıldığı gibi kurun, ardından şunu çalıştırın:</value></data>
+  <data name="PgvMacHint" xml:space="preserve"><value>Homebrew'un PostgreSQL'i ile:</value></data>
+  <data name="PgvMacNote" xml:space="preserve"><value>Homebrew'un pgvector'ü yalnızca Homebrew'un en yeni PostgreSQL sürümlerini destekler; Postgres.app ise pgvector'ü zaten içerir. Aksi halde kaynaktan derleyin:</value></data>
+  <data name="PgvDockerHint" xml:space="preserve"><value>postgres:{0} yerine pgvector/pgvector:pg{0} imajını çalıştırın. Bu, pgvector eklenmiş resmî PostgreSQL imajıdır ve aynı veri birimiyle aynı şekilde çalışır. Önemliyse imajınızın Debian sürümüne ait etiketi seçin (örneğin pg{0}-trixie veya pg{0}-bookworm).</value></data>
+  <data name="PgvDockerCompose" xml:space="preserve"><value>Docker Compose'da imajı değiştirin:</value></data>
+  <data name="PgvCloudHint" xml:space="preserve"><value>Yönetilen PostgreSQL hizmetleri pgvector'ü içerir. Sağlayıcının ayarlarında uzantıya izin verin veya etkinleştirin, ardından hizmetin yönetici kullanıcısıyla oluşturun:</value></data>
+  <data name="PgvCloudAzure" xml:space="preserve"><value>Azure Database for PostgreSQL: VECTOR'ü azure.extensions sunucu parametresine ekleyin.</value></data>
+  <data name="PgvCloudAws" xml:space="preserve"><value>Amazon RDS ve Aurora: kullanılabilir; ana kullanıcı (rds_superuser) oluşturabilir.</value></data>
+  <data name="PgvCloudGcp" xml:space="preserve"><value>Google Cloud SQL: kullanılabilir; cloudsqlsuperuser rolüne sahip bir kullanıcı oluşturabilir.</value></data>
+  <data name="PgvCloudSupabase" xml:space="preserve"><value>Supabase: Database, Extensions altında "vector"ü etkinleştirin.</value></data>
+  <data name="PgvCloudNeon" xml:space="preserve"><value>Neon: kullanılabilir; aşağıdaki SQL ile oluşturun.</value></data>
+  <data name="PgvCloudNote" xml:space="preserve"><value>Hizmet template1 üzerinde değişikliğe izin vermiyorsa, pgvector'ün yeni veritabanlarında nasıl kullanılabilir hale getirileceğini destek ekibine sorun.</value></data>
+  <data name="PgvAiIntro" xml:space="preserve"><value>Bu istemi bir yapay zekâ asistanına kopyalayın. Bu sunucuyu tanımlar ve adım adım komutlar ister:</value></data>
+  <data name="PgvAiPromptTitle" xml:space="preserve"><value>İstem</value></data>
+  <data name="PgvAiAdvice" xml:space="preserve"><value>Güncel ve yetenekli, genel amaçlı bir asistan modeli kullanın (büyük bir öncü model; sunucuda komut çalıştıran bir ajan için araç kullanabilen bir model). Küçük yerel modeller (kabaca 14B parametrenin altındakiler, örneğin ContextIndex'in yerelde çalıştırdığı 4B modeller) sunucu yönetimi komutları için güvenilir değildir. Parolaları asla sohbete yapıştırmayın.</value></data>
+  <data name="PgvOsUnknown" xml:space="preserve"><value>bilinmeyen bir işletim sistemi</value></data>
+  <data name="PgvUnknown" xml:space="preserve"><value>bilinmiyor</value></data>
+  <data name="PgvPromptIntro" xml:space="preserve"><value>ContextIndex için PostgreSQL uzantısı pgvector'ü yüklemek için yardıma ihtiyacım var.</value></data>
+  <data name="PgvPromptCheck" xml:space="preserve"><value>ContextIndex'in bağlantı testi şunu bildiriyor: "{0}"</value></data>
+  <data name="PgvPromptFacts" xml:space="preserve"><value>Ortamım:</value></data>
+  <data name="PgvPromptVersion" xml:space="preserve"><value>- PostgreSQL sürümü: {0}</value></data>
+  <data name="PgvPromptOs" xml:space="preserve"><value>- Veritabanı sunucusunun işletim sistemi: {0}</value></data>
+  <data name="PgvPromptHosting" xml:space="preserve"><value>- Barındırma: {0}</value></data>
+  <data name="PgvPromptSuperuser" xml:space="preserve"><value>- {0} rolü süper kullanıcı mı: {1}</value></data>
+  <data name="PgvPromptPgvector" xml:space="preserve"><value>- Sunucudaki pgvector: {0}</value></data>
+  <data name="PgvPromptPgvectorMissing" xml:space="preserve"><value>yüklü değil</value></data>
+  <data name="PgvPromptPgvectorAvailable" xml:space="preserve"><value>yüklü (sürüm {0}), ancak yeni veritabanları etkinleştiremiyor</value></data>
+  <data name="PgvPromptTemplate" xml:space="preserve"><value>- template1'de pgvector etkin mi: {0}</value></data>
+  <data name="PgvPromptGoal" xml:space="preserve"><value>Hedef: pgvector'ü yüklemek ve yeni veritabanlarının devralması için template1'de etkinleştirmek.</value></data>
+  <data name="PgvPromptAsk" xml:space="preserve"><value>Lütfen tam olarak bu ortam için adım adım komutlar ver. Başka hiçbir sunucu ayarını değiştirme, yıkıcı olabilecek her şeyden önce (yeniden başlatma, silme veya üzerine yazma gibi) bana sor ve benden asla parola isteme.</value></data>
+  <data name="PgvPromptVerify" xml:space="preserve"><value>Son olarak, sonucun template1'de ve yeni bir veritabanında şu komutla nasıl doğrulanacağını açıkla:</value></data>
 </root>

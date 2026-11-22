@@ -306,6 +306,21 @@ function measure(element) {
     return { width: element.clientWidth, height: element.clientHeight };
 }
 
+// Copy buttons of static pages (CodeBlock with StaticCopy, e.g. the pgvector guide of the first-run setup): copy the text of the
+// element named by data-ci-copy-from and confirm it on the button for a moment.
+document.addEventListener("click", async (event) => {
+    const element = event.target instanceof Element ? event.target : null;
+    const button = element?.closest("[data-ci-copy-from]");
+    if (!button) return;
+    const source = document.getElementById(button.getAttribute("data-ci-copy-from") || "");
+    if (!source) return;
+    const ok = await copyText(source.textContent || "");
+    if (!ok) return;
+    const label = button.textContent;
+    button.textContent = button.getAttribute("data-copied") || label;
+    setTimeout(() => { button.textContent = label; }, 1600);
+});
+
 // Theme switch of static pages (no circuit).
 document.addEventListener("click", (event) => {
     const toggle = event.target && event.target.closest ? event.target.closest("[data-ci-theme-toggle]") : null;
