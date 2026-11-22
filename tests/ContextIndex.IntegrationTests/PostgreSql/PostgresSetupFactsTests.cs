@@ -61,19 +61,63 @@ public sealed class PostgresSetupFactsTests
     [PostgresFact]
     public async Task The_connection_test_reports_version_operating_system_superuser_and_pgvector_without_changing_the_server()
     {
-        var databases = await ScalarAsync<long>("SELECT COUNT(*) FROM pg_database");
-        var report = await new PostgreSqlServerConnector().TestAsync(Settings(), new ConnectorTestOptions(), Ct);
-        var facts = Assert.IsType<PostgresSetupFacts>(report.SetupFacts);
-        await AssertServerFactsAsync(facts);
-        Assert.Equal(Server.Username, facts.Role);
-        Assert.Equal(await ScalarAsync<bool>("SELECT rolsuper FROM pg_roles WHERE rolname = current_user"), facts.Superuser);
-        Assert.Equal(databases, await ScalarAsync<long>("SELECT COUNT(*) FROM pg_database"));
+        // The test server is shared with other tests and processes that create and drop databases at any time, so "unchanged" is not a
+        // count of all databases: the connection test runs as a role of its own (with the configured user's superuser attribute), and a
+        // database it had created would be owned by that role.
+        var superuser = await ScalarAsync<bool>("SELECT rolsuper FROM pg_roles WHERE rolname = current_user");
+        var role = "ci_t_facts_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(4));
+        var password = "Fx-" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(12));
+        await ExecuteAsync($"CREATE ROLE {role} LOGIN CREATEDB {(superuser ? "SUPERUSER" : "NOSUPERUSER")} PASSWORD '{password}'");
+        try
+        {
+            var report = await new PostgreSqlServerConnector().TestAsync(Settings(role, password), new ConnectorTestOptions(), Ct);
+            var facts = Assert.IsType<PostgresSetupFacts>(report.SetupFacts);
+            await AssertServerFactsAsync(facts);
+            Assert.Equal(role, facts.Role);
+            Assert.Equal(superuser, facts.Superuser);
+            Assert.Equal(0L, await ScalarAsync<long>($"SELECT COUNT(*) FROM pg_database WHERE datdba = (SELECT oid FROM pg_roles WHERE rolname = '{role}')"));
 
-        // Stored with the report as JSON (the profile's last check and the API response) and read back.
-        var json = JsonSerializer.Serialize(report, DatabaseConnectorService.Json);
-        Assert.Contains("\"setupFacts\":", json, StringComparison.Ordinal);
-        Assert.Equal(facts, JsonSerializer.Deserialize<ConnectorTestReport>(json, DatabaseConnectorService.Json)!.SetupFacts);
-        if (!string.IsNullOrEmpty(Server.Password)) Assert.DoesNotContain(Server.Password, json, StringComparison.Ordinal);
+            // Stored with the report as JSON (the profile's last check and the API response) and read back.
+            var json = JsonSerializer.Serialize(report, DatabaseConnectorService.Json);
+            Assert.Contains("\"setupFacts\":", json, StringComparison.Ordinal);
+            Assert.Equal(facts, JsonSerializer.Deserialize<ConnectorTestReport>(json, DatabaseConnectorService.Json)!.SetupFacts);
+            Assert.DoesNotContain(password, json, StringComparison.Ordinal);
+            if (!string.IsNullOrEmpty(Server.Password)) Assert.DoesNotContain(Server.Password, json, StringComparison.Ordinal);
+        }
+        finally
+        {
+            NpgsqlConnection.ClearAllPools();
+            await DropRoleAsync(role);
+        }
+    }
+
+    private static async Task ExecuteAsync(string sql)
+    {
+        await using var admin = new NpgsqlConnection(Server.ConnectionString);
+        await admin.OpenAsync(CancellationToken.None);
+        await using var command = new NpgsqlCommand(sql, admin);
+        await command.ExecuteNonQueryAsync(CancellationToken.None);
+    }
+
+    /// <summary>Drops a test role and any database it owns (none, unless the connection test changed the server).</summary>
+    private static async Task DropRoleAsync(string role)
+    {
+        await using var admin = new NpgsqlConnection(Server.ConnectionString);
+        await admin.OpenAsync(CancellationToken.None);
+        var owned = new List<string>();
+        await using (var list = new NpgsqlCommand("SELECT datname FROM pg_database WHERE datdba = (SELECT oid FROM pg_roles WHERE rolname = @role)", admin))
+        {
+            list.Parameters.AddWithValue("role", role);
+            await using var reader = await list.ExecuteReaderAsync(CancellationToken.None);
+            while (await reader.ReadAsync(CancellationToken.None)) owned.Add(reader.GetString(0));
+        }
+        foreach (var database in owned)
+        {
+            await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{database}\" WITH (FORCE)", admin);
+            await drop.ExecuteNonQueryAsync(CancellationToken.None);
+        }
+        await using var dropRole = new NpgsqlCommand($"DROP ROLE IF EXISTS {role}", admin);
+        await dropRole.ExecuteNonQueryAsync(CancellationToken.None);
     }
 
     [PostgresFact]
