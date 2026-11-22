@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.IntegrationTests.OpenApi;
 
@@ -128,6 +129,116 @@ public sealed partial class OpenApiDocumentTests(OpenApiFixture fixture) : IClas
             Assert.Contains(name, parameters);
         var settings = Operations().Single(o => o.Key == "GET /api/v1/admin/settings").Operation.GetProperty("responses").GetProperty("200");
         Assert.Contains("SystemSettings", settings.GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString());
+    }
+
+    [Fact]
+    public void Every_parameter_has_a_description_and_examples()
+    {
+        var incomplete = new List<string>();
+        foreach (var (key, _, operation) in Operations())
+        {
+            if (!operation.TryGetProperty("parameters", out var parameters)) continue;
+            foreach (var parameter in parameters.EnumerateArray())
+            {
+                var name = parameter.GetProperty("name").GetString();
+                var described = parameter.TryGetProperty("description", out var description) && !string.IsNullOrWhiteSpace(description.GetString());
+                var example = parameter.TryGetProperty("example", out _) || (parameter.TryGetProperty("examples", out var examples) && examples.EnumerateObject().Any());
+                if (!described || !example) incomplete.Add($"{key} {name}");
+            }
+        }
+        Assert.True(incomplete.Count == 0, "Without description or example (add them to ApiParameterCatalog): " + string.Join(", ", incomplete));
+    }
+
+    [Fact]
+    public void Parameters_document_allowed_values_defaults_and_limits()
+    {
+        var search = Operations().Single(o => o.Key == "GET /api/v1/search").Operation.GetProperty("parameters").EnumerateArray()
+            .ToDictionary(p => p.GetProperty("name").GetString()!);
+        var mode = search["mode"];
+        Assert.Equal(["hybrid", "keyword", "semantic"], mode.GetProperty("schema").GetProperty("enum").EnumerateArray().Select(v => v.GetString()));
+        Assert.Equal("hybrid", mode.GetProperty("schema").GetProperty("default").GetString());
+        foreach (var value in new[] { "`hybrid`: Keyword and semantic", "`keyword`: Full-text", "`semantic`: Embedding similarity" })
+            Assert.Contains(value, mode.GetProperty("description").GetString(), StringComparison.Ordinal);
+        Assert.Equal(3, mode.GetProperty("examples").EnumerateObject().Count());
+        Assert.True(search["q"].GetProperty("required").GetBoolean());
+        Assert.Equal(1000, search["q"].GetProperty("schema").GetProperty("maxLength").GetInt32());
+        Assert.Equal(1, search["page"].GetProperty("schema").GetProperty("minimum").GetInt32());
+        Assert.Equal(10, search["pageSize"].GetProperty("schema").GetProperty("default").GetInt32());
+        Assert.False(search["approvedOnly"].GetProperty("schema").GetProperty("default").GetBoolean());
+        var trace = Operations().Single(o => o.Key == "GET /api/v1/graph/trace").Operation.GetProperty("parameters").EnumerateArray()
+            .Single(p => p.GetProperty("name").GetString() == "direction");
+        Assert.Equal("downstream", trace.GetProperty("schema").GetProperty("default").GetString());
+    }
+
+    [Fact]
+    public void Every_json_request_body_has_named_examples()
+    {
+        var missing = new List<string>();
+        foreach (var (key, _, operation) in Operations())
+        {
+            if (!operation.TryGetProperty("requestBody", out var body)) continue;
+            foreach (var media in body.GetProperty("content").EnumerateObject().Where(m => m.Name.Contains("json", StringComparison.Ordinal)))
+            {
+                // Binary uploads (plugin packages and licenses) have no JSON example.
+                if (media.Value.GetProperty("schema").GetRawText().Contains("schemas/Stream", StringComparison.Ordinal)) continue;
+                if (!media.Value.TryGetProperty("examples", out var examples) || !examples.EnumerateObject().Any()) missing.Add(key);
+            }
+        }
+        Assert.True(missing.Count == 0, "Without body examples (add them to ApiRequestExamples): " + string.Join(", ", missing));
+        var keys = Operations().Single(o => o.Key == "POST /api/v1/account/api-keys").Operation.GetProperty("requestBody").GetProperty("content")
+            .GetProperty("application/json").GetProperty("examples");
+        Assert.Equal("CI pipeline", keys.GetProperty("ci").GetProperty("value").GetProperty("name").GetString());
+        Assert.Equal(90, keys.GetProperty("ci").GetProperty("value").GetProperty("expiresInDays").GetInt32());
+    }
+
+    [Fact]
+    public void Request_body_examples_are_valid_bodies_of_their_type()
+    {
+        var web = fixture.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>>().Value.SerializerOptions;
+        var strict = new JsonSerializerOptions(web) { UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow };
+        var checkedExamples = 0;
+        foreach (var type in Api.Documentation.ApiRequestExamples.Types)
+        {
+            foreach (var example in Api.Documentation.ApiRequestExamples.For(type))
+            {
+                var json = JsonSerializer.Serialize(example.Value, example.Value.GetType(), web);
+                Assert.NotNull(JsonSerializer.Deserialize(json, type, strict));
+                checkedExamples++;
+            }
+        }
+        Assert.True(checkedExamples > 50, $"only {checkedExamples} examples");
+    }
+
+    [Fact]
+    public void State_changing_session_operations_document_the_csrf_header()
+    {
+        static JsonElement? Csrf(JsonElement operation) => operation.TryGetProperty("parameters", out var parameters)
+            ? parameters.EnumerateArray().Cast<JsonElement?>().FirstOrDefault(p => p!.Value.GetProperty("name").GetString() == "X-Requested-With") : null;
+        var operations = Operations().ToDictionary(o => o.Key, o => o.Operation);
+        var header = Csrf(operations["POST /api/v1/account/api-keys"]);
+        Assert.NotNull(header);
+        Assert.Equal("header", header.Value.GetProperty("in").GetString());
+        Assert.True(header.Value.GetProperty("required").GetBoolean());
+        Assert.Equal("ContextIndex", header.Value.GetProperty("schema").GetProperty("enum")[0].GetString());
+        Assert.NotNull(Csrf(operations["PUT /api/v1/admin/settings"]));
+        Assert.Null(Csrf(operations["GET /api/v1/admin/settings"]));
+        Assert.Null(Csrf(operations["GET /api/v1/search"]));
+    }
+
+    [Fact]
+    public void The_description_explains_authentication_and_errors()
+    {
+        var description = fixture.Document.GetProperty("info").GetProperty("description").GetString()!;
+        foreach (var text in new[] { "Authorization: Bearer cix_", "/account/api-keys", "POST /api/v1/account/api-keys", "GET /api/v1/health", "401 Unauthorized",
+                     "403 Forbidden", "X-Requested-With: ContextIndex", "application/problem+json", "The search text is required." })
+            Assert.Contains(text, description, StringComparison.Ordinal);
+        var bearer = fixture.Document.GetProperty("components").GetProperty("securitySchemes").GetProperty("Bearer").GetProperty("description").GetString();
+        Assert.Contains("Authorization: Bearer cix_", bearer, StringComparison.Ordinal);
+        var examples = fixture.Document.GetProperty("components").GetProperty("examples");
+        Assert.Equal("The search text is required.", examples.GetProperty("ValidationProblem").GetProperty("value").GetProperty("errors").GetProperty("q")[0].GetString());
+        var badRequest = Operations().Single(o => o.Key == "GET /api/v1/search").Operation.GetProperty("responses").GetProperty("400").GetProperty("content")
+            .GetProperty("application/problem+json").GetProperty("examples").GetProperty("ValidationProblem");
+        Assert.Equal("#/components/examples/ValidationProblem", badRequest.GetProperty("$ref").GetString());
     }
 
     [Fact]

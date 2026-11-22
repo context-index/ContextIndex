@@ -24,12 +24,12 @@ public static class MonitoringEndpoints
     public static IEndpointRouteBuilder MapMonitoringApi(this IEndpointRouteBuilder app)
     {
         var monitoring = app.MapGroup("/api/v1/monitoring").RequireAuthorization(Policies.Interactive)
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().AddEndpointFilter<QueryArrayLimitFilter>()
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).AddEndpointFilter<QueryArrayLimitFilter>()
             .RequireRateLimiting("api").WithTags("Monitoring").WithProblemResponses();
         MapProjectMonitoring(monitoring);
 
         var admin = app.MapGroup("/api/v1/admin/monitoring").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>()
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().AddEndpointFilter<QueryArrayLimitFilter>()
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).AddEndpointFilter<QueryArrayLimitFilter>()
             .RequireRateLimiting("api").WithTags("Monitoring administration").WithProblemResponses();
         MapAdministration(admin);
         return app;

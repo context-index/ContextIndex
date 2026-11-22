@@ -57,17 +57,20 @@ public static class OpenApiSecurity
         document.Components.SecuritySchemes[ApiKeyScheme] = new OpenApiSecurityScheme
         {
             Type = SecuritySchemeType.ApiKey, In = ParameterLocation.Header, Name = "X-Api-Key",
-            Description = "Read-only API key (cix_…) created under API keys in the UI. Knowledge endpoints only.",
+            Description = "Read-only API key (cix_...) in the X-Api-Key header. Same keys as the Bearer scheme; knowledge and graph explorer endpoints only.",
         };
         document.Components.SecuritySchemes[BearerScheme] = new OpenApiSecurityScheme
         {
             Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "cix_ API key",
-            Description = "The same read-only API key as Authorization: Bearer cix_…",
+            Description = "Read-only API key as 'Authorization: Bearer cix_...' (create one under API Access in the web UI; the secret is shown once). " +
+                          "Knowledge and graph explorer endpoints only; OAuth access tokens of MCP clients use the same header.",
         };
         document.Components.SecuritySchemes[CookieScheme] = new OpenApiSecurityScheme
         {
             Type = SecuritySchemeType.ApiKey, In = ParameterLocation.Cookie, Name = "ContextIndex.Auth",
-            Description = "Browser session from /account/login. State-changing requests must also send X-Requested-With: ContextIndex.",
+            Description = "Browser session from /account/login. Nothing to enter on /api/docs: the browser sends the HttpOnly session cookie with every " +
+                          "request of the page. Required by management and administration endpoints; state-changing requests must also send " +
+                          "X-Requested-With: ContextIndex.",
         };
     }
 }

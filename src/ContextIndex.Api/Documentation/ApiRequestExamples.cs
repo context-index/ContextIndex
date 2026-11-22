@@ -1,0 +1,255 @@
+using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Projects;
+using ContextIndex.Core.Settings;
+using ContextIndex.Infrastructure.Chat;
+using ContextIndex.Infrastructure.Embeddings;
+using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.Infrastructure.Storage;
+using ContextIndex.Infrastructure.Updates;
+using ContextIndex.Modules.Chat;
+using ContextIndex.Modules.Monitoring;
+using ContextIndex.Modules.Monitoring.Analytics;
+using ContextIndex.Modules.Notifications;
+
+namespace ContextIndex.Api.Documentation;
+
+/// <summary>
+/// Realistic, named example bodies of every JSON request body of the HTTP API, built from the request types themselves (so
+/// they stay valid when a type changes). The OpenAPI document lists them per media type; the API reference (Scalar) offers
+/// them in its example selector and fills the request body with the selected one. Settings types are shown with their
+/// defaults ("Defaults" example), which is a valid body that resets the settings.
+/// </summary>
+public static class ApiRequestExamples
+{
+    private static readonly DateTimeOffset Created = new(2026, 11, 1, 9, 0, 0, TimeSpan.Zero);
+    private static readonly Dictionary<Type, IReadOnlyList<ApiExample>> Examples = Build();
+
+    /// <summary>Examples of a request body type (empty when none are registered).</summary>
+    public static IReadOnlyList<ApiExample> For(Type type) => Examples.TryGetValue(type, out var examples) ? examples : [];
+
+    /// <summary>Registers examples of a body type defined outside this assembly (for example the OAuth client administration of the web host).</summary>
+    public static void Register(Type type, IReadOnlyList<ApiExample> examples)
+    {
+        lock (Examples) Examples[type] = examples;
+    }
+
+    /// <summary>The registered body types (tests check that every example deserializes into its type).</summary>
+    public static IReadOnlyCollection<Type> Types
+    {
+        get
+        {
+            lock (Examples) return Examples.Keys.ToList();
+        }
+    }
+
+    private static Dictionary<Type, IReadOnlyList<ApiExample>> Build() => new()
+    {
+        [typeof(Project)] =
+        [
+            new("documentation", "Documentation folder, indexed every hour", new Project
+            {
+                Id = "shop-docs", Name = "Shop documentation", Description = "Architecture and operations handbook of the shop.", IndexingMode = IndexingMode.Interval,
+                IntervalMinutes = 60, CreatedAt = Created, UpdatedAt = Created,
+                Folders = [new SourceFolder { Id = Guid.Parse("3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"), ProjectId = "shop-docs", Name = "docs", Path = "/srv/repos/shop/docs", Kind = SourceKind.Documentation }],
+            }),
+            new("code", "Code repository on the main branch, linked to the documentation", new Project
+            {
+                Id = "shop-backend", Name = "Shop backend", Description = "Order, payment and catalog services.", IndexingMode = IndexingMode.Watch, CreatedAt = Created, UpdatedAt = Created,
+                Folders =
+                [
+                    new SourceFolder
+                    {
+                        Id = Guid.Parse("b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"), ProjectId = "shop-backend", Name = "backend", Path = "/srv/repos/shop-backend", Kind = SourceKind.Code,
+                        GitMode = GitMode.Ref, GitRef = "main", Scope = KnowledgeScope.Approved, IncludeExtensions = [".cs", ".sql", ".md"], ExcludePatterns = ["**/bin/**", "**/obj/**"],
+                    },
+                ],
+                Links = [new ProjectLink { ProjectId = "shop-backend", LinkedProjectId = "shop-docs", Kind = ProjectLinkKind.Related }],
+            }),
+        ],
+        [typeof(IndexRequest)] =
+        [
+            new("changes", "Index changed files only", new IndexRequest()),
+            new("rebuild", "Rebuild the whole index", new IndexRequest(FullRebuild: true)),
+        ],
+        [typeof(CreateApiKeyRequest)] =
+        [
+            new("ci", "Key for a CI pipeline, one project, 90 days", new CreateApiKeyRequest("CI pipeline", ["shop-backend"], 90)),
+            new("assistant", "Key for an AI assistant, all your projects, no expiry", new CreateApiKeyRequest("Coding assistant", null, null)),
+        ],
+        [typeof(SystemSettings)] = [new("defaults", "Defaults", new SystemSettings())],
+        [typeof(EmbeddingProfile)] =
+        [
+            new("onnx", "Built-in ONNX model", new EmbeddingProfile
+            {
+                Id = "bge-m3-1024", DisplayName = "BGE-M3 (1024)", Provider = "onnx", Model = "bge-m3", Dimensions = 1024, MaxInputTokens = 8192, BatchSize = 8, CreatedAt = Created,
+            }),
+            new("ollama", "Local Ollama server", new EmbeddingProfile
+            {
+                Id = "ollama-nomic", DisplayName = "nomic-embed-text (Ollama)", Provider = "ollama", Model = "nomic-embed-text", Dimensions = 768, Endpoint = "http://127.0.0.1:11434",
+                QueryPrefix = "search_query: ", PassagePrefix = "search_document: ", CreatedAt = Created,
+            }),
+        ],
+        [typeof(ProjectEmbeddingChangeRequest)] =
+        [
+            new("projects", "Two projects to a catalog model", new ProjectEmbeddingChangeRequest { EmbeddingModel = "bge-m3", ProjectIds = ["shop-backend", "shop-docs"] }),
+            new("all", "Every project to the default", new ProjectEmbeddingChangeRequest { UseDefault = true, AllProjects = true, Confirmation = "CHANGE ALL" }),
+        ],
+        [typeof(ApprovePluginRequest)] =
+        [
+            new("approve", "Approve an installed plugin", new ApprovePluginRequest("acme.search-boost/Acme.SearchBoost.dll",
+                "9f2c4e6a8b0d1f3e5a7c9e1b3d5f7a9c1e3b5d7f9a1c3e5b7d9f1a3c5e7b9d1f", "1e3b5d7f9a1c3e5b7d9f1a3c5e7b9d1f9f2c4e6a8b0d1f3e5a7c9e1b3d5f7a9c", "acme.search-boost",
+                "Reviewed by the platform team")),
+        ],
+        [typeof(PluginReindexRequest)] = [new("changes", "Index changed files", new PluginReindexRequest()), new("rebuild", "Rebuild", new PluginReindexRequest(FullRebuild: true))],
+        [typeof(AddPublisherKeyRequest)] =
+        [
+            new("publisher", "Trust a publisher key", new AddPublisherKeyRequest("Acme Plugins", "MCowBQYDK2VwAyEAq8Q8m5V3h0y2s1n6xg3b7m9d4r2k5w1z0c8v6t4p2l0=",
+                "4a7d1ed414474e4033ac29ccb8653d9b4a7d1ed414474e4033ac29ccb8653d9b", "Fingerprint confirmed by phone")),
+        ],
+        [typeof(PublisherKeyPreviewRequest)] = [new("preview", "Show the fingerprint of a key", new PublisherKeyPreviewRequest("MCowBQYDK2VwAyEAq8Q8m5V3h0y2s1n6xg3b7m9d4r2k5w1z0c8v6t4p2l0="))],
+        [typeof(PluginPackagePolicyRequest)] =
+        [
+            new("signed", "Only signed packages (recommended)", new PluginPackagePolicyRequest(false)),
+            new("unverified", "Also unsigned packages", new PluginPackagePolicyRequest(true)),
+        ],
+        [typeof(DatabaseConnectorRequest)] =
+        [
+            new("tls", "PostgreSQL with TLS and a separate runtime role", new DatabaseConnectorRequest
+            {
+                Name = "PostgreSQL", Host = "db.example.internal", Port = 5432, Username = "contextindex_admin", Password = "change-me", RuntimeUsername = "contextindex_app",
+                RuntimePassword = "change-me-too", SslMode = ConnectorSslModes.Require, CertificateValidation = ConnectorCertificateValidation.Full, MaintenanceDatabase = "postgres",
+            }),
+            new("local", "Local PostgreSQL without TLS", new DatabaseConnectorRequest
+            {
+                Name = "PostgreSQL", Host = "127.0.0.1", Port = 5432, Username = "postgres", Password = "postgres", SslMode = ConnectorSslModes.Disable,
+                CertificateValidation = ConnectorCertificateValidation.None, MaintenanceDatabase = "postgres",
+            }),
+        ],
+        [typeof(DatabaseConnectorTestRequest)] =
+        [
+            new("saved", "Test the saved profile (read-only checks)", new DatabaseConnectorTestRequest()),
+            new("probe", "Also create and drop a temporary database", new DatabaseConnectorTestRequest { AllowProvisioningProbe = true }),
+        ],
+        [typeof(ProjectStorageDefaults)] =
+        [
+            new("sqlite", "New projects use SQLite", new ProjectStorageDefaults { DefaultProvider = ProjectStorageProviders.Sqlite }),
+            new("postgresql", "New projects use PostgreSQL", new ProjectStorageDefaults { DefaultProvider = ProjectStorageProviders.PostgreSql }),
+        ],
+        [typeof(StoragePlanRequest)] =
+        [
+            new("copy", "Copy to PostgreSQL", new StoragePlanRequest(ProjectStorageProviders.PostgreSql, "copy")),
+            new("reindex", "Rebuild in SQLite from the sources", new StoragePlanRequest(ProjectStorageProviders.Sqlite, "reindex")),
+        ],
+        [typeof(StorageChangeRequest)] =
+        [
+            new("copy", "Copy the data to PostgreSQL", new StorageChangeRequest { TargetProvider = ProjectStorageProviders.PostgreSql, Method = "copy", Confirmed = true, ConfirmProjectName = "Shop backend" }),
+        ],
+        [typeof(StorageRevertRequest)] = [new("revert", "Back to a retired database", new StorageRevertRequest(Guid.Parse("3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"), "Shop backend"))],
+        [typeof(StorageConfirmationRequest)] = [new("confirm", "Confirm with the project name", new StorageConfirmationRequest("Shop backend"))],
+        [typeof(UpdateSettings)] = [new("defaults", "Defaults", new UpdateSettings())],
+        [typeof(UpdateDownloadRequest)] = [new("version", "Download a release", new UpdateDownloadRequest("0.9.0"))],
+        [typeof(MonitoringSettings)] = [new("defaults", "Defaults", new MonitoringSettings())],
+        [typeof(ReferenceQueryRequest)] =
+        [
+            new("query", "Expect a document for a question", new ReferenceQueryRequest("how are orders cancelled", "docs/architecture/orders.md", "shop-docs", "hybrid")),
+        ],
+        [typeof(CreateConversationRequest)] =
+        [
+            new("all", "Every readable project", new CreateConversationRequest { Title = "Order cancellation", ScopeMode = "all" }),
+            new("projects", "Two projects, lower temperature", new CreateConversationRequest
+            {
+                Title = "Payment errors", ScopeMode = "projects", ProjectIds = ["shop-backend", "shop-docs"], Options = new ChatGenerationOptions { Temperature = 0.2, MaxOutputTokens = 1024 },
+            }),
+        ],
+        [typeof(UpdateConversationRequest)] =
+        [
+            new("rename", "Rename", new UpdateConversationRequest { Title = "Order cancellation (refunds)" }),
+            new("web", "Allow web search", new UpdateConversationRequest { WebSearch = true }),
+        ],
+        [typeof(AskRequest)] =
+        [
+            new("question", "Ask a question", new AskRequest { Question = "Which tables does the order cancellation write to?", UiLanguage = "en" }),
+            new("regenerate", "Replace the last answer", new AskRequest { Question = "Which tables does the order cancellation write to?", Regenerate = true }),
+        ],
+        [typeof(UpdateMemoryRequest)] =
+        [
+            new("replace", "Replace the memory", new UpdateMemoryRequest { Enabled = true, Memory = "- Our main database is PostgreSQL 16.\n- Answer in short bullet points." }),
+            new("off", "Switch the memory off", new UpdateMemoryRequest { Enabled = false }),
+        ],
+        [typeof(ChatConsentRequest)] =
+        [
+            new("allow", "Allow searching two projects", new ChatConsentRequest { Allow = true, ProjectIds = ["shop-backend", "shop-docs"] }),
+            new("decline", "Decline", new ChatConsentRequest { Allow = false }),
+        ],
+        [typeof(ChatFeedbackRequest)] =
+        [
+            new("up", "Helpful", new ChatFeedbackRequest { Feedback = "up" }),
+            new("down", "Not helpful", new ChatFeedbackRequest { Feedback = "down" }),
+            new("clear", "Remove the rating", new ChatFeedbackRequest { Feedback = "" }),
+        ],
+        [typeof(SaveChatSettingsRequest)] = [new("defaults", "Defaults", new SaveChatSettingsRequest { Settings = new ChatSettings() })],
+        [typeof(ChatModelDownloadRequest)] =
+        [
+            new("catalog", "A model of the built-in catalog", new ChatModelDownloadRequest { CatalogId = "qwen2.5-7b-instruct-q4_k_m", LicenseAccepted = true }),
+            new("huggingface", "A GGUF file from Hugging Face", new ChatModelDownloadRequest
+            {
+                Repository = "Qwen/Qwen2.5-7B-Instruct-GGUF", FileName = "qwen2.5-7b-instruct-q4_k_m.gguf", Revision = "main", LicenseAccepted = true,
+            }),
+        ],
+        [typeof(SetModelDeviceRequest)] =
+        [
+            new("automatic", "Automatic (default GPU)", new SetModelDeviceRequest(null)),
+            new("cpu", "CPU only", new SetModelDeviceRequest("cpu")),
+        ],
+        [typeof(LoadModelRequest)] = [new("model", "Load a model", new LoadModelRequest("qwen2.5-7b-instruct-q4_k_m"))],
+        [typeof(EjectModelRequest)] =
+        [
+            new("eject", "Unload when idle", new EjectModelRequest("qwen2.5-7b-instruct-q4_k_m")),
+            new("force", "Unload now, stopping a running answer", new EjectModelRequest("qwen2.5-7b-instruct-q4_k_m", Force: true)),
+        ],
+        [typeof(WebSearchSettings)] = [new("defaults", "Defaults", new WebSearchSettings())],
+        [typeof(SecretRequest)] =
+        [
+            new("store", "Store a token", new SecretRequest("hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")),
+            new("remove", "Remove (null)", new SecretRequest(null)),
+        ],
+        [typeof(NotificationSettingsUpdate)] = [new("defaults", "Defaults (stored secrets are kept)", new NotificationSettingsUpdate { Settings = new NotificationSettings() })],
+        [typeof(TestRequest)] =
+        [
+            new("email", "Test e-mail to an address", new TestRequest("email", "ops@example.com")),
+            new("default", "Test to your own address", new TestRequest()),
+        ],
+        [typeof(WebhookRequest)] =
+        [
+            new("teams", "Microsoft Teams channel, warnings and errors", new WebhookRequest
+            {
+                Name = "Ops channel", Url = "https://example.webhook.office.com/webhookb2/abc", Format = WebhookFormats.Teams, MinSeverity = "warning", EventTypes = ["indexing.failed"],
+            }),
+            new("signed", "Generic JSON with an HMAC signature", new WebhookRequest
+            {
+                Name = "Incident bot", Url = "https://hooks.example.com/contextindex", Format = WebhookFormats.Generic, SigningKey = "a-long-random-signing-key", MinSeverity = "error",
+            }),
+        ],
+        [typeof(AdminTelegramRequest)] =
+        [
+            new("set", "Set the chat id", new AdminTelegramRequest("123456789")),
+            new("remove", "Remove (null)", new AdminTelegramRequest(null)),
+        ],
+        [typeof(PreferenceChange[])] =
+        [
+            new("email", "Failed indexing runs by e-mail", new[] { new PreferenceChange("indexing.failed", NotificationChannels.Email, true) }),
+        ],
+        [typeof(IReadOnlyList<PreferenceChange>)] =
+        [
+            new("email", "Failed indexing runs by e-mail", new[] { new PreferenceChange("indexing.failed", NotificationChannels.Email, true) }),
+        ],
+        [typeof(List<PreferenceChange>)] =
+        [
+            new("email", "Failed indexing runs by e-mail", new[] { new PreferenceChange("indexing.failed", NotificationChannels.Email, true) }),
+        ],
+        [typeof(MySettingsUpdate)] =
+        [
+            new("quiet", "Quiet hours 22:00-07:00 in Berlin", new MySettingsUpdate { QuietHoursStart = 22, QuietHoursEnd = 7, TimeZoneId = "Europe/Berlin", Language = "de" }),
+        ],
+    };
+}
