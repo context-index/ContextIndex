@@ -71,12 +71,7 @@ public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe pr
         return new SourceSnapshot(revision with { HasUncommittedChanges = hasChanges }, entries, warnings);
     }
 
-    public async Task<byte[]> ReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken)
-    {
-        var path = FileSystemConnector.SafeCombine(folder.Path, entry.RelativePath);
-        await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 81920, useAsync: true);
-        var buffer = new byte[stream.Length];
-        await stream.ReadExactlyAsync(buffer, cancellationToken);
-        return buffer;
-    }
+    /// <summary>Re-checked at open time like the file-system connector (no link swapped in after the scan, size limit).</summary>
+    public Task<byte[]> ReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken) =>
+        FileSystemConnector.ReadCheckedAsync(folder, entry.RelativePath, cancellationToken);
 }

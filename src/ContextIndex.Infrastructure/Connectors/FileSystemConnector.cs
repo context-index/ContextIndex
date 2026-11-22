@@ -1,6 +1,7 @@
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Text;
+using ContextIndex.Modules.Projects;
 
 namespace ContextIndex.Infrastructure.Connectors;
 
@@ -76,13 +77,55 @@ public sealed class FileSystemConnector : ISourceConnector
         return Task.FromResult(new SourceSnapshot(Git.GitRepositoryProbe.NotRepository, entries, warnings) { Notices = ignore.Errors.ToList() });
     }
 
-    public async Task<byte[]> ReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken)
+    public Task<byte[]> ReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken) =>
+        ReadCheckedAsync(folder, entry.RelativePath, cancellationToken);
+
+    /// <summary>
+    /// Reads a scanned file and re-checks it at open time, on the open handle: the file actually opened must be the file at the expected
+    /// place inside the source folder (no link or junction on the way; Windows and Linux compare the handle's final path with the folder's
+    /// real path, elsewhere the path is checked again right after opening) and not larger than the folder's size limit. A file replaced
+    /// between the scan and the read is refused instead of read.
+    /// </summary>
+    internal static async Task<byte[]> ReadCheckedAsync(SourceFolder folder, string relativePath, CancellationToken cancellationToken)
     {
-        var path = SafeCombine(folder.Path, entry.RelativePath);
-        await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 81920, useAsync: true);
-        var buffer = new byte[stream.Length];
-        await stream.ReadExactlyAsync(buffer, cancellationToken);
-        return buffer;
+        var path = SafeCombine(folder.Path, relativePath);
+        using var handle = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, FileOptions.Asynchronous);
+        var root = SourcePathPolicy.Canonical(folder.Path) ?? Path.GetFullPath(folder.Path);
+        var relative = relativePath.Replace('/', Path.DirectorySeparatorChar);
+        var comparison = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        if (OpenedFiles.FinalPath(handle) is { } opened && OpenedFiles.FinalDirectoryPath(root) is { } realRoot)
+        {
+            if (!string.Equals(opened, Path.Combine(realRoot, relative), comparison))
+                throw new UnauthorizedAccessException($"'{relativePath}' changed into a link after the scan and is not read.");
+        }
+        else if (IsLinkOnPath(root, Path.GetFullPath(Path.Combine(root, relative))))
+        {
+            throw new UnauthorizedAccessException($"'{relativePath}' changed into a link after the scan and is not read.");
+        }
+        var length = RandomAccess.GetLength(handle);
+        var limit = folder.MaxFileSizeKb * 1024L;
+        if (limit > 0 && length > limit) throw new IOException($"'{relativePath}' grew beyond the folder's size limit after the scan and is not read.");
+        var buffer = new byte[length];
+        var read = 0;
+        while (read < buffer.Length)
+        {
+            var count = await RandomAccess.ReadAsync(handle, buffer.AsMemory(read), read, cancellationToken);
+            if (count == 0) break;
+            read += count;
+        }
+        return read == buffer.Length ? buffer : buffer[..read];
+    }
+
+    /// <summary>True when the file or a folder between it and <paramref name="root"/> is a symbolic link, junction or other reparse point.</summary>
+    private static bool IsLinkOnPath(string root, string file)
+    {
+        var rootLength = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Length;
+        for (FileSystemInfo? current = new FileInfo(file); current is not null; current = current is FileInfo f ? f.Directory : ((DirectoryInfo)current).Parent)
+        {
+            if (current.FullName.TrimEnd(Path.DirectorySeparatorChar).Length <= rootLength) return false;
+            if (current.LinkTarget is not null || current.Attributes.HasFlag(FileAttributes.ReparsePoint)) return true;
+        }
+        return false;
     }
 
     internal static string Relative(string root, string path)
