@@ -125,6 +125,11 @@ public static class DependencyInjection
         services.AddScoped<IProjectStorageProvisioner>(sp => sp.GetRequiredService<ProjectStorageProvisioner>());
         services.AddScoped<StorageJobService>();
         services.AddScoped<ProjectStorageStatusService>();
+        services.AddScoped<ManagementDatabaseService>();
+        services.AddScoped<FirstRunDatabaseSetup>();
+        if (host == ContextIndexHostKind.Web) services.AddHostedService<FirstRunConnectorImport>();
+        services.AddSingleton<DatabaseConnectorHealthMonitor>();
+        if (host == ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<DatabaseConnectorHealthMonitor>());
         services.AddSingleton<LargeSqliteProjectMonitor>();
         services.AddSingleton<ContextIndex.Core.Events.IDomainEventHandler<ContextIndex.Core.Events.IndexRunCompleted>>(sp => sp.GetRequiredService<LargeSqliteProjectMonitor>());
         services.AddSingleton<StorageJobRunner>();

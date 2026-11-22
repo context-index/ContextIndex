@@ -2,12 +2,44 @@
 @layout AuthLayout
 @attribute [AllowAnonymous]
 @attribute [ExcludeFromInteractiveRouting]
+@using System.Text.RegularExpressions
+@using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Infrastructure.Persistence
+@using ContextIndex.Infrastructure.Storage
 @using ContextIndex.Modules.Identity
 @inject IStringLocalizer<SharedResource> L
 @inject SetupService SetupService
 @inject NavigationManager Navigation
+@inject EffectiveDatabase Database
+@inject IReadOnlyList<IDatabaseProviderModule> Providers
+@inject SetupDatabaseResults DatabaseResults
+@inject DatabaseConnectorService Connectors
 
 <PageTitle>@L["Setup"] · ContextIndex</PageTitle>
+
+@if (RestartingBoot is { } boot)
+{
+    @* The host restarts with the chosen database; wait for the new one (another boot id), then continue with the setup. *@
+    <div class="ci-stack ci-stack-sm" data-testid="setup-restarting" aria-live="polite">
+        <h1>@L["SetupRestartingTitle"]</h1>
+        <p class="ci-text-2">@L["SetupRestarting"]</p>
+        <p class="ci-help"><a href="/account/setup">@L["SetupRestartingContinue"]</a></p>
+    </div>
+    <script>
+        (() => {
+            const boot = "@boot";
+            const poll = async () => {
+                try {
+                    const response = await fetch("/account/setup/status", { cache: "no-store" });
+                    if (response.ok && (await response.json()).boot !== boot) { location.href = "/account/setup"; return; }
+                } catch { /* the host is restarting */ }
+                setTimeout(poll, 1000);
+            };
+            setTimeout(poll, 1500);
+        })();
+    </script>
+    return;
+}
 
 <div class="ci-stack ci-stack-sm">
     <span class="ci-mono ci-small ci-muted">@L["SetupStep"]</span>
@@ -18,45 +50,176 @@
 {
     <Callout Tone="Tone.Error" Live="true" id="setup-error">@(Error switch { "token" => L["SetupTokenInvalid"], "mismatch" => L["PasswordMismatch"], "username" => L["UserNameInvalid"], _ => Error })</Callout>
 }
-<form method="post" action="/account/setup" class="ci-stack">
-    <AntiforgeryToken />
-    <div class="ci-field">
-        <label for="userName" class="ci-label ci-label-required">@L["UserName"]</label>
-        <div class="ci-control"><input id="userName" name="userName" class="ci-input" required maxlength="64" autocomplete="username" value="admin" /></div>
-    </div>
-    <div class="ci-field">
-        <label for="displayName" class="ci-label">@L["DisplayName"]</label>
-        <div class="ci-control"><input id="displayName" name="displayName" class="ci-input" maxlength="120" value="Administrator" /></div>
-    </div>
-    <div class="ci-field">
-        <label for="password" class="ci-label ci-label-required">@L["Password"]</label>
-        <div class="ci-control"><input id="password" name="password" type="password" class="ci-input" required minlength="12" maxlength="256" autocomplete="new-password"
-                                        aria-describedby="password-help" /></div>
-        <div class="ci-help" id="password-help">@L["PasswordRules"]</div>
-    </div>
-    <div class="ci-field">
-        <label for="confirmPassword" class="ci-label ci-label-required">@L["ConfirmPassword"]</label>
-        <div class="ci-control"><input id="confirmPassword" name="confirmPassword" type="password" class="ci-input" required minlength="12" maxlength="256" autocomplete="new-password" /></div>
-    </div>
-    @if (!IsLocal)
+
+<section class="ci-stack ci-stack-sm" data-testid="setup-database" aria-labelledby="setup-database-title">
+    <h2 id="setup-database-title">@L["SetupDatabaseTitle"]</h2>
+    @if (Database.LockedByConfiguration)
     {
-        <div class="ci-field">
-            <label for="setupToken" class="ci-label ci-label-required">@L["SetupToken"]</label>
-            <div class="ci-control"><input id="setupToken" name="setupToken" class="ci-input ci-input-mono" required autocomplete="off" aria-describedby="token-help" /></div>
-            <div class="ci-help" id="token-help">@L["SetupTokenHint"]</div>
-        </div>
+        <Callout Tone="Tone.Info" Dense="true" data-testid="setup-database-configured">@L["SetupDatabaseConfigured", ProviderName(Database.Provider)]</Callout>
     }
-    <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.ShieldCheck">@L["CreateAdministrator"]</Button>
-</form>
-<p class="ci-help">@L["SetupNextSteps"]</p>
+    else if (!ShowPostgres)
+    {
+        <p data-testid="setup-database-current">@L["SetupDatabaseCurrent", ProviderName(Database.Provider)]</p>
+        <p class="ci-help">@L["SetupDatabaseNote"]</p>
+        @if (Database.Provider == DatabaseProvider.Sqlite)
+        {
+            @if (Connectors.IsSupported(ConnectorTypes.PostgreSql))
+            {
+                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Server" Href="/account/setup?database=postgresql" data-testid="setup-use-postgres">@L["SetupUsePostgres"]</Button>
+            }
+        }
+        else
+        {
+            <form method="post" action="/account/setup/database" class="ci-stack">
+                <AntiforgeryToken />
+                <input type="hidden" name="intent" value="@SetupDatabaseStep.IntentSqlite" />
+                @if (!IsLocal)
+                {
+                    <div class="ci-field">
+                        <label for="sqliteSetupToken" class="ci-label ci-label-required">@L["SetupToken"]</label>
+                        <div class="ci-control"><input id="sqliteSetupToken" name="setupToken" class="ci-input ci-input-mono" required autocomplete="off" /></div>
+                    </div>
+                }
+                <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Database">@L["SetupUseSqlite"]</Button>
+            </form>
+        }
+    }
+    else
+    {
+        <p class="ci-help">@L["SetupPostgresHint"]</p>
+        <form method="post" action="/account/setup/database" class="ci-stack" data-testid="setup-postgres-form">
+            <AntiforgeryToken />
+            <div class="ci-field">
+                <label for="pgHost" class="ci-label ci-label-required">@L["HostOrIp"]</label>
+                <div class="ci-control"><input id="pgHost" name="host" class="ci-input ci-input-mono" required maxlength="253" autocomplete="off" value="@Entry?.Host" /></div>
+            </div>
+            <div class="ci-field">
+                <label for="pgPort" class="ci-label ci-label-required">@L["Port"]</label>
+                <div class="ci-control"><input id="pgPort" name="port" type="number" min="1" max="65535" class="ci-input" required value="@(Entry?.Port is > 0 and var p ? p : 5432)" /></div>
+            </div>
+            <div class="ci-field">
+                <label for="pgUser" class="ci-label ci-label-required">@L["ProvisioningUser"]</label>
+                <div class="ci-control"><input id="pgUser" name="username" class="ci-input ci-input-mono" required maxlength="63" autocomplete="off" value="@Entry?.Username"
+                                                aria-describedby="pg-user-help" /></div>
+                <div class="ci-help" id="pg-user-help">@L["ProvisioningUserHint"]</div>
+            </div>
+            <div class="ci-field">
+                <label for="pgPassword" class="ci-label ci-label-required">@L["Password"]</label>
+                @* The password is never sent back: after a test it has to be entered again. *@
+                <div class="ci-control"><input id="pgPassword" name="password" type="password" class="ci-input" required maxlength="1024" autocomplete="new-password"
+                                                aria-describedby="pg-password-help" /></div>
+                @if (Entry is not null)
+                {
+                    <div class="ci-help" id="pg-password-help">@L["SetupPasswordAgain"]</div>
+                }
+            </div>
+            <div class="ci-field">
+                <label for="pgDatabase" class="ci-label ci-label-required">@L["DbManagementDatabaseName"]</label>
+                <div class="ci-control"><input id="pgDatabase" name="databaseName" class="ci-input ci-input-mono" required maxlength="63" autocomplete="off"
+                                                value="@(Entry?.DatabaseName ?? "contextindex")" aria-describedby="pg-database-help" /></div>
+                <div class="ci-help" id="pg-database-help">@L["DbManagementDatabaseNameHint"]</div>
+            </div>
+            <div class="ci-field">
+                <label for="pgSsl" class="ci-label">@L["TlsMode"]</label>
+                <div class="ci-control">
+                    <select id="pgSsl" name="sslMode" class="ci-input">
+                        <option value="@ConnectorSslModes.Prefer" selected="@(SslMode == ConnectorSslModes.Prefer)">@L["TlsPrefer"]</option>
+                        <option value="@ConnectorSslModes.Require" selected="@(SslMode == ConnectorSslModes.Require)">@L["TlsRequire"]</option>
+                        <option value="@ConnectorSslModes.Disable" selected="@(SslMode == ConnectorSslModes.Disable)">@L["TlsDisable"]</option>
+                    </select>
+                </div>
+            </div>
+            @if (!IsLocal)
+            {
+                <div class="ci-field">
+                    <label for="pgSetupToken" class="ci-label ci-label-required">@L["SetupToken"]</label>
+                    <div class="ci-control"><input id="pgSetupToken" name="setupToken" class="ci-input ci-input-mono" required autocomplete="off" /></div>
+                </div>
+            }
+            <div class="ci-cluster">
+                <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Pulse" name="intent" value="@SetupDatabaseStep.IntentTest">@L["TestConnection"]</Button>
+                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Database" name="intent" value="@SetupDatabaseStep.IntentPostgres">@L["SetupUsePostgresSubmit"]</Button>
+                <Button Variant="ButtonVariant.Ghost" Href="/account/setup">@L["SetupBackToSqlite"]</Button>
+            </div>
+        </form>
+        @if (Entry is { } entry)
+        {
+            @if (entry.Errors.Count > 0)
+            {
+                <Callout Tone="Tone.Error" Live="true" data-testid="setup-database-errors">@string.Join(" ", entry.Errors.Select(e => L.Localize(e)))</Callout>
+            }
+            @if (entry.Refused)
+            {
+                <Callout Tone="Tone.Error" Live="true" data-testid="setup-postgres-refused">@L["SetupPostgresRefused"]</Callout>
+            }
+            @if (entry.Report is { } report)
+            {
+                <ConnectorChecks Report="report" />
+            }
+        }
+    }
+</section>
+
+@if (!ShowPostgres)
+{
+    <section class="ci-stack" aria-labelledby="setup-admin-title">
+        <h2 id="setup-admin-title">@L["SetupAdministratorTitle"]</h2>
+        <form method="post" action="/account/setup" class="ci-stack">
+            <AntiforgeryToken />
+            <div class="ci-field">
+                <label for="userName" class="ci-label ci-label-required">@L["UserName"]</label>
+                <div class="ci-control"><input id="userName" name="userName" class="ci-input" required maxlength="64" autocomplete="username" value="admin" /></div>
+            </div>
+            <div class="ci-field">
+                <label for="displayName" class="ci-label">@L["DisplayName"]</label>
+                <div class="ci-control"><input id="displayName" name="displayName" class="ci-input" maxlength="120" value="Administrator" /></div>
+            </div>
+            <div class="ci-field">
+                <label for="password" class="ci-label ci-label-required">@L["Password"]</label>
+                <div class="ci-control"><input id="password" name="password" type="password" class="ci-input" required minlength="12" maxlength="256" autocomplete="new-password"
+                                                aria-describedby="password-help" /></div>
+                <div class="ci-help" id="password-help">@L["PasswordRules"]</div>
+            </div>
+            <div class="ci-field">
+                <label for="confirmPassword" class="ci-label ci-label-required">@L["ConfirmPassword"]</label>
+                <div class="ci-control"><input id="confirmPassword" name="confirmPassword" type="password" class="ci-input" required minlength="12" maxlength="256" autocomplete="new-password" /></div>
+            </div>
+            @if (!IsLocal)
+            {
+                <div class="ci-field">
+                    <label for="setupToken" class="ci-label ci-label-required">@L["SetupToken"]</label>
+                    <div class="ci-control"><input id="setupToken" name="setupToken" class="ci-input ci-input-mono" required autocomplete="off" aria-describedby="token-help" /></div>
+                    <div class="ci-help" id="token-help">@L["SetupTokenHint"]</div>
+                </div>
+            }
+            <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.ShieldCheck">@L["CreateAdministrator"]</Button>
+        </form>
+        <p class="ci-help">@L["SetupNextSteps"]</p>
+    </section>
+}
 
 @code {
     [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
     [SupplyParameterFromQuery] private string? Error { get; set; }
+    /// <summary><c>postgresql</c> shows the PostgreSQL form of the database step.</summary>
+    [SupplyParameterFromQuery(Name = "database")] private string? DatabaseChoice { get; set; }
+    /// <summary>Id of the last database step result (checks and entered values, never the password).</summary>
+    [SupplyParameterFromQuery(Name = "result")] private string? ResultId { get; set; }
+    /// <summary>Boot id of the host that is restarting with the chosen database.</summary>
+    [SupplyParameterFromQuery(Name = "restarting")] private string? Restarting { get; set; }
+
     private bool IsLocal => AccountEndpoints.IsLocalRequest(HttpContext);
+    private SetupDatabaseEntry? Entry { get; set; }
+    private bool ShowPostgres => !Database.LockedByConfiguration && DatabaseChoice == "postgresql" && Connectors.IsSupported(ConnectorTypes.PostgreSql);
+    private string SslMode => Entry?.SslMode ?? ConnectorSslModes.Prefer;
+    private string? RestartingBoot => Restarting is { } value && Regex.IsMatch(value, "^[0-9a-f]{16}$") ? value : null;
 
     protected override async Task OnInitializedAsync()
     {
+        if (RestartingBoot is not null) return;
         if (!await SetupService.IsSetupRequiredAsync()) Navigation.NavigateTo("/account/login", forceLoad: true);
+        Entry = DatabaseResults.Get(ResultId);
     }
+
+    private string ProviderName(DatabaseProvider value) => Providers.FirstOrDefault(p => p.Provider == value)?.DisplayName ?? value.ToString();
 }

@@ -82,6 +82,7 @@ public static class AccountEndpoints
                 return Results.LocalRedirect("/account/login");
             }
         }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        account.MapSetupDatabaseEndpoints();
 
         account.MapGet("/external", (HttpContext http, ContextIndexOptions options, string? returnUrl) =>
         {

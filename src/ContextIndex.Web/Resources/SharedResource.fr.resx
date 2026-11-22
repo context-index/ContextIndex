@@ -176,7 +176,7 @@
   <data name="DefaultCodeExtensions" xml:space="preserve"><value>Types de fichiers de code (par défaut)</value></data>
   <data name="Day" xml:space="preserve"><value>Jour</value></data>
   <data name="DatabaseSwitchIsMigration" xml:space="preserve"><value>Un changement est une migration, pas un remplacement à chaud</value></data>
-  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>Basculer la base de données vers {0} ? Après le redémarrage, ContextIndex démarre avec un index vide sur la nouvelle base de données et chaque projet est réindexé. Les données indexées ne sont pas migrées.</value></data>
+  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>Passer la base de gestion à {0} ? Après le redémarrage, ContextIndex démarre avec une base de gestion vide : les utilisateurs, paramètres, clés API, projets et l'historique ne sont pas déplacés.</value></data>
   <data name="CyclesCollapsed" xml:space="preserve"><value>{0} cycles réduits</value></data>
   <data name="CreateOnly" xml:space="preserve"><value>Créer le projet</value></data>
   <data name="CreateAndIndex" xml:space="preserve"><value>Créer et lancer l'indexation</value></data>
@@ -563,7 +563,7 @@
   <data name="DatabaseProvider" xml:space="preserve"><value>Fournisseur de base de données</value></data>
   <data name="DatabaseSelectionSaved" xml:space="preserve"><value>Sélection enregistrée. Redémarrez ContextIndex, puis réindexez tous les projets – les données existantes ne sont pas migrées.</value></data>
   <data name="DatabaseSubtitle" xml:space="preserve"><value>Choisissez où ContextIndex stocke son index, ses utilisateurs et ses paramètres.</value></data>
-  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>Le changement de base de données prend effet après un redémarrage. Les données ne sont PAS migrées automatiquement : les utilisateurs, les paramètres et l'index doivent être recréés (réindexez tous les projets).</value></data>
+  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>Choisissez avec soin lors de l'installation de ContextIndex. Changer de base de gestion plus tard ne déplace ni les utilisateurs, ni les paramètres, ni les clés API, ni les projets, ni l'historique, ni les autres données de gestion : la nouvelle base démarre vide et le changement prend effet après un redémarrage.</value></data>
   <data name="Default" xml:space="preserve"><value>Par défaut</value></data>
   <data name="DefaultIndexingMode" xml:space="preserve"><value>Mode d'indexation par défaut</value></data>
   <data name="DefaultPageSize" xml:space="preserve"><value>Taille de page par défaut</value></data>
@@ -4563,4 +4563,45 @@
   <data name="DbPoolShared" xml:space="preserve"><value>Tables de connaissances partagées</value></data>
   <data name="DbPoolProjects" xml:space="preserve"><value>Bases de projets</value></data>
   <data name="DbPoolSchemaOwner" xml:space="preserve"><value>Propriétaire du schéma (DDL uniquement)</value></data>
+  <data name="DatabaseSwitchProjectsHint" xml:space="preserve"><value>Les bases de connaissances des projets sont distinctes : chaque projet peut être déplacé plus tard entre SQLite et PostgreSQL avec « Changer de base de données » sur sa page de projet.</value></data>
+  <data name="DbCreateDbRequiredHint" xml:space="preserve"><value>Le rôle PostgreSQL a besoin de CREATEDB : chaque projet peut avoir sa propre base. « Tester la connexion » le vérifie, et l'enregistrement est refusé sans ce droit.</value></data>
+  <data name="DbMigrateData" xml:space="preserve"><value>Migrer les données existantes de {0} vers {1}</value></data>
+  <data name="FeatureNotAvailable" xml:space="preserve"><value>Cette fonctionnalité n'est pas disponible pour le moment.</value></data>
+  <data name="ConnectorCreateDbRequired" xml:space="preserve"><value>PostgreSQL ne peut pas encore servir aux nouveaux projets : chaque projet peut avoir sa propre base, l'utilisateur de provisionnement a donc besoin de CREATEDB. Accordez ce droit (voir la vérification CREATEDB) et testez à nouveau.</value></data>
+  <data name="ConnectorLastCheck" xml:space="preserve"><value>Dernière vérification {0} ({1}) : {2}.</value></data>
+  <data name="ConnectorLastCheckPassed" xml:space="preserve"><value>prêt à provisionner des bases de projets</value></data>
+  <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>pas prêt (voir les vérifications)</value></data>
+  <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Vérifiée automatiquement toutes les {0} minutes ; les administrateurs sont avertis en cas d'échec.</value></data>
+  <data name="ConnectorCheckScheduleOff" xml:space="preserve"><value>Les vérifications automatiques sont désactivées (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</value></data>
+  <data name="ConnectorTriggerScheduled" xml:space="preserve"><value>automatique</value></data>
+  <data name="ConnectorTriggerSave" xml:space="preserve"><value>à l'enregistrement</value></data>
+  <data name="ConnectorTriggerManual" xml:space="preserve"><value>test manuel</value></data>
+  <data name="NotifyConnectorCheckFailed" xml:space="preserve"><value>Échec de la vérification de la connexion PostgreSQL</value></data>
+  <data name="NtfType_storage_connector_check_failed" xml:space="preserve"><value>Échec de la vérification de la connexion PostgreSQL</value></data>
+  <data name="NtfTitle_storage_connector_check_failed" xml:space="preserve"><value>Échec de la vérification de la connexion PostgreSQL ({0})</value></data>
+  <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} Aucune nouvelle base de projet PostgreSQL ne peut être créée tant que ce n'est pas corrigé (Administration → Connexions aux bases de données).</value></data>
+  <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · Base de données</value></data>
+  <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · Administrateur</value></data>
+  <data name="SetupDatabaseCurrent" xml:space="preserve"><value>Les utilisateurs, paramètres et projets sont stockés dans {0}.</value></data>
+  <data name="SetupDatabaseNote" xml:space="preserve"><value>SQLite est le choix par défaut, recommandé pour une seule machine ; il ne demande aucune saisie. Choisissez maintenant : changer de base de gestion plus tard démarre avec une base vide.</value></data>
+  <data name="SetupDatabaseConfigured" xml:space="preserve"><value>La base de données est définie par la configuration (appsettings ou variables d'environnement) : {0}.</value></data>
+  <data name="SetupUsePostgres" xml:space="preserve"><value>Utiliser PostgreSQL à la place</value></data>
+  <data name="SetupUseSqlite" xml:space="preserve"><value>Utiliser SQLite (par défaut)</value></data>
+  <data name="SetupBackToSqlite" xml:space="preserve"><value>Revenir à SQLite</value></data>
+  <data name="SetupPostgresHint" xml:space="preserve"><value>PostgreSQL avec pgvector sur un serveur. L'utilisateur a besoin de CREATEDB, car chaque projet peut avoir sa propre base. Vous ne pouvez continuer que si toutes les vérifications réussissent ; la connexion est aussi enregistrée dans Connexions aux bases de données.</value></data>
+  <data name="SetupPasswordAgain" xml:space="preserve"><value>Saisissez à nouveau le mot de passe : il n'est jamais renvoyé au navigateur.</value></data>
+  <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Tester et utiliser PostgreSQL</value></data>
+  <data name="SetupPostgresRefused" xml:space="preserve"><value>PostgreSQL n'a pas été sélectionné : toutes les vérifications ci-dessous doivent d'abord réussir (corrigez les éléments en échec ou non autorisés).</value></data>
+  <data name="SetupRestartingTitle" xml:space="preserve"><value>Redémarrage avec la nouvelle base de données</value></data>
+  <data name="SetupRestarting" xml:space="preserve"><value>ContextIndex redémarre et crée la base de gestion. Cette page passe au compte administrateur dès qu'elle est prête.</value></data>
+  <data name="SetupRestartingContinue" xml:space="preserve"><value>Continuer</value></data>
+  <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>'{0}' ne peut pas créer de bases de données. Chaque projet peut avoir sa propre base PostgreSQL, ce rôle a donc besoin de CREATEDB. Accordez-le avec : ALTER ROLE {1} CREATEDB;</value></data>
+  <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>'{0}' peut créer des bases de données (CREATEDB), comme l'exigent les bases de projets.</value></data>
+  <data name="Svc_ConnectorNotSaved" xml:space="preserve"><value>La connexion PostgreSQL n'a pas été enregistrée. {0}</value></data>
+  <data name="Svc_StorageDefaultPostgresRefused" xml:space="preserve"><value>PostgreSQL ne peut pas être la base par défaut des nouveaux projets. {0}</value></data>
+  <data name="Svc_ManagementDatabaseNotSaved" xml:space="preserve"><value>La base de gestion n'a pas été modifiée. {0}</value></data>
+  <data name="Svc_ManagementDatabaseLocked" xml:space="preserve"><value>La base de gestion est définie par la configuration (appsettings ou variables d'environnement) et ne peut pas être modifiée ici.</value></data>
+  <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Fournisseur de base de données inconnu '{0}'. Utilisez sqlite ou postgresql.</value></data>
+  <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Saisissez une chaîne de connexion ou utilisez la connexion PostgreSQL enregistrée avec un nom de base.</value></data>
+  <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>La connexion enregistrée ne peut servir que pour PostgreSQL.</value></data>
 </root>

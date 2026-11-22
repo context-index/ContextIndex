@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using ContextIndex.Infrastructure.Storage;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
 namespace ContextIndex.IntegrationTests.Storage;
@@ -83,6 +84,27 @@ public sealed class PostgresConnectorServer : IAsyncLifetime
         await connection.OpenAsync();
         await using var command = new NpgsqlCommand(sql, connection);
         await command.ExecuteNonQueryAsync();
+    }
+
+    /// <summary>
+    /// Stores a profile without the save-time connection test, as if the role lost a privilege after the profile was saved
+    /// (the services refuse to save a role without CREATEDB).
+    /// </summary>
+    public async Task SeedProfileAsync(TestEnvironment env, DatabaseConnectorRequest request)
+    {
+        await env.WithScopeAsync(async sp =>
+        {
+            var protector = sp.GetRequiredService<ConnectorSecretProtector>();
+            var db = sp.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>();
+            db.DatabaseConnectors.Add(new DatabaseConnectorProfile
+            {
+                ConnectorType = ConnectorTypes.PostgreSql, Host = request.Host!, Port = request.Port, Username = request.Username!,
+                ProtectedPassword = protector.Protect(request.Password!), SslMode = request.SslMode, CertificateValidation = request.CertificateValidation,
+                RootCertificateFile = request.RootCertificateFile, ConnectTimeoutSeconds = request.ConnectTimeoutSeconds,
+            });
+            await db.SaveChangesAsync();
+            return true;
+        });
     }
 
     /// <summary>Opens a connection as one of the test roles.</summary>

@@ -3,6 +3,7 @@ using ContextIndex.E2ETests.Infrastructure;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Storage;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using static Microsoft.Playwright.Assertions;
@@ -180,6 +181,69 @@ public sealed class DatabaseTests(ServerFixture fixture, PlaywrightFixture playw
                 await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{builder.Database}\" WITH (FORCE)", admin);
                 await drop.ExecuteNonQueryAsync();
             });
+        }
+    }
+
+    [Fact]
+    public async Task The_switch_warning_the_migration_placeholder_and_the_createdb_rule_are_shown()
+    {
+        await GotoAsync("/admin/database");
+        var warning = Page.GetByTestId("management-database-warning");
+        await Expect(warning).ToContainTextAsync("does not move users, settings, API keys, projects, history or other management data");
+        await Expect(warning).ToContainTextAsync("each project can be moved between SQLite and PostgreSQL later");
+        // SQLite to SQLite: no migration option.
+        var migrate = Page.GetByTestId("migrate-management-data");
+        await Expect(migrate).ToHaveCountAsync(0);
+
+        await Page.GetByTestId("change-database").GetByText("PostgreSQL + pgvector", new() { Exact = true }).ClickAsync();
+        await Expect(migrate).ToContainTextAsync("Migrate existing data from SQLite to PostgreSQL");
+        await Expect(migrate).ToContainTextAsync("This feature is currently not available.");
+        await Expect(migrate.GetByRole(AriaRole.Checkbox)).ToBeDisabledAsync();
+        await Expect(migrate.GetByRole(AriaRole.Checkbox)).Not.ToBeCheckedAsync();
+        await Expect(Page.GetByTestId("createdb-hint")).ToContainTextAsync("The PostgreSQL role needs CREATEDB");
+        await Page.GetByTestId("change-database").GetByText("SQLite (local file)", new() { Exact = true }).ClickAsync();
+        await Expect(migrate).ToHaveCountAsync(0);
+
+        if (TestPostgresRoles.AdminConnectionString is null) return;
+        var (role, password) = await TestPostgresRoles.CreateWithoutCreateDbAsync();
+        try
+        {
+            // The management database: Test reports the missing privilege with the fix, Save is refused.
+            var connection = new NpgsqlConnectionStringBuilder(TestPostgresRoles.AdminConnectionString)
+            {
+                Username = role, Password = password, Database = "contextindex_e2e_" + Guid.NewGuid().ToString("N")[..8], Timeout = 5,
+            };
+            await Page.GetByTestId("change-database").GetByText("PostgreSQL + pgvector", new() { Exact = true }).ClickAsync();
+            await ConnectionString.FillAsync(connection.ConnectionString);
+            await TestButton.ClickAsync();
+            await Expect(Page.GetByTestId("database-privilege")).ToContainTextAsync($"ALTER ROLE \"{role}\" CREATEDB;", new() { Timeout = 30_000 });
+            await Expect(Page.GetByTestId("database-test-result")).ToHaveClassAsync(new Regex("ci-callout-error"));
+            await Page.GetByRole(AriaRole.Button, new() { Name = "Save selection" }).ClickAsync();
+            await ConfirmDialogAsync("Save selection");
+            await Expect(Page.GetByTestId("database-save-refused")).ToContainTextAsync("The management database was not changed.", new() { Timeout = 30_000 });
+            Assert.False(File.Exists(Path.Combine(Server.DataDirectory, "database.json")));
+
+            // Database connections: the profile is not saved; the checks show the fix.
+            await GotoAsync("/admin/database-connections");
+            var admin = TestPostgresRoles.Admin;
+            await Page.GetByLabel("Host name or IP address").FillAsync(admin.Host!);
+            await Page.GetByLabel("Port", new() { Exact = true }).FillAsync(admin.Port.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            await Page.GetByLabel("Provisioning user").FillAsync(role);
+            await Page.GetByLabel("Password", new() { Exact = true }).FillAsync(password);
+            await Page.GetByLabel("Connection timeout").FillAsync("5");
+            await Page.GetByLabel("TLS mode").SelectOptionAsync("prefer");
+            await Page.GetByRole(AriaRole.Button, new() { Name = "Save changes" }).ClickAsync();
+            var checks = Page.GetByTestId("connector-checks");
+            await Expect(checks.Locator("[data-check=create-database]")).ToContainTextAsync($"ALTER ROLE \"{role}\" CREATEDB;", new() { Timeout = 30_000 });
+            await Expect(Page.GetByTestId("createdb-required")).ToBeVisibleAsync();
+            await Expect(Page.GetByTestId("postgres-connector").GetByText("Not configured")).ToBeVisibleAsync();
+            Assert.Equal(0, await Server.WithScopeAsync(sp => sp.GetRequiredService<ContextIndexDbContext>().DatabaseConnectors.CountAsync()));
+            Assert.DoesNotContain(password, await Page.ContentAsync(), StringComparison.Ordinal);
+            await AssertHealthyAsync();
+        }
+        finally
+        {
+            await TestPostgresRoles.DropAsync(role);
         }
     }
 

@@ -93,6 +93,23 @@ public sealed class ConnectorAlreadyExistsException(string connectorType)
 }
 
 /// <summary>
+/// The provisioning role of a PostgreSQL connection cannot create databases (no CREATEDB, no superuser). Every project can
+/// get its own PostgreSQL database, so such a connection is not saved for first use, not made the default for new projects
+/// and not selected as the management database (API: <c>409</c> problem with <c>code</c> <c>create-database-privilege-missing</c>).
+/// </summary>
+public sealed class CreateDatabasePrivilegeMissingException(string message, string role, ConnectorTestReport? report = null) : InvalidOperationException(message)
+{
+    /// <summary>The role that lacks the privilege.</summary>
+    public string Role { get; } = role;
+
+    /// <summary>The statement a database administrator runs to fix it.</summary>
+    public string Fix => DatabaseConnectorService.GrantCreateDatabase(Role);
+
+    /// <summary>The connection test that found it (connector profiles), or null (management database).</summary>
+    public ConnectorTestReport? Report { get; } = report;
+}
+
+/// <summary>
 /// Manages the single connection profile per external connector type (PostgreSQL). Administrators only; every change and
 /// test is audited without secrets.
 /// </summary>
@@ -105,7 +122,7 @@ public sealed partial class DatabaseConnectorService(
     StorageCatalog catalog,
     ILogger<DatabaseConnectorService> logger)
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
+    internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
 
     [GeneratedRegex(@"^[A-Za-z0-9._\-]{1,253}$|^\[?[0-9A-Fa-f:.]{2,45}\]?$", RegexOptions.CultureInvariant)]
     private static partial Regex HostPattern();
@@ -118,6 +135,14 @@ public sealed partial class DatabaseConnectorService(
 
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._\-]{0,200}\.(crt|pem|cer)$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex CertificateFilePattern();
+
+    /// <summary>The fix for a role without CREATEDB: <c>ALTER ROLE "name" CREATEDB;</c>.</summary>
+    public static string GrantCreateDatabase(string role) => $"ALTER ROLE {QuoteRole(role)} CREATEDB;";
+
+    /// <summary>The service message for a role without CREATEDB, with the fix.</summary>
+    public static string CreateDatabaseRequired(string role) => ServiceMessages.Format(ServiceMessages.PgCreateDbRequired, role, QuoteRole(role));
+
+    private static string QuoteRole(string role) => "\"" + role.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 
     public IReadOnlyList<string> SupportedTypes => drivers.Select(d => d.ConnectorType).Distinct(StringComparer.Ordinal).ToList();
 
@@ -167,6 +192,8 @@ public sealed partial class DatabaseConnectorService(
             ConnectorType = connectorType, CreatedBy = scope.DisplayName, UpdatedBy = scope.DisplayName,
         };
         Apply(profile, request);
+        // A new profile is only saved when its provisioning role is not known to lack CREATEDB (no project depends on it yet).
+        Record(profile, await TestBeforeSaveAsync(scope, profile, inUse: false, cancellationToken));
         db.DatabaseConnectors.Add(profile);
         try
         {
@@ -191,8 +218,18 @@ public sealed partial class DatabaseConnectorService(
         if (request.Version is { Length: > 0 } version && !string.Equals(version, profile.Version.ToString("N"), StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException(ServiceMessages.ConnectorChangedConcurrently);
         Validate(request, requirePassword: false);
+        // Test the new values on a copy first: a refused change must not reach the tracked profile (the audit entry is saved
+        // through the same context).
+        var candidate = new DatabaseConnectorProfile
+        {
+            ConnectorType = profile.ConnectorType, ProtectedPassword = profile.ProtectedPassword, RuntimeUsername = profile.RuntimeUsername,
+            ProtectedRuntimePassword = profile.ProtectedRuntimePassword,
+        };
+        Apply(candidate, request);
+        var report = await TestBeforeSaveAsync(scope, candidate, await InUseAsync(profile.Id, cancellationToken), cancellationToken);
         var before = Describe(profile);
         Apply(profile, request);
+        Record(profile, report);
         profile.UpdatedAt = DateTimeOffset.UtcNow;
         profile.UpdatedBy = scope.DisplayName;
         profile.Version = Guid.NewGuid();
@@ -227,6 +264,61 @@ public sealed partial class DatabaseConnectorService(
         await AuditAsync(scope, "database-connector.removed", connectorType, Describe(profile), cancellationToken);
     }
 
+    /// <summary>
+    /// Tests the values that are about to be saved. A provisioning role that signed in but cannot create databases is refused
+    /// (<see cref="CreateDatabasePrivilegeMissingException"/>) unless project databases already depend on the profile: then the
+    /// change is saved (it may be the fix for their runtime access) and the profile stays marked as unable to provision. An
+    /// unreachable server is saved with its failed test; provisioning tests the server again anyway.
+    /// </summary>
+    private async Task<ConnectorTestReport> TestBeforeSaveAsync(AccessScope scope, DatabaseConnectorProfile candidate, bool inUse, CancellationToken cancellationToken)
+    {
+        var settings = ToSettings(candidate);
+        var report = await Driver(candidate.ConnectorType).TestAsync(settings, new ConnectorTestOptions(), cancellationToken) with { Trigger = ConnectorTestTriggers.Save };
+        if (report.LacksCreateDatabase && !inUse)
+        {
+            await AuditAsync(scope, "database-connector.save-refused", candidate.ConnectorType,
+                $"{settings}; " + string.Join(", ", report.Checks.Select(c => $"{c.Id}={c.Status}")), cancellationToken);
+            logger.LogInformation("Database connector {Type} not saved: {Role} cannot create databases", candidate.ConnectorType, candidate.Username);
+            throw new CreateDatabasePrivilegeMissingException(
+                ServiceMessages.Format(ServiceMessages.ConnectorNotSaved, CreateDatabaseRequired(candidate.Username)), candidate.Username, report);
+        }
+        return report;
+    }
+
+    /// <summary>Project databases (active or being created) that use the profile.</summary>
+    private Task<bool> InUseAsync(Guid connectorId, CancellationToken cancellationToken) =>
+        db.ProjectDatabases.AnyAsync(d => d.ConnectorId == connectorId &&
+            (d.State == ProjectDatabaseStates.Active || d.State == ProjectDatabaseStates.Provisioning || d.State == ProjectDatabaseStates.Preparing), cancellationToken);
+
+    /// <summary>Stores a test of the profile's current values as its last check (time, result, checks; never secrets).</summary>
+    internal static void Record(DatabaseConnectorProfile profile, ConnectorTestReport report)
+    {
+        profile.LastTestedAt = report.TestedAt;
+        profile.LastTestSucceeded = report.CanProvision;
+        profile.LastTestJson = JsonSerializer.Serialize(report, Json);
+    }
+
+    /// <summary>
+    /// Before PostgreSQL becomes the default for new projects: a profile must exist and its provisioning role must not lack
+    /// CREATEDB (tested now; the result is stored as the profile's last check). An unreachable server does not block the
+    /// default: provisioning tests the server again for every new project.
+    /// </summary>
+    public async Task EnsureUsableForNewProjectsAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        if (!IsSupported(ConnectorTypes.PostgreSql))
+            throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.StorageDefaultPostgresRefused, ServiceMessages.StoragePostgresNotInBuild));
+        var profile = await db.DatabaseConnectors.FirstOrDefaultAsync(c => c.ConnectorType == ConnectorTypes.PostgreSql, cancellationToken)
+            ?? throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.StorageDefaultPostgresRefused, ServiceMessages.StoragePostgresNotConfigured));
+        var report = await Driver(ConnectorTypes.PostgreSql).TestAsync(ToSettings(profile), new ConnectorTestOptions(), cancellationToken)
+            with { Trigger = ConnectorTestTriggers.Manual };
+        Record(profile, report);
+        await db.SaveChangesAsync(cancellationToken);
+        if (report.LacksCreateDatabase)
+            throw new CreateDatabasePrivilegeMissingException(
+                ServiceMessages.Format(ServiceMessages.StorageDefaultPostgresRefused, CreateDatabaseRequired(profile.Username)), profile.Username, report);
+    }
+
     public async Task<ConnectorTestReport> TestAsync(AccessScope scope, string connectorType, DatabaseConnectorTestRequest request, CancellationToken cancellationToken)
     {
         RequireAdministrator(scope);
@@ -250,18 +342,31 @@ public sealed partial class DatabaseConnectorService(
         var databases = profile is null ? [] : await db.ProjectDatabases.AsNoTracking()
             .Where(d => d.ConnectorId == profile.Id && d.State == ProjectDatabaseStates.Active).Select(d => d.Location).ToListAsync(cancellationToken);
         var report = await driver.TestAsync(settings, new ConnectorTestOptions { AllowProvisioningProbe = request.AllowProvisioningProbe, ProjectDatabases = databases },
-            cancellationToken);
+            cancellationToken) with { Trigger = ConnectorTestTriggers.Manual };
         // Only a test of the saved profile updates its stored status.
         if (profile is not null && request.Draft is null)
         {
-            profile.LastTestedAt = report.TestedAt;
-            profile.LastTestSucceeded = report.CanProvision;
-            profile.LastTestJson = JsonSerializer.Serialize(report, Json);
+            Record(profile, report);
             await db.SaveChangesAsync(cancellationToken);
         }
         await AuditAsync(scope, request.AllowProvisioningProbe ? "database-connector.tested-with-probe" : "database-connector.tested", connectorType,
             $"{settings}; " + string.Join(", ", report.Checks.Select(c => $"{c.Id}={c.Status}")), cancellationToken);
         return report;
+    }
+
+    /// <summary>
+    /// First-run setup only (no administrator exists yet; the caller checks that): validates and tests unsaved PostgreSQL values
+    /// without a saved profile. The server is not modified. Returns the report and the decrypted settings for server-side use.
+    /// </summary>
+    public async Task<(ConnectorTestReport Report, ConnectorSettings Settings)> TestForFirstRunAsync(DatabaseConnectorRequest request, CancellationToken cancellationToken)
+    {
+        var driver = Driver(ConnectorTypes.PostgreSql);
+        Validate(request, requirePassword: true);
+        var candidate = new DatabaseConnectorProfile { ConnectorType = ConnectorTypes.PostgreSql };
+        Apply(candidate, request);
+        var settings = ToSettings(candidate);
+        var report = await driver.TestAsync(settings, new ConnectorTestOptions(), cancellationToken) with { Trigger = ConnectorTestTriggers.Manual };
+        return (report, settings);
     }
 
     /// <summary>

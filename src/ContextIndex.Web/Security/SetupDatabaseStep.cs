@@ -1,0 +1,125 @@
+using System.Collections.Concurrent;
+using System.Globalization;
+using System.Security.Cryptography;
+using ContextIndex.Core.Security;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.Storage;
+using ContextIndex.Modules.Identity;
+using ContextIndex.Modules.Projects;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ContextIndex.Web.Security;
+
+/// <summary>What the database step of the setup page shows after a post: the entered values (never the password) and the checks.</summary>
+public sealed record SetupDatabaseEntry
+{
+    public string? Host { get; init; }
+    public int Port { get; init; } = 5432;
+    public string? Username { get; init; }
+    public string? DatabaseName { get; init; }
+    public string SslMode { get; init; } = ConnectorSslModes.Prefer;
+    public ConnectorTestReport? Report { get; init; }
+    /// <summary>"Use PostgreSQL" was refused because a check did not pass.</summary>
+    public bool Refused { get; init; }
+    /// <summary>Validation and other user-facing errors (English service messages).</summary>
+    public IReadOnlyList<string> Errors { get; init; } = [];
+}
+
+/// <summary>
+/// Results of the setup page's database step for the redirect that shows them (short-lived, in memory, at most
+/// <see cref="Capacity"/>; keyed by an unguessable id). Holds no password.
+/// </summary>
+public sealed class SetupDatabaseResults(TimeProvider? timeProvider = null)
+{
+    public const int Capacity = 200;
+    public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(15);
+    private readonly TimeProvider time = timeProvider ?? TimeProvider.System;
+    private readonly ConcurrentDictionary<string, (SetupDatabaseEntry Entry, DateTimeOffset Expires)> entries = new(StringComparer.Ordinal);
+
+    public string Add(SetupDatabaseEntry entry)
+    {
+        var now = time.GetUtcNow();
+        foreach (var (key, value) in entries)
+            if (value.Expires <= now) entries.TryRemove(key, out _);
+        while (entries.Count >= Capacity && entries.Keys.FirstOrDefault() is { } oldest) entries.TryRemove(oldest, out _);
+        var id = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
+        entries[id] = (entry, now + Lifetime);
+        return id;
+    }
+
+    public SetupDatabaseEntry? Get(string? id) =>
+        id is not null && entries.TryGetValue(id, out var value) && value.Expires > time.GetUtcNow() ? value.Entry : null;
+}
+
+/// <summary>
+/// The database step of the first-run setup (<c>/account/setup</c>): only while no user exists, antiforgery-protected forms,
+/// the setup token for remote requests and the sign-in rate limit, like the administrator form. Choosing another database
+/// saves the selection and restarts the host in the same process (<see cref="HostRestart"/>); the page waits for the new host.
+/// </summary>
+public static class SetupDatabaseStep
+{
+    public const string IntentTest = "test";
+    public const string IntentPostgres = "postgresql";
+    public const string IntentSqlite = "sqlite";
+
+    public static void MapSetupDatabaseEndpoints(this RouteGroupBuilder account)
+    {
+        account.MapPost("/setup/database", async (HttpContext http, SetupService setup, SetupToken token, FirstRunDatabaseSetup databases,
+            SetupDatabaseResults results, HostRestart restart, [FromForm] string? intent, [FromForm] string? host, [FromForm] string? port,
+            [FromForm] string? username, [FromForm] string? password, [FromForm] string? databaseName, [FromForm] string? sslMode,
+            [FromForm] string? setupToken) =>
+        {
+            if (!await setup.IsSetupRequiredAsync()) return Results.LocalRedirect("/account/login");
+            if (!AccountEndpoints.IsLocalRequest(http) && !token.Matches(setupToken)) return Results.Redirect("/account/setup?error=token");
+            if (databases.LockedByConfiguration) return Results.LocalRedirect("/account/setup");
+            if (intent == IntentSqlite)
+            {
+                if (databases.CurrentProvider == DatabaseProvider.Sqlite) return Results.LocalRedirect("/account/setup");
+                await databases.UseSqliteAsync(http.RequestAborted);
+                restart.Request("first-run setup selected SQLite");
+                return Results.LocalRedirect("/account/setup?restarting=" + restart.BootId);
+            }
+
+            var entry = new SetupDatabaseEntry
+            {
+                Host = host?.Trim(), Username = username?.Trim(), DatabaseName = databaseName?.Trim(),
+                Port = int.TryParse(port, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : 0,
+                SslMode = ConnectorSslModes.All.Contains(sslMode ?? "") ? sslMode! : ConnectorSslModes.Prefer,
+            };
+            var request = new FirstRunPostgresRequest
+            {
+                Host = entry.Host, Port = entry.Port, Username = entry.Username, Password = password, DatabaseName = entry.DatabaseName, SslMode = entry.SslMode,
+            };
+            try
+            {
+                if (intent == IntentPostgres)
+                {
+                    var result = await databases.UsePostgresAsync(request, http.RequestAborted);
+                    if (result.Saved)
+                    {
+                        restart.Request("first-run setup selected PostgreSQL");
+                        return Results.LocalRedirect("/account/setup?restarting=" + restart.BootId);
+                    }
+                    entry = entry with { Report = result.Report, Refused = true };
+                }
+                else
+                {
+                    entry = entry with { Report = await databases.TestAsync(request, http.RequestAborted) };
+                }
+            }
+            catch (ValidationException ex)
+            {
+                entry = entry with { Errors = ex.Errors.SelectMany(e => e.Value).Distinct().ToList() };
+            }
+            catch (Exception ex) when (SafeErrors.IsUserFacing(ex))
+            {
+                entry = entry with { Errors = [ex.Message] };
+            }
+            return Results.LocalRedirect("/account/setup?database=postgresql&result=" + results.Add(entry));
+        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+
+        // Polled by the restarting page: a different boot id means the new host answers.
+        account.MapGet("/setup/status", (HostRestart restart) => Results.Json(new { boot = restart.BootId })).AllowAnonymous();
+    }
+}

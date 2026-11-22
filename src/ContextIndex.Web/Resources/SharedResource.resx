@@ -176,7 +176,7 @@
   <data name="DefaultCodeExtensions" xml:space="preserve"><value>Code file types (defaults)</value></data>
   <data name="Day" xml:space="preserve"><value>Day</value></data>
   <data name="DatabaseSwitchIsMigration" xml:space="preserve"><value>A switch is a migration, not a hot swap</value></data>
-  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>Switch the database to {0}? After the restart, ContextIndex starts with an empty index on the new database and every project is indexed again. Indexed data is not migrated.</value></data>
+  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>Switch the management database to {0}? After the restart ContextIndex starts with an empty management database: users, settings, API keys, projects and history are not moved.</value></data>
   <data name="CyclesCollapsed" xml:space="preserve"><value>{0} cycles collapsed</value></data>
   <data name="CreateOnly" xml:space="preserve"><value>Create project</value></data>
   <data name="CreateAndIndex" xml:space="preserve"><value>Create and start indexing</value></data>
@@ -563,7 +563,7 @@
   <data name="DatabaseProvider" xml:space="preserve"><value>Database provider</value></data>
   <data name="DatabaseSelectionSaved" xml:space="preserve"><value>Selection saved. Restart ContextIndex, then re-index all projects – existing data is not migrated.</value></data>
   <data name="DatabaseSubtitle" xml:space="preserve"><value>Choose where ContextIndex stores its index, users and settings.</value></data>
-  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>Switching the database takes effect after a restart. Data is NOT migrated automatically: users, settings and the index must be recreated (re-index all projects).</value></data>
+  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>Choose carefully when you set up ContextIndex. Switching the management database later does not move users, settings, API keys, projects, history or other management data: the new database starts empty, and the switch takes effect after a restart.</value></data>
   <data name="Default" xml:space="preserve"><value>Default</value></data>
   <data name="DefaultIndexingMode" xml:space="preserve"><value>Default indexing mode</value></data>
   <data name="DefaultPageSize" xml:space="preserve"><value>Default page size</value></data>
@@ -4576,4 +4576,45 @@
   <data name="DbPoolShared" xml:space="preserve"><value>Shared knowledge tables</value></data>
   <data name="DbPoolProjects" xml:space="preserve"><value>Project databases</value></data>
   <data name="DbPoolSchemaOwner" xml:space="preserve"><value>Schema owner (DDL only)</value></data>
+  <data name="DatabaseSwitchProjectsHint" xml:space="preserve"><value>Project knowledge databases are separate: each project can be moved between SQLite and PostgreSQL later with Change database on its project page.</value></data>
+  <data name="DbCreateDbRequiredHint" xml:space="preserve"><value>The PostgreSQL role needs CREATEDB: each project can get its own database. Test connection checks it, and saving is refused without it.</value></data>
+  <data name="DbMigrateData" xml:space="preserve"><value>Migrate existing data from {0} to {1}</value></data>
+  <data name="FeatureNotAvailable" xml:space="preserve"><value>This feature is currently not available.</value></data>
+  <data name="ConnectorCreateDbRequired" xml:space="preserve"><value>PostgreSQL cannot be used for new projects yet: each project can get its own database, so the provisioning user needs CREATEDB. Grant it (see the CREATEDB check) and test again.</value></data>
+  <data name="ConnectorLastCheck" xml:space="preserve"><value>Last check {0} ({1}): {2}.</value></data>
+  <data name="ConnectorLastCheckPassed" xml:space="preserve"><value>ready to provision project databases</value></data>
+  <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>not ready (see the checks)</value></data>
+  <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Checked automatically every {0} minutes; administrators are notified when a check fails.</value></data>
+  <data name="ConnectorCheckScheduleOff" xml:space="preserve"><value>Automatic checks are off (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</value></data>
+  <data name="ConnectorTriggerScheduled" xml:space="preserve"><value>automatic</value></data>
+  <data name="ConnectorTriggerSave" xml:space="preserve"><value>when saved</value></data>
+  <data name="ConnectorTriggerManual" xml:space="preserve"><value>manual test</value></data>
+  <data name="NotifyConnectorCheckFailed" xml:space="preserve"><value>PostgreSQL connection check failed</value></data>
+  <data name="NtfType_storage_connector_check_failed" xml:space="preserve"><value>PostgreSQL connection check failed</value></data>
+  <data name="NtfTitle_storage_connector_check_failed" xml:space="preserve"><value>PostgreSQL connection check failed ({0})</value></data>
+  <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} New PostgreSQL project databases cannot be created until this is fixed (Administration → Database connections).</value></data>
+  <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · Database</value></data>
+  <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · Administrator</value></data>
+  <data name="SetupDatabaseCurrent" xml:space="preserve"><value>Users, settings and projects are stored in {0}.</value></data>
+  <data name="SetupDatabaseNote" xml:space="preserve"><value>SQLite is the default and recommended for a single machine; it needs no input. Choose now: changing the management database later starts with an empty database.</value></data>
+  <data name="SetupDatabaseConfigured" xml:space="preserve"><value>The database is set by configuration (appsettings or environment variables): {0}.</value></data>
+  <data name="SetupUsePostgres" xml:space="preserve"><value>Use PostgreSQL instead</value></data>
+  <data name="SetupUseSqlite" xml:space="preserve"><value>Use SQLite (default)</value></data>
+  <data name="SetupBackToSqlite" xml:space="preserve"><value>Back to SQLite</value></data>
+  <data name="SetupPostgresHint" xml:space="preserve"><value>PostgreSQL with pgvector on a server. The user needs CREATEDB, because each project can get its own database. You can only continue when every check passes; the connection is also saved under Database connections.</value></data>
+  <data name="SetupPasswordAgain" xml:space="preserve"><value>Enter the password again: it is never sent back to the browser.</value></data>
+  <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Test and use PostgreSQL</value></data>
+  <data name="SetupPostgresRefused" xml:space="preserve"><value>PostgreSQL was not selected: every check below must pass first (fix the items marked as failed or not permitted).</value></data>
+  <data name="SetupRestartingTitle" xml:space="preserve"><value>Restarting with the new database</value></data>
+  <data name="SetupRestarting" xml:space="preserve"><value>ContextIndex restarts and creates the management database. This page continues with the administrator account as soon as it is ready.</value></data>
+  <data name="SetupRestartingContinue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>'{0}' cannot create databases. Each project can get its own PostgreSQL database, so this role needs CREATEDB. Grant it with: ALTER ROLE {1} CREATEDB;</value></data>
+  <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>'{0}' can create databases (CREATEDB), as project databases require.</value></data>
+  <data name="Svc_ConnectorNotSaved" xml:space="preserve"><value>The PostgreSQL connection was not saved. {0}</value></data>
+  <data name="Svc_StorageDefaultPostgresRefused" xml:space="preserve"><value>PostgreSQL cannot be the default for new projects. {0}</value></data>
+  <data name="Svc_ManagementDatabaseNotSaved" xml:space="preserve"><value>The management database was not changed. {0}</value></data>
+  <data name="Svc_ManagementDatabaseLocked" xml:space="preserve"><value>The management database is set by configuration (appsettings or environment variables) and cannot be changed here.</value></data>
+  <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Unknown database provider '{0}'. Use sqlite or postgresql.</value></data>
+  <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Enter a connection string, or use the saved PostgreSQL connection with a database name.</value></data>
+  <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>The saved connection can only be used for PostgreSQL.</value></data>
 </root>

@@ -176,7 +176,7 @@
   <data name="DefaultCodeExtensions" xml:space="preserve"><value>Code-Dateitypen (Standard)</value></data>
   <data name="Day" xml:space="preserve"><value>Tag</value></data>
   <data name="DatabaseSwitchIsMigration" xml:space="preserve"><value>Ein Wechsel ist eine Migration, kein fliegender Wechsel</value></data>
-  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>Datenbank auf {0} umstellen? Nach dem Neustart beginnt ContextIndex mit einem leeren Index in der neuen Datenbank und alle Projekte werden erneut indiziert. Indizierte Daten werden nicht migriert.</value></data>
+  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>Verwaltungsdatenbank auf {0} umstellen? Nach dem Neustart beginnt ContextIndex mit einer leeren Verwaltungsdatenbank: Benutzer, Einstellungen, API-Schlüssel, Projekte und Verläufe werden nicht übertragen.</value></data>
   <data name="CyclesCollapsed" xml:space="preserve"><value>{0} Zyklen zusammengefasst</value></data>
   <data name="CreateOnly" xml:space="preserve"><value>Projekt erstellen</value></data>
   <data name="CreateAndIndex" xml:space="preserve"><value>Erstellen und Indizierung starten</value></data>
@@ -563,7 +563,7 @@
   <data name="DatabaseProvider" xml:space="preserve"><value>Datenbankanbieter</value></data>
   <data name="DatabaseSelectionSaved" xml:space="preserve"><value>Auswahl gespeichert. Starte ContextIndex neu und indiziere danach alle Projekte neu – vorhandene Daten werden nicht migriert.</value></data>
   <data name="DatabaseSubtitle" xml:space="preserve"><value>Wähle, wo ContextIndex Index, Benutzer und Einstellungen speichert.</value></data>
-  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>Ein Datenbankwechsel wird nach einem Neustart wirksam. Daten werden NICHT automatisch migriert: Benutzer, Einstellungen und der Index müssen neu angelegt werden (alle Projekte neu indizieren).</value></data>
+  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>Wähle sorgfältig, wenn du ContextIndex einrichtest. Ein späterer Wechsel der Verwaltungsdatenbank überträgt keine Benutzer, Einstellungen, API-Schlüssel, Projekte, Verläufe oder anderen Verwaltungsdaten: Die neue Datenbank beginnt leer, und der Wechsel wird nach einem Neustart wirksam.</value></data>
   <data name="Default" xml:space="preserve"><value>Standard</value></data>
   <data name="DefaultIndexingMode" xml:space="preserve"><value>Standard-Indizierungsmodus</value></data>
   <data name="DefaultPageSize" xml:space="preserve"><value>Standard-Seitengrösse</value></data>
@@ -4563,4 +4563,45 @@
   <data name="DbPoolShared" xml:space="preserve"><value>Gemeinsame Wissenstabellen</value></data>
   <data name="DbPoolProjects" xml:space="preserve"><value>Projektdatenbanken</value></data>
   <data name="DbPoolSchemaOwner" xml:space="preserve"><value>Schema-Eigentümer (nur DDL)</value></data>
+  <data name="DatabaseSwitchProjectsHint" xml:space="preserve"><value>Die Wissensdatenbanken der Projekte sind davon getrennt: Jedes Projekt kann später mit „Datenbank wechseln“ auf seiner Projektseite zwischen SQLite und PostgreSQL verschoben werden.</value></data>
+  <data name="DbCreateDbRequiredHint" xml:space="preserve"><value>Die PostgreSQL-Rolle braucht CREATEDB: Jedes Projekt kann eine eigene Datenbank erhalten. „Verbindung testen“ prüft das, ohne das Recht wird das Speichern abgelehnt.</value></data>
+  <data name="DbMigrateData" xml:space="preserve"><value>Vorhandene Daten von {0} nach {1} migrieren</value></data>
+  <data name="FeatureNotAvailable" xml:space="preserve"><value>Diese Funktion ist derzeit nicht verfügbar.</value></data>
+  <data name="ConnectorCreateDbRequired" xml:space="preserve"><value>PostgreSQL kann noch nicht für neue Projekte verwendet werden: Jedes Projekt kann eine eigene Datenbank erhalten, daher braucht der Bereitstellungsbenutzer CREATEDB. Erteile das Recht (siehe die CREATEDB-Prüfung) und teste erneut.</value></data>
+  <data name="ConnectorLastCheck" xml:space="preserve"><value>Letzte Prüfung {0} ({1}): {2}.</value></data>
+  <data name="ConnectorLastCheckPassed" xml:space="preserve"><value>bereit, Projektdatenbanken bereitzustellen</value></data>
+  <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>nicht bereit (siehe die Prüfungen)</value></data>
+  <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Wird automatisch alle {0} Minuten geprüft; Administratoren werden benachrichtigt, wenn eine Prüfung fehlschlägt.</value></data>
+  <data name="ConnectorCheckScheduleOff" xml:space="preserve"><value>Automatische Prüfungen sind aus (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</value></data>
+  <data name="ConnectorTriggerScheduled" xml:space="preserve"><value>automatisch</value></data>
+  <data name="ConnectorTriggerSave" xml:space="preserve"><value>beim Speichern</value></data>
+  <data name="ConnectorTriggerManual" xml:space="preserve"><value>manueller Test</value></data>
+  <data name="NotifyConnectorCheckFailed" xml:space="preserve"><value>PostgreSQL-Verbindungsprüfung fehlgeschlagen</value></data>
+  <data name="NtfType_storage_connector_check_failed" xml:space="preserve"><value>PostgreSQL-Verbindungsprüfung fehlgeschlagen</value></data>
+  <data name="NtfTitle_storage_connector_check_failed" xml:space="preserve"><value>PostgreSQL-Verbindungsprüfung fehlgeschlagen ({0})</value></data>
+  <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} Neue PostgreSQL-Projektdatenbanken können erst angelegt werden, wenn das behoben ist (Administration → Datenbankverbindungen).</value></data>
+  <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · Datenbank</value></data>
+  <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · Administrator</value></data>
+  <data name="SetupDatabaseCurrent" xml:space="preserve"><value>Benutzer, Einstellungen und Projekte werden in {0} gespeichert.</value></data>
+  <data name="SetupDatabaseNote" xml:space="preserve"><value>SQLite ist der Standard und für einen einzelnen Rechner empfohlen; es braucht keine Eingaben. Entscheide jetzt: Ein späterer Wechsel der Verwaltungsdatenbank beginnt mit einer leeren Datenbank.</value></data>
+  <data name="SetupDatabaseConfigured" xml:space="preserve"><value>Die Datenbank ist durch die Konfiguration festgelegt (appsettings oder Umgebungsvariablen): {0}.</value></data>
+  <data name="SetupUsePostgres" xml:space="preserve"><value>Stattdessen PostgreSQL verwenden</value></data>
+  <data name="SetupUseSqlite" xml:space="preserve"><value>SQLite verwenden (Standard)</value></data>
+  <data name="SetupBackToSqlite" xml:space="preserve"><value>Zurück zu SQLite</value></data>
+  <data name="SetupPostgresHint" xml:space="preserve"><value>PostgreSQL mit pgvector auf einem Server. Der Benutzer braucht CREATEDB, weil jedes Projekt eine eigene Datenbank erhalten kann. Weiter geht es nur, wenn alle Prüfungen bestehen; die Verbindung wird auch unter Datenbankverbindungen gespeichert.</value></data>
+  <data name="SetupPasswordAgain" xml:space="preserve"><value>Gib das Passwort erneut ein: Es wird nie an den Browser zurückgesendet.</value></data>
+  <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Testen und PostgreSQL verwenden</value></data>
+  <data name="SetupPostgresRefused" xml:space="preserve"><value>PostgreSQL wurde nicht ausgewählt: Zuerst müssen alle Prüfungen unten bestehen (behebe die als fehlgeschlagen oder nicht erlaubt markierten Punkte).</value></data>
+  <data name="SetupRestartingTitle" xml:space="preserve"><value>Neustart mit der neuen Datenbank</value></data>
+  <data name="SetupRestarting" xml:space="preserve"><value>ContextIndex startet neu und legt die Verwaltungsdatenbank an. Diese Seite fährt mit dem Administratorkonto fort, sobald sie bereit ist.</value></data>
+  <data name="SetupRestartingContinue" xml:space="preserve"><value>Weiter</value></data>
+  <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>'{0}' kann keine Datenbanken anlegen. Jedes Projekt kann eine eigene PostgreSQL-Datenbank erhalten, daher braucht diese Rolle CREATEDB. Erteile das Recht mit: ALTER ROLE {1} CREATEDB;</value></data>
+  <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>'{0}' kann Datenbanken anlegen (CREATEDB), wie es Projektdatenbanken erfordern.</value></data>
+  <data name="Svc_ConnectorNotSaved" xml:space="preserve"><value>Die PostgreSQL-Verbindung wurde nicht gespeichert. {0}</value></data>
+  <data name="Svc_StorageDefaultPostgresRefused" xml:space="preserve"><value>PostgreSQL kann nicht der Standard für neue Projekte sein. {0}</value></data>
+  <data name="Svc_ManagementDatabaseNotSaved" xml:space="preserve"><value>Die Verwaltungsdatenbank wurde nicht geändert. {0}</value></data>
+  <data name="Svc_ManagementDatabaseLocked" xml:space="preserve"><value>Die Verwaltungsdatenbank ist durch die Konfiguration festgelegt (appsettings oder Umgebungsvariablen) und kann hier nicht geändert werden.</value></data>
+  <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Unbekannter Datenbankanbieter '{0}'. Verwende sqlite oder postgresql.</value></data>
+  <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Gib eine Verbindungszeichenfolge ein oder verwende die gespeicherte PostgreSQL-Verbindung mit einem Datenbanknamen.</value></data>
+  <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>Die gespeicherte Verbindung kann nur für PostgreSQL verwendet werden.</value></data>
 </root>
