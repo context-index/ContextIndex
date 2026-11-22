@@ -65,6 +65,13 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
 
     Task<bool> IMonitoringDb.CanConnectAsync(CancellationToken cancellationToken) => Database.CanConnectAsync(cancellationToken);
 
+    /// <summary>
+    /// Inserts <paramref name="row"/> unless a row with its primary key exists (<c>INSERT ... ON CONFLICT DO NOTHING</c>, atomic on SQLite and
+    /// PostgreSQL); true when this call inserted it. For "get or create" of per-user and per-key rows: insert if missing, then read.
+    /// </summary>
+    public Task<bool> InsertIfMissingAsync<TEntity>(TEntity row, CancellationToken cancellationToken = default) where TEntity : class =>
+        KeyedInsert.InsertIfMissingAsync(this, row, cancellationToken);
+
     DbSet<ApplicationUser> IIdentityDb.Users => Users;
     DbSet<IdentityRole> IIdentityDb.Roles => Roles;
     DbSet<IdentityUserRole<string>> IIdentityDb.UserRoles => UserRoles;
