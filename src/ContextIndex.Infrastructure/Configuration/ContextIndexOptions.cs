@@ -162,6 +162,14 @@ public sealed class PluginOptions
     public List<string> ApprovedSha256 { get; set; } = [];
     /// <summary>Seconds a plugin's constructor and Register may take before its activation is abandoned (the code is not aborted).</summary>
     public int RegistrationTimeoutSeconds { get; set; } = 30;
+    /// <summary>
+    /// Installing and updating plugin packages through Administration → Plugins and <c>POST /api/v1/admin/plugins/packages</c>.
+    /// Off by default: no plugins are published yet, so the page says that plugins are not available yet and points to the
+    /// release page, and the endpoint answers <c>409</c> with the problem code <c>plugin-install-unavailable</c>. Turn it on once
+    /// plugins are published (and in tests that install packages). Plugins that are already installed are not affected: they are
+    /// listed, approved, revoked and removed as usual.
+    /// </summary>
+    public bool PackageInstallAvailable { get; set; }
     /// <summary>Largest plugin package (.cipkg) accepted for upload, in megabytes (1-512).</summary>
     public int MaxPackageSizeMegabytes { get; set; } = 64;
     /// <summary>Publisher signatures of plugin packages (docs/PLUGINS.md, "Signed packages").</summary>

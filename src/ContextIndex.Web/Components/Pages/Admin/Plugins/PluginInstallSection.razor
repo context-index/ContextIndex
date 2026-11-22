@@ -1,0 +1,58 @@
+@inherits CultureAwareComponentBase
+@using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Infrastructure.Plugins
+@using ContextIndex.Infrastructure.Updates
+@inject IStringLocalizer<SharedResource> L
+@inject ContextIndexOptions Options
+
+@*
+    Content of "Install or update a plugin". While ContextIndex:Plugins:PackageInstallAvailable is off (no plugins are published yet),
+    an empty state says so and links to the release page instead of offering an upload nobody can use.
+*@
+<div class="ci-stack">
+    @if (Options.Plugins.PackageInstallAvailable)
+    {
+        <PluginPackageUpload MaxMegabytes="@MaxMegabytes" Disabled="@Disabled" OnInstalled="@OnInstalled" />
+    }
+    else
+    {
+        <EmptyState Icon="@Icons.Plug" Title="@L["PluginInstallUnavailableTitle"]" Description="@L["PluginInstallUnavailableText"]" data-testid="plugin-install-unavailable">
+            <Actions>
+                @if (releasesUrl is not null)
+                {
+                    <Button Variant="ButtonVariant.Secondary" Href="@releasesUrl" Target="_blank" IconEnd="@Icons.External"
+                            AriaLabel="@($"{L["PluginReleasePage"]} {L["ChatOpensInNewTab"]}")" data-testid="plugin-releases-link">@L["PluginReleasePage"]</Button>
+                }
+            </Actions>
+        </EmptyState>
+    }
+    @* The installation id is what publishers bind licenses to: shown when packages can be installed or a plugin is already present. *@
+    @if (InstanceId is not null && (Options.Plugins.PackageInstallAvailable || HasPlugins))
+    {
+        <div class="ci-stack ci-stack-xs" data-testid="plugin-instance">
+            <span class="ci-label">@L["PluginInstanceId"]</span>
+            <span class="ci-hash-row">
+                <span class="ci-mono ci-small" data-testid="plugin-instance-id">@InstanceId</span>
+                <CopyButton Text="@InstanceId" IconOnly="true" Label="@L["PluginInstanceIdCopy"]" Variant="ButtonVariant.Ghost" />
+            </span>
+            <span class="ci-help">@L["PluginInstanceIdHint"]</span>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int MaxMegabytes { get; set; } = 64;
+    /// <summary>Plugin loading is off: the upload is shown but disabled.</summary>
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<PluginInstallResult> OnInstalled { get; set; }
+    /// <summary>The installation id publishers bind licenses to.</summary>
+    [Parameter] public string? InstanceId { get; set; }
+    /// <summary>At least one plugin is present in the plugins directory.</summary>
+    [Parameter] public bool HasPlugins { get; set; }
+
+    private string? releasesUrl;
+
+    protected override void OnInitialized() =>
+        // The same repository the update check reads; hidden like every other project link when support links are turned off.
+        releasesUrl = Options.Support.Enabled ? ReleasesPage.Resolve(Options.Updates, ContextIndex.Core.Versioning.ProductInfo.Current)?.AbsoluteUri : null;
+}

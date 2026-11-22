@@ -2793,6 +2793,9 @@
   <data name="MadeInSwitzerlandVisual" xml:space="preserve"><value>Made with {0} in Switzerland</value></data>
   <!-- Plugin packages, publisher signatures and licenses -->
   <data name="PluginInstallSection" xml:space="preserve"><value>Install or update a plugin</value></data>
+  <data name="PluginInstallUnavailableTitle" xml:space="preserve"><value>Plugins are not available yet</value></data>
+  <data name="PluginInstallUnavailableText" xml:space="preserve"><value>Installing plugins is not possible yet. New plugins will be announced on the release page.</value></data>
+  <data name="PluginReleasePage" xml:space="preserve"><value>Release page</value></data>
   <data name="PluginUploadTitle" xml:space="preserve"><value>Drop a plugin package (.cipkg) here</value></data>
   <data name="PluginUploadHint" xml:space="preserve"><value>Or choose a file. The package is validated and its publisher signature checked; nothing runs until you approve it. Updates replace the running version without a restart once approved.</value></data>
   <data name="PluginUploadLimit" xml:space="preserve"><value>Packages up to {0} MB.</value></data>

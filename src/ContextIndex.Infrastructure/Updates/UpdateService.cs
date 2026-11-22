@@ -39,8 +39,11 @@ public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClie
     /// <summary>Last evaluated status without touching the database or the network (navigation indicator).</summary>
     public UpdateStatus? Cached => cached;
 
-    public string? Repository =>
-        !string.IsNullOrWhiteSpace(options.Repository) ? options.Repository.Trim() : Installed.Repository;
+    public string? Repository => ResolveRepository(options, Installed);
+
+    /// <summary>The repository whose releases are checked: <see cref="UpdateOptions.Repository"/>, else the one the release was built from.</summary>
+    public static string? ResolveRepository(UpdateOptions options, ProductBuild installed) =>
+        !string.IsNullOrWhiteSpace(options.Repository) ? options.Repository.Trim() : installed.Repository;
 
     public static DeploymentKind DetectDeployment() =>
         string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase)

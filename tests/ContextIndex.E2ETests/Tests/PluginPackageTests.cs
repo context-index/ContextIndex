@@ -13,7 +13,10 @@ namespace ContextIndex.E2ETests.Tests;
 /// <summary>Plugin loading enabled, no plugins installed: packages are uploaded through the UI.</summary>
 public sealed class PackageServerFixture : ServerFixture
 {
-    protected override AppServerOptions Options => new() { Settings = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = "true" } };
+    protected override AppServerOptions Options => new()
+    {
+        Settings = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = "true", ["ContextIndex:Plugins:PackageInstallAvailable"] = "true" },
+    };
 }
 
 /// <summary>Plugin packages built in the test (Roslyn); publisher keys are generated per run and never stored.</summary>
