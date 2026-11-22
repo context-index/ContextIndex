@@ -41,7 +41,8 @@ public sealed class MyPlugin : IContextIndexPlugin
 
 Ship a `contextindex-plugin.json` manifest next to the plugin assembly (id, version, plugin API version, minimum host version,
 publisher, SPDX license, capabilities). The full guide, the manifest specification and the security model are in the repository:
-`docs/PLUGIN-SDK.md` and `docs/PLUGINS.md`. Licensed under the ContextIndex Source Available License (CISAL) 1.0 (`LICENSE.md`).
+`docs/PLUGIN-SDK.md` and `docs/PLUGINS.md`. Licensed under the ContextIndex Source Available License (CISAL) 1.0 (`LICENSE.md`):
+developing a plugin requires a written authorization (CISAL Section 7).
 
 Host services (`IPluginRegistration.Host`: installation id, encrypted per-plugin storage, the uploaded license file, status reporting)
 support licensed plugins; the companion package `ContextIndex.Plugins.Licensing` builds license enforcement and package signing on them.
