@@ -43,7 +43,8 @@ public sealed partial class DockerInitScriptTests
 
     /// <summary>
     /// Runs a psql block as the server's superuser: <c>\getenv</c> reads <paramref name="environment"/>, <c>\connect</c> switches the
-    /// database, every other line belongs to an SQL statement that ends with <c>;</c>.
+    /// database, <c>\set</c> and <c>\if :{?name}</c>/<c>\endif</c> work as in psql; every other line belongs to an SQL statement that ends
+    /// with <c>;</c> outside of dollar quotes.
     /// </summary>
     private static async Task RunPsqlAsync(string sql, Dictionary<string, string> variables, IReadOnlyDictionary<string, string> environment,
         string database = "postgres")
