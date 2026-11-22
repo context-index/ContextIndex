@@ -326,4 +326,52 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
         await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fai-models");
         await AssertHealthyAsync();
     }
+
+    [Fact]
+    public async Task The_cards_recent_events_link_to_the_stored_full_list_filtered_by_model_and_kind_with_the_retention_setting()
+    {
+        await ResetAsync();
+        await LoadAsync(FakeResidentChatBackend.Alpha);
+        await Fixture.Runtime.EjectAsync(ChatModelRef.Parse(FakeResidentChatBackend.Alpha), false, "admin", null);
+        await LoadAsync(FakeResidentChatBackend.Alpha);
+        await LoadAsync(FakeResidentChatBackend.Beta);
+        await GotoAsync("/admin/ai-models");
+        var card = Card(Page, FakeResidentChatBackend.Alpha);
+        await card.GetByTestId("runtime-events").Locator("summary").ClickAsync();
+        await Expect(card.GetByTestId("runtime-event").First).ToBeVisibleAsync(new() { Timeout = 20_000 });
+
+        // "Delete model events older than": Never by default (the full audit).
+        var retention = Page.GetByTestId("ai-event-retention");
+        await Expect(retention).ToHaveValueAsync("0");
+        await Expect(retention.Locator("option:checked")).ToHaveTextAsync("Never");
+
+        // The full list: stored in the database, only this model's events, newest first.
+        await card.GetByTestId("runtime-all-events").ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(@"/admin/ai-models/events\?model=mem%3Aalpha$"), new() { Timeout = 20_000 });
+        await WaitForInteractiveAsync();
+        var rows = Page.GetByTestId("model-event");
+        await Expect(rows.First).ToBeVisibleAsync(new() { Timeout = 20_000 });
+        await Expect(Page.GetByTestId("model-events-model")).ToHaveValueAsync(FakeResidentChatBackend.Alpha);
+        var models = await Page.Locator("[data-testid=model-event] td:nth-child(2)").AllTextContentsAsync();
+        Assert.All(models, m => Assert.Equal(FakeResidentChatBackend.Alpha, m.Trim()));
+        Assert.True(models.Count >= 3, $"{models.Count} events of alpha");
+        await Expect(rows.First.Locator("[data-kind]")).ToHaveAttributeAsync("data-kind", ModelRuntimeEventKinds.Loaded);
+
+        // Filter by kind.
+        await Page.GetByTestId("model-events-kind").SelectOptionAsync(ModelRuntimeEventKinds.Ejected);
+        // (The stored history also holds the unloads of this class's earlier tests: the events survive in the database.)
+        await Expect(rows.Locator($"[data-kind]:not([data-kind={ModelRuntimeEventKinds.Ejected}])")).ToHaveCountAsync(0, new() { Timeout = 20_000 });
+        await Expect(rows.First).ToContainTextAsync("Unloaded by admin");
+        var total = await rows.CountAsync();
+        await Expect(Page.GetByTestId("model-events-total")).ToHaveTextAsync($"{total} events");
+
+        // All models.
+        await Page.GetByTestId("model-events-kind").SelectOptionAsync("");
+        await Page.GetByTestId("model-events-model").SelectOptionAsync("");
+        await Expect(Page.Locator("[data-testid=model-event] td:nth-child(2)", new() { HasText = FakeResidentChatBackend.Beta }).First).ToBeVisibleAsync(new() { Timeout = 20_000 });
+        // Fits a phone without sideways scrolling.
+        await Page.SetViewportSizeAsync(390, 844);
+        Assert.True(await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), "the events page scrolls sideways at 390 px");
+        await AssertHealthyAsync();
+    }
 }

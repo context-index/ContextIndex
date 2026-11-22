@@ -288,6 +288,25 @@ public sealed class ChatAdministrationService(
         ChatModelRef.TryParse(modelRef, out var model) && model.Provider == "local" && store.Find(model.Name) is { } installed ? installed.DisplayName
             : ChatModelRef.TryParse(modelRef, out var other) ? other.Name : modelRef;
 
+    /// <summary>
+    /// The stored events of the model runtime (all models, kept until the retention deletes them; newest first), filtered by model, kind and
+    /// time and paged. The events still waiting in memory are written first.
+    /// </summary>
+    public async Task<ModelEventPage> ListModelEventsAsync(AccessScope scope, ModelEventQuery query, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        await using var services = scopes.CreateAsyncScope();
+        if (services.ServiceProvider.GetService<ModelEventFlushService>() is { } flush)
+        {
+            try { await flush.FlushAsync(cancellationToken); }
+            catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+            {
+                // The page shows what is stored; the waiting events follow with the next batch.
+            }
+        }
+        return await services.ServiceProvider.GetRequiredService<ModelEventService>().ListAsync(query, cancellationToken);
+    }
+
     /// <summary>Ejects a loaded model: waits for its running answers (or stops them with <see cref="EjectModelRequest.Force"/>). Audited by the runtime.</summary>
     public async Task<EjectResult> EjectAsync(AccessScope scope, EjectModelRequest request)
     {

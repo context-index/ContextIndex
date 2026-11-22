@@ -213,5 +213,7 @@ public interface IChatDb
     DbSet<ChatMessage> ChatMessages { get; }
     DbSet<ChatUserSettings> ChatUserSettings { get; }
     DbSet<ChatUsageRecord> ChatUsage { get; }
+    /// <summary>The model runtime's events (load, unload, failure, fallback, ...), kept for the audit (<see cref="Runtime.ModelEventService"/>).</summary>
+    DbSet<Runtime.ChatModelEventRecord> ChatModelEvents { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

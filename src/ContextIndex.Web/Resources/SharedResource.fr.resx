@@ -4476,4 +4476,39 @@
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Détails techniques</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Il n'y avait pas de place pour ce modèle. Avec « Décharger les modèles inactifs pour faire de la place », les modèles inactifs sont déchargés automatiquement pour lui.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>L'activer</value></data>
+  <data name="AiEventsTitle" xml:space="preserve"><value>Événements des modèles</value></data>
+  <data name="AiEventsSubtitle" xml:space="preserve"><value>Chaque chargement, déchargement, échec et repli des modèles locaux, du plus récent au plus ancien. {0}</value></data>
+  <data name="AiEventsKeptDays" xml:space="preserve"><value>Les événements de plus de {0} jours sont supprimés.</value></data>
+  <data name="AiEventsKeptForever" xml:space="preserve"><value>Les événements sont conservés définitivement (Supprimer les événements des modèles de plus de : Jamais).</value></data>
+  <data name="AiEventsBack" xml:space="preserve"><value>Modèles d'IA locaux</value></data>
+  <data name="AiEventsFilters" xml:space="preserve"><value>Filtrer les événements</value></data>
+  <data name="AiEventsKind" xml:space="preserve"><value>Événement</value></data>
+  <data name="AiEventsEvent" xml:space="preserve"><value>Ce qui s'est passé</value></data>
+  <data name="AiEventsAllKinds" xml:space="preserve"><value>Tous les événements</value></data>
+  <data name="AiEventsNone" xml:space="preserve"><value>Aucun événement sur cette période.</value></data>
+  <data name="AiEventsTotal" xml:space="preserve"><value>{0} événements</value></data>
+  <data name="AiEventsLoadFailed" xml:space="preserve"><value>Impossible de charger les événements.</value></data>
+  <data name="AiRtAllEvents" xml:space="preserve"><value>Tous les événements de ce modèle</value></data>
+  <data name="AiEventRetention" xml:space="preserve"><value>Supprimer les événements des modèles de plus de</value></data>
+  <data name="AiEventRetentionHint" xml:space="preserve"><value>Chargements, déchargements, échecs et replis des modèles, conservés pour l'audit. Jamais conserve tout l'historique.</value></data>
+  <data name="AiEventKeep1Month" xml:space="preserve"><value>1 mois</value></data>
+  <data name="AiEventKeep3Months" xml:space="preserve"><value>3 mois</value></data>
+  <data name="AiEventKeep6Months" xml:space="preserve"><value>6 mois</value></data>
+  <data name="AiEventKeep1Year" xml:space="preserve"><value>1 an</value></data>
+  <data name="AiEventKeep2Years" xml:space="preserve"><value>2 ans</value></data>
+  <data name="AiEventKeepNever" xml:space="preserve"><value>Jamais</value></data>
+  <data name="AiEventKeepDays" xml:space="preserve"><value>{0} jours</value></data>
+  <data name="AiEvtKind_loaded" xml:space="preserve"><value>Chargé par un administrateur</value></data>
+  <data name="AiEvtKind_auto_loaded" xml:space="preserve"><value>Chargé automatiquement</value></data>
+  <data name="AiEvtKind_reloaded" xml:space="preserve"><value>Rechargé</value></data>
+  <data name="AiEvtKind_load_failed" xml:space="preserve"><value>Échec du chargement</value></data>
+  <data name="AiEvtKind_eject_requested" xml:space="preserve"><value>Déchargement demandé</value></data>
+  <data name="AiEvtKind_ejected" xml:space="preserve"><value>Déchargé par un administrateur</value></data>
+  <data name="AiEvtKind_ejected_forced" xml:space="preserve"><value>Déchargé, réponses arrêtées</value></data>
+  <data name="AiEvtKind_unloaded_idle" xml:space="preserve"><value>Déchargé car inactif</value></data>
+  <data name="AiEvtKind_unloaded_schedule" xml:space="preserve"><value>Déchargé par un planning</value></data>
+  <data name="AiEvtKind_unloaded_room" xml:space="preserve"><value>Déchargé pour faire de la place</value></data>
+  <data name="AiEvtKind_refused" xml:space="preserve"><value>Question refusée</value></data>
+  <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>Plugin de placement non utilisé</value></data>
+  <data name="AiEvtKind_device_pin_fallback" xml:space="preserve"><value>Appareil épinglé non utilisé</value></data>
 </root>

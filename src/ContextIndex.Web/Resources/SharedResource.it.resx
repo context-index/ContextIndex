@@ -4476,4 +4476,39 @@
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Dettagli tecnici</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Non c'era spazio per questo modello. Con «Scarica i modelli inattivi per fare spazio» i modelli inattivi vengono scaricati automaticamente per lui.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Attivalo</value></data>
+  <data name="AiEventsTitle" xml:space="preserve"><value>Eventi dei modelli</value></data>
+  <data name="AiEventsSubtitle" xml:space="preserve"><value>Ogni caricamento, scaricamento, errore e ripiego dei modelli locali, dal più recente. {0}</value></data>
+  <data name="AiEventsKeptDays" xml:space="preserve"><value>Gli eventi più vecchi di {0} giorni vengono eliminati.</value></data>
+  <data name="AiEventsKeptForever" xml:space="preserve"><value>Gli eventi vengono conservati per sempre (Elimina gli eventi dei modelli più vecchi di: Mai).</value></data>
+  <data name="AiEventsBack" xml:space="preserve"><value>Modelli di IA locali</value></data>
+  <data name="AiEventsFilters" xml:space="preserve"><value>Filtra gli eventi</value></data>
+  <data name="AiEventsKind" xml:space="preserve"><value>Evento</value></data>
+  <data name="AiEventsEvent" xml:space="preserve"><value>Cosa è successo</value></data>
+  <data name="AiEventsAllKinds" xml:space="preserve"><value>Tutti gli eventi</value></data>
+  <data name="AiEventsNone" xml:space="preserve"><value>Nessun evento in questo periodo.</value></data>
+  <data name="AiEventsTotal" xml:space="preserve"><value>{0} eventi</value></data>
+  <data name="AiEventsLoadFailed" xml:space="preserve"><value>Impossibile caricare gli eventi.</value></data>
+  <data name="AiRtAllEvents" xml:space="preserve"><value>Tutti gli eventi di questo modello</value></data>
+  <data name="AiEventRetention" xml:space="preserve"><value>Elimina gli eventi dei modelli più vecchi di</value></data>
+  <data name="AiEventRetentionHint" xml:space="preserve"><value>Caricamenti, scaricamenti, errori e ripieghi dei modelli, conservati per la verifica. Mai conserva tutta la cronologia.</value></data>
+  <data name="AiEventKeep1Month" xml:space="preserve"><value>1 mese</value></data>
+  <data name="AiEventKeep3Months" xml:space="preserve"><value>3 mesi</value></data>
+  <data name="AiEventKeep6Months" xml:space="preserve"><value>6 mesi</value></data>
+  <data name="AiEventKeep1Year" xml:space="preserve"><value>1 anno</value></data>
+  <data name="AiEventKeep2Years" xml:space="preserve"><value>2 anni</value></data>
+  <data name="AiEventKeepNever" xml:space="preserve"><value>Mai</value></data>
+  <data name="AiEventKeepDays" xml:space="preserve"><value>{0} giorni</value></data>
+  <data name="AiEvtKind_loaded" xml:space="preserve"><value>Caricato da un amministratore</value></data>
+  <data name="AiEvtKind_auto_loaded" xml:space="preserve"><value>Caricato automaticamente</value></data>
+  <data name="AiEvtKind_reloaded" xml:space="preserve"><value>Ricaricato</value></data>
+  <data name="AiEvtKind_load_failed" xml:space="preserve"><value>Caricamento non riuscito</value></data>
+  <data name="AiEvtKind_eject_requested" xml:space="preserve"><value>Scaricamento richiesto</value></data>
+  <data name="AiEvtKind_ejected" xml:space="preserve"><value>Scaricato da un amministratore</value></data>
+  <data name="AiEvtKind_ejected_forced" xml:space="preserve"><value>Scaricato, risposte interrotte</value></data>
+  <data name="AiEvtKind_unloaded_idle" xml:space="preserve"><value>Scaricato per inattività</value></data>
+  <data name="AiEvtKind_unloaded_schedule" xml:space="preserve"><value>Scaricato da una pianificazione</value></data>
+  <data name="AiEvtKind_unloaded_room" xml:space="preserve"><value>Scaricato per fare spazio</value></data>
+  <data name="AiEvtKind_refused" xml:space="preserve"><value>Domanda rifiutata</value></data>
+  <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>Plugin di posizionamento non usato</value></data>
+  <data name="AiEvtKind_device_pin_fallback" xml:space="preserve"><value>Dispositivo fissato non usato</value></data>
 </root>

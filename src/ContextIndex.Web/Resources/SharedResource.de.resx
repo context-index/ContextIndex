@@ -4476,4 +4476,39 @@
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Technische Details</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Für dieses Modell war kein Platz. Mit «Untätige Modelle entladen, um Platz zu schaffen» werden dafür automatisch untätige Modelle entladen.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Einschalten</value></data>
+  <data name="AiEventsTitle" xml:space="preserve"><value>Modellereignisse</value></data>
+  <data name="AiEventsSubtitle" xml:space="preserve"><value>Jedes Laden, Entladen, jeder Fehler und jeder Rückfall der lokalen Modelle, das Neueste zuerst. {0}</value></data>
+  <data name="AiEventsKeptDays" xml:space="preserve"><value>Ereignisse, die älter als {0} Tage sind, werden gelöscht.</value></data>
+  <data name="AiEventsKeptForever" xml:space="preserve"><value>Ereignisse werden dauerhaft aufbewahrt (Modellereignisse löschen, die älter sind als: Nie).</value></data>
+  <data name="AiEventsBack" xml:space="preserve"><value>Lokale KI-Modelle</value></data>
+  <data name="AiEventsFilters" xml:space="preserve"><value>Ereignisse filtern</value></data>
+  <data name="AiEventsKind" xml:space="preserve"><value>Ereignis</value></data>
+  <data name="AiEventsEvent" xml:space="preserve"><value>Was geschah</value></data>
+  <data name="AiEventsAllKinds" xml:space="preserve"><value>Alle Ereignisse</value></data>
+  <data name="AiEventsNone" xml:space="preserve"><value>Keine Ereignisse in diesem Zeitraum.</value></data>
+  <data name="AiEventsTotal" xml:space="preserve"><value>{0} Ereignisse</value></data>
+  <data name="AiEventsLoadFailed" xml:space="preserve"><value>Die Ereignisse konnten nicht geladen werden.</value></data>
+  <data name="AiRtAllEvents" xml:space="preserve"><value>Alle Ereignisse dieses Modells</value></data>
+  <data name="AiEventRetention" xml:space="preserve"><value>Modellereignisse löschen, die älter sind als</value></data>
+  <data name="AiEventRetentionHint" xml:space="preserve"><value>Laden, Entladen, Fehler und Rückfälle der Modelle, aufbewahrt für die Nachvollziehbarkeit. «Nie» behält den ganzen Verlauf.</value></data>
+  <data name="AiEventKeep1Month" xml:space="preserve"><value>1 Monat</value></data>
+  <data name="AiEventKeep3Months" xml:space="preserve"><value>3 Monate</value></data>
+  <data name="AiEventKeep6Months" xml:space="preserve"><value>6 Monate</value></data>
+  <data name="AiEventKeep1Year" xml:space="preserve"><value>1 Jahr</value></data>
+  <data name="AiEventKeep2Years" xml:space="preserve"><value>2 Jahre</value></data>
+  <data name="AiEventKeepNever" xml:space="preserve"><value>Nie</value></data>
+  <data name="AiEventKeepDays" xml:space="preserve"><value>{0} Tage</value></data>
+  <data name="AiEvtKind_loaded" xml:space="preserve"><value>Von einem Administrator geladen</value></data>
+  <data name="AiEvtKind_auto_loaded" xml:space="preserve"><value>Automatisch geladen</value></data>
+  <data name="AiEvtKind_reloaded" xml:space="preserve"><value>Neu geladen</value></data>
+  <data name="AiEvtKind_load_failed" xml:space="preserve"><value>Laden fehlgeschlagen</value></data>
+  <data name="AiEvtKind_eject_requested" xml:space="preserve"><value>Entladen angefordert</value></data>
+  <data name="AiEvtKind_ejected" xml:space="preserve"><value>Von einem Administrator entladen</value></data>
+  <data name="AiEvtKind_ejected_forced" xml:space="preserve"><value>Entladen, Antworten gestoppt</value></data>
+  <data name="AiEvtKind_unloaded_idle" xml:space="preserve"><value>Bei Untätigkeit entladen</value></data>
+  <data name="AiEvtKind_unloaded_schedule" xml:space="preserve"><value>Durch einen Zeitplan entladen</value></data>
+  <data name="AiEvtKind_unloaded_room" xml:space="preserve"><value>Entladen, um Platz zu schaffen</value></data>
+  <data name="AiEvtKind_refused" xml:space="preserve"><value>Frage abgelehnt</value></data>
+  <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>Platzierungs-Plugin nicht verwendet</value></data>
+  <data name="AiEvtKind_device_pin_fallback" xml:space="preserve"><value>Festgelegtes Gerät nicht verwendet</value></data>
 </root>

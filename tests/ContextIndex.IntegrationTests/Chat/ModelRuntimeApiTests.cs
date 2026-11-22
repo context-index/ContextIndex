@@ -249,4 +249,63 @@ public sealed class ModelRuntimeApiTests(ChatFixture fixture) : IClassFixture<Ch
         Assert.Equal(new ChatLoadReason(ChatLoadReason.EnergySchedule, Schedule: "Always (00:00–00:00)"), loading.LoadReason);
         Assert.Equal(ChatStreamEventTypes.Done, Assert.Single(again, e => e.IsTerminal).Type);
     }
+
+    [Fact]
+    public async Task Model_events_are_stored_in_the_database_listed_filtered_and_paged_and_deleted_only_after_their_retention()
+    {
+        await ConfigureAsync();
+        var ct = CancellationToken.None;
+        const string OldModel = "mem:retention-probe";
+        var settings = await Factory.Services.GetRequiredService<IChatSettingsStore>().GetAsync(ct);
+        // The default keeps the full audit.
+        Assert.Equal(0, settings.ModelEventRetentionDays);
+        // Earlier tests of this class stored events too: only the ones from here on count.
+        var started = DateTimeOffset.UtcNow;
+        await Runtime.LoadAsync(ChatModelRef.Parse(Alpha), settings, "admin", null, ct);
+        await Runtime.EjectAsync(ChatModelRef.Parse(Alpha), false, "admin", null);
+        await Runtime.LoadAsync(ChatModelRef.Parse(Beta), settings, "admin", null, ct);
+
+        // Written in batches off the runtime's path; the events page writes the waiting ones before it reads.
+        var admin = await fixture.ScopeAsync(fixture.AdminId);
+        var chat = Factory.Services.GetRequiredService<ChatAdministrationService>();
+        var alpha = await chat.ListModelEventsAsync(admin, new ModelEventQuery { Model = Alpha, From = started }, ct);
+        Assert.Equal([ModelRuntimeEventKinds.Ejected, ModelRuntimeEventKinds.Loaded], alpha.Items.Select(e => e.Event.Kind).Take(2));
+        Assert.All(alpha.Items, e => Assert.Equal(Alpha, e.Model));
+        Assert.Equal("admin", alpha.Items[^1].Event.Actor);
+        Assert.Contains(Alpha, alpha.Models);
+        Assert.Contains(Beta, alpha.Models);
+
+        // Filters: the kind, the time range; paging with the total.
+        var loads = await chat.ListModelEventsAsync(admin, new ModelEventQuery { Kind = ModelRuntimeEventKinds.Loaded, From = started }, ct);
+        Assert.Equal([Beta, Alpha], loads.Items.Select(e => e.Model));
+        var firstPage = await chat.ListModelEventsAsync(admin, new ModelEventQuery { From = started, PageSize = 1 }, ct);
+        var secondPage = await chat.ListModelEventsAsync(admin, new ModelEventQuery { From = started, PageSize = 1, Page = 2 }, ct);
+        Assert.Equal(3, firstPage.Total);
+        Assert.Equal((Beta, Alpha), (Assert.Single(firstPage.Items).Model, Assert.Single(secondPage.Items).Model));
+        Assert.Empty((await chat.ListModelEventsAsync(admin, new ModelEventQuery { From = DateTimeOffset.UtcNow.AddHours(1) }, ct)).Items);
+        Assert.DoesNotContain((await chat.ListModelEventsAsync(admin, new ModelEventQuery { To = started }, ct)).Items, e => e.Event.At >= started);
+        // Administrators only.
+        await Assert.ThrowsAnyAsync<Exception>(() => chat.ListModelEventsAsync(fixture.ScopeAsync(fixture.AliceId).Result, new ModelEventQuery(), ct));
+
+        // Retention: never by default; with "1 year" only older events go (the daily maintenance runs the chat retention).
+        using (var scope = Factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ContextIndex.Modules.Chat.Conversations.IChatDb>();
+            db.ChatModelEvents.Add(new ChatModelEventRecord { At = DateTimeOffset.UtcNow.AddDays(-400), Model = OldModel, Kind = ModelRuntimeEventKinds.Loaded, Actor = "admin" });
+            await db.SaveChangesAsync(ct);
+            var retention = scope.ServiceProvider.GetRequiredService<ContextIndex.Modules.Chat.Conversations.ChatRetentionService>();
+            await retention.PurgeAsync(DateTimeOffset.UtcNow, ct);
+            Assert.True(await db.ChatModelEvents.AnyAsync(e => e.Model == OldModel, ct));
+        }
+        await Factory.ConfigureChatAsync(s => s with { ModelEventRetentionDays = 365 });
+        using (var scope = Factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ContextIndex.Modules.Chat.Conversations.IChatDb>();
+            await scope.ServiceProvider.GetRequiredService<ContextIndex.Modules.Chat.Conversations.ChatRetentionService>().PurgeAsync(DateTimeOffset.UtcNow, ct);
+            Assert.False(await db.ChatModelEvents.AnyAsync(e => e.Model == OldModel, ct));
+            Assert.True(await db.ChatModelEvents.AnyAsync(e => e.Model == Alpha && e.At >= started, ct));
+        }
+        // Out of range is refused.
+        Assert.ThrowsAny<Exception>(() => new ChatSettings { ModelEventRetentionDays = -1 }.Validate());
+    }
 }

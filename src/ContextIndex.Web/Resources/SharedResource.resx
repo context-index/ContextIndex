@@ -4489,4 +4489,39 @@
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Technical details</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>There was no room for this model. With “Unload idle models to make room” on, idle models are unloaded for it automatically.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Turn it on</value></data>
+  <data name="AiEventsTitle" xml:space="preserve"><value>Model events</value></data>
+  <data name="AiEventsSubtitle" xml:space="preserve"><value>Every load, unload, failure and fallback of the local models, newest first. {0}</value></data>
+  <data name="AiEventsKeptDays" xml:space="preserve"><value>Events older than {0} days are deleted.</value></data>
+  <data name="AiEventsKeptForever" xml:space="preserve"><value>Events are kept for good (Delete model events older than: Never).</value></data>
+  <data name="AiEventsBack" xml:space="preserve"><value>Local AI models</value></data>
+  <data name="AiEventsFilters" xml:space="preserve"><value>Filter the events</value></data>
+  <data name="AiEventsKind" xml:space="preserve"><value>Event</value></data>
+  <data name="AiEventsEvent" xml:space="preserve"><value>What happened</value></data>
+  <data name="AiEventsAllKinds" xml:space="preserve"><value>All events</value></data>
+  <data name="AiEventsNone" xml:space="preserve"><value>No events in this period.</value></data>
+  <data name="AiEventsTotal" xml:space="preserve"><value>{0} events</value></data>
+  <data name="AiEventsLoadFailed" xml:space="preserve"><value>The events could not be loaded.</value></data>
+  <data name="AiRtAllEvents" xml:space="preserve"><value>All events of this model</value></data>
+  <data name="AiEventRetention" xml:space="preserve"><value>Delete model events older than</value></data>
+  <data name="AiEventRetentionHint" xml:space="preserve"><value>Loads, unloads, failures and fallbacks of the models, kept for the audit. Never keeps the full history.</value></data>
+  <data name="AiEventKeep1Month" xml:space="preserve"><value>1 month</value></data>
+  <data name="AiEventKeep3Months" xml:space="preserve"><value>3 months</value></data>
+  <data name="AiEventKeep6Months" xml:space="preserve"><value>6 months</value></data>
+  <data name="AiEventKeep1Year" xml:space="preserve"><value>1 year</value></data>
+  <data name="AiEventKeep2Years" xml:space="preserve"><value>2 years</value></data>
+  <data name="AiEventKeepNever" xml:space="preserve"><value>Never</value></data>
+  <data name="AiEventKeepDays" xml:space="preserve"><value>{0} days</value></data>
+  <data name="AiEvtKind_loaded" xml:space="preserve"><value>Loaded by an administrator</value></data>
+  <data name="AiEvtKind_auto_loaded" xml:space="preserve"><value>Loaded automatically</value></data>
+  <data name="AiEvtKind_reloaded" xml:space="preserve"><value>Loaded again</value></data>
+  <data name="AiEvtKind_load_failed" xml:space="preserve"><value>Loading failed</value></data>
+  <data name="AiEvtKind_eject_requested" xml:space="preserve"><value>Unload requested</value></data>
+  <data name="AiEvtKind_ejected" xml:space="preserve"><value>Unloaded by an administrator</value></data>
+  <data name="AiEvtKind_ejected_forced" xml:space="preserve"><value>Unloaded, answers stopped</value></data>
+  <data name="AiEvtKind_unloaded_idle" xml:space="preserve"><value>Unloaded when idle</value></data>
+  <data name="AiEvtKind_unloaded_schedule" xml:space="preserve"><value>Unloaded by a schedule</value></data>
+  <data name="AiEvtKind_unloaded_room" xml:space="preserve"><value>Unloaded to make room</value></data>
+  <data name="AiEvtKind_refused" xml:space="preserve"><value>Question refused</value></data>
+  <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>Placement plugin not used</value></data>
+  <data name="AiEvtKind_device_pin_fallback" xml:space="preserve"><value>Pinned device not used</value></data>
 </root>

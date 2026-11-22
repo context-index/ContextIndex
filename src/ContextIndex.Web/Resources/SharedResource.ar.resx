@@ -4476,4 +4476,39 @@
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>تفاصيل تقنية</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>لم تكن هناك مساحة لهذا النموذج. مع «أزِل النماذج الخاملة لإفساح المجال» يُلغى تحميل النماذج الخاملة تلقائيًا من أجله.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>فعّله</value></data>
+  <data name="AiEventsTitle" xml:space="preserve"><value>أحداث النماذج</value></data>
+  <data name="AiEventsSubtitle" xml:space="preserve"><value>كل تحميل وإلغاء تحميل وفشل وبديل للنماذج المحلية، الأحدث أولًا. {0}</value></data>
+  <data name="AiEventsKeptDays" xml:space="preserve"><value>تُحذف الأحداث الأقدم من {0} يومًا.</value></data>
+  <data name="AiEventsKeptForever" xml:space="preserve"><value>تُحفَظ الأحداث بشكل دائم (احذف أحداث النماذج الأقدم من: أبدًا).</value></data>
+  <data name="AiEventsBack" xml:space="preserve"><value>نماذج الذكاء الاصطناعي المحلية</value></data>
+  <data name="AiEventsFilters" xml:space="preserve"><value>تصفية الأحداث</value></data>
+  <data name="AiEventsKind" xml:space="preserve"><value>الحدث</value></data>
+  <data name="AiEventsEvent" xml:space="preserve"><value>ما الذي حدث</value></data>
+  <data name="AiEventsAllKinds" xml:space="preserve"><value>كل الأحداث</value></data>
+  <data name="AiEventsNone" xml:space="preserve"><value>لا توجد أحداث في هذه الفترة.</value></data>
+  <data name="AiEventsTotal" xml:space="preserve"><value>{0} حدث</value></data>
+  <data name="AiEventsLoadFailed" xml:space="preserve"><value>تعذّر تحميل الأحداث.</value></data>
+  <data name="AiRtAllEvents" xml:space="preserve"><value>كل أحداث هذا النموذج</value></data>
+  <data name="AiEventRetention" xml:space="preserve"><value>احذف أحداث النماذج الأقدم من</value></data>
+  <data name="AiEventRetentionHint" xml:space="preserve"><value>عمليات تحميل النماذج وإلغاء تحميلها وأعطالها وبدائلها، محفوظة للتدقيق. «أبدًا» يحتفظ بالسجل كاملًا.</value></data>
+  <data name="AiEventKeep1Month" xml:space="preserve"><value>شهر واحد</value></data>
+  <data name="AiEventKeep3Months" xml:space="preserve"><value>3 أشهر</value></data>
+  <data name="AiEventKeep6Months" xml:space="preserve"><value>6 أشهر</value></data>
+  <data name="AiEventKeep1Year" xml:space="preserve"><value>سنة واحدة</value></data>
+  <data name="AiEventKeep2Years" xml:space="preserve"><value>سنتان</value></data>
+  <data name="AiEventKeepNever" xml:space="preserve"><value>أبدًا</value></data>
+  <data name="AiEventKeepDays" xml:space="preserve"><value>{0} يومًا</value></data>
+  <data name="AiEvtKind_loaded" xml:space="preserve"><value>حمّله مسؤول</value></data>
+  <data name="AiEvtKind_auto_loaded" xml:space="preserve"><value>حُمّل تلقائيًا</value></data>
+  <data name="AiEvtKind_reloaded" xml:space="preserve"><value>أُعيد تحميله</value></data>
+  <data name="AiEvtKind_load_failed" xml:space="preserve"><value>فشل التحميل</value></data>
+  <data name="AiEvtKind_eject_requested" xml:space="preserve"><value>طُلب إلغاء التحميل</value></data>
+  <data name="AiEvtKind_ejected" xml:space="preserve"><value>ألغى مسؤول تحميله</value></data>
+  <data name="AiEvtKind_ejected_forced" xml:space="preserve"><value>أُلغي تحميله وأُوقفت الإجابات</value></data>
+  <data name="AiEvtKind_unloaded_idle" xml:space="preserve"><value>أُلغي تحميله عند الخمول</value></data>
+  <data name="AiEvtKind_unloaded_schedule" xml:space="preserve"><value>أُلغي تحميله حسب جدول</value></data>
+  <data name="AiEvtKind_unloaded_room" xml:space="preserve"><value>أُلغي تحميله لإفساح المجال</value></data>
+  <data name="AiEvtKind_refused" xml:space="preserve"><value>رُفض سؤال</value></data>
+  <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>لم تُستخدم إضافة التوزيع</value></data>
+  <data name="AiEvtKind_device_pin_fallback" xml:space="preserve"><value>لم يُستخدم الجهاز المثبّت</value></data>
 </root>

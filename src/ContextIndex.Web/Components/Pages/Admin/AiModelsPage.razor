@@ -87,7 +87,7 @@
                 @if (runtimeStatus is { } live)
                 {
                     <ModelRuntimePanel Status="live" BusyModel="@busyModel" OnEject="EjectAsync" OnReload="ReloadModelAsync" OnSetDefault="SetDefaultAsync"
-                                       ConfigurableModels="@ConfigurableModels" DeviceEditor="@CardDevice" OnEditModel="EditModel" />
+                                       ConfigurableModels="@ConfigurableModels" DeviceEditor="@CardDevice" OnEditModel="EditModel" ShowAllEvents="true" />
                 }
             </div>
         </Section>
@@ -375,6 +375,13 @@
                     <NumberField TValue="int" Label="@L["AiContextLength"]" Value="draft.ContextLength" ValueChanged="v => draft = draft with { ContextLength = v }" Min="1024" Max="131072" Step="1024" HelperText="@L["AiContextLengthHint"]" Error="@ErrorFor("ContextLength")" />
                     <NumberField TValue="int" Label="@L["AiThreads"]" Value="draft.Threads" ValueChanged="v => draft = draft with { Threads = v }" Min="0" Max="256" HelperText="@L["AiThreadsHint", Environment.ProcessorCount]" Error="@ErrorFor("Threads")" />
                     <NumberField TValue="int" Label="@L["AiRetentionDays"]" Value="draft.RetentionDays" ValueChanged="v => draft = draft with { RetentionDays = v }" Min="0" Max="3650" HelperText="@L["AiRetentionHint"]" Error="@ErrorFor("RetentionDays")" />
+                    <Select TValue="int" Label="@L["AiEventRetention"]" Value="draft.ModelEventRetentionDays" ValueChanged="v => draft = draft with { ModelEventRetentionDays = v }"
+                            HelperText="@L["AiEventRetentionHint"]" Error="@ErrorFor("ModelEventRetentionDays")" data-testid="ai-event-retention">
+                        @foreach (var days in EventRetentionChoices)
+                        {
+                            <SelectOption Value="@days">@EventRetentionLabel(days)</SelectOption>
+                        }
+                    </Select>
                 </div>
                 <Checkbox Switch="true" Label="@L["AiRelationshipExpansion"]" Description="@L["AiRelationshipExpansionHint"]" Value="draft.RelationshipExpansion"
                           ValueChanged="v => draft = draft with { RelationshipExpansion = v }" />
@@ -1049,6 +1056,22 @@
     private async Task SaveSettingsAsync() => await SaveAsync(draft, L["AiSettingsSaved"]);
 
     // ------------------------------------------------------------------ one model's own settings (editor dialog)
+
+    /// <summary>"Delete model events older than": the offered choices, and a stored value that is not one of them (set through the API).</summary>
+    private IReadOnlyList<int> EventRetentionChoices =>
+        ChatSettings.ModelEventRetentionChoices.Contains(draft.ModelEventRetentionDays) ? ChatSettings.ModelEventRetentionChoices
+            : [.. ChatSettings.ModelEventRetentionChoices, draft.ModelEventRetentionDays];
+
+    private string EventRetentionLabel(int days) => days switch
+    {
+        0 => L["AiEventKeepNever"],
+        30 => L["AiEventKeep1Month"],
+        90 => L["AiEventKeep3Months"],
+        180 => L["AiEventKeep6Months"],
+        365 => L["AiEventKeep1Year"],
+        730 => L["AiEventKeep2Years"],
+        _ => L["AiEventKeepDays", days],
+    };
 
     /// <summary>The model whose settings editor is open, and the field it focuses (a link to that field).</summary>
     private string? editingModel;

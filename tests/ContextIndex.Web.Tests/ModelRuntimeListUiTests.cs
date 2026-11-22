@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.Extensions.DependencyInjection;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Runtime;
 using ContextIndex.Web.Components.Shared.Chat;
@@ -239,5 +240,26 @@ public sealed class ModelRuntimeListUiTests : IAsyncDisposable
         var input = One(fields, "#" + RuntimeSettingAnchors.MakeRoom);
         Assert.False(input.HasAttribute("checked"));
         Assert.Contains("when you switch between more models than fit in memory", fields.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_card_shows_the_latest_few_events_and_links_to_the_full_list_of_the_model()
+    {
+        var events = Enumerable.Range(0, 8).Select(i => new ModelRuntimeEvent
+        {
+            At = Now.AddMinutes(-i), Kind = i % 2 == 0 ? ModelRuntimeEventKinds.UnloadedIdle : ModelRuntimeEventKinds.AutoLoaded, Minutes = 30,
+        }).ToList();
+        var model = Card(new ModelPlacement { Backend = GpuBackends.Cpu, ContextLength = 8192 }) with { Events = events };
+        var cut = context.Render<ModelRuntimePanel>(p => p.Add(s => s.Status, Status(model)).Add(s => s.ShowAllEvents, true));
+        Assert.Equal(ModelEventText.CardEvents, All(cut, "[data-testid=runtime-event]").Count);
+        Assert.Equal("Recent events (5)", One(cut, "[data-testid=runtime-events] summary").TextContent.Trim());
+        Assert.Equal("Unloaded after 30 min without use (energy saving)", All(cut, "[data-testid=runtime-event] .ci-rt-event-text")[0].TextContent.Trim());
+        var link = One(cut, "[data-testid=runtime-all-events]");
+        Assert.Equal("/admin/ai-models/events?model=local%3Aqwen3-4b", link.GetAttribute("href"));
+        Assert.Equal("All events of this model", link.TextContent.Trim());
+        // Without the page (readers' views): no link.
+        Assert.Empty(All(context.Render<ModelRuntimePanel>(p => p.Add(s => s.Status, Status(model))), "[data-testid=runtime-all-events]"));
+        // The kinds have names for the filter of the full list.
+        Assert.All(ModelRuntimeEventKinds.All, kind => Assert.NotEqual(kind, ModelEventText.KindName(context.Services.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<SharedResource>>(), kind)));
     }
 }
