@@ -25,7 +25,13 @@ public sealed record ManagementDatabaseRequest
 /// <param name="Message">What the provider found (English).</param>
 /// <param name="CanCreateDatabases">PostgreSQL: whether the role has CREATEDB or superuser; null when unknown or not applicable.</param>
 /// <param name="Privilege">PostgreSQL: the CREATEDB finding as a service message (with the fix when the right is missing).</param>
-public sealed record ManagementDatabaseTestResult(bool Success, string Message, bool? CanCreateDatabases, string? Privilege);
+public sealed record ManagementDatabaseTestResult(bool Success, string Message, bool? CanCreateDatabases, string? Privilege)
+{
+    /// <summary>PostgreSQL: read-only facts about the server for the pgvector setup guide; null when the server could not be read.</summary>
+    public PostgresSetupFacts? SetupFacts { get; init; }
+    /// <summary>PostgreSQL: why pgvector blocks the database (<see cref="PgvectorIssues"/>), or null.</summary>
+    public string? PgvectorIssue { get; init; }
+}
 
 /// <summary>The management database in use and a selection waiting for a restart (no connection strings).</summary>
 public sealed record ManagementDatabaseView
@@ -82,14 +88,29 @@ public sealed class ManagementDatabaseService(
         if (module.Provider != DatabaseProvider.PostgreSql) return new ManagementDatabaseTestResult(success, message, null, null);
         // Reported also when another check failed (for example pgvector), so every fix is shown at once.
         var privileges = await module.GetRolePrivilegesAsync(connectionString, timeout.Token);
-        return privileges switch
+        // Only for a server that answered (an unreachable one would wait for another connection timeout).
+        var facts = privileges is null ? null : await module.GetSetupFactsAsync(connectionString, timeout.Token);
+        var result = privileges switch
         {
             null => new ManagementDatabaseTestResult(success, message, null, null),
             { CanCreateDatabases: true } => new ManagementDatabaseTestResult(success, message, true,
                 ServiceMessages.Format(ServiceMessages.PgCreateDbConfirmed, privileges.Role)),
             _ => new ManagementDatabaseTestResult(false, message, false, DatabaseConnectorService.CreateDatabaseRequired(privileges.Role)),
         };
+        return result with { SetupFacts = facts, PgvectorIssue = PgvectorIssueOf(success, facts) };
     }
+
+    /// <summary>
+    /// Why pgvector blocks a management database: not installed on the server, or installed but the provider's test could not
+    /// enable it (a supported server, a role that is no superuser).
+    /// </summary>
+    internal static string? PgvectorIssueOf(bool providerTestSucceeded, PostgresSetupFacts? facts) => facts switch
+    {
+        null => null,
+        { PgvectorStatus: PgvectorStatuses.Missing } => PgvectorIssues.Missing,
+        { Superuser: false, MajorVersion: >= 13 } when !providerTestSucceeded => PgvectorIssues.NotInstallable,
+        _ => null,
+    };
 
     /// <summary>
     /// Saves the selection (encrypted in <c>database.json</c>; takes effect after a restart). PostgreSQL: refused when the role

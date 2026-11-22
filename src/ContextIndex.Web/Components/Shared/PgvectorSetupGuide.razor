@@ -1,0 +1,192 @@
+@inherits CultureAwareComponentBase
+@using ContextIndex.Infrastructure.Storage
+@inject IStringLocalizer<SharedResource> L
+
+@* "How to fix" for pgvector (connection tests of Database connections, Database and the first-run setup): install the package for the
+   detected server (the recommended method first), enable it in template1 for new project databases, ask an AI assistant, test again.
+   Interactive pages show the methods as tabs; the statically rendered setup page as an accordion with script-free copy buttons. *@
+<details class="ci-pgv-guide" data-testid="pgvector-guide" data-issue="@Issue" data-os="@(Facts?.OperatingSystem ?? ServerOperatingSystems.Unknown)" open="@Open">
+    <summary><Icon Path="@Icons.Info" Size="14" /><span>@L["PgvGuideTitle"]</span></summary>
+    <div class="ci-pgv-body ci-stack ci-stack-sm">
+        @if (Facts is { } facts)
+        {
+            <p class="ci-help ci-m0" data-testid="pgvector-facts">
+                @L["PgvDetected", facts.Version, OsName]
+                @(" ")@(facts.Superuser ? L["PgvRoleSuperuser", facts.Role ?? "–"] : L["PgvRoleNotSuperuser", facts.Role ?? "–"])
+            </p>
+        }
+
+        @if (Missing)
+        {
+            <h4 class="ci-pgv-step">@L["PgvStepInstall"]</h4>
+            <p class="ci-help ci-m0">@L["PgvStepInstallHint", Major]</p>
+            @if (Recommended is { } recommended)
+            {
+                <p class="ci-small ci-m0" data-testid="pgvector-recommended">@L["PgvRecommended", MethodTitle(recommended)]</p>
+            }
+            @if (Static)
+            {
+                <div class="ci-pgv-methods" data-testid="pgvector-methods">
+                    @foreach (var method in Order)
+                    {
+                        <details class="ci-pgv-method" name="@accordion" open="@(method == Order[0])" data-method="@method">
+                            <summary>@MethodTitle(method)</summary>
+                            <div class="ci-pgv-panel">@MethodContent(method)</div>
+                        </details>
+                    }
+                    <details class="ci-pgv-method" name="@accordion" data-method="@PgvectorGuide.Methods.Ai">
+                        <summary>@MethodTitle(PgvectorGuide.Methods.Ai)</summary>
+                        <div class="ci-pgv-panel">@AiContent</div>
+                    </details>
+                </div>
+            }
+            else
+            {
+                <div data-testid="pgvector-methods">
+                <Tabs Label="@L["PgvMethodsLabel"]" Variant="pills" Class="ci-pgv-tabs">
+                    @foreach (var method in Order)
+                    {
+                        <TabPanel @key="method" Key="@method" Title="@MethodTitle(method)" Class="ci-pgv-panel">@MethodContent(method)</TabPanel>
+                    }
+                    <TabPanel Key="@PgvectorGuide.Methods.Ai" Title="@MethodTitle(PgvectorGuide.Methods.Ai)" Class="ci-pgv-panel">@AiContent</TabPanel>
+                </Tabs>
+                </div>
+            }
+            <p class="ci-help ci-m0">@L["PgvOtherPlatforms"] <a href="@PgvectorGuide.ReadmeUrl" target="_blank" rel="noopener noreferrer">@PgvectorGuide.ReadmeUrl</a></p>
+        }
+        else
+        {
+            <p class="ci-help ci-m0">@L["PgvNotInstallableHint", Facts?.PgvectorVersion ?? "–", Facts?.Role ?? "–"]</p>
+        }
+
+        <h4 class="ci-pgv-step" data-testid="pgvector-enable-step">@(Missing ? L["PgvStepEnableNumbered"] : L["PgvStepEnable"])</h4>
+        <p class="ci-help ci-m0">@L["PgvEnableHint"]</p>
+        @if (Facts is { Superuser: false } notSuper)
+        {
+            <Callout Tone="Tone.Warning" Dense="true">@L["PgvEnableSuperuserNote", notSuper.Role ?? "–"]</Callout>
+        }
+        <CodeBlock Code="@PgvectorGuide.EnableSql" Language="sql" Title="template1" StaticCopy="Static" MaxHeight="@null" />
+        <p class="ci-help ci-m0">@L["PgvEnablePsql"]</p>
+        <CodeBlock Code="@PgvectorGuide.PsqlCommand(Facts)" Language="@(IsWindows ? "cmd" : "sh")" StaticCopy="Static" MaxHeight="@null" TestId="pgvector-psql" />
+        <p class="ci-help ci-m0">@L["PgvEnablePgAdmin"]</p>
+        <p class="ci-help ci-m0">@L["PgvVerify"]</p>
+        <CodeBlock Code="@PgvectorGuide.VerifySql" Language="sql" StaticCopy="Static" MaxHeight="@null" />
+
+        @if (!Missing)
+        {
+            <details class="ci-pgv-method" data-method="@PgvectorGuide.Methods.Ai">
+                <summary>@MethodTitle(PgvectorGuide.Methods.Ai)</summary>
+                <div class="ci-pgv-panel">@AiContent</div>
+            </details>
+        }
+
+        @if (Static && RetestForm is not null)
+        {
+            <div class="ci-cluster">
+                <button type="submit" form="@RetestForm" name="@RetestName" value="@RetestValue" class="ci-btn ci-btn-secondary ci-btn-sm" data-testid="pgvector-retest">@L["PgvRetest"]</button>
+                <span class="ci-help">@L["PgvRetestPasswordHint"]</span>
+            </div>
+        }
+        else if (OnRetest.HasDelegate)
+        {
+            <div class="ci-cluster">
+                <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Refresh" OnClick="OnRetest" Loading="Retesting" data-testid="pgvector-retest">@L["PgvRetest"]</Button>
+            </div>
+        }
+    </div>
+</details>
+
+@code {
+    private readonly string accordion = UiIds.Next("pgv-methods");
+
+    /// <summary>The issue (<see cref="PgvectorIssues"/>).</summary>
+    [Parameter, EditorRequired] public string Issue { get; set; } = PgvectorIssues.Missing;
+    /// <summary>What the connection test found about the server; null for reports stored before the facts were recorded.</summary>
+    [Parameter] public PostgresSetupFacts? Facts { get; set; }
+    /// <summary>The failing check's text in the UI language (quoted in the AI prompt).</summary>
+    [Parameter] public string? FailingCheck { get; set; }
+    /// <summary>Statically rendered page (no circuit): an accordion instead of tabs and script-only copy buttons.</summary>
+    [Parameter] public bool Static { get; set; }
+    /// <summary>Static pages: the id of the form that "Test again" submits (with <see cref="RetestName"/>=<see cref="RetestValue"/>).</summary>
+    [Parameter] public string? RetestForm { get; set; }
+    [Parameter] public string? RetestName { get; set; }
+    [Parameter] public string? RetestValue { get; set; }
+    /// <summary>Interactive pages: runs the connection test again.</summary>
+    [Parameter] public EventCallback OnRetest { get; set; }
+    [Parameter] public bool Retesting { get; set; }
+    [Parameter] public bool Open { get; set; }
+
+    private bool Missing => Issue == PgvectorIssues.Missing;
+    private bool IsWindows => Facts?.OperatingSystem == ServerOperatingSystems.Windows;
+    private string Major => PgvectorGuide.Major(Facts);
+    private string OsName => PgvectorGuide.OperatingSystemName(L, Facts) + (Facts?.Platform is { } platform ? $" ({platform})" : "");
+    private string? Recommended => PgvectorGuide.Recommended(Facts);
+    private IReadOnlyList<string> Order => PgvectorGuide.Order(Facts);
+    private string Prompt => PgvectorGuide.AiPrompt(L, Facts, Issue, FailingCheck);
+
+    private string MethodTitle(string method) => method switch
+    {
+        PgvectorGuide.Methods.Windows => L["PgvTabWindows"],
+        PgvectorGuide.Methods.Debian => L["PgvTabDebian"],
+        PgvectorGuide.Methods.Rhel => L["PgvTabRhel"],
+        PgvectorGuide.Methods.MacOs => L["PgvTabMacos"],
+        PgvectorGuide.Methods.Docker => L["PgvTabDocker"],
+        PgvectorGuide.Methods.Cloud => L["PgvTabCloud"],
+        _ => L["PgvTabAi"],
+    };
+
+    private RenderFragment MethodContent(string method) => method switch
+    {
+        PgvectorGuide.Methods.Windows => @<div class="ci-stack ci-stack-sm" data-testid="pgvector-method-windows">
+            <ol class="ci-pgv-steps">
+                <li>@L["PgvWinStep1"]</li>
+                <li>@L["PgvWinStep2"]</li>
+                <li>@L["PgvWinStep3"]
+                    <CodeBlock Code="@PgvectorGuide.WindowsCommands(Facts)" Language="cmd" Title="x64 Native Tools Command Prompt" StaticCopy="Static" MaxHeight="@null" TestId="pgvector-windows-commands" />
+                </li>
+                <li>@L["PgvWinStep4"]</li>
+            </ol>
+            <p class="ci-help ci-m0">@L["PgvReleaseTag", PgvectorGuide.ReleaseTag]</p>
+            <p class="ci-help ci-m0">@L["PgvWinTrouble"]</p>
+        </div>,
+        PgvectorGuide.Methods.Debian => @<div class="ci-stack ci-stack-sm" data-testid="pgvector-method-debian">
+            <p class="ci-help ci-m0">@L["PgvDebianHint"] <a href="@PgvectorGuide.AptUrl" target="_blank" rel="noopener noreferrer">@PgvectorGuide.AptUrl</a></p>
+            <CodeBlock Code="@PgvectorGuide.DebianCommand(Facts)" Language="sh" StaticCopy="Static" MaxHeight="@null" />
+        </div>,
+        PgvectorGuide.Methods.Rhel => @<div class="ci-stack ci-stack-sm" data-testid="pgvector-method-rhel">
+            <p class="ci-help ci-m0">@L["PgvRhelHint"] <a href="@PgvectorGuide.YumUrl" target="_blank" rel="noopener noreferrer">@PgvectorGuide.YumUrl</a></p>
+            <CodeBlock Code="@PgvectorGuide.RhelCommand(Facts)" Language="sh" StaticCopy="Static" MaxHeight="@null" />
+        </div>,
+        PgvectorGuide.Methods.MacOs => @<div class="ci-stack ci-stack-sm" data-testid="pgvector-method-macos">
+            <p class="ci-help ci-m0">@L["PgvMacHint"]</p>
+            <CodeBlock Code="@PgvectorGuide.HomebrewCommand" Language="sh" StaticCopy="Static" MaxHeight="@null" />
+            <p class="ci-help ci-m0">@L["PgvMacNote"]</p>
+            <CodeBlock Code="@PgvectorGuide.SourceCommands" Language="sh" StaticCopy="Static" MaxHeight="@null" />
+            <p class="ci-help ci-m0">@L["PgvReleaseTag", PgvectorGuide.ReleaseTag]</p>
+        </div>,
+        PgvectorGuide.Methods.Docker => @<div class="ci-stack ci-stack-sm" data-testid="pgvector-method-docker">
+            <p class="ci-help ci-m0">@L["PgvDockerHint", Major]</p>
+            <CodeBlock Code="@PgvectorGuide.DockerCommand(Facts)" Language="sh" StaticCopy="Static" MaxHeight="@null" />
+            <p class="ci-help ci-m0">@L["PgvDockerCompose"]</p>
+            <CodeBlock Code="@PgvectorGuide.DockerCompose(Facts)" Language="yaml" Title="compose.yaml" StaticCopy="Static" MaxHeight="@null" />
+        </div>,
+        _ => @<div class="ci-stack ci-stack-sm" data-testid="pgvector-method-cloud">
+            <p class="ci-help ci-m0">@L["PgvCloudHint"]</p>
+            <ul class="ci-pgv-steps">
+                <li>@L["PgvCloudAzure"]</li>
+                <li>@L["PgvCloudAws"]</li>
+                <li>@L["PgvCloudGcp"]</li>
+                <li>@L["PgvCloudSupabase"]</li>
+                <li>@L["PgvCloudNeon"]</li>
+            </ul>
+            <CodeBlock Code="CREATE EXTENSION vector;" Language="sql" StaticCopy="Static" MaxHeight="@null" />
+            <p class="ci-help ci-m0">@L["PgvCloudNote"]</p>
+        </div>,
+    };
+
+    private RenderFragment AiContent => @<div class="ci-stack ci-stack-sm" data-testid="pgvector-ai">
+        <p class="ci-help ci-m0">@L["PgvAiIntro"]</p>
+        <CodeBlock Code="@Prompt" Language="text" Title="@L["PgvAiPromptTitle"]" Wrap="true" StaticCopy="Static" MaxHeight="@null" TestId="pgvector-ai-prompt" />
+        <Callout Tone="Tone.Info" Dense="true" data-testid="pgvector-ai-advice">@L["PgvAiAdvice"]</Callout>
+    </div>;
+}
