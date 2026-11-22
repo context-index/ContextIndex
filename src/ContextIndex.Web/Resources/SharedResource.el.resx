@@ -176,7 +176,7 @@
   <data name="DefaultCodeExtensions" xml:space="preserve"><value>Τύποι αρχείων κώδικα (προεπιλογές)</value></data>
   <data name="Day" xml:space="preserve"><value>Ημέρα</value></data>
   <data name="DatabaseSwitchIsMigration" xml:space="preserve"><value>Η αλλαγή είναι μετάβαση, όχι άμεση αντικατάσταση</value></data>
-  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>Αλλαγή της βάσης δεδομένων σε {0}; Μετά την επανεκκίνηση, το ContextIndex ξεκινά με κενό ευρετήριο στη νέα βάση δεδομένων και κάθε έργο ευρετηριάζεται ξανά. Τα ευρετηριασμένα δεδομένα δεν μεταφέρονται.</value></data>
+  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>Αλλαγή της βάσης δεδομένων διαχείρισης σε {0}; Μετά την επανεκκίνηση το ContextIndex ξεκινά με κενή βάση διαχείρισης: χρήστες, ρυθμίσεις, κλειδιά API, έργα και ιστορικό δεν μεταφέρονται.</value></data>
   <data name="CyclesCollapsed" xml:space="preserve"><value>{0} κύκλοι συμπτύχθηκαν</value></data>
   <data name="CreateOnly" xml:space="preserve"><value>Δημιουργία έργου</value></data>
   <data name="CreateAndIndex" xml:space="preserve"><value>Δημιουργία και έναρξη ευρετηρίασης</value></data>
@@ -563,7 +563,7 @@
   <data name="DatabaseProvider" xml:space="preserve"><value>Πάροχος βάσης δεδομένων</value></data>
   <data name="DatabaseSelectionSaved" xml:space="preserve"><value>Η επιλογή αποθηκεύτηκε. Επανεκκινήστε το ContextIndex και, στη συνέχεια, ευρετηριάστε ξανά όλα τα έργα – τα υπάρχοντα δεδομένα δεν μεταφέρονται.</value></data>
   <data name="DatabaseSubtitle" xml:space="preserve"><value>Επιλέξτε πού αποθηκεύει το ContextIndex το ευρετήριο, τους χρήστες και τις ρυθμίσεις του.</value></data>
-  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>Η αλλαγή της βάσης δεδομένων τίθεται σε ισχύ μετά από επανεκκίνηση. Τα δεδομένα ΔΕΝ μεταφέρονται αυτόματα: οι χρήστες, οι ρυθμίσεις και το ευρετήριο πρέπει να δημιουργηθούν ξανά (ευρετηριάστε ξανά όλα τα έργα).</value></data>
+  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>Επιλέξτε προσεκτικά κατά την εγκατάσταση του ContextIndex. Η μεταγενέστερη αλλαγή της βάσης δεδομένων διαχείρισης δεν μεταφέρει χρήστες, ρυθμίσεις, κλειδιά API, έργα, ιστορικό ή άλλα δεδομένα διαχείρισης: η νέα βάση ξεκινά κενή και η αλλαγή ισχύει μετά από επανεκκίνηση.</value></data>
   <data name="Default" xml:space="preserve"><value>Προεπιλογή</value></data>
   <data name="DefaultIndexingMode" xml:space="preserve"><value>Προεπιλεγμένη λειτουργία ευρετηρίασης</value></data>
   <data name="DefaultPageSize" xml:space="preserve"><value>Προεπιλεγμένο μέγεθος σελίδας</value></data>
@@ -4563,4 +4563,45 @@
   <data name="DbPoolShared" xml:space="preserve"><value>Κοινόχρηστοι πίνακες γνώσης</value></data>
   <data name="DbPoolProjects" xml:space="preserve"><value>Βάσεις έργων</value></data>
   <data name="DbPoolSchemaOwner" xml:space="preserve"><value>Κάτοχος σχήματος (μόνο DDL)</value></data>
+  <data name="DatabaseSwitchProjectsHint" xml:space="preserve"><value>Οι βάσεις γνώσης των έργων είναι ξεχωριστές: κάθε έργο μπορεί αργότερα να μετακινηθεί μεταξύ SQLite και PostgreSQL με «Αλλαγή βάσης δεδομένων» στη σελίδα του.</value></data>
+  <data name="DbCreateDbRequiredHint" xml:space="preserve"><value>Ο ρόλος PostgreSQL χρειάζεται CREATEDB: κάθε έργο μπορεί να έχει τη δική του βάση. Ο «Έλεγχος σύνδεσης» το ελέγχει και χωρίς αυτό η αποθήκευση απορρίπτεται.</value></data>
+  <data name="DbMigrateData" xml:space="preserve"><value>Μεταφορά υπαρχόντων δεδομένων από {0} σε {1}</value></data>
+  <data name="FeatureNotAvailable" xml:space="preserve"><value>Αυτή η λειτουργία δεν είναι διαθέσιμη προς το παρόν.</value></data>
+  <data name="ConnectorCreateDbRequired" xml:space="preserve"><value>Το PostgreSQL δεν μπορεί ακόμη να χρησιμοποιηθεί για νέα έργα: κάθε έργο μπορεί να έχει τη δική του βάση, άρα ο χρήστης παροχής χρειάζεται CREATEDB. Παραχωρήστε το (δείτε τον έλεγχο CREATEDB) και δοκιμάστε ξανά.</value></data>
+  <data name="ConnectorLastCheck" xml:space="preserve"><value>Τελευταίος έλεγχος {0} ({1}): {2}.</value></data>
+  <data name="ConnectorLastCheckPassed" xml:space="preserve"><value>έτοιμο για παροχή βάσεων έργων</value></data>
+  <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>δεν είναι έτοιμο (δείτε τους ελέγχους)</value></data>
+  <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Ελέγχεται αυτόματα κάθε {0} λεπτά· οι διαχειριστές ειδοποιούνται όταν ένας έλεγχος αποτύχει.</value></data>
+  <data name="ConnectorCheckScheduleOff" xml:space="preserve"><value>Οι αυτόματοι έλεγχοι είναι απενεργοποιημένοι (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</value></data>
+  <data name="ConnectorTriggerScheduled" xml:space="preserve"><value>αυτόματος</value></data>
+  <data name="ConnectorTriggerSave" xml:space="preserve"><value>κατά την αποθήκευση</value></data>
+  <data name="ConnectorTriggerManual" xml:space="preserve"><value>χειροκίνητος έλεγχος</value></data>
+  <data name="NotifyConnectorCheckFailed" xml:space="preserve"><value>Ο έλεγχος σύνδεσης PostgreSQL απέτυχε</value></data>
+  <data name="NtfType_storage_connector_check_failed" xml:space="preserve"><value>Ο έλεγχος σύνδεσης PostgreSQL απέτυχε</value></data>
+  <data name="NtfTitle_storage_connector_check_failed" xml:space="preserve"><value>Ο έλεγχος σύνδεσης PostgreSQL απέτυχε ({0})</value></data>
+  <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} Δεν μπορούν να δημιουργηθούν νέες βάσεις έργων PostgreSQL μέχρι να διορθωθεί αυτό (Διαχείριση → Συνδέσεις βάσεων δεδομένων).</value></data>
+  <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · Βάση δεδομένων</value></data>
+  <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · Διαχειριστής</value></data>
+  <data name="SetupDatabaseCurrent" xml:space="preserve"><value>Οι χρήστες, οι ρυθμίσεις και τα έργα αποθηκεύονται σε {0}.</value></data>
+  <data name="SetupDatabaseNote" xml:space="preserve"><value>Το SQLite είναι η προεπιλογή και συνιστάται για έναν υπολογιστή· δεν χρειάζεται στοιχεία. Επιλέξτε τώρα: η μεταγενέστερη αλλαγή της βάσης διαχείρισης ξεκινά με κενή βάση.</value></data>
+  <data name="SetupDatabaseConfigured" xml:space="preserve"><value>Η βάση δεδομένων ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος): {0}.</value></data>
+  <data name="SetupUsePostgres" xml:space="preserve"><value>Χρήση PostgreSQL αντί αυτού</value></data>
+  <data name="SetupUseSqlite" xml:space="preserve"><value>Χρήση SQLite (προεπιλογή)</value></data>
+  <data name="SetupBackToSqlite" xml:space="preserve"><value>Επιστροφή στο SQLite</value></data>
+  <data name="SetupPostgresHint" xml:space="preserve"><value>PostgreSQL με pgvector σε διακομιστή. Ο χρήστης χρειάζεται CREATEDB, επειδή κάθε έργο μπορεί να έχει τη δική του βάση. Μπορείτε να συνεχίσετε μόνο αν περάσουν όλοι οι έλεγχοι· η σύνδεση αποθηκεύεται και στις Συνδέσεις βάσεων δεδομένων.</value></data>
+  <data name="SetupPasswordAgain" xml:space="preserve"><value>Εισαγάγετε ξανά τον κωδικό: δεν επιστρέφεται ποτέ στο πρόγραμμα περιήγησης.</value></data>
+  <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Έλεγχος και χρήση PostgreSQL</value></data>
+  <data name="SetupPostgresRefused" xml:space="preserve"><value>Το PostgreSQL δεν επιλέχθηκε: πρώτα πρέπει να περάσουν όλοι οι παρακάτω έλεγχοι (διορθώστε όσα σημειώνονται ως αποτυχημένα ή μη επιτρεπτά).</value></data>
+  <data name="SetupRestartingTitle" xml:space="preserve"><value>Επανεκκίνηση με τη νέα βάση δεδομένων</value></data>
+  <data name="SetupRestarting" xml:space="preserve"><value>Το ContextIndex επανεκκινείται και δημιουργεί τη βάση διαχείρισης. Η σελίδα συνεχίζει με τον λογαριασμό διαχειριστή μόλις είναι έτοιμη.</value></data>
+  <data name="SetupRestartingContinue" xml:space="preserve"><value>Συνέχεια</value></data>
+  <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>Ο '{0}' δεν μπορεί να δημιουργήσει βάσεις δεδομένων. Κάθε έργο μπορεί να έχει τη δική του βάση PostgreSQL, άρα ο ρόλος χρειάζεται CREATEDB. Παραχωρήστε το με: ALTER ROLE {1} CREATEDB;</value></data>
+  <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>Ο '{0}' μπορεί να δημιουργεί βάσεις δεδομένων (CREATEDB), όπως απαιτούν οι βάσεις έργων.</value></data>
+  <data name="Svc_ConnectorNotSaved" xml:space="preserve"><value>Η σύνδεση PostgreSQL δεν αποθηκεύτηκε. {0}</value></data>
+  <data name="Svc_StorageDefaultPostgresRefused" xml:space="preserve"><value>Το PostgreSQL δεν μπορεί να είναι η προεπιλογή για νέα έργα. {0}</value></data>
+  <data name="Svc_ManagementDatabaseNotSaved" xml:space="preserve"><value>Η βάση δεδομένων διαχείρισης δεν άλλαξε. {0}</value></data>
+  <data name="Svc_ManagementDatabaseLocked" xml:space="preserve"><value>Η βάση διαχείρισης ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος) και δεν μπορεί να αλλάξει εδώ.</value></data>
+  <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Άγνωστος πάροχος βάσης δεδομένων '{0}'. Χρησιμοποιήστε sqlite ή postgresql.</value></data>
+  <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Εισαγάγετε συμβολοσειρά σύνδεσης ή χρησιμοποιήστε την αποθηκευμένη σύνδεση PostgreSQL με όνομα βάσης.</value></data>
+  <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>Η αποθηκευμένη σύνδεση μπορεί να χρησιμοποιηθεί μόνο για PostgreSQL.</value></data>
 </root>

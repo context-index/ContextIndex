@@ -92,7 +92,11 @@ public sealed class PostgresConnectorTests(PostgresConnectorServer server) : ICl
     [Fact]
     public async Task Without_create_database_privilege_new_postgresql_projects_offer_the_sqlite_fallback()
     {
-        await using var env = await CreateEnvironmentAsync(server.Profile(runtimeRole: false, username: server.NoCreate, password: server.NoCreatePassword));
+        // Such a profile is not saved any more; the role lost CREATEDB after it was saved (stored directly).
+        PostgresConnectorServer.SkipUnlessConfigured();
+        await using var env = await TestEnvironment.CreateAsync();
+        server.InstallRootCertificate(env);
+        await server.SeedProfileAsync(env, server.Profile(runtimeRole: false, username: server.NoCreate, password: server.NoCreatePassword));
         var error = await Assert.ThrowsAsync<StorageProvisioningUnavailableException>(() => CreateAsync(env, "billing", new ProjectStorageRequest { Provider = "postgresql" }));
         Assert.Contains(error.Reasons, r => r.Contains("cannot create databases", StringComparison.Ordinal));
         Assert.Empty(await DatabasesAsync(env, "billing"));

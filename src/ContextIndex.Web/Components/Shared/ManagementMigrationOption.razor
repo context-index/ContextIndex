@@ -1,0 +1,24 @@
+@using ContextIndex.Infrastructure.Configuration
+@inject IStringLocalizer<SharedResource> L
+
+@*
+    Placeholder for moving the management data (users, settings, API keys, projects, history) between database systems.
+    Shown only when the selected provider differs from the current one (SQLite to PostgreSQL or back); always disabled.
+*@
+@if (Selected != Current)
+{
+    <div data-testid="migrate-management-data">
+        <Checkbox Label="@L["DbMigrateData", Name(Current), Name(Selected)]" Description="@L["FeatureNotAvailable"]" Disabled="true" Value="false"
+                  Id="migrate-management-data" />
+    </div>
+}
+
+@code {
+    /// <summary>The management database in use.</summary>
+    [Parameter] public DatabaseProvider Current { get; set; }
+
+    /// <summary>The provider chosen on the page.</summary>
+    [Parameter] public DatabaseProvider Selected { get; set; }
+
+    private string Name(DatabaseProvider provider) => provider == DatabaseProvider.PostgreSql ? L["StoragePostgreSql"] : L["StorageSqlite"];
+}

@@ -95,9 +95,10 @@ public sealed class PostgreSqlProviderModule : IDatabaseProviderModule
             await using var command = new NpgsqlCommand($"CREATE DATABASE \"{target.Database!.Replace("\"", "\"\"", StringComparison.Ordinal)}\"", connection);
             await command.ExecuteNonQueryAsync(cancellationToken);
         }
-        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.DuplicateDatabase)
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.DuplicateDatabase
+                                           || ex is { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "pg_database_datname_index" })
         {
-            // Created concurrently by another process.
+            // Created concurrently by another process (a simultaneous CREATE DATABASE fails with a unique violation instead).
         }
     }
 
@@ -116,6 +117,37 @@ public sealed class PostgreSqlProviderModule : IDatabaseProviderModule
                 // Closing the session releases the lock anyway.
             }
             await connection.DisposeAsync();
+        }
+    }
+
+    public async Task<DatabaseRolePrivileges?> GetRolePrivilegesAsync(string connectionString, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var builder = new NpgsqlConnectionStringBuilder(connectionString) { Pooling = false };
+            NpgsqlConnection connection;
+            try
+            {
+                connection = new NpgsqlConnection(builder.ConnectionString);
+                await connection.OpenAsync(cancellationToken);
+            }
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.InvalidCatalogName && !string.Equals(builder.Database, "postgres", StringComparison.Ordinal))
+            {
+                // The management database is created on first start: read the role through the maintenance database.
+                builder.Database = "postgres";
+                connection = new NpgsqlConnection(builder.ConnectionString);
+                await connection.OpenAsync(cancellationToken);
+            }
+            await using (connection)
+            {
+                var role = await connection.QuerySingleAsync<(string Name, bool CreateDb, bool Super)>(new CommandDefinition(
+                    "SELECT rolname, rolcreatedb, rolsuper FROM pg_roles WHERE rolname = current_user", cancellationToken: cancellationToken));
+                return new DatabaseRolePrivileges(role.Name, role.CreateDb, role.Super);
+            }
+        }
+        catch (Exception ex) when (ex is NpgsqlException or ArgumentException or TimeoutException or InvalidOperationException)
+        {
+            return null;
         }
     }
 
