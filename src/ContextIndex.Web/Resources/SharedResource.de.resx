@@ -722,7 +722,11 @@
   <data name="HierarchyTruncated" xml:space="preserve"><value>Nicht alle Abschnitte werden angezeigt. Erhöhe die Tiefe oder filtere nach Nummerierung.</value></data>
   <data name="HowToApprovePlugin" xml:space="preserve"><value>Ein Plugin freigeben</value></data>
   <data name="HowToApprovePluginText" xml:space="preserve"><value>Prüfe das Plugin, füge dann seinen SHA-256-Hash der Konfiguration hinzu und aktiviere das Laden von Plugins. Änderungen werden nach einem Neustart wirksam.</value></data>
-  <data name="HttpApiHint" xml:space="preserve"><value>Alle Abrufendpunkte akzeptieren einen API-Schlüssel im Header X-Api-Key. Das OpenAPI-Dokument beschreibt alle Endpunkte.</value></data>
+  <data name="DevApiDescription" xml:space="preserve"><value>Die REST-API dieses Servers (Suche, Dokumente, Wissensgraph und mehr). Das OpenAPI-Dokument beschreibt jeden Endpunkt.</value></data>
+  <data name="DevApiBaseUrl" xml:space="preserve"><value>Basis-URL</value></data>
+  <data name="DevApiDocsUrl" xml:space="preserve"><value>Interaktive Dokumentation</value></data>
+  <data name="DevApiKeyHint" xml:space="preserve"><value>Anfragen brauchen einen API-Schlüssel im Header X-Api-Key (oder Authorization: Bearer cix_…).</value></data>
+  <data name="UserMenuDevelopers" xml:space="preserve"><value>Entwickler: API &amp; MCP</value></data>
   <data name="HttpApiTitle" xml:space="preserve"><value>HTTP-API</value></data>
   <data name="Id" xml:space="preserve"><value>ID</value></data>
   <data name="Impact" xml:space="preserve"><value>Auswirkungen</value></data>

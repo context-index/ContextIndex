@@ -9,3 +9,8 @@
 @media (max-width: 640px) {
     .ci-load { max-width: none; }
 }
+/* In a row of a fixed height (a model's card): one line, the phase shortened rather than wrapped (the bar's accessible text keeps all of it). */
+.ci-load-row { margin: 0; max-width: none; }
+.ci-load-row .ci-load-head { flex-wrap: nowrap; white-space: nowrap; min-width: 0; }
+.ci-load-row .ci-load-phase { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ci-load-row .ci-load-percent, .ci-load-row .ci-load-estimated, .ci-load-row .ci-load-remaining { flex: none; }

@@ -722,7 +722,11 @@
   <data name="HierarchyTruncated" xml:space="preserve"><value>Δεν εμφανίζονται όλες οι ενότητες. Αυξήστε το βάθος ή φιλτράρετε κατά αρίθμηση.</value></data>
   <data name="HowToApprovePlugin" xml:space="preserve"><value>Έγκριση προσθέτου</value></data>
   <data name="HowToApprovePluginText" xml:space="preserve"><value>Ελέγξτε το πρόσθετο, έπειτα προσθέστε το hash SHA-256 του στη διαμόρφωση και ενεργοποιήστε τη φόρτωση προσθέτων. Οι αλλαγές τίθενται σε ισχύ μετά από επανεκκίνηση.</value></data>
-  <data name="HttpApiHint" xml:space="preserve"><value>Όλα τα τελικά σημεία ανάκτησης δέχονται κλειδί API στην κεφαλίδα X-Api-Key. Το έγγραφο OpenAPI περιγράφει κάθε τελικό σημείο.</value></data>
+  <data name="DevApiDescription" xml:space="preserve"><value>Το REST API αυτού του διακομιστή (αναζήτηση, έγγραφα, γράφος γνώσης και άλλα). Το έγγραφο OpenAPI περιγράφει κάθε τελικό σημείο.</value></data>
+  <data name="DevApiBaseUrl" xml:space="preserve"><value>Βασική διεύθυνση URL</value></data>
+  <data name="DevApiDocsUrl" xml:space="preserve"><value>Διαδραστική τεκμηρίωση</value></data>
+  <data name="DevApiKeyHint" xml:space="preserve"><value>Τα αιτήματα χρειάζονται κλειδί API στην κεφαλίδα X-Api-Key (ή Authorization: Bearer cix_…).</value></data>
+  <data name="UserMenuDevelopers" xml:space="preserve"><value>Για προγραμματιστές: API &amp; MCP</value></data>
   <data name="HttpApiTitle" xml:space="preserve"><value>HTTP API</value></data>
   <data name="Id" xml:space="preserve"><value>Id</value></data>
   <data name="Impact" xml:space="preserve"><value>Επίπτωση</value></data>

@@ -11,7 +11,11 @@
 .ci-rt-total-wide { grid-column: span 2; }
 .ci-rt-total strong { font-size: var(--ci-text-md); color: var(--ci-text-strong); overflow-wrap: anywhere; }
 .ci-rt-label { font-size: var(--ci-text-xs); color: var(--ci-text-muted); text-transform: uppercase; letter-spacing: .04em; }
-.ci-rt-system { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--ci-text-sm); color: var(--ci-text-strong); }
+/* Machine load: columns sized by the tile (not by the percentages), so a changing value never moves or wraps the others. */
+.ci-rt-system { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 4px 14px; font-size: var(--ci-text-sm); color: var(--ci-text-strong); }
+.ci-rt-system > span { min-width: 0; overflow-wrap: anywhere; }
+/* Text on separate lines (the memory tile): the same line count with any number. */
+.ci-rt-lines > span { display: block; }
 .ci-rt-empty { margin: 0; padding: 12px; border: 1px dashed var(--ci-border-strong); border-radius: var(--ci-radius-md); }
 
 /* One card per model; the start edge shows the state's color (the chip names it: never color alone). */
@@ -31,6 +35,12 @@
 .ci-rt-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ci-rt-model-name { margin: 0; font-size: var(--ci-text-md); color: var(--ci-text-strong); overflow-wrap: anywhere; }
 .ci-rt-badges { gap: 6px; }
+/* The state's text changes ("Loading", "Loaded · idle"): its box keeps a minimum width so that neither it nor the badges next to it move. */
+.ci-rt-badges ::deep .ci-model-state { min-width: 8.5em; }
+
+/* The load in progress or the chat slots, in one row of a fixed height: one line of the load's text, the gap and the bar. */
+.ci-rt-activity { display: flex; align-items: center; min-width: 0; font-size: var(--ci-text-sm); min-height: 30px; min-height: calc(1lh + 9px); }
+.ci-rt-activity > .ci-rt-slots, .ci-rt-activity ::deep .ci-load { flex: 1 1 auto; min-width: 0; }
 
 /* Parallel chats as slots: filled while a chat streams, "+n" waiting. */
 .ci-rt-slots { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
@@ -84,7 +94,7 @@
 /* The reason of a fallback on the device row and the instances: an icon with the reason as its tooltip and accessible name. */
 .ci-rt-warn { display: inline-flex; vertical-align: -2px; margin-inline-start: 4px; color: var(--ci-warning); }
 .ci-rt-metrics > .ci-rt-metric-wide { grid-column: 1 / -1; }
-.ci-rt-metric-wide dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.ci-rt-rule-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 
 /* Instances of a model (one in the core; replicas from a placement plugin): one line each, wrapping on small screens. */
 .ci-rt-instances { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -93,6 +103,11 @@
     display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; padding: 4px 8px;
     border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-sm); background: var(--ci-surface-2);
 }
-.ci-rt-instance-device { min-width: 0; overflow-wrap: anywhere; font-size: var(--ci-text-sm); }
+/* Where it runs (a fixed basis: whether the numbers go to a second line depends on the card's width, not on the values) and its numbers. */
+.ci-rt-instance-main { flex: 1 1 13rem; min-width: 0; display: flex; align-items: center; gap: 4px 10px; }
+.ci-rt-instance-main ::deep .ci-model-state { flex: none; min-width: 6.5em; }
+.ci-rt-instance-device { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--ci-text-sm); }
+.ci-rt-instance-stats { flex: none; display: flex; align-items: center; gap: 4px 10px; margin-inline-start: auto; white-space: nowrap; }
+.ci-rt-instance-speed { min-width: 8.5em; text-align: end; }
 /* The link from the recent events to the full list of the model's events. */
 .ci-rt-all-events { display: inline-block; margin-top: 6px; font-size: var(--ci-text-sm); }
