@@ -1,5 +1,5 @@
 @inject IStringLocalizer<SharedResource> L
-@* "Made with ♥ in Switzerland" and the Swiss flag (sidebar footer, sign-in and setup pages). The visible line is decorative
+@* "Made with ♥ in Switzerland" and the Swiss flag (square, as the official flag: white cross with arms 6 units wide and 7 long on a 32-unit grid) (sidebar footer, sign-in and setup pages). The visible line is decorative
    (heart icon and flag hidden from assistive technology); the full sentence ("… with love …") is the accessible text.
    Compact (collapsed sidebar): heart and flag only, the sentence as tooltip and screen-reader text. *@
 <p class="ci-madein @(Compact ? "ci-madein-compact" : "") @Class" data-testid="made-in-switzerland" title="@(Compact ? Sentence : null)">
@@ -14,7 +14,7 @@
         {
             <span>@After</span>
         }
-        <img class="ci-madein-flag" src="lib/flag-icons/flags/4x3/ch.svg" alt="" width="16" height="12" decoding="async" />
+        <svg class="ci-madein-flag" viewBox="0 0 32 32" width="13" height="13" aria-hidden="true" focusable="false"><path fill="#DA291C" d="M0 0h32v32H0z" /><path fill="#fff" d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" /></svg>
     </span>
 </p>
 
