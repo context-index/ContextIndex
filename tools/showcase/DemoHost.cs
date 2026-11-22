@@ -38,10 +38,11 @@ public sealed class DemoHost : IAsyncDisposable
 
     public static AccessScope AdminScope => AccessScope.LocalAdministrator("showcase");
 
-    public static async Task<DemoHost> StartAsync(string contentRoot, string dataDirectory, Action<IServiceCollection>? configureServices = null)
+    public static async Task<DemoHost> StartAsync(string contentRoot, string dataDirectory, Action<IServiceCollection>? configureServices = null,
+        IReadOnlyDictionary<string, string>? settings = null)
     {
         Directory.CreateDirectory(dataDirectory);
-        var factory = new Factory(contentRoot, dataDirectory, configureServices);
+        var factory = new Factory(contentRoot, dataDirectory, configureServices, settings);
         factory.UseKestrel(k => k.Listen(IPAddress.Loopback, 0));
         var host = new DemoHost(factory);
         await Task.Run(factory.StartServer);
@@ -62,13 +63,15 @@ public sealed class DemoHost : IAsyncDisposable
         await action(scope.ServiceProvider);
     }
 
-    public Task<ApplicationUser> EnsureAdministratorAsync() => WithScopeAsync(async sp =>
+    public Task<ApplicationUser> EnsureAdministratorAsync() => EnsureAdministratorAsync(AdminUser, AdminDisplayName, "alex.morgan@example.com");
+
+    public Task<ApplicationUser> EnsureAdministratorAsync(string userName, string displayName, string? email) => WithScopeAsync(async sp =>
     {
         var setup = sp.GetRequiredService<SetupService>();
         if (await setup.IsSetupRequiredAsync())
-            return await setup.CreateAdministratorAsync(AdminUser, AdminDisplayName, AdminPassword, "alex.morgan@example.com");
+            return await setup.CreateAdministratorAsync(userName, displayName, AdminPassword, email);
         var users = sp.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<ApplicationUser>>();
-        return (await users.FindByNameAsync(AdminUser))!;
+        return (await users.FindByNameAsync(userName))!;
     });
 
     public Task<Project> CreateProjectAsync(Project project) => WithScopeAsync(sp =>
@@ -95,7 +98,8 @@ public sealed class DemoHost : IAsyncDisposable
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
     }
 
-    private sealed class Factory(string contentRoot, string dataDirectory, Action<IServiceCollection>? configureServices) : WebApplicationFactory<global::Program>
+    private sealed class Factory(string contentRoot, string dataDirectory, Action<IServiceCollection>? configureServices,
+        IReadOnlyDictionary<string, string>? settings) : WebApplicationFactory<global::Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -108,6 +112,7 @@ public sealed class DemoHost : IAsyncDisposable
             builder.UseSetting("Logging:LogLevel:Microsoft.AspNetCore", "Warning");
             // The demo shows no support (donation) links: their configuration is the owner's, not part of the product screenshots.
             builder.UseSetting("ContextIndex:Support:Enabled", "false");
+            foreach (var (key, value) in settings ?? new Dictionary<string, string>()) builder.UseSetting(key, value);
             builder.ConfigureServices(services =>
             {
                 // Program.Main's InitializeAsync does not run under WebApplicationFactory: initialize the database first.

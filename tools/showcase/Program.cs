@@ -8,6 +8,9 @@ namespace ContextIndex.Showcase
     // README showcase generator: see tools/showcase/README.md.
     //   dotnet run --project tools/showcase -c Release -- [--work <dir>] [--out <dir>] [--cache <dir>] [--reuse-data]
     //       [--steps dashboard,search,graph,developers,models,chat,arabic] [--compose-only] [--only hero,bento] [--hash-embeddings]
+    // Documentation screenshots (website/):
+    //   dotnet run --project tools/showcase -c Release -- --scenario docs [--work <dir>] [--cache <dir>] [--site <dir>]
+    //       [--postgres-admin <connection string>] [--chat-models id,id] [--docs-steps setup,models] [--hash-embeddings]
     public static class ShowcaseProgram
     {
         public static async Task Main(string[] args)
@@ -18,6 +21,13 @@ namespace ContextIndex.Showcase
 
             Log($"Work directory: {options.WorkDirectory}");
             Directory.CreateDirectory(options.WorkDirectory);
+
+            if (options.Scenario == "docs")
+            {
+                await new Docs.DocsScenario(options, Log).RunAsync();
+                Log("Done");
+                return;
+            }
 
             if (!options.ComposeOnly)
             {
@@ -56,6 +66,16 @@ namespace ContextIndex.Showcase
         public string? Only { get; init; }
         /// <summary>Capture steps to run (dashboard, search, graph, developers, models, chat, arabic); null: all.</summary>
         public IReadOnlySet<string>? Steps { get; init; }
+        /// <summary><c>readme</c> (default): the README compositions; <c>docs</c>: the documentation screenshots (Docs/DocsScenario.cs).</summary>
+        public string Scenario { get; init; } = "readme";
+        /// <summary>The documentation site (default <c>website</c>): images to static/img/docs, metadata to src/data/screenshots.json.</summary>
+        public string SiteDirectory { get; init; } = "";
+        /// <summary>Superuser connection string of a PostgreSQL server for the failing setup checks (temporary roles, dropped afterwards).</summary>
+        public string? PostgresAdmin { get; init; }
+        /// <summary>Catalog ids of the chat models of the docs scenario (default Docs.DocsScenario.DefaultChatModels).</summary>
+        public IReadOnlyList<string>? ChatModels { get; init; }
+        /// <summary>Docs scenario steps (setup, models); null: all.</summary>
+        public IReadOnlySet<string>? DocsSteps { get; init; }
 
         public string CapturesDirectory => Path.Combine(WorkDirectory, "captures");
 
@@ -68,7 +88,9 @@ namespace ContextIndex.Showcase
             }
             var tool = FindToolDirectory();
             var repo = Path.GetFullPath(Path.Combine(tool, "..", ".."));
-            var work = Path.GetFullPath(Value("--work") ?? Path.Combine(repo, "artifacts", "showcase"));
+            var scenario = Value("--scenario") ?? "readme";
+            if (scenario is not ("readme" or "docs")) throw new ArgumentException("--scenario must be readme or docs.");
+            var work = Path.GetFullPath(Value("--work") ?? Path.Combine(repo, "artifacts", scenario == "docs" ? "docs-screenshots" : "showcase"));
             return new ShowcaseOptions
             {
                 RepositoryRoot = repo,
@@ -82,6 +104,11 @@ namespace ContextIndex.Showcase
                 HashEmbeddings = args.Contains("--hash-embeddings"),
                 Only = Value("--only"),
                 Steps = Value("--steps")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(),
+                Scenario = scenario,
+                SiteDirectory = Path.GetFullPath(Value("--site") ?? Path.Combine(repo, "website")),
+                PostgresAdmin = Value("--postgres-admin"),
+                ChatModels = Value("--chat-models")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                DocsSteps = Value("--docs-steps")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(),
             };
         }
 
