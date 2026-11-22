@@ -1,6 +1,6 @@
 @inject IStringLocalizer<SharedResource> L
-@* Signed-in user: profile, API keys, release notes ("What's new", with a dot after an upgrade) and sign-out (POST with an
-   antiforgery token). *@
+@* Signed-in user: profile, API keys, the developers page (the API's URL and docs, MCP), release notes ("What's new", with a dot after an
+   upgrade) and sign-out (POST with an antiforgery token). *@
 <Menu AriaLabel="@(HasNews ? L["UserMenuForWithNews", UserName] : L["UserMenuFor", UserName])" Title="@UserName" TestId="user-menu" TriggerClass="ci-user-trigger">
     <Trigger>
         <span class="ci-user-avatar">
@@ -23,6 +23,7 @@
     <ChildContent>
         <MenuItem Href="/account/profile" Icon="@Icons.User">@L["Profile"]</MenuItem>
         <MenuItem Href="/account/api-keys" Icon="@Icons.Key">@L["ApiKeys"]</MenuItem>
+        <MenuItem Href="/developers" Icon="@Icons.Code" data-testid="menu-developers">@L["UserMenuDevelopers"]</MenuItem>
         <MenuItem Href="/release-notes" Icon="@Icons.Megaphone" data-testid="menu-release-notes">
             <span class="ci-user-menu-label">
                 <span>@L["NavReleaseNotes"]</span>

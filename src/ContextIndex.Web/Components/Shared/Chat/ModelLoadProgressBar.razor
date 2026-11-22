@@ -10,7 +10,7 @@
         <span class="ci-load-percent" data-testid="@($"{TestId}-percent")"><bdi>@PercentText(Progress.Percent)</bdi></span>
         @if (!Compact)
         {
-            <span class="ci-load-phase" data-testid="@($"{TestId}-phase")">@PhaseText</span>
+            <span class="ci-load-phase" title="@PhaseText" data-testid="@($"{TestId}-phase")">@PhaseText</span>
         }
         @if (Progress.Estimated)
         {
