@@ -7,6 +7,33 @@ All responses are JSON (`camelCase`, enums as strings, nulls omitted). Errors us
 (independent of `Accept-Language`); the web UI shows the same service messages in the UI culture: they are defined once as
 templates with codes (`ContextIndex.Core.Text.ServiceMessages`) and translated through the `Svc_<Code>` resources.
 
+## Errors
+
+Every error of `/api/...` is an RFC 7807 problem (`application/problem+json`) with `title`, `status`, `detail` and `traceId` —
+in every environment, Development included (the HTML developer exception page is only used for UI pages). Invalid input is a
+`400` validation problem whose `errors` object names each offending field, and `detail` repeats the first one:
+
+```json
+{ "title": "Invalid request", "status": 400, "detail": "q: The search text is required.",
+  "errors": { "q": ["The search text is required."] }, "traceId": "00-…" }
+```
+
+- Missing or blank required parameters (`q`, `key`, `path`, `repository`), values outside a closed set (`mode`, `direction`,
+  `minimumCertainty`, `storage`, `format`, … — the message lists the allowed values), numbers below their minimum (`page=0`,
+  `offset=-1`) and values that cannot be bound (`page=abc`, `sourceId=not-a-guid`) are rejected before the endpoint runs. Values
+  above a documented maximum are reduced to the server limit, as before.
+- Malformed JSON bodies point at the position (`body: The request body is not valid JSON (line 1, position 14).`), wrong value
+  types at the field (`expiresInDays: Expected a whole number …`); a missing body is `body: A JSON request body is required.`,
+  a body that is not JSON a `415`.
+- Body-less error statuses get a problem body as well: `401` (no valid credentials), `403` (valid credentials, missing role,
+  permission, browser session or CSRF header), `404` (also unknown API routes and projects you cannot read), `405`.
+- Unexpected errors are logged and answered with a generic `500`; responses never contain stack traces, SQL, request headers or
+  cookies.
+
+The descriptions, defaults, allowed values, limits and examples of every parameter come from one catalog
+(`ContextIndex.Api.Documentation.ApiParameterCatalog`) that also drives this validation; request body examples come from
+`ApiRequestExamples` (built from the request types, so they stay valid).
+
 ## Authentication
 
 | Method | How | Allowed |
@@ -17,6 +44,14 @@ templates with codes (`ContextIndex.Core.Text.ServiceMessages`) and translated t
 
 Create keys under **API keys** in the UI (`POST /api/v1/account/api-keys` with a browser session). Keys are shown once, stored as
 SHA-256 hashes, can expire and are revocable immediately. Revoking a user's access revokes their keys' access as well.
+
+In the API reference (`/api/docs`, Scalar) requests are sent from the page itself: when you are signed in, the browser attaches
+the session cookie automatically (the *Cookie* scheme needs no input; Scalar cannot set an HttpOnly cookie, and a value typed
+there would only become a `Cookie` header that browsers drop). To call the API with a key, choose **Bearer** in the
+authentication panel (preselected) and paste `cix_…`; an empty Bearer token falls back to the session. Nothing is persisted in
+the browser. State-changing operations list the required `X-Requested-With: ContextIndex` header, prefilled. Every parameter
+and JSON body has realistic, named examples (the example selector fills the request), and the page loads nothing from outside
+the server (no telemetry, AI agent, MCP integration or web fonts).
 
 The OpenAPI document declares these as security schemes — `ApiKey` (header `X-Api-Key`), `Bearer` (HTTP bearer with a `cix_`
 key) and `Cookie` (browser session) — and every operation lists the schemes it accepts: knowledge endpoints all three,
@@ -140,6 +175,7 @@ contain passwords or connection strings. Concepts, safety rules and the PostgreS
 | `GET/PUT /api/v1/admin/storage/defaults` | Database of new projects: `{"defaultProvider": "sqlite"}` (`postgresql`, or `shared` in compatibility mode). |
 | `GET /api/v1/admin/storage/databases?projectId=` | Project databases (active, retired, failed) with provider, location, slot and health. |
 | `DELETE /api/v1/admin/storage/databases/{id}?confirmProjectName=` | Remove a retired or failed database permanently. |
+| `GET /api/v1/admin/storage/connections?processes=2` | Database connections (*Administration → Database connections*): per PostgreSQL server the pools of this process (management database, shared knowledge tables, project databases, schema owner) with their effective settings (Max/Min Pool Size, timeouts, idle lifetime, application name — never passwords or connection strings) and the connections in use and idle (Npgsql pool statistics), `max_connections`, `superuser_reserved_connections`, `reserved_connections` and the sessions of ContextIndex's databases by application and state (`pg_stat_activity`); `budgets` compares the worst case (pool sizes × `processes`) with the available connections (`canExceed`). SQLite: file, journal mode, busy and command timeout. |
 | `GET /api/v1/admin/storage/jobs?projectId=`, **GET** `/api/v1/admin/storage/jobs/{id}` | Migration and reindexing jobs: progress, phase, message, error, validation report. |
 | `GET /api/v1/manage/projects/{projectId}/storage` | Provider, health, size, last connection check, indexing and migration status (project managers; `location` for administrators). |
 | `POST /api/v1/manage/projects/{projectId}/storage/check` | Check the connection to the project database now. |
@@ -269,7 +305,7 @@ Conversations are private: other users (administrators included) get `404`. See 
 | `DELETE /api/v1/chat/conversations` | Delete all of the caller's conversations (`{"deleted": n}`). |
 | `GET/PATCH/DELETE /api/v1/chat/conversations/{id}` | Messages with evidence (`P1`…), web sources (`W1`…), memory notes (`M1`, `M2`), validated citations, invalid citations, per-paragraph `attribution`, warnings and metrics, plus `modelUnavailable` when the conversation's model was deactivated; rename or change model, scope, `projectSearch`, `webSearch` and options (`null` = unchanged, `""` model = default; the chosen model is preselected for the caller's next conversation); delete. |
 | `POST /api/v1/chat/conversations/{id}/messages` | Ask `{"question": "…", "uiLanguage": "de"}` or `{"regenerate": true}` (replace the last answer; `uiLanguage` - default: the request culture - is the reply language for short or ambiguous questions; a clearly identifiable question language wins, and a language the user asks for is kept for the conversation); the answer streams as `text/event-stream`. Events: `started` (stored question), `tool` (`projectData`: project data a read-only tool looked up - `id` `D#`, `tool` `list_projects`/`get_project_statistics`/`find_entities`/`find_files`/`read_file`, or `get_release_notes` (the release notes of the installed build, no project), `trigger` `question` (before the answer) or `model` (function calling), project, subject, text, error), `evidence` (project passages P1…Pn with project, path, lines, reason; empty without project search), `web` (web results W1…Wn with URL, domain, title, whether the page was read; only with web search), `queued` (`queuePosition` in the model's queue, 1 = next, `model`, `parallelChats`, `ownParallelChats`, `serverLimit`; sent again whenever the position or the parallel chats change), `loading` (the model is loaded for this question; `loadReason` `{kind: energy-idle|energy-schedule, idleMinutes, schedule}` when energy saving had unloaded it), `load-progress` (`loadProgress`: the load's phase, percent, estimated, elapsed and remaining seconds; a few times a second while the model loads - also for a question waiting for another question's load of the same model - and once with phase `ready`), `generating`, `reasoning` (the model's thinking as `text` when the conversation has `showReasoning`; a single event without text when a model thinks anyway), `token` (`text`), then `done` (stored answer: `content`, `status` complete/stopped, `citations`, `invalidCitations`, `webSources`, `memory`, `projectData`, `reasoning` and `reasoningMs`, `attribution` - the origin of every paragraph (`project`, `web`, `memory`, `data` (project data `[D#]`), `model`, `mixed`, `none` for headings) with projects, domains, offsets and invalid citations, plus a summary with `noProjectEvidence` - `memoryProposal` after "remember that …", `warnings`, token counts, timings) or `error` (`code`: busy, timeout, model-unavailable, `model-not-loaded` (automatic loading is off), `model-no-room` (memory budget or loaded models), `model-load-failed` (with the reason), `model-ejected` (an administrator stopped it), failed; for the three model codes `alternatives`: models that can answer now with `ref`, `displayName`, `state` and `running`, loaded ones first). Answers stored by earlier versions keep `S1`… ids and the status `no-evidence`. Errors before the stream (`400` empty question, `404`, `409` disabled chat, unavailable model or an answer already running) are problem responses. Disconnecting stops the generation; the partial answer is stored as `stopped`. |
-| `GET /api/v1/chat/usage`, `GET /api/v1/chat/usage.csv` | The caller's own chat usage (`?range=24h|7d|30d|90d|365d&model=`): conversations, questions, prompt and answer tokens, tokens per second, answer time (average, p95, first token), errors, stopped answers, ratings, tool calls and web searches - totals, per model and per day; CSV per day and model. Never another user's data, also for administrators. |
+| `GET /api/v1/chat/usage`, `GET /api/v1/chat/usage.csv` | The caller's own chat usage (`?range=1h|24h|7d|30d|90d|365d&model=` (`1y` = `365d`), or `from=&to=` for a custom range): conversations, questions, prompt and answer tokens, tokens per second, answer time (average, p95, first token), errors, stopped answers, ratings, tool calls and web searches - totals, per model and per day; CSV per day and model. Never another user's data, also for administrators. |
 | `POST /api/v1/chat/conversations/{id}/stop` | Stop the running answer (`204`; `409` when nothing runs). Also stops an answer that the chat page runs in the background. |
 | `POST /api/v1/chat/conversations/{id}/viewed` | Mark the conversation as seen (`204`): its last answer is no longer unseen. The conversation list (`GET …/conversations`) carries `generating` (an answer runs now), `lastAnswerStatus` (`complete`, `stopped`, `error`, `interrupted`, `consent`), `lastAnswerAt` and `unseen` (the last answer arrived after the owner last opened the conversation). |
 | `GET/PUT /api/v1/chat/conversations/{id}/memory` | The conversation's memory notes: `{"enabled": true, "memory": "- …"}` (`null` = unchanged, `""` clears; at most 20,000 characters; secret-like values are replaced, `redacted: true` in the response; `409` while an administrator does not allow memory). |
@@ -320,7 +356,7 @@ manage the project, and always in exports):
 | `POST /api/v1/monitoring/notifications/{id}/acknowledge` | `NotificationItem` (project alerts: project managers; system alerts: administrators) |
 | `GET /api/v1/monitoring/projects/{projectId}/indexing?history=50` | `ProjectIndexingAnalytics` `{projectId, name, enabled, files {registered, indexed, documentationFiles, codeFiles, otherFiles, unsupported, failed, pendingEmbeddings}, content {contentBytes, chunks, embeddedChunks, embeddingCoveragePercent, entities, relations, unresolvedRelations, sections, documentsByKind, entitiesByKind}, durations {lastRunSeconds, lastFullRebuildSeconds, averageFullRebuildSeconds, averageIncrementalSeconds, averageQueueWaitSeconds, filesPerSecond, readMegabytesPerSecond, embeddingsPerSecond}, freshness {lastSuccessfulIndex, ageHours, stale, lastRunStatus, running, queuedRuns, progress, effectiveIndexingMode}, embedding {profileId, provider, model, dimensions, modelKey, usesDefault, enabled}, reindex {documents, chunks, contentBytes, estimatedSeconds, basis}, history: [{runId, queuedAt, startedAt, durationSeconds, fullRebuild, status, trigger, filesDiscovered, filesChanged, filesFailed, chunksEmbedded, timings}]}` |
 | `GET /api/v1/monitoring/projects/{projectId}/quality` | `KnowledgeQualityReport` `{relations, unresolvedRelations, ambiguousRelations, topUnresolvedTargets, brokenDocumentReferences, brokenDocumentReferenceSamples, missingHierarchyParents, ambiguousHierarchyParents, duplicateNumberings, hierarchyIssueSamples, duplicateEntityNames, duplicateEntitySamples, undocumentedEntities, undocumentedEntitiesByKind, undocumentedEntitySamples, entities, score}` |
-| `GET /api/v1/monitoring/projects/{projectId}/usage?range=&groupBy=operation` | `RequestAnalytics` of the project's API and MCP requests; `groupBy` = `operation`, `status`, `statusClass`, `channel` or `transport` (no per-user or per-key data) |
+| `GET /api/v1/monitoring/projects/{projectId}/usage?range=&groupBy=operation` (`range` 15m … 1y, or `from=&to=`) | `RequestAnalytics` of the project's API and MCP requests; `groupBy` = `operation`, `status`, `statusClass`, `channel` or `transport` (no per-user or per-key data) |
 | `GET /api/v1/monitoring/indexing/runs?projectId=&status=&trigger=&from=&to=&file=&fullRebuild=&offset=&limit=` | `{total, items: [IndexRunSummary]}`; runs now carry `timings` `{queueWaitMs, scanMs, readMs, parseMs, storeMs, corpusMs, linkMs, embedMs, bytesRead, cpuTimeMs, cpuPercent, peakWorkingSetBytes, filesPerSecond, embeddingsPerSecond}` (also in `/manage/runs` and `/indexing/status`) |
 | `GET /api/v1/monitoring/indexing/runs/{runId}` | `{run, progress, diagnosticsBySeverity, diagnosticsByStage, failedFiles, canManage}` |
 | `GET /api/v1/monitoring/indexing/runs/{runId}/log?level=&stage=&file=&q=&descending=&offset=&limit=` | `{total, items: [{timestamp, level (Debug/Information/Warning/Error), stage, component, path, line, attempts, message, diagnosticId}], pathsRedacted}`; `level` is the minimum level |
@@ -341,7 +377,7 @@ manage the project, and always in exports):
 | `GET /api/v1/admin/monitoring/requests/export?format=csv` (or `json`, plus the filters above) | Aggregated groups as CSV (formula-safe) or the `RequestAnalytics` JSON |
 | `GET /api/v1/admin/monitoring/mcp?range=&groupBy=&projectId=&userId=&apiKeyId=&clientId=&transport=` | `McpAnalytics` `{tools (RequestAnalytics of tool calls), endpoint (stats of /mcp requests incl. auth failures and rate limits), byTransport, byClient, byClientLabel (untrusted), byUser, byProject, activeStdioSessions, activeHttpClients}` |
 | `GET /api/v1/admin/monitoring/indexing?history=10` | `[ProjectIndexingAnalytics]` of every project |
-| `GET /api/v1/admin/monitoring/search-quality?days=7` (or `from=&to=`) | `{periodDays, searches, failures, zeroResults, zeroResultPercent, lowConfidence, lowConfidencePercent, degraded, latencyByMode, latencyByChannel, days, topZeroResultQueries (only with query text recording), queryTextRecorded, freshness, referenceQueries}` |
+| `GET /api/v1/admin/monitoring/search-quality?days=7` (or `from=&to=`) | `{periodDays, searches, failures, zeroResults, zeroResultPercent, lowConfidence, lowConfidencePercent, degraded, latencyByMode, latencyByChannel, days, rollupDays (whole days read from the daily rollups; the figures are the same as from the events), topZeroResultQueries (only with query text recording), queryTextRecorded, freshness, referenceQueries}` |
 | `GET/POST /api/v1/admin/monitoring/reference-queries`, `DELETE /api/v1/admin/monitoring/reference-queries/{id}` | Reference queries (`{"query": "orders table", "expectedPath": "docs/orders.md", "projectId": "shop", "mode": "hybrid"}`; at most 200; audited) |
 | `POST /api/v1/admin/monitoring/reference-queries/evaluate` | `{queries, evaluated, hitAt1Percent, hitAt3Percent, hitAt10Percent, meanReciprocalRank, averageLatencyMs, items: [{id, query, projectId, expectedPath, mode, lastEvaluatedAt, lastRank, lastLatencyMs}]}` |
 | `GET /api/v1/admin/monitoring/models?check=false` | `{profiles: [{profileId, displayName, provider, model, modelKey, dimensions, enabled, isDefault, projects, available, availabilityMessage, chunks, embeddedChunks, pendingChunks, reindexRequired, embeddingsPerSecond, queryAverageMs, queryP95Ms, queries, modelFilesBytes}], inactiveModelVectors, processWorkingSetBytes, embeddingParallelism, embeddingAcceleration, modelsDirectoryBytes, note}` |

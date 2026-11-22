@@ -3336,7 +3336,6 @@
   <data name="ChatOptionsContext" xml:space="preserve"><value>نافذة سياق النموذج: {0} رمز (الطلب والإجابة).</value></data>
   <data name="ChatOptionOn" xml:space="preserve"><value>مُفعّل</value></data>
   <data name="ChatOptionOff" xml:space="preserve"><value>مُعطّل</value></data>
-  <data name="ChatRange365d" xml:space="preserve"><value>365 يومًا</value></data>
   <data name="NavChatAnalytics" xml:space="preserve"><value>تحليلات دردشة الذكاء الاصطناعي</value></data>
   <data name="ChatAnalyticsSubtitle" xml:space="preserve"><value>المحادثات والأسئلة والرموز لجميع المستخدمين لكل نموذج ويوم - دون أي نص للأسئلة أو الإجابات.</value></data>
   <data name="NavMyUsage" xml:space="preserve"><value>استخدامي</value></data>
@@ -4511,4 +4510,53 @@
   <data name="AiEvtKind_refused" xml:space="preserve"><value>رُفض سؤال</value></data>
   <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>لم تُستخدم إضافة التوزيع</value></data>
   <data name="AiEvtKind_device_pin_fallback" xml:space="preserve"><value>لم يُستخدم الجهاز المثبّت</value></data>
+  <data name="DbConnUsage" xml:space="preserve"><value>الاتصالات</value></data>
+  <data name="DbConnUsageHint" xml:space="preserve"><value>مجمّعات الاتصال في هذه العملية والاتصالات المستخدمة وحدود الخادم. لا تُعرض كلمات المرور ولا سلاسل الاتصال أبدًا.</value></data>
+  <data name="DbConnSqliteTitle" xml:space="preserve"><value>قاعدة بيانات الإدارة SQLite</value></data>
+  <data name="DbConnJournalMode" xml:space="preserve"><value>وضع السجل (Journal)</value></data>
+  <data name="DbConnBusyTimeout" xml:space="preserve"><value>مهلة الانشغال</value></data>
+  <data name="DbConnCommandTimeout" xml:space="preserve"><value>مهلة الأمر</value></data>
+  <data name="DbConnSqliteProjects" xml:space="preserve"><value>قواعد بيانات المشاريع SQLite</value></data>
+  <data name="DbConnSqliteHint" xml:space="preserve"><value>لا يوجد في SQLite حد لاتصالات الخادم. في وضع WAL تواصل عمليات البحث القراءة أثناء كتابة الفهرسة، وتُعاد محاولة قاعدة البيانات المقفلة حتى تنتهي المهلات.</value></data>
+  <data name="DbConnNoPostgres" xml:space="preserve"><value>لا يُستخدم أي خادم PostgreSQL: قاعدة بيانات الإدارة وقواعد بيانات المشاريع ملفات SQLite.</value></data>
+  <data name="DbConnProcesses" xml:space="preserve"><value>عمليات ContextIndex</value></data>
+  <data name="DbConnProcessesHint" xml:space="preserve"><value>مضيفو الويب وأوامر CLI وخوادم MCP عبر stdio المتصلة في الوقت نفسه. لكل عملية مجمّعاتها الخاصة، ويتشارك عملها في الخلفية هذه المجمّعات.</value></data>
+  <data name="DbConnServerTitle" xml:space="preserve"><value>خادم PostgreSQL ‏{0}</value></data>
+  <data name="DbConnServerUnavailable" xml:space="preserve"><value>تعذّرت قراءة إحصاءات اتصالات الخادم. التفاصيل في سجل الخادم.</value></data>
+  <data name="DbConnBudgetExceeded" xml:space="preserve"><value>قد تنفد اتصالات الخادم</value></data>
+  <data name="DbConnBudgetExceededText" xml:space="preserve"><value>في أسوأ الحالات تحتاج {0} عمليات إلى {1} اتصالًا، لكن الخادم يقبل {2} فقط (max_connections مطروحًا منه الاتصالات المحجوزة). عندها تفشل الاتصالات الجديدة برسالة «too many clients».</value></data>
+  <data name="DbConnFixManagementPool" xml:space="preserve"><value>خفّض Maximum Pool Size في سلسلة اتصال قاعدة بيانات الإدارة (مثلًا Maximum Pool Size=20).</value></data>
+  <data name="DbConnFixProjectPools" xml:space="preserve"><value>خفّض ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (حاليًا {0}) أو ContextIndex:Storage:PostgresMaxOpenDatabases (حاليًا {1}).</value></data>
+  <data name="DbConnFixServer" xml:space="preserve"><value>ارفع max_connections على الخادم (حاليًا {0}) أو ضع أمامه مجمّع اتصالات مثل PgBouncer.</value></data>
+  <data name="DbConnFixProcesses" xml:space="preserve"><value>شغّل عددًا أقل من عمليات ContextIndex على هذا الخادم في الوقت نفسه.</value></data>
+  <data name="DbConnBudgetOk" xml:space="preserve"><value>أسوأ حالة {0} اتصالًا لـ {1} عمليات؛ والخادم يقبل {2}.</value></data>
+  <data name="DbConnNearLimit" xml:space="preserve"><value>{0} من {1} اتصالًا متاحًا على الخادم مستخدمة الآن.</value></data>
+  <data name="DbConnMaxConnections" xml:space="preserve"><value>الحد الأقصى للاتصالات</value></data>
+  <data name="DbConnReserved" xml:space="preserve"><value>الاتصالات المحجوزة</value></data>
+  <data name="DbConnAvailable" xml:space="preserve"><value>الاتصالات المتاحة</value></data>
+  <data name="DbConnServerNow" xml:space="preserve"><value>المستخدمة على الخادم</value></data>
+  <data name="DbConnContextIndexNow" xml:space="preserve"><value>منها {0} لـ ContextIndex</value></data>
+  <data name="DbConnWorstCase" xml:space="preserve"><value>أسوأ حالة لكل عملية</value></data>
+  <data name="DbConnPools" xml:space="preserve"><value>مجمّعات الاتصال</value></data>
+  <data name="DbConnPool" xml:space="preserve"><value>المجمّع</value></data>
+  <data name="DbConnPoolCount" xml:space="preserve"><value>المجمّعات</value></data>
+  <data name="DbConnPoolSize" xml:space="preserve"><value>حجم المجمّع (الأدنى–الأقصى)</value></data>
+  <data name="DbConnTimeouts" xml:space="preserve"><value>المهلات (الاتصال / الأمر)</value></data>
+  <data name="DbConnIdleLifetime" xml:space="preserve"><value>مدة الخمول</value></data>
+  <data name="DbConnMultiplexing" xml:space="preserve"><value>تعدد الإرسال (Multiplexing)</value></data>
+  <data name="DbConnApplicationName" xml:space="preserve"><value>اسم التطبيق</value></data>
+  <data name="DbConnInUseIdle" xml:space="preserve"><value>مستخدمة / خاملة</value></data>
+  <data name="DbConnActivity" xml:space="preserve"><value>جلسات الخادم</value></data>
+  <data name="DbConnActivityHint" xml:space="preserve"><value>جلسات قواعد بيانات ContextIndex حسب التطبيق والحالة، من جميع العمليات (pg_stat_activity).</value></data>
+  <data name="DbConnStatesHidden" xml:space="preserve"><value>لا يرى هذا الدور حالة جلسات الأدوار الأخرى. امنحه pg_read_all_stats لرؤيتها.</value></data>
+  <data name="DbConnState" xml:space="preserve"><value>الحالة</value></data>
+  <data name="DbConnSessions" xml:space="preserve"><value>الجلسات</value></data>
+  <data name="DbConnStateUnknown" xml:space="preserve"><value>غير معروفة</value></data>
+  <data name="DbConnNoSessions" xml:space="preserve"><value>لا توجد جلسات.</value></data>
+  <data name="DbConnSeconds" xml:space="preserve"><value>{0} ث</value></data>
+  <data name="DbConnMilliseconds" xml:space="preserve"><value>{0} مللي ث</value></data>
+  <data name="DbPoolManagement" xml:space="preserve"><value>قاعدة بيانات الإدارة</value></data>
+  <data name="DbPoolShared" xml:space="preserve"><value>جداول المعرفة المشتركة</value></data>
+  <data name="DbPoolProjects" xml:space="preserve"><value>قواعد بيانات المشاريع</value></data>
+  <data name="DbPoolSchemaOwner" xml:space="preserve"><value>مالك المخطط (DDL فقط)</value></data>
 </root>

@@ -17,7 +17,7 @@
     <PageHeader Title="@L["NavMyUsage"]" Subtitle="@L["MyUsageSubtitle"]">
         @if (tab == ChatTab)
         {
-            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" Href="@($"/api/v1/chat/usage.csv?range={range}")" Download="" data-testid="my-usage-export">@L["ExportCsv"]</Button>
+            <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" Href="@ExportUrl" Download="" data-testid="my-usage-export">@L["ExportCsv"]</Button>
         }
         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
     </PageHeader>
@@ -25,7 +25,7 @@
     <Card>
         <div class="ci-analytics-filters" data-testid="my-usage-filters">
             <div class="ci-analytics-range">
-                <SegmentedControl TValue="string" Label="@L["TimeRange"]" Options="ChatUsageRanges.Options(L)" Value="range" ValueChanged="v => SetAsync(() => range = v ?? DefaultRange)" />
+                <TimeRangePicker Value="selection" ValueChanged="SelectRangeAsync" MaxDays="MaxDays" Now="Now" TimeZone="TimeZone" />
             </div>
         </div>
     </Card>
@@ -86,12 +86,30 @@
     private const string McpTab = "mcp";
     private const string DefaultRange = "30d";
     private string tab = ChatTab;
-    private string range = DefaultRange;
+    private TimeRangeSelection selection = new(DefaultRange);
     private ChatUsageReport? chat;
     private McpAnalytics? mcp;
     private Dictionary<string, string> keyNames = new(StringComparer.OrdinalIgnoreCase);
     private bool loading;
-    private int retentionDays;
+    private bool initialized;
+    private int retentionDays = new SystemSettings().UsageRetentionDays;
+    private int requestRetentionDays = new MonitoringSettings().RequestDayRetentionDays;
+
+    /// <summary>"Now" and the display time zone of the range picker (tests).</summary>
+    [Parameter] public DateTimeOffset? Now { get; set; }
+    [Parameter] public TimeZoneInfo? TimeZone { get; set; }
+
+    [SupplyParameterFromQuery(Name = "range")] public string? QueryRange { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] public string? QueryFrom { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] public string? QueryTo { get; set; }
+
+    /// <summary>The longer of the two histories: chat usage follows the usage retention, MCP calls the daily request rollups.</summary>
+    private int MaxDays => Math.Max(retentionDays, requestRetentionDays);
+
+    private TimeRangeSelection FromUrl() => TimeRangeSelection.FromQuery(QueryRange, QueryFrom, QueryTo, DefaultRange, TimeRangeSelection.Presets, MaxDays, Now);
+
+    /// <summary>The chat usage CSV of the selected range (a preset by name, a custom range by from/to).</summary>
+    private string ExportUrl => "/api/v1/chat/usage.csv?" + string.Join("&", MonitoringUi.RangeParameters(selection));
 
     protected override async Task OnInitializedAsync()
     {
@@ -99,35 +117,49 @@
         await TryAsync(async () =>
         {
             retentionDays = (await QueryAsync((sp, _, ct) => sp.Get<ISettingsStore>().GetAsync(ct))).UsageRetentionDays;
+            requestRetentionDays = (await QueryAsync((sp, _, ct) => sp.Get<IMonitoringSettingsStore>().GetAsync(ct))).RequestDayRetentionDays;
             // The caller's own keys only (ListAsync without "all").
             keyNames = (await QueryAsync((sp, scope, ct) => sp.Get<ApiKeyService>().ListAsync(scope, false, ct)))
                 .ToDictionary(k => k.Id.ToString("D"), k => $"{k.Name} ({k.Prefix}…)", StringComparer.OrdinalIgnoreCase);
         });
+        selection = FromUrl();
+        initialized = true;
+        await LoadAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!initialized) return;
+        var wanted = FromUrl();
+        if (wanted == selection) return;
+        selection = wanted;
+        await LoadAsync();
+    }
+
+    private async Task SelectRangeAsync(TimeRangeSelection value)
+    {
+        selection = value;
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(value.QueryParameters), replace: true);
         await LoadAsync();
     }
 
     private async Task LoadAsync()
     {
         loading = true;
-        var period = range;
+        var (range, from, to) = selection.Query;
         await TryAsync(async () =>
         {
-            chat = await QueryAsync((sp, scope, ct) => sp.Get<ChatAnalyticsService>().GetAsync(scope, new ChatUsageQuery { Range = period, OwnOnly = true }, ct));
-            // MCP: the request buckets of this user (API keys and OAuth tokens carry the owner's user id); the range of the MCP analytics.
+            chat = await QueryAsync((sp, scope, ct) => sp.Get<ChatAnalyticsService>().GetAsync(scope, new ChatUsageQuery { Range = range, From = from, To = to, OwnOnly = true }, ct));
+            // MCP: the request buckets of this user (API keys and OAuth tokens carry the owner's user id), in the same range (a year is
+            // read from the daily request rollups).
             mcp = await QueryAsync(async (sp, scope, ct) =>
             {
                 var requests = sp.Get<RequestAnalyticsService>();
                 await requests.FlushPendingAsync(ct);
-                return await requests.GetMcpAsync(new RequestQuery { Range = period == "365d" ? "90d" : period, UserId = scope.UserId ?? "-", MaxGroups = 100 }, ct);
+                return await requests.GetMcpAsync(new RequestQuery { Range = range, From = from, To = to, UserId = scope.UserId ?? "-", MaxGroups = 100 }, ct);
             });
         });
         loading = false;
-    }
-
-    private async Task SetAsync(Action apply)
-    {
-        apply();
-        await LoadAsync();
     }
 
     private string CallerLabel(string key) =>

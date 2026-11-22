@@ -18,7 +18,7 @@ public static class UpdateEndpoints
     public static IEndpointRouteBuilder MapUpdateAdministration(this IEndpointRouteBuilder app)
     {
         var updates = app.MapGroup("/api/v1/admin/updates").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>()
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api")
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting("api")
             .WithTags("Administration").WithProblemResponses();
 
         updates.MapGet("", async (HttpContext http, UpdateService service) => Results.Ok(await service.GetStatusAsync(http.RequestAborted)))
