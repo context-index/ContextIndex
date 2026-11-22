@@ -1,5 +1,6 @@
 @inject IStringLocalizer<SharedResource> L
-@* Primary navigation: grouped sections, active item with aria-current="page", optional badges. *@
+@* Primary navigation: grouped sections (a section without visible entries is left out, heading included), active item with
+   aria-current="page", optional badges; entries outside the application open in a new tab. *@
 <div class="ci-sidenav @(Collapsed ? "ci-sidenav-collapsed" : "")">
     <div class="ci-sidenav-brand">
         @* Brand (docs/brand): mark and wordmark in the theme's brand colours; collapsed, the mark only (the link keeps its name). *@
@@ -27,15 +28,28 @@
                     {
                         var badge = Badges?.GetValueOrDefault(entry.Href);
                         <li>
-                            <NavLink href="@entry.Href" Match="@entry.Match" class="ci-nav-link" ActiveClass="ci-nav-active" title="@(Collapsed ? L[entry.LabelKey].Value : null)"
-                                     @onclick="() => OnNavigate.InvokeAsync()">
-                                <Icon Path="@entry.Icon" Size="17" Class="ci-nav-icon" />
-                                <span class="ci-nav-label">@L[entry.LabelKey]</span>
-                                @if (!string.IsNullOrEmpty(badge))
-                                {
-                                    <span class="ci-nav-badge">@badge</span>
-                                }
-                            </NavLink>
+                            @if (entry.NewTab)
+                            {
+                                @* A page outside the application (the API reference): a plain link to a new tab, never "active". *@
+                                <a href="@entry.Href" target="_blank" rel="noopener" class="ci-nav-link" data-testid="@($"nav-{entry.LabelKey}")"
+                                   title="@(Collapsed ? $"{L[entry.LabelKey]} {L["ChatOpensInNewTab"]}" : null)" @onclick="() => OnNavigate.InvokeAsync()">
+                                    <Icon Path="@entry.Icon" Size="17" Class="ci-nav-icon" />
+                                    <span class="ci-nav-label">@L[entry.LabelKey]</span><span class="ci-sr-only"> @L["ChatOpensInNewTab"]</span>
+                                    <Icon Path="@Icons.External" Size="13" Class="ci-nav-newtab" />
+                                </a>
+                            }
+                            else
+                            {
+                                <NavLink href="@entry.Href" Match="@entry.Match" class="ci-nav-link" ActiveClass="ci-nav-active" title="@(Collapsed ? L[entry.LabelKey].Value : null)"
+                                         @onclick="() => OnNavigate.InvokeAsync()">
+                                    <Icon Path="@entry.Icon" Size="17" Class="ci-nav-icon" />
+                                    <span class="ci-nav-label">@L[entry.LabelKey]</span>
+                                    @if (!string.IsNullOrEmpty(badge))
+                                    {
+                                        <span class="ci-nav-badge">@badge</span>
+                                    }
+                                </NavLink>
+                            }
                         </li>
                     }
                 </ul>

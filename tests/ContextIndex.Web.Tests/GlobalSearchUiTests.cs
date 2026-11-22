@@ -287,6 +287,23 @@ public sealed class GlobalSearchUiTests : IAsyncDisposable
     }
 
     [Fact]
+    public void Api_docs_is_found_under_developers_and_opens_with_a_full_page_load()
+    {
+        var cut = Render();
+        Input(cut).Focus();
+        Type(cut, "api docs");
+        var index = Options(cut).ToList().FindIndex(o => o.TextContent.Contains("API docs", StringComparison.Ordinal));
+        Assert.True(index >= 0, "API docs is not offered.");
+        Assert.Contains("Developers", Options(cut)[index].TextContent, StringComparison.Ordinal);
+        for (var i = 0; i <= index; i++) Key(cut, "ArrowDown");
+        Key(cut, "Enter");
+        var navigation = context.Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
+        // The API reference is not a page of the Blazor router: the browser loads it.
+        cut.WaitForAssertion(() => Assert.Equal("http://localhost/api/docs", navigation.Uri), Wait);
+        Assert.True(navigation.History.First().Options.ForceLoad);
+    }
+
+    [Fact]
     public void Readers_get_no_administrator_pages_settings_or_groups()
     {
         scope = new AccessScope { IsAuthenticated = true, UserId = "reader-1", DisplayName = "reader", ReadableProjects = new HashSet<string> { "shop" } };
