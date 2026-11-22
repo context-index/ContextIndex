@@ -80,6 +80,74 @@ public sealed class FileFilterTests
         Assert.True(filter.IsIncluded("src/Model.cs"));
     }
 
+    [Theory]
+    // Legacy NuGet packages folder (packages.config restore): <Id>.<Version>/ folders, at any depth.
+    [InlineData("packages/Newtonsoft.Json.13.0.1/lib/net45/readme.txt", false)]
+    [InlineData("packages/jQuery.3.7.1/Content/Scripts/jquery-3.7.1.js", false)]
+    [InlineData("packages/EntityFramework.6.4.4/build/EntityFramework.props", false)]
+    [InlineData("packages/Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1/tools/install.ps1", false)]
+    [InlineData("src/packages/NUnit.3.13.3/README.md", false)]
+    [InlineData("packages/Foo.1.0.0-beta1/content/App.config.transform.cs", false)]
+    // Monorepo workspaces (npm, pnpm, Yarn, Lerna, Turborepo, Melos) in packages/*: indexed.
+    [InlineData("packages/foo/src/index.ts", true)]
+    [InlineData("packages/ui-kit/lib/button.js", true)]
+    [InlineData("packages/core/package.json", true)]
+    [InlineData("packages/shop/lib/src/models/order.dart", true)]
+    [InlineData("packages/lodash.debounce/index.js", true)]
+    [InlineData("apps/web/packages/shared/core/util.ts", true)]
+    [InlineData("packages/README.md", true)]
+    public void Only_legacy_nuget_package_folders_are_excluded_under_packages(string path, bool included)
+    {
+        var filter = Filter(SourceKind.Mixed);
+        Assert.Equal(included, filter.IsIncluded(path));
+        // The packages folder itself is never excluded (its scan is not skipped); a NuGet package folder is, as a whole.
+        var start = path.IndexOf("packages/", StringComparison.Ordinal) + "packages/".Length;
+        Assert.False(filter.IsDirectoryExcluded(path[..(start - 1)]));
+        var child = path.IndexOf('/', start);
+        if (child > 0) Assert.Equal(!included, filter.IsDirectoryExcluded(path[..child]));
+        // The chat's file count on disk treats the same folders as dependency folders.
+        if (child > 0)
+            Assert.Equal(!included, ContextIndex.Modules.Chat.Tools.ProjectKnowledgeTools.IsNuGetPackageFolder(Path.Combine("/repo", path[..(start - 1)]), path[start..child]));
+    }
+
+    [Fact]
+    public void A_stored_default_exclusion_list_is_narrowed_once_and_a_customized_one_is_kept()
+    {
+        var current = new SystemSettings().GlobalExcludePatterns;
+        Assert.Contains(SystemSettings.NuGetPackageFoldersPattern, current);
+        Assert.DoesNotContain(SystemSettings.LegacyPackagesPattern, current);
+        var previousDefault = current.Select(p => p == SystemSettings.NuGetPackageFoldersPattern ? SystemSettings.LegacyPackagesPattern : p).ToList();
+
+        // Revision 2 with the default list (another order, a repeated entry): narrowed at the same place.
+        var shuffled = previousDefault.AsEnumerable().Reverse().Append("bin/").ToList();
+        var upgraded = new SystemSettings { DefaultsRevision = 2, GlobalExcludePatterns = [.. shuffled] }.UpgradeDefaults();
+        Assert.Equal(SystemSettings.CurrentDefaultsRevision, upgraded.DefaultsRevision);
+        Assert.DoesNotContain(SystemSettings.LegacyPackagesPattern, upgraded.GlobalExcludePatterns);
+        Assert.Equal(shuffled.IndexOf(SystemSettings.LegacyPackagesPattern), upgraded.GlobalExcludePatterns.IndexOf(SystemSettings.NuGetPackageFoldersPattern));
+        Assert.Equal(shuffled.Count, upgraded.GlobalExcludePatterns.Count);
+
+        // Revision 0 with the oldest defaults: revision 1 adds the language patterns, then revision 3 narrows the list.
+        var oldest = previousDefault.Take(previousDefault.IndexOf("__pycache__/")).ToList();
+        Assert.DoesNotContain(SystemSettings.LegacyPackagesPattern,
+            new SystemSettings { DefaultsRevision = 0, GlobalExcludePatterns = oldest }.UpgradeDefaults().GlobalExcludePatterns);
+
+        // Customized lists stay as they are: an added pattern, a removed default, a changed one.
+        foreach (var custom in new[]
+                 {
+                     previousDefault.Append("generated/").ToList(),
+                     previousDefault.Where(p => p != "vendor/").ToList(),
+                     previousDefault.Select(p => p == "dist/" ? "dist/**" : p).ToList(),
+                 })
+        {
+            var kept = new SystemSettings { DefaultsRevision = 2, GlobalExcludePatterns = [.. custom] }.UpgradeDefaults();
+            Assert.Equal(custom, kept.GlobalExcludePatterns);
+        }
+
+        // Saved by this version (revision 3): never changed again, even when the administrator brought "packages/" back.
+        var saved = new SystemSettings { DefaultsRevision = 3, GlobalExcludePatterns = [.. previousDefault] }.UpgradeDefaults();
+        Assert.Equal(previousDefault, saved.GlobalExcludePatterns);
+    }
+
     [Fact]
     public void Folder_extensions_override_defaults_and_are_normalized()
     {

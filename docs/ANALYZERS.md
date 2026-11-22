@@ -119,9 +119,10 @@ configuration that can hold feed credentials (`nuget.config`, `.npmrc`, `.yarnrc
 Maven `settings-security.xml` and `.m2/`) is never indexed (see *Secrets*). The manifests themselves are indexed as configuration
 files (key-path chunks; XML files by element) and can be searched like other files; the chat redacts secret-like values in them.
 
-**Limits.** Monorepo members below an excluded folder are not seen: the default exclusions contain `packages/` (the legacy NuGet
-folder), which also hides npm/pnpm/Melos `packages/*` members; remove it under *Settings → Exclusion patterns* for such repositories,
-or give the folder its own exclusion list. Gradle logic beyond the recognized patterns (version catalogs, convention plugins, `buildSrc`),
+**Limits.** Monorepo members below an excluded folder are not seen. Workspaces in `packages/*` (npm, pnpm, Yarn, Lerna, Turborepo,
+Melos) are indexed: the default exclusion `**/packages/*.[0-9]*.[0-9]*/` only hides the package folders of the legacy NuGet
+`packages/` folder (`packages/Newtonsoft.Json.13.0.1/`, named `<Id>.<Version>`); a NuGet folder restored with `-ExcludeVersion`
+(`packages/Newtonsoft.Json/`) needs an exclusion of its own. Gradle logic beyond the recognized patterns (version catalogs, convention plugins, `buildSrc`),
 MSBuild conditions, imports other than `Directory.*.props`, and entry points that only the code shows (a Rust `src/main.rs`, a Go
 `package main`) are not covered; `get_project_structure` adds *inferred* entry points from `main` functions and `Program` classes inside a
 sub-project.

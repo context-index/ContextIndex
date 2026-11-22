@@ -60,10 +60,13 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
     private const int MaxDocumentsScanned = 200_000;
     private static readonly TimeSpan DiskTimeLimit = TimeSpan.FromSeconds(4);
 
-    /// <summary>Folders whose files are counted separately ("build or dependency folders").</summary>
+    /// <summary>
+    /// Folders whose files are counted separately ("build or dependency folders"); also the package folders of a legacy NuGet
+    /// <c>packages/</c> folder (<see cref="IsNuGetPackageFolder"/>), but not monorepo workspaces in <c>packages/*</c>.
+    /// </summary>
     public static readonly IReadOnlySet<string> GeneratedFolders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "bin", "obj", "node_modules", ".vs", ".idea", "packages", "dist", "build", ".dart_tool", ".gradle", "target", "__pycache__", ".venv", "venv",
+        "bin", "obj", "node_modules", ".vs", ".idea", "dist", "build", ".dart_tool", ".gradle", "target", "__pycache__", ".venv", "venv",
     };
 
     /// <summary>Names of files that are never read from disk (secrets and keys), whatever their content.</summary>
@@ -297,7 +300,7 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
                         if (entry is DirectoryInfo sub)
                         {
                             if (string.Equals(sub.Name, ".git", StringComparison.OrdinalIgnoreCase)) continue;
-                            pending.Push((sub.FullName, inGenerated || GeneratedFolders.Contains(sub.Name)));
+                            pending.Push((sub.FullName, inGenerated || GeneratedFolders.Contains(sub.Name) || IsNuGetPackageFolder(directory, sub.Name)));
                             continue;
                         }
                         var file = (FileInfo)entry;
@@ -691,6 +694,13 @@ public sealed partial class ProjectKnowledgeTools(IProjectsDb projectsDb, IKnowl
     [GeneratedRegex(@"^(?:\.env(?:\..*)?|.*\.(?:pem|key|pfx|p12|jks|keystore|kdbx|ppk|asc|gpg|crt|cer|der)|id_(?:rsa|dsa|ecdsa|ed25519)(?:\.pub)?|\.npmrc|\.pypirc|\.netrc|_netrc|\.git-credentials|credentials(?:\.json)?|secrets?\.(?:json|ya?ml|xml)|.*\.secrets?\.(?:json|ya?ml))$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SecretFileNamePattern();
+
+    /// <summary>A child of a <c>packages</c> folder named <c>&lt;Id&gt;.&lt;Version&gt;</c> (the default exclusion <c>**/packages/*.[0-9]*.[0-9]*/</c>).</summary>
+    internal static bool IsNuGetPackageFolder(string parent, string name) =>
+        string.Equals(Path.GetFileName(parent), "packages", StringComparison.OrdinalIgnoreCase) && NuGetPackageFolderPattern().IsMatch(name);
+
+    [GeneratedRegex(@"\.[0-9].*\.[0-9]", RegexOptions.CultureInvariant)]
+    private static partial Regex NuGetPackageFolderPattern();
 
     [GeneratedRegex(@"^[a-z][a-z0-9_]{1,40}$", RegexOptions.CultureInvariant)]
     private static partial Regex KindIdentifier();
