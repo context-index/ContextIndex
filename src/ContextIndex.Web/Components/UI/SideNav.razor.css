@@ -5,10 +5,17 @@
 .ci-sidenav-logo:hover { text-decoration: none; color: var(--ci-text-strong); }
 .ci-sidenav-brand-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ci-sidenav-instance { font-size: 11px; color: var(--ci-text-muted); }
-.ci-sidenav-nav { display: flex; flex-direction: column; gap: 6px; }
+.ci-sidenav-nav { display: flex; flex-direction: column; gap: 10px; }
 .ci-sidenav-section ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.ci-sidenav-heading { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ci-text-dim); padding: 10px 10px 6px; font-weight: 500; }
+/* Sections are told apart by a hairline above every section but the first and a heading in the accent text colour
+   (--ci-accent-text meets WCAG AA for small text on the sidebar in both themes); the links stay calm. */
+.ci-sidenav-section + .ci-sidenav-section { border-top: 1px solid var(--ci-border); padding-top: 6px; }
+.ci-sidenav-heading { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ci-accent-text); padding: 10px 10px 6px; font-weight: 600; }
+/* Arabic has no capitals and no letter spacing (css/rtl.css): one pixel more keeps the heading legible. */
+[dir="rtl"] .ci-sidenav-heading { font-size: 12px; }
 .ci-sidenav ::deep .ci-nav-link {
+    /* Containing block of the visually hidden texts (new-tab note, labels when collapsed): they stay inside the scrolling sidebar. */
+    position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -29,6 +36,8 @@
 }
 .ci-sidenav ::deep .ci-nav-active .ci-nav-icon { color: var(--ci-accent-text); }
 .ci-sidenav ::deep .ci-nav-label { flex: 1; min-width: 0; }
+/* Entries that open in a new tab (the API reference) end with the "external" mark. */
+.ci-sidenav ::deep .ci-nav-newtab { flex: none; color: var(--ci-text-dim); }
 .ci-sidenav ::deep .ci-nav-badge {
     font-size: 11px;
     padding: 1px 7px;
@@ -48,7 +57,11 @@
 .ci-sidenav-collapsed .ci-sidenav-brand-text,
 .ci-sidenav-collapsed .ci-sidenav-switcher,
 .ci-sidenav-collapsed .ci-sidenav-footer { display: none; }
+.ci-sidenav-collapsed .ci-sidenav-nav { gap: 6px; }
+/* Collapsed, the heading itself is the divider (a 1 px line); the section draws none. */
+.ci-sidenav-collapsed .ci-sidenav-section + .ci-sidenav-section { border-top: 0; padding-top: 0; }
 .ci-sidenav-collapsed .ci-sidenav-heading { height: 1px; padding: 0; margin: 8px 6px; overflow: hidden; color: transparent; background: var(--ci-border); }
+.ci-sidenav-collapsed ::deep .ci-nav-newtab { display: none; }
 .ci-sidenav-collapsed ::deep .ci-nav-link { justify-content: center; padding: 7px; }
 .ci-sidenav-collapsed ::deep .ci-nav-label,
 .ci-sidenav-collapsed ::deep .ci-nav-badge {
@@ -65,7 +78,10 @@
     .ci-sidenav-collapsed .ci-sidenav-brand-text { display: flex; }
     .ci-sidenav-collapsed .ci-sidenav-brand { padding: 2px 5px; }
     .ci-sidenav-collapsed .ci-sidenav-logo { justify-content: flex-start; }
-    .ci-sidenav-collapsed .ci-sidenav-heading { height: auto; padding: 10px 10px 6px; margin: 0; color: var(--ci-text-dim); background: transparent; }
+    .ci-sidenav-collapsed .ci-sidenav-nav { gap: 10px; }
+    .ci-sidenav-collapsed .ci-sidenav-section + .ci-sidenav-section { border-top: 1px solid var(--ci-border); padding-top: 6px; }
+    .ci-sidenav-collapsed .ci-sidenav-heading { height: auto; padding: 10px 10px 6px; margin: 0; color: var(--ci-accent-text); background: transparent; }
+    .ci-sidenav-collapsed ::deep .ci-nav-newtab { display: revert; }
     .ci-sidenav-collapsed ::deep .ci-nav-link { justify-content: flex-start; padding: 7px 10px; }
     .ci-sidenav-collapsed ::deep .ci-nav-label, .ci-sidenav-collapsed ::deep .ci-nav-badge { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
 }
