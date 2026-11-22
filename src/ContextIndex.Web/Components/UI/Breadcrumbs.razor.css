@@ -1,7 +1,11 @@
+/* One line: the segments before the current page shrink first (to a few letters and an ellipsis), then the current page; each
+   segment shows its full text as a tooltip (title). */
 .ci-breadcrumbs { min-width: 0; }
-.ci-breadcrumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--ci-text-md); color: var(--ci-text-muted); }
-.ci-breadcrumbs li { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.ci-breadcrumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; font-size: var(--ci-text-md); color: var(--ci-text-muted); }
+.ci-breadcrumbs li { display: inline-flex; align-items: center; gap: 8px; flex: 0 1000 auto; min-width: 3.5em; }
+.ci-breadcrumbs li.ci-crumb-last { flex: 0 1 auto; min-width: 0; }
+.ci-crumb-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ci-breadcrumbs a { color: var(--ci-text-muted); }
 .ci-breadcrumbs a:hover { color: var(--ci-text-strong); }
-.ci-crumb-current { color: var(--ci-text-strong); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40ch; }
-.ci-crumb-sep { color: var(--ci-text-dim); }
+.ci-crumb-current { color: var(--ci-text-strong); font-weight: 500; max-width: 40ch; }
+.ci-crumb-sep { flex: none; color: var(--ci-text-dim); }
