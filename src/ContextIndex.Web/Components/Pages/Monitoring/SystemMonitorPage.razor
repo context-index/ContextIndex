@@ -207,7 +207,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        culture = (System.Globalization.CultureInfo.CurrentCulture, System.Globalization.CultureInfo.CurrentUICulture);
         Shell.SetCrumbs(null);
         await LoadAsync();
         var wanted = FromUrl();
@@ -252,29 +251,12 @@
     }
 
     /// <summary>
-    /// The sampler raises the event on its own thread, whose culture would flow into the render: the circuit's UI language is
-    /// restored before rendering (otherwise a pushed sample would render the page in the server's language).
+    /// The sampler raises the event on its own thread; InvokeAsync (CultureAwareComponentBase) renders the sample with the circuit's
+    /// cultures (otherwise a pushed sample would render the page in the server's language and time format).
     /// </summary>
-    private void OnSampled(ResourceSnapshot sample) => _ = InvokeAsync(() =>
-    {
-        RestoreCulture();
-        return ApplySampleAsync(sample);
-    });
+    private void OnSampled(ResourceSnapshot sample) => _ = InvokeAsync(() => ApplySampleAsync(sample));
 
-    private void OnVisibilityChanged() => _ = InvokeAsync(() =>
-    {
-        RestoreCulture();
-        StateHasChanged();
-    });
-
-    private (System.Globalization.CultureInfo Culture, System.Globalization.CultureInfo UiCulture) culture;
-
-    private void RestoreCulture()
-    {
-        if (culture.Culture is null) return;
-        System.Globalization.CultureInfo.CurrentCulture = culture.Culture;
-        System.Globalization.CultureInfo.CurrentUICulture = culture.UiCulture;
-    }
+    private void OnVisibilityChanged() => _ = InvokeAsync(StateHasChanged);
 
     /// <summary>A pushed sample: buffered always (so resuming shows the full window), rendered while live, unpaused and visible.</summary>
     private async Task ApplySampleAsync(ResourceSnapshot sample)
