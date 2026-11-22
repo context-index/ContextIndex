@@ -8,7 +8,7 @@
     <Description>ContextIndex plugin package signing and license helpers: publisher keys (ECDSA P-256/P-384), signed plugin packages (.cipkg), signed license files bound to a ContextIndex installation, and clock-rollback detection. Built-in .NET cryptography only, no other dependencies.</Description>
     <IsPackable>true</IsPackable>
     <PackageId>ContextIndex.Plugins.Licensing</PackageId>
-    <Authors>ContextIndex contributors</Authors>
+    <Authors>Husam Ebish</Authors>
     <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <!-- Brand app icon (docs/brand). -->
@@ -20,6 +20,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE.md" Pack="true" PackagePath="\" Visible="false" />
     <None Include="..\..\docs\brand\contextindex-icon-128.png" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
   <ItemGroup>
