@@ -130,6 +130,18 @@ public static class ApiRequestExamples
             new("saved", "Test the saved profile (read-only checks)", new DatabaseConnectorTestRequest()),
             new("probe", "Also create and drop a temporary database", new DatabaseConnectorTestRequest { AllowProvisioningProbe = true }),
         ],
+        [typeof(Infrastructure.Persistence.ManagementDatabaseRequest)] =
+        [
+            new("saved", "PostgreSQL through the saved connection", new Infrastructure.Persistence.ManagementDatabaseRequest
+            {
+                Provider = "postgresql", UseSavedConnection = true, DatabaseName = "contextindex",
+            }),
+            new("manual", "PostgreSQL with a connection string", new Infrastructure.Persistence.ManagementDatabaseRequest
+            {
+                Provider = "postgresql", ConnectionString = "Host=db.example.internal;Database=contextindex;Username=ci_owner;Password=change-me",
+            }),
+            new("sqlite", "The SQLite file in the data directory", new Infrastructure.Persistence.ManagementDatabaseRequest { Provider = "sqlite" }),
+        ],
         [typeof(ProjectStorageDefaults)] =
         [
             new("sqlite", "New projects use SQLite", new ProjectStorageDefaults { DefaultProvider = ProjectStorageProviders.Sqlite }),

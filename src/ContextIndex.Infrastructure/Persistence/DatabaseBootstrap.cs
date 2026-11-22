@@ -24,6 +24,13 @@ public interface IDatabaseProviderModule
     Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, CancellationToken cancellationToken);
 
     /// <summary>
+    /// The database creation privileges of the connection string's role (PostgreSQL: <c>rolcreatedb</c> and <c>rolsuper</c> of
+    /// <c>pg_roles</c>, read-only), or null when the provider has no such privilege (SQLite) or the server cannot be reached.
+    /// </summary>
+    Task<DatabaseRolePrivileges?> GetRolePrivilegesAsync(string connectionString, CancellationToken cancellationToken) =>
+        Task.FromResult<DatabaseRolePrivileges?>(null);
+
+    /// <summary>
     /// Serializes schema changes of the management database across processes and machines (SQLite: an exclusive lock file
     /// next to the database file; PostgreSQL: a session advisory lock). Throws <see cref="TimeoutException"/> after
     /// <paramref name="timeout"/>. Disposing releases the lock; the operating system / server releases it when the process dies.
@@ -51,6 +58,13 @@ public interface IDatabaseProviderModule
     /// Returns true when a stale lock was removed.
     /// </summary>
     Task<bool> ClearStaleMigrationLockAsync(string connectionString, CancellationToken cancellationToken) => Task.FromResult(false);
+}
+
+/// <summary>Database creation privileges of a database role.</summary>
+public sealed record DatabaseRolePrivileges(string Role, bool CreateDatabase, bool Superuser)
+{
+    /// <summary>The role may create databases (each project can get its own PostgreSQL database).</summary>
+    public bool CanCreateDatabases => CreateDatabase || Superuser;
 }
 
 public sealed record EffectiveDatabase(DatabaseProvider Provider, string ConnectionString, string Source, bool LockedByConfiguration);

@@ -25,6 +25,12 @@ public static class NotificationKinds
     public const string RateLimited = "usage.rate_limited";
     /// <summary>A SQLite project grew past the size where PostgreSQL + pgvector is recommended (administrators only).</summary>
     public const string LargeSqliteProject = "storage.large_sqlite";
+    /// <summary>
+    /// The recurring check of the saved PostgreSQL connection failed: it can no longer provision project databases (CREATEDB
+    /// revoked, password changed, server unreachable, pgvector missing, runtime role rejected). One open notification, resolved
+    /// when a check passes again.
+    /// </summary>
+    public const string DatabaseConnectorCheckFailed = "storage.connector_check_failed";
 
     /// <summary>Project notifications that only administrators see (they concern server configuration, not the project's content).</summary>
     public static readonly IReadOnlySet<string> AdministratorOnly = new HashSet<string>(StringComparer.Ordinal) { LargeSqliteProject };
@@ -120,6 +126,7 @@ public sealed class NotificationService(IMonitoringDb db, NotificationCenter cen
         NotificationKinds.McpAuthFailures => "/monitoring/mcp",
         NotificationKinds.EmbeddingUnavailable => "/monitoring/models",
         NotificationKinds.DatabaseUnreachable => "/operations",
+        NotificationKinds.DatabaseConnectorCheckFailed => "/admin/database-connections",
         _ => null,
     };
 

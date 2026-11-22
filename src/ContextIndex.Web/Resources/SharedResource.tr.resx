@@ -176,7 +176,7 @@
   <data name="DefaultCodeExtensions" xml:space="preserve"><value>Kod dosya türleri (varsayılanlar)</value></data>
   <data name="Day" xml:space="preserve"><value>Gün</value></data>
   <data name="DatabaseSwitchIsMigration" xml:space="preserve"><value>Geçiş bir taşımadır, çalışırken değiştirme değildir</value></data>
-  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>Veritabanı {0} olarak değiştirilsin mi? Yeniden başlatmanın ardından ContextIndex yeni veritabanında boş bir dizinle başlar ve her proje yeniden dizinlenir. Dizinlenmiş veriler taşınmaz.</value></data>
+  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>Yönetim veritabanı {0} olarak değiştirilsin mi? Yeniden başlatmadan sonra ContextIndex boş bir yönetim veritabanıyla başlar: kullanıcılar, ayarlar, API anahtarları, projeler ve geçmiş taşınmaz.</value></data>
   <data name="CyclesCollapsed" xml:space="preserve"><value>{0} döngü daraltıldı</value></data>
   <data name="CreateOnly" xml:space="preserve"><value>Proje oluştur</value></data>
   <data name="CreateAndIndex" xml:space="preserve"><value>Oluştur ve dizinlemeyi başlat</value></data>
@@ -563,7 +563,7 @@
   <data name="DatabaseProvider" xml:space="preserve"><value>Veritabanı sağlayıcısı</value></data>
   <data name="DatabaseSelectionSaved" xml:space="preserve"><value>Seçim kaydedildi. ContextIndex'i yeniden başlatın, ardından tüm projeleri yeniden dizinleyin – mevcut veriler taşınmaz.</value></data>
   <data name="DatabaseSubtitle" xml:space="preserve"><value>ContextIndex'in dizinini, kullanıcılarını ve ayarlarını nerede saklayacağını seçin.</value></data>
-  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>Veritabanı değişikliği yeniden başlatmadan sonra geçerli olur. Veriler otomatik olarak TAŞINMAZ: kullanıcılar, ayarlar ve dizin yeniden oluşturulmalıdır (tüm projeleri yeniden dizinleyin).</value></data>
+  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>ContextIndex'i kurarken dikkatli seçin. Yönetim veritabanını sonradan değiştirmek kullanıcıları, ayarları, API anahtarlarını, projeleri, geçmişi veya diğer yönetim verilerini taşımaz: yeni veritabanı boş başlar ve değişiklik yeniden başlatmadan sonra geçerli olur.</value></data>
   <data name="Default" xml:space="preserve"><value>Varsayılan</value></data>
   <data name="DefaultIndexingMode" xml:space="preserve"><value>Varsayılan dizinleme modu</value></data>
   <data name="DefaultPageSize" xml:space="preserve"><value>Varsayılan sayfa boyutu</value></data>
@@ -4559,4 +4559,45 @@
   <data name="DbPoolShared" xml:space="preserve"><value>Paylaşılan bilgi tabloları</value></data>
   <data name="DbPoolProjects" xml:space="preserve"><value>Proje veritabanları</value></data>
   <data name="DbPoolSchemaOwner" xml:space="preserve"><value>Şema sahibi (yalnızca DDL)</value></data>
+  <data name="DatabaseSwitchProjectsHint" xml:space="preserve"><value>Proje bilgi veritabanları ayrıdır: her proje daha sonra proje sayfasındaki Veritabanını değiştir ile SQLite ve PostgreSQL arasında taşınabilir.</value></data>
+  <data name="DbCreateDbRequiredHint" xml:space="preserve"><value>PostgreSQL rolünün CREATEDB yetkisi olmalıdır: her proje kendi veritabanını alabilir. Bağlantıyı test et bunu denetler; yetki olmadan kaydetme reddedilir.</value></data>
+  <data name="DbMigrateData" xml:space="preserve"><value>Mevcut verileri {0} veritabanından {1} veritabanına taşı</value></data>
+  <data name="FeatureNotAvailable" xml:space="preserve"><value>Bu özellik şu anda kullanılamıyor.</value></data>
+  <data name="ConnectorCreateDbRequired" xml:space="preserve"><value>PostgreSQL henüz yeni projeler için kullanılamaz: her proje kendi veritabanını alabildiğinden hazırlama kullanıcısının CREATEDB yetkisi olmalıdır. Yetkiyi verin (CREATEDB denetimine bakın) ve yeniden test edin.</value></data>
+  <data name="ConnectorLastCheck" xml:space="preserve"><value>Son denetim {0} ({1}): {2}.</value></data>
+  <data name="ConnectorLastCheckPassed" xml:space="preserve"><value>proje veritabanlarını hazırlamaya hazır</value></data>
+  <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>hazır değil (denetimlere bakın)</value></data>
+  <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Her {0} dakikada bir otomatik denetlenir; bir denetim başarısız olursa yöneticilere bildirim gönderilir.</value></data>
+  <data name="ConnectorCheckScheduleOff" xml:space="preserve"><value>Otomatik denetimler kapalı (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</value></data>
+  <data name="ConnectorTriggerScheduled" xml:space="preserve"><value>otomatik</value></data>
+  <data name="ConnectorTriggerSave" xml:space="preserve"><value>kaydederken</value></data>
+  <data name="ConnectorTriggerManual" xml:space="preserve"><value>elle test</value></data>
+  <data name="NotifyConnectorCheckFailed" xml:space="preserve"><value>PostgreSQL bağlantı denetimi başarısız</value></data>
+  <data name="NtfType_storage_connector_check_failed" xml:space="preserve"><value>PostgreSQL bağlantı denetimi başarısız</value></data>
+  <data name="NtfTitle_storage_connector_check_failed" xml:space="preserve"><value>PostgreSQL bağlantı denetimi başarısız ({0})</value></data>
+  <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} Bu düzeltilene kadar yeni PostgreSQL proje veritabanları oluşturulamaz (Yönetim → Veritabanı bağlantıları).</value></data>
+  <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · Veritabanı</value></data>
+  <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · Yönetici</value></data>
+  <data name="SetupDatabaseCurrent" xml:space="preserve"><value>Kullanıcılar, ayarlar ve projeler {0} içinde saklanır.</value></data>
+  <data name="SetupDatabaseNote" xml:space="preserve"><value>SQLite varsayılandır ve tek bir makine için önerilir; giriş gerektirmez. Şimdi seçin: yönetim veritabanını sonradan değiştirmek boş bir veritabanıyla başlar.</value></data>
+  <data name="SetupDatabaseConfigured" xml:space="preserve"><value>Veritabanı yapılandırmayla belirlenmiştir (appsettings veya ortam değişkenleri): {0}.</value></data>
+  <data name="SetupUsePostgres" xml:space="preserve"><value>Bunun yerine PostgreSQL kullan</value></data>
+  <data name="SetupUseSqlite" xml:space="preserve"><value>SQLite kullan (varsayılan)</value></data>
+  <data name="SetupBackToSqlite" xml:space="preserve"><value>SQLite'a dön</value></data>
+  <data name="SetupPostgresHint" xml:space="preserve"><value>Bir sunucuda pgvector ile PostgreSQL. Her proje kendi veritabanını alabileceğinden kullanıcının CREATEDB yetkisi olmalıdır. Yalnızca tüm denetimler geçerse devam edebilirsiniz; bağlantı Veritabanı bağlantıları altında da kaydedilir.</value></data>
+  <data name="SetupPasswordAgain" xml:space="preserve"><value>Parolayı yeniden girin: tarayıcıya asla geri gönderilmez.</value></data>
+  <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Test et ve PostgreSQL kullan</value></data>
+  <data name="SetupPostgresRefused" xml:space="preserve"><value>PostgreSQL seçilmedi: önce aşağıdaki tüm denetimlerin geçmesi gerekir (başarısız veya izin verilmedi olarak işaretlenenleri düzeltin).</value></data>
+  <data name="SetupRestartingTitle" xml:space="preserve"><value>Yeni veritabanıyla yeniden başlatılıyor</value></data>
+  <data name="SetupRestarting" xml:space="preserve"><value>ContextIndex yeniden başlıyor ve yönetim veritabanını oluşturuyor. Hazır olur olmaz bu sayfa yönetici hesabıyla devam eder.</value></data>
+  <data name="SetupRestartingContinue" xml:space="preserve"><value>Devam</value></data>
+  <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>'{0}' veritabanı oluşturamaz. Her proje kendi PostgreSQL veritabanını alabildiğinden bu rolün CREATEDB yetkisi olmalıdır. Şununla verin: ALTER ROLE {1} CREATEDB;</value></data>
+  <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>'{0}' proje veritabanlarının gerektirdiği gibi veritabanı oluşturabilir (CREATEDB).</value></data>
+  <data name="Svc_ConnectorNotSaved" xml:space="preserve"><value>PostgreSQL bağlantısı kaydedilmedi. {0}</value></data>
+  <data name="Svc_StorageDefaultPostgresRefused" xml:space="preserve"><value>PostgreSQL yeni projeler için varsayılan olamaz. {0}</value></data>
+  <data name="Svc_ManagementDatabaseNotSaved" xml:space="preserve"><value>Yönetim veritabanı değiştirilmedi. {0}</value></data>
+  <data name="Svc_ManagementDatabaseLocked" xml:space="preserve"><value>Yönetim veritabanı yapılandırmayla belirlenmiştir (appsettings veya ortam değişkenleri) ve burada değiştirilemez.</value></data>
+  <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Bilinmeyen veritabanı sağlayıcısı '{0}'. sqlite veya postgresql kullanın.</value></data>
+  <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Bir bağlantı dizesi girin veya kayıtlı PostgreSQL bağlantısını bir veritabanı adıyla kullanın.</value></data>
+  <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>Kayıtlı bağlantı yalnızca PostgreSQL için kullanılabilir.</value></data>
 </root>

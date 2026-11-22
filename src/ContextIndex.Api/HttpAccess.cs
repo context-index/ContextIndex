@@ -70,6 +70,16 @@ public sealed class DomainExceptionFilter : IEndpointFilter
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict, title: "Ambiguous entity",
                 extensions: new Dictionary<string, object?> { ["candidates"] = ex.Candidates });
         }
+        catch (Infrastructure.Storage.CreateDatabasePrivilegeMissingException ex)
+        {
+            // A PostgreSQL role without CREATEDB: never saved for first use, never the default, never the management database.
+            return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict, title: "Database creation privilege missing",
+                extensions: new Dictionary<string, object?>
+                {
+                    ["code"] = "create-database-privilege-missing", ["role"] = ex.Role, ["fix"] = ex.Fix,
+                    ["reasons"] = ex.Report?.BlockingProblems() ?? [ex.Message],
+                });
+        }
         catch (Core.Storage.StorageProvisioningUnavailableException ex)
         {
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict, title: "Project database unavailable",

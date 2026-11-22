@@ -1,14 +1,12 @@
 @page "/admin/database"
 @attribute [Authorize(Policy = Policies.Administrator)]
 @inherits AppComponentBase
-@using ContextIndex.Core.Auditing
 @using ContextIndex.Infrastructure.Configuration
 @using ContextIndex.Infrastructure.Persistence
 @using ContextIndex.Infrastructure.Storage
 @inject EffectiveDatabase Database
 @inject IReadOnlyList<IDatabaseProviderModule> Providers
 @inject DataPaths Paths
-@inject ContextIndexOptions Options
 
 <PageTitle>@L["Database"] · ContextIndex</PageTitle>
 
@@ -17,16 +15,24 @@
 
     <div class="ci-page-grid ci-page-grid-wide-aside">
         <Section Title="@L["ChangeDatabase"]" data-testid="change-database">
-            <Callout Tone="Tone.Warning" Title="@L["DatabaseSwitchIsMigration"]">@L["DatabaseSwitchWarning"]</Callout>
+            <Callout Tone="Tone.Warning" Title="@L["DatabaseSwitchIsMigration"]" data-testid="management-database-warning">
+                <p>@L["DatabaseSwitchWarning"]</p>
+                <p>@L["DatabaseSwitchProjectsHint"]</p>
+            </Callout>
             @if (Database.LockedByConfiguration)
             {
                 <Callout Tone="Tone.Info" Dense="true">@L["DatabaseLocked"]</Callout>
             }
             <RadioCards TValue="DatabaseProvider" Label="@L["Provider"]" Options="ProviderOptions" Value="provider" ValueChanged="ProviderChanged" Columns="true"
                         Disabled="Database.LockedByConfiguration" />
+            <ManagementMigrationOption Current="Database.Provider" Selected="provider" />
             @if (Providers.All(p => p.Provider != DatabaseProvider.PostgreSql))
             {
                 <p class="ci-help">@L["PostgresNotAvailable"]</p>
+            }
+            @if (provider == DatabaseProvider.PostgreSql)
+            {
+                <p class="ci-help" data-testid="createdb-hint">@L["DbCreateDbRequiredHint"]</p>
             }
             @if (provider == DatabaseProvider.PostgreSql && connectorSupported)
             {
@@ -68,7 +74,17 @@
             </div>
             @if (testResult is { } result)
             {
-                <Callout Tone="@(result.Success ? Tone.Success : Tone.Error)" Dense="true" Live="true">@result.Message</Callout>
+                <Callout Tone="@(result.Success ? Tone.Success : Tone.Error)" Dense="true" Live="true" data-testid="database-test-result">
+                    <p>@L.Localize(result.Message)</p>
+                    @if (result.Privilege is { } privilege)
+                    {
+                        <p data-testid="database-privilege">@L.Localize(privilege)</p>
+                    }
+                </Callout>
+            }
+            @if (refusal is not null)
+            {
+                <Callout Tone="Tone.Error" Dense="true" Live="true" data-testid="database-save-refused">@L.Localize(refusal)</Callout>
             }
             @if (saved)
             {
@@ -97,7 +113,8 @@
     private bool testing;
     private bool saving;
     private bool saved;
-    private (bool Success, string Message)? testResult;
+    private ManagementDatabaseTestResult? testResult;
+    private string? refusal;
     private DatabaseSelection? pending;
     private const string SourceSaved = "saved";
     private const string SourceManual = "manual";
@@ -147,6 +164,7 @@
     {
         provider = value;
         testResult = null;
+        refusal = null;
         saved = false;
     }
 
@@ -154,14 +172,13 @@
     {
         source = value ?? SourceManual;
         testResult = null;
+        refusal = null;
         saved = false;
     }
 
     private IReadOnlyList<UiOption<DatabaseProvider>> ProviderOptions =>
         Providers.Select(p => new UiOption<DatabaseProvider>(p.Provider, p.DisplayName,
             p.Provider == DatabaseProvider.Sqlite ? L["SqliteProviderHint"] : L["PostgresProviderHint"], Icons.Database)).ToList();
-
-    private IDatabaseProviderModule? Module => Providers.FirstOrDefault(p => p.Provider == provider);
 
     private string ProviderName(DatabaseProvider value) => Providers.FirstOrDefault(p => p.Provider == value)?.DisplayName ?? value.ToString();
 
@@ -172,62 +189,49 @@
         _ => L["SourceDefault"],
     };
 
-    private string? EffectiveConnectionString() =>
-        string.IsNullOrWhiteSpace(connectionString) ? Module?.DefaultConnectionString(Paths) : connectionString.Trim();
+    /// <summary>The selection as the service takes it; the saved connection's string is built on the server and never rendered.</summary>
+    private ManagementDatabaseRequest Request() => new()
+    {
+        Provider = ManagementDatabaseService.ProviderId(provider), UseSavedConnection = UsesSavedConnection, DatabaseName = databaseName?.Trim(),
+        ConnectionString = UsesSavedConnection || string.IsNullOrWhiteSpace(connectionString) ? null : connectionString.Trim(),
+    };
 
     private async Task TestAsync()
     {
-        var module = Module;
-        if (module is null) return;
-        var useSaved = UsesSavedConnection;
-        var cs = useSaved ? null : EffectiveConnectionString();
-        if (!useSaved && string.IsNullOrWhiteSpace(cs))
+        if (!UsesSavedConnection && provider != DatabaseProvider.Sqlite && string.IsNullOrWhiteSpace(connectionString))
         {
-            testResult = (false, L["ConnectionStringRequired"]);
+            testResult = new ManagementDatabaseTestResult(false, L["ConnectionStringRequired"], null, null);
             return;
         }
         testing = true;
         testResult = null;
-        var name = databaseName;
-        await TryAsync(async () =>
-        {
-            var scope = await RequireAdministratorAsync();
-            // The saved connection's string (with the stored password) is built on the server and never rendered.
-            if (useSaved)
-            {
-                await using var services = ScopeFactory.CreateAsyncScope();
-                cs = await services.ServiceProvider.Get<DatabaseConnectorService>().ManagementConnectionStringAsync(scope, ConnectorTypes.PostgreSql, name, Aborted);
-            }
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Aborted);
-            timeout.CancelAfter(TimeSpan.FromSeconds(30));
-            testResult = await module.TestConnectionAsync(cs!, timeout.Token);
-        });
+        refusal = null;
+        var request = Request();
+        await TryAsync(async () => testResult = await QueryAdminAsync((sp, scope, ct) => sp.Get<ManagementDatabaseService>().TestAsync(scope, request, ct)));
         testing = false;
     }
 
     private async Task SaveAsync()
     {
-        if (Database.LockedByConfiguration || Module is null) return;
-        // Switching the backend is a migration: the new database starts empty and every project is indexed again.
+        if (Database.LockedByConfiguration) return;
+        // Switching the management database is a migration: the new database starts empty.
         if (!await Confirm.AskAsync(L["SaveSelection"], L["DatabaseSwitchConfirm", ProviderName(provider)], L["SaveSelection"], L["Cancel"])) return;
         saving = true;
         saved = false;
-        var useSaved = UsesSavedConnection;
-        var cs = string.IsNullOrWhiteSpace(connectionString) ? null : connectionString.Trim();
-        var name = databaseName?.Trim();
-        var server = savedConnection is { } profile ? $"{profile.Username}@{profile.Host}:{profile.Port}/{name}" : null;
-        var selected = provider;
-        var ok = await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
+        refusal = null;
+        var request = Request();
+        var ok = await TryAsync(async () =>
         {
-            // The saved connection's string is built and encrypted on the server; its password never reaches the browser.
-            if (useSaved) cs = await sp.Get<DatabaseConnectorService>().ManagementConnectionStringAsync(scope, ConnectorTypes.PostgreSql, name, ct);
-            DatabaseBootstrap.SaveSelection(Paths, selected, cs, scope.DisplayName, Options.DataProtection);
-            await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+            try
             {
-                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "database.selection-saved", Target = selected.ToString(),
-                Details = (useSaved ? $"Saved connection {server}. " : "") + "Takes effect after a restart; indexed data is not migrated.",
-            }, ct);
-        }));
+                await QueryAdminAsync((sp, scope, ct) => sp.Get<ManagementDatabaseService>().SaveAsync(scope, request, ct));
+            }
+            catch (CreateDatabasePrivilegeMissingException ex)
+            {
+                refusal = ex.Message;
+                throw;
+            }
+        });
         if (ok)
         {
             saved = true;

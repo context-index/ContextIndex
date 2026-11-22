@@ -1,6 +1,7 @@
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Storage;
 using ContextIndex.Modules.Identity;
 using Microsoft.AspNetCore.Builder;
@@ -61,12 +62,17 @@ public static class StorageEndpoints
                 return Results.Created($"/api/v1/admin/database-connectors/{type}", created);
             })
             .WithSummary("Create the connection profile of a connector type (409 when one already exists: one profile per type).")
-            .WithDescription("The password is encrypted with ASP.NET Core Data Protection. A separate runtime role (without CREATEDB) is optional and recommended.")
+            .WithDescription("The password is encrypted with ASP.NET Core Data Protection. A separate runtime role (without CREATEDB) is optional and recommended. " +
+                             "The values are tested before they are saved: when the provisioning role signs in but cannot create databases (no CREATEDB or " +
+                             "superuser) nothing is saved and the response is 409 with code create-database-privilege-missing, the role and the fix " +
+                             "(ALTER ROLE ... CREATEDB;). An unreachable server is saved with its failed test.")
             .Produces<DatabaseConnectorView>(StatusCodes.Status201Created);
 
         connectors.MapPut("/{type}", async (HttpContext http, DatabaseConnectorService service, string type, DatabaseConnectorRequest request) =>
                 Results.Ok(await service.UpdateAsync(await http.GetAccessScopeAsync(), type, request, http.RequestAborted)))
             .WithSummary("Edit or replace the connection profile (a blank password keeps the stored one; version guards concurrent edits).")
+            .WithDescription("Tested before saving like POST: a provisioning role without CREATEDB is refused with 409 (create-database-privilege-missing) " +
+                             "unless project databases already use the profile; then the change is saved and the profile stays unable to provision.")
             .Produces<DatabaseConnectorView>();
 
         connectors.MapDelete("/{type}", async (HttpContext http, DatabaseConnectorService service, string type) =>
@@ -82,6 +88,30 @@ public static class StorageEndpoints
             .WithDescription("Each check is verified, notPermitted, unknown or failed. The server is not modified unless allowProvisioningProbe=true " +
                              "explicitly authorizes creating and removing a temporary database.")
             .Produces<ConnectorTestReport>();
+
+        // The management database (users, settings, API keys, projects, history): switching it does not move that data.
+        var management = app.MapGroup("/api/v1/admin/database").RequireAuthorization(Policies.Administrator)
+            .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata())
+            .RequireRateLimiting("api").WithTags("Management database").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
+
+        management.MapGet("", async (HttpContext http, ManagementDatabaseService service) => Results.Ok(service.Get(await http.GetAccessScopeAsync())))
+            .WithSummary("The management database in use and a saved selection waiting for a restart (never a connection string).")
+            .Produces<ManagementDatabaseView>();
+
+        management.MapPost("/test", async (HttpContext http, ManagementDatabaseService service, ManagementDatabaseRequest request) =>
+                Results.Ok(await service.TestAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .WithSummary("Test a management database: reachable, supported, pgvector and, for PostgreSQL, whether the role can create databases (CREATEDB).")
+            .WithDescription("success=false with canCreateDatabases=false and privilege (the fix ALTER ROLE ... CREATEDB;) when the PostgreSQL role cannot " +
+                             "create databases: each project can get its own database. useSavedConnection=true builds the connection from the saved " +
+                             "PostgreSQL connection on the server (the password is never returned).")
+            .Produces<ManagementDatabaseTestResult>();
+
+        management.MapPut("/selection", async (HttpContext http, ManagementDatabaseService service, ManagementDatabaseRequest request) =>
+                Results.Ok(await service.SaveAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .WithSummary("Select the management database (takes effect after a restart; the new database starts empty, nothing is migrated).")
+            .WithDescription("Users, settings, API keys, projects and history are not moved. A PostgreSQL role that cannot create databases is refused " +
+                             "with 409 and code create-database-privilege-missing; 409 also when the database is set by configuration.")
+            .Produces<ManagementDatabaseView>();
 
         var storage = app.MapGroup("/api/v1/admin/storage").RequireAuthorization(Policies.Administrator)
             .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata())
@@ -105,18 +135,24 @@ public static class StorageEndpoints
                 Results.Ok(Defaults((await settings.GetDefaultsAsync(http.RequestAborted)).DefaultProvider, options)))
             .WithSummary("The database provider of new projects.").Produces<StorageDefaultsResponse>();
 
-        storage.MapPut("/defaults", async (HttpContext http, ProjectStorageSettings settings, ContextIndexOptions options, IAuditLog audit, ProjectStorageDefaults request) =>
+        storage.MapPut("/defaults", async (HttpContext http, ProjectStorageSettings settings, ContextIndexOptions options, IAuditLog audit,
+                DatabaseConnectorService connectors, ProjectStorageDefaults request) =>
             {
                 var provider = ProjectStorageProviders.Normalize(request.DefaultProvider) ?? ProjectStorageProviders.Sqlite;
                 if (provider == ProjectStorageProviders.Shared && !options.Storage.AllowSharedStorage)
                     throw new ArgumentException("The shared database can only be the default when compatibility mode is enabled.");
                 var scope = await http.GetAccessScopeAsync();
+                // PostgreSQL only with a saved connection whose provisioning role can create databases (409 otherwise).
+                if (provider == ProjectStorageProviders.PostgreSql) await connectors.EnsureUsableForNewProjectsAsync(scope, http.RequestAborted);
                 await settings.SaveDefaultsAsync(new ProjectStorageDefaults { DefaultProvider = provider }, scope.DisplayName, http.RequestAborted);
                 await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "storage.defaults-updated", Target = provider },
                     http.RequestAborted);
                 return Results.Ok(Defaults(provider, options));
             })
-            .WithSummary("Set the database provider of new projects (sqlite, postgresql, or shared in compatibility mode).").Produces<StorageDefaultsResponse>();
+            .WithSummary("Set the database provider of new projects (sqlite, postgresql, or shared in compatibility mode).")
+            .WithDescription("postgresql requires the saved PostgreSQL connection; when its provisioning role cannot create databases (no CREATEDB) the " +
+                             "request is refused with 409 and code create-database-privilege-missing (each project can get its own database).")
+            .Produces<StorageDefaultsResponse>();
 
         storage.MapGet("/databases", async (HttpContext http, StorageJobService jobs, string? projectId) =>
                 Results.Ok(await jobs.ListDatabasesAsync(await http.GetAccessScopeAsync(), projectId, http.RequestAborted)))

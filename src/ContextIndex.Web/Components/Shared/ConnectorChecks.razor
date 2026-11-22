@@ -1,0 +1,61 @@
+@using ContextIndex.Infrastructure.Storage
+@inject IStringLocalizer<SharedResource> L
+
+@* The checks of a PostgreSQL connection test (Database connections, first-run setup): one line per check with status and message. *@
+<div class="ci-stack ci-stack-sm" data-testid="connector-checks" aria-live="polite">
+    <Callout Tone="@(Report.CanProvision ? Tone.Success : Tone.Warning)" Dense="true">
+        @(Report.CanProvision ? L["ConnectorReady", Report.ElapsedMs] : L["ConnectorNotReady"])
+    </Callout>
+    @if (Report.LacksCreateDatabase)
+    {
+        <Callout Tone="Tone.Error" Dense="true" data-testid="createdb-required">@L["ConnectorCreateDbRequired"]</Callout>
+    }
+    <ul class="ci-checks" role="list">
+        @foreach (var check in Report.Checks)
+        {
+            <li class="ci-check" @key="check.Id" data-check="@check.Id">
+                <StatusChip Kind="@Kind(check.Status)" Label="@StatusLabel(check.Status)" />
+                <div class="ci-check-body">
+                    <span class="ci-check-name">@Name(check.Id)</span>
+                    <span class="ci-small ci-text-2">@L.Localize(check.Message)</span>
+                </div>
+            </li>
+        }
+    </ul>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ConnectorTestReport Report { get; set; } = default!;
+
+    private static StatusKind Kind(CheckStatus status) => status switch
+    {
+        CheckStatus.Verified => StatusKind.Success,
+        CheckStatus.NotPermitted => StatusKind.Warning,
+        CheckStatus.Failed => StatusKind.Failed,
+        _ => StatusKind.Neutral,
+    };
+
+    private string StatusLabel(CheckStatus status) => status switch
+    {
+        CheckStatus.Verified => L["CheckVerified"],
+        CheckStatus.NotPermitted => L["CheckNotPermitted"],
+        CheckStatus.Failed => L["CheckFailed"],
+        _ => L["CheckUnknown"],
+    };
+
+    private string Name(string id) => id switch
+    {
+        ConnectorCheckIds.Connectivity => L["CheckConnectivity"],
+        ConnectorCheckIds.Authentication => L["CheckAuthentication"],
+        ConnectorCheckIds.ServerVersion => L["CheckServerVersion"],
+        ConnectorCheckIds.Tls => L["CheckTls"],
+        ConnectorCheckIds.CreateDatabase => L["CheckCreateDatabase"],
+        ConnectorCheckIds.PgvectorAvailable => L["CheckPgvectorAvailable"],
+        ConnectorCheckIds.PgvectorInstallable => L["CheckPgvectorInstallable"],
+        ConnectorCheckIds.SchemaPrivileges => L["CheckSchemaPrivileges"],
+        ConnectorCheckIds.RuntimeRole => L["CheckRuntimeRole"],
+        ConnectorCheckIds.ProjectDatabases => L["CheckProjectDatabases"],
+        ConnectorCheckIds.ProvisioningProbe => L["CheckProvisioningProbe"],
+        _ => id,
+    };
+}
