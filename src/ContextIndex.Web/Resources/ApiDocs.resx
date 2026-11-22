@@ -316,7 +316,7 @@
   <data name="Index_changed_files_2fb8b3d6" xml:space="preserve"><value>Index changed files</value></data>
   <data name="Index_changed_files_only_2fa3e414" xml:space="preserve"><value>Index changed files only</value></data>
   <data name="Indexing_cc24d96e" xml:space="preserve"><value>Indexing</value></data>
-  <data name="Indexing_diagnostics_per_file_2c336d8b" xml:space="preserve"><value>Indexing diagnostics (per file and stage), filterable by project, run and severity.</value></data>
+  <data name="Indexing_diagnostics_per_file_e9fda7a9" xml:space="preserve"><value>Indexing diagnostics (per file and stage) of the projects the caller can manage, filterable by project, run and severity.</value></data>
   <data name="Indexing_run_id_5344313a" xml:space="preserve"><value>Indexing run id.</value></data>
   <data name="Indexing_runs_of_readable_e42f63de" xml:space="preserve"><value>Indexing runs of readable projects with phase timings, filterable by project, status, trigger, date range and file.</value></data>
   <data name="Indexing_statistics_and_performance_8b00704c" xml:space="preserve"><value>Indexing statistics and performance of every project.</value></data>
@@ -367,6 +367,7 @@
   <data name="Look_for_the_code_1fd05965" xml:space="preserve"><value>Look for the code among the bot's recent messages now (also done in the background every 10 seconds).</value></data>
   <data name="MCP_analytics_tool_calls_6ed518e2" xml:space="preserve"><value>MCP analytics: tool calls per tool, transport (HTTP/stdio), client, user and project; endpoint auth failures and active sessions.</value></data>
   <data name="MCP_only_e4f15351" xml:space="preserve"><value>MCP only</value></data>
+  <data name="Management_database_5bebcfbb" xml:space="preserve"><value>Management database</value></data>
   <data name="Mark_the_conversation_as_36543b2d" xml:space="preserve"><value>Mark the conversation as seen: its last answer is no longer unseen (the conversation list and the chat badge follow).</value></data>
   <data name="Markdown_documentation_5fb87b86" xml:space="preserve"><value>Markdown documentation</value></data>
   <data name="Markdown_documents_66343d4a" xml:space="preserve"><value>Markdown documents</value></data>
@@ -481,7 +482,9 @@
   <data name="PostgreSQL_database_31c8bd45" xml:space="preserve"><value>PostgreSQL database</value></data>
   <data name="PostgreSQL_per_server_the_c75e3283" xml:space="preserve"><value>PostgreSQL: per server the pools of this process (management database, shared knowledge tables, project databases, schema owner) with Max/Min Pool Size, timeouts, multiplexing and the connections in use and idle (Npgsql pool statistics), max_connections, superuser_reserved_connections and reserved_connections, and the sessions of ContextIndex's databases by application and state (pg_stat_activity). budgets compares the worst case (pool sizes x processes) with the available connections; canExceed=true means the server can run out of connections. SQLite: the management database file, journal mode and busy timeout.</value></data>
   <data name="PostgreSQL_server_with_pgvector_b2312816" xml:space="preserve"><value>PostgreSQL server with pgvector.</value></data>
+  <data name="PostgreSQL_through_the_saved_bc3b5c4e" xml:space="preserve"><value>PostgreSQL through the saved connection</value></data>
   <data name="PostgreSQL_with_TLS_and_7dcbef7a" xml:space="preserve"><value>PostgreSQL with TLS and a separate runtime role</value></data>
+  <data name="PostgreSQL_with_a_connection_20fda2ac" xml:space="preserve"><value>PostgreSQL with a connection string</value></data>
   <data name="Preview_a_change_of_e74ff5fb" xml:space="preserve"><value>Preview a change of the embedding model of projects: affected projects, chunks to re-embed, estimated time and vector storage. Changes nothing.</value></data>
   <data name="Progress_validation_report_and_05d481f0" xml:space="preserve"><value>Progress, validation report and errors of a database change.</value></data>
   <data name="Project_98595978" xml:space="preserve"><value>Project</value></data>
@@ -610,6 +613,7 @@ server and answered with a generic **500**.</value></data>
   <data name="Search_text_words_a_026fdf8e" xml:space="preserve"><value>Search text: words, a phrase, an identifier or an error code. Hybrid search combines keyword (full text) and semantic (embedding) matches.</value></data>
   <data name="Second_page_eefc4955" xml:space="preserve"><value>Second page</value></data>
   <data name="Secret_name_d78ff5ef" xml:space="preserve"><value>Secret name.</value></data>
+  <data name="Select_the_management_database_c0696ada" xml:space="preserve"><value>Select the management database (takes effect after a restart; the new database starts empty, nothing is migrated).</value></data>
   <data name="Send_a_test_e_e5db5f5d" xml:space="preserve"><value>Send a test e-mail with the saved SMTP settings (default recipient: the administrator's own address).</value></data>
   <data name="Send_a_test_message_cfa60e8e" xml:space="preserve"><value>Send a test message to a system webhook now.</value></data>
   <data name="Send_a_test_message_ebc1b4fd" xml:space="preserve"><value>Send a test message to the caller's own target on a channel.</value></data>
@@ -653,12 +657,15 @@ server and answered with a generic **500**.</value></data>
   <data name="Ten_entities_6704c413" xml:space="preserve"><value>Ten entities</value></data>
   <data name="Ten_results_4507cfa5" xml:space="preserve"><value>Ten results</value></data>
   <data name="Ten_runs_aaa028ff" xml:space="preserve"><value>Ten runs</value></data>
+  <data name="Test_a_management_database_ee369297" xml:space="preserve"><value>Test a management database: reachable, supported, pgvector and, for PostgreSQL, whether the role can create databases (CREATEDB).</value></data>
   <data name="Test_e_mail_to_7dc24eb9" xml:space="preserve"><value>Test e-mail to an address</value></data>
   <data name="Test_the_saved_profile_29602a20" xml:space="preserve"><value>Test the saved profile (read-only checks)</value></data>
   <data name="Test_the_saved_profile_2f4a5131" xml:space="preserve"><value>Test the saved profile or unsaved values: connectivity, authentication, version, TLS, CREATEDB, pgvector, privileges.</value></data>
   <data name="Test_the_web_search_d001a4f4" xml:space="preserve"><value>Test the web search provider with the query "test" (the settings need not be saved): JSON format disabled, rate limited, unreachable or the number of results.</value></data>
   <data name="Test_to_your_own_b756ca98" xml:space="preserve"><value>Test to your own address</value></data>
+  <data name="Tested_before_saving_like_edf91d53" xml:space="preserve"><value>Tested before saving like POST: a provisioning role without CREATEDB is refused with 409 (create-database-privilege-missing) unless project databases already use the profile; then the change is saved and the profile stays unable to provision.</value></data>
   <data name="The_Git_working_tree_cc0cd0d7" xml:space="preserve"><value>The Git working tree, including uncommitted changes.</value></data>
+  <data name="The_SQLite_file_in_07ce1eca" xml:space="preserve"><value>The SQLite file in the data directory</value></data>
   <data name="The_backend_project_54765a38" xml:space="preserve"><value>The backend project</value></data>
   <data name="The_body_is_the_1dcea4ff" xml:space="preserve"><value>The body is the license file issued by the plugin's publisher (at most 64 KB). The host checks that it is a license for this plugin; the plugin verifies its signature, installation binding and validity.</value></data>
   <data name="The_caller_s_conversations_5eb1d77a" xml:space="preserve"><value>The caller's conversations, most recently updated first (conversations are private to their owner).</value></data>
@@ -675,11 +682,12 @@ server and answered with a generic **500**.</value></data>
   <data name="The_last_7_days_57160a32" xml:space="preserve"><value>The last 7 days</value></data>
   <data name="The_license_file_installed_ff2f6cb2" xml:space="preserve"><value>The license file installed for a plugin and the license status the plugin reported.</value></data>
   <data name="The_main_branch_7f3c8908" xml:space="preserve"><value>The main branch</value></data>
+  <data name="The_management_database_in_c95b4a41" xml:space="preserve"><value>The management database in use and a saved selection waiting for a restart (never a connection string).</value></data>
   <data name="The_neighbourhood_of_one_3ab9f6ac" xml:space="preserve"><value>The neighbourhood of one entity (focus).</value></data>
   <data name="The_next_page_of_9086ba11" xml:space="preserve"><value>The next page of 100</value></data>
-  <data name="The_password_is_encrypted_7a4ec408" xml:space="preserve"><value>The password is encrypted with ASP.NET Core Data Protection. A separate runtime role (without CREATEDB) is optional and recommended.</value></data>
+  <data name="The_password_is_encrypted_0a0d9506" xml:space="preserve"><value>The password is encrypted with ASP.NET Core Data Protection. A separate runtime role (without CREATEDB) is optional and recommended. The values are tested before they are saved: when the provisioning role signs in but cannot create databases (no CREATEDB or superuser) nothing is saved and the response is 409 with code create-database-privilege-missing, the role and the fix (ALTER ROLE ... CREATEDB;). An unreachable server is saved with its failed test.</value></data>
   <data name="The_project_s_name_c662b5af" xml:space="preserve"><value>The project's name, typed again to confirm the permanent removal.</value></data>
-  <data name="The_request_body_is_558e19be" xml:space="preserve"><value>The request body is the package file (ZIP). It is validated completely (paths, file types, sizes, manifest, host compatibility, publisher signature, package policy) before it is moved into &lt;plugins&gt;/&lt;plugin id&gt;/. An update keeps the running version active until the new version is approved; approving swaps it without a restart. Rejections return 400 and are audited.</value></data>
+  <data name="The_request_body_is_362aaa0b" xml:space="preserve"><value>The request body is the package file (ZIP). It is validated completely (paths, file types, sizes, manifest, host compatibility, publisher signature, package policy) before it is moved into &lt;plugins&gt;/&lt;plugin id&gt;/. An update keeps the running version active until the new version is approved; approving swaps it without a restart. Rejections return 400 and are audited. While no plugins are published (ContextIndex:Plugins:PackageInstallAvailable is off, the default) the endpoint returns 409 with the problem code plugin-install-unavailable and, when known, the release page (releasesUrl) where new plugins are announced.</value></data>
   <data name="The_same_report_as_346e883d" xml:space="preserve"><value>The same report as PDF</value></data>
   <data name="The_samples_kept_in_f78290a5" xml:space="preserve"><value>The samples kept in memory (default the last 5 minutes, at most 15; one per sampling interval, oldest first).</value></data>
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>The shared tables of the management database (compatibility mode; must be allowed).</value></data>
@@ -714,6 +722,7 @@ server and answered with a generic **500**.</value></data>
   <data name="User_b512d97e" xml:space="preserve"><value>User</value></data>
   <data name="User_id_29e0fd90" xml:space="preserve"><value>User id.</value></data>
   <data name="User_key_or_client_cf429c8d" xml:space="preserve"><value>User, key or client</value></data>
+  <data name="Users_settings_API_keys_dd90b73c" xml:space="preserve"><value>Users, settings, API keys, projects and history are not moved. A PostgreSQL role that cannot create databases is refused with 409 and code create-database-privilege-missing; 409 also when the database is set by configuration.</value></data>
   <data name="Users_with_a_connected_04e9c6ae" xml:space="preserve"><value>Users with a connected Telegram chat.</value></data>
   <data name="Users_with_roles_e43a2803" xml:space="preserve"><value>Users with roles.</value></data>
   <data name="Verified_and_documented_default_549a55b6" xml:space="preserve"><value>Verified and documented (default)</value></data>
@@ -751,7 +760,9 @@ server and answered with a generic **500**.</value></data>
   <data name="embeddingProfileId_selects_the_project_f9387bca" xml:space="preserve"><value>embeddingProfileId selects the project's embedding profile (null: the system default). embeddingModel=&lt;catalog model id&gt; assigns an installed catalog model instead; creating its preset profile (when no profile uses the model) needs an administrator.</value></data>
   <data name="files_a_file_path_9ee98a16" xml:space="preserve"><value>files: a file (path, source/path or document key); knowledge: an entity key or name; cross-project: a project id.</value></data>
   <data name="knowledge_view_also_follow_c77c344e" xml:space="preserve"><value>knowledge view: also follow containment (table to columns, class to members, document to sections).</value></data>
+  <data name="postgresql_requires_the_saved_a309c992" xml:space="preserve"><value>postgresql requires the saved PostgreSQL connection; when its provisioning role cannot create databases (no CREATEDB) the request is refused with 409 and code create-database-privilege-missing (each project can get its own database).</value></data>
   <data name="search_filters_by_project_6d8ce397" xml:space="preserve"><value>search filters by project name or id, profile, provider or model. choices lists the default (projects without an own profile), every profile and every catalog model without a profile (installed=false: download it first).</value></data>
   <data name="storage_sqlite_postgresql_shared_f4f64e60" xml:space="preserve"><value>storage=sqlite|postgresql|shared selects the database (default: the installation default). When PostgreSQL cannot provision the database, nothing is created and 409 storage-unavailable lists the reasons; repeat with storage=sqlite&amp;fallbackConfirmed=true (and fallbackReason) to use SQLite instead. The fallback is audited and recorded on the project. Embedding model: embeddingProfileId in the body selects a profile (null: the system default); embeddingModel=&lt;catalog model id&gt; selects an installed catalog model instead (its preset profile is created when no profile uses the model yet).</value></data>
+  <data name="success_false_with_canCreateDatabases_16ebfac5" xml:space="preserve"><value>success=false with canCreateDatabases=false and privilege (the fix ALTER ROLE ... CREATEDB;) when the PostgreSQL role cannot create databases: each project can get its own database. useSavedConnection=true builds the connection from the saved PostgreSQL connection on the server (the password is never returned).</value></data>
   <data name="the_server_limit_1f01fda2" xml:space="preserve"><value>the server limit</value></data>
 </root>
