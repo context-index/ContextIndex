@@ -4463,4 +4463,53 @@
   <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>The GPU '{0}' is not detected on this server: choose Automatic, CPU only or a detected GPU.</value></data>
   <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>The GPU '{0}' cannot run models ({1}): choose another device.</value></data>
   <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>Integrated GPU: too little free system memory (it uses the system memory, so the limit is the free system memory, not the GPU-visible memory).</value></data>
+  <data name="DbConnUsage" xml:space="preserve"><value>Connections</value></data>
+  <data name="DbConnUsageHint" xml:space="preserve"><value>Connection pools of this process, the connections in use and the server's limits. Passwords and connection strings are never shown.</value></data>
+  <data name="DbConnSqliteTitle" xml:space="preserve"><value>SQLite management database</value></data>
+  <data name="DbConnJournalMode" xml:space="preserve"><value>Journal mode</value></data>
+  <data name="DbConnBusyTimeout" xml:space="preserve"><value>Busy timeout</value></data>
+  <data name="DbConnCommandTimeout" xml:space="preserve"><value>Command timeout</value></data>
+  <data name="DbConnSqliteProjects" xml:space="preserve"><value>SQLite project databases</value></data>
+  <data name="DbConnSqliteHint" xml:space="preserve"><value>SQLite has no server connection limit. In WAL mode searches keep reading while indexing writes; a locked database is retried until the timeouts expire.</value></data>
+  <data name="DbConnNoPostgres" xml:space="preserve"><value>No PostgreSQL server is in use: the management database and the project databases are SQLite files.</value></data>
+  <data name="DbConnProcesses" xml:space="preserve"><value>ContextIndex processes</value></data>
+  <data name="DbConnProcessesHint" xml:space="preserve"><value>Web hosts, CLI commands and stdio MCP servers that connect at the same time. Each process has its own pools; its background work shares them.</value></data>
+  <data name="DbConnServerTitle" xml:space="preserve"><value>PostgreSQL server {0}</value></data>
+  <data name="DbConnServerUnavailable" xml:space="preserve"><value>The server's connection statistics could not be read. The details are in the server log.</value></data>
+  <data name="DbConnBudgetExceeded" xml:space="preserve"><value>The server can run out of connections</value></data>
+  <data name="DbConnBudgetExceededText" xml:space="preserve"><value>In the worst case {0} processes need {1} connections, but the server accepts only {2} (max_connections minus the reserved connections). New connections then fail with "too many clients".</value></data>
+  <data name="DbConnFixManagementPool" xml:space="preserve"><value>Lower Maximum Pool Size in the connection string of the management database (for example Maximum Pool Size=20).</value></data>
+  <data name="DbConnFixProjectPools" xml:space="preserve"><value>Lower ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (now {0}) or ContextIndex:Storage:PostgresMaxOpenDatabases (now {1}).</value></data>
+  <data name="DbConnFixServer" xml:space="preserve"><value>Raise max_connections on the server (now {0}) or put a connection pooler such as PgBouncer in front of it.</value></data>
+  <data name="DbConnFixProcesses" xml:space="preserve"><value>Run fewer ContextIndex processes against this server at the same time.</value></data>
+  <data name="DbConnBudgetOk" xml:space="preserve"><value>Worst case {0} connections for {1} processes; the server accepts {2}.</value></data>
+  <data name="DbConnNearLimit" xml:space="preserve"><value>{0} of {1} available connections of the server are in use right now.</value></data>
+  <data name="DbConnMaxConnections" xml:space="preserve"><value>Maximum connections</value></data>
+  <data name="DbConnReserved" xml:space="preserve"><value>Reserved connections</value></data>
+  <data name="DbConnAvailable" xml:space="preserve"><value>Available connections</value></data>
+  <data name="DbConnServerNow" xml:space="preserve"><value>In use on the server</value></data>
+  <data name="DbConnContextIndexNow" xml:space="preserve"><value>{0} of them by ContextIndex</value></data>
+  <data name="DbConnWorstCase" xml:space="preserve"><value>Worst case per process</value></data>
+  <data name="DbConnPools" xml:space="preserve"><value>Connection pools</value></data>
+  <data name="DbConnPool" xml:space="preserve"><value>Pool</value></data>
+  <data name="DbConnPoolCount" xml:space="preserve"><value>Pools</value></data>
+  <data name="DbConnPoolSize" xml:space="preserve"><value>Pool size (min–max)</value></data>
+  <data name="DbConnTimeouts" xml:space="preserve"><value>Timeouts (connect / command)</value></data>
+  <data name="DbConnIdleLifetime" xml:space="preserve"><value>Idle lifetime</value></data>
+  <data name="DbConnMultiplexing" xml:space="preserve"><value>Multiplexing</value></data>
+  <data name="DbConnApplicationName" xml:space="preserve"><value>Application name</value></data>
+  <data name="DbConnInUseIdle" xml:space="preserve"><value>In use / idle</value></data>
+  <data name="DbConnActivity" xml:space="preserve"><value>Server sessions</value></data>
+  <data name="DbConnActivityHint" xml:space="preserve"><value>Sessions of ContextIndex's databases by application and state, from every process (pg_stat_activity).</value></data>
+  <data name="DbConnStatesHidden" xml:space="preserve"><value>This role cannot see the state of other roles' sessions. Grant it pg_read_all_stats to see them.</value></data>
+  <data name="DbConnState" xml:space="preserve"><value>State</value></data>
+  <data name="DbConnSessions" xml:space="preserve"><value>Sessions</value></data>
+  <data name="DbConnStateUnknown" xml:space="preserve"><value>unknown</value></data>
+  <data name="DbConnNoSessions" xml:space="preserve"><value>No sessions.</value></data>
+  <data name="DbConnSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="DbConnMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="DbPoolManagement" xml:space="preserve"><value>Management database</value></data>
+  <data name="DbPoolShared" xml:space="preserve"><value>Shared knowledge tables</value></data>
+  <data name="DbPoolProjects" xml:space="preserve"><value>Project databases</value></data>
+  <data name="DbPoolSchemaOwner" xml:space="preserve"><value>Schema owner (DDL only)</value></data>
 </root>

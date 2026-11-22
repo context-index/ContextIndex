@@ -73,27 +73,45 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
     /// <param name="maxPoolSize">Upper bound of pooled connections for this database (project databases use small pools).</param>
     public PostgresKnowledgeStore(string connectionString, string? schemaConnectionString = null, int? maxPoolSize = null)
     {
-        dataSource = BuildDataSource(connectionString, maxPoolSize);
+        dataSource = BuildDataSource(connectionString, maxPoolSize, schemaOwner: false);
         var builder = new NpgsqlConnectionStringBuilder(connectionString);
         host = builder.Host ?? "";
         database = builder.Database ?? builder.Username ?? "";
-        schemaSource = string.IsNullOrEmpty(schemaConnectionString) ? dataSource : BuildDataSource(schemaConnectionString, 1);
+        schemaSource = string.IsNullOrEmpty(schemaConnectionString) ? dataSource : BuildDataSource(schemaConnectionString, 1, schemaOwner: true);
     }
 
-    private static NpgsqlDataSource BuildDataSource(string connectionString, int? maxPoolSize)
+    private static NpgsqlDataSource BuildDataSource(string connectionString, int? maxPoolSize, bool schemaOwner)
     {
-        var builder = new NpgsqlDataSourceBuilder(connectionString);
-        if (string.IsNullOrEmpty(builder.ConnectionStringBuilder.ApplicationName)) builder.ConnectionStringBuilder.ApplicationName = "ContextIndex";
-        if (maxPoolSize is > 0 and var size)
-        {
-            builder.ConnectionStringBuilder.MaxPoolSize = size;
-            builder.ConnectionStringBuilder.MinPoolSize = 0;
-            // Idle connections of inactive project databases are closed quickly.
-            builder.ConnectionStringBuilder.ConnectionIdleLifetime = 15;
-            builder.ConnectionStringBuilder.ConnectionPruningInterval = 5;
-        }
+        var settings = EffectiveSettings(connectionString, maxPoolSize);
+        var builder = new NpgsqlDataSourceBuilder(settings.ConnectionString);
+        // A distinct pool name per database (Npgsql names a pool after its Application Name otherwise, the same for every
+        // project database): the pool statistics of Administration > Database connections are attributed by it.
+        builder.Name = PoolName(settings, schemaOwner);
         builder.UseVector();
         return builder.Build();
+    }
+
+    /// <summary>Prefix of the pool names of knowledge stores (metrics tag db.client.connection.pool.name).</summary>
+    internal const string PoolNamePrefix = "ContextIndex knowledge ";
+    internal const string SchemaOwnerSuffix = " (schema owner)";
+
+    internal static string PoolName(NpgsqlConnectionStringBuilder settings, bool schemaOwner) =>
+        $"{PoolNamePrefix}{settings.Host ?? "localhost"}:{settings.Port}/{settings.Database ?? settings.Username}{(schemaOwner ? SchemaOwnerSuffix : "")}";
+
+    /// <summary>The pool settings a store applies to its connection string (also shown under Administration → Database connections).</summary>
+    internal static NpgsqlConnectionStringBuilder EffectiveSettings(string connectionString, int? maxPoolSize)
+    {
+        var builder = new NpgsqlConnectionStringBuilder(connectionString);
+        if (string.IsNullOrEmpty(builder.ApplicationName)) builder.ApplicationName = "ContextIndex";
+        if (maxPoolSize is > 0 and var size)
+        {
+            builder.MaxPoolSize = size;
+            builder.MinPoolSize = 0;
+            // Idle connections of inactive project databases are closed quickly.
+            builder.ConnectionIdleLifetime = 15;
+            builder.ConnectionPruningInterval = 5;
+        }
+        return builder;
     }
 
     /// <summary>Exact search is used up to this many vectors per model; above it the per-model HNSW index is used.</summary>
