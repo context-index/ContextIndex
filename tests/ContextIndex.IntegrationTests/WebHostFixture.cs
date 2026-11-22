@@ -28,6 +28,7 @@ public class ContextIndexWebFactory : WebApplicationFactory<Program>
         builder.UseSetting("ContextIndex:DataDirectory", DataDirectory);
         builder.UseSetting("urls", "http://127.0.0.1:0");
         builder.UseEnvironment("Development");
+        builder.WithoutEventLog();
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
         builder.UseSetting("Logging:LogLevel:ModelContextProtocol", "Error");
         builder.UseSetting("Logging:LogLevel:Microsoft.EntityFrameworkCore", "Error");
