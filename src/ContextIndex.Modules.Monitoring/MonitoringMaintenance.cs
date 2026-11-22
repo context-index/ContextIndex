@@ -4,11 +4,12 @@ using Microsoft.EntityFrameworkCore;
 namespace ContextIndex.Modules.Monitoring;
 
 public sealed record MonitoringCleanupResult(int MinuteBuckets, int HourlyBuckets, int RequestMinuteBuckets, int RequestHourlyBuckets, int Notifications,
-    int IndexRuns, int QueryTexts, int DailyBuckets = 0, int RequestDailyBuckets = 0);
+    int IndexRuns, int QueryTexts, int DailyBuckets = 0, int RequestDailyBuckets = 0, int SearchRollups = 0);
 
 /// <summary>
 /// Bounded retention of monitoring data (run by the daily maintenance service). Every tier of the resource history and of the
-/// request analytics has its own retention: minute buckets go first, hourly and daily rollups are kept longer.
+/// request analytics has its own retention: minute buckets go first, hourly and daily rollups are kept longer. The daily
+/// search-quality rollups follow the usage events they summarize (run after the usage retention).
 /// </summary>
 public sealed class MonitoringMaintenance(IMonitoringDb db, IMonitoringSettingsStore settingsStore)
 {
@@ -39,6 +40,7 @@ public sealed class MonitoringMaintenance(IMonitoringDb db, IMonitoringSettingsS
         var queryCutoff = at.AddDays(-settings.QueryTextRetentionDays);
         var queryTexts = await db.UsageEvents.Where(u => u.Detail != null && u.Timestamp < queryCutoff)
             .ExecuteUpdateAsync(u => u.SetProperty(e => e.Detail, (string?)null), cancellationToken);
+        var searchRollups = await Analytics.SearchQualityRollups.PurgeAsync(db, cancellationToken);
 
         // Finished runs beyond retention, except the latest run and the latest successful run of each project (freshness).
         var runCutoff = at.AddDays(-settings.IndexRunRetentionDays);
@@ -63,6 +65,6 @@ public sealed class MonitoringMaintenance(IMonitoringDb db, IMonitoringSettingsS
                 runs += await db.IndexRuns.Where(r => ids.Contains(r.Id)).ExecuteDeleteAsync(cancellationToken);
             }
         }
-        return new MonitoringCleanupResult(minute, hourly, requestMinute, requestHourly, notifications, runs, queryTexts, daily, requestDaily);
+        return new MonitoringCleanupResult(minute, hourly, requestMinute, requestHourly, notifications, runs, queryTexts, daily, requestDaily, searchRollups);
     }
 }
