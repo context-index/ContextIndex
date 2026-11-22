@@ -162,7 +162,7 @@ jobs:
         run: docker compose -f compose.yaml -f compose.ci.yaml down -v
       - name: PostgreSQL + pgvector deployment
         run: |
-          echo "CONTEXTINDEX_DB_PASSWORD=$(openssl rand -hex 16)" > .env
+          { echo "CONTEXTINDEX_DB_PASSWORD=$(openssl rand -hex 16)"; echo "CONTEXTINDEX_DB_SUPERUSER_PASSWORD=$(openssl rand -hex 16)"; } > .env
           F="-f compose.yaml -f compose.postgres.yaml -f compose.ci.yaml"
           docker compose $F up -d --no-build
           scripts/ci/wait-healthy.sh contextindex
@@ -171,6 +171,10 @@ jobs:
           docker compose $F exec -T contextindex contextindex info | tee info-pg.txt
           grep -qi postgres info-pg.txt
           docker compose $F exec -T postgres psql -U contextindex -d contextindex -tAc "select extname from pg_extension where extname='vector'" | grep -q vector
+          # The app connects as its own role (CREATEDB, no superuser) that owns the management database; pgvector is in template1.
+          docker compose $F exec -T postgres psql -U postgres -d contextindex -tAc "select rolsuper, rolcreatedb, pg_get_userbyid(datdba) from pg_roles, pg_database where rolname = 'contextindex' and datname = 'contextindex'" | tee role.txt
+          grep -qx 'f|t|contextindex' role.txt
+          docker compose $F exec -T postgres psql -U postgres -d template1 -tAc "select extname from pg_extension where extname='vector'" | grep -q vector
       - name: PostgreSQL logs
         if: always()
         run: docker compose -f compose.yaml -f compose.postgres.yaml -f compose.ci.yaml logs --no-color | tail -300
@@ -185,6 +189,7 @@ jobs:
           CONTEXTINDEX_IMAGE: contextindex
           CONTEXTINDEX_VERSION: local
           CONTEXTINDEX_DB_PASSWORD: unused-for-logs
+          CONTEXTINDEX_DB_SUPERUSER_PASSWORD: unused-for-logs
         run: docker compose -p cirelease -f compose.release.yaml -f compose.release.postgres.yaml logs --no-color | tail -300 || true
       - name: Tear down production Compose deployments
         if: always()
@@ -192,6 +197,7 @@ jobs:
           CONTEXTINDEX_IMAGE: contextindex
           CONTEXTINDEX_VERSION: local
           CONTEXTINDEX_DB_PASSWORD: unused-for-teardown
+          CONTEXTINDEX_DB_SUPERUSER_PASSWORD: unused-for-teardown
         run: |
           docker compose -p cirelease -f compose.release.yaml -f compose.release.postgres.yaml down -v 2>/dev/null || true
       - name: Sources stayed read-only
