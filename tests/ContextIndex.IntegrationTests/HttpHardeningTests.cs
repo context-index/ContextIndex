@@ -44,6 +44,15 @@ public sealed class HttpHardeningTests : IClassFixture<HttpHardeningTests.Fixtur
         var scripts = csp.Split(';').Select(d => d.Trim()).Single(d => d.StartsWith("script-src ", StringComparison.Ordinal));
         Assert.DoesNotContain("unsafe-inline", scripts, StringComparison.Ordinal);
         Assert.Matches("^script-src 'self' 'nonce-[0-9a-f]{32}'$", scripts);
+        // Style elements: this origin, the same nonce and the hash of Blazor's reconnection style sheet, never 'unsafe-inline'. Style
+        // attributes stay allowed (dynamic widths and positions); style-src is only the fallback of browsers without the two.
+        var directives = csp.Split(';').Select(d => d.Trim()).ToList();
+        var nonce = scripts["script-src 'self' 'nonce-".Length..^1];
+        Assert.Equal($"style-src-elem 'self' 'nonce-{nonce}' {ContextIndex.Web.Security.ContentSecurityPolicy.BlazorReconnectStyleHash}",
+            directives.Single(d => d.StartsWith("style-src-elem ", StringComparison.Ordinal)));
+        Assert.Matches("^'sha256-[A-Za-z0-9+/]{43}='$", ContextIndex.Web.Security.ContentSecurityPolicy.BlazorReconnectStyleHash);
+        Assert.Equal("style-src-attr 'unsafe-inline'", directives.Single(d => d.StartsWith("style-src-attr ", StringComparison.Ordinal)));
+        Assert.Equal("style-src 'self' 'unsafe-inline'", directives.Single(d => d.StartsWith("style-src ", StringComparison.Ordinal)));
         var connect = csp.Split(';').Select(d => d.Trim()).Single(d => d.StartsWith("connect-src ", StringComparison.Ordinal));
         Assert.DoesNotContain(" ws: ", connect + " ", StringComparison.Ordinal);
         Assert.DoesNotContain(" wss: ", connect + " ", StringComparison.Ordinal);
@@ -83,7 +92,7 @@ public sealed class HttpHardeningTests : IClassFixture<HttpHardeningTests.Fixtur
     }
 
     [Fact]
-    public async Task Inline_scripts_of_the_application_carry_the_nonce_of_their_response()
+    public async Task Inline_scripts_and_style_elements_of_the_application_carry_the_nonce_of_their_response()
     {
         var client = await fixture.LoginAsync(fixture.ReaderName, WebTestFactory.UserPassword);
         foreach (var path in new[] { "/", "/api/docs/" })
@@ -98,6 +107,15 @@ public sealed class HttpHardeningTests : IClassFixture<HttpHardeningTests.Fixtur
             var inline = System.Text.RegularExpressions.Regex.Matches(html, "<script(?![^>]*\\ssrc=)[^>]*>").Select(m => m.Value).ToList();
             Assert.NotEmpty(inline);
             Assert.All(inline, tag => Assert.Contains($"nonce=\"{nonce}\"", tag, StringComparison.Ordinal));
+            var styles = System.Text.RegularExpressions.Regex.Matches(html, @"<style\b[^>]*>").Select(m => m.Value).ToList();
+            Assert.All(styles, tag => Assert.Contains($"nonce=\"{nonce}\"", tag, StringComparison.Ordinal));
+            if (path == "/api/docs/")
+            {
+                // Scalar reads the nonce for the style elements it creates from this meta element (and js/api-docs-csp.js for the rest).
+                Assert.Contains($"<meta property=\"csp-nonce\" content=\"{nonce}\" />", html, StringComparison.Ordinal);
+                Assert.True(html.IndexOf("/js/api-docs-csp.js", StringComparison.Ordinal) is var helper and > 0
+                            && helper < html.IndexOf("scalar.js", StringComparison.Ordinal), "js/api-docs-csp.js must load before Scalar");
+            }
             // A fresh nonce for every response.
             Assert.DoesNotContain(nonce, Header(await client.GetAsync(first.RequestMessage!.RequestUri!.PathAndQuery), "Content-Security-Policy"), StringComparison.Ordinal);
         }
@@ -113,6 +131,14 @@ public sealed class HttpHardeningTests : IClassFixture<HttpHardeningTests.Fixtur
         Assert.Contains("sandbox", csp, StringComparison.Ordinal);
         Assert.Contains("default-src 'none'", csp, StringComparison.Ordinal);
         Assert.DoesNotContain("script-src", csp, StringComparison.Ordinal);
+        // Its one style sheet is allowed by hash (of the text as a browser parses it: LF line endings), nothing else inline.
+        Assert.DoesNotContain("unsafe-inline", csp, StringComparison.Ordinal);
+        var html = await response.Content.ReadAsStringAsync();
+        var sheets = System.Text.RegularExpressions.Regex.Matches(html, "<style>(.*?)</style>", System.Text.RegularExpressions.RegexOptions.Singleline);
+        var sheet = Assert.Single(sheets).Groups[1].Value;
+        Assert.DoesNotContain('\r', sheet);
+        Assert.Contains($"style-src {ContextIndex.Core.Security.ContentSecurityPolicyHash.Sha256(sheet)};", csp, StringComparison.Ordinal);
+        Assert.DoesNotContain(" style=\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
