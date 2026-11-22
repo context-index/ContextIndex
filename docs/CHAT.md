@@ -333,7 +333,9 @@ retention** (`UsageRetentionDays`, default 90 days, like the other usage events)
   CSV export per day, user and model.
 - **Every user:** *My usage* (`/account/usage`): the same figures for the user's own chat use (no per-user table) and the user's own **MCP
   usage** - tool calls, error rate, latency and estimated tokens per tool and per own API key or OAuth client. Only the signed-in user's data
-  is loaded; administrators see all users' MCP usage under *MCP analytics* (now with token columns per user, key and client).
+  is loaded; administrators see all users' MCP usage under *MCP analytics* (now with token columns per user, key and client). The page
+  has the time range picker of the monitoring pages (1 h to 1 year or a custom from/until range, kept in the URL; MCP calls of a year are
+  read from the daily request rollups), and the CSV export follows the selected range.
 
 ## Models in the chat
 

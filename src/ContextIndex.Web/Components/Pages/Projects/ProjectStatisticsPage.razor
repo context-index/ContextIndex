@@ -201,28 +201,7 @@
                 }
             </TabPanel>
             <TabPanel Key="usage" Title="@L["Usage"]">
-                <Section Title="@L["ProjectUsage"]" Description="@L["ProjectUsageHint"]" data-testid="project-usage">
-                    <Actions>
-                        <SegmentedControl TValue="string" Label="@L["TimeRange"]" Options="MonitoringUi.AnalyticsRanges(L)" Value="usageRange" ValueChanged="ChangeUsageRangeAsync" Size="ControlSize.Small" />
-                    </Actions>
-                    <ChildContent>
-                        @if (usage is null)
-                        {
-                            @if (usageError is not null)
-                            {
-                                <ErrorState Message="@usageError" OnRetry="LoadUsageAsync" />
-                            }
-                            else
-                            {
-                                <Skeleton Lines="5" />
-                            }
-                        }
-                        else
-                        {
-                            <RequestAnalyticsView Analytics="usage" GroupTitle="@L["Operation"]" ShowCallers="false" />
-                        }
-                    </ChildContent>
-                </Section>
+                <ProjectUsagePanel @key="stats.ProjectId" ProjectId="@stats.ProjectId" />
             </TabPanel>
         </Tabs>
     }
@@ -234,14 +213,11 @@
 
     private ProjectIndexingAnalytics? stats;
     private KnowledgeQualityReport? quality;
-    private RequestAnalytics? usage;
     private string tab = "indexing";
-    private string usageRange = "24h";
     private bool loading;
     private bool notFound;
     private string? loadError;
     private string? qualityError;
-    private string? usageError;
     private string? loadedId;
 
     private IReadOnlyList<ChartBar> HistoryBars => stats is null ? [] : stats.History.OrderBy(h => h.QueuedAt).Select(h => new ChartBar(
@@ -260,7 +236,6 @@
         loadedId = Id;
         stats = null;
         quality = null;
-        usage = null;
         await LoadAsync();
     }
 
@@ -285,7 +260,6 @@
         loading = false;
         if (stats is null) return;
         if (tab == "quality") await LoadQualityAsync();
-        if (tab == "usage") await LoadUsageAsync();
     }
 
     private async Task LoadQualityAsync()
@@ -295,30 +269,10 @@
             qualityError = L["QualityLoadFailed"];
     }
 
-    private async Task LoadUsageAsync()
-    {
-        usageError = null;
-        if (!await TryAsync(async () => usage = await QueryAsync(async (sp, scope, ct) =>
-            {
-                var requests = sp.Get<RequestAnalyticsService>();
-                await requests.FlushPendingAsync(ct);
-                return await requests.GetProjectAsync(scope, Id, usageRange, "operation", ct);
-            })))
-            usageError = L["UsageLoadFailed"];
-    }
-
     private async Task TabChangedAsync(string key)
     {
         tab = key;
         if (key == "quality" && quality is null) await LoadQualityAsync();
-        if (key == "usage" && usage is null) await LoadUsageAsync();
-    }
-
-    private async Task ChangeUsageRangeAsync(string? value)
-    {
-        usageRange = value ?? "24h";
-        usage = null;
-        await LoadUsageAsync();
     }
 
     private string RunStatusText(string? status)

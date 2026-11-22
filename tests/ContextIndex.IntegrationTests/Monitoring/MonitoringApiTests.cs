@@ -148,6 +148,18 @@ public sealed class MonitoringApiTests(MonitoringApiTests.Fixture fixture) : ICl
         Assert.All(runs.GetProperty("items").EnumerateArray(), r => Assert.Equal("alpha", r.GetProperty("projectId").GetString()));
         // Per-user breakdowns are not available to project readers.
         Assert.Equal(HttpStatusCode.BadRequest, (await reader.GetAsync("/api/v1/monitoring/projects/alpha/usage?groupBy=user", TestContext.Current.CancellationToken)).StatusCode);
+        // The range picker's presets up to a year and custom from/to: a year reads the daily rollups, 100 days the daily ones too.
+        var year = await reader.GetFromJsonAsync<JsonElement>("/api/v1/monitoring/projects/alpha/usage?range=1y", TestContext.Current.CancellationToken);
+        Assert.Equal(("1y", 1440), (year.GetProperty("range").GetString(), year.GetProperty("resolutionMinutes").GetInt32()));
+        var to = DateTimeOffset.UtcNow.AddDays(-1);
+        var custom = await reader.GetFromJsonAsync<JsonElement>(
+            $"/api/v1/monitoring/projects/alpha/usage?from={Uri.EscapeDataString(to.AddDays(-100).ToString("o"))}&to={Uri.EscapeDataString(to.ToString("o"))}", TestContext.Current.CancellationToken);
+        Assert.Equal(("custom", 1440), (custom.GetProperty("range").GetString(), custom.GetProperty("resolutionMinutes").GetInt32()));
+        Assert.Equal(HttpStatusCode.BadRequest, (await reader.GetAsync(
+            $"/api/v1/monitoring/projects/alpha/usage?from={Uri.EscapeDataString(to.ToString("o"))}&to={Uri.EscapeDataString(to.AddDays(-1).ToString("o"))}", TestContext.Current.CancellationToken)).StatusCode);
+        var ownChat = await reader.GetFromJsonAsync<JsonElement>(
+            $"/api/v1/chat/usage?from={Uri.EscapeDataString(to.AddDays(-10).ToString("o"))}&to={Uri.EscapeDataString(to.ToString("o"))}", TestContext.Current.CancellationToken);
+        Assert.Equal("custom", ownChat.GetProperty("range").GetString());
 
         var key = fixture.CreateKeyClient(fixture.ReaderKey);
         foreach (var path in new[] { "/api/v1/monitoring/projects/alpha/indexing", "/api/v1/monitoring/notifications", $"/api/v1/monitoring/indexing/runs/{alphaRun.Id}/log" })
