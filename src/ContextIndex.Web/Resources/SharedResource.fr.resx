@@ -4606,4 +4606,68 @@
   <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Fournisseur de base de données inconnu '{0}'. Utilisez sqlite ou postgresql.</value></data>
   <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Saisissez une chaîne de connexion ou utilisez la connexion PostgreSQL enregistrée avec un nom de base.</value></data>
   <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>La connexion enregistrée ne peut servir que pour PostgreSQL.</value></data>
+  <data name="PgvGuideTitle" xml:space="preserve"><value>Comment corriger</value></data>
+  <data name="PgvDetected" xml:space="preserve"><value>Détecté : PostgreSQL {0} sur {1}.</value></data>
+  <data name="PgvRoleSuperuser" xml:space="preserve"><value>Le rôle {0} est un superutilisateur.</value></data>
+  <data name="PgvRoleNotSuperuser" xml:space="preserve"><value>Le rôle {0} n'est pas un superutilisateur.</value></data>
+  <data name="PgvStepInstall" xml:space="preserve"><value>1. Installer pgvector sur le serveur</value></data>
+  <data name="PgvStepInstallHint" xml:space="preserve"><value>pgvector n'est pas encore installé sur ce serveur. Installez le paquet pour PostgreSQL {0} de la même manière que le serveur lui-même a été installé :</value></data>
+  <data name="PgvRecommended" xml:space="preserve"><value>Recommandé pour ce serveur : {0}</value></data>
+  <data name="PgvMethodsLabel" xml:space="preserve"><value>Méthode d'installation</value></data>
+  <data name="PgvOtherPlatforms" xml:space="preserve"><value>Autres plateformes (FreeBSD, Alpine, conda, compilation depuis les sources) : voir les notes d'installation de pgvector :</value></data>
+  <data name="PgvNotInstallableHint" xml:space="preserve"><value>pgvector {0} est installé sur le serveur, mais les nouvelles bases de données de projet ne peuvent pas encore l'activer : ce n'est pas une extension de confiance, le rôle {1} n'est pas un superutilisateur et template1 ne le contient pas.</value></data>
+  <data name="PgvStepEnableNumbered" xml:space="preserve"><value>2. L'activer pour les nouvelles bases de données de projet</value></data>
+  <data name="PgvStepEnable" xml:space="preserve"><value>Activer pgvector pour les nouvelles bases de données de projet</value></data>
+  <data name="PgvEnableHint" xml:space="preserve"><value>En tant que superutilisateur, créez une fois l'extension dans la base de données template1. Chaque nouvelle base de données est copiée de template1 et en hérite :</value></data>
+  <data name="PgvEnableSuperuserNote" xml:space="preserve"><value>Le rôle {0} n'est pas un superutilisateur : connectez-vous en tant que superutilisateur (par exemple postgres) pour cette étape.</value></data>
+  <data name="PgvEnablePsql" xml:space="preserve"><value>Ou avec psql (il demande le mot de passe ; ne mettez jamais le mot de passe dans la commande) :</value></data>
+  <data name="PgvEnablePgAdmin" xml:space="preserve"><value>Dans pgAdmin : ouvrez le Query Tool sur la base de données template1 et exécutez le SQL ci-dessus.</value></data>
+  <data name="PgvVerify" xml:space="preserve"><value>Vérifiez le résultat dans template1 :</value></data>
+  <data name="PgvRetest" xml:space="preserve"><value>Tester à nouveau</value></data>
+  <data name="PgvRetestPasswordHint" xml:space="preserve"><value>Saisissez d'abord à nouveau le mot de passe dans le formulaire.</value></data>
+  <data name="PgvTabWindows" xml:space="preserve"><value>Windows (installateur EDB)</value></data>
+  <data name="PgvTabDebian" xml:space="preserve"><value>Debian / Ubuntu</value></data>
+  <data name="PgvTabRhel" xml:space="preserve"><value>RHEL / Fedora</value></data>
+  <data name="PgvTabMacos" xml:space="preserve"><value>macOS (Homebrew)</value></data>
+  <data name="PgvTabDocker" xml:space="preserve"><value>Docker</value></data>
+  <data name="PgvTabCloud" xml:space="preserve"><value>Cloud géré</value></data>
+  <data name="PgvTabAi" xml:space="preserve"><value>Demander à un assistant IA</value></data>
+  <data name="PgvWinStep1" xml:space="preserve"><value>Installez les outils de compilation C++ : dans le Visual Studio Installer (Visual Studio ou les Build Tools for Visual Studio gratuits), sélectionnez la charge de travail "Desktop development with C++" (Développement Desktop en C++). Git doit également être installé.</value></data>
+  <data name="PgvWinStep2" xml:space="preserve"><value>Ouvrez "x64 Native Tools Command Prompt for VS" depuis le menu Démarrer en tant qu'administrateur (clic droit, Exécuter en tant qu'administrateur).</value></data>
+  <data name="PgvWinStep3" xml:space="preserve"><value>Exécutez ces commandes. PGROOT est le dossier d'installation de PostgreSQL (la valeur par défaut de l'installateur EDB est indiquée) :</value></data>
+  <data name="PgvWinStep4" xml:space="preserve"><value>PostgreSQL n'a pas besoin d'être redémarré. Continuez avec l'étape 2.</value></data>
+  <data name="PgvReleaseTag" xml:space="preserve"><value>{0} est la version de pgvector actuelle lors de la compilation de cette version de ContextIndex ; un tag plus récent existe peut-être (voir le README de pgvector).</value></data>
+  <data name="PgvWinTrouble" xml:space="preserve"><value>Si la compilation échoue avec "Cannot open include file: 'postgres.h'", vérifiez PGROOT. Avec "error C2196", utilisez l'invite x64, exécutez nmake /F Makefile.win clean et recommencez. Avec "Access is denied", lancez l'invite en tant qu'administrateur.</value></data>
+  <data name="PgvDebianHint" xml:space="preserve"><value>Le paquet provient du dépôt APT de PostgreSQL (PGDG). Configurez-le comme décrit sur cette page, puis exécutez :</value></data>
+  <data name="PgvRhelHint" xml:space="preserve"><value>Le paquet provient du dépôt Yum de PostgreSQL. Configurez-le pour votre distribution comme décrit sur cette page, puis exécutez :</value></data>
+  <data name="PgvMacHint" xml:space="preserve"><value>Avec le PostgreSQL de Homebrew :</value></data>
+  <data name="PgvMacNote" xml:space="preserve"><value>Le pgvector de Homebrew ne prend en charge que les versions de PostgreSQL les plus récentes de Homebrew, et Postgres.app inclut déjà pgvector. Sinon, compilez-le depuis les sources :</value></data>
+  <data name="PgvDockerHint" xml:space="preserve"><value>Utilisez l'image pgvector/pgvector:pg{0} au lieu de postgres:{0}. C'est l'image officielle de PostgreSQL avec pgvector ; elle s'exécute de la même manière avec le même volume de données. Si cela compte, choisissez le tag de la version Debian de votre image (par exemple pg{0}-trixie ou pg{0}-bookworm).</value></data>
+  <data name="PgvDockerCompose" xml:space="preserve"><value>Dans Docker Compose, changez l'image :</value></data>
+  <data name="PgvCloudHint" xml:space="preserve"><value>Les services PostgreSQL gérés incluent pgvector. Autorisez ou activez l'extension dans les paramètres du fournisseur, puis créez-la avec l'utilisateur administrateur du service :</value></data>
+  <data name="PgvCloudAzure" xml:space="preserve"><value>Azure Database for PostgreSQL : ajoutez VECTOR au paramètre de serveur azure.extensions.</value></data>
+  <data name="PgvCloudAws" xml:space="preserve"><value>Amazon RDS et Aurora : disponible ; l'utilisateur principal (rds_superuser) peut la créer.</value></data>
+  <data name="PgvCloudGcp" xml:space="preserve"><value>Google Cloud SQL : disponible ; un utilisateur ayant le rôle cloudsqlsuperuser peut la créer.</value></data>
+  <data name="PgvCloudSupabase" xml:space="preserve"><value>Supabase : activez "vector" sous Database, Extensions.</value></data>
+  <data name="PgvCloudNeon" xml:space="preserve"><value>Neon : disponible ; créez-la avec le SQL ci-dessous.</value></data>
+  <data name="PgvCloudNote" xml:space="preserve"><value>Si le service n'autorise pas de modifications de template1, demandez à son support comment rendre pgvector disponible dans les nouvelles bases de données.</value></data>
+  <data name="PgvAiIntro" xml:space="preserve"><value>Copiez ce prompt dans un assistant IA. Il décrit ce serveur et demande des commandes étape par étape :</value></data>
+  <data name="PgvAiPromptTitle" xml:space="preserve"><value>Prompt</value></data>
+  <data name="PgvAiAdvice" xml:space="preserve"><value>Utilisez un modèle d'assistant généraliste actuel et performant (un grand modèle de pointe ; pour un agent qui exécute des commandes sur le serveur, un modèle capable d'utiliser des outils). Les petits modèles locaux (environ moins de 14B paramètres, comme les modèles 4B que ContextIndex exécute localement) ne sont pas fiables pour les commandes d'administration de serveur. Ne collez jamais de mots de passe dans le chat.</value></data>
+  <data name="PgvOsUnknown" xml:space="preserve"><value>un système d'exploitation inconnu</value></data>
+  <data name="PgvUnknown" xml:space="preserve"><value>inconnu</value></data>
+  <data name="PgvPromptIntro" xml:space="preserve"><value>J'ai besoin d'aide pour installer l'extension PostgreSQL pgvector pour ContextIndex.</value></data>
+  <data name="PgvPromptCheck" xml:space="preserve"><value>Le test de connexion de ContextIndex indique : "{0}"</value></data>
+  <data name="PgvPromptFacts" xml:space="preserve"><value>Ma configuration :</value></data>
+  <data name="PgvPromptVersion" xml:space="preserve"><value>- Version de PostgreSQL : {0}</value></data>
+  <data name="PgvPromptOs" xml:space="preserve"><value>- Système d'exploitation du serveur de base de données : {0}</value></data>
+  <data name="PgvPromptHosting" xml:space="preserve"><value>- Hébergement : {0}</value></data>
+  <data name="PgvPromptSuperuser" xml:space="preserve"><value>- Le rôle {0} est un superutilisateur : {1}</value></data>
+  <data name="PgvPromptPgvector" xml:space="preserve"><value>- pgvector sur le serveur : {0}</value></data>
+  <data name="PgvPromptPgvectorMissing" xml:space="preserve"><value>non installé</value></data>
+  <data name="PgvPromptPgvectorAvailable" xml:space="preserve"><value>installé (version {0}), mais les nouvelles bases de données ne peuvent pas l'activer</value></data>
+  <data name="PgvPromptTemplate" xml:space="preserve"><value>- pgvector activé dans template1 : {0}</value></data>
+  <data name="PgvPromptGoal" xml:space="preserve"><value>Objectif : installer pgvector et l'activer dans template1 pour que les nouvelles bases de données en héritent.</value></data>
+  <data name="PgvPromptAsk" xml:space="preserve"><value>Donnez-moi des commandes étape par étape pour exactement cette configuration. Ne modifiez aucun autre paramètre du serveur, demandez-moi avant toute action destructive (comme redémarrer, supprimer ou écraser) et ne me demandez jamais de mots de passe.</value></data>
+  <data name="PgvPromptVerify" xml:space="preserve"><value>Enfin, expliquez comment vérifier le résultat dans template1 et dans une nouvelle base de données avec :</value></data>
 </root>

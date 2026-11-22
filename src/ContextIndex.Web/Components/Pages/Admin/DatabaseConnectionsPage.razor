@@ -98,7 +98,7 @@
                     }
                     @if (report is not null)
                     {
-                        <ConnectorChecks Report="report" />
+                        <ConnectorChecks Report="report" OnRetest="TestDraftAsync" Retesting="testing" />
                     }
                 </ChildContent>
             </Section>
