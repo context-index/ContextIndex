@@ -18,6 +18,18 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
     private ILocator Group(string group) => Page.Locator($"[data-testid=gs-group-{group}]");
     private ILocator Searching => Page.GetByTestId("gs-searching");
 
+    /// <summary>
+    /// Loads a page and waits until the router has moved the focus to its heading (FocusOnNavigate, after the first interactive render).
+    /// Ctrl+K before that focused the search, and the heading took the focus away again (the field stayed open but lost the typing).
+    /// </summary>
+    private new async Task GotoAsync(string path)
+    {
+        await base.GotoAsync(path);
+        await NavigationFocusAsync();
+    }
+
+    private Task NavigationFocusAsync() => Expect(Page.Locator("main h1").First).ToBeFocusedAsync();
+
     /// <summary>Opens the global search with Ctrl+K and types the query (as a user would).</summary>
     private async Task SearchAsync(string query, int delay = 20)
     {
@@ -51,6 +63,10 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
     {
         await GotoAsync("/");
         await SearchAsync("usp_CloseOrder");
+        // "Searching" can be gone between two keystrokes (a prefix's results arrived) before the last keystroke reached the server: ↓ then
+        // chose from a prefix's results. The results lead with the expected file before the key is pressed.
+        await Expect(Group("code").GetByRole(AriaRole.Option).First).ToContainTextAsync("schema.sql");
+        await Expect(Searching).ToHaveCountAsync(0);
         await Page.Keyboard.PressAsync("ArrowDown");
         var active = Listbox.Locator("[role=option][aria-selected=true]");
         await Expect(active).ToHaveCountAsync(1);
@@ -64,6 +80,8 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
 
         // Enter right after typing (nothing selected) opens the full search page with the query.
         await Page.Keyboard.PressAsync("Control+K");
+        await Expect(Field).ToBeFocusedAsync();
+        await Expect(Field).ToHaveAttributeAsync("aria-expanded", "true");
         await Page.Keyboard.TypeAsync("invoice archive");
         await Page.Keyboard.PressAsync("Enter");
         await Expect(Page).ToHaveURLAsync(new Regex("/search\\?q=invoice%20archive$"));
@@ -138,6 +156,7 @@ public sealed class GlobalSearchTests(SeededServerFixture fixture, PlaywrightFix
         await Page.GotoAsync("/culture/set?culture=ar&returnUrl=%2Fprojects");
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
         await WaitForInteractiveAsync();
+        await NavigationFocusAsync();
         await Page.Keyboard.PressAsync("Control+K");
         await Expect(Field.Or(Page.Locator("[data-ci-gs-input]"))).ToBeFocusedAsync();
         await Page.Keyboard.TypeAsync("usp_CloseOrder", new() { Delay = 20 });
