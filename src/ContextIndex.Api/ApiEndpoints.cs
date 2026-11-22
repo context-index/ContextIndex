@@ -55,6 +55,7 @@ public static class ApiEndpoints
         app.MapPluginAdministration();
         app.MapStorageAdministration();
         app.MapUpdateAdministration();
+        app.MapUsageStatisticsAdministration();
         app.MapMonitoringApi();
         app.MapChatApi();
         app.MapNotificationApi();

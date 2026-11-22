@@ -1,0 +1,16 @@
+@inherits CultureAwareComponentBase
+@inject IStringLocalizer<SharedResource> L
+@* What the anonymous usage statistics contain and what they never contain (setup page, preview page, administration page). *@
+
+<div class="ci-stack ci-stack-sm" data-testid="usage-statistics-explanation">
+    <p>@L["UsageStatsPurpose"] @L["UsageStatsHow"]</p>
+    <div class="ci-stack ci-stack-xs">
+        <strong>@L["UsageStatsWhatTitle"]</strong>
+        <span class="ci-help">@L["UsageStatsWhat"]</span>
+    </div>
+    <div class="ci-stack ci-stack-xs" data-testid="usage-statistics-never">
+        <strong>@L["UsageStatsNeverTitle"]</strong>
+        <span class="ci-help">@L["UsageStatsNever"]</span>
+    </div>
+    <p class="ci-help" data-testid="usage-statistics-honesty">@L["UsageStatsHonesty"]</p>
+</div>

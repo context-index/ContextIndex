@@ -1,0 +1,181 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.UsageStatistics;
+using ContextIndex.IntegrationTests.Chat;
+using ContextIndex.Modules.Monitoring.Telemetry;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.IntegrationTests.UsageStatistics;
+
+/// <summary>
+/// The web host end to end: real HTTP API, MCP and search calls end up in the hourly buckets (through the existing request analytics and
+/// usage events, no second instrumentation), the preview names no project, file, query or user, the administration API (status, preview,
+/// on/off, send now, delete; RFC 7807 problems; audited), and the setup form's choice.
+/// </summary>
+public sealed class UsageStatisticsWebTests(UsageStatisticsWebTests.Fixture fixture) : IClassFixture<UsageStatisticsWebTests.Fixture>
+{
+    private const string SentinelProject = "sentinel-web-4c1d";
+    private const string SentinelFile = "sentinel-payroll-notes.md";
+    private const string SentinelQuery = "sentinelzebra quarterly payroll";
+
+    public sealed class Fixture : WebTestFactory, IAsyncLifetime
+    {
+        public FakeUsageReceiver Receiver { get; } = new();
+        public string AdminKey { get; private set; } = "";
+
+        protected override IReadOnlyDictionary<string, string?> Settings =>
+            new Dictionary<string, string?> { ["ContextIndex:UsageStatistics:Endpoint"] = FakeUsageReceiver.Endpoint };
+
+        protected override void ConfigureTestServices(IServiceCollection services) =>
+            services.AddHttpClient(UsageReceiverClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Receiver);
+
+        public async ValueTask InitializeAsync()
+        {
+            var admin = await EnsureAdminAsync();
+            await CreateIndexedProjectAsync(SentinelProject, new Dictionary<string, string>
+            {
+                [SentinelFile] = "# Payroll\n\nThe sentinelzebra quarterly payroll notes.\n",
+            });
+            AdminKey = await CreateKeyAsync(admin);
+        }
+    }
+
+    [Fact]
+    public async Task Real_api_mcp_and_search_calls_become_hourly_counters_without_any_name()
+    {
+        var service = fixture.Services.GetRequiredService<UsageStatisticsService>();
+        var clock = new ManualTimeProvider(DateTimeOffset.UtcNow);
+        service.Clock = clock;
+        await service.SetEnabledAsync(true, "test", null, TestContext.Current.CancellationToken);
+        await service.DeleteLocalDataAsync("test", null, TestContext.Current.CancellationToken);
+
+        var key = fixture.CreateKeyClient(fixture.AdminKey);
+        var search = await key.GetAsync("/api/v1/search?q=" + Uri.EscapeDataString(SentinelQuery) + "&mode=keyword&project=" + SentinelProject,
+            TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, search.StatusCode);
+        Assert.Contains(SentinelFile, await search.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await key.GetAsync("/api/v1/projects/" + SentinelProject + "-missing", TestContext.Current.CancellationToken)).StatusCode);
+        WebTestFactory.McpText(await WebTestFactory.CallMcpToolAsync(key, "search_knowledge", new { query = SentinelQuery, projectIds = new[] { SentinelProject } }), out var mcpError);
+        Assert.False(mcpError);
+
+        // The request analytics flush every 30 s and the usage events every 2 s; flush/wait instead of sleeping.
+        await fixture.Services.GetRequiredService<TelemetryFlushService>().FlushAsync(TestContext.Current.CancellationToken);
+        for (var i = 0; i < 100; i++)
+        {
+            using var scope = fixture.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+            if (await db.UsageEvents.CountAsync(u => u.Operation == "search" && u.Channel == "mcp", TestContext.Current.CancellationToken) > 0
+                && await db.UsageEvents.CountAsync(u => u.Operation == "search" && u.Channel == "api", TestContext.Current.CancellationToken) > 0) break;
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+
+        clock.Advance(TimeSpan.FromHours(2));
+        var json = await service.PreviewJsonAsync(TestContext.Current.CancellationToken);
+        foreach (var sentinel in new[] { SentinelProject, SentinelFile, SentinelQuery, "sentinel", "payroll", fixture.DataDirectory })
+            Assert.DoesNotContain(sentinel, json, StringComparison.OrdinalIgnoreCase);
+        using var report = JsonDocument.Parse(json);
+        var counters = new Dictionary<string, long>();
+        foreach (var bucket in report.RootElement.GetProperty("buckets").EnumerateArray())
+            foreach (var counter in bucket.GetProperty("counters").EnumerateObject())
+                counters[counter.Name] = counters.GetValueOrDefault(counter.Name) + counter.Value.GetInt64();
+        Assert.True(counters.GetValueOrDefault("api.requests{group=search,status=2xx}") >= 1, json);
+        Assert.True(counters.GetValueOrDefault("api.requests{group=projects,status=4xx}") >= 1, json);
+        Assert.True(counters.GetValueOrDefault("mcp.tool_calls{tool=search_knowledge,transport=http}") >= 1, json);
+        Assert.True(counters.GetValueOrDefault("mcp.http_requests{status=2xx}") >= 1, json);
+        Assert.True(counters.GetValueOrDefault("search.requests{channel=api,mode=keyword}") >= 1, json);
+        Assert.True(counters.Where(c => c.Key.StartsWith("search.requests{channel=mcp,", StringComparison.Ordinal)).Sum(c => c.Value) >= 1, json);
+        Assert.True(report.RootElement.GetProperty("state").GetProperty("projects").GetInt32() >= 1);
+        Assert.Equal(1, report.RootElement.GetProperty("installation").GetProperty("uiLanguages").EnumerateObject().Sum(p => p.Value.GetInt32()));
+        Assert.True(report.RootElement.GetProperty("state").GetProperty("requestAnalytics").GetBoolean());
+    }
+
+    [Fact]
+    public async Task The_administration_api_shows_previews_switches_sends_and_deletes_with_problems_and_audit()
+    {
+        var service = fixture.Services.GetRequiredService<UsageStatisticsService>();
+        var clock = new ManualTimeProvider(DateTimeOffset.UtcNow);
+        service.Clock = clock;
+        using var admin = await fixture.LoginAsync("admin", WebTestFactory.AdminPassword);
+        var key = fixture.CreateKeyClient(fixture.AdminKey);
+        var anonymous = fixture.CreateClient(new() { AllowAutoRedirect = false });
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync("/api/v1/admin/usage-statistics", TestContext.Current.CancellationToken)).StatusCode);
+        Assert.True((await key.GetAsync("/api/v1/admin/usage-statistics", TestContext.Current.CancellationToken)).StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden);
+
+        var put = await admin.PutAsJsonAsync("/api/v1/admin/usage-statistics/enabled", new { enabled = false }, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, put.StatusCode);
+        Assert.False((await put.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("enabled").GetBoolean());
+        var disabled = await admin.PostAsync("/api/v1/admin/usage-statistics/send", null, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Conflict, disabled.StatusCode);
+        Assert.Equal("application/problem+json", disabled.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("usage-statistics-disabled", (await disabled.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("code").GetString());
+
+        Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync("/api/v1/admin/usage-statistics/enabled", new { enabled = true }, TestContext.Current.CancellationToken)).StatusCode);
+        clock.Advance(TimeSpan.FromHours(2));
+        var preview = await admin.GetAsync("/api/v1/admin/usage-statistics/preview", TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
+        Assert.Equal("application/json", preview.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(1, (await preview.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("schema").GetInt32());
+
+        var before = fixture.Receiver.Reports;
+        var send = await admin.PostAsync("/api/v1/admin/usage-statistics/send", null, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, send.StatusCode);
+        var status = await send.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.Equal(UsageSendResults.Sent, status.GetProperty("lastResult").GetString());
+        Assert.Equal("usage.example.test", status.GetProperty("endpointHost").GetString());
+        Assert.True(fixture.Receiver.Reports > before);
+
+        // State changes need the CSRF header.
+        using var noCsrf = await fixture.LoginAsync("admin", WebTestFactory.AdminPassword);
+        noCsrf.DefaultRequestHeaders.Remove("X-Requested-With");
+        Assert.Equal(HttpStatusCode.Forbidden, (await noCsrf.DeleteAsync("/api/v1/admin/usage-statistics/data", TestContext.Current.CancellationToken)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync("/api/v1/admin/usage-statistics/data", TestContext.Current.CancellationToken)).StatusCode);
+        var after = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/usage-statistics", TestContext.Current.CancellationToken);
+        Assert.Equal(0, after.GetProperty("pendingBuckets").GetInt32() + after.GetProperty("sentBuckets").GetInt32());
+
+        using var scope = fixture.Services.CreateScope();
+        var actions = await scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>().AuditEvents.AsNoTracking()
+            .Where(a => a.Action.StartsWith("usage-statistics.")).Select(a => a.Action).ToListAsync(TestContext.Current.CancellationToken);
+        Assert.Contains("usage-statistics.disabled", actions);
+        Assert.Contains("usage-statistics.enabled", actions);
+        Assert.Contains("usage-statistics.sent", actions);
+        Assert.Contains("usage-statistics.deleted", actions);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_setup_form_stores_the_usage_statistics_choice(bool share)
+    {
+        await using var factory = new WebTestFactory();
+        await factory.InitializeDatabaseAsync();
+        var client = factory.CreateClientFrom("127.0.0.1");
+        var page = await (await client.GetAsync("/account/setup", TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        // Pre-selected, explained, with the link to the real preview.
+        Assert.Contains("name=\"usageStatistics\"", page, StringComparison.Ordinal);
+        Assert.Matches("data-testid=\"setup-usage-statistics-option\"[^>]*checked|checked[^>]*data-testid=\"setup-usage-statistics-option\"", page);
+        Assert.Contains("/account/setup/usage-statistics", page, StringComparison.Ordinal);
+        var previewPage = await client.GetAsync("/account/setup/usage-statistics", TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, previewPage.StatusCode);
+        Assert.Contains("&quot;schema&quot;: 1", await previewPage.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+
+        var token = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/setup");
+        var form = new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = token, ["userName"] = "owner", ["displayName"] = "Owner",
+            ["password"] = WebTestFactory.AdminPassword, ["confirmPassword"] = WebTestFactory.AdminPassword,
+        };
+        if (share) form["usageStatistics"] = "true";
+        var response = await client.PostAsync("/account/setup", new FormUrlEncodedContent(form), TestContext.Current.CancellationToken);
+        Assert.Equal("/", response.Headers.Location?.ToString());
+        var settings = await factory.Services.GetRequiredService<UsageStatisticsService>().GetSettingsAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(share, settings.Enabled);
+        Assert.Equal("owner", settings.ChangedBy);
+        // After the setup the anonymous preview is gone (administrators use Administration → Usage statistics).
+        var later = await factory.CreateClientFrom("127.0.0.1").GetAsync("/account/setup/usage-statistics", TestContext.Current.CancellationToken);
+        Assert.NotEqual(HttpStatusCode.OK, later.StatusCode);
+    }
+}
