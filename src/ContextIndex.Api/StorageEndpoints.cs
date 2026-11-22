@@ -14,6 +14,12 @@ public sealed record DatabaseConnectorSummary(string ConnectorType, bool Support
 public sealed record StoragePlanRequest(string? TargetProvider, string? Method);
 public sealed record StorageConfirmationRequest(string? ConfirmProjectName);
 public sealed record StorageRevertRequest(Guid? StorageId, string? ConfirmProjectName);
+/// <param name="Budgets">Per server (host:port): the worst case of the given number of processes against the available connections.</param>
+public sealed record DatabaseConnectionsResponse(DatabaseConnectionsReport Connections, IReadOnlyDictionary<string, ConnectionBudget> Budgets)
+{
+    /// <summary>The web host and one CLI command or stdio MCP server.</summary>
+    public const int DefaultProcesses = 2;
+}
 public sealed record StorageDefaultsResponse(string DefaultProvider, bool SharedStorageAllowed, IReadOnlyList<string> Providers);
 
 /// <summary>
@@ -27,7 +33,7 @@ public static class StorageEndpoints
     public static IEndpointRouteBuilder MapStorageAdministration(this IEndpointRouteBuilder app)
     {
         var connectors = app.MapGroup("/api/v1/admin/database-connectors").RequireAuthorization(Policies.Administrator)
-            .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>()
+            .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata())
             .RequireRateLimiting("api").WithTags("Database connectors").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
 
         connectors.MapGet("", async (HttpContext http, DatabaseConnectorService service) =>
@@ -78,8 +84,22 @@ public static class StorageEndpoints
             .Produces<ConnectorTestReport>();
 
         var storage = app.MapGroup("/api/v1/admin/storage").RequireAuthorization(Policies.Administrator)
-            .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>()
+            .AddEndpointFilter<AdministratorScopeFilter>().AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata())
             .RequireRateLimiting("api").WithTags("Project databases").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
+
+        storage.MapGet("/connections", async (HttpContext http, DatabaseConnectionsService connections, int? processes) =>
+            {
+                var report = await connections.GetAsync(await http.GetAccessScopeAsync(), http.RequestAborted);
+                var count = processes ?? DatabaseConnectionsResponse.DefaultProcesses;
+                return Results.Ok(new DatabaseConnectionsResponse(report, report.Servers.ToDictionary(s => s.Server, s => s.Assess(count), StringComparer.OrdinalIgnoreCase)));
+            })
+            .WithSummary("Database connections: effective pool settings (never passwords), connections in use, the server's limits and the worst-case connection budget.")
+            .WithDescription("PostgreSQL: per server the pools of this process (management database, shared knowledge tables, project databases, schema owner) with " +
+                             "Max/Min Pool Size, timeouts, multiplexing and the connections in use and idle (Npgsql pool statistics), max_connections, " +
+                             "superuser_reserved_connections and reserved_connections, and the sessions of ContextIndex's databases by application and state " +
+                             "(pg_stat_activity). budgets compares the worst case (pool sizes x processes) with the available connections; canExceed=true means " +
+                             "the server can run out of connections. SQLite: the management database file, journal mode and busy timeout.")
+            .Produces<DatabaseConnectionsResponse>();
 
         storage.MapGet("/defaults", async (ProjectStorageSettings settings, ContextIndexOptions options, HttpContext http) =>
                 Results.Ok(Defaults((await settings.GetDefaultsAsync(http.RequestAborted)).DefaultProvider, options)))
@@ -121,7 +141,7 @@ public static class StorageEndpoints
 
         // Project database of one project: status for managers, changes for administrators.
         var project = app.MapGroup("/api/v1/manage/projects/{projectId}/storage").RequireAuthorization(Policies.Interactive)
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api")
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting("api")
             .WithTags("Project databases").WithProblemResponses().ProducesProblem(StatusCodes.Status409Conflict);
 
         project.MapGet("", async (HttpContext http, ProjectStorageStatusService status, string projectId) =>

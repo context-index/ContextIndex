@@ -134,6 +134,8 @@
                     <EmptyContent><span class="ci-muted">@L["NoProjectDatabases"]</span></EmptyContent>
                 </DataTable>
             </Section>
+
+            <DatabaseConnectionUsage Report="connections" @bind-Processes="processes" Loading="loadingConnections" OnRefresh="LoadConnectionsAsync" />
         </div>
 
         <aside class="ci-stack" aria-label="@L["NewProjectDefaults"]">
@@ -184,7 +186,23 @@
             : Array.Empty<UiOption<string>>(),
     ];
 
-    protected override async Task OnInitializedAsync() => await LoadAsync();
+    private DatabaseConnectionsReport? connections;
+    private int processes = ContextIndex.Api.DatabaseConnectionsResponse.DefaultProcesses;
+    private bool loadingConnections;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        await LoadConnectionsAsync();
+    }
+
+    /// <summary>Pools, connections in use and the server limits (read separately: a slow or unreachable server never blocks the form).</summary>
+    private async Task LoadConnectionsAsync()
+    {
+        loadingConnections = true;
+        await TryAsync(async () => connections = await QueryAdminAsync((sp, scope, ct) => sp.Get<DatabaseConnectionsService>().GetAsync(scope, ct)));
+        loadingConnections = false;
+    }
 
     private async Task LoadAsync()
     {

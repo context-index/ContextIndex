@@ -31,7 +31,7 @@ public static class ChatEndpoints
     public static IEndpointRouteBuilder MapChatApi(this IEndpointRouteBuilder app)
     {
         var chat = app.MapGroup("/api/v1/chat").RequireAuthorization(Policies.Interactive)
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithTags("Chat").WithProblemResponses();
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting("api").WithTags("Chat").WithProblemResponses();
 
         chat.MapGet("/status", async (HttpContext http, ChatService service) => Results.Ok(await service.GetStatusAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("Whether the chat is enabled, the selectable models (with availability, resource warnings and load state), defaults and retention.")
@@ -224,7 +224,7 @@ public static class ChatEndpoints
     private static void MapAdministration(IEndpointRouteBuilder app)
     {
         var admin = app.MapGroup("/api/v1/admin/chat").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>()
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api").WithTags("Chat administration")
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting("api").WithTags("Chat administration")
             .WithProblemResponses();
 
         admin.MapGet("/models", async (HttpContext http, ChatAdministrationService service) =>

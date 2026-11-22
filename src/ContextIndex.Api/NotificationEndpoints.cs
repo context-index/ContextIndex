@@ -20,7 +20,7 @@ public static class NotificationEndpoints
     public static IEndpointRouteBuilder MapNotificationApi(this IEndpointRouteBuilder app)
     {
         var admin = app.MapGroup("/api/v1/admin/notifications").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>()
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api")
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting("api")
             .WithTags("Notification administration").WithProblemResponses();
 
         admin.MapGet("", async (HttpContext http, NotificationAdminService service) => Results.Ok(await service.GetAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
@@ -79,7 +79,7 @@ public static class NotificationEndpoints
             .WithSummary("Set (or with null remove) a user's Telegram chat id, verified by the administrator (audited).").Produces(StatusCodes.Status204NoContent);
 
         var mine = app.MapGroup("/api/v1/account/notifications").RequireAuthorization(Policies.Interactive)
-            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().RequireRateLimiting("api")
+            .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<CsrfHeaderFilter>().WithMetadata(new CsrfHeaderFilter.Metadata()).RequireRateLimiting("api")
             .WithTags("My notifications").WithProblemResponses();
 
         mine.MapGet("", async (HttpContext http, MyNotificationsService service) => Results.Ok(await service.GetAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))

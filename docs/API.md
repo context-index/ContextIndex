@@ -7,6 +7,33 @@ All responses are JSON (`camelCase`, enums as strings, nulls omitted). Errors us
 (independent of `Accept-Language`); the web UI shows the same service messages in the UI culture: they are defined once as
 templates with codes (`ContextIndex.Core.Text.ServiceMessages`) and translated through the `Svc_<Code>` resources.
 
+## Errors
+
+Every error of `/api/...` is an RFC 7807 problem (`application/problem+json`) with `title`, `status`, `detail` and `traceId` —
+in every environment, Development included (the HTML developer exception page is only used for UI pages). Invalid input is a
+`400` validation problem whose `errors` object names each offending field, and `detail` repeats the first one:
+
+```json
+{ "title": "Invalid request", "status": 400, "detail": "q: The search text is required.",
+  "errors": { "q": ["The search text is required."] }, "traceId": "00-…" }
+```
+
+- Missing or blank required parameters (`q`, `key`, `path`, `repository`), values outside a closed set (`mode`, `direction`,
+  `minimumCertainty`, `storage`, `format`, … — the message lists the allowed values), numbers below their minimum (`page=0`,
+  `offset=-1`) and values that cannot be bound (`page=abc`, `sourceId=not-a-guid`) are rejected before the endpoint runs. Values
+  above a documented maximum are reduced to the server limit, as before.
+- Malformed JSON bodies point at the position (`body: The request body is not valid JSON (line 1, position 14).`), wrong value
+  types at the field (`expiresInDays: Expected a whole number …`); a missing body is `body: A JSON request body is required.`,
+  a body that is not JSON a `415`.
+- Body-less error statuses get a problem body as well: `401` (no valid credentials), `403` (valid credentials, missing role,
+  permission, browser session or CSRF header), `404` (also unknown API routes and projects you cannot read), `405`.
+- Unexpected errors are logged and answered with a generic `500`; responses never contain stack traces, SQL, request headers or
+  cookies.
+
+The descriptions, defaults, allowed values, limits and examples of every parameter come from one catalog
+(`ContextIndex.Api.Documentation.ApiParameterCatalog`) that also drives this validation; request body examples come from
+`ApiRequestExamples` (built from the request types, so they stay valid).
+
 ## Authentication
 
 | Method | How | Allowed |
@@ -17,6 +44,14 @@ templates with codes (`ContextIndex.Core.Text.ServiceMessages`) and translated t
 
 Create keys under **API keys** in the UI (`POST /api/v1/account/api-keys` with a browser session). Keys are shown once, stored as
 SHA-256 hashes, can expire and are revocable immediately. Revoking a user's access revokes their keys' access as well.
+
+In the API reference (`/api/docs`, Scalar) requests are sent from the page itself: when you are signed in, the browser attaches
+the session cookie automatically (the *Cookie* scheme needs no input; Scalar cannot set an HttpOnly cookie, and a value typed
+there would only become a `Cookie` header that browsers drop). To call the API with a key, choose **Bearer** in the
+authentication panel (preselected) and paste `cix_…`; an empty Bearer token falls back to the session. Nothing is persisted in
+the browser. State-changing operations list the required `X-Requested-With: ContextIndex` header, prefilled. Every parameter
+and JSON body has realistic, named examples (the example selector fills the request), and the page loads nothing from outside
+the server (no telemetry, AI agent, MCP integration or web fonts).
 
 The OpenAPI document declares these as security schemes — `ApiKey` (header `X-Api-Key`), `Bearer` (HTTP bearer with a `cix_`
 key) and `Cookie` (browser session) — and every operation lists the schemes it accepts: knowledge endpoints all three,
@@ -140,6 +175,7 @@ contain passwords or connection strings. Concepts, safety rules and the PostgreS
 | `GET/PUT /api/v1/admin/storage/defaults` | Database of new projects: `{"defaultProvider": "sqlite"}` (`postgresql`, or `shared` in compatibility mode). |
 | `GET /api/v1/admin/storage/databases?projectId=` | Project databases (active, retired, failed) with provider, location, slot and health. |
 | `DELETE /api/v1/admin/storage/databases/{id}?confirmProjectName=` | Remove a retired or failed database permanently. |
+| `GET /api/v1/admin/storage/connections?processes=2` | Database connections (*Administration → Database connections*): per PostgreSQL server the pools of this process (management database, shared knowledge tables, project databases, schema owner) with their effective settings (Max/Min Pool Size, timeouts, idle lifetime, application name — never passwords or connection strings) and the connections in use and idle (Npgsql pool statistics), `max_connections`, `superuser_reserved_connections`, `reserved_connections` and the sessions of ContextIndex's databases by application and state (`pg_stat_activity`); `budgets` compares the worst case (pool sizes × `processes`) with the available connections (`canExceed`). SQLite: file, journal mode, busy and command timeout. |
 | `GET /api/v1/admin/storage/jobs?projectId=`, **GET** `/api/v1/admin/storage/jobs/{id}` | Migration and reindexing jobs: progress, phase, message, error, validation report. |
 | `GET /api/v1/manage/projects/{projectId}/storage` | Provider, health, size, last connection check, indexing and migration status (project managers; `location` for administrators). |
 | `POST /api/v1/manage/projects/{projectId}/storage/check` | Check the connection to the project database now. |
