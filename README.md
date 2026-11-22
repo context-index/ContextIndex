@@ -161,8 +161,7 @@ documentation may be incorporated into the official project, the relevant rights
 acceptance workflow. Merely opening a Pull Request or merging it does not by itself transfer copyright.
 
 > [!NOTE]
-> The contribution agreement and its signing workflow are drafts until approved and enabled. External contributions are not
-> accepted under this workflow before that approval.
+> External contributions are accepted once the electronic acceptance workflow for the agreement is enabled.
 
 ## License
 
