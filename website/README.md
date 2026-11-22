@@ -39,8 +39,8 @@ npm run serve                    # http://127.0.0.1:3000/ (German at /de/, Arabi
 | `sidebars.ts` | The information architecture: every section and page in reading order. Add new pages here. |
 | `i18n/<locale>/` | Translations: `docusaurus-plugin-content-docs/current/` (pages), `code.json` (texts of the React components), `docusaurus-theme-classic/navbar.json` and `footer.json`, `docusaurus-plugin-content-docs/current.json` (sidebar labels). |
 | `src/css/custom.css` | The theme: the product's colour tokens (light and dark), fonts, navigation, tables, admonitions. |
-| `src/components/` | `Screenshot` (theme- and language-aware screenshots with numbered callouts), `MadeInSwitzerland` (header and footer line with the inline SVG heart and Swiss flag). |
-| `src/theme/` | Two small theme extensions: the navbar item type `custom-madeInSwitzerland` and the footer bottom line. |
+| `src/components/` | `Screenshot` (theme- and language-aware screenshots with numbered callouts), `MadeInSwitzerland` (footer line with the inline SVG heart and Swiss flag). |
+| `src/theme/` | One small theme extension: the footer bottom line ("Made with ♥ in Switzerland" and the copyright). |
 | `src/pages/` | The home page and the license placeholder page. |
 | `src/data/screenshots.json` | Written by the screenshot generator: size and callout regions of every screenshot. Do not edit by hand. |
 | `static/img/docs/` | Written by the screenshot generator: `<name>.<lang>.<theme>.png`. |

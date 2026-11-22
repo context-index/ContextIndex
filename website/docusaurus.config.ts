@@ -116,7 +116,6 @@ const config: Config = {
             {type: 'doc', docId: 'benchmarks/index', label: 'Benchmarks'},
           ],
         },
-        {type: 'custom-madeInSwitzerland', position: 'right'},
         {...licenseLink, label: 'License', position: 'right', className: 'ci-nav-license'},
         {type: 'localeDropdown', position: 'right'},
         {type: 'search', position: 'right'},
