@@ -24,7 +24,7 @@ namespace ContextIndex.Web.Tests;
 /// </summary>
 public sealed class GlobalSearchUiTests : IAsyncDisposable
 {
-    private static readonly TimeSpan Wait = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan Wait = TestHost.Wait;
     private readonly BunitContext context = TestHost.Create();
     private readonly FakeSource source = new();
     private readonly InteractiveOperationLimiter limiter = new(new RateLimiting.Settings(10, TimeSpan.FromMinutes(1), 60, 10, 10, 4));
