@@ -6,8 +6,17 @@ namespace ContextIndex.Web.Tests;
 /// <summary>bUnit context with the UI services (toasts, confirmations, shell state) and the real localization resources.</summary>
 internal static class TestHost
 {
+    /// <summary>
+    /// Bound of bUnit's WaitFor operations (bUnit's default is one second) and of the tests' own waits for a render. A wait returns as soon as
+    /// its condition holds, so the bound only decides when a failing test gives up: the test thread blocks in the wait while the renders run
+    /// on the thread pool, and on a loaded machine (every suite in parallel, other processes) a render can take seconds. bUnit reports an
+    /// expired wait as a timeout, which the test run listed as cancelled after a few seconds.
+    /// </summary>
+    public static readonly TimeSpan Wait = TimeSpan.FromSeconds(30);
+
     public static BunitContext Create()
     {
+        BunitContext.DefaultWaitTimeout = Wait;
         var context = new BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
         context.Services.AddLocalization(o => o.ResourcesPath = "Resources");
