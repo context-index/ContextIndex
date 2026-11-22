@@ -11,9 +11,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- NU1608: transitive dependency version constraints are validated by tests. -->
     <NoWarn>$(NoWarn);NU1608</NoWarn>
-    <Company>ContextIndex contributors</Company>
+    <Company>Husam Ebish</Company>
     <Product>ContextIndex</Product>
-    <Copyright>Copyright (c) ContextIndex contributors</Copyright>
+    <Copyright>Copyright © 2026 Husam Ebish</Copyright>
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
     <SatelliteResourceLanguages>en;de</SatelliteResourceLanguages>
   </PropertyGroup>
