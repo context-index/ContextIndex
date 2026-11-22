@@ -315,7 +315,7 @@
   <data name="Index_changed_files_2fb8b3d6" xml:space="preserve"><value>Indexar ficheiros alterados</value></data>
   <data name="Index_changed_files_only_2fa3e414" xml:space="preserve"><value>Indexar apenas ficheiros alterados</value></data>
   <data name="Indexing_cc24d96e" xml:space="preserve"><value>Indexação</value></data>
-  <data name="Indexing_diagnostics_per_file_2c336d8b" xml:space="preserve"><value>Diagnósticos de indexação (por ficheiro e fase), filtráveis por projeto, execução e gravidade.</value></data>
+  <data name="Indexing_diagnostics_per_file_e9fda7a9" xml:space="preserve"><value>Diagnósticos de indexação (por ficheiro e fase) dos projetos que o autor do pedido pode gerir, filtráveis por projeto, execução e gravidade.</value></data>
   <data name="Indexing_run_id_5344313a" xml:space="preserve"><value>ID da execução de indexação.</value></data>
   <data name="Indexing_runs_of_readable_e42f63de" xml:space="preserve"><value>Execuções de indexação de projetos legíveis com tempos por fase, filtráveis por projeto, estado, acionador, intervalo de datas e ficheiro.</value></data>
   <data name="Indexing_statistics_and_performance_8b00704c" xml:space="preserve"><value>Estatísticas e desempenho da indexação de cada projeto.</value></data>
@@ -366,6 +366,7 @@
   <data name="Look_for_the_code_1fd05965" xml:space="preserve"><value>Procurar agora o código entre as mensagens recentes do bot (também é feito em segundo plano a cada 10 segundos).</value></data>
   <data name="MCP_analytics_tool_calls_6ed518e2" xml:space="preserve"><value>Análise do MCP: chamadas de ferramentas por ferramenta, transporte (HTTP/stdio), cliente, utilizador e projeto; falhas de autenticação do endpoint e sessões ativas.</value></data>
   <data name="MCP_only_e4f15351" xml:space="preserve"><value>Apenas MCP</value></data>
+  <data name="Management_database_5bebcfbb" xml:space="preserve"><value>Base de dados de gestão</value></data>
   <data name="Mark_the_conversation_as_36543b2d" xml:space="preserve"><value>Marcar a conversa como vista: a sua última resposta deixa de estar por ver (a lista de conversas e o distintivo do chat acompanham).</value></data>
   <data name="Markdown_documentation_5fb87b86" xml:space="preserve"><value>Documentação Markdown</value></data>
   <data name="Markdown_documents_66343d4a" xml:space="preserve"><value>Documentos Markdown</value></data>
@@ -480,7 +481,9 @@
   <data name="PostgreSQL_database_31c8bd45" xml:space="preserve"><value>Base de dados PostgreSQL</value></data>
   <data name="PostgreSQL_per_server_the_c75e3283" xml:space="preserve"><value>PostgreSQL: por servidor, os pools deste processo (base de dados de gestão, tabelas de conhecimento partilhadas, bases de dados de projeto, proprietário do esquema) com Max/Min Pool Size, tempos limite, multiplexagem e as ligações em uso e inativas (estatísticas de pool do Npgsql), max_connections, superuser_reserved_connections e reserved_connections, e as sessões das bases de dados do ContextIndex por aplicação e estado (pg_stat_activity). budgets compara o pior caso (tamanhos dos pools x processos) com as ligações disponíveis; canExceed=true significa que o servidor pode ficar sem ligações. SQLite: o ficheiro da base de dados de gestão, o modo de journal e o busy timeout.</value></data>
   <data name="PostgreSQL_server_with_pgvector_b2312816" xml:space="preserve"><value>Servidor PostgreSQL com pgvector.</value></data>
+  <data name="PostgreSQL_through_the_saved_bc3b5c4e" xml:space="preserve"><value>PostgreSQL através da ligação guardada</value></data>
   <data name="PostgreSQL_with_TLS_and_7dcbef7a" xml:space="preserve"><value>PostgreSQL com TLS e uma função de runtime separada</value></data>
+  <data name="PostgreSQL_with_a_connection_20fda2ac" xml:space="preserve"><value>PostgreSQL com uma cadeia de ligação</value></data>
   <data name="Preview_a_change_of_e74ff5fb" xml:space="preserve"><value>Pré-visualizar uma alteração do modelo de embedding dos projetos: projetos afetados, fragmentos a voltar a gerar embeddings, tempo estimado e armazenamento de vetores. Não altera nada.</value></data>
   <data name="Progress_validation_report_and_05d481f0" xml:space="preserve"><value>Progresso, relatório de validação e erros de uma alteração da base de dados.</value></data>
   <data name="Project_98595978" xml:space="preserve"><value>Projeto</value></data>
@@ -609,6 +612,7 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="Search_text_words_a_026fdf8e" xml:space="preserve"><value>Texto de pesquisa: palavras, uma frase, um identificador ou um código de erro. A pesquisa híbrida combina correspondências por palavras-chave (texto integral) e semânticas (embedding).</value></data>
   <data name="Second_page_eefc4955" xml:space="preserve"><value>Segunda página</value></data>
   <data name="Secret_name_d78ff5ef" xml:space="preserve"><value>Nome do segredo.</value></data>
+  <data name="Select_the_management_database_c0696ada" xml:space="preserve"><value>Selecionar a base de dados de gestão (aplica-se após um reinício; a nova base de dados começa vazia e nada é migrado).</value></data>
   <data name="Send_a_test_e_e5db5f5d" xml:space="preserve"><value>Enviar um e-mail de teste com as definições SMTP guardadas (destinatário predefinido: o endereço do próprio administrador).</value></data>
   <data name="Send_a_test_message_cfa60e8e" xml:space="preserve"><value>Enviar agora uma mensagem de teste para um webhook do sistema.</value></data>
   <data name="Send_a_test_message_ebc1b4fd" xml:space="preserve"><value>Enviar uma mensagem de teste para o destino do próprio autor do pedido num canal.</value></data>
@@ -652,12 +656,15 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="Ten_entities_6704c413" xml:space="preserve"><value>Dez entidades</value></data>
   <data name="Ten_results_4507cfa5" xml:space="preserve"><value>Dez resultados</value></data>
   <data name="Ten_runs_aaa028ff" xml:space="preserve"><value>Dez execuções</value></data>
+  <data name="Test_a_management_database_ee369297" xml:space="preserve"><value>Testar uma base de dados de gestão: acessível, suportada, pgvector e, no PostgreSQL, se a função pode criar bases de dados (CREATEDB).</value></data>
   <data name="Test_e_mail_to_7dc24eb9" xml:space="preserve"><value>E-mail de teste para um endereço</value></data>
   <data name="Test_the_saved_profile_29602a20" xml:space="preserve"><value>Testar o perfil guardado (verificações só de leitura)</value></data>
   <data name="Test_the_saved_profile_2f4a5131" xml:space="preserve"><value>Testar o perfil guardado ou valores não guardados: conectividade, autenticação, versão, TLS, CREATEDB, pgvector, privilégios.</value></data>
   <data name="Test_the_web_search_d001a4f4" xml:space="preserve"><value>Testar o fornecedor de pesquisa na Web com a consulta "test" (as definições não precisam de estar guardadas): formato JSON desativado, limite de pedidos, inacessível ou o número de resultados.</value></data>
   <data name="Test_to_your_own_b756ca98" xml:space="preserve"><value>Teste para o seu próprio endereço</value></data>
+  <data name="Tested_before_saving_like_edf91d53" xml:space="preserve"><value>Testado antes de guardar, tal como no POST: uma função de aprovisionamento sem CREATEDB é recusada com 409 (create-database-privilege-missing), exceto se já houver bases de dados de projeto a usar o perfil; nesse caso a alteração é guardada e o perfil continua sem poder aprovisionar.</value></data>
   <data name="The_Git_working_tree_cc0cd0d7" xml:space="preserve"><value>A árvore de trabalho Git, incluindo as alterações sem commit.</value></data>
+  <data name="The_SQLite_file_in_07ce1eca" xml:space="preserve"><value>O ficheiro SQLite no diretório de dados</value></data>
   <data name="The_backend_project_54765a38" xml:space="preserve"><value>O projeto de backend</value></data>
   <data name="The_body_is_the_1dcea4ff" xml:space="preserve"><value>O corpo é o ficheiro de licença emitido pelo editor do plugin (no máximo 64 KB). O anfitrião verifica se é uma licença para este plugin; o plugin verifica a respetiva assinatura, a associação à instalação e a validade.</value></data>
   <data name="The_caller_s_conversations_5eb1d77a" xml:space="preserve"><value>As conversas do autor do pedido, atualizadas mais recentemente primeiro (as conversas são privadas do respetivo proprietário).</value></data>
@@ -674,11 +681,12 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="The_last_7_days_57160a32" xml:space="preserve"><value>Os últimos 7 dias</value></data>
   <data name="The_license_file_installed_ff2f6cb2" xml:space="preserve"><value>O ficheiro de licença instalado para um plugin e o estado de licença indicado pelo plugin.</value></data>
   <data name="The_main_branch_7f3c8908" xml:space="preserve"><value>O branch principal</value></data>
+  <data name="The_management_database_in_c95b4a41" xml:space="preserve"><value>A base de dados de gestão em uso e uma seleção guardada à espera de um reinício (nunca uma cadeia de ligação).</value></data>
   <data name="The_neighbourhood_of_one_3ab9f6ac" xml:space="preserve"><value>A vizinhança de uma entidade (focus).</value></data>
   <data name="The_next_page_of_9086ba11" xml:space="preserve"><value>A página seguinte de 100</value></data>
-  <data name="The_password_is_encrypted_7a4ec408" xml:space="preserve"><value>A palavra-passe é encriptada com o ASP.NET Core Data Protection. Uma função de runtime separada (sem CREATEDB) é opcional e recomendada.</value></data>
+  <data name="The_password_is_encrypted_0a0d9506" xml:space="preserve"><value>A palavra-passe é encriptada com o ASP.NET Core Data Protection. Uma função de runtime separada (sem CREATEDB) é opcional e recomendada. Os valores são testados antes de serem guardados: quando a função de aprovisionamento inicia sessão mas não pode criar bases de dados (sem CREATEDB nem superutilizador), nada é guardado e a resposta é 409 com o código create-database-privilege-missing, a função e a correção (ALTER ROLE ... CREATEDB;). Um servidor inacessível é guardado com o respetivo teste falhado.</value></data>
   <data name="The_project_s_name_c662b5af" xml:space="preserve"><value>O nome do projeto, introduzido novamente para confirmar a remoção permanente.</value></data>
-  <data name="The_request_body_is_558e19be" xml:space="preserve"><value>O corpo do pedido é o ficheiro do pacote (ZIP). É totalmente validado (caminhos, tipos de ficheiro, tamanhos, manifesto, compatibilidade com o anfitrião, assinatura do editor, política de pacotes) antes de ser movido para &lt;plugins&gt;/&lt;plugin id&gt;/. Uma atualização mantém a versão em execução ativa até a nova versão ser aprovada; a aprovação troca-a sem reinício. As rejeições devolvem 400 e são auditadas.</value></data>
+  <data name="The_request_body_is_362aaa0b" xml:space="preserve"><value>O corpo do pedido é o ficheiro do pacote (ZIP). É totalmente validado (caminhos, tipos de ficheiro, tamanhos, manifesto, compatibilidade com o anfitrião, assinatura do editor, política de pacotes) antes de ser movido para &lt;plugins&gt;/&lt;plugin id&gt;/. Uma atualização mantém a versão em execução ativa até a nova versão ser aprovada; a aprovação troca-a sem reinício. As rejeições devolvem 400 e são auditadas. Enquanto não houver plugins publicados (ContextIndex:Plugins:PackageInstallAvailable está desativado, o valor predefinido), o endpoint devolve 409 com o código de problema plugin-install-unavailable e, quando conhecida, a página de versões (releasesUrl) onde os novos plugins são anunciados.</value></data>
   <data name="The_same_report_as_346e883d" xml:space="preserve"><value>O mesmo relatório em PDF</value></data>
   <data name="The_samples_kept_in_f78290a5" xml:space="preserve"><value>As amostras mantidas em memória (predefinição: os últimos 5 minutos, no máximo 15; uma por intervalo de amostragem, as mais antigas primeiro).</value></data>
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>As tabelas partilhadas da base de dados de gestão (modo de compatibilidade; tem de ser permitido).</value></data>
@@ -713,6 +721,7 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="User_b512d97e" xml:space="preserve"><value>Utilizador</value></data>
   <data name="User_id_29e0fd90" xml:space="preserve"><value>ID do utilizador.</value></data>
   <data name="User_key_or_client_cf429c8d" xml:space="preserve"><value>Utilizador, chave ou cliente</value></data>
+  <data name="Users_settings_API_keys_dd90b73c" xml:space="preserve"><value>Os utilizadores, as definições, as chaves de API, os projetos e o histórico não são transferidos. Uma função do PostgreSQL que não pode criar bases de dados é recusada com 409 e o código create-database-privilege-missing; também 409 quando a base de dados é definida pela configuração.</value></data>
   <data name="Users_with_a_connected_04e9c6ae" xml:space="preserve"><value>Utilizadores com um chat do Telegram ligado.</value></data>
   <data name="Users_with_roles_e43a2803" xml:space="preserve"><value>Utilizadores com funções.</value></data>
   <data name="Verified_and_documented_default_549a55b6" xml:space="preserve"><value>Verificados e documentados (predefinição)</value></data>
@@ -750,7 +759,9 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="embeddingProfileId_selects_the_project_f9387bca" xml:space="preserve"><value>embeddingProfileId seleciona o perfil de embedding do projeto (null: a predefinição do sistema). embeddingModel=&lt;catalog model id&gt; atribui em alternativa um modelo do catálogo instalado; a criação do respetivo perfil predefinido (quando nenhum perfil utiliza o modelo) requer um administrador.</value></data>
   <data name="files_a_file_path_9ee98a16" xml:space="preserve"><value>files: um ficheiro (caminho, source/path ou chave do documento); knowledge: uma chave ou nome de entidade; cross-project: um ID de projeto.</value></data>
   <data name="knowledge_view_also_follow_c77c344e" xml:space="preserve"><value>vista knowledge: seguir também a contenção (tabela para colunas, classe para membros, documento para secções).</value></data>
+  <data name="postgresql_requires_the_saved_a309c992" xml:space="preserve"><value>postgresql requer a ligação do PostgreSQL guardada; se a respetiva função de aprovisionamento não puder criar bases de dados (sem CREATEDB), o pedido é recusado com 409 e o código create-database-privilege-missing (cada projeto pode ter a sua própria base de dados).</value></data>
   <data name="search_filters_by_project_6d8ce397" xml:space="preserve"><value>search filtra por nome ou ID do projeto, perfil, fornecedor ou modelo. choices lista a predefinição (projetos sem perfil próprio), todos os perfis e todos os modelos do catálogo sem perfil (installed=false: transfira-o primeiro).</value></data>
   <data name="storage_sqlite_postgresql_shared_f4f64e60" xml:space="preserve"><value>storage=sqlite|postgresql|shared seleciona a base de dados (predefinição: a predefinição da instalação). Quando o PostgreSQL não consegue aprovisionar a base de dados, nada é criado e 409 storage-unavailable lista os motivos; repita com storage=sqlite&amp;fallbackConfirmed=true (e fallbackReason) para utilizar o SQLite em alternativa. O fallback é auditado e registado no projeto. Modelo de embedding: embeddingProfileId no corpo seleciona um perfil (null: a predefinição do sistema); embeddingModel=&lt;catalog model id&gt; seleciona em alternativa um modelo do catálogo instalado (o respetivo perfil predefinido é criado quando ainda nenhum perfil utiliza o modelo).</value></data>
+  <data name="success_false_with_canCreateDatabases_16ebfac5" xml:space="preserve"><value>success=false com canCreateDatabases=false e privilege (a correção ALTER ROLE ... CREATEDB;) quando a função do PostgreSQL não pode criar bases de dados: cada projeto pode ter a sua própria base de dados. useSavedConnection=true cria a ligação no servidor a partir da ligação do PostgreSQL guardada (a palavra-passe nunca é devolvida).</value></data>
   <data name="the_server_limit_1f01fda2" xml:space="preserve"><value>o limite do servidor</value></data>
 </root>
