@@ -1,0 +1,8 @@
+/* The checks of a connection test (Database connections, first-run setup): status, name and message per line; the pgvector guide spans the line. */
+.ci-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; min-width: 0; }
+.ci-check { display: grid; grid-template-columns: minmax(130px, auto) minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 8px 0; border-top: 1px solid var(--ci-border-subtle); cursor: auto; min-width: 0; }
+.ci-check:first-child { border-top: none; }
+.ci-check-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.ci-check-name { font-weight: 600; font-size: var(--ci-text-sm); }
+.ci-check-guide { grid-column: 1 / -1; min-width: 0; }
+@media (max-width: 560px) { .ci-check { grid-template-columns: minmax(0, 1fr); } }

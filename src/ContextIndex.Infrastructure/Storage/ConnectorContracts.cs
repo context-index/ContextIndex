@@ -68,6 +68,11 @@ public sealed record ConnectorTestReport
     public DateTimeOffset TestedAt { get; init; } = DateTimeOffset.UtcNow;
     /// <summary>What ran the test (<see cref="ConnectorTestTriggers"/>); null for reports stored before it was recorded.</summary>
     public string? Trigger { get; init; }
+    /// <summary>
+    /// Read-only facts about the server for the pgvector setup guide (version, operating system, superuser, pgvector status);
+    /// null when the server could not be signed in to, or for reports stored before they were recorded.
+    /// </summary>
+    public PostgresSetupFacts? SetupFacts { get; init; }
 
     /// <summary>
     /// The provisioning role was signed in and lacks CREATEDB (and superuser). Every project can get its own PostgreSQL database,
@@ -91,6 +96,111 @@ public sealed record ConnectorTestReport
     public IReadOnlyList<string> BlockingProblems() => Checks
         .Where(c => c.Status is CheckStatus.Failed or CheckStatus.NotPermitted && c.Id is not ConnectorCheckIds.ProjectDatabases and not ConnectorCheckIds.ProvisioningProbe)
         .Select(c => c.Message).ToList();
+}
+
+/// <summary>The operating systems of a PostgreSQL server, read from <c>version()</c> (<see cref="PostgresSetupFacts.OperatingSystem"/>).</summary>
+public static class ServerOperatingSystems
+{
+    public const string Windows = "windows";
+    public const string Linux = "linux";
+    public const string MacOs = "macos";
+    public const string FreeBsd = "freebsd";
+    public const string Unknown = "unknown";
+}
+
+/// <summary>The pgvector state of a server (<see cref="PostgresSetupFacts.PgvectorStatus"/>).</summary>
+public static class PgvectorStatuses
+{
+    /// <summary>The extension's files are not installed on the server (not in <c>pg_available_extensions</c>).</summary>
+    public const string Missing = "missing";
+    /// <summary>The extension can be created (<c>CREATE EXTENSION vector</c>) by a role that is allowed to.</summary>
+    public const string Available = "available";
+}
+
+/// <summary>Why pgvector blocks new project databases (what the setup guide fixes).</summary>
+public static class PgvectorIssues
+{
+    /// <summary>pgvector is not installed on the server: install the package, then enable it in template1.</summary>
+    public const string Missing = "missing";
+    /// <summary>pgvector is installed, but new databases cannot enable it (untrusted, not in template1, no superuser).</summary>
+    public const string NotInstallable = "not-installable";
+}
+
+/// <summary>
+/// What the pgvector setup guide needs to know about a PostgreSQL server: read with the tested role during a connection test,
+/// without new privileges and without changing anything. Contains no secrets (host, port and role name are what the administrator
+/// entered; never a password).
+/// </summary>
+public sealed partial record PostgresSetupFacts
+{
+    /// <summary>The server's major version (for example 18).</summary>
+    public int MajorVersion { get; init; }
+    /// <summary>The server version as reported by <c>server_version</c> (for example "18.1" or "16.4 (Debian 16.4-1.pgdg120+2)").</summary>
+    public string Version { get; init; } = "";
+    /// <summary>The full <c>version()</c> text (build platform and compiler).</summary>
+    public string? VersionText { get; init; }
+    /// <summary>The build platform from <c>version()</c> (for example "x86_64-windows" or "x86_64-pc-linux-gnu").</summary>
+    public string? Platform { get; init; }
+    /// <summary>The server's operating system (<see cref="ServerOperatingSystems"/>).</summary>
+    public string OperatingSystem { get; init; } = ServerOperatingSystems.Unknown;
+    /// <summary>The Linux or macOS package source recognised in <c>version()</c>: "debian", "rhel", "alpine", "homebrew" or null.</summary>
+    public string? Distribution { get; init; }
+    /// <summary>A managed service recognised by its server settings: "aws-rds", "azure" or "google-cloud-sql", or null.</summary>
+    public string? ManagedService { get; init; }
+    /// <summary>The tested role (<c>current_user</c>).</summary>
+    public string? Role { get; init; }
+    /// <summary>The tested role is a superuser (<c>pg_roles.rolsuper</c>).</summary>
+    public bool Superuser { get; init; }
+    /// <summary>The pgvector state (<see cref="PgvectorStatuses"/>).</summary>
+    public string PgvectorStatus { get; init; } = PgvectorStatuses.Missing;
+    /// <summary>The pgvector version the server offers (<c>pg_available_extensions.default_version</c>), or null when it is missing.</summary>
+    public string? PgvectorVersion { get; init; }
+    /// <summary>pgvector is a trusted extension on this server (database owners may create it); null when unknown.</summary>
+    public bool? PgvectorTrusted { get; init; }
+    /// <summary>pgvector is created in <c>template1</c>, so new databases inherit it; null when template1 could not be read.</summary>
+    public bool? PgvectorInTemplate1 { get; init; }
+    /// <summary>The server's host as entered (for the <c>psql</c> command of the guide).</summary>
+    public string? Host { get; init; }
+    /// <summary>The server's port.</summary>
+    public int Port { get; init; }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\son\s(?<platform>[A-Za-z0-9_.\-]+)", System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex PlatformPattern();
+
+    /// <summary>
+    /// The build platform, operating system and package source in a <c>version()</c> text, for example
+    /// "PostgreSQL 18.1 on x86_64-windows, compiled by msvc-19.44.35217, 64-bit" (Windows, EDB installer) or
+    /// "PostgreSQL 16.4 (Debian 16.4-1.pgdg120+2) on x86_64-pc-linux-gnu, compiled by gcc ..." (Debian/Ubuntu PGDG packages).
+    /// </summary>
+    public static (string? Platform, string OperatingSystem, string? Distribution) ParseVersionText(string? versionText)
+    {
+        if (string.IsNullOrWhiteSpace(versionText)) return (null, ServerOperatingSystems.Unknown, null);
+        var platform = PlatformPattern().Match(versionText) is { Success: true } match ? match.Groups["platform"].Value : null;
+        var target = (platform ?? versionText).ToLowerInvariant();
+        var os = target switch
+        {
+            _ when target.Contains("windows", StringComparison.Ordinal) || target.Contains("mingw", StringComparison.Ordinal)
+                                                                         || target.Contains("cygwin", StringComparison.Ordinal) => ServerOperatingSystems.Windows,
+            _ when target.Contains("darwin", StringComparison.Ordinal) || target.Contains("apple", StringComparison.Ordinal) => ServerOperatingSystems.MacOs,
+            _ when target.Contains("freebsd", StringComparison.Ordinal) => ServerOperatingSystems.FreeBsd,
+            _ when target.Contains("linux", StringComparison.Ordinal) => ServerOperatingSystems.Linux,
+            _ => ServerOperatingSystems.Unknown,
+        };
+        string? distribution = null;
+        if (os == ServerOperatingSystems.Linux)
+        {
+            if (versionText.Contains("Debian", StringComparison.Ordinal) || versionText.Contains("Ubuntu", StringComparison.Ordinal)) distribution = "debian";
+            else if (versionText.Contains("Red Hat", StringComparison.Ordinal) || versionText.Contains("Rocky", StringComparison.Ordinal)
+                     || versionText.Contains("AlmaLinux", StringComparison.Ordinal) || versionText.Contains("CentOS", StringComparison.Ordinal)
+                     || versionText.Contains("Fedora", StringComparison.Ordinal)) distribution = "rhel";
+            else if (target.Contains("musl", StringComparison.Ordinal) || versionText.Contains("Alpine", StringComparison.Ordinal)) distribution = "alpine";
+        }
+        else if (os == ServerOperatingSystems.MacOs && versionText.Contains("Homebrew", StringComparison.Ordinal))
+        {
+            distribution = "homebrew";
+        }
+        return (platform, os, distribution);
+    }
 }
 
 /// <summary>What ran a connection test (stored with the report as the profile's last check).</summary>

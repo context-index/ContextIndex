@@ -4609,4 +4609,68 @@
   <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>مزوّد قاعدة بيانات غير معروف '{0}'. استخدم sqlite أو postgresql.</value></data>
   <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>أدخل سلسلة اتصال، أو استخدم اتصال PostgreSQL المحفوظ مع اسم قاعدة بيانات.</value></data>
   <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>لا يمكن استخدام الاتصال المحفوظ إلا مع PostgreSQL.</value></data>
+  <data name="PgvGuideTitle" xml:space="preserve"><value>طريقة الإصلاح</value></data>
+  <data name="PgvDetected" xml:space="preserve"><value>تم الاكتشاف: PostgreSQL {0} على {1}.</value></data>
+  <data name="PgvRoleSuperuser" xml:space="preserve"><value>الدور {0} مستخدم فائق.</value></data>
+  <data name="PgvRoleNotSuperuser" xml:space="preserve"><value>الدور {0} ليس مستخدمًا فائقًا.</value></data>
+  <data name="PgvStepInstall" xml:space="preserve"><value>1. ثبّت pgvector على الخادم</value></data>
+  <data name="PgvStepInstallHint" xml:space="preserve"><value>pgvector غير مثبّت على هذا الخادم بعد. ثبّت الحزمة الخاصة بـ PostgreSQL {0} بالطريقة نفسها التي ثُبّت بها الخادم:</value></data>
+  <data name="PgvRecommended" xml:space="preserve"><value>الموصى به لهذا الخادم: {0}</value></data>
+  <data name="PgvMethodsLabel" xml:space="preserve"><value>طريقة التثبيت</value></data>
+  <data name="PgvOtherPlatforms" xml:space="preserve"><value>منصات أخرى (FreeBSD وAlpine وconda والبناء من المصدر): راجع ملاحظات تثبيت pgvector:</value></data>
+  <data name="PgvNotInstallableHint" xml:space="preserve"><value>pgvector {0} مثبّت على الخادم، لكن قواعد بيانات المشاريع الجديدة لا يمكنها تفعيله بعد: فهو ليس امتدادًا موثوقًا، والدور {1} ليس مستخدمًا فائقًا، وtemplate1 لا يحتويه.</value></data>
+  <data name="PgvStepEnableNumbered" xml:space="preserve"><value>2. فعّله لقواعد بيانات المشاريع الجديدة</value></data>
+  <data name="PgvStepEnable" xml:space="preserve"><value>فعّل pgvector لقواعد بيانات المشاريع الجديدة</value></data>
+  <data name="PgvEnableHint" xml:space="preserve"><value>أنشئ الامتداد مرة واحدة بصفتك مستخدمًا فائقًا في قاعدة البيانات template1. تُنسخ كل قاعدة بيانات جديدة من template1 فترثه:</value></data>
+  <data name="PgvEnableSuperuserNote" xml:space="preserve"><value>الدور {0} ليس مستخدمًا فائقًا: سجّل الدخول بمستخدم فائق (مثل postgres) لهذه الخطوة.</value></data>
+  <data name="PgvEnablePsql" xml:space="preserve"><value>أو باستخدام psql (يطلب كلمة المرور؛ لا تضع كلمة المرور في الأمر أبدًا):</value></data>
+  <data name="PgvEnablePgAdmin" xml:space="preserve"><value>في pgAdmin: افتح Query Tool على قاعدة البيانات template1 ونفّذ SQL أعلاه.</value></data>
+  <data name="PgvVerify" xml:space="preserve"><value>تحقّق من النتيجة في template1:</value></data>
+  <data name="PgvRetest" xml:space="preserve"><value>اختبر مجددًا</value></data>
+  <data name="PgvRetestPasswordHint" xml:space="preserve"><value>أدخل كلمة المرور في النموذج مجددًا أولًا.</value></data>
+  <data name="PgvTabWindows" xml:space="preserve"><value>Windows (مثبّت EDB)</value></data>
+  <data name="PgvTabDebian" xml:space="preserve"><value>Debian / Ubuntu</value></data>
+  <data name="PgvTabRhel" xml:space="preserve"><value>RHEL / Fedora</value></data>
+  <data name="PgvTabMacos" xml:space="preserve"><value>macOS (Homebrew)</value></data>
+  <data name="PgvTabDocker" xml:space="preserve"><value>Docker</value></data>
+  <data name="PgvTabCloud" xml:space="preserve"><value>سحابة مُدارة</value></data>
+  <data name="PgvTabAi" xml:space="preserve"><value>اسأل مساعد ذكاء اصطناعي</value></data>
+  <data name="PgvWinStep1" xml:space="preserve"><value>ثبّت أدوات بناء C++: في Visual Studio Installer (Visual Studio أو Build Tools for Visual Studio المجانية) اختر حمل العمل "Desktop development with C++". يجب أن يكون Git مثبّتًا أيضًا.</value></data>
+  <data name="PgvWinStep2" xml:space="preserve"><value>افتح "x64 Native Tools Command Prompt for VS" من قائمة ابدأ بصلاحيات المسؤول (انقر بزر الفأرة الأيمن، ثم تشغيل كمسؤول).</value></data>
+  <data name="PgvWinStep3" xml:space="preserve"><value>نفّذ هذه الأوامر. PGROOT هو مجلد تثبيت PostgreSQL (المعروض هو الافتراضي لمثبّت EDB):</value></data>
+  <data name="PgvWinStep4" xml:space="preserve"><value>لا يحتاج PostgreSQL إلى إعادة تشغيل. تابع بالخطوة 2.</value></data>
+  <data name="PgvReleaseTag" xml:space="preserve"><value>{0} هو إصدار pgvector الذي كان حاليًا عند بناء هذا الإصدار من ContextIndex؛ قد يوجد وسم إصدار أحدث (راجع README الخاص بـ pgvector).</value></data>
+  <data name="PgvWinTrouble" xml:space="preserve"><value>إذا فشل البناء برسالة "Cannot open include file: 'postgres.h'"، فتحقّق من PGROOT. ومع "error C2196" استخدم موجّه الأوامر x64، ونفّذ nmake /F Makefile.win clean ثم كرّر. ومع "Access is denied" شغّل موجّه الأوامر كمسؤول.</value></data>
+  <data name="PgvDebianHint" xml:space="preserve"><value>تأتي الحزمة من مستودع APT الخاص بـ PostgreSQL (PGDG). اضبطه كما هو موضّح هناك، ثم نفّذ:</value></data>
+  <data name="PgvRhelHint" xml:space="preserve"><value>تأتي الحزمة من مستودع Yum الخاص بـ PostgreSQL. اضبطه لتوزيعتك كما هو موضّح هناك، ثم نفّذ:</value></data>
+  <data name="PgvMacHint" xml:space="preserve"><value>مع PostgreSQL من Homebrew:</value></data>
+  <data name="PgvMacNote" xml:space="preserve"><value>يدعم pgvector في Homebrew أحدث إصدارات PostgreSQL في Homebrew فقط، ويتضمن Postgres.app ‏pgvector مسبقًا. وإلا فابنِه من المصدر:</value></data>
+  <data name="PgvDockerHint" xml:space="preserve"><value>شغّل الصورة pgvector/pgvector:pg{0} بدلًا من postgres:{0}. إنها صورة PostgreSQL الرسمية مع pgvector، وتعمل بالطريقة نفسها مع وحدة تخزين البيانات نفسها. عند الحاجة، اختر وسم إصدار Debian الخاص بصورتك (مثل pg{0}-trixie أو pg{0}-bookworm).</value></data>
+  <data name="PgvDockerCompose" xml:space="preserve"><value>في Docker Compose، غيّر الصورة:</value></data>
+  <data name="PgvCloudHint" xml:space="preserve"><value>تتضمن خدمات PostgreSQL المُدارة pgvector. اسمح بالامتداد أو فعّله في إعدادات المزوّد، ثم أنشئه بمستخدم المسؤول الخاص بالخدمة:</value></data>
+  <data name="PgvCloudAzure" xml:space="preserve"><value>Azure Database for PostgreSQL: أضف VECTOR إلى معامل الخادم azure.extensions.</value></data>
+  <data name="PgvCloudAws" xml:space="preserve"><value>Amazon RDS وAurora: متاح؛ يمكن للمستخدم الرئيسي (rds_superuser) إنشاؤه.</value></data>
+  <data name="PgvCloudGcp" xml:space="preserve"><value>Google Cloud SQL: متاح؛ يمكن لمستخدم لديه الدور cloudsqlsuperuser إنشاؤه.</value></data>
+  <data name="PgvCloudSupabase" xml:space="preserve"><value>Supabase: فعّل "vector" ضمن Database ثم Extensions.</value></data>
+  <data name="PgvCloudNeon" xml:space="preserve"><value>Neon: متاح؛ أنشئه باستخدام SQL أدناه.</value></data>
+  <data name="PgvCloudNote" xml:space="preserve"><value>إذا كانت الخدمة لا تسمح بتغيير template1، فاسأل دعمها الفني عن كيفية إتاحة pgvector في قواعد البيانات الجديدة.</value></data>
+  <data name="PgvAiIntro" xml:space="preserve"><value>انسخ هذا الطلب إلى مساعد ذكاء اصطناعي. فهو يصف هذا الخادم ويطلب أوامر خطوة بخطوة:</value></data>
+  <data name="PgvAiPromptTitle" xml:space="preserve"><value>الطلب</value></data>
+  <data name="PgvAiAdvice" xml:space="preserve"><value>استخدم نموذج مساعد حديثًا وقادرًا للأغراض العامة (نموذجًا رائدًا كبيرًا؛ ولوكيل ينفّذ الأوامر على الخادم، نموذجًا يدعم استخدام الأدوات). النماذج المحلية الصغيرة (أقل من 14B معامل تقريبًا، مثل نماذج 4B التي يشغّلها ContextIndex محليًا) غير موثوقة لأوامر إدارة الخوادم. لا تلصق كلمات المرور في المحادثة أبدًا.</value></data>
+  <data name="PgvOsUnknown" xml:space="preserve"><value>نظام تشغيل غير معروف</value></data>
+  <data name="PgvUnknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="PgvPromptIntro" xml:space="preserve"><value>أحتاج إلى مساعدة في تثبيت امتداد PostgreSQL ‏pgvector من أجل ContextIndex.</value></data>
+  <data name="PgvPromptCheck" xml:space="preserve"><value>يُبلغ اختبار الاتصال في ContextIndex بما يلي: "{0}"</value></data>
+  <data name="PgvPromptFacts" xml:space="preserve"><value>إعدادي:</value></data>
+  <data name="PgvPromptVersion" xml:space="preserve"><value>- إصدار PostgreSQL: {0}</value></data>
+  <data name="PgvPromptOs" xml:space="preserve"><value>- نظام تشغيل خادم قاعدة البيانات: {0}</value></data>
+  <data name="PgvPromptHosting" xml:space="preserve"><value>- الاستضافة: {0}</value></data>
+  <data name="PgvPromptSuperuser" xml:space="preserve"><value>- هل الدور {0} مستخدم فائق: {1}</value></data>
+  <data name="PgvPromptPgvector" xml:space="preserve"><value>- pgvector على الخادم: {0}</value></data>
+  <data name="PgvPromptPgvectorMissing" xml:space="preserve"><value>غير مثبّت</value></data>
+  <data name="PgvPromptPgvectorAvailable" xml:space="preserve"><value>مثبّت (الإصدار {0})، لكن قواعد البيانات الجديدة لا يمكنها تفعيله</value></data>
+  <data name="PgvPromptTemplate" xml:space="preserve"><value>- هل pgvector مفعّل في template1: {0}</value></data>
+  <data name="PgvPromptGoal" xml:space="preserve"><value>الهدف: تثبيت pgvector وتفعيله في template1 لكي ترثه قواعد البيانات الجديدة.</value></data>
+  <data name="PgvPromptAsk" xml:space="preserve"><value>من فضلك أعطني أوامر خطوة بخطوة لهذا الإعداد تحديدًا. لا تغيّر أي إعدادات أخرى للخادم، واسألني قبل أي إجراء مدمّر (مثل إعادة التشغيل أو الحذف أو الكتابة فوق شيء)، ولا تطلب مني كلمات المرور أبدًا.</value></data>
+  <data name="PgvPromptVerify" xml:space="preserve"><value>أخيرًا، اشرح كيف أتحقق من النتيجة في template1 وفي قاعدة بيانات جديدة باستخدام:</value></data>
 </root>

@@ -4609,4 +4609,68 @@
   <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Άγνωστος πάροχος βάσης δεδομένων '{0}'. Χρησιμοποιήστε sqlite ή postgresql.</value></data>
   <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Εισαγάγετε συμβολοσειρά σύνδεσης ή χρησιμοποιήστε την αποθηκευμένη σύνδεση PostgreSQL με όνομα βάσης.</value></data>
   <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>Η αποθηκευμένη σύνδεση μπορεί να χρησιμοποιηθεί μόνο για PostgreSQL.</value></data>
+  <data name="PgvGuideTitle" xml:space="preserve"><value>Πώς να το διορθώσετε</value></data>
+  <data name="PgvDetected" xml:space="preserve"><value>Εντοπίστηκε: PostgreSQL {0} σε {1}.</value></data>
+  <data name="PgvRoleSuperuser" xml:space="preserve"><value>Ο ρόλος {0} είναι υπερχρήστης.</value></data>
+  <data name="PgvRoleNotSuperuser" xml:space="preserve"><value>Ο ρόλος {0} δεν είναι υπερχρήστης.</value></data>
+  <data name="PgvStepInstall" xml:space="preserve"><value>1. Εγκατάσταση του pgvector στον διακομιστή</value></data>
+  <data name="PgvStepInstallHint" xml:space="preserve"><value>Το pgvector δεν έχει εγκατασταθεί ακόμη σε αυτόν τον διακομιστή. Εγκαταστήστε το πακέτο για το PostgreSQL {0} με τον ίδιο τρόπο που εγκαταστάθηκε ο ίδιος ο διακομιστής:</value></data>
+  <data name="PgvRecommended" xml:space="preserve"><value>Προτείνεται για αυτόν τον διακομιστή: {0}</value></data>
+  <data name="PgvMethodsLabel" xml:space="preserve"><value>Μέθοδος εγκατάστασης</value></data>
+  <data name="PgvOtherPlatforms" xml:space="preserve"><value>Άλλες πλατφόρμες (FreeBSD, Alpine, conda, μεταγλώττιση από τον πηγαίο κώδικα): δείτε τις σημειώσεις εγκατάστασης του pgvector:</value></data>
+  <data name="PgvNotInstallableHint" xml:space="preserve"><value>Το pgvector {0} είναι εγκατεστημένο στον διακομιστή, αλλά οι νέες βάσεις δεδομένων έργων δεν μπορούν ακόμη να το ενεργοποιήσουν: δεν είναι αξιόπιστη επέκταση, ο ρόλος {1} δεν είναι υπερχρήστης και το template1 δεν το περιέχει.</value></data>
+  <data name="PgvStepEnableNumbered" xml:space="preserve"><value>2. Ενεργοποίηση για νέες βάσεις δεδομένων έργων</value></data>
+  <data name="PgvStepEnable" xml:space="preserve"><value>Ενεργοποίηση του pgvector για νέες βάσεις δεδομένων έργων</value></data>
+  <data name="PgvEnableHint" xml:space="preserve"><value>Ως υπερχρήστης, δημιουργήστε μία φορά την επέκταση στη βάση δεδομένων template1. Κάθε νέα βάση δεδομένων αντιγράφεται από το template1 και την κληρονομεί:</value></data>
+  <data name="PgvEnableSuperuserNote" xml:space="preserve"><value>Ο ρόλος {0} δεν είναι υπερχρήστης: για αυτό το βήμα συνδεθείτε ως υπερχρήστης (για παράδειγμα postgres).</value></data>
+  <data name="PgvEnablePsql" xml:space="preserve"><value>Ή με το psql (ζητά τον κωδικό πρόσβασης· μην βάζετε ποτέ τον κωδικό στην εντολή):</value></data>
+  <data name="PgvEnablePgAdmin" xml:space="preserve"><value>Στο pgAdmin: ανοίξτε το Query Tool στη βάση δεδομένων template1 και εκτελέστε το παραπάνω SQL.</value></data>
+  <data name="PgvVerify" xml:space="preserve"><value>Ελέγξτε το αποτέλεσμα στο template1:</value></data>
+  <data name="PgvRetest" xml:space="preserve"><value>Νέα δοκιμή</value></data>
+  <data name="PgvRetestPasswordHint" xml:space="preserve"><value>Πρώτα εισαγάγετε ξανά τον κωδικό πρόσβασης στη φόρμα.</value></data>
+  <data name="PgvTabWindows" xml:space="preserve"><value>Windows (πρόγραμμα εγκατάστασης EDB)</value></data>
+  <data name="PgvTabDebian" xml:space="preserve"><value>Debian / Ubuntu</value></data>
+  <data name="PgvTabRhel" xml:space="preserve"><value>RHEL / Fedora</value></data>
+  <data name="PgvTabMacos" xml:space="preserve"><value>macOS (Homebrew)</value></data>
+  <data name="PgvTabDocker" xml:space="preserve"><value>Docker</value></data>
+  <data name="PgvTabCloud" xml:space="preserve"><value>Διαχειριζόμενο cloud</value></data>
+  <data name="PgvTabAi" xml:space="preserve"><value>Ρωτήστε έναν βοηθό ΤΝ</value></data>
+  <data name="PgvWinStep1" xml:space="preserve"><value>Εγκαταστήστε τα εργαλεία μεταγλώττισης C++: στο Visual Studio Installer (Visual Studio ή τα δωρεάν Build Tools for Visual Studio) επιλέξτε τον φόρτο εργασίας "Desktop development with C++". Πρέπει επίσης να είναι εγκατεστημένο το Git.</value></data>
+  <data name="PgvWinStep2" xml:space="preserve"><value>Ανοίξτε το "x64 Native Tools Command Prompt for VS" από το μενού Έναρξη ως διαχειριστής (δεξί κλικ, Εκτέλεση ως διαχειριστής).</value></data>
+  <data name="PgvWinStep3" xml:space="preserve"><value>Εκτελέστε αυτές τις εντολές. Το PGROOT είναι ο φάκελος εγκατάστασης του PostgreSQL (εμφανίζεται η προεπιλογή του προγράμματος εγκατάστασης EDB):</value></data>
+  <data name="PgvWinStep4" xml:space="preserve"><value>Το PostgreSQL δεν χρειάζεται επανεκκίνηση. Συνεχίστε με το βήμα 2.</value></data>
+  <data name="PgvReleaseTag" xml:space="preserve"><value>Το {0} είναι η έκδοση του pgvector που ήταν τρέχουσα όταν δημιουργήθηκε αυτή η έκδοση του ContextIndex· μπορεί να υπάρχει νεότερη ετικέτα (δείτε το README του pgvector).</value></data>
+  <data name="PgvWinTrouble" xml:space="preserve"><value>Αν η μεταγλώττιση αποτύχει με "Cannot open include file: 'postgres.h'", ελέγξτε το PGROOT. Με "error C2196", χρησιμοποιήστε τη γραμμή εντολών x64, εκτελέστε nmake /F Makefile.win clean και επαναλάβετε. Με "Access is denied", ανοίξτε τη γραμμή εντολών ως διαχειριστής.</value></data>
+  <data name="PgvDebianHint" xml:space="preserve"><value>Το πακέτο προέρχεται από το αποθετήριο APT του PostgreSQL (PGDG). Ρυθμίστε το όπως περιγράφεται εκεί και μετά εκτελέστε:</value></data>
+  <data name="PgvRhelHint" xml:space="preserve"><value>Το πακέτο προέρχεται από το αποθετήριο Yum του PostgreSQL. Ρυθμίστε το για τη διανομή σας όπως περιγράφεται εκεί και μετά εκτελέστε:</value></data>
+  <data name="PgvMacHint" xml:space="preserve"><value>Με το PostgreSQL του Homebrew:</value></data>
+  <data name="PgvMacNote" xml:space="preserve"><value>Το pgvector του Homebrew υποστηρίζει μόνο τις νεότερες εκδόσεις PostgreSQL του Homebrew, και το Postgres.app περιλαμβάνει ήδη το pgvector. Διαφορετικά, μεταγλωττίστε το από τον πηγαίο κώδικα:</value></data>
+  <data name="PgvDockerHint" xml:space="preserve"><value>Χρησιμοποιήστε την εικόνα pgvector/pgvector:pg{0} αντί για postgres:{0}. Είναι η επίσημη εικόνα του PostgreSQL με το pgvector και εκτελείται με τον ίδιο τρόπο με τον ίδιο τόμο δεδομένων. Όπου έχει σημασία, επιλέξτε την ετικέτα της έκδοσης Debian της εικόνας σας (για παράδειγμα pg{0}-trixie ή pg{0}-bookworm).</value></data>
+  <data name="PgvDockerCompose" xml:space="preserve"><value>Στο Docker Compose, αλλάξτε την εικόνα:</value></data>
+  <data name="PgvCloudHint" xml:space="preserve"><value>Οι διαχειριζόμενες υπηρεσίες PostgreSQL περιλαμβάνουν το pgvector. Επιτρέψτε ή ενεργοποιήστε την επέκταση στις ρυθμίσεις του παρόχου και μετά δημιουργήστε την με τον χρήστη διαχειριστή της υπηρεσίας:</value></data>
+  <data name="PgvCloudAzure" xml:space="preserve"><value>Azure Database for PostgreSQL: προσθέστε το VECTOR στην παράμετρο διακομιστή azure.extensions.</value></data>
+  <data name="PgvCloudAws" xml:space="preserve"><value>Amazon RDS και Aurora: διαθέσιμο· ο κύριος χρήστης (rds_superuser) μπορεί να τη δημιουργήσει.</value></data>
+  <data name="PgvCloudGcp" xml:space="preserve"><value>Google Cloud SQL: διαθέσιμο· ένας χρήστης με τον ρόλο cloudsqlsuperuser μπορεί να τη δημιουργήσει.</value></data>
+  <data name="PgvCloudSupabase" xml:space="preserve"><value>Supabase: ενεργοποιήστε το "vector" στο Database, Extensions.</value></data>
+  <data name="PgvCloudNeon" xml:space="preserve"><value>Neon: διαθέσιμο· δημιουργήστε το με το παρακάτω SQL.</value></data>
+  <data name="PgvCloudNote" xml:space="preserve"><value>Αν η υπηρεσία δεν επιτρέπει αλλαγές στο template1, ρωτήστε την υποστήριξή της πώς γίνεται διαθέσιμο το pgvector σε νέες βάσεις δεδομένων.</value></data>
+  <data name="PgvAiIntro" xml:space="preserve"><value>Αντιγράψτε αυτό το prompt σε έναν βοηθό ΤΝ. Περιγράφει αυτόν τον διακομιστή και ζητά εντολές βήμα προς βήμα:</value></data>
+  <data name="PgvAiPromptTitle" xml:space="preserve"><value>Prompt</value></data>
+  <data name="PgvAiAdvice" xml:space="preserve"><value>Χρησιμοποιήστε ένα σύγχρονο, ικανό μοντέλο βοηθού γενικής χρήσης (ένα μεγάλο μοντέλο αιχμής· για έναν πράκτορα που εκτελεί εντολές στον διακομιστή, ένα με χρήση εργαλείων). Τα μικρά τοπικά μοντέλα (περίπου κάτω από 14B παραμέτρους, όπως τα μοντέλα 4B που εκτελεί τοπικά το ContextIndex) δεν είναι αξιόπιστα για εντολές διαχείρισης διακομιστή. Μην επικολλάτε ποτέ κωδικούς πρόσβασης στη συνομιλία.</value></data>
+  <data name="PgvOsUnknown" xml:space="preserve"><value>ένα άγνωστο λειτουργικό σύστημα</value></data>
+  <data name="PgvUnknown" xml:space="preserve"><value>άγνωστο</value></data>
+  <data name="PgvPromptIntro" xml:space="preserve"><value>Χρειάζομαι βοήθεια για να εγκαταστήσω την επέκταση pgvector του PostgreSQL για το ContextIndex.</value></data>
+  <data name="PgvPromptCheck" xml:space="preserve"><value>Η δοκιμή σύνδεσης του ContextIndex αναφέρει: "{0}"</value></data>
+  <data name="PgvPromptFacts" xml:space="preserve"><value>Η ρύθμισή μου:</value></data>
+  <data name="PgvPromptVersion" xml:space="preserve"><value>- Έκδοση PostgreSQL: {0}</value></data>
+  <data name="PgvPromptOs" xml:space="preserve"><value>- Λειτουργικό σύστημα του διακομιστή βάσης δεδομένων: {0}</value></data>
+  <data name="PgvPromptHosting" xml:space="preserve"><value>- Φιλοξενία: {0}</value></data>
+  <data name="PgvPromptSuperuser" xml:space="preserve"><value>- Ο ρόλος {0} είναι υπερχρήστης: {1}</value></data>
+  <data name="PgvPromptPgvector" xml:space="preserve"><value>- pgvector στον διακομιστή: {0}</value></data>
+  <data name="PgvPromptPgvectorMissing" xml:space="preserve"><value>δεν είναι εγκατεστημένο</value></data>
+  <data name="PgvPromptPgvectorAvailable" xml:space="preserve"><value>εγκατεστημένο (έκδοση {0}), αλλά οι νέες βάσεις δεδομένων δεν μπορούν να το ενεργοποιήσουν</value></data>
+  <data name="PgvPromptTemplate" xml:space="preserve"><value>- pgvector ενεργό στο template1: {0}</value></data>
+  <data name="PgvPromptGoal" xml:space="preserve"><value>Στόχος: εγκατάσταση του pgvector και ενεργοποίησή του στο template1, ώστε να το κληρονομούν οι νέες βάσεις δεδομένων.</value></data>
+  <data name="PgvPromptAsk" xml:space="preserve"><value>Δώσε μου εντολές βήμα προς βήμα για ακριβώς αυτή τη ρύθμιση. Μην αλλάξεις καμία άλλη ρύθμιση του διακομιστή, ρώτα με πριν από οτιδήποτε καταστροφικό (όπως επανεκκίνηση, διαγραφή ή αντικατάσταση) και μη μου ζητήσεις ποτέ κωδικούς πρόσβασης.</value></data>
+  <data name="PgvPromptVerify" xml:space="preserve"><value>Τέλος, εξήγησε πώς ελέγχω το αποτέλεσμα στο template1 και σε μια νέα βάση δεδομένων με:</value></data>
 </root>

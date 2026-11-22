@@ -1,7 +1,9 @@
+@inherits CultureAwareComponentBase
 @using ContextIndex.Infrastructure.Storage
 @inject IStringLocalizer<SharedResource> L
 
-@* The checks of a PostgreSQL connection test (Database connections, first-run setup): one line per check with status and message. *@
+@* The checks of a PostgreSQL connection test (Database connections, first-run setup): one line per check with status and message, and
+   the pgvector setup guide under the pgvector check that blocks new project databases. *@
 <div class="ci-stack ci-stack-sm" data-testid="connector-checks" aria-live="polite">
     <Callout Tone="@(Report.CanProvision ? Tone.Success : Tone.Warning)" Dense="true">
         @(Report.CanProvision ? L["ConnectorReady", Report.ElapsedMs] : L["ConnectorNotReady"])
@@ -19,6 +21,13 @@
                     <span class="ci-check-name">@Name(check.Id)</span>
                     <span class="ci-small ci-text-2">@L.Localize(check.Message)</span>
                 </div>
+                @if (issue is not null && check.Id == PgvectorGuide.CheckOf(issue))
+                {
+                    <div class="ci-check-guide">
+                        <PgvectorSetupGuide Issue="@issue" Facts="Report.SetupFacts" FailingCheck="@($"{Name(check.Id)}: {L.Localize(check.Message)}")" Static="Static"
+                                            RetestForm="@RetestForm" RetestName="@RetestName" RetestValue="@RetestValue" OnRetest="OnRetest" Retesting="Retesting" />
+                    </div>
+                }
             </li>
         }
     </ul>
@@ -26,6 +35,19 @@
 
 @code {
     [Parameter, EditorRequired] public ConnectorTestReport Report { get; set; } = default!;
+    /// <summary>Statically rendered page (first-run setup): the guide works without a circuit.</summary>
+    [Parameter] public bool Static { get; set; }
+    /// <summary>Static pages: the form that the guide's "Test again" submits, with <see cref="RetestName"/>=<see cref="RetestValue"/>.</summary>
+    [Parameter] public string? RetestForm { get; set; }
+    [Parameter] public string? RetestName { get; set; }
+    [Parameter] public string? RetestValue { get; set; }
+    /// <summary>Interactive pages: runs the test again (the guide's "Test again").</summary>
+    [Parameter] public EventCallback OnRetest { get; set; }
+    [Parameter] public bool Retesting { get; set; }
+
+    private string? issue;
+
+    protected override void OnParametersSet() => issue = PgvectorGuide.IssueOf(Report);
 
     private static StatusKind Kind(CheckStatus status) => status switch
     {
