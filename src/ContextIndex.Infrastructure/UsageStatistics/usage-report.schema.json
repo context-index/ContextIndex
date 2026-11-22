@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "usage-report.schema.json",
+  "title": "ContextIndex anonymous usage report, schema 1",
+  "description": "Body of POST {endpoint}/v1/report, signed with X-ContextIndex-Signature: v1=hex(HMAC-SHA256(secret, timestamp + '.' + body)). Counters, classes and catalog ids only: no names, paths, queries, prompts, user names or network addresses. Mirrors UsageReport.cs; new optional fields may be added under schema 1.",
+  "type": "object",
+  "required": ["schema", "batchId", "installationId", "createdAt", "installation", "state", "buckets", "chain"],
+  "properties": {
+    "schema": { "const": 1 },
+    "batchId": { "type": ["string", "null"], "format": "uuid", "description": "Random report id; a retried report keeps it (idempotency). Null only in a local preview." },
+    "installationId": { "type": ["string", "null"], "maxLength": 64, "description": "Issued by POST /v1/register. Null only in a local preview before registration." },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "installation": {
+      "type": "object",
+      "required": ["productVersion", "channel", "os", "architecture", "container", "deploymentMode", "managementDatabase", "cpuCores", "memory", "gpus", "uiLanguages"],
+      "properties": {
+        "productVersion": { "type": "string", "pattern": "^[0-9A-Za-z.+-]{1,64}$" },
+        "channel": { "enum": ["stable", "prerelease", "dev"] },
+        "os": { "enum": ["windows", "linux", "macos", "other"] },
+        "architecture": { "enum": ["x64", "arm64", "x86", "arm", "other"] },
+        "container": { "type": "boolean" },
+        "deploymentMode": { "enum": ["local", "central"] },
+        "managementDatabase": { "enum": ["sqlite", "postgresql"] },
+        "cpuCores": { "enum": ["1-3", "4-7", "8-15", "16-31", "32-63", "64+", "unknown"] },
+        "memory": { "enum": ["<4gb", "4-7gb", "8-15gb", "16-31gb", "32-63gb", "64-127gb", "128gb+", "unknown"] },
+        "gpus": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["vendor", "kind", "memory"],
+            "properties": {
+              "vendor": { "enum": ["nvidia", "amd", "intel", "apple", "qualcomm", "virtual", "other"] },
+              "kind": { "enum": ["discrete", "integrated", "unknown"] },
+              "memory": { "enum": ["<2gb", "2-3gb", "4-7gb", "8-15gb", "16-23gb", "24-47gb", "48gb+", "unknown"] }
+            }
+          }
+        },
+        "uiLanguages": {
+          "type": "object",
+          "description": "Users per last chosen UI language.",
+          "propertyNames": { "enum": ["en", "de", "fr", "es", "it", "pt", "tr", "el", "ar", "default"] },
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "required": ["projects", "projectsByDatabase", "files", "chunks", "entities", "relations", "embeddingModels", "installedChatModels", "installedEmbeddingModels", "approvedPlugins", "requestAnalytics"],
+      "properties": {
+        "projects": { "type": "integer", "minimum": 0 },
+        "projectsByDatabase": {
+          "type": "object",
+          "propertyNames": { "enum": ["sqlite", "postgresql", "shared"] },
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "files": { "$ref": "#/$defs/countClass" },
+        "chunks": { "$ref": "#/$defs/countClass" },
+        "entities": { "$ref": "#/$defs/countClass" },
+        "relations": { "$ref": "#/$defs/countClass" },
+        "embeddingModels": {
+          "type": "object",
+          "description": "Projects per embedding model: catalog id, custom or none.",
+          "propertyNames": { "pattern": "^[a-z0-9._-]{1,64}$" },
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "installedChatModels": { "type": "array", "maxItems": 50, "items": { "type": "string", "pattern": "^[a-z0-9._-]{1,64}$" } },
+        "installedEmbeddingModels": { "type": "array", "maxItems": 50, "items": { "type": "string", "pattern": "^[a-z0-9._-]{1,64}$" } },
+        "approvedPlugins": { "type": "integer", "minimum": 0 },
+        "requestAnalytics": { "type": "boolean" }
+      }
+    },
+    "buckets": {
+      "type": "array",
+      "maxItems": 400,
+      "items": {
+        "type": "object",
+        "required": ["sequence", "hour", "previousHash", "hash", "counters"],
+        "properties": {
+          "sequence": { "type": "integer", "minimum": 1 },
+          "hour": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:00:00Z$" },
+          "previousHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "hex(SHA-256(UTF-8('contextindex-usage-v1\\n' + sequence + '\\n' + hour + '\\n' + previousHash + '\\n' + for each counter key in ordinal order: key + '=' + value + '\\n')))"
+          },
+          "counters": {
+            "type": "object",
+            "maxProperties": 500,
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9_.]{0,63}(\\{[a-z][a-z0-9_]{0,31}=[a-z0-9._+-]{1,64}(,[a-z][a-z0-9_]{0,31}=[a-z0-9._+-]{1,64}){0,5}\\})?$"
+            },
+            "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 1000000000000 }
+          }
+        }
+      }
+    },
+    "chain": {
+      "type": "object",
+      "required": ["verified"],
+      "properties": { "verified": { "type": "boolean" } }
+    }
+  },
+  "$defs": {
+    "countClass": { "enum": ["0", "1-9", "10-99", "100-999", "1k-9k", "10k-99k", "100k-999k", "1m-9m", "10m+", "unknown"] }
+  }
+}

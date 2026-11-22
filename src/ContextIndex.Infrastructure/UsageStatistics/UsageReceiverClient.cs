@@ -1,0 +1,98 @@
+using System.Globalization;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+
+namespace ContextIndex.Infrastructure.UsageStatistics;
+
+/// <summary>Outcome of a request to the receiver.</summary>
+public enum UsageSendOutcome
+{
+    /// <summary>Stored (or already stored: the same batch id was accepted before).</summary>
+    Accepted,
+    /// <summary>The installation is unknown or the signature was refused: register again.</summary>
+    Unauthorized,
+    /// <summary>The receiver refused the report for good (schema, chain, plausibility): it is not sent again.</summary>
+    Rejected,
+    /// <summary>The batch id belongs to another installation: the buckets get a new batch id.</summary>
+    Conflict,
+    /// <summary>Network error, timeout, rate limit (429) or server error: retried later with back-off.</summary>
+    Transient,
+}
+
+public sealed record UsageSendResult(UsageSendOutcome Outcome, int StatusCode, string? Code, bool Duplicate = false);
+
+/// <summary>
+/// HTTP client of the receiver: <c>POST {endpoint}/v1/register</c> and <c>POST {endpoint}/v1/report</c>. HTTPS to public addresses only
+/// (the update check's guarded handler), no redirects, no cookies, a fixed user agent, nothing but the report itself.
+/// </summary>
+public sealed class UsageReceiverClient(IHttpClientFactory clients, TimeProvider time)
+{
+    public const string HttpClientName = "usage-statistics";
+    public const string UserAgent = "ContextIndex-UsageStatistics/1";
+
+    public async Task<(string InstallationId, string Secret)?> RegisterAsync(Uri endpoint, string productVersion, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(endpoint, "v1/register"))
+        {
+            Content = JsonContent.Create(new { schema = UsageReport.CurrentSchema, productVersion }),
+        };
+        request.Headers.UserAgent.ParseAdd(UserAgent);
+        using var response = await clients.CreateClient(HttpClientName).SendAsync(request, cancellationToken);
+        if (!response.IsSuccessStatusCode) return null;
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
+        if (body.ValueKind != JsonValueKind.Object || !body.TryGetProperty("installationId", out var id) || !body.TryGetProperty("secret", out var secret)
+            || id.GetString() is not { Length: > 0 and <= 64 } installationId || secret.GetString() is not { Length: >= 16 and <= 256 } value)
+            return null;
+        return (installationId, value);
+    }
+
+    public async Task<UsageSendResult> SendAsync(Uri endpoint, string installationId, string secret, byte[] body, CancellationToken cancellationToken)
+    {
+        var timestamp = time.GetUtcNow().ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(endpoint, "v1/report")) { Content = new ByteArrayContent(body) };
+        request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
+        request.Headers.UserAgent.ParseAdd(UserAgent);
+        request.Headers.Add(UsageReportSigner.InstallationHeader, installationId);
+        request.Headers.Add(UsageReportSigner.TimestampHeader, timestamp);
+        request.Headers.Add(UsageReportSigner.SignatureHeader, UsageReportSigner.Sign(secret, timestamp, body));
+        HttpResponseMessage response;
+        try
+        {
+            response = await clients.CreateClient(HttpClientName).SendAsync(request, cancellationToken);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            return new UsageSendResult(UsageSendOutcome.Transient, 0, "network");
+        }
+        using (response)
+        {
+            var status = (int)response.StatusCode;
+            string? code = null;
+            var duplicate = false;
+            try
+            {
+                var json = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
+                if (json.ValueKind == JsonValueKind.Object)
+                {
+                    if (json.TryGetProperty("error", out var error) && error.ValueKind == JsonValueKind.String) code = error.GetString();
+                    if (json.TryGetProperty("duplicate", out var dup) && dup.ValueKind == JsonValueKind.True) duplicate = true;
+                }
+            }
+            catch (Exception ex) when (ex is JsonException or NotSupportedException or HttpRequestException)
+            {
+            }
+            code = code is null ? null : UsageMetrics.Value(code);
+            return response.StatusCode switch
+            {
+                HttpStatusCode.OK or HttpStatusCode.Created or HttpStatusCode.Accepted => new UsageSendResult(UsageSendOutcome.Accepted, status, null, duplicate),
+                HttpStatusCode.Unauthorized => new UsageSendResult(UsageSendOutcome.Unauthorized, status, code ?? "unauthorized"),
+                HttpStatusCode.Conflict => new UsageSendResult(UsageSendOutcome.Conflict, status, code ?? "conflict"),
+                HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge or HttpStatusCode.UnprocessableEntity =>
+                    new UsageSendResult(UsageSendOutcome.Rejected, status, code ?? "rejected"),
+                _ => new UsageSendResult(UsageSendOutcome.Transient, status, code ?? "http-" + status.ToString(CultureInfo.InvariantCulture)),
+            };
+        }
+    }
+}

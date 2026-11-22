@@ -4609,4 +4609,60 @@
   <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Fornecedor de base de dados desconhecido '{0}'. Use sqlite ou postgresql.</value></data>
   <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Introduza uma cadeia de ligação ou use a ligação PostgreSQL guardada com um nome de base de dados.</value></data>
   <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>A ligação guardada só pode ser usada para PostgreSQL.</value></data>
+  <data name="UsageStatsTitle" xml:space="preserve"><value>Estatísticas de utilização anónimas</value></data>
+  <data name="UsageStatsSubtitle" xml:space="preserve"><value>Contagens anónimas que ajudam a melhorar o ContextIndex. Pode ver exatamente o que é enviado e desativá-lo a qualquer momento.</value></data>
+  <data name="UsageStatsSetupOption" xml:space="preserve"><value>Partilhar estatísticas de utilização anónimas</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Recomendado. Pode alterar isto a qualquer momento em Administração → Definições → Estatísticas de utilização.</value></data>
+  <data name="UsageStatsPurpose" xml:space="preserve"><value>Usadas apenas para estatísticas e para melhorar o produto.</value></data>
+  <data name="UsageStatsHow" xml:space="preserve"><value>O ContextIndex conta localmente por hora e envia as contagens uma vez por dia num único relatório.</value></data>
+  <data name="UsageStatsWhatTitle" xml:space="preserve"><value>O que é enviado</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Contagens por hora (pesquisas por modo, pedidos da API HTTP por área, chamadas de ferramentas MCP, indexações, respostas do chat e tokens gerados), os ids de catálogo dos modelos em uso e classes desta instalação: versão, sistema operativo, núcleos do processador, memória, fabricante e classe da GPU, tipo de base de dados, número de projetos e totais aproximados de ficheiros indexados.</value></data>
+  <data name="UsageStatsNeverTitle" xml:space="preserve"><value>O que nunca é enviado</value></data>
+  <data name="UsageStatsNever" xml:space="preserve"><value>Sem dados pessoais, sem conteúdo de ficheiros, sem nomes de projetos ou de ficheiros, sem caminhos, sem consultas de pesquisa nem prompts, sem nomes de utilizador. Os endereços IP não são guardados: o recetor apenas deduz o país e o continente a partir da ligação.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>As horas guardadas estão encadeadas por hash e cada relatório é assinado, por isso as alterações às estatísticas guardadas são detetadas. Um cliente de código aberto não pode ser totalmente à prova de adulteração; a proteção real são as verificações do recetor.</value></data>
+  <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Pré-visualizar o próximo relatório</value></data>
+  <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Próximo relatório (pré-visualização)</value></data>
+  <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Este é o JSON real que o próximo envio transmite. A hora em curso é adicionada quando terminar.</value></data>
+  <data name="UsageStatsBackToSetup" xml:space="preserve"><value>Voltar à configuração</value></data>
+  <data name="UsageStatsEnable" xml:space="preserve"><value>Recolher e enviar estatísticas de utilização anónimas</value></data>
+  <data name="UsageStatsEnableHint" xml:space="preserve"><value>Desativado para imediatamente a recolha e o envio. As estatísticas já guardadas ficam até as eliminar.</value></data>
+  <data name="UsageStatsDisabledNote" xml:space="preserve"><value>As estatísticas de utilização estão desativadas: nada é recolhido nem enviado.</value></data>
+  <data name="UsageStatsStatusTitle" xml:space="preserve"><value>Estado</value></data>
+  <data name="UsageStatsReceiver" xml:space="preserve"><value>Recetor</value></data>
+  <data name="UsageStatsReceiverOff" xml:space="preserve"><value>O envio está desativado pela configuração (ContextIndex:UsageStatistics:Endpoint está vazio): nada é enviado.</value></data>
+  <data name="UsageStatsReceiverDevBuild" xml:space="preserve"><value>Compilação de desenvolvimento: o recetor integrado não é usado, nada é enviado. Defina ContextIndex:UsageStatistics:Endpoint para enviar.</value></data>
+  <data name="UsageStatsReceiverPlaceholder" xml:space="preserve"><value>Esta compilação ainda não tem recetor: nada é enviado.</value></data>
+  <data name="UsageStatsReceiverInvalid" xml:space="preserve"><value>O recetor configurado (ContextIndex:UsageStatistics:Endpoint) não é um endereço HTTPS: nada é enviado.</value></data>
+  <data name="UsageStatsInstallationId" xml:space="preserve"><value>Id da instalação</value></data>
+  <data name="UsageStatsNotRegistered" xml:space="preserve"><value>Atribuído pelo recetor no primeiro envio</value></data>
+  <data name="UsageStatsCollectingSince" xml:space="preserve"><value>A recolher desde</value></data>
+  <data name="UsageStatsPending" xml:space="preserve"><value>Horas à espera de envio</value></data>
+  <data name="UsageStatsSent" xml:space="preserve"><value>Horas enviadas (guardadas durante {0} dias)</value></data>
+  <data name="UsageStatsChain" xml:space="preserve"><value>Verificação de integridade</value></data>
+  <data name="UsageStatsChainOk" xml:space="preserve"><value>Íntegra</value></data>
+  <data name="UsageStatsChainBroken" xml:space="preserve"><value>Quebrada na hora n.º {0}: as estatísticas guardadas foram alteradas e não são enviadas. Elimine as estatísticas locais para recomeçar.</value></data>
+  <data name="UsageStatsLastSend" xml:space="preserve"><value>Último envio</value></data>
+  <data name="UsageStatsNotYet" xml:space="preserve"><value>Ainda não</value></data>
+  <data name="UsageStatsResult" xml:space="preserve"><value>Resultado</value></data>
+  <data name="UsageStatsNextSend" xml:space="preserve"><value>Próximo envio</value></data>
+  <data name="UsageStatsResultSent" xml:space="preserve"><value>Enviado ({0} horas)</value></data>
+  <data name="UsageStatsResultNothing" xml:space="preserve"><value>Nada para enviar</value></data>
+  <data name="UsageStatsResultChainBroken" xml:space="preserve"><value>Não enviado: as estatísticas guardadas foram alteradas</value></data>
+  <data name="UsageStatsResultRegistrationFailed" xml:space="preserve"><value>Não enviado: o registo no recetor falhou; será tentado novamente mais tarde</value></data>
+  <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>Não enviado: o recetor não aceitou a assinatura; o ContextIndex regista-se novamente</value></data>
+  <data name="UsageStatsResultRejected" xml:space="preserve"><value>O recetor rejeitou um relatório ({0})</value></data>
+  <data name="UsageStatsResultFailed" xml:space="preserve"><value>Não enviado ({0}); as horas ficam guardadas e serão enviadas mais tarde</value></data>
+  <data name="UsageStatsSendNow" xml:space="preserve"><value>Enviar agora</value></data>
+  <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>«Enviar agora» precisa de um recetor (ContextIndex:UsageStatistics:Endpoint).</value></data>
+  <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>Ative as estatísticas de utilização para enviar.</value></data>
+  <data name="UsageStatsDelete" xml:space="preserve"><value>Eliminar estatísticas locais</value></data>
+  <data name="UsageStatsDeleteConfirm" xml:space="preserve"><value>Eliminar todas as estatísticas de utilização guardadas neste servidor? Os relatórios já enviados ficam no recetor.</value></data>
+  <data name="UsageStatsDeleted" xml:space="preserve"><value>As estatísticas de utilização locais foram eliminadas.</value></data>
+  <data name="UsageStatsTurnedOn" xml:space="preserve"><value>As estatísticas de utilização estão ativadas.</value></data>
+  <data name="UsageStatsTurnedOff" xml:space="preserve"><value>As estatísticas de utilização estão desativadas.</value></data>
+  <data name="UsageStatsSendDone" xml:space="preserve"><value>Envio concluído.</value></data>
+  <data name="UsageStatsLoadFailed" xml:space="preserve"><value>Não foi possível carregar as estatísticas de utilização.</value></data>
+  <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Atualizar pré-visualização</value></data>
+  <data name="UsageStatsOpen" xml:space="preserve"><value>Estatísticas de utilização</value></data>
+  <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Contagens anónimas que ajudam a melhorar o ContextIndex: veja exatamente o que é enviado, envie agora ou desative.</value></data>
 </root>

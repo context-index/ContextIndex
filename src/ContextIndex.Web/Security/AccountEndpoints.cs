@@ -67,8 +67,9 @@ public static class AccountEndpoints
         });
 
         account.MapPost("/setup", async (HttpContext http, SetupService setup, SetupToken token, SignInManager<ApplicationUser> signIn, SetupState state,
-            ContextIndexOptions options, SetupDatabaseResults results,
-            [FromForm] string userName, [FromForm] string? displayName, [FromForm] string password, [FromForm] string confirmPassword, [FromForm] string? setupToken) =>
+            ContextIndexOptions options, SetupDatabaseResults results, Infrastructure.UsageStatistics.UsageStatisticsService usage, ILoggerFactory loggers,
+            [FromForm] string userName, [FromForm] string? displayName, [FromForm] string password, [FromForm] string confirmPassword, [FromForm] string? setupToken,
+            [FromForm] string? usageStatistics) =>
         {
             if (!await setup.IsSetupRequiredAsync()) return Results.LocalRedirect("/account/login");
             if (!SetupTokenNotRequired(http, options) && !token.Matches(setupToken))
@@ -79,6 +80,15 @@ public static class AccountEndpoints
             {
                 var user = await setup.CreateAdministratorAsync(userName, displayName ?? userName, password, null);
                 state.MarkCompleted();
+                // The usage statistics choice of the setup form (pre-selected; an unchecked box is not posted). A failure must not fail the setup.
+                try
+                {
+                    await usage.SetEnabledAsync(string.Equals(usageStatistics, "true", StringComparison.OrdinalIgnoreCase), user.UserName!, user.Id, CancellationToken.None);
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    loggers.CreateLogger("ContextIndex.Setup").LogWarning(ex, "Storing the usage statistics choice failed");
+                }
                 await signIn.SignInAsync(user, isPersistent: false);
                 return Results.LocalRedirect("/");
             }

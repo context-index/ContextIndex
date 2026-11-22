@@ -55,6 +55,8 @@ public class WebTestFactory : WebApplicationFactory<Program>
         builder.UseSetting("urls", "http://127.0.0.1:0");
         builder.UseSetting("ContextIndex:RateLimiting:AuthPermitLimit", "10000");
         builder.UseSetting("ContextIndex:RateLimiting:ApiRequestsPerMinute", "100000");
+        // Tests never send usage statistics to a real receiver (a test that sends sets its fake receiver in Settings).
+        builder.UseSetting("ContextIndex:UsageStatistics:Endpoint", "");
         foreach (var (key, value) in Settings) builder.UseSetting(key, value);
         builder.UseEnvironment(EnvironmentName);
         builder.ConfigureTestServices(services =>

@@ -4609,4 +4609,60 @@
   <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Bilinmeyen veritabanı sağlayıcısı '{0}'. sqlite veya postgresql kullanın.</value></data>
   <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Bir bağlantı dizesi girin veya kayıtlı PostgreSQL bağlantısını bir veritabanı adıyla kullanın.</value></data>
   <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>Kayıtlı bağlantı yalnızca PostgreSQL için kullanılabilir.</value></data>
+  <data name="UsageStatsTitle" xml:space="preserve"><value>Anonim kullanım istatistikleri</value></data>
+  <data name="UsageStatsSubtitle" xml:space="preserve"><value>ContextIndex'i geliştirmeye yardımcı olan anonim sayımlar. Neyin gönderildiğini tam olarak görebilir ve istediğiniz zaman kapatabilirsiniz.</value></data>
+  <data name="UsageStatsSetupOption" xml:space="preserve"><value>Anonim kullanım istatistiklerini paylaş</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Önerilir. Bunu istediğiniz zaman Yönetim → Ayarlar → Kullanım istatistikleri altında değiştirebilirsiniz.</value></data>
+  <data name="UsageStatsPurpose" xml:space="preserve"><value>Yalnızca istatistik ve ürünü geliştirmek için kullanılır.</value></data>
+  <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex yerel olarak saat başına sayar ve sayımları günde bir kez tek bir rapor olarak gönderir.</value></data>
+  <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Neler gönderilir</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Saatlik sayımlar (moda göre aramalar, alana göre HTTP API istekleri, MCP araç çağrıları, dizinleme çalıştırmaları, sohbet yanıtları ve üretilen token'lar), kullanılan modellerin katalog kimlikleri ve bu kurulumun sınıfları: sürüm, işletim sistemi, işlemci çekirdekleri, bellek, GPU üreticisi ve sınıfı, veritabanı türü, proje sayısı ve dizinlenen dosyaların yaklaşık toplamları.</value></data>
+  <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Asla gönderilmeyenler</value></data>
+  <data name="UsageStatsNever" xml:space="preserve"><value>Kişisel veri, dosya içeriği, proje veya dosya adı, yol, arama sorgusu veya istem, kullanıcı adı gönderilmez. IP adresleri saklanmaz: alıcı bağlantıdan yalnızca ülkeyi ve kıtayı çıkarır.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>Saklanan saatler hash ile zincirlenir ve her rapor imzalanır; bu nedenle saklanan istatistiklerdeki değişiklikler fark edilir. Açık kaynaklı bir istemci tamamen kurcalamaya dayanıklı yapılamaz; asıl koruma alıcının denetimleridir.</value></data>
+  <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Sonraki raporun önizlemesi</value></data>
+  <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Sonraki rapor (önizleme)</value></data>
+  <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Bu, bir sonraki gönderimin ileteceği gerçek JSON'dur. Devam eden saat, bittiğinde eklenir.</value></data>
+  <data name="UsageStatsBackToSetup" xml:space="preserve"><value>Kuruluma dön</value></data>
+  <data name="UsageStatsEnable" xml:space="preserve"><value>Anonim kullanım istatistiklerini topla ve gönder</value></data>
+  <data name="UsageStatsEnableHint" xml:space="preserve"><value>Kapalı, toplamayı ve göndermeyi hemen durdurur. Zaten saklanan istatistikler siz silene kadar kalır.</value></data>
+  <data name="UsageStatsDisabledNote" xml:space="preserve"><value>Kullanım istatistikleri kapalı: hiçbir şey toplanmaz veya gönderilmez.</value></data>
+  <data name="UsageStatsStatusTitle" xml:space="preserve"><value>Durum</value></data>
+  <data name="UsageStatsReceiver" xml:space="preserve"><value>Alıcı</value></data>
+  <data name="UsageStatsReceiverOff" xml:space="preserve"><value>Gönderim yapılandırma ile kapatıldı (ContextIndex:UsageStatistics:Endpoint boş): hiçbir şey gönderilmez.</value></data>
+  <data name="UsageStatsReceiverDevBuild" xml:space="preserve"><value>Geliştirme derlemesi: yerleşik alıcı kullanılmaz, hiçbir şey gönderilmez. Göndermek için ContextIndex:UsageStatistics:Endpoint ayarlayın.</value></data>
+  <data name="UsageStatsReceiverPlaceholder" xml:space="preserve"><value>Bu derlemenin henüz bir alıcısı yok: hiçbir şey gönderilmez.</value></data>
+  <data name="UsageStatsReceiverInvalid" xml:space="preserve"><value>Yapılandırılan alıcı (ContextIndex:UsageStatistics:Endpoint) bir HTTPS adresi değil: hiçbir şey gönderilmez.</value></data>
+  <data name="UsageStatsInstallationId" xml:space="preserve"><value>Kurulum kimliği</value></data>
+  <data name="UsageStatsNotRegistered" xml:space="preserve"><value>İlk gönderimde alıcı tarafından atanır</value></data>
+  <data name="UsageStatsCollectingSince" xml:space="preserve"><value>Toplama başlangıcı</value></data>
+  <data name="UsageStatsPending" xml:space="preserve"><value>Gönderilmeyi bekleyen saatler</value></data>
+  <data name="UsageStatsSent" xml:space="preserve"><value>Gönderilen saatler ({0} gün saklanır)</value></data>
+  <data name="UsageStatsChain" xml:space="preserve"><value>Bütünlük denetimi</value></data>
+  <data name="UsageStatsChainOk" xml:space="preserve"><value>Sağlam</value></data>
+  <data name="UsageStatsChainBroken" xml:space="preserve"><value>{0} numaralı saatte bozuk: saklanan istatistikler değiştirilmiş ve gönderilmiyor. Yeniden başlamak için yerel istatistikleri silin.</value></data>
+  <data name="UsageStatsLastSend" xml:space="preserve"><value>Son gönderim</value></data>
+  <data name="UsageStatsNotYet" xml:space="preserve"><value>Henüz yok</value></data>
+  <data name="UsageStatsResult" xml:space="preserve"><value>Sonuç</value></data>
+  <data name="UsageStatsNextSend" xml:space="preserve"><value>Sonraki gönderim</value></data>
+  <data name="UsageStatsResultSent" xml:space="preserve"><value>Gönderildi ({0} saat)</value></data>
+  <data name="UsageStatsResultNothing" xml:space="preserve"><value>Gönderilecek bir şey yok</value></data>
+  <data name="UsageStatsResultChainBroken" xml:space="preserve"><value>Gönderilmedi: saklanan istatistikler değiştirilmiş</value></data>
+  <data name="UsageStatsResultRegistrationFailed" xml:space="preserve"><value>Gönderilmedi: alıcıya kayıt başarısız oldu; daha sonra yeniden denenecek</value></data>
+  <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>Gönderilmedi: alıcı imzayı kabul etmedi; ContextIndex yeniden kaydoluyor</value></data>
+  <data name="UsageStatsResultRejected" xml:space="preserve"><value>Alıcı bir raporu reddetti ({0})</value></data>
+  <data name="UsageStatsResultFailed" xml:space="preserve"><value>Gönderilmedi ({0}); saatler saklı kalır ve daha sonra gönderilir</value></data>
+  <data name="UsageStatsSendNow" xml:space="preserve"><value>Şimdi gönder</value></data>
+  <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>“Şimdi gönder” için bir alıcı gerekir (ContextIndex:UsageStatistics:Endpoint).</value></data>
+  <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>Göndermek için kullanım istatistiklerini açın.</value></data>
+  <data name="UsageStatsDelete" xml:space="preserve"><value>Yerel istatistikleri sil</value></data>
+  <data name="UsageStatsDeleteConfirm" xml:space="preserve"><value>Bu sunucuda saklanan tüm kullanım istatistikleri silinsin mi? Zaten gönderilmiş raporlar alıcıda kalır.</value></data>
+  <data name="UsageStatsDeleted" xml:space="preserve"><value>Yerel kullanım istatistikleri silindi.</value></data>
+  <data name="UsageStatsTurnedOn" xml:space="preserve"><value>Kullanım istatistikleri açık.</value></data>
+  <data name="UsageStatsTurnedOff" xml:space="preserve"><value>Kullanım istatistikleri kapalı.</value></data>
+  <data name="UsageStatsSendDone" xml:space="preserve"><value>Gönderim tamamlandı.</value></data>
+  <data name="UsageStatsLoadFailed" xml:space="preserve"><value>Kullanım istatistikleri yüklenemedi.</value></data>
+  <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Önizlemeyi yenile</value></data>
+  <data name="UsageStatsOpen" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
+  <data name="UsageStatsSettingsHint" xml:space="preserve"><value>ContextIndex'i geliştirmeye yardımcı olan anonim sayımlar: tam olarak neyin gönderildiğini görün, şimdi gönderin veya kapatın.</value></data>
 </root>

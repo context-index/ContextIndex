@@ -55,7 +55,12 @@ public sealed class TestEnvironment : IAsyncDisposable
         SkipUnlessAvailable(database);
         var root = Path.Combine(Path.GetTempPath(), "contextindex-it-" + Guid.NewGuid().ToString("N")[..10]);
         Directory.CreateDirectory(root);
-        var settings = new Dictionary<string, string?> { ["ContextIndex:DataDirectory"] = Path.Combine(root, "data") };
+        var settings = new Dictionary<string, string?>
+        {
+            ["ContextIndex:DataDirectory"] = Path.Combine(root, "data"),
+            // Tests never send usage statistics to a real receiver (tests that send configure a fake one).
+            ["ContextIndex:UsageStatistics:Endpoint"] = "",
+        };
         string? postgresDatabase = null;
         if (database == TestDatabase.PostgreSql)
         {
