@@ -176,7 +176,7 @@
   <data name="DefaultCodeExtensions" xml:space="preserve"><value>أنواع ملفات الشيفرة (الافتراضية)</value></data>
   <data name="Day" xml:space="preserve"><value>يوم</value></data>
   <data name="DatabaseSwitchIsMigration" xml:space="preserve"><value>التبديل عملية ترحيل، وليس استبدالًا فوريًا</value></data>
-  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>هل تريد تبديل قاعدة البيانات إلى {0}؟ بعد إعادة التشغيل، يبدأ ContextIndex بفهرس فارغ على قاعدة البيانات الجديدة وتُعاد فهرسة كل مشروع. لا تُرحَّل البيانات المفهرسة.</value></data>
+  <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>هل تريد تبديل قاعدة بيانات الإدارة إلى {0}؟ بعد إعادة التشغيل يبدأ ContextIndex بقاعدة بيانات إدارة فارغة: لا يُنقل المستخدمون والإعدادات ومفاتيح API والمشاريع والسجل.</value></data>
   <data name="CyclesCollapsed" xml:space="preserve"><value>تم طي {0} من الدورات</value></data>
   <data name="CreateOnly" xml:space="preserve"><value>إنشاء المشروع</value></data>
   <data name="CreateAndIndex" xml:space="preserve"><value>إنشاء وبدء الفهرسة</value></data>
@@ -563,7 +563,7 @@
   <data name="DatabaseProvider" xml:space="preserve"><value>مزوّد قاعدة البيانات</value></data>
   <data name="DatabaseSelectionSaved" xml:space="preserve"><value>تم حفظ الاختيار. أعد تشغيل ContextIndex، ثم أعد فهرسة جميع المشاريع – لا تُرحَّل البيانات الموجودة.</value></data>
   <data name="DatabaseSubtitle" xml:space="preserve"><value>اختر المكان الذي يخزّن فيه ContextIndex فهرسه ومستخدميه وإعداداته.</value></data>
-  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>يسري تبديل قاعدة البيانات بعد إعادة التشغيل. لا تُرحَّل البيانات تلقائيًا: يجب إعادة إنشاء المستخدمين والإعدادات والفهرس (أعد فهرسة جميع المشاريع).</value></data>
+  <data name="DatabaseSwitchWarning" xml:space="preserve"><value>اختر بعناية عند إعداد ContextIndex. لا ينقل تبديل قاعدة بيانات الإدارة لاحقًا المستخدمين أو الإعدادات أو مفاتيح API أو المشاريع أو السجل أو بيانات الإدارة الأخرى: تبدأ قاعدة البيانات الجديدة فارغة، ويسري التبديل بعد إعادة التشغيل.</value></data>
   <data name="Default" xml:space="preserve"><value>افتراضي</value></data>
   <data name="DefaultIndexingMode" xml:space="preserve"><value>وضع الفهرسة الافتراضي</value></data>
   <data name="DefaultPageSize" xml:space="preserve"><value>حجم الصفحة الافتراضي</value></data>
@@ -4559,4 +4559,45 @@
   <data name="DbPoolShared" xml:space="preserve"><value>جداول المعرفة المشتركة</value></data>
   <data name="DbPoolProjects" xml:space="preserve"><value>قواعد بيانات المشاريع</value></data>
   <data name="DbPoolSchemaOwner" xml:space="preserve"><value>مالك المخطط (DDL فقط)</value></data>
+  <data name="DatabaseSwitchProjectsHint" xml:space="preserve"><value>قواعد بيانات معرفة المشاريع منفصلة: يمكن نقل كل مشروع لاحقًا بين SQLite وPostgreSQL باستخدام «تغيير قاعدة البيانات» في صفحة المشروع.</value></data>
+  <data name="DbCreateDbRequiredHint" xml:space="preserve"><value>يحتاج دور PostgreSQL إلى CREATEDB: يمكن أن يحصل كل مشروع على قاعدة بيانات خاصة به. يتحقق «اختبار الاتصال» من ذلك، ويُرفض الحفظ بدونه.</value></data>
+  <data name="DbMigrateData" xml:space="preserve"><value>ترحيل البيانات الحالية من {0} إلى {1}</value></data>
+  <data name="FeatureNotAvailable" xml:space="preserve"><value>هذه الميزة غير متاحة حاليًا.</value></data>
+  <data name="ConnectorCreateDbRequired" xml:space="preserve"><value>لا يمكن استخدام PostgreSQL للمشاريع الجديدة بعد: يمكن أن يحصل كل مشروع على قاعدة بيانات خاصة به، لذا يحتاج مستخدم التجهيز إلى CREATEDB. امنحه هذا الحق (راجع فحص CREATEDB) ثم اختبر مجددًا.</value></data>
+  <data name="ConnectorLastCheck" xml:space="preserve"><value>آخر فحص {0} ({1}): {2}.</value></data>
+  <data name="ConnectorLastCheckPassed" xml:space="preserve"><value>جاهز لتجهيز قواعد بيانات المشاريع</value></data>
+  <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>غير جاهز (راجع الفحوص)</value></data>
+  <data name="ConnectorCheckSchedule" xml:space="preserve"><value>يُفحص تلقائيًا كل {0} دقيقة؛ ويُبلَّغ المسؤولون عند فشل الفحص.</value></data>
+  <data name="ConnectorCheckScheduleOff" xml:space="preserve"><value>الفحوص التلقائية متوقفة (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</value></data>
+  <data name="ConnectorTriggerScheduled" xml:space="preserve"><value>تلقائي</value></data>
+  <data name="ConnectorTriggerSave" xml:space="preserve"><value>عند الحفظ</value></data>
+  <data name="ConnectorTriggerManual" xml:space="preserve"><value>اختبار يدوي</value></data>
+  <data name="NotifyConnectorCheckFailed" xml:space="preserve"><value>فشل فحص اتصال PostgreSQL</value></data>
+  <data name="NtfType_storage_connector_check_failed" xml:space="preserve"><value>فشل فحص اتصال PostgreSQL</value></data>
+  <data name="NtfTitle_storage_connector_check_failed" xml:space="preserve"><value>فشل فحص اتصال PostgreSQL ({0})</value></data>
+  <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} لا يمكن إنشاء قواعد بيانات PostgreSQL جديدة للمشاريع حتى يُصلح ذلك (الإدارة ← اتصالات قواعد البيانات).</value></data>
+  <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · قاعدة البيانات</value></data>
+  <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · المسؤول</value></data>
+  <data name="SetupDatabaseCurrent" xml:space="preserve"><value>تُخزَّن بيانات المستخدمين والإعدادات والمشاريع في {0}.</value></data>
+  <data name="SetupDatabaseNote" xml:space="preserve"><value>SQLite هو الخيار الافتراضي والموصى به لجهاز واحد ولا يتطلب أي إدخال. اختر الآن: تغيير قاعدة بيانات الإدارة لاحقًا يبدأ بقاعدة بيانات فارغة.</value></data>
+  <data name="SetupDatabaseConfigured" xml:space="preserve"><value>قاعدة البيانات محددة عبر الإعدادات (appsettings أو متغيرات البيئة): {0}.</value></data>
+  <data name="SetupUsePostgres" xml:space="preserve"><value>استخدم PostgreSQL بدلًا من ذلك</value></data>
+  <data name="SetupUseSqlite" xml:space="preserve"><value>استخدم SQLite (الافتراضي)</value></data>
+  <data name="SetupBackToSqlite" xml:space="preserve"><value>العودة إلى SQLite</value></data>
+  <data name="SetupPostgresHint" xml:space="preserve"><value>PostgreSQL مع pgvector على خادم. يحتاج المستخدم إلى CREATEDB لأن كل مشروع يمكن أن يحصل على قاعدة بيانات خاصة به. لا يمكنك المتابعة إلا إذا نجحت كل الفحوص؛ ويُحفظ الاتصال أيضًا ضمن اتصالات قواعد البيانات.</value></data>
+  <data name="SetupPasswordAgain" xml:space="preserve"><value>أدخل كلمة المرور مرة أخرى: لا تُرسل أبدًا إلى المتصفح.</value></data>
+  <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>اختبر واستخدم PostgreSQL</value></data>
+  <data name="SetupPostgresRefused" xml:space="preserve"><value>لم يُختر PostgreSQL: يجب أن تنجح كل الفحوص أدناه أولًا (أصلح البنود المعلَّمة بالفشل أو بعدم السماح).</value></data>
+  <data name="SetupRestartingTitle" xml:space="preserve"><value>إعادة التشغيل بقاعدة البيانات الجديدة</value></data>
+  <data name="SetupRestarting" xml:space="preserve"><value>يعيد ContextIndex التشغيل وينشئ قاعدة بيانات الإدارة. تتابع هذه الصفحة إلى حساب المسؤول فور جاهزيتها.</value></data>
+  <data name="SetupRestartingContinue" xml:space="preserve"><value>متابعة</value></data>
+  <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>لا يستطيع '{0}' إنشاء قواعد بيانات. يمكن أن يحصل كل مشروع على قاعدة بيانات PostgreSQL خاصة به، لذا يحتاج هذا الدور إلى CREATEDB. امنحه بالأمر: ALTER ROLE {1} CREATEDB;</value></data>
+  <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>يستطيع '{0}' إنشاء قواعد بيانات (CREATEDB) كما تتطلب قواعد بيانات المشاريع.</value></data>
+  <data name="Svc_ConnectorNotSaved" xml:space="preserve"><value>لم يُحفظ اتصال PostgreSQL. {0}</value></data>
+  <data name="Svc_StorageDefaultPostgresRefused" xml:space="preserve"><value>لا يمكن أن يكون PostgreSQL الافتراضي للمشاريع الجديدة. {0}</value></data>
+  <data name="Svc_ManagementDatabaseNotSaved" xml:space="preserve"><value>لم تتغير قاعدة بيانات الإدارة. {0}</value></data>
+  <data name="Svc_ManagementDatabaseLocked" xml:space="preserve"><value>قاعدة بيانات الإدارة محددة عبر الإعدادات (appsettings أو متغيرات البيئة) ولا يمكن تغييرها هنا.</value></data>
+  <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>مزوّد قاعدة بيانات غير معروف '{0}'. استخدم sqlite أو postgresql.</value></data>
+  <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>أدخل سلسلة اتصال، أو استخدم اتصال PostgreSQL المحفوظ مع اسم قاعدة بيانات.</value></data>
+  <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>لا يمكن استخدام الاتصال المحفوظ إلا مع PostgreSQL.</value></data>
 </root>

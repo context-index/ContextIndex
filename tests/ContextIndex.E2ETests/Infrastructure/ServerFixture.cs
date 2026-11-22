@@ -29,13 +29,17 @@ public class ServerFixture : IAsyncLifetime
     /// Stops the server and starts a new one on the same data directory with different options (e.g. configuration that
     /// only takes effect at startup). Cached sign-ins are discarded.
     /// </summary>
-    public async Task RestartAsync(IDictionary<string, string?> settings, bool hashEmbeddings = true, Func<Task>? whileStopped = null)
+    public async Task RestartAsync(IDictionary<string, string?> settings, bool hashEmbeddings = true, Func<Task>? whileStopped = null,
+        bool seedAdministrator = true)
     {
         var dataDirectory = Server.DataDirectory;
         await Server.StopAsync();
         if (whileStopped is not null) await whileStopped();
         storageStates.Clear();
-        server = await AppServer.StartAsync(new AppServerOptions { DataDirectory = dataDirectory, Settings = settings, HashEmbeddings = hashEmbeddings });
+        server = await AppServer.StartAsync(new AppServerOptions
+        {
+            DataDirectory = dataDirectory, Settings = settings, HashEmbeddings = hashEmbeddings, SeedAdministrator = seedAdministrator,
+        });
         restartedRoot ??= Path.GetDirectoryName(dataDirectory);
     }
 

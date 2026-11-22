@@ -66,6 +66,14 @@ public sealed record ConnectorTestReport
     public string? ServerVersion { get; init; }
     public long ElapsedMs { get; init; }
     public DateTimeOffset TestedAt { get; init; } = DateTimeOffset.UtcNow;
+    /// <summary>What ran the test (<see cref="ConnectorTestTriggers"/>); null for reports stored before it was recorded.</summary>
+    public string? Trigger { get; init; }
+
+    /// <summary>
+    /// The provisioning role was signed in and lacks CREATEDB (and superuser). Every project can get its own PostgreSQL database,
+    /// so such a profile is never saved for first use, never the default for new projects and never used for provisioning.
+    /// </summary>
+    public bool LacksCreateDatabase => Status(ConnectorCheckIds.CreateDatabase) == CheckStatus.NotPermitted;
 
     /// <summary>Everything required to provision new project databases was verified.</summary>
     public bool CanProvision => Status(ConnectorCheckIds.Authentication) == CheckStatus.Verified
@@ -83,6 +91,17 @@ public sealed record ConnectorTestReport
     public IReadOnlyList<string> BlockingProblems() => Checks
         .Where(c => c.Status is CheckStatus.Failed or CheckStatus.NotPermitted && c.Id is not ConnectorCheckIds.ProjectDatabases and not ConnectorCheckIds.ProvisioningProbe)
         .Select(c => c.Message).ToList();
+}
+
+/// <summary>What ran a connection test (stored with the report as the profile's last check).</summary>
+public static class ConnectorTestTriggers
+{
+    /// <summary>An administrator pressed Test or Re-test.</summary>
+    public const string Manual = "manual";
+    /// <summary>Saving the profile tested the values before storing them.</summary>
+    public const string Save = "save";
+    /// <summary>The recurring privilege check (<see cref="DatabaseConnectorHealthMonitor"/>).</summary>
+    public const string Scheduled = "scheduled";
 }
 
 public sealed record ConnectorTestOptions

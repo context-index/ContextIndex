@@ -111,6 +111,12 @@ public sealed class ProjectStorageOptions
     /// <summary>Project databases unused for this long are closed (connections, caches and vector snapshots are released).</summary>
     public int IdleCloseMinutes { get; set; } = 10;
     /// <summary>
+    /// How often the web host checks the saved PostgreSQL connection (connectivity, authentication, CREATEDB, pgvector, runtime
+    /// role) and notifies administrators when it can no longer provision project databases. Default 60 minutes, at least 5;
+    /// 0 turns the recurring check off (manual tests stay available).
+    /// </summary>
+    public int ConnectorCheckIntervalMinutes { get; set; } = 60;
+    /// <summary>
     /// In-memory vectors of a SQLite project (loaded on its first semantic search) are dropped after this many minutes without
     /// a semantic search, and after one minute under memory pressure. 0: kept while the database is open.
     /// </summary>
