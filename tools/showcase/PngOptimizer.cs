@@ -18,11 +18,24 @@ public static class PngOptimizer
     /// Error diffusion (default). Screenshots of the UI for the documentation use <c>false</c>: text and flat controls stay crisp and
     /// noise-free, and they have hardly any gradients that could band.
     /// </param>
-    public static byte[] Optimize(byte[] png, bool dither = true)
+    /// <param name="crisp">
+    /// Rectangles (pixels) that are never dithered, for compositions: the screenshot inside stays noise-free while the backdrop's
+    /// gradients and shadows around it are dithered.
+    /// </param>
+    public static byte[] Optimize(byte[] png, bool dither = true, IReadOnlyList<(int X, int Y, int Width, int Height)>? crisp = null)
     {
         var (width, height, rgba) = Decode(png);
-        var palette = BuildPalette(rgba);
-        var indices = Map(rgba, width, height, palette, dither ? DitherStrength : 0f);
+        bool[]? plain = null;
+        if (crisp is { Count: > 0 })
+        {
+            plain = new bool[width * height];
+            foreach (var (cx, cy, cw, ch) in crisp)
+                for (var y = Math.Max(0, cy); y < Math.Min(height, cy + ch); y++)
+                    for (var x = Math.Max(0, cx); x < Math.Min(width, cx + cw); x++)
+                        plain[y * width + x] = true;
+        }
+        var palette = BuildPalette(rgba, plain);
+        var indices = Map(rgba, width, height, palette, dither ? DitherStrength : 0f, plain);
         var encoded = EncodeIndexed(width, height, palette, indices);
         return encoded.Length < png.Length * 0.9 ? encoded : png;
     }
@@ -102,14 +115,16 @@ public static class PngOptimizer
 
     private readonly record struct Entry(byte R, byte G, byte B, byte A, int Count);
 
-    private static float[][] BuildPalette(byte[] rgba)
+    /// <param name="crisp">Pixels that are not dithered weigh more: their colours (text, controls) must be in the palette, while the
+    /// dithered backdrop around them gets by with fewer entries.</param>
+    private static float[][] BuildPalette(byte[] rgba, bool[]? crisp = null)
     {
         var counts = new Dictionary<uint, int>();
         for (var i = 0; i < rgba.Length; i += 4)
         {
             // Fully transparent pixels are one colour whatever their RGB.
             var key = rgba[i + 3] == 0 ? 0u : BinaryPrimitives.ReadUInt32LittleEndian(rgba.AsSpan(i));
-            counts[key] = counts.GetValueOrDefault(key) + 1;
+            counts[key] = counts.GetValueOrDefault(key) + (crisp is not null && crisp[i / 4] ? 8 : 1);
         }
         var entries = counts.Select(kv => new Entry((byte)kv.Key, (byte)(kv.Key >> 8), (byte)(kv.Key >> 16), (byte)(kv.Key >> 24), kv.Value)).ToArray();
 
@@ -236,7 +251,7 @@ public static class PngOptimizer
 
     // ------------------------------------------------------------------ mapping (with light error diffusion)
 
-    private static byte[] Map(byte[] rgba, int width, int height, float[][] palette, float strength)
+    private static byte[] Map(byte[] rgba, int width, int height, float[][] palette, float strength, bool[]? plain = null)
     {
         var sorted = Sorted(palette);
         var indices = new byte[width * height];
@@ -254,7 +269,12 @@ public static class PngOptimizer
                 var o = (y * width + x) * 4;
                 var key = rgba[o + 3] == 0 ? 0u : BinaryPrimitives.ReadUInt32LittleEndian(rgba.AsSpan(o));
                 int p;
-                if (exact.TryGetValue(key, out var hit) && errors[row, x + 1, 0] == 0 && errors[row, x + 1, 1] == 0 && errors[row, x + 1, 2] == 0)
+                if (plain is not null && plain[y * width + x])
+                {
+                    // Not dithered: the nearest palette colour, and no error passed on.
+                    p = exact.TryGetValue(key, out var same) ? same : Nearest(sorted, rgba[o], rgba[o + 1], rgba[o + 2], rgba[o + 3]);
+                }
+                else if (exact.TryGetValue(key, out var hit) && errors[row, x + 1, 0] == 0 && errors[row, x + 1, 1] == 0 && errors[row, x + 1, 2] == 0)
                 {
                     p = hit;
                 }

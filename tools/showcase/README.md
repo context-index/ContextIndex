@@ -49,7 +49,7 @@ and magnifier bindings: `<img data-shot="dashboard">`, `data-theme="other"`, `da
 | Device mockup (monitor and laptop) | `devices.html` | `devices-light.png`, `devices-dark.png` |
 | 3D perspective stack (light, dark, Arabic) | `perspective.html` | `perspective-light.png`, `perspective-dark.png` |
 | Floating UI pieces over the dashboard | `floating.html` | `floating-light.png`, `floating-dark.png` |
-| Feature highlight with magnified callouts, paired with the regions by numbered badges (no connector lines across the screenshot) | `highlight.html` | `highlight-light.png`, `highlight-dark.png` |
+| Feature highlight with magnified callouts, paired with the regions by numbered badges in reading order (no connector lines across the screenshot; side-by-side tiles get their badge above the middle) | `highlight.html` | `highlight-light.png`, `highlight-dark.png` |
 | Bento grid of features | `bento.html` | `bento-light.png`, `bento-dark.png` |
 
 `README.example.md` shows them in a README section with `<picture>` light/dark sources.
@@ -67,8 +67,9 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 |---|---|
 | `--work <dir>` | Work folder: data directories, clones of the example projects. Default `artifacts/docs-screenshots` (ignored by Git). |
 | `--cache <dir>` | Model cache (embedding model and the chat models, kept between runs). Default `<work>/cache`. |
-| `--site <dir>` | The documentation site. Default `website`: images to `static/img/docs/<name>.<lang>.<theme>.png`, sizes and callout regions to `src/data/screenshots.json`. |
+| `--site <dir>` | The documentation site. Default `website`: images to `static/img/docs/<name>.<lang>.<theme>.png`, sizes and numbered marks to `src/data/screenshots.json`. |
 | `--docs-steps setup,models` | Only some parts: `setup` (first-run setup) or `models` (the working installation and Local AI models). Other screenshots are kept. |
+| `--compose-only` | Do not start the app: render the images again from the captures of the last run (`<work>/docs-captures`), for template work. `--only setup/,ai-models/card` limits it to names starting with these. |
 | `--postgres-admin <connection string>` | A PostgreSQL superuser connection (pgvector installed). Without it, the PostgreSQL failure screenshots are skipped. |
 | `--chat-models id,id` | Catalog ids of the chat models. Default `granite-3.3-2b-instruct-q4km` (1.5 GB, the default model) and `qwen2.5-0.5b-instruct-q4km` (0.5 GB, pinned to an integrated GPU when there is one). |
 | `--hash-embeddings` | Offline fallback for the embedding model (not semantic). |
@@ -85,9 +86,21 @@ What it does, in three isolated hosts with fresh SQLite data directories (`Docs/
    FastAPI, Gin, shallow, at pinned commits), indexes them with the real embedding model, downloads the chat models into the cache
    once, loads them on this machine's GPUs and asks three real questions at once. Captures: the model card while loading, while
    answering with a waiting question, idle with the energy-saving countdown, the second (pinned) model, the summary tiles, the GPU panel,
-   the whole status section, the per-model settings dialog and the model events page.
+   the page with its status section, the per-model settings dialog and the model events page.
 
-Every screenshot is taken in English and Arabic, light and dark, at device scale factor 2, and reduced to a palette PNG. A screenshot
+Every screenshot is taken in English and Arabic, light and dark, in a 1200 × 900 window at device scale factor 2. The raw captures
+and what the composition needs (region boxes, numbered marks, the boxes of every text run and control) go to `<work>/docs-captures`
+(`Docs/DocsShots.cs`); `Docs/DocsComposer.cs` then renders each one with `templates/docs/shot.html` and reduces it to a palette PNG
+(dithered only outside the screenshot). The image types:
+
+| Type | Captured with | Composition |
+|---|---|---|
+| Page view | `PageAsync`: the window from the top of the page, down to the end of the page or of a given element (`until`) | The page in a browser window (title bar with the address, hairline, soft shadow) on the README backdrop, 1100 CSS pixels wide. `fade`: the window runs off the bottom and fades out where the page goes on. |
+| Detail view | `DetailAsync`: one element, cropped exactly | Floated on the backdrop with 48 px around it at the app's own size. `pad`: the element is part of a larger surface and gets a panel of that surface's colour; `focus`: only the part around the marked regions, the cut edges fade out. |
+| Annotated | `Regions` and the numbered `marks` | Up to five marks: a ring 10 px off the region's text and controls (less only where a neighbour is closer), a badge at its start, a light veil over the rest. Six and more: badges only, beside the start of each region. Badges are placed where they cover no text, no control and no other badge. |
+
+The numbered marks are also written to `src/data/screenshots.json`; the site's `<Screenshot>` component fails the build when a page
+declares other numbers. A screenshot
 that would show the Windows user name, the user profile path or the work folder is refused. The administrator is `admin` /
 *Administrator*, as the setup suggests; no invented people or projects appear. A run takes about 15 to 20 minutes (most of it
 indexing).

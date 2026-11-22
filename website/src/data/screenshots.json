@@ -1,885 +1,157 @@
 {
   "ai-models/card-generating": {
-    "en": {
-      "dark": {
-        "src": "img/docs/ai-models/card-generating.en.dark.png",
-        "width": 862,
-        "height": 531.6,
-        "boxes": {
-          "name": [
-            26,
-            21,
-            243.2,
-            35.4
-          ],
-          "chip": [
-            510.6,
-            21,
-            266.4,
-            20.2
-          ],
-          "default": [
-            783.1,
-            21.1,
-            55.9,
-            20
-          ],
-          "device-select": [
-            26,
-            104.1,
-            813,
-            64.8
-          ],
-          "activity": [
-            26,
-            66.4,
-            813,
-            27.8
-          ],
-          "chats": [
-            26,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "speed": [
-            232.8,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "uptime": [
-            439.5,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "per-chat": [
-            646.2,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "device": [
-            26,
-            220.1,
-            813,
-            35.2
-          ],
-          "memory": [
-            26,
-            261.4,
-            813,
-            35.2
-          ],
-          "unload": [
-            26,
-            302.6,
-            813,
-            35.2
-          ],
-          "energy-rule": [
-            26,
-            343.9,
-            813,
-            35.2
-          ],
-          "energy-link": [
-            425.4,
-            360.4,
-            133,
-            18.8
-          ],
-          "instances": [
-            26,
-            389.1,
-            813,
-            50.8
-          ],
-          "events": [
-            26,
-            449.9,
-            813,
-            18.8
-          ],
-          "actions": [
-            26,
-            478.6,
-            813,
-            32
-          ]
-        }
-      },
-      "light": {
-        "src": "img/docs/ai-models/card-generating.en.light.png",
-        "width": 862,
-        "height": 531.6,
-        "boxes": {
-          "name": [
-            26,
-            21,
-            243.2,
-            35.4
-          ],
-          "chip": [
-            510.6,
-            21,
-            266.4,
-            20.2
-          ],
-          "default": [
-            783.1,
-            21.1,
-            55.9,
-            20
-          ],
-          "device-select": [
-            26,
-            104.1,
-            813,
-            64.8
-          ],
-          "activity": [
-            26,
-            66.4,
-            813,
-            27.8
-          ],
-          "chats": [
-            26,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "speed": [
-            232.8,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "uptime": [
-            439.5,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "per-chat": [
-            646.2,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "device": [
-            26,
-            220.1,
-            813,
-            35.2
-          ],
-          "memory": [
-            26,
-            261.4,
-            813,
-            35.2
-          ],
-          "unload": [
-            26,
-            302.6,
-            813,
-            35.2
-          ],
-          "energy-rule": [
-            26,
-            343.9,
-            813,
-            35.2
-          ],
-          "energy-link": [
-            425.4,
-            360.4,
-            133,
-            18.8
-          ],
-          "instances": [
-            26,
-            389.1,
-            813,
-            50.8
-          ],
-          "events": [
-            26,
-            449.9,
-            813,
-            18.8
-          ],
-          "actions": [
-            26,
-            478.6,
-            813,
-            32
-          ]
-        }
-      }
-    },
     "ar": {
       "dark": {
         "src": "img/docs/ai-models/card-generating.ar.dark.png",
-        "width": 862,
-        "height": 550.6,
-        "boxes": {
-          "name": [
-            592.8,
-            21,
-            243.2,
-            36.5
-          ],
-          "chip": [
-            84.5,
-            21,
-            244.4,
-            21.6
-          ],
-          "default": [
-            23,
-            21.8,
-            55.5,
-            20
-          ],
-          "device-select": [
-            23,
-            106.5,
-            813,
-            66
-          ],
-          "activity": [
-            23,
-            67.5,
-            813,
-            29
-          ],
-          "chats": [
-            643.2,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "speed": [
-            436.5,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "uptime": [
-            229.8,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "per-chat": [
-            23,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "device": [
-            23,
-            226.1,
-            813,
-            37.6
-          ],
-          "memory": [
-            23,
-            269.7,
-            813,
-            37.6
-          ],
-          "unload": [
-            23,
-            313.2,
-            813,
-            37.6
-          ],
-          "energy-rule": [
-            23,
-            356.8,
-            813,
-            37.6
-          ],
-          "energy-link": [
-            337.7,
-            374.4,
-            100.5,
-            20
-          ],
-          "instances": [
-            23,
-            404.4,
-            813,
-            53.2
-          ],
-          "events": [
-            23,
-            467.6,
-            813,
-            20
-          ],
-          "actions": [
-            23,
-            497.6,
-            813,
-            32
-          ]
-        }
+        "width": 942,
+        "height": 631,
+        "kind": "detail",
+        "marks": [
+          "chip",
+          "activity",
+          "chats",
+          "speed"
+        ]
       },
       "light": {
         "src": "img/docs/ai-models/card-generating.ar.light.png",
-        "width": 862,
-        "height": 550.6,
-        "boxes": {
-          "name": [
-            592.8,
-            21,
-            243.2,
-            36.5
-          ],
-          "chip": [
-            84.5,
-            21,
-            244.4,
-            21.6
-          ],
-          "default": [
-            23,
-            21.8,
-            55.5,
-            20
-          ],
-          "device-select": [
-            23,
-            106.5,
-            813,
-            66
-          ],
-          "activity": [
-            23,
-            67.5,
-            813,
-            29
-          ],
-          "chats": [
-            643.2,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "speed": [
-            436.5,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "uptime": [
-            229.8,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "per-chat": [
-            23,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "device": [
-            23,
-            226.1,
-            813,
-            37.6
-          ],
-          "memory": [
-            23,
-            269.7,
-            813,
-            37.6
-          ],
-          "unload": [
-            23,
-            313.2,
-            813,
-            37.6
-          ],
-          "energy-rule": [
-            23,
-            356.8,
-            813,
-            37.6
-          ],
-          "energy-link": [
-            337.7,
-            374.4,
-            100.5,
-            20
-          ],
-          "instances": [
-            23,
-            404.4,
-            813,
-            53.2
-          ],
-          "events": [
-            23,
-            467.6,
-            813,
-            20
-          ],
-          "actions": [
-            23,
-            497.6,
-            813,
-            32
-          ]
-        }
+        "width": 942,
+        "height": 631,
+        "kind": "detail",
+        "marks": [
+          "chip",
+          "activity",
+          "chats",
+          "speed"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/ai-models/card-generating.en.dark.png",
+        "width": 942,
+        "height": 612,
+        "kind": "detail",
+        "marks": [
+          "chip",
+          "activity",
+          "chats",
+          "speed"
+        ]
+      },
+      "light": {
+        "src": "img/docs/ai-models/card-generating.en.light.png",
+        "width": 942,
+        "height": 612,
+        "kind": "detail",
+        "marks": [
+          "chip",
+          "activity",
+          "chats",
+          "speed"
+        ]
       }
     }
   },
   "ai-models/card-idle": {
-    "en": {
-      "dark": {
-        "src": "img/docs/ai-models/card-idle.en.dark.png",
-        "width": 862,
-        "height": 601.6,
-        "boxes": {
-          "name": [
-            26,
-            21,
-            243.2,
-            35.4
-          ],
-          "chip": [
-            662.3,
-            21,
-            114.8,
-            20.2
-          ],
-          "default": [
-            783.1,
-            21.1,
-            55.9,
-            20
-          ],
-          "device-select": [
-            26,
-            104.1,
-            813,
-            64.8
-          ],
-          "activity": [
-            26,
-            66.4,
-            813,
-            27.8
-          ],
-          "chats": [
-            26,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "speed": [
-            232.8,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "uptime": [
-            439.5,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "per-chat": [
-            646.2,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "device": [
-            26,
-            220.1,
-            813,
-            35.2
-          ],
-          "memory": [
-            26,
-            261.4,
-            813,
-            35.2
-          ],
-          "unload": [
-            26,
-            302.6,
-            813,
-            35.2
-          ],
-          "energy-rule": [
-            26,
-            343.9,
-            813,
-            35.2
-          ],
-          "energy-link": [
-            425.4,
-            360.4,
-            133,
-            18.8
-          ],
-          "instances": [
-            26,
-            389.1,
-            813,
-            50.8
-          ],
-          "events": [
-            26,
-            449.9,
-            813,
-            88.8
-          ],
-          "actions": [
-            26,
-            548.6,
-            813,
-            32
-          ]
-        }
-      },
-      "light": {
-        "src": "img/docs/ai-models/card-idle.en.light.png",
-        "width": 862,
-        "height": 601.6,
-        "boxes": {
-          "name": [
-            26,
-            21,
-            243.2,
-            35.4
-          ],
-          "chip": [
-            662.3,
-            21,
-            114.8,
-            20.2
-          ],
-          "default": [
-            783.1,
-            21.1,
-            55.9,
-            20
-          ],
-          "device-select": [
-            26,
-            104.1,
-            813,
-            64.8
-          ],
-          "activity": [
-            26,
-            66.4,
-            813,
-            27.8
-          ],
-          "chats": [
-            26,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "speed": [
-            232.8,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "uptime": [
-            439.5,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "per-chat": [
-            646.2,
-            178.9,
-            192.8,
-            35.2
-          ],
-          "device": [
-            26,
-            220.1,
-            813,
-            35.2
-          ],
-          "memory": [
-            26,
-            261.4,
-            813,
-            35.2
-          ],
-          "unload": [
-            26,
-            302.6,
-            813,
-            35.2
-          ],
-          "energy-rule": [
-            26,
-            343.9,
-            813,
-            35.2
-          ],
-          "energy-link": [
-            425.4,
-            360.4,
-            133,
-            18.8
-          ],
-          "instances": [
-            26,
-            389.1,
-            813,
-            50.8
-          ],
-          "events": [
-            26,
-            449.9,
-            813,
-            88.8
-          ],
-          "actions": [
-            26,
-            548.6,
-            813,
-            32
-          ]
-        }
-      }
-    },
     "ar": {
       "dark": {
         "src": "img/docs/ai-models/card-idle.ar.dark.png",
-        "width": 862,
-        "height": 624.6,
-        "boxes": {
-          "name": [
-            592.8,
-            21,
-            243.2,
-            36.5
-          ],
-          "chip": [
-            84.5,
-            21,
-            114.8,
-            21.6
-          ],
-          "default": [
-            23,
-            21.8,
-            55.5,
-            20
-          ],
-          "device-select": [
-            23,
-            106.5,
-            813,
-            66
-          ],
-          "activity": [
-            23,
-            67.5,
-            813,
-            29
-          ],
-          "chats": [
-            643.2,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "speed": [
-            436.5,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "uptime": [
-            229.8,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "per-chat": [
-            23,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "device": [
-            23,
-            226.1,
-            813,
-            37.6
-          ],
-          "memory": [
-            23,
-            269.7,
-            813,
-            37.6
-          ],
-          "unload": [
-            23,
-            313.2,
-            813,
-            37.6
-          ],
-          "energy-rule": [
-            23,
-            356.8,
-            813,
-            37.6
-          ],
-          "energy-link": [
-            337.7,
-            374.4,
-            100.5,
-            20
-          ],
-          "instances": [
-            23,
-            404.4,
-            813,
-            53.2
-          ],
-          "events": [
-            23,
-            467.6,
-            813,
-            94
-          ],
-          "actions": [
-            23,
-            571.6,
-            813,
-            32
-          ]
-        }
+        "width": 942,
+        "height": 705,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "chip",
+          "default",
+          "device-select",
+          "activity",
+          "chats",
+          "speed",
+          "uptime",
+          "per-chat",
+          "device",
+          "memory",
+          "unload",
+          "energy-rule",
+          "instances",
+          "events",
+          "actions"
+        ]
       },
       "light": {
         "src": "img/docs/ai-models/card-idle.ar.light.png",
-        "width": 862,
-        "height": 624.6,
-        "boxes": {
-          "name": [
-            592.8,
-            21,
-            243.2,
-            36.5
-          ],
-          "chip": [
-            84.5,
-            21,
-            114.8,
-            21.6
-          ],
-          "default": [
-            23,
-            21.8,
-            55.5,
-            20
-          ],
-          "device-select": [
-            23,
-            106.5,
-            813,
-            66
-          ],
-          "activity": [
-            23,
-            67.5,
-            813,
-            29
-          ],
-          "chats": [
-            643.2,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "speed": [
-            436.5,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "uptime": [
-            229.8,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "per-chat": [
-            23,
-            182.5,
-            192.8,
-            37.6
-          ],
-          "device": [
-            23,
-            226.1,
-            813,
-            37.6
-          ],
-          "memory": [
-            23,
-            269.7,
-            813,
-            37.6
-          ],
-          "unload": [
-            23,
-            313.2,
-            813,
-            37.6
-          ],
-          "energy-rule": [
-            23,
-            356.8,
-            813,
-            37.6
-          ],
-          "energy-link": [
-            337.7,
-            374.4,
-            100.5,
-            20
-          ],
-          "instances": [
-            23,
-            404.4,
-            813,
-            53.2
-          ],
-          "events": [
-            23,
-            467.6,
-            813,
-            94
-          ],
-          "actions": [
-            23,
-            571.6,
-            813,
-            32
-          ]
-        }
+        "width": 942,
+        "height": 705,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "chip",
+          "default",
+          "device-select",
+          "activity",
+          "chats",
+          "speed",
+          "uptime",
+          "per-chat",
+          "device",
+          "memory",
+          "unload",
+          "energy-rule",
+          "instances",
+          "events",
+          "actions"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/ai-models/card-idle.en.dark.png",
+        "width": 942,
+        "height": 682,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "chip",
+          "default",
+          "device-select",
+          "activity",
+          "chats",
+          "speed",
+          "uptime",
+          "per-chat",
+          "device",
+          "memory",
+          "unload",
+          "energy-rule",
+          "instances",
+          "events",
+          "actions"
+        ]
+      },
+      "light": {
+        "src": "img/docs/ai-models/card-idle.en.light.png",
+        "width": 942,
+        "height": 682,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "chip",
+          "default",
+          "device-select",
+          "activity",
+          "chats",
+          "speed",
+          "uptime",
+          "per-chat",
+          "device",
+          "memory",
+          "unload",
+          "energy-rule",
+          "instances",
+          "events",
+          "actions"
+        ]
       }
     }
   },
@@ -887,543 +159,219 @@
     "ar": {
       "dark": {
         "src": "img/docs/ai-models/card-loading.ar.dark.png",
-        "width": 862,
-        "height": 550.6,
-        "boxes": {
-          "progress": [
-            23,
-            67.5,
-            813,
-            29
-          ],
-          "phase": [
-            669.1,
-            67.5,
-            116.9,
-            20
-          ]
-        }
+        "width": 942,
+        "height": 631,
+        "kind": "detail",
+        "marks": [
+          "progress",
+          "phase"
+        ]
       },
       "light": {
         "src": "img/docs/ai-models/card-loading.ar.light.png",
-        "width": 862,
-        "height": 550.6,
-        "boxes": {
-          "progress": [
-            23,
-            67.5,
-            813,
-            29
-          ],
-          "phase": [
-            669.1,
-            67.5,
-            116.9,
-            20
-          ]
-        }
+        "width": 942,
+        "height": 631,
+        "kind": "detail",
+        "marks": [
+          "progress",
+          "phase"
+        ]
       }
     },
     "en": {
       "dark": {
         "src": "img/docs/ai-models/card-loading.en.dark.png",
-        "width": 862,
-        "height": 531.6,
-        "boxes": {
-          "progress": [
-            26,
-            66.4,
-            813,
-            27.8
-          ],
-          "phase": [
-            76,
-            66.4,
-            201.5,
-            18.8
-          ]
-        }
+        "width": 942,
+        "height": 612,
+        "kind": "detail",
+        "marks": [
+          "progress",
+          "phase"
+        ]
       },
       "light": {
         "src": "img/docs/ai-models/card-loading.en.light.png",
-        "width": 862,
-        "height": 531.6,
-        "boxes": {
-          "progress": [
-            26,
-            66.4,
-            813,
-            27.8
-          ],
-          "phase": [
-            76,
-            66.4,
-            201.5,
-            18.8
-          ]
-        }
+        "width": 942,
+        "height": 612,
+        "kind": "detail",
+        "marks": [
+          "progress",
+          "phase"
+        ]
       }
     }
   },
   "ai-models/card-pinned": {
-    "en": {
-      "dark": {
-        "src": "img/docs/ai-models/card-pinned.en.dark.png",
-        "width": 862,
-        "height": 722.6,
-        "boxes": {
-          "pinned": [
-            704.6,
-            21.1,
-            134.4,
-            20
-          ],
-          "pin-fallback": [
-            26,
-            104.1,
-            813,
-            115.5
-          ],
-          "device": [
-            26,
-            229.6,
-            813,
-            64.8
-          ],
-          "one-slot": [
-            26,
-            304.4,
-            813,
-            55.5
-          ]
-        }
-      },
-      "light": {
-        "src": "img/docs/ai-models/card-pinned.en.light.png",
-        "width": 862,
-        "height": 722.6,
-        "boxes": {
-          "pinned": [
-            704.6,
-            21.1,
-            134.4,
-            20
-          ],
-          "pin-fallback": [
-            26,
-            104.1,
-            813,
-            115.5
-          ],
-          "device": [
-            26,
-            229.6,
-            813,
-            64.8
-          ],
-          "one-slot": [
-            26,
-            304.4,
-            813,
-            55.5
-          ]
-        }
-      }
-    },
     "ar": {
       "dark": {
         "src": "img/docs/ai-models/card-pinned.ar.dark.png",
-        "width": 862,
-        "height": 708.2,
-        "boxes": {
-          "pinned": [
-            23,
-            21.8,
-            124.3,
-            20
-          ],
-          "pin-fallback": [
-            23,
-            106.5,
-            813,
-            79.6
-          ],
-          "device": [
-            23,
-            196.1,
-            813,
-            66
-          ],
-          "one-slot": [
-            23,
-            272.1,
-            813,
-            58
-          ]
-        }
+        "width": 942,
+        "height": 788,
+        "kind": "detail",
+        "marks": [
+          "pinned",
+          "pin-fallback",
+          "device",
+          "one-slot"
+        ]
       },
       "light": {
         "src": "img/docs/ai-models/card-pinned.ar.light.png",
-        "width": 862,
-        "height": 708.2,
-        "boxes": {
-          "pinned": [
-            23,
-            21.8,
-            124.3,
-            20
-          ],
-          "pin-fallback": [
-            23,
-            106.5,
-            813,
-            79.6
-          ],
-          "device": [
-            23,
-            196.1,
-            813,
-            66
-          ],
-          "one-slot": [
-            23,
-            272.1,
-            813,
-            58
-          ]
-        }
+        "width": 942,
+        "height": 788,
+        "kind": "detail",
+        "marks": [
+          "pinned",
+          "pin-fallback",
+          "device",
+          "one-slot"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/ai-models/card-pinned.en.dark.png",
+        "width": 942,
+        "height": 803,
+        "kind": "detail",
+        "marks": [
+          "pinned",
+          "pin-fallback",
+          "device",
+          "one-slot"
+        ]
+      },
+      "light": {
+        "src": "img/docs/ai-models/card-pinned.en.light.png",
+        "width": 942,
+        "height": 803,
+        "kind": "detail",
+        "marks": [
+          "pinned",
+          "pin-fallback",
+          "device",
+          "one-slot"
+        ]
       }
     }
   },
   "ai-models/events": {
-    "en": {
-      "dark": {
-        "src": "img/docs/ai-models/events.en.dark.png",
-        "width": 920,
-        "height": 778.5,
-        "boxes": {
-          "range": [
-            37,
-            146.5,
-            846,
-            36
-          ],
-          "model": [
-            37,
-            194.5,
-            415,
-            64.8
-          ],
-          "kind": [
-            468,
-            194.5,
-            415,
-            64.8
-          ],
-          "table": [
-            17,
-            356,
-            886,
-            358.5
-          ]
-        }
-      },
-      "light": {
-        "src": "img/docs/ai-models/events.en.light.png",
-        "width": 920,
-        "height": 778.5,
-        "boxes": {
-          "range": [
-            37,
-            146.5,
-            846,
-            36
-          ],
-          "model": [
-            37,
-            194.5,
-            415,
-            64.8
-          ],
-          "kind": [
-            468,
-            194.5,
-            415,
-            64.8
-          ],
-          "table": [
-            17,
-            356,
-            886,
-            358.5
-          ]
-        }
-      }
-    },
     "ar": {
       "dark": {
         "src": "img/docs/ai-models/events.ar.dark.png",
-        "width": 920,
-        "height": 752.2,
-        "boxes": {
-          "range": [
-            37,
-            149.3,
-            846,
-            36
-          ],
-          "model": [
-            468,
-            197.3,
-            415,
-            66
-          ],
-          "kind": [
-            37,
-            197.3,
-            415,
-            66
-          ],
-          "table": [
-            17,
-            360,
-            886,
-            326.9
-          ]
-        }
+        "width": 1100,
+        "height": 1170,
+        "kind": "page",
+        "marks": [
+          "range",
+          "model",
+          "kind",
+          "table"
+        ]
       },
       "light": {
         "src": "img/docs/ai-models/events.ar.light.png",
-        "width": 920,
-        "height": 752.2,
-        "boxes": {
-          "range": [
-            37,
-            149.3,
-            846,
-            36
-          ],
-          "model": [
-            468,
-            197.3,
-            415,
-            66
-          ],
-          "kind": [
-            37,
-            197.3,
-            415,
-            66
-          ],
-          "table": [
-            17,
-            360,
-            886,
-            326.9
-          ]
-        }
+        "width": 1100,
+        "height": 1170,
+        "kind": "page",
+        "marks": [
+          "range",
+          "model",
+          "kind",
+          "table"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/ai-models/events.en.dark.png",
+        "width": 1100,
+        "height": 1254,
+        "kind": "page",
+        "marks": [
+          "range",
+          "model",
+          "kind",
+          "table"
+        ]
+      },
+      "light": {
+        "src": "img/docs/ai-models/events.en.light.png",
+        "width": 1100,
+        "height": 1254,
+        "kind": "page",
+        "marks": [
+          "range",
+          "model",
+          "kind",
+          "table"
+        ]
       }
     }
   },
   "ai-models/gpu-panel": {
-    "en": {
-      "dark": {
-        "src": "img/docs/ai-models/gpu-panel.en.dark.png",
-        "width": 862,
-        "height": 257.2,
-        "boxes": {
-          "backend": [
-            8,
-            26.9,
-            106.7,
-            20.2
-          ],
-          "device": [
-            8,
-            53,
-            558.7,
-            38
-          ],
-          "layers": [
-            582.7,
-            53,
-            271.3,
-            38
-          ],
-          "vram": [
-            8,
-            99,
-            558.7,
-            38
-          ],
-          "threads": [
-            582.7,
-            99,
-            271.3,
-            38
-          ],
-          "selftest": [
-            8,
-            145,
-            558.7,
-            38
-          ],
-          "devices": [
-            8,
-            183,
-            846,
-            66.2
-          ]
-        }
-      },
-      "light": {
-        "src": "img/docs/ai-models/gpu-panel.en.light.png",
-        "width": 862,
-        "height": 257.2,
-        "boxes": {
-          "backend": [
-            8,
-            26.9,
-            106.7,
-            20.2
-          ],
-          "device": [
-            8,
-            53,
-            558.7,
-            38
-          ],
-          "layers": [
-            582.7,
-            53,
-            271.3,
-            38
-          ],
-          "vram": [
-            8,
-            99,
-            558.7,
-            38
-          ],
-          "threads": [
-            582.7,
-            99,
-            271.3,
-            38
-          ],
-          "selftest": [
-            8,
-            145,
-            558.7,
-            38
-          ],
-          "devices": [
-            8,
-            183,
-            846,
-            66.2
-          ]
-        }
-      }
-    },
     "ar": {
       "dark": {
         "src": "img/docs/ai-models/gpu-panel.ar.dark.png",
-        "width": 862,
-        "height": 268.2,
-        "boxes": {
-          "backend": [
-            747.3,
-            26.2,
-            106.7,
-            21.6
-          ],
-          "device": [
-            295.3,
-            53,
-            558.7,
-            40.4
-          ],
-          "layers": [
-            8,
-            53,
-            271.3,
-            40.4
-          ],
-          "vram": [
-            295.3,
-            101.4,
-            558.7,
-            40.4
-          ],
-          "threads": [
-            8,
-            101.4,
-            271.3,
-            40.4
-          ],
-          "selftest": [
-            295.3,
-            149.8,
-            558.7,
-            40.4
-          ],
-          "devices": [
-            8,
-            190.2,
-            846,
-            70
-          ]
-        }
+        "width": 982,
+        "height": 388,
+        "kind": "detail",
+        "marks": [
+          "backend",
+          "device",
+          "layers",
+          "vram",
+          "threads",
+          "selftest",
+          "devices"
+        ]
       },
       "light": {
         "src": "img/docs/ai-models/gpu-panel.ar.light.png",
-        "width": 862,
-        "height": 268.2,
-        "boxes": {
-          "backend": [
-            747.3,
-            26.2,
-            106.7,
-            21.6
-          ],
-          "device": [
-            295.3,
-            53,
-            558.7,
-            40.4
-          ],
-          "layers": [
-            8,
-            53,
-            271.3,
-            40.4
-          ],
-          "vram": [
-            295.3,
-            101.4,
-            558.7,
-            40.4
-          ],
-          "threads": [
-            8,
-            101.4,
-            271.3,
-            40.4
-          ],
-          "selftest": [
-            295.3,
-            149.8,
-            558.7,
-            40.4
-          ],
-          "devices": [
-            8,
-            190.2,
-            846,
-            70
-          ]
-        }
+        "width": 982,
+        "height": 388,
+        "kind": "detail",
+        "marks": [
+          "backend",
+          "device",
+          "layers",
+          "vram",
+          "threads",
+          "selftest",
+          "devices"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/ai-models/gpu-panel.en.dark.png",
+        "width": 982,
+        "height": 377,
+        "kind": "detail",
+        "marks": [
+          "backend",
+          "device",
+          "layers",
+          "vram",
+          "threads",
+          "selftest",
+          "devices"
+        ]
+      },
+      "light": {
+        "src": "img/docs/ai-models/gpu-panel.en.light.png",
+        "width": 982,
+        "height": 377,
+        "kind": "detail",
+        "marks": [
+          "backend",
+          "device",
+          "layers",
+          "vram",
+          "threads",
+          "selftest",
+          "devices"
+        ]
       }
     }
   },
@@ -1431,1447 +379,649 @@
     "ar": {
       "dark": {
         "src": "img/docs/ai-models/model-editor.ar.dark.png",
-        "width": 860,
-        "height": 492.2,
-        "boxes": {
-          "cost": [
-            21,
-            133.1,
-            818,
-            17.6
-          ],
-          "parallel": [
-            643.5,
-            162.7,
-            195.5,
-            66
-          ],
-          "auto-load": [
-            436,
-            162.7,
-            195.5,
-            66
-          ],
-          "idle": [
-            228.5,
-            162.7,
-            195.5,
-            66
-          ],
-          "never": [
-            759.2,
-            240.7,
-            79.8,
-            24
-          ],
-          "schedules": [
-            631.5,
-            240.7,
-            103.7,
-            24
-          ],
-          "device": [
-            574.3,
-            276.7,
-            264.7,
-            129.6
-          ]
-        }
+        "width": 956,
+        "height": 588,
+        "kind": "detail",
+        "marks": [
+          "cost",
+          "parallel",
+          "auto-load",
+          "idle",
+          "never",
+          "schedules",
+          "device"
+        ]
       },
       "light": {
         "src": "img/docs/ai-models/model-editor.ar.light.png",
-        "width": 860,
-        "height": 492.2,
-        "boxes": {
-          "cost": [
-            21,
-            133.1,
-            818,
-            17.6
-          ],
-          "parallel": [
-            643.5,
-            162.7,
-            195.5,
-            66
-          ],
-          "auto-load": [
-            436,
-            162.7,
-            195.5,
-            66
-          ],
-          "idle": [
-            228.5,
-            162.7,
-            195.5,
-            66
-          ],
-          "never": [
-            759.2,
-            240.7,
-            79.8,
-            24
-          ],
-          "schedules": [
-            631.5,
-            240.7,
-            103.7,
-            24
-          ],
-          "device": [
-            574.3,
-            276.7,
-            264.7,
-            129.6
-          ]
-        }
+        "width": 956,
+        "height": 588,
+        "kind": "detail",
+        "marks": [
+          "cost",
+          "parallel",
+          "auto-load",
+          "idle",
+          "never",
+          "schedules",
+          "device"
+        ]
       }
     },
     "en": {
       "dark": {
         "src": "img/docs/ai-models/model-editor.en.dark.png",
-        "width": 860,
-        "height": 481.2,
-        "boxes": {
-          "cost": [
-            21,
-            129.2,
-            818,
-            16.5
-          ],
-          "parallel": [
-            21,
-            157.8,
-            195.5,
-            64.8
-          ],
-          "auto-load": [
-            228.5,
-            157.8,
-            195.5,
-            64.8
-          ],
-          "idle": [
-            436,
-            157.8,
-            195.5,
-            64.8
-          ],
-          "never": [
-            21,
-            234.5,
-            113.2,
-            24
-          ],
-          "schedules": [
-            158.2,
-            234.5,
-            202.3,
-            24
-          ],
-          "device": [
-            21,
-            270.5,
-            264.7,
-            124.8
-          ]
-        }
+        "width": 956,
+        "height": 577,
+        "kind": "detail",
+        "marks": [
+          "cost",
+          "parallel",
+          "auto-load",
+          "idle",
+          "never",
+          "schedules",
+          "device"
+        ]
       },
       "light": {
         "src": "img/docs/ai-models/model-editor.en.light.png",
-        "width": 860,
-        "height": 481.2,
-        "boxes": {
-          "cost": [
-            21,
-            129.2,
-            818,
-            16.5
-          ],
-          "parallel": [
-            21,
-            157.8,
-            195.5,
-            64.8
-          ],
-          "auto-load": [
-            228.5,
-            157.8,
-            195.5,
-            64.8
-          ],
-          "idle": [
-            436,
-            157.8,
-            195.5,
-            64.8
-          ],
-          "never": [
-            21,
-            234.5,
-            113.2,
-            24
-          ],
-          "schedules": [
-            158.2,
-            234.5,
-            202.3,
-            24
-          ],
-          "device": [
-            21,
-            270.5,
-            264.7,
-            124.8
-          ]
-        }
+        "width": 956,
+        "height": 577,
+        "kind": "detail",
+        "marks": [
+          "cost",
+          "parallel",
+          "auto-load",
+          "idle",
+          "never",
+          "schedules",
+          "device"
+        ]
       }
     }
   },
   "ai-models/status": {
-    "en": {
-      "dark": {
-        "src": "img/docs/ai-models/status.en.dark.png",
-        "width": 888,
-        "height": 2089,
-        "boxes": {
-          "enable": [
-            21,
-            76.5,
-            846,
-            41.2
-          ],
-          "facts": [
-            21,
-            129.8,
-            846,
-            104.2
-          ],
-          "gpu": [
-            21,
-            246,
-            846,
-            241.2
-          ],
-          "panel": [
-            21,
-            551.2,
-            846,
-            1516.8
-          ]
-        }
-      },
-      "light": {
-        "src": "img/docs/ai-models/status.en.light.png",
-        "width": 888,
-        "height": 2089,
-        "boxes": {
-          "enable": [
-            21,
-            76.5,
-            846,
-            41.2
-          ],
-          "facts": [
-            21,
-            129.8,
-            846,
-            104.2
-          ],
-          "gpu": [
-            21,
-            246,
-            846,
-            241.2
-          ],
-          "panel": [
-            21,
-            551.2,
-            846,
-            1516.8
-          ]
-        }
-      }
-    },
     "ar": {
       "dark": {
         "src": "img/docs/ai-models/status.ar.dark.png",
-        "width": 888,
-        "height": 2111.6,
-        "boxes": {
-          "enable": [
-            21,
-            77.8,
-            846,
-            43.8
-          ],
-          "facts": [
-            21,
-            133.5,
-            846,
-            90.4
-          ],
-          "gpu": [
-            21,
-            235.9,
-            846,
-            252.2
-          ],
-          "panel": [
-            21,
-            552.1,
-            846,
-            1538.5
-          ]
-        }
+        "width": 1100,
+        "height": 1078,
+        "kind": "page",
+        "marks": [
+          "enable",
+          "facts",
+          "gpu",
+          "panel"
+        ]
       },
       "light": {
         "src": "img/docs/ai-models/status.ar.light.png",
-        "width": 888,
-        "height": 2111.6,
-        "boxes": {
-          "enable": [
-            21,
-            77.8,
-            846,
-            43.8
-          ],
-          "facts": [
-            21,
-            133.5,
-            846,
-            90.4
-          ],
-          "gpu": [
-            21,
-            235.9,
-            846,
-            252.2
-          ],
-          "panel": [
-            21,
-            552.1,
-            846,
-            1538.5
-          ]
-        }
+        "width": 1100,
+        "height": 1078,
+        "kind": "page",
+        "marks": [
+          "enable",
+          "facts",
+          "gpu",
+          "panel"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/ai-models/status.en.dark.png",
+        "width": 1100,
+        "height": 1080,
+        "kind": "page",
+        "marks": [
+          "enable",
+          "facts",
+          "gpu",
+          "panel"
+        ]
+      },
+      "light": {
+        "src": "img/docs/ai-models/status.en.light.png",
+        "width": 1100,
+        "height": 1080,
+        "kind": "page",
+        "marks": [
+          "enable",
+          "facts",
+          "gpu",
+          "panel"
+        ]
       }
     }
   },
   "ai-models/totals": {
-    "en": {
-      "dark": {
-        "src": "img/docs/ai-models/totals.en.dark.png",
-        "width": 862,
-        "height": 258.5,
-        "boxes": {
-          "generations": [
-            8,
-            8,
-            205.5,
-            102.8
-          ],
-          "loaded": [
-            221.5,
-            8,
-            205.5,
-            102.8
-          ],
-          "memory": [
-            435,
-            8,
-            419,
-            102.8
-          ],
-          "energy": [
-            8,
-            118.8,
-            419,
-            131.8
-          ],
-          "machine": [
-            435,
-            118.8,
-            419,
-            131.8
-          ]
-        }
-      },
-      "light": {
-        "src": "img/docs/ai-models/totals.en.light.png",
-        "width": 862,
-        "height": 258.5,
-        "boxes": {
-          "generations": [
-            8,
-            8,
-            205.5,
-            102.8
-          ],
-          "loaded": [
-            221.5,
-            8,
-            205.5,
-            102.8
-          ],
-          "memory": [
-            435,
-            8,
-            419,
-            102.8
-          ],
-          "energy": [
-            8,
-            118.8,
-            419,
-            131.8
-          ],
-          "machine": [
-            435,
-            118.8,
-            419,
-            131.8
-          ]
-        }
-      }
-    },
     "ar": {
       "dark": {
         "src": "img/docs/ai-models/totals.ar.dark.png",
-        "width": 862,
-        "height": 274.5,
-        "boxes": {
-          "generations": [
-            648.5,
-            8,
-            205.5,
-            91
-          ],
-          "loaded": [
-            435,
-            8,
-            205.5,
-            91
-          ],
-          "memory": [
-            8,
-            8,
-            419,
-            91
-          ],
-          "energy": [
-            435,
-            107,
-            419,
-            159.5
-          ],
-          "machine": [
-            8,
-            107,
-            419,
-            159.5
-          ]
-        }
+        "width": 982,
+        "height": 395,
+        "kind": "detail",
+        "marks": [
+          "generations",
+          "loaded",
+          "memory",
+          "energy",
+          "machine"
+        ]
       },
       "light": {
         "src": "img/docs/ai-models/totals.ar.light.png",
-        "width": 862,
-        "height": 274.5,
-        "boxes": {
-          "generations": [
-            648.5,
-            8,
-            205.5,
-            91
-          ],
-          "loaded": [
-            435,
-            8,
-            205.5,
-            91
-          ],
-          "memory": [
-            8,
-            8,
-            419,
-            91
-          ],
-          "energy": [
-            435,
-            107,
-            419,
-            159.5
-          ],
-          "machine": [
-            8,
-            107,
-            419,
-            159.5
-          ]
-        }
-      }
-    }
-  },
-  "ai-models/totals-generating": {
-    "en": {
-      "dark": {
-        "src": "img/docs/ai-models/totals-generating.en.dark.png",
-        "width": 862,
-        "height": 258.5,
-        "boxes": {}
-      },
-      "light": {
-        "src": "img/docs/ai-models/totals-generating.en.light.png",
-        "width": 862,
-        "height": 258.5,
-        "boxes": {}
+        "width": 982,
+        "height": 395,
+        "kind": "detail",
+        "marks": [
+          "generations",
+          "loaded",
+          "memory",
+          "energy",
+          "machine"
+        ]
       }
     },
-    "ar": {
+    "en": {
       "dark": {
-        "src": "img/docs/ai-models/totals-generating.ar.dark.png",
-        "width": 862,
-        "height": 274.5,
-        "boxes": {}
+        "src": "img/docs/ai-models/totals.en.dark.png",
+        "width": 982,
+        "height": 379,
+        "kind": "detail",
+        "marks": [
+          "generations",
+          "loaded",
+          "memory",
+          "energy",
+          "machine"
+        ]
       },
       "light": {
-        "src": "img/docs/ai-models/totals-generating.ar.light.png",
-        "width": 862,
-        "height": 274.5,
-        "boxes": {}
+        "src": "img/docs/ai-models/totals.en.light.png",
+        "width": 982,
+        "height": 379,
+        "kind": "detail",
+        "marks": [
+          "generations",
+          "loaded",
+          "memory",
+          "energy",
+          "machine"
+        ]
       }
     }
   },
   "setup/administrator": {
-    "en": {
-      "light": {
-        "src": "img/docs/setup/administrator.en.light.png",
-        "width": 406,
-        "height": 509.8,
-        "boxes": {
-          "user-name": [
-            16,
-            50.8,
-            374,
-            64.8
-          ],
-          "display-name": [
-            16,
-            131.5,
-            374,
-            64.8
-          ],
-          "password": [
-            16,
-            212.2,
-            374,
-            88.8
-          ],
-          "confirm": [
-            16,
-            317,
-            374,
-            64.8
-          ],
-          "create": [
-            16,
-            397.8,
-            374,
-            44
-          ]
-        }
-      },
-      "dark": {
-        "src": "img/docs/setup/administrator.en.dark.png",
-        "width": 406,
-        "height": 509.8,
-        "boxes": {
-          "user-name": [
-            16,
-            50.8,
-            374,
-            64.8
-          ],
-          "display-name": [
-            16,
-            131.5,
-            374,
-            64.8
-          ],
-          "password": [
-            16,
-            212.2,
-            374,
-            88.8
-          ],
-          "confirm": [
-            16,
-            317,
-            374,
-            64.8
-          ],
-          "create": [
-            16,
-            397.8,
-            374,
-            44
-          ]
-        }
-      }
-    },
     "ar": {
-      "light": {
-        "src": "img/docs/setup/administrator.ar.light.png",
-        "width": 406,
-        "height": 518.3,
-        "boxes": {
-          "user-name": [
-            16,
-            50.8,
-            374,
-            66
-          ],
-          "display-name": [
-            16,
-            132.8,
-            374,
-            66
-          ],
-          "password": [
-            16,
-            214.8,
-            374,
-            91.2
-          ],
-          "confirm": [
-            16,
-            321.9,
-            374,
-            66
-          ],
-          "create": [
-            16,
-            403.9,
-            374,
-            44
-          ]
-        }
-      },
       "dark": {
         "src": "img/docs/setup/administrator.ar.dark.png",
-        "width": 406,
-        "height": 518.3,
-        "boxes": {
-          "user-name": [
-            16,
-            50.8,
-            374,
-            66
-          ],
-          "display-name": [
-            16,
-            132.8,
-            374,
-            66
-          ],
-          "password": [
-            16,
-            214.8,
-            374,
-            91.2
-          ],
-          "confirm": [
-            16,
-            321.9,
-            374,
-            66
-          ],
-          "create": [
-            16,
-            403.9,
-            374,
-            44
-          ]
-        }
+        "width": 534,
+        "height": 646,
+        "kind": "detail",
+        "marks": [
+          "user-name",
+          "display-name",
+          "password",
+          "confirm",
+          "create"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/administrator.ar.light.png",
+        "width": 534,
+        "height": 646,
+        "kind": "detail",
+        "marks": [
+          "user-name",
+          "display-name",
+          "password",
+          "confirm",
+          "create"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/setup/administrator.en.dark.png",
+        "width": 534,
+        "height": 638,
+        "kind": "detail",
+        "marks": [
+          "user-name",
+          "display-name",
+          "password",
+          "confirm",
+          "create"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/administrator.en.light.png",
+        "width": 534,
+        "height": 638,
+        "kind": "detail",
+        "marks": [
+          "user-name",
+          "display-name",
+          "password",
+          "confirm",
+          "create"
+        ]
       }
     }
   },
   "setup/central-administrator": {
-    "en": {
-      "light": {
-        "src": "img/docs/setup/central-administrator.en.light.png",
-        "width": 406,
-        "height": 632.5,
-        "boxes": {
-          "token": [
-            16,
-            397.8,
-            374,
-            106.8
-          ]
-        }
-      },
-      "dark": {
-        "src": "img/docs/setup/central-administrator.en.dark.png",
-        "width": 406,
-        "height": 632.5,
-        "boxes": {
-          "token": [
-            16,
-            397.8,
-            374,
-            106.8
-          ]
-        }
-      }
-    },
     "ar": {
-      "light": {
-        "src": "img/docs/setup/central-administrator.ar.light.png",
-        "width": 406,
-        "height": 625.5,
-        "boxes": {
-          "token": [
-            16,
-            403.9,
-            374,
-            91.2
-          ]
-        }
-      },
       "dark": {
         "src": "img/docs/setup/central-administrator.ar.dark.png",
-        "width": 406,
-        "height": 625.5,
-        "boxes": {
-          "token": [
-            16,
-            403.9,
-            374,
-            91.2
-          ]
-        }
+        "width": 534,
+        "height": 754,
+        "kind": "detail",
+        "marks": [
+          "token"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/central-administrator.ar.light.png",
+        "width": 534,
+        "height": 754,
+        "kind": "detail",
+        "marks": [
+          "token"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/setup/central-administrator.en.dark.png",
+        "width": 534,
+        "height": 761,
+        "kind": "detail",
+        "marks": [
+          "token"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/central-administrator.en.light.png",
+        "width": 534,
+        "height": 761,
+        "kind": "detail",
+        "marks": [
+          "token"
+        ]
       }
     }
   },
   "setup/central-database": {
-    "en": {
-      "light": {
-        "src": "img/docs/setup/central-database.en.light.png",
-        "width": 406,
-        "height": 114.2,
-        "boxes": {
-          "configured": [
-            16,
-            42.8,
-            374,
-            55.5
-          ]
-        }
-      },
-      "dark": {
-        "src": "img/docs/setup/central-database.en.dark.png",
-        "width": 406,
-        "height": 114.2,
-        "boxes": {
-          "configured": [
-            16,
-            42.8,
-            374,
-            55.5
-          ]
-        }
-      }
-    },
     "ar": {
-      "light": {
-        "src": "img/docs/setup/central-database.ar.light.png",
-        "width": 406,
-        "height": 116.8,
-        "boxes": {
-          "configured": [
-            16,
-            42.8,
-            374,
-            58
-          ]
-        }
-      },
       "dark": {
         "src": "img/docs/setup/central-database.ar.dark.png",
-        "width": 406,
-        "height": 116.8,
-        "boxes": {
-          "configured": [
-            16,
-            42.8,
-            374,
-            58
-          ]
-        }
+        "width": 534,
+        "height": 245,
+        "kind": "detail",
+        "marks": [
+          "configured"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/central-database.ar.light.png",
+        "width": 534,
+        "height": 245,
+        "kind": "detail",
+        "marks": [
+          "configured"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/setup/central-database.en.dark.png",
+        "width": 534,
+        "height": 242,
+        "kind": "detail",
+        "marks": [
+          "configured"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/central-database.en.light.png",
+        "width": 534,
+        "height": 242,
+        "kind": "detail",
+        "marks": [
+          "configured"
+        ]
       }
     }
   },
   "setup/checks-no-createdb": {
-    "en": {
-      "light": {
-        "src": "img/docs/setup/checks-no-createdb.en.light.png",
-        "width": 390,
-        "height": 1138.5,
-        "boxes": {}
-      },
-      "dark": {
-        "src": "img/docs/setup/checks-no-createdb.en.dark.png",
-        "width": 390,
-        "height": 1138.5,
-        "boxes": {}
-      }
-    },
     "ar": {
-      "light": {
-        "src": "img/docs/setup/checks-no-createdb.ar.light.png",
-        "width": 390,
-        "height": 1076,
-        "boxes": {}
-      },
       "dark": {
         "src": "img/docs/setup/checks-no-createdb.ar.dark.png",
-        "width": 390,
-        "height": 1076,
-        "boxes": {}
+        "width": 534,
+        "height": 1220,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/setup/checks-no-createdb.ar.light.png",
+        "width": 534,
+        "height": 1220,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/setup/checks-no-createdb.en.dark.png",
+        "width": 534,
+        "height": 1283,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/setup/checks-no-createdb.en.light.png",
+        "width": 534,
+        "height": 1283,
+        "kind": "detail",
+        "marks": []
       }
     }
   },
   "setup/checks-no-pgvector": {
-    "en": {
-      "light": {
-        "src": "img/docs/setup/checks-no-pgvector.en.light.png",
-        "width": 390,
-        "height": 1018.8,
-        "boxes": {
-          "available": [
-            8,
-            446.8,
-            374,
-            112.8
-          ],
-          "installable": [
-            8,
-            559.5,
-            374,
-            75.2
-          ]
-        }
-      },
-      "dark": {
-        "src": "img/docs/setup/checks-no-pgvector.en.dark.png",
-        "width": 390,
-        "height": 1018.8,
-        "boxes": {
-          "available": [
-            8,
-            446.8,
-            374,
-            112.8
-          ],
-          "installable": [
-            8,
-            559.5,
-            374,
-            75.2
-          ]
-        }
-      }
-    },
     "ar": {
-      "light": {
-        "src": "img/docs/setup/checks-no-pgvector.ar.light.png",
-        "width": 390,
-        "height": 930,
-        "boxes": {
-          "available": [
-            8,
-            428,
-            374,
-            99
-          ],
-          "installable": [
-            8,
-            527,
-            374,
-            59
-          ]
-        }
-      },
       "dark": {
         "src": "img/docs/setup/checks-no-pgvector.ar.dark.png",
-        "width": 390,
-        "height": 930,
-        "boxes": {
-          "available": [
-            8,
-            428,
-            374,
-            99
-          ],
-          "installable": [
-            8,
-            527,
-            374,
-            59
-          ]
-        }
+        "width": 534,
+        "height": 1074,
+        "kind": "detail",
+        "marks": [
+          "available",
+          "installable"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/checks-no-pgvector.ar.light.png",
+        "width": 534,
+        "height": 1074,
+        "kind": "detail",
+        "marks": [
+          "available",
+          "installable"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/setup/checks-no-pgvector.en.dark.png",
+        "width": 534,
+        "height": 1163,
+        "kind": "detail",
+        "marks": [
+          "available",
+          "installable"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/checks-no-pgvector.en.light.png",
+        "width": 534,
+        "height": 1163,
+        "kind": "detail",
+        "marks": [
+          "available",
+          "installable"
+        ]
       }
     }
   },
   "setup/database-sqlite": {
-    "en": {
-      "light": {
-        "src": "img/docs/setup/database-sqlite.en.light.png",
-        "width": 406,
-        "height": 210.8,
-        "boxes": {
-          "current": [
-            16,
-            42.8,
-            374,
-            42
-          ],
-          "use-postgres": [
-            16,
-            154.8,
-            374,
-            40
-          ]
-        }
-      },
-      "dark": {
-        "src": "img/docs/setup/database-sqlite.en.dark.png",
-        "width": 406,
-        "height": 210.8,
-        "boxes": {
-          "current": [
-            16,
-            42.8,
-            374,
-            42
-          ],
-          "use-postgres": [
-            16,
-            154.8,
-            374,
-            40
-          ]
-        }
-      }
-    },
     "ar": {
-      "light": {
-        "src": "img/docs/setup/database-sqlite.ar.light.png",
-        "width": 406,
-        "height": 197.9,
-        "boxes": {
-          "current": [
-            16,
-            42.8,
-            374,
-            44.8
-          ],
-          "use-postgres": [
-            16,
-            141.9,
-            374,
-            40
-          ]
-        }
-      },
       "dark": {
         "src": "img/docs/setup/database-sqlite.ar.dark.png",
-        "width": 406,
-        "height": 197.9,
-        "boxes": {
-          "current": [
-            16,
-            42.8,
-            374,
-            44.8
-          ],
-          "use-postgres": [
-            16,
-            141.9,
-            374,
-            40
-          ]
-        }
+        "width": 534,
+        "height": 326,
+        "kind": "detail",
+        "marks": [
+          "current",
+          "use-postgres"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/database-sqlite.ar.light.png",
+        "width": 534,
+        "height": 326,
+        "kind": "detail",
+        "marks": [
+          "current",
+          "use-postgres"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/setup/database-sqlite.en.dark.png",
+        "width": 534,
+        "height": 339,
+        "kind": "detail",
+        "marks": [
+          "current",
+          "use-postgres"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/database-sqlite.en.light.png",
+        "width": 534,
+        "height": 339,
+        "kind": "detail",
+        "marks": [
+          "current",
+          "use-postgres"
+        ]
       }
     }
   },
   "setup/page": {
-    "en": {
-      "light": {
-        "src": "img/docs/setup/page.en.light.png",
-        "width": 488,
-        "height": 967.8,
-        "boxes": {
-          "database": [
-            57,
-            238.2,
-            374,
-            178.8
-          ],
-          "administrator": [
-            57,
-            433,
-            374,
-            477.8
-          ]
-        }
-      },
-      "dark": {
-        "src": "img/docs/setup/page.en.dark.png",
-        "width": 488,
-        "height": 967.8,
-        "boxes": {
-          "database": [
-            57,
-            238.2,
-            374,
-            178.8
-          ],
-          "administrator": [
-            57,
-            433,
-            374,
-            477.8
-          ]
-        }
-      }
-    },
     "ar": {
-      "light": {
-        "src": "img/docs/setup/page.ar.light.png",
-        "width": 488,
-        "height": 967.5,
-        "boxes": {
-          "database": [
-            57,
-            242.3,
-            374,
-            165.9
-          ],
-          "administrator": [
-            57,
-            424.2,
-            374,
-            486.3
-          ]
-        }
-      },
       "dark": {
         "src": "img/docs/setup/page.ar.dark.png",
-        "width": 488,
-        "height": 967.5,
-        "boxes": {
-          "database": [
-            57,
-            242.3,
-            374,
-            165.9
-          ],
-          "administrator": [
-            57,
-            424.2,
-            374,
-            486.3
-          ]
-        }
+        "width": 1100,
+        "height": 990,
+        "kind": "page",
+        "marks": [
+          "database",
+          "administrator"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/page.ar.light.png",
+        "width": 1100,
+        "height": 990,
+        "kind": "page",
+        "marks": [
+          "database",
+          "administrator"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/setup/page.en.dark.png",
+        "width": 1100,
+        "height": 989,
+        "kind": "page",
+        "marks": [
+          "database",
+          "administrator"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/page.en.light.png",
+        "width": 1100,
+        "height": 989,
+        "kind": "page",
+        "marks": [
+          "database",
+          "administrator"
+        ]
       }
     }
   },
   "setup/postgres-form": {
-    "en": {
-      "light": {
-        "src": "img/docs/setup/postgres-form.en.light.png",
-        "width": 406,
-        "height": 765.2,
-        "boxes": {
-          "host": [
-            16,
-            122.8,
-            374,
-            64.8
-          ],
-          "port": [
-            16,
-            195.5,
-            374,
-            64.8
-          ],
-          "user": [
-            16,
-            268.2,
-            374,
-            88.8
-          ],
-          "password": [
-            16,
-            365,
-            374,
-            64.8
-          ],
-          "database": [
-            16,
-            437.8,
-            374,
-            142.8
-          ],
-          "tls": [
-            16,
-            588.5,
-            374,
-            64.8
-          ],
-          "test": [
-            16,
-            661.2,
-            157.3,
-            40
-          ],
-          "use": [
-            16,
-            709.2,
-            217.5,
-            40
-          ],
-          "back": [
-            241.5,
-            709.2,
-            124.2,
-            40
-          ]
-        }
-      },
-      "dark": {
-        "src": "img/docs/setup/postgres-form.en.dark.png",
-        "width": 406,
-        "height": 765.2,
-        "boxes": {
-          "host": [
-            16,
-            122.8,
-            374,
-            64.8
-          ],
-          "port": [
-            16,
-            195.5,
-            374,
-            64.8
-          ],
-          "user": [
-            16,
-            268.2,
-            374,
-            88.8
-          ],
-          "password": [
-            16,
-            365,
-            374,
-            64.8
-          ],
-          "database": [
-            16,
-            437.8,
-            374,
-            142.8
-          ],
-          "tls": [
-            16,
-            588.5,
-            374,
-            64.8
-          ],
-          "test": [
-            16,
-            661.2,
-            157.3,
-            40
-          ],
-          "use": [
-            16,
-            709.2,
-            217.5,
-            40
-          ],
-          "back": [
-            241.5,
-            709.2,
-            124.2,
-            40
-          ]
-        }
-      }
-    },
     "ar": {
-      "light": {
-        "src": "img/docs/setup/postgres-form.ar.light.png",
-        "width": 406,
-        "height": 745.1,
-        "boxes": {
-          "host": [
-            16,
-            108.3,
-            374,
-            66
-          ],
-          "port": [
-            16,
-            182.3,
-            374,
-            66
-          ],
-          "user": [
-            16,
-            256.3,
-            374,
-            91.2
-          ],
-          "password": [
-            16,
-            355.5,
-            374,
-            66
-          ],
-          "database": [
-            16,
-            429.5,
-            374,
-            129.6
-          ],
-          "tls": [
-            16,
-            567.1,
-            374,
-            66
-          ],
-          "test": [
-            259.5,
-            641.1,
-            130.5,
-            40
-          ],
-          "use": [
-            34.9,
-            641.1,
-            216.6,
-            40
-          ],
-          "back": [
-            260,
-            689.1,
-            130,
-            40
-          ]
-        }
-      },
       "dark": {
         "src": "img/docs/setup/postgres-form.ar.dark.png",
-        "width": 406,
-        "height": 745.1,
-        "boxes": {
-          "host": [
-            16,
-            108.3,
-            374,
-            66
-          ],
-          "port": [
-            16,
-            182.3,
-            374,
-            66
-          ],
-          "user": [
-            16,
-            256.3,
-            374,
-            91.2
-          ],
-          "password": [
-            16,
-            355.5,
-            374,
-            66
-          ],
-          "database": [
-            16,
-            429.5,
-            374,
-            129.6
-          ],
-          "tls": [
-            16,
-            567.1,
-            374,
-            66
-          ],
-          "test": [
-            259.5,
-            641.1,
-            130.5,
-            40
-          ],
-          "use": [
-            34.9,
-            641.1,
-            216.6,
-            40
-          ],
-          "back": [
-            260,
-            689.1,
-            130,
-            40
-          ]
-        }
+        "width": 534,
+        "height": 873,
+        "kind": "detail",
+        "marks": [
+          "host",
+          "port",
+          "user",
+          "password",
+          "database",
+          "tls",
+          "test",
+          "use",
+          "back"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/postgres-form.ar.light.png",
+        "width": 534,
+        "height": 873,
+        "kind": "detail",
+        "marks": [
+          "host",
+          "port",
+          "user",
+          "password",
+          "database",
+          "tls",
+          "test",
+          "use",
+          "back"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/setup/postgres-form.en.dark.png",
+        "width": 534,
+        "height": 893,
+        "kind": "detail",
+        "marks": [
+          "host",
+          "port",
+          "user",
+          "password",
+          "database",
+          "tls",
+          "test",
+          "use",
+          "back"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/postgres-form.en.light.png",
+        "width": 534,
+        "height": 893,
+        "kind": "detail",
+        "marks": [
+          "host",
+          "port",
+          "user",
+          "password",
+          "database",
+          "tls",
+          "test",
+          "use",
+          "back"
+        ]
       }
     }
   },
   "setup/postgres-invalid-name": {
-    "en": {
-      "light": {
-        "src": "img/docs/setup/postgres-invalid-name.en.light.png",
-        "width": 390,
-        "height": 62.2,
-        "boxes": {}
-      },
-      "dark": {
-        "src": "img/docs/setup/postgres-invalid-name.en.dark.png",
-        "width": 390,
-        "height": 62.2,
-        "boxes": {}
-      }
-    },
     "ar": {
-      "light": {
-        "src": "img/docs/setup/postgres-invalid-name.ar.light.png",
-        "width": 390,
-        "height": 63.6,
-        "boxes": {}
-      },
       "dark": {
         "src": "img/docs/setup/postgres-invalid-name.ar.dark.png",
-        "width": 390,
-        "height": 63.6,
-        "boxes": {}
+        "width": 534,
+        "height": 208,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/setup/postgres-invalid-name.ar.light.png",
+        "width": 534,
+        "height": 208,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/setup/postgres-invalid-name.en.dark.png",
+        "width": 534,
+        "height": 206,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/setup/postgres-invalid-name.en.light.png",
+        "width": 534,
+        "height": 206,
+        "kind": "detail",
+        "marks": []
       }
     }
   },
   "setup/postgres-refused": {
-    "en": {
-      "light": {
-        "src": "img/docs/setup/postgres-refused.en.light.png",
-        "width": 406,
-        "height": 2014.5,
-        "boxes": {
-          "refused": [
-            16,
-            781.2,
-            374,
-            86.8
-          ],
-          "createdb": [
-            16,
-            1340.5,
-            374,
-            94
-          ],
-          "password-again": [
-            16,
-            435.8,
-            374,
-            18
-          ]
-        }
-      },
-      "dark": {
-        "src": "img/docs/setup/postgres-refused.en.dark.png",
-        "width": 406,
-        "height": 2014.5,
-        "boxes": {
-          "refused": [
-            16,
-            781.2,
-            374,
-            86.8
-          ],
-          "createdb": [
-            16,
-            1340.5,
-            374,
-            94
-          ],
-          "password-again": [
-            16,
-            435.8,
-            374,
-            18
-          ]
-        }
-      }
-    },
     "ar": {
-      "light": {
-        "src": "img/docs/setup/postgres-refused.ar.light.png",
-        "width": 406,
-        "height": 1915.4,
-        "boxes": {
-          "refused": [
-            16,
-            762.2,
-            374,
-            69.2
-          ],
-          "createdb": [
-            16,
-            1286.4,
-            374,
-            99
-          ],
-          "password-again": [
-            16,
-            427.5,
-            374,
-            19.2
-          ]
-        }
-      },
       "dark": {
         "src": "img/docs/setup/postgres-refused.ar.dark.png",
-        "width": 406,
-        "height": 1915.4,
-        "boxes": {
-          "refused": [
-            16,
-            762.2,
-            374,
-            69.2
-          ],
-          "createdb": [
-            16,
-            1286.4,
-            374,
-            99
-          ],
-          "password-again": [
-            16,
-            427.5,
-            374,
-            19.2
-          ]
-        }
+        "width": 534,
+        "height": 1222,
+        "kind": "detail",
+        "marks": [
+          "password-again",
+          "refused",
+          "createdb"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/postgres-refused.ar.light.png",
+        "width": 534,
+        "height": 1222,
+        "kind": "detail",
+        "marks": [
+          "password-again",
+          "refused",
+          "createdb"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/setup/postgres-refused.en.dark.png",
+        "width": 534,
+        "height": 1262,
+        "kind": "detail",
+        "marks": [
+          "password-again",
+          "refused",
+          "createdb"
+        ]
+      },
+      "light": {
+        "src": "img/docs/setup/postgres-refused.en.light.png",
+        "width": 534,
+        "height": 1262,
+        "kind": "detail",
+        "marks": [
+          "password-again",
+          "refused",
+          "createdb"
+        ]
       }
     }
   }
