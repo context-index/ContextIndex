@@ -39,13 +39,26 @@ public sealed class SystemSettings
     public int DefaultsRevision { get; set; }
 
     /// <summary>Current revision of the built-in defaults.</summary>
-    public const int CurrentDefaultsRevision = 2;
+    public const int CurrentDefaultsRevision = 3;
+
+    /// <summary>The exclusion of every <c>packages/</c> folder in the defaults up to revision 2 (replaced in revision 3).</summary>
+    public const string LegacyPackagesPattern = "packages/";
+
+    /// <summary>
+    /// The package folders of the legacy NuGet <c>packages/</c> folder (packages.config restore), at any depth. NuGet names each
+    /// one <c>&lt;Id&gt;.&lt;Version&gt;</c> with a version of at least two numeric parts (<c>Newtonsoft.Json.13.0.1</c>,
+    /// <c>jQuery.3.7.1</c>, <c>Foo.1.0.0-beta1</c>), so a child of <c>packages/</c> whose name has two dot-digit groups is one.
+    /// Monorepo workspace members in <c>packages/*</c> (npm, pnpm, Yarn, Lerna, Turborepo, Melos: <c>packages/ui</c>,
+    /// <c>packages/core</c>) are indexed. A path pattern rather than a look at the folder contents, so the file system, Git working
+    /// tree and Git ref connectors and the file watcher (which only see paths) all decide alike.
+    /// </summary>
+    public const string NuGetPackageFoldersPattern = "**/packages/*.[0-9]*.[0-9]*/";
 
     private static readonly string[] LegacyCodeExtensions = [".cs", ".sql", ".dart"];
 
     private static readonly string[] LegacyExcludePatterns =
     [
-        ".git/", ".vs/", ".idea/", ".vscode/", "bin/", "obj/", "node_modules/", "packages/", ".dart_tool/", "build/",
+        ".git/", ".vs/", ".idea/", ".vscode/", "bin/", "obj/", "node_modules/", NuGetPackageFoldersPattern, ".dart_tool/", "build/",
         "dist/", "out/", "target/", "coverage/", "TestResults/", "*.min.js", "*.min.css", "*.g.cs", "*.g.i.cs",
         "*.designer.cs", "*.Designer.cs", "*.generated.cs", "*.g.dart", "*.freezed.dart", "*.mocks.dart", "*.lock",
         "package-lock.json", "pubspec.lock", "*.map",
@@ -59,10 +72,17 @@ public sealed class SystemSettings
         "*.chunk.js", "*.pb.go", "*_pb2.py", "*_pb2_grpc.py", "pnpm-lock.yaml", "go.sum",
     ];
 
+    /// <summary>The default exclusion list of revisions 1 and 2 (with <see cref="LegacyPackagesPattern"/>).</summary>
+    private static readonly IReadOnlySet<string> RevisionTwoExcludePatterns = new HashSet<string>(
+        LegacyExcludePatterns.Select(p => p == NuGetPackageFoldersPattern ? LegacyPackagesPattern : p).Concat(LanguageSupportExcludePatterns),
+        StringComparer.Ordinal);
+
     /// <summary>
     /// Brings settings stored by an earlier version up to the current built-in defaults. Revision 1 (language support) adds
-    /// the new code extensions and exclusion patterns to the stored lists, revision 2 (project structure) the build manifests. Values an administrator chose are kept and nothing
-    /// is removed; idempotent.
+    /// the new code extensions and exclusion patterns to the stored lists, revision 2 (project structure) the build manifests,
+    /// revision 3 narrows <see cref="LegacyPackagesPattern"/> to <see cref="NuGetPackageFoldersPattern"/> in an exclusion list that is
+    /// still exactly the previous default (a list an administrator changed in any way is kept as it is). Values an administrator
+    /// chose are kept and nothing they added is removed; idempotent.
     /// </summary>
     public SystemSettings UpgradeDefaults()
     {
@@ -73,6 +93,13 @@ public sealed class SystemSettings
         }
         // Revision 2 (project structure): build manifests (.csproj, .sln, .slnx, .props, ...) are indexed in code folders.
         if (DefaultsRevision < 2) AddMissing(CodeExtensions, Text.SourceLanguages.BuildManifestExtensions);
+        // Revision 3: "packages/" also hid monorepo workspaces (packages/*); only the legacy NuGet package folders stay excluded.
+        if (DefaultsRevision < 3 && RevisionTwoExcludePatterns.SetEquals(GlobalExcludePatterns))
+        {
+            var index = GlobalExcludePatterns.IndexOf(LegacyPackagesPattern);
+            GlobalExcludePatterns.RemoveAll(p => p == LegacyPackagesPattern);
+            GlobalExcludePatterns.Insert(Math.Min(index, GlobalExcludePatterns.Count), NuGetPackageFoldersPattern);
+        }
         DefaultsRevision = Math.Max(DefaultsRevision, CurrentDefaultsRevision);
         return this;
 

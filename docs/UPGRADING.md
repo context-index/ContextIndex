@@ -77,6 +77,12 @@ and are not re-analyzed. `.env` files, keys and credential files are no longer i
 already indexed copies are removed by the next run. To keep the previous behaviour, remove the new extensions under
 *Settings → Code extensions* or give the folder its own extension list.
 
+Defaults revision 3 narrows the exclusion `packages/` (meant for the legacy NuGet folder, it also hid npm, pnpm, Yarn, Lerna, Turborepo
+and Melos workspaces in `packages/*`) to `**/packages/*.[0-9]*.[0-9]*/`, the NuGet package folders named `<Id>.<Version>`. The stored
+exclusion list is changed only when it is still exactly the previous default (order and repeated entries aside); a list an
+administrator changed in any way is kept as it is — remove `packages/` there yourself to index such workspaces. The next indexing
+run of a project adds the files of its `packages/*` workspaces.
+
 Versions with the build manifest analyzer (defaults revision 2) add the manifest extensions (`.csproj`, `.fsproj`, `.vbproj`, `.props`,
 `.targets`, `.sln`, `.slnx`) to the stored code extensions once; `go.mod`, `go.work` and `pom.xml` are indexed as well-known file names in
 code and mixed folders. The next run of a project adds these files and analyzes the existing `package.json`, `Cargo.toml`,
