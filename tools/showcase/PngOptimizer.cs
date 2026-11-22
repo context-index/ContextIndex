@@ -14,11 +14,15 @@ public static class PngOptimizer
 {
     private const float DitherStrength = 0.75f;
 
-    public static byte[] Optimize(byte[] png)
+    /// <param name="dither">
+    /// Error diffusion (default). Screenshots of the UI for the documentation use <c>false</c>: text and flat controls stay crisp and
+    /// noise-free, and they have hardly any gradients that could band.
+    /// </param>
+    public static byte[] Optimize(byte[] png, bool dither = true)
     {
         var (width, height, rgba) = Decode(png);
         var palette = BuildPalette(rgba);
-        var indices = Map(rgba, width, height, palette);
+        var indices = Map(rgba, width, height, palette, dither ? DitherStrength : 0f);
         var encoded = EncodeIndexed(width, height, palette, indices);
         return encoded.Length < png.Length * 0.9 ? encoded : png;
     }
@@ -232,7 +236,7 @@ public static class PngOptimizer
 
     // ------------------------------------------------------------------ mapping (with light error diffusion)
 
-    private static byte[] Map(byte[] rgba, int width, int height, float[][] palette)
+    private static byte[] Map(byte[] rgba, int width, int height, float[][] palette, float strength)
     {
         var sorted = Sorted(palette);
         var indices = new byte[width * height];
@@ -262,7 +266,7 @@ public static class PngOptimizer
                     var a = Math.Clamp(rgba[o + 3] + errors[row, x + 1, 3], 0, 255);
                     p = Nearest(sorted, r, g, b, a);
                     var c = palette[p];
-                    float[] error = [(r - c[0]) * DitherStrength, (g - c[1]) * DitherStrength, (b - c[2]) * DitherStrength, (a - c[3]) * DitherStrength];
+                    float[] error = [(r - c[0]) * strength, (g - c[1]) * strength, (b - c[2]) * strength, (a - c[3]) * strength];
                     // Large errors are edges (text, borders): not diffused, so edges stay crisp and no noise spreads into flat areas.
                     if (error[0] * error[0] + error[1] * error[1] + error[2] * error[2] < 24 * 24)
                     {

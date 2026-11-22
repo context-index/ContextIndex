@@ -90,7 +90,7 @@ public sealed class DemoSeeder(DemoHost host, ShowcaseOptions options, Action<st
 
     // ------------------------------------------------------------------ embedding model
 
-    private async Task InstallEmbeddingModelAsync()
+    public async Task InstallEmbeddingModelAsync()
     {
         if (options.HashEmbeddings)
         {

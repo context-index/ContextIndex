@@ -49,10 +49,48 @@ and magnifier bindings: `<img data-shot="dashboard">`, `data-theme="other"`, `da
 | Device mockup (monitor and laptop) | `devices.html` | `devices-light.png`, `devices-dark.png` |
 | 3D perspective stack (light, dark, Arabic) | `perspective.html` | `perspective-light.png`, `perspective-dark.png` |
 | Floating UI pieces over the dashboard | `floating.html` | `floating-light.png`, `floating-dark.png` |
-| Feature highlight with magnified callouts | `highlight.html` | `highlight-light.png`, `highlight-dark.png` |
+| Feature highlight with magnified callouts, paired with the regions by numbered badges (no connector lines across the screenshot) | `highlight.html` | `highlight-light.png`, `highlight-dark.png` |
 | Bento grid of features | `bento.html` | `bento-light.png`, `bento-dark.png` |
 
 `README.example.md` shows them in a README section with `<picture>` light/dark sources.
+
+## Documentation screenshots (`--scenario docs`)
+
+The screenshots of the documentation site (`website/`) come from the same real application, but with **real open-source projects**
+instead of the invented demo corpus, real local chat models and real failure states:
+
+```bash
+dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-admin "Host=127.0.0.1;Port=5432;Username=postgres"
+```
+
+| Option | Effect |
+|---|---|
+| `--work <dir>` | Work folder: data directories, clones of the example projects. Default `artifacts/docs-screenshots` (ignored by Git). |
+| `--cache <dir>` | Model cache (embedding model and the chat models, kept between runs). Default `<work>/cache`. |
+| `--site <dir>` | The documentation site. Default `website`: images to `static/img/docs/<name>.<lang>.<theme>.png`, sizes and callout regions to `src/data/screenshots.json`. |
+| `--docs-steps setup,models` | Only some parts: `setup` (first-run setup) or `models` (the working installation and Local AI models). Other screenshots are kept. |
+| `--postgres-admin <connection string>` | A PostgreSQL superuser connection (pgvector installed). Without it, the PostgreSQL failure screenshots are skipped. |
+| `--chat-models id,id` | Catalog ids of the chat models. Default `granite-3.3-2b-instruct-q4km` (1.5 GB, the default model) and `qwen2.5-0.5b-instruct-q4km` (0.5 GB, pinned to an integrated GPU when there is one). |
+| `--hash-embeddings` | Offline fallback for the embedding model (not semantic). |
+
+What it does, in three isolated hosts with fresh SQLite data directories (`Docs/DocsScenario.cs`):
+
+1. **First-run setup, local mode.** The setup page, the PostgreSQL form, a validation error, and with `--postgres-admin` two failing
+   servers: a role without CREATEDB (Test connection, then the refused "Test and use PostgreSQL") and a role that does not see pgvector.
+   Both roles are temporary (`Docs/PostgresFixtures.cs`): nothing is uninstalled, the pgvector rows of `pg_available_extensions` are
+   hidden from one role only through its `search_path`, and the roles and the schema are dropped afterwards. Roles of the same name that
+   the tool did not create are never touched. The server is never stopped or reconfigured.
+2. **First-run setup, central mode** with the database set by configuration: the read-only database step and the setup token field.
+3. **The working installation.** Clones the example projects (`Docs/RealRepositories.cs`: eShop, OpenIddict, MudBlazor, Spring PetClinic,
+   FastAPI, Gin, shallow, at pinned commits), indexes them with the real embedding model, downloads the chat models into the cache
+   once, loads them on this machine's GPUs and asks three real questions at once. Captures: the model card while loading, while
+   answering with a waiting question, idle with the energy-saving countdown, the second (pinned) model, the summary tiles, the GPU panel,
+   the whole status section, the per-model settings dialog and the model events page.
+
+Every screenshot is taken in English and Arabic, light and dark, at device scale factor 2, and reduced to a palette PNG. A screenshot
+that would show the Windows user name, the user profile path or the work folder is refused. The administrator is `admin` /
+*Administrator*, as the setup suggests; no invented people or projects appear. A run takes about 15 to 20 minutes (most of it
+indexing).
 
 ## What is real and what is staged
 
