@@ -74,9 +74,12 @@ public static class PluginEndpoints
             .WithSummary("Queue an indexing run for every project so files of new or removed plugin analyzers are re-analyzed.")
             .Produces<PluginReindexResult>(StatusCodes.Status202Accepted);
 
-        var maxPackageBytes = Math.Clamp(app.ServiceProvider.GetRequiredService<Infrastructure.Configuration.PluginOptions>().MaxPackageSizeMegabytes, 1, 512) * 1024L * 1024;
+        var pluginOptions = app.ServiceProvider.GetRequiredService<Infrastructure.Configuration.PluginOptions>();
+        var maxPackageBytes = Math.Clamp(pluginOptions.MaxPackageSizeMegabytes, 1, 512) * 1024L * 1024;
         plugins.MapPost("/packages", async (HttpContext http, PluginPackageInstaller installer, string? fileName) =>
             {
+                // Checked before the body is read: nothing is received, validated or audited while installation is not offered.
+                if (!pluginOptions.PackageInstallAvailable) return InstallUnavailable(http);
                 if (http.Request.ContentLength > maxPackageBytes)
                     return Results.Problem($"The package must not exceed {maxPackageBytes / (1024 * 1024)} MB.", statusCode: StatusCodes.Status413PayloadTooLarge, title: "Request too large");
                 return Results.Ok(await installer.InstallAsync(await http.GetAccessScopeAsync(), http.Request.Body, fileName, allowUnverifiedOverride: false, http.RequestAborted));
@@ -86,7 +89,9 @@ public static class PluginEndpoints
             .WithSummary("Install or update a plugin package (.cipkg) without a restart; the package must then be approved to run.")
             .WithDescription("The request body is the package file (ZIP). It is validated completely (paths, file types, sizes, manifest, host compatibility, " +
                              "publisher signature, package policy) before it is moved into <plugins>/<plugin id>/. An update keeps the running version active until the " +
-                             "new version is approved; approving swaps it without a restart. Rejections return 400 and are audited.")
+                             "new version is approved; approving swaps it without a restart. Rejections return 400 and are audited. " +
+                             "While no plugins are published (ContextIndex:Plugins:PackageInstallAvailable is off, the default) the endpoint returns 409 " +
+                             "with the problem code plugin-install-unavailable and, when known, the release page (releasesUrl) where new plugins are announced.")
             .Produces<PluginInstallResult>();
 
         plugins.MapDelete("/packages/{pluginId}", async (HttpContext http, PluginPackageInstaller installer, string pluginId) =>
@@ -164,6 +169,20 @@ public static class PluginEndpoints
             .WithSummary("Remove the license file of a plugin (the plugin's data is kept).")
             .Produces<PluginLicenseInfo>();
         return app;
+    }
+
+    /// <summary>Problem code of package uploads while installing plugins is not available (<see cref="Infrastructure.Configuration.PluginOptions.PackageInstallAvailable"/>).</summary>
+    public const string InstallUnavailableCode = "plugin-install-unavailable";
+
+    /// <summary>409 problem for package uploads while no plugins are published; links the release page unless support links are turned off.</summary>
+    private static IResult InstallUnavailable(HttpContext http)
+    {
+        var options = http.RequestServices.GetRequiredService<Infrastructure.Configuration.ContextIndexOptions>();
+        var releases = options.Support.Enabled ? Infrastructure.Updates.ReleasesPage.Resolve(options.Updates, Core.Versioning.ProductInfo.Current) : null;
+        var extensions = new Dictionary<string, object?> { ["code"] = InstallUnavailableCode };
+        if (releases is not null) extensions["releasesUrl"] = releases.AbsoluteUri;
+        return Results.Problem("Installing plugins is not available yet. New plugins will be announced on the release page.",
+            statusCode: StatusCodes.Status409Conflict, title: "Plugin installation not available", extensions: extensions);
     }
 
     /// <summary>Reads a raw request body of at most <paramref name="max"/> bytes; larger bodies are rejected with 413.</summary>

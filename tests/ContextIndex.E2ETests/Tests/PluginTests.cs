@@ -98,6 +98,11 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Not approved");
         await Expect(Card).ToContainTextAsync("Protocol Buffers (sample plugin)");
         await Expect(Card.Locator("[data-testid=plugin-sha256]")).ToHaveTextAsync(hash);
+        // Installing packages is not offered yet (ContextIndex:Plugins:PackageInstallAvailable off): the section says so, the present plugin works.
+        var install = Page.Locator("[data-testid=plugin-install]");
+        await Expect(install.Locator("[data-testid=plugin-install-unavailable]")).ToContainTextAsync("Plugins are not available yet");
+        await Expect(install.Locator("[data-testid=plugin-upload]")).ToHaveCountAsync(0);
+        await Expect(install.Locator("[data-testid=plugin-instance-id]")).ToBeVisibleAsync();
         // Every package file is part of the approval, including the files that decide what is loaded (.deps.json).
         foreach (var file in new[] { "ContextIndex.Samples.ProtoAnalyzer.pdb", "ContextIndex.Samples.ProtoAnalyzer.deps.json", "ContextIndex.Samples.ProtoAnalyzer.runtimeconfig.json" })
             await Expect(Card.Locator("[data-testid=plugin-dependency]").Filter(new() { HasText = file })).ToHaveCountAsync(1);

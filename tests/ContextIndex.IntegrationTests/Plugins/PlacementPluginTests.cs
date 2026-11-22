@@ -44,6 +44,7 @@ public sealed class PlacementPluginFactory : ChatTestFactory
     protected override IReadOnlyDictionary<string, string?> Settings { get; } = new Dictionary<string, string?>
     {
         ["ContextIndex:Plugins:Enabled"] = "true",
+        ["ContextIndex:Plugins:PackageInstallAvailable"] = "true",
         ["ContextIndex:Plugins:MaxPackageSizeMegabytes"] = "4",
     };
 
