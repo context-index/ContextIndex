@@ -301,6 +301,12 @@ why. The fp16 model gives the same vectors on the GPU and on the CPU (minimum co
 spaces; on the CPU it is slower than the int8 model. Measured quality (retrieval-quality gate, 111 queries): fp16 semantic
 Recall@10 96.4 % / MRR@10 0.675, hybrid 96.4 % / 0.691; int8 semantic 91.9 % / 0.680, hybrid 95.5 % / 0.687.
 
+## Code analysis
+
+TypeScript, JavaScript, Python, Java and Go are analyzed with Tree-sitter syntax trees when the native library loads on the platform
+([ANALYZERS.md](ANALYZERS.md#tree-sitter)). `CONTEXTINDEX_TREE_SITTER=0` (environment variable of the web host and the CLI; also `false`,
+`off`, `no`) turns it off: these files are then analyzed by the structural analyzer, without call relations.
+
 ## Git
 
 `git` on `PATH` enables Git-aware indexing. Repositories owned by another OS user are refused by Git ("dubious ownership").
