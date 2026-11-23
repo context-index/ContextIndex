@@ -144,6 +144,33 @@ const sidebars: SidebarsConfig = {
         'http-api/authentication',
         'http-api/errors',
         'http-api/versioning',
+        {
+          // Generated from the OpenAPI document by ApiReferencePagesTests (tests/ContextIndex.IntegrationTests/OpenApi), which also
+          // checks that every page is listed here.
+          type: 'category',
+          label: 'API reference',
+          collapsed: true,
+          link: {type: 'doc', id: 'http-api/reference/index'},
+          items: [
+            'http-api/reference/system',
+            'http-api/reference/knowledge',
+            'http-api/reference/graph-explorer',
+            'http-api/reference/project-management',
+            'http-api/reference/indexing',
+            'http-api/reference/project-databases',
+            'http-api/reference/api-keys',
+            'http-api/reference/reports',
+            'http-api/reference/chat',
+            'http-api/reference/monitoring',
+            'http-api/reference/my-notifications',
+            'http-api/reference/administration',
+            'http-api/reference/chat-administration',
+            'http-api/reference/monitoring-administration',
+            'http-api/reference/notification-administration',
+            'http-api/reference/database-connectors',
+            'http-api/reference/management-database',
+          ],
+        },
       ],
     },
     {

@@ -1,0 +1,467 @@
+---
+title: Database connectors
+description: The Database connectors endpoints of the ContextIndex HTTP API with access, parameters, request and response bodies, status codes and curl examples.
+toc_max_heading_level: 2
+---
+
+The PostgreSQL connection that ContextIndex uses to create project databases: one connection profile per connector type, the trusted
+root certificates a profile can use, and a connection test. Administrator session only; passwords are never returned. In the web
+interface: [Database connections](../../administration/database-connections).
+
+How to read this page and the `curl` examples: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`GET /api/v1/admin/database-connectors`](#get-admin-database-connectors) | Connector types with their single connection profile (passwords are never returned). | Administrator |
+| [`GET /api/v1/admin/database-connectors/root-certificates`](#get-admin-database-connectors-root-certificates) | Trusted root certificate files that a profile can reference (from the data directory's certificates folder). | Administrator |
+| [`GET /api/v1/admin/database-connectors/{type}`](#get-admin-database-connectors-type) | The connection profile of a connector type. | Administrator |
+| [`POST /api/v1/admin/database-connectors/{type}`](#post-admin-database-connectors-type) | Create the connection profile of a connector type (409 when one already exists: one profile per type). | Administrator |
+| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Edit or replace the connection profile (a blank password keeps the stored one; version guards concurrent edits). | Administrator |
+| [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | Remove the connection profile (409 while project databases on the server are in use). | Administrator |
+| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Test the saved profile or unsaved values: connectivity, authentication, version, TLS, CREATEDB, pgvector, privileges. | Administrator |
+
+## `GET /api/v1/admin/database-connectors` {#get-admin-database-connectors}
+
+Connector types with their single connection profile (passwords are never returned).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of [`DatabaseConnectorSummary`](#schema-databaseconnectorsummary) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors"
+```
+
+## `GET /api/v1/admin/database-connectors/root-certificates` {#get-admin-database-connectors-root-certificates}
+
+Trusted root certificate files that a profile can reference (from the data directory's certificates folder).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of string |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/root-certificates"
+```
+
+## `GET /api/v1/admin/database-connectors/{type}` {#get-admin-database-connectors-type}
+
+The connection profile of a connector type.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `type` | path | string | yes |  | Connector type.<br/>Common values:<br/>- `postgresql`: PostgreSQL server with pgvector. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `POST /api/v1/admin/database-connectors/{type}` {#post-admin-database-connectors-type}
+
+Create the connection profile of a connector type (409 when one already exists: one profile per type).
+
+The password is encrypted with ASP.NET Core Data Protection. A separate runtime role (without CREATEDB) is optional and recommended. The values are tested before they are saved: when the provisioning role signs in but cannot create databases (no CREATEDB or superuser) nothing is saved and the response is 409 with code create-database-privilege-missing, the role and the fix (ALTER ROLE ... CREATEDB;). An unreachable server is saved with its failed test.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `type` | path | string | yes |  | Connector type.<br/>Common values:<br/>- `postgresql`: PostgreSQL server with pgvector. |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
+
+Example (PostgreSQL with TLS and a separate runtime role):
+
+```json
+{
+  "name": "PostgreSQL",
+  "host": "db.example.internal",
+  "port": 5432,
+  "username": "contextindex_admin",
+  "password": "change-me",
+  "runtimeUsername": "contextindex_app",
+  "runtimePassword": "change-me-too",
+  "clearRuntimeRole": false,
+  "sslMode": "require",
+  "certificateValidation": "full",
+  "connectTimeoutSeconds": 15,
+  "commandTimeoutSeconds": 120,
+  "maintenanceDatabase": "postgres"
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `201` | Created | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"PostgreSQL","host":"db.example.internal","port":5432,"username":"contextindex_admin","password":"change-me","runtimeUsername":"contextindex_app","runtimePassword":"change-me-too","clearRuntimeRole":false,"sslMode":"require","certificateValidation":"full","connectTimeoutSeconds":15,"commandTimeoutSeconds":120,"maintenanceDatabase":"postgres"}' \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `PUT /api/v1/admin/database-connectors/{type}` {#put-admin-database-connectors-type}
+
+Edit or replace the connection profile (a blank password keeps the stored one; version guards concurrent edits).
+
+Tested before saving like POST: a provisioning role without CREATEDB is refused with 409 (create-database-privilege-missing) unless project databases already use the profile; then the change is saved and the profile stays unable to provision.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `type` | path | string | yes |  | Connector type.<br/>Common values:<br/>- `postgresql`: PostgreSQL server with pgvector. |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest) |
+
+Example (PostgreSQL with TLS and a separate runtime role):
+
+```json
+{
+  "name": "PostgreSQL",
+  "host": "db.example.internal",
+  "port": 5432,
+  "username": "contextindex_admin",
+  "password": "change-me",
+  "runtimeUsername": "contextindex_app",
+  "runtimePassword": "change-me-too",
+  "clearRuntimeRole": false,
+  "sslMode": "require",
+  "certificateValidation": "full",
+  "connectTimeoutSeconds": 15,
+  "commandTimeoutSeconds": 120,
+  "maintenanceDatabase": "postgres"
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`DatabaseConnectorView`](#schema-databaseconnectorview) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"PostgreSQL","host":"db.example.internal","port":5432,"username":"contextindex_admin","password":"change-me","runtimeUsername":"contextindex_app","runtimePassword":"change-me-too","clearRuntimeRole":false,"sslMode":"require","certificateValidation":"full","connectTimeoutSeconds":15,"commandTimeoutSeconds":120,"maintenanceDatabase":"postgres"}' \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `DELETE /api/v1/admin/database-connectors/{type}` {#delete-admin-database-connectors-type}
+
+Remove the connection profile (409 while project databases on the server are in use).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `type` | path | string | yes |  | Connector type.<br/>Common values:<br/>- `postgresql`: PostgreSQL server with pgvector. |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `204` | No Content | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql"
+```
+
+## `POST /api/v1/admin/database-connectors/{type}/test` {#post-admin-database-connectors-type-test}
+
+Test the saved profile or unsaved values: connectivity, authentication, version, TLS, CREATEDB, pgvector, privileges.
+
+Each check is verified, notPermitted, unknown or failed. The server is not modified unless allowProvisioningProbe=true explicitly authorizes creating and removing a temporary database.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `type` | path | string | yes |  | Connector type.<br/>Common values:<br/>- `postgresql`: PostgreSQL server with pgvector. |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (optional)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`DatabaseConnectorTestRequest`](#schema-databaseconnectortestrequest), nullable |
+
+Example (Test the saved profile (read-only checks)):
+
+```json
+{
+  "allowProvisioningProbe": false
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ConnectorTestReport`](#schema-connectortestreport) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"allowProvisioningProbe":false}' \
+  "http://127.0.0.1:5184/api/v1/admin/database-connectors/postgresql/test"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `CheckStatus` {#schema-checkstatus}
+
+Type: one of `Verified`, `NotPermitted`, `Unknown`, `Failed`.
+
+### `ConnectorCheck` {#schema-connectorcheck}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `status` | [`CheckStatus`](#schema-checkstatus) | yes |  |
+| `message` | string | yes |  |
+| `detail` | string, nullable | no |  |
+
+### `ConnectorTestReport` {#schema-connectortestreport}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `checks` | array of [`ConnectorCheck`](#schema-connectorcheck) | yes |  |
+| `serverVersion` | string, nullable | no |  |
+| `elapsedMs` | integer (int64) | no |  |
+| `testedAt` | string (date-time) | no |  |
+| `trigger` | string, nullable | no |  |
+| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), nullable | no |  |
+| `lacksCreateDatabase` | boolean | no |  |
+| `canProvision` | boolean | no |  |
+| `reachable` | boolean | no |  |
+
+### `DatabaseConnectorRequest` {#schema-databaseconnectorrequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string, nullable | no |  |
+| `host` | string, nullable | no |  |
+| `port` | integer (int32) | no |  |
+| `username` | string, nullable | no |  |
+| `password` | string, nullable | no |  |
+| `runtimeUsername` | string, nullable | no |  |
+| `runtimePassword` | string, nullable | no |  |
+| `clearRuntimeRole` | boolean | no |  |
+| `sslMode` | string | no |  |
+| `certificateValidation` | string | no |  |
+| `rootCertificateFile` | string, nullable | no |  |
+| `connectTimeoutSeconds` | integer (int32) | no |  |
+| `commandTimeoutSeconds` | integer (int32) | no |  |
+| `maintenanceDatabase` | string, nullable | no |  |
+| `version` | string, nullable | no |  |
+
+### `DatabaseConnectorSummary` {#schema-databaseconnectorsummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `connectorType` | string | yes |  |
+| `supported` | boolean | yes |  |
+| `profile` | [`DatabaseConnectorView`](#schema-databaseconnectorview), nullable | yes |  |
+
+### `DatabaseConnectorTestRequest` {#schema-databaseconnectortestrequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `draft` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest), nullable | no |  |
+| `allowProvisioningProbe` | boolean | no |  |
+
+### `DatabaseConnectorView` {#schema-databaseconnectorview}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `connectorType` | string | yes |  |
+| `name` | string | yes |  |
+| `host` | string | yes |  |
+| `port` | integer (int32) | no |  |
+| `username` | string | yes |  |
+| `hasPassword` | boolean | no |  |
+| `runtimeUsername` | string, nullable | no |  |
+| `hasRuntimePassword` | boolean | no |  |
+| `sslMode` | string | yes |  |
+| `certificateValidation` | string | yes |  |
+| `rootCertificateFile` | string, nullable | no |  |
+| `connectTimeoutSeconds` | integer (int32) | no |  |
+| `commandTimeoutSeconds` | integer (int32) | no |  |
+| `maintenanceDatabase` | string | yes |  |
+| `createdAt` | string (date-time) | no |  |
+| `createdBy` | string, nullable | no |  |
+| `updatedAt` | string (date-time) | no |  |
+| `updatedBy` | string, nullable | no |  |
+| `lastTestedAt` | string (date-time), nullable | no |  |
+| `lastTestSucceeded` | boolean, nullable | no |  |
+| `lastTest` | [`ConnectorTestReport`](#schema-connectortestreport), nullable | no |  |
+| `projectDatabaseCount` | integer (int32) | no |  |
+| `version` | string | yes |  |
+
+### `PostgresSetupFacts` {#schema-postgressetupfacts}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `majorVersion` | integer (int32) | no |  |
+| `version` | string | no |  |
+| `versionText` | string, nullable | no |  |
+| `platform` | string, nullable | no |  |
+| `operatingSystem` | string | no |  |
+| `distribution` | string, nullable | no |  |
+| `managedService` | string, nullable | no |  |
+| `role` | string, nullable | no |  |
+| `superuser` | boolean | no |  |
+| `pgvectorStatus` | string | no |  |
+| `pgvectorVersion` | string, nullable | no |  |
+| `pgvectorTrusted` | boolean, nullable | no |  |
+| `pgvectorInTemplate1` | boolean, nullable | no |  |
+| `host` | string, nullable | no |  |
+| `port` | integer (int32) | no |  |
+
+{/* END GENERATED API REFERENCE */}
