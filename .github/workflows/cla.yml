@@ -7,6 +7,10 @@
 #
 # Secret PERSONAL_ACCESS_TOKEN: fine-grained token limited to context-index/contextindex-cla-signatures with Contents read and
 # write. The check cannot see co-authors or employers: maintainers verify those by hand before merging (CCA Section 9).
+#
+# pull_request_target runs with this repository's token. It is allowed here only because this workflow never fetches or runs
+# pull request code: keep it to the single pinned action step, without actions/checkout, run steps or references to the pull
+# request's head. scripts/ci/check-workflows.py refuses anything else (docs/RELEASING.md, "Contributor agreement check").
 name: CCA
 
 on:
