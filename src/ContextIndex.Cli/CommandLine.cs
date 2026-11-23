@@ -1,3 +1,4 @@
+using ContextIndex.Core.Projects;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Sqlite;
 
@@ -15,6 +16,10 @@ public static class CommandLine
 {
     private static readonly HashSet<string> Flags = new(StringComparer.Ordinal)
         { "full", "help", "accept-license", "version", "status", "confirm-backup", "skip-backup", "management-only", "allow-unverified", "json" };
+
+    /// <summary>Usage of <c>projects add</c> (the error of a call without an id); the same folder specification as <see cref="Usage"/>.</summary>
+    public const string ProjectsAddUsage =
+        "contextindex projects add <id> [--name N] [--schedule Manual|Interval|Watch|Inherit] --folder " + FolderSpecification.Syntax + " ...";
 
     /// <summary>The options of each command (besides <c>--data</c> and <c>--help</c>). Any other option is an error, not silently ignored.</summary>
     private static readonly Dictionary<string, string[]> CommandOptions = new(StringComparer.Ordinal)
@@ -55,7 +60,11 @@ public static class CommandLine
           search <query> [--project id] [--mode hybrid|keyword|semantic] [--limit n]
           projects list
           projects add <id> [--name N] [--schedule Manual|Interval|Watch|Inherit]
-                       --folder name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local|approved]
+                       --folder name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local|approved][;git=mode]
+                                                Repeat --folder for more folders. After name=path the parts may come in any
+                                                order: ref= indexes a branch, tag or commit; remote= (with ref=) a mirror of a
+                                                remote repository (path empty: name=); git= sets the Git mode explicitly
+                                                (Auto|WorkingTree|Ref|RemoteMirror|None).
           projects remove <id>                  Remove a project and its index data (source files are never touched).
           setup-admin [user] [--display-name N] [--email E]   Create the first administrator (password via prompt
                                                 or CONTEXTINDEX_ADMIN_PASSWORD).
@@ -118,6 +127,54 @@ public static class CommandLine
         }
         return new ParsedCommand(command, arguments, options, data);
     }
+}
+
+/// <summary>
+/// The <c>--folder</c> value of <c>projects add</c>: <c>name=path</c>, then <c>;key=value</c> parts in any order. The Git mode follows from
+/// the parts, not from their order: <c>git=</c> when given, else <c>RemoteMirror</c> with <c>remote=</c>, else <c>Ref</c> with <c>ref=</c>,
+/// else <c>Auto</c> (<c>ref=main;remote=url</c> and <c>remote=url;ref=main</c> are the same mirror; the last of ref/remote used to win).
+/// </summary>
+public static class FolderSpecification
+{
+    public const string Syntax = "name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local|approved][;git=mode]";
+
+    public static SourceFolder Parse(string spec)
+    {
+        var parts = spec.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var first = spec.Split(';', 2)[0].Trim().Split('=', 2);
+        if (first is not { Length: 2 } || first[0].Length == 0) throw new ArgumentException($"Folder '{spec}' must start with name=path ({Syntax}).");
+        var folder = new SourceFolder { Name = first[0], Path = first[1], GitMode = GitMode.Auto };
+        string? gitRef = null, remote = null;
+        GitMode? git = null;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var part in parts.Skip(1))
+        {
+            var kv = part.Split('=', 2, StringSplitOptions.TrimEntries);
+            var key = kv[0].ToLowerInvariant();
+            if (kv.Length != 2 || kv[1].Length == 0)
+                throw new ArgumentException($"Folder '{spec}': '{part}' must look like key=value ({Syntax}).");
+            if (!seen.Add(key)) throw new ArgumentException($"Folder '{spec}': '{key}=' is given twice.");
+            switch (key)
+            {
+                case "kind": folder.Kind = ParseEnum<SourceKind>(spec, key, kv[1]); break;
+                case "ref": gitRef = kv[1]; break;
+                case "remote": remote = kv[1]; break;
+                case "scope": folder.Scope = ParseEnum<KnowledgeScope>(spec, key, kv[1]); break;
+                case "git": git = ParseEnum<GitMode>(spec, key, kv[1]); break;
+                default: throw new ArgumentException($"Folder '{spec}': unknown part '{kv[0]}='. Use kind=, ref=, remote=, scope= or git= ({Syntax}).");
+            }
+        }
+        folder.GitRef = gitRef;
+        folder.RemoteUrl = remote;
+        folder.GitMode = git ?? (remote is not null ? GitMode.RemoteMirror : gitRef is not null ? GitMode.Ref : GitMode.Auto);
+        return folder;
+    }
+
+    private static T ParseEnum<T>(string spec, string key, string value) where T : struct, Enum =>
+        !value.Any(char.IsAsciiDigit) && Enum.TryParse<T>(value, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
+            ? parsed
+            : throw new ArgumentException($"Folder '{spec}': '{value}' is not a valid {key}= value. Use one of: " +
+                                          string.Join(", ", Enum.GetNames<T>().Select(n => key == "git" ? n : n.ToLowerInvariant())) + ".");
 }
 
 public static class CliProviders

@@ -64,4 +64,51 @@ public sealed class CliTests : IDisposable
         Assert.True(result.ExitCode == 0, result.Error);
         Assert.Contains("0 result(s), mode keyword", result.Output, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Folder_parts_may_come_in_any_order()
+    {
+        // The usage text shows [;ref=branch][;remote=url]; both orders are the same remote mirror (the last of ref/remote used to
+        // decide the Git mode, so remote=...;ref=... became a Ref folder on an empty path).
+        foreach (var (id, spec) in new[]
+                 {
+                     ("mirror-a", "mirror=;kind=mixed;ref=main;remote=https://git.example.org/platform.git"),
+                     ("mirror-b", "mirror=;remote=https://git.example.org/platform.git;kind=mixed;ref=main"),
+                 })
+        {
+            var added = await CliRunner.RunAsync(data, null, "projects", "add", id, "--folder", spec);
+            Assert.True(added.ExitCode == 0, added.Error);
+        }
+        var sources = Path.Combine(data, "..", Path.GetFileName(data) + "-sources");
+        Directory.CreateDirectory(sources);
+        try
+        {
+            var reference = await CliRunner.RunAsync(data, null, "projects", "add", "pinned", "--folder", $"docs={Path.GetFullPath(sources)};ref=v1.0;kind=documentation");
+            Assert.True(reference.ExitCode == 0, reference.Error);
+            var list = await CliRunner.RunAsync(data, null, "projects", "list");
+            Assert.True(list.ExitCode == 0, list.Error);
+            var mirrors = list.Output.Split('\n').Where(l => l.Contains("- mirror:", StringComparison.Ordinal)).Select(l => l.Trim()).ToList();
+            Assert.Equal(2, mirrors.Count);
+            Assert.All(mirrors, m => Assert.Equal("- mirror:  [Mixed, git RemoteMirror main, remote https://git.example.org/platform.git]", m));
+            Assert.Contains("[Documentation, git Ref v1.0]", list.Output, StringComparison.Ordinal);
+        }
+        finally
+        {
+            TestPaths.TryDeleteDirectory(sources);
+        }
+    }
+
+    [Theory]
+    [InlineData("docs=/tmp;colour=red", "unknown part 'colour='")]
+    [InlineData("docs=/tmp;code", "'code' must look like key=value")]
+    [InlineData("docs=/tmp;git=7", "'7' is not a valid git= value. Use one of: Auto, WorkingTree, Ref, RemoteMirror, None.")]
+    [InlineData("docs=/tmp;kind=code;kind=mixed", "'kind=' is given twice.")]
+    [InlineData(";kind=code", "must start with name=path")]
+    public async Task Invalid_folder_parts_are_errors(string spec, string message)
+    {
+        var result = await CliRunner.RunAsync(data, null, "projects", "add", "invalid", "--folder", spec);
+        AssertNoStackTrace(result);
+        Assert.Equal(2, result.ExitCode);
+        Assert.Contains(message, result.Error, StringComparison.Ordinal);
+    }
 }

@@ -189,17 +189,19 @@ static async Task<int> ProjectsAsync(IServiceProvider services, ParsedCommand pa
             foreach (var p in await projects.ListAsync(admin))
             {
                 Console.WriteLine($"{p.Id}  {p.Name}  ({(p.Enabled ? "enabled" : "disabled")}, {p.IndexingMode})");
-                foreach (var f in p.Folders) Console.WriteLine($"    - {f.Name}: {f.Path} [{f.Kind}, git {f.GitMode}{(f.GitRef is null ? "" : " " + f.GitRef)}]");
+                foreach (var f in p.Folders)
+                    Console.WriteLine($"    - {f.Name}: {f.Path} [{f.Kind}, git {f.GitMode}{(f.GitRef is null ? "" : " " + f.GitRef)}" +
+                                      $"{(f.RemoteUrl is null ? "" : ", remote " + f.RemoteUrl)}]");
             }
             return 0;
         case "add":
-            if (parsed.Arguments.Count < 2) return Fail("Usage: contextindex projects add <id> [--name N] --folder name=path[;kind=documentation|code|mixed][;ref=branch] ...");
+            if (parsed.Arguments.Count < 2) return Fail("Usage: " + CommandLine.ProjectsAddUsage);
             var id = parsed.Arguments[1];
             var project = new Project
             {
                 Id = id, Name = parsed.Value("name") ?? id,
                 IndexingMode = Enum.TryParse<IndexingMode>(parsed.Value("schedule") ?? "Inherit", true, out var mode) ? mode : IndexingMode.Inherit,
-                Folders = parsed.Values("folder").Select(ParseFolder).ToList(),
+                Folders = parsed.Values("folder").Select(FolderSpecification.Parse).ToList(),
             };
             await projects.CreateAsync(admin, project);
             Console.WriteLine($"Project '{id}' created with {project.Folders.Count} folder(s).");
@@ -211,27 +213,6 @@ static async Task<int> ProjectsAsync(IServiceProvider services, ParsedCommand pa
             return 0;
         default:
             return Fail("Unknown projects sub-command. Use list, add or remove.");
-    }
-
-    static SourceFolder ParseFolder(string spec)
-    {
-        var parts = spec.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var first = parts[0].Split('=', 2);
-        if (first.Length != 2) throw new ArgumentException($"Folder '{spec}' must look like name=path.");
-        var folder = new SourceFolder { Name = first[0], Path = first[1], GitMode = GitMode.Auto };
-        foreach (var part in parts.Skip(1))
-        {
-            var kv = part.Split('=', 2);
-            switch (kv[0].ToLowerInvariant())
-            {
-                case "kind": folder.Kind = Enum.Parse<SourceKind>(kv[1], true); break;
-                case "ref": folder.GitRef = kv[1]; folder.GitMode = GitMode.Ref; break;
-                case "remote": folder.RemoteUrl = kv[1]; folder.GitMode = GitMode.RemoteMirror; break;
-                case "scope": folder.Scope = Enum.Parse<KnowledgeScope>(kv[1], true); break;
-                case "git": folder.GitMode = Enum.Parse<GitMode>(kv[1], true); break;
-            }
-        }
-        return folder;
     }
 }
 
