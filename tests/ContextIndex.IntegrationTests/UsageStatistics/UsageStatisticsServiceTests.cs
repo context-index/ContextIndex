@@ -2,7 +2,9 @@ using System.Net;
 using System.Text.Json;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
+using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.UsageStatistics;
 using ContextIndex.IntegrationTests.Chat;
@@ -75,7 +77,7 @@ public sealed class UsageStatisticsServiceTests
             db.IndexRuns.Add(new IndexRun
             {
                 ProjectId = SentinelProject, Trigger = IndexTrigger.Manual, Status = IndexRunStatus.Succeeded, RequestedBy = SentinelUser, StartedAt = at.AddSeconds(-90),
-                FinishedAt = at, FilesAdded = 3, FilesChanged = 2, ChunksWritten = 40, ChunksEmbedded = 40, Error = SentinelPath, Summary = SentinelPath,
+                FinishedAt = at, FilesAdded = 3, FilesChanged = 2, ChunksWritten = 40, ChunksEmbedded = 40, TokensEmbedded = 5_120, Error = SentinelPath, Summary = SentinelPath,
             });
             db.IndexRuns.Add(new IndexRun { ProjectId = SentinelProject, Trigger = IndexTrigger.Watch, Status = IndexRunStatus.Failed, StartedAt = at.AddSeconds(-1), FinishedAt = at });
             db.ChatUsage.AddRange(
@@ -142,6 +144,7 @@ public sealed class UsageStatisticsServiceTests
             ["index.files_processed"] = 5,
             ["index.chunks_written"] = 40,
             ["embedding.chunks_embedded{model=custom}"] = 40,
+            ["embedding.tokens_embedded{model=custom}"] = 5_120,
             ["chat.answers{model=qwen3-4b-q4km,status=complete}"] = 1,
             ["chat.answers{model=local-custom,status=error}"] = 1,
             ["chat.conversations{model=qwen3-4b-q4km}"] = 1,
@@ -168,6 +171,62 @@ public sealed class UsageStatisticsServiceTests
         Assert.Equal([1L, 2, 3, 4], rows.Select(r => r.Sequence));
         Assert.Equal("{}", rows[^1].Counters);
         Assert.True((await service.GetStatusAsync(CancellationToken.None)).ChainVerified);
+    }
+
+    [Fact]
+    public async Task Embedding_tokens_are_reported_per_catalog_model_and_custom_or_remote_models_stay_anonymous()
+    {
+        var (env, service, receiver, clock) = await CreateAsync();
+        await using var _ = env;
+        await env.WithScopeAsync(async sp =>
+        {
+            var profiles = sp.GetRequiredService<IEmbeddingProfileStore>();
+            await profiles.SaveAsync(new EmbeddingProfile { Id = "catalog", DisplayName = "E5", Provider = "onnx", Model = "multilingual-e5-small" });
+            await profiles.SaveAsync(new EmbeddingProfile { Id = "local-custom", DisplayName = SentinelModel, Provider = "onnx", Model = SentinelModel });
+            await profiles.SaveAsync(new EmbeddingProfile
+            {
+                Id = "remote", DisplayName = SentinelModel, Provider = "openai-compatible", Model = "text-embedding-3-small", Endpoint = "http://127.0.0.1:1234",
+            });
+            var db = sp.GetRequiredService<ContextIndexDbContext>();
+            foreach (var (project, profile) in new[] { ("p-catalog", "catalog"), ("p-catalog-2", "catalog"), ("p-custom", "local-custom"), ("p-remote", "remote") })
+            {
+                db.Projects.Add(new Project { Id = project, Name = SentinelProjectName + project, EmbeddingProfileId = profile });
+                db.IndexRuns.Add(new IndexRun
+                {
+                    ProjectId = project, Trigger = IndexTrigger.Watch, Status = IndexRunStatus.Succeeded, StartedAt = Start.AddSeconds(-5), FinishedAt = Start,
+                    ChunksEmbedded = 10, TokensEmbedded = project == "p-remote" ? 1_000 : 2_048,
+                });
+            }
+            // A run without embeddings (nothing changed) adds no counter.
+            db.IndexRuns.Add(new IndexRun { ProjectId = "p-catalog", Trigger = IndexTrigger.Watch, Status = IndexRunStatus.Succeeded, StartedAt = Start, FinishedAt = Start });
+            await db.SaveChangesAsync();
+            return 0;
+        });
+        clock.Set(Hour10.AddHours(1).AddMinutes(10));
+        Assert.Equal(1, await service.SealAsync(CancellationToken.None));
+
+        var counters = UsageHashChain.ParseCounters(Assert.Single(await BucketsAsync(env)).Counters);
+        Assert.Equal(4_096, counters["embedding.tokens_embedded{model=multilingual-e5-small}"]);
+        Assert.Equal(20, counters["embedding.chunks_embedded{model=multilingual-e5-small}"]);
+        Assert.Equal(2_048 + 1_000, counters["embedding.tokens_embedded{model=custom}"]);
+        Assert.Equal(20, counters["embedding.chunks_embedded{model=custom}"]);
+        Assert.Equal(["embedding.tokens_embedded{model=custom}", "embedding.tokens_embedded{model=multilingual-e5-small}"],
+            counters.Keys.Where(k => k.StartsWith(UsageMetrics.EmbeddingTokens, StringComparison.Ordinal)).Order(StringComparer.Ordinal));
+
+        // The preview shows exactly what the report sends.
+        var preview = await service.PreviewJsonAsync(CancellationToken.None);
+        await service.SendAsync(manual: true, "test", null, CancellationToken.None);
+        var sent = System.Text.Encoding.UTF8.GetString(receiver.Requests.Single(r => r.Path == "/v1/report").Body);
+        foreach (var text in new[] { preview, sent })
+        {
+            using var json = JsonDocument.Parse(text);
+            var bucket = Assert.Single(json.RootElement.GetProperty("buckets").EnumerateArray());
+            var reported = bucket.GetProperty("counters");
+            Assert.Equal(4_096, reported.GetProperty("embedding.tokens_embedded{model=multilingual-e5-small}").GetInt64());
+            Assert.Equal(3_048, reported.GetProperty("embedding.tokens_embedded{model=custom}").GetInt64());
+            Assert.DoesNotContain("sentinel", text, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("text-embedding-3-small", text, StringComparison.Ordinal);
+        }
     }
 
     [Fact]
