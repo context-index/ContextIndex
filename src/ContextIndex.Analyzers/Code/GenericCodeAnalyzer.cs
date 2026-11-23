@@ -117,7 +117,7 @@ public sealed class GenericCodeAnalyzer : IContentAnalyzer
     /// Vue/Svelte single-file components: keeps only the lines of the &lt;script&gt; blocks for the code analysis (other lines
     /// become empty, so line numbers stay exact) and reports the template, script and style blocks as sections.
     /// </summary>
-    private static string ComponentScript(string[] lines, List<CodeDeclaration> blocks)
+    internal static string ComponentScript(string[] lines, List<CodeDeclaration> blocks)
     {
         var result = new string[lines.Length];
         Array.Fill(result, "");
