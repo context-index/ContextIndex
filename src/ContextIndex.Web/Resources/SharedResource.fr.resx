@@ -528,7 +528,7 @@
   <data name="CertaintyVerifiedHint" xml:space="preserve"><value>Prouvée par un analyseur syntaxique ou un compilateur à partir d'un artefact source.</value></data>
   <data name="ChangeDatabase" xml:space="preserve"><value>Changer de base de données</value></data>
   <data name="ChangePassword" xml:space="preserve"><value>Changer le mot de passe</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>Utilisez au moins 12 caractères. Les autres sessions restent connectées jusqu'à l'expiration de leur cookie.</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>Utilisez au moins 12 caractères. Changer le mot de passe déconnecte en une minute toutes les sessions de votre compte, y compris celle-ci : reconnectez-vous ensuite avec le nouveau mot de passe. Les clients MCP connectés (OAuth) doivent aussi se reconnecter ; les clés d'API continuent de fonctionner.</value></data>
   <data name="Children" xml:space="preserve"><value>Membres</value></data>
   <data name="ChunkMaxCharacters" xml:space="preserve"><value>Taille maximale des fragments (caractères)</value></data>
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>Taille cible des fragments (caractères)</value></data>
@@ -896,7 +896,7 @@
   <data name="PageSize" xml:space="preserve"><value>Par page</value></data>
   <data name="ParentResolvedAcrossDocuments" xml:space="preserve"><value>Le chapitre parent a été trouvé dans un autre document.</value></data>
   <data name="PassagePrefix" xml:space="preserve"><value>Préfixe de passage</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>Votre mot de passe a été modifié.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Votre mot de passe a été modifié. Vos sessions se terminent dans la minute, y compris celle-ci : reconnectez-vous avec le nouveau mot de passe.</value></data>
   <data name="PasswordResetDone" xml:space="preserve"><value>Le mot de passe de {0} a été réinitialisé.</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>Au moins 12 caractères, dont au moins 4 caractères différents.</value></data>
   <data name="PathCertainty" xml:space="preserve"><value>Certitude du chemin</value></data>

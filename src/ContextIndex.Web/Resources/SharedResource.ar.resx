@@ -528,7 +528,7 @@
   <data name="CertaintyVerifiedHint" xml:space="preserve"><value>مثبت بواسطة محلِّل أو مترجم من عنصر مصدري.</value></data>
   <data name="ChangeDatabase" xml:space="preserve"><value>تغيير قاعدة البيانات</value></data>
   <data name="ChangePassword" xml:space="preserve"><value>تغيير كلمة المرور</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>استخدم 12 حرفًا على الأقل. تبقى الجلسات الأخرى مسجّلة الدخول حتى تنتهي صلاحية ملف تعريف الارتباط الخاص بها.</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>استخدم 12 حرفًا على الأقل. يؤدي تغيير كلمة المرور إلى تسجيل خروج جميع جلسات حسابك خلال دقيقة، بما فيها هذه الجلسة: سجّل الدخول بعدها بكلمة المرور الجديدة. يجب على عملاء MCP المتصلين (OAuth) تسجيل الدخول من جديد أيضًا، أما مفاتيح API فتبقى صالحة.</value></data>
   <data name="Children" xml:space="preserve"><value>الأعضاء</value></data>
   <data name="ChunkMaxCharacters" xml:space="preserve"><value>الحد الأقصى لحجم المقطع (بالأحرف)</value></data>
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>الحجم المستهدف للمقطع (بالأحرف)</value></data>
@@ -896,7 +896,7 @@
   <data name="PageSize" xml:space="preserve"><value>لكل صفحة</value></data>
   <data name="ParentResolvedAcrossDocuments" xml:space="preserve"><value>عُثر على الفصل الأصل في مستند آخر.</value></data>
   <data name="PassagePrefix" xml:space="preserve"><value>بادئة المقطع النصي</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>تم تغيير كلمة المرور الخاصة بك.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>تم تغيير كلمة المرور الخاصة بك. تنتهي جلساتك خلال دقيقة، بما فيها هذه الجلسة: سجّل الدخول من جديد بكلمة المرور الجديدة.</value></data>
   <data name="PasswordResetDone" xml:space="preserve"><value>تمت إعادة تعيين كلمة مرور {0}.</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل.</value></data>
   <data name="PathCertainty" xml:space="preserve"><value>درجة يقين المسار</value></data>

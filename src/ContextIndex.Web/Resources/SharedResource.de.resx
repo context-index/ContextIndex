@@ -528,7 +528,7 @@
   <data name="CertaintyVerifiedHint" xml:space="preserve"><value>Von einem Parser oder Compiler aus einem Quellartefakt nachgewiesen.</value></data>
   <data name="ChangeDatabase" xml:space="preserve"><value>Datenbank wechseln</value></data>
   <data name="ChangePassword" xml:space="preserve"><value>Passwort ändern</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>Verwende mindestens 12 Zeichen. Andere Sitzungen bleiben angemeldet, bis ihr Cookie abläuft.</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>Verwende mindestens 12 Zeichen. Eine Passwortänderung meldet innerhalb einer Minute alle Sitzungen deines Kontos ab, auch diese: Melde dich danach mit dem neuen Passwort an. Verbundene MCP-Clients (OAuth) müssen sich ebenfalls neu anmelden; API-Schlüssel funktionieren weiter.</value></data>
   <data name="Children" xml:space="preserve"><value>Bestandteile</value></data>
   <data name="ChunkMaxCharacters" xml:space="preserve"><value>Maximale Chunk-Grösse (Zeichen)</value></data>
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>Ziel-Chunk-Grösse (Zeichen)</value></data>
@@ -896,7 +896,7 @@
   <data name="PageSize" xml:space="preserve"><value>Pro Seite</value></data>
   <data name="ParentResolvedAcrossDocuments" xml:space="preserve"><value>Das übergeordnete Kapitel wurde in einem anderen Dokument gefunden.</value></data>
   <data name="PassagePrefix" xml:space="preserve"><value>Passagen-Präfix</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>Dein Passwort wurde geändert.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Dein Passwort wurde geändert. Deine Sitzungen enden innerhalb einer Minute, auch diese: Melde dich mit dem neuen Passwort wieder an.</value></data>
   <data name="PasswordResetDone" xml:space="preserve"><value>Das Passwort von {0} wurde zurückgesetzt.</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>Mindestens 12 Zeichen mit mindestens 4 unterschiedlichen Zeichen.</value></data>
   <data name="PathCertainty" xml:space="preserve"><value>Pfadsicherheit</value></data>
