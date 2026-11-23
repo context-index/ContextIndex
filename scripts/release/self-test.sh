@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 fail() { echo "FAIL: $*" >&2; exit 1; }
+must_fail() { local why=$1; shift; if "$@" >/dev/null 2>&1; then fail "accepted: $why"; fi; }
 for tag in v1.2.3 v0.1.0 v1.2.3-rc.1 v2.0.0-beta.2.x; do scripts/release/validate-tag.sh "$tag" >/dev/null || fail "valid tag $tag rejected"; done
 for tag in 1.2.3 v1.2 v1.2.3.4 v01.2.3 v1.2.3-01 v1.2.3+build v1.2.3- "v1.2.3 " vX; do
   if scripts/release/validate-tag.sh "$tag" >/dev/null 2>&1; then fail "invalid tag '$tag' accepted"; fi
@@ -38,10 +39,96 @@ FIRST=$(scripts/release/changelog-notes.sh Unreleased CHANGELOG.md | grep -m1 '^
 if grep -q '^### Highlights' <<<"$(scripts/release/changelog-notes.sh Unreleased CHANGELOG.md)" && [ "$FIRST" != "### Highlights" ]; then
   fail "the Unreleased highlights of CHANGELOG.md are not its first section"
 fi
+PY=python3; "$PY" -c "" 2>/dev/null || PY=python
 mkdir "$TMP/dist"; printf 'a' > "$TMP/dist/one.zip"; printf 'b' > "$TMP/dist/two.tar.gz"
 scripts/release/checksums.sh "$TMP/dist" >/dev/null
-[ "$(wc -l < "$TMP/dist/SHA256SUMS")" -eq 2 ] || fail "checksum count"
-grep -q "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb  one.zip" "$TMP/dist/SHA256SUMS" || fail "checksum value"
+[ "$(wc -l < "$TMP/dist/SHA256SUMS.txt")" -eq 2 ] || fail "checksum count"
+grep -q "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb  one.zip" "$TMP/dist/SHA256SUMS.txt" || fail "checksum value"
+
+# ---- SHA256SUMS.txt of the release assets (scripts/release/check-checksums.py): every asset listed and matching, no extras, nothing missing
+checksums() { "$PY" scripts/release/check-checksums.py "$@"; }
+must_fail_checksums() { local why=$1; shift; if checksums "$@" >/dev/null 2>&1; then fail "checksums accepted: $why"; fi; }
+BUNDLE_JSON='{"mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json"}'
+release_folder() { # <directory> <version>: the complete asset set of a release (archives, packages, SBOMs) with SHA256SUMS.txt
+  rm -rf "$1"; mkdir -p "$1"
+  local name
+  for name in "contextindex-$2-win-x64.zip" "contextindex-$2-linux-x64.tar.gz" "contextindex-$2-linux-arm64.tar.gz" \
+      "contextindex-$2-osx-arm64.tar.gz" "ContextIndex.Plugins.Sdk.$2.nupkg" "ContextIndex.Cli.$2.nupkg" "ContextIndex.Cli.win-x64.$2.nupkg" \
+      "ContextIndex.Cli.linux-x64.$2.nupkg" "ContextIndex.Cli.linux-arm64.$2.nupkg" "ContextIndex.Cli.osx-arm64.$2.nupkg"; do
+    printf '%s' "$name" > "$1/$name"; printf '{"spdxVersion": "SPDX-2.3", "name": "%s"}' "$name" > "$1/$name.spdx.json"
+  done
+  scripts/release/checksums.sh "$1" >/dev/null
+}
+V=1.2.3-beta.1; REL="$TMP/release"
+release_folder "$REL" "$V"
+[ "$(wc -l < "$REL/SHA256SUMS.txt")" -eq 20 ] || fail "checksums: 10 assets and 10 SBOMs listed"
+checksums "$REL" --version "$V" >/dev/null || fail "checksums: a complete release folder is rejected"
+must_fail_checksums "a missing signature bundle" "$REL" --signed
+must_fail_checksums "another version" "$REL" --version 1.2.3
+printf '%s' "$BUNDLE_JSON" > "$REL/SHA256SUMS.txt.sigstore.json"
+checksums "$REL" --signed --version "$V" >/dev/null || fail "checksums: a signed release folder is rejected"
+(cd "$REL" && sha256sum -c SHA256SUMS.txt >/dev/null 2>&1 || shasum -a 256 -c SHA256SUMS.txt >/dev/null) || fail "checksums: sha256sum -c rejects SHA256SUMS.txt"
+printf '{}' > "$REL/SHA256SUMS.txt.sigstore.json"; must_fail_checksums "a bundle that is not a Sigstore bundle" "$REL" --signed
+printf '%s' "$BUNDLE_JSON" > "$REL/SHA256SUMS.txt.sigstore.json"
+cp "$REL/ContextIndex.Cli.$V.nupkg" "$TMP/saved"
+printf 'tampered' > "$REL/ContextIndex.Cli.$V.nupkg"; must_fail_checksums "a changed asset" "$REL"
+cp "$TMP/saved" "$REL/ContextIndex.Cli.$V.nupkg"; checksums "$REL" >/dev/null || fail "checksums: restored asset"
+printf 'x' > "$REL/extra.zip"; must_fail_checksums "an asset without a line (extra file)" "$REL"; rm "$REL/extra.zip"
+rm "$REL/contextindex-$V-osx-arm64.tar.gz"; must_fail_checksums "a line without an asset (missing file)" "$REL"
+release_folder "$REL" "$V"; rm "$REL/contextindex-$V-osx-arm64.tar.gz"; scripts/release/checksums.sh "$REL" >/dev/null
+checksums "$REL" >/dev/null || fail "checksums: a consistent but incomplete folder fails only the release check"
+must_fail_checksums "a release without the osx-arm64 archive" "$REL" --version "$V"
+release_folder "$REL" "$V"; printf 'x' > "$REL/ContextIndex.Other.$V.nupkg"; scripts/release/checksums.sh "$REL" >/dev/null
+must_fail_checksums "an asset that is not part of the release" "$REL" --version "$V"
+sums_variant() { # a well-formed release folder whose SHA256SUMS.txt has one defect
+  release_folder "$REL" "$V"
+  "$PY" - "$REL/SHA256SUMS.txt" "$1" <<'EOF'
+import sys
+path, variant = sys.argv[1], sys.argv[2]
+lines = open(path, encoding="utf-8").read().splitlines()
+first, rest = lines[0], lines[1:]
+text = {
+    "crlf": "\r\n".join(lines) + "\r\n",
+    "duplicate": "\n".join(lines + [first]) + "\n",
+    "unsorted": "\n".join(rest + [first]) + "\n",
+    "binary-marker": "\n".join([first.replace("  ", " *", 1)] + rest) + "\n",
+    "path": "\n".join([first.replace("  ", "  ../", 1)] + rest) + "\n",
+    "upper-case": "\n".join([first[:64].upper() + first[64:]] + rest) + "\n",
+    "no-final-newline": "\n".join(lines),
+    "self": "\n".join(lines + ["0" * 64 + "  SHA256SUMS.txt"]) + "\n",
+    "empty": "",
+}[variant]
+open(path, "w", encoding="utf-8", newline="").write(text)
+EOF
+}
+for variant in crlf duplicate unsorted binary-marker path upper-case no-final-newline self empty; do
+  sums_variant "$variant"; must_fail_checksums "SHA256SUMS.txt with defect '$variant'" "$REL"
+done
+rm -rf "$REL"; mkdir "$REL"; printf 'a' > "$REL/one.zip"; must_fail_checksums "a folder without SHA256SUMS.txt" "$REL"
+
+# ---- Keyless signing identity (scripts/release/sigstore.sh): only release.yml of this repository, from main, release/X.Y or a prerelease tag
+IDENTITY=$(scripts/release/sigstore.sh identity context-index/ContextIndex)
+[ "$IDENTITY" = '^https://github\.com/context-index/ContextIndex/\.github/workflows/release\.yml@refs/(heads/main|heads/release/[0-9]+\.[0-9]+|tags/v[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+)$' ] \
+  || fail "the documented signing identity changed (update docs/VERIFY-DOWNLOAD.md and docs/RELEASING.md): $IDENTITY"
+W=https://github.com/context-index/ContextIndex/.github/workflows
+for ok in "$W/release.yml@refs/heads/main" "$W/release.yml@refs/heads/release/0.9" "$W/release.yml@refs/heads/release/10.12" \
+    "$W/release.yml@refs/tags/v0.9.0-beta.1" "$W/release.yml@refs/tags/v1.0.0-rc.2"; do
+  grep -Eq "$IDENTITY" <<<"$ok" || fail "signing identity rejected: $ok"
+done
+for bad in "$W/ci.yml@refs/heads/main" "$W/release.yml@refs/heads/feature/x" "$W/release.yml@refs/heads/main2" \
+    "$W/release.yml@refs/heads/release/0.9.1" "$W/release.yml@refs/heads/release/x" "$W/release.yml@refs/tags/v0.9.0" \
+    "$W/release.yml@refs/pull/1/merge" "https://github.com/evil/ContextIndex/.github/workflows/release.yml@refs/heads/main" \
+    "https://github.com/context-index/ContextIndexX/.github/workflows/release.yml@refs/heads/main" \
+    "https://github.com/context-indexX/ContextIndex/.github/workflows/release.yml@refs/heads/main" \
+    "https://githubXcom/context-index/ContextIndex/.github/workflows/release.yml@refs/heads/main" \
+    "$W/release.yml@refs/heads/main@refs/heads/feature/x" "$W/release.yml@refs/heads/main " "x$W/release.yml@refs/heads/main"; do
+  if grep -Eq "$IDENTITY" <<<"$bad"; then fail "signing identity accepted: $bad"; fi
+done
+scripts/release/sigstore.sh check-ref "context-index/ContextIndex/.github/workflows/release.yml@refs/heads/main" >/dev/null || fail "check-ref: main"
+must_fail "check-ref: a feature branch" scripts/release/sigstore.sh check-ref "context-index/ContextIndex/.github/workflows/release.yml@refs/heads/feature/x"
+must_fail "check-ref: another workflow" scripts/release/sigstore.sh check-ref "context-index/ContextIndex/.github/workflows/ci.yml@refs/heads/main"
+must_fail "identity: an invalid repository" scripts/release/sigstore.sh identity "owner/repo'; rm -rf /"
+must_fail "verify-image: by tag" scripts/release/sigstore.sh verify-image ghcr.io/owner/contextindex:1.2.3 owner/repo
 printf '# Changelog\n\n## [1.4.0] - 2030-04-01\n\n### Fixed\n\n- fix\n\n### Highlights\n\n- late\n' > "$TMP/LATE.md"
 if scripts/release/changelog-notes.sh 1.4.0 "$TMP/LATE.md" >/dev/null 2>&1; then fail "highlights after another section accepted"; fi
 
@@ -50,7 +137,6 @@ ROOT=$(pwd)
 PLAN="$ROOT/scripts/release/plan.sh"
 G() { git -c user.name=self-test -c user.email=self-test@example.invalid -c commit.gpgsign=false -c tag.gpgsign=false -c init.defaultBranch=main "$@"; }
 out() { sed -n "s/^$1=//p"; }
-must_fail() { local why=$1; shift; if "$@" >/dev/null 2>&1; then fail "accepted: $why"; fi; }
 changelog() { printf '# Changelog\n\n## [Unreleased]\n\n- next\n\n'; for v in "$@"; do printf '## [%s] - 2030-01-01\n\n- notes of %s\n\n' "$v" "$v"; done; }
 BETAS=(0.9.0-beta.1 0.9.0-beta.2 0.9.0-beta.9 0.9.1-beta.1 0.10.0-beta.1 0.11.0-beta.1 1.10.0-beta.1)
 G init -q "$TMP/upstream"
@@ -140,6 +226,12 @@ PROMOTED=$(scripts/release/release-body.sh body "$TMP/notes.md" "$IMG" 0.9.0 "$D
 grep -qF "Built from the same commit as the tested beta [v0.9.0-beta.1]" <<<"$PROMOTED" || fail "the stable body names the beta's commit"
 grep -q "^version 0.9.0: the build is reproducible except for the version" <<<"$PROMOTED" || fail "the stable body names its version"
 [ "$(scripts/release/release-body.sh digest "$IMG" <<<"$PROMOTED")" = "$D1" ] || fail "digest of the promoted body"
+grep -qF "sha256sum -c SHA256SUMS.txt --ignore-missing" <<<"$BODY" || fail "the body shows the checksum check"
+grep -qF "cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json" <<<"$BODY" || fail "the body shows the signature check"
+[ "$(grep -cF -- "--certificate-identity-regexp '$(scripts/release/sigstore.sh identity owner/repo)'" <<<"$BODY")" -eq 2 ] \
+  || fail "the body names the exact signing identity for the checksum file and the image"
+grep -qF "cosign verify $IMG@$D1 " <<<"$BODY" || fail "the body verifies the image by digest"
+grep -qF "https://github.com/owner/repo/blob/v0.9.0-beta.1/docs/VERIFY-DOWNLOAD.md" <<<"$BODY" || fail "the body links the verification guide of the tag"
 must_fail "an invalid digest" scripts/release/release-body.sh body "$TMP/notes.md" "$IMG" 1.0.0 sha256:abc owner/repo
 must_fail "a body without digest" bash -c "echo 'no image here' | scripts/release/release-body.sh digest $IMG"
 must_fail "two different digests" bash -c "printf '%s\n' '$IMG@$D1' '$IMG@$D2' | scripts/release/release-body.sh digest $IMG"
@@ -157,13 +249,22 @@ case "$1 $2" in
   "api repos/o/r/git/tags") echo tagobject ;;
   "api repos/o/r/git/refs") ;;
   "release view") [ -f "$STUB_STATE/draft" ] && cat "$STUB_STATE/draft" && exit 0; exit 1 ;;
-  "release delete"|"release create"|"release edit") ;;
+  "release create") # keeps the uploaded files (the arguments before the first flag); STUB_UPLOAD=corrupt|drop damages one
+    mkdir -p "$STUB_STATE/assets"; shift 3
+    while [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; do cp "$1" "$STUB_STATE/assets/"; shift; done
+    case "${STUB_UPLOAD:-}" in
+      corrupt) printf 'x' >> "$(ls -d "$STUB_STATE"/assets/contextindex-* | head -n 1)" ;;
+      drop) rm "$(ls -d "$STUB_STATE"/assets/contextindex-* | head -n 1)" ;;
+      signature) printf ' ' >> "$STUB_STATE/assets/SHA256SUMS.txt.sigstore.json" ;;
+    esac ;;
+  "release download") cp "$STUB_STATE"/assets/* "$5/" ;;
+  "release delete"|"release edit") ;;
   *) echo "unexpected gh call: $*" >&2; exit 2 ;;
 esac
 EOF
 chmod +x "$STUB/bin/gh"
 stub() { rm -rf "$STUB/state"; mkdir -p "$STUB/state"; }
-run_stub() { PATH="$STUB/bin:$PATH" STUB_STATE="$STUB/state" GITHUB_REPOSITORY=o/r "$@"; }
+run_stub() { PATH="$STUB/bin:$PATH" STUB_STATE="$STUB/state" GITHUB_REPOSITORY=o/r PYTHON="$PY" "$@"; }
 C40=$(printf 'c%.0s' $(seq 1 40)); O40=$(printf 'd%.0s' $(seq 1 40))
 stub; run_stub scripts/release/create-tag.sh v1.0.0 "$C40" "ContextIndex 1.0.0" >/dev/null || fail "create-tag: new tag"
 grep -q "gh api repos/o/r/git/tags -f tag=v1.0.0 -f message=ContextIndex 1.0.0 -f object=$C40 -f type=commit" "$STUB/state/log" || fail "create-tag: annotated tag object"
@@ -174,9 +275,11 @@ if grep -q "git/refs -f" "$STUB/state/log"; then fail "create-tag: an existing t
 stub; echo "commit $O40" > "$STUB/state/ref"
 must_fail "create-tag: an existing tag on another commit" run_stub scripts/release/create-tag.sh v1.0.0 "$C40" m
 must_fail "create-tag: an invalid commit" run_stub scripts/release/create-tag.sh v1.0.0 main m
-mkdir -p "$TMP/rel"; printf 'a' > "$TMP/rel/a.zip"
+release_folder "$TMP/rel" 0.9.0-beta.1; printf '%s' "$BUNDLE_JSON" > "$TMP/rel/SHA256SUMS.txt.sigstore.json"
 stub; run_stub scripts/release/github-release.sh v0.9.0-beta.1 "ContextIndex 0.9.0-beta.1" "$TMP/notes.md" true false "$TMP/rel" >/dev/null || fail "github-release: prerelease"
-grep -q "gh release create v0.9.0-beta.1 $TMP/rel/a.zip --verify-tag --draft .* --prerelease" "$STUB/state/log" || fail "github-release: draft prerelease"
+grep -q "gh release create v0.9.0-beta.1 $TMP/rel/.* --verify-tag --draft .* --prerelease" "$STUB/state/log" || fail "github-release: draft prerelease"
+grep -q "gh release download v0.9.0-beta.1 --dir " "$STUB/state/log" || fail "github-release: the draft's assets are checked before publishing"
+[ "$(find "$STUB/state/assets" -type f | wc -l)" -eq 22 ] || fail "github-release: every asset, SHA256SUMS.txt and its signature are attached"
 grep -q "gh release edit v0.9.0-beta.1 --draft=false --latest=false" "$STUB/state/log" || fail "github-release: a prerelease is never latest"
 stub; echo true > "$STUB/state/draft"
 run_stub scripts/release/github-release.sh v0.9.0 "ContextIndex 0.9.0" "$TMP/notes.md" false true "$TMP/rel" >/dev/null || fail "github-release: stable over a stale draft"
@@ -187,8 +290,18 @@ stub; run_stub scripts/release/github-release.sh v0.9.1 t "$TMP/notes.md" false 
 grep -q "gh release edit v0.9.1 --draft=false --latest=false" "$STUB/state/log" || fail "github-release: an older line's hotfix is not latest"
 stub; echo false > "$STUB/state/draft"
 must_fail "github-release: changing a published release" run_stub scripts/release/github-release.sh v0.9.0 t "$TMP/notes.md" false true "$TMP/rel"
+# The draft stays unpublished when what was attached is not what was checked and signed, or when the folder is not signed.
+for damage in corrupt drop signature; do
+  stub; must_fail "github-release: an attached asset damaged ($damage)" run_stub env STUB_UPLOAD=$damage scripts/release/github-release.sh v0.9.0 t "$TMP/notes.md" false true "$TMP/rel"
+  if grep -q "release edit" "$STUB/state/log"; then fail "github-release: a draft with damaged assets ($damage) was published"; fi
+done
+rm "$TMP/rel/SHA256SUMS.txt.sigstore.json"
+stub; must_fail "github-release: assets without signature" run_stub scripts/release/github-release.sh v0.9.0 t "$TMP/notes.md" false true "$TMP/rel"
+if grep -qs "release create" "$STUB/state/log"; then fail "github-release: an unsigned folder was uploaded"; fi
+printf '%s' "$BUNDLE_JSON" > "$TMP/rel/SHA256SUMS.txt.sigstore.json"; printf 'x' > "$TMP/rel/unlisted.zip"
+stub; must_fail "github-release: an asset missing from SHA256SUMS.txt" run_stub scripts/release/github-release.sh v0.9.0 t "$TMP/notes.md" false true "$TMP/rel"
+rm "$TMP/rel/unlisted.zip"
 # The CLI's .NET tool packages (check-cli-tool-packages.py): a well-formed set passes, each defect fails.
-PY=python3; "$PY" -c "" 2>/dev/null || PY=python
 tool_packages() { # <directory> <variant>: a minimal pointer package plus the four RID packages, with one defect per variant
   rm -rf "$1"; mkdir -p "$1"
   "$PY" - "$1" "$2" <<'EOF'

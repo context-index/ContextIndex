@@ -65,9 +65,10 @@ The notes are English in every UI language and rendered like the update check's 
 - **Direct installation:** *Download and verify* fetches `contextindex-<version>-<rid>.(zip|tar.gz)` of this platform into
   `<data>/updates/<version>/`: HTTPS only, every redirect checked against `ContextIndex:Updates:AllowedDownloadHosts`, connections to
   loopback/private/link-local addresses refused after DNS resolution, size checked against the release metadata and
-  `MaxDownloadBytes` (1 GB), free disk space checked, SHA-256 verified against the release's `SHA256SUMS` (and GitHub's asset digest
+  `MaxDownloadBytes` (1 GB), free disk space checked, SHA-256 verified against the release's `SHA256SUMS.txt` (and GitHub's asset digest
   when reported), written to a temporary file and moved into place only when verified; cancelling or any failure deletes it. Build
-  provenance is not verified in-process; the page shows `gh attestation verify`. **Installing is manual** (stop, extract into a new
+  provenance and the Sigstore signature of `SHA256SUMS.txt` are not verified in-process; the page shows `gh attestation verify`, and
+  [VERIFY-DOWNLOAD.md](VERIFY-DOWNLOAD.md) the `cosign verify-blob` command. **Installing is manual** (stop, extract into a new
   folder, start; [UPGRADING.md](UPGRADING.md)) - the running binaries are never touched and there is no install button.
 - **Containers:** no download; the page shows the versioned image change for the production Compose files. The web process has no access to
   the Docker socket.

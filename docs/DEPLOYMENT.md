@@ -21,7 +21,8 @@ dotnet publish src/ContextIndex.Cli -c Release -o out/cli
 
 Releases (see [RELEASING.md](RELEASING.md)) provide **self-contained** archives for `win-x64`, `linux-x64`, `linux-arm64` and
 `osx-arm64` (no .NET installation needed): `web/` is the web host (`web/ContextIndex.Web[.exe]`), `cli/` the CLI and stdio MCP server
-(`cli/contextindex[.exe]`). Verify the download (`sha256sum -c SHA256SUMS`, optionally `gh attestation verify`), extract it into a
+(`cli/contextindex[.exe]`). Verify the download (`SHA256SUMS.txt` and its signature; Windows, macOS and Linux commands, SmartScreen
+and Gatekeeper: [VERIFY-DOWNLOAD.md](VERIFY-DOWNLOAD.md)), extract it into a
 **new** folder per version (never over the running installation) and point your service at it ([Running as a
 service](#running-as-a-service): Windows service, systemd, launchd). The data directory stays where it is
 (`ContextIndex__DataDirectory` or the platform default), so switching versions is switching folders; see [UPGRADING.md](UPGRADING.md)
@@ -37,8 +38,8 @@ Core 11 runtimes of the SDK, and `dotnet tool update` replaces it.
 Each release carries five packages: `ContextIndex.Cli.<version>.nupkg` (the package you name when installing) and one package per
 platform, `ContextIndex.Cli.<rid>.<version>.nupkg` for `win-x64`, `linux-x64`, `linux-arm64` and `osx-arm64`, with only that platform's
 native libraries (ONNX Runtime, SQLite). `dotnet tool install` picks the right one, so download all five (or at least the first and
-the one of your platform) into one folder, verify them (`sha256sum -c SHA256SUMS --ignore-missing`, optionally `gh attestation
-verify`), then:
+the one of your platform) into one folder, verify them (`sha256sum -c SHA256SUMS.txt --ignore-missing` and the signature of
+`SHA256SUMS.txt`, [VERIFY-DOWNLOAD.md](VERIFY-DOWNLOAD.md#net-tool)), then:
 
 ```bash
 # install (prereleases need the exact --version)
@@ -217,8 +218,8 @@ file system (writes go to the `/data` volume and a `/tmp` tmpfs), `no-new-privil
 overlay ContextIndex connects as its own role `contextindex` (`CREATEDB`, no superuser), which `docker/postgres/initdb` creates when
 the volume is first initialized (keep the `docker/` folder next to the Compose files); the superuser `postgres` is only for database
 administration. Volumes created before that still use the superuser: [UPGRADING.md](UPGRADING.md#postgresql-in-docker-dedicated-application-role)
-shows how to switch. Verify an image before use:
-`cosign verify` / `gh attestation verify oci://…` ([RELEASING.md](RELEASING.md#artifacts-and-verification)).
+shows how to switch. Verify an image before use, by the digest the release notes name:
+`cosign verify` / `gh attestation verify oci://…` ([VERIFY-DOWNLOAD.md](VERIFY-DOWNLOAD.md#docker-image)).
 
 **Update** = set `CONTEXTINDEX_VERSION` to the new version, `docker compose … pull`, `docker compose … up -d` (the container is recreated,
 the volumes are kept; SQLite is backed up and upgraded on start, PostgreSQL needs the documented `migrate --confirm-backup` step).
