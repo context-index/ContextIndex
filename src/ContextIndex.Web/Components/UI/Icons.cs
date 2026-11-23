@@ -55,6 +55,8 @@ public static class Icons
     public const string Server = "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01";
     public const string Terminal = "M4 5h16v14H4zM8 10l2.5 2L8 14M13 14h3";
     public const string Lock = "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z";
+    /// <summary>An open padlock (unlock an account).</summary>
+    public const string Unlock = "M7 11V8a5 5 0 0 1 9.6-2M5 11h14v10H5z";
     public const string Globe = "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z";
     public const string Eye = "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z";
     public const string History = "M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4M12 8v4l3 2";

@@ -74,6 +74,21 @@ public sealed class IndexDiagnostic
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
+/// <summary>The phases of <see cref="IndexProgress.Phase"/> (the UI shows them as <c>Phase_&lt;phase&gt;</c>).</summary>
+public static class IndexPhases
+{
+    public const string Starting = "starting";
+    public const string Scanning = "scanning";
+    public const string Indexing = "indexing";
+    public const string AnalyzingCorpus = "analyzing-corpus";
+    public const string Linking = "linking";
+    public const string Embedding = "embedding";
+    public const string Completed = "completed";
+    public const string Failed = "failed";
+
+    public static IReadOnlyList<string> All { get; } = [Starting, Scanning, Indexing, AnalyzingCorpus, Linking, Embedding, Completed, Failed];
+}
+
 /// <summary>Live progress of a running indexing job (not persisted).</summary>
 public sealed record IndexProgress
 {

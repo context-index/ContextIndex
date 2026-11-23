@@ -47,6 +47,7 @@ users in the event type matrix). *Scope*: which events a user (not an administra
 | | `indexing.failed` | critical | in-app, e-mail | no | project | alert: the last indexing run failed |
 | | `indexing.file_errors` | warning | in-app | no | project | alert: files of the last run failed |
 | | `index.stale` | warning | in-app | no | project | alert: no successful run for `StaleIndexHours` |
+| | `indexing.watch_failed` | warning | in-app | no | project | alert: a folder of a project in watch mode is not watched for changes (watching could not be set up, for example the Linux inotify limit is reached, or stopped with an error); the project page shows it too |
 | Resources | `resource.cpu`, `resource.memory`, `resource.disk` (in-app, e-mail), `resource.disk_active`, `resource.network_errors`, `resource.gpu_memory`, `resource.temperature` | warning/critical | in-app | yes | system | the monitoring alert thresholds |
 | Usage | `api.error_spike`, `mcp.auth_failures` | warning | in-app | yes | system | alerts: HTTP API error rate, rejected MCP requests (unusual usage) |
 | | `usage.rate_limited` | warning | in-app | yes | system | alert: requests rejected by the rate limits (the request quota) in 15 minutes ≥ *Rate-limited requests* (Administration → Monitoring, default 100, 0 = off) |

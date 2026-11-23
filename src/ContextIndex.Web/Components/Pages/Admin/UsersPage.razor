@@ -69,6 +69,11 @@
                 <td class="ci-nowrap">@Ui.Date(context.CreatedAt)</td>
                 <td class="ci-actions">
                     <div class="ci-cluster ci-cluster-end">
+                        @if (context.IsLockedOut)
+                        {
+                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Unlock" OnClick="() => UnlockAsync(context)"
+                                    AriaLabel="@L["UnlockNamed", context.UserName]" Title="@L["UnlockUser"]" data-testid="unlock-user" />
+                        }
                         <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" OnClick="() => OpenEdit(context)" AriaLabel="@L["EditNamed", context.UserName]" Title="@L["Edit"]" />
                         @if (string.IsNullOrEmpty(context.ExternalProvider))
                         {
@@ -350,6 +355,14 @@
         if (!ok) return;
         resetDialogOpen = false;
         resetPassword = resetConfirm = null;
+        // A reset also ends a lockout: show the new status.
+        await LoadAsync();
+    }
+
+    private async Task UnlockAsync(UserSummary user)
+    {
+        if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<UserService>().UnlockAsync(scope, user.Id, ct)), L["UserUnlocked", user.UserName]))
+            await LoadAsync();
     }
 
     private async Task DeleteAsync(UserSummary user)

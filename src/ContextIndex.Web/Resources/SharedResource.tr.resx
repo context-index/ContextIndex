@@ -528,7 +528,7 @@
   <data name="CertaintyVerifiedHint" xml:space="preserve"><value>Bir kaynak yapıttan ayrıştırıcı veya derleyici tarafından kanıtlanmış.</value></data>
   <data name="ChangeDatabase" xml:space="preserve"><value>Veritabanını değiştir</value></data>
   <data name="ChangePassword" xml:space="preserve"><value>Parolayı değiştir</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>En az 12 karakter kullanın. Diğer oturumlar, çerezlerinin süresi dolana kadar açık kalır.</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>En az 12 karakter kullanın. Parolayı değiştirmek, bu oturum dahil hesabınızın tüm oturumlarını bir dakika içinde kapatır: ardından yeni parolayla yeniden oturum açın. Bağlı MCP istemcileri (OAuth) da yeniden oturum açmalıdır; API anahtarları çalışmaya devam eder.</value></data>
   <data name="Children" xml:space="preserve"><value>Üyeler</value></data>
   <data name="ChunkMaxCharacters" xml:space="preserve"><value>Maksimum parça boyutu (karakter)</value></data>
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>Hedef parça boyutu (karakter)</value></data>
@@ -899,7 +899,7 @@
   <data name="PageSize" xml:space="preserve"><value>Sayfa başına</value></data>
   <data name="ParentResolvedAcrossDocuments" xml:space="preserve"><value>Üst bölüm başka bir belgede bulundu.</value></data>
   <data name="PassagePrefix" xml:space="preserve"><value>Pasaj öneki</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>Parolanız değiştirildi.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Parolanız değiştirildi. Bu oturum dahil oturumlarınız bir dakika içinde sona erer: yeni parolayla yeniden oturum açın.</value></data>
   <data name="PasswordResetDone" xml:space="preserve"><value>Parola sıfırlandı: {0}.</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>En az 4 farklı karakter içeren en az 12 karakter.</value></data>
   <data name="PathCertainty" xml:space="preserve"><value>Yol kesinliği</value></data>
@@ -1917,7 +1917,7 @@
   <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Serbest Apache-2.0 lisansı altında pratikte EmbeddingGemma kalitesi (anlamsal Recall@10 %100, MRR@10 0,787); varsayılandan yaklaşık 7× daha yavaş.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Yalnızca GPU hızlandırması (DirectML) için: CPU'da int8 varsayılan daha hızlıdır. Kalite karşılaştırmasına dahil değildir.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>GPU çıkarımı için yarım hassasiyetli varsayılan model (Windows'ta DirectML); vektörleri kendine ait bir uzay oluşturur. Yaklaşık 252 MB.</value></data>
-  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Çok dilli erişim modeli (Almanca, İngilizce, Fransızca, İtalyanca dahil yaklaşık 100 dil). CPU çıkarımı için nicemlenmiş; yaklaşık 118 MB.</value></data>
+  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Çok dilli erişim modeli (Almanca, İngilizce, Fransızca, İtalyanca dahil yaklaşık 100 dil). CPU çıkarımı için nicemlenmiş; yaklaşık 135 MB.</value></data>
   <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Google'ın görev istemleri destekli çok dilli embedding modeli (100'den fazla dil); 4 bit ağırlıklar. Yaklaşık 217 MB.</value></data>
   <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Alibaba'nın tam hassasiyetli (fp32) Qwen3 embedding modeli (100'den fazla doğal dil ve programlama dili). Yaklaşık 2,4 GB.</value></data>
   <data name="ModelDescription_bge_m3" xml:space="preserve"><value>BAAI'nin çok dilli erişim modeli (100'den fazla dil, 8.192 token'a kadar girdiler). Yalnızca tam hassasiyetle yayımlanmıştır: 2,3 GB'lık bir indirme.</value></data>
@@ -2614,7 +2614,7 @@
   <data name="AiUnload" xml:space="preserve"><value>Bellekten kaldır</value></data>
   <data name="AiUnloaded" xml:space="preserve"><value>Model bellekten kaldırıldı.</value></data>
   <data name="AiCatalog" xml:space="preserve"><value>Seçilmiş modeller</value></data>
-  <data name="AiCatalogHint" xml:space="preserve"><value>Tam bir depo revizyonuna ve SHA-256 değerine sabitlenmiş GGUF dosyaları; bellek tahminleri yapılandırılan {0} token'lık bağlam penceresini kullanır. Tümü CPU üzerinde çalışır.</value></data>
+  <data name="AiCatalogHint" xml:space="preserve"><value>Tam bir depo revizyonuna ve SHA-256 değerine sabitlenmiş GGUF dosyaları; bellek tahminleri yapılandırılan {0} token'lık bağlam penceresini kullanır. Her biri, GPU hızlandırması kullanılabilir bir GPU bulduğunda (Vulkan) GPU'da, aksi takdirde CPU'da çalışır.</value></data>
   <data name="AiMirrorConfigured" xml:space="preserve"><value>Bir indirme yansısı yapılandırılmış: katalog modelleri buradan indirilir ve sabitlenmiş sağlama toplamlarına göre doğrulanır.</value></data>
   <data name="AiRecommended" xml:space="preserve"><value>Önerilen</value></data>
   <data name="AiInstalled" xml:space="preserve"><value>Yüklü</value></data>
@@ -2690,7 +2690,6 @@
   <data name="AiThreads" xml:space="preserve"><value>CPU iş parçacıkları</value></data>
   <data name="AiThreadsHint" xml:space="preserve"><value>0 = otomatik ({0} mantıksal işlemcinin yaklaşık yarısı).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>GPU katmanları</value></data>
-  <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = yalnızca CPU. Daha büyük değerler, yerel çalışma zamanının bir GPU arka ucu olduğunda (Apple Silicon'da Metal) katmanları GPU'ya aktarır.</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Eşzamanlı üretimler</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Bekleyen sorular (kuyruk)</value></data>
   <data name="AiTimeout" xml:space="preserve"><value>Üretim zaman aşımı</value></data>
@@ -4765,4 +4764,30 @@
   <data name="UsageStatsOpen" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>ContextIndex'i geliştirmeye yardımcı olan anonim sayımlar: tam olarak neyin gönderildiğini görün, şimdi gönderin veya kapatın.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
+  <data name="UnlockUser" xml:space="preserve"><value>Kilidi aç</value></data>
+  <data name="UnlockNamed" xml:space="preserve"><value>{0} kilidini aç</value></data>
+  <data name="UserUnlocked" xml:space="preserve"><value>{0} kilidi açıldı; yeniden oturum açabilir.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>Bu sunucunun yanında CLI bulunamadı; bu nedenle komutlar PATH'teki contextindex'i çağırır. CLI'yi bir .NET aracı olarak yükleyin (sürümün ContextIndex.Cli paketleri, bkz. DEPLOYMENT.md) veya contextindex yerine sürüm arşivindeki cli/contextindex yolunu yazın.</value></data>
+  <data name="Svc_PgTooManyClients" xml:space="preserve"><value>{0} sunucusu başka bağlantı kabul etmiyor: sunucunun (max_connections) veya bu rolün (CONNECTION LIMIT) bağlantı sınırına ulaşıldı. Boşta kalan bağlantıları kapatın veya sınırı artırın, ardından yeniden test edin.</value></data>
+  <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>{0} sunucusu şu anda bağlantı kabul etmiyor (başlatılıyor, kapatılıyor veya kurtarılıyor). Kısa süre sonra yeniden test edin.</value></data>
+  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>{0} adresine bağlanılamadı. Ana bilgisayar adını, bağlantı noktasını, güvenlik duvarını ve PostgreSQL'in bu adreste dinlediğini kontrol edin.</value></data>
+  <data name="Svc_PgCheckIncomplete" xml:space="preserve"><value>Bağlantı testi tüm gereksinimleri doğrulamadı.</value></data>
+  <data name="Svc_DbPgWithVector" xml:space="preserve"><value>PostgreSQL {0}, pgvector {1} ile.</value></data>
+  <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>PostgreSQL {0} erişilebilir, ancak pgvector uzantısı sunucuda yüklü değil.</value></data>
+  <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>PostgreSQL {0} üzerinde pgvector {1} mevcut, ancak bu rol onu etkinleştiremez. Bir veritabanı yöneticisinden şunu çalıştırmasını isteyin: CREATE EXTENSION vector;</value></data>
+  <data name="Svc_DbPgVectorWillBeEnabled" xml:space="preserve"><value>PostgreSQL {0}; pgvector {1} mevcut ve veritabanı hazırlanırken etkinleştirilecek.</value></data>
+  <data name="Svc_DbDatabaseCreatedOnStart" xml:space="preserve"><value>'{0}' veritabanı henüz yok; ContextIndex başlatıldığında oluşturulacak. {1}</value></data>
+  <data name="Svc_DbConnectionStringInvalid" xml:space="preserve"><value>Bağlantı dizesi geçersiz: {0}</value></data>
+  <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0}, FTS5 ile.</value></data>
+  <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0}, ContextIndex'in gerektirdiği FTS5 (tam metin arama) özelliğine sahip değil.</value></data>
+  <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>SQLite veritabanı açılamıyor: {0}</value></data>
+  <data name="Phase_starting" xml:space="preserve"><value>Başlatılıyor</value></data>
+  <data name="WatchProblemTitle" xml:space="preserve"><value>Değişiklikler izlenmiyor.</value></data>
+  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>{0} değişiklikleri izlenemedi</value></data>
+  <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Değişiklik izleme başarısız</value></data>
+  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>{0} değişiklikleri izlenemedi</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} Proje izleme modunda: izleme yeniden çalışana kadar değişiklikleri almak için dizinlemeyi elle başlatın.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>'{0}' klasöründeki değişiklikler izlenemiyor: işletim sisteminin dosya izleme sınırına ulaşıldı (Linux: fs.inotify.max_user_watches ve fs.inotify.max_user_instances değerlerini artırın). İzlenene kadar değişiklikler elle başlatılan çalıştırmalarla dizinlenir.</value></data>
+  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>'{0}' klasöründeki değişiklikler izlenemiyor: {1}</value></data>
+  <data name="Svc_WatchStopped" xml:space="preserve"><value>'{0}' klasöründeki değişikliklerin izlenmesi durdu: {1}</value></data>
 </root>

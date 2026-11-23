@@ -49,6 +49,22 @@ public sealed class UiTextCoverageTests : IAsyncDisposable
         Assert.NotEqual(nameof(IndexTrigger.StorageMigration), MonitoringUi.TriggerName(L, nameof(IndexTrigger.StorageMigration)));
     }
 
+    /// <summary>The live progress of a run shows its phase by name (a new run starts in "starting", which was shown raw).</summary>
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void Every_indexing_phase_has_a_name_in_every_language(string code)
+    {
+        var keys = Keys(code);
+        Assert.All(IndexPhases.All, phase => Assert.True(keys.Contains("Phase_" + phase), $"{code}: Phase_{phase} is missing"));
+        Use(code);
+        var cut = context.Render<IndexProgressView>(p => p.Add(v => v.Progress, new IndexProgress
+        {
+            RunId = Guid.NewGuid(), ProjectId = "shop", Phase = IndexPhases.Starting, StartedAt = DateTimeOffset.UtcNow,
+        }));
+        Assert.Equal(L["Phase_starting"].Value, cut.Find(".ci-status-line").TextContent.Trim());
+        Assert.DoesNotContain(">starting<", cut.Markup, StringComparison.Ordinal);
+    }
+
     /// <summary>The Developers page shows a short text per MCP tool; without one it would fall back to the long English description.</summary>
     [Theory]
     [MemberData(nameof(Languages))]

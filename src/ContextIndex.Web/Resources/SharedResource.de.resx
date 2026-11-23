@@ -528,7 +528,7 @@
   <data name="CertaintyVerifiedHint" xml:space="preserve"><value>Von einem Parser oder Compiler aus einem Quellartefakt nachgewiesen.</value></data>
   <data name="ChangeDatabase" xml:space="preserve"><value>Datenbank wechseln</value></data>
   <data name="ChangePassword" xml:space="preserve"><value>Passwort ändern</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>Verwende mindestens 12 Zeichen. Andere Sitzungen bleiben angemeldet, bis ihr Cookie abläuft.</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>Verwende mindestens 12 Zeichen. Eine Passwortänderung meldet innerhalb einer Minute alle Sitzungen deines Kontos ab, auch diese: Melde dich danach mit dem neuen Passwort an. Verbundene MCP-Clients (OAuth) müssen sich ebenfalls neu anmelden; API-Schlüssel funktionieren weiter.</value></data>
   <data name="Children" xml:space="preserve"><value>Bestandteile</value></data>
   <data name="ChunkMaxCharacters" xml:space="preserve"><value>Maximale Chunk-Grösse (Zeichen)</value></data>
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>Ziel-Chunk-Grösse (Zeichen)</value></data>
@@ -899,7 +899,7 @@
   <data name="PageSize" xml:space="preserve"><value>Pro Seite</value></data>
   <data name="ParentResolvedAcrossDocuments" xml:space="preserve"><value>Das übergeordnete Kapitel wurde in einem anderen Dokument gefunden.</value></data>
   <data name="PassagePrefix" xml:space="preserve"><value>Passagen-Präfix</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>Dein Passwort wurde geändert.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Dein Passwort wurde geändert. Deine Sitzungen enden innerhalb einer Minute, auch diese: Melde dich mit dem neuen Passwort wieder an.</value></data>
   <data name="PasswordResetDone" xml:space="preserve"><value>Das Passwort von {0} wurde zurückgesetzt.</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>Mindestens 12 Zeichen mit mindestens 4 unterschiedlichen Zeichen.</value></data>
   <data name="PathCertainty" xml:space="preserve"><value>Pfadsicherheit</value></data>
@@ -1917,7 +1917,7 @@
   <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Praktisch die Qualität von EmbeddingGemma (semantischer Recall@10 100 %, MRR@10 0,787) unter der freizügigen Apache-2.0-Lizenz; etwa 7× langsamer als der Standard.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Nur für GPU-Beschleunigung (DirectML): Auf der CPU ist das int8-Standardmodell schneller. Nicht Teil des Qualitätsvergleichs.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>Das Standardmodell in halber Genauigkeit für GPU-Inferenz (DirectML unter Windows); seine Vektoren bilden einen eigenen Vektorraum. Etwa 252 MB.</value></data>
-  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Mehrsprachiges Retrieval-Modell (rund 100 Sprachen, u. a. Deutsch, Englisch, Französisch, Italienisch). Für CPU-Inferenz quantisiert; etwa 118 MB.</value></data>
+  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Mehrsprachiges Retrieval-Modell (rund 100 Sprachen, u. a. Deutsch, Englisch, Französisch, Italienisch). Für CPU-Inferenz quantisiert; etwa 135 MB.</value></data>
   <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Mehrsprachiges Embedding-Modell von Google (über 100 Sprachen) mit Aufgaben-Prompts; 4-Bit-Gewichte. Etwa 217 MB.</value></data>
   <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Qwen3-Embedding-Modell von Alibaba (über 100 natürliche und Programmiersprachen) in voller Genauigkeit (fp32). Etwa 2,4 GB.</value></data>
   <data name="ModelDescription_bge_m3" xml:space="preserve"><value>Mehrsprachiges Retrieval-Modell von BAAI (über 100 Sprachen, Eingaben bis 8.192 Tokens). Nur in voller Genauigkeit veröffentlicht: 2,3 GB Download.</value></data>
@@ -2614,7 +2614,7 @@
   <data name="AiUnload" xml:space="preserve"><value>Entladen</value></data>
   <data name="AiUnloaded" xml:space="preserve"><value>Das Modell wurde entladen.</value></data>
   <data name="AiCatalog" xml:space="preserve"><value>Kuratierte Modelle</value></data>
-  <data name="AiCatalogHint" xml:space="preserve"><value>GGUF-Dateien, festgelegt auf eine exakte Repository-Revision und SHA-256; die Speicherschätzung nutzt das eingestellte Kontextfenster von {0} Tokens. Alle laufen auf der CPU.</value></data>
+  <data name="AiCatalogHint" xml:space="preserve"><value>GGUF-Dateien, festgelegt auf eine exakte Repository-Revision und SHA-256; die Speicherschätzung nutzt das eingestellte Kontextfenster von {0} Tokens. Jedes läuft auf einer GPU, wenn die GPU-Beschleunigung eine nutzbare findet (Vulkan), sonst auf der CPU.</value></data>
   <data name="AiMirrorConfigured" xml:space="preserve"><value>Ein Download-Spiegel ist konfiguriert: Katalogmodelle werden von dort geladen und gegen die festgelegten Prüfsummen geprüft.</value></data>
   <data name="AiRecommended" xml:space="preserve"><value>Empfohlen</value></data>
   <data name="AiInstalled" xml:space="preserve"><value>Installiert</value></data>
@@ -2690,7 +2690,6 @@
   <data name="AiThreads" xml:space="preserve"><value>CPU-Threads</value></data>
   <data name="AiThreadsHint" xml:space="preserve"><value>0 = automatisch (etwa die Hälfte der {0} logischen Prozessoren).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>GPU-Schichten</value></data>
-  <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = nur CPU. Grössere Werte lagern Schichten aus, wenn die native Laufzeit ein GPU-Backend hat (Metal auf Apple Silicon).</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Gleichzeitige Generierungen</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Wartende Fragen (Warteschlange)</value></data>
   <data name="AiTimeout" xml:space="preserve"><value>Zeitlimit der Generierung</value></data>
@@ -4765,4 +4764,30 @@
   <data name="UsageStatsOpen" xml:space="preserve"><value>Nutzungsstatistik</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Anonyme Zählungen, die helfen, ContextIndex zu verbessern: genau sehen, was gesendet wird, jetzt senden oder ausschalten.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Nutzungsstatistiken</value></data>
+  <data name="UnlockUser" xml:space="preserve"><value>Entsperren</value></data>
+  <data name="UnlockNamed" xml:space="preserve"><value>{0} entsperren</value></data>
+  <data name="UserUnlocked" xml:space="preserve"><value>{0} wurde entsperrt und kann sich wieder anmelden.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>Neben diesem Server wurde keine CLI gefunden, daher rufen die Befehle contextindex aus dem PATH auf. Installiere die CLI als .NET-Tool (die ContextIndex.Cli-Pakete des Release, siehe DEPLOYMENT.md) oder ersetze contextindex durch den Pfad von cli/contextindex aus dem Release-Archiv.</value></data>
+  <data name="Svc_PgTooManyClients" xml:space="preserve"><value>Der Server {0} nimmt keine weitere Verbindung an: Das Verbindungslimit des Servers (max_connections) oder dieser Rolle (CONNECTION LIMIT) ist erreicht. Schliesse ungenutzte Verbindungen oder erhöhe das Limit und teste dann erneut.</value></data>
+  <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>Der Server {0} nimmt gerade keine Verbindungen an (er startet, fährt herunter oder stellt sich wieder her). Teste gleich noch einmal.</value></data>
+  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Verbindung zu {0} nicht möglich. Prüfe Hostname, Port, Firewall und ob PostgreSQL auf dieser Adresse lauscht.</value></data>
+  <data name="Svc_PgCheckIncomplete" xml:space="preserve"><value>Der Verbindungstest hat nicht jede Voraussetzung bestätigt.</value></data>
+  <data name="Svc_DbPgWithVector" xml:space="preserve"><value>PostgreSQL {0} mit pgvector {1}.</value></data>
+  <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>PostgreSQL {0} ist erreichbar, aber die Erweiterung pgvector ist auf dem Server nicht installiert.</value></data>
+  <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>PostgreSQL {0} stellt pgvector {1} bereit, aber diese Rolle darf es nicht aktivieren. Lass eine Person mit Datenbank-Administrationsrechten Folgendes ausführen: CREATE EXTENSION vector;</value></data>
+  <data name="Svc_DbPgVectorWillBeEnabled" xml:space="preserve"><value>PostgreSQL {0}; pgvector {1} ist verfügbar und wird beim Einrichten der Datenbank aktiviert.</value></data>
+  <data name="Svc_DbDatabaseCreatedOnStart" xml:space="preserve"><value>Die Datenbank '{0}' existiert noch nicht und wird beim Start von ContextIndex angelegt. {1}</value></data>
+  <data name="Svc_DbConnectionStringInvalid" xml:space="preserve"><value>Die Verbindungszeichenfolge ist ungültig: {0}</value></data>
+  <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} mit FTS5.</value></data>
+  <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0} fehlt FTS5 (Volltextsuche), das ContextIndex benötigt.</value></data>
+  <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Die SQLite-Datenbank kann nicht geöffnet werden: {0}</value></data>
+  <data name="Phase_starting" xml:space="preserve"><value>Wird gestartet</value></data>
+  <data name="WatchProblemTitle" xml:space="preserve"><value>Änderungen werden nicht überwacht.</value></data>
+  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Überwachung von {0} auf Änderungen fehlgeschlagen</value></data>
+  <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Überwachung auf Änderungen fehlgeschlagen</value></data>
+  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>Überwachung von {0} auf Änderungen fehlgeschlagen</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} Das Projekt ist im Überwachungsmodus: Starte die Indexierung von Hand, um Änderungen zu übernehmen, bis die Überwachung wieder funktioniert.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>Der Ordner '{0}' kann nicht auf Änderungen überwacht werden: Das Limit des Betriebssystems für Dateiüberwachungen ist erreicht (Linux: fs.inotify.max_user_watches und fs.inotify.max_user_instances erhöhen). Bis er überwacht wird, werden Änderungen durch manuelle Läufe indexiert.</value></data>
+  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>Der Ordner '{0}' kann nicht auf Änderungen überwacht werden: {1}</value></data>
+  <data name="Svc_WatchStopped" xml:space="preserve"><value>Die Überwachung des Ordners '{0}' auf Änderungen wurde beendet: {1}</value></data>
 </root>
