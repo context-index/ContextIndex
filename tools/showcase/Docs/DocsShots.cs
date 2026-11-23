@@ -67,6 +67,8 @@ public sealed class DocsShots
             box = await MeasureAsync(element);
         }
         double top = box.Y, bottom = box.Bottom;
+        var border4 = await element.EvaluateAsync<double[]>(
+            "e => { const s = getComputedStyle(e); return [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth].map(parseFloat); }");
         if (focus)
         {
             // From a little above the first marked region to a little below the last one.
@@ -79,6 +81,21 @@ public sealed class DocsShots
                 top = Math.Max(box.Y, marked.Min(m => m.Y) - FocusMargin);
                 bottom = Math.Min(box.Bottom, marked.Max(m => m.Bottom) + FocusMargin);
             }
+        }
+        if (pad > 0 && border4.Any(b => b <= 0))
+        {
+            // A part of a larger surface with a rule on some sides (a line above a panel): inside the composed panel it would read as
+            // a second frame. A border on all four sides is the element's own frame and stays.
+            var border = border4;
+            // Whole pixels, one more than the line itself: a clip on a fractional edge would keep half of it at 2x.
+            double Inner(double edge, double line, int direction) => line > 0 ? (direction > 0 ? Math.Ceiling(edge + line) + 1 : Math.Floor(edge - line) - 1) : edge;
+            var left = Inner(box.X, border[3], 1);
+            var upper = Inner(box.Y, border[0], 1);
+            var right = Inner(box.Right, border[1], -1);
+            var lower = Inner(box.Bottom, border[2], -1);
+            box = new Crop(left, upper, right - left, lower - upper);
+            top = Math.Max(top, box.Y);
+            bottom = Math.Min(bottom, box.Bottom);
         }
         var x = Math.Max(0, box.X);
         var width = Math.Min((fullPage ? viewport[2] : viewport[0]) - x, box.Right - x);
@@ -217,9 +234,10 @@ public sealed class DocsShots
         foreach (var mark in numbered)
             if (!boxes.ContainsKey(mark)) throw new InvalidOperationException($"{name} [{variant}]: the marked region {mark} was not found.");
 
-        // Every text run and control in the crop: the composition keeps highlights and badges off them.
-        var obstacles = await page.EvaluateAsync<double[][]>("""
-            crop => {
+        // Every text run and control in the crop: the composition keeps highlights and badges off them. A detail view looks only inside
+        // its element (the page behind a dialog is not on the picture).
+        var obstacles = await (scope ?? page.Locator("body")).EvaluateAsync<double[][]>("""
+            (root, crop) => {
                 const out = [];
                 // Is this box of the element really on the picture: not hidden, not transparent (itself or an ancestor), not clipped
                 // away by an ancestor that hides its overflow (collapsed panels, popovers, scrolled lists)?
@@ -240,7 +258,7 @@ public sealed class DocsShots
                     if (!shown(el, r)) return;
                     out.push([x, y, r.width, r.height].map(v => Math.round(v * 10) / 10));
                 };
-                const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
                 const range = document.createRange();
                 while (walker.nextNode()) {
                     const node = walker.currentNode;
@@ -248,11 +266,22 @@ public sealed class DocsShots
                     range.selectNodeContents(node);
                     for (const r of range.getClientRects()) add(r, node.parentElement);
                 }
-                for (const el of document.querySelectorAll('input:not([type=hidden]), select, textarea, button, svg, img, progress, [role=switch], [role=progressbar], summary')) {
-                    add(el.getBoundingClientRect(), el);
+                for (const el of root.querySelectorAll('input:not([type=hidden]), select, textarea, button, svg, img, progress, [role=switch], [role=progressbar], summary')) {
+                    // A field drawn by a wrapper around the native control (border, padding, unit, spinner): the wrapper's box.
+                    let box = el.getBoundingClientRect();
+                    if (el.matches('input, select, textarea')) {
+                        for (let p = el.parentElement, k = 0; p && k < 2; p = p.parentElement, k++) {
+                            const s = getComputedStyle(p);
+                            if (!(parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderBottomWidth) > 0)) continue;
+                            const outer = p.getBoundingClientRect();
+                            if (outer.width - box.width < 64 && outer.height - box.height < 24) box = outer;
+                            break;
+                        }
+                    }
+                    add(box, el);
                 }
                 // Small drawn shapes without text: chips, slot squares, bars, dots (a border or a background of their own).
-                for (const el of document.body.querySelectorAll('*')) {
+                for (const el of root.querySelectorAll('*')) {
                     if (el.childElementCount > 0) continue;
                     const r = el.getBoundingClientRect();
                     if (r.width > 400 || r.height > 80) continue;

@@ -43,7 +43,7 @@ npm run serve                    # http://127.0.0.1:3000/ (German at /de/, Arabi
 | `src/theme/` | One small theme extension: the footer bottom line ("Made with ♥ in Switzerland" and the copyright). |
 | `src/pages/` | The home page and the license placeholder page. |
 | `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Do not edit by hand. |
-| `static/img/docs/` | Written by the screenshot generator: `<name>.<lang>.<theme>.png`. |
+| `static/img/docs/` | Written by the screenshot generator: `<name>.<lang>.<theme>.webp`. |
 | `static/img/brand/` | Copies of the logos from `docs/brand`. |
 
 The **License** link of the header and footer is a placeholder: `LICENSE_URL` at the top of `docusaurus.config.ts` is `null`, so
@@ -96,13 +96,14 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 It writes `static/img/docs` and `src/data/screenshots.json` in light and dark, English and Arabic. `--docs-steps setup` or
 `--docs-steps models` renews one part; `--compose-only` renders the images again from the last captures (template work, no app).
 
-Three image types, all on the backdrop of the README showcase images:
+Three image types, all on the same calm backdrop (the theme's flat page colour with a faint regular grid; one hairline and one soft
+shadow around the window or the component, 40 px on every side; WebP in full colour):
 
 | Type | Used for | Look |
 |---|---|---|
-| Page view | Where something is on a page (the setup page, Local AI models, Model events) | The page at 1200 × 900 CSS pixels in a browser window with a title bar and the address, a hairline and a soft shadow. Cut at a natural boundary, or faded out where the page goes on. 1100 CSS pixels wide. |
-| Detail view | One component (a model card, the connection checks, a setup step) | The component on its own, at the app's size, floated with generous padding, rounded corners and a soft shadow. A part of a larger card gets a panel in that card's colour. A tall component is cut around its marked parts and faded out. |
-| Annotated | Either of them with numbered callouts | Up to five marks: a ring held off the text and controls (10 pixels, less only where a neighbour is closer), a number badge at its start, and a light veil over the rest. Six marks and more (forms, the model card): number badges only, beside the start of each marked part. Badges never cover text or controls. |
+| Page view | Where something is on a page (the setup page, Local AI models, Model events) | The page at 1200 × 900 CSS pixels in a browser window with a title bar and the address. Cut at a natural boundary, or faded out where the page goes on. 1100 CSS pixels wide. |
+| Detail view | One component (a model card, the connection checks, a setup step) | The component on its own, at the app's size. A part of a larger card gets a panel in that card's colour. A tall component is cut around its marked parts and faded out. |
+| Annotated | Either of them with numbered callouts | Up to five marks: a ring held off the text and controls (10 pixels, less only where a neighbour is closer) and a light veil over the rest. Six marks and more (forms, the model card): number badges only. Badges sit in the start margin (right in Arabic), level with the first line or control of the marked part, in one column where the layout allows; a control further in gets its badge right before it (right after it when there is no room). Badges never cover text or controls. |
 
 ## Translating
 

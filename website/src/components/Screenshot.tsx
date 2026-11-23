@@ -10,7 +10,7 @@ import styles from './Screenshot.module.css';
  *
  * The images are finished compositions of the screenshot generator (tools/showcase, `--scenario docs`): the page in a browser window
  * or a component floated on a backdrop, with the numbered highlights drawn in. The generator writes
- * static/img/docs/<name>.<lang>.<theme>.png and src/data/screenshots.json (CSS size and the numbered marks of every variant). Both
+ * static/img/docs/<name>.<lang>.<theme>.webp and src/data/screenshots.json (CSS size and the numbered marks of every variant). Both
  * theme variants are rendered; CSS shows the one that matches the site's colour mode (like @theme/ThemedImage). Arabic pages get the
  * Arabic capture, every other language the English capture.
  *

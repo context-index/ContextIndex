@@ -5,8 +5,8 @@ namespace ContextIndex.Showcase.Docs;
 
 /// <summary>
 /// Turns the raw documentation captures (<see cref="DocsShots"/>) into the published images: renders <c>templates/docs/shot.html</c>
-/// for every capture (page view, detail view, numbered highlights; see the template) with Chromium at device scale factor 2, reduces
-/// the result to a palette PNG and writes it to <c>website/static/img/docs/&lt;name&gt;.&lt;lang&gt;.&lt;theme&gt;.png</c>. The site's
+/// for every capture (page view, detail view, numbered highlights; see the template) with Chromium at device scale factor 2, encodes
+/// the full-colour result as WebP and writes it to <c>website/static/img/docs/&lt;name&gt;.&lt;lang&gt;.&lt;theme&gt;.webp</c>. The site's
 /// metadata, <c>website/src/data/screenshots.json</c>, gets the CSS size of every image and its numbered marks (region names in
 /// numbering order), which the site's &lt;Screenshot&gt; component checks against the numbers of the page. Images of screenshots that
 /// are no longer captured are removed.
@@ -52,7 +52,7 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
             var name = shot["name"]!.GetValue<string>();
             var language = shot["language"]!.GetValue<string>();
             var theme = shot["theme"]!.GetValue<string>();
-            var relative = $"img/docs/{shot["file"]!.GetValue<string>()}";
+            var relative = $"img/docs/{Path.ChangeExtension(shot["file"]!.GetValue<string>(), ".webp")}";
             var file = Path.Combine(options.SiteDirectory, "static", relative.Replace('/', Path.DirectorySeparatorChar));
             written.Add(Path.GetFullPath(file));
 
@@ -72,12 +72,24 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
                 {
                     OmitBackground = true, Animations = ScreenshotAnimations.Disabled, Type = ScreenshotType.Png,
                 });
-                // The screenshot stays crisp (no dithering noise on text); the backdrop's gradients and shadows are dithered.
-                var crisp = JsonSerializer.Deserialize<double[]>((await page.Locator("body").GetAttributeAsync("data-crisp"))!)!;
-                var optimized = PngOptimizer.Optimize(png, crisp:
-                [
-                    ((int)(crisp[0] * Capture.Scale), (int)(crisp[1] * Capture.Scale), (int)Math.Ceiling(crisp[2] * Capture.Scale), (int)Math.Ceiling(crisp[3] * Capture.Scale)),
-                ]);
+                // Full colour, encoded as WebP (quality 92) by the same Chromium: smooth backdrops and shadows stay smooth (a palette
+                // PNG bands or blotches them), at about half the size of a full-colour PNG.
+                var optimized = Convert.FromBase64String(await page.EvaluateAsync<string>("""
+                    async png => {
+                        const image = new Image();
+                        image.src = 'data:image/png;base64,' + png;
+                        await image.decode();
+                        const canvas = document.createElement('canvas');
+                        canvas.width = image.naturalWidth;
+                        canvas.height = image.naturalHeight;
+                        canvas.getContext('2d').drawImage(image, 0, 0);
+                        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.92));
+                        const bytes = new Uint8Array(await blob.arrayBuffer());
+                        let text = '';
+                        for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+                        return btoa(text);
+                    }
+                    """, Convert.ToBase64String(png)));
                 Directory.CreateDirectory(Path.GetDirectoryName(file)!);
                 await File.WriteAllBytesAsync(file, optimized);
                 bytes += optimized.Length;
@@ -102,7 +114,9 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
 
         // Images of screenshots that are no longer captured.
         if (Directory.Exists(imageRoot))
-            foreach (var stale in Directory.EnumerateFiles(imageRoot, "*.png", SearchOption.AllDirectories).Where(f => !written.Contains(Path.GetFullPath(f))))
+            foreach (var stale in Directory.EnumerateFiles(imageRoot, "*.*", SearchOption.AllDirectories)
+                         .Where(f => f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
+                         .Where(f => !written.Contains(Path.GetFullPath(f))))
             {
                 log($"  removing {Path.GetRelativePath(options.SiteDirectory, stale)} (no longer captured)");
                 File.Delete(stale);
