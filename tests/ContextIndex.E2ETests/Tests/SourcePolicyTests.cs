@@ -130,7 +130,7 @@ public sealed class SourcePolicyTests(SourceRootsServerFixture fixture, Playwrig
     {
         await GotoAsync("/");
         var warning = Page.GetByTestId("dashboard-source-policy");
-        await Expect(warning.GetByTestId("source-policy-violations")).ToContainTextAsync("1 registered folder(s) violate the source policy and are not indexed");
+        await Expect(warning.GetByTestId("source-policy-violations")).ToContainTextAsync("1 registered folder violates the source policy and is not indexed");
         var row = warning.GetByTestId("source-policy-violation");
         await Expect(row).ToHaveCountAsync(1);
         await Expect(row).ToContainTextAsync("Legacy share");

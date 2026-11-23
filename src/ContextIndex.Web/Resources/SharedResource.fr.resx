@@ -126,10 +126,10 @@
   <data name="IntervalRangeHint" xml:space="preserve"><value>De 1 à 10 080 minutes (une semaine).</value></data>
   <data name="IndexingScheduleHint" xml:space="preserve"><value>Moment où ContextIndex actualise l'index de ce projet. Seuls les modes pris en charge par le serveur sont proposés.</value></data>
   <data name="IndexingSchedule" xml:space="preserve"><value>Planification de l'indexation</value></data>
-  <data name="ImpactSubtitle" xml:space="preserve"><value>Parcours borné sur {0} projets. Les impacts confirmés et possibles sont présentés séparément.</value></data>
+  <data name="ImpactSubtitle" xml:space="preserve"><value>Parcours borné sur {0, plural, one {# projet} other {# projets}}. Les impacts confirmés et possibles sont présentés séparément.</value></data>
   <data name="ImpactQuestionSuffix" xml:space="preserve"><value>, qu'est-ce qui casse ?</value></data>
   <data name="ImpactQuestionPrefix" xml:space="preserve"><value>Si je modifie</value></data>
-  <data name="ImpactProjectIncomplete" xml:space="preserve"><value>{0} comptait {1} fichiers en échec lors de sa dernière indexation ; les résultats pour ce projet peuvent donc être incomplets.</value></data>
+  <data name="ImpactProjectIncomplete" xml:space="preserve"><value>{0} comptait {1, plural, one {# fichier en échec} other {# fichiers en échec}} lors de sa dernière indexation ; les résultats pour ce projet peuvent donc être incomplets.</value></data>
   <data name="ImpactParameters" xml:space="preserve"><value>Paramètres de l'analyse d'impact</value></data>
   <data name="ImpactPageSubtitle" xml:space="preserve"><value>Parcours borné des relations indexées et étayées par les sources. Les impacts confirmés et possibles sont présentés séparément.</value></data>
   <data name="ImpactNotFoundHint" xml:space="preserve"><value>Vérifiez l'orthographe ou recherchez des entités similaires dans l'explorateur de connaissances.</value></data>
@@ -179,7 +179,7 @@
   <data name="Day" xml:space="preserve"><value>Jour</value></data>
   <data name="DatabaseSwitchIsMigration" xml:space="preserve"><value>Un changement est une migration, pas un remplacement à chaud</value></data>
   <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>Passer la base de gestion à {0} ? Après le redémarrage, ContextIndex démarre avec une base de gestion vide : les utilisateurs, paramètres, clés API, projets et l'historique ne sont pas déplacés.</value></data>
-  <data name="CyclesCollapsed" xml:space="preserve"><value>{0} cycles réduits</value></data>
+  <data name="CyclesCollapsed" xml:space="preserve"><value>{0, plural, one {# cycle réduit} other {# cycles réduits}}</value></data>
   <data name="CreateOnly" xml:space="preserve"><value>Créer le projet</value></data>
   <data name="CreateAndIndex" xml:space="preserve"><value>Créer et lancer l'indexation</value></data>
   <data name="CopySettingsSnippet" xml:space="preserve"><value>Copier l'extrait de configuration</value></data>
@@ -243,16 +243,16 @@
   <data name="StatusCancelled" xml:space="preserve"><value>Annulé</value></data>
   <data name="StaleIndexTitle" xml:space="preserve"><value>{0} est peut-être obsolète</value></data>
   <data name="StaleIndexText" xml:space="preserve"><value>Les sources ont changé depuis la dernière indexation réussie. Les résultats peuvent être obsolètes jusqu'à ce que le projet soit réindexé.</value></data>
-  <data name="SourcesSplit" xml:space="preserve"><value>{0} code · {1} docs · {2} mixtes</value></data>
+  <data name="SourcesSplit" xml:space="preserve"><value>{0} code · {1} docs · {2, plural, one {# mixte} other {# mixtes}}</value></data>
   <data name="SortBy" xml:space="preserve"><value>Trier par {0}</value></data>
   <data name="SomethingWentWrong" xml:space="preserve"><value>Une erreur s'est produite</value></data>
   <data name="SkipToContent" xml:space="preserve"><value>Aller au contenu</value></data>
   <data name="Sidebar" xml:space="preserve"><value>Barre latérale</value></data>
   <data name="ShowDiagnostics" xml:space="preserve"><value>Diagnostics</value></data>
-  <data name="SectionsCount" xml:space="preserve"><value>{0} sections de documentation</value></data>
-  <data name="SearchRequestsPeriod" xml:space="preserve"><value>{0} recherches en {1} jours</value></data>
+  <data name="SectionsCount" xml:space="preserve"><value>{0, plural, one {# section de documentation} other {# sections de documentation}}</value></data>
+  <data name="SearchRequestsPeriod" xml:space="preserve"><value>{0, plural, one {# recherche} other {# recherches}} en {1, plural, one {# jour} other {# jours}}</value></data>
   <data name="SearchLatencyP95" xml:space="preserve"><value>Latence de recherche p95</value></data>
-  <data name="RunsInPeriod" xml:space="preserve"><value>{0} en {1} jours</value></data>
+  <data name="RunsInPeriod" xml:space="preserve"><value>{0} en {1, plural, one {# jour} other {# jours}}</value></data>
   <data name="RunningCount" xml:space="preserve"><value>{0} en cours</value></data>
   <data name="Run" xml:space="preserve"><value>Exécution</value></data>
   <data name="RowsPerPage" xml:space="preserve"><value>Lignes par page</value></data>
@@ -264,7 +264,7 @@
   <data name="RemoteMcpEnabled" xml:space="preserve"><value>Point de terminaison MCP distant activé</value></data>
   <data name="RecentActivity" xml:space="preserve"><value>Activité récente</value></data>
   <data name="RangeOfTotal" xml:space="preserve"><value>{0}–{1} sur {2}</value></data>
-  <data name="ProjectCount" xml:space="preserve"><value>{0} projets</value></data>
+  <data name="ProjectCount" xml:space="preserve"><value>{0, plural, one {# projet} other {# projets}}</value></data>
   <data name="Progress" xml:space="preserve"><value>Progression</value></data>
   <data name="PrimaryNavigation" xml:space="preserve"><value>Principale</value></data>
   <data name="PossibleImpactHint" xml:space="preserve"><value>Au moins une relation du chemin est seulement documentée ou déduite. Vérifiez les preuves avant de vous y fier.</value></data>
@@ -284,9 +284,9 @@
   <data name="PageNotFoundTitle" xml:space="preserve"><value>Introuvable</value></data>
   <data name="PageNotFoundHint" xml:space="preserve"><value>L'adresse est peut-être mal saisie, ou l'élément a été supprimé.</value></data>
   <data name="OverviewSummaryRunning" xml:space="preserve"><value>{0} en cours</value></data>
-  <data name="OverviewSummaryProjects" xml:space="preserve"><value>{0} projets</value></data>
+  <data name="OverviewSummaryProjects" xml:space="preserve"><value>{0, plural, one {# projet} other {# projets}}</value></data>
   <data name="OverviewSummaryLastIndex" xml:space="preserve"><value>dernière indexation réussie</value></data>
-  <data name="OverviewSummaryAttention" xml:space="preserve"><value>{0} nécessitent une attention</value></data>
+  <data name="OverviewSummaryAttention" xml:space="preserve"><value>{0, plural, one {# nécessite une attention} other {# nécessitent une attention}}</value></data>
   <data name="OverviewSubtitle" xml:space="preserve"><value>Projets indexés, état de santé et activité récente.</value></data>
   <data name="OverviewLoadFailed" xml:space="preserve"><value>La vue d'ensemble n'a pas pu être chargée.</value></data>
   <data name="OpenProjectAction" xml:space="preserve"><value>Ouvrir le projet</value></data>
@@ -326,7 +326,7 @@
   <data name="Item" xml:space="preserve"><value>Élément</value></data>
   <data name="InstanceLocal" xml:space="preserve"><value>Instance locale</value></data>
   <data name="InstanceCentral" xml:space="preserve"><value>Centrale · instance d'équipe</value></data>
-  <data name="IndexingThroughputHint" xml:space="preserve"><value>Fichiers modifiés par exécution · {0} dernières exécutions · tous les projets que vous pouvez lire</value></data>
+  <data name="IndexingThroughputHint" xml:space="preserve"><value>Fichiers modifiés par exécution · {0, plural, one {# dernière exécution} other {# dernières exécutions}} · tous les projets que vous pouvez lire</value></data>
   <data name="IndexingThroughput" xml:space="preserve"><value>Débit d'indexation</value></data>
   <data name="IndexingProgressOf" xml:space="preserve"><value>Progression de l'indexation de {0}</value></data>
   <data name="InProgress" xml:space="preserve"><value>En cours</value></data>
@@ -340,15 +340,15 @@
   <data name="FirstRunTitle" xml:space="preserve"><value>Ajoutez votre premier projet</value></data>
   <data name="FirstRunText" xml:space="preserve"><value>Enregistrez des dossiers de code et de documentation. Les sources restent en lecture seule — ContextIndex n'écrit que dans son propre index.</value></data>
   <data name="FirstRunReaderText" xml:space="preserve"><value>Aucun projet n'est encore partagé avec vous. Demandez à un administrateur de vous accorder l'accès à un projet.</value></data>
-  <data name="FilesSplit" xml:space="preserve"><value>{0} documentation · {1} fichiers source</value></data>
-  <data name="FailedRunsAndFileErrors" xml:space="preserve"><value>{0} exécutions en échec · {1} erreurs de fichiers</value></data>
+  <data name="FilesSplit" xml:space="preserve"><value>{0} documentation · {1, plural, one {# fichier source} other {# fichiers source}}</value></data>
+  <data name="FailedRunsAndFileErrors" xml:space="preserve"><value>{0, plural, one {# exécution en échec} other {# exécutions en échec}} · {1, plural, one {# erreur de fichier} other {# erreurs de fichiers}}</value></data>
   <data name="FailedFilesCount" xml:space="preserve"><value>{0} en échec</value></data>
   <data name="ExpandNavigation" xml:space="preserve"><value>Développer la navigation</value></data>
   <data name="EvidenceEmpty" xml:space="preserve"><value>Sélectionnez un nœud ou une relation pour voir où il a été trouvé.</value></data>
   <data name="EmbeddingCoverageLabel" xml:space="preserve"><value>Couverture des embeddings</value></data>
-  <data name="EmbeddingCoverage" xml:space="preserve"><value>{0} % de {1} fragments</value></data>
+  <data name="EmbeddingCoverage" xml:space="preserve"><value>{0} % de {1, plural, one {# fragment} other {# fragments}}</value></data>
   <data name="EmbeddingBacklog" xml:space="preserve"><value>File d'attente des embeddings</value></data>
-  <data name="DependencyPath" xml:space="preserve"><value>Chemin de dépendances ({0} relations)</value></data>
+  <data name="DependencyPath" xml:space="preserve"><value>Chemin de dépendances ({0, plural, one {# relation} other {# relations}})</value></data>
   <data name="DegradedModeTitle" xml:space="preserve"><value>Résultats par mots-clés uniquement</value></data>
   <data name="DegradedModeText" xml:space="preserve"><value>La recherche sémantique n'est pas disponible ; les résultats proviennent donc uniquement de la correspondance par mots-clés. Les identifiants exacts sont toujours trouvés ; les paraphrases et les autres langues peuvent ne pas l'être.</value></data>
   <data name="Copied" xml:space="preserve"><value>Copié</value></data>
@@ -377,11 +377,11 @@
   <data name="AttentionRunFailed" xml:space="preserve"><value>Échec de la dernière exécution d'indexation · {0}</value></data>
   <data name="AttentionNeverIndexedHint" xml:space="preserve"><value>Lancez une première exécution d'indexation pour rendre le projet consultable par la recherche.</value></data>
   <data name="AttentionNeverIndexed" xml:space="preserve"><value>{0} n'a pas encore été indexé</value></data>
-  <data name="AttentionFilesFailed" xml:space="preserve"><value>{0} fichiers en échec · {1}</value></data>
+  <data name="AttentionFilesFailed" xml:space="preserve"><value>{0, plural, one {# fichier en échec} other {# fichiers en échec}} · {1}</value></data>
   <data name="AttentionBacklogHint" xml:space="preserve"><value>La recherche sémantique ne couvre que la partie déjà vectorisée tant que la file d'attente n'est pas traitée.</value></data>
-  <data name="AttentionBacklog" xml:space="preserve"><value>{0} fragments sont en attente d'embeddings</value></data>
+  <data name="AttentionBacklog" xml:space="preserve"><value>{0, plural, one {# fragment est en attente d'embeddings} other {# fragments sont en attente d'embeddings}}</value></data>
   <data name="AddProject" xml:space="preserve"><value>Ajouter un projet</value></data>
-  <data name="ActivityRunDetail" xml:space="preserve"><value>{0} fichiers modifiés · {1} fragments vectorisés · {2}</value></data>
+  <data name="ActivityRunDetail" xml:space="preserve"><value>{0, plural, one {# fichier modifié} other {# fichiers modifiés}} · {1, plural, one {# fragment vectorisé} other {# fragments vectorisés}} · {2}</value></data>
   <data name="ActivityRun" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="AccessDeniedTitle" xml:space="preserve"><value>Accès refusé</value></data>
   <data name="Dashboard" xml:space="preserve"><value>Tableau de bord</value></data>
@@ -479,7 +479,7 @@
   <data name="AddLink" xml:space="preserve"><value>Ajouter un lien</value></data>
   <data name="AdministratorRequired" xml:space="preserve"><value>L'autorisation d'administrateur est requise.</value></data>
   <data name="AffectedProjects" xml:space="preserve"><value>Projets concernés</value></data>
-  <data name="AffectedTotal" xml:space="preserve"><value>{0} entités potentiellement concernées</value></data>
+  <data name="AffectedTotal" xml:space="preserve"><value>{0, plural, one {# entité potentiellement concernée} other {# entités potentiellement concernées}}</value></data>
   <data name="AllAccessibleProjects" xml:space="preserve"><value>Tous les projets auxquels vous avez accès</value></data>
   <data name="AllKindsWhenEmpty" xml:space="preserve"><value>Vide = tous les types</value></data>
   <data name="AllProjects" xml:space="preserve"><value>Tous les projets</value></data>
@@ -488,7 +488,7 @@
   <data name="AllowRemoteEndpoint" xml:space="preserve"><value>Autoriser un point de terminaison distant</value></data>
   <data name="AllowRemoteEndpointWarning" xml:space="preserve"><value>Le texte source sera envoyé à ce point de terminaison pour le calcul des embeddings. N'activez cette option que pour des serveurs de confiance.</value></data>
   <data name="AmbiguousEntity" xml:space="preserve"><value>Plusieurs entités correspondent à ce nom.</value></data>
-  <data name="AmbiguousEntityHint" xml:space="preserve"><value>{0} entités correspondent. Choisissez celle que vous voulez :</value></data>
+  <data name="AmbiguousEntityHint" xml:space="preserve"><value>{0, plural, one {# entité correspond} other {# entités correspondent}}. Choisissez celle que vous voulez :</value></data>
   <data name="AnalysisStatus" xml:space="preserve"><value>Statut de l'analyse</value></data>
   <data name="AnalyzeImpact" xml:space="preserve"><value>Analyser l'impact</value></data>
   <data name="Analyzer" xml:space="preserve"><value>Analyseur</value></data>
@@ -502,13 +502,13 @@
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>Envoyez-la dans l'en-tête X-Api-Key ou Authorization: Bearer &lt;key&gt;. Conservez-la dans un coffre de secrets ou une variable d'environnement.</value></data>
   <data name="ApiKeysSubtitle" xml:space="preserve"><value>Clés personnelles en lecture seule pour l'API HTTP et les clients MCP distants.</value></data>
   <data name="ApplyFilters" xml:space="preserve"><value>Appliquer les filtres</value></data>
-  <data name="ApprovedHashes" xml:space="preserve"><value>{0} hachage(s) d'assembly approuvé(s)</value></data>
+  <data name="ApprovedHashes" xml:space="preserve"><value>{0, plural, one {# hachage d'assembly approuvé} other {# hachages d'assembly approuvés}}</value></data>
   <data name="ApprovedOnly" xml:space="preserve"><value>Connaissances approuvées uniquement</value></data>
-  <data name="AttemptsCount" xml:space="preserve"><value>{0} tentatives</value></data>
+  <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# tentative} other {# tentatives}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Événements d'audit</value></data>
   <data name="AuditRetentionDays" xml:space="preserve"><value>Rétention de l'audit (jours)</value></data>
   <data name="AuditSubtitle" xml:space="preserve"><value>Événements liés à la sécurité : connexions, modifications d'autorisations, clés d'API et configuration.</value></data>
-  <data name="AuditTotal" xml:space="preserve"><value>{0} événements</value></data>
+  <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# événement} other {# événements}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>auto</value></data>
   <data name="Available" xml:space="preserve"><value>Disponible</value></data>
   <data name="BackToSearch" xml:space="preserve"><value>Retour à la recherche</value></data>
@@ -534,7 +534,7 @@
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>Taille cible des fragments (caractères)</value></data>
   <data name="Chunking" xml:space="preserve"><value>Fragmentation</value></data>
   <data name="ChunkingHint" xml:space="preserve"><value>Modifier la taille des fragments entraîne une nouvelle fragmentation et un nouveau calcul des embeddings des documents lors de la prochaine reconstruction complète.</value></data>
-  <data name="ChunksCount" xml:space="preserve"><value>{0} fragments</value></data>
+  <data name="ChunksCount" xml:space="preserve"><value>{0, plural, one {# fragment} other {# fragments}}</value></data>
   <data name="CircuitOpen" xml:space="preserve"><value>En pause (échecs répétés)</value></data>
   <data name="ClaudeCodeCommand" xml:space="preserve"><value>Claude Code (ligne de commande)</value></data>
   <data name="CodeExtensions" xml:space="preserve"><value>Extensions des fichiers de code</value></data>
@@ -598,7 +598,7 @@
   <data name="DiagnosticsRetentionDays" xml:space="preserve"><value>Rétention des diagnostics (jours)</value></data>
   <data name="DiagnosticsSubtitle" xml:space="preserve"><value>Version, environnement, stockage et erreurs récentes.</value></data>
   <data name="DiagnosticsTitle" xml:space="preserve"><value>Diagnostics d'indexation</value></data>
-  <data name="DiagnosticsTotal" xml:space="preserve"><value>{0} entrées</value></data>
+  <data name="DiagnosticsTotal" xml:space="preserve"><value>{0, plural, one {# entrée} other {# entrées}}</value></data>
   <data name="Diagram" xml:space="preserve"><value>Diagramme</value></data>
   <data name="DiagramHint" xml:space="preserve"><value>Cliquez sur un nœud pour ouvrir l'entité. Les lignes en pointillés représentent des relations déduites ou non résolues.</value></data>
   <data name="DiagramNodeLimit" xml:space="preserve"><value>La source Mermaid est limitée à {0} nœuds.</value></data>
@@ -611,7 +611,7 @@
   <data name="Disabled" xml:space="preserve"><value>Désactivé</value></data>
   <data name="DiscardChanges" xml:space="preserve"><value>Ignorer les modifications</value></data>
   <data name="Distance" xml:space="preserve"><value>Distance</value></data>
-  <data name="DocsAndCode" xml:space="preserve"><value>{0} Markdown · {1} fichiers source</value></data>
+  <data name="DocsAndCode" xml:space="preserve"><value>{0} Markdown · {1, plural, one {# fichier source} other {# fichiers source}}</value></data>
   <data name="Document" xml:space="preserve"><value>Document</value></data>
   <data name="DocumentContent" xml:space="preserve"><value>Contenu du document</value></data>
   <data name="DocumentKinds" xml:space="preserve"><value>Types de documents</value></data>
@@ -631,7 +631,7 @@
   <data name="Downloading" xml:space="preserve"><value>Téléchargement en cours</value></data>
   <data name="Duration" xml:space="preserve"><value>Durée</value></data>
   <data name="Edges" xml:space="preserve"><value>Relations</value></data>
-  <data name="EdgesCount" xml:space="preserve"><value>{0} relations</value></data>
+  <data name="EdgesCount" xml:space="preserve"><value>{0, plural, one {# relation} other {# relations}}</value></data>
   <data name="EditNamed" xml:space="preserve"><value>Modifier {0}</value></data>
   <data name="EditProfile" xml:space="preserve"><value>Modifier le profil d'embedding</value></data>
   <data name="EditUser" xml:space="preserve"><value>Modifier l'utilisateur</value></data>
@@ -644,8 +644,8 @@
   <data name="EmbeddingProfiles" xml:space="preserve"><value>Profils d'embedding</value></data>
   <data name="EmbeddingProviders" xml:space="preserve"><value>Fournisseurs d'embedding</value></data>
   <data name="EmbeddingsByModel" xml:space="preserve"><value>Embeddings par modèle</value></data>
-  <data name="EmbeddingsPendingCount" xml:space="preserve"><value>{0} embeddings en attente</value></data>
-  <data name="EmbeddingsProgress" xml:space="preserve"><value>{0} / {1} embeddings</value></data>
+  <data name="EmbeddingsPendingCount" xml:space="preserve"><value>{0, plural, one {# embedding en attente} other {# embeddings en attente}}</value></data>
+  <data name="EmbeddingsProgress" xml:space="preserve"><value>{0} / {1, plural, one {# embedding} other {# embeddings}}</value></data>
   <data name="Endpoint" xml:space="preserve"><value>Point de terminaison</value></data>
   <data name="EndpointHint" xml:space="preserve"><value>Adresses de bouclage uniquement, sauf si les points de terminaison distants sont autorisés.</value></data>
   <data name="EndpointRequired" xml:space="preserve"><value>Une URL de point de terminaison est requise pour ce fournisseur.</value></data>
@@ -655,7 +655,7 @@
   <data name="EntityKinds" xml:space="preserve"><value>Types d'entités</value></data>
   <data name="EntityName" xml:space="preserve"><value>Nom ou clé</value></data>
   <data name="EntityNotFound" xml:space="preserve"><value>Aucune entité trouvée avec cette clé ou ce nom.</value></data>
-  <data name="ErrorsCount" xml:space="preserve"><value>{0} erreurs</value></data>
+  <data name="ErrorsCount" xml:space="preserve"><value>{0, plural, one {# erreur} other {# erreurs}}</value></data>
   <data name="Evidence" xml:space="preserve"><value>Preuves</value></data>
   <data name="ExactName" xml:space="preserve"><value>Nom exact</value></data>
   <data name="Excerpt" xml:space="preserve"><value>Extrait</value></data>
@@ -665,7 +665,7 @@
   <data name="ExpandAll" xml:space="preserve"><value>Tout développer</value></data>
   <data name="Expired" xml:space="preserve"><value>Expirée</value></data>
   <data name="Expires" xml:space="preserve"><value>Expire</value></data>
-  <data name="ExpiresInDays" xml:space="preserve"><value>Expire dans {0} jours</value></data>
+  <data name="ExpiresInDays" xml:space="preserve"><value>Expire dans {0, plural, one {# jour} other {# jours}}</value></data>
   <data name="Expiry" xml:space="preserve"><value>Expiration</value></data>
   <data name="Explanation" xml:space="preserve"><value>Explication</value></data>
   <data name="ExploreSubtitle" xml:space="preserve"><value>Trouvez des entités, suivez les relations et analysez l'impact des modifications.</value></data>
@@ -682,19 +682,19 @@
   <data name="FilesChangedShort" xml:space="preserve"><value>Modifiés</value></data>
   <data name="FilesDiscovered" xml:space="preserve"><value>Fichiers</value></data>
   <data name="FilesFailed" xml:space="preserve"><value>En échec</value></data>
-  <data name="FilesProgress" xml:space="preserve"><value>{0} / {1} fichiers</value></data>
+  <data name="FilesProgress" xml:space="preserve"><value>{0} / {1, plural, one {# fichier} other {# fichiers}}</value></data>
   <data name="FilterProjects" xml:space="preserve"><value>Filtrer les projets</value></data>
   <data name="FindEntities" xml:space="preserve"><value>Rechercher des entités</value></data>
   <data name="FolderName" xml:space="preserve"><value>Nom du dossier</value></data>
   <data name="FolderNameHint" xml:space="preserve"><value>Identifiant court utilisé dans les chemins, p. ex. docs</value></data>
-  <data name="FoldersCount" xml:space="preserve"><value>{0} dossiers sources</value></data>
+  <data name="FoldersCount" xml:space="preserve"><value>{0, plural, one {# dossier source} other {# dossiers sources}}</value></data>
   <data name="FoldersHint" xml:space="preserve"><value>Les dossiers sont indexés en lecture seule. Supprimer un dossier efface ses données indexées lors de l'enregistrement.</value></data>
   <data name="ForeignKeys" xml:space="preserve"><value>Clés étrangères</value></data>
   <data name="From" xml:space="preserve"><value>De</value></data>
   <data name="FullRebuildConfirm" xml:space="preserve"><value>Relire, réanalyser et recalculer les embeddings de chaque fichier de ce projet ? Cela peut prendre un certain temps pour les projets volumineux.</value></data>
   <data name="General" xml:space="preserve"><value>Général</value></data>
   <data name="GeneratedAt" xml:space="preserve"><value>Généré le {0}</value></data>
-  <data name="GitCounts" xml:space="preserve"><value>{0} branches locales · {1} dépôts distants</value></data>
+  <data name="GitCounts" xml:space="preserve"><value>{0, plural, one {# branche locale} other {# branches locales}} · {1, plural, one {# dépôt distant} other {# dépôts distants}}</value></data>
   <data name="GitInfo" xml:space="preserve"><value>Git</value></data>
   <data name="GitInfoNotLoaded" xml:space="preserve"><value>Pas encore inspecté.</value></data>
   <data name="GitMirrorsDirectory" xml:space="preserve"><value>Miroirs Git</value></data>
@@ -713,15 +713,15 @@
   <data name="GitRef" xml:space="preserve"><value>Ref Git</value></data>
   <data name="GlobalExcludePatterns" xml:space="preserve"><value>Motifs d'exclusion globaux</value></data>
   <data name="Grant" xml:space="preserve"><value>Accorder</value></data>
-  <data name="GraphAmbiguousReferences" xml:space="preserve"><value>{0} références ambiguës n'ont pas pu être attribuées à une entité unique.</value></data>
+  <data name="GraphAmbiguousReferences" xml:space="preserve"><value>{0, plural, one {# référence ambiguë n'a pas pu être attribuée} other {# références ambiguës n'ont pas pu être attribuées}} à une entité unique.</value></data>
   <data name="GraphComplete" xml:space="preserve"><value>Complet dans les limites sélectionnées.</value></data>
   <data name="GraphCompleteWithNotes" xml:space="preserve"><value>Complet, avec remarques</value></data>
   <data name="GraphCyclesDetected" xml:space="preserve"><value>Des cycles ont été détectés ; chaque cycle n'est affiché qu'une fois.</value></data>
-  <data name="GraphExcludedInferred" xml:space="preserve"><value>{0} relations déduites ont été exclues.</value></data>
+  <data name="GraphExcludedInferred" xml:space="preserve"><value>{0, plural, one {# relation déduite a été exclue} other {# relations déduites ont été exclues}}.</value></data>
   <data name="GraphIncomplete" xml:space="preserve"><value>Le résultat est peut-être incomplet</value></data>
   <data name="GraphLimits" xml:space="preserve"><value>Limites du graphe</value></data>
   <data name="GraphTruncated" xml:space="preserve"><value>La limite de nœuds ou de profondeur a été atteinte.</value></data>
-  <data name="GraphUnresolvedReferences" xml:space="preserve"><value>{0} références n'ont pas pu être résolues en entités indexées.</value></data>
+  <data name="GraphUnresolvedReferences" xml:space="preserve"><value>{0, plural, one {# référence n'a pas pu être résolue} other {# références n'ont pas pu être résolues}} en entités indexées.</value></data>
   <data name="GraphDefaultDepth" xml:space="preserve"><value>Profondeur par défaut</value></data>
   <data name="GraphDefaultNodeLimit" xml:space="preserve"><value>Limite de nœuds par défaut</value></data>
   <data name="GraphMaxDepth" xml:space="preserve"><value>Profondeur maximale</value></data>
@@ -750,7 +750,7 @@
   <data name="IncludeUnnumbered" xml:space="preserve"><value>Inclure les titres non numérotés</value></data>
   <data name="IncludeUnresolved" xml:space="preserve"><value>Inclure les non résolues</value></data>
   <data name="IncludedCertainty" xml:space="preserve"><value>inclus : {0}</value></data>
-  <data name="IncludedParts" xml:space="preserve"><value>Inclut {0} parties</value></data>
+  <data name="IncludedParts" xml:space="preserve"><value>Inclut {0, plural, one {# partie} other {# parties}}</value></data>
   <data name="IncomingHint" xml:space="preserve"><value>Entités qui font référence à celle-ci.</value></data>
   <data name="IncomingRelationships" xml:space="preserve"><value>Entrantes</value></data>
   <data name="Index" xml:space="preserve"><value>Index</value></data>
@@ -785,7 +785,7 @@
   <data name="KindDocumentation" xml:space="preserve"><value>Documentation</value></data>
   <data name="KindMixed" xml:space="preserve"><value>Mixte</value></data>
   <data name="Language" xml:space="preserve"><value>Langue</value></data>
-  <data name="LastDays" xml:space="preserve"><value>{0} jours</value></data>
+  <data name="LastDays" xml:space="preserve"><value>{0, plural, one {# jour} other {# jours}}</value></data>
   <data name="LastIndex" xml:space="preserve"><value>Dernière indexation</value></data>
   <data name="LastIndexedAt" xml:space="preserve"><value>Indexé le {0}</value></data>
   <data name="LastLogin" xml:space="preserve"><value>Dernière connexion</value></data>
@@ -800,7 +800,7 @@
   <data name="LinkedProjectsHint" xml:space="preserve"><value>Les liens permettent la recherche inter-projets et résolvent les références entre applications (p. ex. un client qui appelle un backend).</value></data>
   <data name="LinkedWorktree" xml:space="preserve"><value>worktree lié</value></data>
   <data name="LoadEarlierLines" xml:space="preserve"><value>Charger les lignes précédentes</value></data>
-  <data name="LoadMoreLines" xml:space="preserve"><value>Charger plus ({0} lignes restantes)</value></data>
+  <data name="LoadMoreLines" xml:space="preserve"><value>Charger plus ({0, plural, one {# ligne restante} other {# lignes restantes}})</value></data>
   <data name="LocalMcpDataDirectory" xml:space="preserve"><value>Le serveur local lit l'index dans {0} (lecture seule, tous les projets).</value></data>
   <data name="LocalMcpHint" xml:space="preserve"><value>Exécute ContextIndex comme serveur MCP stdio sur cette machine. Aucun accès réseau ni aucune clé d'API requis.</value></data>
   <data name="LocalMcpTitle" xml:space="preserve"><value>MCP local (stdio)</value></data>
@@ -870,7 +870,7 @@
   <data name="NoSearchesInPeriod" xml:space="preserve"><value>Aucune recherche sur cette période.</value></data>
   <data name="NoSections" xml:space="preserve"><value>Aucune section numérotée trouvée.</value></data>
   <data name="NoUnsavedChanges" xml:space="preserve"><value>Toutes les modifications sont enregistrées.</value></data>
-  <data name="NodesCount" xml:space="preserve"><value>{0} entités</value></data>
+  <data name="NodesCount" xml:space="preserve"><value>{0, plural, one {# entité} other {# entités}}</value></data>
   <data name="NotAGitRepository" xml:space="preserve"><value>Pas un dépôt Git (système de fichiers).</value></data>
   <data name="NotAvailable" xml:space="preserve"><value>Non disponible</value></data>
   <data name="NotInstalled" xml:space="preserve"><value>Non installé</value></data>
@@ -887,7 +887,7 @@
   <data name="OpenTableView" xml:space="preserve"><value>Vue de la table</value></data>
   <data name="OperatingSystem" xml:space="preserve"><value>Système d'exploitation</value></data>
   <data name="Origin" xml:space="preserve"><value>Origine</value></data>
-  <data name="OtherMatchesInDocument" xml:space="preserve"><value>+{0} autres correspondances dans ce document</value></data>
+  <data name="OtherMatchesInDocument" xml:space="preserve"><value>+{0, plural, one {# autre correspondance} other {# autres correspondances}} dans ce document</value></data>
   <data name="OutgoingHint" xml:space="preserve"><value>Entités dont celle-ci dépend ou vers lesquelles elle pointe.</value></data>
   <data name="OutgoingRelationships" xml:space="preserve"><value>Sortantes</value></data>
   <data name="Outline" xml:space="preserve"><value>Plan</value></data>
@@ -948,7 +948,7 @@
   <data name="ProjectSaved" xml:space="preserve"><value>Projet enregistré.</value></data>
   <data name="ProjectStatus" xml:space="preserve"><value>Statut du projet</value></data>
   <data name="ProjectsList" xml:space="preserve"><value>Projets : {0}</value></data>
-  <data name="ProjectsSearched" xml:space="preserve"><value>{0} projets parcourus</value></data>
+  <data name="ProjectsSearched" xml:space="preserve"><value>{0, plural, one {# projet parcouru} other {# projets parcourus}}</value></data>
   <data name="ProjectsSubtitle" xml:space="preserve"><value>Applications et domaines de connaissances avec leurs dossiers sources en lecture seule.</value></data>
   <data name="Provider" xml:space="preserve"><value>Fournisseur</value></data>
   <data name="PublicBaseUrl" xml:space="preserve"><value>URL de base publique</value></data>
@@ -996,7 +996,7 @@
   <data name="RestoreDefaults" xml:space="preserve"><value>Rétablir les valeurs par défaut</value></data>
   <data name="RestoreDefaultsConfirm" xml:space="preserve"><value>Charger les valeurs par défaut dans le formulaire ? Rien n'est enregistré tant que vous n'avez pas cliqué sur Enregistrer.</value></data>
   <data name="Result" xml:space="preserve"><value>Résultat</value></data>
-  <data name="ResultsSummary" xml:space="preserve"><value>{0} résultats pour "{1}"</value></data>
+  <data name="ResultsSummary" xml:space="preserve"><value>{0, plural, one {# résultat} other {# résultats}} pour "{1}"</value></data>
   <data name="ReviewedPluginHash" xml:space="preserve"><value>&lt;SHA-256 de l'assembly du plugin examiné&gt;</value></data>
   <data name="Revision" xml:space="preserve"><value>Révision</value></data>
   <data name="RevisionHint" xml:space="preserve"><value>Fait partie de l'identité de l'espace vectoriel</value></data>
@@ -1038,7 +1038,7 @@
   <data name="SearchesPerDay" xml:space="preserve"><value>Recherches par jour</value></data>
   <data name="SecretStored" xml:space="preserve"><value>J'ai enregistré la clé</value></data>
   <data name="Sections" xml:space="preserve"><value>Sections</value></data>
-  <data name="SectionsShown" xml:space="preserve"><value>{0} sur {1} sections</value></data>
+  <data name="SectionsShown" xml:space="preserve"><value>{0} sur {1, plural, one {# section} other {# sections}}</value></data>
   <data name="SelectRunHint" xml:space="preserve"><value>Sélectionnez une exécution ci-dessus pour n'afficher que ses diagnostics.</value></data>
   <data name="SemanticSearchDisabled" xml:space="preserve"><value>Recherche sémantique désactivée</value></data>
   <data name="SettingsApplyHint" xml:space="preserve"><value>Les modifications s'appliquent à la prochaine exécution d'indexation et aux nouvelles recherches.</value></data>
@@ -1081,7 +1081,7 @@
   <data name="Triggers" xml:space="preserve"><value>Déclencheurs</value></data>
   <data name="Type" xml:space="preserve"><value>Type</value></data>
   <data name="Uncommitted" xml:space="preserve"><value>non commité</value></data>
-  <data name="UncommittedFiles" xml:space="preserve"><value>{0} fichiers non commités</value></data>
+  <data name="UncommittedFiles" xml:space="preserve"><value>{0, plural, one {# fichier non commité} other {# fichiers non commités}}</value></data>
   <data name="UnexpectedError" xml:space="preserve"><value>Une erreur inattendue s'est produite.</value></data>
   <data name="Unhealthy" xml:space="preserve"><value>Défaillant</value></data>
   <data name="UnresolvedCount" xml:space="preserve"><value>{0} non résolues</value></data>
@@ -1196,7 +1196,7 @@
   <data name="UnhandledError" xml:space="preserve"><value>Une erreur non gérée s'est produite.</value></data>
   <data name="Reload" xml:space="preserve"><value>Recharger</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Fermer</value></data>
-  <data name="FileErrorsCount" xml:space="preserve"><value>{0} erreurs de fichiers</value></data>
+  <data name="FileErrorsCount" xml:space="preserve"><value>{0, plural, one {# erreur de fichier} other {# erreurs de fichiers}}</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Page introuvable.</value></data>
   <data name="BackToDashboard" xml:space="preserve"><value>Retour au tableau de bord</value></data>
   <data name="RequestId" xml:space="preserve"><value>ID de requête</value></data>
@@ -1209,7 +1209,7 @@
   <data name="PluginEnableHowTo" xml:space="preserve"><value>Le chargement des plugins est une décision de déploiement et ne peut pas être activé ici : définissez ContextIndex:Plugins:Enabled sur true dans appsettings.json ou dans l'environnement, puis redémarrez ContextIndex. Les plugins pourront ensuite être approuvés sur cette page.</value></data>
   <data name="PluginEnvironmentVariable" xml:space="preserve"><value>Variable d'environnement</value></data>
   <data name="PluginsDirectoryLabel" xml:space="preserve"><value>Répertoire des plugins</value></data>
-  <data name="PluginConfigurationApprovals" xml:space="preserve"><value>{0} hachage(s) approuvé(s) par la configuration</value></data>
+  <data name="PluginConfigurationApprovals" xml:space="preserve"><value>{0, plural, one {# hachage approuvé par la configuration} other {# hachages approuvés par la configuration}}</value></data>
   <data name="PluginPermissionsWarning" xml:space="preserve"><value>Les plugins s'exécutent dans ContextIndex avec ses autorisations : ils peuvent lire tous les fichiers et secrets accessibles à ContextIndex, et accéder au réseau et à la base de données. N'approuvez que des plugins dont vous avez examiné le code source et la compilation, et auxquels vous faites confiance.</value></data>
   <data name="PluginApprovalSteps" xml:space="preserve"><value>Copiez le dossier du plugin dans le répertoire des plugins, examinez-le et choisissez Approuver. L'approbation est liée au SHA-256 de l'assembly et de chaque fichier de dépendance. Les plugins d'analyse deviennent actifs immédiatement ; les plugins avec des connecteurs de sources ou des fournisseurs d'embedding après un redémarrage. Si un fichier change, le plugin n'est plus chargé tant qu'il n'a pas été approuvé à nouveau.</value></data>
   <data name="PluginReindexGuidance" xml:space="preserve"><value>Les analyseurs ne voient que les fichiers inclus par un dossier : ajoutez les extensions de fichiers du plugin (par exemple .proto) aux dossiers. Les fichiers existants sont réanalysés lors de la prochaine exécution d'indexation (les exécutions incrémentielles détectent les analyseurs modifiés) ; réindexez donc les projets après avoir approuvé ou révoqué un plugin.</value></data>
@@ -1235,7 +1235,7 @@
   <data name="PluginApproveAndActivate" xml:space="preserve"><value>Approuver et activer</value></data>
   <data name="PluginRevokeConfirm" xml:space="preserve"><value>Révoquer l'approbation de {0} ? Les plugins d'analyse sont désactivés immédiatement, les plugins avec des connecteurs ou des fournisseurs d'embedding après un redémarrage.</value></data>
   <data name="PluginRescanned" xml:space="preserve"><value>Le répertoire des plugins a été réanalysé.</value></data>
-  <data name="PluginReindexQueued" xml:space="preserve"><value>Indexation mise en file d'attente pour {0} projet(s).</value></data>
+  <data name="PluginReindexQueued" xml:space="preserve"><value>Indexation mise en file d'attente pour {0, plural, one {# projet} other {# projets}}.</value></data>
   <data name="PluginState_blocked-by-configuration" xml:space="preserve"><value>Bloqué par la configuration</value></data>
   <data name="PluginState_changed" xml:space="preserve"><value>Modifié depuis l'approbation – à réapprouver</value></data>
   <data name="PluginState_approved" xml:space="preserve"><value>Approuvé</value></data>
@@ -1266,7 +1266,7 @@
   <data name="SourcePolicyDeniedHint" xml:space="preserve"><value>le répertoire de données, ses dossiers parents et ses sous-dossiers</value></data>
   <data name="SourcePolicyRemoteHosts" xml:space="preserve"><value>Hôtes distants autorisés</value></data>
   <data name="SourcePolicyAnyHost" xml:space="preserve"><value>tout hôte</value></data>
-  <data name="SourcePolicyViolationsTitle" xml:space="preserve"><value>{0} dossier(s) enregistré(s) enfreignent la politique de sources et ne sont pas indexés</value></data>
+  <data name="SourcePolicyViolationsTitle" xml:space="preserve"><value>{0, plural, one {# dossier enregistré enfreint la politique de sources et n'est pas indexé} other {# dossiers enregistrés enfreignent la politique de sources et ne sont pas indexés}}</value></data>
   <data name="SourcePolicyViolationsHint" xml:space="preserve"><value>Ces dossiers ont été enregistrés avant l'application de la politique actuelle (par exemple avant la mise à niveau vers la version 1.0) ou la configuration a changé. Chaque exécution d'indexation les ignore et signale une erreur. Ajoutez les racines ci-dessous à la configuration et redémarrez le serveur, ou déplacez ou supprimez les dossiers.</value></data>
   <data name="SourcePolicyReason" xml:space="preserve"><value>Raison et correction</value></data>
   <data name="SourcePolicyLastReported" xml:space="preserve"><value>Dernier signalement par l'indexation</value></data>
@@ -1437,16 +1437,16 @@
   <data name="AcknowledgeNamed" xml:space="preserve"><value>Acquitter : {0}</value></data>
   <data name="AcknowledgedBy" xml:space="preserve"><value>Acquittée par {0} · {1}</value></data>
   <data name="NotificationAcknowledged" xml:space="preserve"><value>Notification acquittée.</value></data>
-  <data name="NotificationsOpenSummary" xml:space="preserve"><value>{0} ouvertes · {1} critiques · {2} avertissements</value></data>
+  <data name="NotificationsOpenSummary" xml:space="preserve"><value>{0, plural, one {# ouverte} other {# ouvertes}} · {1, plural, one {# critique} other {# critiques}} · {2, plural, one {# avertissement} other {# avertissements}}</value></data>
   <data name="NotificationsWithCount" xml:space="preserve"><value>Notifications ({0} non acquittées)</value></data>
   <data name="NotificationsLoadFailed" xml:space="preserve"><value>Les notifications n'ont pas pu être chargées.</value></data>
   <data name="NoNotifications" xml:space="preserve"><value>Aucune notification</value></data>
   <data name="NoNotificationsHint" xml:space="preserve"><value>Les alertes de santé (échecs d'indexation, index obsolètes, ressources, erreurs d'API) apparaissent ici.</value></data>
   <data name="ShowResolved" xml:space="preserve"><value>Afficher les résolues</value></data>
   <data name="SystemAlert" xml:space="preserve"><value>Système</value></data>
-  <data name="OccurrencesCount" xml:space="preserve"><value>{0} occurrences</value></data>
+  <data name="OccurrencesCount" xml:space="preserve"><value>{0, plural, one {# occurrence} other {# occurrences}}</value></data>
   <data name="NotificationTransient" xml:space="preserve"><value>non enregistrée (base de données inaccessible)</value></data>
-  <data name="NewAlertsAnnouncement" xml:space="preserve"><value>{0} nouvelle(s) alerte(s) : {1}</value></data>
+  <data name="NewAlertsAnnouncement" xml:space="preserve"><value>{0, plural, one {# nouvelle alerte} other {# nouvelles alertes}} : {1}</value></data>
   <data name="NotifyIndexingFailed" xml:space="preserve"><value>Échec de l'indexation de {0}</value></data>
   <data name="NotifyIndexingFileErrors" xml:space="preserve"><value>Échec de l'indexation de fichiers de {0}</value></data>
   <data name="NotifyIndexStale" xml:space="preserve"><value>L'index de {0} est obsolète</value></data>
@@ -1469,7 +1469,7 @@
   <data name="HostCpu" xml:space="preserve"><value>CPU de l'hôte</value></data>
   <data name="ProcessCpu" xml:space="preserve"><value>CPU de ContextIndex</value></data>
   <data name="ProcessCpuHint" xml:space="preserve"><value>Part de l'ensemble des processeurs logiques</value></data>
-  <data name="CoresSummary" xml:space="preserve"><value>{0} cœurs physiques · {1} cœurs logiques</value></data>
+  <data name="CoresSummary" xml:space="preserve"><value>{0, plural, one {# cœur physique} other {# cœurs physiques}} · {1, plural, one {# cœur logique} other {# cœurs logiques}}</value></data>
   <data name="HostMemory" xml:space="preserve"><value>Mémoire de l'hôte</value></data>
   <data name="HostMemoryUsed" xml:space="preserve"><value>Mémoire de l'hôte utilisée</value></data>
   <data name="ProcessMemory" xml:space="preserve"><value>Mémoire de ContextIndex</value></data>
@@ -1519,14 +1519,14 @@
   <data name="ContainerLimits" xml:space="preserve"><value>Limites du conteneur</value></data>
   <data name="CgroupVersion" xml:space="preserve"><value>Version de cgroup</value></data>
   <data name="CpuLimit" xml:space="preserve"><value>Limite CPU</value></data>
-  <data name="CoresCount" xml:space="preserve"><value>{0} cœurs</value></data>
+  <data name="CoresCount" xml:space="preserve"><value>{0, plural, one {# cœur} other {# cœurs}}</value></data>
   <data name="MemoryLimit" xml:space="preserve"><value>Limite de mémoire</value></data>
   <data name="ProcessAndWorkers" xml:space="preserve"><value>Processus et workers</value></data>
   <data name="StartedAt" xml:space="preserve"><value>démarré le {0}</value></data>
   <data name="ProcessId" xml:space="preserve"><value>ID de processus</value></data>
   <data name="Threads" xml:space="preserve"><value>Threads</value></data>
   <data name="ThreadPool" xml:space="preserve"><value>Pool de threads</value></data>
-  <data name="ThreadPoolSummary" xml:space="preserve"><value>{0} threads · {1} éléments de travail en file d'attente</value></data>
+  <data name="ThreadPoolSummary" xml:space="preserve"><value>{0, plural, one {# thread} other {# threads}} · {1, plural, one {# élément de travail en file d'attente} other {# éléments de travail en file d'attente}}</value></data>
   <data name="GarbageCollections" xml:space="preserve"><value>Collectes de mémoire (GC)</value></data>
   <data name="GcCollections" xml:space="preserve"><value>gén. 0 : {0} · gén. 2 : {1}</value></data>
   <data name="HighCpuTitle" xml:space="preserve"><value>Utilisation CPU élevée</value></data>
@@ -1541,12 +1541,12 @@
   <data name="OperationsLoadFailed" xml:space="preserve"><value>Le tableau de bord d'exploitation n'a pas pu être chargé.</value></data>
   <data name="DashboardMeta" xml:space="preserve"><value>Version {0} · mode {1} · en service depuis {2} · mis à jour à {3}</value></data>
   <data name="ProjectsHealthHint" xml:space="preserve"><value>{0} indexés · {1} obsolètes · {2} en échec</value></data>
-  <data name="KnowledgeHint" xml:space="preserve"><value>{0} entités · {1} relations</value></data>
+  <data name="KnowledgeHint" xml:space="preserve"><value>{0, plural, one {# entité} other {# entités}} · {1, plural, one {# relation} other {# relations}}</value></data>
   <data name="IndexHealth" xml:space="preserve"><value>Santé des index (24 h)</value></data>
   <data name="FailedRunsShort" xml:space="preserve"><value>{0} en échec</value></data>
-  <data name="IndexHealthHint" xml:space="preserve"><value>{0} exécutions · {1} erreurs de fichiers · {2} embeddings en attente</value></data>
+  <data name="IndexHealthHint" xml:space="preserve"><value>{0, plural, one {# exécution} other {# exécutions}} · {1, plural, one {# erreur de fichier} other {# erreurs de fichiers}} · {2, plural, one {# embedding en attente} other {# embeddings en attente}}</value></data>
   <data name="McpActivity" xml:space="preserve"><value>Appels MCP (1 h)</value></data>
-  <data name="McpActivityHint" xml:space="preserve"><value>{0} en 24 h · {1} clients HTTP · {2} sessions stdio actives</value></data>
+  <data name="McpActivityHint" xml:space="preserve"><value>{0} en 24 h · {1, plural, one {# client HTTP} other {# clients HTTP}} · {2, plural, one {# session stdio active} other {# sessions stdio actives}}</value></data>
   <data name="ApiActivity" xml:space="preserve"><value>Requêtes API (1 h)</value></data>
   <data name="ApiActivityHint" xml:space="preserve"><value>{0} en 24 h · taux d'erreur {1}</value></data>
   <data name="CpuRam" xml:space="preserve"><value>CPU · RAM</value></data>
@@ -1564,7 +1564,7 @@
   <data name="ModelsSize" xml:space="preserve"><value>Modèles</value></data>
   <data name="DataVolumeFree" xml:space="preserve"><value>Espace libre sur le volume de données</value></data>
   <data name="ContentSize" xml:space="preserve"><value>Taille du contenu</value></data>
-  <data name="ChunksEmbeddedOf" xml:space="preserve"><value>{0} sur {1} fragments vectorisés</value></data>
+  <data name="ChunksEmbeddedOf" xml:space="preserve"><value>{0} sur {1, plural, one {# fragment vectorisé} other {# fragments vectorisés}}</value></data>
   <data name="ResourceStatusDetail" xml:space="preserve"><value>Ressources : {0}</value></data>
   <data name="ResourceStatusOk" xml:space="preserve"><value>dans les seuils</value></data>
   <data name="ResourceStatusWarning" xml:space="preserve"><value>seuil dépassé</value></data>
@@ -1577,7 +1577,7 @@
   <data name="OpenAlerts" xml:space="preserve"><value>Alertes ouvertes</value></data>
   <data name="NoneOpen" xml:space="preserve"><value>Aucune ouverte</value></data>
   <data name="OpenAlertsCount" xml:space="preserve"><value>{0} ouvertes</value></data>
-  <data name="AlertsBySeverity" xml:space="preserve"><value>{0} critiques · {1} avertissements</value></data>
+  <data name="AlertsBySeverity" xml:space="preserve"><value>{0, plural, one {# critique} other {# critiques}} · {1, plural, one {# avertissement} other {# avertissements}}</value></data>
   <data name="RunFilters" xml:space="preserve"><value>Filtres des exécutions</value></data>
   <data name="AllStatuses" xml:space="preserve"><value>Tous les statuts</value></data>
   <data name="AllTriggers" xml:space="preserve"><value>Tous les déclencheurs</value></data>
@@ -1588,7 +1588,7 @@
   <data name="ToDate" xml:space="preserve"><value>Au</value></data>
   <data name="FileContains" xml:space="preserve"><value>Le chemin du fichier contient</value></data>
   <data name="FileContainsPlaceholder" xml:space="preserve"><value>p. ex. orders.sql</value></data>
-  <data name="RunsShownOfTotal" xml:space="preserve"><value>{0} sur {1} exécutions correspondantes affichées (les plus récentes en premier).</value></data>
+  <data name="RunsShownOfTotal" xml:space="preserve"><value>{0} sur {1, plural, one {# exécution correspondante affichée} other {# exécutions correspondantes affichées}} (les plus récentes en premier).</value></data>
   <data name="RunLog" xml:space="preserve"><value>Journal</value></data>
   <data name="OpenRunLogOf" xml:space="preserve"><value>Ouvrir le journal d'exécution de {0} ({1})</value></data>
   <data name="IndexingRun" xml:space="preserve"><value>Exécution d'indexation</value></data>
@@ -1602,12 +1602,12 @@
   <data name="RetryFailedFiles" xml:space="preserve"><value>Réessayer les fichiers en échec</value></data>
   <data name="RetryFailedConfirm" xml:space="preserve"><value>Mettre en file d'attente une exécution incrémentielle pour ce projet ? Les fichiers qui n'ont pas pu être lus ou enregistrés ({0} en échec lors de cette exécution) sont retentés ; les fichiers avec des erreurs d'analyse ne sont réanalysés que s'ils changent ou lors d'une reconstruction complète.</value></data>
   <data name="RetryQueuedTitle" xml:space="preserve"><value>Nouvelle tentative en file d'attente</value></data>
-  <data name="RetryQueuedText" xml:space="preserve"><value>{0} fichier(s) qui n'ont pas pu être lus ou enregistrés sont retentés ; {1} fichier(s) présentaient des erreurs d'analyse.</value></data>
+  <data name="RetryQueuedText" xml:space="preserve"><value>{0, plural, one {# fichier qui n'a pas pu être lu ou enregistré est retenté} other {# fichiers qui n'ont pas pu être lus ou enregistrés sont retentés}} ; {1, plural, one {# fichier présentait des erreurs d'analyse} other {# fichiers présentaient des erreurs d'analyse}}.</value></data>
   <data name="RetryAnalyzerErrorsHint" xml:space="preserve"><value>Les fichiers avec des erreurs d'analyse ont été enregistrés et seront réanalysés s'ils changent ou lors d'une reconstruction complète.</value></data>
   <data name="OpenQueuedRun" xml:space="preserve"><value>Ouvrir l'exécution en file d'attente</value></data>
   <data name="RunError" xml:space="preserve"><value>Erreur d'exécution</value></data>
   <data name="QueueWait" xml:space="preserve"><value>Attente en file {0}</value></data>
-  <data name="FailedFilesDistinct" xml:space="preserve"><value>{0} fichiers distincts avec des erreurs</value></data>
+  <data name="FailedFilesDistinct" xml:space="preserve"><value>{0, plural, one {# fichier distinct avec des erreurs} other {# fichiers distincts avec des erreurs}}</value></data>
   <data name="Throughput" xml:space="preserve"><value>Débit</value></data>
   <data name="FilesPerSecondValue" xml:space="preserve"><value>{0} fichiers/s</value></data>
   <data name="EmbeddingsPerSecondValue" xml:space="preserve"><value>{0} embeddings/s</value></data>
@@ -1640,7 +1640,7 @@
   <data name="NewestFirst" xml:space="preserve"><value>Les plus récentes en premier</value></data>
   <data name="LogPathsRedacted" xml:space="preserve"><value>Les chemins du serveur sont masqués, car vous ne pouvez pas gérer ce projet.</value></data>
   <data name="NoLogEntries" xml:space="preserve"><value>Aucune entrée de journal ne correspond aux filtres.</value></data>
-  <data name="LogEntriesTotal" xml:space="preserve"><value>{0} entrées</value></data>
+  <data name="LogEntriesTotal" xml:space="preserve"><value>{0, plural, one {# entrée} other {# entrées}}</value></data>
   <data name="LogPages" xml:space="preserve"><value>Pages du journal</value></data>
   <data name="LogLevel_Debug" xml:space="preserve"><value>Débogage</value></data>
   <data name="LogLevel_Information" xml:space="preserve"><value>Information</value></data>
@@ -1654,9 +1654,9 @@
   <data name="IndexStaleText" xml:space="preserve"><value>La dernière exécution d'indexation réussie a eu lieu {0}.</value></data>
   <data name="FilesRegisteredHint" xml:space="preserve"><value>{0} trouvés lors de la dernière analyse · {1} non pris en charge · {2} en échec</value></data>
   <data name="DocsCodeFiles" xml:space="preserve"><value>Fichiers de documentation / de code</value></data>
-  <data name="OtherFilesCount" xml:space="preserve"><value>{0} autres fichiers</value></data>
-  <data name="ChunksSectionsHint" xml:space="preserve"><value>{0} fragments · {1} sections</value></data>
-  <data name="RelationsUnresolvedHint" xml:space="preserve"><value>{0} relations · {1} non résolues</value></data>
+  <data name="OtherFilesCount" xml:space="preserve"><value>{0, plural, one {# autre fichier} other {# autres fichiers}}</value></data>
+  <data name="ChunksSectionsHint" xml:space="preserve"><value>{0, plural, one {# fragment} other {# fragments}} · {1, plural, one {# section} other {# sections}}</value></data>
+  <data name="RelationsUnresolvedHint" xml:space="preserve"><value>{0, plural, one {# relation} other {# relations}} · {1, plural, one {# non résolue} other {# non résolues}}</value></data>
   <data name="LastRunStatusHint" xml:space="preserve"><value>dernière exécution : {0} · {1} en file d'attente</value></data>
   <data name="IndexingStatistics" xml:space="preserve"><value>Indexation</value></data>
   <data name="DurationsThroughput" xml:space="preserve"><value>Durées et débit</value></data>
@@ -1677,7 +1677,7 @@
   <data name="PendingEmbeddings" xml:space="preserve"><value>Embeddings en attente</value></data>
   <data name="ContentByKind" xml:space="preserve"><value>Contenu par type</value></data>
   <data name="RunHistoryChart" xml:space="preserve"><value>Durées des exécutions</value></data>
-  <data name="RunHistoryChartHint" xml:space="preserve"><value>Durée des {0} dernières exécutions ; attente en file empilée au-dessus, reconstructions complètes mises en évidence.</value></data>
+  <data name="RunHistoryChartHint" xml:space="preserve"><value>Durée {0, plural, one {de la # dernière exécution} other {des # dernières exécutions}} ; attente en file empilée au-dessus, reconstructions complètes mises en évidence.</value></data>
   <data name="DurationSeconds" xml:space="preserve"><value>Durée (s)</value></data>
   <data name="QueueWaitSeconds" xml:space="preserve"><value>Attente en file (s)</value></data>
   <data name="KnowledgeQuality" xml:space="preserve"><value>Qualité des connaissances</value></data>
@@ -1685,12 +1685,12 @@
   <data name="QualityScore" xml:space="preserve"><value>Score de qualité</value></data>
   <data name="QualityScoreHint" xml:space="preserve"><value>0–100 : relations résolues, entités documentées, hiérarchie sans problème (indicateur approximatif).</value></data>
   <data name="UnresolvedRelations" xml:space="preserve"><value>Relations non résolues</value></data>
-  <data name="AmbiguousOfTotal" xml:space="preserve"><value>{0} ambiguës · {1} relations au total</value></data>
+  <data name="AmbiguousOfTotal" xml:space="preserve"><value>{0, plural, one {# ambiguë} other {# ambiguës}} · {1, plural, one {# relation au total} other {# relations au total}}</value></data>
   <data name="BrokenReferences" xml:space="preserve"><value>Références de documents rompues</value></data>
-  <data name="HierarchyIssuesHint" xml:space="preserve"><value>{0} parents manquants · {1} parents ambigus · {2} numéros en double</value></data>
+  <data name="HierarchyIssuesHint" xml:space="preserve"><value>{0, plural, one {# parent manquant} other {# parents manquants}} · {1, plural, one {# parent ambigu} other {# parents ambigus}} · {2, plural, one {# numéro en double} other {# numéros en double}}</value></data>
   <data name="DuplicateEntityNames" xml:space="preserve"><value>Noms d'entités en double</value></data>
   <data name="UndocumentedEntities" xml:space="preserve"><value>Entités non documentées</value></data>
-  <data name="OfEntities" xml:space="preserve"><value>sur {0} entités</value></data>
+  <data name="OfEntities" xml:space="preserve"><value>sur {0, plural, one {# entité} other {# entités}}</value></data>
   <data name="QualityNote" xml:space="preserve"><value>Non documentée signifie qu'aucune relation de documentation (décrit, mentionne, renvoie à, référence) ne se résout vers l'entité. Par construction, chaque entité comporte une citation de sa source.</value></data>
   <data name="TopUnresolvedTargets" xml:space="preserve"><value>Cibles non résolues les plus fréquentes</value></data>
   <data name="UndocumentedByKind" xml:space="preserve"><value>Non documentées par type</value></data>
@@ -1704,7 +1704,7 @@
   <data name="PayloadSizes" xml:space="preserve"><value>Taille moyenne des réponses</value></data>
   <data name="PayloadTotals" xml:space="preserve"><value>requêtes {0} · réponses {1} au total</value></data>
   <data name="RejectedRequests" xml:space="preserve"><value>Rejetées (429, 401/403)</value></data>
-  <data name="RejectedSplit" xml:space="preserve"><value>{0} limitées en débit · {1} échecs d'authentification/autorisation</value></data>
+  <data name="RejectedSplit" xml:space="preserve"><value>{0, plural, one {# limitée en débit} other {# limitées en débit}} · {1, plural, one {# échec d'authentification/autorisation} other {# échecs d'authentification/autorisation}}</value></data>
   <data name="TimeoutsCancellations" xml:space="preserve"><value>Délais dépassés / annulations</value></data>
   <data name="TimeoutRateValue" xml:space="preserve"><value>Taux de dépassement de délai {0}</value></data>
   <data name="DistinctCallers" xml:space="preserve"><value>Appelants distincts</value></data>
@@ -1762,7 +1762,7 @@
   <data name="ActiveHttpClients" xml:space="preserve"><value>Clients HTTP actifs</value></data>
   <data name="ActiveLastFiveMinutes" xml:space="preserve"><value>avec des appels au cours des 5 dernières minutes</value></data>
   <data name="McpEndpointRequests" xml:space="preserve"><value>Requêtes au point de terminaison MCP</value></data>
-  <data name="EndpointRejections" xml:space="preserve"><value>{0} échecs d'authentification · {1} limitées en débit</value></data>
+  <data name="EndpointRejections" xml:space="preserve"><value>{0, plural, one {# échec d'authentification} other {# échecs d'authentification}} · {1, plural, one {# limitée en débit} other {# limitées en débit}}</value></data>
   <data name="McpEndpointLatency" xml:space="preserve"><value>P95 du point de terminaison MCP</value></data>
   <data name="ByTransport" xml:space="preserve"><value>Par transport</value></data>
   <data name="ByAuthenticatedClient" xml:space="preserve"><value>Par client authentifié</value></data>
@@ -1795,7 +1795,7 @@
   <data name="HitAt10" xml:space="preserve"><value>Hit@10</value></data>
   <data name="MeanReciprocalRank" xml:space="preserve"><value>Rang réciproque moyen</value></data>
   <data name="AverageLatency" xml:space="preserve"><value>Latence moyenne</value></data>
-  <data name="EvaluatedOf" xml:space="preserve"><value>{0} requêtes évaluées sur {1}</value></data>
+  <data name="EvaluatedOf" xml:space="preserve"><value>{0, plural, one {# requête évaluée} other {# requêtes évaluées}} sur {1}</value></data>
   <data name="AddReferenceQuery" xml:space="preserve"><value>Ajouter une requête de référence</value></data>
   <data name="ExpectedPath" xml:space="preserve"><value>Chemin du document attendu</value></data>
   <data name="ReferenceQueryRequired" xml:space="preserve"><value>Saisissez la requête.</value></data>
@@ -1826,7 +1826,7 @@
   <data name="EmbeddingsPerSecond" xml:space="preserve"><value>Embeddings/s</value></data>
   <data name="QueryLatency" xml:space="preserve"><value>Latence des requêtes</value></data>
   <data name="AverageP95" xml:space="preserve"><value>moy. {0} · P95 {1}</value></data>
-  <data name="QueriesCount" xml:space="preserve"><value>{0} requêtes</value></data>
+  <data name="QueriesCount" xml:space="preserve"><value>{0, plural, one {# requête} other {# requêtes}}</value></data>
   <data name="ModelFiles" xml:space="preserve"><value>Fichiers du modèle</value></data>
   <data name="UsedByProjects" xml:space="preserve"><value>Projets : {0}</value></data>
   <data name="NoProjectsUseProfile" xml:space="preserve"><value>Aucun projet n'utilise ce profil.</value></data>
@@ -1872,7 +1872,7 @@
   <data name="RunRetentionNow" xml:space="preserve"><value>Appliquer la rétention maintenant</value></data>
   <data name="RunRetentionConfirm" xml:space="preserve"><value>Supprimer maintenant les données de supervision plus anciennes que les durées de rétention ? Cette action est irréversible.</value></data>
   <data name="RetentionDone" xml:space="preserve"><value>Rétention appliquée.</value></data>
-  <data name="RetentionResult" xml:space="preserve"><value>{0} intervalles d'une minute, {1} intervalles horaires, {2} notifications et {3} exécutions d'indexation supprimés ; {4} textes de requêtes effacés.</value></data>
+  <data name="RetentionResult" xml:space="preserve"><value>{0, plural, one {# intervalle d'une minute} other {# intervalles d'une minute}}, {1, plural, one {# intervalle horaire} other {# intervalles horaires}}, {2, plural, one {# notification} other {# notifications}} et {3, plural, one {# exécution d'indexation} other {# exécutions d'indexation}} supprimés ; {4, plural, one {# texte de requête effacé} other {# textes de requêtes effacés}}.</value></data>
   <data name="EvaluateAlertsNow" xml:space="preserve"><value>Évaluer les alertes maintenant</value></data>
   <data name="AlertsEvaluated" xml:space="preserve"><value>Alertes évaluées.</value></data>
   <data name="AlertsDisabledByConfiguration" xml:space="preserve"><value>Les alertes sont désactivées par la configuration.</value></data>
@@ -1880,7 +1880,7 @@
   <data name="DiagnosticsPackageHint" xml:space="preserve"><value>Le paquet de diagnostic (ZIP) contient les versions, fournisseurs, état de santé, ressources, paramètres et erreurs récentes nettoyées – aucun secret, jeton, chaîne de connexion, contenu de document, texte de requête ni chemin serveur. Les téléchargements sont audités.</value></data>
   <data name="Budgets" xml:space="preserve"><value>Budgets d'utilisation et de ressources</value></data>
   <data name="BudgetsHint" xml:space="preserve"><value>Limites en vigueur (lecture seule).</value></data>
-  <data name="BudgetsSummary" xml:space="preserve"><value>mode {0} · {1} pauses de limitation de l'indexation · CPU du processus {2} · plage de travail {3}</value></data>
+  <data name="BudgetsSummary" xml:space="preserve"><value>mode {0} · {1, plural, one {# pause de limitation de l'indexation} other {# pauses de limitation de l'indexation}} · CPU du processus {2} · plage de travail {3}</value></data>
   <data name="Budget" xml:space="preserve"><value>Budget</value></data>
   <data name="ConfiguredBy" xml:space="preserve"><value>Configuré par</value></data>
   <data name="BudgetCategoryIndexing" xml:space="preserve"><value>Indexation</value></data>
@@ -1935,19 +1935,19 @@
   <data name="ModelAlternatives" xml:space="preserve"><value>Alternatives : des serveurs d'embedding tels qu'Ollama, LM Studio, llama.cpp ou vLLM (API compatible OpenAI) peuvent être utilisés avec un nouveau profil – utile pour les serveurs GPU ou les modèles absents du catalogue.</value></data>
   <data name="EmbeddingProgress" xml:space="preserve"><value>Progression des embeddings</value></data>
   <data name="EmbeddingProgressNamed" xml:space="preserve"><value>Progression des embeddings de {0}</value></data>
-  <data name="ProfileEmbedded" xml:space="preserve"><value>{0} / {1} fragments vectorisés · {2} projet(s)</value></data>
+  <data name="ProfileEmbedded" xml:space="preserve"><value>{0} / {1, plural, one {# fragment vectorisé} other {# fragments vectorisés}} · {2, plural, one {# projet} other {# projets}}</value></data>
   <data name="ProfilePendingEstimate" xml:space="preserve"><value>{0} en attente · ≈ {1}</value></data>
   <data name="ReembedProfile" xml:space="preserve"><value>Recalculer les embeddings</value></data>
   <data name="ReembedProfileNamed" xml:space="preserve"><value>Recalculer maintenant les embeddings des projets de {0}</value></data>
-  <data name="ReembedQueued" xml:space="preserve"><value>{0} exécution(s) d'indexation mise(s) en file d'attente.</value></data>
+  <data name="ReembedQueued" xml:space="preserve"><value>{0, plural, one {# exécution d'indexation mise en file d'attente.} other {# exécutions d'indexation mises en file d'attente.}}</value></data>
   <data name="UseModelTitle" xml:space="preserve"><value>Utiliser {0}</value></data>
   <data name="UseModelProfileNote" xml:space="preserve"><value>Crée ou met à jour le profil d'embedding "{0}" avec les paramètres du modèle (prompts de tâche, pooling, longueur d'entrée). Les projets l'utilisent lorsqu'il est le profil par défaut ou lorsqu'il est sélectionné sur la page du projet.</value></data>
   <data name="UseModelDimensions" xml:space="preserve"><value>Taille des vecteurs</value></data>
   <data name="UseModelDimensionsHint" xml:space="preserve"><value>Des vecteurs plus petits nécessitent moins de stockage et accélèrent la recherche, avec une qualité légèrement inférieure ; chaque taille constitue un espace vectoriel distinct.</value></data>
   <data name="UseModelSetDefault" xml:space="preserve"><value>En faire la valeur par défaut du système (tous les projets sans profil propre)</value></data>
   <data name="UseModelNoProjects" xml:space="preserve"><value>Aucun projet n'utilise encore ce profil. Définissez-le par défaut ou sélectionnez-le sur la page d'un projet.</value></data>
-  <data name="UseModelAffected" xml:space="preserve"><value>{0} projet(s) utiliseront ce modèle : {1}</value></data>
-  <data name="UseModelReembedEstimate" xml:space="preserve"><value>{0} fragments nécessitent de nouveaux vecteurs – durée estimée ≈ {1} sur cette machine (estimation approximative à partir des vitesses de référence mesurées).</value></data>
+  <data name="UseModelAffected" xml:space="preserve"><value>{0, plural, one {# projet utilisera} other {# projets utiliseront}} ce modèle : {1}</value></data>
+  <data name="UseModelReembedEstimate" xml:space="preserve"><value>{0, plural, one {# fragment nécessite} other {# fragments nécessitent}} de nouveaux vecteurs – durée estimée ≈ {1} sur cette machine (estimation approximative à partir des vitesses de référence mesurées).</value></data>
   <data name="UseModelUpToDate" xml:space="preserve"><value>Tous les fragments ont déjà des vecteurs de ce modèle.</value></data>
   <data name="UseModelVectorsKept" xml:space="preserve"><value>Changer de modèle crée un nouvel espace vectoriel ; les embeddings des projets concernés doivent donc être recalculés. Les vecteurs du modèle précédent sont conservés jusqu'à ce que la maintenance quotidienne supprime les vecteurs qu'aucun profil n'utilise – revenir en arrière avant cela ne nécessite aucun recalcul. Tant que les nouveaux vecteurs n'existent pas, la recherche sémantique de ces projets ne trouve que les fragments déjà recalculés ; la recherche par mots-clés continue de fonctionner.</value></data>
   <data name="ReembedNow" xml:space="preserve"><value>Recalculer maintenant (mettre en file d'attente des exécutions d'indexation pour les projets concernés)</value></data>
@@ -1961,7 +1961,7 @@
   <data name="LicenseAcceptAndDownload" xml:space="preserve"><value>Accepter et télécharger</value></data>
   <data name="AutoIndexAfterModelDownload" xml:space="preserve"><value>Indexer automatiquement après le téléchargement d'un modèle</value></data>
   <data name="AutoIndexAfterModelDownloadHint" xml:space="preserve"><value>Met en file d'attente des exécutions d'indexation pour les projets qui utilisent le modèle téléchargé et ont encore des fragments sans vecteurs (sauf pour les projets en mode manuel).</value></data>
-  <data name="ProjectProfileConsequence" xml:space="preserve"><value>Passer à {0} nécessite de nouveaux vecteurs pour {1} fragments de ce projet (≈ {2} sur cette machine). Les anciens vecteurs sont conservés jusqu'à ce que la maintenance supprime ceux qui ne sont plus utilisés ; d'ici là, la recherche sémantique de ce projet ne trouve que les fragments déjà recalculés.</value></data>
+  <data name="ProjectProfileConsequence" xml:space="preserve"><value>Passer à {0} nécessite de nouveaux vecteurs pour {1, plural, one {# fragment} other {# fragments}} de ce projet (≈ {2} sur cette machine). Les anciens vecteurs sont conservés jusqu'à ce que la maintenance supprime ceux qui ne sont plus utilisés ; d'ici là, la recherche sémantique de ce projet ne trouve que les fragments déjà recalculés.</value></data>
   <data name="ProjectProfileNoReembed" xml:space="preserve"><value>Tous les fragments de ce projet ont déjà des vecteurs de {0} ; le changement ne nécessite aucun recalcul.</value></data>
   <data name="ProjectProfileAutoReembed" xml:space="preserve"><value>L'enregistrement met en file d'attente une exécution d'indexation qui les calcule.</value></data>
   <data name="ProjectProfileManualReembed" xml:space="preserve"><value>Le projet est indexé manuellement : lancez une exécution d'indexation après l'enregistrement.</value></data>
@@ -2057,7 +2057,7 @@
   <data name="NotConfigured" xml:space="preserve"><value>Non configuré</value></data>
   <data name="OneProfilePerConnector" xml:space="preserve"><value>ContextIndex conserve exactement une connexion par type de base de données. Modifiez-la ou remplacez-la ici ; une seconde connexion PostgreSQL ne peut pas être créée.</value></data>
   <data name="OtherDatabasesOfProject" xml:space="preserve"><value>Bases de données précédentes de ce projet</value></data>
-  <data name="PartialResultsTitle" xml:space="preserve"><value>{0} projets sur {1} n'ont pas pu être interrogés – les résultats sont incomplets</value></data>
+  <data name="PartialResultsTitle" xml:space="preserve"><value>{0, plural, one {# projet sur {1} n'a pas pu être interrogé} other {# projets sur {1} n'ont pas pu être interrogés}} – les résultats sont incomplets</value></data>
   <data name="PasswordKeepHint" xml:space="preserve"><value>Laissez vide pour conserver le mot de passe enregistré. Les mots de passe enregistrés ne sont plus jamais affichés.</value></data>
   <data name="PasswordRequiredHint" xml:space="preserve"><value>Stocké chiffré ; n'est plus jamais affiché.</value></data>
   <data name="PasswordStoredPlaceholder" xml:space="preserve"><value>•••••• (enregistré)</value></data>
@@ -2095,7 +2095,7 @@
   <data name="SearchInCurrent" xml:space="preserve"><value>Projet actuel ({0})</value></data>
   <data name="SearchInCurrentNone" xml:space="preserve"><value>Projet actuel</value></data>
   <data name="SearchInSelected" xml:space="preserve"><value>Projets sélectionnés</value></data>
-  <data name="SharedCopyKept" xml:space="preserve"><value>{0} documents de ce projet se trouvent encore dans la base de données partagée (conservés après le déplacement).</value></data>
+  <data name="SharedCopyKept" xml:space="preserve"><value>{0, plural, one {# document de ce projet se trouve encore dans la base de données partagée (conservé après le déplacement).} other {# documents de ce projet se trouvent encore dans la base de données partagée (conservés après le déplacement).}}</value></data>
   <data name="SharedDatabaseSizeNote" xml:space="preserve"><value>ensemble de la base de données partagée</value></data>
   <data name="SharedStorageDisabledHint" xml:space="preserve"><value>La base de données partagée n'est disponible pour les nouveaux projets qu'en mode de compatibilité (ContextIndex:Storage:AllowSharedStorage).</value></data>
   <data name="SharedStorageHint" xml:space="preserve"><value>Ce projet utilise encore la base de données partagée de l'installation. Déplacez-le vers sa propre base de données avec Changer de base de données.</value></data>
@@ -2387,7 +2387,7 @@
   <data name="GxIncludeStructure" xml:space="preserve"><value>Inclure la structure</value></data>
   <data name="GxIncludeStructureHint" xml:space="preserve"><value>Suivre également l'imbrication : table → colonnes, classe → membres.</value></data>
   <data name="GxShowGraph" xml:space="preserve"><value>Afficher le graphe</value></data>
-  <data name="GxResetExpansions" xml:space="preserve"><value>Réinitialiser {0} développement(s)</value></data>
+  <data name="GxResetExpansions" xml:space="preserve"><value>Réinitialiser {0, plural, one {# développement} other {# développements}}</value></data>
   <data name="GxOutgoing" xml:space="preserve"><value>Sortantes</value></data>
   <data name="GxIncoming" xml:space="preserve"><value>Entrantes</value></data>
   <data name="GxErrorHint" xml:space="preserve"><value>Vérifiez le projet, le fichier ou l'entité, puis réessayez.</value></data>
@@ -2396,18 +2396,18 @@
   <data name="GxLoadCancelled" xml:space="preserve"><value>Le chargement du graphe a été annulé.</value></data>
   <data name="GxTooManyExpansions" xml:space="preserve"><value>Au maximum {0} nœuds peuvent être développés. Réinitialisez les développements ou centrez la vue sur un nœud.</value></data>
   <data name="GxFootnote" xml:space="preserve"><value>Calculé en {0} ms à partir de {1} relations.</value></data>
-  <data name="GxTruncatedNodes" xml:space="preserve"><value>{0} nœud(s) ont été omis en raison de la limite de {1} nœuds. Développez moins de nœuds, filtrez ou augmentez la limite.</value></data>
-  <data name="GxTruncatedEdges" xml:space="preserve"><value>{0} relation(s) ont été omises (limite de {1} arêtes ou nœuds omis).</value></data>
+  <data name="GxTruncatedNodes" xml:space="preserve"><value>{0, plural, one {# nœud a été omis} other {# nœuds ont été omis}} en raison de la limite de {1} nœuds. Développez moins de nœuds, filtrez ou augmentez la limite.</value></data>
+  <data name="GxTruncatedEdges" xml:space="preserve"><value>{0, plural, one {# relation a été omise} other {# relations ont été omises}} (limite de {1} arêtes ou nœuds omis).</value></data>
   <data name="GxScanLimit" xml:space="preserve"><value>Une limite d'analyse côté serveur a été atteinte pour ce projet volumineux ; ouvrez un dossier ou centrez la vue sur un fichier pour en voir davantage.</value></data>
   <data name="GxDepthLimit" xml:space="preserve"><value>La limite de profondeur a été atteinte ; des relations plus éloignées peuvent exister.</value></data>
-  <data name="GxUnresolved" xml:space="preserve"><value>{0} référence(s) n'ont pas pu être résolues en entité indexée et ne sont pas affichées.</value></data>
-  <data name="GxExcludedInferred" xml:space="preserve"><value>{0} relation(s) déduite(s) (potentielle(s)) sont exclues ; choisissez Déduite comme certitude minimale pour les examiner.</value></data>
-  <data name="GxFiltered" xml:space="preserve"><value>{0} nœud(s) sont masqués par le filtre de type.</value></data>
-  <data name="GxCycles" xml:space="preserve"><value>{0} cycle(s) de dépendances détecté(s) (mis en évidence).</value></data>
+  <data name="GxUnresolved" xml:space="preserve"><value>{0, plural, one {# référence n'a pas pu être résolue en entité indexée et n'est pas affichée.} other {# références n'ont pas pu être résolues en entité indexée et ne sont pas affichées.}}</value></data>
+  <data name="GxExcludedInferred" xml:space="preserve"><value>{0, plural, one {# relation déduite (potentielle) est exclue ; choisissez Déduite comme certitude minimale pour l'examiner.} other {# relations déduites (potentielles) sont exclues ; choisissez Déduite comme certitude minimale pour les examiner.}}</value></data>
+  <data name="GxFiltered" xml:space="preserve"><value>{0, plural, one {# nœud est masqué} other {# nœuds sont masqués}} par le filtre de type.</value></data>
+  <data name="GxCycles" xml:space="preserve"><value>{0, plural, one {# cycle de dépendances détecté} other {# cycles de dépendances détectés}} (mis en évidence).</value></data>
   <data name="GxFindNode" xml:space="preserve"><value>Rechercher un nœud</value></data>
   <data name="GxFindPlaceholder" xml:space="preserve"><value>Nom, clé ou chemin</value></data>
   <data name="GxFind" xml:space="preserve"><value>Rechercher</value></data>
-  <data name="GxMatches" xml:space="preserve"><value>{0} correspondance(s)</value></data>
+  <data name="GxMatches" xml:space="preserve"><value>{0, plural, one {# correspondance} other {# correspondances}}</value></data>
   <data name="GxGroupBy" xml:space="preserve"><value>Regrouper par</value></data>
   <data name="GxGroupStructure" xml:space="preserve"><value>Structure (dossiers, modules)</value></data>
   <data name="GxGroupProject" xml:space="preserve"><value>Projet</value></data>
@@ -2431,8 +2431,8 @@
   <data name="GxLegendDeclared" xml:space="preserve"><value>Lien de projet configuré</value></data>
   <data name="GxLegendCycle" xml:space="preserve"><value>Dans un cycle</value></data>
   <data name="GxLegendCollapsed" xml:space="preserve"><value>Groupe réduit</value></data>
-  <data name="GxShownCounts" xml:space="preserve"><value>{0} nœuds · {1} relations affichés</value></data>
-  <data name="GxHiddenCounts" xml:space="preserve"><value>{0} nœuds · {1} relations masqués par les filtres</value></data>
+  <data name="GxShownCounts" xml:space="preserve"><value>{0, plural, one {# nœud} other {# nœuds}} · {1, plural, one {# relation} other {# relations}} affichés</value></data>
+  <data name="GxHiddenCounts" xml:space="preserve"><value>{0, plural, one {# nœud} other {# nœuds}} · {1, plural, one {# relation} other {# relations}} masqués par les filtres</value></data>
   <data name="GxMermaidTitle" xml:space="preserve"><value>Export Mermaid</value></data>
   <data name="GxMermaidHint" xml:space="preserve"><value>Organigramme reproduisant exactement ce qui est affiché (les groupes deviennent des sous-graphes). Collez-le dans du Markdown ou dans un éditeur Mermaid.</value></data>
   <data name="GxRelayout" xml:space="preserve"><value>Réorganiser</value></data>
@@ -2443,7 +2443,7 @@
   <data name="GxEvidenceEmpty" xml:space="preserve"><value>Sélectionnez un nœud ou une relation pour voir ses preuves.</value></data>
   <data name="GxRoleCertainty" xml:space="preserve"><value>Rôle : {0}</value></data>
   <data name="GxProjectFailed" xml:space="preserve"><value>Base de données indisponible</value></data>
-  <data name="GxRelationCount" xml:space="preserve"><value>{0} relation(s)</value></data>
+  <data name="GxRelationCount" xml:space="preserve"><value>{0, plural, one {# relation} other {# relations}}</value></data>
   <data name="GxDeclaredLink" xml:space="preserve"><value>Lien configuré</value></data>
   <data name="GxInCycle" xml:space="preserve"><value>Cycle</value></data>
   <data name="GxAggregated" xml:space="preserve"><value>Agrégé</value></data>
@@ -2456,7 +2456,7 @@
   <data name="GxCertaintyExplained" xml:space="preserve"><value>Preuve la plus forte : {0}. Chaque ligne ci-dessous correspond à un endroit où la relation a été trouvée.</value></data>
   <data name="GxDeclaredHint" xml:space="preserve"><value>Un administrateur a configuré ce lien de projet ; il n'est étayé par aucune preuve dans les sources.</value></data>
   <data name="GxNoEvidenceRows" xml:space="preserve"><value>Aucune ligne de preuve n'a été renvoyée pour cette relation.</value></data>
-  <data name="GxMoreEvidence" xml:space="preserve"><value>{0} autre(s) ligne(s) de preuve ne sont pas listées.</value></data>
+  <data name="GxMoreEvidence" xml:space="preserve"><value>{0, plural, one {# autre ligne de preuve n'est pas listée.} other {# autres lignes de preuve ne sont pas listées.}}</value></data>
   <data name="GxCollapseGroup" xml:space="preserve"><value>Réduire le groupe</value></data>
   <data name="GxExpandGroup" xml:space="preserve"><value>Développer le groupe</value></data>
   <data name="GxLoadMembers" xml:space="preserve"><value>Charger le contenu</value></data>
@@ -2513,15 +2513,15 @@
   <data name="ChatNewTitle" xml:space="preserve"><value>Nouvelle conversation</value></data>
   <data name="ChatNoConversations" xml:space="preserve"><value>Aucune conversation pour l'instant. Posez une question pour en démarrer une.</value></data>
   <data name="ChatUntitled" xml:space="preserve"><value>Conversation sans titre</value></data>
-  <data name="ChatMessagesCount" xml:space="preserve"><value>{0} messages</value></data>
+  <data name="ChatMessagesCount" xml:space="preserve"><value>{0, plural, one {# message} other {# messages}}</value></data>
   <data name="ChatDelete" xml:space="preserve"><value>Supprimer la conversation</value></data>
   <data name="ChatDeleteAll" xml:space="preserve"><value>Supprimer toutes les conversations</value></data>
   <data name="ChatDeleteTitle" xml:space="preserve"><value>Supprimer cette conversation ?</value></data>
   <data name="ChatDeleteMessage" xml:space="preserve"><value>'{0}' ainsi que tous ses messages, preuves et citations sont supprimés définitivement.</value></data>
   <data name="ChatDeleteAllTitle" xml:space="preserve"><value>Supprimer toutes les conversations ?</value></data>
-  <data name="ChatDeleteAllMessage" xml:space="preserve"><value>Vos {0} conversations sont toutes supprimées définitivement.</value></data>
+  <data name="ChatDeleteAllMessage" xml:space="preserve"><value>{0, plural, one {Votre # conversation est supprimée définitivement.} other {Vos # conversations sont toutes supprimées définitivement.}}</value></data>
   <data name="ChatDeleted" xml:space="preserve"><value>Supprimé.</value></data>
-  <data name="ChatRetentionNote" xml:space="preserve"><value>Les conversations sans activité depuis {0} jours sont supprimées automatiquement.</value></data>
+  <data name="ChatRetentionNote" xml:space="preserve"><value>Les conversations sans activité depuis {0, plural, one {# jour} other {# jours}} sont supprimées automatiquement.</value></data>
   <data name="ChatTitle" xml:space="preserve"><value>Titre</value></data>
   <data name="ChatRename" xml:space="preserve"><value>Renommer la conversation</value></data>
   <data name="ChatModel" xml:space="preserve"><value>Modèle</value></data>
@@ -2530,7 +2530,7 @@
   <data name="ChatScopeAll" xml:space="preserve"><value>Tous mes projets</value></data>
   <data name="ChatScopeProject" xml:space="preserve"><value>Un projet</value></data>
   <data name="ChatScopeProjects" xml:space="preserve"><value>Projets sélectionnés</value></data>
-  <data name="ChatScopeAllHint" xml:space="preserve"><value>{0} projets lisibles ; l'accès est vérifié pour chaque question.</value></data>
+  <data name="ChatScopeAllHint" xml:space="preserve"><value>{0, plural, one {# projet lisible} other {# projets lisibles}} ; l'accès est vérifié pour chaque question.</value></data>
   <data name="ChatChooseProject" xml:space="preserve"><value>Choisissez un projet</value></data>
   <data name="ChatTemperature" xml:space="preserve"><value>Température</value></data>
   <data name="ChatTemperatureHint" xml:space="preserve"><value>Une valeur plus basse donne des réponses plus factuelles et reproductibles.</value></data>
@@ -2585,7 +2585,7 @@
   <data name="ChatUnverifiedCitation" xml:space="preserve"><value>Citation non vérifiée : absente des sources récupérées</value></data>
   <data name="ChatTokens" xml:space="preserve"><value>{0} jetons de prompt / {1} jetons de réponse</value></data>
   <data name="ChatTokensPerSecond" xml:space="preserve"><value>jetons/s</value></data>
-  <data name="ChatWarningsCount" xml:space="preserve"><value>{0} remarques</value></data>
+  <data name="ChatWarningsCount" xml:space="preserve"><value>{0, plural, one {# remarque} other {# remarques}}</value></data>
   <data name="AiSubtitle" xml:space="preserve"><value>Modèles de chat locaux, téléchargements et runtime de modèles partagé. Rien n'est téléchargé ni chargé sans votre intervention.</value></data>
   <data name="AiOpenChat" xml:space="preserve"><value>Ouvrir le chat</value></data>
   <data name="AiLoadFailed" xml:space="preserve"><value>L'administration des modèles n'a pas pu être chargée.</value></data>
@@ -2605,7 +2605,7 @@
   <data name="AiNativeNotLoaded" xml:space="preserve"><value>non chargé</value></data>
   <data name="AiLastThroughput" xml:space="preserve"><value>Dernier débit</value></data>
   <data name="AiMemory" xml:space="preserve"><value>Mémoire et CPU</value></data>
-  <data name="AiMemoryValue" xml:space="preserve"><value>{0} disponibles, {1} processeurs logiques</value></data>
+  <data name="AiMemoryValue" xml:space="preserve"><value>{0} disponibles, {1, plural, one {# processeur logique} other {# processeurs logiques}}</value></data>
   <data name="AiLoadDefault" xml:space="preserve"><value>Charger le modèle par défaut</value></data>
   <data name="AiLoaded" xml:space="preserve"><value>{0} est chargé.</value></data>
   <data name="AiUnload" xml:space="preserve"><value>Décharger</value></data>
@@ -2685,7 +2685,7 @@
   <data name="AiSettingsHint" xml:space="preserve"><value>Valeurs par défaut pour toutes les conversations ; les utilisateurs peuvent modifier la température, la longueur de réponse et le budget de preuves par conversation.</value></data>
   <data name="AiHistoryTurns" xml:space="preserve"><value>Échanges précédents dans le prompt</value></data>
   <data name="AiThreads" xml:space="preserve"><value>Threads CPU</value></data>
-  <data name="AiThreadsHint" xml:space="preserve"><value>0 = automatique (environ la moitié des {0} processeurs logiques).</value></data>
+  <data name="AiThreadsHint" xml:space="preserve"><value>0 = automatique (environ la moitié {0, plural, one {du # processeur logique} other {des # processeurs logiques}}).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>Couches GPU</value></data>
   <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = CPU uniquement. Des valeurs plus élevées déchargent des couches lorsque le runtime natif dispose d'un backend GPU (Metal sur Apple Silicon).</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Générations simultanées</value></data>
@@ -2916,7 +2916,7 @@
   <data name="EmbeddingChoiceCurrent" xml:space="preserve"><value>Actuel</value></data>
   <data name="EmbeddingChoiceNewProfile" xml:space="preserve"><value>Crée un profil</value></data>
   <data name="EmbeddingChoiceFacts" xml:space="preserve"><value>{0} · {1} · {2} dimensions</value></data>
-  <data name="EmbeddingChoicePending" xml:space="preserve"><value>{0} fragments à vectoriser · ≈ {1} sur cette machine</value></data>
+  <data name="EmbeddingChoicePending" xml:space="preserve"><value>{0, plural, one {# fragment} other {# fragments}} à vectoriser · ≈ {1} sur cette machine</value></data>
   <data name="EmbeddingChoiceUpToDate" xml:space="preserve"><value>Tous les fragments ont déjà des vecteurs de ce modèle.</value></data>
   <data name="EmbeddingChoiceSpeed" xml:space="preserve"><value>≈ {0} fragments par seconde sur cette machine (calcul initial des embeddings)</value></data>
   <data name="EmbeddingChoiceDownloadHint" xml:space="preserve"><value>Téléchargez d'abord le modèle :</value></data>
@@ -2932,11 +2932,11 @@
   <data name="ProjectEmbeddingsFollowsDefault" xml:space="preserve"><value>Suivent la valeur par défaut</value></data>
   <data name="ProjectEmbeddingsChangeSelected" xml:space="preserve"><value>Modifier la sélection ({0})</value></data>
   <data name="ProjectEmbeddingsChangeAll" xml:space="preserve"><value>Modifier tous les projets</value></data>
-  <data name="ProjectEmbeddingsShown" xml:space="preserve"><value>{0} sur {1} projet(s)</value></data>
+  <data name="ProjectEmbeddingsShown" xml:space="preserve"><value>{0} sur {1, plural, one {# projet} other {# projets}}</value></data>
   <data name="ProjectEmbeddingsSelected" xml:space="preserve"><value>{0} sélectionné(s)</value></data>
   <data name="ProjectEmbeddingsClearSelection" xml:space="preserve"><value>Effacer la sélection</value></data>
   <data name="ProjectEmbeddingsTable" xml:space="preserve"><value>Modèles d'embedding des projets</value></data>
-  <data name="ProjectEmbeddingsSelectAll" xml:space="preserve"><value>Sélectionner les {0} projets affichés</value></data>
+  <data name="ProjectEmbeddingsSelectAll" xml:space="preserve"><value>{0, plural, one {Sélectionner le # projet affiché} other {Sélectionner les # projets affichés}}</value></data>
   <data name="ProjectEmbeddingsSelectProject" xml:space="preserve"><value>Sélectionner {0}</value></data>
   <data name="ProjectEmbeddingsModelColumn" xml:space="preserve"><value>Modèle d'embedding</value></data>
   <data name="ProjectEmbeddingsLastIndexing" xml:space="preserve"><value>Dernière indexation</value></data>
@@ -2950,7 +2950,7 @@
   <data name="ProjectEmbeddingsEmpty" xml:space="preserve"><value>Aucun projet pour l'instant.</value></data>
   <data name="ProjectEmbeddingsNoMatch" xml:space="preserve"><value>Aucun projet ne correspond à la recherche ou au filtre.</value></data>
   <data name="ProjectEmbeddingsDialogSingle" xml:space="preserve"><value>Changer le modèle d'embedding de {0}</value></data>
-  <data name="ProjectEmbeddingsDialogSelected" xml:space="preserve"><value>Changer le modèle d'embedding de {0} projets</value></data>
+  <data name="ProjectEmbeddingsDialogSelected" xml:space="preserve"><value>Changer le modèle d'embedding de {0, plural, one {# projet} other {# projets}}</value></data>
   <data name="ProjectEmbeddingsDialogAll" xml:space="preserve"><value>Changer le modèle d'embedding de tous les projets</value></data>
   <data name="ProjectEmbeddingsScope" xml:space="preserve"><value>Projets à modifier</value></data>
   <data name="ProjectEmbeddingsScopeAll" xml:space="preserve"><value>Tous les projets</value></data>
@@ -2959,19 +2959,19 @@
   <data name="ProjectEmbeddingsScopeKeepHint" xml:space="preserve"><value>Seuls les projets qui suivent la valeur par défaut changent ; les projets dotés d'un profil propre le conservent.</value></data>
   <data name="ProjectEmbeddingsTarget" xml:space="preserve"><value>Nouveau modèle d'embedding</value></data>
   <data name="ProjectEmbeddingsChooseModel" xml:space="preserve"><value>Choisissez un modèle pour voir quels projets changent et combien d'embeddings doivent être recalculés.</value></data>
-  <data name="ProjectEmbeddingsAffected" xml:space="preserve"><value>{0} projet(s) modifié(s) · {1} utilisant déjà ce modèle · {2} conservant leur propre profil.</value></data>
+  <data name="ProjectEmbeddingsAffected" xml:space="preserve"><value>{0, plural, one {# projet modifié} other {# projets modifiés}} · {1, plural, one {# utilisant déjà ce modèle} other {# utilisant déjà ce modèle}} · {2, plural, one {# conservant son propre profil} other {# conservant leur propre profil}}.</value></data>
   <data name="ProjectEmbeddingsNothingChanges" xml:space="preserve"><value>Rien ne change : les projets utilisent déjà ce modèle.</value></data>
-  <data name="ProjectEmbeddingsReembedEstimate" xml:space="preserve"><value>{0} fragments nécessitent de nouveaux vecteurs – durée estimée ≈ {1} sur cette machine, environ {2} de stockage vectoriel supplémentaire.</value></data>
+  <data name="ProjectEmbeddingsReembedEstimate" xml:space="preserve"><value>{0, plural, one {# fragment nécessite} other {# fragments nécessitent}} de nouveaux vecteurs – durée estimée ≈ {1} sur cette machine, environ {2} de stockage vectoriel supplémentaire.</value></data>
   <data name="ProjectEmbeddingsUpToDate" xml:space="preserve"><value>Tous les fragments de ces projets ont déjà des vecteurs de ce modèle ; aucun embedding ne doit être recalculé.</value></data>
   <data name="ProjectEmbeddingsProfileCreated" xml:space="preserve"><value>Le profil "{0}" est créé à partir du préréglage du modèle.</value></data>
   <data name="ProjectEmbeddingsApply" xml:space="preserve"><value>Changer de modèle</value></data>
   <data name="ProjectEmbeddingsConfirmTitle" xml:space="preserve"><value>Confirmer : modifier tous les projets</value></data>
-  <data name="ProjectEmbeddingsConfirmText" xml:space="preserve"><value>{0} projet(s) passent à {1}. Les embeddings de {2} fragments sont recalculés (≈ {3}). D'ici là, la recherche sémantique de ces projets est incomplète.</value></data>
-  <data name="ProjectEmbeddingsConfirmKept" xml:space="preserve"><value>{0} projet(s) dotés d'un profil propre le conservent.</value></data>
+  <data name="ProjectEmbeddingsConfirmText" xml:space="preserve"><value>{0, plural, one {# projet passe} other {# projets passent}} à {1}. Les embeddings de {2, plural, one {# fragment} other {# fragments}} sont recalculés (≈ {3}). D'ici là, la recherche sémantique de ces projets est incomplète.</value></data>
+  <data name="ProjectEmbeddingsConfirmKept" xml:space="preserve"><value>{0, plural, one {# projet doté d'un profil propre le conserve.} other {# projets dotés d'un profil propre le conservent.}}</value></data>
   <data name="ProjectEmbeddingsConfirmLabel" xml:space="preserve"><value>Saisissez {0} pour confirmer</value></data>
   <data name="ProjectEmbeddingsConfirmApply" xml:space="preserve"><value>Modifier tous les projets</value></data>
-  <data name="ProjectEmbeddingsChanged" xml:space="preserve"><value>Modèle d'embedding modifié pour {0} projet(s).</value></data>
-  <data name="EmbeddingChoicePendingNoEstimate" xml:space="preserve"><value>{0} fragments à vectoriser</value></data>
+  <data name="ProjectEmbeddingsChanged" xml:space="preserve"><value>Modèle d'embedding modifié pour {0, plural, one {# projet} other {# projets}}.</value></data>
+  <data name="EmbeddingChoicePendingNoEstimate" xml:space="preserve"><value>{0, plural, one {# fragment} other {# fragments}} à vectoriser</value></data>
   <data name="AiSetAsDefault" xml:space="preserve"><value>Définir par défaut</value></data>
   <data name="AiActivate" xml:space="preserve"><value>Activer pour le chat</value></data>
   <data name="AiDeactivate" xml:space="preserve"><value>Retirer du chat</value></data>
@@ -3066,7 +3066,7 @@
   <data name="ChatPlaceholderWeb" xml:space="preserve"><value>Posez n'importe quelle question – le web est également consulté</value></data>
   <data name="ChatPlaceholderGeneral" xml:space="preserve"><value>Posez n'importe quelle question</value></data>
   <data name="ChatRegenerate" xml:space="preserve"><value>Régénérer</value></data>
-  <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0} projets</value></data>
+  <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0, plural, one {# projet} other {# projets}}</value></data>
   <data name="ChatWebPrivacy" xml:space="preserve"><value>La recherche web est activée : votre question est envoyée à {0} ({1}). Le contenu des projets n'est jamais envoyé.</value></data>
   <data name="ChatSourcesButton" xml:space="preserve"><value>Sources ({0})</value></data>
   <data name="ChatSourcesTitle" xml:space="preserve"><value>Sources</value></data>
@@ -3158,7 +3158,7 @@
   <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>Aucune connexion PostgreSQL enregistrée</value></data>
   <data name="DbNoSavedConnection" xml:space="preserve"><value>Enregistrez le serveur une fois sous Connexions aux bases de données pour le sélectionner ici sans ressaisir le mot de passe – ou saisissez une chaîne de connexion ci-dessous.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>Créer une connexion enregistrée</value></data>
-  <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>Sur ce serveur : {0} threads de processeur sur {1}.</value></data>
+  <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>Sur ce serveur : {0, plural, one {# thread de processeur} other {# threads de processeur}} sur {1}.</value></data>
   <data name="DiskActiveWarning" xml:space="preserve"><value>Alerte de temps d'activité du disque</value></data>
   <data name="DiskFreeAllVolumes" xml:space="preserve"><value>Vérifier l'espace libre de tous les volumes</value></data>
   <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>Appliquer le seuil d'espace libre à chaque volume fixe, pas seulement à celui du répertoire de données.</value></data>
@@ -3195,7 +3195,7 @@
   <data name="MonCpuTileHint" xml:space="preserve"><value>ContextIndex : {0}</value></data>
   <data name="MonDiskTileHint" xml:space="preserve"><value>Disque le plus occupé · lecture {0} · écriture {1}</value></data>
   <data name="MonNetworkTileHint" xml:space="preserve"><value>↓ {0} · ↑ {1}</value></data>
-  <data name="MonGpuTileHint" xml:space="preserve"><value>{0} GPU, moteur le plus occupé</value></data>
+  <data name="MonGpuTileHint" xml:space="preserve"><value>{0, plural, one {# GPU} other {# GPU}}, moteur le plus occupé</value></data>
   <data name="MonSeeReason" xml:space="preserve"><value>La section ci-dessous en donne la raison</value></data>
   <data name="MonTrendLastMinute" xml:space="preserve"><value>{0} : tendance de la dernière minute</value></data>
   <data name="MonWholeComputer" xml:space="preserve"><value>Tout l'ordinateur</value></data>
@@ -3209,7 +3209,7 @@
   <data name="MonCpuShareHint" xml:space="preserve"><value>Autres programmes = tout l&apos;ordinateur moins ContextIndex. Toutes les valeurs sont des parts du temps processeur, comme les affiche le Gestionnaire des tâches (la fréquence d&apos;horloge ne compte pas).</value></data>
   <data name="MonCpuChart" xml:space="preserve"><value>Utilisation du processeur : tout l'ordinateur et ContextIndex</value></data>
   <data name="MonLogicalProcessors" xml:space="preserve"><value>Processeurs logiques</value></data>
-  <data name="MonCoresLabel" xml:space="preserve"><value>Charge de {0} processeurs logiques</value></data>
+  <data name="MonCoresLabel" xml:space="preserve"><value>Charge de {0, plural, one {# processeur logique} other {# processeurs logiques}}</value></data>
   <data name="MonCoreName" xml:space="preserve"><value>Processeur {0} : {1}</value></data>
   <data name="MonCoreNameClock" xml:space="preserve"><value>Processeur {0} : {1} à {2}</value></data>
   <data name="MonCores" xml:space="preserve"><value>Cœurs</value></data>
@@ -3327,7 +3327,7 @@
   <data name="SupportScanQr" xml:space="preserve"><value>Scannez avec votre téléphone</value></data>
   <data name="SupportQrAlt" xml:space="preserve"><value>Code QR pour {0}</value></data>
   <data name="ChatPhaseTools" xml:space="preserve"><value>Consultation des données du projet</value></data>
-  <data name="ChatPhaseReading" xml:space="preserve"><value>Lecture de {0} sources</value></data>
+  <data name="ChatPhaseReading" xml:space="preserve"><value>Lecture de {0, plural, one {# source} other {# sources}}</value></data>
   <data name="ChatPhaseThinking" xml:space="preserve"><value>Réflexion</value></data>
   <data name="ChatReasoning" xml:space="preserve"><value>Réflexion</value></data>
   <data name="ChatReasoningThinking" xml:space="preserve"><value>Réflexion…</value></data>
@@ -3392,7 +3392,7 @@
   <data name="ChatUsageFeedback" xml:space="preserve"><value>Utile / pas utile</value></data>
   <data name="ChatUsageFeedbackHint" xml:space="preserve"><value>Évaluations des réponses</value></data>
   <data name="ChatUsageTools" xml:space="preserve"><value>Appels d'outils</value></data>
-  <data name="ChatUsageWeb" xml:space="preserve"><value>{0} recherches web</value></data>
+  <data name="ChatUsageWeb" xml:space="preserve"><value>{0, plural, one {# recherche web} other {# recherches web}}</value></data>
   <data name="ChatUsageUsers" xml:space="preserve"><value>Utilisateurs actifs</value></data>
   <data name="ChatUsageEmpty" xml:space="preserve"><value>Aucune utilisation du chat sur cette période</value></data>
   <data name="ChatUsageEmptyHint" xml:space="preserve"><value>Chaque réponse du chat IA est comptée ici (jetons, durée, évaluations), sans son texte.</value></data>
@@ -3402,7 +3402,7 @@
   <data name="ChatUsageByModel" xml:space="preserve"><value>Par modèle</value></data>
   <data name="ChatUsageByUser" xml:space="preserve"><value>Par utilisateur</value></data>
   <data name="ChatUsageAllModels" xml:space="preserve"><value>Tous les modèles</value></data>
-  <data name="ChatUsagePeriod" xml:space="preserve"><value>Du {0} au {1}. Les données d'utilisation sont conservées {2} jours (conservation de l'utilisation).</value></data>
+  <data name="ChatUsagePeriod" xml:space="preserve"><value>Du {0} au {1}. Les données d'utilisation sont conservées {2, plural, one {# jour} other {# jours}} (conservation de l'utilisation).</value></data>
   <data name="AiContextWindow" xml:space="preserve"><value>Fenêtre de contexte</value></data>
   <data name="AiHfFilters" xml:space="preserve"><value>Filtres</value></data>
   <data name="AiHfSort" xml:space="preserve"><value>Trier par</value></data>
@@ -3424,7 +3424,7 @@
   <data name="AiHfMemoryAvailable" xml:space="preserve"><value>{0} de mémoire disponibles pour le serveur</value></data>
   <data name="AiHfPermissive" xml:space="preserve"><value>Licences permissives uniquement</value></data>
   <data name="AiHfPermissiveHint" xml:space="preserve"><value>Apache-2.0, MIT, BSD et licences similaires sans restriction d'usage</value></data>
-  <data name="AiHfFound" xml:space="preserve"><value>{0} résultats sur {1} correspondent aux filtres</value></data>
+  <data name="AiHfFound" xml:space="preserve"><value>{0, plural, one {# résultat sur {1} correspond} other {# résultats sur {1} correspondent}} aux filtres</value></data>
   <data name="AiHfChatBadge" xml:space="preserve"><value>Chat</value></data>
   <data name="AiHfPermissiveBadge" xml:space="preserve"><value>Permissive · {0}</value></data>
   <data name="AiHfRestrictedHint" xml:space="preserve"><value>Lisez la licence : elle peut restreindre l'usage commercial ou exiger d'accepter des conditions.</value></data>
@@ -3487,7 +3487,7 @@
   <data name="GsNoResults" xml:space="preserve"><value>Aucun résultat pour « {0} »</value></data>
   <data name="GsNoResultsHint" xml:space="preserve"><value>Vérifiez l'orthographe ou essayez avec moins de mots. La page de recherche trouve aussi des passages selon leur sens.</value></data>
   <data name="GsSearching" xml:space="preserve"><value>Recherche en cours…</value></data>
-  <data name="GsResultCount" xml:space="preserve"><value>{0} résultats</value></data>
+  <data name="GsResultCount" xml:space="preserve"><value>{0, plural, one {# résultat} other {# résultats}}</value></data>
   <data name="GsResultCountOne" xml:space="preserve"><value>1 résultat</value></data>
   <data name="GsShowAll" xml:space="preserve"><value>Tout afficher dans {0}</value></data>
   <data name="GsBackToAll" xml:space="preserve"><value>Retour à tous les résultats</value></data>
@@ -3530,7 +3530,7 @@
   <data name="ChatThinkSlower" xml:space="preserve"><value>Réfléchit d'abord – les réponses prennent plus de temps</value></data>
   <data name="AiCatalogFilters" xml:space="preserve"><value>Filtrer le catalogue</value></data>
   <data name="AiFilterCanThink" xml:space="preserve"><value>Peut réfléchir</value></data>
-  <data name="AiCatalogShown" xml:space="preserve"><value>{0} sur {1} modèles</value></data>
+  <data name="AiCatalogShown" xml:space="preserve"><value>{0} sur {1, plural, one {# modèle} other {# modèles}}</value></data>
   <data name="AiNoThinkingModels" xml:space="preserve"><value>Aucun de ces modèles ne peut réfléchir.</value></data>
   <data name="AiHfOpenSearch" xml:space="preserve"><value>Trouver un modèle sur Hugging Face</value></data>
   <data name="AiHfDownloadVariant" xml:space="preserve"><value>Télécharger {0} · {1}</value></data>
@@ -3689,7 +3689,7 @@
   <data name="AiStateFailed" xml:space="preserve"><value>Échec du chargement</value></data>
   <data name="AiStateExternal" xml:space="preserve"><value>Point de terminaison externe</value></data>
   <data name="AiStateNotLoaded" xml:space="preserve"><value>Non chargé</value></data>
-  <data name="AiBusyChats" xml:space="preserve"><value>occupé : {0} discussion(s)</value></data>
+  <data name="AiBusyChats" xml:space="preserve"><value>occupé : {0, plural, one {# discussion} other {# discussions}}</value></data>
   <data name="AiIdle" xml:space="preserve"><value>inactif</value></data>
   <data name="AiWaitingCount" xml:space="preserve"><value>{0} en attente</value></data>
   <data name="AiStateTitle" xml:space="preserve"><value>{0} : {1} sur {2} discussions parallèles en cours, {3} en attente</value></data>
@@ -3717,7 +3717,7 @@
   <data name="AiRtSystemHint" xml:space="preserve"><value>Totaux de cette machine : tous les modèles s'exécutent dans le processus ContextIndex, le CPU et le GPU ne peuvent donc pas être attribués à un seul modèle.</value></data>
   <data name="AiRtEmptyAuto" xml:space="preserve"><value>Aucun modèle n'est chargé. Un modèle se charge automatiquement pour la première question qui en a besoin.</value></data>
   <data name="AiRtEmptyManual" xml:space="preserve"><value>Aucun modèle n'est chargé. Le chargement automatique est désactivé : chargez un modèle ici ou dans le catalogue.</value></data>
-  <data name="AiRtEjectPending" xml:space="preserve"><value>Déchargé après {0} réponse(s) en cours</value></data>
+  <data name="AiRtEjectPending" xml:space="preserve"><value>Déchargé après {0, plural, one {# réponse en cours} other {# réponses en cours}}</value></data>
   <data name="AiRtReloadPending" xml:space="preserve"><value>Rechargement en attente</value></data>
   <data name="AiRtReloadPendingHint" xml:space="preserve"><value>Il a été chargé avec d'autres paramètres (contexte, GPU ou discussions parallèles) et sera rechargé dès qu'il sera inactif et de nouveau utilisé.</value></data>
   <data name="AiRtChats" xml:space="preserve"><value>Discussions</value></data>
@@ -3795,7 +3795,7 @@
   <data name="AiRtPerModel" xml:space="preserve"><value>Par modèle</value></data>
   <data name="AiRtPerModelHint" xml:space="preserve"><value>Une ligne par modèle avec le résumé de ses propres paramètres et la mémoire nécessaire avec ses discussions parallèles. Modifier ouvre les paramètres du modèle ; les valeurs vides utilisent les valeurs par défaut ci-dessus.</value></data>
   <data name="AiRtPerModelNone" xml:space="preserve"><value>Aucun modèle n'est encore installé ou activé.</value></data>
-  <data name="AiRtCost" xml:space="preserve"><value>≈ {0} avec {1} discussion(s) parallèle(s), {2} par discussion</value></data>
+  <data name="AiRtCost" xml:space="preserve"><value>≈ {0} avec {1, plural, one {# discussion parallèle} other {# discussions parallèles}}, {2} par discussion</value></data>
   <data name="AiRtParallel" xml:space="preserve"><value>Discussions parallèles</value></data>
   <data name="AiRtModelAutoLoad" xml:space="preserve"><value>Charger automatiquement</value></data>
   <data name="AiRtDefaultOn" xml:space="preserve"><value>Par défaut (activé)</value></data>
@@ -3821,7 +3821,7 @@
   <data name="AiRtEjectNowTitle" xml:space="preserve"><value>Arrêter les réponses en cours ?</value></data>
   <data name="AiRtEjectNowMessage" xml:space="preserve"><value>{0} est en train de répondre. Ses réponses en cours s'arrêtent maintenant avec un message indiquant qu'un administrateur a déchargé le modèle.</value></data>
   <data name="AiRtEjected" xml:space="preserve"><value>{0} a été déchargé.</value></data>
-  <data name="AiRtEjectWaiting" xml:space="preserve"><value>{0} sera déchargé quand ses {1} réponse(s) en cours seront terminées.</value></data>
+  <data name="AiRtEjectWaiting" xml:space="preserve"><value>{0} sera déchargé quand {1, plural, one {sa # réponse en cours sera terminée} other {ses # réponses en cours seront terminées}}.</value></data>
   <data name="AiRtReloaded" xml:space="preserve"><value>{0} a été rechargé.</value></data>
   <data name="ChatPhaseLoadingModel" xml:space="preserve"><value>Chargement du modèle …</value></data>
   <data name="Svc_ChatModelNotLoaded" xml:space="preserve"><value>Le modèle '{0}' n'est pas chargé et le chargement automatique est désactivé. Veuillez contacter votre administrateur.</value></data>
@@ -3906,7 +3906,7 @@
   <data name="NtfWebhookFormat" xml:space="preserve"><value>Format</value></data>
   <data name="NtfEventTypes" xml:space="preserve"><value>Types d'événements</value></data>
   <data name="NtfAllTypes" xml:space="preserve"><value>Tous les types d'événements</value></data>
-  <data name="NtfTypeCount" xml:space="preserve"><value>{0} types d'événements</value></data>
+  <data name="NtfTypeCount" xml:space="preserve"><value>{0, plural, one {# type d'événement} other {# types d'événements}}</value></data>
   <data name="NtfLastFailed" xml:space="preserve"><value>Échec de la dernière tentative</value></data>
   <data name="NtfLastOk" xml:space="preserve"><value>Dernière tentative envoyée</value></data>
   <data name="NtfNotUsedYet" xml:space="preserve"><value>Pas encore utilisé</value></data>
@@ -3997,7 +3997,7 @@
   <data name="NtfSubscribeNamed" xml:space="preserve"><value>{0} par {1}</value></data>
   <data name="NtfLockMandatory" xml:space="preserve"><value>Obligatoire</value></data>
   <data name="NtfLockChannel" xml:space="preserve"><value>Non disponible pour vous</value></data>
-  <data name="NtfUnsaved" xml:space="preserve"><value>{0} modifications non enregistrées</value></data>
+  <data name="NtfUnsaved" xml:space="preserve"><value>{0, plural, one {# modification non enregistrée} other {# modifications non enregistrées}}</value></data>
   <data name="NtfResetConfirm" xml:space="preserve"><value>Tous vos choix sont supprimés et les valeurs par défaut de l'administrateur s'appliquent de nouveau.</value></data>
   <data name="NtfQuietHours" xml:space="preserve"><value>Heures de silence</value></data>
   <data name="NtfQuietHoursHint" xml:space="preserve"><value>Pendant les heures de silence, les messages par e-mail, Telegram et webhook attendent la fin de la période ; les événements critiques sont envoyés immédiatement.</value></data>
@@ -4055,13 +4055,13 @@
   <data name="NtfBody_storage_change_failed" xml:space="preserve"><value>Le projet reste sur sa base de données précédente. Consultez les paramètres de stockage du projet.</value></data>
   <data name="NtfType_storage_large_sqlite" xml:space="preserve"><value>Projet SQLite volumineux</value></data>
   <data name="NtfTitle_storage_large_sqlite" xml:space="preserve"><value>Le projet {0} est volumineux pour SQLite</value></data>
-  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1} fragments. PostgreSQL avec pgvector conserve les vecteurs dans la base de données avec un index ; utilisez Changer de base de données sur la page du projet pour le migrer.</value></data>
+  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1, plural, one {# fragment} other {# fragments}}. PostgreSQL avec pgvector conserve les vecteurs dans la base de données avec un index ; utilisez Changer de base de données sur la page du projet pour le migrer.</value></data>
   <data name="NtfType_indexing_failed" xml:space="preserve"><value>Échec de l'indexation</value></data>
   <data name="NtfTitle_indexing_failed" xml:space="preserve"><value>Échec de l'indexation de {0}</value></data>
   <data name="NtfBody_indexing_failed" xml:space="preserve"><value>La dernière exécution d'indexation a échoué. Ouvrez le journal d'exécution pour plus de détails.</value></data>
   <data name="NtfType_indexing_file_errors" xml:space="preserve"><value>Échec de l'indexation de fichiers</value></data>
-  <data name="NtfTitle_indexing_file_errors" xml:space="preserve"><value>Échec de {1} fichier(s) de {0}</value></data>
-  <data name="NtfBody_indexing_file_errors" xml:space="preserve"><value>La dernière exécution d'indexation s'est terminée avec {1} fichier(s) en échec ; ils seront retentés lors de la prochaine exécution.</value></data>
+  <data name="NtfTitle_indexing_file_errors" xml:space="preserve"><value>Échec de {1, plural, one {# fichier} other {# fichiers}} de {0}</value></data>
+  <data name="NtfBody_indexing_file_errors" xml:space="preserve"><value>La dernière exécution d'indexation s'est terminée avec {1, plural, one {# fichier en échec ; il sera retenté} other {# fichiers en échec ; ils seront retentés}} lors de la prochaine exécution.</value></data>
   <data name="NtfType_index_stale" xml:space="preserve"><value>Index obsolète</value></data>
   <data name="NtfTitle_index_stale" xml:space="preserve"><value>L'index de {0} est obsolète</value></data>
   <data name="NtfBody_index_stale" xml:space="preserve"><value>La dernière exécution d'indexation réussie est plus ancienne que la limite configurée (âge : {1} h).</value></data>
@@ -4088,13 +4088,13 @@
   <data name="NtfBody_resource_temperature" xml:space="preserve"><value>{0} a atteint en moyenne {1} °C sur 5 minutes (seuil {2} °C).</value></data>
   <data name="NtfType_api_error_spike" xml:space="preserve"><value>Pic d'erreurs de l'API HTTP</value></data>
   <data name="NtfTitle_api_error_spike" xml:space="preserve"><value>Pic d'erreurs de l'API HTTP</value></data>
-  <data name="NtfBody_api_error_spike" xml:space="preserve"><value>{0} requêtes API sur {1} ont échoué au cours des 15 dernières minutes ({2} %, seuil {3} %).</value></data>
+  <data name="NtfBody_api_error_spike" xml:space="preserve"><value>{0, plural, one {# requête API sur {1} a échoué} other {# requêtes API sur {1} ont échoué}} au cours des 15 dernières minutes ({2} %, seuil {3} %).</value></data>
   <data name="NtfType_mcp_auth_failures" xml:space="preserve"><value>Requêtes MCP rejetées</value></data>
   <data name="NtfTitle_mcp_auth_failures" xml:space="preserve"><value>Requêtes MCP rejetées</value></data>
-  <data name="NtfBody_mcp_auth_failures" xml:space="preserve"><value>{0} requêtes MCP ont été rejetées (401/403) au cours des 15 dernières minutes (seuil {1}). Vérifiez les identifiants des clients ou d'éventuelles tentatives de sondage.</value></data>
+  <data name="NtfBody_mcp_auth_failures" xml:space="preserve"><value>{0, plural, one {# requête MCP a été rejetée} other {# requêtes MCP ont été rejetées}} (401/403) au cours des 15 dernières minutes (seuil {1}). Vérifiez les identifiants des clients ou d'éventuelles tentatives de sondage.</value></data>
   <data name="NtfType_usage_rate_limited" xml:space="preserve"><value>Limites de débit atteintes</value></data>
   <data name="NtfTitle_usage_rate_limited" xml:space="preserve"><value>Requêtes rejetées par les limites de débit</value></data>
-  <data name="NtfBody_usage_rate_limited" xml:space="preserve"><value>{0} requêtes API et MCP ont été rejetées par les limites de débit au cours des 15 dernières minutes (seuil {1}).</value></data>
+  <data name="NtfBody_usage_rate_limited" xml:space="preserve"><value>{0, plural, one {# requête API ou MCP a été rejetée} other {# requêtes API et MCP ont été rejetées}} par les limites de débit au cours des 15 dernières minutes (seuil {1}).</value></data>
   <data name="NtfType_embedding_unavailable" xml:space="preserve"><value>Modèle d'embedding indisponible</value></data>
   <data name="NtfTitle_embedding_unavailable" xml:space="preserve"><value>Modèle d'embedding '{0}' indisponible</value></data>
   <data name="NtfBody_embedding_unavailable" xml:space="preserve"><value>La recherche sémantique se rabat sur la recherche par mots-clés et les nouveaux fragments ne reçoivent pas d'embeddings.</value></data>
@@ -4112,7 +4112,7 @@
   <data name="NtfBody_ai_model_out_of_memory" xml:space="preserve"><value>{1} ne dispose pas d'assez de mémoire libre pour le modèle. {2}</value></data>
   <data name="NtfType_ai_model_energy_save_unload" xml:space="preserve"><value>Modèle d'IA déchargé pour économiser de l'énergie</value></data>
   <data name="NtfTitle_ai_model_energy_save_unload" xml:space="preserve"><value>Modèle d'IA {0} déchargé pour économiser de l'énergie</value></data>
-  <data name="NtfBody_ai_model_energy_save_unload" xml:space="preserve"><value>Le modèle était inactif depuis {1} minutes ; il sera rechargé pour la prochaine réponse.</value></data>
+  <data name="NtfBody_ai_model_energy_save_unload" xml:space="preserve"><value>Le modèle était inactif depuis {1, plural, one {# minute} other {# minutes}} ; il sera rechargé pour la prochaine réponse.</value></data>
   <data name="NtfType_ai_model_download_finished" xml:space="preserve"><value>Téléchargement du modèle terminé</value></data>
   <data name="NtfTitle_ai_model_download_finished" xml:space="preserve"><value>Téléchargement de {0} terminé</value></data>
   <data name="NtfBody_ai_model_download_finished" xml:space="preserve"><value>{1} téléchargé et vérifié.</value></data>
@@ -4178,12 +4178,12 @@
   <data name="ProjectStructureHint" xml:space="preserve"><value>Sous-projets trouvés dans les fichiers de build indexés (solutions, fichiers de projet et de paquet) et leurs dépendances.</value></data>
   <data name="ProjectStructureUnavailable" xml:space="preserve"><value>La structure n'a pas pu être chargée.</value></data>
   <data name="ProjectStructureEmpty" xml:space="preserve"><value>Aucun sous-projet trouvé : aucun fichier de solution, de projet ou de paquet n'est indexé pour ce projet.</value></data>
-  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} sous-projets · {1} points d'entrée · {2} projets de test</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0, plural, one {# sous-projet} other {# sous-projets}} · {1, plural, one {# point d'entrée} other {# points d'entrée}} · {2, plural, one {# projet de test} other {# projets de test}}</value></data>
   <data name="StructureArchitectureMap" xml:space="preserve"><value>Carte d'architecture</value></data>
   <data name="StructureSolution" xml:space="preserve"><value>Solution</value></data>
   <data name="StructureWorkspace" xml:space="preserve"><value>Espace de travail</value></data>
-  <data name="StructureMembers" xml:space="preserve"><value>{0} membres</value></data>
-  <data name="StructureFiles" xml:space="preserve"><value>{0} fichiers</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0, plural, one {# membre} other {# membres}}</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0, plural, one {# fichier} other {# fichiers}}</value></data>
   <data name="StructureDependsOn" xml:space="preserve"><value>Dépend de</value></data>
   <data name="StructureShowAll" xml:space="preserve"><value>Tout afficher ({0})</value></data>
   <data name="StructureShowLess" xml:space="preserve"><value>Afficher moins</value></data>
@@ -4249,7 +4249,7 @@
   <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Non chargé — le chargement automatique est désactivé</value></data>
   <data name="ModelPickerAbout" xml:space="preserve"><value>environ {0}</value></data>
   <data name="ModelPickerSingleSlot" xml:space="preserve"><value>1 conversation à la fois</value></data>
-  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0} conversations simultanées une fois chargé</value></data>
+  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0, plural, one {# conversation simultanée} other {# conversations simultanées}} une fois chargé</value></data>
   <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>Se charge d'abord (environ {0} s), puis répond</value></data>
   <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>Se charge d'abord, puis répond</value></data>
   <data name="ModelPickerManual" xml:space="preserve"><value>Un administrateur doit d'abord le charger</value></data>
@@ -4337,13 +4337,13 @@
   <data name="RangeFrom" xml:space="preserve"><value>Du</value></data>
   <data name="RangeUntil" xml:space="preserve"><value>Au</value></data>
   <data name="RangeApply" xml:space="preserve"><value>Appliquer</value></data>
-  <data name="RangeCustomHint" xml:space="preserve"><value>Heures en {0}. Jusqu'à {1} jours en arrière (durée de conservation de ces données).</value></data>
+  <data name="RangeCustomHint" xml:space="preserve"><value>Heures en {0}. Jusqu'à {1, plural, one {# jour} other {# jours}} en arrière (durée de conservation de ces données).</value></data>
   <data name="RangeSummary" xml:space="preserve"><value>{0} – {1}</value></data>
-  <data name="RangeBeyondRetention" xml:space="preserve"><value>Plus long que la conservation de {0} jours</value></data>
+  <data name="RangeBeyondRetention" xml:space="preserve"><value>Plus long que la conservation de {0, plural, one {# jour} other {# jours}}</value></data>
   <data name="RangeErrorDate" xml:space="preserve"><value>Saisissez une date et une heure.</value></data>
   <data name="RangeErrorOrder" xml:space="preserve"><value>La fin doit être postérieure au début.</value></data>
-  <data name="RangeErrorTooLong" xml:space="preserve"><value>La période peut durer au plus {0} jours.</value></data>
-  <data name="RangeErrorBeforeRetention" xml:space="preserve"><value>Ces données sont conservées {0} jours : choisissez un début plus tardif.</value></data>
+  <data name="RangeErrorTooLong" xml:space="preserve"><value>La période peut durer au plus {0, plural, one {# jour} other {# jours}}.</value></data>
+  <data name="RangeErrorBeforeRetention" xml:space="preserve"><value>Ces données sont conservées {0, plural, one {# jour} other {# jours}} : choisissez un début plus tardif.</value></data>
   <data name="RangeErrorFuture" xml:space="preserve"><value>Le début ne peut pas être dans le futur.</value></data>
   <data name="ResolutionRawSamples" xml:space="preserve"><value>Mesures brutes (toutes les {0} s)</value></data>
   <data name="ResolutionMinuteAverages" xml:space="preserve"><value>Moyennes par minute</value></data>
@@ -4374,7 +4374,7 @@
   <data name="StorageEstimated" xml:space="preserve"><value>Taille estimée</value></data>
   <data name="StorageEditElsewhere" xml:space="preserve"><value>Modifier dans ses paramètres</value></data>
   <data name="StorageKeptForever" xml:space="preserve"><value>jusqu'à suppression</value></data>
-  <data name="StorageKeptDays" xml:space="preserve"><value>{0} jours</value></data>
+  <data name="StorageKeptDays" xml:space="preserve"><value>{0, plural, one {# jour} other {# jours}}</value></data>
   <data name="StorageUnbounded" xml:space="preserve"><value>croît sans limite</value></data>
   <data name="StorageEstimateHint" xml:space="preserve"><value>{0} pour environ {1} lignes par jour</value></data>
   <data name="StorageTotal" xml:space="preserve"><value>Total d'environ {0} ({1}). Les estimations incluent les index ; après suppression, le fichier de base de données ne diminue qu'après compactage.</value></data>
@@ -4390,7 +4390,7 @@
   <data name="StorageItem_audit" xml:space="preserve"><value>Journal d'audit</value></data>
   <data name="StorageItem_chat_usage" xml:space="preserve"><value>Enregistrements d'utilisation du chat IA</value></data>
   <data name="StorageItem_chat_conversations" xml:space="preserve"><value>Conversations du chat IA</value></data>
-  <data name="RetentionResultTiers" xml:space="preserve"><value>{0} valeurs par minute, {1} agrégats horaires et {2} journaliers, {3} notifications et {4} exécutions d'indexation supprimés ; {5} textes de requête effacés.</value></data>
+  <data name="RetentionResultTiers" xml:space="preserve"><value>{0, plural, one {# valeur par minute} other {# valeurs par minute}}, {1, plural, one {# agrégat horaire} other {# agrégats horaires}} et {2, plural, one {# journalier} other {# journaliers}}, {3, plural, one {# notification} other {# notifications}} et {4, plural, one {# exécution d'indexation} other {# exécutions d'indexation}} supprimés ; {5, plural, one {# texte de requête effacé} other {# textes de requête effacés}}.</value></data>
   <data name="DiagRptTitle" xml:space="preserve"><value>Rapport de diagnostic ContextIndex</value></data>
   <data name="DiagRptGenerated" xml:space="preserve"><value>Généré le {0}</value></data>
   <data name="DiagRptRedactionNote" xml:space="preserve"><value>Ne contient aucun secret, jeton, chaîne de connexion, point de terminaison d'embedding, contenu de document ni texte de requête. Les chemins du serveur sont remplacés par des espaces réservés comme &lt;project/folder&gt;, &lt;data&gt;, &lt;home&gt; et &lt;path&gt;.</value></data>
@@ -4493,7 +4493,7 @@
   <data name="AiRtFilterCustomized" xml:space="preserve"><value>Personnalisés</value></data>
   <data name="AiRtFilterLoaded" xml:space="preserve"><value>Chargés</value></data>
   <data name="AiRtFilterAll" xml:space="preserve"><value>Tous</value></data>
-  <data name="AiRtModelCount" xml:space="preserve"><value>{0} modèles sur {1}</value></data>
+  <data name="AiRtModelCount" xml:space="preserve"><value>{0, plural, one {# modèle sur {1}} other {# modèles sur {1}}}</value></data>
   <data name="AiRtModelColumn" xml:space="preserve"><value>Modèle</value></data>
   <data name="AiRtMemoryColumn" xml:space="preserve"><value>Mémoire</value></data>
   <data name="AiRtModelEditLabel" xml:space="preserve"><value>Modifier les paramètres de {0}</value></data>
@@ -4503,7 +4503,7 @@
   <data name="AiRtModelEditTitle" xml:space="preserve"><value>Paramètres de {0}</value></data>
   <data name="AiRtModelEditHint" xml:space="preserve"><value>Ces valeurs s'appliquent uniquement à ce modèle ; les champs vides utilisent les valeurs par défaut de tous les modèles.</value></data>
   <data name="AiRtModelDone" xml:space="preserve"><value>Terminé</value></data>
-  <data name="AiRtSumChats" xml:space="preserve"><value>{0} discussions</value></data>
+  <data name="AiRtSumChats" xml:space="preserve"><value>{0, plural, one {# discussion} other {# discussions}}</value></data>
   <data name="AiRtSumMinutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="AiRtSumNever" xml:space="preserve"><value>jamais déchargé</value></data>
   <data name="AiRtSumAutoOn" xml:space="preserve"><value>chargé automatiquement</value></data>
@@ -4516,7 +4516,7 @@
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>L'activer</value></data>
   <data name="AiEventsTitle" xml:space="preserve"><value>Événements des modèles</value></data>
   <data name="AiEventsSubtitle" xml:space="preserve"><value>Chaque chargement, déchargement, échec et repli des modèles locaux, du plus récent au plus ancien. {0}</value></data>
-  <data name="AiEventsKeptDays" xml:space="preserve"><value>Les événements de plus de {0} jours sont supprimés.</value></data>
+  <data name="AiEventsKeptDays" xml:space="preserve"><value>Les événements de plus de {0, plural, one {# jour} other {# jours}} sont supprimés.</value></data>
   <data name="AiEventsKeptForever" xml:space="preserve"><value>Les événements sont conservés définitivement (Supprimer les événements des modèles de plus de : Jamais).</value></data>
   <data name="AiEventsBack" xml:space="preserve"><value>Modèles d'IA locaux</value></data>
   <data name="AiEventsFilters" xml:space="preserve"><value>Filtrer les événements</value></data>
@@ -4524,7 +4524,7 @@
   <data name="AiEventsEvent" xml:space="preserve"><value>Ce qui s'est passé</value></data>
   <data name="AiEventsAllKinds" xml:space="preserve"><value>Tous les événements</value></data>
   <data name="AiEventsNone" xml:space="preserve"><value>Aucun événement sur cette période.</value></data>
-  <data name="AiEventsTotal" xml:space="preserve"><value>{0} événements</value></data>
+  <data name="AiEventsTotal" xml:space="preserve"><value>{0, plural, one {# événement} other {# événements}}</value></data>
   <data name="AiEventsLoadFailed" xml:space="preserve"><value>Impossible de charger les événements.</value></data>
   <data name="AiRtAllEvents" xml:space="preserve"><value>Tous les événements de ce modèle</value></data>
   <data name="AiEventRetention" xml:space="preserve"><value>Supprimer les événements des modèles de plus de</value></data>
@@ -4535,7 +4535,7 @@
   <data name="AiEventKeep1Year" xml:space="preserve"><value>1 an</value></data>
   <data name="AiEventKeep2Years" xml:space="preserve"><value>2 ans</value></data>
   <data name="AiEventKeepNever" xml:space="preserve"><value>Jamais</value></data>
-  <data name="AiEventKeepDays" xml:space="preserve"><value>{0} jours</value></data>
+  <data name="AiEventKeepDays" xml:space="preserve"><value>{0, plural, one {# jour} other {# jours}}</value></data>
   <data name="AiEvtKind_loaded" xml:space="preserve"><value>Chargé par un administrateur</value></data>
   <data name="AiEvtKind_auto_loaded" xml:space="preserve"><value>Chargé automatiquement</value></data>
   <data name="AiEvtKind_reloaded" xml:space="preserve"><value>Rechargé</value></data>
@@ -4606,7 +4606,7 @@
   <data name="ConnectorLastCheck" xml:space="preserve"><value>Dernière vérification {0} ({1}) : {2}.</value></data>
   <data name="ConnectorLastCheckPassed" xml:space="preserve"><value>prêt à provisionner des bases de projets</value></data>
   <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>pas prêt (voir les vérifications)</value></data>
-  <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Vérifiée automatiquement toutes les {0} minutes ; les administrateurs sont avertis en cas d'échec.</value></data>
+  <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Vérifiée automatiquement toutes les {0, plural, one {# minute} other {# minutes}} ; les administrateurs sont avertis en cas d'échec.</value></data>
   <data name="ConnectorCheckScheduleOff" xml:space="preserve"><value>Les vérifications automatiques sont désactivées (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</value></data>
   <data name="ConnectorTriggerScheduled" xml:space="preserve"><value>automatique</value></data>
   <data name="ConnectorTriggerSave" xml:space="preserve"><value>à l'enregistrement</value></data>
@@ -4731,7 +4731,7 @@
   <data name="UsageStatsNotRegistered" xml:space="preserve"><value>Attribué par le récepteur lors du premier envoi</value></data>
   <data name="UsageStatsCollectingSince" xml:space="preserve"><value>Collecte depuis</value></data>
   <data name="UsageStatsPending" xml:space="preserve"><value>Heures en attente d'envoi</value></data>
-  <data name="UsageStatsSent" xml:space="preserve"><value>Heures envoyées (conservées {0} jours)</value></data>
+  <data name="UsageStatsSent" xml:space="preserve"><value>Heures envoyées (conservées {0, plural, one {# jour} other {# jours}})</value></data>
   <data name="UsageStatsChain" xml:space="preserve"><value>Contrôle d'intégrité</value></data>
   <data name="UsageStatsChainOk" xml:space="preserve"><value>Intacte</value></data>
   <data name="UsageStatsChainBroken" xml:space="preserve"><value>Rompue à l'heure n° {0} : les statistiques enregistrées ont été modifiées et ne sont pas envoyées. Supprimez les statistiques locales pour recommencer.</value></data>
@@ -4739,7 +4739,7 @@
   <data name="UsageStatsNotYet" xml:space="preserve"><value>Pas encore</value></data>
   <data name="UsageStatsResult" xml:space="preserve"><value>Résultat</value></data>
   <data name="UsageStatsNextSend" xml:space="preserve"><value>Prochain envoi</value></data>
-  <data name="UsageStatsResultSent" xml:space="preserve"><value>Envoyé ({0} heures)</value></data>
+  <data name="UsageStatsResultSent" xml:space="preserve"><value>Envoyé ({0, plural, one {# heure} other {# heures}})</value></data>
   <data name="UsageStatsResultNothing" xml:space="preserve"><value>Rien à envoyer</value></data>
   <data name="UsageStatsResultChainBroken" xml:space="preserve"><value>Non envoyé : les statistiques enregistrées ont été modifiées</value></data>
   <data name="UsageStatsResultRegistrationFailed" xml:space="preserve"><value>Non envoyé : l'enregistrement auprès du récepteur a échoué ; il sera retenté plus tard</value></data>

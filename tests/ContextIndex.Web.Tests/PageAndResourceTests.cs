@@ -154,7 +154,8 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
         }
     }
 
-    private static int PlaceholderCount(string text) => PlaceholderPattern().Matches(text).Select(m => m.Value).Distinct().Count();
+    /// <summary>Arguments used by a text: placeholders "{1}" and plural arguments "{0, plural, …}".</summary>
+    private static int PlaceholderCount(string text) => PlaceholderPattern().Matches(text).Select(m => m.Groups[1].Value).Distinct().Count();
 
     private static Dictionary<string, string> Keys(string path) =>
         XDocument.Load(path).Root!.Elements("data").ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "", StringComparer.Ordinal);
@@ -162,7 +163,7 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
     [GeneratedRegex("L\\[\"([A-Za-z0-9_]+)\"")]
     private static partial Regex KeyPattern();
 
-    [GeneratedRegex("\\{\\d+\\}")]
+    [GeneratedRegex(@"\{(\d+)(?:\}|\s*,\s*plural\s*,)")]
     private static partial Regex PlaceholderPattern();
 
     public async ValueTask DisposeAsync()

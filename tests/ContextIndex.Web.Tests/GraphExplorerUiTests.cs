@@ -162,11 +162,11 @@ public sealed class GraphExplorerUiTests : IAsyncDisposable
 
         cut.Render(p => p.Add(c => c.NodeId, null).Add(c => c.EdgeId, "e1"));
         Assert.Contains("reads", One(cut, "[data-testid=evidence-subject]").TextContent, StringComparison.Ordinal);
-        Assert.Equal("3 relation(s)", One(cut, "[data-testid=evidence-count]").TextContent);
+        Assert.Equal("3 relations", One(cut, "[data-testid=evidence-count]").TextContent);
         var rows = All(cut, "[data-testid=evidence-rows] li");
         Assert.Equal(2, rows.Count);
         Assert.Contains("Orders.cs:12-14", rows[0].TextContent, StringComparison.Ordinal);
-        Assert.Contains("1 more evidence row(s) are not listed.", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("1 more evidence row is not listed.", cut.Markup, StringComparison.Ordinal);
         Assert.Contains("Cross-project", cut.Markup, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -183,7 +183,7 @@ public sealed class GraphExplorerUiTests : IAsyncDisposable
         Assert.Equal("true", tableChip.GetAttribute("aria-pressed"));
         tableChip.Click();
         Assert.Equal("false", All(cut, "[data-testid=graph-kind-filter] button").Single(b => b.TextContent.Trim() == "table").GetAttribute("aria-pressed"));
-        Assert.Contains("4 nodes · 1 relationships shown", One(cut, "[data-testid=graph-counts]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("4 nodes · 1 relationship shown", One(cut, "[data-testid=graph-counts]").TextContent, StringComparison.Ordinal);
 
         All(cut, "[role=tab]").Single(t => t.TextContent.Contains("Table", StringComparison.Ordinal)).Click();
         Assert.NotEmpty(All(cut, "[data-testid=graph-node-table]"));
