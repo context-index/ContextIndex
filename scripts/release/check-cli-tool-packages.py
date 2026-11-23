@@ -7,8 +7,9 @@
   `dotnet contextindex.dll` (no apphost), with only that platform's native libraries (ONNX Runtime, SQLite) next to it.
 
 Checked: the set of packages, ids and versions, package types, the tool settings (command `contextindex`, runner, entry point, RID map),
-the runtime configuration (net11.0, ASP.NET Core shared framework), the native libraries of the package's own platform and none of other
-platforms, no apphost, license and third-party notices, and the nuget.org package size limit.
+the runtime configuration (net11.0, ASP.NET Core shared framework), the native libraries of the package's own platform (ONNX Runtime, SQLite,
+the Tree-sitter runtime and the analyzer's grammars, no other grammar) and none of other platforms, no apphost, license and third-party
+notices, and the nuget.org package size limit.
 Usage: python3 scripts/release/check-cli-tool-packages.py <directory> <version>"""
 import json
 import pathlib
@@ -20,13 +21,22 @@ import zipfile
 PACKAGE_ID = "ContextIndex.Cli"
 COMMAND = "contextindex"
 FRAMEWORK = "net11.0"
+# The Tree-sitter runtime and the grammars the analyzer loads (TreeSitterLanguages.Grammars, Directory.Build.targets); no other grammar ships.
+TREE_SITTER = ["tree-sitter"] + [f"tree-sitter-{g}" for g in ("typescript", "tsx", "javascript", "python", "java", "go")]
+
+
+def tree_sitter(prefix, suffix):
+    return [prefix + name + suffix for name in TREE_SITTER]
+
+
 # The platforms of the release archives (docs/RELEASING.md) and the native libraries each package must carry.
 NATIVE = {
-    "win-x64": ["onnxruntime.dll", "onnxruntime_providers_shared.dll", "e_sqlite3.dll"],
-    "linux-x64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"],
-    "linux-arm64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"],
-    "osx-arm64": ["libonnxruntime.dylib", "libe_sqlite3.dylib"],
+    "win-x64": ["onnxruntime.dll", "onnxruntime_providers_shared.dll", "e_sqlite3.dll"] + tree_sitter("", ".dll"),
+    "linux-x64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"] + tree_sitter("lib", ".so"),
+    "linux-arm64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"] + tree_sitter("lib", ".so"),
+    "osx-arm64": ["libonnxruntime.dylib", "libe_sqlite3.dylib"] + tree_sitter("lib", ".dylib"),
 }
+TREE_SITTER_FILE = re.compile(r"^(?:lib)?tree-sitter(?:-[a-z-]+)?\.(?:dll|so|dylib)$")
 NATIVE_SUFFIX = re.compile(r"\.(dll|so|dylib)$")
 MAX_PACKAGE_BYTES = 250 * 1024 * 1024  # nuget.org limit, should the packages ever be published there
 
@@ -121,6 +131,9 @@ def check_rid(path, rid, version, errors):
         for required in NATIVE[rid]:
             if required not in natives:
                 errors.append(f"{name}: native library {required} missing (found {natives})")
+        unused = [n for n in natives if TREE_SITTER_FILE.match(n) and n not in NATIVE[rid]]
+        if unused:
+            errors.append(f"{name}: Tree-sitter grammars the analyzer does not use: {unused}")
         foreign = [n for n in tools if "/runtimes/" in n]
         if foreign:
             errors.append(f"{name}: contains native libraries of other platforms: {foreign[:5]}")

@@ -1,4 +1,5 @@
 using ContextIndex.Analyzers.Code;
+using ContextIndex.Analyzers.Code.TreeSitter;
 using ContextIndex.Analyzers.CSharp;
 using ContextIndex.Analyzers.Dart;
 using ContextIndex.Analyzers.Html;
@@ -23,11 +24,15 @@ public static class BuiltInAnalyzers
         new CSharpFileAnalyzer(),
         new HtmlAnalyzer(),
         new MermaidFileAnalyzer(),
-        new GenericCodeAnalyzer(),
+        // Tree-sitter languages whose grammar loads here are analyzed by the Tree-sitter analyzer, all others (and those files on a platform
+        // without the native library) by the structural analyzer.
+        new TreeSitterCodeAnalyzer(),
+        new GenericCodeAnalyzer(TreeSitterCodeAnalyzer.Claims),
         new ConfigFileAnalyzer(),
     ];
 
-    public static IReadOnlyList<ICorpusAnalyzer> CorpusAnalyzers() => [new CSharpCorpusAnalyzer(), new Manifests.BuildManifestAnalyzer()];
+    public static IReadOnlyList<ICorpusAnalyzer> CorpusAnalyzers() =>
+        [new CSharpCorpusAnalyzer(), new Manifests.BuildManifestAnalyzer(), new TreeSitterCallGraphAnalyzer()];
 
     public static IReadOnlyList<IDiagramParser> DiagramParsers() => [new MermaidDiagramParser()];
 

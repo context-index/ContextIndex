@@ -568,7 +568,7 @@ internal static class CodeStructureParser
     }
 
     /// <summary>Includes the comment and doc-comment lines directly above (stops at a blank line or code).</summary>
-    private static int LeadingLine(ScannedSource source, int start, int firstLine)
+    internal static int LeadingLine(ScannedSource source, int start, int firstLine)
     {
         var leading = start;
         for (var l = start - 1; l >= firstLine; l--)
