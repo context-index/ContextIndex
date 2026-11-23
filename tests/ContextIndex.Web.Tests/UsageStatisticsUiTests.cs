@@ -39,7 +39,8 @@ public sealed class UsageStatisticsUiTests : IAsyncDisposable
         foreach (var promise in new[] { "No personal data", "no file contents", "no project or file names", "no paths", "no search queries or prompts", "no user names", "IP addresses are not stored" })
             Assert.Contains(promise, never, StringComparison.Ordinal);
         Assert.Contains("only for statistics and to improve the product", cut.Markup, StringComparison.Ordinal);
-        Assert.Contains("cannot be made fully tamper-proof", cut.Find("[data-testid=usage-statistics-honesty]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("A client whose source code is public cannot be made fully tamper-proof", cut.Find("[data-testid=usage-statistics-honesty]").TextContent,
+            StringComparison.Ordinal);
     }
 
     [Theory]

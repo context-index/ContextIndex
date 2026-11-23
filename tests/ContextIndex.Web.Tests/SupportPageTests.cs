@@ -291,6 +291,26 @@ public sealed partial class SupportPageTests : IAsyncDisposable
         Assert.Equal([SupportLinkKind.BuyMeACoffee], SupportLinks.Resolve(hidden).Select(l => l.Kind));
     }
 
+    /// <summary>ContextIndex is source-available (CISAL 1.0, LICENSE.md), not open source: no UI language may claim otherwise.</summary>
+    [Fact]
+    public void No_language_calls_contextindex_open_source()
+    {
+        var resources = new System.Resources.ResourceManager("ContextIndex.Web.Resources.SharedResource", typeof(SharedResource).Assembly);
+        string[] claims = ["open source", "open-source", "quelloffen", "código abierto", "código aberto", "açık kaynak", "ανοιχτού κώδικα", "مفتوح المصدر"];
+        foreach (var language in UiLanguages.All)
+        {
+            var culture = CultureInfo.GetCultureInfo(language.Code);
+            foreach (var key in new[] { "SupportSubtitle", "UsageStatsHonesty" })
+            {
+                var text = resources.GetString(key, culture)!;
+                Assert.DoesNotContain(claims, claim => text.Contains(claim, StringComparison.OrdinalIgnoreCase));
+            }
+        }
+        UseCulture("en");
+        var cut = Render(MaintainerOptions());
+        Assert.Contains("ContextIndex is free to use and source-available.", cut.Markup, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_funding_file_lists_github_sponsors_and_the_custom_links()
     {
