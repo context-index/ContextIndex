@@ -50,6 +50,8 @@ public static class CommandLine
                                                 Verified backup of the SQLite databases, the key ring and database.json.
           backup verify <dir>                   Check a backup against its manifest (hashes, SQLite integrity).
           info                                  Show version, data directory, database and model status.
+          service install|uninstall|status      Run the web host as a Windows service or systemd service ('contextindex service'
+                                                shows the options). See docs/DEPLOYMENT.md, "Running as a service".
           version | --version                   Show the version (--version prints only the version number).
 
         Configuration: --data or ContextIndex__DataDirectory; database: ContextIndex__Database__Provider (Sqlite|PostgreSql)

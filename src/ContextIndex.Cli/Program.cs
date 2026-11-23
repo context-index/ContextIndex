@@ -54,6 +54,8 @@ try
         "migrate" => await WithServicesAsync(configuration, sp => AdminCommands.MigrateAsync(sp, parsed), owner: null),
         "backup" => await WithServicesAsync(configuration, sp => AdminCommands.BackupAsync(sp, parsed), owner: null),
         "info" => await WithServicesAsync(configuration, InfoAsync),
+        // Operating-system service registration of the web host: no database, no service container.
+        "service" => ServiceCommands.Run(parsed),
         _ => Fail($"Unknown command '{parsed.Command}'.\n\n{CommandLine.Usage}"),
     };
 }
