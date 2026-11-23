@@ -363,6 +363,8 @@ public sealed partial class DocsScenario
                 await input.PressSequentiallyAsync("search", new() { Delay = 40 });
                 await page.Locator("[data-testid=gs-group-code]").WaitForAsync(new() { Timeout = 30_000 });
                 await WaitGoneAsync(page, "[data-testid=gs-searching]");
+                // The whole list at once (the panel otherwise stops at 680 px and scrolls): every marked group is on the picture.
+                await PageStyles.AddAsync(page, ".ci-gs-panel { max-height: none !important; }");
                 await page.WaitForTimeoutAsync(500);
                 await shots.PageAsync(page, variant, "interface/search", "/", await PresentAsync(page, new Regions
                 {
@@ -1004,6 +1006,9 @@ public sealed partial class DocsScenario
                 await GotoAsync(page, $"/chat/{conversations.Gin}");
                 await page.Locator("[data-testid=chat-answer]").First.WaitForAsync();
                 await SettleAsync(page, 700);
+                // The conversation from its start: the question below the header, not scrolled under it.
+                await page.EvaluateAsync("() => { const s = document.querySelector('[data-testid=chat-scroll]'); if (s) { s.style.scrollBehavior = 'auto'; s.scrollTop = 0; } }");
+                await page.WaitForTimeoutAsync(300);
                 await shots.PageAsync(page, variant, "chat/page", "/chat", await PresentAsync(page, new Regions
                 {
                     { "conversations", "[data-testid=chat-conversations]" },
@@ -1012,6 +1017,10 @@ public sealed partial class DocsScenario
                     { "answer", "[data-testid=chat-answer]" },
                     { "composer", "[data-testid=chat-composer]" },
                 }));
+                // The header's New chat button shows while the conversation list is hidden.
+                await page.Locator("[data-testid=chat-sidebar-toggle]").ClickAsync();
+                await page.Locator("[data-testid=chat-new-header]").WaitForAsync();
+                await page.WaitForTimeoutAsync(400);
                 await shots.DetailAsync(page, variant, "chat/header", "[data-testid=chat-header]", new Regions
                 {
                     { "sidebar", "[data-testid=chat-sidebar-toggle]" },
@@ -1022,6 +1031,12 @@ public sealed partial class DocsScenario
                     { "export", "[data-testid=chat-export]" },
                     { "options", "[data-testid=chat-options-toggle]" },
                 }, pad: 12);
+                await page.Locator("[data-testid=chat-sidebar-toggle]").ClickAsync();
+                await page.Locator("[data-testid=chat-conversations]").WaitForAsync();
+                await page.WaitForTimeoutAsync(400);
+                // The actions of a conversation show on hover (and keyboard focus): point at the active one.
+                await page.Locator(".ci-chat-conversation.is-active").HoverAsync();
+                await page.WaitForTimeoutAsync(300);
                 await shots.DetailAsync(page, variant, "chat/sidebar", "[data-testid=chat-conversations]", await PresentAsync(page, new Regions
                 {
                     { "new", "[data-testid=chat-new]" },
@@ -1050,7 +1065,8 @@ public sealed partial class DocsScenario
                     { "sources", "[data-testid=chat-sources-button]" },
                     { "copy", "[data-testid=chat-copy-answer]" },
                     { "regenerate", "[data-testid=chat-regenerate]" },
-                    { "feedback", "[data-testid=chat-feedback-up]" },
+                    // The pair of thumbs, marked at its last one: there is room after it.
+                    { "feedback", "[data-testid=chat-feedback-down]" },
                     { "metrics", "[data-testid=chat-metrics]" },
                 }, "[data-testid=chat-answer]"));
                 await page.SetViewportSizeAsync(DocsShots.ViewportWidth, DocsShots.ViewportHeight);

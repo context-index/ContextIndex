@@ -28,6 +28,13 @@ public sealed class DocsShots
     private readonly Action<string> log;
     private readonly string[] forbidden;
     private readonly ShownPaths paths;
+    private readonly List<string> problems = [];
+
+    /// <summary>
+    /// Captures refused because a marked region is not on the picture (missing, hidden, zero-size, scrolled out of view or outside the
+    /// crop) or a table in the crop overflows its box sideways. The scenario fails with this list after saving the manifest.
+    /// </summary>
+    public IReadOnlyList<string> Problems => problems;
 
     /// <param name="paths">The local paths every capture replaces before it is taken.</param>
     /// <param name="forbiddenTexts">Texts a capture must not show after that (the user name, the user profile, the work folder).</param>
@@ -58,6 +65,23 @@ public sealed class DocsShots
     {
         var element = page.Locator(selector).First;
         await element.WaitForAsync(new() { State = WaitForSelectorState.Visible });
+        // A table in the element wider than its box: a wider window for this capture only (restored afterwards).
+        var size = page.ViewportSize;
+        var widened = size is not null && await WidenForTablesAsync(page, element, size.Height, name) != size.Width;
+        try
+        {
+            await DetailCoreAsync(page, variant, name, element, regions, marks, pad, focus);
+        }
+        finally
+        {
+            await RemoveWideContentAsync(page);
+            if (widened) await page.SetViewportSizeAsync(size!.Width, size.Height);
+        }
+    }
+
+    private async Task DetailCoreAsync(IPage page, DocsVariant variant, string name, ILocator element, Regions? regions, string[]? marks,
+        double pad, bool focus)
+    {
         await paths.ApplyAsync(page);
         await AssertCleanAsync(element, name);
         await element.ScrollIntoViewIfNeededAsync();
@@ -138,6 +162,9 @@ public sealed class DocsShots
     public async Task PageAsync(IPage page, DocsVariant variant, string name, string url, Regions? regions = null, string[]? marks = null,
         string? until = null, double below = 0, bool fade = false)
     {
+        // A table wider than the page at 1200 px would scroll sideways and hide its last columns: a window just wide enough for it.
+        // The composition scales every window to the same 1100 px.
+        var width = await WidenForTablesAsync(page, page.Locator("body"), ViewportHeight, name);
         // Before measuring: a long local path wraps and makes the page taller than with the shown one.
         await paths.ApplyAsync(page);
         await page.EvaluateAsync("() => window.scrollTo(0, 0)");
@@ -152,16 +179,28 @@ public sealed class DocsShots
             height = target.Bottom + below;
         }
         height = Math.Ceiling(Math.Max(ViewportHeight, height));
-        await page.SetViewportSizeAsync(ViewportWidth, (int)height);
+        await page.SetViewportSizeAsync(width, (int)height);
         await page.WaitForTimeoutAsync(400);
-        if (until is null)
+        if (until is not null)
+        {
+            // The taller window may move the element down (a canvas that grows with the window): measure again until it fits.
+            for (var attempt = 0; attempt < 3; attempt++)
+            {
+                var again = Math.Ceiling((await MeasureAsync(page.Locator(until).First)).Bottom + below);
+                if (again <= height + 0.5) break;
+                height = again;
+                await page.SetViewportSizeAsync(width, (int)height);
+                await page.WaitForTimeoutAsync(400);
+            }
+        }
+        else
         {
             // The page may have grown with the window (min-height: 100vh): take all of it.
             var grown = await page.EvaluateAsync<double>("() => document.documentElement.scrollHeight");
             if (grown > height)
             {
                 height = Math.Ceiling(grown);
-                await page.SetViewportSizeAsync(ViewportWidth, (int)height);
+                await page.SetViewportSizeAsync(width, (int)height);
                 await page.WaitForTimeoutAsync(300);
             }
         }
@@ -187,7 +226,7 @@ public sealed class DocsShots
         AssertClean(visible, name);
         try
         {
-            await SaveAsync(page, variant, name, new Crop(0, 0, ViewportWidth, height), false, regions, marks, new JsonObject
+            await SaveAsync(page, variant, name, new Crop(0, 0, width, height), false, regions, marks, new JsonObject
             {
                 ["kind"] = "page",
                 ["url"] = url,
@@ -196,9 +235,54 @@ public sealed class DocsShots
         }
         finally
         {
+            await RemoveWideContentAsync(page);
             await page.SetViewportSizeAsync(ViewportWidth, ViewportHeight);
         }
     }
+
+    /// <summary>
+    /// Widens the window until no table in <paramref name="root"/> overflows sideways (at most <see cref="MaxViewportWidth"/>); returns
+    /// the window's width. The caller restores the width.
+    /// </summary>
+    private async Task<int> WidenForTablesAsync(IPage page, ILocator root, int height, string name)
+    {
+        var start = page.ViewportSize?.Width ?? ViewportWidth;
+        var width = start;
+        var unbounded = false;
+        double missing = 0, previous = double.MaxValue;
+        for (var attempt = 0; attempt < 8; attempt++)
+        {
+            missing = await root.EvaluateAsync<double>(TableShortfallScript);
+            if (missing < 1) break;
+            if (missing >= previous - 1 && !unbounded)
+            {
+                // A wider window did not help: the page's content stops at its maximum width. For this capture only, the content
+                // takes the whole window (removed again by RemoveWideContentAsync).
+                await PageStyles.AddAsync(page, WideContentStyle);
+                await page.WaitForTimeoutAsync(300);
+                unbounded = true;
+                previous = double.MaxValue;
+                continue;
+            }
+            if (width >= MaxViewportWidth) break;
+            previous = missing;
+            width = Math.Min(MaxViewportWidth, width + (int)Math.Ceiling(missing) + 8);
+            await page.SetViewportSizeAsync(width, height);
+            await page.WaitForTimeoutAsync(400);
+        }
+        if (width != start || unbounded)
+            log($"    {name}: window widened to {width} px for a wide table{(unbounded ? ", content without its maximum width" : "")}{(missing >= 1 ? $" (still {missing:0} px short)" : "")}");
+        return width;
+    }
+
+    /// <summary>The capture style that lets the page's content use the whole window (a table wider than the content's maximum width).</summary>
+    private const string WideContentStyle = "/* docs-wide-table */ .ci-shell-content { max-width: none !important; }";
+
+    private static Task RemoveWideContentAsync(IPage page) =>
+        page.EvaluateAsync("() => document.querySelectorAll('style').forEach(s => { if (s.textContent.startsWith('/* docs-wide-table */')) s.remove(); })");
+
+    /// <summary>The widest window a capture may get for a wide table.</summary>
+    public const int MaxViewportWidth = 2000;
 
     public void Save()
     {
@@ -213,12 +297,23 @@ public sealed class DocsShots
     {
         var boxes = new JsonObject();
         var framed = new JsonArray();
+        var numbered = marks ?? (regions ?? []).Select(r => r.Key).ToArray();
+        var image = $"{name}.{variant.Language}.{variant.Theme}";
+        var refused = new List<string>();
         foreach (var (region, regionSelector) in regions ?? [])
         {
+            var mark = Array.IndexOf(numbered, region);
             var target = scope is null ? page.Locator(regionSelector).First : scope.Locator(regionSelector).First;
             if (await target.CountAsync() == 0)
             {
-                log($"    {name} [{variant}]: region {region} ({regionSelector}) not found");
+                if (mark >= 0) refused.Add($"{image}: marker {mark + 1} (region {region}, {regionSelector}): not found");
+                else log($"    {name} [{variant}]: region {region} ({regionSelector}) not found");
+                continue;
+            }
+            // A marked region must be on the picture: shown, not zero-size, not scrolled away inside an overflowing box, in the crop.
+            if (mark >= 0 && await target.EvaluateAsync<string?>(RegionShownScript, new[] { crop.X, crop.Y, crop.Width, crop.Height }) is { } why)
+            {
+                refused.Add($"{image}: marker {mark + 1} (region {region}, {regionSelector}): {why}");
                 continue;
             }
             var r = await MeasureAsync(target);
@@ -239,9 +334,17 @@ public sealed class DocsShots
                 """))
                 framed.Add(region);
         }
-        var numbered = marks ?? (regions ?? []).Select(r => r.Key).ToArray();
-        foreach (var mark in numbered)
-            if (!boxes.ContainsKey(mark)) throw new InvalidOperationException($"{name} [{variant}]: the marked region {mark} was not found.");
+        foreach (var (mark, i) in numbered.Select((m, i) => (m, i)))
+            if (!boxes.ContainsKey(mark) && !refused.Any(r => r.Contains($"(region {mark},", StringComparison.Ordinal)))
+                refused.Add($"{image}: marker {i + 1} (region {mark}): not among the regions");
+        // A table cut off at the side (its box scrolls sideways): columns and their controls would be missing from the picture.
+        foreach (var table in await (scope ?? page.Locator("body")).EvaluateAsync<string[]>(OverflowingTablesScript, new[] { crop.X, crop.Y, crop.Width, crop.Height }))
+            refused.Add($"{image}: {table}");
+        if (refused.Count > 0)
+        {
+            problems.AddRange(refused);
+            throw new InvalidOperationException(string.Join("; ", refused));
+        }
 
         // Every text run and control in the crop: the composition keeps highlights and badges off them. A detail view looks only inside
         // its element (the page behind a dialog is not on the picture).
@@ -331,6 +434,80 @@ public sealed class DocsShots
         manifest[$"{name}.{variant.Language}.{variant.Theme}"] = entry;
         log($"    captured {file} ({crop.Width:0} x {crop.Height:0}, {numbered.Length} marks)");
     }
+
+    /// <summary>
+    /// Why a marked region is not on the picture (null: it is): missing size, hidden, outside the crop, or clipped away by an ancestor
+    /// that hides or scrolls its overflow (a table column scrolled out of view).
+    /// </summary>
+    internal const string RegionShownScript = """
+        (e, crop) => {
+            if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return 'hidden';
+            const r = e.getBoundingClientRect();
+            if (r.width < 1 || r.height < 1) return `zero size (${r.width.toFixed(1)} x ${r.height.toFixed(1)})`;
+            let l = Math.max(r.left, crop[0]), t = Math.max(r.top, crop[1]);
+            let rt = Math.min(r.right, crop[0] + crop[2]), b = Math.min(r.bottom, crop[1] + crop[3]);
+            if (rt - l < 4 || b - t < 4) return `outside the crop (box ${[r.left - crop[0], r.top - crop[1], r.width, r.height].map(v => v.toFixed(1)).join(', ')})`;
+            for (let p = e.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+                const s = getComputedStyle(p);
+                if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+                const c = p.getBoundingClientRect();
+                l = Math.max(l, c.left); t = Math.max(t, c.top); rt = Math.min(rt, c.right); b = Math.min(b, c.bottom);
+                if (rt - l < 4 || b - t < 4) return 'scrolled out of view (clipped by an overflowing ancestor)';
+            }
+            return null;
+        }
+        """;
+
+    /// <summary>How many CSS pixels the widest table in the element lacks (its scroll box's hidden width, or how far it runs past the window).</summary>
+    internal const string TableShortfallScript = """
+        root => {
+            let missing = 0;
+            const box = root.getBoundingClientRect();
+            for (const table of [...(root.matches('table') ? [root] : []), ...root.querySelectorAll('table')]) {
+                if (!table.checkVisibility()) continue;
+                const t = table.getBoundingClientRect();
+                // Only tables on the picture (not one in a closed drawer beside the window).
+                if (t.width < 1 || t.left >= box.right || t.right <= box.left || t.top >= box.bottom || t.bottom <= box.top) continue;
+                if (t.left >= document.documentElement.clientWidth || t.right <= 0) continue;
+                // Past the window, or past the element that is cropped (a table wider than its card).
+                missing = Math.max(missing, t.right - document.documentElement.clientWidth, -t.left, t.right - box.right, box.left - t.left);
+                // Past the box that scrolls it sideways.
+                for (let p = table.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+                    if (getComputedStyle(p).overflowX === 'visible') continue;
+                    const c = p.getBoundingClientRect();
+                    // A visually hidden table (the data of a chart for screen readers, clipped to 1 px) is not on the picture.
+                    if (c.width >= 4 && c.height >= 4) missing = Math.max(missing, t.right - c.right, c.left - t.left);
+                    break;
+                }
+            }
+            return missing;
+        }
+        """;
+
+    /// <summary>Tables in the crop that are wider than the box that scrolls them, or than the crop.</summary>
+    internal const string OverflowingTablesScript = """
+        (root, crop) => {
+            const out = [];
+            for (const table of [...(root.matches('table') ? [root] : []), ...root.querySelectorAll('table')]) {
+                const t = table.getBoundingClientRect();
+                if (t.width < 1 || t.right <= crop[0] || t.left >= crop[0] + crop[2] || t.bottom <= crop[1] || t.top >= crop[1] + crop[3]) continue;
+                if (!table.checkVisibility()) continue;
+                const name = table.closest('[data-testid]')?.getAttribute('data-testid') || table.className || 'table';
+                let hidden = false;
+                for (let p = table.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+                    if (getComputedStyle(p).overflowX === 'visible') continue;
+                    const c = p.getBoundingClientRect();
+                    if (c.width < 4 || c.height < 4) { hidden = true; break; }
+                    if (t.right > c.right + 1 || t.left < c.left - 1)
+                        out.push(`table ${name} overflows sideways (${Math.round(t.width)} px wide in a box of ${Math.round(c.width)} px)`);
+                    break;
+                }
+                if (!hidden && (t.right > crop[0] + crop[2] + 1 || t.left < crop[0] - 1))
+                    out.push(`table ${name} runs past the crop (${Math.round(t.left - crop[0])} to ${Math.round(t.right - crop[0])} in ${Math.round(crop[2])} px)`);
+            }
+            return out;
+        }
+        """;
 
     /// <summary>
     /// The boxes of the text on the picture (crop coordinates): <c>Range.getClientRects()</c> of every non-empty text node, and the

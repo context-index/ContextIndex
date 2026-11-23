@@ -122,8 +122,14 @@ public sealed partial class DocsPartC
                     await p.Value.Locator("[data-testid=indexing-now] [data-testid=index-progress]").WaitForAsync(new() { Timeout = 120_000 });
                 }));
                 await Task.Delay(1500);
+                // The progress of all four variants first, while the rebuild is surely running; the pages afterwards.
                 foreach (var (variant, livePage) in pages)
                 {
+                    if (await livePage.Locator("[data-testid=indexing-now] .ci-progress-line > a").CountAsync() == 0)
+                    {
+                        log($"    indexing/now [{variant}]: the rebuild finished before this variant; its previous capture is kept");
+                        continue;
+                    }
                     await DetailAsync(livePage, variant, "indexing/now", "[data-testid=indexing-now]", new Regions
                     {
                         { "project", ".ci-progress-line > a" },
@@ -132,6 +138,9 @@ public sealed partial class DocsPartC
                         { "percent", ".ci-progress-line > .ci-push" },
                         { "cancel", ".ci-progress-line > button" },
                     });
+                }
+                foreach (var (variant, livePage) in pages)
+                {
                     await PageAsync(livePage, variant, "indexing/page", "/indexing", new Regions
                     {
                         { "now", "[data-testid=indexing-now]" },

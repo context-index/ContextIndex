@@ -73,6 +73,9 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         {
             shots.Save();
         }
+        // A marked region that is not on its picture, or a table cut off at the side: the capture was refused and kept its old version.
+        if (shots.Problems.Count > 0)
+            throw new InvalidOperationException($"{shots.Problems.Count} capture(s) refused:\n  " + string.Join("\n  ", shots.Problems));
         await new DocsComposer(options, captures, log).RunAsync();
     }
 

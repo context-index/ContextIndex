@@ -103,7 +103,11 @@ function annotate() {
     const problems = [];
     let check = () => [];
     // Called by the composer before the image is written: the planned placement's problems and those of the rendered badges.
-    window.validateDocumentationMarkers = () => ({ count: stage.querySelectorAll(".badge").length, problems: problems.concat(check()) });
+    // Every message names the image, the marker and its region.
+    window.validateDocumentationMarkers = () => ({
+        count: stage.querySelectorAll(".badge").length,
+        problems: problems.concat(check()).map(p => p.replace(/: marker (\d+):/, (_, n) => `: marker ${n} (region ${marks[n - 1]}):`)),
+    });
     if (marks.length === 0) return;
     const toStage = b => ({ l: content.x + b[0] * content.s, t: content.y + b[1] * content.s, r: content.x + (b[0] + b[2]) * content.s, b: content.y + (b[1] + b[3]) * content.s });
     const regions = marks.map((m, i) => {
@@ -182,6 +186,9 @@ function annotate() {
         const inside = obstacles.filter(o => intersects(o, r, 0.5)).map(o => clip(o, r));
         return inside.length ? inside : [contents[i]];
     });
+    // The text inside every marked element: once a badge may cover a control's empty part, only text says what it belongs to.
+    const texts = (shot.texts ?? shot.obstacles.filter(o => o[3] <= 44)).map(toStage);
+    const textPieces = regions.map(r => texts.filter(o => intersects(o, r, 0.5)).map(o => clip(o, r)));
     const firstLines = regions.map((r, i) => {
         if (framed.has(marks[i]) && r.b - r.t <= 56) return { y: (r.t + r.b) / 2, l: r.l, r: r.r };
         const inside = obstacles.filter(o => intersects(o, r, 0.5) && o.b - o.t < 56);
@@ -191,12 +198,9 @@ function annotate() {
         return { y: (Math.min(...line.map(o => o.t)) + Math.max(...line.map(o => o.b))) / 2,
             l: Math.min(...line.map(o => o.l)), r: Math.max(...line.map(o => o.r)) };
     });
-    // The text of the capture (texts; older captures without them: the obstacles of text-line height, which leaves out cards and
-    // large controls). The check adds the text of the composition itself (the title bar's address).
-    const texts = (shot.texts ?? shot.obstacles.filter(o => o[3] <= 44)).map(toStage);
     const placement = placeMarkers({
         image: key, rtl: shot.rtl, regions, targets: contents.map((c, i) => ringed ? rings[i] : c), lines: firstLines.map(f => f.y),
-        spans: firstLines, contents, pieces, obstacles, texts, rings,
+        spans: firstLines, contents, pieces, textPieces, obstacles, texts, rings,
         view, stage: stageBox, cropWidth: content.w,
     });
     problems.push(...placement.problems);
@@ -227,7 +231,7 @@ function annotate() {
         });
         // A badge that could not be placed is already a problem; check the others against their own elements.
         const placedRegions = badges.map(b => regions[Number(b.dataset.mark)]);
-        const placedPieces = badges.map(b => pieces[Number(b.dataset.mark)]);
+        const placedPieces = badges.map(b => textPieces[Number(b.dataset.mark)]);
         return validateMarkers({ image: key, rtl: shot.rtl, regions: placedRegions, pieces: placedPieces, markers, texts: texts.concat(own), stage: stageBox })
             .map(p => p.replace(/marker (\d+):/, (_, n) => `marker ${Number(badges[Number(n) - 1].dataset.mark) + 1}:`));
     };

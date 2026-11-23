@@ -39,6 +39,8 @@ export function distanceToBox({ x, y }, box) {
  *   contents   what each region visibly holds (its text and controls; default the region)
  *   pieces     the text runs and controls inside each region, one list per region (default [contents]): a marker must be nearer
  *              to its own element than to any of these of another marked element
+ *   textPieces the text inside each region (default pieces): where a badge may cover a control's empty part, only text decides
+ *              which element it is nearer to
  *   spans      horizontal extent {l, r} of each target's first line (default the target): "after" follows the line's end
  *   obstacles  every text run and control of the picture: no badge covers them where there is any other place
  *   texts      the text alone (default the obstacles): where every place touches a control, a badge may cover a control's empty
@@ -54,6 +56,7 @@ export function placeMarkers(input) {
     const targets = input.targets ?? regions;
     const contents = input.contents ?? regions;
     const pieces = input.pieces ?? contents.map(c => [c]);
+    const textPieces = input.textPieces ?? pieces;
     const spans = input.spans ?? targets;
     const obstacles = input.obstacles ?? [];
     const texts = input.texts ?? obstacles;
@@ -89,7 +92,8 @@ export function placeMarkers(input) {
         if (rings.some((g, j) => j === i
             ? strictlyInside(p, g) || borderDistance(p, g) < MARKER_RADIUS + 1
             : borderDistance(p, g) < CLEAR + 1)) return "ring";
-        if (!(p.gutter ? gutterAligned(p, i, regions, pieces, rtl) : near(p, i, regions, pieces))) return "not beside its element";
+        const own = avoid === texts ? textPieces : pieces;
+        if (!(p.gutter ? gutterAligned(p, i, regions, own, rtl) : near(p, i, regions, own))) return "not beside its element";
         return null;
     };
 
@@ -209,8 +213,10 @@ export function validateMarkers({ image, rtl, regions, pieces, markers, texts, s
 /** Rule 2: close to its own element and nearer to it than to the visible content of any other marked element. */
 function near(p, i, regions, pieces) {
     const own = distanceToBox(p, regions[i]);
-    // A text run inside the marked element itself also belongs to it (an element inside another marked one).
-    return own <= MAX_DISTANCE && pieces.every((list, j) => j === i || list.every(c => within(c, regions[i]) || distanceToBox(p, c) > own));
+    // A text run inside the marked element itself also belongs to it, and an element that holds this one (a list item around its
+    // status dot) does not compete with it.
+    return own <= MAX_DISTANCE && pieces.every((list, j) => j === i || within(regions[i], regions[j])
+        || list.every(c => within(c, regions[i]) || distanceToBox(p, c) > own));
 }
 
 /** Rule 1: on the reading-start side of its element, level with it, with no other marked element in between. */
@@ -220,7 +226,7 @@ function gutterAligned(p, i, regions, pieces, rtl) {
     const gap = rtl ? p.x - r.r : r.l - p.x;
     if (gap < MARKER_RADIUS || gap > GUTTER_SPAN) return false;
     const from = Math.min(p.x, rtl ? r.r : r.l), to = Math.max(p.x, rtl ? r.r : r.l);
-    return pieces.every((list, j) => j === i
+    return pieces.every((list, j) => j === i || within(r, regions[j])
         || list.every(c => within(c, r) || c.b <= p.y - MARKER_RADIUS || c.t >= p.y + MARKER_RADIUS || c.r <= from || c.l >= to));
 }
 
