@@ -26,8 +26,8 @@
             {
                 @if (qrLinks.Count > 0 || PayPalQrOnly)
                 {
-                    @* Channels with a QR code: equal cards side by side, stacked on phones. *@
-                    <div class="ci-support-qr-grid" data-testid="support-qr-channels">
+                    @* Channels with a QR code: equal cards side by side in one row, stacked when the row does not fit. *@
+                    <div class="ci-support-qr-grid" data-count="@(qrLinks.Count + (PayPalQrOnly ? 1 : 0))" data-testid="support-qr-channels">
                         @foreach (var link in qrLinks)
                         {
                             var name = L[NameKey(link.Kind)];
@@ -56,7 +56,8 @@
                         @if (PayPalQrOnly)
                         {
                             var payPal = L["SupportPayPal"];
-                            @* QR code only: PayPal's QR link opens the PayPal app on a phone; in a browser it would lead to PayPal's wallet page. *@
+                            @* QR code only, no button or link: PayPal's QR link opens the PayPal app on a phone; in a browser it would lead to
+                               PayPal's wallet page. The card has the same layout as the others; its action row stays empty. *@
                             <Card Class="ci-support-card" data-testid="support-link" data-kind="PayPalQr">
                                 <div class="ci-support-card-body">
                                     <span class="ci-support-icon ci-support-icon-paypal" aria-hidden="true"><Icon Path="@Icons.Card" Size="20" /></span>
@@ -68,11 +69,14 @@
                                 <figure class="ci-support-qr" data-testid="support-qr">
                                     <div class="ci-support-qr-shell">
                                         <div class="ci-support-qr-plate">
-                                            <img src="img/support/paypal-qr.png" alt="@L["SupportQrAlt", payPal]" width="185" height="185" loading="lazy" decoding="async" />
+                                            <span class="ci-support-qr-image">
+                                                <img src="img/support/paypal-qr.png" alt="@L["SupportQrAlt", payPal]" width="197" height="197" loading="lazy" decoding="async" />
+                                            </span>
                                         </div>
                                     </div>
                                     <figcaption class="ci-muted ci-xs">@L["SupportScanPayPal"]</figcaption>
                                 </figure>
+                                <span class="ci-support-action ci-support-action-none" aria-hidden="true"></span>
                             </Card>
                         }
                     </div>
@@ -82,7 +86,7 @@
                     @* Channels without a QR code: a row of equal buttons (one per configured link). *@
                     <div class="ci-stack ci-stack-sm" data-testid="support-direct">
                         <h3 class="ci-support-subtitle">@L["SupportMoreWaysTitle"]</h3>
-                        <ul class="ci-support-direct" role="list">
+                        <ul class="ci-support-direct" role="list" data-count="@directLinks.Count">
                             @foreach (var link in directLinks)
                             {
                                 <li>
