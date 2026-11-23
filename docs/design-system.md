@@ -118,9 +118,14 @@ may see. Ctrl/⌘+K (or `/` on pages without their own search field) focuses it;
   a setting opens its page and focuses its field through `ci.palette.focusWhenReady`), *Actions* (*New project*, *New chat*, *Open
   settings*, *Create an API key*, *Index project X* for projects the user manages when the query names the action), *Projects* (readable
   projects), *Code and docs* (keyword search over the readable projects — the hybrid search stays on the search page), *Entities and
-  symbols*, *Chat conversations* (the user's own, by title and by their questions, never answers), *API keys* (names; administrators see
-  all keys), and for administrators *Models*, *Plugins* (approved packages), *Users*, *OAuth clients* and *Audit log* (the most recent
-  5,000 entries). At most five items per group; *Show all in …* lists one group with up to 25.
+  symbols*, *Chat conversations* (the user's own, by title and by their questions, never answers), *Logs* (indexing log entries of the
+  readable projects: diagnostics of the most recent 5,000 entries and the errors of the most recent 500 runs, by message, file, stage or
+  component; server paths redacted and not searchable for projects the user cannot manage; an entry opens its run's log filtered to its
+  file), *API keys* (names; administrators see all keys), *Models* (administrators: every installed chat and embedding model; other
+  signed-in users: only the chat models they may choose in the chat, by display name, while the chat is enabled), and for administrators
+  *Plugins* (only plugins in effect from an approved, unchanged package: not unapproved, changed, failed or revoked ones), *Users*,
+  *OAuth clients* and *Audit log* (the most recent 5,000 entries). All rules are checked by `QuickSearchService` on the server, not by
+  the component. At most five items per group; *Show all in …* lists one group with up to 25.
 - **Performance.** Pages, settings and actions are matched on the circuit at once (in memory). After a 150 ms pause the management
   database groups run in one DI scope and code and symbols each in their own (per-user operation limit), all off the circuit
   (`CircuitWork`); groups appear as they answer. Every keystroke cancels the previous query, which interrupts its SQLite reads.
