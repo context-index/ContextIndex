@@ -323,6 +323,14 @@ public sealed class StatusProblemMiddleware(RequestDelegate next)
 {
     public async Task InvokeAsync(HttpContext context)
     {
+        // Every 401 carries a challenge (RFC 9110), whichever component produced it.
+        context.Response.OnStarting(static state =>
+        {
+            var response = ((HttpContext)state).Response;
+            if (response.StatusCode == StatusCodes.Status401Unauthorized && response.Headers.WWWAuthenticate.Count == 0)
+                response.Headers.WWWAuthenticate = Modules.Identity.ApiKeyAuthentication.MissingCredentialsChallenge;
+            return Task.CompletedTask;
+        }, context);
         await next(context);
         var response = context.Response;
         if (response.HasStarted || response.StatusCode < 400 || response.ContentLength is not null || !string.IsNullOrEmpty(response.ContentType)

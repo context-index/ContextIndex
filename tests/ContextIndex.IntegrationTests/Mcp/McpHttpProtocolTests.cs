@@ -148,7 +148,9 @@ public sealed class McpHttpProtocolTests(McpHttpFixture host) : IClassFixture<Mc
         var anonymous = await http.SendAsync(Request(null), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
         Assert.Contains(anonymous.Headers.WwwAuthenticate, h => h.Scheme == "Bearer");
-        Assert.Equal(HttpStatusCode.Unauthorized, (await http.SendAsync(Request("cix_notavalidkeynotavalidkeynotavalid"), TestContext.Current.CancellationToken)).StatusCode);
+        var invalid = await http.SendAsync(Request("cix_notavalidkeynotavalidkeynotavalid"), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Unauthorized, invalid.StatusCode);
+        Assert.Contains(invalid.Headers.WwwAuthenticate, h => h.Scheme == "Bearer" && h.Parameter!.Contains("invalid, expired or revoked", StringComparison.Ordinal));
         Assert.Equal(HttpStatusCode.OK, (await http.SendAsync(Request(host.AdminKey), TestContext.Current.CancellationToken)).StatusCode);
 
         // The SDK client surfaces the 401 as a failed connection.

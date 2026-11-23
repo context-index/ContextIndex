@@ -206,6 +206,24 @@ public abstract class ApiProblemDetailsTests<TFixture>(TFixture fixture) where T
         Assert.Contains("DELETE is not supported", problem.GetProperty("detail").GetString(), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("cix_notavalidkeynotavalidkeynotavalid")]
+    public async Task Every_401_carries_a_www_authenticate_challenge(string? key)
+    {
+        var client = fixture.CreateClient();
+        foreach (var url in new[] { "/api/v1/search?q=orders", "/api/v1/projects", "/openapi/v1.json" })
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            if (key is not null) request.Headers.Add("X-Api-Key", key);
+            using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+            var challenge = Assert.Single(response.Headers.WwwAuthenticate);
+            Assert.Equal("Bearer", challenge.Scheme);
+            Assert.Contains("realm=\"ContextIndex\"", challenge.Parameter, StringComparison.Ordinal);
+        }
+    }
+
     [Fact]
     public async Task Unexpected_errors_are_a_generic_problem_without_internals()
     {
