@@ -41,14 +41,14 @@
                            Series="@([DaySeries(L["Searches"], d => d.Searches), DaySeries(L["ZeroResults"], d => d.ZeroResults), DaySeries(L["LowConfidence"], d => d.LowConfidence), DaySeries(L["DegradedSearches"], d => d.Degraded)])" />
             </Section>
             <Section Title="@L["LatencyByMode"]" Flush="true" data-testid="latency-by-mode">
-                @LatencyTable(L["LatencyByMode"], L["Mode"], r.LatencyByMode)
+                @LatencyTable(L["LatencyByMode"], L["Mode"], r.LatencyByMode, null)
                 <h3 class="ci-subheading">@L["LatencyByChannel"]</h3>
-                @LatencyTable(L["LatencyByChannel"], L["Channel"], r.LatencyByChannel)
+                @LatencyTable(L["LatencyByChannel"], L["Channel"], r.LatencyByChannel, c => MonitoringUi.UsageChannelName(L, c))
             </Section>
             <Section Title="@L["TopZeroResultQueries"]" data-testid="zero-result-queries">
                 @if (!r.QueryTextRecorded)
                 {
-                    <EmptyState Compact="true" Icon="@Icons.Lock" Title="@L["QueryTextNotRecorded"]" Description="@L["QueryTextNotRecordedHint"]">
+                    <EmptyState Compact="true" Icon="@Icons.Lock" Title="@L["QueryTextNotRecorded"]" Description="@L["QueryTextNotRecordedHint", L["RecordQueryText"]]">
                         <Actions><Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Href="/admin/settings" IconEnd="@Icons.ArrowRight">@L["Settings"]</Button></Actions>
                     </EmptyState>
                 }
@@ -293,7 +293,7 @@
         _ => L["ModeHybrid"],
     };
 
-    private RenderFragment LatencyTable(string caption, string nameTitle, IReadOnlyList<LatencySummary> rows) => __builder =>
+    private RenderFragment LatencyTable(string caption, string nameTitle, IReadOnlyList<LatencySummary> rows, Func<string, string>? label) => __builder =>
     {
         <DataTable Items="rows" Caption="@caption" Dense="true" Paginate="false" MinWidth="420px">
             <HeaderContent>
@@ -304,7 +304,7 @@
                 <th scope="col" class="ci-num">@L["LatencyP95"]</th>
             </HeaderContent>
             <RowTemplate>
-                <td class="ci-mono">@context.Name</td>
+                <td class="@(label is null ? "ci-mono" : null)">@(label?.Invoke(context.Name) ?? context.Name)</td>
                 <td class="ci-num">@MonitoringUi.Number(context.Requests)</td>
                 <td class="ci-num">@Durations.Milliseconds(L, context.AverageMs)</td>
                 <td class="ci-num">@Durations.Milliseconds(L, context.P50Ms)</td>

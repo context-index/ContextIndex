@@ -40,7 +40,10 @@ public sealed class SystemMonitorOptions
 /// <summary>Resource budgets of background work (all optional; 0 / null = unlimited / default).</summary>
 public sealed class ResourceBudgetOptions
 {
-    /// <summary>Parallel indexing runs (default: 1 on SQLite, 2 on PostgreSQL).</summary>
+    /// <summary>
+    /// Parallel indexing runs (default: 2 on every database; projects have their own SQLite file or PostgreSQL database, so
+    /// different projects index in parallel). At most 16.
+    /// </summary>
     public int? MaxConcurrentIndexingRuns { get; set; }
     /// <summary>
     /// Pause background indexing between files while the ContextIndex process uses more CPU than this (percent of all

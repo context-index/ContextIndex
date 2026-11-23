@@ -1008,7 +1008,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>مشرف</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>يدير المشاريع التي لديه فيها منح إدارة؛ ويقرأ المشاريع الممنوحة.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>قارئ</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>وصول للقراءة فقط إلى المشاريع الممنوحة.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>يقرأ المشاريع الممنوحة؛ ولا يدير مشروعًا إلا عبر منح إدارة لإحدى مجموعاته لدى موفّر الهوية.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>تم طلب الإلغاء.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} مضاف · {1} متغير · {2} محذوف · {3} معاد تسميته · {4} دون تغيير · {5} متخطى</value></data>
   <data name="RunFilter" xml:space="preserve"><value>التشغيل {0}</value></data>
@@ -1119,6 +1119,7 @@
   <data name="Trigger_Api" xml:space="preserve"><value>API</value></data>
   <data name="Trigger_Cli" xml:space="preserve"><value>CLI</value></data>
   <data name="Trigger_ConfigurationChange" xml:space="preserve"><value>تغيير الإعدادات</value></data>
+  <data name="Trigger_StorageMigration" xml:space="preserve"><value>تغيير قاعدة البيانات</value></data>
   <data name="Phase_scanning" xml:space="preserve"><value>الفحص</value></data>
   <data name="Phase_indexing" xml:space="preserve"><value>فهرسة الملفات</value></data>
   <data name="Phase_analyzing-corpus" xml:space="preserve"><value>تحليل الشيفرة</value></data>
@@ -1151,6 +1152,10 @@
   <data name="Tool_get_impact_diagram" xml:space="preserve"><value>رسم بياني للأثر أو التبعيات كمخطط Mermaid.</value></data>
   <data name="Tool_get_project_information" xml:space="preserve"><value>المشاريع ومجلدات المصادر والإحصاءات وحالة الفهرسة.</value></data>
   <data name="Tool_get_indexing_status" xml:space="preserve"><value>تشغيلات الفهرسة الجارية والأخيرة مع المشكلات.</value></data>
+  <data name="Tool_get_project_structure" xml:space="preserve"><value>المشاريع الفرعية وتبعياتها ونقاط الدخول ومشاريع الاختبار وشجرة مجلدات مختصرة.</value></data>
+  <data name="Tool_get_architecture_map" xml:space="preserve"><value>خريطة البنية: الوحدات والخدمات ونقاط النهاية والوصول إلى البيانات مع الاتصالات بينها.</value></data>
+  <data name="Tool_get_file_dependencies" xml:space="preserve"><value>الملفات التي يعتمد عليها ملف ما، والملفات التي تعتمد عليه، وكائنات قاعدة البيانات التي يستخدمها.</value></data>
+  <data name="Tool_get_cross_project_map" xml:space="preserve"><value>الروابط والعلاقات المحلولة بين المشاريع، مجمّعة لكل زوج من المشاريع.</value></data>
   <data name="OAuthClients" xml:space="preserve"><value>عملاء OAuth</value></data>
   <data name="OAuthClientsSubtitle" xml:space="preserve"><value>التطبيقات (عملاء MCP ووكلاء CLI وإضافات بيئات التطوير IDE) التي يمكنها طلب وصول للقراءة فقط نيابةً عن المستخدمين.</value></data>
   <data name="OAuthDisabledHint" xml:space="preserve"><value>خادم تفويض OAuth معطَّل (ContextIndex:OAuth:Enabled=false).</value></data>
@@ -1392,6 +1397,10 @@
   <data name="ChannelMcpTools" xml:space="preserve"><value>استدعاءات أدوات MCP</value></data>
   <data name="ChannelMcpEndpoint" xml:space="preserve"><value>نقطة نهاية MCP (HTTP)</value></data>
   <data name="ChannelOAuth" xml:space="preserve"><value>خادم OAuth</value></data>
+  <data name="UsageChannelUi" xml:space="preserve"><value>واجهة الويب</value></data>
+  <data name="UsageChannelMcp" xml:space="preserve"><value>MCP (وكلاء الذكاء الاصطناعي)</value></data>
+  <data name="UsageChannelCli" xml:space="preserve"><value>سطر الأوامر (CLI)</value></data>
+  <data name="UsageChannelEvaluation" xml:space="preserve"><value>تقييم جودة البحث</value></data>
   <data name="SeverityCritical" xml:space="preserve"><value>حرج</value></data>
   <data name="Resolved" xml:space="preserve"><value>تم الحل</value></data>
   <data name="Monitoring" xml:space="preserve"><value>المراقبة</value></data>
@@ -1774,7 +1783,7 @@
   <data name="LatencyByChannel" xml:space="preserve"><value>زمن الاستجابة حسب القناة</value></data>
   <data name="TopZeroResultQueries" xml:space="preserve"><value>الاستعلامات الأكثر تكرارًا بلا نتائج</value></data>
   <data name="QueryTextNotRecorded" xml:space="preserve"><value>لا يُسجَّل نص الاستعلام</value></data>
-  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>فعّل "تسجيل نص الاستعلام" في إعدادات النظام لرؤية الاستعلامات التي بلا نتائج (يُحتفظ بها فقط طوال مدة الاحتفاظ المُعدّة).</value></data>
+  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>فعّل "{0}" في إعدادات النظام لرؤية الاستعلامات التي بلا نتائج (يُحتفظ بها فقط طوال مدة الاحتفاظ المُعدّة).</value></data>
   <data name="ReferenceQueries" xml:space="preserve"><value>الاستعلامات المرجعية</value></data>
   <data name="ReferenceQueriesHint" xml:space="preserve"><value>استعلامات مع المستند الذي يجب العثور عليه؛ تُقيَّم مقابل الفهرس المباشر (الترتيب ضمن أفضل 10).</value></data>
   <data name="EvaluateNow" xml:space="preserve"><value>التقييم الآن</value></data>
@@ -3384,6 +3393,7 @@
   <data name="ChatUsageUsers" xml:space="preserve"><value>المستخدمون النشطون</value></data>
   <data name="ChatUsageEmpty" xml:space="preserve"><value>لا يوجد استخدام للدردشة في هذه الفترة</value></data>
   <data name="ChatUsageEmptyHint" xml:space="preserve"><value>تُحتسب هنا كل إجابة من دردشة الذكاء الاصطناعي (الرموز والوقت والتقييمات) دون نصها.</value></data>
+  <data name="ChatUsageTruncated" xml:space="preserve"><value>تحتوي هذه الفترة على أكثر من {0} إجابة: تشمل الأرقام أول {0} فقط. اختر فترة أقصر للحصول على أرقام كاملة.</value></data>
   <data name="ChatUsageTokensPerDay" xml:space="preserve"><value>الرموز عبر الزمن</value></data>
   <data name="ChatUsageQuestionsPerDay" xml:space="preserve"><value>الأسئلة والأخطاء عبر الزمن</value></data>
   <data name="ChatUsageByModel" xml:space="preserve"><value>حسب النموذج</value></data>
@@ -3992,6 +4002,8 @@
   <data name="NtfQuietFrom" xml:space="preserve"><value>من</value></data>
   <data name="NtfQuietUntil" xml:space="preserve"><value>حتى</value></data>
   <data name="NtfTimeZone" xml:space="preserve"><value>المنطقة الزمنية</value></data>
+  <data name="NtfTimeZoneInUse" xml:space="preserve"><value>تُحسب ساعات الهدوء وفق {0}.</value></data>
+  <data name="NtfTimeZoneServerDefault" xml:space="preserve"><value>لم تُحفظ منطقة زمنية بعد: تُحسب ساعات الهدوء وفق المنطقة الزمنية للخادم، {0}.</value></data>
   <data name="NtfPersonalItem" xml:space="preserve"><value>لك</value></data>
   <data name="NtfOpenLink" xml:space="preserve"><value>فتح</value></data>
   <data name="NtfRateLimitedWarning" xml:space="preserve"><value>الطلبات المرفوضة بسبب حدود المعدل (15 min)</value></data>
@@ -4691,7 +4703,7 @@
   <data name="UsageStatsTitle" xml:space="preserve"><value>إحصاءات استخدام مجهولة الهوية</value></data>
   <data name="UsageStatsSubtitle" xml:space="preserve"><value>إحصاءات مجهولة الهوية تساعد على تحسين ContextIndex. يمكنك رؤية ما يُرسَل بالضبط وإيقافه في أي وقت.</value></data>
   <data name="UsageStatsSetupOption" xml:space="preserve"><value>مشاركة إحصاءات استخدام مجهولة الهوية</value></data>
-  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>موصى به. يمكنك تغيير ذلك في أي وقت من الإدارة ← الإعدادات ← إحصاءات الاستخدام.</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>موصى به. يمكنك تغيير ذلك في أي وقت من {0} ← {1}.</value></data>
   <data name="UsageStatsPurpose" xml:space="preserve"><value>تُستخدم للإحصاء وتحسين المنتج فقط.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>يحسب ContextIndex محليًا لكل ساعة ويرسل الأعداد مرة واحدة يوميًا في تقرير واحد.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>ما الذي يُرسَل</value></data>

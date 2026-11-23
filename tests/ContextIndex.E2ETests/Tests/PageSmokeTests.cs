@@ -35,7 +35,7 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
         { "/admin/settings", "Settings" },
         { "/admin/database", "Database" },
         { "/admin/models", "Embedding models" },
-        { "/admin/users", "Users & permissions" },
+        { "/admin/users", "Users & Access" },
         { "/admin/plugins", "Plugins" },
         { "/admin/audit", "Audit log" },
         { "/admin/diagnostics", "Diagnostics" },

@@ -1008,7 +1008,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>Maintainer</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Manages projects with a Manage grant; reads granted projects.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Reader</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>Read-only access to granted projects.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>Reads granted projects; manages a project only through a Manage grant to one of their identity-provider groups.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Cancellation requested.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} added · {1} changed · {2} deleted · {3} renamed · {4} unchanged · {5} skipped</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Run {0}</value></data>
@@ -1119,6 +1119,7 @@
   <data name="Trigger_Api" xml:space="preserve"><value>API</value></data>
   <data name="Trigger_Cli" xml:space="preserve"><value>CLI</value></data>
   <data name="Trigger_ConfigurationChange" xml:space="preserve"><value>Configuration change</value></data>
+  <data name="Trigger_StorageMigration" xml:space="preserve"><value>Database change</value></data>
   <data name="Phase_scanning" xml:space="preserve"><value>Scanning</value></data>
   <data name="Phase_indexing" xml:space="preserve"><value>Indexing files</value></data>
   <data name="Phase_analyzing-corpus" xml:space="preserve"><value>Analyzing code</value></data>
@@ -1151,6 +1152,10 @@
   <data name="Tool_get_impact_diagram" xml:space="preserve"><value>Impact or dependency graph as a Mermaid diagram.</value></data>
   <data name="Tool_get_project_information" xml:space="preserve"><value>Projects, source folders, statistics and indexing state.</value></data>
   <data name="Tool_get_indexing_status" xml:space="preserve"><value>Running and recent indexing runs with problems.</value></data>
+  <data name="Tool_get_project_structure" xml:space="preserve"><value>Sub-projects and their dependencies, entry points, test projects and a compact folder tree.</value></data>
+  <data name="Tool_get_architecture_map" xml:space="preserve"><value>Architecture map: modules, services, endpoints and data access with the communication between them.</value></data>
+  <data name="Tool_get_file_dependencies" xml:space="preserve"><value>The files a file depends on, the files that depend on it and the database objects it uses.</value></data>
+  <data name="Tool_get_cross_project_map" xml:space="preserve"><value>Links and resolved relations between projects, aggregated per project pair.</value></data>
   <data name="OAuthClients" xml:space="preserve"><value>OAuth clients</value></data>
   <data name="OAuthClientsSubtitle" xml:space="preserve"><value>Applications (MCP clients, CLI agents, IDE extensions) that may request read-only access on behalf of users.</value></data>
   <data name="OAuthDisabledHint" xml:space="preserve"><value>The OAuth authorization server is disabled (ContextIndex:OAuth:Enabled=false).</value></data>
@@ -1393,6 +1398,10 @@
   <data name="ChannelMcpTools" xml:space="preserve"><value>MCP tool calls</value></data>
   <data name="ChannelMcpEndpoint" xml:space="preserve"><value>MCP endpoint (HTTP)</value></data>
   <data name="ChannelOAuth" xml:space="preserve"><value>OAuth server</value></data>
+  <data name="UsageChannelUi" xml:space="preserve"><value>Web interface</value></data>
+  <data name="UsageChannelMcp" xml:space="preserve"><value>MCP (AI agents)</value></data>
+  <data name="UsageChannelCli" xml:space="preserve"><value>Command line (CLI)</value></data>
+  <data name="UsageChannelEvaluation" xml:space="preserve"><value>Search-quality evaluation</value></data>
   <data name="SeverityCritical" xml:space="preserve"><value>Critical</value></data>
   <data name="Resolved" xml:space="preserve"><value>Resolved</value></data>
   <data name="Monitoring" xml:space="preserve"><value>Monitoring</value></data>
@@ -1775,7 +1784,7 @@
   <data name="LatencyByChannel" xml:space="preserve"><value>Latency by channel</value></data>
   <data name="TopZeroResultQueries" xml:space="preserve"><value>Most frequent queries without results</value></data>
   <data name="QueryTextNotRecorded" xml:space="preserve"><value>Query text is not recorded</value></data>
-  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Enable "Record query text" in the system settings to see queries without results (kept only for the configured retention).</value></data>
+  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Enable "{0}" in the system settings to see queries without results (kept only for the configured retention).</value></data>
   <data name="ReferenceQueries" xml:space="preserve"><value>Reference queries</value></data>
   <data name="ReferenceQueriesHint" xml:space="preserve"><value>Queries with the document that should be found; evaluated against the live index (rank within the top 10).</value></data>
   <data name="EvaluateNow" xml:space="preserve"><value>Evaluate now</value></data>
@@ -3396,6 +3405,7 @@
   <data name="ChatUsageUsers" xml:space="preserve"><value>Active users</value></data>
   <data name="ChatUsageEmpty" xml:space="preserve"><value>No chat usage in this period</value></data>
   <data name="ChatUsageEmptyHint" xml:space="preserve"><value>Every answer of the AI chat is counted here (tokens, time, ratings), without its text.</value></data>
+  <data name="ChatUsageTruncated" xml:space="preserve"><value>This period has more than {0} answers: the figures cover the first {0}. Choose a shorter period for complete figures.</value></data>
   <data name="ChatUsageTokensPerDay" xml:space="preserve"><value>Tokens over time</value></data>
   <data name="ChatUsageQuestionsPerDay" xml:space="preserve"><value>Questions and errors over time</value></data>
   <data name="ChatUsageByModel" xml:space="preserve"><value>By model</value></data>
@@ -4004,6 +4014,8 @@
   <data name="NtfQuietFrom" xml:space="preserve"><value>From</value></data>
   <data name="NtfQuietUntil" xml:space="preserve"><value>Until</value></data>
   <data name="NtfTimeZone" xml:space="preserve"><value>Time zone</value></data>
+  <data name="NtfTimeZoneInUse" xml:space="preserve"><value>Quiet hours are evaluated in {0}.</value></data>
+  <data name="NtfTimeZoneServerDefault" xml:space="preserve"><value>No time zone saved yet: quiet hours are evaluated in the server's time zone, {0}.</value></data>
   <data name="NtfPersonalItem" xml:space="preserve"><value>For you</value></data>
   <data name="NtfOpenLink" xml:space="preserve"><value>Open</value></data>
   <data name="NtfRateLimitedWarning" xml:space="preserve"><value>Rate-limited requests (15 min)</value></data>
@@ -4704,7 +4716,7 @@
   <data name="UsageStatsTitle" xml:space="preserve"><value>Anonymous usage statistics</value></data>
   <data name="UsageStatsSubtitle" xml:space="preserve"><value>Anonymous counts that help improve ContextIndex. You can see exactly what is sent and turn it off at any time.</value></data>
   <data name="UsageStatsSetupOption" xml:space="preserve"><value>Share anonymous usage statistics</value></data>
-  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Recommended. You can change this at any time under Administration → Settings → Usage statistics.</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Recommended. You can change this at any time under {0} → {1}.</value></data>
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Used only for statistics and to improve the product.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex counts locally per hour and sends the counts once a day as one report.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>What is sent</value></data>

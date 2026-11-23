@@ -34,7 +34,8 @@
 
 - Local accounts with ASP.NET Core Identity (PBKDF2 password hashing, 12-character minimum, lockout after 5 failures for 15 minutes).
   Direct sign-ins from the local machine in local mode are rate limited but never lock the account; `contextindex unlock <user>`
-  and `contextindex reset-password <user>` (CLI, needs access to the data directory) clear a lockout.
+  and `contextindex reset-password <user>` (CLI, needs access to the data directory) clear a lockout, and so does a password reset by
+  an administrator under Administration → Users & Access.
 - Cookies: HttpOnly, SameSite=Lax, Secure in central mode, 8 h sliding expiration. The security stamp is re-validated every minute
   (`ContextIndex:Security:SessionRevalidationInterval`) for cookies and open UI circuits, so disabling, demoting or resetting a
   user ends their sessions within that interval. Login, logout and setup forms use antiforgery tokens. Cookie-authenticated
@@ -62,9 +63,11 @@
 ## Authorization
 
 Roles: **Administrator** (everything), **Maintainer** (manage projects granted with *Manage*), **Reader** (read granted projects).
-Grants can target users, roles or external groups, per project or for all projects (`*`). API keys and OAuth tokens never satisfy
-the interactive, management or administration policies; their project access is the owner's user and role grants (group grants
-from an external sign-in apply to the interactive session only).
+Grants can target users, roles or external groups, per project or for all projects (`*`). A *Manage* grant to a user or a role takes
+effect only for Maintainers; a *Manage* grant to an external group applies to every member of that group whatever their role, so
+a Reader can manage a project through a group grant (the role hints and the grant form under Administration → Users & Access say
+so). API keys and OAuth tokens never satisfy the interactive, management or administration policies; their project access is the
+owner's user and role grants (group grants from an external sign-in apply to the interactive session only).
 
 The **global search** of the top bar ([design system](design-system.md#global-search)) authorizes every result group like the page it
 opens, with the permissions re-resolved from the database each time it opens: projects, code and symbols of readable projects only

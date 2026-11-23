@@ -136,7 +136,7 @@ public sealed class NotificationPublisher(
                 if (target is null) continue;
                 var delivery = Create(notification, channel, candidate.Id, webhookId, target, culture, title, body, now);
                 if (channel != NotificationChannels.InApp && notification.Severity < NotificationSeverity.Critical && personal is not null
-                    && QuietHours.QuietUntil(now, personal.QuietHoursStart, personal.QuietHoursEnd, QuietHours.FindZone(personal.TimeZoneId)) is { } until)
+                    && QuietHours.QuietUntil(now, personal.QuietHoursStart, personal.QuietHoursEnd, QuietHours.FindZone(personal.TimeZoneId, time.LocalTimeZone)) is { } until)
                     delivery.NextAttemptAt = until;
                 deliveries.Add(delivery);
             }
