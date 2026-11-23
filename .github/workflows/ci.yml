@@ -117,6 +117,16 @@ jobs:
         run: dotnet pack src/ContextIndex.Plugins.Sdk -c Release -o "$RUNNER_TEMP/sdk"
       - name: Build the sample plugin against the SDK contracts
         run: dotnet build samples/ContextIndex.Samples.ProtoAnalyzer -c Release
+      # The job keeps its name (a required status check, docs/RELEASING.md); it also checks the CLI's .NET tool packages.
+      - name: Pack the CLI as a .NET tool, check the packages, install from them and run (artifact only, never pushed to a feed)
+        env:
+          VERSION: 0.0.0-ci.1 # any valid version; these packages are never published
+        run: |
+          dotnet pack src/ContextIndex.Cli -c Release -o "$RUNNER_TEMP/cli-tool" -p:ContextIndexReleaseVersion="$VERSION"
+          python3 scripts/release/check-cli-tool-packages.py "$RUNNER_TEMP/cli-tool" "$VERSION"
+          dotnet tool install --tool-path "$RUNNER_TEMP/tool" --source "$RUNNER_TEMP/cli-tool" ContextIndex.Cli --version "$VERSION"
+          test "$("$RUNNER_TEMP/tool/contextindex" --version)" = "$VERSION"
+          "$RUNNER_TEMP/tool/contextindex" info --data "$RUNNER_TEMP/tool-data" > /dev/null
 
   docker:
     name: Docker image + Compose (SQLite and PostgreSQL)
