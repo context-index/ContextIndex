@@ -102,6 +102,21 @@ public sealed class UserService(
     }
 
     /// <summary>
+    /// Ends a lockout after too many failed sign-ins and resets the failed count (like <c>contextindex unlock</c>), without
+    /// changing the password or ending sessions. Audited as <c>user.unlocked</c>.
+    /// </summary>
+    public async Task UnlockAsync(AccessScope scope, string userId, CancellationToken cancellationToken)
+    {
+        RequireAdmin(scope);
+        var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException(ServiceMessages.UserNotFound);
+        var wasLockedOut = user.LockoutEnd > DateTimeOffset.UtcNow;
+        await users.SetLockoutEndDateAsync(user, null);
+        await users.ResetAccessFailedCountAsync(user);
+        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.unlocked", Target = user.UserName,
+            Details = wasLockedOut ? null : "was not locked out" }, cancellationToken);
+    }
+
+    /// <summary>
     /// Identity errors keyed by the field they concern, so that clients can show them there: password rules ("password"),
     /// user name ("userName"), email ("email"); anything else under "user".
     /// </summary>
