@@ -2767,7 +2767,7 @@
   <data name="Svc_ChatHfTokenInvalid" xml:space="preserve"><value>Hugging Face token'ı beklenmeyen bir biçimde (beklenen hf_...).</value></data>
   <data name="NavSupport" xml:space="preserve"><value>ContextIndex'i destekleyin</value></data>
   <data name="SupportTitle" xml:space="preserve"><value>ContextIndex'i destekleyin</value></data>
-  <data name="SupportSubtitle" xml:space="preserve"><value>ContextIndex ücretsiz ve açık kaynaklıdır. Bağışlar ve sponsorluklar projenin bakımlı ve bağımsız kalmasını sağlar.</value></data>
+  <data name="SupportSubtitle" xml:space="preserve"><value>ContextIndex ücretsiz kullanılabilir ve kaynak kodu herkese açıktır. Bağışlar ve sponsorluklar projenin bakımlı ve bağımsız kalmasını sağlar.</value></data>
   <data name="SupportWaysTitle" xml:space="preserve"><value>Destek yolları</value></data>
   <data name="SupportNoLinks" xml:space="preserve"><value>Bağış bağlantıları yakında burada yayımlanacak. Projeyi destekleme ilginiz için teşekkür ederiz!</value></data>
   <data name="SupportExternalNote" xml:space="preserve"><value>Düğmeler sağlayıcının web sitesini yeni bir sekmede açar. ContextIndex bu hizmetlere hiçbir şey göndermez.</value></data>
@@ -3664,6 +3664,11 @@
   <data name="AiGpuPlatformSupport" xml:space="preserve"><value>GPU hızlandırma (Vulkan), güncel ekran kartı sürücüsü olan x64 bilgisayarlarda Windows ve Linux üzerinde çalışır. macOS, ARM cihazlar ve kapsayıcı imajında modeller CPU üzerinde çalışır.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>Bu sistemde GPU hızlandırma yok: modeller CPU üzerinde çalışır. x64 bilgisayarlarda Windows ve Linux üzerinde kullanılabilir.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>Telefonunuzdaki PayPal uygulamasıyla tarayın</value></data>
+  <data name="SupportMoreWaysTitle" xml:space="preserve"><value>Diğer destek yolları</value></data>
+  <data name="SupportBuyMeACoffeeButton" xml:space="preserve"><value>Bana bir kahve ısmarlayın</value></data>
+  <data name="SupportStripeButton" xml:space="preserve"><value>Kartla bağış yapın</value></data>
+  <data name="SupportGitHubSponsorsButton" xml:space="preserve"><value>GitHub'da sponsor olun</value></data>
+  <data name="SupportPayPalButton" xml:space="preserve"><value>PayPal ile bağış yapın</value></data>
   <data name="AiStateGenerating" xml:space="preserve"><value>Yanıtlıyor</value></data>
   <data name="AiStateLoading" xml:space="preserve"><value>Yükleniyor</value></data>
   <data name="AiStateReady" xml:space="preserve"><value>Yüklü</value></data>
@@ -4693,7 +4698,7 @@
   <data name="UsageStatsWhat" xml:space="preserve"><value>Saatlik sayımlar (moda göre aramalar, alana göre HTTP API istekleri, MCP araç çağrıları, dizinleme çalıştırmaları, sohbet yanıtları ve üretilen token'lar), kullanılan modellerin katalog kimlikleri ve bu kurulumun sınıfları: sürüm, işletim sistemi, işlemci çekirdekleri, bellek, GPU üreticisi ve sınıfı, veritabanı türü, proje sayısı ve dizinlenen dosyaların yaklaşık toplamları.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Asla gönderilmeyenler</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Kişisel veri, dosya içeriği, proje veya dosya adı, yol, arama sorgusu veya istem, kullanıcı adı gönderilmez. IP adresleri saklanmaz: alıcı bağlantıdan yalnızca ülkeyi ve kıtayı çıkarır.</value></data>
-  <data name="UsageStatsHonesty" xml:space="preserve"><value>Saklanan saatler hash ile zincirlenir ve her rapor imzalanır; bu nedenle saklanan istatistiklerdeki değişiklikler fark edilir. Açık kaynaklı bir istemci tamamen kurcalamaya dayanıklı yapılamaz; asıl koruma alıcının denetimleridir.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>Saklanan saatler hash ile zincirlenir ve her rapor imzalanır; bu nedenle saklanan istatistiklerdeki değişiklikler fark edilir. Kaynak kodu herkese açık bir istemci tamamen kurcalamaya dayanıklı yapılamaz; asıl koruma alıcının denetimleridir.</value></data>
   <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Sonraki raporun önizlemesi</value></data>
   <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Sonraki rapor (önizleme)</value></data>
   <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Bu, bir sonraki gönderimin ileteceği gerçek JSON'dur. Devam eden saat, bittiğinde eklenir.</value></data>

@@ -2767,7 +2767,7 @@
   <data name="Svc_ChatHfTokenInvalid" xml:space="preserve"><value>Le jeton Hugging Face a un format inattendu (format attendu hf_...).</value></data>
   <data name="NavSupport" xml:space="preserve"><value>Soutenir ContextIndex</value></data>
   <data name="SupportTitle" xml:space="preserve"><value>Soutenir ContextIndex</value></data>
-  <data name="SupportSubtitle" xml:space="preserve"><value>ContextIndex est gratuit et open source. Les dons et le sponsoring permettent de le maintenir et de préserver son indépendance.</value></data>
+  <data name="SupportSubtitle" xml:space="preserve"><value>ContextIndex est gratuit et son code source est consultable publiquement. Les dons et le sponsoring permettent de le maintenir et de préserver son indépendance.</value></data>
   <data name="SupportWaysTitle" xml:space="preserve"><value>Comment soutenir le projet</value></data>
   <data name="SupportNoLinks" xml:space="preserve"><value>Les liens de don seront bientôt publiés ici. Merci de votre intérêt pour le soutien du projet !</value></data>
   <data name="SupportExternalNote" xml:space="preserve"><value>Les boutons ouvrent le site web du prestataire dans un nouvel onglet. ContextIndex n'envoie rien à ces services.</value></data>
@@ -3664,6 +3664,11 @@
   <data name="AiGpuPlatformSupport" xml:space="preserve"><value>L’accélération GPU (Vulkan) fonctionne sous Windows et Linux sur les ordinateurs x64 avec un pilote graphique récent. Sous macOS, sur les appareils ARM et dans l’image conteneur, les modèles tournent sur le CPU.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>L’accélération GPU n’est pas disponible sur ce système : les modèles tournent sur le CPU. Elle est disponible sous Windows et Linux sur les ordinateurs x64.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>Scannez avec l’application PayPal sur votre téléphone</value></data>
+  <data name="SupportMoreWaysTitle" xml:space="preserve"><value>Autres façons de soutenir</value></data>
+  <data name="SupportBuyMeACoffeeButton" xml:space="preserve"><value>Offrez-moi un café</value></data>
+  <data name="SupportStripeButton" xml:space="preserve"><value>Faire un don par carte</value></data>
+  <data name="SupportGitHubSponsorsButton" xml:space="preserve"><value>Sponsoriser sur GitHub</value></data>
+  <data name="SupportPayPalButton" xml:space="preserve"><value>Faire un don avec PayPal</value></data>
   <data name="AiStateGenerating" xml:space="preserve"><value>Répond</value></data>
   <data name="AiStateLoading" xml:space="preserve"><value>Chargement</value></data>
   <data name="AiStateReady" xml:space="preserve"><value>Chargé</value></data>
@@ -4693,7 +4698,7 @@
   <data name="UsageStatsWhat" xml:space="preserve"><value>Des comptages horaires (recherches par mode, requêtes de l'API HTTP par domaine, appels d'outils MCP, indexations, réponses du chat et jetons générés), les identifiants de catalogue des modèles utilisés et des classes de cette installation : version, système d'exploitation, cœurs de processeur, mémoire, fabricant et classe du GPU, type de base de données, nombre de projets et totaux approximatifs des fichiers indexés.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Ce qui n'est jamais envoyé</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Aucune donnée personnelle, aucun contenu de fichier, aucun nom de projet ou de fichier, aucun chemin, aucune requête de recherche ni aucun prompt, aucun nom d'utilisateur. Les adresses IP ne sont pas conservées : le récepteur en déduit seulement le pays et le continent.</value></data>
-  <data name="UsageStatsHonesty" xml:space="preserve"><value>Les heures enregistrées sont chaînées par hachage et chaque rapport est signé : les modifications des statistiques enregistrées sont détectées. Un client open source ne peut pas être rendu totalement infalsifiable ; la vraie protection, ce sont les contrôles du récepteur.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>Les heures enregistrées sont chaînées par hachage et chaque rapport est signé : les modifications des statistiques enregistrées sont détectées. Un client dont le code source est public ne peut pas être rendu totalement infalsifiable ; la vraie protection, ce sont les contrôles du récepteur.</value></data>
   <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Aperçu du prochain rapport</value></data>
   <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Prochain rapport (aperçu)</value></data>
   <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Voici le JSON réel que le prochain envoi transmet. L'heure en cours est ajoutée une fois terminée.</value></data>

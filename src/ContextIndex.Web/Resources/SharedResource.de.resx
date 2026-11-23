@@ -2767,7 +2767,7 @@
   <data name="Svc_ChatHfTokenInvalid" xml:space="preserve"><value>Das Hugging-Face-Token hat ein unerwartetes Format (erwartet hf_...).</value></data>
   <data name="NavSupport" xml:space="preserve"><value>ContextIndex unterstützen</value></data>
   <data name="SupportTitle" xml:space="preserve"><value>ContextIndex unterstützen</value></data>
-  <data name="SupportSubtitle" xml:space="preserve"><value>ContextIndex ist kostenlos und Open Source. Spenden und Sponsoring halten das Projekt gepflegt und unabhängig.</value></data>
+  <data name="SupportSubtitle" xml:space="preserve"><value>ContextIndex ist kostenlos nutzbar und sein Quellcode ist öffentlich einsehbar. Spenden und Sponsoring halten das Projekt gepflegt und unabhängig.</value></data>
   <data name="SupportWaysTitle" xml:space="preserve"><value>Möglichkeiten zur Unterstützung</value></data>
   <data name="SupportNoLinks" xml:space="preserve"><value>Die Spendenlinks werden hier in Kürze veröffentlicht. Danke für dein Interesse, das Projekt zu unterstützen!</value></data>
   <data name="SupportExternalNote" xml:space="preserve"><value>Die Schaltflächen öffnen die Website des Anbieters in einem neuen Tab. ContextIndex sendet nichts an diese Dienste.</value></data>
@@ -3664,6 +3664,11 @@
   <data name="AiGpuPlatformSupport" xml:space="preserve"><value>Die GPU-Beschleunigung (Vulkan) funktioniert unter Windows und Linux auf x64-Computern mit aktuellem Grafiktreiber. Unter macOS, auf ARM-Geräten und im Container-Image laufen die Modelle auf der CPU.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>Auf diesem System gibt es keine GPU-Beschleunigung: Die Modelle laufen auf der CPU. Verfügbar ist sie unter Windows und Linux auf x64-Computern.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>Mit der PayPal-App auf dem Handy scannen</value></data>
+  <data name="SupportMoreWaysTitle" xml:space="preserve"><value>Weitere Möglichkeiten</value></data>
+  <data name="SupportBuyMeACoffeeButton" xml:space="preserve"><value>Spendier mir einen Kaffee</value></data>
+  <data name="SupportStripeButton" xml:space="preserve"><value>Per Karte spenden</value></data>
+  <data name="SupportGitHubSponsorsButton" xml:space="preserve"><value>Auf GitHub sponsern</value></data>
+  <data name="SupportPayPalButton" xml:space="preserve"><value>Mit PayPal spenden</value></data>
   <data name="AiStateGenerating" xml:space="preserve"><value>Antwortet</value></data>
   <data name="AiStateLoading" xml:space="preserve"><value>Wird geladen</value></data>
   <data name="AiStateReady" xml:space="preserve"><value>Geladen</value></data>
@@ -4693,7 +4698,7 @@
   <data name="UsageStatsWhat" xml:space="preserve"><value>Stündliche Zählungen (Suchen nach Modus, HTTP-API-Anfragen nach Bereich, MCP-Toolaufrufe, Indexläufe, Chat-Antworten und erzeugte Tokens), die Katalog-IDs der verwendeten Modelle und Klassen dieser Installation: Version, Betriebssystem, Prozessorkerne, Arbeitsspeicher, GPU-Hersteller und -Klasse, Datenbanktyp, Anzahl der Projekte und ungefähre Summen der indexierten Dateien.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Was nie gesendet wird</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Keine personenbezogenen Daten, keine Dateiinhalte, keine Projekt- oder Dateinamen, keine Pfade, keine Suchanfragen oder Prompts, keine Benutzernamen. IP-Adressen werden nicht gespeichert: Der Empfänger leitet aus der Verbindung nur Land und Kontinent ab.</value></data>
-  <data name="UsageStatsHonesty" xml:space="preserve"><value>Gespeicherte Stunden sind per Hash verkettet und jeder Bericht ist signiert, daher werden Änderungen an der gespeicherten Statistik erkannt. Ein Open-Source-Client lässt sich nicht vollständig manipulationssicher machen; der eigentliche Schutz sind die Prüfungen des Empfängers.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>Gespeicherte Stunden sind per Hash verkettet und jeder Bericht ist signiert, daher werden Änderungen an der gespeicherten Statistik erkannt. Ein Client mit öffentlichem Quellcode lässt sich nicht vollständig manipulationssicher machen; der eigentliche Schutz sind die Prüfungen des Empfängers.</value></data>
   <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Vorschau des nächsten Berichts</value></data>
   <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Nächster Bericht (Vorschau)</value></data>
   <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Das ist das echte JSON, das der nächste Versand überträgt. Die laufende Stunde kommt hinzu, sobald sie vorbei ist.</value></data>

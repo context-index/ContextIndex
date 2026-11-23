@@ -2,18 +2,20 @@ namespace ContextIndex.Infrastructure.Configuration;
 
 /// <summary>
 /// Ways to support the ContextIndex project (<c>ContextIndex:Support</c>). The links belong to the project maintainers and are the
-/// same for every installation; administrators of a deployment can hide the page with <see cref="Enabled"/>. Empty links are not
-/// shown. Nothing is fetched from the internet: the page only renders the configured links and sponsor names.
+/// same for every installation (defaults in <c>appsettings.json</c>); administrators of a deployment can hide the page and every link
+/// with <see cref="Enabled"/>, or a single channel by setting it to an empty value. Nothing is fetched from the internet: the page only
+/// renders the configured links (Buy Me a Coffee and Stripe as QR cards with codes encoded locally, GitHub Sponsors and PayPal as
+/// buttons) and sponsor names.
 /// </summary>
 public sealed class SupportOptions
 {
     /// <summary>Show the "Support ContextIndex" page and navigation entry to all signed-in users.</summary>
     public bool Enabled { get; set; } = true;
 
-    /// <summary>GitHub Sponsors user or organization name (or the full https://github.com/sponsors/... URL).</summary>
+    /// <summary>GitHub Sponsors user or organization name (or the full https://github.com/sponsors/... URL); a "Sponsor on GitHub" button.</summary>
     public string? GitHubSponsors { get; set; }
 
-    /// <summary>PayPal.Me name (or a full https://paypal.me/... or https://www.paypal.com/... donation URL).</summary>
+    /// <summary>PayPal.Me name (or a full https://paypal.me/... or https://www.paypal.com/... donation URL); a button next to GitHub Sponsors.</summary>
     public string? PayPal { get; set; }
 
     /// <summary>
@@ -22,10 +24,10 @@ public sealed class SupportOptions
     /// </summary>
     public bool PayPalQrCode { get; set; }
 
-    /// <summary>Buy Me a Coffee page name (or the full https://buymeacoffee.com/... URL).</summary>
+    /// <summary>Buy Me a Coffee page name (or the full https://buymeacoffee.com/... URL); a card with a QR code.</summary>
     public string? BuyMeACoffee { get; set; }
 
-    /// <summary>Stripe Payment Link (https://buy.stripe.com/... or https://donate.stripe.com/...).</summary>
+    /// <summary>Stripe Payment Link (https://buy.stripe.com/... or https://donate.stripe.com/...); a card with a QR code.</summary>
     public string? Stripe { get; set; }
 
     /// <summary>Sponsors shown on the support page.</summary>

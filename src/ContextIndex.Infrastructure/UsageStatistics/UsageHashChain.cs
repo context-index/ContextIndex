@@ -14,7 +14,7 @@ namespace ContextIndex.Infrastructure.UsageStatistics;
 /// <item><b>MAC</b> (local only): HMAC-SHA-256 of the hash with a random key that is encrypted with the installation's Data Protection key
 /// ring. Changing a counter in the database without that key cannot produce a matching MAC, and a send refuses a broken chain.</item>
 /// </list>
-/// Honest limits: this is an open-source client. Whoever controls the machine (its key ring, its process or the source code) can
+/// Honest limits: the client's source code is public. Whoever controls the machine (its key ring, its process or the source code) can
 /// produce any counters with a valid chain, or simply send made-up reports. The chain makes edits of the stored rows evident and lets
 /// the receiver detect rewritten or replayed history; the receiver's checks (signature per installation, idempotent batch ids,
 /// continuity, plausibility limits, rate limits) are the real defence.
