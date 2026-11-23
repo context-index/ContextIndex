@@ -11,7 +11,7 @@
             <h3 class="ci-folder-name">@(string.IsNullOrWhiteSpace(Folder.Name) ? L["NewFolder"] : Folder.Name)</h3>
             @if (Folder.LastIndexedAt is not null)
             {
-                <span class="ci-help">@L["LastIndexedAt", Ui.Date(Folder.LastIndexedAt)] @(Folder.LastIndexedBranch is null ? "" : $"· {Folder.LastIndexedBranch}") @(Folder.LastIndexedCommit is null ? "" : $"@ {Ui.ShortCommit(Folder.LastIndexedCommit)}")</span>
+                <span class="ci-help">@L["LastIndexedAt", Ui.Date(Folder.LastIndexedAt)] @(Ui.IndexedRevision(L, Folder.LastIndexedBranch, Folder.LastIndexedCommit) is { } revision ? $"· {revision}" : "")</span>
             }
         </div>
         @if (LocationReadOnly && !ReadOnly)
@@ -127,7 +127,7 @@
             }
             else
             {
-                <Badge Icon="@Icons.Branch" Mono="true">@(Git.Revision.Branch ?? L["DetachedHead"])</Badge>
+                <Badge Icon="@Icons.Branch" Mono="true">@(Ui.Branch(L, Git.Revision.Branch) ?? L["DetachedHead"])</Badge>
                 <span class="ci-mono ci-small" title="@Git.Revision.Commit">@Ui.ShortCommit(Git.Revision.Commit)</span>
                 @if (Git.UncommittedFiles > 0)
                 {
@@ -155,7 +155,7 @@
                         {
                             <tr>
                                 <td class="ci-mono ci-break">@worktree.Path @(worktree.IsMain ? $"({L["MainWorktree"]})" : "")</td>
-                                <td>@(worktree.Branch ?? "–")</td>
+                                <td>@(Ui.Branch(L, worktree.Branch) ?? "–")</td>
                                 <td class="ci-mono">@Ui.ShortCommit(worktree.Commit)</td>
                             </tr>
                         }

@@ -29,5 +29,8 @@
 }
 .ci-switcher-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .ci-switcher-name { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ci-switcher-branch { font-family: var(--ci-font-mono); font-size: 11px; color: var(--ci-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-switcher-sub { font-size: 11px; color: var(--ci-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Branch and commit are identifiers (monospace, left to right); the project count is text in the UI font with tabular digits. */
+.ci-switcher-branch { font-family: var(--ci-font-mono); text-align: start; }
+.ci-switcher-count { font-family: var(--ci-font-ui); font-variant-numeric: tabular-nums; }
 .ci-switcher-wrap ::deep .ci-switcher-chevron { color: var(--ci-text-muted); }

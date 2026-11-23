@@ -103,7 +103,7 @@
                     <SelectOption Value="@string.Empty">@L["GxAnyBranch"]</SelectOption>
                     @foreach (var item in KnownBranches)
                     {
-                        <SelectOption Value="@item">@item</SelectOption>
+                        <SelectOption Value="@item">@Ui.Branch(L, item)</SelectOption>
                     }
                 </Select>
                 <NumberField TValue="int" Label="@L["GxMaxNodes"]" @bind-Value="maxNodes" Min="10" Max="@maxNodeLimit.ToString(System.Globalization.CultureInfo.InvariantCulture)" Step="10" Class="gx-param-number" data-testid="graph-max-nodes" />
