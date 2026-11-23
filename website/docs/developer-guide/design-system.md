@@ -1,0 +1,246 @@
+---
+title: "Design system"
+description: "The web interface's building blocks: style sheets, themes, tokens, contrast, the component library, global search, actions and labels, validation, the Content-Security-Policy and the interface rules."
+---
+
+The web interface (`src/ContextIndex.Web`) is a developer console built with plain CSS and Razor components, without a UI
+framework. This page describes its building blocks and rules. The live reference is the administrator-only page **`/ui-kit`**, which
+renders every component in the dark and the light theme side by side.
+
+## Files {#files}
+
+| File | Purpose |
+|---|---|
+| `wwwroot/css/tokens.css` | Design tokens (`--ci-*` custom properties) for the dark default and `[data-theme="light"]` |
+| `wwwroot/css/fonts.css` | `@font-face` rules of the self-hosted fonts in `wwwroot/fonts` (SIL OFL 1.1, see [Localization: Fonts](./localization.md#fonts)) |
+| `wwwroot/css/base.css` | Element defaults, focus ring, selection, scrollbars, reduced motion, skip link |
+| `wwwroot/css/layout.css` | The application shell (sidebar, drawer, top bar), page wrapper, page grids, sign-in card, print rules |
+| `wwwroot/css/forms.css` | Fields, labels, inputs, selects, checkboxes and switches, radios, fieldsets, form grids |
+| `wwwroot/css/utilities.css` | Small layout and text helpers (`ci-stack`, `ci-cluster`, `ci-grid`, `ci-mono`, `ci-muted` …) and the graph explorer's Cytoscape rule |
+| `wwwroot/css/rtl.css` | What logical properties cannot express for right-to-left pages (see [Localization: Right-to-left](./localization.md#right-to-left-arabic)) |
+| `wwwroot/js/theme-init.js` | Sets `data-theme` on `<html>` before the first paint |
+| `wwwroot/js/ci.js` | ES module: theme, clipboard, `<dialog>` helpers, keyboard shortcuts, roving focus, listbox and palette helpers, graph panning |
+| `wwwroot/js/graph-explorer.js` | The graph explorer |
+| `wwwroot/js/api-docs-csp.js` | Gives the style elements that the API reference creates the page's nonce (see [Content-Security-Policy](#content-security-policy)) |
+| `Components/UI/*` | The component library (namespace `ContextIndex.Web.Components.UI`) |
+| `*.razor.css` | Component-scoped styles (CSS isolation). Pages wrap their markup in `<div class="ci-page">` so that `::deep` works. |
+
+`Components/App.razor` loads `tokens.css`, `fonts.css`, `base.css`, `layout.css`, `forms.css` and `utilities.css` in this order, then
+the bundled scoped styles (`ContextIndex.Web.styles.css`) and finally `rtl.css`.
+
+## Themes {#themes}
+
+Dark is the default. The theme toggle in the top bar (and on the sign-in pages) stores the choice in `localStorage` (`ci-theme`);
+without a stored choice, `theme-init.js` follows the operating system (`prefers-color-scheme: light` gives the light theme, anything
+else the dark one). Any element can set `data-theme` to render a subtree in the other theme, as `/ui-kit` does.
+
+## Tokens {#tokens}
+
+| Group | Tokens |
+|---|---|
+| Surfaces | `bg`, `sidebar`, `surface`, `surface-2`, `surface-3`, `inset`, `hover`, `selected`; borders `border`, `border-subtle`, `border-strong`, `border-focus`; `control-border` for form controls |
+| Text | `text`, `text-strong`, `text-2`, `text-muted`, `text-dim` |
+| Accent | `accent` (teal), `accent-2` (violet, used sparingly), `on-accent`, soft and border variants, `inverse-*` |
+| Brand | Themed `brand-frame`, `brand-lines`, `brand-dot`, `brand-word`, `brand-word-accent` (the dark or light variant of the mark and wordmark) and the fixed palette `brand-mint`, `brand-paper`, `brand-violet`, `brand-teal`, `brand-ink`, `brand-violet-deep`. Only the brand components use them. |
+| Status | `success`, `info`, `warning`, `error`, each with `-text`, `-soft` and `-border` |
+| Code and evidence | `code-bg`, `code-text`, `line-number`, `line-highlight`, `evidence-line`, `mark-*` |
+| Charts | `chart-1` … `chart-4`, `chart-error`, `chart-grid`, `chart-axis` |
+| Type | `font-ui` (Inter), `font-mono` (JetBrains Mono), `font-display` (Space Grotesk); sizes `text-xs` … `text-xl` |
+| Spacing, radius, motion | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease` |
+| Layout | `sidebar-w`, `sidebar-w-collapsed`, `topbar-h`, `content-max`, `control-h` (`-sm`, `-lg`) |
+
+Use tokens, never literal colours, in component styles.
+
+### Contrast (WCAG 2.2 AA) {#contrast}
+
+Every text token is checked on every surface token (4.5:1), and non-text elements (control borders, focus ring, status and chart
+marks) against the surfaces they sit on (3:1): 122 pairs per theme, no failures. The lowest values:
+
+| Theme | Text (at least 4.5) | Non-text (at least 3) |
+|---|---|---|
+| Dark | `text-dim` / `line-number` on `surface-3`: 4.85 | `control-border` on `surface-2`: 3.21 |
+| Light | `text-dim` / `line-number` on `surface-3`: 4.77 | `chart-1` on `surface`: 3.30 |
+
+Body text (`text` on `bg`) is 16:1 in the dark theme. When a token changes, check the pairs again.
+
+## Brand {#brand}
+
+The mark, the lockups and the icons are in `docs/brand` (its `README.md` is the brand guide: files, colours, wordmark, clear space and
+minimum sizes). Use the files as they are; do not redraw, re-colour or re-proportion them. In the interface the brand colours are the
+`--ci-brand-*` tokens, so the mark is the dark variant in the dark theme and the light variant in the light theme. The wordmark is
+Space Grotesk SemiBold, always Latin, also on Arabic pages.
+
+The rasters the web app serves (`favicon.ico`, `favicon-*.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`,
+`site.webmanifest` in `wwwroot`) are generated from `favicon.svg` and `app-icon.svg`: when a source changes, render them again at their
+exact pixel sizes. The documentation site uses copies of the lockups in `website/static/img/brand`.
+
+## Components {#components}
+
+| Group | Components |
+|---|---|
+| Shell | `AppShell`, `SideNav` (`NavCatalog`), `TopBar` (with `GlobalSearch`), `Breadcrumbs` (`ShellState`), `ProjectSwitcher`, `UserMenu` (`HasNews`: a dot on the avatar and *New* at *Release notes* after an upgrade), `ThemeToggle`, `StaticThemeToggle`, `LanguageSwitch`, `MadeInSwitzerland`; `WhatsNewNotice` (`Components/Shared`, the one-time "ContextIndex was updated" notice above the toasts) |
+| Brand | `BrandMark` (variants `Auto`, `Dark`, `Light`, `Mono` through `BrandTheme`), `BrandWordmark`, `BrandLogo` (the horizontal lockup), `AssistantMark` (the AI assistant's mark: the brand mark with a sparkle instead of the dot; `Simplified` for 20 px and below, `Active` pulses the sparkle, not with reduced motion; the line icon `Icons.Assistant` for navigation) |
+| Primitives | `Button`, `Icon` (`Icons`), `Badge`, `StatusChip`, `CertaintyBadge`, `Callout`, `Kbd`, `Avatar`, `Card`, `Section`, `PageHeader`, `StatTile`, `ProgressBar`, `Skeleton`, `Tooltip`, `Highlight` |
+| Inputs | `TextField`, `NumberField`, `Select`/`SelectOption`, `Checkbox` (also as a switch), `RadioCards`, `SegmentedControl`, `TabBar`, `Tabs`/`TabPanel`, `FilterChip`, `SearchField`, `PathInput` |
+| Data | `DataTable` with `SortHeader` and `Pagination` (10/25/50), `BarChart`, `LineChart` (`ChartSeries`, `ChartPoint`), `StackedBar` (`StackSegment`), `Sparkline`, `ActivityList` |
+| Code and evidence | `CodeBlock`, `CopyButton`, `SourceRef`, `SearchResultCard`, `EvidencePanel`, `TokenBudgetMeter`, `Stepper` |
+| Graph | `DependencyGraph`: node buttons over SVG edges, certainty styles (verified, documented, inferred, unknown), zoom, fit and pan, a list fallback below 720 px |
+| Overlays and feedback | `Dialog` (native `<dialog>`; sizes `Small`, `Medium`, `Large` and `Wide`, a nearly full-viewport master-detail dialog whose panes scroll on their own, full screen below 900 px), `ConfirmService` with `ConfirmHost`, `ToastService` with `ToastHost`, `Drawer`, `Menu`/`MenuItem` |
+| Validation | `ErrorSummary` (`ValidationIssue`, `ValidationField`), `Section ErrorCount`, `Stepper Invalid`, field `Error` with `Id` |
+| AI chat (`Components/Shared/Chat`) | `ChatAnswer`, `ChatSources`, `ChatOptionRow`, `ChatUsageView`, `ChatMemoryEditor`, `DownloadRow`, `ModelCapabilityBadges`, `ChatThinkToggle`, `ChatThinkHint`, `ChatModelChip`, `ChatModelPicker` (an ARIA listbox with arrows, Home/End, type-ahead and `aria-activedescendant`, a bottom sheet below 720 px), `ModelCapabilityIcons`, `HfHitCard`, `HfDetailsPane` |
+| States | `EmptyState`, `ErrorState`, `AccessDenied`, `StaleIndexNotice`, `DegradedModeNotice` |
+| Live data | `PageVisibility` (the Page Visibility API through `ci.visibility`) and `Poller` (interval refresh that pauses while the tab is hidden and refreshes once when it becomes visible again) |
+
+Never open a dialog on top of another: show the next step inside it.
+
+### Charts {#charts}
+
+- `LineChart` draws up to four time series in plain SVG: chart colours 1-4 plus distinct dash patterns (never colour alone), an
+  optional threshold line, a legend with the latest values, `role="img"` with a summary (minimum, average, maximum and latest value
+  per series) and a visually hidden data table (at most 48 evenly spaced rows, always including the latest sample). Samples further
+  apart than `MaxGap` are not connected, so missing data shows as a gap. `Fill` shades the area below each line, `Stacked` draws each
+  series on top of the previous ones, and `ShowTable` shows the data as a visible, scrollable table instead of the plot. `Resolution`
+  names what one point is ("Hourly averages"). Hover columns (60 per chart) show the values of their time slice, with minimum, maximum
+  and 95th percentile when `ChartPoint` carries them; series above 1,200 points are thinned per pixel column (first, lowest, highest
+  and last point kept).
+- Hidden chart tables sit inside a `visually-hidden` wrapper: tables ignore width and overflow and would otherwise widen the page on
+  phones.
+- `StackedBar` shows parts of a whole on one bar, with a legend that repeats every part as text (tones 2 and 4 are hatched).
+- `TimeRangePicker` (`Components/Shared`) is the time filter of every monitoring page: presets from 1 hour to 1 year (presets longer
+  than `MaxDays`, the retention of the page's data, are disabled with the reason as their title; optionally *Live*) and *Custom*
+  with two `datetime-local` fields limited to the retention. Pages keep the `TimeRangeSelection` in the URL query and navigate with
+  `replace: true`.
+
+The monitoring components live in `Components/Shared`: `SystemIndicator` and `NotificationBell` (top bar), `RequestAnalyticsView`,
+the System monitor panels in `Components/Shared/SystemMonitor` and the `MonitoringUi` formatting helpers.
+
+## Global search {#global-search}
+
+The field in the top bar (`Components/Shared/GlobalSearch`) searches everything the signed-in user may see. Ctrl+K or ⌘K (or `/` on
+pages without their own search field) focuses it.
+
+- **Pattern.** An ARIA combobox (`role="combobox"`, `aria-expanded`, `aria-controls`, `aria-autocomplete="list"`,
+  `aria-activedescendant`) with a listbox of `role="group"` sections and `role="option"` rows. The focus stays in the field: ↑ and ↓
+  move the active option (wrapping), Enter opens it, Tab and Shift+Tab move to the first option of the next or previous group, Escape
+  closes (or returns from a single group to all results). Enter without an active option, and the last option *See all results for
+  "…"*, open the search page with the query. A polite live region announces the number of results once all groups have answered.
+  `ci.js` (`ci.palette`) suppresses the browser's default actions of these keys, closes on a click or focus outside, scrolls the
+  active option into view and stores recent searches and opened items per user in `localStorage` (`ci-gs-recent:<user>`, six each).
+- **Groups** (`ContextIndex.Web.QuickSearch`), each authorized like the page it opens: *Pages and settings* (labels matched in the UI
+  language and in English; administrator entries for administrators only), *Actions*, *Projects*, *Code and docs* (keyword search
+  over the readable projects), *Entities and symbols*, *Chat conversations* (the user's own, by title and questions, never answers),
+  *API keys*, and for administrators *Models*, *Plugins*, *Users*, *OAuth clients* and *Audit log* (the most recent 5,000 entries).
+  At most five items per group; *Show all in …* lists one group with up to 25.
+- **Performance.** Pages, settings and actions are matched in memory at once. After a 150 ms pause the database groups run off the
+  circuit (`CircuitWork`) and appear as they answer; every keystroke cancels the previous query. `QuickSearchPerformanceTests`
+  measures each group.
+- **Layout.** The results open below the field, at least 600 px wide; below 720 px the field and the results become a full-screen
+  sheet. Titles take the direction of their text (`dir="auto"`); paths and code lines stay left-to-right in Arabic. Matches are marked
+  with `Highlight`.
+
+## Actions and labels {#actions-and-labels}
+
+Actions and information must never look alike:
+
+- **Actions are buttons.** Anything that does something (saves, sets a default, opens a panel, navigates as a call to action) is a
+  `Button` (with `Href` when it navigates). `Variant` gives the weight: primary for the main action, secondary for normal actions,
+  ghost for low emphasis, danger for destructive ones. Toggle buttons set `Pressed` (`aria-pressed`, with a check mark or a changed
+  icon in the on state, never colour alone).
+- **Information is a badge.** `Badge` and `StatusChip` are never interactive: no click handler, no link, no tab stop. They label state
+  next to the actions that change it (the default model shows a "Default" badge, every other model a "Set as default" button). Next to
+  buttons, badges use the soft or outline variants.
+- **Filter chips are filters only.** `FilterChip` is either a filter toggle (`Pressed`) or an applied filter with a remove button
+  (`OnRemove`); a chip with neither throws. Do not style links or buttons as pills or tags.
+- The AI chat's paragraph origin labels (`.ci-origin`) are information and never focusable; the citation markers in the text (`P1`,
+  `W1`) are the links.
+
+## Validation {#validation}
+
+Every validation problem is shown where it is, and nothing relies on colour alone:
+
+- **Field:** `TextField`, `NumberField`, `Select` and `PathInput` take `Error` (or an error `State`): error border, the message under the
+  field with an icon, `aria-invalid="true"` and `aria-describedby` pointing at the message. Give validated fields a stable `Id`.
+- **Section:** `Section ErrorCount="n"` draws the error border and a marker on the start edge (right in Arabic) and adds an "n
+  problems" label to the heading (see [Localization: Counts and plurals](./localization.md#counts-and-plurals)).
+- **Wizard:** `Stepper Invalid` marks steps with problems ("!" and "Needs attention" instead of the check mark).
+- **Summary:** `ErrorSummary Issues=… Attempt=…` is an alert callout listing each problem as a button "Label: message" that scrolls to
+  the field and focuses it (`ci.form.focusField`). When `Attempt` changes (a submit failed) the first problem's field receives the
+  focus once.
+- **Pages** derived from `AppComponentBase` get `ValidationAttempt`, `IssuesFor(new ValidationField(key, label, id), …)` (turns the
+  service's validation keys into summary entries in form order), `IssuesOnlyFor` and `ErrorCountFor(keys)`.
+- **Submit buttons stay enabled.** Instead of a disabled button with a reason somewhere else, the submit lists what is missing, marks
+  it and moves the focus there. Required values are flagged after the first attempt; invalid values while typing.
+- Colours: `error` for borders and markers (non-text 3:1: 8.3 dark, 4.7 light on `surface`), `error-text` for messages (9.4 dark, 5.9
+  light on `error-soft`).
+
+## Content-Security-Policy {#content-security-policy}
+
+Every page of the application is served with a Content-Security-Policy and a per-response nonce
+(`src/ContextIndex.Web/Security/ContentSecurityPolicy.cs`):
+
+```text
+default-src 'self'; script-src 'self' 'nonce-…';
+style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'nonce-…' 'sha256-…'; style-src-attr 'unsafe-inline';
+img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws://<host> wss://<host>; frame-ancestors 'none'; base-uri 'self';
+form-action 'self' <form targets>; object-src 'none'
+```
+
+What this means for components:
+
+- **Scripts**: files under `wwwroot/js`, or inline scripts that carry the nonce (`ContentSecurityPolicy.Nonce(HttpContext)`): the Blazor
+  import map, the API reference page and the setup page do. There is no `'unsafe-inline'` for scripts; any other inline script or
+  event-handler attribute is blocked.
+- **Style elements**: style sheets of this origin, inline `<style>` elements **with the nonce**, and the one inline style sheet of the
+  Blazor framework (its default reconnection dialog), allowed by its SHA-256 (`BlazorReconnectStyleHash`). A framework update that
+  changes that style sheet makes the E2E `ContentSecurityPolicyTests` fail with the new hash. The API reference (Scalar) gives the style
+  elements it creates the nonce through `<meta property="csp-nonce">` and `js/api-docs-csp.js`. Injected `<style>` elements without
+  the nonce are blocked.
+- **Style attributes** stay allowed (`style-src-attr 'unsafe-inline'`): components set dynamic widths, heights, colours and positions
+  (progress bars, meters, charts, the graph explorer) with `style="…"`. Markup that users or documents provide is sanitized before it
+  is rendered (no style attributes; `SafeMarkdown`, `ChatMarkdown`).
+- `style-src 'self' 'unsafe-inline'` is only the fallback for browsers without `style-src-elem` and `style-src-attr` (Chromium before
+  75, Firefox before 108, Safari before 15.4).
+- `form-action` also lists the OIDC authority and an OAuth client's redirect origin where needed; `connect-src` allows the circuit's
+  WebSocket on the request's host.
+
+The HTML reports have their own, stricter policies: the summary report (`ReportService.HtmlContentSecurityPolicy`) and the diagnostics
+report (`DiagnosticsHtmlReport.ContentSecurityPolicy`) allow only their own style sheet by its hash
+(`ContentSecurityPolicyHash.Sha256`, computed over the text with LF line endings), `img-src data:` and nothing else, and are served
+with `sandbox` (no scripts, no same-origin access).
+
+## Rules {#rules}
+
+- **Real data only.** Components never show sample values; features the backend does not have are hidden or disabled with an
+  explanation.
+- **Never colour alone.** Status, certainty and validation use an icon and text besides the colour.
+- **Keyboard.** Every action is reachable by keyboard; composite widgets (segmented controls, tabs, menus) use roving focus with the
+  arrow keys; Ctrl/⌘+K opens the global search, `/` focuses the page's own search field (else the global search); dialogs trap focus
+  and return it on close.
+- **Names.** Icon-only buttons require `AriaLabel` (the component throws otherwise); copy buttons name what they copy.
+- **Live regions.** Toasts use a polite status region (errors: an assertive alert region, kept until dismissed); long-running work shows
+  a determinate progress bar when it is measurable.
+- **Secrets and paths.** Secrets are shown once (API key creation) and never again; server paths are shown only to administrators.
+- **Localization.** All text comes from the resource files; the completeness test fails on hard-coded English in markup (see
+  [Localization](./localization.md)).
+- **Right-to-left.** Logical properties only; directional icons mirror automatically; code, paths, identifiers and table numbers stay
+  left-to-right (see [Localization: Right-to-left](./localization.md#right-to-left-arabic)).
+- **Responsive.** The sidebar becomes a drawer below 1024 px; pages must not scroll horizontally at 390 px (wide tables scroll inside
+  their own region).
+- **Full-bleed pages.** A page whose root has `ci-page-fullbleed` (the AI chat) fills the content area below the top bar without
+  padding and scrolls inside its own regions; give scroll containers `position: relative` so that visually hidden texts stay inside
+  them.
+
+## Tests {#tests}
+
+- bUnit (`tests/ContextIndex.Web.Tests`): component behaviour (`UiComponentTests`, `SharedComponentTests`), form validation
+  (`FormValidationUiTests`), pages, global search (`GlobalSearchUiTests`), localization.
+- Playwright (`tests/ContextIndex.E2ETests`): role and label locators and `data-testid` attributes; `ResponsiveAndAccessibilityTests`
+  checks a 390 px viewport for horizontal overflow and runs structural accessibility checks (names, labels, landmarks, ARIA references,
+  duplicate ids) on the main pages; `ContentSecurityPolicyTests` checks the policy in a real browser.
+
+## Related pages {#related-pages}
+
+- [Localization](./localization.md).
+- [Documentation and screenshots](./documentation.md): the documentation site uses the same colour tokens and fonts.
+- [Architecture](./architecture.md).
+- [Tests](./testing.md).
