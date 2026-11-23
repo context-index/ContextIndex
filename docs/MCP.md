@@ -24,7 +24,8 @@ can sign users in interactively instead of handling API keys:
    `https://<host>/mcp`, the authorization server `https://<host>/` and the scope `contextindex.read`.
 3. The client reads the authorization server metadata (`/.well-known/oauth-authorization-server` or
    `/.well-known/openid-configuration`) and starts the **authorization code flow with PKCE (S256 only)** at `/connect/authorize`,
-   passing `resource=https://<host>/mcp` (RFC 8707).
+   passing `resource=https://<host>/mcp` (RFC 8707). Every client is public, so the metadata lists `none` as the only
+   `token_endpoint_auth_methods_supported` and `revocation_endpoint_auth_methods_supported`.
 4. The user signs in to ContextIndex (local account or company SSO) and approves the **consent page** (client name, requested
    scopes, read-only notice). The decision is remembered per user and client until revoked.
 5. The client redeems the code at `/connect/token` and receives an access token (1 h) and, with `offline_access`, a rotating
