@@ -7,12 +7,12 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Users & Access** is where an administrator creates accounts, gives them a role and decides which projects they may read or manage.
 Open it in the sidebar under **Administration → Users & Access** (address `/admin/users`). Only administrators see it; the page title
-reads <span class="ci-ui">Users & permissions</span> with the subtitle <span class="ci-ui">Accounts, roles and project
+reads <span class="ci-ui">Users & Access</span> with the subtitle <span class="ci-ui">Accounts, roles and project
 permissions.</span>
 
 <Screenshot
   name="users/page"
-  alt="The Users & permissions page: the New user button, the user accounts and the project permissions"
+  alt="The Users & Access page: the New user button, the user accounts and the project permissions"
   marks={[
     {n: 1, region: 'new-user'},
     {n: 2, region: 'accounts'},
@@ -33,7 +33,7 @@ which projects.
 |---|---|---|
 | <span class="ci-ui">Administrator</span> | <span class="ci-ui">Full access, including users, settings and all projects.</span> | Every project (read and manage) without a grant, and every administrator page (Administration, AI and the administrators' pages under Monitoring and Developers). |
 | <span class="ci-ui">Maintainer</span> | <span class="ci-ui">Manages projects with a Manage grant; reads granted projects.</span> | Reads projects with a Read or Manage grant; changes projects, folders and indexing of projects with a Manage grant. |
-| <span class="ci-ui">Reader</span> | <span class="ci-ui">Read-only access to granted projects.</span> | Reads (search, explorer, graph, AI chat, API, MCP) the projects it has a grant for. A Manage grant gives a reader read access only. |
+| <span class="ci-ui">Reader</span> | <span class="ci-ui">Reads granted projects; manages a project only through a Manage grant to one of their identity-provider groups.</span> | Reads (search, explorer, graph, AI chat, API, MCP) the projects it has a grant for. A Manage grant gives a reader read access only. |
 
 :::info[Deny by default]
 
@@ -75,7 +75,7 @@ The columns <span class="ci-ui">User name</span>, <span class="ci-ui">Display na
 |---|---|---|
 | <span class="ci-ui">Active</span> | The account can sign in. | |
 | <span class="ci-ui">Disabled</span> | An administrator turned it off. It cannot sign in, its API keys stop working, and an open session ends at the next check (within a minute). | <span class="ci-ui">Edit</span> → <span class="ci-ui">Enabled</span>. |
-| <span class="ci-ui">Locked out</span> | 5 wrong passwords in a row; the account is locked for 15 minutes. In Local mode, sign-ins from the same machine never lock an account. | Wait 15 minutes, or clear it on the server with [`contextindex unlock <user>`](../cli/users) (`contextindex reset-password` also unlocks). A password reset on this page does not end the lockout. |
+| <span class="ci-ui">Locked out</span> | 5 wrong passwords in a row; the account is locked for 15 minutes. In Local mode, sign-ins from the same machine never lock an account. | Wait 15 minutes, or clear it on the server with [`contextindex unlock <user>`](../cli/users) (`contextindex reset-password` also unlocks). A password reset on this page ends the lockout too and resets the count of failed sign-ins. |
 
 ## Create a user {#create-a-user}
 

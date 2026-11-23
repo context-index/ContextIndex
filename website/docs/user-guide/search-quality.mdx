@@ -40,7 +40,7 @@ text.
 3. <span class="ci-ui">Searches per day</span>: searches, zero results, low-confidence and degraded searches
    (<span class="ci-ui">Daily totals</span>, per UTC day).
 4. <span class="ci-ui">Latency by mode</span> (`hybrid`, `keyword`, `semantic`) and <span class="ci-ui">Latency by channel</span>
-   (`ui` for the web interface, `api`, `mcp`, `evaluation` for the reference queries, and the chat): <span class="ci-ui">Requests</span>,
+   (<span class="ci-ui">Web interface</span>, <span class="ci-ui">HTTP API</span>, <span class="ci-ui">MCP (AI agents)</span>, <span class="ci-ui">Command line (CLI)</span> and <span class="ci-ui">Search-quality evaluation</span> for the reference queries): <span class="ci-ui">Requests</span>,
    <span class="ci-ui">Average</span>, <span class="ci-ui">P50</span> and <span class="ci-ui">P95</span>. These percentiles are
    exact.
 5. <span class="ci-ui">Most frequent queries without results</span>: the 20 most frequent queries that found nothing, with their
@@ -75,7 +75,7 @@ text.
 The query text is only recorded when an administrator turns on <span class="ci-ui">Record search query text</span> in the
 [settings](../administration/settings) (<span class="ci-ui">Off by default: only counts and timings are kept.</span>). Until
 then the panel says <span class="ci-ui">Query text is not recorded</span> —
-<span class="ci-ui">Enable "Record query text" in the system settings to see queries without results (kept only for the
+<span class="ci-ui">Enable "Record search query text" in the system settings to see queries without results (kept only for the
 configured retention).</span> with a link to the <span class="ci-ui">Settings</span>.
 
 Recorded query text is deleted after <span class="ci-ui">Recorded query text</span> days of the [monitoring
