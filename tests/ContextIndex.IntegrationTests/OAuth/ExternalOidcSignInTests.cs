@@ -31,6 +31,9 @@ public sealed class OidcWebFactory : OAuthWebFactory
         options.Users.Add(new TestIdpUser("gina", "gina", "sub-gina", "Gina Legacy", "gina@example.test", []));
         options.Users.Add(new TestIdpUser("hank", "hank", "sub-hank", "Hank Other Issuer", "hank@example.test", []));
         options.Users.Add(new TestIdpUser("ivan", "ivan", "sub-ivan", "Ivan Session", "ivan@example.test", []));
+        // Both in a group with a Manage grant on beta; only the second one's role (from the maintainer group) allows managing.
+        options.Users.Add(new TestIdpUser("olga", "olga", "sub-olga", "Olga Reader", "olga@example.test", ["team-ops"]));
+        options.Users.Add(new TestIdpUser("mike", "mike", "sub-mike", "Mike Maintainer", "mike@example.test", ["team-ops", "contextindex-maintainers"]));
         // Same user name as the local administrator: must never be linked to that account.
         options.Users.Add(new TestIdpUser("admin", "admin", "sub-impostor", "Impostor", "admin@example.test", []));
         Idp = await TestIdentityProvider.TestIdentityProvider.StartAsync(options);
@@ -38,6 +41,8 @@ public sealed class OidcWebFactory : OAuthWebFactory
         using var scope = Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<UserService>().GrantAsync(AccessScope.LocalAdministrator("test"), "alpha", PrincipalType.Group,
             "team-alpha", AccessLevel.Read, CancellationToken.None);
+        await scope.ServiceProvider.GetRequiredService<UserService>().GrantAsync(AccessScope.LocalAdministrator("test"), "beta", PrincipalType.Group,
+            "team-ops", AccessLevel.Manage, CancellationToken.None);
     }
 
     protected override void ConfigureSettings(IWebHostBuilder builder)
@@ -213,6 +218,27 @@ public sealed partial class ExternalOidcSignInTests(OidcWebFactory factory) : IC
         await SignInAsync(second, "bob");
         using var scope = factory.Services.CreateScope();
         Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>().Users.CountAsync(u => u.ExternalSubject == "sub-bob"));
+    }
+
+    /// <summary>
+    /// A group's Manage grant is capped by each member's role: the Reader member reads the project, the member whose role is
+    /// Maintainer (from the maintainer group) manages it, over the HTTP API with the real group claims of the sign-in.
+    /// </summary>
+    [Fact]
+    public async Task A_group_manage_grant_manages_only_for_members_whose_role_allows_it()
+    {
+        using var reader = factory.NewBrowser("https://localhost");
+        await SignInAsync(reader, "olga");
+        Assert.Equal([Roles.Reader], await RolesAsync((await ExternalUserAsync("sub-olga"))!));
+        Assert.Equal(["beta"], await ProjectsAsync(reader));
+        Assert.Equal(HttpStatusCode.Forbidden, (await reader.SendJsonAsync(HttpMethod.Post, "/api/v1/manage/projects/beta/index")).StatusCode);
+
+        using var maintainer = factory.NewBrowser("https://localhost");
+        await SignInAsync(maintainer, "mike");
+        Assert.Equal([Roles.Maintainer], await RolesAsync((await ExternalUserAsync("sub-mike"))!));
+        Assert.Equal(["beta"], await ProjectsAsync(maintainer));
+        Assert.Equal(HttpStatusCode.Accepted, (await maintainer.SendJsonAsync(HttpMethod.Post, "/api/v1/manage/projects/beta/index")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await maintainer.SendJsonAsync(HttpMethod.Post, "/api/v1/manage/projects/alpha/index")).StatusCode);
     }
 
     [Fact]
