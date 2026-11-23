@@ -9,6 +9,10 @@ ContextIndex exposes the same read-only tools over two transports:
 
 No tool can modify sources, documentation, Git history or configuration. Results are limited to the projects the caller can read.
 
+The Streamable HTTP endpoint is stateless: every JSON-RPC message is a `POST`, the server issues no `Mcp-Session-Id` and opens no
+server-initiated stream. `GET /mcp` and `DELETE /mcp` (session termination) are therefore answered with `405 Method Not Allowed`,
+`Allow: POST` and a problem body, as the MCP specification provides for servers without such a stream or session termination.
+
 ## OAuth for remote MCP clients
 
 ContextIndex embeds an OAuth 2.1 authorization server (OpenIddict) following the MCP authorization specification, so MCP clients
