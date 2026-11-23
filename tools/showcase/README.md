@@ -68,7 +68,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 | `--work <dir>` | Work folder: data directories, clones of the example projects. Default `artifacts/docs-screenshots` (ignored by Git). |
 | `--cache <dir>` | Model cache (embedding model and the chat models, kept between runs). Default `<work>/cache`. |
 | `--site <dir>` | The documentation site. Default `website`: images to `static/img/docs/<name>.<lang>.<theme>.png`, sizes and numbered marks to `src/data/screenshots.json`. |
-| `--docs-steps setup,models` | Only some parts: `setup` (first-run setup) or `models` (the working installation and Local AI models). Other screenshots are kept. |
+| `--docs-steps setup,models` | Only some parts: `setup` (first-run setup), `models` (the working installation and Local AI models) or `troubleshooting` (sign-in page, GPU panel with acceleration off and, with `--postgres-admin`, the connection checks of Database connections; `Docs/ShotsTroubleshooting.cs`). Other screenshots are kept. |
 | `--compose-only` | Do not start the app: render the images again from the captures of the last run (`<work>/docs-captures`), for template work. `--only setup/,ai-models/card` limits it to names starting with these. |
 | `--postgres-admin <connection string>` | A PostgreSQL superuser connection (pgvector installed). Without it, the PostgreSQL failure screenshots are skipped. |
 | `--chat-models id,id` | Catalog ids of the chat models. Default `granite-3.3-2b-instruct-q4km` (1.5 GB, the default model) and `qwen2.5-0.5b-instruct-q4km` (0.5 GB, pinned to an integrated GPU when there is one). |
