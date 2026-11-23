@@ -1,16 +1,86 @@
 ---
 title: "What is ContextIndex?"
-description: "An offline-first knowledge engine for code and documents."
+description: "An offline-first knowledge engine that indexes your code and documentation and answers your coding agents with source-backed evidence."
 ---
 
-:::info[This page is being written]
+ContextIndex is a **knowledge and context engine for software projects**. It reads your source code, documentation and configuration
+from folders and Git repositories, builds a searchable index and a knowledge graph from them, and answers questions about them: in
+the web interface, over an HTTP API, on the command line and through the **Model Context Protocol (MCP)**, the interface that coding
+agents such as Claude Code, VS Code or Cursor use to call tools.
 
-It is part of the documentation plan and will be completed in a later step.
+Instead of reading thousands of files, an agent can ask *"Which applications, services, tables and triggers may be affected if I
+change the Orders table?"* and get a grouped answer with dependency paths, a certainty for every relationship and the exact file and
+line it comes from.
 
-:::
+Everything runs on your own machine or your own server. No cloud service and no account are needed. The network is used only when you
+download a model, check for updates, use the optional web search of the AI chat, or send the anonymous usage statistics.
 
-## What this page will cover
+## What it does {#what-it-does}
 
-- Indexing code and documents, hybrid and semantic search, the knowledge graph and impact analysis
-- Local AI chat on llama.cpp, the MCP server, the HTTP API and the CLI
-- What stays on your machine (everything) and what is optional (downloads of models you choose)
+| Area | What you get | More |
+|---|---|---|
+| **Indexing** | Any number of read-only folders and Git repositories per project: documentation (Markdown, text, HTML and SVG diagrams, Mermaid), code (C#, SQL and Dart/Flutter with semantic analyzers; TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP, Ruby, Swift, C/C++, shell, PowerShell and more with a structural analyzer) and configuration (YAML, JSON, TOML, INI, Dockerfiles, Makefiles, build manifests). Incremental: only changed files are read again. | [Projects](../user-guide/projects), [Indexing jobs](../user-guide/indexing-jobs) |
+| **Search** | Hybrid search: keyword search (BM25) and semantic search on local embeddings, merged into one ranking, with filters for project, kind, branch and path, and excerpts with line numbers. | [Search](../user-guide/search) |
+| **Knowledge graph** | Applications, services, classes, methods, endpoints, tables, columns, keys, triggers, procedures and their relationships, each with a certainty: *verified*, *documented*, *inferred* or *unknown*. | [Knowledge explorer](../user-guide/knowledge-explorer), [Graph explorer](../user-guide/graph-explorer) |
+| **Impact analysis** | What may be affected by changing an entity, upstream and downstream, also across projects, with paths, cycles and a Mermaid diagram. | [Impact analysis](../user-guide/impact-analysis) |
+| **AI chat** (optional, off by default) | Answers from a local language model (llama.cpp, on the CPU or on a GPU through Vulkan), grounded in the indexed evidence, with validated citations. | [AI chat](../user-guide/ai-chat), [Local AI models](../user-guide/local-ai-models) |
+| **MCP server** | 16 read-only tools for coding agents: search, documents, tables, entities, relationships, dependencies, impact, architecture, project structure and indexing status. Locally over stdio, remotely over HTTP with an API key or OAuth. | [MCP](../mcp/), [Connect a client](../mcp/connect-a-client) |
+| **HTTP API and CLI** | A versioned REST API with interactive documentation at `/api/docs`, and the `contextindex` command-line tool for indexing, search, users, models, backups and migrations. | [HTTP API](../http-api/), [CLI reference](../cli/) |
+| **Team server** | Central mode behind HTTPS, PostgreSQL with pgvector, company sign-in (OpenID Connect), roles and project permissions, API keys, an audit log, monitoring and notifications. | [Deployment modes](../administration/deployment-modes) |
+
+The web interface is available in nine languages (English, German, French, Spanish, Italian, Portuguese, Turkish, Greek and Arabic)
+with a light and a dark theme.
+
+## What it does not do {#what-it-does-not-do}
+
+- **It never changes your sources.** Folders and repositories are only read. ContextIndex writes only to its own databases and its
+  [data directory](../administration/data-directory).
+- **It does not guess silently.** A relationship found by a parser or compiler is *verified*; one stated in documentation is
+  *documented*; a name-based guess is *inferred* and is shown only when you ask for it. References that cannot be resolved are
+  reported as unresolved.
+- **It does not index secrets.** `.env` files, private keys, certificates, credential files and similar files are never indexed,
+  whatever a folder's settings say.
+- **It does not need the cloud.** Embedding models and chat models run locally. Every outgoing connection is one you start or can
+  switch off: model downloads, the update check (off until an administrator enables it), the web search of the AI chat, and the
+  anonymous usage statistics (an option of the first-run setup, later under **Administration → Usage statistics**).
+
+## How the parts fit together {#how-the-parts-fit-together}
+
+```text
+ Folders and Git repositories (read-only)
+            |  indexing: scan, analyze, chunk, embed
+            v
+ +-------------------------------------------------------------+
+ | ContextIndex                                                |
+ |  management database: users, settings, projects, runs       |
+ |  one knowledge database per project: documents, chunks,     |
+ |  vectors, entities, relationships (SQLite or PostgreSQL)    |
+ +-------------------------------------------------------------+
+      |              |                |                 |
+  web interface   HTTP API     MCP (stdio, HTTP)       CLI
+   (browser)      (/api)       (coding agents)    (contextindex)
+```
+
+ContextIndex consists of two programs:
+
+- **The web host** (`ContextIndex.Web`): the web interface, the HTTP API, the remote MCP endpoint (`/mcp`) and the background
+  indexing. By default it listens on `http://127.0.0.1:5184`, reachable only from the same machine.
+- **The command-line tool** (`contextindex`): indexing, search and administration in a terminal, and the **local MCP server**
+  (`contextindex mcp`) that a coding agent starts by itself over stdio.
+
+Both use the same data directory and the same databases. The terms used in this documentation are explained in
+[Concepts and glossary](./concepts).
+
+## Who it is for {#who-it-is-for}
+
+| You are | Typical setup |
+|---|---|
+| A developer on your own machine | The release archive, SQLite, Local mode. Your coding agent starts `contextindex mcp`. |
+| A team | A central server in Central mode behind HTTPS, PostgreSQL with pgvector, company sign-in, remote MCP with API keys. |
+| Evaluating | The release archive or Docker Compose with SQLite and one or two of your repositories. |
+
+## Next steps {#next-steps}
+
+- [System requirements](./system-requirements): what your machine needs.
+- [Quick start](./quick-start): from the download to the first search and the first connected coding agent.
+- [Installation](../installation/): every platform in detail.
