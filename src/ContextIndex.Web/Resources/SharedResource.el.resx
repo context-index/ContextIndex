@@ -528,7 +528,7 @@
   <data name="CertaintyVerifiedHint" xml:space="preserve"><value>Αποδεικνύεται από parser ή μεταγλωττιστή από ένα αρχείο πηγής.</value></data>
   <data name="ChangeDatabase" xml:space="preserve"><value>Αλλαγή βάσης δεδομένων</value></data>
   <data name="ChangePassword" xml:space="preserve"><value>Αλλαγή κωδικού πρόσβασης</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>Χρησιμοποιήστε τουλάχιστον 12 χαρακτήρες. Οι άλλες συνεδρίες παραμένουν συνδεδεμένες μέχρι να λήξει το cookie τους.</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>Χρησιμοποιήστε τουλάχιστον 12 χαρακτήρες. Η αλλαγή του κωδικού αποσυνδέει μέσα σε ένα λεπτό όλες τις συνεδρίες του λογαριασμού σας, και αυτήν: συνδεθείτε ξανά με τον νέο κωδικό. Οι συνδεδεμένοι πελάτες MCP (OAuth) πρέπει επίσης να συνδεθούν ξανά· τα κλειδιά API συνεχίζουν να λειτουργούν.</value></data>
   <data name="Children" xml:space="preserve"><value>Μέλη</value></data>
   <data name="ChunkMaxCharacters" xml:space="preserve"><value>Μέγιστο μέγεθος τμήματος (χαρακτήρες)</value></data>
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>Μέγεθος-στόχος τμήματος (χαρακτήρες)</value></data>
@@ -899,7 +899,7 @@
   <data name="PageSize" xml:space="preserve"><value>Ανά σελίδα</value></data>
   <data name="ParentResolvedAcrossDocuments" xml:space="preserve"><value>Το γονικό κεφάλαιο βρέθηκε σε άλλο έγγραφο.</value></data>
   <data name="PassagePrefix" xml:space="preserve"><value>Πρόθεμα αποσπάσματος</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>Ο κωδικός πρόσβασής σας άλλαξε.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Ο κωδικός πρόσβασής σας άλλαξε. Οι συνεδρίες σας λήγουν μέσα σε ένα λεπτό, και αυτή: συνδεθείτε ξανά με τον νέο κωδικό.</value></data>
   <data name="PasswordResetDone" xml:space="preserve"><value>Ο κωδικός πρόσβασης του {0} επαναφέρθηκε.</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>Τουλάχιστον 12 χαρακτήρες, με τουλάχιστον 4 διαφορετικούς χαρακτήρες.</value></data>
   <data name="PathCertainty" xml:space="preserve"><value>Βεβαιότητα διαδρομής</value></data>
@@ -1917,7 +1917,7 @@
   <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Πρακτικά την ποιότητα του EmbeddingGemma (σημασιολογικό Recall@10 100 %, MRR@10 0,787) με την ελαστική άδεια Apache-2.0· περίπου 7× πιο αργό από την προεπιλογή.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Μόνο για επιτάχυνση GPU (DirectML): στην CPU η προεπιλογή int8 είναι ταχύτερη. Δεν περιλαμβάνεται στη σύγκριση ποιότητας.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>Το προεπιλεγμένο μοντέλο σε μισή ακρίβεια για εξαγωγή συμπερασμάτων σε GPU (DirectML στα Windows)· τα διανύσματά του σχηματίζουν δικό τους χώρο. Περίπου 252 MB.</value></data>
-  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Πολύγλωσσο μοντέλο ανάκτησης (περίπου 100 γλώσσες, μεταξύ των οποίων γερμανικά, αγγλικά, γαλλικά, ιταλικά). Κβαντισμένο για εξαγωγή συμπερασμάτων σε CPU· περίπου 118 MB.</value></data>
+  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Πολύγλωσσο μοντέλο ανάκτησης (περίπου 100 γλώσσες, μεταξύ των οποίων γερμανικά, αγγλικά, γαλλικά, ιταλικά). Κβαντισμένο για εξαγωγή συμπερασμάτων σε CPU· περίπου 135 MB.</value></data>
   <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Το πολύγλωσσο μοντέλο ενσωματώσεων της Google (πάνω από 100 γλώσσες) με προτροπές εργασιών· βάρη 4 bit. Περίπου 217 MB.</value></data>
   <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Το μοντέλο ενσωματώσεων Qwen3 της Alibaba (πάνω από 100 φυσικές γλώσσες και γλώσσες προγραμματισμού) σε πλήρη ακρίβεια (fp32). Περίπου 2,4 GB.</value></data>
   <data name="ModelDescription_bge_m3" xml:space="preserve"><value>Το πολύγλωσσο μοντέλο ανάκτησης της BAAI (πάνω από 100 γλώσσες, είσοδοι έως 8.192 tokens). Δημοσιεύεται μόνο σε πλήρη ακρίβεια: λήψη 2,3 GB.</value></data>
@@ -2614,7 +2614,7 @@
   <data name="AiUnload" xml:space="preserve"><value>Αποφόρτωση</value></data>
   <data name="AiUnloaded" xml:space="preserve"><value>Το μοντέλο αποφορτώθηκε.</value></data>
   <data name="AiCatalog" xml:space="preserve"><value>Επιμελημένα μοντέλα</value></data>
-  <data name="AiCatalogHint" xml:space="preserve"><value>Αρχεία GGUF καρφιτσωμένα σε ακριβή αναθεώρηση αποθετηρίου και SHA-256· οι εκτιμήσεις μνήμης χρησιμοποιούν το διαμορφωμένο παράθυρο περιβάλλοντος των {0} tokens. Όλα εκτελούνται στην CPU.</value></data>
+  <data name="AiCatalogHint" xml:space="preserve"><value>Αρχεία GGUF καρφιτσωμένα σε ακριβή αναθεώρηση αποθετηρίου και SHA-256· οι εκτιμήσεις μνήμης χρησιμοποιούν το διαμορφωμένο παράθυρο περιβάλλοντος των {0} tokens. Το καθένα εκτελείται σε GPU όταν η επιτάχυνση GPU βρίσκει μια κατάλληλη (Vulkan), διαφορετικά στην CPU.</value></data>
   <data name="AiMirrorConfigured" xml:space="preserve"><value>Έχει διαμορφωθεί κατοπτρισμός λήψεων: τα μοντέλα του καταλόγου λαμβάνονται από αυτόν και επαληθεύονται έναντι των καρφιτσωμένων αθροισμάτων ελέγχου.</value></data>
   <data name="AiRecommended" xml:space="preserve"><value>Συνιστάται</value></data>
   <data name="AiInstalled" xml:space="preserve"><value>Εγκατεστημένο</value></data>
@@ -2690,7 +2690,6 @@
   <data name="AiThreads" xml:space="preserve"><value>Νήματα CPU</value></data>
   <data name="AiThreadsHint" xml:space="preserve"><value>0 = αυτόματα (περίπου το μισό των {0} λογικών επεξεργαστών).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>Επίπεδα GPU</value></data>
-  <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = μόνο CPU. Μεγαλύτερες τιμές μεταφέρουν επίπεδα στη GPU όταν το εγγενές περιβάλλον εκτέλεσης διαθέτει backend GPU (Metal σε Apple Silicon).</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Ταυτόχρονες παραγωγές</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Ερωτήσεις σε αναμονή (ουρά)</value></data>
   <data name="AiTimeout" xml:space="preserve"><value>Χρονικό όριο παραγωγής</value></data>
@@ -4765,4 +4764,30 @@
   <data name="UsageStatsOpen" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Ανώνυμες μετρήσεις που βοηθούν να βελτιωθεί το ContextIndex: δείτε ακριβώς τι αποστέλλεται, στείλτε τώρα ή απενεργοποιήστε.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
+  <data name="UnlockUser" xml:space="preserve"><value>Ξεκλείδωμα</value></data>
+  <data name="UnlockNamed" xml:space="preserve"><value>Ξεκλείδωμα του {0}</value></data>
+  <data name="UserUnlocked" xml:space="preserve"><value>Ο λογαριασμός {0} ξεκλειδώθηκε και μπορεί να συνδεθεί ξανά.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>Δεν βρέθηκε CLI δίπλα σε αυτόν τον διακομιστή, οπότε οι εντολές καλούν το contextindex από το PATH. Εγκαταστήστε το CLI ως εργαλείο .NET (τα πακέτα ContextIndex.Cli της έκδοσης, βλ. DEPLOYMENT.md) ή αντικαταστήστε το contextindex με τη διαδρομή του cli/contextindex από το αρχείο της έκδοσης.</value></data>
+  <data name="Svc_PgTooManyClients" xml:space="preserve"><value>Ο διακομιστής {0} δεν δέχεται άλλη σύνδεση: έχει εξαντληθεί το όριο συνδέσεων του διακομιστή (max_connections) ή αυτού του ρόλου (CONNECTION LIMIT). Κλείστε αδρανείς συνδέσεις ή αυξήστε το όριο και δοκιμάστε ξανά.</value></data>
+  <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>Ο διακομιστής {0} δεν δέχεται συνδέσεις αυτή τη στιγμή (ξεκινά, τερματίζεται ή βρίσκεται σε ανάκτηση). Δοκιμάστε ξανά σε λίγο.</value></data>
+  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση με {0}. Ελέγξτε το όνομα κεντρικού υπολογιστή, τη θύρα, το τείχος προστασίας και ότι το PostgreSQL ακούει σε αυτή τη διεύθυνση.</value></data>
+  <data name="Svc_PgCheckIncomplete" xml:space="preserve"><value>Ο έλεγχος σύνδεσης δεν επιβεβαίωσε όλες τις απαιτήσεις.</value></data>
+  <data name="Svc_DbPgWithVector" xml:space="preserve"><value>PostgreSQL {0} με pgvector {1}.</value></data>
+  <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>Το PostgreSQL {0} είναι προσβάσιμο, αλλά η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή.</value></data>
+  <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>Το PostgreSQL {0} διαθέτει το pgvector {1}, αλλά αυτός ο ρόλος δεν επιτρέπεται να το ενεργοποιήσει. Ζητήστε από έναν διαχειριστή βάσης δεδομένων να εκτελέσει: CREATE EXTENSION vector;</value></data>
+  <data name="Svc_DbPgVectorWillBeEnabled" xml:space="preserve"><value>PostgreSQL {0}· το pgvector {1} είναι διαθέσιμο και θα ενεργοποιηθεί κατά την προετοιμασία της βάσης δεδομένων.</value></data>
+  <data name="Svc_DbDatabaseCreatedOnStart" xml:space="preserve"><value>Η βάση δεδομένων '{0}' δεν υπάρχει ακόμη και θα δημιουργηθεί κατά την εκκίνηση του ContextIndex. {1}</value></data>
+  <data name="Svc_DbConnectionStringInvalid" xml:space="preserve"><value>Η συμβολοσειρά σύνδεσης δεν είναι έγκυρη: {0}</value></data>
+  <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} με FTS5.</value></data>
+  <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>Στο SQLite {0} λείπει το FTS5 (αναζήτηση πλήρους κειμένου), που απαιτεί το ContextIndex.</value></data>
+  <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Δεν είναι δυνατό το άνοιγμα της βάσης δεδομένων SQLite: {0}</value></data>
+  <data name="Phase_starting" xml:space="preserve"><value>Εκκίνηση</value></data>
+  <data name="WatchProblemTitle" xml:space="preserve"><value>Οι αλλαγές δεν παρακολουθούνται.</value></data>
+  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του {0} απέτυχε</value></data>
+  <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Αποτυχία παρακολούθησης αλλαγών</value></data>
+  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του {0} απέτυχε</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} Το έργο είναι σε λειτουργία παρακολούθησης: ξεκινήστε τη δημιουργία ευρετηρίου χειροκίνητα για να ληφθούν οι αλλαγές, μέχρι να λειτουργήσει ξανά η παρακολούθηση.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>Ο φάκελος '{0}' δεν μπορεί να παρακολουθείται για αλλαγές: έχει εξαντληθεί το όριο του λειτουργικού συστήματος για την παρακολούθηση αρχείων (Linux: αυξήστε τα fs.inotify.max_user_watches και fs.inotify.max_user_instances). Μέχρι να παρακολουθείται, οι αλλαγές ευρετηριάζονται με χειροκίνητες εκτελέσεις.</value></data>
+  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>Ο φάκελος '{0}' δεν μπορεί να παρακολουθείται για αλλαγές: {1}</value></data>
+  <data name="Svc_WatchStopped" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του φακέλου '{0}' σταμάτησε: {1}</value></data>
 </root>

@@ -154,6 +154,39 @@ public sealed class AuthenticationSecurityTests : IClassFixture<AuthenticationSe
             .Where(a => a.Target == name && a.Action == "user.password-reset").ToListAsync());
     }
 
+    /// <summary>Users &amp; Access → Unlock: administrators only, ends the lockout without touching the password, audited as user.unlocked.</summary>
+    [Fact]
+    public async Task An_administrator_can_unlock_a_locked_out_account()
+    {
+        var (id, name) = await NewUserAsync();
+        var client = fixture.CreateClientFrom("203.0.113.23");
+        for (var i = 0; i < 5; i++) await WebTestFactory.PostLoginAsync(client, name, WrongPassword);
+        Assert.True((await LoadAsync(id)).LockoutEnd > DateTimeOffset.UtcNow);
+
+        using (var scope = fixture.Services.CreateScope())
+        {
+            var service = scope.ServiceProvider.GetRequiredService<UserService>();
+            Assert.True((await service.ListAsync(WebTestFactory.Admin, CancellationToken.None)).Single(u => u.Id == id).IsLockedOut);
+            var reader = new AccessScope { IsAuthenticated = true, UserId = id, DisplayName = name };
+            await Assert.ThrowsAsync<AccessDeniedException>(() => service.UnlockAsync(reader, id, CancellationToken.None));
+            await Assert.ThrowsAsync<NotFoundException>(() => service.UnlockAsync(WebTestFactory.Admin, "no-such-user", CancellationToken.None));
+            Assert.True((await LoadAsync(id)).LockoutEnd > DateTimeOffset.UtcNow);
+
+            await service.UnlockAsync(WebTestFactory.Admin, id, CancellationToken.None);
+            Assert.False((await service.ListAsync(WebTestFactory.Admin, CancellationToken.None)).Single(u => u.Id == id).IsLockedOut);
+        }
+        var user = await LoadAsync(id);
+        Assert.False(user.LockoutEnd > DateTimeOffset.UtcNow);
+        Assert.Equal(0, user.AccessFailedCount);
+        // The password is unchanged: the user signs in with it right away.
+        Assert.Equal("/", Location(await WebTestFactory.PostLoginAsync(client, name, WebTestFactory.UserPassword)));
+
+        using var check = fixture.Services.CreateScope();
+        var audit = Assert.Single(await check.ServiceProvider.GetRequiredService<IIdentityDb>().AuditEvents
+            .Where(a => a.Target == name && a.Action == "user.unlocked").ToListAsync());
+        Assert.Equal(WebTestFactory.Admin.DisplayName, audit.Actor);
+    }
+
     [Fact]
     public async Task Direct_loopback_sign_ins_in_local_mode_are_never_locked_out()
     {

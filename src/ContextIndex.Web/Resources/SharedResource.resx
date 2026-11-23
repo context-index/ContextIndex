@@ -528,7 +528,7 @@
   <data name="CertaintyVerifiedHint" xml:space="preserve"><value>Proven by a parser or compiler from a source artifact.</value></data>
   <data name="ChangeDatabase" xml:space="preserve"><value>Change database</value></data>
   <data name="ChangePassword" xml:space="preserve"><value>Change password</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>Use at least 12 characters. Other sessions stay signed in until their cookie expires.</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>Use at least 12 characters. Changing the password signs out every session of your account within a minute, this one included: sign in again with the new password. Connected MCP clients (OAuth) must sign in again too; API keys keep working.</value></data>
   <data name="Children" xml:space="preserve"><value>Members</value></data>
   <data name="ChunkMaxCharacters" xml:space="preserve"><value>Maximum chunk size (characters)</value></data>
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>Target chunk size (characters)</value></data>
@@ -899,7 +899,7 @@
   <data name="PageSize" xml:space="preserve"><value>Per page</value></data>
   <data name="ParentResolvedAcrossDocuments" xml:space="preserve"><value>The parent chapter was found in another document.</value></data>
   <data name="PassagePrefix" xml:space="preserve"><value>Passage prefix</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>Your password was changed.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Your password was changed. Your sessions end within a minute, this one included: sign in again with the new password.</value></data>
   <data name="PasswordResetDone" xml:space="preserve"><value>The password of {0} was reset.</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>At least 12 characters with at least 4 different characters.</value></data>
   <data name="PathCertainty" xml:space="preserve"><value>Path certainty</value></data>
@@ -1919,7 +1919,7 @@
   <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Practically the quality of EmbeddingGemma (semantic Recall@10 100 %, MRR@10 0.787) under the permissive Apache-2.0 license; about 7× slower than the default.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Only for GPU acceleration (DirectML): on the CPU the int8 default is faster. Not part of the quality comparison.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>The default model in half precision for GPU inference (DirectML on Windows); its vectors form a space of their own. About 252 MB.</value></data>
-  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Multilingual retrieval model (about 100 languages incl. German, English, French, Italian). Quantized for CPU inference; about 118 MB.</value></data>
+  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Multilingual retrieval model (about 100 languages incl. German, English, French, Italian). Quantized for CPU inference; about 135 MB.</value></data>
   <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Google's multilingual embedding model (over 100 languages) with task prompts; 4-bit weights. About 217 MB.</value></data>
   <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Alibaba's Qwen3 embedding model (over 100 natural and programming languages) in full precision (fp32). About 2.4 GB.</value></data>
   <data name="ModelDescription_bge_m3" xml:space="preserve"><value>BAAI's multilingual retrieval model (over 100 languages, inputs up to 8,192 tokens). Only published in full precision: a 2.3 GB download.</value></data>
@@ -2623,7 +2623,7 @@
   <data name="AiUnload" xml:space="preserve"><value>Unload</value></data>
   <data name="AiUnloaded" xml:space="preserve"><value>The model was unloaded.</value></data>
   <data name="AiCatalog" xml:space="preserve"><value>Curated models</value></data>
-  <data name="AiCatalogHint" xml:space="preserve"><value>GGUF files pinned to an exact repository revision and SHA-256; memory estimates use the configured context window of {0} tokens. All run on the CPU.</value></data>
+  <data name="AiCatalogHint" xml:space="preserve"><value>GGUF files pinned to an exact repository revision and SHA-256; memory estimates use the configured context window of {0} tokens. Each runs on a GPU when GPU acceleration finds a usable one (Vulkan), otherwise on the CPU.</value></data>
   <data name="AiMirrorConfigured" xml:space="preserve"><value>A download mirror is configured: catalog models are downloaded from it and verified against the pinned checksums.</value></data>
   <data name="AiRecommended" xml:space="preserve"><value>Recommended</value></data>
   <data name="AiInstalled" xml:space="preserve"><value>Installed</value></data>
@@ -2699,7 +2699,6 @@
   <data name="AiThreads" xml:space="preserve"><value>CPU threads</value></data>
   <data name="AiThreadsHint" xml:space="preserve"><value>0 = automatic (about half of the {0} logical processors).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>GPU layers</value></data>
-  <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = CPU only. Larger values offload layers when the native runtime has a GPU backend (Metal on Apple Silicon).</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Concurrent generations</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Waiting questions (queue)</value></data>
   <data name="AiTimeout" xml:space="preserve"><value>Generation timeout</value></data>
@@ -4778,4 +4777,30 @@
   <data name="UsageStatsOpen" xml:space="preserve"><value>Usage statistics</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Anonymous counts that help improve ContextIndex: see exactly what is sent, send now or turn it off.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Usage statistics</value></data>
+  <data name="UnlockUser" xml:space="preserve"><value>Unlock</value></data>
+  <data name="UnlockNamed" xml:space="preserve"><value>Unlock {0}</value></data>
+  <data name="UserUnlocked" xml:space="preserve"><value>{0} was unlocked and can sign in again.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>No CLI was found next to this server, so the commands call contextindex from the PATH. Install the CLI as a .NET tool (the ContextIndex.Cli packages of the release, see DEPLOYMENT.md), or replace contextindex with the path of cli/contextindex from the release archive.</value></data>
+  <data name="Svc_PgTooManyClients" xml:space="preserve"><value>The server {0} accepts no further connection: the connection limit of the server (max_connections) or of this role (CONNECTION LIMIT) is reached. Close idle connections or raise the limit, then test again.</value></data>
+  <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>The server {0} does not accept connections right now (it is starting up, shutting down or recovering). Test again shortly.</value></data>
+  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Could not connect to {0}. Check host name, port, firewall and that PostgreSQL listens on this address.</value></data>
+  <data name="Svc_PgCheckIncomplete" xml:space="preserve"><value>The connection test did not verify every requirement.</value></data>
+  <data name="Svc_DbPgWithVector" xml:space="preserve"><value>PostgreSQL {0} with pgvector {1}.</value></data>
+  <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>PostgreSQL {0} is reachable, but the pgvector extension is not installed on the server.</value></data>
+  <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>PostgreSQL {0} has pgvector {1} available, but this role may not enable it. Ask a database administrator to run: CREATE EXTENSION vector;</value></data>
+  <data name="Svc_DbPgVectorWillBeEnabled" xml:space="preserve"><value>PostgreSQL {0}; pgvector {1} is available and will be enabled when the database is initialized.</value></data>
+  <data name="Svc_DbDatabaseCreatedOnStart" xml:space="preserve"><value>Database '{0}' does not exist yet and will be created when ContextIndex starts. {1}</value></data>
+  <data name="Svc_DbConnectionStringInvalid" xml:space="preserve"><value>The connection string is invalid: {0}</value></data>
+  <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} with FTS5.</value></data>
+  <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0} lacks FTS5 (full-text search), which ContextIndex requires.</value></data>
+  <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>The SQLite database cannot be opened: {0}</value></data>
+  <data name="Phase_starting" xml:space="preserve"><value>Starting</value></data>
+  <data name="WatchProblemTitle" xml:space="preserve"><value>Changes are not watched.</value></data>
+  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Watching {0} for changes failed</value></data>
+  <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Watching for changes failed</value></data>
+  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>Watching {0} for changes failed</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} The project is in watch mode: start indexing manually to pick up changes until watching works again.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>The folder '{0}' cannot be watched for changes: the operating system's limit of file watches is reached (Linux: raise fs.inotify.max_user_watches and fs.inotify.max_user_instances). Until it is watched, changes are indexed by manual runs.</value></data>
+  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>The folder '{0}' cannot be watched for changes: {1}</value></data>
+  <data name="Svc_WatchStopped" xml:space="preserve"><value>Watching the folder '{0}' for changes stopped: {1}</value></data>
 </root>

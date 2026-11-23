@@ -216,7 +216,7 @@ public static class DependencyInjection
                 ? Math.Min(configured, 16)
                 // Projects have their own databases (SQLite files or PostgreSQL databases), so different projects index in parallel;
                 // the shared SQLite tables still serialize their writes in-process.
-                : 2;
+                : IndexingOptions.DefaultMaxConcurrentRuns;
         }, enableBackgroundService: host == ContextIndexHostKind.Web);
         services.AddKnowledgeModule();
         services.AddIdentityModule();
