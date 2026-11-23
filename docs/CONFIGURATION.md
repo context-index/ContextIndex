@@ -20,7 +20,7 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 | `DataProtection:CertificatePath` / `CertificatePassword` | – | PFX certificate that encrypts the Data Protection key ring (recommended on Linux/macOS; Windows uses DPAPI). |
 | `Security:SessionRevalidationInterval` | `00:01:00` | How often cookies and UI circuits are re-validated against the user database (security stamp, enabled, roles). |
 | `RateLimiting:AuthPermitLimit` / `AuthWindow` | `10` / `00:05:00` | Sign-in/setup attempts per client address. |
-| `RateLimiting:ApiRequestsPerMinute` / `ApiBurst` / `ApiQueueLimit` | `RemoteMcp:RequestsPerMinute` / max(30, rpm/2) / `20` | API/MCP token bucket per API key, user or client address. |
+| `RateLimiting:ApiRequestsPerMinute` / `ApiBurst` / `ApiQueueLimit` | `RemoteMcp:RequestsPerMinute` / `ApiRequestsPerMinute` / `20` | API/MCP token bucket per API key, user or client address: it holds `ApiBurst` requests (by default a whole minute, 240) and refills continuously at `ApiRequestsPerMinute`; up to `ApiQueueLimit` further requests wait, then `429` with `Retry-After`. |
 | `RateLimiting:InteractiveConcurrency` | `4` | Concurrent UI queries (search, impact, reports) per user. |
 | `RateLimiting:PluginAdminRequestsPerMinute` | `30` | Requests per minute and user to `/api/v1/admin/plugins` (approving and re-scanning hash and load files). |
 | `Database:Provider` | `Sqlite` | `Sqlite` or `PostgreSql`. When set, overrides the UI selection. |
