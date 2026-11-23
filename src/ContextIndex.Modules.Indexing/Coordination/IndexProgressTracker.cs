@@ -32,7 +32,7 @@ public sealed class IndexProgressTracker : IIndexProgressTracker
         // Throttle UI notifications to ~4 per second per project.
         var now = Environment.TickCount64;
         var last = lastNotified.GetOrAdd(progress.ProjectId, 0);
-        if (now - last < 250 && progress.Phase is not ("completed" or "failed")) return;
+        if (now - last < 250 && progress.Phase is not (IndexPhases.Completed or IndexPhases.Failed)) return;
         lastNotified[progress.ProjectId] = now;
         try { Changed?.Invoke(progress); } catch (Exception) { /* subscriber failures must not break indexing */ }
     }
