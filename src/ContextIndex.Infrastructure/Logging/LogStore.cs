@@ -475,7 +475,7 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
         try { stream.File?.Dispose(); } catch (IOException) { }
         stream.File = null;
         stream.Path = null;
-        nextRetry = DateTime.UtcNow.AddSeconds(60);
+        // The next entry tries the configured folder and then the default folder at once.
     }
 
     private void Rotate(StreamWriterState stream)

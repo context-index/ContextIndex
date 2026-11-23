@@ -304,11 +304,11 @@ public static class ProductMetrics
         M.CreateObservableGauge("db.client.connection.count", () => PoolMeasurements(), "{connection}", "Open connections of the PostgreSQL pools by state.");
         M.CreateObservableGauge("db.client.connection.max", () => pools?.Invoke().Select(p => new Measurement<int>(p.Max,
             new KeyValuePair<string, object?>("db.client.connection.pool.name", p.Pool))) ?? [], "{connection}", "Maximum connections of the PostgreSQL pools.");
-        M.CreateObservableGauge("contextindex.health.status", () => snapshot?.Health is { } health ? [new Measurement<double>(health)] : Array.Empty<Measurement<double>>(), "1",
+        M.CreateObservableGauge("contextindex.health.status", () => snapshot?.Health is { } health ? [new Measurement<double>(health)] : Array.Empty<Measurement<double>>(), "{status}",
             "Health check status (1 healthy, 0.5 degraded, 0 unhealthy).");
         M.CreateObservableGauge("process.uptime", () => Stopwatch.GetElapsedTime(StartTimestamp).TotalSeconds, "s", "Time since the process started.");
         M.CreateObservableGauge("contextindex.build.info", () => new Measurement<int>(1, new KeyValuePair<string, object?>("service.version", Versioning.ProductInfo.Current.Version),
-            new KeyValuePair<string, object?>("contextindex.release_channel", Versioning.ProductInfo.Current.Channel)), "1", "Version of this process (always 1).");
+            new KeyValuePair<string, object?>("contextindex.release_channel", Versioning.ProductInfo.Current.Channel)), "{info}", "Version of this process (always 1).");
         M.CreateObservableGauge("contextindex.migrations.last_applied", () => lastMigration is { } m
             ? [new Measurement<int>(m.Applied, new KeyValuePair<string, object?>("contextindex.outcome", m.Success ? "success" : "failure"))] : Array.Empty<Measurement<int>>(),
             "{migration}", "Database migrations applied at the last start.");

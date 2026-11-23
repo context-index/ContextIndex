@@ -47,7 +47,7 @@ public sealed class TelemetryExportTests(TelemetryExportFactory factory) : IClas
         await using var receiver = await OtlpTestReceiver.StartAsync();
         var (store, manager) = await ReadyAsync();
         var client = factory.CreateClient();
-        Assert.False(manager.Status.Active);
+        Assert.True(await receiver.WaitForAsync(() => !manager.Status.Active, Wait), "starts without an active export");
 
         // On: OTLP/HTTP with all three signals.
         await store.SaveAsync(Settings(receiver.HttpEndpoint, OtlpProtocols.HttpProtobuf), null, "admin", null);

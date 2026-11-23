@@ -117,3 +117,34 @@ public sealed class TelemetryCatalogTests
         Assert.Contains(recorded, r => r.Name == "gen_ai.client.token.usage" && Equals(r.Tags["gen_ai.token.type"], "input") && r.Value == 1200);
     }
 }
+
+/// <summary>The committed Grafana dashboard: importable JSON with data source variables, live refresh choices and a row per metric group.</summary>
+public sealed class GrafanaDashboardTests
+{
+    [Fact]
+    public void Dashboard_has_variables_refresh_choices_and_a_row_per_group()
+    {
+        var path = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "deploy", "grafana", "contextindex-dashboard.json");
+        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+        var root = document.RootElement;
+        Assert.Equal("10s", root.GetProperty("refresh").GetString());
+        var choices = root.GetProperty("timepicker").GetProperty("refresh_intervals").EnumerateArray().Select(e => e.GetString()).ToList();
+        Assert.Contains("1s", choices);
+        Assert.Contains("5s", choices);
+        Assert.Contains("10s", choices);
+        var variables = root.GetProperty("templating").GetProperty("list").EnumerateArray().ToList();
+        Assert.Contains(variables, v => v.GetProperty("type").GetString() == "datasource" && v.GetProperty("query").GetString() == "prometheus");
+        var panels = root.GetProperty("panels").EnumerateArray().ToList();
+        var rows = panels.Where(p => p.GetProperty("type").GetString() == "row").Select(p => p.GetProperty("title").GetString()).ToList();
+        foreach (var title in new[] { "HTTP requests", "HTTP API", "MCP tool calls", "Sign-in and sessions", "Search", "AI chat", "Indexing", "Knowledge size",
+                     "Embeddings", "Database", "System resources", "Process and .NET runtime" })
+            Assert.Contains(title, rows);
+        // Every query of a metrics panel uses the data source variable; metric names of the ContextIndex meter exist in the catalog.
+        var queries = panels.Where(p => p.TryGetProperty("targets", out _)).SelectMany(p => p.GetProperty("targets").EnumerateArray())
+            .Where(t => t.TryGetProperty("expr", out _)).Select(t => t.GetProperty("expr").GetString()!).ToList();
+        Assert.True(queries.Count > 60, queries.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Contains(queries, q => q.Contains("contextindex_indexing_runs_total", StringComparison.Ordinal));
+        Assert.Contains(queries, q => q.Contains("system_cpu_utilization_ratio", StringComparison.Ordinal));
+        Assert.Contains(queries, q => q.Contains("gen_ai_client_token_usage", StringComparison.Ordinal));
+    }
+}

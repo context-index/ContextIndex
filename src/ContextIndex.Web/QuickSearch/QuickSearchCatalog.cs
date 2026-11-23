@@ -81,6 +81,12 @@ public sealed class QuickSearchCatalog(IStringLocalizer<SharedResource> localize
         new("NtfQuietHours", "/account/notifications", "myntf-quiet-start", "NavMyNotifications", AdminOnly: false),
         new("SlowRequestWarning", "/admin/monitoring", "ms-slow-request-warning-ms", "NavMonitoringSettings"),
         new("StaleIndexHours", "/admin/monitoring", "ms-stale-index-hours", "NavMonitoringSettings"),
+        // Administration > Observability
+        new("ObsEndpoint", "/admin/observability", "obs-endpoint", "NavObservability", "ObsExportTitle", "ObsEndpointHint"),
+        new("ObsInterval", "/admin/observability", "obs-interval", "NavObservability", "ObsExportTitle", "ObsIntervalHint"),
+        new("ObsNewHeaders", "/admin/observability", "obs-headers", "NavObservability", "ObsExportTitle", "ObsHeadersHint"),
+        new("ObsLogFolder", "/admin/observability", "obs-store-folder", "NavObservability", "ObsLogStoreTitle", "ObsLogFolderHint"),
+        new("ObsRetentionDays", "/admin/observability", "obs-app-retention", "NavObservability", "ObsAppRetention", "ObsRetentionDaysHint"),
         // Account > Profile (every user)
         new("CurrentPassword", "/account/profile", "pwd-current-password", "Profile", AdminOnly: false),
         new("NewPassword", "/account/profile", "pwd-password", "Profile", AdminOnly: false),
