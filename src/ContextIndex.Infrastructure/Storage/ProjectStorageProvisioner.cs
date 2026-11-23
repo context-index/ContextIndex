@@ -349,11 +349,16 @@ public sealed class ProjectStorageProvisioner(
 /// </summary>
 public static class KnowledgeSchemaVersion
 {
-    public const int Current = 1;
+    /// <summary>2: PostgreSQL keyword search with the SQLite store's tokenization and BM25 (<c>kn_chunks.search_vector</c>).</summary>
+    public const int Current = 2;
 }
 
 /// <summary>One knowledge schema upgrade: SQL that turns version <see cref="FromVersion"/> into <c>FromVersion + 1</c> (run in a transaction).</summary>
-public sealed record KnowledgeSchemaStep(int FromVersion, string Sql);
+/// <param name="RequiresBackup">
+/// False for a step that modifies nothing but the recorded version: SQLite then upgrades without the copy of the database it makes
+/// before other upgrades.
+/// </param>
+public sealed record KnowledgeSchemaStep(int FromVersion, string Sql, bool RequiresBackup = true);
 
 public static class KnowledgeSchemaMessages
 {

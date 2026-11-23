@@ -9,8 +9,30 @@ namespace ContextIndex.Infrastructure.PostgreSql;
 /// </summary>
 public static class PostgresKnowledgeSchema
 {
-    /// <summary>Upgrade steps after version 1, in order (the step at index i upgrades version i+1 to i+2). Empty: version 1 is current.</summary>
-    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [];
+    /// <summary>Upgrade steps after version 1, in order (the step at index i upgrades version i+1 to i+2).</summary>
+    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [new(1, V2)];
+
+    /// <summary>
+    /// FROZEN version-2 step: keyword search reads <c>kn_chunks.search_vector</c>, a tsvector the store builds with the SQLite
+    /// store's tokenization (<see cref="PostgresFullText"/>), and <c>search_tokens</c>, the chunk's token count (BM25 document
+    /// length). The columns are added without a default, so on a database with chunks the step only changes the catalog: the
+    /// store fills the existing chunks afterwards in small batches and then builds the GIN index concurrently
+    /// (<c>search_vector_backfill</c> is <c>pending</c> until then, and keyword search keeps using the version-1 <c>tsv</c> column).
+    /// An empty database gets the index right away.
+    /// </summary>
+    public const string V2 = """
+        ALTER TABLE kn_chunks ADD COLUMN IF NOT EXISTS search_vector tsvector NULL;
+        ALTER TABLE kn_chunks ADD COLUMN IF NOT EXISTS search_tokens integer NULL;
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM kn_chunks) THEN
+                INSERT INTO kn_meta(key, value) VALUES ('search_vector_backfill', 'pending') ON CONFLICT (key) DO NOTHING;
+            ELSE
+                CREATE INDEX IF NOT EXISTS ix_kn_chunks_search_vector ON kn_chunks USING gin (search_vector);
+                INSERT INTO kn_meta(key, value) VALUES ('search_vector_backfill', 'done') ON CONFLICT (key) DO NOTHING;
+            END IF;
+        END $$;
+        """;
 
     /// <summary>DDL that creates a new database at the current version (version 1 plus every step).</summary>
     public static string CreateCurrent => Steps.Count == 0 ? V1
