@@ -1,6 +1,7 @@
 using ContextIndex.Infrastructure.Hosting;
 using Microsoft.Extensions.Hosting.Systemd;
 using Microsoft.Extensions.Hosting.WindowsServices;
+using Microsoft.Extensions.Logging.Console;
 using Microsoft.Extensions.Logging.EventLog;
 
 namespace ContextIndex.Web;
@@ -24,6 +25,12 @@ internal static class ServiceHosting
         builder.Services.AddSystemd();
         // The Event Log source registered by `contextindex service install` (the framework default is the application name).
         if (RunsAsWindowsService()) builder.Services.Configure<EventLogSettings>(UseServiceEventSource);
+    }
+
+    /// <summary>The console logger used before the host exists writes the journal's format under systemd too.</summary>
+    public static void ConfigureStartupConsole(ConsoleLoggerOptions options)
+    {
+        if (SystemdHelpers.IsSystemdService()) options.FormatterName = ConsoleFormatterNames.Systemd;
     }
 
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
