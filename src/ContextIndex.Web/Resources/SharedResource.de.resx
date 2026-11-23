@@ -4763,4 +4763,5 @@
   <data name="UnlockUser" xml:space="preserve"><value>Entsperren</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>{0} entsperren</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>{0} wurde entsperrt und kann sich wieder anmelden.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>Neben diesem Server wurde keine CLI gefunden, daher rufen die Befehle contextindex aus dem PATH auf. Installiere die CLI als .NET-Tool (die ContextIndex.Cli-Pakete des Release, siehe DEPLOYMENT.md) oder ersetze contextindex durch den Pfad von cli/contextindex aus dem Release-Archiv.</value></data>
 </root>

@@ -4763,4 +4763,5 @@
   <data name="UnlockUser" xml:space="preserve"><value>Kilidi aç</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>{0} kilidini aç</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>{0} kilidi açıldı; yeniden oturum açabilir.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>Bu sunucunun yanında CLI bulunamadı; bu nedenle komutlar PATH'teki contextindex'i çağırır. CLI'yi bir .NET aracı olarak yükleyin (sürümün ContextIndex.Cli paketleri, bkz. DEPLOYMENT.md) veya contextindex yerine sürüm arşivindeki cli/contextindex yolunu yazın.</value></data>
 </root>
