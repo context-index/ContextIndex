@@ -2729,7 +2729,7 @@
   <data name="AiOfflineStep3" xml:space="preserve"><value>3. اختر التحقق لحساب SHA-256؛ ويصبح ملف الكتالوج المطابق تثبيتًا متحقَّقًا منه.</value></data>
   <data name="Svc_ChatTemperatureRange" xml:space="preserve"><value>يجب أن تكون درجة الحرارة بين 0 و2.</value></data>
   <data name="Svc_ChatRange" xml:space="preserve"><value>يجب أن تكون القيمة بين {0} و{1}.</value></data>
-  <data name="Svc_ChatBudgetExceedsContext" xml:space="preserve"><value>يجب أن تتسع ميزانية السياق مع الحد الأقصى لطول الإجابة (و512 رمزًا للتعليمات) ضمن طول السياق.</value></data>
+  <data name="Svc_ChatBudgetExceedsContext" xml:space="preserve"><value>يجب أن تتسع ميزانية الأدلة مع الحد الأقصى لطول الإجابة (و512 رمزًا للتعليمات) ضمن طول السياق.</value></data>
   <data name="Svc_ChatModelRefInvalid" xml:space="preserve"><value>مرجع نموذج غير صالح (المتوقع provider:name، مثل local:qwen3-4b-q4km).</value></data>
   <data name="Svc_ChatEndpointInvalid" xml:space="preserve"><value>يجب أن تكون نقطة النهاية عنوان URL مطلقًا من نوع http(s) دون بيانات اعتماد أو استعلام أو جزء.</value></data>
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>لا يُسمح إلا بنقاط النهاية على هذا الجهاز (loopback). اسمح بنقاط النهاية البعيدة بموافقة صريحة أولًا.</value></data>
