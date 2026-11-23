@@ -15,7 +15,7 @@ public sealed record ParsedCommand(string? Command, IReadOnlyList<string> Argume
 public static class CommandLine
 {
     private static readonly HashSet<string> Flags = new(StringComparer.Ordinal)
-        { "full", "help", "accept-license", "version", "status", "confirm-backup", "skip-backup", "management-only", "allow-unverified", "json" };
+        { "full", "help", "accept-license", "version", "status", "confirm-backup", "skip-backup", "management-only", "allow-unverified", "json", "no-start" };
 
     /// <summary>Usage of <c>projects add</c> (the error of a call without an id); the same folder specification as <see cref="Usage"/>.</summary>
     public const string ProjectsAddUsage =
@@ -28,6 +28,7 @@ public static class CommandLine
         ["setup-admin"] = ["display-name", "email"], ["reset-password"] = [], ["unlock"] = [], ["models"] = ["accept-license"],
         ["plugins"] = ["allow-unverified"], ["version"] = [], ["migrate"] = ["status", "confirm-backup", "skip-backup"],
         ["backup"] = ["output", "management-only"], ["info"] = ["json"],
+        ["service"] = ["web", "name", "account", "user", "no-start"],
     };
 
     /// <summary>
@@ -88,6 +89,8 @@ public static class CommandLine
           backup verify <dir>                   Check a backup against its manifest (hashes, SQLite integrity).
           info [--json]                         Show version, build, runtime, data directory, database and model status as
                                                 JSON (the only format; --json may be given explicitly).
+          service install|uninstall|status      Run the web host as a Windows service or systemd service ('contextindex service'
+                                                shows the options). See docs/DEPLOYMENT.md, "Running as a service".
           version | --version                   Show the version (--version prints only the version number).
 
         Configuration: --data or ContextIndex__DataDirectory; database: ContextIndex__Database__Provider (Sqlite|PostgreSql)

@@ -7,6 +7,7 @@ using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure;
 using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Hosting;
 using ContextIndex.Infrastructure.LlamaCpp;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Sqlite;
@@ -54,17 +55,18 @@ public static class ContextIndexWebHost
         configuration.Sources.Insert(0, new MemoryConfigurationSource { InitialData = DefaultLogLevels });
 
     /// <summary>
-    /// The application folder when the host is started from another working directory (Windows service, scheduled task,
-    /// "dotnet path/to/ContextIndex.Web.dll" from elsewhere); otherwise ASP.NET Core's default (the working directory).
-    /// Without this, appsettings.json and the static web assets of the application folder were silently ignored.
-    /// An explicit content root (--contentRoot, ASPNETCORE_CONTENTROOT, DOTNET_CONTENTROOT) always wins.
+    /// The application folder when the host runs as a Windows service (its working directory is C:\Windows\System32) or is started
+    /// from another working directory (scheduled task, "dotnet path/to/ContextIndex.Web.dll" from elsewhere); otherwise ASP.NET Core's
+    /// default (the working directory). Without this, appsettings.json and the static web assets of the application folder were
+    /// silently ignored. An explicit content root (--contentRoot, ASPNETCORE_CONTENTROOT, DOTNET_CONTENTROOT) always wins.
     /// </summary>
-    internal static string? DefaultContentRoot(string[] args)
+    internal static string? DefaultContentRoot(string[] args, bool windowsService = false)
     {
         if (args.Any(a => a.StartsWith("--contentRoot", StringComparison.OrdinalIgnoreCase))
             || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_CONTENTROOT"))
             || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DOTNET_CONTENTROOT")))
             return null;
+        if (windowsService) return AppContext.BaseDirectory;
         if (File.Exists(Path.Combine(Directory.GetCurrentDirectory(), "appsettings.json"))) return null;
         var appFolder = AppContext.BaseDirectory;
         return File.Exists(Path.Combine(appFolder, "appsettings.json")) ? appFolder : null;
@@ -73,14 +75,19 @@ public static class ContextIndexWebHost
     public static WebApplication Build(string[] args, Action<WebApplicationBuilder>? configure = null)
     {
         Core.Text.RegexDefaults.Apply();
-        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = DefaultContentRoot(args) });
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = DefaultContentRoot(args, ServiceHosting.RunsAsWindowsService()) });
         ApplyDefaultLogLevels(builder.Configuration);
+        // Windows service and systemd lifetimes: no-ops in console runs, Docker, on macOS and in test hosts.
+        ServiceHosting.AddServiceLifetimes(builder);
         configure?.Invoke(builder);
-        using var startupLoggerFactory = LoggerFactory.Create(b => b.AddConsole());
+        using var startupLoggerFactory = LoggerFactory.Create(b => b.AddConsole(ServiceHosting.ConfigureStartupConsole));
         var startupLogger = startupLoggerFactory.CreateLogger("ContextIndex.Startup");
         IReadOnlyList<IDatabaseProviderModule> providers = DatabaseProviders.All;
         var composition = builder.Services.AddContextIndex(builder.Configuration, providers, ContextIndexHostKind.Web, startupLogger);
         var options = composition.Options;
+        builder.Services.AddSingleton(new DataDirectoryOrigin(
+            ServiceDefinition.DataDirectoryConfigured(options.DataDirectory, Environment.GetEnvironmentVariable("CONTEXTINDEX_DATA")),
+            ServiceDefinition.ContainsInstallation(composition.Paths.DataDirectory)));
         builder.Services.AddBuiltInAnalyzers();
         // Local GGUF chat models (llama.cpp): registered here, loaded only for the first generation of an enabled chat.
         builder.Services.AddLlamaCppChat();
@@ -278,6 +285,7 @@ public static class ContextIndexWebHost
 
     public static async Task InitializeAsync(WebApplication app)
     {
+        LogServiceHosting(app);
         await app.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
         await RecoverChatAnswersAsync(app);
         var options = app.Services.GetRequiredService<ContextIndexOptions>();
@@ -288,6 +296,22 @@ public static class ContextIndexWebHost
                 app.Logger.LogCritical("Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy " +
                                        "(and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).");
         }
+    }
+
+    /// <summary>
+    /// Under a service manager: which one, and a warning when the data directory is the service account's default rather than a
+    /// configured one (a new, empty installation the user may not expect). Logged before the database is created; warnings reach the
+    /// Event Log and the journal.
+    /// </summary>
+    private static void LogServiceHosting(WebApplication app)
+    {
+        var manager = ServiceHosting.Current(app.Services);
+        if (manager == ServiceManager.None) return;
+        var paths = app.Services.GetRequiredService<DataPaths>();
+        var origin = app.Services.GetRequiredService<DataDirectoryOrigin>();
+        app.Logger.LogInformation("ContextIndex runs under the service manager ({ServiceManager}); data directory: {DataDirectory}", manager, paths.DataDirectory);
+        if (ServiceDefinition.DataDirectoryNotice(manager, origin.Configured, paths.DataDirectory, origin.InstallationExisted) is { } notice)
+            app.Logger.LogWarning("{DataDirectoryNotice}", notice);
     }
 
     /// <summary>
