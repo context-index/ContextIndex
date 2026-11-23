@@ -33,11 +33,38 @@ at once (see [Running next to the web app](#running-next-to-the-web-app)).
 | Installation | The CLI | Run it as |
 |---|---|---|
 | Release archive (Windows, Linux, macOS) | The folder `cli/` of the archive, next to `web/`. Self-contained: no .NET installation needed. | `cli/contextindex` (Windows: `cli\contextindex.exe`) |
+| .NET tool (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`) | The release's `ContextIndex.Cli*.nupkg` packages, installed with `dotnet tool install` ([below](#net-tool)). Framework-dependent: needs the .NET 11 SDK. | `contextindex` (on the `PATH` after a global install) |
 | Docker image | Included in `/app/cli`, with a `contextindex` wrapper on the `PATH` of the container | `docker compose exec contextindex contextindex <command>` |
 | From source | The project `src/ContextIndex.Cli` (assembly name `contextindex`) | `dotnet run --project src/ContextIndex.Cli -- <command>` |
 | Own build | `dotnet publish src/ContextIndex.Cli -c Release -o <dir>` (framework-dependent: needs the ASP.NET Core 11 runtime) | `<dir>/contextindex` |
 
-The project is packable as a .NET tool (`PackAsTool`, command name `contextindex`), but releases do not publish it to a NuGet feed.
+### As a .NET tool {#net-tool}
+
+Where the .NET 11 SDK is installed (developer machines), the CLI can be installed as a .NET tool, command `contextindex`. It is the
+same program as `cli/` of the archives, but framework-dependent: it runs on the .NET 11 and ASP.NET Core 11 runtimes of the SDK, and
+`dotnet tool update` replaces it.
+
+Each release carries five packages: `ContextIndex.Cli.<version>.nupkg` (the package you name when installing) and one package per
+platform, `ContextIndex.Cli.<rid>.<version>.nupkg` for `win-x64`, `linux-x64`, `linux-arm64` and `osx-arm64`, with only that
+platform's native libraries (ONNX Runtime, SQLite). `dotnet tool install` picks the right one, so download all five (or at least the
+first and the one of your platform) into one folder and verify them (`sha256sum -c SHA256SUMS --ignore-missing`, optionally
+`gh attestation verify`).
+
+| Task | Command |
+|---|---|
+| Install | `dotnet tool install -g ContextIndex.Cli --version 0.9.0-beta.1 --source <folder>` (prereleases need the exact `--version`) |
+| Update | `dotnet tool update -g ContextIndex.Cli --version 0.9.0-beta.2 --source <folder of the new release>` |
+| Check | `contextindex --version` |
+| Uninstall | `dotnet tool uninstall -g ContextIndex.Cli` |
+
+Use **`--source <folder>`**: it installs only from the downloaded packages, works offline and cannot pick up a package of the same
+name from another feed. `--add-source <folder>` works as well, but also queries the configured feeds such as nuget.org; the packages
+are not published there. `--tool-path <dir>` instead of `-g` installs into a folder of your choice.
+
+The tool uses the same data directory as the web host and the archive CLI (`--data`, `ContextIndex__DataDirectory` or the platform
+default). Keep the tool and the web host on the **same version**: ordinary commands and the stdio MCP server never upgrade an
+existing database schema and refuse a newer one ([Schema rules](#schema-rules), [Upgrading](../installation/upgrading.md)). Other
+platforms (for example `win-arm64` or Alpine/musl) have no tool package; use the archives or build from source.
 
 :::tip[Put it on the PATH]
 

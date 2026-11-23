@@ -66,7 +66,12 @@ The usual shape, as `command` and `args`:
   the `PATH`. Leave out `env` when the default data directory is right.
 - From a source checkout: `"command": "dotnet"`, `"args": ["run", "--project", "<repo>/src/ContextIndex.Cli", "--", "mcp"]`. The first
   start builds the project, which can take longer than a client waits; build once beforehand, or publish the CLI.
+- With the [.NET tool](./index.md#net-tool), `contextindex` is on the `PATH` after `dotnet tool install -g`; keep it on the same
+  version as the web app (an older or newer tool refuses a database of another schema version).
 - Claude Code: `claude mcp add contextindex -- contextindex mcp`.
+- Codex CLI: `codex mcp add contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp`, or the
+  `[mcp_servers.contextindex]` table in `~/.codex/config.toml`; Codex waits 10 seconds for the server to start
+  (`startup_timeout_sec` raises it).
 
 The exact snippets for each client (Claude Code, Codex CLI, VS Code and GitHub Copilot, Cursor and others), for both stdio and HTTP,
 are on [Connect a coding agent](../mcp/connect-a-client.md).

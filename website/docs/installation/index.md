@@ -52,6 +52,7 @@ Each release has these files:
 | `contextindex-<version>-osx-arm64.tar.gz` | macOS on Apple Silicon |
 | `SHA256SUMS` | The SHA-256 checksum of every file of the release |
 | `*.spdx.json` | Software bills of materials (SPDX 2.3) |
+| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | The CLI as a .NET tool: a pointer package plus one package per platform (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Optional, for machines with the .NET 11 SDK; see [CLI reference](../cli/index.md#net-tool) |
 | `ContextIndex.Plugins.Sdk.<version>.nupkg` | The plugin SDK (for plugin developers only) |
 
 An archive contains one folder:

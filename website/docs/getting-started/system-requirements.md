@@ -33,7 +33,9 @@ Other combinations (Windows ARM64, Intel Macs, Linux with musl such as Alpine) h
 with `dotnet publish -r <runtime>` and the .NET 11 SDK; they are not tested.
 
 The release archives are **self-contained**: they contain the .NET 11 runtime. A build from source that is not self-contained needs
-the ASP.NET Core 11 runtime on the machine.
+the ASP.NET Core 11 runtime on the machine. The optional [CLI as a .NET tool](../cli/index.md#net-tool) is framework-dependent too: it
+needs the .NET 11 SDK (which includes the .NET 11 and ASP.NET Core 11 runtimes it runs on) and exists for `win-x64`, `linux-x64`,
+`linux-arm64` and `osx-arm64`.
 
 On Linux, a few system libraries are used:
 
