@@ -134,7 +134,17 @@ public sealed class GenericCodeAnalyzer : IContentAnalyzer
                 open = tag.Groups["tag"].Value.ToLowerInvariant();
                 openLine = i + 1;
                 depth = 0;
-                if (open == "template") depth = 1;
+                if (open == "template")
+                {
+                    // Nested <template> elements; the block may close on its own line (<template><div /></template>).
+                    depth = Regex.Matches(trimmed, @"<template\b", RegexOptions.IgnoreCase).Count - Regex.Matches(trimmed, @"</template\s*>", RegexOptions.IgnoreCase).Count;
+                    if (depth <= 0)
+                    {
+                        blocks.Add(Block(open, openLine, openLine, lines));
+                        open = null;
+                    }
+                    continue;
+                }
                 var closesHere = trimmed.Contains("</" + open, StringComparison.OrdinalIgnoreCase);
                 if (closesHere && open != "template")
                 {
