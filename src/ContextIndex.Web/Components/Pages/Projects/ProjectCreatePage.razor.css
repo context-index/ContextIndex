@@ -1,3 +1,6 @@
+/* The steps get the width (folder paths are long); the summary aside is narrow. One column below 1100 px, like other page grids. */
+.ci-wizard-grid { grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); }
+@media (max-width: 1099.98px) { .ci-wizard-grid { grid-template-columns: minmax(0, 1fr); } }
 .ci-wizard-footer {
     display: flex;
     flex-wrap: wrap;
