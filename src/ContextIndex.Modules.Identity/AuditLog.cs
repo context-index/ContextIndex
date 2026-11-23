@@ -13,6 +13,7 @@ public sealed class AuditLog(IIdentityDb db, ILogger<AuditLog> logger, IHttpCont
         if (auditEvent.Details?.Length > 2000) auditEvent.Details = auditEvent.Details[..2000];
         db.AuditEvents.Add(auditEvent);
         await db.SaveChangesAsync(cancellationToken);
+        ContextIndex.Core.Diagnostics.ProductMetrics.AuditEvent(auditEvent.Action, auditEvent.Success);
         logger.Log(auditEvent.Success ? LogLevel.Information : LogLevel.Warning,
             "AUDIT {Action} by {Actor} on {Target} success={Success} ip={Ip}",
             auditEvent.Action, auditEvent.Actor, auditEvent.Target, auditEvent.Success, auditEvent.IpAddress);

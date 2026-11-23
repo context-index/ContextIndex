@@ -64,8 +64,9 @@ public sealed class TelemetryExportTests(TelemetryExportFactory factory) : IClas
 
         // Re-targeted at runtime: OTLP/gRPC.
         await store.SaveAsync(Settings(receiver.GrpcEndpoint, OtlpProtocols.Grpc), null, "admin", null);
+        Assert.True(await receiver.WaitForAsync(() => manager.Status.Protocol == OtlpProtocols.Grpc, Wait));
         await client.GetAsync("/api/v1/projects");
-        Assert.True(await receiver.WaitForAsync(() => receiver.Contains("metrics", "http.server.request.duration", "grpc"), Wait), "gRPC metrics");
+        Assert.True(await receiver.WaitForAsync(() => receiver.Contains("metrics", "http.server.request.duration", "grpc"), Wait), "gRPC metrics: " + manager.Status.LastError + " count=" + receiver.Count("metrics", "grpc"));
         Assert.True(await receiver.WaitForAsync(() => receiver.Count("traces", "grpc") > 0, Wait), "gRPC traces");
         Assert.Equal(OtlpProtocols.Grpc, manager.Status.Protocol);
 
@@ -164,5 +165,36 @@ public sealed class TelemetryExportTests(TelemetryExportFactory factory) : IClas
         Assert.Contains("Headers", error.Errors.Keys);
         Assert.Contains("LocalLogs.Directory", error.Errors.Keys);
         Assert.Contains(new[] { "https://user:pw@example.org" }, e => ObservabilitySettings.EndpointError(e) is not null);
+    }
+}
+
+/// <summary>Application metrics of real work (an indexing run) reach the receiver, including the gauges refreshed from the database.</summary>
+public sealed class ApplicationMetricsExportTests(TelemetryExportFactory factory) : IClassFixture<TelemetryExportFactory>
+{
+    [Fact]
+    public async Task Indexing_knowledge_process_and_system_metrics_are_exported()
+    {
+        await using var receiver = await OtlpTestReceiver.StartAsync();
+        await factory.EnsureAdminAsync();
+        var store = factory.Services.GetRequiredService<ObservabilitySettingsStore>();
+        await store.SaveAsync(new ObservabilitySettings
+        {
+            Endpoint = receiver.HttpEndpoint, Protocol = OtlpProtocols.HttpProtobuf, ExportIntervalSeconds = 1, TracesEnabled = false,
+        }, null, "admin", null);
+        await factory.CreateIndexedProjectAsync("exported-metrics", new Dictionary<string, string>
+        {
+            ["readme.md"] = "# Orders\nThe order service stores orders.", ["src/Order.cs"] = "public class Order { public int Id { get; set; } }",
+        });
+        var wait = TimeSpan.FromSeconds(45);
+        foreach (var name in new[]
+                 {
+                     "contextindex.indexing.runs", "contextindex.indexing.run.duration", "contextindex.indexing.files.processed", "contextindex.indexing.chunks",
+                     "contextindex.knowledge.chunks", "contextindex.indexing.runs.queued", "process.uptime", "contextindex.build.info", "contextindex.health.status",
+                 })
+            Assert.True(await receiver.WaitForAsync(() => receiver.Contains("metrics", name), wait), name);
+        Assert.True(receiver.Contains("metrics", "exported-metrics"), "project label");
+        var off = store.Snapshot.Clone();
+        off.ExportEnabled = false;
+        await store.SaveAsync(off, null, "admin", null);
     }
 }

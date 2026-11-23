@@ -48,7 +48,7 @@ public static class TelemetryCatalog
         ["Microsoft.AspNetCore.Diagnostics"] = "http.server",
         ["Microsoft.AspNetCore.Routing"] = "http.server",
         ["Microsoft.AspNetCore.Components"] = "http.server",
-        ["Microsoft.AspNetCore.Components.Server.Circuits"] = "http.server",
+        ["Microsoft.AspNetCore.Components.Server.Circuits"] = "auth.signin",
         ["Microsoft.AspNetCore.RateLimiting"] = "auth.ratelimit",
         ["Microsoft.AspNetCore.Identity"] = "auth.signin",
         ["Microsoft.AspNetCore.Authentication"] = "auth.signin",

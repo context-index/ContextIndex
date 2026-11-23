@@ -289,6 +289,7 @@ public sealed class ChatModelDownloadService(
             Set(progress[resolved.ModelId] with { State = ChatDownloadStates.Completed, BytesReceived = resolved.SizeBytes, Resumable = false, UpdatedAt = DateTimeOffset.UtcNow });
             await AuditAsync(actor, actorId, "chat.model-installed", resolved.ModelId, $"{resolved.FileName} sha256 {hash}", true);
             logger.LogInformation("Chat model {Model} installed ({Bytes} bytes, sha256 {Hash})", resolved.ModelId, resolved.SizeBytes, hash);
+            ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("chat", success: true);
             await NotifyAsync(n => n.DownloadFinishedAsync(resolved.DisplayName, resolved.SizeBytes, actorId, CancellationToken.None), resolved.ModelId);
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
@@ -301,6 +302,7 @@ public sealed class ChatModelDownloadService(
         {
             var bytes = File.Exists(partial) ? new FileInfo(partial).Length : 0;
             logger.LogWarning("Chat model download {Model} failed: {Error}", resolved.ModelId, ex.Message);
+            ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("chat", success: false);
             Set(progress[resolved.ModelId] with
             {
                 State = ChatDownloadStates.Failed, Error = ex.Message, BytesReceived = bytes, Resumable = bytes > 0, UpdatedAt = DateTimeOffset.UtcNow,

@@ -73,6 +73,7 @@ public static class McpTelemetry
             DurationMs = Stopwatch.GetElapsedTime(started).TotalMilliseconds,
             ProjectId = ProjectOf(context.Params?.Arguments),
             UserId = authenticated ? user!.FindFirstValue(ClaimTypes.NameIdentifier) : transport == "stdio" ? "local" : null,
+            UserName = authenticated && ContextIndex.Core.Diagnostics.TelemetryLabels.IncludeUserNames ? user!.Identity?.Name : null,
             ApiKeyId = authenticated ? user!.FindFirstValue(ContextIndexClaims.ApiKeyId) : null,
             ClientId = authenticated ? user!.FindFirstValue(OAuthClientIdClaim) : null,
             ClientLabel = telemetry.StoreClientLabels ? Label(SafeClientName(context)) : null,

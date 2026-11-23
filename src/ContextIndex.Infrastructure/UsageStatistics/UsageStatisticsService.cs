@@ -397,6 +397,7 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
                     var report = await BuildReportAsync(scope.ServiceProvider, rows, batchId, state.InstallationId, true, cancellationToken);
                     var body = UsageReportJson.Serialize(report);
                     var outcome = await receiver.SendAsync(endpoint, state.InstallationId!, secret, body, cancellationToken);
+                    ContextIndex.Core.Diagnostics.ProductMetrics.UsageReport(outcome.Outcome == UsageSendOutcome.Accepted);
                     lastBatch = batchId;
                     if (outcome.Outcome is UsageSendOutcome.Accepted or UsageSendOutcome.Rejected)
                     {

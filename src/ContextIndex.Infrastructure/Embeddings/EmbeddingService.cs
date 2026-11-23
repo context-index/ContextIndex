@@ -94,7 +94,7 @@ public sealed class EmbeddingService(IServiceScopeFactory scopeFactory, IEnumera
         IEmbeddingProvider provider;
         try
         {
-            provider = factory.Create(profile, new EmbeddingProviderContext { ModelsDirectory = paths.ModelsDirectory, Services = scope.ServiceProvider });
+            provider = new MeteredEmbeddingProvider(factory.Create(profile, new EmbeddingProviderContext { ModelsDirectory = paths.ModelsDirectory, Services = scope.ServiceProvider }));
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or UriFormatException)
         {

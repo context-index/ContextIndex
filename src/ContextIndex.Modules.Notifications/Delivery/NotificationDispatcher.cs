@@ -93,6 +93,7 @@ public sealed class NotificationDispatcher(
     internal async Task<DeliveryResult> DeliverAsync(INotificationsDb db, NotificationDelivery delivery, CancellationToken cancellationToken)
     {
         DeliveryResult result;
+        var deliveryStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -131,6 +132,7 @@ public sealed class NotificationDispatcher(
             delivery.LastError = result.Error;
             logger.LogWarning("Notification delivery {Id} ({Type}, {Channel}) failed: {Error}", delivery.Id, delivery.EventType, delivery.Channel, result.Error);
         }
+        ContextIndex.Core.Diagnostics.ProductMetrics.Delivery(delivery.Channel, delivery.Status, System.Diagnostics.Stopwatch.GetElapsedTime(deliveryStarted).TotalSeconds);
         await db.SaveChangesAsync(CancellationToken.None);
         return result;
     }
