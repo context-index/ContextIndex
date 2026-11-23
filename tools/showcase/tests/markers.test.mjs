@@ -110,3 +110,31 @@ test("the dense top bar keeps every marker beside its own control, in English an
         assert.deepEqual(validateMarkers({ ...input, texts: input.obstacles, markers: rendered(points) }), []);
     }
 });
+
+test("a status dot inside a marked list item: the item does not compete, both share the gutter one above the other", () => {
+    const item = box(46, 80, 434, 192), dot = box(77, 93, 86, 102), other = box(46, 192, 434, 243);
+    const texts = [box(66, 90, 76, 104), box(92, 88, 330, 106), box(92, 112, 140, 130), box(92, 136, 400, 180), box(66, 205, 330, 230)];
+    const pieces = [texts.slice(0, 4), [], [texts[4]]];
+    const { points, problems } = placeMarkers({ image: "picker.en.light", rtl: false, stage: box(0, 0, 480, 290), view: box(40, 40, 440, 250),
+        regions: [item, dot, other], pieces, obstacles: texts, lines: [97, 97, 217] });
+    assert.deepEqual(problems, []);
+    assert.equal(points[0].x, points[1].x, "one gutter");
+    assert.ok(Math.abs(points[1].y - 97) < 1, "the dot's marker level with the dot");
+    assert.ok(points[0].y >= item.t && points[0].y <= item.b && Math.abs(points[0].y - points[1].y) >= 28);
+});
+
+test("where every place touches a control, a marker may cover a card's empty part, never its text", () => {
+    // A row of buttons between a card (a large control) and a line of text.
+    const card = box(82, 1300, 360, 1429), cardText = box(100, 1380, 170, 1418);
+    const button = box(212, 1437, 332, 1469), buttonText = box(230, 1445, 315, 1461), sources = box(76, 1437, 207, 1469);
+    const metrics = box(82, 1472, 557, 1488);
+    const input = { image: "answer.en.light", rtl: false, stage: box(0, 0, 700, 1530), view: box(40, 40, 654, 1490),
+        regions: [card, sources, button, metrics], obstacles: [card, cardText, sources, buttonText, metrics],
+        texts: [cardText, buttonText, metrics], pieces: [[card], [sources], [buttonText], [metrics]],
+        textPieces: [[cardText], [], [buttonText], [metrics]], lines: [1399, 1453, 1453, 1480] };
+    const { points } = placeMarkers(input);
+    const p = points[2];
+    assert.ok(p, "the button gets a place");
+    assert.ok(distanceToBox(p, button) <= MAX_DISTANCE);
+    assert.ok(clearOf(p, [cardText, buttonText, metrics]));
+});
