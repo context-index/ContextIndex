@@ -140,6 +140,7 @@ public sealed partial class PostgresKnowledgeStore
                 await copy.WriteAsync(c.TokenEstimate, NpgsqlDbType.Integer, cancellationToken);
             }
             await copy.CompleteAsync(cancellationToken);
+            await FillSearchVectorsAsync(connection, tx, batch.Chunks.Select(c => (c.Id, Clean(c.SearchText))).ToList(), cancellationToken);
         }
         if (batch.Sections.Count > 0)
         {
@@ -339,5 +340,24 @@ public sealed partial class PostgresKnowledgeStore
             cancellationToken: cancellationToken))).ToHashSet(StringComparer.Ordinal);
         await tx.CommitAsync(cancellationToken);
         return new KnowledgeKeyDigest(generation, keys, names);
+    }
+
+    /// <summary>
+    /// Keyword index columns of imported chunks (binary COPY cannot write a tsvector built on the client, see
+    /// <see cref="PostgresFullText"/>): set in the import transaction, so the moved project is searchable at once.
+    /// </summary>
+    private static async Task FillSearchVectorsAsync(NpgsqlConnection connection, NpgsqlTransaction tx, IReadOnlyList<(long Id, string SearchText)> chunks,
+        CancellationToken cancellationToken)
+    {
+        var vectors = chunks.Select(c => PostgresFullText.BuildVector(c.SearchText)).ToList();
+        await using var update = new NpgsqlCommand("""
+            UPDATE kn_chunks c SET search_vector = u.vector::tsvector, search_tokens = u.tokens
+            FROM unnest(@ids, @vectors, @tokens) AS u(id, vector, tokens)
+            WHERE c.id = u.id
+            """, connection, tx);
+        Add(update, "ids", chunks.Select(c => c.Id).ToArray());
+        Add(update, "vectors", vectors.Select(v => v.Vector).ToArray());
+        Add(update, "tokens", vectors.Select(v => v.Tokens).ToArray());
+        await update.ExecuteNonQueryAsync(cancellationToken);
     }
 }

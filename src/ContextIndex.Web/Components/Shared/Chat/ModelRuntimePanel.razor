@@ -175,7 +175,7 @@
                                 <strong dir="auto" data-testid="runtime-pin-title">@(issue.Running is { } running ? L["AiDevMismatch", issue.Pinned, running].Value : L["AiPlPinUnusable", issue.Pinned].Value)</strong>
                                 @if (issue.Reason is { } why)
                                 {
-                                    <span data-testid="runtime-pin-reason">@ReasonText(why)</span>
+                                    <span data-testid="runtime-pin-reason">@ModelDeviceIssue.ReasonText(L, why)</span>
                                 }
                                 @SettingsLinkTo(model, RuntimeSettingAnchors.ModelDevice(model.Ref), L["AiPlChangeDevice"], "runtime-pin-link")
                                 @if (issue.Detail is { Length: > 0 } detail)

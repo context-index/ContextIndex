@@ -13,8 +13,9 @@ namespace ContextIndex.IntegrationTests.Chat;
 
 /// <summary>
 /// Access requests ("Allow access to your projects?"): a question about the user's own projects in a conversation without project search is
-/// not given to the model; the user allows (the scope switches and the same question is answered with the project data) or declines (a
-/// general answer that says the projects are not visible). Only readable projects are listed; a user without projects gets the "no projects
+/// not given to the model; the user allows (the scope switches and the same question is answered with the project data), allows once (the same
+/// answer, but the conversation keeps its scope and the next question asks again) or declines (a general answer that says the projects are not
+/// visible). Every decision is stored with the request. Only readable projects are listed; a user without projects gets the "no projects
 /// yet" request; ambiguous questions still go to the model; an answer that says "I have no access to your projects" offers access afterwards.
 /// </summary>
 public sealed class ChatConsentTests(AssistantFixture fixture) : IClassFixture<AssistantFixture>
@@ -39,8 +40,10 @@ public sealed class ChatConsentTests(AssistantFixture fixture) : IClassFixture<A
         return events;
     }
 
-    private Task<ChatConversationDetails> DecideAsync(AccessScope user, Guid conversation, long messageId, bool allow, IReadOnlyList<string>? projects = null) =>
-        ChatAsync(c => c.ResolveConsentAsync(user, conversation, messageId, new ChatConsentRequest { Allow = allow, ProjectIds = projects }, CancellationToken.None));
+    private Task<ChatConversationDetails> DecideAsync(AccessScope user, Guid conversation, long messageId, bool allow, IReadOnlyList<string>? projects = null,
+        bool once = false) =>
+        ChatAsync(c => c.ResolveConsentAsync(user, conversation, messageId, new ChatConsentRequest { Allow = allow, ProjectIds = projects, Once = once },
+            CancellationToken.None));
 
     /// <summary>Asks in a new general conversation and returns the access request (asserting that the model was not called).</summary>
     private async Task<(Guid Conversation, ChatMessageView Request)> RequestAsync(AccessScope user, string question, string ui = "en")
@@ -126,6 +129,70 @@ public sealed class ChatConsentTests(AssistantFixture fixture) : IClassFixture<A
         Assert.Equal("give me list of my projects", next[1].Content);
         Assert.Equal(ChatPromptMessage.Assistant, next[2].Role);
         Assert.Contains("Project data", next[0].Content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Allowing_once_answers_this_question_with_the_projects_and_remembers_nothing()
+    {
+        var alice = await fixture.ScopeAsync(fixture.AliceId);
+        var (conversation, request) = await RequestAsync(alice, "give me list of my projects");
+
+        var decided = await DecideAsync(alice, conversation, request.Id, allow: true, once: true);
+        // The conversation keeps its scope: still a general chat.
+        Assert.False(decided.Conversation.ProjectSearch);
+        Assert.Equal(ChatScopeModes.All, decided.Conversation.ScopeMode);
+        // The decision is stored with the request like the other choices: state, projects and time.
+        var card = decided.Messages.Single(m => m.Id == request.Id).Consent!;
+        Assert.Equal(ChatConsentStates.AllowedOnce, card.State);
+        Assert.True(card.AllProjects);
+        Assert.Equal(["advanced-calculator", "huge", "shop"], card.AllowedProjectIds.Order());
+        Assert.NotNull(card.DecidedAt);
+        await Assert.ThrowsAsync<NotFoundException>(() => DecideAsync(alice, conversation, request.Id, allow: true));
+
+        // This answer reads the projects (the project list is looked up before the answer) ...
+        var events = await AnswerAgainAsync(alice, conversation, request.Id);
+        Assert.Equal(decided.Messages[0].Id, events[0].Message!.Id);
+        var listed = Assert.Single(events, e => e.Type == ChatStreamEventTypes.Tool).ProjectData!;
+        Assert.Equal(ChatTools.ListProjects, listed.Tool);
+        Assert.Equal(3, listed.ResultCount);
+        Assert.Equal(["advanced-calculator", "huge", "shop"], events[0].ProjectIds!.Order());
+        var answer = Final(events).Message!;
+        Assert.Equal(ChatMessageStatus.Complete, answer.Status);
+        Assert.Contains(answer.ProjectData, d => d.Tool == ChatTools.ListProjects);
+        Assert.Contains("- shop (id: shop)", Factory.Fake.Requests.Last().Messages[^1].Content, StringComparison.Ordinal);
+        Assert.DoesNotContain("secret", Factory.Fake.Requests.Last().Messages[^1].Content, StringComparison.OrdinalIgnoreCase);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => AnswerAgainAsync(alice, conversation, request.Id));
+
+        // ... and only this one: the conversation is unchanged, and the next question about the projects asks again (the model is not called).
+        var details = await ChatAsync(c => c.GetAsync(alice, conversation, CancellationToken.None));
+        Assert.False(details.Conversation.ProjectSearch);
+        Assert.Equal(ChatConsentStates.AllowedOnce, details.Messages[1].Consent!.State);
+        var calls = Factory.Fake.Calls;
+        var next = await fixture.AskAsync(alice, conversation, "how many projects do I have?");
+        Assert.Equal(calls, Factory.Fake.Calls);
+        Assert.Equal([ChatStreamEventTypes.Started, ChatStreamEventTypes.ConsentRequired, ChatStreamEventTypes.Done], next.Select(e => e.Type));
+        Assert.Equal(ChatConsentStates.Pending, next[1].Consent!.State);
+    }
+
+    [Fact]
+    public async Task Allowing_once_some_projects_reads_only_those_and_checks_the_permissions_again()
+    {
+        var alice = await fixture.ScopeAsync(fixture.AliceId);
+        var (conversation, request) = await RequestAsync(alice, "how many projects do I have?");
+        // A project the user cannot read is not found (and the request stays open).
+        await Assert.ThrowsAsync<NotFoundException>(() => DecideAsync(alice, conversation, request.Id, allow: true, ["shop", "secret"], once: true));
+        Assert.Equal(ChatConsentStates.Pending, (await ChatAsync(c => c.GetAsync(alice, conversation, CancellationToken.None))).Messages[1].Consent!.State);
+
+        var decided = await DecideAsync(alice, conversation, request.Id, allow: true, ["Shop"], once: true);
+        Assert.False(decided.Conversation.ProjectSearch);
+        Assert.Equal([], decided.Conversation.ProjectIds);
+        Assert.Equal(["shop"], decided.Messages[1].Consent!.AllowedProjectIds);
+        Assert.False(decided.Messages[1].Consent!.AllProjects);
+        var events = await AnswerAgainAsync(alice, conversation, request.Id);
+        Assert.Equal(["shop"], events[0].ProjectIds!);
+        var listed = Assert.Single(events, e => e.Type == ChatStreamEventTypes.Tool).ProjectData!;
+        Assert.Equal(["shop"], listed.ProjectIds);
+        Assert.DoesNotContain("advanced-calculator", Factory.Fake.Requests.Last().Messages[^1].Content, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -329,6 +396,21 @@ public sealed class ChatConsentTests(AssistantFixture fixture) : IClassFixture<A
         Assert.Equal(ChatStreamEventTypes.Done, answered[^1].Type);
         Assert.Equal(HttpStatusCode.NotFound,
             (await client.PostAsJsonAsync($"/api/v1/chat/conversations/{id}/messages/{request.Id}/consent", new { allow = false })).StatusCode);
+
+        // Allow once over HTTP: the conversation keeps its scope.
+        var general = (await ChatTestFactory.CreateConversationAsync(client, new { scopeMode = "all", projectSearch = false, showReasoning = false })).Conversation.Id;
+        var asked = await ChatTestFactory.ReadEventsAsync(await client.PostAsJsonAsync($"/api/v1/chat/conversations/{general}/messages",
+            new { question = "give me list of my projects" }));
+        var onceRequest = asked[1].Message!;
+        var once = await client.PostAsJsonAsync($"/api/v1/chat/conversations/{general}/messages/{onceRequest.Id}/consent", new { allow = true, once = true });
+        Assert.Equal(HttpStatusCode.OK, once.StatusCode);
+        var onceDetails = (await once.Content.ReadFromJsonAsync<ChatConversationDetails>(ChatTestFactory.JsonOptions))!;
+        Assert.False(onceDetails.Conversation.ProjectSearch);
+        Assert.Equal(ChatConsentStates.AllowedOnce, onceDetails.Messages.Single(m => m.Id == onceRequest.Id).Consent!.State);
+        var onceAnswer = await ChatTestFactory.ReadEventsAsync(await client.PostAsJsonAsync($"/api/v1/chat/conversations/{general}/messages",
+            new { consentMessageId = onceRequest.Id }));
+        Assert.Contains(onceAnswer, e => e.Type == ChatStreamEventTypes.Tool && e.ProjectData!.Tool == ChatTools.ListProjects);
+        Assert.Equal(ChatStreamEventTypes.Done, onceAnswer[^1].Type);
     }
 
     [Fact]

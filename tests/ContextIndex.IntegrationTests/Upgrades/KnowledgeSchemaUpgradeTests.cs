@@ -14,8 +14,8 @@ namespace ContextIndex.IntegrationTests.Upgrades;
 
 /// <summary>
 /// Knowledge schema versions (<c>kn_meta.schema_version</c>) of project databases and the shared tables: newer and invalid versions
-/// are refused without touching the database, and upgrades (exercised with a test step, since version 1 is current) run only where
-/// allowed, after a verified SQLite backup, once under concurrency, and atomically.
+/// are refused without touching the database, and upgrades (exercised with a test step on version-1 databases, and with the real
+/// version-2 step) run only where allowed, after a verified SQLite backup, once under concurrency, and atomically.
 /// </summary>
 public sealed class KnowledgeSchemaUpgradeTests : IDisposable
 {
@@ -32,11 +32,15 @@ public sealed class KnowledgeSchemaUpgradeTests : IDisposable
 
     private static readonly KnowledgeSchemaPolicy Upgrade = new(AllowUpgrade: true, AllowUpgradeWithoutBackup: false);
 
+    /// <summary>A build that only knows version 1 (creates version-1 databases, refuses newer ones).</summary>
+    private static SqliteKnowledgeSchemaManager SqliteVersion1 => new([]);
+    private static PostgresKnowledgeSchemaManager PostgresVersion1 => new([]);
+
     private async Task<(string File, string ConnectionString)> PopulatedVersion1Async(string name = "project.db")
     {
         var file = Path.Combine(root, "projects", name);
         var connectionString = ProjectDatabaseLocator.SqliteConnectionString(file);
-        await using (var store = new SqliteKnowledgeStore(connectionString)) await store.InitializeAsync(CancellationToken.None);
+        await using (var store = new SqliteKnowledgeStore(connectionString) { SchemaManager = SqliteVersion1 }) await store.InitializeAsync(CancellationToken.None);
         await using var connection = new SqliteConnection(connectionString);
         await connection.ExecuteAsync("""
             INSERT INTO kn_documents (project_id, source_id, source_name, path, document_key, title, kind, content, content_hash, size_bytes,
@@ -65,14 +69,14 @@ public sealed class KnowledgeSchemaUpgradeTests : IDisposable
         Assert.Equal("1", await VersionAsync(cs));
         // Interrupted creation: the version row is missing; checking repairs the version-1 schema in place.
         await using (var connection = new SqliteConnection(cs)) await connection.ExecuteAsync("DELETE FROM kn_meta WHERE key = 'schema_version'; DROP INDEX ix_kn_chunks_hash;");
-        await using (var store = new SqliteKnowledgeStore(cs)) await store.InitializeAsync(CancellationToken.None);
+        await using (var store = new SqliteKnowledgeStore(cs) { SchemaManager = SqliteVersion1 }) await store.InitializeAsync(CancellationToken.None);
         Assert.Equal("1", await VersionAsync(cs));
         await using (var connection = new SqliteConnection(cs))
             Assert.Equal(1L, await connection.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM sqlite_master WHERE name = 'ix_kn_chunks_hash'"));
     }
 
     [Theory]
-    [InlineData("2", "newer ContextIndex version")]
+    [InlineData("3", "newer ContextIndex version")]
     [InlineData("abc", "invalid schema version metadata")]
     [InlineData("0", "invalid schema version metadata")]
     public async Task Newer_or_invalid_versions_are_refused_and_the_database_is_not_modified(string version, string expected)
@@ -115,7 +119,7 @@ public sealed class KnowledgeSchemaUpgradeTests : IDisposable
         await store.EnsureSchemaAsync(Upgrade, CancellationToken.None);
         Assert.Single(Directory.GetFiles(Path.Combine(Path.GetDirectoryName(file)!, "backups")));
         // A build that only knows version 1 refuses the upgraded database (downgrade protection).
-        await using var older = new SqliteKnowledgeStore(cs);
+        await using var older = new SqliteKnowledgeStore(cs) { SchemaManager = SqliteVersion1 };
         await Assert.ThrowsAsync<KnowledgeSchemaException>(() => older.EnsureSchemaAsync(Upgrade, CancellationToken.None));
     }
 
@@ -200,7 +204,7 @@ public sealed class KnowledgeSchemaUpgradeTests : IDisposable
         var (name, cs) = await PostgresDatabaseAsync();
         try
         {
-            await using (var store = new PostgresKnowledgeStore(cs)) await store.InitializeAsync(CancellationToken.None);
+            await using (var store = new PostgresKnowledgeStore(cs) { SchemaManager = PostgresVersion1 }) await store.InitializeAsync(CancellationToken.None);
             await using (var connection = new NpgsqlConnection(cs))
                 await connection.ExecuteAsync("""
                     INSERT INTO kn_documents (project_id, source_id, source_name, path, document_key, title, kind, content, content_hash, size_bytes,
@@ -226,7 +230,7 @@ public sealed class KnowledgeSchemaUpgradeTests : IDisposable
                 Assert.Equal(1L, await connection.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM kn_upgrade_probe"));
             }
             // The version-1 build refuses the upgraded database.
-            await using (var older = new PostgresKnowledgeStore(cs))
+            await using (var older = new PostgresKnowledgeStore(cs) { SchemaManager = PostgresVersion1 })
             {
                 var newer = await Assert.ThrowsAsync<KnowledgeSchemaException>(() => older.EnsureSchemaAsync(confirmed, CancellationToken.None));
                 Assert.Contains("newer ContextIndex version", newer.Message, StringComparison.Ordinal);
@@ -244,7 +248,7 @@ public sealed class KnowledgeSchemaUpgradeTests : IDisposable
         var (name, cs) = await PostgresDatabaseAsync();
         try
         {
-            await using (var store = new PostgresKnowledgeStore(cs)) await store.InitializeAsync(CancellationToken.None);
+            await using (var store = new PostgresKnowledgeStore(cs) { SchemaManager = PostgresVersion1 }) await store.InitializeAsync(CancellationToken.None);
             var broken = new KnowledgeSchemaStep(1, "CREATE TABLE kn_upgrade_probe (value integer); SELECT 1 / 0;");
             await using (var store = new PostgresKnowledgeStore(cs) { SchemaManager = new PostgresKnowledgeSchemaManager([broken]) })
             {
@@ -254,6 +258,116 @@ public sealed class KnowledgeSchemaUpgradeTests : IDisposable
             await using var connection = new NpgsqlConnection(cs);
             Assert.Equal("1", await connection.ExecuteScalarAsync<string>("SELECT value FROM kn_meta WHERE key = 'schema_version'"));
             Assert.False(await connection.ExecuteScalarAsync<bool>("SELECT to_regclass('kn_upgrade_probe') IS NOT NULL"));
+        }
+        finally
+        {
+            await DropAsync(name);
+        }
+    }
+
+    [Fact]
+    public async Task The_version_2_step_upgrades_sqlite_databases_without_a_backup_copy()
+    {
+        var (file, cs) = await PopulatedVersion1Async();
+        await using (var store = new SqliteKnowledgeStore(cs)) await store.EnsureSchemaAsync(Upgrade, CancellationToken.None);
+        Assert.Equal("2", await VersionAsync(cs));
+        // Version 2 changes only PostgreSQL: nothing to protect, so no copy of the database is made.
+        Assert.False(Directory.Exists(Path.Combine(Path.GetDirectoryName(file)!, "backups")));
+        await using var connection = new SqliteConnection(cs);
+        Assert.Equal(1L, await connection.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM kn_documents"));
+    }
+
+    [PostgresFact]
+    public async Task An_upgraded_postgres_database_keeps_keyword_search_working_while_its_chunks_are_filled_in_batches()
+    {
+        var (name, cs) = await PostgresDatabaseAsync();
+        try
+        {
+            await using (var store = new PostgresKnowledgeStore(cs) { SchemaManager = PostgresVersion1 }) await store.InitializeAsync(CancellationToken.None);
+            // Chunks as the previous release wrote them (version-1 columns only).
+            await using (var connection = new NpgsqlConnection(cs))
+                await connection.ExecuteAsync("""
+                    INSERT INTO kn_documents (project_id, source_id, source_name, path, document_key, title, kind, content, content_hash, size_bytes,
+                        line_count, uncommitted, scope, analyzer_fingerprint, analysis_status, indexed_at)
+                    VALUES ('p', 's', 'docs', 'a.md', 'p/docs/a.md', 'A', 'markdown', 'alpha', 'h', 5, 1, false, 'Local', 'f', 'ok', 1);
+                    INSERT INTO kn_chunks (document_id, project_id, ordinal, start_line, end_line, text, search_text, text_hash, token_estimate)
+                    SELECT d.id, 'p', g, g, g, 'Orders use System.Text.Json for Müller ' || g, 'Orders use System.Text.Json for Müller ' || g, 'h' || g, 10
+                    FROM kn_documents d, generate_series(1, 25) AS g;
+                    """);
+            var filter = new KnowledgeFilter { ProjectIds = ["p"] };
+            var confirmed = new KnowledgeSchemaPolicy(true, true);
+            await using (var store = new PostgresKnowledgeStore(cs) { BackfillInBackground = false, SearchVectorBatchSize = 7 })
+            {
+                await store.EnsureSchemaAsync(confirmed, CancellationToken.None);
+                await using (var connection = new NpgsqlConnection(cs))
+                {
+                    Assert.Equal("2", await connection.ExecuteScalarAsync<string>("SELECT value FROM kn_meta WHERE key = 'schema_version'"));
+                    // The step changed only the catalog: the chunks are filled later, the index is built after them.
+                    Assert.Equal("pending", await connection.ExecuteScalarAsync<string>("SELECT value FROM kn_meta WHERE key = 'search_vector_backfill'"));
+                    Assert.Equal(25L, await connection.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM kn_chunks WHERE search_vector IS NULL"));
+                    Assert.False(await connection.ExecuteScalarAsync<bool>("SELECT to_regclass('ix_kn_chunks_search_vector') IS NOT NULL"));
+                }
+                // Meanwhile keyword search uses the version-1 column (PostgreSQL's parser keeps "System.Text.Json" as one word).
+                Assert.Equal(25, (await store.KeywordSearchAsync(new KeywordSearchRequest("orders", filter, 50), CancellationToken.None)).Count);
+                Assert.Empty(await store.KeywordSearchAsync(new KeywordSearchRequest("json", filter, 50), CancellationToken.None));
+
+                await store.BackfillSearchVectorsAsync(CancellationToken.None);
+                await using (var connection = new NpgsqlConnection(cs))
+                {
+                    Assert.Equal("done", await connection.ExecuteScalarAsync<string>("SELECT value FROM kn_meta WHERE key = 'search_vector_backfill'"));
+                    Assert.Equal(0L, await connection.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM kn_chunks WHERE search_vector IS NULL OR search_tokens IS NULL"));
+                    Assert.Equal(8L, await connection.ExecuteScalarAsync<long>("SELECT min(search_tokens) FROM kn_chunks")); // orders use system text json for muller N
+                    Assert.True(await connection.ExecuteScalarAsync<bool>(
+                        "SELECT indisvalid FROM pg_index WHERE indexrelid = to_regclass('ix_kn_chunks_search_vector')"));
+                }
+                // Now with the SQLite store's tokens: dotted names are split and diacritics removed.
+                Assert.Equal(25, (await store.KeywordSearchAsync(new KeywordSearchRequest("json", filter, 50), CancellationToken.None)).Count);
+                Assert.Equal(25, (await store.KeywordSearchAsync(new KeywordSearchRequest("muller", filter, 50), CancellationToken.None)).Count);
+            }
+
+            // Interrupted backfill (chunks still empty, an index left invalid by a failed concurrent build): the next store resumes in the
+            // background, rebuilds the index and switches over.
+            await using (var connection = new NpgsqlConnection(cs))
+                await connection.ExecuteAsync("""
+                    UPDATE kn_chunks SET search_vector = NULL, search_tokens = NULL WHERE ordinal > 20;
+                    UPDATE pg_index SET indisvalid = false WHERE indexrelid = 'ix_kn_chunks_search_vector'::regclass;
+                    UPDATE kn_meta SET value = 'pending' WHERE key = 'search_vector_backfill';
+                    """);
+            await using (var store = new PostgresKnowledgeStore(cs) { SearchVectorBatchSize = 2 })
+            {
+                await store.EnsureSchemaAsync(confirmed, CancellationToken.None);
+                Assert.NotNull(store.SearchVectorBackfill);
+                await store.SearchVectorBackfill!;
+                await using (var connection = new NpgsqlConnection(cs))
+                {
+                    Assert.Equal("done", await connection.ExecuteScalarAsync<string>("SELECT value FROM kn_meta WHERE key = 'search_vector_backfill'"));
+                    Assert.Equal(0L, await connection.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM kn_chunks WHERE search_vector IS NULL"));
+                    Assert.True(await connection.ExecuteScalarAsync<bool>(
+                        "SELECT indisvalid FROM pg_index WHERE indexrelid = to_regclass('ix_kn_chunks_search_vector')"));
+                }
+                Assert.Equal(25, (await store.KeywordSearchAsync(new KeywordSearchRequest("json", filter, 50), CancellationToken.None)).Count);
+            }
+        }
+        finally
+        {
+            await DropAsync(name);
+        }
+    }
+
+    [PostgresFact]
+    public async Task New_postgres_databases_are_created_at_version_2_with_the_keyword_index_ready()
+    {
+        var (name, cs) = await PostgresDatabaseAsync();
+        try
+        {
+            await using (var store = new PostgresKnowledgeStore(cs) { BackfillInBackground = false }) await store.InitializeAsync(CancellationToken.None);
+            await using var connection = new NpgsqlConnection(cs);
+            Assert.Equal("2", await connection.ExecuteScalarAsync<string>("SELECT value FROM kn_meta WHERE key = 'schema_version'"));
+            Assert.Equal("done", await connection.ExecuteScalarAsync<string>("SELECT value FROM kn_meta WHERE key = 'search_vector_backfill'"));
+            Assert.True(await connection.ExecuteScalarAsync<bool>("SELECT indisvalid FROM pg_index WHERE indexrelid = to_regclass('ix_kn_chunks_search_vector')"));
+            // The DDL of a provisioned project database (version 1 plus every step) ends at the same state.
+            Assert.Contains(PostgresKnowledgeSchema.V2, PostgresKnowledgeSchema.CreateCurrent, StringComparison.Ordinal);
+            Assert.EndsWith("UPDATE kn_meta SET value = '2' WHERE key = 'schema_version';", PostgresKnowledgeSchema.CreateCurrent, StringComparison.Ordinal);
         }
         finally
         {

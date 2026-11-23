@@ -69,6 +69,11 @@
                 <td class="ci-nowrap">@Ui.Date(context.CreatedAt)</td>
                 <td class="ci-actions">
                     <div class="ci-cluster ci-cluster-end">
+                        @if (context.IsLockedOut)
+                        {
+                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Unlock" OnClick="() => UnlockAsync(context)"
+                                    AriaLabel="@L["UnlockNamed", context.UserName]" Title="@L["UnlockUser"]" data-testid="unlock-user" />
+                        }
                         <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" OnClick="() => OpenEdit(context)" AriaLabel="@L["EditNamed", context.UserName]" Title="@L["Edit"]" />
                         @if (string.IsNullOrEmpty(context.ExternalProvider))
                         {
@@ -121,7 +126,7 @@
                         <TextField @bind-Value="grantPrincipal" Label="@L["PrincipalGroup"]" MaxLength="256" HelperText="@L["GroupHint"]" Immediate="true" Id="grant-principal" Error="@ErrorFor("principalId")" />
                         break;
                 }
-                <Select TValue="AccessLevel" @bind-Value="grantLevel" Label="@L["AccessLevel"]" Id="grant-level" Error="@ErrorFor("level")">
+                <Select TValue="AccessLevel" @bind-Value="grantLevel" Label="@L["AccessLevel"]" Id="grant-level" Error="@ErrorFor("level")" HelperText="@GrantFormHint()">
                     <SelectOption Value="AccessLevel.Read">@L["AccessRead"]</SelectOption>
                     <SelectOption Value="AccessLevel.Manage">@L["AccessManage"]</SelectOption>
                 </Select>
@@ -145,7 +150,7 @@
                     <td>@(context.ProjectId == "*" ? L["AllProjectsWildcard"] : context.ProjectId)</td>
                     <td>@PrincipalTypeLabel(context.PrincipalType)</td>
                     <td>@(context.PrincipalName ?? context.PrincipalId)</td>
-                    <td><Badge Tone="@(context.Level == "Manage" ? Tone.Accent : Tone.Neutral)">@(context.Level == "Manage" ? L["AccessManage"] : L["AccessRead"])</Badge></td>
+                    <td><GrantLevel Permission="context" /></td>
                     <td class="ci-nowrap">@Ui.Date(context.CreatedAt)</td>
                     <td class="ci-actions">
                         <Button Variant="ButtonVariant.Danger" Size="ControlSize.Small" Icon="@Icons.Ban" OnClick="() => RevokeAsync(context)"
@@ -258,13 +263,19 @@
         loading = false;
     }
 
-    private string RoleLabel(string role) => role switch
+    private string RoleLabel(string role) => AccessUi.Role(L, role);
+
+    /// <summary>What the role ceiling makes of the grant being entered (a Manage grant to a Reader, or to a group).</summary>
+    private string? GrantFormHint()
     {
-        Roles.Administrator => L["RoleAdministrator"],
-        Roles.Maintainer => L["RoleMaintainer"],
-        Roles.Reader => L["RoleReader"],
-        _ => role,
-    };
+        IReadOnlyCollection<string>? roles = grantType switch
+        {
+            PrincipalType.User => users.FirstOrDefault(u => u.Id == grantPrincipal)?.Roles,
+            PrincipalType.Role when !string.IsNullOrEmpty(grantPrincipal) => [grantPrincipal],
+            _ => null,
+        };
+        return AccessUi.FormHint(L, grantType, grantLevel, roles);
+    }
 
     private string RoleHint(string role) => role switch
     {
@@ -344,6 +355,14 @@
         if (!ok) return;
         resetDialogOpen = false;
         resetPassword = resetConfirm = null;
+        // A reset also ends a lockout: show the new status.
+        await LoadAsync();
+    }
+
+    private async Task UnlockAsync(UserSummary user)
+    {
+        if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<UserService>().UnlockAsync(scope, user.Id, ct)), L["UserUnlocked", user.UserName]))
+            await LoadAsync();
     }
 
     private async Task DeleteAsync(UserSummary user)

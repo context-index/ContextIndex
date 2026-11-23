@@ -43,6 +43,8 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- `contextindex service install|uninstall|status` on Windows (ServiceCommands.cs). -->
+    <PackageReference Include="System.ServiceProcess.ServiceController" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ContextIndex.Analyzers\ContextIndex.Analyzers.csproj" />

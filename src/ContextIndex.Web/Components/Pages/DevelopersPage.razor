@@ -11,6 +11,7 @@
 @inject NavigationManager Navigation
 @inject ContextIndexOptions Options
 @inject DataPaths Paths
+@inject IServiceProvider Services
 
 <PageTitle>@L["NavIntegrations"] · ContextIndex</PageTitle>
 
@@ -37,7 +38,11 @@
                             <div class="ci-step-body">
                                 <h3>@L["StepUseCli"]</h3>
                                 <p class="ci-small ci-text-2">@L["StepUseCliHint"]</p>
-                                <CodeBlock Code="@CliCommand" Language="shell" Title="@L["CliLocation"]" />
+                                <CodeBlock Code="@CliCommand" Language="shell" Title="@L["CliLocation"]" TestId="cli-command" />
+                                @if (bundledCli is null)
+                                {
+                                    <p class="ci-help" data-testid="cli-on-path">@L["CliOnPathHint"]</p>
+                                }
                             </div>
                         </li>
                         <li>
@@ -216,8 +221,12 @@
     private IReadOnlyList<UiOption<string>> localClients = [];
     private IReadOnlyList<UiOption<string>> remoteClients = [];
 
+    /// <summary>The bundled CLI (full path), or null: the commands then use <c>contextindex</c> from the PATH (.NET tool, container wrapper).</summary>
+    private string? bundledCli;
+
     protected override void OnInitialized()
     {
+        bundledCli = (Services.GetService<CliInstallation>() ?? CliInstallation.Current).Bundled;
         localClients = [new("claude", "Claude Code"), new("codex", "Codex CLI"), new("json", L["AnyMcpClientJson"]), new("source", L["FromSource"])];
         remoteClients = [new("claude", "Claude Code"), new("codex", "Codex CLI"), new("vscode", "VS Code"), new("cursor", "Cursor")];
     }
@@ -240,16 +249,8 @@
     /// <summary>The interactive API reference with the OpenAPI document.</summary>
     private string DocsUrl => BaseUrl + "/api/docs";
 
-    /// <summary>The CLI next to the web host when deployed together, otherwise the command on the PATH.</summary>
-    private static string CliCommand
-    {
-        get
-        {
-            var name = OperatingSystem.IsWindows() ? "contextindex.exe" : "contextindex";
-            var local = Path.Combine(AppContext.BaseDirectory, name);
-            return File.Exists(local) ? local : "contextindex";
-        }
-    }
+    /// <summary>The CLI installed with the web host (next to it, or the release archive's cli/ folder), else <c>contextindex</c> on the PATH.</summary>
+    private string CliCommand => bundledCli ?? CliLocator.PathCommand;
 
     private static string Quote(string value) => value.Contains(' ', StringComparison.Ordinal) ? $"\"{value}\"" : value;
 

@@ -13,6 +13,62 @@ public static class KnowledgeRows
     public static string? SerializeProperties(IReadOnlyDictionary<string, string>? properties) =>
         properties is null || properties.Count == 0 ? null : JsonSerializer.Serialize(properties, Json);
 
+    /// <summary>A stored relation of an analysis origin, as <see cref="UnchangedAnalyses"/> compares it.</summary>
+    public sealed record StoredAnalysisRelation(long DocumentId, string Origin, string FromKey, string ToKey, string Kind, int Certainty, int Line,
+        string? Description, string? Properties);
+
+    /// <summary>
+    /// The replacements to apply with the semantics of applying them one after another: for a document and origin listed more than
+    /// once only the last list remains, so earlier ones are dropped (in order otherwise).
+    /// </summary>
+    public static IReadOnlyList<AnalysisReplacement> LastPerDocumentAndOrigin(IReadOnlyList<AnalysisReplacement> replacements)
+    {
+        var last = new Dictionary<(long, string), int>();
+        for (var i = 0; i < replacements.Count; i++) last[(replacements[i].DocumentId, replacements[i].Origin)] = i;
+        if (last.Count == replacements.Count) return replacements;
+        return replacements.Where((r, i) => last[(r.DocumentId, r.Origin)] == i).ToList();
+    }
+
+    /// <summary>
+    /// The (document, origin) pairs of <paramref name="candidates"/> (replacements with <see cref="AnalysisReplacement.SkipIfUnchanged"/>)
+    /// whose stored facts already are exactly the replacement: no entities on either side and the same relations as a multiset, compared
+    /// as the store writes them (<paramref name="store"/> maps a new relation's description and properties to the stored values).
+    /// </summary>
+    public static HashSet<(long DocumentId, string Origin)> UnchangedAnalyses(IEnumerable<AnalysisReplacement> candidates,
+        IEnumerable<(long DocumentId, string Origin)> withEntities, IEnumerable<StoredAnalysisRelation> stored,
+        Func<ExtractedRelation, (string? Description, string? Properties)> store)
+    {
+        var entities = withEntities.ToHashSet();
+        var existing = new Dictionary<(long, string), List<string>>();
+        foreach (var row in stored)
+        {
+            if (!existing.TryGetValue((row.DocumentId, row.Origin), out var list)) existing[(row.DocumentId, row.Origin)] = list = [];
+            list.Add(Signature(row.FromKey, row.ToKey, row.Kind, row.Certainty, row.Line, row.Description, row.Properties));
+        }
+        var unchanged = new HashSet<(long, string)>();
+        foreach (var candidate in candidates)
+        {
+            var key = (candidate.DocumentId, candidate.Origin);
+            if (!candidate.SkipIfUnchanged || candidate.Entities.Count > 0 || entities.Contains(key)) continue;
+            var before = existing.GetValueOrDefault(key) ?? [];
+            if (before.Count != candidate.Relations.Count) continue;
+            var after = candidate.Relations.Select(r =>
+            {
+                var (description, properties) = store(r);
+                return Signature(r.FromKey, r.ToKey, r.Kind, (int)r.Certainty, r.Line, description, properties);
+            }).ToList();
+            before.Sort(StringComparer.Ordinal);
+            after.Sort(StringComparer.Ordinal);
+            if (before.SequenceEqual(after, StringComparer.Ordinal)) unchanged.Add(key);
+        }
+        return unchanged;
+
+        static string Signature(string from, string to, string kind, int certainty, int line, string? description, string? properties) =>
+            string.Join('\u001f', from, to, kind, certainty.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                line.ToString(System.Globalization.CultureInfo.InvariantCulture), description is null ? "\u0000" : "=" + description,
+                properties is null ? "\u0000" : "=" + properties);
+    }
+
     public static long ToUnixMs(DateTimeOffset value) => value.ToUnixTimeMilliseconds();
     public static DateTimeOffset FromUnixMs(long value) => DateTimeOffset.FromUnixTimeMilliseconds(value);
 

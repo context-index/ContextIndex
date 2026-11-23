@@ -10,6 +10,8 @@ public static class NotificationKinds
     public const string IndexingFailed = "indexing.failed";
     public const string IndexingFileErrors = "indexing.file_errors";
     public const string IndexStale = "index.stale";
+    /// <summary>A project in watch mode has a folder that is not watched for changes (watching could not be set up or stopped).</summary>
+    public const string IndexingWatchFailed = "indexing.watch_failed";
     public const string EmbeddingUnavailable = "embedding.unavailable";
     public const string DatabaseUnreachable = "database.unreachable";
     public const string CpuHigh = "resource.cpu";
@@ -119,7 +121,7 @@ public sealed class NotificationService(IMonitoringDb db, NotificationCenter cen
     {
         NotificationKinds.IndexingFailed or NotificationKinds.IndexingFileErrors or NotificationKinds.IndexStale when projectId is not null =>
             "/indexing?project=" + Uri.EscapeDataString(projectId),
-        NotificationKinds.LargeSqliteProject when projectId is not null => "/projects/" + Uri.EscapeDataString(projectId),
+        NotificationKinds.LargeSqliteProject or NotificationKinds.IndexingWatchFailed when projectId is not null => "/projects/" + Uri.EscapeDataString(projectId),
         NotificationKinds.CpuHigh or NotificationKinds.MemoryHigh or NotificationKinds.DiskLow or NotificationKinds.DiskBusy or NotificationKinds.NetworkErrors
             or NotificationKinds.GpuMemoryHigh or NotificationKinds.TemperatureHigh => "/monitoring/system",
         NotificationKinds.ApiErrorSpike or NotificationKinds.RateLimited => "/monitoring/api",

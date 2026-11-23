@@ -48,6 +48,51 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
         Assert.True(All(cut, ".ci-codeblock").Count >= 3);
     }
 
+    /// <summary>The release archive (web/ and cli/ side by side): every local preset calls cli/contextindex with its full path.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DevelopersPage_uses_the_cli_of_the_release_archive(bool windows)
+    {
+        var root = Path.Combine(dataDirectory, "contextindex 1.0 archive");
+        var web = Directory.CreateDirectory(Path.Combine(root, "web")).FullName;
+        var cli = Path.Combine(Directory.CreateDirectory(Path.Combine(root, "cli")).FullName, windows ? "contextindex.exe" : "contextindex");
+        File.WriteAllText(cli, "");
+        context.Services.AddSingleton(new ContextIndexOptions());
+        context.Services.AddSingleton(new DataPaths(dataDirectory));
+        context.Services.AddSingleton(new CliInstallation(web, windows));
+        context.ComponentFactories.AddStub<McpCredentialsPanel>();
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("http://localhost/developers");
+
+        var cut = context.Render<DevelopersPage>();
+
+        Assert.Equal(cli, One(cut, "[data-testid=cli-command] code").TextContent);
+        Assert.Empty(All(cut, "[data-testid=cli-on-path]"));
+        // The path contains spaces: quoted in shell commands.
+        Assert.Contains(All(cut, ".ci-codeblock code"), c => c.TextContent.EndsWith($"-- \"{cli}\" mcp", StringComparison.Ordinal));
+        All(cut, "[role=radio]").First(b => b.TextContent.Trim() == "Codex CLI").Click();
+        Assert.StartsWith($"[mcp_servers.contextindex]\ncommand = {DevelopersPage.TomlString(cli)}\n", One(cut, "[data-testid=codex-local-toml] code").TextContent,
+            StringComparison.Ordinal);
+    }
+
+    /// <summary>No CLI installed with the web host (.NET tool, container wrapper): the commands call contextindex from the PATH and say so.</summary>
+    [Fact]
+    public void DevelopersPage_falls_back_to_the_cli_on_the_path()
+    {
+        var web = Directory.CreateDirectory(Path.Combine(dataDirectory, "web")).FullName;
+        context.Services.AddSingleton(new ContextIndexOptions());
+        context.Services.AddSingleton(new DataPaths(dataDirectory));
+        context.Services.AddSingleton(new CliInstallation(web, OperatingSystem.IsWindows()));
+        context.ComponentFactories.AddStub<McpCredentialsPanel>();
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("http://localhost/developers");
+
+        var cut = context.Render<DevelopersPage>();
+
+        Assert.Equal("contextindex", One(cut, "[data-testid=cli-command] code").TextContent);
+        Assert.Contains("DEPLOYMENT.md", One(cut, "[data-testid=cli-on-path]").TextContent, StringComparison.Ordinal);
+        Assert.Contains(All(cut, ".ci-codeblock code"), c => c.TextContent.EndsWith(" -- contextindex mcp", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData(null, "http://localhost")]
     [InlineData("https://ci.example.com/", "https://ci.example.com")]
@@ -57,9 +102,8 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
         context.Services.AddSingleton(new DataPaths(dataDirectory));
         context.ComponentFactories.AddStub<McpCredentialsPanel>();
         context.Services.GetRequiredService<NavigationManager>().NavigateTo("http://localhost/developers");
-        // The same CLI as the other local presets: next to the web host when deployed together, otherwise the command on the PATH.
-        var cliName = OperatingSystem.IsWindows() ? "contextindex.exe" : "contextindex";
-        var cli = File.Exists(Path.Combine(AppContext.BaseDirectory, cliName)) ? Path.Combine(AppContext.BaseDirectory, cliName) : "contextindex";
+        // The same CLI as the other local presets: the one installed with the web host, otherwise the command on the PATH.
+        var cli = CliInstallation.Current.Bundled ?? "contextindex";
 
         var cut = context.Render<DevelopersPage>();
 
@@ -154,7 +198,8 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
         }
     }
 
-    private static int PlaceholderCount(string text) => PlaceholderPattern().Matches(text).Select(m => m.Value).Distinct().Count();
+    /// <summary>Arguments used by a text: placeholders "{1}" and plural arguments "{0, plural, …}".</summary>
+    private static int PlaceholderCount(string text) => PlaceholderPattern().Matches(text).Select(m => m.Groups[1].Value).Distinct().Count();
 
     private static Dictionary<string, string> Keys(string path) =>
         XDocument.Load(path).Root!.Elements("data").ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "", StringComparer.Ordinal);
@@ -162,7 +207,7 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
     [GeneratedRegex("L\\[\"([A-Za-z0-9_]+)\"")]
     private static partial Regex KeyPattern();
 
-    [GeneratedRegex("\\{\\d+\\}")]
+    [GeneratedRegex(@"\{(\d+)(?:\}|\s*,\s*plural\s*,)")]
     private static partial Regex PlaceholderPattern();
 
     public async ValueTask DisposeAsync()

@@ -115,6 +115,8 @@ public static class OAuthServerRegistration
                 o.AddEventHandler<OpenIddictServerEvents.HandleConfigurationRequestContext>(b =>
                     b.UseSingletonHandler<RegistrationEndpointMetadataHandler>().SetOrder(int.MaxValue - 100_000));
                 o.AddEventHandler<OpenIddictServerEvents.ApplyConfigurationResponseContext>(b =>
+                    b.UseSingletonHandler<PublicClientMetadataHandler>().SetOrder(int.MinValue + 100_000));
+                o.AddEventHandler<OpenIddictServerEvents.ApplyConfigurationResponseContext>(b =>
                     b.UseSingletonHandler<PublicEndpointMetadataHandler>().SetOrder(int.MinValue + 100_000));
                 o.UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough()

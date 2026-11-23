@@ -93,6 +93,35 @@ public sealed class SessionSecurityTests : IClassFixture<SessionSecurityTests.Fi
     }
 
     [Fact]
+    public async Task Changing_the_own_password_ends_every_session_of_the_account_including_the_current_one()
+    {
+        // The profile page says so (ChangePasswordHint): the new security stamp signs out every cookie and circuit within the interval.
+        var (id, name) = await NewUserAsync(Roles.Reader);
+        var current = await fixture.LoginAsync(name, WebTestFactory.UserPassword);
+        var other = await fixture.LoginAsync(name, WebTestFactory.UserPassword);
+        ClaimsPrincipal principal;
+        using (var scope = fixture.Services.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            principal = await scope.ServiceProvider.GetRequiredService<SignInManager<ApplicationUser>>().CreateUserPrincipalAsync((await users.FindByIdAsync(id))!);
+        }
+        Assert.Equal(HttpStatusCode.OK, (await current.GetAsync("/api/v1/projects")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await other.GetAsync("/api/v1/projects")).StatusCode);
+        Assert.True(await ValidateAsync(principal));
+
+        using (var scope = fixture.Services.CreateScope())
+        {
+            var self = new AccessScope { IsAuthenticated = true, UserId = id, DisplayName = name };
+            await scope.ServiceProvider.GetRequiredService<UserService>().ChangeOwnPasswordAsync(self, WebTestFactory.UserPassword, "Changed-password-71", CancellationToken.None);
+        }
+
+        Assert.False(await ValidateAsync(principal));
+        await Task.Delay(TimeSpan.FromSeconds(1.5));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await current.GetAsync("/api/v1/projects")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await other.GetAsync("/api/v1/projects")).StatusCode);
+    }
+
+    [Fact]
     public async Task A_circuit_that_outlives_its_host_is_not_signed_out_once_the_host_has_stopped()
     {
         var factory = new WebTestFactory();

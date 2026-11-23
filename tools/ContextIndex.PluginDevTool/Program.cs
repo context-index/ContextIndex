@@ -35,6 +35,8 @@ public static class Program
     {
         try
         {
+            // --help (also after a command, e.g. "keygen --help") and -h print the usage and succeed; only a missing command is an error.
+            if (args.Any(a => a is "--help" or "-h")) return Help(0);
             var parsed = Arguments.Parse(args);
             return parsed.Command switch
             {
@@ -45,7 +47,7 @@ public static class Program
                 "verify" => Verify(parsed),
                 "issue-license" => IssueLicense(parsed),
                 "inspect-license" => InspectLicense(parsed),
-                null or "help" or "--help" or "-h" => Help(parsed.Command is null ? 1 : 0),
+                null or "help" => Help(parsed.Command is null ? 1 : 0),
                 _ => Fail($"Unknown command '{parsed.Command}'.\n\n{Usage}"),
             };
         }

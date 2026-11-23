@@ -63,9 +63,10 @@
   <data name="Administration_4b42c669" xml:space="preserve"><value>الإدارة</value></data>
   <data name="Administrators_list_the_keys_dc2b8cda" xml:space="preserve"><value>للمسؤولين: سرد مفاتيح جميع المستخدمين بدلًا من مفاتيحك فقط.</value></data>
   <data name="All_diagnostics_cb9bb979" xml:space="preserve"><value>كل التشخيصات.</value></data>
-  <data name="Allow_allow_true_projectIds_28dfc3a4" xml:space="preserve"><value>السماح بطلب وصول مفتوح ('consent-required') (allow=true؛ projectIds: بعض المشاريع المدرجة، وnull أو قيمة فارغة = كل المشاريع القابلة للقراءة) أو رفضه. يعيد السماح التحقق من الأذونات ويحوّل المحادثة إلى 'مشاريعي' بذلك النطاق؛ ثم أجب عن السؤال مجددًا باستخدام consentMessageId في POST .../messages.</value></data>
+  <data name="Allow_allow_true_projectIds_7762a61f" xml:space="preserve"><value>السماح بطلب وصول مفتوح ('consent-required') (allow=true؛ projectIds: بعض المشاريع المدرجة، وnull أو قيمة فارغة = كل المشاريع القابلة للقراءة؛ once=true: لهذه الإجابة فقط ودون تذكّر القرار) أو رفضه. يعيد السماح التحقق من الأذونات ويحوّل المحادثة إلى 'مشاريعي' بذلك النطاق (السماح مرة واحدة يترك نطاق المحادثة دون تغيير)؛ ثم أجب عن السؤال مجددًا باستخدام consentMessageId في POST .../messages.</value></data>
   <data name="Allow_non_loopback_endpoints_ebe3450e" xml:space="preserve"><value>السماح بنقاط النهاية غير المحلية (non-loopback). معطَّل افتراضيًا حتى لا يغادر نص المصدر الجهاز دون قصد.</value></data>
   <data name="Allow_or_refuse_the_d4bbafd4" xml:space="preserve"><value>السماح بتثبيت الحزم غير الموقَّعة وحزم الناشرين غير الموثوقين أو رفضه.</value></data>
+  <data name="Allow_once_this_answer_883e0b5e" xml:space="preserve"><value>السماح مرة واحدة (لهذه الإجابة فقط)</value></data>
   <data name="Allow_searching_two_projects_248a5efc" xml:space="preserve"><value>السماح بالبحث في مشروعين</value></data>
   <data name="Allow_web_search_154dbd40" xml:space="preserve"><value>السماح بالبحث على الويب</value></data>
   <data name="Allowed_values_0c0c9a7b" xml:space="preserve"><value>القيم المسموح بها:</value></data>
@@ -770,4 +771,8 @@
   <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>إرسال الفترات المنتظرة الآن (يُسجَّل في التدقيق). 409 مع الرمز usage-statistics-disabled أو usage-statistics-no-endpoint.</value></data>
   <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>حذف إحصاءات الاستخدام المحلية (الفترات المرسَلة وغير المرسَلة) وبدء سلسلة جديدة (يُسجَّل في التدقيق).</value></data>
   <data name="Disabled_75081b59" xml:space="preserve"><value>معطّل</value></data>
+  <data name="One_project_configuration_folder_00a0a3f2" xml:space="preserve"><value>إعداد مشروع واحد (مسارات المجلدات فقط عندما يستطيع المستدعي إدارة المشروع)؛ عنوان Location لمشروع مُنشأ.</value></data>
+  <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>تشير ترويسة Location إلى GET /api/v1/monitoring/indexing/runs/{runId}: حالة التشغيل وتوقيتاته وتقدمه المباشر.</value></data>
+  <data name="One_reference_query_with_193de5e0" xml:space="preserve"><value>استعلام مرجعي واحد مع آخر تقييم له؛ عنوان Location لاستعلام مرجعي مُنشأ.</value></data>
+  <data name="One_system_webhook_never_4f4fa432" xml:space="preserve"><value>Webhook نظام واحد (دون عنوان URL أو الأسرار أبدًا)؛ عنوان Location لـ Webhook مُنشأ.</value></data>
 </root>

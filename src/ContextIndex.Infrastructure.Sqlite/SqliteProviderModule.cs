@@ -1,4 +1,5 @@
 using ContextIndex.Core.Storage;
+using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
 using Microsoft.Data.Sqlite;
@@ -109,16 +110,16 @@ public sealed class SqliteProviderModule : IDatabaseProviderModule
             await reader.ReadAsync(cancellationToken);
             var version = reader.GetString(0);
             var fts5 = reader.GetInt64(1) > 0;
-            return fts5 ? (true, $"SQLite {version} with FTS5.") : (false, $"SQLite {version} lacks FTS5.");
+            return fts5 ? (true, ServiceMessages.Format(ServiceMessages.DbSqliteReady, version)) : (false, ServiceMessages.Format(ServiceMessages.DbSqliteNoFts5, version));
         }
         catch (SqliteException ex)
         {
-            return (false, ex.Message);
+            return (false, ServiceMessages.Format(ServiceMessages.DbSqliteCannotOpen, ex.Message));
         }
         catch (ArgumentException ex)
         {
             // Malformed connection string (e.g. an unknown keyword).
-            return (false, ex.Message);
+            return (false, ServiceMessages.Format(ServiceMessages.DbConnectionStringInvalid, ex.Message));
         }
     }
 }

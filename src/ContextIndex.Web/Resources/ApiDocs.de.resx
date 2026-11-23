@@ -63,9 +63,10 @@
   <data name="Administration_4b42c669" xml:space="preserve"><value>Administration</value></data>
   <data name="Administrators_list_the_keys_dc2b8cda" xml:space="preserve"><value>Administratoren: die Schlüssel aller Benutzer statt nur der eigenen auflisten.</value></data>
   <data name="All_diagnostics_cb9bb979" xml:space="preserve"><value>Alle Diagnosen.</value></data>
-  <data name="Allow_allow_true_projectIds_28dfc3a4" xml:space="preserve"><value>Eine offene Zugriffsanfrage ('consent-required') erlauben (allow=true; projectIds: einige der aufgeführten Projekte, null oder leer = alle lesbaren Projekte) oder ablehnen. Beim Erlauben werden die Berechtigungen erneut geprüft und die Unterhaltung mit diesem Umfang auf 'Meine Projekte' umgestellt; beantworte die Frage danach erneut mit consentMessageId über POST .../messages.</value></data>
+  <data name="Allow_allow_true_projectIds_7762a61f" xml:space="preserve"><value>Eine offene Zugriffsanfrage ('consent-required') erlauben (allow=true; projectIds: einige der aufgeführten Projekte, null oder leer = alle lesbaren Projekte; once=true: nur für diese Antwort, wird nicht gemerkt) oder ablehnen. Beim Erlauben werden die Berechtigungen erneut geprüft und die Unterhaltung mit diesem Umfang auf 'Meine Projekte' umgestellt (einmal erlauben lässt den Umfang der Unterhaltung unverändert); beantworte die Frage danach erneut mit consentMessageId über POST .../messages.</value></data>
   <data name="Allow_non_loopback_endpoints_ebe3450e" xml:space="preserve"><value>Endpunkte ausserhalb von Loopback erlauben. Standardmässig aus, damit Quelltext den Rechner nie unbeabsichtigt verlässt.</value></data>
   <data name="Allow_or_refuse_the_d4bbafd4" xml:space="preserve"><value>Die Installation unsignierter Pakete und von Paketen nicht vertrauenswürdiger Herausgeber erlauben oder verweigern.</value></data>
+  <data name="Allow_once_this_answer_883e0b5e" xml:space="preserve"><value>Einmal erlauben (nur diese Antwort)</value></data>
   <data name="Allow_searching_two_projects_248a5efc" xml:space="preserve"><value>Suche in zwei Projekten erlauben</value></data>
   <data name="Allow_web_search_154dbd40" xml:space="preserve"><value>Websuche erlauben</value></data>
   <data name="Allowed_values_0c0c9a7b" xml:space="preserve"><value>Erlaubte Werte:</value></data>
@@ -770,4 +771,8 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Die ausstehenden Stundenwerte jetzt senden (protokolliert). 409 mit dem Code usage-statistics-disabled oder usage-statistics-no-endpoint.</value></data>
   <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Die lokale Nutzungsstatistik löschen (gesendete und nicht gesendete Stundenwerte) und eine neue Kette beginnen (protokolliert).</value></data>
   <data name="Disabled_75081b59" xml:space="preserve"><value>Deaktiviert</value></data>
+  <data name="One_project_configuration_folder_00a0a3f2" xml:space="preserve"><value>Eine Projektkonfiguration (Ordnerpfade nur, wenn der Aufrufer das Projekt verwalten darf); die Location eines erstellten Projekts.</value></data>
+  <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>Der Location-Header verweist auf GET /api/v1/monitoring/indexing/runs/{runId}: Status, Zeiten und Live-Fortschritt des Laufs.</value></data>
+  <data name="One_reference_query_with_193de5e0" xml:space="preserve"><value>Eine Referenzanfrage mit ihrer letzten Auswertung; die Location einer erstellten Referenzanfrage.</value></data>
+  <data name="One_system_webhook_never_4f4fa432" xml:space="preserve"><value>Ein System-Webhook (nie die URL oder Geheimnisse); die Location eines erstellten Webhooks.</value></data>
 </root>

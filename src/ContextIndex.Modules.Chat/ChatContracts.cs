@@ -9,7 +9,7 @@ public sealed record ChatGenerationOptions
     public double? Temperature { get; init; }
     /// <summary>Upper limit of the answer length in tokens.</summary>
     public int? MaxOutputTokens { get; init; }
-    /// <summary>Tokens of retrieved evidence that may be put into the prompt.</summary>
+    /// <summary>The evidence budget (UI: <i>Evidence budget</i>): tokens of retrieved evidence that may be put into the prompt.</summary>
     public int? ContextBudgetTokens { get; init; }
     /// <summary>Evidence passages retrieved per question.</summary>
     public int? MaxEvidence { get; init; }
@@ -31,7 +31,7 @@ public sealed record ChatEvidence
     public string? HeadingPath { get; init; }
     public int StartLine { get; init; }
     public int EndLine { get; init; }
-    /// <summary>The text given to the model (after secret redaction, possibly shortened to the context budget).</summary>
+    /// <summary>The text given to the model (after secret redaction, possibly shortened to the evidence budget).</summary>
     public required string Text { get; init; }
     /// <summary>keyword | semantic | hybrid | relationship (expanded from a related entity).</summary>
     public required string MatchedBy { get; init; }
@@ -211,6 +211,11 @@ public static class ChatConsentStates
     public const string Pending = "pending";
     /// <summary>The user allowed access: the conversation searches the chosen projects.</summary>
     public const string Allowed = "allowed";
+    /// <summary>
+    /// The user allowed access for this one answer only: the question of the request is answered with the chosen projects, the conversation
+    /// keeps its scope (nothing is remembered) and the next question about the projects asks again.
+    /// </summary>
+    public const string AllowedOnce = "allowed-once";
     /// <summary>The user declined: the question was answered from general knowledge.</summary>
     public const string Declined = "declined";
     /// <summary>The user cannot read any project: nothing to allow.</summary>
@@ -257,18 +262,29 @@ public sealed record ChatConsent
     public IReadOnlyList<ChatConsentProject> Projects { get; init; } = [];
     /// <summary>What would be read (<see cref="ChatConsentAccess"/>): read-only, never writes, secret files excluded.</summary>
     public IReadOnlyList<string> Access { get; init; } = ChatConsentAccess.All;
-    /// <summary>After <see cref="ChatConsentStates.Allowed"/>: the projects the user chose.</summary>
+    /// <summary>After <see cref="ChatConsentStates.Allowed"/> or <see cref="ChatConsentStates.AllowedOnce"/>: the projects the user chose.</summary>
     public IReadOnlyList<string> AllowedProjectIds { get; init; } = [];
-    /// <summary>After <see cref="ChatConsentStates.Allowed"/>: the user allowed all readable projects (the scope follows later permissions).</summary>
+    /// <summary>
+    /// After <see cref="ChatConsentStates.Allowed"/> or <see cref="ChatConsentStates.AllowedOnce"/>: the user allowed all readable projects (the
+    /// scope follows later permissions).
+    /// </summary>
     public bool AllProjects { get; init; }
     public DateTimeOffset? DecidedAt { get; init; }
 }
 
-/// <summary>The user's decision on an access request: allow (optionally only some projects; null or empty = all readable projects) or decline.</summary>
+/// <summary>
+/// The user's decision on an access request: allow (optionally only some projects; null or empty = all readable projects) for this conversation,
+/// allow once (<see cref="Once"/>: only the answer to this question, not remembered) or decline.
+/// </summary>
 public sealed record ChatConsentRequest
 {
     public bool Allow { get; init; }
     public IReadOnlyList<string>? ProjectIds { get; init; }
+    /// <summary>
+    /// With <see cref="Allow"/>: allow this single answer only (<see cref="ChatConsentStates.AllowedOnce"/>). The conversation keeps its scope;
+    /// the next question about the projects asks again.
+    /// </summary>
+    public bool Once { get; init; }
 }
 
 /// <summary>A model that can be selected for a conversation.</summary>

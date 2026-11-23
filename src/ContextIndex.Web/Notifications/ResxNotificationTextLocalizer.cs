@@ -1,6 +1,7 @@
 using System.Globalization;
 using ContextIndex.Core.Notifications;
 using ContextIndex.Modules.Notifications;
+using ContextIndex.Web.Localization;
 using Microsoft.Extensions.Localization;
 
 namespace ContextIndex.Web.Notifications;
@@ -14,13 +15,21 @@ public sealed class ResxNotificationTextLocalizer(IStringLocalizerFactory factor
 {
     private readonly IStringLocalizer localizer = factory.Create(typeof(SharedResource));
 
-    public (string Title, string Body) Render(string culture, NotificationEvent notification)
+    public (string Title, string Body) Render(string culture, NotificationEvent notification) => InCulture(culture, () =>
     {
-        var args = notification.Arguments.Cast<object>().ToArray();
-        return InCulture(culture, () => (
-            Format(NotificationTextKeys.Title(notification.Type), args) ?? notification.Title,
-            Format(NotificationTextKeys.Body(notification.Type), args) ?? notification.Body));
-    }
+        // Arguments that are service messages (for example the reasons of a failed PostgreSQL connection check) are translated too.
+        var args = notification.Arguments.Select(a => (object)LocalizeArgument(a)).ToArray();
+        return (Format(NotificationTextKeys.Title(notification.Type), args) ?? notification.Title,
+            Format(NotificationTextKeys.Body(notification.Type), args) ?? notification.Body);
+    });
+
+    /// <summary>
+    /// An argument in the current UI culture: a service message is translated (<see cref="ServiceMessageLocalizer"/>); an argument of several
+    /// service messages, one per line, is translated line by line and joined with spaces. Anything else is returned unchanged.
+    /// </summary>
+    internal string LocalizeArgument(string argument) => argument.Contains('\n', StringComparison.Ordinal)
+        ? string.Join(" ", argument.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(localizer.Localize))
+        : localizer.Localize(argument);
 
     public string Text(string culture, string key, string fallback, params object[] arguments) =>
         InCulture(culture, () => Format(key, arguments) ?? (arguments.Length == 0 ? fallback : string.Format(CultureInfo.InvariantCulture, fallback, arguments)));
@@ -31,8 +40,9 @@ public sealed class ResxNotificationTextLocalizer(IStringLocalizerFactory factor
         if (text.ResourceNotFound) return null;
         try
         {
-            // The arguments are preformatted strings (numbers in invariant form), so the format culture does not matter.
-            return string.Format(CultureInfo.InvariantCulture, text.Value, arguments);
+            // The arguments are preformatted strings (numbers in invariant form), so the format culture does not matter; plural forms
+            // follow the recipient's language.
+            return PluralFormat.Format(CultureInfo.InvariantCulture, CultureInfo.CurrentUICulture.Name, text.Value, arguments);
         }
         catch (FormatException)
         {

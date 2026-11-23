@@ -55,7 +55,7 @@ public sealed class GitInspector(GitClient git, GitRepositoryProbe probe, GitWor
                     if (line.StartsWith("worktree ", StringComparison.Ordinal)) path = line[9..].Trim();
                     else if (line.StartsWith("HEAD ", StringComparison.Ordinal)) head = line[5..].Trim();
                     else if (line.StartsWith("branch ", StringComparison.Ordinal)) branch = line[7..].Trim().Replace("refs/heads/", "", StringComparison.Ordinal);
-                    else if (line.StartsWith("detached", StringComparison.Ordinal)) branch = "(detached)";
+                    else if (line.StartsWith("detached", StringComparison.Ordinal)) branch = SourceRevision.DetachedBranch;
                 }
             }
             var branches = await branchesTask;

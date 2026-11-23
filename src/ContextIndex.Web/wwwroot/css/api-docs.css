@@ -1,0 +1,26 @@
+/* The API reference (/api/docs, Scalar): corrections on top of Scalar's own style sheets. Linked from the page's head
+   (ContextIndexWebHost, HeadContent): a style sheet of this origin, so the Content-Security-Policy allows it without a nonce.
+   Scalar inserts its style sheets after this one; "body" in front of each selector outranks its rules of the same shape. */
+
+/* Markdown tables (the authentication table of the introduction, tables in operation descriptions). Scalar lays them out with
+   table-layout: fixed, so the header row decides the column widths and a column with a short header ("Method" and its
+   translations) gets a sliver, and with word-break: break-word, which breaks words anywhere to fit it: the column wrapped one
+   letter per line. Automatic layout sizes the columns by their content; a word only breaks when it is wider than the table. */
+body .scalar-app .markdown table { table-layout: auto; }
+body .scalar-app .markdown :is(td, th) { word-break: normal; overflow-wrap: break-word; }
+/* Code (headers, identifiers) may break anywhere: on a phone its longest token would otherwise widen the table past the screen. */
+body .scalar-app .markdown :is(td, th) code { overflow-wrap: anywhere; }
+
+/* Right-to-left (Arabic): Scalar's table styles are written for left-to-right. The headers start on the right, the column
+   lines sit between the columns (not on the table's right edge) and the header's rounded corners follow the table's. */
+body .scalar-app[dir="rtl"] .markdown th { text-align: right; }
+body .scalar-app[dir="rtl"] .markdown :is(td, th) { border-right: none; border-left: var(--markdown-border); }
+body .scalar-app[dir="rtl"] .markdown :is(td, th):last-of-type { border-left: none; }
+body .scalar-app[dir="rtl"] .markdown th:first-of-type { border-top-right-radius: var(--scalar-radius-md); }
+body .scalar-app[dir="rtl"] .markdown th:last-of-type { border-top-left-radius: var(--scalar-radius-md); }
+body .scalar-app[dir="rtl"] .markdown th:first-of-type:not(:last-of-type) { border-top-left-radius: 0; }
+body .scalar-app[dir="rtl"] .markdown th:last-of-type:not(:first-of-type) { border-top-right-radius: 0; }
+
+/* Inline code (headers, identifiers) stays left-to-right inside the Arabic text, as one isolated unit: without it the bidi
+   algorithm reorders its punctuation ("cix_..." showed as "..._cix", "<access token>" as ">access token<"). */
+body .scalar-app[dir="rtl"] .markdown code { direction: ltr; unicode-bidi: isolate; }

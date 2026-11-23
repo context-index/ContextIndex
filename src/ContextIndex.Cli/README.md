@@ -12,11 +12,14 @@ The packages are attached to the GitHub release; they are not on nuget.org. Down
 into one folder, then:
 
 ```bash
-dotnet tool install -g ContextIndex.Cli --version <version> --add-source <folder>
-dotnet tool update -g ContextIndex.Cli --version <new-version> --add-source <folder>
+dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>
+dotnet tool update -g ContextIndex.Cli --version <new-version> --source <folder>
 contextindex --help
 contextindex mcp            # stdio MCP server for coding agents
 ```
+
+Use `--source`, not `--add-source`: `--add-source` also queries nuget.org, where these packages are not published and the name
+could be registered by someone else.
 
 Data (database, models, keys) is stored in `%LOCALAPPDATA%\ContextIndex` (Windows), `~/Library/Application Support/ContextIndex`
 (macOS) or `~/.local/share/contextindex` (Linux); override with `--data <dir>` or `ContextIndex__DataDirectory`. The web host and the

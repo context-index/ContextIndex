@@ -7,12 +7,14 @@ using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure;
 using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Hosting;
 using ContextIndex.Infrastructure.LlamaCpp;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Sqlite;
 using ContextIndex.Mcp;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Web.Components;
+using ContextIndex.Web.Localization;
 using ContextIndex.Web.Security;
 using ContextIndex.Web.Security.OAuth;
 using Microsoft.AspNetCore.Authentication;
@@ -53,17 +55,18 @@ public static class ContextIndexWebHost
         configuration.Sources.Insert(0, new MemoryConfigurationSource { InitialData = DefaultLogLevels });
 
     /// <summary>
-    /// The application folder when the host is started from another working directory (Windows service, scheduled task,
-    /// "dotnet path/to/ContextIndex.Web.dll" from elsewhere); otherwise ASP.NET Core's default (the working directory).
-    /// Without this, appsettings.json and the static web assets of the application folder were silently ignored.
-    /// An explicit content root (--contentRoot, ASPNETCORE_CONTENTROOT, DOTNET_CONTENTROOT) always wins.
+    /// The application folder when the host runs as a Windows service (its working directory is C:\Windows\System32) or is started
+    /// from another working directory (scheduled task, "dotnet path/to/ContextIndex.Web.dll" from elsewhere); otherwise ASP.NET Core's
+    /// default (the working directory). Without this, appsettings.json and the static web assets of the application folder were
+    /// silently ignored. An explicit content root (--contentRoot, ASPNETCORE_CONTENTROOT, DOTNET_CONTENTROOT) always wins.
     /// </summary>
-    internal static string? DefaultContentRoot(string[] args)
+    internal static string? DefaultContentRoot(string[] args, bool windowsService = false)
     {
         if (args.Any(a => a.StartsWith("--contentRoot", StringComparison.OrdinalIgnoreCase))
             || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_CONTENTROOT"))
             || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DOTNET_CONTENTROOT")))
             return null;
+        if (windowsService) return AppContext.BaseDirectory;
         if (File.Exists(Path.Combine(Directory.GetCurrentDirectory(), "appsettings.json"))) return null;
         var appFolder = AppContext.BaseDirectory;
         return File.Exists(Path.Combine(appFolder, "appsettings.json")) ? appFolder : null;
@@ -72,14 +75,19 @@ public static class ContextIndexWebHost
     public static WebApplication Build(string[] args, Action<WebApplicationBuilder>? configure = null)
     {
         Core.Text.RegexDefaults.Apply();
-        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = DefaultContentRoot(args) });
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = DefaultContentRoot(args, ServiceHosting.RunsAsWindowsService()) });
         ApplyDefaultLogLevels(builder.Configuration);
+        // Windows service and systemd lifetimes: no-ops in console runs, Docker, on macOS and in test hosts.
+        ServiceHosting.AddServiceLifetimes(builder);
         configure?.Invoke(builder);
-        using var startupLoggerFactory = LoggerFactory.Create(b => b.AddConsole());
+        using var startupLoggerFactory = LoggerFactory.Create(b => b.AddConsole(ServiceHosting.ConfigureStartupConsole));
         var startupLogger = startupLoggerFactory.CreateLogger("ContextIndex.Startup");
         IReadOnlyList<IDatabaseProviderModule> providers = DatabaseProviders.All;
         var composition = builder.Services.AddContextIndex(builder.Configuration, providers, ContextIndexHostKind.Web, startupLogger);
         var options = composition.Options;
+        builder.Services.AddSingleton(new DataDirectoryOrigin(
+            ServiceDefinition.DataDirectoryConfigured(options.DataDirectory, Environment.GetEnvironmentVariable("CONTEXTINDEX_DATA")),
+            ServiceDefinition.ContainsInstallation(composition.Paths.DataDirectory)));
         builder.Services.AddBuiltInAnalyzers();
         // Local GGUF chat models (llama.cpp): registered here, loaded only for the first generation of an enabled chat.
         builder.Services.AddLlamaCppChat();
@@ -203,7 +211,8 @@ public static class ContextIndexWebHost
             .WithContextIndexTelemetry("http");
 
         // ---------------------------------------------------------------- UI, API docs, localization, health, telemetry
-        builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
+        // Plural-aware: counts in the resources select their form by the UI language's plural rules (docs/LOCALIZATION.md).
+        builder.Services.AddUiLocalization();
         // Notifications are rendered in each recipient's UI language from the same resources (docs/NOTIFICATIONS.md).
         builder.Services.Replace(ServiceDescriptor.Singleton<ContextIndex.Modules.Notifications.INotificationTextLocalizer, ContextIndex.Web.Notifications.ResxNotificationTextLocalizer>());
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();
@@ -236,7 +245,9 @@ public static class ContextIndexWebHost
         });
         // HTTP API errors are RFC 7807 problem details in every environment (ApiProblems): binding failures throw, so the API
         // exception handler can name the offending field instead of answering an empty 400 (or, in Development, the developer page).
-        builder.Services.AddProblemDetails();
+        // Every problem response gets type, title, status and detail (ApiProblems.Complete), also those of the framework.
+        builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = context =>
+            ApiProblems.Complete(context.ProblemDetails, context.HttpContext.Response.StatusCode));
         builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
         builder.Services.AddHealthChecks().AddDbContextCheck<ContextIndexDbContext>("database");
         if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
@@ -274,6 +285,7 @@ public static class ContextIndexWebHost
 
     public static async Task InitializeAsync(WebApplication app)
     {
+        LogServiceHosting(app);
         await app.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync(CancellationToken.None);
         await RecoverChatAnswersAsync(app);
         var options = app.Services.GetRequiredService<ContextIndexOptions>();
@@ -284,6 +296,22 @@ public static class ContextIndexWebHost
                 app.Logger.LogCritical("Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy " +
                                        "(and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).");
         }
+    }
+
+    /// <summary>
+    /// Under a service manager: which one, and a warning when the data directory is the service account's default rather than a
+    /// configured one (a new, empty installation the user may not expect). Logged before the database is created; warnings reach the
+    /// Event Log and the journal.
+    /// </summary>
+    private static void LogServiceHosting(WebApplication app)
+    {
+        var manager = ServiceHosting.Current(app.Services);
+        if (manager == ServiceManager.None) return;
+        var paths = app.Services.GetRequiredService<DataPaths>();
+        var origin = app.Services.GetRequiredService<DataDirectoryOrigin>();
+        app.Logger.LogInformation("ContextIndex runs under the service manager ({ServiceManager}); data directory: {DataDirectory}", manager, paths.DataDirectory);
+        if (ServiceDefinition.DataDirectoryNotice(manager, origin.Configured, paths.DataDirectory, origin.InstallationExisted) is { } notice)
+            app.Logger.LogWarning("{DataDirectoryNotice}", notice);
     }
 
     /// <summary>
@@ -370,7 +398,10 @@ public static class ContextIndexWebHost
         });
         app.UseRequestLocalization(o =>
         {
-            // docs/LOCALIZATION.md: the culture cookie (/culture/set) selects one of the UI languages; English is the default.
+            // docs/LOCALIZATION.md: the culture cookie (/culture/set) selects one of the UI languages; English is the default. Only
+            // the cookie: the framework's default providers also took ?culture= / ?ui-culture= and Accept-Language, so a browser's
+            // language changed the UI (and the API's English service texts in it) without the user ever choosing one.
+            o.RequestCultureProviders = [new CookieRequestCultureProvider()];
             o.DefaultRequestCulture = new RequestCulture(UiLanguages.DefaultCode);
             o.SupportedCultures = UiLanguages.FormattingCultures();
             o.SupportedUICultures = UiLanguages.UiCultures();
@@ -400,25 +431,23 @@ public static class ContextIndexWebHost
             ConfigureApiReference(o, http);
             // The page's script tags carry the nonce of the response's Content-Security-Policy, and so do its style elements: Scalar
             // reads the nonce from <meta property="csp-nonce">, js/api-docs-csp.js sets it on the style elements Scalar's components
-            // create without it.
+            // create without it. css/api-docs.css corrects Scalar's layout (markdown tables, right-to-left); a style sheet of this
+            // origin needs no nonce.
             var nonce = ContentSecurityPolicy.Nonce(http);
             o.Nonce = nonce;
-            o.HeadContent = nonce is null ? null
-                : $"<meta property=\"csp-nonce\" content=\"{nonce}\" /><script src=\"{http.Request.PathBase}/js/api-docs-csp.js\"></script>";
+            var styles = $"<link rel=\"stylesheet\" href=\"{http.Request.PathBase}/css/api-docs.css\" />";
+            o.HeadContent = nonce is null ? styles
+                : $"<meta property=\"csp-nonce\" content=\"{nonce}\" /><script src=\"{http.Request.PathBase}/js/api-docs-csp.js\"></script>{styles}";
         }).RequireAuthorization(Policies.Interactive);
         app.MapContextIndexApi();
         if (options.RemoteMcp.Enabled)
         {
             app.MapMcp("/mcp").RequireAuthorization(Policies.KnowledgeRead).RequireRateLimiting("api");
-            // Stateless Streamable HTTP offers no server-initiated SSE stream. The MCP specification requires 405 for GET in
-            // that case; without this endpoint the request fell through to the UI router (404), which clients interpret
-            // as an expired session (MCP Inspector 2.x then reported no tools).
-            app.MapGet("/mcp", (HttpContext context) =>
-                {
-                    context.Response.Headers.Allow = "POST, DELETE";
-                    return Results.StatusCode(StatusCodes.Status405MethodNotAllowed);
-                })
-                .AllowAnonymous().ExcludeFromDescription();
+            // Stateless Streamable HTTP has no sessions (no Mcp-Session-Id) and offers no server-initiated SSE stream. The MCP
+            // specification requires 405 for GET in that case (without this endpoint the request fell through to the UI router:
+            // 404, which clients interpret as an expired session - MCP Inspector 2.x then reported no tools), and allows 405 for
+            // DELETE: the server does not let clients terminate sessions, because there are none. Only POST is allowed.
+            app.MapMethods("/mcp", [HttpMethods.Get, HttpMethods.Delete], McpMethodNotAllowed).AllowAnonymous().ExcludeFromDescription();
         }
         app.MapAccountEndpoints();
         if (options.OAuth.Enabled) app.MapOAuthEndpoints();
@@ -447,6 +476,16 @@ public static class ContextIndexWebHost
         o.PersistentAuthentication = false;
     }
 
+    /// <summary>GET and DELETE on the stateless MCP endpoint: 405 with <c>Allow: POST</c> and a problem that says why.</summary>
+    internal static IResult McpMethodNotAllowed(HttpContext context)
+    {
+        context.Response.Headers.Allow = HttpMethods.Post;
+        return Results.Problem(
+            $"{context.Request.Method} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is " +
+            "no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.",
+            statusCode: StatusCodes.Status405MethodNotAllowed, title: "Method not allowed");
+    }
+
     private static Task ApiAwareRedirect(Microsoft.AspNetCore.Authentication.RedirectContext<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> context, int status)
     {
         var path = context.Request.Path;
@@ -454,7 +493,7 @@ public static class ContextIndexWebHost
         {
             context.Response.StatusCode = status;
             if (status == StatusCodes.Status401Unauthorized)
-                context.Response.Headers.WWWAuthenticate = "Bearer realm=\"ContextIndex\", error=\"invalid_token\", error_description=\"Use an API key (X-Api-Key or Authorization: Bearer cix_...)\"";
+                context.Response.Headers.WWWAuthenticate = ApiKeyAuthentication.MissingCredentialsChallenge;
             return Task.CompletedTask;
         }
         context.Response.Redirect(context.RedirectUri);

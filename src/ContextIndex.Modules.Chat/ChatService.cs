@@ -547,7 +547,7 @@ public sealed class ChatService(
             var card = await db.ChatMessages.AsNoTracking()
                 .FirstOrDefaultAsync(m => m.ConversationId == conversationId && m.Id == consentId && m.Status == ChatMessageStatus.Consent, cancellationToken);
             answeredConsent = ReadConsent(card?.ConsentJson);
-            if (answeredConsent?.State is not (ChatConsentStates.Allowed or ChatConsentStates.Declined or ChatConsentStates.NoProjects)
+            if (answeredConsent?.State is not (ChatConsentStates.Allowed or ChatConsentStates.AllowedOnce or ChatConsentStates.Declined or ChatConsentStates.NoProjects)
                 || await db.ChatMessages.AnyAsync(m => m.ConversationId == conversationId && m.Id > consentId, cancellationToken))
                 throw new InvalidOperationException(ServiceMessages.ChatConsentNotFound);
             // The question of the request is answered again (it is not asked again).
@@ -576,6 +576,13 @@ public sealed class ChatService(
         IReadOnlyList<string> projects = projectSearch
             ? await projectScope.ResolveAsync(scope, conversation.ScopeMode == ChatScopeModes.All ? null : requested, false, cancellationToken)
             : [];
+        if (answeredConsent is { State: ChatConsentStates.AllowedOnce } once)
+        {
+            // Allowed once: this answer reads the chosen projects (the permissions are checked again now); the conversation keeps its scope.
+            projects = once.AllProjects ? await projectScope.ResolveAsync(scope, null, false, cancellationToken)
+                : once.AllowedProjectIds.Count > 0 ? await projectScope.ResolveAsync(scope, once.AllowedProjectIds, false, cancellationToken) : [];
+            projectSearch = projects.Count > 0;
+        }
         var modelText = settings.ResolveModel(conversation.Model, projects) ?? throw new ChatModelUnavailableException(ServiceMessages.ChatNoModel);
         if (conversation.Model is { } own && !string.Equals(own, modelText, StringComparison.Ordinal) && !settings.IsActive(own))
             warnings.Add(ServiceMessages.Format(ServiceMessages.ChatModelFallback, own, modelText));
@@ -1146,7 +1153,9 @@ public sealed class ChatService(
     /// <summary>
     /// Allows or declines an open access request of the caller's conversation. Allowing re-checks the permissions: the chosen projects (null or
     /// empty = every readable project) must be readable now (otherwise not found); the conversation then searches them ("My projects" with that
-    /// scope). The question is answered afterwards with <see cref="AskRequest.ConsentMessageId"/>.
+    /// scope). Allowing once (<see cref="ChatConsentRequest.Once"/>) records the same choice for the answer to this question only: the
+    /// conversation's scope is not changed. Every decision is stored with the request (state, projects, time) and logged. The question is
+    /// answered afterwards with <see cref="AskRequest.ConsentMessageId"/>.
     /// </summary>
     public async Task<ChatConversationDetails> ResolveConsentAsync(AccessScope scope, Guid id, long messageId, ChatConsentRequest request,
         CancellationToken cancellationToken)
@@ -1170,10 +1179,17 @@ public sealed class ChatService(
             // Unknown and unreadable projects are not found (no information about their existence).
             var allowed = chosen.Count == 0 ? readable : await projectScope.ResolveAsync(scope, chosen, false, cancellationToken);
             var all = readable.All(allowed.Contains);
-            conversation.ScopeMode = all ? ChatScopeModes.All : allowed.Count == 1 ? ChatScopeModes.Project : ChatScopeModes.Projects;
-            conversation.ProjectIdsJson = JsonSerializer.Serialize(all ? [] : allowed.ToList(), Json);
-            conversation.ProjectSearch = true;
-            consent = consent with { State = ChatConsentStates.Allowed, AllowedProjectIds = allowed.ToList(), AllProjects = all, DecidedAt = now };
+            if (!request.Once)
+            {
+                conversation.ScopeMode = all ? ChatScopeModes.All : allowed.Count == 1 ? ChatScopeModes.Project : ChatScopeModes.Projects;
+                conversation.ProjectIdsJson = JsonSerializer.Serialize(all ? [] : allowed.ToList(), Json);
+                conversation.ProjectSearch = true;
+            }
+            consent = consent with
+            {
+                State = request.Once ? ChatConsentStates.AllowedOnce : ChatConsentStates.Allowed, AllowedProjectIds = allowed.ToList(), AllProjects = all,
+                DecidedAt = now,
+            };
         }
         else consent = consent with { State = ChatConsentStates.Declined, DecidedAt = now };
         card!.ConsentJson = JsonSerializer.Serialize(consent, Json);

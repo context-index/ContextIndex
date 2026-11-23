@@ -105,6 +105,17 @@ public static class ApiKeyAuthentication
 {
     public const string Scheme = "ApiKey";
     public const string HeaderName = "X-Api-Key";
+
+    /// <summary>
+    /// <c>WWW-Authenticate</c> of a 401 for a request without usable credentials (RFC 9110 requires the header on every 401): the
+    /// Bearer scheme, which carries API keys (<c>cix_...</c>) and OAuth access tokens.
+    /// </summary>
+    public const string MissingCredentialsChallenge =
+        "Bearer realm=\"ContextIndex\", error=\"invalid_token\", error_description=\"Use an API key (X-Api-Key or Authorization: Bearer cix_...)\"";
+
+    /// <summary><c>WWW-Authenticate</c> of a 401 for an API key that is unknown, expired or revoked, or whose owner is disabled.</summary>
+    public const string InvalidKeyChallenge =
+        "Bearer realm=\"ContextIndex\", error=\"invalid_token\", error_description=\"The API key is invalid, expired or revoked.\"";
 }
 
 /// <summary>Authenticates <c>X-Api-Key: cix_...</c> or <c>Authorization: Bearer cix_...</c>.</summary>
@@ -135,6 +146,14 @@ public sealed class ApiKeyAuthenticationHandler(
         claims.AddRange(key.ProjectIds.Select(p => new Claim(ContextIndexClaims.ProjectScope, p)));
         var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name));
         return AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name));
+    }
+
+    /// <summary>401 with a <c>WWW-Authenticate</c> challenge (the default challenge of an authentication handler sends none).</summary>
+    protected override Task HandleChallengeAsync(AuthenticationProperties properties)
+    {
+        Response.StatusCode = Microsoft.AspNetCore.Http.StatusCodes.Status401Unauthorized;
+        Response.Headers["WWW-Authenticate"] = ApiKeyAuthentication.InvalidKeyChallenge;
+        return Task.CompletedTask;
     }
 
     public static string? ExtractSecret(Microsoft.AspNetCore.Http.IHeaderDictionary headers)

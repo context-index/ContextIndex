@@ -35,6 +35,13 @@ public interface IKnowledgeIndexWriter
     /// <summary>Index metadata of a project (analyzer state, linker fingerprints) in the project's database.</summary>
     Task<string?> GetMetaAsync(string projectId, string key, CancellationToken cancellationToken);
     Task SetMetaAsync(string projectId, string key, string value, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The version of the knowledge of the database that holds <paramref name="projectId"/>: the database's identity and change
+    /// counter, which every write of documents, facts or resolutions raises (meta values and vectors do not). Equal values mean no
+    /// knowledge of the database changed in between. Null when unknown (callers must then assume a change).
+    /// </summary>
+    Task<string?> GetProjectKnowledgeVersionAsync(string projectId, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
 }
 
 /// <summary>Read side of the knowledge index. All queries are scoped to explicitly passed (access-checked) projects.</summary>

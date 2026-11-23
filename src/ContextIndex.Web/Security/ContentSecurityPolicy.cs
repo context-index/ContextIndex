@@ -10,7 +10,7 @@ namespace ContextIndex.Web.Security;
 /// <item>Style elements (<c>style-src-elem 'self' 'nonce-…'</c>): style sheets of this origin, inline <c>&lt;style&gt;</c> elements
 /// with the nonce, and the one inline style sheet of the Blazor framework (its default reconnection dialog), allowed by its hash.
 /// The API reference (Scalar) gives the style elements it creates the nonce (<c>&lt;meta property="csp-nonce"&gt;</c> and
-/// <c>js/api-docs-csp.js</c>); the graph explorer's Cytoscape rule is in <c>css/utilities.css</c>. Injected <c>&lt;style&gt;</c>
+/// <c>js/api-docs-csp.js</c>) and its layout corrections are the style sheet <c>css/api-docs.css</c>; the graph explorer's Cytoscape rule is in <c>css/utilities.css</c>. Injected <c>&lt;style&gt;</c>
 /// elements without the nonce (CSS injection through markup) are blocked.</item>
 /// <item>Style attributes (<c>style-src-attr 'unsafe-inline'</c>): components set dynamic widths, heights, colours and positions
 /// (progress bars, meters, charts, the graph explorer) with <c>style="…"</c>; attributes cannot carry a nonce. Markup that users

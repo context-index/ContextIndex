@@ -64,6 +64,11 @@ else
         </ChildContent>
     </PageHeader>
 
+    @if (Coordinator.WatchProblems.FirstOrDefault(p => p.ProjectId == original.Id) is { } watchProblem)
+    {
+        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Eye" Title="@L["WatchProblemTitle"]" data-testid="watch-problem">@L.Localize(watchProblem.Message)</Callout>
+    }
+
     @if (running is not null)
     {
         <Section Title="@L["IndexingNow"]">
@@ -178,7 +183,7 @@ else
             @foreach (var mixing in WorktreeMixingWarnings())
             {
                 <Callout Tone="@(mixingBlocked ? Tone.Error : Tone.Warning)" Dense="true" data-testid="worktree-mixing">
-                    @(mixingBlocked ? L["WorktreeMixingBlocked", string.Join(", ", mixing.Folders), string.Join(", ", mixing.Branches)] : L["WorktreeMixingWarning", string.Join(", ", mixing.Folders), string.Join(", ", mixing.Branches)])
+                    @(mixingBlocked ? L["WorktreeMixingBlocked", string.Join(", ", mixing.Folders), string.Join(", ", mixing.Branches.Select(b => Ui.Branch(L, b)))] : L["WorktreeMixingWarning", string.Join(", ", mixing.Folders), string.Join(", ", mixing.Branches.Select(b => Ui.Branch(L, b)))])
                 </Callout>
             }
             @if (edit.Folders.Count == 0)
