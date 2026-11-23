@@ -99,14 +99,12 @@ requestAnimationFrame(() => requestAnimationFrame(() => { document.body.dataset.
 
 function annotate() {
     const marks = shot.marks || [];
-    const bounds = {
-        l: Math.max(0, content.x), t: Math.max(0, content.y),
-        r: Math.min(width, content.x + content.w), b: Math.min(height, content.y + content.h),
-    };
-    if (marks.length === 0) {
-        window.validateDocumentationMarkers = () => validateMarkers(key, [], [...stage.querySelectorAll(".badge")], bounds);
-        return;
-    }
+    const stageBox = { l: 0, t: 0, r: width, b: height };
+    const problems = [];
+    let check = () => [];
+    // Called by the composer before the image is written: the planned placement's problems and those of the rendered badges.
+    window.validateDocumentationMarkers = () => ({ count: stage.querySelectorAll(".badge").length, problems: problems.concat(check()) });
+    if (marks.length === 0) return;
     const toStage = b => ({ l: content.x + b[0] * content.s, t: content.y + b[1] * content.s, r: content.x + (b[0] + b[2]) * content.s, b: content.y + (b[1] + b[3]) * content.s });
     const regions = marks.map((m, i) => {
         const box = shot.boxes?.[m];
@@ -178,21 +176,60 @@ function annotate() {
         }
     }
 
-    const placed = placeMarkers(key, regions, bounds, shot.rtl);
-    placed.forEach((point, i) => {
+    // The text runs and controls of every marked element, and its first line: a button, a field or a chip by its own middle,
+    // anything else by its first line of text (its horizontal extent is where a badge after it starts).
+    const pieces = regions.map((r, i) => {
+        const inside = obstacles.filter(o => intersects(o, r, 0.5)).map(o => clip(o, r));
+        return inside.length ? inside : [contents[i]];
+    });
+    const firstLines = regions.map((r, i) => {
+        if (framed.has(marks[i]) && r.b - r.t <= 56) return { y: (r.t + r.b) / 2, l: r.l, r: r.r };
+        const inside = obstacles.filter(o => intersects(o, r, 0.5) && o.b - o.t < 56);
+        if (inside.length === 0) return { y: (r.t + Math.min(r.b, r.t + 40)) / 2, l: contents[i].l, r: contents[i].r };
+        const top = Math.min(...inside.map(o => o.t));
+        const line = inside.filter(o => o.t < top + 8);
+        return { y: (Math.min(...line.map(o => o.t)) + Math.max(...line.map(o => o.b))) / 2,
+            l: Math.min(...line.map(o => o.l)), r: Math.max(...line.map(o => o.r)) };
+    });
+    // The text of the capture (texts; older captures without them: the obstacles of text-line height, which leaves out cards and
+    // large controls). The check adds the text of the composition itself (the title bar's address).
+    const texts = (shot.texts ?? shot.obstacles.filter(o => o[3] <= 44)).map(toStage);
+    const placement = placeMarkers({
+        image: key, rtl: shot.rtl, regions, targets: contents.map((c, i) => ringed ? rings[i] : c), lines: firstLines.map(f => f.y),
+        spans: firstLines, contents, pieces, obstacles, texts, rings,
+        view, stage: stageBox, cropWidth: content.w,
+    });
+    problems.push(...placement.problems);
+    placement.points.forEach((point, i) => {
+        if (!point) return;
         const badge = el("span", "badge", stage);
         badge.textContent = String(i + 1);
+        badge.dataset.mark = String(i);
         Object.assign(badge.style, { left: `${point.x}px`, top: `${point.y}px` });
     });
-    // Read the rendered geometry, including CSS sizing, rather than trusting the planned positions.
-    window.validateDocumentationMarkers = () => {
+
+    check = () => {
         const origin = stage.getBoundingClientRect();
-        const markers = [...stage.querySelectorAll(".badge")].map(badge => {
-            const box = badge.getBoundingClientRect();
-            return { x: (box.left + box.right) / 2 - origin.left, y: (box.top + box.bottom) / 2 - origin.top,
-                radius: Math.max(box.width, box.height) / 2 };
+        const local = r => ({ l: r.left - origin.left, t: r.top - origin.top, r: r.right - origin.left, b: r.bottom - origin.top });
+        const own = [];
+        const walker = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        while (walker.nextNode()) {
+            const node = walker.currentNode;
+            if (!node.textContent.trim() || node.parentElement?.closest(".badge")) continue;
+            range.selectNodeContents(node);
+            for (const r of range.getClientRects()) if (r.width > 0 && r.height > 0) own.push(local(r));
+        }
+        const badges = [...stage.querySelectorAll(".badge")];
+        const markers = badges.map(badge => {
+            const box = local(badge.getBoundingClientRect());
+            return { x: (box.l + box.r) / 2, y: (box.t + box.b) / 2, radius: Math.max(box.r - box.l, box.b - box.t) / 2 };
         });
-        return validateMarkers(key, regions, markers, bounds);
+        // A badge that could not be placed is already a problem; check the others against their own elements.
+        const placedRegions = badges.map(b => regions[Number(b.dataset.mark)]);
+        const placedPieces = badges.map(b => pieces[Number(b.dataset.mark)]);
+        return validateMarkers({ image: key, rtl: shot.rtl, regions: placedRegions, pieces: placedPieces, markers, texts: texts.concat(own), stage: stageBox })
+            .map(p => p.replace(/marker (\d+):/, (_, n) => `marker ${Number(badges[Number(n) - 1].dataset.mark) + 1}:`));
     };
 }
 

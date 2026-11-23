@@ -44,6 +44,8 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
 
         var data = new JsonObject();
         long bytes = 0;
+        var failures = new List<string>();
+        var checkedImages = 0;
         var written = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         log($"Composing {manifest.Count} documentation screenshots");
         foreach (var (key, node) in manifest.OrderBy(p => p.Key, StringComparer.Ordinal))
@@ -56,6 +58,7 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
             var file = Path.Combine(options.SiteDirectory, "static", relative.Replace('/', Path.DirectorySeparatorChar));
             written.Add(Path.GetFullPath(file));
 
+            if (options.CheckMarkers && only is not null && !only.Any(o => name.StartsWith(o, StringComparison.Ordinal))) continue;
             JsonObject entry;
             if (only is not null && !only.Any(o => name.StartsWith(o, StringComparison.Ordinal))
                 && existing[name]?[language]?[theme] is JsonObject kept && File.Exists(file))
@@ -70,12 +73,28 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
                 await page.WaitForFunctionAsync("() => document.body.dataset.ready === 'true' || document.body.dataset.error", null,
                     new() { Timeout = 30_000 });
                 if (await page.Locator("body").GetAttributeAsync("data-error") is { } error)
-                    throw new InvalidOperationException(error);
+                {
+                    if (!options.CheckMarkers) throw new InvalidOperationException(error);
+                    failures.Add(error);
+                    continue;
+                }
+                // The marker rules (templates/docs/markers.js): near its element or level with its row in the gutter, inside the image,
+                // over no text and no other marker. A failing image is never written.
+                var check = JsonSerializer.Deserialize<MarkerCheck>(
+                    await page.EvaluateAsync<string>("() => JSON.stringify(window.validateDocumentationMarkers())"), CheckJson)!;
+                checkedImages++;
+                if (check.Problems.Length > 0)
+                {
+                    if (!options.CheckMarkers) throw new InvalidOperationException("Marker check failed:\n  " + string.Join("\n  ", check.Problems));
+                    failures.AddRange(check.Problems);
+                    log($"  {relative}: {check.Problems.Length} marker problem(s)");
+                    continue;
+                }
+                if (options.CheckMarkers) continue;
                 var png = await page.Locator("#stage").ScreenshotAsync(new LocatorScreenshotOptions
                 {
                     OmitBackground = true, Animations = ScreenshotAnimations.Disabled, Type = ScreenshotType.Png,
                 });
-                var markerCount = await page.EvaluateAsync<int>("() => window.validateDocumentationMarkers()");
                 // Full colour, encoded as WebP (quality 80) by the same Chromium: smooth backdrops and shadows stay smooth (a palette
                 // PNG bands or blotches them). Quality 80 is about 40 % smaller than 92 with no visible difference in UI text, lines or
                 // shadows at device scale factor 2; every screenshot is kept, details included.
@@ -108,13 +127,22 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
                     ["kind"] = shot["kind"]!.GetValue<string>(),
                     ["marks"] = shot["marks"]!.DeepClone(),
                 };
-                log($"  {relative}: {width:0} x {height:0}, {optimized.Length / 1024} KB; all {markerCount} markers passed proximity, crop and overlap checks");
+                log($"  {relative}: {width:0} x {height:0}, {optimized.Length / 1024} KB, {check.Count} markers checked");
             }
             var byName = data[name] as JsonObject ?? new JsonObject();
             data[name] = byName;
             var byLanguage = byName[language] as JsonObject ?? new JsonObject();
             byName[language] = byLanguage;
             byLanguage[theme] = entry;
+        }
+
+        if (options.CheckMarkers)
+        {
+            // Check only: nothing is written; every failing image and marker is listed.
+            if (failures.Count > 0)
+                throw new InvalidOperationException($"Marker check: {failures.Count} problem(s) in {checkedImages} images:\n  " + string.Join("\n  ", failures));
+            log($"Marker check: all {checkedImages} images pass");
+            return;
         }
 
         // Images of screenshots that are no longer captured.
@@ -131,4 +159,9 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
         await File.WriteAllTextAsync(dataFile, data.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
         log($"Documentation screenshots: {bytes / 1024} KB written to {imageRoot}");
     }
+
+    private static readonly JsonSerializerOptions CheckJson = new(JsonSerializerDefaults.Web);
+
+    /// <summary>Result of <c>window.validateDocumentationMarkers()</c> (templates/docs/docs.js).</summary>
+    private sealed record MarkerCheck(int Count, string[] Problems);
 }

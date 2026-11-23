@@ -11,6 +11,7 @@ namespace ContextIndex.Showcase
     // Documentation screenshots (website/):
     //   dotnet run --project tools/showcase -c Release -- --scenario docs [--work <dir>] [--cache <dir>] [--site <dir>]
     //       [--postgres-admin <connection string>] [--chat-models id,id] [--docs-steps setup,models,troubleshooting] [--hash-embeddings]
+    //       [--compose-only | --check-markers] [--only setup/,ai-models/card]
     public static class ShowcaseProgram
     {
         public static async Task Main(string[] args)
@@ -62,6 +63,8 @@ namespace ContextIndex.Showcase
         public required string CacheDirectory { get; init; }
         public bool ReuseData { get; init; }
         public bool ComposeOnly { get; init; }
+        /// <summary>Docs scenario: compose every image from the existing captures and check its markers, write nothing (<c>--check-markers</c>).</summary>
+        public bool CheckMarkers { get; init; }
         public bool HashEmbeddings { get; init; }
         public string? Only { get; init; }
         /// <summary>Capture steps to run (dashboard, search, graph, developers, models, chat, arabic); null: all.</summary>
@@ -101,6 +104,7 @@ namespace ContextIndex.Showcase
                 CacheDirectory = Path.GetFullPath(Value("--cache") ?? Path.Combine(work, "cache")),
                 ReuseData = args.Contains("--reuse-data"),
                 ComposeOnly = args.Contains("--compose-only"),
+                CheckMarkers = args.Contains("--check-markers"),
                 HashEmbeddings = args.Contains("--hash-embeddings"),
                 Only = Value("--only"),
                 Steps = Value("--steps")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(),

@@ -303,6 +303,9 @@ public sealed class DocsShots
             }
             """, new[] { crop.X, crop.Y, crop.Width, crop.Height });
 
+        // The text alone, for the marker check of the composition (templates/docs/markers.js): no badge may cover any of it.
+        var texts = await (scope ?? page.Locator("body")).EvaluateAsync<double[][]>(TextBoxesScript, new[] { crop.X, crop.Y, crop.Width, crop.Height });
+
         var png = await page.ScreenshotAsync(new PageScreenshotOptions
         {
             FullPage = fullPage, Animations = ScreenshotAnimations.Disabled, Type = ScreenshotType.Png,
@@ -324,9 +327,66 @@ public sealed class DocsShots
         entry["framed"] = framed;
         entry["marks"] = new JsonArray(numbered.Select(m => (JsonNode)m).ToArray());
         entry["obstacles"] = new JsonArray(obstacles.Select(o => (JsonNode)new JsonArray(o.Select(v => (JsonNode)v).ToArray())).ToArray());
+        entry["texts"] = new JsonArray(texts.Select(o => (JsonNode)new JsonArray(o.Select(v => (JsonNode)v).ToArray())).ToArray());
         manifest[$"{name}.{variant.Language}.{variant.Theme}"] = entry;
         log($"    captured {file} ({crop.Width:0} x {crop.Height:0}, {numbered.Length} marks)");
     }
+
+    /// <summary>
+    /// The boxes of the text on the picture (crop coordinates): <c>Range.getClientRects()</c> of every non-empty text node, and the
+    /// value or placeholder of every field (its content box, as wide as the text, aligned as the field aligns it; a text area: all of
+    /// its content box). Hidden, transparent and clipped-away text is left out, as for the obstacles.
+    /// </summary>
+    internal const string TextBoxesScript = """
+        (root, crop) => {
+            const out = [];
+            const shown = (el, r) => {
+                if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+                for (let p = el; p && p !== document.body; p = p.parentElement) {
+                    const s = getComputedStyle(p);
+                    if (s.overflowX === 'visible' && s.overflowY === 'visible' && s.clipPath === 'none') continue;
+                    const c = p.getBoundingClientRect();
+                    if (r.right <= c.left || r.left >= c.right || r.bottom <= c.top || r.top >= c.bottom) return false;
+                }
+                return true;
+            };
+            const add = (l, t, w, h, el) => {
+                if (w < 1 || h < 1) return;
+                const x = l - crop[0], y = t - crop[1];
+                if (x + w < 0 || y + h < 0 || x > crop[2] || y > crop[3]) return;
+                if (!shown(el, { left: l, top: t, right: l + w, bottom: t + h })) return;
+                out.push([x, y, w, h].map(v => Math.round(v * 10) / 10));
+            };
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+            const range = document.createRange();
+            while (walker.nextNode()) {
+                const node = walker.currentNode;
+                if (!node.textContent.trim() || !node.parentElement) continue;
+                range.selectNodeContents(node);
+                for (const r of range.getClientRects()) add(r.left, r.top, r.width, r.height, node.parentElement);
+            }
+            const measure = document.createElement('canvas').getContext('2d');
+            const px = v => parseFloat(v) || 0;
+            for (const el of root.querySelectorAll('input, textarea, select')) {
+                if (el.matches('[type=hidden], [type=checkbox], [type=radio], [type=range], [type=color]')) continue;
+                const text = el.matches('select') ? (el.selectedOptions[0]?.text ?? '') : (el.value || el.placeholder || '');
+                if (!text.trim()) continue;
+                const s = getComputedStyle(el), b = el.getBoundingClientRect();
+                const l = b.left + px(s.borderLeftWidth) + px(s.paddingLeft), r = b.right - px(s.borderRightWidth) - px(s.paddingRight);
+                const t = b.top + px(s.borderTopWidth) + px(s.paddingTop), bottom = b.bottom - px(s.borderBottomWidth) - px(s.paddingBottom);
+                if (el.matches('textarea')) { add(l, t, r - l, bottom - t, el); continue; }
+                measure.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+                const shownText = el.matches('[type=password]') && el.value ? '\u2022'.repeat(el.value.length) : text;
+                const w = Math.min(r - l, measure.measureText(shownText).width);
+                const h = Math.min(bottom - t, px(s.lineHeight) || px(s.fontSize) * 1.3);
+                const rtl = s.direction === 'rtl';
+                const toRight = s.textAlign === 'right' || (s.textAlign === 'end' && !rtl) || ((s.textAlign === 'start' || s.textAlign === '') && rtl);
+                const x = s.textAlign === 'center' ? (l + r - w) / 2 : toRight ? r - w : l;
+                add(x, (t + bottom - h) / 2, w, h, el);
+            }
+            return out;
+        }
+        """;
 
     /// <summary>The box of an element in viewport coordinates (at scroll position 0 these are page coordinates, for full-page clips).</summary>
     private static async Task<Crop> MeasureAsync(ILocator element)
