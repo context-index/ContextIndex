@@ -44,9 +44,15 @@ public sealed class AuditCoverageTests : IClassFixture<AuditCoverageTests.Fixtur
             var response = await client.PostAsync("/account/setup", new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["__RequestVerificationToken"] = token, ["userName"] = "admin", ["displayName"] = "Admin", ["password"] = AdminPassword,
-                ["confirmPassword"] = AdminPassword, ["setupToken"] = Services.GetRequiredService<SetupToken>().Value,
+                ["confirmPassword"] = AdminPassword, ["setupToken"] = IssueSetupToken(),
             }));
-            Assert.Equal("/", response.Headers.Location?.OriginalString);
+            Assert.Equal(AfterSetupLocation, response.Headers.Location?.OriginalString);
+            // The next step of the setup: the administrator saves the recovery codes (audited as well).
+            using var scope = Services.CreateScope();
+            var admin = (await scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<ApplicationUser>>().FindByNameAsync("admin"))!;
+            var recovery = scope.ServiceProvider.GetRequiredService<PasswordRecoveryService>();
+            var codes = await recovery.GenerateAsync(admin, CancellationToken.None, "ui", "test");
+            Assert.True(await recovery.ConfirmAsync(admin.Id, codes.BatchId, CancellationToken.None));
         }
     }
 

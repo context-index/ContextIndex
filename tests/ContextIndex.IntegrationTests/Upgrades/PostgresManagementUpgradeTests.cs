@@ -68,6 +68,9 @@ public sealed class PostgresManagementUpgradeTests : IAsyncLifetime
         Assert.Contains(result.Warnings, w => w.Contains("did not back up", StringComparison.Ordinal));
         Assert.Equal(known, await host.AppliedMigrationsAsync());
         Assert.Equal((1L, 1L, 1L, 1L), await host.CountsAsync());
+        // Local accounts from before recovery codes save a set at their next sign-in (migration RecoveryCodes).
+        Assert.True(await host.ScalarAsync<bool>("SELECT \"RecoveryCodesRequired\" FROM \"AspNetUsers\" WHERE \"UserName\" = 'alice'"));
+        Assert.Equal(0L, await host.ScalarAsync<long>("SELECT COUNT(*) FROM ci_recovery_codes"));
         Assert.False(Directory.Exists(Path.Combine(root, "data", "backups", "management")));
     }
 

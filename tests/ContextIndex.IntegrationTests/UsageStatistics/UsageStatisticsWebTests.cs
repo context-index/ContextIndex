@@ -166,11 +166,11 @@ public sealed class UsageStatisticsWebTests(UsageStatisticsWebTests.Fixture fixt
         var form = new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token, ["userName"] = "owner", ["displayName"] = "Owner",
-            ["password"] = WebTestFactory.AdminPassword, ["confirmPassword"] = WebTestFactory.AdminPassword,
+            ["password"] = WebTestFactory.AdminPassword, ["confirmPassword"] = WebTestFactory.AdminPassword, ["setupToken"] = factory.IssueSetupToken(),
         };
         if (share) form["usageStatistics"] = "true";
         var response = await client.PostAsync("/account/setup", new FormUrlEncodedContent(form), TestContext.Current.CancellationToken);
-        Assert.Equal("/", response.Headers.Location?.ToString());
+        Assert.Equal(WebTestFactory.AfterSetupLocation, response.Headers.Location?.ToString());
         var settings = await factory.Services.GetRequiredService<UsageStatisticsService>().GetSettingsAsync(TestContext.Current.CancellationToken);
         Assert.Equal(share, settings.Enabled);
         Assert.Equal("owner", settings.ChangedBy);

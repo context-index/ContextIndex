@@ -27,14 +27,8 @@ public sealed class DatabaseInitializer(IServiceScopeFactory scopeFactory, Schem
         var setup = scope.ServiceProvider.GetService<SetupService>();
         if (setup is not null)
         {
+            // The first-run setup token is shown by the web host once it listens (SetupTokenAnnouncer) and by `contextindex setup-token --new`.
             await setup.EnsureRolesAsync();
-            // The one-time setup token belongs to the web host process that serves the setup page.
-            if (owner == SchemaOwner.WebHost && await setup.IsSetupRequiredAsync(cancellationToken))
-            {
-                var token = scope.ServiceProvider.GetRequiredService<SetupToken>();
-                logger.LogWarning("ContextIndex has no users yet. Complete the first-run setup in the browser. " +
-                                  "Setup from a non-local address requires this one-time token: {SetupToken}", token.Value);
-            }
         }
         return result;
     }

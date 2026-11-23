@@ -207,8 +207,8 @@
   <data name="ActiveFilters" xml:space="preserve"><value>Filtros ativos</value></data>
   <data name="SizeUnknown" xml:space="preserve"><value>Tamanho não indicado por este fornecedor</value></data>
   <data name="DatabaseSize" xml:space="preserve"><value>Tamanho da base de dados {0}</value></data>
-  <data name="SetupNextSteps" xml:space="preserve"><value>A seguir: inicie sessão, adicione um projeto com as respetivas pastas de código e de documentação e, depois, ligue o seu agente de programação.</value></data>
-  <data name="SetupStep" xml:space="preserve"><value>Primeira execução · passo 1 de 2</value></data>
+  <data name="SetupNextSteps" xml:space="preserve"><value>A seguir: guarde os códigos de recuperação da conta, configure o e-mail se quiser e, depois, adicione um projeto com as respetivas pastas de código e de documentação e ligue o seu agente de programação.</value></data>
+  <data name="SetupStep" xml:space="preserve"><value>Primeira execução · passo 1 de 3</value></data>
   <data name="AgoDays" xml:space="preserve"><value>há {0} d</value></data>
   <data name="AgoHours" xml:space="preserve"><value>há {0} h</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>há {0} min</value></data>
@@ -416,7 +416,7 @@
   <data name="SetupTitle" xml:space="preserve"><value>Bem-vindo ao ContextIndex</value></data>
   <data name="SetupIntro" xml:space="preserve"><value>Crie a primeira conta de administrador. A palavra-passe tem de ter, pelo menos, 12 caracteres.</value></data>
   <data name="SetupToken" xml:space="preserve"><value>Token de configuração</value></data>
-  <data name="SetupTokenHint" xml:space="preserve"><value>A configuração a partir de outro computador requer o token de utilização única apresentado no registo do servidor.</value></data>
+  <data name="SetupTokenHint" xml:space="preserve"><value>O token de configuração da consola ou do registo do servidor (ver «Token de configuração» acima).</value></data>
   <data name="SetupTokenInvalid" xml:space="preserve"><value>O token de configuração é inválido.</value></data>
   <data name="PasswordMismatch" xml:space="preserve"><value>As palavras-passe não coincidem.</value></data>
   <data name="UserNameInvalid" xml:space="preserve"><value>Introduza um nome de utilizador (máx. 64 caracteres).</value></data>
@@ -4797,4 +4797,113 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Permitir uma vez</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Apenas para esta resposta. A conversa mantém-se como está e voltarei a perguntar da próxima vez.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Acesso permitido uma vez · Projetos ({0})</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>Primeira execução · passo 2 de 3</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>Primeira execução · passo 3 de 3 (opcional)</value></data>
+  <data name="SetupTokenWhere" xml:space="preserve"><value>Cada primeira configuração precisa do token de configuração de utilização única. Nunca é mostrado nesta página. Encontra-o:</value></data>
+  <data name="SetupTokenConsole" xml:space="preserve"><value>na janela de consola ou no terminal que iniciou o ContextIndex (um quadro);</value></data>
+  <data name="SetupTokenLog" xml:space="preserve"><value>no registo do serviço:</value></data>
+  <data name="SetupTokenEventViewer" xml:space="preserve"><value>Visualizador de Eventos do Windows → Aplicação → ContextIndex</value></data>
+  <data name="SetupTokenCli" xml:space="preserve"><value>ou emita um novo no servidor:</value></data>
+  <data name="SetupTokenValidUntil" xml:space="preserve"><value>O token atual é válido até às {0}.</value></data>
+  <data name="SetupTokenExpiredNotice" xml:space="preserve"><value>O token de configuração expirou. Peça um novo: aparece na consola e no registo.</value></data>
+  <data name="SetupTokenMissingNotice" xml:space="preserve"><value>Não há nenhum token de configuração ativo. Peça um: aparece na consola e no registo.</value></data>
+  <data name="SetupTokenIssued" xml:space="preserve"><value>Foi emitido um novo token de configuração. Veja a consola ou o registo do servidor; o token anterior deixou de funcionar.</value></data>
+  <data name="SetupTokenWait" xml:space="preserve"><value>Foi emitido um token há menos de um minuto. Aguarde um momento antes de pedir outro.</value></data>
+  <data name="SetupTokenRequest" xml:space="preserve"><value>Pedir um novo token</value></data>
+  <data name="SetupTokenExpired" xml:space="preserve"><value>O token de configuração expirou. Peça um novo e introduza-o.</value></data>
+  <data name="RecoveryCodesTitle" xml:space="preserve"><value>Códigos de recuperação</value></data>
+  <data name="RecoveryCodesIntro" xml:space="preserve"><value>Guarde estes 10 códigos de recuperação antes de continuar. Só são mostrados agora.</value></data>
+  <data name="RecoveryCodesIntroSetup" xml:space="preserve"><value>A conta de administrador está pronta. Guarde os seus 10 códigos de recuperação antes de continuar: só são mostrados agora.</value></data>
+  <data name="RecoveryCodesExplanation" xml:space="preserve"><value>Se esquecer a palavra-passe, só a pode repor com um destes códigos (cada um funciona uma vez), através de um administrador ou no servidor com o comando 'contextindex reset-password'. Uma ligação de reposição por e-mail só existe se o e-mail (SMTP) estiver configurado.</value></data>
+  <data name="RecoveryCodesSavedCheck" xml:space="preserve"><value>Guardei os meus códigos de recuperação</value></data>
+  <data name="RecoveryCodesSignOutHint" xml:space="preserve"><value>Agora não?</value></data>
+  <data name="RecoveryCodesConfirmRequired" xml:space="preserve"><value>Confirme que guardou os códigos. Foram criados novos códigos; guarde estes.</value></data>
+  <data name="RecoveryCodesOutdated" xml:space="preserve"><value>Esses códigos foram substituídos (por exemplo, noutro separador). Guarde antes estes novos códigos; os anteriores não funcionam.</value></data>
+  <data name="RecoveryCodesAlreadySaved" xml:space="preserve"><value>Os seus códigos de recuperação estão guardados. Códigos por utilizar: {0}.</value></data>
+  <data name="RecoveryCodesRegenerateInProfile" xml:space="preserve"><value>Pode criar um novo conjunto a qualquer momento no seu perfil.</value></data>
+  <data name="RecoveryCodesPrintTitle" xml:space="preserve"><value>Códigos de recuperação do ContextIndex · {0}</value></data>
+  <data name="RecoveryCodesDownload" xml:space="preserve"><value>Transferir (.txt)</value></data>
+  <data name="RecoveryCodesPrint" xml:space="preserve"><value>Imprimir</value></data>
+  <data name="RecoveryCodesDownloaded" xml:space="preserve"><value>O ficheiro com os códigos foi transferido.</value></data>
+  <data name="RecoveryCodesFileTitle" xml:space="preserve"><value>Códigos de recuperação do ContextIndex</value></data>
+  <data name="RecoveryCodesFileAccount" xml:space="preserve"><value>Conta: {0}</value></data>
+  <data name="RecoveryCodesFileCreated" xml:space="preserve"><value>Criados: {0}</value></data>
+  <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>Cada código funciona uma vez. Esqueceu-se da palavra-passe? Na página de início de sessão escolha «Usar um código de recuperação» e introduza o nome de utilizador, um código e uma nova palavra-passe. Guarde estes códigos longe da sua palavra-passe.</value></data>
+  <data name="PasswordChangedSignIn" xml:space="preserve"><value>A sua palavra-passe foi alterada e todas as sessões foram terminadas. Inicie sessão com a nova palavra-passe.</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Esqueceu-se da palavra-passe?</value></data>
+  <data name="UseRecoveryCode" xml:space="preserve"><value>Usar um código de recuperação</value></data>
+  <data name="RecoverTitle" xml:space="preserve"><value>Repor a palavra-passe com um código de recuperação</value></data>
+  <data name="RecoverIntro" xml:space="preserve"><value>Introduza o nome de utilizador, um dos seus códigos de recuperação e uma nova palavra-passe. Cada código funciona uma vez.</value></data>
+  <data name="RecoveryCode" xml:space="preserve"><value>Código de recuperação</value></data>
+  <data name="RecoveryCodeHint" xml:space="preserve"><value>10 carateres, por exemplo abcde-fgh23 (maiúsculas e hífenes não importam).</value></data>
+  <data name="SetNewPassword" xml:space="preserve"><value>Definir a nova palavra-passe</value></data>
+  <data name="RecoverSessionsEnd" xml:space="preserve"><value>Definir uma nova palavra-passe termina a sessão em todos os dispositivos e levanta um bloqueio.</value></data>
+  <data name="RecoverExternalHint" xml:space="preserve"><value>As contas que iniciam sessão com {0} repõem a palavra-passe no fornecedor de identidade.</value></data>
+  <data name="RecoverNoCodes" xml:space="preserve"><value>Sem códigos? Um administrador pode repor a sua palavra-passe, ou execute 'contextindex reset-password' no servidor.</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>Voltar ao início de sessão</value></data>
+  <data name="RecoverInvalid" xml:space="preserve"><value>O nome de utilizador ou o código de recuperação não é válido, ou o código já foi utilizado.</value></data>
+  <data name="RecoverExternalAccount" xml:space="preserve"><value>Esta conta inicia sessão através de um fornecedor de identidade: reponha a palavra-passe no seu fornecedor de identidade.</value></data>
+  <data name="RecoverThrottled" xml:space="preserve"><value>Demasiadas tentativas para esta conta. Tente novamente dentro de 15 minutos.</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Repor a palavra-passe por e-mail</value></data>
+  <data name="ForgotPasswordIntro" xml:space="preserve"><value>Introduza o nome de utilizador ou o endereço de e-mail. Receberá uma ligação para escolher uma nova palavra-passe.</value></data>
+  <data name="UserNameOrEmail" xml:space="preserve"><value>Nome de utilizador ou endereço de e-mail</value></data>
+  <data name="SendResetLink" xml:space="preserve"><value>Enviar a ligação</value></data>
+  <data name="ForgotPasswordLocalOnly" xml:space="preserve"><value>Só as contas locais com endereço de e-mail recebem uma ligação. As contas de um fornecedor de identidade repõem a palavra-passe nesse fornecedor.</value></data>
+  <data name="ForgotPasswordSent" xml:space="preserve"><value>Se existir uma conta para este nome ou endereço, enviámos uma ligação para o respetivo endereço de e-mail.</value></data>
+  <data name="ForgotPasswordSentHint" xml:space="preserve"><value>A ligação é válida durante 30 minutos e funciona uma vez. Não recebeu nada? Verifique a pasta de spam ou use um código de recuperação.</value></data>
+  <data name="ForgotPasswordUnavailable" xml:space="preserve"><value>A reposição por e-mail não está disponível neste servidor. Use um código de recuperação ou peça a um administrador que reponha a sua palavra-passe.</value></data>
+  <data name="ResetPasswordTitle" xml:space="preserve"><value>Escolher uma nova palavra-passe</value></data>
+  <data name="ResetPasswordIntro" xml:space="preserve"><value>Introduza a nova palavra-passe duas vezes. Aplicam-se as regras de palavras-passe.</value></data>
+  <data name="ResetLinkInvalid" xml:space="preserve"><value>Esta ligação não é válida, já foi utilizada ou expirou (as ligações são válidas durante 30 minutos).</value></data>
+  <data name="RequestNewLink" xml:space="preserve"><value>Pedir uma nova ligação</value></data>
+  <data name="SetupEmailTitle" xml:space="preserve"><value>E-mail (opcional)</value></data>
+  <data name="SetupEmailIntro" xml:space="preserve"><value>Com um servidor SMTP, o ContextIndex envia notificações por e-mail e os utilizadores podem repor uma palavra-passe esquecida com uma ligação («Esqueceu-se da palavra-passe?» na página de início de sessão). Sem ele, os códigos de recuperação continuam a funcionar.</value></data>
+  <data name="SetupEmailPasswordHint" xml:space="preserve"><value>Nunca volta a ser mostrada. Deixe vazio para manter uma palavra-passe guardada.</value></data>
+  <data name="SetupEmailYourAddress" xml:space="preserve"><value>O seu endereço de e-mail</value></data>
+  <data name="SetupEmailYourAddressHint" xml:space="preserve"><value>Recebe a mensagem de teste e é guardado na sua conta (notificações, reposição da palavra-passe).</value></data>
+  <data name="SetupEmailTest" xml:space="preserve"><value>Guardar e enviar uma mensagem de teste</value></data>
+  <data name="SetupEmailSkip" xml:space="preserve"><value>Ignorar por agora</value></data>
+  <data name="SetupEmailLater" xml:space="preserve"><value>Pode configurar o e-mail mais tarde a qualquer momento:</value></data>
+  <data name="SetupEmailLaterLink" xml:space="preserve"><value>Administração → Notificações → Canais → E-mail</value></data>
+  <data name="SetupEmailSuccess" xml:space="preserve"><value>A mensagem de teste foi enviada para {0}. O e-mail funciona: as notificações e «Esqueceu-se da palavra-passe?» estão disponíveis.</value></data>
+  <data name="SetupEmailFailed" xml:space="preserve"><value>Não foi possível enviar a mensagem de teste: {0}</value></data>
+  <data name="SetupEmailContinue" xml:space="preserve"><value>Continuar para o ContextIndex</value></data>
+  <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>Códigos de utilização única para repor uma palavra-passe esquecida sem e-mail.</value></data>
+  <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>A sua conta inicia sessão através de um fornecedor de identidade. Reponha aí uma palavra-passe esquecida; os códigos de recuperação não são usados.</value></data>
+  <data name="RecoveryCodesLeft" xml:space="preserve"><value>Códigos de recuperação por utilizar: {0} de 10.</value></data>
+  <data name="RecoveryCodesLow" xml:space="preserve"><value>Restam poucos códigos de recuperação. Crie já um novo conjunto para não ficar sem acesso.</value></data>
+  <data name="RecoveryCodesRegenerateHint" xml:space="preserve"><value>Um novo conjunto substitui todos os códigos atuais: os antigos deixam de funcionar.</value></data>
+  <data name="RecoveryCodesRegenerate" xml:space="preserve"><value>Criar novos códigos de recuperação</value></data>
+  <data name="RecoveryCodesNewShownOnce" xml:space="preserve"><value>Foram criados novos códigos de recuperação; os anteriores deixaram de funcionar. Guarde-os já: só são mostrados uma vez.</value></data>
+  <data name="RecoveryCodesDone" xml:space="preserve"><value>Já os guardei</value></data>
+  <data name="EmailResetUnavailableAdmin" xml:space="preserve"><value>A reposição por e-mail não está disponível: o e-mail (SMTP) não está configurado, o último teste falhou ou a reposição está desativada. Os utilizadores podem continuar a usar códigos de recuperação.</value></data>
+  <data name="EmailResetSmtpSettings" xml:space="preserve"><value>Definições de e-mail</value></data>
+  <data name="RecoveryCodesPending" xml:space="preserve"><value>Códigos pendentes</value></data>
+  <data name="RecoveryCodesPendingHint" xml:space="preserve"><value>O utilizador guarda um novo conjunto de códigos de recuperação no próximo início de sessão.</value></data>
+  <data name="RecoveryCodesFew" xml:space="preserve"><value>Restam {0} códigos</value></data>
+  <data name="RegenerateRecoveryCodes" xml:space="preserve"><value>Regenerar os códigos de recuperação</value></data>
+  <data name="RegenerateRecoveryCodesFor" xml:space="preserve"><value>Regenerar os códigos de recuperação de {0}</value></data>
+  <data name="RegenerateRecoveryCodesConfirm" xml:space="preserve"><value>Os códigos de recuperação atuais de {0} deixam de funcionar de imediato. {0} verá e guardará um novo conjunto no próximo início de sessão.</value></data>
+  <data name="RecoveryCodesRegenerated" xml:space="preserve"><value>Os códigos de recuperação de {0} foram invalidados; os novos são mostrados no próximo início de sessão.</value></data>
+  <data name="NtfEmailPasswordReset" xml:space="preserve"><value>Reposição da palavra-passe por e-mail</value></data>
+  <data name="NtfEmailPasswordResetHint" xml:space="preserve"><value>«Esqueceu-se da palavra-passe?» na página de início de sessão envia uma ligação às contas locais com endereço de e-mail. Só é oferecido após uma mensagem de teste bem-sucedida com as definições atuais.</value></data>
+  <data name="Svc_WrongCurrentPassword" xml:space="preserve"><value>A palavra-passe atual não está correta.</value></data>
+  <data name="Svc_RecoveryCodesLocalOnly" xml:space="preserve"><value>Os códigos de recuperação só estão disponíveis para contas locais; as contas de um fornecedor de identidade repõem a palavra-passe nesse fornecedor.</value></data>
+  <data name="MailSentBy" xml:space="preserve"><value>Enviado pelo ContextIndex em {0}</value></data>
+  <data name="MailLinkFallback" xml:space="preserve"><value>Se o botão não funcionar, copie este endereço para o seu navegador:</value></data>
+  <data name="MailTestReason" xml:space="preserve"><value>Recebe esta mensagem porque um administrador enviou uma mensagem de teste para este endereço.</value></data>
+  <data name="MailResetSubject" xml:space="preserve"><value>Reponha a sua palavra-passe do ContextIndex</value></data>
+  <data name="MailResetTitle" xml:space="preserve"><value>Reponha a sua palavra-passe</value></data>
+  <data name="MailResetEyebrow" xml:space="preserve"><value>Segurança da conta</value></data>
+  <data name="MailResetPreheader" xml:space="preserve"><value>Escolha uma nova palavra-passe. A ligação é válida durante 30 minutos.</value></data>
+  <data name="MailResetGreeting" xml:space="preserve"><value>Olá, {0},</value></data>
+  <data name="MailResetBody" xml:space="preserve"><value>Alguém pediu a reposição da palavra-passe da sua conta ContextIndex. Escolha uma nova palavra-passe com o botão abaixo.</value></data>
+  <data name="MailResetAccount" xml:space="preserve"><value>Conta</value></data>
+  <data name="MailResetValidFor" xml:space="preserve"><value>Ligação válida durante</value></data>
+  <data name="MailResetMinutes" xml:space="preserve"><value>{0} minutos, uma vez</value></data>
+  <data name="MailResetButton" xml:space="preserve"><value>Escolher uma nova palavra-passe</value></data>
+  <data name="MailResetNote" xml:space="preserve"><value>Definir uma nova palavra-passe termina a sessão em todos os dispositivos. Se não fez este pedido, ignore este e-mail: a sua palavra-passe fica como está.</value></data>
+  <data name="MailResetReason" xml:space="preserve"><value>Recebe este e-mail porque foi pedida a reposição da palavra-passe da sua conta. Os e-mails de segurança não podem ser desativados.</value></data>
+  <data name="SetupTokenAccepted" xml:space="preserve"><value>O token de configuração foi aceite neste navegador: pode deixar este campo vazio.</value></data>
+  <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Confirme com a sua palavra-passe</value></data>
 </root>

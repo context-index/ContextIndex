@@ -8,7 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace ContextIndex.Modules.Identity;
 
 public sealed record UserSummary(string Id, string UserName, string DisplayName, string? Email, bool IsEnabled, bool IsLockedOut,
-    IReadOnlyList<string> Roles, string? ExternalProvider, DateTimeOffset CreatedAt, DateTimeOffset? LastLoginAt);
+    IReadOnlyList<string> Roles, string? ExternalProvider, DateTimeOffset CreatedAt, DateTimeOffset? LastLoginAt,
+    bool RecoveryCodesRequired = false, int RecoveryCodesLeft = 0);
 
 /// <summary>
 /// A project grant as administrators see it. <see cref="Level"/> is what was granted; <see cref="EffectiveLevel"/> is what it gives
@@ -35,7 +36,8 @@ public sealed class UserService(
     IIdentityDb db,
     UserManager<ApplicationUser> users,
     IAuditLog audit,
-    AccessScopeResolver resolver)
+    AccessScopeResolver resolver,
+    RecoveryCodeGate gate)
 {
     public async Task<IReadOnlyList<UserSummary>> ListAsync(AccessScope scope, CancellationToken cancellationToken)
     {
@@ -43,8 +45,11 @@ public sealed class UserService(
         var all = await db.Users.AsNoTracking().OrderBy(u => u.UserName).ToListAsync(cancellationToken);
         var roleMap = await (from ur in db.UserRoles.AsNoTracking() join r in db.Roles.AsNoTracking() on ur.RoleId equals r.Id select new { ur.UserId, r.Name })
             .ToListAsync(cancellationToken);
+        var codesLeft = await db.RecoveryCodes.AsNoTracking().Where(c => c.UsedAt == null).GroupBy(c => c.UserId)
+            .Select(g => new { UserId = g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.UserId, g => g.Count, cancellationToken);
         return all.Select(u => new UserSummary(u.Id, u.UserName ?? "", u.DisplayName, u.Email, u.IsEnabled, u.LockoutEnd > DateTimeOffset.UtcNow,
-            roleMap.Where(r => r.UserId == u.Id).Select(r => r.Name!).OrderBy(r => r).ToList(), u.ExternalProvider, u.CreatedAt, u.LastLoginAt)).ToList();
+            roleMap.Where(r => r.UserId == u.Id).Select(r => r.Name!).OrderBy(r => r).ToList(), u.ExternalProvider, u.CreatedAt, u.LastLoginAt,
+            u.ExternalProvider is null && u.RecoveryCodesRequired, codesLeft.GetValueOrDefault(u.Id))).ToList();
     }
 
     public async Task<UserSummary> CreateAsync(AccessScope scope, string userName, string displayName, string? email, string password, string role, CancellationToken cancellationToken)
@@ -55,6 +60,8 @@ public sealed class UserService(
         {
             UserName = userName.Trim(), DisplayName = string.IsNullOrWhiteSpace(displayName) ? userName.Trim() : displayName.Trim(),
             Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim(),
+            // New local users save their recovery codes at their first sign-in.
+            RecoveryCodesRequired = true,
         };
         var result = await users.CreateAsync(user, password);
         if (!result.Succeeded) throw new ValidationException(ErrorsByField(result.Errors));
@@ -118,9 +125,15 @@ public sealed class UserService(
         // A reset also ends a lockout (like `contextindex reset-password`): the administrator has just given the user a new password.
         await users.SetLockoutEndDateAsync(user, null);
         await users.ResetAccessFailedCountAsync(user);
+        // New credentials: the old recovery codes stop working, the user saves a new set at the next sign-in.
+        await db.RecoveryCodes.Where(c => c.UserId == user.Id).ExecuteDeleteAsync(cancellationToken);
+        user.RecoveryCodesRequired = user.ExternalProvider is null;
+        await users.UpdateAsync(user);
+        gate.Invalidate(userId);
         await users.UpdateSecurityStampAsync(user);
         resolver.Invalidate(userId);
-        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.password-reset", Target = user.UserName }, cancellationToken);
+        await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.password-reset", Target = user.UserName,
+            Details = "new recovery codes at the next sign-in" }, cancellationToken);
     }
 
     /// <summary>
@@ -233,6 +246,7 @@ public sealed class UserService(
         var keys = await db.ApiKeys.Where(k => k.OwnerUserId == userId && k.RevokedAt == null).ToListAsync(cancellationToken);
         foreach (var key in keys) key.RevokedAt = DateTimeOffset.UtcNow;
         db.ProjectPermissions.RemoveRange(db.ProjectPermissions.Where(p => p.PrincipalType == PrincipalType.User && p.PrincipalId == userId));
+        db.RecoveryCodes.RemoveRange(db.RecoveryCodes.Where(c => c.UserId == userId));
         await db.SaveChangesAsync(cancellationToken);
         await users.DeleteAsync(user);
         resolver.Invalidate(userId);
