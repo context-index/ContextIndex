@@ -1331,8 +1331,10 @@ public sealed partial class DocsScenario
         await SettleAsync(page, 800);
         await shots.PageAsync(page, variant, "support/page", "/support", await PresentAsync(page, new Regions
         {
-            { "ways", "[data-testid=support-links]" },
-            { "note", "[data-testid=support-links] + p" },
+            // The channels as shipped: Buy Me a Coffee and Stripe as QR cards, GitHub Sponsors as a button (PayPal is empty by default).
+            { "qr", "[data-testid=support-qr-channels]" },
+            { "direct", "[data-testid=support-direct]" },
+            { "note", ".ci-support-ways > p" },
             { "sponsors", "[data-testid=support-sponsors]" },
         }));
     }

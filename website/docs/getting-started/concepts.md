@@ -195,7 +195,7 @@ lock file per project makes sure only one of them indexes a project at a time.
 |---|---|
 | <span class="ci-ui">Administrator</span> | Full access, including users, settings and all projects. |
 | <span class="ci-ui">Maintainer</span> | Manages projects with a Manage grant; reads granted projects. |
-| <span class="ci-ui">Reader</span> | Read-only access to granted projects. |
+| <span class="ci-ui">Reader</span> | Reads granted projects; manages a project only through a Manage grant to one of their identity-provider groups. |
 
 **Project permission** (grant). Read or manage access to a project (or `*` for all projects) for a user, a role or a group of the
 identity provider.

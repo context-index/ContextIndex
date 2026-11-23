@@ -162,7 +162,7 @@ tables. The address `/indexing?project=eshop` opens the page filtered to one pro
 
 | Status | Meaning |
 |---|---|
-| <span class="ci-ui">Queued</span> | Waiting for a free slot. By default one run at a time is active with SQLite and two with PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, see the [configuration reference](../administration/configuration-reference)). Cancelling a queued run ends it at once with the summary "Cancelled before start." |
+| <span class="ci-ui">Queued</span> | Waiting for a free slot. By default two runs of different projects are active at a time, with SQLite and PostgreSQL alike (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, see the [configuration reference](../administration/configuration-reference)). Cancelling a queued run ends it at once with the summary "Cancelled before start." |
 | <span class="ci-ui">Running</span> | Active; see [Indexing now](#indexing-now). |
 | <span class="ci-ui">Succeeded</span> | Finished without errors. |
 | <span class="ci-ui">Completed with errors</span> | Finished, but some files or steps had errors. The index is usable; the failed files are listed in the diagnostics and in the run log. |
@@ -181,6 +181,7 @@ tables. The address `/indexing?project=eshop` opens the page filtered to one pro
 | <span class="ci-ui">API</span> | The [HTTP API](../http-api/index.md). |
 | <span class="ci-ui">CLI</span> | The [command line](../cli/index-command). |
 | <span class="ci-ui">Configuration change</span> | A change of the project's configuration that needs a new run. |
+| <span class="ci-ui">Database change</span> | A move of the project to another database (storage migration), which indexes it into the new database. |
 
 The indexing mode of a project (manual, scheduled, on file changes) is set on the [project page](./projects).
 
