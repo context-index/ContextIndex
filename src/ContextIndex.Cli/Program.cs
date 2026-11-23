@@ -31,6 +31,9 @@ if (parsed.Command is null or "help" or "--help" or "-h")
     return parsed.Command is null ? 1 : 0;
 }
 
+// Unknown options and options without their value are errors (they used to be ignored silently).
+if (CommandLine.Validate(parsed) is { } invalid) return Fail($"{invalid}\n\n{CommandLine.Usage}");
+
 var configuration = new ConfigurationBuilder()
     .AddEnvironmentVariables()
     .AddInMemoryCollection(parsed.DataDirectory is null ? [] : [new KeyValuePair<string, string?>("ContextIndex:DataDirectory", parsed.DataDirectory)])

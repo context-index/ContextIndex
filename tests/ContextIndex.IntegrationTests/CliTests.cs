@@ -40,4 +40,28 @@ public sealed class CliTests : IDisposable
         Assert.Contains("error: Network error: ", result.Error, StringComparison.Ordinal);
         Assert.Contains("HTTPS_PROXY", result.Error, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("Unknown option '--bogus' for 'search'. Its options: --project, --mode, --limit.", "search", "orders", "--bogus")]
+    [InlineData("Unknown option '--project' for 'index'. Its options: --full.", "index", "--project", "shop")]
+    [InlineData("Unknown option '--force': 'unlock' has no options.", "unlock", "alice", "--force")]
+    [InlineData("The option '--project' needs a value.", "search", "orders", "--project")]
+    [InlineData("The option '--data' needs a value.", "info", "--data")]
+    public async Task Unknown_options_and_options_without_a_value_are_errors_with_the_usage(string message, params string[] arguments)
+    {
+        var result = await CliRunner.RunAsync(data, null, arguments);
+        AssertNoStackTrace(result);
+        Assert.Equal(2, result.ExitCode);
+        Assert.StartsWith("error: " + message, result.Error, StringComparison.Ordinal);
+        Assert.Contains("Usage: contextindex <command>", result.Error, StringComparison.Ordinal);
+        Assert.Equal("", result.Output);
+    }
+
+    [Fact]
+    public async Task Known_options_still_work()
+    {
+        var result = await CliRunner.RunAsync(data, null, "search", "nothing-indexed-yet", "--mode", "keyword", "--limit", "5");
+        Assert.True(result.ExitCode == 0, result.Error);
+        Assert.Contains("0 result(s), mode keyword", result.Output, StringComparison.Ordinal);
+    }
 }
