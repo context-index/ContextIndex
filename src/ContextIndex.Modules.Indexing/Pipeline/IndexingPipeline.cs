@@ -98,6 +98,7 @@ public sealed class IndexingPipeline(
             var embedding = await embeddings.EmbedProjectAsync(project.Id, (done, total) => state.ReportEmbeddings(done, total), cancellationToken);
             state.Embedding = System.Diagnostics.Stopwatch.GetElapsedTime(embedStarted);
             run.ChunksEmbedded = embedding.Embedded;
+            run.TokensEmbedded = embedding.Tokens;
             run.EmbeddingsPending = (int)Math.Min(int.MaxValue, embedding.Pending);
             if (embedding.Message is not null)
                 state.Diagnostic(null, null, "embed", "embeddings", embedding.Degraded ? DiagnosticSeverity.Warning : DiagnosticSeverity.Info, embedding.Message);

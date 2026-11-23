@@ -41,7 +41,7 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// by ONNX Runtime.
 /// </para>
 /// </remarks>
-public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
+public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDisposable
 {
     /// <summary>Padded tokens per GPU batch (texts × padded length).</summary>
     private const int GpuBatchTokens = 8192;
@@ -127,15 +127,29 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
     /// Thread-safe: concurrent calls (a search query while the indexer embeds passages) share the sessions and do not wait
     /// for each other on the CPU. Results are returned in input order.
     /// </remarks>
-    public Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<float[]>>(EmbedAll(inputs, purpose, cancellationToken).Vectors);
+
+    /// <summary>
+    /// <see cref="EmbedAsync"/> with the tokens the model received: the summed lengths of the token ids after truncation to the
+    /// profile's maximum input tokens, special tokens included. The ids are computed for the inference anyway; nothing is tokenized twice.
+    /// </summary>
+    public Task<EmbeddingCallResult> EmbedCountingTokensAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
     {
-        if (inputs.Count == 0) return Task.FromResult<IReadOnlyList<float[]>>([]);
+        var (vectors, tokens) = EmbedAll(inputs, purpose, cancellationToken);
+        return Task.FromResult(new EmbeddingCallResult(vectors, tokens, EmbeddingTokenSource.Tokenizer));
+    }
+
+    private (float[][] Vectors, long Tokens) EmbedAll(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
+    {
+        if (inputs.Count == 0) return ([], 0);
         cancellationToken.ThrowIfCancellationRequested();
         EnsureLoaded();
         var prefix = (purpose == EmbeddingPurpose.Query ? profile.QueryPrefix : profile.PassagePrefix) ?? "";
         var maxTokens = Math.Clamp(profile.MaxInputTokens, 16, catalogModel?.MaxTokens ?? 8192);
         var results = new float[inputs.Count][];
-        if (gpuSessions is { } gpu) return Task.FromResult<IReadOnlyList<float[]>>(EmbedOnGpu(gpu, inputs, prefix, maxTokens, cancellationToken));
+        if (gpuSessions is { } gpu) return EmbedOnGpu(gpu, inputs, prefix, maxTokens, cancellationToken);
+        long tokens = 0;
         if (inputs.Count == 1 || parallelism == 1)
         {
             for (var i = 0; i < inputs.Count; i++)
@@ -143,14 +157,21 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
                 cancellationToken.ThrowIfCancellationRequested();
                 if (purpose == EmbeddingPurpose.Passage)
                 {
-                    using (IndexingCpuBudget.Acquire(cancellationToken)) results[i] = Embed(session!, [tokenizer!.Encode(prefix + inputs[i], maxTokens)])[0];
+                    using (IndexingCpuBudget.Acquire(cancellationToken))
+                    {
+                        var ids = tokenizer!.Encode(prefix + inputs[i], maxTokens);
+                        tokens += ids.Length;
+                        results[i] = Embed(session!, [ids])[0];
+                    }
                 }
                 else
                 {
-                    results[i] = Embed(session!, [tokenizer!.Encode(prefix + inputs[i], maxTokens)])[0];
+                    var ids = tokenizer!.Encode(prefix + inputs[i], maxTokens);
+                    tokens += ids.Length;
+                    results[i] = Embed(session!, [ids])[0];
                 }
             }
-            return Task.FromResult<IReadOnlyList<float[]>>(results);
+            return (results, tokens);
         }
 
         var encoded = new int[inputs.Count][];
@@ -159,6 +180,7 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
         var workers = passage ? Math.Min(parallelism, IndexingCpuBudget.MaxThreads) : parallelism;
         if (passage) IndexingCpuBudget.ParallelFor(inputs.Count, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens), cancellationToken, "ContextIndex tokenizer", workers);
         else RunParallel(() => Parallel.For(0, inputs.Count, new ParallelOptions { MaxDegreeOfParallelism = workers }, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens)));
+        foreach (var ids in encoded) tokens += ids.Length;
         // Longest texts first, so that the last texts of a call are short and all workers finish at about the same time.
         var order = Enumerable.Range(0, inputs.Count).OrderByDescending(i => encoded[i].Length).ToArray();
         var next = -1;
@@ -189,16 +211,17 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
             }
         });
         cancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult<IReadOnlyList<float[]>>(results);
+        return (results, tokens);
     }
 
     /// <summary>Length-sorted, padded batches; each GPU session is used by one thread at a time.</summary>
-    private float[][] EmbedOnGpu(InferenceSession[] sessions, IReadOnlyList<string> inputs, string prefix, int maxTokens, CancellationToken cancellationToken)
+    private (float[][] Vectors, long Tokens) EmbedOnGpu(InferenceSession[] sessions, IReadOnlyList<string> inputs, string prefix, int maxTokens, CancellationToken cancellationToken)
     {
         var encoded = new int[inputs.Count][];
         RunParallel(() => Parallel.For(0, inputs.Count, new ParallelOptions { MaxDegreeOfParallelism = parallelism },
             i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens)));
-        var batches = GpuBatches(encoded.Select(e => e.Length).ToArray());
+        var lengths = encoded.Select(e => e.Length).ToArray();
+        var batches = GpuBatches(lengths);
         var results = new float[inputs.Count][];
         var next = -1;
         RunParallel(() => Parallel.For(0, Math.Min(sessions.Length, batches.Count), new ParallelOptions { MaxDegreeOfParallelism = sessions.Length }, worker =>
@@ -212,7 +235,8 @@ public sealed class OnnxEmbeddingProvider : IEmbeddingProvider, IDisposable
             }
         }));
         cancellationToken.ThrowIfCancellationRequested();
-        return results;
+        // The real tokens of every text; the padding of a batch is masked and not counted.
+        return (results, lengths.Sum(l => (long)l));
     }
 
     /// <summary>Groups text indexes (longest first) into batches of at most <see cref="GpuBatchTokens"/> padded tokens.</summary>
