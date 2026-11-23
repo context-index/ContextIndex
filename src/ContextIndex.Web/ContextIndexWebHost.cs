@@ -26,8 +26,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Configuration.Memory;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Trace;
 using Scalar.AspNetCore;
 
 namespace ContextIndex.Web;
@@ -250,14 +248,13 @@ public static class ContextIndexWebHost
             ApiProblems.Complete(context.ProblemDetails, context.HttpContext.Response.StatusCode));
         builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
         builder.Services.AddHealthChecks().AddDbContextCheck<ContextIndexDbContext>("database");
-        if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
-        {
-            builder.Services.AddOpenTelemetry()
-                // Requests whose URL carries a secret (Telegram bot token, webhook URLs) are never traced (OutboundTelemetry).
-                .WithTracing(t => t.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation(o => o.FilterHttpRequestMessage = OutboundTelemetry.IsTraced).AddOtlpExporter())
-                .WithMetrics(m => m.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation()
-                    .AddMeter(ContextIndex.Modules.Monitoring.Telemetry.ContextIndexMetrics.MeterName).AddOtlpExporter());
-        }
+        // OpenTelemetry export (docs/OBSERVABILITY.md): configured in Administration → Observability (or ContextIndex:Observability and the
+        // OTEL_EXPORTER_OTLP_* variables) and rebuilt at runtime when the settings change; nothing is exported without an endpoint.
+        builder.Services.AddSingleton<ContextIndex.Web.Observability.OtlpExportHealth>();
+        builder.Services.AddSingleton<ContextIndex.Web.Observability.OtlpLogForwarder>();
+        builder.Services.AddSingleton<ILoggerProvider>(sp => sp.GetRequiredService<ContextIndex.Web.Observability.OtlpLogForwarder>());
+        builder.Services.AddSingleton<ContextIndex.Web.Observability.TelemetryExportManager>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<ContextIndex.Web.Observability.TelemetryExportManager>());
         if (options.DeploymentMode == DeploymentMode.Central)
         {
             builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -334,6 +331,13 @@ public static class ContextIndexWebHost
 
     private static void Configure(WebApplication app, ContextIndexOptions options)
     {
+        // The channel (ui, api, mcp, oauth, health) as a label of the ASP.NET Core request metrics (http.server.request.duration).
+        app.Use((context, next) =>
+        {
+            context.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMetricsTagsFeature>()?.Tags
+                .Add(new("contextindex.channel", ContextIndex.Web.Observability.RequestChannel.Of(context.Request.Path)));
+            return next(context);
+        });
         if (options.DeploymentMode == DeploymentMode.Central) app.UseForwardedHeaders();
         // The HTTP API answers with RFC 7807 problem details in every environment, Development included (the developer exception
         // page would echo stack traces, request headers and cookies): binding errors name the field (400/415), other exceptions
