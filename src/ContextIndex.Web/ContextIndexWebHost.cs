@@ -462,7 +462,7 @@ public static class ContextIndexWebHost
         {
             context.Response.StatusCode = status;
             if (status == StatusCodes.Status401Unauthorized)
-                context.Response.Headers.WWWAuthenticate = "Bearer realm=\"ContextIndex\", error=\"invalid_token\", error_description=\"Use an API key (X-Api-Key or Authorization: Bearer cix_...)\"";
+                context.Response.Headers.WWWAuthenticate = ApiKeyAuthentication.MissingCredentialsChallenge;
             return Task.CompletedTask;
         }
         context.Response.Redirect(context.RedirectUri);
