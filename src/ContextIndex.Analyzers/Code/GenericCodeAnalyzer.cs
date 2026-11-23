@@ -9,9 +9,10 @@ namespace ContextIndex.Analyzers.Code;
 
 /// <summary>
 /// Structure-aware analyzer for the programming, script and build languages without a dedicated analyzer: TypeScript,
-/// JavaScript, Vue, Svelte, Python, Java, Kotlin, Scala, Groovy, Go, Rust, PHP, Ruby, Swift, C, C++, C# scripts, shell,
+/// JavaScript, Vue, Svelte, Python, Java, Kotlin, Scala, Groovy, Go, Rust, PHP, Ruby, Swift, C, C++, C# scripts, shell, Haskell, Julia,
 /// PowerShell, Lua, Perl, GraphQL, Terraform, Dockerfile, Makefile, CMake and Windows batch files
-/// (<see cref="SourceLanguages"/>; extensionless scripts by their shebang).
+/// (<see cref="SourceLanguages"/>; extensionless scripts by their shebang). For the languages with a Tree-sitter grammar it is the
+/// fallback of <see cref="ContextIndex.Analyzers.Code.TreeSitter.TreeSitterCodeAnalyzer"/> (per file, or for all files when the native library does not load).
 /// </summary>
 /// <remarks>
 /// <para>A lexer masks comments and string literals (<see cref="CodeScanner"/>); declaration patterns per language
@@ -44,7 +45,7 @@ public sealed class GenericCodeAnalyzer : IContentAnalyzer
     internal GenericCodeAnalyzer(Func<string, bool> claimedElsewhere) => this.claimedElsewhere = claimedElsewhere;
 
     public string Id => AnalyzerId;
-    public string DisplayName => "Source code (structural: TypeScript, Python, Java, Go, Rust, ...)";
+    public string DisplayName => "Source code (structural: Kotlin, Swift, PowerShell, Lua, ...; the Tree-sitter fallback)";
     public string Version => "1.1.0";
     /// <summary>Below the dedicated analyzers (100), above plain text (10); no file is claimed by both.</summary>
     public int Priority => 50;
