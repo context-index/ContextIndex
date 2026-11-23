@@ -2729,7 +2729,7 @@
   <data name="AiOfflineStep3" xml:space="preserve"><value>3. Choisissez Vérifier pour calculer le SHA-256 ; un fichier correspondant du catalogue devient une installation vérifiée.</value></data>
   <data name="Svc_ChatTemperatureRange" xml:space="preserve"><value>La température doit être comprise entre 0 et 2.</value></data>
   <data name="Svc_ChatRange" xml:space="preserve"><value>La valeur doit être comprise entre {0} et {1}.</value></data>
-  <data name="Svc_ChatBudgetExceedsContext" xml:space="preserve"><value>Le budget de contexte plus la longueur maximale de réponse (et 512 jetons pour les instructions) doivent tenir dans la longueur de contexte.</value></data>
+  <data name="Svc_ChatBudgetExceedsContext" xml:space="preserve"><value>Le budget de preuves plus la longueur maximale de réponse (et 512 jetons pour les instructions) doivent tenir dans la longueur de contexte.</value></data>
   <data name="Svc_ChatModelRefInvalid" xml:space="preserve"><value>Référence de modèle non valide (format attendu provider:name, p. ex. local:qwen3-4b-q4km).</value></data>
   <data name="Svc_ChatEndpointInvalid" xml:space="preserve"><value>Le point de terminaison doit être une URL http(s) absolue sans identifiants, requête ni fragment.</value></data>
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Seuls les points de terminaison sur cette machine (bouclage) sont autorisés. Autorisez d'abord les points de terminaison distants avec un consentement explicite.</value></data>
