@@ -40,6 +40,10 @@ public static class NotificationEndpoints
         admin.MapGet("/webhooks", async (HttpContext http, NotificationAdminService service) =>
                 Results.Ok(await service.ListWebhooksAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("System webhooks (never the URL or secrets).").Produces<IReadOnlyList<WebhookView>>();
+        admin.MapGet("/webhooks/{id:guid}", async (HttpContext http, NotificationAdminService service, Guid id) =>
+                (await service.ListWebhooksAsync(await http.GetAccessScopeAsync(), http.RequestAborted)).FirstOrDefault(w => w.Id == id) is { } webhook
+                    ? Results.Ok(webhook) : throw new Core.Security.NotFoundException("Webhook not found."))
+            .WithSummary("One system webhook (never the URL or secrets); the Location of a created webhook.").Produces<WebhookView>();
         admin.MapPost("/webhooks", async (HttpContext http, NotificationAdminService service, WebhookRequest request) =>
             {
                 var created = await service.SaveWebhookAsync(await http.GetAccessScopeAsync(), null, request, http.RequestAborted);

@@ -94,7 +94,7 @@ public static class MonitoringEndpoints
         api.MapPost("/indexing/runs/{runId:guid}/retry-failed", async (HttpContext http, IndexingLogService logs, Guid runId, bool? fullRebuild) =>
             {
                 var result = await logs.RetryFailedAsync(await http.GetAccessScopeAsync(), runId, fullRebuild ?? false, http.RequestAborted);
-                return Results.Accepted($"/api/v1/monitoring/indexing/runs/{result.Run.Id}", result);
+                return Results.Accepted(ApiEndpoints.IndexRunLocation(result.Run.Id), result);
             })
             .WithSummary("Queue a run that retries the failed files of a run (project managers).")
             .Produces<RetryFailedResult>(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
@@ -184,6 +184,10 @@ public static class MonitoringEndpoints
         admin.MapGet("/reference-queries", async (HttpContext http, SearchQualityService quality) =>
                 Results.Ok(await quality.ListReferenceQueriesAsync(http.RequestAborted)))
             .WithSummary("Reference queries of the search quality check.").Produces<IReadOnlyList<ReferenceQueryResult>>();
+        admin.MapGet("/reference-queries/{id:long}", async (HttpContext http, SearchQualityService quality, long id) =>
+                (await quality.ListReferenceQueriesAsync(http.RequestAborted)).FirstOrDefault(q => q.Id == id) is { } query
+                    ? Results.Ok(query) : throw new Core.Security.NotFoundException("Reference query not found."))
+            .WithSummary("One reference query with its last evaluation; the Location of a created reference query.").Produces<ReferenceQueryResult>();
         admin.MapPost("/reference-queries", async (HttpContext http, SearchQualityService quality, IAuditLog audit, ReferenceQueryRequest request) =>
             {
                 var scope = await http.GetAccessScopeAsync();

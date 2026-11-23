@@ -109,8 +109,8 @@ are capped by the graph limits of the system settings; at most 40 `expand` value
 
 ## Management (browser session; role checks per project)
 
-`GET/POST /api/v1/manage/projects`, `PUT/DELETE /api/v1/manage/projects/{id}`, `POST /api/v1/manage/projects/{id}/index`
-(`{"fullRebuild": false}`), `GET /api/v1/manage/projects/{id}/git`, `GET /api/v1/manage/runs`, `POST /api/v1/manage/runs/{id}/cancel`,
+`GET/POST /api/v1/manage/projects`, `GET/PUT/DELETE /api/v1/manage/projects/{id}`, `POST /api/v1/manage/projects/{id}/index`
+(`{"fullRebuild": false}`; `202`, `Location`: `GET /api/v1/monitoring/indexing/runs/{runId}`), `GET /api/v1/manage/projects/{id}/git`, `GET /api/v1/manage/runs`, `POST /api/v1/manage/runs/{id}/cancel`,
 `GET /api/v1/manage/runs/diagnostics`, `GET/POST /api/v1/account/api-keys`, `DELETE /api/v1/account/api-keys/{id}`, `GET /api/v1/reports/statistics`,
 `GET /api/v1/reports/summary.html`, `GET /api/v1/reports/summary.pdf`. Administrators: `GET/PUT /api/v1/admin/settings`,
 `GET /api/v1/admin/embedding-profiles`, `PUT /api/v1/admin/embedding-profiles/{id}`, `GET /api/v1/admin/models`, `POST /api/v1/admin/models/{id}/download`,
@@ -378,7 +378,7 @@ manage the project, and always in exports):
 | `GET /api/v1/admin/monitoring/mcp?range=&groupBy=&projectId=&userId=&apiKeyId=&clientId=&transport=` | `McpAnalytics` `{tools (RequestAnalytics of tool calls), endpoint (stats of /mcp requests incl. auth failures and rate limits), byTransport, byClient, byClientLabel (untrusted), byUser, byProject, activeStdioSessions, activeHttpClients}` |
 | `GET /api/v1/admin/monitoring/indexing?history=10` | `[ProjectIndexingAnalytics]` of every project |
 | `GET /api/v1/admin/monitoring/search-quality?days=7` (or `from=&to=`) | `{periodDays, searches, failures, zeroResults, zeroResultPercent, lowConfidence, lowConfidencePercent, degraded, latencyByMode, latencyByChannel, days, rollupDays (whole days read from the daily rollups; the figures are the same as from the events), topZeroResultQueries (only with query text recording), queryTextRecorded, freshness, referenceQueries}` |
-| `GET/POST /api/v1/admin/monitoring/reference-queries`, `DELETE /api/v1/admin/monitoring/reference-queries/{id}` | Reference queries (`{"query": "orders table", "expectedPath": "docs/orders.md", "projectId": "shop", "mode": "hybrid"}`; at most 200; audited) |
+| `GET/POST /api/v1/admin/monitoring/reference-queries`, `GET/DELETE /api/v1/admin/monitoring/reference-queries/{id}` | Reference queries (`{"query": "orders table", "expectedPath": "docs/orders.md", "projectId": "shop", "mode": "hybrid"}`; at most 200; audited) |
 | `POST /api/v1/admin/monitoring/reference-queries/evaluate` | `{queries, evaluated, hitAt1Percent, hitAt3Percent, hitAt10Percent, meanReciprocalRank, averageLatencyMs, items: [{id, query, projectId, expectedPath, mode, lastEvaluatedAt, lastRank, lastLatencyMs}]}` |
 | `GET /api/v1/admin/monitoring/models?check=false` | `{profiles: [{profileId, displayName, provider, model, modelKey, dimensions, enabled, isDefault, projects, available, availabilityMessage, chunks, embeddedChunks, pendingChunks, reindexRequired, embeddingsPerSecond, queryAverageMs, queryP95Ms, queries, modelFilesBytes}], inactiveModelVectors, processWorkingSetBytes, embeddingParallelism, embeddingAcceleration, modelsDirectoryBytes, note}` |
 | `GET /api/v1/admin/monitoring/budgets` | `{deploymentMode, items: [{category, name, value, unit, configuredBy, description}], indexingThrottleWaits, processWorkingSetBytes, processCpuPercent, notes}` |
@@ -402,7 +402,7 @@ only say whether they are set; webhook URLs are never returned (only `display`: 
 | `POST /api/v1/admin/notifications/test/email` | body `{to?}` → `NotificationTestResult` `{success, error, deliveryId, detail}` (default recipient: the caller's own address) |
 | `POST /api/v1/admin/notifications/test/telegram` | body `{to?}` (chat id) → `NotificationTestResult` (`getMe` first; without a chat only the bot is checked, `detail` = `@bot`) |
 | `GET/POST /api/v1/admin/notifications/webhooks` | `[WebhookView]` / body `WebhookRequest` `{name, url, format (generic, teams, slack, discord), secretHeaderName, secretHeaderValue, signingKey, eventTypes ([] = all), minSeverity, language, enabled}` → 201 `WebhookView` `{id, name, display, format, secretHeaderName, hasSecretHeader, hasSigningKey, eventTypes, minSeverity, language, enabled, personal, createdAt, lastSuccessAt, lastFailureAt, lastError}`; 400 when the URL is not https (unless allowed), has user info, or resolves to an internal address (unless allowed) |
-| `PUT/DELETE /api/v1/admin/notifications/webhooks/{id}` | `WebhookView` (`url: null` keeps the stored URL) / 204 |
+| `GET/PUT/DELETE /api/v1/admin/notifications/webhooks/{id}` | `WebhookView` / `WebhookView` (`url: null` keeps the stored URL) / 204 |
 | `POST /api/v1/admin/notifications/webhooks/{id}/test` | `NotificationTestResult` |
 | `GET /api/v1/admin/notifications/deliveries?status=&channel=&type=&userId=&limit=100&before=` | `DeliveryPage` `{items [{id, eventId, eventType, severity, channel, userId, userName, target, title, status (pending, sending, retrying, sent, failed, suppressed), attempts, lastError, createdAt, updatedAt, sentAt, nextAttemptAt, culture}], nextBeforeId, statusCounts (24 h)}` |
 | `POST /api/v1/admin/notifications/deliveries/{id}/retry` | `DeliveryView` (failed, suppressed or retrying rows; audited) |

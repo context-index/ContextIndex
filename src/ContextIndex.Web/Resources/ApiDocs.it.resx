@@ -770,4 +770,8 @@ server e ricevono una risposta generica **500**.</value></data>
   <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Invia ora gli intervalli in attesa (registrato). 409 con il codice usage-statistics-disabled o usage-statistics-no-endpoint.</value></data>
   <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Elimina le statistiche d'uso locali (intervalli inviati e non inviati) e avvia una nuova catena (registrato).</value></data>
   <data name="Disabled_75081b59" xml:space="preserve"><value>Disattivato</value></data>
+  <data name="One_project_configuration_folder_00a0a3f2" xml:space="preserve"><value>Una configurazione di progetto (percorsi delle cartelle solo se il chiamante può gestire il progetto); la Location di un progetto creato.</value></data>
+  <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>L'intestazione Location punta a GET /api/v1/monitoring/indexing/runs/{runId}: stato, tempi e avanzamento in tempo reale dell'esecuzione.</value></data>
+  <data name="One_reference_query_with_193de5e0" xml:space="preserve"><value>Una query di riferimento con la sua ultima valutazione; la Location di una query di riferimento creata.</value></data>
+  <data name="One_system_webhook_never_4f4fa432" xml:space="preserve"><value>Un webhook di sistema (mai l'URL o i segreti); la Location di un webhook creato.</value></data>
 </root>
