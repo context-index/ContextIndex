@@ -52,7 +52,7 @@ product texts still name are kept as one-line pointers; the others were removed.
 | `API.md` | [HTTP API](../http-api/index.md) and the reference at `/api/docs` of an instance |
 | `UPGRADING.md`, `DEPLOYMENT.md` | [Installation](../installation/index.md) and [Upgrading](../installation/upgrading.md); the commands in [`migrate`](../cli/migrate.md) and [`backup`](../cli/backup.md) |
 | `CONFIGURATION.md`, `DATABASE.md`, `SECURITY.md`, `OBSERVABILITY.md`, `NOTIFICATIONS.md`, `UPDATES.md`, the administrator parts of `PLUGINS.md` | [Administration](../administration/index.md) |
-| `CHAT.md`, `EMBEDDINGS.md`, the user interface of `GRAPH.md` | [User guide](../user-guide/index.md): [AI chat](../user-guide/ai-chat.md), [Local AI models](user-guide/local-ai-models), [Models and embeddings](../user-guide/models-and-embeddings.md), [Graph explorer](../user-guide/graph-explorer.md) |
+| `CHAT.md`, `EMBEDDINGS.md`, the user interface of `GRAPH.md` | [User guide](../user-guide/index.md): [AI chat](../user-guide/ai-chat.mdx), [Local AI models](user-guide/local-ai-models), [Models and embeddings](../user-guide/models-and-embeddings.mdx), [Graph explorer](../user-guide/graph-explorer.mdx) |
 
 `docs/brand` (logos) and `docs/images/showcase` (the README images) stay where they are.
 

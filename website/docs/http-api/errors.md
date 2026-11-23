@@ -139,12 +139,12 @@ Problems a client should react to in code carry a `code`. This is the complete l
 
 | Code | Status | Title | Where | Meaning and extra members | Solution |
 |---|---|---|---|---|---|
-| `storage-unavailable` | 409 | `Project database unavailable` | `POST /api/v1/manage/projects` | The chosen database (PostgreSQL) cannot provision the new project's database. Nothing was created. `reasons`: why; `fallbackProvider`: `"sqlite"` when SQLite can be used instead. | Fix the PostgreSQL connection ([Database connections](../administration/database-connections.md)), or repeat with `storage=sqlite&fallbackConfirmed=true&fallbackReason=…` to create the project on SQLite (audited). |
-| `project-database-unavailable` | 503 | `Project database unavailable` | Any endpoint that needs a project's database | The project's database cannot be reached now. `projectId`: the project. | Check the database server and the project's database under [Database](../administration/database.md); retry. A federated search does not fail: it reports the project in `failedProjects`. |
+| `storage-unavailable` | 409 | `Project database unavailable` | `POST /api/v1/manage/projects` | The chosen database (PostgreSQL) cannot provision the new project's database. Nothing was created. `reasons`: why; `fallbackProvider`: `"sqlite"` when SQLite can be used instead. | Fix the PostgreSQL connection ([Database connections](../administration/database-connections.mdx)), or repeat with `storage=sqlite&fallbackConfirmed=true&fallbackReason=…` to create the project on SQLite (audited). |
+| `project-database-unavailable` | 503 | `Project database unavailable` | Any endpoint that needs a project's database | The project's database cannot be reached now. `projectId`: the project. | Check the database server and the project's database under [Database](../administration/database.mdx); retry. A federated search does not fail: it reports the project in `failedProjects`. |
 | `create-database-privilege-missing` | 409 | `Database creation privilege missing` | Saving a PostgreSQL connection profile, making PostgreSQL the default for new projects, selecting a PostgreSQL management database | The PostgreSQL role cannot create databases (CREATEDB), which every project database needs. `role`: the role; `fix`: the statement to run, for example `ALTER ROLE "contextindex" CREATEDB;`; `reasons`: the blocking problems. The detail reads <span class="ci-msg">'\{role}' cannot create databases. Each project can get its own PostgreSQL database, so this role needs CREATEDB. Grant it with: ALTER ROLE "\{role}" CREATEDB;</span> after <span class="ci-msg">The PostgreSQL connection was not saved.</span> or <span class="ci-msg">PostgreSQL cannot be the default for new projects.</span> | A database administrator runs the `fix` statement; then repeat. See [pgvector is not available](../troubleshooting/pgvector-not-available) for preparing the server. |
-| `plugin-install-unavailable` | 409 | `Plugin installation not available` | `POST /api/v1/admin/plugins/packages` | <span class="ci-msg">Installing plugins is not available yet. New plugins will be announced on the release page.</span> `releasesUrl`: the release page, unless support links are turned off. | Wait for published plugins ([Plugins](../administration/plugins.md)). |
+| `plugin-install-unavailable` | 409 | `Plugin installation not available` | `POST /api/v1/admin/plugins/packages` | <span class="ci-msg">Installing plugins is not available yet. New plugins will be announced on the release page.</span> `releasesUrl`: the release page, unless support links are turned off. | Wait for published plugins ([Plugins](../administration/plugins.mdx)). |
 | `usage-statistics-disabled` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">Usage statistics are turned off.</span> | Turn usage statistics on first, or do not send. |
-| `usage-statistics-no-endpoint` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">No usage statistics receiver is configured (ContextIndex:UsageStatistics:Endpoint).</span> | Configure the receiver, see [Configuration reference](../administration/configuration-reference.md). |
+| `usage-statistics-no-endpoint` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">No usage statistics receiver is configured (ContextIndex:UsageStatistics:Endpoint).</span> | Configure the receiver, see [Configuration reference](../administration/configuration-reference.mdx). |
 
 ### Error codes in the chat stream {#chat-stream-codes}
 
@@ -164,7 +164,7 @@ normal problem responses (`400`, `404`, `409`). Errors **during** the answer arr
 | `failed` | Any other error (the message is generic; details are in the server log). |
 
 For `model-not-loaded`, `model-no-room` and `model-load-failed` the event also lists `alternatives`: models that can answer now. See
-[AI chat](../user-guide/ai-chat.md).
+[AI chat](../user-guide/ai-chat.mdx).
 
 ## Too large (413) {#too-large}
 
@@ -195,18 +195,18 @@ API, MCP and OAuth callers get this problem body; a rejected sign-in form shows 
 
 | Status | Detail | Cause | Solution |
 |---|---|---|---|
-| 500 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> (title `Unexpected error`) | An unexpected error on the server. Its details are only in the server log. | Retry once. If it repeats, look up the `traceId` in the server log or the [Diagnostics](../administration/diagnostics.md) package and report the problem. |
+| 500 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> (title `Unexpected error`) | An unexpected error on the server. Its details are only in the server log. | Retry once. If it repeats, look up the `traceId` in the server log or the [Diagnostics](../administration/diagnostics.mdx) package and report the problem. |
 | 503 | see `project-database-unavailable` | A project's database cannot be reached | See [Problem codes](#problem-codes). |
 
 ## Errors outside the problem format {#other-errors}
 
 - **`400 Bad Request` for an unknown host name.** In Local mode the server only answers requests addressed to `localhost`, `127.0.0.1`
   or `[::1]` (protection against DNS rebinding). A request to another name (for example the machine name) gets a plain `400`. Configure
-  `AllowedHosts` with the names you use, or use Central mode: see [Deployment modes](../administration/deployment-modes.md).
+  `AllowedHosts` with the names you use, or use Central mode: see [Deployment modes](../administration/deployment-modes.mdx).
 - **The OAuth endpoints** (`/connect/token`, `/connect/authorize`) answer with OAuth error responses (`error`, `error_description`) as
   the OAuth specifications require.
 
 ## Related pages {#related-pages}
 
 - [HTTP API](./index.md), [Authentication](./authentication.md), [Versioning and limits](./versioning.md).
-- [Diagnostics](../administration/diagnostics.md): the diagnostics package for problem reports.
+- [Diagnostics](../administration/diagnostics.mdx): the diagnostics package for problem reports.

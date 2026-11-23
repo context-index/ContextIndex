@@ -140,7 +140,7 @@ its own nor the web app's) and accepts no `--Section:Key=value` overrides. Setti
 `appsettings.json` must be repeated as environment variables for the CLI; otherwise the CLI uses its defaults.
 
 Environment variables use the usual .NET form: `ContextIndex__Database__Provider` is the key `ContextIndex:Database:Provider`. Every
-key of the [configuration reference](../administration/configuration-reference.md) can be set this way. The ones that matter most for
+key of the [configuration reference](../administration/configuration-reference.mdx) can be set this way. The ones that matter most for
 the CLI:
 
 | Variable | Used for |
@@ -236,5 +236,5 @@ Scripts can rely on `0` for success and on any other code for "read the output".
 - [Run ContextIndex from Visual Studio](developer-guide/visual-studio#contextindexcli-and-the-mcp-stdio-server): running the CLI
   from the solution.
 - [Connect a coding agent](../mcp/connect-a-client.md): client configurations for `contextindex mcp`.
-- [Configuration reference](../administration/configuration-reference.md).
+- [Configuration reference](../administration/configuration-reference.mdx).
 - [Upgrading](../installation/upgrading.md) and [Backup and restore](../installation/backup-and-restore.md).

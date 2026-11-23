@@ -72,7 +72,7 @@ The API reference at `/api/docs` prefills the header for state-changing operatio
 ## API keys {#api-keys}
 
 API keys are for scripts, CI jobs and MCP clients that only read. Create and revoke them under <span class="ci-ui">API Access</span> in
-the web interface (see [API access](../user-guide/api-access.md)) or with the API itself.
+the web interface (see [API access](../user-guide/api-access.mdx)) or with the API itself.
 
 ### Format and storage {#key-format}
 
@@ -172,7 +172,7 @@ refresh tokens 14 days (`ContextIndex:OAuth:RefreshTokenLifetimeDays`). A reject
 | Reader | Reads the projects granted to them. |
 
 Grants are made per project or for all projects, to users, roles or groups of the identity provider: see
-[Users and access](../administration/users-and-access.md). Non-administrators see only granted projects (deny by default).
+[Users and access](../administration/users-and-access.mdx). Non-administrators see only granted projects (deny by default).
 
 ## Who may call what {#who-may-call-what}
 
@@ -206,7 +206,7 @@ The problem details and their texts are listed on [Errors](./errors.md#authentic
 ## Related pages {#related-pages}
 
 - [HTTP API](./index.md), [Errors](./errors.md), [Versioning and limits](./versioning.md).
-- [API access](../user-guide/api-access.md): API keys in the web interface.
+- [API access](../user-guide/api-access.mdx): API keys in the web interface.
 - [Remote MCP over HTTP](../mcp/remote-mcp.md): OAuth for MCP clients.
-- [Users and access](../administration/users-and-access.md) and [OAuth clients](../administration/oauth-clients.md).
+- [Users and access](../administration/users-and-access.mdx) and [OAuth clients](../administration/oauth-clients.mdx).
 - [Security hardening](../administration/security-hardening.md).

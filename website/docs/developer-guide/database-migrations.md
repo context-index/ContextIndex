@@ -49,7 +49,7 @@ unavailable (searches list it in `failedProjects`; the database is never modifie
 leaves the previous version intact.
 
 The configuration keys (`ContextIndex:Database:Migrations:AutomaticUpgrade`, `BackupDirectory`, `LockTimeoutSeconds`) are listed in the
-[configuration reference](../administration/configuration-reference.md).
+[configuration reference](../administration/configuration-reference.mdx).
 
 ## Adding a migration to the management schema {#adding-a-migration}
 

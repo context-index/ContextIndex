@@ -145,7 +145,7 @@ knowledge pass `approvedOnly=true` and/or `committedOnly=true`.
 | `get_project_structure` sub-projects and folders | 200 | 1000 | – |
 
 Values above a maximum are lowered to it (no error); values below 1 are raised to 1. The settings are system settings of the
-administrators (see [Settings](../administration/settings.md)).
+administrators (see [Settings](../administration/settings.mdx)).
 
 ## search_knowledge {#search_knowledge}
 
