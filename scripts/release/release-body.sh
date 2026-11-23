@@ -3,7 +3,8 @@
 #
 #   scripts/release/release-body.sh body <notes-file> <image> <image-tag> <digest> <repository> [promoted-from-tag]
 #       Prints the release notes (CHANGELOG section, highlights first), then - for a promotion - which beta's commit it was built
-#       from, then the container image (tag and digest) and how to verify the assets.
+#       from, then the container image (tag and digest) and how to verify the assets and the image
+#       (checksums, the cosign signatures with the exact signing identity, build provenance).
 #   scripts/release/release-body.sh digest <image> < body
 #       Prints the digest of <image> recorded in a release body ("<image>@sha256:<64 hex>"); fails unless there is exactly one.
 #       The promotion verifies the provenance of the beta's image by this digest instead of trusting a tag that could have moved.
@@ -14,6 +15,8 @@ case "${1:-}" in
     NOTES=${2:?notes file}; IMAGE=${3:?image}; IMAGE_TAG=${4:?image tag}; DIGEST=${5:?digest}; REPOSITORY=${6:?repository}
     FROM=${7:-}
     [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || die "invalid digest '$DIGEST'"
+    IDENTITY=$("$(dirname "$0")/sigstore.sh" identity "$REPOSITORY")
+    ISSUER=https://token.actions.githubusercontent.com
     cat "$NOTES"
     echo
     if [ -n "$FROM" ]; then
@@ -30,8 +33,22 @@ case "${1:-}" in
     echo "$IMAGE@$DIGEST"
     echo '```'
     echo
-    echo "Verify: \`sha256sum -c SHA256SUMS\`, \`gh attestation verify <file> --repo $REPOSITORY\`,"
-    echo "\`cosign verify $IMAGE@$DIGEST --certificate-identity-regexp '^https://github.com/$REPOSITORY/' --certificate-oidc-issuer https://token.actions.githubusercontent.com\`."
+    echo "## Verify the download"
+    echo
+    echo "\`SHA256SUMS.txt\` lists the SHA-256 of every file of this release; \`SHA256SUMS.txt.sigstore.json\` is its keyless Sigstore"
+    echo "signature by the Release pipeline of $REPOSITORY, and the image is signed by digest. Step by step for Windows, macOS and"
+    echo "Linux: [Verify a download](https://github.com/$REPOSITORY/blob/v$IMAGE_TAG/docs/VERIFY-DOWNLOAD.md)."
+    echo
+    echo '```bash'
+    echo "sha256sum -c SHA256SUMS.txt --ignore-missing"
+    echo "cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json \\"
+    echo "  --certificate-identity-regexp '$IDENTITY' \\"
+    echo "  --certificate-oidc-issuer $ISSUER"
+    echo "cosign verify $IMAGE@$DIGEST \\"
+    echo "  --certificate-identity-regexp '$IDENTITY' \\"
+    echo "  --certificate-oidc-issuer $ISSUER"
+    echo "gh attestation verify <file> --repo $REPOSITORY"
+    echo '```'
     ;;
   digest)
     IMAGE=${2:?image}
