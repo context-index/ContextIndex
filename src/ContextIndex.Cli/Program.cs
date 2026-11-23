@@ -318,15 +318,22 @@ static async Task<int> InfoAsync(IServiceProvider services)
     var paths = services.GetRequiredService<ContextIndex.Infrastructure.Configuration.DataPaths>();
     using var scope = services.CreateScope();
     var projects = await scope.ServiceProvider.GetRequiredService<ProjectService>().ListAsync(AccessScope.LocalAdministrator("cli"));
+    var build = ContextIndex.Core.Versioning.ProductInfo.Current;
+    var downloads = services.GetRequiredService<ModelDownloadService>();
+    // JSON, the only format of info (--json says so explicitly): the facts of `version` (build time, runtime, plugin API) and of
+    // `models list` as well, every property camelCase, and the version's '+' written as is (the default encoder escaped it).
     Console.WriteLine(JsonSerializer.Serialize(new
     {
-        version = ContextIndex.Core.Versioning.ProductInfo.Current.Version,
-        channel = ContextIndex.Core.Versioning.ProductInfo.Current.Channel,
-        commit = ContextIndex.Core.Versioning.ProductInfo.Current.Commit,
+        version = build.Version, channel = build.Channel, commit = build.Commit,
+        buildTime = build.BuildTimestamp?.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture),
+        buildTimeApproximate = build.BuildTimestampApproximate,
+        runtime = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
+        runtimeIdentifier = ContextIndex.Core.Versioning.ProductInfo.RuntimeIdentifier,
+        pluginApi = ContextIndex.Core.Plugins.PluginSdk.ApiVersion,
         dataDirectory = paths.DataDirectory, database = composition.Provider.ToString(), databaseSource = composition.Source,
         connection = DatabaseBootstrap.Redact(composition.ConnectionString), projects = projects.Count,
-        models = ModelCatalog.Models.Select(m => new { m.Id, installed = services.GetRequiredService<ModelDownloadService>().GetState(m.Id).Installed }),
-    }, new JsonSerializerOptions { WriteIndented = true }));
+        models = ModelCatalog.Models.Select(m => new { id = m.Id, displayName = m.DisplayName, installed = downloads.GetState(m.Id).Installed }),
+    }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
     return 0;
 }
 

@@ -86,7 +86,8 @@ public static class CommandLine
           backup [--output dir] [--management-only]
                                                 Verified backup of the SQLite databases, the key ring and database.json.
           backup verify <dir>                   Check a backup against its manifest (hashes, SQLite integrity).
-          info                                  Show version, data directory, database and model status.
+          info [--json]                         Show version, build, runtime, data directory, database and model status as
+                                                JSON (the only format; --json may be given explicitly).
           version | --version                   Show the version (--version prints only the version number).
 
         Configuration: --data or ContextIndex__DataDirectory; database: ContextIndex__Database__Provider (Sqlite|PostgreSql)
