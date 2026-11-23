@@ -126,10 +126,13 @@ Release notes: [CHANGELOG.md](CHANGELOG.md).
 ContextIndex is free to use and source-available. If it saves you time, you can support its development:
 
 - **GitHub Sponsors:** https://github.com/sponsors/husam-ebish (monthly or one-time)
-- **Buy Me a Coffee:** https://buymeacoffee.com/Husam
-- **Card payment (Stripe):** https://buy.stripe.com/00wbIU2k696t9nB3XM4Vy00
 
-The app's *Support ContextIndex* page shows the same links, with QR codes for phones. Administrators can hide it with `ContextIndex:Support:Enabled=false`.
+| Buy Me a Coffee | Card payment (Stripe) | PayPal |
+| :---: | :---: | :---: |
+| <img src="docs/brand/support/buymeacoffee-qr.svg" width="123" height="123" alt="QR code for Buy Me a Coffee"> | <img src="docs/brand/support/stripe-qr.svg" width="123" height="123" alt="QR code for card payment with Stripe"> | <img src="docs/brand/support/paypal-qr.svg" width="147" height="147" alt="QR code for PayPal"> |
+| [buymeacoffee.com/Husam](https://buymeacoffee.com/Husam) | [Pay by card](https://buy.stripe.com/00wbIU2k696t9nB3XM4Vy00) | Scan with the PayPal app |
+
+The app's *Support ContextIndex* page shows the same channels with their QR codes; administrators can hide it with `ContextIndex:Support:Enabled=false`.
 
 ## Contributing
 

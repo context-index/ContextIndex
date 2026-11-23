@@ -19,6 +19,7 @@ or re-proportion them.
 | `contextindex-lockup-stacked-dark.svg`, `…-light.svg` | Mark above the wordmark (square formats, light backgrounds) |
 | `social-preview.png` | 1280 × 640 social preview / Open Graph image (dark background, horizontal lockup and tagline); upload it under the repository's *Settings → Social preview* |
 | `contextindex-icon-128.png` | 128 px PNG of the app icon: the icon of the NuGet packages (`PackageIcon`) |
+| `support/buymeacoffee-qr.svg`, `support/stripe-qr.svg`, `support/paypal-qr.svg` | QR codes of the donation links in the README's *Support* section: the same encoding as the app's support page (`QrCodes`: error correction M, byte mode, at least version 4), with a white quiet zone of four modules so they scan on dark backgrounds; the PayPal code carries the payload of the bundled `paypal-qr.png`. When a link changes, generate the code again and check it with a QR decoder |
 
 The lockup SVGs contain the wordmark as outlines, so they render the same everywhere without the font.
 
