@@ -4,9 +4,43 @@
     <RootNamespace>ContextIndex.Cli</RootNamespace>
     <AssemblyName>contextindex</AssemblyName>
     <Description>ContextIndex command-line tool: local stdio MCP server, indexing and administration.</Description>
+  </PropertyGroup>
+
+  <!--
+    .NET tool package ContextIndex.Cli, command "contextindex" (docs/DEPLOYMENT.md, "CLI as a .NET tool"). The release archives keep their
+    self-contained cli/ folder; the tool is the same program, framework-dependent: it runs on the .NET 11 and ASP.NET Core 11 runtimes
+    that come with the .NET 11 SDK.
+    RID-specific tool packages: `dotnet pack` writes the platform-neutral pointer package ContextIndex.Cli.<version>.nupkg plus one
+    ContextIndex.Cli.<rid>.<version>.nupkg per platform with only that platform's native libraries (ONNX Runtime, SQLite);
+    `dotnet tool install` takes the package of the current platform. One "any" package would carry the native libraries of every
+    platform ONNX Runtime and SQLite ship for (iOS and Android included, about 230 MB). The RIDs are those of the release archives.
+  -->
+  <PropertyGroup>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>contextindex</ToolCommandName>
+    <PackageId>ContextIndex.Cli</PackageId>
+    <ToolPackageRuntimeIdentifiers>win-x64;linux-x64;linux-arm64;osx-arm64</ToolPackageRuntimeIdentifiers>
+    <!-- Restore needs the RIDs too (the build output without -r stays portable). -->
+    <RuntimeIdentifiers>$(ToolPackageRuntimeIdentifiers)</RuntimeIdentifiers>
+    <!-- The tool packages contain no native apphost: the shim that `dotnet tool install` creates on the user's machine starts the tool
+         with `dotnet contextindex.dll` (runner "dotnet"). A cross-built osx-arm64 apphost would not be signed as Apple Silicon requires.
+         Only `dotnet pack` sets _IsPacking; builds, `dotnet run` and the release archives (publish -r) keep their apphost. -->
+    <UseAppHost Condition="'$(_IsPacking)' == 'true'">false</UseAppHost>
+    <Authors>Husam Ebish</Authors>
+    <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- Brand app icon (docs/brand). -->
+    <PackageIcon>contextindex-icon-128.png</PackageIcon>
+    <PackageTags>contextindex;mcp;cli;knowledge;search</PackageTags>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\docs\brand\contextindex-icon-128.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
