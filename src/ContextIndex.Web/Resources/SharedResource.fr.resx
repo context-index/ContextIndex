@@ -4763,4 +4763,5 @@
   <data name="UnlockUser" xml:space="preserve"><value>Déverrouiller</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>Déverrouiller {0}</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>{0} a été déverrouillé et peut se reconnecter.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>Aucune CLI n'a été trouvée à côté de ce serveur ; les commandes appellent donc contextindex depuis le PATH. Installez la CLI comme outil .NET (les paquets ContextIndex.Cli de la version, voir DEPLOYMENT.md) ou remplacez contextindex par le chemin de cli/contextindex de l'archive de la version.</value></data>
 </root>

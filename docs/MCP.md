@@ -98,9 +98,11 @@ machine add `startup_timeout_sec = 30` to the local entry.
 **Cursor / other clients:** command `contextindex`, args `["mcp"]`, or URL + header as above. Set
 `ContextIndex__DataDirectory` in the server's environment if the index lives in a non-default folder.
 
-**Copy-ready presets.** *Integrations & MCP* (`/developers`) generates these configurations for the running installation: the CLI next
-to the web host (or `contextindex` on the PATH), its data directory and its MCP endpoint, for Claude Code, Codex CLI, any JSON-configured
-client and a source checkout (local), and for Claude Code, Codex CLI, VS Code and Cursor (remote).
+**Copy-ready presets.** *Integrations & MCP* (`/developers`) generates these configurations for the running installation: the CLI
+installed with the web host (next to it, or `cli/contextindex[.exe]` beside `web/` in the release archive; otherwise `contextindex`
+on the PATH, as the .NET tool and the container image provide it, with a note on the page), its data directory and its MCP endpoint,
+for Claude Code, Codex CLI, any JSON-configured client and a source checkout (local), and for Claude Code, Codex CLI, VS Code and Cursor
+(remote).
 
 ## Tools
 

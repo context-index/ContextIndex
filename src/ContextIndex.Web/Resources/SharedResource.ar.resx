@@ -4763,4 +4763,5 @@
   <data name="UnlockUser" xml:space="preserve"><value>إلغاء القفل</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>إلغاء قفل {0}</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>أُلغي قفل {0} ويمكنه تسجيل الدخول من جديد.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>لم يُعثر على CLI بجوار هذا الخادم، لذا تستدعي الأوامر contextindex من PATH. ثبّت CLI كأداة .NET (حزم ContextIndex.Cli الخاصة بالإصدار، راجع DEPLOYMENT.md)، أو استبدل contextindex بمسار cli/contextindex من أرشيف الإصدار.</value></data>
 </root>

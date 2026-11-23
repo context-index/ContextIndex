@@ -4763,4 +4763,5 @@
   <data name="UnlockUser" xml:space="preserve"><value>Ξεκλείδωμα</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>Ξεκλείδωμα του {0}</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>Ο λογαριασμός {0} ξεκλειδώθηκε και μπορεί να συνδεθεί ξανά.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>Δεν βρέθηκε CLI δίπλα σε αυτόν τον διακομιστή, οπότε οι εντολές καλούν το contextindex από το PATH. Εγκαταστήστε το CLI ως εργαλείο .NET (τα πακέτα ContextIndex.Cli της έκδοσης, βλ. DEPLOYMENT.md) ή αντικαταστήστε το contextindex με τη διαδρομή του cli/contextindex από το αρχείο της έκδοσης.</value></data>
 </root>
