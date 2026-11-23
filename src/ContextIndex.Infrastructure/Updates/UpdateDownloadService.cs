@@ -27,7 +27,7 @@ public sealed record DownloadProgress(
 /// anything and never touches the running binaries: installing is a documented manual step (docs/UPGRADING.md).
 /// <list type="bullet">
 /// <item>Only releases from the last update check; the asset must be named <c>contextindex-&lt;version&gt;-&lt;rid&gt;.(zip|tar.gz)</c> for this
-/// process's runtime identifier, and the release must publish <c>SHA256SUMS</c>.</item>
+/// process's runtime identifier, and the release must publish <c>SHA256SUMS.txt</c>.</item>
 /// <item>HTTPS only; redirects are followed manually (at most 5) and every hop must be on <see cref="UpdateOptions.AllowedDownloadHosts"/>;
 /// connections to non-public addresses are refused (<see cref="OutboundHttp"/>).</item>
 /// <item>Size: the announced size must match the release metadata and stay below <see cref="UpdateOptions.MaxDownloadBytes"/>; the stream is
@@ -35,12 +35,14 @@ public sealed record DownloadProgress(
 /// <item>Integrity: SHA-256 computed while streaming must equal the SHA256SUMS entry (and GitHub's asset digest when reported). The file is
 /// written to a temporary name and moved into place only after verification; failures and cancellation delete it.</item>
 /// </list>
-/// Build provenance is not verified in-process (it needs the Sigstore trust root); the page shows the <c>gh attestation verify</c> command.
+/// Build provenance and the Sigstore signature of <c>SHA256SUMS.txt</c> are not verified in-process (they need the Sigstore trust root); the
+/// page shows the <c>gh attestation verify</c> command and docs/VERIFY-DOWNLOAD.md the <c>cosign verify-blob</c> command.
 /// </summary>
 public sealed partial class UpdateDownloadService(IHttpClientFactory httpClientFactory, UpdateService updates, UpdateOptions options, DataPaths paths,
     IServiceScopeFactory scopes, TimeProvider time, ILogger<UpdateDownloadService> logger)
 {
-    public const string ChecksumsAssetName = "SHA256SUMS";
+    /// <summary>The checksum asset of a release (sha256sum format; scripts/release/checksums.sh).</summary>
+    public const string ChecksumsAssetName = "SHA256SUMS.txt";
     private const int MaxRedirects = 5;
     private const int MaxChecksumBytes = 256 * 1024;
     private readonly Lock sync = new();
