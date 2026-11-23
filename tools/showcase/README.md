@@ -72,6 +72,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 | `--docs-steps admin` | The rest of the user guide and the administration pages (`Docs/DocsPartC*.cs`), on a fresh copy (`<work>/data-admin`) of the working installation of `models`, which must have run once in the same work folder. With `--postgres-admin`, temporary roles `docsc_*` give the Database connections page a saved connection; they are dropped afterwards. `CONTEXTINDEX_DOCS_VARIANTS=ar.light,ar.dark,central` limits a run to some variants (the captures of the others are kept). Combine with `--only <prefixes>` to re-render only these images. |
 | `--docs-steps workspace` | The Workspace pages of the user guide (`Docs/DocsWorkspace.cs`), on the working installation of `models` itself (`<work>/data`, which it changes: run it after `admin`). `--only chat/,projects/` captures and composes only those groups. |
 | `--compose-only` | Do not start the app: render the images again from the captures of the last run (`<work>/docs-captures`), for template work. `--only setup/,ai-models/card` limits it to names starting with these. |
+| `--check-markers` | Like `--compose-only`, but writes nothing: checks the numbered badges of every image (rules under "Annotated" below) and lists all failures. |
 | `--postgres-admin <connection string>` | A PostgreSQL superuser connection (pgvector installed). Without it, the PostgreSQL failure screenshots are skipped. |
 | `--chat-models id,id` | Catalog ids of the chat models. Default `granite-3.3-2b-instruct-q4km` (1.5 GB, the default model) and `qwen2.5-0.5b-instruct-q4km` (0.5 GB, pinned to an integrated GPU when there is one). |
 | `--hash-embeddings` | Offline fallback for the embedding model (not semantic). |
@@ -113,15 +114,39 @@ difference). The backdrop is the theme's flat page colour with a faint regular g
 |---|---|---|
 | Page view | `PageAsync`: the window from the top of the page, down to the end of the page or of a given element (`until`) | The page in a browser window (title bar with the address, hairline, soft shadow), 1100 CSS pixels wide. `fade`: the window runs off the bottom and fades out where the page goes on. |
 | Detail view | `DetailAsync`: one element, cropped exactly | On the backdrop with 40 px on every side, at the app's own size. `pad`: the element is part of a larger surface and gets a panel of that surface's colour; `focus`: only the part around the marked regions, the cut edges fade out. |
-| Annotated | `Regions` and the numbered `marks` | Up to five marks: a ring 10 px off the region's text and controls (less only where a neighbour is closer) and a light veil over the rest. Six and more: badges only. Badges overlap their own element's top-start corner (top-right in Arabic), trying its other corners and edges to avoid other badges. Earlier choices are revisited if they block a later badge. The whole badge and outline stay inside the capture. |
+| Annotated | `Regions` and the numbered `marks` | Up to five marks: a ring 10 px off the region's text and controls (less only where a neighbour is closer) and a light veil over the rest. Six and more: badges only. Badges never cover text (below). |
 
 The numbered marks are also written to `src/data/screenshots.json`; the site's `<Screenshot>` component fails the build when a page
 declares other numbers.
 
-After composing each image and before writing its WebP, the generator checks the rendered badges: every centre must be within
-24 CSS pixels (1x) of its element's box, every badge and outline must be inside the capture, and badges including their outlines
-must not overlap. Invalid or impossible placements fail the run with the image name and marker number; there is no image-margin
-fallback. The geometry regression tests run with `node --test tools/showcase/tests/markers.test.mjs` (Node.js 24).
+Where the badges go (`templates/docs/markers.js`; sizes in CSS pixels of the image, 1x):
+
+1. Rows, cards and wide blocks (a marked element wider than 40 % of the capture, or one of several stacked marked elements that
+   start in the same column, such as the rows of a card or a list): a gutter on the side where the rows start (left, right in
+   Arabic), level with each element's first line. All badges of a column share the gutter's x. A column that starts within 48 px of
+   the component's (or page's) edge gets its gutter just outside that edge, in the margin.
+2. Everything else (a button, a label, a chip): right before the element on its first line, with a small gap; where that is not
+   free, above it, then after it, then below it; then a gutter level with its line; then a corner of the element, over its border or
+   empty padding. Badges keep 1 px of air beyond their 2 px outline from every text run and control and never touch another badge
+   or cross another region's ring. Only where no such place exists may a badge cover the empty part of a large control (a card,
+   a list item), never its text.
+3. Never far: a badge's centre is within 28 px of its element's box (rule 2) or in a gutter level with its element's row
+   (rule 1), and nearer to its own element than to the text or controls of any other marked element. There is no fallback to the
+   image edge: a badge without a place, or a marked element that is not in the picture, fails the image.
+
+After composing each image and before writing its WebP, the generator checks the rendered badges against the same rules: inside the
+image, near their element or level with it in the gutter on the reading-start side (so the Arabic images are mirrored), over no
+text and no other badge (outlines included). Text boxes are the capture's `texts`: `Range.getClientRects()` of every non-empty text
+node plus the value or placeholder of every field (captures from before this field: the text-line-high obstacles), and the text of
+the composition itself (the title bar's address). A failure stops the run with the image name and the marker number. The geometry
+tests run with `node --test tools/showcase/tests/markers.test.mjs` (Node.js 24).
+
+To check every image without writing anything (no WebP, no `screenshots.json`): `--check-markers` instead of `--compose-only`. It
+composes all captures of `<work>/docs-captures` (or those of `--only`) and lists every failing image and marker at the end:
+
+```bash
+dotnet run --project tools/showcase -c Release -- --scenario docs --check-markers --work <work>
+```
 
 To review a small sample without changing the site, copy only the desired PNG captures and their `manifest.json` entries into a
 separate `<sample-work>/docs-captures` folder, then run:

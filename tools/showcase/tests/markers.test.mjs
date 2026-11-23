@@ -1,88 +1,112 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MARKER_RADIUS, placeMarkers, validateMarkers } from "../templates/docs/markers.js";
+import { MARKER_RADIUS, MAX_DISTANCE, OUTLINE, distanceToBox, placeMarkers, validateMarkers } from "../templates/docs/markers.js";
 
-const bounds = { l: 0, t: 0, r: 1000, b: 700 };
+// Run with: node --test tools/showcase/tests/markers.test.mjs
 const box = (l, t, r, b) => ({ l, t, r, b });
-const rendered = points => points.map(p => ({ ...p, radius: MARKER_RADIUS }));
+const stage = box(0, 0, 1000, 700);
+const view = box(40, 40, 960, 660);
+const rendered = points => points.map(p => ({ x: p.x, y: p.y, radius: MARKER_RADIUS }));
+const mirror = b => box(1000 - b.r, b.t, 1000 - b.l, b.b);
+const place = (image, input) => placeMarkers({ image, rtl: false, stage, view, ...input });
+const check = (image, input, points) => validateMarkers({ image, rtl: false, stage, texts: [], ...input, markers: rendered(points) });
+const clearOf = (p, texts) => texts.every(o => distanceToBox(p, o) >= MARKER_RADIUS + OUTLINE);
 
-test("prefers the element's top corner and mirrors it in RTL", () => {
-    const region = box(200, 100, 400, 200);
-    assert.deepEqual(placeMarkers("en.light", [region], bounds, false), [{ x: 194.5, y: 94.5 }]);
-    assert.deepEqual(placeMarkers("ar.dark", [region], bounds, true), [{ x: 405.5, y: 94.5 }]);
+// A card: rows that start at its padding, one label and one value line each.
+const rows = [0, 1, 2, 3].map(k => box(58, 60 + 50 * k, 900, 100 + 50 * k));
+const rowTexts = rows.flatMap(r => [box(58, r.t, 160, r.t + 16), box(58, r.t + 20, 420, r.t + 38)]);
+
+test("rows of a card share one gutter outside the card, level with their first lines", () => {
+    const { points, problems } = place("card.en.light", { regions: rows, obstacles: rowTexts, cropWidth: 920 });
+    assert.deepEqual(problems, []);
+    assert.equal(new Set(points.map(p => p.x)).size, 1);
+    assert.ok(points[0].x + MARKER_RADIUS + OUTLINE < view.l, "in the margin outside the card");
+    points.forEach((p, i) => assert.ok(p.y >= rows[i].t && p.y <= rows[i].t + 20, `marker ${i + 1} level with its first line`));
+    assert.deepEqual(check("card.en.light", { regions: rows, texts: rowTexts }, points), []);
 });
 
-test("uses another corner of the same element when markers collide", () => {
-    const regions = [box(200, 100, 400, 200), box(210, 100, 500, 200)];
-    const points = placeMarkers("collision", regions, bounds, false);
-    assert.deepEqual(points, [{ x: 194.5, y: 94.5 }, { x: 505.5, y: 94.5 }]);
-    assert.equal(validateMarkers("collision", regions, rendered(points), bounds), 2);
+test("Arabic mirrors the gutter to the right", () => {
+    const regions = rows.map(mirror), texts = rowTexts.map(mirror);
+    const { points, problems } = placeMarkers({ image: "card.ar.dark", rtl: true, stage, view, regions, obstacles: texts, cropWidth: 920 });
+    assert.deepEqual(problems, []);
+    points.forEach(p => assert.ok(p.x - MARKER_RADIUS - OUTLINE > view.r));
+    assert.deepEqual(validateMarkers({ image: "card.ar.dark", rtl: true, stage, regions, texts, markers: rendered(points) }), []);
+    // The English (left) gutter is not the gutter of an Arabic card.
+    const left = points.map(p => ({ x: 1000 - p.x, y: p.y }));
+    assert.ok(validateMarkers({ image: "card.ar.dark", rtl: true, stage, regions, texts, markers: rendered(left) }).length > 0);
 });
 
-test("revisits an earlier corner to leave room for a tiny later target", () => {
-    const regions = [box(200, 100, 400, 200), box(200, 100, 202, 102)];
-    const points = placeMarkers("backtrack", regions, bounds, false);
-    assert.deepEqual(points, [{ x: 405.5, y: 94.5 }, { x: 194.5, y: 94.5 }]);
+test("a short control gets its marker right before it on its line, never over text", () => {
+    const label = box(300, 300, 380, 316), field = box(300, 320, 500, 356);
+    const regions = [box(300, 300, 500, 356)];
+    const neighbour = box(180, 300, 270, 316);
+    const { points, problems } = place("form.en.dark", { regions, obstacles: [label, field, neighbour], lines: [308] });
+    assert.deepEqual(problems, []);
+    const [p] = points;
+    assert.equal(p.y, 308);
+    assert.ok(p.x < 300 && 300 - p.x <= MAX_DISTANCE);
+    assert.ok(clearOf(p, [label, field, neighbour]));
+    assert.deepEqual(check("form.en.dark", { regions, texts: [label, neighbour] }, points), []);
 });
 
-test("uses the same element's edge when all four corners are occupied", () => {
-    const regions = [box(200, 100, 202, 102), box(398, 100, 400, 102),
-        box(200, 198, 202, 200), box(398, 198, 400, 200), box(200, 100, 400, 200)];
-    const points = placeMarkers("edges", regions, bounds, false);
-    assert.deepEqual(points[4], { x: 300, y: 94.5 });
-    assert.equal(validateMarkers("edges", regions, rendered(points), bounds), 5);
+test("no room before: above it, then after it", () => {
+    const regions = [box(300, 300, 340, 340)];
+    const before = box(250, 300, 296, 340);
+    let { points } = place("bar.en.light", { regions, obstacles: [before] });
+    assert.ok(points[0].y < 300 && Math.abs(points[0].x - 320) < 1, "centred above a narrow control");
+    const over = box(250, 250, 400, 298);
+    ({ points } = place("bar.en.light", { regions, obstacles: [before, over] }));
+    assert.ok(points[0].x > 340 && points[0].y > 300 && points[0].y < 340, "after it on its line");
 });
 
-test("keeps the whole badge inside the crop without detaching it from a clipped element", () => {
-    const regions = [box(-10, -10, 120, 80), box(900, 650, 1100, 800)];
-    const points = placeMarkers("clipped", regions, bounds, false);
-    assert.deepEqual(points[0], { x: 13, y: 13 });
-    assert.equal(validateMarkers("clipped", regions, rendered(points), bounds), 2);
+test("a marker is never nearer to another marked element than to its own", () => {
+    // Two fields 12 px apart: right before the second field's label is over the first field's select box.
+    const first = box(100, 100, 300, 160), second = box(312, 100, 512, 160);
+    const pieces = [[box(100, 100, 160, 116), box(100, 124, 300, 160)], [box(312, 100, 380, 116), box(312, 124, 512, 160)]];
+    const { points, problems } = place("fields.en.dark", { regions: [first, second], pieces, obstacles: pieces.flat(), lines: [108, 108] });
+    assert.deepEqual(problems, []);
+    const p = points[1];
+    assert.ok(distanceToBox(p, second) < Math.min(...pieces[0].map(o => distanceToBox(p, o))));
+    // The old misplacement (marker 4 above "Grant" instead of beside "Access level") fails the check.
+    const grant = box(530, 124, 620, 160);
+    const old = validateMarkers({ image: "permissions.en.dark", rtl: false, stage, texts: [], regions: [second, grant],
+        pieces: [pieces[1], [grant]], markers: rendered([{ x: 530, y: 108 }, { x: 640, y: 142 }]) });
+    assert.match(old.join("\n"), /permissions.en.dark: marker 1: nearer to another marked element/);
 });
 
-test("dense top-bar controls stay attached in English and Arabic", () => {
-    const regions = [[22, 14, 40, 40], [76, 23.9, 154.3, 20.2], [244.3, 14, 391.3, 40],
-        [649.6, 14, 40, 40], [697.6, 14, 40, 40], [745.6, 14, 78.4, 40], [832, 14, 40, 40], [880, 14, 40, 40]]
-        .map(([x, y, w, h]) => box(x, y, x + w, y + h));
-    const crop = box(0, 0, 952, 68);
+test("fails with the image and marker number instead of falling back to the image edge", () => {
+    const tiny = box(10, 10, 20, 20);
+    const walls = [box(0, 0, 1000, 8), box(0, 22, 1000, 700), box(0, 0, 8, 700), box(22, 0, 1000, 700)];
+    const { points, problems } = placeMarkers({ image: "full.en.light", rtl: false, stage, view: stage, regions: [tiny], obstacles: walls });
+    assert.equal(points[0], null);
+    assert.match(problems[0], /^full.en.light: marker 1: no free place/);
+    assert.match(place("off.ar.dark", { regions: [box(1100, 20, 1120, 50)] }).problems[0], /^off.ar.dark: marker 1: its element is not in the picture/);
+});
+
+test("the check names markers far from their element, over text, overlapping or outside the image", () => {
+    const regions = [box(400, 100, 500, 150)];
+    assert.match(check("far.en.light", { regions }, [{ x: 20, y: 300 }]).join(), /far.en.light: marker 1: .*px from its element/);
+    assert.deepEqual(check("near.en.light", { regions }, [{ x: 400 - MAX_DISTANCE, y: 120 }]), []);
+    assert.match(check("text.en.light", { regions, texts: [box(360, 110, 380, 126)] }, [{ x: 390, y: 120 }]).join(), /marker 1: covers text/);
+    const two = [box(100, 100, 200, 200), box(120, 100, 220, 200)];
+    assert.match(check("overlap.ar.light", { regions: two }, [{ x: 100, y: 100 }, { x: 124, y: 100 }]).join(), /overlap.ar.light: marker 2: overlaps marker 1/);
+    assert.match(check("clipped.en.dark", { regions: [box(0, 0, 100, 100)] }, [{ x: 5, y: 30 }]).join(), /marker 1: outside the image/);
+    assert.match(check("missing", { regions }, []).join(), /missing: 0 markers rendered for 1/);
+    assert.deepEqual(check("unmarked", { regions: [] }, []), []);
+});
+
+test("the dense top bar keeps every marker beside its own control, in English and Arabic", () => {
+    const regions = [[22, 14, 40, 40], [76, 23.9, 154.3, 20.2], [244.3, 14, 391.3, 40], [649.6, 14, 40, 40], [697.6, 14, 40, 40],
+        [745.6, 14, 78.4, 40], [832, 14, 40, 40], [880, 14, 40, 40]].map(([x, y, w, h]) => box(52 + x, 52 + y, 52 + x + w, 52 + y + h));
+    const texts = [box(130, 76, 290, 96), box(330, 74, 680, 98)];
+    const barStage = box(0, 0, 1056, 172), barView = box(40, 40, 1016, 132);
     for (const rtl of [false, true]) {
-        const targets = rtl ? regions.map(r => box(952 - r.r, r.t, 952 - r.l, r.b)) : regions;
-        const points = placeMarkers(`topbar.${rtl ? "ar" : "en"}`, targets, crop, rtl);
-        assert.equal(validateMarkers("topbar", targets, rendered(points), crop), 8);
-        assert.equal(points[1].x, rtl ? 952 - 76 + 5.5 : 76 - 5.5);
-        assert.equal(points[2].x, rtl ? 952 - 244.3 + 5.5 : 244.3 - 5.5);
+        const flip = b => rtl ? box(1056 - b.r, b.t, 1056 - b.l, b.b) : b;
+        const input = { image: `topbar.${rtl ? "ar" : "en"}`, rtl, stage: barStage, view: barView, regions: regions.map(flip),
+            obstacles: texts.map(flip), cropWidth: 952 };
+        const { points, problems } = placeMarkers(input);
+        assert.deepEqual(problems, []);
+        points.forEach((p, i) => assert.ok(distanceToBox(p, input.regions[i]) <= MAX_DISTANCE, `marker ${i + 1} beside its control`));
+        assert.deepEqual(validateMarkers({ ...input, texts: input.obstacles, markers: rendered(points) }), []);
     }
-});
-
-test("fails with the image and marker number when no local placement exists", () => {
-    assert.throws(() => placeMarkers("impossible.en.light", [box(100, 100, 102, 102), box(100, 100, 102, 102)], bounds, false),
-        /impossible.en.light: marker 2: no non-overlapping position/);
-    assert.throws(() => placeMarkers("off-crop.ar.dark", [box(1100, 20, 1120, 50)], bounds, true),
-        /off-crop.ar.dark: marker 1: element is outside the crop/);
-});
-
-test("rejects the old image-margin fallback even when markers do not overlap", () => {
-    assert.throws(() => validateMarkers("detached.en.light", [box(400, 100, 500, 150)],
-        rendered([{ x: 20, y: 100 }]), bounds), /detached.en.light: marker 1: centre is 380.0 px/);
-});
-
-test("enforces the 24-pixel distance at 1x", () => {
-    const regions = [box(100, 100, 200, 200)];
-    assert.equal(validateMarkers("limit", regions, rendered([{ x: 76, y: 120 }]), bounds), 1);
-    assert.throws(() => validateMarkers("too-far", regions, rendered([{ x: 75.9, y: 120 }]), bounds), /too-far: marker 1: centre is 24.1 px/);
-});
-
-test("rejects overlapping rendered badges including their outlines", () => {
-    const regions = [box(100, 100, 200, 200), box(120, 100, 220, 200)];
-    assert.throws(() => validateMarkers("overlap.ar.light", regions, rendered([{ x: 100, y: 100 }, { x: 124, y: 100 }]), bounds),
-        /overlap.ar.light: marker 2: overlaps marker 1/);
-});
-
-test("rejects clipped badges, missing markers and invalid rendered geometry", () => {
-    const regions = [box(0, 0, 100, 100)];
-    assert.throws(() => validateMarkers("clipped.en.dark", regions, rendered([{ x: 5, y: 30 }]), bounds), /marker 1: marker is outside the crop/);
-    assert.throws(() => validateMarkers("missing", regions, [], bounds), /missing: marker 1: rendered marker count/);
-    assert.throws(() => validateMarkers("invalid", regions, [{ x: NaN, y: 20, radius: 11 }], bounds), /invalid: marker 1:/);
-    assert.throws(() => validateMarkers("size", regions, [{ x: 15, y: 15, radius: 20 }], bounds), /size: marker 1:/);
-    assert.equal(validateMarkers("unmarked", [], [], bounds), 0);
 });
