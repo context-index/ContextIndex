@@ -72,7 +72,10 @@ This is the default local installation (Windows, Linux, macOS).
 3. **Install the new version next to the old one**: extract the archive into a new folder. Never extract it over the running
    installation.
 4. **Point everything at the new folder**: the scheduled task, systemd unit or launch agent; the `PATH` entry or symbolic link of the
-   CLI; the command in your MCP client configuration.
+   CLI; the command in your MCP client configuration. If you use the CLI as a [.NET tool](../cli/index.md#net-tool), update it to the
+   same version from the new release's packages (downloaded into their own folder):
+   `dotnet tool update -g ContextIndex.Cli --version <new version> --source <folder>`. Tool and web host must have the same version:
+   an older or newer CLI refuses the database.
 5. **Start the new web host.** It backs up, verifies and upgrades the databases, and logs it:
 
    ```text
