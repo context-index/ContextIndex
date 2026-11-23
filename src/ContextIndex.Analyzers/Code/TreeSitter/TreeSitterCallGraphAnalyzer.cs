@@ -42,6 +42,7 @@ public sealed class TreeSitterCallGraphAnalyzer : ICorpusAnalyzer
                 parsed.Add(cached);
                 continue;
             }
+            if (TreeSitterCodeAnalyzer.FallbackCache.TryGetValue(file.Content, out _)) continue; // analyzed structurally in this run
             var fileContext = new AnalysisContext
             {
                 ProjectId = context.ProjectId, SourceName = context.SourceName, SourceKind = context.SourceKind,
