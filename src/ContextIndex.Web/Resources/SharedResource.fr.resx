@@ -87,7 +87,7 @@
   <data name="PlusLinked" xml:space="preserve"><value>+ liés</value></data>
   <data name="PluginExtensionsHint" xml:space="preserve"><value>Les plugins approuvés peuvent ajouter d'autres types de fichiers.</value></data>
   <data name="Period" xml:space="preserve"><value>Période</value></data>
-  <data name="OpenSource" xml:space="preserve"><value>Ouvrir la source</value></data>
+  <data name="OpenSourceFile" xml:space="preserve"><value>Ouvrir le fichier</value></data>
   <data name="OpenImpactAnalysis" xml:space="preserve"><value>Ouvrir l'analyse d'impact</value></data>
   <data name="OpenEntity" xml:space="preserve"><value>Ouvrir l'entité</value></data>
   <data name="OAuthDisabledTitle" xml:space="preserve"><value>OAuth est désactivé</value></data>
@@ -1008,7 +1008,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>Mainteneur</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Gère les projets pour lesquels il dispose d'une attribution de gestion ; lit les projets attribués.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Lecteur</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>Accès en lecture seule aux projets attribués.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>Lit les projets attribués ; ne gère un projet que par une attribution de gestion à l'un de ses groupes du fournisseur d'identité.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Annulation demandée.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} ajoutés · {1} modifiés · {2} supprimés · {3} renommés · {4} inchangés · {5} ignorés</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Exécution {0}</value></data>
@@ -1119,6 +1119,7 @@
   <data name="Trigger_Api" xml:space="preserve"><value>API</value></data>
   <data name="Trigger_Cli" xml:space="preserve"><value>CLI</value></data>
   <data name="Trigger_ConfigurationChange" xml:space="preserve"><value>Modification de la configuration</value></data>
+  <data name="Trigger_StorageMigration" xml:space="preserve"><value>Changement de base de données</value></data>
   <data name="Phase_scanning" xml:space="preserve"><value>Analyse des dossiers</value></data>
   <data name="Phase_indexing" xml:space="preserve"><value>Indexation des fichiers</value></data>
   <data name="Phase_analyzing-corpus" xml:space="preserve"><value>Analyse du code</value></data>
@@ -1151,6 +1152,10 @@
   <data name="Tool_get_impact_diagram" xml:space="preserve"><value>Graphe d'impact ou de dépendances sous forme de diagramme Mermaid.</value></data>
   <data name="Tool_get_project_information" xml:space="preserve"><value>Projets, dossiers sources, statistiques et état de l'indexation.</value></data>
   <data name="Tool_get_indexing_status" xml:space="preserve"><value>Exécutions d'indexation en cours et récentes, avec leurs problèmes.</value></data>
+  <data name="Tool_get_project_structure" xml:space="preserve"><value>Sous-projets et leurs dépendances, points d'entrée, projets de test et arborescence compacte des dossiers.</value></data>
+  <data name="Tool_get_architecture_map" xml:space="preserve"><value>Carte d'architecture : modules, services, points de terminaison et accès aux données, avec les communications entre eux.</value></data>
+  <data name="Tool_get_file_dependencies" xml:space="preserve"><value>Les fichiers dont dépend un fichier, les fichiers qui en dépendent et les objets de base de données qu'il utilise.</value></data>
+  <data name="Tool_get_cross_project_map" xml:space="preserve"><value>Liens et relations résolues entre projets, agrégés par paire de projets.</value></data>
   <data name="OAuthClients" xml:space="preserve"><value>Clients OAuth</value></data>
   <data name="OAuthClientsSubtitle" xml:space="preserve"><value>Applications (clients MCP, agents CLI, extensions d'IDE) autorisées à demander un accès en lecture seule au nom des utilisateurs.</value></data>
   <data name="OAuthDisabledHint" xml:space="preserve"><value>Le serveur d'autorisation OAuth est désactivé (ContextIndex:OAuth:Enabled=false).</value></data>
@@ -1392,6 +1397,10 @@
   <data name="ChannelMcpTools" xml:space="preserve"><value>Appels d'outils MCP</value></data>
   <data name="ChannelMcpEndpoint" xml:space="preserve"><value>Point de terminaison MCP (HTTP)</value></data>
   <data name="ChannelOAuth" xml:space="preserve"><value>Serveur OAuth</value></data>
+  <data name="UsageChannelUi" xml:space="preserve"><value>Interface web</value></data>
+  <data name="UsageChannelMcp" xml:space="preserve"><value>MCP (agents IA)</value></data>
+  <data name="UsageChannelCli" xml:space="preserve"><value>Ligne de commande (CLI)</value></data>
+  <data name="UsageChannelEvaluation" xml:space="preserve"><value>Évaluation de la qualité de recherche</value></data>
   <data name="SeverityCritical" xml:space="preserve"><value>Critique</value></data>
   <data name="Resolved" xml:space="preserve"><value>Résolu</value></data>
   <data name="Monitoring" xml:space="preserve"><value>Supervision</value></data>
@@ -1774,7 +1783,7 @@
   <data name="LatencyByChannel" xml:space="preserve"><value>Latence par canal</value></data>
   <data name="TopZeroResultQueries" xml:space="preserve"><value>Requêtes sans résultat les plus fréquentes</value></data>
   <data name="QueryTextNotRecorded" xml:space="preserve"><value>Le texte des requêtes n'est pas enregistré</value></data>
-  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Activez « Enregistrer le texte des requêtes de recherche » dans les paramètres système pour voir les requêtes sans résultat (conservées uniquement pendant la durée de rétention configurée).</value></data>
+  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Activez « {0} » dans les paramètres système pour voir les requêtes sans résultat (conservées uniquement pendant la durée de rétention configurée).</value></data>
   <data name="ReferenceQueries" xml:space="preserve"><value>Requêtes de référence</value></data>
   <data name="ReferenceQueriesHint" xml:space="preserve"><value>Requêtes associées au document qui doit être trouvé ; évaluées par rapport à l'index en production (rang dans les 10 premiers).</value></data>
   <data name="EvaluateNow" xml:space="preserve"><value>Évaluer maintenant</value></data>
@@ -2650,7 +2659,7 @@
   <data name="AiOpen" xml:space="preserve"><value>Ouvrir</value></data>
   <data name="AiNoGgufFiles" xml:space="preserve"><value>Ce dépôt ne contient aucun fichier GGUF.</value></data>
   <data name="AiLicenseTitle" xml:space="preserve"><value>Examiner la licence</value></data>
-  <data name="AiSpecialTerms" xml:space="preserve"><value>Ce modèle est soumis à des conditions de licence allant au-delà d'une licence open source standard (restrictions d'utilisation). Lisez-les avant d'accepter.</value></data>
+  <data name="AiSpecialTerms" xml:space="preserve"><value>Ce modèle est soumis à des conditions de licence allant au-delà d'une licence permissive standard comme Apache-2.0, MIT ou BSD (restrictions d'utilisation). Lisez-les avant d'accepter.</value></data>
   <data name="AiThirdPartyNote" xml:space="preserve"><value>Modèle hors sélection :la licence et le contenu proviennent des métadonnées du dépôt lui-même. Consultez vous-même la fiche du modèle.</value></data>
   <data name="AiAcceptLicense" xml:space="preserve"><value>J'ai lu la licence ({0}) et je l'accepte pour cette installation.</value></data>
   <data name="AiAcceptAndDownload" xml:space="preserve"><value>Accepter et télécharger</value></data>
@@ -2767,7 +2776,7 @@
   <data name="Svc_ChatHfTokenInvalid" xml:space="preserve"><value>Le jeton Hugging Face a un format inattendu (format attendu hf_...).</value></data>
   <data name="NavSupport" xml:space="preserve"><value>Soutenir ContextIndex</value></data>
   <data name="SupportTitle" xml:space="preserve"><value>Soutenir ContextIndex</value></data>
-  <data name="SupportSubtitle" xml:space="preserve"><value>ContextIndex est gratuit et open source. Les dons et le sponsoring permettent de le maintenir et de préserver son indépendance.</value></data>
+  <data name="SupportSubtitle" xml:space="preserve"><value>ContextIndex est gratuit et son code source est consultable publiquement. Les dons et le sponsoring permettent de le maintenir et de préserver son indépendance.</value></data>
   <data name="SupportWaysTitle" xml:space="preserve"><value>Comment soutenir le projet</value></data>
   <data name="SupportNoLinks" xml:space="preserve"><value>Les liens de don seront bientôt publiés ici. Merci de votre intérêt pour le soutien du projet !</value></data>
   <data name="SupportExternalNote" xml:space="preserve"><value>Les boutons ouvrent le site web du prestataire dans un nouvel onglet. ContextIndex n'envoie rien à ces services.</value></data>
@@ -3384,6 +3393,7 @@
   <data name="ChatUsageUsers" xml:space="preserve"><value>Utilisateurs actifs</value></data>
   <data name="ChatUsageEmpty" xml:space="preserve"><value>Aucune utilisation du chat sur cette période</value></data>
   <data name="ChatUsageEmptyHint" xml:space="preserve"><value>Chaque réponse du chat IA est comptée ici (jetons, durée, évaluations), sans son texte.</value></data>
+  <data name="ChatUsageTruncated" xml:space="preserve"><value>Cette période compte plus de {0} réponses : les chiffres portent sur les {0} premières. Choisissez une période plus courte pour des chiffres complets.</value></data>
   <data name="ChatUsageTokensPerDay" xml:space="preserve"><value>Jetons dans le temps</value></data>
   <data name="ChatUsageQuestionsPerDay" xml:space="preserve"><value>Questions et erreurs dans le temps</value></data>
   <data name="ChatUsageByModel" xml:space="preserve"><value>Par modèle</value></data>
@@ -3664,6 +3674,11 @@
   <data name="AiGpuPlatformSupport" xml:space="preserve"><value>L’accélération GPU (Vulkan) fonctionne sous Windows et Linux sur les ordinateurs x64 avec un pilote graphique récent. Sous macOS, sur les appareils ARM et dans l’image conteneur, les modèles tournent sur le CPU.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>L’accélération GPU n’est pas disponible sur ce système : les modèles tournent sur le CPU. Elle est disponible sous Windows et Linux sur les ordinateurs x64.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>Scannez avec l’application PayPal sur votre téléphone</value></data>
+  <data name="SupportMoreWaysTitle" xml:space="preserve"><value>Autres façons de soutenir</value></data>
+  <data name="SupportBuyMeACoffeeButton" xml:space="preserve"><value>Offrez-moi un café</value></data>
+  <data name="SupportStripeButton" xml:space="preserve"><value>Faire un don par carte</value></data>
+  <data name="SupportGitHubSponsorsButton" xml:space="preserve"><value>Sponsoriser sur GitHub</value></data>
+  <data name="SupportPayPalButton" xml:space="preserve"><value>Faire un don avec PayPal</value></data>
   <data name="AiStateGenerating" xml:space="preserve"><value>Répond</value></data>
   <data name="AiStateLoading" xml:space="preserve"><value>Chargement</value></data>
   <data name="AiStateReady" xml:space="preserve"><value>Chargé</value></data>
@@ -3987,6 +4002,8 @@
   <data name="NtfQuietFrom" xml:space="preserve"><value>De</value></data>
   <data name="NtfQuietUntil" xml:space="preserve"><value>Jusqu'à</value></data>
   <data name="NtfTimeZone" xml:space="preserve"><value>Fuseau horaire</value></data>
+  <data name="NtfTimeZoneInUse" xml:space="preserve"><value>Les heures de silence sont évaluées dans le fuseau {0}.</value></data>
+  <data name="NtfTimeZoneServerDefault" xml:space="preserve"><value>Aucun fuseau horaire enregistré : les heures de silence sont évaluées dans le fuseau du serveur, {0}.</value></data>
   <data name="NtfPersonalItem" xml:space="preserve"><value>Pour vous</value></data>
   <data name="NtfOpenLink" xml:space="preserve"><value>Ouvrir</value></data>
   <data name="NtfRateLimitedWarning" xml:space="preserve"><value>Requêtes limitées en débit (15 min)</value></data>
@@ -4686,14 +4703,14 @@
   <data name="UsageStatsTitle" xml:space="preserve"><value>Statistiques d'utilisation anonymes</value></data>
   <data name="UsageStatsSubtitle" xml:space="preserve"><value>Des comptages anonymes qui aident à améliorer ContextIndex. Vous voyez exactement ce qui est envoyé et pouvez le désactiver à tout moment.</value></data>
   <data name="UsageStatsSetupOption" xml:space="preserve"><value>Partager des statistiques d'utilisation anonymes</value></data>
-  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Recommandé. Vous pouvez le modifier à tout moment dans Administration → Paramètres → Statistiques d'utilisation.</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Recommandé. Vous pouvez le modifier à tout moment dans {0} → {1}.</value></data>
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Utilisées uniquement à des fins statistiques et pour améliorer le produit.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex compte localement par heure et envoie les comptages une fois par jour en un seul rapport.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Ce qui est envoyé</value></data>
   <data name="UsageStatsWhat" xml:space="preserve"><value>Des comptages horaires (recherches par mode, requêtes de l'API HTTP par domaine, appels d'outils MCP, indexations, réponses du chat et jetons générés), les identifiants de catalogue des modèles utilisés et des classes de cette installation : version, système d'exploitation, cœurs de processeur, mémoire, fabricant et classe du GPU, type de base de données, nombre de projets et totaux approximatifs des fichiers indexés.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Ce qui n'est jamais envoyé</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Aucune donnée personnelle, aucun contenu de fichier, aucun nom de projet ou de fichier, aucun chemin, aucune requête de recherche ni aucun prompt, aucun nom d'utilisateur. Les adresses IP ne sont pas conservées : le récepteur en déduit seulement le pays et le continent.</value></data>
-  <data name="UsageStatsHonesty" xml:space="preserve"><value>Les heures enregistrées sont chaînées par hachage et chaque rapport est signé : les modifications des statistiques enregistrées sont détectées. Un client open source ne peut pas être rendu totalement infalsifiable ; la vraie protection, ce sont les contrôles du récepteur.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>Les heures enregistrées sont chaînées par hachage et chaque rapport est signé : les modifications des statistiques enregistrées sont détectées. Un client dont le code source est public ne peut pas être rendu totalement infalsifiable ; la vraie protection, ce sont les contrôles du récepteur.</value></data>
   <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Aperçu du prochain rapport</value></data>
   <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Prochain rapport (aperçu)</value></data>
   <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Voici le JSON réel que le prochain envoi transmet. L'heure en cours est ajoutée une fois terminée.</value></data>

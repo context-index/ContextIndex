@@ -20,7 +20,9 @@ public sealed class ApiReferenceLanguageTests(DevelopmentApiProblemFixture fixtu
         var html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.True(response.StatusCode == HttpStatusCode.OK, html);
         foreach (var setting in new[] { "\"preferredSecurityScheme\":[\"Bearer\"]", "\"telemetry\":false", "\"agent\":{\"disabled\":true}", "\"mcp\":{\"disabled\":true}",
-                     "\"withDefaultFonts\":false", "\"persistAuth\":false" })
+                     "\"withDefaultFonts\":false", "\"persistAuth\":false",
+                     // No developer toolbar ("Deploy .NET", "Generate SDK", "Developer Tools": Scalar's own services).
+                     "\"showDeveloperTools\":\"never\"" })
             Assert.Contains(setting, html, StringComparison.Ordinal);
         Assert.DoesNotContain("src=\"https://", html, StringComparison.Ordinal);
         Assert.DoesNotContain("href=\"https://", html, StringComparison.Ordinal);

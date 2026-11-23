@@ -157,6 +157,12 @@ public sealed class ChatAssistantUiTests : IAsyncDisposable
         Assert.Contains("Alice", One(admin, "[data-testid=chat-usage-by-user]").TextContent, StringComparison.Ordinal);
         var empty = context.Render<ChatUsageView>(p => p.Add(v => v.Report, report with { Totals = new ChatUsageTotals(), ByModel = [], ByDay = [] }));
         Assert.NotNull(One(empty, "[data-testid=chat-usage-empty]"));
+
+        // A period with more answers than the report reads says that the figures are incomplete.
+        Assert.Empty(All(own, "[data-testid=chat-usage-truncated]"));
+        var truncated = context.Render<ChatUsageView>(p => p.Add(v => v.Report, report with { Truncated = true }));
+        Assert.Equal("This period has more than 200,000 answers: the figures cover the first 200,000. Choose a shorter period for complete figures.",
+            One(truncated, "[data-testid=chat-usage-truncated]").TextContent.Trim());
     }
 
     [Fact]

@@ -23,7 +23,7 @@ public sealed record HfRepositoryHit(string Id, long Downloads, long Likes, stri
     public string? BaseModel { get; init; }
     /// <summary>A chat or instruction model (conversational tag, or "instruct"/"chat"/"-it" in the name).</summary>
     public bool Chat { get; init; }
-    /// <summary>The license is a permissive open-source license (Apache-2.0, MIT, BSD, ...).</summary>
+    /// <summary>The license is a standard permissive license (Apache-2.0, MIT, BSD, ...).</summary>
     public bool Permissive => HuggingFaceClient.IsPermissive(License);
 }
 

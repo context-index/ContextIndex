@@ -28,7 +28,7 @@ public sealed record ChatCatalogModel
     public required string Languages { get; init; }
     public required string License { get; init; }
     public required string LicenseUrl { get; init; }
-    /// <summary>The license has terms beyond a standard open-source license (shown prominently in the license dialog).</summary>
+    /// <summary>The license has terms beyond a standard permissive license such as Apache-2.0, MIT or BSD (shown prominently in the license dialog).</summary>
     public bool SpecialLicenseTerms { get; init; }
     public int Layers { get; init; }
     public int KeyValueHeads { get; init; }
