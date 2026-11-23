@@ -200,7 +200,7 @@ public sealed class EvidenceRetriever(SearchService search, IKnowledgeIndexReade
             });
             if (truncated) break;
         }
-        if (truncatedAny) warnings.Add("Some retrieved passages did not fit into the context budget and were shortened or left out.");
+        if (truncatedAny) warnings.Add("Some retrieved passages did not fit into the evidence budget and were shortened or left out.");
         return selected;
     }
 

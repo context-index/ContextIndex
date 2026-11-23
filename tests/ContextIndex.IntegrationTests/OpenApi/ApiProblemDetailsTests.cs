@@ -84,6 +84,9 @@ public abstract class ApiProblemDetailsTests<TFixture>(TFixture fixture) where T
         var problem = json.RootElement.Clone();
         Assert.Equal((int)status, problem.GetProperty("status").GetInt32());
         Assert.False(string.IsNullOrWhiteSpace(problem.GetProperty("title").GetString()));
+        // Every problem is complete: a type and a human-readable detail (docs/API.md, "Errors").
+        Assert.True(problem.TryGetProperty("type", out var type) && !string.IsNullOrWhiteSpace(type.GetString()), body);
+        Assert.True(problem.TryGetProperty("detail", out var detail) && !string.IsNullOrWhiteSpace(detail.GetString()), body);
         Assert.True(problem.TryGetProperty("traceId", out _), body);
         return problem;
     }
@@ -169,6 +172,56 @@ public abstract class ApiProblemDetailsTests<TFixture>(TFixture fixture) where T
         Assert.Contains("browser session", problem.GetProperty("detail").GetString(), StringComparison.Ordinal);
         problem = await ProblemAsync(await KeyClient().GetAsync("/api/v1/no-such-endpoint", TestContext.Current.CancellationToken), HttpStatusCode.NotFound);
         Assert.Contains("No API endpoint matches GET /api/v1/no-such-endpoint", problem.GetProperty("detail").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Service_validation_problems_name_the_first_error_in_the_detail()
+    {
+        var problem = await ProblemAsync(await fixture.Session.PostAsJsonAsync("/api/v1/manage/projects", new { id = "Not a valid id!", name = "x" },
+            TestContext.Current.CancellationToken), HttpStatusCode.BadRequest);
+        Assert.Equal("Validation failed", problem.GetProperty("title").GetString());
+        Assert.StartsWith("Id: ", problem.GetProperty("detail").GetString(), StringComparison.Ordinal);
+        Assert.True(problem.GetProperty("errors").TryGetProperty("Id", out _), problem.GetRawText());
+    }
+
+    [Fact]
+    public async Task Problems_without_a_detail_of_their_own_are_completed()
+    {
+        // A conflict an endpoint answers with status only, and a status the framework knows no type for.
+        var completed = new Microsoft.AspNetCore.Mvc.ProblemDetails { Status = 429 };
+        Api.ApiProblems.Complete(completed, 429);
+        Assert.Equal(Api.ApiProblems.TooManyRequestsType, completed.Type);
+        Assert.Equal("Too Many Requests", completed.Title);
+        Assert.Equal("Too many requests. Wait before retrying.", completed.Detail);
+        var validation = new Microsoft.AspNetCore.Http.HttpValidationProblemDetails(new Dictionary<string, string[]> { ["name"] = ["Required."] }) { Status = 400 };
+        Api.ApiProblems.Complete(validation, 400);
+        Assert.Equal("name: Required.", validation.Detail);
+        Assert.Equal("about:blank", validation.Type);
+        var unknown = new Microsoft.AspNetCore.Mvc.ProblemDetails();
+        Api.ApiProblems.Complete(unknown, 418);
+        Assert.Equal(418, unknown.Status);
+        Assert.False(string.IsNullOrWhiteSpace(unknown.Detail));
+        // Through the host: the framework's own 405 of an API route.
+        var problem = await ProblemAsync(await KeyClient().DeleteAsync("/api/v1/search?q=x", TestContext.Current.CancellationToken), HttpStatusCode.MethodNotAllowed);
+        Assert.Contains("DELETE is not supported", problem.GetProperty("detail").GetString(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("cix_notavalidkeynotavalidkeynotavalid")]
+    public async Task Every_401_carries_a_www_authenticate_challenge(string? key)
+    {
+        var client = fixture.CreateClient();
+        foreach (var url in new[] { "/api/v1/search?q=orders", "/api/v1/projects", "/openapi/v1.json" })
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            if (key is not null) request.Headers.Add("X-Api-Key", key);
+            using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+            var challenge = Assert.Single(response.Headers.WwwAuthenticate);
+            Assert.Equal("Bearer", challenge.Scheme);
+            Assert.Contains("realm=\"ContextIndex\"", challenge.Parameter, StringComparison.Ordinal);
+        }
     }
 
     [Fact]

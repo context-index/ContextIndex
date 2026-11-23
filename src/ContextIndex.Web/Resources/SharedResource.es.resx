@@ -2731,7 +2731,7 @@
   <data name="AiOfflineStep3" xml:space="preserve"><value>3. Elija Verificar para calcular el SHA-256; un archivo del catálogo que coincida se convierte en una instalación verificada.</value></data>
   <data name="Svc_ChatTemperatureRange" xml:space="preserve"><value>La temperatura debe estar entre 0 y 2.</value></data>
   <data name="Svc_ChatRange" xml:space="preserve"><value>El valor debe estar entre {0} y {1}.</value></data>
-  <data name="Svc_ChatBudgetExceedsContext" xml:space="preserve"><value>El presupuesto de contexto más la longitud máxima de la respuesta (y 512 tokens para instrucciones) debe caber en la longitud de contexto.</value></data>
+  <data name="Svc_ChatBudgetExceedsContext" xml:space="preserve"><value>El presupuesto de evidencias más la longitud máxima de la respuesta (y 512 tokens para instrucciones) debe caber en la longitud de contexto.</value></data>
   <data name="Svc_ChatModelRefInvalid" xml:space="preserve"><value>Referencia de modelo no válida (se espera provider:name, p. ej., local:qwen3-4b-q4km).</value></data>
   <data name="Svc_ChatEndpointInvalid" xml:space="preserve"><value>El endpoint debe ser una URL http(s) absoluta sin credenciales, consulta ni fragmento.</value></data>
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Solo se permiten endpoints en este equipo (loopback). Primero permita los endpoints remotos con un consentimiento explícito.</value></data>

@@ -9,7 +9,7 @@ public sealed record ChatGenerationOptions
     public double? Temperature { get; init; }
     /// <summary>Upper limit of the answer length in tokens.</summary>
     public int? MaxOutputTokens { get; init; }
-    /// <summary>Tokens of retrieved evidence that may be put into the prompt.</summary>
+    /// <summary>The evidence budget (UI: <i>Evidence budget</i>): tokens of retrieved evidence that may be put into the prompt.</summary>
     public int? ContextBudgetTokens { get; init; }
     /// <summary>Evidence passages retrieved per question.</summary>
     public int? MaxEvidence { get; init; }
@@ -31,7 +31,7 @@ public sealed record ChatEvidence
     public string? HeadingPath { get; init; }
     public int StartLine { get; init; }
     public int EndLine { get; init; }
-    /// <summary>The text given to the model (after secret redaction, possibly shortened to the context budget).</summary>
+    /// <summary>The text given to the model (after secret redaction, possibly shortened to the evidence budget).</summary>
     public required string Text { get; init; }
     /// <summary>keyword | semantic | hybrid | relationship (expanded from a related entity).</summary>
     public required string MatchedBy { get; init; }

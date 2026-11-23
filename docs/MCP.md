@@ -9,6 +9,10 @@ ContextIndex exposes the same read-only tools over two transports:
 
 No tool can modify sources, documentation, Git history or configuration. Results are limited to the projects the caller can read.
 
+The Streamable HTTP endpoint is stateless: every JSON-RPC message is a `POST`, the server issues no `Mcp-Session-Id` and opens no
+server-initiated stream. `GET /mcp` and `DELETE /mcp` (session termination) are therefore answered with `405 Method Not Allowed`,
+`Allow: POST` and a problem body, as the MCP specification provides for servers without such a stream or session termination.
+
 ## OAuth for remote MCP clients
 
 ContextIndex embeds an OAuth 2.1 authorization server (OpenIddict) following the MCP authorization specification, so MCP clients
@@ -20,7 +24,8 @@ can sign users in interactively instead of handling API keys:
    `https://<host>/mcp`, the authorization server `https://<host>/` and the scope `contextindex.read`.
 3. The client reads the authorization server metadata (`/.well-known/oauth-authorization-server` or
    `/.well-known/openid-configuration`) and starts the **authorization code flow with PKCE (S256 only)** at `/connect/authorize`,
-   passing `resource=https://<host>/mcp` (RFC 8707).
+   passing `resource=https://<host>/mcp` (RFC 8707). Every client is public, so the metadata lists `none` as the only
+   `token_endpoint_auth_methods_supported` and `revocation_endpoint_auth_methods_supported`.
 4. The user signs in to ContextIndex (local account or company SSO) and approves the **consent page** (client name, requested
    scopes, read-only notice). The decision is remembered per user and client until revoked.
 5. The client redeems the code at `/connect/token` and receives an access token (1 h) and, with `offline_access`, a rotating

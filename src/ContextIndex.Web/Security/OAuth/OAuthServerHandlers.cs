@@ -26,6 +26,24 @@ public sealed class RevocationAuditHandler(IAuditLog audit) : IOpenIddictServerH
     }
 }
 
+/// <summary>
+/// Every client of the embedded server is public (PKCE, no client secret: administrators' clients and dynamically registered ones),
+/// so the token and revocation endpoints authenticate clients with <c>none</c> (RFC 8414). OpenIddict lists only its secret-based
+/// methods, which no ContextIndex client can use: MCP clients that pick a method from the metadata found no usable one.
+/// </summary>
+public sealed class PublicClientMetadataHandler : IOpenIddictServerHandler<OpenIddictServerEvents.ApplyConfigurationResponseContext>
+{
+    public const string None = "none";
+
+    public ValueTask HandleAsync(OpenIddictServerEvents.ApplyConfigurationResponseContext context)
+    {
+        if (context.Response is not { } response) return ValueTask.CompletedTask;
+        foreach (var name in new[] { Metadata.TokenEndpointAuthMethodsSupported, Metadata.RevocationEndpointAuthMethodsSupported })
+            if (response.HasParameter(name)) response.SetParameter(name, new OpenIddictParameter(System.Collections.Immutable.ImmutableArray.Create<string?>(None)));
+        return ValueTask.CompletedTask;
+    }
+}
+
 /// <summary>Advertises the RFC 7591 registration endpoint in the discovery documents when dynamic registration is enabled.</summary>
 public sealed class RegistrationEndpointMetadataHandler(ContextIndexOptions options) : IOpenIddictServerHandler<OpenIddictServerEvents.HandleConfigurationRequestContext>
 {

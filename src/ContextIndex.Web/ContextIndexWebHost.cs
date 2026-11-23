@@ -236,7 +236,9 @@ public static class ContextIndexWebHost
         });
         // HTTP API errors are RFC 7807 problem details in every environment (ApiProblems): binding failures throw, so the API
         // exception handler can name the offending field instead of answering an empty 400 (or, in Development, the developer page).
-        builder.Services.AddProblemDetails();
+        // Every problem response gets type, title, status and detail (ApiProblems.Complete), also those of the framework.
+        builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = context =>
+            ApiProblems.Complete(context.ProblemDetails, context.HttpContext.Response.StatusCode));
         builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
         builder.Services.AddHealthChecks().AddDbContextCheck<ContextIndexDbContext>("database");
         if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
@@ -370,7 +372,10 @@ public static class ContextIndexWebHost
         });
         app.UseRequestLocalization(o =>
         {
-            // docs/LOCALIZATION.md: the culture cookie (/culture/set) selects one of the UI languages; English is the default.
+            // docs/LOCALIZATION.md: the culture cookie (/culture/set) selects one of the UI languages; English is the default. Only
+            // the cookie: the framework's default providers also took ?culture= / ?ui-culture= and Accept-Language, so a browser's
+            // language changed the UI (and the API's English service texts in it) without the user ever choosing one.
+            o.RequestCultureProviders = [new CookieRequestCultureProvider()];
             o.DefaultRequestCulture = new RequestCulture(UiLanguages.DefaultCode);
             o.SupportedCultures = UiLanguages.FormattingCultures();
             o.SupportedUICultures = UiLanguages.UiCultures();
@@ -412,15 +417,11 @@ public static class ContextIndexWebHost
         if (options.RemoteMcp.Enabled)
         {
             app.MapMcp("/mcp").RequireAuthorization(Policies.KnowledgeRead).RequireRateLimiting("api");
-            // Stateless Streamable HTTP offers no server-initiated SSE stream. The MCP specification requires 405 for GET in
-            // that case; without this endpoint the request fell through to the UI router (404), which clients interpret
-            // as an expired session (MCP Inspector 2.x then reported no tools).
-            app.MapGet("/mcp", (HttpContext context) =>
-                {
-                    context.Response.Headers.Allow = "POST, DELETE";
-                    return Results.StatusCode(StatusCodes.Status405MethodNotAllowed);
-                })
-                .AllowAnonymous().ExcludeFromDescription();
+            // Stateless Streamable HTTP has no sessions (no Mcp-Session-Id) and offers no server-initiated SSE stream. The MCP
+            // specification requires 405 for GET in that case (without this endpoint the request fell through to the UI router:
+            // 404, which clients interpret as an expired session - MCP Inspector 2.x then reported no tools), and allows 405 for
+            // DELETE: the server does not let clients terminate sessions, because there are none. Only POST is allowed.
+            app.MapMethods("/mcp", [HttpMethods.Get, HttpMethods.Delete], McpMethodNotAllowed).AllowAnonymous().ExcludeFromDescription();
         }
         app.MapAccountEndpoints();
         if (options.OAuth.Enabled) app.MapOAuthEndpoints();
@@ -449,6 +450,16 @@ public static class ContextIndexWebHost
         o.PersistentAuthentication = false;
     }
 
+    /// <summary>GET and DELETE on the stateless MCP endpoint: 405 with <c>Allow: POST</c> and a problem that says why.</summary>
+    internal static IResult McpMethodNotAllowed(HttpContext context)
+    {
+        context.Response.Headers.Allow = HttpMethods.Post;
+        return Results.Problem(
+            $"{context.Request.Method} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is " +
+            "no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.",
+            statusCode: StatusCodes.Status405MethodNotAllowed, title: "Method not allowed");
+    }
+
     private static Task ApiAwareRedirect(Microsoft.AspNetCore.Authentication.RedirectContext<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> context, int status)
     {
         var path = context.Request.Path;
@@ -456,7 +467,7 @@ public static class ContextIndexWebHost
         {
             context.Response.StatusCode = status;
             if (status == StatusCodes.Status401Unauthorized)
-                context.Response.Headers.WWWAuthenticate = "Bearer realm=\"ContextIndex\", error=\"invalid_token\", error_description=\"Use an API key (X-Api-Key or Authorization: Bearer cix_...)\"";
+                context.Response.Headers.WWWAuthenticate = ApiKeyAuthentication.MissingCredentialsChallenge;
             return Task.CompletedTask;
         }
         context.Response.Redirect(context.RedirectUri);
