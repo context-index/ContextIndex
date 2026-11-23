@@ -37,7 +37,8 @@ CacheDirectory=contextindex
 Environment=XDG_CACHE_HOME=/var/cache/contextindex
 Restart=on-failure
 RestartSec=5
-# Indexing runs stop gracefully (marked "Interrupted", resumed on the next start) within the host's 30-second shutdown timeout.
+# Graceful stop: running indexing runs end as "Interrupted" (queued runs continue after the next start) within the host's 30-second
+# shutdown timeout.
 TimeoutStopSec=45
 
 # Hardening
@@ -61,7 +62,7 @@ LockPersonality=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
 # Deliberately not set:
 #   PrivateDevices=yes, ProtectClock=yes, DevicePolicy=closed/strict: they restrict device access and hide the GPU (/dev/dri,
-#     /dev/nvidia*) from the AI chat's Vulkan backend (ProtectClock implies DeviceAllow=char-rtc r, which closes the device list).
+#     /dev/nvidia*) from the AI chat's Vulkan backend (older systemd versions implement ProtectClock= with a device allow-list).
 #   MemoryDenyWriteExecute=yes: the .NET JIT compiler needs memory that is writable and executable.
 #
 # GPU access (AI chat with Vulkan): the service user needs the groups that own the render nodes, usually "render" (and "video"):

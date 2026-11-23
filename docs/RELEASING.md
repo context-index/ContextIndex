@@ -413,7 +413,7 @@ unpinned or different action, second job, other file) fails. Updating the action
 
 | Asset | Contents |
 |---|---|
-| `contextindex-<version>-<rid>.zip` / `.tar.gz` | `web/` (web host), `cli/` (CLI + stdio MCP), `LICENSE`, `THIRD-PARTY-NOTICES.md`, `README.md`, `CHANGELOG.md`, `VERSION` |
+| `contextindex-<version>-<rid>.zip` / `.tar.gz` | `web/` (web host), `cli/` (CLI + stdio MCP), `contrib/` (service sample: `systemd/contextindex.service` on Linux, `launchd/local.contextindex.plist` on macOS; [DEPLOYMENT.md](DEPLOYMENT.md#running-as-a-service)), `LICENSE`, `THIRD-PARTY-NOTICES.md`, `README.md`, `CHANGELOG.md`, `VERSION` |
 | `ContextIndex.Plugins.Sdk.<version>.nupkg` | plugin SDK package (install from the file or a private feed; not on nuget.org) |
 | `ContextIndex.Cli.<version>.nupkg` + `ContextIndex.Cli.<rid>.<version>.nupkg` | the CLI as a .NET tool (command `contextindex`): a pointer package plus one framework-dependent package per RID (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`) with only that platform's native libraries; `dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>` ([DEPLOYMENT.md](DEPLOYMENT.md#cli-as-a-net-tool)); not on nuget.org |
 | `*.spdx.json` | SPDX 2.3 SBOM of each archive/package |
