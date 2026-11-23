@@ -208,7 +208,7 @@
 
     private SourcePathViolation? liveViolation;
     private string? checkedLocation;
-    private CancellationTokenSource? pendingCheck;
+    private readonly LatestCheck checks = new();
     private bool checking;
 
     private bool LiveValidation => ValidateLocation is not null && !ReadOnly && !LocationReadOnly;
@@ -303,26 +303,26 @@
     private async Task LocationEditedAsync()
     {
         if (!LiveValidation) return;
-        pendingCheck?.Cancel();
-        var cancellation = pendingCheck = new CancellationTokenSource();
+        using var check = checks.Begin();
+        if (check is null) return; // the editor has left
         checking = true;
         try
         {
-            await Task.Delay(ValidationDelay, cancellation.Token);
+            await Task.Delay(ValidationDelay, check.Token);
         }
         catch (OperationCanceledException)
         {
             return;
         }
-        await CheckAsync(cancellation.Token);
+        await CheckAsync(check.Token);
     }
 
     private async Task CheckNowAsync()
     {
         if (!LiveValidation) return;
-        pendingCheck?.Cancel();
-        var cancellation = pendingCheck = new CancellationTokenSource();
-        await CheckAsync(cancellation.Token);
+        using var check = checks.Begin();
+        if (check is null) return;
+        await CheckAsync(check.Token);
     }
 
     private async Task CheckAsync(CancellationToken cancellationToken)
@@ -359,8 +359,8 @@
 
     public void Dispose()
     {
-        pendingCheck?.Cancel();
-        pendingCheck?.Dispose();
+        // Cancel only: a check in flight disposes its own token source when it ends.
+        checks.Dispose();
     }
 
     private string? Get(string key) => Errors.TryGetValue(key, out var message) ? message : null;

@@ -30,7 +30,7 @@
 </div>
 
 @code {
-    private CancellationTokenSource? pending;
+    private readonly LatestCheck checks = new();
     private SourcePathViolation? violation;
     private string? checkedPath;
     private bool checking;
@@ -97,18 +97,18 @@
         Folder.Path = value ?? "";
         if (!nameEdited) Folder.Name = SuggestName(Folder.Path);
         await Changed.InvokeAsync();
-        pending?.Cancel();
-        var cancellation = pending = new CancellationTokenSource();
+        using var check = checks.Begin();
+        if (check is null) return; // the row has left (the wizard was closed)
         checking = true;
         try
         {
-            await Task.Delay(FolderEditor.ValidationDelay, cancellation.Token);
+            await Task.Delay(FolderEditor.ValidationDelay, check.Token);
         }
         catch (OperationCanceledException)
         {
             return;
         }
-        await CheckAsync(cancellation.Token);
+        await CheckAsync(check.Token);
     }
 
     /// <summary>Checks a typed path now unless it has been checked already (the page awaits this before continuing).</summary>
@@ -117,9 +117,9 @@
 
     private async Task CheckNowAsync()
     {
-        pending?.Cancel();
-        var cancellation = pending = new CancellationTokenSource();
-        await CheckAsync(cancellation.Token);
+        using var check = checks.Begin();
+        if (check is null) return;
+        await CheckAsync(check.Token);
     }
 
     private async Task CheckAsync(CancellationToken cancellationToken)
@@ -158,9 +158,9 @@
         return candidate;
     }
 
-    public void Dispose()
-    {
-        pending?.Cancel();
-        pending?.Dispose();
-    }
+    /// <summary>
+    /// Cancels a running path check. Its token source is disposed by the check itself when it ends, not here: the wizard can be left
+    /// while a check is in flight ("Checking..."), and that check still observes the token.
+    /// </summary>
+    public void Dispose() => checks.Dispose();
 }
