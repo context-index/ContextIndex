@@ -7,7 +7,7 @@
 
 <p align="center"><em>Project knowledge, ready for your AI agents.</em></p>
 
-**ContextIndex is an open-source, offline-first knowledge and context engine for software developers and AI coding agents.**
+**ContextIndex is a source-available, offline-first knowledge and context engine for software developers and AI coding agents.**
 It indexes documentation (Markdown, text, HTML/SVG diagrams, Mermaid), source code (C#, SQL and Dart/Flutter semantically;
 TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP, Ruby, Swift, C/C++, shell, PowerShell and more structurally) and
 configuration (YAML, JSON, TOML, INI, Dockerfiles, Makefiles) from any number
@@ -155,7 +155,7 @@ The same link, with a QR code for your phone, is on the *Support ContextIndex* p
 ## Contributing
 
 We welcome contributions under our [Contributing Guidelines](CONTRIBUTING.md). ContextIndex Core uses the
-[CISAL source-available license](LICENSE.md), not an OSI-approved open-source license. Before externally authored code or
+[CISAL source-available license](LICENSE.md), not an OSI-approved license. Before externally authored code or
 documentation may be incorporated into the official project, the relevant rights holder(s) must accept the reviewed
 [Contributor Copyright Assignment Agreement](CONTRIBUTOR_ASSIGNMENT.md) through the project's separately recorded electronic
 acceptance workflow. Merely opening a Pull Request or merging it does not by itself transfer copyright.
@@ -166,7 +166,7 @@ acceptance workflow. Merely opening a Pull Request or merging it does not by its
 ## License
 
 Source-available under the **ContextIndex Source Available License (CISAL) 1.0**: see [LICENSE.md](LICENSE.md). It is **not** an
-OSI-approved open-source license. In short: personal, educational, research, nonprofit and internal business use are allowed;
+OSI-approved license. In short: personal, educational, research, nonprofit and internal business use are allowed;
 selling ContextIndex, paid hosting and developing plugins require a separate written permission. Third-party components keep their own
 licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
