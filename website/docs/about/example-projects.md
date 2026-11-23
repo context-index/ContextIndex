@@ -1,9 +1,9 @@
 ---
 title: Example projects
-description: The open-source projects that appear in the screenshots of this documentation, with their licenses and links.
+description: The public projects that appear in the screenshots of this documentation, with their licenses and links.
 ---
 
-The screenshots of this documentation show ContextIndex working on real code. For this, six open-source projects are indexed as
+The screenshots of this documentation show ContextIndex working on real code. For this, six public projects are indexed as
 they are published, at a fixed version. They are **examples only**: ContextIndex is not affiliated with, endorsed by or sponsored by
 these projects or their authors. Their names and code belong to their respective owners.
 
