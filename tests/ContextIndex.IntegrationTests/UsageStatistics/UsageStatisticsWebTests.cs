@@ -117,7 +117,7 @@ public sealed class UsageStatisticsWebTests(UsageStatisticsWebTests.Fixture fixt
         var preview = await admin.GetAsync("/api/v1/admin/usage-statistics/preview", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
         Assert.Equal("application/json", preview.Content.Headers.ContentType?.MediaType);
-        Assert.Equal(1, (await preview.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("schema").GetInt32());
+        Assert.Equal(2, (await preview.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("schema").GetInt32());
 
         var before = fixture.Receiver.Reports;
         var send = await admin.PostAsync("/api/v1/admin/usage-statistics/send", null, TestContext.Current.CancellationToken);
@@ -145,10 +145,63 @@ public sealed class UsageStatisticsWebTests(UsageStatisticsWebTests.Fixture fixt
         Assert.Contains("usage-statistics.deleted", actions);
     }
 
+    [Fact]
+    public async Task The_feature_usage_switch_is_an_audited_api_and_api_calls_and_searches_are_counted()
+    {
+        var service = fixture.Services.GetRequiredService<UsageStatisticsService>();
+        service.Clock = new ManualTimeProvider(DateTimeOffset.UtcNow);
+        await service.SetEnabledAsync(true, "test", null, TestContext.Current.CancellationToken);
+        using var admin = await fixture.LoginAsync("admin", WebTestFactory.AdminPassword);
+        var off = await admin.PutAsJsonAsync("/api/v1/admin/usage-statistics/feature-usage", new { enabled = false }, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, off.StatusCode);
+        Assert.False((await off.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("featureUsage").GetBoolean());
+        var counters = fixture.Services.GetRequiredService<ContextIndex.Core.Usage.FeatureUsageCounters>();
+        Assert.False(counters.Enabled);
+        using var noCsrf = await fixture.LoginAsync("admin", WebTestFactory.AdminPassword);
+        noCsrf.DefaultRequestHeaders.Remove("X-Requested-With");
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await noCsrf.PutAsJsonAsync("/api/v1/admin/usage-statistics/feature-usage", new { enabled = true }, TestContext.Current.CancellationToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,
+            (await admin.PutAsJsonAsync("/api/v1/admin/usage-statistics/feature-usage", new { enabled = true }, TestContext.Current.CancellationToken)).StatusCode);
+        Assert.True(counters.Enabled);
+
+        var key = fixture.CreateKeyClient(fixture.AdminKey);
+        Assert.Equal(HttpStatusCode.OK, (await key.GetAsync("/api/v1/search?q=" + Uri.EscapeDataString(SentinelQuery) + "&mode=keyword&project=" + SentinelProject,
+            TestContext.Current.CancellationToken)).StatusCode);
+        var snapshot = counters.Snapshot();
+        Assert.True(snapshot.GetValueOrDefault("api:search") >= 1, string.Join(", ", snapshot.Keys));
+        Assert.True(snapshot.GetValueOrDefault("feature:search.keyword") >= 1, string.Join(", ", snapshot.Keys));
+        var json = await service.PreviewJsonAsync(TestContext.Current.CancellationToken);
+        Assert.Contains("\"api:search\"", json, StringComparison.Ordinal);
+        foreach (var sentinel in new[] { SentinelProject, SentinelFile, SentinelQuery, "sentinel", "payroll" })
+            Assert.DoesNotContain(sentinel, json, StringComparison.OrdinalIgnoreCase);
+
+        using var scope = fixture.Services.CreateScope();
+        var audit = await scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>().AuditEvents.AsNoTracking()
+            .Where(a => a.Action.StartsWith("usage-statistics.feature-usage-")).OrderBy(a => a.Id).ToListAsync(TestContext.Current.CancellationToken);
+        Assert.Contains(audit, a => a.Action == "usage-statistics.feature-usage-disabled" && a.Actor == "admin"
+                                    && a.Details!.StartsWith("channel: api; FeatureUsage: true → false", StringComparison.Ordinal));
+        Assert.Contains(audit, a => a.Action == "usage-statistics.feature-usage-enabled" && a.Details!.StartsWith("channel: api; FeatureUsage: false → true", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Every_http_api_route_group_is_allow_listed()
+    {
+        var groups = fixture.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
+            .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>().Select(e => e.RoutePattern.RawText ?? "")
+            .Where(t => t.TrimStart('/').StartsWith("api/v1", StringComparison.OrdinalIgnoreCase))
+            .Select(UsageClasses.RouteGroup).ToHashSet(StringComparer.Ordinal);
+        var allowed = ContextIndex.Core.Usage.FeatureUsageKeys.Allowed[ContextIndex.Core.Usage.FeatureUsageKeys.Api];
+        var missing = groups.Except(allowed, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        Assert.True(missing.Count == 0, "Add to the api list of feature-usage-keys.json: " + string.Join(", ", missing.Select(m => "\"" + m + "\"")));
+        Assert.Empty(allowed.Except(groups, StringComparer.Ordinal));
+    }
+
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task The_setup_form_stores_the_usage_statistics_choice(bool share)
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task The_setup_form_stores_the_usage_statistics_choice(bool share, bool features)
     {
         await using var factory = new WebTestFactory();
         await factory.InitializeDatabaseAsync();
@@ -160,7 +213,10 @@ public sealed class UsageStatisticsWebTests(UsageStatisticsWebTests.Fixture fixt
         Assert.Contains("/account/setup/usage-statistics", page, StringComparison.Ordinal);
         var previewPage = await client.GetAsync("/account/setup/usage-statistics", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, previewPage.StatusCode);
-        Assert.Contains("&quot;schema&quot;: 1", await previewPage.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        var previewText = await previewPage.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.Contains("&quot;schema&quot;: 2", previewText, StringComparison.Ordinal);
+        Assert.Contains("&quot;features&quot;", previewText, StringComparison.Ordinal);
+        Assert.Matches("data-testid=\"setup-usage-feature-usage-option\"[^>]*checked|checked[^>]*data-testid=\"setup-usage-feature-usage-option\"", page);
 
         var token = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/setup");
         var form = new Dictionary<string, string>
@@ -169,11 +225,21 @@ public sealed class UsageStatisticsWebTests(UsageStatisticsWebTests.Fixture fixt
             ["password"] = WebTestFactory.AdminPassword, ["confirmPassword"] = WebTestFactory.AdminPassword,
         };
         if (share) form["usageStatistics"] = "true";
+        if (features) form["usageFeatureUsage"] = "true";
         var response = await client.PostAsync("/account/setup", new FormUrlEncodedContent(form), TestContext.Current.CancellationToken);
         Assert.Equal("/", response.Headers.Location?.ToString());
         var settings = await factory.Services.GetRequiredService<UsageStatisticsService>().GetSettingsAsync(TestContext.Current.CancellationToken);
         Assert.Equal(share, settings.Enabled);
+        Assert.Equal(features, settings.FeatureUsage);
         Assert.Equal("owner", settings.ChangedBy);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var audit = await scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>().AuditEvents.AsNoTracking()
+                .Where(a => a.Action.StartsWith("usage-statistics.")).OrderBy(a => a.Id).ToListAsync(TestContext.Current.CancellationToken);
+            Assert.All(audit, a => Assert.StartsWith("channel: setup; ", a.Details, StringComparison.Ordinal));
+            Assert.Equal(share ? "usage-statistics.enabled" : "usage-statistics.disabled", audit[0].Action);
+            Assert.Equal(features ? "usage-statistics.feature-usage-enabled" : "usage-statistics.feature-usage-disabled", audit[1].Action);
+        }
         // After the setup the anonymous preview is gone (administrators use Administration → Usage statistics).
         var later = await factory.CreateClientFrom("127.0.0.1").GetAsync("/account/setup/usage-statistics", TestContext.Current.CancellationToken);
         Assert.NotEqual(HttpStatusCode.OK, later.StatusCode);

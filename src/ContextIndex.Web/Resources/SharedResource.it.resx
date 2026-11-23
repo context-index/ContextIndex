@@ -4763,6 +4763,16 @@
   <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Aggiorna anteprima</value></data>
   <data name="UsageStatsOpen" xml:space="preserve"><value>Statistiche d'uso</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Conteggi anonimi che aiutano a migliorare ContextIndex: vedi esattamente cosa viene inviato, invia ora o disattiva.</value></data>
+  <data name="UsageStatsFeatureUsage" xml:space="preserve"><value>Includi l'uso delle funzionalità</value></data>
+  <data name="UsageStatsFeatureUsageHint" xml:space="preserve"><value>Conta quante volte vengono usati pagine, funzionalità, strumenti MCP, aree dell'API e comandi della CLI. Disattivato, le statistiche di base continuano e i conteggi delle funzionalità vengono eliminati subito.</value></data>
+  <data name="UsageStatsFeatureUsageSetupHint" xml:space="preserve"><value>Consigliato. Conta quali pagine e funzionalità vengono usate; nessun clic e nessun contenuto. Vale solo se le statistiche d'uso sono condivise.</value></data>
+  <data name="UsageStatsFeatureRefused" xml:space="preserve"><value>Il ricevitore non accetta ancora l'uso delle funzionalità: i report vengono inviati senza fino al {0}.</value></data>
+  <data name="UsageStatsFeatureUsageSince" xml:space="preserve"><value>Uso delle funzionalità contato dal</value></data>
+  <data name="UsageStatsFeatureUsageOff" xml:space="preserve"><value>Non incluso</value></data>
+  <data name="UsageStatsFeatureUsageOn" xml:space="preserve"><value>L'uso delle funzionalità è incluso.</value></data>
+  <data name="UsageStatsFeatureUsageOffDone" xml:space="preserve"><value>L'uso delle funzionalità non è più incluso; i suoi conteggi sono stati eliminati.</value></data>
+  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>Con l'uso delle funzionalità: quante volte è stata usata ogni pagina (come schema di indirizzo, senza id), funzionalità (ricerca per modalità, chat IA con un modello locale o remoto, esploratori, analisi d'impatto, report, esportazione PDF, indicizzazioni per attivazione), strumento MCP, area dell'API HTTP e comando della CLI, i tipi di errori mostrati, il tema e la lingua delle sessioni, e impostazioni come tipi e intervalli (SSO attivo o no, tipi di canali di notifica, numero di progetti, utenti e plugin).</value></data>
+  <data name="UsageStatsNeverFeatures" xml:space="preserve"><value>Nessun tracciamento dei clic: nessuna posizione dei clic, nessuna registrazione delle sessioni, nessun orario di singole azioni, nessun indirizzo con id.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Statistiche di utilizzo</value></data>
   <data name="UnlockUser" xml:space="preserve"><value>Sblocca</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>Sblocca {0}</value></data>

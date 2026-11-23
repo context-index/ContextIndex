@@ -39,6 +39,8 @@ var configuration = new ConfigurationBuilder()
     .AddInMemoryCollection(parsed.DataDirectory is null ? [] : [new KeyValuePair<string, string?>("ContextIndex:DataDirectory", parsed.DataDirectory)])
     .Build();
 
+// Anonymous usage statistics (feature usage): the command's name only, counted by the commands that open the database.
+CliFeatureUsage.Command = parsed.Command;
 try
 {
     return parsed.Command switch
@@ -101,7 +103,14 @@ static async Task<int> WithServicesAsync(IConfiguration configuration, Func<ISer
     await using var provider = services.BuildServiceProvider();
     // Ordinary commands may create a new database but never upgrade an existing one (docs/UPGRADING.md).
     if (owner is { } schemaOwner) await provider.GetRequiredService<DatabaseInitializer>().InitializeAsync(schemaOwner, CancellationToken.None);
-    return await action(provider);
+    try
+    {
+        return await action(provider);
+    }
+    finally
+    {
+        await CliFeatureUsage.StoreAsync(provider);
+    }
 }
 
 static async Task<int> RunMcpAsync(IConfiguration configuration)
@@ -112,6 +121,8 @@ static async Task<int> RunMcpAsync(IConfiguration configuration)
     AddCore(builder.Services, builder.Configuration, ContextIndexHostKind.McpStdio);
     builder.Services.AddContextIndexMcpStdio();
     using var host = builder.Build();
+    // Stored with the tool calls by the feature usage flush service of this host (every five minutes and at the end).
+    host.Services.GetRequiredService<ContextIndex.Core.Usage.FeatureUsageCounters>().Count(ContextIndex.Core.Usage.FeatureUsageKeys.Cli, "mcp");
     // The stdio MCP server is read-only: it never creates or upgrades a schema and refuses newer ones.
     await host.Services.GetRequiredService<DatabaseInitializer>().InitializeAsync(SchemaOwner.McpStdio, CancellationToken.None);
     await host.RunAsync();

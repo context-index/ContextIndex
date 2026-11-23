@@ -4763,6 +4763,16 @@
   <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Önizlemeyi yenile</value></data>
   <data name="UsageStatsOpen" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>ContextIndex'i geliştirmeye yardımcı olan anonim sayımlar: tam olarak neyin gönderildiğini görün, şimdi gönderin veya kapatın.</value></data>
+  <data name="UsageStatsFeatureUsage" xml:space="preserve"><value>Özellik kullanımını dahil et</value></data>
+  <data name="UsageStatsFeatureUsageHint" xml:space="preserve"><value>Sayfaların, özelliklerin, MCP araçlarının, API alanlarının ve CLI komutlarının ne sıklıkta kullanıldığını sayar. Kapalıyken temel istatistikler sürer ve özellik sayımları hemen silinir.</value></data>
+  <data name="UsageStatsFeatureUsageSetupHint" xml:space="preserve"><value>Önerilir. Hangi sayfaların ve özelliklerin kullanıldığını sayar; tıklama ve içerik yok. Yalnızca kullanım istatistikleri paylaşılıyorsa geçerlidir.</value></data>
+  <data name="UsageStatsFeatureRefused" xml:space="preserve"><value>Alıcı özellik kullanımını henüz kabul etmiyor: raporlar {0} tarihine kadar onsuz gönderilir.</value></data>
+  <data name="UsageStatsFeatureUsageSince" xml:space="preserve"><value>Özellik kullanımının sayıldığı başlangıç</value></data>
+  <data name="UsageStatsFeatureUsageOff" xml:space="preserve"><value>Dahil değil</value></data>
+  <data name="UsageStatsFeatureUsageOn" xml:space="preserve"><value>Özellik kullanımı dahil.</value></data>
+  <data name="UsageStatsFeatureUsageOffDone" xml:space="preserve"><value>Özellik kullanımı artık dahil değil; sayımları silindi.</value></data>
+  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>Özellik kullanımıyla: her sayfanın (kimlik içermeyen adres kalıbı olarak), özelliğin (moda göre arama, yerel veya uzak modelle yapay zekâ sohbeti, gezginler, etki analizi, raporlar, PDF dışa aktarma, tetikleyiciye göre dizinleme çalıştırmaları), MCP aracının, HTTP API alanının ve CLI komutunun ne sıklıkta kullanıldığı, gösterilen hata türleri, oturumların teması ve dili, ayrıca tür ve aralık olarak ayarlar (SSO açık veya kapalı, bildirim kanalı türleri, proje, kullanıcı ve eklenti sayıları).</value></data>
+  <data name="UsageStatsNeverFeatures" xml:space="preserve"><value>Tıklama takibi yok: tıklama konumu yok, oturum kaydı yok, tek tek işlemlerin zamanı yok, kimlik içeren adres yok.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
   <data name="UnlockUser" xml:space="preserve"><value>Kilidi aç</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>{0} kilidini aç</value></data>

@@ -221,6 +221,8 @@ public static class ContextIndexWebHost
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.ToastService>();
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.ConfirmService>();
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.ShellState>();
+        // Per circuit: the theme and UI language of an interactive session are counted once (anonymous usage statistics).
+        builder.Services.AddScoped<ContextIndex.Web.Components.Layout.FeatureUsageSession>();
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.PageVisibility>();
         // Global search in the top bar (docs/design-system.md, "Global search").
         builder.Services.AddSingleton<ContextIndex.Web.QuickSearch.QuickSearchCatalog>();
@@ -410,6 +412,8 @@ public static class ContextIndexWebHost
         // Request analytics of /api, /mcp and /connect (route templates only), before authentication and rate limiting so
         // rejected requests are counted.
         app.UseMiddleware<HttpTelemetryMiddleware>();
+        // Feature usage of the anonymous usage statistics: successful API calls per route group (a counter per request, no database write).
+        app.UseMiddleware<FeatureUsageMiddleware>();
         // Inside the telemetry middleware (which starts the response when the endpoint returns): body-less API error statuses
         // (401, 403, 404, 405, ...) get a problem body.
         app.UseWhen(context => ApiProblems.IsApiPath(context.Request.Path), api => api.UseMiddleware<StatusProblemMiddleware>());

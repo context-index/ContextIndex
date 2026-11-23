@@ -33,6 +33,7 @@ public abstract class AppComponentBase : CultureAwareComponentBase, IDisposable
     [Inject] protected NavigationManager Navigation { get; set; } = default!;
     [Inject] private ILoggerFactory LoggerFactory { get; set; } = default!;
     [Inject] private InteractiveOperationLimiter Limiter { get; set; } = default!;
+    [Inject] private IServiceProvider ComponentServices { get; set; } = default!;
 
     /// <summary>Cancelled when the component is disposed (navigation away, circuit closed).</summary>
     protected CancellationToken Aborted => aborted;
@@ -171,6 +172,7 @@ public abstract class AppComponentBase : CultureAwareComponentBase, IDisposable
             // Service messages are English; show them in the UI culture (see ServiceMessageLocalizer).
             foreach (var (key, messages) in ex.Errors) FieldErrors[key] = messages.Select(m => L.Localize(m)).ToArray();
             ValidationAttempt++;
+            CountError("validation");
             Toast.Error(L["ValidationFailedMessage"] + " " + string.Join(" ", FieldErrors.Values.SelectMany(v => v).Distinct()));
         }
         catch (OperationCanceledException) when (disposed || Aborted.IsCancellationRequested)
@@ -179,16 +181,28 @@ public abstract class AppComponentBase : CultureAwareComponentBase, IDisposable
         }
         catch (Exception ex) when (ex is AmbiguousEntityException || SafeErrors.IsUserFacing(ex))
         {
+            CountError(ex switch
+            {
+                AmbiguousEntityException => "ambiguous",
+                NotFoundException => "not-found",
+                AccessDeniedException => "access-denied",
+                _ => "rejected",
+            });
             Toast.Error(L.Localize(ex.Message));
         }
         catch (Exception ex)
         {
             // Messages of framework/library exceptions (SQL, paths, internals) are logged, not shown.
             LoggerFactory.CreateLogger(GetType()).LogError(ex, "UI operation failed");
+            CountError("unexpected");
             Toast.Error(L["UnexpectedError"]);
         }
         return false;
     }
+
+    /// <summary>The kind of an error shown to the user, for the feature usage of the anonymous usage statistics (never its message).</summary>
+    private void CountError(string kind) =>
+        ComponentServices.GetService<ContextIndex.Core.Usage.FeatureUsageCounters>()?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Error, kind);
 
     /// <summary>First validation message for a field key (exact or "…key" suffix match), or null.</summary>
     protected string? ErrorFor(string key)

@@ -4763,6 +4763,16 @@
   <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Ανανέωση προεπισκόπησης</value></data>
   <data name="UsageStatsOpen" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Ανώνυμες μετρήσεις που βοηθούν να βελτιωθεί το ContextIndex: δείτε ακριβώς τι αποστέλλεται, στείλτε τώρα ή απενεργοποιήστε.</value></data>
+  <data name="UsageStatsFeatureUsage" xml:space="preserve"><value>Συμπερίληψη χρήσης λειτουργιών</value></data>
+  <data name="UsageStatsFeatureUsageHint" xml:space="preserve"><value>Μετρά πόσο συχνά χρησιμοποιούνται σελίδες, λειτουργίες, εργαλεία MCP, περιοχές του API και εντολές CLI. Όταν είναι απενεργοποιημένο, τα βασικά στατιστικά συνεχίζονται και οι μετρήσεις λειτουργιών διαγράφονται αμέσως.</value></data>
+  <data name="UsageStatsFeatureUsageSetupHint" xml:space="preserve"><value>Συνιστάται. Μετρά ποιες σελίδες και λειτουργίες χρησιμοποιούνται· χωρίς κλικ και χωρίς περιεχόμενο. Ισχύει μόνο όταν τα στατιστικά χρήσης κοινοποιούνται.</value></data>
+  <data name="UsageStatsFeatureRefused" xml:space="preserve"><value>Ο παραλήπτης δεν δέχεται ακόμη τη χρήση λειτουργιών: οι αναφορές στέλνονται χωρίς αυτήν έως τις {0}.</value></data>
+  <data name="UsageStatsFeatureUsageSince" xml:space="preserve"><value>Χρήση λειτουργιών μετρημένη από</value></data>
+  <data name="UsageStatsFeatureUsageOff" xml:space="preserve"><value>Δεν περιλαμβάνεται</value></data>
+  <data name="UsageStatsFeatureUsageOn" xml:space="preserve"><value>Η χρήση λειτουργιών περιλαμβάνεται.</value></data>
+  <data name="UsageStatsFeatureUsageOffDone" xml:space="preserve"><value>Η χρήση λειτουργιών δεν περιλαμβάνεται πλέον· οι μετρήσεις της διαγράφηκαν.</value></data>
+  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>Με τη χρήση λειτουργιών: πόσο συχνά χρησιμοποιήθηκε κάθε σελίδα (ως μοτίβο διεύθυνσης, χωρίς αναγνωριστικά), λειτουργία (αναζήτηση ανά λειτουργία, συνομιλία AI με τοπικό ή απομακρυσμένο μοντέλο, εξερευνητές, ανάλυση επιπτώσεων, αναφορές, εξαγωγή PDF, εκτελέσεις ευρετηρίασης ανά έναυσμα), εργαλείο MCP, περιοχή του HTTP API και εντολή CLI, τα είδη των σφαλμάτων που εμφανίστηκαν, το θέμα και η γλώσσα των συνεδριών, καθώς και ρυθμίσεις ως είδη και εύρη (SSO ενεργό ή όχι, είδη καναλιών ειδοποιήσεων, αριθμοί έργων, χρηστών και πρόσθετων).</value></data>
+  <data name="UsageStatsNeverFeatures" xml:space="preserve"><value>Καμία παρακολούθηση κλικ: καμία θέση κλικ, καμία καταγραφή συνεδριών, καμία ώρα μεμονωμένων ενεργειών, καμία διεύθυνση με αναγνωριστικά.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
   <data name="UnlockUser" xml:space="preserve"><value>Ξεκλείδωμα</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>Ξεκλείδωμα του {0}</value></data>

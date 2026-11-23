@@ -36,7 +36,8 @@ public sealed class UsageReceiverClient(IHttpClientFactory clients, TimeProvider
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(endpoint, "v1/register"))
         {
-            Content = JsonContent.Create(new { schema = UsageReport.CurrentSchema, productVersion }),
+            // The registration is unchanged since schema 1 (receivers that know only schema 1 refuse any other value here).
+            Content = JsonContent.Create(new { schema = UsageReport.BasicSchema, productVersion }),
         };
         request.Headers.UserAgent.ParseAdd(UserAgent);
         using var response = await clients.CreateClient(HttpClientName).SendAsync(request, cancellationToken);
