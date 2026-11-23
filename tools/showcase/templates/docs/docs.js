@@ -11,14 +11,14 @@ document.documentElement.lang = shot.language;
 // Layout constants (CSS pixels of the stage).
 const PAGE_WIDTH = 1100;       // every page view has this width: one size for all window screenshots
 const MAX_WIDTH = 1100;        // detail views are shown at the app's own size up to this width
-const PAGE_MARGIN = 44;        // backdrop around the browser window
-const DETAIL_MARGIN = 48;      // backdrop around a floated component
+const PAGE_MARGIN = 40;        // backdrop around the browser window
+const DETAIL_MARGIN = 40;      // backdrop around a floated component
 const BAR = 40;                // browser title bar
 
 // Up to this many marks get a highlight ring each (and the light veil over the rest); more marks get numbered badges only: a ring
 // around every field of a form or every line of a card would turn the screenshot into a stack of boxes.
 const MAX_RINGS = 5;
-const R = 12; // badge radius
+const R = 11; // badge radius
 
 const stage = document.getElementById("stage");
 const src = `/captures/${shot.file}`;
@@ -86,8 +86,6 @@ annotate();
 await Promise.all([...document.images].map(i => i.complete ? i.decode().catch(() => {}) : new Promise(r => { i.onload = i.onerror = r; })));
 await document.fonts.ready;
 document.body.dataset.width = width;
-// The screenshot's area (the composer does not dither it).
-document.body.dataset.crisp = JSON.stringify([content.x, Math.max(0, content.y), content.w, Math.min(content.h, height - content.y)]);
 document.body.dataset.height = height;
 requestAnimationFrame(() => requestAnimationFrame(() => { document.body.dataset.ready = "true"; }));
 
@@ -164,38 +162,86 @@ function annotate() {
         }
     }
 
-    // Badges: outside the marked content, at the start of its first line (left, or right in Arabic), where they cover no text, no
-    // control and no other badge; with a ring, at the ring's corner.
+    // Badges: in the start margin (left, or right in Arabic), vertically centred on the first line or control of what they mark.
+    // Targets that start in the same column share one badge column; a target further in (a second button in a row, a second
+    // column of a grid) gets its badge immediately before it. Where that would touch something, the badge goes right after the
+    // target on the same line; above it only as the last resort. Badges never cover text, controls, rings or other badges.
+    const GAP = 8;
+    const targets = contents.map((c, i) => ringed ? rings[i] : c);
+    const toStart = shot.rtl ? 1 : -1;
+    const startOf = g => shot.rtl ? g.r : g.l;
+    const endOf = g => shot.rtl ? g.l : g.r;
+    const lineOf = i => {
+        const r = regions[i];
+        // A button, a field or a chip: its own middle.
+        if (framed.has(marks[i]) && r.b - r.t <= 56) return (r.t + r.b) / 2;
+        const inside = obstacles.filter(o => intersects(o, r, 0.5) && o.b - o.t < 56);
+        if (inside.length === 0) return (r.t + Math.min(r.b, r.t + 40)) / 2;
+        const top = Math.min(...inside.map(o => o.t));
+        const line = inside.filter(o => o.t < top + 8);
+        return (Math.min(...line.map(o => o.t)) + Math.max(...line.map(o => o.b))) / 2;
+    };
+    const edges = targets.map(startOf);
+    const column = shot.rtl ? Math.max(...edges) : Math.min(...edges);
+    const inColumn = e => Math.abs(e - column) <= 12;
     const placed = [];
-    contents.forEach((c, i) => {
-        const g = ringed ? rings[i] : c;
-        const startX = shot.rtl ? g.r : g.l, endX = shot.rtl ? g.l : g.r, out = shot.rtl ? 1 : -1;
-        const lineY = ringed ? g.t + R : c.t + Math.min((c.b - c.t) / 2, 11);
-        const near = ringed ? 3 : 8;
-        // Below a region a badge would read as belonging to the next one: those places come last.
+    const clear = (x, y, i) => {
+        if (x - R < 4 || x + R > width - 4 || y - R < 4 || y + R > height - 4) return false;
+        if (obstacles.some(o => distance(x, y, o) < R + 2)) return false;
+        if (placed.some(p => Math.hypot(x - p[0], y - p[1]) < 2 * R + 6)) return false;
+        if (rings.some((h, j) => j !== i && borderDistance(x, y, h) < R + 3)) return false;
+        if (rings[i] && x > rings[i].l + 1 && x < rings[i].r - 1 && y > rings[i].t + 1 && y < rings[i].b - 1) return false;
+        if (contents.some((h, j) => j !== i && distance(x, y, h) < R + 3)) return false;
+        return true;
+    };
+    targets.forEach((g, i) => {
+        const y = lineOf(i);
+        const before = startOf(g) + toStart * (GAP + R);
+        // Two targets whose first lines are closer than two badges: the later badge moves down, still level with its own target.
+        const lower = x => {
+            const above = placed.filter(p => Math.abs(p[0] - x) < 2 * R + 6 && p[1] <= y);
+            const free = Math.max(y, ...above.map(p => p[1] + 2 * R + 6));
+            return free > y && free <= contents[i].b ? [[x, free]] : [];
+        };
+        // A line full of text (percent, phase and time left of a load): the badge goes into the margin outside the card, level with
+        // the line, moved just enough up or down to clear a badge that is already there.
+        const outerX = (shot.rtl ? view.r : view.l) + toStart * (GAP + R);
+        const outer = () => {
+            const near = placed.filter(p => Math.abs(p[0] - outerX) < 2 * R + 6);
+            const spots = [[outerX, y]];
+            const below = near.filter(p => p[1] >= y).map(p => p[1] - 2 * R - 6);
+            const above = near.filter(p => p[1] < y).map(p => p[1] + 2 * R + 6);
+            if (below.length) spots.push([outerX, Math.min(...below)]);
+            if (above.length) spots.push([outerX, Math.max(...above)]);
+            return spots.filter(([, cy]) => cy >= contents[i].t - R && cy <= contents[i].b + R);
+        };
+        const columnX = column + toStart * (GAP + R);
         const candidates = [
-            [startX + out * (R + near), lineY, 0],             // beside the start of the first line
-            ...(ringed ? [[startX + out * 2, g.t - 2, 0]] : []), // on the ring's starting top corner
-            [startX - out * R, g.t - R - near, 0],             // above the start
-            [endX - out * (R + near), lineY, 0],               // beside the other end
-            [endX + out * R, g.t - R - near, 0],               // above the other end
-            [startX + out * (R + near), g.b - R, 3],           // beside the start, at the bottom
-            [startX - out * R, g.b + R + near, 6],             // below the start
+            ...(inColumn(edges[i]) ? [[columnX, y], ...lower(columnX)] : []),
+            [before, y],
+            ...lower(before),
+            [endOf(g) - toStart * (GAP + R), y],
+            ...outer(),
+            // Tiles side by side leave no room beside them: the badge sits on the middle of the tile's top edge (as in the README
+            // highlight image), where the tile's padding keeps it off the text.
+            ...(framed.has(marks[i]) ? [[(g.l + g.r) / 2, g.t - 2]] : []),
+            [startOf(g) - toStart * R, g.t - GAP - R],
         ];
-        let best = null;
-        candidates.forEach(([x, y, late], index) => {
-            let score = index * 0.01 + late;
-            for (const o of obstacles) score += 4 * Math.max(0, R + 4 - distance(x, y, o));
-            for (const p of placed) score += 100 * Math.max(0, 2 * R + 4 - Math.hypot(x - p[0], y - p[1]));
-            rings.forEach((h, j) => { if (j !== i) score += 2 * Math.max(0, R + 2 - borderDistance(x, y, h)); });
-            contents.forEach((h, j) => { if (j !== i) score += Math.max(0, R + 2 - distance(x, y, h)); });
-            if (x - R < bounds.l + 4 || x + R > bounds.r - 4 || y - R < bounds.t + 4 || y + R > bounds.b - 4) score += 1000;
-            if (!best || score < best.score) best = { x, y, score };
-        });
-        placed.push([best.x, best.y]);
+        let spot = candidates.find(([x, cy]) => clear(x, cy, i));
+        if (!spot) {
+            // Nowhere is perfectly clear: the place that covers the least.
+            let best = Infinity;
+            for (const [x, cy] of candidates) {
+                let cost = 0;
+                for (const o of obstacles) cost += Math.max(0, R + 3 - distance(x, cy, o));
+                for (const p of placed) cost += 10 * Math.max(0, 2 * R + 6 - Math.hypot(x - p[0], cy - p[1]));
+                if (cost < best) { best = cost; spot = [x, cy]; }
+            }
+        }
+        placed.push(spot);
         const badge = el("span", "badge", stage);
         badge.textContent = String(i + 1);
-        Object.assign(badge.style, { left: `${best.x}px`, top: `${best.y}px` });
+        Object.assign(badge.style, { left: `${spot[0]}px`, top: `${spot[1]}px` });
     });
 }
 

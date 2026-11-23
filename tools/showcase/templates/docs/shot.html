@@ -5,23 +5,47 @@
 <title>Documentation screenshot</title>
 <link rel="stylesheet" href="../_showcase.css">
 <style>
-    /* The documentation image types (tools/showcase/README.md, "Documentation screenshots"), on the README showcase's backdrop:
-         page view    the page in a desktop browser window (title bar, hairline, soft shadow), cut at a natural boundary or faded out;
-         detail view  one component floated on the backdrop with generous padding, rounded corners and a soft shadow;
-         annotated    either of them with numbered highlights: a ring held off the content, a badge at its corner, nothing over text.
-       One frame per image: the window or the component itself. Sizes are CSS pixels; the composer renders at 2x. */
-    #stage { --glow-a-x: 14%; --glow-a-y: 12%; --glow-b-x: 92%; --glow-b-y: 88%; border-radius: 22px; }
-    /* Calmer than the README hero: the backdrop frames the screenshot, it does not compete with it. */
-    .field::after { opacity: 0.75; }
-    :root, :root[data-theme="light"] { --veil: rgba(240, 242, 246, 0.30); }
-    :root[data-theme="dark"] { --veil: rgba(6, 8, 11, 0.36); }
+    /* The documentation image types (tools/showcase/README.md, "Documentation screenshots"):
+         page view    the page in a desktop browser window (title bar, hairline, one soft shadow), cut at a natural boundary or faded out;
+         detail view  one component on the backdrop with the same space on every side, one hairline, one soft shadow;
+         annotated    either of them with numbered highlights: a ring held off the content, a badge in the start margin, nothing over text.
+       The backdrop is the theme's flat page colour with a faint, regular grid: no glows, nothing that could band or blotch. One frame
+       per image: the window or the component itself. Sizes are CSS pixels; the composer renders at 2x and keeps full colour. */
+    :root, :root[data-theme="light"] {
+        --veil: rgba(240, 242, 246, 0.30);
+        --grid-line: rgba(15, 20, 32, 0.045);
+        --hairline: rgba(15, 20, 32, 0.10);
+        --lift: 0 1px 2px rgba(15, 20, 32, 0.05), 0 10px 28px -10px rgba(15, 20, 32, 0.16);
+    }
+    :root[data-theme="dark"] {
+        --veil: rgba(6, 8, 11, 0.36);
+        --grid-line: rgba(255, 255, 255, 0.035);
+        --hairline: rgba(255, 255, 255, 0.09);
+        --lift: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 32px -10px rgba(0, 0, 0, 0.65);
+    }
+
+    #stage { border-radius: 20px; background: var(--bg); }
+    /* A faint, regular grid that fades out towards the edges. */
+    #stage::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image:
+            linear-gradient(var(--grid-line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+        background-size: 32px 32px;
+        background-position: center center;
+        mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 90%);
+    }
 
     .window {
         position: absolute;
         overflow: hidden;
         border-radius: 14px;
         background: var(--surface);
-        box-shadow: 0 0 0 1px var(--shell-line), var(--shadow-xl);
+        box-shadow: 0 0 0 1px var(--hairline), var(--lift);
     }
     .window.cut { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
     .window .browser-bar { height: 40px; }
@@ -32,10 +56,10 @@
     .piece {
         position: absolute;
         overflow: hidden;
-        box-shadow: var(--shadow-lg);
+        box-shadow: var(--lift);
     }
-    /* A crop with surrounding surface gets the hairline; an exact crop already shows the component's own border. */
-    .piece.padded { box-shadow: 0 0 0 1px var(--shell-line), var(--shadow-lg); }
+    /* A part of a larger card gets the hairline; an exact crop already shows the component's own border. */
+    .piece.padded { box-shadow: 0 0 0 1px var(--hairline), var(--lift); }
 
     .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; pointer-events: none;
             background: linear-gradient(to bottom, transparent, var(--bg) 88%); }
@@ -46,27 +70,27 @@
     .ring {
         position: absolute;
         pointer-events: none;
-        box-shadow: 0 0 0 1.5px var(--accent), 0 0 0 4.5px var(--accent-soft), 0 0 18px 0 var(--accent-soft);
+        box-shadow: 0 0 0 1.5px var(--accent), 0 0 0 4.5px var(--accent-soft);
     }
     .badge {
         position: absolute;
         display: grid;
         place-items: center;
-        width: 24px;
-        height: 24px;
-        margin: -12px 0 0 -12px;
+        width: 22px;
+        height: 22px;
+        margin: -11px 0 0 -11px;
         border-radius: 999px;
         background: var(--accent);
         color: var(--bg);
-        font: 700 12.5px/1 "Inter", system-ui, sans-serif;
+        font: 700 12px/1 "Inter", system-ui, sans-serif;
         font-variant-numeric: tabular-nums;
         letter-spacing: -0.02em;
-        box-shadow: 0 0 0 2.5px var(--surface), 0 6px 14px -6px rgba(0, 0, 0, 0.55);
+        box-shadow: 0 0 0 2px var(--surface), 0 2px 6px rgba(0, 0, 0, 0.18);
     }
 </style>
 </head>
 <body>
-<div id="stage" class="field"></div>
+<div id="stage"></div>
 <script type="module" src="docs.js"></script>
 </body>
 </html>

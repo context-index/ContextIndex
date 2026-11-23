@@ -67,7 +67,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 |---|---|
 | `--work <dir>` | Work folder: data directories, clones of the example projects. Default `artifacts/docs-screenshots` (ignored by Git). |
 | `--cache <dir>` | Model cache (embedding model and the chat models, kept between runs). Default `<work>/cache`. |
-| `--site <dir>` | The documentation site. Default `website`: images to `static/img/docs/<name>.<lang>.<theme>.png`, sizes and numbered marks to `src/data/screenshots.json`. |
+| `--site <dir>` | The documentation site. Default `website`: images to `static/img/docs/<name>.<lang>.<theme>.webp`, sizes and numbered marks to `src/data/screenshots.json`. |
 | `--docs-steps setup,models` | Only some parts: `setup` (first-run setup) or `models` (the working installation and Local AI models). Other screenshots are kept. |
 | `--compose-only` | Do not start the app: render the images again from the captures of the last run (`<work>/docs-captures`), for template work. `--only setup/,ai-models/card` limits it to names starting with these. |
 | `--postgres-admin <connection string>` | A PostgreSQL superuser connection (pgvector installed). Without it, the PostgreSQL failure screenshots are skipped. |
@@ -90,14 +90,15 @@ What it does, in three isolated hosts with fresh SQLite data directories (`Docs/
 
 Every screenshot is taken in English and Arabic, light and dark, in a 1200 × 900 window at device scale factor 2. The raw captures
 and what the composition needs (region boxes, numbered marks, the boxes of every text run and control) go to `<work>/docs-captures`
-(`Docs/DocsShots.cs`); `Docs/DocsComposer.cs` then renders each one with `templates/docs/shot.html` and reduces it to a palette PNG
-(dithered only outside the screenshot). The image types:
+(`Docs/DocsShots.cs`); `Docs/DocsComposer.cs` then renders each one with `templates/docs/shot.html` and encodes it as WebP (quality
+92, full colour: a palette PNG would band the backdrop and the shadows). The backdrop is the theme's flat page colour with a faint
+regular grid; the window or the component has one hairline and one soft shadow, with 40 px on every side. The image types:
 
 | Type | Captured with | Composition |
 |---|---|---|
-| Page view | `PageAsync`: the window from the top of the page, down to the end of the page or of a given element (`until`) | The page in a browser window (title bar with the address, hairline, soft shadow) on the README backdrop, 1100 CSS pixels wide. `fade`: the window runs off the bottom and fades out where the page goes on. |
-| Detail view | `DetailAsync`: one element, cropped exactly | Floated on the backdrop with 48 px around it at the app's own size. `pad`: the element is part of a larger surface and gets a panel of that surface's colour; `focus`: only the part around the marked regions, the cut edges fade out. |
-| Annotated | `Regions` and the numbered `marks` | Up to five marks: a ring 10 px off the region's text and controls (less only where a neighbour is closer), a badge at its start, a light veil over the rest. Six and more: badges only, beside the start of each region. Badges are placed where they cover no text, no control and no other badge. |
+| Page view | `PageAsync`: the window from the top of the page, down to the end of the page or of a given element (`until`) | The page in a browser window (title bar with the address, hairline, soft shadow), 1100 CSS pixels wide. `fade`: the window runs off the bottom and fades out where the page goes on. |
+| Detail view | `DetailAsync`: one element, cropped exactly | On the backdrop with 40 px on every side, at the app's own size. `pad`: the element is part of a larger surface and gets a panel of that surface's colour; `focus`: only the part around the marked regions, the cut edges fade out. |
+| Annotated | `Regions` and the numbered `marks` | Up to five marks: a ring 10 px off the region's text and controls (less only where a neighbour is closer) and a light veil over the rest. Six and more: badges only. Badges sit in the start margin (right in Arabic), vertically centred on the first line or control of their region; regions starting in the same column share one badge column, a region further in (a second button in a row) gets its badge right before it, or right after it when there is no room before. Badges never cover text, controls, rings or other badges. |
 
 The numbered marks are also written to `src/data/screenshots.json`; the site's `<Screenshot>` component fails the build when a page
 declares other numbers. A screenshot

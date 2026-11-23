@@ -120,7 +120,7 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
             // Validation: a database name with a space is refused before anything is tested.
             await FillPostgresAsync(page, "127.0.0.1", 5432, "postgres", "contextindex docs");
             await SubmitAsync(page, "test");
-            await shots.DetailAsync(page, variant, "setup/postgres-invalid-name", "[data-testid=setup-database-errors]", pad: CardPad);
+            await shots.DetailAsync(page, variant, "setup/postgres-invalid-name", "[data-testid=setup-database-errors]");
 
             if (postgres is null) continue;
             // CREATEDB missing: the test lists the checks; "Test and use PostgreSQL" is refused.
@@ -322,7 +322,7 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
                 await first.WaitForTimeoutAsync(700);
                 await ForAllAsync(pages, (page, variant) => shots.DetailAsync(page, variant, "ai-models/card-loading", card, new Regions
                 {
-                    { "progress", "[data-testid=runtime-load-progress]" },
+                    { "progress", "[data-testid=runtime-load-progress-bar]" },
                     { "phase", "[data-testid=runtime-load-progress-phase]" },
                 }));
             }
@@ -461,7 +461,7 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
                     { "model", ".ci-field:has([data-testid=model-events-model])" },
                     { "kind", ".ci-field:has([data-testid=model-events-kind])" },
                     { "table", "[data-testid=model-events-table]" },
-                }, until: "[data-testid=model-events-table]", below: 110, fade: true);
+                }, until: "[data-testid=model-event] >> nth=4", below: 40, fade: true); // the first five events, the rest fades out
             });
         }
         finally
