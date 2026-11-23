@@ -63,12 +63,16 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
 
     private static ILocator Choice(ILocator scope, string key) => scope.Locator($"[data-testid=embedding-choice][data-key='{key}']");
 
-    /// <summary>Tests run in any order: restore the seeded assignments (Alpha and Beta follow the default, Gamma uses Hash B).</summary>
+    /// <summary>
+    /// Tests run in any order: restore the seeded assignments (Gamma uses Hash B, every other project follows the default). This includes
+    /// the projects other tests of the class created with their own model (Delta Search with Arctic, the picker projects): left as they
+    /// were, they changed the counts of the bulk dialog ("1 keeps its own profile") depending on which tests had run before.
+    /// </summary>
     private Task ResetAssignmentsAsync() => Server.WithScopeAsync(async sp =>
     {
         var db = sp.GetRequiredService<IProjectsDb>();
         foreach (var project in await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(db.Projects))
-            project.EmbeddingProfileId = project.Id == "gamma" ? "hash-b" : project.Id is "alpha" or "beta" ? null : project.EmbeddingProfileId;
+            project.EmbeddingProfileId = project.Id == "gamma" ? "hash-b" : null;
         await db.SaveChangesAsync();
         sp.GetRequiredService<IEmbeddingService>().Invalidate();
     });
@@ -227,7 +231,8 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
         await Expect(ChangeDialog.GetByRole(AriaRole.Heading, new() { Name = "Change the embedding model of all projects" })).ToBeVisibleAsync();
         await Choice(ChangeDialog, "profile:hash-b").Locator("input").CheckAsync();
         await ChangeDialog.GetByText("Keep own profiles").ClickAsync();
-        await Expect(ChangeDialog.GetByTestId("project-embedding-affected")).ToContainTextAsync("keep their own profile");
+        // Gamma already uses Hash B; no project has another own profile (whatever the other tests created, see ResetAssignmentsAsync).
+        await Expect(ChangeDialog.GetByTestId("project-embedding-affected")).ToContainTextAsync("1 already uses this model · 0 keep their own profile");
         await ChangeDialog.GetByRole(AriaRole.Button, new() { Name = "Continue" }).ClickAsync();
         await Expect(ConfirmDialog).ToBeVisibleAsync();
         await Expect(ChangeDialog).ToBeHiddenAsync();
