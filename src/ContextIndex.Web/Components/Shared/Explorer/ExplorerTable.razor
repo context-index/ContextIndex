@@ -2,9 +2,10 @@
 @using ContextIndex.Modules.Knowledge.Explorer
 @inject IStringLocalizer<SharedResource> L
 @* Accessible alternative to the canvas: every displayed node and relationship as sortable, paged tables. Selecting a row
-   drives the same evidence panel as the canvas. *@
+   drives the same evidence panel as the canvas. Rows stay one line high: long names, groups and paths are elided and shown in full
+   in their tooltip. *@
 <div class="gx-table ci-stack ci-stack-sm" data-testid="graph-table">
-    <DataTable Items="NodeRows" Caption="@L["GxNodesCaption", NodeRows.Count]" MinWidth="760px" Key="n => n.Id" PageSize="25" TestId="graph-node-table"
+    <DataTable Items="NodeRows" Caption="@L["GxNodesCaption", NodeRows.Count]" MinWidth="760px" Key="n => n.Id" PageSize="25" TestId="graph-node-table" Dense="true"
                IsSelected="n => n.Id == SelectedId">
         <HeaderContent>
             <SortHeader Title="@L["Name"]" SortBy="n => Label(n)" />
@@ -17,8 +18,9 @@
         </HeaderContent>
         <RowTemplate>
             <td>
-                <button type="button" class="gx-link" @onclick="() => OnNodeSelected.InvokeAsync(context.Id)" aria-pressed="@(context.Id == SelectedId ? "true" : "false")"
-                        data-node-id="@context.Id">@Label(context)</button>
+              <div class="gx-cell-line">
+                <button type="button" class="gx-link gx-cell-text" @onclick="() => OnNodeSelected.InvokeAsync(context.Id)" aria-pressed="@(context.Id == SelectedId ? "true" : "false")"
+                        data-node-id="@context.Id" title="@Label(context)">@Label(context)</button>
                 @if (context.Node.Focus)
                 {
                     <Badge Tone="Tone.Accent">@L["GxFocus"]</Badge>
@@ -31,10 +33,11 @@
                 {
                     <Badge Tone="Tone.Accent" Variant="BadgeVariant.Outline">@context.Node.Role</Badge>
                 }
+              </div>
             </td>
-            <td class="ci-mono">@context.Node.Kind</td>
-            <td>@ParentLabel(context)</td>
-            <td>@context.Node.ProjectId</td>
+            <td class="ci-mono ci-nowrap">@context.Node.Kind</td>
+            <td><span class="gx-cell-text" title="@ParentLabel(context)">@ParentLabel(context)</span></td>
+            <td><span class="gx-cell-text" title="@context.Node.ProjectId">@context.Node.ProjectId</span></td>
             <td class="ci-num ci-mono">@Degree(context.Id).ToString(CultureInfo.CurrentCulture)</td>
             <td>
                 @if (context.Node.Certainty is { } certainty)
@@ -47,7 +50,7 @@
         <EmptyContent><span class="ci-muted">@L["GxNoNodes"]</span></EmptyContent>
     </DataTable>
 
-    <DataTable Items="EdgeRows" Caption="@L["GxEdgesCaption", EdgeRows.Count]" MinWidth="860px" Key="e => e.Id" PageSize="25" TestId="graph-edge-table"
+    <DataTable Items="EdgeRows" Caption="@L["GxEdgesCaption", EdgeRows.Count]" MinWidth="860px" Key="e => e.Id" PageSize="25" TestId="graph-edge-table" Dense="true"
                IsSelected="e => e.Id == SelectedId">
         <HeaderContent>
             <SortHeader Title="@L["From"]" SortBy="e => NodeLabel(e.Source)" />
@@ -58,9 +61,10 @@
             <th scope="col">@L["Evidence"]</th>
         </HeaderContent>
         <RowTemplate>
-            <td class="ci-break">@NodeLabel(context.Source)</td>
+            <td><span class="gx-cell-text" title="@NodeLabel(context.Source)">@NodeLabel(context.Source)</span></td>
             <td>
-                <button type="button" class="gx-link ci-mono" @onclick="() => OnEdgeSelected.InvokeAsync(context.Id)" aria-pressed="@(context.Id == SelectedId ? "true" : "false")"
+              <div class="gx-cell-line">
+                <button type="button" class="gx-link ci-mono gx-cell-text" @onclick="() => OnEdgeSelected.InvokeAsync(context.Id)" aria-pressed="@(context.Id == SelectedId ? "true" : "false")"
                         data-edge-id="@context.Id">@context.Kind</button>
                 @if (context.CrossProject)
                 {
@@ -74,8 +78,9 @@
                 {
                     <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline">@L["GxDeclaredLink"]</Badge>
                 }
+              </div>
             </td>
-            <td class="ci-break">@NodeLabel(context.Target)</td>
+            <td><span class="gx-cell-text" title="@NodeLabel(context.Target)">@NodeLabel(context.Target)</span></td>
             <td><CertaintyBadge Certainty="@context.Certainty" /></td>
             <td class="ci-num ci-mono">@context.Count.ToString(CultureInfo.CurrentCulture)</td>
             <td><LocationLink Location="@context.Members.SelectMany(m => m.Evidence).FirstOrDefault()?.Location" /></td>

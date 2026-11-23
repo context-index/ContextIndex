@@ -2,3 +2,9 @@
 .gx-link:hover { color: var(--ci-accent-hover); text-decoration: underline; }
 .gx-link:focus-visible { outline: 2px solid var(--ci-border-focus); outline-offset: 2px; border-radius: 2px; }
 .gx-link[aria-pressed="true"] { color: var(--ci-text-strong); font-weight: 600; }
+/* Compact rows: one line per cell. Names, groups and projects are elided at a readable width (the full text is in the tooltip); badges
+   keep their size next to the name. */
+.gx-table { --ci-location-max: 34ch; }
+.gx-cell-line { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.gx-cell-line ::deep .ci-badge { flex: none; }
+.gx-cell-text { display: inline-block; max-width: 28ch; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }

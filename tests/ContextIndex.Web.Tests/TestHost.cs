@@ -1,3 +1,4 @@
+using ContextIndex.Web.Localization;
 using ContextIndex.Web.Components.UI;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,7 +20,7 @@ internal static class TestHost
         BunitContext.DefaultWaitTimeout = Wait;
         var context = new BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
-        context.Services.AddLocalization(o => o.ResourcesPath = "Resources");
+        context.Services.AddUiLocalization();
         context.Services.AddScoped<ToastService>();
         context.Services.AddScoped<ConfirmService>();
         context.Services.AddScoped<ShellState>();

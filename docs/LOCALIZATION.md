@@ -43,7 +43,31 @@ the UI shows the same service messages translated (see [API](API.md)).
   latencies, versions, line numbers and timestamps that users compare with logs, code and other tools.
 - **Fonts.** Self-hosted, no network access: Inter and JetBrains Mono with the Latin, Latin Extended (Turkish) and Greek
   subsets, Noto Sans Arabic for Arabic (all SIL OFL 1.1, `wwwroot/fonts`). The browser downloads a subset only when the
-  page contains characters of its `unicode-range`.
+  page contains characters of its `unicode-range`. The monospace stack (`--ci-font-mono`) also lists Noto Sans Arabic right
+  after JetBrains Mono: Arabic text inside a monospace element keeps its joined letters (monospace fallback fonts break the
+  joining), while Latin letters and digits stay monospace. Text that is not code or an identifier (counts, labels) uses the UI
+  font; use `font-variant-numeric: tabular-nums` where digits must line up.
+
+## Counts and plurals
+
+A text with a count uses an ICU-style plural argument, so it reads "1 project" and "2 projects", and Arabic gets its six forms:
+
+```xml
+<value>{0, plural, one {# project} other {# projects}}</value>                         <!-- en -->
+<value>{0, plural, zero {# مشروع} one {مشروع واحد} two {مشروعان} few {# مشاريع} many {# مشروعًا} other {# مشروع}}</value>  <!-- ar -->
+```
+
+- `IStringLocalizer<SharedResource>` is `PluralStringLocalizer` (`AddUiLocalization()`): `L["ProjectCount", n]` picks the form with
+  the plural rules of the UI language (`Localization/PluralFormat.cs`, CLDR): English, German, Turkish, Spanish, Italian, European
+  Portuguese and Greek have `one` (exactly 1) and `other`; French `one` (0 and 1) and `other`; Arabic `zero`, `one`, `two`, `few`
+  (3–10), `many` (11–99) and `other`. An exact form `=0 {…}` wins over the categories.
+- `#` is the count as it was passed (formatted like `{0}`); forms may contain other placeholders (`{1}`). One argument per counted
+  noun: `{0, plural, …} · {1, plural, …}`. The argument may be a number or an already formatted number ("1,234").
+- Every language gives exactly its categories, and every form shows `#` (Arabic may write zero, one and two as words: "مشروع واحد",
+  "مشروعان"). Agree verbs and adjectives inside the form ("1 file failed" / "2 files failed"). Never write "(s)".
+- Notifications use the same rules in the recipient's language (`ResxNotificationTextLocalizer`). Service messages (`Svc_*`) keep
+  the English text of the server exactly (it is matched to find the translation). Texts that another module formats itself (the
+  diagnostics report, `DiagRpt*`) stay plain format strings.
 
 ## Right-to-left (Arabic)
 
@@ -84,7 +108,8 @@ the UI shows the same service messages translated (see [API](API.md)).
    ```
 
    They verify for every language: the same key set as English, the same placeholders, no empty values, every format
-   string renders with sample arguments (no `FormatException`), every service message is translated, flags and fonts
+   string renders with sample arguments (no `FormatException`; plural texts also with the counts 0, 1, 2, 3, 11, 100 and
+   1234), every plural text gives exactly the categories of its language, every service message is translated, flags and fonts
    exist, the picker lists all languages, and German contains no "ß" and no formal address (capitalised Sie/Ihr/Ihnen —
    a sentence that starts with "Sie" meaning "they" names its subject instead, so it cannot read as formal). `PageAndResourceTests` checks that every key used in a component exists in
    every language, `LocalizationTests` that markup contains no hard-coded English.

@@ -1,6 +1,17 @@
-.ci-folder-row { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 10px 12px; align-items: start; }
+/* The path takes the row; the short folder name sits next to it while the path keeps at least 420 px, otherwise it moves below the
+   path (the row's own width decides, not the viewport: the wizard column is narrow next to its summary). */
+.ci-folder-row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-start; }
+.ci-folder-row ::deep .ci-path { flex: 1 1 420px; min-width: 0; }
+.ci-folder-row ::deep .ci-folder-row-name { flex: 0 1 200px; min-width: 160px; }
 .ci-folder-row ::deep .ci-folder-row-name .ci-help { display: none; }
-@media (max-width: 799.98px) { .ci-folder-row { grid-template-columns: minmax(0, 1fr); } }
+/* Inside the path box the field gets the whole line next to the remove button; the check state and the folder name follow on the
+   line below (on one line they left the field about 170 px at 1200 px, next to the wizard's summary). */
+.ci-folder-row ::deep .ci-path-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; }
+.ci-folder-row ::deep .ci-path-row > .ci-label { grid-column: 1 / -1; }
+.ci-folder-row ::deep .ci-path-row > .ci-path-control { grid-column: 1 / 3; grid-row: 2; }
+.ci-folder-row ::deep .ci-path-row > .ci-btn { grid-column: 3; grid-row: 2; }
+.ci-folder-row ::deep .ci-path-row > .ci-path-state { grid-column: 1; grid-row: 3; }
+.ci-folder-row ::deep .ci-path-row > .ci-path-detail { grid-column: 2 / -1; grid-row: 3; justify-self: start; }
 /* A folder with a problem: an error bar on the start edge and the error border on the path box (the messages say why). */
 .ci-folder-row-invalid {
     border-inline-start: 4px solid var(--ci-error);

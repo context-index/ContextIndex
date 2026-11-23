@@ -146,7 +146,7 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         var hint = Page.Locator("[data-testid=plugin-reindex-hint]");
         await Expect(hint).ToBeVisibleAsync();
         await hint.GetByRole(AriaRole.Button, new() { Name = "Re-index all projects" }).ClickAsync();
-        await ExpectSnackbarAsync("Indexing queued for 1 project(s).");
+        await ExpectSnackbarAsync("Indexing queued for 1 project.");
         await WaitForRunsAsync(runsBefore + 1);
         await SearchEntitiesAsync("OrderService");
         await Expect(EntityRows.Filter(new() { HasText = "OrderService" }).First).ToContainTextAsync("service");
@@ -163,7 +163,7 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await Expect(approvals).ToHaveCountAsync(0);
         runsBefore = await RunCountAsync();
         await Page.GetByTestId("plugin-reindex").ClickAsync();
-        await ExpectSnackbarAsync("Indexing queued for 1 project(s).");
+        await ExpectSnackbarAsync("Indexing queued for 1 project.");
         await WaitForRunsAsync(runsBefore + 1);
         await SearchEntitiesAsync("OrderService");
         await Expect(EntityRows.Filter(new() { HasText = "OrderService" })).ToHaveCountAsync(0);
@@ -212,7 +212,7 @@ public sealed class PluginConfigurationTests(ServerFixture fixture, PlaywrightFi
         });
         await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
         await GotoAsync("/admin/plugins");
-        await Expect(Page.GetByText("1 hash(es) approved by configuration")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("1 hash approved by configuration")).ToBeVisibleAsync();
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Active");
         await Expect(Card).ToContainTextAsync("Approved by configuration");
         await Expect(Card).ToContainTextAsync("Loaded at startup.");

@@ -97,7 +97,7 @@
                     <RowTemplate>
                         <td>
                             <div class="ci-cluster">
-                                <a href="@Ui.EntityUrl(context.Key)" class="ci-cell-title ci-mono">@context.Name</a>
+                                <a href="@Ui.EntityUrl(context.Key)" class="ci-cell-title ci-mono ci-break">@context.Name</a>
                                 @if (context.UncommittedOnly)
                                 {
                                     <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Edit" data-testid="entity-uncommitted">@L["Uncommitted"]</Badge>
@@ -110,7 +110,7 @@
                             </div>
                             @if (!string.IsNullOrEmpty(context.QualifiedName) && context.QualifiedName != context.Name)
                             {
-                                <div class="ci-cell-sub ci-mono ci-break">@context.QualifiedName</div>
+                                <div class="ci-cell-sub ci-font-mono ci-ellipsis-start" style="--ci-ellipsis-max: 48ch" title="@context.QualifiedName" translate="no"><span><bdi dir="ltr">@context.QualifiedName</bdi></span></div>
                             }
                         </td>
                         <td>@context.Kind</td>

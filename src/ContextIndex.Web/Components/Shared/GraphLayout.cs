@@ -12,7 +12,7 @@ namespace ContextIndex.Web.Components.Shared;
 public static class GraphLayout
 {
     public const double NodeWidth = 208;
-    public const double NodeHeight = 58;
+    public const double NodeHeight = 64;
     public const double ColumnGap = 96;
     public const double RowGap = 20;
     public const double Margin = 16;

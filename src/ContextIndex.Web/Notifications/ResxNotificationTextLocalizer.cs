@@ -1,6 +1,7 @@
 using System.Globalization;
 using ContextIndex.Core.Notifications;
 using ContextIndex.Modules.Notifications;
+using ContextIndex.Web.Localization;
 using Microsoft.Extensions.Localization;
 
 namespace ContextIndex.Web.Notifications;
@@ -39,8 +40,9 @@ public sealed class ResxNotificationTextLocalizer(IStringLocalizerFactory factor
         if (text.ResourceNotFound) return null;
         try
         {
-            // The arguments are preformatted strings (numbers in invariant form), so the format culture does not matter.
-            return string.Format(CultureInfo.InvariantCulture, text.Value, arguments);
+            // The arguments are preformatted strings (numbers in invariant form), so the format culture does not matter; plural forms
+            // follow the recipient's language.
+            return PluralFormat.Format(CultureInfo.InvariantCulture, CultureInfo.CurrentUICulture.Name, text.Value, arguments);
         }
         catch (FormatException)
         {
