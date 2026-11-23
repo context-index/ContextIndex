@@ -31,6 +31,13 @@ public interface IDatabaseProviderModule
         Task.FromResult<DatabaseRolePrivileges?>(null);
 
     /// <summary>
+    /// Read-only facts about the server for the pgvector setup guide (version, operating system, superuser, pgvector status and
+    /// template1), or null when the provider has no server (SQLite) or the server cannot be reached.
+    /// </summary>
+    Task<Storage.PostgresSetupFacts?> GetSetupFactsAsync(string connectionString, CancellationToken cancellationToken) =>
+        Task.FromResult<Storage.PostgresSetupFacts?>(null);
+
+    /// <summary>
     /// Serializes schema changes of the management database across processes and machines (SQLite: an exclusive lock file
     /// next to the database file; PostgreSQL: a session advisory lock). Throws <see cref="TimeoutException"/> after
     /// <paramref name="timeout"/>. Disposing releases the lock; the operating system / server releases it when the process dies.

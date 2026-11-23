@@ -107,6 +107,8 @@
   <data name="ModeKeywordHint" xml:space="preserve"><value>الكلمات والمعرّفات والرموز المطابقة تمامًا فقط.</value></data>
   <data name="ModeHybridHint" xml:space="preserve"><value>المعرّفات المطابقة تمامًا + المعنى + العلاقات. موصى به.</value></data>
   <data name="MinutesShort" xml:space="preserve"><value>د</value></data>
+  <data name="SecondsShort" xml:space="preserve"><value>ث</value></data>
+  <data name="MillisecondsShort" xml:space="preserve"><value>مللي ث</value></data>
   <data name="MinimumCertainty" xml:space="preserve"><value>الحد الأدنى لدرجة اليقين</value></data>
   <data name="McpTransport" xml:space="preserve"><value>آلية نقل MCP</value></data>
   <data name="MatchSemanticHint" xml:space="preserve"><value>معنى مشابه، ربما بلغة أخرى.</value></data>
@@ -211,6 +213,12 @@
   <data name="AgoHours" xml:space="preserve"><value>منذ {0} ساعة</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>منذ {0} دقيقة</value></data>
   <data name="AgoNow" xml:space="preserve"><value>الآن</value></data>
+  <data name="DurHoursMinutes" xml:space="preserve"><value>{0} س {1} د</value></data>
+  <data name="DurMinutesSeconds" xml:space="preserve"><value>{0} د {1} ث</value></data>
+  <data name="DurSeconds" xml:space="preserve"><value>{0} ث</value></data>
+  <data name="DurUnderMinute" xml:space="preserve"><value>أقل من دقيقة</value></data>
+  <data name="DurMilliseconds" xml:space="preserve"><value>{0} مللي ث</value></data>
+  <data name="DurLatencySeconds" xml:space="preserve"><value>{0} ث</value></data>
   <data name="Why" xml:space="preserve"><value>السبب</value></data>
   <data name="VectorStore" xml:space="preserve"><value>مخزن المتجهات</value></data>
   <data name="Value" xml:space="preserve"><value>القيمة</value></data>
@@ -301,7 +309,9 @@
   <data name="NavUsersAccess" xml:space="preserve"><value>المستخدمون والوصول</value></data>
   <data name="NavSecurityAudit" xml:space="preserve"><value>الأمان والتدقيق</value></data>
   <data name="NavOverview" xml:space="preserve"><value>نظرة عامة</value></data>
-  <data name="NavOperations" xml:space="preserve"><value>العمليات</value></data>
+  <data name="NavAi" xml:space="preserve"><value>الذكاء الاصطناعي</value></data>
+  <data name="NavDevelopers" xml:space="preserve"><value>المطورون</value></data>
+  <data name="NavApiDocs" xml:space="preserve"><value>توثيق API</value></data>
   <data name="NavModels" xml:space="preserve"><value>النماذج والتضمينات</value></data>
   <data name="NavKnowledgeExplorer" xml:space="preserve"><value>مستكشف المعرفة</value></data>
   <data name="NavIntegrations" xml:space="preserve"><value>عمليات التكامل وMCP</value></data>
@@ -491,7 +501,6 @@
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>انسخ المفتاح الآن. يُعرض مرة واحدة فقط ولا يمكن استرداده.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>أرسله في الترويسة X-Api-Key أو Authorization: Bearer &lt;key&gt;. خزّنه في مخزن أسرار أو في متغير بيئة.</value></data>
   <data name="ApiKeysSubtitle" xml:space="preserve"><value>مفاتيح شخصية للقراءة فقط لواجهة HTTP API وعملاء MCP البعيدين.</value></data>
-  <data name="ApiReference" xml:space="preserve"><value>مرجع API</value></data>
   <data name="ApplyFilters" xml:space="preserve"><value>تطبيق عوامل التصفية</value></data>
   <data name="ApprovedHashes" xml:space="preserve"><value>{0} من تجزئات التجميعات المعتمدة</value></data>
   <data name="ApprovedOnly" xml:space="preserve"><value>المعرفة المعتمدة فقط</value></data>
@@ -1341,7 +1350,7 @@
   <data name="NavApiAnalytics" xml:space="preserve"><value>تحليلات API</value></data>
   <data name="NavSearchQuality" xml:space="preserve"><value>جودة البحث</value></data>
   <data name="NavModelPerformance" xml:space="preserve"><value>أداء النماذج</value></data>
-  <data name="NavMonitoringSettings" xml:space="preserve"><value>المراقبة</value></data>
+  <data name="NavMonitoringSettings" xml:space="preserve"><value>إعدادات المراقبة</value></data>
   <data name="OpenOperationsDashboard" xml:space="preserve"><value>فتح لوحة معلومات العمليات</value></data>
   <data name="Range15m" xml:space="preserve"><value>15 دقيقة</value></data>
   <data name="Range1h" xml:space="preserve"><value>1 ساعة</value></data>
@@ -3703,6 +3712,7 @@
   <data name="AiRtVramEstimated" xml:space="preserve"><value>VRAM ≈ {0}</value></data>
   <data name="AiRtPerChat" xml:space="preserve"><value>لكل محادثة متوازية</value></data>
   <data name="AiRtPerChatValue" xml:space="preserve"><value>≈ {0} عند {1} رمز</value></data>
+  <data name="AiRtPerChatBytes" xml:space="preserve"><value>≈ {0}</value></data>
   <data name="AiRtSpeed" xml:space="preserve"><value>رموز في الثانية</value></data>
   <data name="AiRtSpeedValue" xml:space="preserve"><value>الآن {0} · الأخيرة {1}</value></data>
   <data name="AiRtUptime" xml:space="preserve"><value>محمَّل منذ</value></data>
@@ -4609,4 +4619,125 @@
   <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>مزوّد قاعدة بيانات غير معروف '{0}'. استخدم sqlite أو postgresql.</value></data>
   <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>أدخل سلسلة اتصال، أو استخدم اتصال PostgreSQL المحفوظ مع اسم قاعدة بيانات.</value></data>
   <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>لا يمكن استخدام الاتصال المحفوظ إلا مع PostgreSQL.</value></data>
+  <data name="PgvGuideTitle" xml:space="preserve"><value>طريقة الإصلاح</value></data>
+  <data name="PgvDetected" xml:space="preserve"><value>تم الاكتشاف: PostgreSQL {0} على {1}.</value></data>
+  <data name="PgvRoleSuperuser" xml:space="preserve"><value>الدور {0} مستخدم فائق.</value></data>
+  <data name="PgvRoleNotSuperuser" xml:space="preserve"><value>الدور {0} ليس مستخدمًا فائقًا.</value></data>
+  <data name="PgvStepInstall" xml:space="preserve"><value>1. ثبّت pgvector على الخادم</value></data>
+  <data name="PgvStepInstallHint" xml:space="preserve"><value>pgvector غير مثبّت على هذا الخادم بعد. ثبّت الحزمة الخاصة بـ PostgreSQL {0} بالطريقة نفسها التي ثُبّت بها الخادم:</value></data>
+  <data name="PgvRecommended" xml:space="preserve"><value>الموصى به لهذا الخادم: {0}</value></data>
+  <data name="PgvMethodsLabel" xml:space="preserve"><value>طريقة التثبيت</value></data>
+  <data name="PgvOtherPlatforms" xml:space="preserve"><value>منصات أخرى (FreeBSD وAlpine وconda والبناء من المصدر): راجع ملاحظات تثبيت pgvector:</value></data>
+  <data name="PgvNotInstallableHint" xml:space="preserve"><value>pgvector {0} مثبّت على الخادم، لكن قواعد بيانات المشاريع الجديدة لا يمكنها تفعيله بعد: فهو ليس امتدادًا موثوقًا، والدور {1} ليس مستخدمًا فائقًا، وtemplate1 لا يحتويه.</value></data>
+  <data name="PgvStepEnableNumbered" xml:space="preserve"><value>2. فعّله لقواعد بيانات المشاريع الجديدة</value></data>
+  <data name="PgvStepEnable" xml:space="preserve"><value>فعّل pgvector لقواعد بيانات المشاريع الجديدة</value></data>
+  <data name="PgvEnableHint" xml:space="preserve"><value>أنشئ الامتداد مرة واحدة بصفتك مستخدمًا فائقًا في قاعدة البيانات template1. تُنسخ كل قاعدة بيانات جديدة من template1 فترثه:</value></data>
+  <data name="PgvEnableSuperuserNote" xml:space="preserve"><value>الدور {0} ليس مستخدمًا فائقًا: سجّل الدخول بمستخدم فائق (مثل postgres) لهذه الخطوة.</value></data>
+  <data name="PgvEnablePsql" xml:space="preserve"><value>أو باستخدام psql (يطلب كلمة المرور؛ لا تضع كلمة المرور في الأمر أبدًا):</value></data>
+  <data name="PgvEnablePgAdmin" xml:space="preserve"><value>في pgAdmin: افتح Query Tool على قاعدة البيانات template1 ونفّذ SQL أعلاه.</value></data>
+  <data name="PgvVerify" xml:space="preserve"><value>تحقّق من النتيجة في template1:</value></data>
+  <data name="PgvRetest" xml:space="preserve"><value>اختبر مجددًا</value></data>
+  <data name="PgvRetestPasswordHint" xml:space="preserve"><value>أدخل كلمة المرور في النموذج مجددًا أولًا.</value></data>
+  <data name="PgvTabWindows" xml:space="preserve"><value>Windows (مثبّت EDB)</value></data>
+  <data name="PgvTabDebian" xml:space="preserve"><value>Debian / Ubuntu</value></data>
+  <data name="PgvTabRhel" xml:space="preserve"><value>RHEL / Fedora</value></data>
+  <data name="PgvTabMacos" xml:space="preserve"><value>macOS (Homebrew)</value></data>
+  <data name="PgvTabDocker" xml:space="preserve"><value>Docker</value></data>
+  <data name="PgvTabCloud" xml:space="preserve"><value>سحابة مُدارة</value></data>
+  <data name="PgvTabAi" xml:space="preserve"><value>اسأل مساعد ذكاء اصطناعي</value></data>
+  <data name="PgvWinStep1" xml:space="preserve"><value>ثبّت أدوات بناء C++: في Visual Studio Installer (Visual Studio أو Build Tools for Visual Studio المجانية) اختر حمل العمل "Desktop development with C++". يجب أن يكون Git مثبّتًا أيضًا.</value></data>
+  <data name="PgvWinStep2" xml:space="preserve"><value>افتح "x64 Native Tools Command Prompt for VS" من قائمة ابدأ بصلاحيات المسؤول (انقر بزر الفأرة الأيمن، ثم تشغيل كمسؤول).</value></data>
+  <data name="PgvWinStep3" xml:space="preserve"><value>نفّذ هذه الأوامر. PGROOT هو مجلد تثبيت PostgreSQL (المعروض هو الافتراضي لمثبّت EDB):</value></data>
+  <data name="PgvWinStep4" xml:space="preserve"><value>لا يحتاج PostgreSQL إلى إعادة تشغيل. تابع بالخطوة 2.</value></data>
+  <data name="PgvReleaseTag" xml:space="preserve"><value>{0} هو إصدار pgvector الذي كان حاليًا عند بناء هذا الإصدار من ContextIndex؛ قد يوجد وسم إصدار أحدث (راجع README الخاص بـ pgvector).</value></data>
+  <data name="PgvWinTrouble" xml:space="preserve"><value>إذا فشل البناء برسالة "Cannot open include file: 'postgres.h'"، فتحقّق من PGROOT. ومع "error C2196" استخدم موجّه الأوامر x64، ونفّذ nmake /F Makefile.win clean ثم كرّر. ومع "Access is denied" شغّل موجّه الأوامر كمسؤول.</value></data>
+  <data name="PgvDebianHint" xml:space="preserve"><value>تأتي الحزمة من مستودع APT الخاص بـ PostgreSQL (PGDG). اضبطه كما هو موضّح هناك، ثم نفّذ:</value></data>
+  <data name="PgvRhelHint" xml:space="preserve"><value>تأتي الحزمة من مستودع Yum الخاص بـ PostgreSQL. اضبطه لتوزيعتك كما هو موضّح هناك، ثم نفّذ:</value></data>
+  <data name="PgvMacHint" xml:space="preserve"><value>مع PostgreSQL من Homebrew:</value></data>
+  <data name="PgvMacNote" xml:space="preserve"><value>يدعم pgvector في Homebrew أحدث إصدارات PostgreSQL في Homebrew فقط، ويتضمن Postgres.app ‏pgvector مسبقًا. وإلا فابنِه من المصدر:</value></data>
+  <data name="PgvDockerHint" xml:space="preserve"><value>شغّل الصورة pgvector/pgvector:pg{0} بدلًا من postgres:{0}. إنها صورة PostgreSQL الرسمية مع pgvector، وتعمل بالطريقة نفسها مع وحدة تخزين البيانات نفسها. عند الحاجة، اختر وسم إصدار Debian الخاص بصورتك (مثل pg{0}-trixie أو pg{0}-bookworm).</value></data>
+  <data name="PgvDockerCompose" xml:space="preserve"><value>في Docker Compose، غيّر الصورة:</value></data>
+  <data name="PgvCloudHint" xml:space="preserve"><value>تتضمن خدمات PostgreSQL المُدارة pgvector. اسمح بالامتداد أو فعّله في إعدادات المزوّد، ثم أنشئه بمستخدم المسؤول الخاص بالخدمة:</value></data>
+  <data name="PgvCloudAzure" xml:space="preserve"><value>Azure Database for PostgreSQL: أضف VECTOR إلى معامل الخادم azure.extensions.</value></data>
+  <data name="PgvCloudAws" xml:space="preserve"><value>Amazon RDS وAurora: متاح؛ يمكن للمستخدم الرئيسي (rds_superuser) إنشاؤه.</value></data>
+  <data name="PgvCloudGcp" xml:space="preserve"><value>Google Cloud SQL: متاح؛ يمكن لمستخدم لديه الدور cloudsqlsuperuser إنشاؤه.</value></data>
+  <data name="PgvCloudSupabase" xml:space="preserve"><value>Supabase: فعّل "vector" ضمن Database ثم Extensions.</value></data>
+  <data name="PgvCloudNeon" xml:space="preserve"><value>Neon: متاح؛ أنشئه باستخدام SQL أدناه.</value></data>
+  <data name="PgvCloudNote" xml:space="preserve"><value>إذا كانت الخدمة لا تسمح بتغيير template1، فاسأل دعمها الفني عن كيفية إتاحة pgvector في قواعد البيانات الجديدة.</value></data>
+  <data name="PgvAiIntro" xml:space="preserve"><value>انسخ هذا الطلب إلى مساعد ذكاء اصطناعي. فهو يصف هذا الخادم ويطلب أوامر خطوة بخطوة:</value></data>
+  <data name="PgvAiPromptTitle" xml:space="preserve"><value>الطلب</value></data>
+  <data name="PgvAiAdvice" xml:space="preserve"><value>استخدم نموذج مساعد حديثًا وقادرًا للأغراض العامة (نموذجًا رائدًا كبيرًا؛ ولوكيل ينفّذ الأوامر على الخادم، نموذجًا يدعم استخدام الأدوات). النماذج المحلية الصغيرة (أقل من 14B معامل تقريبًا، مثل نماذج 4B التي يشغّلها ContextIndex محليًا) غير موثوقة لأوامر إدارة الخوادم. لا تلصق كلمات المرور في المحادثة أبدًا.</value></data>
+  <data name="PgvOsUnknown" xml:space="preserve"><value>نظام تشغيل غير معروف</value></data>
+  <data name="PgvUnknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="PgvPromptIntro" xml:space="preserve"><value>أحتاج إلى مساعدة في تثبيت امتداد PostgreSQL ‏pgvector من أجل ContextIndex.</value></data>
+  <data name="PgvPromptCheck" xml:space="preserve"><value>يُبلغ اختبار الاتصال في ContextIndex بما يلي: "{0}"</value></data>
+  <data name="PgvPromptFacts" xml:space="preserve"><value>إعدادي:</value></data>
+  <data name="PgvPromptVersion" xml:space="preserve"><value>- إصدار PostgreSQL: {0}</value></data>
+  <data name="PgvPromptOs" xml:space="preserve"><value>- نظام تشغيل خادم قاعدة البيانات: {0}</value></data>
+  <data name="PgvPromptHosting" xml:space="preserve"><value>- الاستضافة: {0}</value></data>
+  <data name="PgvPromptSuperuser" xml:space="preserve"><value>- هل الدور {0} مستخدم فائق: {1}</value></data>
+  <data name="PgvPromptPgvector" xml:space="preserve"><value>- pgvector على الخادم: {0}</value></data>
+  <data name="PgvPromptPgvectorMissing" xml:space="preserve"><value>غير مثبّت</value></data>
+  <data name="PgvPromptPgvectorAvailable" xml:space="preserve"><value>مثبّت (الإصدار {0})، لكن قواعد البيانات الجديدة لا يمكنها تفعيله</value></data>
+  <data name="PgvPromptTemplate" xml:space="preserve"><value>- هل pgvector مفعّل في template1: {0}</value></data>
+  <data name="PgvPromptGoal" xml:space="preserve"><value>الهدف: تثبيت pgvector وتفعيله في template1 لكي ترثه قواعد البيانات الجديدة.</value></data>
+  <data name="PgvPromptAsk" xml:space="preserve"><value>من فضلك أعطني أوامر خطوة بخطوة لهذا الإعداد تحديدًا. لا تغيّر أي إعدادات أخرى للخادم، واسألني قبل أي إجراء مدمّر (مثل إعادة التشغيل أو الحذف أو الكتابة فوق شيء)، ولا تطلب مني كلمات المرور أبدًا.</value></data>
+  <data name="PgvPromptVerify" xml:space="preserve"><value>أخيرًا، اشرح كيف أتحقق من النتيجة في template1 وفي قاعدة بيانات جديدة باستخدام:</value></data>
+  <data name="UsageStatsTitle" xml:space="preserve"><value>إحصاءات استخدام مجهولة الهوية</value></data>
+  <data name="UsageStatsSubtitle" xml:space="preserve"><value>إحصاءات مجهولة الهوية تساعد على تحسين ContextIndex. يمكنك رؤية ما يُرسَل بالضبط وإيقافه في أي وقت.</value></data>
+  <data name="UsageStatsSetupOption" xml:space="preserve"><value>مشاركة إحصاءات استخدام مجهولة الهوية</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>موصى به. يمكنك تغيير ذلك في أي وقت من الإدارة ← الإعدادات ← إحصاءات الاستخدام.</value></data>
+  <data name="UsageStatsPurpose" xml:space="preserve"><value>تُستخدم للإحصاء وتحسين المنتج فقط.</value></data>
+  <data name="UsageStatsHow" xml:space="preserve"><value>يحسب ContextIndex محليًا لكل ساعة ويرسل الأعداد مرة واحدة يوميًا في تقرير واحد.</value></data>
+  <data name="UsageStatsWhatTitle" xml:space="preserve"><value>ما الذي يُرسَل</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>أعداد كل ساعة (عمليات البحث حسب الوضع، وطلبات واجهة HTTP API حسب المجال، واستدعاءات أدوات MCP، وعمليات الفهرسة، وإجابات المحادثة والرموز المولَّدة)، ومعرّفات الكتالوج للنماذج المستخدمة، وفئات هذا التثبيت: الإصدار، ونظام التشغيل، وأنوية المعالج، والذاكرة، والشركة المصنّعة للمعالج الرسومي وفئته، ونوع قاعدة البيانات، وعدد المشاريع، والمجاميع التقريبية للملفات المفهرسة.</value></data>
+  <data name="UsageStatsNeverTitle" xml:space="preserve"><value>ما الذي لا يُرسَل أبدًا</value></data>
+  <data name="UsageStatsNever" xml:space="preserve"><value>لا بيانات شخصية، ولا محتوى ملفات، ولا أسماء مشاريع أو ملفات، ولا مسارات، ولا استعلامات بحث أو مطالبات، ولا أسماء مستخدمين. لا تُخزَّن عناوين IP: يستنتج المستقبِل من الاتصال البلد والقارة فقط.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>الساعات المخزَّنة مرتبطة بسلسلة تجزئة وكل تقرير موقَّع، لذا تُكتشف التعديلات على الإحصاءات المخزَّنة. لا يمكن جعل عميل مفتوح المصدر محصّنًا تمامًا من العبث؛ الحماية الحقيقية هي فحوص المستقبِل.</value></data>
+  <data name="UsageStatsPreviewLink" xml:space="preserve"><value>معاينة التقرير التالي</value></data>
+  <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>التقرير التالي (معاينة)</value></data>
+  <data name="UsageStatsPreviewHint" xml:space="preserve"><value>هذا هو JSON الفعلي الذي سيُرسَل في الإرسال التالي. تُضاف الساعة الجارية بعد انتهائها.</value></data>
+  <data name="UsageStatsBackToSetup" xml:space="preserve"><value>العودة إلى الإعداد</value></data>
+  <data name="UsageStatsEnable" xml:space="preserve"><value>جمع إحصاءات الاستخدام المجهولة وإرسالها</value></data>
+  <data name="UsageStatsEnableHint" xml:space="preserve"><value>الإيقاف يوقف الجمع والإرسال فورًا. تبقى الإحصاءات المخزَّنة إلى أن تحذفها.</value></data>
+  <data name="UsageStatsDisabledNote" xml:space="preserve"><value>إحصاءات الاستخدام متوقفة: لا يُجمَع ولا يُرسَل أي شيء.</value></data>
+  <data name="UsageStatsStatusTitle" xml:space="preserve"><value>الحالة</value></data>
+  <data name="UsageStatsReceiver" xml:space="preserve"><value>المستقبِل</value></data>
+  <data name="UsageStatsReceiverOff" xml:space="preserve"><value>الإرسال متوقف بواسطة الإعدادات (قيمة ContextIndex:UsageStatistics:Endpoint فارغة): لا يُرسَل أي شيء.</value></data>
+  <data name="UsageStatsReceiverDevBuild" xml:space="preserve"><value>إصدار تطوير: لا يُستخدم المستقبِل المدمج ولا يُرسَل أي شيء. اضبط ContextIndex:UsageStatistics:Endpoint للإرسال.</value></data>
+  <data name="UsageStatsReceiverPlaceholder" xml:space="preserve"><value>لا يحتوي هذا الإصدار على مستقبِل بعد: لا يُرسَل أي شيء.</value></data>
+  <data name="UsageStatsReceiverInvalid" xml:space="preserve"><value>المستقبِل المضبوط (ContextIndex:UsageStatistics:Endpoint) ليس عنوان HTTPS: لا يُرسَل أي شيء.</value></data>
+  <data name="UsageStatsInstallationId" xml:space="preserve"><value>معرّف التثبيت</value></data>
+  <data name="UsageStatsNotRegistered" xml:space="preserve"><value>يعيّنه المستقبِل عند أول إرسال</value></data>
+  <data name="UsageStatsCollectingSince" xml:space="preserve"><value>الجمع منذ</value></data>
+  <data name="UsageStatsPending" xml:space="preserve"><value>ساعات بانتظار الإرسال</value></data>
+  <data name="UsageStatsSent" xml:space="preserve"><value>الساعات المرسَلة (تُحفَظ {0} يومًا)</value></data>
+  <data name="UsageStatsChain" xml:space="preserve"><value>فحص السلامة</value></data>
+  <data name="UsageStatsChainOk" xml:space="preserve"><value>سليمة</value></data>
+  <data name="UsageStatsChainBroken" xml:space="preserve"><value>منقطعة عند الساعة رقم {0}: عُدِّلت الإحصاءات المخزَّنة ولن تُرسَل. احذف الإحصاءات المحلية للبدء من جديد.</value></data>
+  <data name="UsageStatsLastSend" xml:space="preserve"><value>آخر إرسال</value></data>
+  <data name="UsageStatsNotYet" xml:space="preserve"><value>ليس بعد</value></data>
+  <data name="UsageStatsResult" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="UsageStatsNextSend" xml:space="preserve"><value>الإرسال التالي</value></data>
+  <data name="UsageStatsResultSent" xml:space="preserve"><value>أُرسِل ({0} ساعة)</value></data>
+  <data name="UsageStatsResultNothing" xml:space="preserve"><value>لا شيء للإرسال</value></data>
+  <data name="UsageStatsResultChainBroken" xml:space="preserve"><value>لم يُرسَل: عُدِّلت الإحصاءات المخزَّنة</value></data>
+  <data name="UsageStatsResultRegistrationFailed" xml:space="preserve"><value>لم يُرسَل: فشل التسجيل لدى المستقبِل؛ ستُعاد المحاولة لاحقًا</value></data>
+  <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>لم يُرسَل: لم يقبل المستقبِل التوقيع؛ سيسجّل ContextIndex من جديد</value></data>
+  <data name="UsageStatsResultRejected" xml:space="preserve"><value>رفض المستقبِل تقريرًا ({0})</value></data>
+  <data name="UsageStatsResultFailed" xml:space="preserve"><value>لم يُرسَل ({0})؛ تبقى الساعات مخزَّنة وتُرسَل لاحقًا</value></data>
+  <data name="UsageStatsSendNow" xml:space="preserve"><value>إرسال الآن</value></data>
+  <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>يتطلب «إرسال الآن» مستقبِلًا (ContextIndex:UsageStatistics:Endpoint).</value></data>
+  <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>فعّل إحصاءات الاستخدام للإرسال.</value></data>
+  <data name="UsageStatsDelete" xml:space="preserve"><value>حذف الإحصاءات المحلية</value></data>
+  <data name="UsageStatsDeleteConfirm" xml:space="preserve"><value>هل تريد حذف كل إحصاءات الاستخدام المخزَّنة على هذا الخادم؟ تبقى التقارير المرسَلة سابقًا لدى المستقبِل.</value></data>
+  <data name="UsageStatsDeleted" xml:space="preserve"><value>حُذفت إحصاءات الاستخدام المحلية.</value></data>
+  <data name="UsageStatsTurnedOn" xml:space="preserve"><value>إحصاءات الاستخدام مفعّلة.</value></data>
+  <data name="UsageStatsTurnedOff" xml:space="preserve"><value>إحصاءات الاستخدام متوقفة.</value></data>
+  <data name="UsageStatsSendDone" xml:space="preserve"><value>اكتمل الإرسال.</value></data>
+  <data name="UsageStatsLoadFailed" xml:space="preserve"><value>تعذّر تحميل إحصاءات الاستخدام.</value></data>
+  <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>تحديث المعاينة</value></data>
+  <data name="UsageStatsOpen" xml:space="preserve"><value>إحصاءات الاستخدام</value></data>
+  <data name="UsageStatsSettingsHint" xml:space="preserve"><value>إحصاءات مجهولة الهوية تساعد على تحسين ContextIndex: اطّلع على ما يُرسَل بالضبط، أو أرسل الآن، أو أوقفها.</value></data>
+  <data name="NavUsageStatistics" xml:space="preserve"><value>إحصاءات الاستخدام</value></data>
 </root>

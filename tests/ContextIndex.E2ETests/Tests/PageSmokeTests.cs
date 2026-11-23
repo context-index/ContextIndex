@@ -51,7 +51,7 @@ public sealed class PageSmokeTests(SeededServerFixture fixture, PlaywrightFixtur
         { "/monitoring/mcp", "MCP analytics" },
         { "/monitoring/search", "Search quality" },
         { "/monitoring/models", "Model performance" },
-        { "/admin/monitoring", "Monitoring" },
+        { "/admin/monitoring", "Monitoring settings" },
         { "/projects/shop/statistics", "Shop system: statistics & quality" },
         { "/indexing/runs/{run}", "Indexing run · shop" },
     };

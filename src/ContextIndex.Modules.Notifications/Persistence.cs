@@ -12,6 +12,11 @@ public interface INotificationsDb
     DbSet<NotificationUserSettings> NotificationUserSettings { get; }
     DbSet<SettingEntry> Settings { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Inserts <paramref name="row"/> unless a row with its key exists, in one atomic statement (no race between requests that create the
+    /// same row at the same time); true when this call inserted it. Runs at once and does not use the change tracker.
+    /// </summary>
+    Task<bool> InsertIfMissingAsync<TEntity>(TEntity row, CancellationToken cancellationToken = default) where TEntity : class;
 }
 
 /// <summary>States of a delivery (outbox row).</summary>

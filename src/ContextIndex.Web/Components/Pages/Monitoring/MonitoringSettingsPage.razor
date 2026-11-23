@@ -41,7 +41,7 @@
                 <div class="ci-form-grid" style="--ci-min:240px">
                     <Checkbox Switch="true" Label="@L["CollectionEnabled"]" Description="@L["CollectionEnabledHint"]" @bind-Value="edit.CollectionEnabled" />
                     <Checkbox Switch="true" Label="@L["StoreMcpClientLabels"]" Description="@L["StoreMcpClientLabelsHint"]" @bind-Value="edit.StoreMcpClientLabels" />
-                    <NumberField TValue="int" Label="@L["SampleInterval"]" @bind-Value="edit.ResourceSampleIntervalSeconds" Min="1" Max="300" Suffix="s" HelperText="@L["SampleIntervalHint"]" Id="ms-resource-sample-interval-seconds" Error="@ErrorFor(nameof(MonitoringSettings.ResourceSampleIntervalSeconds))" />
+                    <NumberField TValue="int" Label="@L["SampleInterval"]" @bind-Value="edit.ResourceSampleIntervalSeconds" Min="1" Max="300" Suffix="@L["SecondsShort"]" HelperText="@L["SampleIntervalHint"]" Id="ms-resource-sample-interval-seconds" Error="@ErrorFor(nameof(MonitoringSettings.ResourceSampleIntervalSeconds))" />
                 </div>
             </Section>
             <Section Title="@L["Retention"]" Description="@L["RetentionHint"]" ErrorCount="@ErrorCountFor(RetentionKeys)">
@@ -109,8 +109,8 @@
                     <NumberField TValue="int" Label="@L["ApiErrorMinimumRequests"]" @bind-Value="edit.ApiErrorMinimumRequests" Min="1" Max="1000000" Id="ms-api-error-minimum-requests" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorMinimumRequests))" />
                     <NumberField TValue="int" Label="@L["McpAuthFailureWarning"]" @bind-Value="edit.McpAuthFailureWarningCount" Min="1" Max="1000000" Id="ms-mcp-auth-failure-warning-count" Error="@ErrorFor(nameof(MonitoringSettings.McpAuthFailureWarningCount))" />
                     <NumberField TValue="int" Label="@L["NtfRateLimitedWarning"]" HelperText="@L["NtfRateLimitedWarningHint"]" @bind-Value="edit.RateLimitedWarningCount" Min="0" Max="1000000" Id="ms-rate-limited-warning-count" Error="@ErrorFor(nameof(MonitoringSettings.RateLimitedWarningCount))" />
-                    <NumberField TValue="double" Label="@L["SlowRequestWarning"]" @bind-Value="edit.SlowRequestWarningMs" Min="10" Max="600000" Suffix="ms" Id="ms-slow-request-warning-ms" Error="@ErrorFor(nameof(MonitoringSettings.SlowRequestWarningMs))" />
-                    <NumberField TValue="int" Label="@L["StaleIndexHours"]" @bind-Value="edit.StaleIndexHours" Min="1" Max="87600" Suffix="h" Id="ms-stale-index-hours" Error="@ErrorFor(nameof(MonitoringSettings.StaleIndexHours))" />
+                    <NumberField TValue="double" Label="@L["SlowRequestWarning"]" @bind-Value="edit.SlowRequestWarningMs" Min="10" Max="600000" Suffix="@L["MillisecondsShort"]" Id="ms-slow-request-warning-ms" Error="@ErrorFor(nameof(MonitoringSettings.SlowRequestWarningMs))" />
+                    <NumberField TValue="int" Label="@L["StaleIndexHours"]" @bind-Value="edit.StaleIndexHours" Min="1" Max="87600" Suffix="@L["UpdHoursShort"]" Id="ms-stale-index-hours" Error="@ErrorFor(nameof(MonitoringSettings.StaleIndexHours))" />
                 </div>
             </Section>
             <div class="ci-savebar" role="region" aria-label="@L["SaveChanges"]">

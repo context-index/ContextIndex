@@ -142,7 +142,7 @@
 
     private IReadOnlyList<UiOption<int>> periods = [];
 
-    private IReadOnlyList<ChartBar> SearchBars => stats?.SearchesPerDay.Select(d => new ChartBar(d.Day.ToString("d"), d.Count, Detail: $"Ø {d.AverageMs:0} ms")).ToList() ?? [];
+    private IReadOnlyList<ChartBar> SearchBars => stats?.SearchesPerDay.Select(d => new ChartBar(d.Day.ToString("d"), d.Count, Detail: "Ø " + Durations.Milliseconds(L, d.AverageMs))).ToList() ?? [];
 
     private string Coverage => stats is { Chunks: > 0 } s ? $"{100.0 * s.EmbeddedChunks / s.Chunks:0.0} %" : "–";
 

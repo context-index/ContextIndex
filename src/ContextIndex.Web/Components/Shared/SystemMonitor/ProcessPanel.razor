@@ -23,7 +23,7 @@
         <div><dt>@L["GarbageCollections"]</dt><dd class="ci-num">@L["MonGcCollections", p.Process.Gen0Collections, p.Process.Gen1Collections, p.Process.Gen2Collections]</dd></div>
         <div><dt>@L["MonGcPause"]</dt><dd class="ci-num">@MonitoringUi.Percent(p.Process.GcPausePercent) · @L["MonAllocations", MonitoringUi.BytesPerSecond(p.Process.AllocatedBytesPerSecond)]</dd></div>
         <div><dt>@L["ProcessDiskIo"]</dt><dd class="ci-num">@L["ReadWrite", MonitoringUi.BytesPerSecond(p.Disk?.ProcessReadBytesPerSecond), MonitoringUi.BytesPerSecond(p.Disk?.ProcessWriteBytesPerSecond)]</dd></div>
-        <div><dt>@L["ProcessUptime"]</dt><dd>@Ui.Duration(p.Process.UptimeSeconds) · @L["StartedAt", Ui.Date(p.Process.StartedAt)]</dd></div>
+        <div><dt>@L["ProcessUptime"]</dt><dd>@Durations.Format(L, p.Process.UptimeSeconds) · @L["StartedAt", Ui.Date(p.Process.StartedAt)]</dd></div>
         <div><dt>@L["ProcessId"]</dt><dd class="ci-mono">@p.Process.Id</dd></div>
         <div><dt>@L["Version"]</dt><dd class="ci-mono">@(string.IsNullOrEmpty(p.Process.Version) ? "–" : p.Process.Version)</dd></div>
         <div>
@@ -44,7 +44,7 @@
                 }
             </dd>
         </div>
-        <div><dt>@L["MonCollectionCost"]</dt><dd class="ci-num" data-testid="collection-cost">@L["MonCollectionCostValue", MonitoringUi.Ms(p.CollectionMilliseconds), View.IntervalSeconds]</dd></div>
+        <div><dt>@L["MonCollectionCost"]</dt><dd class="ci-num" data-testid="collection-cost">@L["MonCollectionCostValue", Durations.Milliseconds(L, p.CollectionMilliseconds), View.IntervalSeconds]</dd></div>
     </dl>
 </Section>
 

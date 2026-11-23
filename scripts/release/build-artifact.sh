@@ -2,7 +2,7 @@
 # Builds one self-contained release archive: contextindex-<version>-<rid>.(zip|tar.gz) with
 #   web/   the web host (UI, API, remote MCP)      - run: web/ContextIndex.Web(.exe)
 #   cli/   the command-line tool and stdio MCP      - run: cli/contextindex(.exe)
-#   LICENSE, THIRD-PARTY-NOTICES.md, README.md, CHANGELOG.md, VERSION
+#   LICENSE.md, THIRD-PARTY-NOTICES.md, README.md, CHANGELOG.md, VERSION
 # Self-contained: no .NET installation needed on the target. Not single-file (plugins and the ONNX native libraries load from disk).
 # Usage: scripts/release/build-artifact.sh <version> <rid> <output-dir> [commit] [build-timestamp] [repository]
 #   version: X.Y.Z[-pre] for releases, "dev" for a development build (dry runs)
@@ -22,7 +22,7 @@ PROPS=(-c Release -r "$RID" --self-contained true -p:ContextIndexReleaseVersion=
        -p:ContextIndexBuildTimestamp="$TIMESTAMP" -p:ContextIndexRepository="$REPOSITORY" -p:ContinuousIntegrationBuild=true)
 dotnet publish "$ROOT/src/ContextIndex.Web/ContextIndex.Web.csproj" "${PROPS[@]}" -o "$STAGE/web"
 dotnet publish "$ROOT/src/ContextIndex.Cli/ContextIndex.Cli.csproj" "${PROPS[@]}" -o "$STAGE/cli"
-cp "$ROOT/LICENSE" "$ROOT/THIRD-PARTY-NOTICES.md" "$ROOT/README.md" "$ROOT/CHANGELOG.md" "$STAGE/"
+cp "$ROOT/LICENSE.md" "$ROOT/THIRD-PARTY-NOTICES.md" "$ROOT/README.md" "$ROOT/CHANGELOG.md" "$STAGE/"
 # The version the binaries report, when they can run here (same RID as the build machine).
 HOST_RID=$(dotnet --info | awk '/^ *RID:/ { print $2; exit }')
 if [ "$HOST_RID" = "$RID" ]; then

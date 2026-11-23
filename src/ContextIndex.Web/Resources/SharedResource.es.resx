@@ -107,6 +107,8 @@
   <data name="ModeKeywordHint" xml:space="preserve"><value>Solo palabras, identificadores y símbolos exactos.</value></data>
   <data name="ModeHybridHint" xml:space="preserve"><value>Identificadores exactos + significado + relaciones. Recomendado.</value></data>
   <data name="MinutesShort" xml:space="preserve"><value>min</value></data>
+  <data name="SecondsShort" xml:space="preserve"><value>s</value></data>
+  <data name="MillisecondsShort" xml:space="preserve"><value>ms</value></data>
   <data name="MinimumCertainty" xml:space="preserve"><value>Certeza mínima</value></data>
   <data name="McpTransport" xml:space="preserve"><value>Transporte MCP</value></data>
   <data name="MatchSemanticHint" xml:space="preserve"><value>Significado similar, posiblemente en otro idioma.</value></data>
@@ -211,6 +213,12 @@
   <data name="AgoHours" xml:space="preserve"><value>hace {0} h</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>hace {0} min</value></data>
   <data name="AgoNow" xml:space="preserve"><value>ahora</value></data>
+  <data name="DurHoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="DurMinutesSeconds" xml:space="preserve"><value>{0} min {1} s</value></data>
+  <data name="DurSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="DurUnderMinute" xml:space="preserve"><value>&lt; 1 min</value></data>
+  <data name="DurMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="DurLatencySeconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="Why" xml:space="preserve"><value>Por qué</value></data>
   <data name="VectorStore" xml:space="preserve"><value>Almacén de vectores</value></data>
   <data name="Value" xml:space="preserve"><value>Valor</value></data>
@@ -301,7 +309,9 @@
   <data name="NavUsersAccess" xml:space="preserve"><value>Usuarios y acceso</value></data>
   <data name="NavSecurityAudit" xml:space="preserve"><value>Seguridad y auditoría</value></data>
   <data name="NavOverview" xml:space="preserve"><value>Resumen</value></data>
-  <data name="NavOperations" xml:space="preserve"><value>Operaciones</value></data>
+  <data name="NavAi" xml:space="preserve"><value>IA</value></data>
+  <data name="NavDevelopers" xml:space="preserve"><value>Desarrolladores</value></data>
+  <data name="NavApiDocs" xml:space="preserve"><value>Documentación de la API</value></data>
   <data name="NavModels" xml:space="preserve"><value>Modelos y embeddings</value></data>
   <data name="NavKnowledgeExplorer" xml:space="preserve"><value>Explorador de conocimiento</value></data>
   <data name="NavIntegrations" xml:space="preserve"><value>Integraciones y MCP</value></data>
@@ -491,7 +501,6 @@
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Copie la clave ahora. Solo se muestra una vez y no se puede recuperar.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>Envíela como encabezado X-Api-Key o Authorization: Bearer &lt;key&gt;. Guárdela en un almacén de secretos o en una variable de entorno.</value></data>
   <data name="ApiKeysSubtitle" xml:space="preserve"><value>Claves personales de solo lectura para la API HTTP y los clientes MCP remotos.</value></data>
-  <data name="ApiReference" xml:space="preserve"><value>Referencia de la API</value></data>
   <data name="ApplyFilters" xml:space="preserve"><value>Aplicar filtros</value></data>
   <data name="ApprovedHashes" xml:space="preserve"><value>{0} hash(es) de ensamblado aprobado(s)</value></data>
   <data name="ApprovedOnly" xml:space="preserve"><value>Solo conocimiento aprobado</value></data>
@@ -1341,7 +1350,7 @@
   <data name="NavApiAnalytics" xml:space="preserve"><value>Análisis de la API</value></data>
   <data name="NavSearchQuality" xml:space="preserve"><value>Calidad de la búsqueda</value></data>
   <data name="NavModelPerformance" xml:space="preserve"><value>Rendimiento de los modelos</value></data>
-  <data name="NavMonitoringSettings" xml:space="preserve"><value>Supervisión</value></data>
+  <data name="NavMonitoringSettings" xml:space="preserve"><value>Configuración de supervisión</value></data>
   <data name="OpenOperationsDashboard" xml:space="preserve"><value>Abrir panel de operaciones</value></data>
   <data name="Range15m" xml:space="preserve"><value>15 min</value></data>
   <data name="Range1h" xml:space="preserve"><value>1 h</value></data>
@@ -3703,6 +3712,7 @@
   <data name="AiRtVramEstimated" xml:space="preserve"><value>VRAM ≈ {0}</value></data>
   <data name="AiRtPerChat" xml:space="preserve"><value>Por chat paralelo</value></data>
   <data name="AiRtPerChatValue" xml:space="preserve"><value>≈ {0} con {1} tokens</value></data>
+  <data name="AiRtPerChatBytes" xml:space="preserve"><value>≈ {0}</value></data>
   <data name="AiRtSpeed" xml:space="preserve"><value>Tokens por segundo</value></data>
   <data name="AiRtSpeedValue" xml:space="preserve"><value>ahora {0} · último {1}</value></data>
   <data name="AiRtUptime" xml:space="preserve"><value>Cargado desde hace</value></data>
@@ -4609,4 +4619,125 @@
   <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Proveedor de base de datos desconocido '{0}'. Use sqlite o postgresql.</value></data>
   <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Introduzca una cadena de conexión o use la conexión PostgreSQL guardada con un nombre de base de datos.</value></data>
   <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>La conexión guardada solo puede usarse para PostgreSQL.</value></data>
+  <data name="PgvGuideTitle" xml:space="preserve"><value>Cómo solucionarlo</value></data>
+  <data name="PgvDetected" xml:space="preserve"><value>Detectado: PostgreSQL {0} en {1}.</value></data>
+  <data name="PgvRoleSuperuser" xml:space="preserve"><value>El rol {0} es un superusuario.</value></data>
+  <data name="PgvRoleNotSuperuser" xml:space="preserve"><value>El rol {0} no es un superusuario.</value></data>
+  <data name="PgvStepInstall" xml:space="preserve"><value>1. Instalar pgvector en el servidor</value></data>
+  <data name="PgvStepInstallHint" xml:space="preserve"><value>pgvector todavía no está instalado en este servidor. Instale el paquete para PostgreSQL {0} del mismo modo en que se instaló el propio servidor:</value></data>
+  <data name="PgvRecommended" xml:space="preserve"><value>Recomendado para este servidor: {0}</value></data>
+  <data name="PgvMethodsLabel" xml:space="preserve"><value>Método de instalación</value></data>
+  <data name="PgvOtherPlatforms" xml:space="preserve"><value>Otras plataformas (FreeBSD, Alpine, conda, compilar desde el código fuente): consulte las notas de instalación de pgvector:</value></data>
+  <data name="PgvNotInstallableHint" xml:space="preserve"><value>pgvector {0} está instalado en el servidor, pero las bases de datos de proyecto nuevas todavía no pueden habilitarlo: no es una extensión de confianza, el rol {1} no es un superusuario y template1 no lo contiene.</value></data>
+  <data name="PgvStepEnableNumbered" xml:space="preserve"><value>2. Habilitarlo para las bases de datos de proyecto nuevas</value></data>
+  <data name="PgvStepEnable" xml:space="preserve"><value>Habilitar pgvector para las bases de datos de proyecto nuevas</value></data>
+  <data name="PgvEnableHint" xml:space="preserve"><value>Como superusuario, cree la extensión una vez en la base de datos template1. Cada base de datos nueva se copia de template1 y la hereda:</value></data>
+  <data name="PgvEnableSuperuserNote" xml:space="preserve"><value>El rol {0} no es un superusuario: inicie sesión como superusuario (por ejemplo postgres) para este paso.</value></data>
+  <data name="PgvEnablePsql" xml:space="preserve"><value>O con psql (pide la contraseña; nunca ponga la contraseña en el comando):</value></data>
+  <data name="PgvEnablePgAdmin" xml:space="preserve"><value>En pgAdmin: abra el Query Tool en la base de datos template1 y ejecute el SQL de arriba.</value></data>
+  <data name="PgvVerify" xml:space="preserve"><value>Compruebe el resultado en template1:</value></data>
+  <data name="PgvRetest" xml:space="preserve"><value>Probar de nuevo</value></data>
+  <data name="PgvRetestPasswordHint" xml:space="preserve"><value>Primero vuelva a introducir la contraseña en el formulario.</value></data>
+  <data name="PgvTabWindows" xml:space="preserve"><value>Windows (instalador de EDB)</value></data>
+  <data name="PgvTabDebian" xml:space="preserve"><value>Debian / Ubuntu</value></data>
+  <data name="PgvTabRhel" xml:space="preserve"><value>RHEL / Fedora</value></data>
+  <data name="PgvTabMacos" xml:space="preserve"><value>macOS (Homebrew)</value></data>
+  <data name="PgvTabDocker" xml:space="preserve"><value>Docker</value></data>
+  <data name="PgvTabCloud" xml:space="preserve"><value>Nube gestionada</value></data>
+  <data name="PgvTabAi" xml:space="preserve"><value>Preguntar a un asistente de IA</value></data>
+  <data name="PgvWinStep1" xml:space="preserve"><value>Instale las herramientas de compilación de C++: en el Visual Studio Installer (Visual Studio o las Build Tools for Visual Studio gratuitas), seleccione la carga de trabajo "Desktop development with C++" (Desarrollo para el escritorio con C++). Git también debe estar instalado.</value></data>
+  <data name="PgvWinStep2" xml:space="preserve"><value>Abra "x64 Native Tools Command Prompt for VS" desde el menú Inicio como administrador (clic derecho, Ejecutar como administrador).</value></data>
+  <data name="PgvWinStep3" xml:space="preserve"><value>Ejecute estos comandos. PGROOT es la carpeta de instalación de PostgreSQL (se muestra el valor predeterminado del instalador de EDB):</value></data>
+  <data name="PgvWinStep4" xml:space="preserve"><value>No hace falta reiniciar PostgreSQL. Continúe con el paso 2.</value></data>
+  <data name="PgvReleaseTag" xml:space="preserve"><value>{0} es la versión de pgvector vigente cuando se compiló esta versión de ContextIndex; puede que exista una etiqueta más reciente (consulte el README de pgvector).</value></data>
+  <data name="PgvWinTrouble" xml:space="preserve"><value>Si la compilación falla con "Cannot open include file: 'postgres.h'", compruebe PGROOT. Con "error C2196", use el símbolo del sistema x64, ejecute nmake /F Makefile.win clean y repita. Con "Access is denied", ejecute el símbolo del sistema como administrador.</value></data>
+  <data name="PgvDebianHint" xml:space="preserve"><value>El paquete procede del repositorio APT de PostgreSQL (PGDG). Configúrelo como se describe allí y después ejecute:</value></data>
+  <data name="PgvRhelHint" xml:space="preserve"><value>El paquete procede del repositorio Yum de PostgreSQL. Configúrelo para su distribución como se describe allí y después ejecute:</value></data>
+  <data name="PgvMacHint" xml:space="preserve"><value>Con el PostgreSQL de Homebrew:</value></data>
+  <data name="PgvMacNote" xml:space="preserve"><value>El pgvector de Homebrew solo admite las versiones de PostgreSQL más recientes de Homebrew, y Postgres.app ya incluye pgvector. Si no, compílelo desde el código fuente:</value></data>
+  <data name="PgvDockerHint" xml:space="preserve"><value>Use la imagen pgvector/pgvector:pg{0} en lugar de postgres:{0}. Es la imagen oficial de PostgreSQL con pgvector y se ejecuta igual con el mismo volumen de datos. Si es relevante, elija la etiqueta de la versión de Debian de su imagen (por ejemplo pg{0}-trixie o pg{0}-bookworm).</value></data>
+  <data name="PgvDockerCompose" xml:space="preserve"><value>En Docker Compose, cambie la imagen:</value></data>
+  <data name="PgvCloudHint" xml:space="preserve"><value>Los servicios de PostgreSQL gestionados incluyen pgvector. Permita o habilite la extensión en la configuración del proveedor y después créela con el usuario administrador del servicio:</value></data>
+  <data name="PgvCloudAzure" xml:space="preserve"><value>Azure Database for PostgreSQL: añada VECTOR al parámetro de servidor azure.extensions.</value></data>
+  <data name="PgvCloudAws" xml:space="preserve"><value>Amazon RDS y Aurora: disponible; el usuario maestro (rds_superuser) puede crearla.</value></data>
+  <data name="PgvCloudGcp" xml:space="preserve"><value>Google Cloud SQL: disponible; un usuario con el rol cloudsqlsuperuser puede crearla.</value></data>
+  <data name="PgvCloudSupabase" xml:space="preserve"><value>Supabase: habilite "vector" en Database, Extensions.</value></data>
+  <data name="PgvCloudNeon" xml:space="preserve"><value>Neon: disponible; créela con el SQL de abajo.</value></data>
+  <data name="PgvCloudNote" xml:space="preserve"><value>Si el servicio no permite cambios en template1, pregunte a su soporte cómo hacer que pgvector esté disponible en las bases de datos nuevas.</value></data>
+  <data name="PgvAiIntro" xml:space="preserve"><value>Copie este prompt en un asistente de IA. Describe este servidor y pide comandos paso a paso:</value></data>
+  <data name="PgvAiPromptTitle" xml:space="preserve"><value>Prompt</value></data>
+  <data name="PgvAiAdvice" xml:space="preserve"><value>Use un modelo de asistente de uso general actual y capaz (un modelo grande de vanguardia; para un agente que ejecuta comandos en el servidor, uno con uso de herramientas). Los modelos locales pequeños (aproximadamente menos de 14B parámetros, como los modelos 4B que ContextIndex ejecuta localmente) no son fiables para comandos de administración de servidores. Nunca pegue contraseñas en el chat.</value></data>
+  <data name="PgvOsUnknown" xml:space="preserve"><value>un sistema operativo desconocido</value></data>
+  <data name="PgvUnknown" xml:space="preserve"><value>desconocido</value></data>
+  <data name="PgvPromptIntro" xml:space="preserve"><value>Necesito ayuda para instalar la extensión de PostgreSQL pgvector para ContextIndex.</value></data>
+  <data name="PgvPromptCheck" xml:space="preserve"><value>La prueba de conexión de ContextIndex indica: "{0}"</value></data>
+  <data name="PgvPromptFacts" xml:space="preserve"><value>Mi configuración:</value></data>
+  <data name="PgvPromptVersion" xml:space="preserve"><value>- Versión de PostgreSQL: {0}</value></data>
+  <data name="PgvPromptOs" xml:space="preserve"><value>- Sistema operativo del servidor de base de datos: {0}</value></data>
+  <data name="PgvPromptHosting" xml:space="preserve"><value>- Alojamiento: {0}</value></data>
+  <data name="PgvPromptSuperuser" xml:space="preserve"><value>- El rol {0} es un superusuario: {1}</value></data>
+  <data name="PgvPromptPgvector" xml:space="preserve"><value>- pgvector en el servidor: {0}</value></data>
+  <data name="PgvPromptPgvectorMissing" xml:space="preserve"><value>no instalado</value></data>
+  <data name="PgvPromptPgvectorAvailable" xml:space="preserve"><value>instalado (versión {0}), pero las bases de datos nuevas no pueden habilitarlo</value></data>
+  <data name="PgvPromptTemplate" xml:space="preserve"><value>- pgvector habilitado en template1: {0}</value></data>
+  <data name="PgvPromptGoal" xml:space="preserve"><value>Objetivo: instalar pgvector y habilitarlo en template1 para que las bases de datos nuevas lo hereden.</value></data>
+  <data name="PgvPromptAsk" xml:space="preserve"><value>Dame comandos paso a paso para exactamente esta configuración. No cambies ningún otro ajuste del servidor, pregúntame antes de cualquier acción destructiva (como reiniciar, borrar o sobrescribir) y nunca me pidas contraseñas.</value></data>
+  <data name="PgvPromptVerify" xml:space="preserve"><value>Por último, explica cómo comprobar el resultado en template1 y en una base de datos nueva con:</value></data>
+  <data name="UsageStatsTitle" xml:space="preserve"><value>Estadísticas de uso anónimas</value></data>
+  <data name="UsageStatsSubtitle" xml:space="preserve"><value>Recuentos anónimos que ayudan a mejorar ContextIndex. Puede ver exactamente qué se envía y desactivarlo en cualquier momento.</value></data>
+  <data name="UsageStatsSetupOption" xml:space="preserve"><value>Compartir estadísticas de uso anónimas</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Recomendado. Puede cambiarlo en cualquier momento en Administración → Configuración → Estadísticas de uso.</value></data>
+  <data name="UsageStatsPurpose" xml:space="preserve"><value>Se usan solo para estadísticas y para mejorar el producto.</value></data>
+  <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex cuenta localmente por hora y envía los recuentos una vez al día en un solo informe.</value></data>
+  <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Qué se envía</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Recuentos por hora (búsquedas por modo, solicitudes de la API HTTP por área, llamadas a herramientas MCP, indexaciones, respuestas del chat y tokens generados), los identificadores de catálogo de los modelos en uso y clases de esta instalación: versión, sistema operativo, núcleos de procesador, memoria, fabricante y clase de GPU, tipo de base de datos, número de proyectos y totales aproximados de archivos indexados.</value></data>
+  <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Qué no se envía nunca</value></data>
+  <data name="UsageStatsNever" xml:space="preserve"><value>Sin datos personales, sin contenido de archivos, sin nombres de proyectos ni de archivos, sin rutas, sin consultas de búsqueda ni prompts, sin nombres de usuario. Las direcciones IP no se almacenan: el receptor solo deduce el país y el continente de la conexión.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>Las horas almacenadas están encadenadas por hash y cada informe está firmado, así que se detectan los cambios en las estadísticas almacenadas. Un cliente de código abierto no puede hacerse totalmente a prueba de manipulaciones; la protección real son las comprobaciones del receptor.</value></data>
+  <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Vista previa del próximo informe</value></data>
+  <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Próximo informe (vista previa)</value></data>
+  <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Este es el JSON real que transmite el próximo envío. La hora en curso se añade cuando termina.</value></data>
+  <data name="UsageStatsBackToSetup" xml:space="preserve"><value>Volver a la configuración</value></data>
+  <data name="UsageStatsEnable" xml:space="preserve"><value>Recopilar y enviar estadísticas de uso anónimas</value></data>
+  <data name="UsageStatsEnableHint" xml:space="preserve"><value>Desactivado detiene de inmediato la recopilación y el envío. Las estadísticas ya almacenadas permanecen hasta que las elimine.</value></data>
+  <data name="UsageStatsDisabledNote" xml:space="preserve"><value>Las estadísticas de uso están desactivadas: no se recopila ni se envía nada.</value></data>
+  <data name="UsageStatsStatusTitle" xml:space="preserve"><value>Estado</value></data>
+  <data name="UsageStatsReceiver" xml:space="preserve"><value>Receptor</value></data>
+  <data name="UsageStatsReceiverOff" xml:space="preserve"><value>El envío está desactivado por la configuración (ContextIndex:UsageStatistics:Endpoint está vacío): no se envía nada.</value></data>
+  <data name="UsageStatsReceiverDevBuild" xml:space="preserve"><value>Compilación de desarrollo: no se usa el receptor integrado, no se envía nada. Configure ContextIndex:UsageStatistics:Endpoint para enviar.</value></data>
+  <data name="UsageStatsReceiverPlaceholder" xml:space="preserve"><value>Esta compilación aún no tiene receptor: no se envía nada.</value></data>
+  <data name="UsageStatsReceiverInvalid" xml:space="preserve"><value>El receptor configurado (ContextIndex:UsageStatistics:Endpoint) no es una dirección HTTPS: no se envía nada.</value></data>
+  <data name="UsageStatsInstallationId" xml:space="preserve"><value>Id. de instalación</value></data>
+  <data name="UsageStatsNotRegistered" xml:space="preserve"><value>Lo asigna el receptor en el primer envío</value></data>
+  <data name="UsageStatsCollectingSince" xml:space="preserve"><value>Recopilando desde</value></data>
+  <data name="UsageStatsPending" xml:space="preserve"><value>Horas pendientes de envío</value></data>
+  <data name="UsageStatsSent" xml:space="preserve"><value>Horas enviadas (se conservan {0} días)</value></data>
+  <data name="UsageStatsChain" xml:space="preserve"><value>Comprobación de integridad</value></data>
+  <data name="UsageStatsChainOk" xml:space="preserve"><value>Intacta</value></data>
+  <data name="UsageStatsChainBroken" xml:space="preserve"><value>Rota en la hora n.º {0}: las estadísticas almacenadas se modificaron y no se envían. Elimine las estadísticas locales para empezar de nuevo.</value></data>
+  <data name="UsageStatsLastSend" xml:space="preserve"><value>Último envío</value></data>
+  <data name="UsageStatsNotYet" xml:space="preserve"><value>Todavía no</value></data>
+  <data name="UsageStatsResult" xml:space="preserve"><value>Resultado</value></data>
+  <data name="UsageStatsNextSend" xml:space="preserve"><value>Próximo envío</value></data>
+  <data name="UsageStatsResultSent" xml:space="preserve"><value>Enviado ({0} horas)</value></data>
+  <data name="UsageStatsResultNothing" xml:space="preserve"><value>Nada que enviar</value></data>
+  <data name="UsageStatsResultChainBroken" xml:space="preserve"><value>No enviado: las estadísticas almacenadas se modificaron</value></data>
+  <data name="UsageStatsResultRegistrationFailed" xml:space="preserve"><value>No enviado: falló el registro en el receptor; se volverá a intentar más tarde</value></data>
+  <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>No enviado: el receptor no aceptó la firma; ContextIndex se registra de nuevo</value></data>
+  <data name="UsageStatsResultRejected" xml:space="preserve"><value>El receptor rechazó un informe ({0})</value></data>
+  <data name="UsageStatsResultFailed" xml:space="preserve"><value>No enviado ({0}); las horas siguen almacenadas y se enviarán más tarde</value></data>
+  <data name="UsageStatsSendNow" xml:space="preserve"><value>Enviar ahora</value></data>
+  <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>«Enviar ahora» necesita un receptor (ContextIndex:UsageStatistics:Endpoint).</value></data>
+  <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>Active las estadísticas de uso para enviar.</value></data>
+  <data name="UsageStatsDelete" xml:space="preserve"><value>Eliminar estadísticas locales</value></data>
+  <data name="UsageStatsDeleteConfirm" xml:space="preserve"><value>¿Eliminar todas las estadísticas de uso almacenadas en este servidor? Los informes ya enviados permanecen en el receptor.</value></data>
+  <data name="UsageStatsDeleted" xml:space="preserve"><value>Se eliminaron las estadísticas de uso locales.</value></data>
+  <data name="UsageStatsTurnedOn" xml:space="preserve"><value>Las estadísticas de uso están activadas.</value></data>
+  <data name="UsageStatsTurnedOff" xml:space="preserve"><value>Las estadísticas de uso están desactivadas.</value></data>
+  <data name="UsageStatsSendDone" xml:space="preserve"><value>Envío finalizado.</value></data>
+  <data name="UsageStatsLoadFailed" xml:space="preserve"><value>No se pudieron cargar las estadísticas de uso.</value></data>
+  <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Actualizar vista previa</value></data>
+  <data name="UsageStatsOpen" xml:space="preserve"><value>Estadísticas de uso</value></data>
+  <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Recuentos anónimos que ayudan a mejorar ContextIndex: vea exactamente qué se envía, envíe ahora o desactívelo.</value></data>
+  <data name="NavUsageStatistics" xml:space="preserve"><value>Estadísticas de uso</value></data>
 </root>

@@ -92,6 +92,12 @@
                     <NumberField TValue="int" @bind-Value="settings.AuditRetentionDays" Id="settings-audit-retention-days" Error="@ErrorFor("AuditRetentionDays")" Label="@L["AuditRetentionDays"]" Min="30" Max="3650" />
                     <NumberField TValue="int" @bind-Value="settings.DiagnosticsRetentionDays" Id="settings-diagnostics-retention-days" Error="@ErrorFor("DiagnosticsRetentionDays")" Label="@L["DiagnosticsRetentionDays"]" Min="1" Max="3650" />
                 </div>
+                @* Usage statistics have their own page (the preview of the real report needs room); this is the entry point from Settings. *@
+                <div class="ci-stack ci-stack-xs" data-testid="settings-usage-statistics">
+                    <strong>@L["UsageStatsTitle"]</strong>
+                    <span class="ci-help">@L["UsageStatsSettingsHint"]</span>
+                    <div class="ci-cluster"><Button Href="/admin/usage-statistics" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Chart" data-testid="settings-usage-statistics-link">@L["UsageStatsOpen"]</Button></div>
+                </div>
             </Section>
         </div>
         <Callout Tone="Tone.Neutral" Dense="true" Icon="@Icons.Info">@L["SettingsApplyHint"]</Callout>

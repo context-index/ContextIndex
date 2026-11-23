@@ -231,16 +231,32 @@ public sealed class ModelLoadProgressTests
     [Fact]
     public async Task The_waiting_question_and_the_status_see_the_load_live_per_instance_until_ready()
     {
+        var seen = new ConcurrentQueue<ModelLoadProgress>();
+        var statusChecked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        bool Seen(string phase, int percent) => seen.Any(p => p.Phase == phase && p.Percent >= percent);
         backend.LoadScript = async (load, cancellationToken) =>
         {
             var progress = load.Progress!;
             progress.Phase(ModelLoadPhases.Offloading);
-            await NativeAsync(progress, 300, TimeSpan.FromMilliseconds(1500));
+            // 300 native ticks in 1.5 s, in three parts. The question is told on the thread pool (the load never waits for a listener), which a
+            // loaded machine may not run within 1.5 s: before each next part the question has seen the load move, so it sees it live whatever
+            // the scheduling. Native progress from the start (no estimate).
+            progress.Report(0.001);
+            await UntilAsync(() => Seen(ModelLoadPhases.Offloading, 0), "the question sees the offloading");
+            for (var part = 0; part < 3; part++)
+            {
+                await NativeAsync(new ScaledLoadProgress(progress, part / 3.0, 1 / 3.0), 100, TimeSpan.FromMilliseconds(500));
+                if (part == 2) break;
+                // The weights are 0-95 % of the bar.
+                var reached = (int)Math.Floor(95.0 * (part + 1) / 3);
+                await UntilAsync(() => Seen(ModelLoadPhases.Offloading, reached), $"the question sees {reached} %");
+                // The status (below) is read while the weights are still being offloaded.
+                if (part == 0) await statusChecked.Task.WaitAsync(Wait, cancellationToken);
+            }
             progress.Phase(ModelLoadPhases.CreatingContext);
-            await Task.Delay(100, cancellationToken);
+            await UntilAsync(() => Seen(ModelLoadPhases.CreatingContext, 0), "the question sees the context being created");
         };
         var settings = Settings();
-        var seen = new ConcurrentQueue<ModelLoadProgress>();
         var answer = RunAsync(settings, Collect(seen));
 
         ModelRuntimeStatus? status = null;
@@ -252,6 +268,7 @@ public sealed class ModelLoadProgressTests
         Assert.False(instance.LoadProgress.Estimated);
         // The model lists (chat picker) carry it too.
         Assert.NotNull(runtime.ModelStates()[Alpha.ToString()].LoadProgress);
+        statusChecked.SetResult();
 
         Assert.StartsWith("first", await answer.WaitAsync(Wait), StringComparison.Ordinal);
         var list = seen.ToList();

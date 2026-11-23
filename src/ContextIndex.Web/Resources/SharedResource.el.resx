@@ -107,6 +107,8 @@
   <data name="ModeKeywordHint" xml:space="preserve"><value>Μόνο ακριβείς λέξεις, αναγνωριστικά και σύμβολα.</value></data>
   <data name="ModeHybridHint" xml:space="preserve"><value>Ακριβή αναγνωριστικά + νόημα + σχέσεις. Συνιστάται.</value></data>
   <data name="MinutesShort" xml:space="preserve"><value>λεπ.</value></data>
+  <data name="SecondsShort" xml:space="preserve"><value>δευτ.</value></data>
+  <data name="MillisecondsShort" xml:space="preserve"><value>ms</value></data>
   <data name="MinimumCertainty" xml:space="preserve"><value>Ελάχιστη βεβαιότητα</value></data>
   <data name="McpTransport" xml:space="preserve"><value>Μεταφορά MCP</value></data>
   <data name="MatchSemanticHint" xml:space="preserve"><value>Παρόμοιο νόημα, πιθανώς σε άλλη γλώσσα.</value></data>
@@ -211,6 +213,12 @@
   <data name="AgoHours" xml:space="preserve"><value>πριν από {0} ώρ.</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>πριν από {0} λεπ.</value></data>
   <data name="AgoNow" xml:space="preserve"><value>τώρα</value></data>
+  <data name="DurHoursMinutes" xml:space="preserve"><value>{0} ώρ. {1} λεπ.</value></data>
+  <data name="DurMinutesSeconds" xml:space="preserve"><value>{0} λεπ. {1} δευτ.</value></data>
+  <data name="DurSeconds" xml:space="preserve"><value>{0} δευτ.</value></data>
+  <data name="DurUnderMinute" xml:space="preserve"><value>&lt; 1 λεπ.</value></data>
+  <data name="DurMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="DurLatencySeconds" xml:space="preserve"><value>{0} δευτ.</value></data>
   <data name="Why" xml:space="preserve"><value>Γιατί</value></data>
   <data name="VectorStore" xml:space="preserve"><value>Χώρος αποθήκευσης διανυσμάτων</value></data>
   <data name="Value" xml:space="preserve"><value>Τιμή</value></data>
@@ -301,7 +309,9 @@
   <data name="NavUsersAccess" xml:space="preserve"><value>Χρήστες &amp; πρόσβαση</value></data>
   <data name="NavSecurityAudit" xml:space="preserve"><value>Ασφάλεια &amp; έλεγχος</value></data>
   <data name="NavOverview" xml:space="preserve"><value>Επισκόπηση</value></data>
-  <data name="NavOperations" xml:space="preserve"><value>Λειτουργίες</value></data>
+  <data name="NavAi" xml:space="preserve"><value>Τεχνητή νοημοσύνη</value></data>
+  <data name="NavDevelopers" xml:space="preserve"><value>Προγραμματιστές</value></data>
+  <data name="NavApiDocs" xml:space="preserve"><value>Τεκμηρίωση API</value></data>
   <data name="NavModels" xml:space="preserve"><value>Μοντέλα &amp; ενσωματώσεις</value></data>
   <data name="NavKnowledgeExplorer" xml:space="preserve"><value>Εξερευνητής γνώσης</value></data>
   <data name="NavIntegrations" xml:space="preserve"><value>Ενοποιήσεις &amp; MCP</value></data>
@@ -491,7 +501,6 @@
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Αντιγράψτε το κλειδί τώρα. Εμφανίζεται μόνο μία φορά και δεν μπορεί να ανακτηθεί.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>Στείλτε το ως κεφαλίδα X-Api-Key ή Authorization: Bearer &lt;key&gt;. Αποθηκεύστε το σε χώρο αποθήκευσης μυστικών ή σε μεταβλητή περιβάλλοντος.</value></data>
   <data name="ApiKeysSubtitle" xml:space="preserve"><value>Προσωπικά κλειδιά μόνο για ανάγνωση για το HTTP API και απομακρυσμένους πελάτες MCP.</value></data>
-  <data name="ApiReference" xml:space="preserve"><value>Αναφορά API</value></data>
   <data name="ApplyFilters" xml:space="preserve"><value>Εφαρμογή φίλτρων</value></data>
   <data name="ApprovedHashes" xml:space="preserve"><value>{0} εγκεκριμένα hash συγκροτημάτων</value></data>
   <data name="ApprovedOnly" xml:space="preserve"><value>Μόνο εγκεκριμένη γνώση</value></data>
@@ -1341,7 +1350,7 @@
   <data name="NavApiAnalytics" xml:space="preserve"><value>Αναλυτικά στοιχεία API</value></data>
   <data name="NavSearchQuality" xml:space="preserve"><value>Ποιότητα αναζήτησης</value></data>
   <data name="NavModelPerformance" xml:space="preserve"><value>Απόδοση μοντέλων</value></data>
-  <data name="NavMonitoringSettings" xml:space="preserve"><value>Παρακολούθηση</value></data>
+  <data name="NavMonitoringSettings" xml:space="preserve"><value>Ρυθμίσεις παρακολούθησης</value></data>
   <data name="OpenOperationsDashboard" xml:space="preserve"><value>Άνοιγμα πίνακα ελέγχου λειτουργιών</value></data>
   <data name="Range15m" xml:space="preserve"><value>15 λεπ.</value></data>
   <data name="Range1h" xml:space="preserve"><value>1 ώρα</value></data>
@@ -3703,6 +3712,7 @@
   <data name="AiRtVramEstimated" xml:space="preserve"><value>VRAM ≈ {0}</value></data>
   <data name="AiRtPerChat" xml:space="preserve"><value>Ανά παράλληλη συνομιλία</value></data>
   <data name="AiRtPerChatValue" xml:space="preserve"><value>≈ {0} για {1} tokens</value></data>
+  <data name="AiRtPerChatBytes" xml:space="preserve"><value>≈ {0}</value></data>
   <data name="AiRtSpeed" xml:space="preserve"><value>Tokens ανά δευτερόλεπτο</value></data>
   <data name="AiRtSpeedValue" xml:space="preserve"><value>τώρα {0} · τελευταία {1}</value></data>
   <data name="AiRtUptime" xml:space="preserve"><value>Φορτωμένο εδώ και</value></data>
@@ -4609,4 +4619,125 @@
   <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Άγνωστος πάροχος βάσης δεδομένων '{0}'. Χρησιμοποιήστε sqlite ή postgresql.</value></data>
   <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Εισαγάγετε συμβολοσειρά σύνδεσης ή χρησιμοποιήστε την αποθηκευμένη σύνδεση PostgreSQL με όνομα βάσης.</value></data>
   <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>Η αποθηκευμένη σύνδεση μπορεί να χρησιμοποιηθεί μόνο για PostgreSQL.</value></data>
+  <data name="PgvGuideTitle" xml:space="preserve"><value>Πώς να το διορθώσετε</value></data>
+  <data name="PgvDetected" xml:space="preserve"><value>Εντοπίστηκε: PostgreSQL {0} σε {1}.</value></data>
+  <data name="PgvRoleSuperuser" xml:space="preserve"><value>Ο ρόλος {0} είναι υπερχρήστης.</value></data>
+  <data name="PgvRoleNotSuperuser" xml:space="preserve"><value>Ο ρόλος {0} δεν είναι υπερχρήστης.</value></data>
+  <data name="PgvStepInstall" xml:space="preserve"><value>1. Εγκατάσταση του pgvector στον διακομιστή</value></data>
+  <data name="PgvStepInstallHint" xml:space="preserve"><value>Το pgvector δεν έχει εγκατασταθεί ακόμη σε αυτόν τον διακομιστή. Εγκαταστήστε το πακέτο για το PostgreSQL {0} με τον ίδιο τρόπο που εγκαταστάθηκε ο ίδιος ο διακομιστής:</value></data>
+  <data name="PgvRecommended" xml:space="preserve"><value>Προτείνεται για αυτόν τον διακομιστή: {0}</value></data>
+  <data name="PgvMethodsLabel" xml:space="preserve"><value>Μέθοδος εγκατάστασης</value></data>
+  <data name="PgvOtherPlatforms" xml:space="preserve"><value>Άλλες πλατφόρμες (FreeBSD, Alpine, conda, μεταγλώττιση από τον πηγαίο κώδικα): δείτε τις σημειώσεις εγκατάστασης του pgvector:</value></data>
+  <data name="PgvNotInstallableHint" xml:space="preserve"><value>Το pgvector {0} είναι εγκατεστημένο στον διακομιστή, αλλά οι νέες βάσεις δεδομένων έργων δεν μπορούν ακόμη να το ενεργοποιήσουν: δεν είναι αξιόπιστη επέκταση, ο ρόλος {1} δεν είναι υπερχρήστης και το template1 δεν το περιέχει.</value></data>
+  <data name="PgvStepEnableNumbered" xml:space="preserve"><value>2. Ενεργοποίηση για νέες βάσεις δεδομένων έργων</value></data>
+  <data name="PgvStepEnable" xml:space="preserve"><value>Ενεργοποίηση του pgvector για νέες βάσεις δεδομένων έργων</value></data>
+  <data name="PgvEnableHint" xml:space="preserve"><value>Ως υπερχρήστης, δημιουργήστε μία φορά την επέκταση στη βάση δεδομένων template1. Κάθε νέα βάση δεδομένων αντιγράφεται από το template1 και την κληρονομεί:</value></data>
+  <data name="PgvEnableSuperuserNote" xml:space="preserve"><value>Ο ρόλος {0} δεν είναι υπερχρήστης: για αυτό το βήμα συνδεθείτε ως υπερχρήστης (για παράδειγμα postgres).</value></data>
+  <data name="PgvEnablePsql" xml:space="preserve"><value>Ή με το psql (ζητά τον κωδικό πρόσβασης· μην βάζετε ποτέ τον κωδικό στην εντολή):</value></data>
+  <data name="PgvEnablePgAdmin" xml:space="preserve"><value>Στο pgAdmin: ανοίξτε το Query Tool στη βάση δεδομένων template1 και εκτελέστε το παραπάνω SQL.</value></data>
+  <data name="PgvVerify" xml:space="preserve"><value>Ελέγξτε το αποτέλεσμα στο template1:</value></data>
+  <data name="PgvRetest" xml:space="preserve"><value>Νέα δοκιμή</value></data>
+  <data name="PgvRetestPasswordHint" xml:space="preserve"><value>Πρώτα εισαγάγετε ξανά τον κωδικό πρόσβασης στη φόρμα.</value></data>
+  <data name="PgvTabWindows" xml:space="preserve"><value>Windows (πρόγραμμα εγκατάστασης EDB)</value></data>
+  <data name="PgvTabDebian" xml:space="preserve"><value>Debian / Ubuntu</value></data>
+  <data name="PgvTabRhel" xml:space="preserve"><value>RHEL / Fedora</value></data>
+  <data name="PgvTabMacos" xml:space="preserve"><value>macOS (Homebrew)</value></data>
+  <data name="PgvTabDocker" xml:space="preserve"><value>Docker</value></data>
+  <data name="PgvTabCloud" xml:space="preserve"><value>Διαχειριζόμενο cloud</value></data>
+  <data name="PgvTabAi" xml:space="preserve"><value>Ρωτήστε έναν βοηθό ΤΝ</value></data>
+  <data name="PgvWinStep1" xml:space="preserve"><value>Εγκαταστήστε τα εργαλεία μεταγλώττισης C++: στο Visual Studio Installer (Visual Studio ή τα δωρεάν Build Tools for Visual Studio) επιλέξτε τον φόρτο εργασίας "Desktop development with C++". Πρέπει επίσης να είναι εγκατεστημένο το Git.</value></data>
+  <data name="PgvWinStep2" xml:space="preserve"><value>Ανοίξτε το "x64 Native Tools Command Prompt for VS" από το μενού Έναρξη ως διαχειριστής (δεξί κλικ, Εκτέλεση ως διαχειριστής).</value></data>
+  <data name="PgvWinStep3" xml:space="preserve"><value>Εκτελέστε αυτές τις εντολές. Το PGROOT είναι ο φάκελος εγκατάστασης του PostgreSQL (εμφανίζεται η προεπιλογή του προγράμματος εγκατάστασης EDB):</value></data>
+  <data name="PgvWinStep4" xml:space="preserve"><value>Το PostgreSQL δεν χρειάζεται επανεκκίνηση. Συνεχίστε με το βήμα 2.</value></data>
+  <data name="PgvReleaseTag" xml:space="preserve"><value>Το {0} είναι η έκδοση του pgvector που ήταν τρέχουσα όταν δημιουργήθηκε αυτή η έκδοση του ContextIndex· μπορεί να υπάρχει νεότερη ετικέτα (δείτε το README του pgvector).</value></data>
+  <data name="PgvWinTrouble" xml:space="preserve"><value>Αν η μεταγλώττιση αποτύχει με "Cannot open include file: 'postgres.h'", ελέγξτε το PGROOT. Με "error C2196", χρησιμοποιήστε τη γραμμή εντολών x64, εκτελέστε nmake /F Makefile.win clean και επαναλάβετε. Με "Access is denied", ανοίξτε τη γραμμή εντολών ως διαχειριστής.</value></data>
+  <data name="PgvDebianHint" xml:space="preserve"><value>Το πακέτο προέρχεται από το αποθετήριο APT του PostgreSQL (PGDG). Ρυθμίστε το όπως περιγράφεται εκεί και μετά εκτελέστε:</value></data>
+  <data name="PgvRhelHint" xml:space="preserve"><value>Το πακέτο προέρχεται από το αποθετήριο Yum του PostgreSQL. Ρυθμίστε το για τη διανομή σας όπως περιγράφεται εκεί και μετά εκτελέστε:</value></data>
+  <data name="PgvMacHint" xml:space="preserve"><value>Με το PostgreSQL του Homebrew:</value></data>
+  <data name="PgvMacNote" xml:space="preserve"><value>Το pgvector του Homebrew υποστηρίζει μόνο τις νεότερες εκδόσεις PostgreSQL του Homebrew, και το Postgres.app περιλαμβάνει ήδη το pgvector. Διαφορετικά, μεταγλωττίστε το από τον πηγαίο κώδικα:</value></data>
+  <data name="PgvDockerHint" xml:space="preserve"><value>Χρησιμοποιήστε την εικόνα pgvector/pgvector:pg{0} αντί για postgres:{0}. Είναι η επίσημη εικόνα του PostgreSQL με το pgvector και εκτελείται με τον ίδιο τρόπο με τον ίδιο τόμο δεδομένων. Όπου έχει σημασία, επιλέξτε την ετικέτα της έκδοσης Debian της εικόνας σας (για παράδειγμα pg{0}-trixie ή pg{0}-bookworm).</value></data>
+  <data name="PgvDockerCompose" xml:space="preserve"><value>Στο Docker Compose, αλλάξτε την εικόνα:</value></data>
+  <data name="PgvCloudHint" xml:space="preserve"><value>Οι διαχειριζόμενες υπηρεσίες PostgreSQL περιλαμβάνουν το pgvector. Επιτρέψτε ή ενεργοποιήστε την επέκταση στις ρυθμίσεις του παρόχου και μετά δημιουργήστε την με τον χρήστη διαχειριστή της υπηρεσίας:</value></data>
+  <data name="PgvCloudAzure" xml:space="preserve"><value>Azure Database for PostgreSQL: προσθέστε το VECTOR στην παράμετρο διακομιστή azure.extensions.</value></data>
+  <data name="PgvCloudAws" xml:space="preserve"><value>Amazon RDS και Aurora: διαθέσιμο· ο κύριος χρήστης (rds_superuser) μπορεί να τη δημιουργήσει.</value></data>
+  <data name="PgvCloudGcp" xml:space="preserve"><value>Google Cloud SQL: διαθέσιμο· ένας χρήστης με τον ρόλο cloudsqlsuperuser μπορεί να τη δημιουργήσει.</value></data>
+  <data name="PgvCloudSupabase" xml:space="preserve"><value>Supabase: ενεργοποιήστε το "vector" στο Database, Extensions.</value></data>
+  <data name="PgvCloudNeon" xml:space="preserve"><value>Neon: διαθέσιμο· δημιουργήστε το με το παρακάτω SQL.</value></data>
+  <data name="PgvCloudNote" xml:space="preserve"><value>Αν η υπηρεσία δεν επιτρέπει αλλαγές στο template1, ρωτήστε την υποστήριξή της πώς γίνεται διαθέσιμο το pgvector σε νέες βάσεις δεδομένων.</value></data>
+  <data name="PgvAiIntro" xml:space="preserve"><value>Αντιγράψτε αυτό το prompt σε έναν βοηθό ΤΝ. Περιγράφει αυτόν τον διακομιστή και ζητά εντολές βήμα προς βήμα:</value></data>
+  <data name="PgvAiPromptTitle" xml:space="preserve"><value>Prompt</value></data>
+  <data name="PgvAiAdvice" xml:space="preserve"><value>Χρησιμοποιήστε ένα σύγχρονο, ικανό μοντέλο βοηθού γενικής χρήσης (ένα μεγάλο μοντέλο αιχμής· για έναν πράκτορα που εκτελεί εντολές στον διακομιστή, ένα με χρήση εργαλείων). Τα μικρά τοπικά μοντέλα (περίπου κάτω από 14B παραμέτρους, όπως τα μοντέλα 4B που εκτελεί τοπικά το ContextIndex) δεν είναι αξιόπιστα για εντολές διαχείρισης διακομιστή. Μην επικολλάτε ποτέ κωδικούς πρόσβασης στη συνομιλία.</value></data>
+  <data name="PgvOsUnknown" xml:space="preserve"><value>ένα άγνωστο λειτουργικό σύστημα</value></data>
+  <data name="PgvUnknown" xml:space="preserve"><value>άγνωστο</value></data>
+  <data name="PgvPromptIntro" xml:space="preserve"><value>Χρειάζομαι βοήθεια για να εγκαταστήσω την επέκταση pgvector του PostgreSQL για το ContextIndex.</value></data>
+  <data name="PgvPromptCheck" xml:space="preserve"><value>Η δοκιμή σύνδεσης του ContextIndex αναφέρει: "{0}"</value></data>
+  <data name="PgvPromptFacts" xml:space="preserve"><value>Η ρύθμισή μου:</value></data>
+  <data name="PgvPromptVersion" xml:space="preserve"><value>- Έκδοση PostgreSQL: {0}</value></data>
+  <data name="PgvPromptOs" xml:space="preserve"><value>- Λειτουργικό σύστημα του διακομιστή βάσης δεδομένων: {0}</value></data>
+  <data name="PgvPromptHosting" xml:space="preserve"><value>- Φιλοξενία: {0}</value></data>
+  <data name="PgvPromptSuperuser" xml:space="preserve"><value>- Ο ρόλος {0} είναι υπερχρήστης: {1}</value></data>
+  <data name="PgvPromptPgvector" xml:space="preserve"><value>- pgvector στον διακομιστή: {0}</value></data>
+  <data name="PgvPromptPgvectorMissing" xml:space="preserve"><value>δεν είναι εγκατεστημένο</value></data>
+  <data name="PgvPromptPgvectorAvailable" xml:space="preserve"><value>εγκατεστημένο (έκδοση {0}), αλλά οι νέες βάσεις δεδομένων δεν μπορούν να το ενεργοποιήσουν</value></data>
+  <data name="PgvPromptTemplate" xml:space="preserve"><value>- pgvector ενεργό στο template1: {0}</value></data>
+  <data name="PgvPromptGoal" xml:space="preserve"><value>Στόχος: εγκατάσταση του pgvector και ενεργοποίησή του στο template1, ώστε να το κληρονομούν οι νέες βάσεις δεδομένων.</value></data>
+  <data name="PgvPromptAsk" xml:space="preserve"><value>Δώσε μου εντολές βήμα προς βήμα για ακριβώς αυτή τη ρύθμιση. Μην αλλάξεις καμία άλλη ρύθμιση του διακομιστή, ρώτα με πριν από οτιδήποτε καταστροφικό (όπως επανεκκίνηση, διαγραφή ή αντικατάσταση) και μη μου ζητήσεις ποτέ κωδικούς πρόσβασης.</value></data>
+  <data name="PgvPromptVerify" xml:space="preserve"><value>Τέλος, εξήγησε πώς ελέγχω το αποτέλεσμα στο template1 και σε μια νέα βάση δεδομένων με:</value></data>
+  <data name="UsageStatsTitle" xml:space="preserve"><value>Ανώνυμα στατιστικά χρήσης</value></data>
+  <data name="UsageStatsSubtitle" xml:space="preserve"><value>Ανώνυμες μετρήσεις που βοηθούν να βελτιωθεί το ContextIndex. Βλέπετε ακριβώς τι αποστέλλεται και μπορείτε να το απενεργοποιήσετε οποτεδήποτε.</value></data>
+  <data name="UsageStatsSetupOption" xml:space="preserve"><value>Κοινοποίηση ανώνυμων στατιστικών χρήσης</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Συνιστάται. Μπορείτε να το αλλάξετε οποτεδήποτε στο Διαχείριση → Ρυθμίσεις → Στατιστικά χρήσης.</value></data>
+  <data name="UsageStatsPurpose" xml:space="preserve"><value>Χρησιμοποιούνται μόνο για στατιστικούς σκοπούς και για τη βελτίωση του προϊόντος.</value></data>
+  <data name="UsageStatsHow" xml:space="preserve"><value>Το ContextIndex μετρά τοπικά ανά ώρα και στέλνει τις μετρήσεις μία φορά την ημέρα ως μία αναφορά.</value></data>
+  <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Τι αποστέλλεται</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Ωριαίες μετρήσεις (αναζητήσεις ανά λειτουργία, αιτήματα HTTP API ανά περιοχή, κλήσεις εργαλείων MCP, εκτελέσεις ευρετηρίασης, απαντήσεις συνομιλίας και παραγόμενα tokens), τα αναγνωριστικά καταλόγου των μοντέλων που χρησιμοποιούνται και κατηγορίες αυτής της εγκατάστασης: έκδοση, λειτουργικό σύστημα, πυρήνες επεξεργαστή, μνήμη, κατασκευαστής και κατηγορία GPU, τύπος βάσης δεδομένων, αριθμός έργων και κατά προσέγγιση σύνολα ευρετηριασμένων αρχείων.</value></data>
+  <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Τι δεν αποστέλλεται ποτέ</value></data>
+  <data name="UsageStatsNever" xml:space="preserve"><value>Κανένα προσωπικό δεδομένο, κανένα περιεχόμενο αρχείων, κανένα όνομα έργου ή αρχείου, καμία διαδρομή, κανένα ερώτημα αναζήτησης ή prompt, κανένα όνομα χρήστη. Οι διευθύνσεις IP δεν αποθηκεύονται: ο παραλήπτης εξάγει από τη σύνδεση μόνο τη χώρα και την ήπειρο.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>Οι αποθηκευμένες ώρες είναι αλυσιδωμένες με hash και κάθε αναφορά υπογράφεται, οπότε οι αλλαγές στα αποθηκευμένα στατιστικά εντοπίζονται. Ένας πελάτης ανοιχτού κώδικα δεν μπορεί να γίνει πλήρως απαραβίαστος· η πραγματική προστασία είναι οι έλεγχοι του παραλήπτη.</value></data>
+  <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Προεπισκόπηση της επόμενης αναφοράς</value></data>
+  <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Επόμενη αναφορά (προεπισκόπηση)</value></data>
+  <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Αυτό είναι το πραγματικό JSON που μεταδίδει η επόμενη αποστολή. Η τρέχουσα ώρα προστίθεται όταν τελειώσει.</value></data>
+  <data name="UsageStatsBackToSetup" xml:space="preserve"><value>Επιστροφή στη ρύθμιση</value></data>
+  <data name="UsageStatsEnable" xml:space="preserve"><value>Συλλογή και αποστολή ανώνυμων στατιστικών χρήσης</value></data>
+  <data name="UsageStatsEnableHint" xml:space="preserve"><value>Η απενεργοποίηση σταματά αμέσως τη συλλογή και την αποστολή. Τα ήδη αποθηκευμένα στατιστικά παραμένουν μέχρι να τα διαγράψετε.</value></data>
+  <data name="UsageStatsDisabledNote" xml:space="preserve"><value>Τα στατιστικά χρήσης είναι απενεργοποιημένα: τίποτα δεν συλλέγεται ούτε αποστέλλεται.</value></data>
+  <data name="UsageStatsStatusTitle" xml:space="preserve"><value>Κατάσταση</value></data>
+  <data name="UsageStatsReceiver" xml:space="preserve"><value>Παραλήπτης</value></data>
+  <data name="UsageStatsReceiverOff" xml:space="preserve"><value>Η αποστολή είναι απενεργοποιημένη από τη διαμόρφωση (το ContextIndex:UsageStatistics:Endpoint είναι κενό): τίποτα δεν αποστέλλεται.</value></data>
+  <data name="UsageStatsReceiverDevBuild" xml:space="preserve"><value>Έκδοση ανάπτυξης: ο ενσωματωμένος παραλήπτης δεν χρησιμοποιείται, τίποτα δεν αποστέλλεται. Ορίστε το ContextIndex:UsageStatistics:Endpoint για αποστολή.</value></data>
+  <data name="UsageStatsReceiverPlaceholder" xml:space="preserve"><value>Αυτή η έκδοση δεν έχει ακόμη παραλήπτη: τίποτα δεν αποστέλλεται.</value></data>
+  <data name="UsageStatsReceiverInvalid" xml:space="preserve"><value>Ο διαμορφωμένος παραλήπτης (ContextIndex:UsageStatistics:Endpoint) δεν είναι διεύθυνση HTTPS: τίποτα δεν αποστέλλεται.</value></data>
+  <data name="UsageStatsInstallationId" xml:space="preserve"><value>Αναγνωριστικό εγκατάστασης</value></data>
+  <data name="UsageStatsNotRegistered" xml:space="preserve"><value>Ανατίθεται από τον παραλήπτη στην πρώτη αποστολή</value></data>
+  <data name="UsageStatsCollectingSince" xml:space="preserve"><value>Συλλογή από</value></data>
+  <data name="UsageStatsPending" xml:space="preserve"><value>Ώρες σε αναμονή αποστολής</value></data>
+  <data name="UsageStatsSent" xml:space="preserve"><value>Ώρες που στάλθηκαν (διατηρούνται {0} ημέρες)</value></data>
+  <data name="UsageStatsChain" xml:space="preserve"><value>Έλεγχος ακεραιότητας</value></data>
+  <data name="UsageStatsChainOk" xml:space="preserve"><value>Ακέραιη</value></data>
+  <data name="UsageStatsChainBroken" xml:space="preserve"><value>Σπασμένη στην ώρα αρ. {0}: τα αποθηκευμένα στατιστικά άλλαξαν και δεν αποστέλλονται. Διαγράψτε τα τοπικά στατιστικά για να ξεκινήσετε από την αρχή.</value></data>
+  <data name="UsageStatsLastSend" xml:space="preserve"><value>Τελευταία αποστολή</value></data>
+  <data name="UsageStatsNotYet" xml:space="preserve"><value>Όχι ακόμη</value></data>
+  <data name="UsageStatsResult" xml:space="preserve"><value>Αποτέλεσμα</value></data>
+  <data name="UsageStatsNextSend" xml:space="preserve"><value>Επόμενη αποστολή</value></data>
+  <data name="UsageStatsResultSent" xml:space="preserve"><value>Στάλθηκε ({0} ώρες)</value></data>
+  <data name="UsageStatsResultNothing" xml:space="preserve"><value>Τίποτα για αποστολή</value></data>
+  <data name="UsageStatsResultChainBroken" xml:space="preserve"><value>Δεν στάλθηκε: τα αποθηκευμένα στατιστικά άλλαξαν</value></data>
+  <data name="UsageStatsResultRegistrationFailed" xml:space="preserve"><value>Δεν στάλθηκε: η εγγραφή στον παραλήπτη απέτυχε· θα επαναληφθεί αργότερα</value></data>
+  <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>Δεν στάλθηκε: ο παραλήπτης δεν αποδέχτηκε την υπογραφή· το ContextIndex εγγράφεται ξανά</value></data>
+  <data name="UsageStatsResultRejected" xml:space="preserve"><value>Ο παραλήπτης απέρριψε μια αναφορά ({0})</value></data>
+  <data name="UsageStatsResultFailed" xml:space="preserve"><value>Δεν στάλθηκε ({0})· οι ώρες παραμένουν αποθηκευμένες και θα σταλούν αργότερα</value></data>
+  <data name="UsageStatsSendNow" xml:space="preserve"><value>Αποστολή τώρα</value></data>
+  <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>Η «Αποστολή τώρα» χρειάζεται παραλήπτη (ContextIndex:UsageStatistics:Endpoint).</value></data>
+  <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>Ενεργοποιήστε τα στατιστικά χρήσης για αποστολή.</value></data>
+  <data name="UsageStatsDelete" xml:space="preserve"><value>Διαγραφή τοπικών στατιστικών</value></data>
+  <data name="UsageStatsDeleteConfirm" xml:space="preserve"><value>Διαγραφή όλων των στατιστικών χρήσης που είναι αποθηκευμένα σε αυτόν τον διακομιστή; Οι αναφορές που έχουν ήδη σταλεί παραμένουν στον παραλήπτη.</value></data>
+  <data name="UsageStatsDeleted" xml:space="preserve"><value>Τα τοπικά στατιστικά χρήσης διαγράφηκαν.</value></data>
+  <data name="UsageStatsTurnedOn" xml:space="preserve"><value>Τα στατιστικά χρήσης είναι ενεργοποιημένα.</value></data>
+  <data name="UsageStatsTurnedOff" xml:space="preserve"><value>Τα στατιστικά χρήσης είναι απενεργοποιημένα.</value></data>
+  <data name="UsageStatsSendDone" xml:space="preserve"><value>Η αποστολή ολοκληρώθηκε.</value></data>
+  <data name="UsageStatsLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των στατιστικών χρήσης.</value></data>
+  <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Ανανέωση προεπισκόπησης</value></data>
+  <data name="UsageStatsOpen" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
+  <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Ανώνυμες μετρήσεις που βοηθούν να βελτιωθεί το ContextIndex: δείτε ακριβώς τι αποστέλλεται, στείλτε τώρα ή απενεργοποιήστε.</value></data>
+  <data name="NavUsageStatistics" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
 </root>
