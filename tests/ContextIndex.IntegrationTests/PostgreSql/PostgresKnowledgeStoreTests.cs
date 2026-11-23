@@ -281,6 +281,13 @@ public sealed class PostgresKnowledgeStoreTests(PostgresTestDatabase database) :
     }
 
     [PostgresFact]
+    public async Task ReplaceAnalysis_leaves_unchanged_facts_untouched_when_asked()
+    {
+        await using var store = await database.CreateStoreAsync();
+        await ContextIndex.IntegrationTests.Storage.AnalysisReplacementScenario.RunAsync(store);
+    }
+
+    [PostgresFact]
     public async Task ReplaceAnalysis_replaces_facts_of_the_same_origin_only()
     {
         await using var store = await database.CreateStoreAsync();
