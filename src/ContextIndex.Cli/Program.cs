@@ -48,6 +48,7 @@ try
         "search" => await WithServicesAsync(configuration, sp => SearchAsync(sp, parsed)),
         "projects" => await WithServicesAsync(configuration, sp => ProjectsAsync(sp, parsed)),
         "setup-admin" => await WithServicesAsync(configuration, sp => SetupAdminAsync(sp, parsed)),
+        "setup-token" => await WithServicesAsync(configuration, sp => SetupTokenAsync(sp, parsed)),
         "reset-password" => await WithServicesAsync(configuration, sp => ResetPasswordAsync(sp, parsed)),
         "unlock" => await WithServicesAsync(configuration, sp => UnlockAsync(sp, parsed)),
         "models" => await WithServicesAsync(configuration, sp => ModelsAsync(sp, parsed)),
@@ -225,8 +226,52 @@ static async Task<int> SetupAdminAsync(IServiceProvider services, ParsedCommand 
     if (!await setup.IsSetupRequiredAsync()) return Fail("An administrator already exists.");
     var user = parsed.Arguments.FirstOrDefault() ?? "admin";
     var password = Environment.GetEnvironmentVariable("CONTEXTINDEX_ADMIN_PASSWORD") ?? ReadPassword("Administrator password (min. 12 characters): ");
-    await setup.CreateAdministratorAsync(user, parsed.Value("display-name") ?? user, password, parsed.Value("email"));
+    var administrator = await setup.CreateAdministratorAsync(user, parsed.Value("display-name") ?? user, password, parsed.Value("email"));
+    var codes = await scope.ServiceProvider.GetRequiredService<PasswordRecoveryService>().GenerateAsync(administrator, CancellationToken.None, "cli",
+        "printed by contextindex setup-admin");
     Console.WriteLine($"Administrator '{user}' created.");
+    Console.WriteLine();
+    Console.WriteLine("Recovery codes (shown only now - save them somewhere safe, e.g. a password manager or a printout):");
+    Console.WriteLine();
+    for (var i = 0; i < codes.Codes.Count; i++) Console.WriteLine($"  {i + 1,2}. {codes.Codes[i]}");
+    Console.WriteLine();
+    Console.WriteLine("If you forget your password, you can reset it only with one of these codes (each works once; sign-in page:");
+    Console.WriteLine("'Use a recovery code'), by another administrator, or on the server with 'contextindex reset-password'.");
+    Console.WriteLine("A reset link by e-mail exists only when e-mail (SMTP) is set up under Administration > Notifications.");
+    return 0;
+}
+
+static async Task<int> SetupTokenAsync(IServiceProvider services, ParsedCommand parsed)
+{
+    using var scope = services.CreateScope();
+    if (!await scope.ServiceProvider.GetRequiredService<SetupService>().IsSetupRequiredAsync())
+        return Fail("Setup is complete: an administrator exists, so no setup token is needed or accepted.");
+    var tokens = services.GetRequiredService<ISetupTokenStore>();
+    if (!parsed.Has("new"))
+    {
+        var state = tokens.GetState();
+        Console.WriteLine(state switch
+        {
+            { Exists: true, Expired: false, ExpiresAt: { } expires } => $"A setup token is valid until {expires.ToLocalTime():yyyy-MM-dd HH:mm:ss zzz}.",
+            { Exists: true } => "The last setup token has expired.",
+            _ => "No setup token has been issued yet.",
+        });
+        Console.WriteLine("Only its hash is stored. The server prints the token in its console and its log when it starts (journalctl -u contextindex,");
+        Console.WriteLine("Windows Event Viewer > Application > ContextIndex, docker logs <container>). To issue a new one (the previous one stops");
+        Console.WriteLine("working), run: contextindex setup-token --new   (as the account that runs the server, e.g. sudo -u contextindex ...)");
+        return 0;
+    }
+    var hadToken = tokens.GetState().Exists;
+    var token = tokens.Issue();
+    await services.GetRequiredService<ContextIndex.Core.Auditing.IAuditLog>().WriteAsync(new ContextIndex.Core.Auditing.AuditEvent
+    {
+        Actor = "cli", Action = "setup.token-issued",
+        Details = "issued by contextindex setup-token --new (previous token " + (hadToken ? "replaced" : "none") + "); printed on its console (the value is not recorded); channel=cli",
+    });
+    var options = services.GetRequiredService<ContextIndexOptions>();
+    var url = string.IsNullOrWhiteSpace(options.PublicBaseUrl) ? null : options.PublicBaseUrl.TrimEnd('/') + "/account/setup";
+    Console.Write(ContextIndex.Infrastructure.Setup.SetupTokenBanner.Render(ContextIndex.Infrastructure.Setup.SetupTokenBanner.Lines(token, url),
+        ContextIndex.Infrastructure.Setup.SetupTokenBanner.ConsoleSupportsColors()));
     return 0;
 }
 
@@ -255,8 +300,13 @@ static async Task<int> ResetPasswordAsync(IServiceProvider services, ParsedComma
     if (!result.Succeeded) return Fail(string.Join(" ", result.Errors.Select(e => e.Description)));
     await users.SetLockoutEndDateAsync(user, null);
     await users.ResetAccessFailedCountAsync(user);
+    // The last resort: the old recovery codes stop working and the user saves a new set at the next sign-in.
+    await scope.ServiceProvider.GetRequiredService<PasswordRecoveryService>().RequireNewCodesAsync(user, CancellationToken.None,
+        "contextindex reset-password: new codes at the next sign-in; channel=cli", "cli");
+    await users.UpdateSecurityStampAsync(user);
     await AuditAsync(scope.ServiceProvider, "user.password-reset", user);
     Console.WriteLine("Password reset; the account is unlocked and existing sessions are signed out.");
+    if (user.ExternalProvider is null) Console.WriteLine("At the next sign-in the user saves a new set of recovery codes (the old ones no longer work).");
     return 0;
 }
 

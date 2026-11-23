@@ -226,6 +226,8 @@ public static class DependencyInjection
             services.AddHostedService(sp => sp.GetRequiredService<Search.SearchWarmupService>());
         }
         services.AddIdentityModule();
+        // The first-run setup token (hash and expiry in the data directory), shared by the web host and the command-line tool.
+        services.AddSingleton<ISetupTokenStore>(sp => new Setup.SetupTokenFile(paths, options, sp.GetService<TimeProvider>()));
         services.AddReportsModule();
         services.AddSingleton<UsageRecorder>();
         services.AddSingleton<IUsageRecorder>(sp => sp.GetRequiredService<UsageRecorder>());
@@ -240,7 +242,8 @@ public static class DependencyInjection
         services.AddScoped<ContextIndex.Modules.Monitoring.Diagnostics.IDiagnosticsContributor, ContextIndex.Infrastructure.Monitoring.RuntimeDiagnosticsContributor>();
         // Notifications (docs/NOTIFICATIONS.md): e-mail, Telegram, webhooks and the in-app channel through a durable outbox. Delivered by the web
         // host only; the CLI and the stdio MCP server publish into a no-op publisher.
-        services.AddNotificationsModule(options.Notifications, options.PublicBaseUrl, dispatcher: host == ContextIndexHostKind.Web);
+        services.AddNotificationsModule(options.Notifications, options.PublicBaseUrl, dispatcher: host == ContextIndexHostKind.Web,
+            instanceName: string.IsNullOrWhiteSpace(options.Monitoring.InstanceName) ? Environment.MachineName : options.Monitoring.InstanceName.Trim());
         services.AddScoped<INotificationsDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
         services.AddSingleton<INotificationSecretProtector, NotificationSecretProtector>();
         services.AddScoped<IInAppNotificationSink, InAppNotificationSink>();

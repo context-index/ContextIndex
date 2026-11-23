@@ -14,6 +14,25 @@ public sealed class ApplicationUser : IdentityUser
     /// <summary>External identity provider scheme (null for local accounts).</summary>
     public string? ExternalProvider { get; set; }
     public string? ExternalSubject { get; set; }
+    /// <summary>
+    /// The user has to save a new set of recovery codes before using the application (new users, codes regenerated or credentials reset
+    /// by an administrator, local accounts that existed before recovery codes). Only for local accounts.
+    /// </summary>
+    public bool RecoveryCodesRequired { get; set; }
+}
+
+/// <summary>
+/// One-time recovery code of a local account (resets a forgotten password offline). Only a password hash of the code is stored; the
+/// codes of one set share <see cref="BatchId"/>.
+/// </summary>
+public sealed class RecoveryCode
+{
+    public long Id { get; set; }
+    public string UserId { get; set; } = "";
+    public string Hash { get; set; } = "";
+    public string BatchId { get; set; } = "";
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? UsedAt { get; set; }
 }
 
 public enum PrincipalType { User = 0, Role = 1, Group = 2 }
@@ -63,6 +82,7 @@ public interface IIdentityDb
     DbSet<IdentityUserRole<string>> UserRoles { get; }
     DbSet<ProjectPermission> ProjectPermissions { get; }
     DbSet<ApiKey> ApiKeys { get; }
+    DbSet<RecoveryCode> RecoveryCodes { get; }
     DbSet<AuditEvent> AuditEvents { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
