@@ -4511,6 +4511,8 @@
   <data name="AiRtSumNoSchedules" xml:space="preserve"><value>χωρίς χρονοδιαγράμματα</value></data>
   <data name="AiRtSumDefaults" xml:space="preserve"><value>Προεπιλογές</value></data>
   <data name="AiPlPinUnusable" xml:space="preserve"><value>Καρφιτσωμένο στο {0}, αλλά δεν μπορεί να χρησιμοποιηθεί τώρα</value></data>
+  <data name="AiPinReason_load_failed" xml:space="preserve"><value>Η φόρτωση του μοντέλου σε αυτή τη GPU απέτυχε (συχνά λίγη μνήμη γραφικών).</value></data>
+  <data name="AiPinReason_no_device" xml:space="preserve"><value>Το llama.cpp δεν μπορεί να χρησιμοποιήσει αυτή τη GPU (λογισμικό απόδοσης ή παλαιότερη από Vulkan 1.2).</value></data>
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Τεχνικές λεπτομέρειες</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Δεν υπήρχε χώρος για αυτό το μοντέλο. Με την επιλογή «Αποφόρτωση αδρανών μοντέλων για χώρο» τα αδρανή μοντέλα αποφορτώνονται αυτόματα για αυτό.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Ενεργοποίηση</value></data>

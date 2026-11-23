@@ -4524,6 +4524,8 @@
   <data name="AiRtSumNoSchedules" xml:space="preserve"><value>no schedules</value></data>
   <data name="AiRtSumDefaults" xml:space="preserve"><value>Defaults</value></data>
   <data name="AiPlPinUnusable" xml:space="preserve"><value>Pinned to {0}, but it cannot be used now</value></data>
+  <data name="AiPinReason_load_failed" xml:space="preserve"><value>Loading the model onto this GPU failed (often too little video memory).</value></data>
+  <data name="AiPinReason_no_device" xml:space="preserve"><value>llama.cpp cannot use this GPU (a software renderer, or older than Vulkan 1.2).</value></data>
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Technical details</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>There was no room for this model. With “Unload idle models to make room” on, idle models are unloaded for it automatically.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Turn it on</value></data>

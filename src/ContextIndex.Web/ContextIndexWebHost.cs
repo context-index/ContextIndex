@@ -400,11 +400,13 @@ public static class ContextIndexWebHost
             ConfigureApiReference(o, http);
             // The page's script tags carry the nonce of the response's Content-Security-Policy, and so do its style elements: Scalar
             // reads the nonce from <meta property="csp-nonce">, js/api-docs-csp.js sets it on the style elements Scalar's components
-            // create without it.
+            // create without it. css/api-docs.css corrects Scalar's layout (markdown tables, right-to-left); a style sheet of this
+            // origin needs no nonce.
             var nonce = ContentSecurityPolicy.Nonce(http);
             o.Nonce = nonce;
-            o.HeadContent = nonce is null ? null
-                : $"<meta property=\"csp-nonce\" content=\"{nonce}\" /><script src=\"{http.Request.PathBase}/js/api-docs-csp.js\"></script>";
+            var styles = $"<link rel=\"stylesheet\" href=\"{http.Request.PathBase}/css/api-docs.css\" />";
+            o.HeadContent = nonce is null ? styles
+                : $"<meta property=\"csp-nonce\" content=\"{nonce}\" /><script src=\"{http.Request.PathBase}/js/api-docs-csp.js\"></script>{styles}";
         }).RequireAuthorization(Policies.Interactive);
         app.MapContextIndexApi();
         if (options.RemoteMcp.Enabled)

@@ -4511,6 +4511,8 @@
   <data name="AiRtSumNoSchedules" xml:space="preserve"><value>sem agendamentos</value></data>
   <data name="AiRtSumDefaults" xml:space="preserve"><value>Padrões</value></data>
   <data name="AiPlPinUnusable" xml:space="preserve"><value>Fixado em {0}, mas não pode ser usado agora</value></data>
+  <data name="AiPinReason_load_failed" xml:space="preserve"><value>O carregamento do modelo nesta GPU falhou (muitas vezes pouca memória de vídeo).</value></data>
+  <data name="AiPinReason_no_device" xml:space="preserve"><value>O llama.cpp não pode usar esta GPU (um renderizador por software ou anterior ao Vulkan 1.2).</value></data>
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Detalhes técnicos</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Não havia espaço para este modelo. Com «Descarregar modelos inativos para dar lugar», os modelos inativos são descarregados automaticamente para ele.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Ligar</value></data>

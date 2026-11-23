@@ -4511,6 +4511,8 @@
   <data name="AiRtSumNoSchedules" xml:space="preserve"><value>بلا جداول</value></data>
   <data name="AiRtSumDefaults" xml:space="preserve"><value>الإعدادات الافتراضية</value></data>
   <data name="AiPlPinUnusable" xml:space="preserve"><value>مثبّت على {0}، لكن لا يمكن استخدامه الآن</value></data>
+  <data name="AiPinReason_load_failed" xml:space="preserve"><value>فشل تحميل النموذج على هذه الـ GPU (غالبًا بسبب قلة ذاكرة الرسوميات).</value></data>
+  <data name="AiPinReason_no_device" xml:space="preserve"><value>لا يستطيع llama.cpp استخدام هذه الـ GPU (عارض برمجي، أو أقدم من Vulkan 1.2).</value></data>
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>تفاصيل تقنية</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>لم تكن هناك مساحة لهذا النموذج. مع «أزِل النماذج الخاملة لإفساح المجال» يُلغى تحميل النماذج الخاملة تلقائيًا من أجله.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>فعّله</value></data>
