@@ -54,6 +54,7 @@ public sealed class ChatService(
     ProjectKnowledgeTools? tools = null,
     IReleaseNotesSource? releaseNotes = null,
     ChatAnswerManager? answers = null,
+    ContextIndex.Core.Usage.FeatureUsageCounters? featureUsage = null,
     IAuditLog? audit = null)
 {
     /// <summary>
@@ -1195,6 +1196,8 @@ public sealed class ChatService(
             usageRecord.MessageId = message.Id;
             usageRecord.Timestamp = DateTimeOffset.UtcNow;
             db.ChatUsage.Add(usageRecord);
+            // Anonymous usage statistics: one answer of a local or a remote model (the kind only, never the model's name).
+            featureUsage?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Chat(usageRecord.Model));
             await db.SaveChangesAsync(CancellationToken.None);
         }
         catch (DbUpdateException ex)

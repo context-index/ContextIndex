@@ -63,6 +63,7 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         ["search"] = "read-only: a search",
         ["projects"] = "audited: project.created project.deleted",
         ["setup-admin"] = "audited: setup.administrator-created",
+        ["setup-token"] = "audited: setup.token-issued",
         ["reset-password"] = "audited: user.password-reset",
         ["unlock"] = "audited: user.unlocked",
         ["models"] = "audited: model.license-accepted model.download-completed model.download-failed model.deleted",
@@ -82,8 +83,9 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         "instance.id", "knowledge.read", "notifications.telegram.offset", "plugins.packages.allow-unverified", "requests.day", "requests.hour",
         "requests.minute", "resource.day", "resource.hour", "resource.minute", "setup-connector.json", "storage.defaults", "storage.installation-id",
         "telegram.token", "text-embedding-nomic-embed-text-v1.5", "update.available", "updates.state", "usage-statistics.state", "monitoring.rollups",
+        "notifications.email.last-test",
         // Notification kinds of the monitoring module.
-        "database.unreachable", "indexing.failed",
+        "database.unreachable", "indexing.failed", "indexing.file_errors", "indexing.watch_failed", "storage.connector_check_failed", "storage.large_sqlite",
     };
 
     private IReadOnlyList<RouteEndpoint> Endpoints() =>
@@ -181,7 +183,7 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
             var text = File.ReadAllText(file);
             if (!text.Contains("AuditEvent", StringComparison.Ordinal) && !text.Contains("AuditAsync", StringComparison.Ordinal)
                                                                        && !text.Contains("Audited(", StringComparison.Ordinal)) continue;
-            foreach (Match match in Regex.Matches(text, "\"(?<name>[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*){1,2})\""))
+            foreach (Match match in Regex.Matches(text, "\"(?<name>[a-z][a-z0-9_-]*(\\.[a-z0-9][a-z0-9_-]*){1,2})\""))
             {
                 var name = match.Groups["name"].Value;
                 if (NotActions.Contains(name) || file.EndsWith("AuditActions.cs", StringComparison.Ordinal)) continue;

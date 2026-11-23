@@ -769,6 +769,9 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>Kullanım istatistiklerini aç veya kapat (denetlenir). Kapalı, toplamayı ve göndermeyi hemen durdurur.</value></data>
   <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Bekleyen dilimleri şimdi gönder (denetlenir). usage-statistics-disabled veya usage-statistics-no-endpoint koduyla 409.</value></data>
   <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Yerel kullanım istatistiklerini sil (gönderilmiş ve gönderilmemiş dilimler) ve yeni bir zincir başlat (denetlenir).</value></data>
+  <data name="Basic_statistics_only_62ec686c" xml:space="preserve"><value>Yalnızca temel istatistikler</value></data>
+  <data name="Include_feature_usage_7612a4c2" xml:space="preserve"><value>Özellik kullanımını dahil et</value></data>
+  <data name="Include_feature_usage_in_c7ce3c1f" xml:space="preserve"><value>Özellik kullanımını raporlara dahil et veya etme (denetlenir; varsayılan olarak açık). Kapalıyken özellik kullanımı sayımları hemen silinir; temel istatistikler sürer.</value></data>
   <data name="Disabled_75081b59" xml:space="preserve"><value>Devre dışı</value></data>
   <data name="One_project_configuration_folder_00a0a3f2" xml:space="preserve"><value>Tek bir proje yapılandırması (klasör yolları yalnızca çağıran projeyi yönetebiliyorsa); oluşturulan bir projenin Location değeri.</value></data>
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>Location başlığı GET /api/v1/monitoring/indexing/runs/{runId} adresini gösterir: çalışmanın durumu, süreleri ve canlı ilerlemesi.</value></data>

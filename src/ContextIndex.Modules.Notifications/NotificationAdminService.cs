@@ -135,7 +135,16 @@ public sealed class NotificationAdminService(
         if (string.IsNullOrWhiteSpace(address)) throw new InvalidOperationException(ServiceMessages.NtfNoEmailAddress);
         if (!NotificationSettings.IsEmail(address))
             throw new ValidationException(new Dictionary<string, string[]> { ["to"] = [ServiceMessages.NtfEmailAddressInvalid] });
-        return await tester.SendAsync(NotificationChannels.Email, null, null, address, await LanguageAsync(scope, cancellationToken), "/admin/notifications", cancellationToken);
+        var result = await tester.SendAsync(NotificationChannels.Email, null, null, address, await LanguageAsync(scope, cancellationToken), "/admin/notifications", cancellationToken);
+        // "Forgot password?" is offered only while the last test with the current settings succeeded.
+        await settingsStore.RecordEmailTestAsync(settings.Email, result.Success, result.Error, CancellationToken.None);
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = scope.DisplayName, ActorId = scope.UserId, Action = "notifications.email-tested", Target = address, Success = result.Success,
+            Details = $"server {settings.Email.Host}:{settings.Email.Port} ({settings.Email.Security}); " + (result.Success ? "test message sent" : "failed: " + result.Error) +
+                      $"; channel={scope.Channel}",
+        }, CancellationToken.None);
+        return result;
     }
 
     /// <summary>Checks the bot token (getMe, stores the bot's user name) and sends a test message to <paramref name="chatId"/> (default: the administrator's connected chat).</summary>

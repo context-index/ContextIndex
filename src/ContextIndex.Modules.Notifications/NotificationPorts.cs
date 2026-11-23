@@ -46,6 +46,9 @@ public static class NotificationTextKeys
     public const string TestTitle = "NtfTestTitle";
     public const string TestBody = "NtfTestBody";
     public const string TelegramConnected = "NtfTelegramConnectedMessage";
+    public const string MailSentBy = "MailSentBy";
+    public const string MailLinkFallback = "MailLinkFallback";
+    public const string MailTestReason = "MailTestReason";
 
     public static string Severity(NotificationSeverity severity) => severity switch
     {
@@ -82,7 +85,8 @@ public static class NotificationMessages
 {
     public const string SettingsPath = "/account/notifications";
 
-    public static NotificationMessage For(NotificationDelivery delivery, NotificationSettings settings, INotificationTextLocalizer localizer, string? configuredBaseUrl)
+    public static NotificationMessage For(NotificationDelivery delivery, NotificationSettings settings, INotificationTextLocalizer localizer, string? configuredBaseUrl,
+        string? instanceName = null)
     {
         var culture = delivery.Culture;
         var severity = NotificationSeverities.Parse(delivery.Severity);
@@ -100,8 +104,13 @@ public static class NotificationMessages
             Body = delivery.Body,
             Url = Absolute(baseUrl, delivery.Link),
             OpenLabel = localizer.Text(culture, NotificationTextKeys.OpenInApp, "Open in ContextIndex"),
-            Footer = delivery.UserId is null ? null
-                : localizer.Text(culture, NotificationTextKeys.EmailFooter, "You receive this message because of your notification settings in ContextIndex."),
+            Footer = delivery.UserId is not null
+                ? localizer.Text(culture, NotificationTextKeys.EmailFooter, "You receive this message because of your notification settings in ContextIndex.")
+                : delivery.EventType == NotificationEventTypes.Test
+                    ? localizer.Text(culture, NotificationTextKeys.MailTestReason, "You receive this message because an administrator sent a test message to this address.")
+                    : null,
+            LinkFallback = localizer.Text(culture, NotificationTextKeys.MailLinkFallback, "If the button does not work, copy this address into your browser:"),
+            SentBy = localizer.Text(culture, NotificationTextKeys.MailSentBy, "Sent by ContextIndex on {0}", string.IsNullOrWhiteSpace(instanceName) ? "ContextIndex" : instanceName),
             SettingsUrl = delivery.UserId is null ? null : Absolute(baseUrl, SettingsPath),
             SettingsLabel = localizer.Text(culture, NotificationTextKeys.SettingsLink, "Notification settings"),
             OccurredAt = delivery.CreatedAt,

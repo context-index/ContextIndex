@@ -17,7 +17,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261123214645_AuditChannel";
+    public override string LastMigrationId => "20261123231620_AuditChannel";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1048,6 +1048,20 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ci_storage_jobs");
             });
 
+        modelBuilder.Entity("ContextIndex.Infrastructure.UsageStatistics.FeatureUsageCount", b =>
+            {
+                b.Property<string>("Key")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.Property<long>("Count")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Key");
+
+                b.ToTable("ci_feature_usage");
+            });
+
         modelBuilder.Entity("ContextIndex.Infrastructure.UsageStatistics.UsageBucket", b =>
             {
                 var id = b.Property<long>("Id")
@@ -1578,6 +1592,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("PhoneNumberConfirmed")
                     .HasColumnType("boolean");
 
+                b.Property<bool>("RecoveryCodesRequired")
+                    .HasColumnType("boolean");
+
                 b.Property<string>("SecurityStamp")
                     .HasColumnType("text");
 
@@ -1643,6 +1660,42 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("ci_project_permissions");
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.Identity.RecoveryCode", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("BatchId")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Hash")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<DateTimeOffset?>("UsedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("ci_recovery_codes");
             });
 
         modelBuilder.Entity("ContextIndex.Modules.Monitoring.MetricSample", b =>

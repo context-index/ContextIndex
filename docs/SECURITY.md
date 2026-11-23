@@ -16,7 +16,10 @@
   credentials in the URL, optional host allow-list (`ContextIndex:Git:AllowedRemoteHosts`). Clone/fetch run without credential
   helpers, without HTTP redirects, with only the https/ssh transports and with `GIT_SSH_COMMAND` defaulting to
   `ssh -o BatchMode=yes -o IdentityAgent=none` (no SSH agent of the service account).
-- **Offline by default:** no telemetry, no external AI APIs. The only outbound connections are an administrator-initiated model
+- **Anonymous usage statistics:** counts and classes only, never names, paths, queries, prompts or content, and no click tracking
+  (feature usage is aggregated per period and allow-listed); shown in full before they are sent and switchable off, also separately for the
+  feature usage ([USAGE-STATISTICS.md](USAGE-STATISTICS.md)).
+- **Offline by default:** no other telemetry, no external AI APIs. The only outbound connections are an administrator-initiated model
   download (pinned revision, SHA-256 verified), configured Git remotes, the configured OIDC provider and - only after an administrator
   enabled it or pressed *Check now* - the update check against GitHub Releases and the verified download of a release archive
   (HTTPS, allow-listed hosts, no connections to non-public addresses, no installation data sent; [UPDATES.md](UPDATES.md);
@@ -41,10 +44,12 @@
   user ends their sessions within that interval, and so does a user changing their own password (every session of the account,
   the current one included, and its OAuth tokens; API keys stay valid). Login, logout and setup forms use antiforgery tokens. Cookie-authenticated
   state-changing API calls additionally require `X-Requested-With: ContextIndex` (only API-key and bearer-token requests are exempt).
-- First-run setup is possible only while no user exists, from the local machine or with a one-time token printed to the server log.
-  "Local machine" means a loopback client address **and** a loopback `Host` header (`localhost`, `127.0.0.1`, `[::1]`) without
-  forwarding headers; in local mode requests for other host names are rejected (DNS-rebinding protection, see `AllowedHosts` in
-  CONFIGURATION.md). Setup is serialized and unique at database level, so concurrent attempts create exactly one administrator.
+- First-run setup is possible only while no user exists and always needs the one-time **setup token**, also in a browser on the
+  same machine (see [First-run setup](#first-run-setup)). In local mode requests for host names other than `localhost`, `127.0.0.1`
+  and `[::1]` are rejected (DNS-rebinding protection, see `AllowedHosts` in CONFIGURATION.md). Setup is serialized and unique at
+  database level, so concurrent attempts create exactly one administrator.
+- Forgotten passwords: recovery codes (offline) for every local account, a reset link by e-mail only where e-mail works, an
+  administrator, or `contextindex reset-password` on the server (see [Forgotten passwords](#forgotten-passwords)).
 - External OpenID Connect sign-in (authorization code + PKCE) with group-to-role mapping. Provider errors, invalid state, nonce or
   correlation end on the sign-in page (audited). Accounts are linked only by provider subject (`sub`), never by user name or e-mail.
   The integration is verified automatically against a **simulated** OIDC provider (`tests/ContextIndex.TestIdentityProvider`),
@@ -60,6 +65,65 @@
   configuration. Development certificates and ephemeral keys are never used.
 - API keys: 256-bit random secrets (`cix_` prefix), stored as SHA-256, optional expiry and project restriction, revocable,
   last-use tracking. Effective access = key restriction ∩ the owner's current permissions.
+
+## First-run setup
+
+- While no user exists the setup page (`/account/setup`) asks for the **setup token**: 20 random characters (100 bits) in four groups,
+  valid **30 minutes** (`ContextIndex:Setup:TokenLifetime`, 1 minute to 24 hours). It is required for every setup, local or remote: a
+  local browser can be any process of any user on the machine, and a reverse proxy on the same host makes remote clients look local.
+  There is deliberately no switch to turn the token off: the token is printed where the operator already looks, and unattended
+  installations use `contextindex setup-admin`, which needs access to the data directory instead.
+- The web host issues a token when it starts (after the in-process restart of the first-run database choice it shows the same one again)
+  and prints it in a framed banner on the console (coloured on a terminal; plain text when the output is redirected: journald, a log
+  file, `docker logs`) and as a warning in the application log (journald, Windows Event Log: Application, source ContextIndex). It is
+  never shown on a web page. The setup page says where to find it and shows until when it is valid, or that it expired.
+- **Request a new token** on the setup page issues a new token (console and log only), at most once a minute; the previous token stops
+  working. `contextindex setup-token` shows the state, `contextindex setup-token --new` issues a new token and prints it (run it as the
+  account that runs the server, e.g. `sudo -u contextindex contextindex setup-token --new`).
+- Only a SHA-256 hash and the issue and expiry times are stored, in `<data>/setup-token.json` (mode 0600 outside Windows; on Windows an
+  ACL without inheritance for the owner, SYSTEM, Administrators and the accounts the data directory grants access to explicitly, such as
+  the service account). Candidates are compared in constant time. The setup forms are limited per client address (the sign-in limit)
+  and protected by antiforgery tokens. A token accepted once is remembered for the other setup forms in an encrypted, HttpOnly,
+  `SameSite=Strict` cookie that is checked against the stored hash on every use.
+- The token file is deleted as soon as the first administrator exists; the setup endpoints refuse every request from then on.
+- Audited: `setup.token-issued` (server start, setup page, CLI; never the value), `setup.token-issue-refused`, `setup.token-rejected`
+  (wrong, missing or expired token), `setup.administrator-created`, `setup.completed`, `setup.email-skipped`.
+
+## Forgotten passwords
+
+- **Recovery codes.** Every local account has 10 one-time codes (`xxxxx-xxxxx`, 50 random bits each from a 32-character alphabet
+  without 0, 1, l and o). The first administrator gets them in the setup (step 2) or from `contextindex setup-admin`; users created by an
+  administrator, users whose codes an administrator regenerated or whose password was reset (UI or `contextindex reset-password`) and
+  local accounts that existed before recovery codes save a new set at their next sign-in. Until they confirm *I have saved my recovery
+  codes* that browser session reaches only the codes page and sign-out: pages redirect there, the HTTP API and MCP answer 403 for the
+  session (API keys and OAuth tokens are not affected). Each visit of the page shows a new set; the confirmation names the set it
+  saves. The codes can be copied, downloaded as a .txt file and printed.
+- Codes are stored only as password hashes (ASP.NET Core Identity's PBKDF2 hasher, salted per code) and verified in constant time; every
+  attempt checks all stored codes (unknown accounts the same number of dummy hashes), so neither the answer nor its time reveals whether
+  an account exists, how many codes it has left or which code matched. A code works once (claimed atomically). Wrong codes are limited
+  to 5 per account name in 15 minutes and by the sign-in rate limit per client address. The new password follows the password rules,
+  checked before the code. Using a code sets the password, ends a lockout and every session of the account (security stamp), and is
+  audited as `user.recovery-code-used` (never the code); administrators are notified like for other account changes. After the last
+  code the user gets a new set at the next sign-in.
+- Users regenerate their codes in their profile with the current password (wrong passwords count like those of password changes);
+  the profile shows how many unused codes are left and warns at two or fewer. Administrators regenerate a user's codes under
+  Administration → Users & Access. Accounts of an identity provider have no codes: they reset their password at the provider.
+- **Reset link by e-mail.** "Forgot password?" appears on the sign-in page only while the e-mail channel is on, its last test message
+  with the current SMTP settings (server, port, security, user, sender; a new SMTP password counts as untested) succeeded, an
+  administrator has not switched *Password reset by e-mail* off, and a public address for links is known (`ContextIndex:PublicBaseUrl`
+  or the notification settings; in local mode a direct loopback request uses its own address). Where it is unavailable, administrators
+  see why under Users & Access, with a link to the e-mail settings.
+- A request (user name or e-mail address) always gets the same answer and is handled in the background, so the response time does not
+  depend on the account either. Only enabled local accounts with an e-mail address get a link, at most 3 per account and hour, in the
+  user's notification language. The link carries an ASP.NET Core Identity reset token: valid 30 minutes and bound to the account's
+  security stamp, so it works once and stops working after any other password change. It is sent directly, not through the
+  notification outbox, so it is never stored in the delivery log. A reset ends every session and a lockout. Audited:
+  `user.password-reset-requested` (sent, not sent, limited or unavailable), `user.password-reset-link-failed`,
+  `user.password-reset-by-email`.
+- Further audit entries: `user.recovery-codes-generated` (shown once; with the channel), `user.recovery-codes-saved`,
+  `user.recovery-codes-save-failed`, `user.recovery-codes-regenerated` (by the user or an administrator),
+  `user.recovery-codes-regenerate-failed`, `user.recovery-codes-invalidated`, `user.recovery-code-failed`, `user.email-changed`,
+  `notifications.email-tested`, and `notifications.settings-updated` with the changed e-mail settings as `old -> new`.
 
 ## Authorization
 
@@ -140,7 +204,9 @@ package, request analytics, indexing logs, chat memory and usage, reports). Each
   (password, secret, token, API key, private key, credentials, connection string) whatever the writer passed;
 - **result:** success or failure, with the reason of a failure.
 
-Content is never audited: no code, search queries, chat questions, answers, titles or memory text (only that a memory or a title changed).
+Content is never audited: no code, search queries, chat questions, answers, titles or memory text (only that a memory or a title changed). The
+setup token and every recovery code and password reset action are audited as well (see [Forgotten passwords](#forgotten-passwords)); no
+token, code or password is ever written.
 
 How it works: entry points set the actor once (`AuditContext`: the HTTP pipeline per request, the Blazor circuit per UI event, the CLI per
 command); services write the entries with their old → new values (`AuditChanges`); every state-changing HTTP endpoint is marked
@@ -199,6 +265,11 @@ The list is generated from `AuditActions` (`CONTEXTINDEX_UPDATE_AUDIT_DOCS=1` wi
 | Action | Records |
 |---|---|
 | `setup.administrator-created` | The first administrator was created during setup. |
+| `setup.completed` | The first-run setup was completed. |
+| `setup.token-issued` | A one-time setup token was issued (web host start or contextindex setup-token --new); the token is never recorded. |
+| `setup.token-issue-refused` | Issuing a new setup token was refused. |
+| `setup.token-rejected` | A setup request with a missing, wrong or expired setup token was rejected. |
+| `setup.email-skipped` | The e-mail step of the first-run setup was skipped. |
 
 **user**
 
@@ -214,6 +285,18 @@ The list is generated from `AuditActions` (`CONTEXTINDEX_UPDATE_AUDIT_DOCS=1` wi
 | `user.provisioned-external` | A user was created on first external sign-in. |
 | `user.external-issuer-bound` | An existing user was bound to the external identity provider. |
 | `user.language-changed` | A user changed the language of the interface and of their notifications. |
+| `user.email-changed` | A user's e-mail address was changed. |
+| `user.password-reset-requested` | A password reset by e-mail was requested (the link is never recorded). |
+| `user.password-reset-by-email` | A password was reset with an e-mailed link. |
+| `user.password-reset-link-failed` | A password reset link was refused (invalid, expired or already used). |
+| `user.recovery-code-used` | A password was reset with a recovery code (the code is never recorded). |
+| `user.recovery-code-failed` | A recovery code was refused. |
+| `user.recovery-codes-generated` | Recovery codes were generated. |
+| `user.recovery-codes-saved` | A user confirmed that the recovery codes are saved. |
+| `user.recovery-codes-save-failed` | Confirming the saved recovery codes failed. |
+| `user.recovery-codes-regenerated` | A user's recovery codes were regenerated (the old ones no longer work). |
+| `user.recovery-codes-regenerate-failed` | Regenerating recovery codes failed. |
+| `user.recovery-codes-invalidated` | A user's recovery codes were invalidated. |
 
 **permission**
 
@@ -457,6 +540,7 @@ The list is generated from `AuditActions` (`CONTEXTINDEX_UPDATE_AUDIT_DOCS=1` wi
 | `notifications.secret-stored` | A notification secret (SMTP password, bot token) was stored; the value is never recorded. |
 | `notifications.secret-removed` | A notification secret was removed. |
 | `notifications.test-sent` | A test notification was sent (e-mail, Telegram, webhook or a user's own channel; failures with the reason). |
+| `notifications.email-tested` | The SMTP settings were tested with a message (setup or administration), with the outcome. |
 | `notifications.webhook-created` | A webhook was created (system or personal). |
 | `notifications.webhook-updated` | A webhook was changed (old → new; the secret only as changed). |
 | `notifications.webhook-deleted` | A webhook was deleted. |
@@ -492,8 +576,14 @@ The list is generated from `AuditActions` (`CONTEXTINDEX_UPDATE_AUDIT_DOCS=1` wi
 | `usage-statistics.disabled` | Anonymous usage statistics were switched off. |
 | `usage-statistics.sent` | The usage statistics report was sent. |
 | `usage-statistics.deleted` | The local usage statistics data was deleted. |
+| `usage-statistics.feature-usage-enabled` | Counting which features are used was switched on in the usage statistics. |
+| `usage-statistics.feature-usage-disabled` | Counting which features are used was switched off in the usage statistics. |
+| `usage-statistics.registered` | The installation registered with the usage statistics receiver. |
+| `usage-statistics.registration-failed` | Registering with the usage statistics receiver failed. |
+| `usage-statistics.send-failed` | Sending the usage statistics report failed. |
+| `usage-statistics.pruned` | Usage statistics data older than its retention was deleted. |
 
-Renamed actions (older entries keep the old name; filters find both): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`.
+Renamed actions (older entries keep the old name; filters find both): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 
 <!-- audit-actions:end -->
 

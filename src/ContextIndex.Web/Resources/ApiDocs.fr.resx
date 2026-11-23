@@ -769,6 +769,9 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>Activer ou désactiver les statistiques d'utilisation (audité). Désactivé arrête immédiatement la collecte et l'envoi.</value></data>
   <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Envoyer maintenant les compartiments en attente (audité). 409 avec le code usage-statistics-disabled ou usage-statistics-no-endpoint.</value></data>
   <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Supprimer les statistiques d'utilisation locales (compartiments envoyés et non envoyés) et commencer une nouvelle chaîne (audité).</value></data>
+  <data name="Basic_statistics_only_62ec686c" xml:space="preserve"><value>Statistiques de base uniquement</value></data>
+  <data name="Include_feature_usage_7612a4c2" xml:space="preserve"><value>Inclure l'utilisation des fonctionnalités</value></data>
+  <data name="Include_feature_usage_in_c7ce3c1f" xml:space="preserve"><value>Inclure ou non l'utilisation des fonctionnalités dans les rapports (journalisé ; activé par défaut). Désactivé, les comptages d'utilisation des fonctionnalités sont supprimés aussitôt ; les statistiques de base continuent.</value></data>
   <data name="Disabled_75081b59" xml:space="preserve"><value>Désactivé</value></data>
   <data name="One_project_configuration_folder_00a0a3f2" xml:space="preserve"><value>Une configuration de projet (chemins des dossiers uniquement si l'appelant peut gérer le projet) ; la Location d'un projet créé.</value></data>
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>L'en-tête Location pointe vers GET /api/v1/monitoring/indexing/runs/{runId} : l'état, les durées et la progression en direct de l'exécution.</value></data>

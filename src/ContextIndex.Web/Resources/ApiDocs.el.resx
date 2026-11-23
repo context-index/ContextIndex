@@ -769,6 +769,9 @@ strings, οι τιμές null παραλείπονται.
   <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>Ενεργοποίηση ή απενεργοποίηση των στατιστικών χρήσης (καταγράφεται). Η απενεργοποίηση σταματά αμέσως τη συλλογή και την αποστολή.</value></data>
   <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Αποστολή τώρα των διαστημάτων σε αναμονή (καταγράφεται). 409 με τον κωδικό usage-statistics-disabled ή usage-statistics-no-endpoint.</value></data>
   <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Διαγραφή των τοπικών στατιστικών χρήσης (σταλμένα και μη σταλμένα διαστήματα) και έναρξη νέας αλυσίδας (καταγράφεται).</value></data>
+  <data name="Basic_statistics_only_62ec686c" xml:space="preserve"><value>Μόνο βασικά στατιστικά</value></data>
+  <data name="Include_feature_usage_7612a4c2" xml:space="preserve"><value>Συμπερίληψη χρήσης λειτουργιών</value></data>
+  <data name="Include_feature_usage_in_c7ce3c1f" xml:space="preserve"><value>Συμπερίληψη ή όχι της χρήσης λειτουργιών στις αναφορές (καταγράφεται· ενεργό από προεπιλογή). Όταν είναι ανενεργό, οι μετρήσεις χρήσης λειτουργιών απορρίπτονται αμέσως· τα βασικά στατιστικά συνεχίζονται.</value></data>
   <data name="Disabled_75081b59" xml:space="preserve"><value>Απενεργοποιημένο</value></data>
   <data name="One_project_configuration_folder_00a0a3f2" xml:space="preserve"><value>Μία διαμόρφωση έργου (διαδρομές φακέλων μόνο όταν ο καλών μπορεί να διαχειριστεί το έργο)· το Location ενός έργου που δημιουργήθηκε.</value></data>
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>Η κεφαλίδα Location δείχνει στο GET /api/v1/monitoring/indexing/runs/{runId}: την κατάσταση, τους χρόνους και τη ζωντανή πρόοδο της εκτέλεσης.</value></data>

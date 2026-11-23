@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "usage-report.schema.json",
-  "title": "ContextIndex anonymous usage report, schema 1",
-  "description": "Body of POST {endpoint}/v1/report, signed with X-ContextIndex-Signature: v1=hex(HMAC-SHA256(secret, timestamp + '.' + body)). Counters, classes and catalog ids only: no names, paths, queries, prompts, user names or network addresses. Mirrors UsageReport.cs; new optional fields may be added under schema 1.",
+  "title": "ContextIndex anonymous usage report, schemas 1 and 2",
+  "description": "Body of POST {endpoint}/v1/report, signed with X-ContextIndex-Signature: v1=hex(HMAC-SHA256(secret, timestamp + '.' + body)). Counters, classes and catalog ids only: no names, paths, queries, prompts, user names or network addresses. Mirrors UsageReport.cs. Schema 2 = schema 1 plus the features section (aggregated feature usage, allow-listed keys from ContextIndex.Core/Usage/feature-usage-keys.json); new optional fields may be added within a schema.",
   "type": "object",
   "required": ["schema", "batchId", "installationId", "createdAt", "installation", "state", "buckets", "chain"],
   "properties": {
-    "schema": { "const": 1 },
+    "schema": { "enum": [1, 2] },
     "batchId": { "type": ["string", "null"], "format": "uuid", "description": "Random report id; a retried report keeps it (idempotency). Null only in a local preview." },
     "installationId": { "type": ["string", "null"], "maxLength": 64, "description": "Issued by POST /v1/register. Null only in a local preview before registration." },
     "createdAt": { "type": "string", "format": "date-time" },
@@ -100,9 +100,42 @@
       "type": "object",
       "required": ["verified"],
       "properties": { "verified": { "type": "boolean" } }
+    },
+    "features": {
+      "type": "object",
+      "description": "Schema 2 only: aggregated feature usage of a period. Counts only (no click positions, no session recording, no times of single uses, no names).",
+      "required": ["from", "to", "counts", "settings"],
+      "properties": {
+        "from": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+        "to": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+        "counts": {
+          "type": "object",
+          "maxProperties": 1024,
+          "description": "category:name -> uses in the period; names from the allow-list.",
+          "propertyNames": { "pattern": "^(page|feature|mcp|api|cli|error|theme|language):[a-z0-9/{}._-]{1,100}$" },
+          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 1000000000 }
+        },
+        "settings": {
+          "type": "object",
+          "required": ["sso", "notificationChannels", "projects", "users", "plugins"],
+          "properties": {
+            "sso": { "type": "boolean" },
+            "notificationChannels": {
+              "type": "array",
+              "maxItems": 6,
+              "uniqueItems": true,
+              "items": { "enum": ["email", "telegram", "webhook-generic", "webhook-teams", "webhook-slack", "webhook-discord"] }
+            },
+            "projects": { "$ref": "#/$defs/range" },
+            "users": { "$ref": "#/$defs/range" },
+            "plugins": { "$ref": "#/$defs/range" }
+          }
+        }
+      }
     }
   },
   "$defs": {
+    "range": { "enum": ["0", "1", "2-5", "6-20", "21-100", "101-500", "501+"] },
     "countClass": { "enum": ["0", "1-9", "10-99", "100-999", "1k-9k", "10k-99k", "100k-999k", "1m-9m", "10m+", "unknown"] }
   }
 }

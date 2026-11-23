@@ -106,6 +106,22 @@ public sealed class ManagementSchemaUpgradeTests : IDisposable
     }
 
     [Fact]
+    public async Task Local_accounts_from_before_recovery_codes_save_a_set_at_their_next_sign_in()
+    {
+        var known = Known();
+        await using var host = await PopulatedAtAsync(known[known.ToList().FindIndex(m => m.EndsWith("_RecoveryCodes", StringComparison.Ordinal)) - 1]);
+        await host.ExecuteAsync("""
+            INSERT INTO "AspNetUsers" ("Id", "UserName", "NormalizedUserName", "EmailConfirmed", "PhoneNumberConfirmed", "TwoFactorEnabled", "LockoutEnabled",
+                "AccessFailedCount", "DisplayName", "IsEnabled", "CreatedAt", "ExternalProvider", "ExternalSubject")
+            VALUES ('ext-user', 'ext-bob', 'EXT-BOB', 0, 0, 0, 1, 0, 'Bob', 1, 0, 'oidc|https://idp.example', 'bob')
+            """);
+        await host.Migrator.EnsureAsync(new MigrationRequest(SchemaOwner.WebHost), CancellationToken.None);
+        Assert.Equal(1L, await host.ScalarAsync<long>("SELECT \"RecoveryCodesRequired\" FROM \"AspNetUsers\" WHERE \"UserName\" = 'alice'"));
+        Assert.Equal(0L, await host.ScalarAsync<long>("SELECT \"RecoveryCodesRequired\" FROM \"AspNetUsers\" WHERE \"UserName\" = 'ext-bob'"));
+        Assert.Equal(0L, await host.ScalarAsync<long>("SELECT COUNT(*) FROM ci_recovery_codes"));
+    }
+
+    [Fact]
     public async Task A_new_database_is_created_without_a_backup_by_the_web_host_and_by_ordinary_commands()
     {
         await using (var web = UpgradeTestHost.Create(Path.Combine(root, "web")))
