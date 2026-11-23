@@ -1,0 +1,221 @@
+---
+title: Management database
+description: The Management database endpoints of the ContextIndex HTTP API with access, parameters, request and response bodies, status codes and curl examples.
+toc_max_heading_level: 2
+---
+
+The database of users, settings and projects: the database in use, a test of another database and selecting a new one, which takes
+effect after a restart. Administrator session only. Details: [Database](../../administration/database).
+
+How to read this page and the `curl` examples: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`GET /api/v1/admin/database`](#get-admin-database) | The management database in use and a saved selection waiting for a restart (never a connection string). | Administrator |
+| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | Test a management database: reachable, supported, pgvector and, for PostgreSQL, whether the role can create databases (CREATEDB). | Administrator |
+| [`PUT /api/v1/admin/database/selection`](#put-admin-database-selection) | Select the management database (takes effect after a restart; the new database starts empty, nothing is migrated). | Administrator |
+
+## `GET /api/v1/admin/database` {#get-admin-database}
+
+The management database in use and a saved selection waiting for a restart (never a connection string).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/database"
+```
+
+## `POST /api/v1/admin/database/test` {#post-admin-database-test}
+
+Test a management database: reachable, supported, pgvector and, for PostgreSQL, whether the role can create databases (CREATEDB).
+
+success=false with canCreateDatabases=false and privilege (the fix ALTER ROLE ... CREATEDB;) when the PostgreSQL role cannot create databases: each project can get its own database. useSavedConnection=true builds the connection from the saved PostgreSQL connection on the server (the password is never returned).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`ManagementDatabaseRequest`](#schema-managementdatabaserequest) |
+
+Example (PostgreSQL through the saved connection):
+
+```json
+{
+  "provider": "postgresql",
+  "useSavedConnection": true,
+  "databaseName": "contextindex"
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ManagementDatabaseTestResult`](#schema-managementdatabasetestresult) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"provider":"postgresql","useSavedConnection":true,"databaseName":"contextindex"}' \
+  "http://127.0.0.1:5184/api/v1/admin/database/test"
+```
+
+## `PUT /api/v1/admin/database/selection` {#put-admin-database-selection}
+
+Select the management database (takes effect after a restart; the new database starts empty, nothing is migrated).
+
+Users, settings, API keys, projects and history are not moved. A PostgreSQL role that cannot create databases is refused with 409 and code create-database-privilege-missing; 409 also when the database is set by configuration.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`ManagementDatabaseRequest`](#schema-managementdatabaserequest) |
+
+Example (PostgreSQL through the saved connection):
+
+```json
+{
+  "provider": "postgresql",
+  "useSavedConnection": true,
+  "databaseName": "contextindex"
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"provider":"postgresql","useSavedConnection":true,"databaseName":"contextindex"}' \
+  "http://127.0.0.1:5184/api/v1/admin/database/selection"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `ManagementDatabaseRequest` {#schema-managementdatabaserequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `provider` | string, nullable | no |  |
+| `useSavedConnection` | boolean | no |  |
+| `databaseName` | string, nullable | no |  |
+| `connectionString` | string, nullable | no |  |
+
+### `ManagementDatabaseTestResult` {#schema-managementdatabasetestresult}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `success` | boolean | yes |  |
+| `message` | string | yes |  |
+| `canCreateDatabases` | boolean, nullable | yes |  |
+| `privilege` | string, nullable | yes |  |
+| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), nullable | no |  |
+| `pgvectorIssue` | string, nullable | no |  |
+
+### `ManagementDatabaseView` {#schema-managementdatabaseview}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `provider` | string | yes |  |
+| `source` | string | yes |  |
+| `lockedByConfiguration` | boolean | no |  |
+| `pendingProvider` | string, nullable | no |  |
+| `pendingSavedAt` | string (date-time), nullable | no |  |
+| `pendingSavedBy` | string, nullable | no |  |
+| `restartRequired` | boolean | no |  |
+
+### `PostgresSetupFacts` {#schema-postgressetupfacts}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `majorVersion` | integer (int32) | no |  |
+| `version` | string | no |  |
+| `versionText` | string, nullable | no |  |
+| `platform` | string, nullable | no |  |
+| `operatingSystem` | string | no |  |
+| `distribution` | string, nullable | no |  |
+| `managedService` | string, nullable | no |  |
+| `role` | string, nullable | no |  |
+| `superuser` | boolean | no |  |
+| `pgvectorStatus` | string | no |  |
+| `pgvectorVersion` | string, nullable | no |  |
+| `pgvectorTrusted` | boolean, nullable | no |  |
+| `pgvectorInTemplate1` | boolean, nullable | no |  |
+| `host` | string, nullable | no |  |
+| `port` | integer (int32) | no |  |
+
+{/* END GENERATED API REFERENCE */}

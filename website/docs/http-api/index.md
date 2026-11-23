@@ -7,8 +7,9 @@ ContextIndex has a JSON HTTP API under **`/api/v1`**. The web interface, scripts
 documents, the knowledge graph, impact analysis, project information and indexing status for everyone with read access; project
 management, chat, monitoring, notifications and administration for signed-in users.
 
-This section explains how to use the API. The reference of every endpoint, parameter and response is on **your own instance** at
-`/api/docs`, generated from the code of exactly the version you run.
+This section explains how to use the API. The reference of every endpoint, parameter and response is in two places: the
+[API reference](./http-api/reference) of this site, generated from the OpenAPI document of this version, and the interactive
+reference on **your own instance** at `/api/docs`, generated from the code of exactly the version you run.
 
 | Page | Content |
 |---|---|
@@ -16,6 +17,7 @@ This section explains how to use the API. The reference of every endpoint, param
 | [Authentication](./authentication.md) | Browser session, API keys, OAuth access tokens, the CSRF header, which endpoints need which role |
 | [Errors](./errors.md) | The problem details format and every problem, status and code with its cause and solution |
 | [Versioning and limits](./versioning.md) | Version policy, rate limits, page sizes and request size limits |
+| [API reference](./http-api/reference) | Every endpoint with its access, parameters, request and response bodies, status codes and a `curl` example |
 
 ## The interactive reference: /api/docs {#the-interactive-reference-apidocs}
 
@@ -74,7 +76,8 @@ The document declares three security schemes, and every operation lists the sche
 | `Bearer` | `Authorization: Bearer cix_…` (OAuth access tokens use the same header) | Knowledge and graph explorer endpoints |
 | `Cookie` | the browser session cookie `ContextIndex.Auth` | Every protected endpoint; the only scheme of management and administration endpoints |
 
-`GET /api/v1/health` has no security requirement.
+`GET /api/v1/health` has no security requirement. Every operation also names who may call it and its rate limit in the extensions
+`x-contextindex-access` and `x-contextindex-rate-limit` (see [Access in the OpenAPI document](./http-api/reference#openapi-extensions)).
 
 ## Endpoint groups {#endpoint-groups}
 
@@ -83,23 +86,23 @@ key or OAuth token); "Session" means a signed-in browser session. Details per ro
 
 | Group (tag) | Paths | Access | What it is for |
 |---|---|---|---|
-| System | `GET /api/v1/health` | Anonymous | Liveness probe: `{"status": "ok", "product": "ContextIndex", "version": "…"}` |
-| Knowledge | `/api/v1/search`, `/documents/{id}`, `/projects`, `/projects/{projectId}`, `/projects/{projectId}/document`, `/projects/{projectId}/documents`, `/projects/{projectId}/hierarchy`, `/entities`, `/entities/details`, `/tables/{name}`, `/graph/trace`, `/graph/impact`, `/graph/mermaid`, `/indexing/status` | Read | Search, read documents, find entities, table details, dependency traces, impact analysis, Mermaid diagrams, project statistics and indexing status |
-| Graph explorer | `/api/v1/graph/explorer/files`, `/architecture`, `/knowledge`, `/cross-project`, `/{view}/mermaid` | Read | The bounded graphs of the [Graph explorer](../user-guide/graph-explorer.mdx) |
-| Project management | `/api/v1/manage/projects…` | Session | Create, change and delete projects, queue indexing runs, Git state of the folders |
-| Indexing | `/api/v1/manage/runs…` | Session | Recent runs, cancel a run, indexing diagnostics |
-| Project databases | `/api/v1/manage/projects/{projectId}/storage…`, `/api/v1/admin/storage…` | Session | The database of a project: status, connection check, moving it to another database |
-| API keys | `/api/v1/account/api-keys` | Session | Create, list and revoke your own API keys |
-| Reports | `/api/v1/reports/statistics`, `/summary.html`, `/summary.pdf` | Session | Statistics and the summary report |
-| Chat | `/api/v1/chat…` | Session | AI chat conversations (answers stream as `text/event-stream`), memory, your own chat usage |
-| Monitoring | `/api/v1/monitoring…` | Session | Alerts, indexing analytics, knowledge quality, run logs |
-| My notifications | `/api/v1/account/notifications…` | Session | Your own notification preferences, Telegram and personal webhook |
-| Administration | `/api/v1/admin/settings`, `/users`, `/permissions`, `/audit`, `/source-policy`, `/models`, `/embedding-profiles`, `/project-embeddings`, `/plugins`, `/updates`, `/usage-statistics`, `/oauth-clients` | Administrator session | System settings, users and permissions, audit log, embedding models, plugins, updates, usage statistics, OAuth clients |
-| Chat administration | `/api/v1/admin/chat…` | Administrator session | Chat models, downloads, runtime, settings, analytics |
-| Monitoring administration | `/api/v1/admin/monitoring…` | Administrator session | Dashboard, resources, request and MCP analytics, search quality, diagnostics package, retention |
-| Notification administration | `/api/v1/admin/notifications…` | Administrator session | Channels, webhooks, deliveries |
-| Database connectors | `/api/v1/admin/database-connectors…` | Administrator session | The PostgreSQL connection for project databases |
-| Management database | `/api/v1/admin/database…` | Administrator session | The database of users, settings and projects |
+| [System](./http-api/reference/system) | `GET /api/v1/health` | Anonymous | Liveness probe: `{"status": "ok", "product": "ContextIndex", "version": "…"}` |
+| [Knowledge](./http-api/reference/knowledge) | `/api/v1/search`, `/documents/{id}`, `/projects`, `/projects/{projectId}`, `/projects/{projectId}/document`, `/projects/{projectId}/documents`, `/projects/{projectId}/hierarchy`, `/entities`, `/entities/details`, `/tables/{name}`, `/graph/trace`, `/graph/impact`, `/graph/mermaid`, `/indexing/status` | Read | Search, read documents, find entities, table details, dependency traces, impact analysis, Mermaid diagrams, project statistics and indexing status |
+| [Graph explorer](./http-api/reference/graph-explorer) | `/api/v1/graph/explorer/files`, `/architecture`, `/knowledge`, `/cross-project`, `/{view}/mermaid` | Read | The bounded graphs of the [Graph explorer](../user-guide/graph-explorer.mdx) |
+| [Project management](./http-api/reference/project-management) | `/api/v1/manage/projects…` | Session | Create, change and delete projects, queue indexing runs, Git state of the folders |
+| [Indexing](./http-api/reference/indexing) | `/api/v1/manage/runs…` | Session | Recent runs, cancel a run, indexing diagnostics |
+| [Project databases](./http-api/reference/project-databases) | `/api/v1/manage/projects/{projectId}/storage…`, `/api/v1/admin/storage…` | Session | The database of a project: status, connection check, moving it to another database |
+| [API keys](./http-api/reference/api-keys) | `/api/v1/account/api-keys` | Session | Create, list and revoke your own API keys |
+| [Reports](./http-api/reference/reports) | `/api/v1/reports/statistics`, `/summary.html`, `/summary.pdf` | Session | Statistics and the summary report |
+| [Chat](./http-api/reference/chat) | `/api/v1/chat…` | Session | AI chat conversations (answers stream as `text/event-stream`), memory, your own chat usage |
+| [Monitoring](./http-api/reference/monitoring) | `/api/v1/monitoring…` | Session | Alerts, indexing analytics, knowledge quality, run logs |
+| [My notifications](./http-api/reference/my-notifications) | `/api/v1/account/notifications…` | Session | Your own notification preferences, Telegram and personal webhook |
+| [Administration](./http-api/reference/administration) | `/api/v1/admin/settings`, `/users`, `/permissions`, `/audit`, `/source-policy`, `/models`, `/embedding-profiles`, `/project-embeddings`, `/plugins`, `/updates`, `/usage-statistics`, `/oauth-clients` | Administrator session | System settings, users and permissions, audit log, embedding models, plugins, updates, usage statistics, OAuth clients |
+| [Chat administration](./http-api/reference/chat-administration) | `/api/v1/admin/chat…` | Administrator session | Chat models, downloads, runtime, settings, analytics |
+| [Monitoring administration](./http-api/reference/monitoring-administration) | `/api/v1/admin/monitoring…` | Administrator session | Dashboard, resources, request and MCP analytics, search quality, diagnostics package, retention |
+| [Notification administration](./http-api/reference/notification-administration) | `/api/v1/admin/notifications…` | Administrator session | Channels, webhooks, deliveries |
+| [Database connectors](./http-api/reference/database-connectors) | `/api/v1/admin/database-connectors…` | Administrator session | The PostgreSQL connection for project databases |
+| [Management database](./http-api/reference/management-database) | `/api/v1/admin/database…` | Administrator session | The database of users, settings and projects |
 
 The OAuth 2.1 endpoints (`/.well-known/…`, `/connect/authorize`, `/connect/token`, `/connect/revoke`, `/connect/register`) serve MCP
 clients; they are described in [Remote MCP over HTTP](../mcp/remote-mcp.md).

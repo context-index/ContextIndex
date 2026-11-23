@@ -1,0 +1,510 @@
+---
+title: Project management
+description: The Project management endpoints of the ContextIndex HTTP API with access, parameters, request and response bodies, status codes and curl examples.
+toc_max_heading_level: 2
+---
+
+Create, change and delete projects, queue indexing runs and read the Git state of a project's folders. Browser session only: creating
+and deleting a project needs the administrator role, the other endpoints the Manage permission on the project. The same in the web
+interface: [Projects](../../user-guide/projects). A complete script that queues a run: [Trigger indexing](../../http-api#example-indexing).
+
+How to read this page and the `curl` examples: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`GET /api/v1/manage/projects`](#get-manage-projects) | Project configurations visible to the caller (folder paths only for projects the caller can manage). | Session |
+| [`POST /api/v1/manage/projects`](#post-manage-projects) | Create a project and its knowledge database. | Administrator |
+| [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Update a project (settings, folders, links). | Session |
+| [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Delete a project and its index data (source files are never touched). | Administrator |
+| [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Queue an indexing run. | Session |
+| [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Git branch, commit, worktrees and uncommitted changes of the project's folders. | Session |
+
+## `GET /api/v1/manage/projects` {#get-manage-projects}
+
+Project configurations visible to the caller (folder paths only for projects the caller can manage).
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of [`Project`](#schema-project) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/manage/projects"
+```
+
+## `POST /api/v1/manage/projects` {#post-manage-projects}
+
+Create a project and its knowledge database.
+
+storage=sqlite|postgresql|shared selects the database (default: the installation default). When PostgreSQL cannot provision the database, nothing is created and 409 storage-unavailable lists the reasons; repeat with storage=sqlite&fallbackConfirmed=true (and fallbackReason) to use SQLite instead. The fallback is audited and recorded on the project. Embedding model: embeddingProfileId in the body selects a profile (null: the system default); embeddingModel=&lt;catalog model id> selects an installed catalog model instead (its preset profile is created when no profile uses the model yet).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `storage` | query | string, one of `sqlite`, `postgresql`, `shared` | no |  | Database of the new project (default: the installation default under Administration > Database connections).<br/>Allowed values:<br/>- `sqlite`: A SQLite file of its own (no server needed).<br/>- `postgresql`: A PostgreSQL database of its own on the configured server (pgvector).<br/>- `shared`: The shared tables of the management database (compatibility mode; must be allowed). |
+| `fallbackConfirmed` | query | boolean | no | `false` | Accept SQLite after a 409 storage-unavailable answer for PostgreSQL (audited). |
+| `fallbackReason` | query | string | no |  | Why SQLite is used instead of PostgreSQL (recorded with the fallback). |
+| `embeddingModel` | query | string | no |  | Built-in embedding model (catalog id) to use; its preset profile is created when no profile uses it yet. |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`Project`](#schema-project) |
+
+Example (Documentation folder, indexed every hour):
+
+```json
+{
+  "id": "shop-docs",
+  "name": "Shop documentation",
+  "description": "Architecture and operations handbook of the shop.",
+  "enabled": true,
+  "indexingMode": "Interval",
+  "intervalMinutes": 60,
+  "createdAt": "2026-11-01T09:00:00+00:00",
+  "updatedAt": "2026-11-01T09:00:00+00:00",
+  "folders": [
+    {
+      "id": "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+      "projectId": "shop-docs",
+      "name": "docs",
+      "path": "/srv/repos/shop/docs",
+      "kind": "Documentation",
+      "enabled": true,
+      "includeExtensions": [],
+      "excludePatterns": [],
+      "gitMode": "Auto",
+      "scope": "Local",
+      "respectGitIgnore": true,
+      "maxFileSizeKb": 2048
+    }
+  ],
+  "links": []
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `201` | Created | `application/json`: [`Project`](#schema-project) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":2048}],"links":[]}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects"
+```
+
+## `PUT /api/v1/manage/projects/{id}` {#put-manage-projects-id}
+
+Update a project (settings, folders, links).
+
+embeddingProfileId selects the project's embedding profile (null: the system default). embeddingModel=&lt;catalog model id> assigns an installed catalog model instead; creating its preset profile (when no profile uses the model) needs an administrator.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | string | yes |  | Project id (lowercase slug). |
+| `embeddingModel` | query | string | no |  | Built-in embedding model (catalog id) to use; its preset profile is created when no profile uses it yet. |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`Project`](#schema-project) |
+
+Example (Documentation folder, indexed every hour):
+
+```json
+{
+  "id": "shop-docs",
+  "name": "Shop documentation",
+  "description": "Architecture and operations handbook of the shop.",
+  "enabled": true,
+  "indexingMode": "Interval",
+  "intervalMinutes": 60,
+  "createdAt": "2026-11-01T09:00:00+00:00",
+  "updatedAt": "2026-11-01T09:00:00+00:00",
+  "folders": [
+    {
+      "id": "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+      "projectId": "shop-docs",
+      "name": "docs",
+      "path": "/srv/repos/shop/docs",
+      "kind": "Documentation",
+      "enabled": true,
+      "includeExtensions": [],
+      "excludePatterns": [],
+      "gitMode": "Auto",
+      "scope": "Local",
+      "respectGitIgnore": true,
+      "maxFileSizeKb": 2048
+    }
+  ],
+  "links": []
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`Project`](#schema-project) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":2048}],"links":[]}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `DELETE /api/v1/manage/projects/{id}` {#delete-manage-projects-id}
+
+Delete a project and its index data (source files are never touched).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | string | yes |  | Project id (lowercase slug). |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `204` | No Content | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `POST /api/v1/manage/projects/{id}/index` {#post-manage-projects-id-index}
+
+Queue an indexing run.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | string | yes |  | Project id (lowercase slug). |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (optional)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`IndexRequest`](#schema-indexrequest), nullable |
+
+Example (Index changed files only):
+
+```json
+{
+  "fullRebuild": false
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `202` | Accepted | `application/json`: [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"fullRebuild":false}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/index"
+```
+
+## `GET /api/v1/manage/projects/{id}/git` {#get-manage-projects-id-git}
+
+Git branch, commit, worktrees and uncommitted changes of the project's folders.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | string | yes |  | Project id (lowercase slug). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of [`GitFolderInfo`](#schema-gitfolderinfo) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/git"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `GitFolderInfo` {#schema-gitfolderinfo}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `folder` | string | yes |  |
+| `revision` | [`SourceRevision`](#schema-sourcerevision) | yes |  |
+| `uncommittedFiles` | integer (int32) | yes |  |
+| `worktrees` | array of [`GitWorktreeInfo`](#schema-gitworktreeinfo) | yes |  |
+| `localBranches` | array of string | yes |  |
+| `remotes` | array of string | yes |  |
+| `error` | string, nullable | yes |  |
+
+### `GitMode` {#schema-gitmode}
+
+How a folder is read.
+
+Type: one of `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
+
+### `GitWorktreeInfo` {#schema-gitworktreeinfo}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes |  |
+| `branch` | string, nullable | yes |  |
+| `commit` | string, nullable | yes |  |
+| `isMain` | boolean | yes |  |
+
+### `IndexRequest` {#schema-indexrequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `fullRebuild` | boolean | no | Default: `false`. |
+
+### `IndexRunSummary` {#schema-indexrunsummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `projectId` | string | yes |  |
+| `status` | string | yes |  |
+| `trigger` | string | yes |  |
+| `fullRebuild` | boolean | no |  |
+| `queuedAt` | string (date-time) | no |  |
+| `startedAt` | string (date-time), nullable | no |  |
+| `finishedAt` | string (date-time), nullable | no |  |
+| `durationSeconds` | number (double), nullable | no |  |
+| `filesDiscovered` | integer (int32) | no |  |
+| `filesAdded` | integer (int32) | no |  |
+| `filesChanged` | integer (int32) | no |  |
+| `filesUnchanged` | integer (int32) | no |  |
+| `filesDeleted` | integer (int32) | no |  |
+| `filesRenamed` | integer (int32) | no |  |
+| `filesFailed` | integer (int32) | no |  |
+| `filesSkipped` | integer (int32) | no |  |
+| `chunksEmbedded` | integer (int32) | no |  |
+| `embeddingsPending` | integer (int32) | no |  |
+| `entitiesExtracted` | integer (int32) | no |  |
+| `relationsExtracted` | integer (int32) | no |  |
+| `summary` | string, nullable | no |  |
+| `error` | string, nullable | no |  |
+| `requestedBy` | string, nullable | no |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), nullable | no |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `queueWaitMs` | number (double), nullable | no |  |
+| `scanMs` | integer (int64) | no |  |
+| `readMs` | integer (int64) | no |  |
+| `parseMs` | integer (int64) | no |  |
+| `storeMs` | integer (int64) | no |  |
+| `corpusMs` | integer (int64) | no |  |
+| `linkMs` | integer (int64) | no |  |
+| `embedMs` | integer (int64) | no |  |
+| `bytesRead` | integer (int64) | no |  |
+| `cpuTimeMs` | integer (int64) | no |  |
+| `cpuPercent` | number (double), nullable | no |  |
+| `peakWorkingSetBytes` | integer (int64) | no |  |
+| `filesPerSecond` | number (double), nullable | no |  |
+| `embeddingsPerSecond` | number (double), nullable | no |  |
+
+### `IndexingMode` {#schema-indexingmode}
+
+Type: one of `Inherit`, `Manual`, `Interval`, `Watch`.
+
+### `KnowledgeScope` {#schema-knowledgescope}
+
+Distinguishes approved/central knowledge from local developer working copies.
+
+Type: one of `Local`, `Approved`.
+
+### `Project` {#schema-project}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | no |  |
+| `name` | string | no |  |
+| `description` | string, nullable | no |  |
+| `enabled` | boolean | no |  |
+| `indexingMode` | [`IndexingMode`](#schema-indexingmode) | no |  |
+| `intervalMinutes` | integer (int32), nullable | no |  |
+| `embeddingProfileId` | string, nullable | no |  |
+| `createdAt` | string (date-time) | no |  |
+| `updatedAt` | string (date-time) | no |  |
+| `folders` | array of [`SourceFolder`](#schema-sourcefolder) | no |  |
+| `links` | array of [`ProjectLink`](#schema-projectlink) | no |  |
+
+### `ProjectLink` {#schema-projectlink}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | no |  |
+| `linkedProjectId` | string | no |  |
+| `kind` | [`ProjectLinkKind`](#schema-projectlinkkind) | no |  |
+
+### `ProjectLinkKind` {#schema-projectlinkkind}
+
+Type: one of `DependsOn`, `SharesDatabase`, `Related`.
+
+### `SourceFolder` {#schema-sourcefolder}
+
+A folder (or Git ref) that is indexed read-only.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | no |  |
+| `projectId` | string | no |  |
+| `name` | string | no | Short, unique (per project) slug used in document paths, e.g. "docs" or "backend". |
+| `path` | string | no |  |
+| `kind` | [`SourceKind`](#schema-sourcekind) | no |  |
+| `enabled` | boolean | no |  |
+| `includeExtensions` | array of string | no | File extensions (with leading dot) to include. Empty = defaults for SourceKind SourceFolder.Kind. |
+| `excludePatterns` | array of string | no | Additional glob exclusion patterns (gitignore-style), relative to string SourceFolder.Path. |
+| `gitMode` | [`GitMode`](#schema-gitmode) | no |  |
+| `gitRef` | string, nullable | no | Branch, tag or commit to index in GitMode.Ref / GitMode.RemoteMirror modes. |
+| `remoteUrl` | string, nullable | no | Remote repository URL for GitMode.RemoteMirror. |
+| `scope` | [`KnowledgeScope`](#schema-knowledgescope) | no |  |
+| `respectGitIgnore` | boolean | no |  |
+| `maxFileSizeKb` | integer (int32) | no |  |
+| `lastIndexedAt` | string (date-time), nullable | no |  |
+| `lastIndexedCommit` | string, nullable | no |  |
+| `lastIndexedBranch` | string, nullable | no |  |
+
+### `SourceKind` {#schema-sourcekind}
+
+Type: one of `Documentation`, `Code`, `Mixed`.
+
+### `SourceRevision` {#schema-sourcerevision}
+
+Version-control information about a source as it was read.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `isGitRepository` | boolean | yes |  |
+| `repositoryRoot` | string, nullable | yes |  |
+| `commonGitDirectory` | string, nullable | yes |  |
+| `isWorktree` | boolean | yes |  |
+| `branch` | string, nullable | yes |  |
+| `commit` | string, nullable | yes |  |
+| `ref` | string, nullable | yes |  |
+| `hasUncommittedChanges` | boolean | yes |  |
+
+{/* END GENERATED API REFERENCE */}
