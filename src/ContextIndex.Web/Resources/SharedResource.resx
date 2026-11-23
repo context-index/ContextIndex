@@ -3676,6 +3676,11 @@
   <data name="AiGpuPlatformSupport" xml:space="preserve"><value>GPU acceleration (Vulkan) works on Windows and Linux on x64 computers with a current graphics driver. On macOS, on ARM devices and in the container image, models run on the CPU.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>GPU acceleration is not available on this system: models run on the CPU. It is available on Windows and Linux on x64 computers.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>Scan with the PayPal app on your phone</value></data>
+  <data name="SupportMoreWaysTitle" xml:space="preserve"><value>More ways to support</value></data>
+  <data name="SupportBuyMeACoffeeButton" xml:space="preserve"><value>Buy me a coffee</value></data>
+  <data name="SupportStripeButton" xml:space="preserve"><value>Donate by card</value></data>
+  <data name="SupportGitHubSponsorsButton" xml:space="preserve"><value>Sponsor on GitHub</value></data>
+  <data name="SupportPayPalButton" xml:space="preserve"><value>Donate with PayPal</value></data>
   <data name="AiStateGenerating" xml:space="preserve"><value>Generating</value></data>
   <data name="AiStateLoading" xml:space="preserve"><value>Loading</value></data>
   <data name="AiStateReady" xml:space="preserve"><value>Loaded</value></data>

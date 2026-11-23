@@ -11,6 +11,7 @@ ContextIndex is source-available under the ContextIndex Source Available License
 | Scalar.AspNetCore | MIT | interactive API docs |
 | OpenIddict (AspNetCore, EntityFrameworkCore) | Apache-2.0 | OAuth 2.1 authorization server for remote MCP clients, identity data model |
 | Markdig | BSD-2-Clause | Markdown parsing |
+| ZXing.Net 0.16.11 (Michael Jahn, https://github.com/micjahn/ZXing.Net) | Apache-2.0 | QR codes of the donation links on the *Support ContextIndex* page, encoded locally |
 | YamlDotNet | MIT | front matter |
 | AngleSharp | MIT | HTML/SVG parsing |
 | Microsoft.CodeAnalysis (Roslyn) | MIT | C# analysis |

@@ -1,0 +1,23 @@
+@* A QR code drawn as inline SVG (QrCodes): dark modules on a white field in both themes, so phone cameras read it on any background.
+   Each module is a whole number of pixels (ModulePixels), so the code stays crisp; nothing is loaded. *@
+<svg class="ci-qr @Class" viewBox="0 0 @qr.Size @qr.Size" width="@PixelSize" height="@PixelSize" role="img" aria-label="@Label"
+     shape-rendering="crispEdges" focusable="false" data-testid="qr-code">
+    <rect width="@qr.Size" height="@qr.Size" fill="#FFFFFF" />
+    <path d="@qr.Path" fill="#0A0C10" />
+</svg>
+
+@code {
+    private QrCodeData qr = new(0, "");
+
+    /// <summary>The encoded text (a link).</summary>
+    [Parameter, EditorRequired] public string Value { get; set; } = "";
+    /// <summary>Accessible name, e.g. "QR code for Buy Me a Coffee".</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    /// <summary>CSS pixels per module (5: a version 4 code with its quiet zone is 185 px wide).</summary>
+    [Parameter] public int ModulePixels { get; set; } = 5;
+    [Parameter] public string? Class { get; set; }
+
+    private int PixelSize => qr.Size * ModulePixels;
+
+    protected override void OnParametersSet() => qr = QrCodes.Create(Value);
+}
