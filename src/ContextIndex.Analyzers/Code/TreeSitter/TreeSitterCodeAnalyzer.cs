@@ -67,6 +67,8 @@ public sealed class TreeSitterCodeAnalyzer : IContentAnalyzer
         {
             reason = ex.GetType().Name + ": " + ex.Message;
         }
+        // The call graph of this run skips the file instead of parsing it again (it adds no calls for a file analyzed structurally).
+        if (reason is not null) FallbackCache.AddOrUpdate(file.Content, reason);
         var analysis = await fallback.AnalyzeAsync(context, file, cancellationToken);
         if (reason is not null)
             analysis.Diagnostics.Add(new AnalysisDiagnostic(DiagnosticSeverity.Info, "Tree-sitter analysis not used (" + reason + "); analyzed structurally.", null, AnalyzerId));
@@ -75,6 +77,9 @@ public sealed class TreeSitterCodeAnalyzer : IContentAnalyzer
 
     /// <summary>The symbols of file contents analyzed by this process, while the content string lives (the indexing run holds it).</summary>
     internal static ConditionalWeakTable<string, FileSymbols> SymbolCache { get; } = new();
+
+    /// <summary>File contents of this process that fell back to the structural analyzer, while the content string lives (with the reason).</summary>
+    internal static ConditionalWeakTable<string, string> FallbackCache { get; } = new();
 
     /// <summary>Call targets within the file itself.</summary>
     private sealed class FileTargets(FileSymbols symbols) : ICallTargets
