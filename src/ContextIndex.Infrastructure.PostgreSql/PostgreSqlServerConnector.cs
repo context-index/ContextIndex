@@ -85,7 +85,9 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
         {
             var (connectivity, authentication, tls, message) = Classify(ex, settings);
             Set(ConnectorCheckIds.Connectivity, connectivity, connectivity == CheckStatus.Verified ? ServiceMessages.Format(ServiceMessages.PgReachable, $"{settings.Host}:{settings.Port}") : message);
-            Set(ConnectorCheckIds.Authentication, authentication, authentication == CheckStatus.Unknown ? ServiceMessages.PgNotTestedUnreachable : message);
+            // Not signed in: "could not be reached" only when the server was not reached; a TLS failure after reaching it is "no connection".
+            Set(ConnectorCheckIds.Authentication, authentication, authentication != CheckStatus.Unknown ? message
+                : connectivity == CheckStatus.Verified ? ServiceMessages.PgNotTestedNoConnection : ServiceMessages.PgNotTestedUnreachable);
             if (tls is { } tlsStatus) Set(ConnectorCheckIds.Tls, tlsStatus, message);
             logger.LogInformation("PostgreSQL connector test failed for {Server}: {Reason}", settings.ToString(), message);
         }
@@ -242,8 +244,11 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
             case PostgresException pg when pg.SqlState == PostgresErrorCodes.InvalidCatalogName:
                 return (CheckStatus.Verified, CheckStatus.Failed, null,
                     ServiceMessages.Format(ServiceMessages.PgMaintenanceMissing, settings.MaintenanceDatabase, server));
-            case PostgresException pg when pg.SqlState is PostgresErrorCodes.TooManyConnections or PostgresErrorCodes.CannotConnectNow:
-                return (CheckStatus.Verified, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgRefusesConnections, server, pg.MessageText));
+            // Reached, but no session: the sign-in fails (and blocks provisioning) with an explanation instead of the server's English text.
+            case PostgresException pg when pg.SqlState == PostgresErrorCodes.TooManyConnections:
+                return (CheckStatus.Verified, CheckStatus.Failed, null, ServiceMessages.Format(ServiceMessages.PgTooManyClients, server));
+            case PostgresException pg when pg.SqlState == PostgresErrorCodes.CannotConnectNow:
+                return (CheckStatus.Verified, CheckStatus.Failed, null, ServiceMessages.Format(ServiceMessages.PgNotAcceptingConnections, server));
             case PostgresException pg:
                 return (CheckStatus.Verified, CheckStatus.Failed, null, ServiceMessages.Format(ServiceMessages.PgRejected, pg.MessageText));
             case TimeoutException:
@@ -271,7 +276,7 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
                 return (CheckStatus.Verified, CheckStatus.Unknown, CheckStatus.Failed,
                     ServiceMessages.Format(ServiceMessages.PgTlsNotNegotiated, server, inner.Message));
         }
-        return (CheckStatus.Failed, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgCouldNotConnect, server, ex.GetType().Name));
+        return (CheckStatus.Failed, CheckStatus.Unknown, null, ServiceMessages.Format(ServiceMessages.PgCannotConnect, server));
     }
 
     private static async Task CheckTlsAsync(NpgsqlConnection connection, ConnectorSettings settings, Action<string, CheckStatus, string, string?> set,

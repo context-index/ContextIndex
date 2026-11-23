@@ -1,3 +1,4 @@
+using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Modules.Monitoring.Notifications;
@@ -111,14 +112,16 @@ public sealed class DatabaseConnectorHealthMonitor(
         }
 
         var reasons = report.BlockingProblems();
-        var reasonText = reasons.Count > 0 ? string.Join(" ", reasons) : "The connection test did not verify every requirement.";
+        if (reasons.Count == 0) reasons = [ServiceMessages.PgCheckIncomplete];
+        var reasonText = string.Join(" ", reasons);
         // Critical while existing PostgreSQL projects cannot be reached; otherwise only new projects are affected.
         var inUse = await db.ProjectDatabases.AnyAsync(d => d.ConnectorId == profile.Id && d.State == ProjectDatabaseStates.Active, cancellationToken);
         var severity = inUse && !report.Reachable ? "critical" : "warning";
         logger.LogWarning("The PostgreSQL connection check of {Server} failed: {Reasons}", server, reasonText);
         await notifications.RaiseAsync(NotificationKey, NotificationKinds.DatabaseConnectorCheckFailed, severity, $"PostgreSQL connection check failed ({server})",
             $"{reasonText} New PostgreSQL project databases cannot be created until this is fixed (Administration → Database connections).",
-            null, [server, reasonText], cancellationToken);
+            // One reason (a service message) per line: the notification texts translate them one by one.
+            null, [server, string.Join("\n", reasons)], cancellationToken);
         return report;
     }
 }

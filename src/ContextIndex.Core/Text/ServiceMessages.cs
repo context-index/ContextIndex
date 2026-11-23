@@ -225,7 +225,10 @@ public static class ServiceMessages
     public const string PgTimeoutPlain = "The server did not respond within {0} seconds.";
     public const string PgAuthFailed = "Authentication failed for '{0}': check the user name and password (and pg_hba.conf for this client address).";
     public const string PgMaintenanceMissing = "The maintenance database '{0}' does not exist on {1}.";
+    /// <summary>Kept for connection reports stored before <see cref="PgTooManyClients"/> and <see cref="PgNotAcceptingConnections"/> (the server's own text in English).</summary>
     public const string PgRefusesConnections = "The server {0} refused new connections ({1}). Try again later.";
+    public const string PgTooManyClients = "The server {0} accepts no further connection: the connection limit of the server (max_connections) or of this role (CONNECTION LIMIT) is reached. Close idle connections or raise the limit, then test again.";
+    public const string PgNotAcceptingConnections = "The server {0} does not accept connections right now (it is starting up, shutting down or recovering). Test again shortly.";
     public const string PgRejected = "The server rejected the connection: {0}";
     public const string PgTimeoutListen = "{0} did not respond within {1} seconds. Check host name, port, firewall and that PostgreSQL listens on this address.";
     public const string PgTlsHandshake = "The TLS handshake with {0} failed: the server certificate could not be validated ({1}). Select the issuing root certificate, use a host name that matches the certificate, or relax the validation.";
@@ -234,7 +237,10 @@ public static class ServiceMessages
     public const string PgTimedOut = "Connection to {0} timed out. Check the firewall and network route.";
     public const string PgTimeoutShort = "{0} did not respond within {1} seconds. Check host name, port and firewall.";
     public const string PgTlsNotNegotiated = "TLS could not be negotiated with {0}: {1} Choose a different TLS mode or enable SSL on the server.";
+    /// <summary>Kept for connection reports stored before <see cref="PgCannotConnect"/> (it named the exception type).</summary>
     public const string PgCouldNotConnect = "Could not connect to {0}: {1}.";
+    public const string PgCannotConnect = "Could not connect to {0}. Check host name, port, firewall and that PostgreSQL listens on this address.";
+    public const string PgCheckIncomplete = "The connection test did not verify every requirement.";
     public const string PgTlsVerified = "Encrypted with {0} ({1}); {2}.";
     public const string PgTlsValidatedFull = "certificate and host name validated";
     public const string PgTlsValidatedCa = "certificate chain validated (host name not checked)";
@@ -261,6 +267,16 @@ public static class ServiceMessages
     public const string ManagementDatabaseProviderUnknown = "Unknown database provider '{0}'. Use sqlite or postgresql.";
     public const string ManagementConnectionStringRequired = "Enter a connection string, or use the saved PostgreSQL connection with a database name.";
     public const string ManagementSavedConnectionPostgresOnly = "The saved connection can only be used for PostgreSQL.";
+    // Management database connection test (Administration → Database).
+    public const string DbPgWithVector = "PostgreSQL {0} with pgvector {1}.";
+    public const string DbPgVectorNotInstalled = "PostgreSQL {0} is reachable, but the pgvector extension is not installed on the server.";
+    public const string DbPgVectorNotPermitted = "PostgreSQL {0} has pgvector {1} available, but this role may not enable it. Ask a database administrator to run: CREATE EXTENSION vector;";
+    public const string DbPgVectorWillBeEnabled = "PostgreSQL {0}; pgvector {1} is available and will be enabled when the database is initialized.";
+    public const string DbDatabaseCreatedOnStart = "Database '{0}' does not exist yet and will be created when ContextIndex starts. {1}";
+    public const string DbConnectionStringInvalid = "The connection string is invalid: {0}";
+    public const string DbSqliteReady = "SQLite {0} with FTS5.";
+    public const string DbSqliteNoFts5 = "SQLite {0} lacks FTS5 (full-text search), which ContextIndex requires.";
+    public const string DbSqliteCannotOpen = "The SQLite database cannot be opened: {0}";
 
     // ------------------------------------------------------------------ updates
     public const string UpdateChannelInvalid = "The update channel must be stable or prerelease.";

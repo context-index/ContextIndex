@@ -4764,4 +4764,17 @@
   <data name="UnlockNamed" xml:space="preserve"><value>Sblocca {0}</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>{0} è stato sbloccato e può accedere di nuovo.</value></data>
   <data name="CliOnPathHint" xml:space="preserve"><value>Accanto a questo server non è stata trovata alcuna CLI, quindi i comandi richiamano contextindex dal PATH. Installare la CLI come strumento .NET (i pacchetti ContextIndex.Cli della release, vedere DEPLOYMENT.md) oppure sostituire contextindex con il percorso di cli/contextindex dall'archivio della release.</value></data>
+  <data name="Svc_PgTooManyClients" xml:space="preserve"><value>Il server {0} non accetta altre connessioni: è stato raggiunto il limite di connessioni del server (max_connections) o di questo ruolo (CONNECTION LIMIT). Chiudere le connessioni inattive o aumentare il limite, quindi ripetere il test.</value></data>
+  <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>Il server {0} al momento non accetta connessioni (è in avvio, in arresto o in ripristino). Ripetere il test tra poco.</value></data>
+  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Impossibile connettersi a {0}. Verificare nome host, porta, firewall e che PostgreSQL sia in ascolto su questo indirizzo.</value></data>
+  <data name="Svc_PgCheckIncomplete" xml:space="preserve"><value>Il test di connessione non ha verificato tutti i requisiti.</value></data>
+  <data name="Svc_DbPgWithVector" xml:space="preserve"><value>PostgreSQL {0} con pgvector {1}.</value></data>
+  <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>PostgreSQL {0} è raggiungibile, ma l'estensione pgvector non è installata sul server.</value></data>
+  <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>PostgreSQL {0} dispone di pgvector {1}, ma questo ruolo non può abilitarlo. Chiedere a un amministratore del database di eseguire: CREATE EXTENSION vector;</value></data>
+  <data name="Svc_DbPgVectorWillBeEnabled" xml:space="preserve"><value>PostgreSQL {0}; pgvector {1} è disponibile e verrà abilitato all'inizializzazione del database.</value></data>
+  <data name="Svc_DbDatabaseCreatedOnStart" xml:space="preserve"><value>Il database '{0}' non esiste ancora e verrà creato all'avvio di ContextIndex. {1}</value></data>
+  <data name="Svc_DbConnectionStringInvalid" xml:space="preserve"><value>La stringa di connessione non è valida: {0}</value></data>
+  <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} con FTS5.</value></data>
+  <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0} non dispone di FTS5 (ricerca full-text), richiesto da ContextIndex.</value></data>
+  <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Impossibile aprire il database SQLite: {0}</value></data>
 </root>
