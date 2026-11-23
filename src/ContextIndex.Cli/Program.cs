@@ -57,16 +57,21 @@ try
         _ => Fail($"Unknown command '{parsed.Command}'.\n\n{CommandLine.Usage}"),
     };
 }
+catch (Exception ex) when (CliErrors.Describe(ex) is { } network)
+{
+    // An unreachable database server or download host, a timeout: one line and exit code 3 instead of a stack trace.
+    return Fail(network.Message, network.ExitCode);
+}
 catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NotFoundException or AccessDeniedException or ValidationException or IOException
                                or TimeoutException or InvalidDataException)
 {
     return Fail(ex.Message);
 }
 
-static int Fail(string message)
+static int Fail(string message, int exitCode = CliErrors.FailedExitCode)
 {
     Console.Error.WriteLine("error: " + message);
-    return 2;
+    return exitCode;
 }
 
 static IServiceCollection AddCore(IServiceCollection services, IConfiguration configuration, ContextIndexHostKind kind)
