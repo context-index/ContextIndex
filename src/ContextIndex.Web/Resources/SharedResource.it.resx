@@ -4511,6 +4511,8 @@
   <data name="AiRtSumNoSchedules" xml:space="preserve"><value>senza pianificazioni</value></data>
   <data name="AiRtSumDefaults" xml:space="preserve"><value>Predefiniti</value></data>
   <data name="AiPlPinUnusable" xml:space="preserve"><value>Fissato su {0}, ma ora non è utilizzabile</value></data>
+  <data name="AiPinReason_load_failed" xml:space="preserve"><value>Il caricamento del modello su questa GPU non è riuscito (spesso troppa poca memoria video).</value></data>
+  <data name="AiPinReason_no_device" xml:space="preserve"><value>llama.cpp non può usare questa GPU (un renderer software o precedente a Vulkan 1.2).</value></data>
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Dettagli tecnici</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Non c'era spazio per questo modello. Con «Scarica i modelli inattivi per fare spazio» i modelli inattivi vengono scaricati automaticamente per lui.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Attivalo</value></data>

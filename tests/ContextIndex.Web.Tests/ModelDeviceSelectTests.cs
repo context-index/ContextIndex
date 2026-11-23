@@ -148,6 +148,13 @@ public sealed class ModelDeviceSelectTests : IAsyncDisposable
         Assert.Contains("Pinned to Radeon 890M, running on RTX 5080", explained.TextContent, StringComparison.Ordinal);
         Assert.Contains("86 % used", explained.TextContent, StringComparison.Ordinal);
 
+        // The pinned GPU failed to load and another GPU took the model: the reason does not claim the CPU.
+        var otherGpu = One(Render(pin, Igpu.Name, status: Loaded(pin, Igpu.Name, OnGpu(Rtx) with { Notice = GpuFallbackReasons.LoadFailed, NoticeDetail = "vk::DeviceLostError" })),
+            "[data-testid=model-device-mismatch]");
+        Assert.Contains("Pinned to Radeon 890M, running on RTX 5080", otherGpu.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Loading the model onto this GPU failed (often too little video memory).", otherGpu.TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("runs on the CPU", otherGpu.TextContent, StringComparison.Ordinal);
+
         // The runtime's pin notice (missing or unusable before the load) and the CPU: also said.
         var onCpu = Render(pin, Igpu.Name, status: Loaded(pin, Igpu.Name, new ModelPlacement { Backend = GpuBackends.Cpu }) with
         {

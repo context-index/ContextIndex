@@ -4511,6 +4511,8 @@
   <data name="AiRtSumNoSchedules" xml:space="preserve"><value>zamanlama yok</value></data>
   <data name="AiRtSumDefaults" xml:space="preserve"><value>Varsayılanlar</value></data>
   <data name="AiPlPinUnusable" xml:space="preserve"><value>{0} cihazına sabitlendi, ancak şu anda kullanılamıyor</value></data>
+  <data name="AiPinReason_load_failed" xml:space="preserve"><value>Modelin bu GPU&apos;ya yüklenmesi başarısız oldu (genellikle yetersiz video belleği).</value></data>
+  <data name="AiPinReason_no_device" xml:space="preserve"><value>llama.cpp bu GPU&apos;yu kullanamıyor (yazılım işleyici veya Vulkan 1.2&apos;den eski).</value></data>
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Teknik ayrıntılar</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Bu model için yer yoktu. «Yer açmak için boştaki modelleri kaldır» ile boştaki modeller onun için otomatik olarak kaldırılır.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Aç</value></data>
