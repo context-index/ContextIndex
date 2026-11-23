@@ -10,7 +10,8 @@ namespace ContextIndex.Infrastructure.Sqlite;
 
 /// <summary>
 /// Exact in-process vector search for SQLite. Vectors of a model are loaded lazily — on the first semantic or hybrid query
-/// against the database, never at startup or for pages without semantic search — and kept in memory as int8 (per-vector
+/// against the database (the web host's startup warm-up runs one in the background when there is enough free memory), never for
+/// pages without semantic search — and kept in memory as int8 (per-vector
 /// symmetric scale, about a quarter of float32). A query scores all allowed vectors with SIMD int8 dot products, then
 /// re-ranks the best candidates with the exact float32 vectors read from the database (unique index lookups), so the
 /// returned order and similarities are those of float32 (vectors are L2-normalized: dot product = cosine similarity).

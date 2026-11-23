@@ -16,6 +16,8 @@ public sealed class ContextIndexOptions
     public PluginOptions Plugins { get; set; } = new();
     public ModelOptions Models { get; set; } = new();
     public EmbeddingOptions Embeddings { get; set; } = new();
+    /// <summary>Search behavior of the web host (<c>ContextIndex:Search</c>): the startup warm-up.</summary>
+    public SearchOptions Search { get; set; } = new();
     public RemoteMcpOptions RemoteMcp { get; set; } = new();
     public ExternalOidcOptions Oidc { get; set; } = new();
     public OAuthServerOptions OAuth { get; set; } = new();
@@ -236,6 +238,28 @@ public sealed class EmbeddingOptions
     public EmbeddingAcceleration Acceleration { get; set; } = EmbeddingAcceleration.Auto;
     /// <summary>DirectML adapter index (DXGI enumeration order, 0 = first adapter).</summary>
     public int DeviceId { get; set; }
+}
+
+/// <summary>What the web host prepares in the background after it started, so that the first search is not slow (<c>ContextIndex:Search:WarmUp</c>).</summary>
+public enum SearchWarmUpMode
+{
+    /// <summary>
+    /// Default. The keyword part of a search (project databases, full-text indexes, database queries, compiled code), and the local ONNX
+    /// embedding models the enabled projects use with their vectors, but only on machines with enough free memory for them
+    /// (<see cref="Search.SearchWarmupService"/>); never models of embedding servers (Ollama, OpenAI-compatible).
+    /// </summary>
+    Auto = 0,
+    /// <summary>Only the keyword part: no embedding model or vectors are loaded before the first semantic search (machines with little memory).</summary>
+    Keyword = 1,
+    /// <summary>Nothing is prepared; the first search loads everything it needs.</summary>
+    Off = 2,
+}
+
+/// <summary>Bound from <c>ContextIndex:Search</c>.</summary>
+public sealed class SearchOptions
+{
+    /// <summary>Background preparation of the first search after startup (default <see cref="SearchWarmUpMode.Auto"/>).</summary>
+    public SearchWarmUpMode WarmUp { get; set; } = SearchWarmUpMode.Auto;
 }
 
 public sealed class RemoteMcpOptions
