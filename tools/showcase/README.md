@@ -56,7 +56,7 @@ and magnifier bindings: `<img data-shot="dashboard">`, `data-theme="other"`, `da
 
 ## Documentation screenshots (`--scenario docs`)
 
-The screenshots of the documentation site (`website/`) come from the same real application, but with **real open-source projects**
+The screenshots of the documentation site (`website/`) come from the same real application, but with **real public projects**
 instead of the invented demo corpus, real local chat models and real failure states:
 
 ```bash
@@ -107,8 +107,8 @@ What it does, in isolated hosts with their own SQLite data directories (`Docs/Do
 Every screenshot is taken in English and Arabic, light and dark, in a 1200 × 900 window at device scale factor 2. The raw captures
 and what the composition needs (region boxes, numbered marks, the boxes of every text run and control) go to `<work>/docs-captures`
 (`Docs/DocsShots.cs`); `Docs/DocsComposer.cs` then renders each one with `templates/docs/shot.html` and encodes it as WebP (quality
-92, full colour: a palette PNG would band the backdrop and the shadows). The backdrop is the theme's flat page colour with a faint
-regular grid; the window or the component has one hairline and one soft shadow, with 40 px on every side. The image types:
+80, full colour: a palette PNG would band the backdrop and the shadows; 80 is about 40 % smaller than 92 with no visible
+difference). The backdrop is the theme's flat page colour with a faint regular grid; the window or the component has one hairline and one soft shadow, with 40 px on every side. The image types:
 
 | Type | Captured with | Composition |
 |---|---|---|
