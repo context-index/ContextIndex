@@ -79,7 +79,7 @@
                             }
                         </div>
                         <SourceRef Project="@evidence.ProjectId" Path="@($"{evidence.Source}/{evidence.Path}")" StartLine="@evidence.StartLine" EndLine="@evidence.EndLine"
-                                   Commit="@evidence.Commit" State="@evidence.Branch" Href="@Ui.DocumentUrl(evidence.DocumentId, evidence.StartLine)" />
+                                   Commit="@evidence.Commit" State="@Ui.Branch(L, evidence.Branch)" Href="@Ui.DocumentUrl(evidence.DocumentId, evidence.StartLine)" />
                         @if (!string.IsNullOrEmpty(evidence.Reason))
                         {
                             <p class="ci-help">@L["ChatExpansionReason", evidence.Reason]</p>

@@ -47,11 +47,14 @@
 .ci-dnode-root { border-color: var(--ci-accent); background: var(--ci-accent-soft); }
 .ci-dnode-unresolved { border-style: dashed; }
 .ci-dnode-selected { border-color: var(--ci-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ci-accent) 25%, transparent); }
-.ci-dnode-top { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; }
+/* Three fixed-height lines (the node has a fixed height): they never shrink, and each line box is tall enough for underscores and
+   descenders (g, y, _) below the baseline, which overflow: hidden would otherwise cut off. */
+.ci-dnode > span { flex: none; }
+.ci-dnode-top { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; line-height: 14px; }
 .ci-dnode-kind { text-transform: uppercase; letter-spacing: .06em; font-weight: 600; color: var(--ci-accent-text); }
 .ci-dnode-project { font-family: var(--ci-font-mono); color: var(--ci-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 50%; }
-.ci-dnode-name { font-family: var(--ci-font-mono); font-size: 12.5px; font-weight: 600; color: var(--ci-text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ci-dnode-sub { font-size: 11px; color: var(--ci-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-dnode-name { font-family: var(--ci-font-mono); font-size: 12.5px; line-height: 17px; font-weight: 600; color: var(--ci-text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-dnode-sub { font-size: 11px; line-height: 15px; color: var(--ci-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .ci-dgraph-narrow { display: none; padding: 12px; flex-direction: column; gap: 12px; }
 .ci-dgraph-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 10px 14px; border-top: 1px solid var(--ci-border); font-size: 12px; color: var(--ci-text-2); }

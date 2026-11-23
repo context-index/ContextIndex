@@ -35,7 +35,7 @@
                 </Button>
                 @if (!string.IsNullOrWhiteSpace(branch))
                 {
-                    <FilterChip Label="@L["Branch"]" Value="@branch" Mono="true" OnRemove="() => ClearAsync(() => branch = null)" />
+                    <FilterChip Label="@L["Branch"]" Value="@Ui.Branch(L, branch)" Mono="true" OnRemove="() => ClearAsync(() => branch = null)" />
                 }
                 @if (!string.IsNullOrWhiteSpace(pathPrefix))
                 {
@@ -183,7 +183,7 @@
                             </Badges>
                             <Reference>
                                 <SourceRef Project="@result.ProjectId" Path="@($"{result.Source}/{result.Path}")" StartLine="@result.StartLine" EndLine="@result.EndLine"
-                                           Commit="@result.Commit" State="@(string.IsNullOrEmpty(result.Branch) ? null : result.Branch)" />
+                                           Commit="@result.Commit" State="@(string.IsNullOrEmpty(result.Branch) ? null : Ui.Branch(L, result.Branch))" />
                             </Reference>
                             <Context>
                                 @if (!string.IsNullOrEmpty(result.HeadingPath))

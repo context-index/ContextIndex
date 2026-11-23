@@ -43,7 +43,7 @@ public sealed class GitProjectTests(SeededServerFixture fixture, PlaywrightFixtu
 
         var mainFolder = Folder("main");
         await Expect(mainFolder.GetByText("main", new() { Exact = true }).First).ToBeVisibleAsync();
-        await Expect(mainFolder.GetByText("1 uncommitted files")).ToBeVisibleAsync();
+        await Expect(mainFolder.GetByText("1 uncommitted file")).ToBeVisibleAsync();
         await Expect(mainFolder.GetByRole(AriaRole.Columnheader, new() { Name = "Worktree" })).ToBeVisibleAsync();
         var featureFolder = Folder("feat");
         await Expect(featureFolder.GetByText("linked worktree")).ToBeVisibleAsync();

@@ -1,1 +1,10 @@
-.ci-location { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; min-width: 0; }
+.ci-location { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; min-width: 0; max-width: 100%; vertical-align: middle; }
+/* One line, left to right also in Arabic pages. The folders shrink first with an ellipsis (a middle ellipsis for the whole path); the
+   file name and lines keep their room (a file name longer than the box is cut). The folders' grid track runs from 0 to their width,
+   so in a table the column can be narrower than the path (it does not widen the table); --ci-location-max caps the width. */
+.ci-loc-path {
+    display: inline-grid; grid-template-columns: minmax(0, max-content) auto; min-width: 0; max-width: min(100%, var(--ci-location-max, 46ch)); overflow: hidden;
+    font-family: var(--ci-font-mono); white-space: nowrap; direction: ltr; unicode-bidi: isolate; text-align: left;
+}
+.ci-loc-head { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ci-loc-tail { white-space: nowrap; }

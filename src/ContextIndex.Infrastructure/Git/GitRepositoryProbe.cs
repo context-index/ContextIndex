@@ -26,7 +26,7 @@ public sealed class GitRepositoryProbe(GitClient git)
             RepositoryRoot: Normalize(top.Text),
             CommonGitDirectory: commonPath,
             IsWorktree: commonDir.Success && gitDir.Success && !string.Equals(gitDirPath, commonPath, StringComparison.OrdinalIgnoreCase),
-            Branch: branch.Success ? branch.Text.Trim() : "(detached)",
+            Branch: branch.Success ? branch.Text.Trim() : SourceRevision.DetachedBranch,
             Commit: head.Success ? head.Text.Trim() : null,
             Ref: null,
             HasUncommittedChanges: false);

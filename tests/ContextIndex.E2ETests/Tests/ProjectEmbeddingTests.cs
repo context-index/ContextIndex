@@ -193,11 +193,11 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
         var apply = ChangeDialog.GetByRole(AriaRole.Button, new() { Name = "Change model", Exact = true });
         await Expect(apply).ToBeDisabledAsync();
         await Choice(ChangeDialog, "profile:hash-b").Locator("input").CheckAsync();
-        await Expect(ChangeDialog.GetByTestId("project-embedding-affected")).ToContainTextAsync("1 project(s) change");
+        await Expect(ChangeDialog.GetByTestId("project-embedding-affected")).ToContainTextAsync("1 project changes");
         await Expect(ChangeDialog.GetByTestId("project-embedding-estimate")).ToContainTextAsync("chunks need new vectors");
         await Expect(ChangeDialog.GetByLabel("Re-embed now (queue indexing runs for the affected projects)")).ToBeCheckedAsync();
         await apply.ClickAsync();
-        await ExpectSnackbarAsync("Embedding model changed for 1 project(s).");
+        await ExpectSnackbarAsync("Embedding model changed for 1 project.");
         await Expect(ChangeDialog).ToBeHiddenAsync();
         await Expect(Row("Beta Billing")).ToContainTextAsync(ProjectEmbeddingServerFixture.HashB);
         await Expect(Row("Beta Billing").GetByTestId("project-embedding-default")).ToHaveCountAsync(0);
@@ -208,7 +208,7 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
         await Page.GetByTestId("project-embeddings-change-selected").ClickAsync();
         await Expect(ChangeDialog.GetByRole(AriaRole.Heading, new() { Name = "Change the embedding model of 2 projects" })).ToBeVisibleAsync();
         await Choice(ChangeDialog, "default").Locator("input").CheckAsync();
-        await Expect(ChangeDialog.GetByTestId("project-embedding-affected")).ToContainTextAsync(new Regex("project\\(s\\) change"));
+        await Expect(ChangeDialog.GetByTestId("project-embedding-affected")).ToContainTextAsync(new Regex("projects? changes?"));
         await ChangeDialog.GetByRole(AriaRole.Button, new() { Name = "Change model", Exact = true }).ClickAsync();
         await ExpectSnackbarAsync("Embedding model changed for");
         await Expect(Row("Beta Billing").GetByTestId("project-embedding-default")).ToBeVisibleAsync();
@@ -245,9 +245,9 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
         // Both confirmations: every project follows the default afterwards.
         await changeAll.ClickAsync();
         await Choice(ChangeDialog, "default").Locator("input").CheckAsync();
-        await Expect(ChangeDialog.GetByTestId("project-embedding-affected")).ToContainTextAsync("project(s) change");
+        await Expect(ChangeDialog.GetByTestId("project-embedding-affected")).ToContainTextAsync(new Regex("projects? changes?"));
         await ChangeDialog.GetByRole(AriaRole.Button, new() { Name = "Continue" }).ClickAsync();
-        await Expect(ConfirmDialog.GetByTestId("project-embedding-confirm-summary")).ToContainTextAsync("switch to Local multilingual (default)");
+        await Expect(ConfirmDialog.GetByTestId("project-embedding-confirm-summary")).ToContainTextAsync(new Regex(@"switch(es)? to Local multilingual \(default\)"));
         await ConfirmDialog.GetByLabel("Type CHANGE ALL to confirm").FillAsync("CHANGE ALL");
         await Expect(confirm).ToBeEnabledAsync();
         await confirm.ClickAsync();

@@ -35,6 +35,13 @@
 .ci-mono { font-family: var(--ci-font-mono); font-size: 0.93em; }
 .ci-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .ci-break { overflow-wrap: anywhere; word-break: break-word; }
+/* One line that keeps the end of the text and elides its start ("…OrderRepository.CloseAsync(int)"). Markup:
+   <div class="ci-ellipsis-start" title="full text"><span><bdi dir="ltr">full text</bdi></span></div>. The inner box runs right to
+   left, so the ellipsis sits at the start, and the <bdi> keeps the text in its own order. The grid track (0 up to the text's width)
+   lets a table column shrink below the text's width instead of growing the table; --ci-ellipsis-max caps the width. */
+.ci-ellipsis-start { display: grid; grid-template-columns: minmax(0, max-content); max-width: var(--ci-ellipsis-max, 100%); }
+.ci-ellipsis-start > * { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; direction: rtl; text-align: left; unicode-bidi: isolate; }
+.ci-font-mono { font-family: var(--ci-font-mono); font-size: 0.93em; }
 .ci-nowrap { white-space: nowrap; }
 .ci-num { font-variant-numeric: tabular-nums; text-align: end; }
 .ci-muted { color: var(--ci-text-muted); }
