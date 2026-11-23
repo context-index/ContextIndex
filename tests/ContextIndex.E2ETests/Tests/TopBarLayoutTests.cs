@@ -100,9 +100,12 @@ public sealed class TopBarLayoutTests(SeededServerFixture fixture, PlaywrightFix
         var middle = Page.Locator(".ci-breadcrumbs li").Nth(1).Locator(".ci-crumb-label");
         await Expect(middle).ToHaveAttributeAsync("title", "Architektur- & Graph-Explorer");
         Assert.True(await middle.EvaluateAsync<bool>("e => e.scrollWidth > e.clientWidth && getComputedStyle(e).textOverflow === 'ellipsis'"));
-        // The current page keeps more of its text than the segments before it.
-        var widths = await Page.Locator(".ci-breadcrumbs .ci-crumb-label").EvaluateAllAsync<double[]>("es => es.map(e => e.getBoundingClientRect().width)");
-        Assert.True(widths[^1] > widths[0] && widths[^1] > widths[1], string.Join(", ", widths));
+        // The current page keeps more of its text than the truncated segments before it: compared as the share of each label's text that is
+        // visible, not as pixel widths (a short current page title can be narrower than a long truncated segment, depending on the fonts).
+        var kept = await Page.Locator(".ci-breadcrumbs .ci-crumb-label").EvaluateAllAsync<double[]>(
+            "es => es.map(e => e.scrollWidth > e.clientWidth ? e.clientWidth / e.scrollWidth : 1)");
+        var shares = string.Join(", ", kept.Select(k => k.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)));
+        Assert.All(kept[..^1].Where(k => k < 1), k => Assert.True(kept[^1] > k, "The current page keeps a larger share of its text: " + shares));
         await AssertHealthyAsync();
     }
 
