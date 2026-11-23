@@ -2767,7 +2767,7 @@
   <data name="Svc_ChatHfTokenInvalid" xml:space="preserve"><value>رمز Hugging Face بتنسيق غير متوقع (المتوقع hf_...).</value></data>
   <data name="NavSupport" xml:space="preserve"><value>دعم ContextIndex</value></data>
   <data name="SupportTitle" xml:space="preserve"><value>دعم ContextIndex</value></data>
-  <data name="SupportSubtitle" xml:space="preserve"><value>ContextIndex مجاني ومفتوح المصدر. تُبقي التبرعات والرعايات المشروع قيد الصيانة ومستقلًا.</value></data>
+  <data name="SupportSubtitle" xml:space="preserve"><value>ContextIndex مجاني الاستخدام وشيفرته المصدرية متاحة للاطلاع. تُبقي التبرعات والرعايات المشروع قيد الصيانة ومستقلًا.</value></data>
   <data name="SupportWaysTitle" xml:space="preserve"><value>طرق الدعم</value></data>
   <data name="SupportNoLinks" xml:space="preserve"><value>ستُنشر روابط التبرع هنا قريبًا. شكرًا لاهتمامك بدعم المشروع!</value></data>
   <data name="SupportExternalNote" xml:space="preserve"><value>تفتح الأزرار موقع المزوّد في علامة تبويب جديدة. لا يرسل ContextIndex أي شيء إلى هذه الخدمات.</value></data>
@@ -3664,6 +3664,11 @@
   <data name="AiGpuPlatformSupport" xml:space="preserve"><value>يعمل التسريع بكرت الشاشة (Vulkan) على Windows و Linux في أجهزة x64 مع تعريف حديث لكرت الشاشة. على macOS وأجهزة ARM وصورة الحاوية تعمل النماذج على المعالج.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>التسريع بكرت الشاشة غير متاح على هذا النظام: تعمل النماذج على المعالج. وهو متاح على Windows و Linux في أجهزة x64.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>امسح الرمز بتطبيق PayPal على هاتفك</value></data>
+  <data name="SupportMoreWaysTitle" xml:space="preserve"><value>طرق أخرى للدعم</value></data>
+  <data name="SupportBuyMeACoffeeButton" xml:space="preserve"><value>اشترِ لي فنجان قهوة</value></data>
+  <data name="SupportStripeButton" xml:space="preserve"><value>تبرّع بالبطاقة</value></data>
+  <data name="SupportGitHubSponsorsButton" xml:space="preserve"><value>كن راعيًا على GitHub</value></data>
+  <data name="SupportPayPalButton" xml:space="preserve"><value>تبرّع عبر PayPal</value></data>
   <data name="AiStateGenerating" xml:space="preserve"><value>يجيب</value></data>
   <data name="AiStateLoading" xml:space="preserve"><value>جارٍ التحميل</value></data>
   <data name="AiStateReady" xml:space="preserve"><value>محمَّل</value></data>
@@ -4693,7 +4698,7 @@
   <data name="UsageStatsWhat" xml:space="preserve"><value>أعداد كل ساعة (عمليات البحث حسب الوضع، وطلبات واجهة HTTP API حسب المجال، واستدعاءات أدوات MCP، وعمليات الفهرسة، وإجابات المحادثة والرموز المولَّدة)، ومعرّفات الكتالوج للنماذج المستخدمة، وفئات هذا التثبيت: الإصدار، ونظام التشغيل، وأنوية المعالج، والذاكرة، والشركة المصنّعة للمعالج الرسومي وفئته، ونوع قاعدة البيانات، وعدد المشاريع، والمجاميع التقريبية للملفات المفهرسة.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>ما الذي لا يُرسَل أبدًا</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>لا بيانات شخصية، ولا محتوى ملفات، ولا أسماء مشاريع أو ملفات، ولا مسارات، ولا استعلامات بحث أو مطالبات، ولا أسماء مستخدمين. لا تُخزَّن عناوين IP: يستنتج المستقبِل من الاتصال البلد والقارة فقط.</value></data>
-  <data name="UsageStatsHonesty" xml:space="preserve"><value>الساعات المخزَّنة مرتبطة بسلسلة تجزئة وكل تقرير موقَّع، لذا تُكتشف التعديلات على الإحصاءات المخزَّنة. لا يمكن جعل عميل مفتوح المصدر محصّنًا تمامًا من العبث؛ الحماية الحقيقية هي فحوص المستقبِل.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>الساعات المخزَّنة مرتبطة بسلسلة تجزئة وكل تقرير موقَّع، لذا تُكتشف التعديلات على الإحصاءات المخزَّنة. لا يمكن جعل عميلٍ شيفرته المصدرية علنية محصّنًا تمامًا من العبث؛ الحماية الحقيقية هي فحوص المستقبِل.</value></data>
   <data name="UsageStatsPreviewLink" xml:space="preserve"><value>معاينة التقرير التالي</value></data>
   <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>التقرير التالي (معاينة)</value></data>
   <data name="UsageStatsPreviewHint" xml:space="preserve"><value>هذا هو JSON الفعلي الذي سيُرسَل في الإرسال التالي. تُضاف الساعة الجارية بعد انتهائها.</value></data>

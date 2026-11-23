@@ -1,19 +1,86 @@
 .ci-support-h2 { margin: 0; font-size: var(--ci-text-lg, 1.125rem); font-weight: 600; }
-.ci-support-grid { --ci-min: 240px; }
-.ci-page ::deep .ci-support-card { display: flex; flex-direction: column; gap: var(--ci-space-4); justify-content: space-between; }
+
+/* Donation channels: QR cards side by side (stacked on phones) and a row of equal direct-link buttons below, on the same column
+   track so both rows line up. The section keeps a readable width on wide screens. */
+.ci-support-ways { --ci-support-gap: var(--ci-space-4); --ci-support-min: 17rem; max-width: 52rem; }
+.ci-support-qr-grid,
+.ci-support-direct {
+    display: grid; gap: var(--ci-support-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ci-support-min)), 1fr));
+}
+.ci-support-direct { list-style: none; margin: 0; padding: 0; grid-auto-rows: 1fr; }
+
+/* Each card spans three rows of the grid (header, QR code, action) and shares them with its neighbour (subgrid): headers of different
+   length keep the QR codes and buttons of a row level. */
+.ci-page ::deep .ci-support-card { display: flex; flex-direction: column; gap: var(--ci-space-5); padding: var(--ci-space-6); }
+@supports (grid-template-rows: subgrid) {
+    .ci-page ::deep .ci-support-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: var(--ci-space-5); }
+}
+.ci-page ::deep .ci-support-action { margin-top: auto; align-self: end; }
 .ci-support-card-body { display: flex; gap: var(--ci-space-3); align-items: flex-start; }
 .ci-support-name { margin: 0; font-size: var(--ci-text-md, 1rem); font-weight: 600; }
+.ci-support-subtitle { margin: var(--ci-space-2) 0 0; font-size: var(--ci-text-sm, 0.875rem); font-weight: 600; color: var(--ci-text-2); }
 .ci-support-icon {
     display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
     width: 40px; height: 40px; border-radius: var(--ci-radius-md, 10px);
     background: var(--ci-accent-soft, color-mix(in srgb, var(--ci-accent) 14%, transparent)); color: var(--ci-accent-text, var(--ci-accent));
 }
+/* Provider marks: GitHub's sponsor pink with its filled heart, Buy Me a Coffee yellow, Stripe blurple, PayPal blue. */
 .ci-support-icon-githubsponsors { color: #db61a2; background: color-mix(in srgb, #db61a2 14%, transparent); }
+.ci-support-icon-githubsponsors ::deep .ci-icon { fill: currentColor; }
+.ci-support-icon-buymeacoffee { color: #0A0C10; background: #FFDD00; }
+.ci-support-icon-stripe { color: #fff; background: #635BFF; }
+.ci-support-icon-paypal { color: #1f6fd1; background: color-mix(in srgb, #1f6fd1 14%, transparent); }
+
+/* QR code in a two-layer frame: a tinted tray with a hairline around a white plate (phone cameras need dark modules on white, in both
+   themes). Every QR code has the same size and frame. */
+.ci-support-qr { margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ci-space-3); }
+.ci-support-qr-shell {
+    padding: 6px; border-radius: var(--ci-radius-xl, 18px);
+    background: var(--ci-surface-2); border: 1px solid var(--ci-border-subtle);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ci-text-strong) 4%, transparent);
+}
+.ci-support-qr-plate {
+    display: block; padding: 10px; border-radius: calc(var(--ci-radius-xl, 18px) - 6px); background: #fff;
+    box-shadow: 0 1px 2px rgba(10, 12, 16, 0.08);
+}
+/* The SVG keeps its own pixel size (whole pixels per module); the white plate completes the quiet zone. */
+.ci-support-qr-plate ::deep svg,
+.ci-support-qr-plate img { display: block; }
+
+/* Direct links: equal, calm buttons with the provider's mark, a one-line hint and the "opens elsewhere" mark in its own circle. */
+.ci-support-direct > li { display: flex; min-width: 0; }
+.ci-support-direct-link {
+    flex: 1 1 auto; min-width: 0; min-height: 64px;
+    display: flex; align-items: center; gap: var(--ci-space-3);
+    padding: var(--ci-space-3) var(--ci-space-4); border-radius: var(--ci-radius-lg, 14px);
+    background: var(--ci-surface); border: 1px solid var(--ci-border); color: var(--ci-text); text-decoration: none;
+    transition: border-color 220ms cubic-bezier(.32, .72, 0, 1), background-color 220ms cubic-bezier(.32, .72, 0, 1),
+                transform 220ms cubic-bezier(.32, .72, 0, 1);
+}
+.ci-support-direct-link:hover { background: var(--ci-surface-2); border-color: var(--ci-border-strong); color: var(--ci-text-strong); }
+.ci-support-direct-link:active { transform: scale(0.99); }
+.ci-support-direct-link:focus-visible { outline: 2px solid var(--ci-accent); outline-offset: 2px; }
+.ci-support-direct-link .ci-support-icon { width: 36px; height: 36px; }
+.ci-support-direct-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ci-support-direct-label { font-weight: 600; font-size: var(--ci-text-md, 1rem); }
+.ci-support-direct-hint { font-size: var(--ci-text-sm, 0.875rem); color: var(--ci-text-2); }
+.ci-support-direct-end {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: var(--ci-radius-pill, 999px);
+    background: var(--ci-surface-2); color: var(--ci-text-2);
+    transition: transform 260ms cubic-bezier(.32, .72, 0, 1), background-color 220ms cubic-bezier(.32, .72, 0, 1);
+}
+.ci-support-direct-link:hover .ci-support-direct-end { background: var(--ci-surface-3); color: var(--ci-text-strong); transform: translateY(-1px) scale(1.06); }
+@media (prefers-reduced-motion: reduce) {
+    .ci-support-direct-link, .ci-support-direct-end { transition: none; }
+    .ci-support-direct-link:active, .ci-support-direct-link:hover .ci-support-direct-end { transform: none; }
+}
+@media (max-width: 599.98px) {
+    .ci-page ::deep .ci-support-card { padding: var(--ci-space-5); }
+}
+
 .ci-support-tier { margin: 0; font-size: var(--ci-text-sm, 0.875rem); font-weight: 600; color: var(--ci-text-2); text-transform: uppercase; letter-spacing: 0.04em; }
 .ci-sponsor-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--ci-space-2) var(--ci-space-4); }
 .ci-sponsor-list-gold { font-size: 1.125rem; font-weight: 600; }
 .ci-sponsor-list-silver { font-size: 1rem; font-weight: 600; }
-.ci-support-icon-buymeacoffee { color: #0A0C10; background: #FFDD00; }
-.ci-support-icon-paypal { color: #1f6fd1; background: color-mix(in srgb, #1f6fd1 14%, transparent); }
-.ci-support-qr { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--ci-space-2); }
-.ci-support-qr img { width: 144px; height: 144px; padding: 6px; border-radius: var(--ci-radius-md, 10px); background: #fff; border: 1px solid var(--ci-border); }
