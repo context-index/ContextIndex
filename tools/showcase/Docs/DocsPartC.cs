@@ -16,20 +16,14 @@ namespace ContextIndex.Showcase.Docs;
 /// </para>
 /// <para>
 /// Privacy: the instance name is set by configuration, the machine name is refused like the user name, and the data directory and the
-/// clones (which lie in the work folder, under the user profile) are shown as <see cref="ShownDataDirectory"/> and
-/// <see cref="ShownSourcesRoot"/>: every capture replaces them in the page's text and field values before it is taken.
+/// clones (which lie in the work folder, under the user profile) are shown as <see cref="ShownPaths.DataDirectory"/> and
+/// <see cref="ShownPaths.SourcesRoot"/>, as in every step: <see cref="DocsShots"/> replaces them before every capture.
 /// </para>
 /// </summary>
 public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> log, DocsShots shots)
 {
     /// <summary>The value of <c>--docs-steps</c> that runs this part.</summary>
     public const string Step = "admin";
-
-    /// <summary>The data directory as the screenshots show it.</summary>
-    public const string ShownDataDirectory = @"D:\ContextIndex\data";
-
-    /// <summary>The folder of the example projects' clones as the screenshots show it.</summary>
-    public const string ShownSourcesRoot = @"D:\src";
 
     /// <summary>Instance name of the documentation host (<c>ContextIndex:Monitoring:InstanceName</c>), instead of the machine name.</summary>
     public const string InstanceName = "contextindex-docs";
@@ -175,7 +169,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
 
     // ------------------------------------------------------------------ captures
 
-    /// <summary>Page view (see <see cref="DocsShots.PageAsync"/>), with the local paths replaced and the machine name refused.</summary>
+    /// <summary>Page view (see <see cref="DocsShots.PageAsync"/>), with the machine name refused.</summary>
     private async Task PageAsync(IPage page, DocsVariant variant, string name, string url, Regions? regions = null, string[]? marks = null,
         string? until = null, double below = 0, bool fade = false)
     {
@@ -187,7 +181,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
         catch (Exception ex) when (ex is PlaywrightException or TimeoutException or InvalidOperationException) { Fail($"{name} [{variant}]", ex); }
     }
 
-    /// <summary>Detail view (see <see cref="DocsShots.DetailAsync"/>), with the local paths replaced and the machine name refused.</summary>
+    /// <summary>Detail view (see <see cref="DocsShots.DetailAsync"/>), with the machine name refused.</summary>
     private async Task DetailAsync(IPage page, DocsVariant variant, string name, string selector, Regions? regions = null, string[]? marks = null,
         double pad = 0, bool focus = false)
     {
@@ -213,22 +207,9 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
         }
     }
 
-    private async Task PrepareAsync(IPage page, string name)
+    /// <summary>Refuses a capture whose page shows the machine name (the local paths are replaced by <see cref="DocsShots"/>).</summary>
+    private static async Task PrepareAsync(IPage page, string name)
     {
-        await page.EvaluateAsync("""
-            ([pairs]) => {
-                const swap = t => { for (const [from, to] of pairs) t = t.split(from).join(to); return t; };
-                const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-                while (walker.nextNode()) {
-                    const n = walker.currentNode;
-                    const s = swap(n.textContent);
-                    if (s !== n.textContent) n.textContent = s;
-                }
-                for (const i of document.querySelectorAll('input, textarea')) { const s = swap(i.value); if (s !== i.value) i.value = s; }
-                for (const e of document.querySelectorAll('[title]')) e.title = swap(e.title);
-            }
-            """, new object[] { new[] { new[] { dataDirectory, ShownDataDirectory }, new[] { reposRoot, ShownSourcesRoot },
-                new[] { dataDirectory.Replace('\\', '/'), ShownDataDirectory }, new[] { reposRoot.Replace('\\', '/'), ShownSourcesRoot } } });
         var text = await page.EvaluateAsync<string>("() => document.body.innerText");
         if (Environment.MachineName.Length >= 4 && text.Contains(Environment.MachineName, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"Screenshot {name} would show the machine name.");

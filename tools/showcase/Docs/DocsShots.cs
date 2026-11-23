@@ -27,11 +27,15 @@ public sealed class DocsShots
     private readonly JsonObject manifest;
     private readonly Action<string> log;
     private readonly string[] forbidden;
+    private readonly ShownPaths paths;
 
-    public DocsShots(string captureDirectory, Action<string> log, IEnumerable<string> forbiddenTexts)
+    /// <param name="paths">The local paths every capture replaces before it is taken.</param>
+    /// <param name="forbiddenTexts">Texts a capture must not show after that (the user name, the user profile, the work folder).</param>
+    public DocsShots(string captureDirectory, Action<string> log, ShownPaths paths, IEnumerable<string> forbiddenTexts)
     {
         directory = captureDirectory;
         this.log = log;
+        this.paths = paths;
         forbidden = forbiddenTexts.Where(t => t.Length >= 4).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         manifest = Load(captureDirectory);
     }
@@ -54,6 +58,7 @@ public sealed class DocsShots
     {
         var element = page.Locator(selector).First;
         await element.WaitForAsync(new() { State = WaitForSelectorState.Visible });
+        await paths.ApplyAsync(page);
         await AssertCleanAsync(element, name);
         await element.ScrollIntoViewIfNeededAsync();
         var viewport = await page.EvaluateAsync<double[]>("() => [window.innerWidth, window.innerHeight, document.documentElement.scrollWidth, document.documentElement.scrollHeight]");
@@ -133,6 +138,8 @@ public sealed class DocsShots
     public async Task PageAsync(IPage page, DocsVariant variant, string name, string url, Regions? regions = null, string[]? marks = null,
         string? until = null, double below = 0, bool fade = false)
     {
+        // Before measuring: a long local path wraps and makes the page taller than with the shown one.
+        await paths.ApplyAsync(page);
         await page.EvaluateAsync("() => window.scrollTo(0, 0)");
         double height;
         if (until is null)
@@ -158,6 +165,8 @@ public sealed class DocsShots
                 await page.WaitForTimeoutAsync(300);
             }
         }
+        // Again after resizing the window (a re-render may have restored a path).
+        await paths.ApplyAsync(page);
         // Only what the window shows: the page may hold local paths further down (the model folder), outside the picture.
         var visible = await page.EvaluateAsync<string>("""
             h => {
