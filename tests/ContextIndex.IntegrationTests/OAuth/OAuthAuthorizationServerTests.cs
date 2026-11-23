@@ -327,6 +327,9 @@ public sealed class OAuthAuthorizationServerTests(OAuthWebFactory factory) : ICl
             var grants = server.GetProperty("grant_types_supported").EnumerateArray().Select(e => e.GetString()).ToList();
             Assert.DoesNotContain("password", grants);
             Assert.DoesNotContain("implicit", grants);
+            // Every client is public (PKCE without a secret): the endpoints authenticate clients with "none" only.
+            Assert.Equal(["none"], server.GetProperty("token_endpoint_auth_methods_supported").EnumerateArray().Select(e => e.GetString()));
+            Assert.Equal(["none"], server.GetProperty("revocation_endpoint_auth_methods_supported").EnumerateArray().Select(e => e.GetString()));
             Assert.False(server.TryGetProperty("registration_endpoint", out _));
         }
 
