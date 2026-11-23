@@ -34,11 +34,12 @@
 
 - Local accounts with ASP.NET Core Identity (PBKDF2 password hashing, 12-character minimum, lockout after 5 failures for 15 minutes).
   Direct sign-ins from the local machine in local mode are rate limited but never lock the account; `contextindex unlock <user>`
-  and `contextindex reset-password <user>` (CLI, needs access to the data directory) clear a lockout, and so does a password reset by
-  an administrator under Administration → Users & Access.
+  and `contextindex reset-password <user>` (CLI, needs access to the data directory) clear a lockout, and so do a password reset and the *Unlock* action by
+  an administrator under Administration → Users & Access (both audited).
 - Cookies: HttpOnly, SameSite=Lax, Secure in central mode, 8 h sliding expiration. The security stamp is re-validated every minute
   (`ContextIndex:Security:SessionRevalidationInterval`) for cookies and open UI circuits, so disabling, demoting or resetting a
-  user ends their sessions within that interval. Login, logout and setup forms use antiforgery tokens. Cookie-authenticated
+  user ends their sessions within that interval, and so does a user changing their own password (every session of the account,
+  the current one included, and its OAuth tokens; API keys stay valid). Login, logout and setup forms use antiforgery tokens. Cookie-authenticated
   state-changing API calls additionally require `X-Requested-With: ContextIndex` (only API-key and bearer-token requests are exempt).
 - First-run setup is possible only while no user exists, from the local machine or with a one-time token printed to the server log.
   "Local machine" means a loopback client address **and** a loopback `Host` header (`localhost`, `127.0.0.1`, `[::1]`) without
