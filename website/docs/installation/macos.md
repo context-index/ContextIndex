@@ -13,7 +13,7 @@ build from source (`dotnet publish -r osx-x64`, untested).
 - Optional: Git for Git-aware indexing. macOS offers to install the Command Line Tools the first time you run `git`
   (`xcode-select --install`), or use Homebrew (`brew install git`).
 
-The local AI chat runs on the CPU on macOS (Apple Silicon's CPU is fast; Metal is not part of this build). See
+The local AI chat runs on the CPU on macOS (Apple Silicon's CPU is fast; ContextIndex offloads to GPUs only through Vulkan, not Metal). See
 [System requirements](../getting-started/system-requirements#gpu-optional).
 
 ## 1. Download and verify {#1-download-and-verify}
@@ -72,7 +72,10 @@ contextindex info
 
 ## 4. Start at login (launchd) {#4-start-at-login-launchd}
 
-ContextIndex has no menu bar item and no login item of its own. A launch agent starts it when you log in and restarts it if it stops:
+ContextIndex has no menu bar item and no login item of its own. A launch agent starts it when you log in and restarts it if it stops.
+The archive ships a sample, `contrib/launchd/local.contextindex.plist`, for an installation under `/opt/contextindex/current`; it is
+described on [Running as a service](../administration/running-as-a-service.md#macos-launchd). For the folder of this page, write
+the agent like this:
 
 ```xml title="~/Library/LaunchAgents/org.contextindex.web.plist"
 <?xml version="1.0" encoding="UTF-8"?>
@@ -101,6 +104,10 @@ launchctl kickstart -k gui/$(id -u)/org.contextindex.web     # restart
 launchctl bootout gui/$(id -u)/org.contextindex.web          # stop and unload
 tail -f ~/Library/Logs/ContextIndex.log                       # the log
 ```
+
+The agent runs as you, so it uses your data directory and can read your repositories. launchd stops it with `SIGTERM`, and the host
+shuts down gracefully (running indexing runs end as *Interrupted*); add `<key>ExitTimeOut</key><integer>45</integer>` to give it the
+full 30 seconds. There is no `contextindex service` command for macOS.
 
 launchd starts programs with a minimal `PATH`. If Git was installed with Homebrew, add an `EnvironmentVariables` entry with
 `PATH` = `/opt/homebrew/bin:/usr/bin:/bin` to the plist, or Git-aware indexing falls back to plain folders. Configuration keys go

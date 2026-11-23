@@ -99,7 +99,8 @@ start them for the first time (see [Windows](./installation/windows#smartscreen)
 3. Complete the [first-run setup](./getting-started/first-run-setup): choose the database and create the administrator.
 4. Optional: download the embedding model (AI → Models & Embeddings) for semantic search.
 5. Add projects, index them, connect your coding agents ([Quick start](./getting-started/quick-start)).
-6. For permanent use: run ContextIndex as a service or at sign-in, and plan [backups](./installation/backup-and-restore).
+6. For permanent use: run ContextIndex [as a service](./administration/running-as-a-service) (`contextindex service install` on
+   Windows and Linux) or at sign-in, and plan [backups](./installation/backup-and-restore).
 
 ## Pages of this section {#pages-of-this-section}
 

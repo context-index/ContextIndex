@@ -76,29 +76,58 @@ public abstract class SupportPageBrowserTest<TFixture>(TFixture fixture, Playwri
     }
 
     /// <summary>
-    /// The page has no horizontal scrolling, the QR cards are equal (side by side when wide, stacked when narrow) and the direct
+    /// The page has no horizontal scrolling and the QR cards are equal: the same size, and the same icon slot, QR frame, caption
+    /// and button row at the same place inside every card (side by side in one row when wide, stacked when narrow). The direct
     /// buttons share one row of equal widths on the same column track as the cards.
     /// </summary>
     protected async Task AssertLayoutAsync(bool wide, int directCount)
     {
         Assert.True(await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1"),
             "The support page scrolls horizontally.");
-        var first = await BoxAsync(QrCards.Nth(0));
-        var second = await BoxAsync(QrCards.Nth(1));
-        Assert.Equal(first.Width, second.Width, 1.0);
+        var cards = new List<LocatorBoundingBoxResult>();
+        foreach (var card in await QrCards.AllAsync()) cards.Add(await BoxAsync(card));
+        Assert.True(cards.Count >= 2);
+        var first = cards[0];
+        Assert.All(cards, c => Assert.Equal(first.Width, c.Width, 1.0));
+        Assert.All(cards, c => Assert.Equal(first.Height, c.Height, 1.0));
         if (wide)
         {
-            Assert.Equal(first.Y, second.Y, 1.0);
-            Assert.Equal(first.Height, second.Height, 1.0);
-            // The QR codes and the buttons of the two cards are level, also when one header wraps to two lines.
-            var codes = Page.Locator("[data-testid=support-qr-channels] [data-testid=qr-code]");
-            Assert.Equal((await BoxAsync(codes.Nth(0))).Y, (await BoxAsync(codes.Nth(1))).Y, 1.0);
-            Assert.Equal((await BoxAsync(QrCards.Nth(0).Locator("a"))).Y, (await BoxAsync(QrCards.Nth(1).Locator("a"))).Y, 1.0);
+            // One row; the cards touch neither each other nor the edges of the grid.
+            Assert.All(cards, c => Assert.Equal(first.Y, c.Y, 1.0));
         }
         else
         {
-            Assert.True(second.Y >= first.Y + first.Height, "The QR cards are not stacked on a narrow screen.");
-            Assert.Equal(first.X, second.X, 1.0);
+            for (var i = 1; i < cards.Count; i++)
+            {
+                Assert.True(cards[i].Y >= cards[i - 1].Y + cards[i - 1].Height, "The QR cards are not stacked on a narrow screen.");
+                Assert.Equal(first.X, cards[i].X, 1.0);
+            }
+        }
+        // Inside every card the parts sit at the same place (measured from the card's start edge; centred parts by their centre), also
+        // when a header wraps to two lines.
+        var rtl = await Page.EvaluateAsync<bool>("() => document.documentElement.dir === 'rtl'");
+        foreach (var (part, centred) in new[] { (".ci-support-icon", false), (".ci-support-name", false), (".ci-support-qr-shell", true), ("figcaption", true), (".ci-support-action", false) })
+        {
+            var offsets = new List<(double X, double Y, double W, double H)>();
+            for (var i = 0; i < cards.Count; i++)
+            {
+                var box = await BoxAsync(QrCards.Nth(i).Locator(part).First);
+                var start = rtl ? cards[i].X + cards[i].Width - (box.X + box.Width) : box.X - cards[i].X;
+                offsets.Add((centred ? start + box.Width / 2 : start, box.Y - cards[i].Y, box.Width, box.Height));
+            }
+            foreach (var o in offsets)
+            {
+                Assert.True(Math.Abs(offsets[0].X - o.X) <= 1 && Math.Abs(offsets[0].Y - o.Y) <= 1, $"{part} is not at the same place in every card: {string.Join(", ", offsets)}");
+                if (part is not ".ci-support-name" and not "figcaption")
+                    Assert.True(Math.Abs(offsets[0].W - o.W) <= 1 && Math.Abs(offsets[0].H - o.H) <= 1, $"{part} has not the same size in every card: {string.Join(", ", offsets)}");
+            }
+        }
+        // Every QR code is 185 px, the generated SVGs and the bundled PayPal image alike.
+        foreach (var code in await Page.Locator("[data-testid=support-qr] :is(svg[data-testid=qr-code], .ci-support-qr-image)").AllAsync())
+        {
+            var box = await BoxAsync(code);
+            Assert.Equal(185, box.Width, 0.5);
+            Assert.Equal(185, box.Height, 0.5);
         }
         var grid = await BoxAsync(Page.GetByTestId("support-qr-channels"));
         var boxes = new List<LocatorBoundingBoxResult>();
@@ -108,15 +137,9 @@ public abstract class SupportPageBrowserTest<TFixture>(TFixture fixture, Playwri
         {
             Assert.Equal(boxes[0].Y, boxes[1].Y, 1.0);
             Assert.Equal(boxes[0].Width, boxes[1].Width, 1.0);
-            Assert.Equal(first.Width, boxes[0].Width, 1.0); // same column track as the QR cards
+            if (cards.Count == 2) Assert.Equal(first.Width, boxes[0].Width, 1.0); // same column track as the QR cards
         }
         else if (directCount == 1) Assert.Equal(grid.Width, boxes[0].Width, 1.0);
-        foreach (var code in await Page.Locator("[data-testid=support-qr] svg[data-testid=qr-code]").AllAsync())
-        {
-            var box = await BoxAsync(code);
-            Assert.Equal(185, box.Width, 0.5);
-            Assert.Equal(185, box.Height, 0.5);
-        }
     }
 
     protected async Task AssertCleanAsync()
@@ -126,17 +149,19 @@ public abstract class SupportPageBrowserTest<TFixture>(TFixture fixture, Playwri
     }
 
     /// <summary>
-    /// Draws the QR code the browser rendered into a canvas (its own SVG markup as an image, 2× scale) and decodes the pixels with
-    /// ZXing, like a phone camera.
+    /// Draws the QR code the browser rendered into a canvas (a generated code's own SVG markup, or the bundled image) and decodes the
+    /// pixels with ZXing, like a phone camera.
     /// </summary>
-    protected async Task<string> ScanAsync(ILocator svg)
+    protected async Task<string> ScanAsync(ILocator code)
     {
         const int size = 336;
-        var gray = await svg.EvaluateAsync<int[]>("""
-            async (svg, size) => {
-                const markup = new XMLSerializer().serializeToString(svg);
-                const image = new Image();
-                image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
+        var gray = await code.EvaluateAsync<int[]>("""
+            async (code, size) => {
+                let image = code;
+                if (code.tagName.toLowerCase() === 'svg') {
+                    image = new Image();
+                    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(code));
+                }
                 await image.decode();
                 const canvas = document.createElement('canvas');
                 canvas.width = canvas.height = size;
@@ -155,37 +180,61 @@ public abstract class SupportPageBrowserTest<TFixture>(TFixture fixture, Playwri
 }
 
 /// <summary>
-/// <i>Support ContextIndex</i> with the maintainer's default links: Buy Me a Coffee and Stripe as equal QR cards, <i>Sponsor on GitHub</i>
-/// as a native button (no GitHub iframe), in light and dark at desktop and phone width and in Arabic (right to left), without
-/// Content-Security-Policy violations.
+/// <i>Support ContextIndex</i> with the maintainer's default links: Buy Me a Coffee, Stripe and the PayPal QR code (no link) as three
+/// equal QR cards, <i>Sponsor on GitHub</i> as a native button (no GitHub iframe), in English and Arabic (right to left), light and
+/// dark, at 1440, 1200 and 390 px, without Content-Security-Policy violations.
 /// </summary>
 public sealed class SupportPageE2ETests(ServerFixture fixture, PlaywrightFixture playwright)
     : SupportPageBrowserTest<ServerFixture>(fixture, playwright), IClassFixture<ServerFixture>
 {
     [Theory]
-    [InlineData("desktop", 1440, 1000)]
-    [InlineData("phone", 390, 844)]
-    public async Task The_channels_render_in_light_and_dark(string device, int width, int height)
+    [InlineData("en", 1440, 1000)]
+    [InlineData("en", 1200, 900)]
+    [InlineData("en", 390, 844)]
+    [InlineData("ar", 1440, 1000)]
+    [InlineData("ar", 1200, 900)]
+    [InlineData("ar", 390, 844)]
+    public async Task Three_equal_qr_cards_in_light_and_dark(string culture, int width, int height)
     {
         await Page.SetViewportSizeAsync(width, height);
-        await OpenAsync();
-        await Expect(QrCards).ToHaveCountAsync(2);
-        Assert.Equal(["BuyMeACoffee", "Stripe"], await QrCards.EvaluateAllAsync<string[]>("cards => cards.map(c => c.dataset.kind)"));
+        await OpenAsync(culture);
+        var wide = width >= 1200;
+        await Expect(QrCards).ToHaveCountAsync(3);
+        Assert.Equal(["BuyMeACoffee", "Stripe", "PayPalQr"], await QrCards.EvaluateAllAsync<string[]>("cards => cards.map(c => c.dataset.kind)"));
+        // Buy Me a Coffee and Stripe have their button; the PayPal card is a QR code only: no button, no link.
         Assert.Equal([BuyMeACoffee, Stripe], await QrCards.Locator("a").EvaluateAllAsync<string[]>("links => links.map(a => a.href)"));
+        await Expect(QrCards.Nth(2).Locator("a, button")).ToHaveCountAsync(0);
+        await Expect(QrCards.Nth(2).Locator("img")).ToHaveAttributeAsync("src", "img/support/paypal-qr.png");
         await Expect(DirectLinks).ToHaveCountAsync(1);
         await Expect(DirectLinks.First).ToHaveAttributeAsync("href", GitHubSponsors);
-        await Expect(DirectLinks.First).ToContainTextAsync("Sponsor on GitHub");
-        await Expect(Page.Locator("[data-kind=PayPal], [data-kind=PayPalQr]")).ToHaveCountAsync(0);
+        await Expect(Page.Locator("[data-kind=PayPal]")).ToHaveCountAsync(0);
         await Expect(Page.Locator("iframe")).ToHaveCountAsync(0);
         await AssertExternalLinksAsync(3);
+        if (culture == "ar")
+        {
+            await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+            await Expect(DirectLinks.First).ToContainTextAsync("كن راعيًا على GitHub");
+            await Expect(QrCards.Nth(1).Locator("a")).ToContainTextAsync("تبرّع بالبطاقة");
+        }
+        else
+        {
+            await Expect(DirectLinks.First).ToContainTextAsync("Sponsor on GitHub");
+            await Expect(QrCards.Nth(2)).ToContainTextAsync("Scan with the PayPal app on your phone");
+        }
 
         foreach (var theme in new[] { "light", "dark" })
         {
             await SetThemeAsync(theme);
-            await AssertLayoutAsync(wide: device == "desktop", directCount: 1);
-            // The QR plate stays white in both themes (scanners need dark modules on a light field).
-            Assert.Equal("rgb(255, 255, 255)", await Page.Locator(".ci-support-qr-plate").First.EvaluateAsync<string>("e => getComputedStyle(e).backgroundColor"));
-            await ShootAsync($"support-{device}-{theme}");
+            await ShootAsync($"support-{culture}-{width}-{theme}");
+            await AssertLayoutAsync(wide, directCount: 1);
+            if (wide && culture == "ar")
+            {
+                // The first channel (Buy Me a Coffee) is on the right, where Arabic reading starts.
+                Assert.True((await BoxAsync(QrCards.Nth(0))).X > (await BoxAsync(QrCards.Nth(2))).X, "Buy Me a Coffee is not on the right.");
+            }
+            // The QR plates stay white in both themes (scanners need dark modules on a light field).
+            Assert.All(await Page.Locator(".ci-support-qr-plate").EvaluateAllAsync<string[]>("plates => plates.map(e => getComputedStyle(e).backgroundColor)"),
+                color => Assert.Equal("rgb(255, 255, 255)", color));
         }
         await AssertCleanAsync();
     }
@@ -198,33 +247,18 @@ public sealed class SupportPageE2ETests(ServerFixture fixture, PlaywrightFixture
         await Expect(codes).ToHaveCountAsync(2);
         Assert.Equal(BuyMeACoffee, await ScanAsync(codes.Nth(0)));
         Assert.Equal(Stripe, await ScanAsync(codes.Nth(1)));
-        await AssertCleanAsync();
-    }
-
-    [Fact]
-    public async Task Arabic_lays_the_cards_out_right_to_left()
-    {
-        await OpenAsync("ar");
-        await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
-        await Expect(QrCards).ToHaveCountAsync(2);
-        await Expect(DirectLinks.First).ToContainTextAsync("كن راعيًا على GitHub");
-        await Expect(QrCards.Nth(1).Locator("a")).ToContainTextAsync("تبرّع بالبطاقة");
-        foreach (var theme in new[] { "light", "dark" })
-        {
-            await SetThemeAsync(theme);
-            await AssertLayoutAsync(wide: true, directCount: 1);
-            // The first channel (Buy Me a Coffee) is on the right, where Arabic reading starts.
-            Assert.True((await BoxAsync(QrCards.Nth(0))).X > (await BoxAsync(QrCards.Nth(1))).X, "Buy Me a Coffee is not on the right.");
-            await ShootAsync($"support-ar-desktop-{theme}");
-        }
-        await Page.SetViewportSizeAsync(390, 844);
-        await AssertLayoutAsync(wide: false, directCount: 1);
-        await ShootAsync("support-ar-phone-light");
+        // The bundled PayPal code is a valid QR code that leads to PayPal over https.
+        var payPal = new Uri(await ScanAsync(Page.Locator("[data-kind=PayPalQr] img")));
+        Assert.Equal(Uri.UriSchemeHttps, payPal.Scheme);
+        Assert.True(payPal.Host == "paypal.com" || payPal.Host.EndsWith(".paypal.com", StringComparison.Ordinal) || payPal.Host == "paypal.me",
+            payPal.AbsoluteUri);
         await AssertCleanAsync();
     }
 }
 
-/// <summary>The fourth channel: a configured PayPal link becomes a second button of equal width next to <i>Sponsor on GitHub</i>.</summary>
+/// <summary>
+/// A configured PayPal link becomes a second button of equal width next to <i>Sponsor on GitHub</i> and replaces the PayPal QR card.
+/// </summary>
 public sealed class SupportPagePayPalE2ETests(SupportWithPayPalFixture fixture, PlaywrightFixture playwright)
     : SupportPageBrowserTest<SupportWithPayPalFixture>(fixture, playwright), IClassFixture<SupportWithPayPalFixture>
 {
@@ -233,6 +267,7 @@ public sealed class SupportPagePayPalE2ETests(SupportWithPayPalFixture fixture, 
     {
         await OpenAsync();
         await Expect(QrCards).ToHaveCountAsync(2);
+        await Expect(Page.Locator("[data-kind=PayPalQr]")).ToHaveCountAsync(0);
         await Expect(DirectLinks).ToHaveCountAsync(2);
         Assert.Equal([GitHubSponsors, SupportWithPayPalFixture.PayPal],
             await DirectLinks.EvaluateAllAsync<string[]>("links => links.map(a => a.getAttribute('href'))"));

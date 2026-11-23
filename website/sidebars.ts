@@ -70,6 +70,7 @@ const sidebars: SidebarsConfig = {
       link: {type: 'doc', id: 'administration/index'},
       items: [
         'administration/deployment-modes',
+        'administration/running-as-a-service',
         'administration/users-and-access',
         'administration/single-sign-on',
         'administration/oauth-clients',
@@ -122,6 +123,7 @@ const sidebars: SidebarsConfig = {
         'cli/migrate',
         'cli/backup',
         'cli/info',
+        'cli/service',
       ],
     },
     {

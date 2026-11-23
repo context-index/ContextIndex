@@ -51,6 +51,33 @@ or use the browser's back button to return to earlier results. Values that equal
 The default mode and the number of results per page are set by an administrator under [Settings](../administration/settings) (search
 defaults).
 
+### Definitions before their tests {#definitions-before-tests}
+
+A search for a symbol often matches its test files as strongly as the file that defines it: `OrderServiceTests.cs` mentions
+`OrderService` as often as `OrderService.cs` does. So that the definition comes first, every search (the search page, the global
+search, the HTTP API, MCP and the evidence of the AI chat) applies a mild **test-file prior**:
+
+- It applies when the query names a symbol (an identifier-like term such as `OrderService` or `order_service`) and a source file among
+  the leading results defines it: its file name matches (`OrderService.cs`, `order_service.go`), or it contains an indexed entity of
+  that name.
+- Then results in test files lose a share of their score: by default 10 %. Administrators set it as <span class="ci-ui">Test file
+  penalty</span> under [Settings → Search defaults](../administration/settings#search-defaults) (0–50 %, 0 turns it off).
+- Queries about tests are not affected: a query with a word such as `test`, `tests`, `spec`, `mock`, `fixture` or a test framework
+  name (`xunit`, `pytest`, `jest`, …), "OrderService tests", "OrderServiceTests" or "test_cart" ranks as before.
+- Test files are never removed from the results; they only move down a little.
+
+Test files are recognized by their path, with the conventions of the common languages and test frameworks:
+
+| Kind | Examples |
+|---|---|
+| Test folders | `test/`, `tests/`, `__tests__/`, `spec/`, `specs/`, `testing/`, `testdata/`, `test-data/`, `e2e/`, `unittests/` |
+| .NET test projects | `Shop.Tests/`, `Shop.UnitTests/`, `Shop.IntegrationTests/`, `Shop_Tests/`, `ShopTests/` |
+| Gradle and Kotlin source sets | `src/test/`, `androidTest/`, `jvmTest/`, `commonTest/` |
+| File names | `OrderServiceTests.cs`, `OrderServiceTest.java`, `OrderServiceIT.java`, `OrderServiceSpec.scala`, `order_service_test.go`, `test_order_service.py`, `order_service_test.py`, `conftest.py`, `order-service.spec.ts`, `order.test.js`, `orders.e2e-spec.ts`, `order.cy.ts`, `order_spec.rb`, `order_test.dart`, `order_unittest.cc` |
+
+Names such as `Latest.cs`, `Contest.java` or `AUDIT.md` are not test files: `Test`, `Spec` and `IT` count only as a word of their own
+at the end of a name.
+
 :::warning[Keyword-only results]
 
 When semantic search is not available (no embedding model, or the model is still being installed), ContextIndex does not fail: it

@@ -90,7 +90,10 @@ The sign-in form of the page may post only to ContextIndex and to the configured
    address from `email`.
 5. The **role is set at every sign-in** from the groups: a group of `AdministratorGroups` → Administrator, else a group of
    `MaintainerGroups` → Maintainer, else Reader. Group names are compared without regard to case.
-6. The user's groups stay with the session, so [group grants](./users-and-access#project-permissions) apply.
+6. The user's groups stay with the session, so [group grants](./users-and-access#project-permissions) apply. The role caps them:
+   a Manage grant to a group lets only members with the Maintainer (or Administrator) role manage; members with the Reader role read
+   ([The role caps every grant](./users-and-access#the-role-caps-every-grant)). To let someone manage, add them to a group of
+   `MaintainerGroups`.
 
 :::warning[The provider decides the role]
 

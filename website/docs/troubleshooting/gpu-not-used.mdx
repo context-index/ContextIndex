@@ -78,7 +78,7 @@ that, the panel reads <span class="ci-ui">GPUs are detected when the chat is ena
 |---|---|
 | Windows x64, release archive | **yes** (Vulkan) |
 | Linux x64 (glibc), release archive | **yes** (Vulkan) |
-| macOS (Apple Silicon) | no: the CPU build runs (Metal is not part of this build) |
+| macOS (Apple Silicon) | no: the CPU build runs (ContextIndex offloads to GPUs only through Vulkan, not Metal) |
 | Linux ARM64, Windows ARM64, Linux musl (Alpine) | no: there is no Vulkan build of the runtime for them |
 | The Docker image | no: the image has no Vulkan loader and no GPU driver; GPU passthrough is not supported |
 | Your own build with `-p:ContextIndexLlamaVulkan=false` | no |

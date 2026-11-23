@@ -231,12 +231,10 @@ The answer is `202 Accepted` with the run (`id`, `status` `Queued`, `trigger` `A
 index. Follow the run with `GET /api/v1/indexing/status?projectId=shop-docs` (also with an API key) or
 `GET /api/v1/manage/runs?projectId=shop-docs`.
 
-:::warning[The Location header of a queued run]
-
-The `Location` header of this response points to `/api/v1/manage/runs/{id}`, which is not an endpoint (it answers `404`). Use the status
-endpoints above, or `GET /api/v1/monitoring/indexing/runs/{runId}` with a browser session.
-
-:::
+The `Location` header of the answer points to `GET /api/v1/monitoring/indexing/runs/{runId}`: the run's status, timings and live
+progress, with a browser session (like *retry failed files*). A created project (`POST /api/v1/manage/projects`) answers with the
+`Location` `GET /api/v1/manage/projects/{id}`, a reference query with `GET /api/v1/admin/monitoring/reference-queries/{id}` and a system
+webhook with `GET /api/v1/admin/notifications/webhooks/{id}`; all of them answer.
 
 ### C# {#example-csharp}
 

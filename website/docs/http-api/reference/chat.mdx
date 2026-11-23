@@ -32,7 +32,7 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | Export the conversation's memory as a Markdown file. | Session |
 | [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | Accept the note an answer proposes for the memory (after a question like 'remember that ...'): it is appended and the memory is switched on. | Session |
 | [`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#delete-chat-conversations-id-messages-messageid-memory-proposal) | Dismiss a proposed memory note (nothing is stored). | Session |
-| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Allow (allow=true; projectIds: some of the listed projects, null or empty = all readable projects) or decline an open access request ('consent-required'). Allowing re-checks the permissions and switches the conversation to 'My projects' with that scope; then answer the question again with consentMessageId on POST .../messages. | Session |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Allow (allow=true; projectIds: some of the listed projects, null or empty = all readable projects; once=true: for this answer only, not remembered) or decline an open access request ('consent-required'). Allowing re-checks the permissions and switches the conversation to 'My projects' with that scope (allowing once leaves the conversation's scope unchanged); then answer the question again with consentMessageId on POST .../messages. | Session |
 | [`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`](#put-chat-conversations-id-messages-messageid-feedback) | Rate an answer as helpful ('up') or not helpful ('down'); an empty value removes the rating. | Session |
 | [`GET /api/v1/chat/memory`](#get-chat-memory) | The caller's memory for all conversations (only used while an administrator allows user memory). | Session |
 | [`PUT /api/v1/chat/memory`](#put-chat-memory) | Switch the caller's memory for all conversations on or off and/or replace its Markdown (redacted, at most 20,000 characters). | Session |
@@ -682,7 +682,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent` {#post-chat-conversations-id-messages-messageid-consent}
 
-Allow (allow=true; projectIds: some of the listed projects, null or empty = all readable projects) or decline an open access request ('consent-required'). Allowing re-checks the permissions and switches the conversation to 'My projects' with that scope; then answer the question again with consentMessageId on POST .../messages.
+Allow (allow=true; projectIds: some of the listed projects, null or empty = all readable projects; once=true: for this answer only, not remembered) or decline an open access request ('consent-required'). Allowing re-checks the permissions and switches the conversation to 'My projects' with that scope (allowing once leaves the conversation's scope unchanged); then answer the question again with consentMessageId on POST .../messages.
 
 | | |
 |---|---|
@@ -713,7 +713,8 @@ Example (Allow searching two projects):
   "projectIds": [
     "shop-backend",
     "shop-docs"
-  ]
+  ],
+  "once": false
 }
 ```
 
@@ -735,7 +736,7 @@ curl -X POST \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"allow":true,"projectIds":["shop-backend","shop-docs"]}' \
+  -d '{"allow":true,"projectIds":["shop-backend","shop-docs"],"once":false}' \
   "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/consent"
 ```
 
@@ -1046,6 +1047,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 |---|---|---|---|
 | `allow` | boolean | no |  |
 | `projectIds` | array of string, nullable | no |  |
+| `once` | boolean | no |  |
 
 ### `ChatConversationDetails` {#schema-chatconversationdetails}
 

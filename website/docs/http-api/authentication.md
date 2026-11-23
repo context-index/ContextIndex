@@ -34,16 +34,25 @@ Signing in to the web interface (local account at `/account/login`, or single si
 | Name | `ContextIndex.Auth` |
 | Flags | `HttpOnly`, `SameSite=Lax`; `Secure` always in Central mode (unless `ContextIndex:AllowInsecureHttp` is `true`), otherwise when the request uses HTTPS |
 | Lifetime | 8 hours, sliding (each use extends it); a session cookie, not stored after the browser closes |
-| Re-validation | About every minute (`ContextIndex:Security:SessionRevalidationInterval`, default `00:01:00`): a disabled or locked-out account, a changed password or reset security stamp ends the session |
+| Re-validation | About every minute (`ContextIndex:Security:SessionRevalidationInterval`, default `00:01:00`): a disabled or locked-out account, a changed password or reset security stamp ends the session. A user who changes their own password ends every session of the account this way, the current one included, and its OAuth tokens; API keys keep working. |
 
 Only browser sessions pass the **interactive** endpoints (management, chat, monitoring, notifications, administration). API keys and
 OAuth tokens never do, whatever the role of their user.
 
-For unauthenticated calls to `/api`, `/mcp` and `/openapi` the server never redirects to the sign-in page: it answers `401` with the header
+For unauthenticated calls to `/api`, `/mcp` and `/openapi` the server never redirects to the sign-in page. Every `401` carries a
+`WWW-Authenticate: Bearer` challenge (RFC 9110), whichever part of the server produced it. Without credentials:
 
 ```text
 WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="Use an API key (X-Api-Key or Authorization: Bearer cix_...)"
 ```
+
+With an API key (`X-Api-Key` or `Authorization: Bearer cix_...`) that is unknown, expired or revoked, or whose owner is disabled:
+
+```text
+WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."
+```
+
+An invalid OAuth access token on `/mcp` gets the OAuth challenge with `resource_metadata` ([OAuth access tokens](#oauth-access-tokens)).
 
 A script that needs a management endpoint can sign in like the browser (see the example
 [Trigger indexing](./index.md#example-indexing)). Prefer API keys wherever read access is enough.
@@ -172,7 +181,9 @@ refresh tokens 14 days (`ContextIndex:OAuth:RefreshTokenLifetimeDays`). A reject
 | Reader | Reads the projects granted to them. |
 
 Grants are made per project or for all projects, to users, roles or groups of the identity provider: see
-[Users and access](../administration/users-and-access.mdx). Non-administrators see only granted projects (deny by default).
+[Users and access](../administration/users-and-access.mdx). Non-administrators see only granted projects (deny by default). The role
+caps every grant, whichever way it reaches the user: for a Reader a **Manage** grant, also one to a group, counts as **Read**
+([The role caps every grant](../administration/users-and-access.mdx#the-role-caps-every-grant)).
 
 ## Who may call what {#who-may-call-what}
 
@@ -181,7 +192,7 @@ Grants are made per project or for all projects, to users, roles or groups of th
 | `GET /api/v1/health` | yes (anonymous) | yes | yes |
 | Knowledge, graph explorer, `/openapi/v1.json` | readable projects | readable projects, limited by the key's project list | readable projects |
 | `/api/docs` (the reference page) | yes | 403 | 403 |
-| `GET /api/v1/manage/projects` | projects you can see (folder paths only for projects you can manage) | 403 | 403 |
+| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | projects you can see (folder paths only for projects you can manage) | 403 | 403 |
 | `POST` and `DELETE /api/v1/manage/projects…` (create, delete) | administrators | 403 | 403 |
 | `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | projects you can manage | 403 | 403 |
 | `/api/v1/manage/projects/{projectId}/storage` (status, check) | projects you can manage | 403 | 403 |
