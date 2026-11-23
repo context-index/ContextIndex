@@ -266,22 +266,37 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     public async Task ReplaceAnalysisAsync(IReadOnlyList<AnalysisReplacement> replacements, CancellationToken cancellationToken)
     {
         if (replacements.Count == 0) return;
+        replacements = KnowledgeRows.LastPerDocumentAndOrigin(replacements);
         await writeGate.WaitAsync(cancellationToken);
         try
         {
             await using var connection = await OpenAsync(cancellationToken);
             await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
+            // One lookup of the documents' projects and one read of the facts the skippable replacements would replace, instead of a
+            // query per document; the deletes and inserts are prepared once for the whole batch.
+            var projects = new Dictionary<long, string>();
+            foreach (var batch in replacements.Select(r => r.DocumentId).Distinct().Chunk(500))
+            {
+                var rows = await connection.QueryAsync<(long Id, string ProjectId)>(new CommandDefinition(
+                    "SELECT id, project_id FROM kn_documents WHERE id IN @ids", new { ids = batch }, tx, cancellationToken: cancellationToken));
+                foreach (var (id, project) in rows) projects[id] = project;
+            }
+            var unchanged = await FindUnchangedAnalysesAsync(connection, tx,
+                replacements.Where(r => r.SkipIfUnchanged && r.Entities.Count == 0 && projects.ContainsKey(r.DocumentId)).ToList(), cancellationToken);
+            var written = 0;
+            await using var deleteEntities = Prepare(connection, tx, "DELETE FROM kn_entities WHERE document_id = $id AND origin = $origin", "$id", "$origin");
+            await using var deleteRelations = Prepare(connection, tx, "DELETE FROM kn_relations WHERE document_id = $id AND origin = $origin", "$id", "$origin");
+            await using var facts = new FactInserts(connection, tx);
             foreach (var replacement in replacements)
             {
-                var projectId = await connection.ExecuteScalarAsync<string?>(new CommandDefinition(
-                    "SELECT project_id FROM kn_documents WHERE id = @id", new { id = replacement.DocumentId }, tx, cancellationToken: cancellationToken));
-                if (projectId is null) continue;
-                await connection.ExecuteAsync(new CommandDefinition(
-                    "DELETE FROM kn_entities WHERE document_id = @id AND origin = @origin; DELETE FROM kn_relations WHERE document_id = @id AND origin = @origin;",
-                    new { id = replacement.DocumentId, origin = replacement.Origin }, tx, cancellationToken: cancellationToken));
-                await InsertFactsAsync(connection, tx, replacement.DocumentId, projectId, replacement.Origin, replacement.Entities, replacement.Relations, cancellationToken);
+                if (!projects.TryGetValue(replacement.DocumentId, out var projectId) || unchanged.Contains((replacement.DocumentId, replacement.Origin))) continue;
+                await Execute(deleteEntities, cancellationToken, replacement.DocumentId, replacement.Origin);
+                await Execute(deleteRelations, cancellationToken, replacement.DocumentId, replacement.Origin);
+                await facts.InsertAsync(replacement.DocumentId, projectId, replacement.Origin, replacement.Entities, replacement.Relations, cancellationToken);
+                written++;
             }
-            await BumpGenerationAsync(connection, tx, cancellationToken);
+            // Nothing replaced: the knowledge did not change and cached results stay valid.
+            if (written > 0) await BumpGenerationAsync(connection, tx, cancellationToken);
             await tx.CommitAsync(cancellationToken);
         }
         finally
@@ -290,33 +305,80 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         }
     }
 
+    /// <summary>The replacements whose stored facts already are exactly the replacement (<see cref="KnowledgeRows.UnchangedAnalyses"/>).</summary>
+    private static async Task<HashSet<(long DocumentId, string Origin)>> FindUnchangedAnalysesAsync(SqliteConnection connection, SqliteTransaction tx,
+        List<AnalysisReplacement> candidates, CancellationToken cancellationToken)
+    {
+        if (candidates.Count == 0) return [];
+        var origins = candidates.Select(c => c.Origin).Distinct(StringComparer.Ordinal).ToArray();
+        var withEntities = new List<(long, string)>();
+        var stored = new List<KnowledgeRows.StoredAnalysisRelation>();
+        foreach (var batch in candidates.Select(c => c.DocumentId).Distinct().Chunk(500))
+        {
+            withEntities.AddRange(await connection.QueryAsync<(long, string)>(new CommandDefinition(
+                "SELECT DISTINCT document_id, origin FROM kn_entities WHERE document_id IN @ids AND origin IN @origins",
+                new { ids = batch, origins }, tx, cancellationToken: cancellationToken)));
+            var rows = await connection.QueryAsync<(long DocumentId, string Origin, string FromKey, string ToKey, string Kind, long Certainty, long Line,
+                string? Description, string? Properties)>(new CommandDefinition("""
+                SELECT document_id, origin, from_key, to_key, kind, certainty, line, description, properties
+                FROM kn_relations WHERE document_id IN @ids AND origin IN @origins
+                """, new { ids = batch, origins }, tx, cancellationToken: cancellationToken));
+            stored.AddRange(rows.Select(r => new KnowledgeRows.StoredAnalysisRelation(r.DocumentId, r.Origin, r.FromKey, r.ToKey, r.Kind, (int)r.Certainty,
+                (int)r.Line, r.Description, r.Properties)));
+        }
+        return KnowledgeRows.UnchangedAnalyses(candidates, withEntities, stored,
+            r => (Truncate(r.Description, 2000), KnowledgeRows.SerializeProperties(r.Properties)));
+    }
+
     private static async Task InsertFactsAsync(SqliteConnection connection, SqliteTransaction tx, long documentId, string projectId, string origin,
         IReadOnlyList<ExtractedEntity> entities, IReadOnlyList<ExtractedRelation> relations, CancellationToken cancellationToken)
     {
-        await using (var insert = Prepare(connection, tx, """
-            INSERT INTO kn_entities (document_id, project_id, key, kind, name, name_lower, qualified_name, container_key, start_line, end_line,
-                certainty, signature, description, properties, origin)
-            VALUES ($doc, $project, $key, $kind, $name, $lower, $qualified, $container, $start, $end, $certainty, $signature, $description, $properties, $origin)
-            """, "$doc", "$project", "$key", "$kind", "$name", "$lower", "$qualified", "$container", "$start", "$end", "$certainty", "$signature",
-            "$description", "$properties", "$origin"))
+        await using var facts = new FactInserts(connection, tx);
+        await facts.InsertAsync(documentId, projectId, origin, entities, relations, cancellationToken);
+    }
+
+    /// <summary>The entity and relation inserts of one write transaction, prepared on first use and reused for every document.</summary>
+    private sealed class FactInserts(SqliteConnection connection, SqliteTransaction tx) : IAsyncDisposable
+    {
+        private SqliteCommand? entities;
+        private SqliteCommand? relations;
+
+        public async Task InsertAsync(long documentId, string projectId, string origin, IReadOnlyList<ExtractedEntity> entityList,
+            IReadOnlyList<ExtractedRelation> relationList, CancellationToken cancellationToken)
         {
-            foreach (var e in entities)
+            if (entityList.Count > 0)
             {
-                await Execute(insert, cancellationToken, documentId, projectId, e.Key, e.Kind, Truncate(e.Name, 500), e.Name.ToLowerInvariant(),
-                    Truncate(e.QualifiedName, 1000), e.ContainerKey, e.StartLine, Math.Max(e.StartLine, e.EndLine), (int)e.Certainty,
-                    Truncate(e.Signature, 2000), Truncate(e.Description, 4000), KnowledgeRows.SerializeProperties(e.Properties), origin);
+                entities ??= Prepare(connection, tx, """
+                    INSERT INTO kn_entities (document_id, project_id, key, kind, name, name_lower, qualified_name, container_key, start_line, end_line,
+                        certainty, signature, description, properties, origin)
+                    VALUES ($doc, $project, $key, $kind, $name, $lower, $qualified, $container, $start, $end, $certainty, $signature, $description, $properties, $origin)
+                    """, "$doc", "$project", "$key", "$kind", "$name", "$lower", "$qualified", "$container", "$start", "$end", "$certainty", "$signature",
+                    "$description", "$properties", "$origin");
+                foreach (var e in entityList)
+                {
+                    await Execute(entities, cancellationToken, documentId, projectId, e.Key, e.Kind, Truncate(e.Name, 500), e.Name.ToLowerInvariant(),
+                        Truncate(e.QualifiedName, 1000), e.ContainerKey, e.StartLine, Math.Max(e.StartLine, e.EndLine), (int)e.Certainty,
+                        Truncate(e.Signature, 2000), Truncate(e.Description, 4000), KnowledgeRows.SerializeProperties(e.Properties), origin);
+                }
+            }
+            if (relationList.Count > 0)
+            {
+                relations ??= Prepare(connection, tx, """
+                    INSERT INTO kn_relations (document_id, project_id, from_key, to_key, kind, certainty, line, description, properties, origin)
+                    VALUES ($doc, $project, $from, $to, $kind, $certainty, $line, $description, $properties, $origin)
+                    """, "$doc", "$project", "$from", "$to", "$kind", "$certainty", "$line", "$description", "$properties", "$origin");
+                foreach (var r in relationList)
+                {
+                    await Execute(relations, cancellationToken, documentId, projectId, r.FromKey, r.ToKey, r.Kind, (int)r.Certainty, r.Line,
+                        Truncate(r.Description, 2000), KnowledgeRows.SerializeProperties(r.Properties), origin);
+                }
             }
         }
-        await using (var insert = Prepare(connection, tx, """
-            INSERT INTO kn_relations (document_id, project_id, from_key, to_key, kind, certainty, line, description, properties, origin)
-            VALUES ($doc, $project, $from, $to, $kind, $certainty, $line, $description, $properties, $origin)
-            """, "$doc", "$project", "$from", "$to", "$kind", "$certainty", "$line", "$description", "$properties", "$origin"))
+
+        public async ValueTask DisposeAsync()
         {
-            foreach (var r in relations)
-            {
-                await Execute(insert, cancellationToken, documentId, projectId, r.FromKey, r.ToKey, r.Kind, (int)r.Certainty, r.Line,
-                    Truncate(r.Description, 2000), KnowledgeRows.SerializeProperties(r.Properties), origin);
-            }
+            if (entities is not null) await entities.DisposeAsync();
+            if (relations is not null) await relations.DisposeAsync();
         }
     }
 

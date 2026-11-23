@@ -50,6 +50,9 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
     public async Task<LinkResult> LinkProjectAsync(string projectId, IReadOnlyCollection<long> changedDocuments, bool fullMentionScan, CancellationToken cancellationToken)
     {
         var resolver = await CreateResolverAsync(projectId, cancellationToken);
+        // Mentions first: the relations they write are resolved by the same run (otherwise every new mention stayed "pending" until
+        // the next run, which then had to update all of them).
+        var (mentions, scanned) = await InferMentionsAsync(projectId, resolver, changedDocuments, fullMentionScan, cancellationToken);
         var (resolved, unresolved, ambiguous) = await ResolveProjectAsync(projectId, resolver, cancellationToken);
 
         // Projects that link to this one may now be able to resolve their targets.
@@ -60,8 +63,6 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
             var dependentResolver = await CreateResolverAsync(dependent, cancellationToken);
             await ResolveProjectAsync(dependent, dependentResolver, cancellationToken);
         }
-
-        var (mentions, scanned) = await InferMentionsAsync(projectId, resolver, changedDocuments, fullMentionScan, cancellationToken);
         return new LinkResult(resolved, unresolved, ambiguous, mentions, scanned);
     }
 
@@ -80,9 +81,13 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
         var targets = await writer.GetRelationTargetsAsync(projectId, cancellationToken);
         var updates = new List<RelationResolution>();
         int resolved = 0, unresolved = 0, ambiguous = 0;
+        // A resolution depends only on the target key: many relations share one (a common type or method), so each distinct key is
+        // resolved once (name resolution scans every candidate with the same short name).
+        var resolutions = new Dictionary<string, (string? Key, string? Project, string Resolution)>(StringComparer.Ordinal);
         foreach (var target in targets)
         {
-            var (key, project, resolution) = resolver.Resolve(target.ToKey);
+            if (!resolutions.TryGetValue(target.ToKey, out var result)) resolutions[target.ToKey] = result = resolver.Resolve(target.ToKey);
+            var (key, project, resolution) = result;
             switch (resolution)
             {
                 case Resolutions.Exact or Resolutions.Name: resolved++; break;
@@ -120,12 +125,13 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
 
         var mentionsByDocument = new Dictionary<long, Dictionary<string, ExtractedRelation>>();
         var scope = full ? null : changedDocuments;
+        var phraseStarts = PhraseStarts(dictionary);
         await foreach (var (documentId, startLine, text) in writer.StreamChunkTextsAsync(projectId, scope, MentionDocumentKinds, cancellationToken))
         {
             if (!documentKeys.TryGetValue(documentId, out var documentKey)) continue;
             if (!mentionsByDocument.TryGetValue(documentId, out var found)) mentionsByDocument[documentId] = found = new(StringComparer.Ordinal);
             if (found.Count >= MaxMentionsPerDocument) continue;
-            foreach (var (targetKey, line) in FindMentions(text, startLine, dictionary))
+            foreach (var (targetKey, line) in FindMentions(text, startLine, dictionary, phraseStarts))
             {
                 if (found.Count >= MaxMentionsPerDocument) break;
                 if (found.ContainsKey(targetKey)) continue;
@@ -163,7 +169,8 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
             var relations = new List<ExtractedRelation>();
             if (mentionsByDocument.TryGetValue(id, out var m)) relations.AddRange(m.Values);
             if (depicts.TryGetValue(id, out var d)) relations.AddRange(d);
-            return new AnalysisReplacement(id, MentionsOrigin, [], relations);
+            // A full scan finds the same mentions in almost every document: those keep their stored (already resolved) rows.
+            return new AnalysisReplacement(id, MentionsOrigin, [], relations) { SkipIfUnchanged = true };
         }).ToList();
         foreach (var batch in replacements.Chunk(200))
             await writer.ReplaceAnalysisAsync(batch, cancellationToken);
@@ -205,25 +212,45 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
         return dictionary;
     }
 
-    internal static IEnumerable<(string Key, int Line)> FindMentions(string text, int startLine, IReadOnlyDictionary<string, List<string>> dictionary)
+    /// <summary>The first words of the multi-word forms of a mention dictionary: only phrases starting with one of them can match.</summary>
+    internal static HashSet<string> PhraseStarts(IReadOnlyDictionary<string, List<string>> dictionary)
+    {
+        var starts = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var form in dictionary.Keys)
+        {
+            var space = form.IndexOf(' ', StringComparison.Ordinal);
+            if (space > 0) starts.Add(form[..space]);
+        }
+        return starts;
+    }
+
+    /// <param name="phraseStarts">
+    /// <see cref="PhraseStarts"/> of <paramref name="dictionary"/> (computed once per scan): phrases are only built at words that start
+    /// one, which yields the same mentions without joining up to four phrases at every word. Null: every word is tried.
+    /// </param>
+    internal static IEnumerable<(string Key, int Line)> FindMentions(string text, int startLine, IReadOnlyDictionary<string, List<string>> dictionary,
+        IReadOnlySet<string>? phraseStarts = null)
     {
         var line = startLine;
         var lastIndex = 0;
         var words = new List<(string Word, int Line)>();
+        var phrases = phraseStarts is not { Count: 0 };
         foreach (Match match in TokenRegex().Matches(text))
         {
             for (var i = lastIndex; i < match.Index; i++) if (text[i] == '\n') line++;
             lastIndex = match.Index;
             var token = match.Value;
-            if (dictionary.TryGetValue(token, out var keys) || dictionary.TryGetValue(token.ToLowerInvariant(), out keys) && token.Contains('.', StringComparison.Ordinal))
+            var lower = token.ToLowerInvariant();
+            if (dictionary.TryGetValue(token, out var keys) || dictionary.TryGetValue(lower, out keys) && token.Contains('.', StringComparison.Ordinal))
             {
                 foreach (var key in keys) yield return (key, line);
             }
-            words.Add((token.ToLowerInvariant(), line));
+            if (phrases) words.Add((lower, line));
         }
         // Multi-word phrases (feature/service/module/application names).
         for (var i = 0; i < words.Count; i++)
         {
+            if (phraseStarts is not null && !phraseStarts.Contains(words[i].Word)) continue;
             for (var n = 2; n <= 5 && i + n <= words.Count; n++)
             {
                 var phrase = string.Join(' ', words.Skip(i).Take(n).Select(w => w.Word));
