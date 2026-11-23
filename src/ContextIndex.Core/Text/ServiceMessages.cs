@@ -296,7 +296,7 @@ public static class ServiceMessages
     // ------------------------------------------------------------------ AI chat and local models
     public const string ChatTemperatureRange = "The temperature must be between 0 and 2.";
     public const string ChatRange = "The value must be between {0} and {1}.";
-    public const string ChatBudgetExceedsContext = "The context budget plus the maximum answer length (and 512 tokens for instructions) must fit into the context length.";
+    public const string ChatBudgetExceedsContext = "The evidence budget plus the maximum answer length (and 512 tokens for instructions) must fit into the context length.";
     public const string ChatGpuAccelerationInvalid = "GPU acceleration must be auto or off.";
     public const string ChatGpuDeviceInvalid = "The GPU name must contain 1-200 characters without control characters or surrounding spaces.";
     public const string ChatModelRefInvalid ="Invalid model reference (expected provider:name, e.g. local:qwen3-4b-q4km).";

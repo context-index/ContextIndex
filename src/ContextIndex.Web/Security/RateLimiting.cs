@@ -31,7 +31,9 @@ public static class RateLimiting
             AuthPermitLimit: Math.Max(1, section.GetValue<int?>("AuthPermitLimit") ?? 10),
             AuthWindow: section.GetValue<TimeSpan?>("AuthWindow") ?? TimeSpan.FromMinutes(5),
             ApiRequestsPerMinute: perMinute,
-            ApiBurst: Math.Max(1, section.GetValue<int?>("ApiBurst") ?? Math.Max(30, perMinute / 2)),
+            // The bucket holds a whole minute: a caller can use the documented requests per minute at once (the burst used to
+            // default to half of it, so a fresh client was rejected after 120 instead of 240 requests), refilled continuously.
+            ApiBurst: Math.Max(1, section.GetValue<int?>("ApiBurst") ?? perMinute),
             ApiQueueLimit: Math.Max(0, section.GetValue<int?>("ApiQueueLimit") ?? 20),
             InteractiveConcurrency: Math.Max(1, section.GetValue<int?>("InteractiveConcurrency") ?? 4),
             PluginAdminRequestsPerMinute: Math.Max(1, section.GetValue<int?>("PluginAdminRequestsPerMinute") ?? 30));
@@ -93,8 +95,8 @@ public static class RateLimiting
         var path = http.Request.Path;
         if (path.StartsWithSegments("/api") || path.StartsWithSegments("/mcp") || path.StartsWithSegments("/connect") || path.StartsWithSegments("/openapi"))
         {
-            await Results.Problem("Too many requests. Wait before retrying.", statusCode: StatusCodes.Status429TooManyRequests, title: "Too many requests")
-                .ExecuteAsync(http);
+            await Results.Problem("Too many requests. Wait before retrying.", statusCode: StatusCodes.Status429TooManyRequests, title: "Too many requests",
+                type: ContextIndex.Api.ApiProblems.TooManyRequestsType).ExecuteAsync(http);
         }
     }
 

@@ -31,6 +31,9 @@ if (parsed.Command is null or "help" or "--help" or "-h")
     return parsed.Command is null ? 1 : 0;
 }
 
+// Unknown options and options without their value are errors (they used to be ignored silently).
+if (CommandLine.Validate(parsed) is { } invalid) return Fail($"{invalid}\n\n{CommandLine.Usage}");
+
 var configuration = new ConfigurationBuilder()
     .AddEnvironmentVariables()
     .AddInMemoryCollection(parsed.DataDirectory is null ? [] : [new KeyValuePair<string, string?>("ContextIndex:DataDirectory", parsed.DataDirectory)])
@@ -57,16 +60,21 @@ try
         _ => Fail($"Unknown command '{parsed.Command}'.\n\n{CommandLine.Usage}"),
     };
 }
+catch (Exception ex) when (CliErrors.Describe(ex) is { } network)
+{
+    // An unreachable database server or download host, a timeout: one line and exit code 3 instead of a stack trace.
+    return Fail(network.Message, network.ExitCode);
+}
 catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NotFoundException or AccessDeniedException or ValidationException or IOException
                                or TimeoutException or InvalidDataException)
 {
     return Fail(ex.Message);
 }
 
-static int Fail(string message)
+static int Fail(string message, int exitCode = CliErrors.FailedExitCode)
 {
     Console.Error.WriteLine("error: " + message);
-    return 2;
+    return exitCode;
 }
 
 static IServiceCollection AddCore(IServiceCollection services, IConfiguration configuration, ContextIndexHostKind kind)
@@ -181,17 +189,19 @@ static async Task<int> ProjectsAsync(IServiceProvider services, ParsedCommand pa
             foreach (var p in await projects.ListAsync(admin))
             {
                 Console.WriteLine($"{p.Id}  {p.Name}  ({(p.Enabled ? "enabled" : "disabled")}, {p.IndexingMode})");
-                foreach (var f in p.Folders) Console.WriteLine($"    - {f.Name}: {f.Path} [{f.Kind}, git {f.GitMode}{(f.GitRef is null ? "" : " " + f.GitRef)}]");
+                foreach (var f in p.Folders)
+                    Console.WriteLine($"    - {f.Name}: {f.Path} [{f.Kind}, git {f.GitMode}{(f.GitRef is null ? "" : " " + f.GitRef)}" +
+                                      $"{(f.RemoteUrl is null ? "" : ", remote " + f.RemoteUrl)}]");
             }
             return 0;
         case "add":
-            if (parsed.Arguments.Count < 2) return Fail("Usage: contextindex projects add <id> [--name N] --folder name=path[;kind=documentation|code|mixed][;ref=branch] ...");
+            if (parsed.Arguments.Count < 2) return Fail("Usage: " + CommandLine.ProjectsAddUsage);
             var id = parsed.Arguments[1];
             var project = new Project
             {
                 Id = id, Name = parsed.Value("name") ?? id,
                 IndexingMode = Enum.TryParse<IndexingMode>(parsed.Value("schedule") ?? "Inherit", true, out var mode) ? mode : IndexingMode.Inherit,
-                Folders = parsed.Values("folder").Select(ParseFolder).ToList(),
+                Folders = parsed.Values("folder").Select(FolderSpecification.Parse).ToList(),
             };
             await projects.CreateAsync(admin, project);
             Console.WriteLine($"Project '{id}' created with {project.Folders.Count} folder(s).");
@@ -203,27 +213,6 @@ static async Task<int> ProjectsAsync(IServiceProvider services, ParsedCommand pa
             return 0;
         default:
             return Fail("Unknown projects sub-command. Use list, add or remove.");
-    }
-
-    static SourceFolder ParseFolder(string spec)
-    {
-        var parts = spec.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var first = parts[0].Split('=', 2);
-        if (first.Length != 2) throw new ArgumentException($"Folder '{spec}' must look like name=path.");
-        var folder = new SourceFolder { Name = first[0], Path = first[1], GitMode = GitMode.Auto };
-        foreach (var part in parts.Skip(1))
-        {
-            var kv = part.Split('=', 2);
-            switch (kv[0].ToLowerInvariant())
-            {
-                case "kind": folder.Kind = Enum.Parse<SourceKind>(kv[1], true); break;
-                case "ref": folder.GitRef = kv[1]; folder.GitMode = GitMode.Ref; break;
-                case "remote": folder.RemoteUrl = kv[1]; folder.GitMode = GitMode.RemoteMirror; break;
-                case "scope": folder.Scope = Enum.Parse<KnowledgeScope>(kv[1], true); break;
-                case "git": folder.GitMode = Enum.Parse<GitMode>(kv[1], true); break;
-            }
-        }
-        return folder;
     }
 }
 
@@ -329,15 +318,22 @@ static async Task<int> InfoAsync(IServiceProvider services)
     var paths = services.GetRequiredService<ContextIndex.Infrastructure.Configuration.DataPaths>();
     using var scope = services.CreateScope();
     var projects = await scope.ServiceProvider.GetRequiredService<ProjectService>().ListAsync(AccessScope.LocalAdministrator("cli"));
+    var build = ContextIndex.Core.Versioning.ProductInfo.Current;
+    var downloads = services.GetRequiredService<ModelDownloadService>();
+    // JSON, the only format of info (--json says so explicitly): the facts of `version` (build time, runtime, plugin API) and of
+    // `models list` as well, every property camelCase, and the version's '+' written as is (the default encoder escaped it).
     Console.WriteLine(JsonSerializer.Serialize(new
     {
-        version = ContextIndex.Core.Versioning.ProductInfo.Current.Version,
-        channel = ContextIndex.Core.Versioning.ProductInfo.Current.Channel,
-        commit = ContextIndex.Core.Versioning.ProductInfo.Current.Commit,
+        version = build.Version, channel = build.Channel, commit = build.Commit,
+        buildTime = build.BuildTimestamp?.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture),
+        buildTimeApproximate = build.BuildTimestampApproximate,
+        runtime = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
+        runtimeIdentifier = ContextIndex.Core.Versioning.ProductInfo.RuntimeIdentifier,
+        pluginApi = ContextIndex.Core.Plugins.PluginSdk.ApiVersion,
         dataDirectory = paths.DataDirectory, database = composition.Provider.ToString(), databaseSource = composition.Source,
         connection = DatabaseBootstrap.Redact(composition.ConnectionString), projects = projects.Count,
-        models = ModelCatalog.Models.Select(m => new { m.Id, installed = services.GetRequiredService<ModelDownloadService>().GetState(m.Id).Installed }),
-    }, new JsonSerializerOptions { WriteIndented = true }));
+        models = ModelCatalog.Models.Select(m => new { id = m.Id, displayName = m.DisplayName, installed = downloads.GetState(m.Id).Installed }),
+    }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
     return 0;
 }
 

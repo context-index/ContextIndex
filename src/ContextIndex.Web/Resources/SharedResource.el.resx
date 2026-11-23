@@ -2731,7 +2731,7 @@
   <data name="AiOfflineStep3" xml:space="preserve"><value>3. Επιλέξτε «Επαλήθευση» για να υπολογιστεί το SHA-256· ένα αρχείο καταλόγου που ταιριάζει γίνεται επαληθευμένη εγκατάσταση.</value></data>
   <data name="Svc_ChatTemperatureRange" xml:space="preserve"><value>Η θερμοκρασία πρέπει να είναι μεταξύ 0 και 2.</value></data>
   <data name="Svc_ChatRange" xml:space="preserve"><value>Η τιμή πρέπει να είναι μεταξύ {0} και {1}.</value></data>
-  <data name="Svc_ChatBudgetExceedsContext" xml:space="preserve"><value>Ο προϋπολογισμός περιβάλλοντος συν το μέγιστο μήκος απάντησης (και 512 tokens για οδηγίες) πρέπει να χωρούν στο μήκος περιβάλλοντος.</value></data>
+  <data name="Svc_ChatBudgetExceedsContext" xml:space="preserve"><value>Ο προϋπολογισμός τεκμηρίων συν το μέγιστο μήκος απάντησης (και 512 tokens για οδηγίες) πρέπει να χωρούν στο μήκος περιβάλλοντος.</value></data>
   <data name="Svc_ChatModelRefInvalid" xml:space="preserve"><value>Μη έγκυρη αναφορά μοντέλου (αναμένεται provider:name, π.χ. local:qwen3-4b-q4km).</value></data>
   <data name="Svc_ChatEndpointInvalid" xml:space="preserve"><value>Το τελικό σημείο πρέπει να είναι απόλυτο URL http(s) χωρίς διαπιστευτήρια, query ή fragment.</value></data>
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Επιτρέπονται μόνο τελικά σημεία σε αυτόν τον υπολογιστή (loopback). Επιτρέψτε πρώτα τα απομακρυσμένα τελικά σημεία με ρητή συναίνεση.</value></data>
