@@ -52,7 +52,7 @@
                                     <time class="ci-xs ci-muted" datetime="@item.UpdatedAt.ToString("O")" title="@Ui.Date(item.UpdatedAt)">@Ui.Relative(L, item.UpdatedAt)</time>
                                 </div>
                                 <p class="ci-notification-title">@MonitoringUi.NotificationTitle(L, item.Kind, item.ProjectId, item.Title)</p>
-                                <p class="ci-notification-message ci-break">@item.Message</p>
+                                <p class="ci-notification-message ci-break">@L.Localize(item.Message)</p>
                                 <div class="ci-cluster ci-xs ci-muted">
                                     @if (item.Personal)
                                     {

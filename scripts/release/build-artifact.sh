@@ -2,6 +2,8 @@
 # Builds one self-contained release archive: contextindex-<version>-<rid>.(zip|tar.gz) with
 #   web/   the web host (UI, API, remote MCP)      - run: web/ContextIndex.Web(.exe)
 #   cli/   the command-line tool and stdio MCP      - run: cli/contextindex(.exe)
+#   contrib/    service manager samples: systemd/contextindex.service (linux-*), launchd/local.contextindex.plist (osx-*);
+#               Windows uses "cli/contextindex service install" (docs/DEPLOYMENT.md, "Running as a service")
 #   LICENSE.md, THIRD-PARTY-NOTICES.md, README.md, CHANGELOG.md, VERSION
 # Self-contained: no .NET installation needed on the target. Not single-file (plugins and the ONNX native libraries load from disk).
 # Usage: scripts/release/build-artifact.sh <version> <rid> <output-dir> [commit] [build-timestamp] [repository]
@@ -23,6 +25,10 @@ PROPS=(-c Release -r "$RID" --self-contained true -p:ContextIndexReleaseVersion=
 dotnet publish "$ROOT/src/ContextIndex.Web/ContextIndex.Web.csproj" "${PROPS[@]}" -o "$STAGE/web"
 dotnet publish "$ROOT/src/ContextIndex.Cli/ContextIndex.Cli.csproj" "${PROPS[@]}" -o "$STAGE/cli"
 cp "$ROOT/LICENSE.md" "$ROOT/THIRD-PARTY-NOTICES.md" "$ROOT/README.md" "$ROOT/CHANGELOG.md" "$STAGE/"
+case "$RID" in
+  linux-*) mkdir -p "$STAGE/contrib/systemd" && cp "$ROOT/contrib/systemd/contextindex.service" "$STAGE/contrib/systemd/" ;;
+  osx-*) mkdir -p "$STAGE/contrib/launchd" && cp "$ROOT/contrib/launchd/local.contextindex.plist" "$STAGE/contrib/launchd/" ;;
+esac
 # The version the binaries report, when they can run here (same RID as the build machine).
 HOST_RID=$(dotnet --info | awk '/^ *RID:/ { print $2; exit }')
 if [ "$HOST_RID" = "$RID" ]; then
@@ -34,6 +40,13 @@ if [ "$HOST_RID" = "$RID" ]; then
 else
   echo "${RELEASE_VERSION:-dev}" > "$STAGE/VERSION"
 fi
+# Layout check: the programs, the documents and this platform's service sample are part of every archive.
+EXE=""; [ "${RID%%-*}" = "win" ] && EXE=".exe"
+REQUIRED=("web/ContextIndex.Web$EXE" "web/appsettings.json" "cli/contextindex$EXE" LICENSE.md THIRD-PARTY-NOTICES.md README.md CHANGELOG.md VERSION)
+case "$RID" in linux-*) REQUIRED+=(contrib/systemd/contextindex.service) ;; osx-*) REQUIRED+=(contrib/launchd/local.contextindex.plist) ;; esac
+for file in "${REQUIRED[@]}"; do
+  [ -f "$STAGE/$file" ] || { echo "error: the archive misses $file" >&2; exit 1; }
+done
 cd "$(dirname "$STAGE")"
 if [ "${RID%%-*}" = "win" ]; then
   ARCHIVE="$OUT/$NAME.zip"

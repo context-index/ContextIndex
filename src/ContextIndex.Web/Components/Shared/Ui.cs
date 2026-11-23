@@ -23,6 +23,15 @@ public static class Ui
     public static string Location(EntityLocation location) =>
         $"{location.ProjectId}/{location.Source}/{location.Path}:{Lines(location.StartLine, location.EndLine)}";
 
+    /// <summary>
+    /// A path split before its last segment ("shop/code/src/", "Orders.cs:6-13"), for a middle ellipsis that keeps the file name.
+    /// </summary>
+    public static (string Head, string Tail) SplitPath(string path)
+    {
+        var slash = path.LastIndexOfAny(['/', '\\']);
+        return slash < 0 || slash == path.Length - 1 ? ("", path) : (path[..(slash + 1)], path[(slash + 1)..]);
+    }
+
     public static string Lines(int start, int end) =>
         end > start ? $"{start}-{end}" : start.ToString(CultureInfo.InvariantCulture);
 
@@ -60,6 +69,26 @@ public static class Ui
     };
 
     public static string ShortCommit(string? commit) => string.IsNullOrEmpty(commit) ? "–" : commit.Length > 10 ? commit[..10] : commit;
+
+    /// <summary>
+    /// A Git branch for display: the detached-HEAD marker (<see cref="Core.Plugins.SourceRevision.DetachedBranch"/>, stored untranslated)
+    /// becomes the localized "detached HEAD"; other branch names are shown as they are.
+    /// </summary>
+    public static string? Branch(Microsoft.Extensions.Localization.IStringLocalizer localizer, string? branch) =>
+        branch == Core.Plugins.SourceRevision.DetachedBranch ? localizer["DetachedHead"].Value : branch;
+
+    /// <summary>
+    /// Branch and short commit of a folder's last indexing ("main @ 1a2b3c4d5e"), or null when neither is known. A detached HEAD is
+    /// shown as its commit with the localized "detached HEAD".
+    /// </summary>
+    public static string? IndexedRevision(Microsoft.Extensions.Localization.IStringLocalizer localizer, string? branch, string? commit, int commitLength = 10)
+    {
+        if (branch is null && commit is null) return null;
+        var shortCommit = commit is null ? null : ShortCommit(commit) is var c && c.Length > commitLength ? c[..commitLength] : ShortCommit(commit);
+        if (branch == Core.Plugins.SourceRevision.DetachedBranch && shortCommit is not null) return $"{shortCommit} ({localizer["DetachedHead"].Value})";
+        var name = Branch(localizer, branch);
+        return name is null ? shortCommit : shortCommit is null ? name : $"{name} @ {shortCommit}";
+    }
 
 
     /// <summary>Stroke colors used by the SVG graph (work in light and dark mode).</summary>

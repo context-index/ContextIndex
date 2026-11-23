@@ -84,7 +84,7 @@ public sealed class IndexingPipeline(
             // A folder may have been removed while this run was writing its documents.
             await PurgeRemovedSourcesAsync(project, cancellationToken);
 
-            state.Report("linking", null, null);
+            state.Report(IndexPhases.Linking, null, null);
             var linkStarted = System.Diagnostics.Stopwatch.GetTimestamp();
             LinkResult link;
             using (await IndexingCpuBudget.AcquireAsync(cancellationToken))
@@ -93,7 +93,7 @@ public sealed class IndexingPipeline(
             logger.LogInformation("Linked {Project}: {Resolved} resolved, {Unresolved} unresolved, {Ambiguous} ambiguous, {Mentions} inferred mentions",
                 project.Id, link.RelationsResolved, link.Unresolved, link.Ambiguous, link.MentionsCreated);
 
-            state.Report("embedding", null, null);
+            state.Report(IndexPhases.Embedding, null, null);
             var embedStarted = System.Diagnostics.Stopwatch.GetTimestamp();
             var embedding = await embeddings.EmbedProjectAsync(project.Id, (done, total) => state.ReportEmbeddings(done, total), cancellationToken);
             state.Embedding = System.Diagnostics.Stopwatch.GetElapsedTime(embedStarted);
@@ -128,7 +128,7 @@ public sealed class IndexingPipeline(
             state.CompleteMetrics();
             try { await FlushDiagnosticsAsync(state, CancellationToken.None); }
             catch (Exception ex) { logger.LogWarning(ex, "Could not persist indexing diagnostics"); }
-            progress.Report(state.Snapshot(run.Status == IndexRunStatus.Failed ? "failed" : "completed"));
+            progress.Report(state.Snapshot(run.Status == IndexRunStatus.Failed ? IndexPhases.Failed : IndexPhases.Completed));
         }
     }
 
@@ -153,7 +153,7 @@ public sealed class IndexingPipeline(
             return null;
         }
         var filter = FileFilter.Create(folder, settings);
-        state.Report("scanning", folder.Name, null);
+        state.Report(IndexPhases.Scanning, folder.Name, null);
         var scanStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         var (snapshot, scanError, attempts) = await RetryPolicy.ExecuteAsync(ct => connector.ScanAsync(folder, new SourceScanOptions
         {
@@ -196,7 +196,7 @@ public sealed class IndexingPipeline(
         foreach (var entry in entries)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            state.Report("indexing", folder.Name, entry.RelativePath);
+            state.Report(IndexPhases.Indexing, folder.Name, entry.RelativePath);
             var descriptor = Descriptor(entry.RelativePath, entry.SizeBytes, folder.Kind);
             var fingerprint = analyzers.FingerprintFor(descriptor);
             stored.TryGetValue(entry.RelativePath, out var existing);
@@ -380,7 +380,7 @@ public sealed class IndexingPipeline(
                 if (string.IsNullOrEmpty(previousState)) dirty.Add(analyzer.Id);
             }
             if (!dirty.Contains(analyzer.Id) && !state.Run.FullRebuild) continue;
-            state.Report("analyzing-corpus", folder.Name, analyzer.DisplayName);
+            state.Report(IndexPhases.AnalyzingCorpus, folder.Name, analyzer.DisplayName);
             var files = new List<SourceFile>();
             var ids = new Dictionary<string, long>(StringComparer.Ordinal);
             foreach (var entry in entries)
@@ -550,7 +550,7 @@ public sealed class IndexingPipeline(
         private int filesProcessed;
         private int embeddingsTotal;
         private int embeddingsDone;
-        private string phase = "starting";
+        private string phase = IndexPhases.Starting;
         private string? source;
         private string? file;
 
@@ -604,7 +604,7 @@ public sealed class IndexingPipeline(
         {
             embeddingsDone = done;
             embeddingsTotal = total;
-            tracker.Report(Snapshot("embedding"));
+            tracker.Report(Snapshot(IndexPhases.Embedding));
         }
 
         public IndexProgress Snapshot(string currentPhase) => new()

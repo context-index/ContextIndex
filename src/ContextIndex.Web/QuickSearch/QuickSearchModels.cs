@@ -12,6 +12,8 @@ public static class QuickSearchGroups
     public const string Code = "code";
     public const string Entities = "entities";
     public const string Conversations = "conversations";
+    /// <summary>Indexing log entries (diagnostics and run errors) of the readable projects; they open the run's log page.</summary>
+    public const string Logs = "logs";
     public const string Models = "models";
     public const string Plugins = "plugins";
     public const string Users = "users";
@@ -20,16 +22,19 @@ public static class QuickSearchGroups
     public const string Audit = "audit";
 
     /// <summary>Display order.</summary>
-    public static readonly IReadOnlyList<string> All = [Pages, Actions, Projects, Code, Entities, Conversations, Models, Plugins, Users, ApiKeys, OAuthClients, Audit];
+    public static readonly IReadOnlyList<string> All = [Pages, Actions, Projects, Code, Entities, Conversations, Logs, Models, Plugins, Users, ApiKeys, OAuthClients, Audit];
 
-    /// <summary>Groups whose pages only administrators may open.</summary>
-    public static readonly IReadOnlySet<string> AdministratorOnly = new HashSet<string>(StringComparer.Ordinal) { Models, Plugins, Users, OAuthClients, Audit };
+    /// <summary>
+    /// Groups whose pages only administrators may open. <see cref="Models"/> is not among them: administrators get every installed model,
+    /// other signed-in users only the chat models they may choose in the chat (see <see cref="QuickSearchService"/>).
+    /// </summary>
+    public static readonly IReadOnlySet<string> AdministratorOnly = new HashSet<string>(StringComparer.Ordinal) { Plugins, Users, OAuthClients, Audit };
 
     /// <summary>In-memory groups (navigation catalog, settings and actions): computed on the circuit without database access.</summary>
     public static readonly IReadOnlySet<string> Catalog = new HashSet<string>(StringComparer.Ordinal) { Pages, Actions };
 
     /// <summary>Management-database groups: small, indexed or bounded queries (shown right after the catalog).</summary>
-    public static readonly IReadOnlyList<string> Fast = [Projects, Conversations, Models, Plugins, Users, ApiKeys, OAuthClients, Audit];
+    public static readonly IReadOnlyList<string> Fast = [Projects, Conversations, Logs, Models, Plugins, Users, ApiKeys, OAuthClients, Audit];
 
     /// <summary>Knowledge-index groups, federated over every readable project (stream in after the fast groups).</summary>
     public static readonly IReadOnlyList<string> Knowledge = [Code, Entities];
@@ -45,6 +50,7 @@ public static class QuickSearchGroups
         Code => "GsGroupCode",
         Entities => "GsGroupEntities",
         Conversations => "GsGroupConversations",
+        Logs => "GsGroupLogs",
         Models => "GsGroupModels",
         Plugins => "Plugins",
         Users => "GsGroupUsers",

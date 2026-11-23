@@ -115,6 +115,11 @@ public sealed class HttpHardeningTests : IClassFixture<HttpHardeningTests.Fixtur
                 Assert.Contains($"<meta property=\"csp-nonce\" content=\"{nonce}\" />", html, StringComparison.Ordinal);
                 Assert.True(html.IndexOf("/js/api-docs-csp.js", StringComparison.Ordinal) is var helper and > 0
                             && helper < html.IndexOf("scalar.js", StringComparison.Ordinal), "js/api-docs-csp.js must load before Scalar");
+                // The layout corrections (markdown tables, right-to-left) are a style sheet of this origin: no inline style needed.
+                Assert.Contains("<link rel=\"stylesheet\" href=\"/css/api-docs.css\" />", html, StringComparison.Ordinal);
+                var css = await client.GetAsync("/css/api-docs.css");
+                Assert.Equal(HttpStatusCode.OK, css.StatusCode);
+                Assert.Equal("text/css", css.Content.Headers.ContentType?.MediaType);
             }
             // A fresh nonce for every response.
             Assert.DoesNotContain(nonce, Header(await client.GetAsync(first.RequestMessage!.RequestUri!.PathAndQuery), "Content-Security-Policy"), StringComparison.Ordinal);

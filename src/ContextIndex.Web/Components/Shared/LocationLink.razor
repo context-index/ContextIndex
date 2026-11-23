@@ -1,5 +1,7 @@
 @using ContextIndex.Modules.Knowledge
 
+@* A source location (project/source/path:lines) on one line: when it does not fit, the middle of the path is elided and the file
+   name with the lines stays visible; the tooltip shows the full path and its provenance. Paths stay left to right in Arabic. *@
 @if (Location is null)
 {
     <span class="ci-muted">–</span>
@@ -9,11 +11,11 @@ else
     <span class="ci-location">
         @if (Location.DocumentId > 0)
         {
-            <a href="@Ui.DocumentUrl(Location.DocumentId, Location.StartLine)" class="ci-mono ci-break" title="@Provenance">@Ui.Location(Location)</a>
+            <a href="@Ui.DocumentUrl(Location.DocumentId, Location.StartLine)" class="ci-loc-path" dir="ltr" translate="no" title="@Tooltip" data-testid="location-path">@Parts</a>
         }
         else
         {
-            <span class="ci-mono ci-break" title="@Provenance">@Ui.Location(Location)</span>
+            <span class="ci-loc-path" dir="ltr" translate="no" title="@Tooltip" data-testid="location-path">@Parts</span>
         }
         @if (Location.Uncommitted)
         {
@@ -26,8 +28,23 @@ else
     [Inject] private IStringLocalizer<SharedResource> L { get; set; } = default!;
     [Parameter, EditorRequired] public EntityLocation? Location { get; set; }
 
-    /// <summary>Scope, branch and commit of the evidence document (tooltip).</summary>
+    private string Text => Ui.Location(Location!);
+
+    /// <summary>The folders (elided first) and the file name with the lines (kept).</summary>
+    private RenderFragment Parts => __builder =>
+    {
+        var (head, tail) = Ui.SplitPath(Text);
+        if (head.Length > 0)
+        {
+            <span class="ci-loc-head">@head</span>
+        }
+        <span class="ci-loc-tail">@tail</span>
+    };
+
+    /// <summary>The full location, then scope, branch and commit of the evidence document.</summary>
+    private string Tooltip => string.IsNullOrEmpty(Provenance) ? Text : Text + Environment.NewLine + Provenance;
+
     private string? Provenance => Location is null ? null
-        : string.Join(" · ", new[] { Location.Scope == "approved" ? L["ScopeApproved"].Value : null, Location.Branch,
+        : string.Join(" · ", new[] { Location.Scope == "approved" ? L["ScopeApproved"].Value : null, Ui.Branch(L, Location.Branch),
             Location.Commit is { Length: > 12 } c ? c[..12] : Location.Commit }.Where(s => !string.IsNullOrEmpty(s)));
 }

@@ -3,6 +3,7 @@ using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Notifications;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
+using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Monitoring.Analytics;
 using ContextIndex.Modules.Monitoring.SystemResources;
 using ContextIndex.Modules.Monitoring.Telemetry;
@@ -247,7 +248,17 @@ public sealed class AlertEvaluator(
                     [project.Name, run.FilesFailed.ToString(CultureInfo.InvariantCulture)], cancellationToken);
             }
         }
-        await notifications.ResolveAsync("project:", failedKeys.Concat(fileErrorKeys).Concat(await StaleAsync(services, notifications, cancellationToken))
+        // Projects in watch mode whose folders are not watched (watching could not be set up or stopped): only the log said so before.
+        var watchKeys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var problem in services.GetService<IIndexingCoordinator>()?.WatchProblems ?? [])
+        {
+            if (projects.FirstOrDefault(p => p.Id == problem.ProjectId) is not { } project) continue;
+            var key = $"project:{project.Id}:{NotificationKinds.IndexingWatchFailed}";
+            watchKeys.Add(key);
+            await notifications.RaiseAsync(key, NotificationKinds.IndexingWatchFailed, "warning", $"Watching {project.Name} for changes failed",
+                problem.Message, project.Id, [project.Name, problem.Message], cancellationToken);
+        }
+        await notifications.ResolveAsync("project:", failedKeys.Concat(fileErrorKeys).Concat(watchKeys).Concat(await StaleAsync(services, notifications, cancellationToken))
             .ToHashSet(StringComparer.Ordinal), cancellationToken);
     }
 

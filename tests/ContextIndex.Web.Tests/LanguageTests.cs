@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using ContextIndex.Core.Text;
 using ContextIndex.Web.Components.UI;
+using ContextIndex.Web.Localization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
@@ -33,8 +34,12 @@ public sealed partial class LanguageTests : IAsyncDisposable
             .Root!.Elements("data")
             .ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "", StringComparer.Ordinal);
 
+    /// <summary>
+    /// The arguments a text uses, as "{0}", "{1}" …: plain placeholders and plural arguments (<c>{0, plural, …}</c>, whose forms may repeat
+    /// other placeholders, so each argument counts once).
+    /// </summary>
     private static List<string> Placeholders(string text) =>
-        PlaceholderPattern().Matches(text).Select(m => m.Value).Order(StringComparer.Ordinal).ToList();
+        ArgumentPattern().Matches(text).Select(m => "{" + m.Groups[1].Value + "}").Distinct().Order(StringComparer.Ordinal).ToList();
 
     [Fact]
     public void Nine_languages_with_flags_and_native_names_and_a_resource_file_each()
@@ -90,13 +95,55 @@ public sealed partial class LanguageTests : IAsyncDisposable
         var localizer = context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
         foreach (var (key, value) in Resources("en"))
         {
-            var used = PlaceholderPattern().Matches(value).Select(m => int.Parse(m.Value[1..^1], CultureInfo.InvariantCulture)).ToHashSet();
+            var used = ArgumentPattern().Matches(value).Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).ToHashSet();
             var arguments = Enumerable.Range(0, used.Count == 0 ? 0 : used.Max() + 1).Select(i => (object)$"«arg{i}»").ToArray();
             var text = localizer[key, arguments];
             Assert.False(text.ResourceNotFound, $"{code}: {key} not found");
             foreach (var index in used) Assert.Contains($"«arg{index}»", text.Value, StringComparison.Ordinal);
             Assert.DoesNotMatch(PlaceholderPattern(), text.Value);
+            if (!PluralFormat.HasPlural(value)) continue;
+            // Plural texts render for counts of every category (Arabic: zero, one, two, few, many, other) without leftovers.
+            foreach (var count in new[] { 0, 1, 2, 3, 11, 100, 1234 })
+            {
+                var numbers = Enumerable.Range(0, used.Max() + 1).Select(_ => (object)count).ToArray();
+                var shown = localizer[key, numbers].Value;
+                Assert.DoesNotContain("plural", shown, StringComparison.Ordinal);
+                Assert.DoesNotContain("#", shown, StringComparison.Ordinal);
+                Assert.DoesNotMatch(PlaceholderPattern(), shown);
+            }
         }
+    }
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void Plural_texts_give_a_form_for_every_plural_category_of_the_language(string code)
+    {
+        var categories = PluralRules.Categories(code).Order(StringComparer.Ordinal).ToList();
+        var english = Resources("en");
+        var plural = 0;
+        foreach (var (key, text) in Resources(code))
+        {
+            if (!PluralFormat.HasPlural(text)) continue;
+            plural++;
+            // Service messages must keep the server's text, and the diagnostics report formats its texts itself (string.Format).
+            Assert.False(key.StartsWith(ServiceMessageLocalizer.ResourcePrefix, StringComparison.Ordinal) || key.StartsWith("DiagRpt", StringComparison.Ordinal),
+                $"{code}: {key} must stay a plain format string");
+            var arguments = PluralFormat.Arguments(text);
+            Assert.True(arguments.Count > 0, $"{code}: {key} has a malformed plural argument: '{text}'");
+            foreach (var (index, forms) in arguments)
+            {
+                Assert.True(forms.Keys.Where(k => !k.StartsWith('=')).Order(StringComparer.Ordinal).SequenceEqual(categories),
+                    $"{code}: {key} {{{index}}} has the forms [{string.Join(", ", forms.Keys)}], expected [{string.Join(", ", categories)}]");
+                // The number is shown in every form; Arabic writes one and two (and may write zero) as words: "مشروع واحد", "مشروعان".
+                foreach (var (category, form) in forms)
+                    Assert.True(form.Contains('#', StringComparison.Ordinal) || (code == "ar" && category is PluralRules.Zero or PluralRules.One or PluralRules.Two),
+                        $"{code}: {key} {{{index}}} form '{category}' does not show the number: '{form}'");
+            }
+        }
+        // English counts are plural texts too (one form per category), so no language falls back to "1 projects".
+        Assert.True(plural >= 150, $"{code}: only {plural} plural texts");
+        Assert.All(english.Where(e => PluralFormat.HasPlural(e.Value)), e => Assert.True(PluralFormat.HasPlural(Resources(code)[e.Key]),
+            $"{code}: {e.Key} is a plural text in English but not in this language"));
     }
 
     [Theory]
@@ -324,6 +371,10 @@ public sealed partial class LanguageTests : IAsyncDisposable
     [GeneratedRegex(@"\{\d+\}")]
     private static partial Regex PlaceholderPattern();
 
+    /// <summary>A placeholder or the start of a plural argument: "{1}" or "{0, plural,".</summary>
+    [GeneratedRegex(@"\{(\d+)(?:\}|\s*,\s*plural\s*,)")]
+    private static partial Regex ArgumentPattern();
+
     [GeneratedRegex(@"\b[a-z]{3,}\b")]
     private static partial Regex ProseWords();
 
@@ -336,8 +387,8 @@ public sealed partial class LanguageTests : IAsyncDisposable
     [GeneratedRegex(@"\b(?:du|dein|deine|deinen|deinem|deines|deiner|dir|dich|Du|Dein|Deine)\b")]
     private static partial Regex InformalAddress();
 
-    /// <summary>Text before a word that starts a sentence: nothing, or a sentence end, colon, quote or bracket.</summary>
-    [GeneratedRegex(@"(?:^|[.!?:;]\s+|[„“""'(«–—]\s*)$")]
+    /// <summary>Text before a word that starts a sentence: nothing, or a sentence end, colon, quote, bracket or the start of a plural form.</summary>
+    [GeneratedRegex(@"(?:^|[.!?:;]\s+|[„“""'(«–—{]\s*)$")]
     private static partial Regex SentenceStart();
 
     public async ValueTask DisposeAsync()

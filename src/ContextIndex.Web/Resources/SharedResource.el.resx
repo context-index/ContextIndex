@@ -126,10 +126,10 @@
   <data name="IntervalRangeHint" xml:space="preserve"><value>1 έως 10.080 λεπτά (μία εβδομάδα).</value></data>
   <data name="IndexingScheduleHint" xml:space="preserve"><value>Πότε το ContextIndex ανανεώνει το ευρετήριο αυτού του έργου. Προσφέρονται μόνο οι λειτουργίες που υποστηρίζει ο διακομιστής.</value></data>
   <data name="IndexingSchedule" xml:space="preserve"><value>Χρονοδιάγραμμα ευρετηρίασης</value></data>
-  <data name="ImpactSubtitle" xml:space="preserve"><value>Περιορισμένη διάσχιση σε {0} έργα. Η επιβεβαιωμένη και η πιθανή επίπτωση εμφανίζονται χωριστά.</value></data>
+  <data name="ImpactSubtitle" xml:space="preserve"><value>Περιορισμένη διάσχιση σε {0, plural, one {# έργο} other {# έργα}}. Η επιβεβαιωμένη και η πιθανή επίπτωση εμφανίζονται χωριστά.</value></data>
   <data name="ImpactQuestionSuffix" xml:space="preserve"><value>, τι θα χαλάσει;</value></data>
   <data name="ImpactQuestionPrefix" xml:space="preserve"><value>Αν αλλάξω</value></data>
-  <data name="ImpactProjectIncomplete" xml:space="preserve"><value>Το {0} είχε {1} αρχεία που απέτυχαν στην τελευταία ευρετηρίασή του, οπότε τα αποτελέσματα για αυτό το έργο ενδέχεται να είναι ελλιπή.</value></data>
+  <data name="ImpactProjectIncomplete" xml:space="preserve"><value>Το {0} είχε {1, plural, one {# αρχείο που απέτυχε} other {# αρχεία που απέτυχαν}} στην τελευταία ευρετηρίασή του, οπότε τα αποτελέσματα για αυτό το έργο ενδέχεται να είναι ελλιπή.</value></data>
   <data name="ImpactParameters" xml:space="preserve"><value>Παράμετροι ανάλυσης επιπτώσεων</value></data>
   <data name="ImpactPageSubtitle" xml:space="preserve"><value>Περιορισμένη διάσχιση σε ευρετηριασμένες σχέσεις που τεκμηριώνονται από τις πηγές. Η επιβεβαιωμένη και η πιθανή επίπτωση εμφανίζονται χωριστά.</value></data>
   <data name="ImpactNotFoundHint" xml:space="preserve"><value>Ελέγξτε την ορθογραφία ή αναζητήστε παρόμοιες οντότητες στον εξερευνητή γνώσης.</value></data>
@@ -179,7 +179,7 @@
   <data name="Day" xml:space="preserve"><value>Ημέρα</value></data>
   <data name="DatabaseSwitchIsMigration" xml:space="preserve"><value>Η αλλαγή είναι μετάβαση, όχι άμεση αντικατάσταση</value></data>
   <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>Αλλαγή της βάσης δεδομένων διαχείρισης σε {0}; Μετά την επανεκκίνηση το ContextIndex ξεκινά με κενή βάση διαχείρισης: χρήστες, ρυθμίσεις, κλειδιά API, έργα και ιστορικό δεν μεταφέρονται.</value></data>
-  <data name="CyclesCollapsed" xml:space="preserve"><value>{0} κύκλοι συμπτύχθηκαν</value></data>
+  <data name="CyclesCollapsed" xml:space="preserve"><value>{0, plural, one {# κύκλος συμπτύχθηκε} other {# κύκλοι συμπτύχθηκαν}}</value></data>
   <data name="CreateOnly" xml:space="preserve"><value>Δημιουργία έργου</value></data>
   <data name="CreateAndIndex" xml:space="preserve"><value>Δημιουργία και έναρξη ευρετηρίασης</value></data>
   <data name="CopySettingsSnippet" xml:space="preserve"><value>Αντιγραφή αποσπάσματος ρυθμίσεων</value></data>
@@ -243,16 +243,16 @@
   <data name="StatusCancelled" xml:space="preserve"><value>Ακυρώθηκε</value></data>
   <data name="StaleIndexTitle" xml:space="preserve"><value>Το {0} ενδέχεται να είναι παρωχημένο</value></data>
   <data name="StaleIndexText" xml:space="preserve"><value>Οι πηγές άλλαξαν μετά την τελευταία επιτυχή ευρετηρίαση. Τα αποτελέσματα ενδέχεται να είναι ξεπερασμένα μέχρι να ευρετηριαστεί ξανά το έργο.</value></data>
-  <data name="SourcesSplit" xml:space="preserve"><value>{0} κώδικα · {1} τεκμηρίωσης · {2} μικτοί</value></data>
+  <data name="SourcesSplit" xml:space="preserve"><value>{0} κώδικα · {1} τεκμηρίωσης · {2, plural, one {# μικτός} other {# μικτοί}}</value></data>
   <data name="SortBy" xml:space="preserve"><value>Ταξινόμηση κατά {0}</value></data>
   <data name="SomethingWentWrong" xml:space="preserve"><value>Παρουσιάστηκε πρόβλημα</value></data>
   <data name="SkipToContent" xml:space="preserve"><value>Μετάβαση στο περιεχόμενο</value></data>
   <data name="Sidebar" xml:space="preserve"><value>Πλαϊνή στήλη</value></data>
   <data name="ShowDiagnostics" xml:space="preserve"><value>Διαγνωστικά</value></data>
-  <data name="SectionsCount" xml:space="preserve"><value>{0} ενότητες τεκμηρίωσης</value></data>
-  <data name="SearchRequestsPeriod" xml:space="preserve"><value>{0} αναζητήσεις σε {1} ημέρες</value></data>
+  <data name="SectionsCount" xml:space="preserve"><value>{0, plural, one {# ενότητα τεκμηρίωσης} other {# ενότητες τεκμηρίωσης}}</value></data>
+  <data name="SearchRequestsPeriod" xml:space="preserve"><value>{0, plural, one {# αναζήτηση} other {# αναζητήσεις}} σε {1, plural, one {# ημέρα} other {# ημέρες}}</value></data>
   <data name="SearchLatencyP95" xml:space="preserve"><value>Καθυστέρηση αναζήτησης p95</value></data>
-  <data name="RunsInPeriod" xml:space="preserve"><value>{0} σε {1} ημέρες</value></data>
+  <data name="RunsInPeriod" xml:space="preserve"><value>{0} σε {1, plural, one {# ημέρα} other {# ημέρες}}</value></data>
   <data name="RunningCount" xml:space="preserve"><value>{0} σε εκτέλεση</value></data>
   <data name="Run" xml:space="preserve"><value>Εκτέλεση</value></data>
   <data name="RowsPerPage" xml:space="preserve"><value>Γραμμές ανά σελίδα</value></data>
@@ -264,7 +264,7 @@
   <data name="RemoteMcpEnabled" xml:space="preserve"><value>Το απομακρυσμένο τελικό σημείο MCP είναι ενεργοποιημένο</value></data>
   <data name="RecentActivity" xml:space="preserve"><value>Πρόσφατη δραστηριότητα</value></data>
   <data name="RangeOfTotal" xml:space="preserve"><value>{0}–{1} από {2}</value></data>
-  <data name="ProjectCount" xml:space="preserve"><value>{0} έργα</value></data>
+  <data name="ProjectCount" xml:space="preserve"><value>{0, plural, one {# έργο} other {# έργα}}</value></data>
   <data name="Progress" xml:space="preserve"><value>Πρόοδος</value></data>
   <data name="PrimaryNavigation" xml:space="preserve"><value>Κύρια πλοήγηση</value></data>
   <data name="PossibleImpactHint" xml:space="preserve"><value>Τουλάχιστον μία σχέση στη διαδρομή είναι μόνο τεκμηριωμένη ή συναγόμενη. Ελέγξτε τα τεκμήρια πριν βασιστείτε σε αυτήν.</value></data>
@@ -284,9 +284,9 @@
   <data name="PageNotFoundTitle" xml:space="preserve"><value>Δεν βρέθηκε</value></data>
   <data name="PageNotFoundHint" xml:space="preserve"><value>Η διεύθυνση ενδέχεται να έχει πληκτρολογηθεί λάθος ή το στοιχείο αφαιρέθηκε.</value></data>
   <data name="OverviewSummaryRunning" xml:space="preserve"><value>{0} σε εκτέλεση</value></data>
-  <data name="OverviewSummaryProjects" xml:space="preserve"><value>{0} έργα</value></data>
+  <data name="OverviewSummaryProjects" xml:space="preserve"><value>{0, plural, one {# έργο} other {# έργα}}</value></data>
   <data name="OverviewSummaryLastIndex" xml:space="preserve"><value>τελευταία επιτυχής ευρετηρίαση</value></data>
-  <data name="OverviewSummaryAttention" xml:space="preserve"><value>{0} χρειάζονται προσοχή</value></data>
+  <data name="OverviewSummaryAttention" xml:space="preserve"><value>{0, plural, one {# χρειάζεται προσοχή} other {# χρειάζονται προσοχή}}</value></data>
   <data name="OverviewSubtitle" xml:space="preserve"><value>Ευρετηριασμένα έργα, κατάσταση υγείας και πρόσφατη δραστηριότητα.</value></data>
   <data name="OverviewLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της επισκόπησης.</value></data>
   <data name="OpenProjectAction" xml:space="preserve"><value>Άνοιγμα έργου</value></data>
@@ -326,7 +326,7 @@
   <data name="Item" xml:space="preserve"><value>Στοιχείο</value></data>
   <data name="InstanceLocal" xml:space="preserve"><value>Τοπική εγκατάσταση</value></data>
   <data name="InstanceCentral" xml:space="preserve"><value>Κεντρική · εγκατάσταση ομάδας</value></data>
-  <data name="IndexingThroughputHint" xml:space="preserve"><value>Αρχεία που άλλαξαν ανά εκτέλεση · τελευταίες {0} εκτελέσεις · όλα τα έργα που μπορείτε να διαβάσετε</value></data>
+  <data name="IndexingThroughputHint" xml:space="preserve"><value>Αρχεία που άλλαξαν ανά εκτέλεση · {0, plural, one {τελευταία # εκτέλεση} other {τελευταίες # εκτελέσεις}} · όλα τα έργα που μπορείτε να διαβάσετε</value></data>
   <data name="IndexingThroughput" xml:space="preserve"><value>Ρυθμαπόδοση ευρετηρίασης</value></data>
   <data name="IndexingProgressOf" xml:space="preserve"><value>Πρόοδος ευρετηρίασης του {0}</value></data>
   <data name="InProgress" xml:space="preserve"><value>Σε εξέλιξη</value></data>
@@ -340,15 +340,15 @@
   <data name="FirstRunTitle" xml:space="preserve"><value>Προσθέστε το πρώτο σας έργο</value></data>
   <data name="FirstRunText" xml:space="preserve"><value>Καταχωρίστε φακέλους κώδικα και τεκμηρίωσης. Οι πηγές παραμένουν μόνο για ανάγνωση — το ContextIndex γράφει μόνο στο δικό του ευρετήριο.</value></data>
   <data name="FirstRunReaderText" xml:space="preserve"><value>Δεν έχουν κοινοποιηθεί ακόμη έργα σε εσάς. Ζητήστε από έναν διαχειριστή να σας παραχωρήσει πρόσβαση σε ένα έργο.</value></data>
-  <data name="FilesSplit" xml:space="preserve"><value>{0} τεκμηρίωσης · {1} αρχεία πηγαίου κώδικα</value></data>
-  <data name="FailedRunsAndFileErrors" xml:space="preserve"><value>{0} αποτυχημένες εκτελέσεις · {1} σφάλματα αρχείων</value></data>
+  <data name="FilesSplit" xml:space="preserve"><value>{0} τεκμηρίωσης · {1, plural, one {# αρχείο πηγαίου κώδικα} other {# αρχεία πηγαίου κώδικα}}</value></data>
+  <data name="FailedRunsAndFileErrors" xml:space="preserve"><value>{0, plural, one {# αποτυχημένη εκτέλεση} other {# αποτυχημένες εκτελέσεις}} · {1, plural, one {# σφάλμα αρχείου} other {# σφάλματα αρχείων}}</value></data>
   <data name="FailedFilesCount" xml:space="preserve"><value>{0} απέτυχαν</value></data>
   <data name="ExpandNavigation" xml:space="preserve"><value>Ανάπτυξη πλοήγησης</value></data>
   <data name="EvidenceEmpty" xml:space="preserve"><value>Επιλέξτε έναν κόμβο ή μια σχέση για να δείτε πού βρέθηκε.</value></data>
   <data name="EmbeddingCoverageLabel" xml:space="preserve"><value>Κάλυψη ενσωματώσεων</value></data>
-  <data name="EmbeddingCoverage" xml:space="preserve"><value>{0} % από {1} τμήματα</value></data>
+  <data name="EmbeddingCoverage" xml:space="preserve"><value>{0} % από {1, plural, one {# τμήμα} other {# τμήματα}}</value></data>
   <data name="EmbeddingBacklog" xml:space="preserve"><value>Εκκρεμείς ενσωματώσεις</value></data>
-  <data name="DependencyPath" xml:space="preserve"><value>Διαδρομή εξαρτήσεων ({0} σχέσεις)</value></data>
+  <data name="DependencyPath" xml:space="preserve"><value>Διαδρομή εξαρτήσεων ({0, plural, one {# σχέση} other {# σχέσεις}})</value></data>
   <data name="DegradedModeTitle" xml:space="preserve"><value>Αποτελέσματα μόνο με λέξεις-κλειδιά</value></data>
   <data name="DegradedModeText" xml:space="preserve"><value>Η σημασιολογική αναζήτηση δεν είναι διαθέσιμη, οπότε τα αποτελέσματα προέρχονται μόνο από αντιστοίχιση λέξεων-κλειδιών. Τα ακριβή αναγνωριστικά εξακολουθούν να αντιστοιχίζονται· οι παραφράσεις και άλλες γλώσσες ενδέχεται να μην αντιστοιχίζονται.</value></data>
   <data name="Copied" xml:space="preserve"><value>Αντιγράφηκε</value></data>
@@ -377,11 +377,11 @@
   <data name="AttentionRunFailed" xml:space="preserve"><value>Η τελευταία εκτέλεση ευρετηρίασης απέτυχε · {0}</value></data>
   <data name="AttentionNeverIndexedHint" xml:space="preserve"><value>Ξεκινήστε μια πρώτη εκτέλεση ευρετηρίασης ώστε το έργο να είναι αναζητήσιμο.</value></data>
   <data name="AttentionNeverIndexed" xml:space="preserve"><value>Το {0} δεν έχει ευρετηριαστεί ακόμη</value></data>
-  <data name="AttentionFilesFailed" xml:space="preserve"><value>{0} αρχεία απέτυχαν · {1}</value></data>
+  <data name="AttentionFilesFailed" xml:space="preserve"><value>{0, plural, one {# αρχείο απέτυχε} other {# αρχεία απέτυχαν}} · {1}</value></data>
   <data name="AttentionBacklogHint" xml:space="preserve"><value>Η σημασιολογική αναζήτηση καλύπτει μόνο το τμήμα με ενσωματώσεις μέχρι να επεξεργαστούν οι εκκρεμότητες.</value></data>
-  <data name="AttentionBacklog" xml:space="preserve"><value>{0} τμήματα αναμένουν ενσωματώσεις</value></data>
+  <data name="AttentionBacklog" xml:space="preserve"><value>{0, plural, one {# τμήμα αναμένει ενσωματώσεις} other {# τμήματα αναμένουν ενσωματώσεις}}</value></data>
   <data name="AddProject" xml:space="preserve"><value>Προσθήκη έργου</value></data>
-  <data name="ActivityRunDetail" xml:space="preserve"><value>{0} αρχεία άλλαξαν · {1} τμήματα με ενσωμάτωση · {2}</value></data>
+  <data name="ActivityRunDetail" xml:space="preserve"><value>{0, plural, one {# αρχείο άλλαξε} other {# αρχεία άλλαξαν}} · {1, plural, one {# τμήμα με ενσωμάτωση} other {# τμήματα με ενσωμάτωση}} · {2}</value></data>
   <data name="ActivityRun" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="AccessDeniedTitle" xml:space="preserve"><value>Δεν επιτρέπεται η πρόσβαση</value></data>
   <data name="Dashboard" xml:space="preserve"><value>Πίνακας ελέγχου</value></data>
@@ -479,7 +479,7 @@
   <data name="AddLink" xml:space="preserve"><value>Προσθήκη συνδέσμου</value></data>
   <data name="AdministratorRequired" xml:space="preserve"><value>Απαιτείται δικαίωμα διαχειριστή.</value></data>
   <data name="AffectedProjects" xml:space="preserve"><value>Επηρεαζόμενα έργα</value></data>
-  <data name="AffectedTotal" xml:space="preserve"><value>{0} δυνητικά επηρεαζόμενες οντότητες</value></data>
+  <data name="AffectedTotal" xml:space="preserve"><value>{0, plural, one {# δυνητικά επηρεαζόμενη οντότητα} other {# δυνητικά επηρεαζόμενες οντότητες}}</value></data>
   <data name="AllAccessibleProjects" xml:space="preserve"><value>Όλα τα έργα στα οποία έχετε πρόσβαση</value></data>
   <data name="AllKindsWhenEmpty" xml:space="preserve"><value>Κενό = όλα τα είδη</value></data>
   <data name="AllProjects" xml:space="preserve"><value>Όλα τα έργα</value></data>
@@ -488,7 +488,7 @@
   <data name="AllowRemoteEndpoint" xml:space="preserve"><value>Να επιτρέπεται απομακρυσμένο τελικό σημείο</value></data>
   <data name="AllowRemoteEndpointWarning" xml:space="preserve"><value>Το κείμενο των πηγών θα αποστέλλεται σε αυτό το τελικό σημείο για τη δημιουργία ενσωματώσεων. Ενεργοποιήστε το μόνο για διακομιστές που εμπιστεύεστε.</value></data>
   <data name="AmbiguousEntity" xml:space="preserve"><value>Περισσότερες από μία οντότητες ταιριάζουν με αυτό το όνομα.</value></data>
-  <data name="AmbiguousEntityHint" xml:space="preserve"><value>Ταιριάζουν {0} οντότητες. Επιλέξτε αυτήν που εννοείτε:</value></data>
+  <data name="AmbiguousEntityHint" xml:space="preserve"><value>{0, plural, one {Ταιριάζει # οντότητα} other {Ταιριάζουν # οντότητες}}. Επιλέξτε αυτήν που εννοείτε:</value></data>
   <data name="AnalysisStatus" xml:space="preserve"><value>Κατάσταση ανάλυσης</value></data>
   <data name="AnalyzeImpact" xml:space="preserve"><value>Ανάλυση επιπτώσεων</value></data>
   <data name="Analyzer" xml:space="preserve"><value>Αναλυτής</value></data>
@@ -502,13 +502,13 @@
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>Στείλτε το ως κεφαλίδα X-Api-Key ή Authorization: Bearer &lt;key&gt;. Αποθηκεύστε το σε χώρο αποθήκευσης μυστικών ή σε μεταβλητή περιβάλλοντος.</value></data>
   <data name="ApiKeysSubtitle" xml:space="preserve"><value>Προσωπικά κλειδιά μόνο για ανάγνωση για το HTTP API και απομακρυσμένους πελάτες MCP.</value></data>
   <data name="ApplyFilters" xml:space="preserve"><value>Εφαρμογή φίλτρων</value></data>
-  <data name="ApprovedHashes" xml:space="preserve"><value>{0} εγκεκριμένα hash συγκροτημάτων</value></data>
+  <data name="ApprovedHashes" xml:space="preserve"><value>{0, plural, one {# εγκεκριμένο hash συγκροτήματος} other {# εγκεκριμένα hash συγκροτημάτων}}</value></data>
   <data name="ApprovedOnly" xml:space="preserve"><value>Μόνο εγκεκριμένη γνώση</value></data>
-  <data name="AttemptsCount" xml:space="preserve"><value>{0} προσπάθειες</value></data>
+  <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# προσπάθεια} other {# προσπάθειες}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Συμβάντα ελέγχου</value></data>
   <data name="AuditRetentionDays" xml:space="preserve"><value>Διατήρηση αρχείου ελέγχου (ημέρες)</value></data>
   <data name="AuditSubtitle" xml:space="preserve"><value>Συμβάντα σχετικά με την ασφάλεια: συνδέσεις, αλλαγές δικαιωμάτων, κλειδιά API και διαμόρφωση.</value></data>
-  <data name="AuditTotal" xml:space="preserve"><value>{0} συμβάντα</value></data>
+  <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# συμβάν} other {# συμβάντα}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>αυτόματα</value></data>
   <data name="Available" xml:space="preserve"><value>Διαθέσιμο</value></data>
   <data name="BackToSearch" xml:space="preserve"><value>Επιστροφή στην αναζήτηση</value></data>
@@ -528,13 +528,13 @@
   <data name="CertaintyVerifiedHint" xml:space="preserve"><value>Αποδεικνύεται από parser ή μεταγλωττιστή από ένα αρχείο πηγής.</value></data>
   <data name="ChangeDatabase" xml:space="preserve"><value>Αλλαγή βάσης δεδομένων</value></data>
   <data name="ChangePassword" xml:space="preserve"><value>Αλλαγή κωδικού πρόσβασης</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>Χρησιμοποιήστε τουλάχιστον 12 χαρακτήρες. Οι άλλες συνεδρίες παραμένουν συνδεδεμένες μέχρι να λήξει το cookie τους.</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>Χρησιμοποιήστε τουλάχιστον 12 χαρακτήρες. Η αλλαγή του κωδικού αποσυνδέει μέσα σε ένα λεπτό όλες τις συνεδρίες του λογαριασμού σας, και αυτήν: συνδεθείτε ξανά με τον νέο κωδικό. Οι συνδεδεμένοι πελάτες MCP (OAuth) πρέπει επίσης να συνδεθούν ξανά· τα κλειδιά API συνεχίζουν να λειτουργούν.</value></data>
   <data name="Children" xml:space="preserve"><value>Μέλη</value></data>
   <data name="ChunkMaxCharacters" xml:space="preserve"><value>Μέγιστο μέγεθος τμήματος (χαρακτήρες)</value></data>
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>Μέγεθος-στόχος τμήματος (χαρακτήρες)</value></data>
   <data name="Chunking" xml:space="preserve"><value>Τμηματοποίηση</value></data>
   <data name="ChunkingHint" xml:space="preserve"><value>Η αλλαγή των μεγεθών τμημάτων προκαλεί εκ νέου τμηματοποίηση και δημιουργία ενσωματώσεων των εγγράφων στην επόμενη πλήρη αναδημιουργία.</value></data>
-  <data name="ChunksCount" xml:space="preserve"><value>{0} τμήματα</value></data>
+  <data name="ChunksCount" xml:space="preserve"><value>{0, plural, one {# τμήμα} other {# τμήματα}}</value></data>
   <data name="CircuitOpen" xml:space="preserve"><value>Σε παύση (επαναλαμβανόμενες αποτυχίες)</value></data>
   <data name="ClaudeCodeCommand" xml:space="preserve"><value>Claude Code (γραμμή εντολών)</value></data>
   <data name="CodeExtensions" xml:space="preserve"><value>Επεκτάσεις αρχείων κώδικα</value></data>
@@ -598,7 +598,7 @@
   <data name="DiagnosticsRetentionDays" xml:space="preserve"><value>Διατήρηση διαγνωστικών (ημέρες)</value></data>
   <data name="DiagnosticsSubtitle" xml:space="preserve"><value>Έκδοση, περιβάλλον, αποθηκευτικός χώρος και πρόσφατα σφάλματα.</value></data>
   <data name="DiagnosticsTitle" xml:space="preserve"><value>Διαγνωστικά ευρετηρίασης</value></data>
-  <data name="DiagnosticsTotal" xml:space="preserve"><value>{0} καταχωρίσεις</value></data>
+  <data name="DiagnosticsTotal" xml:space="preserve"><value>{0, plural, one {# καταχώριση} other {# καταχωρίσεις}}</value></data>
   <data name="Diagram" xml:space="preserve"><value>Διάγραμμα</value></data>
   <data name="DiagramHint" xml:space="preserve"><value>Κάντε κλικ σε έναν κόμβο για να ανοίξετε την οντότητα. Οι διακεκομμένες γραμμές είναι συναγόμενες ή ανεπίλυτες σχέσεις.</value></data>
   <data name="DiagramNodeLimit" xml:space="preserve"><value>Η πηγή Mermaid περιορίζεται σε {0} κόμβους.</value></data>
@@ -611,7 +611,7 @@
   <data name="Disabled" xml:space="preserve"><value>Απενεργοποιημένο</value></data>
   <data name="DiscardChanges" xml:space="preserve"><value>Απόρριψη αλλαγών</value></data>
   <data name="Distance" xml:space="preserve"><value>Απόσταση</value></data>
-  <data name="DocsAndCode" xml:space="preserve"><value>{0} Markdown · {1} αρχεία πηγαίου κώδικα</value></data>
+  <data name="DocsAndCode" xml:space="preserve"><value>{0} Markdown · {1, plural, one {# αρχείο πηγαίου κώδικα} other {# αρχεία πηγαίου κώδικα}}</value></data>
   <data name="Document" xml:space="preserve"><value>Έγγραφο</value></data>
   <data name="DocumentContent" xml:space="preserve"><value>Περιεχόμενο εγγράφου</value></data>
   <data name="DocumentKinds" xml:space="preserve"><value>Είδη εγγράφων</value></data>
@@ -631,7 +631,7 @@
   <data name="Downloading" xml:space="preserve"><value>Λήψη σε εξέλιξη</value></data>
   <data name="Duration" xml:space="preserve"><value>Διάρκεια</value></data>
   <data name="Edges" xml:space="preserve"><value>Σχέσεις</value></data>
-  <data name="EdgesCount" xml:space="preserve"><value>{0} σχέσεις</value></data>
+  <data name="EdgesCount" xml:space="preserve"><value>{0, plural, one {# σχέση} other {# σχέσεις}}</value></data>
   <data name="EditNamed" xml:space="preserve"><value>Επεξεργασία {0}</value></data>
   <data name="EditProfile" xml:space="preserve"><value>Επεξεργασία προφίλ ενσωματώσεων</value></data>
   <data name="EditUser" xml:space="preserve"><value>Επεξεργασία χρήστη</value></data>
@@ -644,8 +644,8 @@
   <data name="EmbeddingProfiles" xml:space="preserve"><value>Προφίλ ενσωματώσεων</value></data>
   <data name="EmbeddingProviders" xml:space="preserve"><value>Πάροχοι ενσωματώσεων</value></data>
   <data name="EmbeddingsByModel" xml:space="preserve"><value>Ενσωματώσεις ανά μοντέλο</value></data>
-  <data name="EmbeddingsPendingCount" xml:space="preserve"><value>{0} ενσωματώσεις σε εκκρεμότητα</value></data>
-  <data name="EmbeddingsProgress" xml:space="preserve"><value>{0} / {1} ενσωματώσεις</value></data>
+  <data name="EmbeddingsPendingCount" xml:space="preserve"><value>{0, plural, one {# ενσωμάτωση σε εκκρεμότητα} other {# ενσωματώσεις σε εκκρεμότητα}}</value></data>
+  <data name="EmbeddingsProgress" xml:space="preserve"><value>{0} / {1, plural, one {# ενσωμάτωση} other {# ενσωματώσεις}}</value></data>
   <data name="Endpoint" xml:space="preserve"><value>Τελικό σημείο</value></data>
   <data name="EndpointHint" xml:space="preserve"><value>Μόνο διευθύνσεις loopback, εκτός αν επιτρέπονται απομακρυσμένα τελικά σημεία.</value></data>
   <data name="EndpointRequired" xml:space="preserve"><value>Απαιτείται URL τελικού σημείου για αυτόν τον πάροχο.</value></data>
@@ -655,7 +655,7 @@
   <data name="EntityKinds" xml:space="preserve"><value>Είδη οντοτήτων</value></data>
   <data name="EntityName" xml:space="preserve"><value>Όνομα ή κλειδί</value></data>
   <data name="EntityNotFound" xml:space="preserve"><value>Δεν βρέθηκε οντότητα με αυτό το κλειδί ή όνομα.</value></data>
-  <data name="ErrorsCount" xml:space="preserve"><value>{0} σφάλματα</value></data>
+  <data name="ErrorsCount" xml:space="preserve"><value>{0, plural, one {# σφάλμα} other {# σφάλματα}}</value></data>
   <data name="Evidence" xml:space="preserve"><value>Τεκμήρια</value></data>
   <data name="ExactName" xml:space="preserve"><value>Ακριβές όνομα</value></data>
   <data name="Excerpt" xml:space="preserve"><value>Απόσπασμα</value></data>
@@ -665,7 +665,7 @@
   <data name="ExpandAll" xml:space="preserve"><value>Ανάπτυξη όλων</value></data>
   <data name="Expired" xml:space="preserve"><value>Έληξε</value></data>
   <data name="Expires" xml:space="preserve"><value>Λήγει</value></data>
-  <data name="ExpiresInDays" xml:space="preserve"><value>Λήγει σε {0} ημέρες</value></data>
+  <data name="ExpiresInDays" xml:space="preserve"><value>Λήγει σε {0, plural, one {# ημέρα} other {# ημέρες}}</value></data>
   <data name="Expiry" xml:space="preserve"><value>Λήξη</value></data>
   <data name="Explanation" xml:space="preserve"><value>Εξήγηση</value></data>
   <data name="ExploreSubtitle" xml:space="preserve"><value>Βρείτε οντότητες, ακολουθήστε σχέσεις και αναλύστε τις επιπτώσεις των αλλαγών.</value></data>
@@ -682,19 +682,19 @@
   <data name="FilesChangedShort" xml:space="preserve"><value>Άλλαξαν</value></data>
   <data name="FilesDiscovered" xml:space="preserve"><value>Αρχεία</value></data>
   <data name="FilesFailed" xml:space="preserve"><value>Απέτυχαν</value></data>
-  <data name="FilesProgress" xml:space="preserve"><value>{0} / {1} αρχεία</value></data>
+  <data name="FilesProgress" xml:space="preserve"><value>{0} / {1, plural, one {# αρχείο} other {# αρχεία}}</value></data>
   <data name="FilterProjects" xml:space="preserve"><value>Φιλτράρισμα έργων</value></data>
   <data name="FindEntities" xml:space="preserve"><value>Εύρεση οντοτήτων</value></data>
   <data name="FolderName" xml:space="preserve"><value>Όνομα φακέλου</value></data>
   <data name="FolderNameHint" xml:space="preserve"><value>Σύντομο αναγνωριστικό (slug) που χρησιμοποιείται σε διαδρομές, π.χ. docs</value></data>
-  <data name="FoldersCount" xml:space="preserve"><value>{0} φάκελοι πηγών</value></data>
+  <data name="FoldersCount" xml:space="preserve"><value>{0, plural, one {# φάκελος πηγών} other {# φάκελοι πηγών}}</value></data>
   <data name="FoldersHint" xml:space="preserve"><value>Οι φάκελοι ευρετηριάζονται μόνο για ανάγνωση. Η αφαίρεση ενός φακέλου διαγράφει τα ευρετηριασμένα δεδομένα του κατά την αποθήκευση.</value></data>
   <data name="ForeignKeys" xml:space="preserve"><value>Ξένα κλειδιά</value></data>
   <data name="From" xml:space="preserve"><value>Από</value></data>
   <data name="FullRebuildConfirm" xml:space="preserve"><value>Επανάγνωση, επανανάλυση και εκ νέου δημιουργία ενσωματώσεων για κάθε αρχείο αυτού του έργου; Αυτό μπορεί να διαρκέσει αρκετά για μεγάλα έργα.</value></data>
   <data name="General" xml:space="preserve"><value>Γενικά</value></data>
   <data name="GeneratedAt" xml:space="preserve"><value>Δημιουργήθηκε {0}</value></data>
-  <data name="GitCounts" xml:space="preserve"><value>{0} τοπικοί κλάδοι · {1} απομακρυσμένα</value></data>
+  <data name="GitCounts" xml:space="preserve"><value>{0, plural, one {# τοπικός κλάδος} other {# τοπικοί κλάδοι}} · {1, plural, one {# απομακρυσμένο} other {# απομακρυσμένα}}</value></data>
   <data name="GitInfo" xml:space="preserve"><value>Git</value></data>
   <data name="GitInfoNotLoaded" xml:space="preserve"><value>Δεν έχει εξεταστεί ακόμη.</value></data>
   <data name="GitMirrorsDirectory" xml:space="preserve"><value>Κατοπτρισμοί Git</value></data>
@@ -713,15 +713,18 @@
   <data name="GitRef" xml:space="preserve"><value>Git ref</value></data>
   <data name="GlobalExcludePatterns" xml:space="preserve"><value>Καθολικά μοτίβα εξαίρεσης</value></data>
   <data name="Grant" xml:space="preserve"><value>Παραχώρηση</value></data>
-  <data name="GraphAmbiguousReferences" xml:space="preserve"><value>{0} αμφίσημες αναφορές δεν ήταν δυνατό να αντιστοιχιστούν σε μία μόνο οντότητα.</value></data>
+  <data name="GrantCappedByRole" xml:space="preserve"><value>Ισχύει: {0}. Ο ρόλος {1} δεν επιτρέπει περισσότερα.</value></data>
+  <data name="GrantGroupManageByRole" xml:space="preserve"><value>Δίνει διαχείριση μόνο σε μέλη με ρόλο Συντηρητή ή Διαχειριστή· τα μέλη με ρόλο Αναγνώστη μόνο διαβάζουν.</value></data>
+  <data name="GrantManageCappedHint" xml:space="preserve"><value>Ο ρόλος {0} επιτρέπει μόνο ανάγνωση, οπότε αυτή η παραχώρηση ισχύει ως Ανάγνωση. Αναβαθμίστε τον ρόλο σε Συντηρητή για να μπορεί να διαχειρίζεται.</value></data>
+  <data name="GraphAmbiguousReferences" xml:space="preserve"><value>{0, plural, one {# αμφίσημη αναφορά δεν ήταν δυνατό να αντιστοιχιστεί} other {# αμφίσημες αναφορές δεν ήταν δυνατό να αντιστοιχιστούν}} σε μία μόνο οντότητα.</value></data>
   <data name="GraphComplete" xml:space="preserve"><value>Πλήρες εντός των επιλεγμένων ορίων.</value></data>
   <data name="GraphCompleteWithNotes" xml:space="preserve"><value>Πλήρες, με σημειώσεις</value></data>
   <data name="GraphCyclesDetected" xml:space="preserve"><value>Εντοπίστηκαν κύκλοι· κάθε κύκλος εμφανίζεται μία φορά.</value></data>
-  <data name="GraphExcludedInferred" xml:space="preserve"><value>Εξαιρέθηκαν {0} συναγόμενες σχέσεις.</value></data>
+  <data name="GraphExcludedInferred" xml:space="preserve"><value>{0, plural, one {Εξαιρέθηκε # συναγόμενη σχέση} other {Εξαιρέθηκαν # συναγόμενες σχέσεις}}.</value></data>
   <data name="GraphIncomplete" xml:space="preserve"><value>Το αποτέλεσμα ενδέχεται να είναι ελλιπές</value></data>
   <data name="GraphLimits" xml:space="preserve"><value>Όρια γράφου</value></data>
   <data name="GraphTruncated" xml:space="preserve"><value>Συμπληρώθηκε το όριο κόμβων ή βάθους.</value></data>
-  <data name="GraphUnresolvedReferences" xml:space="preserve"><value>{0} αναφορές δεν ήταν δυνατό να επιλυθούν σε ευρετηριασμένες οντότητες.</value></data>
+  <data name="GraphUnresolvedReferences" xml:space="preserve"><value>{0, plural, one {# αναφορά δεν ήταν δυνατό να επιλυθεί} other {# αναφορές δεν ήταν δυνατό να επιλυθούν}} σε ευρετηριασμένες οντότητες.</value></data>
   <data name="GraphDefaultDepth" xml:space="preserve"><value>Προεπιλεγμένο βάθος</value></data>
   <data name="GraphDefaultNodeLimit" xml:space="preserve"><value>Προεπιλεγμένο όριο κόμβων</value></data>
   <data name="GraphMaxDepth" xml:space="preserve"><value>Μέγιστο βάθος</value></data>
@@ -750,7 +753,7 @@
   <data name="IncludeUnnumbered" xml:space="preserve"><value>Συμπερίληψη επικεφαλίδων χωρίς αρίθμηση</value></data>
   <data name="IncludeUnresolved" xml:space="preserve"><value>Συμπερίληψη ανεπίλυτων</value></data>
   <data name="IncludedCertainty" xml:space="preserve"><value>περιλαμβάνονται: {0}</value></data>
-  <data name="IncludedParts" xml:space="preserve"><value>Περιλαμβάνει {0} μέρη</value></data>
+  <data name="IncludedParts" xml:space="preserve"><value>Περιλαμβάνει {0, plural, one {# μέρος} other {# μέρη}}</value></data>
   <data name="IncomingHint" xml:space="preserve"><value>Οντότητες που αναφέρονται σε αυτήν.</value></data>
   <data name="IncomingRelationships" xml:space="preserve"><value>Εισερχόμενες</value></data>
   <data name="Index" xml:space="preserve"><value>Ευρετήριο</value></data>
@@ -785,7 +788,7 @@
   <data name="KindDocumentation" xml:space="preserve"><value>Τεκμηρίωση</value></data>
   <data name="KindMixed" xml:space="preserve"><value>Μικτό</value></data>
   <data name="Language" xml:space="preserve"><value>Γλώσσα</value></data>
-  <data name="LastDays" xml:space="preserve"><value>{0} ημέρες</value></data>
+  <data name="LastDays" xml:space="preserve"><value>{0, plural, one {# ημέρα} other {# ημέρες}}</value></data>
   <data name="LastIndex" xml:space="preserve"><value>Τελευταία ευρετηρίαση</value></data>
   <data name="LastIndexedAt" xml:space="preserve"><value>Ευρετηριάστηκε {0}</value></data>
   <data name="LastLogin" xml:space="preserve"><value>Τελευταία σύνδεση</value></data>
@@ -800,7 +803,7 @@
   <data name="LinkedProjectsHint" xml:space="preserve"><value>Οι συνδέσεις επιτρέπουν την αναζήτηση μεταξύ έργων και επιλύουν αναφορές μεταξύ εφαρμογών (π.χ. ένας πελάτης που καλεί ένα backend).</value></data>
   <data name="LinkedWorktree" xml:space="preserve"><value>συνδεδεμένο worktree</value></data>
   <data name="LoadEarlierLines" xml:space="preserve"><value>Φόρτωση προηγούμενων γραμμών</value></data>
-  <data name="LoadMoreLines" xml:space="preserve"><value>Φόρτωση περισσότερων (απομένουν {0} γραμμές)</value></data>
+  <data name="LoadMoreLines" xml:space="preserve"><value>Φόρτωση περισσότερων ({0, plural, one {απομένει # γραμμή} other {απομένουν # γραμμές}})</value></data>
   <data name="LocalMcpDataDirectory" xml:space="preserve"><value>Ο τοπικός διακομιστής διαβάζει το ευρετήριο στο {0} (μόνο για ανάγνωση, όλα τα έργα).</value></data>
   <data name="LocalMcpHint" xml:space="preserve"><value>Εκτελεί το ContextIndex ως διακομιστή MCP stdio σε αυτόν τον υπολογιστή. Δεν απαιτείται πρόσβαση στο δίκτυο ούτε κλειδί API.</value></data>
   <data name="LocalMcpTitle" xml:space="preserve"><value>Τοπικό MCP (stdio)</value></data>
@@ -870,7 +873,7 @@
   <data name="NoSearchesInPeriod" xml:space="preserve"><value>Δεν υπάρχουν αναζητήσεις σε αυτήν την περίοδο.</value></data>
   <data name="NoSections" xml:space="preserve"><value>Δεν βρέθηκαν αριθμημένες ενότητες.</value></data>
   <data name="NoUnsavedChanges" xml:space="preserve"><value>Όλες οι αλλαγές έχουν αποθηκευτεί.</value></data>
-  <data name="NodesCount" xml:space="preserve"><value>{0} οντότητες</value></data>
+  <data name="NodesCount" xml:space="preserve"><value>{0, plural, one {# οντότητα} other {# οντότητες}}</value></data>
   <data name="NotAGitRepository" xml:space="preserve"><value>Δεν είναι αποθετήριο Git (σύστημα αρχείων).</value></data>
   <data name="NotAvailable" xml:space="preserve"><value>Μη διαθέσιμο</value></data>
   <data name="NotInstalled" xml:space="preserve"><value>Δεν έχει εγκατασταθεί</value></data>
@@ -887,7 +890,7 @@
   <data name="OpenTableView" xml:space="preserve"><value>Προβολή πίνακα</value></data>
   <data name="OperatingSystem" xml:space="preserve"><value>Λειτουργικό σύστημα</value></data>
   <data name="Origin" xml:space="preserve"><value>Προέλευση</value></data>
-  <data name="OtherMatchesInDocument" xml:space="preserve"><value>+{0} ακόμη αντιστοιχίες σε αυτό το έγγραφο</value></data>
+  <data name="OtherMatchesInDocument" xml:space="preserve"><value>+{0, plural, one {# ακόμη αντιστοιχία} other {# ακόμη αντιστοιχίες}} σε αυτό το έγγραφο</value></data>
   <data name="OutgoingHint" xml:space="preserve"><value>Οντότητες από τις οποίες εξαρτάται ή στις οποίες παραπέμπει αυτή.</value></data>
   <data name="OutgoingRelationships" xml:space="preserve"><value>Εξερχόμενες</value></data>
   <data name="Outline" xml:space="preserve"><value>Διάρθρωση</value></data>
@@ -896,7 +899,7 @@
   <data name="PageSize" xml:space="preserve"><value>Ανά σελίδα</value></data>
   <data name="ParentResolvedAcrossDocuments" xml:space="preserve"><value>Το γονικό κεφάλαιο βρέθηκε σε άλλο έγγραφο.</value></data>
   <data name="PassagePrefix" xml:space="preserve"><value>Πρόθεμα αποσπάσματος</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>Ο κωδικός πρόσβασής σας άλλαξε.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Ο κωδικός πρόσβασής σας άλλαξε. Οι συνεδρίες σας λήγουν μέσα σε ένα λεπτό, και αυτή: συνδεθείτε ξανά με τον νέο κωδικό.</value></data>
   <data name="PasswordResetDone" xml:space="preserve"><value>Ο κωδικός πρόσβασης του {0} επαναφέρθηκε.</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>Τουλάχιστον 12 χαρακτήρες, με τουλάχιστον 4 διαφορετικούς χαρακτήρες.</value></data>
   <data name="PathCertainty" xml:space="preserve"><value>Βεβαιότητα διαδρομής</value></data>
@@ -943,12 +946,12 @@
   <data name="ProjectIdImmutable" xml:space="preserve"><value>Το id δεν μπορεί να αλλάξει.</value></data>
   <data name="ProjectNotFound" xml:space="preserve"><value>Το έργο "{0}" δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</value></data>
   <data name="ProjectPermissions" xml:space="preserve"><value>Δικαιώματα έργων</value></data>
-  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Παραχωρήστε πρόσβαση ανάγνωσης ή διαχείρισης ανά έργο (ή * για όλα τα έργα) σε χρήστες, ρόλους ή ομάδες του παρόχου ταυτότητας. Οι παραχωρήσεις διαχείρισης ισχύουν για συντηρητές και ομάδες.</value></data>
+  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Παραχωρήστε πρόσβαση ανάγνωσης ή διαχείρισης ανά έργο (ή * για όλα τα έργα) σε χρήστες, ρόλους ή ομάδες του παρόχου ταυτότητας. Ο ρόλος ενός χρήστη θέτει το ανώτατο όριο κάθε παραχώρησης: η διαχείριση ισχύει μόνο για συντηρητές και για αναγνώστες ισχύει ως ανάγνωση, και μέσω ομάδων.</value></data>
   <data name="ProjectReadOnly" xml:space="preserve"><value>Μπορείτε να διαβάσετε αυτό το έργο, αλλά όχι να αλλάξετε τη διαμόρφωσή του.</value></data>
   <data name="ProjectSaved" xml:space="preserve"><value>Το έργο αποθηκεύτηκε.</value></data>
   <data name="ProjectStatus" xml:space="preserve"><value>Κατάσταση έργου</value></data>
   <data name="ProjectsList" xml:space="preserve"><value>Έργα: {0}</value></data>
-  <data name="ProjectsSearched" xml:space="preserve"><value>Αναζήτηση σε {0} έργα</value></data>
+  <data name="ProjectsSearched" xml:space="preserve"><value>Αναζήτηση σε {0, plural, one {# έργο} other {# έργα}}</value></data>
   <data name="ProjectsSubtitle" xml:space="preserve"><value>Εφαρμογές και περιοχές γνώσης με τους φακέλους πηγών τους, μόνο για ανάγνωση.</value></data>
   <data name="Provider" xml:space="preserve"><value>Πάροχος</value></data>
   <data name="PublicBaseUrl" xml:space="preserve"><value>Δημόσιο βασικό URL</value></data>
@@ -996,7 +999,7 @@
   <data name="RestoreDefaults" xml:space="preserve"><value>Επαναφορά προεπιλογών</value></data>
   <data name="RestoreDefaultsConfirm" xml:space="preserve"><value>Φόρτωση των προεπιλεγμένων τιμών στη φόρμα; Τίποτα δεν αποθηκεύεται μέχρι να κάνετε κλικ στην Αποθήκευση.</value></data>
   <data name="Result" xml:space="preserve"><value>Αποτέλεσμα</value></data>
-  <data name="ResultsSummary" xml:space="preserve"><value>{0} αποτελέσματα για "{1}"</value></data>
+  <data name="ResultsSummary" xml:space="preserve"><value>{0, plural, one {# αποτέλεσμα} other {# αποτελέσματα}} για "{1}"</value></data>
   <data name="ReviewedPluginHash" xml:space="preserve"><value>&lt;SHA-256 του ελεγμένου συγκροτήματος προσθέτου&gt;</value></data>
   <data name="Revision" xml:space="preserve"><value>Αναθεώρηση</value></data>
   <data name="RevisionHint" xml:space="preserve"><value>Μέρος της ταυτότητας του διανυσματικού χώρου</value></data>
@@ -1011,7 +1014,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>Συντηρητής</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Διαχειρίζεται έργα με παραχώρηση διαχείρισης· διαβάζει τα έργα που του έχουν παραχωρηθεί.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Αναγνώστης</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>Διαβάζει τα έργα που έχουν παραχωρηθεί· διαχειρίζεται ένα έργο μόνο μέσω παραχώρησης διαχείρισης σε μία από τις ομάδες του στον πάροχο ταυτότητας.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>Διαβάζει τα έργα που του έχουν παραχωρηθεί και δεν διαχειρίζεται κανένα: ο ρόλος θέτει το ανώτατο όριο κάθε παραχώρησης, και των παραχωρήσεων διαχείρισης στις ομάδες του στον πάροχο ταυτότητας.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Ζητήθηκε ακύρωση.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} προστέθηκαν · {1} άλλαξαν · {2} διαγράφηκαν · {3} μετονομάστηκαν · {4} αμετάβλητα · {5} παραλείφθηκαν</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Εκτέλεση {0}</value></data>
@@ -1038,7 +1041,7 @@
   <data name="SearchesPerDay" xml:space="preserve"><value>Αναζητήσεις ανά ημέρα</value></data>
   <data name="SecretStored" xml:space="preserve"><value>Έχω αποθηκεύσει το κλειδί</value></data>
   <data name="Sections" xml:space="preserve"><value>Ενότητες</value></data>
-  <data name="SectionsShown" xml:space="preserve"><value>{0} από {1} ενότητες</value></data>
+  <data name="SectionsShown" xml:space="preserve"><value>{0} από {1, plural, one {# ενότητα} other {# ενότητες}}</value></data>
   <data name="SelectRunHint" xml:space="preserve"><value>Επιλέξτε μια εκτέλεση παραπάνω για να εμφανιστούν μόνο τα διαγνωστικά της.</value></data>
   <data name="SemanticSearchDisabled" xml:space="preserve"><value>Η σημασιολογική αναζήτηση είναι απενεργοποιημένη</value></data>
   <data name="SettingsApplyHint" xml:space="preserve"><value>Οι αλλαγές ισχύουν για την επόμενη εκτέλεση ευρετηρίασης και για νέες αναζητήσεις.</value></data>
@@ -1081,7 +1084,7 @@
   <data name="Triggers" xml:space="preserve"><value>Εναύσματα</value></data>
   <data name="Type" xml:space="preserve"><value>Τύπος</value></data>
   <data name="Uncommitted" xml:space="preserve"><value>χωρίς commit</value></data>
-  <data name="UncommittedFiles" xml:space="preserve"><value>{0} αρχεία χωρίς commit</value></data>
+  <data name="UncommittedFiles" xml:space="preserve"><value>{0, plural, one {# αρχείο χωρίς commit} other {# αρχεία χωρίς commit}}</value></data>
   <data name="UnexpectedError" xml:space="preserve"><value>Παρουσιάστηκε μη αναμενόμενο σφάλμα.</value></data>
   <data name="Unhealthy" xml:space="preserve"><value>Μη υγιές</value></data>
   <data name="UnresolvedCount" xml:space="preserve"><value>{0} ανεπίλυτες</value></data>
@@ -1196,7 +1199,7 @@
   <data name="UnhandledError" xml:space="preserve"><value>Παρουσιάστηκε σφάλμα που δεν αντιμετωπίστηκε.</value></data>
   <data name="Reload" xml:space="preserve"><value>Επαναφόρτωση</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Απόρριψη</value></data>
-  <data name="FileErrorsCount" xml:space="preserve"><value>{0} σφάλματα αρχείων</value></data>
+  <data name="FileErrorsCount" xml:space="preserve"><value>{0, plural, one {# σφάλμα αρχείου} other {# σφάλματα αρχείων}}</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Η σελίδα δεν βρέθηκε.</value></data>
   <data name="BackToDashboard" xml:space="preserve"><value>Επιστροφή στον πίνακα ελέγχου</value></data>
   <data name="RequestId" xml:space="preserve"><value>Id αιτήματος</value></data>
@@ -1209,7 +1212,7 @@
   <data name="PluginEnableHowTo" xml:space="preserve"><value>Η φόρτωση προσθέτων είναι απόφαση ανάπτυξης και δεν μπορεί να ενεργοποιηθεί εδώ: ορίστε το ContextIndex:Plugins:Enabled σε true στο appsettings.json ή στο περιβάλλον και επανεκκινήστε το ContextIndex. Στη συνέχεια, τα πρόσθετα μπορούν να εγκριθούν σε αυτήν τη σελίδα.</value></data>
   <data name="PluginEnvironmentVariable" xml:space="preserve"><value>Μεταβλητή περιβάλλοντος</value></data>
   <data name="PluginsDirectoryLabel" xml:space="preserve"><value>Κατάλογος προσθέτων</value></data>
-  <data name="PluginConfigurationApprovals" xml:space="preserve"><value>{0} hash εγκεκριμένα από τη διαμόρφωση</value></data>
+  <data name="PluginConfigurationApprovals" xml:space="preserve"><value>{0, plural, one {# hash εγκεκριμένο από τη διαμόρφωση} other {# hash εγκεκριμένα από τη διαμόρφωση}}</value></data>
   <data name="PluginPermissionsWarning" xml:space="preserve"><value>Τα πρόσθετα εκτελούνται μέσα στο ContextIndex με τα δικαιώματά του: μπορούν να διαβάσουν κάθε αρχείο και μυστικό που μπορεί να διαβάσει το ContextIndex και έχουν πρόσβαση στο δίκτυο και στη βάση δεδομένων. Εγκρίνετε μόνο πρόσθετα των οποίων τον πηγαίο κώδικα και τη μεταγλώττιση έχετε ελέγξει και εμπιστεύεστε.</value></data>
   <data name="PluginApprovalSteps" xml:space="preserve"><value>Αντιγράψτε τον φάκελο του προσθέτου στον κατάλογο προσθέτων, ελέγξτε τον και επιλέξτε «Έγκριση». Η έγκριση δεσμεύεται στο SHA-256 του συγκροτήματος και κάθε αρχείου εξάρτησης. Τα πρόσθετα αναλυτών ενεργοποιούνται αμέσως· τα πρόσθετα με συνδέσμους πηγών ή παρόχους ενσωματώσεων μετά από επανεκκίνηση. Αν αλλάξει ένα αρχείο, το πρόσθετο δεν φορτώνεται μέχρι να εγκριθεί ξανά.</value></data>
   <data name="PluginReindexGuidance" xml:space="preserve"><value>Οι αναλυτές βλέπουν μόνο τα αρχεία που περιλαμβάνει ένας φάκελος: προσθέστε τις επεκτάσεις αρχείων του προσθέτου (για παράδειγμα .proto) στους φακέλους. Τα υπάρχοντα αρχεία αναλύονται ξανά στην επόμενη εκτέλεση ευρετηρίασης (οι σταδιακές εκτελέσεις εντοπίζουν τους αναλυτές που άλλαξαν), οπότε ευρετηριάστε ξανά τα έργα μετά την έγκριση ή την ανάκληση ενός προσθέτου.</value></data>
@@ -1235,7 +1238,7 @@
   <data name="PluginApproveAndActivate" xml:space="preserve"><value>Έγκριση και ενεργοποίηση</value></data>
   <data name="PluginRevokeConfirm" xml:space="preserve"><value>Ανάκληση της έγκρισης του {0}; Τα πρόσθετα αναλυτών απενεργοποιούνται αμέσως, τα πρόσθετα με συνδέσμους ή παρόχους ενσωματώσεων μετά από επανεκκίνηση.</value></data>
   <data name="PluginRescanned" xml:space="preserve"><value>Ο κατάλογος προσθέτων σαρώθηκε ξανά.</value></data>
-  <data name="PluginReindexQueued" xml:space="preserve"><value>Η ευρετηρίαση τέθηκε σε αναμονή για {0} έργα.</value></data>
+  <data name="PluginReindexQueued" xml:space="preserve"><value>Η ευρετηρίαση τέθηκε σε αναμονή για {0, plural, one {# έργο} other {# έργα}}.</value></data>
   <data name="PluginState_blocked-by-configuration" xml:space="preserve"><value>Αποκλείστηκε από τη διαμόρφωση</value></data>
   <data name="PluginState_changed" xml:space="preserve"><value>Άλλαξε μετά την έγκριση – εγκρίνετε ξανά</value></data>
   <data name="PluginState_approved" xml:space="preserve"><value>Εγκεκριμένο</value></data>
@@ -1266,7 +1269,7 @@
   <data name="SourcePolicyDeniedHint" xml:space="preserve"><value>ο κατάλογος δεδομένων, οι γονικοί φάκελοι και οι υποφάκελοί του</value></data>
   <data name="SourcePolicyRemoteHosts" xml:space="preserve"><value>Επιτρεπόμενοι απομακρυσμένοι hosts</value></data>
   <data name="SourcePolicyAnyHost" xml:space="preserve"><value>οποιοσδήποτε host</value></data>
-  <data name="SourcePolicyViolationsTitle" xml:space="preserve"><value>{0} καταχωρισμένοι φάκελοι παραβιάζουν την πολιτική πηγών και δεν ευρετηριάζονται</value></data>
+  <data name="SourcePolicyViolationsTitle" xml:space="preserve"><value>{0, plural, one {# καταχωρισμένος φάκελος παραβιάζει την πολιτική πηγών και δεν ευρετηριάζεται} other {# καταχωρισμένοι φάκελοι παραβιάζουν την πολιτική πηγών και δεν ευρετηριάζονται}}</value></data>
   <data name="SourcePolicyViolationsHint" xml:space="preserve"><value>Αυτοί οι φάκελοι καταχωρίστηκαν πριν τεθεί σε ισχύ η τρέχουσα πολιτική (για παράδειγμα πριν από την αναβάθμιση στην 1.0) ή η διαμόρφωση άλλαξε. Κάθε εκτέλεση ευρετηρίασης τους παραλείπει και αναφέρει σφάλμα. Προσθέστε τις παρακάτω ρίζες στη διαμόρφωση και επανεκκινήστε τον διακομιστή ή μετακινήστε ή αφαιρέστε τους φακέλους.</value></data>
   <data name="SourcePolicyReason" xml:space="preserve"><value>Αιτία και διόρθωση</value></data>
   <data name="SourcePolicyLastReported" xml:space="preserve"><value>Τελευταία αναφορά από την ευρετηρίαση</value></data>
@@ -1437,16 +1440,16 @@
   <data name="AcknowledgeNamed" xml:space="preserve"><value>Επιβεβαίωση: {0}</value></data>
   <data name="AcknowledgedBy" xml:space="preserve"><value>Επιβεβαιώθηκε από τον χρήστη {0} · {1}</value></data>
   <data name="NotificationAcknowledged" xml:space="preserve"><value>Η ειδοποίηση επιβεβαιώθηκε.</value></data>
-  <data name="NotificationsOpenSummary" xml:space="preserve"><value>{0} ανοιχτές · {1} κρίσιμες · {2} προειδοποιήσεις</value></data>
+  <data name="NotificationsOpenSummary" xml:space="preserve"><value>{0, plural, one {# ανοιχτή} other {# ανοιχτές}} · {1, plural, one {# κρίσιμη} other {# κρίσιμες}} · {2, plural, one {# προειδοποίηση} other {# προειδοποιήσεις}}</value></data>
   <data name="NotificationsWithCount" xml:space="preserve"><value>Ειδοποιήσεις ({0} μη επιβεβαιωμένες)</value></data>
   <data name="NotificationsLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των ειδοποιήσεων.</value></data>
   <data name="NoNotifications" xml:space="preserve"><value>Δεν υπάρχουν ειδοποιήσεις</value></data>
   <data name="NoNotificationsHint" xml:space="preserve"><value>Οι ειδοποιήσεις υγείας (αποτυχημένη ευρετηρίαση, παρωχημένα ευρετήρια, πόροι, σφάλματα API) εμφανίζονται εδώ.</value></data>
   <data name="ShowResolved" xml:space="preserve"><value>Εμφάνιση επιλυμένων</value></data>
   <data name="SystemAlert" xml:space="preserve"><value>Σύστημα</value></data>
-  <data name="OccurrencesCount" xml:space="preserve"><value>{0} εμφανίσεις</value></data>
+  <data name="OccurrencesCount" xml:space="preserve"><value>{0, plural, one {# εμφάνιση} other {# εμφανίσεις}}</value></data>
   <data name="NotificationTransient" xml:space="preserve"><value>δεν αποθηκεύτηκε (η βάση δεδομένων δεν είναι προσβάσιμη)</value></data>
-  <data name="NewAlertsAnnouncement" xml:space="preserve"><value>{0} νέες ειδοποιήσεις: {1}</value></data>
+  <data name="NewAlertsAnnouncement" xml:space="preserve"><value>{0, plural, one {# νέα ειδοποίηση} other {# νέες ειδοποιήσεις}}: {1}</value></data>
   <data name="NotifyIndexingFailed" xml:space="preserve"><value>Η ευρετηρίαση του {0} απέτυχε</value></data>
   <data name="NotifyIndexingFileErrors" xml:space="preserve"><value>Η ευρετηρίαση αρχείων του {0} απέτυχε</value></data>
   <data name="NotifyIndexStale" xml:space="preserve"><value>Το ευρετήριο του {0} είναι παρωχημένο</value></data>
@@ -1469,7 +1472,7 @@
   <data name="HostCpu" xml:space="preserve"><value>CPU κεντρικού υπολογιστή</value></data>
   <data name="ProcessCpu" xml:space="preserve"><value>CPU του ContextIndex</value></data>
   <data name="ProcessCpuHint" xml:space="preserve"><value>Ποσοστό όλων των λογικών επεξεργαστών</value></data>
-  <data name="CoresSummary" xml:space="preserve"><value>{0} φυσικοί · {1} λογικοί πυρήνες</value></data>
+  <data name="CoresSummary" xml:space="preserve"><value>{0, plural, one {# φυσικός} other {# φυσικοί}} · {1, plural, one {# λογικός πυρήνας} other {# λογικοί πυρήνες}}</value></data>
   <data name="HostMemory" xml:space="preserve"><value>Μνήμη κεντρικού υπολογιστή</value></data>
   <data name="HostMemoryUsed" xml:space="preserve"><value>Χρησιμοποιούμενη μνήμη κεντρικού υπολογιστή</value></data>
   <data name="ProcessMemory" xml:space="preserve"><value>Μνήμη του ContextIndex</value></data>
@@ -1519,14 +1522,14 @@
   <data name="ContainerLimits" xml:space="preserve"><value>Όρια κοντέινερ</value></data>
   <data name="CgroupVersion" xml:space="preserve"><value>Έκδοση cgroup</value></data>
   <data name="CpuLimit" xml:space="preserve"><value>Όριο CPU</value></data>
-  <data name="CoresCount" xml:space="preserve"><value>{0} πυρήνες</value></data>
+  <data name="CoresCount" xml:space="preserve"><value>{0, plural, one {# πυρήνας} other {# πυρήνες}}</value></data>
   <data name="MemoryLimit" xml:space="preserve"><value>Όριο μνήμης</value></data>
   <data name="ProcessAndWorkers" xml:space="preserve"><value>Διεργασία και workers</value></data>
   <data name="StartedAt" xml:space="preserve"><value>ξεκίνησε {0}</value></data>
   <data name="ProcessId" xml:space="preserve"><value>Id διεργασίας</value></data>
   <data name="Threads" xml:space="preserve"><value>Νήματα</value></data>
   <data name="ThreadPool" xml:space="preserve"><value>Δεξαμενή νημάτων</value></data>
-  <data name="ThreadPoolSummary" xml:space="preserve"><value>{0} νήματα · {1} στοιχεία εργασίας σε αναμονή</value></data>
+  <data name="ThreadPoolSummary" xml:space="preserve"><value>{0, plural, one {# νήμα} other {# νήματα}} · {1, plural, one {# στοιχείο εργασίας σε αναμονή} other {# στοιχεία εργασίας σε αναμονή}}</value></data>
   <data name="GarbageCollections" xml:space="preserve"><value>Συλλογές απορριμμάτων</value></data>
   <data name="GcCollections" xml:space="preserve"><value>γενιά 0: {0} · γενιά 2: {1}</value></data>
   <data name="HighCpuTitle" xml:space="preserve"><value>Υψηλή χρήση CPU</value></data>
@@ -1541,12 +1544,12 @@
   <data name="OperationsLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση του πίνακα ελέγχου λειτουργιών.</value></data>
   <data name="DashboardMeta" xml:space="preserve"><value>Έκδοση {0} · λειτουργία {1} · σε λειτουργία {2} · ενημερώθηκε {3}</value></data>
   <data name="ProjectsHealthHint" xml:space="preserve"><value>{0} ευρετηριασμένα · {1} παρωχημένα · {2} με αποτυχίες</value></data>
-  <data name="KnowledgeHint" xml:space="preserve"><value>{0} οντότητες · {1} σχέσεις</value></data>
+  <data name="KnowledgeHint" xml:space="preserve"><value>{0, plural, one {# οντότητα} other {# οντότητες}} · {1, plural, one {# σχέση} other {# σχέσεις}}</value></data>
   <data name="IndexHealth" xml:space="preserve"><value>Υγεία ευρετηρίου (24 ώρες)</value></data>
   <data name="FailedRunsShort" xml:space="preserve"><value>{0} απέτυχαν</value></data>
-  <data name="IndexHealthHint" xml:space="preserve"><value>{0} εκτελέσεις · {1} σφάλματα αρχείων · {2} ενσωματώσεις σε εκκρεμότητα</value></data>
+  <data name="IndexHealthHint" xml:space="preserve"><value>{0, plural, one {# εκτέλεση} other {# εκτελέσεις}} · {1, plural, one {# σφάλμα αρχείου} other {# σφάλματα αρχείων}} · {2, plural, one {# ενσωμάτωση σε εκκρεμότητα} other {# ενσωματώσεις σε εκκρεμότητα}}</value></data>
   <data name="McpActivity" xml:space="preserve"><value>Κλήσεις MCP (1 ώρα)</value></data>
-  <data name="McpActivityHint" xml:space="preserve"><value>{0} σε 24 ώρες · {1} πελάτες HTTP · {2} ενεργές συνεδρίες stdio</value></data>
+  <data name="McpActivityHint" xml:space="preserve"><value>{0} σε 24 ώρες · {1, plural, one {# πελάτης HTTP} other {# πελάτες HTTP}} · {2, plural, one {# ενεργή συνεδρία stdio} other {# ενεργές συνεδρίες stdio}}</value></data>
   <data name="ApiActivity" xml:space="preserve"><value>Αιτήματα API (1 ώρα)</value></data>
   <data name="ApiActivityHint" xml:space="preserve"><value>{0} σε 24 ώρες · ποσοστό σφαλμάτων {1}</value></data>
   <data name="CpuRam" xml:space="preserve"><value>CPU · RAM</value></data>
@@ -1564,7 +1567,7 @@
   <data name="ModelsSize" xml:space="preserve"><value>Μοντέλα</value></data>
   <data name="DataVolumeFree" xml:space="preserve"><value>Ελεύθερος χώρος στον τόμο δεδομένων</value></data>
   <data name="ContentSize" xml:space="preserve"><value>Μέγεθος περιεχομένου</value></data>
-  <data name="ChunksEmbeddedOf" xml:space="preserve"><value>{0} από {1} τμήματα με ενσωμάτωση</value></data>
+  <data name="ChunksEmbeddedOf" xml:space="preserve"><value>{0} από {1, plural, one {# τμήμα} other {# τμήματα}} με ενσωμάτωση</value></data>
   <data name="ResourceStatusDetail" xml:space="preserve"><value>Πόροι: {0}</value></data>
   <data name="ResourceStatusOk" xml:space="preserve"><value>εντός ορίων</value></data>
   <data name="ResourceStatusWarning" xml:space="preserve"><value>υπέρβαση ορίου</value></data>
@@ -1577,7 +1580,7 @@
   <data name="OpenAlerts" xml:space="preserve"><value>Ανοιχτές ειδοποιήσεις</value></data>
   <data name="NoneOpen" xml:space="preserve"><value>Καμία ανοιχτή</value></data>
   <data name="OpenAlertsCount" xml:space="preserve"><value>{0} ανοιχτές</value></data>
-  <data name="AlertsBySeverity" xml:space="preserve"><value>{0} κρίσιμες · {1} προειδοποιήσεις</value></data>
+  <data name="AlertsBySeverity" xml:space="preserve"><value>{0, plural, one {# κρίσιμη} other {# κρίσιμες}} · {1, plural, one {# προειδοποίηση} other {# προειδοποιήσεις}}</value></data>
   <data name="RunFilters" xml:space="preserve"><value>Φίλτρα εκτελέσεων</value></data>
   <data name="AllStatuses" xml:space="preserve"><value>Όλες οι καταστάσεις</value></data>
   <data name="AllTriggers" xml:space="preserve"><value>Όλα τα εναύσματα</value></data>
@@ -1588,7 +1591,7 @@
   <data name="ToDate" xml:space="preserve"><value>Έως</value></data>
   <data name="FileContains" xml:space="preserve"><value>Η διαδρομή αρχείου περιέχει</value></data>
   <data name="FileContainsPlaceholder" xml:space="preserve"><value>π.χ. orders.sql</value></data>
-  <data name="RunsShownOfTotal" xml:space="preserve"><value>Εμφανίζονται {0} από {1} αντίστοιχες εκτελέσεις (οι νεότερες πρώτα).</value></data>
+  <data name="RunsShownOfTotal" xml:space="preserve"><value>{0, plural, one {Εμφανίζεται #} other {Εμφανίζονται #}} από {1, plural, one {# αντίστοιχη εκτέλεση} other {# αντίστοιχες εκτελέσεις}} (οι νεότερες πρώτα).</value></data>
   <data name="RunLog" xml:space="preserve"><value>Αρχείο καταγραφής</value></data>
   <data name="OpenRunLogOf" xml:space="preserve"><value>Άνοιγμα αρχείου καταγραφής εκτέλεσης του {0} ({1})</value></data>
   <data name="IndexingRun" xml:space="preserve"><value>Εκτέλεση ευρετηρίασης</value></data>
@@ -1602,12 +1605,12 @@
   <data name="RetryFailedFiles" xml:space="preserve"><value>Επανάληψη αποτυχημένων αρχείων</value></data>
   <data name="RetryFailedConfirm" xml:space="preserve"><value>Να τεθεί σε αναμονή μια σταδιακή εκτέλεση για αυτό το έργο; Τα αρχεία που δεν ήταν δυνατό να διαβαστούν ή να αποθηκευτούν ({0} απέτυχαν σε αυτήν την εκτέλεση) επαναλαμβάνονται· τα αρχεία με σφάλματα αναλυτή αναλύονται ξανά μόνο όταν αλλάξουν ή με πλήρη αναδημιουργία.</value></data>
   <data name="RetryQueuedTitle" xml:space="preserve"><value>Η επανάληψη τέθηκε σε αναμονή</value></data>
-  <data name="RetryQueuedText" xml:space="preserve"><value>Επαναλαμβάνονται {0} αρχεία που δεν ήταν δυνατό να διαβαστούν ή να αποθηκευτούν· {1} αρχεία είχαν σφάλματα αναλυτή.</value></data>
+  <data name="RetryQueuedText" xml:space="preserve"><value>{0, plural, one {Επαναλαμβάνεται # αρχείο που δεν ήταν δυνατό να διαβαστεί ή να αποθηκευτεί} other {Επαναλαμβάνονται # αρχεία που δεν ήταν δυνατό να διαβαστούν ή να αποθηκευτούν}}· {1, plural, one {# αρχείο είχε σφάλματα αναλυτή} other {# αρχεία είχαν σφάλματα αναλυτή}}.</value></data>
   <data name="RetryAnalyzerErrorsHint" xml:space="preserve"><value>Τα αρχεία με σφάλματα αναλυτή αποθηκεύτηκαν και αναλύονται ξανά όταν αλλάξουν ή με πλήρη αναδημιουργία.</value></data>
   <data name="OpenQueuedRun" xml:space="preserve"><value>Άνοιγμα της εκτέλεσης σε αναμονή</value></data>
   <data name="RunError" xml:space="preserve"><value>Σφάλμα εκτέλεσης</value></data>
   <data name="QueueWait" xml:space="preserve"><value>Αναμονή στην ουρά {0}</value></data>
-  <data name="FailedFilesDistinct" xml:space="preserve"><value>{0} διακριτά αρχεία με σφάλματα</value></data>
+  <data name="FailedFilesDistinct" xml:space="preserve"><value>{0, plural, one {# διακριτό αρχείο με σφάλματα} other {# διακριτά αρχεία με σφάλματα}}</value></data>
   <data name="Throughput" xml:space="preserve"><value>Ρυθμαπόδοση</value></data>
   <data name="FilesPerSecondValue" xml:space="preserve"><value>{0} αρχεία/s</value></data>
   <data name="EmbeddingsPerSecondValue" xml:space="preserve"><value>{0} ενσωματώσεις/s</value></data>
@@ -1640,7 +1643,7 @@
   <data name="NewestFirst" xml:space="preserve"><value>Τα νεότερα πρώτα</value></data>
   <data name="LogPathsRedacted" xml:space="preserve"><value>Οι διαδρομές του διακομιστή είναι κρυφές επειδή δεν μπορείτε να διαχειριστείτε αυτό το έργο.</value></data>
   <data name="NoLogEntries" xml:space="preserve"><value>Καμία καταχώριση αρχείου καταγραφής δεν ταιριάζει με τα φίλτρα.</value></data>
-  <data name="LogEntriesTotal" xml:space="preserve"><value>{0} καταχωρίσεις</value></data>
+  <data name="LogEntriesTotal" xml:space="preserve"><value>{0, plural, one {# καταχώριση} other {# καταχωρίσεις}}</value></data>
   <data name="LogPages" xml:space="preserve"><value>Σελίδες αρχείου καταγραφής</value></data>
   <data name="LogLevel_Debug" xml:space="preserve"><value>Αποσφαλμάτωση</value></data>
   <data name="LogLevel_Information" xml:space="preserve"><value>Πληροφορίες</value></data>
@@ -1654,9 +1657,9 @@
   <data name="IndexStaleText" xml:space="preserve"><value>Η τελευταία επιτυχής εκτέλεση ευρετηρίασης ήταν {0}.</value></data>
   <data name="FilesRegisteredHint" xml:space="preserve"><value>{0} βρέθηκαν στην τελευταία σάρωση · {1} δεν υποστηρίζονται · {2} απέτυχαν</value></data>
   <data name="DocsCodeFiles" xml:space="preserve"><value>Αρχεία τεκμηρίωσης / κώδικα</value></data>
-  <data name="OtherFilesCount" xml:space="preserve"><value>{0} άλλα αρχεία</value></data>
-  <data name="ChunksSectionsHint" xml:space="preserve"><value>{0} τμήματα · {1} ενότητες</value></data>
-  <data name="RelationsUnresolvedHint" xml:space="preserve"><value>{0} σχέσεις · {1} ανεπίλυτες</value></data>
+  <data name="OtherFilesCount" xml:space="preserve"><value>{0, plural, one {# άλλο αρχείο} other {# άλλα αρχεία}}</value></data>
+  <data name="ChunksSectionsHint" xml:space="preserve"><value>{0, plural, one {# τμήμα} other {# τμήματα}} · {1, plural, one {# ενότητα} other {# ενότητες}}</value></data>
+  <data name="RelationsUnresolvedHint" xml:space="preserve"><value>{0, plural, one {# σχέση} other {# σχέσεις}} · {1, plural, one {# ανεπίλυτη} other {# ανεπίλυτες}}</value></data>
   <data name="LastRunStatusHint" xml:space="preserve"><value>τελευταία εκτέλεση: {0} · {1} σε αναμονή</value></data>
   <data name="IndexingStatistics" xml:space="preserve"><value>Ευρετηρίαση</value></data>
   <data name="DurationsThroughput" xml:space="preserve"><value>Διάρκειες και ρυθμαπόδοση</value></data>
@@ -1677,7 +1680,7 @@
   <data name="PendingEmbeddings" xml:space="preserve"><value>Ενσωματώσεις σε εκκρεμότητα</value></data>
   <data name="ContentByKind" xml:space="preserve"><value>Περιεχόμενο ανά είδος</value></data>
   <data name="RunHistoryChart" xml:space="preserve"><value>Διάρκειες εκτελέσεων</value></data>
-  <data name="RunHistoryChartHint" xml:space="preserve"><value>Διάρκεια των τελευταίων {0} εκτελέσεων· η αναμονή στην ουρά στοιβάζεται από πάνω, οι πλήρεις αναδημιουργίες επισημαίνονται.</value></data>
+  <data name="RunHistoryChartHint" xml:space="preserve"><value>Διάρκεια {0, plural, one {της τελευταίας # εκτέλεσης} other {των τελευταίων # εκτελέσεων}}· η αναμονή στην ουρά στοιβάζεται από πάνω, οι πλήρεις αναδημιουργίες επισημαίνονται.</value></data>
   <data name="DurationSeconds" xml:space="preserve"><value>Διάρκεια (s)</value></data>
   <data name="QueueWaitSeconds" xml:space="preserve"><value>Αναμονή στην ουρά (s)</value></data>
   <data name="KnowledgeQuality" xml:space="preserve"><value>Ποιότητα γνώσης</value></data>
@@ -1685,12 +1688,12 @@
   <data name="QualityScore" xml:space="preserve"><value>Βαθμολογία ποιότητας</value></data>
   <data name="QualityScoreHint" xml:space="preserve"><value>0–100: επιλυμένες σχέσεις, τεκμηριωμένες οντότητες, ιεραρχία χωρίς προβλήματα (χονδρική ένδειξη).</value></data>
   <data name="UnresolvedRelations" xml:space="preserve"><value>Ανεπίλυτες σχέσεις</value></data>
-  <data name="AmbiguousOfTotal" xml:space="preserve"><value>{0} αμφίσημες · {1} σχέσεις συνολικά</value></data>
+  <data name="AmbiguousOfTotal" xml:space="preserve"><value>{0, plural, one {# αμφίσημη} other {# αμφίσημες}} · {1, plural, one {# σχέση συνολικά} other {# σχέσεις συνολικά}}</value></data>
   <data name="BrokenReferences" xml:space="preserve"><value>Κατεστραμμένες αναφορές εγγράφων</value></data>
-  <data name="HierarchyIssuesHint" xml:space="preserve"><value>{0} γονικά στοιχεία λείπουν · {1} αμφίσημα γονικά στοιχεία · {2} διπλοί αριθμοί</value></data>
+  <data name="HierarchyIssuesHint" xml:space="preserve"><value>{0, plural, one {# γονικό στοιχείο λείπει} other {# γονικά στοιχεία λείπουν}} · {1, plural, one {# αμφίσημο γονικό στοιχείο} other {# αμφίσημα γονικά στοιχεία}} · {2, plural, one {# διπλός αριθμός} other {# διπλοί αριθμοί}}</value></data>
   <data name="DuplicateEntityNames" xml:space="preserve"><value>Διπλότυπα ονόματα οντοτήτων</value></data>
   <data name="UndocumentedEntities" xml:space="preserve"><value>Μη τεκμηριωμένες οντότητες</value></data>
-  <data name="OfEntities" xml:space="preserve"><value>από {0} οντότητες</value></data>
+  <data name="OfEntities" xml:space="preserve"><value>από {0, plural, one {# οντότητα} other {# οντότητες}}</value></data>
   <data name="QualityNote" xml:space="preserve"><value>Μη τεκμηριωμένη σημαίνει: καμία σχέση τεκμηρίωσης (περιγράφει, αναφέρει, συνδέει με, παραπέμπει σε) δεν επιλύεται στην οντότητα. Κάθε οντότητα φέρει εκ κατασκευής παραπομπή στην πηγή.</value></data>
   <data name="TopUnresolvedTargets" xml:space="preserve"><value>Συχνότεροι ανεπίλυτοι στόχοι</value></data>
   <data name="UndocumentedByKind" xml:space="preserve"><value>Μη τεκμηριωμένες ανά είδος</value></data>
@@ -1704,7 +1707,7 @@
   <data name="PayloadSizes" xml:space="preserve"><value>Μέσο μέγεθος απόκρισης</value></data>
   <data name="PayloadTotals" xml:space="preserve"><value>αιτήματα {0} · αποκρίσεις {1} συνολικά</value></data>
   <data name="RejectedRequests" xml:space="preserve"><value>Απορρίφθηκαν (429, 401/403)</value></data>
-  <data name="RejectedSplit" xml:space="preserve"><value>{0} λόγω ορίου ρυθμού · {1} αποτυχίες πιστοποίησης/εξουσιοδότησης</value></data>
+  <data name="RejectedSplit" xml:space="preserve"><value>{0, plural, one {# λόγω ορίου ρυθμού} other {# λόγω ορίου ρυθμού}} · {1, plural, one {# αποτυχία πιστοποίησης/εξουσιοδότησης} other {# αποτυχίες πιστοποίησης/εξουσιοδότησης}}</value></data>
   <data name="TimeoutsCancellations" xml:space="preserve"><value>Λήξεις χρόνου / ακυρώσεις</value></data>
   <data name="TimeoutRateValue" xml:space="preserve"><value>Ποσοστό λήξεων χρόνου {0}</value></data>
   <data name="DistinctCallers" xml:space="preserve"><value>Διακριτοί καλούντες</value></data>
@@ -1762,7 +1765,7 @@
   <data name="ActiveHttpClients" xml:space="preserve"><value>Ενεργοί πελάτες HTTP</value></data>
   <data name="ActiveLastFiveMinutes" xml:space="preserve"><value>με κλήσεις τα τελευταία 5 λεπτά</value></data>
   <data name="McpEndpointRequests" xml:space="preserve"><value>Αιτήματα τελικού σημείου MCP</value></data>
-  <data name="EndpointRejections" xml:space="preserve"><value>{0} αποτυχίες πιστοποίησης · {1} λόγω ορίου ρυθμού</value></data>
+  <data name="EndpointRejections" xml:space="preserve"><value>{0, plural, one {# αποτυχία πιστοποίησης} other {# αποτυχίες πιστοποίησης}} · {1, plural, one {# λόγω ορίου ρυθμού} other {# λόγω ορίου ρυθμού}}</value></data>
   <data name="McpEndpointLatency" xml:space="preserve"><value>P95 τελικού σημείου MCP</value></data>
   <data name="ByTransport" xml:space="preserve"><value>Ανά μεταφορά</value></data>
   <data name="ByAuthenticatedClient" xml:space="preserve"><value>Ανά πιστοποιημένο πελάτη</value></data>
@@ -1795,7 +1798,7 @@
   <data name="HitAt10" xml:space="preserve"><value>Hit@10</value></data>
   <data name="MeanReciprocalRank" xml:space="preserve"><value>Μέση αντίστροφη κατάταξη</value></data>
   <data name="AverageLatency" xml:space="preserve"><value>Μέση καθυστέρηση</value></data>
-  <data name="EvaluatedOf" xml:space="preserve"><value>Αξιολογήθηκαν {0} από {1} ερωτήματα</value></data>
+  <data name="EvaluatedOf" xml:space="preserve"><value>{0, plural, one {Αξιολογήθηκε #} other {Αξιολογήθηκαν #}} από {1, plural, one {# ερώτημα} other {# ερωτήματα}}</value></data>
   <data name="AddReferenceQuery" xml:space="preserve"><value>Προσθήκη ερωτήματος αναφοράς</value></data>
   <data name="ExpectedPath" xml:space="preserve"><value>Αναμενόμενη διαδρομή εγγράφου</value></data>
   <data name="ReferenceQueryRequired" xml:space="preserve"><value>Εισαγάγετε το ερώτημα.</value></data>
@@ -1826,7 +1829,7 @@
   <data name="EmbeddingsPerSecond" xml:space="preserve"><value>Ενσωματώσεις/s</value></data>
   <data name="QueryLatency" xml:space="preserve"><value>Καθυστέρηση ερωτημάτων</value></data>
   <data name="AverageP95" xml:space="preserve"><value>μ.ό. {0} · P95 {1}</value></data>
-  <data name="QueriesCount" xml:space="preserve"><value>{0} ερωτήματα</value></data>
+  <data name="QueriesCount" xml:space="preserve"><value>{0, plural, one {# ερώτημα} other {# ερωτήματα}}</value></data>
   <data name="ModelFiles" xml:space="preserve"><value>Αρχεία μοντέλου</value></data>
   <data name="UsedByProjects" xml:space="preserve"><value>Έργα: {0}</value></data>
   <data name="NoProjectsUseProfile" xml:space="preserve"><value>Κανένα έργο δεν χρησιμοποιεί αυτό το προφίλ.</value></data>
@@ -1872,7 +1875,7 @@
   <data name="RunRetentionNow" xml:space="preserve"><value>Εφαρμογή διατήρησης τώρα</value></data>
   <data name="RunRetentionConfirm" xml:space="preserve"><value>Διαγραφή τώρα των δεδομένων παρακολούθησης που είναι παλαιότερα από τις περιόδους διατήρησης; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</value></data>
   <data name="RetentionDone" xml:space="preserve"><value>Η διατήρηση εφαρμόστηκε.</value></data>
-  <data name="RetentionResult" xml:space="preserve"><value>Αφαιρέθηκαν {0} διαστήματα ανά λεπτό, {1} ωριαία διαστήματα, {2} ειδοποιήσεις και {3} εκτελέσεις ευρετηρίασης· διαγράφηκαν {4} κείμενα ερωτημάτων.</value></data>
+  <data name="RetentionResult" xml:space="preserve"><value>Αφαιρέθηκαν {0, plural, one {# διάστημα ανά λεπτό} other {# διαστήματα ανά λεπτό}}, {1, plural, one {# ωριαίο διάστημα} other {# ωριαία διαστήματα}}, {2, plural, one {# ειδοποίηση} other {# ειδοποιήσεις}} και {3, plural, one {# εκτέλεση ευρετηρίασης} other {# εκτελέσεις ευρετηρίασης}}· {4, plural, one {διαγράφηκε # κείμενο ερωτήματος} other {διαγράφηκαν # κείμενα ερωτημάτων}}.</value></data>
   <data name="EvaluateAlertsNow" xml:space="preserve"><value>Αξιολόγηση ειδοποιήσεων τώρα</value></data>
   <data name="AlertsEvaluated" xml:space="preserve"><value>Οι ειδοποιήσεις αξιολογήθηκαν.</value></data>
   <data name="AlertsDisabledByConfiguration" xml:space="preserve"><value>Οι ειδοποιήσεις είναι απενεργοποιημένες από τη διαμόρφωση.</value></data>
@@ -1880,7 +1883,7 @@
   <data name="DiagnosticsPackageHint" xml:space="preserve"><value>Το πακέτο διαγνωστικών (ZIP) περιέχει εκδόσεις, παρόχους, κατάσταση υγείας, πόρους, ρυθμίσεις και πρόσφατα σφάλματα χωρίς ευαίσθητα στοιχεία – χωρίς μυστικά, tokens, συμβολοσειρές σύνδεσης, περιεχόμενα εγγράφων, κείμενα ερωτημάτων ή διαδρομές διακομιστή. Οι λήψεις καταγράφονται στο αρχείο ελέγχου.</value></data>
   <data name="Budgets" xml:space="preserve"><value>Προϋπολογισμοί χρήσης και πόρων</value></data>
   <data name="BudgetsHint" xml:space="preserve"><value>Ισχύοντα όρια (μόνο για ανάγνωση).</value></data>
-  <data name="BudgetsSummary" xml:space="preserve"><value>Λειτουργία {0} · {1} παύσεις περιορισμού ευρετηρίασης · CPU διεργασίας {2} · σύνολο εργασίας {3}</value></data>
+  <data name="BudgetsSummary" xml:space="preserve"><value>Λειτουργία {0} · {1, plural, one {# παύση περιορισμού ευρετηρίασης} other {# παύσεις περιορισμού ευρετηρίασης}} · CPU διεργασίας {2} · σύνολο εργασίας {3}</value></data>
   <data name="Budget" xml:space="preserve"><value>Προϋπολογισμός</value></data>
   <data name="ConfiguredBy" xml:space="preserve"><value>Διαμορφώθηκε από</value></data>
   <data name="BudgetCategoryIndexing" xml:space="preserve"><value>Ευρετηρίαση</value></data>
@@ -1914,7 +1917,7 @@
   <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Πρακτικά την ποιότητα του EmbeddingGemma (σημασιολογικό Recall@10 100 %, MRR@10 0,787) με την ελαστική άδεια Apache-2.0· περίπου 7× πιο αργό από την προεπιλογή.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Μόνο για επιτάχυνση GPU (DirectML): στην CPU η προεπιλογή int8 είναι ταχύτερη. Δεν περιλαμβάνεται στη σύγκριση ποιότητας.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>Το προεπιλεγμένο μοντέλο σε μισή ακρίβεια για εξαγωγή συμπερασμάτων σε GPU (DirectML στα Windows)· τα διανύσματά του σχηματίζουν δικό τους χώρο. Περίπου 252 MB.</value></data>
-  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Πολύγλωσσο μοντέλο ανάκτησης (περίπου 100 γλώσσες, μεταξύ των οποίων γερμανικά, αγγλικά, γαλλικά, ιταλικά). Κβαντισμένο για εξαγωγή συμπερασμάτων σε CPU· περίπου 118 MB.</value></data>
+  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Πολύγλωσσο μοντέλο ανάκτησης (περίπου 100 γλώσσες, μεταξύ των οποίων γερμανικά, αγγλικά, γαλλικά, ιταλικά). Κβαντισμένο για εξαγωγή συμπερασμάτων σε CPU· περίπου 135 MB.</value></data>
   <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Το πολύγλωσσο μοντέλο ενσωματώσεων της Google (πάνω από 100 γλώσσες) με προτροπές εργασιών· βάρη 4 bit. Περίπου 217 MB.</value></data>
   <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Το μοντέλο ενσωματώσεων Qwen3 της Alibaba (πάνω από 100 φυσικές γλώσσες και γλώσσες προγραμματισμού) σε πλήρη ακρίβεια (fp32). Περίπου 2,4 GB.</value></data>
   <data name="ModelDescription_bge_m3" xml:space="preserve"><value>Το πολύγλωσσο μοντέλο ανάκτησης της BAAI (πάνω από 100 γλώσσες, είσοδοι έως 8.192 tokens). Δημοσιεύεται μόνο σε πλήρη ακρίβεια: λήψη 2,3 GB.</value></data>
@@ -1935,19 +1938,19 @@
   <data name="ModelAlternatives" xml:space="preserve"><value>Εναλλακτικές: διακομιστές ενσωματώσεων όπως Ollama, LM Studio, llama.cpp ή vLLM (API συμβατό με OpenAI) μπορούν να χρησιμοποιηθούν με νέο προφίλ – χρήσιμο για διακομιστές GPU ή μοντέλα εκτός καταλόγου.</value></data>
   <data name="EmbeddingProgress" xml:space="preserve"><value>Πρόοδος ενσωματώσεων</value></data>
   <data name="EmbeddingProgressNamed" xml:space="preserve"><value>Πρόοδος ενσωματώσεων του {0}</value></data>
-  <data name="ProfileEmbedded" xml:space="preserve"><value>{0} / {1} τμήματα με ενσωμάτωση · {2} έργα</value></data>
+  <data name="ProfileEmbedded" xml:space="preserve"><value>{0} / {1, plural, one {# τμήμα με ενσωμάτωση} other {# τμήματα με ενσωμάτωση}} · {2, plural, one {# έργο} other {# έργα}}</value></data>
   <data name="ProfilePendingEstimate" xml:space="preserve"><value>{0} σε εκκρεμότητα · ≈ {1}</value></data>
   <data name="ReembedProfile" xml:space="preserve"><value>Νέες ενσωματώσεις τώρα</value></data>
   <data name="ReembedProfileNamed" xml:space="preserve"><value>Δημιουργία νέων ενσωματώσεων για τα έργα του {0} τώρα</value></data>
-  <data name="ReembedQueued" xml:space="preserve"><value>Τέθηκαν σε αναμονή {0} εκτελέσεις ευρετηρίασης.</value></data>
+  <data name="ReembedQueued" xml:space="preserve"><value>{0, plural, one {Τέθηκε σε αναμονή # εκτέλεση ευρετηρίασης.} other {Τέθηκαν σε αναμονή # εκτελέσεις ευρετηρίασης.}}</value></data>
   <data name="UseModelTitle" xml:space="preserve"><value>Χρήση του {0}</value></data>
   <data name="UseModelProfileNote" xml:space="preserve"><value>Δημιουργεί ή ενημερώνει το προφίλ ενσωματώσεων "{0}" με τις ρυθμίσεις του μοντέλου (προτροπές εργασιών, pooling, μήκος εισόδου). Τα έργα το χρησιμοποιούν όταν είναι η προεπιλογή ή όταν επιλέγεται στη σελίδα του έργου.</value></data>
   <data name="UseModelDimensions" xml:space="preserve"><value>Μέγεθος διανύσματος</value></data>
   <data name="UseModelDimensionsHint" xml:space="preserve"><value>Τα μικρότερα διανύσματα απαιτούν λιγότερο αποθηκευτικό χώρο και αναζητούνται γρηγορότερα με ελαφρώς χαμηλότερη ποιότητα· κάθε μέγεθος είναι ξεχωριστός διανυσματικός χώρος.</value></data>
   <data name="UseModelSetDefault" xml:space="preserve"><value>Ορισμός ως προεπιλογής συστήματος (όλα τα έργα χωρίς δικό τους προφίλ)</value></data>
   <data name="UseModelNoProjects" xml:space="preserve"><value>Κανένα έργο δεν χρησιμοποιεί ακόμη αυτό το προφίλ. Ορίστε το ως προεπιλογή ή επιλέξτε το στη σελίδα ενός έργου.</value></data>
-  <data name="UseModelAffected" xml:space="preserve"><value>{0} έργα θα χρησιμοποιούν αυτό το μοντέλο: {1}</value></data>
-  <data name="UseModelReembedEstimate" xml:space="preserve"><value>{0} τμήματα χρειάζονται νέα διανύσματα – εκτιμώμενος χρόνος ≈ {1} σε αυτόν τον υπολογιστή (χονδρική εκτίμηση από τις μετρημένες ταχύτητες αναφοράς).</value></data>
+  <data name="UseModelAffected" xml:space="preserve"><value>{0, plural, one {# έργο θα χρησιμοποιεί} other {# έργα θα χρησιμοποιούν}} αυτό το μοντέλο: {1}</value></data>
+  <data name="UseModelReembedEstimate" xml:space="preserve"><value>{0, plural, one {# τμήμα χρειάζεται} other {# τμήματα χρειάζονται}} νέα διανύσματα – εκτιμώμενος χρόνος ≈ {1} σε αυτόν τον υπολογιστή (χονδρική εκτίμηση από τις μετρημένες ταχύτητες αναφοράς).</value></data>
   <data name="UseModelUpToDate" xml:space="preserve"><value>Όλα τα τμήματα έχουν ήδη διανύσματα αυτού του μοντέλου.</value></data>
   <data name="UseModelVectorsKept" xml:space="preserve"><value>Η αλλαγή μοντέλου δημιουργεί νέο διανυσματικό χώρο, οπότε τα επηρεαζόμενα έργα πρέπει να λάβουν νέες ενσωματώσεις. Τα διανύσματα του προηγούμενου μοντέλου διατηρούνται μέχρι η ημερήσια συντήρηση να αφαιρέσει τα διανύσματα που δεν χρησιμοποιεί κανένα προφίλ – η επιστροφή στο προηγούμενο μοντέλο πριν από αυτό δεν απαιτεί νέες ενσωματώσεις. Μέχρι να υπάρξουν τα νέα διανύσματα, η σημασιολογική αναζήτηση σε αυτά τα έργα βρίσκει μόνο τα τμήματα με νέες ενσωματώσεις· η αναζήτηση με λέξεις-κλειδιά συνεχίζει να λειτουργεί.</value></data>
   <data name="ReembedNow" xml:space="preserve"><value>Νέες ενσωματώσεις τώρα (θέτει σε αναμονή εκτελέσεις ευρετηρίασης για τα επηρεαζόμενα έργα)</value></data>
@@ -1961,7 +1964,7 @@
   <data name="LicenseAcceptAndDownload" xml:space="preserve"><value>Αποδοχή και λήψη</value></data>
   <data name="AutoIndexAfterModelDownload" xml:space="preserve"><value>Αυτόματη ευρετηρίαση μετά από λήψη μοντέλου</value></data>
   <data name="AutoIndexAfterModelDownloadHint" xml:space="preserve"><value>Θέτει σε αναμονή εκτελέσεις ευρετηρίασης για τα έργα που χρησιμοποιούν το μοντέλο που λήφθηκε και έχουν ακόμη τμήματα χωρίς διανύσματα (όχι για έργα σε χειροκίνητη λειτουργία).</value></data>
-  <data name="ProjectProfileConsequence" xml:space="preserve"><value>Η μετάβαση στο {0} απαιτεί νέα διανύσματα για {1} τμήματα αυτού του έργου (≈ {2} σε αυτόν τον υπολογιστή). Τα παλιά διανύσματα διατηρούνται μέχρι η συντήρηση να αφαιρέσει όσα δεν χρησιμοποιούνται· μέχρι τότε, η σημασιολογική αναζήτηση σε αυτό το έργο βρίσκει μόνο τα τμήματα με νέες ενσωματώσεις.</value></data>
+  <data name="ProjectProfileConsequence" xml:space="preserve"><value>Η μετάβαση στο {0} απαιτεί νέα διανύσματα για {1, plural, one {# τμήμα} other {# τμήματα}} αυτού του έργου (≈ {2} σε αυτόν τον υπολογιστή). Τα παλιά διανύσματα διατηρούνται μέχρι η συντήρηση να αφαιρέσει όσα δεν χρησιμοποιούνται· μέχρι τότε, η σημασιολογική αναζήτηση σε αυτό το έργο βρίσκει μόνο τα τμήματα με νέες ενσωματώσεις.</value></data>
   <data name="ProjectProfileNoReembed" xml:space="preserve"><value>Όλα τα τμήματα αυτού του έργου έχουν ήδη διανύσματα του {0}· η μετάβαση δεν απαιτεί νέες ενσωματώσεις.</value></data>
   <data name="ProjectProfileAutoReembed" xml:space="preserve"><value>Η αποθήκευση θέτει σε αναμονή μια εκτέλεση ευρετηρίασης που τα υπολογίζει.</value></data>
   <data name="ProjectProfileManualReembed" xml:space="preserve"><value>Το έργο ευρετηριάζεται χειροκίνητα: ξεκινήστε μια εκτέλεση ευρετηρίασης μετά την αποθήκευση.</value></data>
@@ -2057,7 +2060,7 @@
   <data name="NotConfigured" xml:space="preserve"><value>Δεν έχει διαμορφωθεί</value></data>
   <data name="OneProfilePerConnector" xml:space="preserve"><value>Το ContextIndex διατηρεί ακριβώς μία σύνδεση ανά τύπο βάσης δεδομένων. Επεξεργαστείτε ή αντικαταστήστε την εδώ· δεν μπορεί να δημιουργηθεί δεύτερη σύνδεση PostgreSQL.</value></data>
   <data name="OtherDatabasesOfProject" xml:space="preserve"><value>Προηγούμενες βάσεις δεδομένων αυτού του έργου</value></data>
-  <data name="PartialResultsTitle" xml:space="preserve"><value>Δεν ήταν δυνατή η αναζήτηση σε {0} από {1} έργα – τα αποτελέσματα είναι ελλιπή</value></data>
+  <data name="PartialResultsTitle" xml:space="preserve"><value>Δεν ήταν δυνατή η αναζήτηση σε {0} από {1, plural, one {# έργο} other {# έργα}} – τα αποτελέσματα είναι ελλιπή</value></data>
   <data name="PasswordKeepHint" xml:space="preserve"><value>Αφήστε το κενό για να διατηρηθεί ο αποθηκευμένος κωδικός πρόσβασης. Οι αποθηκευμένοι κωδικοί πρόσβασης δεν εμφανίζονται ποτέ ξανά.</value></data>
   <data name="PasswordRequiredHint" xml:space="preserve"><value>Αποθηκεύεται κρυπτογραφημένος· δεν εμφανίζεται ποτέ ξανά.</value></data>
   <data name="PasswordStoredPlaceholder" xml:space="preserve"><value>•••••• (αποθηκευμένος)</value></data>
@@ -2095,7 +2098,7 @@
   <data name="SearchInCurrent" xml:space="preserve"><value>Τρέχον έργο ({0})</value></data>
   <data name="SearchInCurrentNone" xml:space="preserve"><value>Τρέχον έργο</value></data>
   <data name="SearchInSelected" xml:space="preserve"><value>Επιλεγμένα έργα</value></data>
-  <data name="SharedCopyKept" xml:space="preserve"><value>{0} έγγραφα αυτού του έργου βρίσκονται ακόμη στην κοινόχρηστη βάση δεδομένων (διατηρήθηκαν μετά τη μεταφορά).</value></data>
+  <data name="SharedCopyKept" xml:space="preserve"><value>{0, plural, one {# έγγραφο αυτού του έργου βρίσκεται ακόμη στην κοινόχρηστη βάση δεδομένων (διατηρήθηκε μετά τη μεταφορά).} other {# έγγραφα αυτού του έργου βρίσκονται ακόμη στην κοινόχρηστη βάση δεδομένων (διατηρήθηκαν μετά τη μεταφορά).}}</value></data>
   <data name="SharedDatabaseSizeNote" xml:space="preserve"><value>ολόκληρη η κοινόχρηστη βάση δεδομένων</value></data>
   <data name="SharedStorageDisabledHint" xml:space="preserve"><value>Η κοινόχρηστη βάση δεδομένων είναι διαθέσιμη για νέα έργα μόνο σε λειτουργία συμβατότητας (ContextIndex:Storage:AllowSharedStorage).</value></data>
   <data name="SharedStorageHint" xml:space="preserve"><value>Αυτό το έργο χρησιμοποιεί ακόμη την κοινόχρηστη βάση δεδομένων της εγκατάστασης. Μεταφέρετέ το στη δική του βάση δεδομένων με την «Αλλαγή βάσης δεδομένων».</value></data>
@@ -2387,7 +2390,7 @@
   <data name="GxIncludeStructure" xml:space="preserve"><value>Συμπερίληψη δομής</value></data>
   <data name="GxIncludeStructureHint" xml:space="preserve"><value>Ακολουθείται επίσης η σχέση περιεχομένου: πίνακας → στήλες, κλάση → μέλη.</value></data>
   <data name="GxShowGraph" xml:space="preserve"><value>Εμφάνιση γράφου</value></data>
-  <data name="GxResetExpansions" xml:space="preserve"><value>Επαναφορά {0} αναπτύξεων</value></data>
+  <data name="GxResetExpansions" xml:space="preserve"><value>Επαναφορά {0, plural, one {# ανάπτυξης} other {# αναπτύξεων}}</value></data>
   <data name="GxOutgoing" xml:space="preserve"><value>Εξερχόμενες</value></data>
   <data name="GxIncoming" xml:space="preserve"><value>Εισερχόμενες</value></data>
   <data name="GxErrorHint" xml:space="preserve"><value>Ελέγξτε το έργο, το αρχείο ή την οντότητα και δοκιμάστε ξανά.</value></data>
@@ -2396,18 +2399,18 @@
   <data name="GxLoadCancelled" xml:space="preserve"><value>Η φόρτωση του γράφου ακυρώθηκε.</value></data>
   <data name="GxTooManyExpansions" xml:space="preserve"><value>Μπορούν να αναπτυχθούν έως {0} κόμβοι. Επαναφέρετε τις αναπτύξεις ή εστιάστε σε έναν κόμβο.</value></data>
   <data name="GxFootnote" xml:space="preserve"><value>Υπολογίστηκε σε {0} ms από {1} σχέσεις.</value></data>
-  <data name="GxTruncatedNodes" xml:space="preserve"><value>Παραλείφθηκαν {0} κόμβοι λόγω του ορίου κόμβων {1}. Αναπτύξτε λιγότερους κόμβους, φιλτράρετε ή αυξήστε το όριο.</value></data>
-  <data name="GxTruncatedEdges" xml:space="preserve"><value>Παραλείφθηκαν {0} σχέσεις (όριο ακμών {1} ή κόμβοι που παραλείφθηκαν).</value></data>
+  <data name="GxTruncatedNodes" xml:space="preserve"><value>{0, plural, one {Παραλείφθηκε # κόμβος} other {Παραλείφθηκαν # κόμβοι}} λόγω του ορίου κόμβων {1}. Αναπτύξτε λιγότερους κόμβους, φιλτράρετε ή αυξήστε το όριο.</value></data>
+  <data name="GxTruncatedEdges" xml:space="preserve"><value>{0, plural, one {Παραλείφθηκε # σχέση} other {Παραλείφθηκαν # σχέσεις}} (όριο ακμών {1} ή κόμβοι που παραλείφθηκαν).</value></data>
   <data name="GxScanLimit" xml:space="preserve"><value>Συμπληρώθηκε ένα όριο σάρωσης στον διακομιστή για αυτό το μεγάλο έργο· ανοίξτε έναν φάκελο ή εστιάστε σε ένα αρχείο για να δείτε περισσότερα.</value></data>
   <data name="GxDepthLimit" xml:space="preserve"><value>Συμπληρώθηκε το όριο βάθους· ενδέχεται να υπάρχουν πιο απομακρυσμένες σχέσεις.</value></data>
-  <data name="GxUnresolved" xml:space="preserve"><value>{0} αναφορές δεν ήταν δυνατό να επιλυθούν σε ευρετηριασμένη οντότητα και δεν εμφανίζονται.</value></data>
-  <data name="GxExcludedInferred" xml:space="preserve"><value>Εξαιρούνται {0} συναγόμενες (πιθανές) σχέσεις· επιλέξτε «Συναγόμενη» ως ελάχιστη βεβαιότητα για να τις ελέγξετε.</value></data>
-  <data name="GxFiltered" xml:space="preserve"><value>{0} κόμβοι είναι κρυφοί λόγω του φίλτρου είδους.</value></data>
-  <data name="GxCycles" xml:space="preserve"><value>Εντοπίστηκαν {0} κύκλοι εξαρτήσεων (επισημαίνονται).</value></data>
+  <data name="GxUnresolved" xml:space="preserve"><value>{0, plural, one {# αναφορά δεν ήταν δυνατό να επιλυθεί σε ευρετηριασμένη οντότητα και δεν εμφανίζεται.} other {# αναφορές δεν ήταν δυνατό να επιλυθούν σε ευρετηριασμένη οντότητα και δεν εμφανίζονται.}}</value></data>
+  <data name="GxExcludedInferred" xml:space="preserve"><value>{0, plural, one {Εξαιρείται # συναγόμενη (πιθανή) σχέση· επιλέξτε «Συναγόμενη» ως ελάχιστη βεβαιότητα για να την ελέγξετε.} other {Εξαιρούνται # συναγόμενες (πιθανές) σχέσεις· επιλέξτε «Συναγόμενη» ως ελάχιστη βεβαιότητα για να τις ελέγξετε.}}</value></data>
+  <data name="GxFiltered" xml:space="preserve"><value>{0, plural, one {# κόμβος είναι κρυφός} other {# κόμβοι είναι κρυφοί}} λόγω του φίλτρου είδους.</value></data>
+  <data name="GxCycles" xml:space="preserve"><value>{0, plural, one {Εντοπίστηκε # κύκλος εξαρτήσεων (επισημαίνεται).} other {Εντοπίστηκαν # κύκλοι εξαρτήσεων (επισημαίνονται).}}</value></data>
   <data name="GxFindNode" xml:space="preserve"><value>Εύρεση κόμβου</value></data>
   <data name="GxFindPlaceholder" xml:space="preserve"><value>Όνομα, κλειδί ή διαδρομή</value></data>
   <data name="GxFind" xml:space="preserve"><value>Εύρεση</value></data>
-  <data name="GxMatches" xml:space="preserve"><value>{0} αντιστοιχίες</value></data>
+  <data name="GxMatches" xml:space="preserve"><value>{0, plural, one {# αντιστοιχία} other {# αντιστοιχίες}}</value></data>
   <data name="GxGroupBy" xml:space="preserve"><value>Ομαδοποίηση κατά</value></data>
   <data name="GxGroupStructure" xml:space="preserve"><value>Δομή (φάκελοι, λειτουργικές μονάδες)</value></data>
   <data name="GxGroupProject" xml:space="preserve"><value>Έργο</value></data>
@@ -2431,8 +2434,8 @@
   <data name="GxLegendDeclared" xml:space="preserve"><value>Διαμορφωμένη σύνδεση έργων</value></data>
   <data name="GxLegendCycle" xml:space="preserve"><value>Σε κύκλο</value></data>
   <data name="GxLegendCollapsed" xml:space="preserve"><value>Συμπτυγμένη ομάδα</value></data>
-  <data name="GxShownCounts" xml:space="preserve"><value>Εμφανίζονται {0} κόμβοι · {1} σχέσεις</value></data>
-  <data name="GxHiddenCounts" xml:space="preserve"><value>{0} κόμβοι · {1} σχέσεις κρυφές λόγω φίλτρων</value></data>
+  <data name="GxShownCounts" xml:space="preserve"><value>Εμφανίζονται {0, plural, one {# κόμβος} other {# κόμβοι}} · {1, plural, one {# σχέση} other {# σχέσεις}}</value></data>
+  <data name="GxHiddenCounts" xml:space="preserve"><value>{0, plural, one {# κόμβος} other {# κόμβοι}} · {1, plural, one {# σχέση κρυφή} other {# σχέσεις κρυφές}} λόγω φίλτρων</value></data>
   <data name="GxMermaidTitle" xml:space="preserve"><value>Εξαγωγή Mermaid</value></data>
   <data name="GxMermaidHint" xml:space="preserve"><value>Διάγραμμα ροής ακριβώς όσων εμφανίζονται (οι ομάδες γίνονται υπογράφοι). Επικολλήστε το σε Markdown ή σε επεξεργαστή Mermaid.</value></data>
   <data name="GxRelayout" xml:space="preserve"><value>Νέα διάταξη</value></data>
@@ -2443,7 +2446,7 @@
   <data name="GxEvidenceEmpty" xml:space="preserve"><value>Επιλέξτε έναν κόμβο ή μια σχέση για να δείτε τα τεκμήριά τους.</value></data>
   <data name="GxRoleCertainty" xml:space="preserve"><value>Ρόλος: {0}</value></data>
   <data name="GxProjectFailed" xml:space="preserve"><value>Η βάση δεδομένων δεν είναι διαθέσιμη</value></data>
-  <data name="GxRelationCount" xml:space="preserve"><value>{0} σχέσεις</value></data>
+  <data name="GxRelationCount" xml:space="preserve"><value>{0, plural, one {# σχέση} other {# σχέσεις}}</value></data>
   <data name="GxDeclaredLink" xml:space="preserve"><value>Διαμορφωμένη σύνδεση</value></data>
   <data name="GxInCycle" xml:space="preserve"><value>Κύκλος</value></data>
   <data name="GxAggregated" xml:space="preserve"><value>Συγκεντρωτικό</value></data>
@@ -2456,7 +2459,7 @@
   <data name="GxCertaintyExplained" xml:space="preserve"><value>Ισχυρότερο τεκμήριο: {0}. Κάθε γραμμή παρακάτω είναι ένα σημείο όπου βρέθηκε η σχέση.</value></data>
   <data name="GxDeclaredHint" xml:space="preserve"><value>Αυτή τη σύνδεση έργων τη διαμόρφωσε ένας διαχειριστής· δεν έχει τεκμήρια από τις πηγές.</value></data>
   <data name="GxNoEvidenceRows" xml:space="preserve"><value>Δεν επιστράφηκαν γραμμές τεκμηρίων για αυτήν τη σχέση.</value></data>
-  <data name="GxMoreEvidence" xml:space="preserve"><value>Δεν παρατίθενται άλλες {0} γραμμές τεκμηρίων.</value></data>
+  <data name="GxMoreEvidence" xml:space="preserve"><value>{0, plural, one {Δεν παρατίθεται άλλη # γραμμή τεκμηρίων.} other {Δεν παρατίθενται άλλες # γραμμές τεκμηρίων.}}</value></data>
   <data name="GxCollapseGroup" xml:space="preserve"><value>Σύμπτυξη ομάδας</value></data>
   <data name="GxExpandGroup" xml:space="preserve"><value>Ανάπτυξη ομάδας</value></data>
   <data name="GxLoadMembers" xml:space="preserve"><value>Φόρτωση περιεχομένων</value></data>
@@ -2513,15 +2516,15 @@
   <data name="ChatNewTitle" xml:space="preserve"><value>Νέα συνομιλία</value></data>
   <data name="ChatNoConversations" xml:space="preserve"><value>Δεν υπάρχουν ακόμη συνομιλίες. Κάντε μια ερώτηση για να ξεκινήσετε μία.</value></data>
   <data name="ChatUntitled" xml:space="preserve"><value>Συνομιλία χωρίς τίτλο</value></data>
-  <data name="ChatMessagesCount" xml:space="preserve"><value>{0} μηνύματα</value></data>
+  <data name="ChatMessagesCount" xml:space="preserve"><value>{0, plural, one {# μήνυμα} other {# μηνύματα}}</value></data>
   <data name="ChatDelete" xml:space="preserve"><value>Διαγραφή συνομιλίας</value></data>
   <data name="ChatDeleteAll" xml:space="preserve"><value>Διαγραφή όλων των συνομιλιών</value></data>
   <data name="ChatDeleteTitle" xml:space="preserve"><value>Διαγραφή αυτής της συνομιλίας;</value></data>
   <data name="ChatDeleteMessage" xml:space="preserve"><value>Η συνομιλία '{0}' και όλα τα μηνύματα, τα τεκμήρια και οι παραπομπές της διαγράφονται οριστικά.</value></data>
   <data name="ChatDeleteAllTitle" xml:space="preserve"><value>Διαγραφή όλων των συνομιλιών;</value></data>
-  <data name="ChatDeleteAllMessage" xml:space="preserve"><value>Και οι {0} συνομιλίες σας διαγράφονται οριστικά.</value></data>
+  <data name="ChatDeleteAllMessage" xml:space="preserve"><value>{0, plural, one {Η # συνομιλία σας διαγράφεται οριστικά.} other {Και οι # συνομιλίες σας διαγράφονται οριστικά.}}</value></data>
   <data name="ChatDeleted" xml:space="preserve"><value>Διαγράφηκε.</value></data>
-  <data name="ChatRetentionNote" xml:space="preserve"><value>Οι συνομιλίες χωρίς δραστηριότητα για {0} ημέρες διαγράφονται αυτόματα.</value></data>
+  <data name="ChatRetentionNote" xml:space="preserve"><value>Οι συνομιλίες χωρίς δραστηριότητα για {0, plural, one {# ημέρα} other {# ημέρες}} διαγράφονται αυτόματα.</value></data>
   <data name="ChatTitle" xml:space="preserve"><value>Τίτλος</value></data>
   <data name="ChatRename" xml:space="preserve"><value>Μετονομασία συνομιλίας</value></data>
   <data name="ChatModel" xml:space="preserve"><value>Μοντέλο</value></data>
@@ -2530,7 +2533,7 @@
   <data name="ChatScopeAll" xml:space="preserve"><value>Όλα τα έργα μου</value></data>
   <data name="ChatScopeProject" xml:space="preserve"><value>Ένα έργο</value></data>
   <data name="ChatScopeProjects" xml:space="preserve"><value>Επιλεγμένα έργα</value></data>
-  <data name="ChatScopeAllHint" xml:space="preserve"><value>{0} αναγνώσιμα έργα· η πρόσβαση ελέγχεται για κάθε ερώτηση.</value></data>
+  <data name="ChatScopeAllHint" xml:space="preserve"><value>{0, plural, one {# αναγνώσιμο έργο} other {# αναγνώσιμα έργα}}· η πρόσβαση ελέγχεται για κάθε ερώτηση.</value></data>
   <data name="ChatChooseProject" xml:space="preserve"><value>Επιλέξτε έργο</value></data>
   <data name="ChatTemperature" xml:space="preserve"><value>Θερμοκρασία</value></data>
   <data name="ChatTemperatureHint" xml:space="preserve"><value>Χαμηλότερη τιμή σημαίνει πιο αντικειμενικές και επαναλήψιμες απαντήσεις.</value></data>
@@ -2585,7 +2588,7 @@
   <data name="ChatUnverifiedCitation" xml:space="preserve"><value>Μη επαληθευμένη παραπομπή: δεν περιλαμβάνεται στις πηγές που ανακτήθηκαν</value></data>
   <data name="ChatTokens" xml:space="preserve"><value>{0} tokens προτροπής / {1} tokens απάντησης</value></data>
   <data name="ChatTokensPerSecond" xml:space="preserve"><value>tokens/s</value></data>
-  <data name="ChatWarningsCount" xml:space="preserve"><value>{0} σημειώσεις</value></data>
+  <data name="ChatWarningsCount" xml:space="preserve"><value>{0, plural, one {# σημείωση} other {# σημειώσεις}}</value></data>
   <data name="AiSubtitle" xml:space="preserve"><value>Τοπικά μοντέλα συνομιλίας, λήψεις και το κοινόχρηστο περιβάλλον εκτέλεσης μοντέλων. Τίποτα δεν λαμβάνεται ή φορτώνεται χωρίς δική σας ενέργεια.</value></data>
   <data name="AiOpenChat" xml:space="preserve"><value>Άνοιγμα συνομιλίας</value></data>
   <data name="AiLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της διαχείρισης μοντέλων.</value></data>
@@ -2605,13 +2608,13 @@
   <data name="AiNativeNotLoaded" xml:space="preserve"><value>δεν έχει φορτωθεί</value></data>
   <data name="AiLastThroughput" xml:space="preserve"><value>Τελευταία ρυθμαπόδοση</value></data>
   <data name="AiMemory" xml:space="preserve"><value>Μνήμη και CPU</value></data>
-  <data name="AiMemoryValue" xml:space="preserve"><value>{0} διαθέσιμα, {1} λογικοί επεξεργαστές</value></data>
+  <data name="AiMemoryValue" xml:space="preserve"><value>{0} διαθέσιμα, {1, plural, one {# λογικός επεξεργαστής} other {# λογικοί επεξεργαστές}}</value></data>
   <data name="AiLoadDefault" xml:space="preserve"><value>Φόρτωση προεπιλεγμένου μοντέλου</value></data>
   <data name="AiLoaded" xml:space="preserve"><value>Το {0} φορτώθηκε.</value></data>
   <data name="AiUnload" xml:space="preserve"><value>Αποφόρτωση</value></data>
   <data name="AiUnloaded" xml:space="preserve"><value>Το μοντέλο αποφορτώθηκε.</value></data>
   <data name="AiCatalog" xml:space="preserve"><value>Επιμελημένα μοντέλα</value></data>
-  <data name="AiCatalogHint" xml:space="preserve"><value>Αρχεία GGUF καρφιτσωμένα σε ακριβή αναθεώρηση αποθετηρίου και SHA-256· οι εκτιμήσεις μνήμης χρησιμοποιούν το διαμορφωμένο παράθυρο περιβάλλοντος των {0} tokens. Όλα εκτελούνται στην CPU.</value></data>
+  <data name="AiCatalogHint" xml:space="preserve"><value>Αρχεία GGUF καρφιτσωμένα σε ακριβή αναθεώρηση αποθετηρίου και SHA-256· οι εκτιμήσεις μνήμης χρησιμοποιούν το διαμορφωμένο παράθυρο περιβάλλοντος των {0} tokens. Το καθένα εκτελείται σε GPU όταν η επιτάχυνση GPU βρίσκει μια κατάλληλη (Vulkan), διαφορετικά στην CPU.</value></data>
   <data name="AiMirrorConfigured" xml:space="preserve"><value>Έχει διαμορφωθεί κατοπτρισμός λήψεων: τα μοντέλα του καταλόγου λαμβάνονται από αυτόν και επαληθεύονται έναντι των καρφιτσωμένων αθροισμάτων ελέγχου.</value></data>
   <data name="AiRecommended" xml:space="preserve"><value>Συνιστάται</value></data>
   <data name="AiInstalled" xml:space="preserve"><value>Εγκατεστημένο</value></data>
@@ -2685,9 +2688,8 @@
   <data name="AiSettingsHint" xml:space="preserve"><value>Προεπιλογές για όλες τις συνομιλίες· οι χρήστες μπορούν να παρακάμψουν τη θερμοκρασία, το μήκος απάντησης και τον προϋπολογισμό τεκμηρίων ανά συνομιλία.</value></data>
   <data name="AiHistoryTurns" xml:space="preserve"><value>Προηγούμενοι γύροι στην προτροπή</value></data>
   <data name="AiThreads" xml:space="preserve"><value>Νήματα CPU</value></data>
-  <data name="AiThreadsHint" xml:space="preserve"><value>0 = αυτόματα (περίπου το μισό των {0} λογικών επεξεργαστών).</value></data>
+  <data name="AiThreadsHint" xml:space="preserve"><value>0 = αυτόματα (περίπου το μισό {0, plural, one {του # λογικού επεξεργαστή} other {των # λογικών επεξεργαστών}}).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>Επίπεδα GPU</value></data>
-  <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = μόνο CPU. Μεγαλύτερες τιμές μεταφέρουν επίπεδα στη GPU όταν το εγγενές περιβάλλον εκτέλεσης διαθέτει backend GPU (Metal σε Apple Silicon).</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Ταυτόχρονες παραγωγές</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Ερωτήσεις σε αναμονή (ουρά)</value></data>
   <data name="AiTimeout" xml:space="preserve"><value>Χρονικό όριο παραγωγής</value></data>
@@ -2729,7 +2731,7 @@
   <data name="AiOfflineStep3" xml:space="preserve"><value>3. Επιλέξτε «Επαλήθευση» για να υπολογιστεί το SHA-256· ένα αρχείο καταλόγου που ταιριάζει γίνεται επαληθευμένη εγκατάσταση.</value></data>
   <data name="Svc_ChatTemperatureRange" xml:space="preserve"><value>Η θερμοκρασία πρέπει να είναι μεταξύ 0 και 2.</value></data>
   <data name="Svc_ChatRange" xml:space="preserve"><value>Η τιμή πρέπει να είναι μεταξύ {0} και {1}.</value></data>
-  <data name="Svc_ChatBudgetExceedsContext" xml:space="preserve"><value>Ο προϋπολογισμός περιβάλλοντος συν το μέγιστο μήκος απάντησης (και 512 tokens για οδηγίες) πρέπει να χωρούν στο μήκος περιβάλλοντος.</value></data>
+  <data name="Svc_ChatBudgetExceedsContext" xml:space="preserve"><value>Ο προϋπολογισμός τεκμηρίων συν το μέγιστο μήκος απάντησης (και 512 tokens για οδηγίες) πρέπει να χωρούν στο μήκος περιβάλλοντος.</value></data>
   <data name="Svc_ChatModelRefInvalid" xml:space="preserve"><value>Μη έγκυρη αναφορά μοντέλου (αναμένεται provider:name, π.χ. local:qwen3-4b-q4km).</value></data>
   <data name="Svc_ChatEndpointInvalid" xml:space="preserve"><value>Το τελικό σημείο πρέπει να είναι απόλυτο URL http(s) χωρίς διαπιστευτήρια, query ή fragment.</value></data>
   <data name="Svc_ChatEndpointNotLocal" xml:space="preserve"><value>Επιτρέπονται μόνο τελικά σημεία σε αυτόν τον υπολογιστή (loopback). Επιτρέψτε πρώτα τα απομακρυσμένα τελικά σημεία με ρητή συναίνεση.</value></data>
@@ -2916,7 +2918,7 @@
   <data name="EmbeddingChoiceCurrent" xml:space="preserve"><value>Τρέχον</value></data>
   <data name="EmbeddingChoiceNewProfile" xml:space="preserve"><value>Δημιουργεί προφίλ</value></data>
   <data name="EmbeddingChoiceFacts" xml:space="preserve"><value>{0} · {1} · {2} διαστάσεις</value></data>
-  <data name="EmbeddingChoicePending" xml:space="preserve"><value>{0} τμήματα αναμένουν ενσωμάτωση · ≈ {1} σε αυτόν τον υπολογιστή</value></data>
+  <data name="EmbeddingChoicePending" xml:space="preserve"><value>{0, plural, one {# τμήμα αναμένει} other {# τμήματα αναμένουν}} ενσωμάτωση · ≈ {1} σε αυτόν τον υπολογιστή</value></data>
   <data name="EmbeddingChoiceUpToDate" xml:space="preserve"><value>Όλα τα τμήματα έχουν ήδη διανύσματα αυτού του μοντέλου.</value></data>
   <data name="EmbeddingChoiceSpeed" xml:space="preserve"><value>≈ {0} τμήματα ανά δευτερόλεπτο σε αυτόν τον υπολογιστή (αρχική δημιουργία ενσωματώσεων)</value></data>
   <data name="EmbeddingChoiceDownloadHint" xml:space="preserve"><value>Κάντε πρώτα λήψη του μοντέλου:</value></data>
@@ -2932,11 +2934,11 @@
   <data name="ProjectEmbeddingsFollowsDefault" xml:space="preserve"><value>Ακολουθούν την προεπιλογή</value></data>
   <data name="ProjectEmbeddingsChangeSelected" xml:space="preserve"><value>Αλλαγή επιλεγμένων ({0})</value></data>
   <data name="ProjectEmbeddingsChangeAll" xml:space="preserve"><value>Αλλαγή όλων των έργων</value></data>
-  <data name="ProjectEmbeddingsShown" xml:space="preserve"><value>{0} από {1} έργα</value></data>
+  <data name="ProjectEmbeddingsShown" xml:space="preserve"><value>{0} από {1, plural, one {# έργο} other {# έργα}}</value></data>
   <data name="ProjectEmbeddingsSelected" xml:space="preserve"><value>{0} επιλεγμένα</value></data>
   <data name="ProjectEmbeddingsClearSelection" xml:space="preserve"><value>Απαλοιφή επιλογής</value></data>
   <data name="ProjectEmbeddingsTable" xml:space="preserve"><value>Μοντέλα ενσωματώσεων των έργων</value></data>
-  <data name="ProjectEmbeddingsSelectAll" xml:space="preserve"><value>Επιλογή και των {0} εμφανιζόμενων έργων</value></data>
+  <data name="ProjectEmbeddingsSelectAll" xml:space="preserve"><value>{0, plural, one {Επιλογή του # εμφανιζόμενου έργου} other {Επιλογή και των # εμφανιζόμενων έργων}}</value></data>
   <data name="ProjectEmbeddingsSelectProject" xml:space="preserve"><value>Επιλογή του {0}</value></data>
   <data name="ProjectEmbeddingsModelColumn" xml:space="preserve"><value>Μοντέλο ενσωματώσεων</value></data>
   <data name="ProjectEmbeddingsLastIndexing" xml:space="preserve"><value>Τελευταία ευρετηρίαση</value></data>
@@ -2950,7 +2952,7 @@
   <data name="ProjectEmbeddingsEmpty" xml:space="preserve"><value>Δεν υπάρχουν ακόμη έργα.</value></data>
   <data name="ProjectEmbeddingsNoMatch" xml:space="preserve"><value>Κανένα έργο δεν ταιριάζει με την αναζήτηση ή το φίλτρο.</value></data>
   <data name="ProjectEmbeddingsDialogSingle" xml:space="preserve"><value>Αλλαγή του μοντέλου ενσωματώσεων του {0}</value></data>
-  <data name="ProjectEmbeddingsDialogSelected" xml:space="preserve"><value>Αλλαγή του μοντέλου ενσωματώσεων {0} έργων</value></data>
+  <data name="ProjectEmbeddingsDialogSelected" xml:space="preserve"><value>Αλλαγή του μοντέλου ενσωματώσεων {0, plural, one {# έργου} other {# έργων}}</value></data>
   <data name="ProjectEmbeddingsDialogAll" xml:space="preserve"><value>Αλλαγή του μοντέλου ενσωματώσεων όλων των έργων</value></data>
   <data name="ProjectEmbeddingsScope" xml:space="preserve"><value>Έργα προς αλλαγή</value></data>
   <data name="ProjectEmbeddingsScopeAll" xml:space="preserve"><value>Όλα τα έργα</value></data>
@@ -2959,19 +2961,19 @@
   <data name="ProjectEmbeddingsScopeKeepHint" xml:space="preserve"><value>Αλλάζουν μόνο τα έργα που ακολουθούν την προεπιλογή· τα έργα με δικό τους προφίλ το διατηρούν.</value></data>
   <data name="ProjectEmbeddingsTarget" xml:space="preserve"><value>Νέο μοντέλο ενσωματώσεων</value></data>
   <data name="ProjectEmbeddingsChooseModel" xml:space="preserve"><value>Επιλέξτε ένα μοντέλο για να δείτε ποια έργα αλλάζουν και πόσες ενσωματώσεις πρέπει να δημιουργηθούν ξανά.</value></data>
-  <data name="ProjectEmbeddingsAffected" xml:space="preserve"><value>{0} έργα αλλάζουν · {1} χρησιμοποιούν ήδη αυτό το μοντέλο · {2} διατηρούν το δικό τους προφίλ.</value></data>
+  <data name="ProjectEmbeddingsAffected" xml:space="preserve"><value>{0, plural, one {# έργο αλλάζει} other {# έργα αλλάζουν}} · {1, plural, one {# χρησιμοποιεί ήδη αυτό το μοντέλο} other {# χρησιμοποιούν ήδη αυτό το μοντέλο}} · {2, plural, one {# διατηρεί το δικό του προφίλ} other {# διατηρούν το δικό τους προφίλ}}.</value></data>
   <data name="ProjectEmbeddingsNothingChanges" xml:space="preserve"><value>Δεν αλλάζει τίποτα: τα έργα χρησιμοποιούν ήδη αυτό το μοντέλο.</value></data>
-  <data name="ProjectEmbeddingsReembedEstimate" xml:space="preserve"><value>{0} τμήματα χρειάζονται νέα διανύσματα – εκτίμηση ≈ {1} σε αυτόν τον υπολογιστή, περίπου {2} επιπλέον αποθηκευτικού χώρου διανυσμάτων.</value></data>
+  <data name="ProjectEmbeddingsReembedEstimate" xml:space="preserve"><value>{0, plural, one {# τμήμα χρειάζεται} other {# τμήματα χρειάζονται}} νέα διανύσματα – εκτίμηση ≈ {1} σε αυτόν τον υπολογιστή, περίπου {2} επιπλέον αποθηκευτικού χώρου διανυσμάτων.</value></data>
   <data name="ProjectEmbeddingsUpToDate" xml:space="preserve"><value>Όλα τα τμήματα αυτών των έργων έχουν ήδη διανύσματα αυτού του μοντέλου· δεν χρειάζονται νέες ενσωματώσεις.</value></data>
   <data name="ProjectEmbeddingsProfileCreated" xml:space="preserve"><value>Το προφίλ "{0}" δημιουργείται από τις προκαθορισμένες ρυθμίσεις του μοντέλου.</value></data>
   <data name="ProjectEmbeddingsApply" xml:space="preserve"><value>Αλλαγή μοντέλου</value></data>
   <data name="ProjectEmbeddingsConfirmTitle" xml:space="preserve"><value>Επιβεβαίωση: αλλαγή όλων των έργων</value></data>
-  <data name="ProjectEmbeddingsConfirmText" xml:space="preserve"><value>{0} έργα μεταβαίνουν στο {1}. Δημιουργούνται νέες ενσωματώσεις για {2} τμήματα (≈ {3}). Μέχρι τότε, η σημασιολογική αναζήτηση σε αυτά τα έργα είναι ελλιπής.</value></data>
-  <data name="ProjectEmbeddingsConfirmKept" xml:space="preserve"><value>{0} έργα με δικό τους προφίλ το διατηρούν.</value></data>
+  <data name="ProjectEmbeddingsConfirmText" xml:space="preserve"><value>{0, plural, one {# έργο μεταβαίνει} other {# έργα μεταβαίνουν}} στο {1}. Δημιουργούνται νέες ενσωματώσεις για {2, plural, one {# τμήμα} other {# τμήματα}} (≈ {3}). Μέχρι τότε, η σημασιολογική αναζήτηση σε αυτά τα έργα είναι ελλιπής.</value></data>
+  <data name="ProjectEmbeddingsConfirmKept" xml:space="preserve"><value>{0, plural, one {# έργο με δικό του προφίλ το διατηρεί.} other {# έργα με δικό τους προφίλ το διατηρούν.}}</value></data>
   <data name="ProjectEmbeddingsConfirmLabel" xml:space="preserve"><value>Πληκτρολογήστε {0} για επιβεβαίωση</value></data>
   <data name="ProjectEmbeddingsConfirmApply" xml:space="preserve"><value>Αλλαγή όλων των έργων</value></data>
-  <data name="ProjectEmbeddingsChanged" xml:space="preserve"><value>Το μοντέλο ενσωματώσεων άλλαξε για {0} έργα.</value></data>
-  <data name="EmbeddingChoicePendingNoEstimate" xml:space="preserve"><value>{0} τμήματα αναμένουν ενσωμάτωση</value></data>
+  <data name="ProjectEmbeddingsChanged" xml:space="preserve"><value>Το μοντέλο ενσωματώσεων άλλαξε για {0, plural, one {# έργο} other {# έργα}}.</value></data>
+  <data name="EmbeddingChoicePendingNoEstimate" xml:space="preserve"><value>{0, plural, one {# τμήμα αναμένει} other {# τμήματα αναμένουν}} ενσωμάτωση</value></data>
   <data name="AiSetAsDefault" xml:space="preserve"><value>Ορισμός ως προεπιλογής</value></data>
   <data name="AiActivate" xml:space="preserve"><value>Ενεργοποίηση για τη συνομιλία</value></data>
   <data name="AiDeactivate" xml:space="preserve"><value>Αφαίρεση από τη συνομιλία</value></data>
@@ -3066,7 +3068,7 @@
   <data name="ChatPlaceholderWeb" xml:space="preserve"><value>Ρωτήστε οτιδήποτε - γίνεται αναζήτηση και στον ιστό</value></data>
   <data name="ChatPlaceholderGeneral" xml:space="preserve"><value>Ρωτήστε οτιδήποτε</value></data>
   <data name="ChatRegenerate" xml:space="preserve"><value>Αναδημιουργία</value></data>
-  <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0} έργα</value></data>
+  <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0, plural, one {# έργο} other {# έργα}}</value></data>
   <data name="ChatWebPrivacy" xml:space="preserve"><value>Η αναζήτηση στον ιστό είναι ενεργή: η ερώτησή σας αποστέλλεται στο {0} ({1}). Το περιεχόμενο των έργων δεν αποστέλλεται ποτέ.</value></data>
   <data name="ChatSourcesButton" xml:space="preserve"><value>Πηγές ({0})</value></data>
   <data name="ChatSourcesTitle" xml:space="preserve"><value>Πηγές</value></data>
@@ -3158,7 +3160,7 @@
   <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>Δεν υπάρχει αποθηκευμένη σύνδεση PostgreSQL</value></data>
   <data name="DbNoSavedConnection" xml:space="preserve"><value>Αποθηκεύστε τον διακομιστή μία φορά στις Συνδέσεις βάσεων δεδομένων για να τον επιλέγετε εδώ χωρίς να εισάγετε ξανά τον κωδικό πρόσβασης – ή εισαγάγετε παρακάτω μια συμβολοσειρά σύνδεσης.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>Δημιουργία αποθηκευμένης σύνδεσης</value></data>
-  <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>Σε αυτόν τον διακομιστή: {0} από {1} νήματα του επεξεργαστή.</value></data>
+  <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>Σε αυτόν τον διακομιστή: {0} από {1, plural, one {# νήμα} other {# νήματα}} του επεξεργαστή.</value></data>
   <data name="DiskActiveWarning" xml:space="preserve"><value>Προειδοποίηση χρόνου δραστηριότητας δίσκου</value></data>
   <data name="DiskFreeAllVolumes" xml:space="preserve"><value>Έλεγχος ελεύθερου χώρου σε όλους τους τόμους</value></data>
   <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>Το όριο ελεύθερου χώρου ισχύει για κάθε σταθερό τόμο, όχι μόνο για εκείνον με τον κατάλογο δεδομένων.</value></data>
@@ -3195,7 +3197,7 @@
   <data name="MonCpuTileHint" xml:space="preserve"><value>ContextIndex: {0}</value></data>
   <data name="MonDiskTileHint" xml:space="preserve"><value>Πιο απασχολημένος δίσκος · ανάγνωση {0} · εγγραφή {1}</value></data>
   <data name="MonNetworkTileHint" xml:space="preserve"><value>↓ {0} · ↑ {1}</value></data>
-  <data name="MonGpuTileHint" xml:space="preserve"><value>{0} GPU, πιο απασχολημένη μηχανή</value></data>
+  <data name="MonGpuTileHint" xml:space="preserve"><value>{0, plural, one {# GPU} other {# GPU}}, πιο απασχολημένη μηχανή</value></data>
   <data name="MonSeeReason" xml:space="preserve"><value>Η παρακάτω ενότητα εξηγεί τον λόγο</value></data>
   <data name="MonTrendLastMinute" xml:space="preserve"><value>{0}: τάση του τελευταίου λεπτού</value></data>
   <data name="MonWholeComputer" xml:space="preserve"><value>Όλος ο υπολογιστής</value></data>
@@ -3209,7 +3211,7 @@
   <data name="MonCpuShareHint" xml:space="preserve"><value>Άλλα προγράμματα = όλος ο υπολογιστής μείον το ContextIndex. Όλες οι τιμές είναι μερίδια του χρόνου επεξεργαστή, όπως τα δείχνει η Διαχείριση εργασιών (η συχνότητα ρολογιού δεν μετράει).</value></data>
   <data name="MonCpuChart" xml:space="preserve"><value>Χρήση CPU: όλος ο υπολογιστής και ContextIndex</value></data>
   <data name="MonLogicalProcessors" xml:space="preserve"><value>Λογικοί επεξεργαστές</value></data>
-  <data name="MonCoresLabel" xml:space="preserve"><value>Φόρτος {0} λογικών επεξεργαστών</value></data>
+  <data name="MonCoresLabel" xml:space="preserve"><value>Φόρτος {0, plural, one {# λογικού επεξεργαστή} other {# λογικών επεξεργαστών}}</value></data>
   <data name="MonCoreName" xml:space="preserve"><value>Επεξεργαστής {0}: {1}</value></data>
   <data name="MonCoreNameClock" xml:space="preserve"><value>Επεξεργαστής {0}: {1} στα {2}</value></data>
   <data name="MonCores" xml:space="preserve"><value>Πυρήνες</value></data>
@@ -3327,7 +3329,7 @@
   <data name="SupportScanQr" xml:space="preserve"><value>Σαρώστε με το κινητό σας</value></data>
   <data name="SupportQrAlt" xml:space="preserve"><value>Κωδικός QR για {0}</value></data>
   <data name="ChatPhaseTools" xml:space="preserve"><value>Αναζήτηση δεδομένων έργου</value></data>
-  <data name="ChatPhaseReading" xml:space="preserve"><value>Ανάγνωση {0} πηγών</value></data>
+  <data name="ChatPhaseReading" xml:space="preserve"><value>Ανάγνωση {0, plural, one {# πηγής} other {# πηγών}}</value></data>
   <data name="ChatPhaseThinking" xml:space="preserve"><value>Σκέφτεται</value></data>
   <data name="ChatReasoning" xml:space="preserve"><value>Σκέψη</value></data>
   <data name="ChatReasoningThinking" xml:space="preserve"><value>Σκέφτεται…</value></data>
@@ -3392,7 +3394,7 @@
   <data name="ChatUsageFeedback" xml:space="preserve"><value>Χρήσιμο / όχι χρήσιμο</value></data>
   <data name="ChatUsageFeedbackHint" xml:space="preserve"><value>Αξιολογήσεις των απαντήσεων</value></data>
   <data name="ChatUsageTools" xml:space="preserve"><value>Κλήσεις εργαλείων</value></data>
-  <data name="ChatUsageWeb" xml:space="preserve"><value>{0} αναζητήσεις στον ιστό</value></data>
+  <data name="ChatUsageWeb" xml:space="preserve"><value>{0, plural, one {# αναζήτηση στον ιστό} other {# αναζητήσεις στον ιστό}}</value></data>
   <data name="ChatUsageUsers" xml:space="preserve"><value>Ενεργοί χρήστες</value></data>
   <data name="ChatUsageEmpty" xml:space="preserve"><value>Καμία χρήση συνομιλίας σε αυτή την περίοδο</value></data>
   <data name="ChatUsageEmptyHint" xml:space="preserve"><value>Κάθε απάντηση της συνομιλίας AI μετριέται εδώ (tokens, χρόνος, αξιολογήσεις), χωρίς το κείμενό της.</value></data>
@@ -3402,7 +3404,7 @@
   <data name="ChatUsageByModel" xml:space="preserve"><value>Ανά μοντέλο</value></data>
   <data name="ChatUsageByUser" xml:space="preserve"><value>Ανά χρήστη</value></data>
   <data name="ChatUsageAllModels" xml:space="preserve"><value>Όλα τα μοντέλα</value></data>
-  <data name="ChatUsagePeriod" xml:space="preserve"><value>Από {0} έως {1}. Τα δεδομένα χρήσης διατηρούνται για {2} ημέρες (διατήρηση χρήσης).</value></data>
+  <data name="ChatUsagePeriod" xml:space="preserve"><value>Από {0} έως {1}. Τα δεδομένα χρήσης διατηρούνται για {2, plural, one {# ημέρα} other {# ημέρες}} (διατήρηση χρήσης).</value></data>
   <data name="AiContextWindow" xml:space="preserve"><value>Παράθυρο συμφραζομένων</value></data>
   <data name="AiHfFilters" xml:space="preserve"><value>Φίλτρα</value></data>
   <data name="AiHfSort" xml:space="preserve"><value>Ταξινόμηση κατά</value></data>
@@ -3424,7 +3426,7 @@
   <data name="AiHfMemoryAvailable" xml:space="preserve"><value>{0} μνήμης διαθέσιμα στον διακομιστή</value></data>
   <data name="AiHfPermissive" xml:space="preserve"><value>Μόνο ελαστικές άδειες</value></data>
   <data name="AiHfPermissiveHint" xml:space="preserve"><value>Apache-2.0, MIT, BSD και παρόμοιες άδειες χωρίς περιορισμούς χρήσης</value></data>
-  <data name="AiHfFound" xml:space="preserve"><value>{0} από {1} αποτελέσματα ταιριάζουν στα φίλτρα</value></data>
+  <data name="AiHfFound" xml:space="preserve"><value>{1, plural, one {Από # αποτέλεσμα} other {Από # αποτελέσματα}}, {0, plural, one {# ταιριάζει} other {# ταιριάζουν}} στα φίλτρα</value></data>
   <data name="AiHfChatBadge" xml:space="preserve"><value>Συνομιλία</value></data>
   <data name="AiHfPermissiveBadge" xml:space="preserve"><value>Ελαστική · {0}</value></data>
   <data name="AiHfRestrictedHint" xml:space="preserve"><value>Διαβάστε την άδεια: μπορεί να περιορίζει την εμπορική χρήση ή να απαιτεί αποδοχή όρων.</value></data>
@@ -3487,7 +3489,7 @@
   <data name="GsNoResults" xml:space="preserve"><value>Δεν υπάρχουν αποτελέσματα για «{0}»</value></data>
   <data name="GsNoResultsHint" xml:space="preserve"><value>Ελέγξτε την ορθογραφία ή δοκιμάστε λιγότερες λέξεις. Η σελίδα αναζήτησης βρίσκει αποσπάσματα και με βάση το νόημά τους.</value></data>
   <data name="GsSearching" xml:space="preserve"><value>Αναζήτηση…</value></data>
-  <data name="GsResultCount" xml:space="preserve"><value>{0} αποτελέσματα</value></data>
+  <data name="GsResultCount" xml:space="preserve"><value>{0, plural, one {# αποτέλεσμα} other {# αποτελέσματα}}</value></data>
   <data name="GsResultCountOne" xml:space="preserve"><value>1 αποτέλεσμα</value></data>
   <data name="GsShowAll" xml:space="preserve"><value>Εμφάνιση όλων σε {0}</value></data>
   <data name="GsBackToAll" xml:space="preserve"><value>Επιστροφή σε όλα τα αποτελέσματα</value></data>
@@ -3530,7 +3532,7 @@
   <data name="ChatThinkSlower" xml:space="preserve"><value>Σκέφτεται πρώτα – οι απαντήσεις αργούν περισσότερο</value></data>
   <data name="AiCatalogFilters" xml:space="preserve"><value>Φιλτράρισμα καταλόγου</value></data>
   <data name="AiFilterCanThink" xml:space="preserve"><value>Μπορεί να σκεφτεί</value></data>
-  <data name="AiCatalogShown" xml:space="preserve"><value>{0} από {1} μοντέλα</value></data>
+  <data name="AiCatalogShown" xml:space="preserve"><value>{0} από {1, plural, one {# μοντέλο} other {# μοντέλα}}</value></data>
   <data name="AiNoThinkingModels" xml:space="preserve"><value>Κανένα από αυτά τα μοντέλα δεν μπορεί να σκεφτεί.</value></data>
   <data name="AiHfOpenSearch" xml:space="preserve"><value>Εύρεση μοντέλου στο Hugging Face</value></data>
   <data name="AiHfDownloadVariant" xml:space="preserve"><value>Λήψη {0} · {1}</value></data>
@@ -3689,7 +3691,7 @@
   <data name="AiStateFailed" xml:space="preserve"><value>Η φόρτωση απέτυχε</value></data>
   <data name="AiStateExternal" xml:space="preserve"><value>Εξωτερικό endpoint</value></data>
   <data name="AiStateNotLoaded" xml:space="preserve"><value>Μη φορτωμένο</value></data>
-  <data name="AiBusyChats" xml:space="preserve"><value>απασχολημένο: {0} συνομιλίες</value></data>
+  <data name="AiBusyChats" xml:space="preserve"><value>απασχολημένο: {0, plural, one {# συνομιλία} other {# συνομιλίες}}</value></data>
   <data name="AiIdle" xml:space="preserve"><value>αδρανές</value></data>
   <data name="AiWaitingCount" xml:space="preserve"><value>{0} σε αναμονή</value></data>
   <data name="AiStateTitle" xml:space="preserve"><value>{0}: {1} από {2} παράλληλες συνομιλίες σε εξέλιξη, {3} σε αναμονή</value></data>
@@ -3717,7 +3719,7 @@
   <data name="AiRtSystemHint" xml:space="preserve"><value>Σύνολα αυτού του μηχανήματος: όλα τα μοντέλα εκτελούνται στη διεργασία του ContextIndex, γι' αυτό η CPU και η GPU δεν αποδίδονται σε ένα μόνο μοντέλο.</value></data>
   <data name="AiRtEmptyAuto" xml:space="preserve"><value>Κανένα μοντέλο δεν είναι φορτωμένο. Ένα μοντέλο φορτώνεται αυτόματα για την πρώτη ερώτηση που το χρειάζεται.</value></data>
   <data name="AiRtEmptyManual" xml:space="preserve"><value>Κανένα μοντέλο δεν είναι φορτωμένο. Η αυτόματη φόρτωση είναι ανενεργή: φορτώστε ένα μοντέλο εδώ ή στον κατάλογο.</value></data>
-  <data name="AiRtEjectPending" xml:space="preserve"><value>Αποφορτώνεται μετά από {0} τρέχουσες απαντήσεις</value></data>
+  <data name="AiRtEjectPending" xml:space="preserve"><value>Αποφορτώνεται μετά από {0, plural, one {# τρέχουσα απάντηση} other {# τρέχουσες απαντήσεις}}</value></data>
   <data name="AiRtReloadPending" xml:space="preserve"><value>Εκκρεμεί επαναφόρτωση</value></data>
   <data name="AiRtReloadPendingHint" xml:space="preserve"><value>Φορτώθηκε με άλλες ρυθμίσεις (περιβάλλον, GPU ή παράλληλες συνομιλίες) και φορτώνεται ξανά μόλις μείνει αδρανές και χρησιμοποιηθεί πάλι.</value></data>
   <data name="AiRtChats" xml:space="preserve"><value>Συνομιλίες</value></data>
@@ -3795,7 +3797,7 @@
   <data name="AiRtPerModel" xml:space="preserve"><value>Ανά μοντέλο</value></data>
   <data name="AiRtPerModelHint" xml:space="preserve"><value>Μία γραμμή ανά μοντέλο με σύνοψη των δικών του ρυθμίσεων και της μνήμης που χρειάζεται με τις παράλληλες συνομιλίες του. Η Επεξεργασία ανοίγει τις ρυθμίσεις του μοντέλου· οι κενές τιμές χρησιμοποιούν τις προεπιλογές παραπάνω.</value></data>
   <data name="AiRtPerModelNone" xml:space="preserve"><value>Δεν έχει εγκατασταθεί ή ενεργοποιηθεί ακόμη κανένα μοντέλο.</value></data>
-  <data name="AiRtCost" xml:space="preserve"><value>≈ {0} με {1} παράλληλες συνομιλίες, {2} ανά συνομιλία</value></data>
+  <data name="AiRtCost" xml:space="preserve"><value>≈ {0} με {1, plural, one {# παράλληλη συνομιλία} other {# παράλληλες συνομιλίες}}, {2} ανά συνομιλία</value></data>
   <data name="AiRtParallel" xml:space="preserve"><value>Παράλληλες συνομιλίες</value></data>
   <data name="AiRtModelAutoLoad" xml:space="preserve"><value>Αυτόματη φόρτωση</value></data>
   <data name="AiRtDefaultOn" xml:space="preserve"><value>Προεπιλογή (ενεργό)</value></data>
@@ -3821,7 +3823,7 @@
   <data name="AiRtEjectNowTitle" xml:space="preserve"><value>Διακοπή των τρεχουσών απαντήσεων;</value></data>
   <data name="AiRtEjectNowMessage" xml:space="preserve"><value>Το {0} απαντά αυτή τη στιγμή. Οι τρέχουσες απαντήσεις του διακόπτονται τώρα με μήνυμα ότι ένας διαχειριστής αποφόρτωσε το μοντέλο.</value></data>
   <data name="AiRtEjected" xml:space="preserve"><value>Το {0} αποφορτώθηκε.</value></data>
-  <data name="AiRtEjectWaiting" xml:space="preserve"><value>Το {0} αποφορτώνεται όταν τελειώσουν οι {1} τρέχουσες απαντήσεις του.</value></data>
+  <data name="AiRtEjectWaiting" xml:space="preserve"><value>Το {0} αποφορτώνεται όταν {1, plural, one {τελειώσει η # τρέχουσα απάντησή του} other {τελειώσουν οι # τρέχουσες απαντήσεις του}}.</value></data>
   <data name="AiRtReloaded" xml:space="preserve"><value>Το {0} φορτώθηκε ξανά.</value></data>
   <data name="ChatPhaseLoadingModel" xml:space="preserve"><value>Φόρτωση του μοντέλου …</value></data>
   <data name="Svc_ChatModelNotLoaded" xml:space="preserve"><value>Το μοντέλο '{0}' δεν είναι φορτωμένο και η αυτόματη φόρτωση είναι ανενεργή. Επικοινωνήστε με τον διαχειριστή σας.</value></data>
@@ -3906,7 +3908,7 @@
   <data name="NtfWebhookFormat" xml:space="preserve"><value>Μορφή</value></data>
   <data name="NtfEventTypes" xml:space="preserve"><value>Τύποι συμβάντων</value></data>
   <data name="NtfAllTypes" xml:space="preserve"><value>Όλοι οι τύποι συμβάντων</value></data>
-  <data name="NtfTypeCount" xml:space="preserve"><value>{0} τύποι συμβάντων</value></data>
+  <data name="NtfTypeCount" xml:space="preserve"><value>{0, plural, one {# τύπος συμβάντος} other {# τύποι συμβάντων}}</value></data>
   <data name="NtfLastFailed" xml:space="preserve"><value>Η τελευταία προσπάθεια απέτυχε</value></data>
   <data name="NtfLastOk" xml:space="preserve"><value>Η τελευταία προσπάθεια στάλθηκε</value></data>
   <data name="NtfNotUsedYet" xml:space="preserve"><value>Δεν έχει χρησιμοποιηθεί ακόμη</value></data>
@@ -3997,7 +3999,7 @@
   <data name="NtfSubscribeNamed" xml:space="preserve"><value>{0} μέσω {1}</value></data>
   <data name="NtfLockMandatory" xml:space="preserve"><value>Υποχρεωτικό</value></data>
   <data name="NtfLockChannel" xml:space="preserve"><value>Μη διαθέσιμο για εσάς</value></data>
-  <data name="NtfUnsaved" xml:space="preserve"><value>{0} μη αποθηκευμένες αλλαγές</value></data>
+  <data name="NtfUnsaved" xml:space="preserve"><value>{0, plural, one {# μη αποθηκευμένη αλλαγή} other {# μη αποθηκευμένες αλλαγές}}</value></data>
   <data name="NtfResetConfirm" xml:space="preserve"><value>Όλες οι επιλογές σας αφαιρούνται και ισχύουν ξανά οι προεπιλογές του διαχειριστή.</value></data>
   <data name="NtfQuietHours" xml:space="preserve"><value>Ώρες ησυχίας</value></data>
   <data name="NtfQuietHoursHint" xml:space="preserve"><value>Κατά τις ώρες ησυχίας, τα μηνύματα e-mail, Telegram και webhook αναμένουν μέχρι το τέλος τους· τα κρίσιμα συμβάντα αποστέλλονται αμέσως.</value></data>
@@ -4055,13 +4057,13 @@
   <data name="NtfBody_storage_change_failed" xml:space="preserve"><value>Το έργο παραμένει στην προηγούμενη βάση δεδομένων του. Δείτε τις ρυθμίσεις αποθήκευσης του έργου.</value></data>
   <data name="NtfType_storage_large_sqlite" xml:space="preserve"><value>Μεγάλο έργο SQLite</value></data>
   <data name="NtfTitle_storage_large_sqlite" xml:space="preserve"><value>Το έργο {0} είναι μεγάλο για SQLite</value></data>
-  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1} τμήματα. Η PostgreSQL με pgvector διατηρεί τα διανύσματα στη βάση δεδομένων με ευρετήριο· χρησιμοποιήστε την Αλλαγή βάσης δεδομένων στη σελίδα του έργου για να το μεταφέρετε.</value></data>
+  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1, plural, one {# τμήμα} other {# τμήματα}}. Η PostgreSQL με pgvector διατηρεί τα διανύσματα στη βάση δεδομένων με ευρετήριο· χρησιμοποιήστε την Αλλαγή βάσης δεδομένων στη σελίδα του έργου για να το μεταφέρετε.</value></data>
   <data name="NtfType_indexing_failed" xml:space="preserve"><value>Η ευρετηρίαση απέτυχε</value></data>
   <data name="NtfTitle_indexing_failed" xml:space="preserve"><value>Η ευρετηρίαση του {0} απέτυχε</value></data>
   <data name="NtfBody_indexing_failed" xml:space="preserve"><value>Η τελευταία εκτέλεση ευρετηρίασης απέτυχε. Ανοίξτε το αρχείο καταγραφής εκτέλεσης για λεπτομέρειες.</value></data>
   <data name="NtfType_indexing_file_errors" xml:space="preserve"><value>Αποτυχία ευρετηρίασης αρχείων</value></data>
-  <data name="NtfTitle_indexing_file_errors" xml:space="preserve"><value>{1} αρχείο(α) του {0} απέτυχαν</value></data>
-  <data name="NtfBody_indexing_file_errors" xml:space="preserve"><value>Η τελευταία εκτέλεση ευρετηρίασης ολοκληρώθηκε με {1} αρχείο(α) που απέτυχαν· θα επιχειρηθούν ξανά στην επόμενη εκτέλεση.</value></data>
+  <data name="NtfTitle_indexing_file_errors" xml:space="preserve"><value>{1, plural, one {# αρχείο του {0} απέτυχε} other {# αρχεία του {0} απέτυχαν}}</value></data>
+  <data name="NtfBody_indexing_file_errors" xml:space="preserve"><value>Η τελευταία εκτέλεση ευρετηρίασης ολοκληρώθηκε με {1, plural, one {# αρχείο που απέτυχε· θα επιχειρηθεί} other {# αρχεία που απέτυχαν· θα επιχειρηθούν}} ξανά στην επόμενη εκτέλεση.</value></data>
   <data name="NtfType_index_stale" xml:space="preserve"><value>Παρωχημένο ευρετήριο</value></data>
   <data name="NtfTitle_index_stale" xml:space="preserve"><value>Το ευρετήριο του {0} είναι παρωχημένο</value></data>
   <data name="NtfBody_index_stale" xml:space="preserve"><value>Η τελευταία επιτυχής εκτέλεση ευρετηρίασης είναι παλαιότερη από το ρυθμισμένο όριο (ηλικία: {1} h).</value></data>
@@ -4088,13 +4090,13 @@
   <data name="NtfBody_resource_temperature" xml:space="preserve"><value>{0}: μέση θερμοκρασία {1} °C σε 5 λεπτά (όριο {2} °C).</value></data>
   <data name="NtfType_api_error_spike" xml:space="preserve"><value>Αιχμή σφαλμάτων HTTP API</value></data>
   <data name="NtfTitle_api_error_spike" xml:space="preserve"><value>Αιχμή σφαλμάτων HTTP API</value></data>
-  <data name="NtfBody_api_error_spike" xml:space="preserve"><value>{0} από {1} αιτήματα API απέτυχαν τα τελευταία 15 λεπτά ({2}%, όριο {3}%).</value></data>
+  <data name="NtfBody_api_error_spike" xml:space="preserve"><value>{0, plural, one {Απέτυχε #} other {Απέτυχαν #}} από {1, plural, one {# αίτημα} other {# αιτήματα}} API τα τελευταία 15 λεπτά ({2}%, όριο {3}%).</value></data>
   <data name="NtfType_mcp_auth_failures" xml:space="preserve"><value>Απορριφθέντα αιτήματα MCP</value></data>
   <data name="NtfTitle_mcp_auth_failures" xml:space="preserve"><value>Απορριφθέντα αιτήματα MCP</value></data>
-  <data name="NtfBody_mcp_auth_failures" xml:space="preserve"><value>{0} αιτήματα MCP απορρίφθηκαν (401/403) τα τελευταία 15 λεπτά (όριο {1}). Ελέγξτε τα διαπιστευτήρια των πελατών ή πιθανές απόπειρες ανίχνευσης.</value></data>
+  <data name="NtfBody_mcp_auth_failures" xml:space="preserve"><value>{0, plural, one {# αίτημα MCP απορρίφθηκε} other {# αιτήματα MCP απορρίφθηκαν}} (401/403) τα τελευταία 15 λεπτά (όριο {1}). Ελέγξτε τα διαπιστευτήρια των πελατών ή πιθανές απόπειρες ανίχνευσης.</value></data>
   <data name="NtfType_usage_rate_limited" xml:space="preserve"><value>Συμπληρώθηκαν τα όρια ρυθμού</value></data>
   <data name="NtfTitle_usage_rate_limited" xml:space="preserve"><value>Αιτήματα απορρίφθηκαν από τα όρια ρυθμού</value></data>
-  <data name="NtfBody_usage_rate_limited" xml:space="preserve"><value>{0} αιτήματα API και MCP απορρίφθηκαν από τα όρια ρυθμού τα τελευταία 15 λεπτά (όριο {1}).</value></data>
+  <data name="NtfBody_usage_rate_limited" xml:space="preserve"><value>{0, plural, one {# αίτημα API ή MCP απορρίφθηκε} other {# αιτήματα API και MCP απορρίφθηκαν}} από τα όρια ρυθμού τα τελευταία 15 λεπτά (όριο {1}).</value></data>
   <data name="NtfType_embedding_unavailable" xml:space="preserve"><value>Το μοντέλο ενσωματώσεων δεν είναι διαθέσιμο</value></data>
   <data name="NtfTitle_embedding_unavailable" xml:space="preserve"><value>Το μοντέλο ενσωματώσεων '{0}' δεν είναι διαθέσιμο</value></data>
   <data name="NtfBody_embedding_unavailable" xml:space="preserve"><value>Η σημασιολογική αναζήτηση μεταπίπτει σε αναζήτηση λέξεων-κλειδιών και τα νέα τμήματα δεν λαμβάνουν ενσωματώσεις.</value></data>
@@ -4112,7 +4114,7 @@
   <data name="NtfBody_ai_model_out_of_memory" xml:space="preserve"><value>{1}: δεν υπάρχει αρκετή ελεύθερη μνήμη για το μοντέλο. {2}</value></data>
   <data name="NtfType_ai_model_energy_save_unload" xml:space="preserve"><value>Το μοντέλο AI αποφορτώθηκε για εξοικονόμηση ενέργειας</value></data>
   <data name="NtfTitle_ai_model_energy_save_unload" xml:space="preserve"><value>Το μοντέλο AI {0} αποφορτώθηκε για εξοικονόμηση ενέργειας</value></data>
-  <data name="NtfBody_ai_model_energy_save_unload" xml:space="preserve"><value>Το μοντέλο ήταν αδρανές για {1} λεπτά· θα φορτωθεί ξανά για την επόμενη απάντηση.</value></data>
+  <data name="NtfBody_ai_model_energy_save_unload" xml:space="preserve"><value>Το μοντέλο ήταν αδρανές για {1, plural, one {# λεπτό} other {# λεπτά}}· θα φορτωθεί ξανά για την επόμενη απάντηση.</value></data>
   <data name="NtfType_ai_model_download_finished" xml:space="preserve"><value>Η λήψη του μοντέλου ολοκληρώθηκε</value></data>
   <data name="NtfTitle_ai_model_download_finished" xml:space="preserve"><value>Η λήψη του {0} ολοκληρώθηκε</value></data>
   <data name="NtfBody_ai_model_download_finished" xml:space="preserve"><value>{1} λήφθηκε και επαληθεύτηκε.</value></data>
@@ -4178,12 +4180,12 @@
   <data name="ProjectStructureHint" xml:space="preserve"><value>Υποέργα που βρέθηκαν στα ευρετηριασμένα αρχεία build (λύσεις, αρχεία έργων και πακέτων) και οι μεταξύ τους εξαρτήσεις.</value></data>
   <data name="ProjectStructureUnavailable" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της δομής.</value></data>
   <data name="ProjectStructureEmpty" xml:space="preserve"><value>Δεν βρέθηκαν υποέργα: δεν υπάρχουν ευρετηριασμένα αρχεία λύσης, έργου ή πακέτου για αυτό το έργο.</value></data>
-  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} υποέργα · {1} σημεία εισόδου · {2} έργα δοκιμών</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0, plural, one {# υποέργο} other {# υποέργα}} · {1, plural, one {# σημείο εισόδου} other {# σημεία εισόδου}} · {2, plural, one {# έργο δοκιμών} other {# έργα δοκιμών}}</value></data>
   <data name="StructureArchitectureMap" xml:space="preserve"><value>Χάρτης αρχιτεκτονικής</value></data>
   <data name="StructureSolution" xml:space="preserve"><value>Λύση</value></data>
   <data name="StructureWorkspace" xml:space="preserve"><value>Χώρος εργασίας</value></data>
-  <data name="StructureMembers" xml:space="preserve"><value>{0} μέλη</value></data>
-  <data name="StructureFiles" xml:space="preserve"><value>{0} αρχεία</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0, plural, one {# μέλος} other {# μέλη}}</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0, plural, one {# αρχείο} other {# αρχεία}}</value></data>
   <data name="StructureDependsOn" xml:space="preserve"><value>Εξαρτάται από</value></data>
   <data name="StructureShowAll" xml:space="preserve"><value>Εμφάνιση όλων ({0})</value></data>
   <data name="StructureShowLess" xml:space="preserve"><value>Εμφάνιση λιγότερων</value></data>
@@ -4249,7 +4251,7 @@
   <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Μη φορτωμένο — η αυτόματη φόρτωση είναι απενεργοποιημένη</value></data>
   <data name="ModelPickerAbout" xml:space="preserve"><value>περίπου {0}</value></data>
   <data name="ModelPickerSingleSlot" xml:space="preserve"><value>1 συνομιλία τη φορά</value></data>
-  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0} συνομιλίες ταυτόχρονα μόλις φορτωθεί</value></data>
+  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0, plural, one {# συνομιλία} other {# συνομιλίες}} ταυτόχρονα μόλις φορτωθεί</value></data>
   <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>Φορτώνεται πρώτα (περίπου {0} δ) και μετά απαντά</value></data>
   <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>Φορτώνεται πρώτα και μετά απαντά</value></data>
   <data name="ModelPickerManual" xml:space="preserve"><value>Πρέπει πρώτα να το φορτώσει ένας διαχειριστής</value></data>
@@ -4337,13 +4339,13 @@
   <data name="RangeFrom" xml:space="preserve"><value>Από</value></data>
   <data name="RangeUntil" xml:space="preserve"><value>Έως</value></data>
   <data name="RangeApply" xml:space="preserve"><value>Εφαρμογή</value></data>
-  <data name="RangeCustomHint" xml:space="preserve"><value>Ώρες σε {0}. Έως {1} ημέρες πίσω (διατήρηση αυτών των δεδομένων).</value></data>
+  <data name="RangeCustomHint" xml:space="preserve"><value>Ώρες σε {0}. Έως {1, plural, one {# ημέρα} other {# ημέρες}} πίσω (διατήρηση αυτών των δεδομένων).</value></data>
   <data name="RangeSummary" xml:space="preserve"><value>{0} – {1}</value></data>
-  <data name="RangeBeyondRetention" xml:space="preserve"><value>Μεγαλύτερο από τη διατήρηση των {0} ημερών</value></data>
+  <data name="RangeBeyondRetention" xml:space="preserve"><value>Μεγαλύτερο από τη διατήρηση {0, plural, one {της # ημέρας} other {των # ημερών}}</value></data>
   <data name="RangeErrorDate" xml:space="preserve"><value>Εισαγάγετε ημερομηνία και ώρα.</value></data>
   <data name="RangeErrorOrder" xml:space="preserve"><value>Το τέλος πρέπει να είναι μετά την αρχή.</value></data>
-  <data name="RangeErrorTooLong" xml:space="preserve"><value>Το διάστημα μπορεί να είναι έως {0} ημέρες.</value></data>
-  <data name="RangeErrorBeforeRetention" xml:space="preserve"><value>Τα δεδομένα αυτά διατηρούνται {0} ημέρες: επιλέξτε μεταγενέστερη αρχή.</value></data>
+  <data name="RangeErrorTooLong" xml:space="preserve"><value>Το διάστημα μπορεί να είναι έως {0, plural, one {# ημέρα} other {# ημέρες}}.</value></data>
+  <data name="RangeErrorBeforeRetention" xml:space="preserve"><value>Τα δεδομένα αυτά διατηρούνται {0, plural, one {# ημέρα} other {# ημέρες}}: επιλέξτε μεταγενέστερη αρχή.</value></data>
   <data name="RangeErrorFuture" xml:space="preserve"><value>Η αρχή δεν μπορεί να είναι στο μέλλον.</value></data>
   <data name="ResolutionRawSamples" xml:space="preserve"><value>Ακατέργαστα δείγματα (κάθε {0} δ)</value></data>
   <data name="ResolutionMinuteAverages" xml:space="preserve"><value>Μέσοι όροι ανά λεπτό</value></data>
@@ -4374,7 +4376,7 @@
   <data name="StorageEstimated" xml:space="preserve"><value>Εκτιμώμενο μέγεθος</value></data>
   <data name="StorageEditElsewhere" xml:space="preserve"><value>Αλλαγή στις ρυθμίσεις του</value></data>
   <data name="StorageKeptForever" xml:space="preserve"><value>έως τη διαγραφή</value></data>
-  <data name="StorageKeptDays" xml:space="preserve"><value>{0} ημέρες</value></data>
+  <data name="StorageKeptDays" xml:space="preserve"><value>{0, plural, one {# ημέρα} other {# ημέρες}}</value></data>
   <data name="StorageUnbounded" xml:space="preserve"><value>αυξάνεται χωρίς όριο</value></data>
   <data name="StorageEstimateHint" xml:space="preserve"><value>{0} με περίπου {1} γραμμές ανά ημέρα</value></data>
   <data name="StorageTotal" xml:space="preserve"><value>Σύνολο περίπου {0} ({1}). Οι εκτιμήσεις περιλαμβάνουν τα ευρετήρια· μετά από διαγραφές το αρχείο της βάσης μικραίνει μόνο όταν συμπιεστεί.</value></data>
@@ -4390,7 +4392,7 @@
   <data name="StorageItem_audit" xml:space="preserve"><value>Αρχείο ελέγχου</value></data>
   <data name="StorageItem_chat_usage" xml:space="preserve"><value>Εγγραφές χρήσης της συνομιλίας ΤΝ</value></data>
   <data name="StorageItem_chat_conversations" xml:space="preserve"><value>Συνομιλίες ΤΝ</value></data>
-  <data name="RetentionResultTiers" xml:space="preserve"><value>Αφαιρέθηκαν {0} τιμές ανά λεπτό, {1} ωριαίες και {2} ημερήσιες συγκεντρώσεις, {3} ειδοποιήσεις και {4} εκτελέσεις ευρετηρίασης· διαγράφηκαν {5} κείμενα ερωτημάτων.</value></data>
+  <data name="RetentionResultTiers" xml:space="preserve"><value>Αφαιρέθηκαν {0, plural, one {# τιμή ανά λεπτό} other {# τιμές ανά λεπτό}}, {1, plural, one {# ωριαία} other {# ωριαίες}} και {2, plural, one {# ημερήσια συγκέντρωση} other {# ημερήσιες συγκεντρώσεις}}, {3, plural, one {# ειδοποίηση} other {# ειδοποιήσεις}} και {4, plural, one {# εκτέλεση ευρετηρίασης} other {# εκτελέσεις ευρετηρίασης}}· {5, plural, one {διαγράφηκε # κείμενο ερωτήματος} other {διαγράφηκαν # κείμενα ερωτημάτων}}.</value></data>
   <data name="DiagRptTitle" xml:space="preserve"><value>Αναφορά διαγνωστικών ContextIndex</value></data>
   <data name="DiagRptGenerated" xml:space="preserve"><value>Δημιουργήθηκε {0}</value></data>
   <data name="DiagRptRedactionNote" xml:space="preserve"><value>Δεν περιέχει μυστικά, διακριτικά, συμβολοσειρές σύνδεσης, τελικά σημεία embedding, περιεχόμενα εγγράφων ή κείμενα ερωτημάτων. Οι διαδρομές του διακομιστή αντικαθίστανται από δεσμευτικά θέσης όπως &lt;project/folder&gt;, &lt;data&gt;, &lt;home&gt; και &lt;path&gt;.</value></data>
@@ -4493,7 +4495,7 @@
   <data name="AiRtFilterCustomized" xml:space="preserve"><value>Προσαρμοσμένα</value></data>
   <data name="AiRtFilterLoaded" xml:space="preserve"><value>Φορτωμένα</value></data>
   <data name="AiRtFilterAll" xml:space="preserve"><value>Όλα</value></data>
-  <data name="AiRtModelCount" xml:space="preserve"><value>{0} από {1} μοντέλα</value></data>
+  <data name="AiRtModelCount" xml:space="preserve"><value>{0} από {1, plural, one {# μοντέλο} other {# μοντέλα}}</value></data>
   <data name="AiRtModelColumn" xml:space="preserve"><value>Μοντέλο</value></data>
   <data name="AiRtMemoryColumn" xml:space="preserve"><value>Μνήμη</value></data>
   <data name="AiRtModelEditLabel" xml:space="preserve"><value>Επεξεργασία ρυθμίσεων του {0}</value></data>
@@ -4503,7 +4505,7 @@
   <data name="AiRtModelEditTitle" xml:space="preserve"><value>Ρυθμίσεις για {0}</value></data>
   <data name="AiRtModelEditHint" xml:space="preserve"><value>Αυτές οι τιμές ισχύουν μόνο για αυτό το μοντέλο· τα κενά πεδία χρησιμοποιούν τις προεπιλογές για όλα τα μοντέλα.</value></data>
   <data name="AiRtModelDone" xml:space="preserve"><value>Τέλος</value></data>
-  <data name="AiRtSumChats" xml:space="preserve"><value>{0} συνομιλίες</value></data>
+  <data name="AiRtSumChats" xml:space="preserve"><value>{0, plural, one {# συνομιλία} other {# συνομιλίες}}</value></data>
   <data name="AiRtSumMinutes" xml:space="preserve"><value>{0} λεπ.</value></data>
   <data name="AiRtSumNever" xml:space="preserve"><value>δεν αποφορτώνεται ποτέ</value></data>
   <data name="AiRtSumAutoOn" xml:space="preserve"><value>φορτώνεται αυτόματα</value></data>
@@ -4511,12 +4513,14 @@
   <data name="AiRtSumNoSchedules" xml:space="preserve"><value>χωρίς χρονοδιαγράμματα</value></data>
   <data name="AiRtSumDefaults" xml:space="preserve"><value>Προεπιλογές</value></data>
   <data name="AiPlPinUnusable" xml:space="preserve"><value>Καρφιτσωμένο στο {0}, αλλά δεν μπορεί να χρησιμοποιηθεί τώρα</value></data>
+  <data name="AiPinReason_load_failed" xml:space="preserve"><value>Η φόρτωση του μοντέλου σε αυτή τη GPU απέτυχε (συχνά λίγη μνήμη γραφικών).</value></data>
+  <data name="AiPinReason_no_device" xml:space="preserve"><value>Το llama.cpp δεν μπορεί να χρησιμοποιήσει αυτή τη GPU (λογισμικό απόδοσης ή παλαιότερη από Vulkan 1.2).</value></data>
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Τεχνικές λεπτομέρειες</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Δεν υπήρχε χώρος για αυτό το μοντέλο. Με την επιλογή «Αποφόρτωση αδρανών μοντέλων για χώρο» τα αδρανή μοντέλα αποφορτώνονται αυτόματα για αυτό.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Ενεργοποίηση</value></data>
   <data name="AiEventsTitle" xml:space="preserve"><value>Συμβάντα μοντέλων</value></data>
   <data name="AiEventsSubtitle" xml:space="preserve"><value>Κάθε φόρτωση, αποφόρτωση, αποτυχία και εναλλακτική λύση των τοπικών μοντέλων, πρώτα τα πιο πρόσφατα. {0}</value></data>
-  <data name="AiEventsKeptDays" xml:space="preserve"><value>Τα συμβάντα παλαιότερα από {0} ημέρες διαγράφονται.</value></data>
+  <data name="AiEventsKeptDays" xml:space="preserve"><value>Τα συμβάντα παλαιότερα από {0, plural, one {# ημέρα} other {# ημέρες}} διαγράφονται.</value></data>
   <data name="AiEventsKeptForever" xml:space="preserve"><value>Τα συμβάντα διατηρούνται μόνιμα (Διαγραφή συμβάντων μοντέλων παλαιότερων από: Ποτέ).</value></data>
   <data name="AiEventsBack" xml:space="preserve"><value>Τοπικά μοντέλα ΤΝ</value></data>
   <data name="AiEventsFilters" xml:space="preserve"><value>Φιλτράρισμα συμβάντων</value></data>
@@ -4524,7 +4528,7 @@
   <data name="AiEventsEvent" xml:space="preserve"><value>Τι συνέβη</value></data>
   <data name="AiEventsAllKinds" xml:space="preserve"><value>Όλα τα συμβάντα</value></data>
   <data name="AiEventsNone" xml:space="preserve"><value>Δεν υπάρχουν συμβάντα σε αυτή την περίοδο.</value></data>
-  <data name="AiEventsTotal" xml:space="preserve"><value>{0} συμβάντα</value></data>
+  <data name="AiEventsTotal" xml:space="preserve"><value>{0, plural, one {# συμβάν} other {# συμβάντα}}</value></data>
   <data name="AiEventsLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των συμβάντων.</value></data>
   <data name="AiRtAllEvents" xml:space="preserve"><value>Όλα τα συμβάντα αυτού του μοντέλου</value></data>
   <data name="AiEventRetention" xml:space="preserve"><value>Διαγραφή συμβάντων μοντέλων παλαιότερων από</value></data>
@@ -4535,7 +4539,7 @@
   <data name="AiEventKeep1Year" xml:space="preserve"><value>1 έτος</value></data>
   <data name="AiEventKeep2Years" xml:space="preserve"><value>2 έτη</value></data>
   <data name="AiEventKeepNever" xml:space="preserve"><value>Ποτέ</value></data>
-  <data name="AiEventKeepDays" xml:space="preserve"><value>{0} ημέρες</value></data>
+  <data name="AiEventKeepDays" xml:space="preserve"><value>{0, plural, one {# ημέρα} other {# ημέρες}}</value></data>
   <data name="AiEvtKind_loaded" xml:space="preserve"><value>Φορτώθηκε από διαχειριστή</value></data>
   <data name="AiEvtKind_auto_loaded" xml:space="preserve"><value>Φορτώθηκε αυτόματα</value></data>
   <data name="AiEvtKind_reloaded" xml:space="preserve"><value>Φορτώθηκε ξανά</value></data>
@@ -4606,7 +4610,7 @@
   <data name="ConnectorLastCheck" xml:space="preserve"><value>Τελευταίος έλεγχος {0} ({1}): {2}.</value></data>
   <data name="ConnectorLastCheckPassed" xml:space="preserve"><value>έτοιμο για παροχή βάσεων έργων</value></data>
   <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>δεν είναι έτοιμο (δείτε τους ελέγχους)</value></data>
-  <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Ελέγχεται αυτόματα κάθε {0} λεπτά· οι διαχειριστές ειδοποιούνται όταν ένας έλεγχος αποτύχει.</value></data>
+  <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Ελέγχεται αυτόματα κάθε {0, plural, one {# λεπτό} other {# λεπτά}}· οι διαχειριστές ειδοποιούνται όταν ένας έλεγχος αποτύχει.</value></data>
   <data name="ConnectorCheckScheduleOff" xml:space="preserve"><value>Οι αυτόματοι έλεγχοι είναι απενεργοποιημένοι (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</value></data>
   <data name="ConnectorTriggerScheduled" xml:space="preserve"><value>αυτόματος</value></data>
   <data name="ConnectorTriggerSave" xml:space="preserve"><value>κατά την αποθήκευση</value></data>
@@ -4731,7 +4735,7 @@
   <data name="UsageStatsNotRegistered" xml:space="preserve"><value>Ανατίθεται από τον παραλήπτη στην πρώτη αποστολή</value></data>
   <data name="UsageStatsCollectingSince" xml:space="preserve"><value>Συλλογή από</value></data>
   <data name="UsageStatsPending" xml:space="preserve"><value>Ώρες σε αναμονή αποστολής</value></data>
-  <data name="UsageStatsSent" xml:space="preserve"><value>Ώρες που στάλθηκαν (διατηρούνται {0} ημέρες)</value></data>
+  <data name="UsageStatsSent" xml:space="preserve"><value>Ώρες που στάλθηκαν (διατηρούνται {0, plural, one {# ημέρα} other {# ημέρες}})</value></data>
   <data name="UsageStatsChain" xml:space="preserve"><value>Έλεγχος ακεραιότητας</value></data>
   <data name="UsageStatsChainOk" xml:space="preserve"><value>Ακέραιη</value></data>
   <data name="UsageStatsChainBroken" xml:space="preserve"><value>Σπασμένη στην ώρα αρ. {0}: τα αποθηκευμένα στατιστικά άλλαξαν και δεν αποστέλλονται. Διαγράψτε τα τοπικά στατιστικά για να ξεκινήσετε από την αρχή.</value></data>
@@ -4739,7 +4743,7 @@
   <data name="UsageStatsNotYet" xml:space="preserve"><value>Όχι ακόμη</value></data>
   <data name="UsageStatsResult" xml:space="preserve"><value>Αποτέλεσμα</value></data>
   <data name="UsageStatsNextSend" xml:space="preserve"><value>Επόμενη αποστολή</value></data>
-  <data name="UsageStatsResultSent" xml:space="preserve"><value>Στάλθηκε ({0} ώρες)</value></data>
+  <data name="UsageStatsResultSent" xml:space="preserve"><value>Στάλθηκε ({0, plural, one {# ώρα} other {# ώρες}})</value></data>
   <data name="UsageStatsResultNothing" xml:space="preserve"><value>Τίποτα για αποστολή</value></data>
   <data name="UsageStatsResultChainBroken" xml:space="preserve"><value>Δεν στάλθηκε: τα αποθηκευμένα στατιστικά άλλαξαν</value></data>
   <data name="UsageStatsResultRegistrationFailed" xml:space="preserve"><value>Δεν στάλθηκε: η εγγραφή στον παραλήπτη απέτυχε· θα επαναληφθεί αργότερα</value></data>
@@ -4760,4 +4764,37 @@
   <data name="UsageStatsOpen" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Ανώνυμες μετρήσεις που βοηθούν να βελτιωθεί το ContextIndex: δείτε ακριβώς τι αποστέλλεται, στείλτε τώρα ή απενεργοποιήστε.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
+  <data name="UnlockUser" xml:space="preserve"><value>Ξεκλείδωμα</value></data>
+  <data name="UnlockNamed" xml:space="preserve"><value>Ξεκλείδωμα του {0}</value></data>
+  <data name="UserUnlocked" xml:space="preserve"><value>Ο λογαριασμός {0} ξεκλειδώθηκε και μπορεί να συνδεθεί ξανά.</value></data>
+  <data name="CliOnPathHint" xml:space="preserve"><value>Δεν βρέθηκε CLI δίπλα σε αυτόν τον διακομιστή, οπότε οι εντολές καλούν το contextindex από το PATH. Εγκαταστήστε το CLI ως εργαλείο .NET (τα πακέτα ContextIndex.Cli της έκδοσης, βλ. DEPLOYMENT.md) ή αντικαταστήστε το contextindex με τη διαδρομή του cli/contextindex από το αρχείο της έκδοσης.</value></data>
+  <data name="Svc_PgTooManyClients" xml:space="preserve"><value>Ο διακομιστής {0} δεν δέχεται άλλη σύνδεση: έχει εξαντληθεί το όριο συνδέσεων του διακομιστή (max_connections) ή αυτού του ρόλου (CONNECTION LIMIT). Κλείστε αδρανείς συνδέσεις ή αυξήστε το όριο και δοκιμάστε ξανά.</value></data>
+  <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>Ο διακομιστής {0} δεν δέχεται συνδέσεις αυτή τη στιγμή (ξεκινά, τερματίζεται ή βρίσκεται σε ανάκτηση). Δοκιμάστε ξανά σε λίγο.</value></data>
+  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση με {0}. Ελέγξτε το όνομα κεντρικού υπολογιστή, τη θύρα, το τείχος προστασίας και ότι το PostgreSQL ακούει σε αυτή τη διεύθυνση.</value></data>
+  <data name="Svc_PgCheckIncomplete" xml:space="preserve"><value>Ο έλεγχος σύνδεσης δεν επιβεβαίωσε όλες τις απαιτήσεις.</value></data>
+  <data name="Svc_DbPgWithVector" xml:space="preserve"><value>PostgreSQL {0} με pgvector {1}.</value></data>
+  <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>Το PostgreSQL {0} είναι προσβάσιμο, αλλά η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή.</value></data>
+  <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>Το PostgreSQL {0} διαθέτει το pgvector {1}, αλλά αυτός ο ρόλος δεν επιτρέπεται να το ενεργοποιήσει. Ζητήστε από έναν διαχειριστή βάσης δεδομένων να εκτελέσει: CREATE EXTENSION vector;</value></data>
+  <data name="Svc_DbPgVectorWillBeEnabled" xml:space="preserve"><value>PostgreSQL {0}· το pgvector {1} είναι διαθέσιμο και θα ενεργοποιηθεί κατά την προετοιμασία της βάσης δεδομένων.</value></data>
+  <data name="Svc_DbDatabaseCreatedOnStart" xml:space="preserve"><value>Η βάση δεδομένων '{0}' δεν υπάρχει ακόμη και θα δημιουργηθεί κατά την εκκίνηση του ContextIndex. {1}</value></data>
+  <data name="Svc_DbConnectionStringInvalid" xml:space="preserve"><value>Η συμβολοσειρά σύνδεσης δεν είναι έγκυρη: {0}</value></data>
+  <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} με FTS5.</value></data>
+  <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>Στο SQLite {0} λείπει το FTS5 (αναζήτηση πλήρους κειμένου), που απαιτεί το ContextIndex.</value></data>
+  <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Δεν είναι δυνατό το άνοιγμα της βάσης δεδομένων SQLite: {0}</value></data>
+  <data name="Phase_starting" xml:space="preserve"><value>Εκκίνηση</value></data>
+  <data name="WatchProblemTitle" xml:space="preserve"><value>Οι αλλαγές δεν παρακολουθούνται.</value></data>
+  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του {0} απέτυχε</value></data>
+  <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Αποτυχία παρακολούθησης αλλαγών</value></data>
+  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του {0} απέτυχε</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} Το έργο είναι σε λειτουργία παρακολούθησης: ξεκινήστε τη δημιουργία ευρετηρίου χειροκίνητα για να ληφθούν οι αλλαγές, μέχρι να λειτουργήσει ξανά η παρακολούθηση.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>Ο φάκελος '{0}' δεν μπορεί να παρακολουθείται για αλλαγές: έχει εξαντληθεί το όριο του λειτουργικού συστήματος για την παρακολούθηση αρχείων (Linux: αυξήστε τα fs.inotify.max_user_watches και fs.inotify.max_user_instances). Μέχρι να παρακολουθείται, οι αλλαγές ευρετηριάζονται με χειροκίνητες εκτελέσεις.</value></data>
+  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>Ο φάκελος '{0}' δεν μπορεί να παρακολουθείται για αλλαγές: {1}</value></data>
+  <data name="Svc_WatchStopped" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του φακέλου '{0}' σταμάτησε: {1}</value></data>
+  <data name="TestFilePenalty" xml:space="preserve"><value>Υποβάθμιση αρχείων δοκιμών</value></data>
+  <data name="TestFilePenaltyHint" xml:space="preserve"><value>Όταν μια αναζήτηση αναφέρει ένα σύμβολο που ορίζεται σε αρχείο πηγαίου κώδικα, τα αποτελέσματα σε αρχεία δοκιμών (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) βαθμολογούνται τόσο χαμηλότερα, ώστε ο ορισμός να εμφανίζεται πρώτος. Οι αναζητήσεις για δοκιμές δεν επηρεάζονται. Το 0 την απενεργοποιεί.</value></data>
+  <data name="Svc_SettingsTestFilePenaltyRange" xml:space="preserve"><value>Η υποβάθμιση αρχείων δοκιμών πρέπει να είναι μεταξύ 0 και 50 τοις εκατό.</value></data>
+  <data name="GsGroupLogs" xml:space="preserve"><value>Αρχεία καταγραφής</value></data>
+  <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Να επιτραπεί μία φορά</value></data>
+  <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Μόνο για αυτή την απάντηση. Η συνομιλία μένει ως έχει και θα ρωτήσω ξανά την επόμενη φορά.</value></data>
+  <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Επιτράπηκε η πρόσβαση μία φορά · Έργα ({0})</value></data>
 </root>

@@ -163,6 +163,7 @@ public static class MonitoringUi
         "indexing.failed" => localizer["NotifyIndexingFailed", projectId ?? "–"],
         "indexing.file_errors" => localizer["NotifyIndexingFileErrors", projectId ?? "–"],
         "index.stale" => localizer["NotifyIndexStale", projectId ?? "–"],
+        "indexing.watch_failed" => localizer["NotifyIndexingWatchFailed", projectId ?? "–"],
         "embedding.unavailable" => localizer["NotifyEmbeddingUnavailable"],
         "update.available" => localizer["NotifyUpdateAvailable", fallback],
         "database.unreachable" => localizer["NotifyDatabaseUnreachable"],

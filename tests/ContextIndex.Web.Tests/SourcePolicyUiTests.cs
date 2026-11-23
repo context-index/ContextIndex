@@ -120,7 +120,7 @@ public sealed class SourcePolicyUiTests : IAsyncDisposable
         var cut = context.Render<SourcePolicyPanel>(p => p.Add(c => c.Report, report));
         Assert.Contains("None configured: a central server indexes no local folder", cut.Markup, StringComparison.Ordinal);
         Assert.Single(cut.FindAll("[data-testid=source-policy-violation]"));
-        Assert.Contains("1 registered folder(s) violate the source policy", One(cut, "[data-testid=source-policy-violations]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("1 registered folder violates the source policy", One(cut, "[data-testid=source-policy-violations]").TextContent, StringComparison.Ordinal);
         Assert.Contains("ContextIndex__AllowedSourceRoots__0=", One(cut, "[data-testid=source-policy-snippet-env]").TextContent, StringComparison.Ordinal);
         Assert.Contains("\"AllowedSourceRoots\"", One(cut, "[data-testid=source-policy-snippet-json]").TextContent, StringComparison.Ordinal);
     }

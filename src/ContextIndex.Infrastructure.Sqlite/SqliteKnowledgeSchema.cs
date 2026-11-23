@@ -9,8 +9,14 @@ namespace ContextIndex.Infrastructure.Sqlite;
 /// </summary>
 public static class SqliteKnowledgeSchema
 {
-    /// <summary>Upgrade steps after version 1, in order (the step at index i upgrades version i+1 to i+2). Empty: version 1 is current.</summary>
-    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [];
+    /// <summary>Upgrade steps after version 1, in order (the step at index i upgrades version i+1 to i+2).</summary>
+    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [new(1, V2, RequiresBackup: false)];
+
+    /// <summary>
+    /// FROZEN version-2 step: no change. Version 2 adds PostgreSQL's FTS5-equivalent keyword index (<c>PostgresKnowledgeSchema.V2</c>);
+    /// the version is shared by both providers, so SQLite databases only record it (without a backup: nothing is modified).
+    /// </summary>
+    public const string V2 = "SELECT 1;";
 
     /// <summary>FROZEN version-1 schema (idempotent statements; also used to repair a partially created version-1 database).</summary>
     public const string V1 = """

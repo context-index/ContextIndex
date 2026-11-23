@@ -64,9 +64,10 @@
   <data name="Administration_4b42c669" xml:space="preserve"><value>Administration</value></data>
   <data name="Administrators_list_the_keys_dc2b8cda" xml:space="preserve"><value>Administrators: list the keys of every user instead of only your own.</value></data>
   <data name="All_diagnostics_cb9bb979" xml:space="preserve"><value>All diagnostics.</value></data>
-  <data name="Allow_allow_true_projectIds_28dfc3a4" xml:space="preserve"><value>Allow (allow=true; projectIds: some of the listed projects, null or empty = all readable projects) or decline an open access request ('consent-required'). Allowing re-checks the permissions and switches the conversation to 'My projects' with that scope; then answer the question again with consentMessageId on POST .../messages.</value></data>
+  <data name="Allow_allow_true_projectIds_7762a61f" xml:space="preserve"><value>Allow (allow=true; projectIds: some of the listed projects, null or empty = all readable projects; once=true: for this answer only, not remembered) or decline an open access request ('consent-required'). Allowing re-checks the permissions and switches the conversation to 'My projects' with that scope (allowing once leaves the conversation's scope unchanged); then answer the question again with consentMessageId on POST .../messages.</value></data>
   <data name="Allow_non_loopback_endpoints_ebe3450e" xml:space="preserve"><value>Allow non-loopback endpoints. Off by default so that source text never leaves the machine unintentionally.</value></data>
   <data name="Allow_or_refuse_the_d4bbafd4" xml:space="preserve"><value>Allow or refuse the installation of unsigned packages and packages of untrusted publishers.</value></data>
+  <data name="Allow_once_this_answer_883e0b5e" xml:space="preserve"><value>Allow once (this answer only)</value></data>
   <data name="Allow_searching_two_projects_248a5efc" xml:space="preserve"><value>Allow searching two projects</value></data>
   <data name="Allow_web_search_154dbd40" xml:space="preserve"><value>Allow web search</value></data>
   <data name="Allowed_values_0c0c9a7b" xml:space="preserve"><value>Allowed values:</value></data>
@@ -771,4 +772,8 @@ server and answered with a generic **500**.</value></data>
   <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Send the pending buckets now (audited). 409 with the code usage-statistics-disabled or usage-statistics-no-endpoint.</value></data>
   <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Delete the local usage statistics (sent and unsent buckets) and start a new chain (audited).</value></data>
   <data name="Disabled_75081b59" xml:space="preserve"><value>Disabled</value></data>
+  <data name="One_project_configuration_folder_00a0a3f2" xml:space="preserve"><value>One project configuration (folder paths only when the caller can manage the project); the Location of a created project.</value></data>
+  <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>The Location header points to GET /api/v1/monitoring/indexing/runs/{runId}: the run's status, timings and live progress.</value></data>
+  <data name="One_reference_query_with_193de5e0" xml:space="preserve"><value>One reference query with its last evaluation; the Location of a created reference query.</value></data>
+  <data name="One_system_webhook_never_4f4fa432" xml:space="preserve"><value>One system webhook (never the URL or secrets); the Location of a created webhook.</value></data>
 </root>

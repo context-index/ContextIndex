@@ -10,3 +10,5 @@
 # Vendored third-party files are kept byte-identical to the published release (SHA-256 in THIRD-PARTY-NOTICES.md).
 src/ContextIndex.Web/wwwroot/lib/** -text
 docker/postgres/** text eol=lf
+# Service manager files (systemd unit, launchd property list): read on Linux/macOS and embedded in the CLI, always LF.
+contrib/** text eol=lf

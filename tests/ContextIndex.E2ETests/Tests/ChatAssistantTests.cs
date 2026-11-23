@@ -447,7 +447,7 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         var hit = hub.GetByTestId("ai-hf-hit");
         await Expect(hit).ToHaveCountAsync(1);
         await Expect(hit).ToHaveAttributeAsync("data-repo", "e2e/Qwen3-4B-GGUF");
-        await Expect(hub.GetByTestId("ai-hf-count")).ToContainTextAsync("1 of 3 results");
+        await Expect(hub.GetByTestId("ai-hf-count")).ToContainTextAsync("Of 3 results, 1 matches the filters");
         await Expect(hit.GetByTestId("ai-hf-params")).ToHaveTextAsync("4B");
         await Expect(hit.GetByTestId("ai-hf-estimate")).ToContainTextAsync("tokens/s");
         await Expect(hit).ToContainTextAsync("Q8_0");

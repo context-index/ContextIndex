@@ -1,0 +1,16 @@
+@* The access level of a project grant with what the user's role ceiling makes of it (Administration → Users & Access). *@
+@inject IStringLocalizer<SharedResource> L
+
+<Badge Tone="@(Capped ? Tone.Neutral : Permission.Level == "Manage" ? Tone.Accent : Tone.Neutral)" data-testid="grant-level">@AccessUi.Level(L, Permission.Level)</Badge>
+@if (Note is { } note)
+{
+    <div class="ci-cell-sub" data-testid="grant-ceiling">@note</div>
+}
+
+@code {
+    [Parameter, EditorRequired] public PermissionSummary Permission { get; set; } = default!;
+
+    private bool Capped => Permission.Ceiling == GrantCeiling.Role;
+
+    private string? Note => AccessUi.CeilingNote(L, Permission);
+}

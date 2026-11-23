@@ -24,6 +24,9 @@ public sealed partial class MigrationHistoryTests
     private const string SqliteV1Hash = "aae8fff53bb842063c5be714883120b5db06dbdc878e3749b870a80fbb6ba2d4";
     private const string PostgresV1Hash = "4b7441f70a3d6df56632f7e4bf1a7dfae2948898678f90288b72f6b293a30a65";
     private const string PostgresDropV1Hash = "8c13bb21d3d7eed97c306a6967aa05812e1c815421e6518642003764aecbc051";
+    // SHA-256 of the version-2 knowledge steps (line endings normalized to \n).
+    private const string SqliteV2Hash = "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a";
+    private const string PostgresV2Hash = "9c7704b89390de797fca36bf7af7d8dca601b8b31e90a21a64cf65d48a41fc36";
     private const string RecordVariable = "CONTEXTINDEX_RECORD_MIGRATION_HISTORY";
 
     /// <summary>
@@ -107,6 +110,20 @@ public sealed partial class MigrationHistoryTests
         Assert.Equal(SqliteV1Hash, Hash(Assert.IsType<SqlOperation>(Assert.Single(UpOperations("sqlite", "_KnowledgeSchemaV1"))).Sql));
         Assert.Equal(PostgresV1Hash, Hash(Assert.IsType<SqlOperation>(Assert.Single(UpOperations("postgresql", "_KnowledgeSchemaV1"))).Sql));
         Assert.Equal(PostgresDropV1Hash, Hash(Assert.IsType<SqlOperation>(Assert.Single(UpOperations("postgresql", "_KnowledgeSchemaV1", down: true))).Sql));
+    }
+
+    [Fact]
+    public void Version_2_knowledge_steps_are_frozen_and_the_management_migrations_run_the_same_sql()
+    {
+        Assert.Equal(SqliteV2Hash, Hash(SqliteKnowledgeSchema.V2));
+        Assert.Equal(PostgresV2Hash, Hash(PostgresKnowledgeSchema.V2));
+        Assert.Equal(PostgresKnowledgeSchema.V2, Assert.Single(PostgresKnowledgeSchema.Steps).Sql);
+        Assert.Equal(SqliteKnowledgeSchema.V2, Assert.Single(SqliteKnowledgeSchema.Steps).Sql);
+        // The shared knowledge tables of the management database get the step from an EF Core migration (frozen copy plus the version).
+        const string version = "UPDATE kn_meta SET value = '2' WHERE key = 'schema_version' AND value = '1';";
+        Assert.Equal(Normalize(PostgresKnowledgeSchema.V2) + "\n" + version,
+            Normalize(Assert.IsType<SqlOperation>(Assert.Single(UpOperations("postgresql", "_KnowledgeSchemaV2"))).Sql));
+        Assert.Equal(version, Assert.IsType<SqlOperation>(Assert.Single(UpOperations("sqlite", "_KnowledgeSchemaV2"))).Sql);
     }
 
     [Fact]

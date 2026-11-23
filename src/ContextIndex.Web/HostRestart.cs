@@ -4,8 +4,10 @@ namespace ContextIndex.Web;
 /// Restarts the web host inside the same process (<c>Program</c> builds a new host when the old one stopped for a restart).
 /// Used by the first-run setup after a database was chosen: the management database is selected before the service
 /// container is built, so the new database is only used by a new host. The current request is answered first.
+/// Under a service manager (Windows service, systemd) the process ends instead and the service manager starts a new one: the
+/// service lifetime belongs to the process, a second host cannot report to it.
 /// </summary>
-public sealed class HostRestart(IHostApplicationLifetime lifetime, ILogger<HostRestart> logger)
+public sealed class HostRestart(IHostApplicationLifetime lifetime, ILogger<HostRestart> logger, IServiceProvider services)
 {
     private readonly TaskCompletionSource requested = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -17,6 +19,12 @@ public sealed class HostRestart(IHostApplicationLifetime lifetime, ILogger<HostR
 
     /// <summary>A restart was requested: <c>Program</c> starts a new host after this one stopped.</summary>
     public bool Requested => requested.Task.IsCompleted;
+
+    /// <summary>
+    /// The restart ends the process (exit code <see cref="Infrastructure.Hosting.ServiceDefinition.RestartExitCode"/>) and the
+    /// service manager starts it again, instead of a new host in the same process.
+    /// </summary>
+    public bool ExitsProcess { get; private set; }
 
     /// <summary>Completes when a restart is requested (tests restart their own host).</summary>
     public Task WhenRequested => requested.Task;
@@ -32,6 +40,13 @@ public sealed class HostRestart(IHostApplicationLifetime lifetime, ILogger<HostR
         if (!requested.TrySetResult()) return;
         logger.LogWarning("Restarting ContextIndex: {Reason}", reason);
         if (!StopsHost) return;
+        if (ServiceHosting.Current(services) is var manager and not Infrastructure.Hosting.ServiceManager.None)
+        {
+            ExitsProcess = true;
+            ServiceHosting.PrepareRestart(services);
+            logger.LogWarning("ContextIndex runs as a {ServiceManager} service: the process ends with exit code {ExitCode} and the service manager starts it " +
+                              "again (Windows: the service's recovery actions; systemd: Restart=on-failure)", manager, Infrastructure.Hosting.ServiceDefinition.RestartExitCode);
+        }
         _ = Task.Run(async () =>
         {
             await Task.Delay(Delay);

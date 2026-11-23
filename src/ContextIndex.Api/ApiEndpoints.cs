@@ -180,6 +180,14 @@ public static class ApiEndpoints
                 return Results.Ok((await service.ListAsync(scope, http.RequestAborted)).Select(p => ProjectService.ForCaller(scope, p)).ToList());
             })
             .WithSummary("Project configurations visible to the caller (folder paths only for projects the caller can manage).").Produces<IReadOnlyList<Project>>();
+        projects.MapGet("/{id}", async (HttpContext http, ProjectService service, string id) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                var project = await service.GetAsync(scope, id.Trim().ToLowerInvariant(), http.RequestAborted) ?? throw new NotFoundException("Project not found.");
+                return Results.Ok(ProjectService.ForCaller(scope, project));
+            })
+            .WithSummary("One project configuration (folder paths only when the caller can manage the project); the Location of a created project.")
+            .Produces<Project>();
         projects.MapPost("", async (HttpContext http, ProjectService service, ProjectEmbeddingService embeddingModels, Project project, [FromQuery] string? storage,
                 [FromQuery] bool? fallbackConfirmed, [FromQuery] string? fallbackReason, [FromQuery] string? embeddingModel) =>
             {
@@ -223,8 +231,11 @@ public static class ApiEndpoints
                 var scope = await http.GetAccessScopeAsync();
                 if (!scope.CanManage(id)) return Results.Problem("You cannot manage this project.", statusCode: 403);
                 var run = await coordinator.EnqueueAsync(id, IndexTrigger.Api, request?.FullRebuild ?? false, scope.DisplayName, http.RequestAborted);
-                return Results.Accepted($"/api/v1/manage/runs/{run.Id}", IndexRunSummary.From(run));
-            }).WithSummary("Queue an indexing run.").Produces<IndexRunSummary>(StatusCodes.Status202Accepted);
+                // The run's status and live progress: the indexing run endpoint of the monitoring API (like retry-failed).
+                return Results.Accepted(IndexRunLocation(run.Id), IndexRunSummary.From(run));
+            }).WithSummary("Queue an indexing run.")
+            .WithDescription("The Location header points to GET /api/v1/monitoring/indexing/runs/{runId}: the run's status, timings and live progress.")
+            .Produces<IndexRunSummary>(StatusCodes.Status202Accepted);
         projects.MapGet("/{id}/git", async (HttpContext http, ProjectService service, IGitInspector git, string id) =>
             {
                 var scope = await http.GetAccessScopeAsync();
@@ -413,6 +424,9 @@ public static class ApiEndpoints
         Branch = branch, ApprovedOnly = approvedOnly ?? false, CommittedOnly = committedOnly ?? false, MinimumCertainty = minimumCertainty,
         IncludeInferred = includeInferred ?? false,
     };
+
+    /// <summary>The URL of an indexing run (status, timings, live progress): the Location of every response that queues a run.</summary>
+    public static string IndexRunLocation(Guid runId) => $"/api/v1/monitoring/indexing/runs/{runId}";
 
     private static ApiKeyResponse ToResponse(ApiKey k) =>
         new(k.Id, k.Name, k.Prefix, k.OwnerUserId, k.ProjectIds, k.CreatedAt, k.ExpiresAt, k.LastUsedAt, k.RevokedAt);

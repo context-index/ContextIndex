@@ -2,6 +2,9 @@ using System.Text.RegularExpressions;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
 using ContextIndex.E2ETests.Infrastructure;
+using ContextIndex.Modules.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
 using static Microsoft.Playwright.Assertions;
 
 namespace ContextIndex.E2ETests.Tests;
@@ -170,6 +173,37 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await ExpectSnackbarAsync("User carol deleted.");
         await Expect(UserRow("carol")).ToHaveCountAsync(0);
         await Expect(PermissionRows.Filter(new() { HasText = "carol" })).ToHaveCountAsync(0);
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task A_locked_out_user_can_be_unlocked()
+    {
+        await Server.CreateUserAsync("lena", "Lena-Password-12", Roles.Reader);
+        // Lock the account as five failed remote sign-ins would (sign-ins from this machine never lock in local mode).
+        await Server.WithScopeAsync(async sp =>
+        {
+            var users = sp.GetRequiredService<UserManager<ApplicationUser>>();
+            await users.SetLockoutEndDateAsync((await users.FindByNameAsync("lena"))!, DateTimeOffset.UtcNow.AddMinutes(15));
+        });
+
+        await GotoAsync("/admin/users");
+        var lena = UserRow("lena");
+        await Expect(lena).ToContainTextAsync("Locked out");
+        // Only locked-out accounts offer the action.
+        await Expect(UserRow("admin").GetByRole(AriaRole.Button, new() { Name = "Unlock admin" })).ToHaveCountAsync(0);
+        await lena.GetByRole(AriaRole.Button, new() { Name = "Unlock lena" }).ClickAsync();
+        await ExpectSnackbarAsync("lena was unlocked and can sign in again.");
+        await Expect(lena).ToContainTextAsync("Active");
+        await Expect(lena.GetByRole(AriaRole.Button, new() { Name = "Unlock lena" })).ToHaveCountAsync(0);
+
+        // The password is unchanged.
+        await SwitchUserAsync(null, null);
+        await LoginAsync("lena", "Lena-Password-12");
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Overview", Level = 1 })).ToBeVisibleAsync();
+        await SwitchUserAsync(AppServer.AdminUser, AppServer.AdminPassword);
+        await GotoAsync("/admin/audit");
+        await Expect(AuditRows.Filter(new() { HasText = "user.unlocked" }).First).ToContainTextAsync("lena");
         await AssertHealthyAsync();
     }
 

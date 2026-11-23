@@ -54,6 +54,29 @@ public sealed class PluginToolingTests : IDisposable
         return folder;
     }
 
+    [Theory]
+    [InlineData("--help")]
+    [InlineData("-h")]
+    [InlineData("help")]
+    [InlineData("keygen", "--help")]
+    [InlineData("sign", "-h")]
+    public async Task Help_prints_the_usage_and_succeeds(params string[] arguments)
+    {
+        // "contextindex-plugin-dev --help" used to print the usage but end with exit code 1 (--help was taken for an option).
+        var result = await RunToolAsync(arguments);
+        Assert.True(result.ExitCode == 0, $"{result.ExitCode}: {result.Error}");
+        Assert.Contains("contextindex-plugin-dev - tooling for ContextIndex plugin publishers", result.Output, StringComparison.Ordinal);
+        Assert.Equal("", result.Error);
+    }
+
+    [Fact]
+    public async Task Without_a_command_the_usage_is_printed_with_exit_code_1()
+    {
+        var result = await RunToolAsync();
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("contextindex-plugin-dev - tooling for ContextIndex plugin publishers", result.Output, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task The_publisher_tool_creates_keys_signed_packages_and_licenses()
     {

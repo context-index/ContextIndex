@@ -51,8 +51,31 @@ public sealed class RateLimitingTests : IClassFixture<RateLimitingTests.Fixture>
             Assert.Equal("application/problem+json", rejected.Content.Headers.ContentType?.MediaType);
             var problem = await rejected.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
             Assert.Equal(429, problem.GetProperty("status").GetInt32());
+            Assert.Equal(ContextIndex.Api.ApiProblems.TooManyRequestsType, problem.GetProperty("type").GetString());
+            Assert.Equal("Too many requests. Wait before retrying.", problem.GetProperty("detail").GetString());
             Assert.True(rejected.Headers.RetryAfter?.Delta > TimeSpan.Zero, "Retry-After is missing.");
         }
+    }
+
+    [Fact]
+    public void The_default_burst_is_the_documented_requests_per_minute()
+    {
+        // 240 requests per minute (RemoteMcp:RequestsPerMinute): the bucket holds all of them; the burst used to default to half,
+        // so a client was rejected after 120 requests.
+        var defaults = RateLimiting.Read(new ConfigurationBuilder().Build(), new Infrastructure.Configuration.ContextIndexOptions());
+        Assert.Equal(240, defaults.ApiRequestsPerMinute);
+        Assert.Equal(240, defaults.ApiBurst);
+        Assert.Equal(20, defaults.ApiQueueLimit);
+        var configured = RateLimiting.Read(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ContextIndex:RateLimiting:ApiRequestsPerMinute"] = "1000",
+        }).Build(), new Infrastructure.Configuration.ContextIndexOptions());
+        Assert.Equal(1000, configured.ApiBurst);
+        var explicitBurst = RateLimiting.Read(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ContextIndex:RateLimiting:ApiRequestsPerMinute"] = "1000", ["ContextIndex:RateLimiting:ApiBurst"] = "50",
+        }).Build(), new Infrastructure.Configuration.ContextIndexOptions());
+        Assert.Equal(50, explicitBurst.ApiBurst);
     }
 
     [Fact]
@@ -99,6 +122,37 @@ public sealed class RateLimitingTests : IClassFixture<RateLimitingTests.Fixture>
         await Assert.ThrowsAsync<TooManyOperationsException>(() => limiter.AcquireAsync("u1", CancellationToken.None).AsTask());
         first.Dispose();
         foreach (var lease in queued) (await lease).Dispose();
+    }
+}
+
+/// <summary>A caller gets the whole per-minute limit at once (no ApiBurst configured); the limiter used to stop it at half.</summary>
+public sealed class DefaultBurstRateLimitingTests(DefaultBurstRateLimitingTests.Fixture fixture) : IClassFixture<DefaultBurstRateLimitingTests.Fixture>
+{
+    public sealed class Fixture : WebTestFactory, IAsyncLifetime
+    {
+        protected override IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>
+        {
+            ["ContextIndex:RateLimiting:ApiRequestsPerMinute"] = "80",
+            ["ContextIndex:RateLimiting:ApiQueueLimit"] = "0",
+        };
+
+        public async ValueTask InitializeAsync() => await EnsureAdminAsync();
+    }
+
+    [Fact]
+    public async Task The_first_requests_per_minute_all_succeed()
+    {
+        var client = fixture.CreateKeyClient(await fixture.CreateKeyAsync(await fixture.CreateUserAsync("burst-1", Roles.Reader)));
+        for (var i = 0; i < 80; i++)
+        {
+            var response = await client.GetAsync("/api/v1/projects", TestContext.Current.CancellationToken);
+            Assert.True(response.StatusCode == HttpStatusCode.OK, $"request {i + 1} of 80: {(int)response.StatusCode}");
+        }
+        // Afterwards the bucket refills at 80 per minute; a quick run of further requests is rejected.
+        var rejected = false;
+        for (var i = 0; i < 20 && !rejected; i++)
+            rejected = (await client.GetAsync("/api/v1/projects", TestContext.Current.CancellationToken)).StatusCode == HttpStatusCode.TooManyRequests;
+        Assert.True(rejected, "The limit was never reached.");
     }
 }
 

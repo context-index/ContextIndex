@@ -43,6 +43,7 @@ public sealed class QuickSearchCatalog(IStringLocalizer<SharedResource> localize
         new("DefaultSearchMode", "/admin/settings", "settings-default-search-mode", "Settings", "SearchDefaults"),
         new("DefaultPageSize", "/admin/settings", "settings-search-default-page-size", "Settings", "SearchDefaults"),
         new("MaxPageSize", "/admin/settings", "settings-search-max-page-size", "Settings", "SearchDefaults"),
+        new("TestFilePenalty", "/admin/settings", "settings-search-test-file-penalty", "Settings", "SearchDefaults", "TestFilePenaltyHint"),
         new("ChunkTargetCharacters", "/admin/settings", "settings-chunk-target-characters", "Settings", "Chunking", "ChunkingHint"),
         new("ChunkMaxCharacters", "/admin/settings", "settings-chunk-max-characters", "Settings", "Chunking", "ChunkingHint"),
         new("DocumentationExtensions", "/admin/settings", "settings-documentation-extensions", "Settings", "FileTypes"),

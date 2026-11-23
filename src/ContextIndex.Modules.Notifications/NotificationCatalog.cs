@@ -63,6 +63,7 @@ public static class NotificationCatalog
         new(NotificationEventTypes.IndexingFailed, NotificationGroups.System, NotificationSeverity.Critical, false, InAppEmail, ScopeProject),
         new(NotificationEventTypes.IndexingFileErrors, NotificationGroups.System, NotificationSeverity.Warning, false, InApp, ScopeProject),
         new(NotificationEventTypes.IndexStale, NotificationGroups.System, NotificationSeverity.Warning, false, InApp, ScopeProject),
+        new(NotificationEventTypes.IndexingWatchFailed, NotificationGroups.System, NotificationSeverity.Warning, false, InApp, ScopeProject),
         // Resources (raised by the monitoring alert thresholds)
         new(NotificationEventTypes.CpuHigh, NotificationGroups.Resources, NotificationSeverity.Warning, true, InApp, ScopeSystem),
         new(NotificationEventTypes.MemoryHigh, NotificationGroups.Resources, NotificationSeverity.Warning, true, InApp, ScopeSystem),

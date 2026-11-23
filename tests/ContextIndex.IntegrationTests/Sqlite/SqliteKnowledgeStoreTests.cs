@@ -247,6 +247,10 @@ public sealed class SqliteKnowledgeStoreTests(SqliteTestDatabase database) : ICl
     }
 
     [Fact]
+    public async Task ReplaceAnalysis_leaves_unchanged_facts_untouched_when_asked() =>
+        await ContextIndex.IntegrationTests.Storage.AnalysisReplacementScenario.RunAsync(await database.CreateStoreAsync());
+
+    [Fact]
     public async Task Resolutions_update_targets_and_incoming_relations_use_the_resolved_key()
     {
         var store = await database.CreateStoreAsync();

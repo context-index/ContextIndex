@@ -7,8 +7,8 @@ namespace ContextIndex.E2ETests.Tests;
 /// <summary>
 /// The owner's flow: "give me list of my projects" in a General conversation is not answered with "I don't have access to your projects" -
 /// the assistant asks for access with a card (what would be read, which projects, nothing is changed). Allow switches the conversation to
-/// "My projects" and answers the same question with the project list; Cancel (or Esc) answers from general knowledge. Also in Arabic (RTL)
-/// and on a phone. Screenshots (light and dark) when <c>CONTEXTINDEX_E2E_SCREENSHOTS</c> is set.
+/// "My projects" and answers the same question with the project list; Allow once answers it with the project list without changing the
+/// conversation (the next question asks again); Cancel (or Esc) answers from general knowledge. Also in Arabic (RTL) and on a phone. Screenshots (light and dark) when <c>CONTEXTINDEX_E2E_SCREENSHOTS</c> is set.
 /// </summary>
 public sealed class ChatConsentTests(AssistantServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<AssistantServerFixture>(fixture, playwright), IClassFixture<AssistantServerFixture>
@@ -95,6 +95,42 @@ public sealed class ChatConsentTests(AssistantServerFixture fixture, PlaywrightF
             await Page.SetViewportSizeAsync(390, 844);
             await ShootAsync("consent-allowed-phone");
         }
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task Allow_once_answers_with_the_project_list_and_asks_again_next_time()
+    {
+        await Page.SetViewportSizeAsync(1280, 900);
+        await StartGeneralAsync();
+        await AskAsync(Question);
+        await Expect(Card).ToHaveAttributeAsync("data-state", "pending");
+        var once = Card.GetByTestId("chat-consent-allow-once");
+        await Expect(once).ToHaveTextAsync("Allow once");
+        await Expect(once).ToHaveAttributeAsync("title", "Only for this answer. The conversation stays as it is, and I'll ask again next time.");
+        await once.ClickAsync();
+
+        await Expect(Card).ToHaveAttributeAsync("data-state", "allowed-once");
+        await Expect(Card.GetByTestId("chat-consent-outcome")).ToHaveTextAsync("Access allowed once · Projects (2)");
+        await Expect(Answer).ToHaveAttributeAsync("data-status", "complete", new() { Timeout = 30_000 });
+        await Expect(Answer.GetByTestId("chat-answer-body")).ToContainTextAsync("Shop system");
+        await Expect(Answer.GetByTestId("chat-tool-call")).ToContainTextAsync("Listed your projects (2)");
+        // Not remembered: the conversation is still a general chat ...
+        await Expect(Page.GetByTestId("chat-mode-summary")).ToHaveTextAsync("Answering from: model knowledge");
+        await Expect(Page.GetByTestId("chat-toggle-projects")).Not.ToHaveAttributeAsync("aria-pressed", "true");
+        await ShootAsync("consent-allowed-once");
+
+        // ... and the next question about the projects asks again.
+        await AskAsync("show me my projects please");
+        await Expect(Page.GetByTestId("chat-consent")).ToHaveCountAsync(2);
+        await Expect(Card).ToHaveAttributeAsync("data-state", "pending");
+        await Card.GetByTestId("chat-consent-cancel").ClickAsync();
+        await Expect(Card).ToHaveAttributeAsync("data-state", "declined");
+
+        // The decision stays in the history.
+        await Page.ReloadAsync();
+        await WaitForInteractiveAsync();
+        await Expect(Page.GetByTestId("chat-consent").First.GetByTestId("chat-consent-outcome")).ToHaveTextAsync("Access allowed once · Projects (2)");
         await AssertHealthyAsync();
     }
 

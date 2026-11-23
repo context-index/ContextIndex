@@ -87,7 +87,7 @@ public sealed class ProjectEmbeddingUiTests : IAsyncDisposable
             .Add(c => c.SearchChanged, (string? v) => reportedSearch = v).Add(c => c.ModelFilterChanged, (string? v) => reportedFilter = v)
             .Add(c => c.Preview, _ => Task.FromResult(new ProjectEmbeddingChangePreview { TargetName = "x" })).Add(c => c.Apply, _ => Task.FromResult(true)));
         Assert.Equal(["Billing", "Legacy docs", "Shop"], VisibleProjects(cut).Order());
-        Assert.Contains("3 of 3 project(s)", One(cut, "[data-testid=project-embeddings-count]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("3 of 3 projects", One(cut, "[data-testid=project-embeddings-count]").TextContent, StringComparison.Ordinal);
         // "Default" is a badge on the projects that follow the default, never a button.
         Assert.Equal(2, All(cut, "[data-testid=project-embedding-default]").Count);
         Assert.All(All(cut, "[data-testid=project-embedding-default]"), b => Assert.Equal("SPAN", b.TagName));
@@ -170,7 +170,7 @@ public sealed class ProjectEmbeddingUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => Assert.False(cut.FindAll("[data-testid=project-embedding-apply]").Single().HasAttribute("disabled")));
         Assert.Equal("embeddinggemma-300m", previews.Last().EmbeddingModel);
         Assert.Equal(["shop"], previews.Last().ProjectIds);
-        Assert.Contains("1 project(s) change", One(cut, "[data-testid=project-embedding-affected]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("1 project changes", One(cut, "[data-testid=project-embedding-affected]").TextContent, StringComparison.Ordinal);
         Assert.Contains("1.0 MB", One(cut, "[data-testid=project-embedding-estimate]").TextContent, StringComparison.Ordinal);
         // Re-embed now is on by default and can be turned off.
         cut.FindAll("[data-testid=project-embedding-reembed]").Single().Change(false);
@@ -200,9 +200,9 @@ public sealed class ProjectEmbeddingUiTests : IAsyncDisposable
         cut.FindAll("[data-testid=project-embedding-continue]").Single().Click();
         Assert.Empty(All(cut, "[data-testid=project-embedding-dialog] .ci-dialog-body"));
         var summary = One(cut, "[data-testid=project-embedding-confirm-summary]").TextContent;
-        Assert.Contains("2 project(s) switch to Ollama BGE", summary, StringComparison.Ordinal);
+        Assert.Contains("2 projects switch to Ollama BGE", summary, StringComparison.Ordinal);
         Assert.Contains("250 chunks are re-embedded", summary, StringComparison.Ordinal);
-        Assert.Contains("1 project(s) with an own profile keep it.", One(cut, "[data-testid=project-embedding-confirm-dialog]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("1 project with an own profile keeps it.", One(cut, "[data-testid=project-embedding-confirm-dialog]").TextContent, StringComparison.Ordinal);
         var apply = () => cut.FindAll("[data-testid=project-embedding-confirm-apply]").Single();
         Assert.True(apply().HasAttribute("disabled"));
         foreach (var wrong in new[] { "change all", "CHANGE", "CHANGE ALL!" })

@@ -192,6 +192,7 @@ public static class ApiRequestExamples
         [typeof(ChatConsentRequest)] =
         [
             new("allow", "Allow searching two projects", new ChatConsentRequest { Allow = true, ProjectIds = ["shop-backend", "shop-docs"] }),
+            new("allow-once", "Allow once (this answer only)", new ChatConsentRequest { Allow = true, Once = true }),
             new("decline", "Decline", new ChatConsentRequest { Allow = false }),
         ],
         [typeof(ChatFeedbackRequest)] =

@@ -46,7 +46,14 @@ public sealed class DocumentWrite
 
 /// <summary>Facts produced by a corpus analyzer (or the linker) that replace previous facts of the same origin.</summary>
 public sealed record AnalysisReplacement(long DocumentId, string Origin,
-    IReadOnlyList<ExtractedEntity> Entities, IReadOnlyList<ExtractedRelation> Relations);
+    IReadOnlyList<ExtractedEntity> Entities, IReadOnlyList<ExtractedRelation> Relations)
+{
+    /// <summary>
+    /// Leave the document's stored facts of <see cref="Origin"/> untouched when they already are exactly these (no entities and the
+    /// same relations, in any order): the unchanged rows keep their ids and the linker's resolution, and nothing is written for them.
+    /// </summary>
+    public bool SkipIfUnchanged { get; init; }
+}
 
 public sealed record EmbeddingWorkItem(string TextHash, string Text);
 
