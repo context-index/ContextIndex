@@ -75,7 +75,7 @@ name, set `AllowedHosts` to the explicit names (e.g. `localhost;contextindex.lan
 
 Register the redirect URI `https://<host>/signin-oidc` as a confidential client (authorization code + PKCE, `client_secret_post`).
 External users are provisioned as **Reader** unless a group maps to a role; project access is granted per user, role or external
-group under **Administration → Users & permissions**.
+group under **Administration → Users & Access**.
 
 - Users are matched by the provider's `sub` claim only (never by user name or e-mail). With `AutoProvisionUsers=false`, only
   accounts that already exist for that subject can sign in. Disabled accounts are refused.
@@ -125,7 +125,8 @@ Recommended for very large repositories (tens of thousands of files, 100 000+ ch
 
 - keep the default 50 % on a workstation you work on at the same time (30 % on a laptop on battery or a busy machine); use
   75–100 % on a dedicated server or for a one-time initial index overnight;
-- keep `MaxConcurrentIndexingRuns` at 1 with SQLite (one writer per database file anyway);
+- the default of two parallel runs applies to SQLite and PostgreSQL alike (each project has its own database); set
+  `MaxConcurrentIndexingRuns` to 1 when several very large projects would otherwise compete for a slow disk;
 - prefer the **Interval** or **Manual** indexing mode over **Watch** when build output is not excluded by `.gitignore` (every
   build would otherwise queue a run);
 - run Release builds, see [DEPLOYMENT.md](DEPLOYMENT.md#performance-release-builds-and-large-repositories).
@@ -142,7 +143,7 @@ Recommended for very large repositories (tens of thousands of files, 100 000+ ch
 | Scope | `Local` (developer working copy) or `Approved` (central knowledge). Search can be restricted to approved knowledge. |
 | Respect .gitignore | On by default. |
 
-Maintainers of a project can rename it, change its schedule, enable/disable folders, edit exclusions, remove folders and start
+Users who can manage a project (Maintainers with a *Manage* grant, or members of an external group with a *Manage* grant) can rename it, change its schedule, enable/disable folders, edit exclusions, remove folders and start
 indexing; adding folders and changing paths, Git modes, remote URLs or extensions requires an administrator (maintainers see
 these fields read-only). Links to other projects require manage permission on the linked project.
 
@@ -223,7 +224,7 @@ Host settings (`ContextIndex:Monitoring`):
 | `Monitoring:Enabled` | `true` | Master switch. `false`: no resource sampling, request analytics or alert evaluation (the APIs return empty data). |
 | `Monitoring:InstanceName` | machine name | Name of this instance in stored metrics (several central instances on one database). Stdio MCP processes append `/stdio-<pid>`. |
 | `Monitoring:MaxSeriesPerMinute` | `5000` | Distinct dimension combinations per minute in request analytics; more are merged into `(other)`. |
-| `Monitoring:Budgets:MaxConcurrentIndexingRuns` | 1 (SQLite) / 2 (PostgreSQL) | Parallel indexing runs (1–16). |
+| `Monitoring:Budgets:MaxConcurrentIndexingRuns` | `2` (every database) | Parallel indexing runs (1–16). Projects have their own SQLite file or PostgreSQL database, so different projects index in parallel. |
 | `Monitoring:Budgets:IndexingCpuLimitPercent` | `0` (off) | Background indexing pauses between files while the ContextIndex process uses more CPU (percent of all logical processors). |
 | `Monitoring:Budgets:IndexingMemoryLimitMb` | `0` (off) | Background indexing pauses between files while the process working set is larger. |
 | `Monitoring:Budgets:MaxThrottleDelayMs` | `2000` | Longest pause per file when a budget is exceeded. |

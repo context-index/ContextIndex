@@ -190,7 +190,7 @@
             }
             @if (node.Location is { DocumentId: > 0 } location)
             {
-                <Button Size="ControlSize.Small" Variant="ButtonVariant.Inverse" Icon="@Icons.Brackets" Href="@Ui.DocumentUrl(location.DocumentId, location.StartLine)" data-testid="evidence-open-source">@L["OpenSource"]</Button>
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Inverse" Icon="@Icons.Brackets" Href="@Ui.DocumentUrl(location.DocumentId, location.StartLine)" data-testid="evidence-open-source">@L["OpenSourceFile"]</Button>
             }
             @if (node.Category == ExplorerCategories.Entity && node.Key is not null && node.Resolved)
             {
@@ -203,7 +203,7 @@
         }
         else if (Evidence.FirstOrDefault() is { Location.DocumentId: > 0 } first)
         {
-            <Button Size="ControlSize.Small" Variant="ButtonVariant.Inverse" Icon="@Icons.Brackets" Href="@Ui.DocumentUrl(first.Location.DocumentId, first.Location.StartLine)" data-testid="evidence-open-source">@L["OpenSource"]</Button>
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Inverse" Icon="@Icons.Brackets" Href="@Ui.DocumentUrl(first.Location.DocumentId, first.Location.StartLine)" data-testid="evidence-open-source">@L["OpenSourceFile"]</Button>
         }
     </Actions>
 </EvidencePanel>

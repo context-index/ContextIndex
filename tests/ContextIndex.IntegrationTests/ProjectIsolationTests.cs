@@ -180,4 +180,34 @@ public sealed class ProjectIsolationTests : IClassFixture<ProjectIsolationTests.
         Assert.True(with.CanRead("beta"));
         Assert.False(with.CanRead("alpha"));
     }
+
+    /// <summary>
+    /// Manage grants: one to the user (or a role) takes effect only for Maintainers, one to an identity-provider group for every
+    /// member (the documented rule of Administration → Users &amp; Access and docs/SECURITY.md). The project pages and the API
+    /// enforce the same <see cref="AccessScope.CanManage"/>, so what the grant form promises is what a member can do.
+    /// </summary>
+    [Fact]
+    public async Task Manage_grants_take_effect_for_maintainers_and_through_groups()
+    {
+        var group = "ops-" + Guid.NewGuid().ToString("N")[..6];
+        var readerId = await fixture.CreateUserAsync("reader-" + Guid.NewGuid().ToString("N")[..6], Roles.Reader);
+        var maintainerId = await fixture.CreateUserAsync("maint-" + Guid.NewGuid().ToString("N")[..6], Roles.Maintainer);
+        await fixture.GrantAsync("alpha", PrincipalType.User, readerId, AccessLevel.Manage);
+        await fixture.GrantAsync("alpha", PrincipalType.User, maintainerId, AccessLevel.Manage);
+        await fixture.GrantAsync("beta", PrincipalType.Group, group, AccessLevel.Manage);
+        using var scope = fixture.Services.CreateScope();
+        var resolver = scope.ServiceProvider.GetRequiredService<IAccessScopeResolver>();
+        System.Security.Claims.ClaimsPrincipal Principal(string userId, params string[] groups) => new(new System.Security.Claims.ClaimsIdentity(
+            new[] { new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.NameIdentifier, userId),
+                    new System.Security.Claims.Claim(ContextIndexClaims.AuthMethod, "cookie") }
+                .Concat(groups.Select(g => new System.Security.Claims.Claim("groups", g))), "test"));
+
+        var reader = await resolver.ResolveAsync(Principal(readerId, group), CancellationToken.None);
+        Assert.True(reader.CanRead("alpha"));
+        Assert.False(reader.CanManage("alpha"));   // a user grant does not lift the Reader role
+        Assert.True(reader.CanManage("beta"));     // a group grant applies to every member
+        var maintainer = await resolver.ResolveAsync(Principal(maintainerId), CancellationToken.None);
+        Assert.True(maintainer.CanManage("alpha"));
+        Assert.False(maintainer.CanManage("beta"));
+    }
 }

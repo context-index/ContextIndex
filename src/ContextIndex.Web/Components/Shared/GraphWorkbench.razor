@@ -68,7 +68,7 @@
             {
                 @if (SelectedEdge is { Evidence.DocumentId: > 0 } edge)
                 {
-                    <Button Href="@Ui.DocumentUrl(edge.Evidence.DocumentId, edge.Evidence.StartLine)" Variant="ButtonVariant.Inverse" Icon="@Icons.Brackets">@L["OpenSource"]</Button>
+                    <Button Href="@Ui.DocumentUrl(edge.Evidence.DocumentId, edge.Evidence.StartLine)" Variant="ButtonVariant.Inverse" Icon="@Icons.Brackets">@L["OpenSourceFile"]</Button>
                 }
                 <Button Href="@Ui.EntityUrl(current.Key)" Variant="ButtonVariant.Secondary" Icon="@Icons.Explorer">@L["OpenEntity"]</Button>
                 <Button Href="@("/search?q=" + Uri.EscapeDataString(current.Name))" Variant="ButtonVariant.Secondary" Icon="@Icons.Search">@L["SearchRelated"]</Button>

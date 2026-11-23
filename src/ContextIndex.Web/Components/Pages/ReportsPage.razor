@@ -89,7 +89,7 @@
                     }
                 </div>
             </Section>
-            <Section Title="@L["RequestsByChannel"]"><BarList Items="Bars(stats.RequestsByChannel)" Title="@L["RequestsByChannel"]" Color="var(--ci-chart-2)" /></Section>
+            <Section Title="@L["RequestsByChannel"]"><BarList Items="Bars(stats.RequestsByChannel, c => MonitoringUi.UsageChannelName(L, c))" Title="@L["RequestsByChannel"]" Color="var(--ci-chart-2)" /></Section>
             <Section Title="@L["McpByOperation"]"><BarList Items="Bars(stats.McpByOperation)" Title="@L["McpByOperation"]" Color="var(--ci-chart-3)" /></Section>
             <Section Title="@L["RunsByStatus"]"><BarList Items="Bars(stats.RunsByStatus)" Title="@L["RunsByStatus"]" /></Section>
             <Section Title="@L["EmbeddingsByModel"]"><BarList Items="Bars(stats.EmbeddingsByModel)" Title="@L["EmbeddingsByModel"]" Color="var(--ci-chart-2)" /></Section>
@@ -180,5 +180,6 @@
         return projectId is null ? url : url + "&projectId=" + Uri.EscapeDataString(projectId);
     }
 
-    private static IReadOnlyList<BarList.Bar> Bars(IReadOnlyList<CountItem> items) => items.Select(i => new BarList.Bar(i.Name, i.Count)).ToList();
+    private static IReadOnlyList<BarList.Bar> Bars(IReadOnlyList<CountItem> items, Func<string, string>? label = null) =>
+        items.Select(i => new BarList.Bar(label?.Invoke(i.Name) ?? i.Name, i.Count)).ToList();
 }
