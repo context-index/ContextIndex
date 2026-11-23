@@ -3,8 +3,9 @@
 @* The assistant's access request as its turn in the conversation ("Allow access to your projects?"), instead of an answer that says "I can't
    see your projects". It says why, what would be read (names, counts and statistics, the search, short read-only excerpts), which projects
    (all readable ones, or a chooser) and that nothing is changed and secret files are never read. Allow for this conversation switches the
-   conversation to "My projects" and answers the same question again; Cancel (also Esc) answers from general knowledge. Decided requests stay in
-   the history with their outcome. A user who cannot read any project gets the way to the projects instead of an Allow button. Everything shown
+   conversation to "My projects" and answers the same question again; Allow once answers the same question with the projects but changes nothing
+   about the conversation (not remembered: the next question about the projects asks again); Cancel (also Esc) answers from general knowledge.
+   Decided requests stay in the history with their outcome. A user who cannot read any project gets the way to the projects instead of an Allow button. Everything shown
    comes from the server's authorized list; nothing of it was given to the model. *@
 <article class="ci-chat-consent" data-role="assistant" data-testid="chat-consent" data-state="@State" data-message-id="@Message.Id" aria-label="@L["ChatAnswerLabel"]">
     <span class="ci-chat-consent-avatar" aria-hidden="true" data-testid="chat-assistant-avatar"><AssistantMark Size="30" /></span>
@@ -44,6 +45,9 @@
                         {
                             case ChatConsentStates.Allowed:
                                 <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="chat-consent-outcome">@L["ChatConsentAllowedSummary", Consent.AllowedProjectIds.Count]</Badge>
+                                break;
+                            case ChatConsentStates.AllowedOnce:
+                                <Badge Tone="Tone.Success" Variant="BadgeVariant.Outline" Icon="@Icons.Check" data-testid="chat-consent-outcome">@L["ChatConsentAllowedOnceSummary", Consent.AllowedProjectIds.Count]</Badge>
                                 break;
                             case ChatConsentStates.Declined:
                                 <Badge Tone="Tone.Neutral" Icon="@Icons.Ban" data-testid="chat-consent-outcome">@L["ChatConsentDeclined"]</Badge>
@@ -93,6 +97,8 @@
                         <div class="ci-chat-consent-actions">
                             <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Icon="@Icons.Check" OnClick="AllowAsync" Disabled="@(!Actionable || Busy || (choosing && selected.Count == 0))"
                                     Loading="Busy" data-testid="chat-consent-allow">@L["ChatConsentAllow"]</Button>
+                            <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" OnClick="AllowOnceAsync" Disabled="@(!Actionable || Busy || (choosing && selected.Count == 0))"
+                                    Title="@L["ChatConsentAllowOnceHint"]" data-testid="chat-consent-allow-once">@L["ChatConsentAllowOnce"]</Button>
                             @if (Consent.Projects.Count > 1)
                             {
                                 <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Filter" OnClick="ToggleChooser" Disabled="@(!Actionable || Busy)"
@@ -102,7 +108,7 @@
                                     data-testid="chat-consent-cancel">@L["Cancel"]</Button>
                         </div>
                     }
-                    else if (State == ChatConsentStates.Allowed && AllowedNames.Count > 0)
+                    else if (State is ChatConsentStates.Allowed or ChatConsentStates.AllowedOnce && AllowedNames.Count > 0)
                     {
                         <p class="ci-chat-consent-text is-muted" data-testid="chat-consent-allowed-projects">@string.Join(" · ", AllowedNames)</p>
                     }
@@ -132,6 +138,8 @@
     [Parameter] public bool AutoFocus { get; set; }
     /// <summary>Allow for this conversation: the chosen project ids, or null for all readable projects.</summary>
     [Parameter] public EventCallback<IReadOnlyList<string>?> OnAllow { get; set; }
+    /// <summary>Allow once (this answer only, not remembered): the chosen project ids, or null for all readable projects.</summary>
+    [Parameter] public EventCallback<IReadOnlyList<string>?> OnAllowOnce { get; set; }
     [Parameter] public EventCallback OnDecline { get; set; }
     /// <summary>The user cannot read any project: answer the question from general knowledge.</summary>
     [Parameter] public EventCallback OnAnswerWithout { get; set; }
@@ -172,14 +180,18 @@
         else selected.Remove(id);
     }
 
-    private async Task AllowAsync()
+    private Task AllowAsync() => DecideAllowAsync(OnAllow);
+
+    private Task AllowOnceAsync() => DecideAllowAsync(OnAllowOnce);
+
+    private async Task DecideAllowAsync(EventCallback<IReadOnlyList<string>?> callback)
     {
         if (!Actionable || Busy || !Open) return;
         IReadOnlyList<string>? chosen = !choosing || Consent.Projects.All(p => selected.Contains(p.Id))
             ? null
             : Consent.Projects.Where(p => selected.Contains(p.Id)).Select(p => p.Id).ToList();
         if (chosen is { Count: 0 }) return;
-        await OnAllow.InvokeAsync(chosen);
+        await callback.InvokeAsync(chosen);
     }
 
     private async Task DeclineAsync()

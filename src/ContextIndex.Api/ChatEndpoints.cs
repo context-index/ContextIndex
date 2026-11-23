@@ -175,9 +175,10 @@ public static class ChatEndpoints
         chat.MapPost("/conversations/{id:guid}/messages/{messageId:long}/consent", async (HttpContext http, ChatService service, Guid id, long messageId,
                 ChatConsentRequest request) =>
                 Results.Ok(await service.ResolveConsentAsync(await http.GetAccessScopeAsync(), id, messageId, request, http.RequestAborted)))
-            .WithSummary("Allow (allow=true; projectIds: some of the listed projects, null or empty = all readable projects) or decline an open access " +
-                         "request ('consent-required'). Allowing re-checks the permissions and switches the conversation to 'My projects' with that scope; " +
-                         "then answer the question again with consentMessageId on POST .../messages.")
+            .WithSummary("Allow (allow=true; projectIds: some of the listed projects, null or empty = all readable projects; once=true: for this answer " +
+                         "only, not remembered) or decline an open access request ('consent-required'). Allowing re-checks the permissions and switches " +
+                         "the conversation to 'My projects' with that scope (allowing once leaves the conversation's scope unchanged); then answer the " +
+                         "question again with consentMessageId on POST .../messages.")
             .Produces<ChatConversationDetails>().ProducesProblem(StatusCodes.Status404NotFound);
 
         chat.MapPut("/conversations/{id:guid}/messages/{messageId:long}/feedback", async (HttpContext http, ChatService service, Guid id, long messageId,
