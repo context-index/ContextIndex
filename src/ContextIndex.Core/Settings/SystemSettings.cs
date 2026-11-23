@@ -119,6 +119,12 @@ public sealed class SystemSettings
     public int SearchDefaultPageSize { get; set; } = 10;
     public int SearchMaxPageSize { get; set; } = 50;
     public string DefaultSearchMode { get; set; } = "hybrid";
+    /// <summary>
+    /// Mild ranking prior against test files: when a search names a symbol that a source file among the results defines, results in test
+    /// files (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts, ...) score this many percent lower, so the definition ranks above the
+    /// tests that use it. Queries about tests are not affected; 0 turns it off. Range 0-50, default 10.
+    /// </summary>
+    public int SearchTestFilePenaltyPercent { get; set; } = 10;
     /// <summary>Store query text in usage metrics. Off by default for privacy; only counts and timings are kept.</summary>
     public bool RecordQueryText { get; set; }
     public int UsageRetentionDays { get; set; } = 90;

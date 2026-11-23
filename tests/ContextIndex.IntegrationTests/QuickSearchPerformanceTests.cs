@@ -51,7 +51,7 @@ public sealed class QuickSearchPerformanceTests
         }
 
         string[] groups = [QuickSearchGroups.Pages, QuickSearchGroups.Projects, QuickSearchGroups.Code, QuickSearchGroups.Entities, QuickSearchGroups.Conversations,
-            QuickSearchGroups.Users, QuickSearchGroups.ApiKeys, QuickSearchGroups.Audit, QuickSearchGroups.Models];
+            QuickSearchGroups.Logs, QuickSearchGroups.Users, QuickSearchGroups.ApiKeys, QuickSearchGroups.Audit, QuickSearchGroups.Models];
         foreach (var group in groups) await QuickAsync(group, "warmup common1");
         await HybridAsync("warmup common1");
 

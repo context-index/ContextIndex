@@ -225,6 +225,8 @@
     private const int LogPageSize = 100;
 
     [Parameter] public Guid RunId { get; set; }
+    /// <summary>Initial file filter of the log (a log entry opened from the global search: its file).</summary>
+    [SupplyParameterFromQuery(Name = "file")] public string? QueryFile { get; set; }
 
     private IndexRunDetail? detail;
     private IndexLogPage? log;
@@ -239,7 +241,7 @@
     private bool retrying;
     private bool notFound;
     private string? loadError;
-    private Guid? loadedId;
+    private (Guid Run, string? File)? loadedId;
     private DateTime lastRefresh;
 
     private int LogPages => (int)Math.Ceiling((log?.Total ?? 0) / (double)LogPageSize);
@@ -259,8 +261,9 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        if (loadedId == RunId) return;
-        loadedId = RunId;
+        if (loadedId == (RunId, QueryFile)) return;
+        loadedId = (RunId, QueryFile);
+        file = string.IsNullOrWhiteSpace(QueryFile) ? null : QueryFile.Trim();
         detail = null;
         log = null;
         retryResult = null;

@@ -192,7 +192,8 @@
                                 {
                                     <ChatConsentCard @key="message.Id" Message="message" Actionable="@(!generating && !consentBusy && message.Id == LastMessageId && status.Enabled)"
                                                      Busy="@(consentBusy && consentBusyId == message.Id)" AutoFocus="@(message.Id == focusConsentId)"
-                                                     OnAllow="ids => AllowConsentAsync(message.Id, ids)" OnDecline="() => DeclineConsentAsync(message.Id)"
+                                                     OnAllow="ids => AllowConsentAsync(message.Id, ids)" OnAllowOnce="ids => AllowConsentAsync(message.Id, ids, once: true)"
+                                                     OnDecline="() => DeclineConsentAsync(message.Id)"
                                                      OnAnswerWithout="() => AskAsync(regenerate: false, consentMessageId: message.Id)" />
                                 }
                                 else
@@ -1261,11 +1262,14 @@
 
     // ------------------------------------------------------------------ access requests
 
-    /// <summary>Allow for this conversation: the server re-checks the permissions and switches to "My projects"; then the question is answered again.</summary>
-    private async Task AllowConsentAsync(long messageId, IReadOnlyList<string>? projectIds)
+    /// <summary>
+    /// Allow for this conversation: the server re-checks the permissions and switches to "My projects"; allow once: the same check, for the
+    /// answer to this question only (the conversation keeps its scope). Then the question is answered again.
+    /// </summary>
+    private async Task AllowConsentAsync(long messageId, IReadOnlyList<string>? projectIds, bool once = false)
     {
-        if (await DecideConsentAsync(messageId, new ChatConsentRequest { Allow = true, ProjectIds = projectIds }) is { } decided
-            && decided.State == ChatConsentStates.Allowed)
+        if (await DecideConsentAsync(messageId, new ChatConsentRequest { Allow = true, ProjectIds = projectIds, Once = once }) is { } decided
+            && decided.State is ChatConsentStates.Allowed or ChatConsentStates.AllowedOnce)
             await AskAsync(regenerate: false, consentMessageId: messageId);
     }
 
@@ -1388,6 +1392,7 @@
                 var outcome = consent.State switch
                 {
                     ChatConsentStates.Allowed => L["ChatConsentAllowedSummary", consent.AllowedProjectIds.Count].Value,
+                    ChatConsentStates.AllowedOnce => L["ChatConsentAllowedOnceSummary", consent.AllowedProjectIds.Count].Value,
                     ChatConsentStates.Declined => L["ChatConsentDeclined"].Value,
                     ChatConsentStates.Skipped => L["ChatConsentSkipped"].Value,
                     _ => null,

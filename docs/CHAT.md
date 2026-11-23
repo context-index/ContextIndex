@@ -216,6 +216,10 @@ have access to your projects": like ChatGPT's permission prompts, the assistant 
   conversation to *My projects* with that scope (all projects, one or several) and answers **the same question** again - no new question -
   with the project tools (for example *Listed your projects (3)* and the list). The header says "Answering from: projects (…)". The request
   stays in the history as *Access allowed · My projects (3)*.
+- **Allow once:** the same permission check, for the answer to this question only: the same question is answered with the chosen projects
+  (project tools and passages), but the conversation stays as it is (still a general chat) and nothing is remembered - the next question
+  about the projects asks again. The request stays in the history as *Access allowed once · Projects (3)*. Like the other choices, the
+  decision is stored with the request (state `allowed-once`, the projects, the time) and written to the application log.
 - **Cancel:** the request says *Access declined*; the question is answered from general knowledge, and the model is told to say in one
   sentence that it cannot see the projects.
 - **No projects:** a user who cannot read any project gets *You don't have access to any project yet* with *Open Projects* (and *Answer

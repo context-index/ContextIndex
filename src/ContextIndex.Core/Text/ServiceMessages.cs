@@ -75,6 +75,7 @@ public static class ServiceMessages
     public const string SettingsChunkMaxRange = "The chunk maximum must be at least the target and at most 16000.";
     public const string SettingsPageSizeRange = "Search page sizes must be between 1 and 50 (default ≤ maximum).";
     public const string SettingsSearchModeInvalid = "The default search mode must be hybrid, keyword or semantic.";
+    public const string SettingsTestFilePenaltyRange = "The test file penalty must be between 0 and 50 percent.";
     public const string SettingsGraphDepthInvalid = "Graph depth limits are invalid.";
     public const string SettingsGraphNodesInvalid = "Graph node limits are invalid.";
     public const string SettingsRetentionRange = "Retention periods are out of range.";

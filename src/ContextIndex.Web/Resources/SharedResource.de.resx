@@ -4790,4 +4790,11 @@
   <data name="Svc_WatchLimitReached" xml:space="preserve"><value>Der Ordner '{0}' kann nicht auf Änderungen überwacht werden: Das Limit des Betriebssystems für Dateiüberwachungen ist erreicht (Linux: fs.inotify.max_user_watches und fs.inotify.max_user_instances erhöhen). Bis er überwacht wird, werden Änderungen durch manuelle Läufe indexiert.</value></data>
   <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>Der Ordner '{0}' kann nicht auf Änderungen überwacht werden: {1}</value></data>
   <data name="Svc_WatchStopped" xml:space="preserve"><value>Die Überwachung des Ordners '{0}' auf Änderungen wurde beendet: {1}</value></data>
+  <data name="TestFilePenalty" xml:space="preserve"><value>Abwertung von Testdateien</value></data>
+  <data name="TestFilePenaltyHint" xml:space="preserve"><value>Nennt eine Suche ein Symbol, das eine Quelldatei definiert, erhalten Treffer in Testdateien (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) einen um diesen Anteil tieferen Wert, damit die Definition zuerst erscheint. Suchen nach Tests sind nicht betroffen. 0 schaltet die Abwertung aus.</value></data>
+  <data name="Svc_SettingsTestFilePenaltyRange" xml:space="preserve"><value>Die Abwertung von Testdateien muss zwischen 0 und 50 Prozent liegen.</value></data>
+  <data name="GsGroupLogs" xml:space="preserve"><value>Protokolle</value></data>
+  <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Einmal erlauben</value></data>
+  <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Nur für diese Antwort. Die Unterhaltung bleibt, wie sie ist, und ich frage beim nächsten Mal wieder.</value></data>
+  <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Zugriff einmal erlaubt · Projekte ({0})</value></data>
 </root>

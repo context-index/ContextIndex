@@ -9,8 +9,8 @@ namespace ContextIndex.Web.Tests;
 
 /// <summary>
 /// The access request card: the assistant's turn (assistant mark), a labelled group that takes the focus, what would be read and which
-/// projects, Allow (all or the chosen projects), Cancel and Esc, the "no projects yet" variant without Allow, and the decided states of the
-/// history.
+/// projects, Allow (all or the chosen projects), Allow once, Cancel and Esc, the "no projects yet" variant without Allow, and the decided states
+/// of the history.
 /// </summary>
 public sealed class ChatConsentUiTests : IAsyncDisposable
 {
@@ -56,6 +56,9 @@ public sealed class ChatConsentUiTests : IAsyncDisposable
         Assert.Equal(["Advanced Calculator", "Legacy docs", "Shop system"], All(cut, "[data-testid=chat-consent-projects] .ci-badge").Select(b => b.TextContent.Trim()));
         Assert.Equal("Nothing is changed. Secret files are never read.", One(cut, "[data-testid=chat-consent-safe]").TextContent.Trim());
         Assert.Equal("Allow for this conversation", One(cut, "[data-testid=chat-consent-allow]").TextContent.Trim());
+        var once = One(cut, "[data-testid=chat-consent-allow-once]");
+        Assert.Equal("Allow once", once.TextContent.Trim());
+        Assert.Equal("Only for this answer. The conversation stays as it is, and I'll ask again next time.", once.GetAttribute("title"));
         Assert.Equal("Cancel", One(cut, "[data-testid=chat-consent-cancel]").TextContent.Trim());
         Assert.Contains(One(cut, "[data-testid=chat-consent-allow]").ClassList, c => c == "ci-btn-primary");
         // The focus moves to the request when it arrives.
@@ -96,11 +99,33 @@ public sealed class ChatConsentUiTests : IAsyncDisposable
     }
 
     [Fact]
+    public void Allow_once_sends_all_projects_or_the_chosen_ones_without_allowing_for_the_conversation()
+    {
+        var allowed = new List<IReadOnlyList<string>?>();
+        var once = new List<IReadOnlyList<string>?>();
+        var cut = context.Render<ChatConsentCard>(p => p.Add(c => c.Message, Request(Open)).Add(c => c.Actionable, true)
+            .Add(c => c.OnAllow, (IReadOnlyList<string>? ids) => allowed.Add(ids)).Add(c => c.OnAllowOnce, (IReadOnlyList<string>? ids) => once.Add(ids)));
+        One(cut, "[data-testid=chat-consent-allow-once]").Click();
+        Assert.Null(Assert.Single(once));
+        Assert.Empty(allowed);
+
+        One(cut, "[data-testid=chat-consent-choose]").Click();
+        One(cut, "[data-testid=chat-consent-chooser] input[data-project=legacy]").Change(false);
+        One(cut, "[data-testid=chat-consent-allow-once]").Click();
+        Assert.Equal(["advanced-calculator", "shop"], once[1]);
+        One(cut, "[data-testid=chat-consent-chooser] input[data-project=advanced-calculator]").Change(false);
+        One(cut, "[data-testid=chat-consent-chooser] input[data-project=shop]").Change(false);
+        Assert.True(One(cut, "[data-testid=chat-consent-allow-once]").HasAttribute("disabled"));
+        Assert.Empty(allowed);
+    }
+
+    [Fact]
     public void A_request_that_cannot_be_decided_now_has_disabled_buttons_and_ignores_escape()
     {
         var declined = 0;
         var cut = context.Render<ChatConsentCard>(p => p.Add(c => c.Message, Request(Open)).Add(c => c.Actionable, false).Add(c => c.OnDecline, () => declined++));
         Assert.True(One(cut, "[data-testid=chat-consent-allow]").HasAttribute("disabled"));
+        Assert.True(One(cut, "[data-testid=chat-consent-allow-once]").HasAttribute("disabled"));
         Assert.True(One(cut, "[data-testid=chat-consent-cancel]").HasAttribute("disabled"));
         One(cut, "[data-testid=chat-consent-card]").KeyDown(new KeyboardEventArgs { Key = "Escape" });
         Assert.Equal(0, declined);
@@ -123,18 +148,21 @@ public sealed class ChatConsentUiTests : IAsyncDisposable
 
     [Theory]
     [InlineData(ChatConsentStates.Allowed, "Access allowed · My projects (2)")]
+    [InlineData(ChatConsentStates.AllowedOnce, "Access allowed once · Projects (2)")]
     [InlineData(ChatConsentStates.Declined, "Access declined")]
     [InlineData(ChatConsentStates.Skipped, "Not answered")]
     public void Decided_requests_stay_in_the_history_with_their_outcome(string state, string outcome)
     {
-        var consent = Open with { State = state, AllowedProjectIds = state == ChatConsentStates.Allowed ? ["advanced-calculator", "shop"] : [] };
+        var allowed = state is ChatConsentStates.Allowed or ChatConsentStates.AllowedOnce;
+        var consent = Open with { State = state, AllowedProjectIds = allowed ? ["advanced-calculator", "shop"] : [] };
         var cut = context.Render<ChatConsentCard>(p => p.Add(c => c.Message, Request(consent)).Add(c => c.Actionable, true).Add(c => c.AutoFocus, true));
         Assert.Equal(state, One(cut, "[data-testid=chat-consent]").GetAttribute("data-state"));
         Assert.Equal(outcome, One(cut, "[data-testid=chat-consent-outcome]").TextContent.Trim());
         Assert.Empty(All(cut, "[data-testid=chat-consent-allow]"));
+        Assert.Empty(All(cut, "[data-testid=chat-consent-allow-once]"));
         Assert.Empty(All(cut, "[data-testid=chat-consent-cancel]"));
         Assert.Contains("is-decided", One(cut, ".ci-chat-consent-card").ClassList);
-        if (state == ChatConsentStates.Allowed)
+        if (allowed)
             Assert.Equal("Advanced Calculator · Shop system", One(cut, "[data-testid=chat-consent-allowed-projects]").TextContent.Trim());
         // A decided request does not take the focus.
         context.JSInterop.VerifyNotInvoke("Blazor._internal.domWrapper.focus");
@@ -147,6 +175,23 @@ public sealed class ChatConsentUiTests : IAsyncDisposable
         var cut = context.Render<ChatConsentCard>(p => p.Add(c => c.Message, Request(Open)).Add(c => c.Actionable, true));
         Assert.Equal("هل تسمح بالوصول إلى مشاريعك؟", One(cut, "[data-testid=chat-consent-title]").TextContent.Trim());
         Assert.Equal("السماح لهذه المحادثة", One(cut, "[data-testid=chat-consent-allow]").TextContent.Trim());
+        Assert.Equal("السماح مرة واحدة", One(cut, "[data-testid=chat-consent-allow-once]").TextContent.Trim());
+    }
+
+    [Theory]
+    [InlineData("de", "Einmal erlauben")]
+    [InlineData("el", "Να επιτραπεί μία φορά")]
+    [InlineData("es", "Permitir una vez")]
+    [InlineData("fr", "Autoriser une fois")]
+    [InlineData("it", "Consenti una volta")]
+    [InlineData("pt", "Permitir uma vez")]
+    [InlineData("tr", "Bir kez izin ver")]
+    public void Allow_once_is_translated(string language, string label)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        var cut = context.Render<ChatConsentCard>(p => p.Add(c => c.Message, Request(Open)).Add(c => c.Actionable, true));
+        Assert.Equal(label, One(cut, "[data-testid=chat-consent-allow-once]").TextContent.Trim());
+        Assert.False(string.IsNullOrWhiteSpace(One(cut, "[data-testid=chat-consent-allow-once]").GetAttribute("title")));
     }
 
     public ValueTask DisposeAsync() => context.DisposeAsync();

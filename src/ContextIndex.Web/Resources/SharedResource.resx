@@ -4803,4 +4803,11 @@
   <data name="Svc_WatchLimitReached" xml:space="preserve"><value>The folder '{0}' cannot be watched for changes: the operating system's limit of file watches is reached (Linux: raise fs.inotify.max_user_watches and fs.inotify.max_user_instances). Until it is watched, changes are indexed by manual runs.</value></data>
   <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>The folder '{0}' cannot be watched for changes: {1}</value></data>
   <data name="Svc_WatchStopped" xml:space="preserve"><value>Watching the folder '{0}' for changes stopped: {1}</value></data>
+  <data name="TestFilePenalty" xml:space="preserve"><value>Test file penalty</value></data>
+  <data name="TestFilePenaltyHint" xml:space="preserve"><value>When a search names a symbol that a source file defines, results in test files (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) score this much lower, so the definition comes first. Searches about tests are not affected. 0 turns it off.</value></data>
+  <data name="Svc_SettingsTestFilePenaltyRange" xml:space="preserve"><value>The test file penalty must be between 0 and 50 percent.</value></data>
+  <data name="GsGroupLogs" xml:space="preserve"><value>Logs</value></data>
+  <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Allow once</value></data>
+  <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Only for this answer. The conversation stays as it is, and I'll ask again next time.</value></data>
+  <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Access allowed once · Projects ({0})</value></data>
 </root>

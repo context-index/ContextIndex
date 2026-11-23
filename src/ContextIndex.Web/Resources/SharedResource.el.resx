@@ -4790,4 +4790,11 @@
   <data name="Svc_WatchLimitReached" xml:space="preserve"><value>Ο φάκελος '{0}' δεν μπορεί να παρακολουθείται για αλλαγές: έχει εξαντληθεί το όριο του λειτουργικού συστήματος για την παρακολούθηση αρχείων (Linux: αυξήστε τα fs.inotify.max_user_watches και fs.inotify.max_user_instances). Μέχρι να παρακολουθείται, οι αλλαγές ευρετηριάζονται με χειροκίνητες εκτελέσεις.</value></data>
   <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>Ο φάκελος '{0}' δεν μπορεί να παρακολουθείται για αλλαγές: {1}</value></data>
   <data name="Svc_WatchStopped" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του φακέλου '{0}' σταμάτησε: {1}</value></data>
+  <data name="TestFilePenalty" xml:space="preserve"><value>Υποβάθμιση αρχείων δοκιμών</value></data>
+  <data name="TestFilePenaltyHint" xml:space="preserve"><value>Όταν μια αναζήτηση αναφέρει ένα σύμβολο που ορίζεται σε αρχείο πηγαίου κώδικα, τα αποτελέσματα σε αρχεία δοκιμών (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) βαθμολογούνται τόσο χαμηλότερα, ώστε ο ορισμός να εμφανίζεται πρώτος. Οι αναζητήσεις για δοκιμές δεν επηρεάζονται. Το 0 την απενεργοποιεί.</value></data>
+  <data name="Svc_SettingsTestFilePenaltyRange" xml:space="preserve"><value>Η υποβάθμιση αρχείων δοκιμών πρέπει να είναι μεταξύ 0 και 50 τοις εκατό.</value></data>
+  <data name="GsGroupLogs" xml:space="preserve"><value>Αρχεία καταγραφής</value></data>
+  <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Να επιτραπεί μία φορά</value></data>
+  <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Μόνο για αυτή την απάντηση. Η συνομιλία μένει ως έχει και θα ρωτήσω ξανά την επόμενη φορά.</value></data>
+  <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Επιτράπηκε η πρόσβαση μία φορά · Έργα ({0})</value></data>
 </root>

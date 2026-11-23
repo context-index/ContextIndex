@@ -4790,4 +4790,11 @@
   <data name="Svc_WatchLimitReached" xml:space="preserve"><value>'{0}' klasöründeki değişiklikler izlenemiyor: işletim sisteminin dosya izleme sınırına ulaşıldı (Linux: fs.inotify.max_user_watches ve fs.inotify.max_user_instances değerlerini artırın). İzlenene kadar değişiklikler elle başlatılan çalıştırmalarla dizinlenir.</value></data>
   <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>'{0}' klasöründeki değişiklikler izlenemiyor: {1}</value></data>
   <data name="Svc_WatchStopped" xml:space="preserve"><value>'{0}' klasöründeki değişikliklerin izlenmesi durdu: {1}</value></data>
+  <data name="TestFilePenalty" xml:space="preserve"><value>Test dosyası sıralama cezası</value></data>
+  <data name="TestFilePenaltyHint" xml:space="preserve"><value>Bir arama, bir kaynak dosyada tanımlanan bir sembolü adlandırdığında test dosyalarındaki sonuçlar (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) bu oranda daha düşük puan alır; böylece önce tanım gelir. Testlerle ilgili aramalar etkilenmez. 0 bunu kapatır.</value></data>
+  <data name="Svc_SettingsTestFilePenaltyRange" xml:space="preserve"><value>Test dosyası sıralama cezası yüzde 0 ile 50 arasında olmalıdır.</value></data>
+  <data name="GsGroupLogs" xml:space="preserve"><value>Günlükler</value></data>
+  <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Bir kez izin ver</value></data>
+  <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Yalnızca bu yanıt için. Sohbet olduğu gibi kalır ve bir dahaki sefere yeniden sorarım.</value></data>
+  <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Erişime bir kez izin verildi · Projeler ({0})</value></data>
 </root>
