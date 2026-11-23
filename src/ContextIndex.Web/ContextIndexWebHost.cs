@@ -79,7 +79,7 @@ public static class ContextIndexWebHost
         // Windows service and systemd lifetimes: no-ops in console runs, Docker, on macOS and in test hosts.
         ServiceHosting.AddServiceLifetimes(builder);
         configure?.Invoke(builder);
-        using var startupLoggerFactory = LoggerFactory.Create(b => b.AddConsole());
+        using var startupLoggerFactory = LoggerFactory.Create(b => b.AddConsole(ServiceHosting.ConfigureStartupConsole));
         var startupLogger = startupLoggerFactory.CreateLogger("ContextIndex.Startup");
         IReadOnlyList<IDatabaseProviderModule> providers = DatabaseProviders.All;
         var composition = builder.Services.AddContextIndex(builder.Configuration, providers, ContextIndexHostKind.Web, startupLogger);
