@@ -10,7 +10,25 @@ namespace ContextIndex.Modules.Identity;
 public sealed record UserSummary(string Id, string UserName, string DisplayName, string? Email, bool IsEnabled, bool IsLockedOut,
     IReadOnlyList<string> Roles, string? ExternalProvider, DateTimeOffset CreatedAt, DateTimeOffset? LastLoginAt);
 
-public sealed record PermissionSummary(long Id, string ProjectId, string PrincipalType, string PrincipalId, string? PrincipalName, string Level, DateTimeOffset CreatedAt);
+/// <summary>
+/// A project grant as administrators see it. <see cref="Level"/> is what was granted; <see cref="EffectiveLevel"/> is what it gives
+/// after the role ceiling (<see cref="Roles.Ceiling(string)"/>): a Manage grant to a Reader, or to the Reader role, reads only.
+/// A group's members are only known at sign-in, so a group's Manage grant reports <see cref="GrantCeiling.MemberRole"/>: it manages
+/// for members whose role allows it and reads for the others.
+/// </summary>
+public sealed record PermissionSummary(long Id, string ProjectId, string PrincipalType, string PrincipalId, string? PrincipalName, string Level, DateTimeOffset CreatedAt,
+    string EffectiveLevel, GrantCeiling Ceiling, string? CeilingRole);
+
+/// <summary>How the role ceiling limits a grant.</summary>
+public enum GrantCeiling
+{
+    /// <summary>The grant takes effect as granted.</summary>
+    None,
+    /// <summary>The role of the user (or the role the grant names) allows less than the grant: <see cref="PermissionSummary.CeilingRole"/> caps it.</summary>
+    Role,
+    /// <summary>A group grant above what some roles allow: each member gets at most what their own role allows.</summary>
+    MemberRole,
+}
 
 /// <summary>Administrator user and permission management.</summary>
 public sealed class UserService(
@@ -82,8 +100,12 @@ public sealed class UserService(
         await users.AddToRoleAsync(user, role);
         await users.UpdateSecurityStampAsync(user);
         resolver.Invalidate(userId);
+        // The role caps every grant: record when this change turns the user's own Manage grants into read access.
+        var cappedManageGrants = Roles.Ceiling(role) < AccessLevel.Manage
+            ? await db.ProjectPermissions.CountAsync(p => p.PrincipalType == PrincipalType.User && p.PrincipalId == userId && p.Level == AccessLevel.Manage, cancellationToken)
+            : 0;
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.updated", Target = user.UserName,
-            Details = $"enabled={enabled}; role={role}" }, cancellationToken);
+            Details = $"enabled={enabled}; role={role}" + (cappedManageGrants > 0 ? $"; manage grants capped at read={cappedManageGrants}" : "") }, cancellationToken);
     }
 
     public async Task ResetPasswordAsync(AccessScope scope, string userId, string newPassword, CancellationToken cancellationToken)
@@ -210,8 +232,38 @@ public sealed class UserService(
         if (projectId is not null) query = query.Where(p => p.ProjectId == projectId || p.ProjectId == ProjectPermission.AllProjects);
         var list = await query.OrderBy(p => p.ProjectId).ThenBy(p => p.PrincipalType).ToListAsync(cancellationToken);
         var userNames = await db.Users.AsNoTracking().ToDictionaryAsync(u => u.Id, u => u.UserName ?? u.Id, cancellationToken);
-        return list.Select(p => new PermissionSummary(p.Id, p.ProjectId, p.PrincipalType.ToString(), p.PrincipalId,
-            p.PrincipalType == PrincipalType.User ? userNames.GetValueOrDefault(p.PrincipalId) : p.PrincipalId, p.Level.ToString(), p.CreatedAt)).ToList();
+        var userRoles = (await (from ur in db.UserRoles.AsNoTracking() join r in db.Roles.AsNoTracking() on ur.RoleId equals r.Id select new { ur.UserId, r.Name })
+                .ToListAsync(cancellationToken))
+            .GroupBy(r => r.UserId).ToDictionary(g => g.Key, g => g.Select(r => r.Name!).ToList());
+        return list.Select(p =>
+        {
+            IReadOnlyCollection<string> roles = p.PrincipalType switch
+            {
+                PrincipalType.User => userRoles.GetValueOrDefault(p.PrincipalId) ?? [],
+                PrincipalType.Role => [p.PrincipalId],
+                _ => [],
+            };
+            var (effective, ceiling, ceilingRole) = EffectiveGrant(p.PrincipalType, p.Level, roles);
+            return new PermissionSummary(p.Id, p.ProjectId, p.PrincipalType.ToString(), p.PrincipalId,
+                p.PrincipalType == PrincipalType.User ? userNames.GetValueOrDefault(p.PrincipalId) : p.PrincipalId, p.Level.ToString(), p.CreatedAt,
+                effective.ToString(), ceiling, ceilingRole);
+        }).ToList();
+    }
+
+    /// <summary>
+    /// What a grant gives after the role ceiling, by the rule the access resolver applies (<see cref="Roles.Effective"/>): for a user
+    /// grant <paramref name="principalRoles"/> are the user's roles, for a role grant the role itself. A group's members are only known at
+    /// sign-in, so a group grant above what a Reader may do reports <see cref="GrantCeiling.MemberRole"/>.
+    /// </summary>
+    public static (AccessLevel Effective, GrantCeiling Ceiling, string? Role) EffectiveGrant(PrincipalType principalType, AccessLevel level,
+        IReadOnlyCollection<string> principalRoles)
+    {
+        if (principalType == PrincipalType.Group)
+            return level > Roles.Ceiling(Roles.Reader) ? (level, GrantCeiling.MemberRole, Roles.Reader) : (level, GrantCeiling.None, null);
+        var effective = Roles.Effective(level, Roles.Ceiling(principalRoles));
+        return effective < level
+            ? (effective, GrantCeiling.Role, principalRoles.OrderByDescending(Roles.Ceiling).FirstOrDefault() ?? Roles.Reader)
+            : (effective, GrantCeiling.None, null);
     }
 
     public async Task<PermissionSummary> GrantAsync(AccessScope scope, string projectId, PrincipalType principalType, string principalId, AccessLevel level, CancellationToken cancellationToken)
@@ -234,9 +286,12 @@ public sealed class UserService(
         await db.SaveChangesAsync(cancellationToken);
         if (principalType == PrincipalType.User) resolver.Invalidate(principalId);
         else resolver.InvalidateAll();
+        var summary = (await ListPermissionsAsync(scope, null, cancellationToken)).First(p => p.Id == existing.Id);
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "permission.granted",
-            Target = $"{principalType}:{principalId}", Details = $"project={projectId}; level={level}" }, cancellationToken);
-        return (await ListPermissionsAsync(scope, null, cancellationToken)).First(p => p.Id == existing.Id);
+            Target = $"{principalType}:{principalId}",
+            Details = $"project={projectId}; level={level}" + (summary.Ceiling == GrantCeiling.Role ? $"; effective={summary.EffectiveLevel} (role {summary.CeilingRole})" : "") },
+            cancellationToken);
+        return summary;
     }
 
     public async Task RevokePermissionAsync(AccessScope scope, long permissionId, CancellationToken cancellationToken)

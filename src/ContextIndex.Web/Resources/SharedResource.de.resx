@@ -713,6 +713,9 @@
   <data name="GitRef" xml:space="preserve"><value>Git-Referenz</value></data>
   <data name="GlobalExcludePatterns" xml:space="preserve"><value>Globale Ausschlussmuster</value></data>
   <data name="Grant" xml:space="preserve"><value>Gewähren</value></data>
+  <data name="GrantCappedByRole" xml:space="preserve"><value>Wirksam: {0}. Die Rolle {1} erlaubt nicht mehr.</value></data>
+  <data name="GrantGroupManageByRole" xml:space="preserve"><value>Verwaltet nur für Mitglieder mit der Rolle Maintainer oder Administrator; Mitglieder mit der Rolle Leser lesen.</value></data>
+  <data name="GrantManageCappedHint" xml:space="preserve"><value>Die Rolle {0} erlaubt nur Lesen, daher wirkt diese Freigabe als Lesen. Hebe die Rolle auf Maintainer an, damit sie verwalten kann.</value></data>
   <data name="GraphAmbiguousReferences" xml:space="preserve"><value>{0} mehrdeutige Verweise konnten keiner einzelnen Entität zugeordnet werden.</value></data>
   <data name="GraphComplete" xml:space="preserve"><value>Innerhalb der gewählten Grenzen vollständig.</value></data>
   <data name="GraphCompleteWithNotes" xml:space="preserve"><value>Vollständig, mit Hinweisen</value></data>
@@ -943,7 +946,7 @@
   <data name="ProjectIdImmutable" xml:space="preserve"><value>Die ID kann nicht geändert werden.</value></data>
   <data name="ProjectNotFound" xml:space="preserve"><value>Projekt „{0}“ wurde nicht gefunden oder du hast keinen Zugriff darauf.</value></data>
   <data name="ProjectPermissions" xml:space="preserve"><value>Projektberechtigungen</value></data>
-  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Gewähre Lese- oder Verwaltungszugriff pro Projekt (oder * für alle Projekte) an Benutzer, Rollen oder Gruppen des Identitätsanbieters. Verwaltungsrechte wirken für Maintainer und Gruppen.</value></data>
+  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Gewähre Lese- oder Verwaltungszugriff pro Projekt (oder * für alle Projekte) an Benutzer, Rollen oder Gruppen des Identitätsanbieters. Die Rolle eines Benutzers begrenzt jede Freigabe: Verwalten wirkt nur für Maintainer und für Leser als Lesen, auch über Gruppen.</value></data>
   <data name="ProjectReadOnly" xml:space="preserve"><value>Du kannst dieses Projekt lesen, aber seine Konfiguration nicht ändern.</value></data>
   <data name="ProjectSaved" xml:space="preserve"><value>Projekt gespeichert.</value></data>
   <data name="ProjectStatus" xml:space="preserve"><value>Projektstatus</value></data>
@@ -1011,7 +1014,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>Maintainer</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Verwaltet Projekte mit Verwaltungsfreigabe; liest freigegebene Projekte.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Leser</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>Liest freigegebene Projekte; verwaltet ein Projekt nur über ein Verwaltungsrecht für eine seiner Gruppen des Identitätsanbieters.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>Liest freigegebene Projekte und verwaltet keines: Die Rolle begrenzt jede Freigabe, auch Verwaltungsrechte für seine Gruppen des Identitätsanbieters.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Abbruch angefordert.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} hinzugefügt · {1} geändert · {2} gelöscht · {3} umbenannt · {4} unverändert · {5} übersprungen</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Lauf {0}</value></data>

@@ -6,7 +6,9 @@ using Microsoft.Extensions.Caching.Memory;
 namespace ContextIndex.Modules.Identity;
 
 /// <summary>
-/// Computes the effective permissions of a principal. API keys and OAuth access tokens are always read-only;
+/// Computes the effective permissions of a principal. The user's role is the ceiling of every grant (<see cref="Roles.Ceiling(IEnumerable{string})"/>):
+/// grants to the user, to a role and to an identity-provider group all count at most at the level the role allows, so only
+/// Maintainers (and Administrators, who manage everything) manage projects. API keys and OAuth access tokens are always read-only;
 /// API-key access is the intersection of the key's project list and the owner's current access.
 /// </summary>
 public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IAccessScopeResolver
@@ -21,17 +23,14 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
         var channel = principal.FindFirstValue(ContextIndexClaims.Channel) ?? "ui";
         var authMethod = principal.FindFirstValue(ContextIndexClaims.AuthMethod) ?? "cookie";
 
-        var userScope = await cache.GetOrCreateAsync(CacheKey(userId), async entry =>
-        {
-            entry.AbsoluteExpirationRelativeToNow = CacheDuration;
-            return await BuildUserScopeAsync(userId, cancellationToken);
-        });
-        if (userScope is null) return AccessScope.Anonymous;
+        var access = await GetUserAccessAsync(userId, cancellationToken);
+        if (access is null) return AccessScope.Anonymous;
+        var userScope = access.Scope;
 
-        // Group claims from an external identity provider can carry additional read/manage grants.
+        // Group claims from an external identity provider can carry additional grants, capped by the user's role like any other grant.
         var groups = principal.FindAll("groups").Concat(principal.FindAll("group")).Select(c => c.Value).Distinct(StringComparer.Ordinal).ToList();
         if (groups.Count > 0 && !userScope.IsAdministrator)
-            userScope = await AddGroupGrantsAsync(userScope, groups, cancellationToken);
+            userScope = await AddGroupGrantsAsync(userScope, groups, access.Ceiling, cancellationToken);
 
         if (authMethod == "api_key")
         {
@@ -59,10 +58,16 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
     /// null for unknown, disabled or locked-out users. Used where no request principal exists (notification recipients).
     /// </summary>
     public async Task<AccessScope?> ResolveUserAsync(string userId, CancellationToken cancellationToken) =>
-        await cache.GetOrCreateAsync(CacheKey(userId), async entry =>
+        (await GetUserAccessAsync(userId, cancellationToken))?.Scope;
+
+    /// <summary>A user's own scope and the ceiling their roles put on grants that only the request adds (group claims).</summary>
+    private sealed record UserAccess(AccessScope Scope, AccessLevel Ceiling);
+
+    private Task<UserAccess?> GetUserAccessAsync(string userId, CancellationToken cancellationToken) =>
+        cache.GetOrCreateAsync(CacheKey(userId), async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = CacheDuration;
-            return await BuildUserScopeAsync(userId, cancellationToken);
+            return await BuildUserAccessAsync(userId, cancellationToken);
         });
 
     public void Invalidate(string userId) => cache.Remove(CacheKey(userId));
@@ -83,7 +88,7 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
     private string CacheKey(string userId) =>
         "access-scope:" + (cache.TryGetValue(GenerationKey, out long generation) ? generation : 0) + ":" + userId;
 
-    private async Task<AccessScope?> BuildUserScopeAsync(string userId, CancellationToken cancellationToken)
+    private async Task<UserAccess?> BuildUserAccessAsync(string userId, CancellationToken cancellationToken)
     {
         var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
         if (user is null || !user.IsEnabled || user.LockoutEnd > DateTimeOffset.UtcNow) return null;
@@ -94,49 +99,53 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
         var isAdmin = roles.Contains(Roles.Administrator);
         if (isAdmin)
         {
-            return new AccessScope
+            return new UserAccess(new AccessScope
             {
                 IsAuthenticated = true, UserId = user.Id, DisplayName = Display(user), IsAdministrator = true, CanManageAll = true,
                 ReadableProjects = null, ManageableProjects = null,
-            };
+            }, AccessLevel.Manage);
         }
         var permissions = await db.ProjectPermissions.AsNoTracking()
             .Where(p => (p.PrincipalType == PrincipalType.User && p.PrincipalId == userId)
                         || (p.PrincipalType == PrincipalType.Role && roles.Contains(p.PrincipalId)))
             .ToListAsync(cancellationToken);
+        var ceiling = Roles.Ceiling(roles);
         // Deny by default: a non-administrator reads/manages only explicitly granted projects.
-        return Combine(new AccessScope
+        return new UserAccess(Combine(new AccessScope
             {
                 IsAuthenticated = true, UserId = user.Id, DisplayName = Display(user),
                 ReadableProjects = new HashSet<string>(StringComparer.Ordinal), ManageableProjects = new HashSet<string>(StringComparer.Ordinal),
             },
-            permissions, roles.Contains(Roles.Maintainer));
+            permissions, ceiling), ceiling);
     }
 
-    private async Task<AccessScope> AddGroupGrantsAsync(AccessScope scope, List<string> groups, CancellationToken cancellationToken)
+    private async Task<AccessScope> AddGroupGrantsAsync(AccessScope scope, List<string> groups, AccessLevel ceiling, CancellationToken cancellationToken)
     {
         var permissions = await db.ProjectPermissions.AsNoTracking()
             .Where(p => p.PrincipalType == PrincipalType.Group && groups.Contains(p.PrincipalId)).ToListAsync(cancellationToken);
-        return permissions.Count == 0 ? scope : Combine(scope, permissions, canManage: true);
+        return permissions.Count == 0 ? scope : Combine(scope, permissions, ceiling);
     }
 
-    /// <summary>Adds permission grants to a scope. Manage grants only take effect for maintainers (or group grants).</summary>
-    internal static AccessScope Combine(AccessScope scope, IEnumerable<ProjectPermission> permissions, bool canManage)
+    /// <summary>
+    /// Adds permission grants to a scope, each at most at <paramref name="ceiling"/> (the level the user's roles allow): the one place
+    /// where user, role and group grants become read and manage rights, so all of them are capped the same way.
+    /// </summary>
+    internal static AccessScope Combine(AccessScope scope, IEnumerable<ProjectPermission> permissions, AccessLevel ceiling)
     {
         // Null sets mean "all projects".
-        var list = permissions.ToList();
+        var effective = permissions.Select(p => (p.ProjectId, Level: Roles.Effective(p.Level, ceiling))).ToList();
         var readable = scope.ReadableProjects is null ? null : new HashSet<string>(scope.ReadableProjects, StringComparer.Ordinal);
         var manageable = scope.ManageableProjects is null ? null : new HashSet<string>(scope.ManageableProjects, StringComparer.Ordinal);
         // Manage implies read.
-        var readGrants = list.Where(p => p.Level >= AccessLevel.Read).ToList();
+        var readGrants = effective.Where(p => p.Level >= AccessLevel.Read).ToList();
         if (readable is not null)
         {
             if (readGrants.Any(p => p.ProjectId == ProjectPermission.AllProjects)) readable = null;
             else readable.UnionWith(readGrants.Select(p => p.ProjectId));
         }
-        if (canManage && manageable is not null)
+        var manageGrants = effective.Where(p => p.Level == AccessLevel.Manage).ToList();
+        if (manageable is not null)
         {
-            var manageGrants = list.Where(p => p.Level == AccessLevel.Manage).ToList();
             if (manageGrants.Any(p => p.ProjectId == ProjectPermission.AllProjects)) manageable = null;
             else manageable.UnionWith(manageGrants.Select(p => p.ProjectId));
         }

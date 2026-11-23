@@ -713,6 +713,9 @@
   <data name="GitRef" xml:space="preserve"><value>Git ref</value></data>
   <data name="GlobalExcludePatterns" xml:space="preserve"><value>Global exclude patterns</value></data>
   <data name="Grant" xml:space="preserve"><value>Grant</value></data>
+  <data name="GrantCappedByRole" xml:space="preserve"><value>Effective: {0}. The {1} role allows no more.</value></data>
+  <data name="GrantGroupManageByRole" xml:space="preserve"><value>Manages only for members whose role is Maintainer or Administrator; members with the Reader role read.</value></data>
+  <data name="GrantManageCappedHint" xml:space="preserve"><value>The {0} role allows reading only, so this grant counts as Read. Raise the role to Maintainer to let it manage.</value></data>
   <data name="GraphAmbiguousReferences" xml:space="preserve"><value>{0} ambiguous references could not be assigned to a single entity.</value></data>
   <data name="GraphComplete" xml:space="preserve"><value>Complete within the selected limits.</value></data>
   <data name="GraphCompleteWithNotes" xml:space="preserve"><value>Complete, with notes</value></data>
@@ -943,7 +946,7 @@
   <data name="ProjectIdImmutable" xml:space="preserve"><value>The id cannot be changed.</value></data>
   <data name="ProjectNotFound" xml:space="preserve"><value>Project "{0}" was not found or you do not have access to it.</value></data>
   <data name="ProjectPermissions" xml:space="preserve"><value>Project permissions</value></data>
-  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Grant read or manage access per project (or * for all projects) to users, roles or identity-provider groups. Manage grants take effect for maintainers and groups.</value></data>
+  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Grant read or manage access per project (or * for all projects) to users, roles or identity-provider groups. A user's role caps every grant: Manage takes effect for maintainers only and counts as Read for readers, also through groups.</value></data>
   <data name="ProjectReadOnly" xml:space="preserve"><value>You can read this project but not change its configuration.</value></data>
   <data name="ProjectSaved" xml:space="preserve"><value>Project saved.</value></data>
   <data name="ProjectStatus" xml:space="preserve"><value>Project status</value></data>
@@ -1011,7 +1014,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>Maintainer</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Manages projects with a Manage grant; reads granted projects.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Reader</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>Reads granted projects; manages a project only through a Manage grant to one of their identity-provider groups.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>Reads granted projects and never manages one: the role caps every grant, also Manage grants to their identity-provider groups.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Cancellation requested.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} added · {1} changed · {2} deleted · {3} renamed · {4} unchanged · {5} skipped</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Run {0}</value></data>
