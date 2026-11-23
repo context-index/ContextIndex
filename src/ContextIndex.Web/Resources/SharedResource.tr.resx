@@ -538,6 +538,9 @@
   <data name="CircuitOpen" xml:space="preserve"><value>Duraklatıldı (tekrarlanan hatalar)</value></data>
   <data name="ClaudeCodeCommand" xml:space="preserve"><value>Claude Code (komut satırı)</value></data>
   <data name="CodeExtensions" xml:space="preserve"><value>Kod dosyası uzantıları</value></data>
+  <data name="CodexCommand" xml:space="preserve"><value>Codex CLI (komut satırı)</value></data>
+  <data name="CodexConfigHint" xml:space="preserve"><value>Codex ~/.codex/config.toml dosyasını, güvenilen bir projede ayrıca .codex/config.toml dosyasını okur; Codex IDE uzantısı da aynı dosyayı kullanır. Tabloyu oraya ekleyin veya tabloyu sizin için yazan yukarıdaki komutu çalıştırın.</value></data>
+  <data name="CodexRemoteKeyHint" xml:space="preserve"><value>Codex API anahtarını CONTEXTINDEX_API_KEY ortam değişkeninden okur ve bearer token olarak gönderir; böylece anahtar hiçbir zaman config.toml dosyasına kaydedilmez. Değişkeni Codex'i başlatan ortamda tanımlayın.</value></data>
   <data name="Collapse" xml:space="preserve"><value>Daralt</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Tümünü daralt</value></data>
   <data name="Columns" xml:space="preserve"><value>Sütunlar</value></data>

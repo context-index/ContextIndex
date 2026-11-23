@@ -538,6 +538,9 @@
   <data name="CircuitOpen" xml:space="preserve"><value>En pause (échecs répétés)</value></data>
   <data name="ClaudeCodeCommand" xml:space="preserve"><value>Claude Code (ligne de commande)</value></data>
   <data name="CodeExtensions" xml:space="preserve"><value>Extensions des fichiers de code</value></data>
+  <data name="CodexCommand" xml:space="preserve"><value>Codex CLI (ligne de commande)</value></data>
+  <data name="CodexConfigHint" xml:space="preserve"><value>Codex lit ~/.codex/config.toml et, dans un projet de confiance, aussi .codex/config.toml ; l'extension Codex pour IDE utilise le même fichier. Ajoutez-y la table, ou exécutez la commande ci-dessus, qui l'écrit pour vous.</value></data>
+  <data name="CodexRemoteKeyHint" xml:space="preserve"><value>Codex lit la clé d'API dans la variable d'environnement CONTEXTINDEX_API_KEY et l'envoie comme jeton bearer : la clé n'est donc jamais enregistrée dans config.toml. Définissez la variable dans l'environnement qui démarre Codex.</value></data>
   <data name="Collapse" xml:space="preserve"><value>Réduire</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Tout réduire</value></data>
   <data name="Columns" xml:space="preserve"><value>Colonnes</value></data>

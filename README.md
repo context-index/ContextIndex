@@ -89,9 +89,19 @@ read-only root file system, a separate model volume and read-only source mounts.
 The archives are self-contained (no .NET installation needed). The web host listens on `http://127.0.0.1:5184`; the browser shows the
 first-run setup. The CLI and the local MCP server are in `cli/` (`cli/contextindex mcp`).
 
+**CLI as a .NET tool** (needs the .NET 11 SDK): download the release's `ContextIndex.Cli*.nupkg` files into one folder, then
+
+```bash
+dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>   # then: contextindex mcp
+dotnet tool update -g ContextIndex.Cli --version <new-version> --source <folder>
+```
+
+`--add-source <folder>` also works but queries nuget.org as well; the packages are not published there. Details:
+[CLI installation](website/docs/cli/index.md).
+
 > [!TIP]
 > Connect a coding agent after the first indexing run: the *Integrations & MCP* page of your instance generates the configuration for
-> Claude Code, VS Code, Cursor and other MCP clients.
+> Claude Code, Codex CLI, VS Code, Cursor and other MCP clients.
 
 ## Documentation
 

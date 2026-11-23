@@ -187,4 +187,46 @@ stub; run_stub scripts/release/github-release.sh v0.9.1 t "$TMP/notes.md" false 
 grep -q "gh release edit v0.9.1 --draft=false --latest=false" "$STUB/state/log" || fail "github-release: an older line's hotfix is not latest"
 stub; echo false > "$STUB/state/draft"
 must_fail "github-release: changing a published release" run_stub scripts/release/github-release.sh v0.9.0 t "$TMP/notes.md" false true "$TMP/rel"
+# The CLI's .NET tool packages (check-cli-tool-packages.py): a well-formed set passes, each defect fails.
+PY=python3; "$PY" -c "" 2>/dev/null || PY=python
+tool_packages() { # <directory> <variant>: a minimal pointer package plus the four RID packages, with one defect per variant
+  rm -rf "$1"; mkdir -p "$1"
+  "$PY" - "$1" "$2" <<'EOF'
+import json, sys, zipfile
+out, variant = sys.argv[1], sys.argv[2]
+version = "1.2.3-beta.1"
+natives = {"win-x64": ["onnxruntime.dll", "onnxruntime_providers_shared.dll", "e_sqlite3.dll"],
+           "linux-x64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"],
+           "linux-arm64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"],
+           "osx-arm64": ["libonnxruntime.dylib", "libe_sqlite3.dylib"]}
+def package(file, package_id, package_type, files):
+    spec = (f'<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd"><metadata><id>{package_id}</id>'
+            f'<version>{version}</version><packageTypes><packageType name="{package_type}" /></packageTypes></metadata></package>')
+    with zipfile.ZipFile(f"{out}/{file}", "w") as z:
+        z.writestr(f"{package_id}.nuspec", spec)
+        for name in ("LICENSE.md", "THIRD-PARTY-NOTICES.md", "README.md"): z.writestr(name, "x")
+        for name, content in files.items(): z.writestr(name, content)
+rids = "".join(f'<RuntimeIdentifierPackage RuntimeIdentifier="{r}" Id="ContextIndex.Cli.{r}" />' for r in natives)
+package(f"ContextIndex.Cli.{version}.nupkg", "ContextIndex.Cli", "DotnetTool", {"tools/any/any/DotnetToolSettings.xml":
+        f'<DotNetCliTool Version="2"><Commands><Command Name="contextindex" /></Commands><RuntimeIdentifierPackages>{rids}</RuntimeIdentifierPackages></DotNetCliTool>'})
+runner = "executable" if variant == "runner" else "dotnet"
+for rid, libs in natives.items():
+    if variant == "missing-rid" and rid == "osx-arm64": continue
+    p = f"tools/net11.0/{rid}/"
+    files = {p + "DotnetToolSettings.xml": f'<DotNetCliTool Version="1"><Commands><Command Name="contextindex" EntryPoint="contextindex.dll" Runner="{runner}" /></Commands></DotNetCliTool>',
+             p + "contextindex.dll": "managed", p + "contextindex.deps.json": "{}",
+             p + "contextindex.runtimeconfig.json": json.dumps({"runtimeOptions": {"tfm": "net11.0", "frameworks": [{"name": "Microsoft.NETCore.App"}, {"name": "Microsoft.AspNetCore.App"}]}})}
+    files.update({p + lib: "native" for lib in libs if not (variant == "no-onnx" and rid == "linux-x64" and "onnxruntime" in lib)})
+    if variant == "apphost": files[p + "contextindex"] = "apphost"
+    if variant == "foreign": files[p + "runtimes/ios/native/libonnxruntime.a"] = "native"
+    package(f"ContextIndex.Cli.{rid}.{version}.nupkg", f"ContextIndex.Cli.{rid}", "DotnetToolRidPackage", files)
+EOF
+}
+tool_packages "$TMP/tool" ok
+"$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3-beta.1 >/dev/null || fail "tool packages: a well-formed set is rejected"
+must_fail "tool packages: another version" "$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3
+for variant in missing-rid no-onnx apphost foreign runner; do
+  tool_packages "$TMP/tool" "$variant"
+  must_fail "tool packages: defect '$variant'" "$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3-beta.1
+done
 echo "release scripts OK"

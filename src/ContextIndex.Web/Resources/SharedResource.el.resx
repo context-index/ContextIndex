@@ -538,6 +538,9 @@
   <data name="CircuitOpen" xml:space="preserve"><value>Σε παύση (επαναλαμβανόμενες αποτυχίες)</value></data>
   <data name="ClaudeCodeCommand" xml:space="preserve"><value>Claude Code (γραμμή εντολών)</value></data>
   <data name="CodeExtensions" xml:space="preserve"><value>Επεκτάσεις αρχείων κώδικα</value></data>
+  <data name="CodexCommand" xml:space="preserve"><value>Codex CLI (γραμμή εντολών)</value></data>
+  <data name="CodexConfigHint" xml:space="preserve"><value>Το Codex διαβάζει το ~/.codex/config.toml και, σε έργο που εμπιστεύεστε, επίσης το .codex/config.toml· η επέκταση Codex για IDE χρησιμοποιεί το ίδιο αρχείο. Προσθέστε εκεί τον πίνακα ή εκτελέστε την παραπάνω εντολή, που τον γράφει για εσάς.</value></data>
+  <data name="CodexRemoteKeyHint" xml:space="preserve"><value>Το Codex διαβάζει το κλειδί API από τη μεταβλητή περιβάλλοντος CONTEXTINDEX_API_KEY και το στέλνει ως bearer token, οπότε το κλειδί δεν αποθηκεύεται ποτέ στο config.toml. Ορίστε τη μεταβλητή στο περιβάλλον που εκκινεί το Codex.</value></data>
   <data name="Collapse" xml:space="preserve"><value>Σύμπτυξη</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Σύμπτυξη όλων</value></data>
   <data name="Columns" xml:space="preserve"><value>Στήλες</value></data>

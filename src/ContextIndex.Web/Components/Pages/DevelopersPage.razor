@@ -48,6 +48,12 @@
                                 {
                                     <CodeBlock Code="@ClaudeLocalCommand" Language="shell" Title="@L["ClaudeCodeCommand"]" />
                                 }
+                                else if (localClient == "codex")
+                                {
+                                    <CodeBlock Code="@CodexLocalCommand" Language="shell" Title="@L["CodexCommand"]" TestId="codex-local-command" />
+                                    <CodeBlock Code="@CodexLocalToml" Language="toml" Title="~/.codex/config.toml" TestId="codex-local-toml" />
+                                    <p class="ci-help">@L["CodexConfigHint"]</p>
+                                }
                                 else if (localClient == "json")
                                 {
                                     <CodeBlock Code="@LocalConfig" Language="json" Title=".mcp.json · claude_desktop_config.json" />
@@ -110,6 +116,12 @@
                                         break;
                                     case "cursor":
                                         <CodeBlock Code="@CursorConfig" Language="json" Title=".cursor/mcp.json" />
+                                        break;
+                                    case "codex":
+                                        <CodeBlock Code="@CodexRemoteCommand" Language="shell" Title="@L["CodexCommand"]" TestId="codex-remote-command" />
+                                        <CodeBlock Code="@CodexRemoteToml" Language="toml" Title="~/.codex/config.toml" TestId="codex-remote-toml" />
+                                        <p class="ci-help">@L["CodexRemoteKeyHint"]</p>
+                                        <p class="ci-help">@L["CodexConfigHint"]</p>
                                         break;
                                     default:
                                         <CodeBlock Code="@ClaudeRemoteCommand" Language="shell" Title="bash / PowerShell" />
@@ -206,8 +218,8 @@
 
     protected override void OnInitialized()
     {
-        localClients = [new("claude", "Claude Code"), new("json", L["AnyMcpClientJson"]), new("source", L["FromSource"])];
-        remoteClients = [new("claude", "Claude Code"), new("vscode", "VS Code"), new("cursor", "Cursor")];
+        localClients = [new("claude", "Claude Code"), new("codex", "Codex CLI"), new("json", L["AnyMcpClientJson"]), new("source", L["FromSource"])];
+        remoteClients = [new("claude", "Claude Code"), new("codex", "Codex CLI"), new("vscode", "VS Code"), new("cursor", "Cursor")];
     }
 
     private string ToolText(ToolInfo tool)
@@ -269,6 +281,47 @@
             },
         },
     }, Json);
+
+    /// <summary>
+    /// A TOML string for Codex's config.toml: a literal string ('...', no escapes) for values with backslashes such as Windows paths,
+    /// otherwise a basic string ("...") with the TOML escapes.
+    /// </summary>
+    internal static string TomlString(string value)
+    {
+        if (value.Contains('\\', StringComparison.Ordinal) && !value.Contains('\'', StringComparison.Ordinal) && !value.Any(char.IsControl))
+            return $"'{value}'";
+        var escaped = new System.Text.StringBuilder(value.Length + 2).Append('"');
+        foreach (var c in value)
+        {
+            escaped.Append(c switch
+            {
+                '"' => "\\\"",
+                '\\' => "\\\\",
+                '\n' => "\\n",
+                '\r' => "\\r",
+                '\t' => "\\t",
+                _ when char.IsControl(c) => $"\\u{(int)c:X4}",
+                _ => c.ToString(),
+            });
+        }
+        return escaped.Append('"').ToString();
+    }
+
+    /// <summary>Codex CLI (~/.codex/config.toml), local: the same CLI and data directory as the other local presets.</summary>
+    private string CodexLocalCommand =>
+        $"codex mcp add contextindex --env ContextIndex__DataDirectory={Quote(Paths.DataDirectory)} -- {Quote(CliCommand)} mcp";
+
+    private string CodexLocalToml =>
+        $"[mcp_servers.contextindex]\ncommand = {TomlString(CliCommand)}\nargs = [\"mcp\"]\n\n" +
+        $"[mcp_servers.contextindex.env]\nContextIndex__DataDirectory = {TomlString(Paths.DataDirectory)}\n";
+
+    /// <summary>Codex CLI, remote (streamable HTTP): the API key comes from an environment variable and is sent as a bearer token.</summary>
+    private const string CodexApiKeyVariable = "CONTEXTINDEX_API_KEY";
+
+    private string CodexRemoteCommand => $"codex mcp add contextindex --url {McpUrl} --bearer-token-env-var {CodexApiKeyVariable}";
+
+    private string CodexRemoteToml =>
+        $"[mcp_servers.contextindex]\nurl = {TomlString(McpUrl)}\nbearer_token_env_var = \"{CodexApiKeyVariable}\"\n";
 
     private string ClaudeRemoteCommand =>
         $"claude mcp add --transport http contextindex {McpUrl} --header \"Authorization: Bearer cix_YOUR_API_KEY\"";
