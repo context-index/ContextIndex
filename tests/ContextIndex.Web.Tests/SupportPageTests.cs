@@ -291,25 +291,85 @@ public sealed partial class SupportPageTests : IAsyncDisposable
         Assert.Equal([SupportLinkKind.BuyMeACoffee], SupportLinks.Resolve(hidden).Select(l => l.Kind));
     }
 
-    /// <summary>ContextIndex is source-available (CISAL 1.0, LICENSE.md), not open source: no UI language may claim otherwise.</summary>
+    /// <summary>
+    /// The phrase "open source" in the nine UI languages (case-insensitive). ContextIndex is source-available (CISAL 1.0,
+    /// LICENSE.md); our own wording never uses the phrase, not even for third-party tools or model licenses.
+    /// </summary>
+    private static readonly string[] OpenSourceClaims =
+    [
+        "open source", "open-source", "opensource",                       // en, and the loanword in de/fr/it/pt
+        "quelloffen", "offener Quellcode", "offenem Quellcode",          // de
+        "code source ouvert", "source ouverte", "logiciel libre",        // fr
+        "codice aperto", "sorgente aperto",                              // it
+        "código abierto", "fuente abierta",                              // es
+        "código aberto", "código-fonte aberto", "fonte aberta",          // pt
+        "açık kaynak",                                                   // tr
+        "ανοιχτού κώδικα", "ανοικτού κώδικα", "ανοιχτό κώδικα", "ανοιχτός κώδικας", "ανοικτός κώδικας", // el
+        "مفتوح المصدر", "مفتوحة المصدر", "المصدر المفتوح", "مصدر مفتوح",   // ar
+    ];
+
+    /// <summary>ContextIndex is source-available (CISAL 1.0, LICENSE.md), not open source: no UI text in any language uses the phrase.</summary>
     [Fact]
     public void No_language_calls_contextindex_open_source()
     {
+        var resourceFiles = Directory.EnumerateFiles(Path.Combine(TestHost.RepositoryRoot(), "src"), "*.resx", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                        && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .ToList();
+        // Every UI language has its resource file among the scanned ones.
+        foreach (var language in UiLanguages.All)
+        {
+            var name = language.Code == UiLanguages.DefaultCode ? "SharedResource.resx" : $"SharedResource.{language.Code}.resx";
+            Assert.Contains(resourceFiles, f => Path.GetFileName(f) == name);
+        }
+        var hits = new List<string>();
+        foreach (var file in resourceFiles)
+        {
+            foreach (var data in System.Xml.Linq.XDocument.Load(file).Root!.Elements("data"))
+            {
+                var text = (string?)data.Element("value") ?? "";
+                hits.AddRange(OpenSourceClaims.Where(claim => text.Contains(claim, StringComparison.OrdinalIgnoreCase))
+                    .Select(claim => $"{Path.GetFileName(file)} {(string?)data.Attribute("name")}: \"{claim}\""));
+            }
+        }
+        Assert.True(hits.Count == 0, "Resource values using the phrase open source: " + string.Join("; ", hits));
+
+        // The compiled resources the UI actually reads, in every language.
         var resources = new System.Resources.ResourceManager("ContextIndex.Web.Resources.SharedResource", typeof(SharedResource).Assembly);
-        string[] claims = ["open source", "open-source", "quelloffen", "código abierto", "código aberto", "açık kaynak", "ανοιχτού κώδικα", "مفتوح المصدر"];
         foreach (var language in UiLanguages.All)
         {
             var culture = CultureInfo.GetCultureInfo(language.Code);
-            foreach (var key in new[] { "SupportSubtitle", "UsageStatsHonesty" })
+            foreach (var key in new[] { "SupportSubtitle", "UsageStatsHonesty", "AiSpecialTerms", "OpenSourceFile" })
             {
                 var text = resources.GetString(key, culture)!;
-                Assert.DoesNotContain(claims, claim => text.Contains(claim, StringComparison.OrdinalIgnoreCase));
+                Assert.DoesNotContain(OpenSourceClaims, claim => text.Contains(claim, StringComparison.OrdinalIgnoreCase));
             }
         }
         UseCulture("en");
         var cut = Render(MaintainerOptions());
         Assert.Contains("ContextIndex is free to use and source-available.", cut.Markup, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// Repository hygiene: README, LICENSE, CONTRIBUTING, the changelog and the documentation never use the phrase "open source" (also not
+    /// across a line break): ContextIndex is source-available and its license is "not an OSI-approved license".
+    /// </summary>
+    [Fact]
+    public void The_readme_license_contributing_and_docs_do_not_use_the_phrase_open_source()
+    {
+        var root = TestHost.RepositoryRoot();
+        var files = new[] { "README.md", "LICENSE.md", "CONTRIBUTING.md", "CHANGELOG.md" }.Select(f => Path.Combine(root, f))
+            .Concat(Directory.EnumerateFiles(Path.Combine(root, "docs"), "*.md", SearchOption.AllDirectories))
+            .ToList();
+        Assert.True(files.Count > 3);
+        var phrase = OpenSourcePhrase();
+        var hits = files.Where(f => phrase.IsMatch(File.ReadAllText(f))).Select(f => Path.GetRelativePath(root, f)).ToList();
+        Assert.True(hits.Count == 0, "Files using the phrase open source: " + string.Join(", ", hits));
+        Assert.Contains("Not an OSI-approved license.", File.ReadAllText(Path.Combine(root, "LICENSE.md")), StringComparison.Ordinal);
+    }
+
+    [GeneratedRegex(@"open[\s-]+source", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OpenSourcePhrase();
 
     [Fact]
     public void The_funding_file_lists_github_sponsors_and_the_custom_links()

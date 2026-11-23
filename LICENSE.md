@@ -6,7 +6,7 @@
 **License steward:** Husam Ebish, Switzerland  
 **Metadata identifier:** `LicenseRef-ContextIndex-SAL-1.0` (see Section 22)
 
-> This is a custom **source-available** license. It is **not** an Open Source Initiative (OSI) approved open-source license. It
+> This is a custom **source-available** license. It is **not** an OSI-approved license. It
 > applies only to material expressly released under it and does not by itself grant rights in separately licensed Premium
 > Components or Third-Party Materials.
 
@@ -336,5 +336,4 @@ scope of this License.
 
 ---
 
-*Repository notice: Source-available under the ContextIndex Source Available License (CISAL) 1.0. Not an OSI-approved open-source
-license.*
+*Repository notice: Source-available under the ContextIndex Source Available License (CISAL) 1.0. Not an OSI-approved license.*

@@ -160,7 +160,7 @@
                 <Checkbox Switch="true" @bind-Value="quietEnabled" Label="@L["NtfQuietHoursEnabled"]" />
                 <TextField @bind-Value="quietStart" Label="@L["NtfQuietFrom"]" Type="time" Disabled="@(!quietEnabled)" Id="myntf-quiet-start" Error="@ErrorFor("quietHours")" />
                 <TextField @bind-Value="quietEnd" Label="@L["NtfQuietUntil"]" Type="time" Disabled="@(!quietEnabled)" Id="myntf-quiet-end" />
-                <Select TValue="string" @bind-Value="timeZone" Label="@L["NtfTimeZone"]" Id="myntf-zone" Error="@ErrorFor("timeZone")">
+                <Select TValue="string" @bind-Value="timeZone" Label="@L["NtfTimeZone"]" HelperText="@NotificationUi.TimeZoneHint(L, view.TimeZoneId)" Id="myntf-zone" Error="@ErrorFor("timeZone")">
                     @foreach (var zone in TimeZones)
                     {
                         <SelectOption Value="@zone.Id">@zone.DisplayName</SelectOption>

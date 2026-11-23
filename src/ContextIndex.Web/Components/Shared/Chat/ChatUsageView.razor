@@ -3,6 +3,11 @@
 @* Chat usage of a period (the administrators' chat analytics and every user's "My usage"): key figures, tokens and questions per day, tokens per
    model and - for administrators - per user. Built from per-answer records without any question or answer text. *@
 <div class="ci-stack" data-testid="chat-usage">
+    @if (Report.Truncated)
+    {
+        @* The report reads at most ChatAnalyticsService.MaxRows answers of the period: say so instead of showing partial figures as complete. *@
+        <Callout Tone="Tone.Info" Dense="true" data-testid="chat-usage-truncated">@L["ChatUsageTruncated", MonitoringUi.Number(ChatAnalyticsService.MaxRows)]</Callout>
+    }
     <div class="ci-grid ci-kpis" style="--ci-min:170px;--ci-gap:12px" data-testid="chat-usage-totals">
         <StatTile Label="@L["ChatUsageConversations"]" Value="@MonitoringUi.Number(Report.Totals.Conversations)" Icon="@Icons.Chat" data-testid="chat-usage-conversations" />
         <StatTile Label="@L["ChatUsageQuestions"]" Value="@MonitoringUi.Number(Report.Totals.Questions)" Icon="@Icons.Send" data-testid="chat-usage-questions" />

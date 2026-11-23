@@ -87,7 +87,8 @@ Enforced on the server for every event and every change (the UI only shows what 
 - **Rate limit**: at most *Messages per recipient and hour* (default 30) per target and channel; critical events are always sent.
   Suppressed messages stay in the log with the reason.
 - **Quiet hours** (per user, optional): e-mail, Telegram and webhook messages wait until the end; critical events and in-app messages
-  are not delayed.
+  are not delayed. They are evaluated in the user's time zone; without a saved one (or with one the server does not know) in the
+  server's local time zone, which My notifications names under the time zone field.
 - **Retention**: finished deliveries are deleted after *Keep the delivery log* (default 30 days).
 - **Localization**: titles and bodies use the `NtfTitle_<type>` / `NtfBody_<type>` resources in the nine UI languages; system
   webhooks use the language chosen per webhook.

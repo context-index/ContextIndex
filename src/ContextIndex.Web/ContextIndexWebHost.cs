@@ -430,7 +430,8 @@ public static class ContextIndexWebHost
     /// attaches the HttpOnly session cookie by itself (the Cookie scheme needs no input; a value typed there would only become a
     /// Cookie header, which browsers drop). The authentication panel opens on the Bearer scheme for API keys; with the token
     /// left empty the request falls back to the session (see <see cref="SelectScheme"/>). Nothing is prefilled or persisted.
-    /// Offline: no telemetry, no AI agent, no MCP integration and no web fonts (the page loads nothing from outside the server).
+    /// Offline: no telemetry, no AI agent, no MCP integration, no developer toolbar and no web fonts (the page loads nothing from
+    /// outside the server).
     /// The page follows the UI language of the culture cookie: Scalar's interface (right-to-left for Arabic) and the content
     /// of the document, which it loads as <c>/openapi/v1.json?lang=&lt;code&gt;</c> (<see cref="ApiReferenceLocalization"/>).
     /// </summary>
@@ -440,6 +441,9 @@ public static class ContextIndexWebHost
         ApiReferenceLocalization.Apply(o, context, "/openapi/{documentName}.json");
         o.AddPreferredSecuritySchemes([OpenApiSecurity.BearerScheme]);
         o.DisableTelemetry().DisableAgent().DisableMcp().DisableDefaultFonts();
+        // Scalar's developer toolbar (shown on localhost by default) offers Scalar's own services - "Deploy .NET", "Generate SDK",
+        // "Developer Tools" - which are not part of ContextIndex and would leave the offline installation.
+        o.ShowDeveloperTools = DeveloperToolsVisibility.Never;
         o.PersistentAuthentication = false;
     }
 

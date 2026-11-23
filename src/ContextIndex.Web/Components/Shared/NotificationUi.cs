@@ -1,4 +1,5 @@
 using ContextIndex.Modules.Notifications;
+using ContextIndex.Modules.Notifications.Delivery;
 using ContextIndex.Web.Components.UI;
 using Microsoft.Extensions.Localization;
 
@@ -55,6 +56,15 @@ public static class NotificationUi
 
     /// <summary>"HH:mm" of minutes after midnight.</summary>
     public static string Time(int? minutes) => minutes is { } m ? $"{m / 60:00}:{m % 60:00}" : "";
+
+    /// <summary>
+    /// Which time zone quiet hours are evaluated in (My notifications): the saved zone, or - without one, or with an id this server
+    /// does not know - the server's local time zone, the same fallback as <see cref="QuietHours.FindZone"/>.
+    /// </summary>
+    public static string TimeZoneHint(IStringLocalizer localizer, string? savedZoneId, TimeZoneInfo? serverZone = null) =>
+        QuietHours.TryFindZone(savedZoneId) is { } saved
+            ? localizer["NtfTimeZoneInUse", saved.DisplayName]
+            : localizer["NtfTimeZoneServerDefault", QuietHours.FindZone(null, serverZone).DisplayName];
 
     /// <summary>Minutes after midnight of "HH:mm", or null.</summary>
     public static int? ParseTime(string? value) =>

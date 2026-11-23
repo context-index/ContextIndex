@@ -83,4 +83,18 @@ public sealed class ApiReferenceE2ETests(SeededServerFixture fixture, Playwright
         Assert.False(headers.TryGetValue("authorization", out var authorization) && authorization.Contains("cix_", StringComparison.Ordinal));
         await AssertHealthyAsync();
     }
+
+    /// <summary>
+    /// Scalar's developer toolbar (on localhost by default) offers Scalar's own services; ContextIndex hides it, the reference
+    /// itself still works.
+    /// </summary>
+    [Fact]
+    public async Task The_developer_toolbar_of_scalar_is_hidden()
+    {
+        await OpenReferenceAsync(UiLanguages.DefaultCode);
+        foreach (var text in new[] { "Generate SDK", "Deploy", "Developer Tools" })
+            await Expect(Page.GetByText(text)).ToHaveCountAsync(0);
+        await Expect(ProjectsOperation.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Test Request") }).First).ToBeVisibleAsync();
+        await AssertHealthyAsync();
+    }
 }

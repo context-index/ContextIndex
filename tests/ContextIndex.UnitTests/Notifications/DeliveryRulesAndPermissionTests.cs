@@ -154,6 +154,25 @@ public sealed class DeliveryRulesAndPermissionTests
         Assert.Equal(new DateTimeOffset(2026, 11, 22, 5, 0, 0, TimeSpan.Zero), QuietHours.QuietUntil(new DateTimeOffset(2026, 11, 21, 21, 30, 0, TimeSpan.Zero), 22 * 60, 7 * 60, plusTwo));
     }
 
+    /// <summary>Without a saved (or with an unknown) time zone, quiet hours follow the server's local time zone, not UTC.</summary>
+    [Fact]
+    public void Quiet_hours_without_a_saved_time_zone_use_the_server_time_zone()
+    {
+        Assert.Same(TimeZoneInfo.Local, QuietHours.FindZone(null));
+        Assert.Same(TimeZoneInfo.Local, QuietHours.FindZone("   "));
+        Assert.Same(TimeZoneInfo.Local, QuietHours.FindZone("No/Such_Zone"));
+        Assert.Null(QuietHours.TryFindZone(null));
+        Assert.Null(QuietHours.TryFindZone("No/Such_Zone"));
+        Assert.Equal(TimeZoneInfo.Utc.Id, QuietHours.FindZone(TimeZoneInfo.Utc.Id).Id);
+
+        var server = TimeZoneInfo.CreateCustomTimeZone("plus5", TimeSpan.FromHours(5), "plus5", "plus5");
+        Assert.Same(server, QuietHours.FindZone(null, server));
+        Assert.Equal(TimeZoneInfo.Utc.Id, QuietHours.FindZone(TimeZoneInfo.Utc.Id, server).Id);
+        // 20:00 UTC = 01:00 at the server: inside 22:00-07:00 there, quiet until 07:00 server time = 02:00 UTC.
+        Assert.Equal(new DateTimeOffset(2026, 11, 22, 2, 0, 0, TimeSpan.Zero),
+            QuietHours.QuietUntil(new DateTimeOffset(2026, 11, 21, 20, 0, 0, TimeSpan.Zero), 22 * 60, 7 * 60, QuietHours.FindZone(null, server)));
+    }
+
     // ---------------------------------------------------------------- settings
 
     [Fact]
