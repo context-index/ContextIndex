@@ -41,10 +41,12 @@
   user ends their sessions within that interval, and so does a user changing their own password (every session of the account,
   the current one included, and its OAuth tokens; API keys stay valid). Login, logout and setup forms use antiforgery tokens. Cookie-authenticated
   state-changing API calls additionally require `X-Requested-With: ContextIndex` (only API-key and bearer-token requests are exempt).
-- First-run setup is possible only while no user exists, from the local machine or with a one-time token printed to the server log.
-  "Local machine" means a loopback client address **and** a loopback `Host` header (`localhost`, `127.0.0.1`, `[::1]`) without
-  forwarding headers; in local mode requests for other host names are rejected (DNS-rebinding protection, see `AllowedHosts` in
-  CONFIGURATION.md). Setup is serialized and unique at database level, so concurrent attempts create exactly one administrator.
+- First-run setup is possible only while no user exists and always needs the one-time **setup token**, also in a browser on the
+  same machine (see [First-run setup](#first-run-setup)). In local mode requests for host names other than `localhost`, `127.0.0.1`
+  and `[::1]` are rejected (DNS-rebinding protection, see `AllowedHosts` in CONFIGURATION.md). Setup is serialized and unique at
+  database level, so concurrent attempts create exactly one administrator.
+- Forgotten passwords: recovery codes (offline) for every local account, a reset link by e-mail only where e-mail works, an
+  administrator, or `contextindex reset-password` on the server (see [Forgotten passwords](#forgotten-passwords)).
 - External OpenID Connect sign-in (authorization code + PKCE) with group-to-role mapping. Provider errors, invalid state, nonce or
   correlation end on the sign-in page (audited). Accounts are linked only by provider subject (`sub`), never by user name or e-mail.
   The integration is verified automatically against a **simulated** OIDC provider (`tests/ContextIndex.TestIdentityProvider`),
@@ -60,6 +62,65 @@
   configuration. Development certificates and ephemeral keys are never used.
 - API keys: 256-bit random secrets (`cix_` prefix), stored as SHA-256, optional expiry and project restriction, revocable,
   last-use tracking. Effective access = key restriction ∩ the owner's current permissions.
+
+## First-run setup
+
+- While no user exists the setup page (`/account/setup`) asks for the **setup token**: 20 random characters (100 bits) in four groups,
+  valid **30 minutes** (`ContextIndex:Setup:TokenLifetime`, 1 minute to 24 hours). It is required for every setup, local or remote: a
+  local browser can be any process of any user on the machine, and a reverse proxy on the same host makes remote clients look local.
+  There is deliberately no switch to turn the token off: the token is printed where the operator already looks, and unattended
+  installations use `contextindex setup-admin`, which needs access to the data directory instead.
+- The web host issues a token when it starts (after the in-process restart of the first-run database choice it shows the same one again)
+  and prints it in a framed banner on the console (coloured on a terminal; plain text when the output is redirected: journald, a log
+  file, `docker logs`) and as a warning in the application log (journald, Windows Event Log: Application, source ContextIndex). It is
+  never shown on a web page. The setup page says where to find it and shows until when it is valid, or that it expired.
+- **Request a new token** on the setup page issues a new token (console and log only), at most once a minute; the previous token stops
+  working. `contextindex setup-token` shows the state, `contextindex setup-token --new` issues a new token and prints it (run it as the
+  account that runs the server, e.g. `sudo -u contextindex contextindex setup-token --new`).
+- Only a SHA-256 hash and the issue and expiry times are stored, in `<data>/setup-token.json` (mode 0600 outside Windows; on Windows an
+  ACL without inheritance for the owner, SYSTEM, Administrators and the accounts the data directory grants access to explicitly, such as
+  the service account). Candidates are compared in constant time. The setup forms are limited per client address (the sign-in limit)
+  and protected by antiforgery tokens. A token accepted once is remembered for the other setup forms in an encrypted, HttpOnly,
+  `SameSite=Strict` cookie that is checked against the stored hash on every use.
+- The token file is deleted as soon as the first administrator exists; the setup endpoints refuse every request from then on.
+- Audited: `setup.token-issued` (server start, setup page, CLI; never the value), `setup.token-issue-refused`, `setup.token-rejected`
+  (wrong, missing or expired token), `setup.administrator-created`, `setup.completed`, `setup.email-skipped`.
+
+## Forgotten passwords
+
+- **Recovery codes.** Every local account has 10 one-time codes (`xxxxx-xxxxx`, 50 random bits each from a 32-character alphabet
+  without 0, 1, l and o). The first administrator gets them in the setup (step 2) or from `contextindex setup-admin`; users created by an
+  administrator, users whose codes an administrator regenerated or whose password was reset (UI or `contextindex reset-password`) and
+  local accounts that existed before recovery codes save a new set at their next sign-in. Until they confirm *I have saved my recovery
+  codes* that browser session reaches only the codes page and sign-out: pages redirect there, the HTTP API and MCP answer 403 for the
+  session (API keys and OAuth tokens are not affected). Each visit of the page shows a new set; the confirmation names the set it
+  saves. The codes can be copied, downloaded as a .txt file and printed.
+- Codes are stored only as password hashes (ASP.NET Core Identity's PBKDF2 hasher, salted per code) and verified in constant time; every
+  attempt checks all stored codes (unknown accounts the same number of dummy hashes), so neither the answer nor its time reveals whether
+  an account exists, how many codes it has left or which code matched. A code works once (claimed atomically). Wrong codes are limited
+  to 5 per account name in 15 minutes and by the sign-in rate limit per client address. The new password follows the password rules,
+  checked before the code. Using a code sets the password, ends a lockout and every session of the account (security stamp), and is
+  audited as `user.recovery_code_used` (never the code); administrators are notified like for other account changes. After the last
+  code the user gets a new set at the next sign-in.
+- Users regenerate their codes in their profile with the current password (wrong passwords count like those of password changes);
+  the profile shows how many unused codes are left and warns at two or fewer. Administrators regenerate a user's codes under
+  Administration → Users & Access. Accounts of an identity provider have no codes: they reset their password at the provider.
+- **Reset link by e-mail.** "Forgot password?" appears on the sign-in page only while the e-mail channel is on, its last test message
+  with the current SMTP settings (server, port, security, user, sender; a new SMTP password counts as untested) succeeded, an
+  administrator has not switched *Password reset by e-mail* off, and a public address for links is known (`ContextIndex:PublicBaseUrl`
+  or the notification settings; in local mode a direct loopback request uses its own address). Where it is unavailable, administrators
+  see why under Users & Access, with a link to the e-mail settings.
+- A request (user name or e-mail address) always gets the same answer and is handled in the background, so the response time does not
+  depend on the account either. Only enabled local accounts with an e-mail address get a link, at most 3 per account and hour, in the
+  user's notification language. The link carries an ASP.NET Core Identity reset token: valid 30 minutes and bound to the account's
+  security stamp, so it works once and stops working after any other password change. It is sent directly, not through the
+  notification outbox, so it is never stored in the delivery log. A reset ends every session and a lockout. Audited:
+  `user.password-reset-requested` (sent, not sent, limited or unavailable), `user.password-reset-link-failed`,
+  `user.password-reset-by-email`.
+- Further audit entries: `user.recovery-codes-generated` (shown once; with the channel), `user.recovery-codes-saved`,
+  `user.recovery-codes-save-failed`, `user.recovery-codes-regenerated` (by the user or an administrator),
+  `user.recovery-codes-regenerate-failed`, `user.recovery-codes-invalidated`, `user.recovery-code-failed`, `user.email-changed`,
+  `notifications.email-tested`, and `notifications.settings-updated` with the changed e-mail settings as `old -> new`.
 
 ## Authorization
 
@@ -131,7 +192,8 @@ creation/revocation, OAuth client changes, consent granted/denied, authorization
 rejected refreshes, project changes, database connector changes and tests, project database provisioning, SQLite fallback confirmations, database
 changes, rollbacks and removals, system settings and embedding-profile changes, plugin approvals, revocations, loads and load
 failures, model downloads, monitoring settings changes, reference query changes, diagnostics package downloads and manual
-monitoring retention runs, `contextindex unlock` and `reset-password`) are written to the audit log
+monitoring retention runs, `contextindex unlock` and `reset-password`, the setup token and every recovery code and password
+reset action, see [Forgotten passwords](#forgotten-passwords)) are written to the audit log
 (UI: *Administration → Audit log*, API: `GET /api/v1/admin/audit`) and to the structured application log. Configuration entries
 (`settings.updated`, `embedding-profile.created`/`.updated`) record who made the change and what changed (`Setting: old → new`,
 list items as `+added`/`-removed`), whether made in the UI or through the HTTP API. Credentials in endpoint URLs are redacted;
