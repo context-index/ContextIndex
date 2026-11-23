@@ -43,7 +43,7 @@ Rate limits protect the server from runaway scripts and from guessing passwords 
 
 | Policy | Applies to | Partition | Default | Configuration (`ContextIndex:RateLimiting:…`) |
 |---|---|---|---|---|
-| API | Every `/api/v1` endpoint except `/health` and plugin administration; the MCP endpoint `/mcp` | API key, else user, else client address | Token bucket: up to **120** requests at once (`ApiBurst`), refilled with **240** tokens every minute (`ApiRequestsPerMinute`) but never above the burst size; up to **20** further requests wait in a queue (`ApiQueueLimit`) | `ApiRequestsPerMinute` (default: `ContextIndex:RemoteMcp:RequestsPerMinute`, which is `240`), `ApiBurst` (default: the larger of 30 and half the requests per minute), `ApiQueueLimit` (`20`) |
+| API | Every `/api/v1` endpoint except `/health` and plugin administration; the MCP endpoint `/mcp` | API key, else user, else client address | Token bucket: holds **240** requests (`ApiBurst`, by default a whole minute), refilled with **240** tokens every minute (`ApiRequestsPerMinute`) but never above the bucket size; up to **20** further requests wait in a queue (`ApiQueueLimit`) | `ApiRequestsPerMinute` (default: `ContextIndex:RemoteMcp:RequestsPerMinute`, which is `240`), `ApiBurst` (default: the same as `ApiRequestsPerMinute`; an explicit value wins), `ApiQueueLimit` (`20`) |
 | Plugin administration | `/api/v1/admin/plugins…` | API key, else user, else client address | **30** requests per minute (fixed window, no queue) | `PluginAdminRequestsPerMinute` |
 | Sign-in | The sign-in form, the first-run setup, dynamic client registration (`/connect/register`) | Client address | **10** attempts per **5 minutes** (fixed window) | `AuthPermitLimit`, `AuthWindow` (`00:05:00`) |
 | OAuth | `/connect/authorize`, `/connect/token`, `/connect/revoke` | Client address | **60** requests per minute (fixed window) | – (fixed) |
@@ -51,6 +51,9 @@ Rate limits protect the server from runaway scripts and from guessing passwords 
 - **Partition.** Each API key has its own budget, independent of its owner's other keys and of the owner's browser session. Requests
   without a key count per user; anonymous requests per client address. In Central mode behind a reverse proxy, the client address is
   taken from `X-Forwarded-For` only for trusted proxies (`ContextIndex:TrustedProxies`, `ContextIndex:TrustedNetworks`).
+- **A whole minute at once.** By default a caller can send all 240 requests of a minute without waiting. Earlier versions set the bucket
+  to half the per-minute limit, so a caller was rejected after 120 requests; set `ApiBurst` explicitly if you want short bursts to be
+  smaller than the per-minute limit.
 - **Queued requests wait.** When the bucket is empty, up to `ApiQueueLimit` requests of the same caller wait (oldest first) until the
   next refill, which can take up to a minute. Clients with short timeouts see these as timeouts, not as `429`.
 - **Not limited:** `GET /api/v1/health`, `/openapi/v1.json`, `/api/docs` and the pages of the web interface. Searches, impact analyses
@@ -63,7 +66,7 @@ Rate limits protect the server from runaway scripts and from guessing passwords 
 :::tip[Many requests from one script]
 
 Give each script or CI job its own API key: it gets its own budget, and the analytics show which one used it. Read `Retry-After` and wait
-that long; do not retry immediately. When a single job really needs more, raise `ApiRequestsPerMinute` **and** `ApiBurst` together.
+that long; do not retry immediately. When a single job really needs more, raise `ApiRequestsPerMinute`; `ApiBurst` follows it unless you set it.
 
 :::
 
@@ -71,7 +74,7 @@ Example configuration (environment variables of the web host):
 
 ```bash
 ContextIndex__RateLimiting__ApiRequestsPerMinute=600
-ContextIndex__RateLimiting__ApiBurst=300
+ContextIndex__RateLimiting__ApiBurst=300      # optional: by default the bucket holds 600, a whole minute
 ContextIndex__RateLimiting__ApiQueueLimit=50
 ```
 

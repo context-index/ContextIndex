@@ -20,10 +20,10 @@ only read them.
 |---|---|
 | Started by hand | Close the console window or press <kbd>Ctrl</kbd>+<kbd>C</kbd>. |
 | Windows scheduled task | `Stop-ScheduledTask ContextIndex; Unregister-ScheduledTask ContextIndex -Confirm:$false` (and `'ContextIndex backup'` if you created it) |
-| Windows service wrapper | Stop and remove the service with the tools of the wrapper. |
+| Windows service | `contextindex service uninstall` in an elevated terminal (stops and removes the service; the data directory `C:\ProgramData\ContextIndex` is kept). A service set up with a wrapper: remove it with the wrapper's tools. |
 | Linux user service | `systemctl --user disable --now contextindex; rm ~/.config/systemd/user/contextindex.service` |
-| Linux system service | `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload` |
-| macOS launch agent | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` |
+| Linux system service | `sudo contextindex service uninstall`, or by hand `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. The service user `contextindex` and `/var/lib/contextindex` stay: `sudo userdel contextindex`, and delete the data directory as below. |
+| macOS launch agent | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` (the sample of the archive: `local.contextindex` and `local.contextindex.plist`) |
 | Docker | `docker compose -f compose.release.yaml down` (add the PostgreSQL overlay if you use it) |
 
 Also remove ContextIndex from your coding agents' MCP configuration (for Claude Code: `claude mcp remove contextindex`), or they will

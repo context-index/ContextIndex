@@ -129,8 +129,13 @@ pages without their own search field) focuses it.
 - **Groups** (`ContextIndex.Web.QuickSearch`), each authorized like the page it opens: *Pages and settings* (labels matched in the UI
   language and in English; administrator entries for administrators only), *Actions*, *Projects*, *Code and docs* (keyword search
   over the readable projects), *Entities and symbols*, *Chat conversations* (the user's own, by title and questions, never answers),
-  *API keys*, and for administrators *Models*, *Plugins*, *Users*, *OAuth clients* and *Audit log* (the most recent 5,000 entries).
-  At most five items per group; *Show all in …* lists one group with up to 25.
+  *Logs* (indexing log entries of the readable projects: diagnostics of the most recent 5,000 entries and the errors of the most recent
+  500 runs, by message, file, stage or component; server paths redacted and not searchable for projects the user cannot manage; an
+  entry opens its run's log filtered to its file), *API keys*, *Models* (administrators: every installed chat and embedding model;
+  other signed-in users: only the chat models they may choose in the chat, by display name, while the chat is enabled), and for
+  administrators *Plugins* (only plugins in effect from an approved, unchanged package), *Users*, *OAuth clients* and *Audit log* (the
+  most recent 5,000 entries). All rules are checked by `QuickSearchService` on the server, not by the component. At most five items
+  per group; *Show all in …* lists one group with up to 25.
 - **Performance.** Pages, settings and actions are matched in memory at once. After a 150 ms pause the database groups run off the
   circuit (`CircuitWork`) and appear as they answer; every keystroke cancels the previous query. `QuickSearchPerformanceTests`
   measures each group.

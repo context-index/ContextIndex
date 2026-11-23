@@ -33,7 +33,7 @@ which projects.
 |---|---|---|
 | <span class="ci-ui">Administrator</span> | <span class="ci-ui">Full access, including users, settings and all projects.</span> | Every project (read and manage) without a grant, and every administrator page (Administration, AI and the administrators' pages under Monitoring and Developers). |
 | <span class="ci-ui">Maintainer</span> | <span class="ci-ui">Manages projects with a Manage grant; reads granted projects.</span> | Reads projects with a Read or Manage grant; changes projects, folders and indexing of projects with a Manage grant. |
-| <span class="ci-ui">Reader</span> | <span class="ci-ui">Reads granted projects; manages a project only through a Manage grant to one of their identity-provider groups.</span> | Reads (search, explorer, graph, AI chat, API, MCP) the projects it has a grant for. A Manage grant gives a reader read access only. |
+| <span class="ci-ui">Reader</span> | <span class="ci-ui">Reads granted projects and never manages one: the role caps every grant, also Manage grants to their identity-provider groups.</span> | Reads (search, explorer, graph, AI chat, API, MCP) the projects it has a grant for. A Manage grant, also one to a group, gives a reader read access only. |
 
 :::info[Deny by default]
 
@@ -65,8 +65,8 @@ some projects reads only those of them that its owner can still read. See [API a
    <span class="ci-ui">Locked out</span>. Accounts created by [single sign-on](./single-sign-on) also carry the badge
    <span class="ci-ui">external</span>.
 4. <span class="ci-ui">Last sign-in</span> and <span class="ci-ui">Created</span>.
-5. The row buttons: <span class="ci-ui">Edit</span>, <span class="ci-ui">Reset password</span> (local accounts only) and
-   <span class="ci-ui">Delete</span> (not for your own account).
+5. The row buttons: <span class="ci-ui">Unlock</span> (only on a locked-out account), <span class="ci-ui">Edit</span>,
+   <span class="ci-ui">Reset password</span> (local accounts only) and <span class="ci-ui">Delete</span> (not for your own account).
 
 The columns <span class="ci-ui">User name</span>, <span class="ci-ui">Display name</span>, <span class="ci-ui">Last sign-in</span> and
 <span class="ci-ui">Created</span> can be sorted.
@@ -75,7 +75,15 @@ The columns <span class="ci-ui">User name</span>, <span class="ci-ui">Display na
 |---|---|---|
 | <span class="ci-ui">Active</span> | The account can sign in. | |
 | <span class="ci-ui">Disabled</span> | An administrator turned it off. It cannot sign in, its API keys stop working, and an open session ends at the next check (within a minute). | <span class="ci-ui">Edit</span> → <span class="ci-ui">Enabled</span>. |
-| <span class="ci-ui">Locked out</span> | 5 wrong passwords in a row; the account is locked for 15 minutes. In Local mode, sign-ins from the same machine never lock an account. | Wait 15 minutes, or clear it on the server with [`contextindex unlock <user>`](../cli/users) (`contextindex reset-password` also unlocks). A password reset on this page ends the lockout too and resets the count of failed sign-ins. |
+| <span class="ci-ui">Locked out</span> | 5 wrong passwords in a row; the account is locked for 15 minutes. In Local mode, sign-ins from the same machine never lock an account. | Wait 15 minutes, or select <span class="ci-ui">Unlock</span> ([below](#unlock-an-account)). On the server, [`contextindex unlock <user>`](../cli/users) does the same (`contextindex reset-password` also unlocks). A password reset on this page ends the lockout too and resets the count of failed sign-ins. |
+
+## Unlock an account {#unlock-an-account}
+
+A locked-out account has the button <span class="ci-ui">Unlock</span> (a padlock; for screen readers <span class="ci-ui">Unlock …</span>)
+in its row. Only administrators see it. It ends the lockout at once and resets the count of failed sign-ins, **without** changing the
+password or ending the user's sessions, exactly like [`contextindex unlock`](../cli/users). It confirms with
+<span class="ci-ui">… was unlocked and can sign in again.</span> and the status changes to <span class="ci-ui">Active</span>. The action
+is recorded in the audit log as `user.unlocked` and notified as an administrative change (`security.admin_change`).
 
 ## Create a user {#create-a-user}
 
@@ -127,7 +135,8 @@ A new user sees no project until you add a [project permission](#project-permiss
 The key button of a local account opens <span class="ci-ui">Reset password of …</span> with <span class="ci-ui">New password</span>
 and <span class="ci-ui">Confirm password</span> (the same rules as above). Different entries show <span class="ci-msg">The passwords
 do not match.</span> and keep <span class="ci-ui">Reset password</span> disabled. Afterwards: <span class="ci-ui">The password of … was
-reset.</span> The user's other sessions end at the next check.
+reset.</span> The user's other sessions end at the next check. The reset also ends a lockout, and the list shows the account as
+<span class="ci-ui">Active</span> right away.
 
 Accounts of [single sign-on](./single-sign-on) have no password in ContextIndex and no reset button. If the only administrator has
 lost the password, reset it on the server with [`contextindex reset-password`](../cli/users).
@@ -140,8 +149,8 @@ user stay. To keep the history of an account and only stop it, disable it instea
 
 ## Project permissions {#project-permissions}
 
-<span class="ci-ui">Grant read or manage access per project (or * for all projects) to users, roles or identity-provider groups. Manage
-grants take effect for maintainers and groups.</span>
+<span class="ci-ui">Grant read or manage access per project (or * for all projects) to users, roles or identity-provider groups. A user's
+role caps every grant: Manage takes effect for maintainers only and counts as Read for readers, also through groups.</span>
 
 <Screenshot
   name="users/permissions"
@@ -161,9 +170,9 @@ grants take effect for maintainers and groups.</span>
 | 1 | <span class="ci-ui">Project</span> | <span class="ci-ui">All projects (*)</span> (default) or one project, shown as `Name (id)`. All projects includes projects created later. |
 | 2 | <span class="ci-ui">Principal type</span> | <span class="ci-ui">User</span>, <span class="ci-ui">Role</span> or <span class="ci-ui">Group</span>. |
 | 3 | Principal | User: an account (`user name (display name)`). Role: Maintainer or Reader (administrators need no grant). Group: the group name as the identity provider sends it, with the hint <span class="ci-ui">Group name from the identity provider (groups claim).</span>, at most 256 characters. |
-| 4 | <span class="ci-ui">Access level</span> | <span class="ci-ui">Read</span> or <span class="ci-ui">Manage</span> (Manage includes Read). |
+| 4 | <span class="ci-ui">Access level</span> | <span class="ci-ui">Read</span> or <span class="ci-ui">Manage</span> (Manage includes Read). With Manage, a note warns when the grant will not manage: for a Reader user or the Reader role <span class="ci-ui">The Reader role allows reading only, so this grant counts as Read. Raise the role to Maintainer to let it manage.</span>, for a group <span class="ci-ui">Manages only for members whose role is Maintainer or Administrator; members with the Reader role read.</span> |
 | 5 | <span class="ci-ui">Grant</span> | Enabled when a principal is chosen. Then <span class="ci-ui">Permission granted.</span> Granting the same project to the same principal again changes the level. |
-| 6 | The list | <span class="ci-ui">Project</span>, <span class="ci-ui">Principal type</span>, <span class="ci-ui">Principal</span>, <span class="ci-ui">Access level</span>, <span class="ci-ui">Created</span> and <span class="ci-ui">Revoke</span>. |
+| 6 | The list | <span class="ci-ui">Project</span>, <span class="ci-ui">Principal type</span>, <span class="ci-ui">Principal</span>, <span class="ci-ui">Access level</span>, <span class="ci-ui">Created</span> and <span class="ci-ui">Revoke</span>. A grant that the role caps shows its granted level in grey with the effective level below it, for example <span class="ci-ui">Effective: Read. The Reader role allows no more.</span>; a group's Manage grant shows <span class="ci-ui">Manages only for members whose role is Maintainer or Administrator; members with the Reader role read.</span> |
 
 <span class="ci-ui">Revoke</span> asks <span class="ci-ui">Revoke the permission of … on …?</span> and confirms with
 <span class="ci-ui">Permission revoked.</span> Changes apply within seconds, also to open sessions.
@@ -171,11 +180,62 @@ grants take effect for maintainers and groups.</span>
 ### How access is computed {#how-access-is-computed}
 
 - **Administrators** read and manage everything; grants for them are not needed.
-- **Users** get the union of their own grants and the grants of their role.
-- **Manage** grants let **maintainers** change projects. For readers, a Manage grant is a Read grant.
-- **Group** grants apply to users who signed in with [single sign-on](./single-sign-on) and whose identity provider sends the group in
-  the groups claim. Unlike user and role grants, a Manage grant of a group counts without the Maintainer role (the hint above:
-  Manage grants take effect for maintainers and groups). The group name must match exactly.
+- **Users** get the union of their own grants, the grants of their role and, after a [single sign-on](./single-sign-on), the grants
+  of the identity-provider groups in their groups claim (the group name must match exactly). Several grants combine to the highest
+  one: a Read grant to one group never narrows a Manage grant to the user or another group.
+- **The role caps every grant** ([below](#the-role-caps-every-grant)): Maintainers manage the projects they have a Manage grant for;
+  for a Reader every Manage grant counts as Read.
+
+The same rule is applied by the access check that the web interface, the HTTP API and MCP all use. API keys and OAuth tokens never
+manage anything; their project access is their owner's user and role grants (group grants apply to the interactive session only).
+
+### The role caps every grant {#the-role-caps-every-grant}
+
+A user's **role is the ceiling** of every grant that reaches them, whether it names the user, one of their roles or one of their
+identity-provider groups:
+
+| Role | A Read grant | A Manage grant (to the user, the role or a group) |
+|---|---|---|
+| Administrator | (not needed) | (not needed: administrators manage every project) |
+| Maintainer | reads | **manages** |
+| Reader | reads | **reads only** |
+
+**Example.** The group `ops` has a Manage grant on the project `shop`. Ada is in `ops` and her role is Maintainer: she manages `shop`
+(settings, folders, exclusions, indexing). Ben is in `ops` too, but his role is Reader: he reads `shop` (search, explorer, chat, API,
+MCP) and cannot change it or start indexing there.
+
+The page shows this where it matters:
+
+- **The list of grants**: a Manage grant to a Reader user or to the Reader role shows Manage in grey and below it
+  <span class="ci-ui">Effective: Read. The Reader role allows no more.</span>; a Manage grant to a group notes <span
+  class="ci-ui">Manages only for members whose role is Maintainer or Administrator; members with the Reader role read.</span>
+- **The grant form** warns before you grant Manage to a Reader user, the Reader role or a group (the texts are in the table
+  [above](#project-permissions)).
+- **The role hint** of Reader in the user form says so too.
+- **The HTTP API**: `GET /api/v1/admin/permissions` returns each grant with its `level`, the `effectiveLevel` after the ceiling, and
+  `ceiling`: `None`, `Role` (with the capping `ceilingRole`) or `MemberRole` (a group's Manage grant, which manages only for members
+  whose role allows it). See the [API reference](../http-api/reference/administration).
+- **The audit log**: demoting a user to Reader records how many of their Manage grants are now capped at Read (`user.updated`,
+  `manage grants capped at read=…`).
+
+#### Who is affected after an upgrade {#who-is-affected}
+
+Earlier versions let a Manage grant to an identity-provider group make **every** member a manager of the project, Readers included.
+Now the role caps those grants too. Affected are members of an identity-provider group with a Manage grant whose own role is Reader:
+usually users who sign in with company single sign-on and are not in a configured maintainer or administrator group. They keep
+**read** access to those projects but can no longer change settings, folders or exclusions or start indexing there. No data migration
+is needed and no grant is changed: permissions are computed at every access.
+
+**To restore management** for such a user, make their role **Maintainer** and keep the Manage grant (to the group or directly to the
+user); a grant alone never lets a Reader manage:
+
+- **Company sign-in accounts** take their role from the identity-provider groups at every sign-in. Add the person to a group listed in
+  `ContextIndex:Oidc:MaintainerGroups`, or list their group there ([Single sign-on](./single-sign-on)). A role changed on this page
+  would be replaced at the next sign-in.
+- **Local accounts**: <span class="ci-ui">Edit</span> → <span class="ci-ui">Role</span> → <span class="ci-ui">Maintainer</span>.
+
+Administrators always manage every project, and the last enabled administrator cannot be disabled, demoted or deleted, so no project is
+ever left without someone who can manage it.
 
 ## Messages and solutions {#messages-and-solutions}
 
@@ -198,6 +258,8 @@ grants take effect for maintainers and groups.</span>
 - **A CI job searches one project.** Create a Reader such as `ci-service`, grant the project with Read, sign in once as that user and
   create an [API key](../user-guide/api-access) limited to the project.
 - **A whole department.** With [single sign-on](./single-sign-on), grant the department's identity-provider group instead of each user.
+  To let some of them manage, grant the group Manage and put those people into a maintainer group (`ContextIndex:Oidc:MaintainerGroups`);
+  the others read.
 - **Someone leaves.** Disable the account: their sessions and API keys stop at once, the history stays.
 
 ## Related pages {#related-pages}

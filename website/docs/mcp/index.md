@@ -66,7 +66,9 @@ The HTTP transport is **stateless** Streamable HTTP:
 
 - every request is a `POST` to `/mcp`; the answer is a server-sent event stream (`Content-Type: text/event-stream`) with one
   `message` event that carries the JSON-RPC response;
-- there is no session (no `Mcp-Session-Id`) and no server-initiated stream: `GET /mcp` answers `405 Method Not Allowed`;
+- there is no session (no `Mcp-Session-Id`) and no server-initiated stream: `GET /mcp` (open a stream) and `DELETE /mcp` (terminate
+  a session) answer `405 Method Not Allowed` with `Allow: POST` and a problem body that explains why, as the MCP specification
+  provides for servers without such a stream or session termination;
 - the request must accept both `application/json` and `text/event-stream`, otherwise the answer is `406 Not Acceptable`;
 - responses carry `Cache-Control: no-store` (the stream: `no-cache,no-store`).
 

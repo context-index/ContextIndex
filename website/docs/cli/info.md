@@ -10,37 +10,55 @@ when the CLI, the MCP server and the web app seem to disagree: it shows which da
 uses.
 
 ```text
-contextindex info [--data <data-directory>]
+contextindex info [--json] [--data <data-directory>]
 ```
+
+JSON is the only format; `--json` may be given to say so explicitly (scripts that pass it keep working). All property names are
+camelCase.
 
 ```json
 {
   "version": "0.9.0-dev+4be403cf29bb",
   "channel": "dev",
   "commit": "4be403cf29bb1f767a1f6c7edcdb452a9f5295aa",
+  "buildTime": "2026-11-22T20:41:12Z",
+  "buildTimeApproximate": true,
+  "runtime": ".NET 11.0.0",
+  "runtimeIdentifier": "linux-x64",
+  "pluginApi": 1,
   "dataDirectory": "/home/ada/.local/share/contextindex",
   "database": "Sqlite",
   "databaseSource": "default",
   "connection": "Data Source=/home/ada/.local/share/contextindex/contextindex.db;Foreign Keys=True",
   "projects": 1,
   "models": [
-    { "Id": "multilingual-e5-small", "installed": true },
-    { "Id": "multilingual-e5-small-fp16", "installed": false }
+    { "id": "multilingual-e5-small", "displayName": "multilingual-e5-small (int8, 384 dimensions)", "installed": true },
+    { "id": "multilingual-e5-small-fp16", "displayName": "multilingual-e5-small (fp16, 384 dimensions, GPU)", "installed": false }
   ]
 }
 ```
 
+(The `models` list is shortened here; it has one entry per catalog model.)
+
 | Field | Meaning |
 |---|---|
-| `version` | The product version. The JSON encoder writes `+` as `+`; JSON readers turn it back into `+` (`0.9.0-dev+4be403cf29bb`). |
+| `version` | The product version, written as is (the `+` of a development version is no longer escaped as `\u002B`). |
 | `channel` | `stable`, `prerelease` or `dev` (a development build). |
 | `commit` | The Git commit the build was made from. |
+| `buildTime` | When the build was made (UTC, ISO 8601). |
+| `buildTimeApproximate` | `true` when the build did not record a time and `buildTime` is the file time of the assembly (development builds); `contextindex version` prints `(file time)` then. |
+| `runtime` | The .NET runtime, for example `.NET 11.0.0`. |
+| `runtimeIdentifier` | The runtime identifier of the build: `win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`, … |
+| `pluginApi` | The version of the plugin API that plugins are checked against. |
 | `dataDirectory` | The data directory in use (see [the data directory](./index.md#the-data-directory)). |
 | `database` | `Sqlite` or `PostgreSql`. |
 | `databaseSource` | Where the choice comes from: `configuration` (environment variables), `database.json` (saved by the first-run setup or *Administration → Database*) or `default` (SQLite in the data directory). |
 | `connection` | The management database connection string, with the password **redacted**. |
 | `projects` | Number of projects. |
-| `models` | Every catalog embedding model and whether it is installed in this data directory. |
+| `models` | Every catalog embedding model with its `id`, `displayName` and whether it is `installed` in this data directory. |
+
+`buildTime` to `pluginApi` are the facts that `contextindex version` prints, so `info` alone describes an installation in a bug
+report. Earlier versions lacked them, wrote `"Id"` next to `"installed"` and escaped the `+` of the version.
 
 `info` needs a database it may open: on an outdated schema it stops with the [schema message](./index.md#schema-rules); use
 `contextindex migrate status` then.

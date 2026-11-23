@@ -13,7 +13,7 @@ page explains how to find out why a run did not do what you expected, and what e
 | **Monitoring → Indexing Jobs** | <span class="ci-ui">Indexing now</span> (live progress: files, embeddings, errors), <span class="ci-ui">Project status</span>, <span class="ci-ui">Queue and run history</span> (<span class="ci-ui">Click a run to show its diagnostics.</span>), and <span class="ci-ui">Indexing diagnostics</span>. |
 | The project page | <span class="ci-ui">Recent runs</span>, <span class="ci-ui">Index now</span>, <span class="ci-ui">Full rebuild</span>, warnings about the folders. |
 | The Overview | Attention items such as <span class="ci-ui">Last indexing run failed · …</span>, <span class="ci-ui">… files failed · …</span>, <span class="ci-ui">… has not been indexed yet</span>, <span class="ci-ui">… chunks are waiting for embeddings</span>, with <span class="ci-ui">Open job and retry</span>. |
-| Notifications | <span class="ci-ui">Indexing of … failed</span>, <span class="ci-ui">… file(s) of … failed</span>, <span class="ci-ui">Index of … is stale</span>, <span class="ci-ui">Embedding model '…' unavailable</span>. |
+| Notifications | <span class="ci-ui">Indexing of … failed</span>, <span class="ci-ui">… files of … failed</span>, <span class="ci-ui">Index of … is stale</span>, <span class="ci-ui">Embedding model '…' unavailable</span>. |
 | The server log | File watcher problems, Git availability and everything else that is not tied to one run. |
 
 :::tip[Info diagnostics are hidden by default]
@@ -62,7 +62,7 @@ the run reports an error:
 | *the path cannot be resolved by the server: a symbolic link or junction in it is broken or not accessible. …* | A broken link in the path. | Fix the link or register its target directly. |
 
 The roots are read at startup: restart after changing them. **Administration → Diagnostics → Source folder policy** lists every
-registered folder that violates the policy (<span class="ci-ui">… registered folder(s) violate the source policy and are not
+registered folder that violates the policy (<span class="ci-ui">… registered folders violate the source policy and are not
 indexed</span>) with the configuration entry that would allow it. Locations that no configuration can allow say
 <span class="ci-ui">Configuration cannot allow this location: change the folder path or remove the folder.</span>
 
@@ -183,9 +183,36 @@ still going, it marks that run as Interrupted.
 - Only folders with the Git mode Auto, Working tree or File system only are watched; **Git refs and remote mirrors are never watched**
   (they follow the interval).
 - Changes under `.git/` and files with extensions that are not included are ignored.
-- Watcher problems appear only in the server log: `Cannot watch folder … of …` (for example when Linux's inotify limits are reached:
-  raise `fs.inotify.max_user_watches` and `fs.inotify.max_user_instances`), and `File watcher error for …; scheduling a full scan`.
+- A folder that cannot be watched is shown on the project page and raises a notification, see [below](#watch-failed).
 - Network drives and Docker bind mounts on Windows and macOS may not deliver change events. Use the Interval mode there.
+
+### Watching for changes failed {#watch-failed}
+
+A folder of a project in watch mode that cannot be watched, or whose watcher stops with an error, no longer goes unnoticed (earlier
+versions only wrote it to the log, and changes silently stopped being indexed):
+
+- The **project page** shows the warning <span class="ci-ui">Changes are not watched.</span> with the reason, for example
+  <span class="ci-msg">The folder '…' cannot be watched for changes: the operating system's limit of file watches is reached (Linux: raise
+  fs.inotify.max_user_watches and fs.inotify.max_user_instances). Until it is watched, changes are indexed by manual runs.</span>, or
+  <span class="ci-msg">The folder '…' cannot be watched for changes: …</span> and <span class="ci-msg">Watching the folder '…' for
+  changes stopped: …</span> with the error of the operating system.
+- The **notification** <span class="ci-ui">Watching … for changes failed</span> (type `indexing.watch_failed`, warning, to the readers of
+  the project): <span class="ci-ui">… The project is in watch mode: start indexing manually to pick up changes until watching works
+  again.</span> It is resolved by itself once the folder is watched again.
+- A watcher that stopped is set up again at the next scheduler cycle, so a passing problem clears itself.
+
+Until then, start runs by hand (<span class="ci-ui">Index now</span>) or switch the project to the *Interval* mode. On **Linux** the
+usual cause in large repositories is the kernel's inotify limit: every watched folder needs a watch, and every watching process an
+instance. Check and raise the limits (as root):
+
+```bash
+sysctl fs.inotify.max_user_watches fs.inotify.max_user_instances      # the current values
+sudo sysctl -w fs.inotify.max_user_watches=524288 fs.inotify.max_user_instances=512
+printf 'fs.inotify.max_user_watches=524288\nfs.inotify.max_user_instances=512\n' | sudo tee /etc/sysctl.d/90-contextindex.conf
+```
+
+The limits count per user, so the service user and other programs of the same user (IDEs, file sync tools) share them. In a container
+they are the limits of the host.
 
 ## A stale index {#a-stale-index}
 

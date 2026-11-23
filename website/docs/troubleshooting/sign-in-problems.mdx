@@ -58,24 +58,27 @@ There is no *Remember me*: the sign-in lasts until you sign out, close the brows
 While an account is locked, its open browser sessions end within about a minute, and its OAuth tokens (remote MCP clients) are
 refused. Its API keys keep working.
 
-**Unlock.** The web interface has no unlock button, and resetting the password in the interface does **not** unlock the account. An
-administrator with access to the server unlocks it with the CLI:
+**Unlock.** The account list under **Administration → Users & Access** shows the status <span class="ci-ui">Locked out</span> and, for
+administrators, the button <span class="ci-ui">Unlock</span> in the account's row: it ends the lockout and resets the count of failed
+sign-ins without changing the password or ending sessions, and confirms with <span class="ci-ui">… was unlocked and can sign in
+again.</span> ([Unlock an account](../administration/users-and-access#unlock-an-account)). An administrator with access to the server can
+do the same with the CLI:
 
 ```bash
 contextindex unlock <user>
 # User '<user>' unlocked.
 ```
 
-or resets the password and unlocks in one step (see below). Otherwise the lockout simply ends after 15 minutes. The account list under
-**Administration → Users & Access** shows the status <span class="ci-ui">Locked out</span>.
+A password reset (in the interface or with `contextindex reset-password`) unlocks the account as well (see below). Otherwise the lockout
+simply ends after 15 minutes.
 
 ## Reset a password {#reset-a-password}
 
 | Who | How | Effect |
 |---|---|---|
-| An administrator, in the interface | **Users & Access**, the key icon <span class="ci-ui">Reset password</span> of the user: new password twice | <span class="ci-ui">The password of … was reset.</span> The user's sessions end. Does **not** unlock a locked account. Not offered for external (SSO) accounts. |
+| An administrator, in the interface | **Users & Access**, the key icon <span class="ci-ui">Reset password</span> of the user: new password twice | <span class="ci-ui">The password of … was reset.</span> The user's sessions end. Also ends a lockout (the list shows <span class="ci-ui">Active</span> at once). Not offered for external (SSO) accounts. |
 | An administrator, on the server | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` Also unlocks. Does not enable a disabled account. |
-| The user, signed in | Profile → <span class="ci-ui">Change password</span>: <span class="ci-ui">Current password</span>, <span class="ci-ui">New password</span>, <span class="ci-ui">Confirm password</span> | <span class="ci-ui">Your password was changed.</span> |
+| The user, signed in | Profile → <span class="ci-ui">Change password</span>: <span class="ci-ui">Current password</span>, <span class="ci-ui">New password</span>, <span class="ci-ui">Confirm password</span> | <span class="ci-ui">Your password was changed. Your sessions end within a minute, this one included: sign in again with the new password.</span> Every session of the account ends within about a minute (the session check), in every browser, and so do the OAuth tokens of connected MCP clients; API keys keep working. |
 
 `contextindex reset-password` asks for the new password (`New password (min. 12 characters): `), or takes it from the environment
 variable `CONTEXTINDEX_ADMIN_PASSWORD`. Without a terminal (a script, `docker compose exec -T`), the variable is required:
@@ -140,6 +143,8 @@ rate limit of one hits everybody.
 You are signed out (within about a minute, the sessions are checked every minute) when:
 
 - an administrator disabled your account, changed your role, reset your password, or saved any change in your user dialog;
+- you changed your own password (every session of your account ends, the one you changed it in included; sign in again with the new
+  password);
 - your account was locked;
 - you were inactive for 8 hours (the sign-in is renewed while you work);
 - with company sign-in: 24 hours after the sign-in, even while you work (`ContextIndex:Oidc:MaxSessionLifetime`);

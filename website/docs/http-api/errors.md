@@ -21,16 +21,17 @@ internals of the server, request headers or cookies: unexpected errors are logge
 
 | Member | Meaning |
 |---|---|
-| `type` | A link to the HTTP status in RFC 9110. It describes the status, not the ContextIndex problem. (The `429` response has no `type`.) |
-| `title` | A short, fixed summary of the problem kind, for example `Invalid request`, `Forbidden`, `Conflict`. |
+| `type` | A link to the HTTP status in RFC 9110 (for `429`: RFC 6585, `https://tools.ietf.org/html/rfc6585#section-4`; `about:blank` for a status without such a link). It describes the status, not the ContextIndex problem. |
+| `title` | A short, fixed summary of the problem kind, for example `Invalid request`, `Forbidden`, `Conflict`; otherwise the reason phrase of the status. |
 | `status` | The HTTP status code, repeated. |
-| `detail` | What exactly went wrong, in English. Show it to the user. |
+| `detail` | What exactly went wrong, in English. Show it to the user. A problem without a message of its own gets a sentence for its status, for example <span class="ci-msg">The request conflicts with the current state of the resource.</span> |
 | `traceId` | The W3C trace id of the request. Quote it when you report a problem: the server log entry of the request carries the same id. |
 | `errors` | Validation problems only: an object with one entry per offending field, each a list of messages. |
 | `code` | Only for problems a client should handle in code: a stable identifier, see [Problem codes](#problem-codes). |
 | Further members | Some problems add data: `candidates`, `reasons`, `role`, `fix`, `fallbackProvider`, `projectId`, `releasesUrl`. |
 
-Write clients against `status` and, where present, `code`. `title` and `detail` are for people: `detail` can change between versions.
+Every problem the server writes has `type`, `title`, `status` and `detail`, plus `traceId`: the server completes the members a problem
+lacks before it is sent. Write clients against `status` and, where present, `code`. `title` and `detail` are for people: `detail` can change between versions.
 
 :::note[English messages]
 
@@ -83,10 +84,17 @@ A different `400` without `errors`, title `Invalid request`:
 Rules that depend on more than one value or on stored data (a project folder outside the allowed roots, an unknown embedding profile,
 invalid system settings, an API key name) are checked by the service. They are a `400` with title `Validation failed` and `errors`
 keyed by the property, for example `Folders[docs].Path` for a folder of a project or `SearchDefaultPageSize` for a system setting. A rule
-between two values is reported on the value that breaks it. These problems have **no `detail`**: read `errors`.
+between two values is reported on the value that breaks it. Like the other validation problems, `detail` repeats the first error as
+`field: message`; `errors` holds all of them.
 
 ```json
-{ "title": "Validation failed", "status": 400, "errors": { "Folders[docs].Path": ["An absolute folder path is required."] } }
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "Validation failed", "status": 400,
+  "detail": "Folders[docs].Path: An absolute folder path is required.",
+  "errors": { "Folders[docs].Path": ["An absolute folder path is required."] },
+  "traceId": "00-…"
+}
 ```
 
 A service rule that names a query parameter (for example <span class="ci-msg">'from' must be before 'to'.</span>) is a validation problem
@@ -112,6 +120,7 @@ Other `403` messages come from the services, for example the API key messages on
 | 404 | <span class="ci-msg">No API endpoint matches \{METHOD} \{path}. See /api/docs for the available endpoints.</span> | The path does not exist (a typo, a missing `/v1`, or an endpoint of another version) | Check the path in `/api/docs`. |
 | 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span>, or a specific message such as <span class="ci-msg">The document was not found or you do not have access to it.</span>, <span class="ci-msg">Project '\{id}' was not found.</span>, <span class="ci-msg">No indexed entity matches '\{key}'.</span> | The object does not exist, **or** you may not read it (the two cases are deliberately indistinguishable) | Check the id or key; ask for read access to the project. Document ids change when a project moves to another database. |
 | 405 | <span class="ci-msg">\{METHOD} is not supported by \{path}. Allowed: \{methods}.</span> (title `Method not allowed`) | Wrong HTTP method | Use one of the allowed methods. |
+| 405 | <span class="ci-msg">\{METHOD} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.</span> (title `Method not allowed`, header `Allow: POST`) | `GET /mcp` or `DELETE /mcp` (see [MCP](../mcp/index.md#protocol-versions)) | Send JSON-RPC messages with `POST`. |
 
 ## Conflicts (409) {#conflicts}
 
@@ -184,7 +193,7 @@ HTTP/1.1 429 Too Many Requests
 Retry-After: 60
 Content-Type: application/problem+json
 
-{"title":"Too many requests","status":429,"detail":"Too many requests. Wait before retrying.","traceId":"00-…"}
+{"type":"https://tools.ietf.org/html/rfc6585#section-4","title":"Too many requests","status":429,"detail":"Too many requests. Wait before retrying.","traceId":"00-…"}
 ```
 
 The caller used up its rate limit. `Retry-After` is the number of seconds to wait. Wait that long, then retry; do not retry in a loop.
