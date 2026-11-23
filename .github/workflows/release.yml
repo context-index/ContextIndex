@@ -2,12 +2,18 @@ name: Release pipeline
 
 # Staged release pipeline (docs/RELEASING.md). Three stages, each a GitHub environment:
 #   test        automatic: plan (version, commit, branch, release notes), full CI on the commit, archives of every RID, plugin SDK
-#               package, CLI .NET tool packages, SBOMs, multi-arch image (built, version and non-root checks, Trivy scan; not pushed). A promotion runs the
-#               same builds again on the beta's commit with the stable version, and first verifies the published beta.
-#   prerelease  required reviewers: tag vX.Y.Z-PRE on the tested commit, GitHub prerelease with the tested artifacts, image tag
-#               X.Y.Z-PRE (never latest), provenance attestations, cosign signature.
+#               package, CLI .NET tool packages, SBOMs, SHA256SUMS.txt with its keyless Sigstore signature (verified), multi-arch
+#               image (built, version and non-root checks, Trivy scan; not pushed). A promotion runs the same builds again on the beta's
+#               commit with the stable version, and first verifies the published beta (checksums, signatures, attestations).
+#   prerelease  required reviewers: tag vX.Y.Z-PRE on the tested commit, GitHub prerelease with the tested and signed artifacts, image
+#               tag X.Y.Z-PRE (never latest), provenance attestations, cosign signature of the image by digest (verified).
 #   release     required reviewers, a separate "promote" run: tag vX.Y.Z on the SAME commit as the beta, stable GitHub release with
-#               the artifacts rebuilt and tested in this run, image tags X.Y.Z and - for the newest versions - X.Y and latest.
+#               the artifacts rebuilt, tested and signed in this run, image tags X.Y.Z and - for the newest versions - X.Y and latest.
+#
+# Signing (keyless, Sigstore; scripts/release/sigstore.sh): the identity is this workflow at the ref the run was started from (main,
+# release/X.Y or a prerelease tag), issued by GitHub Actions' OIDC provider. The checksum file is signed in the test stage, so a dry run
+# signs and verifies it too (the signature lands in the public Rekor log with the repository and workflow identity; nothing is
+# published). Only the image signature, the attestations, the tag and the release need publishing.
 #
 # Primary start: Actions -> "Release pipeline" -> Run workflow (branch main or release/X.Y). Secondary: a maintainer pushes a prerelease
 # tag vX.Y.Z-PRE. Stable tags never start this workflow; they are created by the promotion. Branch pushes and pull requests never
@@ -192,7 +198,7 @@ jobs:
           retention-days: 30
 
   verify-beta:
-    name: "Test · verify the beta: published, checksums, attestations"
+    name: "Test · verify the beta: published, checksums, signatures, attestations"
     needs: plan
     if: needs.plan.outputs.action == 'promote' && needs.plan.outputs.beta_published == 'true'
     runs-on: ubuntu-latest
@@ -210,25 +216,29 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: The beta's image (digest recorded in its release) has the build provenance of this repository
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - name: The beta's image (digest recorded in its release) is signed by this pipeline and has the build provenance of this repository
         env:
           GH_TOKEN: ${{ github.token }}
           BETA_TAG: ${{ needs.plan.outputs.beta_tag }}
           IMAGE: ${{ needs.plan.outputs.image }}
         run: |
           DIGEST=$(gh release view "$BETA_TAG" --json body --jq .body | scripts/release/release-body.sh digest "$IMAGE")
+          scripts/release/sigstore.sh verify-image "$IMAGE@$DIGEST" "$GITHUB_REPOSITORY"
           gh attestation verify "oci://$IMAGE@$DIGEST" --repo "$GITHUB_REPOSITORY"
-      - name: The beta's assets match their checksums and have the build provenance of this repository
+      - name: The beta's assets are complete, match SHA256SUMS.txt, whose signature is this pipeline's, and have the build provenance of this repository
         env:
           GH_TOKEN: ${{ github.token }}
           BETA_TAG: ${{ needs.plan.outputs.beta_tag }}
+          BETA_VERSION: ${{ needs.plan.outputs.beta_version }}
         run: |
           gh release download "$BETA_TAG" -D beta
-          (cd beta && sha256sum -c SHA256SUMS)
+          python3 scripts/release/check-checksums.py beta --signed --version "$BETA_VERSION"
+          scripts/release/sigstore.sh verify-blob beta/SHA256SUMS.txt beta/SHA256SUMS.txt.sigstore.json "$GITHUB_REPOSITORY"
           while read -r _ file; do
             gh attestation verify "beta/$file" --repo "$GITHUB_REPOSITORY" >/dev/null || { echo "::error::$file has no valid build provenance of $GITHUB_REPOSITORY"; exit 1; }
             echo "provenance OK: $file"
-          done < beta/SHA256SUMS
+          done < beta/SHA256SUMS.txt
 
   ci:
     name: "Test · CI on the release commit"
@@ -392,6 +402,81 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  integrity:
+    name: "Test · SHA256SUMS.txt and its keyless signature (also in a dry run)"
+    needs: [plan, archives, sdk-package, cli-tool, sbom]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The only job outside the protected stages with a write permission: id-token, to request the short-lived Sigstore certificate. Its
+    # environment's deployment rules (main, release/*, v*) apply to it directly; it publishes nothing (scripts/ci/check-workflows.py).
+    environment:
+      name: test
+    permissions:
+      contents: read
+      id-token: write # keyless signing of SHA256SUMS.txt (OIDC); nothing else
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: archive-*
+          path: dist
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sboms
+          path: dist
+      - name: SHA256SUMS.txt of every asset; the release is complete (archives, SDK and CLI tool packages, SBOMs) and nothing else
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          scripts/release/checksums.sh dist
+          python3 scripts/release/check-checksums.py dist --version "$VERSION"
+      - name: This run's signing identity is the one users verify (scripts/release/sigstore.sh)
+        run: scripts/release/sigstore.sh check-ref "$GITHUB_WORKFLOW_REF"
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - name: Keyless signature of SHA256SUMS.txt (Sigstore bundle; one signature covers every listed file)
+        run: cosign sign-blob --yes --bundle dist/SHA256SUMS.txt.sigstore.json dist/SHA256SUMS.txt
+      - name: Verify the signature (identity and issuer users check, and this run's commit); a changed checksum file must fail
+        run: |
+          scripts/release/sigstore.sh verify-blob dist/SHA256SUMS.txt dist/SHA256SUMS.txt.sigstore.json "$GITHUB_REPOSITORY" \
+            --certificate-github-workflow-sha "$GITHUB_SHA"
+          cp dist/SHA256SUMS.txt "$RUNNER_TEMP/changed.txt"
+          echo "0000000000000000000000000000000000000000000000000000000000000000  added.zip" >> "$RUNNER_TEMP/changed.txt"
+          if scripts/release/sigstore.sh verify-blob "$RUNNER_TEMP/changed.txt" dist/SHA256SUMS.txt.sigstore.json "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::cosign accepted a changed SHA256SUMS.txt"; exit 1
+          fi
+          python3 scripts/release/check-checksums.py dist --signed
+      - name: Summary
+        env:
+          PUBLISH: ${{ needs.plan.outputs.publish }}
+        run: |
+          {
+            echo "## Integrity"
+            echo
+            echo "\`SHA256SUMS.txt\` lists $(wc -l < dist/SHA256SUMS.txt) files; signed keyless as \`https://github.com/$GITHUB_WORKFLOW_REF\` and verified."
+            echo
+            if [ "$PUBLISH" = "true" ]; then
+              echo "After the approval: build-provenance attestations, the image signature (by digest, verified) and the GitHub release."
+            else
+              echo "**Dry run** - skipped because they publish: build-provenance attestations, the image push and its signature, the tag and the GitHub release."
+            fi
+            echo
+            echo '```'
+            cat dist/SHA256SUMS.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integrity
+          path: |
+            dist/SHA256SUMS.txt
+            dist/SHA256SUMS.txt.sigstore.json
+          if-no-files-found: error
+          retention-days: 30
+
   image:
     name: "Test · container image (version and non-root checks, vulnerability scan)"
     needs: plan
@@ -452,7 +537,7 @@ jobs:
   # ------------------------------------------------------------- stage: prerelease -------------------------------------------------------------
   prerelease:
     name: "Prerelease · tag, image X.Y.Z-PRE, GitHub prerelease"
-    needs: [plan, ci, archives, sdk-package, cli-tool, sbom, image]
+    needs: [plan, ci, archives, sdk-package, cli-tool, sbom, integrity, image]
     if: needs.plan.outputs.action == 'prerelease' && needs.plan.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -483,14 +568,25 @@ jobs:
           path: dist
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          name: integrity
+          path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
           name: release-notes
           path: notes
-      - name: SHA-256 checksums
-        run: scripts/release/checksums.sh dist
+      - name: The assets are exactly the ones listed in the signed SHA256SUMS.txt of the test stage
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: python3 scripts/release/check-checksums.py dist --signed --version "$VERSION"
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - name: Verify the signature of SHA256SUMS.txt again before anything is published
+        run: |
+          scripts/release/sigstore.sh verify-blob dist/SHA256SUMS.txt dist/SHA256SUMS.txt.sigstore.json "$GITHUB_REPOSITORY" \
+            --certificate-github-workflow-sha "$GITHUB_SHA"
       - name: Build provenance of the archives (GitHub artifact attestations)
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-checksums: dist/SHA256SUMS
+          subject-checksums: dist/SHA256SUMS.txt
       - name: Create the tag on the tested commit (unless a maintainer pushed it)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -554,12 +650,13 @@ jobs:
           subject-name: ${{ needs.plan.outputs.image }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
-      - name: Keyless signature of the image (Sigstore, GitHub OIDC identity)
+      - name: Keyless signature of the image by digest (Sigstore, GitHub OIDC identity), verified right away
         env:
           DIGEST: ${{ steps.push.outputs.digest }}
           IMAGE: ${{ needs.plan.outputs.image }}
-        run: cosign sign --yes "$IMAGE@$DIGEST"
+        run: |
+          cosign sign --yes "$IMAGE@$DIGEST"
+          scripts/release/sigstore.sh verify-image "$IMAGE@$DIGEST" "$GITHUB_REPOSITORY" --certificate-github-workflow-sha "$GITHUB_SHA"
       - name: Publish the GitHub prerelease (draft first, published when complete)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -574,7 +671,7 @@ jobs:
   # --------------------------------------------------------------- stage: release ---------------------------------------------------------------
   release:
     name: "Release · tag vX.Y.Z on the beta's commit, image X.Y.Z, stable release"
-    needs: [plan, verify-beta, ci, archives, sdk-package, cli-tool, sbom, image]
+    needs: [plan, verify-beta, ci, archives, sdk-package, cli-tool, sbom, integrity, image]
     if: needs.plan.outputs.action == 'promote' && needs.plan.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -605,14 +702,25 @@ jobs:
           path: dist
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          name: integrity
+          path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
           name: release-notes
           path: notes
-      - name: SHA-256 checksums
-        run: scripts/release/checksums.sh dist
+      - name: The assets are exactly the ones listed in the signed SHA256SUMS.txt of the test stage
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: python3 scripts/release/check-checksums.py dist --signed --version "$VERSION"
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - name: Verify the signature of SHA256SUMS.txt again before anything is published
+        run: |
+          scripts/release/sigstore.sh verify-blob dist/SHA256SUMS.txt dist/SHA256SUMS.txt.sigstore.json "$GITHUB_REPOSITORY" \
+            --certificate-github-workflow-sha "$GITHUB_SHA"
       - name: Build provenance of the archives (GitHub artifact attestations)
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-checksums: dist/SHA256SUMS
+          subject-checksums: dist/SHA256SUMS.txt
       - name: Create the stable tag on the beta's commit
         env:
           GH_TOKEN: ${{ github.token }}
@@ -679,12 +787,13 @@ jobs:
           subject-name: ${{ needs.plan.outputs.image }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
-      - name: Keyless signature of the image (Sigstore, GitHub OIDC identity)
+      - name: Keyless signature of the image by digest (Sigstore, GitHub OIDC identity), verified right away
         env:
           DIGEST: ${{ steps.push.outputs.digest }}
           IMAGE: ${{ needs.plan.outputs.image }}
-        run: cosign sign --yes "$IMAGE@$DIGEST"
+        run: |
+          cosign sign --yes "$IMAGE@$DIGEST"
+          scripts/release/sigstore.sh verify-image "$IMAGE@$DIGEST" "$GITHUB_REPOSITORY" --certificate-github-workflow-sha "$GITHUB_SHA"
       - name: Publish the stable GitHub release (draft first, published when complete)
         env:
           GH_TOKEN: ${{ github.token }}
