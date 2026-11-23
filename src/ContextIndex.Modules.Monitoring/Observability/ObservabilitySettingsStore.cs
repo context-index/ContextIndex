@@ -108,7 +108,8 @@ public sealed class ObservabilitySettingsStore(IServiceScopeFactory scopeFactory
     /// Validates and stores the settings. <paramref name="newHeaders"/>: null keeps the stored headers, an empty string removes them,
     /// any other text replaces them (encrypted; only their names are kept in the settings). Audited without header values.
     /// </summary>
-    public async Task SaveAsync(ObservabilitySettings settings, string? newHeaders, string? actor, string? actorId, CancellationToken cancellationToken = default)
+    public async Task SaveAsync(ObservabilitySettings settings, string? newHeaders, string? actor, string? actorId, CancellationToken cancellationToken = default,
+        string channel = "ui")
     {
         settings = settings.Clone();
         var errors = new Dictionary<string, string>(settings.Validate(), StringComparer.Ordinal);
@@ -166,21 +167,31 @@ public sealed class ObservabilitySettingsStore(IServiceScopeFactory scopeFactory
         }
         if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
         {
-            if (ObservabilitySettings.DescribeChanges(previous, settings) is { } changes)
-                await audit.WriteAsync(new AuditEvent
-                {
-                    Actor = actor ?? "system", ActorId = actorId, Action = "observability.settings-updated", Target = Key,
-                    Details = changes.Length > 2000 ? changes[..2000] : changes,
-                }, cancellationToken);
+            async Task WriteAsync(string action, string target, string? details) => await audit.WriteAsync(new AuditEvent
+            {
+                Actor = actor ?? "system", ActorId = actorId, Action = action, Target = target,
+                Details = Limit($"channel={channel}" + (details is null ? "" : "; " + details)),
+            }, cancellationToken);
+            if (ObservabilitySettings.DescribeChanges(previous, settings) is { } changes) await WriteAsync("observability.settings-updated", Key, changes);
             if (headerAction is not null)
-                await audit.WriteAsync(new AuditEvent
-                {
-                    Actor = actor ?? "system", ActorId = actorId, Action = headerAction, Target = HeadersKey,
-                    Details = settings.HeaderNames.Count == 0 ? null : "Header names: " + string.Join(", ", settings.HeaderNames),
-                }, cancellationToken);
+                await WriteAsync(headerAction, HeadersKey, settings.HeaderNames.Count == 0 ? null : "header names: " + string.Join(", ", settings.HeaderNames) + " (values masked)");
+            // Confirmed separately in the dashboard (docs/OBSERVABILITY.md): a short export interval and enabling automatic log deletion.
+            if (settings.ExportIntervalSeconds < ShortIntervalSeconds && settings.ExportIntervalSeconds != previous.ExportIntervalSeconds)
+                await WriteAsync("observability.short-interval-confirmed", Key, $"ExportIntervalSeconds: {previous.ExportIntervalSeconds} → {settings.ExportIntervalSeconds}");
+            if (ObservabilitySettings.EnablesAutoDelete(previous, settings))
+                await WriteAsync("logs.auto-delete-enabled", Key, Describe("app", settings.LocalLogs.Retention) + "; " + Describe("security", settings.LocalLogs.SecurityRetention));
         }
         Changed?.Invoke(current);
     }
+
+    /// <summary>Intervals below this many seconds need a second confirmation in the dashboard and are audited separately.</summary>
+    public const int ShortIntervalSeconds = 5;
+
+    private static string Describe(string stream, LogRetentionSettings retention) =>
+        $"{stream}: retention {(retention.RetentionDays == 0 ? "forever" : retention.RetentionDays + " days")}, size cap " +
+        (retention.MaxTotalSizeMb == 0 ? "none" : retention.MaxTotalSizeMb + " MB (" + retention.SizeCapAction + ")");
+
+    private static string Limit(string value) => value.Length > 2000 ? value[..2000] : value;
 
     internal static ObservabilitySettings Parse(string? json)
     {
