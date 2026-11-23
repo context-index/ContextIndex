@@ -9,11 +9,10 @@ namespace ContextIndex.Infrastructure.UsageStatistics;
 public static class UsageStatisticsDefaults
 {
     /// <summary>
-    /// The receiver's base URL (the client appends <c>/v1/register</c> and <c>/v1/report</c>). PLACEHOLDER until the receiver is deployed:
-    /// a value that still contains <c>&lt;</c> is treated as "not configured", so nothing is sent. Replace it with the final, stable URL
-    /// (a custom domain such as <c>https://usage.example.org</c> is recommended: it is compiled into every release and must never change).
+    /// The receiver's base URL (the client appends <c>/v1/register</c> and <c>/v1/report</c>): the Cloudflare Worker
+    /// <c>contextindex-usage</c> on its custom domain. It is compiled into every release and must never change.
     /// </summary>
-    public const string Endpoint = "https://contextindex-usage.<subdomain>.workers.dev";
+    public const string Endpoint = "https://usage.contextindex.ch";
 
     /// <summary>True while <paramref name="endpoint"/> is the unfilled placeholder.</summary>
     public static bool IsPlaceholder(string? endpoint) => endpoint is null || endpoint.Contains('<', StringComparison.Ordinal);
