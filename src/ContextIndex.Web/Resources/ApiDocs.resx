@@ -771,4 +771,8 @@ server and answered with a generic **500**.</value></data>
   <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Send the pending buckets now (audited). 409 with the code usage-statistics-disabled or usage-statistics-no-endpoint.</value></data>
   <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Delete the local usage statistics (sent and unsent buckets) and start a new chain (audited).</value></data>
   <data name="Disabled_75081b59" xml:space="preserve"><value>Disabled</value></data>
+  <data name="One_project_configuration_folder_00a0a3f2" xml:space="preserve"><value>One project configuration (folder paths only when the caller can manage the project); the Location of a created project.</value></data>
+  <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>The Location header points to GET /api/v1/monitoring/indexing/runs/{runId}: the run's status, timings and live progress.</value></data>
+  <data name="One_reference_query_with_193de5e0" xml:space="preserve"><value>One reference query with its last evaluation; the Location of a created reference query.</value></data>
+  <data name="One_system_webhook_never_4f4fa432" xml:space="preserve"><value>One system webhook (never the URL or secrets); the Location of a created webhook.</value></data>
 </root>
