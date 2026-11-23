@@ -28,7 +28,7 @@ public sealed class ConfigurationReferenceTests
     public static readonly IReadOnlyList<ConfigurationKey> DirectKeys =
     [
         new("ContextIndex:RateLimiting:ApiRequestsPerMinute", "integer", "`ContextIndex:RemoteMcp:RequestsPerMinute`"),
-        new("ContextIndex:RateLimiting:ApiBurst", "integer", "half the requests per minute, at least 30"),
+        new("ContextIndex:RateLimiting:ApiBurst", "integer", "`ApiRequestsPerMinute` (240)"),
         new("ContextIndex:RateLimiting:ApiQueueLimit", "integer", "20"),
         new("ContextIndex:RateLimiting:AuthPermitLimit", "integer", "10"),
         new("ContextIndex:RateLimiting:AuthWindow", "time span", "00:05:00"),

@@ -62,6 +62,21 @@ The key is `ContextIndex:Database:Migrations:AutomaticUpgrade` (environment vari
 `AutomaticUpgrade=Always`), each in one transaction. A project database of a newer version makes only that project unavailable; it is
 never modified.
 
+### Knowledge schema version 2: keyword search on PostgreSQL {#knowledge-schema-version-2}
+
+Version 2 of the knowledge schema is current. It changes only **PostgreSQL** project databases (and the shared knowledge tables of a
+PostgreSQL management database): keyword search there now tokenizes and ranks exactly like SQLite (FTS5's tokens and BM25), see
+[Keyword search on PostgreSQL](../administration/database#keyword-search-on-postgresql).
+
+- **PostgreSQL** needs the usual confirmed upgrade: back up, then `contextindex migrate --confirm-backup` (or
+  `AutomaticUpgrade=Always`), as [below](#postgresql-direct-installation-or-server). Until then the web host refuses the older
+  databases and the previous version keeps working.
+- The step only **adds two columns**, so it is fast and takes no long lock. Afterwards the server fills the existing chunks in the
+  background, 1,000 per transaction, and builds the new index concurrently. Search works throughout: keyword search keeps using the
+  previous column until the backfill is done. An interrupted backfill resumes with the chunks still empty.
+- **SQLite** databases record version 2 without any change and without a backup copy.
+- No extension besides pgvector is needed.
+
 ## Direct installation with SQLite {#direct-installation-with-sqlite}
 
 This is the default local installation (Windows, Linux, macOS).
@@ -71,7 +86,8 @@ This is the default local installation (Windows, Linux, macOS).
 2. **Back up** (recommended; the web host also makes its own pre-upgrade backup): `contextindex backup`.
 3. **Install the new version next to the old one**: extract the archive into a new folder. Never extract it over the running
    installation.
-4. **Point everything at the new folder**: the scheduled task, systemd unit or launch agent; the `PATH` entry or symbolic link of the
+4. **Point everything at the new folder**: the scheduled task, the Windows service (`sc.exe config ContextIndex binPath= …`, see
+   [Running as a service](../administration/running-as-a-service.md#windows-service)), the systemd unit's `current` link or the launch agent; the `PATH` entry or symbolic link of the
    CLI; the command in your MCP client configuration. If you use the CLI as a [.NET tool](../cli/index.md#net-tool), update it to the
    same version from the new release's packages (downloaded into their own folder):
    `dotnet tool update -g ContextIndex.Cli --version <new version> --source <folder>`. Tool and web host must have the same version:
@@ -92,10 +108,9 @@ On Linux with the layout of the [server installation](./linux#3-install-as-a-ser
 
 ```bash
 sudo tar -xzf contextindex-<new>-linux-x64.tar.gz -C /opt/contextindex
-sudo mv /opt/contextindex/contextindex-<new>-linux-x64 /opt/contextindex/<new>
 sudo systemctl stop contextindex
-sudo -u contextindex env $(sudo cat /etc/contextindex/contextindex.env | xargs) /opt/contextindex/current/cli/contextindex backup
-sudo ln -sfn /opt/contextindex/<new> /opt/contextindex/current
+sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex backup
+sudo ln -sfn /opt/contextindex/contextindex-<new>-linux-x64 /opt/contextindex/current
 sudo systemctl start contextindex
 sudo journalctl -u contextindex -f
 ```

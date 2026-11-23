@@ -87,7 +87,10 @@ For SQLite the connection string may stay empty: <span class="ci-ui">Empty = con
 
 ## Test, save and restart {#test-save-and-restart}
 
-1. **Test connection** connects with the entered values and reports the result. For PostgreSQL it also reports whether the role can
+1. **Test connection** connects with the entered values and reports the result in the language of the interface, for example
+   <span class="ci-msg">SQLite … with FTS5.</span> or <span class="ci-msg">PostgreSQL … with pgvector ….</span>; a failure is explained
+   like in the [connection checks](../troubleshooting/postgresql-connection#administration--database-the-management-database) (a full
+   server, a server that is starting up, a wrong password, …) instead of the raw error of the database driver. For PostgreSQL it also reports whether the role can
    create databases: <span class="ci-msg">'…' can create databases (CREATEDB), as project databases require.</span> or
    <span class="ci-msg">'…' cannot create databases. Each project can get its own PostgreSQL database, so this role needs CREATEDB.
    Grant it with: ALTER ROLE … CREATEDB;</span>
@@ -125,6 +128,45 @@ ContextIndex__Database__ConnectionString="Host=db;Database=contextindex;Username
 `ContextIndex:Database:Migrations:AutomaticUpgrade` decides whether the server upgrades the schema of an existing database by itself
 (`Safe`, the default: SQLite after a verified backup, PostgreSQL never; `Always`; `Never`). See [Upgrading](../installation/upgrading)
 and the [configuration reference](./configuration-reference).
+
+## Keyword search on PostgreSQL {#keyword-search-on-postgresql}
+
+Since knowledge schema version 2, a PostgreSQL project database finds and ranks keywords **exactly like a SQLite one**: the same chunks,
+in the same order, with the same BM25 scores. A project can therefore move between SQLite and PostgreSQL without changing its keyword
+and hybrid results. This applies to the project databases and to the shared knowledge tables of a PostgreSQL management database.
+
+- **Tokens.** ContextIndex tokenizes chunks and queries itself, the way SQLite's FTS5 tokenizer (`unicode61 remove_diacritics 2`) does:
+  a token is a run of letters, digits and similar characters, everything else separates tokens, tokens are case-folded, and Latin letters
+  lose their diacritics (`Müller` → `muller`, `Café` → `cafe`). It stores the result as a `tsvector` with the positions
+  (`kn_chunks.search_vector`, GIN index) and the token count (`search_tokens`). PostgreSQL's own text-search parser is no longer used:
+  it kept `System.Text.Json`, paths, URLs, e-mail addresses and version numbers as single words (`json` did not find
+  `System.Text.Json`), dropped `<string>` as an HTML tag, kept diacritics and, on a database with the `C` locale, did not lower-case
+  non-ASCII letters (`привет` did not find `Привет`).
+- **Ranking.** FTS5's BM25 per query term (exact term frequencies, FTS5's IDF, k1 = 1.2, b = 0.75, the chunk's token count against the
+  average of the database). A term with an underscore is a phrase (`customer_id`), prefix matching starts at four characters, and the
+  camelCase and snake_case parts of identifiers are indexed by both engines. Hybrid search fuses the keyword and the semantic ranking by
+  rank, so equal keyword rankings give equal hybrid results.
+- **No extension** besides pgvector is needed (no `unaccent`).
+
+Measured on a test corpus of 4,000 chunks (prose, code identifiers, dotted names, paths, German, French, Polish, Russian and Japanese
+words; 34 queries; PostgreSQL 18.6 on the same machine):
+
+| PostgreSQL keyword search | Before (schema version 1) | Now (schema version 2) |
+|---|---:|---:|
+| Top 10 identical to SQLite (order and chunks) | 2 of 34 queries | 34 of 34 (scores equal) |
+| Mean overlap of the top 10 with SQLite | 29.7 % | 100 % |
+| Same first result as SQLite | 9 of 34 | 34 of 34 |
+| Queries without a result that SQLite answers | 6 (`muller`, `cafe`, `Привет`, `istanbul`, `v2.3.1`, `Deserialize`) | 0 |
+| Warm latency p50 / p95 (60 results) | 15–16 / 23–27 ms | 11–20 / 31–36 ms |
+
+SQLite answers the same searches in 2–3 / 8–11 ms. The exact term frequencies cost a little more at the 95th percentile.
+
+**The upgrade.** An existing PostgreSQL database needs the confirmed upgrade: back it up, then run `contextindex migrate
+--confirm-backup` (or set `AutomaticUpgrade=Always`), see [Upgrading](../installation/upgrading#knowledge-schema-version-2). The
+step only adds the two columns, so it changes only the catalog: no table rewrite, no long lock. The server then fills the existing chunks
+in the background, 1,000 per transaction (reads, writes and other processes continue; an interrupted backfill resumes), builds the GIN
+index with `CREATE INDEX CONCURRENTLY` and runs `ANALYZE`. Until it is done, keyword search keeps using the previous column with the new
+ranking, so search works throughout. An empty database gets the index at once. SQLite databases record version 2 without any change.
 
 ## Messages and solutions {#messages-and-solutions}
 

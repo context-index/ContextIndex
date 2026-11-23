@@ -103,7 +103,8 @@ Remove-Item Env:CONTEXTINDEX_ADMIN_PASSWORD
 ## unlock {#unlock}
 
 Clears a **sign-in lockout** without changing the password. After 5 failed sign-ins an account is locked for 15 minutes; `unlock`
-ends that at once and resets the counter. Recorded in the audit log as `user.unlocked`.
+ends that at once and resets the counter. Recorded in the audit log as `user.unlocked`. In the web interface, administrators do the
+same with the [Unlock](../administration/users-and-access.mdx#unlock-an-account) button of a locked-out account.
 
 Output: <span class="ci-msg">User '&lt;user&gt;' unlocked.</span> The command succeeds also when the account was not locked.
 

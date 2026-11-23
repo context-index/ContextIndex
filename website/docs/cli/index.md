@@ -26,6 +26,7 @@ at once (see [Running next to the web app](#running-next-to-the-web-app)).
 | `migrate [status]` | Show or apply schema migrations | [contextindex migrate](./migrate.md) |
 | `backup`, `backup verify` | Make and check verified backups | [contextindex backup](./backup.md) |
 | `info`, `version`, `--version` | Installation details and the version | [info and version](./info.md) |
+| `service install`, `uninstall`, `status` | Run the web host as a Windows service or systemd service | [contextindex service](./service.md) |
 | `help`, `--help`, `-h` | Print the usage text | [below](#usage-text) |
 
 ## Where to get it {#where-to-get-it}
@@ -94,12 +95,32 @@ The parser is deliberately small and has no dependencies:
 - The **first** word that does not start with `--` is the command; every further such word is a positional argument (for example the
   project ids of `index`, or the words of a `search` query).
 - `--name value` and `--name=value` set an option. An option is a **flag** (no value) only when it is one of `--full`, `--help`,
-  `--accept-license`, `--version`, `--status`, `--confirm-backup`, `--skip-backup`, `--management-only` and `--allow-unverified`.
-  Every other option takes the next word as its value, unless that word starts with `--`.
+  `--accept-license`, `--version`, `--status`, `--confirm-backup`, `--skip-backup`, `--management-only`, `--allow-unverified`,
+  `--json` and `--no-start`. Every other option takes the next word as its value, unless that word starts with `--`.
 - An option given twice keeps its **last** value. `--folder` of `projects add` is the exception: it may be repeated.
-- **Unknown options are ignored** without a message. Because they take a value, they also swallow the next word: in
-  `contextindex index --verbose shop`, `shop` is the value of `--verbose`, and all enabled projects are indexed.
+- **Unknown options are errors.** Each command accepts only its own options (plus `--data` and `--help`). Any other option, and an
+  option without its value (`--project` at the end, `--data` without a directory), stops the command before it does anything, with
+  the usage text and exit code `2`:
+  <span class="ci-msg">error: Unknown option '--projct' for 'search'. Its options: --project, --mode, --limit.</span>,
+  <span class="ci-msg">error: Unknown option '--full': 'mcp' has no options.</span> or
+  <span class="ci-msg">error: The option '--project' needs a value.</span> Earlier versions ignored unknown options, so
+  `contextindex index --project shop` indexed every project.
+- `--help` (or `-h`) after a command prints the usage text too, with exit code `0`.
 - Options can stand anywhere, before or after the command and its arguments.
+
+| Command | Its options |
+|---|---|
+| `mcp`, `reset-password`, `unlock`, `version` | none |
+| `index` | `--full` |
+| `search` | `--project`, `--mode`, `--limit` |
+| `projects` | `--name`, `--schedule`, `--folder` |
+| `setup-admin` | `--display-name`, `--email` |
+| `models` | `--accept-license` |
+| `plugins` | `--allow-unverified` |
+| `migrate` | `--status`, `--confirm-backup`, `--skip-backup` |
+| `backup` | `--output`, `--management-only` |
+| `info` | `--json` |
+| `service` | `--web`, `--name`, `--account`, `--user`, `--no-start` |
 
 :::warning[Quote paths and queries]
 
@@ -131,7 +152,11 @@ Commands:
   search <query> [--project id] [--mode hybrid|keyword|semantic] [--limit n]
   projects list
   projects add <id> [--name N] [--schedule Manual|Interval|Watch|Inherit]
-               --folder name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local|approved]
+               --folder name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local|approved][;git=mode]
+                                        Repeat --folder for more folders. After name=path the parts may come in any
+                                        order: ref= indexes a branch, tag or commit; remote= (with ref=) a mirror of a
+                                        remote repository (path empty: name=); git= sets the Git mode explicitly
+                                        (Auto|WorkingTree|Ref|RemoteMirror|None).
   projects remove <id>                  Remove a project and its index data (source files are never touched).
   setup-admin [user] [--display-name N] [--email E]   Create the first administrator (password via prompt
                                         or CONTEXTINDEX_ADMIN_PASSWORD).
@@ -153,11 +178,17 @@ Commands:
   backup [--output dir] [--management-only]
                                         Verified backup of the SQLite databases, the key ring and database.json.
   backup verify <dir>                   Check a backup against its manifest (hashes, SQLite integrity).
-  info                                  Show version, data directory, database and model status.
+  info [--json]                         Show version, build, runtime, data directory, database and model status as
+                                        JSON (the only format; --json may be given explicitly).
+  service install|uninstall|status      Run the web host as a Windows service or systemd service ('contextindex service'
+                                        shows the options). See docs/DEPLOYMENT.md, "Running as a service".
   version | --version                   Show the version (--version prints only the version number).
 
 Configuration: --data or ContextIndex__DataDirectory; database: ContextIndex__Database__Provider (Sqlite|PostgreSql)
 and ContextIndex__Database__ConnectionString.
+
+Exit codes: 0 success; 1 see the command (e.g. a project failed to index); 2 the command could not run (an "error:" line
+says why); 3 a server could not be reached or did not answer in time (database server, model download host).
 ```
 
 ## Configuration {#configuration}
@@ -242,10 +273,12 @@ on [contextindex migrate](./migrate.md).
 |---|---|
 | `0` | Success. Also: `help`, `--help`, `-h`; a search without results; `index` when every project ended *Succeeded* or *CompletedWithErrors*. |
 | `1` | No command given (the usage text is printed). `index`: at least one project failed, was cancelled or was being indexed by another process. `models verify`: a file is missing or has the wrong checksum. `models delete`: the model is not installed. `migrate`: a project database could not be checked or upgraded. |
-| `2` | The command could not run; an `error: …` line explains why (unknown command, missing argument, validation error, unknown user or model, refused migration, failed backup, …). `migrate status`: the database is from a newer version. |
-| other | An unexpected exception: the .NET runtime prints `Unhandled exception.` and a stack trace. For example a network error during `models download`. |
+| `2` | The command could not run; an `error: …` line explains why (unknown command, unknown option or an option without its value, missing argument, validation error, unknown user or model, refused migration, failed backup, another database error, an HTTP error status of a download host, …). `migrate status`: the database is from a newer version. |
+| `3` | A **server could not be reached** or did not answer in time: the PostgreSQL database server or the model download host. One `error:` line names what could not be reached and what to check, for example <span class="ci-msg">error: Cannot reach the database server: …. Check that the server is running and reachable and the connection settings (ContextIndex__Database__ConnectionString, or database.json in the data directory), then try again.</span> or <span class="ci-msg">error: Network error: …. Check the network connection and the proxy settings (HTTPS_PROXY), then try again.</span> Retrying later may help. |
+| `service status` | `3`: installed but not running; `4`: not installed (see [contextindex service](./service.md#exit-codes)). |
 
-Scripts can rely on `0` for success and on any other code for "read the output".
+Network errors no longer end in an unhandled exception with a stack trace. Scripts can rely on `0` for success, retry on `3`, and read
+the output for any other code.
 
 ## Running next to the web app {#running-next-to-the-web-app}
 

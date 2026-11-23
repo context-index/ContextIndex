@@ -351,6 +351,10 @@ and its indexed data. Source folders and repositories are read-only for ContextI
 | <span class="ci-ui">Enabled</span> | A disabled project is not indexed automatically and is marked <span class="ci-ui">Disabled</span>. |
 | <span class="ci-ui">Embedding model for this project</span> | <span class="ci-ui">Changing the model re-embeds the project on the next indexing run.</span> |
 
+In watch mode, a folder that cannot be watched for changes (for example when the Linux inotify limit is reached) or whose watcher
+stopped is shown at the top of the project page as <span class="ci-ui">Changes are not watched.</span> with the reason, and the readers
+of the project get a notification. See [Watching for changes failed](../troubleshooting/indexing-problems#watch-failed).
+
 When you pick another embedding model, a note tells the consequence before you save, for example <span class="ci-ui">Switching to … needs
 new vectors for … chunks of this project (≈ … on this machine). Old vectors are kept until the maintenance removes unused ones; until then
 semantic search of this project finds only re-embedded chunks.</span>, followed by <span class="ci-ui">Saving queues an indexing run that

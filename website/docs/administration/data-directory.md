@@ -27,6 +27,17 @@ ContextIndex uses the first of these that is set:
 
 Environment variables in a configured path are expanded (`%ProgramData%\ContextIndex`). The folder is created when it does not exist.
 
+:::warning[A service has its own data directory]
+
+The default is a folder of the **account** that runs the process. A Windows service (*LocalService*) or a systemd service (the user
+`contextindex`) runs as another account than you, so without configuration it would start a new, empty installation in that
+account's folder. `contextindex service install` and the samples therefore set the data directory explicitly:
+`%ProgramData%\ContextIndex` on Windows, `/var/lib/contextindex` on Linux. A service without a configured data directory logs a warning
+at every start. To serve the installation you created interactively, see
+[Running as a service](./running-as-a-service.md#data-directory-of-a-service).
+
+:::
+
 :::warning[One data directory for the web server, the CLI and the MCP server]
 
 The command-line tool and an MCP server started by an AI client (`contextindex mcp`) read environment variables only, not
@@ -76,7 +87,8 @@ secret entered again. Back up `keys/` together with the databases, and never cop
 Outside Windows, ContextIndex makes the data directory and `keys/` accessible to their owner only (mode `0700`) when it creates or
 opens them; a folder the process does not own (a mounted volume) keeps the permissions the operator gave it. On Windows the default
 folder inherits the permissions of `%LOCALAPPDATA%` (the user only); a service account needs a data directory with full control for
-that account.
+that account. `contextindex service install` creates `%ProgramData%\ContextIndex` with access for SYSTEM, Administrators and the
+service account only.
 
 Source folders of projects may never lie inside the data directory: such a folder is refused.
 
@@ -110,5 +122,6 @@ monitoring and audit data, and an alert warns when the volume of the data direct
 ## Related pages {#related-pages}
 
 - [Configuration reference](./configuration-reference): every key that moves a part of the data directory.
+- [Running as a service](./running-as-a-service.md): the data directory of a Windows or systemd service.
 - [Security hardening](./security-hardening).
 - [Backup and restore](../installation/backup-and-restore).

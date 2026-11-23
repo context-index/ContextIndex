@@ -159,7 +159,7 @@ webhooks as configured on [Notifications](./notifications) (event group *Resourc
 | <span class="ci-ui">Search results per page</span>, <span class="ci-ui">Graph nodes per response</span>, <span class="ci-ui">Graph traversal depth</span> | from Settings | System settings |
 | <span class="ci-ui">Document lines per response</span> | 2000 | built in |
 | <span class="ci-ui">API and MCP requests per minute</span> | 240 per caller | `ContextIndex:RateLimiting:ApiRequestsPerMinute` (default: `ContextIndex:RemoteMcp:RequestsPerMinute`) |
-| <span class="ci-ui">API and MCP burst</span> | half of the per-minute limit, at least 30 | `ContextIndex:RateLimiting:ApiBurst` |
+| <span class="ci-ui">API and MCP burst</span> | the per-minute limit (240): a whole minute at once | `ContextIndex:RateLimiting:ApiBurst` |
 | <span class="ci-ui">Queued requests per caller</span> | 20 | `ContextIndex:RateLimiting:ApiQueueLimit` |
 | <span class="ci-ui">Concurrent UI operations per user</span> | 4 | `ContextIndex:RateLimiting:InteractiveConcurrency` |
 | <span class="ci-ui">Sign-in attempts per window</span> | 10 per 5 minutes and address | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
@@ -184,6 +184,9 @@ Among others it holds the version, the mode, the operating system, the database 
 system and monitoring settings, the open notifications, a summary of the resources, and the configuration findings (for example
 <span class="ci-msg">Plugins are enabled; approvals come only from the database (Administration → Plugins).</span>). Each download is
 recorded as `diagnostics.exported`. The same package is available at `GET /api/v1/admin/monitoring/diagnostics-package?format=zip|html|pdf`.
+Its labels are in the interface language of the culture cookie that the [language picker](../user-guide/interface#language) sets
+(`.AspNetCore.Culture`), English without it. The former `?culture=` and `?ui-culture=` parameters are gone: to get the package in
+another language through the API, send the cookie, for example `-b ".AspNetCore.Culture=c=de|uic=de"` with `curl`.
 
 ## Configuration {#configuration}
 

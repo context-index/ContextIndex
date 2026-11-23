@@ -87,7 +87,8 @@ browser and refresh their tokens themselves. No key is copied by hand. The serve
 
 3. It reads the **authorization server metadata** at `/.well-known/oauth-authorization-server` (or
    `/.well-known/openid-configuration`): issuer, endpoints, `code_challenge_methods_supported: ["S256"]`, the scopes and, when dynamic
-   registration is on, `registration_endpoint`.
+   registration is on, `registration_endpoint`. Every client is public (PKCE, no secret), so `token_endpoint_auth_methods_supported`
+   and `revocation_endpoint_auth_methods_supported` list only `none`.
 4. It registers itself, if it has no client ID yet and [dynamic registration](#dynamic-client-registration) is on.
 5. It opens the browser at `/connect/authorize` with the **authorization code flow and PKCE** (`S256` only), the scopes and
    `resource=<base URL>/mcp` (RFC 8707).
@@ -210,7 +211,7 @@ Errors are OAuth error documents with status `400`:
 
 | What | Limit | Partition | Settings |
 |---|---|---|---|
-| `/mcp` and the HTTP API | Token bucket: refilled with 240 requests per minute, bursts up to 120, up to 20 requests wait in a queue | API key, else user, else client address | `ContextIndex:RemoteMcp:RequestsPerMinute`, or `ContextIndex:RateLimiting:ApiRequestsPerMinute`, `ApiBurst` (default the larger of 30 and half the rate), `ApiQueueLimit` (20) |
+| `/mcp` and the HTTP API | Token bucket: refilled with 240 requests per minute, bursts up to 240 (a whole minute), up to 20 requests wait in a queue | API key, else user, else client address | `ContextIndex:RemoteMcp:RequestsPerMinute`, or `ContextIndex:RateLimiting:ApiRequestsPerMinute`, `ApiBurst` (default: the requests per minute), `ApiQueueLimit` (20) |
 | `/connect/authorize`, `/connect/token`, `/connect/revoke` | 60 per minute | Client address | – |
 | `/connect/register` (and sign-in) | 10 per 5 minutes | Client address | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
 
@@ -238,9 +239,9 @@ Problems with the request itself are HTTP statuses; problems inside a tool call 
 |---|---|---|
 | `401` with `WWW-Authenticate: Bearer resource_metadata="…"` | No credentials | Send an API key, or let the client run the OAuth flow. |
 | `401` with `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | An OAuth token that is expired, revoked, issued for another resource, without `contextindex.read`, or whose user changed | The client refreshes the token or signs in again. |
-| `401` without a body | An unknown, expired or revoked API key, or the key owner is disabled | Create a new key. |
+| `401` with `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | An unknown, expired or revoked API key, or the key owner is disabled | Create a new key. |
 | `404` | `RemoteMcp:Enabled=false`, or a proxy does not forward `/mcp` | Switch it on or fix the proxy. |
-| `405` | `GET` or `DELETE` on `/mcp` | Clients use `POST`; this is expected for stateless servers. |
+| `405` with `Allow: POST` and a problem body | `GET` (no server-initiated stream) or `DELETE` (no session to terminate) on `/mcp` | Clients use `POST`; this is the answer the MCP specification provides for stateless servers. |
 | `406` | The `Accept` header lacks `application/json` or `text/event-stream` | Send both. |
 | `429` | Rate limit | Wait `Retry-After` seconds. |
 | `400` / `503` on `/connect/*` | HTTPS or `PublicBaseUrl` requirement | See [Requirements of the OAuth endpoints](#oauth-requirements). |

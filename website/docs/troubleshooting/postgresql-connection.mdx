@@ -101,7 +101,7 @@ form (15 s by default).
 | <span class="ci-msg">Connection to …:… timed out. Check the firewall and network route.</span> | The operating system gave up: packets are dropped on the way. | Open the port in the firewalls between ContextIndex and the server (also cloud security groups); check VPN and routing. |
 | <span class="ci-msg">…:… did not respond within … seconds. Check host name, port and firewall.</span> | No answer within the connection timeout. | As above. Raise <span class="ci-ui">Connection timeout</span> (up to 300 s) only for slow links. |
 | <span class="ci-msg">…:… did not respond within … seconds. Check host name, port, firewall and that PostgreSQL listens on this address.</span> | The same, detected by ContextIndex's own time limit (timeout + 2 s). | As above. |
-| <span class="ci-msg">Could not connect to …:…: ….</span> (with the name of an error type) | Another network error, for example a temporary DNS failure. | Test again; check the network. The server log of ContextIndex has the details. |
+| <span class="ci-msg">Could not connect to …:…. Check host name, port, firewall and that PostgreSQL listens on this address.</span> | Another network error, for example a temporary DNS failure. | Test again; check the network. The server log of ContextIndex has the details. Reports stored by earlier versions show <span class="ci-msg">Could not connect to …:…: ….</span> with the name of an error type. |
 
 Test from the ContextIndex machine:
 
@@ -118,7 +118,9 @@ psql "host=db.example.org port=5432 dbname=postgres user=contextindex" -c "selec
 | <span class="ci-msg">Authentication failed for '…': check the user name and password (and pg_hba.conf for this client address).</span> | Wrong password (SQLSTATE `28P01`), the role does not exist, or `pg_hba.conf` has no line for this client address, database or user (`28000`). | Check the password (`ALTER ROLE contextindex PASSWORD '…';`); check the role exists and has `LOGIN`; add a `pg_hba.conf` line for the ContextIndex machine and **all** databases (every project gets its own), then `SELECT pg_reload_conf();`. |
 | <span class="ci-msg">The maintenance database '…' does not exist on ….</span> | The <span class="ci-ui">Maintenance database</span> field names a database that does not exist. | Use `postgres` (it exists on every server), or an existing database the role may connect to. |
 | <span class="ci-msg">The server rejected the connection: …</span> | Another error of the server, with its own text, for example a role without `LOGIN` or a database without `CONNECT` privilege. | Read the server's text; fix the role (`ALTER ROLE … LOGIN;`) or the privilege (`GRANT CONNECT ON DATABASE postgres TO …;`). |
-| <span class="ci-msg">Not tested (the server could not be reached).</span> | No connection, or the server refused new connections (too many clients), or the TLS handshake failed. | Fix [connectivity](#1-server-connectivity) or [TLS](#3-tls) first. If the server is full, see [too many connections](#too-many-connections). |
+| <span class="ci-msg">The server …:… accepts no further connection: the connection limit of the server (max_connections) or of this role (CONNECTION LIMIT) is reached. Close idle connections or raise the limit, then test again.</span> | The server answered `too many clients` (SQLSTATE `53300`): it is at `max_connections`, or the role is at its own `CONNECTION LIMIT`. The sign-in check **fails**, although the server is reachable. | See [too many connections](#too-many-connections). |
+| <span class="ci-msg">The server …:… does not accept connections right now (it is starting up, shutting down or recovering). Test again shortly.</span> | The server answered, but is starting up, shutting down or in recovery (SQLSTATE `57P03`). The sign-in check fails. | Wait until the server is up (`pg_isready` says *accepting connections*), then test again. If it stays in recovery, check the server's log. |
+| <span class="ci-msg">Not tested (the server could not be reached).</span> | The server was **not reached**: no connection, or the TLS handshake failed. (A full or starting server is reached and gets one of the two messages above.) | Fix [connectivity](#1-server-connectivity) or [TLS](#3-tls) first. |
 
 <Screenshot
   name="troubleshooting/checks-auth-failed"
@@ -207,7 +209,7 @@ first-run setup has no runtime role.
 | Verified | <span class="ci-msg">'…' signed in and has no database creation privileges (least privilege).</span> | – |
 | Verified | <span class="ci-msg">'…' signed in, but it can create databases; a runtime role should not have CREATEDB or superuser.</span> | Works, but defeats its purpose: `ALTER ROLE … NOCREATEDB NOSUPERUSER;` |
 | Failed | <span class="ci-msg">Authentication failed for '…': check the user name and password (and pg_hba.conf for this client address).</span> (or another connection message) | The runtime password is wrong, the role does not exist or has no `LOGIN`, or `pg_hba.conf` does not allow it. A Failed runtime role blocks "Ready". |
-| Failed | <span class="ci-msg">The server … refused new connections (…). Try again later.</span> | The server has no free connection slots: see [too many connections](#too-many-connections). |
+| Failed | <span class="ci-msg">The server …:… accepts no further connection: the connection limit of the server (max_connections) or of this role (CONNECTION LIMIT) is reached. Close idle connections or raise the limit, then test again.</span> | The server has no free connection slots, or the runtime role is at its `CONNECTION LIMIT`: see [too many connections](#too-many-connections). Reports stored by earlier versions show <span class="ci-msg">The server … refused new connections (…). Try again later.</span> with the server's English text. |
 
 Field messages: <span class="ci-msg">The runtime role must differ from the provisioning role (or be left empty).</span> and
 <span class="ci-msg">Enter a valid PostgreSQL role name.</span>
@@ -254,12 +256,16 @@ mentions it (`Could not remove the temporary database …`). Drop it by hand: `D
 
 PostgreSQL accepts `max_connections` connections (100 by default, 3 reserved for superusers). Each ContextIndex process keeps its own
 pools: up to 84 connections for the project databases with the defaults, plus the management database (Npgsql's default of up to 100).
-When the server is full, new connections fail with `sorry, too many clients already`:
+When the server is full, new connections fail with `sorry, too many clients already` (SQLSTATE `53300`); a role with its own
+`CONNECTION LIMIT` gets the same error when it reaches it. The connection checks then say, in the provisioning and in the runtime
+sign-in: <span class="ci-msg">The server … is reachable.</span> and <span class="ci-msg">The server … accepts no further connection: the
+connection limit of the server (max_connections) or of this role (CONNECTION LIMIT) is reached. Close idle connections or raise the limit,
+then test again.</span> The sign-in check fails, so the connection is not *Ready* until connections are free again. Find who holds them:
 
-- in the provisioning sign-in: <span class="ci-msg">The server … is reachable.</span> and <span class="ci-msg">Not tested (the server
-  could not be reached).</span>;
-- in the runtime sign-in: <span class="ci-msg">The server … refused new connections (sorry, too many clients already). Try again
-  later.</span>
+```sql
+SELECT usename, datname, state, count(*) FROM pg_stat_activity GROUP BY 1, 2, 3 ORDER BY 4 DESC;
+SELECT rolname, rolconnlimit FROM pg_roles WHERE rolconnlimit <> -1;    -- roles with their own limit
+```
 
 The section *Connections* of Database connections computes the worst case for the number of ContextIndex processes you enter and warns
 <span class="ci-ui">The server can run out of connections</span>, with the fixes: a smaller `Maximum Pool Size` in the management
@@ -270,24 +276,27 @@ database's connection string, smaller `ContextIndex:Storage:PostgresMaxPoolSizeP
 
 The saved connection is checked 30 s after the start and then every 60 minutes (`ContextIndex:Storage:ConnectorCheckIntervalMinutes`;
 `0` switches it off, the minimum is 5). The page shows <span class="ci-ui">Last check … (…): ….</span> When a check fails, administrators
-get the notification <span class="ci-ui">PostgreSQL connection check failed (…)</span> with the failing messages and
+get the notification <span class="ci-ui">PostgreSQL connection check failed (…)</span> with the failing messages, in the recipient's
+language (earlier versions only said that the test *did not verify every requirement*), and
 *New PostgreSQL project databases cannot be created until this is fixed (Administration → Database connections).* It is critical when
 projects use the server and the sign-in failed. It resolves itself when a later check passes.
 
 ## Administration → Database: the management database {#administration--database-the-management-database}
 
-Testing the **management** database under Administration → Database is a different, shorter test with one result:
+Testing the **management** database under Administration → Database is a different, shorter test with one result, in the language
+of the interface:
 
 | Message | Meaning and solution |
 |---|---|
 | <span class="ci-msg">PostgreSQL … with pgvector ….</span> | Ready. |
 | <span class="ci-msg">PostgreSQL …; pgvector … is available and will be enabled when the database is initialized.</span> | Ready: the role may enable pgvector. |
 | <span class="ci-msg">Database '…' does not exist yet and will be created when ContextIndex starts. …</span> | Ready: the migrations create it. |
-| <span class="ci-msg">PostgreSQL … is not supported; PostgreSQL 13 or later is required.</span> | Upgrade the server. |
+| <span class="ci-msg">PostgreSQL … is not supported; version 13 or later is required.</span> | Upgrade the server. |
 | <span class="ci-msg">PostgreSQL … is reachable, but the pgvector extension is not installed on the server.</span> | [Install pgvector](./pgvector-not-available#install-pgvector). |
-| <span class="ci-msg">PostgreSQL … has pgvector … available, but this user cannot enable it (…). Ask a database administrator to run: CREATE EXTENSION vector;</span> | As a superuser, in that database (or in `template1` before it is created): `CREATE EXTENSION vector;` |
+| <span class="ci-msg">PostgreSQL … has pgvector … available, but this role may not enable it. Ask a database administrator to run: CREATE EXTENSION vector;</span> | As a superuser, in that database (or in `template1` before it is created): `CREATE EXTENSION vector;` |
 | <span class="ci-msg">'…' cannot create databases. Each project can get its own PostgreSQL database, so this role needs CREATEDB. Grant it with: ALTER ROLE "…" CREATEDB;</span> | Grant CREATEDB; saving is refused without it. |
-| A raw error of the database driver, such as `28P01: password authentication failed for user "…"` or `Failed to connect to …` | The same causes as [Authentication](#2-authentication) and [Server connectivity](#1-server-connectivity). |
+| The connection messages of the checks above, for example <span class="ci-msg">Authentication failed for '…': check the user name and password (and pg_hba.conf for this client address).</span>, <span class="ci-msg">The server … accepts no further connection: …</span> or <span class="ci-msg">Connection to … was refused: no PostgreSQL server listens on this port.</span> | The same causes as [Authentication](#2-authentication) and [Server connectivity](#1-server-connectivity). Earlier versions showed the raw English error of the database driver here. |
+| <span class="ci-msg">The connection string is invalid: …</span> | A malformed connection string. | Correct it (`Host=…;Port=5432;Database=…;Username=…;Password=…`). |
 
 ## Verify on the server {#verify-on-the-server}
 

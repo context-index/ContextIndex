@@ -87,63 +87,54 @@ lingering is enabled (`loginctl enable-linger $USER`).
 
 ## 3. Install as a server (systemd system service) {#3-install-as-a-server-systemd-system-service}
 
-ContextIndex has no special systemd integration; it runs as an ordinary process (`Type=exec`). This layout keeps the program, the
-data and the configuration apart:
+The web host integrates with systemd (`Type=notify`: it reports readiness and shutdown, and logs to the journal with priorities).
+[`contextindex service install`](../cli/service.md) sets up the service from the hardened sample unit of the archive
+(`contrib/systemd/contextindex.service`). This layout keeps the program, the data and the configuration apart:
 
 | Path | Content |
 |---|---|
-| `/opt/contextindex/<version>/` | The program, one folder per version |
+| `/opt/contextindex/contextindex-<version>-linux-x64/` | The program, one folder per version |
 | `/opt/contextindex/current` | A symbolic link to the version in use |
-| `/var/lib/contextindex/` | The data directory, owned by the service user |
-| `/etc/contextindex/contextindex.env` | The configuration (environment variables), readable only by root and the service user |
+| `/var/lib/contextindex/` | The data directory, owned by the service user (mode `0700`) |
+| `/etc/systemd/system/contextindex.service` | The unit |
+| `/etc/contextindex/contextindex.env` | Optional: settings with secrets (environment variables), readable only by root |
 
 ```bash
-# a system user without a login shell
-sudo useradd --system --home-dir /var/lib/contextindex --shell /usr/sbin/nologin contextindex
-sudo install -d -o contextindex -g contextindex -m 0700 /var/lib/contextindex
-
 # the program
 sudo mkdir -p /opt/contextindex
 sudo tar -xzf contextindex-<version>-linux-x64.tar.gz -C /opt/contextindex
-sudo mv /opt/contextindex/contextindex-<version>-linux-x64 /opt/contextindex/<version>
-sudo ln -sfn /opt/contextindex/<version> /opt/contextindex/current
+sudo ln -sfn /opt/contextindex/contextindex-<version>-linux-x64 /opt/contextindex/current
 
-# the configuration
-sudo install -d -m 0750 -g contextindex /etc/contextindex
-sudo tee /etc/contextindex/contextindex.env > /dev/null <<'EOF'
-ContextIndex__DataDirectory=/var/lib/contextindex
-EOF
-sudo chmod 0640 /etc/contextindex/contextindex.env && sudo chgrp contextindex /etc/contextindex/contextindex.env
+# the service: user, GPU group, data directory, unit, enable and start
+sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
+contextindex service status
+sudo journalctl -u contextindex -f
 ```
 
-```ini title="/etc/systemd/system/contextindex.service"
-[Unit]
-Description=ContextIndex
-After=network-online.target
-Wants=network-online.target
+`service install` creates the system user `contextindex` (no login shell), adds it to the `render` group for the GPU, creates
+`/var/lib/contextindex`, writes the unit with these paths and runs `systemctl enable --now`. Without `sudo` it writes the unit into the
+current folder and prints the commands to run. The unit sets the data directory explicitly
+(`Environment=ContextIndex__DataDirectory=/var/lib/contextindex`), restarts the host after a failure and hardens it
+(`ProtectSystem=strict`, `ProtectHome=read-only`, no capabilities, …) without hiding the GPU. Everything about the unit, its hardening,
+GPU access and updates: [Running as a service](../administration/running-as-a-service.md#linux-systemd).
 
-[Service]
-Type=exec
-User=contextindex
-Group=contextindex
-EnvironmentFile=/etc/contextindex/contextindex.env
-WorkingDirectory=/opt/contextindex/current/web
-ExecStart=/opt/contextindex/current/web/ContextIndex.Web
-Restart=on-failure
-TimeoutStopSec=30
-NoNewPrivileges=true
-PrivateTmp=true
-# GPU acceleration of the local AI chat (optional): access to the GPU device nodes
-# SupplementaryGroups=render video
+:::warning[The service has its own data directory]
 
-[Install]
-WantedBy=multi-user.target
-```
+The service uses `/var/lib/contextindex`, not the `~/.local/share/contextindex` of your account: its first start is a **new
+installation** with its own first-run setup. To serve an installation you already created, see
+[Existing installation](../administration/running-as-a-service.md#existing-installation).
+
+:::
+
+Further settings go into the unit as `Environment=` lines (`sudo systemctl edit contextindex`), secrets into an environment file
+that only root can read:
 
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now contextindex
-sudo journalctl -u contextindex -f
+sudo install -d -m 0700 /etc/contextindex
+sudo install -m 0600 /dev/null /etc/contextindex/contextindex.env
+sudoedit /etc/contextindex/contextindex.env      # NAME=value lines, for example the PostgreSQL connection string
+sudo systemctl edit contextindex                 # add: [Service] EnvironmentFile=/etc/contextindex/contextindex.env
+sudo systemctl restart contextindex
 ```
 
 The service listens on `127.0.0.1:5184`. The setup token for the first-run setup is in the journal
@@ -152,15 +143,16 @@ The service listens on `127.0.0.1:5184`. The setup token for the first-run setup
 create the administrator without a browser:
 
 ```bash
-sudo -u contextindex env ContextIndex__DataDirectory=/var/lib/contextindex \
-  CONTEXTINDEX_ADMIN_PASSWORD='<password>' /opt/contextindex/current/cli/contextindex setup-admin admin
+sudo -u contextindex env CONTEXTINDEX_ADMIN_PASSWORD='<password>' \
+  /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex setup-admin admin
 ```
 
 :::warning[Run the CLI as the service user]
 
 The CLI must use the same data directory, the same database and the same key ring as the service. It reads **only environment
-variables** (and `--data`), not `appsettings.json`. Run it as the service user with the variables of `contextindex.env`, for example
-`sudo -u contextindex env $(sudo cat /etc/contextindex/contextindex.env | xargs) /opt/contextindex/current/cli/contextindex info`.
+variables** (and `--data`), not `appsettings.json` and not the unit. Run it as the service user with the service's data directory (and
+the variables of `contextindex.env`, if you use one), for example
+`sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info`.
 
 :::
 
@@ -179,7 +171,8 @@ Keep the certificate with your backups: without it, a restored key ring cannot b
 
 ### A team server: Central mode behind a reverse proxy {#a-team-server-central-mode-behind-a-reverse-proxy}
 
-For a team, ContextIndex runs in **Central mode** behind a reverse proxy that terminates HTTPS. Add to `contextindex.env`:
+For a team, ContextIndex runs in **Central mode** behind a reverse proxy that terminates HTTPS. Add to `contextindex.env` (or as
+`Environment=` lines of the unit):
 
 ```bash
 ContextIndex__DeploymentMode=Central
@@ -223,7 +216,7 @@ Git refuses to work in a repository owned by another operating system user (*dub
 repositories it does not own, Git-aware indexing does not work for them: a working-tree folder is then read as plain files (no branch,
 no commit, no uncommitted-change flags), and a folder with the Git mode <span class="ci-ui">Branch / tag / commit</span> fails. Either
 let the service user own (or clone) the repositories, or, **for trusted repositories only**, set
-`CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` in `contextindex.env` (Git's ownership check is then disabled for ContextIndex).
+`CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` for the service (Git's ownership check is then disabled for ContextIndex).
 
 ## GPU acceleration {#gpu-acceleration}
 
@@ -236,7 +229,9 @@ vulkaninfo --summary                                            # lists the devi
 ```
 
 A GPU of Vulkan 1.2 or later is needed; software renderers such as llvmpipe are not used. A system service needs access to the GPU
-device nodes: add the service user to the `render` and `video` groups (`SupplementaryGroups=render video` in the unit). On ARM64 the
+device nodes: the service user must be in the group that owns them, usually `render` (older systems: `video`); `service install` adds it.
+The unit does not use the settings that would hide the GPU (`PrivateDevices=`, `ProtectClock=`, `DevicePolicy=`), see
+[GPU access](../administration/running-as-a-service.md#gpu-access). On ARM64 the
 chat runs on the CPU. See [The GPU is not used](../troubleshooting/gpu-not-used).
 
 ## Files and folders {#files-and-folders}
@@ -255,7 +250,8 @@ chat runs on the CPU. See [The GPU is not used](../troubleshooting/gpu-not-used)
 | The AI chat cannot load a model: *the native llama.cpp runtime could not be loaded on this platform* | `libgomp1` is missing. | `sudo apt install libgomp1`, restart ContextIndex. |
 | *address already in use* | Port 5184 is taken. | Stop the other process or set `ASPNETCORE_URLS=http://127.0.0.1:<port>`. |
 | The service user cannot read a source folder | File permissions. | Give the `contextindex` user read access (and execute on the folders), or add it to the owning group. |
-| Watch mode does not react to changes in large repositories | The inotify limits of the kernel are reached; the log shows `Cannot watch folder … of …`. | Raise `fs.inotify.max_user_watches` and `fs.inotify.max_user_instances` (`sysctl`), or use the *Interval* mode. |
+| Watch mode does not react to changes in large repositories | The inotify limits of the kernel are reached. The project page shows a warning, administrators get the notification `indexing.watch_failed`, and the message names `fs.inotify.max_user_watches` and `fs.inotify.max_user_instances`. | Raise the two limits (`sysctl`, see [Watch mode stopped](../troubleshooting/indexing-problems#watch-failed)), or use the *Interval* mode. |
+| The service starts with an empty installation | It uses its own data directory, `/var/lib/contextindex`, not the one of your account. | See [Existing installation](../administration/running-as-a-service.md#existing-installation). |
 | Everybody must sign in again after a restore or a move | The key ring is missing or was replaced. | Restore `keys/` together with the databases (and the certificate, if you use one). |
 
 More: [Troubleshooting](../troubleshooting/).
