@@ -254,22 +254,52 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
     public async Task ReplaceAnalysisAsync(IReadOnlyList<AnalysisReplacement> replacements, CancellationToken cancellationToken)
     {
         if (replacements.Count == 0) return;
+        replacements = KnowledgeRows.LastPerDocumentAndOrigin(replacements);
         await WriteAsync(async (connection, tx) =>
         {
-            foreach (var replacement in replacements)
+            // One lookup of the documents' projects, one read of the facts the skippable replacements would replace and one delete per
+            // origin, instead of two round trips per document.
+            var ids = replacements.Select(r => r.DocumentId).Distinct().ToArray();
+            var projects = (await connection.QueryAsync<(long Id, string ProjectId)>(new CommandDefinition(
+                    "SELECT id, project_id FROM kn_documents WHERE id = ANY(@ids)", new { ids }, tx, cancellationToken: cancellationToken)))
+                .ToDictionary(p => p.Id, p => p.ProjectId);
+            var unchanged = await FindUnchangedAnalysesAsync(connection, tx,
+                replacements.Where(r => r.SkipIfUnchanged && r.Entities.Count == 0 && projects.ContainsKey(r.DocumentId)).ToList(), cancellationToken);
+            var replace = replacements.Where(r => projects.ContainsKey(r.DocumentId) && !unchanged.Contains((r.DocumentId, r.Origin))).ToList();
+            foreach (var group in replace.GroupBy(r => r.Origin, StringComparer.Ordinal))
             {
-                var projectId = await connection.ExecuteScalarAsync<string?>(new CommandDefinition(
-                    "SELECT project_id FROM kn_documents WHERE id = @id", new { id = replacement.DocumentId }, tx, cancellationToken: cancellationToken));
-                if (projectId is null) continue;
                 await connection.ExecuteAsync(new CommandDefinition("""
-                    DELETE FROM kn_entities WHERE document_id = @id AND origin = @origin;
-                    DELETE FROM kn_relations WHERE document_id = @id AND origin = @origin;
-                    """, new { id = replacement.DocumentId, origin = replacement.Origin }, tx, cancellationToken: cancellationToken));
-                await InsertFactsAsync(connection, tx, replacement.DocumentId, projectId, replacement.Origin, replacement.Entities, replacement.Relations, cancellationToken);
+                    DELETE FROM kn_entities WHERE document_id = ANY(@ids) AND origin = @origin;
+                    DELETE FROM kn_relations WHERE document_id = ANY(@ids) AND origin = @origin;
+                    """, new { ids = group.Select(r => r.DocumentId).ToArray(), origin = group.Key }, tx, cancellationToken: cancellationToken));
             }
-            await BumpGenerationAsync(connection, tx, cancellationToken);
+            foreach (var replacement in replace)
+                await InsertFactsAsync(connection, tx, replacement.DocumentId, projects[replacement.DocumentId], replacement.Origin, replacement.Entities,
+                    replacement.Relations, cancellationToken);
+            // Nothing replaced: the knowledge did not change and cached results stay valid.
+            if (replace.Count > 0) await BumpGenerationAsync(connection, tx, cancellationToken);
             return true;
         }, cancellationToken);
+    }
+
+    /// <summary>The replacements whose stored facts already are exactly the replacement (<see cref="KnowledgeRows.UnchangedAnalyses"/>).</summary>
+    private static async Task<HashSet<(long DocumentId, string Origin)>> FindUnchangedAnalysesAsync(NpgsqlConnection connection, NpgsqlTransaction tx,
+        List<AnalysisReplacement> candidates, CancellationToken cancellationToken)
+    {
+        if (candidates.Count == 0) return [];
+        var ids = candidates.Select(c => c.DocumentId).Distinct().ToArray();
+        var origins = candidates.Select(c => c.Origin).Distinct(StringComparer.Ordinal).ToArray();
+        var withEntities = await connection.QueryAsync<(long, string)>(new CommandDefinition(
+            "SELECT DISTINCT document_id, origin FROM kn_entities WHERE document_id = ANY(@ids) AND origin = ANY(@origins)",
+            new { ids, origins }, tx, cancellationToken: cancellationToken));
+        var rows = await connection.QueryAsync<(long DocumentId, string Origin, string FromKey, string ToKey, string Kind, int Certainty, int Line,
+            string? Description, string? Properties)>(new CommandDefinition("""
+            SELECT document_id, origin, from_key, to_key, kind, certainty, line, description, properties
+            FROM kn_relations WHERE document_id = ANY(@ids) AND origin = ANY(@origins)
+            """, new { ids, origins }, tx, cancellationToken: cancellationToken));
+        return KnowledgeRows.UnchangedAnalyses(candidates, withEntities,
+            rows.Select(r => new KnowledgeRows.StoredAnalysisRelation(r.DocumentId, r.Origin, r.FromKey, r.ToKey, r.Kind, r.Certainty, r.Line, r.Description, r.Properties)),
+            r => (CleanOrNull(Truncate(r.Description, 2000)), CleanOrNull(KnowledgeRows.SerializeProperties(r.Properties))));
     }
 
     public async Task DeleteDocumentsAsync(IReadOnlyCollection<long> documentIds, CancellationToken cancellationToken)

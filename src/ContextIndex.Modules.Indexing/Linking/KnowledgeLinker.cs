@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -47,9 +48,21 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
     [GeneratedRegex(@"[\p{L}_][\p{L}\p{N}_]*(?:\.[\p{L}_][\p{L}\p{N}_]*)*")]
     private static partial Regex TokenRegex();
 
+    /// <summary>Raised when the linker's output for the same knowledge changes: every project is linked in full once more.</summary>
+    private const string StateVersion = "2";
+    private const string StateKeyPrefix = "linker:state:";
+
     public async Task<LinkResult> LinkProjectAsync(string projectId, IReadOnlyCollection<long> changedDocuments, bool fullMentionScan, CancellationToken cancellationToken)
     {
-        var resolver = await CreateResolverAsync(projectId, cancellationToken);
+        var scope = await ScopeAsync(projectId, cancellationToken);
+        // Nothing changed since the last complete link (no changed documents, and no write to the knowledge of the project or of a
+        // project it links to): the resolutions and mentions are what this run would write again (watch and scheduled runs).
+        if (!fullMentionScan && changedDocuments.Count == 0 && await UnchangedAsync(projectId, scope, cancellationToken) is { } unchanged) return unchanged;
+
+        var resolver = await CreateResolverAsync(projectId, scope, cancellationToken);
+        // Mentions first: the relations they write are resolved by the same run (otherwise every new mention stayed "pending" until
+        // the next run, which then had to update all of them).
+        var (mentions, scanned) = await InferMentionsAsync(projectId, resolver, changedDocuments, fullMentionScan, cancellationToken);
         var (resolved, unresolved, ambiguous) = await ResolveProjectAsync(projectId, resolver, cancellationToken);
 
         // Projects that link to this one may now be able to resolve their targets.
@@ -57,20 +70,70 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
             .Select(l => l.ProjectId).Distinct().ToListAsync(cancellationToken);
         foreach (var dependent in dependents)
         {
-            var dependentResolver = await CreateResolverAsync(dependent, cancellationToken);
+            var dependentResolver = await CreateResolverAsync(dependent, await ScopeAsync(dependent, cancellationToken), cancellationToken);
             await ResolveProjectAsync(dependent, dependentResolver, cancellationToken);
         }
-
-        var (mentions, scanned) = await InferMentionsAsync(projectId, resolver, changedDocuments, fullMentionScan, cancellationToken);
+        // Read after the last write of this run: a later write to any of these databases makes the next run link again.
+        if (await FingerprintAsync(scope, cancellationToken) is { } fingerprint)
+        {
+            await writer.SetMetaAsync(projectId, StateKeyPrefix + projectId, string.Join('|', fingerprint, resolved.ToString(CultureInfo.InvariantCulture),
+                unresolved.ToString(CultureInfo.InvariantCulture), ambiguous.ToString(CultureInfo.InvariantCulture)), cancellationToken);
+        }
         return new LinkResult(resolved, unresolved, ambiguous, mentions, scanned);
     }
 
-    private async Task<EntityResolver> CreateResolverAsync(string projectId, CancellationToken cancellationToken)
+    /// <summary>The project and the projects it links to (whose entities its relations resolve to).</summary>
+    private async Task<List<string>> ScopeAsync(string projectId, CancellationToken cancellationToken)
     {
         var linked = await projectsDb.ProjectLinks.AsNoTracking().Where(l => l.ProjectId == projectId)
             .Select(l => l.LinkedProjectId).ToListAsync(cancellationToken);
         var scope = new List<string> { projectId };
         scope.AddRange(linked.Where(l => l != projectId).Distinct());
+        return scope;
+    }
+
+    /// <summary>
+    /// The state the links of a project depend on: the linker version, the linked projects and the change counter of each project's
+    /// database (every write of knowledge raises it, the linker's own included). Null when a counter is unknown (never skipped).
+    /// </summary>
+    private async Task<string?> FingerprintAsync(List<string> scope, CancellationToken cancellationToken)
+    {
+        var parts = new List<string> { StateVersion };
+        foreach (var project in scope.Take(1).Concat(scope.Skip(1).Order(StringComparer.Ordinal)))
+        {
+            string? version;
+            try
+            {
+                version = await writer.GetProjectKnowledgeVersionAsync(project, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // A linked project without a database (deleted, not yet provisioned): no shortcut.
+                logger.LogDebug(ex, "No knowledge version for {Project}", project);
+                return null;
+            }
+            if (version is null) return null;
+            parts.Add(project + "=" + version);
+        }
+        return string.Join(';', parts);
+    }
+
+    /// <summary>The result of the last complete link when nothing it depends on changed since, otherwise null.</summary>
+    private async Task<LinkResult?> UnchangedAsync(string projectId, List<string> scope, CancellationToken cancellationToken)
+    {
+        var stored = await writer.GetMetaAsync(projectId, StateKeyPrefix + projectId, cancellationToken);
+        var parts = stored?.Split('|');
+        if (parts is not { Length: 4 }
+            || !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var resolved)
+            || !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var unresolved)
+            || !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var ambiguous)) return null;
+        if (!string.Equals(parts[0], await FingerprintAsync(scope, cancellationToken), StringComparison.Ordinal)) return null;
+        logger.LogDebug("Links of {Project} are up to date: nothing changed since the last link", projectId);
+        return new LinkResult(resolved, unresolved, ambiguous, 0, 0);
+    }
+
+    private async Task<EntityResolver> CreateResolverAsync(string projectId, List<string> scope, CancellationToken cancellationToken)
+    {
         var catalog = await writer.GetEntityCatalogAsync(scope, cancellationToken);
         return new EntityResolver(catalog, projectId);
     }
@@ -80,9 +143,13 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
         var targets = await writer.GetRelationTargetsAsync(projectId, cancellationToken);
         var updates = new List<RelationResolution>();
         int resolved = 0, unresolved = 0, ambiguous = 0;
+        // A resolution depends only on the target key: many relations share one (a common type or method), so each distinct key is
+        // resolved once (name resolution scans every candidate with the same short name).
+        var resolutions = new Dictionary<string, (string? Key, string? Project, string Resolution)>(StringComparer.Ordinal);
         foreach (var target in targets)
         {
-            var (key, project, resolution) = resolver.Resolve(target.ToKey);
+            if (!resolutions.TryGetValue(target.ToKey, out var result)) resolutions[target.ToKey] = result = resolver.Resolve(target.ToKey);
+            var (key, project, resolution) = result;
             switch (resolution)
             {
                 case Resolutions.Exact or Resolutions.Name: resolved++; break;
@@ -120,12 +187,13 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
 
         var mentionsByDocument = new Dictionary<long, Dictionary<string, ExtractedRelation>>();
         var scope = full ? null : changedDocuments;
+        var phraseStarts = PhraseStarts(dictionary);
         await foreach (var (documentId, startLine, text) in writer.StreamChunkTextsAsync(projectId, scope, MentionDocumentKinds, cancellationToken))
         {
             if (!documentKeys.TryGetValue(documentId, out var documentKey)) continue;
             if (!mentionsByDocument.TryGetValue(documentId, out var found)) mentionsByDocument[documentId] = found = new(StringComparer.Ordinal);
             if (found.Count >= MaxMentionsPerDocument) continue;
-            foreach (var (targetKey, line) in FindMentions(text, startLine, dictionary))
+            foreach (var (targetKey, line) in FindMentions(text, startLine, dictionary, phraseStarts))
             {
                 if (found.Count >= MaxMentionsPerDocument) break;
                 if (found.ContainsKey(targetKey)) continue;
@@ -163,7 +231,8 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
             var relations = new List<ExtractedRelation>();
             if (mentionsByDocument.TryGetValue(id, out var m)) relations.AddRange(m.Values);
             if (depicts.TryGetValue(id, out var d)) relations.AddRange(d);
-            return new AnalysisReplacement(id, MentionsOrigin, [], relations);
+            // A full scan finds the same mentions in almost every document: those keep their stored (already resolved) rows.
+            return new AnalysisReplacement(id, MentionsOrigin, [], relations) { SkipIfUnchanged = true };
         }).ToList();
         foreach (var batch in replacements.Chunk(200))
             await writer.ReplaceAnalysisAsync(batch, cancellationToken);
@@ -205,25 +274,45 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
         return dictionary;
     }
 
-    internal static IEnumerable<(string Key, int Line)> FindMentions(string text, int startLine, IReadOnlyDictionary<string, List<string>> dictionary)
+    /// <summary>The first words of the multi-word forms of a mention dictionary: only phrases starting with one of them can match.</summary>
+    internal static HashSet<string> PhraseStarts(IReadOnlyDictionary<string, List<string>> dictionary)
+    {
+        var starts = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var form in dictionary.Keys)
+        {
+            var space = form.IndexOf(' ', StringComparison.Ordinal);
+            if (space > 0) starts.Add(form[..space]);
+        }
+        return starts;
+    }
+
+    /// <param name="phraseStarts">
+    /// <see cref="PhraseStarts"/> of <paramref name="dictionary"/> (computed once per scan): phrases are only built at words that start
+    /// one, which yields the same mentions without joining up to four phrases at every word. Null: every word is tried.
+    /// </param>
+    internal static IEnumerable<(string Key, int Line)> FindMentions(string text, int startLine, IReadOnlyDictionary<string, List<string>> dictionary,
+        IReadOnlySet<string>? phraseStarts = null)
     {
         var line = startLine;
         var lastIndex = 0;
         var words = new List<(string Word, int Line)>();
+        var phrases = phraseStarts is not { Count: 0 };
         foreach (Match match in TokenRegex().Matches(text))
         {
             for (var i = lastIndex; i < match.Index; i++) if (text[i] == '\n') line++;
             lastIndex = match.Index;
             var token = match.Value;
-            if (dictionary.TryGetValue(token, out var keys) || dictionary.TryGetValue(token.ToLowerInvariant(), out keys) && token.Contains('.', StringComparison.Ordinal))
+            var lower = token.ToLowerInvariant();
+            if (dictionary.TryGetValue(token, out var keys) || dictionary.TryGetValue(lower, out keys) && token.Contains('.', StringComparison.Ordinal))
             {
                 foreach (var key in keys) yield return (key, line);
             }
-            words.Add((token.ToLowerInvariant(), line));
+            if (phrases) words.Add((lower, line));
         }
         // Multi-word phrases (feature/service/module/application names).
         for (var i = 0; i < words.Count; i++)
         {
+            if (phraseStarts is not null && !phraseStarts.Contains(words[i].Word)) continue;
             for (var n = 2; n <= 5 && i + n <= words.Count; n++)
             {
                 var phrase = string.Join(' ', words.Skip(i).Take(n).Select(w => w.Word));

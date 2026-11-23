@@ -443,6 +443,14 @@ public sealed class KnowledgeStoreRouter(
         using (handle) await handle.Store.SetMetaAsync(projectId, key, value, cancellationToken);
     }
 
+    /// <summary>The storage slot and generation of the project's database ("slot:generation"): a moved project never matches an old value.</summary>
+    public async Task<string?> GetProjectKnowledgeVersionAsync(string projectId, CancellationToken cancellationToken)
+    {
+        var (handle, slot) = await OpenProjectAsync(projectId, cancellationToken);
+        using (handle)
+            return slot.ToString(CultureInfo.InvariantCulture) + ":" + (await handle.Store.GetGenerationAsync(cancellationToken)).ToString(CultureInfo.InvariantCulture);
+    }
+
     // ------------------------------------------------------------------ reads
 
     public async Task<IReadOnlyList<ChunkScore>> KeywordSearchAsync(KeywordSearchRequest request, CancellationToken cancellationToken)

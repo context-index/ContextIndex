@@ -439,6 +439,8 @@ With the limit at 30 % the process averaged 27 % (95th percentile 33 %). Idle (n
   The project page shows this recommendation and administrators get one notification when a SQLite project grows past
   `ContextIndex:Storage:LargeSqliteProjectChunks` (default 50,000) or `LargeSqliteProjectSizeMb` (default 1024).
 - The first semantic search after a start loads the embedding model and the project's vectors (a few seconds on such a
-  project); the search page appears at once and shows the search in progress. The vectors are dropped again after
+  project); the search page appears at once and shows the search in progress. The web host loads both in the background right
+  after it started, when the machine has enough free memory for them (`ContextIndex:Search:WarmUp`, default `Auto`; `Keyword`
+  keeps them out of memory until the first semantic search, see [CONFIGURATION.md](CONFIGURATION.md)). The vectors are dropped again after
   `ContextIndex:Storage:VectorCacheIdleMinutes` (default 15) without semantic searches, or after one minute under memory pressure.
 - Prefer the *Interval* or *Manual* indexing mode if builds write into the working tree without `.gitignore` rules.
