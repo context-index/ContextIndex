@@ -4764,4 +4764,7 @@
   <data name="TestFilePenaltyHint" xml:space="preserve"><value>Nennt eine Suche ein Symbol, das eine Quelldatei definiert, erhalten Treffer in Testdateien (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) einen um diesen Anteil tieferen Wert, damit die Definition zuerst erscheint. Suchen nach Tests sind nicht betroffen. 0 schaltet die Abwertung aus.</value></data>
   <data name="Svc_SettingsTestFilePenaltyRange" xml:space="preserve"><value>Die Abwertung von Testdateien muss zwischen 0 und 50 Prozent liegen.</value></data>
   <data name="GsGroupLogs" xml:space="preserve"><value>Protokolle</value></data>
+  <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Einmal erlauben</value></data>
+  <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Nur für diese Antwort. Die Unterhaltung bleibt, wie sie ist, und ich frage beim nächsten Mal wieder.</value></data>
+  <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Zugriff einmal erlaubt · Projekte ({0})</value></data>
 </root>
