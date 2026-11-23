@@ -35,9 +35,14 @@ public sealed class FirstRunSetupTests(FirstRunServerFixture fixture, Playwright
         await FillSetupAsync("admin", Password, Password + "x");
         await Expect(Page.GetByRole(AriaRole.Alert)).ToHaveTextAsync("The passwords do not match.");
 
-        // Success: signed in and on the dashboard.
+        // Without the setup token (shown only in the console and the log): refused, also on this machine.
+        await FillSetupAsync("admin", Password, Password, "AAAAA-BBBBB-CCCCC-DDDDD");
+        await Expect(Page.GetByRole(AriaRole.Alert)).ToHaveTextAsync("The setup token is invalid.");
+
+        // Success: signed in, recovery codes saved, e-mail skipped, on the dashboard.
         await FillSetupAsync("admin", Password, Password);
-        await Expect(Page).ToHaveURLAsync(new Regex("/$"));
+        var codes = await CompleteSetupAfterAdministratorAsync();
+        Assert.Equal(10, codes.Count);
         await WaitForInteractiveAsync();
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Overview", Level = 1 })).ToBeVisibleAsync();
 
@@ -66,8 +71,9 @@ public sealed class FirstRunSetupTests(FirstRunServerFixture fixture, Playwright
         await AssertHealthyAsync();
     }
 
-    private async Task FillSetupAsync(string user, string password, string confirmation)
+    private async Task FillSetupAsync(string user, string password, string confirmation, string? token = null)
     {
+        await Page.Locator("#setupToken").FillAsync(token ?? Server.IssueSetupToken());
         await Page.GetByLabel("User name").FillAsync(user);
         await Page.GetByLabel("Password", new() { Exact = true }).FillAsync(password);
         await Page.GetByLabel("Confirm password").FillAsync(confirmation);

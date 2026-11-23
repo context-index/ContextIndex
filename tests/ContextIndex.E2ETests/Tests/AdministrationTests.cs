@@ -113,8 +113,9 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await Expect(carol).ToContainTextAsync("Reader");
         await Expect(carol).ToContainTextAsync("Active");
 
-        // Without a grant the reader sees no projects.
+        // Without a grant the reader sees no projects. A new user saves the recovery codes first.
         await SwitchUserAsync("carol", "Carol-Password-1");
+        Assert.Equal(10, (await SaveRecoveryCodesAsync()).Count);
         await GotoAsync("/projects");
         await Expect(Page.GetByText("No projects yet.")).ToBeVisibleAsync();
 
@@ -404,6 +405,8 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await Page.GetByLabel("Password").FillAsync(password);
         await Page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
         await Page.WaitForURLAsync(url => !url.Contains("/account/login", StringComparison.Ordinal));
+        // New users and users whose password an administrator reset save their recovery codes first.
+        if (Page.Url.Contains("/account/recovery-codes", StringComparison.Ordinal)) await SaveRecoveryCodesAsync();
         await WaitForInteractiveAsync();
     }
 

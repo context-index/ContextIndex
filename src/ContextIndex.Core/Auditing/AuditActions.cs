@@ -32,6 +32,11 @@ public static partial class AuditActions
         new("login.external-rejected", "An external sign-in was rejected (issuer or claims not accepted)."),
         new("access.denied", "An administrative endpoint refused a caller without administrator permission."),
         new("setup.administrator-created", "The first administrator was created during setup."),
+        new("setup.completed", "The first-run setup was completed."),
+        new("setup.token-issued", "A one-time setup token was issued (web host start or contextindex setup-token --new); the token is never recorded."),
+        new("setup.token-issue-refused", "Issuing a new setup token was refused."),
+        new("setup.token-rejected", "A setup request with a missing, wrong or expired setup token was rejected."),
+        new("setup.email-skipped", "The e-mail step of the first-run setup was skipped."),
 
         // Users, roles, grants, API keys
         new("user.created", "A user was created (role)."),
@@ -44,6 +49,18 @@ public static partial class AuditActions
         new("user.provisioned-external", "A user was created on first external sign-in."),
         new("user.external-issuer-bound", "An existing user was bound to the external identity provider."),
         new("user.language-changed", "A user changed the language of the interface and of their notifications."),
+        new("user.email-changed", "A user's e-mail address was changed."),
+        new("user.password-reset-requested", "A password reset by e-mail was requested (the link is never recorded)."),
+        new("user.password-reset-by-email", "A password was reset with an e-mailed link."),
+        new("user.password-reset-link-failed", "A password reset link was refused (invalid, expired or already used)."),
+        new("user.recovery-code-used", "A password was reset with a recovery code (the code is never recorded)."),
+        new("user.recovery-code-failed", "A recovery code was refused."),
+        new("user.recovery-codes-generated", "Recovery codes were generated."),
+        new("user.recovery-codes-saved", "A user confirmed that the recovery codes are saved."),
+        new("user.recovery-codes-save-failed", "Confirming the saved recovery codes failed."),
+        new("user.recovery-codes-regenerated", "A user's recovery codes were regenerated (the old ones no longer work)."),
+        new("user.recovery-codes-regenerate-failed", "Regenerating recovery codes failed."),
+        new("user.recovery-codes-invalidated", "A user's recovery codes were invalidated."),
         new("permission.granted", "A project permission was granted or changed (old → new level)."),
         new("permission.revoked", "A project permission was revoked."),
         new("apikey.created", "An API key was created (projects, expiry); the secret is never recorded."),
@@ -193,6 +210,7 @@ public static partial class AuditActions
         new("notifications.secret-stored", "A notification secret (SMTP password, bot token) was stored; the value is never recorded."),
         new("notifications.secret-removed", "A notification secret was removed."),
         new("notifications.test-sent", "A test notification was sent (e-mail, Telegram, webhook or a user's own channel; failures with the reason)."),
+        new("notifications.email-tested", "The SMTP settings were tested with a message (setup or administration), with the outcome."),
         new("notifications.webhook-created", "A webhook was created (system or personal)."),
         new("notifications.webhook-updated", "A webhook was changed (old → new; the secret only as changed)."),
         new("notifications.webhook-deleted", "A webhook was deleted."),
@@ -220,6 +238,12 @@ public static partial class AuditActions
         new("usage-statistics.disabled", "Anonymous usage statistics were switched off."),
         new("usage-statistics.sent", "The usage statistics report was sent."),
         new("usage-statistics.deleted", "The local usage statistics data was deleted."),
+        new("usage-statistics.feature-usage-enabled", "Counting which features are used was switched on in the usage statistics."),
+        new("usage-statistics.feature-usage-disabled", "Counting which features are used was switched off in the usage statistics."),
+        new("usage-statistics.registered", "The installation registered with the usage statistics receiver."),
+        new("usage-statistics.registration-failed", "Registering with the usage statistics receiver failed."),
+        new("usage-statistics.send-failed", "Sending the usage statistics report failed."),
+        new("usage-statistics.pruned", "Usage statistics data older than its retention was deleted."),
     ];
 
     /// <summary>Actions renamed to the past tense: old name → current name (stored entries keep their old name; filters include it).</summary>
@@ -235,6 +259,7 @@ public static partial class AuditActions
         ["chat.model-placement-strategy"] = "chat.model-placement-strategy-changed",
         ["chat.model-placement-fallback"] = "chat.model-placement-fell-back",
         ["chat.model-device-pin-fallback"] = "chat.model-device-pin-fell-back",
+        ["user.recovery_code_used"] = "user.recovery-code-used",
     };
 
     private static readonly Dictionary<string, AuditActionInfo> ByName = Catalog.ToDictionary(a => a.Name, StringComparer.Ordinal);

@@ -34,6 +34,23 @@ public sealed class EmailChannelSettings
     public string? UserName { get; set; }
     public string? FromAddress { get; set; }
     public string FromName { get; set; } = "ContextIndex";
+    /// <summary>
+    /// "Forgot password?" on the sign-in page sends a reset link to local accounts with an e-mail address (on by default; offered only while
+    /// the channel is on and its last test message with the current settings succeeded).
+    /// </summary>
+    public bool AllowPasswordReset { get; set; } = true;
+}
+
+/// <summary>The last test message of the e-mail channel: when, the result and the settings it was sent with (as a fingerprint).</summary>
+public sealed record EmailTestRecord(DateTimeOffset At, bool Succeeded, string? Error, string Fingerprint)
+{
+    /// <summary>The settings that decide whether mail can be delivered (server, port, security, user, sender); not the password.</summary>
+    public static string FingerprintOf(EmailChannelSettings email) =>
+        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
+            string.Join('|', email.Host ?? "", email.Port.ToString(System.Globalization.CultureInfo.InvariantCulture), email.Security, email.UserName ?? "", email.FromAddress ?? ""))));
+
+    /// <summary>True when the test succeeded with exactly these settings.</summary>
+    public bool Proves(EmailChannelSettings email) => Succeeded && string.Equals(Fingerprint, FingerprintOf(email), StringComparison.Ordinal);
 }
 
 public sealed class TelegramChannelSettings
@@ -183,7 +200,7 @@ public sealed class NotificationSettings
         if (errors.Count > 0) throw new ValidationException(errors);
     }
 
-    internal static bool IsEmail(string value)
+    public static bool IsEmail(string value)
     {
         if (value.Length > 254 || value.Any(c => char.IsWhiteSpace(c) || char.IsControl(c))) return false;
         try
@@ -226,6 +243,7 @@ public sealed class NotificationSettingsStore(IServiceScopeFactory scopeFactory,
     public const string Key = "notifications";
     private const string SecretPrefix = "notifications.secret.";
     internal const string TelegramOffsetKey = "notifications.telegram.offset";
+    internal const string EmailTestKey = "notifications.email.last-test";
     private readonly SemaphoreSlim gate = new(1, 1);
     private NotificationSettings current = new();
     private DateTimeOffset loadedAt = DateTimeOffset.MinValue;
@@ -322,12 +340,55 @@ public sealed class NotificationSettingsStore(IServiceScopeFactory scopeFactory,
             row.UpdatedBy = actor;
         }
         await db.SaveChangesAsync(cancellationToken);
+        // A new SMTP password has not been tested yet.
+        if (name == NotificationSecrets.SmtpPassword) await RecordEmailTestAsync(null, false, null, cancellationToken);
         if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
             await audit.WriteAsync(new AuditEvent
             {
                 Actor = actor, ActorId = actorId, Action = value is null ? "notifications.secret-removed" : "notifications.secret-stored", Target = name,
                 Details = value is null ? "removed" : "stored (encrypted; the value is not logged)",
             }, cancellationToken);
+    }
+
+    /// <summary>The last test message of the e-mail channel (null: never tested, or the SMTP password changed since).</summary>
+    public async Task<EmailTestRecord?> GetEmailTestAsync(CancellationToken cancellationToken = default)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<INotificationsDb>();
+        var row = await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == EmailTestKey, cancellationToken);
+        if (row is null || string.IsNullOrWhiteSpace(row.Value)) return null;
+        try
+        {
+            return JsonSerializer.Deserialize<EmailTestRecord>(row.Value, NotificationJson.Options);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Records the result of a test message sent with <paramref name="email"/> (or with null forgets it).</summary>
+    public async Task RecordEmailTestAsync(EmailChannelSettings? email, bool succeeded, string? error, CancellationToken cancellationToken = default)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<INotificationsDb>();
+        var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == EmailTestKey, cancellationToken);
+        if (email is null)
+        {
+            if (row is null) return;
+            db.Settings.Remove(row);
+        }
+        else
+        {
+            var value = JsonSerializer.Serialize(new EmailTestRecord(DateTimeOffset.UtcNow, succeeded, error, EmailTestRecord.FingerprintOf(email)), NotificationJson.Options);
+            if (row is null) db.Settings.Add(new SettingEntry { Key = EmailTestKey, Value = value, UpdatedBy = "notifications" });
+            else
+            {
+                row.Value = value;
+                row.UpdatedAt = DateTimeOffset.UtcNow;
+            }
+        }
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     internal async Task<long> GetTelegramOffsetAsync(CancellationToken cancellationToken)

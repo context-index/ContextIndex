@@ -1,0 +1,106 @@
+@page "/account/setup/email"
+@layout AuthLayout
+@attribute [Authorize(Policy = Policies.Administrator)]
+@attribute [ExcludeFromInteractiveRouting]
+@using ContextIndex.Modules.Notifications
+@using ContextIndex.Web.Security
+@inject IStringLocalizer<SharedResource> L
+@inject NotificationSettingsStore SettingsStore
+@inject SetupEmailResults Results
+@* First-run setup, optional last step: the e-mail (SMTP) settings of Administration → Notifications with a test message. E-mail sends
+   notifications and enables "Forgot password?" on the sign-in page. Skipping is fine: it can be set up later at the same place. *@
+
+<PageTitle>@L["SetupEmailTitle"] · ContextIndex</PageTitle>
+
+<div class="ci-stack ci-stack-sm">
+    <span class="ci-mono ci-small ci-muted">@L["SetupStepEmail"]</span>
+    <h1>@L["SetupEmailTitle"]</h1>
+    <p class="ci-text-2">@L["SetupEmailIntro"]</p>
+</div>
+
+@if (Entry is { Succeeded: true })
+{
+    <Callout Tone="Tone.Success" Live="true" data-testid="setup-email-success">@L["SetupEmailSuccess", Entry.TestTo ?? ""]</Callout>
+    <Button Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Href="/" Icon="@Icons.ArrowRight" data-testid="setup-email-continue">@L["SetupEmailContinue"]</Button>
+}
+else
+{
+    @if (Entry is { Errors.Count: > 0 })
+    {
+        <Callout Tone="Tone.Error" Live="true" data-testid="setup-email-errors">@string.Join(" ", Entry.Errors.Select(e => L.Localize(e)))</Callout>
+    }
+    else if (Entry is { Succeeded: false })
+    {
+        <Callout Tone="Tone.Error" Live="true" data-testid="setup-email-failed">@L["SetupEmailFailed", Entry.Error ?? ""]</Callout>
+    }
+    <form method="post" action="/account/setup/email" class="ci-stack" data-testid="setup-email-form">
+        <AntiforgeryToken />
+        <div class="ci-field">
+            <label for="smtpHost" class="ci-label ci-label-required">@L["NtfSmtpHost"]</label>
+            <div class="ci-control"><input id="smtpHost" name="host" class="ci-input ci-input-mono" required maxlength="255" autocomplete="off" placeholder="smtp.example.com"
+                                            value="@(Entry?.Host ?? current.Host)" /></div>
+        </div>
+        <div class="ci-field">
+            <label for="smtpPort" class="ci-label ci-label-required">@L["NtfSmtpPort"]</label>
+            <div class="ci-control"><input id="smtpPort" name="port" type="number" min="1" max="65535" class="ci-input" required value="@(Entry?.Port ?? current.Port)" /></div>
+        </div>
+        <div class="ci-field">
+            <label for="smtpSecurity" class="ci-label">@L["NtfSmtpSecurity"]</label>
+            <div class="ci-control">
+                <select id="smtpSecurity" name="security" class="ci-input" aria-describedby="smtp-security-help">
+                    <option value="@SmtpSecurityModes.StartTls" selected="@(Security == SmtpSecurityModes.StartTls)">@L["NtfSmtpStartTls"]</option>
+                    <option value="@SmtpSecurityModes.Tls" selected="@(Security == SmtpSecurityModes.Tls)">@L["NtfSmtpTls"]</option>
+                    <option value="@SmtpSecurityModes.None" selected="@(Security == SmtpSecurityModes.None)">@L["NtfSmtpNone"]</option>
+                </select>
+            </div>
+            <div class="ci-help" id="smtp-security-help">@L["NtfSmtpSecurityHint"]</div>
+        </div>
+        <div class="ci-field">
+            <label for="smtpUser" class="ci-label">@L["NtfSmtpUser"]</label>
+            <div class="ci-control"><input id="smtpUser" name="smtpUser" class="ci-input" maxlength="256" autocomplete="off" value="@(Entry?.UserName ?? current.UserName)" /></div>
+        </div>
+        <div class="ci-field">
+            <label for="smtpPassword" class="ci-label">@L["NtfSmtpPassword"]</label>
+            @* The password is never sent back: after a test it has to be entered again (or is kept when left empty). *@
+            <div class="ci-control"><input id="smtpPassword" name="smtpPassword" type="password" class="ci-input" maxlength="512" autocomplete="new-password"
+                                            aria-describedby="smtp-password-help" /></div>
+            <div class="ci-help" id="smtp-password-help">@L["SetupEmailPasswordHint"]</div>
+        </div>
+        <div class="ci-field">
+            <label for="smtpFrom" class="ci-label ci-label-required">@L["NtfSmtpFrom"]</label>
+            <div class="ci-control"><input id="smtpFrom" name="fromAddress" type="email" class="ci-input" required maxlength="254" placeholder="contextindex@example.com"
+                                            value="@(Entry?.FromAddress ?? current.FromAddress)" /></div>
+        </div>
+        <div class="ci-field">
+            <label for="smtpFromName" class="ci-label">@L["NtfSmtpFromName"]</label>
+            <div class="ci-control"><input id="smtpFromName" name="fromName" class="ci-input" maxlength="100" value="@(Entry?.FromName ?? current.FromName)" /></div>
+        </div>
+        <div class="ci-field">
+            <label for="testTo" class="ci-label ci-label-required">@L["SetupEmailYourAddress"]</label>
+            <div class="ci-control"><input id="testTo" name="testTo" type="email" class="ci-input" required maxlength="254" autocomplete="email" value="@Entry?.TestTo"
+                                            aria-describedby="test-to-help" /></div>
+            <div class="ci-help" id="test-to-help">@L["SetupEmailYourAddressHint"]</div>
+        </div>
+        <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.Send" name="intent" value="test"
+                data-testid="setup-email-test">@L["SetupEmailTest"]</Button>
+    </form>
+    <form method="post" action="/account/setup/email">
+        <AntiforgeryToken />
+        <Button Type="submit" Variant="ButtonVariant.Ghost" FullWidth="true" name="intent" value="skip" data-testid="setup-email-skip">@L["SetupEmailSkip"]</Button>
+    </form>
+}
+<p class="ci-help" data-testid="setup-email-later">@L["SetupEmailLater"] <a href="/admin/notifications">@L["SetupEmailLaterLink"]</a></p>
+
+@code {
+    [SupplyParameterFromQuery(Name = "result")] private string? ResultId { get; set; }
+
+    private SetupEmailEntry? Entry { get; set; }
+    private EmailChannelSettings current = new();
+    private string Security => Entry?.Security ?? current.Security;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Entry = Results.Get(ResultId);
+        current = (await SettingsStore.GetAsync()).Email;
+    }
+}

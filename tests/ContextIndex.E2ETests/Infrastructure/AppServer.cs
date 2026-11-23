@@ -102,6 +102,9 @@ public sealed class AppServer : IAsyncDisposable
         if (await setup.IsSetupRequiredAsync()) await setup.CreateAdministratorAsync(AdminUser, "Administrator", AdminPassword, null);
     });
 
+    /// <summary>Issues a first-run setup token (what the console banner or <c>contextindex setup-token --new</c> shows) and returns it.</summary>
+    public string IssueSetupToken() => Services.GetRequiredService<ISetupTokenStore>().Issue().Value;
+
     /// <summary>Creates a local user with a role (no project permissions).</summary>
     public Task<string> CreateUserAsync(string userName, string password, string role) => WithScopeAsync(async sp =>
     {

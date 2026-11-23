@@ -15,10 +15,10 @@ public sealed class UpdateDownloadTests
     private const string Version = "1.2.0";
     private static string AssetName => UpdateDownloadService.ArchiveName(Version, "linux-x64");
     private static string AssetUrl => $"https://github.com/acme/contextindex/releases/download/v{Version}/{AssetName}";
-    private const string SumsUrl = "https://github.com/acme/contextindex/releases/download/v1.2.0/SHA256SUMS";
+    private const string SumsUrl = "https://github.com/acme/contextindex/releases/download/v1.2.0/SHA256SUMS.txt";
 
     private static ReleaseAsset Asset(long? size = null, string? digest = null) => new(AssetName, size ?? Archive.Length, AssetUrl, digest);
-    private static ReleaseAsset Sums => new("SHA256SUMS", 200, SumsUrl, null);
+    private static ReleaseAsset Sums => new(UpdateDownloadService.ChecksumsAssetName, 200, SumsUrl, null);
     private static ReleaseInfo Release(ReleaseAsset asset) => new("v" + Version, Version, "ContextIndex " + Version, false, null, null, "", [asset, Sums]);
 
     private static HttpResponseMessage Bytes(byte[] content) => new(HttpStatusCode.OK) { Content = new ByteArrayContent(content) };

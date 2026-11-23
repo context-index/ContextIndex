@@ -24,7 +24,7 @@
     else
     {
         <UsageStatisticsPanel Status="status" PreviewJson="@preview" Saving="saving" Sending="sending" Deleting="deleting" LoadingPreview="loadingPreview"
-                              EnabledChanged="SetEnabledAsync" SendNow="SendNowAsync" DeleteData="DeleteAsync" RefreshPreview="RefreshPreviewAsync" />
+                              EnabledChanged="SetEnabledAsync" FeatureUsageChanged="SetFeatureUsageAsync" SendNow="SendNowAsync" DeleteData="DeleteAsync" RefreshPreview="RefreshPreviewAsync" />
     }
 </div>
 
@@ -70,9 +70,22 @@
         await TryAsync(async () =>
         {
             var scope = await RequireAdministratorAsync();
-            status = await Usage.SetEnabledAsync(enabled, scope.DisplayName, scope.UserId, Aborted);
+            status = await Usage.SetEnabledAsync(enabled, scope.DisplayName, scope.UserId, UsageAuditChannels.Ui, Aborted);
         }, enabled ? L["UsageStatsTurnedOn"] : L["UsageStatsTurnedOff"]);
         saving = false;
+        await RefreshPreviewAsync();
+    }
+
+    private async Task SetFeatureUsageAsync(bool include)
+    {
+        saving = true;
+        await TryAsync(async () =>
+        {
+            var scope = await RequireAdministratorAsync();
+            status = await Usage.SetFeatureUsageAsync(include, scope.DisplayName, scope.UserId, UsageAuditChannels.Ui, Aborted);
+        }, include ? L["UsageStatsFeatureUsageOn"] : L["UsageStatsFeatureUsageOffDone"]);
+        saving = false;
+        await RefreshPreviewAsync();
     }
 
     private async Task SendNowAsync()
@@ -81,7 +94,7 @@
         await TryAsync(async () =>
         {
             var scope = await RequireAdministratorAsync();
-            status = await Usage.SendAsync(manual: true, scope.DisplayName, scope.UserId, Aborted);
+            status = await Usage.SendAsync(manual: true, scope.DisplayName, scope.UserId, UsageAuditChannels.Ui, Aborted);
             announcement = L["UsageStatsSendDone"];
         });
         sending = false;
@@ -95,7 +108,7 @@
         await TryAsync(async () =>
         {
             var scope = await RequireAdministratorAsync();
-            await Usage.DeleteLocalDataAsync(scope.DisplayName, scope.UserId, Aborted);
+            await Usage.DeleteLocalDataAsync(scope.DisplayName, scope.UserId, UsageAuditChannels.Ui, Aborted);
             status = await Usage.GetStatusAsync(Aborted);
         }, L["UsageStatsDeleted"]);
         deleting = false;

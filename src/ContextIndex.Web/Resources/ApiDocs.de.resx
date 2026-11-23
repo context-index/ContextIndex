@@ -769,6 +769,9 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>Nutzungsstatistik ein- oder ausschalten (protokolliert). Aus beendet Erfassung und Versand sofort.</value></data>
   <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Die ausstehenden Stundenwerte jetzt senden (protokolliert). 409 mit dem Code usage-statistics-disabled oder usage-statistics-no-endpoint.</value></data>
   <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Die lokale Nutzungsstatistik löschen (gesendete und nicht gesendete Stundenwerte) und eine neue Kette beginnen (protokolliert).</value></data>
+  <data name="Basic_statistics_only_62ec686c" xml:space="preserve"><value>Nur Basisstatistik</value></data>
+  <data name="Include_feature_usage_7612a4c2" xml:space="preserve"><value>Funktionsnutzung einbeziehen</value></data>
+  <data name="Include_feature_usage_in_c7ce3c1f" xml:space="preserve"><value>Funktionsnutzung in die Berichte einbeziehen oder nicht (protokolliert; standardmässig ein). Aus verwirft die Zählungen der Funktionsnutzung sofort; die Basisstatistik läuft weiter.</value></data>
   <data name="Disabled_75081b59" xml:space="preserve"><value>Deaktiviert</value></data>
   <data name="One_project_configuration_folder_00a0a3f2" xml:space="preserve"><value>Eine Projektkonfiguration (Ordnerpfade nur, wenn der Aufrufer das Projekt verwalten darf); die Location eines erstellten Projekts.</value></data>
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>Der Location-Header verweist auf GET /api/v1/monitoring/indexing/runs/{runId}: Status, Zeiten und Live-Fortschritt des Laufs.</value></data>

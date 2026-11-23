@@ -52,6 +52,8 @@ public static class ServiceMessages
     public const string UserLastAdministrator = "At least one administrator is required.";
     public const string PasswordChangeSignIn = "Sign in to change your password.";
     public const string PasswordChangeThrottled = "Too many wrong current passwords. Try again in 15 minutes.";
+    public const string WrongCurrentPassword = "The current password is not correct.";
+    public const string RecoveryCodesLocalOnly = "Recovery codes are only available for local accounts; accounts of an identity provider reset their password there.";
     public const string PermissionUseRevoke = "Use revoke to remove access.";
     public const string PermissionPrincipalRequired = "A principal is required.";
     public const string PermissionUnknownUser = "Unknown user.";

@@ -189,7 +189,9 @@ public sealed class UsageStatisticsServiceTests
         }
         using var json = JsonDocument.Parse(preview);
         var root = json.RootElement;
-        Assert.Equal(1, root.GetProperty("schema").GetInt32());
+        // Feature usage is included by default: schema 2 with the feature section.
+        Assert.Equal(2, root.GetProperty("schema").GetInt32());
+        Assert.Equal(JsonValueKind.Object, root.GetProperty("features").ValueKind);
         Assert.Equal(JsonValueKind.Null, root.GetProperty("batchId").ValueKind);
         Assert.Equal(1, root.GetProperty("state").GetProperty("projects").GetInt32());
         Assert.Equal(1, root.GetProperty("state").GetProperty("projectsByDatabase").GetProperty("shared").GetInt32());
