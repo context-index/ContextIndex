@@ -63,9 +63,10 @@
   <data name="Administration_4b42c669" xml:space="preserve"><value>Διαχείριση</value></data>
   <data name="Administrators_list_the_keys_dc2b8cda" xml:space="preserve"><value>Διαχειριστές: εμφάνιση των κλειδιών όλων των χρηστών αντί μόνο των δικών σας.</value></data>
   <data name="All_diagnostics_cb9bb979" xml:space="preserve"><value>Όλα τα διαγνωστικά.</value></data>
-  <data name="Allow_allow_true_projectIds_28dfc3a4" xml:space="preserve"><value>Έγκριση (allow=true· projectIds: ορισμένα από τα έργα της λίστας, null ή κενό = όλα τα αναγνώσιμα έργα) ή απόρριψη ενός ανοιχτού αιτήματος πρόσβασης ('consent-required'). Η έγκριση ελέγχει ξανά τα δικαιώματα και αλλάζει τη συνομιλία σε 'Τα έργα μου' με αυτό το εύρος· στη συνέχεια απαντήστε ξανά στην ερώτηση με consentMessageId στο POST .../messages.</value></data>
+  <data name="Allow_allow_true_projectIds_7762a61f" xml:space="preserve"><value>Έγκριση (allow=true· projectIds: ορισμένα από τα έργα της λίστας, null ή κενό = όλα τα αναγνώσιμα έργα· once=true: μόνο για αυτή την απάντηση, χωρίς απομνημόνευση) ή απόρριψη ενός ανοιχτού αιτήματος πρόσβασης ('consent-required'). Η έγκριση ελέγχει ξανά τα δικαιώματα και αλλάζει τη συνομιλία σε 'Τα έργα μου' με αυτό το εύρος (η έγκριση μία φορά αφήνει αμετάβλητο το εύρος της συνομιλίας)· στη συνέχεια απαντήστε ξανά στην ερώτηση με consentMessageId στο POST .../messages.</value></data>
   <data name="Allow_non_loopback_endpoints_ebe3450e" xml:space="preserve"><value>Επιτρέπει τελικά σημεία εκτός loopback. Απενεργοποιημένο από προεπιλογή, ώστε το κείμενο των πηγών να μην εγκαταλείπει ποτέ ακούσια το μηχάνημα.</value></data>
   <data name="Allow_or_refuse_the_d4bbafd4" xml:space="preserve"><value>Επιτρέπει ή απαγορεύει την εγκατάσταση μη υπογεγραμμένων πακέτων και πακέτων μη αξιόπιστων εκδοτών.</value></data>
+  <data name="Allow_once_this_answer_883e0b5e" xml:space="preserve"><value>Έγκριση μία φορά (μόνο αυτή η απάντηση)</value></data>
   <data name="Allow_searching_two_projects_248a5efc" xml:space="preserve"><value>Να επιτρέπεται η αναζήτηση σε δύο έργα</value></data>
   <data name="Allow_web_search_154dbd40" xml:space="preserve"><value>Να επιτρέπεται η αναζήτηση στον ιστό</value></data>
   <data name="Allowed_values_0c0c9a7b" xml:space="preserve"><value>Επιτρεπτές τιμές:</value></data>

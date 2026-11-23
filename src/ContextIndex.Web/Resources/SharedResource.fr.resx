@@ -4790,4 +4790,11 @@
   <data name="Svc_WatchLimitReached" xml:space="preserve"><value>Le dossier '{0}' ne peut pas être surveillé : la limite de surveillances de fichiers du système d'exploitation est atteinte (Linux : augmentez fs.inotify.max_user_watches et fs.inotify.max_user_instances). En attendant, les modifications sont indexées par des exécutions manuelles.</value></data>
   <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>Le dossier '{0}' ne peut pas être surveillé : {1}</value></data>
   <data name="Svc_WatchStopped" xml:space="preserve"><value>La surveillance des modifications du dossier '{0}' s'est arrêtée : {1}</value></data>
+  <data name="TestFilePenalty" xml:space="preserve"><value>Pénalité des fichiers de test</value></data>
+  <data name="TestFilePenaltyHint" xml:space="preserve"><value>Lorsqu'une recherche nomme un symbole défini dans un fichier source, les résultats dans les fichiers de test (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) reçoivent un score réduit d'autant, afin que la définition apparaisse en premier. Les recherches portant sur les tests ne sont pas concernées. 0 la désactive.</value></data>
+  <data name="Svc_SettingsTestFilePenaltyRange" xml:space="preserve"><value>La pénalité des fichiers de test doit être comprise entre 0 et 50 pour cent.</value></data>
+  <data name="GsGroupLogs" xml:space="preserve"><value>Journaux</value></data>
+  <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Autoriser une fois</value></data>
+  <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Pour cette réponse uniquement. La conversation reste telle quelle et je vous redemanderai la prochaine fois.</value></data>
+  <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Accès autorisé une fois · Projets ({0})</value></data>
 </root>

@@ -4,12 +4,14 @@ using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Models;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Knowledge;
 using ContextIndex.Modules.Knowledge.Graph;
 using ContextIndex.Modules.Knowledge.Search;
+using ContextIndex.Modules.Monitoring.Diagnostics;
 using ContextIndex.Modules.Projects;
 using ContextIndex.Web.Components.Shared;
 using ContextIndex.Web.Components.UI;
@@ -23,9 +25,12 @@ namespace ContextIndex.Web.QuickSearch;
 /// The database-backed groups of the global search in the top bar. Every group uses the same services and permission rules as
 /// the page it links to: projects the caller can read (<see cref="AccessScope.CanRead"/>), the federated keyword search and the
 /// entity lookup over those projects (<see cref="SearchService"/>, <see cref="GraphService"/>), the caller's own conversations
-/// (<see cref="ChatService.SearchAsync"/>), the caller's own API keys (administrators: all keys; names only), and for administrators
-/// only: models, plugins, users, OAuth clients and recent audit entries. Groups the caller may not see are skipped, so their
-/// existence is not revealed. Results are capped per group; nothing is loaded in full.
+/// (<see cref="ChatService.SearchAsync"/>), the caller's own API keys (administrators: all keys; names only), the indexing log entries of
+/// the readable projects (<see cref="IndexingLogService.SearchAsync"/>, server paths redacted unless the caller manages the project), the
+/// models (administrators: every installed chat and embedding model; other signed-in users: only the chat models they may choose in the
+/// chat), and for administrators only: approved plugins that are in effect, users, OAuth clients and recent audit entries. Every rule is
+/// checked here on the server, not only in the UI. Groups the caller may not see are skipped, so their existence is not revealed. Results
+/// are capped per group; nothing is loaded in full.
 /// </summary>
 /// <remarks>
 /// One call runs its groups one after the other in the caller's DI scope (one DbContext); the UI runs the fast groups and each
@@ -101,6 +106,8 @@ public sealed class QuickSearchService(IServiceProvider services, IStringLocaliz
     {
         _ when QuickSearchGroups.AdministratorOnly.Contains(group) => scope.IsAdministrator && scope.ApiKeyId is null,
         QuickSearchGroups.Conversations or QuickSearchGroups.ApiKeys => !string.IsNullOrEmpty(scope.UserId) && scope.ApiKeyId is null,
+        // Administrators: every model; other signed-in users: the chat models they may use (filtered in UsableChatModelsAsync).
+        QuickSearchGroups.Models => scope.ApiKeyId is null && (scope.IsAdministrator || !string.IsNullOrEmpty(scope.UserId)),
         _ => scope.IsAuthenticated,
     };
 
@@ -112,7 +119,8 @@ public sealed class QuickSearchService(IServiceProvider services, IStringLocaliz
         QuickSearchGroups.Code => CodeAsync(scope, query, limit, cancellationToken),
         QuickSearchGroups.Entities => EntitiesAsync(scope, query, limit, cancellationToken),
         QuickSearchGroups.Conversations => ConversationsAsync(scope, query, limit, cancellationToken),
-        QuickSearchGroups.Models => ModelsAsync(query, limit),
+        QuickSearchGroups.Logs => LogsAsync(scope, query, limit, cancellationToken),
+        QuickSearchGroups.Models => scope.IsAdministrator ? ModelsAsync(query, limit) : UsableChatModelsAsync(scope, query, limit, cancellationToken),
         QuickSearchGroups.Plugins => PluginsAsync(query, limit, cancellationToken),
         QuickSearchGroups.Users => UsersAsync(query, limit, cancellationToken),
         QuickSearchGroups.ApiKeys => ApiKeysAsync(scope, query, limit, cancellationToken),
@@ -294,6 +302,65 @@ public sealed class QuickSearchService(IServiceProvider services, IStringLocaliz
         return (items, rows.Count > limit);
     }
 
+    /// <summary>
+    /// Indexing log entries of the readable projects (the same rule as the run pages); each opens its run's log, filtered to its file.
+    /// </summary>
+    private async Task<(IReadOnlyList<QuickSearchItem>?, bool)> LogsAsync(AccessScope scope, string query, int limit, CancellationToken cancellationToken)
+    {
+        if (services.GetService<IndexingLogService>() is not { } logs) return (null, false);
+        var (hits, hasMore) = await logs.SearchAsync(scope, query, limit, cancellationToken);
+        IReadOnlyDictionary<string, string> names = hits.Count == 0 ? new Dictionary<string, string>()
+            : await services.GetRequiredService<ProjectScopeService>().GetNamesAsync(hits.Select(h => h.ProjectId).Distinct().ToList(), cancellationToken);
+        var items = hits.Select(h => new QuickSearchItem
+        {
+            Id = h.DiagnosticId is { } id ? "log:" + id.ToString(CultureInfo.InvariantCulture) : "log-run:" + h.RunId.ToString("N"), Group = QuickSearchGroups.Logs,
+            Title = Ui.Truncate(h.Message.ReplaceLineEndings(" "), 160),
+            Subtitle = (names.GetValueOrDefault(h.ProjectId) ?? h.ProjectId) + " · " + Ui.Date(h.Timestamp),
+            Detail = h.Path is null ? null : h.Line is { } line ? h.Path + ":" + line.ToString(CultureInfo.InvariantCulture) : h.Path,
+            Badge = L("LogLevel_" + h.Level), Icon = h.Level is LogLevels.Error or LogLevels.Warning ? Icons.Warning : Icons.Info,
+            Href = $"/indexing/runs/{h.RunId:D}" + (h.Path is null ? "" : "?file=" + Uri.EscapeDataString(h.Path)),
+            Score = 1,
+        }).ToList();
+        return (items, hasMore);
+    }
+
+    /// <summary>
+    /// The chat models a signed-in user who is not an administrator may choose in the chat: the default model, the activated models and the
+    /// models of projects the user can read, only while the chat is allowed and enabled, and only models that are installed (local) or
+    /// whose endpoint is enabled. Display names only: no file names, sizes or repositories (those are for administrators).
+    /// </summary>
+    private async Task<(IReadOnlyList<QuickSearchItem>?, bool)> UsableChatModelsAsync(AccessScope scope, string query, int limit,
+        CancellationToken cancellationToken)
+    {
+        if (services.GetService<ChatOptions>() is not { Allowed: true } || services.GetService<IChatSettingsStore>() is not { } store) return ([], false);
+        var settings = await store.GetAsync(cancellationToken);
+        if (!settings.Enabled) return ([], false);
+        var installed = services.GetService<IChatModelStore>();
+        var refs = new List<string>();
+        if (!string.IsNullOrWhiteSpace(settings.DefaultModel)) refs.Add(settings.DefaultModel);
+        refs.AddRange(settings.ActiveModels);
+        refs.AddRange(settings.ProjectModels.Where(p => scope.CanRead(p.Key)).Select(p => p.Value));
+        var candidates = new List<QuickSearchItem>();
+        foreach (var value in refs.Distinct(StringComparer.Ordinal))
+        {
+            if (!ChatModelRef.TryParse(value, out var model)) continue;
+            var name = model.Provider switch
+            {
+                "local" => installed?.Find(model.Name)?.DisplayName,
+                "ollama" => settings.Ollama.Enabled ? model.Name : null,
+                "openai" => settings.OpenAiCompatible.Enabled ? model.Name : null,
+                _ => null,
+            };
+            if (name is null) continue;
+            candidates.Add(new QuickSearchItem
+            {
+                Id = "chat-model:" + value, Group = QuickSearchGroups.Models, Title = name, Subtitle = L("GsChatModel"), Icon = Icons.Sparkle, Href = "/chat",
+                Score = QuickMatch.Score(query, [name, model.Name]),
+            });
+        }
+        return Top(candidates, limit);
+    }
+
     // ---------------------------------------------------------------- administrators
 
     private Task<(IReadOnlyList<QuickSearchItem>?, bool)> ModelsAsync(string query, int limit)
@@ -329,17 +396,29 @@ public sealed class QuickSearchService(IServiceProvider services, IStringLocaliz
 
     private async Task<(IReadOnlyList<QuickSearchItem>?, bool)> PluginsAsync(string query, int limit, CancellationToken cancellationToken)
     {
-        if (services.GetService<ContextIndexDbContext>() is not { } db) return (null, false);
-        // Approved plugin packages (the database); the plugin page also lists discovered packages that are not approved yet.
-        var approvals = await db.PluginApprovals.AsNoTracking().Where(a => a.RevokedAt == null).OrderBy(a => a.PluginId)
-            .Select(a => new { a.PluginId, a.DisplayName, a.Version }).Take(500).ToListAsync(cancellationToken);
-        return Top(approvals.DistinctBy(a => (a.PluginId, a.Version)).Select(a => new QuickSearchItem
+        if (services.GetService<ContextIndexDbContext>() is not { } db || services.GetService<PluginRuntime>() is not { } runtime) return (null, false);
+        // Only plugins that are approved and trusted: the plugin page also lists discovered packages that are not approved, changed since
+        // their approval, failed to load or were revoked; the search does not offer those.
+        var approved = await db.PluginApprovals.AsNoTracking().Where(a => a.RevokedAt == null).Select(a => a.Sha256).Take(5000).ToListAsync(cancellationToken);
+        var plugins = TrustedPlugins(runtime.Describe(), approved.ToHashSet(StringComparer.Ordinal), runtime.ConfigurationApprovals);
+        return Top(plugins.Select(p => new QuickSearchItem
         {
-            Id = $"plugin:{a.PluginId}:{a.Version}", Group = QuickSearchGroups.Plugins, Title = a.DisplayName ?? a.PluginId, Detail = a.PluginId,
-            Subtitle = a.Version is null ? null : L("GsVersion", a.Version), Icon = Icons.Plug, Href = "/admin/plugins",
-            Score = QuickMatch.Score(query, [a.DisplayName, a.PluginId]),
+            Id = $"plugin:{p.PluginId}:{p.Version}", Group = QuickSearchGroups.Plugins, Title = p.DisplayName ?? p.PluginId!, Detail = p.PluginId,
+            Subtitle = p.Version is null ? null : L("GsVersion", p.Version), Icon = Icons.Plug, Href = "/admin/plugins",
+            Score = QuickMatch.Score(query, [p.DisplayName, p.PluginId]),
         }), limit);
     }
+
+    /// <summary>
+    /// Plugins the search may offer: loaded from a package that is approved (an active database approval or the configuration) and unchanged
+    /// since then - the runtime loads nothing else - and in effect (active, or approved and waiting for a restart). Revoked, failed, unloaded
+    /// and unapproved packages are left out. One entry per plugin id and version.
+    /// </summary>
+    internal static IReadOnlyList<PluginRuntimeInfo> TrustedPlugins(IEnumerable<PluginRuntimeInfo> runtime, IReadOnlySet<string> databaseApprovals,
+        IReadOnlySet<string> configurationApprovals) =>
+        runtime.Where(p => p.State is PluginRuntimeState.Active or PluginRuntimeState.PendingRestart && !p.RevokedPendingRestart && !p.UnloadPending
+                           && !string.IsNullOrEmpty(p.PluginId) && (databaseApprovals.Contains(p.Sha256) || configurationApprovals.Contains(p.Sha256)))
+            .DistinctBy(p => (p.PluginId, p.Version)).OrderBy(p => p.PluginId, StringComparer.Ordinal).ToList();
 
     private async Task<(IReadOnlyList<QuickSearchItem>?, bool)> UsersAsync(string query, int limit, CancellationToken cancellationToken)
     {

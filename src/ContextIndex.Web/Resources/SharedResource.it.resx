@@ -4790,4 +4790,11 @@
   <data name="Svc_WatchLimitReached" xml:space="preserve"><value>La cartella '{0}' non può essere monitorata: è stato raggiunto il limite di monitoraggi di file del sistema operativo (Linux: aumentare fs.inotify.max_user_watches e fs.inotify.max_user_instances). Finché non viene monitorata, le modifiche vengono indicizzate con esecuzioni manuali.</value></data>
   <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>La cartella '{0}' non può essere monitorata: {1}</value></data>
   <data name="Svc_WatchStopped" xml:space="preserve"><value>Il monitoraggio delle modifiche della cartella '{0}' si è interrotto: {1}</value></data>
+  <data name="TestFilePenalty" xml:space="preserve"><value>Penalità dei file di test</value></data>
+  <data name="TestFilePenaltyHint" xml:space="preserve"><value>Quando una ricerca nomina un simbolo definito in un file sorgente, i risultati nei file di test (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) ottengono un punteggio ridotto di questa percentuale, così la definizione compare per prima. Le ricerche sui test non sono interessate. 0 la disattiva.</value></data>
+  <data name="Svc_SettingsTestFilePenaltyRange" xml:space="preserve"><value>La penalità dei file di test deve essere compresa tra 0 e 50 percento.</value></data>
+  <data name="GsGroupLogs" xml:space="preserve"><value>Log</value></data>
+  <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Consenti una volta</value></data>
+  <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Solo per questa risposta. La conversazione resta com'è e te lo chiederò di nuovo la prossima volta.</value></data>
+  <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Accesso consentito una volta · Progetti ({0})</value></data>
 </root>

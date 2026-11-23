@@ -4790,4 +4790,11 @@
   <data name="Svc_WatchLimitReached" xml:space="preserve"><value>لا يمكن مراقبة التغييرات في المجلد '{0}': بلغ نظام التشغيل الحد الأقصى لمراقبة الملفات (Linux: ارفع fs.inotify.max_user_watches وfs.inotify.max_user_instances). إلى أن تعمل المراقبة، تُفهرس التغييرات بالتشغيل اليدوي.</value></data>
   <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>لا يمكن مراقبة التغييرات في المجلد '{0}': {1}</value></data>
   <data name="Svc_WatchStopped" xml:space="preserve"><value>توقفت مراقبة التغييرات في المجلد '{0}': {1}</value></data>
+  <data name="TestFilePenalty" xml:space="preserve"><value>خفض ترتيب ملفات الاختبار</value></data>
+  <data name="TestFilePenaltyHint" xml:space="preserve"><value>عندما يذكر البحث رمزًا معرَّفًا في ملف مصدري، تنخفض درجة النتائج في ملفات الاختبار (tests/ و*Tests.cs و*_test.go وtest_*.py و*.spec.ts …) بهذه النسبة، فيظهر التعريف أولًا. لا يتأثر البحث عن الاختبارات. القيمة 0 توقف ذلك.</value></data>
+  <data name="Svc_SettingsTestFilePenaltyRange" xml:space="preserve"><value>يجب أن تكون نسبة خفض ترتيب ملفات الاختبار بين 0 و50 بالمئة.</value></data>
+  <data name="GsGroupLogs" xml:space="preserve"><value>السجلات</value></data>
+  <data name="ChatConsentAllowOnce" xml:space="preserve"><value>السماح مرة واحدة</value></data>
+  <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>لهذه الإجابة فقط. تبقى المحادثة كما هي، وسأسأل مجددًا في المرة القادمة.</value></data>
+  <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>تم السماح بالوصول مرة واحدة · المشاريع ({0})</value></data>
 </root>

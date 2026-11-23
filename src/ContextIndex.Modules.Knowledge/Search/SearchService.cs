@@ -31,6 +31,8 @@ public sealed class SearchService(
 {
     private const int RrfK = 60;
     private const int MaxOffset = 1000;
+    /// <summary>Leading documents the test-file prior classifies (a mild prior only reorders neighbours; the tail is not read).</summary>
+    private const int TestPriorCandidates = 200;
 
     public async Task<SearchResponse> SearchAsync(AccessScope scope, SearchRequest request, CancellationToken cancellationToken)
     {
@@ -102,6 +104,10 @@ public sealed class SearchService(
 
             var fused = Fuse(keyword, semanticLists);
             if (related.Count > 0) BoostDefiningDocuments(fused, related);
+            // Documents the test-file prior has read already (reused for the page below).
+            var known = settings.SearchTestFilePenaltyPercent > 0 && fused.Count > 1
+                ? await ApplyTestFilePriorAsync(fused, query, projects, related, request.IncludeRelatedEntities, settings.SearchTestFilePenaltyPercent, cancellationToken)
+                : null;
 
             var ordered = fused.Values.OrderByDescending(f => f.Score).ThenBy(f => f.DocumentId).ThenBy(f => f.ChunkId).ToList();
             List<FusedHit> grouped;
@@ -128,8 +134,10 @@ public sealed class SearchService(
             var pageItems = grouped.Skip((page - 1) * pageSize).Take(pageSize).ToList();
             var duplicateChunks = pageItems.SelectMany(p => duplicates.GetValueOrDefault(p.ChunkId) ?? []).ToList();
             var chunks = (await reader.GetChunksAsync(pageItems.Select(p => p.ChunkId).Concat(duplicateChunks).ToList(), cancellationToken)).ToDictionary(c => c.Id);
-            var documents = (await reader.GetDocumentsAsync(pageItems.Select(p => p.DocumentId).Concat(chunks.Values.Select(c => c.DocumentId)).Distinct().ToList(),
-                    cancellationToken))
+            var documentIds = pageItems.Select(p => p.DocumentId).Concat(chunks.Values.Select(c => c.DocumentId)).Distinct().ToList();
+            var missing = known is null ? documentIds : documentIds.Where(id => !known.ContainsKey(id)).ToList();
+            var documents = (missing.Count > 0 ? await reader.GetDocumentsAsync(missing, cancellationToken) : Array.Empty<DocumentRecord>())
+                .Concat(known is null ? Enumerable.Empty<DocumentRecord>() : documentIds.Where(known.ContainsKey).Select(id => known[id]))
                 // Defense in depth: nothing outside the authorized projects leaves the search, whatever a database returned.
                 .Where(d => authorized.Contains(d.ProjectId)).ToDictionary(d => d.Id);
             var names = await projectScope.GetNamesAsync(projects, cancellationToken);
@@ -256,6 +264,65 @@ public sealed class SearchService(
         foreach (var hit in fused.Values)
         {
             if (defining.Contains(hit.DocumentId)) hit.Score += 0.5 / (RrfK + 1);
+        }
+    }
+
+    /// <summary>
+    /// The test-file prior: when the query names a symbol (an identifier-like term, see <see cref="TestFiles.SymbolTerms"/>) that a source
+    /// document among the leading candidates defines, the hits of test documents (<see cref="TestFiles.IsTestPath"/>) lose
+    /// <paramref name="penaltyPercent"/> percent of their score, so the definition ranks above the tests that use it. Mild by design: a test
+    /// file that matches much better still comes first. Nothing changes when the query is about tests, when no candidate is a test file or
+    /// when no non-test candidate defines the symbol. A source document defines the symbol when its file name is the symbol
+    /// ("OrderService" → OrderService.cs, order_service.go) or when the index has an entity of that name in it.
+    /// </summary>
+    /// <returns>The candidate documents read for the decision (null when none were read).</returns>
+    private async Task<Dictionary<long, DocumentRecord>?> ApplyTestFilePriorAsync(Dictionary<long, FusedHit> fused, string query, IReadOnlyList<string> projects,
+        IReadOnlyList<RelatedEntitySummary> related, bool relatedSearched, int penaltyPercent, CancellationToken cancellationToken)
+    {
+        if (TestFiles.IsAboutTests(query)) return null;
+        var symbols = TestFiles.SymbolTerms(query);
+        if (symbols.Count == 0) return null;
+        var candidates = fused.Values.OrderByDescending(f => f.Score).ThenBy(f => f.DocumentId).ThenBy(f => f.ChunkId)
+            .Select(f => f.DocumentId).Distinct().Take(TestPriorCandidates).ToList();
+        var documents = (await reader.GetDocumentsAsync(candidates, cancellationToken)).ToDictionary(d => d.Id);
+        var tests = documents.Values.Where(d => TestFiles.IsTestPath(d.Path)).Select(d => d.Id).ToHashSet();
+        if (tests.Count == 0) return documents;
+        var sources = documents.Values.Where(d => !tests.Contains(d.Id)).ToList();
+        if (sources.Count == 0) return documents;
+
+        var names = symbols.Select(TestFiles.Normalize).ToHashSet(StringComparer.Ordinal);
+        var defined = sources.Any(d => !TestFiles.IsProseKind(d.Kind) && names.Contains(TestFiles.NormalizedStem(d.Path)))
+                      || related.Any(r => documents.ContainsKey(r.DocumentId) && !tests.Contains(r.DocumentId));
+        if (!defined && !relatedSearched) defined = await DefinedInAsync(symbols, projects, sources.Select(d => d.Id).ToHashSet(), cancellationToken);
+        if (!defined) return documents;
+
+        var factor = 1 - Math.Clamp(penaltyPercent, 0, 50) / 100.0;
+        foreach (var hit in fused.Values)
+        {
+            if (tests.Contains(hit.DocumentId)) hit.Score *= factor;
+        }
+        return documents;
+    }
+
+    /// <summary>Whether one of <paramref name="documents"/> defines an entity named like a symbol term (exact name, any project in scope).</summary>
+    private async Task<bool> DefinedInAsync(IReadOnlyList<string> symbols, IReadOnlyList<string> projects, HashSet<long> documents,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            foreach (var symbol in symbols)
+            {
+                var entities = await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, ExactName = symbol, Limit = 20 }, cancellationToken);
+                if (entities.Any(e => documents.Contains(e.DocumentId) && e.Kind is not (EntityKinds.Document or EntityKinds.Section or EntityKinds.DiagramNode)))
+                    return true;
+            }
+            return false;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            // A ranking hint only: an unavailable project database must not fail the search.
+            logger.LogDebug(ex, "Test-file prior skipped: entities could not be read");
+            return false;
         }
     }
 
