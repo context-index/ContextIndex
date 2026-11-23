@@ -101,7 +101,8 @@ Every channel has a **Send test** button: administrators test e-mail (to themsel
 
 ### E-mail (SMTP)
 
-ContextIndex sends multipart messages (HTML and plain text, `Auto-Submitted: auto-generated`) with [MailKit](https://github.com/jstedfast/MailKit).
+ContextIndex sends multipart messages (HTML and plain text, `Auto-Submitted: auto-generated`) with [MailKit](https://github.com/jstedfast/MailKit),
+all in one [e-mail layout](#e-mail-layout).
 
 | Setting | Example |
 |---|---|
@@ -119,6 +120,30 @@ Examples:
 
 Recipients are the e-mail addresses of the user profiles (set by an administrator under Users & access, or from the external identity
 provider). Certificates are validated by the operating system's trust store.
+
+**Test message.** *Send test e-mail* sends a test message with the saved settings and records the result (audited as
+`notifications.email-tested`). The optional e-mail step of the first-run setup uses the same settings and test. **Password reset by
+e-mail** (on by default) lets "Forgot password?" on the sign-in page send reset links - only while the last test message with the current
+server, port, security, user and sender succeeded (a new SMTP password counts as untested). Reset e-mails are sent directly, not through
+the outbox, so their links never appear in the delivery log ([SECURITY.md](SECURITY.md#forgotten-passwords)).
+
+#### E-mail layout
+
+Every e-mail - notifications of all types, the test message and the password reset - uses one layout with a plain-text alternative
+(`multipart/alternative`; the HTML part is `multipart/related` with the logo):
+
+- **Mail clients**: table layout with inline styles (Outlook, Gmail, Apple Mail), 600 px wide at most and the full width on phones,
+  `color-scheme`/`supported-color-schemes` and a dark colour scheme for clients that support `prefers-color-scheme`, right-to-left and
+  right-aligned for Arabic.
+- **Offline and private**: the ContextIndex logo is an inline image (`Content-ID: logo@contextindex`); nothing is loaded from outside
+  (no remote images, fonts or tracking).
+- **Content**: brand header, a coloured line by severity (info teal, warning amber, critical red), severity and type above the title, the
+  body, one button for the link (and the address as text for clients that block buttons), facts where useful (e.g. the account and
+  validity of a reset link), a footer with the instance (`Sent by ContextIndex on <name>`: `ContextIndex:Monitoring:InstanceName` or the
+  machine name), why the recipient gets the e-mail and the link to the notification settings. All texts are in the recipient's language.
+- **Templates**: `layout.html` in `ContextIndex.Modules.Notifications` with a small template mechanism: `{{name}}` inserts a value
+  HTML-encoded, `{{{name}}}` inserts a fragment the mechanism built itself from encoded values; an unknown placeholder is an error.
+  Links are inserted only for `http`/`https` addresses.
 
 ### Telegram
 
