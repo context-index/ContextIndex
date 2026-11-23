@@ -152,6 +152,8 @@ const sidebars: SidebarsConfig = {
         'troubleshooting/gpu-not-used',
         'troubleshooting/indexing-problems',
         'troubleshooting/sign-in-problems',
+        'troubleshooting/startup-problems',
+        'troubleshooting/mcp-connection',
       ],
     },
     {

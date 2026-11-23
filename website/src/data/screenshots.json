@@ -1024,5 +1024,259 @@
         ]
       }
     }
+  },
+  "troubleshooting/checks-auth-failed": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/troubleshooting/checks-auth-failed.ar.dark.png",
+        "width": 570,
+        "height": 974,
+        "kind": "detail",
+        "marks": [
+          "connectivity",
+          "authentication"
+        ]
+      },
+      "light": {
+        "src": "img/docs/troubleshooting/checks-auth-failed.ar.light.png",
+        "width": 570,
+        "height": 974,
+        "kind": "detail",
+        "marks": [
+          "connectivity",
+          "authentication"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/troubleshooting/checks-auth-failed.en.dark.png",
+        "width": 570,
+        "height": 994,
+        "kind": "detail",
+        "marks": [
+          "connectivity",
+          "authentication"
+        ]
+      },
+      "light": {
+        "src": "img/docs/troubleshooting/checks-auth-failed.en.light.png",
+        "width": 570,
+        "height": 994,
+        "kind": "detail",
+        "marks": [
+          "connectivity",
+          "authentication"
+        ]
+      }
+    }
+  },
+  "troubleshooting/checks-ready": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/troubleshooting/checks-ready.ar.dark.png",
+        "width": 570,
+        "height": 1014,
+        "kind": "detail",
+        "marks": [
+          "summary",
+          "tls",
+          "createdb",
+          "runtime",
+          "probe"
+        ]
+      },
+      "light": {
+        "src": "img/docs/troubleshooting/checks-ready.ar.light.png",
+        "width": 570,
+        "height": 1014,
+        "kind": "detail",
+        "marks": [
+          "summary",
+          "tls",
+          "createdb",
+          "runtime",
+          "probe"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/troubleshooting/checks-ready.en.dark.png",
+        "width": 570,
+        "height": 1051,
+        "kind": "detail",
+        "marks": [
+          "summary",
+          "tls",
+          "createdb",
+          "runtime",
+          "probe"
+        ]
+      },
+      "light": {
+        "src": "img/docs/troubleshooting/checks-ready.en.light.png",
+        "width": 570,
+        "height": 1051,
+        "kind": "detail",
+        "marks": [
+          "summary",
+          "tls",
+          "createdb",
+          "runtime",
+          "probe"
+        ]
+      }
+    }
+  },
+  "troubleshooting/checks-refused": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/troubleshooting/checks-refused.ar.dark.png",
+        "width": 570,
+        "height": 954,
+        "kind": "detail",
+        "marks": [
+          "connectivity",
+          "authentication"
+        ]
+      },
+      "light": {
+        "src": "img/docs/troubleshooting/checks-refused.ar.light.png",
+        "width": 570,
+        "height": 954,
+        "kind": "detail",
+        "marks": [
+          "connectivity",
+          "authentication"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/troubleshooting/checks-refused.en.dark.png",
+        "width": 570,
+        "height": 994,
+        "kind": "detail",
+        "marks": [
+          "connectivity",
+          "authentication"
+        ]
+      },
+      "light": {
+        "src": "img/docs/troubleshooting/checks-refused.en.light.png",
+        "width": 570,
+        "height": 994,
+        "kind": "detail",
+        "marks": [
+          "connectivity",
+          "authentication"
+        ]
+      }
+    }
+  },
+  "troubleshooting/gpu-off": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/troubleshooting/gpu-off.ar.dark.png",
+        "width": 982,
+        "height": 259,
+        "kind": "detail",
+        "marks": [
+          "backend",
+          "reason"
+        ]
+      },
+      "light": {
+        "src": "img/docs/troubleshooting/gpu-off.ar.light.png",
+        "width": 982,
+        "height": 259,
+        "kind": "detail",
+        "marks": [
+          "backend",
+          "reason"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/troubleshooting/gpu-off.en.dark.png",
+        "width": 982,
+        "height": 256,
+        "kind": "detail",
+        "marks": [
+          "backend",
+          "reason"
+        ]
+      },
+      "light": {
+        "src": "img/docs/troubleshooting/gpu-off.en.light.png",
+        "width": 982,
+        "height": 256,
+        "kind": "detail",
+        "marks": [
+          "backend",
+          "reason"
+        ]
+      }
+    }
+  },
+  "troubleshooting/sign-in-locked": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/troubleshooting/sign-in-locked.ar.dark.png",
+        "width": 536,
+        "height": 666,
+        "kind": "detail",
+        "marks": [
+          "error",
+          "user-name",
+          "password",
+          "sign-in",
+          "sso"
+        ]
+      },
+      "light": {
+        "src": "img/docs/troubleshooting/sign-in-locked.ar.light.png",
+        "width": 536,
+        "height": 666,
+        "kind": "detail",
+        "marks": [
+          "error",
+          "user-name",
+          "password",
+          "sign-in",
+          "sso"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/troubleshooting/sign-in-locked.en.dark.png",
+        "width": 536,
+        "height": 660,
+        "kind": "detail",
+        "marks": [
+          "error",
+          "user-name",
+          "password",
+          "sign-in",
+          "sso"
+        ]
+      },
+      "light": {
+        "src": "img/docs/troubleshooting/sign-in-locked.en.light.png",
+        "width": 536,
+        "height": 660,
+        "kind": "detail",
+        "marks": [
+          "error",
+          "user-name",
+          "password",
+          "sign-in",
+          "sso"
+        ]
+      }
+    }
   }
 }

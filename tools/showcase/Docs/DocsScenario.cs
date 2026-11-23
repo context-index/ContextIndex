@@ -21,7 +21,7 @@ namespace ContextIndex.Showcase.Docs;
 /// page in its states: loading, answering with a queue, idle with the energy-saving countdown, the per-model editor, the events.</item>
 /// </list>
 /// </summary>
-public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
+public sealed partial class DocsScenario(ShowcaseOptions options, Action<string> log)
 {
     public const string AdminUserName = "admin";
     public const string AdminDisplayName = "Administrator";
@@ -63,6 +63,7 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
             if (Runs("setup")) await SetupAsync(browser);
             if (Runs("setup")) await CentralSetupAsync(browser);
             if (Runs("models")) await InstallationAsync(browser);
+            if (Runs("troubleshooting")) await TroubleshootingAsync(browser);
         }
         finally
         {
