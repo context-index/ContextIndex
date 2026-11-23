@@ -257,6 +257,8 @@ public static class ContextIndexWebHost
         builder.Services.AddHostedService(sp => sp.GetRequiredService<ContextIndex.Web.Observability.TelemetryExportManager>());
         builder.Services.AddHostedService<ContextIndex.Web.Observability.TelemetryGaugeRefresher>();
         builder.Services.AddScoped<ContextIndex.Web.Observability.ObservabilityAdministration>();
+        // Development with the Aspire AppHost: e-mail goes to its MailDev server while no SMTP server is saved (DevelopmentMail).
+        if (DevelopmentMail.Configured(builder.Configuration, builder.Environment)) builder.Services.AddHostedService<DevelopmentMail>();
         // The persistent log store (JSON Lines under <data>/logs, Administration → Logs); the console and service logs stay as they are.
         builder.Services.AddSingleton<ContextIndex.Infrastructure.Logging.LogStore>();
         builder.Services.AddSingleton<ILoggerProvider>(sp => sp.GetRequiredService<ContextIndex.Infrastructure.Logging.LogStore>());
