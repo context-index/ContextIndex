@@ -13,7 +13,7 @@
        and in portable builds (no RuntimeIdentifier: development, tests) only those of the release platforms. A RID-specific publish or tool
        package then holds exactly the target platform's files; deps.json is generated from the remaining items, so it lists no removed file. -->
   <PropertyGroup>
-    <ContextIndexTreeSitterLibraries>;tree-sitter;tree-sitter-typescript;tree-sitter-tsx;tree-sitter-javascript;tree-sitter-python;tree-sitter-java;tree-sitter-go;tree-sitter-rust;tree-sitter-php;tree-sitter-ruby;tree-sitter-c;tree-sitter-cpp;tree-sitter-scala;tree-sitter-bash;</ContextIndexTreeSitterLibraries>
+    <ContextIndexTreeSitterLibraries>;tree-sitter;tree-sitter-typescript;tree-sitter-tsx;tree-sitter-javascript;tree-sitter-python;tree-sitter-java;tree-sitter-go;tree-sitter-rust;tree-sitter-php;tree-sitter-ruby;tree-sitter-c;tree-sitter-cpp;tree-sitter-scala;tree-sitter-bash;tree-sitter-haskell;tree-sitter-julia;</ContextIndexTreeSitterLibraries>
     <ContextIndexTreeSitterRuntimes>;win-x64;win-arm64;linux-x64;linux-arm64;osx-x64;osx-arm64;</ContextIndexTreeSitterRuntimes>
   </PropertyGroup>
   <Target Name="ContextIndexTrimTreeSitterNatives" AfterTargets="ResolvePackageAssets" Condition="'@(RuntimeTargetsCopyLocalItems)' != '' or '@(NativeCopyLocalItems)' != ''">

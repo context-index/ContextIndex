@@ -97,7 +97,7 @@ public sealed class TreeSitterSelectionTests
     {
         TreeSitterRuntime.Reset();
         var analyzers = BuiltInAnalyzers.ContentAnalyzers();
-        foreach (var path in new[] { "a.py", "a.ts", "a.tsx", "a.js", "a.java", "a.go", "a.rs", "a.php", "a.rb", "a.c", "a.h", "a.cpp", "a.hpp", "a.scala", "a.sh", "a.bash", "a.vue", "a.svelte" })
+        foreach (var path in new[] { "a.py", "a.ts", "a.tsx", "a.js", "a.java", "a.go", "a.rs", "a.php", "a.rb", "a.c", "a.h", "a.cpp", "a.hpp", "a.scala", "a.sh", "a.bash", "a.vue", "a.svelte", "a.hs", "a.jl" })
             Assert.Equal(["tree-sitter"], Applicable(analyzers, path));
         foreach (var path in new[] { "a.kt", "a.swift", "a.lua", "a.ps1", "a.pl", "a.groovy", "a.csx", "scripts/deploy", "Dockerfile" })
             Assert.Equal(["code"], Applicable(analyzers, path));

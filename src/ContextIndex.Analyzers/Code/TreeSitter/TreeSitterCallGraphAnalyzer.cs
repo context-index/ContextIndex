@@ -88,6 +88,7 @@ public sealed class TreeSitterCallGraphAnalyzer : ICorpusAnalyzer
         private readonly Dictionary<string, List<string>> bases = new(StringComparer.Ordinal);
         private readonly Dictionary<(string Type, string Field), List<string>> fields = new();
         private readonly Dictionary<string, List<string>> moduleIdCache = new(StringComparer.Ordinal);
+        private readonly Dictionary<(string Module, string Member), List<string>> memberPathCache = new();
 
         public FolderTargets(List<FileSymbols> files, List<CallResolver> resolvers)
         {
@@ -141,9 +142,12 @@ public sealed class TreeSitterCallGraphAnalyzer : ICorpusAnalyzer
 
         public IEnumerable<string> MemberPaths(string module, string member)
         {
+            // Memoized: wildcard imports (Haskell, Julia includes, shell sources) look the same names up through the same modules often.
+            if (memberPathCache.TryGetValue((module, member), out var cached)) return cached;
             var seen = new HashSet<string>(StringComparer.Ordinal);
             var result = new List<string>();
             Collect(module, member, 0, seen, result);
+            memberPathCache[(module, member)] = result;
             return result;
         }
 

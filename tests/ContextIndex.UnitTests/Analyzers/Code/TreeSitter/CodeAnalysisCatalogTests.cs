@@ -27,7 +27,7 @@ public sealed class CodeAnalysisCatalogTests : IDisposable
         var all = CodeAnalysisCatalog.Describe();
         Assert.Equal(ContextIndex.Core.Text.SourceLanguages.All.Select(l => l.Id), all.Select(l => l.Language.Id));
 
-        foreach (var id in new[] { "typescript", "javascript", "vue", "svelte", "python", "java", "go", "rust", "php", "ruby", "c", "cpp", "scala", "shell" })
+        foreach (var id in new[] { "typescript", "javascript", "vue", "svelte", "python", "java", "go", "rust", "php", "ruby", "c", "cpp", "scala", "shell", "haskell", "julia" })
         {
             var language = Of(id);
             Assert.Equal(CodeAnalysisLevel.Syntax, language.Level);

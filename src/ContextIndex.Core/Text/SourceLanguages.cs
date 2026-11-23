@@ -66,6 +66,8 @@ public static class SourceLanguages
         new("shell", "Shell (sh, Bash, Zsh)", LanguageDepth.Syntax, [".sh", ".bash", ".zsh", ".ksh"], None, ["sh", "bash", "zsh", "ksh", "dash", "ash"]),
         new("powershell", "PowerShell", LanguageDepth.Structural, [".ps1", ".psm1", ".psd1"], None, ["pwsh", "powershell"]),
         new("lua", "Lua", LanguageDepth.Structural, [".lua"], None, ["lua", "luajit"]),
+        new("haskell", "Haskell", LanguageDepth.Syntax, [".hs"], None, ["runhaskell", "runghc"]),
+        new("julia", "Julia", LanguageDepth.Syntax, [".jl"], None, ["julia"]),
         new("perl", "Perl", LanguageDepth.Structural, [".pl", ".pm"], None, ["perl"]),
         new("graphql", "GraphQL", LanguageDepth.Structural, [".graphql", ".gql"], None, None),
         new("terraform", "Terraform / HCL", LanguageDepth.Structural, [".tf", ".hcl"], None, None),
