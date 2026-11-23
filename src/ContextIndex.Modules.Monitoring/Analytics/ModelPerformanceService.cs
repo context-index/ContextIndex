@@ -66,11 +66,17 @@ public sealed class ModelPerformanceService(
         var defaultProfile = all.FirstOrDefault(p => p.IsDefault && p.Enabled);
         var projectProfile = projects.ToDictionary(p => p.Id, p => p.EmbeddingProfileId ?? defaultProfile?.Id);
         var since = DateTimeOffset.UtcNow.AddDays(-30);
+        // Aggregated in the database: one row per project (runs) and per project and distinct duration (searches), never one per run
+        // or search. Previously the newest 200,000 searches of the period were loaded and aggregated in memory.
         var runs = await db.IndexRuns.AsNoTracking().Where(r => r.QueuedAt >= since && r.EmbedMs > 0 && r.ChunksEmbedded > 0)
-            .Select(r => new { r.ProjectId, r.EmbedMs, r.ChunksEmbedded }).ToListAsync(cancellationToken);
+            .GroupBy(r => r.ProjectId)
+            .Select(g => new { ProjectId = g.Key, ChunksEmbedded = g.Sum(r => (long)r.ChunksEmbedded), EmbedMs = g.Sum(r => r.EmbedMs) })
+            .ToListAsync(cancellationToken);
         var searches = await db.UsageEvents.AsNoTracking()
             .Where(u => u.Operation == "search" && u.Timestamp >= since && u.Success && (u.Mode == "semantic" || u.Mode == "hybrid") && u.ProjectId != null)
-            .OrderByDescending(u => u.Id).Take(200_000).Select(u => new { u.ProjectId, u.DurationMs }).ToListAsync(cancellationToken);
+            .GroupBy(u => new { u.ProjectId, u.DurationMs })
+            .Select(g => new { g.Key.ProjectId, g.Key.DurationMs, Count = g.LongCount() })
+            .ToListAsync(cancellationToken);
         var activeKeys = all.Where(p => p.Enabled && projectProfile.Values.Contains(p.Id)).Select(p => p.ModelKey).ToHashSet(StringComparer.Ordinal);
         if (defaultProfile is not null) activeKeys.Add(defaultProfile.ModelKey);
 
@@ -104,8 +110,13 @@ public sealed class ModelPerformanceService(
             }
             var profileRuns = runs.Where(r => profileProjects.Contains(r.ProjectId)).ToList();
             var histogram = new LatencyHistogram();
-            var queryDurations = searches.Where(s => profileProjects.Contains(s.ProjectId!)).Select(s => s.DurationMs).ToList();
-            foreach (var d in queryDurations) histogram.Add(d);
+            long queries = 0, queryMs = 0;
+            foreach (var d in searches.Where(s => profileProjects.Contains(s.ProjectId!)))
+            {
+                histogram.Add(d.DurationMs, d.Count);
+                queries += d.Count;
+                queryMs += d.DurationMs * d.Count;
+            }
             result.Add(new ModelPerformance
             {
                 ProfileId = profile.Id, DisplayName = profile.DisplayName, Provider = profile.Provider, Model = profile.Model, ModelKey = profile.ModelKey,
@@ -114,9 +125,9 @@ public sealed class ModelPerformanceService(
                 Chunks = chunks, EmbeddedChunks = embedded, PendingChunks = profile.Enabled ? Math.Max(0, chunks - embedded) : 0,
                 EmbeddingsPerSecond = profileRuns.Count == 0 ? null
                     : Math.Round(profileRuns.Sum(r => (double)r.ChunksEmbedded) / Math.Max(0.001, profileRuns.Sum(r => r.EmbedMs) / 1000.0), 2),
-                Queries = queryDurations.Count,
-                QueryAverageMs = queryDurations.Count == 0 ? null : Math.Round(queryDurations.Average(), 1),
-                QueryP95Ms = queryDurations.Count == 0 ? null : histogram.Percentile(95),
+                Queries = queries,
+                QueryAverageMs = queries == 0 ? null : Math.Round((double)queryMs / queries, 1),
+                QueryP95Ms = queries == 0 ? null : histogram.Percentile(95),
                 ModelFilesBytes = profile.Provider == "onnx" ? DirectorySize(Path.Combine(host.ModelsDirectory, profile.Model)) : null,
             });
         }
