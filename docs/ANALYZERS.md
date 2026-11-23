@@ -208,7 +208,7 @@ Express); all files of the five languages, the structural analyzer before, the T
 | Gin, Go (98) | 1,473 → 1,474 | 1 (`Done() <-chan struct{}`) | 1,055 in files, 1,122 across files | 9 queries unchanged |
 | Spring PetClinic, Java (50) | 241 → 242 | 5 (annotations) | 38 in files, 257 across files | 7 queries unchanged |
 | Hono, TypeScript (433 + 1 JS) | 1,884 → 1,593: 430 local functions and types no longer at file level, 139 members found (2 files fall back) | 46 | 1,007 in files, 1,054 across files | 2 of 10 queries better (a method chunk from rank 11 to 1), none worse |
-| Express, JavaScript (142) | 79 → 126: 71 CommonJS functions found, 24 local functions dropped | 0 | 318 in files, 20 across files | 7 queries unchanged |
+| Express, JavaScript (142) | 79 → 126: 71 CommonJS functions found, 24 local functions dropped | 0 | 318 in files, 20 across files | 1 of 7 queries better, 1 worse (`lib/view.js` from rank 1 to 2, behind the `app.render` chunk that looks views up) |
 
 No import relation changed. Chunks of FastAPI, Gin and PetClinic keep their number and size; Hono has 14 % fewer, larger chunks (mean
 822 → 959 characters, 95th percentile 2,312 → 2,332) because local functions no longer start chunks, Express 6 % more (the CommonJS
