@@ -4777,4 +4777,12 @@
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0} no incluye FTS5 (búsqueda de texto completo), que ContextIndex necesita.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>No se puede abrir la base de datos SQLite: {0}</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Iniciando</value></data>
+  <data name="WatchProblemTitle" xml:space="preserve"><value>Los cambios no se supervisan.</value></data>
+  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Error al supervisar los cambios de {0}</value></data>
+  <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Error al supervisar cambios</value></data>
+  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>Error al supervisar los cambios de {0}</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} El proyecto está en modo de supervisión: inicie la indexación manualmente para recoger los cambios hasta que la supervisión vuelva a funcionar.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>La carpeta '{0}' no se puede supervisar: se ha alcanzado el límite de supervisiones de archivos del sistema operativo (Linux: aumente fs.inotify.max_user_watches y fs.inotify.max_user_instances). Hasta que se supervise, los cambios se indexan con ejecuciones manuales.</value></data>
+  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>La carpeta '{0}' no se puede supervisar: {1}</value></data>
+  <data name="Svc_WatchStopped" xml:space="preserve"><value>Se detuvo la supervisión de cambios de la carpeta '{0}': {1}</value></data>
 </root>

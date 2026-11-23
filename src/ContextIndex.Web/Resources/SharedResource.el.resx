@@ -4777,4 +4777,12 @@
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>Στο SQLite {0} λείπει το FTS5 (αναζήτηση πλήρους κειμένου), που απαιτεί το ContextIndex.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Δεν είναι δυνατό το άνοιγμα της βάσης δεδομένων SQLite: {0}</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Εκκίνηση</value></data>
+  <data name="WatchProblemTitle" xml:space="preserve"><value>Οι αλλαγές δεν παρακολουθούνται.</value></data>
+  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του {0} απέτυχε</value></data>
+  <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Αποτυχία παρακολούθησης αλλαγών</value></data>
+  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του {0} απέτυχε</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} Το έργο είναι σε λειτουργία παρακολούθησης: ξεκινήστε τη δημιουργία ευρετηρίου χειροκίνητα για να ληφθούν οι αλλαγές, μέχρι να λειτουργήσει ξανά η παρακολούθηση.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>Ο φάκελος '{0}' δεν μπορεί να παρακολουθείται για αλλαγές: έχει εξαντληθεί το όριο του λειτουργικού συστήματος για την παρακολούθηση αρχείων (Linux: αυξήστε τα fs.inotify.max_user_watches και fs.inotify.max_user_instances). Μέχρι να παρακολουθείται, οι αλλαγές ευρετηριάζονται με χειροκίνητες εκτελέσεις.</value></data>
+  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>Ο φάκελος '{0}' δεν μπορεί να παρακολουθείται για αλλαγές: {1}</value></data>
+  <data name="Svc_WatchStopped" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του φακέλου '{0}' σταμάτησε: {1}</value></data>
 </root>
