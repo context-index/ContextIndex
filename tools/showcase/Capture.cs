@@ -277,7 +277,7 @@ public sealed class Capture(DemoHost host, ShowcaseOptions options, Action<strin
     /// <summary>Waits for fonts, images and the end of transitions; hides the caret and scrollbars.</summary>
     private static async Task SettleAsync(IPage page, int delay = 400)
     {
-        await page.AddStyleTagAsync(new() { Content = "* { caret-color: transparent !important; } ::-webkit-scrollbar { display: none; } html { scrollbar-width: none; } [data-testid=resource-indicator] { visibility: hidden !important; }" });
+        await PageStyles.AddAsync(page, PageStyles.Capture);
         await page.EvaluateAsync("() => document.fonts.ready");
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await page.WaitForTimeoutAsync(delay);
