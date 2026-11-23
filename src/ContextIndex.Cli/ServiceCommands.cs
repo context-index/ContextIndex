@@ -20,6 +20,7 @@ public static class ServiceCommands
 {
     public const string Usage = """
         Usage: contextindex service install [--web <path>] [--data <dir>] [--name <name>] [--account LocalService|NetworkService|LocalSystem] [--user <user>]
+                                         [--no-start]
                contextindex service uninstall [--name <name>]
                contextindex service status [--name <name>]
           --web      the web host executable (default: web/ContextIndex.Web[.exe] next to this cli/ folder of a release archive)
@@ -27,6 +28,7 @@ public static class ServiceCommands
           --name     service name (default: ContextIndex; the systemd unit is its lower-case name, contextindex.service)
           --account  Windows: the service account (default: LocalService)
           --user     Linux: the dedicated system user (default: contextindex; created when missing)
+          --no-start register (and enable) the service without starting it, for example to change its account first
         Windows needs an elevated terminal (Run as administrator). Linux: as root the service is installed and started; otherwise the
         unit file is written to the current folder and the commands to run with sudo are printed.
         """;
@@ -83,6 +85,11 @@ public static class ServiceCommands
         Console.WriteLine($"Installed the Windows service '{name}': {web}");
         Console.WriteLine($"  account {account.ObjectName}, start automatic (delayed), restarts after failures, data directory {data}");
         Console.WriteLine($"  logs: Event Viewer > Windows Logs > Application, source {ServiceDefinition.EventLogSource} (warnings and errors)");
+        if (parsed.Has("no-start"))
+        {
+            Console.WriteLine($"Not started (--no-start). Start it with: sc.exe start {name}");
+            return 0;
+        }
         try
         {
             using var controller = new ServiceController(name);
@@ -180,6 +187,13 @@ public static class ServiceCommands
         var inherit = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
         var service = new SecurityIdentifier(account.Sid);
         var directory = new DirectoryInfo(data);
+        if (directory.Exists && data.Contains(@":\Users\", StringComparison.OrdinalIgnoreCase))
+        {
+            // A user's own data directory: meant for a service that runs as that user (its key ring is readable only by that account).
+            Console.WriteLine($"The data directory {data} is inside a user profile: {account.Name} gets no access to it. Run the service as that " +
+                              "user (services.msc, Log On tab) before starting it.");
+            return;
+        }
         if (directory.Exists)
         {
             var existing = directory.GetAccessControl();
@@ -243,8 +257,12 @@ public static class ServiceCommands
         if (!Directory.Exists("/run/systemd/system"))
             return Fail("systemd is not running on this machine. Run the web host directly or under your init system (docs/DEPLOYMENT.md).");
         var web = ResolveWebExecutable(parsed.Value("web"));
-        var settings = new ServiceDefinition.SystemdUnitSettings(web, parsed.Value("user") ?? ServiceDefinition.LinuxUser,
-            parsed.DataDirectory is null ? ServiceDefinition.LinuxDataDirectory : Path.GetFullPath(parsed.DataDirectory));
+        var user = parsed.Value("user") ?? ServiceDefinition.LinuxUser;
+        var userExists = UserExists(user);
+        // An existing user keeps its primary group; a new system user gets its own (useradd --user-group).
+        var group = userExists ? Capture("id", ["-gn", user]).Output.Trim() : null;
+        var settings = new ServiceDefinition.SystemdUnitSettings(web, user,
+            parsed.DataDirectory is null ? ServiceDefinition.LinuxDataDirectory : Path.GetFullPath(parsed.DataDirectory), group);
         var unit = ServiceDefinition.RenderSystemdUnit(ServiceDefinition.SystemdUnitTemplate(), settings);
         var unitName = ServiceDefinition.SystemdUnitName(name);
         var unitPath = $"{ServiceDefinition.SystemdUnitDirectory}/{unitName}";
@@ -257,7 +275,9 @@ public static class ServiceCommands
         PrintDataDirectoryNotes(settings.DataDirectory, InvokingUserDataDirectory());
         // GPU access for the AI chat's Vulkan backend: the render nodes belong to "render" (older systems: "video").
         var gpuGroups = GroupExists("render") ? ["render"] : GroupExists("video") ? new[] { "video" } : [];
-        var commands = ServiceDefinition.SystemdSetupCommands(name, settings, NologinShell(), UserExists(settings.User), gpuGroups);
+        var home = userExists ? UserHome(user) : null;
+        var commands = ServiceDefinition.SystemdSetupCommands(name, settings, NologinShell(), userExists, gpuGroups,
+            start: !parsed.Has("no-start"), userOwnedParents: ServiceDefinition.MissingParentsInHome(home, settings.DataDirectory, Directory.Exists));
         if (!privileged)
         {
             var file = Path.GetFullPath(unitName);
@@ -286,7 +306,7 @@ public static class ServiceCommands
                 return 1;
             }
         }
-        Console.WriteLine($"Installed and started {unitName} as user '{settings.User}' with the data directory {settings.DataDirectory}.");
+        Console.WriteLine($"Installed {(parsed.Has("no-start") ? "and enabled (not started)" : "and started")} {unitName} as user '{settings.User}' with the data directory {settings.DataDirectory}.");
         Console.WriteLine($"Log: journalctl -u {unitName} -f. Open http://127.0.0.1:5184 (default address) to complete the first-run setup of a new installation.");
         return 0;
     }
@@ -359,9 +379,16 @@ public static class ServiceCommands
     private static string InvokingUserDataDirectory()
     {
         var sudoUser = Environment.GetEnvironmentVariable("SUDO_USER");
-        if (string.IsNullOrEmpty(sudoUser) || !File.Exists("/etc/passwd")) return ServiceDefinition.InteractiveDataDirectory();
-        var home = File.ReadLines("/etc/passwd").Select(l => l.Split(':')).FirstOrDefault(f => f.Length >= 6 && f[0] == sudoUser)?[5];
+        var home = string.IsNullOrEmpty(sudoUser) ? null : UserHome(sudoUser);
         return home is null ? ServiceDefinition.InteractiveDataDirectory() : Path.Combine(home, ".local", "share", "contextindex");
+    }
+
+    /// <summary>The home directory of a user (getent, so directory services count too), or null.</summary>
+    private static string? UserHome(string user)
+    {
+        var (exit, output) = Capture("getent", ["passwd", user]);
+        var fields = output.Trim().Split(':');
+        return exit == 0 && fields.Length >= 6 && fields[5].StartsWith('/') ? fields[5] : null;
     }
 
     // ------------------------------------------------------------------------------------------------------------- shared

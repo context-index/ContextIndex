@@ -101,7 +101,7 @@ public static class ServiceDefinition
             if (string.Equals(name, account.Name, StringComparison.OrdinalIgnoreCase) || string.Equals(name, account.ObjectName, StringComparison.OrdinalIgnoreCase))
                 return account;
         throw new ArgumentException($"Unsupported service account '{value}'. Use LocalService (default), NetworkService or LocalSystem; to run the service " +
-                                    "as a user account, change it afterwards in services.msc or with 'sc.exe config <name> obj= <account> password= <password>'.");
+                                    "as a user account, change it afterwards in services.msc (Log On tab; it also grants the 'Log on as a service' right).");
     }
 
     /// <summary>
@@ -145,7 +145,11 @@ public static class ServiceDefinition
     // ------------------------------------------------------------------------------------------------------------- systemd
 
     /// <summary>Settings of a generated systemd unit.</summary>
-    public sealed record SystemdUnitSettings(string WebExecutable, string User, string DataDirectory);
+    public sealed record SystemdUnitSettings(string WebExecutable, string User, string DataDirectory, string? Group = null)
+    {
+        /// <summary>The primary group of the user: a new system user gets its own group (useradd --user-group).</summary>
+        public string GroupName => string.IsNullOrWhiteSpace(Group) ? User : Group;
+    }
 
     /// <summary>The sample unit shipped as <c>contrib/systemd/contextindex.service</c> (embedded, LF line endings).</summary>
     public static string SystemdUnitTemplate()
@@ -173,8 +177,8 @@ public static class ServiceDefinition
         var executable = RequireUnitPath(settings.WebExecutable, "web host executable");
         var data = RequireUnitPath(settings.DataDirectory, "data directory").TrimEnd('/');
         if (data.Length == 0) throw new ArgumentException("The data directory must not be the root directory.");
-        if (string.IsNullOrWhiteSpace(settings.User) || !settings.User.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
-            throw new ArgumentException($"Invalid user name '{settings.User}'.");
+        if (!IsAccountName(settings.User) || !IsAccountName(settings.GroupName))
+            throw new ArgumentException($"Invalid user or group name '{settings.User}' / '{settings.GroupName}'.");
         var workingDirectory = Path.GetDirectoryName(executable.Replace('\\', '/'))?.Replace('\\', '/');
         if (string.IsNullOrEmpty(workingDirectory)) throw new ArgumentException($"'{executable}' has no folder.");
         var defaultData = string.Equals(data, LinuxDataDirectory, StringComparison.Ordinal);
@@ -186,7 +190,7 @@ public static class ServiceDefinition
                 _ when line.StartsWith("ExecStart=", StringComparison.Ordinal) => "ExecStart=" + executable,
                 _ when line.StartsWith("WorkingDirectory=", StringComparison.Ordinal) => "WorkingDirectory=" + workingDirectory,
                 _ when line.StartsWith("User=", StringComparison.Ordinal) => "User=" + settings.User,
-                _ when line.StartsWith("Group=", StringComparison.Ordinal) => "Group=" + settings.User,
+                _ when line.StartsWith("Group=", StringComparison.Ordinal) => "Group=" + settings.GroupName,
                 _ when line.StartsWith($"Environment={DataDirectoryVariable}=", StringComparison.Ordinal) => $"Environment={DataDirectoryVariable}={data}",
                 _ when line.StartsWith("ReadWritePaths=", StringComparison.Ordinal) => "ReadWritePaths=" + data,
                 _ when !defaultData && (line.StartsWith("StateDirectory=", StringComparison.Ordinal) || line.StartsWith("StateDirectoryMode=", StringComparison.Ordinal))
@@ -198,18 +202,24 @@ public static class ServiceDefinition
         return output.ToString().TrimEnd('\n') + "\n";
     }
 
-    /// <summary>The commands that create the service user and the data directory and enable the unit (run as root, in this order).</summary>
+    /// <summary>
+    /// The commands that create the service user and the data directory and enable the unit, and start it unless <paramref name="start"/>
+    /// is false (run as root, in this order). <paramref name="userOwnedParents"/>: missing folders between the user's home and the data
+    /// directory (for a data directory in an existing user's home), created for that user - <c>install -d</c> would create them for root.
+    /// </summary>
     public static IReadOnlyList<IReadOnlyList<string>> SystemdSetupCommands(string serviceName, SystemdUnitSettings settings, string nologinShell,
-        bool userExists, IReadOnlyList<string> gpuGroups)
+        bool userExists, IReadOnlyList<string> gpuGroups, bool start = true, IReadOnlyList<string>? userOwnedParents = null)
     {
         var unit = SystemdUnitName(serviceName);
         var commands = new List<IReadOnlyList<string>>();
         if (!userExists)
             commands.Add(["useradd", "--system", "--user-group", "--home-dir", settings.DataDirectory, "--no-create-home", "--shell", nologinShell, settings.User]);
         if (gpuGroups.Count > 0) commands.Add(["usermod", "--append", "--groups", string.Join(',', gpuGroups), settings.User]);
-        commands.Add(["install", "-d", "-m", "0700", "-o", settings.User, "-g", settings.User, settings.DataDirectory]);
+        if (userOwnedParents is { Count: > 0 })
+            commands.Add(["install", "-d", "-m", "0700", "-o", settings.User, "-g", settings.GroupName, .. userOwnedParents]);
+        commands.Add(["install", "-d", "-m", "0700", "-o", settings.User, "-g", settings.GroupName, settings.DataDirectory]);
         commands.Add(["systemctl", "daemon-reload"]);
-        commands.Add(["systemctl", "enable", "--now", unit]);
+        commands.Add(start ? ["systemctl", "enable", "--now", unit] : ["systemctl", "enable", unit]);
         return commands;
     }
 
@@ -236,5 +246,25 @@ public static class ServiceDefinition
             throw new ArgumentException($"The {what} '{path}' contains characters a systemd unit would interpret (whitespace, quotes, %, $, \\ or ;); " +
                                         "use a path without them.");
         return path;
+    }
+
+    /// <summary>A POSIX user or group name (letters, digits, '.', '-', '_'; not starting with '-').</summary>
+    private static bool IsAccountName(string name) =>
+        !string.IsNullOrWhiteSpace(name) && name.Length <= 32 && name[0] != '-' && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.');
+
+    /// <summary>
+    /// The folders between <paramref name="home"/> and <paramref name="dataDirectory"/> (exclusive) that do not exist yet, outermost
+    /// first; empty when the data directory is not inside that home directory.
+    /// </summary>
+    public static IReadOnlyList<string> MissingParentsInHome(string? home, string dataDirectory, Func<string, bool> exists)
+    {
+        if (string.IsNullOrWhiteSpace(home) || home == "/") return [];
+        var root = home.TrimEnd('/');
+        var data = dataDirectory.TrimEnd('/');
+        if (!data.StartsWith(root + "/", StringComparison.Ordinal)) return [];
+        var missing = new List<string>();
+        for (var parent = data[..data.LastIndexOf('/')]; parent.Length > root.Length; parent = parent[..parent.LastIndexOf('/')])
+            if (!exists(parent)) missing.Insert(0, parent);
+        return missing;
     }
 }

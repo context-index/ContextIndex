@@ -84,7 +84,7 @@ public sealed class ServiceDefinitionTests : IDisposable
     public void User_accounts_are_refused_with_the_way_to_set_them()
     {
         var error = Assert.Throws<ArgumentException>(() => ServiceDefinition.ParseWindowsAccount(@".\alice"));
-        Assert.Contains("sc.exe config", error.Message, StringComparison.Ordinal);
+        Assert.Contains("services.msc", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -212,7 +212,32 @@ public sealed class ServiceDefinitionTests : IDisposable
         ], commands.Select(ServiceDefinition.Display));
         var existingUser = ServiceDefinition.SystemdSetupCommands("ContextIndex", settings, "/usr/sbin/nologin", userExists: true, gpuGroups: []);
         Assert.DoesNotContain(existingUser, c => c[0] is "useradd" or "usermod");
+        // An existing user with another primary group and a data directory in its home: the missing folders there belong to the user.
+        var own = new ServiceDefinition.SystemdUnitSettings("/opt/contextindex/current/web/ContextIndex.Web", "alice", "/home/alice/.local/share/contextindex", "users");
+        var parents = ServiceDefinition.MissingParentsInHome("/home/alice", own.DataDirectory, path => path == "/home/alice/.local");
+        Assert.Equal(["/home/alice/.local/share"], parents);
+        Assert.Equal(
+        [
+            "install -d -m 0700 -o alice -g users /home/alice/.local/share",
+            "install -d -m 0700 -o alice -g users /home/alice/.local/share/contextindex",
+        ], ServiceDefinition.SystemdSetupCommands("ContextIndex", own, "/usr/sbin/nologin", userExists: true, gpuGroups: [], userOwnedParents: parents)
+            .Where(c => c[0] == "install").Select(ServiceDefinition.Display));
+        Assert.Contains("Group=users", Directives(ServiceDefinition.RenderSystemdUnit(ServiceDefinition.SystemdUnitTemplate(), own)));
+        // --no-start: enabled for the next boot, not started now.
+        var notStarted = ServiceDefinition.SystemdSetupCommands("ContextIndex", settings, "/usr/sbin/nologin", userExists: true, gpuGroups: [], start: false);
+        Assert.Equal("systemctl enable contextindex.service", ServiceDefinition.Display(notStarted[^1]));
     }
+
+    [Theory]
+    [InlineData("/home/alice", "/home/alice/.local/share/contextindex", "", "/home/alice/.local|/home/alice/.local/share")]
+    [InlineData("/home/alice/", "/home/alice/data", "", "")]
+    [InlineData("/home/alice", "/var/lib/contextindex", "", "")]
+    [InlineData("/home/alice", "/home/alicex/data/contextindex", "", "")]
+    [InlineData("/", "/srv/contextindex/data", "", "")]
+    [InlineData("/home/alice", "/home/alice/a/b/c", "/home/alice/a", "/home/alice/a/b")]
+    public void Missing_parents_in_the_users_home(string home, string data, string existing, string expected) =>
+        Assert.Equal(expected.Split('|', StringSplitOptions.RemoveEmptyEntries),
+            ServiceDefinition.MissingParentsInHome(home, data, path => existing.Split('|').Contains(path)));
 
     [Fact]
     public void Removal_disables_the_unit_and_keeps_user_and_data() =>

@@ -22,10 +22,11 @@ dotnet publish src/ContextIndex.Cli -c Release -o out/cli
 Releases (see [RELEASING.md](RELEASING.md)) provide **self-contained** archives for `win-x64`, `linux-x64`, `linux-arm64` and
 `osx-arm64` (no .NET installation needed): `web/` is the web host (`web/ContextIndex.Web[.exe]`), `cli/` the CLI and stdio MCP server
 (`cli/contextindex[.exe]`). Verify the download (`sha256sum -c SHA256SUMS`, optionally `gh attestation verify`), extract it into a
-**new** folder per version (never over the running installation) and point your service (systemd unit, Windows service, launchd) at
-it. The data directory stays where it is (`ContextIndex__DataDirectory` or the platform default), so switching versions is switching
-folders; see [UPGRADING.md](UPGRADING.md) for the schema upgrade and rollback rules. *Administration → Updates* shows new releases
-(opt-in) and can download and verify the archive for this platform; installing it remains a manual step.
+**new** folder per version (never over the running installation) and point your service at it ([Running as a
+service](#running-as-a-service): Windows service, systemd, launchd). The data directory stays where it is
+(`ContextIndex__DataDirectory` or the platform default), so switching versions is switching folders; see [UPGRADING.md](UPGRADING.md)
+for the schema upgrade and rollback rules. *Administration → Updates* shows new releases (opt-in) and can download and verify the
+archive for this platform; installing it remains a manual step.
 
 ### CLI as a .NET tool
 
@@ -57,6 +58,142 @@ platform default); keep the tool and the web host on the same version: ordinary 
 an existing database schema and refuse a newer one ([UPGRADING.md](UPGRADING.md)).
 
 Other platforms (for example `win-arm64` or Alpine/musl) have no tool package; use the archives or build from source.
+
+## Running as a service
+
+The web host runs natively as a **Windows service** and as a **systemd service**. It detects the service manager that started it;
+started from a console, in Docker, by launchd or by tests it behaves exactly as before. `contextindex service install|uninstall|status`
+registers it (the CLI of the same release archive), and the archives ship the samples in `contrib/` (`contrib/systemd/contextindex.service`
+in the Linux archives, `contrib/launchd/local.contextindex.plist` in the macOS archive).
+
+Under a service manager:
+
+- **Windows service** (service name `ContextIndex`): reports start and stop to the Service Control Manager; the content root is the
+  folder of `ContextIndex.Web.exe` (its `appsettings.json` and static files), not the service's working directory `C:\Windows\System32`;
+  warnings and errors are also written to the Event Log (*Windows Logs → Application*, source `ContextIndex`, registered by
+  `service install`), including the one-time setup token of a new installation.
+- **systemd** (`Type=notify`): reports readiness once the host serves requests (`systemctl start` and `enable --now` wait for it) and
+  `STOPPING` when it shuts down; logs go to the journal with their priority (`journalctl -u contextindex -p warning`).
+- **Stopping** (`sc.exe stop`, `systemctl stop`, system shutdown) is graceful: running indexing runs end as *Interrupted* and queued
+  runs stay queued for the next start, within the host's 30-second shutdown timeout (`TimeoutStopSec=45` in the unit leaves room for it).
+  When Windows shuts down it may end a service sooner; runs that were still running are marked *Interrupted* at the next start.
+- **A restart requested by the first-run setup** (after choosing the database) ends the process with exit code 75, and the service
+  manager starts it again: on Windows through the recovery actions with *failure actions on non-crash failures* (`sc.exe failureflag
+  ContextIndex 1`), under systemd through `Restart=on-failure`. Both are set by `service install` and the sample unit; a service set up
+  without them stays stopped after that step - start it again.
+
+### Data directory of a service
+
+Without configuration the data directory is a folder of the **account** the process runs as: `%LOCALAPPDATA%\ContextIndex`
+(Windows), `~/.local/share/contextindex` (Linux) or `~/Library/Application Support/ContextIndex` (macOS). A service runs as another
+account (Windows: *LocalService*; Linux: the system user `contextindex`), so its default would be a different folder
+(`C:\Windows\ServiceProfiles\LocalService\AppData\Local\ContextIndex`, the system user's home) with a **new, empty installation** - not
+the projects, users and settings you created interactively. Therefore:
+
+- `service install`, the systemd sample and the launchd sample always set the data directory explicitly (`ContextIndex__DataDirectory`):
+  `%ProgramData%\ContextIndex` on Windows, `/var/lib/contextindex` on Linux (`--data <dir>` chooses another one).
+- `service install` says whether that directory already contains an installation, and when it does not while your account's default
+  data directory does, that the service will **not** use your installation.
+- A service that runs without a configured data directory logs a warning at every start (Event Log or journal) naming the directory it
+  uses and whether a new, empty installation was created there.
+
+**Existing installation.** To keep serving the installation you created interactively, either run the service under your own account
+with your data directory, or move the installation. Your own account: on Windows `contextindex service install --data
+"$env:LOCALAPPDATA\ContextIndex" --no-start` (PowerShell, elevated), then set your account on the *Log On* tab of the service in
+`services.msc` (it also grants the *Log on as a service* right) and start it - not before, the key ring of that folder is readable only by
+your account; on Linux `sudo contextindex service install --user <you> --data /home/<you>/.local/share/contextindex --web …` (the unit
+keeps that folder writable despite `ProtectHome=read-only`); on macOS the launch agent below runs as you anyway. Moving it: stop the
+interactive host and copy the whole data directory into the service's one (Linux:
+`sudo cp -a ~/.local/share/contextindex/. /var/lib/contextindex/ && sudo chown -R contextindex: /var/lib/contextindex`). On Windows
+the key ring (`keys\`) is encrypted with DPAPI for the account that created it, so after copying it to another account users sign in
+again and saved database connector passwords must be entered again; with a Data Protection certificate
+(`ContextIndex__DataProtection__CertificatePath`) the key ring moves with the folder on every platform.
+
+CLI commands for a service installation need its data directory: `contextindex --data <service data directory> …`; on Linux run them as
+the service user so that new files belong to it (`sudo -u contextindex /opt/contextindex/current/cli/contextindex --data
+/var/lib/contextindex info`). On Windows the key ring belongs to the service account; use the web UI for anything that involves stored
+secrets.
+
+### Windows service
+
+In an **elevated** terminal (*Run as administrator*; without it the command stops and says so), with the release archive extracted to a
+machine-wide folder (the service account cannot read folders inside user profiles):
+
+```powershell
+& "C:\Program Files\ContextIndex\contextindex-1.2.3-win-x64\cli\contextindex.exe" service install
+contextindex service status       # state, start type, account, executable, data directory, Event Log source (exit code 0 = running)
+contextindex service uninstall    # stops it (gracefully) and removes it; the data directory is kept
+```
+
+`service install` uses `web\ContextIndex.Web.exe` next to the `cli\` folder (`--web <path>` for another one) and:
+
+1. creates the data directory (`--data`, default `C:\ProgramData\ContextIndex`) with access for SYSTEM, Administrators and the service
+   account only (an existing directory keeps its permissions and the service account is added);
+2. registers the service with `sc.exe create`: start *Automatic (Delayed Start)*, account `NT AUTHORITY\LocalService` (`--account
+   NetworkService` or `LocalSystem`; a user account afterwards in `services.msc`, *Log On* tab), and recovery actions: restart
+   after 5 s, 30 s and then every 60 s (`sc.exe failure ContextIndex reset= 86400 actions= restart/5000/restart/30000/restart/60000`,
+   `sc.exe failureflag ContextIndex 1`);
+3. sets the service environment `ContextIndex__DataDirectory=<data directory>` (registry value `Environment` of the service);
+4. registers the Event Log source `ContextIndex` and starts the service.
+
+More settings go into the same `Environment` value (one `NAME=value` per line, for example `ASPNETCORE_URLS=http://127.0.0.1:5200`) or
+into `web\appsettings.json`. *LocalService* reads the network anonymously; source folders on a network share need `--account
+NetworkService` (the computer account) or a user account. Grant the service account read access to local source folders that are not
+readable by all users (`icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`). **Update:** extract the new version into its
+own folder, `sc.exe stop ContextIndex`, `sc.exe config ContextIndex binPath= "\"C:\Program
+Files\ContextIndex\contextindex-1.2.4-win-x64\web\ContextIndex.Web.exe\""`, `sc.exe start ContextIndex`.
+
+### Linux (systemd)
+
+Extract each release into its own folder and let `/opt/contextindex/current` point to the version in use, then, as root:
+
+```bash
+sudo ln -sfn /opt/contextindex/contextindex-1.2.3-linux-x64 /opt/contextindex/current
+sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
+contextindex service status                 # or: systemctl status contextindex
+journalctl -u contextindex -f               # the log, with the one-time setup token of a new installation
+sudo /opt/contextindex/current/cli/contextindex service uninstall
+```
+
+`service install` creates the system user `contextindex` when it is missing (`--user` for another one; `useradd --system`, no login
+shell), adds it to the `render` group (GPU access, see below; `video` on systems without `render`), creates the data directory (`--data`,
+default `/var/lib/contextindex`, mode 0700), writes `/etc/systemd/system/contextindex.service` from the sample unit with this
+installation's paths and runs `systemctl daemon-reload` and `systemctl enable --now contextindex.service`. Without root it writes the unit
+into the current folder and prints these commands for `sudo`. Pass `--web` with the `current` link as above: without it the unit points to
+the versioned folder the CLI runs from. **Update:** extract the new version, switch the link, `sudo systemctl restart contextindex`.
+
+The unit (`contrib/systemd/contextindex.service`, also usable by hand; its comments list the commands): `Type=notify`, `User=` /
+`Group=contextindex`, `WorkingDirectory=` the web folder, `Environment=ContextIndex__DataDirectory=/var/lib/contextindex`,
+`StateDirectory=contextindex` (creates it with mode 0700), `Restart=on-failure`, and hardening: `NoNewPrivileges`, `ProtectSystem=strict`
+with `ReadWritePaths=` the data directory, `ProtectHome=read-only`, `PrivateTmp`, `UMask=0077`, no capabilities, `ProtectKernelTunables`,
+`ProtectKernelModules`, `ProtectKernelLogs`, `ProtectControlGroups`, `ProtectHostname`, `RestrictNamespaces`, `RestrictRealtime`,
+`RestrictSUIDSGID`, `LockPersonality` and `RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK` (`systemd-analyze security`
+rates it 3.8, *OK*). Further settings as `Environment=` lines; secrets such as a PostgreSQL connection string in an `EnvironmentFile=`
+that only root can read.
+
+- **Source folders** must be readable by the service user: `/srv/...` with suitable permissions, or grant it access
+  (`setfacl -R -m u:contextindex:rX /srv/repos`). Home directories stay read-only to it and are often private (mode 0750).
+- **GPU (AI chat with Vulkan).** The unit deliberately does not use `PrivateDevices=`, `ProtectClock=` (older systemd
+  versions implement it with a device allow-list) or `DevicePolicy=`, which would hide `/dev/dri` and `/dev/nvidia*`, and not
+  `MemoryDenyWriteExecute=` (the .NET JIT needs it off). The service user needs the group that owns the render nodes - usually `render`,
+  on older systems `video` (`ls -l /dev/dri`; `sudo usermod -aG render contextindex`, or `SupplementaryGroups=render` in the unit if the
+  group exists). NVIDIA's proprietary driver uses `/dev/nvidia*`, normally accessible to every user. If you restrict devices anyway
+  (`DevicePolicy=closed`), allow the GPU explicitly: `DeviceAllow=char-drm rw`, `DeviceAllow=/dev/nvidiactl rw`,
+  `DeviceAllow=/dev/nvidia0 rw`, `DeviceAllow=/dev/nvidia-uvm rw`. The Vulkan shader cache goes to `/var/cache/contextindex`
+  (`CacheDirectory=`).
+- **Port and mode:** `Environment=ASPNETCORE_URLS=http://127.0.0.1:5200`, `Environment=ContextIndex__DeploymentMode=Central`, … (see
+  [Central team server](#central-team-server)).
+
+### macOS (launchd)
+
+`contrib/launchd/local.contextindex.plist` is a **launch agent**: it runs as your user while you are logged in, uses your data directory
+(set explicitly in the file) and can read your repositories. Replace `YOUR-USER` in it, then
+`cp local.contextindex.plist ~/Library/LaunchAgents/` and `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.contextindex.plist`
+(`launchctl print gui/$(id -u)/local.contextindex` shows the state, `launchctl bootout gui/$(id -u)/local.contextindex` stops it).
+launchd restarts it after a crash or a non-zero exit (`KeepAlive` / `SuccessfulExit=false`) and stops it with SIGTERM (graceful, within
+`ExitTimeOut`). The log is `~/Library/Logs/contextindex.log`. A system-wide daemon (`/Library/LaunchDaemons`, starts without a login)
+also needs a `UserName` and a data directory owned by that user - the data directory caveats above apply. There is no `service` command
+for launchd; no code is involved.
 
 ## Docker with published images
 

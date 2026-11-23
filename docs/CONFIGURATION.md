@@ -8,7 +8,7 @@ environment variables (`ContextIndex__Section__Key`) and command-line arguments.
 
 | Key | Default | Description |
 |---|---|---|
-| `DataDirectory` | OS app-data folder | Database (SQLite), models, Data Protection keys, Git mirrors, plugins. Env: `ContextIndex__DataDirectory` or `CONTEXTINDEX_DATA`. |
+| `DataDirectory` | OS app-data folder | Database (SQLite), models, Data Protection keys, Git mirrors, plugins. Env: `ContextIndex__DataDirectory` or `CONTEXTINDEX_DATA`. The default belongs to the account the process runs as: set it explicitly for a Windows or systemd service ([DEPLOYMENT.md](DEPLOYMENT.md#data-directory-of-a-service)). |
 | `DeploymentMode` | `Local` | `Local`: binds to `127.0.0.1:5184` unless URLs are configured. `Central`: team server behind TLS (secure cookies, HSTS, forwarded headers). |
 | `PublicBaseUrl` | – | External URL in central deployments. Also fixes the OAuth issuer and the MCP resource identifier (`<PublicBaseUrl>/mcp`); without it both are derived from the request host. |
 | `AllowInsecureHttp` | `false` | Central mode only: allow plain HTTP behind a TLS-terminating proxy. |
