@@ -1,0 +1,301 @@
+---
+title: Architecture & graph explorer
+description: The four interactive graphs (architecture map, file graph, knowledge graph, cross-project map), their parameters, the toolbar, grouping and filters, the canvas controls and layouts, the table view, the evidence panel, expanding nodes and the Mermaid export.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+The **Architecture & graph explorer** draws what ContextIndex knows as interactive graphs: how the parts of an application talk to each
+other, which files import which, the neighbourhood of one entity, and how projects relate. Every line is backed by evidence in the
+sources. Open <span class="ci-ui" data-key="NavGraphExplorer">Architecture & graph explorer</span> in the sidebar (address `/graph`).
+
+<Screenshot
+  name="graph/landing"
+  alt="The start page of the graph explorer with the four views"
+  marks={[
+    {n: 1, region: 'architecture'},
+    {n: 2, region: 'files'},
+    {n: 3, region: 'knowledge'},
+    {n: 4, region: 'cross'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="GxLandingSubtitle">Explore files, architecture, knowledge and cross-project relationships as interactive graphs, built only from indexed,
+source-backed evidence.</span> Each card opens a view with <span class="ci-ui" data-key="AiOpen">Open</span>:
+
+1. <span class="ci-ui" data-key="GxArchitectureTitle">Architecture map</span>: <span class="ci-ui" data-key="GxArchitectureDescription">Projects, modules, services, endpoints, workers, entry points and
+   databases, and how they communicate.</span>
+2. <span class="ci-ui" data-key="GxFilesTitle">File graph</span>: <span class="ci-ui" data-key="GxFilesDescription">Directories and files of a project with imports, references, calls, database
+   usage and documentation links.</span>
+3. <span class="ci-ui" data-key="GxKnowledgeTitle">Knowledge graph</span>: <span class="ci-ui" data-key="GxKnowledgeDescription">The neighbourhood of one entity: features, docs, classes, methods, tables,
+   columns, keys, triggers, endpoints and diagrams.</span>
+4. <span class="ci-ui" data-key="GxCrossProjectTitle">Cross-project map</span>: <span class="ci-ui" data-key="GxCrossProjectDescription">Projects in their own databases, configured project links and relationships
+   resolved across them.</span>
+
+<span class="ci-ui" data-key="GxEvidenceNote">Every relationship links to its evidence (file, lines, certainty). Verified, documented and inferred relationships are drawn
+differently; absence of an edge does not prove absence of a dependency.</span>
+
+## A view {#a-view}
+
+<Screenshot
+  name="graph/architecture"
+  alt="The architecture map of eShop: view tabs, parameters, toolbar, filters, the graph canvas, the evidence panel and the legend"
+  marks={[
+    {n: 1, region: 'views'},
+    {n: 2, region: 'parameters'},
+    {n: 3, region: 'toolbar'},
+    {n: 4, region: 'filters'},
+    {n: 5, region: 'canvas'},
+    {n: 6, region: 'evidence'},
+    {n: 7, region: 'legend'},
+  ]}
+/>
+
+1. The four views as tabs; the current one is highlighted.
+2. The [parameters](#parameters); the graph is computed on the server with <span class="ci-ui" data-key="GxShowGraph">Show graph</span>.
+3. The [toolbar](#the-toolbar): find, group, filter, collapse, export, graph or table.
+4. The **filters** <span class="ci-ui" data-key="GxEntityKinds">Kinds</span> and <span class="ci-ui" data-key="DiagRptProjects">Projects</span> (shown when there is more than one): a pressed chip
+   is shown, a click hides that kind or project.
+5. The [canvas](#canvas-controls).
+6. The [evidence panel](#the-evidence-panel): <span class="ci-ui" data-key="GxEvidenceEmpty">Select a node or relationship to see its evidence.</span>
+7. The **legend**: <span class="ci-ui" data-key="LegendVerified">Verified edge</span>, <span class="ci-ui" data-key="LegendDocumented">Documented only</span>, <span class="ci-ui" data-key="LegendInferred">Inferred</span>,
+   <span class="ci-ui" data-key="GxLegendDeclared">Configured project link</span>, <span class="ci-ui" data-key="GxLegendCycle">In a cycle</span>, <span class="ci-ui" data-key="GxCollapsedGroup">Collapsed group</span>, and
+   <span class="ci-ui">… nodes · … relationships shown</span> (<span class="ci-ui">… nodes · … relationships hidden by filters</span>).
+
+Below the view: <span class="ci-ui">Computed in … ms from … relationships.</span> Every view is a link: the address holds the view and all
+parameters, so a graph can be bookmarked and shared.
+
+### Parameters {#parameters}
+
+| Parameter | Views | Meaning |
+|---|---|---|
+| <span class="ci-ui" data-key="GroupBy_project">Project</span> | All | One project, or <span class="ci-ui" data-key="GxAllProjects">All readable projects</span> (not for the file graph) |
+| <span class="ci-ui" data-key="TargetEntity">Target entity</span> | Knowledge graph | The key or exact name of the entity in the centre (`table:sales.orders`, `OrderService`) |
+| <span class="ci-ui" data-key="GxFolder">Folder</span>, <span class="ci-ui" data-key="AiFile">File</span> | File graph | A folder (<span class="ci-ui" data-key="GxFolderPlaceholder">source/folder (optional)</span>) and a file to focus (<span class="ci-ui" data-key="GxFilePlaceholder">source/path/file.cs (optional)</span>) |
+| <span class="ci-ui" data-key="GxDetailsFor">Relationships of project</span> | Cross-project map | <span class="ci-ui" data-key="GxNoDetails">Overview only</span>, or one project whose cross-project relationships are listed |
+| <span class="ci-ui" data-key="GraphMaxDepth">Maximum depth</span> | Knowledge graph | How many relationships away from the target (default 2) |
+| <span class="ci-ui" data-key="GraphDirection">Graph direction</span> | Knowledge graph, file graph | <span class="ci-ui" data-key="DirectionBoth">Both directions</span>, <span class="ci-ui" data-key="GxOutgoing">Outgoing</span>, <span class="ci-ui" data-key="GxIncoming">Incoming</span> |
+| <span class="ci-ui" data-key="MinimumCertainty">Minimum certainty</span> | All | <span class="ci-ui" data-key="CertaintyVerified">verified</span>, <span class="ci-ui" data-key="CertaintyDocumented">documented</span> or <span class="ci-ui" data-key="CertaintyInferred">inferred</span>. Default *inferred* for the architecture and cross-project maps, *documented* for the others |
+| <span class="ci-ui" data-key="Branch">Branch</span> | All | <span class="ci-ui" data-key="GxAnyBranch">Any branch</span> or one of the indexed branches |
+| <span class="ci-ui" data-key="GxMaxNodes">Max. nodes</span> | All | 10 up to the administrator's limit (graph limits in [Settings](../administration/settings)), in steps of 10; default 150 or the configured default |
+| <span class="ci-ui" data-key="GxIncludeStructure">Include structure</span> | Knowledge graph | <span class="ci-ui" data-key="GxIncludeStructureHint">Also follow containment: table → columns, class → members.</span> |
+
+While a graph is computed, <span class="ci-ui" data-key="Cancel">Cancel</span> stops it (<span class="ci-ui" data-key="GxLoadCancelled">Loading the graph was cancelled.</span>). After
+expansions (see below), <span class="ci-ui" data-key="GxResetExpansions">Reset … expansions</span> returns to the computed graph.
+
+<Screenshot
+  name="graph/reset-expansions"
+  pending
+  alt="The graph with expanded nodes and the button that resets the expansions"
+/>
+
+## The toolbar {#the-toolbar}
+
+<Screenshot
+  name="graph/toolbar"
+  alt="The toolbar: find node, group by, show relationships, collapse all, expand all, Mermaid export and the graph or table switch"
+  marks={[
+    {n: 1, region: 'find'},
+    {n: 2, region: 'group'},
+    {n: 3, region: 'certainty'},
+    {n: 4, region: 'collapse'},
+    {n: 5, region: 'expand'},
+    {n: 6, region: 'mermaid'},
+    {n: 7, region: 'mode'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="GxFindNode">Find node</span> (<span class="ci-ui" data-key="GxFindPlaceholder">Name, key or path</span>) and <span class="ci-ui" data-key="GxFind">Find</span>: the matches are
+   highlighted, <span class="ci-ui">… matches</span>.
+2. <span class="ci-ui" data-key="GroupBy">Group by</span>: <span class="ci-ui" data-key="GxGroupStructure">Structure (folders, modules)</span>, <span class="ci-ui" data-key="GroupBy_project">Project</span>, <span
+   class="ci-ui" data-key="GxGroupKind">Kind</span> or <span class="ci-ui" data-key="GxGroupNone">No grouping</span>. Groups are boxes around their nodes.
+3. <span class="ci-ui" data-key="GxShowCertainty">Show relationships</span>: <span class="ci-ui" data-key="GxCertaintyAllLoaded">All loaded</span>, <span class="ci-ui" data-key="GxCertaintyUpToInferred">Verified, documented,
+   inferred</span>, <span class="ci-ui" data-key="GxCertaintyUpToDocumented">Verified and documented</span> or <span class="ci-ui" data-key="GxCertaintyVerifiedOnly">Verified only</span>. This filters what is already
+   loaded, without asking the server again.
+4. <span class="ci-ui" data-key="CollapseAll">Collapse all</span>: every group becomes one box (<span class="ci-ui" data-key="GxCollapsedGroup">Collapsed group</span>), with its relationships
+   combined.
+5. <span class="ci-ui" data-key="ExpandAll">Expand all</span>: opens all collapsed groups.
+6. <span class="ci-ui" data-key="GxExportMermaid">Mermaid export</span>: see [below](#mermaid-export).
+7. <span class="ci-ui" data-key="GraphTab">Graph</span> or <span class="ci-ui" data-key="GxTableTab">Table</span>.
+
+Grouping, filters and collapsing happen in the browser and are instant.
+
+## Canvas controls {#canvas-controls}
+
+<Screenshot
+  name="graph/canvas-toolbar"
+  alt="The canvas controls: zoom out, zoom level, zoom in, fit to view, re-layout, edge labels and the keyboard hint"
+  marks={[
+    {n: 1, region: 'zoom-out'},
+    {n: 2, region: 'zoom'},
+    {n: 3, region: 'zoom-in'},
+    {n: 4, region: 'fit'},
+    {n: 5, region: 'relayout'},
+    {n: 6, region: 'labels'},
+    {n: 7, region: 'hint'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="ZoomOut">Zoom out</span>, 2. the zoom level in percent, 3. <span class="ci-ui" data-key="ZoomIn">Zoom in</span> (also the mouse wheel).
+4. <span class="ci-ui" data-key="FitToView">Fit to view</span>: the whole graph in the canvas.
+5. <span class="ci-ui" data-key="GxRelayout">Re-layout</span>: arranges the nodes again.
+6. <span class="ci-ui" data-key="GxEdgeLabels">Edge labels</span>: writes the relation (*calls*, *imports*, *reads*, …) on every line.
+7. <span class="ci-ui" data-key="GxKeyboardHint">Arrow keys select, Enter expands, + / - zoom, 0 fits.</span>
+
+With the mouse: drag the background to move the graph, drag a node to move it, click a node or a line to select it, double-click a node to
+expand it. With the keyboard (click the canvas first): the arrow keys move the selection to the nearest node in that direction, <kbd>Enter</kbd>
+expands the selected node, <kbd>+</kbd> / <kbd>-</kbd> zoom, <kbd>0</kbd> fits, <kbd>Esc</kbd> clears the selection.
+
+**Layouts.** Graphs with groups (the architecture map, the file graph, the cross-project map, a knowledge graph with structure) use a
+force-directed layout that keeps the members of a group together. A knowledge graph without groups is laid out in rings around the target
+entity. The positions are remembered per view and project while you stay in the browser tab, so returning to a view shows the same picture.
+
+The canvas needs a wide window; on a narrow one it says <span class="ci-ui" data-key="GraphNarrowFallback">The graph needs a wider screen; the same relations are listed
+below.</span> with <span class="ci-ui" data-key="GxShowTable">Show table</span>. If the canvas cannot start in the browser: <span class="ci-ui" data-key="GxCanvasUnavailable">The graph canvas
+could not be started in this browser; use the table view.</span>
+
+## The table view {#the-table-view}
+
+<Screenshot
+  name="graph/table"
+  alt="The knowledge graph of the table owners as tables, with a selected node and its evidence"
+  marks={[
+    {n: 1, region: 'table'},
+    {n: 2, region: 'evidence'},
+  ]}
+/>
+
+1. <span class="ci-ui">Nodes (…)</span> with <span class="ci-ui" data-key="DiagRptName">Name</span>, <span class="ci-ui" data-key="GxGroupKind">Kind</span>, <span class="ci-ui" data-key="GxGroup">Group</span>,
+   <span class="ci-ui" data-key="GroupBy_project">Project</span>, <span class="ci-ui" data-key="GxDegree">Relations</span>, <span class="ci-ui" data-key="Certainty">Certainty</span> and <span
+   class="ci-ui" data-key="Location">Location</span>, then <span class="ci-ui">Relationships (…)</span> with <span class="ci-ui" data-key="From">From</span>, <span
+   class="ci-ui" data-key="RelationKind">Relation</span>, <span class="ci-ui" data-key="To">To</span>, <span class="ci-ui" data-key="GxRelationCountHeader">Count</span> and certainty. The target is marked <span
+   class="ci-ui" data-key="GxFocus">Focus</span>. A click on a name selects it, like on the canvas.
+2. The evidence of the selection.
+
+The tables show exactly what the canvas shows, sortable and 25 rows per page; they are the accessible way through any graph.
+
+## The evidence panel {#the-evidence-panel}
+
+<Screenshot
+  name="graph/evidence"
+  alt="The evidence panel of a selected node: facts, relationships in view and the actions"
+/>
+
+For a **node**: its name and kind, its role with certainty (<span class="ci-ui">Role: …</span>), <span class="ci-ui" data-key="Unresolved">Unresolved</span> or <span
+class="ci-ui" data-key="GxProjectFailed">Database unavailable</span> when it applies, the facts (<span class="ci-ui" data-key="GxDefinedIn">Defined in</span>, <span class="ci-ui" data-key="GxKey">Key</span>,
+<span class="ci-ui" data-key="Database">Database</span>, <span class="ci-ui" data-key="GxMembers">Members</span>), the contents of a group, and <span class="ci-ui">Relationships in view
+(…)</span>. The actions:
+
+| Action | What it does |
+|---|---|
+| <span class="ci-ui" data-key="GxExpandOutgoing">Expand outgoing</span> / <span class="ci-ui" data-key="GxExpandIncoming">Expand incoming</span> | Loads the node's further relationships into the graph (at most 40 expansions: <span class="ci-ui">At most 40 nodes can be expanded. Reset the expansions or focus a node.</span>) |
+| <span class="ci-ui" data-key="GxLoadMembers">Load contents</span> | Loads the members of a group (the files of a folder, the members of a class) |
+| <span class="ci-ui" data-key="GxCollapseGroup">Collapse group</span> / <span class="ci-ui" data-key="GxExpandGroup">Expand group</span> | Collapses or opens this group |
+| <span class="ci-ui" data-key="GxFocusHere">Focus here</span> | Makes the node the centre of a new graph |
+| <span class="ci-ui" data-key="OpenSourceFile">Open file</span> | The [document](./search#the-document-view) at the definition |
+| <span class="ci-ui" data-key="OpenEntity">Open entity</span> | The entity in the [Knowledge Explorer](./knowledge-explorer#an-entity) |
+| <span class="ci-ui" data-key="GxOpenInKnowledgeGraph">Knowledge graph</span> | The knowledge graph around this node |
+
+For a **relationship**: <span class="ci-ui">… relations</span> combined in this line, badges (<span class="ci-ui" data-key="GxDeclaredLink">Configured link</span>,
+<span class="ci-ui" data-key="CrossProject">cross-project</span>, <span class="ci-ui" data-key="GxInCycle">Cycle</span>, <span class="ci-ui" data-key="GxAggregated">Aggregated</span>, <span class="ci-ui" data-key="GxCrossBoundary">Crosses a
+boundary</span>), <span class="ci-ui">Strongest evidence: …. Each row below is one place where the relationship was found.</span> and the
+evidence rows with file, lines and an excerpt. A configured project link has no rows: <span class="ci-ui" data-key="GxDeclaredHint">An administrator configured this
+project link; it has no source evidence.</span> More rows than listed: <span class="ci-ui">… more evidence rows are not listed.</span>
+
+## The four views {#the-four-views}
+
+### Architecture map {#architecture-map}
+
+The parts of an application and how they communicate: projects, modules (for .NET the projects of a solution), services, endpoints,
+workers, entry points and databases. Relationships are aggregated: one line between two modules stands for all calls or references between
+their members (<span class="ci-ui" data-key="GxAggregated">Aggregated</span>). The [Structure](./projects#structure) section of a project opens it with <span
+class="ci-ui" data-key="GxArchitectureTitle">Architecture map</span>. The default minimum certainty is *inferred*, so name-based links between parts are visible too;
+choose *verified* for what the code proves.
+
+### File graph {#file-graph}
+
+<Screenshot
+  name="graph/files"
+  alt="The file graph of Gin: parameters, the canvas with folders and files and the legend"
+  marks={[
+    {n: 1, region: 'parameters'},
+    {n: 2, region: 'canvas'},
+    {n: 3, region: 'legend'},
+  ]}
+/>
+
+Directories and files of one project (it starts with the [current project](./interface#the-project-switcher)): imports, references, calls,
+database usage and documentation links between files. Enter a <span class="ci-ui" data-key="GxFolder">Folder</span> to look at a part of a large project, a
+<span class="ci-ui" data-key="AiFile">File</span> to centre on it. Without any readable project: <span class="ci-msg" data-key="GxNoProjects">No readable project is available for the
+file graph.</span>
+
+### Knowledge graph {#knowledge-graph}
+
+<Screenshot
+  name="graph/knowledge"
+  alt="The knowledge graph around the table owners of Spring PetClinic with its structure: parameters, completeness notes, the canvas and the evidence panel"
+  marks={[
+    {n: 1, region: 'parameters'},
+    {n: 2, region: 'completeness'},
+    {n: 3, region: 'canvas'},
+    {n: 4, region: 'evidence'},
+  ]}
+/>
+
+The neighbourhood of one entity up to the chosen depth. Without a target: <span class="ci-ui" data-key="GxEmptyTitle">No graph yet</span> — <span class="ci-ui" data-key="GxEmptyKnowledgeHint">Enter an
+entity key or name (for example table:sales.orders or OrderService) to explore its neighbourhood.</span> When the name matches several
+entities, choose one from the list.
+
+### Cross-project map {#cross-project-map}
+
+All your projects, the [links](./projects#linked-projects) an administrator configured (dashed, <span class="ci-ui" data-key="GxLegendDeclared">Configured project
+link</span>) and the relationships ContextIndex resolved between projects (a client calling a backend's endpoint, a shared table). <span
+class="ci-ui" data-key="GxDetailsFor">Relationships of project</span> lists the cross-project relationships of one project in detail.
+
+## Completeness {#completeness}
+
+Large graphs are cut at the limits, and the explorer says so above the graph:
+
+| Note | Meaning |
+|---|---|
+| <span class="ci-msg">… nodes were left out at the node limit of …. Expand fewer nodes, filter or raise the limit.</span> | *Max. nodes* reached. |
+| <span class="ci-msg">… relationships were left out (edge limit … or omitted nodes).</span> | |
+| <span class="ci-msg" data-key="GxScanLimit">A server-side scan limit was reached for this large project; open a folder or focus a file to see more.</span> | Use *Folder* or *File*. |
+| <span class="ci-msg" data-key="GxDepthLimit">The depth limit was reached; more distant relationships may exist.</span> | |
+| <span class="ci-msg">… references could not be resolved to an indexed entity and are not shown.</span> | |
+| <span class="ci-msg">… inferred (potential) relationships are excluded; choose Inferred as minimum certainty to review them.</span> | |
+| <span class="ci-msg">… nodes are hidden by the kind filter.</span> | |
+| <span class="ci-msg">… dependency cycles detected (highlighted).</span> | Cycles are drawn in their own colour. |
+| <span class="ci-msg">Project … could not be read (…); its part of the graph is missing.</span> | A project database did not answer. |
+| <span class="ci-ui" data-key="GxNoNodes">Nothing to show</span> · <span class="ci-ui" data-key="GxNoNodesHint">The filters hide every node, or nothing matches the parameters.</span> | Loosen the filters. |
+| <span class="ci-ui" data-key="GxUnknownView">This explorer view does not exist.</span> | A wrong address. |
+
+When a graph cannot be computed (an unknown file, entity or project), the message is shown with <span class="ci-ui" data-key="GxErrorHint">Check the project, file or
+entity and try again.</span>
+
+## Mermaid export {#mermaid-export}
+
+<Screenshot
+  name="graph/mermaid"
+  alt="The Mermaid export dialog with the flowchart source, Copy Mermaid and Download Mermaid"
+/>
+
+<span class="ci-ui" data-key="GxMermaidHint">Flowchart of exactly what is shown (groups become subgraphs). Paste it into Markdown or a Mermaid editor.</span> <span
+class="ci-ui" data-key="CopyMermaid">Copy Mermaid</span> copies it, <span class="ci-ui" data-key="DownloadMermaid">Download Mermaid</span> saves it as a file.
+
+## Use cases {#use-cases}
+
+- **Onboarding to an application.** Architecture map of the project, grouped by structure: the modules and how they call each other.
+- **Untangling a folder.** File graph with *Folder* set, *Verified only*, and *In a cycle* in the legend for circular imports.
+- **Everything around one table.** Knowledge graph with target `table:orders`, *Include structure* for its columns and keys.
+- **Documentation of the system landscape.** Cross-project map, *Mermaid export*, paste into the architecture document.
+
+## Related pages {#related}
+
+- [Knowledge Explorer](./knowledge-explorer) and [Impact Analysis](./impact-analysis)
+- [Projects](./projects#structure): the structure of a project
+- [MCP tools](../mcp/tools): `get_architecture_map` and `get_cross_project_map` for coding agents

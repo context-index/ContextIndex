@@ -1,0 +1,1339 @@
+using ContextIndex.Core.Security;
+using ContextIndex.Infrastructure.Chat;
+using ContextIndex.Modules.Chat;
+using ContextIndex.Modules.Chat.Conversations;
+using ContextIndex.Modules.Identity;
+using ContextIndex.Modules.Projects;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using ModelContextProtocol.Client;
+
+namespace ContextIndex.Showcase.Docs;
+
+/// <summary>
+/// <c>--docs-steps workspace</c>: the screenshots of the user guide's Workspace part (the interface, Overview, Projects, Search, Knowledge
+/// Explorer, Impact Analysis, the graph explorer, the AI chat, Release notes, Support). Runs on the working installation of the
+/// <c>models</c> step (<c>--reuse-data</c>: the indexed example projects and the downloaded chat models), so it needs that data directory.
+/// Before capturing it points the source folders at this work folder's clones (the data may come from another work folder), turns the
+/// energy-saving schedules off (they would unload models in the middle of a capture), replaces the conversations with three real ones and
+/// produces real API and MCP usage. <c>--only chat/,projects/</c> captures (and composes) only those groups.
+/// </summary>
+public sealed partial class DocsScenario
+{
+    /// <summary>The screenshot groups of this step (name prefixes), in capture order.</summary>
+    public static readonly string[] WorkspaceGroups =
+        ["interface/", "overview/", "projects/", "search/", "explorer/", "impact/", "graph/", "chat/", "release-notes/", "support/"];
+
+    private const string GinQuestion = "How does Gin match a request path to a route with path parameters? Cite the files.";
+    private const string GeneralQuestion = "Explain async and await in C# in three sentences.";
+    private const string ConsentQuestion = "Which projects do I have?";
+
+    private bool Wants(string group) =>
+        options.Only is null || options.Only.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Any(o => group.StartsWith(o, StringComparison.Ordinal) || o.StartsWith(group, StringComparison.Ordinal));
+
+    private async Task WorkspaceAsync(IBrowser browser)
+    {
+        var chatModels = options.ChatModels ?? DefaultChatModels;
+        if (!Directory.Exists(Path.Combine(options.WorkDirectory, "data")))
+            throw new InvalidOperationException("The workspace step needs the working installation of the models step (run --docs-steps models first, then --reuse-data).");
+        log("Workspace (user guide): the working installation");
+        await using var host = await StartAsync("data", new Dictionary<string, string>
+        {
+            ["ContextIndex:Chat:ModelsDirectory"] = Path.Combine(options.CacheDirectory, "chat-models"),
+            // The Support page as shipped (the project's own links); the README images hide it.
+            ["ContextIndex:Support:Enabled"] = "true",
+        }, reuse: true);
+        var user = await host.EnsureAdministratorAsync(AdminUserName, AdminDisplayName, null);
+        var scope = DemoHost.AdminScope with { UserId = user.Id, DisplayName = AdminDisplayName };
+
+        await RepointFoldersAsync(host);
+        var conversations = await PrepareChatAsync(host, scope, chatModels);
+        await GenerateUsageAsync(host, scope);
+        await AcknowledgeAlertsAsync(host, scope);
+        var state = await SignInAsync(browser, host);
+
+        async Task Group(string name, Func<Task> capture)
+        {
+            if (!Wants(name)) return;
+            log($"  {name}");
+            try { await capture(); }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                log($"    {name} FAILED: {ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        await Group("interface/", () => InterfaceShotsAsync(browser, host, state));
+        await Group("overview/", () => EachVariantAsync(browser, host, state, OverviewShotsAsync));
+        await Group("projects/", () => EachVariantAsync(browser, host, state, ProjectShotsAsync));
+        await Group("search/", () => EachVariantAsync(browser, host, state, SearchShotsAsync));
+        await Group("explorer/", () => EachVariantAsync(browser, host, state, ExplorerShotsAsync));
+        await Group("impact/", () => EachVariantAsync(browser, host, state, ImpactShotsAsync));
+        await Group("graph/", () => EachVariantAsync(browser, host, state, GraphShotsAsync));
+        await Group("chat/", () => ChatShotsAsync(browser, host, scope, state, chatModels, conversations));
+        await Group("release-notes/", () => EachVariantAsync(browser, host, state, ReleaseNotesShotsAsync));
+        await Group("support/", () => EachVariantAsync(browser, host, state, SupportShotsAsync));
+    }
+
+    // ------------------------------------------------------------------ preparation
+
+    /// <summary>Points every source folder at the clone of this work folder (the data directory may come from another work folder).</summary>
+    private async Task RepointFoldersAsync(DemoHost host)
+    {
+        await host.WithScopeAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<IProjectsDb>();
+            foreach (var folder in await db.SourceFolders.ToListAsync())
+            {
+                var path = folder.Path.Replace('/', '\\');
+                var at = path.IndexOf("\\repos\\", StringComparison.OrdinalIgnoreCase);
+                if (at < 0) continue;
+                var target = Path.Combine(reposRoot, path[(at + "\\repos\\".Length)..]);
+                if (string.Equals(folder.Path, target, StringComparison.OrdinalIgnoreCase)) continue;
+                folder.Path = target;
+            }
+            await db.SaveChangesAsync();
+        });
+    }
+
+    private sealed record WorkspaceConversations(Guid Gin, Guid General, Guid Consent);
+
+    /// <summary>
+    /// Chat settings for stable captures (no energy-saving schedule, longer answers so a waiting question can be captured), both models
+    /// loaded, and three real conversations instead of the earlier ones: the Gin question with project search, a general question and
+    /// a question about the user's projects in a general chat (the access request).
+    /// </summary>
+    private async Task<WorkspaceConversations> PrepareChatAsync(DemoHost host, AccessScope scope, IReadOnlyList<string> models)
+    {
+        var admin = host.Services.GetRequiredService<ChatAdministrationService>();
+        var settings = (await admin.GetOverviewAsync(scope, CancellationToken.None)).Settings;
+        settings = settings with
+        {
+            Enabled = true,
+            DefaultModel = "local:" + models[0],
+            ActiveModels = models.Select(m => "local:" + m).ToList(),
+            MaxOutputTokens = 2048,
+            Runtime = settings.Runtime with { Schedules = [] },
+        };
+        await admin.SaveSettingsAsync(scope, new SaveChatSettingsRequest { Settings = settings }, CancellationToken.None);
+        foreach (var model in models) await admin.LoadAsync(scope, "local:" + model, CancellationToken.None);
+        await DeleteConversationsAsync(host, scope, new HashSet<Guid>());
+
+        return await host.WithScopeAsync(async sp =>
+        {
+            var chat = sp.GetRequiredService<ChatService>();
+            await chat.DeleteAllAsync(scope, CancellationToken.None);
+            var gin = await chat.CreateAsync(scope, new CreateConversationRequest
+            {
+                ScopeMode = ChatScopeModes.Project, ProjectIds = ["gin"], ProjectSearch = true,
+            }, CancellationToken.None);
+            var general = await chat.CreateAsync(scope, new CreateConversationRequest { ProjectSearch = false }, CancellationToken.None);
+            var consent = await chat.CreateAsync(scope, new CreateConversationRequest { ProjectSearch = false }, CancellationToken.None);
+            return new WorkspaceConversations(gin.Conversation.Id, general.Conversation.Id, consent.Conversation.Id);
+        });
+    }
+
+    /// <summary>Real usage of the example projects: REST searches and MCP tool calls with an API key (usage tab, search latency).</summary>
+    private async Task GenerateUsageAsync(DemoHost host, AccessScope scope)
+    {
+        log("  usage: REST searches and MCP tool calls");
+        var key = await host.WithScopeAsync(sp => sp.GetRequiredService<ApiKeyService>().CreateAsync(scope, "Coding agent (MCP)", null, 90, null, CancellationToken.None));
+        using var http = new HttpClient { BaseAddress = host.BaseUri };
+        http.DefaultRequestHeaders.Add("X-Api-Key", key.Secret);
+        string[] queries =
+        [
+            "route matching with path parameters", "middleware chain abort", "token request validation authorization code", "MudDataGrid sorting",
+            "dependency injection Depends", "owner repository find by last name", "basket checkout integration event", "request body validation",
+        ];
+        foreach (var (query, i) in queries.Select((q, i) => (q, i)))
+        {
+            var mode = (i % 3) switch { 0 => "keyword", 1 => "semantic", _ => "hybrid" };
+            using var response = await http.GetAsync($"/api/v1/search?q={Uri.EscapeDataString(query)}&mode={mode}");
+            if (!response.IsSuccessStatusCode) log($"    search '{query}': HTTP {(int)response.StatusCode}");
+        }
+        var transport = new HttpClientTransport(new HttpClientTransportOptions
+        {
+            Endpoint = new Uri(host.BaseUri, "/mcp"), TransportMode = HttpTransportMode.StreamableHttp,
+            AdditionalHeaders = new Dictionary<string, string> { ["X-Api-Key"] = key.Secret }, Name = "coding-agent",
+        });
+        await using var mcp = await McpClient.CreateAsync(transport);
+        var calls = new (string Tool, Dictionary<string, object?> Arguments)[]
+        {
+            ("get_project_information", new()),
+            ("search_knowledge", new() { ["query"] = "How does the router match path parameters?", ["projectIds"] = new[] { "gin" } }),
+            ("search_knowledge", new() { ["query"] = "Owner validation", ["projectIds"] = new[] { "spring-petclinic" } }),
+            ("search_knowledge", new() { ["query"] = "ordering API endpoints", ["projectIds"] = new[] { "eshop" } }),
+            ("find_entities", new() { ["name"] = "Engine" }),
+            ("find_entities", new() { ["name"] = "Owner" }),
+            ("get_table_details", new() { ["table"] = "owners", ["projectIds"] = new[] { "spring-petclinic" } }),
+            ("analyze_impact", new() { ["entity"] = "table:owners", ["projectIds"] = new[] { "spring-petclinic" } }),
+            ("get_architecture_map", new() { ["projectIds"] = new[] { "eshop" } }),
+            ("search_knowledge", new() { ["query"] = "background tasks", ["projectIds"] = new[] { "fastapi" } }),
+        };
+        foreach (var (tool, arguments) in calls)
+        {
+            try { await mcp.CallToolAsync(tool, arguments); }
+            catch (Exception ex) { log($"    MCP {tool}: {ex.Message}"); }
+        }
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private async Task EachVariantAsync(IBrowser browser, DemoHost host, string state, Func<IPage, DocsVariant, Task> action)
+    {
+        var contexts = new List<IBrowserContext>();
+        try
+        {
+            var pages = new Dictionary<DocsVariant, IPage>();
+            foreach (var variant in DocsVariant.All)
+            {
+                var context = await NewContextAsync(browser, host, variant, state);
+                contexts.Add(context);
+                pages[variant] = await context.NewPageAsync();
+            }
+            await ForAllAsync(pages, async (page, variant) =>
+            {
+                try { await action(page, variant); }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    log($"    [{variant}] {ex.GetType().Name}: {ex.Message.Split('\n')[0]}");
+                }
+            });
+        }
+        finally
+        {
+            foreach (var context in contexts) await context.DisposeAsync();
+        }
+    }
+
+    /// <summary>The regions that exist on the page (inside <paramref name="within"/> when given): optional parts are only numbered when shown.</summary>
+    private static async Task<Regions> PresentAsync(IPage page, Regions regions, string? within = null)
+    {
+        var present = new Regions();
+        foreach (var (name, selector) in regions)
+        {
+            var locator = within is null ? page.Locator(selector) : page.Locator(within).First.Locator(selector);
+            if (await locator.CountAsync() > 0 && await locator.First.IsVisibleAsync()) present.Add(name, selector);
+        }
+        return present;
+    }
+
+    /// <summary>A step that may not be available on every page state: logged and skipped instead of ending the group.</summary>
+    private async Task TryShotAsync(string name, DocsVariant variant, Func<Task> shot)
+    {
+        try { await shot(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            log($"    {name} [{variant}] skipped: {ex.GetType().Name}: {ex.Message.Split('\n')[0]}");
+        }
+    }
+
+    private static Task ShowIndicatorAsync(IPage page) =>
+        page.AddStyleTagAsync(new() { Content = "[data-testid=resource-indicator] { visibility: visible !important; }" });
+
+    /// <summary>A fixed element covering the window: a detail view of exactly what a phone shows.</summary>
+    private static async Task AddViewportFrameAsync(IPage page)
+    {
+        await page.EvaluateAsync("""
+            () => {
+                document.getElementById('ci-docs-viewport')?.remove();
+                const frame = document.createElement('div');
+                frame.id = 'ci-docs-viewport';
+                frame.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483647;';
+                document.body.appendChild(frame);
+            }
+            """);
+    }
+
+    private static async Task WaitGoneAsync(IPage page, string selector, int timeout = 30_000)
+    {
+        try { await page.Locator(selector).First.WaitForAsync(new() { State = WaitForSelectorState.Hidden, Timeout = timeout }); }
+        catch (TimeoutException) { }
+    }
+
+    // ------------------------------------------------------------------ the interface
+
+    private async Task InterfaceShotsAsync(IBrowser browser, DemoHost host, string state)
+    {
+        await EachVariantAsync(browser, host, state, async (page, variant) =>
+        {
+            await GotoAsync(page, "/");
+            await page.Locator("[data-testid=kpis]").WaitForAsync();
+            await SettleAsync(page, 900);
+            await TryShotAsync("interface/shell", variant, () => shots.PageAsync(page, variant, "interface/shell", "/", new Regions
+            {
+                { "sidebar", "#ci-sidebar" },
+                { "topbar", ".ci-topbar" },
+                { "content", "#ci-main" },
+            }, until: "[data-testid=kpis]", below: 60, fade: true));
+
+            await ShowIndicatorAsync(page);
+            await TryShotAsync("interface/topbar", variant, async () => await shots.DetailAsync(page, variant, "interface/topbar", ".ci-topbar", await PresentAsync(page, new Regions
+            {
+                { "collapse", ".ci-topbar-collapse" },
+                { "crumbs", "[data-testid=breadcrumbs]" },
+                { "search", "[data-testid=global-search]" },
+                { "indicator", "[data-testid=resource-indicator]" },
+                { "bell", ".ci-bell" },
+                { "language", "[data-testid=language-picker]" },
+                { "theme", "[data-testid=theme-toggle]" },
+                { "user", "[data-testid=user-menu]" },
+            }, ".ci-topbar"), pad: 12));
+            await SettleAsync(page, 100);
+
+            await TryShotAsync("interface/sidenav", variant, async () =>
+            {
+                // The sidebar scrolls inside the window: a tall window shows all of it.
+                await page.SetViewportSizeAsync(DocsShots.ViewportWidth, 2300);
+                await page.WaitForTimeoutAsync(600);
+                await shots.DetailAsync(page, variant, "interface/sidenav", ".ci-shell-sidebar-inner", new Regions
+            {
+                { "brand", "[data-testid=brand-home]" },
+                { "switcher", ".ci-sidenav-switcher" },
+                { "workspace", ".ci-sidenav-nav > .ci-sidenav-section:nth-child(1)" },
+                { "monitoring", ".ci-sidenav-nav > .ci-sidenav-section:nth-child(2)" },
+                { "ai", ".ci-sidenav-nav > .ci-sidenav-section:nth-child(3)" },
+                { "developers", ".ci-sidenav-nav > .ci-sidenav-section:nth-child(4)" },
+                { "administration", ".ci-sidenav-nav > .ci-sidenav-section:nth-child(5)" },
+                { "instance", "[data-testid=instance-card]" },
+                { "madein", "[data-testid=made-in-switzerland]" },
+            });
+                await page.SetViewportSizeAsync(DocsShots.ViewportWidth, DocsShots.ViewportHeight);
+                await page.WaitForTimeoutAsync(400);
+            });
+
+            await TryShotAsync("interface/switcher", variant, async () =>
+            {
+                await page.Locator("[data-testid=project-switcher]").ClickAsync();
+                await page.Locator(".ci-switcher-menu .ci-menu-list").WaitForAsync();
+                await page.WaitForTimeoutAsync(300);
+                await shots.DetailAsync(page, variant, "interface/switcher", ".ci-switcher-menu .ci-menu-list");
+                await page.Keyboard.PressAsync("Escape");
+                await page.WaitForTimeoutAsync(200);
+            });
+
+            await TryShotAsync("interface/language", variant, async () =>
+            {
+                await page.Locator("[data-testid=language-picker-trigger]").ClickAsync();
+                await page.Locator(".ci-langpick-list").WaitForAsync();
+                await page.WaitForTimeoutAsync(300);
+                await shots.DetailAsync(page, variant, "interface/language", ".ci-langpick-list");
+                await page.Locator("[data-testid=language-picker-trigger]").ClickAsync();
+                await page.WaitForTimeoutAsync(200);
+            });
+
+            await TryShotAsync("interface/user-menu", variant, async () =>
+            {
+                await page.Locator("[data-testid=user-menu]").ClickAsync();
+                var list = page.Locator(".ci-menu:has([data-testid=user-menu]) .ci-menu-list");
+                await list.WaitForAsync();
+                await page.WaitForTimeoutAsync(300);
+                await shots.DetailAsync(page, variant, "interface/user-menu", ".ci-menu:has([data-testid=user-menu]) .ci-menu-list");
+                await page.Keyboard.PressAsync("Escape");
+                await page.WaitForTimeoutAsync(200);
+            });
+
+            await TryShotAsync("interface/notifications", variant, async () =>
+            {
+                await page.Locator("[data-testid=notification-bell]").ClickAsync();
+                var drawer = page.Locator("[data-testid=notification-drawer]");
+                await drawer.Locator(".ci-drawer-body").WaitForAsync();
+                await page.WaitForTimeoutAsync(800);
+                // The alerts of this run were acknowledged before capturing: "Show resolved" lists them with their outcome.
+                if (await drawer.Locator("[data-testid=notification-item]").CountAsync() == 0)
+                {
+                    await drawer.Locator(".ci-drawer-body .ci-cluster-between [role=switch], .ci-drawer-body .ci-cluster-between input[type=checkbox]").First.ClickAsync(new() { Force = true });
+                    await page.WaitForTimeoutAsync(1500);
+                }
+                await shots.DetailAsync(page, variant, "interface/notifications", "[data-testid=notification-drawer]", await PresentAsync(page, new Regions
+                {
+                    { "summary", ".ci-drawer-body .ci-cluster-between" },
+                    { "item", "[data-testid=notification-item]" },
+                    { "footer", ".ci-drawer-foot" },
+                }, "[data-testid=notification-drawer]"));
+                await page.Keyboard.PressAsync("Escape");
+                await page.WaitForTimeoutAsync(300);
+            });
+
+            await TryShotAsync("interface/search", variant, async () =>
+            {
+                var input = page.Locator("[data-ci-gs-input]");
+                await input.ClickAsync();
+                await input.PressSequentiallyAsync("search", new() { Delay = 40 });
+                await page.Locator("[data-testid=gs-group-code]").WaitForAsync(new() { Timeout = 30_000 });
+                await WaitGoneAsync(page, "[data-testid=gs-searching]");
+                await page.WaitForTimeoutAsync(500);
+                await shots.PageAsync(page, variant, "interface/search", "/", await PresentAsync(page, new Regions
+                {
+                    { "field", ".ci-gs-box" },
+                    { "pages", "[data-testid=gs-group-pages]" },
+                    { "code", "[data-testid=gs-group-code]" },
+                    { "entities", "[data-testid=gs-group-entities]" },
+                    { "all", "[data-kind=seeall]" },
+                    { "keys", ".ci-gs-foot" },
+                }), until: "[data-testid=gs-panel]", below: 40);
+                await page.Keyboard.PressAsync("Escape");
+                await page.WaitForTimeoutAsync(300);
+            });
+
+            await TryShotAsync("interface/collapsed", variant, async () =>
+            {
+                await page.Locator(".ci-topbar-collapse").ClickAsync();
+                await page.WaitForTimeoutAsync(600);
+                await shots.PageAsync(page, variant, "interface/collapsed", "/", new Regions
+                {
+                    { "sidebar", "#ci-sidebar" },
+                    { "toggle", ".ci-topbar-collapse" },
+                }, until: "[data-testid=kpis]", below: 60, fade: true);
+                await page.Locator(".ci-topbar-collapse").ClickAsync();
+                await page.WaitForTimeoutAsync(300);
+            });
+        });
+
+        // Phone layout: the window of a phone (390 × 844), the drawer closed and open.
+        foreach (var variant in DocsVariant.All)
+        {
+            await using var context = await browser.NewContextAsync(new BrowserNewContextOptions
+            {
+                BaseURL = host.BaseUrl, StorageState = state, Locale = variant.Language == "ar" ? "ar" : "en-US", TimezoneId = "Europe/Zurich",
+                ColorScheme = variant.Theme == "dark" ? ColorScheme.Dark : ColorScheme.Light, ViewportSize = new ViewportSize { Width = 390, Height = 844 },
+                DeviceScaleFactor = Capture.Scale, ReducedMotion = ReducedMotion.Reduce, IsMobile = true, HasTouch = true, BypassCSP = true,
+            });
+            await context.AddCookiesAsync([new Cookie { Name = ".AspNetCore.Culture", Value = $"c={variant.Language}|uic={variant.Language}", Url = host.BaseUrl }]);
+            await context.AddInitScriptAsync($"try {{ localStorage.setItem('ci-theme', '{variant.Theme}'); }} catch (e) {{}}");
+            var page = await context.NewPageAsync();
+            await TryShotAsync("interface/phone", variant, async () =>
+            {
+                await GotoAsync(page, "/");
+                await page.Locator("[data-testid=kpis]").WaitForAsync();
+                await SettleAsync(page, 900);
+                await AddViewportFrameAsync(page);
+                await shots.DetailAsync(page, variant, "interface/phone", "#ci-docs-viewport");
+                await page.Locator(".ci-topbar-drawer").ClickAsync();
+                await page.WaitForTimeoutAsync(700);
+                await AddViewportFrameAsync(page);
+                await shots.DetailAsync(page, variant, "interface/phone-menu", "#ci-docs-viewport");
+            });
+        }
+    }
+
+    // ------------------------------------------------------------------ overview
+
+    private async Task OverviewShotsAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/");
+        await page.Locator("[data-testid=recent-activity]").WaitForAsync();
+        await SettleAsync(page, 900);
+        await shots.PageAsync(page, variant, "overview/page", "/", await PresentAsync(page, new Regions
+        {
+            { "actions", ".ci-page-header-actions" },
+            { "summary", "[data-testid=overview-summary]" },
+            { "hero", "[data-testid=hero-search]" },
+            { "kpis", "[data-testid=kpis]" },
+            { "throughput", "[data-testid=throughput]" },
+            { "health", "[data-testid=system-health]" },
+            { "projects", "[data-testid=overview-projects]" },
+            { "attention", "[data-testid=needs-attention]" },
+            { "activity", "[data-testid=recent-activity]" },
+        }));
+        await shots.DetailAsync(page, variant, "overview/health", "[data-testid=system-health]");
+    }
+
+    // ------------------------------------------------------------------ projects
+
+    private async Task ProjectShotsAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/projects");
+        await page.Locator("[data-testid=project-list] tbody tr").First.WaitForAsync();
+        await SettleAsync(page, 600);
+        await TryShotAsync("projects/list", variant, async () => await shots.PageAsync(page, variant, "projects/list", "/projects", await PresentAsync(page, new Regions
+        {
+            { "actions", ".ci-page-header-actions" },
+            { "filter", ".ci-project-filter" },
+            { "table", "[data-testid=project-list] table" },
+            { "row-actions", "[data-testid=project-list] tbody tr:first-child .ci-actions" },
+        }), until: "[data-testid=project-list]", below: 40));
+
+        // The wizard: every step, a failed "Next", a rejected folder.
+        await TryShotAsync("projects/wizard", variant, async () =>
+        {
+            await GotoAsync(page, "/projects/new");
+            await page.Locator("[data-testid=wizard-details]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "projects/wizard-details", "/projects/new", new Regions
+            {
+                { "stepper", ".ci-stepper" },
+                { "name", ".ci-field:has(#project-name)" },
+                { "id", ".ci-field:has(#project-id)" },
+                { "description", ".ci-field:has(#project-description)" },
+                { "summary", ".ci-wizard-summary" },
+                { "footer", ".ci-wizard-footer" },
+            });
+            await page.Locator(".ci-wizard-footer button").Last.ClickAsync();
+            await page.Locator(".ci-validation-summary").WaitForAsync();
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "projects/wizard-errors", "/projects/new", new Regions
+            {
+                { "summary", ".ci-validation-summary" },
+                { "step", ".ci-stepper" },
+                { "name", ".ci-field:has(#project-name)" },
+                { "id", ".ci-field:has(#project-id)" },
+            }, until: "[data-testid=wizard-details]", below: 40, fade: true);
+
+            await page.Locator("#project-name").FillAsync("Gin (v1.12)");
+            await page.Locator("#project-description").FillAsync("HTTP web framework written in Go.");
+            await page.WaitForTimeoutAsync(300);
+            await page.Locator(".ci-wizard-footer button").Last.ClickAsync();
+            var code = page.Locator("[data-testid=folders-code] .ci-path-input").First;
+            await code.WaitForAsync();
+            await code.FillAsync(Path.Combine(reposRoot, "gin"));
+            await code.BlurAsync();
+            var docs = page.Locator("[data-testid=folders-documentation] .ci-path-input").First;
+            await docs.FillAsync(Path.Combine(reposRoot, "gin", "documentation"));
+            await docs.BlurAsync();
+            await page.WaitForTimeoutAsync(1500);
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "projects/wizard-sources", "/projects/new", new Regions
+            {
+                { "location", "#wizard-step > .ci-section:first-child" },
+                { "code", "[data-testid=folders-code]" },
+                { "docs", "[data-testid=folders-documentation]" },
+                { "summary", ".ci-wizard-summary" },
+            }, until: "[data-testid=folders-documentation]", below: 60, fade: true);
+            await shots.DetailAsync(page, variant, "projects/wizard-folder", "[data-testid=folders-documentation] [data-testid=source-folder-row]", new Regions
+            {
+                { "path", ".ci-path-control" },
+                { "state", ".ci-path-state" },
+                { "message", ".ci-path-message" },
+                { "name", ".ci-folder-row-name" },
+            }, pad: 20);
+            await shots.DetailAsync(page, variant, "projects/wizard-filetypes", "#wizard-step > .ci-section:last-of-type", pad: 0);
+
+            await docs.FillAsync(Path.Combine(reposRoot, "gin", "docs"));
+            await docs.BlurAsync();
+            await page.WaitForTimeoutAsync(1200);
+            await page.Locator(".ci-wizard-footer button").Last.ClickAsync();
+            await page.Locator("[data-testid=project-storage]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "projects/wizard-indexing", "/projects/new", new Regions
+            {
+                { "schedule", "#wizard-step > .ci-section:first-child" },
+                { "database", "[data-testid=project-storage]" },
+                { "embedding", "[data-testid=project-embedding]" },
+            }, until: "[data-testid=project-storage]", below: 300, fade: true);
+            await page.Locator(".ci-wizard-footer button").Last.ClickAsync();
+            await page.Locator("[data-testid=wizard-review]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "projects/wizard-review", "/projects/new", new Regions
+            {
+                { "review", "[data-testid=wizard-review] .ci-review" },
+                { "notes", "[data-testid=wizard-review] .ci-callout" },
+                { "footer", ".ci-wizard-footer" },
+            });
+        });
+
+        // The project page.
+        await TryShotAsync("projects/detail", variant, async () =>
+        {
+            await GotoAsync(page, "/projects/fastapi");
+            await page.Locator("[data-testid=folder-editor]").First.WaitForAsync();
+            await page.WaitForTimeoutAsync(2500);
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "projects/detail", "/projects/fastapi", new Regions
+            {
+                { "header", ".ci-page-header-text" },
+                { "actions", ".ci-page-header-actions" },
+                { "tiles", ".ci-page > .ci-grid" },
+                { "general", ".ci-section:has(#project-name)" },
+            }, until: ".ci-section:has(#project-name)", below: 60, fade: true);
+            await shots.DetailAsync(page, variant, "projects/folder", "[data-testid=folder-editor]", new Regions
+            {
+                { "head", ".ci-folder-head" },
+                { "path", ".ci-path" },
+                { "name", ".ci-field:has([id$='-name'])" },
+                { "kind", ".ci-form-grid:has([id$='-name']) > .ci-field:nth-child(2)" },
+                { "git-mode", ".ci-form-grid:has([id$='-name']) > .ci-field:nth-child(3)" },
+                { "git-ref", ".ci-field:has([id$='-gitref'])" },
+                { "scope", ".ci-form-grid:has([id$='-name']) > .ci-field:nth-child(5)" },
+                { "max-size", ".ci-field:has([id$='-maxfilesizekb'])" },
+                { "extensions", ".ci-field:has([id$='-includeextensions'])" },
+                { "gitignore", ".ci-check" },
+                { "excludes", ".ci-field:has([id$='-excludepatterns'])" },
+                { "git", "[data-testid=git-info]" },
+            });
+            await shots.DetailAsync(page, variant, "projects/savebar", ".ci-savebar", pad: 12);
+        });
+
+        // Linked projects (an unsaved link) and the save bar with unsaved changes; the page is closed without saving.
+        await TryShotAsync("projects/links", variant, async () =>
+        {
+            var other = await page.Context.NewPageAsync();
+            try
+            {
+                await GotoAsync(other, "/projects/fastapi");
+                await other.Locator("#project-links").WaitForAsync();
+                await other.Locator("#project-links .ci-section-actions button").ClickAsync();
+                await other.Locator("#project-links .ci-link-row").WaitForAsync();
+                await SettleAsync(other);
+                await shots.DetailAsync(other, variant, "projects/links", "#project-links", new Regions
+                {
+                    { "add", ".ci-section-actions" },
+                    { "project", ".ci-link-row .ci-field:nth-child(1)" },
+                    { "kind", ".ci-link-row .ci-field:nth-child(2)" },
+                    { "remove", ".ci-link-row > button" },
+                });
+                await shots.DetailAsync(other, variant, "projects/savebar-dirty", ".ci-savebar", await PresentAsync(other, new Regions
+                {
+                    { "state", ".ci-badge" },
+                    { "discard", ".ci-push" },
+                    { "save", ":scope > button:last-child" },
+                }, ".ci-savebar"), pad: 12);
+            }
+            finally
+            {
+                await other.CloseAsync(new() { RunBeforeUnload = false });
+            }
+        });
+
+        // The knowledge database and "Change database".
+        await TryShotAsync("projects/database", variant, async () =>
+        {
+            await GotoAsync(page, "/projects/gin");
+            var panel = page.Locator("[data-testid=project-database]");
+            await panel.Locator("[data-testid=project-database-facts]").WaitForAsync();
+            await panel.Locator(".ci-section-actions button").First.ClickAsync();
+            await page.WaitForTimeoutAsync(1500);
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/database", "[data-testid=project-database]", await PresentAsync(page, new Regions
+            {
+                { "check", ".ci-section-actions button:first-child" },
+                { "change", "[data-testid=change-database-button]" },
+                { "provider", "[data-testid=project-database-facts] > div:nth-child(1)" },
+                { "health", "[data-testid=project-database-facts] > div:nth-child(2)" },
+                { "size", "[data-testid=project-database-facts] > div:nth-child(3)" },
+                { "checked", "[data-testid=project-database-facts] > div:nth-child(4)" },
+                { "indexing", "[data-testid=project-database-facts] > div:nth-child(5)" },
+                { "migration", "[data-testid=project-database-facts] > div:nth-child(6)" },
+                { "location", "[data-testid=project-database-facts] > div:nth-child(7)" },
+            }, "[data-testid=project-database]"));
+            await page.Locator("[data-testid=change-database-button]").ClickAsync();
+            var dialog = page.Locator("[data-testid=change-database-dialog]");
+            await dialog.Locator("[data-testid=check-target]").WaitForAsync();
+            await dialog.Locator("[data-testid=check-target]").ClickAsync();
+            await dialog.Locator("[data-testid=migration-plan]").WaitForAsync();
+            await page.WaitForTimeoutAsync(500);
+            await shots.DetailAsync(page, variant, "projects/change-database", "[data-testid=change-database-dialog]", await PresentAsync(page, new Regions
+            {
+                { "target", ".ci-radio-cards:nth-of-type(1)" },
+                { "method", ".ci-radio-cards:nth-of-type(2)" },
+                { "check", "[data-testid=check-target]" },
+                { "plan", "[data-testid=migration-plan]" },
+                { "blocker", ".ci-callout:not([data-testid=migration-warning])" },
+                { "warning", "[data-testid=migration-warning]" },
+                { "confirm", "label:has(input[type=checkbox])" },
+            }, "[data-testid=change-database-dialog]"));
+            await page.Keyboard.PressAsync("Escape");
+        });
+
+        await TryShotAsync("projects/structure", variant, async () =>
+        {
+            await GotoAsync(page, "/projects/eshop");
+            await page.Locator("[data-testid=structure-subprojects]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/structure", "[data-testid=project-structure]", await PresentAsync(page, new Regions
+            {
+                { "map", ".ci-section-actions" },
+                { "summary", "[data-testid=project-structure-summary]" },
+                { "container", "[data-testid=structure-container]" },
+                { "subproject", "[data-testid=structure-subproject]" },
+                { "toggle", "[data-testid=structure-toggle]" },
+            }, "[data-testid=project-structure]"), focus: true);
+        });
+
+        // Statistics & quality with its three tabs.
+        await TryShotAsync("projects/statistics", variant, async () =>
+        {
+            await GotoAsync(page, "/projects/eshop/statistics");
+            await page.Locator("[data-testid=project-kpis]").WaitForAsync();
+            await SettleAsync(page, 700);
+            await shots.PageAsync(page, variant, "projects/statistics", "/projects/eshop/statistics", new Regions
+            {
+                { "actions", ".ci-page-header-actions" },
+                { "kpis", "[data-testid=project-kpis]" },
+                { "tabs", "[role=tablist]" },
+                { "durations", "[data-testid=durations]" },
+                { "estimate", "[data-testid=reindex-estimate]" },
+                { "embedding", "[data-testid=embedding-info]" },
+            }, until: "[data-testid=embedding-info]", below: 40, fade: true);
+            await GotoAsync(page, "/projects/eshop/statistics?tab=quality");
+            await page.Locator("[data-testid=quality-report]").WaitForAsync(new() { Timeout = 60_000 });
+            await SettleAsync(page, 500);
+            await shots.DetailAsync(page, variant, "projects/quality", "[data-testid=quality-report]", new Regions
+            {
+                { "score", "[data-testid=quality-score]" },
+                { "tiles", ".ci-kpis" },
+            }, pad: 0, focus: true);
+            await GotoAsync(page, "/projects/eshop/statistics?tab=usage&range=24h");
+            await page.Locator("[data-testid=project-usage] [data-testid=project-usage-range]").WaitForAsync();
+            await page.WaitForTimeoutAsync(1500);
+            await SettleAsync(page);
+            await page.Locator("[data-testid=analytics-totals]").WaitForAsync(new() { Timeout = 30_000 });
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "projects/usage", "[data-testid=project-usage]", new Regions
+            {
+                { "range", "[data-testid=project-usage-range]" },
+                { "totals", "[data-testid=analytics-totals]" },
+                { "status", "[data-testid=status-distribution]" },
+            }, focus: true);
+            await page.Locator("[data-testid=project-usage-range] .ci-segment").Last.ClickAsync();
+            await page.Locator("[data-testid=time-range-custom]").WaitForAsync();
+            await page.WaitForTimeoutAsync(300);
+            await shots.DetailAsync(page, variant, "projects/range-custom", "[data-testid=project-usage-range]", new Regions
+            {
+                { "presets", ".ci-segmented" },
+                { "from", "[data-testid=time-range-from]" },
+                { "until", "[data-testid=time-range-to]" },
+                { "apply", ".ci-range-actions" },
+                { "hint", ".ci-range-hint" },
+            }, pad: 20);
+        });
+    }
+
+    // ------------------------------------------------------------------ search
+
+    private const string SearchQuery = "How does Gin match a route with path parameters?";
+
+    private async Task SearchShotsAsync(IPage page, DocsVariant variant)
+    {
+        var url = "/search?q=" + Uri.EscapeDataString(SearchQuery);
+        await GotoAsync(page, url);
+        await page.Locator("[data-testid=search-result]").First.WaitForAsync(new() { Timeout = 60_000 });
+        await SettleAsync(page, 700);
+        await TryShotAsync("search/page", variant, async () => await shots.PageAsync(page, variant, "search/page", "/search", await PresentAsync(page, new Regions
+        {
+            { "query", ".ci-search-row" },
+            { "mode", ".ci-search-panel .ci-cluster-lg:has(#mode-hint)" },
+            { "scope", "[data-testid=search-scope]" },
+            { "filters", ".ci-search-panel .ci-cluster:has([data-testid=search-projects-filter])" },
+            { "tabs", ".ci-results-bar" },
+            { "result", "[data-testid=search-result]" },
+            { "related", "[data-testid=related-entities]" },
+            { "legend", ".ci-legend-card" },
+        }), until: ":nth-match([data-testid=search-result], 2)", below: 40, fade: true));
+        await TryShotAsync("search/result", variant, () => shots.DetailAsync(page, variant, "search/result", "[data-testid=search-result]", new Regions
+        {
+            { "title", ".ci-result-titleline" },
+            { "score", ".ci-result-score" },
+            { "reference", ".ci-sourceref" },
+            { "excerpt", ".ci-result-excerpt" },
+            { "actions", ".ci-result-actions" },
+        }));
+        await TryShotAsync("search/filters", variant, async () =>
+        {
+            await page.Locator("[data-testid=search-projects-filter]").ClickAsync();
+            await page.Locator("[data-testid=search-filters]").WaitForAsync();
+            await page.WaitForTimeoutAsync(300);
+            await shots.DetailAsync(page, variant, "search/filters", "[data-testid=search-filters]", new Regions
+            {
+                { "projects", ".ci-fieldset:nth-of-type(1)" },
+                { "kinds", ".ci-fieldset:nth-of-type(2)" },
+                { "fields", ".ci-form-grid" },
+                { "switches", ":scope > .ci-cluster-lg" },
+                { "actions", ".ci-form-actions" },
+            }, pad: 24);
+        });
+        await TryShotAsync("search/empty", variant, async () =>
+        {
+            await GotoAsync(page, "/search");
+            await page.Locator("[data-testid=search-slash-hint]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "search/empty", "/search", new Regions
+            {
+                { "panel", ".ci-search-panel" },
+                { "hint", "[data-testid=search-slash-hint]" },
+            });
+        });
+        await TryShotAsync("search/document", variant, async () =>
+        {
+            await GotoAsync(page, url);
+            await page.Locator("[data-testid=search-result] .ci-result-actions a").First.ClickAsync();
+            await page.Locator(".ci-doc-toolbar").WaitForAsync(new() { Timeout = 30_000 });
+            await page.WaitForTimeoutAsync(1200);
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "search/document", "/documents", await PresentAsync(page, new Regions
+            {
+                { "header", ".ci-page-header" },
+                { "toolbar", ".ci-doc-toolbar" },
+                { "facts", ".ci-doc-facts" },
+                { "outline", ".ci-outline" },
+            }), until: ".ci-doc-toolbar", below: 520, fade: true);
+        });
+    }
+
+    // ------------------------------------------------------------------ knowledge explorer
+
+    private async Task ExplorerShotsAsync(IPage page, DocsVariant variant)
+    {
+        await TryShotAsync("explorer/page", variant, async () =>
+        {
+            await GotoAsync(page, "/explore?q=Owner&kind=class&project=spring-petclinic");
+            await page.Locator("[data-testid=entity-table] tbody tr").First.WaitForAsync(new() { Timeout = 30_000 });
+            await SettleAsync(page, 600);
+            await shots.PageAsync(page, variant, "explorer/page", "/explore", new Regions
+            {
+                { "find", ".ci-explore-search" },
+                { "impact", ".ci-page-grid > .ci-stack > .ci-section:nth-child(1)" },
+                { "hierarchy", ".ci-page-grid > .ci-stack > .ci-section:nth-child(2)" },
+                { "table", ".ci-page-grid > .ci-stack > .ci-section:nth-child(3)" },
+                { "results", "[data-testid=entity-results]" },
+            }, until: ":nth-match([data-testid=entity-table] tbody tr, 4)", below: 40, fade: true);
+        });
+        await TryShotAsync("explorer/entity", variant, async () =>
+        {
+            await GotoAsync(page, "/explore/entity?key=" + Uri.EscapeDataString("type:org.springframework.samples.petclinic.owner.owner"));
+            await page.Locator("[role=tablist]").WaitForAsync(new() { Timeout = 30_000 });
+            await SettleAsync(page, 700);
+            await shots.PageAsync(page, variant, "explorer/entity", "/explore/entity", new Regions
+            {
+                { "header", ".ci-page-header-text" },
+                { "actions", ".ci-page-header-actions" },
+                { "filters", ".ci-page > .ci-cluster-lg" },
+                { "tabs", "[role=tablist]" },
+                { "outgoing", ".ci-page-grid > .ci-stack:first-child > .ci-section:nth-child(1)" },
+                { "incoming", ".ci-page-grid > .ci-stack:first-child > .ci-section:nth-child(2)" },
+                { "definitions", ".ci-page-grid > .ci-stack:nth-child(2) > .ci-section:nth-child(1)" },
+            }, until: "[role=tablist]", below: 640, fade: true);
+        });
+        await TryShotAsync("explorer/table", variant, async () =>
+        {
+            await GotoAsync(page, "/explore/table?name=owners");
+            await page.Locator(".ci-page-header").WaitForAsync();
+            await page.WaitForTimeoutAsync(1500);
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "explorer/table", "/explore/table", until: ".ci-page-header", below: 760, fade: true);
+        });
+        await TryShotAsync("explorer/hierarchy", variant, async () =>
+        {
+            await GotoAsync(page, "/explore/hierarchy?project=fastapi");
+            await page.Locator(".ci-page-header").WaitForAsync();
+            await page.WaitForTimeoutAsync(1500);
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "explorer/hierarchy", "/explore/hierarchy", until: ".ci-page-header", below: 640, fade: true);
+        });
+    }
+
+    // ------------------------------------------------------------------ impact analysis
+
+    private async Task ImpactShotsAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/impact?key=" + Uri.EscapeDataString("table:owners"));
+        await page.Locator("[data-testid=impact-report]").WaitForAsync(new() { Timeout = 60_000 });
+        await page.WaitForTimeoutAsync(1500);
+        await SettleAsync(page, 500);
+        await TryShotAsync("impact/page", variant, async () => await shots.PageAsync(page, variant, "impact/page", "/impact", await PresentAsync(page, new Regions
+        {
+            { "question", ".ci-page-header-text" },
+            { "export", ".ci-page-header-actions" },
+            { "parameters", ".ci-impact-params" },
+            { "direction", ".ci-page > .ci-cluster:has(#graph-direction)" },
+            { "graph", "[data-testid=graph-workbench]" },
+            { "evidence", ".ci-workbench-evidence" },
+        }), until: "[data-testid=graph-workbench]", below: 60, fade: true));
+        await TryShotAsync("impact/report", variant, async () => await shots.DetailAsync(page, variant, "impact/report", "[data-testid=impact-report]", await PresentAsync(page, new Regions
+        {
+            { "completeness", ".ci-callout" },
+            { "summary", ".ci-impact-summary" },
+            { "confirmed", "[data-testid=impact-confirmed]" },
+            { "possible", "[data-testid=impact-possible]" },
+        }, "[data-testid=impact-report]"), focus: true));
+    }
+
+    // ------------------------------------------------------------------ graph explorer
+
+    private async Task GraphShotsAsync(IPage page, DocsVariant variant)
+    {
+        await TryShotAsync("graph/landing", variant, async () =>
+        {
+            await GotoAsync(page, "/graph");
+            await page.Locator("[data-testid=graph-landing]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "graph/landing", "/graph", new Regions
+            {
+                { "architecture", ".gx-card:nth-child(1)" },
+                { "files", ".gx-card:nth-child(2)" },
+                { "knowledge", ".gx-card:nth-child(3)" },
+                { "cross", ".gx-card:nth-child(4)" },
+            });
+        });
+
+        async Task Canvas(string path)
+        {
+            await GotoAsync(page, path);
+            await page.Locator("[data-testid=graph-canvas-host] canvas").First.WaitForAsync(new() { Timeout = 60_000 });
+            await page.WaitForTimeoutAsync(3500);
+            await SettleAsync(page, 500);
+        }
+
+        await TryShotAsync("graph/architecture", variant, async () =>
+        {
+            await Canvas("/graph/architecture?project=eshop");
+            await shots.PageAsync(page, variant, "graph/architecture", "/graph/architecture", await PresentAsync(page, new Regions
+            {
+                { "views", "[data-testid=graph-view-tabs]" },
+                { "parameters", "[data-testid=graph-parameters]" },
+                { "toolbar", ".gx-toolbar" },
+                { "filters", ".gx-filters" },
+                { "canvas", "[data-testid=graph-canvas]" },
+                { "evidence", ".gx-side" },
+                { "legend", ".gx-legend" },
+            }), until: ".gx-legend", below: 140);
+            await shots.DetailAsync(page, variant, "graph/canvas-toolbar", ".gx-canvas-toolbar", new Regions
+            {
+                { "zoom-out", ":scope > button:nth-of-type(1)" },
+                { "zoom", "[data-testid=graph-zoom]" },
+                { "zoom-in", ":scope > button:nth-of-type(2)" },
+                { "fit", "[data-testid=graph-fit]" },
+                { "relayout", "[data-testid=graph-relayout]" },
+                { "labels", ".gx-canvas-switch" },
+                { "hint", ".gx-canvas-hint" },
+            }, pad: 12);
+            await shots.DetailAsync(page, variant, "graph/toolbar", ".gx-toolbar", new Regions
+            {
+                { "find", ".gx-find" },
+                { "group", ".gx-groupby" },
+                { "certainty", ".gx-certainty" },
+                { "collapse", "[data-testid=graph-collapse-all]" },
+                { "expand", "[data-testid=graph-expand-all]" },
+                { "mermaid", "[data-testid=graph-mermaid]" },
+                { "mode", ".gx-toolbar-actions [role=tablist]" },
+            }, pad: 12);
+            await page.Locator("[data-testid=graph-mermaid]").ClickAsync();
+            await page.Locator("[data-testid=graph-mermaid-source]").WaitForAsync();
+            await page.WaitForTimeoutAsync(400);
+            await shots.DetailAsync(page, variant, "graph/mermaid", "[data-testid=graph-mermaid-dialog]");
+            await page.Keyboard.PressAsync("Escape");
+        });
+
+        await TryShotAsync("graph/knowledge", variant, async () =>
+        {
+            await Canvas("/graph/knowledge?project=spring-petclinic&certainty=inferred&structure=true&focus=" + Uri.EscapeDataString("table:owners"));
+            await shots.PageAsync(page, variant, "graph/knowledge", "/graph/knowledge", await PresentAsync(page, new Regions
+            {
+                { "parameters", "[data-testid=graph-parameters]" },
+                { "completeness", "[data-testid=graph-completeness]" },
+                { "canvas", "[data-testid=graph-canvas]" },
+                { "evidence", ".gx-side" },
+            }), until: ".gx-legend", below: 140);
+            // The table view and the evidence of one node.
+            log($"    [{variant}] graph/knowledge: table view");
+            await page.Locator(".gx-toolbar-actions [role=tab]").Last.ClickAsync(new() { Force = true });
+            await page.Locator("[data-testid=graph-table]").WaitForAsync();
+            log($"    [{variant}] graph/knowledge: table shown");
+            await page.Locator("[data-testid=graph-table] .gx-link").First.ClickAsync(new() { Timeout = 60_000 });
+            await page.WaitForTimeoutAsync(1500);
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "graph/table", "/graph/knowledge", await PresentAsync(page, new Regions
+            {
+                { "table", "[data-testid=graph-table]" },
+                { "evidence", ".gx-side" },
+            }), until: ".gx-side", below: 80, fade: true);
+            await shots.DetailAsync(page, variant, "graph/evidence", ".gx-side", focus: true);
+        });
+
+        await TryShotAsync("graph/files", variant, async () =>
+        {
+            await Canvas("/graph/files?project=gin");
+            await shots.PageAsync(page, variant, "graph/files", "/graph/files", await PresentAsync(page, new Regions
+            {
+                { "parameters", "[data-testid=graph-parameters]" },
+                { "canvas", "[data-testid=graph-canvas]" },
+                { "legend", ".gx-legend" },
+            }), until: ".gx-legend", below: 140);
+        });
+
+        await TryShotAsync("graph/cross-project", variant, async () =>
+        {
+            await Canvas("/graph/cross-project");
+            await shots.PageAsync(page, variant, "graph/cross-project", "/graph/cross-project", await PresentAsync(page, new Regions
+            {
+                { "parameters", "[data-testid=graph-parameters]" },
+                { "canvas", "[data-testid=graph-canvas]" },
+                { "footnote", "[data-testid=graph-footnote]" },
+            }), until: "[data-testid=graph-footnote]", below: 40);
+        });
+    }
+
+    // ------------------------------------------------------------------ AI chat
+
+    private async Task ChatShotsAsync(IBrowser browser, DemoHost host, AccessScope scope, string state, IReadOnlyList<string> models,
+        WorkspaceConversations conversations)
+    {
+        var admin = host.Services.GetRequiredService<ChatAdministrationService>();
+        var defaultRef = "local:" + models[0];
+        var secondRef = models.Count > 1 ? "local:" + models[1] : null;
+
+        // The three conversations, asked once in the real UI (English).
+        await using (var context = await NewContextAsync(browser, host, DocsVariant.All[0], state))
+        {
+            var page = await context.NewPageAsync();
+            foreach (var (id, question) in new[] { (conversations.Gin, GinQuestion), (conversations.General, GeneralQuestion), (conversations.Consent, ConsentQuestion) })
+            {
+                await GotoAsync(page, $"/chat/{id}");
+                await page.GetByTestId("chat-input").FillAsync(question);
+                await page.GetByTestId("chat-send").ClickAsync();
+                await page.Locator("[data-testid=chat-answer][data-status=complete], [data-testid=chat-answer][data-status=no-evidence], [data-testid=chat-consent]")
+                    .Last.WaitForAsync(new() { Timeout = 300_000 });
+                await page.WaitForTimeoutAsync(800);
+            }
+        }
+        await host.WithScopeAsync(sp => sp.GetRequiredService<ChatService>().UpdateMemoryAsync(scope, conversations.Gin, new UpdateMemoryRequest
+        {
+            Enabled = true,
+            Memory = "- I work on the Gin router; prefer short answers with Go examples.\n- Always name the file and the function.",
+        }, CancellationToken.None));
+        var keep = new HashSet<Guid> { conversations.Gin, conversations.General, conversations.Consent };
+
+        foreach (var variant in DocsVariant.All)
+        {
+            await using var context = await NewContextAsync(browser, host, variant, state);
+            var page = await context.NewPageAsync();
+
+            await TryShotAsync("chat/page", variant, async () =>
+            {
+                await GotoAsync(page, $"/chat/{conversations.Gin}");
+                await page.Locator("[data-testid=chat-answer]").First.WaitForAsync();
+                await SettleAsync(page, 700);
+                await shots.PageAsync(page, variant, "chat/page", "/chat", await PresentAsync(page, new Regions
+                {
+                    { "conversations", "[data-testid=chat-conversations]" },
+                    { "header", "[data-testid=chat-header]" },
+                    { "question", "[data-testid=chat-question]" },
+                    { "answer", "[data-testid=chat-answer]" },
+                    { "composer", "[data-testid=chat-composer]" },
+                }));
+                await shots.DetailAsync(page, variant, "chat/header", "[data-testid=chat-header]", new Regions
+                {
+                    { "sidebar", "[data-testid=chat-sidebar-toggle]" },
+                    { "new", "[data-testid=chat-new-header]" },
+                    { "title", ".ci-chat-title-row" },
+                    { "mode", "[data-testid=chat-mode-summary]" },
+                    { "memory", "[data-testid=chat-memory-open]" },
+                    { "export", "[data-testid=chat-export]" },
+                    { "options", "[data-testid=chat-options-toggle]" },
+                }, pad: 12);
+                await shots.DetailAsync(page, variant, "chat/sidebar", "[data-testid=chat-conversations]", await PresentAsync(page, new Regions
+                {
+                    { "new", "[data-testid=chat-new]" },
+                    { "search", ".ci-chat-search" },
+                    { "group", ".ci-chat-sidebar-title" },
+                    { "conversation", ".ci-chat-conversation.is-active" },
+                    { "actions", ".ci-chat-conversation.is-active .ci-chat-conversation-actions" },
+                    { "footer", ".ci-chat-sidebar-foot" },
+                }, "[data-testid=chat-conversations]"));
+            });
+
+            await TryShotAsync("chat/answer", variant, async () =>
+            {
+                // The answer is taller than the window and scrolls inside the chat: a tall window shows all of it.
+                await page.SetViewportSizeAsync(DocsShots.ViewportWidth, 2600);
+                await page.WaitForTimeoutAsync(800);
+                await page.Locator("[data-testid=chat-sources-button]").First.ClickAsync();
+                await page.WaitForTimeoutAsync(700);
+                await shots.DetailAsync(page, variant, "chat/answer", "[data-testid=chat-answer]", await PresentAsync(page, new Regions
+                {
+                    { "head", ".ci-chat-msg-head" },
+                    { "tools", "[data-testid=chat-tool-calls]" },
+                    { "body", "[data-testid=chat-answer-body]" },
+                    { "from", "[data-testid=chat-attribution-summary]" },
+                    { "cards", "[data-testid=chat-source-cards]" },
+                    { "sources", "[data-testid=chat-sources-button]" },
+                    { "copy", "[data-testid=chat-copy-answer]" },
+                    { "regenerate", "[data-testid=chat-regenerate]" },
+                    { "feedback", "[data-testid=chat-feedback-up]" },
+                    { "metrics", "[data-testid=chat-metrics]" },
+                }, "[data-testid=chat-answer]"));
+                await page.SetViewportSizeAsync(DocsShots.ViewportWidth, DocsShots.ViewportHeight);
+                await page.WaitForTimeoutAsync(500);
+                var citation = page.Locator("[data-testid=chat-answer-body] a.ci-cite").First;
+                if (await citation.CountAsync() > 0) await citation.ClickAsync();
+                else await page.Locator("[data-testid=chat-source-card]").First.ClickAsync();
+                await page.Locator("[data-testid=chat-evidence] [data-testid=chat-sources]").WaitForAsync();
+                await page.WaitForTimeoutAsync(600);
+                await shots.DetailAsync(page, variant, "chat/sources", "[data-testid=chat-evidence]", await PresentAsync(page, new Regions
+                {
+                    { "group", ".ci-chat-source-group-title" },
+                    { "budget", ".ci-budget" },
+                    { "selected", ".ci-chat-source-item.is-selected" },
+                    { "item", ".ci-chat-source-item:not(.is-selected)" },
+                }, "[data-testid=chat-evidence]"));
+                await page.Keyboard.PressAsync("Escape");
+                await page.WaitForTimeoutAsync(300);
+            });
+
+            await TryShotAsync("chat/composer", variant, async () =>
+            {
+                await shots.DetailAsync(page, variant, "chat/composer", "[data-testid=chat-composer]", await PresentAsync(page, new Regions
+                {
+                    { "modes", ".ci-chat-modes" },
+                    { "scope", "[data-testid=chat-scope-toggle]" },
+                    { "think", "[data-testid=chat-toggle-reasoning]" },
+                    { "model", "[data-testid=chat-model-picker]" },
+                    { "input", ".ci-chat-composer-box" },
+                    { "send", "[data-testid=chat-send]" },
+                    { "summary", "[data-testid=chat-composer-summary]" },
+                    { "hint", ".ci-chat-composer-hint" },
+                }, "[data-testid=chat-composer]"));
+                await page.Locator("[data-testid=chat-scope-toggle]").ClickAsync();
+                await page.Locator("[data-testid=chat-scope]").WaitForAsync();
+                await page.WaitForTimeoutAsync(300);
+                await shots.DetailAsync(page, variant, "chat/scope", "[data-testid=chat-scope]", await PresentAsync(page, new Regions
+                {
+                    { "mode", ".ci-segmented" },
+                    { "project", "[data-testid=chat-scope-project]" },
+                    { "done", "[data-testid=chat-scope-done]" },
+                }, "[data-testid=chat-scope]"), pad: 12);
+                await page.Locator("[data-testid=chat-scope-done]").ClickAsync();
+                await page.Locator("[data-testid=chat-model]").ClickAsync();
+                await page.Locator("[data-testid=chat-model-popover]").WaitForAsync();
+                await page.WaitForTimeoutAsync(400);
+                await shots.DetailAsync(page, variant, "chat/picker", "[data-testid=chat-model-popover]", await PresentAsync(page, new Regions
+                {
+                    { "default", "[data-testid=chat-model-option][data-default=true]" },
+                    { "dot", "[data-testid=chat-model-option][data-default=true] [data-testid=chat-model-dot]" },
+                    { "slots", "[data-testid=chat-model-option][data-default=true] [data-testid=chat-model-slots]" },
+                    { "other", "[data-testid=chat-model-option][data-default=false]" },
+                }, "[data-testid=chat-model-popover]"));
+                await page.Keyboard.PressAsync("Escape");
+                await page.WaitForTimeoutAsync(300);
+                await page.Locator("[data-testid=chat-toggle-reasoning]").ClickAsync(new() { Force = true });
+                await page.Locator("[data-testid=chat-think-hint]").WaitForAsync();
+                await page.WaitForTimeoutAsync(300);
+                await shots.DetailAsync(page, variant, "chat/think-hint", "[data-testid=chat-composer]", new Regions
+                {
+                    { "think", "[data-testid=chat-toggle-reasoning]" },
+                    { "hint", "[data-testid=chat-think-hint]" },
+                });
+                await page.Locator("[data-testid=chat-toggle-reasoning]").ClickAsync(new() { Force = true });
+            });
+
+            await TryShotAsync("chat/options", variant, async () =>
+            {
+                await page.Locator("[data-testid=chat-options-toggle]").ClickAsync();
+                await page.Locator("[data-testid=chat-options] [data-testid=chat-options-save]").WaitForAsync();
+                await page.WaitForTimeoutAsync(400);
+                await shots.DetailAsync(page, variant, "chat/options", "[data-testid=chat-options]");
+                await page.Keyboard.PressAsync("Escape");
+                await page.WaitForTimeoutAsync(300);
+                await page.Locator("[data-testid=chat-memory-open]").ClickAsync();
+                await page.Locator("[data-testid=chat-memory-drawer] [data-testid=chat-memory-conversation]").WaitForAsync();
+                await page.WaitForTimeoutAsync(400);
+                await shots.DetailAsync(page, variant, "chat/memory", "[data-testid=chat-memory-drawer]");
+                await page.Keyboard.PressAsync("Escape");
+            });
+
+            await TryShotAsync("chat/consent", variant, async () =>
+            {
+                await GotoAsync(page, $"/chat/{conversations.Consent}");
+                await page.Locator("[data-testid=chat-consent]").WaitForAsync();
+                await SettleAsync(page, 500);
+                await shots.DetailAsync(page, variant, "chat/consent", "[data-testid=chat-consent-card]", await PresentAsync(page, new Regions
+                {
+                    { "title", "[data-testid=chat-consent-title]" },
+                    { "reason", "[data-testid=chat-consent-reason]" },
+                    { "access", "[data-testid=chat-consent-access]" },
+                    { "projects", "[data-testid=chat-consent-projects]" },
+                    { "safe", "[data-testid=chat-consent-safe]" },
+                    { "actions", ".ci-chat-consent-actions" },
+                }, "[data-testid=chat-consent-card]"), pad: 20);
+            });
+
+            await TryShotAsync("chat/welcome", variant, async () =>
+            {
+                await GotoAsync(page, "/chat");
+                await page.Locator("[data-testid=chat-welcome]").WaitForAsync();
+                await SettleAsync(page, 500);
+                await shots.PageAsync(page, variant, "chat/welcome", "/chat", await PresentAsync(page, new Regions
+                {
+                    { "modes", ".ci-chat-mode-cards" },
+                    { "suggestions", ".ci-chat-suggestions" },
+                    { "composer", "[data-testid=chat-composer]" },
+                }));
+            });
+
+            // A question that waits for a free chat slot (two long answers take both slots of the default model), the conversation list
+            // while answers run in the background, and the picker of a busy model.
+            await TryShotAsync("chat/queued", variant, async () =>
+            {
+                // One chat at a time for the default model during this step: one long answer takes the slot, the next question waits.
+                await SetParallelAsync(admin, scope, defaultRef, 1);
+                var blocker = await context.NewPageAsync();
+                try
+                {
+                    // Both conversations on the default model (new conversations would preselect the model chosen last).
+                    var (blockerId, questionId) = await host.WithScopeAsync(async sp =>
+                    {
+                        var chat = sp.GetRequiredService<ChatService>();
+                        var first = await chat.CreateAsync(scope, new CreateConversationRequest { Model = defaultRef, ProjectSearch = false }, CancellationToken.None);
+                        var second = await chat.CreateAsync(scope, new CreateConversationRequest
+                        {
+                            Model = defaultRef, ScopeMode = ChatScopeModes.Project, ProjectIds = ["gin"], ProjectSearch = true,
+                        }, CancellationToken.None);
+                        return (first.Conversation.Id, second.Conversation.Id);
+                    });
+                    await GotoAsync(blocker, $"/chat/{blockerId}");
+                    await blocker.GetByTestId("chat-input").FillAsync(
+                        "Write a detailed, step-by-step explanation of how HTTP routers use radix trees, with examples. At least 800 words.");
+                    await blocker.GetByTestId("chat-send").ClickAsync();
+                    log($"    [{variant}] blocker sent");
+                    if (!await WaitForAsync(admin, scope, defaultRef, s => s.Running >= 1, TimeSpan.FromSeconds(120)))
+                        throw new InvalidOperationException("the first answer did not start");
+                    await GotoAsync(page, $"/chat/{questionId}");
+                    await page.GetByTestId("chat-input").FillAsync("Which HTTP methods does Gin's RouterGroup support? Cite the files.");
+                    await page.GetByTestId("chat-send").ClickAsync();
+                    log($"    [{variant}] question sent");
+                    await page.Locator("[data-testid=chat-queue-hint]").WaitForAsync(new() { Timeout = 60_000 });
+                    await page.WaitForTimeoutAsync(800);
+                    await page.AddStyleTagAsync(new() { Content = "* { caret-color: transparent !important; } [data-testid=resource-indicator] { visibility: hidden !important; }" });
+                    await shots.DetailAsync(page, variant, "chat/queued", ".ci-chat-answer.is-streaming", await PresentAsync(page, new Regions
+                    {
+                        { "phase", "[data-testid=chat-phase]" },
+                        { "hint", "[data-testid=chat-queue-hint]" },
+                    }, ".ci-chat-answer.is-streaming"), pad: 20);
+                    await shots.DetailAsync(page, variant, "chat/stop", "[data-testid=chat-composer]", new Regions
+                    {
+                        { "stop", "[data-testid=chat-stop]" },
+                        { "state", ".ci-chat-composer-foot" },
+                    });
+                    // Leave the conversations at once: both answers continue in the background and the list shows their states.
+                    await GotoAsync(page, "/chat");
+                    try { await page.Locator("[data-testid=chat-conversation][data-state]").First.WaitForAsync(new() { Timeout = 10_000 }); }
+                    catch (TimeoutException) { log($"    [{variant}] no conversation state shown"); }
+                    await page.WaitForTimeoutAsync(500);
+                    await shots.DetailAsync(page, variant, "chat/background", "[data-testid=chat-conversations]", await PresentAsync(page, new Regions
+                    {
+                        { "answering", "[data-testid=chat-conversation][data-state=generating]" },
+                        { "queued", "[data-testid=chat-conversation][data-state=queued]" },
+                    }, "[data-testid=chat-conversations]"));
+                    await page.Locator("[data-testid=chat-model]").ClickAsync();
+                    await page.Locator("[data-testid=chat-model-popover]").WaitForAsync();
+                    await page.WaitForTimeoutAsync(1500);
+                    await shots.DetailAsync(page, variant, "chat/picker-busy", "[data-testid=chat-model-popover]", await PresentAsync(page, new Regions
+                    {
+                        { "busy", "[data-testid=chat-model-option][data-default=true]" },
+                        { "free", "[data-testid=chat-model-suggestion]" },
+                    }, "[data-testid=chat-model-popover]"));
+                    await page.Keyboard.PressAsync("Escape");
+                    await blocker.CloseAsync();
+                    await WaitForAsync(admin, scope, defaultRef, s => s.Running == 0 && s.Queued == 0, TimeSpan.FromSeconds(300));
+                    await GotoAsync(page, "/chat");
+                    await page.WaitForTimeoutAsync(1500);
+                    await shots.DetailAsync(page, variant, "chat/unseen", "[data-testid=chat-conversations]", await PresentAsync(page, new Regions
+                    {
+                        { "unseen", "[data-testid=chat-conversation][data-state=unseen]" },
+                    }, "[data-testid=chat-conversations]"));
+                }
+                finally
+                {
+                    if (!blocker.IsClosed) await blocker.CloseAsync();
+                    await SetParallelAsync(admin, scope, defaultRef, 2);
+                }
+            });
+            await DeleteConversationsAsync(host, scope, keep);
+
+            // A model that is not loaded while automatic loading is off: the failed answer and the models to switch to.
+            if (secondRef is not null)
+                await TryShotAsync("chat/model-issue", variant, async () =>
+                {
+                    await SetAutoLoadAsync(admin, scope, secondRef, false);
+                    await admin.EjectAsync(scope, new EjectModelRequest(secondRef, Force: true));
+                    await Task.Delay(1500);
+                    var id = await host.WithScopeAsync(async sp => (await sp.GetRequiredService<ChatService>().CreateAsync(scope,
+                        new CreateConversationRequest { Model = secondRef, ProjectSearch = false }, CancellationToken.None)).Conversation.Id);
+                    await GotoAsync(page, $"/chat/{id}");
+                    await page.GetByTestId("chat-input").FillAsync("Hello! What can you do?");
+                    await page.GetByTestId("chat-send").ClickAsync();
+                    await page.Locator("[data-testid=chat-model-issue]").WaitForAsync(new() { Timeout = 60_000 });
+                    await page.WaitForTimeoutAsync(600);
+                    await shots.DetailAsync(page, variant, "chat/model-issue", "[data-testid=chat-log]", await PresentAsync(page, new Regions
+                    {
+                        { "status", "[data-testid=chat-answer] .ci-chat-msg-head" },
+                        { "error", "[data-testid=chat-answer-error]" },
+                        { "issue", "[data-testid=chat-model-issue] .ci-chat-issue-head" },
+                        { "alternative", "[data-testid=chat-model-alternative]" },
+                        { "admin", "[data-testid=chat-issue-admin]" },
+                    }, "[data-testid=chat-log]"), focus: true);
+                });
+            if (secondRef is not null)
+            {
+                await SetAutoLoadAsync(admin, scope, secondRef, null);
+                try { await admin.LoadAsync(scope, secondRef, CancellationToken.None); }
+                catch (Exception ex) { log($"    reloading {secondRef}: {ex.Message}"); }
+            }
+            await DeleteConversationsAsync(host, scope, keep);
+        }
+    }
+
+    private static async Task SetParallelAsync(ChatAdministrationService admin, AccessScope scope, string model, int parallel)
+    {
+        var settings = (await admin.GetOverviewAsync(scope, CancellationToken.None)).Settings;
+        var overrides = new Dictionary<string, ModelRuntimeOverride>(settings.Runtime.Models, StringComparer.Ordinal);
+        overrides[model] = (overrides.GetValueOrDefault(model) ?? new ModelRuntimeOverride()) with { MaxParallelChats = parallel };
+        await admin.SaveSettingsAsync(scope, new SaveChatSettingsRequest { Settings = settings with { Runtime = settings.Runtime with { Models = overrides } } },
+            CancellationToken.None);
+    }
+
+    private static async Task SetAutoLoadAsync(ChatAdministrationService admin, AccessScope scope, string model, bool? autoLoad)
+    {
+        var settings = (await admin.GetOverviewAsync(scope, CancellationToken.None)).Settings;
+        var overrides = new Dictionary<string, ModelRuntimeOverride>(settings.Runtime.Models, StringComparer.Ordinal);
+        overrides[model] = (overrides.GetValueOrDefault(model) ?? new ModelRuntimeOverride()) with { AutoLoad = autoLoad };
+        await admin.SaveSettingsAsync(scope, new SaveChatSettingsRequest { Settings = settings with { Runtime = settings.Runtime with { Models = overrides } } },
+            CancellationToken.None);
+    }
+
+    private static Task DeleteConversationsAsync(DemoHost host, AccessScope scope, IReadOnlySet<Guid> keep) => host.WithScopeAsync(async sp =>
+    {
+        // New conversations follow the default model again (asking with another model makes it the preselected one).
+        var db = sp.GetRequiredService<ContextIndex.Modules.Chat.Conversations.IChatDb>();
+        if (await db.ChatUserSettings.FirstOrDefaultAsync(u => u.UserId == scope.UserId) is { } user)
+        {
+            user.LastModel = null;
+            await db.SaveChangesAsync();
+        }
+        var chat = sp.GetRequiredService<ChatService>();
+        foreach (var conversation in await chat.ListAsync(scope, CancellationToken.None))
+            if (!keep.Contains(conversation.Id))
+                try { await chat.DeleteAsync(scope, conversation.Id, CancellationToken.None); }
+                catch (InvalidOperationException) { }
+    });
+
+    // ------------------------------------------------------------------ release notes, support
+
+    private async Task ReleaseNotesShotsAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/release-notes");
+        await page.Locator("[data-testid=rn-installed]").WaitForAsync();
+        await SettleAsync(page, 500);
+        await shots.PageAsync(page, variant, "release-notes/page", "/release-notes", await PresentAsync(page, new Regions
+        {
+            { "installed", "[data-testid=rn-installed]" },
+            { "search", "[data-testid=rn-search]" },
+            { "filters", "[data-testid=rn-filters]" },
+            { "release", "[data-testid=rn-release]" },
+        }), until: "[data-testid=rn-release]", below: 40, fade: true);
+    }
+
+    private async Task SupportShotsAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/support");
+        await page.Locator("[data-testid=support-page]").WaitForAsync();
+        await SettleAsync(page, 800);
+        await shots.PageAsync(page, variant, "support/page", "/support", await PresentAsync(page, new Regions
+        {
+            { "ways", "[data-testid=support-links]" },
+            { "note", "[data-testid=support-links] + p" },
+            { "sponsors", "[data-testid=support-sponsors]" },
+        }));
+    }
+}
