@@ -54,6 +54,13 @@ public sealed record IndexLogEntry
 
 public sealed record IndexLogPage(int Total, IReadOnlyList<IndexLogEntry> Items, bool PathsRedacted);
 
+/// <summary>
+/// A log entry found by <see cref="IndexingLogService.SearchAsync"/>: a diagnostic of a run (<paramref name="DiagnosticId"/>) or the error of
+/// a run (stage "run"). <paramref name="Message"/> has absolute server paths redacted unless the caller manages the project.
+/// </summary>
+public sealed record IndexLogSearchHit(Guid RunId, string ProjectId, DateTimeOffset Timestamp, string Level, string Stage, string? Path, int? Line,
+    string Message, long? DiagnosticId);
+
 public sealed record IndexLogQuery
 {
     public string? Level { get; init; }
@@ -185,6 +192,57 @@ public sealed class IndexingLogService(IMonitoringDb db, IProjectsDb projectsDb,
                 throw new ArgumentException("format must be json or csv.");
         }
     }
+
+    /// <summary>
+    /// Log entries of the indexing runs of every project the caller can read whose message, file, stage or component contains
+    /// <paramref name="text"/> (case-insensitive), newest first: diagnostics of the most recent <see cref="SearchWindow"/> entries and the
+    /// errors of the most recent <see cref="SearchRunWindow"/> runs (the run pages filter the whole log). For projects the caller cannot
+    /// manage, absolute server paths are redacted and an entry only matches by its redacted text, so the search does not reveal them.
+    /// </summary>
+    public async Task<(IReadOnlyList<IndexLogSearchHit> Items, bool HasMore)> SearchAsync(AccessScope scope, string text, int limit,
+        CancellationToken cancellationToken)
+    {
+        var needle = (text ?? "").Trim().ToLowerInvariant();
+        if (needle.Length == 0) return ([], false);
+        limit = Math.Clamp(limit, 1, 100);
+        var ids = await ReadableAsync(scope, null, cancellationToken);
+        if (ids.Count == 0) return ([], false);
+        var take = limit * 4 + 1;
+        var diagnostics = await db.IndexDiagnostics.AsNoTracking().Where(d => ids.Contains(d.ProjectId))
+            .OrderByDescending(d => d.Id).Take(SearchWindow)
+            .Where(d => d.Message.ToLower().Contains(needle) || (d.Path != null && d.Path.ToLower().Contains(needle))
+                        || d.Stage.ToLower().Contains(needle) || (d.Component != null && d.Component.ToLower().Contains(needle)))
+            .OrderByDescending(d => d.Id).Take(take).ToListAsync(cancellationToken);
+        var runs = await db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId) && r.Error != null)
+            .OrderByDescending(r => r.QueuedAt).Take(SearchRunWindow)
+            .Where(r => r.Error!.ToLower().Contains(needle))
+            .OrderByDescending(r => r.QueuedAt).Take(take).ToListAsync(cancellationToken);
+
+        var hits = new List<IndexLogSearchHit>(diagnostics.Count + runs.Count);
+        foreach (var d in diagnostics)
+        {
+            var message = scope.CanManage(d.ProjectId) ? d.Message : await redactor.RedactAsync(d.Message, cancellationToken) ?? "";
+            if (!scope.CanManage(d.ProjectId) && !Matches(needle, message, d.Path, d.Stage, d.Component)) continue;
+            hits.Add(new IndexLogSearchHit(d.RunId, d.ProjectId, d.CreatedAt, LevelOf(d.Severity), d.Stage, d.Path, d.Line, message, d.Id));
+        }
+        foreach (var r in runs)
+        {
+            var error = scope.CanManage(r.ProjectId) ? r.Error! : await redactor.RedactAsync(r.Error, cancellationToken) ?? "";
+            if (!scope.CanManage(r.ProjectId) && !Matches(needle, error)) continue;
+            var level = r.Status == IndexRunStatus.Failed ? LogLevels.Error : LogLevels.Warning;
+            hits.Add(new IndexLogSearchHit(r.Id, r.ProjectId, r.FinishedAt ?? r.StartedAt ?? r.QueuedAt, level, "run", null, null, error, null));
+        }
+        var ordered = hits.OrderByDescending(h => h.Timestamp).ThenByDescending(h => h.DiagnosticId ?? 0).ToList();
+        return (ordered.Take(limit).ToList(), ordered.Count > limit || diagnostics.Count == take || runs.Count == take);
+
+        static bool Matches(string needle, params string?[] values) =>
+            values.Any(v => v is not null && v.Contains(needle, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Most recent diagnostics searched by <see cref="SearchAsync"/>.</summary>
+    public const int SearchWindow = 5000;
+    /// <summary>Most recent runs whose errors <see cref="SearchAsync"/> searches.</summary>
+    public const int SearchRunWindow = 500;
 
     /// <summary>Queues an incremental run for the project of <paramref name="runId"/>; files that failed to be read or stored are retried by it.</summary>
     public async Task<RetryFailedResult> RetryFailedAsync(AccessScope scope, Guid runId, bool fullRebuild, CancellationToken cancellationToken)

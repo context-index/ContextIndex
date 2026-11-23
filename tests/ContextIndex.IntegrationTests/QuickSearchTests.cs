@@ -2,8 +2,11 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json;
+using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Conversations;
 using ContextIndex.Modules.Identity;
@@ -15,8 +18,10 @@ namespace ContextIndex.IntegrationTests;
 
 /// <summary>
 /// The global search of the top bar (<see cref="QuickSearchService"/>, <see cref="QuickSearchCatalog"/>): every group is authorized like its
-/// page. A reader sees only granted projects and their code and symbols, only their own conversations and API keys (names, never secrets),
-/// and no administrator groups; results are capped per group, cancellation stops the query, and the ranking puts exact names first.
+/// page. A reader sees only granted projects and their code, symbols and indexing log entries (server paths redacted), only their own
+/// conversations and API keys (names, never secrets), only the chat models they may use and no administrator groups; administrators get
+/// only plugins in effect from an approved package. Results are capped per group, cancellation stops the query, and the ranking puts exact
+/// names first.
 /// </summary>
 public sealed class QuickSearchTests(QuickSearchTests.Fixture fixture) : IClassFixture<QuickSearchTests.Fixture>
 {
@@ -58,6 +63,55 @@ public sealed class QuickSearchTests(QuickSearchTests.Fixture fixture) : IClassF
             var keys = scope.ServiceProvider.GetRequiredService<ApiKeyService>();
             await keys.CreateAsync(await ScopeOfAsync(ReaderId), "reader zanzibar key", null, null, null, CancellationToken.None);
             await keys.CreateAsync(await ScopeOfAsync(AdminId), "admin zanzibar key", null, null, null, CancellationToken.None);
+
+            // Indexing logs: a diagnostic and a failed run in each project; beta's never reach the reader, and the server path
+            // (D:\zanzisecret\...) is redacted for the reader, who cannot manage alpha.
+            var now = DateTimeOffset.UtcNow;
+            var alphaRun = new IndexRun
+            {
+                ProjectId = "alpha", Status = IndexRunStatus.CompletedWithErrors, Trigger = IndexTrigger.Manual, QueuedAt = now.AddMinutes(-10),
+                StartedAt = now.AddMinutes(-10), FinishedAt = now.AddMinutes(-9),
+            };
+            var alphaFailed = new IndexRun
+            {
+                ProjectId = "alpha", Status = IndexRunStatus.Failed, Trigger = IndexTrigger.Manual, QueuedAt = now.AddMinutes(-8), StartedAt = now.AddMinutes(-8),
+                FinishedAt = now.AddMinutes(-7), Error = @"zanzibarlog: the folder D:\zanzisecret\alpha could not be read",
+            };
+            var betaRun = new IndexRun
+            {
+                ProjectId = "beta", Status = IndexRunStatus.Failed, Trigger = IndexTrigger.Manual, QueuedAt = now.AddMinutes(-6), StartedAt = now.AddMinutes(-6),
+                FinishedAt = now.AddMinutes(-5), Error = "zanzibarlog QuixoticPayroll failure",
+            };
+            db.IndexRuns.AddRange(alphaRun, alphaFailed, betaRun);
+            db.IndexDiagnostics.AddRange(
+                new IndexDiagnostic
+                {
+                    RunId = alphaRun.Id, ProjectId = "alpha", Path = "src/ZanzibarOrderService.cs", Line = 3, Stage = "analyze", Component = "csharp",
+                    Severity = DiagnosticSeverity.Warning, Message = @"zanzibarlog: unresolved type in D:\zanzisecret\alpha\src\ZanzibarOrderService.cs", CreatedAt = now.AddMinutes(-9),
+                },
+                new IndexDiagnostic
+                {
+                    RunId = betaRun.Id, ProjectId = "beta", Path = "src/QuixoticPayroll.cs", Stage = "read", Severity = DiagnosticSeverity.Error,
+                    Message = "zanzibarlog QuixoticPayroll could not be read", CreatedAt = now.AddMinutes(-5),
+                });
+            // An approval whose package is not loaded (removed, changed or never activated): not a plugin in effect.
+            db.PluginApprovals.Add(new PluginApproval
+            {
+                PluginId = "zanzibar.unloaded", DisplayName = "Zanzibar unloaded plugin", Version = "1.0.0", RelativePath = "zanzibar/Zanzibar.dll",
+                Sha256 = new string('a', 64), ManifestSha256 = new string('b', 64), ApprovedBy = "admin",
+            });
+            await db.SaveChangesAsync();
+
+            // Chat models: the default (Ollama, enabled), an activated model of a disabled endpoint and a local model that is not installed, and
+            // the models of the projects alpha (readable) and beta (not readable by the reader).
+            var chat = scope.ServiceProvider.GetRequiredService<IChatSettingsStore>();
+            var settings = await chat.GetAsync();
+            await chat.SaveAsync(settings with
+            {
+                Enabled = true, DefaultModel = "ollama:zanzibar-llama", ActiveModels = ["openai:zanzibar-gpt", "local:zanzibar-missing"],
+                ProjectModels = new Dictionary<string, string> { ["alpha"] = "ollama:zanzibar-alpha", ["beta"] = "ollama:zanzibar-quixotic" },
+                Ollama = settings.Ollama with { Enabled = true }, OpenAiCompatible = settings.OpenAiCompatible with { Enabled = false },
+            }, "test", AdminId);
         }
 
         private static void AddConversation(ContextIndexDbContext db, string userId, string title, string question)
@@ -262,6 +316,89 @@ public sealed class QuickSearchTests(QuickSearchTests.Fixture fixture) : IClassF
         Assert.True(QuickMatch.Score("orders", ["Archived orders"]) > QuickMatch.Score("orders", ["Backorders"]));
         Assert.True(QuickMatch.Score("orders", ["Backorders"]) > QuickMatch.Score("orders", ["Archive"], ["about orders"]));
         Assert.Equal(0, QuickMatch.Score("orders xyz", ["Orders archive"]));
+    }
+
+    [Fact]
+    public async Task Log_entries_are_found_in_readable_projects_only_with_server_paths_redacted()
+    {
+        var reader = Items(await fixture.SearchAsync(fixture.ReaderId, "zanzibarlog", [QuickSearchGroups.Logs]), QuickSearchGroups.Logs);
+        Assert.Equal(2, reader.Count);
+        Assert.All(reader, i => Assert.StartsWith("alpha · ", i.Subtitle, StringComparison.Ordinal));
+        var diagnostic = Assert.Single(reader, i => i.Detail == "src/ZanzibarOrderService.cs:3");
+        Assert.StartsWith("/indexing/runs/", diagnostic.Href, StringComparison.Ordinal);
+        Assert.EndsWith("?file=src%2FZanzibarOrderService.cs", diagnostic.Href, StringComparison.Ordinal);
+        Assert.Equal("Warning", diagnostic.Badge);
+        var run = Assert.Single(reader, i => i.Id.StartsWith("log-run:", StringComparison.Ordinal));
+        Assert.Equal("Error", run.Badge);
+        var text = JsonSerializer.Serialize(reader);
+        Assert.DoesNotContain("zanzisecret", text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Quixotic", text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("beta", text, StringComparison.OrdinalIgnoreCase);
+
+        // A redacted server path is not searchable either (the search does not reveal it); files and stages are.
+        Assert.Empty(Items(await fixture.SearchAsync(fixture.ReaderId, "zanzisecret", [QuickSearchGroups.Logs]), QuickSearchGroups.Logs));
+        Assert.Single(Items(await fixture.SearchAsync(fixture.ReaderId, "ZanzibarOrderService.cs", [QuickSearchGroups.Logs]), QuickSearchGroups.Logs));
+        Assert.Empty(Items(await fixture.SearchAsync(fixture.ReaderId, "QuixoticPayroll", [QuickSearchGroups.Logs]), QuickSearchGroups.Logs));
+
+        // The administrator manages every project: both projects, paths unredacted.
+        var admin = Items(await fixture.SearchAsync(fixture.AdminId, "zanzibarlog", [QuickSearchGroups.Logs]), QuickSearchGroups.Logs);
+        Assert.Contains(admin, i => i.Subtitle!.StartsWith("beta · ", StringComparison.Ordinal));
+        Assert.Equal(2, Items(await fixture.SearchAsync(fixture.AdminId, "zanzisecret", [QuickSearchGroups.Logs]), QuickSearchGroups.Logs).Count);
+        Assert.True(QuickSearchService.MayView(await fixture.ScopeOfAsync(fixture.ReaderId), QuickSearchGroups.Logs));
+    }
+
+    [Fact]
+    public async Task Readers_get_only_the_chat_models_they_may_use()
+    {
+        var reader = Items(await fixture.SearchAsync(fixture.ReaderId, "zanzibar", [QuickSearchGroups.Models]), QuickSearchGroups.Models);
+        // Not: the model of a disabled endpoint, a local model that is not installed, the model of a project the reader cannot read.
+        Assert.Equal(["zanzibar-alpha", "zanzibar-llama"], reader.Select(i => i.Title).Order(StringComparer.Ordinal));
+        Assert.All(reader, i =>
+        {
+            Assert.Equal("/chat", i.Href);
+            Assert.Null(i.Detail);
+            Assert.Equal("Chat model", i.Subtitle);
+        });
+        Assert.Empty(Items(await fixture.SearchAsync(fixture.ReaderId, "quixotic", [QuickSearchGroups.Models]), QuickSearchGroups.Models));
+        // Never for API keys.
+        Assert.False(QuickSearchService.MayView(await fixture.ScopeOfAsync(fixture.ReaderId) with { ApiKeyId = "key-1" }, QuickSearchGroups.Models));
+
+        // The settings are the administrator's inventory, not the reader's: with the chat switched off the reader gets no models.
+        using (var scope = fixture.Services.CreateScope())
+        {
+            var chat = scope.ServiceProvider.GetRequiredService<IChatSettingsStore>();
+            var settings = await chat.GetAsync();
+            await chat.SaveAsync(settings with { Enabled = false }, "test", fixture.AdminId);
+            try
+            {
+                Assert.Empty(Items(await fixture.SearchAsync(fixture.ReaderId, "zanzibar", [QuickSearchGroups.Models]), QuickSearchGroups.Models));
+            }
+            finally
+            {
+                await chat.SaveAsync(settings, "test", fixture.AdminId);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Only_plugins_in_effect_from_an_approved_package_are_offered()
+    {
+        // The approval in the database has no loaded package: the plugin page lists it, the search does not.
+        var plugins = Group(await fixture.SearchAsync(fixture.AdminId, "zanzibar", [QuickSearchGroups.Plugins]), QuickSearchGroups.Plugins);
+        Assert.NotNull(plugins);
+        Assert.Empty(plugins.Items);
+
+        static PluginRuntimeInfo Plugin(string sha, PluginRuntimeState state, string id, bool revoked = false, bool unloading = false) =>
+            new(sha, id + "/" + id + ".dll", state, id, "Plugin " + id, "1.0.0", [], false, revoked, false, unloading, null, DateTimeOffset.UtcNow);
+        var trusted = QuickSearchService.TrustedPlugins(
+            [
+                Plugin("a", PluginRuntimeState.Active, "active"), Plugin("b", PluginRuntimeState.PendingRestart, "restart"),
+                Plugin("c", PluginRuntimeState.Failed, "failed"), Plugin("d", PluginRuntimeState.Unloaded, "unloaded"),
+                Plugin("e", PluginRuntimeState.Active, "revoked", revoked: true), Plugin("f", PluginRuntimeState.Active, "unloading", unloading: true),
+                Plugin("g", PluginRuntimeState.Active, "unapproved"), Plugin("h", PluginRuntimeState.Active, "configured"),
+            ],
+            new HashSet<string>(["a", "b", "c", "d", "e", "f"], StringComparer.Ordinal), new HashSet<string>(["h"], StringComparer.Ordinal));
+        Assert.Equal(["active", "configured", "restart"], trusted.Select(p => p.PluginId));
     }
 
     // Latency per group: QuickSearchPerformanceTests (non-parallel performance collection, larger corpus).
