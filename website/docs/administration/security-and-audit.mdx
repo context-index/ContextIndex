@@ -1,0 +1,772 @@
+---
+title: "Security & Audit"
+description: "The audit log: every action that changes state, who did it, when, through which channel and from which address, old → new values with secrets masked, the filters, the export, how long entries are kept and every audited action."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+The **audit log** records **every action that changes state**, whoever performs it (users, administrators, the system and its
+scheduler) and however it arrives (web interface, HTTP API, MCP, command line), plus the security-relevant reads: exports and downloads
+of data. Open it in the sidebar under **Administration → Security & Audit** (address `/admin/audit`). Only administrators see it. The
+page is titled <span class="ci-ui" data-key="Audit">Audit log</span>: <span class="ci-ui" data-key="AuditSubtitle">Every change and every export: who, when, how, what changed
+(old → new) and the result.</span>
+
+<Screenshot
+  name="audit/page"
+  alt="The audit log: the Refresh button, the filters and the newest audit events"
+  marks={[
+    {n: 1, region: 'refresh'},
+    {n: 2, region: 'filters'},
+    {n: 3, region: 'table'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="Refresh">Refresh</span>: reads the list again (it is not refreshed automatically). Next to it,
+   <span class="ci-ui" data-key="ExportCsv">Export CSV</span> and <span class="ci-ui" data-key="ExportJson">Export JSON</span> download the entries of the applied filters
+   ([Export](#export)).
+2. The filters ([below](#filters)).
+3. <span class="ci-ui" data-key="AuditEvents">Audit events</span>: newest first, 50 per page.
+
+## What every entry records {#what-every-entry-records}
+
+- **Who:** the user's name and id; the credential when it is not a sign-in session (`apikey:<id>`, `oauth:<client id>`); `system` for
+  the scheduler, background services and the start of the server; `cli:<operating-system user>` for the command line.
+- **When:** the time, stored in UTC.
+- **How:** the channel (web interface, HTTP API, MCP, command line, system) and the client address where there is one.
+- **What:** the action (`area.action`, in the past tense, for example `project.updated`) and its target.
+- **Change:** the old and the new values (`Setting: old → new`; list items as `+added` and `-removed`).
+- **Result:** success or failure, with the reason of a failure.
+
+**Secrets are never written.** A password, token, API key, private key, connection string or other secret appears only as `***` or as
+"changed"; user info in addresses is removed; and a last masking step replaces the value of every secret-like name, whatever the code
+passed. **Content is never audited** either: no code, search queries, chat questions or answers, titles or memory texts (only that a
+memory or a title changed). The setup token, recovery codes and password reset links are never recorded, only that they were issued,
+used or refused.
+
+## The columns {#the-columns}
+
+| Column | Content |
+|---|---|
+| <span class="ci-ui" data-key="Time">Time</span> | When it happened, shown in the time zone of the server; the tooltip shows the UTC time. |
+| <span class="ci-ui" data-key="Actor">Actor</span> | Who did it: the display name of the user, with the credential below it when it was not a sign-in session (`apikey:…`, `oauth:…`); `system` for actions of the server; `cli:<user>` for the command line; the entered user name for failed sign-ins (`?` when none is known). |
+| <span class="ci-ui" data-key="Channel">Channel</span> | <span class="ci-ui" data-key="AuditChannelUi">User interface</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Command line</span> or <span class="ci-ui" data-key="AuditChannelSystem">System</span>; `–` for entries written before channels were recorded. |
+| <span class="ci-ui" data-key="Action">Action</span> | A stable id such as `login.failed` or `permission.granted`; the tooltip says what it records ([every action](#audited-actions)). |
+| <span class="ci-ui" data-key="Target">Target</span> | What it was done to: a user name, a project, a principal (`User:…`, `Role:…`, `Group:…`), an API key, a setting, or `–`. |
+| <span class="ci-ui" data-key="Result">Result</span> | <span class="ci-ui" data-key="Success">Success</span> or <span class="ci-ui" data-key="Failure">Failure</span>. |
+| <span class="ci-ui" data-key="IpAddress">IP address</span> | The client address (behind a reverse proxy the forwarded address of a [trusted proxy](./deployment-modes#central-mode-behind-a-reverse-proxy)), or `–` for actions without a request. |
+| <span class="ci-ui" data-key="Details">Details</span> | One line per fact. Changes are shown as *name: old → new* (screen readers hear "changed to"), other facts as text, for example `role: Reader` or `project=eshop; level=Manage`. Never passwords, secrets or contents. At most 2000 characters. |
+
+Below the table: the number of entries matching the filters (<span class="ci-ui">… events</span>) and the pages.
+
+## Filters {#filters}
+
+<Screenshot
+  name="audit/failures"
+  alt="The audit log filtered to failures only: the action and actor fields, the Failures only switch, Apply filters, a failed entry and the number of events"
+  marks={[
+    {n: 1, region: 'action'},
+    {n: 2, region: 'actor'},
+    {n: 3, region: 'failures'},
+    {n: 4, region: 'apply'},
+    {n: 5, region: 'result'},
+    {n: 6, region: 'total'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="Action">Action</span>: part of the action id, for example `login`, `project.` or `apikey.` (at most 100 characters). The
+   field suggests every known action with its description as you type.
+2. <span class="ci-ui" data-key="Actor">Actor</span>: part of the actor's name.
+3. <span class="ci-ui" data-key="FailuresOnly">Failures only</span>: only entries with the result Failure.
+4. <span class="ci-ui" data-key="ApplyFilters">Apply filters</span>: applies them (also with Enter) and returns to the first page.
+5. A failed entry: <span class="ci-ui" data-key="Failure">Failure</span>.
+6. The number of matching events.
+
+The form has more filters next to these:
+
+- <span class="ci-ui" data-key="AuditArea">Area</span>: the part of the action before the first dot (`login`, `user`, `project`, `chat`, …; <span
+  class="ci-ui" data-key="AuditAllAreas">All areas</span> by default).
+- <span class="ci-ui" data-key="Channel">Channel</span>: one channel, or <span class="ci-ui" data-key="AuditAllChannels">All channels</span>.
+- <span class="ci-ui" data-key="Target">Target</span>: part of the target (at most 200 characters).
+- <span class="ci-ui" data-key="FromDate">From</span> and <span class="ci-ui" data-key="ToDate">To</span>: <span class="ci-ui" data-key="AuditDatesUtc">Whole days in UTC.</span> The end day is
+  included.
+
+The text filters ignore upper and lower case. Without a match: <span class="ci-ui" data-key="NoAuditEvents">No audit events match the filters.</span> Renamed
+actions are found under both names ([below](#audited-actions)).
+
+## Export {#export}
+
+<span class="ci-ui" data-key="ExportCsv">Export CSV</span> and <span class="ci-ui" data-key="ExportJson">Export JSON</span> download the entries of the **applied** filters (all
+pages). The export itself is audited as `audit.exported`. The same is available in the HTTP API: `GET /api/v1/admin/audit` (the same
+filters `actor`, `action`, `area`, `channel`, `target`, `from`, `to`, `failuresOnly`; the total in `X-Total-Count`) and
+`GET /api/v1/admin/audit/export?format=csv|json` ([API reference](../http-api/reference/administration)).
+
+Every entry is also written to the server's log (`AUDIT <action> by <actor> on <target> success=<result> ip=<address>`; failures as
+warnings) and to the hash-chained [security log](./logs#the-two-logs), so a log collector can keep them outside the database.
+
+:::info[Audit and notifications]
+
+Some actions also raise a [notification](./notifications) for administrators: a sign-in lockout, a new API key, a failed database
+change of a project, changes of sign-in methods, and every administrative change (users, permissions, settings, sign-in policy, OAuth
+clients, notification channels, projects and embedding profiles).
+
+:::
+
+## How long entries are kept {#how-long-entries-are-kept}
+
+Audit entries are **kept forever** by default: <span class="ci-ui" data-key="AuditRetentionDays">Delete audit entries after (days)</span> in [Settings](./settings)
+is `0`. Turning the automatic deletion on, or shortening it, needs a second confirmation (<span class="ci-ui" data-key="AuditCleanupConfirmTitle">Delete audit entries
+automatically</span>: <span class="ci-msg">Audit entries older than … days will be deleted permanently every day. The change and every
+cleanup are recorded in the audit log. Delete them automatically?</span>); in the HTTP API it needs `confirmAuditCleanup=true`. The
+change is audited (`settings.updated`) and so is every cleanup (`audit.purged`, with the number of entries and the cutoff).
+Installations upgraded from a version that deleted entries after 365 days keep them from now on. The storage estimate of
+[Monitoring settings](./monitoring#retention) shows how much space the audit log takes.
+
+## How it works {#how-it-works}
+
+- Every entry point sets the actor once: the HTTP pipeline per request, the browser session per action in the web interface, the
+  command line per command. Services write the entries with their old → new values.
+- Every HTTP endpoint that changes state is marked with its audit action. When a request wrote no entry of its own (a refused or failed
+  request), the endpoint writes that action with the caller, the route values and the outcome. Administrative requests refused for lack
+  of permission are audited as `access.denied`.
+- A test enumerates every endpoint of the running application and fails when a `POST`, `PUT`, `PATCH` or `DELETE` endpoint is not
+  audited and not on a short allow-list with its reason (read-only previews and checks, the OAuth protocol endpoints that audit every
+  outcome themselves, the MCP transport). It also checks that the security-relevant downloads are audited, that every MCP tool is
+  read-only, that every command-line command is audited or explained, and that the list below matches the catalog of the code.
+
+**Not audited** (no change of shared data or permissions): reads (search, documents, graph, statistics), per-user display state (the
+"viewed" marker of a conversation, "what's new" notices), telemetry and request analytics (they are their own records), monitoring
+rollups, the health monitor of database connections, the notifications that alerts raise or resolve (they are the record), and the
+creation of a new, empty management database (the setup that follows is audited).
+
+## Investigate {#investigate}
+
+- **"I cannot sign in."** Filter the area `login` and the actor's user name. `login.failed` with `unknown or disabled user` means the
+  name is wrong or the account is disabled; `login.locked-out` means 5 wrong passwords (the account is locked for 15 minutes);
+  `login.second-factor-failed` points to the second step. Single sign-on failures are explained on
+  [Single sign-on](./single-sign-on#messages-and-solutions), the other cases on [Sign-in problems](../troubleshooting/sign-in-problems).
+- **"Who gave this user access?"** Filter the area `permission` and look for the user in *Target*.
+- **"Who changed this setting?"** Filter the action `settings.updated` (or the area of the page, such as `observability` or
+  `notifications`); *Details* shows the old and the new value.
+- **"Where does this API key come from?"** Filter `apikey.created`; the actor is the owner.
+- **"What did this agent do?"** Filter the channel <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> or <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>; the actor's
+  credential (`apikey:…`, `oauth:…`) names the key or client.
+- **Probing from outside.** Turn on *Failures only*: many `login.failed`, `setup.token-rejected` or `oauth.token-rejected` entries from
+  one IP address point to guessing. The rate limits of sign-in (10 attempts per 5 minutes and client address by default) and the lockout
+  stop it; see [Security hardening](./security-hardening). For the context of a request, look up its time on the [Logs](./logs) page.
+
+## Audited actions {#audited-actions}
+
+The list is generated from the catalog of the code (`AuditActions`); a test fails when it differs. Entries marked *(read)* are audited
+reads (exports and downloads).
+
+{/* audit-actions:start */}
+
+**login**
+
+| Action | Records |
+|---|---|
+| `login.succeeded` | A user signed in (the factors: password, passkey or sign-in link, and the second factor or a remembered device). |
+| `login.failed` | A sign-in failed (unknown user, wrong password, disabled account, a passkey that could not be verified). |
+| `login.first-factor-succeeded` | The password or a sign-in link was correct; the second step follows. |
+| `login.second-factor-failed` | The second step failed (wrong, used or expired code, a passkey that could not be verified, too many attempts); never the code. |
+| `login.second-factor-cancelled` | A user cancelled the second step (signed in as someone else). |
+| `login.recovery-code-used` | A recovery code replaced the second factor in a sign-in (the code is never recorded). |
+| `login.code-sent` | A sign-in code was sent by e-mail or SMS (masked address or number), or not sent and why; never the code. |
+| `login.link-requested` | A sign-in link by e-mail was requested; sent, not sent or limited per account (the link is never recorded). |
+| `login.link-failed` | A sign-in link was refused (unknown, used or expired, or opened in another browser than the one that asked for it). |
+| `login.locked-out` | An account was locked after repeated failed sign-ins. |
+| `login.signed-out` | A user signed out. |
+| `login.external-succeeded` | A user signed in through the external identity provider. |
+| `login.external-failed` | An external sign-in failed. |
+| `login.external-denied` | An external sign-in was refused (account disabled or not allowed). |
+| `login.external-rejected` | An external sign-in was rejected (issuer or claims not accepted). |
+
+**access**
+
+| Action | Records |
+|---|---|
+| `access.denied` | An administrative endpoint refused a caller without administrator permission. |
+
+**setup**
+
+| Action | Records |
+|---|---|
+| `setup.administrator-created` | The first administrator was created during setup. |
+| `setup.completed` | The first-run setup was completed. |
+| `setup.token-issued` | A one-time setup token was issued (web host start or contextindex setup-token --new); the token is never recorded. |
+| `setup.token-issue-refused` | Issuing a new setup token was refused. |
+| `setup.token-rejected` | A setup request with a missing, wrong or expired setup token was rejected. |
+| `setup.email-skipped` | The e-mail step of the first-run setup was skipped. |
+
+**user**
+
+| Action | Records |
+|---|---|
+| `user.created` | A user was created (role). |
+| `user.updated` | A user was changed (display name, e-mail, role, enabled: old → new). |
+| `user.deleted` | A user was deleted. |
+| `user.password-reset` | An administrator or the CLI reset a user's password. |
+| `user.citation-links-changed` | A user changed citation links in coding assistants. |
+| `user.password-changed` | A user changed their own password. |
+| `user.password-change-failed` | A user's own password change failed (wrong current password or policy). |
+| `user.unlocked` | A locked account was unlocked. |
+| `user.provisioned-external` | A user was created on first external sign-in. |
+| `user.external-issuer-bound` | An existing user was bound to the external identity provider. |
+| `user.language-changed` | A user changed the language of the interface and of their notifications. |
+| `user.email-changed` | A user's e-mail address was changed. |
+| `user.password-reset-requested` | A password reset by e-mail was requested (the link is never recorded). |
+| `user.password-reset-by-email` | A password was reset with an e-mailed link. |
+| `user.password-reset-link-failed` | A password reset link was refused (invalid, expired or already used). |
+| `user.recovery-code-used` | A password was reset with a recovery code (the code is never recorded). |
+| `user.recovery-code-failed` | A recovery code was refused. |
+| `user.recovery-codes-generated` | Recovery codes were generated. |
+| `user.recovery-codes-saved` | A user confirmed that the recovery codes are saved. |
+| `user.recovery-codes-save-failed` | Confirming the saved recovery codes failed. |
+| `user.recovery-codes-regenerated` | A user's recovery codes were regenerated (the old ones no longer work). |
+| `user.recovery-codes-regenerate-failed` | Regenerating recovery codes failed. |
+| `user.recovery-codes-invalidated` | A user's recovery codes were invalidated. |
+| `user.reauthenticated` | A user confirmed their identity (current password or passkey) for changes of their sign-in methods. |
+| `user.reauthentication-failed` | Confirming the identity failed (wrong current password, too many attempts, a passkey that could not be verified). |
+| `user.verification-code-sent` | A code to confirm a new e-mail address or phone number for sign-in codes was sent (masked); never the code. |
+| `user.sign-in-method-added` | A user added a sign-in method (passkey, authenticator app, codes by e-mail or SMS: kind, name, masked target); never a key. |
+| `user.sign-in-method-add-failed` | Adding a sign-in method was refused (wrong first code, no confirmation of identity, not allowed, verification failed). |
+| `user.sign-in-method-renamed` | A sign-in method was renamed (name: old → new). |
+| `user.sign-in-method-removed` | A sign-in method was removed (methods: old → new); remembered devices are forgotten. |
+| `user.sign-in-method-change-failed` | Renaming or removing a sign-in method was refused (e.g. the last second factor the policy requires). |
+| `user.remembered-devices-forgotten` | A user made every remembered device ask for the second factor again. |
+| `user.sign-in-methods-reset` | An administrator or the CLI removed every second factor and passkey of a user (methods: old → none); sessions end. |
+
+**permission**
+
+| Action | Records |
+|---|---|
+| `permission.granted` | A project permission was granted or changed (old → new level). |
+| `permission.revoked` | A project permission was revoked. |
+
+**apikey**
+
+| Action | Records |
+|---|---|
+| `apikey.created` | An API key was created (projects, expiry); the secret is never recorded. |
+| `apikey.revoked` | An API key was revoked. |
+
+**sign-in**
+
+| Action | Records |
+|---|---|
+| `sign-in.policy-updated` | The sign-in policy was changed (second factor requirement, allowed methods, remembered devices, SMS provider: old → new). |
+| `sign-in.secret-stored` | An SMS provider secret (Twilio auth token, gateway header value) was stored; the value is never recorded. |
+| `sign-in.secret-removed` | An SMS provider secret was removed. |
+| `sign-in.sms-tested` | A test SMS was sent with the provider settings (masked number), with the outcome. |
+
+**oauth**
+
+| Action | Records |
+|---|---|
+| `oauth.client-created` | An administrator registered an OAuth client. |
+| `oauth.client-registered` | A client registered itself (dynamic client registration). |
+| `oauth.client-updated` | An OAuth client was changed (old → new). |
+| `oauth.client-deleted` | An OAuth client was deleted. |
+| `oauth.consent-granted` | A user allowed an OAuth client to access ContextIndex. |
+| `oauth.consent-denied` | A user denied an OAuth client's request. |
+| `oauth.code-issued` | An authorization code was issued. |
+| `oauth.token-issued` | An access token was issued. |
+| `oauth.token-rejected` | A token request was rejected. |
+| `oauth.token-revoked` | A token was revoked. |
+
+**project**
+
+| Action | Records |
+|---|---|
+| `project.created` | A project was created (folders, schedule, embedding profile, storage). |
+| `project.updated` | A project was changed (name, description, folders, links, schedule, filters, embedding profile: old → new). |
+| `project.file-size-limit-changed` | The maximum file size of a project or of one of its source folders was changed (old → new), for example with Raise on the run page. |
+| `project.deletion-requested` | The deletion of a project was requested (the project is hidden and locked; a repeated request joins or retries it). |
+| `project.deleted` | A project, its databases and its index data were deleted, or the deletion failed with its reason (source files are never touched). |
+| `project.access-removed` | The permission grants of a deleted project were removed. |
+| `project.embedding-changed` | The embedding profile of a project was changed (old → new). |
+| `project.embedding-bulk-changed` | The embedding profile of several projects was changed at once. |
+| `project.storage.provisioned` | The database of a project was created. |
+| `project.storage.fallback-confirmed` | SQLite was confirmed as the fallback when PostgreSQL could not provision a project database. |
+| `project.storage.shared` | A project was placed in the shared database. |
+| `project.storage.retired` | The database of a project was retired. |
+| `project.storage.change-started` | A change of a project's database was started. |
+| `project.storage.changed` | A change of a project's database completed. |
+| `project.storage.change-failed` | A change of a project's database failed (the project stays on its previous database). |
+| `project.storage.reverted` | A project was switched back to its previous database. |
+| `project.storage.database-deleted` | A retired project database was deleted. |
+| `project.storage.shared-copy-removed` | The copy of a project in the shared database was removed. |
+| `project.storage.orphan-removed` | A leftover project database (a file or database without a project, or a row without its project) was removed by the storage cleanup. |
+| `project.storage.deletion-scheduled` | A SQLite project database file was still in use when the storage cleanup or a project deletion removed it; it was marked and is deleted at the next start of the server. |
+| `project.storage.pending-deletion-completed` | The startup check deleted (or could not yet delete) a SQLite project database file marked for deletion. |
+
+**attachment**
+
+| Action | Records |
+|---|---|
+| `attachment.download-link-issued` | *(read)* A short-lived download link of an attachment (PDF, Office file, image) was issued: the file, whether it opens inline, how long it is valid (never the link itself). |
+| `attachment.downloaded` | *(read)* An attachment was downloaded (with the session or API key, or with a download link): the file and its size. Inline previews of images and PDF files are not audited. |
+
+**indexing**
+
+| Action | Records |
+|---|---|
+| `indexing.run-queued` | An indexing run was queued (trigger: manual, API, schedule, watcher, startup, configuration change, CLI; full rebuild; retry of failed files). |
+| `indexing.run-cancelled` | An indexing run was cancelled. |
+| `indexing.run-finished` | An indexing run finished (status, trigger, files, duration). |
+| `indexing.run-paused` | A running indexing run was paused (its in-flight work was written; it continues where it stopped). |
+| `indexing.run-resumed` | A paused indexing run was resumed (by request, or by a new indexing request for the project). |
+| `indexing.embedding-scheduler-fell-back` | The configured embedding scheduler of an indexing-engine plugin could not be used (missing, unlicensed); the built-in one ran. |
+| `indexing.embedding-device-pool-changed` | The devices embedding device pools may use were changed (all suitable devices or a selection: old → new). |
+| `indexing.embedding-device-pool-used` | An indexing run embedded on a device pool (several devices at once): each device's texts, throughput and share, and the devices refused or failed. |
+| `indexing.embedding-device-failed` | A device of an embedding device pool failed or paused while it worked and was taken out of the run; its batches went to the other devices. |
+| `indexing.log-exported` | *(read)* The log of an indexing run was exported (JSON or CSV). |
+| `indexing.run-deferred` | A queued indexing run was deferred by the indexing schedule plugin (reason, retry time); written for the first deferral of a run. |
+
+**reference-query**
+
+| Action | Records |
+|---|---|
+| `reference-query.created` | A reference query for the search quality evaluation was added. |
+| `reference-query.deleted` | A reference query was deleted. |
+| `reference-query.evaluated` | The reference queries were evaluated and the results stored. |
+
+**monitoring-settings**
+
+| Action | Records |
+|---|---|
+| `monitoring-settings.updated` | The monitoring settings were changed (old → new). |
+
+**monitoring**
+
+| Action | Records |
+|---|---|
+| `monitoring.retention-completed` | An administrator deleted monitoring data older than the retention periods. |
+| `monitoring.alerts-evaluated` | An administrator evaluated the alert rules (may raise or resolve notifications). |
+| `monitoring.requests-exported` | *(read)* The API or MCP request analytics were exported (CSV or JSON). |
+
+**diagnostics**
+
+| Action | Records |
+|---|---|
+| `diagnostics.exported` | *(read)* The diagnostics package was downloaded. |
+
+**observability**
+
+| Action | Records |
+|---|---|
+| `observability.settings-updated` | The telemetry export or log store settings were changed (old → new; header values are never recorded). |
+| `observability.headers-stored` | OTLP headers (API keys) were stored encrypted; only their names are recorded. |
+| `observability.headers-removed` | The stored OTLP headers were removed. |
+| `observability.short-interval-confirmed` | An export interval below 5 seconds was confirmed (old → new). |
+| `observability.connection-tested` | A test signal was sent to an OTLP endpoint (endpoint, protocol, result per signal). |
+
+**logs**
+
+| Action | Records |
+|---|---|
+| `logs.auto-delete-enabled` | Automatic deletion of log files was enabled (retention or delete-oldest at a size cap; confirmed twice). |
+| `logs.exported` | *(read)* Log entries were exported (JSON Lines or CSV; the filters are named, text filters are not repeated). |
+| `logs.downloaded` | *(read)* Whole log files of a day range were downloaded as ZIP. |
+| `logs.emailed` | Log entries or files were sent by e-mail as a ZIP (recipient, size, filters). |
+| `logs.deleted` | Application log files were deleted (range, files, entries; confirmed twice). |
+| `logs.security-deleted` | Security log files were deleted (range, files, entries and the hash of the last deleted entry; confirmed twice). |
+
+**reports**
+
+| Action | Records |
+|---|---|
+| `reports.summary-exported` | *(read)* The summary report was downloaded (HTML or PDF). |
+
+**maintenance**
+
+| Action | Records |
+|---|---|
+| `maintenance.retention-completed` | The daily maintenance deleted data older than the retention periods (counts per kind; audit entries are never deleted automatically). |
+
+**audit**
+
+| Action | Records |
+|---|---|
+| `audit.exported` | *(read)* The audit log was exported (CSV or JSON). |
+| `audit.purged` | An administrator deleted audit entries older than a date (opt-in, confirmed twice). |
+
+**settings**
+
+| Action | Records |
+|---|---|
+| `settings.updated` | The system settings were changed (old → new). |
+| `settings.infrastructure-api-keys-changed` | ContextIndex:Api:AllowInfrastructureWithApiKeys was turned on or off in the configuration (old → new, recorded at startup). |
+
+**storage**
+
+| Action | Records |
+|---|---|
+| `storage.defaults-updated` | The default database of new projects was changed (old → new). |
+
+**database**
+
+| Action | Records |
+|---|---|
+| `database.selection-saved` | The management database was selected (takes effect after a restart). |
+| `database.selection-refused` | A management database selection was refused. |
+| `database.connection-tested` | A management database connection was tested (setup or administration). |
+| `database.schema-upgraded` | The management database schema was upgraded (startup or CLI migrate). |
+
+**database-connector**
+
+| Action | Records |
+|---|---|
+| `database-connector.created` | A PostgreSQL connector was created. |
+| `database-connector.updated` | A PostgreSQL connector was changed (old → new; the password only as changed). |
+| `database-connector.removed` | A PostgreSQL connector was removed. |
+| `database-connector.save-refused` | Saving a PostgreSQL connector was refused. |
+| `database-connector.tested` | A PostgreSQL connector was tested. |
+| `database-connector.tested-with-probe` | A PostgreSQL connector was tested including a provisioning probe. |
+
+**backup**
+
+| Action | Records |
+|---|---|
+| `backup.created` | A backup of the installation was created (manual or before an upgrade). |
+
+**model**
+
+| Action | Records |
+|---|---|
+| `model.license-accepted` | The license of an embedding model was accepted. |
+| `model.download-started` | The download of an embedding model was started. |
+| `model.download-completed` | An embedding model was downloaded and verified. |
+| `model.download-failed` | An embedding model download failed. |
+| `model.verified` | The files of an embedding model were verified. |
+| `model.deleted` | The files of an embedding model were deleted. |
+| `model.hf-license-accepted` | The license of an embedding model from Hugging Face was accepted (repository, license). |
+| `model.hf-download-started` | The download of an embedding model from Hugging Face was started (repository, pinned commit, ONNX file, size). |
+| `model.hf-download-cancelled` | A download of an embedding model from Hugging Face was cancelled (verified and partial files kept for a resume). |
+| `model.hf-download-discarded` | A download of an embedding model from Hugging Face was cancelled and its partial files deleted. |
+| `model.hf-download-failed` | A download of an embedding model from Hugging Face failed (checksum, size, network, or the trial inference after the installation). |
+| `model.hf-installed` | An embedding model from Hugging Face was downloaded, verified, installed and passed the trial inference. |
+| `model.hf-deleted` | An embedding model installed from Hugging Face was deleted. |
+
+**embedding-profile**
+
+| Action | Records |
+|---|---|
+| `embedding-profile.created` | An embedding profile was created. |
+| `embedding-profile.updated` | An embedding profile was changed (old → new). |
+| `embedding-profile.deleted` | An embedding profile was deleted. |
+| `embedding-profile.tested` | An embedding profile was tested against its provider. |
+| `embedding-profile.reembed-queued` | Re-embedding with a profile was queued for its projects. |
+| `embedding-profile.model-unloaded` | The model of a local embedding profile was unloaded from memory (where it ran → not loaded) by an administrator, or by the system after its idle time or to free a GPU for a chat model (the reason is in the details); it is loaded again at its next use. |
+| `embedding-profile.model-load-cancelled` | An administrator cancelled the load of a local embedding profile's model (how long it had loaded; loading → not loaded, its memory released when ONNX Runtime returns); it is loaded again at its next use. |
+| `embedding-profile.vector-space-switched` | A local embedding profile was moved to a vector space of another device (old model key → new; every chunk is embedded again) by an administrator or the switch-space policy. |
+| `embedding-profile.vector-space-decided` | An administrator answered a vector space's decision (re-embed here, continue and mark, keep waiting) after its device went missing or the machine changed. |
+
+**embedding-hardware**
+
+| Action | Records |
+|---|---|
+| `embedding-hardware.default-changed` | The default hardware of local embedding models was changed (automatic, CPU or a GPU: old → new). |
+| `embedding-hardware.profile-changed` | The hardware of one local embedding profile was changed (the default, automatic, CPU or a GPU: old → new). |
+| `embedding-hardware.idle-unload-changed` | The idle time after which loaded local embedding models are unloaded was changed (minutes, never or the configured default: old → new). |
+| `embedding-hardware.directml-downloaded` | The DirectML redistributable (Microsoft.AI.DirectML) was downloaded from the NuGet feed and checked against the catalog's SHA-512 (or the check failed). |
+| `embedding-hardware.directml-installed` | The DirectML redistributable was installed into the data directory after its licence was accepted (package, hash, licence hash). |
+| `embedding-hardware.directml-removed` | The DirectML redistributable (or its waiting download) was removed from the data directory. |
+| `embedding-hardware.calibrated` | Automatic placement compared CPU and GPU indexing throughput and recorded the selected device. |
+| `embedding-hardware.fell-back` | A local embedding model could not use the GPU it was given (missing, too little memory, the chat models on it need its memory, loading or the GPU failed) and runs elsewhere. |
+| `embedding-hardware.consistency-changed` | The vector-space fallback policy (pause, continue-mark, switch-space) or the consistency threshold of local embedding models was changed (old → new). |
+| `embedding-hardware.sessions-changed` | The ONNX Runtime sessions per GPU of local embedding models were changed (automatic or 1-4: old → new). |
+| `embedding-hardware.placement-strategy-changed` | The embedding placement strategy of a local embedding profile was changed (built in or a plugin's, with its settings: old → new). |
+| `embedding-hardware.placement-fell-back` | A profile's embedding placement plugin was not used (missing, unlicensed, too slow, failed or an invalid plan); the built-in placement is used. |
+| `embedding-hardware.vector-spaces-recorded` | The vector spaces that existed before they were tracked were recorded with the device that made their vectors (once, by the system). |
+| `embedding-hardware.vector-space-established` | A local embedding profile's vector space got its first vectors: the device that made them is recorded (none → device). |
+| `embedding-hardware.vector-fallback` | A local embedding model had to embed on a device whose vectors differ from its vector space's (consistency check below the threshold); the fallback policy applied (paused, marked or switching). |
+| `embedding-hardware.resumed` | A paused or marking local embedding model is back on the device that made its vector space (device at hand → original device); indexing runs were queued. |
+| `embedding-hardware.vectors-repaired` | Vectors embedded on a fallback device were deleted for re-embedding on the device that made the vector space (marked → deleted). |
+| `embedding-hardware.vector-checks-changed` | The spot check interval of loaded local embedding models or the days a missing device may be gone before a decision is asked were changed (old → new). |
+| `embedding-hardware.reprobed` | The probe texts were embedded again on a device because its driver, ONNX Runtime, the operating system or the machine changed, and compared with the vectors the space holds (old → new, match or the policy applied). |
+| `embedding-hardware.spot-checked` | A periodic or an administrator's spot check embedded the probe texts again on the device a local model runs on and compared them with the vectors its space holds (match, or the policy applied). |
+| `embedding-hardware.machine-changed` | A vector space's vectors were made on another machine (the data folder moved): a device here with the same vectors took over, or a decision is asked. |
+| `embedding-hardware.device-gone` | The device that made a vector space's vectors has been missing for the configured days: the administrators are asked to re-embed here, continue and mark, or keep waiting. |
+
+**npu**
+
+| Action | Records |
+|---|---|
+| `npu.provider-installed` | An NPU execution provider was installed on an administrator's request (Windows ML catalog, Microsoft Store), with the state before and after, or why it failed. |
+| `npu.model-preparation-started` | An embedding model's preparation for the NPU started (the NPU, its execution provider and the input shapes to compile). |
+| `npu.model-prepared` | An embedding model's preparation for the NPU ended: supported, unsupported or failed, with the reason, the compile time, speed, share of the time on the NPU and the cosine against the CPU per shape. |
+| `npu.model-preparation-removed` | An embedding model's NPU preparation and its compiled shapes were removed (it runs on the GPU or the CPU again). |
+
+**chat**
+
+| Action | Records |
+|---|---|
+| `chat.conversation-created` | A chat conversation was created (model, scope). |
+| `chat.conversation-updated` | A conversation's settings were changed (model, projects, web search, reasoning, options: old → new; a new title only as changed). |
+| `chat.conversation-deleted` | A conversation was deleted. |
+| `chat.conversations-deleted` | A user deleted all their conversations. |
+| `chat.question-asked` | A question was sent or an answer regenerated (model, no text). |
+| `chat.answer-stopped` | A running answer was stopped. |
+| `chat.consent-granted` | A user allowed the chat to search additional projects (always or once). |
+| `chat.consent-declined` | A user declined a chat project-access request. |
+| `chat.feedback-saved` | A user rated an answer (rating only). |
+| `chat.memory-updated` | The memory of a conversation or of the user was changed or cleared (no text). |
+| `chat.memory-proposal-accepted` | A proposed memory entry was accepted. |
+| `chat.memory-proposal-dismissed` | A proposed memory entry was dismissed. |
+| `chat.memory-exported` | *(read)* The memory of a conversation or of the user was exported. |
+| `chat.usage-exported` | *(read)* A user exported their chat usage (CSV). |
+| `chat.analytics-exported` | *(read)* An administrator exported the chat analytics (CSV). |
+| `chat.settings-changed` | The chat settings were changed (old → new). |
+| `chat.remote-endpoints-consented` | An administrator consented to send questions and excerpts to model endpoints on other machines. |
+| `chat.web-search-consented` | An administrator consented to send questions to the web search provider. |
+| `chat.web-search-tested` | The web search provider was tested. |
+| `chat.secret-stored` | A chat secret (Hugging Face token, OpenAI key) was stored; the value is never recorded. |
+| `chat.secret-removed` | A chat secret was removed. |
+| `chat.gpu-retried` | An administrator retried the GPU after a failure. |
+| `chat.model-license-accepted` | The license of a chat model was accepted. |
+| `chat.model-download-started` | The download of a chat model was started. |
+| `chat.model-download-cancelled` | A chat model download was cancelled (partial file kept). |
+| `chat.model-download-discarded` | A chat model download was cancelled and its partial file deleted. |
+| `chat.model-download-failed` | A chat model download failed. |
+| `chat.model-installed` | A chat model was downloaded and verified. |
+| `chat.model-deleted` | An installed chat model was deleted. |
+| `chat.model-verified` | A chat model file was verified. |
+| `chat.model-loaded` | A chat model was loaded. |
+| `chat.model-auto-loaded` | A chat model was loaded automatically. |
+| `chat.model-reloaded` | A chat model was reloaded. |
+| `chat.model-load-failed` | Loading a chat model failed. |
+| `chat.model-unloaded` | A chat model was unloaded (by an administrator, idle timeout, energy-saving schedule or to make room). |
+| `chat.model-eject-requested` | Ejecting a chat model was requested while answers were running. |
+| `chat.model-load-cancelled` | An administrator cancelled a chat model's load in progress (the phase and share reached, how long the stop took; loading → not loaded, its memory released). |
+| `chat.model-device-pinned` | A chat model was pinned to a device (old → new). |
+| `chat.model-device-pin-fell-back` | A pinned device could not be used; the model was placed automatically. |
+| `chat.model-placement-fell-back` | The preferred placement of a chat model could not be used. |
+| `chat.model-placement-strategy-changed` | The placement strategy of chat models was changed. |
+
+**token-analytics**
+
+| Action | Records |
+|---|---|
+| `token-analytics.exported` | *(read)* An administrator exported the token analytics (raw records or daily totals, CSV or JSON; period, filters, rows). |
+| `token-analytics.deleted` | An administrator deleted the token analytics of a period or all of it (raw records and daily totals; how many were removed). |
+
+**plugin**
+
+| Action | Records |
+|---|---|
+| `plugin.approved` | A plugin was approved. |
+| `plugin.revoked` | A plugin approval was revoked. |
+| `plugin.loaded` | A plugin was loaded. |
+| `plugin.load-failed` | Loading a plugin failed. |
+| `plugin.unloaded` | A plugin was unloaded. |
+| `plugin.restart-required` | A plugin change takes effect after a restart. |
+| `plugin.update-rolled-back` | A plugin update was rolled back. |
+| `plugin.rescanned` | The plugin directory was rescanned. |
+| `plugin.acceleration-suggestion-dismissed` | A user dismissed the suggestion to install the acceleration pack that serves a GPU or NPU of this machine, for a while (not now) or for good (old → new). |
+| `plugin.acceleration-suggestion-reset` | A user showed the dismissed acceleration pack suggestions again (number of dismissed suggestions, old → new). |
+| `plugin.reindex-requested` | Re-indexing of all projects was requested after a plugin change. |
+| `plugin.package.installed` | A plugin package was installed. |
+| `plugin.package.updated` | A plugin package was updated. |
+| `plugin.package.unchanged` | A plugin package upload contained the installed version. |
+| `plugin.package.rejected` | A plugin package was rejected (signature, policy or content). |
+| `plugin.package.uninstalled` | A plugin package was uninstalled. |
+| `plugin.license.uploaded` | A plugin license was uploaded. |
+| `plugin.license.checked` | A plugin's licence check ran after its activation, at the start or in the hourly pass (the state it reported, or no answer; for a free plugin also the host's verdict on its free licence); actor system. |
+| `plugin.free-license.state-changed` | The host's verdict on the licence of a free plugin changed (old → new state): without a valid licence the free plugin is loaded but inactive, with one it works again; actor system. |
+| `plugin.license.removed` | A plugin license was removed. |
+| `plugin.license.renewed` | A plugin license was renewed or extended without reinstalling the plugin (old → new license, expiry and seats). |
+| `plugin.license.seat-activated` | A reserved seat of a plugin license was activated locally on this installation (offline activation only). |
+| `plugin.license.seat-activated-online` | A seat of a plugin license was activated online through the publisher's license service, or the attempt failed (outcome, service code; never hardware values). |
+| `plugin.license.seat-transferred` | A seat bound to other hardware was moved to this machine online, or the attempt failed (outcome, service code; never hardware values). |
+| `plugin.license.seat-request-exported` | A seat activation request was exported for the publisher or sent to the publisher's license service. |
+| `plugin.license.seat-certificate-imported` | A seat certificate from the publisher was imported (file or online), with the certificates it replaces. |
+| `plugin.license.seat-deactivated` | A seat of a plugin license was released on this installation; a signed deactivation receipt was created. |
+| `plugin.license.settings-changed` | The plugin license settings (expiry warning, e-mail matching rule) were changed (old → new). |
+| `plugin.data.written` | A plugin wrote an entry of its data store (plugin API 1.6): who (the user the plugin acts for, the caller or the plugin), plugin, project, collection, key, version, value old → new as kind, size and SHA-256 (never the content), tags and expiry. |
+| `plugin.data.deleted` | A plugin deleted an entry of its data store: who, plugin, project, collection, key, version and the value it held as kind, size and SHA-256 (never the content). |
+| `plugin.data.expired` | The retention cleanup removed expired entries of a plugin's data store (time to live of the entry or its collection): count, size and the first keys. |
+| `plugin.data.retention-changed` | A plugin changed the retention (time to live) of a collection of its data store (old → new). |
+| `plugin.data.purged` | An administrator deleted a plugin's data (all of it or one project's), or the data of a deleted project was removed: plugin, project, entries and size old → 0. |
+| `plugin.data.quota-changed` | An administrator changed the data store quota of a plugin (largest size and number of entries, old → new; back to the defaults). |
+| `plugin.data.exported` | *(read)* A plugin's data was exported (administration export as JSON Lines, or the MCP export): plugin, project, number of entries, channel. |
+| `plugin.publisher-key.added` | A publisher key was trusted. |
+| `plugin.publisher-key.removed` | A publisher key was removed. |
+| `plugin.package-policy.changed` | The plugin package policy (unsigned packages) was changed (old → new). |
+| `plugin.permission.granted` | A permission a plugin declares (network host, credential, sensitive capability) was granted, with the approval or later (old → new state, scope). |
+| `plugin.permission.denied` | A permission a plugin declares was denied (old → new state); a denied required permission keeps the plugin disabled. |
+| `plugin.permission.used` | A plugin used a granted permission (network host, credential, capability); at most one entry per plugin and permission every 15 minutes, with the number of uses. |
+| `plugin.permission.refused` | A plugin tried to use a permission it does not declare or that is not granted (refused); rate-limited like plugin.permission.used. |
+| `plugin.credential.set` | A credential a plugin declares was entered or replaced (encrypted; the value is never recorded). |
+| `plugin.credential.removed` | A plugin credential was removed. |
+| `plugin.catalog.settings-changed` | The plugin catalog was switched on or off or its address changed (old → new). |
+| `plugin.catalog.settings-configured` | The plugin catalog setting was taken from the configuration (ContextIndex:Plugins:Catalog, or the official container's address rule) and written into the database (old → new); actor configuration. |
+| `plugin.catalog.refreshed` | The signed plugin catalog was fetched and verified (entries, publisher), or the fetch or the verification failed. |
+| `plugin.catalog.installed` | A plugin was downloaded from the verified catalog, checked against its SHA-256 and installed (it still needs an approval), or the download, the check or the install failed. |
+| `plugin.catalog.stale-retry` | A catalog download did not match the stored catalog: the catalog was loaded again and the install retried with its entry (success), or it still did not match (failed; nothing was installed). |
+| `plugin.compatibility.blocked` | A download, install, free licence or load of a plugin that is not compatible with this ContextIndex (plugin API missing, a first-party package without hostVersion, a first-party version revoked, withdrawn or below the minimum version of the signed catalog, operating system, architecture or hardware) was refused with the reason. |
+| `plugin.compatibility.untested-acknowledged` | An administrator acknowledged that installed first-party plugins not tested with this ContextIndex version keep running (per plugin: version, the version it was built for, the update still offered). |
+| `plugin.host-version.updated` | After the administrator's consent, the plugin versions released with this ContextIndex were downloaded from the ContextIndex Cloud and installed (per plugin: from → to and the outcome). |
+| `plugin.free-terms.accepted` | An administrator accepted the free-plugin terms (of a free plugin that has them) before installing it: the terms version and text, upload or catalog, and the version of the licence terms the text linked (when it linked any). |
+| `plugin.notification-raised` | A plugin raised a notification of one of its own notification types (type, severity, project or user it is about, title; or why it was refused). |
+| `plugin.mcp-tool-called` | A plugin's MCP tool was called (tool, plugin, effect, outcome and the changes it reported: old → new). |
+| `plugin.mcp-tool-denied` | A call of a plugin's MCP tool was refused (switched off, unlicensed or the credential lacks the mcp:write scope). |
+
+**plugin-store**
+
+| Action | Records |
+|---|---|
+| `plugin-store.favorite-changed` | An administrator marked or unmarked a plugin of the plugin store as a favourite (their own preference; old → new). |
+
+**cloud**
+
+| Action | Records |
+|---|---|
+| `cloud.link-started` | Linking the installation to a ContextIndex Cloud account was started (device flow: the user code and the approval address, never the device code), or the cloud refused it. |
+| `cloud.linked` | The installation was linked to a ContextIndex Cloud account (old → new account, scopes; the instance token is stored encrypted and never recorded). |
+| `cloud.link-failed` | A link to a ContextIndex Cloud account ended without success (refused in the browser, the code expired). |
+| `cloud.unlinked` | The installation was unlinked from its ContextIndex Cloud account, or a link in progress was cancelled (old → new; whether the cloud was told). |
+| `cloud.settings-changed` | The ContextIndex Cloud settings changed (the licence e-mail seats are activated for: old → new). |
+| `cloud.catalog-refreshed` | The signed cloud catalog of this ContextIndex version was fetched and verified with the cloud's licence key (plugins, key), or the fetch or the verification failed. |
+| `cloud.free-license.requested` | A free Personal licence was requested from the ContextIndex Cloud with the non-commercial confirmation (terms version), installed and its seat activated (old → new licence, expiry, renewal), or the cloud refused it (code). |
+| `cloud.free-license.renewed` | A free Personal licence was renewed automatically while online (old → new licence and expiry), or the renewal failed (no connection, re-confirmation needed). |
+| `cloud.free-plugin-license.requested` | The free-plugin licence of a free plugin (commercial use included, no confirmation) was requested from the ContextIndex Cloud - automatically on install or at the start, or by an administrator - installed and its seat activated (old → new licence and kind, expiry, offline grace, renewal), or the cloud refused it (code). |
+| `cloud.free-plugin-license.renewed` | The free-plugin licence of a free plugin was renewed automatically while online (old → new licence and expiry), or the renewal failed (no connection). |
+| `cloud.package.installed` | The plugin package of exactly this ContextIndex version was downloaded from the ContextIndex Cloud store (download session, parts checked against the signed catalog) and installed (it still needs an approval), or the session, the download, the check or the install failed. |
+| `cloud.licenses-synced` | The licences of the linked ContextIndex Cloud account were fetched and installed or renewed (counts and outcome per licence), or the fetch failed. |
+| `cloud.download.started` | A download session was created in the ContextIndex Cloud (artifact, kind, parts, bytes), or the cloud refused it (not entitled, another version). |
+| `cloud.download.completed` | A download finished with every part verified with its SHA-256 (links renewed, file name), or it was interrupted (resumed later) or failed. |
+| `cloud.download.cancelled` | A download was cancelled or removed from the list together with its files (old state). |
+
+**extension-point**
+
+| Action | Records |
+|---|---|
+| `extension-point.selection-changed` | The contributions selected for an extension point changed, globally or for a project (old → new; empty: built in). |
+| `extension-point.fell-back` | A selected extension-point contribution was not used (unlicensed, too slow, failed or an invalid answer); the built-in behaviour ran (at most once an hour per contribution and reason). |
+
+**top-bar**
+
+| Action | Records |
+|---|---|
+| `top-bar.settings-changed` | A user changed his settings of a plugin's figures in the top bar (for example which GPUs are shown), old → new. |
+
+**ui-contribution**
+
+| Action | Records |
+|---|---|
+| `ui-contribution.visibility-changed` | An administrator hid a plugin's UI contribution (page, section, card, top-bar item, settings section or theme) for everyone, or showed it again (old → new). |
+| `ui-contribution.action` | A user pressed a button of a plugin's UI contribution (action id, the changes the plugin reports, success or failure). |
+| `ui-contribution.settings-changed` | A user changed a plugin's settings section: his own values or, as an administrator, the installation's (old → new). |
+| `ui-contribution.file-downloaded` | *(read)* A user downloaded the file a plugin's button generated (plugin, file name, media type, size and SHA-256; never the content). |
+
+**notification-type**
+
+| Action | Records |
+|---|---|
+| `notification-type.registered` | A plugin's notification type appeared for the first time (plugin, name, group, audience, default channels). |
+| `notification-type.availability-changed` | A plugin's notification type became unavailable (licence, switched off, removed) or available again (old → new, with the reason). |
+
+**execution-provider**
+
+| Action | Records |
+|---|---|
+| `execution-provider.device-selection-changed` | The execution provider of a GPU changed: automatic, the built-in one or an acceleration pack's provider (old → new). |
+| `execution-provider.license-accepted` | An administrator accepted the vendor licences of an acceleration pack's component before installing it (licence names and addresses, component and version). |
+| `execution-provider.component-installed` | An acceleration pack installed a component (a vendor runtime downloaded and verified, a Windows ML provider), or the install failed and why. |
+| `execution-provider.offer-state-changed` | The state of an acceleration pack's provider for a GPU changed (old → new, the environment and the pack's reason): for example CUDA unavailable in WSL 2, ready after an install, or failed. |
+
+**vector-space**
+
+| Action | Records |
+|---|---|
+| `vector-space.version-created` | A new vector space version of a project was created for an embedding profile (built in the background by a plugin). |
+| `vector-space.build-cancelled` | The build of a vector space version was cancelled. |
+| `vector-space.version-ready` | A vector space version has a vector for every text of the project. |
+| `vector-space.version-failed` | Building a vector space version failed (reason). |
+| `vector-space.version-activated` | A vector space version became the project's active one; the previous one was kept for a rollback (old → new profile). |
+| `vector-space.rolled-back` | A project went back to its previous vector space version (old → new profile). |
+| `vector-space.version-removed` | A retired or failed vector space version was removed; its vectors are deleted by the next maintenance. |
+
+**project-composition**
+
+| Action | Records |
+|---|---|
+| `project-composition.saved` | A project composition (members searched together) was created or changed (old → new members). |
+| `project-composition.deleted` | A project composition was deleted (the member projects stay). |
+
+**notifications**
+
+| Action | Records |
+|---|---|
+| `notifications.settings-updated` | The notification channels and policies were changed (old → new; secrets only as changed). |
+| `notifications.secret-stored` | A notification secret (SMTP password, bot token) was stored; the value is never recorded. |
+| `notifications.secret-removed` | A notification secret was removed. |
+| `notifications.test-sent` | A test notification was sent (Telegram, webhook or a user's own channel; failures with the reason; the SMTP test is notifications.email-tested). |
+| `notifications.email-tested` | The SMTP settings were tested with a message (setup or administration), with the outcome. |
+| `notifications.webhook-created` | A webhook was created (system or personal). |
+| `notifications.webhook-updated` | A webhook was changed (old → new; the secret only as changed). |
+| `notifications.webhook-deleted` | A webhook was deleted. |
+| `notifications.telegram-set` | An administrator set a user's Telegram chat. |
+| `notifications.telegram-removed` | A Telegram chat was disconnected. |
+| `notifications.telegram-code-created` | A user created a Telegram link code. |
+| `notifications.telegram-linked` | A user connected their Telegram chat. |
+| `notifications.preferences-saved` | A user changed their notification subscriptions (old → new). |
+| `notifications.preferences-reset` | A user reset their notification subscriptions to the defaults. |
+| `notifications.my-settings-saved` | A user changed their notification settings (quiet hours, time zone, language: old → new). |
+| `notifications.acknowledged` | A notification was acknowledged. |
+| `notifications.delivery-retried` | An administrator retried a failed delivery. |
+| `notifications.delivery-failed` | A notification delivery failed permanently (channel, reason). |
+| `notifications.deliveries-pruned` | Old notification deliveries were deleted. |
+
+**updates**
+
+| Action | Records |
+|---|---|
+| `updates.checked` | The update check ran (by an administrator or the scheduler). |
+| `updates.settings-changed` | The update settings were changed (old → new). |
+| `updates.download-started` | The download of a release was started. |
+| `updates.download-verified` | A downloaded release was verified. |
+| `updates.download-failed` | A release download failed. |
+| `updates.download-cancelled` | A release download was cancelled. |
+| `updates.download-cancel-requested` | An administrator requested cancelling the release download. |
+| `updates.install-started` | An administrator started the in-app installation of a release (installed → new version). |
+| `updates.install-prepared` | A release was downloaded, verified, extracted next to the installation and test-started; it waits for the restart. |
+| `updates.install-cancelled` | The preparation of an in-app installation was cancelled, or the prepared version discarded. |
+| `updates.restart-requested` | An administrator restarted the server to install a prepared release (installed → new version). |
+| `updates.installed` | A release installed from the application started and serves requests (written by the new version). |
+| `updates.install-failed` | An in-app installation failed (preparation, switch of the program files, or a start that could not be rolled back). |
+| `updates.rolled-back` | A release installed from the application did not start; the previous version was put back (and its database restored). |
+
+**usage-statistics**
+
+| Action | Records |
+|---|---|
+| `usage-statistics.enabled` | Anonymous usage statistics were switched on. |
+| `usage-statistics.disabled` | Anonymous usage statistics were switched off. |
+| `usage-statistics.sent` | The usage statistics report was sent. |
+| `usage-statistics.deleted` | The local usage statistics data was deleted. |
+| `usage-statistics.feature-usage-enabled` | Counting which features are used was switched on in the usage statistics. |
+| `usage-statistics.feature-usage-disabled` | Counting which features are used was switched off in the usage statistics. |
+| `usage-statistics.plugin-usage-enabled` | A plugin's usage statistics are shared again in the usage statistics report (follows the global setting). |
+| `usage-statistics.plugin-usage-disabled` | A plugin's usage statistics were excluded from the usage statistics report. |
+| `usage-statistics.registered` | The installation registered with the usage statistics receiver. |
+| `usage-statistics.registration-failed` | Registering with the usage statistics receiver failed. |
+| `usage-statistics.send-failed` | Sending the usage statistics report failed. |
+| `usage-statistics.pruned` | Usage statistics data older than its retention was deleted. |
+
+Renamed actions (older entries keep the old name; filters find both): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
+
+{/* audit-actions:end */}
+
+## Related pages {#related-pages}
+
+- [Users & Access](./users-and-access).
+- [Logs](./logs): the security log with its hash chain, and the application log.
+- [Sign-in methods](./sign-in-methods) and [Password recovery](./password-recovery).
+- [Notifications](./notifications): the delivery of security events.
+- [Security hardening](./security-hardening).

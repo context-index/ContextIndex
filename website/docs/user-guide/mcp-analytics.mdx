@@ -1,0 +1,181 @@
+---
+title: MCP analytics
+description: The MCP tool calls of coding agents and other MCP clients, over HTTP and stdio - active sessions, the MCP endpoint, calls, errors, latency and estimated tokens per tool, client, user and project.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**MCP analytics** shows what MCP clients (coding agents, IDE assistants, chat applications) do with ContextIndex: which tools they
+call, how often, how fast, with which errors and how much text they get back. It counts the calls of the remote MCP endpoint
+(`/mcp`, HTTP) and of local MCP servers started with `contextindex mcp` (stdio) that use the same database. Only aggregates are
+kept: tool names, outcomes, timings and sizes, never the arguments, prompts or results.
+
+Open it in the sidebar under **Monitoring → MCP analytics** (address `/monitoring/mcp`). Only administrators see it. The
+[Operations dashboard](./operations-dashboard) links here from its *MCP calls (1 h)* tile.
+
+## The page {#the-page}
+
+<Screenshot
+  name="mcp-analytics/page"
+  alt="MCP analytics: the filters, the sessions and the MCP endpoint, and the key figures of the tool calls of the last hour"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'sessions'},
+    {n: 3, region: 'totals'},
+  ]}
+/>
+
+1. The [filters](#filters).
+2. [Sessions and the MCP endpoint](#sessions-and-the-mcp-endpoint).
+3. The [key figures of the tool calls](#key-figures), followed by the charts, the [table of tools](#tools) and the
+   [breakdowns](#breakdowns).
+
+The header has <span class="ci-ui">Export CSV</span> (the current view, from
+`GET /api/v1/admin/monitoring/requests/export?format=csv&channel=mcp`) and <span class="ci-ui">Refresh</span>; the page does
+not refresh by itself. It opens on the last 24 hours grouped by tool; the screenshots show the last hour (`?range=1h`).
+
+## Filters {#filters}
+
+<Screenshot
+  name="mcp-analytics/filters"
+  alt="The filters of MCP analytics: time range, group by, transport, user, project, API key, authentication method, OAuth client id, MCP tool and the buttons"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'group-by'},
+    {n: 3, region: 'transport'},
+    {n: 4, region: 'user'},
+    {n: 5, region: 'project'},
+    {n: 6, region: 'api-key'},
+    {n: 7, region: 'auth-method'},
+    {n: 8, region: 'client'},
+    {n: 9, region: 'tool'},
+    {n: 10, region: 'buttons'},
+  ]}
+/>
+
+| # | Filter | Values | Effect |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Time range</span> | Presets and <span class="ci-ui">Custom</span> | Default <span class="ci-ui">24 h</span>. See [The time range](./api-analytics#the-time-range). |
+| 2 | <span class="ci-ui">Group by</span> | <span class="ci-ui">Endpoint / tool</span> (default: the tool), <span class="ci-ui">Transport</span>, <span class="ci-ui">User</span>, <span class="ci-ui">API key</span>, <span class="ci-ui">OAuth client</span>, <span class="ci-ui">Client label (self-reported)</span>, <span class="ci-ui">Caller</span>, <span class="ci-ui">Project</span>, <span class="ci-ui">Status code</span>, <span class="ci-ui">Status class</span>, <span class="ci-ui">Authentication method</span> | The dimension of the [table](#tools). |
+| 3 | <span class="ci-ui">Transport</span> | <span class="ci-ui">All transports</span>, <span class="ci-ui">HTTP</span>, <span class="ci-ui">stdio (local)</span> | The remote endpoint or local stdio servers. |
+| 4 | <span class="ci-ui">User</span> | <span class="ci-ui">All users</span> or one user | |
+| 5 | <span class="ci-ui">Project</span> | <span class="ci-ui">All projects</span> or one project id | Calls that named this project. |
+| 6 | <span class="ci-ui">API key</span> | <span class="ci-ui">All API keys</span> or one key | |
+| 7 | <span class="ci-ui">Authentication method</span> | <span class="ci-ui">All methods</span>, <span class="ci-ui">API key</span>, <span class="ci-ui">OAuth token</span>, <span class="ci-ui">Browser session</span>, <span class="ci-ui">Local (stdio)</span>, <span class="ci-ui">Other</span> | *Local (stdio)* are the calls of a local stdio server, which runs as the local user. |
+| 8 | <span class="ci-ui">OAuth client id</span> | Text | The exact client id of an OAuth client (see [OAuth clients](../administration/oauth-clients)). |
+| 9 | <span class="ci-ui">MCP tool (exact name)</span> | Text, for example `search_knowledge` | Only this tool. The [MCP tools](../mcp/tools) page lists them. |
+| 10 | <span class="ci-ui">Apply filters</span>, <span class="ci-ui">Clear filters</span> | | The lists apply at once, the text fields with <span class="ci-ui">Apply filters</span> or Enter. <span class="ci-ui">Clear filters</span> restores the defaults. |
+
+## Sessions and the MCP endpoint {#sessions-and-the-mcp-endpoint}
+
+<Screenshot
+  name="mcp-analytics/sessions"
+  alt="Active stdio sessions, active HTTP clients, MCP endpoint requests and the P95 of the MCP endpoint"
+  marks={[
+    {n: 1, region: 'stdio'},
+    {n: 2, region: 'http'},
+    {n: 3, region: 'endpoint'},
+    {n: 4, region: 'endpoint-latency'},
+  ]}
+/>
+
+| # | Figure | Shows |
+|---|---|---|
+| 1 | <span class="ci-ui">Active stdio sessions</span> | Local stdio MCP servers <span class="ci-ui">with calls in the last 5 minutes</span>. |
+| 2 | <span class="ci-ui">Active HTTP clients</span> | Distinct authenticated callers of `/mcp` with successful requests in the last 5 minutes. The HTTP transport keeps no sessions, so this counts callers, not connections. |
+| 3 | <span class="ci-ui">MCP endpoint requests</span> | All HTTP requests to `/mcp` in the range (one tool call can be several requests), with <span class="ci-ui">… authentication failures · … rate limited</span>. |
+| 4 | <span class="ci-ui">MCP endpoint P95</span> | The 95th percentile of the endpoint's response time, with its <span class="ci-ui">Error rate …</span>. |
+
+Figures 1 and 2 always describe the last 5 minutes, whatever the range. Figures 3 and 4 are hidden while the *MCP tool* filter is
+set, because the endpoint does not know the tools. The endpoint requests in detail are on [API
+analytics](./api-analytics) with the channel <span class="ci-ui">MCP endpoint (HTTP)</span>.
+
+## Key figures {#key-figures}
+
+<Screenshot
+  name="mcp-analytics/totals"
+  alt="The key figures of the tool calls: requests, failures, latency, average response size, rejected, timeouts and cancellations, distinct callers, estimated tokens"
+  marks={[
+    {n: 1, region: 'requests'},
+    {n: 2, region: 'failures'},
+    {n: 3, region: 'latency'},
+    {n: 4, region: 'payload'},
+    {n: 5, region: 'rejected'},
+    {n: 6, region: 'timeouts'},
+    {n: 7, region: 'callers'},
+    {n: 8, region: 'tokens'},
+  ]}
+/>
+
+Figures 1 to 7 are those of the [request analytics](./api-analytics#key-figures), counted per **tool call**: a failure is a tool
+call that ended with an error (for example a document that does not exist). Figure 8:
+
+| # | Figure | Shows |
+|---|---|---|
+| 8 | <span class="ci-ui">Estimated tokens</span> | <span class="ci-ui">Returned characters / 4 (an estimate)</span>: about how much text the tools gave back to the clients' language models. A common rule of thumb for English text, not a tokenizer count. |
+
+Below the figures follow the same [charts](./api-analytics#charts) as on API analytics, per tool call.
+
+## Tools {#tools}
+
+<Screenshot name="mcp-analytics/tools" alt="The table Top by Endpoint / tool: every MCP tool with calls, rate, error rate, latency percentiles, average response size and estimated tokens" />
+
+<span class="ci-ui">Top by …</span> lists the groups of *Group by*, by default every tool (`search_knowledge`, `find_entities`,
+`get_document` and so on). The columns are those of the [API analytics table](./api-analytics#the-table), with
+<span class="ci-ui">Estimated tokens</span> instead of the rejected requests. With *Group by* <span class="ci-ui">Client label
+(self-reported)</span> each row says <span class="ci-ui">self-reported (untrusted)</span>.
+
+## Breakdowns {#breakdowns}
+
+<Screenshot
+  name="mcp-analytics/breakdowns"
+  alt="The tool calls by transport, by authenticated client, by client label, by user and by project"
+  marks={[
+    {n: 1, region: 'transport'},
+    {n: 2, region: 'caller'},
+    {n: 3, region: 'client-label'},
+    {n: 4, region: 'user'},
+    {n: 5, region: 'project'},
+  ]}
+/>
+
+Five small tables of the same calls, each with <span class="ci-ui">Requests</span>, <span class="ci-ui">Error rate</span>,
+<span class="ci-ui">P95</span> and <span class="ci-ui">Tokens (estimated)</span>, five rows per page:
+
+1. <span class="ci-ui">By transport</span>: `http` and `stdio`.
+2. <span class="ci-ui">By authenticated client</span>: <span class="ci-ui">OAuth client or API key (verified by the server).</span>
+   Rows read <span class="ci-ui">OAuth client …</span>, <span class="ci-ui">API key …</span> (the key's name) or
+   <span class="ci-ui">User …</span>.
+3. <span class="ci-ui">By client label</span>: <span class="ci-ui">The clientInfo name the MCP client reports about itself; it is not
+   verified.</span>, marked <span class="ci-ui">self-reported (untrusted)</span>. In the screenshot, two clients named themselves
+   `coding-agent` and `docs-assistant`. Any client can send any name, so never base a decision on it; recording it can be turned
+   off in the [monitoring settings](../administration/monitoring).
+4. <span class="ci-ui">By user</span>.
+5. <span class="ci-ui">By project</span>: the projects the calls named; <span class="ci-ui">(none)</span> for calls across all
+   projects.
+
+## Messages {#messages}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">The analytics could not be loaded.</span> | The database could not be read. | <span class="ci-ui">Try again</span>; check the server log. |
+| <span class="ci-ui">No requests in this period.</span>, <span class="ci-ui">No data.</span> | No tool calls in the range or with these filters. | Choose a longer range or <span class="ci-ui">Clear filters</span>. When a client's calls never appear: check that it connects to this server (see [Connect a client](../mcp/connect-a-client)) and that monitoring is on. |
+| Many <span class="ci-ui">Rejected (429, 401/403)</span> | A client with a wrong, expired or revoked key or token, or a client over the rate limit (`ContextIndex:RateLimiting:ApiRequestsPerMinute`; by default `ContextIndex:RemoteMcp:RequestsPerMinute`, 240 requests per minute and API key, user or address). | Give the client a valid key ([API access](./api-access)) or token; raise the limit if the calls are legitimate. |
+
+## Use cases {#use-cases}
+
+- **Which tools do the agents use?** The default view, over <span class="ci-ui">7 days</span>: frequent `search_knowledge` calls with
+  few `get_document` calls often mean the search results already answer the question.
+- **A token-hungry client.** Sort the tools by <span class="ci-ui">Estimated tokens</span>, then filter its API key: large
+  `get_document` results can be limited by the client with `maxLines`.
+- **Who still uses the local server?** <span class="ci-ui">Transport</span> <span class="ci-ui">stdio (local)</span> and
+  <span class="ci-ui">Active stdio sessions</span>.
+- **Errors of one tool.** Enter the tool in <span class="ci-ui">MCP tool (exact name)</span> and group by
+  <span class="ci-ui">Project</span>.
+
+## Related pages {#related-pages}
+
+- [API analytics](./api-analytics): the shared time range, figures and charts, and the HTTP requests of the MCP endpoint.
+- [MCP](../mcp/) and [MCP tools](../mcp/tools).
+- [Remote MCP](../mcp/remote-mcp).
+- [Operations dashboard](./operations-dashboard).

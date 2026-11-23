@@ -1,16 +1,107 @@
 ---
-title: "Security hardening"
-description: "Recommendations for a team server."
+title: Security hardening
+description: A checklist for running ContextIndex as a team server - TLS and proxies, sign-in, sources, least-privilege database roles, secrets and the key ring, outbound connections, plugins, monitoring and audit.
 ---
 
-:::info[This page is being written]
+ContextIndex is secure by default on one machine: in Local mode it listens on `127.0.0.1` only, makes no outbound connection unless
+an administrator asks for one, and stores its secrets encrypted. A **team server** (Central mode) is reachable by others, so it needs a
+few deliberate decisions. This page is the checklist; the linked pages explain each part.
 
-It is part of the documentation plan and will be completed in a later step.
+## What ContextIndex does by itself {#built-in}
 
-:::
+| Area | Built-in protection |
+|---|---|
+| Network | Local mode binds to `127.0.0.1:5184` and accepts only the `Host` names `localhost`, `127.0.0.1` and `[::1]` (protection against DNS rebinding). Central mode adds HSTS, secure cookies and forwarded headers from trusted proxies only. |
+| Responses | Security headers on every page: a Content-Security-Policy, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`; `Cache-Control: no-store` for the API and MCP; errors without stack traces. |
+| Accounts | Passwords of at least 12 characters, hashed with PBKDF2; an account is locked for 15 minutes after 5 failed sign-ins (direct sign-ins from the local machine in Local mode are rate limited but never lock). Sessions last 8 hours, sliding, and are checked against the user database every minute (`ContextIndex:Security:SessionRevalidationInterval`), so disabling or demoting a user ends their sessions within that time. |
+| Rate limits | Sign-in and setup: 10 attempts per 5 minutes and address. API and MCP: a token bucket per API key, user or address (240 per minute by default). Searches, impact analyses and reports in the UI: 4 at a time per user. Rejected requests get `429` with `Retry-After`. |
+| Access | Project access is denied unless granted and checked in every query; unknown and forbidden projects look the same. API keys and OAuth tokens are read-only and never reach the administration. |
+| Sources | Only administrators choose what is read; source folders must lie under the allowed roots; the data directory is always refused. Git runs without a shell, prompts or credential helpers and never runs repository filters or hooks. |
+| Secrets | Passwords of database connections, channel secrets and OAuth keys are encrypted with the Data Protection key ring, never shown again, never logged and never part of diagnostics packages. |
+| Outbound | No external AI services. Outbound connections happen only for actions of an administrator (model downloads with pinned checksums, Git remotes, the update check once enabled, the chat's web search once enabled), for the configured identity provider and notification channels, and for the [anonymous usage statistics](./usage-statistics) while they are on (counts only; the page shows the exact report). |
 
-## What this page will cover
+## Checklist for a team server {#checklist}
 
-- TLS, reverse proxies and headers
-- Least-privilege database roles
-- Secrets and key storage
+### Network and TLS {#network-and-tls}
+
+- Run in **Central mode**: `ContextIndex__DeploymentMode=Central` ([Local and Central mode](./deployment-modes)).
+- Serve **HTTPS** only. Terminate TLS at a reverse proxy (nginx, Traefik, IIS, a cloud load balancer) or give Kestrel a certificate
+  (`Kestrel:Certificates:Default:Path`).
+- Behind a proxy, list it in `ContextIndex__TrustedProxies__0` or `ContextIndex__TrustedNetworks__0` (CIDR). Set
+  `ContextIndex__AllowInsecureHttp=true` **only** when the proxy talks plain HTTP to ContextIndex on a private network.
+- Set `ContextIndex__PublicBaseUrl` to the external address. It fixes the OAuth issuer and the MCP resource; without it they are taken
+  from the request's `Host` header.
+- Set `AllowedHosts` to the server's names (for example `contextindex.example.org`) so requests for other host names are refused.
+- Do not expose the server to the internet unless you need to; a VPN or an internal network is the safer default.
+
+### Sign-in and access {#sign-in-and-access}
+
+- Use the company identity provider ([Single sign-on](./single-sign-on)) and map groups to roles (`AdministratorGroups`,
+  `MaintainerGroups`). Keep `AutoProvisionUsers` on only if every member of the directory may sign in as a Reader.
+- Keep the number of administrators small, give maintainers *Manage* only on their projects, and grant *Read* per project or group
+  rather than for all projects ([Users & Access](./users-and-access)).
+- Keep `ContextIndex:Oidc:MaxSessionLifetime` short enough that removed group memberships take effect (default one day).
+- Leave `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` off and register MCP clients explicitly
+  ([OAuth clients](./oauth-clients)).
+- Ask users to give API keys an expiry and a project restriction ([API Access](../user-guide/api-access)).
+
+### Sources {#sources}
+
+- Configure `ContextIndex:AllowedSourceRoots`: in Central mode no source folder is accepted until roots are set. Use dedicated
+  folders of clones, not home directories.
+- For remote mirrors, restrict hosts with `ContextIndex:Git:AllowedRemoteHosts` and use a deploy key through
+  `ContextIndex:Git:SshCommand` (`ssh -i /keys/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes`), never a personal key.
+- Run ContextIndex as the owner of the repositories rather than setting `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES`.
+- Keep the worktree policy at *Automatic*: it blocks projects that mix worktrees of one repository in Central mode
+  ([Settings](./settings#indexing-defaults)).
+
+### Databases {#databases}
+
+- Use PostgreSQL for a team server, with a role of its own for ContextIndex rather than the superuser.
+- For project databases use a provisioning role with `CREATEDB` (no superuser) and a separate **runtime role** without it
+  ([Database connections](./database-connections)). ContextIndex reads and writes project databases only with the runtime role.
+- Encrypt the connection to the database server: <span class="ci-ui">SSL/TLS mode</span> *Require* with
+  <span class="ci-ui">Certificate validation</span> *Certificate authority and host name*, and the server's root certificate in
+  `<data>/certificates` when it is not in the system's trust store.
+- Keep the connection string in an environment variable or a secret store, never in `appsettings.json` under version control.
+- Keep `ContextIndex:Database:Migrations:AutomaticUpgrade` at `Safe`, so a PostgreSQL schema is upgraded only after you confirm a
+  backup.
+
+### Secrets and the key ring {#secrets-and-the-key-ring}
+
+- Restrict the [data directory](./data-directory) to the service account: it holds the database, the mirrors and the key ring.
+- On Linux and macOS configure `ContextIndex:DataProtection:CertificatePath` (PFX) so the key ring is encrypted at rest. On Windows
+  DPAPI protects it for the service account; keep that account when you migrate.
+- Optionally give the OAuth server certificates of its own (`ContextIndex:OAuth:SigningCertificatePath`,
+  `…:EncryptionCertificatePath`).
+- Back up `keys/` together with the databases, and keep backups as safe as the server itself: they contain the key ring.
+
+### Outbound connections {#outbound-connections}
+
+- Air-gapped or regulated environments: `ContextIndex:Updates:Allowed=false`, `ContextIndex:Chat:WebSearchAllowed=false`, the
+  usage statistics off ([Anonymous usage statistics](./usage-statistics), or `ContextIndex:UsageStatistics:Endpoint` set to an empty
+  value), and `ContextIndex:Models:DownloadBaseUrl` and `ContextIndex:Chat:DownloadBaseUrl` pointing at an internal mirror.
+- Restrict model downloads to hosts you trust (`ContextIndex:Chat:AllowedDownloadHosts`).
+- Use HTTPS endpoints for webhooks and TLS for SMTP ([Notifications](./notifications)).
+
+### Plugins {#plugins}
+
+- Leave `ContextIndex:Plugins:Enabled` off unless you need a plugin: plugins run inside the ContextIndex process with its rights.
+- Approve plugins by hash, and set `ContextIndex:Plugins:Signing:RequireTrustedSignature=true` with the keys of your publishers
+  ([Plugins](./plugins)).
+
+### Monitoring and audit {#monitoring-and-audit}
+
+- Configure a notification channel for administrators and keep the security events (sign-in lockouts, administrative changes)
+  enabled ([Notifications](./notifications)).
+- Review the [audit log](./security-and-audit) regularly and set *Audit retention* to your policy
+  ([Settings](./settings#privacy-and-retention)).
+- Keep *Record search query text* off unless you need it: queries can contain sensitive terms.
+- Keep ContextIndex up to date: turn on the update check or follow the releases ([Updates](./updates)).
+
+## Related pages {#related-pages}
+
+- [Local and Central mode](./deployment-modes).
+- [Configuration reference](./configuration-reference).
+- [The data directory](./data-directory).
+- [Security & Audit](./security-and-audit).

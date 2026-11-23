@@ -1,0 +1,125 @@
+---
+title: Reports
+description: Knowledge, indexing and usage statistics of all projects or one project over 7 to 365 days, and the HTML and PDF report.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Reports** sums up what ContextIndex knows and how it is used: the size of the index, the embedding coverage, searches and MCP tool
+calls, indexing runs and file errors, for all projects or one project, over a period. The same figures are available as an HTML page
+and as a PDF to pass on.
+
+Open it in the sidebar under **Monitoring → Reports** (address `/reports`). Every signed-in user sees it, with the projects they may
+read.
+
+## The page {#the-page}
+
+<Screenshot
+  name="reports/page"
+  alt="The Reports page with the export buttons, the project and period choice, the key figures, searches per day, the breakdowns and the table per project"
+  marks={[
+    {n: 1, region: 'export'},
+    {n: 2, region: 'filters'},
+    {n: 3, region: 'tiles'},
+    {n: 4, region: 'searches'},
+    {n: 5, region: 'breakdowns'},
+    {n: 6, region: 'per-project'},
+  ]}
+/>
+
+1. <span class="ci-ui">Open HTML report</span> opens the report of the current choice in a new tab; <span class="ci-ui">Download
+   PDF</span> downloads it as `contextindex-report-<date>.pdf`. See [The HTML and PDF report](#the-html-and-pdf-report).
+2. The choice: <span class="ci-ui">Project</span> (<span class="ci-ui">All projects</span> or one project) and
+   <span class="ci-ui">Period</span> (<span class="ci-ui">7 days</span>, <span class="ci-ui">30 days</span> (default),
+   <span class="ci-ui">90 days</span>, <span class="ci-ui">365 days</span>). On the right: <span class="ci-ui">Generated …</span>.
+3. The [key figures](#key-figures).
+4. <span class="ci-ui">Searches per day</span>: <span class="ci-ui">Search requests per day in the selected period.</span> Hover a bar
+   for the day's count and average duration (`Ø …`, in milliseconds, or seconds from one second on). Without searches: <span class="ci-ui">No searches in this period.</span>
+5. The [breakdowns](#breakdowns).
+6. <span class="ci-ui">Per project</span>: one row per project (see [the table](#per-project)).
+
+The address keeps the choice: `/reports?project=gin&days=90` opens the page for Gin over 90 days.
+
+## Key figures {#key-figures}
+
+<Screenshot name="reports/tiles" alt="The twelve key figures of the Reports page" />
+
+| Tile | Shows | Period |
+|---|---|---|
+| <span class="ci-ui">Projects</span> | Projects in the choice. | |
+| <span class="ci-ui">Files indexed</span> | Documents in the index; below <span class="ci-ui">… Markdown · … source files</span>. | |
+| <span class="ci-ui">Sections</span> | Sections of the documents; below <span class="ci-ui">… chunks</span> (the pieces that are searched and embedded). | |
+| <span class="ci-ui">Entities</span> | Classes, methods, tables, endpoints and other entities found. | |
+| <span class="ci-ui">Relationships</span> | Relationships between entities; below <span class="ci-ui">… unresolved</span>. | |
+| <span class="ci-ui">Embeddings</span> | The share of chunks with a vector, below chunks with a vector / all chunks. | |
+| <span class="ci-ui">Search requests</span> | Searches; below <span class="ci-ui">Ø … ms · p95 … ms</span>. | yes |
+| <span class="ci-ui">MCP requests</span> | Tool calls of MCP clients. | yes |
+| <span class="ci-ui">Indexing runs</span> | Runs queued in the period; below <span class="ci-ui">… failed</span>. | yes |
+| <span class="ci-ui">File errors</span> | Diagnostics of the severity *Error* recorded in the period. | yes |
+| <span class="ci-ui">Last successful index</span> | How long ago the last successful run finished (the date as hint). | |
+| <span class="ci-ui">Storage</span> | The size of the database, or the database type when the size is not known; the type as hint. | |
+
+Figures without a period are the state of the index now.
+
+## Breakdowns {#breakdowns}
+
+| Panel | Shows |
+|---|---|
+| <span class="ci-ui">Documents by kind</span> | Documents per kind (for example Markdown, C#, Python, SQL). |
+| <span class="ci-ui">Entities by kind</span> | Entities per kind. |
+| <span class="ci-ui">Relationships by certainty</span> | Relationships per certainty: <span class="ci-ui">verified</span> (proven by a parser or compiler), <span class="ci-ui">documented</span> (stated by documentation), <span class="ci-ui">inferred</span> (derived heuristically, a potential relationship only) and <span class="ci-ui">unknown</span>. |
+| <span class="ci-ui">Requests by channel</span> | Recorded requests per channel in the period, by their technical name: `ui` (the web interface and the AI chat), `api` (the HTTP API), `mcp` (MCP clients). |
+| <span class="ci-ui">MCP tool calls</span> | MCP calls per tool in the period. |
+| <span class="ci-ui">Runs by status</span> | Runs of the period per status. |
+| <span class="ci-ui">Embeddings by model</span> | Vectors per embedding model (vector space), including vectors of a previous model that are not removed yet. |
+
+A panel without data says <span class="ci-ui">No data.</span>
+
+## Per project {#per-project}
+
+| Column | Shows |
+|---|---|
+| <span class="ci-ui">Project</span> | The project name (link to the project). |
+| <span class="ci-ui">Files indexed</span>, <span class="ci-ui">Entities</span>, <span class="ci-ui">Relationships</span>, <span class="ci-ui">Unresolved</span> | As in the key figures, for this project. |
+| <span class="ci-ui">Embeddings</span> | The embedding coverage in percent. |
+| <span class="ci-ui">Content</span> | The size of the indexed text. |
+| <span class="ci-ui">Failed runs</span> | Runs of the period with the status *Failed*. |
+| <span class="ci-ui">File errors</span> | Errors recorded in the period. |
+| <span class="ci-ui">Last successful index</span> | Date and time. |
+
+Every column can be sorted.
+
+## Who sees what {#who-sees-what}
+
+- Every figure counts only the projects you may read.
+- Usage (searches, MCP requests, channels): with a project chosen, the usage of that project. With <span class="ci-ui">All
+  projects</span>, administrators see all usage; other users see the usage of the projects they may read and their own activity.
+- Choosing a project you may not read (for example through an old link) fails with *Project '…' was not found or you do not have
+  access to it.*
+
+## The HTML and PDF report {#the-html-and-pdf-report}
+
+Both contain the figures of the current choice (project and period) and are made from the same data as the page:
+
+| Format | Address | Notes |
+|---|---|---|
+| HTML | `/api/v1/reports/summary.html?days=30&projectId=…` | Opens in a new tab. The page is inert (no scripts, sandboxed), so it can be saved and forwarded. |
+| PDF | `/api/v1/reports/summary.pdf?days=30&projectId=…` | File name `contextindex-report-<yyyyMMdd>.pdf`. |
+| JSON | `/api/v1/reports/statistics?days=30&projectId=…` | The figures for scripts, with an API key (see [API access](./api-access)). |
+
+`days` is limited to 1–365 (default 30); without `projectId` all readable projects are included.
+
+## Use cases {#use-cases}
+
+- **A monthly status report.** Choose <span class="ci-ui">30 days</span>, then <span class="ci-ui">Download PDF</span>.
+- **Is semantic search complete?** Check <span class="ci-ui">Embeddings</span>: below 100 % some chunks have no vector yet. The
+  column <span class="ci-ui">Embeddings</span> per project shows which project; [Indexing jobs](./indexing-jobs) shows whether a run
+  is still embedding.
+- **How much do agents use it?** <span class="ci-ui">MCP requests</span> and <span class="ci-ui">MCP tool calls</span>; details in
+  [MCP analytics](./mcp-analytics).
+
+## Related pages {#related-pages}
+
+- [Indexing jobs](./indexing-jobs): the runs behind the indexing figures.
+- [Search quality](./search-quality) and [API analytics](./api-analytics): usage in detail (administrators).
+- [My usage](./my-usage): your own chat and MCP usage.
