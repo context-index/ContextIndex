@@ -7,7 +7,7 @@ namespace ContextIndex.Showcase.Docs;
 public sealed record RealFolder(string Name, string Path, SourceKind Kind);
 
 /// <summary>
-/// An open-source project indexed for the documentation screenshots, pinned to a tag and its commit. The owner approved this list; the
+/// A public project indexed for the documentation screenshots, pinned to a tag and its commit. The owner approved this list; the
 /// documentation names each project with its license and link (website/docs/about/example-projects.md) and states that there is no
 /// affiliation. Never replace them with invented names.
 /// </summary>

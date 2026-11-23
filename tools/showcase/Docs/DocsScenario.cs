@@ -16,7 +16,7 @@ namespace ContextIndex.Showcase.Docs;
 /// <item>First-run setup (no user yet): the database step with SQLite and, with <c>--postgres-admin</c>, PostgreSQL attempts that fail
 /// the CREATEDB and the pgvector checks (temporary roles, see <see cref="PostgresFixtures"/>); the administrator step.</item>
 /// <item>First-run setup in Central mode with the database set by configuration: the read-only database step and the setup token.</item>
-/// <item>The working installation: the open-source example projects (<see cref="RealRepositories"/>) indexed with the real embedding
+/// <item>The working installation: the public example projects (<see cref="RealRepositories"/>) indexed with the real embedding
 /// model, real local chat models (downloaded once into the cache) loaded on this machine's GPUs, real chats, and the Local AI models
 /// page in its states: loading, answering with a queue, idle with the energy-saving countdown, the per-model editor, the events.</item>
 /// </list>
@@ -116,7 +116,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 { "password", ".ci-field:has(#pgPassword)" },
                 { "database", ".ci-field:has(#pgDatabase)" },
                 { "tls", ".ci-field:has(#pgSsl)" },
-                { "test", "button[name=intent][value=test]" },
+                { "test", "button[name=intent][value=test]:not([data-testid=pgvector-retest])" },
                 { "use", "button[name=intent][value=postgresql]" },
                 { "back", "a[href='/account/setup']" },
             }, pad: CardPad);
@@ -167,7 +167,8 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
 
     private static async Task SubmitAsync(IPage page, string intent)
     {
-        await page.Locator($"button[name=intent][value={intent}]").ClickAsync();
+        // The form's own button: the pgvector guide below a failed check has a second "test" button (Test again).
+        await page.Locator($"button[name=intent][value={intent}]:not([data-testid=pgvector-retest])").ClickAsync();
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await SettleAsync(page);
     }
@@ -209,7 +210,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         // The GPU self-test is remembered next to the models: start without it, so the first load tests the GPU as on a new machine.
         File.Delete(Path.Combine(modelsDirectory, ".gpu-selftest.json"));
 
-        log("Example projects (open-source repositories at pinned commits)");
+        log("Example projects (public repositories at pinned commits)");
         RealRepositories.EnsureCloned(reposRoot, log);
 
         log("Working installation");
@@ -459,13 +460,15 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 await GotoAsync(page, "/admin/ai-models/events?model=" + Uri.EscapeDataString(defaultRef));
                 await page.Locator("[data-testid=model-event]").First.WaitForAsync();
                 await SettleAsync(page);
+                // The first five events (fewer when the model has fewer); the rest fades out.
+                var shown = Math.Min(await page.Locator("[data-testid=model-event]").CountAsync(), 5);
                 await shots.PageAsync(page, variant, "ai-models/events", "/admin/ai-models/events", new Regions
                 {
                     { "range", "[data-testid=model-events-range]" },
                     { "model", ".ci-field:has([data-testid=model-events-model])" },
                     { "kind", ".ci-field:has([data-testid=model-events-kind])" },
                     { "table", "[data-testid=model-events-table]" },
-                }, until: "[data-testid=model-event] >> nth=4", below: 40, fade: true); // the first five events, the rest fades out
+                }, until: $"[data-testid=model-event] >> nth={shown - 1}", below: 40, fade: true);
             });
         }
         finally
