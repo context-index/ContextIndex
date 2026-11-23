@@ -57,7 +57,7 @@ At the top of `website/docusaurus.config.ts`:
 | `src/theme/` | One small theme extension: the footer's bottom line |
 | `src/pages/` | The home page |
 | `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Never edit it by hand. |
-| `static/img/docs/` | Written by the screenshot generator: `<name>.<lang>.<theme>.png` |
+| `static/img/docs/` | Written by the screenshot generator: `<name>.<lang>.<theme>.webp` |
 | `static/img/brand/` | Copies of the logos from `docs/brand` |
 
 ## Writing pages {#writing-pages}
@@ -133,7 +133,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 | `--work <dir>` | Work folder: data directories, clones of the example projects, the raw captures (`docs-captures`). Default `artifacts/docs-screenshots` (ignored by Git). |
 | `--cache <dir>` | Model cache (the embedding model and the chat models, kept between runs). Default `<work>/cache`. |
 | `--site <dir>` | The documentation site. Default `website`: images to `static/img/docs`, sizes and marks to `src/data/screenshots.json`. |
-| `--docs-steps a,b` | Only some steps (`setup`, `models` …). The captures and the JSON entries of the other steps are kept. |
+| `--docs-steps a,b` | Only some steps, run in this order: `setup`, `models`, `admin` (the rest of the user guide and the administration, on a copy of the data of `models`), `workspace` (the Workspace part of the user guide, on the data of `models`), `troubleshooting`. `admin` and `workspace` need a work folder in which `models` has run. Without the option every step runs. The captures and the JSON entries of the other steps are kept. |
 | `--reuse-data` | Keep the indexed example projects of the previous run instead of indexing them again (capture and template work). |
 | `--compose-only` | Do not start the app: render the images again from the last captures. `--only setup/,ai-models/card` limits it to names starting with these. |
 | `--postgres-admin <connection string>` | A PostgreSQL superuser connection with pgvector installed. Without it, the PostgreSQL failure screenshots are skipped. |
@@ -142,7 +142,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 
 What is real:
 
-- The data are **real open-source projects** (eShop, OpenIddict, MudBlazor, Spring PetClinic, FastAPI and Gin), cloned shallowly at
+- The data are **real public projects** (eShop, OpenIddict, MudBlazor, Spring PetClinic, FastAPI and Gin), cloned shallowly at
   pinned commits (`Docs/RealRepositories.cs`) and indexed with the real embedding model; the chat models are real local models; the
   failure states are real (for example a PostgreSQL role without CREATEDB). See [Example projects](../about/example-projects.md).
 - PostgreSQL failures use **temporary roles** (`Docs/PostgresFixtures.cs`): nothing is uninstalled, roles of the same name that the tool
@@ -174,10 +174,11 @@ order; without it, every region is numbered in the order given.
 3. Run only your step: `--docs-steps <step>`. The generator merges its entries into `src/data/screenshots.json` and leaves the others
    untouched.
 4. Use the image with `<Screenshot name="<area>/<shot>" marks={…} />` and explain every number in a numbered list below it.
-5. Look at all four variants of each image (`static/img/docs/<name>.<lang>.<theme>.png`) before committing them.
+5. Look at all four variants of each image (`static/img/docs/<name>.<lang>.<theme>.webp`) before committing them.
 
 For template work, `--compose-only --only <area>/` renders the images again from the captures in seconds. The composition template is
-`tools/showcase/templates/docs/shot.html`, rendered by `Docs/DocsComposer.cs` and reduced to a palette PNG.
+`tools/showcase/templates/docs/shot.html`, rendered by `Docs/DocsComposer.cs` and encoded as WebP
+(quality 80, full colour: a palette PNG would band the backdrop and the shadows).
 
 ### README showcase images (default scenario) {#readme-showcase-images}
 

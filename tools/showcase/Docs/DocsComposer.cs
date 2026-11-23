@@ -72,8 +72,9 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
                 {
                     OmitBackground = true, Animations = ScreenshotAnimations.Disabled, Type = ScreenshotType.Png,
                 });
-                // Full colour, encoded as WebP (quality 92) by the same Chromium: smooth backdrops and shadows stay smooth (a palette
-                // PNG bands or blotches them), at about half the size of a full-colour PNG.
+                // Full colour, encoded as WebP (quality 80) by the same Chromium: smooth backdrops and shadows stay smooth (a palette
+                // PNG bands or blotches them). Quality 80 is about 40 % smaller than 92 with no visible difference in UI text, lines or
+                // shadows at device scale factor 2; every screenshot is kept, details included.
                 var optimized = Convert.FromBase64String(await page.EvaluateAsync<string>("""
                     async png => {
                         const image = new Image();
@@ -83,7 +84,7 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
                         canvas.width = image.naturalWidth;
                         canvas.height = image.naturalHeight;
                         canvas.getContext('2d').drawImage(image, 0, 0);
-                        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.92));
+                        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.80));
                         const bytes = new Uint8Array(await blob.arrayBuffer());
                         let text = '';
                         for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
