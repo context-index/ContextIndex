@@ -24,7 +24,7 @@
     @* After a failed "Next" or "Create": the problems of the current step, each a link to its field. *@
     <ErrorSummary Issues="SummaryIssues" Attempt="attempt" Class="ci-wizard-issues" />
 
-    <div class="ci-page-grid ci-page-grid-wide-aside">
+    <div class="ci-page-grid ci-wizard-grid">
         <div class="ci-stack" id="wizard-step" aria-live="polite">
             @if (step == 0)
             {
@@ -183,7 +183,7 @@
             <Card Evidence="true" Class="ci-wizard-summary">
                 <h2 class="ci-wizard-summary-title">@(string.IsNullOrWhiteSpace(name) ? L["NewProject"] : name)</h2>
                 <span class="ci-mono ci-small ci-muted">@(string.IsNullOrWhiteSpace(id) ? "–" : id)</span>
-                <div class="ci-grid" style="--ci-min:90px;--ci-gap:8px">
+                <div class="ci-grid" style="--ci-min:72px;--ci-gap:8px">
                     <div class="ci-mini-stat"><span class="ci-mini-value">@AcceptedCount</span><span class="ci-help">@L["FoldersAccepted"]</span></div>
                     <div class="ci-mini-stat"><span class="ci-mini-value">@PendingCount</span><span class="ci-help">@L["FoldersUnchecked"]</span></div>
                     <div class="ci-mini-stat"><span class="ci-mini-value @(RejectedCount > 0 ? "ci-error-text" : "")">@RejectedCount</span><span class="ci-help">@L["FoldersRejected"]</span></div>

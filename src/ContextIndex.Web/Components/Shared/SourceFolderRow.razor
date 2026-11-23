@@ -6,7 +6,7 @@
    After a failed "Next" the page passes RequiredMessage: an empty path is then marked invalid and offers "Remove empty folder". *@
 <div class="ci-folder-row @(HasProblem ? "ci-folder-row-invalid" : null)" data-testid="source-folder-row" data-invalid="@(HasProblem ? "true" : null)">
     <PathInput Label="@PathLabel" Value="@Folder.Path" ValueChanged="PathChangedAsync" OnBlur="CheckNowAsync" State="State" Message="@Message"
-               Placeholder="@Placeholder" Detail="@(State == PathState.Ok ? Folder.Name : null)" Id="@PathId">
+               Placeholder="@Placeholder" Id="@PathId">
         <Actions>
             @if (MissingPath)
             {
