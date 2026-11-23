@@ -10,7 +10,7 @@ namespace ContextIndex.Showcase
     //       [--steps dashboard,search,graph,developers,models,chat,arabic] [--compose-only] [--only hero,bento] [--hash-embeddings]
     // Documentation screenshots (website/):
     //   dotnet run --project tools/showcase -c Release -- --scenario docs [--work <dir>] [--cache <dir>] [--site <dir>]
-    //       [--postgres-admin <connection string>] [--chat-models id,id] [--docs-steps setup,models] [--hash-embeddings]
+    //       [--postgres-admin <connection string>] [--chat-models id,id] [--docs-steps setup,models,troubleshooting] [--hash-embeddings]
     public static class ShowcaseProgram
     {
         public static async Task Main(string[] args)
