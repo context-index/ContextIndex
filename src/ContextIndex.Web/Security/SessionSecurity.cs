@@ -43,7 +43,7 @@ public static class SessionSecurity
         });
         services.AddScoped<AuthenticationStateProvider>(sp => new IdentityRevalidatingAuthenticationStateProvider(
             sp.GetRequiredService<ILoggerFactory>(), sp.GetRequiredService<IServiceScopeFactory>(),
-            sp.GetRequiredService<IOptions<IdentityOptions>>(), interval));
+            sp.GetRequiredService<IOptions<IdentityOptions>>(), interval, sp.GetService<IHostApplicationLifetime>()));
         return services;
     }
 
@@ -96,17 +96,40 @@ public static class SessionSecurity
 /// security stamp must match, its roles must equal the roles in the principal and an external session must be within its absolute
 /// lifetime. Otherwise the circuit is signed out.
 /// </summary>
+/// <remarks>
+/// A circuit can outlive its host: disconnected circuits are kept for a while (also across the in-process restart after the first-run
+/// database choice, and in test processes that start many hosts), and their revalidation keeps running. Once the host has stopped and
+/// disposed its services nothing can be checked any more and the circuit ends with the host, so the check is skipped instead of failing
+/// every interval: the failure was logged as an error through the stopped host's disposed loggers (on Windows the event log provider then
+/// threw "Cannot access a disposed object", "EventLogInternal") and the circuit was signed out and re-rendered against disposed services.
+/// </remarks>
 public sealed class IdentityRevalidatingAuthenticationStateProvider(
     ILoggerFactory loggerFactory,
     IServiceScopeFactory scopeFactory,
     IOptions<IdentityOptions> options,
-    TimeSpan interval)
+    TimeSpan interval,
+    IHostApplicationLifetime? lifetime = null)
     : RevalidatingServerAuthenticationStateProvider(loggerFactory)
 {
+    private readonly CancellationToken stopping = lifetime?.ApplicationStopping ?? CancellationToken.None;
+
     protected override TimeSpan RevalidationInterval => interval;
 
     protected override Task<bool> ValidateAuthenticationStateAsync(AuthenticationState authenticationState, CancellationToken cancellationToken) =>
-        IsValidAsync(authenticationState.User, cancellationToken);
+        RevalidateAsync(authenticationState.User, cancellationToken);
+
+    /// <summary>The periodic check: <see cref="IsValidAsync"/>, skipped (valid) once the host has stopped and disposed its services.</summary>
+    internal async Task<bool> RevalidateAsync(ClaimsPrincipal principal, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await IsValidAsync(principal, cancellationToken);
+        }
+        catch (ObjectDisposedException) when (stopping.IsCancellationRequested)
+        {
+            return true;
+        }
+    }
 
     public async Task<bool> IsValidAsync(ClaimsPrincipal principal, CancellationToken cancellationToken)
     {
