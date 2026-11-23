@@ -713,6 +713,9 @@
   <data name="GitRef" xml:space="preserve"><value>Git ref</value></data>
   <data name="GlobalExcludePatterns" xml:space="preserve"><value>Καθολικά μοτίβα εξαίρεσης</value></data>
   <data name="Grant" xml:space="preserve"><value>Παραχώρηση</value></data>
+  <data name="GrantCappedByRole" xml:space="preserve"><value>Ισχύει: {0}. Ο ρόλος {1} δεν επιτρέπει περισσότερα.</value></data>
+  <data name="GrantGroupManageByRole" xml:space="preserve"><value>Δίνει διαχείριση μόνο σε μέλη με ρόλο Συντηρητή ή Διαχειριστή· τα μέλη με ρόλο Αναγνώστη μόνο διαβάζουν.</value></data>
+  <data name="GrantManageCappedHint" xml:space="preserve"><value>Ο ρόλος {0} επιτρέπει μόνο ανάγνωση, οπότε αυτή η παραχώρηση ισχύει ως Ανάγνωση. Αναβαθμίστε τον ρόλο σε Συντηρητή για να μπορεί να διαχειρίζεται.</value></data>
   <data name="GraphAmbiguousReferences" xml:space="preserve"><value>{0} αμφίσημες αναφορές δεν ήταν δυνατό να αντιστοιχιστούν σε μία μόνο οντότητα.</value></data>
   <data name="GraphComplete" xml:space="preserve"><value>Πλήρες εντός των επιλεγμένων ορίων.</value></data>
   <data name="GraphCompleteWithNotes" xml:space="preserve"><value>Πλήρες, με σημειώσεις</value></data>
@@ -943,7 +946,7 @@
   <data name="ProjectIdImmutable" xml:space="preserve"><value>Το id δεν μπορεί να αλλάξει.</value></data>
   <data name="ProjectNotFound" xml:space="preserve"><value>Το έργο "{0}" δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</value></data>
   <data name="ProjectPermissions" xml:space="preserve"><value>Δικαιώματα έργων</value></data>
-  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Παραχωρήστε πρόσβαση ανάγνωσης ή διαχείρισης ανά έργο (ή * για όλα τα έργα) σε χρήστες, ρόλους ή ομάδες του παρόχου ταυτότητας. Οι παραχωρήσεις διαχείρισης ισχύουν για συντηρητές και ομάδες.</value></data>
+  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Παραχωρήστε πρόσβαση ανάγνωσης ή διαχείρισης ανά έργο (ή * για όλα τα έργα) σε χρήστες, ρόλους ή ομάδες του παρόχου ταυτότητας. Ο ρόλος ενός χρήστη θέτει το ανώτατο όριο κάθε παραχώρησης: η διαχείριση ισχύει μόνο για συντηρητές και για αναγνώστες ισχύει ως ανάγνωση, και μέσω ομάδων.</value></data>
   <data name="ProjectReadOnly" xml:space="preserve"><value>Μπορείτε να διαβάσετε αυτό το έργο, αλλά όχι να αλλάξετε τη διαμόρφωσή του.</value></data>
   <data name="ProjectSaved" xml:space="preserve"><value>Το έργο αποθηκεύτηκε.</value></data>
   <data name="ProjectStatus" xml:space="preserve"><value>Κατάσταση έργου</value></data>
@@ -1011,7 +1014,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>Συντηρητής</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Διαχειρίζεται έργα με παραχώρηση διαχείρισης· διαβάζει τα έργα που του έχουν παραχωρηθεί.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Αναγνώστης</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>Διαβάζει τα έργα που έχουν παραχωρηθεί· διαχειρίζεται ένα έργο μόνο μέσω παραχώρησης διαχείρισης σε μία από τις ομάδες του στον πάροχο ταυτότητας.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>Διαβάζει τα έργα που του έχουν παραχωρηθεί και δεν διαχειρίζεται κανένα: ο ρόλος θέτει το ανώτατο όριο κάθε παραχώρησης, και των παραχωρήσεων διαχείρισης στις ομάδες του στον πάροχο ταυτότητας.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Ζητήθηκε ακύρωση.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} προστέθηκαν · {1} άλλαξαν · {2} διαγράφηκαν · {3} μετονομάστηκαν · {4} αμετάβλητα · {5} παραλείφθηκαν</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Εκτέλεση {0}</value></data>

@@ -713,6 +713,9 @@
   <data name="GitRef" xml:space="preserve"><value>مرجع Git</value></data>
   <data name="GlobalExcludePatterns" xml:space="preserve"><value>أنماط الاستثناء العامة</value></data>
   <data name="Grant" xml:space="preserve"><value>منح</value></data>
+  <data name="GrantCappedByRole" xml:space="preserve"><value>الفعلي: {0}. لا يسمح دور {1} بأكثر من ذلك.</value></data>
+  <data name="GrantGroupManageByRole" xml:space="preserve"><value>يمنح الإدارة فقط للأعضاء الذين دورهم مشرف أو مسؤول؛ أما الأعضاء ذوو دور قارئ فيقرؤون فقط.</value></data>
+  <data name="GrantManageCappedHint" xml:space="preserve"><value>لا يسمح دور {0} إلا بالقراءة، لذا يُحتسب هذا المنح قراءةً. ارفع الدور إلى مشرف ليتمكّن من الإدارة.</value></data>
   <data name="GraphAmbiguousReferences" xml:space="preserve"><value>تعذّر إسناد {0} مرجع ملتبس إلى كيان واحد.</value></data>
   <data name="GraphComplete" xml:space="preserve"><value>مكتمل ضمن الحدود المحددة.</value></data>
   <data name="GraphCompleteWithNotes" xml:space="preserve"><value>مكتمل، مع ملاحظات</value></data>
@@ -943,7 +946,7 @@
   <data name="ProjectIdImmutable" xml:space="preserve"><value>لا يمكن تغيير المعرّف.</value></data>
   <data name="ProjectNotFound" xml:space="preserve"><value>لم يُعثر على المشروع "{0}" أو ليس لديك حق الوصول إليه.</value></data>
   <data name="ProjectPermissions" xml:space="preserve"><value>أذونات المشاريع</value></data>
-  <data name="ProjectPermissionsHint" xml:space="preserve"><value>امنح وصول القراءة أو الإدارة لكل مشروع (أو * لجميع المشاريع) للمستخدمين أو الأدوار أو مجموعات موفّر الهوية. تسري منح الإدارة على المشرفين والمجموعات.</value></data>
+  <data name="ProjectPermissionsHint" xml:space="preserve"><value>امنح وصول القراءة أو الإدارة لكل مشروع (أو * لجميع المشاريع) للمستخدمين أو الأدوار أو مجموعات موفّر الهوية. دور المستخدم هو الحد الأعلى لكل منح: تسري الإدارة على المشرفين فقط وتُحتسب قراءةً للقرّاء، حتى عبر المجموعات.</value></data>
   <data name="ProjectReadOnly" xml:space="preserve"><value>يمكنك قراءة هذا المشروع لكن لا يمكنك تغيير إعداداته.</value></data>
   <data name="ProjectSaved" xml:space="preserve"><value>تم حفظ المشروع.</value></data>
   <data name="ProjectStatus" xml:space="preserve"><value>حالة المشروع</value></data>
@@ -1011,7 +1014,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>مشرف</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>يدير المشاريع التي لديه فيها منح إدارة؛ ويقرأ المشاريع الممنوحة.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>قارئ</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>يقرأ المشاريع الممنوحة؛ ولا يدير مشروعًا إلا عبر منح إدارة لإحدى مجموعاته لدى موفّر الهوية.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>يقرأ المشاريع الممنوحة ولا يدير أيًّا منها: الدور هو الحد الأعلى لكل منح، بما في ذلك منح الإدارة لمجموعاته لدى موفّر الهوية.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>تم طلب الإلغاء.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} مضاف · {1} متغير · {2} محذوف · {3} معاد تسميته · {4} دون تغيير · {5} متخطى</value></data>
   <data name="RunFilter" xml:space="preserve"><value>التشغيل {0}</value></data>

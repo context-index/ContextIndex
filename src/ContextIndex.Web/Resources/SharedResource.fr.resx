@@ -713,6 +713,9 @@
   <data name="GitRef" xml:space="preserve"><value>Ref Git</value></data>
   <data name="GlobalExcludePatterns" xml:space="preserve"><value>Motifs d'exclusion globaux</value></data>
   <data name="Grant" xml:space="preserve"><value>Accorder</value></data>
+  <data name="GrantCappedByRole" xml:space="preserve"><value>Effectif : {0}. Le rôle {1} ne permet pas davantage.</value></data>
+  <data name="GrantGroupManageByRole" xml:space="preserve"><value>Ne donne la gestion qu'aux membres dont le rôle est Mainteneur ou Administrateur ; les membres ayant le rôle Lecteur lisent.</value></data>
+  <data name="GrantManageCappedHint" xml:space="preserve"><value>Le rôle {0} ne permet que la lecture : cette attribution compte donc comme Lire. Passez le rôle à Mainteneur pour qu'elle permette de gérer.</value></data>
   <data name="GraphAmbiguousReferences" xml:space="preserve"><value>{0} références ambiguës n'ont pas pu être attribuées à une entité unique.</value></data>
   <data name="GraphComplete" xml:space="preserve"><value>Complet dans les limites sélectionnées.</value></data>
   <data name="GraphCompleteWithNotes" xml:space="preserve"><value>Complet, avec remarques</value></data>
@@ -943,7 +946,7 @@
   <data name="ProjectIdImmutable" xml:space="preserve"><value>L'identifiant ne peut pas être modifié.</value></data>
   <data name="ProjectNotFound" xml:space="preserve"><value>Le projet "{0}" est introuvable ou vous n'y avez pas accès.</value></data>
   <data name="ProjectPermissions" xml:space="preserve"><value>Autorisations des projets</value></data>
-  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Accordez un accès en lecture ou en gestion par projet (ou * pour tous les projets) à des utilisateurs, des rôles ou des groupes du fournisseur d'identité. Les attributions de gestion s'appliquent aux mainteneurs et aux groupes.</value></data>
+  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Accordez un accès en lecture ou en gestion par projet (ou * pour tous les projets) à des utilisateurs, des rôles ou des groupes du fournisseur d'identité. Le rôle d'un utilisateur plafonne chaque attribution : Gérer ne s'applique qu'aux mainteneurs et compte comme Lire pour les lecteurs, y compris via les groupes.</value></data>
   <data name="ProjectReadOnly" xml:space="preserve"><value>Vous pouvez lire ce projet, mais pas modifier sa configuration.</value></data>
   <data name="ProjectSaved" xml:space="preserve"><value>Projet enregistré.</value></data>
   <data name="ProjectStatus" xml:space="preserve"><value>Statut du projet</value></data>
@@ -1011,7 +1014,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>Mainteneur</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Gère les projets pour lesquels il dispose d'une attribution de gestion ; lit les projets attribués.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Lecteur</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>Lit les projets attribués ; ne gère un projet que par une attribution de gestion à l'un de ses groupes du fournisseur d'identité.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>Lit les projets attribués et n'en gère aucun : le rôle plafonne chaque attribution, y compris les attributions de gestion à ses groupes du fournisseur d'identité.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Annulation demandée.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} ajoutés · {1} modifiés · {2} supprimés · {3} renommés · {4} inchangés · {5} ignorés</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Exécution {0}</value></data>
