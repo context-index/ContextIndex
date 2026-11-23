@@ -141,7 +141,7 @@ Tools: `search_knowledge`, `get_document`, `get_document_hierarchy`, `get_table_
 
 - [Architecture](docs/ARCHITECTURE.md) · [Analyzers & supported languages](docs/ANALYZERS.md) · [Configuration](docs/CONFIGURATION.md) · [Databases, project storage & migrations](docs/DATABASE.md)
 - [HTTP API](docs/API.md) (interactive docs at `/api/docs`, OpenAPI at `/openapi/v1.json`) · [MCP](docs/MCP.md) · [AI chat & local models](docs/CHAT.md) · [Notifications](docs/NOTIFICATIONS.md)
-- [Plugins](docs/PLUGINS.md) · [Plugin SDK & manifest](docs/PLUGIN-SDK.md) · [Deployment](docs/DEPLOYMENT.md) · [Verify a download](docs/VERIFY-DOWNLOAD.md) · [Security](docs/SECURITY.md) · [Contributing](CONTRIBUTING.md)
+- [Plugins](docs/PLUGINS.md) · [Plugin SDK & manifest](docs/PLUGIN-SDK.md) · [Deployment](docs/DEPLOYMENT.md) · [Verify a download](docs/VERIFY-DOWNLOAD.md) · [Security](docs/SECURITY.md) · [Anonymous usage statistics](docs/USAGE-STATISTICS.md) · [Contributing](CONTRIBUTING.md)
 - [Versioning](docs/VERSIONING.md) · [Upgrading, rollback & backups](docs/UPGRADING.md) · [Updates](docs/UPDATES.md) · [Releasing](docs/RELEASING.md) · [Changelog](CHANGELOG.md)
 
 ## Verify

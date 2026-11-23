@@ -4776,6 +4776,16 @@
   <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Refresh preview</value></data>
   <data name="UsageStatsOpen" xml:space="preserve"><value>Usage statistics</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Anonymous counts that help improve ContextIndex: see exactly what is sent, send now or turn it off.</value></data>
+  <data name="UsageStatsFeatureUsage" xml:space="preserve"><value>Include feature usage</value></data>
+  <data name="UsageStatsFeatureUsageHint" xml:space="preserve"><value>Counts how often pages, features, MCP tools, API areas and CLI commands are used. Off keeps the basic statistics and deletes the feature counts at once.</value></data>
+  <data name="UsageStatsFeatureUsageSetupHint" xml:space="preserve"><value>Recommended. Counts which pages and features are used; no clicks and no content. Applies only when usage statistics are shared.</value></data>
+  <data name="UsageStatsFeatureRefused" xml:space="preserve"><value>The receiver does not accept feature usage yet: reports are sent without it until {0}.</value></data>
+  <data name="UsageStatsFeatureUsageSince" xml:space="preserve"><value>Feature usage counted since</value></data>
+  <data name="UsageStatsFeatureUsageOff" xml:space="preserve"><value>Not included</value></data>
+  <data name="UsageStatsFeatureUsageOn" xml:space="preserve"><value>Feature usage is included.</value></data>
+  <data name="UsageStatsFeatureUsageOffDone" xml:space="preserve"><value>Feature usage is no longer included; its counts were deleted.</value></data>
+  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>With feature usage: how often each page (as its address pattern, without ids), feature (search by mode, AI chat with a local or remote model, explorers, impact analysis, reports, PDF export, index runs by trigger), MCP tool, HTTP API area and CLI command was used, the kinds of errors shown, the theme and UI language of sessions, and settings as kinds and ranges (SSO on or off, kinds of notification channels, numbers of projects, users and plugins).</value></data>
+  <data name="UsageStatsNeverFeatures" xml:space="preserve"><value>No click tracking: no click positions, no session recordings, no times of single actions, no addresses with ids.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Usage statistics</value></data>
   <data name="UnlockUser" xml:space="preserve"><value>Unlock</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>Unlock {0}</value></data>

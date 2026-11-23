@@ -2,12 +2,14 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using ContextIndex.Core.Security;
+using ContextIndex.Core.Usage;
 using PdfSharp.Fonts;
 
 namespace ContextIndex.Modules.Reports;
 
 /// <summary>Generates HTML and PDF reports from the live statistics (no placeholder data).</summary>
-public sealed class ReportService(StatisticsService statistics)
+/// <remarks><paramref name="featureUsage"/>: counts <c>report.html</c> / <c>report.pdf</c> for the anonymous usage statistics (optional).</remarks>
+public sealed class ReportService(StatisticsService statistics, FeatureUsageCounters? featureUsage = null)
 {
     private const string Css = """
         :root{--fg:#1d2433;--muted:#5b6475;--line:#e3e7ee;--accent:#1f6feb;--bg:#fff}
@@ -35,6 +37,7 @@ public sealed class ReportService(StatisticsService statistics)
     public async Task<string> BuildHtmlAsync(AccessScope scope, string? projectId, int periodDays, CancellationToken cancellationToken)
     {
         var s = await statistics.GetAsync(scope, projectId, periodDays, cancellationToken);
+        featureUsage?.Count(FeatureUsageKeys.Feature, "report.html");
         var sb = new StringBuilder();
         static string E(object? value) => WebUtility.HtmlEncode(Convert.ToString(value, CultureInfo.InvariantCulture) ?? "");
         static string N(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
@@ -97,6 +100,7 @@ public sealed class ReportService(StatisticsService statistics)
     public async Task<byte[]> BuildPdfAsync(AccessScope scope, string? projectId, int periodDays, CancellationToken cancellationToken)
     {
         var s = await statistics.GetAsync(scope, projectId, periodDays, cancellationToken);
+        featureUsage?.Count(FeatureUsageKeys.Feature, "report.pdf");
         return RenderPdf(s, projectId);
     }
 

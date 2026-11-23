@@ -1,0 +1,418 @@
+using System.Reflection;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Usage;
+using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.UsageStatistics;
+using Microsoft.AspNetCore.Components;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using ModelContextProtocol.Server;
+
+namespace ContextIndex.IntegrationTests.UsageStatistics;
+
+/// <summary>
+/// Feature usage of the anonymous usage statistics (report schema 2): the allow-list (every page route, MCP tool and CLI command of this build
+/// is on it, nothing else is counted), the in-memory counters (thread-safe, bounded), the atomic store, the feature section of the preview and
+/// the sent report (taken once, resent unchanged on a retry, reset after delivery), the fallback to schema 1 for a receiver that refuses
+/// schema 2, the "Include feature usage" switch, and the audit events of every change.
+/// </summary>
+public sealed partial class FeatureUsageTests
+{
+    private static readonly DateTimeOffset Hour10 = new(2026, 11, 20, 10, 0, 0, TimeSpan.Zero);
+
+    // ------------------------------------------------------------------ allow-list and counters
+
+    [Fact]
+    public void The_allow_list_is_well_formed_and_matches_the_key_grammar()
+    {
+        Assert.Equal(FeatureUsageKeys.Categories.Order(StringComparer.Ordinal), FeatureUsageKeys.Allowed.Keys.Order(StringComparer.Ordinal));
+        foreach (var (category, names) in FeatureUsageKeys.Allowed)
+        {
+            Assert.NotEmpty(names);
+            foreach (var name in names)
+            {
+                var key = FeatureUsageKeys.Key(category, name);
+                Assert.Matches(KeyGrammar(), key);
+                Assert.True(FeatureUsageKeys.IsAllowed(key), key);
+            }
+        }
+        Assert.Equal(["0", "1", "2-5", "6-20", "21-100", "101-500", "501+"], FeatureUsageKeys.Ranges);
+        Assert.False(FeatureUsageKeys.IsAllowed("page:/projects/sentinel-project"));
+        Assert.False(FeatureUsageKeys.IsAllowed("feature"));
+        Assert.False(FeatureUsageKeys.IsAllowed("unknown:search.hybrid"));
+        Assert.False(FeatureUsageKeys.IsAllowed(null));
+    }
+
+    [Fact]
+    public void Every_page_route_of_this_build_is_allow_listed_as_its_template()
+    {
+        Assert.Equal("/chat/{conversationid}", FeatureUsageKeys.PageTemplate("/chat/{ConversationId:guid}"));
+        Assert.Equal("/documents/{id}", FeatureUsageKeys.PageTemplate("documents/{Id:long}"));
+        Assert.Equal("/", FeatureUsageKeys.PageTemplate("/"));
+        Assert.Null(FeatureUsageKeys.PageTemplate(" "));
+        var templates = typeof(ContextIndex.Web.Components.Routes).Assembly.GetTypes()
+            .SelectMany(t => t.GetCustomAttributes<RouteAttribute>()).Select(r => FeatureUsageKeys.PageTemplate(r.Template)!).ToHashSet(StringComparer.Ordinal);
+        Assert.True(templates.Count > 40);
+        var missing = templates.Where(t => !FeatureUsageKeys.IsAllowed(FeatureUsageKeys.Key(FeatureUsageKeys.Page, t))).Order(StringComparer.Ordinal).ToList();
+        Assert.True(missing.Count == 0, "Add to src/ContextIndex.Core/Usage/feature-usage-keys.json (and the receiver's copy): " + string.Join(", ", missing));
+        // No page key that the app does not have (the list is generated from the routes, not guessed).
+        Assert.Empty(FeatureUsageKeys.Allowed[FeatureUsageKeys.Page].Except(templates, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Every_built_in_mcp_tool_and_cli_command_is_allow_listed()
+    {
+        var tools = typeof(ContextIndex.Mcp.KnowledgeTools).GetMethods().Select(m => m.GetCustomAttribute<McpServerToolAttribute>()?.Name).OfType<string>().ToHashSet();
+        Assert.Equal(tools.Order(StringComparer.Ordinal), FeatureUsageKeys.Allowed[FeatureUsageKeys.Mcp].Order(StringComparer.Ordinal));
+        // The CLI is not referenced as an assembly here: its usage text is read from the source.
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root.FullName, "ContextIndex.sln"))) root = root.Parent!;
+        var usage = File.ReadAllText(Path.Combine(root.FullName, "src", "ContextIndex.Cli", "CommandLine.cs"));
+        usage = usage[usage.IndexOf("public const string Usage", StringComparison.Ordinal)..];
+        usage = usage[..usage.IndexOf("\"\"\";", usage.IndexOf("Commands:", StringComparison.Ordinal), StringComparison.Ordinal)];
+        var commands = CliCommand().Matches(usage[usage.IndexOf("Commands:", StringComparison.Ordinal)..]).Select(m => m.Groups[1].Value)
+            .Where(c => c is not ("version" or "service" or "help")).ToHashSet(StringComparer.Ordinal);
+        Assert.Equal(commands.Order(StringComparer.Ordinal), FeatureUsageKeys.Allowed[FeatureUsageKeys.Cli].Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Usage_events_become_feature_keys_without_names_and_index_runs_count_by_trigger()
+    {
+        static string? Of(string channel, string operation, string? mode = null) =>
+            FeatureUsageKeys.FromUsageEvent(new UsageEvent { Channel = channel, Operation = operation, Mode = mode, Detail = "sentinel query", ProjectId = "sentinel" });
+        Assert.Equal("feature:search.hybrid", Of("ui", "search", "hybrid"));
+        Assert.Equal("feature:search.none", Of("api", "search", "weird"));
+        Assert.Equal("feature:quick-search", Of("ui", "quick_search"));
+        Assert.Equal("feature:impact-analysis", Of("api", "analyze_impact"));
+        Assert.Equal("feature:graph-explorer.cross-project", Of("ui", "graph_explorer_cross_project"));
+        Assert.Equal("feature:knowledge-explorer.table", Of("ui", "get_table_details"));
+        Assert.Equal("mcp:search_knowledge", Of("mcp", "tool:search_knowledge"));
+        // An MCP tool's own search is counted once, as the tool; evaluation searches are not usage.
+        Assert.Null(Of("mcp", "search", "hybrid"));
+        Assert.Null(Of("evaluation", "search", "hybrid"));
+        Assert.Null(Of("ui", "chat"));
+        Assert.Equal("feature:chat.local", FeatureUsageKeys.Chat("local:sentinel-private-finetune"));
+        Assert.Equal("feature:chat.remote", FeatureUsageKeys.Chat("openai:sentinel-model"));
+        Assert.Equal("feature:index.watch", FeatureUsageKeys.IndexRun(IndexTrigger.Watch));
+        foreach (var trigger in Enum.GetValues<IndexTrigger>()) Assert.True(FeatureUsageKeys.IsAllowed(FeatureUsageKeys.IndexRun(trigger)), trigger.ToString());
+        Assert.Equal(["0", "1", "2-5", "6-20", "21-100", "101-500", "501+"],
+            new long[] { 0, 1, 3, 20, 21, 500, 10_000 }.Select(FeatureUsageKeys.Range));
+    }
+
+    [Fact]
+    public void The_counters_take_only_allow_listed_keys_stay_bounded_and_stop_while_off()
+    {
+        var counters = new FeatureUsageCounters();
+        counters.Count(FeatureUsageKeys.Page, "/projects/{id}");
+        counters.Count("page:/projects/sentinel-secret");
+        counters.Count("feature:search.hybrid");
+        counters.Count("feature:search.hybrid");
+        Assert.True(counters.Add("feature:report.pdf", FeatureUsageKeys.MaxCount + 5));
+        Assert.False(counters.Add("feature:report.pdf", 0));
+        Assert.Equal(new Dictionary<string, long>
+        {
+            ["feature:report.pdf"] = FeatureUsageKeys.MaxCount, ["feature:search.hybrid"] = 2, ["page:/projects/{id}"] = 1,
+        }, counters.Snapshot());
+
+        counters.Enabled = false;
+        Assert.Empty(counters.Snapshot());
+        counters.Count("feature:search.hybrid");
+        Assert.Empty(counters.Snapshot());
+        counters.Enabled = true;
+
+        // Every allow-listed key fits; the bound is a second line of defence.
+        foreach (var (category, names) in FeatureUsageKeys.Allowed)
+            foreach (var name in names) counters.Count(category, name);
+        Assert.True(counters.Snapshot().Count <= FeatureUsageCounters.MaxKeys);
+        var drained = counters.Drain();
+        Assert.Equal(FeatureUsageKeys.Allowed.Values.Sum(v => v.Count), drained.Count);
+        Assert.Empty(counters.Snapshot());
+        counters.Restore(drained);
+        Assert.Equal(drained.Count, counters.Snapshot().Count);
+    }
+
+    [Fact]
+    public async Task Counting_is_thread_safe_and_a_drain_never_loses_a_concurrent_count()
+    {
+        var counters = new FeatureUsageCounters();
+        const int threads = 8, perThread = 20_000;
+        long drained = 0;
+        using var stop = new CancellationTokenSource();
+        var drainer = Task.Run(() =>
+        {
+            while (!stop.IsCancellationRequested) Interlocked.Add(ref drained, counters.Drain().Values.Sum());
+        }, TestContext.Current.CancellationToken);
+        await Task.WhenAll(Enumerable.Range(0, threads).Select(t => Task.Run(() =>
+        {
+            for (var i = 0; i < perThread; i++) counters.Count(i % 2 == 0 ? "feature:search.hybrid" : "api:search");
+        }, TestContext.Current.CancellationToken)));
+        await stop.CancelAsync();
+        await drainer;
+        drained += counters.Drain().Values.Sum();
+        Assert.Equal(threads * perThread, drained);
+    }
+
+    // ------------------------------------------------------------------ store, preview and send
+
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task Counts_are_stored_atomically_and_the_preview_shows_exactly_the_feature_section(TestDatabase database)
+    {
+        var (env, service, _, clock) = await UsageStatisticsServiceTests.CreateAsync(database);
+        await using var _ = env;
+        var counters = env.Services.GetRequiredService<FeatureUsageCounters>();
+        var store = env.Services.GetRequiredService<FeatureUsageStore>();
+        // Several processes (web host, CLI, stdio MCP) add to the same rows at the same time.
+        await Task.WhenAll(Enumerable.Range(0, 6).Select(async i =>
+        {
+            await env.WithScopeAsync(async sp =>
+            {
+                await FeatureUsageStore.AddAsync(sp.GetRequiredService<ContextIndexDbContext>(),
+                    new Dictionary<string, long> { ["api:search"] = 1, ["page:/search"] = i + 1, ["page:/projects/sentinel"] = 9 }, CancellationToken.None);
+                return 0;
+            });
+        }));
+        counters.Count("feature:search.keyword");
+        counters.Count("cli:index");
+        clock.Set(Hour10.AddHours(2).AddMinutes(10));
+
+        var json = await service.PreviewJsonAsync(CancellationToken.None);
+        Assert.Empty(counters.Snapshot());
+        using var preview = JsonDocument.Parse(json);
+        var root = preview.RootElement;
+        Assert.Equal(2, root.GetProperty("schema").GetInt32());
+        var features = root.GetProperty("features");
+        Assert.Equal(["from", "to", "counts", "settings"], features.EnumerateObject().Select(p => p.Name));
+        Assert.Equal(new Dictionary<string, long> { ["api:search"] = 6, ["cli:index"] = 1, ["feature:search.keyword"] = 1, ["page:/search"] = 21 },
+            features.GetProperty("counts").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetInt64()));
+        var settings = features.GetProperty("settings");
+        Assert.False(settings.GetProperty("sso").GetBoolean());
+        Assert.Equal(JsonValueKind.Array, settings.GetProperty("notificationChannels").ValueKind);
+        Assert.Equal("0", settings.GetProperty("projects").GetString());
+        Assert.Contains(settings.GetProperty("users").GetString(), FeatureUsageKeys.Ranges);
+        Assert.Equal("0", settings.GetProperty("plugins").GetString());
+        Assert.Matches(@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$", features.GetProperty("from").GetString()!);
+        Assert.DoesNotContain("sentinel", json, StringComparison.OrdinalIgnoreCase);
+        // The preview moves nothing: the counts stay for the send.
+        Assert.Equal(4, await env.WithScopeAsync(async sp => await sp.GetRequiredService<ContextIndexDbContext>().FeatureUsage.CountAsync(f => f.Key != "page:/projects/sentinel")));
+        Assert.Equal(0, await store.FlushAsync(CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task A_send_carries_the_feature_section_once_resets_the_counts_and_starts_the_next_period()
+    {
+        var (env, service, receiver, clock) = await UsageStatisticsServiceTests.CreateAsync();
+        await using var _ = env;
+        var counters = env.Services.GetRequiredService<FeatureUsageCounters>();
+        counters.Count("page:/projects/{id}");
+        counters.Count("feature:report.pdf");
+        clock.Set(Hour10.AddHours(2).AddMinutes(10));
+        var preview = Counts(JsonDocument.Parse(await service.PreviewJsonAsync(CancellationToken.None)).RootElement.GetProperty("features"));
+
+        var status = await service.SendAsync(manual: true, "admin", null, UsageAuditChannels.Api, CancellationToken.None);
+        Assert.Equal(UsageSendResults.Sent, status.LastResult);
+        var first = Assert.Single(receiver.AcceptedReports);
+        Assert.Equal(2, first.GetProperty("schema").GetInt32());
+        Assert.Equal(preview, Counts(first.GetProperty("features")));
+        Assert.Equal(new Dictionary<string, long> { ["feature:report.pdf"] = 1, ["page:/projects/{id}"] = 1 }, preview);
+        Assert.Equal(0, await StoredKeysAsync(env));
+        Assert.Equal(clock.GetUtcNow(), status.FeatureUsageSince);
+        Assert.Equal(first.GetProperty("features").GetProperty("to").GetString(), Stamp(clock.GetUtcNow()));
+
+        // The next period holds only what was counted since; a report without new counts still carries the (empty) section.
+        counters.Count("page:/search");
+        clock.Advance(TimeSpan.FromHours(2));
+        await service.SendAsync(manual: true, "admin", null, CancellationToken.None);
+        var second = receiver.AcceptedReports[1].GetProperty("features");
+        Assert.Equal("""{"page:/search":1}""", second.GetProperty("counts").GetRawText());
+        Assert.Equal(first.GetProperty("features").GetProperty("to").GetString(), second.GetProperty("from").GetString());
+
+        var audit = await AuditAsync(env, "usage-statistics.sent");
+        Assert.Contains(audit, a => a.Actor == "admin" && a.Success && a.Details!.StartsWith("channel: api; result: sent; batch ", StringComparison.Ordinal)
+                                    && a.Details.Contains("schema 2, feature usage counts reset: 2 keys", StringComparison.Ordinal));
+        Assert.Contains(await AuditAsync(env, "usage-statistics.registered"), a => a.Actor == "system" && a.Details!.Contains("receiver: usage.example.test", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task A_lost_answer_resends_exactly_the_same_feature_section()
+    {
+        var (env, service, receiver, clock) = await UsageStatisticsServiceTests.CreateAsync();
+        await using var _ = env;
+        var counters = env.Services.GetRequiredService<FeatureUsageCounters>();
+        counters.Count("feature:chat.local");
+        clock.Set(Hour10.AddHours(2).AddMinutes(10));
+        receiver.LoseNextAnswer = true;
+        await service.SendAsync(manual: true, "admin", null, CancellationToken.None);
+        counters.Count("feature:chat.remote");
+        clock.Advance(TimeSpan.FromMinutes(30));
+        await service.SendAsync(manual: true, "admin", null, CancellationToken.None);
+        var reports = receiver.Requests.Where(r => r.Path == "/v1/report").Select(r => JsonDocument.Parse(r.Body).RootElement).ToList();
+        Assert.Equal(reports[0].GetProperty("batchId").GetString(), reports[1].GetProperty("batchId").GetString());
+        Assert.Equal(reports[0].GetProperty("features").GetRawText(), reports[1].GetProperty("features").GetRawText());
+        // The count added meanwhile was not lost: it waits for the next new report.
+        Assert.Equal(1, await StoredKeysAsync(env));
+        Assert.Contains("feature:chat.remote", await service.PreviewJsonAsync(CancellationToken.None), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_receiver_that_knows_only_schema_1_gets_the_same_report_without_feature_usage()
+    {
+        var (env, service, receiver, clock) = await UsageStatisticsServiceTests.CreateAsync();
+        await using var _ = env;
+        var counters = env.Services.GetRequiredService<FeatureUsageCounters>();
+        receiver.SchemaOneOnly = true;
+        counters.Count("feature:search.hybrid");
+        clock.Set(Hour10.AddHours(2).AddMinutes(10));
+
+        var status = await service.SendAsync(manual: false, "system", null, CancellationToken.None);
+        Assert.Equal(UsageSendResults.Sent, status.LastResult);
+        Assert.Equal(0, status.PendingBuckets);
+        var requests = receiver.Requests.Where(r => r.Path == "/v1/report").Select(r => JsonDocument.Parse(r.Body).RootElement).ToList();
+        Assert.Equal([2, 1], requests.Select(r => r.GetProperty("schema").GetInt32()));
+        Assert.False(requests[1].TryGetProperty("features", out JsonElement _));
+        Assert.Equal(requests[0].GetProperty("batchId").GetString(), requests[1].GetProperty("batchId").GetString());
+        Assert.Equal(requests[0].GetProperty("buckets").GetRawText(), requests[1].GetProperty("buckets").GetRawText());
+        Assert.Equal(clock.GetUtcNow() + UsageStatisticsService.FeatureRetryAfter, status.FeatureUsageRefusedUntil);
+        Assert.Contains(await AuditAsync(env, "usage-statistics.sent"), a => a.Actor == "system" && a.Details!.Contains("the receiver refused schema 2", StringComparison.Ordinal));
+
+        // Meanwhile reports go as schema 1 at once (one request), and the preview says so.
+        counters.Count("feature:search.keyword");
+        clock.Advance(TimeSpan.FromHours(2));
+        using (var preview = JsonDocument.Parse(await service.PreviewJsonAsync(CancellationToken.None)))
+            Assert.Equal(1, preview.RootElement.GetProperty("schema").GetInt32());
+        var before = receiver.Reports;
+        await service.SendAsync(manual: false, "system", null, CancellationToken.None);
+        Assert.Equal(before + 1, receiver.Reports);
+
+        // After FeatureRetryAfter schema 2 is tried again: an upgraded receiver gets the counts collected meanwhile.
+        receiver.SchemaOneOnly = false;
+        clock.Advance(UsageStatisticsService.FeatureRetryAfter + TimeSpan.FromHours(1));
+        await service.SendAsync(manual: false, "system", null, CancellationToken.None);
+        // A week of hours goes in several reports; the first new one carries the feature section.
+        var last = Assert.Single(receiver.AcceptedReports.Skip(2), r => r.GetProperty("schema").GetInt32() == 2);
+        Assert.Equal(1, last.GetProperty("features").GetProperty("counts").GetProperty("feature:search.keyword").GetInt64());
+    }
+
+    [Fact]
+    public async Task Include_feature_usage_off_sends_schema_1_discards_the_counts_and_is_audited_with_old_and_new_value()
+    {
+        var (env, service, receiver, clock) = await UsageStatisticsServiceTests.CreateAsync();
+        await using var _ = env;
+        var counters = env.Services.GetRequiredService<FeatureUsageCounters>();
+        counters.Count("page:/search");
+        await env.Services.GetRequiredService<FeatureUsageStore>().FlushAsync(CancellationToken.None);
+        counters.Count("page:/reports");
+
+        var status = await service.SetFeatureUsageAsync(false, "admin", "admin-id", UsageAuditChannels.Ui, CancellationToken.None);
+        Assert.False(status.FeatureUsage);
+        Assert.True(status.Enabled);
+        Assert.Null(status.FeatureUsageSince);
+        Assert.Equal(0, await StoredKeysAsync(env));
+        Assert.False(counters.Enabled);
+        counters.Count("page:/search");
+        Assert.Empty(counters.Snapshot());
+        clock.Set(Hour10.AddHours(2).AddMinutes(10));
+        var json = await service.PreviewJsonAsync(CancellationToken.None);
+        using (var preview = JsonDocument.Parse(json))
+        {
+            Assert.Equal(1, preview.RootElement.GetProperty("schema").GetInt32());
+            Assert.False(preview.RootElement.TryGetProperty("features", out JsonElement _));
+        }
+        await service.SendAsync(manual: true, "admin", null, CancellationToken.None);
+        Assert.Equal(1, receiver.AcceptedReports.Single().GetProperty("schema").GetInt32());
+
+        await service.SetFeatureUsageAsync(true, "admin", "admin-id", UsageAuditChannels.Api, CancellationToken.None);
+        Assert.True(counters.Enabled);
+        var off = Assert.Single(await AuditAsync(env, "usage-statistics.feature-usage-disabled"));
+        Assert.Equal(("admin", "admin-id", "usage-statistics"), (off.Actor, off.ActorId, off.Target));
+        Assert.Equal("channel: ui; FeatureUsage: true → false; feature usage counts discarded: 2 keys", off.Details);
+        Assert.Equal("channel: api; FeatureUsage: false → true", Assert.Single(await AuditAsync(env, "usage-statistics.feature-usage-enabled")).Details);
+        Assert.True((await service.GetSettingsAsync(CancellationToken.None)).FeatureUsage);
+    }
+
+    [Fact]
+    public async Task Turning_statistics_off_and_deleting_the_local_statistics_reset_the_feature_counts_with_audit_events()
+    {
+        var (env, service, _, _) = await UsageStatisticsServiceTests.CreateAsync();
+        await using var _ = env;
+        var counters = env.Services.GetRequiredService<FeatureUsageCounters>();
+        counters.Count("api:search");
+        await env.Services.GetRequiredService<FeatureUsageStore>().FlushAsync(CancellationToken.None);
+        await service.SetEnabledAsync(false, "admin", null, UsageAuditChannels.Ui, CancellationToken.None);
+        Assert.Equal(0, await StoredKeysAsync(env));
+        // Feature usage itself stays chosen; it applies again once statistics are on.
+        Assert.True((await service.GetSettingsAsync(CancellationToken.None)).FeatureUsage);
+        Assert.Equal("channel: ui; Enabled: true → false; feature usage counts discarded: 1 keys",
+            Assert.Single(await AuditAsync(env, "usage-statistics.disabled")).Details);
+
+        await service.SetEnabledAsync(true, "admin", null, UsageAuditChannels.Setup, CancellationToken.None);
+        Assert.Contains(await AuditAsync(env, "usage-statistics.enabled"), a => a.Details == "channel: setup; Enabled: false → true");
+        counters.Count("api:search");
+        await env.Services.GetRequiredService<FeatureUsageStore>().FlushAsync(CancellationToken.None);
+        await service.DeleteLocalDataAsync("admin", null, UsageAuditChannels.Api, CancellationToken.None);
+        Assert.Equal(0, await StoredKeysAsync(env));
+        Assert.Equal("channel: api; 0 buckets; feature usage counts discarded: 1 keys", Assert.Single(await AuditAsync(env, "usage-statistics.deleted")).Details);
+    }
+
+    [Fact]
+    public async Task Failed_and_successful_background_sends_and_pruning_are_audited_as_system_actions()
+    {
+        var (env, service, receiver, clock) = await UsageStatisticsServiceTests.CreateAsync();
+        await using var _ = env;
+        clock.Set(Hour10.AddHours(2).AddMinutes(10));
+        receiver.ReportFailures.Enqueue(System.Net.HttpStatusCode.InternalServerError);
+        await service.SendAsync(manual: false, "system", null, CancellationToken.None);
+        var failed = Assert.Single(await AuditAsync(env, "usage-statistics.send-failed"));
+        Assert.Equal("system", failed.Actor);
+        Assert.False(failed.Success);
+        Assert.StartsWith("channel: system; result: failed:test-failure; batch ", failed.Details, StringComparison.Ordinal);
+        Assert.EndsWith("buckets kept", failed.Details, StringComparison.Ordinal);
+
+        await service.SendAsync(manual: false, "system", null, CancellationToken.None);
+        Assert.Contains(await AuditAsync(env, "usage-statistics.sent"), a => a.Actor == "system" && a.Success);
+        // A background send without anything new changes nothing and is not recorded.
+        var sent = (await AuditAsync(env, "usage-statistics.sent")).Count;
+        await service.SendAsync(manual: false, "system", null, CancellationToken.None);
+        Assert.Equal(sent, (await AuditAsync(env, "usage-statistics.sent")).Count);
+
+        clock.Advance(TimeSpan.FromDays(service.Options.RetentionDays + 1));
+        await service.SealAsync(CancellationToken.None);
+        Assert.True(await service.PruneAsync(CancellationToken.None) > 0);
+        Assert.Contains(await AuditAsync(env, "usage-statistics.pruned"), a => a.Actor == "system" && a.Details!.StartsWith("channel: system; ", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Index_runs_and_usage_events_are_counted_through_the_registered_services()
+    {
+        var (env, _, _, _) = await UsageStatisticsServiceTests.CreateAsync();
+        await using var _ = env;
+        var counters = env.Services.GetRequiredService<FeatureUsageCounters>();
+        env.Services.GetRequiredService<IUsageRecorder>().Record(new UsageEvent { Channel = "ui", Operation = "search", Mode = "semantic" });
+        foreach (var handler in env.Services.GetServices<ContextIndex.Core.Events.IDomainEventHandler<ContextIndex.Core.Events.IndexRunCompleted>>())
+            await handler.HandleAsync(new ContextIndex.Core.Events.IndexRunCompleted(new IndexRun { Trigger = IndexTrigger.Schedule }), CancellationToken.None);
+        var snapshot = counters.Snapshot();
+        Assert.Equal(1, snapshot["feature:search.semantic"]);
+        Assert.Equal(1, snapshot["feature:index.schedule"]);
+    }
+
+    private static Dictionary<string, long> Counts(JsonElement features) =>
+        features.GetProperty("counts").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetInt64());
+
+    private static string Stamp(DateTimeOffset value) => value.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static Task<int> StoredKeysAsync(TestEnvironment env) =>
+        env.WithScopeAsync(async sp => await sp.GetRequiredService<ContextIndexDbContext>().FeatureUsage.CountAsync());
+
+    private static Task<List<AuditEvent>> AuditAsync(TestEnvironment env, string action) => env.WithScopeAsync(async sp =>
+        await sp.GetRequiredService<ContextIndexDbContext>().AuditEvents.AsNoTracking().Where(a => a.Action == action).OrderBy(a => a.Id).ToListAsync());
+
+    [GeneratedRegex(@"^(page|feature|mcp|api|cli|error|theme|language):[a-z0-9/{}._-]{1,100}$")]
+    private static partial Regex KeyGrammar();
+
+    [GeneratedRegex(@"^ {10}([a-z][a-z-]+)\b", RegexOptions.Multiline)]
+    private static partial Regex CliCommand();
+}

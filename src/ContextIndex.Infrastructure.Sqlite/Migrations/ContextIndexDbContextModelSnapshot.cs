@@ -15,7 +15,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261123120542_KnowledgeSchemaV2";
+    public override string LastMigrationId => "20261123213547_FeatureUsageCounts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1026,6 +1026,20 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("\"Status\" IN ('queued', 'running', 'validating')");
 
                 b.ToTable("ci_storage_jobs");
+            });
+
+        modelBuilder.Entity("ContextIndex.Infrastructure.UsageStatistics.FeatureUsageCount", b =>
+            {
+                b.Property<string>("Key")
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("Count")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Key");
+
+                b.ToTable("ci_feature_usage");
             });
 
         modelBuilder.Entity("ContextIndex.Infrastructure.UsageStatistics.UsageBucket", b =>

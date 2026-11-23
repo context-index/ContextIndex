@@ -4763,6 +4763,16 @@
   <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>تحديث المعاينة</value></data>
   <data name="UsageStatsOpen" xml:space="preserve"><value>إحصاءات الاستخدام</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>إحصاءات مجهولة الهوية تساعد على تحسين ContextIndex: اطّلع على ما يُرسَل بالضبط، أو أرسل الآن، أو أوقفها.</value></data>
+  <data name="UsageStatsFeatureUsage" xml:space="preserve"><value>تضمين استخدام الميزات</value></data>
+  <data name="UsageStatsFeatureUsageHint" xml:space="preserve"><value>يعدّ مرات استخدام الصفحات والميزات وأدوات MCP ومجالات واجهة API وأوامر CLI. عند الإيقاف تستمر الإحصاءات الأساسية وتُحذف أعداد الميزات فورًا.</value></data>
+  <data name="UsageStatsFeatureUsageSetupHint" xml:space="preserve"><value>موصى به. يعدّ الصفحات والميزات المستخدمة؛ بلا نقرات وبلا محتوى. ينطبق فقط عند مشاركة إحصاءات الاستخدام.</value></data>
+  <data name="UsageStatsFeatureRefused" xml:space="preserve"><value>لا يقبل المستقبِل استخدام الميزات بعد: تُرسَل التقارير من دونه حتى {0}.</value></data>
+  <data name="UsageStatsFeatureUsageSince" xml:space="preserve"><value>يُعدّ استخدام الميزات منذ</value></data>
+  <data name="UsageStatsFeatureUsageOff" xml:space="preserve"><value>غير مضمَّن</value></data>
+  <data name="UsageStatsFeatureUsageOn" xml:space="preserve"><value>استخدام الميزات مضمَّن.</value></data>
+  <data name="UsageStatsFeatureUsageOffDone" xml:space="preserve"><value>لم يعد استخدام الميزات مضمَّنًا؛ حُذفت أعداده.</value></data>
+  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>مع استخدام الميزات: عدد مرات استخدام كل صفحة (كنمط عنوان بلا معرّفات)، وكل ميزة (البحث حسب الوضع، ومحادثة الذكاء الاصطناعي بنموذج محلي أو بعيد، والمستكشفات، وتحليل الأثر، والتقارير، والتصدير إلى PDF، وعمليات الفهرسة حسب المشغِّل)، وكل أداة MCP، وكل مجال في واجهة HTTP API، وكل أمر CLI، وأنواع الأخطاء المعروضة، وسمة الجلسات ولغتها، والإعدادات كأنواع ونطاقات (تفعيل SSO أو عدمه، وأنواع قنوات الإشعارات، وأعداد المشاريع والمستخدمين والإضافات).</value></data>
+  <data name="UsageStatsNeverFeatures" xml:space="preserve"><value>لا تتبّع للنقرات: لا مواضع نقر، ولا تسجيل للجلسات، ولا أوقات للإجراءات الفردية، ولا عناوين تحتوي على معرّفات.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>إحصاءات الاستخدام</value></data>
   <data name="UnlockUser" xml:space="preserve"><value>إلغاء القفل</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>إلغاء قفل {0}</value></data>

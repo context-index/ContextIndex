@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Settings;
+using ContextIndex.Core.Usage;
 using ContextIndex.Core.Versioning;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
@@ -17,6 +18,8 @@ namespace ContextIndex.Infrastructure.UsageStatistics;
 public sealed record UsageStatisticsSettings
 {
     public bool Enabled { get; init; } = true;
+    /// <summary>"Include feature usage": reports carry the feature section (schema 2). Absent: on, the default while statistics are on.</summary>
+    public bool FeatureUsage { get; init; } = true;
     public DateTimeOffset? ChangedAt { get; init; }
     public string? ChangedBy { get; init; }
 }
@@ -43,6 +46,14 @@ public sealed record UsageStatisticsState
     public int LastBatchBuckets { get; init; }
     public int ConsecutiveFailures { get; init; }
     public DateTimeOffset? NextAttemptAt { get; init; }
+    /// <summary>Start of the current feature usage period (the end of the previous one).</summary>
+    public DateTimeOffset? FeaturesSince { get; init; }
+    /// <summary>The batch whose report carries <see cref="PendingFeatures"/> (a retry sends exactly the same section).</summary>
+    public string? PendingFeaturesBatchId { get; init; }
+    /// <summary>The feature section taken for <see cref="PendingFeaturesBatchId"/> and not yet acknowledged.</summary>
+    public UsageFeatures? PendingFeatures { get; init; }
+    /// <summary>The receiver refused schema 2: reports are sent as schema 1 (without feature usage) until then.</summary>
+    public DateTimeOffset? FeaturesRefusedUntil { get; init; }
 }
 
 /// <summary>Results of the last send (<see cref="UsageStatisticsState.LastResult"/>).</summary>
@@ -84,6 +95,25 @@ public sealed record UsageStatisticsStatus
     public int LastBatchBuckets { get; init; }
     public DateTimeOffset? NextAttemptAt { get; init; }
     public int RetentionDays { get; init; }
+    /// <summary>"Include feature usage" is on (reports carry the feature section while statistics are on).</summary>
+    public bool FeatureUsage { get; init; }
+    /// <summary>Start of the feature usage period of the next report (null while statistics or feature usage are off).</summary>
+    public DateTimeOffset? FeatureUsageSince { get; init; }
+    /// <summary>The receiver does not accept feature usage yet: reports are sent without it until this time.</summary>
+    public DateTimeOffset? FeatureUsageRefusedUntil { get; init; }
+}
+
+/// <summary>Where a change of the usage statistics came from (recorded in the audit details).</summary>
+public static class UsageAuditChannels
+{
+    /// <summary>The administration page.</summary>
+    public const string Ui = "ui";
+    /// <summary>The HTTP API (<c>/api/v1/admin/usage-statistics</c>).</summary>
+    public const string Api = "api";
+    /// <summary>The first-run setup.</summary>
+    public const string Setup = "setup";
+    /// <summary>ContextIndex itself (the daily send, retention, registration).</summary>
+    public const string System = "system";
 }
 
 /// <summary>"Send now" or a send of the background service could not run.</summary>
@@ -99,7 +129,7 @@ public sealed class UsageStatisticsUnavailableException(string code, string mess
 /// it after the retention. Disabling stops collection and sending at once. Nothing is sent while no receiver is configured.
 /// </summary>
 public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextIndexOptions options, DataPaths paths, UsageReceiverClient receiver,
-    TimeProvider time, ILogger<UsageStatisticsService> logger)
+    FeatureUsageCounters featureCounters, FeatureUsageStore featureStore, TimeProvider time, ILogger<UsageStatisticsService> logger)
 {
     internal const string SettingsKey = "usage-statistics";
     internal const string StateKey = "usage-statistics.state";
@@ -107,6 +137,8 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
     /// <summary>An hour is sealed this long after it ended (the request analytics flush every 30 seconds).</summary>
     public static readonly TimeSpan SealDelay = TimeSpan.FromMinutes(5);
     public static readonly TimeSpan SendInterval = TimeSpan.FromHours(24);
+    /// <summary>After a receiver refused schema 2, reports are sent as schema 1 this long before schema 2 is tried again.</summary>
+    public static readonly TimeSpan FeatureRetryAfter = TimeSpan.FromDays(7);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly Lazy<IDataProtector> protector = new(() =>
@@ -126,22 +158,70 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
     public async Task<UsageStatisticsSettings> GetSettingsAsync(CancellationToken cancellationToken) =>
         await ReadAsync<UsageStatisticsSettings>(SettingsKey, cancellationToken) ?? new UsageStatisticsSettings();
 
-    /// <summary>Turns collection and sending on or off (audited). Off takes effect at once; on starts collecting with the current hour.</summary>
-    public async Task<UsageStatisticsStatus> SetEnabledAsync(bool enabled, string actor, string? actorId, CancellationToken cancellationToken)
+    /// <inheritdoc cref="SetEnabledAsync(bool, string, string?, string, CancellationToken)"/>
+    public Task<UsageStatisticsStatus> SetEnabledAsync(bool enabled, string actor, string? actorId, CancellationToken cancellationToken) =>
+        SetEnabledAsync(enabled, actor, actorId, UsageAuditChannels.System, cancellationToken);
+
+    /// <summary>
+    /// Turns collection and sending on or off (audited with the old and new value and the channel). Off takes effect at once and discards
+    /// the feature usage counts; on starts collecting with the current hour.
+    /// </summary>
+    public async Task<UsageStatisticsStatus> SetEnabledAsync(bool enabled, string actor, string? actorId, string channel, CancellationToken cancellationToken)
     {
         await gate.WaitAsync(cancellationToken);
         try
         {
             var now = Clock.GetUtcNow();
-            await WriteAsync(SettingsKey, new UsageStatisticsSettings { Enabled = enabled, ChangedAt = now, ChangedBy = actor }, actor, cancellationToken);
+            var settings = await GetSettingsAsync(cancellationToken);
+            await WriteAsync(SettingsKey, settings with { Enabled = enabled, ChangedAt = now, ChangedBy = actor }, actor, cancellationToken);
+            var features = enabled && settings.FeatureUsage;
+            var discarded = enabled ? 0 : await DiscardFeaturesAsync(cancellationToken);
+            featureCounters.Enabled = features;
             var state = await GetStateAsync(cancellationToken);
             // A pause is never filled in later: re-enabling starts with the hour in which it happens.
             await WriteAsync(StateKey, state with
             {
                 NextHour = enabled ? Hour(now) : null, CollectingSince = enabled ? now : null,
                 NextAttemptAt = enabled ? state.NextAttemptAt : null,
+                FeaturesSince = features ? now : null,
+                PendingFeaturesBatchId = enabled ? state.PendingFeaturesBatchId : null, PendingFeatures = enabled ? state.PendingFeatures : null,
             }, actor, cancellationToken);
-            await AuditAsync(actor, actorId, enabled ? "usage-statistics.enabled" : "usage-statistics.disabled", null, cancellationToken);
+            await AuditAsync(actor, actorId, enabled ? "usage-statistics.enabled" : "usage-statistics.disabled",
+                Describe(channel, $"Enabled: {Bool(settings.Enabled)} → {Bool(enabled)}", discarded > 0 ? $"feature usage counts discarded: {discarded} keys" : null),
+                true, cancellationToken);
+        }
+        finally
+        {
+            gate.Release();
+        }
+        return await GetStatusAsync(cancellationToken);
+    }
+
+    /// <inheritdoc cref="SetFeatureUsageAsync(bool, string, string?, string, CancellationToken)"/>
+    public Task<UsageStatisticsStatus> SetFeatureUsageAsync(bool include, string actor, string? actorId, CancellationToken cancellationToken) =>
+        SetFeatureUsageAsync(include, actor, actorId, UsageAuditChannels.System, cancellationToken);
+
+    /// <summary>
+    /// "Include feature usage" on or off (audited with the old and new value and the channel). Off discards the feature counts at once
+    /// (stored and in memory) and the next reports are schema 1; on starts a new counting period.
+    /// </summary>
+    public async Task<UsageStatisticsStatus> SetFeatureUsageAsync(bool include, string actor, string? actorId, string channel, CancellationToken cancellationToken)
+    {
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            var now = Clock.GetUtcNow();
+            var settings = await GetSettingsAsync(cancellationToken);
+            await WriteAsync(SettingsKey, settings with { FeatureUsage = include, ChangedAt = now, ChangedBy = actor }, actor, cancellationToken);
+            var discarded = include ? 0 : await DiscardFeaturesAsync(cancellationToken);
+            featureCounters.Enabled = settings.Enabled && include;
+            var state = await GetStateAsync(cancellationToken);
+            await WriteAsync(StateKey, include
+                ? state with { FeaturesSince = settings.Enabled ? state.FeaturesSince ?? now : null }
+                : state with { FeaturesSince = null, PendingFeaturesBatchId = null, PendingFeatures = null }, actor, cancellationToken);
+            await AuditAsync(actor, actorId, include ? "usage-statistics.feature-usage-enabled" : "usage-statistics.feature-usage-disabled",
+                Describe(channel, $"FeatureUsage: {Bool(settings.FeatureUsage)} → {Bool(include)}", discarded > 0 ? $"feature usage counts discarded: {discarded} keys" : null),
+                true, cancellationToken);
         }
         finally
         {
@@ -181,6 +261,9 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
             LastBatchBuckets = state.LastBatchBuckets,
             NextAttemptAt = settings.Enabled && endpoint is not null ? state.NextAttemptAt : null,
             RetentionDays = options.UsageStatistics.RetentionDays,
+            FeatureUsage = settings.FeatureUsage,
+            FeatureUsageSince = settings.Enabled && settings.FeatureUsage ? state.FeaturesSince : null,
+            FeatureUsageRefusedUntil = settings.Enabled && settings.FeatureUsage && state.FeaturesRefusedUntil > Clock.GetUtcNow() ? state.FeaturesRefusedUntil : null,
         };
     }
 
@@ -203,9 +286,16 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
 
     private async Task<int> SealCoreAsync(CancellationToken cancellationToken)
     {
-        if (!(await GetSettingsAsync(cancellationToken)).Enabled) return 0;
+        var settings = await GetSettingsAsync(cancellationToken);
+        if (!settings.Enabled) return 0;
         var now = Clock.GetUtcNow();
         var state = await GetStateAsync(cancellationToken);
+        if (settings.FeatureUsage && state.FeaturesSince is null)
+        {
+            // Installations that collected before feature usage existed start their first period now.
+            state = state with { FeaturesSince = now };
+            await WriteAsync(StateKey, state, "system", cancellationToken);
+        }
         var key = ChainKey(state, out var protectedKey);
         if (state.NextHour is not { } next)
         {
@@ -262,6 +352,9 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
             db.UsageBuckets.RemoveRange(prefix);
             Upsert(db, StateKey, state with { Anchor = prefix[^1].Hash }, "system");
             await db.SaveChangesAsync(cancellationToken);
+            await AuditAsync("system", null, "usage-statistics.pruned",
+                Describe(UsageAuditChannels.System, $"{prefix.Count} buckets older than the retention", $"sequence {prefix[0].Sequence}-{prefix[^1].Sequence}"), true,
+                cancellationToken);
             return prefix.Count;
         }
         finally
@@ -270,8 +363,12 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
         }
     }
 
-    /// <summary>"Delete local statistics": removes every stored bucket (sent or not) and starts a new chain (audited).</summary>
-    public async Task DeleteLocalDataAsync(string actor, string? actorId, CancellationToken cancellationToken)
+    /// <inheritdoc cref="DeleteLocalDataAsync(string, string?, string, CancellationToken)"/>
+    public Task DeleteLocalDataAsync(string actor, string? actorId, CancellationToken cancellationToken) =>
+        DeleteLocalDataAsync(actor, actorId, UsageAuditChannels.System, cancellationToken);
+
+    /// <summary>"Delete local statistics": removes every stored bucket (sent or not) and the feature usage counts and starts a new chain (audited).</summary>
+    public async Task DeleteLocalDataAsync(string actor, string? actorId, string channel, CancellationToken cancellationToken)
     {
         await gate.WaitAsync(cancellationToken);
         try
@@ -279,16 +376,20 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
             await using var scope = scopes.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
             var deleted = await db.UsageBuckets.ExecuteDeleteAsync(cancellationToken);
+            var discarded = await DiscardFeaturesAsync(cancellationToken);
             var state = await GetStateAsync(cancellationToken);
-            var enabled = (await GetSettingsAsync(cancellationToken)).Enabled;
+            var settings = await GetSettingsAsync(cancellationToken);
+            var enabled = settings.Enabled;
             var now = Clock.GetUtcNow();
             // The sequence keeps counting (the receiver sees a restart, not replayed history).
             await WriteAsync(StateKey, state with
             {
                 Anchor = UsageHashChain.Genesis, NextHour = enabled ? Hour(now) : null, CollectingSince = enabled ? now : null,
                 LastBatchId = null, LastBatchBuckets = 0,
+                FeaturesSince = enabled && settings.FeatureUsage ? now : null, PendingFeaturesBatchId = null, PendingFeatures = null,
             }, actor, cancellationToken);
-            await AuditAsync(actor, actorId, "usage-statistics.deleted", $"{deleted} buckets", cancellationToken);
+            await AuditAsync(actor, actorId, "usage-statistics.deleted",
+                Describe(channel, $"{deleted} buckets", $"feature usage counts discarded: {discarded} keys"), true, cancellationToken);
         }
         finally
         {
@@ -307,12 +408,21 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
         {
             await SealCoreAsync(cancellationToken);
             var state = await GetStateAsync(cancellationToken);
+            var settings = await GetSettingsAsync(cancellationToken);
             await using var scope = scopes.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+            await featureStore.FlushAsync(db, cancellationToken);
             var (rows, batchId) = await NextBatchAsync(db, cancellationToken);
             var check = UsageHashChain.Verify(await db.UsageBuckets.AsNoTracking().OrderBy(b => b.Sequence).ToListAsync(cancellationToken), state.Anchor,
                 ChainKey(state, out _));
-            return await BuildReportAsync(scope.ServiceProvider, rows, batchId, state.InstallationId, check.Verified, cancellationToken);
+            // The feature section the next send transmits: the one taken for a pending batch, else the counts stored so far.
+            UsageFeatures? features = null;
+            if (settings.Enabled && settings.FeatureUsage)
+            {
+                if (batchId is not null) features = state.PendingFeaturesBatchId == batchId ? state.PendingFeatures : null;
+                else if (!(state.FeaturesRefusedUntil > Clock.GetUtcNow())) features = await CurrentFeaturesAsync(scope.ServiceProvider, db, state, cancellationToken);
+            }
+            return await BuildReportAsync(scope.ServiceProvider, rows, batchId, state.InstallationId, check.Verified, features, cancellationToken);
         }
         finally
         {
@@ -320,14 +430,76 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
         }
     }
 
+    /// <summary>The feature section of the current period: the stored counts until now (nothing is moved).</summary>
+    private async Task<UsageFeatures> CurrentFeaturesAsync(IServiceProvider services, ContextIndexDbContext db, UsageStatisticsState state, CancellationToken cancellationToken)
+    {
+        var now = Clock.GetUtcNow();
+        return new UsageFeatures
+        {
+            From = Timestamp(state.FeaturesSince ?? state.CollectingSince ?? now),
+            To = Timestamp(now),
+            Counts = await FeatureUsageStore.ReadAsync(db, cancellationToken),
+            Settings = await FeatureUsageStore.BuildSettingsAsync(services, db, cancellationToken),
+        };
+    }
+
+    /// <summary>
+    /// Takes the stored feature counts for the report of <paramref name="batchId"/>: they move from the table into the state (so a retry sends
+    /// exactly the same section and new counts start the next period).
+    /// </summary>
+    private async Task<UsageFeatures> TakeFeaturesAsync(IServiceProvider services, ContextIndexDbContext db, string batchId, CancellationToken cancellationToken)
+    {
+        var state = await GetStateAsync(cancellationToken);
+        // A section left from a batch that is no longer pending goes back into the counts.
+        if (state.PendingFeatures is { } stale) await FeatureUsageStore.AddAsync(db, stale.Counts, cancellationToken);
+        var features = await CurrentFeaturesAsync(services, db, state, cancellationToken);
+        await FeatureUsageStore.SubtractAsync(db, features.Counts, cancellationToken);
+        await WriteAsync(StateKey, state with { PendingFeaturesBatchId = batchId, PendingFeatures = features, FeaturesSince = Clock.GetUtcNow() }, "system",
+            cancellationToken);
+        return features;
+    }
+
+    /// <summary>The pending feature section was delivered (or refused for good): it is dropped.</summary>
+    private async Task ClearPendingFeaturesAsync(string batchId, DateTimeOffset? refusedUntil, CancellationToken cancellationToken)
+    {
+        var state = await GetStateAsync(cancellationToken);
+        if (state.PendingFeaturesBatchId != batchId && refusedUntil is null) return;
+        await WriteAsync(StateKey, state with
+        {
+            PendingFeaturesBatchId = state.PendingFeaturesBatchId == batchId ? null : state.PendingFeaturesBatchId,
+            PendingFeatures = state.PendingFeaturesBatchId == batchId ? null : state.PendingFeatures,
+            FeaturesRefusedUntil = refusedUntil ?? state.FeaturesRefusedUntil,
+        }, "system", cancellationToken);
+    }
+
+    /// <summary>Deletes the stored and in-memory feature counts; returns the number of keys that had counts.</summary>
+    private async Task<int> DiscardFeaturesAsync(CancellationToken cancellationToken)
+    {
+        var inMemory = featureCounters.Snapshot().Keys;
+        featureCounters.Clear();
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var stored = await db.FeatureUsage.AsNoTracking().Select(f => f.Key).ToListAsync(cancellationToken);
+        await FeatureUsageStore.ClearAsync(db, cancellationToken);
+        return stored.Union(inMemory, StringComparer.Ordinal).Count();
+    }
+
+    private static string Timestamp(DateTimeOffset value) =>
+        value.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture);
+
     /// <summary>The preview as indented JSON (what "Preview the next report" shows).</summary>
     public async Task<string> PreviewJsonAsync(CancellationToken cancellationToken) => UsageReportJson.Pretty(await PreviewAsync(cancellationToken));
 
+    /// <inheritdoc cref="SendAsync(bool, string, string?, string, CancellationToken)"/>
+    public Task<UsageStatisticsStatus> SendAsync(bool manual, string actor, string? actorId, CancellationToken cancellationToken) =>
+        SendAsync(manual, actor, actorId, manual ? UsageAuditChannels.Ui : UsageAuditChannels.System, cancellationToken);
+
     /// <summary>
-    /// Sends every unsent bucket (in batches) to the receiver. Background sends are skipped silently while disabled or without a
-    /// receiver; "Send now" (<paramref name="manual"/>) throws <see cref="UsageStatisticsUnavailableException"/> instead.
+    /// Sends every unsent bucket (in batches) to the receiver. Every send that reached the receiver is audited (<c>usage-statistics.sent</c> or
+    /// <c>usage-statistics.send-failed</c>, by the administrator for "Send now", else by <c>system</c>); background sends are skipped silently
+    /// while disabled or without a receiver, "Send now" (<paramref name="manual"/>) throws <see cref="UsageStatisticsUnavailableException"/> instead.
     /// </summary>
-    public async Task<UsageStatisticsStatus> SendAsync(bool manual, string actor, string? actorId, CancellationToken cancellationToken)
+    public async Task<UsageStatisticsStatus> SendAsync(bool manual, string actor, string? actorId, string channel, CancellationToken cancellationToken)
     {
         var enabled = (await GetSettingsAsync(cancellationToken)).Enabled;
         var endpoint = Endpoint;
@@ -345,8 +517,12 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
         try
         {
             await SealCoreAsync(cancellationToken);
-            var result = await SendCoreAsync(endpoint, cancellationToken);
-            if (manual) await AuditAsync(actor, actorId, "usage-statistics.sent", result, cancellationToken);
+            var (result, details) = await SendCoreAsync(endpoint, cancellationToken);
+            var ok = result is UsageSendResults.Sent or UsageSendResults.NothingToSend;
+            // A background send with nothing to send changed nothing; everything else is recorded.
+            if (manual || result != UsageSendResults.NothingToSend)
+                await AuditAsync(manual ? actor : "system", manual ? actorId : null, ok ? "usage-statistics.sent" : "usage-statistics.send-failed",
+                    Describe(channel, "result: " + result, details), ok, cancellationToken);
         }
         finally
         {
@@ -355,8 +531,10 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
         return await GetStatusAsync(cancellationToken);
     }
 
-    private async Task<string> SendCoreAsync(Uri endpoint, CancellationToken cancellationToken)
+    /// <summary>One send; returns the result and the audit details (batches, buckets, schema, feature counts moved out, fallback).</summary>
+    private async Task<(string Result, string? Details)> SendCoreAsync(Uri endpoint, CancellationToken cancellationToken)
     {
+        var notes = new List<string>();
         var now = Clock.GetUtcNow();
         var state = await GetStateAsync(cancellationToken);
         string result;
@@ -381,28 +559,57 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
             else
             {
                 state = await GetStateAsync(cancellationToken);
+                var settings = await GetSettingsAsync(cancellationToken);
                 var secret = protector.Value.Unprotect(state.ProtectedSecret!);
+                // Feature usage rides along with the first new report of a send (schema 2), unless it is off or the receiver refused it lately.
+                await featureStore.FlushAsync(db, cancellationToken);
+                var takeFeatures = settings.FeatureUsage && !(state.FeaturesRefusedUntil > now);
                 result = UsageSendResults.NothingToSend;
                 success = true;
                 for (var i = 0; i < Math.Max(1, options.UsageStatistics.MaxBatchesPerSend); i++)
                 {
                     var (rows, batchId) = await NextBatchAsync(db, cancellationToken);
                     if (rows.Count == 0) break;
+                    UsageFeatures? features = null;
                     if (batchId is null)
                     {
                         batchId = Guid.NewGuid().ToString("D");
                         foreach (var row in rows) row.BatchId = batchId;
                         await db.SaveChangesAsync(cancellationToken);
+                        if (takeFeatures)
+                        {
+                            features = await TakeFeaturesAsync(scope.ServiceProvider, db, batchId, cancellationToken);
+                            takeFeatures = false;
+                        }
                     }
-                    var report = await BuildReportAsync(scope.ServiceProvider, rows, batchId, state.InstallationId, true, cancellationToken);
-                    var body = UsageReportJson.Serialize(report);
-                    var outcome = await receiver.SendAsync(endpoint, state.InstallationId!, secret, body, cancellationToken);
+                    else if (settings.FeatureUsage && await GetStateAsync(cancellationToken) is { } current && current.PendingFeaturesBatchId == batchId)
+                    {
+                        features = current.PendingFeatures;
+                    }
+                    var report = await BuildReportAsync(scope.ServiceProvider, rows, batchId, state.InstallationId, true, features, cancellationToken);
+                    var outcome = await receiver.SendAsync(endpoint, state.InstallationId!, secret, UsageReportJson.Serialize(report), cancellationToken);
                     lastBatch = batchId;
+                    DateTimeOffset? refusedUntil = null;
+                    if (features is not null && outcome.Outcome == UsageSendOutcome.Rejected)
+                    {
+                        // A receiver that knows only schema 1 refuses schema 2 ("invalid-schema"): the same report goes again as schema 1, the
+                        // feature counts of this period are dropped, and schema 2 is tried again after FeatureRetryAfter.
+                        logger.LogInformation("The usage statistics receiver refused report {BatchId} with feature usage ({Code}); it is sent without", batchId, outcome.Code);
+                        outcome = await receiver.SendAsync(endpoint, state.InstallationId!, secret,
+                            UsageReportJson.Serialize(report with { Schema = UsageReport.BasicSchema, Features = null }), cancellationToken);
+                        refusedUntil = Clock.GetUtcNow() + FeatureRetryAfter;
+                        takeFeatures = false;
+                    }
                     if (outcome.Outcome is UsageSendOutcome.Accepted or UsageSendOutcome.Rejected)
                     {
                         // A definitive rejection is also final: the receiver would refuse the same buckets forever.
                         foreach (var row in rows) row.SentAt = Clock.GetUtcNow();
                         await db.SaveChangesAsync(cancellationToken);
+                        await ClearPendingFeaturesAsync(batchId, outcome.Outcome == UsageSendOutcome.Accepted ? refusedUntil : null, cancellationToken);
+                        notes.Add($"batch {batchId}: {(outcome.Outcome == UsageSendOutcome.Accepted ? "accepted" : "rejected " + outcome.Code)}, {rows.Count} buckets, schema "
+                                  + (features is null || refusedUntil is not null ? UsageReport.BasicSchema : UsageReport.CurrentSchema)
+                                  + (features is null ? "" : $", feature usage counts reset: {features.Counts.Count} keys")
+                                  + (refusedUntil is null ? "" : ", the receiver refused schema 2: sent as schema 1"));
                         if (outcome.Outcome == UsageSendOutcome.Rejected)
                         {
                             logger.LogWarning("The usage statistics receiver rejected report {BatchId}: {Code}", batchId, outcome.Code);
@@ -415,16 +622,23 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
                         continue;
                     }
                     success = false;
+                    notes.Add($"batch {batchId}: {outcome.Outcome.ToString().ToLowerInvariant()} {outcome.Code}, {rows.Count} buckets kept");
                     if (outcome.Outcome == UsageSendOutcome.Conflict)
                     {
                         foreach (var row in rows) row.BatchId = null;
                         await db.SaveChangesAsync(cancellationToken);
+                        // The buckets get a new batch id: the feature section goes back into the counts and is taken again with it.
+                        if (features is not null)
+                        {
+                            await FeatureUsageStore.AddAsync(db, features.Counts, cancellationToken);
+                            await ClearPendingFeaturesAsync(batchId, null, cancellationToken);
+                        }
                         result = UsageSendResults.Failed + ":" + outcome.Code;
                     }
                     else if (outcome.Outcome == UsageSendOutcome.Unauthorized)
                     {
                         // Register again with the next attempt (the receiver may have been reset or its key rotated).
-                        state = state with { InstallationId = null, ProtectedSecret = null, RegisteredEndpoint = null };
+                        state = await GetStateAsync(cancellationToken) with { InstallationId = null, ProtectedSecret = null, RegisteredEndpoint = null };
                         await WriteAsync(StateKey, state, "system", cancellationToken);
                         result = UsageSendResults.Unauthorized;
                     }
@@ -447,7 +661,7 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
             LastAttemptAt = now, LastSuccessAt = success ? now : state.LastSuccessAt, LastResult = result, LastBatchId = lastBatch,
             LastBatchBuckets = sentBuckets > 0 ? sentBuckets : state.LastBatchBuckets, ConsecutiveFailures = failures, NextAttemptAt = nextAttempt,
         }, "system", cancellationToken);
-        return result;
+        return (result, notes.Count == 0 ? null : string.Join("; ", notes));
     }
 
     /// <summary>Retry delay after <paramref name="failures"/> failed attempts: 15 min doubling to 12 h, with up to 25 % jitter.</summary>
@@ -474,11 +688,19 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
     {
         if (state.InstallationId is not null && state.ProtectedSecret is not null && state.RegisteredEndpoint == endpoint.AbsoluteUri) return true;
         var registration = await receiver.RegisterAsync(endpoint, ProductInfo.Current.Version.Split('+')[0], cancellationToken);
-        if (registration is not { } issued) return false;
+        if (registration is not { } issued)
+        {
+            await AuditAsync("system", null, "usage-statistics.registration-failed", Describe(UsageAuditChannels.System, "receiver: " + endpoint.Host), false,
+                cancellationToken);
+            return false;
+        }
         await WriteAsync(StateKey, state with
         {
             InstallationId = issued.InstallationId, ProtectedSecret = protector.Value.Protect(issued.Secret), RegisteredEndpoint = endpoint.AbsoluteUri,
         }, "system", cancellationToken);
+        await AuditAsync("system", null, "usage-statistics.registered",
+            Describe(UsageAuditChannels.System, "receiver: " + endpoint.Host, $"InstallationId: {state.InstallationId ?? "(none)"} → {issued.InstallationId}"), true,
+            cancellationToken);
         return true;
     }
 
@@ -497,11 +719,13 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
     }
 
     private static async Task<UsageReport> BuildReportAsync(IServiceProvider services, IReadOnlyList<UsageBucket> rows, string? batchId, string? installationId,
-        bool verified, CancellationToken cancellationToken)
+        bool verified, UsageFeatures? features, CancellationToken cancellationToken)
     {
         var (installation, state) = await ActivatorUtilities.CreateInstance<UsageSnapshotBuilder>(services).BuildAsync(cancellationToken);
         return new UsageReport
         {
+            Schema = features is null ? UsageReport.BasicSchema : UsageReport.CurrentSchema,
+            Features = features,
             BatchId = batchId,
             InstallationId = installationId,
             CreatedAt = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture),
@@ -579,13 +803,22 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
         }
     }
 
-    private async Task AuditAsync(string actor, string? actorId, string action, string? details, CancellationToken cancellationToken)
+    /// <summary>"channel: x; part; part" (the audit details of every usage statistics event).</summary>
+    internal static string Describe(string channel, params string?[] parts) =>
+        string.Join("; ", new[] { "channel: " + channel }.Concat(parts.Where(p => !string.IsNullOrEmpty(p)))!);
+
+    private static string Bool(bool value) => value ? "true" : "false";
+
+    private async Task AuditAsync(string actor, string? actorId, string action, string? details, bool success, CancellationToken cancellationToken)
     {
         try
         {
             await using var scope = scopes.CreateAsyncScope();
             if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
-                await audit.WriteAsync(new AuditEvent { Actor = actor, ActorId = actorId, Action = action, Target = "usage-statistics", Details = details }, cancellationToken);
+                await audit.WriteAsync(new AuditEvent
+                {
+                    Actor = actor, ActorId = actorId, Action = action, Target = "usage-statistics", Details = details, Success = success,
+                }, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
