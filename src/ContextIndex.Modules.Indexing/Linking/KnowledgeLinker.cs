@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -47,9 +48,18 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
     [GeneratedRegex(@"[\p{L}_][\p{L}\p{N}_]*(?:\.[\p{L}_][\p{L}\p{N}_]*)*")]
     private static partial Regex TokenRegex();
 
+    /// <summary>Raised when the linker's output for the same knowledge changes: every project is linked in full once more.</summary>
+    private const string StateVersion = "2";
+    private const string StateKeyPrefix = "linker:state:";
+
     public async Task<LinkResult> LinkProjectAsync(string projectId, IReadOnlyCollection<long> changedDocuments, bool fullMentionScan, CancellationToken cancellationToken)
     {
-        var resolver = await CreateResolverAsync(projectId, cancellationToken);
+        var scope = await ScopeAsync(projectId, cancellationToken);
+        // Nothing changed since the last complete link (no changed documents, and no write to the knowledge of the project or of a
+        // project it links to): the resolutions and mentions are what this run would write again (watch and scheduled runs).
+        if (!fullMentionScan && changedDocuments.Count == 0 && await UnchangedAsync(projectId, scope, cancellationToken) is { } unchanged) return unchanged;
+
+        var resolver = await CreateResolverAsync(projectId, scope, cancellationToken);
         // Mentions first: the relations they write are resolved by the same run (otherwise every new mention stayed "pending" until
         // the next run, which then had to update all of them).
         var (mentions, scanned) = await InferMentionsAsync(projectId, resolver, changedDocuments, fullMentionScan, cancellationToken);
@@ -60,18 +70,70 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
             .Select(l => l.ProjectId).Distinct().ToListAsync(cancellationToken);
         foreach (var dependent in dependents)
         {
-            var dependentResolver = await CreateResolverAsync(dependent, cancellationToken);
+            var dependentResolver = await CreateResolverAsync(dependent, await ScopeAsync(dependent, cancellationToken), cancellationToken);
             await ResolveProjectAsync(dependent, dependentResolver, cancellationToken);
+        }
+        // Read after the last write of this run: a later write to any of these databases makes the next run link again.
+        if (await FingerprintAsync(scope, cancellationToken) is { } fingerprint)
+        {
+            await writer.SetMetaAsync(projectId, StateKeyPrefix + projectId, string.Join('|', fingerprint, resolved.ToString(CultureInfo.InvariantCulture),
+                unresolved.ToString(CultureInfo.InvariantCulture), ambiguous.ToString(CultureInfo.InvariantCulture)), cancellationToken);
         }
         return new LinkResult(resolved, unresolved, ambiguous, mentions, scanned);
     }
 
-    private async Task<EntityResolver> CreateResolverAsync(string projectId, CancellationToken cancellationToken)
+    /// <summary>The project and the projects it links to (whose entities its relations resolve to).</summary>
+    private async Task<List<string>> ScopeAsync(string projectId, CancellationToken cancellationToken)
     {
         var linked = await projectsDb.ProjectLinks.AsNoTracking().Where(l => l.ProjectId == projectId)
             .Select(l => l.LinkedProjectId).ToListAsync(cancellationToken);
         var scope = new List<string> { projectId };
         scope.AddRange(linked.Where(l => l != projectId).Distinct());
+        return scope;
+    }
+
+    /// <summary>
+    /// The state the links of a project depend on: the linker version, the linked projects and the change counter of each project's
+    /// database (every write of knowledge raises it, the linker's own included). Null when a counter is unknown (never skipped).
+    /// </summary>
+    private async Task<string?> FingerprintAsync(List<string> scope, CancellationToken cancellationToken)
+    {
+        var parts = new List<string> { StateVersion };
+        foreach (var project in scope.Take(1).Concat(scope.Skip(1).Order(StringComparer.Ordinal)))
+        {
+            string? version;
+            try
+            {
+                version = await writer.GetProjectKnowledgeVersionAsync(project, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // A linked project without a database (deleted, not yet provisioned): no shortcut.
+                logger.LogDebug(ex, "No knowledge version for {Project}", project);
+                return null;
+            }
+            if (version is null) return null;
+            parts.Add(project + "=" + version);
+        }
+        return string.Join(';', parts);
+    }
+
+    /// <summary>The result of the last complete link when nothing it depends on changed since, otherwise null.</summary>
+    private async Task<LinkResult?> UnchangedAsync(string projectId, List<string> scope, CancellationToken cancellationToken)
+    {
+        var stored = await writer.GetMetaAsync(projectId, StateKeyPrefix + projectId, cancellationToken);
+        var parts = stored?.Split('|');
+        if (parts is not { Length: 4 }
+            || !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var resolved)
+            || !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var unresolved)
+            || !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var ambiguous)) return null;
+        if (!string.Equals(parts[0], await FingerprintAsync(scope, cancellationToken), StringComparison.Ordinal)) return null;
+        logger.LogDebug("Links of {Project} are up to date: nothing changed since the last link", projectId);
+        return new LinkResult(resolved, unresolved, ambiguous, 0, 0);
+    }
+
+    private async Task<EntityResolver> CreateResolverAsync(string projectId, List<string> scope, CancellationToken cancellationToken)
+    {
         var catalog = await writer.GetEntityCatalogAsync(scope, cancellationToken);
         return new EntityResolver(catalog, projectId);
     }

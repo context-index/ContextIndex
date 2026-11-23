@@ -43,6 +43,45 @@ public sealed class KnowledgeLinkerTests
         Assert.Equal(targets.Count(t => t.Resolution is Resolutions.Exact or Resolutions.Name), result.RelationsResolved);
         Assert.Equal(targets.Count(t => t.Resolution == Resolutions.Unresolved), result.Unresolved);
         Assert.Equal(targets.Count(t => t.Resolution == Resolutions.Ambiguous), result.Ambiguous);
+
+        // No changed documents and nothing written since: the run reports the stored result.
+        var again = await env.WithScopeAsync(sp => sp.GetRequiredService<KnowledgeLinker>().LinkProjectAsync(project, [], fullMentionScan: false, Ct));
+        Assert.Equal(result with { MentionsCreated = 0, DocumentsScanned = 0 }, again);
+        Assert.Equal(targets, await TargetsAsync(env, project));
+    }
+
+    [Fact]
+    public async Task A_run_without_changes_links_again_once_the_knowledge_of_the_project_or_a_linked_project_was_written()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await ShopSystemCorpus.CreateAndIndexAsync(env.Services, Path.Combine(env.Root, "sources", "shop-system"));
+        const string project = "shop-docs";
+        Task<LinkResult> LinkAsync() => env.WithScopeAsync(sp => sp.GetRequiredService<KnowledgeLinker>().LinkProjectAsync(project, [], fullMentionScan: false, Ct));
+        await LinkAsync();
+        var linked = await TargetsAsync(env, project);
+
+        // A change made behind the store's back (no generation raised) is not seen: the run used the stored result.
+        var file = Directory.GetFiles(Path.Combine(env.DataDirectory, "projects"), project + "-*.db").Single();
+        await using (var connection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={file};Pooling=False"))
+        {
+            await connection.OpenAsync(Ct);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "UPDATE kn_relations SET resolution = 'pending', resolved_key = NULL, resolved_project_id = NULL WHERE kind <> 'contains'";
+            Assert.True(await command.ExecuteNonQueryAsync(Ct) > 0);
+        }
+        await LinkAsync();
+        Assert.All(await TargetsAsync(env, project), t => Assert.Equal(Resolutions.Pending, t.Resolution));
+
+        // Any write to the knowledge of a linked project (here: a resolution of shop-db) makes the next run link again.
+        await env.WithScopeAsync(async sp =>
+        {
+            var writer = sp.GetRequiredService<IKnowledgeIndexWriter>();
+            var target = (await writer.GetRelationTargetsAsync("shop-db", Ct)).First();
+            await writer.UpdateResolutionsAsync([new RelationResolution(target.Id, target.ResolvedKey, target.ResolvedProjectId, target.Resolution)], Ct);
+            return true;
+        });
+        await LinkAsync();
+        Assert.Equal(linked, await TargetsAsync(env, project));
     }
 
     /// <summary>The relations the linker resolves (every relation of the project but "contains"), ordered by id.</summary>
