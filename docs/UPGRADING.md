@@ -92,6 +92,12 @@ code and mixed folders. The next run of a project adds these files and analyzes 
 `nuget.config` and other package-manager credential files are no longer indexed. Run *Index now* to see the sub-projects of an existing
 project right away ([ANALYZERS.md](ANALYZERS.md#build-manifests-and-project-structure)).
 
+Versions with the Tree-sitter analyzer analyze TypeScript, JavaScript, Python, Java and Go files with syntax trees and add their calls to
+the graph ([ANALYZERS.md](ANALYZERS.md#tree-sitter)). The next run of a project analyzes these files once more (their analyzer fingerprint
+changed) and builds the call graph of each source folder; entity keys stay the same, so links, saved searches and MCP clients keep
+working, and local functions that were wrongly reported at file level disappear. Nothing else is re-analyzed. To keep the previous
+analysis, set `CONTEXTINDEX_TREE_SITTER=0` for the web host and the CLI (the next run then re-analyzes these files once more).
+
 ## Upgrade procedures
 
 Check first: `contextindex migrate status` shows applied, pending and unknown migrations and project databases with an old schema version

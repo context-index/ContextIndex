@@ -195,10 +195,11 @@ tool_packages() { # <directory> <variant>: a minimal pointer package plus the fo
 import json, sys, zipfile
 out, variant = sys.argv[1], sys.argv[2]
 version = "1.2.3-beta.1"
-natives = {"win-x64": ["onnxruntime.dll", "onnxruntime_providers_shared.dll", "e_sqlite3.dll"],
-           "linux-x64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"],
-           "linux-arm64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"],
-           "osx-arm64": ["libonnxruntime.dylib", "libe_sqlite3.dylib"]}
+grammars = ["tree-sitter"] + [f"tree-sitter-{g}" for g in ("typescript", "tsx", "javascript", "python", "java", "go")]
+natives = {"win-x64": ["onnxruntime.dll", "onnxruntime_providers_shared.dll", "e_sqlite3.dll"] + [g + ".dll" for g in grammars],
+           "linux-x64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"] + [f"lib{g}.so" for g in grammars],
+           "linux-arm64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"] + [f"lib{g}.so" for g in grammars],
+           "osx-arm64": ["libonnxruntime.dylib", "libe_sqlite3.dylib"] + [f"lib{g}.dylib" for g in grammars]}
 def package(file, package_id, package_type, files):
     spec = (f'<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd"><metadata><id>{package_id}</id>'
             f'<version>{version}</version><packageTypes><packageType name="{package_type}" /></packageTypes></metadata></package>')
@@ -216,7 +217,9 @@ for rid, libs in natives.items():
     files = {p + "DotnetToolSettings.xml": f'<DotNetCliTool Version="1"><Commands><Command Name="contextindex" EntryPoint="contextindex.dll" Runner="{runner}" /></Commands></DotNetCliTool>',
              p + "contextindex.dll": "managed", p + "contextindex.deps.json": "{}",
              p + "contextindex.runtimeconfig.json": json.dumps({"runtimeOptions": {"tfm": "net11.0", "frameworks": [{"name": "Microsoft.NETCore.App"}, {"name": "Microsoft.AspNetCore.App"}]}})}
-    files.update({p + lib: "native" for lib in libs if not (variant == "no-onnx" and rid == "linux-x64" and "onnxruntime" in lib)})
+    files.update({p + lib: "native" for lib in libs if not (variant == "no-onnx" and rid == "linux-x64" and "onnxruntime" in lib)
+                  and not (variant == "no-grammar" and rid == "osx-arm64" and "tree-sitter-python" in lib)})
+    if variant == "extra-grammar" and rid == "linux-arm64": files[p + "libtree-sitter-verilog.so"] = "native"
     if variant == "apphost": files[p + "contextindex"] = "apphost"
     if variant == "foreign": files[p + "runtimes/ios/native/libonnxruntime.a"] = "native"
     package(f"ContextIndex.Cli.{rid}.{version}.nupkg", f"ContextIndex.Cli.{rid}", "DotnetToolRidPackage", files)
@@ -225,7 +228,7 @@ EOF
 tool_packages "$TMP/tool" ok
 "$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3-beta.1 >/dev/null || fail "tool packages: a well-formed set is rejected"
 must_fail "tool packages: another version" "$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3
-for variant in missing-rid no-onnx apphost foreign runner; do
+for variant in missing-rid no-onnx no-grammar extra-grammar apphost foreign runner; do
   tool_packages "$TMP/tool" "$variant"
   must_fail "tool packages: defect '$variant'" "$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3-beta.1
 done
