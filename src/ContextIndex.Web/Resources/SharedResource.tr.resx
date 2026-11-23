@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>Yalnızca onaylı bilgi</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# deneme} other {# deneme}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Denetim olayları</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>Denetim saklama süresi (gün)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>Güvenlikle ilgili olaylar: oturum açmalar, izin değişiklikleri, API anahtarları ve yapılandırma.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>Denetim kayıtlarını şu süreden sonra sil (gün)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Her değişiklik ve her dışa aktarma: kim, ne zaman, nasıl, neyin değiştiği (eski → yeni) ve sonuç.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# olay} other {# olay}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>otomatik</value></data>
   <data name="Available" xml:space="preserve"><value>Kullanılabilir</value></data>
@@ -4797,4 +4797,18 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Bir kez izin ver</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Yalnızca bu yanıt için. Sohbet olduğu gibi kalır ve bir dahaki sefere yeniden sorarım.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Erişime bir kez izin verildi · Projeler ({0})</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>Alan</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>Tüm alanlar</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>Tüm kanallar</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>Kullanıcı arayüzü</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>Komut satırı</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>Sistem</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>UTC'ye göre tam günler.</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>şuna değişti</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Denetim kayıtlarını otomatik sil</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>{0} günden eski denetim kayıtları her gün kalıcı olarak silinecek. Bu değişiklik ve her temizlik denetim günlüğüne kaydedilir. Otomatik olarak silinsin mi?</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>0, denetim kayıtlarını süresiz saklar (varsayılan). Silmeyi açmak ikinci bir onay gerektirir.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Denetim kayıtlarını otomatik silmek ikinci bir onay gerektirir: saklama süresinden eski kayıtlar her gün kalıcı olarak silinir.</value></data>
 </root>

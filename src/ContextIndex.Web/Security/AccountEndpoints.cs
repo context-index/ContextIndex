@@ -1,5 +1,6 @@
 using System.Net;
 using System.Security.Claims;
+using ContextIndex.Api;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
@@ -54,7 +55,7 @@ public static class AccountEndpoints
             await users.UpdateAsync(user);
             await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.succeeded" });
             return Results.LocalRedirect(target);
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("login.failed").RequireRateLimiting(RateLimiting.AuthPolicy);
 
         account.MapPost("/logout", async (HttpContext http, SignInManager<ApplicationUser> signIn, IAuditLog audit, IAntiforgery antiforgery) =>
         {
@@ -62,9 +63,9 @@ public static class AccountEndpoints
             if (!await antiforgery.IsRequestValidAsync(http)) return Results.BadRequest();
             var name = http.User.Identity?.Name;
             await signIn.SignOutAsync();
-            if (name is not null) await audit.WriteAsync(new AuditEvent { Actor = name, ActorId = http.User.FindFirstValue(ClaimTypes.NameIdentifier), Action = "logout" });
+            if (name is not null) await audit.WriteAsync(new AuditEvent { Actor = name, ActorId = http.User.FindFirstValue(ClaimTypes.NameIdentifier), Action = "login.signed-out" });
             return Results.LocalRedirect("/account/login");
-        });
+        }).Audited("login.signed-out");
 
         account.MapPost("/setup", async (HttpContext http, SetupService setup, SetupToken token, SignInManager<ApplicationUser> signIn, SetupState state,
             ContextIndexOptions options, SetupDatabaseResults results, Infrastructure.UsageStatistics.UsageStatisticsService usage, ILoggerFactory loggers,
@@ -103,7 +104,7 @@ public static class AccountEndpoints
                 state.MarkCompleted();
                 return Results.LocalRedirect("/account/login");
             }
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("setup.administrator-created").RequireRateLimiting(RateLimiting.AuthPolicy);
         account.MapSetupDatabaseEndpoints();
 
         account.MapGet("/external", (HttpContext http, ContextIndexOptions options, string? returnUrl) =>

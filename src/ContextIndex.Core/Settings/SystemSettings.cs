@@ -39,7 +39,7 @@ public sealed class SystemSettings
     public int DefaultsRevision { get; set; }
 
     /// <summary>Current revision of the built-in defaults.</summary>
-    public const int CurrentDefaultsRevision = 3;
+    public const int CurrentDefaultsRevision = 4;
 
     /// <summary>The exclusion of every <c>packages/</c> folder in the defaults up to revision 2 (replaced in revision 3).</summary>
     public const string LegacyPackagesPattern = "packages/";
@@ -100,6 +100,9 @@ public sealed class SystemSettings
             GlobalExcludePatterns.RemoveAll(p => p == LegacyPackagesPattern);
             GlobalExcludePatterns.Insert(Math.Min(index, GlobalExcludePatterns.Count), NuGetPackageFoldersPattern);
         }
+        // Revision 4: audit entries are never deleted automatically unless an administrator turns the cleanup on (with a second
+        // confirmation); the earlier default of 365 days was not such a choice.
+        if (DefaultsRevision < 4) AuditRetentionDays = 0;
         DefaultsRevision = Math.Max(DefaultsRevision, CurrentDefaultsRevision);
         return this;
 
@@ -128,7 +131,11 @@ public sealed class SystemSettings
     /// <summary>Store query text in usage metrics. Off by default for privacy; only counts and timings are kept.</summary>
     public bool RecordQueryText { get; set; }
     public int UsageRetentionDays { get; set; } = 90;
-    public int AuditRetentionDays { get; set; } = 365;
+    /// <summary>
+    /// Days after which audit entries are deleted by the daily maintenance; 0 (the default) keeps them forever. Turning the cleanup on
+    /// or shortening it needs a second confirmation and is audited (settings.updated), every cleanup as well (audit.purged).
+    /// </summary>
+    public int AuditRetentionDays { get; set; }
     public int DiagnosticsRetentionDays { get; set; } = 30;
 
     public int GraphDefaultDepth { get; set; } = 3;

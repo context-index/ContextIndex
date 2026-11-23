@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>Solo conoscenza approvata</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# tentativo} other {# tentativi}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Eventi di audit</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>Conservazione dell'audit (giorni)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>Eventi rilevanti per la sicurezza: accessi, modifiche dei permessi, chiavi API e configurazione.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>Elimina le voci di audit dopo (giorni)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Ogni modifica e ogni esportazione: chi, quando, come, cosa è cambiato (vecchio → nuovo) e il risultato.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# evento} other {# eventi}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>auto</value></data>
   <data name="Available" xml:space="preserve"><value>Disponibile</value></data>
@@ -4797,4 +4797,18 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Consenti una volta</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Solo per questa risposta. La conversazione resta com'è e te lo chiederò di nuovo la prossima volta.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Accesso consentito una volta · Progetti ({0})</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>Area</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>Tutte le aree</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>Tutti i canali</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>Interfaccia utente</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>API HTTP</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>Riga di comando</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>Sistema</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>Giorni interi in UTC.</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>cambiato in</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Eliminare automaticamente le voci di audit</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>Le voci di audit più vecchie di {0} giorni verranno eliminate definitivamente ogni giorno. La modifica e ogni pulizia vengono registrate nel registro di audit. Eliminarle automaticamente?</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>0 conserva le voci di audit per sempre (predefinito). Attivare l'eliminazione richiede una seconda conferma.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>L'eliminazione automatica delle voci di audit richiede una seconda conferma: le voci più vecchie del periodo di conservazione vengono eliminate definitivamente ogni giorno.</value></data>
 </root>
