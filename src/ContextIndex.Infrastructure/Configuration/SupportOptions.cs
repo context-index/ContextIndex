@@ -4,8 +4,8 @@ namespace ContextIndex.Infrastructure.Configuration;
 /// Ways to support the ContextIndex project (<c>ContextIndex:Support</c>). The links belong to the project maintainers and are the
 /// same for every installation (defaults in <c>appsettings.json</c>); administrators of a deployment can hide the page and every link
 /// with <see cref="Enabled"/>, or a single channel by setting it to an empty value. Nothing is fetched from the internet: the page only
-/// renders the configured links (Buy Me a Coffee and Stripe as QR cards with codes encoded locally, GitHub Sponsors and PayPal as
-/// buttons) and sponsor names.
+/// renders the configured links (Buy Me a Coffee and Stripe as QR cards with codes encoded locally, the bundled PayPal QR code as a
+/// card without a link, GitHub Sponsors and PayPal as buttons) and sponsor names.
 /// </summary>
 public sealed class SupportOptions
 {
@@ -20,7 +20,7 @@ public sealed class SupportOptions
 
     /// <summary>
     /// Show the maintainers' PayPal QR code (bundled image, scanned with the PayPal app on a phone) as a card without a link. Used while no
-    /// browser-friendly PayPal link exists; ignored when <see cref="PayPal"/> is set.
+    /// browser-friendly PayPal link exists; ignored when <see cref="PayPal"/> is set. On in <c>appsettings.json</c>; off when unset.
     /// </summary>
     public bool PayPalQrCode { get; set; }
 

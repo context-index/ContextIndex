@@ -30,13 +30,14 @@ public sealed partial class SupportPageTests : IAsyncDisposable
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(name);
     }
 
-    /// <summary>The maintainer's channels as configured in appsettings.json (no PayPal link yet).</summary>
+    /// <summary>The maintainer's channels as configured in appsettings.json (no PayPal link yet, the bundled PayPal QR code).</summary>
     private static ContextIndexOptions MaintainerOptions(Action<SupportOptions>? change = null)
     {
         var options = new ContextIndexOptions();
         options.Support.BuyMeACoffee = "Husam";
         options.Support.Stripe = Stripe;
         options.Support.GitHubSponsors = "husam-ebish";
+        options.Support.PayPalQrCode = true;
         change?.Invoke(options.Support);
         return options;
     }
@@ -87,12 +88,13 @@ public sealed partial class SupportPageTests : IAsyncDisposable
     }
 
     [Fact]
-    public void The_maintainer_channels_render_two_qr_cards_and_the_github_button_with_their_links()
+    public void The_maintainer_channels_render_three_qr_cards_and_the_github_button_with_their_links()
     {
         var cut = Render(MaintainerOptions());
 
-        var qrCards = All(cut, "[data-testid=support-qr-channels] [data-testid=support-link]");
-        Assert.Equal(["BuyMeACoffee", "Stripe"], Kinds(qrCards));
+        Assert.Equal(["BuyMeACoffee", "Stripe", "PayPalQr"], Kinds(All(cut, "[data-testid=support-qr-channels] [data-testid=support-link]")));
+        Assert.Equal("3", One(cut, "[data-testid=support-qr-channels]").GetAttribute("data-count"));
+        var qrCards = All(cut, "[data-testid=support-qr-channels] [data-testid=support-link]:not([data-kind=PayPalQr])");
         Assert.Equal([BuyMeACoffee, Stripe], qrCards.Select(c => c.QuerySelector("a")!.GetAttribute("href")));
         Assert.Equal(["Buy me a coffee (opens in a new tab)", "Donate by card (opens in a new tab)"],
             qrCards.Select(c => Regex.Replace(c.QuerySelector("a")!.TextContent, @"\s+", " ").Trim()));
@@ -106,7 +108,7 @@ public sealed partial class SupportPageTests : IAsyncDisposable
         Assert.Contains("Sponsor on GitHub", direct[0].TextContent, StringComparison.Ordinal);
         Assert.NotNull(direct[0].QuerySelector(".ci-support-icon-githubsponsors svg"));
         Assert.Empty(direct[0].QuerySelectorAll("[data-testid=qr-code]"));
-        Assert.Empty(All(cut, "[data-kind=PayPal], [data-kind=PayPalQr]"));
+        Assert.Empty(All(cut, "[data-kind=PayPal]"));
         // No third-party frames or images: everything is rendered by the app.
         Assert.Empty(All(cut, "iframe"));
         Assert.DoesNotContain("github.com/sponsors/husam-ebish/button", cut.Markup, StringComparison.Ordinal);
@@ -172,7 +174,7 @@ public sealed partial class SupportPageTests : IAsyncDisposable
             s.Stripe = "";
             s.GitHubSponsors = " ";
         }));
-        Assert.Equal(["BuyMeACoffee"], Kinds(All(cut, "[data-testid=support-link]")));
+        Assert.Equal(["BuyMeACoffee", "PayPalQr"], Kinds(All(cut, "[data-testid=support-link]")));
         Assert.Empty(All(cut, "[data-testid=support-direct]"));
         Assert.DoesNotContain("stripe", cut.Markup, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("github.com", cut.Markup, StringComparison.Ordinal);
@@ -185,6 +187,7 @@ public sealed partial class SupportPageTests : IAsyncDisposable
         {
             s.BuyMeACoffee = null;
             s.Stripe = null;
+            s.PayPalQrCode = false;
         }));
         Assert.Empty(All(cut, "[data-testid=support-qr-channels]"));
         Assert.Empty(All(cut, "[data-testid=qr-code]"));
@@ -201,7 +204,8 @@ public sealed partial class SupportPageTests : IAsyncDisposable
             s.Sponsors = [new SponsorEntry { Name = "Acme", Tier = "gold", Url = "https://acme.example" }, new SponsorEntry { Name = "Jo" }];
         }));
 
-        Assert.Equal(["BuyMeACoffee", "GitHubSponsors"], Kinds(All(cut, "[data-testid=support-link]")));
+        // The dropped PayPal link does not hide the PayPal QR card.
+        Assert.Equal(["BuyMeACoffee", "PayPalQr", "GitHubSponsors"], Kinds(All(cut, "[data-testid=support-link]")));
         Assert.DoesNotContain("evil.example", cut.Markup, StringComparison.Ordinal);
         var tiers = All(cut, "[data-testid=sponsor-tier]");
         Assert.Equal(["gold", "backer"], tiers.Select(t => t.GetAttribute("data-tier")));
@@ -250,16 +254,37 @@ public sealed partial class SupportPageTests : IAsyncDisposable
     }
 
     [Fact]
-    public void The_bundled_paypal_qr_card_is_available_but_off_by_default()
+    public void The_paypal_qr_card_is_a_qr_code_only_with_the_layout_of_the_other_cards()
     {
-        Assert.False(new SupportOptions().PayPalQrCode);
-        var cut = Render(MaintainerOptions(s => s.PayPalQrCode = true));
+        var cut = Render(MaintainerOptions());
 
         var card = One(cut, "[data-testid=support-qr-channels] [data-testid=support-link][data-kind=PayPalQr]");
-        Assert.Empty(card.QuerySelectorAll("a"));
+        var coffee = One(cut, "[data-testid=support-qr-channels] [data-testid=support-link][data-kind=BuyMeACoffee]");
+        // No button and no link: PayPal's QR link only works in the PayPal app.
+        Assert.Empty(card.QuerySelectorAll("a, button"));
         Assert.Equal("img/support/paypal-qr.png", card.QuerySelector("img")!.GetAttribute("src"));
-        Assert.Contains("Scan with the PayPal app", card.TextContent, StringComparison.Ordinal);
+        Assert.Equal("QR code for PayPal", card.QuerySelector("img")!.GetAttribute("alt"));
+        Assert.Contains("Scan with the PayPal app", card.QuerySelector("figcaption")!.TextContent, StringComparison.Ordinal);
+        // The same parts as the other cards: icon slot, name and text, QR shell and plate, caption, and the (empty) action row.
+        foreach (var part in new[] { ".ci-support-card-body > .ci-support-icon", ".ci-support-name", ".ci-support-card-body p",
+                     "figure.ci-support-qr .ci-support-qr-shell > .ci-support-qr-plate", "figure.ci-support-qr > figcaption", ".ci-support-action" })
+        {
+            Assert.NotNull(coffee.QuerySelector(part));
+            Assert.NotNull(card.QuerySelector(part));
+        }
+        Assert.Equal("true", card.QuerySelector(".ci-support-action")!.GetAttribute("aria-hidden"));
+        Assert.Empty(card.QuerySelector(".ci-support-action")!.Children);
         Assert.True(File.Exists(Path.Combine(TestHost.RepositoryRoot(), "src", "ContextIndex.Web", "wwwroot", "img", "support", "paypal-qr.png")));
+    }
+
+    [Fact]
+    public void The_paypal_qr_card_needs_its_option()
+    {
+        // Off unless configured (appsettings.json turns it on for the maintainer's links).
+        Assert.False(new SupportOptions().PayPalQrCode);
+        var cut = Render(MaintainerOptions(s => s.PayPalQrCode = false));
+        Assert.Equal(["BuyMeACoffee", "Stripe"], Kinds(All(cut, "[data-testid=support-qr-channels] [data-testid=support-link]")));
+        Assert.Equal("2", One(cut, "[data-testid=support-qr-channels]").GetAttribute("data-count"));
     }
 
     [Fact]
@@ -281,7 +306,7 @@ public sealed partial class SupportPageTests : IAsyncDisposable
         var defaults = new SupportOptions();
         new ConfigurationBuilder().AddJsonFile(appSettings).Build().GetSection("ContextIndex:Support").Bind(defaults);
         Assert.True(defaults.Enabled);
-        Assert.False(defaults.PayPalQrCode);
+        Assert.True(defaults.PayPalQrCode); // the PayPal QR card is shown by default
         Assert.Equal([GitHubSponsors, BuyMeACoffee, Stripe], SupportLinks.Resolve(defaults).Select(l => l.Url.AbsoluteUri));
 
         var hidden = new SupportOptions();
