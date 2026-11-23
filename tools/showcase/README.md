@@ -68,7 +68,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 | `--work <dir>` | Work folder: data directories, clones of the example projects. Default `artifacts/docs-screenshots` (ignored by Git). |
 | `--cache <dir>` | Model cache (embedding model and the chat models, kept between runs). Default `<work>/cache`. |
 | `--site <dir>` | The documentation site. Default `website`: images to `static/img/docs/<name>.<lang>.<theme>.png`, sizes and numbered marks to `src/data/screenshots.json`. |
-| `--docs-steps setup,models` | Only some parts: `setup` (first-run setup) or `models` (the working installation and Local AI models). Other screenshots are kept. |
+| `--docs-steps setup,models` | Only some parts: `setup` (first-run setup), `models` (the working installation and Local AI models) or `workspace` (the Workspace pages of the user guide; needs the data of `models`, use `--reuse-data`). Other screenshots are kept. |
 | `--compose-only` | Do not start the app: render the images again from the captures of the last run (`<work>/docs-captures`), for template work. `--only setup/,ai-models/card` limits it to names starting with these. |
 | `--postgres-admin <connection string>` | A PostgreSQL superuser connection (pgvector installed). Without it, the PostgreSQL failure screenshots are skipped. |
 | `--chat-models id,id` | Catalog ids of the chat models. Default `granite-3.3-2b-instruct-q4km` (1.5 GB, the default model) and `qwen2.5-0.5b-instruct-q4km` (0.5 GB, pinned to an integrated GPU when there is one). |
@@ -87,6 +87,13 @@ What it does, in three isolated hosts with fresh SQLite data directories (`Docs/
    once, loads them on this machine's GPUs and asks three real questions at once. Captures: the model card while loading, while
    answering with a waiting question, idle with the energy-saving countdown, the second (pinned) model, the summary tiles, the GPU panel,
    the page with its status section, the per-model settings dialog and the model events page.
+4. **The user guide's Workspace part** (`--docs-steps workspace --reuse-data`, `Docs/DocsWorkspace.cs`), on the working installation of
+   step 3: the interface (sidebar, top bar, global search, menus, collapsed sidebar, phone), Overview, Projects (list, the wizard step by
+   step, the project page, Change database, statistics, usage), Search, Knowledge Explorer, Impact Analysis, the graph explorer, the AI
+   chat (answers with sources, the model picker, a question waiting for a slot, answers in the background, an access request, a model
+   that cannot answer), Release notes and Support. It points the source folders at this work folder's clones, turns energy-saving
+   schedules off, replaces the conversations with real ones and makes real API and MCP calls first. `--only chat/,projects/` captures
+   and composes only those groups.
 
 Every screenshot is taken in English and Arabic, light and dark, in a 1200 × 900 window at device scale factor 2. The raw captures
 and what the composition needs (region boxes, numbered marks, the boxes of every text run and control) go to `<work>/docs-captures`

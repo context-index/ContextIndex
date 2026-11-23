@@ -21,7 +21,7 @@ namespace ContextIndex.Showcase.Docs;
 /// page in its states: loading, answering with a queue, idle with the energy-saving countdown, the per-model editor, the events.</item>
 /// </list>
 /// </summary>
-public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
+public sealed partial class DocsScenario(ShowcaseOptions options, Action<string> log)
 {
     public const string AdminUserName = "admin";
     public const string AdminDisplayName = "Administrator";
@@ -63,6 +63,7 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
             if (Runs("setup")) await SetupAsync(browser);
             if (Runs("setup")) await CentralSetupAsync(browser);
             if (Runs("models")) await InstallationAsync(browser);
+            if (Runs("workspace")) await WorkspaceAsync(browser);
         }
         finally
         {
@@ -554,6 +555,8 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
             ViewportSize = new ViewportSize { Width = 1200, Height = 900 },
             DeviceScaleFactor = Capture.Scale,
             ReducedMotion = ReducedMotion.Reduce,
+            // The capture adds style tags (no caret, no scrollbars); the app's CSP allows only its own nonce.
+            BypassCSP = true,
         });
         context.SetDefaultTimeout(30_000);
         await context.AddCookiesAsync([new Cookie { Name = ".AspNetCore.Culture", Value = $"c={variant.Language}|uic={variant.Language}", Url = host.BaseUrl }]);
