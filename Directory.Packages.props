@@ -68,6 +68,11 @@
     <!-- Hosting / observability. The Microsoft.Extensions abstractions (DependencyInjection, Logging, Hosting, Options, Primitives, ...)
          are part of Microsoft.NETCore.App since .NET 11 and are not referenced as packages (NU1510). -->
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="$(MicrosoftExtensionsVersion)" />
+    <!-- Native service hosting of the web host (docs/DEPLOYMENT.md, "Running as a service"): both detect their service manager and are
+         no-ops in console runs, Docker and on macOS. ServiceController: the CLI's "service status|uninstall" on Windows. -->
+    <PackageVersion Include="Microsoft.Extensions.Hosting.WindowsServices" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Systemd" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="System.ServiceProcess.ServiceController" Version="$(MicrosoftExtensionsVersion)" />
     <PackageVersion Include="Microsoft.Extensions.Http" Version="$(MicrosoftExtensionsVersion)" />
     <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="$(MicrosoftExtensionsVersion)" />
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="$(MicrosoftExtensionsVersion)" />

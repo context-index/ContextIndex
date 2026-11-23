@@ -1,0 +1,77 @@
+# ContextIndex web host as a systemd service (docs/DEPLOYMENT.md, "Running as a service").
+#
+# Layout: each release archive is extracted into its own folder under /opt/contextindex, and /opt/contextindex/current points to
+# the version in use (an update is switching the link and restarting the service):
+#   sudo ln -sfn /opt/contextindex/contextindex-<version>-linux-x64 /opt/contextindex/current
+# Installation by hand (`contextindex service install`, run as root, does the same):
+#   sudo useradd --system --user-group --home-dir /var/lib/contextindex --no-create-home --shell /usr/sbin/nologin contextindex
+#   sudo usermod -aG render,video contextindex     # optional: GPU access for the AI chat (Vulkan), see below
+#   sudo install -m 0644 contextindex.service /etc/systemd/system/contextindex.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now contextindex
+#   journalctl -u contextindex -f                  # the log, with the one-time setup token of the first start
+#
+# Data directory: the service uses /var/lib/contextindex, NOT the data directory of your user account (~/.local/share/contextindex).
+# Its first start is a new installation with its own first-run setup. To serve an existing installation, see docs/DEPLOYMENT.md.
+
+[Unit]
+Description=ContextIndex knowledge engine (web UI, HTTP API, remote MCP)
+After=network-online.target
+Wants=network-online.target
+# PostgreSQL on the same machine: After=postgresql.service
+
+[Service]
+# The host reports readiness (READY=1) when it serves requests and STOPPING=1 when it shuts down.
+Type=notify
+User=contextindex
+Group=contextindex
+WorkingDirectory=/opt/contextindex/current/web
+ExecStart=/opt/contextindex/current/web/ContextIndex.Web
+# Always set explicitly: the service account's default data directory is not the one of an interactive user.
+Environment=ContextIndex__DataDirectory=/var/lib/contextindex
+# Further settings as Environment= lines, secrets (database connection string, certificate passwords) in a file only root can read:
+# EnvironmentFile=-/etc/contextindex/contextindex.env
+StateDirectory=contextindex
+StateDirectoryMode=0700
+# Caches of native libraries (for example the Vulkan shader cache of the AI chat).
+CacheDirectory=contextindex
+Environment=XDG_CACHE_HOME=/var/cache/contextindex
+Restart=on-failure
+RestartSec=5
+# Indexing runs stop gracefully (marked "Interrupted", resumed on the next start) within the host's 30-second shutdown timeout.
+TimeoutStopSec=45
+
+# Hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/contextindex
+# Source folders under /home stay readable (with the usual file permissions; grant the service user read access to them).
+ProtectHome=read-only
+PrivateTmp=yes
+UMask=0077
+CapabilityBoundingSet=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# Deliberately not set:
+#   PrivateDevices=yes, ProtectClock=yes, DevicePolicy=closed/strict: they restrict device access and hide the GPU (/dev/dri,
+#     /dev/nvidia*) from the AI chat's Vulkan backend (ProtectClock implies DeviceAllow=char-rtc r, which closes the device list).
+#   MemoryDenyWriteExecute=yes: the .NET JIT compiler needs memory that is writable and executable.
+#
+# GPU access (AI chat with Vulkan): the service user needs the groups that own the render nodes, usually "render" (and "video"):
+#   sudo usermod -aG render,video contextindex
+# (or SupplementaryGroups=render video here - the groups must exist). NVIDIA's proprietary driver uses /dev/nvidia*, which is
+# usually accessible to every user. If you restrict devices anyway (DevicePolicy=closed), allow the GPU explicitly:
+#   DeviceAllow=char-drm rw
+#   DeviceAllow=/dev/nvidiactl rw
+#   DeviceAllow=/dev/nvidia0 rw
+#   DeviceAllow=/dev/nvidia-uvm rw
+
+[Install]
+WantedBy=multi-user.target

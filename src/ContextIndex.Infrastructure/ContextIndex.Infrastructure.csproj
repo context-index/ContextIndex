@@ -38,6 +38,10 @@
     <PackageReference Include="System.Numerics.Tensors" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The sample systemd unit of the release archives is also the template of `contextindex service install` (Hosting/ServiceDefinition.cs). -->
+    <EmbeddedResource Include="..\..\contrib\systemd\contextindex.service" Link="Hosting\contextindex.service" LogicalName="ContextIndex.Infrastructure.Hosting.contextindex.service" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.UnitTests" />
     <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />
     <InternalsVisibleTo Include="ContextIndex.Infrastructure.Sqlite" />
