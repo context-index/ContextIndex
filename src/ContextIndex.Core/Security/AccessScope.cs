@@ -11,6 +11,19 @@ public static class Roles
     public const string Reader = "Reader";
 
     public static readonly IReadOnlyList<string> All = [Administrator, Maintainer, Reader];
+
+    /// <summary>
+    /// The highest project access a role allows: the ceiling of every grant that reaches a user with this role, whether the grant
+    /// names the user, one of their roles or one of their identity-provider groups. Administrators and Maintainers may manage;
+    /// Readers (and unknown roles) may only read, so a <see cref="AccessLevel.Manage"/> grant counts as <see cref="AccessLevel.Read"/>.
+    /// </summary>
+    public static AccessLevel Ceiling(string? role) => role is Administrator or Maintainer ? AccessLevel.Manage : AccessLevel.Read;
+
+    /// <summary>The ceiling of a user with these roles: the highest of the roles' ceilings (Read for a user without a role).</summary>
+    public static AccessLevel Ceiling(IEnumerable<string> roles) => roles.Select(Ceiling).DefaultIfEmpty(AccessLevel.Read).Max();
+
+    /// <summary>The level a grant gives a user whose roles allow at most <paramref name="ceiling"/>.</summary>
+    public static AccessLevel Effective(AccessLevel granted, AccessLevel ceiling) => granted < ceiling ? granted : ceiling;
 }
 
 public static class ContextIndexClaims

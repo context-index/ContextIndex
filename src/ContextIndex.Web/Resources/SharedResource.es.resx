@@ -713,6 +713,9 @@
   <data name="GitRef" xml:space="preserve"><value>Referencia de Git</value></data>
   <data name="GlobalExcludePatterns" xml:space="preserve"><value>Patrones de exclusión globales</value></data>
   <data name="Grant" xml:space="preserve"><value>Conceder</value></data>
+  <data name="GrantCappedByRole" xml:space="preserve"><value>Efectivo: {0}. El rol {1} no permite más.</value></data>
+  <data name="GrantGroupManageByRole" xml:space="preserve"><value>Solo administran los miembros cuyo rol es Mantenedor o Administrador; los miembros con el rol Lector leen.</value></data>
+  <data name="GrantManageCappedHint" xml:space="preserve"><value>El rol {0} solo permite leer, así que esta concesión cuenta como Leer. Eleve el rol a Mantenedor para que pueda administrar.</value></data>
   <data name="GraphAmbiguousReferences" xml:space="preserve"><value>{0} referencias ambiguas no se pudieron asignar a una única entidad.</value></data>
   <data name="GraphComplete" xml:space="preserve"><value>Completo dentro de los límites seleccionados.</value></data>
   <data name="GraphCompleteWithNotes" xml:space="preserve"><value>Completo, con observaciones</value></data>
@@ -943,7 +946,7 @@
   <data name="ProjectIdImmutable" xml:space="preserve"><value>El id no se puede cambiar.</value></data>
   <data name="ProjectNotFound" xml:space="preserve"><value>No se encontró el proyecto "{0}" o no tiene acceso a él.</value></data>
   <data name="ProjectPermissions" xml:space="preserve"><value>Permisos de proyecto</value></data>
-  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Conceda acceso de lectura o de administración por proyecto (o * para todos los proyectos) a usuarios, roles o grupos del proveedor de identidades. Las concesiones de administración surten efecto para mantenedores y grupos.</value></data>
+  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Conceda acceso de lectura o de administración por proyecto (o * para todos los proyectos) a usuarios, roles o grupos del proveedor de identidades. El rol de un usuario limita cada concesión: Administrar solo surte efecto para mantenedores y cuenta como Leer para lectores, también a través de grupos.</value></data>
   <data name="ProjectReadOnly" xml:space="preserve"><value>Puede leer este proyecto, pero no cambiar su configuración.</value></data>
   <data name="ProjectSaved" xml:space="preserve"><value>Proyecto guardado.</value></data>
   <data name="ProjectStatus" xml:space="preserve"><value>Estado del proyecto</value></data>
@@ -1011,7 +1014,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>Mantenedor</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Administra los proyectos con una concesión de administración; lee los proyectos concedidos.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Lector</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>Lee los proyectos concedidos; administra un proyecto solo mediante una concesión de administración a uno de sus grupos del proveedor de identidades.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>Lee los proyectos concedidos y nunca administra ninguno: el rol limita cada concesión, también las concesiones de administración a sus grupos del proveedor de identidades.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Cancelación solicitada.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} añadidos · {1} modificados · {2} eliminados · {3} renombrados · {4} sin cambios · {5} omitidos</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Ejecución {0}</value></data>

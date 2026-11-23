@@ -182,12 +182,13 @@ public sealed class ProjectIsolationTests : IClassFixture<ProjectIsolationTests.
     }
 
     /// <summary>
-    /// Manage grants: one to the user (or a role) takes effect only for Maintainers, one to an identity-provider group for every
-    /// member (the documented rule of Administration → Users &amp; Access and docs/SECURITY.md). The project pages and the API
-    /// enforce the same <see cref="AccessScope.CanManage"/>, so what the grant form promises is what a member can do.
+    /// Manage grants take effect only for Maintainers, whether they name the user, a role or an identity-provider group: the role
+    /// is the ceiling of every grant (the documented rule of Administration → Users &amp; Access and docs/SECURITY.md), so a Reader in a
+    /// group with a Manage grant reads the project. The project pages and the API enforce the same <see cref="AccessScope.CanManage"/>,
+    /// so what the grant list shows is what a member can do.
     /// </summary>
     [Fact]
-    public async Task Manage_grants_take_effect_for_maintainers_and_through_groups()
+    public async Task Manage_grants_take_effect_only_for_maintainers_also_through_groups()
     {
         var group = "ops-" + Guid.NewGuid().ToString("N")[..6];
         var readerId = await fixture.CreateUserAsync("reader-" + Guid.NewGuid().ToString("N")[..6], Roles.Reader);
@@ -205,9 +206,21 @@ public sealed class ProjectIsolationTests : IClassFixture<ProjectIsolationTests.
         var reader = await resolver.ResolveAsync(Principal(readerId, group), CancellationToken.None);
         Assert.True(reader.CanRead("alpha"));
         Assert.False(reader.CanManage("alpha"));   // a user grant does not lift the Reader role
-        Assert.True(reader.CanManage("beta"));     // a group grant applies to every member
+        Assert.True(reader.CanRead("beta"));       // a group's Manage grant counts as Read for a Reader...
+        Assert.False(reader.CanManage("beta"));    // ...and never lifts the role either
         var maintainer = await resolver.ResolveAsync(Principal(maintainerId), CancellationToken.None);
         Assert.True(maintainer.CanManage("alpha"));
         Assert.False(maintainer.CanManage("beta"));
+        var maintainerInGroup = await resolver.ResolveAsync(Principal(maintainerId, group), CancellationToken.None);
+        Assert.True(maintainerInGroup.CanManage("beta"));
+    }
+
+    /// <summary>Every combination of role × direct grant × role grant × one or several group grants against the SQLite database.</summary>
+    [Fact]
+    public async Task The_role_caps_every_combination_of_user_role_and_group_grants()
+    {
+        using var scope = fixture.Services.CreateScope();
+        var checkedCombinations = await RoleCeilingMatrix.VerifyAsync(scope.ServiceProvider.GetRequiredService<IIdentityDb>(), TestContext.Current.CancellationToken);
+        Assert.Equal(3 * 3 * 6 * 3, checkedCombinations);
     }
 }

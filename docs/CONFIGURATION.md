@@ -143,7 +143,8 @@ Recommended for very large repositories (tens of thousands of files, 100 000+ ch
 | Scope | `Local` (developer working copy) or `Approved` (central knowledge). Search can be restricted to approved knowledge. |
 | Respect .gitignore | On by default. |
 
-Users who can manage a project (Maintainers with a *Manage* grant, or members of an external group with a *Manage* grant) can rename it, change its schedule, enable/disable folders, edit exclusions, remove folders and start
+Users who can manage a project (administrators, and Maintainers with a *Manage* grant to themselves, to their role or to one of their
+external groups; for Readers every grant counts as *Read*, see [SECURITY.md](SECURITY.md#authorization)) can rename it, change its schedule, enable/disable folders, edit exclusions, remove folders and start
 indexing; adding folders and changing paths, Git modes, remote URLs or extensions requires an administrator (maintainers see
 these fields read-only). Links to other projects require manage permission on the linked project.
 

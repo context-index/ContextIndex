@@ -63,10 +63,21 @@
 ## Authorization
 
 Roles: **Administrator** (everything), **Maintainer** (manage projects granted with *Manage*), **Reader** (read granted projects).
-Grants can target users, roles or external groups, per project or for all projects (`*`). A *Manage* grant to a user or a role takes
-effect only for Maintainers; a *Manage* grant to an external group applies to every member of that group whatever their role, so
-a Reader can manage a project through a group grant (the role hints and the grant form under Administration → Users & Access say
-so). API keys and OAuth tokens never satisfy the interactive, management or administration policies; their project access is the
+Grants can target users, roles or external groups, per project or for all projects (`*`). A user's role is the ceiling of every
+grant that reaches them, whether it names the user, one of their roles or one of their identity-provider groups: Administrators manage
+every project, Maintainers manage the projects they have a *Manage* grant for, and for a Reader a *Manage* grant counts as *Read*.
+Example: the group `ops` has a *Manage* grant on project `shop`; a member whose role is Maintainer manages `shop`, a member whose role
+is Reader reads it and cannot change it. Several grants combine to the highest one (a *Read* grant to one group never narrows a
+*Manage* grant to the user or another group), and the ceiling applies to each of them in the access resolver that the HTTP API, MCP
+and the UI all use. Administration → Users & Access shows the effective level of every grant a role caps, notes on a group's
+*Manage* grant that only members whose role allows it manage, and warns in the grant form; `GET /api/v1/admin/permissions` returns
+the same as `effectiveLevel`, `ceiling` (`None`, `Role` or `MemberRole`) and `ceilingRole`. To let someone manage, make their role
+Maintainer (a grant alone never does): for a local account under Administration → Users & Access; for a company sign-in account the
+role follows the identity-provider groups at every sign-in, so add the person to a group listed in `ContextIndex:Oidc:MaintainerGroups`
+(or list their group there). Administrators always manage every project, and at least one enabled administrator always remains (the
+last one cannot be disabled, demoted or deleted), so no project is ever left without someone who can manage it.
+
+API keys and OAuth tokens never satisfy the interactive, management or administration policies; their project access is the
 owner's user and role grants (group grants from an external sign-in apply to the interactive session only).
 
 The **global search** of the top bar ([design system](design-system.md#global-search)) authorizes every result group like the page it
