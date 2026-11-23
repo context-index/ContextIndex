@@ -4760,4 +4760,7 @@
   <data name="UsageStatsOpen" xml:space="preserve"><value>Statistiques d'utilisation</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Des comptages anonymes qui aident à améliorer ContextIndex : voir exactement ce qui est envoyé, envoyer maintenant ou désactiver.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Statistiques d'utilisation</value></data>
+  <data name="TestFilePenalty" xml:space="preserve"><value>Pénalité des fichiers de test</value></data>
+  <data name="TestFilePenaltyHint" xml:space="preserve"><value>Lorsqu’une recherche nomme un symbole défini dans un fichier source, les résultats dans les fichiers de test (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) reçoivent un score réduit d’autant, afin que la définition apparaisse en premier. Les recherches portant sur les tests ne sont pas concernées. 0 la désactive.</value></data>
+  <data name="Svc_SettingsTestFilePenaltyRange" xml:space="preserve"><value>La pénalité des fichiers de test doit être comprise entre 0 et 50 pour cent.</value></data>
 </root>

@@ -51,7 +51,7 @@
                     <SelectOption Value="WorktreeMixingPolicy.Block">@L["WorktreeMixingBlock"]</SelectOption>
                 </Select>
             </Section>
-            <Section Title="@L["SearchDefaults"]" ErrorCount="@ErrorCountFor("DefaultSearchMode", "SearchDefaultPageSize", "SearchMaxPageSize", "ChunkTargetCharacters", "ChunkMaxCharacters")">
+            <Section Title="@L["SearchDefaults"]" ErrorCount="@ErrorCountFor("DefaultSearchMode", "SearchDefaultPageSize", "SearchMaxPageSize", "SearchTestFilePenaltyPercent", "ChunkTargetCharacters", "ChunkMaxCharacters")">
                 <div class="ci-form-grid" style="--ci-min:160px">
                     <Select TValue="string" @bind-Value="settings.DefaultSearchMode" Id="settings-default-search-mode" Error="@ErrorFor("DefaultSearchMode")" Label="@L["DefaultSearchMode"]">
                         <SelectOption Value="@SearchModes.Hybrid">@L["ModeHybrid"]</SelectOption>
@@ -61,6 +61,8 @@
                     <NumberField TValue="int" @bind-Value="settings.SearchDefaultPageSize" Id="settings-search-default-page-size" Error="@ErrorFor("SearchDefaultPageSize")" Label="@L["DefaultPageSize"]" Min="1" Max="50" />
                     <NumberField TValue="int" @bind-Value="settings.SearchMaxPageSize" Id="settings-search-max-page-size" Error="@ErrorFor("SearchMaxPageSize")" Label="@L["MaxPageSize"]" Min="1" Max="50" />
                 </div>
+                <NumberField TValue="int" @bind-Value="settings.SearchTestFilePenaltyPercent" Id="settings-search-test-file-penalty" Error="@ErrorFor("SearchTestFilePenaltyPercent")"
+                             Label="@L["TestFilePenalty"]" HelperText="@L["TestFilePenaltyHint"]" Suffix="%" Min="0" Max="50" />
                 <h3 class="ci-settings-sub">@L["Chunking"]</h3>
                 <div class="ci-form-grid" style="--ci-min:180px">
                     <NumberField TValue="int" @bind-Value="settings.ChunkTargetCharacters" Id="settings-chunk-target-characters" Error="@ErrorFor("ChunkTargetCharacters")" Label="@L["ChunkTargetCharacters"]" Min="200" Max="8000" Step="100" />
@@ -126,6 +128,7 @@
         new("DefaultSearchMode", L["DefaultSearchMode"], "settings-default-search-mode"),
         new("SearchDefaultPageSize", L["DefaultPageSize"], "settings-search-default-page-size"),
         new("SearchMaxPageSize", L["MaxPageSize"], "settings-search-max-page-size"),
+        new("SearchTestFilePenaltyPercent", L["TestFilePenalty"], "settings-search-test-file-penalty"),
         new("ChunkTargetCharacters", L["ChunkTargetCharacters"], "settings-chunk-target-characters"),
         new("ChunkMaxCharacters", L["ChunkMaxCharacters"], "settings-chunk-max-characters"),
         new("DocumentationExtensions", L["DocumentationExtensions"], "settings-documentation-extensions"),
