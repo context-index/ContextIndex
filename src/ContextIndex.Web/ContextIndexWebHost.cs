@@ -236,7 +236,9 @@ public static class ContextIndexWebHost
         });
         // HTTP API errors are RFC 7807 problem details in every environment (ApiProblems): binding failures throw, so the API
         // exception handler can name the offending field instead of answering an empty 400 (or, in Development, the developer page).
-        builder.Services.AddProblemDetails();
+        // Every problem response gets type, title, status and detail (ApiProblems.Complete), also those of the framework.
+        builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = context =>
+            ApiProblems.Complete(context.ProblemDetails, context.HttpContext.Response.StatusCode));
         builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
         builder.Services.AddHealthChecks().AddDbContextCheck<ContextIndexDbContext>("database");
         if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))

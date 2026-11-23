@@ -51,6 +51,8 @@ public sealed class RateLimitingTests : IClassFixture<RateLimitingTests.Fixture>
             Assert.Equal("application/problem+json", rejected.Content.Headers.ContentType?.MediaType);
             var problem = await rejected.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
             Assert.Equal(429, problem.GetProperty("status").GetInt32());
+            Assert.Equal(ContextIndex.Api.ApiProblems.TooManyRequestsType, problem.GetProperty("type").GetString());
+            Assert.Equal("Too many requests. Wait before retrying.", problem.GetProperty("detail").GetString());
             Assert.True(rejected.Headers.RetryAfter?.Delta > TimeSpan.Zero, "Retry-After is missing.");
         }
     }

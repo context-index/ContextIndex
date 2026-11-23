@@ -63,7 +63,8 @@ public sealed class DomainExceptionFilter : IEndpointFilter
         }
         catch (ValidationException ex)
         {
-            return Results.ValidationProblem(ex.Errors.ToDictionary(e => e.Key, e => e.Value), title: "Validation failed");
+            var errors = ex.Errors.ToDictionary(e => e.Key, e => e.Value);
+            return Results.ValidationProblem(errors, detail: ApiProblems.FirstError(errors), title: "Validation failed");
         }
         catch (AmbiguousEntityException ex)
         {
