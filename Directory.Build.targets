@@ -20,10 +20,10 @@
     <ItemGroup>
       <_ContextIndexTreeSitterUnused Include="@(NativeCopyLocalItems);@(RuntimeTargetsCopyLocalItems)"
           Condition="'%(NuGetPackageId)' == 'TreeSitter.DotNet' and !$(ContextIndexTreeSitterLibraries.Contains(';$([System.String]::Copy('%(Filename)').Replace('libtree-sitter', 'tree-sitter'));'))" />
-      <_ContextIndexTreeSitterUnused Include="@(RuntimeTargetsCopyLocalItems)"
-          Condition="'%(NuGetPackageId)' == 'TreeSitter.DotNet' and !$(ContextIndexTreeSitterRuntimes.Contains(';%(RuntimeIdentifier);'))" />
+      <_ContextIndexTreeSitterOtherPlatform Include="@(RuntimeTargetsCopyLocalItems)"
+          Condition="'%(RuntimeTargetsCopyLocalItems.NuGetPackageId)' == 'TreeSitter.DotNet' and !$(ContextIndexTreeSitterRuntimes.Contains(';%(RuntimeTargetsCopyLocalItems.RuntimeIdentifier);'))" />
       <NativeCopyLocalItems Remove="@(_ContextIndexTreeSitterUnused)" />
-      <RuntimeTargetsCopyLocalItems Remove="@(_ContextIndexTreeSitterUnused)" />
+      <RuntimeTargetsCopyLocalItems Remove="@(_ContextIndexTreeSitterUnused);@(_ContextIndexTreeSitterOtherPlatform)" />
     </ItemGroup>
   </Target>
 </Project>
