@@ -111,4 +111,31 @@ public sealed class CliTests : IDisposable
         Assert.Equal(2, result.ExitCode);
         Assert.Contains(message, result.Error, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Info_json_is_complete_and_consistent_with_the_version_text()
+    {
+        var info = await CliRunner.RunAsync(data, null, "info");
+        var json = await CliRunner.RunAsync(data, null, "info", "--json");
+        Assert.True(info.ExitCode == 0, info.Error);
+        Assert.True(json.ExitCode == 0, json.Error);
+        Assert.Equal(info.Output, json.Output);
+        // The version is written as it is ('+' of development builds, not the escape sequence of the default encoder).
+        Assert.Contains($"\"version\": \"{Core.Versioning.ProductInfo.Current.Version}\"", json.Output, StringComparison.Ordinal);
+
+        var root = System.Text.Json.JsonDocument.Parse(json.Output).RootElement;
+        var version = await CliRunner.RunAsync(data, null, "version");
+        Assert.True(version.ExitCode == 0, version.Error);
+        var lines = version.Output.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        Assert.StartsWith($"ContextIndex {root.GetProperty("version").GetString()} ({root.GetProperty("channel").GetString()}", lines[0], StringComparison.Ordinal);
+        if (root.GetProperty("buildTime").GetString() is { } built) Assert.Contains("built " + built, lines[0], StringComparison.Ordinal);
+        Assert.Equal($"Runtime: {root.GetProperty("runtime").GetString()} ({root.GetProperty("runtimeIdentifier").GetString()})", lines[1]);
+        Assert.Equal($"Plugin API: {root.GetProperty("pluginApi").GetInt32()}", lines[2]);
+        foreach (var property in new[] { "commit", "buildTimeApproximate", "dataDirectory", "database", "databaseSource", "connection", "projects" })
+            Assert.True(root.TryGetProperty(property, out _), property);
+        // Every property is camelCase, also those of the models (they used to be "Id" next to "installed").
+        var model = root.GetProperty("models").EnumerateArray().First();
+        Assert.Equal(["id", "displayName", "installed"], model.EnumerateObject().Select(p => p.Name));
+        Assert.Equal("multilingual-e5-small", model.GetProperty("id").GetString());
+    }
 }
