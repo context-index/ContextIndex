@@ -7,10 +7,15 @@
       "/account/api-keys",
       "/account/consent",
       "/account/denied",
+      "/account/forgot-password",
       "/account/login",
       "/account/notifications",
       "/account/profile",
+      "/account/recover",
+      "/account/recovery-codes",
+      "/account/reset-password",
       "/account/setup",
+      "/account/setup/email",
       "/account/setup/usage-statistics",
       "/account/usage",
       "/admin/ai-models",
@@ -135,6 +140,7 @@
       "reset-password",
       "search",
       "setup-admin",
+      "setup-token",
       "unlock"
     ],
     "error": [
