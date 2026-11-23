@@ -9,7 +9,8 @@
 
 **ContextIndex is a source-available, offline-first knowledge and context engine for software developers and AI coding agents.**
 It indexes documentation (Markdown, text, HTML/SVG diagrams, Mermaid), source code (C#, SQL and Dart/Flutter semantically;
-TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP, Ruby, Swift, C/C++, shell, PowerShell and more structurally) and
+TypeScript, JavaScript, Vue, Svelte, Python, Java, Go, Rust, PHP, Ruby, C/C++, Scala, shell, Haskell and Julia with syntax trees and their
+calls across files; Kotlin, Swift, PowerShell, Lua and more structurally) and
 configuration (YAML, JSON, TOML, INI, Dockerfiles, Makefiles) from any number
 of read-only folders and Git repositories, extracts a knowledge graph (applications, features, services, classes, methods,
 endpoints, tables, columns, keys, indexes, triggers, procedures and their relationships), and serves precise, source-backed
