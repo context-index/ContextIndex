@@ -258,6 +258,35 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
     }
 
     [Fact]
+    public async Task Developer_page_copies_the_codex_cli_configuration_for_both_transports()
+    {
+        await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
+        await GotoAsync("/developers");
+
+        // Local (stdio, the default tab): the config.toml table with the CLI's MCP server and this installation's data directory.
+        await Page.GetByRole(AriaRole.Tabpanel).GetByRole(AriaRole.Radio, new() { Name = "Codex CLI", Exact = true }).ClickAsync();
+        var local = Page.GetByTestId("codex-local-toml");
+        await Expect(local).ToContainTextAsync("[mcp_servers.contextindex.env]");
+        var localToml = await CopyAndReadClipboardAsync(local.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Copy") }),
+            text => text.StartsWith("[mcp_servers.contextindex]", StringComparison.Ordinal), "the local Codex configuration");
+        Assert.Contains("args = [\"mcp\"]", localToml, StringComparison.Ordinal);
+        Assert.Contains("ContextIndex__DataDirectory = ", localToml, StringComparison.Ordinal);
+        await Expect(Page.GetByTestId("codex-local-command")).ToContainTextAsync("codex mcp add contextindex --env ContextIndex__DataDirectory=");
+
+        // Remote (streamable HTTP): this host's endpoint; the API key comes from an environment variable as a bearer token.
+        await Page.GetByRole(AriaRole.Tab, new() { Name = "Remote · HTTP" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Tabpanel).GetByRole(AriaRole.Radio, new() { Name = "Codex CLI", Exact = true }).ClickAsync();
+        var mcpUrl = Server.BaseUrl + "/mcp";
+        var remote = Page.GetByTestId("codex-remote-toml");
+        var remoteToml = await CopyAndReadClipboardAsync(remote.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Copy") }),
+            text => text.Contains(mcpUrl, StringComparison.Ordinal), "the remote Codex configuration");
+        Assert.Equal($"[mcp_servers.contextindex]\nurl = \"{mcpUrl}\"\nbearer_token_env_var = \"CONTEXTINDEX_API_KEY\"\n", remoteToml.Replace("\r\n", "\n"));
+        await Expect(Page.GetByTestId("codex-remote-command"))
+            .ToContainTextAsync($"codex mcp add contextindex --url {mcpUrl} --bearer-token-env-var CONTEXTINDEX_API_KEY");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
     public async Task Developer_page_copy_buttons_and_api_links_work()
     {
         await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
