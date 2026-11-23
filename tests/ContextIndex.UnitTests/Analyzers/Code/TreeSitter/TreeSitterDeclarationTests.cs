@@ -123,6 +123,32 @@ public sealed class TreeSitterDeclarationTests
     }
 
     [Fact]
+    public void JavaScript_commonjs_assignments_of_functions_are_functions()
+    {
+        var analysis = AnalyzeTree("lib/application.js", Lines(
+            "var app = exports = module.exports = {};",                // 1
+            "/** Initialize the server. */",                            // 2
+            "app.init = function init() {",                             // 3
+            "  this.set('x', 1);",                                      // 4
+            "};",                                                       // 5
+            "app.set = function set(setting, val) {",                   // 6
+            "  return this;",                                           // 7
+            "};",                                                       // 8
+            "exports.parse = (text) => JSON.parse(text);",              // 9
+            "module.exports.format = function () {};",                  // 10
+            "module.exports = function main() {};",                     // 11
+            "res.locals.x = function () {};"));                         // 12
+        analysis.HasEntity("function:lib.application.app.init", EntityKinds.Function, 3, 5);
+        Assert.Equal("init", analysis.Entity("function:lib.application.app.init").Name);
+        analysis.HasEntity("function:lib.application.app.set", EntityKinds.Function, 6, 8);
+        analysis.HasEntity("function:lib.application.parse", EntityKinds.Function, 9, 9);
+        analysis.HasEntity("function:lib.application.format", EntityKinds.Function, 10, 10);
+        Assert.DoesNotContain(analysis.Entities, e => e.Name is "main" or "x" or "exports");
+        Assert.Contains(analysis.Chunks!, c => c.HeadingPath == "app.init" && c.StartLine == 2);
+        Assert.Equal(["function:lib.application.app.init -> function:lib.application.app.set"], analysis.Calls());
+    }
+
+    [Fact]
     public void Tsx_and_jsx_files_parse_with_their_grammars()
     {
         var tsx = AnalyzeTree("src/components/OrderList.tsx", Lines(
