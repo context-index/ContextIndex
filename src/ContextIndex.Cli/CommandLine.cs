@@ -54,6 +54,9 @@ public static class CommandLine
 
         Configuration: --data or ContextIndex__DataDirectory; database: ContextIndex__Database__Provider (Sqlite|PostgreSql)
         and ContextIndex__Database__ConnectionString.
+
+        Exit codes: 0 success; 1 see the command (e.g. a project failed to index); 2 the command could not run (an "error:" line
+        says why); 3 a server could not be reached or did not answer in time (database server, model download host).
         """;
 
     public static ParsedCommand Parse(string[] args)
