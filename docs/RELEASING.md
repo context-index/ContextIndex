@@ -22,7 +22,7 @@ flowchart LR
     subgraph test ["Stage test (automatic)"]
         direction TB
         plan["plan: version, commit, branch,<br/>CHANGELOG section"]
-        build["CI on the commit · archives (4 RIDs)<br/>SDK package · SBOMs<br/>multi-arch image: build, check, Trivy"]
+        build["CI on the commit · archives (4 RIDs)<br/>SDK package · CLI tool packages · SBOMs<br/>multi-arch image: build, check, Trivy"]
         plan --> build
     end
     subgraph pre ["Stage prerelease (approval)"]
@@ -33,7 +33,7 @@ flowchart LR
     subgraph test2 ["Stage test (automatic)"]
         direction TB
         verify["plan (CHANGELOG [0.9.0] required)<br/>verify the published beta"]
-        rebuild["the beta's commit rebuilt as 0.9.0:<br/>CI · archives · SDK · SBOMs<br/>image: build, check, Trivy"]
+        rebuild["the beta's commit rebuilt as 0.9.0:<br/>CI · archives · SDK · CLI tool · SBOMs<br/>image: build, check, Trivy"]
         verify --> rebuild
     end
     subgraph rel ["Stage release (approval)"]
@@ -44,7 +44,7 @@ flowchart LR
 
 | Stage | Environment | Starts | Jobs (as shown in the run) | Permissions |
 |---|---|---|---|---|
-| test | `test` (no reviewers) | automatically | *Test · plan*, *Test · CI on the release commit* (the whole `ci.yml`), *Test · archive* win-x64 / linux-x64 / linux-arm64 / osx-arm64, *Test · plugin SDK package*, *Test · SBOMs*, *Test · container image*; a promotion also runs *Test · verify the beta* first | `contents: read` (verification also `packages: read`, `attestations: read`) |
+| test | `test` (no reviewers) | automatically | *Test · plan*, *Test · CI on the release commit* (the whole `ci.yml`), *Test · archive* win-x64 / linux-x64 / linux-arm64 / osx-arm64, *Test · plugin SDK package*, *Test · CLI .NET tool packages*, *Test · SBOMs*, *Test · container image*; a promotion also runs *Test · verify the beta* first | `contents: read` (verification also `packages: read`, `attestations: read`) |
 | prerelease | `prerelease` (required reviewers) | after **Approve** | *Prerelease · tag, image X.Y.Z-PRE, GitHub prerelease* | `contents`, `packages`, `id-token`, `attestations: write` |
 | release | `release` (required reviewers) | after **Approve** in a separate *promote* run | *Release · tag vX.Y.Z on the beta's commit, image X.Y.Z, stable release* | `contents`, `packages`, `id-token`, `attestations: write` |
 
@@ -83,7 +83,7 @@ How a run is started:
 
 3. **Stage test runs on its own** (the longest part is the CI): the plan, the whole CI on that commit (all test suites on Windows, Linux x64
    and arm64, macOS; Docker and Compose; Aspire), the self-contained archives of all four platforms (each must report the version),
-   the plugin SDK package, SPDX SBOMs, the container image (linux/amd64 built, checked for version and non-root user and scanned by
+   the plugin SDK package, the CLI's .NET tool packages (checked, installed from the packages alone and run), SPDX SBOMs, the container image (linux/amd64 built, checked for version and non-root user and scanned by
    Trivy - fixable High/Critical findings fail; linux/amd64 + linux/arm64 built into the build cache). The archives, the package and
    the SBOMs are uploaded as run artifacts; these exact files are published later. Nothing leaves the run.
 4. **Review.** The run's *Summary* shows the release plan (tag, commit, branch, dry run or not) and the exact release notes. The jobs,
@@ -122,10 +122,10 @@ the plan warns when it does not match).
    already points at the same commit) and has no published release; the `## [0.9.0]` section exists; every asset of the beta matches its
    `SHA256SUMS` and has a valid build-provenance attestation of this repository, and so has the image digest recorded in the beta's
    release. Then the **beta's commit is built again with the version `0.9.0`** and tested exactly like a beta: the whole CI on that
-   commit, the archives of all four platforms (each must report `0.9.0`), the SDK package, the SBOMs, and the image (version and
+   commit, the archives of all four platforms (each must report `0.9.0`), the SDK package, the CLI tool packages, the SBOMs, and the image (version and
    non-root checks, Trivy).
 4. **Approve** the deployment to **release** (as above).
-5. **Stage release** creates the tag `v0.9.0` on the **same commit** as the beta, publishes exactly the archives, package and SBOMs
+5. **Stage release** creates the tag `v0.9.0` on the **same commit** as the beta, publishes exactly the archives, packages and SBOMs
    built and tested in this run (with `SHA256SUMS` and build-provenance attestations), pushes the image from this run's build cache as
    `0.9.0`, plus `0.9` when it is the newest `0.9.x` and `latest` when it is the newest stable version, checks, attests and signs it,
    and publishes the stable GitHub release. It becomes the repository's *Latest release* only when it is the newest stable version.
@@ -171,7 +171,8 @@ The workflow file and the release scripts used are those of the selected branch,
 | The CHANGELOG section is not empty and starts with `### Highlights` when it has highlights | `scripts/release/changelog-notes.sh` |
 | A published GitHub release is never changed; a draft of a failed run is replaced | `scripts/release/github-release.sh` |
 | Only a published beta whose assets and image carry this repository's checksums and build provenance is promoted | *Test · verify the beta* |
-| Every built program, package and image reports the release version | `build-artifact.sh`, the SDK and image jobs, the publish jobs |
+| Every built program, package and image reports the release version | `build-artifact.sh`, the SDK, CLI tool and image jobs, the publish jobs |
+| The CLI tool packages are complete: pointer package plus one package per RID, tool settings, runner `dotnet`, that platform's native libraries only | `scripts/release/check-cli-tool-packages.py` |
 | One publication per tag at a time; runs of the same version wait for each other | workflow and job `concurrency` |
 
 `scripts/release/self-test.sh` (run by CI) tests these scripts, the promotion, release-notes and hotfix rules included, against a
@@ -190,6 +191,8 @@ scratch Git repository and a stub of `gh`.
   scripts/release/changelog-notes.sh Unreleased                 # or a version
   scripts/release/build-artifact.sh 1.2.3-local.1 <rid> dist    # any valid version
   scripts/release/checksums.sh dist
+  dotnet pack src/ContextIndex.Cli -c Release -o dist -p:ContextIndexReleaseVersion=1.2.3-local.1   # CLI tool packages
+  python3 scripts/release/check-cli-tool-packages.py dist 1.2.3-local.1
   scripts/release/self-test.sh
   python3 scripts/ci/check-workflows.py
   actionlint                                                    # if installed: lints the workflows (and their scripts with shellcheck)
@@ -237,7 +240,7 @@ The planned versions are in [VERSIONING.md](VERSIONING.md#version-plan).
 
 1. **`v0.9.0-beta.1`** (first public release): `ContextIndexVersionPrefix` is `0.9.0` already. CHANGELOG heading
    `## [0.9.0-beta.1] - YYYY-MM-DD`; *Run workflow* → `prerelease`, `0.9.0-beta.1`. Result: archives `contextindex-0.9.0-beta.1-<rid>.*`,
-   `ContextIndex.Plugins.Sdk.0.9.0-beta.1.nupkg`, image `ghcr.io/<owner>/contextindex:0.9.0-beta.1` (no `0.9`, no `latest`), a GitHub
+   `ContextIndex.Plugins.Sdk.0.9.0-beta.1.nupkg`, `ContextIndex.Cli.0.9.0-beta.1.nupkg` plus `ContextIndex.Cli.<rid>.0.9.0-beta.1.nupkg`, image `ghcr.io/<owner>/contextindex:0.9.0-beta.1` (no `0.9`, no `latest`), a GitHub
    prerelease; every binary, the UI, the API and MCP report `0.9.0-beta.1`.
 2. **More betas / release candidates**: `0.9.0-beta.2`, `0.9.0-rc.1`, each with its own CHANGELOG section; prefix unchanged.
 3. **`v0.9.0`** (stable): a pull request with the `## [0.9.0]` CHANGELOG section, then *Run workflow* → `promote`, the proven beta or
@@ -412,9 +415,17 @@ unpinned or different action, second job, other file) fails. Updating the action
 |---|---|
 | `contextindex-<version>-<rid>.zip` / `.tar.gz` | `web/` (web host), `cli/` (CLI + stdio MCP), `LICENSE`, `THIRD-PARTY-NOTICES.md`, `README.md`, `CHANGELOG.md`, `VERSION` |
 | `ContextIndex.Plugins.Sdk.<version>.nupkg` | plugin SDK package (install from the file or a private feed; not on nuget.org) |
+| `ContextIndex.Cli.<version>.nupkg` + `ContextIndex.Cli.<rid>.<version>.nupkg` | the CLI as a .NET tool (command `contextindex`): a pointer package plus one framework-dependent package per RID (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`) with only that platform's native libraries; `dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>` ([DEPLOYMENT.md](DEPLOYMENT.md#cli-as-a-net-tool)); not on nuget.org |
 | `*.spdx.json` | SPDX 2.3 SBOM of each archive/package |
 | `SHA256SUMS` | SHA-256 of every asset |
 | image `ghcr.io/<owner>/contextindex:<version>` | linux/amd64 + linux/arm64; tag `X.Y.Z-PRE` for prereleases; `X.Y.Z`, and for the newest versions `X.Y` and `latest`, for stable releases; BuildKit SBOM and provenance in the image index; GitHub provenance attestation; cosign signature |
+
+**nuget.org is a later owner decision.** The plugin SDK and the CLI tool packages are release assets only; no workflow pushes them to
+a feed and the pipeline has no NuGet API key. Publishing them on nuget.org would need the owner's decision first, then: reserving the
+`ContextIndex.*` ID prefix, an API key scoped to these package IDs as a secret of the `release` environment only, a push step in the
+publishing jobs (after the GitHub release, `dotnet nuget push` of exactly the tested files, `--skip-duplicate`) and a policy check in
+`scripts/ci/check-workflows.py` for it. The CLI packages (about 32 MB per platform) are well below nuget.org's 250 MB limit, which
+`check-cli-tool-packages.py` also checks. Until then users install with `--source <folder>` (or `--add-source`).
 
 Archives are **self-contained** (no .NET installation needed) and not single-file (plugins and the ONNX Runtime native libraries load
 from disk). The container image is framework-dependent on `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04, pinned digest).
@@ -445,7 +456,7 @@ macOS: the `osx-arm64` binaries are ad-hoc signed by the SDK, not notarized; Gat
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| `ci.yml` | push to `main`/`feature/**`, pull requests, manual, `workflow_call` | build and all test suites on Windows, Linux x64/arm64, macOS arm64; Docker image + Compose (development and production files); workflow policy; vulnerable packages; release-script self-test; SDK pack. Also the test stage's CI gate. |
+| `ci.yml` | push to `main`/`feature/**`, pull requests, manual, `workflow_call` | build and all test suites on Windows, Linux x64/arm64, macOS arm64; Docker image + Compose (development and production files); workflow policy; vulnerable packages; release-script self-test; SDK pack; CLI tool packages (pack, check, install and run). Also the test stage's CI gate. |
 | `codeql.yml` | push/PR to `main`, weekly | CodeQL C# (`build-mode: none`, security-and-quality); results go to Code scanning only when the repository variable `CODE_SCANNING_ENABLED` is `true` (requires code scanning to be enabled; GitHub Code Security for private repositories), otherwise they are kept as the `codeql-csharp-sarif` artifact |
 | `release.yml` (*Release pipeline*) | *Run workflow* (`action`, `version`, `commit`, `dry_run`), push of a prerelease tag `vX.Y.Z-PRE` | the stages above |
 | Dependabot | weekly | NuGet, GitHub Actions, Dockerfile and Compose digests (pull requests only) |

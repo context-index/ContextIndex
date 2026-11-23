@@ -1,7 +1,8 @@
 # Versioning
 
 ContextIndex follows [Semantic Versioning 2.0.0](https://semver.org). One version describes the whole product: every assembly, the
-web UI, the HTTP API, both MCP transports, the CLI, the plugin SDK package and the container image of a build carry the same version.
+web UI, the HTTP API, both MCP transports, the CLI (archive and .NET tool packages), the plugin SDK package and the container image
+of a build carry the same version.
 
 ## Where the version comes from
 
