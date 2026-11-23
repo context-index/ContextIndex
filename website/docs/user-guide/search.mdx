@@ -1,16 +1,221 @@
 ---
-title: "Search"
-description: "Hybrid, keyword and semantic search with citations."
+title: Search
+description: The search page. The three modes, where to search, every filter, the result types, how to read a result and its citation, related entities, the document view, the keyboard and the messages.
 ---
 
-:::info[This page is being written]
+import Screenshot from '@site/src/components/Screenshot';
 
-It is part of the documentation plan and will be completed in a later step.
+**Search** finds passages of code and documentation in all projects you can read, in any language, and cites each one to its file
+and lines. Open <span class="ci-ui">Search</span> in the sidebar (address `/search`), use the search panel of the
+[Overview](./overview#the-search-panel), or choose <span class="ci-ui">See all results for “…”</span> in the [global
+search](./interface#the-global-search).
+
+<Screenshot
+  name="search/page"
+  alt="The search page with a question about Gin: query, mode, scope, filters, result types, the first result, related entities and the legend"
+  marks={[
+    {n: 1, region: 'query'},
+    {n: 2, region: 'mode'},
+    {n: 3, region: 'scope'},
+    {n: 4, region: 'filters'},
+    {n: 5, region: 'tabs'},
+    {n: 6, region: 'result'},
+    {n: 7, region: 'related'},
+    {n: 8, region: 'legend'},
+  ]}
+/>
+
+1. **Query** (<span class="ci-ui">e.g. how is an order cancelled?</span>, up to 1000 characters) and <span class="ci-ui">Search</span>. Ask
+   in words, paste an identifier, or both.
+2. **Mode**: [Hybrid, Keyword or Semantic](#search-modes), with a one-line explanation of the chosen mode.
+3. <span class="ci-ui">Search in</span>: [where to search](#where-to-search).
+4. The active [filters](#filters) as chips, and <span class="ci-ui">Filters</span> to open all of them.
+5. **Result types** (<span class="ci-ui">All</span>, <span class="ci-ui">Documentation</span>, <span class="ci-ui">Code</span>, <span
+   class="ci-ui">Schema</span>) with the time (<span class="ci-ui">… ms</span>) and <span class="ci-ui">… projects searched</span>. Below:
+   <span class="ci-ui">… results for "…"</span> and the mode that was used.
+6. A [result](#reading-a-result).
+7. <span class="ci-ui">Related entities</span>: <span class="ci-ui">Entities defined in or referenced by the results.</span>
+8. <span class="ci-ui">How to read results</span>: the legend of the badges.
+
+Every search is a link: the address holds the query and every choice (`/search?q=…&mode=keyword&project=gin`). Bookmark it, share it,
+or use the browser's back button to return to earlier results. Values that equal the defaults are left out of the address.
+
+## Search modes {#search-modes}
+
+| Mode | Finds | Use it for |
+|---|---|---|
+| <span class="ci-ui">Hybrid</span> (default) | <span class="ci-ui">Exact identifiers + meaning + relationships. Recommended.</span> Keyword and semantic results are merged, and passages about entities named in the query are added. | Almost everything |
+| <span class="ci-ui">Keyword</span> | <span class="ci-ui">Exact words, identifiers and symbols only.</span> | Class names, error codes, configuration keys |
+| <span class="ci-ui">Semantic</span> | <span class="ci-ui">Meaning only, across languages; needs an embedding model.</span> | Questions in another language than the sources, paraphrases |
+
+The default mode and the number of results per page are set by an administrator under [Settings](../administration/settings) (search
+defaults).
+
+:::warning[Keyword-only results]
+
+When semantic search is not available (no embedding model, or the model is still being installed), ContextIndex does not fail: it
+searches by keyword and says so: <span class="ci-ui">Keyword-only results</span> — <span class="ci-ui">Semantic search is unavailable, so
+results come from keyword matching only. Exact identifiers still match; paraphrases and other languages may not.</span>, together with
+<span class="ci-ui">… search was not available; … search was used instead.</span> Administrators get <span class="ci-ui">Open models &
+embeddings</span>. See [Models & Embeddings](./models-and-embeddings).
 
 :::
 
-## What this page will cover
+## Where to search {#where-to-search}
 
-- Search modes and when to use which
-- Filters, result cards and citations
-- Opening documents at the cited line
+| Choice | Searches |
+|---|---|
+| <span class="ci-ui">Current project (…)</span> | The project opened last (see [the project switcher](./interface#the-project-switcher)); disabled while there is none |
+| <span class="ci-ui">Selected projects</span> | The projects ticked in the filters (it opens them) |
+| <span class="ci-ui">All my projects</span> | Every project you can read |
+
+The button <span class="ci-ui">Projects: …</span> shows the choice (<span class="ci-ui">All projects</span> or the names), with <span
+class="ci-ui">+ linked</span> when linked projects are included.
+
+## Filters {#filters}
+
+<Screenshot
+  name="search/filters"
+  alt="The open filters: projects, document kinds, branch, path prefix, results per page, the switches and the buttons"
+  marks={[
+    {n: 1, region: 'projects'},
+    {n: 2, region: 'kinds'},
+    {n: 3, region: 'fields'},
+    {n: 4, region: 'switches'},
+    {n: 5, region: 'actions'},
+  ]}
+/>
+
+1. <span class="ci-ui">Projects</span> (<span class="ci-ui">Empty = all projects you can read</span>), each with its database, and <span
+   class="ci-ui">Include linked projects</span>: also the projects [linked](./projects#linked-projects) to the selected ones.
+2. <span class="ci-ui">Document kinds</span> (<span class="ci-ui">Empty = all kinds</span>): `markdown`, `text`, `html`, `svg`, `mermaid` and
+   every supported language (`csharp`, `sql`, `go`, `python`, `java`, `typescript`, …).
+3. <span class="ci-ui">Branch</span> (for example `main`): only passages indexed from that branch. <span class="ci-ui">Path prefix</span> (for
+   example `docs/orders`): only files below that path of their source folder. <span class="ci-ui">Per page</span>: 10, 20, 30 or 50 (and the
+   administrator's default).
+4. <span class="ci-ui">Approved knowledge only</span>: only folders with the scope *approved*. <span class="ci-ui">Exclude uncommitted
+   changes</span>: no passages from uncommitted files of a working tree. <span class="ci-ui">Merge identical passages</span>: <span
+   class="ci-ui">Passages that occur identically in several projects are shown once, with the other locations.</span>
+5. <span class="ci-ui">Reset filters</span> and <span class="ci-ui">Apply filters</span>.
+
+Active filters stay visible as chips above the results; the ✕ of a chip removes that filter and searches again. Filters that are set in
+the address open the filter panel.
+
+The **result types** above the results are shortcuts for kind filters: <span class="ci-ui">Documentation</span> (Markdown, text, HTML,
+Mermaid, SVG), <span class="ci-ui">Code</span> (every code language except SQL) and <span class="ci-ui">Schema</span> (SQL). The active type
+shows the number of results.
+
+## Reading a result {#reading-a-result}
+
+<Screenshot
+  name="search/result"
+  alt="One search result: number and title, score, the source reference, the excerpt and the buttons"
+  marks={[
+    {n: 1, region: 'title'},
+    {n: 2, region: 'score'},
+    {n: 3, region: 'reference'},
+    {n: 4, region: 'excerpt'},
+    {n: 5, region: 'actions'},
+  ]}
+/>
+
+1. The position (<span class="ci-ui">[1]</span>), the title (a section heading, a symbol or the file) and the badges: how it was found
+   (<span class="ci-ui">Hybrid</span>, <span class="ci-ui">Keyword</span>, <span class="ci-ui">Semantic</span>), the document kind, the
+   database, <span class="ci-ui">uncommitted</span> (<span class="ci-ui">From a working copy with uncommitted changes.</span>) and <span
+   class="ci-ui">approved</span>.
+2. The **score** (higher is better; it compares results of the same search only).
+3. The **source reference**: project, `source folder/path`, lines, commit and branch.
+4. The **excerpt**, with the heading path of a documentation passage above it. <span class="ci-ui">Identical passage also in:</span> lists
+   the other locations when *Merge identical passages* is on.
+5. <span class="ci-ui">Open at line …</span> opens the [document](#the-document-view) at the passage; <span class="ci-ui">Fetch full
+   document</span> opens it from the start; <span class="ci-ui">Copy citation</span> copies the citation; <span class="ci-ui">+… more matches in
+   this document</span> says that more passages of the same file matched.
+
+**The citation** has the form `project/source/path:lines @ commit`, for example `gin/code/tree.go:412-468 @ 73726dc`. It is the same
+form the [AI chat](./ai-chat#citations-and-sources) and the MCP tools use, so a citation can be pasted into a ticket or a chat and found
+again.
+
+The **related entities** beside the results are the classes, functions, tables and other entities defined in or referenced by the
+results, with their kind, project and location and the relations to the results. Each has <span class="ci-ui">Impact Analysis</span>; a
+table or view also <span class="ci-ui">Table view</span>. Without any: <span class="ci-ui">No entities are linked to these results.</span>
+
+Results are paged (<span class="ci-ui">Search result pages</span>); the page is part of the address.
+
+## The document view {#the-document-view}
+
+<Screenshot
+  name="search/document"
+  alt="A document opened from a search result: header, toolbar, facts and the outline"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'toolbar'},
+    {n: 3, region: 'facts'},
+    {n: 4, region: 'outline'},
+  ]}
+/>
+
+A result opens the indexed document (`/documents/<id>`), at the passage when you used *Open at line*.
+
+1. The file name with its source reference (project, `source/path`, commit, <span class="ci-ui">uncommitted</span>) and the buttons <span
+   class="ci-ui">Copy path</span>, <span class="ci-ui">Copy citation</span>, <span class="ci-ui">Hierarchy</span> (the [documentation
+   hierarchy](./knowledge-explorer#documentation-hierarchy)) and <span class="ci-ui">Project</span>.
+2. The toolbar: <span class="ci-ui">Lines …–… of …</span>, the highlighted line (`L412`) and <span class="ci-ui">Load earlier lines</span>
+   when the view starts further down.
+3. <span class="ci-ui">Details</span>: <span class="ci-ui">Project</span>, <span class="ci-ui">Source folder</span>, <span
+   class="ci-ui">Path</span>, <span class="ci-ui">Kind</span>, <span class="ci-ui">Language</span>, <span class="ci-ui">Numbering</span>, <span
+   class="ci-ui">Lines</span> and size, <span class="ci-ui">Branch</span>, <span class="ci-ui">Commit</span>, <span class="ci-ui">Working
+   copy</span> (<span class="ci-ui">Committed</span> or <span class="ci-ui">uncommitted</span>), <span class="ci-ui">Scope</span>, <span
+   class="ci-ui">Modified</span>, <span class="ci-ui">Indexed</span> and the <span class="ci-ui">Analysis status</span>.
+4. The <span class="ci-ui">Outline</span> of a documentation file: its headings with numbering and line; a click jumps there.
+
+The content is shown with line numbers, the passage highlighted. Long files load in parts: <span class="ci-ui">Load more (… lines
+remaining)</span> at the end. When the document is gone: <span class="ci-msg">The document was not found or you do not have access to it.</span> — <span
+class="ci-msg">The document may have been removed by a later indexing run, or you may not have access to its project.</span>
+
+## Keyboard {#keyboard}
+
+| Keys | What they do |
+|---|---|
+| <kbd>/</kbd> | Puts the cursor into the query field (anywhere on the page, outside other fields). The empty page shows this hint: <span class="ci-ui">focuses the search field</span>. |
+| <kbd>Enter</kbd> | Searches. |
+| <kbd>←</kbd> <kbd>→</kbd> | Move between the modes, the scopes and the result types. |
+| <kbd>Ctrl</kbd> + <kbd>K</kbd> | The [global search](./interface#the-global-search) of the top bar. |
+
+<Screenshot
+  name="search/empty"
+  alt="The empty search page: What are you looking for? with the slash hint"
+  marks={[
+    {n: 1, region: 'panel'},
+    {n: 2, region: 'hint'},
+  ]}
+/>
+
+Before the first search the page says <span class="ci-ui">What are you looking for?</span> — <span class="ci-ui">Search documentation and
+code in any language. Use filters to narrow by project, kind, branch or path.</span> (1), with the <kbd>/</kbd> hint (2).
+
+## Messages {#messages}
+
+| Message | Cause | What to do |
+|---|---|---|
+| <span class="ci-msg">No results.</span> · <span class="ci-msg">Try fewer words, another search mode or fewer filters.</span> | Nothing matched. | <span class="ci-ui">Reset filters</span> or <span class="ci-ui">Try hybrid search</span>, both offered right there. |
+| <span class="ci-msg">… of … projects could not be searched – results are incomplete</span> | A project database did not answer (PostgreSQL down, a file locked); the reason is listed per project. | The results of the other projects are shown. Check the project's [knowledge database](./projects#knowledge-database). |
+| <span class="ci-msg">The search could not be completed</span> · <span class="ci-msg">Try again. If the problem persists, check the indexing status and the embedding models.</span> | The search failed as a whole. | <span class="ci-ui">Try again</span>; then [Indexing Jobs](./indexing-jobs) and [Models & Embeddings](./models-and-embeddings). |
+| <span class="ci-msg">Keyword-only results</span> | No embedding model available. | See [above](#search-modes). |
+
+The first semantic search of a large SQLite project loads its vectors into memory and can take some seconds; the page appears at once
+and shows the results when they are ready. Large projects are faster on [PostgreSQL](./projects#change-database).
+
+## Use cases {#use-cases}
+
+- **Where is this implemented?** Hybrid, a question in your words: *how does Gin match a route with path parameters?*
+- **Every use of an identifier.** Keyword, the exact name: `MudDataGrid`, `ERR_TIMEOUT`, `ConnectionStrings:Default`.
+- **Documentation in another language.** Semantic: a German question finds English documentation.
+- **Only the committed state of a branch.** Branch `main` and *Exclude uncommitted changes*.
+- **The schema.** The *Schema* type, then *Table view* on a related table.
+
+## Related pages {#related}
+
+- [Knowledge Explorer](./knowledge-explorer): entities and their relationships
+- [AI chat](./ai-chat): answers written from search results, with citations
+- [Search quality](./search-quality): how well searches perform (administrators)
+- [Models & Embeddings](./models-and-embeddings): what semantic search needs

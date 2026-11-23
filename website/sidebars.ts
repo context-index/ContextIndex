@@ -48,6 +48,7 @@ const sidebars: SidebarsConfig = {
         'user-guide/impact-analysis',
         'user-guide/graph-explorer',
         'user-guide/ai-chat',
+        'user-guide/support',
         'user-guide/release-notes',
         'user-guide/indexing-jobs',
         'user-guide/reports',

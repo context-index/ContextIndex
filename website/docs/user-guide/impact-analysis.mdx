@@ -1,16 +1,120 @@
 ---
-title: "Impact Analysis"
-description: "What is affected when an entity changes."
+title: Impact Analysis
+description: What breaks if a table, class or feature changes. The parameters, the dependency graph with its evidence, the report with confirmed and possible impact, unresolved references, cycles, the Mermaid export, and what the result does and does not prove.
 ---
 
-:::info[This page is being written]
+import Screenshot from '@site/src/components/Screenshot';
 
-It is part of the documentation plan and will be completed in a later step.
+**Impact Analysis** answers one question: *If I change this, what breaks?* Starting from one entity (a table, a class, a feature, an
+endpoint, …) it follows the indexed relationships to everything that depends on it, across all projects you can read, and separates
+**confirmed** impact from **possible** impact.
+
+Open <span class="ci-ui">Impact Analysis</span> in the sidebar (address `/impact`), or use the Impact button of an entity, a table or a
+related entity of a search result.
+
+<Screenshot
+  name="impact/page"
+  alt="Impact analysis of the table owners of Spring PetClinic: the question, the parameters, the graph direction, the dependency graph and its evidence panel"
+  marks={[
+    {n: 1, region: 'question'},
+    {n: 2, region: 'export'},
+    {n: 3, region: 'parameters'},
+    {n: 4, region: 'direction'},
+    {n: 5, region: 'graph'},
+    {n: 6, region: 'evidence'},
+  ]}
+/>
+
+1. The question, with the target: <span class="ci-ui">If I change</span> **owners**<span class="ci-ui">, what breaks?</span> and <span
+   class="ci-ui">Bounded traversal across … projects. Confirmed and possible impact are kept separate.</span>
+2. <span class="ci-ui">Download Mermaid</span> and <span class="ci-ui">Copy Mermaid</span>: the impact diagram as a Mermaid flowchart for
+   Markdown, a wiki or a ticket.
+3. The **parameters**:
+   - <span class="ci-ui">Target entity</span> (<span class="ci-ui">table:dbo.orders or Orders</span>): a key or an exact name. <kbd>/</kbd>
+     puts the cursor here.
+   - <span class="ci-ui">Maximum depth</span>: how many relationships away to follow, 1 up to the administrator's limit (graph limits in
+     [Settings](../administration/settings)); the default comes from the same settings.
+   - <span class="ci-ui">Minimum certainty</span>: <span class="ci-ui">verified</span>, <span class="ci-ui">documented</span> (default) or
+     <span class="ci-ui">inferred</span>. Only relationships at least this certain are followed (see [Certainty](./knowledge-explorer#certainty)).
+   - <span class="ci-ui">Analyze</span>.
+4. <span class="ci-ui">Graph direction</span> of the graph below: <span class="ci-ui">Upstream (used by)</span> (default: what depends on the
+   target), <span class="ci-ui">Downstream (depends on)</span> or <span class="ci-ui">Both directions</span>. It changes only the graph, not
+   the report.
+5. The <span class="ci-ui">Dependency graph</span> (<span class="ci-ui">depth ≤ …</span>), with <span class="ci-ui">Graph</span> and <span
+   class="ci-ui">List</span> views. Zoom with − / + and fit with the frame button; drag or scroll to pan; click a node to select it. Each node
+   shows its kind, name, project and how it relates. The legend below names the line styles (<span class="ci-ui">Verified edge</span>, <span
+   class="ci-ui">Documented only</span>, <span class="ci-ui">Inferred</span>). Below: <span class="ci-ui">… cycles collapsed</span>, <span class="ci-ui">…
+   entities</span> and <span class="ci-ui">truncated</span> when the limit was reached.
+6. The **evidence** of the selected node: its relationships in the view (<span class="ci-ui">No relations of this node are in the current
+   view.</span> when none), each with certainty, resolution and location, and an excerpt of the source with the lines highlighted. The
+   buttons: <span class="ci-ui">Open source</span>, <span class="ci-ui">Open entity</span>, <span class="ci-ui">Search related</span>.
+
+Every analysis is a link (`/impact?key=table:owners&depth=4&certainty=verified&direction=both`); values equal to the defaults are left out.
+
+Before a target is chosen: <span class="ci-ui">Choose a target entity</span> — <span class="ci-ui">Enter the key or exact name of a table, class,
+feature or other entity to see what depends on it.</span>
+
+## The report {#the-report}
+
+<Screenshot
+  name="impact/report"
+  alt="The impact report: completeness, the summary with confirmed and possible counts, and the tables of confirmed and possible impact"
+  marks={[
+    {n: 1, region: 'completeness'},
+    {n: 2, region: 'summary'},
+    {n: 3, region: 'confirmed'},
+    {n: 4, region: 'possible'},
+  ]}
+/>
+
+1. **Completeness**: <span class="ci-ui">Complete within the selected limits.</span>, or <span class="ci-ui">The result may be
+   incomplete</span> / <span class="ci-ui">Complete, with notes</span> with the reasons and which certainties were included (<span
+   class="ci-ui">included: …</span>).
+2. The summary: <span class="ci-ui">… potentially affected entities</span>, <span class="ci-ui">… confirmed</span>, <span class="ci-ui">…
+   possible</span> and the <span class="ci-ui">Affected projects</span>. <span class="ci-ui">Includes … parts</span> lists the members that
+   belong to the target (the columns of a table, for example), which are analyzed with it.
+3. <span class="ci-ui">Confirmed impact</span>: <span class="ci-ui">Every relation on the dependency path is verified in code or schema.</span>
+4. <span class="ci-ui">Possible impact</span>: <span class="ci-ui">At least one relation on the path is only documented or inferred. Check the
+   evidence before relying on it.</span>
+
+Both tables have the columns <span class="ci-ui">Component</span> (with its location, and <span class="ci-ui">uncommitted</span> when the path
+runs through uncommitted files), <span class="ci-ui">Kind</span>, <span class="ci-ui">Project</span>, <span class="ci-ui">Distance</span>
+(`d2`: two relationships away from the target), <span class="ci-ui">Path certainty</span> (the weakest certainty on the path) and <span
+class="ci-ui">Why</span>: a sentence that explains the dependency, and <span class="ci-ui">Dependency path (… relations)</span> to unfold the
+path relation by relation, each with a link to its <span class="ci-ui">Evidence</span>. 20 or 50 rows per page; an empty table says <span
+class="ci-ui">None.</span>
+
+Further down: <span class="ci-ui">Unresolved references</span> — <span class="ci-ui">References that might point to the target but could not be
+resolved. The analysis may be incomplete.</span>, the <span class="ci-ui">Cycles</span>, the <span class="ci-ui">Impact diagram
+(Mermaid)</span> and the disclaimer.
+
+:::warning[What the result proves]
+
+<span class="ci-ui">Derived from indexed, source-backed evidence only. Absence of a result does not prove absence of a dependency.</span>
+
+Code that is not indexed (another repository, dynamic SQL, reflection, configuration read at run time) is invisible. When nothing is found:
+<span class="ci-ui">No dependent entities were found within the selected depth.</span> — <span class="ci-ui">No indexed relation leads to this
+entity with the selected certainty. This does not prove that nothing depends on it.</span> Try a greater depth or *inferred*.
 
 :::
 
-## What this page will cover
+## Messages {#messages}
 
-- Choosing the entity and the depth
-- Reading the result: direct and indirect impact, evidence
-- Use cases: schema changes, API changes, refactorings
+| Message | Cause | What to do |
+|---|---|---|
+| A list <span class="ci-ui">Several entities match this name.</span> | The name matched several entities. | Choose one; the analysis runs with its key. |
+| An entity that was not found, with <span class="ci-ui">Check the spelling or search the knowledge explorer for similar entities.</span> | Unknown key or name, or a project you cannot read. | <span class="ci-ui">Search similar entities</span>. |
+| <span class="ci-msg">… had … failed files in its last index, so results for that project may be incomplete.</span> | The last run of an affected project could not read some files. | Fix the files ([Indexing Jobs](./indexing-jobs)) and index again. |
+
+## Use cases {#use-cases}
+
+- **Before a schema change.** Target `table:orders`, minimum certainty *verified*: the code that reads or writes the table, confirmed by the
+  parser. Then *documented* for the reports and documents that describe it.
+- **Before removing a class.** Target the class key, depth 3, *Upstream*: everything that calls or inherits it, also in linked projects.
+- **For a review or a change request.** *Copy Mermaid* and paste the diagram into the ticket.
+
+## Related pages {#related}
+
+- [Knowledge Explorer](./knowledge-explorer): the entity, its relationships and the *Impact* tab
+- [Architecture & graph explorer](./graph-explorer): the knowledge graph around an entity
+- [MCP tools](../mcp/tools): `analyze_impact` gives coding agents the same analysis
