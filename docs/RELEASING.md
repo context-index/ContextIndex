@@ -373,11 +373,12 @@ runners are fresh virtual machines that are discarded after every job.
 
 - **Fork pull requests never reach publishing.** `release.yml` has no `pull_request` trigger (only *Run workflow* and prerelease tag
   pushes, both need write access); `ci.yml` runs for pull requests with a read-only token and no secrets; no workflow uses
-  `pull_request_target` or `workflow_run`. `scripts/ci/check-workflows.py` (CI) enforces all of this, and that write permissions exist
-  only in `release.yml` jobs that run in the `prerelease` or `release` environment and only when publishing was decided.
+  `pull_request_target` or `workflow_run`, except the contributor agreement check below. `scripts/ci/check-workflows.py` (CI) enforces all
+  of this, and that write permissions exist only in `release.yml` jobs that run in the `prerelease` or `release` environment and only when publishing was decided.
 - **Credentials are scoped per job.** The top-level token is `contents: read`. Only the prerelease and release jobs get `contents`,
   `packages`, `id-token` and `attestations: write`; the GHCR login uses that job's `GITHUB_TOKEN`. Both jobs run in protected
-  environments. There are no stored secrets.
+  environments. The release pipeline uses no stored secrets (the only secret, `PERSONAL_ACCESS_TOKEN`, belongs to
+  the contributor agreement check below).
 - **No secrets in logs.** The token reaches tools only through `docker/login-action` (Docker config) and the `GH_TOKEN` variable, never
   on a command line; scripts do not trace (`set -x`); GitHub masks the token in all output. Inputs reach scripts as environment
   variables, never inside `run:` code (no script injection), and are validated before use.
@@ -386,6 +387,24 @@ runners are fresh virtual machines that are discarded after every job.
   in the same run. The image is pushed by the publishing job from the test stage's build cache with the same commit and build
   arguments, and the pushed image is checked again (version, non-root) before it is attested and signed. A stable release is the
   beta's commit, rebuilt with the stable version and tested again in the promote run.
+
+### Contributor agreement check
+
+`cla.yml` (CLA Assistant Lite) is the one workflow allowed to use `pull_request_target`: it must comment on pull requests from forks
+and set a status, which the read-only `pull_request` token cannot do. `pull_request_target` runs with the base repository's token, so
+the danger is a workflow that fetches the pull request's code and runs it. `scripts/ci/check-workflows.py` therefore allows it only
+while `cla.yml` cannot do that:
+
+- triggers `issue_comment` and `pull_request_target` only, never `workflow_run`;
+- one job on `ubuntu-latest` with exactly one step: `contributor-assistant/github-action`, pinned to a commit SHA;
+- no `actions/checkout`, no `run:` steps, no reference to the pull request's head (`github.event.pull_request.head`, `head_ref`,
+  `merge_commit_sha`);
+- no `contents: write` (the signatures go to the private repository `context-index/contextindex-cla-signatures` with the
+  `PERSONAL_ACCESS_TOKEN` secret, a fine-grained token limited to that repository).
+
+Any other workflow using `pull_request_target` fails the check. `scripts/ci/test-check-workflows.py` (CI) proves that the real
+`cla.yml` passes and that each forbidden change (checkout, run step, head reference, write permission, other trigger, other runner,
+unpinned or different action, second job, other file) fails. Updating the action means a new pinned SHA with its version comment.
 
 ## Artifacts and verification
 
