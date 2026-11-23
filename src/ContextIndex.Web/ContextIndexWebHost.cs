@@ -372,7 +372,10 @@ public static class ContextIndexWebHost
         });
         app.UseRequestLocalization(o =>
         {
-            // docs/LOCALIZATION.md: the culture cookie (/culture/set) selects one of the UI languages; English is the default.
+            // docs/LOCALIZATION.md: the culture cookie (/culture/set) selects one of the UI languages; English is the default. Only
+            // the cookie: the framework's default providers also took ?culture= / ?ui-culture= and Accept-Language, so a browser's
+            // language changed the UI (and the API's English service texts in it) without the user ever choosing one.
+            o.RequestCultureProviders = [new CookieRequestCultureProvider()];
             o.DefaultRequestCulture = new RequestCulture(UiLanguages.DefaultCode);
             o.SupportedCultures = UiLanguages.FormattingCultures();
             o.SupportedUICultures = UiLanguages.UiCultures();

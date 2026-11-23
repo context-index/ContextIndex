@@ -422,15 +422,18 @@ public sealed class MonitoringApiTests(MonitoringApiTests.Fixture fixture) : ICl
         Assert.DoesNotContain("<link", raw, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("<style>", raw, StringComparison.Ordinal);
 
-        // In the administrator's UI language: Arabic is right to left, in HTML and in the PDF (shaped Arabic text).
-        var arabicHtml = await admin.GetStringAsync("/api/v1/admin/monitoring/diagnostics-package?format=html&culture=ar&ui-culture=ar", ct);
+        // In the administrator's UI language (the culture cookie): Arabic is right to left, in HTML and in the PDF (shaped Arabic text).
+        await admin.GetAsync("/culture/set?culture=ar&returnUrl=/", ct);
+        var arabicHtml = await admin.GetStringAsync("/api/v1/admin/monitoring/diagnostics-package?format=html", ct);
         Assert.Contains("dir=\"rtl\"", arabicHtml, StringComparison.Ordinal);
         Assert.Contains("lang=\"ar\"", arabicHtml, StringComparison.Ordinal);
         Assert.Contains(System.Net.WebUtility.HtmlEncode("تقرير تشخيص ContextIndex"), arabicHtml, StringComparison.Ordinal);
-        var arabicPdf = await admin.GetByteArrayAsync("/api/v1/admin/monitoring/diagnostics-package?format=pdf&culture=ar&ui-culture=ar", ct);
+        var arabicPdf = await admin.GetByteArrayAsync("/api/v1/admin/monitoring/diagnostics-package?format=pdf", ct);
         Assert.Equal("%PDF", Encoding.ASCII.GetString(arabicPdf, 0, 4));
-        var germanHtml = await admin.GetStringAsync("/api/v1/admin/monitoring/diagnostics-package?format=html&culture=de&ui-culture=de", ct);
+        await admin.GetAsync("/culture/set?culture=de&returnUrl=/", ct);
+        var germanHtml = await admin.GetStringAsync("/api/v1/admin/monitoring/diagnostics-package?format=html", ct);
         Assert.Contains("Datenbank und Speicher", germanHtml, StringComparison.Ordinal);
+        await admin.GetAsync("/culture/set?culture=en&returnUrl=/", ct);
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.GetAsync("/api/v1/admin/monitoring/diagnostics-package?format=docx", ct)).StatusCode);
     }
 

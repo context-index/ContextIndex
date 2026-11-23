@@ -30,7 +30,8 @@ the UI shows the same service messages translated (see [API](API.md)).
   request localization middleware, the culture endpoint and the language picker all use this list.
 - **Choosing a language.** The language picker in the top bar (and on the sign-in, setup and consent pages) links to
   `/culture/set?culture=<code>&returnUrl=…`, which stores the standard ASP.NET Core culture cookie (`.AspNetCore.Culture`,
-  one year) and returns to the page. Unknown codes are ignored. Without the cookie the UI is English.
+  one year) and returns to the page. Unknown codes are ignored. Without the cookie the UI is English: the cookie is the only
+  source of the request culture (neither the browser's `Accept-Language` nor `?culture=` / `?ui-culture=` change it).
 - **Picker.** A `<details>` disclosure: the button shows the current flag and short code (`EN`, `AR` …) and is named
   "Language: English" for screen readers; the list shows flag and native name of every language as links. It works
   without script; `wwwroot/js/ci.js` adds arrow keys, Home/End, Escape and closing on outside clicks. Flags are
