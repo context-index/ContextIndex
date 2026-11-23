@@ -69,6 +69,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 | `--cache <dir>` | Model cache (embedding model and the chat models, kept between runs). Default `<work>/cache`. |
 | `--site <dir>` | The documentation site. Default `website`: images to `static/img/docs/<name>.<lang>.<theme>.png`, sizes and numbered marks to `src/data/screenshots.json`. |
 | `--docs-steps setup,models` | Only some parts: `setup` (first-run setup) or `models` (the working installation and Local AI models). Other screenshots are kept. |
+| `--docs-steps admin` | The rest of the user guide and the administration pages (`Docs/DocsPartC*.cs`), on a fresh copy (`<work>/data-admin`) of the working installation of `models`, which must have run once in the same work folder. With `--postgres-admin`, temporary roles `docsc_*` give the Database connections page a saved connection; they are dropped afterwards. Combine with `--only <prefixes>` to re-render only these images. |
 | `--compose-only` | Do not start the app: render the images again from the captures of the last run (`<work>/docs-captures`), for template work. `--only setup/,ai-models/card` limits it to names starting with these. |
 | `--postgres-admin <connection string>` | A PostgreSQL superuser connection (pgvector installed). Without it, the PostgreSQL failure screenshots are skipped. |
 | `--chat-models id,id` | Catalog ids of the chat models. Default `granite-3.3-2b-instruct-q4km` (1.5 GB, the default model) and `qwen2.5-0.5b-instruct-q4km` (0.5 GB, pinned to an integrated GPU when there is one). |
@@ -87,6 +88,13 @@ What it does, in three isolated hosts with fresh SQLite data directories (`Docs/
    once, loads them on this machine's GPUs and asks three real questions at once. Captures: the model card while loading, while
    answering with a waiting question, idle with the energy-saving countdown, the second (pinned) model, the summary tiles, the GPU panel,
    the page with its status section, the per-model settings dialog and the model events page.
+4. **The rest of the user guide and the administration** (`--docs-steps admin`, `Docs/DocsPartC.cs` and one file per area): a copy of
+   the working installation, with state created through the real services: REST searches and MCP calls with API keys, index runs, users
+   with role-like names and project grants, notification channels pointing at `example.org` hosts that do not resolve (nothing is
+   sent), OAuth clients, a publisher key, audit entries from real sign-ins. Then every page of indexing, monitoring, reports, the account
+   pages, models and embeddings, the developer pages and the administration, and a short-lived Central-mode host with single sign-on
+   configured for the login page. The data directory and the clones lie in the work folder: every capture of this step shows them as
+   `D:\ContextIndex\data` and `D:\src`, the instance name is `contextindex-docs` and the machine name is refused like the user name.
 
 Every screenshot is taken in English and Arabic, light and dark, in a 1200 × 900 window at device scale factor 2. The raw captures
 and what the composition needs (region boxes, numbered marks, the boxes of every text run and control) go to `<work>/docs-captures`

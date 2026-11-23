@@ -1,0 +1,244 @@
+---
+title: My notifications
+description: Choose which events reach you on which channel (in-app, e-mail, Telegram, a personal webhook), connect Telegram, send test messages, set quiet hours and the language of messages.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**My notifications** is where every user decides which events reach them and where: in the notification bell of the web interface, by
+e-mail, in Telegram or through a personal webhook. Administrators set up the channels and the defaults on
+[Notifications](../administration/notifications); here each user adjusts them for themselves.
+
+Open it in the sidebar under **Monitoring → My notifications** (address `/account/notifications`). Every signed-in user sees it.
+Administrators also get the button <span class="ci-ui" data-key="NavNotifications">Notifications</span> in the header, which opens the administration page.
+
+The page says <span class="ci-ui" data-key="NtfMySubtitle">Choose which events reach you and where. You only see event types you are allowed to
+receive.</span>
+
+## The page {#the-page}
+
+<Screenshot
+  name="my-notifications/page"
+  alt="My notifications: where you receive notifications, the subscriptions matrix and quiet hours"
+  marks={[
+    {n: 1, region: 'targets'},
+    {n: 2, region: 'subscriptions'},
+    {n: 3, region: 'quiet'},
+  ]}
+/>
+
+1. [Where you receive notifications](#where-you-receive-notifications): your targets per channel, with test buttons.
+2. [Subscriptions](#subscriptions): which event types you receive on which channel.
+3. [Quiet hours](#quiet-hours), your time zone and the language of messages.
+
+## Where you receive notifications {#where-you-receive-notifications}
+
+<Screenshot
+  name="my-notifications/targets"
+  alt="The targets: e-mail, Telegram and in-app, each with its state and the Send test button"
+  marks={[
+    {n: 1, region: 'email'},
+    {n: 2, region: 'telegram'},
+    {n: 3, region: 'inapp'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfTargetsHint">Test messages go to your own targets only.</span>
+
+1. <span class="ci-ui" data-key="Email">E-mail</span>: the address of your profile (<span class="ci-ui" data-key="NtfEmailFromProfile">The address of your profile.</span>) and
+   <span class="ci-ui" data-key="NtfSendTest">Send test</span>. If an administrator has not set up e-mail: <span class="ci-ui" data-key="NtfChannelOff">Not set up by an
+   administrator</span>. Without an address in your profile: <span class="ci-ui" data-key="NtfNoEmail">Your profile has no e-mail address. Ask an
+   administrator to add one.</span>
+2. <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span>: see [Connect Telegram](#connect-telegram). <span class="ci-ui" data-key="NtfLockChannel">Not available to you</span>
+   when an administrator reserves the channel for administrators; <span class="ci-ui" data-key="NtfChannelOff">Not set up by an administrator</span> when no
+   bot is configured.
+3. <span class="ci-ui" data-key="NtfChannel_inapp">In-app</span>: <span class="ci-ui" data-key="NtfInAppHint">Personal messages appear in the notification bell; alerts you can see there
+   are not repeated.</span> Always available.
+
+A fourth card, <span class="ci-ui" data-key="NtfPersonalWebhook">Personal webhook</span>, appears when an administrator allows personal webhooks (see
+[below](#personal-webhook)).
+
+After <span class="ci-ui" data-key="NtfSendTest">Send test</span>: <span class="ci-msg" data-key="NtfTestSent">The test message was sent.</span> or <span class="ci-msg">The test
+message could not be sent: …</span> with the reason.
+
+### Connect Telegram {#connect-telegram}
+
+1. <span class="ci-ui" data-key="NtfTelegramConnect">Connect Telegram</span> (<span class="ci-ui" data-key="NtfTelegramConnectHint">Connect your Telegram chat with a one-time code.</span>) creates a
+   code. It is valid for 15 minutes (<span class="ci-ui">The code is valid until ….</span>).
+2. <span class="ci-ui" data-key="NtfTelegramStep1">Open the bot</span> (the link names the bot), then <span class="ci-ui" data-key="NtfTelegramStep2">Send it this message:</span>
+   `/start <code>`. <span class="ci-ui" data-key="NtfOpenTelegram">Open Telegram</span> opens the bot with the message prepared.
+3. <span class="ci-ui" data-key="NtfTelegramStep3">Come back and select Check.</span> — <span class="ci-ui" data-key="NtfTelegramCheck">Check</span> looks for the code among the bot's recent
+   messages. Then <span class="ci-ui" data-key="NtfTelegramConnectedToast">Telegram is connected.</span> and the card shows <span class="ci-ui" data-key="NtfTelegramConnected">Connected</span> with the chat
+   id, <span class="ci-ui" data-key="NtfSendTest">Send test</span> and <span class="ci-ui" data-key="NtfDisconnect">Disconnect</span> (<span class="ci-ui" data-key="NtfTelegramDisconnected">Telegram was
+   disconnected.</span>).
+
+| Message | Solution |
+|---|---|
+| <span class="ci-msg" data-key="Svc_NtfTelegramCodeNotFound">The code was not found among the bot's recent messages yet. Send it to the bot and check again.</span> | Send exactly `/start <code>` to the bot named on the card, then Check. After 15 minutes create a new code. |
+| <span class="ci-msg" data-key="Svc_NtfTelegramNotConnected">Telegram is not connected yet.</span> | A test before the connection: connect first. |
+
+### Personal webhook {#personal-webhook}
+
+With personal webhooks allowed, the card <span class="ci-ui" data-key="NtfPersonalWebhook">Personal webhook</span> lets you send your notifications to a service of
+your own (a chat channel, an automation):
+
+| Field | Meaning |
+|---|---|
+| <span class="ci-ui" data-key="DiagRptName">Name</span> | Up to 100 characters. |
+| <span class="ci-ui" data-key="NtfWebhookUrl">Webhook URL</span> | An absolute `https` address. Once saved it is shown shortened; leave the field empty to keep it (<span class="ci-ui">Stored (…) – leave empty to keep it</span>). |
+| <span class="ci-ui" data-key="NtfWebhookFormat">Format</span> | <span class="ci-ui" data-key="NtfFormat_generic">Generic JSON</span>, <span class="ci-ui" data-key="NtfFormat_teams">Microsoft Teams (Workflows)</span>, <span class="ci-ui" data-key="NtfFormat_slack">Slack-compatible</span> or <span class="ci-ui" data-key="NtfFormat_discord">Discord</span>. |
+| <span class="ci-ui" data-key="NtfSigningKey">Signing key (HMAC-SHA256)</span> | Optional. <span class="ci-ui" data-key="NtfSigningKeyHint">Adds X-ContextIndex-Signature: sha256=… over "timestamp.body" and X-ContextIndex-Timestamp.</span> A stored key is not shown again (<span class="ci-ui" data-key="NtfSecretStored">Stored – leave empty to keep it</span>). |
+
+<span class="ci-ui" data-key="PluginCredentialSave">Save</span> confirms <span class="ci-ui" data-key="NtfWebhookSaved">The webhook was saved.</span> A saved webhook has
+<span class="ci-ui" data-key="NtfSendTest">Send test</span>, <span class="ci-ui" data-key="Edit">Edit</span> and <span class="ci-ui" data-key="Delete">Delete</span>, which asks
+<span class="ci-ui">Remove webhook …?</span> — <span class="ci-ui" data-key="NtfDeleteWebhookText">Messages are no longer sent to it. Entries of the delivery log are
+kept.</span> While you edit a saved webhook, <span class="ci-ui" data-key="Cancel">Cancel</span> leaves the editing without saving.
+
+| Message | Cause and solution |
+|---|---|
+| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Enter an absolute https URL without user name or password.</span> | Enter the full address, for example `https://hooks.example.com/…`. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Plain http webhook URLs are not allowed; use https or ask an administrator to allow http.</span> | Use `https`. |
+| <span class="ci-msg">The host … could not be resolved.</span> | Check the host name. |
+| <span class="ci-msg">The host … resolves to an internal address, and internal webhook targets are not allowed.</span> | Internal targets are blocked unless an administrator allows them. |
+| <span class="ci-msg" data-key="Svc_NtfPersonalWebhooksDisabled">Personal webhooks are not allowed by an administrator.</span> | Ask an administrator. |
+| <span class="ci-msg" data-key="Svc_NtfSecretTooLong">Secrets are limited to 512 characters.</span> | Use a shorter signing key. |
+
+## Subscriptions {#subscriptions}
+
+<Screenshot
+  name="my-notifications/matrix"
+  alt="The subscriptions matrix: Reset to defaults, one column per channel, the groups and one row per event type"
+  marks={[
+    {n: 1, region: 'reset'},
+    {n: 2, region: 'channels'},
+    {n: 3, region: 'group'},
+    {n: 4, region: 'row'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfSubscriptionsHint">Turn event types on or off per channel. Defaults come from your administrator.</span>
+
+1. <span class="ci-ui" data-key="NtfResetDefaults">Reset to defaults</span> asks <span class="ci-ui" data-key="NtfResetConfirm">All your choices are removed and the administrator's defaults
+   apply again.</span>
+2. One column per channel: <span class="ci-ui" data-key="NtfChannel_inapp">In-app</span>, <span class="ci-ui" data-key="Email">E-mail</span>, <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span>,
+   <span class="ci-ui" data-key="NtfChannel_webhook">Webhook</span>. Under the name: <span class="ci-ui">from …</span> when the channel only sends from a severity
+   on (for example *from Warning*), <span class="ci-ui" data-key="NtfNoTarget">no target yet</span> when you have no target there, or <span class="ci-ui" data-key="NtfChannelOff">Not
+   set up by an administrator</span>.
+3. The groups: <span class="ci-ui" data-key="AuditChannelSystem">System</span>, <span class="ci-ui" data-key="DiagRptResources">Resources</span>, <span class="ci-ui" data-key="NtfGroup_usage">Usage</span>,
+   <span class="ci-ui" data-key="NtfGroup_ai">AI models</span>, <span class="ci-ui" data-key="NavUpdates">Updates</span> and <span class="ci-ui" data-key="NtfGroup_security">Security</span>.
+4. One row per event type with a checkbox per channel.
+
+A cell can be locked:
+
+| Cell | Meaning |
+|---|---|
+| <span class="ci-ui" data-key="NtfLockMandatory">Required</span> (checkbox disabled) | An administrator made the type mandatory on this channel. |
+| `–` (<span class="ci-ui" data-key="NtfLockChannel">Not available to you</span>) | The channel is reserved for administrators. |
+| Checkbox disabled, <span class="ci-ui" data-key="NtfLockPluginUnavailable">Not available now</span> | The type comes from a plugin that is not usable now (see below). Your choice is kept. |
+
+<span class="ci-ui" data-key="PluginCredentialSave">Save</span> saves the changes (<span class="ci-ui">… unsaved changes</span> counts them until then) and confirms
+<span class="ci-ui" data-key="NtfSaved">The notification settings were saved.</span>
+
+### Event types {#event-types}
+
+Users see only the types open to them. By default most types are for administrators only; an administrator can open a type to all
+users. Indexing types are open to every user who may read the project.
+
+| Group | Event types | Default channels |
+|---|---|---|
+| <span class="ci-ui" data-key="AuditChannelSystem">System</span> | <span class="ci-ui" data-key="NtfType_system_started">Service started</span>, <span class="ci-ui" data-key="NtfType_system_stopping">Service stopping</span> | In-app |
+| | <span class="ci-ui" data-key="NtfType_system_crash_recovered">Recovered after an unexpected stop</span>, <span class="ci-ui" data-key="NotifyDatabaseUnreachable">Database unreachable</span>, <span class="ci-ui" data-key="NtfType_storage_change_failed">Project database change failed</span>, <span class="ci-ui" data-key="NotifyConnectorCheckFailed">PostgreSQL connection check failed</span> | In-app, e-mail |
+| | <span class="ci-ui" data-key="NtfType_storage_large_sqlite">Large SQLite project</span> | In-app |
+| | <span class="ci-ui" data-key="NtfType_indexing_failed">Indexing failed</span> (all users of the project) | In-app, e-mail |
+| | <span class="ci-ui" data-key="NtfType_indexing_file_errors">Files failed to index</span>, <span class="ci-ui" data-key="NtfType_index_stale">Stale index</span> (all users of the project) | In-app |
+| <span class="ci-ui" data-key="DiagRptResources">Resources</span> | <span class="ci-ui" data-key="HighCpuTitle">High CPU use</span>, <span class="ci-ui" data-key="HighMemoryTitle">High memory use</span>, <span class="ci-ui" data-key="NotifyDiskBusy">Disk busy</span>, <span class="ci-ui" data-key="NotifyNetworkErrors">Network errors</span>, <span class="ci-ui" data-key="NotifyGpuMemoryHigh">GPU memory almost full</span>, <span class="ci-ui" data-key="NotifyTemperatureHigh">High temperature</span> | In-app |
+| | <span class="ci-ui" data-key="LowDiskTitle">Low disk space</span> | In-app, e-mail |
+| <span class="ci-ui" data-key="NtfGroup_usage">Usage</span> | <span class="ci-ui" data-key="NotifyApiErrorSpike">HTTP API error spike</span>, <span class="ci-ui" data-key="NotifyMcpAuthFailures">Rejected MCP requests</span>, <span class="ci-ui" data-key="NtfType_usage_rate_limited">Rate limits reached</span> | In-app |
+| <span class="ci-ui" data-key="NtfGroup_ai">AI models</span> | <span class="ci-ui" data-key="NotifyEmbeddingUnavailable">Embedding model unavailable</span>, <span class="ci-ui" data-key="NtfType_ai_model_load_failed">AI model failed to load</span>, <span class="ci-ui" data-key="NtfType_ai_model_download_finished">Model download finished</span>, <span class="ci-ui" data-key="NtfType_ai_model_download_failed">Model download failed</span> | In-app |
+| | <span class="ci-ui" data-key="NtfType_ai_model_out_of_memory">AI model out of memory</span> | In-app, e-mail |
+| | <span class="ci-ui" data-key="NtfType_ai_model_loaded">AI model loaded</span>, <span class="ci-ui" data-key="NtfType_ai_model_unloaded">AI model unloaded</span>, <span class="ci-ui" data-key="NtfType_ai_model_energy_save_unload">AI model unloaded to save energy</span> | none (subscribe to receive them) |
+| <span class="ci-ui" data-key="NavUpdates">Updates</span> | <span class="ci-ui" data-key="NtfType_update_available">New version available</span> | In-app, e-mail |
+| <span class="ci-ui" data-key="NtfGroup_security">Security</span> | <span class="ci-ui" data-key="NtfType_security_lockout">Sign-in lockout</span> | In-app, e-mail |
+| | <span class="ci-ui" data-key="NtfType_security_api_key_created">New API key created</span>, <span class="ci-ui" data-key="NtfType_security_admin_change">Administrative change</span> | In-app |
+
+The administrator can change the defaults and the audience of every type; your page always shows the current state.
+
+#### Notification types of plugins {#plugin-types}
+
+Plugins can add their own types, for example a weekly summary of the token savings. They are listed in the group the plugin chooses
+(usually <span class="ci-ui" data-key="NtfGroup_plugins">Plugins</span>) with the plugin's name and description and the line
+<span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">From the plugin</span>, and you subscribe to them like to any
+other type.
+
+<Screenshot
+  name="plugin-ui/notification-type"
+  alt="A plugin's notification type in My notifications: its name, the plugin it comes from, its description and a checkbox per channel"
+/>
+
+While the plugin is not usable (its licence expired or was removed, an administrator switched it off or removed it), its
+types stay in the list with the reason, for example *Not available: the licence of … does not allow it now. …* Nothing of them is sent, and the checkboxes cannot be changed. Your choices are kept and
+apply again as soon as the plugin is usable again.
+
+## Quiet hours {#quiet-hours}
+
+<Screenshot
+  name="my-notifications/quiet-hours"
+  alt="Quiet hours: the switch, From, Until, the time zone and the language of messages"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'from'},
+    {n: 3, region: 'until'},
+    {n: 4, region: 'zone'},
+    {n: 5, region: 'language'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfQuietHoursHint">During quiet hours e-mail, Telegram and webhook messages wait until the end; critical events are sent at
+once.</span> In-app messages are never delayed. A delayed message is sent at the end of the quiet period.
+
+1. <span class="ci-ui" data-key="NtfQuietHoursEnabled">Use quiet hours</span>: on or off.
+2. <span class="ci-ui" data-key="NtfQuietFrom">From</span>: the start (default 22:00).
+3. <span class="ci-ui" data-key="NtfQuietUntil">Until</span>: the end (default 07:00). A range may cross midnight; the same time as start and end means no quiet hours.
+4. <span class="ci-ui" data-key="NtfTimeZone">Time zone</span>: the zone of the two times. Below the field: <span class="ci-ui">Quiet hours are evaluated in …</span>,
+   or, while no zone is saved (or the saved one is unknown to the server), <span class="ci-ui">No time zone saved yet: quiet hours are
+   evaluated in the server's time zone, …</span>
+5. <span class="ci-ui" data-key="NtfMessageLanguage">Language of messages</span>: the language of e-mail, Telegram and webhook texts, one of the nine languages of
+   the interface. <span class="ci-ui" data-key="NtfMessageLanguageHint">The language picker in the top bar also sets it.</span>
+
+When a value is not valid, the save bar shows <span class="ci-ui" data-key="ValidationProblemsOne">1 problem needs your attention</span> or <span class="ci-ui" data-key="ValidationProblemsMany">… problems need your attention</span>; a click moves to the field.
+
+<span class="ci-ui" data-key="PluginCredentialSave">Save</span> (of this section) confirms <span class="ci-ui" data-key="NtfSaved">The notification settings were saved.</span>
+
+| Message | Solution |
+|---|---|
+| <span class="ci-msg" data-key="Svc_NtfQuietHoursInvalid">Quiet hours need a start and an end between 00:00 and 23:59.</span> | Enter both times. |
+| <span class="ci-msg">Unknown time zone '…'.</span> | Choose a zone from the list. |
+| <span class="ci-msg">Unknown language '…'.</span> | Choose a language from the list. |
+
+## Other messages {#other-messages}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-ui" data-key="NtfLoadFailed">The notification settings could not be loaded.</span> | The database could not be read. | Retry; check the server log. |
+| <span class="ci-msg">The … channel is not set up by an administrator.</span> | A test or subscription on a channel without configuration. | Ask an administrator to set it up. |
+| <span class="ci-msg">The channel '…' is not available to you.</span> | The channel is reserved for administrators. | Use another channel. |
+| <span class="ci-msg">You cannot receive notifications of type '…'.</span> | The type is for administrators only. | Ask an administrator to open it. |
+| <span class="ci-msg">Notifications of type '…' are required by an administrator on this channel.</span> | You tried to turn off a mandatory cell. | Nothing to do; it stays on. |
+| <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">Your profile has no e-mail address; ask an administrator to add one.</span> | Test e-mail without an address. | Ask an administrator. |
+| <span class="ci-msg" data-key="Svc_NtfSignInRequired">Sign in with your user account to manage your notifications.</span> | A request without a user (for example with a key that belongs to no user). | Sign in. |
+
+## Use cases {#use-cases}
+
+- **Only what concerns my projects.** Keep *Indexing failed* on e-mail and turn the other types off.
+- **On call.** Connect Telegram and subscribe to *Database unreachable* and *Low disk space* there; quiet hours still let critical
+  events through.
+- **A team channel.** A personal webhook in the *Microsoft Teams (Workflows)* or *Slack-compatible* format posts into the channel.
+
+## Related pages {#related-pages}
+
+- [Notifications](../administration/notifications): channels, defaults, audiences and the delivery log (administrators).
+- [Monitoring settings](../administration/monitoring): the thresholds behind the resource alerts.

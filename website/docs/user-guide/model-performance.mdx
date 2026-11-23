@@ -1,0 +1,98 @@
+---
+title: Model performance
+description: Coverage, pending chunks, embedding throughput, query latency, availability and memory of every embedding profile, and the vectors of models no longer in use.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Model performance** shows how the embedding models do their work: how much of each profile's projects is embedded, how fast
+indexing runs embedded, how fast semantic searches answered, whether each model is available, and how much memory and disk they take.
+The page only reads; models and profiles are changed on [Models & Embeddings](./models-and-embeddings).
+
+Open it in the sidebar under **AI → Model performance** (address `/monitoring/models`). Only administrators see it. The page
+says <span class="ci-ui">Embedding profiles: coverage, reindex requirements, indexing throughput, query latency and memory
+(read-only).</span>
+
+:::note[Chat models]
+
+This page is about the embedding models of search. The language models of the [AI chat](./ai-chat) have their live figures on
+[Local AI models](./local-ai-models) and their history of loads and unloads on [Model events](./local-ai-models#model-events); their
+token usage is in [AI chat analytics](./chat-analytics).
+
+:::
+
+## The page {#the-page}
+
+<Screenshot
+  name="model-performance/page"
+  alt="Model performance after Check availability: the buttons, the four tiles, the table of the embedding profiles and the vectors of unused models"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'tiles'},
+    {n: 3, region: 'profiles'},
+    {n: 4, region: 'inactive'},
+  ]}
+/>
+
+1. The buttons:
+   - <span class="ci-ui">Check availability</span> asks every enabled profile's provider whether it works (the ONNX model can be
+     loaded, the server answers) and fills the column *Availability*;
+   - <span class="ci-ui">Refresh</span> reads the figures again without the check;
+   - <span class="ci-ui">Manage embedding models</span> opens [Models & Embeddings](./models-and-embeddings).
+2. The [tiles](#tiles).
+3. The table of the [embedding profiles](#the-profiles).
+4. <span class="ci-ui">Vectors of unused models</span>: <span class="ci-ui">Stored vectors of model keys no profile uses any more; the
+   daily maintenance removes them.</span> One bar per model key with the number of vectors, or <span class="ci-ui">No vectors of unused
+   models.</span>
+
+At the bottom: <span class="ci-ui">In-process ONNX models share the process memory; the working set includes them. Throughput comes
+from indexing runs, latency from semantic and hybrid searches.</span>
+
+## Tiles {#tiles}
+
+| Tile | Shows |
+|---|---|
+| <span class="ci-ui">Embedding profiles</span> | The number of profiles; below <span class="ci-ui">… need embedding of pending chunks</span>. |
+| <span class="ci-ui">ContextIndex memory</span> | The working set of the ContextIndex process; <span class="ci-ui">In-process models share this memory</span>. |
+| <span class="ci-ui">Embedding workers</span> | Texts the local ONNX runtime embeds at the same time: half the logical processors, between 1 and 16. Below <span class="ci-ui">Acceleration: …</span>, the value of `ContextIndex:Embeddings:Acceleration` (`Auto`, `Cpu` or `DirectML`). |
+| <span class="ci-ui">Models</span> | The size of the models folder on disk. |
+
+## The profiles {#the-profiles}
+
+| Column | Shows |
+|---|---|
+| <span class="ci-ui">Profile</span> | Name and id, <span class="ci-ui">Default</span> and <span class="ci-ui">Disabled</span> badges, and <span class="ci-ui">Projects: …</span> or <span class="ci-ui">No project uses this profile.</span> |
+| <span class="ci-ui">Model</span> | Provider · model, below the model key (the vector space). |
+| <span class="ci-ui">Dimensions</span> | The vector size; `–` while it is detected on first use. |
+| <span class="ci-ui">Availability</span> | <span class="ci-ui">Not checked</span> until <span class="ci-ui">Check availability</span>; then <span class="ci-ui">Available</span> or <span class="ci-ui">Unavailable</span> with the provider's message (also as tooltip). Disabled profiles are not checked. |
+| <span class="ci-ui">Embedding coverage</span> | The share of the projects' chunks that have a vector of this profile's model, with <span class="ci-ui">… of … chunks embedded</span> and, when chunks wait, the badge <span class="ci-ui">… pending</span>. |
+| <span class="ci-ui">Embeddings/s</span> | Chunks embedded per second of embedding time, over the indexing runs of the last 30 days of the profile's projects. Empty without such runs. |
+| <span class="ci-ui">Query latency</span> | <span class="ci-ui">avg … · P95 …</span> of the successful semantic and hybrid searches of the last 30 days in the profile's projects, with <span class="ci-ui">… queries</span>. |
+| <span class="ci-ui">Model files</span> | The size of the model's folder (local ONNX models only). |
+
+A project counts for the profile it selected, or for the default profile when it selected none.
+
+## Messages {#messages}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-ui">Unavailable</span> with a message of the provider | The ONNX files are missing or damaged, or the server does not answer. | For a catalog model, <span class="ci-ui">Verify</span> or download it again on Models & Embeddings; for a server, check that it runs at the profile's endpoint. |
+| *The availability check timed out.* | The provider did not answer in time. | Check the server and the network. |
+| *The availability check failed.* | The provider failed with an error (see the server log). | Check the profile's settings with <span class="ci-ui">Test</span> on Models & Embeddings. |
+| <span class="ci-ui">The model performance could not be loaded.</span> | The database could not be read. | Retry; check the server log. |
+| <span class="ci-ui">No embedding profiles.</span> | There is no profile. | Create one on Models & Embeddings. |
+
+## Use cases {#use-cases}
+
+- **After a model change.** Follow *Embedding coverage* of the new profile until the *pending* badge disappears; until then semantic
+  search of those projects is incomplete.
+- **Is a larger model worth it?** Compare *Embeddings/s* (indexing time) and *Query latency* of two profiles that serve different
+  projects.
+- **Disk space.** *Vectors of unused models* shows what the next maintenance will free after a switch; switching back before it needs no
+  re-embedding.
+
+## Related pages {#related-pages}
+
+- [Models & Embeddings](./models-and-embeddings): catalog, profiles, re-embedding.
+- [Search quality](./search-quality): how good the search results are.
+- [Indexing jobs](./indexing-jobs): the runs behind the throughput.

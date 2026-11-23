@@ -63,6 +63,7 @@ public sealed class DocsScenario(ShowcaseOptions options, Action<string> log)
             if (Runs("setup")) await SetupAsync(browser);
             if (Runs("setup")) await CentralSetupAsync(browser);
             if (Runs("models")) await InstallationAsync(browser);
+            if (Runs(DocsPartC.Step)) await new DocsPartC(options, log, shots).RunAsync(browser);
         }
         finally
         {

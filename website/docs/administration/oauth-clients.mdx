@@ -1,0 +1,228 @@
+---
+title: "OAuth clients"
+description: "Register the MCP clients, CLI agents and IDE extensions that may sign users in with OAuth and get read-only access: every field, the redirect URI rules, dynamic registration, the consent page and the messages."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**OAuth clients** lists the applications (MCP clients, CLI agents, IDE extensions) that may sign a user in to ContextIndex and act
+for them with a **read-only** token, instead of the user copying an API key. ContextIndex has its own OAuth 2.1 authorization server
+for this: the client opens the browser, the user signs in and allows access, and the client receives a token for the MCP endpoint and
+the read API.
+
+Open it in the sidebar under **Developers → OAuth clients** (address `/admin/oauth-clients`). Only administrators see it; the
+[Integrations & MCP](../user-guide/integrations#your-credentials) page links to it for administrators.
+
+<Screenshot
+  name="oauth-clients/page"
+  alt="The OAuth clients page: the registration form, the connection information and the registered clients"
+  marks={[
+    {n: 1, region: 'form'},
+    {n: 2, region: 'connection'},
+    {n: 3, region: 'clients'},
+  ]}
+/>
+
+1. <span class="ci-ui">Register client</span> (or <span class="ci-ui">Edit client</span>): the form. See
+   [Registering a client](#registering-a-client).
+2. <span class="ci-ui">Connecting MCP clients</span>: the addresses a client needs. See [Connecting MCP clients](#connecting-mcp-clients).
+3. <span class="ci-ui">Registered clients</span>: every client, with its redirect URIs. See [Registered clients](#registered-clients).
+
+The subtitle reads <span class="ci-ui">Applications (MCP clients, CLI agents, IDE extensions) that may request read-only access on
+behalf of users.</span>
+
+:::info[API key or OAuth?]
+
+Both give the same read-only access. An **API key** is created by the user and pasted into the client; it works with every client. **OAuth**
+needs a client that supports it (many MCP clients do): the user signs in through the browser, nothing is copied, and the access ends
+when the user changes the password or an administrator removes the client. See [API Access](../user-guide/api-access).
+
+:::
+
+## Registering a client {#registering-a-client}
+
+<Screenshot
+  name="oauth-clients/form"
+  alt="The Register client form: display name, client ID, redirect URIs and Save"
+  marks={[
+    {n: 1, region: 'display-name'},
+    {n: 2, region: 'client-id'},
+    {n: 3, region: 'redirect-uris'},
+    {n: 4, region: 'save'},
+  ]}
+/>
+
+| # | Field | Values | Effect |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Display name</span> | Required, 1–100 characters | What users see on the consent page (<span class="ci-ui">… requests access to ContextIndex as …</span>). |
+| 2 | <span class="ci-ui">Client ID</span> | <span class="ci-ui">Optional. Generated when empty.</span> 3–100 characters: letters, digits, `.`, `_`, `:`, `-` | The id the client sends (`client_id`). Generated ids look like `mcp-` followed by 20 hexadecimal characters. Fixed after saving (the field is disabled when editing). |
+| 3 | <span class="ci-ui">Redirect URIs</span> | Required, one per line, at most 10 | Where the client receives the result of the sign-in. <span class="ci-ui">One per line. HTTPS, loopback HTTP (e.g. http://127.0.0.1/callback — without a port, any port is accepted) or a reverse-domain scheme.</span> |
+| 4 | <span class="ci-ui">Save</span> | | Enabled when a name and a redirect URI are entered. Confirms with <span class="ci-ui">Client … saved.</span> When editing, <span class="ci-ui">Cancel</span> empties the form. |
+
+**Allowed redirect URIs:**
+
+| Kind | Example | Note |
+|---|---|---|
+| HTTPS | `https://vscode.dev/redirect` | Any host. |
+| Loopback HTTP | `http://127.0.0.1:33418/callback`, `http://[::1]/callback`, `http://localhost/callback` | Without a port, every port is accepted (native apps choose a free port at sign-in, RFC 8252). |
+| Private-use scheme | `com.example.app:/callback` | The scheme must be a reverse domain name (it contains a dot); `javascript`, `data`, `file` and `vbscript` are refused. |
+
+Every URI must be absolute, without a fragment (`#…`) and without user information (`user@`).
+
+What every client registered here gets, fixed: a **public** client (no client secret), sign-in with the **authorization code** flow and
+**PKCE** (S256 only), **refresh tokens**, and the scopes `contextindex.read` (read the knowledge of the user's projects) and `profile`.
+The user is always asked for consent. Creating, changing and deleting a client is written to the
+[audit log](./security-and-audit) (`oauth.client-created`, `oauth.client-updated`, `oauth.client-deleted`).
+
+## Connecting MCP clients {#connecting-mcp-clients}
+
+<Screenshot
+  name="oauth-clients/connection"
+  alt="Connecting MCP clients: the MCP endpoint, the authorization server metadata and the state of dynamic registration"
+  marks={[
+    {n: 1, region: 'mcp-url'},
+    {n: 2, region: 'metadata'},
+    {n: 3, region: 'dcr'},
+  ]}
+/>
+
+<span class="ci-ui">Clients discover the authorization server from the MCP endpoint and sign in with PKCE. Tokens are read-only.</span>
+
+1. <span class="ci-ui">MCP endpoint</span>: `<base URL>/mcp`. This is all most clients need: they find the rest themselves.
+2. <span class="ci-ui">Authorization server metadata</span>: `<base URL>/.well-known/oauth-authorization-server`, for clients that are
+   configured by hand.
+3. The state of **dynamic client registration**: <span class="ci-ui">Dynamic client registration is disabled; register clients
+   here.</span> (default) or, when the configuration allows it, <span class="ci-ui">Dynamic client registration is enabled (loopback/HTTPS
+   redirect URIs only).</span> (as a warning).
+
+The base URL is `ContextIndex:PublicBaseUrl` when it is set, otherwise the address the page was opened with.
+
+### Dynamic client registration {#dynamic-client-registration}
+
+With `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` set to `true`, an MCP client can register itself at `/connect/register`
+(RFC 7591) without an administrator. Such clients:
+
+- may only use HTTPS or loopback HTTP redirect URIs (no private-use schemes), and only public clients without a secret are accepted;
+- appear in the list with the badge <span class="ci-ui">dynamic</span> (they stay listed when registration is turned off again); the audit log records
+  `oauth.client-registered` with the actor `anonymous`;
+- always show the consent page, with a warning (see below), and are never remembered as allowed.
+
+Off is the safer choice: anyone who can reach the server could register a client and try to trick a user into allowing it.
+
+## Registered clients {#registered-clients}
+
+<Screenshot
+  name="oauth-clients/list"
+  alt="The registered clients with display name, the dynamic badge, client ID, redirect URIs and the edit and delete buttons"
+  marks={[
+    {n: 1, region: 'dynamic'},
+    {n: 2, region: 'client-id'},
+    {n: 3, region: 'redirect-uris'},
+    {n: 4, region: 'actions'},
+  ]}
+/>
+
+The columns are <span class="ci-ui">Display name</span>, <span class="ci-ui">Client ID</span>, <span class="ci-ui">Redirect URIs</span>
+and <span class="ci-ui">Created</span>, sorted by display name.
+
+1. <span class="ci-ui">dynamic</span>: the client registered itself.
+2. <span class="ci-ui">Client ID</span>.
+3. <span class="ci-ui">Redirect URIs</span>, one per line.
+4. **Edit** (pencil) loads the client into the form: the display name and the redirect URIs can be changed. **Delete** (bin) asks
+   <span class="ci-ui">Delete …? Its consents and tokens are revoked immediately.</span> and confirms with <span class="ci-ui">Client …
+   deleted.</span> Every user's sign-in through this client ends at once.
+
+Without clients: <span class="ci-ui">No OAuth clients registered.</span>
+
+## What the user sees: the consent page {#the-consent-page}
+
+When a client starts the sign-in, the user signs in to ContextIndex (if needed) and sees **Authorize application**
+(`/account/consent`):
+
+<Screenshot
+  name="oauth-clients/consent"
+  alt="The consent page: the client and the return address, the requested scopes, the read-only note and Deny / Allow read-only access"
+  marks={[
+    {n: 1, region: 'client'},
+    {n: 2, region: 'scopes'},
+    {n: 3, region: 'read-only'},
+    {n: 4, region: 'decision'},
+  ]}
+/>
+
+Above the marks: <span class="ci-ui">… requests access to ContextIndex as ….</span> with the client's display name and the user name.
+
+1. <span class="ci-ui">Client ID …; you will be returned to ….</span>: the client id and the origin of the redirect URI. If this is not the
+   application you started, deny.
+2. The scopes, each with its meaning: `contextindex.read` <span class="ci-ui">search and read knowledge of your projects</span>, `openid`
+   <span class="ci-ui">confirm your identity</span>, `profile` <span class="ci-ui">your user name</span>, `offline_access`
+   <span class="ci-ui">stay connected until revoked (refresh tokens)</span>. `contextindex.read` is always part of the request.
+3. <span class="ci-ui">Access is read-only: the application can search and read the projects you can access, but can never change data or
+   administer ContextIndex. It ends when you change your password or an administrator removes the application.</span>
+4. <span class="ci-ui">Deny</span> or <span class="ci-ui">Allow read-only access</span>.
+
+A self-registered client gets an additional warning:
+
+<Screenshot
+  name="oauth-clients/consent-dynamic"
+  alt="The consent page of a self-registered client with the warning that no administrator reviewed it"
+  marks={[{n: 1, region: 'warning'}]}
+/>
+
+1. <span class="ci-ui">This application registered itself and was not reviewed by an administrator. Only continue if you started this
+   sign-in yourself.</span>
+
+For clients an administrator registered, ContextIndex remembers the decision: a later sign-in with the same scopes does not ask again.
+An unknown client or a redirect URI that is not registered shows <span class="ci-msg">This authorization request is invalid or the
+application is not registered.</span> Denying is recorded in the audit log (`oauth.consent-denied`).
+
+## Tokens {#tokens}
+
+| Token | Lifetime | Configuration |
+|---|---|---|
+| Access token | 60 minutes (5 minutes to 24 hours) | `ContextIndex:OAuth:AccessTokenLifetimeMinutes` |
+| Refresh token | 14 days (1 to 365 days) | `ContextIndex:OAuth:RefreshTokenLifetimeDays` |
+| Authorization code | 2 minutes | fixed |
+
+Tokens are read-only like API keys. They stop working when the user changes the password, is disabled or gets another role, and when
+the client is deleted. The signing and encryption keys are generated once and stored encrypted in the data directory
+(`keys/oauth-*.key`), unless certificates are configured (`ContextIndex:OAuth:SigningCertificatePath`,
+`ContextIndex:OAuth:EncryptionCertificatePath`).
+
+## When the page is not available {#when-not-available}
+
+| What you see | Cause | Solution |
+|---|---|---|
+| <span class="ci-ui">OAuth is disabled</span>: <span class="ci-ui">The OAuth authorization server is disabled (ContextIndex:OAuth:Enabled=false).</span> | The configuration turned the OAuth server off. MCP clients then use API keys only. | Set `ContextIndex:OAuth:Enabled` to `true` and restart. |
+| Clients get an error from `/connect/…` on a central server: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Central mode without a public base URL. | Set `ContextIndex:PublicBaseUrl` (for example `https://contextindex.example.org`) and restart. |
+| Sign-in fails over plain HTTP from another machine. | The OAuth endpoints require HTTPS, except from the same machine (loopback). | Use HTTPS, or behind a TLS-terminating proxy set `ContextIndex:AllowInsecureHttp`. |
+
+## Messages and solutions {#messages-and-solutions}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">A display name of 1-100 characters is required.</span> | The name is empty or too long. | Enter a shorter name. |
+| <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> | Another character, or too short. | Correct the id, or leave it empty. |
+| <span class="ci-msg">An OAuth client with ID '…' already exists.</span> | The id is taken. | Choose another id, or edit the existing client. |
+| <span class="ci-msg">At least one redirect URI is required.</span> | The field is empty. | Enter the redirect URI of the client's documentation. |
+| <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | More than 10 lines. | Remove unused URIs. |
+| <span class="ci-msg">'…' is not an absolute URI.</span> | A relative path or a typing error. | Write the whole URI with scheme and host. |
+| <span class="ci-msg">'…' must not contain a fragment or user info.</span> | `#…` or `user@` in the URI. | Remove them. |
+| <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | Plain HTTP to another host, or an unsupported scheme. | Use HTTPS or a loopback address. |
+| <span class="ci-msg">OAuth client not found.</span> | The client was deleted in the meantime. | Reload the page. |
+
+## Use cases {#use-cases}
+
+- **VS Code for the whole team.** Register *VS Code (MCP)* with the client id `vscode-mcp` and its loopback redirect URI; every developer
+  signs in with their own account, nobody handles a key.
+- **A client asks for its client id.** Register it without a client id, copy the generated `mcp-…` id from the list and enter it in the
+  client.
+- **A laptop was lost.** Delete the client (all its tokens end), or ask the user to change the password (ends that user's tokens).
+
+## Related pages {#related-pages}
+
+- [Integrations & MCP](../user-guide/integrations) and [Remote MCP over HTTP](../mcp/remote-mcp), whose section *Registered clients* gives the
+  rules for the client fields from the client's side.
+- [API Access](../user-guide/api-access): API keys.
+- [Security & Audit](./security-and-audit): the audit log.
+- [Configuration reference](./configuration-reference): `ContextIndex:OAuth:*`, `ContextIndex:RemoteMcp:*`, `ContextIndex:PublicBaseUrl`.

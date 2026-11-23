@@ -1,0 +1,476 @@
+---
+title: "Notifications"
+description: "E-mail, Telegram and webhooks for alerts and events: the channels and their test buttons, the rules per channel and event type, deduplication and retries, and the delivery log with every status and error."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Configure delivery under **Channels**. **Rules** sets audiences and default channels for each event type. **Delivery history** shows delivery attempts and retries. Search **Templates** to read the message text for a built-in or plugin event.
+
+**Notifications** decides how ContextIndex tells people about alerts and events: by e-mail (SMTP), Telegram, webhooks (Microsoft Teams,
+Slack, Mattermost, Discord, any JSON receiver) and as personal entries in the notification bell. Open it in the sidebar under
+**Administration → Notifications** (address `/admin/notifications`). Only administrators see it. Subtitle: <span class="ci-ui" data-key="NtfAdminSubtitle">E-mail,
+Telegram and webhooks for alerts and events: channels, who receives what, and the delivery log.</span>
+
+<Screenshot
+  name="notifications/page"
+  alt="The Notifications page: My notifications, the counters, the tabs, the General section and the e-mail section"
+  marks={[
+    {n: 1, region: 'my'},
+    {n: 2, region: 'counts'},
+    {n: 3, region: 'tabs'},
+    {n: 4, region: 'general'},
+    {n: 5, region: 'email'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NavMyNotifications">My notifications</span>: your own subscriptions and targets ([My notifications](../user-guide/my-notifications)).
+2. <span class="ci-ui">… queued</span> (deliveries waiting to be sent) and <span class="ci-ui">… failed in 24 h</span> (red when not 0).
+3. The tabs <span class="ci-ui" data-key="NtfTabChannels">Channels</span>, <span class="ci-ui" data-key="NtfTabRules">Rules</span>, <span class="ci-ui" data-key="NtfTabHistory">Delivery history</span> and
+   <span class="ci-ui" data-key="NtfTabTemplates">Templates</span>.
+4. <span class="ci-ui" data-key="ChatModeGeneral">General</span> ([below](#general)).
+5. <span class="ci-ui" data-key="NtfEmailSection">E-mail (SMTP)</span> ([below](#e-mail-smtp)).
+
+:::info[How a notification travels]
+
+A module raises an **event** (an indexing run failed, the disk is almost full, a new API key was created …). ContextIndex decides who
+may receive it — administrators; for events about a project also its readers; for events about a user also that user — and on which
+channels, from the [event type rules](#event-types) and each recipient's own choices. Each message is written in the recipient's
+language and stored in a durable outbox, from which it is sent, retried and logged. Messages contain a title, a short text and a link,
+**never project content or secrets**.
+
+:::
+
+## Channels {#channels}
+
+The **Channels** tab holds the channel settings. A change brings up the save bar at the bottom (<span class="ci-ui" data-key="UnsavedChanges">Unsaved changes</span>,
+<span class="ci-ui" data-key="DiscardChanges">Discard changes</span>, <span class="ci-ui" data-key="Save">Save</span>); saving stores all of them
+(<span class="ci-ui" data-key="NtfSaved">The notification settings were saved.</span>). Leaving the page with unsaved changes asks first. Secrets (SMTP password, bot token, webhook URLs and keys) are stored
+encrypted and are **write-only**: the page only says <span class="ci-ui" data-key="NtfSecretStored">Stored – leave empty to keep it</span>. When a value is not valid, the save bar shows <span class="ci-ui" data-key="ValidationProblemsOne">1 problem needs your attention</span> or <span class="ci-ui" data-key="ValidationProblemsMany">… problems need your attention</span>; a click moves to the field.
+
+### General {#general}
+
+<span class="ci-ui" data-key="NtfGeneralHint">The public address makes links in messages clickable. Messages contain titles and links only, never project content
+or secrets.</span>
+
+| Setting | Default | Effect |
+|---|---|---|
+| <span class="ci-ui" data-key="NtfEnabled">Deliver notifications</span> | on | <span class="ci-ui" data-key="NtfEnabledHint">Off: nothing is sent by e-mail, Telegram, webhooks or as personal in-app messages.</span> The page then shows <span class="ci-ui" data-key="NtfDisabledHint">Notifications are turned off: events are not delivered on any channel except the alerts in the notification bell.</span> |
+| <span class="ci-ui" data-key="NtfPublicBaseUrl">Public address of ContextIndex</span> | empty | <span class="ci-ui" data-key="NtfPublicBaseUrlHint">For example https://contextindex.example.com. Empty: the configured ContextIndex:PublicBaseUrl; without one, messages have no links.</span> Invalid: <span class="ci-msg" data-key="Svc_NtfBaseUrlInvalid">The public address must be an absolute http or https URL without a query.</span> |
+
+### E-mail (SMTP) {#e-mail-smtp}
+
+<span class="ci-ui" data-key="NtfEmailHint">Messages are sent through your SMTP server with an HTML and a plain-text part, in each recipient's language.</span>
+All of them use one [e-mail layout](#e-mail-layout). The same channel also sends the security e-mails of ContextIndex: password reset
+links, sign-in codes and sign-in links ([below](#password-reset-by-e-mail)).
+
+<Screenshot
+  name="notifications/email"
+  alt="The e-mail section: the switch, the SMTP server, port, connection security, user, password, sender, the test field and a failed test"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'host'},
+    {n: 3, region: 'port'},
+    {n: 4, region: 'security'},
+    {n: 5, region: 'user'},
+    {n: 6, region: 'password'},
+    {n: 7, region: 'from'},
+    {n: 8, region: 'from-name'},
+    {n: 9, region: 'test'},
+    {n: 10, region: 'result'},
+  ]}
+/>
+
+| # | Field | Default | Notes |
+|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="NtfEmailEnabled">Send e-mail</span> | off | Needs a server and a sender: <span class="ci-msg" data-key="Svc_NtfSmtpHostRequired">An SMTP server is required when e-mail is turned on.</span>, <span class="ci-msg" data-key="Svc_NtfSenderRequired">A sender address is required when e-mail is turned on.</span> |
+| 2 | <span class="ci-ui" data-key="NtfSmtpHost">SMTP server</span> | | Host name or address, at most 255 characters, no spaces (<span class="ci-msg" data-key="Svc_NtfSmtpHostInvalid">The SMTP server name is invalid.</span>). |
+| 3 | <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | 587 | 1–65535 (<span class="ci-msg" data-key="Svc_ConnectorPortRange">The port must be between 1 and 65535.</span>). |
+| 4 | <span class="ci-ui" data-key="NtfSmtpSecurity">Connection security</span> | <span class="ci-ui" data-key="NtfSmtpStartTls">STARTTLS (required)</span> | Also <span class="ci-ui" data-key="NtfSmtpTls">TLS (implicit, SMTPS)</span> and <span class="ci-ui" data-key="NtfSmtpNone">None (unencrypted)</span>. <span class="ci-ui" data-key="NtfSmtpSecurityHint">STARTTLS: usually port 587. TLS (implicit): usually port 465.</span> With None: <span class="ci-ui" data-key="NtfSmtpNoneWarning">Without encryption the password and the messages travel in plain text. Use this only for a relay on the same machine or a trusted network.</span> |
+| 5 | <span class="ci-ui" data-key="NtfSmtpUser">User name</span> | | Optional (at most 256 characters); empty for a relay without authentication. |
+| 6 | <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | | <span class="ci-ui" data-key="NtfSecretWriteOnly">Stored encrypted. It is never shown again or returned by the API.</span> <span class="ci-ui" data-key="NtfRemoveSecret">Remove the stored secret</span> deletes it. At most 512 characters. |
+| 7 | <span class="ci-ui" data-key="NtfSmtpFrom">Sender address</span> | | For example `contextindex@example.com` (<span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">Enter a valid e-mail address.</span>). |
+| 8 | <span class="ci-ui" data-key="NtfSmtpFromName">Sender name</span> | `ContextIndex` | At most 100 characters. |
+| 9 | <span class="ci-ui" data-key="NtfTestRecipient">Test recipient</span> and <span class="ci-ui" data-key="NtfSendTestEmail">Send test e-mail</span> | <span class="ci-ui" data-key="NtfTestRecipientDefault">Your own e-mail address</span> | Sends a test message with the **saved** settings. |
+| 10 | The result | | <span class="ci-ui" data-key="NtfTestSent">The test message was sent.</span> or <span class="ci-msg">The test message could not be sent: …</span> |
+
+E-mails go to the address of each recipient's profile ([Users & Access](./users-and-access)). A recipient without an address receives
+no e-mail; the test then says <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">Your profile has no e-mail address; ask an administrator to add one.</span> The test
+also needs e-mail to be on and saved: <span class="ci-msg">The e-mail channel is not set up by an administrator.</span>
+
+**The test counts.** ContextIndex remembers the result of the last test message together with the settings it was sent with (server,
+port, security, user and sender). Features that depend on working e-mail (password reset by e-mail, codes by e-mail, sign-in links) are
+offered only while that last test **succeeded with the current settings**: after changing any of them, or storing a new SMTP password,
+send a new test. Every test is recorded in the audit log as `notifications.email-tested` with its result. The optional e-mail step of the
+[first-run setup](../getting-started/first-run-setup#step-3--e-mail-optional) saves the same settings and sends the same test.
+
+#### Password reset by e-mail {#password-reset-by-e-mail}
+
+The switch <span class="ci-ui" data-key="NtfEmailPasswordReset">Password reset by e-mail</span> (on by default) next to <span class="ci-ui" data-key="NtfEmailEnabled">Send e-mail</span>:
+<span class="ci-ui" data-key="NtfEmailPasswordResetHint">"Forgot password?" on the sign-in page sends a link to local accounts with an e-mail address. Offered only after a
+successful test message with the current settings.</span> The sign-in page shows <span class="ci-ui" data-key="ForgotPassword">Forgot password?</span> only while
+
+1. the e-mail channel is on, with a server and a sender;
+2. this switch is on;
+3. the last test message with the current settings succeeded;
+4. a public address for the link is known: <span class="ci-ui" data-key="NtfPublicBaseUrl">Public address of ContextIndex</span> ([General](#general)) or
+   `ContextIndex:PublicBaseUrl`. In Local mode a request on the machine itself uses its own address.
+
+Reset links are valid 30 minutes and work once. They, the sign-in codes and the sign-in links are sent **directly**, not through the
+outbox, so they never appear in the [delivery log](#delivery-log) and are not retried. While one of the conditions is missing,
+[Users & Access](./users-and-access#password-reset-by-e-mail-is-not-available) shows administrators why. Details:
+[Password recovery](./password-recovery#reset-link-by-e-mail).
+
+| Test error (excerpt) | Cause | Solution |
+|---|---|---|
+| `The SMTP server is not reachable: …` | Wrong host name or port, a firewall, or the server is down. The screenshot shows it for a host name that does not resolve. | Check host and port; test the connection from the server. The delivery is retried. |
+| An authentication error | Wrong user name or password, or the server requires another method. | Correct the credentials. |
+| A TLS error | The security mode does not match the port, or the certificate is not trusted. | 587 with STARTTLS, 465 with TLS. |
+| `5.7.x` and other SMTP replies | The server refuses the sender or the recipient (relay not allowed, sender not verified). | Allow ContextIndex as a sender on the mail server. |
+
+### E-mail layout {#e-mail-layout}
+
+Every e-mail of ContextIndex (notifications of all types, the test message, password reset links, sign-in codes and sign-in links)
+uses one layout, with a plain-text alternative for clients that do not show HTML.
+
+<Screenshot
+  name="notifications/email-layout"
+  alt="A notification e-mail in the ContextIndex layout: the brand header, the coloured severity line, severity and type above the title, the text, the button and the footer"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'severity'},
+    {n: 3, region: 'body'},
+    {n: 4, region: 'button'},
+    {n: 5, region: 'footer'},
+  ]}
+/>
+
+1. The brand header with the ContextIndex logo.
+2. A coloured line by severity (info teal, warning amber, critical red), and the severity and type above the title.
+3. The text, with facts where useful (for example the account and the validity of a reset link).
+4. One button for the link, and the address as text below it for clients that block buttons.
+5. The footer: `Sent by ContextIndex on <name>` (`ContextIndex:Monitoring:InstanceName`, else the machine name), why the recipient gets
+   the e-mail, and the link to the notification settings.
+
+- **Works in every mail client**: a table layout with inline styles (Outlook, Gmail, Apple Mail), at most 600 pixels wide and the full
+  width on phones.
+- **Dark mode** in clients that support it, and **right to left**, right-aligned, for Arabic. All texts are in the recipient's language.
+- **Offline and private**: the logo is embedded in the message; nothing is loaded from outside (no remote images, fonts or tracking).
+- **For developers**: the template is `layout.html` in the notifications module. `{{name}}` inserts a value HTML-encoded, `{{{name}}}`
+  a fragment that the template code built itself from encoded values; an unknown placeholder is an error. Links are inserted only for
+  `http` and `https` addresses.
+
+:::tip[Look at the e-mails without a mail server]
+
+[E-mail during development](../developer-guide/visual-studio#development-mail-server-maildev). Choose `capture` for the local inbox, `saved` for stored SMTP or `off` to disable sending.
+
+<Screenshot name="notifications/mail-capture" alt="E-mail during development — MailDev" />
+
+:::
+
+### Telegram {#telegram}
+
+<span class="ci-ui" data-key="NtfTelegramHint">A Telegram bot sends the messages over HTTPS. Users connect their chat with a one-time code, or an administrator
+enters the chat id.</span>
+
+<Screenshot
+  name="notifications/telegram"
+  alt="The Telegram section: the bot token, the bot test, the connected chats and setting a chat id for a user"
+  marks={[
+    {n: 1, region: 'token'},
+    {n: 2, region: 'test'},
+    {n: 3, region: 'chats'},
+    {n: 4, region: 'set-chat'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NtfTelegramToken">Bot token</span>: <span class="ci-ui" data-key="NtfTelegramTokenHint">From @BotFather. Stored encrypted and never shown again.</span> Expected
+   form `123456789:AA…` (<span class="ci-msg" data-key="Svc_NtfTelegramTokenInvalid">The bot token has an unexpected format (expected 123456789:AA...).</span>).
+   <span class="ci-ui" data-key="NtfTelegramEnabled">Send Telegram messages</span> needs a token (<span class="ci-msg" data-key="Svc_NtfTelegramTokenRequired">A bot token is required when Telegram is turned
+   on.</span>).
+2. <span class="ci-ui" data-key="NtfTestChatId">Test chat id</span> and <span class="ci-ui" data-key="NtfSendTestTelegram">Check bot and send test</span>: checks the token and shows
+   <span class="ci-ui" data-key="NtfTelegramBot">Bot:</span> with the bot's name. Without a chat id it uses your connected chat; without one:
+   <span class="ci-ui">The bot … works. Connect a chat to receive a test message.</span>
+3. <span class="ci-ui" data-key="NtfTelegramRecipients">Connected chats</span>: users and their chat ids, <span class="ci-ui" data-key="NtfVerifiedByCode">connected with a one-time code</span> or
+   <span class="ci-ui">entered by …</span>. None yet: <span class="ci-ui" data-key="NtfTelegramNoRecipients">No user has connected a Telegram chat yet.</span>
+4. <span class="ci-ui" data-key="GroupBy_user">User</span>, <span class="ci-ui" data-key="NtfTelegramChatId">Chat id</span> and <span class="ci-ui" data-key="NtfSetChatId">Set chat id</span>:
+   <span class="ci-ui" data-key="NtfTelegramUserHint">Enter a chat id for a user who cannot send the code themselves. Leave the chat id empty to remove the
+   connection.</span> A chat id is a number (groups and channels start with `-`) or a public channel's `@name`
+   (<span class="ci-msg" data-key="Svc_NtfTelegramChatIdInvalid">A Telegram chat id is a number (groups and channels start with -) or a public channel's @name.</span>).
+
+Users connect their own chat on [My notifications](../user-guide/my-notifications) with a one-time code. A self-hosted Telegram Bot API
+server can be used with `ContextIndex:Notifications:TelegramApiBaseUrl`.
+
+### Webhooks {#webhooks}
+
+<span class="ci-ui" data-key="NtfWebhookHint">System webhooks receive the selected event types, for example in a Microsoft Teams, Slack, Mattermost or Discord
+channel.</span>
+
+<Screenshot
+  name="notifications/webhooks"
+  alt="The webhook section: the policy switches and the timeout, Add webhook, and the list of system webhooks"
+  marks={[
+    {n: 1, region: 'policy'},
+    {n: 2, region: 'add'},
+    {n: 3, region: 'list'},
+  ]}
+/>
+
+1. The webhook policy:
+
+   | Setting | Default | Effect |
+   |---|---|---|
+   | <span class="ci-ui" data-key="NtfAllowInternal">Allow internal webhook targets</span> | off | <span class="ci-ui" data-key="NtfAllowInternalHint">Allows loopback, private and link-local addresses (on-premises Teams or Mattermost).</span> On, the page warns: <span class="ci-ui" data-key="NtfAllowInternalWarning">Webhook targets may now be internal services of your network. Only administrators can add system webhooks; personal webhooks follow the same rule.</span> Personal webhooks of users never reach internal addresses. |
+   | <span class="ci-ui" data-key="NtfAllowHttp">Allow http</span> | off | <span class="ci-ui" data-key="NtfAllowHttpHint">Otherwise only https URLs are accepted.</span> |
+   | <span class="ci-ui" data-key="NtfAllowPersonal">Allow personal webhooks</span> | off | <span class="ci-ui" data-key="NtfAllowPersonalHint">Users can add one webhook of their own as a notification target.</span> |
+   | <span class="ci-ui" data-key="NtfWebhookTimeout">Timeout</span> | 10 s | 2–60 s per request. |
+
+2. <span class="ci-ui" data-key="NtfAddWebhook">Add webhook</span> opens the editor ([below](#the-webhook-editor)).
+3. <span class="ci-ui" data-key="NtfSystemWebhooks">System webhooks</span>: <span class="ci-ui" data-key="DiagRptName">Name</span>, <span class="ci-ui" data-key="NtfWebhookTarget">Target</span> (only scheme, host
+   and port: paths often carry tokens), <span class="ci-ui" data-key="NtfWebhookFormat">Format</span>, <span class="ci-ui" data-key="NtfEventTypes">Event types</span>
+   (<span class="ci-ui" data-key="NtfAllTypes">All event types</span> or <span class="ci-ui">… event types</span>, with `≥` the minimum severity) and
+   <span class="ci-ui" data-key="AiStatus">Status</span>: <span class="ci-ui" data-key="NtfNotUsedYet">Not used yet</span>, <span class="ci-ui" data-key="NtfLastOk">Last attempt sent</span>,
+   <span class="ci-ui" data-key="NtfLastFailed">Last attempt failed</span> (the error as tooltip) or <span class="ci-ui" data-key="Disabled">Disabled</span>. The row buttons are
+   <span class="ci-ui" data-key="NtfTest">Test</span>, <span class="ci-ui" data-key="Edit">Edit</span> and <span class="ci-ui" data-key="Delete">Delete</span> (<span class="ci-ui">Remove
+   webhook …?</span> — <span class="ci-ui" data-key="NtfDeleteWebhookText">Messages are no longer sent to it. Entries of the delivery log are kept.</span>).
+   None yet: <span class="ci-ui" data-key="NtfNoWebhooks">No system webhooks yet.</span>
+
+#### The webhook editor {#the-webhook-editor}
+
+<Screenshot
+  name="notifications/webhook-editor"
+  alt="The webhook editor of a Microsoft Teams webhook: name, format, URL, the Teams hint, secret header, signing key, minimum severity, language and event types"
+  marks={[
+    {n: 1, region: 'name'},
+    {n: 2, region: 'format'},
+    {n: 3, region: 'url'},
+    {n: 4, region: 'teams'},
+    {n: 5, region: 'header'},
+    {n: 6, region: 'signing'},
+    {n: 7, region: 'severity'},
+    {n: 8, region: 'language'},
+    {n: 9, region: 'types'},
+  ]}
+/>
+
+| # | Field | Notes |
+|---|---|---|
+| 1 | <span class="ci-ui" data-key="DiagRptName">Name</span> | Required, at most 100 characters (<span class="ci-msg" data-key="Svc_ApiKeyNameRequired">A name of 1-100 characters is required.</span>). |
+| 2 | <span class="ci-ui" data-key="NtfWebhookFormat">Format</span> | <span class="ci-ui" data-key="NtfFormat_generic">Generic JSON</span>, <span class="ci-ui" data-key="NtfFormat_teams">Microsoft Teams (Workflows)</span>, <span class="ci-ui" data-key="NtfFormat_slack">Slack-compatible</span> (also Mattermost) or <span class="ci-ui" data-key="NtfFormat_discord">Discord</span>. |
+| 3 | <span class="ci-ui" data-key="NtfWebhookUrl">Webhook URL</span> | Required for a new webhook. <span class="ci-ui" data-key="NtfWebhookUrlHint">Stored encrypted (webhook URLs often contain a token). Checked against the rules for internal targets when saved and before every request.</span> When editing: <span class="ci-ui">Stored (…) – leave empty to keep it</span>. |
+| 4 | Teams hint | <span class="ci-ui" data-key="NtfTeamsHint">Microsoft Teams: in the channel, create a workflow from the template "Post to a channel when a webhook request is received" and paste its URL here. The retired Office 365 connectors are not supported.</span> |
+| 5 | <span class="ci-ui" data-key="NtfSecretHeaderName">Secret header name</span> and <span class="ci-ui" data-key="NtfSecretHeaderValue">Secret header value</span> | An extra header, for example `X-Webhook-Token`, for receivers that check a shared secret. |
+| 6 | <span class="ci-ui" data-key="NtfSigningKey">Signing key (HMAC-SHA256)</span> | <span class="ci-ui" data-key="NtfSigningKeyHint">Adds X-ContextIndex-Signature: sha256=… over "timestamp.body" and X-ContextIndex-Timestamp.</span> |
+| 7 | <span class="ci-ui" data-key="MinimumSeverity">Minimum severity</span> | <span class="ci-ui" data-key="SeverityInfo">Info</span>, <span class="ci-ui" data-key="HfEmbLevelWarning">Warning</span> (default) or <span class="ci-ui" data-key="LogLevel_Critical">Critical</span>. |
+| 8 | <span class="ci-ui" data-key="NtfMessageLanguage">Language of messages</span> | One of the nine languages of the interface. |
+| 9 | <span class="ci-ui" data-key="NtfEventTypes">Event types</span> | <span class="ci-ui" data-key="NtfAllTypes">All event types</span>, or the chosen types, grouped. |
+
+<span class="ci-ui" data-key="Enabled">Enabled</span> turns a webhook off without deleting it. <span class="ci-ui" data-key="NtfRemoveWebhookSecrets">Remove the stored header value and
+signing key</span> deletes both secrets. Saving: <span class="ci-ui" data-key="NtfWebhookSaved">The webhook was saved.</span>
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Enter an absolute https URL without user name or password.</span> | Not a URL, or with `user:password@`. | Paste the full URL. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Plain http webhook URLs are not allowed; use https or ask an administrator to allow http.</span> | An `http://` URL while *Allow http* is off. | Use https, or allow http. |
+| <span class="ci-msg">The host … could not be resolved.</span> | The host name does not resolve (checked when saving, within 10 seconds). | Check the host name and the server's DNS. |
+| <span class="ci-msg">The host … resolves to an internal address, and internal webhook targets are not allowed.</span> | A loopback, private or link-local target. | Turn on *Allow internal webhook targets* for system webhooks. |
+| <span class="ci-msg" data-key="Svc_NtfHeaderNameInvalid">The header name may contain letters, digits and '-' only and must not be a standard header.</span> | | Use a custom name such as `X-Webhook-Token`. |
+| <span class="ci-msg" data-key="Svc_NtfHeaderValueInvalid">The header value must not contain line breaks or control characters.</span> | | |
+| <span class="ci-msg" data-key="Svc_NtfSecretTooLong">Secrets are limited to 512 characters.</span> | | |
+
+Even with internal targets allowed, unspecified, link-local (cloud metadata), multicast and broadcast addresses are always refused.
+
+### Delivery {#delivery}
+
+<span class="ci-ui" data-key="NtfDeliveryHint">Deduplication, rate limit and retries apply to every channel except in-app.</span>
+
+<Screenshot
+  name="notifications/delivery"
+  alt="The Delivery section: deduplication window, messages per recipient and hour, attempts and how long the delivery log is kept"
+/>
+
+| Setting | Default | Range | Effect |
+|---|---|---|---|
+| <span class="ci-ui" data-key="NtfDedupWindow">Deduplication window</span> | 30 min | 0–10080 | <span class="ci-ui" data-key="NtfDedupWindowHint">The same event reaches a recipient at most once within this time (0 = off).</span> |
+| <span class="ci-ui" data-key="NtfRateLimit">Messages per recipient and hour</span> | 30 | 1–1000 | <span class="ci-ui" data-key="NtfRateLimitHint">Further messages are suppressed and logged; critical events are always sent.</span> |
+| <span class="ci-ui" data-key="NtfMaxAttempts">Attempts</span> | 6 | 1–12 | <span class="ci-ui" data-key="NtfMaxAttemptsHint">Temporary failures are retried after 30 s, 1, 2, 4 … minutes (at most 1 hour).</span> |
+| <span class="ci-ui" data-key="NtfRetention">Keep the delivery log</span> | 30 d | 1–365 | Finished deliveries older than this are deleted. |
+
+Out of range: <span class="ci-msg">The value must be between … and ….</span>
+
+## Rules {#event-types}
+
+The **Rules** tab sets who may receive what, on which channels by default; <span class="ci-ui" data-key="Search">Search</span> filters the event types. It has its own
+save bar, separate from the channel settings. <span class="ci-ui" data-key="NtfResetDefaults">Reset to defaults</span> restores the catalog's defaults (save afterwards).
+
+<Screenshot
+  name="notifications/channel-rules"
+  alt="The channel rules: per channel whether users may use it and its minimum severity"
+/>
+
+<span class="ci-ui" data-key="NtfChannelPolicies">Channel rules</span>: <span class="ci-ui" data-key="NtfChannelPoliciesHint">A channel reserved for administrators is not offered to other users.
+Events below the minimum severity are never sent on the channel.</span>
+
+| Channel | <span class="ci-ui" data-key="NtfAllowUsers">Users may use it</span> | <span class="ci-ui" data-key="MinimumSeverity">Minimum severity</span> (default) |
+|---|---|---|
+| <span class="ci-ui" data-key="NtfChannel_inapp">In-app</span> | on | <span class="ci-ui" data-key="SeverityInfo">Info</span> |
+| <span class="ci-ui" data-key="Email">E-mail</span> | on | <span class="ci-ui" data-key="SeverityInfo">Info</span> |
+| <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span> | on | <span class="ci-ui" data-key="HfEmbLevelWarning">Warning</span> |
+| <span class="ci-ui" data-key="NtfChannel_webhook">Webhook</span> | on | <span class="ci-ui" data-key="SeverityInfo">Info</span> |
+
+<Screenshot
+  name="notifications/types"
+  alt="The event type matrix: a group heading, the Administrative change row with e-mail by default and the mandatory Sign-in lockout row"
+  marks={[
+    {n: 1, region: 'group'},
+    {n: 2, region: 'admin-change'},
+    {n: 3, region: 'lockout'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfTypeMatrix">Event types and defaults</span>: <span class="ci-ui" data-key="NtfTypeMatrixHint">Defaults apply until a recipient changes them. Administrators
+only: other users neither see nor receive the type. Mandatory: recipients cannot turn off its default channels.</span>
+
+1. A group: <span class="ci-ui" data-key="AuditChannelSystem">System</span>, <span class="ci-ui" data-key="DiagRptResources">Resources</span>, <span class="ci-ui" data-key="NtfGroup_usage">Usage</span>,
+   <span class="ci-ui" data-key="NtfGroup_ai">AI models</span>, <span class="ci-ui" data-key="NavUpdates">Updates</span>, <span class="ci-ui" data-key="NtfGroup_licenses">Licenses</span>, <span class="ci-ui" data-key="NtfGroup_security">Security</span>.
+2. A type with its name and id, <span class="ci-ui" data-key="NtfAdminsOnly">Administrators only</span>, <span class="ci-ui" data-key="NtfMandatory">Mandatory</span> and one switch per
+   channel for the default channels. In the screenshot, *Administrative change* is also sent by e-mail.
+3. A mandatory type: recipients cannot turn off its default channels.
+
+| Group | Event type (id) | Typical severity | Administrators only | Default channels |
+|---|---|---|---|---|
+| System | Service started (`system.started`) | Info | yes | In-app |
+| System | Service stopping (`system.stopping`) | Info | yes | In-app |
+| System | Recovered after an unexpected stop (`system.crash_recovered`) | Warning | yes | In-app, E-mail |
+| System | Database unreachable (`database.unreachable`) | Critical | yes | In-app, E-mail |
+| System | Project database change failed (`storage.change_failed`) | Warning | yes | In-app, E-mail |
+| System | Large SQLite project (`storage.large_sqlite`) | Info | yes | In-app |
+| System | PostgreSQL connection check failed (`storage.connector_check_failed`) | Warning | yes | In-app, E-mail |
+| System | Storage cleanup needed (`storage.cleanup_needed`) | Warning | yes | In-app, E-mail |
+| System | Indexing failed (`indexing.failed`) | Critical | no (project readers) | In-app, E-mail |
+| System | Files failed to index (`indexing.file_errors`) | Warning | no (project readers) | In-app |
+| System | Stale index (`index.stale`) | Warning | no (project readers) | In-app |
+| System | Watching for changes failed (`indexing.watch_failed`) | Warning | no (project readers) | In-app |
+| Resources | High CPU use, High memory use, Disk busy, Network errors, GPU memory almost full, High temperature (`resource.*`) | Warning | yes | In-app |
+| Resources | Low disk space (`resource.disk`) | Warning | yes | In-app, E-mail |
+| Usage | HTTP API error spike (`api.error_spike`), Rejected MCP requests (`mcp.auth_failures`), Rate limits reached (`usage.rate_limited`) | Warning | yes | In-app |
+| AI models | Embedding model unavailable (`embedding.unavailable`) | Warning | yes | In-app |
+| AI models | Embedding paused (vector consistency) (`embedding.paused`) | Warning | yes | In-app |
+| AI models | Embedding resumed (`embedding.resumed`) | Info | yes | In-app |
+| AI models | Vectors changed on a device (vector consistency) (`embedding.vectors_drifted`) | Warning | yes | In-app |
+| AI models | Vector space needs a decision (`embedding.decision_needed`) | Warning | yes | In-app |
+| AI models | AI model loaded, AI model unloaded, AI model unloaded to save energy (`ai.model.*`) | Info | yes | none |
+| AI models | AI model failed to load (`ai.model.load_failed`) | Warning | yes | In-app |
+| AI models | AI model out of memory (`ai.model.out_of_memory`) | Critical | yes | In-app, E-mail |
+| AI models | Model download finished, Model download failed (`ai.model.download_*`) | Info, Warning | yes | In-app |
+| Updates | New version available (`update.available`): once per version; a warning when a newer release is a [security release](./updates#security-releases) | Info (Warning for a security release) | yes | In-app, E-mail |
+| Updates | New plugin in the store (`plugin.new`): once per plugin, from the [ContextIndex Cloud](./contextindex-cloud#new-plugins-in-the-store); listed only while the release switch is on | Info | yes | In-app |
+| Licenses | Plugin license expires soon (`plugin.license_expiring`): at the configured warning period, 7 days and 1 day before | Info, Warning | yes | In-app, E-mail |
+| Licenses | Plugin license problem (`plugin.license_problem`): grace period, expired, seat not activated, e-mail mismatch, clock turned back, invalid signature; at most daily per state | Warning, Critical | yes | In-app, E-mail |
+| Security | Sign-in lockout (`security.lockout`) | Warning | yes | In-app, E-mail |
+| Security | New API key created (`security.api_key_created`) | Info | yes | In-app |
+| Security | Administrative change (`security.admin_change`) | Info | yes | In-app |
+
+Turning *Administrators only* off opens a type to the users it concerns: the readers of the project for project events, the user
+concerned for events about a user (a lockout, a new API key, a download they started), everybody for system events. The resource and usage events are raised by the [alert thresholds](./monitoring#alert-thresholds). Alerts that the notification bell
+already shows are not added a second time as personal in-app entries.
+
+### Notification types of plugins {#plugin-types}
+
+Plugins can bring their own notification types (extension point `notification-types`, see
+[Plugins](./plugins)), for example a weekly summary of the token savings.
+They appear in the matrix in the group the plugin names (usually <span class="ci-ui" data-key="NtfGroup_plugins">Plugins</span>) with the
+plugin's name and description, the line <span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">From the plugin</span> and
+their id `plugins.<plugin id>.<type id>`, and are delivered like the built-in types on every channel, with the same rules, subscriptions,
+quiet hours and limits.
+
+<Screenshot
+  name="plugin-ui/notification-type-admin"
+  alt="A plugin's notification type in the event type matrix: its name, its id, the plugin it comes from and its default channels"
+/>
+
+A plugin's types are offered only while the plugin is **usable**: installed, approved, switched on, selected under
+[Plugins: Extension points](./plugins.mdx#extension-points) and free or licensed. When it stops being usable (the licence expired, the
+licence was removed, the plugin was switched off or uninstalled):
+
+- nothing of its types is delivered any more, also not messages that were already queued;
+- the matrix and every user's settings keep the rows, disabled, with the reason, for example *Not available: the licence of … does not
+  allow it now. …*;
+- the types cannot be switched on or changed until the plugin is usable again;
+- the stored settings (the defaults of the matrix, every user's subscriptions, the event types of the webhooks) are kept and apply again as
+  soon as the plugin is usable again.
+
+Every notification a plugin raises is audited (`plugin.notification-raised`, also when it is refused), like a new type
+(`notification-type.registered`) and every change of a type's availability (`notification-type.availability-changed`, old → new with the
+reason). A plugin can raise at most 60 notifications per minute.
+
+## Delivery history {#delivery-log}
+
+The **Delivery history** tab holds the section <span class="ci-ui" data-key="NtfDeliveryLog">Delivery log</span>.
+
+<Screenshot
+  name="notifications/log"
+  alt="The delivery log: the filters, the status counts of the last 24 hours and the deliveries with channel, recipient, status, attempts and error"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'counts'},
+    {n: 3, region: 'table'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfDeliveryLogHint">Every message with its status, attempts and error. Messages and errors never contain secrets.</span>
+
+1. Filters: <span class="ci-ui" data-key="AiStatus">Status</span>, <span class="ci-ui" data-key="Channel">Channel</span>, <span class="ci-ui" data-key="NtfEventType">Event type</span> (each
+   <span class="ci-ui" data-key="AiRtFilterAll">All</span> by default; *Test message* is a type of its own).
+2. <span class="ci-ui" data-key="NtfLast24h">Last 24 hours:</span> the number of deliveries per status.
+3. The deliveries, newest first, 100 at a time (<span class="ci-ui" data-key="NtfLoadMore">Show more</span> loads more): <span class="ci-ui" data-key="LogsTimeRange">Time</span>,
+   <span class="ci-ui" data-key="NtfEventType">Event type</span> with the title, <span class="ci-ui" data-key="Channel">Channel</span>, <span class="ci-ui" data-key="NtfRecipient">Recipient</span> (user
+   name and address, chat id or webhook), <span class="ci-ui" data-key="AiStatus">Status</span>, <span class="ci-ui" data-key="NtfAttempts">Attempts</span>,
+   <span class="ci-ui" data-key="Error">Error</span>. <span class="ci-ui" data-key="Refresh">Refresh</span> reads it again.
+
+| Status | Meaning |
+|---|---|
+| <span class="ci-ui" data-key="JobQueued">Queued</span> | Waiting for the dispatcher (it runs every few seconds, `ContextIndex:Notifications:DispatchIntervalSeconds`, default 5). |
+| <span class="ci-ui" data-key="NtfStatus_sending">Sending</span> | Being sent. |
+| <span class="ci-ui" data-key="NtfStatus_retrying">Retrying</span> | A temporary failure; <span class="ci-ui">Next attempt …</span> says when. |
+| <span class="ci-ui" data-key="MonSent">Sent</span> | Delivered to the channel. |
+| <span class="ci-ui" data-key="AccelerationState_failed">Failed</span> | A permanent failure, or the last attempt failed. |
+| <span class="ci-ui" data-key="NtfStatus_suppressed">Suppressed</span> | Not sent: `Duplicate: already delivered within … minutes.` or `Rate limit: … messages per hour reached.` |
+
+<span class="ci-ui" data-key="NtfRetry">Send again</span> appears for failed, suppressed and retrying deliveries and queues them once more
+(<span class="ci-ui" data-key="NtfRetryQueued">The delivery was queued again.</span>; audit action `notifications.delivery-retried`). No match:
+<span class="ci-ui" data-key="NtfNoDeliveries">No deliveries match the filters.</span>
+
+## Templates {#templates}
+
+The **Templates** tab lists the event types with their source (built-in or a plugin) and their message text; <span class="ci-ui" data-key="Search">Search</span>
+filters the list. Nothing can be changed there.
+
+## Configuration {#configuration}
+
+| Key | Default | Effect |
+|---|---|---|
+| `ContextIndex:Notifications:Enabled` | `true` | `false` disables delivery completely (no dispatcher; events are dropped). |
+| `ContextIndex:Notifications:TelegramApiBaseUrl` | `https://api.telegram.org` | A self-hosted Telegram Bot API server. |
+| `ContextIndex:Notifications:DispatchIntervalSeconds` | `5` | How often the dispatcher looks for due deliveries (1–300). |
+| `ContextIndex:PublicBaseUrl` | unset | The default public address for links. |
+
+## Use cases {#use-cases}
+
+- **Alerts to the operations channel.** Add a Teams (Workflows) or Slack webhook with minimum severity *Warning* and the groups
+  *System* and *Resources*.
+- **Critical events on the phone.** Set up Telegram; the minimum severity of Telegram is *Warning* by default.
+- **Indexing failures to the project team.** *Indexing failed* is open to the readers of the project and goes by e-mail by default:
+  give the team read access and an e-mail address.
+- **Audit by e-mail.** Turn on e-mail for *Administrative change* in the event types, as in the screenshot.
+- **Too many e-mails.** Raise the deduplication window, or lower *Messages per recipient and hour*.
+
+## Related pages {#related-pages}
+
+- [My notifications](../user-guide/my-notifications): each user's own choices and quiet hours.
+- [Monitoring settings](./monitoring): the alert thresholds.
+- [Security & Audit](./security-and-audit).
