@@ -4764,4 +4764,17 @@
   <data name="UnlockNamed" xml:space="preserve"><value>إلغاء قفل {0}</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>أُلغي قفل {0} ويمكنه تسجيل الدخول من جديد.</value></data>
   <data name="CliOnPathHint" xml:space="preserve"><value>لم يُعثر على CLI بجوار هذا الخادم، لذا تستدعي الأوامر contextindex من PATH. ثبّت CLI كأداة .NET (حزم ContextIndex.Cli الخاصة بالإصدار، راجع DEPLOYMENT.md)، أو استبدل contextindex بمسار cli/contextindex من أرشيف الإصدار.</value></data>
+  <data name="Svc_PgTooManyClients" xml:space="preserve"><value>لا يقبل الخادم {0} أي اتصال إضافي: بلغ حد الاتصالات للخادم (max_connections) أو لهذا الدور (CONNECTION LIMIT). أغلق الاتصالات الخاملة أو ارفع الحد، ثم اختبر مرة أخرى.</value></data>
+  <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>لا يقبل الخادم {0} الاتصالات حاليًا (فهو قيد التشغيل أو الإيقاف أو الاسترداد). اختبر مرة أخرى بعد قليل.</value></data>
+  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>تعذّر الاتصال بـ {0}. تحقق من اسم المضيف والمنفذ وجدار الحماية ومن أن PostgreSQL يستمع على هذا العنوان.</value></data>
+  <data name="Svc_PgCheckIncomplete" xml:space="preserve"><value>لم يتحقق اختبار الاتصال من جميع المتطلبات.</value></data>
+  <data name="Svc_DbPgWithVector" xml:space="preserve"><value>PostgreSQL {0} مع pgvector {1}.</value></data>
+  <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>يمكن الوصول إلى PostgreSQL {0}، لكن امتداد pgvector غير مثبّت على الخادم.</value></data>
+  <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>يتوفر pgvector {1} في PostgreSQL {0}، لكن هذا الدور لا يملك صلاحية تفعيله. اطلب من مسؤول قاعدة البيانات تنفيذ: CREATE EXTENSION vector;</value></data>
+  <data name="Svc_DbPgVectorWillBeEnabled" xml:space="preserve"><value>PostgreSQL {0}؛ يتوفر pgvector {1} وسيُفعَّل عند تهيئة قاعدة البيانات.</value></data>
+  <data name="Svc_DbDatabaseCreatedOnStart" xml:space="preserve"><value>قاعدة البيانات '{0}' غير موجودة بعد وستُنشأ عند بدء تشغيل ContextIndex. {1}</value></data>
+  <data name="Svc_DbConnectionStringInvalid" xml:space="preserve"><value>سلسلة الاتصال غير صالحة: {0}</value></data>
+  <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} مع FTS5.</value></data>
+  <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>يفتقر SQLite {0} إلى FTS5 (البحث في النص الكامل) الذي يتطلبه ContextIndex.</value></data>
+  <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>لا يمكن فتح قاعدة بيانات SQLite: {0}</value></data>
 </root>

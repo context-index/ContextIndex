@@ -4777,4 +4777,17 @@
   <data name="UnlockNamed" xml:space="preserve"><value>Unlock {0}</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>{0} was unlocked and can sign in again.</value></data>
   <data name="CliOnPathHint" xml:space="preserve"><value>No CLI was found next to this server, so the commands call contextindex from the PATH. Install the CLI as a .NET tool (the ContextIndex.Cli packages of the release, see DEPLOYMENT.md), or replace contextindex with the path of cli/contextindex from the release archive.</value></data>
+  <data name="Svc_PgTooManyClients" xml:space="preserve"><value>The server {0} accepts no further connection: the connection limit of the server (max_connections) or of this role (CONNECTION LIMIT) is reached. Close idle connections or raise the limit, then test again.</value></data>
+  <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>The server {0} does not accept connections right now (it is starting up, shutting down or recovering). Test again shortly.</value></data>
+  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Could not connect to {0}. Check host name, port, firewall and that PostgreSQL listens on this address.</value></data>
+  <data name="Svc_PgCheckIncomplete" xml:space="preserve"><value>The connection test did not verify every requirement.</value></data>
+  <data name="Svc_DbPgWithVector" xml:space="preserve"><value>PostgreSQL {0} with pgvector {1}.</value></data>
+  <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>PostgreSQL {0} is reachable, but the pgvector extension is not installed on the server.</value></data>
+  <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>PostgreSQL {0} has pgvector {1} available, but this role may not enable it. Ask a database administrator to run: CREATE EXTENSION vector;</value></data>
+  <data name="Svc_DbPgVectorWillBeEnabled" xml:space="preserve"><value>PostgreSQL {0}; pgvector {1} is available and will be enabled when the database is initialized.</value></data>
+  <data name="Svc_DbDatabaseCreatedOnStart" xml:space="preserve"><value>Database '{0}' does not exist yet and will be created when ContextIndex starts. {1}</value></data>
+  <data name="Svc_DbConnectionStringInvalid" xml:space="preserve"><value>The connection string is invalid: {0}</value></data>
+  <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} with FTS5.</value></data>
+  <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0} lacks FTS5 (full-text search), which ContextIndex requires.</value></data>
+  <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>The SQLite database cannot be opened: {0}</value></data>
 </root>

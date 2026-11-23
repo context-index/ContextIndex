@@ -4764,4 +4764,17 @@
   <data name="UnlockNamed" xml:space="preserve"><value>Ξεκλείδωμα του {0}</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>Ο λογαριασμός {0} ξεκλειδώθηκε και μπορεί να συνδεθεί ξανά.</value></data>
   <data name="CliOnPathHint" xml:space="preserve"><value>Δεν βρέθηκε CLI δίπλα σε αυτόν τον διακομιστή, οπότε οι εντολές καλούν το contextindex από το PATH. Εγκαταστήστε το CLI ως εργαλείο .NET (τα πακέτα ContextIndex.Cli της έκδοσης, βλ. DEPLOYMENT.md) ή αντικαταστήστε το contextindex με τη διαδρομή του cli/contextindex από το αρχείο της έκδοσης.</value></data>
+  <data name="Svc_PgTooManyClients" xml:space="preserve"><value>Ο διακομιστής {0} δεν δέχεται άλλη σύνδεση: έχει εξαντληθεί το όριο συνδέσεων του διακομιστή (max_connections) ή αυτού του ρόλου (CONNECTION LIMIT). Κλείστε αδρανείς συνδέσεις ή αυξήστε το όριο και δοκιμάστε ξανά.</value></data>
+  <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>Ο διακομιστής {0} δεν δέχεται συνδέσεις αυτή τη στιγμή (ξεκινά, τερματίζεται ή βρίσκεται σε ανάκτηση). Δοκιμάστε ξανά σε λίγο.</value></data>
+  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση με {0}. Ελέγξτε το όνομα κεντρικού υπολογιστή, τη θύρα, το τείχος προστασίας και ότι το PostgreSQL ακούει σε αυτή τη διεύθυνση.</value></data>
+  <data name="Svc_PgCheckIncomplete" xml:space="preserve"><value>Ο έλεγχος σύνδεσης δεν επιβεβαίωσε όλες τις απαιτήσεις.</value></data>
+  <data name="Svc_DbPgWithVector" xml:space="preserve"><value>PostgreSQL {0} με pgvector {1}.</value></data>
+  <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>Το PostgreSQL {0} είναι προσβάσιμο, αλλά η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή.</value></data>
+  <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>Το PostgreSQL {0} διαθέτει το pgvector {1}, αλλά αυτός ο ρόλος δεν επιτρέπεται να το ενεργοποιήσει. Ζητήστε από έναν διαχειριστή βάσης δεδομένων να εκτελέσει: CREATE EXTENSION vector;</value></data>
+  <data name="Svc_DbPgVectorWillBeEnabled" xml:space="preserve"><value>PostgreSQL {0}· το pgvector {1} είναι διαθέσιμο και θα ενεργοποιηθεί κατά την προετοιμασία της βάσης δεδομένων.</value></data>
+  <data name="Svc_DbDatabaseCreatedOnStart" xml:space="preserve"><value>Η βάση δεδομένων '{0}' δεν υπάρχει ακόμη και θα δημιουργηθεί κατά την εκκίνηση του ContextIndex. {1}</value></data>
+  <data name="Svc_DbConnectionStringInvalid" xml:space="preserve"><value>Η συμβολοσειρά σύνδεσης δεν είναι έγκυρη: {0}</value></data>
+  <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} με FTS5.</value></data>
+  <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>Στο SQLite {0} λείπει το FTS5 (αναζήτηση πλήρους κειμένου), που απαιτεί το ContextIndex.</value></data>
+  <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Δεν είναι δυνατό το άνοιγμα της βάσης δεδομένων SQLite: {0}</value></data>
 </root>

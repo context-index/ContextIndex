@@ -4764,4 +4764,17 @@
   <data name="UnlockNamed" xml:space="preserve"><value>{0} kilidini aç</value></data>
   <data name="UserUnlocked" xml:space="preserve"><value>{0} kilidi açıldı; yeniden oturum açabilir.</value></data>
   <data name="CliOnPathHint" xml:space="preserve"><value>Bu sunucunun yanında CLI bulunamadı; bu nedenle komutlar PATH'teki contextindex'i çağırır. CLI'yi bir .NET aracı olarak yükleyin (sürümün ContextIndex.Cli paketleri, bkz. DEPLOYMENT.md) veya contextindex yerine sürüm arşivindeki cli/contextindex yolunu yazın.</value></data>
+  <data name="Svc_PgTooManyClients" xml:space="preserve"><value>{0} sunucusu başka bağlantı kabul etmiyor: sunucunun (max_connections) veya bu rolün (CONNECTION LIMIT) bağlantı sınırına ulaşıldı. Boşta kalan bağlantıları kapatın veya sınırı artırın, ardından yeniden test edin.</value></data>
+  <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>{0} sunucusu şu anda bağlantı kabul etmiyor (başlatılıyor, kapatılıyor veya kurtarılıyor). Kısa süre sonra yeniden test edin.</value></data>
+  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>{0} adresine bağlanılamadı. Ana bilgisayar adını, bağlantı noktasını, güvenlik duvarını ve PostgreSQL'in bu adreste dinlediğini kontrol edin.</value></data>
+  <data name="Svc_PgCheckIncomplete" xml:space="preserve"><value>Bağlantı testi tüm gereksinimleri doğrulamadı.</value></data>
+  <data name="Svc_DbPgWithVector" xml:space="preserve"><value>PostgreSQL {0}, pgvector {1} ile.</value></data>
+  <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>PostgreSQL {0} erişilebilir, ancak pgvector uzantısı sunucuda yüklü değil.</value></data>
+  <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>PostgreSQL {0} üzerinde pgvector {1} mevcut, ancak bu rol onu etkinleştiremez. Bir veritabanı yöneticisinden şunu çalıştırmasını isteyin: CREATE EXTENSION vector;</value></data>
+  <data name="Svc_DbPgVectorWillBeEnabled" xml:space="preserve"><value>PostgreSQL {0}; pgvector {1} mevcut ve veritabanı hazırlanırken etkinleştirilecek.</value></data>
+  <data name="Svc_DbDatabaseCreatedOnStart" xml:space="preserve"><value>'{0}' veritabanı henüz yok; ContextIndex başlatıldığında oluşturulacak. {1}</value></data>
+  <data name="Svc_DbConnectionStringInvalid" xml:space="preserve"><value>Bağlantı dizesi geçersiz: {0}</value></data>
+  <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0}, FTS5 ile.</value></data>
+  <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0}, ContextIndex'in gerektirdiği FTS5 (tam metin arama) özelliğine sahip değil.</value></data>
+  <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>SQLite veritabanı açılamıyor: {0}</value></data>
 </root>
