@@ -41,7 +41,7 @@ public sealed record CatalogModel(
     public string Languages { get; init; } = "";
     /// <summary>License text to read before use (shown and linked in the UI).</summary>
     public string LicenseUrl { get; init; } = "";
-    /// <summary>The license has terms beyond a standard open-source license: downloading requires an explicit acknowledgement.</summary>
+    /// <summary>The license has terms beyond a standard permissive license (Apache-2.0, MIT, BSD, ...): downloading requires an explicit acknowledgement.</summary>
     public bool RequiresLicenseAcceptance { get; init; }
     /// <summary>Smaller vector sizes the model was trained for (Matryoshka representation learning), largest first.</summary>
     public IReadOnlyList<int> MatryoshkaDimensions { get; init; } = [];
