@@ -9,7 +9,8 @@ using TreeSitter;
 namespace ContextIndex.Analyzers.Code.TreeSitter;
 
 /// <summary>
-/// Source code analysis with Tree-sitter syntax trees for TypeScript/TSX, JavaScript, Python, Java and Go (<see cref="TreeSitterLanguages"/>).
+/// Source code analysis with Tree-sitter syntax trees for TypeScript/TSX, JavaScript, the scripts of Vue and Svelte components, Python, Java,
+/// Go, Rust, PHP, Ruby, C, C++, Scala and shell scripts (<see cref="TreeSitterLanguages"/>).
 /// Same keys, sections and chunks as the structural analyzer (<see cref="GenericCodeAnalyzer"/>, whose builder it shares), but with exact
 /// declaration ranges (decorators, annotations, generics, nested types, multi-line headers), no declarations from strings, comments or
 /// local scopes, and calls between the declarations of the file (<c>calls</c>, <c>uses</c> for instantiations). Calls between files are
@@ -30,8 +31,8 @@ public sealed class TreeSitterCodeAnalyzer : IContentAnalyzer
     private readonly GenericCodeAnalyzer fallback = new();
 
     public string Id => AnalyzerId;
-    public string DisplayName => "Source code (Tree-sitter: TypeScript, JavaScript, Python, Java, Go)";
-    public string Version => "1.0.0";
+    public string DisplayName => "Source code (Tree-sitter: TypeScript, JavaScript, Vue, Svelte, Python, Java, Go, Rust, PHP, Ruby, C, C++, Scala, shell)";
+    public string Version => "1.1.0";
     /// <summary>Above the structural analyzer (50), below the dedicated analyzers (100); no file is claimed by both.</summary>
     public int Priority => 60;
 
@@ -42,7 +43,8 @@ public sealed class TreeSitterCodeAnalyzer : IContentAnalyzer
     }
 
     /// <summary>True when the file's language is analyzed with Tree-sitter and its grammar loads here (the structural analyzer then skips it).</summary>
-    public static bool Claims(string relativePath) => TreeSitterLanguages.For(relativePath) is { } language && TreeSitterRuntime.IsAvailable(language.Grammar);
+    public static bool Claims(string relativePath) =>
+        TreeSitterLanguages.For(relativePath) is { } language && language.Grammars.All(TreeSitterRuntime.IsAvailable);
 
     public async Task<DocumentAnalysis> AnalyzeAsync(AnalysisContext context, SourceFile file, CancellationToken cancellationToken)
     {
@@ -105,7 +107,7 @@ internal sealed class ParsedFile
     public static ParsedFile? Parse(string path, string rawContent, AnalysisContext context, bool structureOnly, CancellationToken cancellationToken, out string? reason)
     {
         reason = null;
-        if (TreeSitterLanguages.For(path) is not { } selected || TreeSitterRuntime.Grammar(selected.Grammar) is not { } grammar)
+        if (TreeSitterLanguages.For(path) is not { } selected)
         {
             reason = "the grammar is not available";
             return null;
@@ -117,10 +119,19 @@ internal sealed class ParsedFile
             reason = "file larger than " + TreeSitterCodeAnalyzer.MaxCharacters + " characters";
             return null;
         }
-        if (LanguageProfiles.For(selected.Language.Id) is not { } profile) return null;
-        var text = content.Replace("\r\n", "\n", StringComparison.Ordinal);
+        var languageId = selected.Language.Id;
+        if (TreeSitterRuntime.Grammar(TreeSitterLanguages.GrammarFor(languageId, path, content)) is not { } grammar)
+        {
+            reason = "the grammar is not available";
+            return null;
+        }
+        if (LanguageProfiles.For(languageId) is not { } profile) return null;
         var lines = TextUtilities.SplitLines(content);
         var lastLine = DocumentLines.LastLine(lines);
+        // Components (Vue, Svelte): only the script blocks are code; the other lines are blank, so line numbers stay those of the file.
+        var blocks = new List<CodeDeclaration>();
+        var code = TreeSitterLanguages.IsComponent(languageId) ? GenericCodeAnalyzer.ComponentScript(lines, blocks) : content;
+        var text = code.Replace("\r\n", "\n", StringComparison.Ordinal);
         var scanned = CodeScanner.Scan(text, profile.Syntax);
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -133,7 +144,7 @@ internal sealed class ParsedFile
                 reason = "the parser returned no tree";
                 return null;
             }
-            var extractor = TreeSitterLanguages.Create(selected.Language.Id, grammar, scanned, profile, path, CodeModules.ModuleId(path, profile));
+            var extractor = TreeSitterLanguages.Create(languageId, grammar, scanned, profile, path, CodeModules.ModuleId(path, profile));
             syntax = extractor.Extract(tree.RootNode, cancellationToken);
         }
         if (syntax.ErrorLines.Count > 0 && RepairWithStructure(syntax, scanned, profile, lastLine, cancellationToken) is { } hidden)
@@ -145,11 +156,11 @@ internal sealed class ParsedFile
 
         var analysis = new DocumentAnalysis { Title = System.IO.Path.GetFileName(path) };
         var builder = new CodeKnowledgeBuilder(context, path, selected.Language, profile, scanned, lines, lastLine, analysis);
-        builder.Build(syntax.Declarations, [], structureOnly, cancellationToken);
+        builder.Build(syntax.Declarations, blocks, structureOnly, cancellationToken);
         var symbols = new FileSymbols
         {
             Path = path,
-            Language = selected.Language.Id,
+            Language = languageId,
             DocumentKey = context.DocumentKey,
             Syntax = syntax,
             Keys = builder.Keys,

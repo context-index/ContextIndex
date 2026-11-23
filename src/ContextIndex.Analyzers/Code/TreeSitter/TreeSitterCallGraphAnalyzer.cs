@@ -17,8 +17,8 @@ public sealed class TreeSitterCallGraphAnalyzer : ICorpusAnalyzer
     private const int MaxExportDepth = 4;
 
     public string Id => AnalyzerId;
-    public string DisplayName => "Call graph (Tree-sitter: TypeScript, JavaScript, Python, Java, Go)";
-    public string Version => "1.0.0";
+    public string DisplayName => "Call graph (Tree-sitter: TypeScript, JavaScript, Vue, Svelte, Python, Java, Go, Rust, PHP, Ruby, C, C++, Scala, shell)";
+    public string Version => "1.1.0";
 
     public bool CanAnalyze(SourceFileDescriptor file)
     {
