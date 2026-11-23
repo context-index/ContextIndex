@@ -538,6 +538,9 @@
   <data name="CircuitOpen" xml:space="preserve"><value>متوقف مؤقتًا (إخفاقات متكررة)</value></data>
   <data name="ClaudeCodeCommand" xml:space="preserve"><value>Claude Code (سطر الأوامر)</value></data>
   <data name="CodeExtensions" xml:space="preserve"><value>امتدادات ملفات الشيفرة</value></data>
+  <data name="CodexCommand" xml:space="preserve"><value>Codex CLI (سطر الأوامر)</value></data>
+  <data name="CodexConfigHint" xml:space="preserve"><value>يقرأ Codex الملف ~/.codex/config.toml، وفي المشروع الموثوق أيضًا الملف .codex/config.toml؛ وتستخدم إضافة Codex لبيئات التطوير الملف نفسه. أضف الجدول هناك، أو شغّل الأمر أعلاه الذي يكتبه نيابةً عنك.</value></data>
+  <data name="CodexRemoteKeyHint" xml:space="preserve"><value>يقرأ Codex مفتاح API من متغير البيئة CONTEXTINDEX_API_KEY ويرسله كرمز bearer، فلا يُحفظ المفتاح أبدًا في config.toml. عيّن المتغير في البيئة التي تشغّل Codex.</value></data>
   <data name="Collapse" xml:space="preserve"><value>طي</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>طي الكل</value></data>
   <data name="Columns" xml:space="preserve"><value>الأعمدة</value></data>
