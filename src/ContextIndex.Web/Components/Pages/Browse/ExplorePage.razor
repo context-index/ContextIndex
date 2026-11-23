@@ -97,7 +97,7 @@
                     <RowTemplate>
                         <td>
                             <div class="ci-cluster">
-                                <a href="@Ui.EntityUrl(context.Key)" class="ci-cell-title ci-mono">@context.Name</a>
+                                <a href="@Ui.EntityUrl(context.Key)" class="ci-cell-title ci-mono ci-break">@context.Name</a>
                                 @if (context.UncommittedOnly)
                                 {
                                     <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Edit" data-testid="entity-uncommitted">@L["Uncommitted"]</Badge>

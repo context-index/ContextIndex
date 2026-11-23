@@ -311,6 +311,8 @@ public sealed class UiPolishTests(UiPolishFixture fixture, PlaywrightFixture pla
                 .map(n => n.title)
             """);
         Assert.Empty(names);
+        // The table fits the page at 1200 px: the path column narrows (middle ellipsis) instead of widening the table.
+        Assert.True(await table.Locator(".ci-table-scroll").EvaluateAsync<bool>("s => s.scrollWidth <= s.clientWidth + 1"), "The results table scrolls horizontally.");
         await AssertNoHorizontalScrollAsync();
         foreach (var theme in Themes)
         {
