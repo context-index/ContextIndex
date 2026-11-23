@@ -1,0 +1,1130 @@
+---
+title: Knowledge
+description: The Knowledge endpoints of the ContextIndex HTTP API with access, parameters, request and response bodies, status codes and curl examples.
+toc_max_heading_level: 2
+---
+
+Read-only access to the indexed knowledge: search, documents, the documentation hierarchy, entities, table details, dependency traces,
+impact analysis, Mermaid diagrams, the projects and their indexing status. These endpoints accept API keys and OAuth access tokens as
+well as the browser session; scripts, CI jobs and other tools use them. Worked examples: [HTTP API](../../http-api#examples). The same
+features in the web interface: [Search](../../user-guide/search), [Knowledge Explorer](../../user-guide/knowledge-explorer) and
+[Impact Analysis](../../user-guide/impact-analysis).
+
+How to read this page and the `curl` examples: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`GET /api/v1/search`](#get-search) | Hybrid, keyword or semantic search in one, several (project=a&project=b) or all accessible projects. | Read |
+| [`GET /api/v1/documents/{id}`](#get-documents-id) | Read a document (line-range paging). | Read |
+| [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Read a document by project and path. | Read |
+| [`GET /api/v1/projects/{projectId}/documents`](#get-projects-projectid-documents) | List indexed documents of a project. | Read |
+| [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | Documentation hierarchy with missing/ambiguous parent detection. | Read |
+| [`GET /api/v1/entities`](#get-entities) | Find entities by name and kind. | Read |
+| [`GET /api/v1/entities/details`](#get-entities-details) | Entity definitions and direct relationships. | Read |
+| [`GET /api/v1/tables/{name}`](#get-tables-name) | Consolidated table/view details. | Read |
+| [`GET /api/v1/graph/trace`](#get-graph-trace) | Multi-level dependency traversal. | Read |
+| [`GET /api/v1/graph/impact`](#get-graph-impact) | Impact analysis (upstream dependents with paths, certainty and completeness). | Read |
+| [`GET /api/v1/graph/mermaid`](#get-graph-mermaid) | Mermaid relationship diagram. | Read |
+| [`GET /api/v1/projects`](#get-projects) | Accessible projects with statistics. | Read |
+| [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Project details. | Read |
+| [`GET /api/v1/indexing/status`](#get-indexing-status) | Indexing status and recent runs. | Read |
+
+## `GET /api/v1/search` {#get-search}
+
+Hybrid, keyword or semantic search in one, several (project=a&project=b) or all accessible projects.
+
+Default mode hybrid, 10 results per page (max 50). Each project is authorized and searched in its own database (SQLite or PostgreSQL); rankings of different databases are merged without comparing incompatible scores. Results carry project, storage, citation, path, line range and a compact excerpt; fetch full text via /documents. failedProjects lists projects whose database could not be searched (partial result). collapseDuplicates=true merges identical passages of different projects.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `q` | query | string | yes |  | Search text: words, a phrase, an identifier or an error code. Hybrid search combines keyword (full text) and semantic (embedding) matches. |
+| `mode` | query | string, one of `hybrid`, `keyword`, `semantic` | no | `hybrid` | How results are found.<br/>Allowed values:<br/>- `hybrid`: Keyword and semantic search combined (reciprocal rank fusion); falls back to keyword when no embedding model is available.<br/>- `keyword`: Full-text search only (exact words, identifiers, error codes); no embedding model needed.<br/>- `semantic`: Embedding similarity only (meaning, paraphrases, other languages). |
+| `project` | query | array of string | no |  | Project id (lowercase slug). Repeat for several projects (project=a&project=b); omit for every project you can read. |
+| `kind` | query | array of string | no |  | Document kinds to include (repeat for several), for example markdown, csharp, sql, typescript, yaml.<br/>Common values:<br/>- `markdown`: Markdown documentation<br/>- `csharp`: C# source files<br/>- `sql`: SQL scripts and schemas<br/>- `typescript`: TypeScript source files |
+| `branch` | query | string | no |  | Only content indexed from this Git branch (facts count when at least one evidence document comes from the branch). |
+| `pathPrefix` | query | string | no |  | Only documents whose path (source/relative/path) starts with this prefix. |
+| `includeLinked` | query | boolean | no | `false` | Also search the projects linked from the requested projects (documented project dependencies). |
+| `approvedOnly` | query | boolean | no | `false` | Only evidence from approved (centrally managed) source folders; local working copies are ignored. |
+| `committedOnly` | query | boolean | no | `false` | Only evidence from committed Git content; uncommitted changes of working copies are ignored. |
+| `page` | query | integer (int32) | no | `1` | Result page, starting at 1.<br/>Range: 1 to the server limit. |
+| `pageSize` | query | integer (int32) | no | `10` | Results per page (default 10, at most 50 by default). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 50. |
+| `collapseDuplicates` | query | boolean | no | `false` | Merge identical passages found in several projects into one result. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`SearchResponse`](#schema-searchresponse) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/search?q=how%20are%20orders%20cancelled"
+```
+
+## `GET /api/v1/documents/{id}` {#get-documents-id}
+
+Read a document (line-range paging).
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | integer (int64) | yes |  | Document id (documentId in search results).<br/>Range: 1 to the server limit. |
+| `startLine` | query | integer (int32) | no | `1` | First line to return (1-based).<br/>Range: 1 to the server limit. |
+| `endLine` | query | integer (int32) | no |  | Last line to return (inclusive). Omit to read maxLines lines from startLine.<br/>Range: 1 to the server limit. |
+| `maxLines` | query | integer (int32) | no | `400` | Lines per page when endLine is omitted (default 400, at most 2000).<br/>Range: 1 to 2000. |
+| `outline` | query | boolean | no | `false` | Include the document outline (headings with line numbers). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`DocumentContent`](#schema-documentcontent) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/1042"
+```
+
+## `GET /api/v1/projects/{projectId}/document` {#get-projects-projectid-document}
+
+Read a document by project and path.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | path | string | yes |  | Project id (lowercase slug, the id shown under Projects). |
+| `path` | query | string | yes |  | Document path: source/relative/path or relative/path within the project. |
+| `startLine` | query | integer (int32) | no | `1` | First line to return (1-based).<br/>Range: 1 to the server limit. |
+| `endLine` | query | integer (int32) | no |  | Last line to return (inclusive). Omit to read maxLines lines from startLine.<br/>Range: 1 to the server limit. |
+| `maxLines` | query | integer (int32) | no | `400` | Lines per page when endLine is omitted (default 400, at most 2000).<br/>Range: 1 to 2000. |
+| `outline` | query | boolean | no | `false` | Include the document outline (headings with line numbers). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`DocumentContent`](#schema-documentcontent) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/document?path=docs%2Farchitecture%2Forders.md"
+```
+
+## `GET /api/v1/projects/{projectId}/documents` {#get-projects-projectid-documents}
+
+List indexed documents of a project.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | path | string | yes |  | Project id (lowercase slug, the id shown under Projects). |
+| `sourceId` | query | string (uuid) | no |  | Only documents of this source folder (folder id of the project configuration). |
+| `pathPrefix` | query | string | no |  | Only documents whose path (source/relative/path) starts with this prefix. |
+| `kind` | query | string | no |  | Only documents of this kind, for example markdown, csharp or sql. |
+| `offset` | query | integer (int32) | no | `0` | Number of items to skip (paging).<br/>Range: 0 to the server limit. |
+| `limit` | query | integer (int32) | no | `100` | Documents per page (at most 500).<br/>Range: 1 to 500. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of [`DocumentSummary`](#schema-documentsummary) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/documents"
+```
+
+## `GET /api/v1/projects/{projectId}/hierarchy` {#get-projects-projectid-hierarchy}
+
+Documentation hierarchy with missing/ambiguous parent detection.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | path | string | yes |  | Project id (lowercase slug, the id shown under Projects). |
+| `documentId` | query | integer (int64) | no |  | Only the hierarchy below this document.<br/>Range: 1 to the server limit. |
+| `numberingPrefix` | query | string | no |  | Only sections whose numbering starts with this prefix (for example 3.2 for chapter 3.2 and below). |
+| `includeUnnumbered` | query | boolean | no | `false` | Also include sections without numbering. |
+| `maxDepth` | query | integer (int32) | no | `6` | Deepest hierarchy level to return.<br/>Range: 1 to the server limit. |
+| `maxNodes` | query | integer (int32) | no | `500` | Maximum sections in the hierarchy.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`HierarchyResponse`](#schema-hierarchyresponse) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/hierarchy"
+```
+
+## `GET /api/v1/entities` {#get-entities}
+
+Find entities by name and kind.
+
+branch, approvedOnly and committedOnly keep only entities with at least one definition from a matching document (Git branch, approved source folder, committed content). Locations carry scope, branch, commit and uncommitted.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `name` | query | string | no |  | Entity name or part of it (exact=true: the whole name). |
+| `kind` | query | array of string | no |  | Entity kinds to include (repeat for several), for example table, view, class, interface, method, endpoint, feature.<br/>Common values:<br/>- `table`: Database tables<br/>- `class`: Classes<br/>- `method`: Methods and functions<br/>- `endpoint`: HTTP endpoints<br/>- `feature`: Documented features |
+| `project` | query | array of string | no |  | Project id (lowercase slug). Repeat for several projects (project=a&project=b); omit for every project you can read. |
+| `exact` | query | boolean | no | `false` | Match the whole name instead of a part of it. |
+| `page` | query | integer (int32) | no | `1` | Result page, starting at 1.<br/>Range: 1 to the server limit. |
+| `pageSize` | query | integer (int32) | no | `25` | Entities per page.<br/>Range: 1 to 100. |
+| `branch` | query | string | no |  | Only content indexed from this Git branch (facts count when at least one evidence document comes from the branch). |
+| `approvedOnly` | query | boolean | no | `false` | Only evidence from approved (centrally managed) source folders; local working copies are ignored. |
+| `committedOnly` | query | boolean | no | `false` | Only evidence from committed Git content; uncommitted changes of working copies are ignored. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`EntitySearchResponse`](#schema-entitysearchresponse) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/entities"
+```
+
+## `GET /api/v1/entities/details` {#get-entities-details}
+
+Entity definitions and direct relationships.
+
+By default verified and documented facts are used; minimumCertainty=verified|documented|inferred (or includeInferred=true) changes that. branch, approvedOnly and committedOnly filter facts by their evidence documents: a fact counts when at least one evidence document passes, and only passing evidence is returned. Evidence locations carry scope (local/approved), branch, commit and uncommitted; results backed only by uncommitted or local evidence are labelled uncommittedOnly / localOnly.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `key` | query | string | yes |  | Entity key (key in /entities results, such as table:sales.orders) or an unambiguous entity name. |
+| `project` | query | array of string | no |  | Project id (lowercase slug). Repeat for several projects (project=a&project=b); omit for every project you can read. |
+| `includeInferred` | query | boolean | no | `false` | Also use inferred facts (naming conventions, unresolved matches). Same as minimumCertainty=inferred. |
+| `limit` | query | integer (int32) | no | `50` | Maximum relationships per direction.<br/>Range: 1 to the server limit. |
+| `branch` | query | string | no |  | Only content indexed from this Git branch (facts count when at least one evidence document comes from the branch). |
+| `approvedOnly` | query | boolean | no | `false` | Only evidence from approved (centrally managed) source folders; local working copies are ignored. |
+| `committedOnly` | query | boolean | no | `false` | Only evidence from committed Git content; uncommitted changes of working copies are ignored. |
+| `minimumCertainty` | query | string, one of `verified`, `documented`, `inferred` | no | `documented` | Least certain facts to use.<br/>Allowed values:<br/>- `verified`: Only facts verified from code or schema (resolved symbols, foreign keys).<br/>- `documented`: Verified facts and facts stated in documentation (default).<br/>- `inferred`: Also inferred facts (naming conventions, heuristics); overrides includeInferred. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`EntityDetails`](#schema-entitydetails) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/entities/details?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/tables/{name}` {#get-tables-name}
+
+Consolidated table/view details.
+
+By default verified and documented facts are used; minimumCertainty=verified|documented|inferred (or includeInferred=true) changes that. branch, approvedOnly and committedOnly filter facts by their evidence documents: a fact counts when at least one evidence document passes, and only passing evidence is returned. Evidence locations carry scope (local/approved), branch, commit and uncommitted; results backed only by uncommitted or local evidence are labelled uncommittedOnly / localOnly.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `name` | path | string | yes |  | Table or view name, optionally with schema. |
+| `project` | query | array of string | no |  | Project id (lowercase slug). Repeat for several projects (project=a&project=b); omit for every project you can read. |
+| `includeInferred` | query | boolean | no | `false` | Also use inferred facts (naming conventions, unresolved matches). Same as minimumCertainty=inferred. |
+| `branch` | query | string | no |  | Only content indexed from this Git branch (facts count when at least one evidence document comes from the branch). |
+| `approvedOnly` | query | boolean | no | `false` | Only evidence from approved (centrally managed) source folders; local working copies are ignored. |
+| `committedOnly` | query | boolean | no | `false` | Only evidence from committed Git content; uncommitted changes of working copies are ignored. |
+| `minimumCertainty` | query | string, one of `verified`, `documented`, `inferred` | no | `documented` | Least certain facts to use.<br/>Allowed values:<br/>- `verified`: Only facts verified from code or schema (resolved symbols, foreign keys).<br/>- `documented`: Verified facts and facts stated in documentation (default).<br/>- `inferred`: Also inferred facts (naming conventions, heuristics); overrides includeInferred. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`TableDetails`](#schema-tabledetails) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/tables/sales.orders"
+```
+
+## `GET /api/v1/graph/trace` {#get-graph-trace}
+
+Multi-level dependency traversal.
+
+By default verified and documented facts are used; minimumCertainty=verified|documented|inferred (or includeInferred=true) changes that. branch, approvedOnly and committedOnly filter facts by their evidence documents: a fact counts when at least one evidence document passes, and only passing evidence is returned. Evidence locations carry scope (local/approved), branch, commit and uncommitted; results backed only by uncommitted or local evidence are labelled uncommittedOnly / localOnly.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `key` | query | string | yes |  | Entity key (key in /entities results, such as table:sales.orders) or an unambiguous entity name. |
+| `direction` | query | string, one of `downstream`, `upstream`, `both` | no | `downstream` | Which way to traverse relationships.<br/>Allowed values:<br/>- `downstream`: What the entity depends on (calls, reads, references).<br/>- `upstream`: What depends on the entity (callers, readers).<br/>- `both`: Both directions. |
+| `depth` | query | integer (int32) | no |  | Relationship levels to follow from the start (default 3 for traces, 1-2 in the explorer). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 8. |
+| `relationKind` | query | array of string | no |  | Only relations of these kinds (repeat), for example calls, reads, writes, references, foreign_key, depends_on.<br/>Common values:<br/>- `calls`: Method calls<br/>- `reads`: Reads of tables or views<br/>- `writes`: Writes to tables<br/>- `references`: Type and symbol references<br/>- `foreign_key`: Foreign keys between tables<br/>- `depends_on`: Declared dependencies |
+| `includeInferred` | query | boolean | no | `false` | Also use inferred facts (naming conventions, unresolved matches). Same as minimumCertainty=inferred. |
+| `includeUnresolved` | query | boolean | no | `false` | Also follow relations whose target could not be resolved to an entity. |
+| `maxNodes` | query | integer (int32) | no |  | Maximum nodes in the result. The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 1000. |
+| `project` | query | array of string | no |  | Project id (lowercase slug). Repeat for several projects (project=a&project=b); omit for every project you can read. |
+| `branch` | query | string | no |  | Only content indexed from this Git branch (facts count when at least one evidence document comes from the branch). |
+| `approvedOnly` | query | boolean | no | `false` | Only evidence from approved (centrally managed) source folders; local working copies are ignored. |
+| `committedOnly` | query | boolean | no | `false` | Only evidence from committed Git content; uncommitted changes of working copies are ignored. |
+| `minimumCertainty` | query | string, one of `verified`, `documented`, `inferred` | no | `documented` | Least certain facts to use.<br/>Allowed values:<br/>- `verified`: Only facts verified from code or schema (resolved symbols, foreign keys).<br/>- `documented`: Verified facts and facts stated in documentation (default).<br/>- `inferred`: Also inferred facts (naming conventions, heuristics); overrides includeInferred. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`GraphResult`](#schema-graphresult) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/trace?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/graph/impact` {#get-graph-impact}
+
+Impact analysis (upstream dependents with paths, certainty and completeness).
+
+By default verified and documented facts are used; minimumCertainty=verified|documented|inferred (or includeInferred=true) changes that. branch, approvedOnly and committedOnly filter facts by their evidence documents: a fact counts when at least one evidence document passes, and only passing evidence is returned. Evidence locations carry scope (local/approved), branch, commit and uncommitted; results backed only by uncommitted or local evidence are labelled uncommittedOnly / localOnly.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `key` | query | string | yes |  | Entity key (key in /entities results, such as table:sales.orders) or an unambiguous entity name. |
+| `depth` | query | integer (int32) | no |  | Relationship levels to follow from the start (default 3 for traces, 1-2 in the explorer). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 8. |
+| `includeInferred` | query | boolean | no | `false` | Also use inferred facts (naming conventions, unresolved matches). Same as minimumCertainty=inferred. |
+| `maxNodes` | query | integer (int32) | no |  | Maximum nodes in the result. The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 1000. |
+| `diagram` | query | boolean | no | `false` | Also return a Mermaid diagram of the impact. |
+| `project` | query | array of string | no |  | Project id (lowercase slug). Repeat for several projects (project=a&project=b); omit for every project you can read. |
+| `branch` | query | string | no |  | Only content indexed from this Git branch (facts count when at least one evidence document comes from the branch). |
+| `approvedOnly` | query | boolean | no | `false` | Only evidence from approved (centrally managed) source folders; local working copies are ignored. |
+| `committedOnly` | query | boolean | no | `false` | Only evidence from committed Git content; uncommitted changes of working copies are ignored. |
+| `minimumCertainty` | query | string, one of `verified`, `documented`, `inferred` | no | `documented` | Least certain facts to use.<br/>Allowed values:<br/>- `verified`: Only facts verified from code or schema (resolved symbols, foreign keys).<br/>- `documented`: Verified facts and facts stated in documentation (default).<br/>- `inferred`: Also inferred facts (naming conventions, heuristics); overrides includeInferred. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ImpactReport`](#schema-impactreport) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/impact?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/graph/mermaid` {#get-graph-mermaid}
+
+Mermaid relationship diagram.
+
+By default verified and documented facts are used; minimumCertainty=verified|documented|inferred (or includeInferred=true) changes that. branch, approvedOnly and committedOnly filter facts by their evidence documents: a fact counts when at least one evidence document passes, and only passing evidence is returned. Evidence locations carry scope (local/approved), branch, commit and uncommitted; results backed only by uncommitted or local evidence are labelled uncommittedOnly / localOnly.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `key` | query | string | yes |  | Entity key (key in /entities results, such as table:sales.orders) or an unambiguous entity name. |
+| `direction` | query | string, one of `upstream`, `downstream`, `both` | no | `upstream` | Which way to traverse relationships.<br/>Allowed values:<br/>- `upstream`: What depends on the entity (default).<br/>- `downstream`: What the entity depends on.<br/>- `both`: Both directions. |
+| `depth` | query | integer (int32) | no |  | Relationship levels to follow from the start (default 3 for traces, 1-2 in the explorer). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 8. |
+| `includeInferred` | query | boolean | no | `false` | Also use inferred facts (naming conventions, unresolved matches). Same as minimumCertainty=inferred. |
+| `project` | query | array of string | no |  | Project id (lowercase slug). Repeat for several projects (project=a&project=b); omit for every project you can read. |
+| `branch` | query | string | no |  | Only content indexed from this Git branch (facts count when at least one evidence document comes from the branch). |
+| `approvedOnly` | query | boolean | no | `false` | Only evidence from approved (centrally managed) source folders; local working copies are ignored. |
+| `committedOnly` | query | boolean | no | `false` | Only evidence from committed Git content; uncommitted changes of working copies are ignored. |
+| `minimumCertainty` | query | string, one of `verified`, `documented`, `inferred` | no | `documented` | Least certain facts to use.<br/>Allowed values:<br/>- `verified`: Only facts verified from code or schema (resolved symbols, foreign keys).<br/>- `documented`: Verified facts and facts stated in documentation (default).<br/>- `inferred`: Also inferred facts (naming conventions, heuristics); overrides includeInferred. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `text/plain`: string |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/mermaid?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/projects` {#get-projects}
+
+Accessible projects with statistics.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of [`ProjectInformation`](#schema-projectinformation) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects"
+```
+
+## `GET /api/v1/projects/{projectId}` {#get-projects-projectid}
+
+Project details.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | path | string | yes |  | Project id (lowercase slug, the id shown under Projects). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectInformation`](#schema-projectinformation) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend"
+```
+
+## `GET /api/v1/indexing/status` {#get-indexing-status}
+
+Indexing status and recent runs.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | query | string | no |  | Only this project (project id). Omit for every project you can access. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexingStatus`](#schema-indexingstatus) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/indexing/status"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `DiagnosticSummary` {#schema-diagnosticsummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer (int64) | yes |  |
+| `runId` | string (uuid) | yes |  |
+| `projectId` | string | yes |  |
+| `path` | string, nullable | yes |  |
+| `stage` | string | yes |  |
+| `component` | string, nullable | yes |  |
+| `severity` | string | yes |  |
+| `message` | string | yes |  |
+| `line` | integer (int32), nullable | yes |  |
+| `attempts` | integer (int32) | yes |  |
+| `createdAt` | string (date-time) | yes |  |
+
+### `DocumentContent` {#schema-documentcontent}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `document` | [`DocumentSummary`](#schema-documentsummary) | yes |  |
+| `startLine` | integer (int32) | no |  |
+| `endLine` | integer (int32) | no |  |
+| `totalLines` | integer (int32) | no |  |
+| `truncated` | boolean | no |  |
+| `nextStartLine` | integer (int32), nullable | no |  |
+| `content` | string | yes |  |
+| `outline` | array of [`OutlineItem`](#schema-outlineitem), nullable | no |  |
+
+### `DocumentSummary` {#schema-documentsummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `documentId` | integer (int64) | yes |  |
+| `projectId` | string | yes |  |
+| `source` | string | yes |  |
+| `path` | string | yes |  |
+| `title` | string | yes |  |
+| `kind` | string | yes |  |
+| `numbering` | string, nullable | no |  |
+| `language` | string, nullable | no |  |
+| `lineCount` | integer (int32) | no |  |
+| `sizeBytes` | integer (int64) | no |  |
+| `branch` | string, nullable | no |  |
+| `commit` | string, nullable | no |  |
+| `uncommitted` | boolean | no |  |
+| `scope` | string | no |  |
+| `indexedAt` | string (date-time) | no |  |
+| `modifiedAt` | string (date-time), nullable | no |  |
+| `analysisStatus` | string | no |  |
+
+### `DuplicateLocation` {#schema-duplicatelocation}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `source` | string | yes |  |
+| `path` | string | yes |  |
+| `startLine` | integer (int32) | yes |  |
+| `documentId` | integer (int64) | yes |  |
+
+### `EntityDefinition` {#schema-entitydefinition}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `location` | [`EntityLocation`](#schema-entitylocation) | yes |  |
+| `signature` | string, nullable | no |  |
+| `description` | string, nullable | no |  |
+| `properties` | map of string to string, nullable | no |  |
+| `origin` | string | no |  |
+
+### `EntityDetails` {#schema-entitydetails}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `entity` | [`EntitySummary`](#schema-entitysummary) | yes |  |
+| `definitions` | array of [`EntityDefinition`](#schema-entitydefinition) | no |  |
+| `outgoing` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `incoming` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `children` | array of [`EntitySummary`](#schema-entitysummary) | no |  |
+| `truncated` | boolean | no |  |
+| `notes` | array of string | no |  |
+
+### `EntityLocation` {#schema-entitylocation}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `documentId` | integer (int64) | yes |  |
+| `projectId` | string | yes |  |
+| `source` | string | yes |  |
+| `path` | string | yes |  |
+| `startLine` | integer (int32) | yes |  |
+| `endLine` | integer (int32) | yes |  |
+| `certainty` | string | yes |  |
+| `scope` | string | no | Default: `local`. |
+| `branch` | string, nullable | no |  |
+| `commit` | string, nullable | no |  |
+| `uncommitted` | boolean | no | Default: `false`. |
+
+### `EntitySearchResponse` {#schema-entitysearchresponse}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `items` | array of [`EntitySummary`](#schema-entitysummary) | yes |  |
+| `hasMore` | boolean | yes |  |
+
+### `EntitySummary` {#schema-entitysummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `kind` | string | yes |  |
+| `name` | string | yes |  |
+| `qualifiedName` | string, nullable | no |  |
+| `projects` | array of string | yes |  |
+| `primaryLocation` | [`EntityLocation`](#schema-entitylocation) | yes |  |
+| `definitions` | integer (int32) | no |  |
+| `certainty` | string | yes |  |
+| `uncommittedOnly` | boolean | no |  |
+| `localOnly` | boolean | no |  |
+
+### `GraphCompleteness` {#schema-graphcompleteness}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `truncated` | boolean | no |  |
+| `unresolvedReferences` | integer (int32) | no |  |
+| `ambiguousReferences` | integer (int32) | no |  |
+| `excludedInferredEdges` | integer (int32) | no |  |
+| `cyclesDetected` | boolean | no |  |
+| `notes` | array of string | no |  |
+| `isComplete` | boolean | no |  |
+
+### `GraphEdge` {#schema-graphedge}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `from` | string | yes |  |
+| `to` | string | yes |  |
+| `kind` | string | yes |  |
+| `certainty` | string | yes |  |
+| `resolution` | string | yes |  |
+| `evidence` | [`EntityLocation`](#schema-entitylocation) | yes |  |
+| `crossProject` | boolean | no |  |
+| `uncommittedOnly` | boolean | no |  |
+| `localOnly` | boolean | no |  |
+
+### `GraphNode` {#schema-graphnode}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `kind` | string | yes |  |
+| `name` | string | yes |  |
+| `projects` | array of string | no |  |
+| `distance` | integer (int32) | no |  |
+| `resolved` | boolean | no |  |
+| `location` | [`EntityLocation`](#schema-entitylocation), nullable | no |  |
+| `uncommittedOnly` | boolean | no |  |
+| `localOnly` | boolean | no |  |
+
+### `GraphResult` {#schema-graphresult}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `root` | [`GraphNode`](#schema-graphnode) | yes |  |
+| `direction` | string | yes |  |
+| `depth` | integer (int32) | no |  |
+| `nodes` | array of [`GraphNode`](#schema-graphnode) | no |  |
+| `edges` | array of [`GraphEdge`](#schema-graphedge) | no |  |
+| `cycles` | array of array of string | no |  |
+| `unresolvedEdges` | array of [`GraphEdge`](#schema-graphedge) | no |  |
+| `completeness` | [`GraphCompleteness`](#schema-graphcompleteness) | yes |  |
+| `includedCertainty` | string | no |  |
+
+### `HierarchyIssue` {#schema-hierarchyissue}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string | yes |  |
+| `sectionId` | integer (int64) | yes |  |
+| `path` | string | yes |  |
+| `numbering` | string, nullable | yes |  |
+| `message` | string | yes |  |
+| `candidates` | array of string | yes |  |
+
+### `HierarchyNode` {#schema-hierarchynode}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `sectionId` | integer (int64) | yes |  |
+| `documentId` | integer (int64) | yes |  |
+| `path` | string | yes |  |
+| `numbering` | string, nullable | no |  |
+| `title` | string | yes |  |
+| `level` | integer (int32) | no |  |
+| `startLine` | integer (int32) | no |  |
+| `endLine` | integer (int32) | no |  |
+| `parentResolution` | string | no |  |
+| `issues` | array of string | no |  |
+| `children` | array of [`HierarchyNode`](#schema-hierarchynode) | no |  |
+
+### `HierarchyResponse` {#schema-hierarchyresponse}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `roots` | array of [`HierarchyNode`](#schema-hierarchynode) | no |  |
+| `issues` | array of [`HierarchyIssue`](#schema-hierarchyissue) | no |  |
+| `totalSections` | integer (int32) | no |  |
+| `returnedNodes` | integer (int32) | no |  |
+| `truncated` | boolean | no |  |
+| `note` | string | no |  |
+
+### `ImpactGroup` {#schema-impactgroup}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `kind` | string | yes |  |
+| `count` | integer (int32) | yes |  |
+| `items` | array of [`ImpactItem`](#schema-impactitem) | yes |  |
+
+### `ImpactItem` {#schema-impactitem}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `entity` | [`GraphNode`](#schema-graphnode) | yes |  |
+| `distance` | integer (int32) | no |  |
+| `pathCertainty` | string | yes |  |
+| `pathUncommitted` | boolean | no |  |
+| `explanation` | string | yes |  |
+| `path` | array of [`GraphEdge`](#schema-graphedge) | no |  |
+
+### `ImpactReport` {#schema-impactreport}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `target` | [`GraphNode`](#schema-graphnode) | yes |  |
+| `includedParts` | array of [`GraphNode`](#schema-graphnode) | no |  |
+| `affectedProjects` | array of string | no |  |
+| `groups` | array of [`ImpactGroup`](#schema-impactgroup) | no |  |
+| `unresolvedEdges` | array of [`GraphEdge`](#schema-graphedge) | no |  |
+| `cycles` | array of array of string | no |  |
+| `completeness` | [`GraphCompleteness`](#schema-graphcompleteness) | yes |  |
+| `includedCertainty` | string | no |  |
+| `mermaid` | string, nullable | no |  |
+| `disclaimer` | string | no |  |
+
+### `IndexProgress` {#schema-indexprogress}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `runId` | string (uuid) | yes |  |
+| `projectId` | string | yes |  |
+| `phase` | string | yes |  |
+| `currentSource` | string, nullable | no |  |
+| `currentFile` | string, nullable | no |  |
+| `filesTotal` | integer (int32) | no |  |
+| `filesProcessed` | integer (int32) | no |  |
+| `embeddingsTotal` | integer (int32) | no |  |
+| `embeddingsDone` | integer (int32) | no |  |
+| `errors` | integer (int32) | no |  |
+| `startedAt` | string (date-time) | no |  |
+| `updatedAt` | string (date-time) | no |  |
+| `percent` | number (double) | no |  |
+
+### `IndexRunSummary` {#schema-indexrunsummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `projectId` | string | yes |  |
+| `status` | string | yes |  |
+| `trigger` | string | yes |  |
+| `fullRebuild` | boolean | no |  |
+| `queuedAt` | string (date-time) | no |  |
+| `startedAt` | string (date-time), nullable | no |  |
+| `finishedAt` | string (date-time), nullable | no |  |
+| `durationSeconds` | number (double), nullable | no |  |
+| `filesDiscovered` | integer (int32) | no |  |
+| `filesAdded` | integer (int32) | no |  |
+| `filesChanged` | integer (int32) | no |  |
+| `filesUnchanged` | integer (int32) | no |  |
+| `filesDeleted` | integer (int32) | no |  |
+| `filesRenamed` | integer (int32) | no |  |
+| `filesFailed` | integer (int32) | no |  |
+| `filesSkipped` | integer (int32) | no |  |
+| `chunksEmbedded` | integer (int32) | no |  |
+| `embeddingsPending` | integer (int32) | no |  |
+| `entitiesExtracted` | integer (int32) | no |  |
+| `relationsExtracted` | integer (int32) | no |  |
+| `summary` | string, nullable | no |  |
+| `error` | string, nullable | no |  |
+| `requestedBy` | string, nullable | no |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), nullable | no |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `queueWaitMs` | number (double), nullable | no |  |
+| `scanMs` | integer (int64) | no |  |
+| `readMs` | integer (int64) | no |  |
+| `parseMs` | integer (int64) | no |  |
+| `storeMs` | integer (int64) | no |  |
+| `corpusMs` | integer (int64) | no |  |
+| `linkMs` | integer (int64) | no |  |
+| `embedMs` | integer (int64) | no |  |
+| `bytesRead` | integer (int64) | no |  |
+| `cpuTimeMs` | integer (int64) | no |  |
+| `cpuPercent` | number (double), nullable | no |  |
+| `peakWorkingSetBytes` | integer (int64) | no |  |
+| `filesPerSecond` | number (double), nullable | no |  |
+| `embeddingsPerSecond` | number (double), nullable | no |  |
+
+### `IndexingStatus` {#schema-indexingstatus}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projects` | array of [`ProjectIndexingStatus`](#schema-projectindexingstatus) | no |  |
+| `recentRuns` | array of [`IndexRunSummary`](#schema-indexrunsummary) | no |  |
+
+### `OutlineItem` {#schema-outlineitem}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `numbering` | string, nullable | yes |  |
+| `title` | string | yes |  |
+| `level` | integer (int32) | yes |  |
+| `startLine` | integer (int32) | yes |  |
+| `endLine` | integer (int32) | yes |  |
+
+### `ProjectFailure` {#schema-projectfailure}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `reason` | string | yes |  |
+
+### `ProjectFolderInfo` {#schema-projectfolderinfo}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+| `kind` | string | yes |  |
+| `enabled` | boolean | no |  |
+| `path` | string, nullable | no |  |
+| `gitMode` | string | yes |  |
+| `gitRef` | string, nullable | no |  |
+| `scope` | string | no |  |
+| `lastIndexedAt` | string (date-time), nullable | no |  |
+| `lastIndexedBranch` | string, nullable | no |  |
+| `lastIndexedCommit` | string, nullable | no |  |
+
+### `ProjectIndexingStatus` {#schema-projectindexingstatus}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `running` | boolean | no |  |
+| `progress` | [`IndexProgress`](#schema-indexprogress), nullable | no |  |
+| `lastRun` | [`IndexRunSummary`](#schema-indexrunsummary), nullable | no |  |
+| `lastSuccessfulRun` | [`IndexRunSummary`](#schema-indexrunsummary), nullable | no |  |
+| `queuedRuns` | integer (int32) | no |  |
+| `documents` | integer (int64) | no |  |
+| `embeddedChunks` | integer (int64) | no |  |
+| `chunks` | integer (int64) | no |  |
+| `unresolvedRelations` | integer (int64) | no |  |
+| `recentProblems` | array of [`DiagnosticSummary`](#schema-diagnosticsummary) | no |  |
+
+### `ProjectInformation` {#schema-projectinformation}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `name` | string | yes |  |
+| `description` | string, nullable | no |  |
+| `enabled` | boolean | no |  |
+| `indexingMode` | string | no |  |
+| `folders` | array of [`ProjectFolderInfo`](#schema-projectfolderinfo) | no |  |
+| `linkedProjects` | array of string | no |  |
+| `documents` | integer (int64) | no |  |
+| `chunks` | integer (int64) | no |  |
+| `entities` | integer (int64) | no |  |
+| `relations` | integer (int64) | no |  |
+| `unresolvedRelations` | integer (int64) | no |  |
+| `embeddedChunks` | integer (int64) | no |  |
+| `documentsByKind` | map of string to integer (int64) | no |  |
+| `entitiesByKind` | map of string to integer (int64) | no |  |
+| `relationsByCertainty` | map of string to integer (int64) | no |  |
+| `lastIndexedAt` | string (date-time), nullable | no |  |
+| `lastRunStatus` | string, nullable | no |  |
+| `embeddingModel` | string, nullable | no |  |
+| `storage` | string, nullable | no |  |
+| `subProjects` | [`SubProjectsSummary`](#schema-subprojectssummary), nullable | no |  |
+
+### `RelatedEntitySummary` {#schema-relatedentitysummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `kind` | string | yes |  |
+| `name` | string | yes |  |
+| `projectId` | string | yes |  |
+| `documentId` | integer (int64) | yes |  |
+| `location` | string | yes |  |
+| `relations` | array of string | yes |  |
+
+### `RelationshipItem` {#schema-relationshipitem}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `kind` | string | yes |  |
+| `direction` | string | yes |  |
+| `otherKey` | string | yes |  |
+| `otherName` | string, nullable | no |  |
+| `otherKind` | string, nullable | no |  |
+| `certainty` | string | yes |  |
+| `resolution` | string | yes |  |
+| `evidence` | [`EntityLocation`](#schema-entitylocation) | yes |  |
+| `description` | string, nullable | no |  |
+| `crossProject` | boolean | no |  |
+| `uncommittedOnly` | boolean | no |  |
+| `localOnly` | boolean | no |  |
+
+### `SearchResponse` {#schema-searchresponse}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `query` | string | yes |  |
+| `modeRequested` | string | yes |  |
+| `modeUsed` | string | yes |  |
+| `page` | integer (int32) | no |  |
+| `pageSize` | integer (int32) | no |  |
+| `totalResults` | integer (int32) | no |  |
+| `hasMore` | boolean | no |  |
+| `projectsSearched` | array of string | no |  |
+| `results` | array of [`SearchResultItem`](#schema-searchresultitem) | no |  |
+| `relatedEntities` | array of [`RelatedEntitySummary`](#schema-relatedentitysummary) | no |  |
+| `warnings` | array of string | no |  |
+| `elapsedMs` | integer (int64) | no |  |
+| `projects` | array of [`SearchedProject`](#schema-searchedproject) | no |  |
+| `failedProjects` | array of [`ProjectFailure`](#schema-projectfailure) | no |  |
+| `partial` | boolean | no |  |
+
+### `SearchResultItem` {#schema-searchresultitem}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `documentId` | integer (int64) | yes |  |
+| `chunkId` | integer (int64) | yes |  |
+| `projectId` | string | yes |  |
+| `source` | string | yes |  |
+| `path` | string | yes |  |
+| `title` | string | yes |  |
+| `kind` | string | yes |  |
+| `headingPath` | string, nullable | no |  |
+| `startLine` | integer (int32) | no |  |
+| `endLine` | integer (int32) | no |  |
+| `excerpt` | string | yes |  |
+| `excerptStartLine` | integer (int32) | no |  |
+| `excerptEndLine` | integer (int32) | no |  |
+| `score` | number (double) | no |  |
+| `matchedBy` | string | yes |  |
+| `branch` | string, nullable | no |  |
+| `commit` | string, nullable | no |  |
+| `uncommitted` | boolean | no |  |
+| `scope` | string | no |  |
+| `otherMatchesInDocument` | integer (int32) | no |  |
+| `projectName` | string, nullable | no |  |
+| `storage` | string, nullable | no |  |
+| `citation` | string, nullable | no |  |
+| `alsoFoundIn` | array of [`DuplicateLocation`](#schema-duplicatelocation) | no |  |
+
+### `SearchedProject` {#schema-searchedproject}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `name` | string, nullable | no |  |
+| `storage` | string, nullable | no |  |
+| `status` | string | yes |  |
+| `error` | string, nullable | no |  |
+
+### `SubProjectBrief` {#schema-subprojectbrief}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `type` | string | yes |  |
+| `ecosystem` | string | yes |  |
+
+### `SubProjectsSummary` {#schema-subprojectssummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `count` | integer (int32) | no |  |
+| `items` | array of [`SubProjectBrief`](#schema-subprojectbrief) | no |  |
+| `hint` | string | no |  |
+
+### `TableColumnInfo` {#schema-tablecolumninfo}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `dataType` | string, nullable | no |  |
+| `nullable` | boolean, nullable | no |  |
+| `primaryKey` | boolean | no |  |
+| `foreignKey` | boolean | no |  |
+| `references` | string, nullable | no |  |
+| `description` | string, nullable | no |  |
+| `sources` | array of string | no |  |
+
+### `TableDetails` {#schema-tabledetails}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `table` | [`EntitySummary`](#schema-entitysummary) | yes |  |
+| `definitions` | array of [`EntityDefinition`](#schema-entitydefinition) | no |  |
+| `columns` | array of [`TableColumnInfo`](#schema-tablecolumninfo) | no |  |
+| `foreignKeys` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `referencedBy` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `indexes` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `triggers` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `usedBy` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `documentation` | array of [`RelationshipItem`](#schema-relationshipitem) | no |  |
+| `notes` | array of string | no |  |
+
+{/* END GENERATED API REFERENCE */}

@@ -1,0 +1,780 @@
+---
+title: Monitoring
+description: The Monitoring endpoints of the ContextIndex HTTP API with access, parameters, request and response bodies, status codes and curl examples.
+toc_max_heading_level: 2
+---
+
+The monitoring data of the projects you can read: in-app notifications (health alerts) and their acknowledgement, the indexing
+statistics, the knowledge quality report and the API and MCP usage of a project, and the indexing runs with their logs. Browser session
+only. In the web interface: [Indexing jobs](../../user-guide/indexing-jobs); the monitoring of the whole installation is in
+[Monitoring administration](./monitoring-administration).
+
+How to read this page and the `curl` examples: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`GET /api/v1/monitoring/notifications`](#get-monitoring-notifications) | In-app notifications (health alerts) visible to the caller: project alerts for readers of the project, system alerts for administrators. | Session |
+| [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Acknowledge a notification (project alerts: project managers; system alerts: administrators). | Session |
+| [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Indexing statistics of a project: files, content, durations, throughput, freshness, embedding model, reindex estimate and run performance history. | Session |
+| [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Knowledge quality report: unresolved relations, broken document references, hierarchy issues, duplicate and undocumented entities. | Session |
+| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | HTTP API and MCP usage of a project (range 15m … 1y, or from/to; operations and status codes, no per-user or per-key breakdown). | Session |
+| [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Indexing runs of readable projects with phase timings, filterable by project, status, trigger, date range and file. | Session |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | One indexing run: metrics, timings, live progress and diagnostic counts. | Session |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Chronological, searchable log of an indexing run (Debug/Information/Warning/Error; filter by level, stage, file and text). | Session |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Export the log of an indexing run as JSON or CSV (server paths redacted). | Session |
+| [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Queue a run that retries the failed files of a run (project managers). | Session |
+
+## `GET /api/v1/monitoring/notifications` {#get-monitoring-notifications}
+
+In-app notifications (health alerts) visible to the caller: project alerts for readers of the project, system alerts for administrators.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | query | string | no |  | Only this project (project id). Omit for every project you can access. |
+| `includeResolved` | query | boolean | no | `false` | Also return resolved notifications. |
+| `limit` | query | integer (int32) | no |  | Maximum number of items to return.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationList`](#schema-notificationlist) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/notifications"
+```
+
+## `POST /api/v1/monitoring/notifications/{id}/acknowledge` {#post-monitoring-notifications-id-acknowledge}
+
+Acknowledge a notification (project alerts: project managers; system alerts: administrators).
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | integer (int64) | yes |  | Notification id.<br/>Range: 1 to the server limit. |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`NotificationItem`](#schema-notificationitem) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/monitoring/notifications/87/acknowledge"
+```
+
+## `GET /api/v1/monitoring/projects/{projectId}/indexing` {#get-monitoring-projects-projectid-indexing}
+
+Indexing statistics of a project: files, content, durations, throughput, freshness, embedding model, reindex estimate and run performance history.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | path | string | yes |  | Project id (lowercase slug, the id shown under Projects). |
+| `history` | query | integer (int32) | no | `50` | Number of recent runs in the performance history.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectIndexingAnalytics`](#schema-projectindexinganalytics) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/indexing"
+```
+
+## `GET /api/v1/monitoring/projects/{projectId}/quality` {#get-monitoring-projects-projectid-quality}
+
+Knowledge quality report: unresolved relations, broken document references, hierarchy issues, duplicate and undocumented entities.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | path | string | yes |  | Project id (lowercase slug, the id shown under Projects). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`KnowledgeQualityReport`](#schema-knowledgequalityreport) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/quality"
+```
+
+## `GET /api/v1/monitoring/projects/{projectId}/usage` {#get-monitoring-projects-projectid-usage}
+
+HTTP API and MCP usage of a project (range 15m … 1y, or from/to; operations and status codes, no per-user or per-key breakdown).
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | path | string | yes |  | Project id (lowercase slug, the id shown under Projects). |
+| `range` | query | string | no | `24h` | Time window ending now (or pass from and to instead).<br/>Common values:<br/>- `15m`: Last 15 minutes<br/>- `1h`: Last hour<br/>- `6h`: Last 6 hours<br/>- `24h`: Last 24 hours<br/>- `7d`: Last 7 days<br/>- `30d`: Last 30 days<br/>- `90d`: Last 90 days<br/>- `1y`: Last year |
+| `groupBy` | query | string | no | `operation` | Dimension to group by (no per-user or per-key data).<br/>Common values:<br/>- `operation`: Endpoint or MCP tool<br/>- `status`: HTTP status code<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP or stdio |
+| `from` | query | string (date-time) | no |  | Start of the time window (ISO 8601, UTC recommended). |
+| `to` | query | string (date-time) | no |  | End of the time window (ISO 8601); default now. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`RequestAnalytics`](#schema-requestanalytics) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/projects/shop-backend/usage"
+```
+
+## `GET /api/v1/monitoring/indexing/runs` {#get-monitoring-indexing-runs}
+
+Indexing runs of readable projects with phase timings, filterable by project, status, trigger, date range and file.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `projectId` | query | string | no |  | Only this project (project id). Omit for every project you can access. |
+| `status` | query | string | no |  | Only runs with this status.<br/>Common values:<br/>- `Queued`: Waiting<br/>- `Running`: In progress<br/>- `Succeeded`: Finished<br/>- `CompletedWithErrors`: Finished with file errors<br/>- `Failed`: Failed<br/>- `Cancelled`: Cancelled<br/>- `Interrupted`: Interrupted by a restart |
+| `trigger` | query | string | no |  | Only runs started this way.<br/>Common values:<br/>- `Manual`: UI<br/>- `Schedule`: Interval<br/>- `Watch`: File watcher<br/>- `Startup`: Start of the server<br/>- `Api`: HTTP API<br/>- `Cli`: Command line<br/>- `ConfigurationChange`: Project configuration change<br/>- `StorageMigration`: Database change |
+| `from` | query | string (date-time) | no |  | Start of the time window (ISO 8601, UTC recommended). |
+| `to` | query | string (date-time) | no |  | End of the time window (ISO 8601); default now. |
+| `file` | query | string | no |  | Only entries of this file (path, or part of it). |
+| `fullRebuild` | query | boolean | no | `false` | Re-read every file instead of only changed ones. |
+| `offset` | query | integer (int32) | no | `0` | Number of items to skip (paging).<br/>Range: 0 to the server limit. |
+| `limit` | query | integer (int32) | no |  | Maximum number of items to return.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexRunPage`](#schema-indexrunpage) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs"
+```
+
+## `GET /api/v1/monitoring/indexing/runs/{runId}` {#get-monitoring-indexing-runs-runid}
+
+One indexing run: metrics, timings, live progress and diagnostic counts.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `runId` | path | string (uuid) | yes |  | Indexing run id. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexRunDetail`](#schema-indexrundetail) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/monitoring/indexing/runs/{runId}/log` {#get-monitoring-indexing-runs-runid-log}
+
+Chronological, searchable log of an indexing run (Debug/Information/Warning/Error; filter by level, stage, file and text).
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `runId` | path | string (uuid) | yes |  | Indexing run id. |
+| `level` | query | string | no |  | Minimum log level.<br/>Common values:<br/>- `debug`: Everything<br/>- `information`: Information and above<br/>- `warning`: Warnings and errors<br/>- `error`: Errors only |
+| `stage` | query | string | no |  | Only entries of this indexing stage, for example read, analyze, embed or store. |
+| `file` | query | string | no |  | Only entries of this file (path, or part of it). |
+| `q` | query | string | no |  | Only entries whose message or path contains this text (case-insensitive). |
+| `descending` | query | boolean | no | `false` | Newest entries first. |
+| `offset` | query | integer (int32) | no | `0` | Number of items to skip (paging).<br/>Range: 0 to the server limit. |
+| `limit` | query | integer (int32) | no |  | Maximum number of items to return.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexLogPage`](#schema-indexlogpage) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/log"
+```
+
+## `GET /api/v1/monitoring/indexing/runs/{runId}/log/export` {#get-monitoring-indexing-runs-runid-log-export}
+
+Export the log of an indexing run as JSON or CSV (server paths redacted).
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `runId` | path | string (uuid) | yes |  | Indexing run id. |
+| `format` | query | string, one of `json`, `csv` | no | `json` | Export format.<br/>Allowed values:<br/>- `json`: JSON array<br/>- `csv`: CSV with a header row |
+| `level` | query | string | no |  | Minimum log level.<br/>Common values:<br/>- `debug`: Everything<br/>- `information`: Information and above<br/>- `warning`: Warnings and errors<br/>- `error`: Errors only |
+| `stage` | query | string | no |  | Only entries of this indexing stage, for example read, analyze, embed or store. |
+| `file` | query | string | no |  | Only entries of this file (path, or part of it). |
+| `q` | query | string | no |  | Only entries whose message or path contains this text (case-insensitive). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: string<br/>`text/csv`: string |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/log/export"
+```
+
+## `POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed` {#post-monitoring-indexing-runs-runid-retry-failed}
+
+Queue a run that retries the failed files of a run (project managers).
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `runId` | path | string (uuid) | yes |  | Indexing run id. |
+| `fullRebuild` | query | boolean | no | `false` | Re-read every file instead of only changed ones. |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `202` | Accepted | `application/json`: [`RetryFailedResult`](#schema-retryfailedresult) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/monitoring/indexing/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/retry-failed"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `DuplicateEntity` {#schema-duplicateentity}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `kind` | string | yes |  |
+| `name` | string | yes |  |
+| `keys` | array of string | yes |  |
+
+### `HierarchyIssueSample` {#schema-hierarchyissuesample}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string | yes |  |
+| `path` | string | yes |  |
+| `numbering` | string, nullable | yes |  |
+| `message` | string | yes |  |
+
+### `IndexLogEntry` {#schema-indexlogentry}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `timestamp` | string (date-time) | no |  |
+| `level` | string | yes |  |
+| `stage` | string | yes |  |
+| `component` | string, nullable | no |  |
+| `path` | string, nullable | no |  |
+| `line` | integer (int32), nullable | no |  |
+| `attempts` | integer (int32) | no |  |
+| `message` | string | yes |  |
+| `diagnosticId` | integer (int64), nullable | no |  |
+
+### `IndexLogPage` {#schema-indexlogpage}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `total` | integer (int32) | yes |  |
+| `items` | array of [`IndexLogEntry`](#schema-indexlogentry) | yes |  |
+| `pathsRedacted` | boolean | yes |  |
+
+### `IndexProgress` {#schema-indexprogress}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `runId` | string (uuid) | yes |  |
+| `projectId` | string | yes |  |
+| `phase` | string | yes |  |
+| `currentSource` | string, nullable | no |  |
+| `currentFile` | string, nullable | no |  |
+| `filesTotal` | integer (int32) | no |  |
+| `filesProcessed` | integer (int32) | no |  |
+| `embeddingsTotal` | integer (int32) | no |  |
+| `embeddingsDone` | integer (int32) | no |  |
+| `errors` | integer (int32) | no |  |
+| `startedAt` | string (date-time) | no |  |
+| `updatedAt` | string (date-time) | no |  |
+| `percent` | number (double) | no |  |
+
+### `IndexRunDetail` {#schema-indexrundetail}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `run` | [`IndexRunSummary`](#schema-indexrunsummary) | yes |  |
+| `progress` | [`IndexProgress`](#schema-indexprogress), nullable | no |  |
+| `diagnosticsBySeverity` | array of [`NamedCount`](#schema-namedcount) | no |  |
+| `diagnosticsByStage` | array of [`NamedCount`](#schema-namedcount) | no |  |
+| `failedFiles` | integer (int32) | no |  |
+| `canManage` | boolean | no |  |
+
+### `IndexRunPage` {#schema-indexrunpage}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `total` | integer (int32) | yes |  |
+| `items` | array of [`IndexRunSummary`](#schema-indexrunsummary) | yes |  |
+
+### `IndexRunSummary` {#schema-indexrunsummary}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `projectId` | string | yes |  |
+| `status` | string | yes |  |
+| `trigger` | string | yes |  |
+| `fullRebuild` | boolean | no |  |
+| `queuedAt` | string (date-time) | no |  |
+| `startedAt` | string (date-time), nullable | no |  |
+| `finishedAt` | string (date-time), nullable | no |  |
+| `durationSeconds` | number (double), nullable | no |  |
+| `filesDiscovered` | integer (int32) | no |  |
+| `filesAdded` | integer (int32) | no |  |
+| `filesChanged` | integer (int32) | no |  |
+| `filesUnchanged` | integer (int32) | no |  |
+| `filesDeleted` | integer (int32) | no |  |
+| `filesRenamed` | integer (int32) | no |  |
+| `filesFailed` | integer (int32) | no |  |
+| `filesSkipped` | integer (int32) | no |  |
+| `chunksEmbedded` | integer (int32) | no |  |
+| `embeddingsPending` | integer (int32) | no |  |
+| `entitiesExtracted` | integer (int32) | no |  |
+| `relationsExtracted` | integer (int32) | no |  |
+| `summary` | string, nullable | no |  |
+| `error` | string, nullable | no |  |
+| `requestedBy` | string, nullable | no |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), nullable | no |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `queueWaitMs` | number (double), nullable | no |  |
+| `scanMs` | integer (int64) | no |  |
+| `readMs` | integer (int64) | no |  |
+| `parseMs` | integer (int64) | no |  |
+| `storeMs` | integer (int64) | no |  |
+| `corpusMs` | integer (int64) | no |  |
+| `linkMs` | integer (int64) | no |  |
+| `embedMs` | integer (int64) | no |  |
+| `bytesRead` | integer (int64) | no |  |
+| `cpuTimeMs` | integer (int64) | no |  |
+| `cpuPercent` | number (double), nullable | no |  |
+| `peakWorkingSetBytes` | integer (int64) | no |  |
+| `filesPerSecond` | number (double), nullable | no |  |
+| `embeddingsPerSecond` | number (double), nullable | no |  |
+
+### `KnowledgeQualityReport` {#schema-knowledgequalityreport}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `generatedAt` | string (date-time) | no |  |
+| `relations` | integer (int32) | no |  |
+| `unresolvedRelations` | integer (int32) | no |  |
+| `ambiguousRelations` | integer (int32) | no |  |
+| `topUnresolvedTargets` | array of [`QualityIssueGroup`](#schema-qualityissuegroup) | no |  |
+| `brokenDocumentReferences` | integer (int32) | no |  |
+| `brokenDocumentReferenceSamples` | array of [`QualityIssueGroup`](#schema-qualityissuegroup) | no |  |
+| `missingHierarchyParents` | integer (int32) | no |  |
+| `ambiguousHierarchyParents` | integer (int32) | no |  |
+| `duplicateNumberings` | integer (int32) | no |  |
+| `hierarchyIssueSamples` | array of [`HierarchyIssueSample`](#schema-hierarchyissuesample) | no |  |
+| `duplicateEntityNames` | integer (int32) | no |  |
+| `duplicateEntitySamples` | array of [`DuplicateEntity`](#schema-duplicateentity) | no |  |
+| `undocumentedEntities` | integer (int32) | no |  |
+| `undocumentedEntitiesByKind` | array of [`NamedCount`](#schema-namedcount) | no |  |
+| `undocumentedEntitySamples` | array of string | no |  |
+| `entities` | integer (int32) | no |  |
+| `score` | number (double) | no |  |
+| `note` | string | no |  |
+
+### `NamedCount` {#schema-namedcount}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `count` | integer (int64) | yes |  |
+
+### `NotificationItem` {#schema-notificationitem}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer (int64) | no |  |
+| `kind` | string | yes |  |
+| `severity` | string | yes |  |
+| `title` | string | yes |  |
+| `message` | string | yes |  |
+| `projectId` | string, nullable | no |  |
+| `createdAt` | string (date-time) | no |  |
+| `updatedAt` | string (date-time) | no |  |
+| `occurrences` | integer (int32) | no |  |
+| `resolvedAt` | string (date-time), nullable | no |  |
+| `acknowledgedAt` | string (date-time), nullable | no |  |
+| `acknowledgedBy` | string, nullable | no |  |
+| `transient` | boolean | no |  |
+| `personal` | boolean | no |  |
+| `link` | string, nullable | no |  |
+
+### `NotificationList` {#schema-notificationlist}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `open` | integer (int32) | yes |  |
+| `critical` | integer (int32) | yes |  |
+| `warning` | integer (int32) | yes |  |
+| `items` | array of [`NotificationItem`](#schema-notificationitem) | yes |  |
+
+### `ProjectContentStatistics` {#schema-projectcontentstatistics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `contentBytes` | integer (int64) | no |  |
+| `chunks` | integer (int64) | no |  |
+| `embeddedChunks` | integer (int64) | no |  |
+| `embeddingCoveragePercent` | number (double) | no |  |
+| `entities` | integer (int64) | no |  |
+| `relations` | integer (int64) | no |  |
+| `unresolvedRelations` | integer (int64) | no |  |
+| `sections` | integer (int64) | no |  |
+| `documentsByKind` | array of [`NamedCount`](#schema-namedcount) | no |  |
+| `entitiesByKind` | array of [`NamedCount`](#schema-namedcount) | no |  |
+
+### `ProjectDurations` {#schema-projectdurations}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `lastRunSeconds` | number (double), nullable | no |  |
+| `lastFullRebuildSeconds` | number (double), nullable | no |  |
+| `averageFullRebuildSeconds` | number (double), nullable | no |  |
+| `averageIncrementalSeconds` | number (double), nullable | no |  |
+| `averageQueueWaitSeconds` | number (double), nullable | no |  |
+| `filesPerSecond` | number (double), nullable | no |  |
+| `readMegabytesPerSecond` | number (double), nullable | no |  |
+| `embeddingsPerSecond` | number (double), nullable | no |  |
+
+### `ProjectEmbeddingInfo` {#schema-projectembeddinginfo}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `profileId` | string, nullable | yes |  |
+| `provider` | string, nullable | yes |  |
+| `model` | string, nullable | yes |  |
+| `dimensions` | integer (int32), nullable | yes |  |
+| `modelKey` | string, nullable | yes |  |
+| `usesDefault` | boolean | yes |  |
+| `enabled` | boolean | yes |  |
+
+### `ProjectFileCounts` {#schema-projectfilecounts}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `registered` | integer (int32) | no |  |
+| `indexed` | integer (int64) | no |  |
+| `documentationFiles` | integer (int64) | no |  |
+| `codeFiles` | integer (int64) | no |  |
+| `otherFiles` | integer (int64) | no |  |
+| `unsupported` | integer (int32) | no |  |
+| `failed` | integer (int32) | no |  |
+| `pendingEmbeddings` | integer (int64) | no |  |
+
+### `ProjectFreshness` {#schema-projectfreshness}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `lastSuccessfulIndex` | string (date-time), nullable | no |  |
+| `ageHours` | number (double), nullable | no |  |
+| `stale` | boolean | no |  |
+| `lastRunStatus` | string, nullable | no |  |
+| `running` | boolean | no |  |
+| `queuedRuns` | integer (int32) | no |  |
+| `progress` | [`IndexProgress`](#schema-indexprogress), nullable | no |  |
+| `effectiveIndexingMode` | string | no |  |
+
+### `ProjectIndexingAnalytics` {#schema-projectindexinganalytics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `name` | string | yes |  |
+| `enabled` | boolean | no |  |
+| `files` | [`ProjectFileCounts`](#schema-projectfilecounts) | yes |  |
+| `content` | [`ProjectContentStatistics`](#schema-projectcontentstatistics) | yes |  |
+| `durations` | [`ProjectDurations`](#schema-projectdurations) | yes |  |
+| `freshness` | [`ProjectFreshness`](#schema-projectfreshness) | yes |  |
+| `embedding` | [`ProjectEmbeddingInfo`](#schema-projectembeddinginfo) | yes |  |
+| `reindex` | [`ReindexEstimate`](#schema-reindexestimate) | yes |  |
+| `history` | array of [`RunPerformancePoint`](#schema-runperformancepoint) | no |  |
+
+### `QualityIssueGroup` {#schema-qualityissuegroup}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `kind` | string | yes |  |
+| `count` | integer (int32) | yes |  |
+
+### `ReindexEstimate` {#schema-reindexestimate}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `documents` | integer (int64) | yes |  |
+| `chunks` | integer (int64) | yes |  |
+| `contentBytes` | integer (int64) | yes |  |
+| `estimatedSeconds` | number (double), nullable | yes |  |
+| `basis` | string | yes |  |
+
+### `RequestAnalytics` {#schema-requestanalytics}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `channels` | array of string | yes |  |
+| `range` | string | yes |  |
+| `from` | string (date-time) | no |  |
+| `to` | string (date-time) | no |  |
+| `resolutionMinutes` | integer (int32) | no |  |
+| `groupBy` | string | no |  |
+| `totals` | [`RequestStats`](#schema-requeststats) | yes |  |
+| `statusCodes` | array of [`NamedCount`](#schema-namedcount) | no |  |
+| `groups` | array of [`RequestGroup`](#schema-requestgroup) | no |  |
+| `series` | array of [`RequestTimePoint`](#schema-requesttimepoint) | no |  |
+| `distinctCallers` | integer (int32) | no |  |
+| `warnings` | array of string | no |  |
+| `truncated` | boolean | no |  |
+
+### `RequestGroup` {#schema-requestgroup}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `key` | string | yes |  |
+| `stats` | [`RequestStats`](#schema-requeststats) | yes |  |
+
+### `RequestStats` {#schema-requeststats}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `requests` | integer (int64) | no |  |
+| `requestsPerSecond` | number (double) | no |  |
+| `failures` | integer (int64) | no |  |
+| `errorRatePercent` | number (double) | no |  |
+| `timeouts` | integer (int64) | no |  |
+| `timeoutRatePercent` | number (double) | no |  |
+| `cancellations` | integer (int64) | no |  |
+| `rateLimited` | integer (int64) | no |  |
+| `authFailures` | integer (int64) | no |  |
+| `averageMs` | number (double) | no |  |
+| `p50Ms` | number (double) | no |  |
+| `p95Ms` | number (double) | no |  |
+| `p99Ms` | number (double) | no |  |
+| `maxMs` | number (double) | no |  |
+| `requestBytes` | integer (int64) | no |  |
+| `responseBytes` | integer (int64) | no |  |
+| `averageResponseBytes` | number (double) | no |  |
+| `estimatedTokens` | integer (int64) | no |  |
+
+### `RequestTimePoint` {#schema-requesttimepoint}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `start` | string (date-time) | yes |  |
+| `requests` | integer (int64) | yes |  |
+| `failures` | integer (int64) | yes |  |
+| `rateLimited` | integer (int64) | yes |  |
+| `authFailures` | integer (int64) | yes |  |
+| `averageMs` | number (double) | yes |  |
+| `p95Ms` | number (double) | yes |  |
+
+### `RetryFailedResult` {#schema-retryfailedresult}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `run` | [`IndexRunSummary`](#schema-indexrunsummary) | yes |  |
+| `retriedFiles` | array of string | yes |  |
+| `analyzerErrorFiles` | array of string | yes |  |
+| `note` | string | yes |  |
+
+### `RunPerformancePoint` {#schema-runperformancepoint}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `runId` | string (uuid) | yes |  |
+| `queuedAt` | string (date-time) | yes |  |
+| `startedAt` | string (date-time), nullable | yes |  |
+| `durationSeconds` | number (double), nullable | yes |  |
+| `fullRebuild` | boolean | yes |  |
+| `status` | string | yes |  |
+| `trigger` | string | yes |  |
+| `filesDiscovered` | integer (int32) | yes |  |
+| `filesChanged` | integer (int32) | yes |  |
+| `filesFailed` | integer (int32) | yes |  |
+| `chunksEmbedded` | integer (int32) | yes |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), nullable | yes |  |
+
+{/* END GENERATED API REFERENCE */}
