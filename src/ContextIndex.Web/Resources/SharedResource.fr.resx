@@ -4202,14 +4202,33 @@
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Types de fichiers dans les paramètres</value></data>
   <data name="AnalysisDepth" xml:space="preserve"><value>Analyse</value></data>
   <data name="FileExtensionsAndNames" xml:space="preserve"><value>Extensions et noms de fichiers</value></data>
-  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Complète (sémantique)</value></data>
-  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Structurelle</value></data>
-  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Configuration</value></data>
-  <data name="LanguageDepth_Text" xml:space="preserve"><value>Texte</value></data>
-  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Analyse de niveau compilateur : types, membres, références et appels.</value></data>
-  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Déclarations avec leurs lignes exactes, imports et héritage ; segments alignés sur les déclarations.</value></data>
-  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Segments selon les chemins de clés (p. ex. services &gt; web).</value></data>
-  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Segments par paragraphes et titres.</value></data>
+  <data name="CodeLevel_Compiler" xml:space="preserve"><value>Compilateur (Roslyn/ScriptDom)</value></data>
+  <data name="CodeLevel_Parser" xml:space="preserve"><value>Analyseur du langage</value></data>
+  <data name="CodeLevel_Syntax" xml:space="preserve"><value>Syntaxique (Tree-sitter)</value></data>
+  <data name="CodeLevel_Structural" xml:space="preserve"><value>Structurelle</value></data>
+  <data name="CodeLevel_Configuration" xml:space="preserve"><value>Configuration</value></data>
+  <data name="CodeLevel_Text" xml:space="preserve"><value>Texte</value></data>
+  <data name="CodeLevelHint_Compiler" xml:space="preserve"><value>Frontal de compilateur (Roslyn pour C#, ScriptDom pour T-SQL) : types, membres, références et appels.</value></data>
+  <data name="CodeLevelHint_Parser" xml:space="preserve"><value>Analyseurs lexical et syntaxique propres au langage : types, membres, imports et héritage.</value></data>
+  <data name="CodeLevelHint_Syntax" xml:space="preserve"><value>Arbres syntaxiques : déclarations avec leurs plages exactes, imports et appels à l'intérieur des fichiers et entre eux.</value></data>
+  <data name="CodeLevelHint_Structural" xml:space="preserve"><value>Déclarations avec leurs lignes exactes, imports et héritage ; segments alignés sur les déclarations.</value></data>
+  <data name="CodeLevelHint_Configuration" xml:space="preserve"><value>Segments selon les chemins de clés (p. ex. services &gt; web).</value></data>
+  <data name="CodeLevelHint_Text" xml:space="preserve"><value>Segments par paragraphes et titres.</value></data>
+  <data name="LanguageAnalyzer" xml:space="preserve"><value>Analyseur</value></data>
+  <data name="LanguageFeatures" xml:space="preserve"><value>Extrait</value></data>
+  <data name="LanguageFeatureDeclarations" xml:space="preserve"><value>Déclarations</value></data>
+  <data name="LanguageFeatureImports" xml:space="preserve"><value>Imports</value></data>
+  <data name="LanguageFeatureCalls" xml:space="preserve"><value>Appels</value></data>
+  <data name="LanguageFeatureCrossFileCalls" xml:space="preserve"><value>Appels entre fichiers</value></data>
+  <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>Segments seulement</value></data>
+  <data name="TreeSitterActive" xml:space="preserve"><value>Tree-sitter actif</value></data>
+  <data name="TreeSitterActiveHint" xml:space="preserve"><value>La bibliothèque native et ses {0} grammaires sont chargées sur cette machine : les langages au niveau syntaxique sont analysés avec des arbres syntaxiques.</value></data>
+  <data name="TreeSitterOff" xml:space="preserve"><value>Tree-sitter désactivé</value></data>
+  <data name="TreeSitterOffHint" xml:space="preserve"><value>{0}=0 est défini : les langages pris en charge par Tree-sitter sont analysés de façon structurelle.</value></data>
+  <data name="TreeSitterUnavailable" xml:space="preserve"><value>Tree-sitter en partie indisponible</value></data>
+  <data name="TreeSitterUnavailableHint" xml:space="preserve"><value>{0} grammaires sur {1} sont chargées sur cette machine ; les langages dont la grammaire n'a pas été chargée sont analysés de façon structurelle (la raison figure sur leur ligne).</value></data>
+  <data name="TreeSitterFallbackOff" xml:space="preserve"><value>Tree-sitter est désactivé</value></data>
+  <data name="TreeSitterFallbackUnavailable" xml:space="preserve"><value>Tree-sitter n'a pas pu être chargé</value></data>
   <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
   <data name="AiRtEnergyOffHint" xml:space="preserve"><value>L&apos;économie d&apos;énergie décharge les modèles que personne n&apos;a utilisés depuis un moment pour libérer de la mémoire et de l&apos;énergie ; ils se rechargent automatiquement au besoin.</value></data>
   <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Paramètres d&apos;économie d&apos;énergie</value></data>

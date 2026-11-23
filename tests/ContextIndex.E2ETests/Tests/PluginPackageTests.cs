@@ -136,16 +136,50 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
     }
 
     [Fact]
-    public async Task The_supported_languages_show_their_analysis_depth_and_link_to_the_file_types()
+    public async Task The_supported_languages_show_the_analysis_level_analyzer_and_features_on_this_machine()
     {
         await GotoAsync("/admin/plugins");
         var languages = Page.Locator("[data-testid=supported-languages]");
-        var python = languages.Locator("tbody tr").Filter(new() { Has = Page.Locator("[data-language=python]") });
+        ILocator Row(string id) => languages.Locator("tbody tr").Filter(new() { Has = Page.Locator($"[data-language={id}]") });
+        await Expect(Page.GetByTestId("tree-sitter-status")).ToHaveAttributeAsync("data-state", "active");
+        await Expect(Page.GetByTestId("tree-sitter-status")).ToContainTextAsync("Tree-sitter active");
+
+        var python = Row("python");
         await Expect(python).ToContainTextAsync("Python");
-        await Expect(python).ToContainTextAsync("Structural");
+        await Expect(python).ToContainTextAsync("Syntax (Tree-sitter)");
+        await Expect(python).ToContainTextAsync("tree-sitter, tree-sitter-calls");
+        await Expect(python).ToContainTextAsync("tree-sitter-python");
+        await Expect(python.Locator("[data-feature=cross-file-calls]")).ToHaveTextAsync("Calls between files");
         await Expect(python).ToContainTextAsync(".py");
-        await Expect(languages.Locator("tbody tr").Filter(new() { Has = Page.Locator("[data-language=csharp]") })).ToContainTextAsync("Full (semantic)");
+        await Expect(Row("rust").GetByTestId("language-level")).ToHaveAttributeAsync("data-tree-sitter", "Active");
+        await Expect(Row("vue")).ToContainTextAsync("Syntax (Tree-sitter)");
+
+        var kotlin = Row("kotlin");
+        await Expect(kotlin).ToContainTextAsync("Structural");
+        await Expect(kotlin.Locator("[data-feature=declarations]")).ToBeVisibleAsync();
+        await Expect(kotlin.Locator("[data-feature=calls]")).ToHaveCountAsync(0);
+        await Expect(Row("csharp")).ToContainTextAsync("Compiler (Roslyn/ScriptDom)");
+        await Expect(Row("yaml")).ToContainTextAsync("Chunks only");
+        await Expect(languages.GetByTestId("language-fallback")).ToHaveCountAsync(0);
         await Expect(Page.GetByTestId("supported-languages-settings")).ToHaveAttributeAsync("href", "admin/settings#settings-code-extensions");
+
+        // Screenshots of the table in English and Arabic, both themes (CONTEXTINDEX_E2E_SCREENSHOTS).
+        var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
+        if (string.IsNullOrEmpty(directory)) return;
+        Directory.CreateDirectory(directory);
+        await Page.SetViewportSizeAsync(1440, 3400);
+        foreach (var culture in new[] { "en", "ar" })
+        {
+            await GotoAsync($"/culture/set?culture={culture}&returnUrl=%2Fadmin%2Fplugins");
+            await Expect(Page.GetByTestId("tree-sitter-status")).ToBeVisibleAsync();
+            foreach (var theme in new[] { "light", "dark" })
+            {
+                await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+                await Page.WaitForTimeoutAsync(400);
+                await languages.ScreenshotAsync(new LocatorScreenshotOptions { Path = Path.Combine(directory, $"supported-languages-{culture}-{theme}.png") });
+            }
+        }
+        await GotoAsync("/culture/set?culture=en&returnUrl=%2Fadmin%2Fplugins");
     }
 
     [Fact]
