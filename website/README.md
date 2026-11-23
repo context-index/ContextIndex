@@ -3,8 +3,9 @@
 The user, administrator and developer documentation of ContextIndex, built with [Docusaurus](https://docusaurus.io/) 3 (TypeScript),
 in the nine languages of the product. English is the source; the other languages are translations of it.
 
-The repository's `README.md` stays separate (pitch, screenshots, quick install). The Markdown files in `docs/` at the repository root are
-developer notes that will move into this site's developer guide over time.
+The repository's `README.md` stays separate (pitch, screenshots, quick install). The developer notes that used to be in `docs/` at the
+repository root now live in this site; the files left in `docs/` are one-line pointers kept because code, scripts or product texts name
+them.
 
 ## Requirements
 
@@ -41,13 +42,13 @@ npm run serve                    # http://127.0.0.1:3000/ (German at /de/, Arabi
 | `src/css/custom.css` | The theme: the product's colour tokens (light and dark), fonts, navigation, tables, admonitions. |
 | `src/components/` | `Screenshot` (theme- and language-aware screenshots; checks their numbered callouts against the page), `MadeInSwitzerland` (footer line with the inline SVG heart and Swiss flag). |
 | `src/theme/` | One small theme extension: the footer bottom line ("Made with ♥ in Switzerland" and the copyright). |
-| `src/pages/` | The home page and the license placeholder page. |
+| `src/pages/` | The home page. |
 | `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Do not edit by hand. |
 | `static/img/docs/` | Written by the screenshot generator: `<name>.<lang>.<theme>.webp`. |
 | `static/img/brand/` | Copies of the logos from `docs/brand`. |
 
-The **License** link of the header and footer is a placeholder: `LICENSE_URL` at the top of `docusaurus.config.ts` is `null`, so
-the link opens `/license` ("License pending"). Set `LICENSE_URL` to the published license text when it is final.
+The **License** link of the header and footer opens the published license text, `LICENSE.md` on the repository's main branch
+(`LICENSE_URL` at the top of `docusaurus.config.ts`).
 
 ## Writing pages
 

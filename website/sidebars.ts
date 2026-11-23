@@ -96,9 +96,11 @@ const sidebars: SidebarsConfig = {
       items: [
         'developer-guide/visual-studio',
         'developer-guide/architecture',
+        'developer-guide/analyzers',
         'developer-guide/testing',
         'developer-guide/database-migrations',
         'developer-guide/localization',
+        'developer-guide/design-system',
         'developer-guide/plugin-sdk',
         'developer-guide/documentation',
         'developer-guide/contributing',

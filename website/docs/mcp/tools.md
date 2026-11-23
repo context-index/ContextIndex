@@ -1,14 +1,540 @@
 ---
-title: "Tool reference"
-description: "Every MCP tool with its arguments and results."
+title: Tool reference
+description: Every MCP tool of ContextIndex with its arguments (type, default, limits), its result fields and its error messages, plus entity keys, certainty and the evidence filters shared by the graph tools.
 ---
 
-:::info[This page is being written]
+ContextIndex registers **15 read-only tools**. They are the same on the local stdio server and on the remote `/mcp` endpoint, and the
+[Integrations &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) page lists them under <span class="ci-ui">MCP tools</span>.
+This page describes each argument and each result field as the server implements them. The tool descriptions in quotes are the ones
+agents receive in `tools/list`.
 
-It is part of the documentation plan and will be completed in a later step.
+## At a glance {#at-a-glance}
+
+| Tool | Answers | Typical question |
+|---|---|---|
+| [`search_knowledge`](#search_knowledge) | Passages of documentation and code, with citations | "Where is the order status changed?" |
+| [`get_document`](#get_document) | The text of one document, by line ranges | "Show lines 40–80 of schema.sql." |
+| [`get_document_hierarchy`](#get_document_hierarchy) | The numbered documentation tree (1, 1.1, 1.1.2 …) | "What is under chapter 1.2?" |
+| [`get_table_details`](#get_table_details) | Columns, keys, indexes, triggers, usages of a table or view | "What does the Orders table look like and who writes it?" |
+| [`find_entities`](#find_entities) | Entities by name: tables, classes, methods, endpoints, features … | "Is there a class called PaymentService?" |
+| [`get_entity_relationships`](#get_entity_relationships) | One entity's definitions and direct relationships | "What does OrderService call and what calls it?" |
+| [`trace_dependencies`](#trace_dependencies) | A multi-level dependency graph | "What does the checkout depend on, three levels deep?" |
+| [`analyze_impact`](#analyze_impact) | What may be affected by a change, grouped by kind | "What breaks if I change the Orders table?" |
+| [`get_impact_diagram`](#get_impact_diagram) | A Mermaid flowchart of the relationships | "Draw what uses Orders." |
+| [`get_project_structure`](#get_project_structure) | Sub-projects, solutions, dependencies, entry points, tests, folder tree | "Which projects are in the solution?" |
+| [`get_project_information`](#get_project_information) | Projects, source folders, Git state, links, statistics | "Which projects are indexed?" |
+| [`get_indexing_status`](#get_indexing_status) | Running and recent indexing runs, pending embeddings, problems | "Is the index up to date?" |
+| [`get_architecture_map`](#get_architecture_map) | Modules, services, controllers, data access and their communication | "Show the architecture of the backend." |
+| [`get_file_dependencies`](#get_file_dependencies) | What one file depends on and what depends on it | "Who uses Orders.cs?" |
+| [`get_cross_project_map`](#get_cross_project_map) | Relations between projects | "How do the mobile app and the API connect?" |
+
+There are no MCP resources and no prompts.
+
+## How results are returned {#result-format}
+
+- Each call returns **one text content block** with a JSON document (camelCase names, enum values in lower case). Fields whose value
+  is `null` are left out. `get_impact_diagram` is the exception: its text is the Mermaid source itself.
+- There is no `structuredContent` and no `outputSchema`; parse the JSON text.
+- Every location carries the project, the source folder (`source`), the path relative to that folder and 1-based lines. Search results
+  also carry a ready-made `citation` (`project/source/path:start-end`).
+- Results only contain projects the caller may read (all enabled projects for the local stdio server).
+
+## Common concepts {#common-concepts}
+
+### Entity keys and names {#entity-keys}
+
+The graph tools take an `entity` (or `table`): either a **key** as returned by other tools, or a **name**.
+
+| Input | Example | Resolution |
+|---|---|---|
+| Key | `table:sales.orders`, `type:shop.backend.order`, `endpoint:get /api/orders/{id}`, `feature:order management`, `module:billing` | Exact key. SQL keys are normalized (`table:dbo.Orders` → `table:dbo.orders`). Keys may contain spaces. |
+| Name | `Orders`, `OrderService` | Case-insensitive name match. Without a match, the name is tried as a table, view, type and feature key. |
+| Qualified name | `dbo.Orders`, `sales.Orders` | Matched by the last segment, then compared with the qualified tail. |
+
+Documents and sections are not resolved by name. When a name matches several entities and none is clearly the stronger definition, the
+call fails with the candidates, for example:
+<span class="ci-msg">'Orders' matches 2 entities. Use one of the keys. Candidates: table:archive.orders (table, schema.sql:3), table:sales.orders (table, schema.sql:9)</span>
+(at most 25 candidates). Call again with one of the keys, or restrict `projectIds`. An entity key or name must have 1 to 512 characters.
+
+### Certainty {#certainty}
+
+| Value | Meaning |
+|---|---|
+| `verified` | Proven by a parser or compiler (DDL constraint, resolved Roslyn symbol, build manifest) |
+| `documented` | Stated explicitly in documentation (structured tables, diagrams, front matter, documented DDL, links) |
+| `inferred` | Heuristic (name match, text mention, naming convention): a potential relationship only |
+| `unknown` | Target or nature undetermined: unresolved or ambiguous references |
+
+By default the graph tools use **verified and documented** facts. `includeInferred=true` adds inferred ones;
+`minimumCertainty` (`verified`, `documented` or `inferred`) sets the weakest certainty explicitly and **overrides** `includeInferred`.
+`minimumCertainty=verified` keeps only facts proven from code or DDL; excluded facts are counted in the completeness notes. Each
+graph result states what it used in `includedCertainty` (for example `verified,documented`).
+
+Relationships also carry a `resolution`: `exact`, `name` (resolved by name only), `ambiguous`, `unresolved`, `external` or `pending`.
+
+### Evidence filters {#common-filters}
+
+Most tools accept the same three filters. They apply to the **evidence documents** of a fact: entities and relationships are stored
+once per document they were found in, and a fact counts when at least one of its evidence documents passes. A relationship found in a
+committed file and in an uncommitted copy therefore passes `committedOnly` through the committed file, and only that evidence is
+returned.
+
+| Argument | Type | Default | Effect |
+|---|---|---|---|
+| `branch` | string | – | Only facts with evidence from documents indexed from this Git branch. |
+| `approvedOnly` | boolean | `false` | Only facts with evidence from approved (central) source folders; local working copies are excluded. |
+| `committedOnly` | boolean | `false` | Only facts with evidence from committed content; uncommitted local changes are excluded. |
+
+Every evidence location (`evidence`, `location`, `primaryLocation`) carries `scope` (`local` or `approved`), `branch`, `commit` and
+`uncommitted`. Results whose evidence is **only** uncommitted are labelled `uncommittedOnly: true`, results with only local evidence
+`localOnly: true`, and impact items reached only through such relationships `pathUncommitted: true`. Without filters, local and
+uncommitted facts are included and labelled, so a developer sees the effect of their working copy; agents that must rely on reviewed
+knowledge pass `approvedOnly=true` and/or `committedOnly=true`.
+
+### Shared result objects {#shared-objects}
+
+**Location** (`primaryLocation`, `location`, `evidence`): `documentId`, `projectId`, `source`, `path`, `startLine`, `endLine`,
+`certainty`, `scope`, `branch`, `commit`, `uncommitted`.
+
+**Entity summary** (in `find_entities`, `get_entity_relationships`, `get_table_details`): `key`, `kind`, `name`, `qualifiedName`,
+`projects`, `primaryLocation`, `definitions` (number of definitions), `certainty` (the strongest), `uncommittedOnly`, `localOnly`.
+
+**Definition**: `location`, `signature`, `description`, `properties` (for example `{"schema": "sales"}`), `origin`.
+
+**Relationship** (in `get_entity_relationships`, `get_table_details`): `kind` (for example `foreign_key`, `calls`, `reads`, `writes`,
+`maps_to`, `on_table`), `direction` (`outgoing` or `incoming`), `otherKey`, `otherName`, `otherKind`, `certainty`, `resolution`,
+`evidence`, `description`, `crossProject`, `uncommittedOnly`, `localOnly`.
+
+**Graph node** (in `trace_dependencies`, `analyze_impact`): `key`, `kind`, `name`, `projects`, `distance` (steps from the start),
+`resolved`, `location`, `uncommittedOnly`, `localOnly`.
+
+**Graph edge**: `from`, `to`, `kind`, `certainty`, `resolution`, `evidence`, `crossProject`, `uncommittedOnly`, `localOnly`.
+
+**Completeness** (graph tools): `truncated`, `unresolvedReferences`, `ambiguousReferences`, `excludedInferredEdges`, `cyclesDetected`,
+`notes` (plain-language explanations such as <span class="ci-msg">The node limit was reached; the result is truncated.</span>) and
+`isComplete` (true when nothing was truncated, unresolved or ambiguous).
+
+**Explorer graph** (`get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`):
+
+| Field | Content |
+|---|---|
+| `view` | `architecture`, `files` or `cross-project` |
+| `nodes[]` | `id` (stable within the view, for example `m:shop/backend`; pass it in `expand`), `kind`, `category`, `label`, `key`, `projectId`, `parent`, `isGroup`, `collapsed`, `memberCount`, `counts` (members by kind), `summary`, `role`, `roleCertainty`, `certainty`, `location`, `resolved`, `focus`, `distance`, `expandable`, `storage`, `status`, `uncommittedOnly`, `localOnly`, `properties` |
+| `edges[]` | `id`, `source`, `target`, `kind`, `certainty`, `verified`, `inferredOnly`, `resolution`, `count` (relations aggregated into the edge), `aggregated`, `crossProject`, `crossBoundary` (between modules or projects), `inCycle`, `declared`, `uncommittedOnly`, `localOnly`, `evidence[]` (`location`, `fromKey`, `toKey`, `fromName`, `toName`, `kind`, `certainty`, `resolution`, `origin`, `description`) |
+| `focusId` | The node of the focused file or project |
+| `cycles` | Lists of node ids that form a cycle |
+| `completeness` | `truncated`, `nodeLimit`, `edgeLimit`, `omittedNodes`, `omittedEdges`, `filteredNodes`, `depthLimitReached`, `scanLimitReached`, `unresolvedReferences`, `excludedInferred`, `cyclesDetected`, `notes`, `isComplete` |
+| `includedCertainty` | The certainties used |
+| `projects`, `failedProjects`, `partial` | The projects included (`id`, `name`, `storage`, `status`: `searched` or `failed`), those whose database failed, and whether the result is partial |
+| `nodeKinds`, `relationKinds`, `branches` | The kinds and branches present (for filtering) |
+| `elapsedMs`, `generation` | Duration and the index generation the result was built from |
+
+### Limits {#limits}
+
+| Limit | Default | Maximum | Setting |
+|---|---|---|---|
+| Search results per page | 10 | 50 | `SearchDefaultPageSize`, `SearchMaxPageSize` |
+| Pageable search results | – | the first 1000 | – |
+| `find_entities` per page | 25 | 100 | – |
+| Graph depth (`trace_dependencies`, `analyze_impact`, `get_impact_diagram`) | 3 | 8 | `GraphDefaultDepth`, `GraphMaxDepth` |
+| Graph nodes (`trace_dependencies`, `analyze_impact`) | 100 | 1000 | `GraphDefaultNodeLimit`, `GraphMaxNodeLimit` |
+| Explorer nodes (`get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`) | 150 | 1000 (`GraphMaxNodeLimit`) | edges: four per node |
+| `get_entity_relationships` per direction | 50 | 500 | – |
+| `get_document` lines per call | 400 | 2000 | – |
+| `get_document_hierarchy` nodes / depth | 300 / 6 | 5000 / 20 | – |
+| `get_project_structure` sub-projects and folders | 200 | 1000 | – |
+
+Values above a maximum are lowered to it (no error); values below 1 are raised to 1. The settings are system settings of the
+administrators (see [Settings](../administration/settings.md)).
+
+## search_knowledge {#search_knowledge}
+
+> Search indexed documentation and source code (hybrid keyword + semantic by default) in one, several or all accessible projects, even
+> when they use different databases. Every result names its originating project (projectId, projectName), source, path, exact line
+> numbers and a citation; failedProjects lists projects whose database could not be searched (partial result). Use get_document for
+> full text. Queries may be in any language supported by the embedding model (e.g. English, German, French, Italian).
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `query` | string | **required** | 1 to 1000 characters (trimmed). |
+| `projectIds` | string[] | all readable projects | Unknown, disabled or unreadable ids fail the call. |
+| `mode` | string | `hybrid` | `hybrid`, `keyword` or `semantic`. |
+| `page` | integer | `1` | 1-based. |
+| `pageSize` | integer | `10` | Clamped to 1–50 (the configured maximum). |
+| `documentKinds` | string[] | – | For example `markdown`, `text`, `csharp`, `sql`, `dart`, `html`, `svg`, `mermaid`. |
+| `branch` | string | – | Only documents indexed from this Git branch. |
+| `pathPrefix` | string | – | Only paths starting with this prefix (`docs/` or `source/docs/`; backslashes are accepted). |
+| `includeLinkedProjects` | boolean | `false` | Also search projects linked from the selected ones. |
+| `approvedOnly` | boolean | `false` | Approved (central) sources only. |
+| `committedOnly` | boolean | `false` | Exclude documents with uncommitted local changes. |
+| `collapseDuplicates` | boolean | `false` | Merge identical passages found in several projects into one result; the other places are listed in `alsoFoundIn`. |
+
+**Result.** `query`, `modeRequested`, `modeUsed`, `page`, `pageSize`, `totalResults`, `hasMore`, `projectsSearched`, `results[]`,
+`relatedEntities[]`, `warnings[]`, `elapsedMs`, `projects[]` (`id`, `name`, `storage`, `status`: `searched` or `failed`, `error`),
+`failedProjects[]` (`projectId`, `reason`) and `partial`.
+
+Each result: `documentId`, `chunkId`, `projectId`, `projectName`, `storage` (`sqlite`, `postgresql`, `shared-sqlite` or
+`shared-postgresql`), `source`, `path`, `title`, `kind`, `headingPath`, `startLine`, `endLine`, `excerpt` (at most 8 lines),
+`excerptStartLine`, `excerptEndLine`, `score`, `matchedBy` (`keyword`, `semantic` or `hybrid` for both), `branch`, `commit`,
+`uncommitted`, `scope`, `otherMatchesInDocument`, `citation`, `alsoFoundIn[]` (`projectId`, `source`, `path`, `startLine`,
+`documentId`). `relatedEntities[]`: `key`, `kind`, `name`, `projectId`, `documentId`, `location` (`path:line`), `relations`.
+
+```json
+{
+  "query": "order status", "modeRequested": "keyword", "modeUsed": "keyword",
+  "page": 1, "pageSize": 2, "totalResults": 4, "hasMore": true, "projectsSearched": ["shop"],
+  "results": [{
+    "documentId": 1099511627778, "chunkId": 1099511627789, "projectId": "shop", "projectName": "Shop system",
+    "storage": "sqlite", "source": "database", "path": "schema.sql", "kind": "sql",
+    "headingPath": "CREATE PROCEDURE sales.usp_CloseOrder", "startLine": 45, "endLine": 50,
+    "excerpt": "BEGIN\n    UPDATE sales.Orders SET Status = 'Closed' WHERE Id = @OrderId;\n…",
+    "excerptStartLine": 47, "excerptEndLine": 50, "matchedBy": "keyword", "scope": "local",
+    "citation": "shop/database/schema.sql:45-50", "alsoFoundIn": []
+  }]
+}
+```
+
+`modeUsed` differs from `modeRequested` when hybrid search has no vectors for the selected projects: the search runs keyword-only and
+`warnings` says <span class="ci-msg">Semantic search is unavailable for the selected projects; results are keyword-only.</span> Other
+warnings name projects without an embedding model, an unavailable model, or projects whose database failed (their results are missing
+and `partial` is true). Without readable projects the result is empty with the warning <span class="ci-msg">No readable projects match
+the request.</span>
+
+## get_document {#get_document}
+
+> Read an indexed document (by documentId, or projectId + path) with line-range paging. Content is returned exactly as indexed with its
+> 1-based start line.
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `documentId` | integer | – | From a search result. Either this, or `projectId` with `path`. |
+| `projectId` | string | – | With `path`. |
+| `path` | string | – | Relative to the source folder, optionally prefixed with the source name (`docs/orders.md`). |
+| `startLine` | integer | `1` | First line (1-based). |
+| `endLine` | integer | – | Last line. |
+| `maxLines` | integer | `400` | Clamped to 1–2000. |
+| `includeOutline` | boolean | `false` | Add the heading outline. |
+
+**Result.** `document` (`documentId`, `projectId`, `source`, `path`, `title`, `kind`, `numbering`, `language`, `lineCount`, `sizeBytes`,
+`branch`, `commit`, `uncommitted`, `scope`, `indexedAt`, `modifiedAt`, `analysisStatus`), `startLine`, `endLine`, `totalLines`,
+`truncated`, `nextStartLine` (when truncated: the line to ask for next), `content` and, on request, `outline[]` (`numbering`, `title`,
+`level`, `startLine`, `endLine`).
+
+Errors: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
+<span class="ci-msg">The document was not found or you do not have access to it.</span>
+
+## get_document_hierarchy {#get_document_hierarchy}
+
+> Documentation hierarchy derived from numbered headings (e.g. 1.2.3) and document structure, with missing/ambiguous parent detection.
+> Not a code dependency graph.
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `projectId` | string | **required** | |
+| `documentId` | integer | – | Only one document (then unnumbered headings are included too). |
+| `numberingPrefix` | string | – | Only the subtree of this numbering, for example `1.2`. |
+| `includeUnnumbered` | boolean | `false` | Include unnumbered headings. |
+| `maxDepth` | integer | `6` | Clamped to 1–20. |
+| `maxNodes` | integer | `300` | Clamped to 1–5000. |
+
+**Result.** `projectId`, `roots[]`, `issues[]`, `totalSections`, `returnedNodes`, `truncated` and the `note` <span class="ci-msg">Documentation
+hierarchy derived from heading numbering and document structure. It is not a code dependency graph.</span> Each node: `sectionId`,
+`documentId`, `path`, `numbering`, `title`, `level`, `startLine`, `endLine`, `parentResolution` (`structural` = same document,
+`same-directory`, `source` = same source folder, `none` = root or missing parent), `issues` and `children[]`. Each issue: `type` (for
+example `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span class="ci-msg">No section numbered 1 exists for
+1.1.</span>, <span class="ci-msg">Parent 1.2 of 1.2.3 is ambiguous (2 candidates).</span>), `candidates`.
+
+## get_table_details {#get_table_details}
+
+> Consolidated database table/view details: columns, primary/foreign keys, indexes, triggers, code and SQL that read or write it, and
+> documentation — each with source provenance (scope, branch, commit, uncommitted) and certainty.
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `table` | string | **required** | Name or key: `Orders`, `dbo.Orders`, `table:dbo.orders`. |
+| `projectIds` | string[] | all readable | |
+| `includeInferred` | boolean | `false` | Include potential usages such as text mentions. |
+| `minimumCertainty` | string | – | See [Certainty](#certainty). |
+| `branch`, `approvedOnly`, `committedOnly` | | | See [Evidence filters](#common-filters). |
+
+**Result.** `table` (entity summary), `definitions[]`, `columns[]` (`name`, `dataType`, `nullable`, `primaryKey`, `foreignKey`,
+`references` – the referenced column key, `description`, `sources` such as `database/schema.sql:10 (verified, uncommitted)`),
+`foreignKeys[]`, `referencedBy[]`, `indexes[]`, `triggers[]`, `usedBy[]` (code and SQL that read or write the table), `documentation[]`
+(all as relationships) and `notes[]` (for example that inferred usages were excluded).
+
+## find_entities {#find_entities}
+
+> Find technical entities (tables, columns, triggers, procedures, classes, methods, endpoints, features, services, ...) by name.
+> Locations carry scope (local/approved), branch, commit and uncommitted; entities defined only in uncommitted files are labelled
+> uncommittedOnly.
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `name` | string | **required** | A name or part of a name (case-insensitive). |
+| `kinds` | string[] | all | For example `table`, `view`, `trigger`, `procedure`, `class`, `interface`, `method`, `endpoint`, `feature`, `service`. |
+| `projectIds` | string[] | all readable | |
+| `exact` | boolean | `false` | Exact, case-insensitive name match. |
+| `page` | integer | `1` | |
+| `pageSize` | integer | `25` | Clamped to 1–100. |
+| `branch`, `approvedOnly`, `committedOnly` | | | See [Evidence filters](#common-filters). |
+
+**Result.** `page`, `pageSize`, `hasMore` and `entities[]` (entity summaries). Exact name matches come first, then by kind (application,
+feature, service, module, endpoint, classes … tables, columns … documents) and name. No match is an empty list, not an error.
+
+## get_entity_relationships {#get_entity_relationships}
+
+> An entity's definitions and its direct incoming/outgoing relationships with certainty (verified, documented, inferred, unknown) and
+> evidence locations (scope, branch, commit, uncommitted). Verified and documented only unless includeInferred or
+> minimumCertainty=inferred is set.
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `entity` | string | **required** | Key or name; see [Entity keys](#entity-keys). |
+| `projectIds` | string[] | all readable | |
+| `includeInferred` | boolean | `false` | With it, unresolved references are listed too. |
+| `limit` | integer | `50` | Relationships per direction, clamped to 1–500. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | See above. |
+
+**Result.** `entity` (summary), `definitions[]`, `outgoing[]`, `incoming[]` (relationships), `children[]` (contained entities, such as a
+table's columns), `truncated` (more relationships than `limit`) and `notes[]`.
+
+## trace_dependencies {#trace_dependencies}
+
+> Multi-level dependency traversal from an entity: downstream (what it depends on), upstream (what depends on it) or both. Bounded,
+> deterministic, with cycle detection and completeness notes. Edges backed only by uncommitted local changes are labelled
+> uncommittedOnly.
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `entity` | string | **required** | Key or name. |
+| `direction` | string | `downstream` | `downstream` (also `outgoing`), `upstream` (also `incoming`, `reverse`) or `both`. |
+| `depth` | integer | `3` | Clamped to 1–8. |
+| `relationKinds` | string[] | all | For example `calls`, `reads`, `writes`, `foreign_key`, `references`, `depends_on`. |
+| `includeInferred` | boolean | `false` | |
+| `includeUnresolved` | boolean | `false` | Add unresolved references as nodes. |
+| `maxNodes` | integer | `100` | Clamped to 1–1000. |
+| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | See above. |
+
+**Result.** `root` (node), `direction`, `depth` (as applied), `nodes[]`, `edges[]`, `cycles[]` (lists of keys), `unresolvedEdges[]`
+(at most 100), `completeness` and `includedCertainty`. `trace_dependencies` on `module:<name>` follows `depends_on` between sub-projects.
+
+## analyze_impact {#analyze_impact}
+
+> Which applications, services, classes, endpoints, tables, triggers, procedures, features and documents may be affected by changing an
+> entity. Grouped by kind with dependency paths, weakest-link certainty, evidence and an explicit completeness assessment. Inferred
+> relationships only on request; items reached only through uncommitted local changes are labelled pathUncommitted.
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `entity` | string | **required** | Key or name, for example `table:dbo.orders` or `Orders`. |
+| `projectIds` | string[] | all readable | |
+| `depth` | integer | `3` | Clamped to 1–8. |
+| `includeInferred` | boolean | `false` | |
+| `maxNodes` | integer | `100` | Affected entities, clamped to 1–1000. |
+| `includeDiagram` | boolean | `false` | Also return a Mermaid diagram in `mermaid`. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | See above. |
+
+A change to an entity also changes its parts: the analysis starts from the entity **and** its contained parts (a table's columns, a
+class's members), listed in `includedParts`.
+
+**Result.** `target` (node), `includedParts[]`, `affectedProjects[]`, `groups[]` (`kind`, `count`, `items[]`), `unresolvedEdges[]`,
+`cycles[]`, `completeness`, `includedCertainty`, `mermaid` (on request) and the `disclaimer` <span class="ci-msg">Derived from indexed,
+source-backed evidence only. Absence of a result does not prove absence of a dependency.</span> Each item: `entity` (node), `distance`,
+`pathCertainty` (the weakest certainty along the path), `pathUncommitted`, `explanation` (the dependency chain in words) and `path[]`
+(edges).
+
+## get_impact_diagram {#get_impact_diagram}
+
+> Mermaid flowchart of an entity's relationship graph (solid = verified/documented, dotted = inferred/unresolved).
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `entity` | string | **required** | Key or name. |
+| `direction` | string | `upstream` | `upstream`, `downstream` or `both` (note the different default). |
+| `depth` | integer | `3` | Clamped to 1–8. |
+| `includeInferred` | boolean | `false` | |
+| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | See above. |
+
+**Result.** Mermaid source text (not JSON), for example:
+
+```text
+flowchart LR
+    n0[("table: Orders")]
+    n1(["feature: Order Management"])
+    n4[["procedure: usp_CloseOrder"]]
+    n1 -->|"reads"| n0
+    n4 -->|"writes"| n0
+    classDef root fill:#1f6feb,color:#fff,stroke:#0b3d91;
+```
+
+## get_project_structure {#get_project_structure}
+
+> The structure of a project: its sub-projects (the projects of a .NET solution, npm/pnpm/yarn workspace packages, Dart/Flutter
+> packages, Go modules, Cargo crates, Maven/Gradle modules, Python packages) with type (web, worker, console, desktop, app, library,
+> test), target framework, path and file counts; project-to-project dependencies (dependsOn/usedBy); entry points; test projects;
+> solutions and workspaces with their members and solution folders; a compact folder tree with indexed files per kind; and the source
+> folders configured in ContextIndex. […] Facts come from the indexed build manifests (.sln/.slnx, .csproj, package.json,
+> pubspec.yaml, go.mod/go.work, Cargo.toml, pom.xml, settings.gradle, pyproject.toml) and are verified. Bounded and token-efficient;
+> add includePackages for the external packages with versions.
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `projectId` | string | every readable project (at most 10) | Id or name. |
+| `depth` | integer | `2` | Depth of the folder tree, 0–4; `0` leaves it out. |
+| `includePackages` | boolean | `false` | List each sub-project's external packages with versions (otherwise only counts). |
+| `maxNodes` | integer | `200` | Sub-projects and folder nodes per project, 1–1000. |
+
+**Result.** `projects[]` and `notes[]` (for example <span class="ci-msg">Only the first 10 of 12 readable projects are described; pass
+projectId for another one.</span>). Per project: `projectId`, `projectName`, `subProjectCount`, `solutions[]` (`key`, `name`, `kind`:
+`solution` or `workspace`, `ecosystem`, `manifest`, `members` – solution members as `folder/name`), `subProjects[]`, `dependencies[]`
+(`from`, `to`, `external`), `entryPoints[]` (`name`, `type`, `certainty`: verified from the manifest or inferred from a `main` function or
+`Program` class, `location`), `testProjects[]`, `folderTree[]` (`path`, `depth`, `files`, `kinds`, `subProject`), `sourceFolders[]`
+(`name`, `kind`, `enabled`, `gitMode`, `gitRef`, `path` – managers only, `lastIndexedAt`), `indexedFiles`, `truncated`, `notes[]`.
+
+Each sub-project: `key`, `name`, `ecosystem`, `type` (`web`, `worker`, `console`, `desktop`, `app`, `apphost`, `library`, `test`),
+`frameworks`, `sdk`, `outputType`, `assemblyName`, `language`, `version`, `description`, `path`, `manifest`, `manifestLine`,
+`certainty`, `files`, `filesByKind`, `dependsOn[]`, `usedBy[]`, `packageCount` and, with `includePackages`, `packages[]` (`name`,
+`version`, `scope`).
+
+:::tip[Structure questions]
+
+"Does X have sub-projects?", "which projects are in the solution?", "what are the modules?", "what depends on Y?" and "how is X
+organized?" are answered by `get_project_structure`. `get_project_information` lists the **source folders configured in
+ContextIndex**, which are not the project's sub-projects. `get_architecture_map` shows the same sub-projects as `module` nodes in a
+graph together with services, controllers and data access.
 
 :::
 
-## What this page will cover
+## get_project_information {#get_project_information}
 
-- search_knowledge, find_entities, get_table_details, analyze_impact, get_architecture_map and the others
+> Without projectId: list accessible projects with statistics. With projectId: source folders, Git branch/commit, links to other
+> projects, document/entity/relationship statistics, embedding model and a short subProjects summary (names and types of the
+> sub-projects found in build manifests). The configured source folders are not the project's sub-projects: for sub-projects,
+> solutions, modules, dependencies between them and the folder structure call get_project_structure.
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `projectId` | string | – | Without it: a list of all readable projects. |
+
+**Result.** A list of projects, or one project, with: `id`, `name`, `enabled`, `indexingMode`, `folders[]` (`id`, `name`, `kind`,
+`enabled`, `path` – managers only, `gitMode`, `gitRef`, `scope`, `lastIndexedAt`, `lastIndexedBranch`, `lastIndexedCommit`),
+`linkedProjects[]`, `documents`, `chunks`, `entities`, `relations`, `unresolvedRelations`, `embeddedChunks`, `documentsByKind`,
+`entitiesByKind`, `relationsByCertainty`, `lastIndexedAt`, `lastRunStatus` and `storage`. With `projectId` also `embeddingModel` and
+`subProjects` (`count`, `items[]` with `name`, `type`, `ecosystem`, and a `hint` to call `get_project_structure`).
+
+## get_indexing_status {#get_indexing_status}
+
+> Indexing state: running jobs with progress, last (successful) runs, pending embeddings, unresolved relationships and recent problems.
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `projectId` | string | all readable projects | |
+
+**Result.** `projects[]` with `projectId`, `running`, `lastRun`, `lastSuccessfulRun`, `queuedRuns`, `documents`, `chunks`,
+`embeddedChunks`, `unresolvedRelations` and `recentProblems[]` (`id`, `runId`, `stage`, `component`, `severity`, `message`, `attempts`,
+`createdAt`), and `recentRuns[]` (the last 10). A run: `id`, `projectId`, `status`, `trigger`, `fullRebuild`, `queuedAt`, `startedAt`,
+`finishedAt`, `durationSeconds`, `filesDiscovered`, `filesAdded`, `filesChanged`, `filesUnchanged`, `filesDeleted`, `filesRenamed`,
+`filesFailed`, `filesSkipped`, `chunksEmbedded`, `embeddingsPending`, `entitiesExtracted`, `relationsExtracted`, `summary`, `requestedBy`
+and `timings` (stage durations in milliseconds, bytes read, CPU time and percentage, peak working set, files and embeddings per second).
+
+## get_architecture_map {#get_architecture_map}
+
+> Architecture map of one or more projects as a graph: applications, modules (top-level folders and the sub-projects from build
+> manifests), services, workers, API controllers with their endpoints, entry points, data access, database objects and features, with
+> the communication between them (aggregated relations with counts and evidence). Roles are labelled verified (resolved framework base
+> type), documented or inferred (naming convention); crossBoundary marks communication between modules or projects. Bounded; large
+> modules are collapsed (pass their ids in expand). For a compact list of sub-projects, their dependencies, entry points and tests use
+> get_project_structure.
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `projectIds` | string[] | all readable | |
+| `expand` | string[] | – | Node ids of modules or groups to open, from a previous result (for example `m:shop/backend`). |
+| `maxNodes` | integer | `150` | Clamped to 1–1000. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | See above. |
+
+**Result.** An [explorer graph](#shared-objects) with `view: "architecture"`. Module nodes carry `role`, `roleCertainty`
+(`verified`, `documented` or `inferred`) and `properties.boundary` (`folder` for top-level folders).
+
+## get_file_dependencies {#get_file_dependencies}
+
+> File-level dependencies of one file: the files it depends on (imports, references, calls, inheritance, mappings, documentation links),
+> the database objects it reads or writes, and the files and linked projects that depend on it. Every edge aggregates entity relations
+> with a count and its strongest evidence (path, lines, certainty).
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `projectId` | string | **required** | |
+| `path` | string | **required** | `source/path`, a path, or a document key. |
+| `direction` | string | `both` | `both`, `outgoing` (also `downstream`) or `incoming` (also `upstream`). Otherwise: <span class="ci-msg">direction must be both, outgoing or incoming.</span> |
+| `maxNodes` | integer | `150` | Clamped to 1–1000. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | See above. |
+
+**Result.** An [explorer graph](#shared-objects) with `view: "files"` and `focusId` (the node of the file, for example
+`f:shop/backend/Orders.cs`). Source folders appear as group nodes.
+
+## get_cross_project_map {#get_cross_project_map}
+
+> Cross-project map: the readable projects (each in its own database), the project links configured between them and the relations the
+> linker resolved from one project into another, aggregated per project pair and kind. With focusProjectId the cross-project relations
+> of that project are listed entity by entity. Entities of different projects are never merged; name-only resolutions and endpoint
+> contract matches are inferred.
+
+| Argument | Type | Default | Rules |
+|---|---|---|---|
+| `projectIds` | string[] | all readable | |
+| `focusProjectId` | string | – | List this project's cross-project relations entity by entity. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | See above. |
+
+**Result.** An [explorer graph](#shared-objects) with `view: "cross-project"`; project nodes carry `storage`, `status` and `counts`
+(`documents`, `entities`, `relations`). With only one readable project, a note says <span class="ci-msg">Only one project is readable
+or selected: there are no cross-project relations to show.</span>
+
+## Errors {#errors}
+
+Invalid arguments and missing knowledge are returned as **tool results with `isError: true`**, not as protocol errors. The text is
+`An error occurred invoking '<tool>': <message>`, for example
+<span class="ci-msg">An error occurred invoking 'search_knowledge': Mode must be hybrid, keyword or semantic.</span>
+
+| Message | Cause |
+|---|---|
+| <span class="ci-msg">No indexed entity matches '…'.</span> | No entity with this key or name (in the readable projects, after the filters). |
+| <span class="ci-msg">'…' matches N entities. Use one of the keys. Candidates: …</span> | Ambiguous name; see [Entity keys](#entity-keys). |
+| <span class="ci-msg">An entity key or name of 1-512 characters is required.</span> | Empty or too long `entity`. |
+| <span class="ci-msg">Project '…' was not found or you do not have access to it.</span> | Unknown, disabled or unreadable project. |
+| <span class="ci-msg">The query must contain 1-1000 characters.</span> | Empty or too long `query`. |
+| <span class="ci-msg">Mode must be hybrid, keyword or semantic.</span> | Invalid `mode`. |
+| <span class="ci-msg">Pagination is limited to the first 1000 results; refine the query.</span> | `page` too far. |
+| <span class="ci-msg">direction must be downstream, upstream or both.</span> | Invalid `direction` (`trace_dependencies`, `get_impact_diagram`). |
+| <span class="ci-msg">direction must be both, outgoing or incoming.</span> | Invalid `direction` (`get_file_dependencies`). |
+| <span class="ci-msg">minimumCertainty must be verified, documented or inferred.</span> | Invalid `minimumCertainty`. |
+| <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> | `get_document` without a document. |
+| <span class="ci-msg">The document was not found or you do not have access to it.</span> | Unknown or unreadable document. |
+| <span class="ci-msg">Authentication is required.</span> | The caller's account became unusable (for example locked) while the credential was still accepted. |
+| <span class="ci-msg">The request could not be completed. The error has been logged.</span> | An unexpected server error; details are only in the server log. |
+
+A cancelled call (the client sends `notifications/cancelled` or closes the connection) stops the work on the server and is recorded as
+cancelled in the analytics.
+
+## Changes from the prototype {#changes-from-the-prototype}
+
+Agents or prompts written for the hand-written stdio server of the prototype (before version 1) use other names:
+
+| Prototype | Current |
+|---|---|
+| `trace_relations` (`entityId`; direct, documented candidate relations) | `get_entity_relationships` (direct relationships with certainty and evidence) or `trace_dependencies` (multi-level) |
+| `get_index_statistics` | `get_project_information` (statistics) and `get_indexing_status` (runs, pending embeddings, problems) |
+| `allProjects=true` on `search_knowledge` | Leave out `projectIds`: every readable project is searched |
+| `projectId` on `search_knowledge` / `find_entities`, related projects added automatically | `projectIds` (array); linked projects only with `includeLinkedProjects=true` |
+| `includeCandidates` on `analyze_impact` / `get_impact_diagram` | `includeInferred` |
+| `entityId` (`<project>:table:<name>`) | `entity`: a key (`table:sales.orders`) or a name; restrict projects with `projectIds` |
+| `limit` | `pageSize` + `page` (search, `find_entities`), `maxNodes` (graph tools), `limit` (`get_entity_relationships`) |
+| `get_document` with `id` / `full` | `documentId` or `projectId` + `path`, with `startLine` / `endLine` / `maxLines` |
+| Errors as `{ "error": … }` with `isError: false` | Errors as tool results with `isError: true` |
+
+## Related pages {#related-pages}
+
+- [MCP](./index.md) and [Connect a coding agent](./connect-a-client.md).
+- [Remote MCP over HTTP](./remote-mcp.md): authentication, limits and HTTP errors.
+- [Concepts](../getting-started/concepts.md): projects, sources, entities and relationships.
+- [HTTP API](../http-api/index.md): the same knowledge over REST.

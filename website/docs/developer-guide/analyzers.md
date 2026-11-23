@@ -1,10 +1,13 @@
-# Analyzers and supported languages
+---
+title: "Analyzers and languages"
+description: "Which analyzer handles which file, the depth of each language, entity keys and imports, build manifests and sub-projects, chunks, secret files and re-analysis."
+---
 
 Every indexed file is turned into a document with chunks (retrieval units with exact line ranges), sections and, depending on the
 language, entities (classes, functions, tables, ...) and relations (imports, inheritance, calls, ...). Which analyzer handles a
 file depends on its name and extension; the document kind (`kind` filter of search, MCP and the API) is the language id below.
 
-## Depth
+## Depth {#depth}
 
 | Depth | Meaning |
 |---|---|
@@ -13,7 +16,7 @@ file depends on its name and extension; the document kind (`kind` filter of sear
 | **Configuration** | The configuration analyzer (`config`): key-path-aware chunks (`services > web > environment`) and sections for the top-level and second-level keys; no entities. |
 | **Text** | Paragraph and heading chunks only. |
 
-## Languages
+## Languages {#languages}
 
 | Language (kind) | Files | Depth | Symbols | Imports → graph |
 |---|---|---|---|---|
@@ -48,17 +51,17 @@ file depends on its name and extension; the document kind (`kind` filter of sear
 | YAML (`yaml`), JSON (`json`), TOML (`toml`), INI/properties (`ini`) | `.yml` `.yaml`, `.json` `.jsonc`, `.toml`, `.ini` `.cfg` `.conf` `.properties` `.editorconfig` | Configuration | — | — |
 | .env templates (`dotenv`) | `.env.example`, `.env.sample`, `.env.template`, `.env.dist` | Configuration | — | — |
 | Build manifests (`msbuild`, `solution`, `gomod`, `maven`) | `.csproj` `.fsproj` `.vbproj` `.props` `.targets`, `.sln` `.slnx`, `go.mod` `go.work`, `pom.xml` | Configuration + build manifests | sub-projects (see below) | project and package dependencies |
-| Markdown (`markdown`), text (`text`), HTML (`html`), SVG (`svg`), Mermaid (`mermaid`) | see [ARCHITECTURE.md](ARCHITECTURE.md) | documentation analyzers | sections, documented tables and relationships, diagrams, links | links |
+| Markdown (`markdown`), text (`text`), HTML (`html`), SVG (`svg`), Mermaid (`mermaid`) | see [Architecture](./architecture.md#the-indexing-pipeline) | documentation analyzers | sections, documented tables and relationships, diagrams, links | links |
 
 Detection order: well-known file name (`Dockerfile`, `Makefile`, `CMakeLists.txt`, `Gemfile`, ...), then the extension, then —
 for extensionless files in `scripts/`, `script/` and Git hook folders — the shebang (`#!/usr/bin/env python3`).
 
-Plugins can add analyzers for further languages ([PLUGIN-SDK.md](PLUGIN-SDK.md)); Protocol Buffers (`.proto`) are the example
-plugin (`samples/ContextIndex.Samples.ProtoAnalyzer`, [PLUGINS.md](PLUGINS.md)) and are not analyzed by a built-in analyzer. A plugin analyzer with a higher priority than
+Plugins can add analyzers for further languages ([Plugin SDK](./plugin-sdk.md)); Protocol Buffers (`.proto`) are the example
+plugin (`samples/ContextIndex.Samples.ProtoAnalyzer`, [Plugins](../administration/plugins.md)) and are not analyzed by a built-in analyzer. A plugin analyzer with a higher priority than
 the built-in generic analyzer (50) supplies the title, sections and chunks of a file; entities and relations of all applicable
 analyzers are merged.
 
-## Keys and the graph
+## Keys and the graph {#keys-and-the-graph}
 
 - A module-based file (TypeScript, JavaScript, Python, Go, Rust, Ruby, Lua, shell, ...) has a `library:{module id}` entity; its module
   id is the path with dots (`src/orders/service.ts` → `src.orders.service`). Index files stand for their directory (`index.ts`,
@@ -76,7 +79,7 @@ analyzers are merged.
 
 The file graph (`/graph/files`, MCP `get_file_dependencies`) shows these imports as file-level dependencies.
 
-## Build manifests and project structure
+## Build manifests and project structure {#build-manifests-and-project-structure}
 
 The build manifest analyzer (`manifests`, a corpus analyzer: it sees all manifests of a source folder at once) turns solutions,
 project files and package manifests into **sub-projects** and their dependencies. It is deterministic: no build tool, package manager
@@ -111,7 +114,7 @@ the deepest one wins), `manifest`, `isTest`, `containerOnly` and per ecosystem `
 
 `depends_on` is a dependency kind, so `trace_dependencies`, `analyze_impact` and the architecture map follow it; the sub-projects appear
 as `module` components of the architecture map. MCP `get_project_structure`, the chat's structure tool and the *Structure* section of
-the project page read these facts ([MCP.md](MCP.md#tools), [CHAT.md](CHAT.md#project-tools)).
+the project page read these facts ([MCP tools](../mcp/tools.md), [AI chat](../user-guide/ai-chat.md)).
 
 **Only structure is extracted.** Names, versions, paths and member lists are read; no other manifest value (properties such as API keys
 or connection strings, npm scripts, `publishConfig`, repository credentials) becomes an entity or relation property. Package manager
@@ -127,14 +130,14 @@ MSBuild conditions, imports other than `Directory.*.props`, and entry points tha
 `package main`) are not covered; `get_project_structure` adds *inferred* entry points from `main` functions and `Program` classes inside a
 sub-project.
 
-## Chunks
+## Chunks {#chunks}
 
 Code chunks follow declarations: every type, member and top-level function starts a segment together with the comments and
 annotations directly above it, its heading path names the declaration (`OrderService > save`), small neighbours are merged up to the
 chunk target size (*Settings → Chunk target characters*) and large bodies are split at blank lines, never beyond the maximum size.
 Configuration chunks follow keys; entries larger than the target are split at their child keys.
 
-## Secrets
+## Secrets {#secrets}
 
 Files that typically hold secrets are never indexed, whatever the extension settings or a folder's own extension list:
 `.env` and `.env.*` (except the templates above), private keys and key stores (`.pem`, `.key`, `.p12`, `.pfx`, `.jks`,
@@ -143,20 +146,47 @@ Files that typically hold secrets are never indexed, whatever the extension sett
 `settings-security.xml`, Terraform state and variable files (`.tfstate`, `.tfvars`),
 files under `.ssh/`, `.gnupg/`, `.aws/`, `.azure/`, `.kube/`, `.m2/`, and configuration files named like secrets (`secrets.json`,
 `app.secrets.yaml`). Configuration files such as `appsettings.json` or `compose.yaml` are indexed; keep credentials out of them
-(environment variables, a secret store). The chat redacts secret-like values in passages it sends to a model ([CHAT.md](CHAT.md)).
+(environment variables, a secret store). The chat redacts secret-like values in passages it sends to a model ([AI chat](../user-guide/ai-chat.md)).
 
-## Re-analysis after an upgrade
+## Re-analysis after an upgrade {#re-analysis-after-an-upgrade}
 
 Analyzer versions are part of every document's analyzer fingerprint. Files of the newly supported languages are analyzed on the
 next run; files of the formats with dedicated analyzers (C#, SQL, Dart, Markdown, text, HTML/SVG, Mermaid) keep their fingerprint
 and are not re-analyzed. The build manifest analyzer applies only to manifest files: after the upgrade the next run analyzes the
 `package.json`, `Cargo.toml`, `pyproject.toml`, `pubspec.yaml` and Gradle files once more and adds the new manifest files (`.sln`,
-`.csproj`, `.props`, `go.mod`, `pom.xml`); every other file keeps its fingerprint. See [UPGRADING.md](UPGRADING.md#language-support) for the settings change.
+`.csproj`, `.props`, `go.mod`, `pom.xml`); every other file keeps its fingerprint. The settings change of such an upgrade is described in [Upgrading](../installation/upgrading.md).
 
-## Precise parsing (Tree-sitter)
+## Precise parsing (Tree-sitter) {#precise-parsing-tree-sitter}
 
 Tree-sitter grammars would give exact syntax trees for some of these languages. The maintained .NET binding (`TreeSitter.DotNet`,
 MIT, native assets for win-x64/arm64, linux-x64/arm64 and osx-x64/arm64) was evaluated: it is a 53 MB package, has no Kotlin, YAML,
 PowerShell or Lua grammar, and ships Swift and TOML only for Windows. The structural analyzer therefore stays the default for all
 listed languages; a Tree-sitter analyzer for the languages with complete native coverage (TypeScript/TSX, JavaScript, Python, Java,
 Go, Rust, PHP, Ruby, C, C++, Scala, Bash) could be added later as a higher-priority analyzer or plugin without changing keys.
+
+## Where the code is {#where-the-code-is}
+
+| Analyzer | Id | Priority | Code |
+|---|---|---|---|
+| C# file analyzer (syntax) and C# corpus analyzer (Roslyn, incremental) | `csharp-syntax`, `csharp-roslyn` | 100 (file) | `src/ContextIndex.Analyzers/CSharp` |
+| SQL files and SQL fragments in documentation | `sql`, `sql-fragment` | 100 | `src/ContextIndex.Analyzers/Sql` |
+| Dart / Flutter | `dart` | 100 | `src/ContextIndex.Analyzers/Dart` |
+| Markdown | `markdown` | 100 | `src/ContextIndex.Analyzers/Markdown` |
+| HTML / SVG and HTML fragments | `html`, `html-fragment` | 100 | `src/ContextIndex.Analyzers/Html` |
+| Mermaid files and the Mermaid diagram parser | `mermaid-file` | 100 | `src/ContextIndex.Analyzers/Mermaid` |
+| Structural code analyzer | `code` | 50 | `src/ContextIndex.Analyzers/Code/GenericCodeAnalyzer.cs` |
+| Configuration | `config` | 50 | `src/ContextIndex.Analyzers/Code/ConfigFileAnalyzer.cs` |
+| Build manifests (corpus) | `manifests` | – | `src/ContextIndex.Analyzers/Manifests` |
+| Plain text | `text` | 10 | `src/ContextIndex.Analyzers/Text` |
+
+`BuiltInAnalyzers` (`src/ContextIndex.Analyzers/BuiltInAnalyzers.cs`) lists the built-in content, corpus and fragment analyzers and
+diagram parsers; the hosts register them like plugins, through the `AnalyzerRegistry` of the indexing module. When you change an
+analyzer, raise its `Version` so existing documents are analyzed again, keep entity keys stable, and add tests with exact line numbers
+and certainty in `tests/ContextIndex.UnitTests/Analyzers` ([Tests](./testing.md)).
+
+## Related pages {#related-pages}
+
+- [Architecture: the indexing pipeline](./architecture.md#the-indexing-pipeline)
+- [Plugin SDK](./plugin-sdk.md): analyzers for further languages
+- [MCP tool reference](../mcp/tools.md)
+- [Search](../user-guide/search.md)

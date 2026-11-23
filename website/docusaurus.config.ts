@@ -5,11 +5,10 @@ import type * as Preset from '@docusaurus/preset-classic';
 /*
  * ContextIndex documentation site. website/README.md explains previewing, building, writing and translating.
  *
- * LICENSE_URL is the single switch of the "License" link in the header and the footer. While it is null, the link opens the
- * placeholder page /license, which is clearly marked "License pending". When the license is final, set it to the published
- * license text (for example the LICENSE file on the repository's main branch); the placeholder page is then no longer linked.
+ * LICENSE_URL is the target of the "License" link in the header and the footer: the published text of the ContextIndex Source
+ * Available License (CISAL) 1.0 on the repository's main branch.
  */
-const LICENSE_URL: string | null = null;
+const LICENSE_URL = 'https://github.com/context-index/ContextIndex/blob/main/LICENSE.md';
 
 /** Public URL and base path of the site; override them for a preview deployment (DOCS_URL, DOCS_BASE_URL). */
 const SITE_URL = process.env.DOCS_URL ?? 'https://contextindex.example';
@@ -18,7 +17,7 @@ const BASE_URL = process.env.DOCS_BASE_URL ?? '/';
 /** The nine UI languages of the product. English is the source of the documentation. */
 const LOCALES = ['en', 'de', 'fr', 'es', 'it', 'pt', 'tr', 'el', 'ar'];
 
-const licenseLink = LICENSE_URL ? {href: LICENSE_URL} : {to: '/license'};
+const licenseLink = {href: LICENSE_URL};
 
 const config: Config = {
   title: 'ContextIndex',
@@ -32,6 +31,8 @@ const config: Config = {
   onBrokenAnchors: 'throw',
   onDuplicateRoutes: 'throw',
   markdown: {
+    // Mermaid diagrams in ```mermaid code blocks (developer guide), rendered in the browser by the bundled theme: no CDN.
+    mermaid: true,
     hooks: {onBrokenMarkdownLinks: 'throw', onBrokenMarkdownImages: 'throw'},
   },
 
@@ -71,6 +72,7 @@ const config: Config = {
   ],
 
   themes: [
+    '@docusaurus/theme-mermaid',
     [
       // Local search: the index is built with the site and searched in the browser. No query leaves the page.
       '@easyops-cn/docusaurus-search-local',
@@ -153,6 +155,7 @@ const config: Config = {
       ],
       copyright: '© ContextIndex contributors',
     },
+    mermaid: {theme: {light: 'neutral', dark: 'dark'}},
     prism: {
       theme: prismThemes.github,
       darkTheme: prismThemes.vsDark,
