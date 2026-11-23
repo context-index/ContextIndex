@@ -308,6 +308,20 @@ public sealed class ProjectChangeIndexingTests
         return folder;
     }
 
+    /// <summary>Two parallel runs on every database (docs/CONFIGURATION.md, the budget page), unless the budget configures another number.</summary>
+    [Fact]
+    public async Task The_default_of_parallel_indexing_runs_is_two_on_every_database()
+    {
+        Assert.Equal(2, IndexingOptions.DefaultMaxConcurrentRuns);
+        Assert.Equal(IndexingOptions.DefaultMaxConcurrentRuns, new IndexingOptions().MaxConcurrentRuns);
+        await using var env = await TestEnvironment.CreateAsync();
+        Assert.Equal(IndexingOptions.DefaultMaxConcurrentRuns, env.Services.GetRequiredService<IndexingOptions>().MaxConcurrentRuns);
+        var budgets = await env.WithScopeAsync(sp => sp.GetRequiredService<ContextIndex.Modules.Monitoring.BudgetService>().GetAsync(Ct));
+        var runs = Assert.Single(budgets.Items, i => i.Name == "Concurrent indexing runs");
+        Assert.Equal("2", runs.Value);
+        Assert.Equal("default (2)", runs.ConfiguredBy);
+    }
+
     [Fact]
     public async Task Creating_a_project_or_changing_its_folders_queues_a_configuration_run()
     {

@@ -1914,7 +1914,7 @@
   <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Pratiquement la qualité d'EmbeddingGemma (Recall@10 sémantique 100 %, MRR@10 0,787) sous la licence permissive Apache-2.0 ; environ 7× plus lent que le modèle par défaut.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Uniquement pour l'accélération GPU (DirectML) : sur le CPU, le modèle int8 par défaut est plus rapide. Ne fait pas partie de la comparaison de qualité.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>Le modèle par défaut en demi-précision pour l'inférence GPU (DirectML sous Windows) ; ses vecteurs forment un espace distinct. Environ 252 Mo.</value></data>
-  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Modèle de recherche multilingue (environ 100 langues, dont l'allemand, l'anglais, le français et l'italien). Quantifié pour l'inférence sur CPU ; environ 118 Mo.</value></data>
+  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Modèle de recherche multilingue (environ 100 langues, dont l'allemand, l'anglais, le français et l'italien). Quantifié pour l'inférence sur CPU ; environ 135 Mo.</value></data>
   <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Modèle d'embedding multilingue de Google (plus de 100 langues) avec prompts de tâche ; poids sur 4 bits. Environ 217 Mo.</value></data>
   <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Modèle d'embedding Qwen3 d'Alibaba (plus de 100 langues naturelles et de programmation) en pleine précision (fp32). Environ 2,4 Go.</value></data>
   <data name="ModelDescription_bge_m3" xml:space="preserve"><value>Modèle de recherche multilingue de BAAI (plus de 100 langues, entrées jusqu'à 8 192 jetons). Publié uniquement en pleine précision : un téléchargement de 2,3 Go.</value></data>
@@ -2611,7 +2611,7 @@
   <data name="AiUnload" xml:space="preserve"><value>Décharger</value></data>
   <data name="AiUnloaded" xml:space="preserve"><value>Le modèle a été déchargé.</value></data>
   <data name="AiCatalog" xml:space="preserve"><value>Modèles sélectionnés</value></data>
-  <data name="AiCatalogHint" xml:space="preserve"><value>Fichiers GGUF figés sur une révision exacte du dépôt et un SHA-256 ; les estimations de mémoire utilisent la fenêtre de contexte configurée de {0} jetons. Tous s'exécutent sur le CPU.</value></data>
+  <data name="AiCatalogHint" xml:space="preserve"><value>Fichiers GGUF figés sur une révision exacte du dépôt et un SHA-256 ; les estimations de mémoire utilisent la fenêtre de contexte configurée de {0} jetons. Chacun s'exécute sur un GPU lorsque l'accélération GPU en trouve un utilisable (Vulkan), sinon sur le CPU.</value></data>
   <data name="AiMirrorConfigured" xml:space="preserve"><value>Un miroir de téléchargement est configuré : les modèles du catalogue sont téléchargés depuis celui-ci et vérifiés par rapport aux sommes de contrôle figées.</value></data>
   <data name="AiRecommended" xml:space="preserve"><value>Recommandé</value></data>
   <data name="AiInstalled" xml:space="preserve"><value>Installé</value></data>
@@ -2687,7 +2687,6 @@
   <data name="AiThreads" xml:space="preserve"><value>Threads CPU</value></data>
   <data name="AiThreadsHint" xml:space="preserve"><value>0 = automatique (environ la moitié des {0} processeurs logiques).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>Couches GPU</value></data>
-  <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = CPU uniquement. Des valeurs plus élevées déchargent des couches lorsque le runtime natif dispose d'un backend GPU (Metal sur Apple Silicon).</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Générations simultanées</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Questions en attente (file)</value></data>
   <data name="AiTimeout" xml:space="preserve"><value>Délai maximal de génération</value></data>

@@ -1914,7 +1914,7 @@
   <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Serbest Apache-2.0 lisansı altında pratikte EmbeddingGemma kalitesi (anlamsal Recall@10 %100, MRR@10 0,787); varsayılandan yaklaşık 7× daha yavaş.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Yalnızca GPU hızlandırması (DirectML) için: CPU'da int8 varsayılan daha hızlıdır. Kalite karşılaştırmasına dahil değildir.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>GPU çıkarımı için yarım hassasiyetli varsayılan model (Windows'ta DirectML); vektörleri kendine ait bir uzay oluşturur. Yaklaşık 252 MB.</value></data>
-  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Çok dilli erişim modeli (Almanca, İngilizce, Fransızca, İtalyanca dahil yaklaşık 100 dil). CPU çıkarımı için nicemlenmiş; yaklaşık 118 MB.</value></data>
+  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Çok dilli erişim modeli (Almanca, İngilizce, Fransızca, İtalyanca dahil yaklaşık 100 dil). CPU çıkarımı için nicemlenmiş; yaklaşık 135 MB.</value></data>
   <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Google'ın görev istemleri destekli çok dilli embedding modeli (100'den fazla dil); 4 bit ağırlıklar. Yaklaşık 217 MB.</value></data>
   <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Alibaba'nın tam hassasiyetli (fp32) Qwen3 embedding modeli (100'den fazla doğal dil ve programlama dili). Yaklaşık 2,4 GB.</value></data>
   <data name="ModelDescription_bge_m3" xml:space="preserve"><value>BAAI'nin çok dilli erişim modeli (100'den fazla dil, 8.192 token'a kadar girdiler). Yalnızca tam hassasiyetle yayımlanmıştır: 2,3 GB'lık bir indirme.</value></data>
@@ -2611,7 +2611,7 @@
   <data name="AiUnload" xml:space="preserve"><value>Bellekten kaldır</value></data>
   <data name="AiUnloaded" xml:space="preserve"><value>Model bellekten kaldırıldı.</value></data>
   <data name="AiCatalog" xml:space="preserve"><value>Seçilmiş modeller</value></data>
-  <data name="AiCatalogHint" xml:space="preserve"><value>Tam bir depo revizyonuna ve SHA-256 değerine sabitlenmiş GGUF dosyaları; bellek tahminleri yapılandırılan {0} token'lık bağlam penceresini kullanır. Tümü CPU üzerinde çalışır.</value></data>
+  <data name="AiCatalogHint" xml:space="preserve"><value>Tam bir depo revizyonuna ve SHA-256 değerine sabitlenmiş GGUF dosyaları; bellek tahminleri yapılandırılan {0} token'lık bağlam penceresini kullanır. Her biri, GPU hızlandırması kullanılabilir bir GPU bulduğunda (Vulkan) GPU'da, aksi takdirde CPU'da çalışır.</value></data>
   <data name="AiMirrorConfigured" xml:space="preserve"><value>Bir indirme yansısı yapılandırılmış: katalog modelleri buradan indirilir ve sabitlenmiş sağlama toplamlarına göre doğrulanır.</value></data>
   <data name="AiRecommended" xml:space="preserve"><value>Önerilen</value></data>
   <data name="AiInstalled" xml:space="preserve"><value>Yüklü</value></data>
@@ -2687,7 +2687,6 @@
   <data name="AiThreads" xml:space="preserve"><value>CPU iş parçacıkları</value></data>
   <data name="AiThreadsHint" xml:space="preserve"><value>0 = otomatik ({0} mantıksal işlemcinin yaklaşık yarısı).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>GPU katmanları</value></data>
-  <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = yalnızca CPU. Daha büyük değerler, yerel çalışma zamanının bir GPU arka ucu olduğunda (Apple Silicon'da Metal) katmanları GPU'ya aktarır.</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Eşzamanlı üretimler</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Bekleyen sorular (kuyruk)</value></data>
   <data name="AiTimeout" xml:space="preserve"><value>Üretim zaman aşımı</value></data>

@@ -17,8 +17,14 @@ namespace ContextIndex.Modules.Indexing.Coordination;
 
 public sealed class IndexingOptions
 {
-    /// <summary>Parallel indexing runs (different projects). SQLite serializes writes, so 1 is recommended there.</summary>
-    public int MaxConcurrentRuns { get; set; } = 1;
+    /// <summary>The default of <see cref="MaxConcurrentRuns"/> on every database (<c>Monitoring:Budgets:MaxConcurrentIndexingRuns</c> overrides it).</summary>
+    public const int DefaultMaxConcurrentRuns = 2;
+
+    /// <summary>
+    /// Parallel indexing runs (different projects; a project never indexes twice at once). Projects have their own SQLite file or
+    /// PostgreSQL database, so the default is <see cref="DefaultMaxConcurrentRuns"/> on every database.
+    /// </summary>
+    public int MaxConcurrentRuns { get; set; } = DefaultMaxConcurrentRuns;
     /// <summary>Disable the background scheduler/watchers (CLI and MCP processes).</summary>
     public bool EnableBackgroundScheduling { get; set; } = true;
     public TimeSpan SchedulerInterval { get; set; } = TimeSpan.FromSeconds(30);

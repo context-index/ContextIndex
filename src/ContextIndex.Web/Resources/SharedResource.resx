@@ -1916,7 +1916,7 @@
   <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Practically the quality of EmbeddingGemma (semantic Recall@10 100 %, MRR@10 0.787) under the permissive Apache-2.0 license; about 7× slower than the default.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Only for GPU acceleration (DirectML): on the CPU the int8 default is faster. Not part of the quality comparison.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>The default model in half precision for GPU inference (DirectML on Windows); its vectors form a space of their own. About 252 MB.</value></data>
-  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Multilingual retrieval model (about 100 languages incl. German, English, French, Italian). Quantized for CPU inference; about 118 MB.</value></data>
+  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Multilingual retrieval model (about 100 languages incl. German, English, French, Italian). Quantized for CPU inference; about 135 MB.</value></data>
   <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Google's multilingual embedding model (over 100 languages) with task prompts; 4-bit weights. About 217 MB.</value></data>
   <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Alibaba's Qwen3 embedding model (over 100 natural and programming languages) in full precision (fp32). About 2.4 GB.</value></data>
   <data name="ModelDescription_bge_m3" xml:space="preserve"><value>BAAI's multilingual retrieval model (over 100 languages, inputs up to 8,192 tokens). Only published in full precision: a 2.3 GB download.</value></data>
@@ -2620,7 +2620,7 @@
   <data name="AiUnload" xml:space="preserve"><value>Unload</value></data>
   <data name="AiUnloaded" xml:space="preserve"><value>The model was unloaded.</value></data>
   <data name="AiCatalog" xml:space="preserve"><value>Curated models</value></data>
-  <data name="AiCatalogHint" xml:space="preserve"><value>GGUF files pinned to an exact repository revision and SHA-256; memory estimates use the configured context window of {0} tokens. All run on the CPU.</value></data>
+  <data name="AiCatalogHint" xml:space="preserve"><value>GGUF files pinned to an exact repository revision and SHA-256; memory estimates use the configured context window of {0} tokens. Each runs on a GPU when GPU acceleration finds a usable one (Vulkan), otherwise on the CPU.</value></data>
   <data name="AiMirrorConfigured" xml:space="preserve"><value>A download mirror is configured: catalog models are downloaded from it and verified against the pinned checksums.</value></data>
   <data name="AiRecommended" xml:space="preserve"><value>Recommended</value></data>
   <data name="AiInstalled" xml:space="preserve"><value>Installed</value></data>
@@ -2696,7 +2696,6 @@
   <data name="AiThreads" xml:space="preserve"><value>CPU threads</value></data>
   <data name="AiThreadsHint" xml:space="preserve"><value>0 = automatic (about half of the {0} logical processors).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>GPU layers</value></data>
-  <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = CPU only. Larger values offload layers when the native runtime has a GPU backend (Metal on Apple Silicon).</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Concurrent generations</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Waiting questions (queue)</value></data>
   <data name="AiTimeout" xml:space="preserve"><value>Generation timeout</value></data>
