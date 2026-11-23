@@ -558,8 +558,6 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             ViewportSize = new ViewportSize { Width = 1200, Height = 900 },
             DeviceScaleFactor = Capture.Scale,
             ReducedMotion = ReducedMotion.Reduce,
-            // The capture adds style tags (no caret, no scrollbars); the app's CSP allows only its own nonce.
-            BypassCSP = true,
         });
         context.SetDefaultTimeout(30_000);
         await context.AddCookiesAsync([new Cookie { Name = ".AspNetCore.Culture", Value = $"c={variant.Language}|uic={variant.Language}", Url = host.BaseUrl }]);
@@ -584,11 +582,8 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
 
     private static async Task SettleAsync(IPage page, int delay = 400)
     {
-        await page.AddStyleTagAsync(new()
-        {
-            Content = "* { caret-color: transparent !important; } ::-webkit-scrollbar { display: none; } html { scrollbar-width: none; } " +
-                      "[data-testid=resource-indicator] { visibility: hidden !important; }",
-        });
+        // With the page's CSP nonce (PageStyles): the app's policy refuses Playwright's AddStyleTagAsync.
+        await PageStyles.AddAsync(page, PageStyles.Capture);
         await page.EvaluateAsync("() => document.fonts.ready");
         await page.WaitForTimeoutAsync(delay);
     }

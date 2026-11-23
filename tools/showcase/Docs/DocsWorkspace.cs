@@ -230,7 +230,7 @@ public sealed partial class DocsScenario
     }
 
     private static Task ShowIndicatorAsync(IPage page) =>
-        page.AddStyleTagAsync(new() { Content = "[data-testid=resource-indicator] { visibility: visible !important; }" });
+        PageStyles.AddAsync(page, "[data-testid=resource-indicator] { visibility: visible !important; }");
 
     /// <summary>A fixed element covering the window: a detail view of exactly what a phone shows.</summary>
     private static async Task AddViewportFrameAsync(IPage page)
@@ -398,7 +398,7 @@ public sealed partial class DocsScenario
             {
                 BaseURL = host.BaseUrl, StorageState = state, Locale = variant.Language == "ar" ? "ar" : "en-US", TimezoneId = "Europe/Zurich",
                 ColorScheme = variant.Theme == "dark" ? ColorScheme.Dark : ColorScheme.Light, ViewportSize = new ViewportSize { Width = 390, Height = 844 },
-                DeviceScaleFactor = Capture.Scale, ReducedMotion = ReducedMotion.Reduce, IsMobile = true, HasTouch = true, BypassCSP = true,
+                DeviceScaleFactor = Capture.Scale, ReducedMotion = ReducedMotion.Reduce, IsMobile = true, HasTouch = true,
             });
             await context.AddCookiesAsync([new Cookie { Name = ".AspNetCore.Culture", Value = $"c={variant.Language}|uic={variant.Language}", Url = host.BaseUrl }]);
             await context.AddInitScriptAsync($"try {{ localStorage.setItem('ci-theme', '{variant.Theme}'); }} catch (e) {{}}");
@@ -1194,7 +1194,7 @@ public sealed partial class DocsScenario
                     log($"    [{variant}] question sent");
                     await page.Locator("[data-testid=chat-queue-hint]").WaitForAsync(new() { Timeout = 60_000 });
                     await page.WaitForTimeoutAsync(800);
-                    await page.AddStyleTagAsync(new() { Content = "* { caret-color: transparent !important; } [data-testid=resource-indicator] { visibility: hidden !important; }" });
+                    await PageStyles.AddAsync(page, "* { caret-color: transparent !important; } [data-testid=resource-indicator] { visibility: hidden !important; }");
                     await shots.DetailAsync(page, variant, "chat/queued", ".ci-chat-answer.is-streaming", await PresentAsync(page, new Regions
                     {
                         { "phase", "[data-testid=chat-phase]" },

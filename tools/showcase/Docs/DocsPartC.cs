@@ -244,25 +244,13 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
 
     private static async Task SettleAsync(IPage page, int delay = 400)
     {
-        await AddStyleAsync(page, "* { caret-color: transparent !important; } ::-webkit-scrollbar { display: none; } html { scrollbar-width: none; } " +
-                                  "[data-testid=resource-indicator] { visibility: hidden !important; }");
+        await PageStyles.AddAsync(page, PageStyles.Capture);
         await page.EvaluateAsync("() => document.fonts.ready");
         await page.WaitForTimeoutAsync(delay);
     }
 
-    /// <summary>
-    /// A style sheet for the capture. The Content-Security-Policy admits style elements only with the page's nonce (Playwright's
-    /// AddStyleTagAsync has none and is refused), so the element gets the nonce of the page's own nonce-carrying elements.
-    /// </summary>
-    private static Task AddStyleAsync(IPage page, string css) => page.EvaluateAsync("""
-        css => {
-            const style = document.createElement('style');
-            const carrier = document.querySelector('script[nonce], style[nonce], link[nonce]');
-            if (carrier) style.nonce = carrier.nonce || carrier.getAttribute('nonce');
-            style.textContent = css;
-            document.head.appendChild(style);
-        }
-        """, css);
+    /// <summary>A style sheet for the capture, with the page's CSP nonce (see <see cref="PageStyles"/>).</summary>
+    private static Task AddStyleAsync(IPage page, string css) => PageStyles.AddAsync(page, css);
 
     private async Task<string> SignInAsync(IBrowser browser)
     {
