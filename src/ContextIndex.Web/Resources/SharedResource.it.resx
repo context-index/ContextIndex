@@ -713,6 +713,9 @@
   <data name="GitRef" xml:space="preserve"><value>Ref Git</value></data>
   <data name="GlobalExcludePatterns" xml:space="preserve"><value>Modelli di esclusione globali</value></data>
   <data name="Grant" xml:space="preserve"><value>Concedi</value></data>
+  <data name="GrantCappedByRole" xml:space="preserve"><value>Effettivo: {0}. Il ruolo {1} non consente di più.</value></data>
+  <data name="GrantGroupManageByRole" xml:space="preserve"><value>Concede la gestione solo ai membri con ruolo Manutentore o Amministratore; i membri con ruolo Lettore leggono.</value></data>
+  <data name="GrantManageCappedHint" xml:space="preserve"><value>Il ruolo {0} consente solo la lettura, quindi questa concessione vale come Lettura. Porta il ruolo a Manutentore perché possa gestire.</value></data>
   <data name="GraphAmbiguousReferences" xml:space="preserve"><value>{0} riferimenti ambigui non hanno potuto essere assegnati a una singola entità.</value></data>
   <data name="GraphComplete" xml:space="preserve"><value>Completo entro i limiti selezionati.</value></data>
   <data name="GraphCompleteWithNotes" xml:space="preserve"><value>Completo, con note</value></data>
@@ -943,7 +946,7 @@
   <data name="ProjectIdImmutable" xml:space="preserve"><value>L'id non può essere modificato.</value></data>
   <data name="ProjectNotFound" xml:space="preserve"><value>Il progetto "{0}" non è stato trovato oppure non si dispone dell'accesso.</value></data>
   <data name="ProjectPermissions" xml:space="preserve"><value>Permessi sui progetti</value></data>
-  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Concedere l'accesso in lettura o gestione per progetto (o * per tutti i progetti) a utenti, ruoli o gruppi del provider di identità. Le concessioni di gestione hanno effetto per manutentori e gruppi.</value></data>
+  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Concedere l'accesso in lettura o gestione per progetto (o * per tutti i progetti) a utenti, ruoli o gruppi del provider di identità. Il ruolo di un utente limita ogni concessione: la gestione ha effetto solo per i manutentori e vale come lettura per i lettori, anche tramite gruppi.</value></data>
   <data name="ProjectReadOnly" xml:space="preserve"><value>È possibile leggere questo progetto ma non modificarne la configurazione.</value></data>
   <data name="ProjectSaved" xml:space="preserve"><value>Progetto salvato.</value></data>
   <data name="ProjectStatus" xml:space="preserve"><value>Stato del progetto</value></data>
@@ -1011,7 +1014,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>Manutentore</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Gestisce i progetti con una concessione di gestione; legge i progetti concessi.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Lettore</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>Legge i progetti concessi; gestisce un progetto solo tramite una concessione di gestione a uno dei suoi gruppi del provider di identità.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>Legge i progetti concessi e non ne gestisce nessuno: il ruolo limita ogni concessione, anche le concessioni di gestione ai suoi gruppi del provider di identità.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Annullamento richiesto.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} aggiunti · {1} modificati · {2} eliminati · {3} rinominati · {4} invariati · {5} ignorati</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Esecuzione {0}</value></data>

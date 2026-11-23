@@ -713,6 +713,9 @@
   <data name="GitRef" xml:space="preserve"><value>Ref Git</value></data>
   <data name="GlobalExcludePatterns" xml:space="preserve"><value>Padrões de exclusão globais</value></data>
   <data name="Grant" xml:space="preserve"><value>Conceder</value></data>
+  <data name="GrantCappedByRole" xml:space="preserve"><value>Efetivo: {0}. A função {1} não permite mais.</value></data>
+  <data name="GrantGroupManageByRole" xml:space="preserve"><value>Só dá gestão aos membros cuja função é Responsável de manutenção ou Administrador; os membros com a função Leitor leem.</value></data>
+  <data name="GrantManageCappedHint" xml:space="preserve"><value>A função {0} só permite ler, por isso esta concessão conta como Ler. Eleve a função a Responsável de manutenção para que possa gerir.</value></data>
   <data name="GraphAmbiguousReferences" xml:space="preserve"><value>Não foi possível atribuir {0} referências ambíguas a uma única entidade.</value></data>
   <data name="GraphComplete" xml:space="preserve"><value>Completo dentro dos limites selecionados.</value></data>
   <data name="GraphCompleteWithNotes" xml:space="preserve"><value>Completo, com observações</value></data>
@@ -943,7 +946,7 @@
   <data name="ProjectIdImmutable" xml:space="preserve"><value>O id não pode ser alterado.</value></data>
   <data name="ProjectNotFound" xml:space="preserve"><value>O projeto "{0}" não foi encontrado ou não tem acesso ao mesmo.</value></data>
   <data name="ProjectPermissions" xml:space="preserve"><value>Permissões de projeto</value></data>
-  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Conceda acesso de leitura ou de gestão por projeto (ou * para todos os projetos) a utilizadores, funções ou grupos do fornecedor de identidade. As concessões de gestão aplicam-se a responsáveis de manutenção e grupos.</value></data>
+  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Conceda acesso de leitura ou de gestão por projeto (ou * para todos os projetos) a utilizadores, funções ou grupos do fornecedor de identidade. A função de um utilizador limita cada concessão: Gerir só tem efeito para responsáveis de manutenção e conta como Ler para leitores, também através de grupos.</value></data>
   <data name="ProjectReadOnly" xml:space="preserve"><value>Pode ler este projeto, mas não alterar a respetiva configuração.</value></data>
   <data name="ProjectSaved" xml:space="preserve"><value>Projeto guardado.</value></data>
   <data name="ProjectStatus" xml:space="preserve"><value>Estado do projeto</value></data>
@@ -1011,7 +1014,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>Responsável de manutenção</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Gere projetos com uma concessão de gestão; lê os projetos concedidos.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Leitor</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>Lê os projetos concedidos; gere um projeto apenas através de uma concessão de gestão a um dos seus grupos do fornecedor de identidade.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>Lê os projetos concedidos e nunca gere nenhum: a função limita cada concessão, também as concessões de gestão aos seus grupos do fornecedor de identidade.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Cancelamento pedido.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} adicionados · {1} alterados · {2} eliminados · {3} mudados de nome · {4} inalterados · {5} ignorados</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Execução {0}</value></data>

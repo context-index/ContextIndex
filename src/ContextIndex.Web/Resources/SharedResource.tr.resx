@@ -713,6 +713,9 @@
   <data name="GitRef" xml:space="preserve"><value>Git ref</value></data>
   <data name="GlobalExcludePatterns" xml:space="preserve"><value>Genel hariç tutma desenleri</value></data>
   <data name="Grant" xml:space="preserve"><value>Ver</value></data>
+  <data name="GrantCappedByRole" xml:space="preserve"><value>Geçerli: {0}. {1} rolü daha fazlasına izin vermez.</value></data>
+  <data name="GrantGroupManageByRole" xml:space="preserve"><value>Yalnızca rolü Bakımcı veya Yönetici olan üyelere yönetme verir; Okuyucu rolündeki üyeler okur.</value></data>
+  <data name="GrantManageCappedHint" xml:space="preserve"><value>{0} rolü yalnızca okumaya izin verir, bu nedenle bu izin Okuma sayılır. Yönetebilmesi için rolü Bakımcı yapın.</value></data>
   <data name="GraphAmbiguousReferences" xml:space="preserve"><value>{0} belirsiz başvuru tek bir varlığa atanamadı.</value></data>
   <data name="GraphComplete" xml:space="preserve"><value>Seçili sınırlar içinde eksiksiz.</value></data>
   <data name="GraphCompleteWithNotes" xml:space="preserve"><value>Eksiksiz, notlarla</value></data>
@@ -943,7 +946,7 @@
   <data name="ProjectIdImmutable" xml:space="preserve"><value>Kimlik değiştirilemez.</value></data>
   <data name="ProjectNotFound" xml:space="preserve"><value>"{0}" projesi bulunamadı veya projeye erişiminiz yok.</value></data>
   <data name="ProjectPermissions" xml:space="preserve"><value>Proje izinleri</value></data>
-  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Kullanıcılara, rollere veya kimlik sağlayıcısı gruplarına proje bazında (veya tüm projeler için *) okuma ya da yönetme erişimi verin. Yönetme izinleri bakımcılar ve gruplar için geçerli olur.</value></data>
+  <data name="ProjectPermissionsHint" xml:space="preserve"><value>Kullanıcılara, rollere veya kimlik sağlayıcısı gruplarına proje bazında (veya tüm projeler için *) okuma ya da yönetme erişimi verin. Kullanıcının rolü her iznin üst sınırıdır: Yönetme yalnızca bakımcılar için geçerlidir ve okuyucular için, gruplar üzerinden de, Okuma sayılır.</value></data>
   <data name="ProjectReadOnly" xml:space="preserve"><value>Bu projeyi okuyabilirsiniz ancak yapılandırmasını değiştiremezsiniz.</value></data>
   <data name="ProjectSaved" xml:space="preserve"><value>Proje kaydedildi.</value></data>
   <data name="ProjectStatus" xml:space="preserve"><value>Proje durumu</value></data>
@@ -1011,7 +1014,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>Bakımcı</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Yönetme izni olan projeleri yönetir; izin verilen projeleri okur.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Okuyucu</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>İzin verilen projeleri okur; bir projeyi yalnızca kimlik sağlayıcısı gruplarından birine verilen yönetme izniyle yönetir.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>İzin verilen projeleri okur ve hiçbirini yönetmez: rol, kimlik sağlayıcısı gruplarına verilen yönetme izinleri dahil her iznin üst sınırıdır.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>İptal istendi.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} eklendi · {1} değişti · {2} silindi · {3} yeniden adlandırıldı · {4} değişmedi · {5} atlandı</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Çalışma {0}</value></data>
