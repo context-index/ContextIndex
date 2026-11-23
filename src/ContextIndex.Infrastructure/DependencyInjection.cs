@@ -173,6 +173,12 @@ public static class DependencyInjection
         services.AddSingleton<UsageStatistics.UsageReceiverClient>();
         services.AddSingleton<UsageStatistics.UsageStatisticsService>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<UsageStatistics.UsageStatisticsBackgroundService>();
+        // Feature usage counts (report schema 2): in memory per process, stored every five minutes by the web host and the stdio MCP server
+        // (CLI commands store theirs when they end); kept apart from the OpenTelemetry metrics.
+        services.AddSingleton<ContextIndex.Core.Usage.FeatureUsageCounters>();
+        services.AddSingleton<UsageStatistics.FeatureUsageStore>();
+        if (host is ContextIndexHostKind.Web or ContextIndexHostKind.McpStdio) services.AddHostedService<UsageStatistics.FeatureUsageFlushService>();
+        services.AddSingleton<ContextIndex.Core.Events.IDomainEventHandler<ContextIndex.Core.Events.IndexRunCompleted>, UsageStatistics.FeatureUsageIndexRunCounter>();
         // Which release notes each user has seen (the in-app "What's new"; no network).
         services.AddScoped<ReleaseNotes.IReleaseNotesSeenStore, ReleaseNotes.ReleaseNotesSeenStore>();
 
@@ -228,7 +234,9 @@ public static class DependencyInjection
         services.AddIdentityModule();
         services.AddReportsModule();
         services.AddSingleton<UsageRecorder>();
-        services.AddSingleton<IUsageRecorder>(sp => sp.GetRequiredService<UsageRecorder>());
+        // Usage events also count the features behind them (searches by mode, explorers, impact analysis, MCP tools) for the usage statistics.
+        services.AddSingleton<IUsageRecorder>(sp => new UsageStatistics.FeatureCountingUsageRecorder(sp.GetRequiredService<UsageRecorder>(),
+            sp.GetRequiredService<ContextIndex.Core.Usage.FeatureUsageCounters>()));
         services.AddHostedService<UsageFlushService>();
         // Monitoring: request analytics in every host (stdio MCP tool calls included), resource sampling and alerts in the web host.
         var instance = string.IsNullOrWhiteSpace(options.Monitoring.InstanceName) ? Environment.MachineName : options.Monitoring.InstanceName.Trim();

@@ -34,7 +34,9 @@ public sealed class UsageStatisticsSetupTests(UsageSetupServerFixture fixture, P
         await popup.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
         await Expect(popup.GetByRole(AriaRole.Heading, new() { Name = "Next report (preview)" })).ToBeVisibleAsync();
         var json = popup.Locator("[data-testid=setup-usage-preview-json] code");
-        await Expect(json).ToContainTextAsync("\"schema\": 1");
+        await Expect(section.GetByRole(AriaRole.Checkbox, new() { Name = "Include feature usage" })).ToBeCheckedAsync();
+        await Expect(json).ToContainTextAsync("\"schema\": 2");
+        await Expect(json).ToContainTextAsync("\"features\"");
         await Expect(json).ToContainTextAsync("\"installation\"");
         await Expect(json).Not.ToContainTextAsync(Server.DataDirectory);
         await popup.CloseAsync();
@@ -59,7 +61,9 @@ public sealed class UsageStatisticsTests(SeededServerFixture fixture, Playwright
         await Expect(Page.Locator("[data-testid=usage-receiver]")).ToContainTextAsync("ContextIndex:UsageStatistics:Endpoint is empty");
         await Expect(Page.Locator("[data-testid=usage-send-now]")).ToBeDisabledAsync();
         await Expect(Page.Locator("[data-testid=usage-send-now-hint]")).ToContainTextAsync("needs a receiver");
-        await Expect(Page.Locator("[data-testid=usage-preview] code")).ToContainTextAsync("\"schema\": 1");
+        await Expect(Page.Locator("[data-testid=usage-preview] code")).ToContainTextAsync("\"schema\": 2");
+        await Expect(Page.Locator("[data-testid=usage-preview] code")).ToContainTextAsync("\"page:/admin/settings\"");
+        await Expect(Page.Locator("[data-testid=usage-feature-usage]")).ToBeCheckedAsync();
         await Expect(Page.Locator("[data-testid=usage-chain]")).ToHaveAttributeAsync("data-verified", "true");
 
         var toggle = Page.Locator("[data-testid=usage-enabled]");

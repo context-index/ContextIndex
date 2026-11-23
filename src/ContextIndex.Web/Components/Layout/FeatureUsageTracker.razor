@@ -1,0 +1,62 @@
+@using System.Reflection
+@using ContextIndex.Core.Usage
+@inject IServiceProvider Services
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@* Feature usage of the anonymous usage statistics (Routes.razor): one count per page opened, as its route template (/projects/{id}, never
+   the address), and once per interactive session the theme and the UI language. Counts only: no clicks, no positions, no recording, no
+   times. Renders nothing. *@
+
+@code {
+    private FeatureUsageCounters? counters;
+    private string? lastPath;
+
+    [Parameter, EditorRequired] public RouteData RouteData { get; set; } = default!;
+
+    protected override void OnInitialized() => counters = Services.GetService<FeatureUsageCounters>();
+
+    protected override void OnParametersSet()
+    {
+        if (counters is null) return;
+        // The prerendering of an interactive page is not a page view of its own (the interactive render follows).
+        if (!RendererInfo.IsInteractive && AssignedRenderMode is not null) return;
+        var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0];
+        if (path == lastPath) return;
+        lastPath = path;
+        if (FeatureUsageKeys.PageTemplate(RouteData.Template ?? TemplateOf(RouteData.PageType, path)) is { } template)
+            counters.Count(FeatureUsageKeys.Page, template);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || counters is null || !RendererInfo.IsInteractive) return;
+        if (Services.GetService<FeatureUsageSession>() is { } session)
+        {
+            if (session.Counted) return;
+            session.Counted = true;
+        }
+        counters.Count(FeatureUsageKeys.Language, UiLanguages.Current.Code);
+        try
+        {
+            var theme = await JS.InvokeAsync<string>("ci.theme.get");
+            if (theme is "light" or "dark") counters.Count(FeatureUsageKeys.Theme, theme);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or TaskCanceledException)
+        {
+        }
+    }
+
+    /// <summary>The page's route template that matches <paramref name="path"/> (literal segments compared; parameters match any segment).</summary>
+    internal static string? TemplateOf(Type pageType, string path)
+    {
+        var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        foreach (var route in pageType.GetCustomAttributes<RouteAttribute>())
+        {
+            var parts = route.Template.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != segments.Length) continue;
+            if (parts.Zip(segments).All(p => p.First.StartsWith('{') || string.Equals(p.First, p.Second, StringComparison.OrdinalIgnoreCase)))
+                return route.Template;
+        }
+        return null;
+    }
+}

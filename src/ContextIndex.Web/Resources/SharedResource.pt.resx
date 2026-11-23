@@ -4763,6 +4763,16 @@
   <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Atualizar pré-visualização</value></data>
   <data name="UsageStatsOpen" xml:space="preserve"><value>Estatísticas de utilização</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Contagens anónimas que ajudam a melhorar o ContextIndex: veja exatamente o que é enviado, envie agora ou desative.</value></data>
+  <data name="UsageStatsFeatureUsage" xml:space="preserve"><value>Incluir a utilização de funcionalidades</value></data>
+  <data name="UsageStatsFeatureUsageHint" xml:space="preserve"><value>Conta quantas vezes são utilizadas páginas, funcionalidades, ferramentas MCP, áreas da API e comandos da CLI. Desativado, as estatísticas básicas continuam e as contagens das funcionalidades são eliminadas de imediato.</value></data>
+  <data name="UsageStatsFeatureUsageSetupHint" xml:space="preserve"><value>Recomendado. Conta que páginas e funcionalidades são utilizadas; sem cliques nem conteúdo. Só se aplica se as estatísticas de utilização forem partilhadas.</value></data>
+  <data name="UsageStatsFeatureRefused" xml:space="preserve"><value>O recetor ainda não aceita a utilização de funcionalidades: os relatórios são enviados sem ela até {0}.</value></data>
+  <data name="UsageStatsFeatureUsageSince" xml:space="preserve"><value>Utilização de funcionalidades contada desde</value></data>
+  <data name="UsageStatsFeatureUsageOff" xml:space="preserve"><value>Não incluída</value></data>
+  <data name="UsageStatsFeatureUsageOn" xml:space="preserve"><value>A utilização de funcionalidades está incluída.</value></data>
+  <data name="UsageStatsFeatureUsageOffDone" xml:space="preserve"><value>A utilização de funcionalidades deixou de estar incluída; as suas contagens foram eliminadas.</value></data>
+  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>Com a utilização de funcionalidades: quantas vezes foi utilizada cada página (como padrão de endereço, sem ids), funcionalidade (pesquisa por modo, chat de IA com um modelo local ou remoto, exploradores, análise de impacto, relatórios, exportação para PDF, indexações por acionador), ferramenta MCP, área da API HTTP e comando da CLI, os tipos de erros mostrados, o tema e o idioma das sessões, e definições como tipos e intervalos (SSO ativado ou não, tipos de canais de notificação, número de projetos, utilizadores e plugins).</value></data>
+  <data name="UsageStatsNeverFeatures" xml:space="preserve"><value>Sem registo de cliques: sem posições de cliques, sem gravações de sessões, sem horas de ações individuais, sem endereços com ids.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Estatísticas de utilização</value></data>
   <data name="UnlockUser" xml:space="preserve"><value>Desbloquear</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>Desbloquear {0}</value></data>

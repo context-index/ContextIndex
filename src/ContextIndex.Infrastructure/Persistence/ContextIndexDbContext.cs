@@ -62,6 +62,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
     public DbSet<NotificationUserSettings> NotificationUserSettings => Set<NotificationUserSettings>();
     public DbSet<UsageStatistics.UsageBucket> UsageBuckets => Set<UsageStatistics.UsageBucket>();
+    public DbSet<UsageStatistics.FeatureUsageCount> FeatureUsage => Set<UsageStatistics.FeatureUsageCount>();
 
     Task<bool> IMonitoringDb.CanConnectAsync(CancellationToken cancellationToken) => Database.CanConnectAsync(cancellationToken);
 
@@ -253,6 +254,13 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(b => b.BatchId).HasMaxLength(UsageStatistics.UsageBucket.BatchIdLength);
             e.HasIndex(b => b.Sequence).IsUnique();
             e.HasIndex(b => new { b.SentAt, b.Sequence });
+        });
+        // Feature usage counts of the anonymous usage statistics: one row per allow-listed key, added to atomically, removed once reported.
+        builder.Entity<UsageStatistics.FeatureUsageCount>(e =>
+        {
+            e.ToTable("ci_feature_usage");
+            e.HasKey(f => f.Key);
+            e.Property(f => f.Key).HasMaxLength(UsageStatistics.FeatureUsageCount.KeyLength);
         });
         builder.Entity<RequestMetric>(e =>
         {

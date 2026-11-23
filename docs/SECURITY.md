@@ -16,7 +16,10 @@
   credentials in the URL, optional host allow-list (`ContextIndex:Git:AllowedRemoteHosts`). Clone/fetch run without credential
   helpers, without HTTP redirects, with only the https/ssh transports and with `GIT_SSH_COMMAND` defaulting to
   `ssh -o BatchMode=yes -o IdentityAgent=none` (no SSH agent of the service account).
-- **Offline by default:** no telemetry, no external AI APIs. The only outbound connections are an administrator-initiated model
+- **Anonymous usage statistics:** counts and classes only, never names, paths, queries, prompts or content, and no click tracking
+  (feature usage is aggregated per period and allow-listed); shown in full before they are sent and switchable off, also separately for the
+  feature usage ([USAGE-STATISTICS.md](USAGE-STATISTICS.md)).
+- **Offline by default:** no other telemetry, no external AI APIs. The only outbound connections are an administrator-initiated model
   download (pinned revision, SHA-256 verified), configured Git remotes, the configured OIDC provider and - only after an administrator
   enabled it or pressed *Check now* - the update check against GitHub Releases and the verified download of a release archive
   (HTTPS, allow-listed hosts, no connections to non-public addresses, no installation data sent; [UPDATES.md](UPDATES.md);
