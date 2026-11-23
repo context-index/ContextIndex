@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>ContextIndex.Analyzers</RootNamespace>
-    <Description>Built-in ContextIndex analyzers: Markdown, plain text, HTML diagrams, Mermaid, SQL (T-SQL ScriptDom + generic), C# (Roslyn), Dart, a structural analyzer for 25+ further languages and configuration files.</Description>
+    <Description>Built-in ContextIndex analyzers: Markdown, plain text, HTML diagrams, Mermaid, SQL (T-SQL ScriptDom + generic), C# (Roslyn), Dart, Tree-sitter syntax trees for TypeScript, JavaScript, Python, Java and Go, a structural analyzer for 25+ further languages and configuration files.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ContextIndex.Core\ContextIndex.Core.csproj" />
@@ -12,6 +12,7 @@
     <PackageReference Include="AngleSharp" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="Microsoft.SqlServer.TransactSql.ScriptDom" />
+    <PackageReference Include="TreeSitter.DotNet" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.UnitTests" />
