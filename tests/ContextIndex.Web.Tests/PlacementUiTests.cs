@@ -4,6 +4,8 @@ using ContextIndex.Infrastructure.Chat;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Runtime;
 using ContextIndex.Web.Components.Shared.Chat;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using static ContextIndex.Web.Tests.Dom;
 
 namespace ContextIndex.Web.Tests;
@@ -237,4 +239,97 @@ public sealed class PlacementUiTests : IAsyncDisposable
         var backend = context.Render<ModelRuntimePanel>(p => p.Add(s => s.Status, Status(fromBackend)));
         Assert.Contains("did not initialize the 890M", One(backend, "[data-testid=runtime-pin-fallback]").TextContent, StringComparison.Ordinal);
     }
+
+    private const string IgpuPin = "gpu:pci:0000:c5:00.0";
+    private const string IgpuName = "AMD Radeon(TM) 890M Graphics";
+    private const string RtxName = "NVIDIA GeForce RTX 5080 Laptop GPU";
+    private const string LoadFailedOnPin = "Loading the model onto this GPU failed (often too little video memory).";
+
+    /// <summary>The card's pin banner: its title (where the model runs), its reason and the reason's code; null without a banner.</summary>
+    private (string Title, string? Reason, string? Code)? PinBanner(ModelRuntimeStatus model)
+    {
+        var cut = context.Render<ModelRuntimePanel>(p => p.Add(s => s.Status, Status(model)));
+        if (All(cut, "[data-testid=runtime-pin-fallback]") is not [var banner]) return null;
+        return (One(cut, "[data-testid=runtime-pin-title]").TextContent.Trim(), banner.QuerySelector("[data-testid=runtime-pin-reason]")?.TextContent.Trim(),
+            banner.GetAttribute("data-reason"));
+    }
+
+    private static ModelRuntimeStatus PinnedToIgpu(ModelPlacement? placement, string state = ModelRuntimeStates.Ready, DevicePinNotice? notice = null) =>
+        (placement is null
+            ? Card() with { State = state, LoadedAt = null }
+            : Card(new ModelInstanceStatus { Id = "0", State = state, MaxParallel = 1, Placement = placement }) with { State = state })
+        with { DevicePin = IgpuPin, DevicePinName = IgpuName, PinNotice = notice };
+
+    private static ModelPlacement OnCpu(string? reason = null) => new() { Backend = GpuBackends.Cpu, TotalLayers = 37, ContextLength = 8192, Reason = reason };
+
+    /// <summary>
+    /// The banner's title says where the model runs and its reason only why the pinned GPU is not used, so the two agree whatever the
+    /// fallback is (the pinned GPU used, another GPU, the CPU, not loaded). Seen with a pinned integrated GPU that failed to load: "Pinned to
+    /// Radeon 890M, running on RTX 5080" with the reason "... it runs on the CPU".
+    /// </summary>
+    [Fact]
+    public void The_pin_banner_title_and_reason_agree_on_where_the_model_runs()
+    {
+        // The pinned GPU is usable and used: no banner.
+        Assert.Null(PinBanner(PinnedToIgpu(OnGpu(IgpuName, pinned: true) with { DeviceId = Igpu.StableId })));
+
+        // The pinned GPU failed to load, the automatic placement runs the model on another GPU: no word about the CPU.
+        var otherGpu = PinBanner(PinnedToIgpu(OnGpu(RtxName) with
+        {
+            Notice = GpuFallbackReasons.LoadFailed, NoticeDetail = "The pinned GPU 'AMD Radeon(TM) 890M Graphics' could not be used (load-failed: vk::DeviceLostError).",
+        }));
+        Assert.Equal(("Pinned to Radeon 890M, running on RTX 5080", LoadFailedOnPin, GpuFallbackReasons.LoadFailed), otherGpu);
+        Assert.DoesNotContain("CPU", otherGpu!.Value.Reason!, StringComparison.Ordinal);
+
+        // The failure is remembered: the runtime's pin notice before the load, the automatic placement on the other GPU.
+        var remembered = PinBanner(PinnedToIgpu(OnGpu(RtxName),
+            notice: new DevicePinNotice(GpuFallbackReasons.LoadFailed, IgpuName, Igpu.StableId, "Loading failed on this device before.")));
+        Assert.Equal(("Pinned to Radeon 890M, running on RTX 5080", LoadFailedOnPin, GpuFallbackReasons.LoadFailed), remembered);
+
+        // A GPU llama.cpp cannot use at all (a software renderer, too old) is pinned: the reason is about that GPU, not "no GPU".
+        var unsupported = PinBanner(PinnedToIgpu(OnGpu(RtxName),
+            notice: new DevicePinNotice(GpuFallbackReasons.NoDevice, IgpuName, Igpu.StableId, "Vulkan 1.1")));
+        Assert.Equal(("Pinned to Radeon 890M, running on RTX 5080", "llama.cpp cannot use this GPU (a software renderer, or older than Vulkan 1.2).",
+            GpuFallbackReasons.NoDevice), unsupported);
+
+        // The pinned GPU failed and no other GPU could take the model: the title says CPU, the reason does not contradict it.
+        var cpu = PinBanner(PinnedToIgpu(OnCpu(GpuFallbackReasons.NoMemory) with { Notice = GpuFallbackReasons.LoadFailed, NoticeDetail = "load failed" }));
+        Assert.Equal(("Pinned to Radeon 890M, running on CPU", LoadFailedOnPin, GpuFallbackReasons.LoadFailed), cpu);
+
+        // A machine without any GPU (the pinned one is gone): the CPU, and the automatic choice is named as such.
+        var noGpu = PinBanner(PinnedToIgpu(OnCpu(GpuFallbackReasons.NoDevice),
+            notice: new DevicePinNotice(GpuFallbackReasons.DeviceMissing, IgpuName, Igpu.StableId, "The pinned GPU was not found.")));
+        Assert.Equal(("Pinned to Radeon 890M, running on CPU", "The selected GPU was not found; the automatic choice is used.", GpuFallbackReasons.DeviceMissing), noGpu);
+
+        // Not loaded: it runs nowhere yet, so neither the title nor the reason names a device it runs on.
+        var notLoaded = PinBanner(PinnedToIgpu(null, ModelRuntimeStates.NotLoaded,
+            new DevicePinNotice(GpuFallbackReasons.LoadFailed, IgpuName, Igpu.StableId, "Loading failed on this device before.")));
+        Assert.Equal(("Pinned to Radeon 890M, but it cannot be used now", LoadFailedOnPin, GpuFallbackReasons.LoadFailed), notLoaded);
+
+        // Pinned to the CPU but running on a GPU: the title says it, there is no GPU reason.
+        var cpuPinned = PinBanner(Card(new ModelInstanceStatus { Id = "0", State = ModelRuntimeStates.Ready, MaxParallel = 1, Placement = OnGpu(RtxName) })
+            with { DevicePin = ModelDevicePins.Cpu });
+        Assert.Equal(("Pinned to CPU, running on RTX 5080", null, null), cpuPinned);
+    }
+
+    /// <summary>In every UI language a pinned GPU that failed gets the pin's own text where the GPU status's text names an outcome.</summary>
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void The_pin_reason_names_no_outcome_in_every_language(string code)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
+        var localizer = context.Services.GetRequiredService<IStringLocalizer<SharedResource>>();
+        foreach (var reason in new[] { GpuFallbackReasons.LoadFailed, GpuFallbackReasons.NoDevice })
+        {
+            var pin = localizer["AiPinReason_" + reason.Replace('-', '_')];
+            Assert.False(pin.ResourceNotFound, reason);
+            Assert.Equal(pin.Value, ModelDeviceIssue.ReasonText(localizer, reason));
+            Assert.NotEqual(localizer["AiGpuReason_" + reason.Replace('-', '_')].Value, pin.Value);
+        }
+        // The other reasons keep the GPU status's text; an unknown code is shown as it is.
+        Assert.Equal(localizer["AiGpuReason_device_init_failed"].Value, ModelDeviceIssue.ReasonText(localizer, GpuFallbackReasons.DeviceInitFailed));
+        Assert.Equal("something-new", ModelDeviceIssue.ReasonText(localizer, "something-new"));
+    }
+
+    public static TheoryData<string> Languages() => new(UiLanguages.All.Select(l => l.Code));
 }

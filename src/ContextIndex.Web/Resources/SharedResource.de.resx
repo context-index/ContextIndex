@@ -4511,6 +4511,8 @@
   <data name="AiRtSumNoSchedules" xml:space="preserve"><value>keine Zeitpläne</value></data>
   <data name="AiRtSumDefaults" xml:space="preserve"><value>Standards</value></data>
   <data name="AiPlPinUnusable" xml:space="preserve"><value>Auf {0} festgelegt, aber das Gerät ist gerade nicht nutzbar</value></data>
+  <data name="AiPinReason_load_failed" xml:space="preserve"><value>Das Laden des Modells auf diese GPU ist fehlgeschlagen (oft zu wenig Grafikspeicher).</value></data>
+  <data name="AiPinReason_no_device" xml:space="preserve"><value>llama.cpp kann diese GPU nicht verwenden (ein Software-Renderer oder älter als Vulkan 1.2).</value></data>
   <data name="AiRtTechnicalDetails" xml:space="preserve"><value>Technische Details</value></data>
   <data name="AiRtMakeRoomSuggest" xml:space="preserve"><value>Für dieses Modell war kein Platz. Mit «Untätige Modelle entladen, um Platz zu schaffen» werden dafür automatisch untätige Modelle entladen.</value></data>
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Einschalten</value></data>

@@ -97,4 +97,78 @@ public sealed class ApiReferenceE2ETests(SeededServerFixture fixture, Playwright
         await Expect(ProjectsOperation.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("Test Request") }).First).ToBeVisibleAsync();
         await AssertHealthyAsync();
     }
+
+    /// <summary>
+    /// Per cell of the table: its column, width, lines of text and words (a word split across lines makes more lines than words),
+    /// the text alignment of the header cells, and whether the page scrolls sideways.
+    /// </summary>
+    private const string MeasureTable = """
+        t => {
+            const lines = c => { const r = document.createRange(); r.selectNodeContents(c); return new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top))).size; };
+            const cells = [...t.rows].flatMap(row => [...row.cells].map((c, column) => ({
+                column, header: c.tagName === 'TH', text: c.textContent.trim(), width: c.getBoundingClientRect().width, left: c.getBoundingClientRect().left,
+                lines: lines(c), words: c.textContent.trim().split(/\s+/).length, align: getComputedStyle(c).textAlign,
+            })));
+            return { cells, overflow: document.documentElement.scrollWidth - window.innerWidth };
+        }
+        """;
+
+    /// <summary>
+    /// The authentication table of the introduction (a markdown table): Scalar lays such tables out with fixed column widths taken
+    /// from the header row and lets words break anywhere, so the first column ("Method", Arabic "الطريقة") wrapped one letter per
+    /// line. css/api-docs.css sizes the columns by their content; in Arabic the table also reads from the right. Checked on a
+    /// desktop and on a phone (no sideways scrolling); <c>CONTEXTINDEX_E2E_SCREENSHOTS</c> captures the table.
+    /// </summary>
+    [Theory]
+    [InlineData("ar", 1440)]
+    [InlineData("en", 1440)]
+    [InlineData("ar", 390)]
+    [InlineData("en", 390)]
+    public async Task The_authentication_table_keeps_its_words_whole(string code, int width)
+    {
+        await Page.SetViewportSizeAsync(width, 1000);
+        await GotoAsync($"/culture/set?culture={code}&returnUrl=%2Fprojects");
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", code);
+        await Page.GotoAsync("/api/docs/");
+        var table = Page.Locator(".introduction-section .markdown table").First;
+        await Expect(table).ToContainTextAsync("Authorization: Bearer", new() { Timeout = 30_000 });
+        // The correction is a style sheet of this origin (no inline style, the Content-Security-Policy stays strict).
+        await Expect(Page.Locator("link[rel=stylesheet][href$='/css/api-docs.css']")).ToHaveCountAsync(1);
+        await table.ScrollIntoViewIfNeededAsync();
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } directory)
+        {
+            Directory.CreateDirectory(directory);
+            await table.ScreenshotAsync(new() { Path = Path.Combine(directory, $"api-docs-authentication-{code}-{width}.png") });
+        }
+
+        var measured = await table.EvaluateAsync<System.Text.Json.JsonElement>(MeasureTable);
+        var cells = measured.GetProperty("cells").EnumerateArray().Select(c => (
+            Column: c.GetProperty("column").GetInt32(), Header: c.GetProperty("header").GetBoolean(), Text: c.GetProperty("text").GetString()!,
+            Width: c.GetProperty("width").GetDouble(), Left: c.GetProperty("left").GetDouble(), Lines: c.GetProperty("lines").GetInt32(),
+            Words: c.GetProperty("words").GetInt32(), Align: c.GetProperty("align").GetString())).ToList();
+        Assert.Equal(12, cells.Count);
+        // The method column (the header and the three ways to authenticate): no word is split across lines, the column is not a sliver.
+        Assert.All(cells.Where(c => c.Column == 0), c =>
+        {
+            Assert.True(c.Lines <= c.Words, $"'{c.Text}' takes {c.Lines} lines for {c.Words} words ({c.Width:0} px wide)");
+            Assert.True(c.Width >= 64, $"'{c.Text}' is {c.Width:0} px wide");
+        });
+        Assert.All(cells, c => Assert.True(c.Width >= 64, $"'{c.Text}' is {c.Width:0} px wide"));
+        if (width >= 1024) Assert.All(cells.Where(c => c.Header), c => Assert.True(c.Lines == 1, $"header '{c.Text}' takes {c.Lines} lines"));
+        Assert.True(measured.GetProperty("overflow").GetDouble() <= 0, $"the page scrolls sideways by {measured.GetProperty("overflow").GetDouble()} px");
+
+        // Right-to-left: the first column is on the right and the headers start there.
+        var headers = cells.Where(c => c.Header).OrderBy(c => c.Column).ToList();
+        if (code == "ar")
+        {
+            Assert.True(headers[0].Left > headers[1].Left && headers[1].Left > headers[2].Left, "the columns run from right to left");
+            Assert.All(headers, h => Assert.Equal("right", h.Align));
+        }
+        else
+        {
+            Assert.True(headers[0].Left < headers[1].Left && headers[1].Left < headers[2].Left, "the columns run from left to right");
+            Assert.All(headers, h => Assert.Equal("left", h.Align));
+        }
+        await AssertHealthyAsync();
+    }
 }

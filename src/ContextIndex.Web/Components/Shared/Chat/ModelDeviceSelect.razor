@@ -31,7 +31,7 @@
                 <strong dir="auto">@L["AiDevMismatch", mismatch.Pinned, mismatch.Running ?? L["AiGpuBackendCpu"].Value]</strong>
                 @if (mismatch.Reason is { } reason)
                 {
-                    <span> · @ReasonText(reason)</span>
+                    <span> · @ModelDeviceIssue.ReasonText(L, reason)</span>
                 }
                 @if (mismatch.Detail is { } detail)
                 {
@@ -131,9 +131,6 @@
         GpuDeviceKind.Cpu => L["AiGpuKindSoftware"],
         _ => L["AiGpuKindOther"],
     };
-
-    private string ReasonText(string reason) =>
-        L["AiGpuReason_" + reason.Replace('-', '_')] is { ResourceNotFound: false } text ? text.Value : reason;
 
     /// <summary>The loaded model runs elsewhere than its pin (loaded with the current pin, so not a pending change): where and why.</summary>
     private ModelDeviceIssue? Mismatch =>
