@@ -57,7 +57,9 @@ only after `--confirm-backup` (or `AutomaticUpgrade=Always`); each upgrade runs 
 leaves the previous version intact. `contextindex migrate` checks and upgrades every active project database and reports the ones that
 fail.
 
-> Version 1 of the knowledge schema is current; no knowledge upgrade step exists yet. The mechanism is exercised by tests with a test step.
+> Version 2 of the knowledge schema is current. It changes only PostgreSQL databases (the keyword index with SQLite's tokenization and
+> BM25, filled in the background after the upgrade, see [DATABASE.md](DATABASE.md#keyword-search-on-postgresql)); SQLite databases
+> record the new version without a change and without a backup copy.
 
 ### Default local experience
 
