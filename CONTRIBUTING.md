@@ -4,7 +4,7 @@ Thank you for your interest in contributing to ContextIndex.
 
 ## License and contributor agreement
 
-ContextIndex Core is distributed under the custom **ContextIndex Source Available License (CISAL)**. It is source-available, **not an OSI-approved open-source license**. Read `LICENSE.md` before contributing.
+ContextIndex Core is distributed under the custom **ContextIndex Source Available License (CISAL)**. It is source-available, **not an OSI-approved license**. Read `LICENSE.md` before contributing.
 
 **External contributions can be incorporated into the official repository only after the actual rights holder(s) have validly accepted the reviewed [Contributor Copyright Assignment Agreement](CONTRIBUTOR_ASSIGNMENT.md) (CCA).** The CCA provides for a conditional transfer of the Contributor's transferable economic rights to **Husam Ebish at the moment an Accepted Contribution is incorporated into the official repository**. It does not transfer rights merely because someone opens a Pull Request or a maintainer clicks Merge.
 

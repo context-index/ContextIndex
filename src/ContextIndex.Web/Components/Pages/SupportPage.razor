@@ -2,6 +2,7 @@
 @attribute [Authorize(Policy = Policies.Interactive)]
 @using ContextIndex.Infrastructure.Configuration
 @inject IStringLocalizer<SharedResource> L
+@inherits CultureAwareComponentBase
 @inject ContextIndexOptions Options
 
 <PageTitle>@L["SupportTitle"] · ContextIndex</PageTitle>
@@ -15,61 +16,93 @@
     }
     else
     {
-        <section class="ci-stack" aria-labelledby="support-ways">
+        <section class="ci-stack ci-support-ways" aria-labelledby="support-ways">
             <h2 id="support-ways" class="ci-support-h2">@L["SupportWaysTitle"]</h2>
-            @if (links.Count == 0 && !PayPalQrOnly)
+            @if (qrLinks.Count == 0 && directLinks.Count == 0 && !PayPalQrOnly)
             {
                 <Callout Tone="Tone.Info" Icon="@Icons.Heart" data-testid="support-no-links">@L["SupportNoLinks"]</Callout>
             }
             else
             {
-                <div class="ci-grid ci-support-grid" data-testid="support-links">
-                    @if (PayPalQrOnly)
-                    {
-                        var payPal = L["SupportPayPal"];
-                        @* QR code only: PayPal's QR link opens the PayPal app on a phone; in a browser it would lead to PayPal's wallet page. *@
-                        <Card Class="ci-support-card" data-testid="support-link" data-kind="PayPalQr">
-                            <div class="ci-support-card-body">
-                                <span class="ci-support-icon ci-support-icon-paypal" aria-hidden="true"><Icon Path="@Icons.Card" Size="20" /></span>
-                                <div class="ci-stack ci-stack-xs">
-                                    <h3 class="ci-support-name">@payPal</h3>
-                                    <p class="ci-m0 ci-text-2 ci-small">@L["SupportPayPalText"]</p>
+                @if (qrLinks.Count > 0 || PayPalQrOnly)
+                {
+                    @* Channels with a QR code: equal cards side by side, stacked on phones. *@
+                    <div class="ci-support-qr-grid" data-testid="support-qr-channels">
+                        @foreach (var link in qrLinks)
+                        {
+                            var name = L[NameKey(link.Kind)];
+                            <Card Class="ci-support-card" data-testid="support-link" data-kind="@link.Kind.ToString()">
+                                <div class="ci-support-card-body">
+                                    <span class="ci-support-icon ci-support-icon-@link.Kind.ToString().ToLowerInvariant()" aria-hidden="true">
+                                        <Icon Path="@IconOf(link.Kind)" Size="20" />
+                                    </span>
+                                    <div class="ci-stack ci-stack-xs">
+                                        <h3 class="ci-support-name">@name</h3>
+                                        <p class="ci-m0 ci-text-2 ci-small">@L[NameKey(link.Kind) + "Text"]</p>
+                                    </div>
                                 </div>
-                            </div>
-                            <figure class="ci-support-qr" data-testid="support-qr">
-                                <img src="img/support/paypal-qr.png" alt="@L["SupportQrAlt", payPal]" width="144" height="144" loading="lazy" decoding="async" />
-                                <figcaption class="ci-muted ci-xs">@L["SupportScanPayPal"]</figcaption>
-                            </figure>
-                        </Card>
-                    }
-                    @foreach (var link in links)
-                    {
-                        var name = L[NameKey(link.Kind)];
-                        var qr = QrCodeFor(link);
-                        <Card Class="ci-support-card" data-testid="support-link" data-kind="@link.Kind.ToString()">
-                            <div class="ci-support-card-body">
-                                <span class="ci-support-icon ci-support-icon-@link.Kind.ToString().ToLowerInvariant()" aria-hidden="true">
-                                    <Icon Path="@IconOf(link.Kind)" Size="20" />
-                                </span>
-                                <div class="ci-stack ci-stack-xs">
-                                    <h3 class="ci-support-name">@name</h3>
-                                    <p class="ci-m0 ci-text-2 ci-small">@L[NameKey(link.Kind) + "Text"]</p>
-                                </div>
-                            </div>
-                            @if (qr is not null)
-                            {
                                 <figure class="ci-support-qr" data-testid="support-qr">
-                                    <img src="@qr" alt="@L["SupportQrAlt", name]" width="144" height="144" loading="lazy" decoding="async" />
+                                    <div class="ci-support-qr-shell">
+                                        <div class="ci-support-qr-plate"><QrCode Value="@link.Url.AbsoluteUri" Label="@L["SupportQrAlt", name]" /></div>
+                                    </div>
                                     <figcaption class="ci-muted ci-xs">@L["SupportScanQr"]</figcaption>
                                 </figure>
+                                <Button Variant="ButtonVariant.Primary" Icon="@IconOf(link.Kind)" IconEnd="@Icons.External" Href="@link.Url.AbsoluteUri"
+                                        Target="_blank" FullWidth="true" Class="ci-support-action">
+                                    @L[NameKey(link.Kind) + "Button"]<span class="ci-sr-only">@(" " + L["ChatOpensInNewTab"])</span>
+                                </Button>
+                            </Card>
+                        }
+                        @if (PayPalQrOnly)
+                        {
+                            var payPal = L["SupportPayPal"];
+                            @* QR code only: PayPal's QR link opens the PayPal app on a phone; in a browser it would lead to PayPal's wallet page. *@
+                            <Card Class="ci-support-card" data-testid="support-link" data-kind="PayPalQr">
+                                <div class="ci-support-card-body">
+                                    <span class="ci-support-icon ci-support-icon-paypal" aria-hidden="true"><Icon Path="@Icons.Card" Size="20" /></span>
+                                    <div class="ci-stack ci-stack-xs">
+                                        <h3 class="ci-support-name">@payPal</h3>
+                                        <p class="ci-m0 ci-text-2 ci-small">@L["SupportPayPalText"]</p>
+                                    </div>
+                                </div>
+                                <figure class="ci-support-qr" data-testid="support-qr">
+                                    <div class="ci-support-qr-shell">
+                                        <div class="ci-support-qr-plate">
+                                            <img src="img/support/paypal-qr.png" alt="@L["SupportQrAlt", payPal]" width="185" height="185" loading="lazy" decoding="async" />
+                                        </div>
+                                    </div>
+                                    <figcaption class="ci-muted ci-xs">@L["SupportScanPayPal"]</figcaption>
+                                </figure>
+                            </Card>
+                        }
+                    </div>
+                }
+                @if (directLinks.Count > 0)
+                {
+                    @* Channels without a QR code: a row of equal buttons (one per configured link). *@
+                    <div class="ci-stack ci-stack-sm" data-testid="support-direct">
+                        <h3 class="ci-support-subtitle">@L["SupportMoreWaysTitle"]</h3>
+                        <ul class="ci-support-direct" role="list">
+                            @foreach (var link in directLinks)
+                            {
+                                <li>
+                                    <a class="ci-support-direct-link" href="@link.Url.AbsoluteUri" target="_blank" rel="noopener noreferrer"
+                                       data-testid="support-link" data-kind="@link.Kind.ToString()">
+                                        <span class="ci-support-icon ci-support-icon-@link.Kind.ToString().ToLowerInvariant()" aria-hidden="true">
+                                            <Icon Path="@IconOf(link.Kind)" Size="20" />
+                                        </span>
+                                        <span class="ci-support-direct-text">
+                                            <span class="ci-support-direct-label">@L[NameKey(link.Kind) + "Button"]</span>
+                                            <span class="ci-support-direct-hint">@L[NameKey(link.Kind) + "Text"]</span>
+                                        </span>
+                                        <span class="ci-support-direct-end" aria-hidden="true"><Icon Path="@Icons.External" Size="14" StrokeWidth="2" /></span>
+                                        <span class="ci-sr-only">@(" " + L["ChatOpensInNewTab"])</span>
+                                    </a>
+                                </li>
                             }
-                            <Button Variant="@(link == links[0] ? ButtonVariant.Primary : ButtonVariant.Secondary)" Icon="@(link.Kind == SupportLinkKind.BuyMeACoffee ? Icons.Coffee : Icons.Heart)"
-                                    IconEnd="@Icons.External" Href="@link.Url.AbsoluteUri" Target="_blank" FullWidth="true">
-                                @L["SupportOpen", name]
-                            </Button>
-                        </Card>
-                    }
-                </div>
+                        </ul>
+                    </div>
+                }
                 <p class="ci-m0 ci-muted ci-xs">@L["SupportExternalNote"]</p>
             }
         </section>
@@ -116,39 +149,26 @@
 </div>
 
 @code {
-    private IReadOnlyList<SupportLink> links = [];
+    /// <summary>Channels shown as QR cards, in this order; the other configured channels are direct links.</summary>
+    internal static readonly IReadOnlyList<SupportLinkKind> QrKinds = [SupportLinkKind.BuyMeACoffee, SupportLinkKind.Stripe];
+
+    /// <summary>Order of the direct links (no QR code).</summary>
+    internal static readonly IReadOnlyList<SupportLinkKind> DirectKinds = [SupportLinkKind.GitHubSponsors, SupportLinkKind.PayPal];
+
+    private IReadOnlyList<SupportLink> qrLinks = [];
+    private IReadOnlyList<SupportLink> directLinks = [];
     private IReadOnlyList<Sponsor> sponsors = [];
 
     protected override void OnInitialized()
     {
-        links = SupportLinks.Resolve(Options.Support);
+        var links = SupportLinks.Resolve(Options.Support);
+        qrLinks = [.. QrKinds.SelectMany(kind => links.Where(l => l.Kind == kind))];
+        directLinks = [.. DirectKinds.SelectMany(kind => links.Where(l => l.Kind == kind))];
         sponsors = SupportLinks.Sponsors(Options.Support);
     }
 
-    /// <summary>
-    /// The maintainers' own QR codes (bundled images). One is shown only when the configured link is the one the image encodes,
-    /// so a deployment that changes a link never shows a QR code that leads somewhere else.
-    /// </summary>
-    private static readonly (SupportLinkKind Kind, string Host, string Path, string Image)[] QrCodes =
-    [
-        (SupportLinkKind.BuyMeACoffee, "buymeacoffee.com", "/husam", "img/support/buymeacoffee-qr.png"),
-    ];
-
     /// <summary>The PayPal QR card without a link: configured, and no PayPal link is set.</summary>
-    private bool PayPalQrOnly => Options.Support.PayPalQrCode && links.All(l => l.Kind != SupportLinkKind.PayPal);
-
-    internal static string? QrCodeFor(SupportLink link)
-    {
-        var host = link.Url.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? link.Url.Host[4..] : link.Url.Host;
-        var path = link.Url.AbsolutePath.TrimEnd('/');
-        foreach (var code in QrCodes)
-        {
-            if (code.Kind == link.Kind && string.Equals(code.Host, host, StringComparison.OrdinalIgnoreCase)
-                && string.Equals(code.Path, path, StringComparison.OrdinalIgnoreCase))
-                return code.Image;
-        }
-        return null;
-    }
+    private bool PayPalQrOnly => Options.Support.PayPalQrCode && directLinks.All(l => l.Kind != SupportLinkKind.PayPal);
 
     private static string NameKey(SupportLinkKind kind) => kind switch
     {

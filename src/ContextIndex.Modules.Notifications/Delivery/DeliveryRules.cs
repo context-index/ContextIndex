@@ -70,10 +70,18 @@ public static class QuietHours
         return new DateTimeOffset(DateTime.SpecifyKind(endLocal, DateTimeKind.Unspecified), offset).ToUniversalTime();
     }
 
-    public static TimeZoneInfo FindZone(string? id)
+    /// <summary>
+    /// The time zone quiet hours are evaluated in: the user's saved zone, or - when none is saved or the saved id is unknown on this
+    /// server - the server's local time zone (<paramref name="serverZone"/>, default <see cref="TimeZoneInfo.Local"/>). The settings
+    /// page pre-selects the same zone, so an unsaved choice behaves like the zone the user sees.
+    /// </summary>
+    public static TimeZoneInfo FindZone(string? id, TimeZoneInfo? serverZone = null) => TryFindZone(id) ?? serverZone ?? TimeZoneInfo.Local;
+
+    /// <summary>The saved time zone, or null when none is saved or the id is unknown on this server.</summary>
+    public static TimeZoneInfo? TryFindZone(string? id)
     {
-        if (string.IsNullOrWhiteSpace(id)) return TimeZoneInfo.Utc;
-        try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
-        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException) { return TimeZoneInfo.Utc; }
+        if (string.IsNullOrWhiteSpace(id)) return null;
+        try { return TimeZoneInfo.FindSystemTimeZoneById(id.Trim()); }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException or ArgumentException) { return null; }
     }
 }

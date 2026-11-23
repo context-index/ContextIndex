@@ -1,7 +1,11 @@
 """Workflow policy check (no dependencies):
 - every third-party action is pinned to a full commit SHA with a version comment, and every workflow declares top-level permissions;
 - no workflow runs on self-hosted runners (the repository is public: code from pull requests must never reach a machine that keeps state);
-- no workflow uses the privileged triggers pull_request_target or workflow_run (they run fork code with the base repository's token);
+- no workflow uses the privileged triggers pull_request_target or workflow_run (they run fork code with the base repository's token),
+  with one narrow exception: cla.yml (the contributor agreement check) may use pull_request_target as long as it never fetches or
+  runs code from the pull request: triggers issue_comment/pull_request_target only, one job on ubuntu-latest with exactly one step
+  (contributor-assistant/github-action pinned to a commit SHA), no actions/checkout, no run steps, no reference to the pull
+  request's head, no contents write (docs/RELEASING.md, "Contributor agreement check");
 - only release.yml may hold write permissions, it is started only by tags and manual runs (never by branches or pull requests), and
   each of its jobs with write permissions runs in a protected environment (prerelease or release), only when publishing was decided.
 Usage: python3 scripts/ci/check-workflows.py [.github/workflows]"""
@@ -24,6 +28,38 @@ def jobs_of(text):
     return {parts[i]: parts[i + 1] for i in range(1, len(parts) - 1, 2)}
 
 
+CLA_ACTION = re.compile(r"contributor-assistant/github-action@[0-9a-f]{40}")
+
+
+def cla_exception_problems(name, code):
+    """Why a workflow may NOT use pull_request_target (empty list: the narrow cla.yml exception applies).
+    The exception holds only while the workflow can never fetch or execute code from the pull request."""
+    if name != "cla.yml":
+        return ["only cla.yml may use it (contributor agreement check)"]
+    problems = []
+    trigger = code.split("\npermissions:", 1)[0]
+    events = set(re.findall(r"^  ([A-Za-z_]+):", trigger.split("\non:", 1)[-1], re.MULTILINE))
+    if not events <= {"issue_comment", "pull_request_target"}:
+        problems.append(f"only the triggers issue_comment and pull_request_target are allowed, found {sorted(events)}")
+    if "actions/checkout" in code:
+        problems.append("it must not use actions/checkout")
+    if re.search(r"^\s*(?:-\s*)?run:", code, re.MULTILINE):
+        problems.append("it must not have run steps")
+    if re.search(r"github\.(event\.pull_request\.head|head_ref)|merge_commit_sha", code):
+        problems.append("it must not reference the pull request's head")
+    if re.search(r"contents:\s*write", code):
+        problems.append("it must not have contents: write")
+    if len(jobs_of(code)) != 1:
+        problems.append("it must have exactly one job")
+    if any(value.strip() != "ubuntu-latest" for value in re.findall(r"^\s*runs-on:(.*)$", code, re.MULTILINE)):
+        problems.append("it must run on ubuntu-latest")
+    steps = re.findall(r"^\s*-\s+(?:name|uses|run|id|if|with|env):", code, re.MULTILINE)
+    actions = [m.group(1) for m in (uses.match(line) for line in code.splitlines()) if m]
+    if len(steps) != 1 or len(actions) != 1 or not CLA_ACTION.fullmatch(actions[0]):
+        problems.append("it must have exactly one step: contributor-assistant/github-action pinned to a commit SHA")
+    return problems
+
+
 for workflow in sorted(root.glob("*.y*ml")):
     text = workflow.read_text(encoding="utf-8")
     code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
@@ -42,8 +78,11 @@ for workflow in sorted(root.glob("*.y*ml")):
             errors.append(f"{workflow.name}:{number}: pinned action without a '# vX.Y.Z' comment")
     if re.search(r"self-hosted", code):
         errors.append(f"{workflow.name}: self-hosted runners are not allowed on the public repository (docs/RELEASING.md)")
-    if re.search(r"\b(pull_request_target|workflow_run)\b", code):
-        errors.append(f"{workflow.name}: pull_request_target/workflow_run run untrusted code with privileges and are not allowed")
+    if re.search(r"\bworkflow_run\b", code):
+        errors.append(f"{workflow.name}: workflow_run runs untrusted code with privileges and is not allowed")
+    if re.search(r"\bpull_request_target\b", code):
+        for problem in cla_exception_problems(workflow.name, code):
+            errors.append(f"{workflow.name}: pull_request_target runs with the repository's privileges; {problem}")
     if workflow.name != "release.yml" and write.search(code):
         errors.append(f"{workflow.name}: write permissions outside release.yml")
     if workflow.name == "release.yml":

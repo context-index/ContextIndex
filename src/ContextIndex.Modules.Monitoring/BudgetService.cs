@@ -34,7 +34,7 @@ public sealed class BudgetService(
         var items = new List<BudgetItem>
         {
             new("indexing", "Concurrent indexing runs", indexing.MaxConcurrentRuns.ToString(CultureInfo.InvariantCulture), "runs",
-                budgets.MaxConcurrentIndexingRuns is null ? "default (SQLite 1, PostgreSQL 2)" : "ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns"),
+                budgets.MaxConcurrentIndexingRuns is null ? "default (2)" : "ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns"),
             new("indexing", "Indexing CPU budget", budgets.IndexingCpuLimitPercent > 0 ? budgets.IndexingCpuLimitPercent.ToString("0.#", CultureInfo.InvariantCulture) : "unlimited",
                 budgets.IndexingCpuLimitPercent > 0 ? "% process CPU" : null, "ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent",
                 "Background indexing pauses between files while the process uses more CPU."),

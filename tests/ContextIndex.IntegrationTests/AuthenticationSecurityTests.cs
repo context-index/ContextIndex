@@ -132,6 +132,28 @@ public sealed class AuthenticationSecurityTests : IClassFixture<AuthenticationSe
         Assert.DoesNotContain("login.succeeded", actions);
     }
 
+    /// <summary>An administrator's password reset (Users &amp; Access) ends a lockout like <c>contextindex reset-password</c> and is audited.</summary>
+    [Fact]
+    public async Task A_password_reset_by_an_administrator_ends_the_lockout()
+    {
+        var (id, name) = await NewUserAsync();
+        var client = fixture.CreateClientFrom("203.0.113.22");
+        for (var i = 0; i < 5; i++) await WebTestFactory.PostLoginAsync(client, name, WrongPassword);
+        Assert.True((await LoadAsync(id)).LockoutEnd > DateTimeOffset.UtcNow);
+
+        const string newPassword = "Reset-by-admin-55";
+        using (var scope = fixture.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<UserService>().ResetPasswordAsync(WebTestFactory.Admin, id, newPassword, CancellationToken.None);
+        var user = await LoadAsync(id);
+        Assert.False(user.LockoutEnd > DateTimeOffset.UtcNow);
+        Assert.Equal(0, user.AccessFailedCount);
+        Assert.Equal("/", Location(await WebTestFactory.PostLoginAsync(client, name, newPassword)));
+
+        using var check = fixture.Services.CreateScope();
+        Assert.Single(await check.ServiceProvider.GetRequiredService<IIdentityDb>().AuditEvents
+            .Where(a => a.Target == name && a.Action == "user.password-reset").ToListAsync());
+    }
+
     [Fact]
     public async Task Direct_loopback_sign_ins_in_local_mode_are_never_locked_out()
     {

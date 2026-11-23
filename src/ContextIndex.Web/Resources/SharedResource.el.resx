@@ -87,7 +87,7 @@
   <data name="PlusLinked" xml:space="preserve"><value>+ συνδεδεμένα</value></data>
   <data name="PluginExtensionsHint" xml:space="preserve"><value>Τα εγκεκριμένα πρόσθετα μπορούν να προσθέσουν περισσότερους τύπους αρχείων.</value></data>
   <data name="Period" xml:space="preserve"><value>Περίοδος</value></data>
-  <data name="OpenSource" xml:space="preserve"><value>Άνοιγμα πηγής</value></data>
+  <data name="OpenSourceFile" xml:space="preserve"><value>Άνοιγμα αρχείου</value></data>
   <data name="OpenImpactAnalysis" xml:space="preserve"><value>Άνοιγμα ανάλυσης επιπτώσεων</value></data>
   <data name="OpenEntity" xml:space="preserve"><value>Άνοιγμα οντότητας</value></data>
   <data name="OAuthDisabledTitle" xml:space="preserve"><value>Το OAuth είναι απενεργοποιημένο</value></data>
@@ -1008,7 +1008,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>Συντηρητής</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Διαχειρίζεται έργα με παραχώρηση διαχείρισης· διαβάζει τα έργα που του έχουν παραχωρηθεί.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Αναγνώστης</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>Πρόσβαση μόνο για ανάγνωση στα έργα που έχουν παραχωρηθεί.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>Διαβάζει τα έργα που έχουν παραχωρηθεί· διαχειρίζεται ένα έργο μόνο μέσω παραχώρησης διαχείρισης σε μία από τις ομάδες του στον πάροχο ταυτότητας.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Ζητήθηκε ακύρωση.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} προστέθηκαν · {1} άλλαξαν · {2} διαγράφηκαν · {3} μετονομάστηκαν · {4} αμετάβλητα · {5} παραλείφθηκαν</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Εκτέλεση {0}</value></data>
@@ -1119,6 +1119,7 @@
   <data name="Trigger_Api" xml:space="preserve"><value>API</value></data>
   <data name="Trigger_Cli" xml:space="preserve"><value>CLI</value></data>
   <data name="Trigger_ConfigurationChange" xml:space="preserve"><value>Αλλαγή διαμόρφωσης</value></data>
+  <data name="Trigger_StorageMigration" xml:space="preserve"><value>Αλλαγή βάσης δεδομένων</value></data>
   <data name="Phase_scanning" xml:space="preserve"><value>Σάρωση</value></data>
   <data name="Phase_indexing" xml:space="preserve"><value>Ευρετηρίαση αρχείων</value></data>
   <data name="Phase_analyzing-corpus" xml:space="preserve"><value>Ανάλυση κώδικα</value></data>
@@ -1151,6 +1152,10 @@
   <data name="Tool_get_impact_diagram" xml:space="preserve"><value>Γράφος επιπτώσεων ή εξαρτήσεων ως διάγραμμα Mermaid.</value></data>
   <data name="Tool_get_project_information" xml:space="preserve"><value>Έργα, φάκελοι πηγών, στατιστικά και κατάσταση ευρετηρίασης.</value></data>
   <data name="Tool_get_indexing_status" xml:space="preserve"><value>Τρέχουσες και πρόσφατες εκτελέσεις ευρετηρίασης με προβλήματα.</value></data>
+  <data name="Tool_get_project_structure" xml:space="preserve"><value>Υποέργα και οι εξαρτήσεις τους, σημεία εισόδου, έργα δοκιμών και ένα συμπαγές δέντρο φακέλων.</value></data>
+  <data name="Tool_get_architecture_map" xml:space="preserve"><value>Χάρτης αρχιτεκτονικής: ενότητες, υπηρεσίες, τελικά σημεία και πρόσβαση σε δεδομένα με την επικοινωνία μεταξύ τους.</value></data>
+  <data name="Tool_get_file_dependencies" xml:space="preserve"><value>Τα αρχεία από τα οποία εξαρτάται ένα αρχείο, τα αρχεία που εξαρτώνται από αυτό και τα αντικείμενα βάσης δεδομένων που χρησιμοποιεί.</value></data>
+  <data name="Tool_get_cross_project_map" xml:space="preserve"><value>Συνδέσεις και επιλυμένες σχέσεις μεταξύ έργων, συγκεντρωμένες ανά ζεύγος έργων.</value></data>
   <data name="OAuthClients" xml:space="preserve"><value>Πελάτες OAuth</value></data>
   <data name="OAuthClientsSubtitle" xml:space="preserve"><value>Εφαρμογές (πελάτες MCP, πράκτορες CLI, επεκτάσεις IDE) που μπορούν να ζητούν πρόσβαση μόνο για ανάγνωση εκ μέρους χρηστών.</value></data>
   <data name="OAuthDisabledHint" xml:space="preserve"><value>Ο διακομιστής εξουσιοδότησης OAuth είναι απενεργοποιημένος (ContextIndex:OAuth:Enabled=false).</value></data>
@@ -1392,6 +1397,10 @@
   <data name="ChannelMcpTools" xml:space="preserve"><value>Κλήσεις εργαλείων MCP</value></data>
   <data name="ChannelMcpEndpoint" xml:space="preserve"><value>Τελικό σημείο MCP (HTTP)</value></data>
   <data name="ChannelOAuth" xml:space="preserve"><value>Διακομιστής OAuth</value></data>
+  <data name="UsageChannelUi" xml:space="preserve"><value>Διεπαφή web</value></data>
+  <data name="UsageChannelMcp" xml:space="preserve"><value>MCP (πράκτορες AI)</value></data>
+  <data name="UsageChannelCli" xml:space="preserve"><value>Γραμμή εντολών (CLI)</value></data>
+  <data name="UsageChannelEvaluation" xml:space="preserve"><value>Αξιολόγηση ποιότητας αναζήτησης</value></data>
   <data name="SeverityCritical" xml:space="preserve"><value>Κρίσιμο</value></data>
   <data name="Resolved" xml:space="preserve"><value>Επιλύθηκε</value></data>
   <data name="Monitoring" xml:space="preserve"><value>Παρακολούθηση</value></data>
@@ -1774,7 +1783,7 @@
   <data name="LatencyByChannel" xml:space="preserve"><value>Καθυστέρηση ανά κανάλι</value></data>
   <data name="TopZeroResultQueries" xml:space="preserve"><value>Συχνότερα ερωτήματα χωρίς αποτελέσματα</value></data>
   <data name="QueryTextNotRecorded" xml:space="preserve"><value>Το κείμενο των ερωτημάτων δεν καταγράφεται</value></data>
-  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Ενεργοποιήστε την επιλογή "Καταγραφή κειμένου ερωτημάτων αναζήτησης" στις ρυθμίσεις συστήματος για να βλέπετε τα ερωτήματα χωρίς αποτελέσματα (διατηρούνται μόνο για τη διαμορφωμένη περίοδο διατήρησης).</value></data>
+  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Ενεργοποιήστε την επιλογή "{0}" στις ρυθμίσεις συστήματος για να βλέπετε τα ερωτήματα χωρίς αποτελέσματα (διατηρούνται μόνο για τη διαμορφωμένη περίοδο διατήρησης).</value></data>
   <data name="ReferenceQueries" xml:space="preserve"><value>Ερωτήματα αναφοράς</value></data>
   <data name="ReferenceQueriesHint" xml:space="preserve"><value>Ερωτήματα μαζί με το έγγραφο που πρέπει να βρεθεί· αξιολογούνται έναντι του ζωντανού ευρετηρίου (κατάταξη στα 10 πρώτα).</value></data>
   <data name="EvaluateNow" xml:space="preserve"><value>Αξιολόγηση τώρα</value></data>
@@ -2650,7 +2659,7 @@
   <data name="AiOpen" xml:space="preserve"><value>Άνοιγμα</value></data>
   <data name="AiNoGgufFiles" xml:space="preserve"><value>Αυτό το αποθετήριο δεν έχει αρχεία GGUF.</value></data>
   <data name="AiLicenseTitle" xml:space="preserve"><value>Ελέγξτε την άδεια</value></data>
-  <data name="AiSpecialTerms" xml:space="preserve"><value>Αυτό το μοντέλο έχει όρους άδειας πέρα από μια τυπική άδεια ανοιχτού κώδικα (περιορισμούς χρήσης). Διαβάστε τους πριν την αποδεχτείτε.</value></data>
+  <data name="AiSpecialTerms" xml:space="preserve"><value>Αυτό το μοντέλο έχει όρους άδειας πέρα από μια τυπική ελαστική άδεια όπως Apache-2.0, MIT ή BSD (περιορισμούς χρήσης). Διαβάστε τους πριν την αποδεχτείτε.</value></data>
   <data name="AiThirdPartyNote" xml:space="preserve"><value>Δεν είναι επιμελημένο μοντέλο: η άδεια και τα περιεχόμενα προέρχονται από τα μεταδεδομένα του ίδιου του αποθετηρίου. Ελέγξτε μόνοι σας την κάρτα του μοντέλου.</value></data>
   <data name="AiAcceptLicense" xml:space="preserve"><value>Έχω διαβάσει την άδεια ({0}) και την αποδέχομαι για αυτήν την εγκατάσταση.</value></data>
   <data name="AiAcceptAndDownload" xml:space="preserve"><value>Αποδοχή και λήψη</value></data>
@@ -2767,7 +2776,7 @@
   <data name="Svc_ChatHfTokenInvalid" xml:space="preserve"><value>Το token του Hugging Face έχει μη αναμενόμενη μορφή (αναμένεται hf_...).</value></data>
   <data name="NavSupport" xml:space="preserve"><value>Υποστήριξη του ContextIndex</value></data>
   <data name="SupportTitle" xml:space="preserve"><value>Υποστήριξη του ContextIndex</value></data>
-  <data name="SupportSubtitle" xml:space="preserve"><value>Το ContextIndex είναι δωρεάν και ανοιχτού κώδικα. Οι δωρεές και οι χορηγίες το διατηρούν συντηρημένο και ανεξάρτητο.</value></data>
+  <data name="SupportSubtitle" xml:space="preserve"><value>Το ContextIndex είναι δωρεάν για χρήση και ο πηγαίος κώδικάς του είναι δημόσια διαθέσιμος. Οι δωρεές και οι χορηγίες το διατηρούν συντηρημένο και ανεξάρτητο.</value></data>
   <data name="SupportWaysTitle" xml:space="preserve"><value>Τρόποι υποστήριξης</value></data>
   <data name="SupportNoLinks" xml:space="preserve"><value>Οι σύνδεσμοι δωρεών θα δημοσιευτούν σύντομα εδώ. Σας ευχαριστούμε για το ενδιαφέρον σας να υποστηρίξετε το έργο!</value></data>
   <data name="SupportExternalNote" xml:space="preserve"><value>Τα κουμπιά ανοίγουν τον ιστότοπο του παρόχου σε νέα καρτέλα. Το ContextIndex δεν στέλνει τίποτα σε αυτές τις υπηρεσίες.</value></data>
@@ -3384,6 +3393,7 @@
   <data name="ChatUsageUsers" xml:space="preserve"><value>Ενεργοί χρήστες</value></data>
   <data name="ChatUsageEmpty" xml:space="preserve"><value>Καμία χρήση συνομιλίας σε αυτή την περίοδο</value></data>
   <data name="ChatUsageEmptyHint" xml:space="preserve"><value>Κάθε απάντηση της συνομιλίας AI μετριέται εδώ (tokens, χρόνος, αξιολογήσεις), χωρίς το κείμενό της.</value></data>
+  <data name="ChatUsageTruncated" xml:space="preserve"><value>Αυτή η περίοδος έχει περισσότερες από {0} απαντήσεις: τα στοιχεία καλύπτουν τις πρώτες {0}. Επιλέξτε μικρότερη περίοδο για πλήρη στοιχεία.</value></data>
   <data name="ChatUsageTokensPerDay" xml:space="preserve"><value>Tokens στον χρόνο</value></data>
   <data name="ChatUsageQuestionsPerDay" xml:space="preserve"><value>Ερωτήσεις και σφάλματα στον χρόνο</value></data>
   <data name="ChatUsageByModel" xml:space="preserve"><value>Ανά μοντέλο</value></data>
@@ -3664,6 +3674,11 @@
   <data name="AiGpuPlatformSupport" xml:space="preserve"><value>Η επιτάχυνση GPU (Vulkan) λειτουργεί σε Windows και Linux σε υπολογιστές x64 με ενημερωμένο πρόγραμμα οδήγησης γραφικών. Σε macOS, σε συσκευές ARM και στην εικόνα container τα μοντέλα εκτελούνται στη CPU.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>Η επιτάχυνση GPU δεν είναι διαθέσιμη σε αυτό το σύστημα: τα μοντέλα εκτελούνται στη CPU. Είναι διαθέσιμη σε Windows και Linux σε υπολογιστές x64.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>Σαρώστε με την εφαρμογή PayPal στο κινητό σας</value></data>
+  <data name="SupportMoreWaysTitle" xml:space="preserve"><value>Περισσότεροι τρόποι υποστήριξης</value></data>
+  <data name="SupportBuyMeACoffeeButton" xml:space="preserve"><value>Κεράστε με έναν καφέ</value></data>
+  <data name="SupportStripeButton" xml:space="preserve"><value>Δωρεά με κάρτα</value></data>
+  <data name="SupportGitHubSponsorsButton" xml:space="preserve"><value>Γίνετε χορηγός στο GitHub</value></data>
+  <data name="SupportPayPalButton" xml:space="preserve"><value>Δωρεά μέσω PayPal</value></data>
   <data name="AiStateGenerating" xml:space="preserve"><value>Απαντά</value></data>
   <data name="AiStateLoading" xml:space="preserve"><value>Φόρτωση</value></data>
   <data name="AiStateReady" xml:space="preserve"><value>Φορτωμένο</value></data>
@@ -3987,6 +4002,8 @@
   <data name="NtfQuietFrom" xml:space="preserve"><value>Από</value></data>
   <data name="NtfQuietUntil" xml:space="preserve"><value>Έως</value></data>
   <data name="NtfTimeZone" xml:space="preserve"><value>Ζώνη ώρας</value></data>
+  <data name="NtfTimeZoneInUse" xml:space="preserve"><value>Οι ώρες ησυχίας υπολογίζονται στη ζώνη ώρας {0}.</value></data>
+  <data name="NtfTimeZoneServerDefault" xml:space="preserve"><value>Δεν έχει αποθηκευτεί ζώνη ώρας: οι ώρες ησυχίας υπολογίζονται στη ζώνη ώρας του διακομιστή, {0}.</value></data>
   <data name="NtfPersonalItem" xml:space="preserve"><value>Για εσάς</value></data>
   <data name="NtfOpenLink" xml:space="preserve"><value>Άνοιγμα</value></data>
   <data name="NtfRateLimitedWarning" xml:space="preserve"><value>Αιτήματα με περιορισμό ρυθμού (15 min)</value></data>
@@ -4686,14 +4703,14 @@
   <data name="UsageStatsTitle" xml:space="preserve"><value>Ανώνυμα στατιστικά χρήσης</value></data>
   <data name="UsageStatsSubtitle" xml:space="preserve"><value>Ανώνυμες μετρήσεις που βοηθούν να βελτιωθεί το ContextIndex. Βλέπετε ακριβώς τι αποστέλλεται και μπορείτε να το απενεργοποιήσετε οποτεδήποτε.</value></data>
   <data name="UsageStatsSetupOption" xml:space="preserve"><value>Κοινοποίηση ανώνυμων στατιστικών χρήσης</value></data>
-  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Συνιστάται. Μπορείτε να το αλλάξετε οποτεδήποτε στο Διαχείριση → Ρυθμίσεις → Στατιστικά χρήσης.</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Συνιστάται. Μπορείτε να το αλλάξετε οποτεδήποτε στο {0} → {1}.</value></data>
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Χρησιμοποιούνται μόνο για στατιστικούς σκοπούς και για τη βελτίωση του προϊόντος.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>Το ContextIndex μετρά τοπικά ανά ώρα και στέλνει τις μετρήσεις μία φορά την ημέρα ως μία αναφορά.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Τι αποστέλλεται</value></data>
   <data name="UsageStatsWhat" xml:space="preserve"><value>Ωριαίες μετρήσεις (αναζητήσεις ανά λειτουργία, αιτήματα HTTP API ανά περιοχή, κλήσεις εργαλείων MCP, εκτελέσεις ευρετηρίασης, απαντήσεις συνομιλίας και παραγόμενα tokens), τα αναγνωριστικά καταλόγου των μοντέλων που χρησιμοποιούνται και κατηγορίες αυτής της εγκατάστασης: έκδοση, λειτουργικό σύστημα, πυρήνες επεξεργαστή, μνήμη, κατασκευαστής και κατηγορία GPU, τύπος βάσης δεδομένων, αριθμός έργων και κατά προσέγγιση σύνολα ευρετηριασμένων αρχείων.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Τι δεν αποστέλλεται ποτέ</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Κανένα προσωπικό δεδομένο, κανένα περιεχόμενο αρχείων, κανένα όνομα έργου ή αρχείου, καμία διαδρομή, κανένα ερώτημα αναζήτησης ή prompt, κανένα όνομα χρήστη. Οι διευθύνσεις IP δεν αποθηκεύονται: ο παραλήπτης εξάγει από τη σύνδεση μόνο τη χώρα και την ήπειρο.</value></data>
-  <data name="UsageStatsHonesty" xml:space="preserve"><value>Οι αποθηκευμένες ώρες είναι αλυσιδωμένες με hash και κάθε αναφορά υπογράφεται, οπότε οι αλλαγές στα αποθηκευμένα στατιστικά εντοπίζονται. Ένας πελάτης ανοιχτού κώδικα δεν μπορεί να γίνει πλήρως απαραβίαστος· η πραγματική προστασία είναι οι έλεγχοι του παραλήπτη.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>Οι αποθηκευμένες ώρες είναι αλυσιδωμένες με hash και κάθε αναφορά υπογράφεται, οπότε οι αλλαγές στα αποθηκευμένα στατιστικά εντοπίζονται. Ένας πελάτης του οποίου ο πηγαίος κώδικας είναι δημόσιος δεν μπορεί να γίνει πλήρως απαραβίαστος· η πραγματική προστασία είναι οι έλεγχοι του παραλήπτη.</value></data>
   <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Προεπισκόπηση της επόμενης αναφοράς</value></data>
   <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Επόμενη αναφορά (προεπισκόπηση)</value></data>
   <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Αυτό είναι το πραγματικό JSON που μεταδίδει η επόμενη αποστολή. Η τρέχουσα ώρα προστίθεται όταν τελειώσει.</value></data>
