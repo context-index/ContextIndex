@@ -115,7 +115,10 @@ internal static class LanguageProfiles
         };
 
         // ── JVM languages ──
-        const string Annotations = @"(?:@[\w.]+(?:\([^)]*\))?\s+)*";
+        // Annotations with arguments, also nested ones (@Deprecated("x", ReplaceWith("y"))).
+        const string Annotations = @"(?:@[\w.:]+(?:\((?:[^()]|\([^()]*\))*\))?\s+)*";
+        // Type parameters and arguments with two nesting levels (<reified T : Enum<T>>, Map<String, Set<T>>).
+        const string Generic = @"<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>";
         const string JavaMods = @"(?:(?:public|protected|private|static|final|abstract|sealed|non-sealed|strictfp|synchronized|native|default|transient|volatile)\s+)*";
         var jvmImports = new ImportRule[] { new(M(@"^[ \t]*import\s+(?:static\s+)?(?<module>\w+(?:\.\w+)*(?:\.\*|\._|\.\{[^}\n]*\})?)(?:\s+as\s+\w+)?"), ImportStyle.JvmType) };
         var packageStatement = X(@"^\s*package\s+(?<name>[\w.]+)\s*;?\s*$");
@@ -140,9 +143,9 @@ internal static class LanguageProfiles
             Declarations =
             [
                 R(@"^\s*" + Annotations + @"(?:(?:private|internal|public|protected)\s+)?companion\s+object\b", "companion", RuleScope.Member),
-                R(@"^\s*" + Annotations + KotlinMods + @"(?<kw>fun\s+interface|class|interface|object)\s+(?<name>[A-Za-z_]\w*)(?<rest>.*)$", "$kw"),
+                R(@"^\s*" + Annotations + KotlinMods + @"(?<kw>fun\s+interface|class|interface|object)\s+(?<name>[A-Za-z_]\w*|`[^`]+`)(?<rest>.*)$", "$kw"),
                 R(@"^\s*" + Annotations + @"(?:(?:public|private|internal|protected)\s+)?typealias\s+(?<name>[A-Za-z_]\w*)", Typedef),
-                R(@"^\s*" + Annotations + KotlinFunMods + @"fun\s+(?:<[^>]*>\s*)?(?:(?<owner>[\w.]+(?:<[^>]*>)?)\.)?(?<name>[A-Za-z_]\w*|`[^`]+`)\s*\(", "function"),
+                R(@"^\s*" + Annotations + KotlinFunMods + @"fun\s+(?:" + Generic + @"\s*)?(?:(?<owner>[\w.]+(?:" + Generic + @")?\??)\.)?(?<name>[A-Za-z_]\w*|`[^`]+`)\s*\(", "function"),
                 R(@"^\s*" + Annotations + @"(?:(?:public|private|internal|protected)\s+)?constructor\s*\(", EntityKinds.Constructor, RuleScope.Member),
             ],
         };

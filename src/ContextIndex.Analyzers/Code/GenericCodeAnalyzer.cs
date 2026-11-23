@@ -45,7 +45,7 @@ public sealed class GenericCodeAnalyzer : IContentAnalyzer
 
     public string Id => AnalyzerId;
     public string DisplayName => "Source code (structural: TypeScript, Python, Java, Go, Rust, ...)";
-    public string Version => "1.0.0";
+    public string Version => "1.1.0";
     /// <summary>Below the dedicated analyzers (100), above plain text (10); no file is claimed by both.</summary>
     public int Priority => 50;
 
