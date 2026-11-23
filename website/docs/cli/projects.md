@@ -148,6 +148,6 @@ docker compose exec contextindex contextindex projects add shop --folder "docs=/
 
 ## Related pages {#related-pages}
 
-- [Projects](../user-guide/projects.md) in the user guide: every project setting.
+- [Projects](../user-guide/projects.mdx) in the user guide: every project setting.
 - [contextindex index](./index-command.md).
 - [CLI reference](./index.md): configuration and exit codes.

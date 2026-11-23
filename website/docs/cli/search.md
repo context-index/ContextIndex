@@ -76,6 +76,6 @@ PowerShell needs no other syntax; quote the query the same way.
 
 ## Related pages {#related-pages}
 
-- [Search](../user-guide/search.md) in the user guide: modes, filters and ranking.
-- [Models and embeddings](../user-guide/models-and-embeddings.md).
+- [Search](../user-guide/search.mdx) in the user guide: modes, filters and ranking.
+- [Models and embeddings](../user-guide/models-and-embeddings.mdx).
 - [contextindex index](./index-command.md) and [contextindex models](./models.md).

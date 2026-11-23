@@ -86,4 +86,4 @@ the web app, the HTTP API, both MCP transports and the CLI report the same value
 
 - [CLI reference](./index.md): configuration, data directory and database.
 - [contextindex migrate](./migrate.md): the schema state.
-- [Updates](../administration/updates.md): new versions.
+- [Updates](../administration/updates.mdx): new versions.

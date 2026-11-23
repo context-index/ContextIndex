@@ -58,7 +58,7 @@ Rate limits protect the server from runaway scripts and from guessing passwords 
   (`InteractiveConcurrency`); more are queued, and beyond the queue the interface shows
   <span class="ci-msg">Too many operations are running for your account. Please wait and try again.</span>
 - **Changes** of these settings take effect after a restart.
-- Rejected requests are counted in the request analytics (`rateLimited`), see [API analytics](../user-guide/api-analytics.md).
+- Rejected requests are counted in the request analytics (`rateLimited`), see [API analytics](../user-guide/api-analytics.mdx).
 
 :::tip[Many requests from one script]
 
@@ -75,7 +75,7 @@ ContextIndex__RateLimiting__ApiBurst=300
 ContextIndex__RateLimiting__ApiQueueLimit=50
 ```
 
-All configuration keys: [Configuration reference](../administration/configuration-reference.md).
+All configuration keys: [Configuration reference](../administration/configuration-reference.mdx).
 
 ## Page sizes {#page-sizes}
 
@@ -103,7 +103,7 @@ Values below the minimum are a `400`; values above the maximum are reduced to th
 | `GET /api/v1/admin/monitoring/resources/live` | `seconds` | 300 | 900 |
 | `GET /api/v1/reports/statistics` and the reports | `days` | 30 | 3,660 |
 
-The system settings are changed under [Settings](../administration/settings.md). Every endpoint's parameters, with their defaults and
+The system settings are changed under [Settings](../administration/settings.mdx). Every endpoint's parameters, with their defaults and
 limits, are also listed in `/api/docs`.
 
 ## Request size limits {#request-size-limits}
@@ -140,5 +140,5 @@ its completeness information (`truncated`, `depthLimitReached`).
 ## Related pages {#related-pages}
 
 - [HTTP API](./index.md), [Authentication](./authentication.md), [Errors](./errors.md).
-- [Configuration reference](../administration/configuration-reference.md) and [Settings](../administration/settings.md).
-- [API analytics](../user-guide/api-analytics.md): requests, failures and rate-limited calls.
+- [Configuration reference](../administration/configuration-reference.mdx) and [Settings](../administration/settings.mdx).
+- [API analytics](../user-guide/api-analytics.mdx): requests, failures and rate-limited calls.

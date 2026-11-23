@@ -65,7 +65,7 @@ remaining projects of the same call are still started; press Ctrl+C again for ea
 | <span class="ci-msg">Failed — Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.</span> | The project's folders combine worktrees or branches of one repository, which the server's policy forbids. | Change the folders in the web app (*Projects → Edit*). |
 | A diagnostic <span class="ci-msg">The project has no enabled source folders.</span> in the run | All folders of the project are disabled. | Enable a folder in the web app. |
 
-The details of a run (per-file diagnostics, timings) are in the web app under the project and in [Indexing jobs](../user-guide/indexing-jobs.md).
+The details of a run (per-file diagnostics, timings) are in the web app under the project and in [Indexing jobs](../user-guide/indexing-jobs.mdx).
 For slow or failing runs see [Indexing problems](../troubleshooting/indexing-problems.md).
 
 ## Examples {#examples}
@@ -100,5 +100,5 @@ The first run of a large repository is CPU-bound. Running it with the CLI keeps 
 
 - [contextindex projects](./projects.md): create the projects to index.
 - [contextindex models](./models.md): the embedding model for semantic search.
-- [Indexing jobs](../user-guide/indexing-jobs.md) and [Projects](../user-guide/projects.md) in the user guide.
+- [Indexing jobs](../user-guide/indexing-jobs.mdx) and [Projects](../user-guide/projects.mdx) in the user guide.
 - [CLI reference](./index.md): configuration, data directory, exit codes.

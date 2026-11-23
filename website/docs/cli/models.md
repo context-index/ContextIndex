@@ -39,7 +39,7 @@ Each line: id, `installed` or `not installed` (in this data directory), the down
 recommendation and the license. The recommendations are `Fast` (smallest and quickest, the default), `BestQuality` (highest measured
 quality, also for source code), `Large` (high quality, large download and slow on the CPU) and `None`. Models marked
 `needs --accept-license` have license terms that must be accepted before the download. Which model suits which project is explained
-in [Models and embeddings](../user-guide/models-and-embeddings.md).
+in [Models and embeddings](../user-guide/models-and-embeddings.mdx).
 
 ## models download {#models-download}
 
@@ -125,6 +125,6 @@ docker compose exec contextindex contextindex models download
 
 ## Related pages {#related-pages}
 
-- [Models and embeddings](../user-guide/models-and-embeddings.md): choosing a model, profiles and re-embedding.
+- [Models and embeddings](../user-guide/models-and-embeddings.mdx): choosing a model, profiles and re-embedding.
 - [Local AI models](../user-guide/local-ai-models): the chat models.
 - [contextindex search](./search.md) and [contextindex index](./index-command.md).

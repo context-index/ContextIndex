@@ -57,7 +57,7 @@ Detection order: well-known file name (`Dockerfile`, `Makefile`, `CMakeLists.txt
 for extensionless files in `scripts/`, `script/` and Git hook folders — the shebang (`#!/usr/bin/env python3`).
 
 Plugins can add analyzers for further languages ([Plugin SDK](./plugin-sdk.md)); Protocol Buffers (`.proto`) are the example
-plugin (`samples/ContextIndex.Samples.ProtoAnalyzer`, [Plugins](../administration/plugins.md)) and are not analyzed by a built-in analyzer. A plugin analyzer with a higher priority than
+plugin (`samples/ContextIndex.Samples.ProtoAnalyzer`, [Plugins](../administration/plugins.mdx)) and are not analyzed by a built-in analyzer. A plugin analyzer with a higher priority than
 the built-in generic analyzer (50) supplies the title, sections and chunks of a file; entities and relations of all applicable
 analyzers are merged.
 
@@ -114,7 +114,7 @@ the deepest one wins), `manifest`, `isTest`, `containerOnly` and per ecosystem `
 
 `depends_on` is a dependency kind, so `trace_dependencies`, `analyze_impact` and the architecture map follow it; the sub-projects appear
 as `module` components of the architecture map. MCP `get_project_structure`, the chat's structure tool and the *Structure* section of
-the project page read these facts ([MCP tools](../mcp/tools.md), [AI chat](../user-guide/ai-chat.md)).
+the project page read these facts ([MCP tools](../mcp/tools.md), [AI chat](../user-guide/ai-chat.mdx)).
 
 **Only structure is extracted.** Names, versions, paths and member lists are read; no other manifest value (properties such as API keys
 or connection strings, npm scripts, `publishConfig`, repository credentials) becomes an entity or relation property. Package manager
@@ -146,7 +146,7 @@ Files that typically hold secrets are never indexed, whatever the extension sett
 `settings-security.xml`, Terraform state and variable files (`.tfstate`, `.tfvars`),
 files under `.ssh/`, `.gnupg/`, `.aws/`, `.azure/`, `.kube/`, `.m2/`, and configuration files named like secrets (`secrets.json`,
 `app.secrets.yaml`). Configuration files such as `appsettings.json` or `compose.yaml` are indexed; keep credentials out of them
-(environment variables, a secret store). The chat redacts secret-like values in passages it sends to a model ([AI chat](../user-guide/ai-chat.md)).
+(environment variables, a secret store). The chat redacts secret-like values in passages it sends to a model ([AI chat](../user-guide/ai-chat.mdx)).
 
 ## Re-analysis after an upgrade {#re-analysis-after-an-upgrade}
 
@@ -189,4 +189,4 @@ and certainty in `tests/ContextIndex.UnitTests/Analyzers` ([Tests](./testing.md)
 - [Architecture: the indexing pipeline](./architecture.md#the-indexing-pipeline)
 - [Plugin SDK](./plugin-sdk.md): analyzers for further languages
 - [MCP tool reference](../mcp/tools.md)
-- [Search](../user-guide/search.md)
+- [Search](../user-guide/search.mdx)

@@ -85,7 +85,7 @@ key or OAuth token); "Session" means a signed-in browser session. Details per ro
 |---|---|---|---|
 | System | `GET /api/v1/health` | Anonymous | Liveness probe: `{"status": "ok", "product": "ContextIndex", "version": "…"}` |
 | Knowledge | `/api/v1/search`, `/documents/{id}`, `/projects`, `/projects/{projectId}`, `/projects/{projectId}/document`, `/projects/{projectId}/documents`, `/projects/{projectId}/hierarchy`, `/entities`, `/entities/details`, `/tables/{name}`, `/graph/trace`, `/graph/impact`, `/graph/mermaid`, `/indexing/status` | Read | Search, read documents, find entities, table details, dependency traces, impact analysis, Mermaid diagrams, project statistics and indexing status |
-| Graph explorer | `/api/v1/graph/explorer/files`, `/architecture`, `/knowledge`, `/cross-project`, `/{view}/mermaid` | Read | The bounded graphs of the [Graph explorer](../user-guide/graph-explorer.md) |
+| Graph explorer | `/api/v1/graph/explorer/files`, `/architecture`, `/knowledge`, `/cross-project`, `/{view}/mermaid` | Read | The bounded graphs of the [Graph explorer](../user-guide/graph-explorer.mdx) |
 | Project management | `/api/v1/manage/projects…` | Session | Create, change and delete projects, queue indexing runs, Git state of the folders |
 | Indexing | `/api/v1/manage/runs…` | Session | Recent runs, cancel a run, indexing diagnostics |
 | Project databases | `/api/v1/manage/projects/{projectId}/storage…`, `/api/v1/admin/storage…` | Session | The database of a project: status, connection check, moving it to another database |
@@ -134,7 +134,7 @@ All defaults and maximums: [Versioning and limits](./versioning.md#page-sizes).
 ## Examples {#examples}
 
 The examples use an API key in the environment variable `CONTEXTINDEX_KEY` and a local instance on `http://127.0.0.1:5184`. Create the
-key under <span class="ci-ui">API Access</span> in the web interface (see [API access](../user-guide/api-access.md)); the secret is shown
+key under <span class="ci-ui">API Access</span> in the web interface (see [API access](../user-guide/api-access.mdx)); the secret is shown
 once.
 
 ### Search {#example-search}
@@ -248,6 +248,6 @@ foreach (var hit in search.GetProperty("results").EnumerateArray())
 ## Related pages {#related-pages}
 
 - [Authentication](./authentication.md), [Errors](./errors.md), [Versioning and limits](./versioning.md).
-- [API access](../user-guide/api-access.md): creating API keys in the web interface.
+- [API access](../user-guide/api-access.mdx): creating API keys in the web interface.
 - [MCP](../mcp/index.md): the same knowledge for coding agents through the Model Context Protocol.
 - [CLI reference](../cli/index.md): indexing and searching from the command line.

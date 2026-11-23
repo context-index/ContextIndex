@@ -19,7 +19,7 @@ callers authenticate, what the limits are and what each error means.
 
 The base URL is `ContextIndex:PublicBaseUrl` when it is set, otherwise the scheme and host of the request. Behind a reverse proxy, set
 `PublicBaseUrl` (and the trusted proxies) so that OAuth metadata and generated snippets name the public address; see
-[Deployment modes](../administration/deployment-modes.md).
+[Deployment modes](../administration/deployment-modes.mdx).
 
 ## Who may call it {#authentication}
 
@@ -36,7 +36,7 @@ seconds.
 ### API keys {#api-keys}
 
 API keys are the simplest credential for agents. Each user creates their own on the page
-[API Access](../user-guide/api-access.md) (side navigation <span class="ci-ui">Developers</span> → <span class="ci-ui">API
+[API Access](../user-guide/api-access.mdx) (side navigation <span class="ci-ui">Developers</span> → <span class="ci-ui">API
 Access</span>), or with `POST /api/v1/account/api-keys` from a browser session.
 
 | Property | Rule |
@@ -158,7 +158,7 @@ OAuth error `access_denied` to the client. When the request is broken or the cli
 #### Registered clients {#registered-clients}
 
 An administrator registers OAuth clients under <span class="ci-ui">Developers</span> → <span class="ci-ui">OAuth clients</span>
-(`/admin/oauth-clients`, see [OAuth clients](../administration/oauth-clients.md)) or with `POST /api/v1/admin/oauth-clients`. Clients
+(`/admin/oauth-clients`, see [OAuth clients](../administration/oauth-clients.mdx)) or with `POST /api/v1/admin/oauth-clients`. Clients
 are **public** (no secret), must use PKCE and may only use the authorization code and refresh token grants.
 
 | Field | Rule and message |
@@ -220,7 +220,7 @@ stdio server has no rate limit. See [Versioning and limits](../http-api/versioni
 
 ## Analytics {#analytics}
 
-Every tool call, on both transports, is recorded for [MCP analytics](../user-guide/mcp-analytics.md): tool name, transport (`http` or
+Every tool call, on both transports, is recorded for [MCP analytics](../user-guide/mcp-analytics.mdx): tool name, transport (`http` or
 `stdio`), outcome (success, error, cancelled), duration, the sizes of arguments and result and an estimated token count of the result
 (characters ÷ 4), and the project when the call names exactly one. The caller is identified only from the authenticated credential:
 user id, API key **id**, OAuth client id and the authentication method. **Arguments and results are never stored.**
@@ -260,12 +260,12 @@ Problems with the request itself are HTTP statuses; problems inside a tool call 
 | `ContextIndex:AllowInsecureHttp` | `false` | Accept plain HTTP on the OAuth endpoints (TLS at a proxy). |
 
 As environment variables, `:` becomes `__` (for example `ContextIndex__RemoteMcp__AllowDynamicClientRegistration=true`). All keys:
-[Configuration reference](../administration/configuration-reference.md).
+[Configuration reference](../administration/configuration-reference.mdx).
 
 ## Related pages {#related-pages}
 
 - [Connect a coding agent](./connect-a-client.md).
 - [Tool reference](./tools.md).
-- [API Access](../user-guide/api-access.md) and [OAuth clients](../administration/oauth-clients.md).
+- [API Access](../user-guide/api-access.mdx) and [OAuth clients](../administration/oauth-clients.mdx).
 - [HTTP API authentication](../http-api/authentication.md).
 - [Security hardening](../administration/security-hardening.md).

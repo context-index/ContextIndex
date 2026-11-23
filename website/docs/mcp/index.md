@@ -117,4 +117,4 @@ and `uncommitted` for files with local changes. Agents that must rely on reviewe
 - [Remote MCP over HTTP](./remote-mcp.md): API keys, OAuth, limits and errors.
 - [Tool reference](./tools.md): every tool, argument and result field.
 - [contextindex mcp](../cli/mcp.md): the local stdio server.
-- [MCP analytics](../user-guide/mcp-analytics.md): who calls which tool, how often and how fast.
+- [MCP analytics](../user-guide/mcp-analytics.mdx): who calls which tool, how often and how fast.

@@ -118,11 +118,11 @@ Output: <span class="ci-msg">User '&lt;user&gt;' unlocked.</span> The command su
 
 Anyone who can run the CLI with access to the data directory and the database. That is by design: the commands are the recovery path
 when no administrator can sign in. Protect the data directory (and the PostgreSQL credentials) accordingly; see
-[Security and audit](../administration/security-and-audit.md).
+[Security and audit](../administration/security-and-audit.mdx).
 
 ## Related pages {#related-pages}
 
 - [First-run setup](../getting-started/first-run-setup).
-- [Users and access](../administration/users-and-access.md).
-- [Sign-in problems](../troubleshooting/sign-in-problems.md).
+- [Users and access](../administration/users-and-access.mdx).
+- [Sign-in problems](../troubleshooting/sign-in-problems.mdx).
 - [CLI reference](./index.md): data directory, database and exit codes.

@@ -181,7 +181,7 @@ flowchart LR
   **PostgreSQL** uses `tsvector` (`simple`) with GIN and pgvector with an HNSW index per embedding model.
 
 Choosing between them, the connection, provisioning and moving projects are administration topics:
-[Database](../administration/database.md) and [Database connections](../administration/database-connections.md).
+[Database](../administration/database.mdx) and [Database connections](../administration/database-connections.mdx).
 
 ## The indexing pipeline {#the-indexing-pipeline}
 
@@ -263,7 +263,7 @@ depth and node limits.
 
 The explorer (`/graph` in the UI, `/api/v1/graph/explorer/…`, the MCP tools `get_architecture_map`, `get_file_dependencies` and
 `get_cross_project_map`) is built only from indexed, source-backed facts. Its views are described in the user guide
-([Graph explorer](../user-guide/graph-explorer.md)); the internals:
+([Graph explorer](../user-guide/graph-explorer.mdx)); the internals:
 
 - **Node ids** are project-qualified and stable: `e:{project}|{entity key}` (entities), `f:{project}/{source}/{path}` (files), `d:…`
   (directories), `s:…` (source folders), `m:…` (modules), `p:{project}` (projects). Entities of different projects are never merged,
@@ -293,7 +293,7 @@ The explorer (`/graph` in the UI, `/api/v1/graph/explorer/…`, the MCP tools `g
 ## The chat runtime {#the-chat-runtime}
 
 The optional AI chat (off by default) lives in `ContextIndex.Modules.Chat`. The user-facing behaviour is in
-[AI chat](../user-guide/ai-chat.md) and [Local AI models](../user-guide/local-ai-models).
+[AI chat](../user-guide/ai-chat.mdx) and [Local AI models](../user-guide/local-ai-models).
 
 ```mermaid
 flowchart LR
@@ -365,7 +365,7 @@ Plugins are disabled by default. The host side lives in `ContextIndex.Infrastruc
 | `PluginPlacementStrategySource` | Model-placement strategies of active plugins for the chat runtime. |
 
 Plugin runs are isolated by timeouts and circuit breakers; plugins still run with ContextIndex's permissions, so only trusted code may
-be approved. Writing plugins: [Plugin SDK](./plugin-sdk.md) (authorized developers only). Approving them: [Plugins](../administration/plugins.md).
+be approved. Writing plugins: [Plugin SDK](./plugin-sdk.md) (authorized developers only). Approving them: [Plugins](../administration/plugins.mdx).
 
 ## Notifications for developers {#notifications-for-developers}
 
@@ -393,7 +393,7 @@ The AI model runtime uses `IAiModelNotifications` (registered in every host; a n
 - The runtime sends its notifications in the background: a slow or failing notification never delays or fails a load, an unload or an
   answer. Endpoint models (Ollama, OpenAI-compatible) hold no memory on the server and are not notified.
 
-The channels, permissions and delivery settings are administration topics: [Notifications](../administration/notifications.md).
+The channels, permissions and delivery settings are administration topics: [Notifications](../administration/notifications.mdx).
 
 ## Related pages {#related-pages}
 

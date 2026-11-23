@@ -138,6 +138,6 @@ contextindex plugins install .\acme-proto-1.2.0.cipkg
 
 ## Related pages {#related-pages}
 
-- [Plugins](../administration/plugins.md): approval, trusted publishers and licenses in the web app.
+- [Plugins](../administration/plugins.mdx): approval, trusted publishers and licenses in the web app.
 - [Plugin SDK](../developer-guide/plugin-sdk.md): building and signing packages (authorized plugin developers).
 - [CLI reference](./index.md).
