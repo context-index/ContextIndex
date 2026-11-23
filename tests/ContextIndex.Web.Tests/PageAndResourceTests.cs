@@ -51,6 +51,58 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
     [Theory]
     [InlineData(null, "http://localhost")]
     [InlineData("https://ci.example.com/", "https://ci.example.com")]
+    public void DevelopersPage_offers_codex_cli_presets_in_config_toml_format(string? publicBaseUrl, string expectedBase)
+    {
+        context.Services.AddSingleton(new ContextIndexOptions { PublicBaseUrl = publicBaseUrl });
+        context.Services.AddSingleton(new DataPaths(dataDirectory));
+        context.ComponentFactories.AddStub<McpCredentialsPanel>();
+        context.Services.GetRequiredService<NavigationManager>().NavigateTo("http://localhost/developers");
+        // The same CLI as the other local presets: next to the web host when deployed together, otherwise the command on the PATH.
+        var cliName = OperatingSystem.IsWindows() ? "contextindex.exe" : "contextindex";
+        var cli = File.Exists(Path.Combine(AppContext.BaseDirectory, cliName)) ? Path.Combine(AppContext.BaseDirectory, cliName) : "contextindex";
+
+        var cut = context.Render<DevelopersPage>();
+
+        // Local (stdio): the server entry of ~/.codex/config.toml with the CLI, "mcp" and the data directory of this installation.
+        Codex(cut, local: true).Click();
+        Assert.Equal(
+            $"[mcp_servers.contextindex]\ncommand = {DevelopersPage.TomlString(cli)}\nargs = [\"mcp\"]\n\n" +
+            $"[mcp_servers.contextindex.env]\nContextIndex__DataDirectory = {DevelopersPage.TomlString(dataDirectory)}\n",
+            Code(cut, "codex-local-toml"));
+        Assert.StartsWith("codex mcp add contextindex --env ContextIndex__DataDirectory=", Code(cut, "codex-local-command"), StringComparison.Ordinal);
+        Assert.EndsWith($" -- {cli} mcp", Code(cut, "codex-local-command"), StringComparison.Ordinal);
+        Assert.Contains("~/.codex/config.toml", cut.Markup, StringComparison.Ordinal);
+
+        // Remote (streamable HTTP): this host's endpoint, the API key from an environment variable sent as a bearer token (never in the file).
+        One(cut, "[role=tab][id$='-remote']").Click();
+        Codex(cut, local: false).Click();
+        Assert.Equal($"[mcp_servers.contextindex]\nurl = \"{expectedBase}/mcp\"\nbearer_token_env_var = \"CONTEXTINDEX_API_KEY\"\n",
+            Code(cut, "codex-remote-toml"));
+        Assert.Equal($"codex mcp add contextindex --url {expectedBase}/mcp --bearer-token-env-var CONTEXTINDEX_API_KEY", Code(cut, "codex-remote-command"));
+        Assert.DoesNotContain("cix_", Code(cut, "codex-remote-toml"), StringComparison.Ordinal);
+        Assert.Contains("CONTEXTINDEX_API_KEY", cut.Markup, StringComparison.Ordinal);
+
+        static IElement Codex(IRenderedComponent<DevelopersPage> cut, bool local)
+        {
+            var options = All(cut, "[role=radio]").Where(b => b.TextContent.Trim() == "Codex CLI").ToList();
+            Assert.NotEmpty(options);
+            return local ? options[0] : options[^1];
+        }
+
+        static string Code(IRenderedComponent<DevelopersPage> cut, string testId) => One(cut, $"[data-testid={testId}] code").TextContent;
+    }
+
+    [Theory]
+    [InlineData("contextindex", "\"contextindex\"")]
+    [InlineData("/home/dev/.local/share/contextindex", "\"/home/dev/.local/share/contextindex\"")]
+    [InlineData(@"C:\Users\Dev\AppData\Local\ContextIndex", @"'C:\Users\Dev\AppData\Local\ContextIndex'")]
+    [InlineData(@"C:\Users\O'Brien\ContextIndex", @"""C:\\Users\\O'Brien\\ContextIndex""")]
+    [InlineData("say \"hi\"", "\"say \\\"hi\\\"\"")]
+    public void Codex_toml_strings_are_valid_toml(string value, string expected) => Assert.Equal(expected, DevelopersPage.TomlString(value));
+
+    [Theory]
+    [InlineData(null, "http://localhost")]
+    [InlineData("https://ci.example.com/", "https://ci.example.com")]
     public void DevelopersPage_shows_the_api_base_url_and_docs_with_the_key_hint(string? publicBaseUrl, string expectedBase)
     {
         context.Services.AddSingleton(new ContextIndexOptions { PublicBaseUrl = publicBaseUrl });

@@ -1,0 +1,177 @@
+"""Checks the .NET tool packages of the CLI (no dependencies; docs/DEPLOYMENT.md, "CLI as a .NET tool").
+
+`dotnet pack src/ContextIndex.Cli` writes RID-specific tool packages:
+- ContextIndex.Cli.<version>.nupkg: the pointer package (package type DotnetTool) without implementation; its DotnetToolSettings.xml
+  maps every supported RID to its package;
+- ContextIndex.Cli.<rid>.<version>.nupkg per RID (package type DotnetToolRidPackage): the framework-dependent CLI started with
+  `dotnet contextindex.dll` (no apphost), with only that platform's native libraries (ONNX Runtime, SQLite) next to it.
+
+Checked: the set of packages, ids and versions, package types, the tool settings (command `contextindex`, runner, entry point, RID map),
+the runtime configuration (net11.0, ASP.NET Core shared framework), the native libraries of the package's own platform and none of other
+platforms, no apphost, license and third-party notices, and the nuget.org package size limit.
+Usage: python3 scripts/release/check-cli-tool-packages.py <directory> <version>"""
+import json
+import pathlib
+import re
+import sys
+import xml.etree.ElementTree as ET
+import zipfile
+
+PACKAGE_ID = "ContextIndex.Cli"
+COMMAND = "contextindex"
+FRAMEWORK = "net11.0"
+# The platforms of the release archives (docs/RELEASING.md) and the native libraries each package must carry.
+NATIVE = {
+    "win-x64": ["onnxruntime.dll", "onnxruntime_providers_shared.dll", "e_sqlite3.dll"],
+    "linux-x64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"],
+    "linux-arm64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"],
+    "osx-arm64": ["libonnxruntime.dylib", "libe_sqlite3.dylib"],
+}
+NATIVE_SUFFIX = re.compile(r"\.(dll|so|dylib)$")
+MAX_PACKAGE_BYTES = 250 * 1024 * 1024  # nuget.org limit, should the packages ever be published there
+
+
+def local(tag):
+    return tag.rsplit("}", 1)[-1]
+
+
+def nuspec(archive, errors, name):
+    specs = [n for n in archive.namelist() if n.endswith(".nuspec") and "/" not in n]
+    if len(specs) != 1:
+        errors.append(f"{name}: expected one .nuspec, found {specs}")
+        return {}
+    root = ET.fromstring(archive.read(specs[0]))
+    metadata = next((e for e in root if local(e.tag) == "metadata"), None)
+    if metadata is None:
+        errors.append(f"{name}: .nuspec without metadata")
+        return {}
+    values = {local(e.tag): (e.text or "").strip() for e in metadata}
+    values["packageTypes"] = [t.get("name") for e in metadata if local(e.tag) == "packageTypes" for t in e]
+    return values
+
+
+def tool_settings(archive, path, errors, name):
+    if path not in archive.namelist():
+        errors.append(f"{name}: {path} missing")
+        return None
+    return ET.fromstring(archive.read(path).decode("utf-8-sig"))
+
+
+def check_common(archive, spec, expected_id, expected_type, version, errors, name):
+    if spec.get("id") != expected_id:
+        errors.append(f"{name}: id {spec.get('id')!r}, expected {expected_id!r}")
+    if spec.get("version") != version:
+        errors.append(f"{name}: version {spec.get('version')!r}, expected {version!r}")
+    if spec.get("packageTypes") != [expected_type]:
+        errors.append(f"{name}: package types {spec.get('packageTypes')}, expected [{expected_type!r}]")
+    for required in ("LICENSE.md", "THIRD-PARTY-NOTICES.md", "README.md"):
+        if required not in archive.namelist():
+            errors.append(f"{name}: {required} missing")
+
+
+def check_pointer(path, version, errors):
+    name = path.name
+    with zipfile.ZipFile(path) as archive:
+        check_common(archive, nuspec(archive, errors, name), PACKAGE_ID, "DotnetTool", version, errors, name)
+        implementation = [n for n in archive.namelist() if n.startswith("tools/") and not n.endswith("DotnetToolSettings.xml")]
+        if implementation:
+            errors.append(f"{name}: the pointer package must not contain the implementation: {implementation[:5]}")
+        settings = tool_settings(archive, "tools/any/any/DotnetToolSettings.xml", errors, name)
+        if settings is None:
+            return
+        commands = [c.get("Name") for c in settings.iter() if local(c.tag) == "Command"]
+        if commands != [COMMAND]:
+            errors.append(f"{name}: commands {commands}, expected [{COMMAND!r}]")
+        rids = {p.get("RuntimeIdentifier"): p.get("Id") for p in settings.iter() if local(p.tag) == "RuntimeIdentifierPackage"}
+        expected = {rid: f"{PACKAGE_ID}.{rid}" for rid in NATIVE}
+        if rids != expected:
+            errors.append(f"{name}: RID packages {rids}, expected {expected}")
+
+
+def check_rid(path, rid, version, errors):
+    name = path.name
+    prefix = f"tools/{FRAMEWORK}/{rid}/"
+    with zipfile.ZipFile(path) as archive:
+        names = archive.namelist()
+        check_common(archive, nuspec(archive, errors, name), f"{PACKAGE_ID}.{rid}", "DotnetToolRidPackage", version, errors, name)
+        tools = [n for n in names if n.startswith("tools/")]
+        outside = [n for n in tools if not n.startswith(prefix)]
+        if outside:
+            errors.append(f"{name}: files outside {prefix}: {outside[:5]}")
+        settings = tool_settings(archive, prefix + "DotnetToolSettings.xml", errors, name)
+        if settings is not None:
+            commands = [(c.get("Name"), c.get("EntryPoint"), c.get("Runner")) for c in settings.iter() if local(c.tag) == "Command"]
+            if commands != [(COMMAND, "contextindex.dll", "dotnet")]:
+                errors.append(f"{name}: commands {commands}, expected [('contextindex', 'contextindex.dll', 'dotnet')]")
+        for required in ("contextindex.dll", "contextindex.deps.json", "contextindex.runtimeconfig.json"):
+            if prefix + required not in names:
+                errors.append(f"{name}: {prefix}{required} missing")
+        for apphost in ("contextindex", "contextindex.exe"):
+            if prefix + apphost in names:
+                errors.append(f"{name}: contains the apphost {apphost} (the tool runs with `dotnet contextindex.dll`)")
+        if prefix + "contextindex.runtimeconfig.json" in names:
+            options = json.loads(archive.read(prefix + "contextindex.runtimeconfig.json").decode("utf-8-sig"))["runtimeOptions"]
+            if options.get("tfm") != FRAMEWORK:
+                errors.append(f"{name}: runtimeconfig tfm {options.get('tfm')!r}, expected {FRAMEWORK!r}")
+            frameworks = {f.get("name") for f in options.get("frameworks", [options.get("framework", {})])}
+            if "Microsoft.AspNetCore.App" not in frameworks:
+                errors.append(f"{name}: runtimeconfig does not reference Microsoft.AspNetCore.App ({sorted(frameworks)})")
+        natives = sorted(n[len(prefix):] for n in tools if n.startswith(prefix) and NATIVE_SUFFIX.search(n) and "/" not in n[len(prefix):]
+                         and not (n.endswith(".dll") and is_managed(archive, n)))
+        for required in NATIVE[rid]:
+            if required not in natives:
+                errors.append(f"{name}: native library {required} missing (found {natives})")
+        foreign = [n for n in tools if "/runtimes/" in n]
+        if foreign:
+            errors.append(f"{name}: contains native libraries of other platforms: {foreign[:5]}")
+        return natives
+
+
+def is_managed(archive, entry):
+    """A .NET assembly has a CLI header; native Windows DLLs do not (PE optional header data directory 14)."""
+    data = archive.read(entry)
+    try:
+        pe = int.from_bytes(data[0x3C:0x40], "little")
+        if data[pe:pe + 4] != b"PE\0\0":
+            return False
+        optional = pe + 24
+        magic = int.from_bytes(data[optional:optional + 2], "little")
+        directories = optional + (96 if magic == 0x10B else 112)
+        return int.from_bytes(data[directories + 14 * 8:directories + 14 * 8 + 4], "little") != 0
+    except (IndexError, ValueError):
+        return False
+
+
+def main(argv):
+    if len(argv) != 3:
+        print(__doc__.rsplit("Usage: ", 1)[-1], file=sys.stderr)
+        return 2
+    directory, version = pathlib.Path(argv[1]), argv[2]
+    errors = []
+    expected = {f"{PACKAGE_ID}.{version}.nupkg": None, **{f"{PACKAGE_ID}.{rid}.{version}.nupkg": rid for rid in NATIVE}}
+    present = {p.name for p in directory.glob(f"{PACKAGE_ID}.*.nupkg")}
+    missing = sorted(set(expected) - present)
+    unexpected = sorted(present - set(expected))
+    if missing:
+        errors.append(f"missing packages: {missing}")
+    if unexpected:
+        errors.append(f"unexpected packages: {unexpected}")
+    for file_name, rid in expected.items():
+        path = directory / file_name
+        if not path.is_file():
+            continue
+        if path.stat().st_size > MAX_PACKAGE_BYTES:
+            errors.append(f"{file_name}: {path.stat().st_size} bytes, above the nuget.org limit of {MAX_PACKAGE_BYTES}")
+        if rid is None:
+            check_pointer(path, version, errors)
+            print(f"{file_name}: pointer package, {path.stat().st_size} bytes")
+        else:
+            natives = check_rid(path, rid, version, errors)
+            print(f"{file_name}: {rid}, {path.stat().st_size} bytes, native {natives}")
+    for error in errors:
+        print(f"error: {error}", file=sys.stderr)
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

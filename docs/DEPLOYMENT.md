@@ -27,6 +27,37 @@ it. The data directory stays where it is (`ContextIndex__DataDirectory` or the p
 folders; see [UPGRADING.md](UPGRADING.md) for the schema upgrade and rollback rules. *Administration → Updates* shows new releases
 (opt-in) and can download and verify the archive for this platform; installing it remains a manual step.
 
+### CLI as a .NET tool
+
+Where the .NET 11 SDK is installed (developer machines), the CLI and stdio MCP server can also be installed as a .NET tool, command
+`contextindex`. It is the same program as `cli/` of the release archives, but framework-dependent: it runs on the .NET 11 and ASP.NET
+Core 11 runtimes of the SDK, and `dotnet tool update` replaces it.
+
+Each release carries five packages: `ContextIndex.Cli.<version>.nupkg` (the package you name when installing) and one package per
+platform, `ContextIndex.Cli.<rid>.<version>.nupkg` for `win-x64`, `linux-x64`, `linux-arm64` and `osx-arm64`, with only that platform's
+native libraries (ONNX Runtime, SQLite). `dotnet tool install` picks the right one, so download all five (or at least the first and
+the one of your platform) into one folder, verify them (`sha256sum -c SHA256SUMS --ignore-missing`, optionally `gh attestation
+verify`), then:
+
+```bash
+# install (prereleases need the exact --version)
+dotnet tool install -g ContextIndex.Cli --version 0.9.0-beta.1 --source ~/Downloads/contextindex-0.9.0-beta.1
+# update to a newer release (its packages in their own folder)
+dotnet tool update -g ContextIndex.Cli --version 0.9.0-beta.2 --source ~/Downloads/contextindex-0.9.0-beta.2
+contextindex --version
+contextindex mcp            # the stdio MCP server for coding agents (Integrations & MCP has copy-ready client presets)
+dotnet tool uninstall -g ContextIndex.Cli
+```
+
+`--source <folder>` uses only the downloaded packages (offline, and nothing with the same name from another feed can be picked up);
+`--add-source <folder>` works as well but also queries the configured feeds such as nuget.org. The packages are not published on
+nuget.org (see [RELEASING.md](RELEASING.md#artifacts-and-verification)). `--tool-path <dir>` instead of `-g` installs into a folder of
+your choice. The tool uses the same data directory as the web host and the archive CLI (`--data`, `ContextIndex__DataDirectory` or the
+platform default); keep the tool and the web host on the same version: ordinary CLI commands and the stdio MCP server never upgrade
+an existing database schema and refuse a newer one ([UPGRADING.md](UPGRADING.md)).
+
+Other platforms (for example `win-arm64` or Alpine/musl) have no tool package; use the archives or build from source.
+
 ## Docker with published images
 
 `compose.release.yaml` (SQLite) and `compose.release.postgres.yaml` (PostgreSQL + pgvector overlay) run a **published** image with an
