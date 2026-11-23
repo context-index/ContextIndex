@@ -1914,7 +1914,7 @@
   <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Prácticamente la calidad de EmbeddingGemma (Recall@10 semántico 100 %, MRR@10 0,787) con la licencia permisiva Apache-2.0; unas 7 veces más lento que el predeterminado.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Solo para aceleración por GPU (DirectML): en la CPU, el predeterminado int8 es más rápido. No forma parte de la comparación de calidad.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>El modelo predeterminado en media precisión para inferencia en GPU (DirectML en Windows); sus vectores forman un espacio propio. Unos 252 MB.</value></data>
-  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Modelo de recuperación multilingüe (unos 100 idiomas, entre ellos alemán, inglés, francés e italiano). Cuantizado para inferencia en CPU; unos 118 MB.</value></data>
+  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Modelo de recuperación multilingüe (unos 100 idiomas, entre ellos alemán, inglés, francés e italiano). Cuantizado para inferencia en CPU; unos 135 MB.</value></data>
   <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Modelo de embeddings multilingüe de Google (más de 100 idiomas) con prompts de tarea; pesos de 4 bits. Unos 217 MB.</value></data>
   <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Modelo de embeddings Qwen3 de Alibaba (más de 100 lenguajes naturales y de programación) en precisión completa (fp32). Unos 2,4 GB.</value></data>
   <data name="ModelDescription_bge_m3" xml:space="preserve"><value>Modelo de recuperación multilingüe de BAAI (más de 100 idiomas, entradas de hasta 8.192 tokens). Solo se publica en precisión completa: una descarga de 2,3 GB.</value></data>
@@ -2611,7 +2611,7 @@
   <data name="AiUnload" xml:space="preserve"><value>Descargar de memoria</value></data>
   <data name="AiUnloaded" xml:space="preserve"><value>Se ha descargado el modelo de la memoria.</value></data>
   <data name="AiCatalog" xml:space="preserve"><value>Modelos seleccionados</value></data>
-  <data name="AiCatalogHint" xml:space="preserve"><value>Archivos GGUF fijados a una revisión exacta del repositorio y a un SHA-256; las estimaciones de memoria usan la ventana de contexto configurada de {0} tokens. Todos se ejecutan en la CPU.</value></data>
+  <data name="AiCatalogHint" xml:space="preserve"><value>Archivos GGUF fijados a una revisión exacta del repositorio y a un SHA-256; las estimaciones de memoria usan la ventana de contexto configurada de {0} tokens. Cada uno se ejecuta en una GPU cuando la aceleración por GPU encuentra una utilizable (Vulkan); si no, en la CPU.</value></data>
   <data name="AiMirrorConfigured" xml:space="preserve"><value>Hay configurada una réplica de descarga: los modelos del catálogo se descargan de ella y se verifican con las sumas de comprobación fijadas.</value></data>
   <data name="AiRecommended" xml:space="preserve"><value>Recomendado</value></data>
   <data name="AiInstalled" xml:space="preserve"><value>Instalado</value></data>
@@ -2687,7 +2687,6 @@
   <data name="AiThreads" xml:space="preserve"><value>Hilos de CPU</value></data>
   <data name="AiThreadsHint" xml:space="preserve"><value>0 = automático (aproximadamente la mitad de los {0} procesadores lógicos).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>Capas en GPU</value></data>
-  <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = solo CPU. Los valores mayores descargan capas en la GPU cuando el entorno de ejecución nativo tiene un backend de GPU (Metal en Apple Silicon).</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Generaciones simultáneas</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Preguntas en espera (cola)</value></data>
   <data name="AiTimeout" xml:space="preserve"><value>Tiempo de espera de la generación</value></data>

@@ -1914,7 +1914,7 @@
   <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Praticamente a qualidade do EmbeddingGemma (Recall@10 semântico 100 %, MRR@10 0,787) sob a licença permissiva Apache-2.0; cerca de 7× mais lento do que o predefinido.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Apenas para aceleração por GPU (DirectML): na CPU, o predefinido int8 é mais rápido. Não faz parte da comparação de qualidade.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>O modelo predefinido em meia precisão para inferência em GPU (DirectML no Windows); os seus vetores formam um espaço próprio. Cerca de 252 MB.</value></data>
-  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Modelo de recuperação multilingue (cerca de 100 idiomas, incl. alemão, inglês, francês, italiano). Quantizado para inferência em CPU; cerca de 118 MB.</value></data>
+  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Modelo de recuperação multilingue (cerca de 100 idiomas, incl. alemão, inglês, francês, italiano). Quantizado para inferência em CPU; cerca de 135 MB.</value></data>
   <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Modelo de embedding multilingue da Google (mais de 100 idiomas) com prompts de tarefa; pesos de 4 bits. Cerca de 217 MB.</value></data>
   <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Modelo de embedding Qwen3 da Alibaba (mais de 100 linguagens naturais e de programação) em precisão total (fp32). Cerca de 2,4 GB.</value></data>
   <data name="ModelDescription_bge_m3" xml:space="preserve"><value>Modelo de recuperação multilingue da BAAI (mais de 100 idiomas, entradas até 8192 tokens). Publicado apenas em precisão total: uma transferência de 2,3 GB.</value></data>
@@ -2611,7 +2611,7 @@
   <data name="AiUnload" xml:space="preserve"><value>Descarregar da memória</value></data>
   <data name="AiUnloaded" xml:space="preserve"><value>O modelo foi descarregado da memória.</value></data>
   <data name="AiCatalog" xml:space="preserve"><value>Modelos selecionados</value></data>
-  <data name="AiCatalogHint" xml:space="preserve"><value>Ficheiros GGUF fixados numa revisão exata do repositório e num SHA-256; as estimativas de memória utilizam a janela de contexto configurada de {0} tokens. Todos são executados na CPU.</value></data>
+  <data name="AiCatalogHint" xml:space="preserve"><value>Ficheiros GGUF fixados numa revisão exata do repositório e num SHA-256; as estimativas de memória utilizam a janela de contexto configurada de {0} tokens. Cada um é executado numa GPU quando a aceleração por GPU encontra uma utilizável (Vulkan); caso contrário, na CPU.</value></data>
   <data name="AiMirrorConfigured" xml:space="preserve"><value>Está configurado um espelho de transferência: os modelos do catálogo são transferidos a partir dele e verificados em relação às somas de verificação fixadas.</value></data>
   <data name="AiRecommended" xml:space="preserve"><value>Recomendado</value></data>
   <data name="AiInstalled" xml:space="preserve"><value>Instalado</value></data>
@@ -2687,7 +2687,6 @@
   <data name="AiThreads" xml:space="preserve"><value>Threads de CPU</value></data>
   <data name="AiThreadsHint" xml:space="preserve"><value>0 = automático (cerca de metade dos {0} processadores lógicos).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>Camadas na GPU</value></data>
-  <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = apenas CPU. Valores maiores transferem camadas para a GPU quando o runtime nativo tem um backend de GPU (Metal em Apple Silicon).</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Gerações simultâneas</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Perguntas em espera (fila)</value></data>
   <data name="AiTimeout" xml:space="preserve"><value>Tempo limite de geração</value></data>

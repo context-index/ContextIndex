@@ -1914,7 +1914,7 @@
   <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>Πρακτικά την ποιότητα του EmbeddingGemma (σημασιολογικό Recall@10 100 %, MRR@10 0,787) με την ελαστική άδεια Apache-2.0· περίπου 7× πιο αργό από την προεπιλογή.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>Μόνο για επιτάχυνση GPU (DirectML): στην CPU η προεπιλογή int8 είναι ταχύτερη. Δεν περιλαμβάνεται στη σύγκριση ποιότητας.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>Το προεπιλεγμένο μοντέλο σε μισή ακρίβεια για εξαγωγή συμπερασμάτων σε GPU (DirectML στα Windows)· τα διανύσματά του σχηματίζουν δικό τους χώρο. Περίπου 252 MB.</value></data>
-  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Πολύγλωσσο μοντέλο ανάκτησης (περίπου 100 γλώσσες, μεταξύ των οποίων γερμανικά, αγγλικά, γαλλικά, ιταλικά). Κβαντισμένο για εξαγωγή συμπερασμάτων σε CPU· περίπου 118 MB.</value></data>
+  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>Πολύγλωσσο μοντέλο ανάκτησης (περίπου 100 γλώσσες, μεταξύ των οποίων γερμανικά, αγγλικά, γαλλικά, ιταλικά). Κβαντισμένο για εξαγωγή συμπερασμάτων σε CPU· περίπου 135 MB.</value></data>
   <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>Το πολύγλωσσο μοντέλο ενσωματώσεων της Google (πάνω από 100 γλώσσες) με προτροπές εργασιών· βάρη 4 bit. Περίπου 217 MB.</value></data>
   <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>Το μοντέλο ενσωματώσεων Qwen3 της Alibaba (πάνω από 100 φυσικές γλώσσες και γλώσσες προγραμματισμού) σε πλήρη ακρίβεια (fp32). Περίπου 2,4 GB.</value></data>
   <data name="ModelDescription_bge_m3" xml:space="preserve"><value>Το πολύγλωσσο μοντέλο ανάκτησης της BAAI (πάνω από 100 γλώσσες, είσοδοι έως 8.192 tokens). Δημοσιεύεται μόνο σε πλήρη ακρίβεια: λήψη 2,3 GB.</value></data>
@@ -2611,7 +2611,7 @@
   <data name="AiUnload" xml:space="preserve"><value>Αποφόρτωση</value></data>
   <data name="AiUnloaded" xml:space="preserve"><value>Το μοντέλο αποφορτώθηκε.</value></data>
   <data name="AiCatalog" xml:space="preserve"><value>Επιμελημένα μοντέλα</value></data>
-  <data name="AiCatalogHint" xml:space="preserve"><value>Αρχεία GGUF καρφιτσωμένα σε ακριβή αναθεώρηση αποθετηρίου και SHA-256· οι εκτιμήσεις μνήμης χρησιμοποιούν το διαμορφωμένο παράθυρο περιβάλλοντος των {0} tokens. Όλα εκτελούνται στην CPU.</value></data>
+  <data name="AiCatalogHint" xml:space="preserve"><value>Αρχεία GGUF καρφιτσωμένα σε ακριβή αναθεώρηση αποθετηρίου και SHA-256· οι εκτιμήσεις μνήμης χρησιμοποιούν το διαμορφωμένο παράθυρο περιβάλλοντος των {0} tokens. Το καθένα εκτελείται σε GPU όταν η επιτάχυνση GPU βρίσκει μια κατάλληλη (Vulkan), διαφορετικά στην CPU.</value></data>
   <data name="AiMirrorConfigured" xml:space="preserve"><value>Έχει διαμορφωθεί κατοπτρισμός λήψεων: τα μοντέλα του καταλόγου λαμβάνονται από αυτόν και επαληθεύονται έναντι των καρφιτσωμένων αθροισμάτων ελέγχου.</value></data>
   <data name="AiRecommended" xml:space="preserve"><value>Συνιστάται</value></data>
   <data name="AiInstalled" xml:space="preserve"><value>Εγκατεστημένο</value></data>
@@ -2687,7 +2687,6 @@
   <data name="AiThreads" xml:space="preserve"><value>Νήματα CPU</value></data>
   <data name="AiThreadsHint" xml:space="preserve"><value>0 = αυτόματα (περίπου το μισό των {0} λογικών επεξεργαστών).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>Επίπεδα GPU</value></data>
-  <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = μόνο CPU. Μεγαλύτερες τιμές μεταφέρουν επίπεδα στη GPU όταν το εγγενές περιβάλλον εκτέλεσης διαθέτει backend GPU (Metal σε Apple Silicon).</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Ταυτόχρονες παραγωγές</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>Ερωτήσεις σε αναμονή (ουρά)</value></data>
   <data name="AiTimeout" xml:space="preserve"><value>Χρονικό όριο παραγωγής</value></data>

@@ -362,7 +362,8 @@ removed models are never offered or accepted.
 
 Local models are GGUF files run by [llama.cpp](https://github.com/ggml-org/llama.cpp) through [LLamaSharp](https://github.com/SciSharp/LLamaSharp)
 0.30 (MIT) with its CPU backend package (MIT; native libraries for win-x64/arm64, linux-x64 (incl. musl)/arm64, osx-x64/arm64; on x64 the best of
-AVX-512/AVX2/AVX/no-AVX is selected at runtime, Apple Silicon includes Metal). Why this runtime:
+AVX-512/AVX2/AVX/no-AVX is selected at runtime; the osx-arm64 files include llama.cpp's Metal library, but ContextIndex offloads to GPUs
+only through Vulkan, so macOS runs local models on the CPU). Why this runtime:
 
 | Criterion | LLamaSharp + llama.cpp |
 |---|---|
@@ -891,7 +892,7 @@ used*, and the audit log has `chat.model-placement-fallback`. A faulty plugin ne
 | Several GPUs, Optimus / switchable laptops, eGPUs | The discrete GPU with the most free memory; one device per model (pin each model to its own GPU); a GPU that disappears falls back to the CPU (next load or next answer), a pinned one to the automatic placement | choose a GPU under *GPU* or per model under *Device*; *Retry GPU* after re-plugging; splits and replicas: [placement plugins](#several-gpus-placement-plugins) |
 | No GPU, no Vulkan driver, Vulkan older than 1.2, software renderers, VMs, remote desktop sessions, Windows Server without GPU driver, service accounts without GPU access | CPU; the reason says why (*No Vulkan driver*, *No GPU that llama.cpp can use*, *could not be initialized*) | install or update the GPU driver, then *Retry GPU* |
 | Linux musl (Alpine), Linux ARM64, Windows ARM64 | CPU: LLamaSharp ships no Vulkan build for them (*no GPU backend*) | - |
-| macOS | CPU (Metal is not part of this build; Apple Silicon's CPU build is fast) | - |
+| macOS | CPU (ContextIndex does not offload to Metal; Apple Silicon's CPU build is fast) | - |
 | Container image (`docker/Dockerfile`) | CPU only: the image has no Vulkan loader or GPU driver and is built with `-p:ContextIndexLlamaVulkan=false` (saves 55 MB) | GPU passthrough into containers (NVIDIA Container Toolkit, `/dev/dri`) would also need `libvulkan1` and the driver's ICD in the image - not supported |
 
 Operators can hide devices from llama.cpp with the standard `GGML_VK_VISIBLE_DEVICES` environment variable (Vulkan loader indices, comma

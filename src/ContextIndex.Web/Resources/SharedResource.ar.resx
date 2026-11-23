@@ -1914,7 +1914,7 @@
   <data name="ModelAdvice_snowflake_arctic_embed_l_v2_0" xml:space="preserve"><value>يقارب عمليًا جودة EmbeddingGemma (Recall@10 الدلالي 100 %، MRR@10 0.787) بموجب ترخيص Apache-2.0 المتساهل؛ أبطأ بنحو 7× من النموذج الافتراضي.</value></data>
   <data name="ModelAdvice_multilingual_e5_small_fp16" xml:space="preserve"><value>لتسريع GPU فقط (DirectML): على CPU يكون النموذج الافتراضي int8 أسرع. غير مشمول في مقارنة الجودة.</value></data>
   <data name="ModelDescription_multilingual_e5_small_fp16" xml:space="preserve"><value>النموذج الافتراضي بنصف الدقة للاستدلال على GPU (DirectML على Windows)؛ تشكّل متجهاته فضاءً مستقلًا. نحو 252 MB.</value></data>
-  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>نموذج استرجاع متعدد اللغات (نحو 100 لغة منها الألمانية والإنجليزية والفرنسية والإيطالية). مُكمَّم للاستدلال على CPU؛ نحو 118 MB.</value></data>
+  <data name="ModelDescription_multilingual_e5_small" xml:space="preserve"><value>نموذج استرجاع متعدد اللغات (نحو 100 لغة منها الألمانية والإنجليزية والفرنسية والإيطالية). مُكمَّم للاستدلال على CPU؛ نحو 135 MB.</value></data>
   <data name="ModelDescription_embeddinggemma_300m" xml:space="preserve"><value>نموذج التضمين متعدد اللغات من Google (أكثر من 100 لغة) مع موجّهات المهام؛ أوزان 4 بت. نحو 217 MB.</value></data>
   <data name="ModelDescription_qwen3_embedding_0_6b" xml:space="preserve"><value>نموذج التضمين Qwen3 من Alibaba (أكثر من 100 لغة طبيعية ولغة برمجة) بالدقة الكاملة (fp32). نحو 2.4 GB.</value></data>
   <data name="ModelDescription_bge_m3" xml:space="preserve"><value>نموذج الاسترجاع متعدد اللغات من BAAI (أكثر من 100 لغة، مدخلات حتى 8192 رمزًا). منشور بالدقة الكاملة فقط: تنزيل بحجم 2.3 GB.</value></data>
@@ -2611,7 +2611,7 @@
   <data name="AiUnload" xml:space="preserve"><value>إلغاء التحميل</value></data>
   <data name="AiUnloaded" xml:space="preserve"><value>تم إلغاء تحميل النموذج.</value></data>
   <data name="AiCatalog" xml:space="preserve"><value>النماذج المنتقاة</value></data>
-  <data name="AiCatalogHint" xml:space="preserve"><value>ملفات GGUF مثبَّتة على مراجعة مستودع محددة وعلى SHA-256؛ وتستخدم تقديرات الذاكرة نافذة السياق المُعدّة البالغة {0} رمز. تعمل جميعها على CPU.</value></data>
+  <data name="AiCatalogHint" xml:space="preserve"><value>ملفات GGUF مثبَّتة على مراجعة مستودع محددة وعلى SHA-256؛ وتستخدم تقديرات الذاكرة نافذة السياق المُعدّة البالغة {0} رمز. يعمل كل منها على GPU عندما يجد تسريع GPU جهازًا صالحًا للاستخدام (Vulkan)، وإلا فعلى CPU.</value></data>
   <data name="AiMirrorConfigured" xml:space="preserve"><value>تم إعداد مرآة تنزيل: تُنزَّل نماذج الكتالوج منها ويُتحقق منها مقابل المجاميع الاختبارية المثبَّتة.</value></data>
   <data name="AiRecommended" xml:space="preserve"><value>موصى به</value></data>
   <data name="AiInstalled" xml:space="preserve"><value>مثبَّت</value></data>
@@ -2687,7 +2687,6 @@
   <data name="AiThreads" xml:space="preserve"><value>مؤشرات ترابط CPU</value></data>
   <data name="AiThreadsHint" xml:space="preserve"><value>0 = تلقائي (نحو نصف المعالجات المنطقية البالغ عددها {0}).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>طبقات GPU</value></data>
-  <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = CPU فقط. تنقل القيم الأكبر الطبقات إلى GPU عندما تمتلك بيئة التشغيل الأصلية واجهة GPU خلفية (Metal على Apple Silicon).</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>عمليات التوليد المتزامنة</value></data>
   <data name="AiMaxQueue" xml:space="preserve"><value>الأسئلة المنتظرة (قائمة الانتظار)</value></data>
   <data name="AiTimeout" xml:space="preserve"><value>مهلة التوليد</value></data>

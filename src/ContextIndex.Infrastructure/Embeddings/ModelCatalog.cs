@@ -83,7 +83,7 @@ public static class ModelCatalog
         new CatalogModel(
             Id: DefaultModelId,
             DisplayName: "multilingual-e5-small (int8, 384 dimensions)",
-            Description: "Multilingual retrieval model (about 100 languages incl. German, English, French, Italian). Quantized for CPU inference; about 118 MB.",
+            Description: "Multilingual retrieval model (about 100 languages incl. German, English, French, Italian). Quantized for CPU inference; about 135 MB.",
             Repository: "https://huggingface.co/Xenova/multilingual-e5-small",
             Revision: "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
             Dimensions: 384,
