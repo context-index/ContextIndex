@@ -1,9 +1,11 @@
 using System.Collections;
 using System.Reflection;
+using ContextIndex.Core.Events;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Settings;
+using ContextIndex.Core.Text;
 using ContextIndex.Modules.Indexing;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Projects;
@@ -269,6 +271,92 @@ public sealed class IndexingCoordinatorTests
             await coordinator.StopAsync(CancellationToken.None);
         }
         Assert.Single(await RunsAsync(env, "w"), r => r.Trigger == IndexTrigger.Watch);
+    }
+
+    private const string InotifyLimit = "The configured user limit (128) on the number of inotify instances has been reached, or the per-process limit on " +
+        "the number of open file descriptors has been reached.";
+
+    /// <summary>A watcher whose errors the test raises (a stopped watcher: a removed network share, a lost handle).</summary>
+    private sealed class FailingWatcher(string path) : FileSystemWatcher(path)
+    {
+        public void Fail(Exception error) => OnError(new ErrorEventArgs(error));
+    }
+
+    /// <summary>
+    /// A folder that cannot be watched (here: the Linux inotify limit) was only logged; it is reported (project page, notification) and the
+    /// report is cleared once the folder is watched again, after the next setup of the watchers.
+    /// </summary>
+    [Fact]
+    public async Task A_folder_that_cannot_be_watched_is_reported_until_it_is_watched()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await SettingsAsync(env, s => s.IndexOnStartup = false);
+        var folder = await DocsAsync(env, "nowatch");
+        await CreateAsync(env, "nowatch", folder, IndexingMode.Watch);
+        using var coordinator = Coordinator(env, scheduling: true);
+        coordinator.CreateWatcher = _ => throw new IOException(InotifyLimit);
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            var problem = await WaitForAsync(() => Task.FromResult(coordinator.WatchProblems.SingleOrDefault()), "the watch problem");
+            Assert.Equal(("nowatch", "docs"), (problem.ProjectId, problem.Folder));
+            Assert.Equal(ServiceMessages.Format(ServiceMessages.WatchLimitReached, "docs"), problem.Message);
+            Assert.Equal(problem, Assert.Single(((IIndexingCoordinator)coordinator).WatchProblems));
+            Assert.Equal(0, WatcherCount(coordinator));
+
+            // The limit was raised: the next setup of the watchers (after a settings or project change) watches the folder.
+            coordinator.CreateWatcher = path => new FileSystemWatcher(path);
+            await coordinator.HandleAsync(new SettingsChanged("indexing"), Ct);
+            await WaitForAsync(() => Task.FromResult(coordinator.WatchProblems.Count == 0 && WatcherCount(coordinator) > 0 ? "watched" : null), "the folder to be watched");
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+        Assert.Equal(ServiceMessages.Format(ServiceMessages.WatchSetupFailed, "docs", "Access denied."),
+            IndexingCoordinator.WatchSetupMessage("docs", new UnauthorizedAccessException("Access denied.")));
+    }
+
+    [Fact]
+    public async Task A_watcher_that_stops_with_an_error_is_reported_and_set_up_again()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await SettingsAsync(env, s => s.IndexOnStartup = false);
+        var folder = await DocsAsync(env, "stops");
+        await CreateAsync(env, "stops", folder, IndexingMode.Watch);
+        var created = new System.Collections.Concurrent.ConcurrentQueue<FailingWatcher>();
+        // Holds the second setup until the problem was checked (the scheduler runs every 100 ms).
+        using var checkedProblem = new ManualResetEventSlim(false);
+        using var coordinator = Coordinator(env, scheduling: true);
+        coordinator.CreateWatcher = path =>
+        {
+            if (!created.IsEmpty) checkedProblem.Wait(Generous);
+            var watcher = new FailingWatcher(path);
+            created.Enqueue(watcher);
+            return watcher;
+        };
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            await WaitForAsync(() => Task.FromResult(WatcherCount(coordinator) > 0 ? "ready" : null), "the file watcher");
+            var first = Assert.Single(created);
+
+            // A buffer overflow only loses events (a scan catches up): no problem.
+            first.Fail(new InternalBufferOverflowException("Too many changes at once in directory."));
+            Assert.Empty(coordinator.WatchProblems);
+
+            first.Fail(new IOException("The specified network name is no longer available."));
+            var problem = Assert.Single(coordinator.WatchProblems);
+            Assert.Equal(ServiceMessages.Format(ServiceMessages.WatchStopped, "docs", "The specified network name is no longer available."), problem.Message);
+            checkedProblem.Set();
+            // Set up again at the next scheduler cycle, which clears the problem.
+            await WaitForAsync(() => Task.FromResult(created.Count >= 2 && coordinator.WatchProblems.Count == 0 ? "again" : null), "the watcher to be set up again");
+        }
+        finally
+        {
+            checkedProblem.Set();
+            await coordinator.StopAsync(CancellationToken.None);
+        }
     }
 
     /// <summary>Number of projects with active file-system watchers (private state; test-only reflection).</summary>

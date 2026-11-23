@@ -4777,4 +4777,12 @@
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0}, ContextIndex'in gerektirdiği FTS5 (tam metin arama) özelliğine sahip değil.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>SQLite veritabanı açılamıyor: {0}</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Başlatılıyor</value></data>
+  <data name="WatchProblemTitle" xml:space="preserve"><value>Değişiklikler izlenmiyor.</value></data>
+  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>{0} değişiklikleri izlenemedi</value></data>
+  <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Değişiklik izleme başarısız</value></data>
+  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>{0} değişiklikleri izlenemedi</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} Proje izleme modunda: izleme yeniden çalışana kadar değişiklikleri almak için dizinlemeyi elle başlatın.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>'{0}' klasöründeki değişiklikler izlenemiyor: işletim sisteminin dosya izleme sınırına ulaşıldı (Linux: fs.inotify.max_user_watches ve fs.inotify.max_user_instances değerlerini artırın). İzlenene kadar değişiklikler elle başlatılan çalıştırmalarla dizinlenir.</value></data>
+  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>'{0}' klasöründeki değişiklikler izlenemiyor: {1}</value></data>
+  <data name="Svc_WatchStopped" xml:space="preserve"><value>'{0}' klasöründeki değişikliklerin izlenmesi durdu: {1}</value></data>
 </root>

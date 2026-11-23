@@ -4777,4 +4777,12 @@
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0} fehlt FTS5 (Volltextsuche), das ContextIndex benötigt.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Die SQLite-Datenbank kann nicht geöffnet werden: {0}</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Wird gestartet</value></data>
+  <data name="WatchProblemTitle" xml:space="preserve"><value>Änderungen werden nicht überwacht.</value></data>
+  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Überwachung von {0} auf Änderungen fehlgeschlagen</value></data>
+  <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Überwachung auf Änderungen fehlgeschlagen</value></data>
+  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>Überwachung von {0} auf Änderungen fehlgeschlagen</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} Das Projekt ist im Überwachungsmodus: Starte die Indexierung von Hand, um Änderungen zu übernehmen, bis die Überwachung wieder funktioniert.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>Der Ordner '{0}' kann nicht auf Änderungen überwacht werden: Das Limit des Betriebssystems für Dateiüberwachungen ist erreicht (Linux: fs.inotify.max_user_watches und fs.inotify.max_user_instances erhöhen). Bis er überwacht wird, werden Änderungen durch manuelle Läufe indexiert.</value></data>
+  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>Der Ordner '{0}' kann nicht auf Änderungen überwacht werden: {1}</value></data>
+  <data name="Svc_WatchStopped" xml:space="preserve"><value>Die Überwachung des Ordners '{0}' auf Änderungen wurde beendet: {1}</value></data>
 </root>

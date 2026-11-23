@@ -4777,4 +4777,12 @@
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>يفتقر SQLite {0} إلى FTS5 (البحث في النص الكامل) الذي يتطلبه ContextIndex.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>لا يمكن فتح قاعدة بيانات SQLite: {0}</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>جارٍ البدء</value></data>
+  <data name="WatchProblemTitle" xml:space="preserve"><value>لا تتم مراقبة التغييرات.</value></data>
+  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>فشلت مراقبة التغييرات في {0}</value></data>
+  <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>فشل مراقبة التغييرات</value></data>
+  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>فشلت مراقبة التغييرات في {0}</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} المشروع في وضع المراقبة: ابدأ الفهرسة يدويًا لالتقاط التغييرات إلى أن تعمل المراقبة من جديد.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>لا يمكن مراقبة التغييرات في المجلد '{0}': بلغ نظام التشغيل الحد الأقصى لمراقبة الملفات (Linux: ارفع fs.inotify.max_user_watches وfs.inotify.max_user_instances). إلى أن تعمل المراقبة، تُفهرس التغييرات بالتشغيل اليدوي.</value></data>
+  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>لا يمكن مراقبة التغييرات في المجلد '{0}': {1}</value></data>
+  <data name="Svc_WatchStopped" xml:space="preserve"><value>توقفت مراقبة التغييرات في المجلد '{0}': {1}</value></data>
 </root>

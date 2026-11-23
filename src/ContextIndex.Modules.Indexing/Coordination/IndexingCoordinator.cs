@@ -5,6 +5,7 @@ using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
+using ContextIndex.Core.Text;
 using ContextIndex.Modules.Indexing.FileSelection;
 using ContextIndex.Modules.Indexing.Pipeline;
 using ContextIndex.Modules.Projects;
@@ -36,7 +37,16 @@ public interface IIndexingCoordinator
     Task<bool> CancelAsync(Guid runId, CancellationToken cancellationToken = default);
     bool IsRunning(string projectId);
     IReadOnlyCollection<Guid> RunningRuns { get; }
+
+    /// <summary>Projects in watch mode whose folders are not watched for changes (empty where nothing watches folders).</summary>
+    IReadOnlyCollection<WatchProblem> WatchProblems => [];
 }
+
+/// <summary>
+/// A folder of a project in watch mode that is not watched for changes: watching could not be set up (for example the operating
+/// system's limit of file watches is reached) or stopped with an error. <see cref="Message"/> is a service message.
+/// </summary>
+public sealed record WatchProblem(string ProjectId, string Folder, string Message, DateTimeOffset At);
 
 /// <summary>
 /// Durable indexing queue (runs are persisted), worker(s), interval scheduler and debounced file-system watchers.
@@ -55,12 +65,20 @@ public sealed class IndexingCoordinator(
     private readonly ConcurrentDictionary<string, Guid> runningProjects = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, List<FileSystemWatcher>> watchers = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, Timer> debounce = new(StringComparer.Ordinal);
+    // Per project: a folder that is not watched. Replaced by every setup of the watchers (after a project or settings change, and
+    // after a watcher stopped with an error), so a folder that is watched again no longer has a problem.
+    private readonly ConcurrentDictionary<string, WatchProblem> watchProblems = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim enqueueGate = new(1, 1);
     private volatile bool watchersDirty = true;
 
     public IReadOnlyCollection<Guid> RunningRuns => running.Keys.ToList();
 
     public bool IsRunning(string projectId) => runningProjects.ContainsKey(projectId);
+
+    public IReadOnlyCollection<WatchProblem> WatchProblems => watchProblems.Values.ToList();
+
+    /// <summary>Creates the watcher of a folder (tests replace it to simulate failures).</summary>
+    internal Func<string, FileSystemWatcher> CreateWatcher { get; set; } = path => new FileSystemWatcher(path);
 
     public async Task<IndexRun> EnqueueAsync(string projectId, IndexTrigger trigger, bool fullRebuild, string? requestedBy, CancellationToken cancellationToken = default)
     {
@@ -293,6 +311,7 @@ public sealed class IndexingCoordinator(
         var projects = await scope.ServiceProvider.GetRequiredService<IProjectsDb>().Projects.AsNoTracking()
             .Include(p => p.Folders).Where(p => p.Enabled).ToListAsync(cancellationToken);
         DisposeWatchers();
+        var problems = new Dictionary<string, WatchProblem>(StringComparer.Ordinal);
         foreach (var project in projects.Where(p => EffectiveMode(p, settings) == IndexingMode.Watch))
         {
             var list = new List<FileSystemWatcher>();
@@ -301,13 +320,12 @@ public sealed class IndexingCoordinator(
                 var filter = FileFilter.Create(folder, settings);
                 try
                 {
-                    var watcher = new FileSystemWatcher(folder.Path)
-                    {
-                        IncludeSubdirectories = true,
-                        NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size,
-                        InternalBufferSize = 64 * 1024,
-                    };
+                    var watcher = CreateWatcher(folder.Path);
+                    watcher.IncludeSubdirectories = true;
+                    watcher.NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size;
+                    watcher.InternalBufferSize = 64 * 1024;
                     var projectId = project.Id;
+                    var folderName = folder.Name;
                     var root = folder.Path;
                     void OnChange(string fullPath)
                     {
@@ -322,20 +340,37 @@ public sealed class IndexingCoordinator(
                     watcher.Renamed += (_, e) => { OnChange(e.OldFullPath); OnChange(e.FullPath); };
                     watcher.Error += (_, e) =>
                     {
-                        logger.LogWarning(e.GetException(), "File watcher error for {Project}; scheduling a full scan", projectId);
+                        var error = e.GetException();
+                        logger.LogWarning(error, "File watcher error for {Project}; scheduling a full scan", projectId);
                         ScheduleDebounced(projectId, TimeSpan.FromSeconds(5));
+                        // A buffer overflow only loses events (the scan catches up); any other error stops the watcher: report it and set
+                        // the watchers up again at the next scheduler cycle.
+                        if (error is InternalBufferOverflowException) return;
+                        watchProblems[projectId] = new WatchProblem(projectId, folderName,
+                            ServiceMessages.Format(ServiceMessages.WatchStopped, folderName, error?.Message ?? "unknown error"), DateTimeOffset.UtcNow);
+                        watchersDirty = true;
                     };
                     watcher.EnableRaisingEvents = true;
                     list.Add(watcher);
                 }
-                catch (Exception ex) when (ex is ArgumentException or IOException or PlatformNotSupportedException)
+                catch (Exception ex) when (ex is ArgumentException or IOException or PlatformNotSupportedException or UnauthorizedAccessException)
                 {
                     logger.LogWarning(ex, "Cannot watch folder {Folder} of {Project}", folder.Path, project.Id);
+                    problems[project.Id] = new WatchProblem(project.Id, folder.Name, WatchSetupMessage(folder.Name, ex), DateTimeOffset.UtcNow);
                 }
             }
             if (list.Count > 0) watchers[project.Id] = list;
         }
+        // The problems of this setup replace the earlier ones (a folder that is watched again no longer has a problem).
+        foreach (var stale in watchProblems.Keys.Where(k => !problems.ContainsKey(k))) watchProblems.TryRemove(stale, out _);
+        foreach (var (projectId, problem) in problems) watchProblems[projectId] = problem;
     }
+
+    /// <summary>Why a folder cannot be watched: the operating system's limit of file watches (Linux inotify), or the error.</summary>
+    internal static string WatchSetupMessage(string folder, Exception ex) =>
+        ex.Message.Contains("inotify", StringComparison.OrdinalIgnoreCase)
+            ? ServiceMessages.Format(ServiceMessages.WatchLimitReached, folder)
+            : ServiceMessages.Format(ServiceMessages.WatchSetupFailed, folder, ex.Message);
 
     private void ScheduleDebounced(string projectId, TimeSpan delay)
     {

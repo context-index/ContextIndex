@@ -4790,4 +4790,12 @@
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0} lacks FTS5 (full-text search), which ContextIndex requires.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>The SQLite database cannot be opened: {0}</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Starting</value></data>
+  <data name="WatchProblemTitle" xml:space="preserve"><value>Changes are not watched.</value></data>
+  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Watching {0} for changes failed</value></data>
+  <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Watching for changes failed</value></data>
+  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>Watching {0} for changes failed</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} The project is in watch mode: start indexing manually to pick up changes until watching works again.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>The folder '{0}' cannot be watched for changes: the operating system's limit of file watches is reached (Linux: raise fs.inotify.max_user_watches and fs.inotify.max_user_instances). Until it is watched, changes are indexed by manual runs.</value></data>
+  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>The folder '{0}' cannot be watched for changes: {1}</value></data>
+  <data name="Svc_WatchStopped" xml:space="preserve"><value>Watching the folder '{0}' for changes stopped: {1}</value></data>
 </root>

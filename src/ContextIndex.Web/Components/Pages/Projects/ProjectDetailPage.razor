@@ -64,6 +64,11 @@ else
         </ChildContent>
     </PageHeader>
 
+    @if (Coordinator.WatchProblems.FirstOrDefault(p => p.ProjectId == original.Id) is { } watchProblem)
+    {
+        <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Eye" Title="@L["WatchProblemTitle"]" data-testid="watch-problem">@L.Localize(watchProblem.Message)</Callout>
+    }
+
     @if (running is not null)
     {
         <Section Title="@L["IndexingNow"]">

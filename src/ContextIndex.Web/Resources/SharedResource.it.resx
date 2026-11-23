@@ -4777,4 +4777,12 @@
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0} non dispone di FTS5 (ricerca full-text), richiesto da ContextIndex.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Impossibile aprire il database SQLite: {0}</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Avvio</value></data>
+  <data name="WatchProblemTitle" xml:space="preserve"><value>Le modifiche non vengono monitorate.</value></data>
+  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Monitoraggio delle modifiche di {0} non riuscito</value></data>
+  <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Monitoraggio delle modifiche non riuscito</value></data>
+  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>Monitoraggio delle modifiche di {0} non riuscito</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} Il progetto è in modalità di monitoraggio: avviare l'indicizzazione manualmente per acquisire le modifiche finché il monitoraggio non funziona di nuovo.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>La cartella '{0}' non può essere monitorata: è stato raggiunto il limite di monitoraggi di file del sistema operativo (Linux: aumentare fs.inotify.max_user_watches e fs.inotify.max_user_instances). Finché non viene monitorata, le modifiche vengono indicizzate con esecuzioni manuali.</value></data>
+  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>La cartella '{0}' non può essere monitorata: {1}</value></data>
+  <data name="Svc_WatchStopped" xml:space="preserve"><value>Il monitoraggio delle modifiche della cartella '{0}' si è interrotto: {1}</value></data>
 </root>

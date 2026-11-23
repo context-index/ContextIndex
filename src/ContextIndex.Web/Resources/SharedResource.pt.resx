@@ -4777,4 +4777,12 @@
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>O SQLite {0} não tem FTS5 (pesquisa de texto completo), que o ContextIndex requer.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Não é possível abrir a base de dados SQLite: {0}</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>A iniciar</value></data>
+  <data name="WatchProblemTitle" xml:space="preserve"><value>As alterações não estão a ser monitorizadas.</value></data>
+  <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Falha ao monitorizar as alterações de {0}</value></data>
+  <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Falha na monitorização de alterações</value></data>
+  <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>Falha ao monitorizar as alterações de {0}</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} O projeto está em modo de monitorização: inicie a indexação manualmente para incluir as alterações até a monitorização voltar a funcionar.</value></data>
+  <data name="Svc_WatchLimitReached" xml:space="preserve"><value>A pasta '{0}' não pode ser monitorizada: foi atingido o limite de monitorizações de ficheiros do sistema operativo (Linux: aumente fs.inotify.max_user_watches e fs.inotify.max_user_instances). Até ser monitorizada, as alterações são indexadas com execuções manuais.</value></data>
+  <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>A pasta '{0}' não pode ser monitorizada: {1}</value></data>
+  <data name="Svc_WatchStopped" xml:space="preserve"><value>A monitorização de alterações da pasta '{0}' parou: {1}</value></data>
 </root>

@@ -95,6 +95,11 @@ public static class ServiceMessages
     public const string EmbeddingChangeSelectionConflict = "Either select projects or change all projects, not both.";
     public const string EmbeddingChangeConfirmationRequired = "Changing all projects requires the confirmation phrase '{0}'.";
 
+    // ------------------------------------------------------------------ watching folders for changes (projects in watch mode)
+    public const string WatchLimitReached = "The folder '{0}' cannot be watched for changes: the operating system's limit of file watches is reached (Linux: raise fs.inotify.max_user_watches and fs.inotify.max_user_instances). Until it is watched, changes are indexed by manual runs.";
+    public const string WatchSetupFailed = "The folder '{0}' cannot be watched for changes: {1}";
+    public const string WatchStopped = "Watching the folder '{0}' for changes stopped: {1}";
+
     // ------------------------------------------------------------------ knowledge
     public const string EntityNotFound = "No indexed entity matches '{0}'.";
     public const string EntityAmbiguous = "'{0}' matches {1} entities. Use one of the keys.";

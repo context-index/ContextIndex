@@ -122,6 +122,7 @@ public static class NotificationEventTypes
     public const string IndexingFailed = "indexing.failed";
     public const string IndexingFileErrors = "indexing.file_errors";
     public const string IndexStale = "index.stale";
+    public const string IndexingWatchFailed = "indexing.watch_failed";
 
     // ---------------------------------------------------------------- resources (the monitoring alert thresholds)
     public const string CpuHigh = "resource.cpu";
