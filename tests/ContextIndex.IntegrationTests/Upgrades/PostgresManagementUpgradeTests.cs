@@ -68,10 +68,25 @@ public sealed class PostgresManagementUpgradeTests : IAsyncLifetime
         Assert.Contains(result.Warnings, w => w.Contains("did not back up", StringComparison.Ordinal));
         Assert.Equal(known, await host.AppliedMigrationsAsync());
         Assert.Equal((1L, 1L, 1L, 1L), await host.CountsAsync());
-        // Local accounts from before recovery codes save a set at their next sign-in (migration RecoveryCodes).
+        Assert.False(Directory.Exists(Path.Combine(root, "data", "backups", "management")));
+    }
+
+    [PostgresFact]
+    public async Task Local_accounts_from_before_recovery_codes_save_a_set_at_their_next_sign_in()
+    {
+        // Populated at the migration before RecoveryCodes (not simply the previous one: later migrations follow it).
+        await using (var setup = Host())
+        {
+            var known = setup.KnownMigrations();
+            var index = known.ToList().FindIndex(m => m.EndsWith("_RecoveryCodes", StringComparison.Ordinal));
+            Assert.True(index > 0);
+            await setup.MigrateToAsync(known[index - 1]);
+            await setup.PopulateAsync();
+        }
+        await using var host = Host();
+        await host.Migrator.EnsureAsync(new MigrationRequest(SchemaOwner.MigrateCommand, BackupConfirmed: true), CancellationToken.None);
         Assert.True(await host.ScalarAsync<bool>("SELECT \"RecoveryCodesRequired\" FROM \"AspNetUsers\" WHERE \"UserName\" = 'alice'"));
         Assert.Equal(0L, await host.ScalarAsync<long>("SELECT COUNT(*) FROM ci_recovery_codes"));
-        Assert.False(Directory.Exists(Path.Combine(root, "data", "backups", "management")));
     }
 
     [PostgresFact]
