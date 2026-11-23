@@ -71,7 +71,7 @@ public sealed class ModelRuntimeUiTests : IAsyncDisposable
         Assert.Equal(2, cards.Count);
         var first = cards.Single(c => c.GetAttribute("data-model") == "local:qwen3-4b");
         Assert.Equal("generating", first.GetAttribute("data-state"));
-        Assert.Contains("Generating · busy: 1 chat(s) · 1 waiting", first.QuerySelector("[data-testid=model-state-chip]")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Generating · busy: 1 chat · 1 waiting", first.QuerySelector("[data-testid=model-state-chip]")!.TextContent, StringComparison.Ordinal);
         Assert.NotNull(first.QuerySelector("[data-testid=runtime-default-badge]"));
         Assert.Equal("1 of 1 running · 1 waiting", first.QuerySelector("[data-testid=runtime-chats]")!.TextContent.Trim());
         Assert.Equal("Test RTX · 37/37 layers", first.QuerySelector("[data-testid=runtime-device]")!.TextContent.Trim());
@@ -134,7 +134,7 @@ public sealed class ModelRuntimeUiTests : IAsyncDisposable
             LastError = "The model 'local:b' could not be loaded: out of memory", Placement = null, UptimeSeconds = null, UnloadAt = null,
         };
         var cut = context.Render<ModelRuntimePanel>(p => p.Add(s => s.Status, Status(unloading, failed)));
-        Assert.Contains("Unloads after 2 running answer(s)", Card(cut, "local:a").QuerySelector("[data-testid=runtime-eject-pending]")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Unloads after 2 running answers", Card(cut, "local:a").QuerySelector("[data-testid=runtime-eject-pending]")!.TextContent, StringComparison.Ordinal);
         Assert.Null(Card(cut, "local:a").QuerySelector("[data-testid=runtime-eject]"));
         Assert.NotNull(Card(cut, "local:a").QuerySelector("[data-testid=runtime-eject-force]"));
         Assert.Contains("could not be loaded: out of memory", Card(cut, "local:b").QuerySelector("[data-testid=runtime-error]")!.TextContent, StringComparison.Ordinal);
@@ -248,8 +248,8 @@ public sealed class ModelRuntimeUiTests : IAsyncDisposable
     [InlineData(null, 0, 0, "not-loaded", "Not loaded")]
     [InlineData(ModelRuntimeStates.Loading, 0, 0, "loading", "Loading")]
     [InlineData(ModelRuntimeStates.Ready, 0, 0, "ready", "Loaded · idle")]
-    [InlineData(ModelRuntimeStates.Generating, 3, 2, "generating", "Generating · busy: 3 chat(s) · 2 waiting")]
-    [InlineData(ModelRuntimeStates.Unloading, 1, 0, "unloading", "Unloading · busy: 1 chat(s)")]
+    [InlineData(ModelRuntimeStates.Generating, 3, 2, "generating", "Generating · busy: 3 chats · 2 waiting")]
+    [InlineData(ModelRuntimeStates.Unloading, 1, 0, "unloading", "Unloading · busy: 1 chat")]
     [InlineData(ModelRuntimeStates.Failed, 0, 0, "failed", "Load failed")]
     [InlineData(ModelRuntimeStates.External, 0, 0, "external", "External endpoint")]
     public void The_state_chip_names_the_state_and_the_load(string? state, int running, int queued, string expectedState, string text)
@@ -268,7 +268,7 @@ public sealed class ModelRuntimeUiTests : IAsyncDisposable
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
         var cut = context.Render<ModelStateChip>(p => p.Add(s => s.State, ModelRuntimeStates.Generating).Add(s => s.Running, 2));
-        Assert.Equal("Antwortet · belegt: 2 Chat(s)", One(cut, "[data-testid=model-state-chip]").TextContent.Trim());
+        Assert.Equal("Antwortet · belegt: 2 Chats", One(cut, "[data-testid=model-state-chip]").TextContent.Trim());
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
         var arabic = context.Render<ModelStateChip>(p => p.Add(s => s.State, ModelRuntimeStates.NotLoaded));
         Assert.Equal("غير محمَّل", One(arabic, "[data-testid=model-state-chip]").TextContent.Trim());
@@ -290,7 +290,7 @@ public sealed class ModelRuntimeUiTests : IAsyncDisposable
         Assert.Contains("Please contact your administrator", card.TextContent, StringComparison.Ordinal);
         var options = All(cut, "[data-testid=chat-model-alternative]");
         Assert.Equal(["local:gemma", "local:qwen"], options.Select(o => o.GetAttribute("data-model")!).ToArray());
-        Assert.Contains("Generating · busy: 2 chat(s)", options[1].TextContent, StringComparison.Ordinal);
+        Assert.Contains("Generating · busy: 2 chats", options[1].TextContent, StringComparison.Ordinal);
         Assert.Equal("Use Gemma 3 4B", options[0].QuerySelector("[data-testid=chat-use-model]")!.TextContent.Trim());
         options[0].QuerySelector("[data-testid=chat-use-model]")!.Click();
         Assert.Equal(["local:gemma"], used);
@@ -325,7 +325,7 @@ public sealed class ModelRuntimeUiTests : IAsyncDisposable
         Assert.Equal(["Defaults", "Defaults"], All(cut, "[data-testid=ai-rt-model-summary]").Select(m => m.TextContent.Trim()));
         Assert.Empty(All(cut, "[data-testid=ai-rt-model-cost]"));
         All(cut, "[data-testid=ai-rt-model-edit]")[0].Click();
-        Assert.Contains("with 1 parallel chat(s), 600.0 MB per chat", One(cut, "[data-testid=ai-rt-model-cost]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("with 1 parallel chat, 600.0 MB per chat", One(cut, "[data-testid=ai-rt-model-cost]").TextContent, StringComparison.Ordinal);
         One(cut, "[data-testid=ai-rt-model-done]").Click();
         Assert.Empty(All(cut, "[data-testid=ai-rt-model-editor]"));
 

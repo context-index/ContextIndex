@@ -13,6 +13,7 @@ using ContextIndex.Infrastructure.Sqlite;
 using ContextIndex.Mcp;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Web.Components;
+using ContextIndex.Web.Localization;
 using ContextIndex.Web.Security;
 using ContextIndex.Web.Security.OAuth;
 using Microsoft.AspNetCore.Authentication;
@@ -203,7 +204,8 @@ public static class ContextIndexWebHost
             .WithContextIndexTelemetry("http");
 
         // ---------------------------------------------------------------- UI, API docs, localization, health, telemetry
-        builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
+        // Plural-aware: counts in the resources select their form by the UI language's plural rules (docs/LOCALIZATION.md).
+        builder.Services.AddUiLocalization();
         // Notifications are rendered in each recipient's UI language from the same resources (docs/NOTIFICATIONS.md).
         builder.Services.Replace(ServiceDescriptor.Singleton<ContextIndex.Modules.Notifications.INotificationTextLocalizer, ContextIndex.Web.Notifications.ResxNotificationTextLocalizer>());
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();

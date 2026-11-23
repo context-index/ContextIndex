@@ -245,7 +245,7 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
         await SelectAsync("Minimum level", "Debug");
         await Page.GetByLabel("Search text").FillAsync("succeeded");
         await Page.GetByTestId("log-filters").GetByRole(AriaRole.Button, new() { Name = "Apply filters" }).ClickAsync();
-        await Expect(Page.GetByTestId("log-total")).ToHaveTextAsync("1 entries");
+        await Expect(Page.GetByTestId("log-total")).ToHaveTextAsync("1 entry");
         await Expect(log).ToContainTextAsync("Run Succeeded");
 
         // Exports carry the filters and are sanitized files.

@@ -126,10 +126,10 @@
   <data name="IntervalRangeHint" xml:space="preserve"><value>1 ile 10.080 dakika (bir hafta) arası.</value></data>
   <data name="IndexingScheduleHint" xml:space="preserve"><value>ContextIndex'in bu projenin dizinini ne zaman yenileyeceği. Yalnızca sunucunun desteklediği modlar sunulur.</value></data>
   <data name="IndexingSchedule" xml:space="preserve"><value>Dizinleme zamanlaması</value></data>
-  <data name="ImpactSubtitle" xml:space="preserve"><value>{0} proje genelinde sınırlı gezinme. Kesin ve olası etki ayrı tutulur.</value></data>
+  <data name="ImpactSubtitle" xml:space="preserve"><value>{0, plural, one {# proje} other {# proje}} genelinde sınırlı gezinme. Kesin ve olası etki ayrı tutulur.</value></data>
   <data name="ImpactQuestionSuffix" xml:space="preserve"><value>, ne bozulur?</value></data>
   <data name="ImpactQuestionPrefix" xml:space="preserve"><value>Şunu değiştirirsem:</value></data>
-  <data name="ImpactProjectIncomplete" xml:space="preserve"><value>'{0}' projesinin son dizininde {1} başarısız dosya vardı; bu nedenle bu projenin sonuçları eksik olabilir.</value></data>
+  <data name="ImpactProjectIncomplete" xml:space="preserve"><value>'{0}' projesinin son dizininde {1, plural, one {# başarısız dosya} other {# başarısız dosya}} vardı; bu nedenle bu projenin sonuçları eksik olabilir.</value></data>
   <data name="ImpactParameters" xml:space="preserve"><value>Etki analizi parametreleri</value></data>
   <data name="ImpactPageSubtitle" xml:space="preserve"><value>Dizinlenmiş, kaynağa dayalı ilişkiler üzerinde sınırlı gezinme. Kesin ve olası etki ayrı tutulur.</value></data>
   <data name="ImpactNotFoundHint" xml:space="preserve"><value>Yazımı kontrol edin veya benzer varlıklar için bilgi gezgininde arama yapın.</value></data>
@@ -179,7 +179,7 @@
   <data name="Day" xml:space="preserve"><value>Gün</value></data>
   <data name="DatabaseSwitchIsMigration" xml:space="preserve"><value>Geçiş bir taşımadır, çalışırken değiştirme değildir</value></data>
   <data name="DatabaseSwitchConfirm" xml:space="preserve"><value>Yönetim veritabanı {0} olarak değiştirilsin mi? Yeniden başlatmadan sonra ContextIndex boş bir yönetim veritabanıyla başlar: kullanıcılar, ayarlar, API anahtarları, projeler ve geçmiş taşınmaz.</value></data>
-  <data name="CyclesCollapsed" xml:space="preserve"><value>{0} döngü daraltıldı</value></data>
+  <data name="CyclesCollapsed" xml:space="preserve"><value>{0, plural, one {# döngü daraltıldı} other {# döngü daraltıldı}}</value></data>
   <data name="CreateOnly" xml:space="preserve"><value>Proje oluştur</value></data>
   <data name="CreateAndIndex" xml:space="preserve"><value>Oluştur ve dizinlemeyi başlat</value></data>
   <data name="CopySettingsSnippet" xml:space="preserve"><value>Ayar parçacığını kopyala</value></data>
@@ -243,16 +243,16 @@
   <data name="StatusCancelled" xml:space="preserve"><value>İptal edildi</value></data>
   <data name="StaleIndexTitle" xml:space="preserve"><value>'{0}' güncel olmayabilir</value></data>
   <data name="StaleIndexText" xml:space="preserve"><value>Kaynaklar son başarılı dizinlemeden sonra değişti. Proje yeniden dizinlenene kadar sonuçlar güncel olmayabilir.</value></data>
-  <data name="SourcesSplit" xml:space="preserve"><value>{0} kod · {1} dokümantasyon · {2} karma</value></data>
+  <data name="SourcesSplit" xml:space="preserve"><value>{0} kod · {1} dokümantasyon · {2, plural, one {# karma} other {# karma}}</value></data>
   <data name="SortBy" xml:space="preserve"><value>Sıralama ölçütü: {0}</value></data>
   <data name="SomethingWentWrong" xml:space="preserve"><value>Bir şeyler ters gitti</value></data>
   <data name="SkipToContent" xml:space="preserve"><value>İçeriğe atla</value></data>
   <data name="Sidebar" xml:space="preserve"><value>Kenar çubuğu</value></data>
   <data name="ShowDiagnostics" xml:space="preserve"><value>Tanılama</value></data>
-  <data name="SectionsCount" xml:space="preserve"><value>{0} dokümantasyon bölümü</value></data>
-  <data name="SearchRequestsPeriod" xml:space="preserve"><value>{1} günde {0} arama</value></data>
+  <data name="SectionsCount" xml:space="preserve"><value>{0, plural, one {# dokümantasyon bölümü} other {# dokümantasyon bölümü}}</value></data>
+  <data name="SearchRequestsPeriod" xml:space="preserve"><value>{1, plural, one {# günde} other {# günde}} {0, plural, one {# arama} other {# arama}}</value></data>
   <data name="SearchLatencyP95" xml:space="preserve"><value>Arama gecikmesi p95</value></data>
-  <data name="RunsInPeriod" xml:space="preserve"><value>{1} günde {0}</value></data>
+  <data name="RunsInPeriod" xml:space="preserve"><value>{1, plural, one {# günde} other {# günde}} {0}</value></data>
   <data name="RunningCount" xml:space="preserve"><value>{0} çalışıyor</value></data>
   <data name="Run" xml:space="preserve"><value>Çalıştır</value></data>
   <data name="RowsPerPage" xml:space="preserve"><value>Sayfa başına satır</value></data>
@@ -264,7 +264,7 @@
   <data name="RemoteMcpEnabled" xml:space="preserve"><value>Uzak MCP uç noktası etkin</value></data>
   <data name="RecentActivity" xml:space="preserve"><value>Son etkinlikler</value></data>
   <data name="RangeOfTotal" xml:space="preserve"><value>{0}–{1} / {2}</value></data>
-  <data name="ProjectCount" xml:space="preserve"><value>{0} proje</value></data>
+  <data name="ProjectCount" xml:space="preserve"><value>{0, plural, one {# proje} other {# proje}}</value></data>
   <data name="Progress" xml:space="preserve"><value>İlerleme</value></data>
   <data name="PrimaryNavigation" xml:space="preserve"><value>Ana gezinme</value></data>
   <data name="PossibleImpactHint" xml:space="preserve"><value>Yoldaki en az bir ilişki yalnızca belgelenmiş veya çıkarımsal. Güvenmeden önce kanıtı kontrol edin.</value></data>
@@ -284,9 +284,9 @@
   <data name="PageNotFoundTitle" xml:space="preserve"><value>Bulunamadı</value></data>
   <data name="PageNotFoundHint" xml:space="preserve"><value>Adres yanlış yazılmış veya öğe kaldırılmış olabilir.</value></data>
   <data name="OverviewSummaryRunning" xml:space="preserve"><value>{0} çalışıyor</value></data>
-  <data name="OverviewSummaryProjects" xml:space="preserve"><value>{0} proje</value></data>
+  <data name="OverviewSummaryProjects" xml:space="preserve"><value>{0, plural, one {# proje} other {# proje}}</value></data>
   <data name="OverviewSummaryLastIndex" xml:space="preserve"><value>son başarılı dizinleme</value></data>
-  <data name="OverviewSummaryAttention" xml:space="preserve"><value>{0} ilgi gerektiriyor</value></data>
+  <data name="OverviewSummaryAttention" xml:space="preserve"><value>{0, plural, one {# ilgi gerektiriyor} other {# ilgi gerektiriyor}}</value></data>
   <data name="OverviewSubtitle" xml:space="preserve"><value>Dizinlenmiş projeler, sistem durumu ve son etkinlikler.</value></data>
   <data name="OverviewLoadFailed" xml:space="preserve"><value>Genel bakış yüklenemedi.</value></data>
   <data name="OpenProjectAction" xml:space="preserve"><value>Projeyi aç</value></data>
@@ -326,7 +326,7 @@
   <data name="Item" xml:space="preserve"><value>Öğe</value></data>
   <data name="InstanceLocal" xml:space="preserve"><value>Yerel örnek</value></data>
   <data name="InstanceCentral" xml:space="preserve"><value>Merkezi · ekip örneği</value></data>
-  <data name="IndexingThroughputHint" xml:space="preserve"><value>Çalışma başına değişen dosyalar · son {0} çalışma · okuyabildiğiniz tüm projeler</value></data>
+  <data name="IndexingThroughputHint" xml:space="preserve"><value>Çalışma başına değişen dosyalar · son {0, plural, one {# çalışma} other {# çalışma}} · okuyabildiğiniz tüm projeler</value></data>
   <data name="IndexingThroughput" xml:space="preserve"><value>Dizinleme işlem hızı</value></data>
   <data name="IndexingProgressOf" xml:space="preserve"><value>Dizinleme ilerlemesi: {0}</value></data>
   <data name="InProgress" xml:space="preserve"><value>Devam ediyor</value></data>
@@ -340,15 +340,15 @@
   <data name="FirstRunTitle" xml:space="preserve"><value>İlk projenizi ekleyin</value></data>
   <data name="FirstRunText" xml:space="preserve"><value>Kod ve dokümantasyon klasörlerini kaydedin. Kaynaklar salt okunur kalır — ContextIndex yalnızca kendi dizinine yazar.</value></data>
   <data name="FirstRunReaderText" xml:space="preserve"><value>Henüz sizinle paylaşılan proje yok. Bir yöneticiden bir projeye erişim vermesini isteyin.</value></data>
-  <data name="FilesSplit" xml:space="preserve"><value>{0} dokümantasyon · {1} kaynak dosya</value></data>
-  <data name="FailedRunsAndFileErrors" xml:space="preserve"><value>{0} başarısız çalışma · {1} dosya hatası</value></data>
+  <data name="FilesSplit" xml:space="preserve"><value>{0} dokümantasyon · {1, plural, one {# kaynak dosya} other {# kaynak dosya}}</value></data>
+  <data name="FailedRunsAndFileErrors" xml:space="preserve"><value>{0, plural, one {# başarısız çalışma} other {# başarısız çalışma}} · {1, plural, one {# dosya hatası} other {# dosya hatası}}</value></data>
   <data name="FailedFilesCount" xml:space="preserve"><value>{0} başarısız</value></data>
   <data name="ExpandNavigation" xml:space="preserve"><value>Gezinmeyi genişlet</value></data>
   <data name="EvidenceEmpty" xml:space="preserve"><value>Nerede bulunduğunu görmek için bir düğüm veya ilişki seçin.</value></data>
   <data name="EmbeddingCoverageLabel" xml:space="preserve"><value>Embedding kapsamı</value></data>
-  <data name="EmbeddingCoverage" xml:space="preserve"><value>{1} parçanın %{0} kadarı</value></data>
+  <data name="EmbeddingCoverage" xml:space="preserve"><value>{1, plural, one {# parçanın} other {# parçanın}} %{0} kadarı</value></data>
   <data name="EmbeddingBacklog" xml:space="preserve"><value>Embedding birikimi</value></data>
-  <data name="DependencyPath" xml:space="preserve"><value>Bağımlılık yolu ({0} ilişki)</value></data>
+  <data name="DependencyPath" xml:space="preserve"><value>Bağımlılık yolu ({0, plural, one {# ilişki} other {# ilişki}})</value></data>
   <data name="DegradedModeTitle" xml:space="preserve"><value>Yalnızca anahtar kelime sonuçları</value></data>
   <data name="DegradedModeText" xml:space="preserve"><value>Anlamsal arama kullanılamıyor; bu nedenle sonuçlar yalnızca anahtar kelime eşleşmesinden gelir. Tam tanımlayıcılar yine eşleşir; farklı ifadeler ve diğer diller eşleşmeyebilir.</value></data>
   <data name="Copied" xml:space="preserve"><value>Kopyalandı</value></data>
@@ -377,11 +377,11 @@
   <data name="AttentionRunFailed" xml:space="preserve"><value>Son dizinleme çalışması başarısız oldu · {0}</value></data>
   <data name="AttentionNeverIndexedHint" xml:space="preserve"><value>Projeyi aranabilir hale getirmek için ilk dizinleme çalışmasını başlatın.</value></data>
   <data name="AttentionNeverIndexed" xml:space="preserve"><value>'{0}' henüz dizinlenmedi</value></data>
-  <data name="AttentionFilesFailed" xml:space="preserve"><value>{0} dosya başarısız · {1}</value></data>
+  <data name="AttentionFilesFailed" xml:space="preserve"><value>{0, plural, one {# dosya başarısız} other {# dosya başarısız}} · {1}</value></data>
   <data name="AttentionBacklogHint" xml:space="preserve"><value>Birikim işlenene kadar anlamsal arama yalnızca embedding'i oluşturulmuş kısmı kapsar.</value></data>
-  <data name="AttentionBacklog" xml:space="preserve"><value>{0} parça embedding bekliyor</value></data>
+  <data name="AttentionBacklog" xml:space="preserve"><value>{0, plural, one {# parça embedding bekliyor} other {# parça embedding bekliyor}}</value></data>
   <data name="AddProject" xml:space="preserve"><value>Proje ekle</value></data>
-  <data name="ActivityRunDetail" xml:space="preserve"><value>{0} dosya değişti · {1} parça için embedding oluşturuldu · {2}</value></data>
+  <data name="ActivityRunDetail" xml:space="preserve"><value>{0, plural, one {# dosya değişti} other {# dosya değişti}} · {1, plural, one {# parça için embedding oluşturuldu} other {# parça için embedding oluşturuldu}} · {2}</value></data>
   <data name="ActivityRun" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="AccessDeniedTitle" xml:space="preserve"><value>Erişim reddedildi</value></data>
   <data name="Dashboard" xml:space="preserve"><value>Pano</value></data>
@@ -479,7 +479,7 @@
   <data name="AddLink" xml:space="preserve"><value>Bağlantı ekle</value></data>
   <data name="AdministratorRequired" xml:space="preserve"><value>Yönetici izni gereklidir.</value></data>
   <data name="AffectedProjects" xml:space="preserve"><value>Etkilenen projeler</value></data>
-  <data name="AffectedTotal" xml:space="preserve"><value>Potansiyel olarak etkilenen {0} varlık</value></data>
+  <data name="AffectedTotal" xml:space="preserve"><value>{0, plural, one {Potansiyel olarak etkilenen # varlık} other {Potansiyel olarak etkilenen # varlık}}</value></data>
   <data name="AllAccessibleProjects" xml:space="preserve"><value>Erişebildiğiniz tüm projeler</value></data>
   <data name="AllKindsWhenEmpty" xml:space="preserve"><value>Boş = tüm türler</value></data>
   <data name="AllProjects" xml:space="preserve"><value>Tüm projeler</value></data>
@@ -488,7 +488,7 @@
   <data name="AllowRemoteEndpoint" xml:space="preserve"><value>Uzak uç noktaya izin ver</value></data>
   <data name="AllowRemoteEndpointWarning" xml:space="preserve"><value>Kaynak metin, embedding için bu uç noktaya gönderilecektir. Bunu yalnızca güvendiğiniz sunucular için etkinleştirin.</value></data>
   <data name="AmbiguousEntity" xml:space="preserve"><value>Bu adla birden fazla varlık eşleşiyor.</value></data>
-  <data name="AmbiguousEntityHint" xml:space="preserve"><value>{0} varlık eşleşiyor. Kastettiğinizi seçin:</value></data>
+  <data name="AmbiguousEntityHint" xml:space="preserve"><value>{0, plural, one {# varlık eşleşiyor} other {# varlık eşleşiyor}}. Kastettiğinizi seçin:</value></data>
   <data name="AnalysisStatus" xml:space="preserve"><value>Analiz durumu</value></data>
   <data name="AnalyzeImpact" xml:space="preserve"><value>Etkiyi analiz et</value></data>
   <data name="Analyzer" xml:space="preserve"><value>Analizci</value></data>
@@ -502,13 +502,13 @@
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>X-Api-Key veya Authorization: Bearer &lt;key&gt; başlığı olarak gönderin. Bir gizli bilgi deposunda veya ortam değişkeninde saklayın.</value></data>
   <data name="ApiKeysSubtitle" xml:space="preserve"><value>HTTP API ve uzak MCP istemcileri için kişisel salt okunur anahtarlar.</value></data>
   <data name="ApplyFilters" xml:space="preserve"><value>Filtreleri uygula</value></data>
-  <data name="ApprovedHashes" xml:space="preserve"><value>{0} onaylı derleme özeti</value></data>
+  <data name="ApprovedHashes" xml:space="preserve"><value>{0, plural, one {# onaylı derleme özeti} other {# onaylı derleme özeti}}</value></data>
   <data name="ApprovedOnly" xml:space="preserve"><value>Yalnızca onaylı bilgi</value></data>
-  <data name="AttemptsCount" xml:space="preserve"><value>{0} deneme</value></data>
+  <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# deneme} other {# deneme}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Denetim olayları</value></data>
   <data name="AuditRetentionDays" xml:space="preserve"><value>Denetim saklama süresi (gün)</value></data>
   <data name="AuditSubtitle" xml:space="preserve"><value>Güvenlikle ilgili olaylar: oturum açmalar, izin değişiklikleri, API anahtarları ve yapılandırma.</value></data>
-  <data name="AuditTotal" xml:space="preserve"><value>{0} olay</value></data>
+  <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# olay} other {# olay}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>otomatik</value></data>
   <data name="Available" xml:space="preserve"><value>Kullanılabilir</value></data>
   <data name="BackToSearch" xml:space="preserve"><value>Aramaya dön</value></data>
@@ -534,7 +534,7 @@
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>Hedef parça boyutu (karakter)</value></data>
   <data name="Chunking" xml:space="preserve"><value>Parçalama</value></data>
   <data name="ChunkingHint" xml:space="preserve"><value>Parça boyutlarını değiştirmek, bir sonraki tam yeniden oluşturmada belgeleri yeniden parçalar ve embedding'lerini yeniden oluşturur.</value></data>
-  <data name="ChunksCount" xml:space="preserve"><value>{0} parça</value></data>
+  <data name="ChunksCount" xml:space="preserve"><value>{0, plural, one {# parça} other {# parça}}</value></data>
   <data name="CircuitOpen" xml:space="preserve"><value>Duraklatıldı (tekrarlanan hatalar)</value></data>
   <data name="ClaudeCodeCommand" xml:space="preserve"><value>Claude Code (komut satırı)</value></data>
   <data name="CodeExtensions" xml:space="preserve"><value>Kod dosyası uzantıları</value></data>
@@ -598,7 +598,7 @@
   <data name="DiagnosticsRetentionDays" xml:space="preserve"><value>Tanılama saklama süresi (gün)</value></data>
   <data name="DiagnosticsSubtitle" xml:space="preserve"><value>Sürüm, ortam, depolama ve son hatalar.</value></data>
   <data name="DiagnosticsTitle" xml:space="preserve"><value>Dizinleme tanılaması</value></data>
-  <data name="DiagnosticsTotal" xml:space="preserve"><value>{0} kayıt</value></data>
+  <data name="DiagnosticsTotal" xml:space="preserve"><value>{0, plural, one {# kayıt} other {# kayıt}}</value></data>
   <data name="Diagram" xml:space="preserve"><value>Diyagram</value></data>
   <data name="DiagramHint" xml:space="preserve"><value>Varlığı açmak için bir düğüme tıklayın. Kesikli çizgiler çıkarımsal veya çözümlenmemiş ilişkilerdir.</value></data>
   <data name="DiagramNodeLimit" xml:space="preserve"><value>Mermaid kaynağı {0} düğümle sınırlıdır.</value></data>
@@ -611,7 +611,7 @@
   <data name="Disabled" xml:space="preserve"><value>Devre dışı</value></data>
   <data name="DiscardChanges" xml:space="preserve"><value>Değişiklikleri at</value></data>
   <data name="Distance" xml:space="preserve"><value>Uzaklık</value></data>
-  <data name="DocsAndCode" xml:space="preserve"><value>{0} Markdown · {1} kaynak dosya</value></data>
+  <data name="DocsAndCode" xml:space="preserve"><value>{0} Markdown · {1, plural, one {# kaynak dosya} other {# kaynak dosya}}</value></data>
   <data name="Document" xml:space="preserve"><value>Belge</value></data>
   <data name="DocumentContent" xml:space="preserve"><value>Belge içeriği</value></data>
   <data name="DocumentKinds" xml:space="preserve"><value>Belge türleri</value></data>
@@ -631,7 +631,7 @@
   <data name="Downloading" xml:space="preserve"><value>İndiriliyor</value></data>
   <data name="Duration" xml:space="preserve"><value>Süre</value></data>
   <data name="Edges" xml:space="preserve"><value>İlişkiler</value></data>
-  <data name="EdgesCount" xml:space="preserve"><value>{0} ilişki</value></data>
+  <data name="EdgesCount" xml:space="preserve"><value>{0, plural, one {# ilişki} other {# ilişki}}</value></data>
   <data name="EditNamed" xml:space="preserve"><value>Düzenle: {0}</value></data>
   <data name="EditProfile" xml:space="preserve"><value>Embedding profilini düzenle</value></data>
   <data name="EditUser" xml:space="preserve"><value>Kullanıcıyı düzenle</value></data>
@@ -644,8 +644,8 @@
   <data name="EmbeddingProfiles" xml:space="preserve"><value>Embedding profilleri</value></data>
   <data name="EmbeddingProviders" xml:space="preserve"><value>Embedding sağlayıcıları</value></data>
   <data name="EmbeddingsByModel" xml:space="preserve"><value>Modele göre embedding'ler</value></data>
-  <data name="EmbeddingsPendingCount" xml:space="preserve"><value>{0} embedding bekliyor</value></data>
-  <data name="EmbeddingsProgress" xml:space="preserve"><value>{0} / {1} embedding</value></data>
+  <data name="EmbeddingsPendingCount" xml:space="preserve"><value>{0, plural, one {# embedding bekliyor} other {# embedding bekliyor}}</value></data>
+  <data name="EmbeddingsProgress" xml:space="preserve"><value>{0} / {1, plural, one {# embedding} other {# embedding}}</value></data>
   <data name="Endpoint" xml:space="preserve"><value>Uç nokta</value></data>
   <data name="EndpointHint" xml:space="preserve"><value>Uzak uç noktalara izin verilmedikçe yalnızca geri döngü (loopback) adresleri.</value></data>
   <data name="EndpointRequired" xml:space="preserve"><value>Bu sağlayıcı için bir uç nokta URL'si gereklidir.</value></data>
@@ -655,7 +655,7 @@
   <data name="EntityKinds" xml:space="preserve"><value>Varlık türleri</value></data>
   <data name="EntityName" xml:space="preserve"><value>Ad veya anahtar</value></data>
   <data name="EntityNotFound" xml:space="preserve"><value>Bu anahtar veya adla bir varlık bulunamadı.</value></data>
-  <data name="ErrorsCount" xml:space="preserve"><value>{0} hata</value></data>
+  <data name="ErrorsCount" xml:space="preserve"><value>{0, plural, one {# hata} other {# hata}}</value></data>
   <data name="Evidence" xml:space="preserve"><value>Kanıt</value></data>
   <data name="ExactName" xml:space="preserve"><value>Tam ad</value></data>
   <data name="Excerpt" xml:space="preserve"><value>Alıntı</value></data>
@@ -665,7 +665,7 @@
   <data name="ExpandAll" xml:space="preserve"><value>Tümünü genişlet</value></data>
   <data name="Expired" xml:space="preserve"><value>Süresi doldu</value></data>
   <data name="Expires" xml:space="preserve"><value>Bitiş</value></data>
-  <data name="ExpiresInDays" xml:space="preserve"><value>{0} gün içinde sona eriyor</value></data>
+  <data name="ExpiresInDays" xml:space="preserve"><value>{0, plural, one {# gün} other {# gün}} içinde sona eriyor</value></data>
   <data name="Expiry" xml:space="preserve"><value>Geçerlilik süresi</value></data>
   <data name="Explanation" xml:space="preserve"><value>Açıklama</value></data>
   <data name="ExploreSubtitle" xml:space="preserve"><value>Varlıkları bulun, ilişkileri izleyin ve değişikliklerin etkisini analiz edin.</value></data>
@@ -682,19 +682,19 @@
   <data name="FilesChangedShort" xml:space="preserve"><value>Değişen</value></data>
   <data name="FilesDiscovered" xml:space="preserve"><value>Dosyalar</value></data>
   <data name="FilesFailed" xml:space="preserve"><value>Başarısız</value></data>
-  <data name="FilesProgress" xml:space="preserve"><value>{0} / {1} dosya</value></data>
+  <data name="FilesProgress" xml:space="preserve"><value>{0} / {1, plural, one {# dosya} other {# dosya}}</value></data>
   <data name="FilterProjects" xml:space="preserve"><value>Projeleri filtrele</value></data>
   <data name="FindEntities" xml:space="preserve"><value>Varlık bul</value></data>
   <data name="FolderName" xml:space="preserve"><value>Klasör adı</value></data>
   <data name="FolderNameHint" xml:space="preserve"><value>Yollarda kullanılan kısa ad, ör. docs</value></data>
-  <data name="FoldersCount" xml:space="preserve"><value>{0} kaynak klasör</value></data>
+  <data name="FoldersCount" xml:space="preserve"><value>{0, plural, one {# kaynak klasör} other {# kaynak klasör}}</value></data>
   <data name="FoldersHint" xml:space="preserve"><value>Klasörler salt okunur olarak dizinlenir. Bir klasörü kaldırmak, kaydettiğinizde dizinlenmiş verilerini siler.</value></data>
   <data name="ForeignKeys" xml:space="preserve"><value>Yabancı anahtarlar</value></data>
   <data name="From" xml:space="preserve"><value>Kaynak</value></data>
   <data name="FullRebuildConfirm" xml:space="preserve"><value>Bu projenin her dosyası yeniden okunsun, yeniden analiz edilsin ve embedding'leri yeniden oluşturulsun mu? Büyük projelerde bu biraz zaman alabilir.</value></data>
   <data name="General" xml:space="preserve"><value>Genel</value></data>
   <data name="GeneratedAt" xml:space="preserve"><value>Oluşturulma: {0}</value></data>
-  <data name="GitCounts" xml:space="preserve"><value>{0} yerel dal · {1} uzak depo</value></data>
+  <data name="GitCounts" xml:space="preserve"><value>{0, plural, one {# yerel dal} other {# yerel dal}} · {1, plural, one {# uzak depo} other {# uzak depo}}</value></data>
   <data name="GitInfo" xml:space="preserve"><value>Git</value></data>
   <data name="GitInfoNotLoaded" xml:space="preserve"><value>Henüz incelenmedi.</value></data>
   <data name="GitMirrorsDirectory" xml:space="preserve"><value>Git yansıları</value></data>
@@ -713,15 +713,15 @@
   <data name="GitRef" xml:space="preserve"><value>Git ref</value></data>
   <data name="GlobalExcludePatterns" xml:space="preserve"><value>Genel hariç tutma desenleri</value></data>
   <data name="Grant" xml:space="preserve"><value>Ver</value></data>
-  <data name="GraphAmbiguousReferences" xml:space="preserve"><value>{0} belirsiz başvuru tek bir varlığa atanamadı.</value></data>
+  <data name="GraphAmbiguousReferences" xml:space="preserve"><value>{0, plural, one {# belirsiz başvuru} other {# belirsiz başvuru}} tek bir varlığa atanamadı.</value></data>
   <data name="GraphComplete" xml:space="preserve"><value>Seçili sınırlar içinde eksiksiz.</value></data>
   <data name="GraphCompleteWithNotes" xml:space="preserve"><value>Eksiksiz, notlarla</value></data>
   <data name="GraphCyclesDetected" xml:space="preserve"><value>Döngüler algılandı; her döngü bir kez gösterilir.</value></data>
-  <data name="GraphExcludedInferred" xml:space="preserve"><value>{0} çıkarımsal ilişki hariç tutuldu.</value></data>
+  <data name="GraphExcludedInferred" xml:space="preserve"><value>{0, plural, one {# çıkarımsal ilişki} other {# çıkarımsal ilişki}} hariç tutuldu.</value></data>
   <data name="GraphIncomplete" xml:space="preserve"><value>Sonuç eksik olabilir</value></data>
   <data name="GraphLimits" xml:space="preserve"><value>Graf sınırları</value></data>
   <data name="GraphTruncated" xml:space="preserve"><value>Düğüm veya derinlik sınırına ulaşıldı.</value></data>
-  <data name="GraphUnresolvedReferences" xml:space="preserve"><value>{0} başvuru dizinlenmiş varlıklara çözümlenemedi.</value></data>
+  <data name="GraphUnresolvedReferences" xml:space="preserve"><value>{0, plural, one {# başvuru} other {# başvuru}} dizinlenmiş varlıklara çözümlenemedi.</value></data>
   <data name="GraphDefaultDepth" xml:space="preserve"><value>Varsayılan derinlik</value></data>
   <data name="GraphDefaultNodeLimit" xml:space="preserve"><value>Varsayılan düğüm sınırı</value></data>
   <data name="GraphMaxDepth" xml:space="preserve"><value>Maksimum derinlik</value></data>
@@ -750,7 +750,7 @@
   <data name="IncludeUnnumbered" xml:space="preserve"><value>Numarasız başlıkları dahil et</value></data>
   <data name="IncludeUnresolved" xml:space="preserve"><value>Çözümlenmemişleri dahil et</value></data>
   <data name="IncludedCertainty" xml:space="preserve"><value>dahil: {0}</value></data>
-  <data name="IncludedParts" xml:space="preserve"><value>{0} parça içerir</value></data>
+  <data name="IncludedParts" xml:space="preserve"><value>{0, plural, one {# parça} other {# parça}} içerir</value></data>
   <data name="IncomingHint" xml:space="preserve"><value>Buna başvuran varlıklar.</value></data>
   <data name="IncomingRelationships" xml:space="preserve"><value>Gelen</value></data>
   <data name="Index" xml:space="preserve"><value>İndeks</value></data>
@@ -785,7 +785,7 @@
   <data name="KindDocumentation" xml:space="preserve"><value>Dokümantasyon</value></data>
   <data name="KindMixed" xml:space="preserve"><value>Karma</value></data>
   <data name="Language" xml:space="preserve"><value>Dil</value></data>
-  <data name="LastDays" xml:space="preserve"><value>{0} gün</value></data>
+  <data name="LastDays" xml:space="preserve"><value>{0, plural, one {# gün} other {# gün}}</value></data>
   <data name="LastIndex" xml:space="preserve"><value>Son dizinleme</value></data>
   <data name="LastIndexedAt" xml:space="preserve"><value>Dizinlendi: {0}</value></data>
   <data name="LastLogin" xml:space="preserve"><value>Son oturum açma</value></data>
@@ -800,7 +800,7 @@
   <data name="LinkedProjectsHint" xml:space="preserve"><value>Bağlantılar projeler arası aramayı sağlar ve uygulamalar arasındaki başvuruları çözümler (ör. bir arka ucu çağıran bir istemci).</value></data>
   <data name="LinkedWorktree" xml:space="preserve"><value>bağlantılı çalışma ağacı</value></data>
   <data name="LoadEarlierLines" xml:space="preserve"><value>Önceki satırları yükle</value></data>
-  <data name="LoadMoreLines" xml:space="preserve"><value>Daha fazla yükle ({0} satır kaldı)</value></data>
+  <data name="LoadMoreLines" xml:space="preserve"><value>Daha fazla yükle ({0, plural, one {# satır kaldı} other {# satır kaldı}})</value></data>
   <data name="LocalMcpDataDirectory" xml:space="preserve"><value>Yerel sunucu, dizini {0} konumunda okur (salt okunur, tüm projeler).</value></data>
   <data name="LocalMcpHint" xml:space="preserve"><value>ContextIndex'i bu makinede bir stdio MCP sunucusu olarak çalıştırır. Ağ erişimi ve API anahtarı gerekmez.</value></data>
   <data name="LocalMcpTitle" xml:space="preserve"><value>Yerel MCP (stdio)</value></data>
@@ -870,7 +870,7 @@
   <data name="NoSearchesInPeriod" xml:space="preserve"><value>Bu dönemde arama yok.</value></data>
   <data name="NoSections" xml:space="preserve"><value>Numaralı bölüm bulunamadı.</value></data>
   <data name="NoUnsavedChanges" xml:space="preserve"><value>Tüm değişiklikler kaydedildi.</value></data>
-  <data name="NodesCount" xml:space="preserve"><value>{0} varlık</value></data>
+  <data name="NodesCount" xml:space="preserve"><value>{0, plural, one {# varlık} other {# varlık}}</value></data>
   <data name="NotAGitRepository" xml:space="preserve"><value>Git deposu değil (dosya sistemi).</value></data>
   <data name="NotAvailable" xml:space="preserve"><value>Kullanılamıyor</value></data>
   <data name="NotInstalled" xml:space="preserve"><value>Yüklü değil</value></data>
@@ -887,7 +887,7 @@
   <data name="OpenTableView" xml:space="preserve"><value>Tablo görünümü</value></data>
   <data name="OperatingSystem" xml:space="preserve"><value>İşletim sistemi</value></data>
   <data name="Origin" xml:space="preserve"><value>Köken</value></data>
-  <data name="OtherMatchesInDocument" xml:space="preserve"><value>Bu belgede +{0} eşleşme daha</value></data>
+  <data name="OtherMatchesInDocument" xml:space="preserve"><value>Bu belgede +{0, plural, one {# eşleşme daha} other {# eşleşme daha}}</value></data>
   <data name="OutgoingHint" xml:space="preserve"><value>Bu varlığın bağımlı olduğu veya işaret ettiği varlıklar.</value></data>
   <data name="OutgoingRelationships" xml:space="preserve"><value>Giden</value></data>
   <data name="Outline" xml:space="preserve"><value>Ana hat</value></data>
@@ -948,7 +948,7 @@
   <data name="ProjectSaved" xml:space="preserve"><value>Proje kaydedildi.</value></data>
   <data name="ProjectStatus" xml:space="preserve"><value>Proje durumu</value></data>
   <data name="ProjectsList" xml:space="preserve"><value>Projeler: {0}</value></data>
-  <data name="ProjectsSearched" xml:space="preserve"><value>{0} projede arandı</value></data>
+  <data name="ProjectsSearched" xml:space="preserve"><value>{0, plural, one {# projede arandı} other {# projede arandı}}</value></data>
   <data name="ProjectsSubtitle" xml:space="preserve"><value>Salt okunur kaynak klasörleriyle uygulamalar ve bilgi alanları.</value></data>
   <data name="Provider" xml:space="preserve"><value>Sağlayıcı</value></data>
   <data name="PublicBaseUrl" xml:space="preserve"><value>Genel temel URL</value></data>
@@ -996,7 +996,7 @@
   <data name="RestoreDefaults" xml:space="preserve"><value>Varsayılanları geri yükle</value></data>
   <data name="RestoreDefaultsConfirm" xml:space="preserve"><value>Varsayılan değerler forma yüklensin mi? Kaydet'e tıklayana kadar hiçbir şey kaydedilmez.</value></data>
   <data name="Result" xml:space="preserve"><value>Sonuç</value></data>
-  <data name="ResultsSummary" xml:space="preserve"><value>"{1}" için {0} sonuç</value></data>
+  <data name="ResultsSummary" xml:space="preserve"><value>"{1}" için {0, plural, one {# sonuç} other {# sonuç}}</value></data>
   <data name="ReviewedPluginHash" xml:space="preserve"><value>&lt;incelenen eklenti derlemesinin SHA-256 özeti&gt;</value></data>
   <data name="Revision" xml:space="preserve"><value>Revizyon</value></data>
   <data name="RevisionHint" xml:space="preserve"><value>Vektör uzayı kimliğinin parçası</value></data>
@@ -1038,7 +1038,7 @@
   <data name="SearchesPerDay" xml:space="preserve"><value>Günlük aramalar</value></data>
   <data name="SecretStored" xml:space="preserve"><value>Anahtarı sakladım</value></data>
   <data name="Sections" xml:space="preserve"><value>Bölümler</value></data>
-  <data name="SectionsShown" xml:space="preserve"><value>{0} / {1} bölüm</value></data>
+  <data name="SectionsShown" xml:space="preserve"><value>{0} / {1, plural, one {# bölüm} other {# bölüm}}</value></data>
   <data name="SelectRunHint" xml:space="preserve"><value>Yalnızca tanılamasını görmek için yukarıdan bir çalışma seçin.</value></data>
   <data name="SemanticSearchDisabled" xml:space="preserve"><value>Anlamsal arama devre dışı</value></data>
   <data name="SettingsApplyHint" xml:space="preserve"><value>Değişiklikler bir sonraki dizinleme çalışmasına ve yeni aramalara uygulanır.</value></data>
@@ -1081,7 +1081,7 @@
   <data name="Triggers" xml:space="preserve"><value>Tetikleyiciler</value></data>
   <data name="Type" xml:space="preserve"><value>Tür</value></data>
   <data name="Uncommitted" xml:space="preserve"><value>commit edilmemiş</value></data>
-  <data name="UncommittedFiles" xml:space="preserve"><value>Commit edilmemiş {0} dosya</value></data>
+  <data name="UncommittedFiles" xml:space="preserve"><value>Commit edilmemiş {0, plural, one {# dosya} other {# dosya}}</value></data>
   <data name="UnexpectedError" xml:space="preserve"><value>Beklenmeyen bir hata oluştu.</value></data>
   <data name="Unhealthy" xml:space="preserve"><value>Sağlıksız</value></data>
   <data name="UnresolvedCount" xml:space="preserve"><value>{0} çözümlenmemiş</value></data>
@@ -1196,7 +1196,7 @@
   <data name="UnhandledError" xml:space="preserve"><value>İşlenmeyen bir hata oluştu.</value></data>
   <data name="Reload" xml:space="preserve"><value>Yeniden yükle</value></data>
   <data name="Dismiss" xml:space="preserve"><value>Kapat</value></data>
-  <data name="FileErrorsCount" xml:space="preserve"><value>{0} dosya hatası</value></data>
+  <data name="FileErrorsCount" xml:space="preserve"><value>{0, plural, one {# dosya hatası} other {# dosya hatası}}</value></data>
   <data name="PageNotFound" xml:space="preserve"><value>Sayfa bulunamadı.</value></data>
   <data name="BackToDashboard" xml:space="preserve"><value>Panoya dön</value></data>
   <data name="RequestId" xml:space="preserve"><value>İstek kimliği</value></data>
@@ -1209,7 +1209,7 @@
   <data name="PluginEnableHowTo" xml:space="preserve"><value>Eklenti yükleme bir dağıtım kararıdır ve burada açılamaz: appsettings.json dosyasında veya ortamda ContextIndex:Plugins:Enabled değerini true olarak ayarlayın ve ContextIndex'i yeniden başlatın. Ardından eklentiler bu sayfada onaylanabilir.</value></data>
   <data name="PluginEnvironmentVariable" xml:space="preserve"><value>Ortam değişkeni</value></data>
   <data name="PluginsDirectoryLabel" xml:space="preserve"><value>Eklentiler dizini</value></data>
-  <data name="PluginConfigurationApprovals" xml:space="preserve"><value>Yapılandırma tarafından onaylanmış {0} özet</value></data>
+  <data name="PluginConfigurationApprovals" xml:space="preserve"><value>Yapılandırma tarafından onaylanmış {0, plural, one {# özet} other {# özet}}</value></data>
   <data name="PluginPermissionsWarning" xml:space="preserve"><value>Eklentiler ContextIndex içinde onun izinleriyle çalışır: ContextIndex'in okuyabildiği her dosyayı ve gizli bilgiyi okuyabilir, ağa ve veritabanına erişebilirler. Yalnızca kaynak kodunu ve derlemesini incelediğiniz ve güvendiğiniz eklentileri onaylayın.</value></data>
   <data name="PluginApprovalSteps" xml:space="preserve"><value>Eklenti klasörünü eklentiler dizinine kopyalayın, inceleyin ve Onayla'yı seçin. Onay, derlemenin ve her bağımlılık dosyasının SHA-256 özetine bağlıdır. Analizci eklentileri hemen etkinleşir; kaynak bağlayıcıları veya embedding sağlayıcıları içeren eklentiler yeniden başlatmadan sonra etkinleşir. Bir dosya değişirse eklenti, yeniden onaylanana kadar yüklenmez.</value></data>
   <data name="PluginReindexGuidance" xml:space="preserve"><value>Analizciler yalnızca bir klasörün dahil ettiği dosyaları görür: eklentinin dosya uzantılarını (örneğin .proto) klasörlere ekleyin. Mevcut dosyalar bir sonraki dizinleme çalışmasında yeniden analiz edilir (artımlı çalışmalar değişen analizcileri algılar); bu nedenle bir eklentiyi onayladıktan veya onayını iptal ettikten sonra projeleri yeniden dizinleyin.</value></data>
@@ -1235,7 +1235,7 @@
   <data name="PluginApproveAndActivate" xml:space="preserve"><value>Onayla ve etkinleştir</value></data>
   <data name="PluginRevokeConfirm" xml:space="preserve"><value>{0} onayı iptal edilsin mi? Analizci eklentileri hemen, bağlayıcı veya embedding sağlayıcısı içeren eklentiler yeniden başlatmadan sonra devre dışı kalır.</value></data>
   <data name="PluginRescanned" xml:space="preserve"><value>Eklentiler dizini yeniden tarandı.</value></data>
-  <data name="PluginReindexQueued" xml:space="preserve"><value>{0} proje için dizinleme kuyruğa alındı.</value></data>
+  <data name="PluginReindexQueued" xml:space="preserve"><value>{0, plural, one {# proje} other {# proje}} için dizinleme kuyruğa alındı.</value></data>
   <data name="PluginState_blocked-by-configuration" xml:space="preserve"><value>Yapılandırma tarafından engellendi</value></data>
   <data name="PluginState_changed" xml:space="preserve"><value>Onaydan sonra değişti – yeniden onaylayın</value></data>
   <data name="PluginState_approved" xml:space="preserve"><value>Onaylandı</value></data>
@@ -1266,7 +1266,7 @@
   <data name="SourcePolicyDeniedHint" xml:space="preserve"><value>veri dizini, üst klasörleri ve alt klasörleri</value></data>
   <data name="SourcePolicyRemoteHosts" xml:space="preserve"><value>İzin verilen uzak ana bilgisayarlar</value></data>
   <data name="SourcePolicyAnyHost" xml:space="preserve"><value>herhangi bir ana bilgisayar</value></data>
-  <data name="SourcePolicyViolationsTitle" xml:space="preserve"><value>Kayıtlı {0} klasör kaynak politikasını ihlal ediyor ve dizinlenmiyor</value></data>
+  <data name="SourcePolicyViolationsTitle" xml:space="preserve"><value>Kayıtlı {0, plural, one {# klasör} other {# klasör}} kaynak politikasını ihlal ediyor ve dizinlenmiyor</value></data>
   <data name="SourcePolicyViolationsHint" xml:space="preserve"><value>Bu klasörler, geçerli politika uygulanmadan önce (örneğin 1.0 sürümüne yükseltmeden önce) kaydedildi veya yapılandırma değişti. Her dizinleme çalışması bunları atlar ve bir hata bildirir. Aşağıdaki kökleri yapılandırmaya ekleyip sunucuyu yeniden başlatın ya da klasörleri taşıyın veya kaldırın.</value></data>
   <data name="SourcePolicyReason" xml:space="preserve"><value>Neden ve çözüm</value></data>
   <data name="SourcePolicyLastReported" xml:space="preserve"><value>Dizinleme tarafından son bildirilme</value></data>
@@ -1437,16 +1437,16 @@
   <data name="AcknowledgeNamed" xml:space="preserve"><value>Onayla: {0}</value></data>
   <data name="AcknowledgedBy" xml:space="preserve"><value>{0} tarafından onaylandı · {1}</value></data>
   <data name="NotificationAcknowledged" xml:space="preserve"><value>Bildirim onaylandı.</value></data>
-  <data name="NotificationsOpenSummary" xml:space="preserve"><value>{0} açık · {1} kritik · {2} uyarı</value></data>
+  <data name="NotificationsOpenSummary" xml:space="preserve"><value>{0, plural, one {# açık} other {# açık}} · {1, plural, one {# kritik} other {# kritik}} · {2, plural, one {# uyarı} other {# uyarı}}</value></data>
   <data name="NotificationsWithCount" xml:space="preserve"><value>Bildirimler ({0} onaylanmamış)</value></data>
   <data name="NotificationsLoadFailed" xml:space="preserve"><value>Bildirimler yüklenemedi.</value></data>
   <data name="NoNotifications" xml:space="preserve"><value>Bildirim yok</value></data>
   <data name="NoNotificationsHint" xml:space="preserve"><value>Sistem durumu uyarıları (başarısız dizinleme, güncel olmayan dizinler, kaynaklar, API hataları) burada görünür.</value></data>
   <data name="ShowResolved" xml:space="preserve"><value>Çözülenleri göster</value></data>
   <data name="SystemAlert" xml:space="preserve"><value>Sistem</value></data>
-  <data name="OccurrencesCount" xml:space="preserve"><value>{0} kez gerçekleşti</value></data>
+  <data name="OccurrencesCount" xml:space="preserve"><value>{0, plural, one {# kez gerçekleşti} other {# kez gerçekleşti}}</value></data>
   <data name="NotificationTransient" xml:space="preserve"><value>saklanmadı (veritabanına erişilemiyor)</value></data>
-  <data name="NewAlertsAnnouncement" xml:space="preserve"><value>{0} yeni uyarı: {1}</value></data>
+  <data name="NewAlertsAnnouncement" xml:space="preserve"><value>{0, plural, one {# yeni uyarı} other {# yeni uyarı}}: {1}</value></data>
   <data name="NotifyIndexingFailed" xml:space="preserve"><value>Dizinleme başarısız oldu: {0}</value></data>
   <data name="NotifyIndexingFileErrors" xml:space="preserve"><value>Bazı dosyalar dizinlenemedi: {0}</value></data>
   <data name="NotifyIndexStale" xml:space="preserve"><value>Dizin güncel değil: {0}</value></data>
@@ -1469,7 +1469,7 @@
   <data name="HostCpu" xml:space="preserve"><value>Ana bilgisayar CPU</value></data>
   <data name="ProcessCpu" xml:space="preserve"><value>ContextIndex CPU</value></data>
   <data name="ProcessCpuHint" xml:space="preserve"><value>Tüm mantıksal işlemcilerdeki pay</value></data>
-  <data name="CoresSummary" xml:space="preserve"><value>{0} fiziksel · {1} mantıksal çekirdek</value></data>
+  <data name="CoresSummary" xml:space="preserve"><value>{0, plural, one {# fiziksel} other {# fiziksel}} · {1, plural, one {# mantıksal çekirdek} other {# mantıksal çekirdek}}</value></data>
   <data name="HostMemory" xml:space="preserve"><value>Ana bilgisayar belleği</value></data>
   <data name="HostMemoryUsed" xml:space="preserve"><value>Kullanılan ana bilgisayar belleği</value></data>
   <data name="ProcessMemory" xml:space="preserve"><value>ContextIndex belleği</value></data>
@@ -1519,14 +1519,14 @@
   <data name="ContainerLimits" xml:space="preserve"><value>Kapsayıcı sınırları</value></data>
   <data name="CgroupVersion" xml:space="preserve"><value>cgroup sürümü</value></data>
   <data name="CpuLimit" xml:space="preserve"><value>CPU sınırı</value></data>
-  <data name="CoresCount" xml:space="preserve"><value>{0} çekirdek</value></data>
+  <data name="CoresCount" xml:space="preserve"><value>{0, plural, one {# çekirdek} other {# çekirdek}}</value></data>
   <data name="MemoryLimit" xml:space="preserve"><value>Bellek sınırı</value></data>
   <data name="ProcessAndWorkers" xml:space="preserve"><value>İşlem ve çalışanlar</value></data>
   <data name="StartedAt" xml:space="preserve"><value>başlatıldı: {0}</value></data>
   <data name="ProcessId" xml:space="preserve"><value>İşlem kimliği</value></data>
   <data name="Threads" xml:space="preserve"><value>İş parçacıkları</value></data>
   <data name="ThreadPool" xml:space="preserve"><value>İş parçacığı havuzu</value></data>
-  <data name="ThreadPoolSummary" xml:space="preserve"><value>{0} iş parçacığı · kuyrukta {1} iş öğesi</value></data>
+  <data name="ThreadPoolSummary" xml:space="preserve"><value>{0, plural, one {# iş parçacığı} other {# iş parçacığı}} · kuyrukta {1, plural, one {# iş öğesi} other {# iş öğesi}}</value></data>
   <data name="GarbageCollections" xml:space="preserve"><value>Çöp toplamalar</value></data>
   <data name="GcCollections" xml:space="preserve"><value>nesil 0: {0} · nesil 2: {1}</value></data>
   <data name="HighCpuTitle" xml:space="preserve"><value>Yüksek CPU kullanımı</value></data>
@@ -1541,12 +1541,12 @@
   <data name="OperationsLoadFailed" xml:space="preserve"><value>İşlemler panosu yüklenemedi.</value></data>
   <data name="DashboardMeta" xml:space="preserve"><value>Sürüm {0} · mod: {1} · çalışma süresi {2} · güncellendi {3}</value></data>
   <data name="ProjectsHealthHint" xml:space="preserve"><value>{0} dizinlenmiş · {1} güncel değil · {2} başarısız</value></data>
-  <data name="KnowledgeHint" xml:space="preserve"><value>{0} varlık · {1} ilişki</value></data>
+  <data name="KnowledgeHint" xml:space="preserve"><value>{0, plural, one {# varlık} other {# varlık}} · {1, plural, one {# ilişki} other {# ilişki}}</value></data>
   <data name="IndexHealth" xml:space="preserve"><value>Dizin durumu (24 sa)</value></data>
   <data name="FailedRunsShort" xml:space="preserve"><value>{0} başarısız</value></data>
-  <data name="IndexHealthHint" xml:space="preserve"><value>{0} çalışma · {1} dosya hatası · {2} bekleyen embedding</value></data>
+  <data name="IndexHealthHint" xml:space="preserve"><value>{0, plural, one {# çalışma} other {# çalışma}} · {1, plural, one {# dosya hatası} other {# dosya hatası}} · {2, plural, one {# bekleyen embedding} other {# bekleyen embedding}}</value></data>
   <data name="McpActivity" xml:space="preserve"><value>MCP çağrıları (1 sa)</value></data>
-  <data name="McpActivityHint" xml:space="preserve"><value>24 saatte {0} · {1} HTTP istemcisi · {2} stdio oturumu etkin</value></data>
+  <data name="McpActivityHint" xml:space="preserve"><value>24 saatte {0} · {1, plural, one {# HTTP istemcisi} other {# HTTP istemcisi}} · {2, plural, one {# stdio oturumu etkin} other {# stdio oturumu etkin}}</value></data>
   <data name="ApiActivity" xml:space="preserve"><value>API istekleri (1 sa)</value></data>
   <data name="ApiActivityHint" xml:space="preserve"><value>24 saatte {0} · hata oranı {1}</value></data>
   <data name="CpuRam" xml:space="preserve"><value>CPU · RAM</value></data>
@@ -1564,7 +1564,7 @@
   <data name="ModelsSize" xml:space="preserve"><value>Modeller</value></data>
   <data name="DataVolumeFree" xml:space="preserve"><value>Veri biriminde boş</value></data>
   <data name="ContentSize" xml:space="preserve"><value>İçerik boyutu</value></data>
-  <data name="ChunksEmbeddedOf" xml:space="preserve"><value>{1} parçanın {0} tanesi için embedding oluşturuldu</value></data>
+  <data name="ChunksEmbeddedOf" xml:space="preserve"><value>{1, plural, one {# parçanın} other {# parçanın}} {0} tanesi için embedding oluşturuldu</value></data>
   <data name="ResourceStatusDetail" xml:space="preserve"><value>Kaynaklar: {0}</value></data>
   <data name="ResourceStatusOk" xml:space="preserve"><value>eşikler dahilinde</value></data>
   <data name="ResourceStatusWarning" xml:space="preserve"><value>eşik aşıldı</value></data>
@@ -1577,7 +1577,7 @@
   <data name="OpenAlerts" xml:space="preserve"><value>Açık uyarılar</value></data>
   <data name="NoneOpen" xml:space="preserve"><value>Açık uyarı yok</value></data>
   <data name="OpenAlertsCount" xml:space="preserve"><value>{0} açık</value></data>
-  <data name="AlertsBySeverity" xml:space="preserve"><value>{0} kritik · {1} uyarı</value></data>
+  <data name="AlertsBySeverity" xml:space="preserve"><value>{0, plural, one {# kritik} other {# kritik}} · {1, plural, one {# uyarı} other {# uyarı}}</value></data>
   <data name="RunFilters" xml:space="preserve"><value>Çalışma filtreleri</value></data>
   <data name="AllStatuses" xml:space="preserve"><value>Tüm durumlar</value></data>
   <data name="AllTriggers" xml:space="preserve"><value>Tüm tetikleyiciler</value></data>
@@ -1588,7 +1588,7 @@
   <data name="ToDate" xml:space="preserve"><value>Bitiş</value></data>
   <data name="FileContains" xml:space="preserve"><value>Dosya yolu şunu içerir</value></data>
   <data name="FileContainsPlaceholder" xml:space="preserve"><value>ör. orders.sql</value></data>
-  <data name="RunsShownOfTotal" xml:space="preserve"><value>Eşleşen {1} çalışmanın {0} tanesi gösteriliyor (en yeniler önce).</value></data>
+  <data name="RunsShownOfTotal" xml:space="preserve"><value>Eşleşen {1, plural, one {# çalışmanın} other {# çalışmanın}} {0} tanesi gösteriliyor (en yeniler önce).</value></data>
   <data name="RunLog" xml:space="preserve"><value>Günlük</value></data>
   <data name="OpenRunLogOf" xml:space="preserve"><value>Çalışma günlüğünü aç: {0} ({1})</value></data>
   <data name="IndexingRun" xml:space="preserve"><value>Dizinleme çalışması</value></data>
@@ -1602,12 +1602,12 @@
   <data name="RetryFailedFiles" xml:space="preserve"><value>Başarısız dosyaları yeniden dene</value></data>
   <data name="RetryFailedConfirm" xml:space="preserve"><value>Bu proje için artımlı bir çalışma kuyruğa alınsın mı? Okunamayan veya saklanamayan dosyalar (bu çalışmada {0} başarısız) yeniden denenir; analizci hatası olan dosyalar yalnızca değiştiklerinde veya tam yeniden oluşturmada yeniden analiz edilir.</value></data>
   <data name="RetryQueuedTitle" xml:space="preserve"><value>Yeniden deneme kuyruğa alındı</value></data>
-  <data name="RetryQueuedText" xml:space="preserve"><value>Okunamayan veya saklanamayan {0} dosya yeniden deneniyor; {1} dosyada analizci hatası vardı.</value></data>
+  <data name="RetryQueuedText" xml:space="preserve"><value>Okunamayan veya saklanamayan {0, plural, one {# dosya} other {# dosya}} yeniden deneniyor; {1, plural, one {# dosyada} other {# dosyada}} analizci hatası vardı.</value></data>
   <data name="RetryAnalyzerErrorsHint" xml:space="preserve"><value>Analizci hatası olan dosyalar saklandı ve değiştiklerinde veya tam yeniden oluşturmada yeniden analiz edilir.</value></data>
   <data name="OpenQueuedRun" xml:space="preserve"><value>Kuyruğa alınan çalışmayı aç</value></data>
   <data name="RunError" xml:space="preserve"><value>Çalışma hatası</value></data>
   <data name="QueueWait" xml:space="preserve"><value>Kuyrukta bekleme {0}</value></data>
-  <data name="FailedFilesDistinct" xml:space="preserve"><value>Hata içeren {0} farklı dosya</value></data>
+  <data name="FailedFilesDistinct" xml:space="preserve"><value>Hata içeren {0, plural, one {# farklı dosya} other {# farklı dosya}}</value></data>
   <data name="Throughput" xml:space="preserve"><value>İşlem hızı</value></data>
   <data name="FilesPerSecondValue" xml:space="preserve"><value>{0} dosya/s</value></data>
   <data name="EmbeddingsPerSecondValue" xml:space="preserve"><value>{0} embedding/s</value></data>
@@ -1640,7 +1640,7 @@
   <data name="NewestFirst" xml:space="preserve"><value>En yeniler önce</value></data>
   <data name="LogPathsRedacted" xml:space="preserve"><value>Bu projeyi yönetemediğiniz için sunucu yolları gizlendi.</value></data>
   <data name="NoLogEntries" xml:space="preserve"><value>Filtrelerle eşleşen günlük kaydı yok.</value></data>
-  <data name="LogEntriesTotal" xml:space="preserve"><value>{0} kayıt</value></data>
+  <data name="LogEntriesTotal" xml:space="preserve"><value>{0, plural, one {# kayıt} other {# kayıt}}</value></data>
   <data name="LogPages" xml:space="preserve"><value>Günlük sayfaları</value></data>
   <data name="LogLevel_Debug" xml:space="preserve"><value>Hata ayıklama</value></data>
   <data name="LogLevel_Information" xml:space="preserve"><value>Bilgi</value></data>
@@ -1654,9 +1654,9 @@
   <data name="IndexStaleText" xml:space="preserve"><value>Son başarılı dizinleme çalışması: {0}.</value></data>
   <data name="FilesRegisteredHint" xml:space="preserve"><value>Son taramada {0} bulundu · {1} desteklenmiyor · {2} başarısız</value></data>
   <data name="DocsCodeFiles" xml:space="preserve"><value>Dokümantasyon / kod dosyaları</value></data>
-  <data name="OtherFilesCount" xml:space="preserve"><value>{0} diğer dosya</value></data>
-  <data name="ChunksSectionsHint" xml:space="preserve"><value>{0} parça · {1} bölüm</value></data>
-  <data name="RelationsUnresolvedHint" xml:space="preserve"><value>{0} ilişki · {1} çözümlenmemiş</value></data>
+  <data name="OtherFilesCount" xml:space="preserve"><value>{0, plural, one {# diğer dosya} other {# diğer dosya}}</value></data>
+  <data name="ChunksSectionsHint" xml:space="preserve"><value>{0, plural, one {# parça} other {# parça}} · {1, plural, one {# bölüm} other {# bölüm}}</value></data>
+  <data name="RelationsUnresolvedHint" xml:space="preserve"><value>{0, plural, one {# ilişki} other {# ilişki}} · {1, plural, one {# çözümlenmemiş} other {# çözümlenmemiş}}</value></data>
   <data name="LastRunStatusHint" xml:space="preserve"><value>son çalışma: {0} · {1} kuyrukta</value></data>
   <data name="IndexingStatistics" xml:space="preserve"><value>Dizinleme</value></data>
   <data name="DurationsThroughput" xml:space="preserve"><value>Süreler ve işlem hızı</value></data>
@@ -1677,7 +1677,7 @@
   <data name="PendingEmbeddings" xml:space="preserve"><value>Bekleyen embedding'ler</value></data>
   <data name="ContentByKind" xml:space="preserve"><value>Türe göre içerik</value></data>
   <data name="RunHistoryChart" xml:space="preserve"><value>Çalışma süreleri</value></data>
-  <data name="RunHistoryChartHint" xml:space="preserve"><value>Son {0} çalışmanın süresi; kuyrukta bekleme üstte yığılı, tam yeniden oluşturmalar vurgulanmış.</value></data>
+  <data name="RunHistoryChartHint" xml:space="preserve"><value>Son {0, plural, one {# çalışmanın} other {# çalışmanın}} süresi; kuyrukta bekleme üstte yığılı, tam yeniden oluşturmalar vurgulanmış.</value></data>
   <data name="DurationSeconds" xml:space="preserve"><value>Süre (sn)</value></data>
   <data name="QueueWaitSeconds" xml:space="preserve"><value>Kuyrukta bekleme (sn)</value></data>
   <data name="KnowledgeQuality" xml:space="preserve"><value>Bilgi kalitesi</value></data>
@@ -1685,12 +1685,12 @@
   <data name="QualityScore" xml:space="preserve"><value>Kalite puanı</value></data>
   <data name="QualityScoreHint" xml:space="preserve"><value>0–100: çözümlenmiş ilişkiler, belgelenmiş varlıklar, sorunsuz hiyerarşi (kaba gösterge).</value></data>
   <data name="UnresolvedRelations" xml:space="preserve"><value>Çözümlenmemiş ilişkiler</value></data>
-  <data name="AmbiguousOfTotal" xml:space="preserve"><value>{0} belirsiz · toplam {1} ilişki</value></data>
+  <data name="AmbiguousOfTotal" xml:space="preserve"><value>{0, plural, one {# belirsiz} other {# belirsiz}} · toplam {1, plural, one {# ilişki} other {# ilişki}}</value></data>
   <data name="BrokenReferences" xml:space="preserve"><value>Bozuk belge başvuruları</value></data>
-  <data name="HierarchyIssuesHint" xml:space="preserve"><value>{0} eksik üst öğe · {1} belirsiz üst öğe · {2} yinelenen numara</value></data>
+  <data name="HierarchyIssuesHint" xml:space="preserve"><value>{0, plural, one {# eksik üst öğe} other {# eksik üst öğe}} · {1, plural, one {# belirsiz üst öğe} other {# belirsiz üst öğe}} · {2, plural, one {# yinelenen numara} other {# yinelenen numara}}</value></data>
   <data name="DuplicateEntityNames" xml:space="preserve"><value>Yinelenen varlık adları</value></data>
   <data name="UndocumentedEntities" xml:space="preserve"><value>Belgelenmemiş varlıklar</value></data>
-  <data name="OfEntities" xml:space="preserve"><value>{0} varlık içinden</value></data>
+  <data name="OfEntities" xml:space="preserve"><value>{0, plural, one {# varlık} other {# varlık}} içinden</value></data>
   <data name="QualityNote" xml:space="preserve"><value>Belgelenmemiş şu anlama gelir: hiçbir dokümantasyon ilişkisi (açıklar, bahseder, bağlantı verir, başvurur) varlığa çözümlenmiyor. Her varlık, yapısı gereği bir kaynak alıntısı taşır.</value></data>
   <data name="TopUnresolvedTargets" xml:space="preserve"><value>En sık çözümlenmeyen hedefler</value></data>
   <data name="UndocumentedByKind" xml:space="preserve"><value>Türe göre belgelenmemiş</value></data>
@@ -1704,7 +1704,7 @@
   <data name="PayloadSizes" xml:space="preserve"><value>Ortalama yanıt boyutu</value></data>
   <data name="PayloadTotals" xml:space="preserve"><value>toplam istekler {0} · yanıtlar {1}</value></data>
   <data name="RejectedRequests" xml:space="preserve"><value>Reddedilen (429, 401/403)</value></data>
-  <data name="RejectedSplit" xml:space="preserve"><value>{0} hız sınırına takıldı · {1} kimlik doğrulama/yetkilendirme hatası</value></data>
+  <data name="RejectedSplit" xml:space="preserve"><value>{0, plural, one {# hız sınırına takıldı} other {# hız sınırına takıldı}} · {1, plural, one {# kimlik doğrulama/yetkilendirme hatası} other {# kimlik doğrulama/yetkilendirme hatası}}</value></data>
   <data name="TimeoutsCancellations" xml:space="preserve"><value>Zaman aşımları / iptaller</value></data>
   <data name="TimeoutRateValue" xml:space="preserve"><value>Zaman aşımı oranı {0}</value></data>
   <data name="DistinctCallers" xml:space="preserve"><value>Farklı çağıranlar</value></data>
@@ -1762,7 +1762,7 @@
   <data name="ActiveHttpClients" xml:space="preserve"><value>Etkin HTTP istemcileri</value></data>
   <data name="ActiveLastFiveMinutes" xml:space="preserve"><value>son 5 dakikada çağrısı olan</value></data>
   <data name="McpEndpointRequests" xml:space="preserve"><value>MCP uç noktası istekleri</value></data>
-  <data name="EndpointRejections" xml:space="preserve"><value>{0} kimlik doğrulama hatası · {1} hız sınırına takıldı</value></data>
+  <data name="EndpointRejections" xml:space="preserve"><value>{0, plural, one {# kimlik doğrulama hatası} other {# kimlik doğrulama hatası}} · {1, plural, one {# hız sınırına takıldı} other {# hız sınırına takıldı}}</value></data>
   <data name="McpEndpointLatency" xml:space="preserve"><value>MCP uç noktası P95</value></data>
   <data name="ByTransport" xml:space="preserve"><value>Aktarıma göre</value></data>
   <data name="ByAuthenticatedClient" xml:space="preserve"><value>Kimliği doğrulanmış istemciye göre</value></data>
@@ -1795,7 +1795,7 @@
   <data name="HitAt10" xml:space="preserve"><value>Hit@10</value></data>
   <data name="MeanReciprocalRank" xml:space="preserve"><value>Ortalama karşılıklı sıra (MRR)</value></data>
   <data name="AverageLatency" xml:space="preserve"><value>Ortalama gecikme</value></data>
-  <data name="EvaluatedOf" xml:space="preserve"><value>{1} sorgunun {0} tanesi değerlendirildi</value></data>
+  <data name="EvaluatedOf" xml:space="preserve"><value>{1, plural, one {# sorgunun} other {# sorgunun}} {0} tanesi değerlendirildi</value></data>
   <data name="AddReferenceQuery" xml:space="preserve"><value>Referans sorgusu ekle</value></data>
   <data name="ExpectedPath" xml:space="preserve"><value>Beklenen belge yolu</value></data>
   <data name="ReferenceQueryRequired" xml:space="preserve"><value>Sorguyu girin.</value></data>
@@ -1826,7 +1826,7 @@
   <data name="EmbeddingsPerSecond" xml:space="preserve"><value>Embedding/s</value></data>
   <data name="QueryLatency" xml:space="preserve"><value>Sorgu gecikmesi</value></data>
   <data name="AverageP95" xml:space="preserve"><value>ort. {0} · P95 {1}</value></data>
-  <data name="QueriesCount" xml:space="preserve"><value>{0} sorgu</value></data>
+  <data name="QueriesCount" xml:space="preserve"><value>{0, plural, one {# sorgu} other {# sorgu}}</value></data>
   <data name="ModelFiles" xml:space="preserve"><value>Model dosyaları</value></data>
   <data name="UsedByProjects" xml:space="preserve"><value>Projeler: {0}</value></data>
   <data name="NoProjectsUseProfile" xml:space="preserve"><value>Bu profili kullanan proje yok.</value></data>
@@ -1872,7 +1872,7 @@
   <data name="RunRetentionNow" xml:space="preserve"><value>Saklama temizliğini şimdi çalıştır</value></data>
   <data name="RunRetentionConfirm" xml:space="preserve"><value>Saklama sürelerinden daha eski izleme verileri şimdi silinsin mi? Bu işlem geri alınamaz.</value></data>
   <data name="RetentionDone" xml:space="preserve"><value>Saklama uygulandı.</value></data>
-  <data name="RetentionResult" xml:space="preserve"><value>{0} dakikalık dilim, {1} saatlik dilim, {2} bildirim ve {3} dizinleme çalışması kaldırıldı; {4} sorgu metni temizlendi.</value></data>
+  <data name="RetentionResult" xml:space="preserve"><value>{0, plural, one {# dakikalık dilim} other {# dakikalık dilim}}, {1, plural, one {# saatlik dilim} other {# saatlik dilim}}, {2, plural, one {# bildirim} other {# bildirim}} ve {3, plural, one {# dizinleme çalışması} other {# dizinleme çalışması}} kaldırıldı; {4, plural, one {# sorgu metni} other {# sorgu metni}} temizlendi.</value></data>
   <data name="EvaluateAlertsNow" xml:space="preserve"><value>Uyarıları şimdi değerlendir</value></data>
   <data name="AlertsEvaluated" xml:space="preserve"><value>Uyarılar değerlendirildi.</value></data>
   <data name="AlertsDisabledByConfiguration" xml:space="preserve"><value>Uyarılar yapılandırma ile devre dışı bırakılmış.</value></data>
@@ -1880,7 +1880,7 @@
   <data name="DiagnosticsPackageHint" xml:space="preserve"><value>Tanılama paketi (ZIP) sürümleri, sağlayıcıları, sistem durumunu, kaynakları, ayarları ve temizlenmiş son hataları içerir – gizli bilgiler, token'lar, bağlantı dizeleri, belge içerikleri, sorgu metinleri veya sunucu yolları içermez. İndirmeler denetlenir.</value></data>
   <data name="Budgets" xml:space="preserve"><value>Kullanım ve kaynak bütçeleri</value></data>
   <data name="BudgetsHint" xml:space="preserve"><value>Geçerli sınırlar (salt okunur).</value></data>
-  <data name="BudgetsSummary" xml:space="preserve"><value>mod: {0} · {1} dizinleme kısıtlama duraklaması · işlem CPU {2} · çalışma kümesi {3}</value></data>
+  <data name="BudgetsSummary" xml:space="preserve"><value>mod: {0} · {1, plural, one {# dizinleme kısıtlama duraklaması} other {# dizinleme kısıtlama duraklaması}} · işlem CPU {2} · çalışma kümesi {3}</value></data>
   <data name="Budget" xml:space="preserve"><value>Bütçe</value></data>
   <data name="ConfiguredBy" xml:space="preserve"><value>Yapılandıran</value></data>
   <data name="BudgetCategoryIndexing" xml:space="preserve"><value>Dizinleme</value></data>
@@ -1935,19 +1935,19 @@
   <data name="ModelAlternatives" xml:space="preserve"><value>Alternatifler: Ollama, LM Studio, llama.cpp veya vLLM gibi embedding sunucuları (OpenAI uyumlu API) yeni bir profille kullanılabilir – GPU sunucuları veya katalog dışındaki modeller için kullanışlıdır.</value></data>
   <data name="EmbeddingProgress" xml:space="preserve"><value>Embedding ilerlemesi</value></data>
   <data name="EmbeddingProgressNamed" xml:space="preserve"><value>Embedding ilerlemesi: {0}</value></data>
-  <data name="ProfileEmbedded" xml:space="preserve"><value>{0} / {1} parça için embedding oluşturuldu · {2} proje</value></data>
+  <data name="ProfileEmbedded" xml:space="preserve"><value>{0} / {1, plural, one {# parça için embedding oluşturuldu} other {# parça için embedding oluşturuldu}} · {2, plural, one {# proje} other {# proje}}</value></data>
   <data name="ProfilePendingEstimate" xml:space="preserve"><value>{0} bekliyor · ≈ {1}</value></data>
   <data name="ReembedProfile" xml:space="preserve"><value>Embedding'leri şimdi yeniden oluştur</value></data>
   <data name="ReembedProfileNamed" xml:space="preserve"><value>{0} profilinin projeleri için embedding'leri şimdi yeniden oluştur</value></data>
-  <data name="ReembedQueued" xml:space="preserve"><value>{0} dizinleme çalışması kuyruğa alındı.</value></data>
+  <data name="ReembedQueued" xml:space="preserve"><value>{0, plural, one {# dizinleme çalışması} other {# dizinleme çalışması}} kuyruğa alındı.</value></data>
   <data name="UseModelTitle" xml:space="preserve"><value>{0} modelini kullan</value></data>
   <data name="UseModelProfileNote" xml:space="preserve"><value>Modelin ayarlarıyla (görev istemleri, havuzlama, girdi uzunluğu) "{0}" embedding profilini oluşturur veya günceller. Projeler, bu profil varsayılan olduğunda veya proje sayfasında seçildiğinde onu kullanır.</value></data>
   <data name="UseModelDimensions" xml:space="preserve"><value>Vektör boyutu</value></data>
   <data name="UseModelDimensionsHint" xml:space="preserve"><value>Daha küçük vektörler daha az depolama gerektirir ve biraz daha düşük kaliteyle daha hızlı arar; her boyut kendine ait bir vektör uzayıdır.</value></data>
   <data name="UseModelSetDefault" xml:space="preserve"><value>Sistem varsayılanı yap (kendi profili olmayan tüm projeler)</value></data>
   <data name="UseModelNoProjects" xml:space="preserve"><value>Henüz bu profili kullanan proje yok. Varsayılan yapın veya bir proje sayfasında seçin.</value></data>
-  <data name="UseModelAffected" xml:space="preserve"><value>{0} proje bu modeli kullanacak: {1}</value></data>
-  <data name="UseModelReembedEstimate" xml:space="preserve"><value>{0} parçanın yeni vektörlere ihtiyacı var – bu makinede tahmini süre ≈ {1} (ölçülen referans hızlardan kaba bir tahmin).</value></data>
+  <data name="UseModelAffected" xml:space="preserve"><value>{0, plural, one {# proje} other {# proje}} bu modeli kullanacak: {1}</value></data>
+  <data name="UseModelReembedEstimate" xml:space="preserve"><value>{0, plural, one {# parçanın} other {# parçanın}} yeni vektörlere ihtiyacı var – bu makinede tahmini süre ≈ {1} (ölçülen referans hızlardan kaba bir tahmin).</value></data>
   <data name="UseModelUpToDate" xml:space="preserve"><value>Tüm parçalar zaten bu modelin vektörlerine sahip.</value></data>
   <data name="UseModelVectorsKept" xml:space="preserve"><value>Modeli değiştirmek yeni bir vektör uzayı oluşturur; bu nedenle etkilenen projelerin embedding'leri yeniden oluşturulmalıdır. Önceki modelin vektörleri, günlük bakım hiçbir profilin kullanmadığı vektörleri kaldırana kadar tutulur – o zamana kadar geri dönmek yeniden embedding gerektirmez. Yeni vektörler oluşana kadar bu projelerin anlamsal araması yalnızca embedding'i yeniden oluşturulmuş parçaları bulur; anahtar kelime araması çalışmaya devam eder.</value></data>
   <data name="ReembedNow" xml:space="preserve"><value>Embedding'leri şimdi yeniden oluştur (etkilenen projeler için dizinleme çalışmalarını kuyruğa al)</value></data>
@@ -1961,7 +1961,7 @@
   <data name="LicenseAcceptAndDownload" xml:space="preserve"><value>Kabul et ve indir</value></data>
   <data name="AutoIndexAfterModelDownload" xml:space="preserve"><value>Model indirildikten sonra otomatik dizinle</value></data>
   <data name="AutoIndexAfterModelDownloadHint" xml:space="preserve"><value>İndirilen modeli kullanan ve hâlâ vektörü olmayan parçaları bulunan projeler için dizinleme çalışmalarını kuyruğa alır (manuel moddaki projeler hariç).</value></data>
-  <data name="ProjectProfileConsequence" xml:space="preserve"><value>{0} profiline geçmek, bu projenin {1} parçası için yeni vektörler gerektirir (bu makinede ≈ {2}). Eski vektörler, bakım kullanılmayanları kaldırana kadar tutulur; o zamana kadar bu projenin anlamsal araması yalnızca embedding'i yeniden oluşturulmuş parçaları bulur.</value></data>
+  <data name="ProjectProfileConsequence" xml:space="preserve"><value>{0} profiline geçmek, bu projenin {1, plural, one {# parçası} other {# parçası}} için yeni vektörler gerektirir (bu makinede ≈ {2}). Eski vektörler, bakım kullanılmayanları kaldırana kadar tutulur; o zamana kadar bu projenin anlamsal araması yalnızca embedding'i yeniden oluşturulmuş parçaları bulur.</value></data>
   <data name="ProjectProfileNoReembed" xml:space="preserve"><value>Bu projenin tüm parçaları zaten {0} vektörlerine sahip; geçiş yeniden embedding gerektirmez.</value></data>
   <data name="ProjectProfileAutoReembed" xml:space="preserve"><value>Kaydetmek, bunları hesaplayan bir dizinleme çalışmasını kuyruğa alır.</value></data>
   <data name="ProjectProfileManualReembed" xml:space="preserve"><value>Proje manuel olarak dizinleniyor: kaydettikten sonra bir dizinleme çalışması başlatın.</value></data>
@@ -2057,7 +2057,7 @@
   <data name="NotConfigured" xml:space="preserve"><value>Yapılandırılmadı</value></data>
   <data name="OneProfilePerConnector" xml:space="preserve"><value>ContextIndex her veritabanı türü için tam olarak bir bağlantı tutar. Burada düzenleyin veya değiştirin; ikinci bir PostgreSQL bağlantısı oluşturulamaz.</value></data>
   <data name="OtherDatabasesOfProject" xml:space="preserve"><value>Bu projenin önceki veritabanları</value></data>
-  <data name="PartialResultsTitle" xml:space="preserve"><value>{1} projenin {0} tanesinde arama yapılamadı – sonuçlar eksik</value></data>
+  <data name="PartialResultsTitle" xml:space="preserve"><value>{1, plural, one {# projenin} other {# projenin}} {0} tanesinde arama yapılamadı – sonuçlar eksik</value></data>
   <data name="PasswordKeepHint" xml:space="preserve"><value>Saklanan parolayı korumak için boş bırakın. Kaydedilen parolalar bir daha asla gösterilmez.</value></data>
   <data name="PasswordRequiredHint" xml:space="preserve"><value>Şifrelenmiş olarak saklanır; bir daha asla gösterilmez.</value></data>
   <data name="PasswordStoredPlaceholder" xml:space="preserve"><value>•••••• (saklandı)</value></data>
@@ -2095,7 +2095,7 @@
   <data name="SearchInCurrent" xml:space="preserve"><value>Geçerli proje ({0})</value></data>
   <data name="SearchInCurrentNone" xml:space="preserve"><value>Geçerli proje</value></data>
   <data name="SearchInSelected" xml:space="preserve"><value>Seçili projeler</value></data>
-  <data name="SharedCopyKept" xml:space="preserve"><value>Bu projenin {0} belgesi hâlâ paylaşılan veritabanında (taşımadan sonra saklandı).</value></data>
+  <data name="SharedCopyKept" xml:space="preserve"><value>Bu projenin {0, plural, one {# belgesi} other {# belgesi}} hâlâ paylaşılan veritabanında (taşımadan sonra saklandı).</value></data>
   <data name="SharedDatabaseSizeNote" xml:space="preserve"><value>paylaşılan veritabanının tamamı</value></data>
   <data name="SharedStorageDisabledHint" xml:space="preserve"><value>Paylaşılan veritabanı yeni projeler için yalnızca uyumluluk modunda kullanılabilir (ContextIndex:Storage:AllowSharedStorage).</value></data>
   <data name="SharedStorageHint" xml:space="preserve"><value>Bu proje hâlâ kurulumun paylaşılan veritabanını kullanıyor. Veritabanını değiştir ile kendi veritabanına taşıyın.</value></data>
@@ -2387,7 +2387,7 @@
   <data name="GxIncludeStructure" xml:space="preserve"><value>Yapıyı dahil et</value></data>
   <data name="GxIncludeStructureHint" xml:space="preserve"><value>Kapsama ilişkilerini de izle: tablo → sütunlar, sınıf → üyeler.</value></data>
   <data name="GxShowGraph" xml:space="preserve"><value>Grafı göster</value></data>
-  <data name="GxResetExpansions" xml:space="preserve"><value>Genişletmeleri sıfırla ({0})</value></data>
+  <data name="GxResetExpansions" xml:space="preserve"><value>Genişletmeleri sıfırla ({0, plural, one {#} other {#}})</value></data>
   <data name="GxOutgoing" xml:space="preserve"><value>Giden</value></data>
   <data name="GxIncoming" xml:space="preserve"><value>Gelen</value></data>
   <data name="GxErrorHint" xml:space="preserve"><value>Projeyi, dosyayı veya varlığı kontrol edip yeniden deneyin.</value></data>
@@ -2396,18 +2396,18 @@
   <data name="GxLoadCancelled" xml:space="preserve"><value>Grafın yüklenmesi iptal edildi.</value></data>
   <data name="GxTooManyExpansions" xml:space="preserve"><value>En fazla {0} düğüm genişletilebilir. Genişletmeleri sıfırlayın veya bir düğüme odaklanın.</value></data>
   <data name="GxFootnote" xml:space="preserve"><value>{1} ilişkiden {0} ms içinde hesaplandı.</value></data>
-  <data name="GxTruncatedNodes" xml:space="preserve"><value>{1} düğüm sınırında {0} düğüm dışarıda bırakıldı. Daha az düğüm genişletin, filtreleyin veya sınırı yükseltin.</value></data>
-  <data name="GxTruncatedEdges" xml:space="preserve"><value>{0} ilişki dışarıda bırakıldı (kenar sınırı {1} veya atlanan düğümler).</value></data>
+  <data name="GxTruncatedNodes" xml:space="preserve"><value>{1} düğüm sınırında {0, plural, one {# düğüm} other {# düğüm}} dışarıda bırakıldı. Daha az düğüm genişletin, filtreleyin veya sınırı yükseltin.</value></data>
+  <data name="GxTruncatedEdges" xml:space="preserve"><value>{0, plural, one {# ilişki} other {# ilişki}} dışarıda bırakıldı (kenar sınırı {1} veya atlanan düğümler).</value></data>
   <data name="GxScanLimit" xml:space="preserve"><value>Bu büyük proje için sunucu tarafı tarama sınırına ulaşıldı; daha fazlasını görmek için bir klasör açın veya bir dosyaya odaklanın.</value></data>
   <data name="GxDepthLimit" xml:space="preserve"><value>Derinlik sınırına ulaşıldı; daha uzak ilişkiler olabilir.</value></data>
-  <data name="GxUnresolved" xml:space="preserve"><value>{0} başvuru dizinlenmiş bir varlığa çözümlenemedi ve gösterilmiyor.</value></data>
-  <data name="GxExcludedInferred" xml:space="preserve"><value>{0} çıkarımsal (olası) ilişki hariç tutuldu; bunları incelemek için minimum kesinlik olarak Çıkarımsal'ı seçin.</value></data>
-  <data name="GxFiltered" xml:space="preserve"><value>{0} düğüm tür filtresi tarafından gizlendi.</value></data>
-  <data name="GxCycles" xml:space="preserve"><value>{0} bağımlılık döngüsü algılandı (vurgulanmış).</value></data>
+  <data name="GxUnresolved" xml:space="preserve"><value>{0, plural, one {# başvuru} other {# başvuru}} dizinlenmiş bir varlığa çözümlenemedi ve gösterilmiyor.</value></data>
+  <data name="GxExcludedInferred" xml:space="preserve"><value>{0, plural, one {# çıkarımsal (olası) ilişki hariç tutuldu; bunu incelemek için minimum kesinlik olarak Çıkarımsal'ı seçin.} other {# çıkarımsal (olası) ilişki hariç tutuldu; bunları incelemek için minimum kesinlik olarak Çıkarımsal'ı seçin.}}</value></data>
+  <data name="GxFiltered" xml:space="preserve"><value>{0, plural, one {# düğüm} other {# düğüm}} tür filtresi tarafından gizlendi.</value></data>
+  <data name="GxCycles" xml:space="preserve"><value>{0, plural, one {# bağımlılık döngüsü} other {# bağımlılık döngüsü}} algılandı (vurgulanmış).</value></data>
   <data name="GxFindNode" xml:space="preserve"><value>Düğüm bul</value></data>
   <data name="GxFindPlaceholder" xml:space="preserve"><value>Ad, anahtar veya yol</value></data>
   <data name="GxFind" xml:space="preserve"><value>Bul</value></data>
-  <data name="GxMatches" xml:space="preserve"><value>{0} eşleşme</value></data>
+  <data name="GxMatches" xml:space="preserve"><value>{0, plural, one {# eşleşme} other {# eşleşme}}</value></data>
   <data name="GxGroupBy" xml:space="preserve"><value>Gruplandırma ölçütü</value></data>
   <data name="GxGroupStructure" xml:space="preserve"><value>Yapı (klasörler, modüller)</value></data>
   <data name="GxGroupProject" xml:space="preserve"><value>Proje</value></data>
@@ -2431,8 +2431,8 @@
   <data name="GxLegendDeclared" xml:space="preserve"><value>Yapılandırılmış proje bağlantısı</value></data>
   <data name="GxLegendCycle" xml:space="preserve"><value>Bir döngüde</value></data>
   <data name="GxLegendCollapsed" xml:space="preserve"><value>Daraltılmış grup</value></data>
-  <data name="GxShownCounts" xml:space="preserve"><value>{0} düğüm · {1} ilişki gösteriliyor</value></data>
-  <data name="GxHiddenCounts" xml:space="preserve"><value>{0} düğüm · {1} ilişki filtrelerle gizlendi</value></data>
+  <data name="GxShownCounts" xml:space="preserve"><value>{0, plural, one {# düğüm} other {# düğüm}} · {1, plural, one {# ilişki} other {# ilişki}} gösteriliyor</value></data>
+  <data name="GxHiddenCounts" xml:space="preserve"><value>{0, plural, one {# düğüm} other {# düğüm}} · {1, plural, one {# ilişki} other {# ilişki}} filtrelerle gizlendi</value></data>
   <data name="GxMermaidTitle" xml:space="preserve"><value>Mermaid dışa aktarımı</value></data>
   <data name="GxMermaidHint" xml:space="preserve"><value>Tam olarak gösterilenin akış şeması (gruplar alt graflara dönüşür). Markdown'a veya bir Mermaid düzenleyicisine yapıştırın.</value></data>
   <data name="GxRelayout" xml:space="preserve"><value>Yeniden yerleştir</value></data>
@@ -2443,7 +2443,7 @@
   <data name="GxEvidenceEmpty" xml:space="preserve"><value>Kanıtını görmek için bir düğüm veya ilişki seçin.</value></data>
   <data name="GxRoleCertainty" xml:space="preserve"><value>Rol: {0}</value></data>
   <data name="GxProjectFailed" xml:space="preserve"><value>Veritabanı kullanılamıyor</value></data>
-  <data name="GxRelationCount" xml:space="preserve"><value>{0} ilişki</value></data>
+  <data name="GxRelationCount" xml:space="preserve"><value>{0, plural, one {# ilişki} other {# ilişki}}</value></data>
   <data name="GxDeclaredLink" xml:space="preserve"><value>Yapılandırılmış bağlantı</value></data>
   <data name="GxInCycle" xml:space="preserve"><value>Döngü</value></data>
   <data name="GxAggregated" xml:space="preserve"><value>Toplanmış</value></data>
@@ -2456,7 +2456,7 @@
   <data name="GxCertaintyExplained" xml:space="preserve"><value>En güçlü kanıt: {0}. Aşağıdaki her satır, ilişkinin bulunduğu bir yerdir.</value></data>
   <data name="GxDeclaredHint" xml:space="preserve"><value>Bu proje bağlantısını bir yönetici yapılandırdı; kaynak kanıtı yok.</value></data>
   <data name="GxNoEvidenceRows" xml:space="preserve"><value>Bu ilişki için kanıt satırı döndürülmedi.</value></data>
-  <data name="GxMoreEvidence" xml:space="preserve"><value>{0} kanıt satırı daha listelenmiyor.</value></data>
+  <data name="GxMoreEvidence" xml:space="preserve"><value>{0, plural, one {# kanıt satırı} other {# kanıt satırı}} daha listelenmiyor.</value></data>
   <data name="GxCollapseGroup" xml:space="preserve"><value>Grubu daralt</value></data>
   <data name="GxExpandGroup" xml:space="preserve"><value>Grubu genişlet</value></data>
   <data name="GxLoadMembers" xml:space="preserve"><value>İçeriği yükle</value></data>
@@ -2513,15 +2513,15 @@
   <data name="ChatNewTitle" xml:space="preserve"><value>Yeni konuşma</value></data>
   <data name="ChatNoConversations" xml:space="preserve"><value>Henüz konuşma yok. Başlatmak için bir soru sorun.</value></data>
   <data name="ChatUntitled" xml:space="preserve"><value>Adsız konuşma</value></data>
-  <data name="ChatMessagesCount" xml:space="preserve"><value>{0} ileti</value></data>
+  <data name="ChatMessagesCount" xml:space="preserve"><value>{0, plural, one {# ileti} other {# ileti}}</value></data>
   <data name="ChatDelete" xml:space="preserve"><value>Konuşmayı sil</value></data>
   <data name="ChatDeleteAll" xml:space="preserve"><value>Tüm konuşmaları sil</value></data>
   <data name="ChatDeleteTitle" xml:space="preserve"><value>Bu konuşma silinsin mi?</value></data>
   <data name="ChatDeleteMessage" xml:space="preserve"><value>'{0}' ve tüm iletileri, kanıtları ve alıntıları kalıcı olarak silinir.</value></data>
   <data name="ChatDeleteAllTitle" xml:space="preserve"><value>Tüm konuşmalar silinsin mi?</value></data>
-  <data name="ChatDeleteAllMessage" xml:space="preserve"><value>{0} konuşmanızın tümü kalıcı olarak silinir.</value></data>
+  <data name="ChatDeleteAllMessage" xml:space="preserve"><value>{0, plural, one {# konuşmanız kalıcı olarak silinir.} other {# konuşmanızın tümü kalıcı olarak silinir.}}</value></data>
   <data name="ChatDeleted" xml:space="preserve"><value>Silindi.</value></data>
-  <data name="ChatRetentionNote" xml:space="preserve"><value>{0} gün boyunca etkinlik olmayan konuşmalar otomatik olarak silinir.</value></data>
+  <data name="ChatRetentionNote" xml:space="preserve"><value>{0, plural, one {# gün} other {# gün}} boyunca etkinlik olmayan konuşmalar otomatik olarak silinir.</value></data>
   <data name="ChatTitle" xml:space="preserve"><value>Başlık</value></data>
   <data name="ChatRename" xml:space="preserve"><value>Konuşmayı yeniden adlandır</value></data>
   <data name="ChatModel" xml:space="preserve"><value>Model</value></data>
@@ -2530,7 +2530,7 @@
   <data name="ChatScopeAll" xml:space="preserve"><value>Tüm projelerim</value></data>
   <data name="ChatScopeProject" xml:space="preserve"><value>Tek proje</value></data>
   <data name="ChatScopeProjects" xml:space="preserve"><value>Seçili projeler</value></data>
-  <data name="ChatScopeAllHint" xml:space="preserve"><value>{0} okunabilir proje; erişim her soru için denetlenir.</value></data>
+  <data name="ChatScopeAllHint" xml:space="preserve"><value>{0, plural, one {# okunabilir proje} other {# okunabilir proje}}; erişim her soru için denetlenir.</value></data>
   <data name="ChatChooseProject" xml:space="preserve"><value>Bir proje seçin</value></data>
   <data name="ChatTemperature" xml:space="preserve"><value>Sıcaklık</value></data>
   <data name="ChatTemperatureHint" xml:space="preserve"><value>Düşük değer daha olgusal ve tekrarlanabilir sonuç verir.</value></data>
@@ -2585,7 +2585,7 @@
   <data name="ChatUnverifiedCitation" xml:space="preserve"><value>Doğrulanmamış alıntı: erişilen kaynaklar arasında yok</value></data>
   <data name="ChatTokens" xml:space="preserve"><value>{0} istem / {1} yanıt token'ı</value></data>
   <data name="ChatTokensPerSecond" xml:space="preserve"><value>token/s</value></data>
-  <data name="ChatWarningsCount" xml:space="preserve"><value>{0} not</value></data>
+  <data name="ChatWarningsCount" xml:space="preserve"><value>{0, plural, one {# not} other {# not}}</value></data>
   <data name="AiSubtitle" xml:space="preserve"><value>Yerel sohbet modelleri, indirmeler ve paylaşılan model çalışma zamanı. Siz bir işlem yapmadan hiçbir şey indirilmez veya yüklenmez.</value></data>
   <data name="AiOpenChat" xml:space="preserve"><value>Sohbeti aç</value></data>
   <data name="AiLoadFailed" xml:space="preserve"><value>Model yönetimi yüklenemedi.</value></data>
@@ -2605,7 +2605,7 @@
   <data name="AiNativeNotLoaded" xml:space="preserve"><value>yüklenmedi</value></data>
   <data name="AiLastThroughput" xml:space="preserve"><value>Son işlem hızı</value></data>
   <data name="AiMemory" xml:space="preserve"><value>Bellek ve CPU</value></data>
-  <data name="AiMemoryValue" xml:space="preserve"><value>{0} kullanılabilir, {1} mantıksal işlemci</value></data>
+  <data name="AiMemoryValue" xml:space="preserve"><value>{0} kullanılabilir, {1, plural, one {# mantıksal işlemci} other {# mantıksal işlemci}}</value></data>
   <data name="AiLoadDefault" xml:space="preserve"><value>Varsayılan modeli yükle</value></data>
   <data name="AiLoaded" xml:space="preserve"><value>Yüklendi: {0}.</value></data>
   <data name="AiUnload" xml:space="preserve"><value>Bellekten kaldır</value></data>
@@ -2685,7 +2685,7 @@
   <data name="AiSettingsHint" xml:space="preserve"><value>Tüm konuşmalar için varsayılanlar; kullanıcılar sıcaklığı, yanıt uzunluğunu ve kanıt bütçesini konuşma bazında değiştirebilir.</value></data>
   <data name="AiHistoryTurns" xml:space="preserve"><value>İstemdeki önceki konuşma turları</value></data>
   <data name="AiThreads" xml:space="preserve"><value>CPU iş parçacıkları</value></data>
-  <data name="AiThreadsHint" xml:space="preserve"><value>0 = otomatik ({0} mantıksal işlemcinin yaklaşık yarısı).</value></data>
+  <data name="AiThreadsHint" xml:space="preserve"><value>0 = otomatik ({0, plural, one {# mantıksal işlemcinin} other {# mantıksal işlemcinin}} yaklaşık yarısı).</value></data>
   <data name="AiGpuLayers" xml:space="preserve"><value>GPU katmanları</value></data>
   <data name="AiGpuLayersHint" xml:space="preserve"><value>0 = yalnızca CPU. Daha büyük değerler, yerel çalışma zamanının bir GPU arka ucu olduğunda (Apple Silicon'da Metal) katmanları GPU'ya aktarır.</value></data>
   <data name="AiMaxConcurrent" xml:space="preserve"><value>Eşzamanlı üretimler</value></data>
@@ -2916,7 +2916,7 @@
   <data name="EmbeddingChoiceCurrent" xml:space="preserve"><value>Geçerli</value></data>
   <data name="EmbeddingChoiceNewProfile" xml:space="preserve"><value>Profil oluşturur</value></data>
   <data name="EmbeddingChoiceFacts" xml:space="preserve"><value>{0} · {1} · {2} boyut</value></data>
-  <data name="EmbeddingChoicePending" xml:space="preserve"><value>Embedding bekleyen parça: {0} · bu makinede ≈ {1}</value></data>
+  <data name="EmbeddingChoicePending" xml:space="preserve"><value>Embedding bekleyen parça: {0, plural, one {#} other {#}} · bu makinede ≈ {1}</value></data>
   <data name="EmbeddingChoiceUpToDate" xml:space="preserve"><value>Tüm parçalar zaten bu modelin vektörlerine sahip.</value></data>
   <data name="EmbeddingChoiceSpeed" xml:space="preserve"><value>Bu makinede saniyede ≈ {0} parça (ilk embedding oluşturma)</value></data>
   <data name="EmbeddingChoiceDownloadHint" xml:space="preserve"><value>Önce modeli indirin:</value></data>
@@ -2932,11 +2932,11 @@
   <data name="ProjectEmbeddingsFollowsDefault" xml:space="preserve"><value>Varsayılanı izleyenler</value></data>
   <data name="ProjectEmbeddingsChangeSelected" xml:space="preserve"><value>Seçilenleri değiştir ({0})</value></data>
   <data name="ProjectEmbeddingsChangeAll" xml:space="preserve"><value>Tüm projeleri değiştir</value></data>
-  <data name="ProjectEmbeddingsShown" xml:space="preserve"><value>{0} / {1} proje</value></data>
+  <data name="ProjectEmbeddingsShown" xml:space="preserve"><value>{0} / {1, plural, one {# proje} other {# proje}}</value></data>
   <data name="ProjectEmbeddingsSelected" xml:space="preserve"><value>{0} seçili</value></data>
   <data name="ProjectEmbeddingsClearSelection" xml:space="preserve"><value>Seçimi temizle</value></data>
   <data name="ProjectEmbeddingsTable" xml:space="preserve"><value>Projelerin embedding modelleri</value></data>
-  <data name="ProjectEmbeddingsSelectAll" xml:space="preserve"><value>Gösterilen {0} projenin tümünü seç</value></data>
+  <data name="ProjectEmbeddingsSelectAll" xml:space="preserve"><value>{0, plural, one {Gösterilen # projeyi seç} other {Gösterilen # projenin tümünü seç}}</value></data>
   <data name="ProjectEmbeddingsSelectProject" xml:space="preserve"><value>Seç: {0}</value></data>
   <data name="ProjectEmbeddingsModelColumn" xml:space="preserve"><value>Embedding modeli</value></data>
   <data name="ProjectEmbeddingsLastIndexing" xml:space="preserve"><value>Son dizinleme</value></data>
@@ -2950,7 +2950,7 @@
   <data name="ProjectEmbeddingsEmpty" xml:space="preserve"><value>Henüz proje yok.</value></data>
   <data name="ProjectEmbeddingsNoMatch" xml:space="preserve"><value>Aramayla veya filtreyle eşleşen proje yok.</value></data>
   <data name="ProjectEmbeddingsDialogSingle" xml:space="preserve"><value>Embedding modelini değiştir: {0}</value></data>
-  <data name="ProjectEmbeddingsDialogSelected" xml:space="preserve"><value>{0} projenin embedding modelini değiştir</value></data>
+  <data name="ProjectEmbeddingsDialogSelected" xml:space="preserve"><value>{0, plural, one {# projenin} other {# projenin}} embedding modelini değiştir</value></data>
   <data name="ProjectEmbeddingsDialogAll" xml:space="preserve"><value>Tüm projelerin embedding modelini değiştir</value></data>
   <data name="ProjectEmbeddingsScope" xml:space="preserve"><value>Değiştirilecek projeler</value></data>
   <data name="ProjectEmbeddingsScopeAll" xml:space="preserve"><value>Tüm projeler</value></data>
@@ -2959,19 +2959,19 @@
   <data name="ProjectEmbeddingsScopeKeepHint" xml:space="preserve"><value>Yalnızca varsayılanı izleyen projeler geçiş yapar; kendi profili olan projeler profillerini korur.</value></data>
   <data name="ProjectEmbeddingsTarget" xml:space="preserve"><value>Yeni embedding modeli</value></data>
   <data name="ProjectEmbeddingsChooseModel" xml:space="preserve"><value>Hangi projelerin değişeceğini ve ne kadar embedding'in yeniden oluşturulması gerektiğini görmek için bir model seçin.</value></data>
-  <data name="ProjectEmbeddingsAffected" xml:space="preserve"><value>{0} proje değişir · {1} proje bu modeli zaten kullanıyor · {2} proje kendi profilini korur.</value></data>
+  <data name="ProjectEmbeddingsAffected" xml:space="preserve"><value>{0, plural, one {# proje değişir} other {# proje değişir}} · {1, plural, one {# proje bu modeli zaten kullanıyor} other {# proje bu modeli zaten kullanıyor}} · {2, plural, one {# proje kendi profilini korur} other {# proje kendi profilini korur}}.</value></data>
   <data name="ProjectEmbeddingsNothingChanges" xml:space="preserve"><value>Hiçbir şey değişmez: projeler bu modeli zaten kullanıyor.</value></data>
-  <data name="ProjectEmbeddingsReembedEstimate" xml:space="preserve"><value>{0} parçanın yeni vektörlere ihtiyacı var – bu makinede tahmini süre ≈ {1}, yaklaşık {2} ek vektör depolama alanı.</value></data>
+  <data name="ProjectEmbeddingsReembedEstimate" xml:space="preserve"><value>{0, plural, one {# parçanın} other {# parçanın}} yeni vektörlere ihtiyacı var – bu makinede tahmini süre ≈ {1}, yaklaşık {2} ek vektör depolama alanı.</value></data>
   <data name="ProjectEmbeddingsUpToDate" xml:space="preserve"><value>Bu projelerin tüm parçaları zaten bu modelin vektörlerine sahip; hiçbir embedding'in yeniden oluşturulması gerekmiyor.</value></data>
   <data name="ProjectEmbeddingsProfileCreated" xml:space="preserve"><value>"{0}" profili, modelin ön ayarından oluşturulur.</value></data>
   <data name="ProjectEmbeddingsApply" xml:space="preserve"><value>Modeli değiştir</value></data>
   <data name="ProjectEmbeddingsConfirmTitle" xml:space="preserve"><value>Onay: tüm projeleri değiştir</value></data>
-  <data name="ProjectEmbeddingsConfirmText" xml:space="preserve"><value>{0} proje şu modele geçer: {1}. {2} parçanın embedding'i yeniden oluşturulur (≈ {3}). O zamana kadar bu projelerin anlamsal araması eksik kalır.</value></data>
-  <data name="ProjectEmbeddingsConfirmKept" xml:space="preserve"><value>Kendi profili olan {0} proje profilini korur.</value></data>
+  <data name="ProjectEmbeddingsConfirmText" xml:space="preserve"><value>{0, plural, one {# proje} other {# proje}} şu modele geçer: {1}. {2, plural, one {# parçanın} other {# parçanın}} embedding'i yeniden oluşturulur (≈ {3}). O zamana kadar bu projelerin anlamsal araması eksik kalır.</value></data>
+  <data name="ProjectEmbeddingsConfirmKept" xml:space="preserve"><value>Kendi profili olan {0, plural, one {# proje} other {# proje}} profilini korur.</value></data>
   <data name="ProjectEmbeddingsConfirmLabel" xml:space="preserve"><value>Onaylamak için {0} yazın</value></data>
   <data name="ProjectEmbeddingsConfirmApply" xml:space="preserve"><value>Tüm projeleri değiştir</value></data>
-  <data name="ProjectEmbeddingsChanged" xml:space="preserve"><value>{0} proje için embedding modeli değiştirildi.</value></data>
-  <data name="EmbeddingChoicePendingNoEstimate" xml:space="preserve"><value>Embedding bekleyen parça: {0}</value></data>
+  <data name="ProjectEmbeddingsChanged" xml:space="preserve"><value>{0, plural, one {# proje} other {# proje}} için embedding modeli değiştirildi.</value></data>
+  <data name="EmbeddingChoicePendingNoEstimate" xml:space="preserve"><value>Embedding bekleyen parça: {0, plural, one {#} other {#}}</value></data>
   <data name="AiSetAsDefault" xml:space="preserve"><value>Varsayılan yap</value></data>
   <data name="AiActivate" xml:space="preserve"><value>Sohbet için etkinleştir</value></data>
   <data name="AiDeactivate" xml:space="preserve"><value>Sohbetten kaldır</value></data>
@@ -3066,7 +3066,7 @@
   <data name="ChatPlaceholderWeb" xml:space="preserve"><value>Herhangi bir şey sorun; web'de de arama yapılır</value></data>
   <data name="ChatPlaceholderGeneral" xml:space="preserve"><value>Herhangi bir şey sorun</value></data>
   <data name="ChatRegenerate" xml:space="preserve"><value>Yeniden oluştur</value></data>
-  <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0} proje</value></data>
+  <data name="ChatScopeSelectedCount" xml:space="preserve"><value>{0, plural, one {# proje} other {# proje}}</value></data>
   <data name="ChatWebPrivacy" xml:space="preserve"><value>Web araması açık: sorunuz {0} ({1}) hizmetine gönderilir. Proje içeriği asla gönderilmez.</value></data>
   <data name="ChatSourcesButton" xml:space="preserve"><value>Kaynaklar ({0})</value></data>
   <data name="ChatSourcesTitle" xml:space="preserve"><value>Kaynaklar</value></data>
@@ -3158,7 +3158,7 @@
   <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>Kayıtlı PostgreSQL bağlantısı yok</value></data>
   <data name="DbNoSavedConnection" xml:space="preserve"><value>Sunucuyu burada parolayı yeniden girmeden seçmek için bir kez Veritabanı bağlantıları altında kaydedin ya da aşağıya bir bağlantı dizesi girin.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>Kayıtlı bağlantı oluştur</value></data>
-  <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>Bu sunucuda: {1} işlemci iş parçacığından {0}.</value></data>
+  <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>Bu sunucuda: {1, plural, one {# işlemci iş parçacığından} other {# işlemci iş parçacığından}} {0}.</value></data>
   <data name="DiskActiveWarning" xml:space="preserve"><value>Disk etkin süresi uyarısı</value></data>
   <data name="DiskFreeAllVolumes" xml:space="preserve"><value>Tüm birimlerde boş alanı denetle</value></data>
   <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>Boş alan eşiğini yalnızca veri dizinini içeren birime değil, her sabit birime uygula.</value></data>
@@ -3195,7 +3195,7 @@
   <data name="MonCpuTileHint" xml:space="preserve"><value>ContextIndex: {0}</value></data>
   <data name="MonDiskTileHint" xml:space="preserve"><value>En meşgul disk · okuma {0} · yazma {1}</value></data>
   <data name="MonNetworkTileHint" xml:space="preserve"><value>↓ {0} · ↑ {1}</value></data>
-  <data name="MonGpuTileHint" xml:space="preserve"><value>{0} GPU, en meşgul motor</value></data>
+  <data name="MonGpuTileHint" xml:space="preserve"><value>{0, plural, one {# GPU} other {# GPU}}, en meşgul motor</value></data>
   <data name="MonSeeReason" xml:space="preserve"><value>Nedeni aşağıdaki bölümde açıklanıyor</value></data>
   <data name="MonTrendLastMinute" xml:space="preserve"><value>{0}: son bir dakikanın eğilimi</value></data>
   <data name="MonWholeComputer" xml:space="preserve"><value>Tüm bilgisayar</value></data>
@@ -3209,7 +3209,7 @@
   <data name="MonCpuShareHint" xml:space="preserve"><value>Diğer programlar = tüm bilgisayar eksi ContextIndex. Tüm değerler, Görev Yöneticisi&apos;nin gösterdiği gibi işlemci süresinin paylarıdır (saat hızı sayılmaz).</value></data>
   <data name="MonCpuChart" xml:space="preserve"><value>CPU kullanımı: tüm bilgisayar ve ContextIndex</value></data>
   <data name="MonLogicalProcessors" xml:space="preserve"><value>Mantıksal işlemciler</value></data>
-  <data name="MonCoresLabel" xml:space="preserve"><value>{0} mantıksal işlemcinin yükü</value></data>
+  <data name="MonCoresLabel" xml:space="preserve"><value>{0, plural, one {# mantıksal işlemcinin} other {# mantıksal işlemcinin}} yükü</value></data>
   <data name="MonCoreName" xml:space="preserve"><value>İşlemci {0}: {1}</value></data>
   <data name="MonCoreNameClock" xml:space="preserve"><value>İşlemci {0}: {1}, {2}</value></data>
   <data name="MonCores" xml:space="preserve"><value>Çekirdekler</value></data>
@@ -3327,7 +3327,7 @@
   <data name="SupportScanQr" xml:space="preserve"><value>Telefonunuzla tarayın</value></data>
   <data name="SupportQrAlt" xml:space="preserve"><value>{0} için QR kodu</value></data>
   <data name="ChatPhaseTools" xml:space="preserve"><value>Proje verileri aranıyor</value></data>
-  <data name="ChatPhaseReading" xml:space="preserve"><value>{0} kaynak okunuyor</value></data>
+  <data name="ChatPhaseReading" xml:space="preserve"><value>{0, plural, one {# kaynak} other {# kaynak}} okunuyor</value></data>
   <data name="ChatPhaseThinking" xml:space="preserve"><value>Düşünüyor</value></data>
   <data name="ChatReasoning" xml:space="preserve"><value>Düşünme</value></data>
   <data name="ChatReasoningThinking" xml:space="preserve"><value>Düşünüyor…</value></data>
@@ -3392,7 +3392,7 @@
   <data name="ChatUsageFeedback" xml:space="preserve"><value>Yararlı / yararsız</value></data>
   <data name="ChatUsageFeedbackHint" xml:space="preserve"><value>Yanıtların değerlendirmeleri</value></data>
   <data name="ChatUsageTools" xml:space="preserve"><value>Araç çağrıları</value></data>
-  <data name="ChatUsageWeb" xml:space="preserve"><value>{0} web araması</value></data>
+  <data name="ChatUsageWeb" xml:space="preserve"><value>{0, plural, one {# web araması} other {# web araması}}</value></data>
   <data name="ChatUsageUsers" xml:space="preserve"><value>Etkin kullanıcılar</value></data>
   <data name="ChatUsageEmpty" xml:space="preserve"><value>Bu dönemde sohbet kullanımı yok</value></data>
   <data name="ChatUsageEmptyHint" xml:space="preserve"><value>Yapay zekâ sohbetinin her yanıtı burada sayılır (token, süre, değerlendirme), metni olmadan.</value></data>
@@ -3402,7 +3402,7 @@
   <data name="ChatUsageByModel" xml:space="preserve"><value>Modele göre</value></data>
   <data name="ChatUsageByUser" xml:space="preserve"><value>Kullanıcıya göre</value></data>
   <data name="ChatUsageAllModels" xml:space="preserve"><value>Tüm modeller</value></data>
-  <data name="ChatUsagePeriod" xml:space="preserve"><value>{0} ile {1} arası. Kullanım verileri {2} gün saklanır (kullanım saklama süresi).</value></data>
+  <data name="ChatUsagePeriod" xml:space="preserve"><value>{0} ile {1} arası. Kullanım verileri {2, plural, one {# gün} other {# gün}} saklanır (kullanım saklama süresi).</value></data>
   <data name="AiContextWindow" xml:space="preserve"><value>Bağlam penceresi</value></data>
   <data name="AiHfFilters" xml:space="preserve"><value>Filtreler</value></data>
   <data name="AiHfSort" xml:space="preserve"><value>Sırala</value></data>
@@ -3424,7 +3424,7 @@
   <data name="AiHfMemoryAvailable" xml:space="preserve"><value>Sunucu için {0} bellek kullanılabilir</value></data>
   <data name="AiHfPermissive" xml:space="preserve"><value>Yalnızca serbest lisanslar</value></data>
   <data name="AiHfPermissiveHint" xml:space="preserve"><value>Kullanım kısıtlaması olmayan Apache-2.0, MIT, BSD ve benzeri lisanslar</value></data>
-  <data name="AiHfFound" xml:space="preserve"><value>{1} sonuçtan {0} tanesi filtrelere uyuyor</value></data>
+  <data name="AiHfFound" xml:space="preserve"><value>{1, plural, one {# sonuçtan} other {# sonuçtan}} {0} tanesi filtrelere uyuyor</value></data>
   <data name="AiHfChatBadge" xml:space="preserve"><value>Sohbet</value></data>
   <data name="AiHfPermissiveBadge" xml:space="preserve"><value>Serbest · {0}</value></data>
   <data name="AiHfRestrictedHint" xml:space="preserve"><value>Lisansı okuyun: ticari kullanımı kısıtlayabilir veya koşulların kabulünü gerektirebilir.</value></data>
@@ -3487,7 +3487,7 @@
   <data name="GsNoResults" xml:space="preserve"><value>Şu arama için sonuç yok: “{0}”</value></data>
   <data name="GsNoResultsHint" xml:space="preserve"><value>Yazımı kontrol edin veya daha az kelime deneyin. Arama sayfası pasajları anlamlarına göre de bulur.</value></data>
   <data name="GsSearching" xml:space="preserve"><value>Aranıyor…</value></data>
-  <data name="GsResultCount" xml:space="preserve"><value>Sonuç sayısı: {0}</value></data>
+  <data name="GsResultCount" xml:space="preserve"><value>Sonuç sayısı: {0, plural, one {#} other {#}}</value></data>
   <data name="GsResultCountOne" xml:space="preserve"><value>1 sonuç</value></data>
   <data name="GsShowAll" xml:space="preserve"><value>Tümünü göster: {0}</value></data>
   <data name="GsBackToAll" xml:space="preserve"><value>Tüm sonuçlara dön</value></data>
@@ -3530,7 +3530,7 @@
   <data name="ChatThinkSlower" xml:space="preserve"><value>Önce düşünür – yanıtlar daha uzun sürer</value></data>
   <data name="AiCatalogFilters" xml:space="preserve"><value>Kataloğu filtrele</value></data>
   <data name="AiFilterCanThink" xml:space="preserve"><value>Düşünebilir</value></data>
-  <data name="AiCatalogShown" xml:space="preserve"><value>{0} / {1} model</value></data>
+  <data name="AiCatalogShown" xml:space="preserve"><value>{0} / {1, plural, one {# model} other {# model}}</value></data>
   <data name="AiNoThinkingModels" xml:space="preserve"><value>Bu modellerin hiçbiri düşünemez.</value></data>
   <data name="AiHfOpenSearch" xml:space="preserve"><value>Hugging Face'te model bul</value></data>
   <data name="AiHfDownloadVariant" xml:space="preserve"><value>{0} indir · {1}</value></data>
@@ -3689,7 +3689,7 @@
   <data name="AiStateFailed" xml:space="preserve"><value>Yükleme başarısız</value></data>
   <data name="AiStateExternal" xml:space="preserve"><value>Harici uç nokta</value></data>
   <data name="AiStateNotLoaded" xml:space="preserve"><value>Yüklü değil</value></data>
-  <data name="AiBusyChats" xml:space="preserve"><value>meşgul: {0} sohbet</value></data>
+  <data name="AiBusyChats" xml:space="preserve"><value>meşgul: {0, plural, one {# sohbet} other {# sohbet}}</value></data>
   <data name="AiIdle" xml:space="preserve"><value>boşta</value></data>
   <data name="AiWaitingCount" xml:space="preserve"><value>{0} bekliyor</value></data>
   <data name="AiStateTitle" xml:space="preserve"><value>{0}: {2} paralel sohbetten {1} çalışıyor, {3} bekliyor</value></data>
@@ -3717,7 +3717,7 @@
   <data name="AiRtSystemHint" xml:space="preserve"><value>Bu makinenin toplamları: tüm modeller ContextIndex sürecinde çalışır, bu yüzden CPU ve GPU tek bir modele atanamaz.</value></data>
   <data name="AiRtEmptyAuto" xml:space="preserve"><value>Yüklü model yok. Bir model, ona ihtiyaç duyan ilk soru için otomatik yüklenir.</value></data>
   <data name="AiRtEmptyManual" xml:space="preserve"><value>Yüklü model yok. Otomatik yükleme kapalı: burada veya katalogda bir model yükleyin.</value></data>
-  <data name="AiRtEjectPending" xml:space="preserve"><value>Çalışan {0} yanıt bitince kaldırılır</value></data>
+  <data name="AiRtEjectPending" xml:space="preserve"><value>Çalışan {0, plural, one {# yanıt} other {# yanıt}} bitince kaldırılır</value></data>
   <data name="AiRtReloadPending" xml:space="preserve"><value>Yeniden yükleme bekliyor</value></data>
   <data name="AiRtReloadPendingHint" xml:space="preserve"><value>Başka ayarlarla (bağlam, GPU veya paralel sohbetler) yüklendi; bir sonraki boşta kalıp kullanıldığında yeniden yüklenir.</value></data>
   <data name="AiRtChats" xml:space="preserve"><value>Sohbetler</value></data>
@@ -3795,7 +3795,7 @@
   <data name="AiRtPerModel" xml:space="preserve"><value>Model başına</value></data>
   <data name="AiRtPerModelHint" xml:space="preserve"><value>Her model için kendi ayarlarının özetini ve paralel sohbetleriyle ihtiyaç duyduğu belleği gösteren bir satır. Düzenle, modelin ayarlarını açar; boş değerler yukarıdaki varsayılanları kullanır.</value></data>
   <data name="AiRtPerModelNone" xml:space="preserve"><value>Henüz kurulmuş veya etkinleştirilmiş model yok.</value></data>
-  <data name="AiRtCost" xml:space="preserve"><value>{1} paralel sohbetle ≈ {0}, sohbet başına {2}</value></data>
+  <data name="AiRtCost" xml:space="preserve"><value>{1, plural, one {# paralel sohbetle} other {# paralel sohbetle}} ≈ {0}, sohbet başına {2}</value></data>
   <data name="AiRtParallel" xml:space="preserve"><value>Paralel sohbetler</value></data>
   <data name="AiRtModelAutoLoad" xml:space="preserve"><value>Otomatik yükle</value></data>
   <data name="AiRtDefaultOn" xml:space="preserve"><value>Varsayılan (açık)</value></data>
@@ -3821,7 +3821,7 @@
   <data name="AiRtEjectNowTitle" xml:space="preserve"><value>Çalışan yanıtlar durdurulsun mu?</value></data>
   <data name="AiRtEjectNowMessage" xml:space="preserve"><value>{0} şu anda yanıt veriyor. Çalışan yanıtları, bir yöneticinin modeli kaldırdığını belirten bir iletiyle hemen durur.</value></data>
   <data name="AiRtEjected" xml:space="preserve"><value>{0} kaldırıldı.</value></data>
-  <data name="AiRtEjectWaiting" xml:space="preserve"><value>{0}, çalışan {1} yanıtı bitince kaldırılır.</value></data>
+  <data name="AiRtEjectWaiting" xml:space="preserve"><value>{0}, çalışan {1, plural, one {# yanıtı} other {# yanıtı}} bitince kaldırılır.</value></data>
   <data name="AiRtReloaded" xml:space="preserve"><value>{0} yeniden yüklendi.</value></data>
   <data name="ChatPhaseLoadingModel" xml:space="preserve"><value>Model yükleniyor …</value></data>
   <data name="Svc_ChatModelNotLoaded" xml:space="preserve"><value>'{0}' modeli yüklü değil ve otomatik yükleme kapalı. Lütfen yöneticinize başvurun.</value></data>
@@ -3906,7 +3906,7 @@
   <data name="NtfWebhookFormat" xml:space="preserve"><value>Biçim</value></data>
   <data name="NtfEventTypes" xml:space="preserve"><value>Olay türleri</value></data>
   <data name="NtfAllTypes" xml:space="preserve"><value>Tüm olay türleri</value></data>
-  <data name="NtfTypeCount" xml:space="preserve"><value>{0} olay türü</value></data>
+  <data name="NtfTypeCount" xml:space="preserve"><value>{0, plural, one {# olay türü} other {# olay türü}}</value></data>
   <data name="NtfLastFailed" xml:space="preserve"><value>Son deneme başarısız oldu</value></data>
   <data name="NtfLastOk" xml:space="preserve"><value>Son deneme gönderildi</value></data>
   <data name="NtfNotUsedYet" xml:space="preserve"><value>Henüz kullanılmadı</value></data>
@@ -3997,7 +3997,7 @@
   <data name="NtfSubscribeNamed" xml:space="preserve"><value>{0}, kanal: {1}</value></data>
   <data name="NtfLockMandatory" xml:space="preserve"><value>Zorunlu</value></data>
   <data name="NtfLockChannel" xml:space="preserve"><value>Sizin için kullanılamaz</value></data>
-  <data name="NtfUnsaved" xml:space="preserve"><value>{0} kaydedilmemiş değişiklik</value></data>
+  <data name="NtfUnsaved" xml:space="preserve"><value>{0, plural, one {# kaydedilmemiş değişiklik} other {# kaydedilmemiş değişiklik}}</value></data>
   <data name="NtfResetConfirm" xml:space="preserve"><value>Tüm seçimleriniz kaldırılır ve yöneticinin varsayılanları yeniden geçerli olur.</value></data>
   <data name="NtfQuietHours" xml:space="preserve"><value>Sessiz saatler</value></data>
   <data name="NtfQuietHoursHint" xml:space="preserve"><value>Sessiz saatlerde e-posta, Telegram ve webhook mesajları bitişe kadar bekletilir; kritik olaylar hemen gönderilir.</value></data>
@@ -4055,13 +4055,13 @@
   <data name="NtfBody_storage_change_failed" xml:space="preserve"><value>Proje önceki veritabanında kalır. Projenin depolama ayarlarına bakın.</value></data>
   <data name="NtfType_storage_large_sqlite" xml:space="preserve"><value>Büyük SQLite projesi</value></data>
   <data name="NtfTitle_storage_large_sqlite" xml:space="preserve"><value>{0} projesi SQLite için büyük</value></data>
-  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1} parça. pgvector ile PostgreSQL, vektörleri bir dizinle birlikte veritabanında tutar; taşımak için proje sayfasındaki Veritabanını değiştir seçeneğini kullanın.</value></data>
+  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1, plural, one {# parça} other {# parça}}. pgvector ile PostgreSQL, vektörleri bir dizinle birlikte veritabanında tutar; taşımak için proje sayfasındaki Veritabanını değiştir seçeneğini kullanın.</value></data>
   <data name="NtfType_indexing_failed" xml:space="preserve"><value>Dizinleme başarısız oldu</value></data>
   <data name="NtfTitle_indexing_failed" xml:space="preserve"><value>Dizinleme başarısız oldu: {0}</value></data>
   <data name="NtfBody_indexing_failed" xml:space="preserve"><value>Son dizinleme çalışması başarısız oldu. Ayrıntılar için çalışma günlüğünü açın.</value></data>
   <data name="NtfType_indexing_file_errors" xml:space="preserve"><value>Dosyalar dizinlenemedi</value></data>
-  <data name="NtfTitle_indexing_file_errors" xml:space="preserve"><value>{0}: {1} dosya dizinlenemedi</value></data>
-  <data name="NtfBody_indexing_file_errors" xml:space="preserve"><value>Son dizinleme çalışması {1} başarısız dosyayla tamamlandı; bunlar bir sonraki çalışmada yeniden denenir.</value></data>
+  <data name="NtfTitle_indexing_file_errors" xml:space="preserve"><value>{0}: {1, plural, one {# dosya} other {# dosya}} dizinlenemedi</value></data>
+  <data name="NtfBody_indexing_file_errors" xml:space="preserve"><value>Son dizinleme çalışması {1, plural, one {# başarısız dosyayla tamamlandı; bu dosya} other {# başarısız dosyayla tamamlandı; bunlar}} bir sonraki çalışmada yeniden denenir.</value></data>
   <data name="NtfType_index_stale" xml:space="preserve"><value>Güncel olmayan dizin</value></data>
   <data name="NtfTitle_index_stale" xml:space="preserve"><value>Dizin güncel değil: {0}</value></data>
   <data name="NtfBody_index_stale" xml:space="preserve"><value>Son başarılı dizinleme çalışması yapılandırılmış sınırdan daha eski (yaş: {1} h).</value></data>
@@ -4088,13 +4088,13 @@
   <data name="NtfBody_resource_temperature" xml:space="preserve"><value>{0}: 5 dakika boyunca ortalama {1} °C (eşik {2} °C).</value></data>
   <data name="NtfType_api_error_spike" xml:space="preserve"><value>HTTP API hatalarında ani artış</value></data>
   <data name="NtfTitle_api_error_spike" xml:space="preserve"><value>HTTP API hatalarında ani artış</value></data>
-  <data name="NtfBody_api_error_spike" xml:space="preserve"><value>Son 15 dakikada {1} API isteğinden {0} tanesi başarısız oldu (%{2}, eşik %{3}).</value></data>
+  <data name="NtfBody_api_error_spike" xml:space="preserve"><value>Son 15 dakikada {1, plural, one {# API isteğinden} other {# API isteğinden}} {0} tanesi başarısız oldu (%{2}, eşik %{3}).</value></data>
   <data name="NtfType_mcp_auth_failures" xml:space="preserve"><value>Reddedilen MCP istekleri</value></data>
   <data name="NtfTitle_mcp_auth_failures" xml:space="preserve"><value>Reddedilen MCP istekleri</value></data>
-  <data name="NtfBody_mcp_auth_failures" xml:space="preserve"><value>Son 15 dakikada {0} MCP isteği reddedildi (401/403; eşik {1}). İstemci kimlik bilgilerini veya olası yoklama girişimlerini denetleyin.</value></data>
+  <data name="NtfBody_mcp_auth_failures" xml:space="preserve"><value>Son 15 dakikada {0, plural, one {# MCP isteği} other {# MCP isteği}} reddedildi (401/403; eşik {1}). İstemci kimlik bilgilerini veya olası yoklama girişimlerini denetleyin.</value></data>
   <data name="NtfType_usage_rate_limited" xml:space="preserve"><value>Hız sınırlarına ulaşıldı</value></data>
   <data name="NtfTitle_usage_rate_limited" xml:space="preserve"><value>Hız sınırları tarafından reddedilen istekler</value></data>
-  <data name="NtfBody_usage_rate_limited" xml:space="preserve"><value>Son 15 dakikada {0} API ve MCP isteği hız sınırları tarafından reddedildi (eşik {1}).</value></data>
+  <data name="NtfBody_usage_rate_limited" xml:space="preserve"><value>Son 15 dakikada {0, plural, one {# API veya MCP isteği} other {# API ve MCP isteği}} hız sınırları tarafından reddedildi (eşik {1}).</value></data>
   <data name="NtfType_embedding_unavailable" xml:space="preserve"><value>Embedding modeli kullanılamıyor</value></data>
   <data name="NtfTitle_embedding_unavailable" xml:space="preserve"><value>Embedding modeli kullanılamıyor: '{0}'</value></data>
   <data name="NtfBody_embedding_unavailable" xml:space="preserve"><value>Anlamsal arama anahtar sözcük aramasına geri döner ve yeni parçalar için embedding oluşturulmaz.</value></data>
@@ -4112,7 +4112,7 @@
   <data name="NtfBody_ai_model_out_of_memory" xml:space="preserve"><value>Cihaz: {1} – model için yeterli boş bellek yok. {2}</value></data>
   <data name="NtfType_ai_model_energy_save_unload" xml:space="preserve"><value>Yapay zekâ modeli enerji tasarrufu için bellekten kaldırıldı</value></data>
   <data name="NtfTitle_ai_model_energy_save_unload" xml:space="preserve"><value>Yapay zekâ modeli enerji tasarrufu için bellekten kaldırıldı: {0}</value></data>
-  <data name="NtfBody_ai_model_energy_save_unload" xml:space="preserve"><value>Model {1} dakika boyunca boşta kaldı; bir sonraki yanıt için yeniden yüklenir.</value></data>
+  <data name="NtfBody_ai_model_energy_save_unload" xml:space="preserve"><value>Model {1, plural, one {# dakika} other {# dakika}} boyunca boşta kaldı; bir sonraki yanıt için yeniden yüklenir.</value></data>
   <data name="NtfType_ai_model_download_finished" xml:space="preserve"><value>Model indirme tamamlandı</value></data>
   <data name="NtfTitle_ai_model_download_finished" xml:space="preserve"><value>İndirme tamamlandı: {0}</value></data>
   <data name="NtfBody_ai_model_download_finished" xml:space="preserve"><value>İndirildi ve doğrulandı: {1}.</value></data>
@@ -4178,12 +4178,12 @@
   <data name="ProjectStructureHint" xml:space="preserve"><value>Dizinlenen derleme dosyalarında (çözümler, proje ve paket dosyaları) bulunan alt projeler ve birbirlerine bağımlılıkları.</value></data>
   <data name="ProjectStructureUnavailable" xml:space="preserve"><value>Yapı yüklenemedi.</value></data>
   <data name="ProjectStructureEmpty" xml:space="preserve"><value>Alt proje bulunamadı: Bu proje için çözüm, proje veya paket dosyası dizinlenmemiş.</value></data>
-  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0} alt proje · {1} giriş noktası · {2} test projesi</value></data>
+  <data name="ProjectStructureSummary" xml:space="preserve"><value>{0, plural, one {# alt proje} other {# alt proje}} · {1, plural, one {# giriş noktası} other {# giriş noktası}} · {2, plural, one {# test projesi} other {# test projesi}}</value></data>
   <data name="StructureArchitectureMap" xml:space="preserve"><value>Mimari harita</value></data>
   <data name="StructureSolution" xml:space="preserve"><value>Çözüm</value></data>
   <data name="StructureWorkspace" xml:space="preserve"><value>Çalışma alanı</value></data>
-  <data name="StructureMembers" xml:space="preserve"><value>{0} üye</value></data>
-  <data name="StructureFiles" xml:space="preserve"><value>{0} dosya</value></data>
+  <data name="StructureMembers" xml:space="preserve"><value>{0, plural, one {# üye} other {# üye}}</value></data>
+  <data name="StructureFiles" xml:space="preserve"><value>{0, plural, one {# dosya} other {# dosya}}</value></data>
   <data name="StructureDependsOn" xml:space="preserve"><value>Bağımlı olduğu</value></data>
   <data name="StructureShowAll" xml:space="preserve"><value>Tümünü göster ({0})</value></data>
   <data name="StructureShowLess" xml:space="preserve"><value>Daha az göster</value></data>
@@ -4249,7 +4249,7 @@
   <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Yüklü değil — otomatik yükleme kapalı</value></data>
   <data name="ModelPickerAbout" xml:space="preserve"><value>yaklaşık {0}</value></data>
   <data name="ModelPickerSingleSlot" xml:space="preserve"><value>Aynı anda 1 sohbet</value></data>
-  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>Yüklendikten sonra aynı anda {0} sohbet</value></data>
+  <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>Yüklendikten sonra aynı anda {0, plural, one {# sohbet} other {# sohbet}}</value></data>
   <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>Önce yüklenir (yaklaşık {0} sn), sonra yanıtlar</value></data>
   <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>Önce yüklenir, sonra yanıtlar</value></data>
   <data name="ModelPickerManual" xml:space="preserve"><value>Önce bir yöneticinin yüklemesi gerekir</value></data>
@@ -4337,13 +4337,13 @@
   <data name="RangeFrom" xml:space="preserve"><value>Başlangıç</value></data>
   <data name="RangeUntil" xml:space="preserve"><value>Bitiş</value></data>
   <data name="RangeApply" xml:space="preserve"><value>Uygula</value></data>
-  <data name="RangeCustomHint" xml:space="preserve"><value>Saatler {0} saat diliminde. En fazla {1} gün geriye (bu verilerin saklama süresi).</value></data>
+  <data name="RangeCustomHint" xml:space="preserve"><value>Saatler {0} saat diliminde. En fazla {1, plural, one {# gün} other {# gün}} geriye (bu verilerin saklama süresi).</value></data>
   <data name="RangeSummary" xml:space="preserve"><value>{0} – {1}</value></data>
-  <data name="RangeBeyondRetention" xml:space="preserve"><value>{0} günlük saklama süresinden uzun</value></data>
+  <data name="RangeBeyondRetention" xml:space="preserve"><value>{0, plural, one {# günlük} other {# günlük}} saklama süresinden uzun</value></data>
   <data name="RangeErrorDate" xml:space="preserve"><value>Tarih ve saat girin.</value></data>
   <data name="RangeErrorOrder" xml:space="preserve"><value>Bitiş başlangıçtan sonra olmalıdır.</value></data>
-  <data name="RangeErrorTooLong" xml:space="preserve"><value>Aralık en fazla {0} gün olabilir.</value></data>
-  <data name="RangeErrorBeforeRetention" xml:space="preserve"><value>Bu veriler {0} gün saklanır: daha geç bir başlangıç seçin.</value></data>
+  <data name="RangeErrorTooLong" xml:space="preserve"><value>Aralık en fazla {0, plural, one {# gün} other {# gün}} olabilir.</value></data>
+  <data name="RangeErrorBeforeRetention" xml:space="preserve"><value>Bu veriler {0, plural, one {# gün} other {# gün}} saklanır: daha geç bir başlangıç seçin.</value></data>
   <data name="RangeErrorFuture" xml:space="preserve"><value>Başlangıç gelecekte olamaz.</value></data>
   <data name="ResolutionRawSamples" xml:space="preserve"><value>Ham örnekler ({0} sn'de bir)</value></data>
   <data name="ResolutionMinuteAverages" xml:space="preserve"><value>Dakikalık ortalamalar</value></data>
@@ -4374,7 +4374,7 @@
   <data name="StorageEstimated" xml:space="preserve"><value>Tahmini boyut</value></data>
   <data name="StorageEditElsewhere" xml:space="preserve"><value>Kendi ayarlarında değiştirin</value></data>
   <data name="StorageKeptForever" xml:space="preserve"><value>silinene kadar</value></data>
-  <data name="StorageKeptDays" xml:space="preserve"><value>{0} gün</value></data>
+  <data name="StorageKeptDays" xml:space="preserve"><value>{0, plural, one {# gün} other {# gün}}</value></data>
   <data name="StorageUnbounded" xml:space="preserve"><value>sınırsız büyür</value></data>
   <data name="StorageEstimateHint" xml:space="preserve"><value>Günde yaklaşık {1} satırla {0}</value></data>
   <data name="StorageTotal" xml:space="preserve"><value>Toplam yaklaşık {0} ({1}). Tahminler dizinleri içerir; silme sonrasında veritabanı dosyası yalnızca sıkıştırıldığında küçülür.</value></data>
@@ -4390,7 +4390,7 @@
   <data name="StorageItem_audit" xml:space="preserve"><value>Denetim günlüğü</value></data>
   <data name="StorageItem_chat_usage" xml:space="preserve"><value>Yapay zekâ sohbeti kullanım kayıtları</value></data>
   <data name="StorageItem_chat_conversations" xml:space="preserve"><value>Yapay zekâ sohbetleri</value></data>
-  <data name="RetentionResultTiers" xml:space="preserve"><value>{0} dakikalık kova, {1} saatlik ve {2} günlük özet, {3} bildirim ve {4} dizinleme çalıştırması kaldırıldı; {5} sorgu metni temizlendi.</value></data>
+  <data name="RetentionResultTiers" xml:space="preserve"><value>{0, plural, one {# dakikalık kova} other {# dakikalık kova}}, {1, plural, one {# saatlik} other {# saatlik}} ve {2, plural, one {# günlük özet} other {# günlük özet}}, {3, plural, one {# bildirim} other {# bildirim}} ve {4, plural, one {# dizinleme çalıştırması} other {# dizinleme çalıştırması}} kaldırıldı; {5, plural, one {# sorgu metni} other {# sorgu metni}} temizlendi.</value></data>
   <data name="DiagRptTitle" xml:space="preserve"><value>ContextIndex tanılama raporu</value></data>
   <data name="DiagRptGenerated" xml:space="preserve"><value>Oluşturulma: {0}</value></data>
   <data name="DiagRptRedactionNote" xml:space="preserve"><value>Gizli bilgi, belirteç, bağlantı dizesi, gömme uç noktası, belge içeriği veya sorgu metni içermez. Sunucu yolları &lt;project/folder&gt;, &lt;data&gt;, &lt;home&gt; ve &lt;path&gt; gibi yer tutucularla değiştirilir.</value></data>
@@ -4493,7 +4493,7 @@
   <data name="AiRtFilterCustomized" xml:space="preserve"><value>Özelleştirilmiş</value></data>
   <data name="AiRtFilterLoaded" xml:space="preserve"><value>Yüklü</value></data>
   <data name="AiRtFilterAll" xml:space="preserve"><value>Tümü</value></data>
-  <data name="AiRtModelCount" xml:space="preserve"><value>{1} modelden {0}</value></data>
+  <data name="AiRtModelCount" xml:space="preserve"><value>{1, plural, one {# modelden} other {# modelden}} {0}</value></data>
   <data name="AiRtModelColumn" xml:space="preserve"><value>Model</value></data>
   <data name="AiRtMemoryColumn" xml:space="preserve"><value>Bellek</value></data>
   <data name="AiRtModelEditLabel" xml:space="preserve"><value>{0} ayarlarını düzenle</value></data>
@@ -4503,7 +4503,7 @@
   <data name="AiRtModelEditTitle" xml:space="preserve"><value>{0} ayarları</value></data>
   <data name="AiRtModelEditHint" xml:space="preserve"><value>Bu değerler yalnızca bu model için geçerlidir; boş alanlar tüm modellerin varsayılanlarını kullanır.</value></data>
   <data name="AiRtModelDone" xml:space="preserve"><value>Tamam</value></data>
-  <data name="AiRtSumChats" xml:space="preserve"><value>{0} sohbet</value></data>
+  <data name="AiRtSumChats" xml:space="preserve"><value>{0, plural, one {# sohbet} other {# sohbet}}</value></data>
   <data name="AiRtSumMinutes" xml:space="preserve"><value>{0} dk</value></data>
   <data name="AiRtSumNever" xml:space="preserve"><value>asla kaldırılmaz</value></data>
   <data name="AiRtSumAutoOn" xml:space="preserve"><value>otomatik yüklenir</value></data>
@@ -4516,7 +4516,7 @@
   <data name="AiRtMakeRoomTurnOn" xml:space="preserve"><value>Aç</value></data>
   <data name="AiEventsTitle" xml:space="preserve"><value>Model olayları</value></data>
   <data name="AiEventsSubtitle" xml:space="preserve"><value>Yerel modellerin her yükleme, kaldırma, hata ve geri dönüşü, en yenisi önce. {0}</value></data>
-  <data name="AiEventsKeptDays" xml:space="preserve"><value>{0} günden eski olaylar silinir.</value></data>
+  <data name="AiEventsKeptDays" xml:space="preserve"><value>{0, plural, one {# günden} other {# günden}} eski olaylar silinir.</value></data>
   <data name="AiEventsKeptForever" xml:space="preserve"><value>Olaylar kalıcı olarak saklanır (Şundan eski model olaylarını sil: Asla).</value></data>
   <data name="AiEventsBack" xml:space="preserve"><value>Yerel yapay zekâ modelleri</value></data>
   <data name="AiEventsFilters" xml:space="preserve"><value>Olayları filtrele</value></data>
@@ -4524,7 +4524,7 @@
   <data name="AiEventsEvent" xml:space="preserve"><value>Ne oldu</value></data>
   <data name="AiEventsAllKinds" xml:space="preserve"><value>Tüm olaylar</value></data>
   <data name="AiEventsNone" xml:space="preserve"><value>Bu dönemde olay yok.</value></data>
-  <data name="AiEventsTotal" xml:space="preserve"><value>{0} olay</value></data>
+  <data name="AiEventsTotal" xml:space="preserve"><value>{0, plural, one {# olay} other {# olay}}</value></data>
   <data name="AiEventsLoadFailed" xml:space="preserve"><value>Olaylar yüklenemedi.</value></data>
   <data name="AiRtAllEvents" xml:space="preserve"><value>Bu modelin tüm olayları</value></data>
   <data name="AiEventRetention" xml:space="preserve"><value>Şundan eski model olaylarını sil</value></data>
@@ -4535,7 +4535,7 @@
   <data name="AiEventKeep1Year" xml:space="preserve"><value>1 yıl</value></data>
   <data name="AiEventKeep2Years" xml:space="preserve"><value>2 yıl</value></data>
   <data name="AiEventKeepNever" xml:space="preserve"><value>Asla</value></data>
-  <data name="AiEventKeepDays" xml:space="preserve"><value>{0} gün</value></data>
+  <data name="AiEventKeepDays" xml:space="preserve"><value>{0, plural, one {# gün} other {# gün}}</value></data>
   <data name="AiEvtKind_loaded" xml:space="preserve"><value>Bir yönetici tarafından yüklendi</value></data>
   <data name="AiEvtKind_auto_loaded" xml:space="preserve"><value>Otomatik yüklendi</value></data>
   <data name="AiEvtKind_reloaded" xml:space="preserve"><value>Yeniden yüklendi</value></data>
@@ -4606,7 +4606,7 @@
   <data name="ConnectorLastCheck" xml:space="preserve"><value>Son denetim {0} ({1}): {2}.</value></data>
   <data name="ConnectorLastCheckPassed" xml:space="preserve"><value>proje veritabanlarını hazırlamaya hazır</value></data>
   <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>hazır değil (denetimlere bakın)</value></data>
-  <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Her {0} dakikada bir otomatik denetlenir; bir denetim başarısız olursa yöneticilere bildirim gönderilir.</value></data>
+  <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Her {0, plural, one {# dakikada} other {# dakikada}} bir otomatik denetlenir; bir denetim başarısız olursa yöneticilere bildirim gönderilir.</value></data>
   <data name="ConnectorCheckScheduleOff" xml:space="preserve"><value>Otomatik denetimler kapalı (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</value></data>
   <data name="ConnectorTriggerScheduled" xml:space="preserve"><value>otomatik</value></data>
   <data name="ConnectorTriggerSave" xml:space="preserve"><value>kaydederken</value></data>
@@ -4731,7 +4731,7 @@
   <data name="UsageStatsNotRegistered" xml:space="preserve"><value>İlk gönderimde alıcı tarafından atanır</value></data>
   <data name="UsageStatsCollectingSince" xml:space="preserve"><value>Toplama başlangıcı</value></data>
   <data name="UsageStatsPending" xml:space="preserve"><value>Gönderilmeyi bekleyen saatler</value></data>
-  <data name="UsageStatsSent" xml:space="preserve"><value>Gönderilen saatler ({0} gün saklanır)</value></data>
+  <data name="UsageStatsSent" xml:space="preserve"><value>Gönderilen saatler ({0, plural, one {# gün} other {# gün}} saklanır)</value></data>
   <data name="UsageStatsChain" xml:space="preserve"><value>Bütünlük denetimi</value></data>
   <data name="UsageStatsChainOk" xml:space="preserve"><value>Sağlam</value></data>
   <data name="UsageStatsChainBroken" xml:space="preserve"><value>{0} numaralı saatte bozuk: saklanan istatistikler değiştirilmiş ve gönderilmiyor. Yeniden başlamak için yerel istatistikleri silin.</value></data>
@@ -4739,7 +4739,7 @@
   <data name="UsageStatsNotYet" xml:space="preserve"><value>Henüz yok</value></data>
   <data name="UsageStatsResult" xml:space="preserve"><value>Sonuç</value></data>
   <data name="UsageStatsNextSend" xml:space="preserve"><value>Sonraki gönderim</value></data>
-  <data name="UsageStatsResultSent" xml:space="preserve"><value>Gönderildi ({0} saat)</value></data>
+  <data name="UsageStatsResultSent" xml:space="preserve"><value>Gönderildi ({0, plural, one {# saat} other {# saat}})</value></data>
   <data name="UsageStatsResultNothing" xml:space="preserve"><value>Gönderilecek bir şey yok</value></data>
   <data name="UsageStatsResultChainBroken" xml:space="preserve"><value>Gönderilmedi: saklanan istatistikler değiştirilmiş</value></data>
   <data name="UsageStatsResultRegistrationFailed" xml:space="preserve"><value>Gönderilmedi: alıcıya kayıt başarısız oldu; daha sonra yeniden denenecek</value></data>
