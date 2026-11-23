@@ -376,7 +376,7 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
     public async Task Monitoring_settings_are_validated_saved_and_retention_runs()
     {
         await GotoAsync("/admin/monitoring");
-        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Monitoring");
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Monitoring settings");
         var stale = Page.GetByLabel("Index is stale after");
         await stale.FillAsync("0");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
@@ -430,7 +430,7 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
         await Expect(Page.GetByTestId("resource-indicator")).ToHaveCountAsync(0);
         var navigation = Page.GetByTestId("side-nav");
         await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = "Indexing Jobs" })).ToBeVisibleAsync();
-        foreach (var name in new[] { "Operations dashboard", "System monitor", "MCP analytics", "API analytics", "Search quality", "Model performance", "Monitoring" })
+        foreach (var name in new[] { "Operations dashboard", "System monitor", "MCP analytics", "API analytics", "Search quality", "Model performance", "Monitoring settings" })
             await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })).ToHaveCountAsync(0);
 
         foreach (var path in new[] { "/operations", "/monitoring/system", "/monitoring/api", "/monitoring/mcp", "/monitoring/search", "/monitoring/models", "/admin/monitoring" })

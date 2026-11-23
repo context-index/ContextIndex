@@ -23,16 +23,6 @@ public static class MonitoringUi
     public static string Percent(double? value) =>
         value is { } v ? v.ToString(v >= 10 || v == Math.Round(v) ? "0" : "0.#", CultureInfo.CurrentCulture) + " %" : "–";
 
-    /// <summary>Latency: "850 ms", "1.2 s".</summary>
-    public static string Ms(double? value) => value switch
-    {
-        null => "–",
-        >= 10_000 => (value.Value / 1000).ToString("0", CultureInfo.CurrentCulture) + " s",
-        >= 1_000 => (value.Value / 1000).ToString("0.0", CultureInfo.CurrentCulture) + " s",
-        >= 10 => value.Value.ToString("0", CultureInfo.CurrentCulture) + " ms",
-        _ => value.Value.ToString("0.#", CultureInfo.CurrentCulture) + " ms",
-    };
-
     public static string Bytes(long? value) => value is { } v ? Ui.Bytes(v) : "–";
 
     public static string Bytes(double? value) => value is { } v ? Ui.Bytes((long)Math.Round(v)) : "–";

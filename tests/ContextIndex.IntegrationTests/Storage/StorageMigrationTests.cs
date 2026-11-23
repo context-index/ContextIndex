@@ -177,8 +177,18 @@ public sealed class StorageMigrationTests
             // While indexing (or another change) holds the project, the change job waits instead of running concurrently.
             var job = await env.WithScopeAsync(sp => sp.GetRequiredService<StorageJobService>().StartAsync(Admin, "alpha",
                 new StorageChangeRequest { TargetProvider = "sqlite", Method = "copy", Confirmed = true, ConfirmProjectName = "Project alpha" }, Ct));
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
-            await env.Services.GetRequiredService<StorageJobRunner>().RunAsync(job.Id, timeout.Token);
+            // Cancelled once the job is seen waiting (a fixed timer could fire before the job got that far on a loaded machine).
+            using var stop = new CancellationTokenSource();
+            var running = env.Services.GetRequiredService<StorageJobRunner>().RunAsync(job.Id, stop.Token);
+            var deadline = DateTime.UtcNow.AddSeconds(60);
+            while ((await env.WithScopeAsync(sp => sp.GetRequiredService<StorageJobService>().GetJobAsync(Admin, job.Id, Ct))).Phase != "waiting")
+            {
+                Assert.False(running.IsCompleted, "The change job ended without waiting for the project.");
+                Assert.True(DateTime.UtcNow < deadline, "The change job did not start waiting for the project.");
+                await Task.Delay(50, Ct);
+            }
+            await stop.CancelAsync();
+            await running;
             var waited = await env.WithScopeAsync(sp => sp.GetRequiredService<StorageJobService>().GetJobAsync(Admin, job.Id, Ct));
             // It never started copying; cancelling the wait rolled the prepared database back.
             Assert.Equal(StorageJobStatuses.RolledBack, waited.Status);

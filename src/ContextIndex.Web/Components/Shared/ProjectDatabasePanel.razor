@@ -162,7 +162,7 @@
                         <div><dt>@L["Chunks"]</dt><dd>@plan.Source.Chunks.ToString("N0")</dd></div>
                         <div><dt>@L["Relations"]</dt><dd>@plan.Source.Relations.ToString("N0")</dd></div>
                         <div><dt>@L["EstimatedDiskSpace"]</dt><dd>@Ui.Bytes(plan.EstimatedBytes)@(plan.FreeBytes is { } free ? " · " + L["FreeSpace", Ui.Bytes(free)] : "")</dd></div>
-                        <div><dt>@L["EstimatedChangeDuration"]</dt><dd>@Ui.Duration(plan.EstimatedSeconds)</dd></div>
+                        <div><dt>@L["EstimatedChangeDuration"]</dt><dd>@Durations.Format(L, plan.EstimatedSeconds)</dd></div>
                     </dl>
                     @foreach (var blocker in plan.Blockers)
                     {

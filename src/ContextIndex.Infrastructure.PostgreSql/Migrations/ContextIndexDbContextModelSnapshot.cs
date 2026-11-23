@@ -17,7 +17,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261122013437_ChatModelEvents";
+    public override string LastMigrationId => "20261122170337_UsageBuckets";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1038,6 +1038,59 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("\"Status\" IN ('queued', 'running', 'validating')");
 
                 b.ToTable("ci_storage_jobs");
+            });
+
+        modelBuilder.Entity("ContextIndex.Infrastructure.UsageStatistics.UsageBucket", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("BatchId")
+                    .HasMaxLength(36)
+                    .HasColumnType("character varying(36)");
+
+                b.Property<string>("Counters")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Hash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("HourStart")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Mac")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("PreviousHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset?>("SentAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long>("Sequence")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Sequence")
+                    .IsUnique();
+
+                b.HasIndex("SentAt", "Sequence");
+
+                b.ToTable("ci_usage_buckets");
             });
 
         modelBuilder.Entity("ContextIndex.Modules.Chat.Conversations.ChatConversation", b =>

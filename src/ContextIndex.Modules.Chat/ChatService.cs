@@ -492,16 +492,16 @@ public sealed class ChatService(
         Allowed = settings.UserMemoryAllowed, Redacted = redacted,
     };
 
+    /// <summary>
+    /// The user's chat preferences (tracked), created on first use. Several first requests of a new user can run at once (conversations
+    /// started together): the row is inserted only when missing, atomically, and then read - whichever request inserted it.
+    /// </summary>
     private async Task<ChatUserSettings> UserSettingsAsync(string userId, CancellationToken cancellationToken)
     {
-        var user = db.ChatUserSettings.Local.FirstOrDefault(u => u.UserId == userId)
-                   ?? await db.ChatUserSettings.FirstOrDefaultAsync(u => u.UserId == userId, cancellationToken);
-        if (user is null)
-        {
-            user = new ChatUserSettings { UserId = userId };
-            db.ChatUserSettings.Add(user);
-        }
-        return user;
+        if (db.ChatUserSettings.Local.FirstOrDefault(u => u.UserId == userId) is { } tracked) return tracked;
+        if (await db.ChatUserSettings.FirstOrDefaultAsync(u => u.UserId == userId, cancellationToken) is { } stored) return stored;
+        await db.InsertIfMissingAsync(new ChatUserSettings { UserId = userId }, cancellationToken);
+        return await db.ChatUserSettings.FirstAsync(u => u.UserId == userId, cancellationToken);
     }
 
     /// <summary>The model the user chose last is preselected for new conversations (null: the default model).</summary>

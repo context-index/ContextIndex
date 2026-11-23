@@ -43,8 +43,4 @@ public static class ModelAdvice
 
     /// <summary>Estimated time to embed <paramref name="chunks"/> passages with the profile's model; null when unknown (server providers).</summary>
     public static TimeSpan? EstimateDuration(EmbeddingProfile profile, long chunks) => EmbeddingEstimates.Duration(profile, chunks);
-
-    /// <summary>"≈ 3h 05m" style duration (rounded up to whole minutes above one minute).</summary>
-    public static string Duration(TimeSpan duration) =>
-        duration.TotalMinutes < 1 ? "< 1m" : Ui.Duration(Math.Ceiling(duration.TotalMinutes) * 60);
 }

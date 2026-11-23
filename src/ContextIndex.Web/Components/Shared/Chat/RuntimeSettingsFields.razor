@@ -27,7 +27,7 @@
                      Min="1" Max="20" HelperText="@L["AiMaxBackgroundAnswersHint"]" Error="@Error("MaxBackgroundAnswersPerUser")"
                      data-testid="ai-rt-max-background" />
         <NumberField TValue="int" Label="@L["AiTimeout"]" Value="Settings.GenerationTimeoutSeconds" ValueChanged="v => Change(Settings with { GenerationTimeoutSeconds = v })"
-                     Min="10" Max="3600" Suffix="s" Error="@Error("GenerationTimeoutSeconds")" />
+                     Min="10" Max="3600" Suffix="@L["SecondsShort"]" Error="@Error("GenerationTimeoutSeconds")" />
     </div>
     <Checkbox Switch="true" Label="@L["AiRtAutoLoad"]" Description="@L["AiRtAutoLoadHint"]" Value="Runtime.AutoLoad" ValueChanged="v => ChangeRuntime(Runtime with { AutoLoad = v })"
               data-testid="ai-rt-auto-load" />
@@ -42,7 +42,7 @@
               Id="@RuntimeSettingAnchors.EnergySwitch" data-testid="ai-rt-energy" />
     <div class="ci-form-grid" style="--ci-min:220px">
         <NumberField TValue="int" Label="@L["AiIdleUnload"]" Value="Runtime.IdleUnloadMinutes" ValueChanged="v => ChangeRuntime(Runtime with { IdleUnloadMinutes = v })"
-                     Min="1" Max="10080" Suffix="min" Disabled="@(!Runtime.EnergySaving)" Error="@Error("Runtime.IdleUnloadMinutes")" Id="@RuntimeSettingAnchors.IdleMinutes" data-testid="ai-rt-idle" />
+                     Min="1" Max="10080" Suffix="@L["MinutesShort"]" Disabled="@(!Runtime.EnergySaving)" Error="@Error("Runtime.IdleUnloadMinutes")" Id="@RuntimeSettingAnchors.IdleMinutes" data-testid="ai-rt-idle" />
     </div>
     <div class="ci-rts-schedules" data-testid="ai-rt-schedules">
         <h4 class="ci-rts-subtitle">@L["AiRtSchedules"]</h4>
@@ -60,7 +60,7 @@
                                Error="@Error($"Runtime.Schedules[{index}]")" />
                     <TextField Label="@L["AiRtFrom"]" Type="time" Value="@schedule.From" ValueChanged="v => SetSchedule(index, schedule with { From = v ?? string.Empty })" />
                     <TextField Label="@L["AiRtTo"]" Type="time" Value="@schedule.To" ValueChanged="v => SetSchedule(index, schedule with { To = v ?? string.Empty })" />
-                    <NumberField TValue="int" Label="@L["AiRtMinIdle"]" Value="schedule.MinIdleMinutes" Min="0" Max="1440" Suffix="min"
+                    <NumberField TValue="int" Label="@L["AiRtMinIdle"]" Value="schedule.MinIdleMinutes" Min="0" Max="1440" Suffix="@L["MinutesShort"]"
                                  ValueChanged="v => SetSchedule(index, schedule with { MinIdleMinutes = v })" />
                 </div>
                 <div class="ci-rts-days" role="group" aria-label="@L["AiRtDays"]">

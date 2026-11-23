@@ -16,8 +16,8 @@ The namespaces are the ones these types always had. They used to live in the `Co
 `PluginSdkTests.A_plugin_built_against_the_former_core_contract_assembly_still_loads_and_runs`). New plugins reference the SDK only; other
 `ContextIndex.Core` types are host internals without a compatibility promise.
 
-The package is built by CI and attached to every GitHub release (`ContextIndex.Plugins.Sdk.<version>.nupkg`, CISAL 1.0); it is not published to
-a public feed. Use it from a local folder or a private feed (`dotnet nuget add source <folder>`).
+The package is built by CI and attached to every GitHub release (`ContextIndex.Plugins.Sdk.<version>.nupkg`, [CISAL 1.0](../LICENSE.md)); it is not published to
+a public feed. Developing a plugin with it requires a written authorization (CISAL Section 7). Use it from a local folder or a private feed (`dotnet nuget add source <folder>`).
 
 ## Versions and compatibility
 

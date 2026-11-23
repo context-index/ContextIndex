@@ -69,7 +69,7 @@
                     }
                     else
                     {
-                        <span class="ci-chat-reasoning-label">@(Message.ReasoningMs > 0 ? L["ChatReasoningDone", Ui.Duration(Message.ReasoningMs / 1000.0)] : L["ChatReasoning"])</span>
+                        <span class="ci-chat-reasoning-label">@(Message.ReasoningMs > 0 ? L["ChatReasoningDone", Durations.Format(L, Message.ReasoningMs / 1000.0)] : L["ChatReasoning"])</span>
                     }
                     <Icon Path="@Icons.ChevronDown" Size="14" Class="ci-chat-reasoning-chevron" />
                 </summary>
@@ -244,7 +244,7 @@
                 <span class="ci-chat-metrics ci-mono" data-testid="chat-metrics">
                     @if (Message.DurationMs > 0)
                     {
-                        @Ui.Duration(Message.DurationMs / 1000.0)
+                        @Durations.Format(L, Message.DurationMs / 1000.0)
                     }
                     @if (Message.CompletionTokens > 0)
                     {
@@ -383,7 +383,7 @@
     {
         var parts = new List<string> { call.Trigger == ChatToolTriggers.Model ? L["ChatToolByModel"] : L["ChatToolByQuestion"] };
         if (call.Error is { } error) parts.Add(error);
-        if (call.DurationMs > 0) parts.Add(Ui.Duration(call.DurationMs / 1000.0));
+        if (call.DurationMs > 0) parts.Add(Durations.Format(L, call.DurationMs / 1000.0));
         return string.Join(" · ", parts);
     }
 

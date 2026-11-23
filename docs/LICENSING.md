@@ -1,6 +1,7 @@
 # Licensing for plugin publishers
 
-ContextIndex is source-available under CISAL 1.0 and has no license checks of its own. Publishers of **closed-source plugins** can enforce their own
+ContextIndex is source-available under [CISAL 1.0](../LICENSE.md) and has no license checks of its own. Developing and distributing
+plugins requires a written authorization (CISAL Section 7). Authorized publishers of **closed-source plugins** can enforce their own
 license terms inside their plugin with the helpers in `ContextIndex.Plugins.Licensing` (CISAL 1.0, built-in .NET cryptography only). This
 page describes the license format, how enforcement works, what the host provides, the developer tooling and - honestly - what the
 mechanism can and cannot prevent.
@@ -14,7 +15,7 @@ A plugin runs on a machine its user controls. **No offline protection is unbreak
 
 - .NET assemblies can be decompiled; the check can be found and patched out of the plugin, and the embedded public key replaced with
   the attacker's own (then the attacker can sign licenses for the patched copy).
-- ContextIndex itself is source-available code: anyone can modify the host so that it hands a plugin a fake installation id, a
+- ContextIndex itself is source-available code: anyone with a copy can technically modify the host so that it hands a plugin a fake installation id, a
   fake clock, a fake license file or empty "evidence".
 - Someone with full control can delete every clock high-water mark (plugin data directory **and** the database rows **and** audit
   entries) before turning the clock back, or restore an old backup of all of them.

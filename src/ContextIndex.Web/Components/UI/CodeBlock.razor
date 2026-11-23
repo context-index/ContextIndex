@@ -1,3 +1,4 @@
+@inject IStringLocalizer<SharedResource> L
 @* Read-only code: language label, optional title and line numbers, copy button, horizontal scroll. *@
 <div class="ci-codeblock @Class" data-testid="@TestId">
     @if (ShowBar)
@@ -14,7 +15,13 @@
                 }
                 @TitleContent
             </span>
-            @if (Copy)
+            @if (Copy && StaticCopy)
+            {
+                @* Static server rendering (no circuit): js/ci.js copies the code of the referenced element. *@
+                <button type="button" class="ci-btn ci-btn-secondary ci-btn-sm" data-ci-copy-from="@codeId" data-copied="@L["Copied"]"
+                        aria-label="@($"{L["Copy"]}: {Title ?? Language ?? AriaLabel}")">@L["Copy"]</button>
+            }
+            else if (Copy)
             {
                 <CopyButton Text="@Code" What="@(Title ?? Language)" Variant="ButtonVariant.Secondary" />
             }
@@ -36,18 +43,22 @@
         }
         else
         {
-            <pre class="@(Wrap ? "ci-codeblock-wrap" : null)"><code>@Code</code></pre>
+            <pre class="@(Wrap ? "ci-codeblock-wrap" : null)"><code id="@(StaticCopy ? codeId : null)">@Code</code></pre>
         }
     </div>
 </div>
 
 @code {
+    private readonly string codeId = UiIds.Next("code");
+
     [Parameter, EditorRequired] public string Code { get; set; } = "";
     [Parameter] public string? Language { get; set; }
     [Parameter] public string? Title { get; set; }
     [Parameter] public RenderFragment? TitleContent { get; set; }
     [Parameter] public string? AriaLabel { get; set; }
     [Parameter] public bool Copy { get; set; } = true;
+    /// <summary>The copy button works without an interactive circuit (statically rendered pages such as the first-run setup).</summary>
+    [Parameter] public bool StaticCopy { get; set; }
     [Parameter] public bool LineNumbers { get; set; }
     [Parameter] public int StartLine { get; set; } = 1;
     [Parameter] public int? HighlightFrom { get; set; }

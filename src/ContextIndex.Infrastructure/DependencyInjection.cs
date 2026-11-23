@@ -166,6 +166,13 @@ public static class DependencyInjection
         services.AddSingleton<Updates.UpdateService>();
         services.AddSingleton<Updates.UpdateDownloadService>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<Updates.UpdateCheckBackgroundService>();
+        // Anonymous usage statistics: collected from the stored telemetry, sent once a day by the web host to the receiver (HTTPS to public
+        // addresses only, no redirects; nothing is sent while no receiver is configured).
+        services.AddHttpClient(UsageStatistics.UsageReceiverClient.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(30))
+            .ConfigurePrimaryHttpMessageHandler(Updates.OutboundHttp.CreateHandler);
+        services.AddSingleton<UsageStatistics.UsageReceiverClient>();
+        services.AddSingleton<UsageStatistics.UsageStatisticsService>();
+        if (host == ContextIndexHostKind.Web) services.AddHostedService<UsageStatistics.UsageStatisticsBackgroundService>();
         // Which release notes each user has seen (the in-app "What's new"; no network).
         services.AddScoped<ReleaseNotes.IReleaseNotesSeenStore, ReleaseNotes.ReleaseNotesSeenStore>();
 

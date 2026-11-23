@@ -34,7 +34,8 @@ public sealed class PostgresConnectorTests(PostgresConnectorServer server) : ICl
     public async Task The_owner_and_runtime_roles_pass_every_check_without_changing_the_server()
     {
         await using var env = await CreateEnvironmentAsync();
-        var databasesBefore = await server.ScalarAsync<long>("SELECT COUNT(*) FROM pg_database");
+        // The server is shared with other tests and processes: a database the test created would be owned by this fixture's owner role.
+        var databasesBefore = await server.DatabasesOwnedByOwnerAsync();
         var report = await TestAsync(env);
         Assert.True(report.CanProvision, string.Join("; ", report.Checks.Select(c => $"{c.Id}={c.Status}: {c.Message}")));
         foreach (var id in new[] { ConnectorCheckIds.Connectivity, ConnectorCheckIds.Authentication, ConnectorCheckIds.ServerVersion, ConnectorCheckIds.CreateDatabase,
@@ -45,7 +46,7 @@ public sealed class PostgresConnectorTests(PostgresConnectorServer server) : ICl
             Assert.Contains("certificate and host name validated", report.Checks.Single(c => c.Id == ConnectorCheckIds.Tls).Message);
         Assert.Contains("least privilege", report.Checks.Single(c => c.Id == ConnectorCheckIds.RuntimeRole).Message);
         Assert.Equal(CheckStatus.Unknown, report.Status(ConnectorCheckIds.ProvisioningProbe));
-        Assert.Equal(databasesBefore, await server.ScalarAsync<long>("SELECT COUNT(*) FROM pg_database"));
+        Assert.Equal(databasesBefore, await server.DatabasesOwnedByOwnerAsync());
         Assert.NotNull(report.ServerVersion);
         // The stored status reflects the last test of the saved profile.
         var view = (await env.WithScopeAsync(sp => sp.GetRequiredService<DatabaseConnectorService>().GetAsync(Admin, ConnectorTypes.PostgreSql, Ct)))!;
@@ -59,7 +60,8 @@ public sealed class PostgresConnectorTests(PostgresConnectorServer server) : ICl
         await using var env = await CreateEnvironmentAsync();
         var report = await TestAsync(env, probe: true);
         Assert.Equal(CheckStatus.Verified, report.Status(ConnectorCheckIds.ProvisioningProbe));
-        Assert.Equal(0L, await server.ScalarAsync<long>("SELECT COUNT(*) FROM pg_database WHERE datname LIKE 'ci_probe_%'"));
+        // Only this fixture's probe databases (owned by its owner role): other processes may be probing the same server right now.
+        Assert.DoesNotContain(await server.DatabasesOwnedByOwnerAsync(), d => d.StartsWith("ci_probe_", StringComparison.Ordinal));
     }
 
     [Fact]

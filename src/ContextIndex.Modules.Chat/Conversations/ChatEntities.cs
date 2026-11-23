@@ -216,4 +216,9 @@ public interface IChatDb
     /// <summary>The model runtime's events (load, unload, failure, fallback, ...), kept for the audit (<see cref="Runtime.ModelEventService"/>).</summary>
     DbSet<Runtime.ChatModelEventRecord> ChatModelEvents { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Inserts <paramref name="row"/> unless a row with its key exists, in one atomic statement (no race between requests that create the
+    /// same row at the same time); true when this call inserted it. Runs at once and does not use the change tracker.
+    /// </summary>
+    Task<bool> InsertIfMissingAsync<TEntity>(TEntity row, CancellationToken cancellationToken = default) where TEntity : class;
 }

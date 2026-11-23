@@ -2,9 +2,12 @@ using Microsoft.AspNetCore.Components.Routing;
 
 namespace ContextIndex.Web.Components.UI;
 
-/// <summary>An entry of the side navigation. LabelKey is a SharedResource key.</summary>
+/// <summary>
+/// An entry of the side navigation. LabelKey is a SharedResource key. <paramref name="NewTab"/> marks a page outside the Blazor
+/// application (the API reference): the side navigation opens it in a new tab, the global search with a full page load.
+/// </summary>
 public sealed record NavEntry(string LabelKey, string Href, string Icon, NavLinkMatch Match = NavLinkMatch.Prefix, bool AdminOnly = false,
-    IReadOnlyList<string>? Also = null)
+    IReadOnlyList<string>? Also = null, bool NewTab = false)
 {
     /// <summary>True when the (base-relative, query-less) path belongs to this entry.</summary>
     public bool Owns(string path)
@@ -35,7 +38,9 @@ public static class NavCatalog
             new("NavSupport", "/support", Icons.Heart),
             new("NavReleaseNotes", "/release-notes", Icons.Megaphone),
         ]),
-        new("NavOperations",
+        // Day-to-day state of the instance: indexing, the administrators' dashboards and analytics, reports and the
+        // user's own usage and notifications.
+        new("Monitoring",
         [
             new("NavIndexingJobs", "/indexing", Icons.Refresh),
             new("NavOperationsDashboard", "/operations", Icons.Activity, AdminOnly: true),
@@ -44,16 +49,26 @@ public static class NavCatalog
             new("NavChatAnalytics", "/monitoring/chat", Icons.Chat, AdminOnly: true),
             new("NavApiAnalytics", "/monitoring/api", Icons.Code, AdminOnly: true),
             new("NavSearchQuality", "/monitoring/search", Icons.Search, AdminOnly: true),
+            new("Reports", "/reports", Icons.Chart),
+            new("NavMyUsage", "/account/usage", Icons.Activity),
+            new("NavMyNotifications", "/account/notifications", Icons.Bell),
+        ]),
+        // Embedding and local chat models (administrators only: the section is not shown to other users).
+        new("NavAi",
+        [
             new("NavModels", "/admin/models", Icons.Chip, AdminOnly: true),
             new("NavAiModels", "/admin/ai-models", Icons.Sparkle, AdminOnly: true),
             new("NavModelPerformance", "/monitoring/models", Icons.Timer, AdminOnly: true),
-            new("Plugins", "/admin/plugins", Icons.Plug, AdminOnly: true),
+        ]),
+        // Connecting clients: MCP and integrations, the API reference (a separate page, opened in a new tab), API keys,
+        // OAuth clients and plugins.
+        new("NavDevelopers",
+        [
             new("NavIntegrations", "/developers", Icons.Link),
+            new("NavApiDocs", "/api/docs", Icons.Book, NewTab: true),
             new("NavApiAccess", "/account/api-keys", Icons.Code),
-            new("NavMyUsage", "/account/usage", Icons.Activity),
-            new("NavMyNotifications", "/account/notifications", Icons.Bell),
             new("OAuthClients", "/admin/oauth-clients", Icons.Key, AdminOnly: true),
-            new("Reports", "/reports", Icons.Chart),
+            new("Plugins", "/admin/plugins", Icons.Plug, AdminOnly: true),
         ]),
         new("Administration",
         [
@@ -65,9 +80,14 @@ public static class NavCatalog
             new("DatabaseConnections", "/admin/database-connections", Icons.Server, AdminOnly: true),
             new("Database", "/admin/database", Icons.Database, AdminOnly: true),
             new("Settings", "/admin/settings", Icons.Sliders, AdminOnly: true),
+            new("NavUsageStatistics", "/admin/usage-statistics", Icons.Chart, AdminOnly: true),
             new("NavUpdates", "/admin/updates", Icons.Download, AdminOnly: true),
         ]),
     ];
+
+    /// <summary>True when <paramref name="href"/> is an entry that is not a page of the Blazor application (needs a full page load).</summary>
+    public static bool IsNewTab(string href) =>
+        Sections.Any(s => s.Entries.Any(e => e.NewTab && string.Equals(e.Href, href.Split('?', '#')[0], StringComparison.OrdinalIgnoreCase)));
 
     /// <summary>Section and entry of a base-relative path ("explore/entity?key=…").</summary>
     public static (NavSection Section, NavEntry Entry)? Find(string relativePath)

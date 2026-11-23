@@ -151,6 +151,36 @@ public sealed class PostgreSqlProviderModule : IDatabaseProviderModule
         }
     }
 
+    public async Task<Storage.PostgresSetupFacts?> GetSetupFactsAsync(string connectionString, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var builder = new NpgsqlConnectionStringBuilder(connectionString) { Pooling = false };
+            NpgsqlConnection connection;
+            try
+            {
+                connection = new NpgsqlConnection(builder.ConnectionString);
+                await connection.OpenAsync(cancellationToken);
+            }
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.InvalidCatalogName && !string.Equals(builder.Database, "postgres", StringComparison.Ordinal))
+            {
+                // The management database is created on first start: read the server through the maintenance database.
+                builder.Database = "postgres";
+                connection = new NpgsqlConnection(builder.ConnectionString);
+                await connection.OpenAsync(cancellationToken);
+            }
+            await using (connection)
+            {
+                return await PostgresSetupFactsReader.ReadAsync(connection, builder.Host, builder.Port,
+                    ct => PostgresSetupFactsReader.VectorInTemplate1Async(builder, ct), cancellationToken);
+            }
+        }
+        catch (Exception ex) when (ex is NpgsqlException or ArgumentException or TimeoutException or InvalidOperationException or System.Data.DataException)
+        {
+            return null;
+        }
+    }
+
     public async Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, CancellationToken cancellationToken)
     {
         try

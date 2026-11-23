@@ -98,7 +98,9 @@ public sealed class ChatWebSearchTests
     public async Task Unsafe_or_unsuitable_pages_are_refused(string path, string reason)
     {
         await using var pages = await PagesAsync();
-        var limits = Limits with { Timeout = TimeSpan.FromSeconds(1) };
+        // The fetch timeout covers the whole fetch (connection, every redirect, the body). Only /slow is about the timeout (its page takes
+        // 10 s, so 1 s always expires); the other refusals get a deadline that a loaded machine cannot reach before the refusal itself.
+        var limits = Limits with { Timeout = path == "/slow" ? TimeSpan.FromSeconds(1) : TimeSpan.FromSeconds(30) };
         var error = await Assert.ThrowsAsync<WebFetchException>(() => TestFetcher().FetchAsync(new Uri(pages.BaseUrl + path), limits, CancellationToken.None));
         Assert.Contains(reason, error.Message, StringComparison.Ordinal);
     }

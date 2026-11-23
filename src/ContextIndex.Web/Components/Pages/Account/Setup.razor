@@ -89,7 +89,7 @@
     else
     {
         <p class="ci-help">@L["SetupPostgresHint"]</p>
-        <form method="post" action="/account/setup/database" class="ci-stack" data-testid="setup-postgres-form">
+        <form method="post" action="/account/setup/database" class="ci-stack" id="setup-postgres-form" data-testid="setup-postgres-form">
             <AntiforgeryToken />
             <div class="ci-field">
                 <label for="pgHost" class="ci-label ci-label-required">@L["HostOrIp"]</label>
@@ -156,7 +156,7 @@
             }
             @if (entry.Report is { } report)
             {
-                <ConnectorChecks Report="report" />
+                <ConnectorChecks Report="report" Static="true" RetestForm="setup-postgres-form" RetestName="intent" RetestValue="@SetupDatabaseStep.IntentTest" />
             }
         }
     }
@@ -194,6 +194,8 @@
                     <div class="ci-help" id="token-help">@L["SetupTokenHint"]</div>
                 </div>
             }
+            @* Anonymous usage statistics: on by default, explained here, the real report one click away. *@
+            <UsageStatisticsSetupOption />
             <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.ShieldCheck">@L["CreateAdministrator"]</Button>
         </form>
         <p class="ci-help">@L["SetupNextSteps"]</p>
