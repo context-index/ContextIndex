@@ -57,7 +57,7 @@ public sealed class ProjectStructureTests(ServerFixture fixture, PlaywrightFixtu
 
         var section = Page.GetByTestId("project-structure");
         await Expect(section.GetByRole(AriaRole.Heading, new() { Name = "Structure" })).ToBeVisibleAsync();
-        await Expect(section.GetByTestId("project-structure-summary")).ToHaveTextAsync("4 sub-projects · 2 entry points · 1 test projects");
+        await Expect(section.GetByTestId("project-structure-summary")).ToHaveTextAsync("4 sub-projects · 2 entry points · 1 test project");
         await Expect(section.GetByTestId("structure-container")).ToContainTextAsync("Market");
         await Expect(section.GetByTestId("structure-container")).ToContainTextAsync("4 members");
         var items = section.GetByTestId("structure-subproject");
