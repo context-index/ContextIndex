@@ -301,7 +301,7 @@ internal static class CodeModules
         return result;
     }
 
-    private static string? JavaScript(string specifier, string path, LanguageProfile profile)
+    internal static string? JavaScript(string specifier, string path, LanguageProfile profile)
     {
         if (specifier.Length == 0) return null;
         if (specifier.StartsWith("./", StringComparison.Ordinal) || specifier.StartsWith("../", StringComparison.Ordinal) || specifier is "." or ".."
@@ -322,7 +322,7 @@ internal static class CodeModules
         return "package:npm/" + package.ToLowerInvariant();
     }
 
-    private static IEnumerable<string> PythonFrom(string module, string? names, string moduleId, string path, LanguageProfile profile)
+    internal static IEnumerable<string> PythonFrom(string module, string? names, string moduleId, string path, LanguageProfile profile)
     {
         if (!module.StartsWith('.'))
         {
@@ -349,7 +349,7 @@ internal static class CodeModules
         }
     }
 
-    private static string PythonAbsolute(string module)
+    internal static string PythonAbsolute(string module)
     {
         var first = module.Split('.')[0];
         return PythonStandardLibrary.Contains(first) ? "package:python/" + first.ToLowerInvariant() : LibraryKey(Join(module.Split('.')));
@@ -393,7 +393,7 @@ internal static class CodeModules
         }
     }
 
-    private static string GoKey(string importPath)
+    internal static string GoKey(string importPath)
     {
         var path = importPath.Trim();
         var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);

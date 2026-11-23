@@ -23,11 +23,12 @@ Prints every project with its folders:
 ```text
 shop  Shop system  (enabled, Inherit)
     - docs: /srv/sources/shop-system [Mixed, git Auto]
+    - mirror:  [Mixed, git RemoteMirror main, remote https://git.example.org/platform.git]
 ```
 
 Line 1: id, name, `enabled` or `disabled`, and the schedule (`Inherit`, `Manual`, `Interval` or `Watch`). Each folder: name, path,
-kind (`Documentation`, `Code`, `Mixed`), Git mode (`Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`) and, for `Ref` and
-`RemoteMirror`, the ref. No projects: no output, exit code `0`.
+kind (`Documentation`, `Code`, `Mixed`), Git mode (`Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`), the ref when one is set
+and, for a remote mirror, its remote URL. No projects: no output, exit code `0`.
 
 ## projects add {#projects-add}
 
@@ -51,22 +52,22 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 | `name=path` | required, first | The folder name (1–63 lowercase letters, digits, `-` or `_`, unique in the project; capitals are converted to lowercase) and its **absolute** path as seen by this machine (or by the container). For a remote mirror leave the path empty: `mirror=`. |
 | `kind=` | `documentation` | `documentation`, `code` or `mixed`. |
 | `ref=` | – | A branch, tag or commit: index that ref from Git objects (Git mode `Ref`), never the working tree. |
-| `remote=` | – | A remote repository URL (`https://`, `ssh://` or `git@host:path`, without credentials): ContextIndex keeps a private mirror in the data directory and indexes the ref (Git mode `RemoteMirror`). Requires a `ref=`, written **before** `remote=`. |
+| `remote=` | – | A remote repository URL (`https://`, `ssh://` or `git@host:path`, without credentials): ContextIndex keeps a private mirror in the data directory and indexes the ref (Git mode `RemoteMirror`). Requires a `ref=` (before or after it). |
 | `scope=` | `local` | `local` or `approved`. Approved sources are what agents get with `approvedOnly=true`. |
-| `git=` | `Auto` (or as set by `ref=`/`remote=`) | The Git mode explicitly: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror` or `None` (plain file system even inside a repository). |
+| `git=` | derived, see below | The Git mode explicitly: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror` or `None` (plain file system even inside a repository). |
 
 Parts are separated by `;`, spaces around them are trimmed, and the values are not case-sensitive (except names, paths, refs and
-URLs). The parts are applied from left to right, and both `ref=` and `remote=` set the Git mode: `ref=` sets `Ref`, `remote=` sets
-`RemoteMirror`. Whichever comes **last** wins, so a remote mirror needs `ref=main;remote=<url>`, not the other way round.
-Include and exclude patterns, the maximum file size and `.gitignore` handling keep their defaults; change them in the web app.
+URLs). `name=path` comes first; **the other parts may come in any order**, each at most once. The Git mode follows from the parts, not
+from their order:
 
-:::warning[Remote mirrors: ref before remote]
+1. `git=` when it is given;
+2. otherwise `RemoteMirror` when there is a `remote=`;
+3. otherwise `Ref` when there is a `ref=`;
+4. otherwise `Auto`.
 
-The usage text shows `[;ref=branch][;remote=url]`. Written in that order, the folder becomes a `Ref` folder on the given path instead
-of a remote mirror, and validation fails with <span class="ci-msg">The folder does not exist or is not accessible to the
-server.</span> (or the path's own message). Put `ref=` first, or end the specification with `git=RemoteMirror`.
-
-:::
+So `ref=main;remote=<url>` and `remote=<url>;ref=main` are the same remote mirror. (Earlier versions applied the parts from left to
+right, and the last of `ref=` and `remote=` decided the mode.) Include and exclude patterns, the maximum file size and `.gitignore`
+handling keep their defaults; change them in the web app.
 
 On success: <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; folder(s).</span> The project is not indexed yet: run
 [`contextindex index <id>`](./index-command.md), or let its schedule do it in the web app.
@@ -96,9 +97,12 @@ Other errors:
 
 | Message | Cause |
 |---|---|
-| <span class="ci-msg">error: Usage: contextindex projects add &lt;id&gt; [--name N] --folder name=path[;kind=documentation\|code\|mixed][;ref=branch] ...</span> | No id. |
-| <span class="ci-msg">error: Folder '&lt;spec&gt;' must look like name=path.</span> | The first part of a `--folder` value has no `=`. |
-| <span class="ci-msg">error: Requested value '&lt;value&gt;' was not found.</span> | An unknown `kind=`, `scope=` or `git=` value. |
+| <span class="ci-msg">error: Usage: contextindex projects add &lt;id&gt; [--name N] [--schedule Manual\|Interval\|Watch\|Inherit] --folder name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode] ...</span> | No id. |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;' must start with name=path (name=path[;kind=documentation\|code\|mixed][;ref=branch][;remote=url][;scope=local\|approved][;git=mode]).</span> | The first part of a `--folder` value has no `=` or no name. |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;part&gt;' must look like key=value (…).</span> | A later part without `=` or without a value (earlier versions crashed here). |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | A part appears twice. |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;': unknown part '&lt;key&gt;='. Use kind=, ref=, remote=, scope= or git= (…).</span> | A misspelled part. |
+| <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;value&gt;' is not a valid kind= value. Use one of: documentation, code, mixed.</span> | An unknown `kind=` value; the same for `scope=` (`local, approved`) and `git=` (`Auto, WorkingTree, Ref, RemoteMirror, None`). |
 | A source policy message, for example <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | The path is outside the allowed source roots (`ContextIndex__AllowedSourceRoots__*`), is a device path, a broken link or the data directory itself, or the remote host is not allowed (`ContextIndex__Git__AllowedRemoteHosts__*`). The message names the configuration entry that would allow it. See [Security hardening](../administration/security-hardening.md). |
 
 ## projects remove {#projects-remove}

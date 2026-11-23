@@ -104,20 +104,30 @@ Register-ScheduledTask -TaskName 'ContextIndex' -Action $action -Trigger $trigge
 
 ## Run as a Windows service {#run-as-a-windows-service}
 
-The web host is a console application **without Windows service integration**: it does not report to the service control manager.
-Registered directly with `sc.exe create`, the service does not start (Windows reports that it did not respond in time, error 1053).
-To run ContextIndex as a service, use a service wrapper that starts console applications (for example WinSW or NSSM), and keep these
-points in mind:
+The web host runs natively as a Windows service: it reports its state to the Service Control Manager, uses the folder of
+`ContextIndex.Web.exe` as its content root and writes warnings and errors to the Event Log as well. Extract the archive to a
+machine-wide folder (for example `C:\Program Files\ContextIndex`), then, in an **elevated** PowerShell:
+
+```powershell
+& "C:\Program Files\ContextIndex\contextindex-<version>-win-x64\cli\contextindex.exe" service install
+contextindex service status
+```
+
+[`contextindex service install`](../cli/service.md) registers the service `ContextIndex` (start *Automatic (Delayed Start)*, account
+*LocalService*, restart after failures), gives it the data directory `C:\ProgramData\ContextIndex`, registers the Event Log source and
+starts it. Details, the options and updates: [Running as a service](../administration/running-as-a-service.md#windows-service).
 
 | Point | Why |
 |---|---|
-| Set `ContextIndex__DataDirectory` explicitly in the service's environment | The default data directory belongs to the account that runs the process. A service account has its own profile. |
+| The service has its **own data directory** | The default data directory belongs to the account that runs the process. The service uses `C:\ProgramData\ContextIndex`, not your `%LOCALAPPDATA%\ContextIndex`: its first start is a new installation with its own first-run setup. To serve your existing installation, see [Existing installation](../administration/running-as-a-service.md#existing-installation). |
 | Keep the same account for good | On Windows the key ring is protected with DPAPI for the account that runs ContextIndex. Another account cannot decrypt it: users have to sign in again, and the saved database passwords and the PostgreSQL connection of the management database cannot be read. |
-| Run the CLI as the same account with the same data directory | `contextindex reset-password`, `backup` and `migrate` need the same key ring. |
+| Run the CLI with the service's data directory | `contextindex --data C:\ProgramData\ContextIndex …`. Commands that need stored secrets need the service account's key ring; use the web interface for them. |
+| Source folders must be readable by the service account | *LocalService* cannot read your user profile and reads network shares anonymously. Grant read access (`icacls D:epos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) or use `--account NetworkService`. |
 | Expect the AI chat on the CPU | Services run without a desktop session; the GPU driver's Vulkan loader often cannot be used there (*The Vulkan driver could not be initialized*). |
-| Logs | The web host writes its log to the console only. Let the wrapper write the console output to a file. |
+| Logs | Warnings and errors (including the one-time setup token) in the Event Viewer: *Windows Logs → Application*, source `ContextIndex`. |
 
-For a personal installation, the [scheduled task](#5-start-automatically-at-sign-in) is simpler and keeps the GPU.
+For a personal installation, the [scheduled task](#5-start-automatically-at-sign-in) is simpler and keeps your data directory and the
+GPU.
 
 ## Firewall and network {#firewall-and-network}
 

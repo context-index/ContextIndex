@@ -5,7 +5,8 @@ description: "Use a PostgreSQL server for the management database and the projec
 
 ContextIndex can keep its data on a PostgreSQL server instead of SQLite files. This is the recommended setup for team servers, for many
 concurrent users and for very large projects: the vectors stay in the database with an HNSW index (pgvector) instead of being loaded
-into memory.
+into memory. Keyword search finds and ranks exactly like on SQLite ([Keyword search on
+PostgreSQL](../administration/database#keyword-search-on-postgresql)), so a project gives the same results on both.
 
 PostgreSQL is used in two independent places:
 
@@ -170,6 +171,9 @@ section *Connections* (<span class="ci-ui">The server can run out of connections
   recovery): the management database and every project database (`ci_…`).
 - By default the web host **refuses** to upgrade the schema of a PostgreSQL database. Back up, then run
   `contextindex migrate --confirm-backup` with the new version. See [Upgrading](./upgrading#postgresql-direct-installation-or-server).
+- **Knowledge schema version 2** (keyword search that finds and ranks exactly like SQLite) needs this confirmed upgrade too:
+  `contextindex migrate --confirm-backup`. The step only adds two columns; the existing chunks are filled in the background, and
+  search works throughout. See [Keyword search on PostgreSQL](../administration/database#keyword-search-on-postgresql).
 - The key ring in the data directory decrypts the saved passwords: back it up with the dumps. See
   [Backup and restore](./backup-and-restore#postgresql).
 

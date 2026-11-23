@@ -167,8 +167,9 @@ flowchart LR
   copies left in another database are hidden.
 - **Merging rankings.** Lists whose scores are comparable (the same full-text engine, or cosine similarity of the same embedding model)
   are merged by score; keyword lists of several databases of one engine are first re-scored with corpus-wide statistics (corpus-wide
-  IDF, re-normalized chunk lengths). Lists of different scales are fused by rank (reciprocal-rank fusion), so SQLite's FTS5 BM25 is never
-  compared with PostgreSQL's `ts_rank`. Failing or slow databases are reported per project (`failedProjects`) and skipped.
+  IDF, re-normalized chunk lengths). Both engines compute FTS5's BM25 on the same tokens (knowledge schema version 2), so SQLite and
+  PostgreSQL keyword lists rank alike; lists of different scales (keyword against semantic, different embedding models) are fused by
+  rank (reciprocal-rank fusion). Failing or slow databases are reported per project (`failedProjects`) and skipped.
 - **`KnowledgeStorePool`** opens project databases lazily (the schema is checked once per process), shares them between callers,
   closes them after `ContextIndex:Storage:IdleCloseMinutes` (default 10) without use and closes the least recently used ones beyond
   `ContextIndex:Storage:MaxOpenDatabases` (default 64). Closing releases pooled connections, caches and the SQLite in-memory vector snapshots; a database is never closed
@@ -178,7 +179,9 @@ flowchart LR
   After a project moves to another database its ids change; paths and entity keys do not, so clients cite `project/source/path:lines` or
   entity keys (`KnowledgeIds.cs`).
 - **SQLite** uses WAL, `busy_timeout`, memory-mapped reads and one in-process writer per file, so different projects index in parallel.
-  **PostgreSQL** uses `tsvector` (`simple`) with GIN and pgvector with an HNSW index per embedding model.
+  **PostgreSQL** uses a `tsvector` with FTS5's tokens (`kn_chunks.search_vector`, written by `PostgresFullText`, GIN index) ranked with
+  FTS5's BM25, and pgvector with an HNSW index per embedding model
+  ([Keyword search on PostgreSQL](../administration/database.mdx#keyword-search-on-postgresql)).
 
 Choosing between them, the connection, provisioning and moving projects are administration topics:
 [Database](../administration/database.mdx) and [Database connections](../administration/database-connections.mdx).
@@ -254,8 +257,11 @@ rebuild re-derives everything. Diagnostics of files that are not re-analyzed are
 ## Search and retrieval {#search-and-retrieval}
 
 Keyword search (FTS5 on SQLite, `tsvector` on PostgreSQL) and semantic search (an exact SIMD scan of in-memory vector snapshots on
-SQLite, pgvector on PostgreSQL) run per project database. Hybrid mode fuses the two lists with reciprocal-rank fusion, results are
-grouped per document and paged; across projects the router merges the per-database rankings as described [above](#storage). Graph
+SQLite, pgvector on PostgreSQL) run per project database. Hybrid mode fuses the two lists with reciprocal-rank fusion. When the query
+names a symbol that a source file among the results defines (its file name or an indexed entity), hits in test files lose a mild,
+configurable share of their score (*Settings → Search defaults → Test file penalty*, default 10 %, 0 = off), so the definition ranks
+above its tests; queries about tests are not affected (`TestFiles`, [Definitions before their tests](../user-guide/search.mdx#definitions-before-tests)).
+Results are grouped per document and paged; across projects the router merges the per-database rankings as described [above](#storage). Graph
 queries (dependencies, impact analysis, entity relationships) traverse resolved relations with certainty filters, breadth first, with
 depth and node limits.
 

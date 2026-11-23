@@ -16,6 +16,7 @@ How to read this page and the `curl` examples: [API reference](../reference).
 |---|---|---|
 | [`GET /api/v1/manage/projects`](#get-manage-projects) | Project configurations visible to the caller (folder paths only for projects the caller can manage). | Session |
 | [`POST /api/v1/manage/projects`](#post-manage-projects) | Create a project and its knowledge database. | Administrator |
+| [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | One project configuration (folder paths only when the caller can manage the project); the Location of a created project. | Session |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Update a project (settings, folders, links). | Session |
 | [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Delete a project and its index data (source files are never touched). | Administrator |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Queue an indexing run. | Session |
@@ -131,6 +132,40 @@ curl -X POST \
   -H "Content-Type: application/json" \
   -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":2048}],"links":[]}' \
   "http://127.0.0.1:5184/api/v1/manage/projects"
+```
+
+## `GET /api/v1/manage/projects/{id}` {#get-manage-projects-id}
+
+One project configuration (folder paths only when the caller can manage the project); the Location of a created project.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | string | yes |  | Project id (lowercase slug). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`Project`](#schema-project) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
 ```
 
 ## `PUT /api/v1/manage/projects/{id}` {#put-manage-projects-id}
@@ -255,6 +290,8 @@ curl -X DELETE \
 ## `POST /api/v1/manage/projects/{id}/index` {#post-manage-projects-id-index}
 
 Queue an indexing run.
+
+The Location header points to GET /api/v1/monitoring/indexing/runs/\{runId\}: the run's status, timings and live progress.
 
 | | |
 |---|---|

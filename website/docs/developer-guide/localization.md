@@ -58,16 +58,24 @@ Keys are PascalCase and usually start with the prefix of their area, so that rel
 
 ### Counts and plurals {#counts-and-plurals}
 
-There is no plural engine. A text that depends on a count has two keys, one for exactly one and one for every other count, and the
-component chooses between them (`Components/UI/Section.razor`):
+A text with a count uses an ICU-style plural argument, so it reads "1 project" and "2 projects", and Arabic gets its six forms:
 
-```razor
-@(ErrorCount == 1 ? L["ProblemCountOne"] : L["ProblemCountMany", ErrorCount])
+```xml
+<value>{0, plural, one {# project} other {# projects}}</value>                         <!-- en -->
+<value>{0, plural, zero {# مشروع} one {مشروع واحد} two {مشروعان} few {# مشاريع} many {# مشروعًا} other {# مشروع}}</value>  <!-- ar -->
 ```
 
-`ProblemCountOne` is `1 problem`, `ProblemCountMany` is `{0} problems`. Other pairs follow the same pattern (`…One` with `…Many`,
-or `GsResultCountOne` with `GsResultCount`). Languages with several plural forms (Arabic) use a wording that reads correctly for
-every count, for example `عدد النتائج: {0}` ("number of results: `{0}`").
+- `IStringLocalizer<SharedResource>` is `PluralStringLocalizer` (`AddUiLocalization()`): `L["ProjectCount", n]` picks the form with
+  the plural rules of the UI language (`Localization/PluralFormat.cs`, CLDR). English, German, Turkish, Spanish, Italian, European
+  Portuguese and Greek have `one` (exactly 1) and `other`; French has `one` (0 and 1) and `other`; Arabic has `zero`, `one`, `two`,
+  `few` (3–10), `many` (11–99) and `other`. An exact form `=0 {…}` wins over the categories.
+- `#` is the count as it was passed (formatted like `{0}`); a form may contain other placeholders (`{1}`). Use one argument per
+  counted noun: `{0, plural, …} · {1, plural, …}`. The argument may be a number or an already formatted number ("1,234").
+- Every language gives exactly its categories, and every form shows `#` (Arabic may write zero, one and two as words: "مشروع واحد",
+  "مشروعان"). Make verbs and adjectives agree inside the form ("1 file failed" / "2 files failed"). Never write "(s)".
+- Notifications use the same rules in the recipient's language (`ResxNotificationTextLocalizer`). Service messages (`Svc_*`) keep
+  the English text of the server exactly, because it is matched to find the translation. Texts that another module formats itself
+  (the diagnostics report, `DiagRpt*`) stay plain format strings.
 
 ### Service messages {#service-messages}
 
@@ -80,11 +88,10 @@ unchanged. A new template in `ServiceMessages` therefore needs `Svc_<Code>` in a
 ## How a request gets its language {#how-a-request-gets-its-language}
 
 `ContextIndexWebHost` calls `UseRequestLocalization` with English as the default culture and the nine languages as the supported
-cultures. It keeps the request culture providers of ASP.NET Core, which are tried in this order:
-
-1. the query string (`?culture=de`, `?ui-culture=de`);
-2. the culture cookie `.AspNetCore.Culture`;
-3. the browser's `Accept-Language` header.
+cultures, and with a single request culture provider: the culture cookie `.AspNetCore.Culture` that the language picker sets. Without
+the cookie the interface is English. Neither the browser's `Accept-Language` header nor `?culture=` / `?ui-culture=` in the query
+string change the language, so a browser set to German shows English until the user chooses a language. The diagnostics package
+follows the cookie too; it has no culture parameters.
 
 A culture that is not one of the nine (for example `ja`) falls back to English; a regional culture uses its language (`de-CH` uses
 `de`, `ar-SY` uses `ar`).
@@ -152,11 +159,12 @@ only when a page contains its characters.
 | Font | Subsets | Used for |
 |---|---|---|
 | Inter | Latin, Latin Extended (Turkish), Greek | Interface text (`--ci-font-ui`) |
-| JetBrains Mono | Latin, Latin Extended, Greek | Code and monospace values (`--ci-font-mono`) |
+| JetBrains Mono | Latin, Latin Extended, Greek | Code and monospace values (`--ci-font-mono`); the stack lists Noto Sans Arabic right after it, so Arabic text inside a monospace element keeps its joined letters while Latin letters and digits stay monospace |
 | Noto Sans Arabic | Arabic | Arabic text |
 | Space Grotesk | Latin, Latin Extended | The wordmark and display text (`--ci-font-display`) |
 
-Other scripts fall back to the system fonts.
+Other scripts fall back to the system fonts. Text that is not code or an identifier (counts, labels) uses the interface font; use
+`font-variant-numeric: tabular-nums` where digits must line up.
 
 ## Translation rules {#translation-rules}
 
@@ -222,7 +230,7 @@ The API reference at `/api/docs` (Scalar) follows the UI language of the request
 
 | Test class | Suite | Checks |
 |---|---|---|
-| `LanguageTests` | Web (bUnit) | Nine languages with flags, native names and one resource file each; for every language the same key set as English, no empty values and the same placeholders; every format string renders with sample arguments (no `FormatException`); every service message is translated; German uses "du" and Swiss spelling; missing keys fall back to English; Arabic formats with Latin digits and the Gregorian calendar; the picker lists every language and shows the current one; `<html>` has the language and direction; directional icons mirror; the fonts cover Greek and Arabic |
+| `LanguageTests` | Web (bUnit) | Nine languages with flags, native names and one resource file each; for every language the same key set as English, no empty values and the same placeholders; every format string renders with sample arguments (no `FormatException`; plural texts also with the counts 0, 1, 2, 3, 11, 100 and 1234); every plural text gives exactly the categories of its language; every service message is translated; German uses "du" and Swiss spelling; missing keys fall back to English; Arabic formats with Latin digits and the Gregorian calendar; the picker lists every language and shows the current one; `<html>` has the language and direction; directional icons mirror; the fonts cover Greek and Arabic |
 | `LocalizationTests` | Web (bUnit) | Service messages have resources with the same placeholders and are shown in the UI culture; component markup contains no hard-coded English |
 | `PageAndResourceTests` | Web (bUnit) | Every key used in a component exists in every language |
 | `ApiDocsResourceTests` | Web (bUnit) | `ApiDocs.*.resx` in all nine languages with matching keys, code spans, placeholders and Markdown lines; Swiss spelling in German; Scalar's interface built in or supplied for every language |

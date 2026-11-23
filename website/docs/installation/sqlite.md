@@ -29,10 +29,12 @@ The folder of the project databases can be moved with `ContextIndex:Storage:Sqli
 | Keyword search | FTS5 full-text index (BM25), aware of identifiers |
 | Semantic search | Exact search over all vectors of the project, in memory, with SIMD instructions |
 | Concurrency | WAL mode: many readers, one writer per file. Different projects are indexed in parallel because each has its own file. |
-| Vectors in memory | Loaded at the first semantic search of a project, as int8 (about a quarter of their float size: ≈ 90 MB for 117,000 vectors of 768 dimensions). Released after 15 minutes without semantic searches (`ContextIndex:Storage:VectorCacheIdleMinutes`), or after one minute under memory pressure. |
+| Vectors in memory | Loaded at the first semantic search of a project or by the startup warm-up (`ContextIndex:Search:WarmUp`), as int8 (about a quarter of their float size: ≈ 90 MB for 117,000 vectors of 768 dimensions). Released after 15 minutes without semantic searches (`ContextIndex:Storage:VectorCacheIdleMinutes`), or after one minute under memory pressure. |
 
 The first semantic search after a start loads the embedding model and the project's vectors: a few seconds for a large project; the
-search page appears at once and shows that the search is running. The first semantic search after an indexing run rebuilds a filter
+search page appears at once and shows that the search is running. The web host prepares both in the background right after it started,
+when the machine has enough free memory (`ContextIndex:Search:WarmUp`, default `Auto`; `Keyword` keeps them out of memory until the
+first semantic search, `Off` switches the warm-up off; see the [configuration reference](../administration/configuration-reference#search)). The first semantic search after an indexing run rebuilds a filter
 cache (about 0.1 s on a large index).
 
 ## How large it grows {#how-large-it-grows}

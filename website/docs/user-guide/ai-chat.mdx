@@ -75,7 +75,7 @@ class="ci-ui">Stopped</span>.
 
 1. <span class="ci-ui">Stop</span>.
 2. The line below the field: where the answer comes from, the model and its state (<span class="ci-ui">Generating</span>, <span
-   class="ci-ui">busy: … chat(s)</span>, <span class="ci-ui">… waiting</span>).
+   class="ci-ui">busy: … chats</span>, <span class="ci-ui">… waiting</span>).
 
 ## Where the answer comes from {#answer-sources}
 
@@ -517,12 +517,21 @@ until you decide.
    class="ci-ui">Search over the indexed files and documents</span>, <span class="ci-ui">Short read-only excerpts of files</span>.
 4. <span class="ci-ui">All your projects (…)</span>.
 5. <span class="ci-ui">Nothing is changed. Secret files are never read.</span>
-6. <span class="ci-ui">Allow for this conversation</span> switches the conversation to My projects and answers the same question again. <span
-   class="ci-ui">Choose projects</span> limits it to the projects you tick (<span class="ci-ui">Choose at least one project.</span>). <span
-   class="ci-ui">Cancel</span> (also <kbd>Esc</kbd>) answers from general knowledge.
+6. The three choices. <span class="ci-ui">Choose projects</span> first limits the access to the projects you tick (<span
+   class="ci-ui">Choose at least one project.</span>); otherwise it covers all your readable projects.
 
-The request stays in the conversation with its outcome: <span class="ci-ui">Access allowed · My projects (…)</span>, <span class="ci-ui">Access
-declined</span>, or <span class="ci-ui">Not answered</span> when you asked something else instead. Only the last request can be decided. A user
+| Choice | What happens | Next question about your projects |
+|---|---|---|
+| <span class="ci-ui">Allow for this conversation</span> | The conversation switches to My projects with that scope, and the same question is answered again with the project data (no new question is stored). The header then reads "Answering from: projects (…)". | Answered from the projects, without asking. |
+| <span class="ci-ui">Allow once</span> (tooltip: <span class="ci-ui">Only for this answer. The conversation stays as it is, and I'll ask again next time.</span>) | The permissions are checked the same way, and the same question is answered with the chosen projects (project tools and passages). The conversation keeps its scope (still a General conversation) and nothing is remembered. | Asks again. |
+| <span class="ci-ui">Cancel</span> (also <kbd>Esc</kbd>) | The question is answered from general knowledge; the model says in one sentence that it cannot see your projects. | Asks again. |
+
+The request stays in the conversation with its outcome: <span class="ci-ui">Access allowed · My projects (…)</span>, <span
+class="ci-ui">Access allowed once · Projects (…)</span>, <span class="ci-ui">Access declined</span>, or <span class="ci-ui">Not
+answered</span> when you asked something else instead; the Markdown export shows it too. Every decision is stored with the request
+(for *Allow once*: the state `allowed-once`, the projects and the time) and written to the application log. Through the HTTP API the
+choices are `POST …/messages/{messageId}/consent` with `{"allow": true}` (optionally `projectIds`), `{"allow": true, "once": true}` or
+`{"allow": false}` ([Chat API](../http-api/reference/chat#post-chat-conversations-id-messages-messageid-consent)). Only the last request can be decided. A user
 without any project gets <span class="ci-ui">You don't have access to any project yet</span> with <span class="ci-ui">Open Projects</span> and
 <span class="ci-ui">Answer without projects</span>.
 
