@@ -116,3 +116,26 @@ public sealed class LogStoreAdminTests(TelemetryExportFactory factory) : IClassF
         Assert.Equal("ops@example.org", emailed.Target);
     }
 }
+
+/// <summary>A host whose configured log level is Warning (as some installations and the E2E server use).</summary>
+public sealed class WarningLevelFactory : WebTestFactory
+{
+    protected override IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?> { ["Logging:LogLevel:Default"] = "Warning" };
+}
+
+public sealed class SecurityLogLevelTests(WarningLevelFactory factory) : IClassFixture<WarningLevelFactory>
+{
+    [Fact]
+    public async Task Audit_events_reach_the_security_log_even_when_the_configured_level_is_warning()
+    {
+        await factory.EnsureAdminAsync();
+        using var scope = factory.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IAuditLog>().WriteAsync(new AuditEvent { Actor = "level-check", Action = "user.password-changed", Target = "level-check" });
+        var service = scope.ServiceProvider.GetRequiredService<LogStoreService>();
+        await service.Store.FlushAsync();
+        Assert.Contains(service.Query(WebTestFactory.Admin, new LogQuery { Stream = LogStreams.Security }, null, 50).Entries,
+            e => e.Actor == "level-check" && e.Action == "user.password-changed");
+        // The application log keeps the configured level.
+        Assert.DoesNotContain(service.Query(WebTestFactory.Admin, new LogQuery(), null, 200).Entries, e => e.Level == "Information" && e.Category != "ContextIndex.Modules.Identity.AuditLog");
+    }
+}
