@@ -11,7 +11,14 @@ public sealed record SourceRevision(
     string? Branch,
     string? Commit,
     string? Ref,
-    bool HasUncommittedChanges);
+    bool HasUncommittedChanges)
+{
+    /// <summary>
+    /// <see cref="Branch"/> of a working tree on a detached HEAD (no branch checked out). It is stored with the indexed documents and
+    /// used as a branch filter value, so it is not translated; user interfaces show a localized label for it.
+    /// </summary>
+    public const string DetachedBranch = "(detached)";
+}
 
 /// <summary>One enumerated file. <see cref="ChangeToken"/> lets the engine skip unchanged files cheaply.</summary>
 public sealed record SourceEntry(

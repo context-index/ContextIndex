@@ -352,11 +352,10 @@ else
         return L["SourcesSplit", code, docs, mixed];
     }
 
-    private static string? Branch(Project? project)
+    private string? Branch(Project? project)
     {
         var folder = project?.Folders.FirstOrDefault(f => f.LastIndexedBranch is not null || f.LastIndexedCommit is not null);
-        if (folder is null) return null;
-        return folder.LastIndexedCommit is null ? folder.LastIndexedBranch : $"{folder.LastIndexedBranch ?? "–"} @ {Ui.ShortCommit(folder.LastIndexedCommit)[..Math.Min(7, Ui.ShortCommit(folder.LastIndexedCommit).Length)]}";
+        return folder is null ? null : Ui.IndexedRevision(L, folder.LastIndexedBranch, folder.LastIndexedCommit, commitLength: 7);
     }
 
     private static StatusKind StatusOf(ProjectStatisticsRow row) => row.LastRunStatus switch

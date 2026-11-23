@@ -96,7 +96,7 @@ else
                         <div><dt>@L["Numbering"]</dt><dd class="ci-mono">@document.Numbering</dd></div>
                     }
                     <div><dt>@L["LinesLabel"]</dt><dd>@document.LineCount.ToString("N0") · @Ui.Bytes(document.SizeBytes)</dd></div>
-                    <div><dt>@L["Branch"]</dt><dd class="ci-mono">@(document.Branch ?? "–")</dd></div>
+                    <div><dt>@L["Branch"]</dt><dd class="ci-mono">@(Ui.Branch(L, document.Branch) ?? "–")</dd></div>
                     <div><dt>@L["Commit"]</dt><dd class="ci-mono" title="@document.Commit">@Ui.ShortCommit(document.Commit)</dd></div>
                     <div>
                         <dt>@L["WorkingCopy"]</dt>
