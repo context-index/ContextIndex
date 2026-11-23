@@ -93,7 +93,11 @@ public sealed class UserService(
         var token = await users.GeneratePasswordResetTokenAsync(user);
         var result = await users.ResetPasswordAsync(user, token, newPassword);
         if (!result.Succeeded) throw new ValidationException(new Dictionary<string, string[]> { ["password"] = result.Errors.Select(e => e.Description).ToArray() });
+        // A reset also ends a lockout (like `contextindex reset-password`): the administrator has just given the user a new password.
+        await users.SetLockoutEndDateAsync(user, null);
+        await users.ResetAccessFailedCountAsync(user);
         await users.UpdateSecurityStampAsync(user);
+        resolver.Invalidate(userId);
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.password-reset", Target = user.UserName }, cancellationToken);
     }
 

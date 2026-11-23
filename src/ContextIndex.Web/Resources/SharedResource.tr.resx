@@ -1008,7 +1008,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>Bakımcı</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Yönetme izni olan projeleri yönetir; izin verilen projeleri okur.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Okuyucu</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>İzin verilen projelere salt okunur erişim.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>İzin verilen projeleri okur; bir projeyi yalnızca kimlik sağlayıcısı gruplarından birine verilen yönetme izniyle yönetir.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>İptal istendi.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} eklendi · {1} değişti · {2} silindi · {3} yeniden adlandırıldı · {4} değişmedi · {5} atlandı</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Çalışma {0}</value></data>
@@ -1119,6 +1119,7 @@
   <data name="Trigger_Api" xml:space="preserve"><value>API</value></data>
   <data name="Trigger_Cli" xml:space="preserve"><value>CLI</value></data>
   <data name="Trigger_ConfigurationChange" xml:space="preserve"><value>Yapılandırma değişikliği</value></data>
+  <data name="Trigger_StorageMigration" xml:space="preserve"><value>Veritabanı değişikliği</value></data>
   <data name="Phase_scanning" xml:space="preserve"><value>Taranıyor</value></data>
   <data name="Phase_indexing" xml:space="preserve"><value>Dosyalar dizinleniyor</value></data>
   <data name="Phase_analyzing-corpus" xml:space="preserve"><value>Kod analiz ediliyor</value></data>
@@ -1151,6 +1152,10 @@
   <data name="Tool_get_impact_diagram" xml:space="preserve"><value>Mermaid diyagramı olarak etki veya bağımlılık grafı.</value></data>
   <data name="Tool_get_project_information" xml:space="preserve"><value>Projeler, kaynak klasörler, istatistikler ve dizinleme durumu.</value></data>
   <data name="Tool_get_indexing_status" xml:space="preserve"><value>Devam eden ve son dizinleme çalışmaları ile sorunları.</value></data>
+  <data name="Tool_get_project_structure" xml:space="preserve"><value>Alt projeler ve bağımlılıkları, giriş noktaları, test projeleri ve kompakt bir klasör ağacı.</value></data>
+  <data name="Tool_get_architecture_map" xml:space="preserve"><value>Mimari harita: modüller, servisler, uç noktalar ve veri erişimi ile aralarındaki iletişim.</value></data>
+  <data name="Tool_get_file_dependencies" xml:space="preserve"><value>Bir dosyanın bağımlı olduğu dosyalar, ona bağımlı dosyalar ve kullandığı veritabanı nesneleri.</value></data>
+  <data name="Tool_get_cross_project_map" xml:space="preserve"><value>Projeler arasındaki bağlantılar ve çözümlenmiş ilişkiler, proje çifti başına toplanmış.</value></data>
   <data name="OAuthClients" xml:space="preserve"><value>OAuth istemcileri</value></data>
   <data name="OAuthClientsSubtitle" xml:space="preserve"><value>Kullanıcılar adına salt okunur erişim isteyebilecek uygulamalar (MCP istemcileri, CLI ajanları, IDE uzantıları).</value></data>
   <data name="OAuthDisabledHint" xml:space="preserve"><value>OAuth yetkilendirme sunucusu devre dışı (ContextIndex:OAuth:Enabled=false).</value></data>
@@ -1392,6 +1397,10 @@
   <data name="ChannelMcpTools" xml:space="preserve"><value>MCP araç çağrıları</value></data>
   <data name="ChannelMcpEndpoint" xml:space="preserve"><value>MCP uç noktası (HTTP)</value></data>
   <data name="ChannelOAuth" xml:space="preserve"><value>OAuth sunucusu</value></data>
+  <data name="UsageChannelUi" xml:space="preserve"><value>Web arayüzü</value></data>
+  <data name="UsageChannelMcp" xml:space="preserve"><value>MCP (yapay zekâ ajanları)</value></data>
+  <data name="UsageChannelCli" xml:space="preserve"><value>Komut satırı (CLI)</value></data>
+  <data name="UsageChannelEvaluation" xml:space="preserve"><value>Arama kalitesi değerlendirmesi</value></data>
   <data name="SeverityCritical" xml:space="preserve"><value>Kritik</value></data>
   <data name="Resolved" xml:space="preserve"><value>Çözüldü</value></data>
   <data name="Monitoring" xml:space="preserve"><value>İzleme</value></data>
@@ -1774,7 +1783,7 @@
   <data name="LatencyByChannel" xml:space="preserve"><value>Kanala göre gecikme</value></data>
   <data name="TopZeroResultQueries" xml:space="preserve"><value>Sonuç vermeyen en sık sorgular</value></data>
   <data name="QueryTextNotRecorded" xml:space="preserve"><value>Sorgu metni kaydedilmiyor</value></data>
-  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Sonuç vermeyen sorguları görmek için sistem ayarlarında "Arama sorgusu metnini kaydet" seçeneğini etkinleştirin (yalnızca yapılandırılan saklama süresi boyunca tutulur).</value></data>
+  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Sonuç vermeyen sorguları görmek için sistem ayarlarında "{0}" seçeneğini etkinleştirin (yalnızca yapılandırılan saklama süresi boyunca tutulur).</value></data>
   <data name="ReferenceQueries" xml:space="preserve"><value>Referans sorguları</value></data>
   <data name="ReferenceQueriesHint" xml:space="preserve"><value>Bulunması gereken belgeyle birlikte sorgular; canlı dizine karşı değerlendirilir (ilk 10 içindeki sıra).</value></data>
   <data name="EvaluateNow" xml:space="preserve"><value>Şimdi değerlendir</value></data>
@@ -3384,6 +3393,7 @@
   <data name="ChatUsageUsers" xml:space="preserve"><value>Etkin kullanıcılar</value></data>
   <data name="ChatUsageEmpty" xml:space="preserve"><value>Bu dönemde sohbet kullanımı yok</value></data>
   <data name="ChatUsageEmptyHint" xml:space="preserve"><value>Yapay zekâ sohbetinin her yanıtı burada sayılır (token, süre, değerlendirme), metni olmadan.</value></data>
+  <data name="ChatUsageTruncated" xml:space="preserve"><value>Bu dönemde {0} yanıttan fazlası var: rakamlar ilk {0} yanıtı kapsar. Eksiksiz rakamlar için daha kısa bir dönem seçin.</value></data>
   <data name="ChatUsageTokensPerDay" xml:space="preserve"><value>Zaman içinde tokenlar</value></data>
   <data name="ChatUsageQuestionsPerDay" xml:space="preserve"><value>Zaman içinde sorular ve hatalar</value></data>
   <data name="ChatUsageByModel" xml:space="preserve"><value>Modele göre</value></data>
@@ -3992,6 +4002,8 @@
   <data name="NtfQuietFrom" xml:space="preserve"><value>Başlangıç</value></data>
   <data name="NtfQuietUntil" xml:space="preserve"><value>Bitiş</value></data>
   <data name="NtfTimeZone" xml:space="preserve"><value>Saat dilimi</value></data>
+  <data name="NtfTimeZoneInUse" xml:space="preserve"><value>Sessiz saatler şu saat dilimine göre hesaplanır: {0}.</value></data>
+  <data name="NtfTimeZoneServerDefault" xml:space="preserve"><value>Henüz saat dilimi kaydedilmedi: sessiz saatler sunucunun saat dilimine göre hesaplanır: {0}.</value></data>
   <data name="NtfPersonalItem" xml:space="preserve"><value>Sizin için</value></data>
   <data name="NtfOpenLink" xml:space="preserve"><value>Aç</value></data>
   <data name="NtfRateLimitedWarning" xml:space="preserve"><value>Hız sınırına takılan istekler (15 dk)</value></data>
@@ -4691,7 +4703,7 @@
   <data name="UsageStatsTitle" xml:space="preserve"><value>Anonim kullanım istatistikleri</value></data>
   <data name="UsageStatsSubtitle" xml:space="preserve"><value>ContextIndex'i geliştirmeye yardımcı olan anonim sayımlar. Neyin gönderildiğini tam olarak görebilir ve istediğiniz zaman kapatabilirsiniz.</value></data>
   <data name="UsageStatsSetupOption" xml:space="preserve"><value>Anonim kullanım istatistiklerini paylaş</value></data>
-  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Önerilir. Bunu istediğiniz zaman Yönetim → Ayarlar → Kullanım istatistikleri altında değiştirebilirsiniz.</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Önerilir. Bunu istediğiniz zaman {0} → {1} altında değiştirebilirsiniz.</value></data>
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Yalnızca istatistik ve ürünü geliştirmek için kullanılır.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex yerel olarak saat başına sayar ve sayımları günde bir kez tek bir rapor olarak gönderir.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Neler gönderilir</value></data>

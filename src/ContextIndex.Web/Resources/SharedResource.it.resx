@@ -1008,7 +1008,7 @@
   <data name="RoleMaintainer" xml:space="preserve"><value>Manutentore</value></data>
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Gestisce i progetti con una concessione di gestione; legge i progetti concessi.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Lettore</value></data>
-  <data name="RoleReaderHint" xml:space="preserve"><value>Accesso in sola lettura ai progetti concessi.</value></data>
+  <data name="RoleReaderHint" xml:space="preserve"><value>Legge i progetti concessi; gestisce un progetto solo tramite una concessione di gestione a uno dei suoi gruppi del provider di identità.</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Annullamento richiesto.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} aggiunti · {1} modificati · {2} eliminati · {3} rinominati · {4} invariati · {5} ignorati</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Esecuzione {0}</value></data>
@@ -1119,6 +1119,7 @@
   <data name="Trigger_Api" xml:space="preserve"><value>API</value></data>
   <data name="Trigger_Cli" xml:space="preserve"><value>CLI</value></data>
   <data name="Trigger_ConfigurationChange" xml:space="preserve"><value>Modifica della configurazione</value></data>
+  <data name="Trigger_StorageMigration" xml:space="preserve"><value>Cambio di database</value></data>
   <data name="Phase_scanning" xml:space="preserve"><value>Scansione</value></data>
   <data name="Phase_indexing" xml:space="preserve"><value>Indicizzazione dei file</value></data>
   <data name="Phase_analyzing-corpus" xml:space="preserve"><value>Analisi del codice</value></data>
@@ -1151,6 +1152,10 @@
   <data name="Tool_get_impact_diagram" xml:space="preserve"><value>Grafo d'impatto o delle dipendenze come diagramma Mermaid.</value></data>
   <data name="Tool_get_project_information" xml:space="preserve"><value>Progetti, cartelle sorgente, statistiche e stato dell'indicizzazione.</value></data>
   <data name="Tool_get_indexing_status" xml:space="preserve"><value>Esecuzioni di indicizzazione in corso e recenti, con i problemi.</value></data>
+  <data name="Tool_get_project_structure" xml:space="preserve"><value>Sottoprogetti e relative dipendenze, punti di ingresso, progetti di test e un albero compatto delle cartelle.</value></data>
+  <data name="Tool_get_architecture_map" xml:space="preserve"><value>Mappa dell'architettura: moduli, servizi, endpoint e accesso ai dati con la comunicazione tra di essi.</value></data>
+  <data name="Tool_get_file_dependencies" xml:space="preserve"><value>I file da cui dipende un file, i file che dipendono da esso e gli oggetti di database che utilizza.</value></data>
+  <data name="Tool_get_cross_project_map" xml:space="preserve"><value>Collegamenti e relazioni risolte tra progetti, aggregati per coppia di progetti.</value></data>
   <data name="OAuthClients" xml:space="preserve"><value>Client OAuth</value></data>
   <data name="OAuthClientsSubtitle" xml:space="preserve"><value>Applicazioni (client MCP, agenti CLI, estensioni IDE) che possono richiedere l'accesso in sola lettura per conto degli utenti.</value></data>
   <data name="OAuthDisabledHint" xml:space="preserve"><value>Il server di autorizzazione OAuth è disattivato (ContextIndex:OAuth:Enabled=false).</value></data>
@@ -1392,6 +1397,10 @@
   <data name="ChannelMcpTools" xml:space="preserve"><value>Chiamate agli strumenti MCP</value></data>
   <data name="ChannelMcpEndpoint" xml:space="preserve"><value>Endpoint MCP (HTTP)</value></data>
   <data name="ChannelOAuth" xml:space="preserve"><value>Server OAuth</value></data>
+  <data name="UsageChannelUi" xml:space="preserve"><value>Interfaccia web</value></data>
+  <data name="UsageChannelMcp" xml:space="preserve"><value>MCP (agenti IA)</value></data>
+  <data name="UsageChannelCli" xml:space="preserve"><value>Riga di comando (CLI)</value></data>
+  <data name="UsageChannelEvaluation" xml:space="preserve"><value>Valutazione della qualità di ricerca</value></data>
   <data name="SeverityCritical" xml:space="preserve"><value>Critico</value></data>
   <data name="Resolved" xml:space="preserve"><value>Risolto</value></data>
   <data name="Monitoring" xml:space="preserve"><value>Monitoraggio</value></data>
@@ -1774,7 +1783,7 @@
   <data name="LatencyByChannel" xml:space="preserve"><value>Latenza per canale</value></data>
   <data name="TopZeroResultQueries" xml:space="preserve"><value>Query senza risultati più frequenti</value></data>
   <data name="QueryTextNotRecorded" xml:space="preserve"><value>Il testo delle query non viene registrato</value></data>
-  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Attivare "Registra il testo delle query di ricerca" nelle impostazioni di sistema per vedere le query senza risultati (conservate solo per il periodo di conservazione configurato).</value></data>
+  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Attivare "{0}" nelle impostazioni di sistema per vedere le query senza risultati (conservate solo per il periodo di conservazione configurato).</value></data>
   <data name="ReferenceQueries" xml:space="preserve"><value>Query di riferimento</value></data>
   <data name="ReferenceQueriesHint" xml:space="preserve"><value>Query con il documento che dovrebbe essere trovato; valutate sull'indice attivo (posizione tra i primi 10).</value></data>
   <data name="EvaluateNow" xml:space="preserve"><value>Valuta ora</value></data>
@@ -3384,6 +3393,7 @@
   <data name="ChatUsageUsers" xml:space="preserve"><value>Utenti attivi</value></data>
   <data name="ChatUsageEmpty" xml:space="preserve"><value>Nessun utilizzo della chat in questo periodo</value></data>
   <data name="ChatUsageEmptyHint" xml:space="preserve"><value>Ogni risposta della chat IA viene contata qui (token, tempo, valutazioni), senza il suo testo.</value></data>
+  <data name="ChatUsageTruncated" xml:space="preserve"><value>Questo periodo ha più di {0} risposte: i dati riguardano le prime {0}. Scegliere un periodo più breve per dati completi.</value></data>
   <data name="ChatUsageTokensPerDay" xml:space="preserve"><value>Token nel tempo</value></data>
   <data name="ChatUsageQuestionsPerDay" xml:space="preserve"><value>Domande ed errori nel tempo</value></data>
   <data name="ChatUsageByModel" xml:space="preserve"><value>Per modello</value></data>
@@ -3992,6 +4002,8 @@
   <data name="NtfQuietFrom" xml:space="preserve"><value>Dalle</value></data>
   <data name="NtfQuietUntil" xml:space="preserve"><value>Alle</value></data>
   <data name="NtfTimeZone" xml:space="preserve"><value>Fuso orario</value></data>
+  <data name="NtfTimeZoneInUse" xml:space="preserve"><value>Le ore di silenzio vengono valutate in {0}.</value></data>
+  <data name="NtfTimeZoneServerDefault" xml:space="preserve"><value>Nessun fuso orario salvato: le ore di silenzio vengono valutate nel fuso orario del server, {0}.</value></data>
   <data name="NtfPersonalItem" xml:space="preserve"><value>Personale</value></data>
   <data name="NtfOpenLink" xml:space="preserve"><value>Apri</value></data>
   <data name="NtfRateLimitedWarning" xml:space="preserve"><value>Richieste respinte dai limiti di frequenza (15 min)</value></data>
@@ -4691,7 +4703,7 @@
   <data name="UsageStatsTitle" xml:space="preserve"><value>Statistiche d'uso anonime</value></data>
   <data name="UsageStatsSubtitle" xml:space="preserve"><value>Conteggi anonimi che aiutano a migliorare ContextIndex. Puoi vedere esattamente cosa viene inviato e disattivarlo in qualsiasi momento.</value></data>
   <data name="UsageStatsSetupOption" xml:space="preserve"><value>Condividi statistiche d'uso anonime</value></data>
-  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Consigliato. Puoi modificarlo in qualsiasi momento in Amministrazione → Impostazioni → Statistiche d'uso.</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Consigliato. Puoi modificarlo in qualsiasi momento in {0} → {1}.</value></data>
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Usate solo per statistiche e per migliorare il prodotto.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex conta localmente per ora e invia i conteggi una volta al giorno in un unico rapporto.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Cosa viene inviato</value></data>

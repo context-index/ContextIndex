@@ -136,6 +136,20 @@ public static class MonitoringUi
         _ => channel,
     };
 
+    /// <summary>
+    /// Localized name of the channel a usage event came from (<c>ui</c>, <c>api</c>, <c>mcp</c>, <c>cli</c>, <c>evaluation</c>):
+    /// Reports → Requests by channel and the search-quality latency per channel. Unknown ids are shown as they are.
+    /// </summary>
+    public static string UsageChannelName(IStringLocalizer localizer, string channel) => channel switch
+    {
+        "ui" => localizer["UsageChannelUi"],
+        "api" => localizer["ChannelApi"],
+        "mcp" => localizer["UsageChannelMcp"],
+        "cli" => localizer["UsageChannelCli"],
+        "evaluation" => localizer["UsageChannelEvaluation"],
+        _ => channel,
+    };
+
     /// <summary>Localized label of a run trigger.</summary>
     public static string TriggerName(IStringLocalizer localizer, string trigger)
     {
