@@ -2,6 +2,7 @@ using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Storage;
 using ContextIndex.Infrastructure.PostgreSql;
+using ContextIndex.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -34,7 +35,9 @@ public sealed class PostgresKnowledgeStoreTests(PostgresTestDatabase database) :
 
         await using var store = await database.CreateStoreAsync();
         await store.InitializeAsync(Ct);
-        Assert.Equal("1", await store.GetMetaAsync("test", "schema_version", Ct));
+        Assert.Equal(KnowledgeSchemaVersion.Current.ToString(System.Globalization.CultureInfo.InvariantCulture), await store.GetMetaAsync("test", "schema_version", Ct));
+        // The EF Core migrations bring the shared knowledge tables to the current version, keyword index included.
+        Assert.Equal("done", await store.GetMetaAsync("test", "search_vector_backfill", Ct));
         await store.SetMetaAsync("test", "test.key", "a", Ct);
         await store.SetMetaAsync("test", "test.key", "b", Ct);
         Assert.Equal("b", await store.GetMetaAsync("test", "test.key", Ct));
@@ -45,6 +48,7 @@ public sealed class PostgresKnowledgeStoreTests(PostgresTestDatabase database) :
         Assert.Equal(1L, await Scalar<long>(connection,
             "SELECT COUNT(*) FROM information_schema.columns WHERE table_name = 'kn_chunks' AND column_name = 'tsv' AND is_generated = 'ALWAYS'"));
         Assert.Equal(1L, await Scalar<long>(connection, "SELECT COUNT(*) FROM pg_indexes WHERE indexname = 'ix_kn_relations_target'"));
+        Assert.Equal(1L, await Scalar<long>(connection, "SELECT COUNT(*) FROM pg_indexes WHERE indexname = 'ix_kn_chunks_search_vector'"));
 
         var info = await store.GetStorageInfoAsync(Ct);
         Assert.Equal("PostgreSQL", info.Provider);
