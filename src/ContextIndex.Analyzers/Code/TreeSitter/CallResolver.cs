@@ -68,9 +68,9 @@ internal sealed class CallResolver
     /// <summary>An unqualified receiver may be a field of the enclosing types.</summary>
     private bool ImplicitFields => language is "java" or "scala" or "cpp";
     /// <summary>Receivers written as module/namespace paths (<c>util::run()</c>, <c>shop::helper()</c>, <c>Shop::Util.run</c>).</summary>
-    private bool QualifiedReceivers => language is "rust" or "cpp" or "c" or "ruby" or "php";
+    private bool QualifiedReceivers => language is "rust" or "cpp" or "c" or "ruby" or "php" or "haskell" or "julia";
     /// <summary>A call of a type's name instantiates it (Python, Go conversions, Scala case classes, Rust tuple structs, C++ temporaries).</summary>
-    private bool CallInstantiates => language is "python" or "go" or "scala" or "rust" or "cpp";
+    private bool CallInstantiates => language is "python" or "go" or "scala" or "rust" or "cpp" or "julia";
 
     /// <summary>The key body of a type declaration of this file (its key without <c>type:</c>).</summary>
     public string? BodyOf(CodeDeclaration declaration) =>
@@ -214,7 +214,7 @@ internal sealed class CallResolver
             "java" or "scala" or "cpp" => LastSegment(body),
             "ruby" => "initialize",
             "php" => "__construct",
-            "go" or "rust" or "c" or "shell" => null,
+            "go" or "rust" or "c" or "shell" or "julia" or "haskell" => null,
             _ => "constructor",
         };
         if (constructor is not null) Add("constructor:" + body + "." + constructor, RelationKinds.Calls, call, from, targets, result, accept);

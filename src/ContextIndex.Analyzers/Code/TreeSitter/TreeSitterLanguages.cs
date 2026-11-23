@@ -33,6 +33,8 @@ internal static class TreeSitterLanguages
         ["cpp"] = new((g, s, p, path, m) => new CSyntax(g, s, p, path, m), ["cpp"]),
         ["scala"] = new((g, s, p, path, m) => new ScalaSyntax(g, s, p, path, m), ["scala"]),
         ["shell"] = new((g, s, p, path, m) => new BashSyntax(g, s, p, path, m), ["bash"]),
+        ["haskell"] = new((g, s, p, path, m) => new HaskellSyntax(g, s, p, path, m), ["haskell"]),
+        ["julia"] = new((g, s, p, path, m) => new JuliaSyntax(g, s, p, path, m), ["julia"]),
     };
 
     private static readonly Regex ScriptLanguage = new(@"<script\b[^>]*\blang\s*=\s*[""']?(?<lang>tsx|ts|typescript)\b",
@@ -42,7 +44,7 @@ internal static class TreeSitterLanguages
         RegexOptions.Multiline | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
     /// <summary>Every grammar the analyzer may load (the native libraries <c>tree-sitter-{name}</c> shipped with the release).</summary>
-    public static IReadOnlyList<string> Grammars { get; } = ["typescript", "tsx", "javascript", "python", "java", "go", "rust", "php", "ruby", "c", "cpp", "scala", "bash"];
+    public static IReadOnlyList<string> Grammars { get; } = ["typescript", "tsx", "javascript", "python", "java", "go", "rust", "php", "ruby", "c", "cpp", "scala", "bash", "haskell", "julia"];
 
     /// <summary>The language ids analyzed with Tree-sitter.</summary>
     public static IReadOnlyCollection<string> Languages => Entries.Keys;

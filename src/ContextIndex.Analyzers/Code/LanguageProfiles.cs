@@ -380,6 +380,45 @@ internal static class LanguageProfiles
             Imports = [new(M(@"\brequire\s*\(?\s*[""'](?<module>[^""'\n]+)[""']"), ImportStyle.DottedModule)],
         };
 
+        // ── Haskell (the structural fallback of the Tree-sitter analyzer: top-level declarations at column 0) ──
+        yield return new LanguageProfile
+        {
+            Id = "haskell",
+            Syntax = new SyntaxSpec { LineComments = ["--"], BlockComments = [("{-", "-}")], NestedBlockComments = true, Quotes = ['"'] },
+            Blocks = BlockStyle.Indentation, ModuleRoots = ["src", "app", "lib", "test"], Reserved = Words("module", "import", "where", "let", "in", "case", "of", "do"),
+            ImportExtensions = [".hs"],
+            Declarations =
+            [
+                new(X(@"^(?<kw>data|newtype)\s+(?:instance\s+)?(?:\([^)]*\)\s*=>\s*|\w+\s+\w+\s*=>\s*)?(?<name>[A-Z][\w']*)"), EntityKinds.Class, RuleScope.TopLevel) { Declaration = "data" },
+                new(X(@"^type\s+(?:family\s+|instance\s+)?(?<name>[A-Z][\w']*)"), Typedef, RuleScope.TopLevel) { Declaration = "type alias" },
+                new(X(@"^class\s+(?:\([^)]*\)\s*=>\s*|[\w\s]+=>\s*)?(?<name>[A-Z][\w']*)"), EntityKinds.Interface, RuleScope.TopLevel) { Declaration = "type class" },
+                R(@"^(?<name>[a-z_][\w']*)\s*::", EntityKinds.Function, RuleScope.TopLevel),
+            ],
+            Imports = [new(M(@"^[ \t]*import\s+(?:qualified\s+)?(?<module>[A-Z][\w.]*)"), ImportStyle.DottedModule)],
+        };
+
+        // ── Julia (the structural fallback of the Tree-sitter analyzer) ──
+        yield return new LanguageProfile
+        {
+            Id = "julia",
+            Syntax = new SyntaxSpec { LineComments = ["#"], BlockComments = [("#=", "=#")], NestedBlockComments = true, StringBlocks = [("\"\"\"", "\"\"\"")], Quotes = ['"'] },
+            Blocks = BlockStyle.KeywordEnd, OpenKeywords = ["function", "macro", "struct", "module", "baremodule", "begin", "if", "for", "while", "let", "quote", "try", "do"],
+            CloseKeywords = ["end"], ModuleRoots = ["src"], Reserved = CommonReserved, ImportExtensions = [".jl"],
+            Declarations =
+            [
+                R(@"^\s*(?:bare)?module\s+(?<name>[A-Za-z_]\w*)", EntityKinds.Namespace, RuleScope.TopLevel),
+                R(@"^\s*(?:mutable\s+)?struct\s+(?<name>[A-Za-z_]\w*)", EntityKinds.Struct, RuleScope.TopLevel),
+                new(X(@"^\s*abstract\s+type\s+(?<name>[A-Za-z_]\w*)"), EntityKinds.Interface, RuleScope.TopLevel) { Declaration = "abstract type" },
+                R(@"^\s*(?:function|macro)\s+(?:[\w.]+\.)?(?<name>[A-Za-z_][\w!]*)\s*[({]", EntityKinds.Function, RuleScope.TopLevel),
+                R(@"^\s*(?:[\w.]+\.)?(?<name>[A-Za-z_][\w!]*)\s*\([^()]*\)\s*(?:where\s+[^=]+)?=(?!=)", EntityKinds.Function, RuleScope.TopLevel),
+            ],
+            Imports =
+            [
+                new(M(@"^[ \t]*(?:using|import)\s+(?<module>[A-Za-z_][\w.]*)"), ImportStyle.DottedModule),
+                new(M(@"\binclude\(\s*""(?<module>[^""\n]+)""\s*\)"), ImportStyle.RelativePath),
+            ],
+        };
+
         // ── Perl ──
         yield return new LanguageProfile
         {

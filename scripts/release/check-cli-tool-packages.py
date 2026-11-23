@@ -22,7 +22,7 @@ PACKAGE_ID = "ContextIndex.Cli"
 COMMAND = "contextindex"
 FRAMEWORK = "net11.0"
 # The Tree-sitter runtime and the grammars the analyzer loads (TreeSitterLanguages.Grammars, Directory.Build.targets); no other grammar ships.
-TREE_SITTER = ["tree-sitter"] + [f"tree-sitter-{g}" for g in ("typescript", "tsx", "javascript", "python", "java", "go", "rust", "php", "ruby", "c", "cpp", "scala", "bash")]
+TREE_SITTER = ["tree-sitter"] + [f"tree-sitter-{g}" for g in ("typescript", "tsx", "javascript", "python", "java", "go", "rust", "php", "ruby", "c", "cpp", "scala", "bash", "haskell", "julia")]
 
 
 def tree_sitter(prefix, suffix):
