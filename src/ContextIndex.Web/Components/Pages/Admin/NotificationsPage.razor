@@ -53,6 +53,8 @@
                          data-testid="ntf-email">
                     <div class="ci-form-grid" style="--ci-min:220px">
                         <Checkbox Switch="true" @bind-Value="form.Email.Enabled" Label="@L["NtfEmailEnabled"]" data-testid="ntf-email-enabled" />
+                        <Checkbox Switch="true" @bind-Value="form.Email.AllowPasswordReset" Label="@L["NtfEmailPasswordReset"]" Description="@L["NtfEmailPasswordResetHint"]"
+                                  data-testid="ntf-email-password-reset" />
                     </div>
                     <div class="ci-form-grid" style="--ci-min:220px">
                         <TextField @bind-Value="form.Email.Host" Label="@L["NtfSmtpHost"]" Placeholder="smtp.example.com" Mono="true" Id="ntf-smtp-host" Error="@ErrorFor("email.host")"

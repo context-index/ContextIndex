@@ -207,8 +207,8 @@
   <data name="ActiveFilters" xml:space="preserve"><value>Filtres actifs</value></data>
   <data name="SizeUnknown" xml:space="preserve"><value>Taille non communiquée par ce fournisseur</value></data>
   <data name="DatabaseSize" xml:space="preserve"><value>Taille de la base de données : {0}</value></data>
-  <data name="SetupNextSteps" xml:space="preserve"><value>Ensuite : connectez-vous, ajoutez un projet avec ses dossiers de code et de documentation, puis connectez votre agent de code.</value></data>
-  <data name="SetupStep" xml:space="preserve"><value>Premier démarrage · étape 1 sur 2</value></data>
+  <data name="SetupNextSteps" xml:space="preserve"><value>Ensuite : enregistrez les codes de récupération du compte, configurez l'e-mail si vous le souhaitez, puis ajoutez un projet avec ses dossiers de code et de documentation et connectez votre agent de code.</value></data>
+  <data name="SetupStep" xml:space="preserve"><value>Premier démarrage · étape 1 sur 3</value></data>
   <data name="AgoDays" xml:space="preserve"><value>il y a {0} j</value></data>
   <data name="AgoHours" xml:space="preserve"><value>il y a {0} h</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>il y a {0} min</value></data>
@@ -416,7 +416,7 @@
   <data name="SetupTitle" xml:space="preserve"><value>Bienvenue dans ContextIndex</value></data>
   <data name="SetupIntro" xml:space="preserve"><value>Créez le premier compte administrateur. Le mot de passe doit comporter au moins 12 caractères.</value></data>
   <data name="SetupToken" xml:space="preserve"><value>Jeton de configuration</value></data>
-  <data name="SetupTokenHint" xml:space="preserve"><value>La configuration depuis un autre ordinateur nécessite le jeton à usage unique affiché dans le journal du serveur.</value></data>
+  <data name="SetupTokenHint" xml:space="preserve"><value>Le jeton de configuration affiché dans la console ou le journal du serveur (voir « Jeton de configuration » ci-dessus).</value></data>
   <data name="SetupTokenInvalid" xml:space="preserve"><value>Le jeton de configuration n'est pas valide.</value></data>
   <data name="PasswordMismatch" xml:space="preserve"><value>Les mots de passe ne correspondent pas.</value></data>
   <data name="UserNameInvalid" xml:space="preserve"><value>Saisissez un nom d'utilisateur (64 caractères max.).</value></data>
@@ -4807,4 +4807,113 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Autoriser une fois</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Pour cette réponse uniquement. La conversation reste telle quelle et je vous redemanderai la prochaine fois.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Accès autorisé une fois · Projets ({0})</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>Premier démarrage · étape 2 sur 3</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>Premier démarrage · étape 3 sur 3 (facultative)</value></data>
+  <data name="SetupTokenWhere" xml:space="preserve"><value>Chaque premier démarrage nécessite le jeton de configuration à usage unique. Il n'est jamais affiché sur cette page. Vous le trouvez :</value></data>
+  <data name="SetupTokenConsole" xml:space="preserve"><value>dans la fenêtre de console ou le terminal qui a démarré ContextIndex (un encadré) ;</value></data>
+  <data name="SetupTokenLog" xml:space="preserve"><value>dans le journal du service :</value></data>
+  <data name="SetupTokenEventViewer" xml:space="preserve"><value>Observateur d'événements Windows → Application → ContextIndex</value></data>
+  <data name="SetupTokenCli" xml:space="preserve"><value>ou émettez-en un nouveau sur le serveur :</value></data>
+  <data name="SetupTokenValidUntil" xml:space="preserve"><value>Le jeton actuel est valable jusqu'à {0}.</value></data>
+  <data name="SetupTokenExpiredNotice" xml:space="preserve"><value>Le jeton de configuration a expiré. Demandez-en un nouveau : il apparaît dans la console et le journal.</value></data>
+  <data name="SetupTokenMissingNotice" xml:space="preserve"><value>Aucun jeton de configuration n'est actif. Demandez-en un : il apparaît dans la console et le journal.</value></data>
+  <data name="SetupTokenIssued" xml:space="preserve"><value>Un nouveau jeton de configuration a été émis. Consultez la console ou le journal du serveur ; l'ancien jeton ne fonctionne plus.</value></data>
+  <data name="SetupTokenWait" xml:space="preserve"><value>Un jeton a été émis il y a moins d'une minute. Patientez un instant avant d'en demander un autre.</value></data>
+  <data name="SetupTokenRequest" xml:space="preserve"><value>Demander un nouveau jeton</value></data>
+  <data name="SetupTokenExpired" xml:space="preserve"><value>Le jeton de configuration a expiré. Demandez-en un nouveau et saisissez-le.</value></data>
+  <data name="RecoveryCodesTitle" xml:space="preserve"><value>Codes de récupération</value></data>
+  <data name="RecoveryCodesIntro" xml:space="preserve"><value>Enregistrez ces 10 codes de récupération avant de continuer. Ils ne sont affichés que maintenant.</value></data>
+  <data name="RecoveryCodesIntroSetup" xml:space="preserve"><value>Le compte administrateur est prêt. Enregistrez ses 10 codes de récupération avant de continuer : ils ne sont affichés que maintenant.</value></data>
+  <data name="RecoveryCodesExplanation" xml:space="preserve"><value>Si vous oubliez votre mot de passe, vous ne pouvez le réinitialiser qu'avec l'un de ces codes (chacun ne sert qu'une fois), par un administrateur ou sur le serveur avec la commande 'contextindex reset-password'. Un lien de réinitialisation par e-mail n'existe que si l'e-mail (SMTP) est configuré.</value></data>
+  <data name="RecoveryCodesSavedCheck" xml:space="preserve"><value>J'ai enregistré mes codes de récupération</value></data>
+  <data name="RecoveryCodesSignOutHint" xml:space="preserve"><value>Pas maintenant ?</value></data>
+  <data name="RecoveryCodesConfirmRequired" xml:space="preserve"><value>Confirmez que vous avez enregistré les codes. De nouveaux codes ont été créés ; enregistrez ceux-ci.</value></data>
+  <data name="RecoveryCodesOutdated" xml:space="preserve"><value>Ces codes ont été remplacés (par exemple dans un autre onglet). Enregistrez plutôt ces nouveaux codes ; les précédents ne fonctionnent pas.</value></data>
+  <data name="RecoveryCodesAlreadySaved" xml:space="preserve"><value>Vos codes de récupération sont enregistrés. Codes inutilisés : {0}.</value></data>
+  <data name="RecoveryCodesRegenerateInProfile" xml:space="preserve"><value>Vous pouvez créer un nouveau jeu à tout moment dans votre profil.</value></data>
+  <data name="RecoveryCodesPrintTitle" xml:space="preserve"><value>Codes de récupération ContextIndex · {0}</value></data>
+  <data name="RecoveryCodesDownload" xml:space="preserve"><value>Télécharger (.txt)</value></data>
+  <data name="RecoveryCodesPrint" xml:space="preserve"><value>Imprimer</value></data>
+  <data name="RecoveryCodesDownloaded" xml:space="preserve"><value>Le fichier des codes a été téléchargé.</value></data>
+  <data name="RecoveryCodesFileTitle" xml:space="preserve"><value>Codes de récupération ContextIndex</value></data>
+  <data name="RecoveryCodesFileAccount" xml:space="preserve"><value>Compte : {0}</value></data>
+  <data name="RecoveryCodesFileCreated" xml:space="preserve"><value>Créés : {0}</value></data>
+  <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>Chaque code ne sert qu'une fois. Mot de passe oublié ? Sur la page de connexion, choisissez « Utiliser un code de récupération », saisissez votre nom d'utilisateur, un code et un nouveau mot de passe. Conservez ces codes à l'écart de votre mot de passe.</value></data>
+  <data name="PasswordChangedSignIn" xml:space="preserve"><value>Votre mot de passe a été modifié et toutes les sessions ont été fermées. Connectez-vous avec le nouveau mot de passe.</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Mot de passe oublié ?</value></data>
+  <data name="UseRecoveryCode" xml:space="preserve"><value>Utiliser un code de récupération</value></data>
+  <data name="RecoverTitle" xml:space="preserve"><value>Réinitialiser le mot de passe avec un code de récupération</value></data>
+  <data name="RecoverIntro" xml:space="preserve"><value>Saisissez votre nom d'utilisateur, l'un de vos codes de récupération et un nouveau mot de passe. Chaque code ne sert qu'une fois.</value></data>
+  <data name="RecoveryCode" xml:space="preserve"><value>Code de récupération</value></data>
+  <data name="RecoveryCodeHint" xml:space="preserve"><value>10 caractères, par exemple abcde-fgh23 (majuscules et tirets indifférents).</value></data>
+  <data name="SetNewPassword" xml:space="preserve"><value>Définir le nouveau mot de passe</value></data>
+  <data name="RecoverSessionsEnd" xml:space="preserve"><value>Définir un nouveau mot de passe vous déconnecte sur tous les appareils et lève un verrouillage.</value></data>
+  <data name="RecoverExternalHint" xml:space="preserve"><value>Les comptes qui se connectent avec {0} réinitialisent leur mot de passe auprès du fournisseur d'identité.</value></data>
+  <data name="RecoverNoCodes" xml:space="preserve"><value>Plus de codes ? Un administrateur peut réinitialiser votre mot de passe, ou exécutez 'contextindex reset-password' sur le serveur.</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>Retour à la connexion</value></data>
+  <data name="RecoverInvalid" xml:space="preserve"><value>Le nom d'utilisateur ou le code de récupération n'est pas valide, ou le code a déjà été utilisé.</value></data>
+  <data name="RecoverExternalAccount" xml:space="preserve"><value>Ce compte se connecte via un fournisseur d'identité : réinitialisez le mot de passe auprès de votre fournisseur d'identité.</value></data>
+  <data name="RecoverThrottled" xml:space="preserve"><value>Trop de tentatives pour ce compte. Réessayez dans 15 minutes.</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Réinitialiser le mot de passe par e-mail</value></data>
+  <data name="ForgotPasswordIntro" xml:space="preserve"><value>Saisissez votre nom d'utilisateur ou votre adresse e-mail. Vous recevrez un lien pour choisir un nouveau mot de passe.</value></data>
+  <data name="UserNameOrEmail" xml:space="preserve"><value>Nom d'utilisateur ou adresse e-mail</value></data>
+  <data name="SendResetLink" xml:space="preserve"><value>Envoyer le lien</value></data>
+  <data name="ForgotPasswordLocalOnly" xml:space="preserve"><value>Seuls les comptes locaux ayant une adresse e-mail reçoivent un lien. Les comptes d'un fournisseur d'identité réinitialisent le mot de passe chez celui-ci.</value></data>
+  <data name="ForgotPasswordSent" xml:space="preserve"><value>Si un compte existe pour ce nom ou cette adresse, nous avons envoyé un lien à son adresse e-mail.</value></data>
+  <data name="ForgotPasswordSentHint" xml:space="preserve"><value>Le lien est valable 30 minutes et ne sert qu'une fois. Rien reçu ? Vérifiez le dossier des indésirables ou utilisez un code de récupération.</value></data>
+  <data name="ForgotPasswordUnavailable" xml:space="preserve"><value>La réinitialisation par e-mail n'est pas disponible sur ce serveur. Utilisez un code de récupération ou demandez à un administrateur de réinitialiser votre mot de passe.</value></data>
+  <data name="ResetPasswordTitle" xml:space="preserve"><value>Choisir un nouveau mot de passe</value></data>
+  <data name="ResetPasswordIntro" xml:space="preserve"><value>Saisissez deux fois le nouveau mot de passe. Les règles de mot de passe s'appliquent.</value></data>
+  <data name="ResetLinkInvalid" xml:space="preserve"><value>Ce lien n'est pas valide, a déjà été utilisé ou a expiré (les liens sont valables 30 minutes).</value></data>
+  <data name="RequestNewLink" xml:space="preserve"><value>Demander un nouveau lien</value></data>
+  <data name="SetupEmailTitle" xml:space="preserve"><value>E-mail (facultatif)</value></data>
+  <data name="SetupEmailIntro" xml:space="preserve"><value>Avec un serveur SMTP, ContextIndex envoie des notifications par e-mail et les utilisateurs peuvent réinitialiser un mot de passe oublié avec un lien (« Mot de passe oublié ? » sur la page de connexion). Sans lui, les codes de récupération fonctionnent toujours.</value></data>
+  <data name="SetupEmailPasswordHint" xml:space="preserve"><value>Jamais réaffiché. Laissez vide pour conserver un mot de passe enregistré.</value></data>
+  <data name="SetupEmailYourAddress" xml:space="preserve"><value>Votre adresse e-mail</value></data>
+  <data name="SetupEmailYourAddressHint" xml:space="preserve"><value>Reçoit le message de test et est enregistrée dans votre compte (notifications, réinitialisation du mot de passe).</value></data>
+  <data name="SetupEmailTest" xml:space="preserve"><value>Enregistrer et envoyer un message de test</value></data>
+  <data name="SetupEmailSkip" xml:space="preserve"><value>Passer pour l'instant</value></data>
+  <data name="SetupEmailLater" xml:space="preserve"><value>Vous pouvez configurer l'e-mail plus tard à tout moment :</value></data>
+  <data name="SetupEmailLaterLink" xml:space="preserve"><value>Administration → Notifications → Canaux → E-mail</value></data>
+  <data name="SetupEmailSuccess" xml:space="preserve"><value>Le message de test a été envoyé à {0}. L'e-mail fonctionne : les notifications et « Mot de passe oublié ? » sont disponibles.</value></data>
+  <data name="SetupEmailFailed" xml:space="preserve"><value>Le message de test n'a pas pu être envoyé : {0}</value></data>
+  <data name="SetupEmailContinue" xml:space="preserve"><value>Continuer vers ContextIndex</value></data>
+  <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>Codes à usage unique pour réinitialiser un mot de passe oublié sans e-mail.</value></data>
+  <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>Votre compte se connecte via un fournisseur d'identité. Réinitialisez-y un mot de passe oublié ; les codes de récupération ne sont pas utilisés.</value></data>
+  <data name="RecoveryCodesLeft" xml:space="preserve"><value>Codes de récupération inutilisés : {0} sur 10.</value></data>
+  <data name="RecoveryCodesLow" xml:space="preserve"><value>Il ne reste que quelques codes de récupération. Créez un nouveau jeu maintenant pour ne pas perdre l'accès.</value></data>
+  <data name="RecoveryCodesRegenerateHint" xml:space="preserve"><value>Un nouveau jeu remplace tous les codes actuels : les anciens ne fonctionnent plus.</value></data>
+  <data name="RecoveryCodesRegenerate" xml:space="preserve"><value>Créer de nouveaux codes de récupération</value></data>
+  <data name="RecoveryCodesNewShownOnce" xml:space="preserve"><value>De nouveaux codes de récupération ont été créés ; les précédents ne fonctionnent plus. Enregistrez-les maintenant : ils ne sont affichés qu'une fois.</value></data>
+  <data name="RecoveryCodesDone" xml:space="preserve"><value>Je les ai enregistrés</value></data>
+  <data name="EmailResetUnavailableAdmin" xml:space="preserve"><value>La réinitialisation par e-mail n'est pas disponible : l'e-mail (SMTP) n'est pas configuré, son dernier test a échoué ou la réinitialisation est désactivée. Les utilisateurs peuvent toujours utiliser les codes de récupération.</value></data>
+  <data name="EmailResetSmtpSettings" xml:space="preserve"><value>Paramètres e-mail</value></data>
+  <data name="RecoveryCodesPending" xml:space="preserve"><value>Codes en attente</value></data>
+  <data name="RecoveryCodesPendingHint" xml:space="preserve"><value>L'utilisateur enregistre un nouveau jeu de codes de récupération à sa prochaine connexion.</value></data>
+  <data name="RecoveryCodesFew" xml:space="preserve"><value>{0} codes restants</value></data>
+  <data name="RegenerateRecoveryCodes" xml:space="preserve"><value>Régénérer les codes de récupération</value></data>
+  <data name="RegenerateRecoveryCodesFor" xml:space="preserve"><value>Régénérer les codes de récupération de {0}</value></data>
+  <data name="RegenerateRecoveryCodesConfirm" xml:space="preserve"><value>Les codes de récupération actuels de {0} cessent immédiatement de fonctionner. {0} verra et enregistrera un nouveau jeu à sa prochaine connexion.</value></data>
+  <data name="RecoveryCodesRegenerated" xml:space="preserve"><value>Les codes de récupération de {0} ont été invalidés ; de nouveaux seront affichés à la prochaine connexion.</value></data>
+  <data name="NtfEmailPasswordReset" xml:space="preserve"><value>Réinitialisation du mot de passe par e-mail</value></data>
+  <data name="NtfEmailPasswordResetHint" xml:space="preserve"><value>« Mot de passe oublié ? » sur la page de connexion envoie un lien aux comptes locaux ayant une adresse e-mail. Proposé seulement après un message de test réussi avec les paramètres actuels.</value></data>
+  <data name="Svc_WrongCurrentPassword" xml:space="preserve"><value>Le mot de passe actuel n'est pas correct.</value></data>
+  <data name="Svc_RecoveryCodesLocalOnly" xml:space="preserve"><value>Les codes de récupération ne sont disponibles que pour les comptes locaux ; les comptes d'un fournisseur d'identité réinitialisent leur mot de passe chez celui-ci.</value></data>
+  <data name="MailSentBy" xml:space="preserve"><value>Envoyé par ContextIndex sur {0}</value></data>
+  <data name="MailLinkFallback" xml:space="preserve"><value>Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur :</value></data>
+  <data name="MailTestReason" xml:space="preserve"><value>Vous recevez ce message parce qu'un administrateur a envoyé un message de test à cette adresse.</value></data>
+  <data name="MailResetSubject" xml:space="preserve"><value>Réinitialisez votre mot de passe ContextIndex</value></data>
+  <data name="MailResetTitle" xml:space="preserve"><value>Réinitialisez votre mot de passe</value></data>
+  <data name="MailResetEyebrow" xml:space="preserve"><value>Sécurité du compte</value></data>
+  <data name="MailResetPreheader" xml:space="preserve"><value>Choisissez un nouveau mot de passe. Le lien est valable 30 minutes.</value></data>
+  <data name="MailResetGreeting" xml:space="preserve"><value>Bonjour {0},</value></data>
+  <data name="MailResetBody" xml:space="preserve"><value>Quelqu'un a demandé la réinitialisation du mot de passe de votre compte ContextIndex. Choisissez un nouveau mot de passe avec le bouton ci-dessous.</value></data>
+  <data name="MailResetAccount" xml:space="preserve"><value>Compte</value></data>
+  <data name="MailResetValidFor" xml:space="preserve"><value>Lien valable</value></data>
+  <data name="MailResetMinutes" xml:space="preserve"><value>{0} minutes, une seule fois</value></data>
+  <data name="MailResetButton" xml:space="preserve"><value>Choisir un nouveau mot de passe</value></data>
+  <data name="MailResetNote" xml:space="preserve"><value>Définir un nouveau mot de passe vous déconnecte sur tous les appareils. Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail : votre mot de passe reste inchangé.</value></data>
+  <data name="MailResetReason" xml:space="preserve"><value>Vous recevez cet e-mail parce qu'une réinitialisation du mot de passe a été demandée pour votre compte. Les e-mails de sécurité ne peuvent pas être désactivés.</value></data>
+  <data name="SetupTokenAccepted" xml:space="preserve"><value>Le jeton de configuration a été accepté dans ce navigateur : vous pouvez laisser ce champ vide.</value></data>
+  <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Confirmer avec votre mot de passe</value></data>
 </root>

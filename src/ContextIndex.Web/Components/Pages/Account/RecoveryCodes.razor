@@ -1,0 +1,85 @@
+@page "/account/recovery-codes"
+@layout AuthLayout
+@attribute [Authorize(Policy = Policies.Interactive)]
+@attribute [ExcludeFromInteractiveRouting]
+@using System.Security.Claims
+@using ContextIndex.Modules.Identity
+@inject IStringLocalizer<SharedResource> L
+@inject PasswordRecoveryService Recovery
+@* Recovery codes to save before using the application (first-run setup, new users, codes regenerated or credentials reset by an
+   administrator, accounts from before recovery codes). Every visit while the account must save codes shows a new set (the previous unsaved
+   one stops working); the confirmation names the set it saves, so an older tab cannot confirm a newer set. The only other way out is
+   signing out. *@
+
+<PageTitle>@L["RecoveryCodesTitle"] · ContextIndex</PageTitle>
+
+<div class="ci-stack ci-stack-sm">
+    @if (Setup)
+    {
+        <span class="ci-mono ci-small ci-muted">@L["SetupStepCodes"]</span>
+    }
+    <h1>@L["RecoveryCodesTitle"]</h1>
+</div>
+
+@if (set is null)
+{
+    <Callout Tone="Tone.Success" data-testid="recovery-codes-saved">@L["RecoveryCodesAlreadySaved", status?.Unused ?? 0]</Callout>
+    <p class="ci-help">@L["RecoveryCodesRegenerateInProfile"]</p>
+    <Button Variant="ButtonVariant.Primary" Href="@ContinueUrl" FullWidth="true">@L["Continue"]</Button>
+}
+else
+{
+    @if (Error == "confirm")
+    {
+        <Callout Tone="Tone.Error" Live="true" id="recovery-error">@L["RecoveryCodesConfirmRequired"]</Callout>
+    }
+    else if (Error == "outdated")
+    {
+        <Callout Tone="Tone.Warning" Live="true" id="recovery-error">@L["RecoveryCodesOutdated"]</Callout>
+    }
+    <p class="ci-text-2">@L[Setup ? "RecoveryCodesIntroSetup" : "RecoveryCodesIntro"]</p>
+    <Callout Tone="Tone.Info" Dense="true" data-testid="recovery-codes-explanation">@L["RecoveryCodesExplanation"]</Callout>
+    <RecoveryCodeList Codes="set.Codes" UserName="@(userName ?? "")" CreatedAt="set.CreatedAt" />
+    <form method="post" action="/account/recovery-codes/confirm" class="ci-stack" data-testid="recovery-codes-confirm-form">
+        <AntiforgeryToken />
+        <input type="hidden" name="batch" value="@set.BatchId" />
+        <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+        @if (Setup)
+        {
+            <input type="hidden" name="setup" value="1" />
+        }
+        <label class="ci-check" for="recovery-saved">
+            <input id="recovery-saved" type="checkbox" name="saved" value="true" required data-testid="recovery-codes-saved-check" />
+            <span class="ci-check-text"><span>@L["RecoveryCodesSavedCheck"]</span></span>
+        </label>
+        <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.ShieldCheck" data-testid="recovery-codes-continue">@L["Continue"]</Button>
+    </form>
+    <form method="post" action="/account/logout">
+        <AntiforgeryToken />
+        <p class="ci-help">@L["RecoveryCodesSignOutHint"] <button type="submit" class="ci-link-button" data-testid="recovery-codes-sign-out">@L["SignOut"]</button></p>
+    </form>
+}
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+    [SupplyParameterFromQuery] private string? Error { get; set; }
+    [SupplyParameterFromQuery(Name = "setup")] private string? SetupFlag { get; set; }
+
+    private RecoveryCodeSet? set;
+    private RecoveryCodeStatus? status;
+    private string? userName;
+
+    private bool Setup => SetupFlag == "1";
+    private string ContinueUrl => Setup ? ContextIndex.Web.Security.RecoveryEndpoints.SetupEmailPath : ContextIndex.Web.Security.AccountEndpoints.SafeReturnUrl(ReturnUrl);
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The codes are on this response only: never cached, never sent as a referrer.
+        HttpContext.Response.Headers.CacheControl = "no-store";
+        var userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        userName = HttpContext.User.Identity?.Name;
+        set = await Recovery.PendingSetAsync(userId, HttpContext.RequestAborted);
+        if (set is null) status = await Recovery.GetStatusAsync(userId, HttpContext.RequestAborted);
+    }
+}

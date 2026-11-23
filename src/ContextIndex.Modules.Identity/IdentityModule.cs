@@ -27,7 +27,8 @@ public static class IdentityModule
         services.TryAddScoped<ApiKeyService>();
         services.TryAddScoped<SetupService>();
         services.TryAddScoped<UserService>();
-        services.TryAddSingleton<SetupToken>();
+        services.TryAddScoped<PasswordRecoveryService>();
+        services.TryAddSingleton<RecoveryCodeGate>();
         services.AddScoped<Projects.IProjectDeletionParticipant, IdentityProjectData>();
         return services;
     }

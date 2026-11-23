@@ -64,6 +64,43 @@
                 </div>
             </form>
         </Section>
+        <Section Title="@L["RecoveryCodesTitle"]" Description="@L["RecoveryCodesProfileHint"]" data-testid="profile-recovery-codes">
+            @if (recoveryStatus is null)
+            {
+                <Skeleton Lines="2" />
+            }
+            else if (!recoveryStatus.IsLocal)
+            {
+                <p class="ci-text-2">@L["RecoveryCodesExternalAccount"]</p>
+            }
+            else
+            {
+                <div class="ci-stack">
+                    @if (newSet is not null)
+                    {
+                        <Callout Tone="Tone.Success" Live="true" data-testid="recovery-codes-new">@L["RecoveryCodesNewShownOnce"]</Callout>
+                        <RecoveryCodeList Codes="newSet.Codes" UserName="@(userName ?? "")" CreatedAt="newSet.CreatedAt" Id="profile-recovery-codes" />
+                        <div><Button Variant="ButtonVariant.Secondary" OnClick="() => newSet = null" data-testid="recovery-codes-done">@L["RecoveryCodesDone"]</Button></div>
+                    }
+                    else
+                    {
+                        <p data-testid="recovery-codes-left">@L["RecoveryCodesLeft", recoveryStatus.Unused]</p>
+                        @if (recoveryStatus.Unused <= 2)
+                        {
+                            <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="recovery-codes-low">@L["RecoveryCodesLow"]</Callout>
+                        }
+                        <form @onsubmit="RegenerateCodesAsync" class="ci-stack">
+                            <TextField Type="password" @bind-Value="recoveryPassword" Label="@L["RecoveryCodesPasswordLabel"]" Immediate="true" Required="true" MaxLength="256"
+                                       Id="recovery-current-password" Error="@ErrorFor("recoveryPassword")" AutoComplete="current-password" HelperText="@L["RecoveryCodesRegenerateHint"]" />
+                            <div>
+                                <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" Loading="regenerating" Disabled="@string.IsNullOrEmpty(recoveryPassword)"
+                                        data-testid="recovery-codes-regenerate">@L["RecoveryCodesRegenerate"]</Button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            }
+        </Section>
     </div>
 </div>
 
@@ -81,6 +118,11 @@
     private string? confirmPassword;
     private bool saving;
 
+    private RecoveryCodeStatus? recoveryStatus;
+    private RecoveryCodeSet? newSet;
+    private string? recoveryPassword;
+    private bool regenerating;
+
     private bool Mismatch => !string.IsNullOrEmpty(confirmPassword) && newPassword != confirmPassword;
 
     protected override async Task OnInitializedAsync()
@@ -92,6 +134,24 @@
             roles = user.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).Distinct().ToList();
         }
         await TryAsync(GetScopeAsync);
+        await TryAsync(LoadRecoveryStatusAsync);
+    }
+
+    private async Task LoadRecoveryStatusAsync() =>
+        recoveryStatus = await QueryAsync((sp, scope, ct) => sp.Get<PasswordRecoveryService>().GetStatusAsync(scope.UserId!, ct));
+
+    private async Task RegenerateCodesAsync()
+    {
+        if (string.IsNullOrEmpty(recoveryPassword)) return;
+        regenerating = true;
+        var password = recoveryPassword;
+        RecoveryCodeSet? created = null;
+        var ok = await TryAsync(async () => created = await QueryAsync((sp, scope, ct) => sp.Get<PasswordRecoveryService>().RegenerateOwnAsync(scope, password, ct)));
+        regenerating = false;
+        if (!ok || created is null) return;
+        recoveryPassword = null;
+        newSet = created;
+        await TryAsync(LoadRecoveryStatusAsync);
     }
 
     private async Task ChangePasswordAsync()

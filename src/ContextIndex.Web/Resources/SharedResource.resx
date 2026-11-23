@@ -207,8 +207,8 @@
   <data name="ActiveFilters" xml:space="preserve"><value>Active filters</value></data>
   <data name="SizeUnknown" xml:space="preserve"><value>Size not reported by this provider</value></data>
   <data name="DatabaseSize" xml:space="preserve"><value>Database size {0}</value></data>
-  <data name="SetupNextSteps" xml:space="preserve"><value>Next: sign in, add a project with its code and documentation folders, then connect your coding agent.</value></data>
-  <data name="SetupStep" xml:space="preserve"><value>First run · step 1 of 2</value></data>
+  <data name="SetupNextSteps" xml:space="preserve"><value>Next: save the recovery codes of the account, optionally set up e-mail, then add a project with its code and documentation folders and connect your coding agent.</value></data>
+  <data name="SetupStep" xml:space="preserve"><value>First run · step 1 of 3</value></data>
   <data name="AgoDays" xml:space="preserve"><value>{0} d ago</value></data>
   <data name="AgoHours" xml:space="preserve"><value>{0} h ago</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>{0} min ago</value></data>
@@ -416,7 +416,7 @@
   <data name="SetupTitle" xml:space="preserve"><value>Welcome to ContextIndex</value></data>
   <data name="SetupIntro" xml:space="preserve"><value>Create the first administrator account. The password must have at least 12 characters.</value></data>
   <data name="SetupToken" xml:space="preserve"><value>Setup token</value></data>
-  <data name="SetupTokenHint" xml:space="preserve"><value>Setup from another computer requires the one-time token printed in the server log.</value></data>
+  <data name="SetupTokenHint" xml:space="preserve"><value>The setup token from the console or the log of the server (see "Setup token" above).</value></data>
   <data name="SetupTokenInvalid" xml:space="preserve"><value>The setup token is invalid.</value></data>
   <data name="PasswordMismatch" xml:space="preserve"><value>The passwords do not match.</value></data>
   <data name="UserNameInvalid" xml:space="preserve"><value>Enter a user name (max. 64 characters).</value></data>
@@ -4820,4 +4820,113 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Allow once</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Only for this answer. The conversation stays as it is, and I'll ask again next time.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Access allowed once · Projects ({0})</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>First run · step 2 of 3</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>First run · step 3 of 3 (optional)</value></data>
+  <data name="SetupTokenWhere" xml:space="preserve"><value>Every first-run setup needs the one-time setup token. It is never shown on this page. You find it:</value></data>
+  <data name="SetupTokenConsole" xml:space="preserve"><value>in the console window or terminal that started ContextIndex (a framed banner);</value></data>
+  <data name="SetupTokenLog" xml:space="preserve"><value>in the log of the service:</value></data>
+  <data name="SetupTokenEventViewer" xml:space="preserve"><value>Windows Event Viewer → Application → ContextIndex</value></data>
+  <data name="SetupTokenCli" xml:space="preserve"><value>or issue a new one on the server:</value></data>
+  <data name="SetupTokenValidUntil" xml:space="preserve"><value>The current token is valid until {0}.</value></data>
+  <data name="SetupTokenExpiredNotice" xml:space="preserve"><value>The setup token has expired. Request a new one: it appears in the console and the log.</value></data>
+  <data name="SetupTokenMissingNotice" xml:space="preserve"><value>No setup token is active. Request one: it appears in the console and the log.</value></data>
+  <data name="SetupTokenIssued" xml:space="preserve"><value>A new setup token was issued. Look in the console or the log of the server; the previous token no longer works.</value></data>
+  <data name="SetupTokenWait" xml:space="preserve"><value>A token was issued less than a minute ago. Wait a moment before requesting another one.</value></data>
+  <data name="SetupTokenRequest" xml:space="preserve"><value>Request a new token</value></data>
+  <data name="SetupTokenExpired" xml:space="preserve"><value>The setup token has expired. Request a new one and enter it.</value></data>
+  <data name="RecoveryCodesTitle" xml:space="preserve"><value>Recovery codes</value></data>
+  <data name="RecoveryCodesIntro" xml:space="preserve"><value>Save these 10 recovery codes before you continue. They are shown only now.</value></data>
+  <data name="RecoveryCodesIntroSetup" xml:space="preserve"><value>The administrator account is ready. Save its 10 recovery codes before you continue: they are shown only now.</value></data>
+  <data name="RecoveryCodesExplanation" xml:space="preserve"><value>If you forget your password, you can reset it only with one of these codes (each works once), by an administrator, or on the server with the command 'contextindex reset-password'. A reset link by e-mail exists only when e-mail (SMTP) is set up.</value></data>
+  <data name="RecoveryCodesSavedCheck" xml:space="preserve"><value>I have saved my recovery codes</value></data>
+  <data name="RecoveryCodesSignOutHint" xml:space="preserve"><value>Not now?</value></data>
+  <data name="RecoveryCodesConfirmRequired" xml:space="preserve"><value>Confirm that you have saved the codes. New codes were created; save these.</value></data>
+  <data name="RecoveryCodesOutdated" xml:space="preserve"><value>Those codes were replaced (for example in another tab). Save these new codes instead; the earlier ones do not work.</value></data>
+  <data name="RecoveryCodesAlreadySaved" xml:space="preserve"><value>Your recovery codes are saved. Unused codes: {0}.</value></data>
+  <data name="RecoveryCodesRegenerateInProfile" xml:space="preserve"><value>You can create a new set in your profile at any time.</value></data>
+  <data name="RecoveryCodesPrintTitle" xml:space="preserve"><value>ContextIndex recovery codes · {0}</value></data>
+  <data name="RecoveryCodesDownload" xml:space="preserve"><value>Download (.txt)</value></data>
+  <data name="RecoveryCodesPrint" xml:space="preserve"><value>Print</value></data>
+  <data name="RecoveryCodesDownloaded" xml:space="preserve"><value>The file with the codes was downloaded.</value></data>
+  <data name="RecoveryCodesFileTitle" xml:space="preserve"><value>ContextIndex recovery codes</value></data>
+  <data name="RecoveryCodesFileAccount" xml:space="preserve"><value>Account: {0}</value></data>
+  <data name="RecoveryCodesFileCreated" xml:space="preserve"><value>Created: {0}</value></data>
+  <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>Each code works once. Forgot your password? On the sign-in page choose "Use a recovery code", enter your user name, one code and a new password. Keep these codes away from your password.</value></data>
+  <data name="PasswordChangedSignIn" xml:space="preserve"><value>Your password was changed and all sessions were ended. Sign in with the new password.</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Forgot password?</value></data>
+  <data name="UseRecoveryCode" xml:space="preserve"><value>Use a recovery code</value></data>
+  <data name="RecoverTitle" xml:space="preserve"><value>Reset the password with a recovery code</value></data>
+  <data name="RecoverIntro" xml:space="preserve"><value>Enter your user name, one of your recovery codes and a new password. Each code works once.</value></data>
+  <data name="RecoveryCode" xml:space="preserve"><value>Recovery code</value></data>
+  <data name="RecoveryCodeHint" xml:space="preserve"><value>10 characters, for example abcde-fgh23 (case and dashes do not matter).</value></data>
+  <data name="SetNewPassword" xml:space="preserve"><value>Set the new password</value></data>
+  <data name="RecoverSessionsEnd" xml:space="preserve"><value>Setting a new password signs you out on every device and ends a lockout.</value></data>
+  <data name="RecoverExternalHint" xml:space="preserve"><value>Accounts that sign in with {0} reset their password at the identity provider.</value></data>
+  <data name="RecoverNoCodes" xml:space="preserve"><value>No codes left? An administrator can reset your password, or run 'contextindex reset-password' on the server.</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>Back to sign-in</value></data>
+  <data name="RecoverInvalid" xml:space="preserve"><value>The user name or the recovery code is not valid, or the code was already used.</value></data>
+  <data name="RecoverExternalAccount" xml:space="preserve"><value>This account signs in with an identity provider: reset the password at your identity provider.</value></data>
+  <data name="RecoverThrottled" xml:space="preserve"><value>Too many attempts for this account. Try again in 15 minutes.</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Reset the password by e-mail</value></data>
+  <data name="ForgotPasswordIntro" xml:space="preserve"><value>Enter your user name or e-mail address. You receive a link to choose a new password.</value></data>
+  <data name="UserNameOrEmail" xml:space="preserve"><value>User name or e-mail address</value></data>
+  <data name="SendResetLink" xml:space="preserve"><value>Send the link</value></data>
+  <data name="ForgotPasswordLocalOnly" xml:space="preserve"><value>Only local accounts with an e-mail address receive a link. Accounts of an identity provider reset the password there.</value></data>
+  <data name="ForgotPasswordSent" xml:space="preserve"><value>If an account exists for this name or address, we have sent a link to its e-mail address.</value></data>
+  <data name="ForgotPasswordSentHint" xml:space="preserve"><value>The link is valid for 30 minutes and works once. Nothing arrived? Check the spam folder or use a recovery code.</value></data>
+  <data name="ForgotPasswordUnavailable" xml:space="preserve"><value>Password reset by e-mail is not available on this server. Use a recovery code, or ask an administrator to reset your password.</value></data>
+  <data name="ResetPasswordTitle" xml:space="preserve"><value>Choose a new password</value></data>
+  <data name="ResetPasswordIntro" xml:space="preserve"><value>Enter the new password twice. The password rules apply.</value></data>
+  <data name="ResetLinkInvalid" xml:space="preserve"><value>This link is invalid, was already used or has expired (links are valid for 30 minutes).</value></data>
+  <data name="RequestNewLink" xml:space="preserve"><value>Request a new link</value></data>
+  <data name="SetupEmailTitle" xml:space="preserve"><value>E-mail (optional)</value></data>
+  <data name="SetupEmailIntro" xml:space="preserve"><value>With an SMTP server ContextIndex sends notifications by e-mail, and users can reset a forgotten password with a link ("Forgot password?" on the sign-in page). Without it, recovery codes still work.</value></data>
+  <data name="SetupEmailPasswordHint" xml:space="preserve"><value>Never shown again. Leave empty to keep a stored password.</value></data>
+  <data name="SetupEmailYourAddress" xml:space="preserve"><value>Your e-mail address</value></data>
+  <data name="SetupEmailYourAddressHint" xml:space="preserve"><value>Receives the test message and is saved to your account (notifications, password reset).</value></data>
+  <data name="SetupEmailTest" xml:space="preserve"><value>Save and send a test message</value></data>
+  <data name="SetupEmailSkip" xml:space="preserve"><value>Skip for now</value></data>
+  <data name="SetupEmailLater" xml:space="preserve"><value>You can set up e-mail at any time later:</value></data>
+  <data name="SetupEmailLaterLink" xml:space="preserve"><value>Administration → Notifications → Channels → E-mail</value></data>
+  <data name="SetupEmailSuccess" xml:space="preserve"><value>The test message was sent to {0}. E-mail works: notifications and "Forgot password?" are available.</value></data>
+  <data name="SetupEmailFailed" xml:space="preserve"><value>The test message could not be sent: {0}</value></data>
+  <data name="SetupEmailContinue" xml:space="preserve"><value>Continue to ContextIndex</value></data>
+  <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>One-time codes to reset a forgotten password without e-mail.</value></data>
+  <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>Your account signs in with an identity provider. Reset a forgotten password there; recovery codes are not used.</value></data>
+  <data name="RecoveryCodesLeft" xml:space="preserve"><value>Unused recovery codes: {0} of 10.</value></data>
+  <data name="RecoveryCodesLow" xml:space="preserve"><value>Only a few recovery codes are left. Create a new set now so you do not get locked out.</value></data>
+  <data name="RecoveryCodesRegenerateHint" xml:space="preserve"><value>A new set replaces all current codes: the old ones stop working.</value></data>
+  <data name="RecoveryCodesRegenerate" xml:space="preserve"><value>Create new recovery codes</value></data>
+  <data name="RecoveryCodesNewShownOnce" xml:space="preserve"><value>New recovery codes were created; the previous ones no longer work. Save these now: they are shown only once.</value></data>
+  <data name="RecoveryCodesDone" xml:space="preserve"><value>I have saved them</value></data>
+  <data name="EmailResetUnavailableAdmin" xml:space="preserve"><value>Password reset by e-mail is not available: e-mail (SMTP) is not set up, its last test failed, or the reset is switched off. Users can still use recovery codes.</value></data>
+  <data name="EmailResetSmtpSettings" xml:space="preserve"><value>E-mail settings</value></data>
+  <data name="RecoveryCodesPending" xml:space="preserve"><value>Codes pending</value></data>
+  <data name="RecoveryCodesPendingHint" xml:space="preserve"><value>The user saves a new set of recovery codes at the next sign-in.</value></data>
+  <data name="RecoveryCodesFew" xml:space="preserve"><value>{0} codes left</value></data>
+  <data name="RegenerateRecoveryCodes" xml:space="preserve"><value>Regenerate recovery codes</value></data>
+  <data name="RegenerateRecoveryCodesFor" xml:space="preserve"><value>Regenerate recovery codes of {0}</value></data>
+  <data name="RegenerateRecoveryCodesConfirm" xml:space="preserve"><value>The current recovery codes of {0} stop working at once. {0} sees and saves a new set at the next sign-in.</value></data>
+  <data name="RecoveryCodesRegenerated" xml:space="preserve"><value>The recovery codes of {0} were invalidated; new ones are shown at the next sign-in.</value></data>
+  <data name="NtfEmailPasswordReset" xml:space="preserve"><value>Password reset by e-mail</value></data>
+  <data name="NtfEmailPasswordResetHint" xml:space="preserve"><value>"Forgot password?" on the sign-in page sends a link to local accounts with an e-mail address. Offered only after a successful test message with the current settings.</value></data>
+  <data name="Svc_WrongCurrentPassword" xml:space="preserve"><value>The current password is not correct.</value></data>
+  <data name="Svc_RecoveryCodesLocalOnly" xml:space="preserve"><value>Recovery codes are only available for local accounts; accounts of an identity provider reset their password there.</value></data>
+  <data name="MailSentBy" xml:space="preserve"><value>Sent by ContextIndex on {0}</value></data>
+  <data name="MailLinkFallback" xml:space="preserve"><value>If the button does not work, copy this address into your browser:</value></data>
+  <data name="MailTestReason" xml:space="preserve"><value>You receive this message because an administrator sent a test message to this address.</value></data>
+  <data name="MailResetSubject" xml:space="preserve"><value>Reset your ContextIndex password</value></data>
+  <data name="MailResetTitle" xml:space="preserve"><value>Reset your password</value></data>
+  <data name="MailResetEyebrow" xml:space="preserve"><value>Account security</value></data>
+  <data name="MailResetPreheader" xml:space="preserve"><value>Choose a new password. The link is valid for 30 minutes.</value></data>
+  <data name="MailResetGreeting" xml:space="preserve"><value>Hello {0},</value></data>
+  <data name="MailResetBody" xml:space="preserve"><value>Someone asked to reset the password of your ContextIndex account. Choose a new password with the button below.</value></data>
+  <data name="MailResetAccount" xml:space="preserve"><value>Account</value></data>
+  <data name="MailResetValidFor" xml:space="preserve"><value>Link valid for</value></data>
+  <data name="MailResetMinutes" xml:space="preserve"><value>{0} minutes, once</value></data>
+  <data name="MailResetButton" xml:space="preserve"><value>Choose a new password</value></data>
+  <data name="MailResetNote" xml:space="preserve"><value>Setting a new password signs you out on every device. If you did not ask for this, ignore this e-mail: your password stays as it is.</value></data>
+  <data name="MailResetReason" xml:space="preserve"><value>You receive this e-mail because a password reset was requested for your account. Security e-mails cannot be turned off.</value></data>
+  <data name="SetupTokenAccepted" xml:space="preserve"><value>The setup token was accepted in this browser: you can leave this field empty.</value></data>
+  <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Confirm with your password</value></data>
 </root>
