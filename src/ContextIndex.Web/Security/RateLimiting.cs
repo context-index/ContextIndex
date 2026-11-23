@@ -95,8 +95,8 @@ public static class RateLimiting
         var path = http.Request.Path;
         if (path.StartsWithSegments("/api") || path.StartsWithSegments("/mcp") || path.StartsWithSegments("/connect") || path.StartsWithSegments("/openapi"))
         {
-            await Results.Problem("Too many requests. Wait before retrying.", statusCode: StatusCodes.Status429TooManyRequests, title: "Too many requests")
-                .ExecuteAsync(http);
+            await Results.Problem("Too many requests. Wait before retrying.", statusCode: StatusCodes.Status429TooManyRequests, title: "Too many requests",
+                type: ContextIndex.Api.ApiProblems.TooManyRequestsType).ExecuteAsync(http);
         }
     }
 

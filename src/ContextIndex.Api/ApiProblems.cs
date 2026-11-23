@@ -29,12 +29,43 @@ public static partial class ApiProblems
     public static bool IsApiPath(PathString path) => path.StartsWithSegments("/api");
 
     /// <summary>A 400 validation problem: <c>detail</c> is "field: message" for the first error, <c>errors</c> holds all of them.</summary>
-    public static IResult Validation(IReadOnlyDictionary<string, string[]> errors, string? detail = null, int statusCode = StatusCodes.Status400BadRequest)
+    public static IResult Validation(IReadOnlyDictionary<string, string[]> errors, string? detail = null, int statusCode = StatusCodes.Status400BadRequest) =>
+        Results.ValidationProblem(errors.ToDictionary(e => e.Key, e => e.Value), detail ?? FirstError(errors), statusCode: statusCode, title: InvalidRequestTitle);
+
+    /// <summary>"field: message" of the first validation error (the <c>detail</c> of every validation problem), or null without errors.</summary>
+    public static string? FirstError(IEnumerable<KeyValuePair<string, string[]>> errors) =>
+        errors.FirstOrDefault(e => e.Value is { Length: > 0 }) is { Key: not null } first ? $"{first.Key}: {first.Value[0]}" : null;
+
+    /// <summary>The <c>type</c> of a 429 problem (ASP.NET Core has no default for it): RFC 6585, section 4.</summary>
+    public const string TooManyRequestsType = "https://tools.ietf.org/html/rfc6585#section-4";
+
+    /// <summary>
+    /// Completes every problem response of the server (registered as <c>ProblemDetailsOptions.CustomizeProblemDetails</c>): each has
+    /// <c>type</c>, <c>title</c>, <c>status</c> and a human-readable <c>detail</c> (docs/API.md, "Errors"). ASP.NET Core fills
+    /// <c>type</c> and <c>title</c> only for the statuses it knows (not 429) and never <c>detail</c>; validation problems get their first
+    /// error, other problems a sentence for their status.
+    /// </summary>
+    public static void Complete(Microsoft.AspNetCore.Mvc.ProblemDetails problem, int responseStatus)
     {
-        var first = errors.First();
-        return Results.ValidationProblem(errors.ToDictionary(e => e.Key, e => e.Value), detail ?? $"{first.Key}: {first.Value[0]}",
-            statusCode: statusCode, title: InvalidRequestTitle);
+        problem.Status ??= responseStatus >= 400 ? responseStatus : StatusCodes.Status500InternalServerError;
+        var status = problem.Status.Value;
+        problem.Type ??= status == StatusCodes.Status429TooManyRequests ? TooManyRequestsType : "about:blank";
+        if (string.IsNullOrWhiteSpace(problem.Title))
+            problem.Title = Microsoft.AspNetCore.WebUtilities.ReasonPhrases.GetReasonPhrase(status) is { Length: > 0 } phrase ? phrase : "Error";
+        if (string.IsNullOrWhiteSpace(problem.Detail))
+            problem.Detail = (problem as HttpValidationProblemDetails)?.Errors is { Count: > 0 } errors ? FirstError(errors) : DefaultDetail(status, problem.Title);
     }
+
+    private static string DefaultDetail(int status, string title) => status switch
+    {
+        StatusCodes.Status400BadRequest => "The request is invalid.",
+        StatusCodes.Status409Conflict => "The request conflicts with the current state of the resource.",
+        StatusCodes.Status413PayloadTooLarge => "The request body is too large.",
+        StatusCodes.Status429TooManyRequests => "Too many requests. Wait before retrying.",
+        StatusCodes.Status500InternalServerError => SafeErrors.GenericMessage,
+        StatusCodes.Status503ServiceUnavailable => "The service is temporarily unavailable. Try again later.",
+        _ => title.EndsWith('.') ? title : title + ".",
+    };
 
     public static IResult Validation(string field, string message, int statusCode = StatusCodes.Status400BadRequest) =>
         Validation(new Dictionary<string, string[]> { [field] = [message] }, statusCode: statusCode);
@@ -178,7 +209,8 @@ public static partial class ApiProblems
             statusCode: status, title: "Method not allowed"),
         StatusCodes.Status415UnsupportedMediaType => Results.Problem("Send the request body as JSON with the header Content-Type: application/json.",
             statusCode: status, title: "Unsupported media type"),
-        _ => Results.Problem(statusCode: status),
+        _ => Results.Problem(DefaultDetail(status, Microsoft.AspNetCore.WebUtilities.ReasonPhrases.GetReasonPhrase(status) is { Length: > 0 } phrase ? phrase : "Error"),
+            statusCode: status),
     };
 
     private static Type? ResolvePath(Type type, string path)
