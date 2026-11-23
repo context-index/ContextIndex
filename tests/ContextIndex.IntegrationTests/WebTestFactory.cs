@@ -59,6 +59,7 @@ public class WebTestFactory : WebApplicationFactory<Program>
         builder.UseSetting("ContextIndex:UsageStatistics:Endpoint", "");
         foreach (var (key, value) in Settings) builder.UseSetting(key, value);
         builder.UseEnvironment(EnvironmentName);
+        builder.WithoutEventLog();
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IStartupFilter, ClientAddressStartupFilter>();

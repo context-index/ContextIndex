@@ -55,6 +55,13 @@ public sealed class PlacementPluginFactory : ChatTestFactory
         services.AddSingleton<ILlamaRuntime>(Native);
         services.RemoveAll<IGpuProbe>();
         services.AddSingleton<IGpuProbe>(Probe);
+        // The first load on each GPU runs the self-test, which compares the GPU's and the CPU's token rates. With the wall clock the fake's
+        // per-token delays (GPU 1 ms, CPU 40 ms) were measured, and on a loaded machine the GPU's ten short delays took longer than the CPU's
+        // ("slower-than-cpu": the replica pinned to Test GPU B fell back to Test GPU A). The fake's token clock advances by exactly the delays.
+        services.RemoveAll<LlamaCppChatBackend>();
+        services.AddSingleton(sp => new LlamaCppChatBackend(sp.GetRequiredService<ContextIndex.Modules.Chat.Models.IChatModelStore>(),
+            sp.GetRequiredService<ContextIndex.Modules.Chat.Models.ChatOptions>(), sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<LlamaCppChatBackend>>(),
+            Native, Probe, Native.Clock));
     }
 }
 
@@ -164,6 +171,22 @@ public sealed class PlacementPluginTests : IAsyncLifetime
         return Assert.Single((await AdminAsync(s => s.GetRuntimeStatusAsync(scope, Ct))).Models, m => m.Ref == Model);
     }
 
+    /// <summary>
+    /// The model's status once the placement plugin's status rows are in it. The host asks the plugin for them on every status read with a
+    /// 250 ms limit (ModelPlacementApi.CallTimeout) on the thread pool; on a loaded machine one read can miss it and show no rows, the next one
+    /// (the live panel refreshes) has them.
+    /// </summary>
+    private async Task<ModelRuntimeStatus> StatusWithPluginRowsAsync(Func<ModelRuntimeStatus, bool> hasRows)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        while (true)
+        {
+            var status = Assert.Single((await AdminAsync(s => s.GetRuntimeStatusAsync(scope, Ct))).Models, m => m.Ref == Model);
+            if (hasRows(status) || DateTime.UtcNow > deadline) return status;
+            await Task.Delay(100, Ct);
+        }
+    }
+
     private async Task<List<AuditEvent>> AuditAsync(string action)
     {
         using var services = factory.Services.CreateScope();
@@ -219,14 +242,16 @@ public sealed class PlacementPluginTests : IAsyncLifetime
         Assert.Equal(["Vulkan0", "Vulkan1"], options.SplitDevices!);
         Assert.Equal([0.7f, 0.3f], options.TensorSplit!.Select(r => (float)Math.Round(r, 2)));
         Assert.Equal([PlacementPluginFactory.First.StableId, PlacementPluginFactory.Second.StableId], split.Placement!.Split.Select(s => s.DeviceId));
-        Assert.Equal(("Split mode", "layer"), (Assert.Single(split.PluginRows).Label, split.PluginRows[0].Value));
+        var splitRows = (await StatusWithPluginRowsAsync(s => s.PluginRows.Count > 0)).PluginRows;
+        Assert.Equal(("Split mode", "layer"), (Assert.Single(splitRows).Label, splitRows[0].Value));
 
         // Two replicas, one per GPU: two instances, and an answer through the chat runs on one of them.
         await UseAsync(Replicas, new Dictionary<string, string> { ["replicas"] = "2" });
         var replicas = await ReloadAsync();
         Assert.Equal(["0", "1"], replicas.Instances.Select(i => i.Id));
         Assert.Equal([PlacementPluginFactory.First.Name, PlacementPluginFactory.Second.Name], replicas.Instances.Select(i => i.Placement!.DeviceName));
-        Assert.Contains(replicas.Instances, i => i.PluginRows.Any(r => r.Label == "Replica"));
+        Assert.Contains((await StatusWithPluginRowsAsync(s => s.Instances.Any(i => i.PluginRows.Count > 0))).Instances,
+            i => i.PluginRows.Any(r => r.Label == "Replica"));
         using (var services = factory.Services.CreateScope())
         {
             var chat = services.ServiceProvider.GetRequiredService<ChatService>();

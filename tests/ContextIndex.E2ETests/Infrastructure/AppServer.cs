@@ -17,6 +17,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.EventLog;
 
 namespace ContextIndex.E2ETests.Infrastructure;
 
@@ -211,6 +213,11 @@ public sealed class AppServer : IAsyncDisposable
             foreach (var (key, value) in options.Settings) builder.UseSetting(key, value);
             builder.ConfigureServices(services =>
             {
+                // No Windows event log (WebApplication.CreateBuilder adds it on Windows): the test servers must not write into the machine's
+                // Application log, and the provider fails every log call once its EventLog is disposed ("Cannot access a disposed object.
+                // Object name: 'EventLogInternal'"), which failed the fixture's DisposeAsync. The console provider (test output) stays.
+                foreach (var descriptor in services.Where(d => d.ServiceType == typeof(ILoggerProvider) && d.ImplementationType == typeof(EventLogLoggerProvider)).ToList())
+                    services.Remove(descriptor);
                 // Program.Main's InitializeAsync is not executed under WebApplicationFactory: initialize the database
                 // before any other hosted service (indexing coordinator, maintenance) starts.
                 services.Insert(0, ServiceDescriptor.Singleton<IHostedService, DatabaseInitializerHostedService>());

@@ -95,7 +95,7 @@ public sealed class SourcePolicyUiTests : IAsyncDisposable
         // Typing is validated after a short delay; an accepted path shows the confirmation.
         var input = cut.FindAll("input").Single(i => i.GetAttribute("value") == outside);
         await cut.InvokeAsync(() => input.Input(Path.GetTempPath()));
-        cut.WaitForAssertion(() => Assert.Contains("Accepted by the source policy of this server.", cut.Markup, StringComparison.Ordinal), TimeSpan.FromSeconds(5));
+        cut.WaitForAssertion(() => Assert.Contains("Accepted by the source policy of this server.", cut.Markup, StringComparison.Ordinal), TestHost.Wait);
         Assert.DoesNotContain("is not inside an allowed source root", cut.Markup, StringComparison.Ordinal);
     }
 

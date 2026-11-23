@@ -53,6 +53,9 @@ public sealed class TopBarLayoutTests(SeededServerFixture fixture, PlaywrightFix
         await Expect(Page.Locator(".ci-breadcrumbs li").First).ToBeVisibleAsync();
         // The graph explorer sets its view title as the third segment after it loaded.
         if (path.StartsWith("/graph/", StringComparison.Ordinal)) await Expect(Page.Locator(".ci-breadcrumbs li")).ToHaveCountAsync(3);
+        // The geometry depends on the web fonts: measured before they had loaded (slower on a loaded machine), the labels had the
+        // fallback font's widths.
+        await Page.EvaluateAsync("async () => { await document.fonts.ready; }");
     }
 
     [Theory]
