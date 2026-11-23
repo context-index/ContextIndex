@@ -9,7 +9,7 @@ namespace ContextIndex.UnitTests.Analyzers.Code;
 /// <summary>TypeScript, JavaScript, Vue and Svelte.</summary>
 public sealed class WebLanguageTests
 {
-    private static readonly string TypeScript = Lines(
+    internal static readonly string TypeScript = Lines(
         "import { Order, OrderLine } from './models/order';",           // 1
         "import type { Repo } from '../repo';",                         // 2
         "import * as fs from 'node:fs';",                               // 3
