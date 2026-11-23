@@ -4797,4 +4797,284 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Bir kez izin ver</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Yalnızca bu yanıt için. Sohbet olduğu gibi kalır ve bir dahaki sefere yeniden sorarım.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Erişime bir kez izin verildi · Projeler ({0})</value></data>
+  <data name="NavObservability" xml:space="preserve"><value>Gözlemlenebilirlik</value></data>
+  <data name="NavLogs" xml:space="preserve"><value>Günlükler</value></data>
+  <data name="ObsSubtitle" xml:space="preserve"><value>Metrikleri, izleri ve günlükleri Grafana, Prometheus, Loki, Tempo veya herhangi bir OpenTelemetry arka ucuna gönderin ve incelemeler için yerel bir günlük deposu tutun. Değişiklikler yeniden başlatma gerekmeden hemen uygulanır.</value></data>
+  <data name="ObsOpenLogs" xml:space="preserve"><value>Günlükleri aç</value></data>
+  <data name="ObsExportStatus" xml:space="preserve"><value>Telemetri dışa aktarımı</value></data>
+  <data name="ObsExportActive" xml:space="preserve"><value>Dışa aktarılıyor</value></data>
+  <data name="ObsExportFailing" xml:space="preserve"><value>Dışa aktarım başarısız</value></data>
+  <data name="ObsEndpoint" xml:space="preserve"><value>OTLP uç noktası</value></data>
+  <data name="ObsProtocol" xml:space="preserve"><value>Protokol</value></data>
+  <data name="ObsSource" xml:space="preserve"><value>Yapılandırıldığı yer</value></data>
+  <data name="ObsSourceEnvironment" xml:space="preserve"><value>Ortam (OTEL_EXPORTER_OTLP_ENDPOINT)</value></data>
+  <data name="ObsSourceDashboard" xml:space="preserve"><value>Bu sayfa</value></data>
+  <data name="ObsSignals" xml:space="preserve"><value>Sinyaller</value></data>
+  <data name="ObsLastSuccess" xml:space="preserve"><value>Son başarılı dışa aktarım</value></data>
+  <data name="ObsLastError" xml:space="preserve"><value>Son hata</value></data>
+  <data name="ObsSavedInDashboard" xml:space="preserve"><value>Bu sayfadaki ayarlar geçerlidir. Burada boş bırakılan değerler (uç nokta, protokol, başlıklar) OTEL_EXPORTER_OTLP_* ortam değişkenlerinden alınır.</value></data>
+  <data name="ObsFromConfiguration" xml:space="preserve"><value>Burada henüz kaydedilmiş ayar yok: yapılandırma geçerlidir (ContextIndex:Observability ve OTEL_EXPORTER_OTLP_* ortam değişkenleri). Bu sayfayı kaydetmek yapılandırmayı geçersiz kılar.</value></data>
+  <data name="ObsLogStoreStatus" xml:space="preserve"><value>Günlük deposu</value></data>
+  <data name="ObsLogFolder" xml:space="preserve"><value>Günlük klasörü</value></data>
+  <data name="ObsStreamFacts" xml:space="preserve"><value>{1} dosyada {0}, en eski gün {2}</value></data>
+  <data name="ObsFreeSpace" xml:space="preserve"><value>Boş alan</value></data>
+  <data name="ObsFallbackActive" xml:space="preserve"><value>{0} klasörüne yazılamıyor: klasöre yeniden erişilebilene kadar günlükler varsayılan klasöre yazılır.</value></data>
+  <data name="ObsCapReached" xml:space="preserve"><value>Boyut sınırına ulaşıldı: yeni kayıtlar saklanmıyor (konsola veya hizmet günlüğüne ulaşmaya devam ederler).</value></data>
+  <data name="ObsDiskLow" xml:space="preserve"><value>Günlük klasörünün bulunduğu birimde boş disk alanı az.</value></data>
+  <data name="ObsExportTitle" xml:space="preserve"><value>OpenTelemetry'ye dışa aktarım</value></data>
+  <data name="ObsExportHint" xml:space="preserve"><value>gRPC veya HTTP üzerinden OTLP; örneğin Grafana Cloud, bir OpenTelemetry Collector veya Grafana Alloy'a. Uç nokta olmadan hiçbir şey sunucudan dışarı çıkmaz.</value></data>
+  <data name="ObsExportEnabled" xml:space="preserve"><value>Telemetri gönder</value></data>
+  <data name="ObsExportEnabledHint" xml:space="preserve"><value>Dışa aktarımın tamamını açar veya kapatır; yerel günlük deposu bundan etkilenmez.</value></data>
+  <data name="ObsEndpointHint" xml:space="preserve"><value>gRPC: http://collector:4317. HTTP: temel URL (http://collector:4318 veya Grafana Cloud OTLP URL'si); /v1/metrics, /v1/traces ve /v1/logs eklenir.</value></data>
+  <data name="ObsEndpointEnvHint" xml:space="preserve"><value>Boş: {0} (OTEL_EXPORTER_OTLP_ENDPOINT) kullanılır.</value></data>
+  <data name="ObsProtocolHint" xml:space="preserve"><value>Grafana Cloud HTTP kullanır; collector'lar ve Alloy her ikisini de kabul eder.</value></data>
+  <data name="ObsProtocolAutomatic" xml:space="preserve"><value>Otomatik (OTEL_EXPORTER_OTLP_PROTOCOL veya gRPC)</value></data>
+  <data name="ObsProtocolGrpc" xml:space="preserve"><value>gRPC</value></data>
+  <data name="ObsProtocolHttp" xml:space="preserve"><value>HTTP (protobuf)</value></data>
+  <data name="ObsInterval" xml:space="preserve"><value>Dışa aktarım aralığı</value></data>
+  <data name="ObsIntervalHint" xml:space="preserve"><value>1 ile 60 saniye arası; canlı panolar için 10 sn iyi bir varsayılandır. Daha kısa aralıklar daha fazla ağ trafiğine, Prometheus'ta daha fazla depolamaya ve daha fazla CPU'ya mal olur.</value></data>
+  <data name="ObsIntervalWarning" xml:space="preserve"><value>5 saniyenin altındaki bir aralık; ağ trafiğini, Prometheus veya Grafana Cloud depolamasını ve dışa aktarım için kullanılan CPU'yu katlar. min_refresh_interval düşürülmedikçe Grafana panoları en sık 5 saniyede bir yeniler. Kaydetmek ikinci bir onay ister ve denetim günlüğüne kaydedilir.</value></data>
+  <data name="ObsHeaders" xml:space="preserve"><value>Başlıklar</value></data>
+  <data name="ObsHeadersHint" xml:space="preserve"><value>API anahtarları ve token'lar için (Grafana Cloud: Authorization=Basic …). Şifrelenmiş olarak saklanır ve bir daha asla gösterilmez; yalnızca adları listelenir.</value></data>
+  <data name="ObsNewHeaders" xml:space="preserve"><value>Yeni başlıklar</value></data>
+  <data name="ObsNewHeadersHint" xml:space="preserve"><value>Her satıra bir tane veya virgülle ayrılmış: name=value. Saklanan başlıkları korumak için boş bırakın.</value></data>
+  <data name="ObsRemoveHeaders" xml:space="preserve"><value>Saklanan başlıkları kaldır</value></data>
+  <data name="ObsTestConnection" xml:space="preserve"><value>Bağlantıyı test et</value></data>
+  <data name="ObsTestHint" xml:space="preserve"><value>Seçilen her sinyal için bu formdaki (henüz kaydedilmemiş) değerlerle bir test sinyali gönderir.</value></data>
+  <data name="ObsTestOk" xml:space="preserve"><value>Uç nokta test sinyallerini kabul etti.</value></data>
+  <data name="ObsTestFailed" xml:space="preserve"><value>Test başarısız oldu.</value></data>
+  <data name="ObsTestSignalOk" xml:space="preserve"><value>kabul edildi</value></data>
+  <data name="ObsTestSignalFailed" xml:space="preserve"><value>başarısız</value></data>
+  <data name="ObsTestNoEndpoint" xml:space="preserve"><value>Önce bir uç nokta girin (veya OTEL_EXPORTER_OTLP_ENDPOINT değişkenini ayarlayın).</value></data>
+  <data name="ObsSignalMetrics" xml:space="preserve"><value>Metrikler</value></data>
+  <data name="ObsSignalTraces" xml:space="preserve"><value>İzler</value></data>
+  <data name="ObsSignalLogs" xml:space="preserve"><value>Günlükler</value></data>
+  <data name="ObsMetricsTitle" xml:space="preserve"><value>Metrikler</value></data>
+  <data name="ObsMetricsHint" xml:space="preserve"><value>Nelerin gönderileceğini seçin. Her grup bir bütün olarak açılıp kapatılabilir veya parçalarını seçmek için genişletilebilir. Etiketler düşük kardinalitelidir: proje kimlikleri, modeller, kanallar; asla sorgu metinleri, istemler, dosya içerikleri veya gizli bilgiler değil.</value></data>
+  <data name="ObsMetricsEnabled" xml:space="preserve"><value>Metrik gönder</value></data>
+  <data name="ObsSetsSelected" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="ObsTracesTitle" xml:space="preserve"><value>İzler</value></data>
+  <data name="ObsTracesHint" xml:space="preserve"><value>Web arayüzüne, HTTP API'ye ve MCP'ye yapılan her istek ile her giden HTTP çağrısı için bir span. URL'ler yalnızca rota şablonlarını korur; sorgu dizeleri asla gönderilmez.</value></data>
+  <data name="ObsTracesEnabled" xml:space="preserve"><value>İz gönder</value></data>
+  <data name="ObsSampleRatio" xml:space="preserve"><value>Örneklenen istekler</value></data>
+  <data name="ObsSampleRatioHint" xml:space="preserve"><value>İzlenen isteklerin oranı (%100 = her istek).</value></data>
+  <data name="ObsOtlpLogsTitle" xml:space="preserve"><value>OpenTelemetry'ye günlükler</value></data>
+  <data name="ObsOtlpLogsHint" xml:space="preserve"><value>Uygulama günlüğünü yerel günlük deposuna ek olarak Loki, Seq veya herhangi bir OTLP günlük arka ucuna gönderir. İletilerdeki hassas bilgiler gizlenir.</value></data>
+  <data name="ObsOtlpLogsEnabled" xml:space="preserve"><value>Günlük gönder</value></data>
+  <data name="ObsMinimumLevel" xml:space="preserve"><value>Minimum düzey</value></data>
+  <data name="ObsMinimumLevelHint" xml:space="preserve"><value>Önce yapılandırmadaki günlük düzeyleri (Logging:LogLevel) uygulanır.</value></data>
+  <data name="ObsPrivacyTitle" xml:space="preserve"><value>Gizlilik</value></data>
+  <data name="ObsPrivacyHint" xml:space="preserve"><value>Asla dışa aktarılmaz: gizli bilgiler, API anahtarları, token'lar, sorgu metinleri, istemler, yanıtlar ve dosya içerikleri.</value></data>
+  <data name="ObsIncludeUserNames" xml:space="preserve"><value>Metrik etiketlerinde kullanıcı adları</value></data>
+  <data name="ObsIncludeUserNamesHint" xml:space="preserve"><value>Kapalı: HTTP API ve MCP metrikleri yalnızca proje kimliklerini taşır. Açık: kişileri tanımlayabilecek kullanıcı adını (user.name) da taşır.</value></data>
+  <data name="ObsLogStoreTitle" xml:space="preserve"><value>Yerel günlük deposu</value></data>
+  <data name="ObsLogStoreHint" xml:space="preserve"><value>Sorunları incelemek için diskte yapılandırılmış günlükler (JSON Lines); Günlükler altında aranabilir. Dosyalar her gün veya belirli bir boyutta döndürülür ve sıkıştırılır. Aşağıda bir saklama süresi veya "En eski dosyaları sil" ayarlamadığınız sürece hiçbir şey otomatik olarak silinmez.</value></data>
+  <data name="ObsLogStoreEnabled" xml:space="preserve"><value>Günlükleri sakla</value></data>
+  <data name="ObsLogStoreEnabledHint" xml:space="preserve"><value>Konsol, Windows Event Log ve journald günlüğü her durumda eskisi gibi almaya devam eder.</value></data>
+  <data name="ObsLogFolderHint" xml:space="preserve"><value>Boş: veri dizinindeki günlük klasörü. Yerel bir klasör, eşlenmiş bir sürücü veya bir UNC paylaşımı (\\server\logs\contextindex). Klasöre yazılamıyorsa varsayılan klasör kullanılır ve bir uyarı gösterilir.</value></data>
+  <data name="ObsStoreLevelHint" xml:space="preserve"><value>Bu düzeyin altındaki kayıtlar saklanmaz. Güvenlik kayıtları her zaman saklanır.</value></data>
+  <data name="ObsMaxFileSize" xml:space="preserve"><value>Döndürme boyutu</value></data>
+  <data name="ObsMaxFileSizeHint" xml:space="preserve"><value>Bir dosya bu boyuta ulaştığında ve gece yarısı (UTC) kapatılır ve sıkıştırılır.</value></data>
+  <data name="ObsDiskWarning" xml:space="preserve"><value>Uyarı eşiği</value></data>
+  <data name="ObsDiskWarningHint" xml:space="preserve"><value>Günlük klasörünün bulunduğu birimde, altına düşüldüğünde uyarı verilen boş alan (0 = kapalı).</value></data>
+  <data name="ObsCheckFolder" xml:space="preserve"><value>Klasörü denetle</value></data>
+  <data name="ObsFolderWritable" xml:space="preserve"><value>Yazılabilir, {0} boş</value></data>
+  <data name="ObsFolderNotWritable" xml:space="preserve"><value>Yazılamıyor: {0}</value></data>
+  <data name="ObsAppRetention" xml:space="preserve"><value>Uygulama günlüğü</value></data>
+  <data name="ObsSecurityRetention" xml:space="preserve"><value>Güvenlik günlüğü</value></data>
+  <data name="ObsRetentionDays" xml:space="preserve"><value>Saklama süresi</value></data>
+  <data name="ObsRetentionDaysHint" xml:space="preserve"><value>0 = süresiz sakla (varsayılan). Daha eski dosyalar silinir.</value></data>
+  <data name="ObsSizeCap" xml:space="preserve"><value>Boyut sınırı</value></data>
+  <data name="ObsSizeCapHint" xml:space="preserve"><value>0 = sınır yok (varsayılan).</value></data>
+  <data name="ObsSizeCapAction" xml:space="preserve"><value>Sınıra ulaşıldığında</value></data>
+  <data name="ObsSizeCapActionHint" xml:space="preserve"><value>Varsayılan: yeni kayıtları saklamayı durdur ve uyar; hiçbir şey silinmez.</value></data>
+  <data name="ObsCapStop" xml:space="preserve"><value>Durdur ve uyar</value></data>
+  <data name="ObsCapDeleteOldest" xml:space="preserve"><value>En eski dosyaları sil</value></data>
+  <data name="ObsAutoDeleteWarning" xml:space="preserve"><value>Günlük dosyaları otomatik olarak silinecek. Silinen günlükler geri yüklenemez ve bir incelemede eksik olabilir.</value></data>
+  <data name="ObsShortIntervalConfirmTitle" xml:space="preserve"><value>Her {0} saniyede bir dışa aktarılsın mı?</value></data>
+  <data name="ObsShortIntervalConfirm" xml:space="preserve"><value>{0} saniyelik bir dışa aktarım aralığı; çok daha fazla ağ trafiğine, Prometheus veya Grafana Cloud'da depolamaya ve CPU'ya mal olur. Değişiklik adınızla birlikte denetim günlüğüne kaydedilir.</value></data>
+  <data name="ObsConfirmShortInterval" xml:space="preserve"><value>Kısa aralığı kullan</value></data>
+  <data name="ObsAutoDeleteConfirmTitle" xml:space="preserve"><value>Günlükler otomatik olarak silinsin mi?</value></data>
+  <data name="ObsAutoDeleteConfirm" xml:space="preserve"><value>Bir saklama süresi veya "En eski dosyaları sil" ile günlük dosyaları sorulmadan silinir. Silinen günlükler geri yüklenemez. Değişiklik adınızla birlikte denetim günlüğüne kaydedilir.</value></data>
+  <data name="ObsConfirmAutoDelete" xml:space="preserve"><value>Otomatik olarak sil</value></data>
+  <data name="ObsSaved" xml:space="preserve"><value>Gözlemlenebilirlik ayarları kaydedildi ve uygulandı.</value></data>
+  <data name="ObsLoadFailed" xml:space="preserve"><value>Gözlemlenebilirlik ayarları yüklenemedi.</value></data>
+  <data name="ObsEndpointError" xml:space="preserve"><value>Kimlik bilgisi ve sorgu dizesi içermeyen bir http:// veya https:// URL'si girin.</value></data>
+  <data name="ObsProtocolError" xml:space="preserve"><value>gRPC veya HTTP seçin.</value></data>
+  <data name="ObsHeadersError" xml:space="preserve"><value>Her başlığı name=value biçiminde yazın (adlarda harfler, rakamlar, - _ .; değerlerde satır sonu yok).</value></data>
+  <data name="ObsLogFolderError" xml:space="preserve"><value>Mutlak bir yol girin (örneğin D:\logs, /var/log/contextindex veya \\server\logs).</value></data>
+  <data name="ObsSizeCapError" xml:space="preserve"><value>0 (sınır yok) veya 16 MB ile 1 TB arası ve en az bir dosya.</value></data>
+  <data name="ObsInactiveDisabled" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="ObsInactiveNoEndpoint" xml:space="preserve"><value>Kapalı: uç nokta yok</value></data>
+  <data name="ObsInactiveNothing" xml:space="preserve"><value>Kapalı: hiçbir şey seçilmedi</value></data>
+  <data name="ObsInactiveError" xml:space="preserve"><value>Kapalı: dışa aktarım başlatılamadı (günlüğe bakın)</value></data>
+  <data name="ObsLogStoreOn" xml:space="preserve"><value>Günlükler saklanıyor</value></data>
+  <data name="ObsLogStoreOff" xml:space="preserve"><value>Günlük deposu kapalı.</value></data>
+  <data name="ObsLogStoreNotWritable" xml:space="preserve"><value>Günlük klasörüne yazılamıyor</value></data>
+  <data name="ObsApplicationLog" xml:space="preserve"><value>Uygulama günlüğü</value></data>
+  <data name="ObsSecurityLog" xml:space="preserve"><value>Güvenlik günlüğü</value></data>
+  <data name="LogLevel_Trace" xml:space="preserve"><value>İzleme</value></data>
+  <data name="LogLevel_Critical" xml:space="preserve"><value>Kritik</value></data>
+  <data name="ObsGroup_http" xml:space="preserve"><value>HTTP istekleri</value></data>
+  <data name="ObsGroupHint_http" xml:space="preserve"><value>Web arayüzü, HTTP API, MCP ve OAuth istekleri; kanala, rotaya ve duruma (4xx/5xx) göre, işlenmeyen özel durumlar, giden çağrılar.</value></data>
+  <data name="ObsGroup_api" xml:space="preserve"><value>HTTP API uç noktaları</value></data>
+  <data name="ObsGroupHint_api" xml:space="preserve"><value>API rotası ve proje başına süre ve durum; isteğe bağlı olarak API anahtarı başına.</value></data>
+  <data name="ObsGroup_mcp" xml:space="preserve"><value>MCP araç çağrıları</value></data>
+  <data name="ObsGroupHint_mcp" xml:space="preserve"><value>Araç başına çağrılar, süre ve hatalar; döndürülen token'lar (tahmini).</value></data>
+  <data name="ObsGroup_auth" xml:space="preserve"><value>Oturum açma ve oturumlar</value></data>
+  <data name="ObsGroupHint_auth" xml:space="preserve"><value>Oturum açmalar ve başarısız denemeler, kilitlenmeler, parola ve kurtarma olayları, etkin oturumlar, OAuth token'ları, hız sınırı reddetmeleri.</value></data>
+  <data name="ObsGroup_search" xml:space="preserve"><value>Arama</value></data>
+  <data name="ObsGroupHint_search" xml:space="preserve"><value>Moda göre sorgular, gecikme, sonuçlar ve sonuçsuz aramalar; referans sorgularının puanları.</value></data>
+  <data name="ObsGroup_chat" xml:space="preserve"><value>Yapay zekâ sohbeti</value></data>
+  <data name="ObsGroupHint_chat" xml:space="preserve"><value>Model başına giriş ve çıkış token'ları, saniye başına token, ilk token'a kadar geçen süre, yanıtlar, konuşmalar, pasajlar, onay kararları, model yüklemeleri, yerleşim ve indirmeler.</value></data>
+  <data name="ObsGroup_indexing" xml:space="preserve"><value>Dizinleme</value></data>
+  <data name="ObsGroupHint_indexing" xml:space="preserve"><value>Tetikleyiciye ve duruma göre başlatılan ve tamamlanan çalışmalar, süre ve aşamalar, dosyalar ve parçalar, hatalar, kuyruk, izleme olayları ve hataları.</value></data>
+  <data name="ObsGroup_knowledge" xml:space="preserve"><value>Bilgi boyutu</value></data>
+  <data name="ObsGroupHint_knowledge" xml:space="preserve"><value>Proje başına belgeler, parçalar, varlıklar ve ilişkiler.</value></data>
+  <data name="ObsGroup_embeddings" xml:space="preserve"><value>Embedding'ler</value></data>
+  <data name="ObsGroupHint_embeddings" xml:space="preserve"><value>Saniye ve model başına embedding'ler, toplu iş süresi, hatalar, bekleyen parçalar.</value></data>
+  <data name="ObsGroup_notifications" xml:space="preserve"><value>Bildirimler</value></data>
+  <data name="ObsGroupHint_notifications" xml:space="preserve"><value>Kanal başına (e-posta, Telegram, webhook'lar) gönderilen, yeniden denenen ve başarısız teslimler ile süreleri.</value></data>
+  <data name="ObsGroup_plugins" xml:space="preserve"><value>Eklentiler</value></data>
+  <data name="ObsGroupHint_plugins" xml:space="preserve"><value>Yüklenen ve başarısız olan eklentiler, yüklemeler ve yeniden yüklemeler.</value></data>
+  <data name="ObsGroup_operations" xml:space="preserve"><value>İşlemler</value></data>
+  <data name="ObsGroupHint_operations" xml:space="preserve"><value>Yedeklemeler, veritabanı taşımaları ve kullanım istatistiği raporları.</value></data>
+  <data name="ObsGroup_database" xml:space="preserve"><value>Veritabanı</value></data>
+  <data name="ObsGroupHint_database" xml:space="preserve"><value>Bağlantı havuzları (PostgreSQL), sorgu süresi, veritabanı boyutu.</value></data>
+  <data name="ObsGroup_system" xml:space="preserve"><value>Sistem kaynakları</value></data>
+  <data name="ObsGroupHint_system" xml:space="preserve"><value>CPU (işletim sisteminin izleyicisinde gösterildiği gibi), bellek, varsa GPU, veri dizininin diski, ağ.</value></data>
+  <data name="ObsGroup_process" xml:space="preserve"><value>İşlem ve çalışma zamanı</value></data>
+  <data name="ObsGroupHint_process" xml:space="preserve"><value>Sağlık durumu, çalışma süresi, sürüm, .NET çöp toplama, heap, iş parçacıkları ve özel durumlar.</value></data>
+  <data name="ObsSet_http_server" xml:space="preserve"><value>Gelen istekler</value></data>
+  <data name="ObsSetHint_http_server" xml:space="preserve"><value>Kanala, rotaya ve duruma göre http.server.*; işlenmeyen özel durumlar; Blazor devreleri.</value></data>
+  <data name="ObsSet_http_client" xml:space="preserve"><value>Giden istekler</value></data>
+  <data name="ObsSetHint_http_client" xml:space="preserve"><value>Model sunucularına, Hugging Face'e ve webhook'lara yapılan çağrıların http.client.* metrikleri (sorgu dizeleri olmadan URL'ler).</value></data>
+  <data name="ObsSet_api_endpoints" xml:space="preserve"><value>API rotaları</value></data>
+  <data name="ObsSetHint_api_endpoints" xml:space="preserve"><value>Rota, yöntem ve proje başına süre ve durum.</value></data>
+  <data name="ObsSet_api_keys" xml:space="preserve"><value>API anahtarı başına</value></data>
+  <data name="ObsSetHint_api_keys" xml:space="preserve"><value>API anahtarı kimliği başına istekler (varsayılan olarak kapalı: anahtar başına bir seri).</value></data>
+  <data name="ObsSet_mcp_tools" xml:space="preserve"><value>Araç çağrıları</value></data>
+  <data name="ObsSetHint_mcp_tools" xml:space="preserve"><value>Araç başına hatalarla birlikte mcp.server.operation.duration; döndürülen token'lar.</value></data>
+  <data name="ObsSet_auth_signin" xml:space="preserve"><value>Oturum açmalar ve oturumlar</value></data>
+  <data name="ObsSetHint_auth_signin" xml:space="preserve"><value>Oturum açmalar, başarısız denemeler, kilitlenmeler, parola ve kurtarma olayları, etkin oturumlar.</value></data>
+  <data name="ObsSet_auth_oauth" xml:space="preserve"><value>OAuth token'ları</value></data>
+  <data name="ObsSetHint_auth_oauth" xml:space="preserve"><value>Verilen, yenilenen, iptal edilen ve reddedilen token'lar.</value></data>
+  <data name="ObsSet_auth_ratelimit" xml:space="preserve"><value>Hız sınırları</value></data>
+  <data name="ObsSetHint_auth_ratelimit" xml:space="preserve"><value>Kanal başına 429 ile reddedilen istekler.</value></data>
+  <data name="ObsSet_search_queries" xml:space="preserve"><value>Sorgular</value></data>
+  <data name="ObsSetHint_search_queries" xml:space="preserve"><value>Moda ve kanala göre sorgular, gecikme, sonuçlar, sonuçsuz aramalar.</value></data>
+  <data name="ObsSet_search_quality" xml:space="preserve"><value>Arama kalitesi</value></data>
+  <data name="ObsSetHint_search_quality" xml:space="preserve"><value>Referans sorgularının isabet oranları ve ortalama karşılıklı sırası (MRR).</value></data>
+  <data name="ObsSet_chat_answers" xml:space="preserve"><value>Yanıtlar ve token'lar</value></data>
+  <data name="ObsSetHint_chat_answers" xml:space="preserve"><value>Model başına giriş ve çıkış token'ları, saniye başına token, ilk token'a kadar geçen süre, yanıtlar, konuşmalar, pasajlar.</value></data>
+  <data name="ObsSet_chat_consent" xml:space="preserve"><value>Onay kararları</value></data>
+  <data name="ObsSetHint_chat_consent" xml:space="preserve"><value>Proje erişimine izin verildi, bir kez izin verildi veya reddedildi.</value></data>
+  <data name="ObsSet_chat_models" xml:space="preserve"><value>Modeller</value></data>
+  <data name="ObsSetHint_chat_models" xml:space="preserve"><value>Yüklemeler, bellekten kaldırmalar, hatalar, yükleme süresi, GPU veya CPU yerleşimi ve geri dönüşler, indirmeler.</value></data>
+  <data name="ObsSet_indexing_runs" xml:space="preserve"><value>Çalışmalar</value></data>
+  <data name="ObsSetHint_indexing_runs" xml:space="preserve"><value>Tetikleyiciye ve duruma göre başlatılan ve tamamlanan çalışmalar, süre, aşamalar, etkin ve kuyruktaki çalışmalar.</value></data>
+  <data name="ObsSet_indexing_files" xml:space="preserve"><value>Dosyalar ve parçalar</value></data>
+  <data name="ObsSetHint_indexing_files" xml:space="preserve"><value>İşlenen, değişen, atlanan ve başarısız dosyalar; yazılan ve embedding'i oluşturulan parçalar; hatalar.</value></data>
+  <data name="ObsSet_indexing_watch" xml:space="preserve"><value>İzleme</value></data>
+  <data name="ObsSetHint_indexing_watch" xml:space="preserve"><value>Dizinlemeyi tetikleyen değişiklikler, izleme hataları, izlenmeyen klasörler.</value></data>
+  <data name="ObsSet_knowledge_size" xml:space="preserve"><value>Proje başına</value></data>
+  <data name="ObsSetHint_knowledge_size" xml:space="preserve"><value>Proje başına belgeler, parçalar, varlıklar ve ilişkiler.</value></data>
+  <data name="ObsSet_embeddings_throughput" xml:space="preserve"><value>İşlem hızı</value></data>
+  <data name="ObsSetHint_embeddings_throughput" xml:space="preserve"><value>Model ve amaç başına embedding'ler, toplu iş süresi, hatalar, kuyruk.</value></data>
+  <data name="ObsSet_embeddings_cache" xml:space="preserve"><value>Vektör önbelleği</value></data>
+  <data name="ObsSetHint_embeddings_cache" xml:space="preserve"><value>Depolama bildirdiğinde vektör önbelleğinin bellek kullanımı ve isabetleri.</value></data>
+  <data name="ObsSet_notifications_delivery" xml:space="preserve"><value>Teslimler</value></data>
+  <data name="ObsSetHint_notifications_delivery" xml:space="preserve"><value>Kanal başına gönderilen, yeniden denenen ve başarısız olanlar; teslim süresi.</value></data>
+  <data name="ObsSet_plugins_lifecycle" xml:space="preserve"><value>Eklentiler</value></data>
+  <data name="ObsSetHint_plugins_lifecycle" xml:space="preserve"><value>Yüklenen, başarısız olan, yüklemeler ve yeniden yüklemeler.</value></data>
+  <data name="ObsSet_operations_maintenance" xml:space="preserve"><value>Yedeklemeler ve taşımalar</value></data>
+  <data name="ObsSetHint_operations_maintenance" xml:space="preserve"><value>Yedeklemeler ve süreleri, son başlatmadaki taşımalar, kullanım istatistiği raporları.</value></data>
+  <data name="ObsSet_database_pool" xml:space="preserve"><value>Bağlantı havuzları</value></data>
+  <data name="ObsSetHint_database_pool" xml:space="preserve"><value>PostgreSQL havuzlarının db.client.connection.* metrikleri (SQLite'ta havuz yoktur).</value></data>
+  <data name="ObsSet_database_queries" xml:space="preserve"><value>Sorgular</value></data>
+  <data name="ObsSetHint_database_queries" xml:space="preserve"><value>Bildirdikleri durumda Npgsql ve EF Core komut süresi.</value></data>
+  <data name="ObsSet_database_size" xml:space="preserve"><value>Boyut</value></data>
+  <data name="ObsSetHint_database_size" xml:space="preserve"><value>Yönetim veritabanının boyutu.</value></data>
+  <data name="ObsSet_system_resources" xml:space="preserve"><value>Kaynaklar</value></data>
+  <data name="ObsSetHint_system_resources" xml:space="preserve"><value>system.cpu, system.memory, process.*, hw.gpu (bir GPU bulunduğunda), veri dizini birimi, ağ.</value></data>
+  <data name="ObsSet_process_runtime" xml:space="preserve"><value>İşlem</value></data>
+  <data name="ObsSetHint_process_runtime" xml:space="preserve"><value>Sağlık durumu, çalışma süresi, sürüm ve .NET çalışma zamanı metrikleri (GC, heap, iş parçacıkları, özel durumlar).</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Saklanan günlüklerde arama yapın, onları canlı izleyin ve dışa aktarın. Güvenlik günlüğü oturum açmaları, izin değişikliklerini ve diğer denetim olaylarını içerir.</value></data>
+  <data name="LogsLiveTail" xml:space="preserve"><value>Canlı izle</value></data>
+  <data name="LogsStopTail" xml:space="preserve"><value>Canlı izlemeyi durdur</value></data>
+  <data name="LogsExport" xml:space="preserve"><value>Dışa aktar</value></data>
+  <data name="LogsExportJsonl" xml:space="preserve"><value>JSON Lines</value></data>
+  <data name="LogsExportJsonlHint" xml:space="preserve"><value>Filtrelenen kayıtlar, satır başına bir JSON nesnesi</value></data>
+  <data name="LogsExportCsv" xml:space="preserve"><value>CSV</value></data>
+  <data name="LogsExportCsvHint" xml:space="preserve"><value>Excel ve diğer elektronik tablolar için filtrelenen kayıtlar</value></data>
+  <data name="LogsExportZip" xml:space="preserve"><value>ZIP olarak dosyalar</value></data>
+  <data name="LogsExportZipHint" xml:space="preserve"><value>Seçilen günlerin dosyalarının tamamı</value></data>
+  <data name="LogsEmail" xml:space="preserve"><value>E-postayla gönder</value></data>
+  <data name="LogsDelete" xml:space="preserve"><value>Sil</value></data>
+  <data name="LogsStoreFacts" xml:space="preserve"><value>Klasör {0} · {1} · en eski kayıt {2} · {3} boş ·</value></data>
+  <data name="LogsSettingsLink" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="LogsText" xml:space="preserve"><value>Metin ara</value></data>
+  <data name="LogsMinLevel" xml:space="preserve"><value>Düzey</value></data>
+  <data name="LogsAllLevels" xml:space="preserve"><value>Tüm düzeyler</value></data>
+  <data name="LogsTimeRange" xml:space="preserve"><value>Zaman</value></data>
+  <data name="LogsAllTime" xml:space="preserve"><value>Tüm zamanlar</value></data>
+  <data name="LogsCustomRange" xml:space="preserve"><value>Özel aralık</value></data>
+  <data name="LogsFrom" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="LogsTo" xml:space="preserve"><value>Bitiş</value></data>
+  <data name="LogsMoreFilters" xml:space="preserve"><value>Diğer filtreler</value></data>
+  <data name="LogsCategory" xml:space="preserve"><value>Kategori</value></data>
+  <data name="LogsTraceId" xml:space="preserve"><value>İz kimliği</value></data>
+  <data name="LogsRequestId" xml:space="preserve"><value>İstek kimliği</value></data>
+  <data name="LogsUser" xml:space="preserve"><value>Kullanıcı</value></data>
+  <data name="LogsProject" xml:space="preserve"><value>Proje</value></data>
+  <data name="LogsChannel" xml:space="preserve"><value>Kanal</value></data>
+  <data name="LogsAllChannels" xml:space="preserve"><value>Tüm kanallar</value></data>
+  <data name="LogsChannel_ui" xml:space="preserve"><value>Web arayüzü</value></data>
+  <data name="LogsChannel_api" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="LogsChannel_mcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="LogsChannel_oauth" xml:space="preserve"><value>OAuth</value></data>
+  <data name="LogsChannel_background" xml:space="preserve"><value>Arka plan</value></data>
+  <data name="LogsReset" xml:space="preserve"><value>Filtreleri sıfırla</value></data>
+  <data name="LogsVerifyChain" xml:space="preserve"><value>Bütünlüğü doğrula</value></data>
+  <data name="LogsChainIntact" xml:space="preserve"><value>Güvenlik günlüğü bozulmamış: {0} kayıt denetlendi.</value></data>
+  <data name="LogsChainBroken" xml:space="preserve"><value>Güvenlik günlüğü değiştirilmiş: {0} kayıt eşleşmiyor ({1}).</value></data>
+  <data name="LogsEntries" xml:space="preserve"><value>Kayıtlar</value></data>
+  <data name="LogsLevel" xml:space="preserve"><value>Düzey</value></data>
+  <data name="LogsMessage" xml:space="preserve"><value>İleti</value></data>
+  <data name="LogsNoEntries" xml:space="preserve"><value>Kayıt yok</value></data>
+  <data name="LogsNoEntriesHint" xml:space="preserve"><value>Filtreleri veya zaman aralığını değiştirin.</value></data>
+  <data name="LogsShown" xml:space="preserve"><value>{0} kayıt gösteriliyor</value></data>
+  <data name="LogsTruncated" xml:space="preserve"><value>arama erken durdu; devam etmek için daha eski kayıtları yükleyin</value></data>
+  <data name="LogsLoadOlder" xml:space="preserve"><value>Daha eski kayıtları yükle</value></data>
+  <data name="LogsLoadFailed" xml:space="preserve"><value>Günlükler okunamadı.</value></data>
+  <data name="LogsEntry" xml:space="preserve"><value>Günlük kaydı</value></data>
+  <data name="LogsEvent" xml:space="preserve"><value>Olay</value></data>
+  <data name="LogsHash" xml:space="preserve"><value>Hash</value></data>
+  <data name="LogsFile" xml:space="preserve"><value>Dosya</value></data>
+  <data name="LogsException" xml:space="preserve"><value>Özel durum</value></data>
+  <data name="LogsRelated" xml:space="preserve"><value>İlgili kayıtları göster</value></data>
+  <data name="LogsCopyJson" xml:space="preserve"><value>JSON olarak kopyala</value></data>
+  <data name="LogsEmailTitle" xml:space="preserve"><value>Günlükleri e-postayla gönder</value></data>
+  <data name="LogsEmailHint" xml:space="preserve"><value>Yönetim → Bildirimler altındaki SMTP sunucusuyla gönderilen bir ZIP eki (en fazla 10 MB). Günlüklerdeki hassas bilgiler gizlenir, ancak dosya yolları ve kullanıcı kimlikleri içerebilirler.</value></data>
+  <data name="LogsEmailTo" xml:space="preserve"><value>Alıcı</value></data>
+  <data name="LogsEmailContent" xml:space="preserve"><value>İçerik</value></data>
+  <data name="LogsEmailFiltered" xml:space="preserve"><value>Filtrelenen kayıtlar</value></data>
+  <data name="LogsEmailFiles" xml:space="preserve"><value>Zaman aralığındaki dosyaların tamamı</value></data>
+  <data name="LogsEmailSend" xml:space="preserve"><value>Gönder</value></data>
+  <data name="LogsEmailSent" xml:space="preserve"><value>Gönderildi ({0} ek).</value></data>
+  <data name="LogsDeleteTitle" xml:space="preserve"><value>Günlükleri sil</value></data>
+  <data name="LogsDeleteSecurityTitle" xml:space="preserve"><value>Güvenlik günlüklerini sil</value></data>
+  <data name="LogsDeleteHint" xml:space="preserve"><value>Silinen günlük dosyaları geri yüklenemez. Silme işlemi denetim günlüğüne kaydedilir.</value></data>
+  <data name="LogsDeleteSecurityHint" xml:space="preserve"><value>Silinen güvenlik günlükleri geri yüklenemez. Silme işlemi; aralık, kayıt sayısı ve silinen son kaydın hash değeriyle birlikte denetim günlüğüne kaydedilir.</value></data>
+  <data name="LogsDeleteRange" xml:space="preserve"><value>Ne silinsin</value></data>
+  <data name="LogsDeleteOlder" xml:space="preserve"><value>Belirli bir günden önceki dosyalar</value></data>
+  <data name="LogsDeleteAll" xml:space="preserve"><value>Tümü</value></data>
+  <data name="LogsDeleteBefore" xml:space="preserve"><value>Şu tarihten önceki günlerin dosyalarını sil</value></data>
+  <data name="LogsDeleteType" xml:space="preserve"><value>Onaylamak için {0} yazın</value></data>
+  <data name="LogsDeleteTypeError" xml:space="preserve"><value>Tam olarak {0} yazın.</value></data>
+  <data name="LogsDeleteDateError" xml:space="preserve"><value>Bir gün seçin.</value></data>
+  <data name="LogsDeleteConfirm" xml:space="preserve"><value>Sil</value></data>
+  <data name="LogsDeleteSecondOlder" xml:space="preserve"><value>{0} tarihinden önceki günlerin tüm günlük dosyaları gerçekten silinsin mi?</value></data>
+  <data name="LogsDeleteSecondAll" xml:space="preserve"><value>Bu günlüğün tüm dosyaları gerçekten silinsin mi?</value></data>
+  <data name="LogsDeleted" xml:space="preserve"><value>{1} kayıt içeren {0} dosya silindi.</value></data>
 </root>

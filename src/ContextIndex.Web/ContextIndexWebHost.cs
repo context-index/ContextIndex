@@ -256,6 +256,7 @@ public static class ContextIndexWebHost
         builder.Services.AddSingleton<ContextIndex.Web.Observability.TelemetryExportManager>();
         builder.Services.AddHostedService(sp => sp.GetRequiredService<ContextIndex.Web.Observability.TelemetryExportManager>());
         builder.Services.AddHostedService<ContextIndex.Web.Observability.TelemetryGaugeRefresher>();
+        builder.Services.AddScoped<ContextIndex.Web.Observability.ObservabilityAdministration>();
         // The persistent log store (JSON Lines under <data>/logs, Administration → Logs); the console and service logs stay as they are.
         builder.Services.AddSingleton<ContextIndex.Infrastructure.Logging.LogStore>();
         builder.Services.AddSingleton<ILoggerProvider>(sp => sp.GetRequiredService<ContextIndex.Infrastructure.Logging.LogStore>());
@@ -453,6 +454,7 @@ public static class ContextIndexWebHost
                 : $"<meta property=\"csp-nonce\" content=\"{nonce}\" /><script src=\"{http.Request.PathBase}/js/api-docs-csp.js\"></script>{styles}";
         }).RequireAuthorization(Policies.Interactive);
         app.MapContextIndexApi();
+        ContextIndex.Web.Observability.ObservabilityEndpoints.MapObservabilityApi(app);
         if (options.RemoteMcp.Enabled)
         {
             app.MapMcp("/mcp").RequireAuthorization(Policies.KnowledgeRead).RequireRateLimiting("api");
