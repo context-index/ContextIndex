@@ -63,6 +63,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             if (Runs("setup")) await SetupAsync(browser);
             if (Runs("setup")) await CentralSetupAsync(browser);
             if (Runs("models")) await InstallationAsync(browser);
+            if (Runs("workspace")) await WorkspaceAsync(browser);
             if (Runs("troubleshooting")) await TroubleshootingAsync(browser);
         }
         finally
@@ -555,6 +556,8 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             ViewportSize = new ViewportSize { Width = 1200, Height = 900 },
             DeviceScaleFactor = Capture.Scale,
             ReducedMotion = ReducedMotion.Reduce,
+            // The capture adds style tags (no caret, no scrollbars); the app's CSP allows only its own nonce.
+            BypassCSP = true,
         });
         context.SetDefaultTimeout(30_000);
         await context.AddCookiesAsync([new Cookie { Name = ".AspNetCore.Culture", Value = $"c={variant.Language}|uic={variant.Language}", Url = host.BaseUrl }]);
