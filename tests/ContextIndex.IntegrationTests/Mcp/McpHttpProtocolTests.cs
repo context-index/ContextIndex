@@ -106,7 +106,30 @@ public sealed class McpHttpProtocolTests(McpHttpFixture host) : IClassFixture<Mc
         if (authenticated) request.Headers.Add("X-Api-Key", host.AdminKey);
         using var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
-        Assert.Contains("POST", response.Content.Headers.Allow);
+        Assert.Equal(["POST"], response.Content.Headers.Allow);
+    }
+
+    /// <summary>
+    /// Session termination: a stateless server issues no Mcp-Session-Id, so DELETE gets the answer the specification allows for
+    /// servers that do not let clients terminate sessions - 405 - with Allow: POST (GET used to advertise DELETE) and a problem body.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Delete_on_the_mcp_endpoint_is_method_not_allowed(bool authenticated)
+    {
+        var http = host.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Delete, "/mcp");
+        request.Headers.Add("Mcp-Session-Id", "no-such-session");
+        request.Headers.Add("MCP-Protocol-Version", "2025-11-25");
+        if (authenticated) request.Headers.Add("X-Api-Key", host.AdminKey);
+        using var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
+        Assert.Equal(["POST"], response.Content.Headers.Allow);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var problem = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).RootElement;
+        Assert.Equal(405, problem.GetProperty("status").GetInt32());
+        Assert.Contains("no session to terminate", problem.GetProperty("detail").GetString(), StringComparison.Ordinal);
     }
 
     [Fact]

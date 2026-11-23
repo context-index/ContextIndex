@@ -412,15 +412,11 @@ public static class ContextIndexWebHost
         if (options.RemoteMcp.Enabled)
         {
             app.MapMcp("/mcp").RequireAuthorization(Policies.KnowledgeRead).RequireRateLimiting("api");
-            // Stateless Streamable HTTP offers no server-initiated SSE stream. The MCP specification requires 405 for GET in
-            // that case; without this endpoint the request fell through to the UI router (404), which clients interpret
-            // as an expired session (MCP Inspector 2.x then reported no tools).
-            app.MapGet("/mcp", (HttpContext context) =>
-                {
-                    context.Response.Headers.Allow = "POST, DELETE";
-                    return Results.StatusCode(StatusCodes.Status405MethodNotAllowed);
-                })
-                .AllowAnonymous().ExcludeFromDescription();
+            // Stateless Streamable HTTP has no sessions (no Mcp-Session-Id) and offers no server-initiated SSE stream. The MCP
+            // specification requires 405 for GET in that case (without this endpoint the request fell through to the UI router:
+            // 404, which clients interpret as an expired session - MCP Inspector 2.x then reported no tools), and allows 405 for
+            // DELETE: the server does not let clients terminate sessions, because there are none. Only POST is allowed.
+            app.MapMethods("/mcp", [HttpMethods.Get, HttpMethods.Delete], McpMethodNotAllowed).AllowAnonymous().ExcludeFromDescription();
         }
         app.MapAccountEndpoints();
         if (options.OAuth.Enabled) app.MapOAuthEndpoints();
@@ -447,6 +443,16 @@ public static class ContextIndexWebHost
         // "Developer Tools" - which are not part of ContextIndex and would leave the offline installation.
         o.ShowDeveloperTools = DeveloperToolsVisibility.Never;
         o.PersistentAuthentication = false;
+    }
+
+    /// <summary>GET and DELETE on the stateless MCP endpoint: 405 with <c>Allow: POST</c> and a problem that says why.</summary>
+    internal static IResult McpMethodNotAllowed(HttpContext context)
+    {
+        context.Response.Headers.Allow = HttpMethods.Post;
+        return Results.Problem(
+            $"{context.Request.Method} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is " +
+            "no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.",
+            statusCode: StatusCodes.Status405MethodNotAllowed, title: "Method not allowed");
     }
 
     private static Task ApiAwareRedirect(Microsoft.AspNetCore.Authentication.RedirectContext<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> context, int status)
