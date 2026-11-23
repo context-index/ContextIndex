@@ -1584,6 +1584,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("PhoneNumberConfirmed")
                     .HasColumnType("boolean");
 
+                b.Property<bool>("RecoveryCodesRequired")
+                    .HasColumnType("boolean");
+
                 b.Property<string>("SecurityStamp")
                     .HasColumnType("text");
 
@@ -1649,6 +1652,42 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("ci_project_permissions");
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.Identity.RecoveryCode", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("BatchId")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Hash")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<DateTimeOffset?>("UsedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("ci_recovery_codes");
             });
 
         modelBuilder.Entity("ContextIndex.Modules.Monitoring.MetricSample", b =>

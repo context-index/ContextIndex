@@ -36,6 +36,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
     public DbSet<IndexDiagnostic> IndexDiagnostics => Set<IndexDiagnostic>();
     public DbSet<ProjectPermission> ProjectPermissions => Set<ProjectPermission>();
     public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
+    public DbSet<RecoveryCode> RecoveryCodes => Set<RecoveryCode>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<UsageEvent> UsageEvents => Set<UsageEvent>();
     public DbSet<SettingEntry> Settings => Set<SettingEntry>();
@@ -182,6 +183,15 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(k => k.CreatedBy).HasMaxLength(450);
             e.HasIndex(k => k.Prefix);
             e.HasIndex(k => k.OwnerUserId);
+        });
+        builder.Entity<RecoveryCode>(e =>
+        {
+            e.ToTable("ci_recovery_codes");
+            e.HasKey(c => c.Id);
+            e.Property(c => c.UserId).HasMaxLength(450).IsRequired();
+            e.Property(c => c.Hash).HasMaxLength(256).IsRequired();
+            e.Property(c => c.BatchId).HasMaxLength(32).IsRequired();
+            e.HasIndex(c => c.UserId);
         });
         builder.Entity<AuditEvent>(e =>
         {

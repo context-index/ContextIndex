@@ -1,0 +1,67 @@
+@page "/account/recover"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@inject IStringLocalizer<SharedResource> L
+@inject ContextIndex.Infrastructure.Configuration.ContextIndexOptions Options
+@inject ContextIndex.Web.Security.SetupDatabaseResults Results
+@* A new password with a recovery code (local accounts). Only known error codes are shown; password rule messages come from the server-side
+   result store, never from the URL. *@
+
+<PageTitle>@L["UseRecoveryCode"] · ContextIndex</PageTitle>
+
+<div class="ci-stack ci-stack-sm">
+    <h1>@L["RecoverTitle"]</h1>
+    <p class="ci-text-2">@L["RecoverIntro"]</p>
+</div>
+@if (!string.IsNullOrEmpty(Error))
+{
+    <Callout Tone="Tone.Error" Live="true" id="recover-error" data-testid="recover-error">@ErrorText</Callout>
+}
+<form method="post" action="/account/recover" class="ci-stack" data-testid="recover-form">
+    <AntiforgeryToken />
+    <div class="ci-field">
+        <label for="userName" class="ci-label ci-label-required">@L["UserName"]</label>
+        <div class="ci-control"><input id="userName" name="userName" class="ci-input" autocomplete="username" required autofocus maxlength="64" /></div>
+    </div>
+    <div class="ci-field">
+        <label for="code" class="ci-label ci-label-required">@L["RecoveryCode"]</label>
+        <div class="ci-control"><input id="code" name="code" class="ci-input ci-input-mono" autocomplete="one-time-code" required maxlength="64" spellcheck="false"
+                                        placeholder="xxxxx-xxxxx" dir="ltr" aria-describedby="code-help" /></div>
+        <div class="ci-help" id="code-help">@L["RecoveryCodeHint"]</div>
+    </div>
+    <div class="ci-field">
+        <label for="password" class="ci-label ci-label-required">@L["NewPassword"]</label>
+        <div class="ci-control"><input id="password" name="password" type="password" class="ci-input" required minlength="12" maxlength="256" autocomplete="new-password"
+                                        aria-describedby="password-help" /></div>
+        <div class="ci-help" id="password-help">@L["PasswordRules"]</div>
+    </div>
+    <div class="ci-field">
+        <label for="confirmPassword" class="ci-label ci-label-required">@L["ConfirmPassword"]</label>
+        <div class="ci-control"><input id="confirmPassword" name="confirmPassword" type="password" class="ci-input" required minlength="12" maxlength="256" autocomplete="new-password" /></div>
+    </div>
+    <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.Key">@L["SetNewPassword"]</Button>
+</form>
+<p class="ci-help">@L["RecoverSessionsEnd"]</p>
+@if (Options.Oidc.Enabled)
+{
+    <p class="ci-help" data-testid="recover-external-hint">@L["RecoverExternalHint", Options.Oidc.DisplayName]</p>
+}
+<p class="ci-help">@L["RecoverNoCodes"]</p>
+<div class="ci-auth-links"><a href="/account/login">@L["BackToSignIn"]</a></div>
+
+@code {
+    [SupplyParameterFromQuery] private string? Error { get; set; }
+    [SupplyParameterFromQuery(Name = "details")] private string? DetailsId { get; set; }
+
+    private string ErrorText => Error switch
+    {
+        "mismatch" => L["PasswordMismatch"],
+        "external" => L["RecoverExternalAccount"],
+        "throttled" => L["RecoverThrottled"],
+        "password" when Results.Get(DetailsId) is { Errors.Count: > 0 } details => string.Join(" ", details.Errors.Select(e => L.Localize(e))),
+        "password" => L["PasswordRules"],
+        "invalid" => L["RecoverInvalid"],
+        _ => L["UnexpectedError"],
+    };
+}

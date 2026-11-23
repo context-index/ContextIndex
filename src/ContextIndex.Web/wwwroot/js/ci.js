@@ -321,6 +321,45 @@ document.addEventListener("click", async (event) => {
     setTimeout(() => { button.textContent = label; }, 1600);
 });
 
+// Recovery codes (RecoveryCodeList, static pages and the profile): copy or download the text file of the set, or print only the set.
+// Document-level handlers, so they work without a circuit; the status element of the set announces the result politely.
+function printElement(element) {
+    if (!element) return;
+    const root = document.documentElement;
+    element.classList.add("ci-print-target");
+    root.classList.add("ci-printing");
+    const done = () => {
+        element.classList.remove("ci-print-target");
+        root.classList.remove("ci-printing");
+        window.removeEventListener("afterprint", done);
+    };
+    window.addEventListener("afterprint", done);
+    window.print();
+    // Browsers without afterprint (or with a non-blocking print dialog) restore after a moment.
+    setTimeout(done, 60000);
+}
+
+document.addEventListener("click", async (event) => {
+    const element = event.target instanceof Element ? event.target : null;
+    const button = element?.closest("[data-ci-recovery-copy], [data-ci-recovery-download], [data-ci-recovery-print]");
+    if (!button) return;
+    const set = button.closest(".ci-recovery");
+    const status = set?.querySelector("[data-ci-recovery-status]");
+    const say = (text) => { if (status && text) { status.textContent = ""; setTimeout(() => { status.textContent = text; }, 50); } };
+    if (button.hasAttribute("data-ci-recovery-print")) {
+        printElement(document.getElementById(button.getAttribute("data-ci-recovery-print") || ""));
+        return;
+    }
+    const source = document.getElementById(button.getAttribute("data-ci-recovery-copy") || button.getAttribute("data-ci-recovery-download") || "");
+    if (!source) return;
+    if (button.hasAttribute("data-ci-recovery-copy")) {
+        if (await copyText(source.textContent || "")) say(status?.getAttribute("data-copied"));
+        return;
+    }
+    downloadText(button.getAttribute("data-ci-file-name") || "contextindex-recovery-codes.txt", "text/plain;charset=utf-8", source.textContent || "");
+    say(status?.getAttribute("data-downloaded"));
+});
+
 // Theme switch of static pages (no circuit).
 document.addEventListener("click", (event) => {
     const toggle = event.target && event.target.closest ? event.target.closest("[data-ci-theme-toggle]") : null;
@@ -649,7 +688,7 @@ const palette = {
     },
 };
 
-window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, goToFragment, downloadText, measure, visibility, chat, form, palette, media };
+window.ci = { theme, copyText, dialog, focus: focusElement, scrollToId, goToFragment, downloadText, printElement, measure, visibility, chat, form, palette, media };
 
 // Listbox popups (the chat's model picker, Components/Shared/Chat/ChatModelPicker): the component handles the keys; this suppresses the
 // browser's default actions of those keys (scrolling the page or the list, Space and Enter) and closes the popup on a click or focus outside.

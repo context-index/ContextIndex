@@ -207,8 +207,8 @@
   <data name="ActiveFilters" xml:space="preserve"><value>Filtros activos</value></data>
   <data name="SizeUnknown" xml:space="preserve"><value>Este proveedor no indica el tamaño</value></data>
   <data name="DatabaseSize" xml:space="preserve"><value>Tamaño de la base de datos: {0}</value></data>
-  <data name="SetupNextSteps" xml:space="preserve"><value>Siguiente: inicie sesión, añada un proyecto con sus carpetas de código y documentación y, después, conecte su agente de programación.</value></data>
-  <data name="SetupStep" xml:space="preserve"><value>Primer inicio · paso 1 de 2</value></data>
+  <data name="SetupNextSteps" xml:space="preserve"><value>Siguiente: guarde los códigos de recuperación de la cuenta, configure el correo si lo desea y, después, añada un proyecto con sus carpetas de código y documentación y conecte su agente de programación.</value></data>
+  <data name="SetupStep" xml:space="preserve"><value>Primer inicio · paso 1 de 3</value></data>
   <data name="AgoDays" xml:space="preserve"><value>hace {0} d</value></data>
   <data name="AgoHours" xml:space="preserve"><value>hace {0} h</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>hace {0} min</value></data>
@@ -416,7 +416,7 @@
   <data name="SetupTitle" xml:space="preserve"><value>Bienvenido a ContextIndex</value></data>
   <data name="SetupIntro" xml:space="preserve"><value>Cree la primera cuenta de administrador. La contraseña debe tener al menos 12 caracteres.</value></data>
   <data name="SetupToken" xml:space="preserve"><value>Token de configuración</value></data>
-  <data name="SetupTokenHint" xml:space="preserve"><value>Para configurar desde otro equipo se necesita el token de un solo uso que aparece en el registro del servidor.</value></data>
+  <data name="SetupTokenHint" xml:space="preserve"><value>El token de configuración de la consola o del registro del servidor (consulte «Token de configuración» más arriba).</value></data>
   <data name="SetupTokenInvalid" xml:space="preserve"><value>El token de configuración no es válido.</value></data>
   <data name="PasswordMismatch" xml:space="preserve"><value>Las contraseñas no coinciden.</value></data>
   <data name="UserNameInvalid" xml:space="preserve"><value>Introduzca un nombre de usuario (máx. 64 caracteres).</value></data>
@@ -4807,4 +4807,113 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Permitir una vez</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Solo para esta respuesta. La conversación sigue igual y volveré a preguntar la próxima vez.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Acceso permitido una vez · Proyectos ({0})</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>Primer inicio · paso 2 de 3</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>Primer inicio · paso 3 de 3 (opcional)</value></data>
+  <data name="SetupTokenWhere" xml:space="preserve"><value>Toda configuración inicial necesita el token de configuración de un solo uso. Nunca se muestra en esta página. Lo encontrará:</value></data>
+  <data name="SetupTokenConsole" xml:space="preserve"><value>en la ventana de consola o el terminal que inició ContextIndex (un recuadro);</value></data>
+  <data name="SetupTokenLog" xml:space="preserve"><value>en el registro del servicio:</value></data>
+  <data name="SetupTokenEventViewer" xml:space="preserve"><value>Visor de eventos de Windows → Aplicación → ContextIndex</value></data>
+  <data name="SetupTokenCli" xml:space="preserve"><value>o emita uno nuevo en el servidor:</value></data>
+  <data name="SetupTokenValidUntil" xml:space="preserve"><value>El token actual es válido hasta las {0}.</value></data>
+  <data name="SetupTokenExpiredNotice" xml:space="preserve"><value>El token de configuración ha caducado. Solicite uno nuevo: aparece en la consola y en el registro.</value></data>
+  <data name="SetupTokenMissingNotice" xml:space="preserve"><value>No hay ningún token de configuración activo. Solicite uno: aparece en la consola y en el registro.</value></data>
+  <data name="SetupTokenIssued" xml:space="preserve"><value>Se ha emitido un nuevo token de configuración. Consulte la consola o el registro del servidor; el anterior ya no funciona.</value></data>
+  <data name="SetupTokenWait" xml:space="preserve"><value>Se emitió un token hace menos de un minuto. Espere un momento antes de solicitar otro.</value></data>
+  <data name="SetupTokenRequest" xml:space="preserve"><value>Solicitar un nuevo token</value></data>
+  <data name="SetupTokenExpired" xml:space="preserve"><value>El token de configuración ha caducado. Solicite uno nuevo e introdúzcalo.</value></data>
+  <data name="RecoveryCodesTitle" xml:space="preserve"><value>Códigos de recuperación</value></data>
+  <data name="RecoveryCodesIntro" xml:space="preserve"><value>Guarde estos 10 códigos de recuperación antes de continuar. Solo se muestran ahora.</value></data>
+  <data name="RecoveryCodesIntroSetup" xml:space="preserve"><value>La cuenta de administrador está lista. Guarde sus 10 códigos de recuperación antes de continuar: solo se muestran ahora.</value></data>
+  <data name="RecoveryCodesExplanation" xml:space="preserve"><value>Si olvida su contraseña, solo podrá restablecerla con uno de estos códigos (cada uno sirve una vez), mediante un administrador o en el servidor con el comando 'contextindex reset-password'. Un enlace por correo electrónico solo existe si el correo (SMTP) está configurado.</value></data>
+  <data name="RecoveryCodesSavedCheck" xml:space="preserve"><value>He guardado mis códigos de recuperación</value></data>
+  <data name="RecoveryCodesSignOutHint" xml:space="preserve"><value>¿Ahora no?</value></data>
+  <data name="RecoveryCodesConfirmRequired" xml:space="preserve"><value>Confirme que ha guardado los códigos. Se han creado códigos nuevos; guarde estos.</value></data>
+  <data name="RecoveryCodesOutdated" xml:space="preserve"><value>Esos códigos se sustituyeron (por ejemplo, en otra pestaña). Guarde estos códigos nuevos; los anteriores no funcionan.</value></data>
+  <data name="RecoveryCodesAlreadySaved" xml:space="preserve"><value>Sus códigos de recuperación están guardados. Códigos sin usar: {0}.</value></data>
+  <data name="RecoveryCodesRegenerateInProfile" xml:space="preserve"><value>Puede crear un juego nuevo en cualquier momento en su perfil.</value></data>
+  <data name="RecoveryCodesPrintTitle" xml:space="preserve"><value>Códigos de recuperación de ContextIndex · {0}</value></data>
+  <data name="RecoveryCodesDownload" xml:space="preserve"><value>Descargar (.txt)</value></data>
+  <data name="RecoveryCodesPrint" xml:space="preserve"><value>Imprimir</value></data>
+  <data name="RecoveryCodesDownloaded" xml:space="preserve"><value>Se ha descargado el archivo con los códigos.</value></data>
+  <data name="RecoveryCodesFileTitle" xml:space="preserve"><value>Códigos de recuperación de ContextIndex</value></data>
+  <data name="RecoveryCodesFileAccount" xml:space="preserve"><value>Cuenta: {0}</value></data>
+  <data name="RecoveryCodesFileCreated" xml:space="preserve"><value>Creados: {0}</value></data>
+  <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>Cada código sirve una vez. ¿Ha olvidado su contraseña? En la página de inicio de sesión, elija «Usar un código de recuperación» e introduzca su nombre de usuario, un código y una contraseña nueva. Guarde estos códigos lejos de su contraseña.</value></data>
+  <data name="PasswordChangedSignIn" xml:space="preserve"><value>Su contraseña se ha cambiado y se han cerrado todas las sesiones. Inicie sesión con la contraseña nueva.</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>¿Ha olvidado su contraseña?</value></data>
+  <data name="UseRecoveryCode" xml:space="preserve"><value>Usar un código de recuperación</value></data>
+  <data name="RecoverTitle" xml:space="preserve"><value>Restablecer la contraseña con un código de recuperación</value></data>
+  <data name="RecoverIntro" xml:space="preserve"><value>Introduzca su nombre de usuario, uno de sus códigos de recuperación y una contraseña nueva. Cada código sirve una vez.</value></data>
+  <data name="RecoveryCode" xml:space="preserve"><value>Código de recuperación</value></data>
+  <data name="RecoveryCodeHint" xml:space="preserve"><value>10 caracteres, por ejemplo abcde-fgh23 (no importan las mayúsculas ni los guiones).</value></data>
+  <data name="SetNewPassword" xml:space="preserve"><value>Establecer la contraseña nueva</value></data>
+  <data name="RecoverSessionsEnd" xml:space="preserve"><value>Establecer una contraseña nueva cierra su sesión en todos los dispositivos y anula un bloqueo.</value></data>
+  <data name="RecoverExternalHint" xml:space="preserve"><value>Las cuentas que inician sesión con {0} restablecen su contraseña en el proveedor de identidad.</value></data>
+  <data name="RecoverNoCodes" xml:space="preserve"><value>¿No le quedan códigos? Un administrador puede restablecer su contraseña, o ejecute 'contextindex reset-password' en el servidor.</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>Volver al inicio de sesión</value></data>
+  <data name="RecoverInvalid" xml:space="preserve"><value>El nombre de usuario o el código de recuperación no son válidos, o el código ya se ha usado.</value></data>
+  <data name="RecoverExternalAccount" xml:space="preserve"><value>Esta cuenta inicia sesión con un proveedor de identidad: restablezca la contraseña en su proveedor de identidad.</value></data>
+  <data name="RecoverThrottled" xml:space="preserve"><value>Demasiados intentos para esta cuenta. Inténtelo de nuevo en 15 minutos.</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Restablecer la contraseña por correo electrónico</value></data>
+  <data name="ForgotPasswordIntro" xml:space="preserve"><value>Introduzca su nombre de usuario o su dirección de correo electrónico. Recibirá un enlace para elegir una contraseña nueva.</value></data>
+  <data name="UserNameOrEmail" xml:space="preserve"><value>Nombre de usuario o dirección de correo electrónico</value></data>
+  <data name="SendResetLink" xml:space="preserve"><value>Enviar el enlace</value></data>
+  <data name="ForgotPasswordLocalOnly" xml:space="preserve"><value>Solo las cuentas locales con dirección de correo reciben un enlace. Las cuentas de un proveedor de identidad restablecen la contraseña allí.</value></data>
+  <data name="ForgotPasswordSent" xml:space="preserve"><value>Si existe una cuenta con este nombre o dirección, hemos enviado un enlace a su dirección de correo electrónico.</value></data>
+  <data name="ForgotPasswordSentHint" xml:space="preserve"><value>El enlace es válido durante 30 minutos y sirve una vez. ¿No ha llegado nada? Revise la carpeta de correo no deseado o use un código de recuperación.</value></data>
+  <data name="ForgotPasswordUnavailable" xml:space="preserve"><value>El restablecimiento por correo electrónico no está disponible en este servidor. Use un código de recuperación o pida a un administrador que restablezca su contraseña.</value></data>
+  <data name="ResetPasswordTitle" xml:space="preserve"><value>Elegir una contraseña nueva</value></data>
+  <data name="ResetPasswordIntro" xml:space="preserve"><value>Introduzca la contraseña nueva dos veces. Se aplican las reglas de contraseña.</value></data>
+  <data name="ResetLinkInvalid" xml:space="preserve"><value>Este enlace no es válido, ya se ha usado o ha caducado (los enlaces son válidos durante 30 minutos).</value></data>
+  <data name="RequestNewLink" xml:space="preserve"><value>Solicitar un enlace nuevo</value></data>
+  <data name="SetupEmailTitle" xml:space="preserve"><value>Correo electrónico (opcional)</value></data>
+  <data name="SetupEmailIntro" xml:space="preserve"><value>Con un servidor SMTP, ContextIndex envía notificaciones por correo electrónico y los usuarios pueden restablecer una contraseña olvidada con un enlace («¿Ha olvidado su contraseña?» en la página de inicio de sesión). Sin él, los códigos de recuperación siguen funcionando.</value></data>
+  <data name="SetupEmailPasswordHint" xml:space="preserve"><value>No se vuelve a mostrar. Déjelo vacío para conservar una contraseña guardada.</value></data>
+  <data name="SetupEmailYourAddress" xml:space="preserve"><value>Su dirección de correo electrónico</value></data>
+  <data name="SetupEmailYourAddressHint" xml:space="preserve"><value>Recibe el mensaje de prueba y se guarda en su cuenta (notificaciones, restablecimiento de contraseña).</value></data>
+  <data name="SetupEmailTest" xml:space="preserve"><value>Guardar y enviar un mensaje de prueba</value></data>
+  <data name="SetupEmailSkip" xml:space="preserve"><value>Omitir por ahora</value></data>
+  <data name="SetupEmailLater" xml:space="preserve"><value>Puede configurar el correo electrónico más adelante en cualquier momento:</value></data>
+  <data name="SetupEmailLaterLink" xml:space="preserve"><value>Administración → Notificaciones → Canales → Correo electrónico</value></data>
+  <data name="SetupEmailSuccess" xml:space="preserve"><value>El mensaje de prueba se ha enviado a {0}. El correo funciona: las notificaciones y «¿Ha olvidado su contraseña?» están disponibles.</value></data>
+  <data name="SetupEmailFailed" xml:space="preserve"><value>No se pudo enviar el mensaje de prueba: {0}</value></data>
+  <data name="SetupEmailContinue" xml:space="preserve"><value>Continuar a ContextIndex</value></data>
+  <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>Códigos de un solo uso para restablecer una contraseña olvidada sin correo electrónico.</value></data>
+  <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>Su cuenta inicia sesión con un proveedor de identidad. Restablezca allí una contraseña olvidada; no se usan códigos de recuperación.</value></data>
+  <data name="RecoveryCodesLeft" xml:space="preserve"><value>Códigos de recuperación sin usar: {0} de 10.</value></data>
+  <data name="RecoveryCodesLow" xml:space="preserve"><value>Quedan pocos códigos de recuperación. Cree un juego nuevo ahora para no quedarse sin acceso.</value></data>
+  <data name="RecoveryCodesRegenerateHint" xml:space="preserve"><value>Un juego nuevo sustituye todos los códigos actuales: los antiguos dejan de funcionar.</value></data>
+  <data name="RecoveryCodesRegenerate" xml:space="preserve"><value>Crear nuevos códigos de recuperación</value></data>
+  <data name="RecoveryCodesNewShownOnce" xml:space="preserve"><value>Se han creado nuevos códigos de recuperación; los anteriores ya no funcionan. Guárdelos ahora: solo se muestran una vez.</value></data>
+  <data name="RecoveryCodesDone" xml:space="preserve"><value>Los he guardado</value></data>
+  <data name="EmailResetUnavailableAdmin" xml:space="preserve"><value>El restablecimiento por correo no está disponible: el correo (SMTP) no está configurado, su última prueba falló o el restablecimiento está desactivado. Los usuarios pueden seguir usando códigos de recuperación.</value></data>
+  <data name="EmailResetSmtpSettings" xml:space="preserve"><value>Ajustes de correo electrónico</value></data>
+  <data name="RecoveryCodesPending" xml:space="preserve"><value>Códigos pendientes</value></data>
+  <data name="RecoveryCodesPendingHint" xml:space="preserve"><value>El usuario guardará un nuevo juego de códigos de recuperación en el próximo inicio de sesión.</value></data>
+  <data name="RecoveryCodesFew" xml:space="preserve"><value>Quedan {0} códigos</value></data>
+  <data name="RegenerateRecoveryCodes" xml:space="preserve"><value>Regenerar los códigos de recuperación</value></data>
+  <data name="RegenerateRecoveryCodesFor" xml:space="preserve"><value>Regenerar los códigos de recuperación de {0}</value></data>
+  <data name="RegenerateRecoveryCodesConfirm" xml:space="preserve"><value>Los códigos de recuperación actuales de {0} dejan de funcionar de inmediato. {0} verá y guardará un juego nuevo en el próximo inicio de sesión.</value></data>
+  <data name="RecoveryCodesRegenerated" xml:space="preserve"><value>Los códigos de recuperación de {0} se han invalidado; los nuevos se muestran en el próximo inicio de sesión.</value></data>
+  <data name="NtfEmailPasswordReset" xml:space="preserve"><value>Restablecimiento de contraseña por correo</value></data>
+  <data name="NtfEmailPasswordResetHint" xml:space="preserve"><value>«¿Ha olvidado su contraseña?» en la página de inicio de sesión envía un enlace a las cuentas locales con dirección de correo. Solo se ofrece tras un mensaje de prueba correcto con los ajustes actuales.</value></data>
+  <data name="Svc_WrongCurrentPassword" xml:space="preserve"><value>La contraseña actual no es correcta.</value></data>
+  <data name="Svc_RecoveryCodesLocalOnly" xml:space="preserve"><value>Los códigos de recuperación solo están disponibles para cuentas locales; las cuentas de un proveedor de identidad restablecen su contraseña allí.</value></data>
+  <data name="MailSentBy" xml:space="preserve"><value>Enviado por ContextIndex en {0}</value></data>
+  <data name="MailLinkFallback" xml:space="preserve"><value>Si el botón no funciona, copie esta dirección en su navegador:</value></data>
+  <data name="MailTestReason" xml:space="preserve"><value>Recibe este mensaje porque un administrador envió un mensaje de prueba a esta dirección.</value></data>
+  <data name="MailResetSubject" xml:space="preserve"><value>Restablezca su contraseña de ContextIndex</value></data>
+  <data name="MailResetTitle" xml:space="preserve"><value>Restablezca su contraseña</value></data>
+  <data name="MailResetEyebrow" xml:space="preserve"><value>Seguridad de la cuenta</value></data>
+  <data name="MailResetPreheader" xml:space="preserve"><value>Elija una contraseña nueva. El enlace es válido durante 30 minutos.</value></data>
+  <data name="MailResetGreeting" xml:space="preserve"><value>Hola, {0}:</value></data>
+  <data name="MailResetBody" xml:space="preserve"><value>Alguien ha solicitado restablecer la contraseña de su cuenta de ContextIndex. Elija una contraseña nueva con el botón de abajo.</value></data>
+  <data name="MailResetAccount" xml:space="preserve"><value>Cuenta</value></data>
+  <data name="MailResetValidFor" xml:space="preserve"><value>Enlace válido durante</value></data>
+  <data name="MailResetMinutes" xml:space="preserve"><value>{0} minutos, una vez</value></data>
+  <data name="MailResetButton" xml:space="preserve"><value>Elegir una contraseña nueva</value></data>
+  <data name="MailResetNote" xml:space="preserve"><value>Establecer una contraseña nueva cierra su sesión en todos los dispositivos. Si no lo ha solicitado, ignore este correo: su contraseña no cambia.</value></data>
+  <data name="MailResetReason" xml:space="preserve"><value>Recibe este correo porque se solicitó restablecer la contraseña de su cuenta. Los correos de seguridad no se pueden desactivar.</value></data>
+  <data name="SetupTokenAccepted" xml:space="preserve"><value>El token de configuración se aceptó en este navegador: puede dejar este campo vacío.</value></data>
+  <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Confirme con su contraseña</value></data>
 </root>
