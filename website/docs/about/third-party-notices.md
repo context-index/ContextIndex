@@ -1,6 +1,6 @@
 ---
 title: "Third-party notices"
-description: "Open-source components that ship with ContextIndex."
+description: "Third-party components that ship with ContextIndex, with their licenses."
 ---
 
 :::info[This page is being written]

@@ -112,7 +112,7 @@ Output: <span class="ci-msg">User '&lt;user&gt;' unlocked.</span> The command su
 | <span class="ci-msg">error: Usage: contextindex unlock &lt;user&gt;</span> | `2` | No user name. |
 | <span class="ci-msg">error: User not found.</span> | `2` | Wrong user name. |
 
-`unlock` does not enable a **disabled** account; an administrator enables it under *Administration → Users*.
+`unlock` does not enable a **disabled** account; an administrator enables it under *Administration → Users & Access*.
 
 ## Who may run these commands {#who-may-run-these-commands}
 

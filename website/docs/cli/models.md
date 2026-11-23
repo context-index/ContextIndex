@@ -4,8 +4,8 @@ description: "List, download, verify and delete the local embedding models from 
 ---
 
 `contextindex models` manages the **embedding models** of the catalog: the models that turn text into vectors for semantic and
-hybrid search. They run locally with the built-in ONNX runtime. It is the command-line counterpart of *Administration → Embedding
-models*.
+hybrid search. They run locally with the built-in ONNX runtime. It is the command-line counterpart of *AI → Models &
+Embeddings*.
 
 ```text
 contextindex models [list]

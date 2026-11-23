@@ -87,7 +87,7 @@ cause and its solution, readable by users and by new developers.
 
 ## Screenshots
 
-All screenshots come from the real application with real open-source projects (listed on the page *About → Example projects*). They
+All screenshots come from the real application with real public projects (listed on the page *About → Example projects*). They
 are made by the screenshot generator in `tools/showcase` (see `tools/showcase/README.md`, scenario `docs`):
 
 ```bash
