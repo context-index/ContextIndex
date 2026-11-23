@@ -11,7 +11,7 @@
   </picture>
 </p>
 
-**ContextIndex is an open-source, offline-first knowledge and context engine for software developers and AI coding agents.** It
+**ContextIndex is a source-available, offline-first knowledge and context engine for software developers and AI coding agents.** It
 indexes your code, documentation and configuration from read-only folders and Git repositories, builds a knowledge graph of what
 connects to what, and answers people and coding agents with sources cited to file and line, through a web UI, an HTTP API and the
 Model Context Protocol.
