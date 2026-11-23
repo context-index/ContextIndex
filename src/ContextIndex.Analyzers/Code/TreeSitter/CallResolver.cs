@@ -146,7 +146,14 @@ internal sealed class CallResolver
             if (Method(type, call.Name, call, from, targets, result, accept)) return;
         foreach (var module in ReceiverModules(call.Receiver!, targets))
             if (Callable(Normalize(module + "." + call.Name), call, from, targets, result, accept)) return;
+        // CommonJS objects: inside `app.init = function () { this.set(…) }`, this is app (`app.set = function …` of the same module).
+        if (call.Receiver == "this" && language is "javascript" or "typescript" && symbols.Prefix is { } prefix
+            && CallerFunction(call.Caller) is { Name: var name } && name.LastIndexOf('.') is var dot and > 0)
+            Add("function:" + Normalize(prefix + "." + name[..dot] + "." + call.Name), RelationKinds.Calls, call, from, targets, result, accept);
     }
+
+    private static CodeDeclaration? CallerFunction(CodeDeclaration? caller) =>
+        caller is { Kind: EntityKinds.Function, Parent: null or { IsNamespace: true } } ? caller : null;
 
     /// <summary>A function, or a type called like one (Python instantiation, Go conversion).</summary>
     private bool Callable(string body, CallSite call, string from, ICallTargets targets, List<ResolvedCall> result, Func<string, bool>? accept) =>

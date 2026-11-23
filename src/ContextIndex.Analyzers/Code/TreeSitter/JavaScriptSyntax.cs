@@ -53,6 +53,14 @@ internal sealed class JavaScriptSyntax(LoadedGrammar grammar, ScannedSource scan
             }
             case "lexical_declaration" or "variable_declaration" when topLevel:
                 return DeclareFunctionVariables(node, outer, container, startLine);
+            case "expression_statement" when topLevel && AssignedFunction(node) is var (target, function) && target is not null:
+            {
+                // CommonJS: exports.parse = function (…) {…}, app.listen = function listen() {…}
+                var declared = Declare(EntityKinds.Function, target, outer, Field(node.NamedChildren[0], "left"), container, hasBody: true, startLine: startLine);
+                Parameters(function!, declared, null);
+                WalkFunctionBody(function!, container, declared);
+                return true;
+            }
             case "method_definition" or "method_signature" or "abstract_method_signature" when IsTypeContainer(container):
                 return DeclareMethod(node, Field(node, "name"), node, Field(node, "body"), container!, MemberStart(node));
             case "public_field_definition" or "field_definition" when IsTypeContainer(container):
@@ -136,6 +144,28 @@ internal sealed class JavaScriptSyntax(LoadedGrammar grammar, ScannedSource scan
             Walk(declarator, container, container, declarations: true);
         }
         return any || declarators.Count > 0;
+    }
+
+    /// <summary>
+    /// <c>target = function …</c> at file level, where target is <c>exports.name</c>, <c>module.exports.name</c> (name) or
+    /// <c>object.name</c> (<c>object.name</c>, as Lua table functions); null otherwise (<c>module.exports = …</c>, deeper paths).
+    /// </summary>
+    private (string? Target, Node? Function) AssignedFunction(Node statement)
+    {
+        if (statement.NamedChildren.Count != 1 || statement.NamedChildren[0] is not { } assignment || TypeOf(assignment) != "assignment_expression") return (null, null);
+        var left = Field(assignment, "left");
+        var right = Field(assignment, "right");
+        if (TypeOf(left) != "member_expression" || TypeOf(right) is not ("function_expression" or "function" or "arrow_function" or "generator_function")) return (null, null);
+        if (Field(left!, "property") is not { } property || TypeOf(property) != "property_identifier") return (null, null);
+        var owner = ReceiverPath(Field(left!, "object"));
+        return owner switch
+        {
+            null or "this" => (null, null),
+            "exports" or "module.exports" => (property.Text, right),
+            "module" => (null, null), // module.exports = function …: the module itself
+            _ when owner.Contains('.', StringComparison.Ordinal) => (null, null),
+            _ => (owner + "." + property.Text, right),
+        };
     }
 
     private bool DeclareMethod(Node node, Node? name, Node outer, Node? body, CodeDeclaration type, int startLine)
