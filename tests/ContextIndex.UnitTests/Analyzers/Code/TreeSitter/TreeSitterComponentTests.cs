@@ -95,4 +95,14 @@ public sealed class TreeSitterComponentTests
         analysis.HasEntity("type:src.lib.card.props", EntityKinds.Interface, 2, 2);
         analysis.HasEntity("function:src.lib.card.shout", EntityKinds.Function, 4, 6);
     }
+
+    [Fact]
+    public void A_template_on_one_line_ends_on_that_line()
+    {
+        var component = Lines("<template><div /></template>", "<script setup>", "function persist() {}", "</script>");
+        var analysis = AnalyzeTree("src/View.vue", component);
+        analysis.HasEntity("function:src.view.persist", EntityKinds.Function, 3, 3);
+        Assert.Equal([("template", 1, 1), ("script", 2, 4)], analysis.Sections.Where(s => s.Title is "template" or "script").Select(s => (s.Title, s.StartLine, s.EndLine)));
+        Assert.Equal(analysis.Shape(), Analyze("src/View.vue", component).Shape());
+    }
 }
