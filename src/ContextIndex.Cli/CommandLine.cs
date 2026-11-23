@@ -14,7 +14,35 @@ public sealed record ParsedCommand(string? Command, IReadOnlyList<string> Argume
 public static class CommandLine
 {
     private static readonly HashSet<string> Flags = new(StringComparer.Ordinal)
-        { "full", "help", "accept-license", "version", "status", "confirm-backup", "skip-backup", "management-only", "allow-unverified" };
+        { "full", "help", "accept-license", "version", "status", "confirm-backup", "skip-backup", "management-only", "allow-unverified", "json" };
+
+    /// <summary>The options of each command (besides <c>--data</c> and <c>--help</c>). Any other option is an error, not silently ignored.</summary>
+    private static readonly Dictionary<string, string[]> CommandOptions = new(StringComparer.Ordinal)
+    {
+        ["mcp"] = [], ["index"] = ["full"], ["search"] = ["project", "mode", "limit"], ["projects"] = ["name", "schedule", "folder"],
+        ["setup-admin"] = ["display-name", "email"], ["reset-password"] = [], ["unlock"] = [], ["models"] = ["accept-license"],
+        ["plugins"] = ["allow-unverified"], ["version"] = [], ["migrate"] = ["status", "confirm-backup", "skip-backup"],
+        ["backup"] = ["output", "management-only"], ["info"] = ["json"],
+    };
+
+    /// <summary>
+    /// The first problem with the options of a known command: an option the command does not have, or an option without its value
+    /// (<c>--project</c> at the end, <c>--data</c> without a directory). Null when the options are fine or the command is unknown
+    /// (reported separately).
+    /// </summary>
+    public static string? Validate(ParsedCommand parsed)
+    {
+        if (parsed.Command is null || !CommandOptions.TryGetValue(parsed.Command, out var allowed)) return null;
+        foreach (var (name, value) in parsed.Options)
+        {
+            if (name != "data" && !allowed.Contains(name, StringComparer.Ordinal))
+                return allowed.Length == 0
+                    ? $"Unknown option '--{name}': '{parsed.Command}' has no options."
+                    : $"Unknown option '--{name}' for '{parsed.Command}'. Its options: {string.Join(", ", allowed.Select(o => "--" + o))}.";
+            if (!Flags.Contains(name) && string.IsNullOrEmpty(value)) return $"The option '--{name}' needs a value.";
+        }
+        return null;
+    }
 
     public const string Usage = """
         ContextIndex command-line tool
@@ -75,7 +103,12 @@ public static class CommandLine
                 var eq = name.IndexOf('=');
                 if (eq >= 0) { value = name[(eq + 1)..]; name = name[..eq]; }
                 else if (!Flags.Contains(name) && i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal)) value = args[++i];
-                if (name == "data") data = value;
+                if (name == "data")
+                {
+                    data = value;
+                    // Without a directory the option is reported by Validate instead of silently using the default data directory.
+                    if (string.IsNullOrEmpty(value)) options.Add((name, value));
+                }
                 else if (name == "help") command = "help";
                 else options.Add((name, value));
                 continue;
