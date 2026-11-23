@@ -191,7 +191,8 @@ internal sealed class CallResolver
     private bool Add(string key, string kind, CallSite call, string from, ICallTargets targets, List<ResolvedCall> result, Func<string, bool>? accept)
     {
         if (!targets.Exists(key)) return false;
-        if (accept is null || accept(key)) result.Add(new ResolvedCall(from, key, kind, call.Line));
+        // Recursion is no dependency; a target the other analysis reports (same file / other file) is resolved all the same.
+        if (key != from && (accept is null || accept(key))) result.Add(new ResolvedCall(from, key, kind, call.Line));
         return true; // resolved (possibly by the other analysis, which then reports it)
     }
 

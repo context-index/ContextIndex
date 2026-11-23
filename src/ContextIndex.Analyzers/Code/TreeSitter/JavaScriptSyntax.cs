@@ -332,9 +332,18 @@ internal sealed class JavaScriptSyntax(LoadedGrammar grammar, ScannedSource scan
         }
     }
 
-    /// <summary><c>export { a as b } from './x'</c>, <c>export * from './x'</c>, <c>export * as ns from './x'</c>.</summary>
+    /// <summary>
+    /// <c>export { a as b } from './x'</c>, <c>export * from './x'</c>, <c>export * as ns from './x'</c>, and local aliases
+    /// (<c>export { Hono as HonoBase }</c>: the module's <c>HonoBase</c> is its <c>Hono</c>).
+    /// </summary>
     private void OnReExport(Node node)
     {
+        if (Field(node, "source") is null)
+        {
+            foreach (var exported in NamedChildrenOfType(node, "export_clause").SelectMany(c => NamedChildrenOfType(c, "export_specifier")))
+                if (Field(exported, "name") is { } local && Field(exported, "alias") is { } alias && alias.Text != local.Text) Bind(alias.Text, ModuleId, local.Text);
+            return;
+        }
         if (Specifier(Field(node, "source")) is not { } specifier || ModuleOf(specifier) is not { } module) return;
         var clauses = NamedChildrenOfType(node, "export_clause").ToList();
         if (clauses.Count == 0)
