@@ -2776,7 +2776,7 @@
   <data name="Svc_ChatHfTokenInvalid" xml:space="preserve"><value>The Hugging Face token has an unexpected format (expected hf_...).</value></data>
   <data name="NavSupport" xml:space="preserve"><value>Support ContextIndex</value></data>
   <data name="SupportTitle" xml:space="preserve"><value>Support ContextIndex</value></data>
-  <data name="SupportSubtitle" xml:space="preserve"><value>ContextIndex is free and open source. Donations and sponsorships keep it maintained and independent.</value></data>
+  <data name="SupportSubtitle" xml:space="preserve"><value>ContextIndex is free to use and source-available. Donations and sponsorships keep it maintained and independent.</value></data>
   <data name="SupportWaysTitle" xml:space="preserve"><value>Ways to support</value></data>
   <data name="SupportNoLinks" xml:space="preserve"><value>Donation links will be published here soon. Thank you for your interest in supporting the project!</value></data>
   <data name="SupportExternalNote" xml:space="preserve"><value>The buttons open the provider's website in a new tab. ContextIndex sends nothing to these services.</value></data>
@@ -4711,7 +4711,7 @@
   <data name="UsageStatsWhat" xml:space="preserve"><value>Hourly counts (searches by mode, HTTP API requests by area, MCP tool calls, index runs, chat answers and generated tokens), the catalog ids of the models in use, and classes of this installation: version, operating system, processor cores, memory, GPU vendor and class, database type, number of projects and approximate totals of indexed files.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>What is never sent</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>No personal data, no file contents, no project or file names, no paths, no search queries or prompts, no user names. IP addresses are not stored: the receiver only derives the country and continent from the connection.</value></data>
-  <data name="UsageStatsHonesty" xml:space="preserve"><value>Stored hours are hash-chained and every report is signed, so changes to the stored statistics are detected. An open-source client cannot be made fully tamper-proof; the receiver's checks are the real protection.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>Stored hours are hash-chained and every report is signed, so changes to the stored statistics are detected. A client whose source code is public cannot be made fully tamper-proof; the receiver's checks are the real protection.</value></data>
   <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Preview the next report</value></data>
   <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Next report (preview)</value></data>
   <data name="UsageStatsPreviewHint" xml:space="preserve"><value>This is the real JSON the next send transmits. The hour in progress is added once it has ended.</value></data>
