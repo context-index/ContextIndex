@@ -1,0 +1,416 @@
+---
+title: Graph explorer
+description: The Graph explorer endpoints of the ContextIndex HTTP API with access, parameters, request and response bodies, status codes and curl examples.
+toc_max_heading_level: 2
+---
+
+The bounded graphs of the [Graph explorer](../../user-guide/graph-explorer): the files of a project, the architecture map, the
+knowledge graph around an entity and the cross-project map, as JSON or as a Mermaid flowchart. Like the knowledge endpoints, they
+accept API keys and OAuth access tokens.
+
+How to read this page and the `curl` examples: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`GET /api/v1/graph/explorer/files`](#get-graph-explorer-files) | File graph of one project: directories, files and their dependencies. | Read |
+| [`GET /api/v1/graph/explorer/architecture`](#get-graph-explorer-architecture) | Architecture map: projects, modules, services, endpoints, workers, entry points, databases. | Read |
+| [`GET /api/v1/graph/explorer/knowledge`](#get-graph-explorer-knowledge) | Knowledge graph around an entity (focus). | Read |
+| [`GET /api/v1/graph/explorer/cross-project`](#get-graph-explorer-cross-project) | Cross-project map: projects, their databases, project links and resolved cross-project relations. | Read |
+| [`GET /api/v1/graph/explorer/{view}/mermaid`](#get-graph-explorer-view-mermaid) | Mermaid flowchart of an explorer view (files, architecture, knowledge, cross-project). | Read |
+
+## `GET /api/v1/graph/explorer/files` {#get-graph-explorer-files}
+
+File graph of one project: directories, files and their dependencies.
+
+Source folders and directories (groups, opened lazily via expand), files, and file-level dependencies derived from the relations of the entities a file defines (imports, references, calls, inheritance, EF mappings, documentation links), plus the database objects files read or write. focus shows a file's outgoing and incoming dependencies. Bounded: depth, maxNodes and maxEdges are capped by the server's graph limits; completeness reports truncation, omitted nodes and edges, scan limits, unresolved references, excluded inferred relations and cycles. Nodes have stable, project-qualified ids (entities of different projects are never merged); pass node ids in expand to load more lazily. Edges aggregate relations (count) and carry their strongest evidence (document, lines, certainty, resolution, provenance). Projects whose database fails are listed in failedProjects (partial result).
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `project` | query | array of string | no |  | Project id (repeat for several: project=a&project=b). The file graph needs exactly one project; the other views default to every project you can read. |
+| `focus` | query | string | no |  | files: a file (path, source/path or document key); knowledge: an entity key or name; cross-project: a project id. |
+| `path` | query | string | no |  | File graph: the directory (source/path) shown as the root of the tree. |
+| `expand` | query | array of string | no |  | Node ids to expand (repeat): directories and groups, files, entities (knowledge: prefix out: or in: for one direction), projects (p:\{id\}). At most 40. |
+| `depth` | query | integer (int32) | no |  | Relationship levels to follow from the start (default 3 for traces, 1-2 in the explorer). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 8. |
+| `direction` | query | string, one of `both`, `outgoing`, `incoming` | no | `both` | Which relationships of the focus to follow.<br/>Allowed values:<br/>- `both`: Outgoing and incoming (default).<br/>- `outgoing`: What the focus uses.<br/>- `incoming`: What uses the focus. |
+| `kind` | query | array of string | no |  | Only nodes of these kinds (repeat): entity kinds (table, class, service, endpoint, ...) or, in the file graph, file kinds (csharp, markdown, ...). The focus is always kept. |
+| `relationKind` | query | array of string | no |  | Only relations of these kinds (repeat), for example calls, reads, writes, references, foreign_key, depends_on.<br/>Common values:<br/>- `calls`: Method calls<br/>- `reads`: Reads of tables or views<br/>- `writes`: Writes to tables<br/>- `references`: Type and symbol references<br/>- `foreign_key`: Foreign keys between tables<br/>- `depends_on`: Declared dependencies |
+| `minimumCertainty` | query | string, one of `verified`, `documented`, `inferred` | no | `documented` | Least certain facts to use.<br/>Allowed values:<br/>- `verified`: Only facts verified from code or schema (resolved symbols, foreign keys).<br/>- `documented`: Verified facts and facts stated in documentation (default).<br/>- `inferred`: Also inferred facts (naming conventions, heuristics); overrides includeInferred. |
+| `branch` | query | string | no |  | Only content indexed from this Git branch (facts count when at least one evidence document comes from the branch). |
+| `approvedOnly` | query | boolean | no | `false` | Only evidence from approved (centrally managed) source folders; local working copies are ignored. |
+| `committedOnly` | query | boolean | no | `false` | Only evidence from committed Git content; uncommitted changes of working copies are ignored. |
+| `includeStructure` | query | boolean | no | `false` | knowledge view: also follow containment (table to columns, class to members, document to sections). |
+| `maxNodes` | query | integer (int32) | no |  | Maximum nodes in the result. The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 1000. |
+| `maxEdges` | query | integer (int32) | no |  | Maximum edges in the result (default four per node). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/files"
+```
+
+## `GET /api/v1/graph/explorer/architecture` {#get-graph-explorer-architecture}
+
+Architecture map: projects, modules, services, endpoints, workers, entry points, databases.
+
+Components grouped by project and module (top-level folder), with roles that are verified (resolved framework base type), documented or inferred (naming convention), and the communication between them aggregated from their members' relations. crossBoundary marks edges between modules or projects. Large modules are collapsed (expand them by id). Bounded: depth, maxNodes and maxEdges are capped by the server's graph limits; completeness reports truncation, omitted nodes and edges, scan limits, unresolved references, excluded inferred relations and cycles. Nodes have stable, project-qualified ids (entities of different projects are never merged); pass node ids in expand to load more lazily. Edges aggregate relations (count) and carry their strongest evidence (document, lines, certainty, resolution, provenance). Projects whose database fails are listed in failedProjects (partial result).
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `project` | query | array of string | no |  | Project id (repeat for several: project=a&project=b). The file graph needs exactly one project; the other views default to every project you can read. |
+| `focus` | query | string | no |  | files: a file (path, source/path or document key); knowledge: an entity key or name; cross-project: a project id. |
+| `path` | query | string | no |  | File graph: the directory (source/path) shown as the root of the tree. |
+| `expand` | query | array of string | no |  | Node ids to expand (repeat): directories and groups, files, entities (knowledge: prefix out: or in: for one direction), projects (p:\{id\}). At most 40. |
+| `depth` | query | integer (int32) | no |  | Relationship levels to follow from the start (default 3 for traces, 1-2 in the explorer). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 8. |
+| `direction` | query | string, one of `both`, `outgoing`, `incoming` | no | `both` | Which relationships of the focus to follow.<br/>Allowed values:<br/>- `both`: Outgoing and incoming (default).<br/>- `outgoing`: What the focus uses.<br/>- `incoming`: What uses the focus. |
+| `kind` | query | array of string | no |  | Only nodes of these kinds (repeat): entity kinds (table, class, service, endpoint, ...) or, in the file graph, file kinds (csharp, markdown, ...). The focus is always kept. |
+| `relationKind` | query | array of string | no |  | Only relations of these kinds (repeat), for example calls, reads, writes, references, foreign_key, depends_on.<br/>Common values:<br/>- `calls`: Method calls<br/>- `reads`: Reads of tables or views<br/>- `writes`: Writes to tables<br/>- `references`: Type and symbol references<br/>- `foreign_key`: Foreign keys between tables<br/>- `depends_on`: Declared dependencies |
+| `minimumCertainty` | query | string, one of `verified`, `documented`, `inferred` | no | `documented` | Least certain facts to use.<br/>Allowed values:<br/>- `verified`: Only facts verified from code or schema (resolved symbols, foreign keys).<br/>- `documented`: Verified facts and facts stated in documentation (default).<br/>- `inferred`: Also inferred facts (naming conventions, heuristics); overrides includeInferred. |
+| `branch` | query | string | no |  | Only content indexed from this Git branch (facts count when at least one evidence document comes from the branch). |
+| `approvedOnly` | query | boolean | no | `false` | Only evidence from approved (centrally managed) source folders; local working copies are ignored. |
+| `committedOnly` | query | boolean | no | `false` | Only evidence from committed Git content; uncommitted changes of working copies are ignored. |
+| `includeStructure` | query | boolean | no | `false` | knowledge view: also follow containment (table to columns, class to members, document to sections). |
+| `maxNodes` | query | integer (int32) | no |  | Maximum nodes in the result. The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 1000. |
+| `maxEdges` | query | integer (int32) | no |  | Maximum edges in the result (default four per node). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/architecture"
+```
+
+## `GET /api/v1/graph/explorer/knowledge` {#get-graph-explorer-knowledge}
+
+Knowledge graph around an entity (focus).
+
+Breadth-first neighbourhood of an entity (features, documents, classes, methods, services, tables, columns, keys, triggers, procedures, endpoints, diagrams) with provenance on every relationship. Ambiguous names return 409 with candidates. Bounded: depth, maxNodes and maxEdges are capped by the server's graph limits; completeness reports truncation, omitted nodes and edges, scan limits, unresolved references, excluded inferred relations and cycles. Nodes have stable, project-qualified ids (entities of different projects are never merged); pass node ids in expand to load more lazily. Edges aggregate relations (count) and carry their strongest evidence (document, lines, certainty, resolution, provenance). Projects whose database fails are listed in failedProjects (partial result).
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `project` | query | array of string | no |  | Project id (repeat for several: project=a&project=b). The file graph needs exactly one project; the other views default to every project you can read. |
+| `focus` | query | string | no |  | files: a file (path, source/path or document key); knowledge: an entity key or name; cross-project: a project id. |
+| `path` | query | string | no |  | File graph: the directory (source/path) shown as the root of the tree. |
+| `expand` | query | array of string | no |  | Node ids to expand (repeat): directories and groups, files, entities (knowledge: prefix out: or in: for one direction), projects (p:\{id\}). At most 40. |
+| `depth` | query | integer (int32) | no |  | Relationship levels to follow from the start (default 3 for traces, 1-2 in the explorer). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 8. |
+| `direction` | query | string, one of `both`, `outgoing`, `incoming` | no | `both` | Which relationships of the focus to follow.<br/>Allowed values:<br/>- `both`: Outgoing and incoming (default).<br/>- `outgoing`: What the focus uses.<br/>- `incoming`: What uses the focus. |
+| `kind` | query | array of string | no |  | Only nodes of these kinds (repeat): entity kinds (table, class, service, endpoint, ...) or, in the file graph, file kinds (csharp, markdown, ...). The focus is always kept. |
+| `relationKind` | query | array of string | no |  | Only relations of these kinds (repeat), for example calls, reads, writes, references, foreign_key, depends_on.<br/>Common values:<br/>- `calls`: Method calls<br/>- `reads`: Reads of tables or views<br/>- `writes`: Writes to tables<br/>- `references`: Type and symbol references<br/>- `foreign_key`: Foreign keys between tables<br/>- `depends_on`: Declared dependencies |
+| `minimumCertainty` | query | string, one of `verified`, `documented`, `inferred` | no | `documented` | Least certain facts to use.<br/>Allowed values:<br/>- `verified`: Only facts verified from code or schema (resolved symbols, foreign keys).<br/>- `documented`: Verified facts and facts stated in documentation (default).<br/>- `inferred`: Also inferred facts (naming conventions, heuristics); overrides includeInferred. |
+| `branch` | query | string | no |  | Only content indexed from this Git branch (facts count when at least one evidence document comes from the branch). |
+| `approvedOnly` | query | boolean | no | `false` | Only evidence from approved (centrally managed) source folders; local working copies are ignored. |
+| `committedOnly` | query | boolean | no | `false` | Only evidence from committed Git content; uncommitted changes of working copies are ignored. |
+| `includeStructure` | query | boolean | no | `false` | knowledge view: also follow containment (table to columns, class to members, document to sections). |
+| `maxNodes` | query | integer (int32) | no |  | Maximum nodes in the result. The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 1000. |
+| `maxEdges` | query | integer (int32) | no |  | Maximum edges in the result (default four per node). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/knowledge"
+```
+
+## `GET /api/v1/graph/explorer/cross-project` {#get-graph-explorer-cross-project}
+
+Cross-project map: projects, their databases, project links and resolved cross-project relations.
+
+One node per readable project with its database (sqlite, postgresql, shared-*). Edges: configured project links (declared) and relations the linker resolved from one project into another, aggregated per project pair; focus or expand=p:\{id\} shows them entity by entity. Relations resolved only by name and endpoint contract matches between linked projects are reported as inferred. Bounded: depth, maxNodes and maxEdges are capped by the server's graph limits; completeness reports truncation, omitted nodes and edges, scan limits, unresolved references, excluded inferred relations and cycles. Nodes have stable, project-qualified ids (entities of different projects are never merged); pass node ids in expand to load more lazily. Edges aggregate relations (count) and carry their strongest evidence (document, lines, certainty, resolution, provenance). Projects whose database fails are listed in failedProjects (partial result).
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `project` | query | array of string | no |  | Project id (repeat for several: project=a&project=b). The file graph needs exactly one project; the other views default to every project you can read. |
+| `focus` | query | string | no |  | files: a file (path, source/path or document key); knowledge: an entity key or name; cross-project: a project id. |
+| `path` | query | string | no |  | File graph: the directory (source/path) shown as the root of the tree. |
+| `expand` | query | array of string | no |  | Node ids to expand (repeat): directories and groups, files, entities (knowledge: prefix out: or in: for one direction), projects (p:\{id\}). At most 40. |
+| `depth` | query | integer (int32) | no |  | Relationship levels to follow from the start (default 3 for traces, 1-2 in the explorer). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 8. |
+| `direction` | query | string, one of `both`, `outgoing`, `incoming` | no | `both` | Which relationships of the focus to follow.<br/>Allowed values:<br/>- `both`: Outgoing and incoming (default).<br/>- `outgoing`: What the focus uses.<br/>- `incoming`: What uses the focus. |
+| `kind` | query | array of string | no |  | Only nodes of these kinds (repeat): entity kinds (table, class, service, endpoint, ...) or, in the file graph, file kinds (csharp, markdown, ...). The focus is always kept. |
+| `relationKind` | query | array of string | no |  | Only relations of these kinds (repeat), for example calls, reads, writes, references, foreign_key, depends_on.<br/>Common values:<br/>- `calls`: Method calls<br/>- `reads`: Reads of tables or views<br/>- `writes`: Writes to tables<br/>- `references`: Type and symbol references<br/>- `foreign_key`: Foreign keys between tables<br/>- `depends_on`: Declared dependencies |
+| `minimumCertainty` | query | string, one of `verified`, `documented`, `inferred` | no | `documented` | Least certain facts to use.<br/>Allowed values:<br/>- `verified`: Only facts verified from code or schema (resolved symbols, foreign keys).<br/>- `documented`: Verified facts and facts stated in documentation (default).<br/>- `inferred`: Also inferred facts (naming conventions, heuristics); overrides includeInferred. |
+| `branch` | query | string | no |  | Only content indexed from this Git branch (facts count when at least one evidence document comes from the branch). |
+| `approvedOnly` | query | boolean | no | `false` | Only evidence from approved (centrally managed) source folders; local working copies are ignored. |
+| `committedOnly` | query | boolean | no | `false` | Only evidence from committed Git content; uncommitted changes of working copies are ignored. |
+| `includeStructure` | query | boolean | no | `false` | knowledge view: also follow containment (table to columns, class to members, document to sections). |
+| `maxNodes` | query | integer (int32) | no |  | Maximum nodes in the result. The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 1000. |
+| `maxEdges` | query | integer (int32) | no |  | Maximum edges in the result (default four per node). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/cross-project"
+```
+
+## `GET /api/v1/graph/explorer/{view}/mermaid` {#get-graph-explorer-view-mermaid}
+
+Mermaid flowchart of an explorer view (files, architecture, knowledge, cross-project).
+
+Same parameters as the view; groups become subgraphs. Solid arrows: verified/documented; dotted: inferred; '?': unknown.
+
+| | |
+|---|---|
+| Access | Read: any authenticated caller. Only projects the caller may read are visible; another project answers `404`. |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `view` | path | string, one of `files`, `architecture`, `knowledge`, `cross-project` | yes |  | Explorer view to render.<br/>Allowed values:<br/>- `files`: Directories, files and their dependencies (one project).<br/>- `architecture`: Modules, services, endpoints, workers and databases.<br/>- `knowledge`: The neighbourhood of one entity (focus).<br/>- `cross-project`: Projects and the relations between them. |
+| `project` | query | array of string | no |  | Project id (repeat for several: project=a&project=b). The file graph needs exactly one project; the other views default to every project you can read. |
+| `focus` | query | string | no |  | files: a file (path, source/path or document key); knowledge: an entity key or name; cross-project: a project id. |
+| `path` | query | string | no |  | File graph: the directory (source/path) shown as the root of the tree. |
+| `expand` | query | array of string | no |  | Node ids to expand (repeat): directories and groups, files, entities (knowledge: prefix out: or in: for one direction), projects (p:\{id\}). At most 40. |
+| `depth` | query | integer (int32) | no |  | Relationship levels to follow from the start (default 3 for traces, 1-2 in the explorer). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 8. |
+| `direction` | query | string, one of `both`, `outgoing`, `incoming` | no | `both` | Which relationships of the focus to follow.<br/>Allowed values:<br/>- `both`: Outgoing and incoming (default).<br/>- `outgoing`: What the focus uses.<br/>- `incoming`: What uses the focus. |
+| `kind` | query | array of string | no |  | Only nodes of these kinds (repeat): entity kinds (table, class, service, endpoint, ...) or, in the file graph, file kinds (csharp, markdown, ...). The focus is always kept. |
+| `relationKind` | query | array of string | no |  | Only relations of these kinds (repeat), for example calls, reads, writes, references, foreign_key, depends_on.<br/>Common values:<br/>- `calls`: Method calls<br/>- `reads`: Reads of tables or views<br/>- `writes`: Writes to tables<br/>- `references`: Type and symbol references<br/>- `foreign_key`: Foreign keys between tables<br/>- `depends_on`: Declared dependencies |
+| `minimumCertainty` | query | string, one of `verified`, `documented`, `inferred` | no | `documented` | Least certain facts to use.<br/>Allowed values:<br/>- `verified`: Only facts verified from code or schema (resolved symbols, foreign keys).<br/>- `documented`: Verified facts and facts stated in documentation (default).<br/>- `inferred`: Also inferred facts (naming conventions, heuristics); overrides includeInferred. |
+| `branch` | query | string | no |  | Only content indexed from this Git branch (facts count when at least one evidence document comes from the branch). |
+| `approvedOnly` | query | boolean | no | `false` | Only evidence from approved (centrally managed) source folders; local working copies are ignored. |
+| `committedOnly` | query | boolean | no | `false` | Only evidence from committed Git content; uncommitted changes of working copies are ignored. |
+| `includeStructure` | query | boolean | no | `false` | knowledge view: also follow containment (table to columns, class to members, document to sections). |
+| `maxNodes` | query | integer (int32) | no |  | Maximum nodes in the result. The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to 1000. |
+| `maxEdges` | query | integer (int32) | no |  | Maximum edges in the result (default four per node). The server limit (system settings) applies; larger values are reduced to it.<br/>Range: 1 to the server limit. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `text/plain`: string |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/architecture/mermaid"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `EntityLocation` {#schema-entitylocation}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `documentId` | integer (int64) | yes |  |
+| `projectId` | string | yes |  |
+| `source` | string | yes |  |
+| `path` | string | yes |  |
+| `startLine` | integer (int32) | yes |  |
+| `endLine` | integer (int32) | yes |  |
+| `certainty` | string | yes |  |
+| `scope` | string | no | Default: `local`. |
+| `branch` | string, nullable | no |  |
+| `commit` | string, nullable | no |  |
+| `uncommitted` | boolean | no | Default: `false`. |
+
+### `ExplorerCompleteness` {#schema-explorercompleteness}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `truncated` | boolean | no |  |
+| `nodeLimit` | integer (int32) | no |  |
+| `edgeLimit` | integer (int32) | no |  |
+| `omittedNodes` | integer (int32) | no |  |
+| `omittedEdges` | integer (int32) | no |  |
+| `filteredNodes` | integer (int32) | no |  |
+| `depthLimitReached` | boolean | no |  |
+| `scanLimitReached` | boolean | no |  |
+| `unresolvedReferences` | integer (int32) | no |  |
+| `excludedInferred` | integer (int32) | no |  |
+| `cyclesDetected` | boolean | no |  |
+| `notes` | array of string | no |  |
+| `isComplete` | boolean | no |  |
+
+### `ExplorerEdge` {#schema-exploreredge}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `source` | string | yes |  |
+| `target` | string | yes |  |
+| `kind` | string | yes |  |
+| `certainty` | string | yes |  |
+| `verified` | boolean | no |  |
+| `inferredOnly` | boolean | no |  |
+| `resolution` | string | no |  |
+| `count` | integer (int32) | no |  |
+| `aggregated` | boolean | no |  |
+| `crossProject` | boolean | no |  |
+| `crossBoundary` | boolean | no |  |
+| `inCycle` | boolean | no |  |
+| `declared` | boolean | no |  |
+| `uncommittedOnly` | boolean | no |  |
+| `localOnly` | boolean | no |  |
+| `evidence` | array of [`ExplorerEvidence`](#schema-explorerevidence) | no |  |
+
+### `ExplorerEvidence` {#schema-explorerevidence}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `location` | [`EntityLocation`](#schema-entitylocation) | yes |  |
+| `fromKey` | string | yes |  |
+| `toKey` | string | yes |  |
+| `fromName` | string, nullable | no |  |
+| `toName` | string, nullable | no |  |
+| `kind` | string | yes |  |
+| `certainty` | string | yes |  |
+| `resolution` | string | yes |  |
+| `origin` | string, nullable | no |  |
+| `description` | string, nullable | no |  |
+
+### `ExplorerGraph` {#schema-explorergraph}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `view` | string | yes |  |
+| `nodes` | array of [`ExplorerNode`](#schema-explorernode) | no |  |
+| `edges` | array of [`ExplorerEdge`](#schema-exploreredge) | no |  |
+| `focusId` | string, nullable | no |  |
+| `cycles` | array of array of string | no |  |
+| `completeness` | [`ExplorerCompleteness`](#schema-explorercompleteness) | yes |  |
+| `includedCertainty` | string | no |  |
+| `projects` | array of [`SearchedProject`](#schema-searchedproject) | no |  |
+| `failedProjects` | array of [`ProjectFailure`](#schema-projectfailure) | no |  |
+| `partial` | boolean | no |  |
+| `nodeKinds` | array of string | no |  |
+| `relationKinds` | array of string | no |  |
+| `branches` | array of string | no |  |
+| `elapsedMs` | integer (int64) | no |  |
+| `generation` | integer (int64) | no |  |
+
+### `ExplorerNode` {#schema-explorernode}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `kind` | string | yes |  |
+| `category` | string | yes |  |
+| `label` | string | yes |  |
+| `key` | string, nullable | no |  |
+| `projectId` | string, nullable | no |  |
+| `parent` | string, nullable | no |  |
+| `isGroup` | boolean | no |  |
+| `collapsed` | boolean | no |  |
+| `memberCount` | integer (int32) | no |  |
+| `counts` | map of string to integer (int32), nullable | no |  |
+| `summary` | string, nullable | no |  |
+| `role` | string, nullable | no |  |
+| `roleCertainty` | string, nullable | no |  |
+| `certainty` | string, nullable | no |  |
+| `location` | [`EntityLocation`](#schema-entitylocation), nullable | no |  |
+| `resolved` | boolean | no |  |
+| `focus` | boolean | no |  |
+| `distance` | integer (int32) | no |  |
+| `expandable` | boolean | no |  |
+| `storage` | string, nullable | no |  |
+| `status` | string, nullable | no |  |
+| `uncommittedOnly` | boolean | no |  |
+| `localOnly` | boolean | no |  |
+| `properties` | map of string to string, nullable | no |  |
+
+### `ProjectFailure` {#schema-projectfailure}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `projectId` | string | yes |  |
+| `reason` | string | yes |  |
+
+### `SearchedProject` {#schema-searchedproject}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes |  |
+| `name` | string, nullable | no |  |
+| `storage` | string, nullable | no |  |
+| `status` | string | yes |  |
+| `error` | string, nullable | no |  |
+
+{/* END GENERATED API REFERENCE */}

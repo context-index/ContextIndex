@@ -30,6 +30,11 @@ public sealed record CreatedApiKeyResponse(Guid Id, string Name, string Prefix, 
 public sealed record ApiKeyResponse(Guid Id, string Name, string Prefix, string OwnerUserId, IReadOnlyList<string> ProjectIds, DateTimeOffset CreatedAt,
     DateTimeOffset? ExpiresAt, DateTimeOffset? LastUsedAt, DateTimeOffset? RevokedAt);
 public sealed record IndexRequest(bool FullRebuild = false);
+/// <summary>Answer of the liveness probe <c>GET /api/v1/health</c>.</summary>
+/// <param name="Status">Always <c>ok</c> while the server answers.</param>
+/// <param name="Product">Always <c>ContextIndex</c>.</param>
+/// <param name="Version">The version of the running server.</param>
+public sealed record HealthResponse(string Status, string Product, string Version);
 public sealed record EntitySearchResponse(IReadOnlyList<EntitySummary> Items, bool HasMore);
 public sealed record DiagnosticsResponse(int Total, IReadOnlyList<DiagnosticSummary> Items);
 /// <summary>Result of checking a folder path (or remote URL) against the server's source policy.</summary>
@@ -41,8 +46,8 @@ public static class ApiEndpoints
 {
     public static IEndpointRouteBuilder MapContextIndexApi(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/v1/health", () => Results.Ok(new { status = "ok", product = "ContextIndex", version = ContextIndex.Core.Versioning.ProductInfo.Current.Version }))
-            .AllowAnonymous().WithTags("System").WithSummary("Liveness probe.");
+        app.MapGet("/api/v1/health", () => Results.Ok(new HealthResponse("ok", "ContextIndex", ContextIndex.Core.Versioning.ProductInfo.Current.Version)))
+            .AllowAnonymous().WithTags("System").WithSummary("Liveness probe.").Produces<HealthResponse>();
 
         var read = app.MapGroup("/api/v1").RequireAuthorization(Policies.KnowledgeRead)
             .AddEndpointFilter<DomainExceptionFilter>().AddEndpointFilter<QueryArrayLimitFilter>().RequireRateLimiting("api").WithTags("Knowledge").WithProblemResponses();

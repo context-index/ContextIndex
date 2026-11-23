@@ -1,0 +1,54 @@
+---
+title: System
+description: The System endpoint of the ContextIndex HTTP API, the liveness probe /api/v1/health, with its response and a curl example.
+toc_max_heading_level: 2
+---
+
+The liveness probe. `GET /api/v1/health` is the only endpoint of the API without credentials and without a rate limit: use it for
+load balancers, container health checks and uptime monitors. It answers `ok` with the version as long as the server handles requests;
+it does not check the database. The health check that also checks the management database is `/health`, see
+[The health endpoint](../../administration/diagnostics#the-health-endpoint).
+
+How to read this page and the `curl` examples: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`GET /api/v1/health`](#get-health) | Liveness probe. | Public |
+
+## `GET /api/v1/health` {#get-health}
+
+Liveness probe.
+
+| | |
+|---|---|
+| Access | Public: no credentials needed. |
+| Authentication | None |
+| Rate limit | None |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`HealthResponse`](#schema-healthresponse) |
+
+**Example**
+
+```bash
+curl "http://127.0.0.1:5184/api/v1/health"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `HealthResponse` {#schema-healthresponse}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `status` | string | yes |  |
+| `product` | string | yes |  |
+| `version` | string | yes |  |
+
+{/* END GENERATED API REFERENCE */}
