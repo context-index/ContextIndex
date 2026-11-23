@@ -4760,4 +4760,7 @@
   <data name="UsageStatsOpen" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>ContextIndex'i geliştirmeye yardımcı olan anonim sayımlar: tam olarak neyin gönderildiğini görün, şimdi gönderin veya kapatın.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
+  <data name="TestFilePenalty" xml:space="preserve"><value>Test dosyası sıralama cezası</value></data>
+  <data name="TestFilePenaltyHint" xml:space="preserve"><value>Bir arama, bir kaynak dosyada tanımlanan bir sembolü adlandırdığında test dosyalarındaki sonuçlar (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) bu oranda daha düşük puan alır; böylece önce tanım gelir. Testlerle ilgili aramalar etkilenmez. 0 bunu kapatır.</value></data>
+  <data name="Svc_SettingsTestFilePenaltyRange" xml:space="preserve"><value>Test dosyası sıralama cezası yüzde 0 ile 50 arasında olmalıdır.</value></data>
 </root>

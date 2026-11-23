@@ -65,7 +65,11 @@ src/
    physical core concurrently on a shared session; vectors therefore do not depend on which texts share a call and are
    reproducible. Concurrent callers (a search query during indexing) do not wait for each other.
 7. **Retrieval** — keyword (FTS5/tsvector) and semantic (exact SIMD scan on SQLite, pgvector on PostgreSQL) results are fused with
-   reciprocal-rank fusion, grouped per document and paged. Graph queries traverse resolved relations with certainty filters.
+   reciprocal-rank fusion, grouped per document and paged. When a query names a symbol that a source file among the results
+   defines (file name or indexed entity), hits in test files (`tests/`, `*Tests.cs`, `*_test.go`, `test_*.py`, `*.spec.ts`, ...)
+   lose a mild, configurable share of their score (*Settings → Search defaults → Test file penalty*, default 10 %, 0 = off) so the
+   definition ranks above its tests; queries about tests are not affected. Graph queries traverse resolved relations with certainty
+   filters.
 
 ## Knowledge model
 

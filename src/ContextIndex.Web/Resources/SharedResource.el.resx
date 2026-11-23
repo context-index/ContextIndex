@@ -4760,4 +4760,7 @@
   <data name="UsageStatsOpen" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Ανώνυμες μετρήσεις που βοηθούν να βελτιωθεί το ContextIndex: δείτε ακριβώς τι αποστέλλεται, στείλτε τώρα ή απενεργοποιήστε.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
+  <data name="TestFilePenalty" xml:space="preserve"><value>Υποβάθμιση αρχείων δοκιμών</value></data>
+  <data name="TestFilePenaltyHint" xml:space="preserve"><value>Όταν μια αναζήτηση αναφέρει ένα σύμβολο που ορίζεται σε αρχείο πηγαίου κώδικα, τα αποτελέσματα σε αρχεία δοκιμών (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) βαθμολογούνται τόσο χαμηλότερα, ώστε ο ορισμός να εμφανίζεται πρώτος. Οι αναζητήσεις για δοκιμές δεν επηρεάζονται. Το 0 την απενεργοποιεί.</value></data>
+  <data name="Svc_SettingsTestFilePenaltyRange" xml:space="preserve"><value>Η υποβάθμιση αρχείων δοκιμών πρέπει να είναι μεταξύ 0 και 50 τοις εκατό.</value></data>
 </root>

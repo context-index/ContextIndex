@@ -4773,4 +4773,7 @@
   <data name="UsageStatsOpen" xml:space="preserve"><value>Usage statistics</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Anonymous counts that help improve ContextIndex: see exactly what is sent, send now or turn it off.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Usage statistics</value></data>
+  <data name="TestFilePenalty" xml:space="preserve"><value>Test file penalty</value></data>
+  <data name="TestFilePenaltyHint" xml:space="preserve"><value>When a search names a symbol that a source file defines, results in test files (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) score this much lower, so the definition comes first. Searches about tests are not affected. 0 turns it off.</value></data>
+  <data name="Svc_SettingsTestFilePenaltyRange" xml:space="preserve"><value>The test file penalty must be between 0 and 50 percent.</value></data>
 </root>
