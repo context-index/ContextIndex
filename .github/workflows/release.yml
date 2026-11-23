@@ -2,7 +2,7 @@ name: Release pipeline
 
 # Staged release pipeline (docs/RELEASING.md). Three stages, each a GitHub environment:
 #   test        automatic: plan (version, commit, branch, release notes), full CI on the commit, archives of every RID, plugin SDK
-#               package, SBOMs, multi-arch image (built, version and non-root checks, Trivy scan; not pushed). A promotion runs the
+#               package, CLI .NET tool packages, SBOMs, multi-arch image (built, version and non-root checks, Trivy scan; not pushed). A promotion runs the
 #               same builds again on the beta's commit with the stable version, and first verifies the published beta.
 #   prerelease  required reviewers: tag vX.Y.Z-PRE on the tested commit, GitHub prerelease with the tested artifacts, image tag
 #               X.Y.Z-PRE (never latest), provenance attestations, cosign signature.
@@ -313,9 +313,49 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  cli-tool:
+    name: "Test · CLI .NET tool packages (attached to the release, never pushed to a feed)"
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - name: Pack (pointer package ContextIndex.Cli plus one package per RID)
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          COMMIT: ${{ needs.plan.outputs.commit }}
+          TIMESTAMP: ${{ needs.plan.outputs.timestamp }}
+        run: >-
+          dotnet pack src/ContextIndex.Cli -c Release -o dist
+          -p:ContextIndexReleaseVersion="$VERSION" -p:SourceRevisionId="$COMMIT"
+          -p:ContextIndexBuildTimestamp="$TIMESTAMP" -p:ContextIndexRepository="$GITHUB_REPOSITORY" -p:ContinuousIntegrationBuild=true
+      - name: Package set, versions, tool settings and native libraries of each platform
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: python3 scripts/release/check-cli-tool-packages.py dist "$VERSION"
+      - name: Installs from these packages only and reports the release version
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          dotnet tool install --tool-path "$RUNNER_TEMP/tool" --source dist ContextIndex.Cli --version "$VERSION"
+          test "$("$RUNNER_TEMP/tool/contextindex" --version)" = "$VERSION"
+          "$RUNNER_TEMP/tool/contextindex" info --data "$RUNNER_TEMP/tool-data" > /dev/null
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archive-cli-tool
+          path: dist/*.nupkg
+          if-no-files-found: error
+          retention-days: 30
+
   sbom:
     name: "Test · SBOMs of the archives"
-    needs: [plan, archives, sdk-package]
+    needs: [plan, archives, sdk-package, cli-tool]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -412,7 +452,7 @@ jobs:
   # ------------------------------------------------------------- stage: prerelease -------------------------------------------------------------
   prerelease:
     name: "Prerelease · tag, image X.Y.Z-PRE, GitHub prerelease"
-    needs: [plan, ci, archives, sdk-package, sbom, image]
+    needs: [plan, ci, archives, sdk-package, cli-tool, sbom, image]
     if: needs.plan.outputs.action == 'prerelease' && needs.plan.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -534,7 +574,7 @@ jobs:
   # --------------------------------------------------------------- stage: release ---------------------------------------------------------------
   release:
     name: "Release · tag vX.Y.Z on the beta's commit, image X.Y.Z, stable release"
-    needs: [plan, verify-beta, ci, archives, sdk-package, sbom, image]
+    needs: [plan, verify-beta, ci, archives, sdk-package, cli-tool, sbom, image]
     if: needs.plan.outputs.action == 'promote' && needs.plan.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45

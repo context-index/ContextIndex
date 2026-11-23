@@ -71,8 +71,36 @@ claude mcp add --transport http contextindex https://contextindex.example.org/mc
 For OAuth instead of an API key, omit the header (`claude mcp add --transport http contextindex https://contextindex.example.org/mcp`,
 or `"type": "http", "url": ".../mcp"` without `headers` in VS Code); the client then runs the sign-in flow described above.
 
+**Codex CLI** (`~/.codex/config.toml`, or `.codex/config.toml` in a trusted project; the Codex IDE extension reads the same file)
+
+```toml
+# Local (stdio): the CLI of the release archive (cli/contextindex[.exe]) or the .NET tool (contextindex on the PATH)
+[mcp_servers.contextindex]
+command = "contextindex"
+args = ["mcp"]
+
+[mcp_servers.contextindex.env]
+ContextIndex__DataDirectory = "/home/me/.local/share/contextindex"
+
+# Remote (Streamable HTTP): the API key is read from the environment variable and sent as "Authorization: Bearer <key>"
+[mcp_servers.contextindex-team]
+url = "https://contextindex.example.org/mcp"
+bearer_token_env_var = "CONTEXTINDEX_API_KEY"
+```
+
+The same entries with the command line: `codex mcp add contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp`
+and `codex mcp add contextindex-team --url https://contextindex.example.org/mcp --bearer-token-env-var CONTEXTINDEX_API_KEY`.
+Set `CONTEXTINDEX_API_KEY` (a `cix_...` key) in the environment that starts Codex; the key itself never goes into `config.toml`.
+Windows paths can be written as TOML literal strings in single quotes (`command = 'C:\ContextIndex\cli\contextindex.exe'`), which is
+what the *Integrations & MCP* page and `codex mcp add` produce. Codex waits 10 seconds for a stdio server to start by default; on a slow
+machine add `startup_timeout_sec = 30` to the local entry.
+
 **Cursor / other clients:** command `contextindex`, args `["mcp"]`, or URL + header as above. Set
 `ContextIndex__DataDirectory` in the server's environment if the index lives in a non-default folder.
+
+**Copy-ready presets.** *Integrations & MCP* (`/developers`) generates these configurations for the running installation: the CLI next
+to the web host (or `contextindex` on the PATH), its data directory and its MCP endpoint, for Claude Code, Codex CLI, any JSON-configured
+client and a source checkout (local), and for Claude Code, Codex CLI, VS Code and Cursor (remote).
 
 ## Tools
 
