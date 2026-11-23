@@ -67,11 +67,15 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
                 var size = Math.Max(1000, (int)Math.Ceiling(shot["height"]!.GetValue<double>()) + 200);
                 await page.SetViewportSizeAsync(1200, Math.Min(size, 6000));
                 await page.GotoAsync($"{Composer.Origin}/templates/docs/shot.html?key={Uri.EscapeDataString(key)}");
-                await page.WaitForSelectorAsync("body[data-ready=true]", new() { Timeout = 30_000 });
+                await page.WaitForFunctionAsync("() => document.body.dataset.ready === 'true' || document.body.dataset.error", null,
+                    new() { Timeout = 30_000 });
+                if (await page.Locator("body").GetAttributeAsync("data-error") is { } error)
+                    throw new InvalidOperationException(error);
                 var png = await page.Locator("#stage").ScreenshotAsync(new LocatorScreenshotOptions
                 {
                     OmitBackground = true, Animations = ScreenshotAnimations.Disabled, Type = ScreenshotType.Png,
                 });
+                var markerCount = await page.EvaluateAsync<int>("() => window.validateDocumentationMarkers()");
                 // Full colour, encoded as WebP (quality 80) by the same Chromium: smooth backdrops and shadows stay smooth (a palette
                 // PNG bands or blotches them). Quality 80 is about 40 % smaller than 92 with no visible difference in UI text, lines or
                 // shadows at device scale factor 2; every screenshot is kept, details included.
@@ -104,7 +108,7 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
                     ["kind"] = shot["kind"]!.GetValue<string>(),
                     ["marks"] = shot["marks"]!.DeepClone(),
                 };
-                log($"  {relative}: {width:0} x {height:0}, {optimized.Length / 1024} KB");
+                log($"  {relative}: {width:0} x {height:0}, {optimized.Length / 1024} KB; all {markerCount} markers passed proximity, crop and overlap checks");
             }
             var byName = data[name] as JsonObject ?? new JsonObject();
             data[name] = byName;

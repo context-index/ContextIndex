@@ -113,10 +113,25 @@ difference). The backdrop is the theme's flat page colour with a faint regular g
 |---|---|---|
 | Page view | `PageAsync`: the window from the top of the page, down to the end of the page or of a given element (`until`) | The page in a browser window (title bar with the address, hairline, soft shadow), 1100 CSS pixels wide. `fade`: the window runs off the bottom and fades out where the page goes on. |
 | Detail view | `DetailAsync`: one element, cropped exactly | On the backdrop with 40 px on every side, at the app's own size. `pad`: the element is part of a larger surface and gets a panel of that surface's colour; `focus`: only the part around the marked regions, the cut edges fade out. |
-| Annotated | `Regions` and the numbered `marks` | Up to five marks: a ring 10 px off the region's text and controls (less only where a neighbour is closer) and a light veil over the rest. Six and more: badges only. Badges sit in the start margin (right in Arabic), vertically centred on the first line or control of their region; regions starting in the same column share one badge column, a region further in (a second button in a row) gets its badge right before it, or right after it when there is no room before. Badges never cover text, controls, rings or other badges. |
+| Annotated | `Regions` and the numbered `marks` | Up to five marks: a ring 10 px off the region's text and controls (less only where a neighbour is closer) and a light veil over the rest. Six and more: badges only. Badges overlap their own element's top-start corner (top-right in Arabic), trying its other corners and edges to avoid other badges. Earlier choices are revisited if they block a later badge. The whole badge and outline stay inside the capture. |
 
 The numbered marks are also written to `src/data/screenshots.json`; the site's `<Screenshot>` component fails the build when a page
 declares other numbers.
+
+After composing each image and before writing its WebP, the generator checks the rendered badges: every centre must be within
+24 CSS pixels (1x) of its element's box, every badge and outline must be inside the capture, and badges including their outlines
+must not overlap. Invalid or impossible placements fail the run with the image name and marker number; there is no image-margin
+fallback. The geometry regression tests run with `node --test tools/showcase/tests/markers.test.mjs` (Node.js 24).
+
+To review a small sample without changing the site, copy only the desired PNG captures and their `manifest.json` entries into a
+separate `<sample-work>/docs-captures` folder, then run:
+
+```bash
+dotnet run --project tools/showcase -c Release -- --scenario docs --compose-only --work <sample-work> --site <sample-site>
+```
+
+Both images and metadata are written under `<sample-site>`; the existing captures, crops, dimensions, scale and WebP quality stay
+the same.
 
 Local paths: the data directories of the hosts and the clones of the example projects lie in the work folder, usually under the user
 profile. Every capture, in every step, first replaces them in the page's text, field values and tooltips (both slash forms) with

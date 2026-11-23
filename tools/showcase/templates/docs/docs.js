@@ -1,3 +1,5 @@
+import { placeMarkers, validateMarkers } from "./markers.js";
+
 // Composition of one documentation screenshot (shot.html?key=<name>.<lang>.<theme>). The capture and its description come from
 // /captures/manifest.json (Docs/DocsShots.cs): kind (page or detail), CSS size, region boxes, numbered marks and the boxes of every
 // text run and control ("obstacles"). The composer screenshots #stage at 2x once body[data-ready] is set.
@@ -18,7 +20,6 @@ const BAR = 40;                // browser title bar
 // Up to this many marks get a highlight ring each (and the light veil over the rest); more marks get numbered badges only: a ring
 // around every field of a form or every line of a card would turn the screenshot into a stack of boxes.
 const MAX_RINGS = 5;
-const R = 11; // badge radius
 
 const stage = document.getElementById("stage");
 const src = `/captures/${shot.file}`;
@@ -81,7 +82,12 @@ width = Math.round(width);
 height = Math.round(height);
 Object.assign(stage.style, { width: `${width}px`, height: `${height}px` });
 
-annotate();
+try {
+    annotate();
+} catch (error) {
+    document.body.dataset.error = error.message;
+    throw error;
+}
 
 await Promise.all([...document.images].map(i => i.complete ? i.decode().catch(() => {}) : new Promise(r => { i.onload = i.onerror = r; })));
 await document.fonts.ready;
@@ -93,15 +99,25 @@ requestAnimationFrame(() => requestAnimationFrame(() => { document.body.dataset.
 
 function annotate() {
     const marks = shot.marks || [];
-    if (marks.length === 0) return;
+    const bounds = {
+        l: Math.max(0, content.x), t: Math.max(0, content.y),
+        r: Math.min(width, content.x + content.w), b: Math.min(height, content.y + content.h),
+    };
+    if (marks.length === 0) {
+        window.validateDocumentationMarkers = () => validateMarkers(key, [], [...stage.querySelectorAll(".badge")], bounds);
+        return;
+    }
     const toStage = b => ({ l: content.x + b[0] * content.s, t: content.y + b[1] * content.s, r: content.x + (b[0] + b[2]) * content.s, b: content.y + (b[1] + b[3]) * content.s });
-    const regions = marks.map(m => toStage(shot.boxes[m]));
+    const regions = marks.map((m, i) => {
+        const box = shot.boxes?.[m];
+        if (!Array.isArray(box) || box.length !== 4) throw new Error(`${key}: marker ${i + 1}: missing element box (${m})`);
+        return toStage(box);
+    });
     const obstacles = shot.obstacles.map(toStage).concat(extra.map(b => ({ l: b[0], t: b[1], r: b[0] + b[2], b: b[1] + b[3] })));
-    const bounds = { l: 0, t: 0, r: width, b: height };
     const view = surfaceBox ?? { l: content.x, t: content.y, r: content.x + content.w, b: content.y + content.h };
 
-    // What a region visibly holds: its text and controls (its own padding and row lines are not content). Rings and badges keep their
-    // distance from this, not from the element's box.
+    // What a region visibly holds: its text and controls (its own padding and row lines are not content). Rings keep their distance
+    // from this, not from the element's box.
     const framed = new Set(shot.framed || []);
     const contents = regions.map((r, i) => {
         // A tile, a callout, a field or a button: its own frame is what the reader sees.
@@ -162,87 +178,22 @@ function annotate() {
         }
     }
 
-    // Badges: in the start margin (left, or right in Arabic), vertically centred on the first line or control of what they mark.
-    // Targets that start in the same column share one badge column; a target further in (a second button in a row, a second
-    // column of a grid) gets its badge immediately before it. Where that would touch something, the badge goes right after the
-    // target on the same line; above it only as the last resort. Badges never cover text, controls, rings or other badges.
-    const GAP = 8;
-    const targets = contents.map((c, i) => ringed ? rings[i] : c);
-    const toStart = shot.rtl ? 1 : -1;
-    const startOf = g => shot.rtl ? g.r : g.l;
-    const endOf = g => shot.rtl ? g.l : g.r;
-    const lineOf = i => {
-        const r = regions[i];
-        // A button, a field or a chip: its own middle.
-        if (framed.has(marks[i]) && r.b - r.t <= 56) return (r.t + r.b) / 2;
-        const inside = obstacles.filter(o => intersects(o, r, 0.5) && o.b - o.t < 56);
-        if (inside.length === 0) return (r.t + Math.min(r.b, r.t + 40)) / 2;
-        const top = Math.min(...inside.map(o => o.t));
-        const line = inside.filter(o => o.t < top + 8);
-        return (Math.min(...line.map(o => o.t)) + Math.max(...line.map(o => o.b))) / 2;
-    };
-    const edges = targets.map(startOf);
-    const column = shot.rtl ? Math.max(...edges) : Math.min(...edges);
-    const inColumn = e => Math.abs(e - column) <= 12;
-    const placed = [];
-    const clear = (x, y, i) => {
-        if (x - R < 4 || x + R > width - 4 || y - R < 4 || y + R > height - 4) return false;
-        if (obstacles.some(o => distance(x, y, o) < R + 2)) return false;
-        if (placed.some(p => Math.hypot(x - p[0], y - p[1]) < 2 * R + 6)) return false;
-        if (rings.some((h, j) => j !== i && borderDistance(x, y, h) < R + 3)) return false;
-        if (rings[i] && x > rings[i].l + 1 && x < rings[i].r - 1 && y > rings[i].t + 1 && y < rings[i].b - 1) return false;
-        if (contents.some((h, j) => j !== i && distance(x, y, h) < R + 3)) return false;
-        return true;
-    };
-    targets.forEach((g, i) => {
-        const y = lineOf(i);
-        const before = startOf(g) + toStart * (GAP + R);
-        // Two targets whose first lines are closer than two badges: the later badge moves down, still level with its own target.
-        const lower = x => {
-            const above = placed.filter(p => Math.abs(p[0] - x) < 2 * R + 6 && p[1] <= y);
-            const free = Math.max(y, ...above.map(p => p[1] + 2 * R + 6));
-            return free > y && free <= contents[i].b ? [[x, free]] : [];
-        };
-        // A line full of text (percent, phase and time left of a load): the badge goes into the margin outside the card, level with
-        // the line, moved just enough up or down to clear a badge that is already there.
-        const outerX = (shot.rtl ? view.r : view.l) + toStart * (GAP + R);
-        const outer = () => {
-            const near = placed.filter(p => Math.abs(p[0] - outerX) < 2 * R + 6);
-            const spots = [[outerX, y]];
-            const below = near.filter(p => p[1] >= y).map(p => p[1] - 2 * R - 6);
-            const above = near.filter(p => p[1] < y).map(p => p[1] + 2 * R + 6);
-            if (below.length) spots.push([outerX, Math.min(...below)]);
-            if (above.length) spots.push([outerX, Math.max(...above)]);
-            return spots.filter(([, cy]) => cy >= contents[i].t - R && cy <= contents[i].b + R);
-        };
-        const columnX = column + toStart * (GAP + R);
-        const candidates = [
-            ...(inColumn(edges[i]) ? [[columnX, y], ...lower(columnX)] : []),
-            [before, y],
-            ...lower(before),
-            [endOf(g) - toStart * (GAP + R), y],
-            ...outer(),
-            // Tiles side by side leave no room beside them: the badge sits on the middle of the tile's top edge (as in the README
-            // highlight image), where the tile's padding keeps it off the text.
-            ...(framed.has(marks[i]) ? [[(g.l + g.r) / 2, g.t - 2]] : []),
-            [startOf(g) - toStart * R, g.t - GAP - R],
-        ];
-        let spot = candidates.find(([x, cy]) => clear(x, cy, i));
-        if (!spot) {
-            // Nowhere is perfectly clear: the place that covers the least.
-            let best = Infinity;
-            for (const [x, cy] of candidates) {
-                let cost = 0;
-                for (const o of obstacles) cost += Math.max(0, R + 3 - distance(x, cy, o));
-                for (const p of placed) cost += 10 * Math.max(0, 2 * R + 6 - Math.hypot(x - p[0], cy - p[1]));
-                if (cost < best) { best = cost; spot = [x, cy]; }
-            }
-        }
-        placed.push(spot);
+    const placed = placeMarkers(key, regions, bounds, shot.rtl);
+    placed.forEach((point, i) => {
         const badge = el("span", "badge", stage);
         badge.textContent = String(i + 1);
-        Object.assign(badge.style, { left: `${spot[0]}px`, top: `${spot[1]}px` });
+        Object.assign(badge.style, { left: `${point.x}px`, top: `${point.y}px` });
     });
+    // Read the rendered geometry, including CSS sizing, rather than trusting the planned positions.
+    window.validateDocumentationMarkers = () => {
+        const origin = stage.getBoundingClientRect();
+        const markers = [...stage.querySelectorAll(".badge")].map(badge => {
+            const box = badge.getBoundingClientRect();
+            return { x: (box.left + box.right) / 2 - origin.left, y: (box.top + box.bottom) / 2 - origin.top,
+                radius: Math.max(box.width, box.height) / 2 };
+        });
+        return validateMarkers(key, regions, markers, bounds);
+    };
 }
 
 function clip(a, b) { return { l: Math.max(a.l, b.l), t: Math.max(a.t, b.t), r: Math.min(a.r, b.r), b: Math.min(a.b, b.b) }; }
@@ -255,18 +206,6 @@ function roundedRect(x, y, w, h, r) {
 }
 
 function intersects(a, b, inset) { return a.l < b.r - inset && a.r > b.l + inset && a.t < b.b - inset && a.b > b.t + inset; }
-
-/** Distance from a point to a box (0 inside). */
-function distance(x, y, o) {
-    const dx = Math.max(o.l - x, 0, x - o.r), dy = Math.max(o.t - y, 0, y - o.b);
-    return Math.hypot(dx, dy);
-}
-
-/** Distance from a point to the outline of a box. */
-function borderDistance(x, y, o) {
-    const inside = x > o.l && x < o.r && y > o.t && y < o.b;
-    return inside ? Math.min(x - o.l, o.r - x, y - o.t, o.b - y) : distance(x, y, o);
-}
 
 function el(tag, className, parent) {
     const node = document.createElement(tag);
