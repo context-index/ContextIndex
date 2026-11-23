@@ -110,7 +110,7 @@
                             </div>
                             @if (!string.IsNullOrEmpty(context.QualifiedName) && context.QualifiedName != context.Name)
                             {
-                                <div class="ci-cell-sub ci-mono ci-break">@context.QualifiedName</div>
+                                <div class="ci-cell-sub ci-font-mono ci-ellipsis-start" style="--ci-ellipsis-max: 48ch" title="@context.QualifiedName" translate="no"><span><bdi dir="ltr">@context.QualifiedName</bdi></span></div>
                             }
                         </td>
                         <td>@context.Kind</td>
