@@ -346,6 +346,7 @@ public sealed class IndexingCoordinator(
                         // A buffer overflow only loses events (the scan catches up); any other error stops the watcher: report it and set
                         // the watchers up again at the next scheduler cycle.
                         if (error is InternalBufferOverflowException) return;
+                        ContextIndex.Core.Diagnostics.ProductMetrics.WatchFailure(projectId);
                         watchProblems[projectId] = new WatchProblem(projectId, folderName,
                             ServiceMessages.Format(ServiceMessages.WatchStopped, folderName, error?.Message ?? "unknown error"), DateTimeOffset.UtcNow);
                         watchersDirty = true;
@@ -356,6 +357,7 @@ public sealed class IndexingCoordinator(
                 catch (Exception ex) when (ex is ArgumentException or IOException or PlatformNotSupportedException or UnauthorizedAccessException)
                 {
                     logger.LogWarning(ex, "Cannot watch folder {Folder} of {Project}", folder.Path, project.Id);
+                    ContextIndex.Core.Diagnostics.ProductMetrics.WatchFailure(project.Id);
                     problems[project.Id] = new WatchProblem(project.Id, folder.Name, WatchSetupMessage(folder.Name, ex), DateTimeOffset.UtcNow);
                 }
             }
@@ -383,6 +385,7 @@ public sealed class IndexingCoordinator(
     private void FireDebounced(string projectId)
     {
         if (debounce.TryRemove(projectId, out var timer)) timer.Dispose();
+        ContextIndex.Core.Diagnostics.ProductMetrics.WatchEvent(projectId);
         _ = Task.Run(async () =>
         {
             try { await EnqueueAsync(projectId, IndexTrigger.Watch, false, "watcher"); }

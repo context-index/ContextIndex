@@ -235,6 +235,14 @@ public sealed class PluginRuntime : IPluginAnalyzerSource
 
     private PluginActivationResult ActivateCore(PluginPackage package, IReadOnlySet<string> approvedDependencyHashes, bool startup, IReadOnlyCollection<string>? replacing = null)
     {
+        var result = ActivateLocked(package, approvedDependencyHashes, startup, replacing);
+        if (result.Outcome is PluginActivationOutcome.Activated or PluginActivationOutcome.Failed)
+            ContextIndex.Core.Diagnostics.ProductMetrics.PluginLoad(result.Outcome == PluginActivationOutcome.Activated, reload: replacing is { Count: > 0 });
+        return result;
+    }
+
+    private PluginActivationResult ActivateLocked(PluginPackage package, IReadOnlySet<string> approvedDependencyHashes, bool startup, IReadOnlyCollection<string>? replacing)
+    {
         replacing ??= [];
         lock (sync)
         {
