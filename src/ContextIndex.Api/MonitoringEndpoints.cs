@@ -221,7 +221,7 @@ public static class MonitoringEndpoints
                 var (content, contentType, fileName) = await package.BuildAsync(scope, format, text, http.RequestAborted);
                 await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "diagnostics.exported", Target = fileName }, http.RequestAborted);
                 // The HTML report is self-contained; the sandbox keeps it inert if it is opened in place.
-                if (contentType.StartsWith("text/html", StringComparison.Ordinal)) http.Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox";
+                if (contentType.StartsWith("text/html", StringComparison.Ordinal)) http.Response.Headers.ContentSecurityPolicy = DiagnosticsHtmlReport.ContentSecurityPolicy + "; sandbox";
                 return Results.File(content, contentType, fileName);
             })
             .WithSummary("Download a sanitized diagnostics package: format=zip (default: diagnostics.json and CSV files), html (a self-contained report) or pdf (the same report). Identical redaction in every format.")

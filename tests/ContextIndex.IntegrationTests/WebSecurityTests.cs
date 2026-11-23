@@ -24,6 +24,7 @@ public sealed class WebSecurityTests : IClassFixture<WebSecurityTests.Factory>
             builder.UseSetting("ContextIndex:DataDirectory", DataDirectory);
             builder.UseSetting("urls", "http://127.0.0.1:0");
             builder.UseEnvironment("Development");
+            builder.WithoutEventLog();
         }
 
         public async Task<(string AdminId, string ReaderId)> EnsureUsersAsync()

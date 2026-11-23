@@ -91,7 +91,7 @@
         }
 
         <div class="ci-grid ci-kpis" style="--ci-min:170px;--ci-gap:12px" data-testid="run-metrics">
-            <StatTile Label="@L["Duration"]" Value="@Ui.Duration(run.DurationSeconds)" Icon="@Icons.Clock" Hint="@L["QueueWait", Ui.Duration(timings?.QueueWaitMs / 1000)]" />
+            <StatTile Label="@L["Duration"]" Value="@Durations.Format(L, run.DurationSeconds)" Icon="@Icons.Clock" Hint="@L["QueueWait", Durations.Format(L, timings?.QueueWaitMs / 1000)]" />
             <StatTile Label="@L["FilesDiscovered"]" Value="@MonitoringUi.Number(run.FilesDiscovered)" Icon="@Icons.File"
                       Hint="@L["RunChangesTooltip", run.FilesAdded, run.FilesChanged, run.FilesDeleted, run.FilesRenamed, run.FilesUnchanged, run.FilesSkipped]" />
             <StatTile Label="@L["FilesFailed"]" Value="@MonitoringUi.Number(run.FilesFailed)" Icon="@Icons.ErrorCircle" Hint="@L["FailedFilesDistinct", detail.FailedFiles]" />

@@ -1,0 +1,104 @@
+---
+title: "API docs"
+description: "The interactive reference of the HTTP API at /api/docs: who can open it, how requests from the page authenticate, its language, and the OpenAPI document behind it."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**API docs** is the interactive reference of the ContextIndex HTTP API: every endpoint with its parameters, request and response
+examples and error responses, and a client that sends real requests to this server from the page. It is built from the server's own
+OpenAPI document, so it always describes exactly the version you run.
+
+Open it in the sidebar under **Developers → API docs** (address `/api/docs`); it opens in a new tab. The
+[Integrations & MCP](./integrations) page links to it as well (<span class="ci-ui">API docs</span> in the *HTTP API* panel). Every
+signed-in user can open it.
+
+<Screenshot
+  name="api-docs/page"
+  alt="The API reference: the endpoint navigation on the side and the introduction of the ContextIndex API"
+/>
+
+The page is the API reference viewer [Scalar](https://scalar.com/), served by ContextIndex itself. The navigation on the side lists the
+endpoints grouped by area (search, documents, the knowledge graph, projects, administration and more) with a search field; the main
+column starts with the introduction of the **ContextIndex API** and then describes each endpoint.
+
+## What the introduction explains {#the-introduction}
+
+The introduction at the top of the reference is part of the OpenAPI document. It covers:
+
+- **What the API is for**: read-only knowledge retrieval (search, documents, hierarchy, entities, graph traces, impact analysis, tables,
+  graph explorer) for tools and AI assistants, and, with a browser session, project management and administration. JSON in camelCase,
+  enums as strings, nulls omitted.
+- **Authentication**, as a table of the three methods below.
+- **401 or 403?** 401: no valid credentials (not signed in, session expired, key unknown, revoked or expired). 403: valid but not
+  sufficient (the endpoint needs a browser session, another role, permission on the project, or the `X-Requested-With: ContextIndex`
+  header). 404 also for projects you cannot read: their existence is not revealed.
+- **Errors**: every error is an RFC 7807 problem (`application/problem+json`) with `title`, `status`, `detail` and a `traceId` to quote to
+  an administrator; 400 names each invalid field in `errors`; 409 reports conflicting state; 429 the rate limit with `Retry-After`.
+  Details: [Errors](../http-api/errors).
+
+## Sending requests from the page {#sending-requests}
+
+Each endpoint can be tried out with the page's request client. Which credentials the request carries:
+
+| Method | What to do on the page | What it can do |
+|---|---|---|
+| Browser session | Nothing. You are signed in; the browser sends your session cookie (`ContextIndex.Auth`, HttpOnly) with every request of the page. Leave the token field empty. | Everything your roles and project permissions allow. The only way to call management and administration endpoints. |
+| API key | Choose **Bearer** in the authentication panel (it is preselected) and paste the key (`cix_…`). `X-Api-Key` works as well. | Read-only: the knowledge and graph explorer endpoints of the projects the key may read. |
+| OAuth access token | The same `Authorization: Bearer` header with a token issued to an MCP client. | Read-only, like an API key. |
+
+- State-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) that use the browser session must also send the header
+  `X-Requested-With: ContextIndex`. The page prefills it on these operations; it protects against cross-site requests.
+- **Nothing is stored**: a key you paste is not saved by the page and is gone when you close it.
+- The requests go to this server only. The page loads nothing from outside the server: no telemetry, no web fonts, and Scalar's AI
+  agent and MCP integration are switched off.
+
+:::warning[Try-it requests are real]
+
+A request sent from the page runs against your installation with your permissions. With an administrator session, an administration
+endpoint really changes settings, users or projects, and the change is written to the audit log.
+
+:::
+
+## Language {#language}
+
+The reference follows the interface language you chose in ContextIndex (the language menu, stored in the language cookie):
+
+- **The page's own texts** (buttons, labels of the request client): Scalar ships English, German, French, Spanish, Portuguese and
+  Arabic; for Italian, Turkish and Greek ContextIndex supplies the translations. Texts of a newer Scalar version that are not translated
+  yet appear in English.
+- **The content** (introduction, area names, summaries and descriptions of endpoints, parameters and schemas, example names, error
+  descriptions): the page loads the OpenAPI document as `/openapi/v1.json?lang=<code>`, translated into your language.
+- **Arabic** is shown right to left.
+- **Never translated**: paths, operation ids, parameter names, schema names, enum values and JSON examples, so that what you read is
+  what you send.
+
+The document **without** `lang` (or with `lang=en`) is always English, which keeps it stable for code generators.
+
+## The OpenAPI document {#the-openapi-document}
+
+`/openapi/v1.json` is the OpenAPI document of the API (title *ContextIndex API*, version `v1`). Use it to generate clients or to import
+the API into tools such as Postman. <span class="ci-ui">OpenAPI (JSON)</span> on [Integrations & MCP](./integrations) opens it.
+
+| Address | Who can open it |
+|---|---|
+| `/api/docs` | Signed-in users (browser session). |
+| `/openapi/v1.json` | Signed-in users and API keys (OAuth tokens as well). |
+| `GET /api/v1/health` | Everyone: the only public endpoint. |
+
+## Problems and solutions {#problems-and-solutions}
+
+| Problem | Cause | Solution |
+|---|---|---|
+| `/api/docs` opens the sign-in page. | You are not signed in, or the session expired. | Sign in; the page opens afterwards. |
+| A request from the page returns 401. | A wrong, revoked or expired key in the token field. | Correct the key, or empty the field to use your session. |
+| A request with an API key returns 403. | The endpoint needs a browser session: keys are read-only. | Empty the token field and send it with your session. |
+| A `POST` with the session returns 403. | `X-Requested-With: ContextIndex` was removed from the request. | Send the header (it is prefilled). |
+| The reference is English although the interface is not. | The language cookie is not set in this browser (for example a new tab in a private window). | Choose the language in ContextIndex once, then open the reference again. |
+
+## Related pages {#related-pages}
+
+- [Integrations & MCP](./integrations): the base URL and copy-ready examples.
+- [API Access](./api-access): API keys.
+- [HTTP API](../http-api), [Authentication](../http-api/authentication), [Errors](../http-api/errors),
+  [Versioning and limits](../http-api/versioning).

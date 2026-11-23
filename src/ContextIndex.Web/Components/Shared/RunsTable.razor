@@ -37,7 +37,7 @@
         }
         <td>@TriggerLabel(context.Trigger)</td>
         <td class="ci-nowrap">@Ui.Date(context.QueuedAt)</td>
-        <td class="ci-nowrap ci-mono">@Ui.Duration(context.DurationSeconds)</td>
+        <td class="ci-nowrap ci-mono">@Durations.Format(L, context.DurationSeconds)</td>
         <td class="ci-num">@context.FilesDiscovered.ToString("N0")</td>
         <td class="ci-num"><span title="@ChangeTooltip(context)">@((context.FilesAdded + context.FilesChanged + context.FilesDeleted + context.FilesRenamed).ToString("N0"))</span></td>
         <td class="ci-num">

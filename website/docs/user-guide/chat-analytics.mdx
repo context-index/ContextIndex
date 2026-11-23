@@ -1,0 +1,127 @@
+---
+title: AI chat analytics
+description: How the AI chat is used by everybody - conversations, questions, tokens, speed, answer time, errors, ratings and tool calls per day, model and user, without any question or answer text.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**AI chat analytics** shows how much the [AI chat](./ai-chat) is used, how fast the local models answer and how the answers are
+rated, for all users together, per model and per user. Every answer is counted once, with its tokens, times, outcome and rating.
+**No question or answer text** is stored for it.
+
+Open it in the sidebar under **Monitoring → AI chat analytics** (address `/monitoring/chat`). Only administrators see it. Every
+user sees the same figures for their own chats on [My usage](./my-usage).
+
+## The page {#the-page}
+
+<Screenshot
+  name="chat-analytics/page"
+  alt="AI chat analytics: the filters, the period with the usage retention, the key figures and the tokens over time"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'period'},
+    {n: 3, region: 'totals'},
+    {n: 4, region: 'chart'},
+  ]}
+/>
+
+1. The filters:
+
+   | Filter | Values | Effect |
+   |---|---|---|
+   | <span class="ci-ui">Time range</span> | Presets and <span class="ci-ui">Custom</span> | Default <span class="ci-ui">30 days</span>. See [The time range](./api-analytics#the-time-range). It reaches back as far as the usage data is kept. |
+   | <span class="ci-ui">User</span> | <span class="ci-ui">All users</span> or one user | Only the answers of this user. |
+   | <span class="ci-ui">Model</span> | <span class="ci-ui">All models</span> or a model that answered in the range | Only the answers of this model, for example `local:granite-3.3-2b-instruct-q4km`. |
+
+   Every change applies at once.
+2. <span class="ci-ui">From … to …. Usage data is kept for … days (usage retention).</span> The usage retention is
+   <span class="ci-ui">Usage retention (days)</span> in the [settings](../administration/settings) (default 90); older answers are
+   removed from the analytics.
+3. The [key figures](#the-figures).
+4. <span class="ci-ui">Tokens over time</span>: prompt and answer tokens, stacked, one point per hour for ranges up to two days,
+   otherwise per day.
+
+The header has <span class="ci-ui">Export CSV</span> and <span class="ci-ui">Refresh</span>. The page does not refresh by itself.
+
+## The figures {#the-figures}
+
+These figures, charts and tables are also those of [My usage](./my-usage), there limited to your own chats and without the users.
+
+<Screenshot
+  name="chat-analytics/totals"
+  alt="The key figures: conversations, questions, tokens, speed, answer time, errors, ratings, tool calls and active users"
+  marks={[
+    {n: 1, region: 'conversations'},
+    {n: 2, region: 'questions'},
+    {n: 3, region: 'tokens'},
+    {n: 4, region: 'speed'},
+    {n: 5, region: 'answer-time'},
+    {n: 6, region: 'errors'},
+    {n: 7, region: 'feedback'},
+    {n: 8, region: 'tools'},
+    {n: 9, region: 'users'},
+  ]}
+/>
+
+| # | Figure | Shows |
+|---|---|---|
+| 1 | <span class="ci-ui">Conversations</span> | Conversations with at least one answer in the range. |
+| 2 | <span class="ci-ui">Questions</span> | Answers in the range (one per question, also when it failed or was stopped). |
+| 3 | <span class="ci-ui">Tokens</span> | Prompt and answer tokens together; below: <span class="ci-ui">… prompt · … answer</span>. The prompt contains the question, the conversation so far and the passages the chat found in the projects, so it is usually much larger than the answer. |
+| 4 | <span class="ci-ui">Speed</span> | Answer <span class="ci-ui">tokens/s</span> while writing: the answer tokens after the first one, divided by the time from the first token to the end. Waiting in the queue and reading the prompt do not count. |
+| 5 | <span class="ci-ui">Answer time</span> | The average time from the question to the end of the answer; below: <span class="ci-ui">p95 … · first token …</span> (the 95th percentile, and the average time until the first word appeared). |
+| 6 | <span class="ci-ui">Errors</span> | Answers that ended with an error; below: <span class="ci-ui">… stopped</span> (answers the user stopped). |
+| 7 | <span class="ci-ui">Helpful / not helpful</span> | The users' ratings of the answers (<span class="ci-ui">Ratings of the answers</span>). |
+| 8 | <span class="ci-ui">Tool calls</span> | The tool calls of the model during its answers (project search, documents, relationships and so on); below: <span class="ci-ui">… web searches</span>. |
+| 9 | <span class="ci-ui">Active users</span> | Users with at least one answer in the range (only on this page). |
+
+### Charts and tables {#charts-and-tables}
+
+<Screenshot name="chat-analytics/by-model" alt="By model: tokens and questions per model, and the questions and errors over time" />
+
+- <span class="ci-ui">By model</span> (bar chart): tokens and questions of the eight models with the most tokens.
+- <span class="ci-ui">Questions and errors over time</span>: per hour or day, like the token chart.
+
+<Screenshot name="chat-analytics/by-user" alt="The table By user with conversations, questions, prompt and answer tokens, speed, answer time, errors, ratings and tool calls" />
+
+The tables <span class="ci-ui">By user</span> and <span class="ci-ui">By model</span> have one row per user or model (the most
+tokens first, sortable by every column, 10 rows per page): <span class="ci-ui">Conversations</span>,
+<span class="ci-ui">Questions</span>, <span class="ci-ui">Prompt tokens</span>, <span class="ci-ui">Answer tokens</span>,
+<span class="ci-ui">Speed</span>, <span class="ci-ui">Answer time</span>, <span class="ci-ui">Errors</span>,
+<span class="ci-ui">Helpful / not helpful</span> and <span class="ci-ui">Tool calls</span>.
+
+Without answers in the range, the charts and tables are replaced by <span class="ci-ui">No chat usage in this period</span> —
+<span class="ci-ui">Every answer of the AI chat is counted here (tokens, time, ratings), without its text.</span>
+
+## Export {#export}
+
+<span class="ci-ui">Export CSV</span> downloads the current range, user and model from `GET /api/v1/admin/chat/analytics.csv`:
+one row per day, user and model with the columns `day`, `user`, `model`, `conversations`, `questions`, `prompt_tokens`,
+`completion_tokens`, `tokens_per_second`, `avg_latency_ms`, `errors`, `stopped`, `feedback_up`, `feedback_down`, `tool_calls` and
+`web_searches`. It contains no text of the chats.
+
+## Messages {#messages}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">The analytics could not be loaded.</span> | The database could not be read, or the range is invalid. | <span class="ci-ui">Try again</span>; check the server log. |
+| <span class="ci-ui">No chat usage in this period</span> | Nobody used the chat in the range, or the filters exclude everything. | Choose a longer range, <span class="ci-ui">All users</span> and <span class="ci-ui">All models</span>. The chat is off until an administrator enables it on [Local AI models](./local-ai-models#enable-the-ai-chat). |
+
+## Use cases {#use-cases}
+
+- **Is the chat used?** <span class="ci-ui">Active users</span> and <span class="ci-ui">Questions</span> over
+  <span class="ci-ui">90 days</span>.
+- **A slow model.** Compare the <span class="ci-ui">Speed</span> of the models in *By model*. A low speed usually means a model on
+  the CPU or with only part of its layers on the GPU: see [Local AI models](./local-ai-models) and [Model
+  performance](./model-performance). A long <span class="ci-ui">first token</span> time with a normal speed means long prompts or
+  questions waiting for a free slot.
+- **Are the answers helpful?** Many <span class="ci-ui">not helpful</span> ratings for one model: try another default model.
+- **Errors.** A rising line in *Questions and errors over time*: open the [model events](./local-ai-models#model-events) of the
+  same time.
+
+## Related pages {#related-pages}
+
+- [AI chat](./ai-chat).
+- [My usage](./my-usage): your own figures.
+- [Local AI models](./local-ai-models) and [Model performance](./model-performance).
+- [Settings](../administration/settings): the usage retention.

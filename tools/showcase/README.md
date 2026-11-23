@@ -68,13 +68,15 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 | `--work <dir>` | Work folder: data directories, clones of the example projects. Default `artifacts/docs-screenshots` (ignored by Git). |
 | `--cache <dir>` | Model cache (embedding model and the chat models, kept between runs). Default `<work>/cache`. |
 | `--site <dir>` | The documentation site. Default `website`: images to `static/img/docs/<name>.<lang>.<theme>.webp`, sizes and numbered marks to `src/data/screenshots.json`. |
-| `--docs-steps setup,models` | Only some parts: `setup` (first-run setup), `models` (the working installation and Local AI models), `workspace` (the Workspace pages of the user guide; needs the data of `models`, use `--reuse-data`) or `troubleshooting` (sign-in page, GPU panel with acceleration off and, with `--postgres-admin`, the connection checks of Database connections; `Docs/ShotsTroubleshooting.cs`). Other screenshots are kept. |
+| `--docs-steps setup,models` | Only some parts: `setup` (first-run setup), `models` (the working installation and Local AI models), `admin`, `workspace` (both below) or `troubleshooting` (sign-in page, GPU panel with acceleration off and, with `--postgres-admin`, the connection checks of Database connections; `Docs/ShotsTroubleshooting.cs`). Without the option every step runs, in this order. Other screenshots are kept. |
+| `--docs-steps admin` | The rest of the user guide and the administration pages (`Docs/DocsPartC*.cs`), on a fresh copy (`<work>/data-admin`) of the working installation of `models`, which must have run once in the same work folder. With `--postgres-admin`, temporary roles `docsc_*` give the Database connections page a saved connection; they are dropped afterwards. `CONTEXTINDEX_DOCS_VARIANTS=ar.light,ar.dark,central` limits a run to some variants (the captures of the others are kept). Combine with `--only <prefixes>` to re-render only these images. |
+| `--docs-steps workspace` | The Workspace pages of the user guide (`Docs/DocsWorkspace.cs`), on the working installation of `models` itself (`<work>/data`, which it changes: run it after `admin`). `--only chat/,projects/` captures and composes only those groups. |
 | `--compose-only` | Do not start the app: render the images again from the captures of the last run (`<work>/docs-captures`), for template work. `--only setup/,ai-models/card` limits it to names starting with these. |
 | `--postgres-admin <connection string>` | A PostgreSQL superuser connection (pgvector installed). Without it, the PostgreSQL failure screenshots are skipped. |
 | `--chat-models id,id` | Catalog ids of the chat models. Default `granite-3.3-2b-instruct-q4km` (1.5 GB, the default model) and `qwen2.5-0.5b-instruct-q4km` (0.5 GB, pinned to an integrated GPU when there is one). |
 | `--hash-embeddings` | Offline fallback for the embedding model (not semantic). |
 
-What it does, in three isolated hosts with fresh SQLite data directories (`Docs/DocsScenario.cs`):
+What it does, in isolated hosts with their own SQLite data directories (`Docs/DocsScenario.cs`):
 
 1. **First-run setup, local mode.** The setup page, the PostgreSQL form, a validation error, and with `--postgres-admin` two failing
    servers: a role without CREATEDB (Test connection, then the refused "Test and use PostgreSQL") and a role that does not see pgvector.
@@ -87,7 +89,14 @@ What it does, in three isolated hosts with fresh SQLite data directories (`Docs/
    once, loads them on this machine's GPUs and asks three real questions at once. Captures: the model card while loading, while
    answering with a waiting question, idle with the energy-saving countdown, the second (pinned) model, the summary tiles, the GPU panel,
    the page with its status section, the per-model settings dialog and the model events page.
-4. **The user guide's Workspace part** (`--docs-steps workspace --reuse-data`, `Docs/DocsWorkspace.cs`), on the working installation of
+4. **The rest of the user guide and the administration** (`--docs-steps admin`, `Docs/DocsPartC.cs` and one file per area): a copy of
+   the working installation, with state created through the real services: REST searches and MCP calls with API keys, index runs, users
+   with role-like names and project grants, notification channels pointing at `example.org` hosts that do not resolve (nothing is
+   sent), OAuth clients, a publisher key, audit entries from real sign-ins. Then every page of indexing, monitoring, reports, the account
+   pages, models and embeddings, the developer pages and the administration, and a short-lived Central-mode host with single sign-on
+   configured for the login page. The data directory and the clones lie in the work folder: every capture of this step shows them as
+   `D:\ContextIndex\data` and `D:\src`, the instance name is `contextindex-docs` and the machine name is refused like the user name.
+5. **The user guide's Workspace part** (`--docs-steps workspace`, `Docs/DocsWorkspace.cs`), on the working installation of
    step 3: the interface (sidebar, top bar, global search, menus, collapsed sidebar, phone), Overview, Projects (list, the wizard step by
    step, the project page, Change database, statistics, usage), Search, Knowledge Explorer, Impact Analysis, the graph explorer, the AI
    chat (answers with sources, the model picker, a question waiting for a slot, answers in the background, an access request, a model

@@ -224,9 +224,9 @@ public sealed class MonitoringUiTests : IAsyncDisposable
         Assert.Equal("–", MonitoringUi.Percent(null));
         Assert.Equal("24 %", MonitoringUi.Percent(24.4));
         Assert.Equal("2.5 %", MonitoringUi.Percent(2.5));
-        Assert.Equal("850 ms", MonitoringUi.Ms(850));
-        Assert.Equal("1.2 s", MonitoringUi.Ms(1234));
-        Assert.Equal("0.4 ms", MonitoringUi.Ms(0.4));
+        Assert.Equal("850 ms", Durations.Milliseconds(Localizer, 850));
+        Assert.Equal("1.2 s", Durations.Milliseconds(Localizer, 1234));
+        Assert.Equal("0.4 ms", Durations.Milliseconds(Localizer, 0.4));
         Assert.Equal("18.0 GB", MonitoringUi.Gigabytes(18L << 30));
         Assert.Equal("–", MonitoringUi.Gigabytes(null));
         Assert.Equal("0.0033", MonitoringUi.Rate(0.0033));

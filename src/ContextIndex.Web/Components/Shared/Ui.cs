@@ -51,15 +51,6 @@ public static class Ui
         _ => value.ToString("N0", CultureInfo.CurrentCulture),
     };
 
-    public static string Duration(double? seconds)
-    {
-        if (seconds is null) return "–";
-        var span = TimeSpan.FromSeconds(seconds.Value);
-        return span.TotalHours >= 1 ? $"{(int)span.TotalHours}h {span.Minutes:00}m"
-            : span.TotalMinutes >= 1 ? $"{(int)span.TotalMinutes}m {span.Seconds:00}s"
-            : $"{span.TotalSeconds:0.0}s";
-    }
-
     public static string Bytes(long bytes) => bytes switch
     {
         >= 1L << 30 => $"{bytes / (double)(1L << 30):0.0} GB",

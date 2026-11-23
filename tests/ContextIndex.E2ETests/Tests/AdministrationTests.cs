@@ -283,7 +283,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await Expect(Page.GetByTestId("api-key-hint")).ToContainTextAsync("Authorization: Bearer");
         await Expect(Page.GetByTestId("api-key-link")).ToHaveAttributeAsync("href", "/account/api-keys");
 
-        var docs = await Context.RunAndWaitForPageAsync(() => Page.GetByRole(AriaRole.Link, new() { Name = "API reference" }).First.ClickAsync());
+        var docs = await Context.RunAndWaitForPageAsync(() => Page.GetByRole(AriaRole.Link, new() { Name = "API docs", Exact = true }).ClickAsync());
         await docs.WaitForLoadStateAsync();
         Assert.Contains("/api/docs", docs.Url, StringComparison.Ordinal);
         await Expect(docs.Locator("body")).ToContainTextAsync("ContextIndex API", new() { Timeout = 30_000 });

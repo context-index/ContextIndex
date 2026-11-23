@@ -255,9 +255,11 @@ public sealed partial class LanguageTests : IAsyncDisposable
         Assert.Equal("true", visual.GetAttribute("aria-hidden"));
         Assert.Equal([before, after], visual.QuerySelectorAll(":scope > span").Select(s => s.TextContent));
         Assert.NotNull(visual.QuerySelector("svg.ci-madein-heart"));
-        var flag = One(cut, "img.ci-madein-flag");
-        Assert.Equal("lib/flag-icons/flags/4x3/ch.svg", flag.GetAttribute("src"));
-        Assert.Equal("", flag.GetAttribute("alt"));
+        // The square Swiss flag, drawn inline: red field, white cross with arms 6 units wide and 7 long on a 32-unit grid.
+        var flag = One(cut, "svg.ci-madein-flag");
+        Assert.Equal("0 0 32 32", flag.GetAttribute("viewBox"));
+        Assert.Equal(["#DA291C", "#fff"], flag.QuerySelectorAll("path").Select(p => p.GetAttribute("fill")));
+        Assert.Equal("M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z", flag.QuerySelectorAll("path")[1].GetAttribute("d"));
         Assert.Null(line.GetAttribute("title"));
 
         // Collapsed sidebar: heart and flag only; the sentence stays the accessible text and becomes the tooltip.
@@ -266,7 +268,7 @@ public sealed partial class LanguageTests : IAsyncDisposable
         Assert.Equal(sentence, One(compact, "[data-testid=made-in-switzerland]").GetAttribute("title"));
         Assert.Empty(compact.Nodes.QuerySelectorAll(".ci-madein-visual > span"));
         Assert.NotNull(compact.Nodes.QuerySelector(".ci-madein-visual svg"));
-        Assert.NotNull(compact.Nodes.QuerySelector(".ci-madein-visual img.ci-madein-flag"));
+        Assert.NotNull(compact.Nodes.QuerySelector(".ci-madein-visual svg.ci-madein-flag"));
     }
 
     [Fact]

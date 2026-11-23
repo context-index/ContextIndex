@@ -119,13 +119,15 @@ public sealed class TelegramVerification(
         }
     }
 
+    /// <summary>
+    /// The user's notification settings (tracked), created on first use: inserted only when missing, atomically, and then read - requests
+    /// that create them at the same time (the language picker in two tabs, a Telegram code) neither fail on the key nor lose a change.
+    /// </summary>
     internal static async Task<NotificationUserSettings> UserSettingsAsync(INotificationsDb db, string userId, CancellationToken cancellationToken)
     {
-        var row = await db.NotificationUserSettings.FirstOrDefaultAsync(s => s.UserId == userId, cancellationToken);
-        if (row is not null) return row;
-        row = new NotificationUserSettings { UserId = userId };
-        db.NotificationUserSettings.Add(row);
-        return row;
+        if (await db.NotificationUserSettings.FirstOrDefaultAsync(s => s.UserId == userId, cancellationToken) is { } row) return row;
+        await db.InsertIfMissingAsync(new NotificationUserSettings { UserId = userId }, cancellationToken);
+        return await db.NotificationUserSettings.FirstAsync(s => s.UserId == userId, cancellationToken);
     }
 
     internal static string Hash(string code) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(code)));

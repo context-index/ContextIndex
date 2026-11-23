@@ -93,7 +93,8 @@ public sealed class RepositoryHygieneTests
     [Theory]
     [InlineData("README.md")]
     [InlineData("CONTRIBUTING.md")]
-    [InlineData("LICENSE")]
+    [InlineData("LICENSE.md")]
+    [InlineData("CONTRIBUTOR_ASSIGNMENT.md")]
     [InlineData("THIRD-PARTY-NOTICES.md")]
     [InlineData("docs/ARCHITECTURE.md")]
     [InlineData("docs/MCP.md")]
@@ -127,5 +128,34 @@ public sealed class RepositoryHygieneTests
         process.WaitForExit();
         Assert.True(process.ExitCode == 0, process.StandardError.ReadToEnd());
         return output;
+    }
+
+    /// <summary>
+    /// The CCA workflow binds every acceptance to the exact agreement text: its acceptance sentence names the version and the
+    /// SHA-256 of CONTRIBUTOR_ASSIGNMENT.md (LF line endings). Changing the agreement without a new version, hash and signatures
+    /// folder fails here.
+    /// </summary>
+    [Fact]
+    public void The_cca_workflow_names_the_version_and_hash_of_the_agreement()
+    {
+        var root = PluginLoaderTests.FindRepositoryRoot()!;
+        var agreement = File.ReadAllText(Path.Combine(root, "CONTRIBUTOR_ASSIGNMENT.md")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        var hash = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(agreement)));
+        var version = Regex.Match(agreement, @"\*\*Version:\*\* (\d+\.\d+)").Groups[1].Value;
+        var workflow = File.ReadAllText(Path.Combine(root, ".github", "workflows", "cla.yml"));
+        var sentence = $"I have read the ContextIndex Contributor Copyright Assignment Agreement {version} (SHA-256 {hash}) and I hereby accept it.";
+        Assert.False(string.IsNullOrEmpty(version));
+        Assert.Equal(2, CountOf(workflow, sentence));
+        Assert.Contains($"path-to-signatures: signatures/cca-{version}/cla.json", workflow, StringComparison.Ordinal);
+        // Third-party action pinned to a full commit hash.
+        Assert.Matches(@"uses: contributor-assistant/github-action@[0-9a-f]{40} ", workflow);
+    }
+
+    private static int CountOf(string text, string value)
+    {
+        var count = 0;
+        for (var index = text.IndexOf(value, StringComparison.Ordinal); index >= 0; index = text.IndexOf(value, index + value.Length, StringComparison.Ordinal))
+            count++;
+        return count;
     }
 }

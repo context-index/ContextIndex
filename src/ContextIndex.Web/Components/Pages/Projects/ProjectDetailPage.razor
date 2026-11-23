@@ -500,7 +500,7 @@ else
     }
 
     private string EstimateText(EmbeddingProfile profile, long chunks) =>
-        ModelAdvice.EstimateDuration(profile, chunks) is { } duration ? ModelAdvice.Duration(duration) : L["EstimateUnknown"].Value;
+        ModelAdvice.EstimateDuration(profile, chunks) is { } duration ? Durations.Estimate(L, duration) : L["EstimateUnknown"].Value;
 
     /// <summary>Selecting another profile shows what switching costs: chunks without vectors of the new model and the estimated time.</summary>
     private async Task ProfileChanged(string value)

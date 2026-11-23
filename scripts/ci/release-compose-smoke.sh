@@ -7,6 +7,7 @@ set -euo pipefail
 IMAGE=${1:?image:tag}; PASSWORD=${2:?admin password}
 export CONTEXTINDEX_IMAGE=${IMAGE%:*} CONTEXTINDEX_VERSION=${IMAGE##*:}
 export CONTEXTINDEX_DB_PASSWORD=${CONTEXTINDEX_DB_PASSWORD:-$(openssl rand -hex 16)}
+export CONTEXTINDEX_DB_SUPERUSER_PASSWORD=${CONTEXTINDEX_DB_SUPERUSER_PASSWORD:-$(openssl rand -hex 16)}
 P=(-p cirelease)
 SQLITE=(-f compose.release.yaml)
 PG=(-f compose.release.yaml -f compose.release.postgres.yaml)
@@ -45,11 +46,14 @@ scripts/ci/wait-healthy.sh contextindex
 docker compose "${P[@]}" "${PG[@]}" exec -T -e CONTEXTINDEX_ADMIN_PASSWORD="$PASSWORD" contextindex contextindex setup-admin admin
 docker compose "${P[@]}" "${PG[@]}" exec -T contextindex contextindex info | tee info.txt
 grep -qi postgres info.txt || fail "not on PostgreSQL"
+# The app's role was created by docker/postgres/initdb: CREATEDB, no superuser, owner of the management database.
+docker compose "${P[@]}" "${PG[@]}" exec -T postgres psql -U postgres -d contextindex -tAc "select rolsuper, rolcreatedb, pg_get_userbyid(datdba) from pg_roles, pg_database where rolname = 'contextindex' and datname = 'contextindex'" > role.txt
+grep -qx 'f|t|contextindex' role.txt || fail "the application role is a superuser, lacks CREATEDB or does not own the management database: $(cat role.txt)"
 docker compose "${P[@]}" "${PG[@]}" up -d --no-build --force-recreate contextindex
 scripts/ci/wait-healthy.sh contextindex
 # Write to a file first: with pipefail, "| grep -q" can fail on SIGPIPE when grep exits before the command finishes writing.
 docker compose "${P[@]}" "${PG[@]}" exec -T contextindex contextindex migrate status | tee status.txt
 grep -q "up to date" status.txt || fail "PostgreSQL schema status"
 docker compose "${P[@]}" "${PG[@]}" down -v
-rm -f backup.txt status.txt info.txt
+rm -f backup.txt status.txt info.txt role.txt
 echo "production Compose files OK"

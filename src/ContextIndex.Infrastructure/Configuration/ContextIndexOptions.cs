@@ -41,6 +41,8 @@ public sealed class ContextIndexOptions
     public ContextIndex.Modules.Chat.Models.ChatOptions Chat { get; set; } = new();
     /// <summary>Notification delivery (<c>ContextIndex:Notifications</c>, docs/NOTIFICATIONS.md). Channels are configured by an administrator in the UI.</summary>
     public ContextIndex.Modules.Notifications.NotificationOptions Notifications { get; set; } = new();
+    /// <summary>Anonymous usage statistics (<c>ContextIndex:UsageStatistics</c>): the receiver and retention. On or off is the administrator's setting.</summary>
+    public UsageStatistics.UsageStatisticsOptions UsageStatistics { get; set; } = new();
 }
 
 public sealed class GitOptions

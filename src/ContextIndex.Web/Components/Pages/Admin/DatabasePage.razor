@@ -81,6 +81,10 @@
                         <p data-testid="database-privilege">@L.Localize(privilege)</p>
                     }
                 </Callout>
+                @if (result.PgvectorIssue is { } pgvectorIssue)
+                {
+                    <PgvectorSetupGuide Issue="@pgvectorIssue" Facts="result.SetupFacts" FailingCheck="@L.Localize(result.Message)" OnRetest="TestAsync" Retesting="testing" />
+                }
             }
             @if (refusal is not null)
             {

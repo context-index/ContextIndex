@@ -772,7 +772,7 @@
     private EmbeddingProfileUsage? UsageOf(EmbeddingProfile profile) => usage.FirstOrDefault(u => u.Profile.Id == profile.Id);
 
     private string EstimateText(EmbeddingProfile profile, long chunks) =>
-        ModelAdvice.EstimateDuration(profile, chunks) is { } duration ? ModelAdvice.Duration(duration) : L["EstimateUnknown"].Value;
+        ModelAdvice.EstimateDuration(profile, chunks) is { } duration ? Durations.Estimate(L, duration) : L["EstimateUnknown"].Value;
 
     private async Task LoadUsageAsync()
     {

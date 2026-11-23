@@ -43,7 +43,7 @@
                 <td class="ci-num">@MonitoringUi.BytesPerSecond(disk.WriteBytesPerSecond)</td>
                 <td class="ci-num">@L["MonReadWriteShort", MonitoringUi.Rate(disk.ReadsPerSecond), MonitoringUi.Rate(disk.WritesPerSecond)]</td>
                 <td class="ci-num">@MonitoringUi.Number(disk.QueueLength, "0.00")</td>
-                <td class="ci-num">@MonitoringUi.Ms(disk.LatencyMilliseconds)</td>
+                <td class="ci-num">@Durations.Milliseconds(L, disk.LatencyMilliseconds)</td>
                 <td>
                     @{ var trend = View.Recent(s => s.Disks.FirstOrDefault(d => d.Name == disk.Name)?.ActivePercent); }
                     <Sparkline Values="trend" Width="96" Height="22" Label="@L["MonTrendActive", disk.Name, MonitoringUi.Percent(trend.DefaultIfEmpty(0).Max())]" />

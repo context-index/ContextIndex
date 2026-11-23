@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using ContextIndex.E2ETests.Infrastructure;
 using ContextIndex.Modules.Chat;
 using static Microsoft.Playwright.Assertions;
@@ -75,9 +74,11 @@ public sealed class ModelPickerTests(ModelRuntimeServerFixture fixture, Playwrig
         await Expect(trigger).ToHaveAttributeAsync("aria-expanded", "true");
         await Expect(list.GetByRole(AriaRole.Option)).ToHaveCountAsync(2);
         await Page.Keyboard.PressAsync("End");
-        await Expect(list).ToHaveAttributeAsync("aria-activedescendant", new Regex(".+"));
-        var active = await list.GetAttributeAsync("aria-activedescendant");
-        await Expect(Page.Locator($"[id='{active}']")).ToHaveAttributeAsync("data-ref", FakeResidentChatBackend.Beta);
+        // The list opened on the selected model (Alpha), so it already has an active descendant: wait until it is Beta's row (the key is a
+        // round trip to the server) instead of reading the attribute right away.
+        var beta = await Row(Page, FakeResidentChatBackend.Beta).GetAttributeAsync("id");
+        Assert.False(string.IsNullOrEmpty(beta));
+        await Expect(list).ToHaveAttributeAsync("aria-activedescendant", beta!);
         await Page.Keyboard.PressAsync("Enter");
         await Expect(Page.GetByTestId("chat-model-popover")).ToHaveCountAsync(0);
         await Expect(trigger).ToHaveAttributeAsync("data-value", FakeResidentChatBackend.Beta);

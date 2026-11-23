@@ -63,6 +63,8 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             if (Runs("setup")) await SetupAsync(browser);
             if (Runs("setup")) await CentralSetupAsync(browser);
             if (Runs("models")) await InstallationAsync(browser);
+            // admin works on a copy of the models step's data as that step left it; workspace changes that data in place.
+            if (Runs(DocsPartC.Step)) await new DocsPartC(options, log, shots).RunAsync(browser);
             if (Runs("workspace")) await WorkspaceAsync(browser);
             if (Runs("troubleshooting")) await TroubleshootingAsync(browser);
         }

@@ -99,7 +99,7 @@ else
         <StatTile Label="@L["ChunksEmbeddings"]" Value="@Ui.Compact(stats.EmbeddedChunks)" Hint="@L["EmbeddingCoverage", Coverage(stats.EmbeddedChunks, stats.Chunks), stats.Chunks.ToString("N0")]" Icon="@Icons.Lines" />
         <StatTile Label="@L["Entities"]" Value="@Ui.Compact(stats.Entities)" Hint="@L["SectionsCount", stats.Sections.ToString("N0")]" Icon="@Icons.Cube" Href="/explore" />
         <StatTile Label="@L["Relationships"]" Value="@Ui.Compact(stats.Relations)" Hint="@CertaintyShare" Icon="@Icons.Relation" />
-        <StatTile Label="@L["SearchLatencyP95"]" Value="@(stats.SearchRequests > 0 ? $"{stats.SearchP95Ms:0} ms" : "–")" Hint="@L["SearchRequestsPeriod", stats.SearchRequests.ToString("N0"), stats.PeriodDays]" Icon="@Icons.Impact" />
+        <StatTile Label="@L["SearchLatencyP95"]" Value="@(stats.SearchRequests > 0 ? Durations.Milliseconds(L, stats.SearchP95Ms) : "–")" Hint="@L["SearchRequestsPeriod", stats.SearchRequests.ToString("N0"), stats.PeriodDays]" Icon="@Icons.Impact" />
     </div>
 
     <div class="ci-overview-row">
@@ -315,7 +315,7 @@ else
         activity = runs.Where(r => r.FinishedAt is not null).OrderByDescending(r => r.FinishedAt).Take(6).Select(r => new ActivityEntry(
             Ui.Time(r.FinishedAt),
             L["ActivityRun", RunStatusText(r.Status), byId.GetValueOrDefault(r.ProjectId)?.Name ?? r.ProjectId],
-            L["ActivityRunDetail", (r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed).ToString("N0"), r.ChunksEmbedded.ToString("N0"), Ui.Duration(r.DurationSeconds)],
+            L["ActivityRunDetail", (r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed).ToString("N0"), r.ChunksEmbedded.ToString("N0"), Durations.Format(L, r.DurationSeconds)],
             r.Status switch { "Succeeded" => Tone.Success, "CompletedWithErrors" => Tone.Warning, "Failed" or "Interrupted" => Tone.Error, _ => Tone.Neutral },
             "/indexing?project=" + Uri.EscapeDataString(r.ProjectId), r.FinishedAt?.ToString("O"))).ToList();
     }

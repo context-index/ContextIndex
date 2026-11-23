@@ -28,6 +28,9 @@ public sealed class AlertEvaluator(
     ILogger<AlertEvaluator> logger,
     INotificationPublisher? publisher = null) : BackgroundService
 {
+    // One evaluation at a time: the minute timer and Evaluate now (administrators) both run it. Two at once each found no open notification
+    // for a condition and raised it twice, and wrote the state below concurrently.
+    private readonly SemaphoreSlim evaluating = new(1, 1);
     private DateTimeOffset lastEmbeddingCheck = DateTimeOffset.MinValue;
     private bool databaseDown;
 
@@ -45,7 +48,21 @@ public sealed class AlertEvaluator(
         while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 
+    /// <summary>Evaluates every alert now; waits for an evaluation that is already running.</summary>
     public async Task EvaluateOnceAsync(CancellationToken cancellationToken)
+    {
+        await evaluating.WaitAsync(cancellationToken);
+        try
+        {
+            await EvaluateCoreAsync(cancellationToken);
+        }
+        finally
+        {
+            evaluating.Release();
+        }
+    }
+
+    private async Task EvaluateCoreAsync(CancellationToken cancellationToken)
     {
         var settings = await settingsStore.GetAsync(cancellationToken);
         if (!settings.AlertsEnabled) return;

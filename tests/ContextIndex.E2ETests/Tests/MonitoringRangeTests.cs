@@ -157,7 +157,7 @@ public sealed class MonitoringRangeTests(SeededServerFixture fixture, Playwright
     public async Task Retention_tiers_show_their_storage_cost_and_the_diagnostics_package_downloads_as_html_and_pdf()
     {
         await GotoAsync("/admin/monitoring");
-        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Monitoring");
+        await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToHaveTextAsync("Monitoring settings");
         var table = Page.GetByTestId("storage-estimate");
         await Expect(table).ToContainTextAsync("Resource history · daily rollups");
         await Expect(table).ToContainTextAsync("Audit log");

@@ -86,7 +86,7 @@
             {
             <StatTile Label="@L["McpEndpointRequests"]" Value="@MonitoringUi.Number(mcp.Endpoint.Requests)" Icon="@Icons.Link"
                       Hint="@L["EndpointRejections", mcp.Endpoint.AuthFailures, mcp.Endpoint.RateLimited]" data-testid="mcp-endpoint" />
-            <StatTile Label="@L["McpEndpointLatency"]" Value="@MonitoringUi.Ms(mcp.Endpoint.P95Ms)" Icon="@Icons.Timer" Hint="@L["ErrorRateValue", MonitoringUi.Percent(mcp.Endpoint.ErrorRatePercent)]" />
+            <StatTile Label="@L["McpEndpointLatency"]" Value="@Durations.Milliseconds(L, mcp.Endpoint.P95Ms)" Icon="@Icons.Timer" Hint="@L["ErrorRateValue", MonitoringUi.Percent(mcp.Endpoint.ErrorRatePercent)]" />
             }
         </div>
 
@@ -244,7 +244,7 @@
                     <td><span class="ci-mono ci-small ci-break">@(context.Key == "(none)" ? L["GroupNone"].Value : directory.Label(L, dimension, context.Key))</span></td>
                     <td class="ci-num">@MonitoringUi.Number(context.Stats.Requests)</td>
                     <td class="ci-num">@MonitoringUi.Percent(context.Stats.ErrorRatePercent)</td>
-                    <td class="ci-num">@MonitoringUi.Ms(context.Stats.P95Ms)</td>
+                    <td class="ci-num">@Durations.Milliseconds(L, context.Stats.P95Ms)</td>
                     <td class="ci-num">@MonitoringUi.Number(context.Stats.EstimatedTokens)</td>
                 </RowTemplate>
                 <EmptyContent><span class="ci-muted ci-small">@L["NoData"]</span></EmptyContent>

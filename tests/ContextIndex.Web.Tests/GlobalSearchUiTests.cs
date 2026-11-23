@@ -24,7 +24,7 @@ namespace ContextIndex.Web.Tests;
 /// </summary>
 public sealed class GlobalSearchUiTests : IAsyncDisposable
 {
-    private static readonly TimeSpan Wait = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan Wait = TestHost.Wait;
     private readonly BunitContext context = TestHost.Create();
     private readonly FakeSource source = new();
     private readonly InteractiveOperationLimiter limiter = new(new RateLimiting.Settings(10, TimeSpan.FromMinutes(1), 60, 10, 10, 4));
@@ -284,6 +284,23 @@ public sealed class GlobalSearchUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => Assert.Equal("http://localhost/admin/settings", navigation.Uri), Wait);
         Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "ci.palette.focusWhenReady" && Equals(i.Arguments[0], "indexing-max-cpu"));
         Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "ci.palette.remember");
+    }
+
+    [Fact]
+    public void Api_docs_is_found_under_developers_and_opens_with_a_full_page_load()
+    {
+        var cut = Render();
+        Input(cut).Focus();
+        Type(cut, "api docs");
+        var index = Options(cut).ToList().FindIndex(o => o.TextContent.Contains("API docs", StringComparison.Ordinal));
+        Assert.True(index >= 0, "API docs is not offered.");
+        Assert.Contains("Developers", Options(cut)[index].TextContent, StringComparison.Ordinal);
+        for (var i = 0; i <= index; i++) Key(cut, "ArrowDown");
+        Key(cut, "Enter");
+        var navigation = context.Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
+        // The API reference is not a page of the Blazor router: the browser loads it.
+        cut.WaitForAssertion(() => Assert.Equal("http://localhost/api/docs", navigation.Uri), Wait);
+        Assert.True(navigation.History.First().Options.ForceLoad);
     }
 
     [Fact]
