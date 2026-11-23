@@ -368,8 +368,9 @@ public sealed class CliAccountRecoveryTests
         Assert.DoesNotContain(newPassword, reset.Output + reset.Error, StringComparison.Ordinal);
 
         var audit = await env.WithScopeAsync(sp => sp.GetRequiredService<IIdentityDb>().AuditEvents.Where(a => a.Target == "locked-user").ToListAsync());
-        Assert.Contains(audit, a => a.Action == "user.unlocked" && a.Actor == "cli");
-        Assert.Single(audit, a => a.Action == "user.password-reset" && a.Actor == "cli");
+        // Attributed to the operating-system user who ran the command, on the cli channel.
+        Assert.Contains(audit, a => a.Action == "user.unlocked" && a.Actor == "cli:" + Environment.UserName && a.Channel == "cli");
+        Assert.Single(audit, a => a.Action == "user.password-reset" && a.Actor == "cli:" + Environment.UserName && a.Channel == "cli");
 
         // The password-reset token created the installation's first Data Protection key: it must be encrypted at rest.
         if (OperatingSystem.IsWindows())

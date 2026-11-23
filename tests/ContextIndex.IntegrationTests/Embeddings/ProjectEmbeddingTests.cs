@@ -340,6 +340,6 @@ public sealed class ProjectEmbeddingTests
             await Assert.ThrowsAsync<ValidationException>(() => service.UpdateAsync(TestEnvironment.Admin, project, Ct));
             return 0;
         });
-        Assert.Contains(await AuditAsync(env, "project.updated"), a => a.Target == "beta" && a.Details == "embedding profile: (default) -> hash-b");
+        Assert.Contains(await AuditAsync(env, "project.updated"), a => a.Target == "beta" && a.Details!.Contains("EmbeddingProfile: (default) → hash-b", StringComparison.Ordinal));
     }
 }

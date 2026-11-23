@@ -241,7 +241,7 @@ public sealed class ModelPlacementTests
         Assert.Equal((GpuFallbackReasons.DeviceMissing, "Unplugged eGPU"), (status.PinNotice!.Reason, status.PinNotice.DeviceName));
         Assert.Contains("RTX", status.PinNotice.Detail, StringComparison.Ordinal);
         Assert.Contains(status.Events, e => e.Kind == ModelRuntimeEventKinds.DevicePinFallback && e.Reason == GpuFallbackReasons.DeviceMissing);
-        Assert.Contains(audit.Events, e => e.Action == "chat.model-device-pin-fallback" && e.Details!.Contains("Unplugged eGPU", StringComparison.Ordinal));
+        Assert.Contains(audit.Events, e => e.Action == "chat.model-device-pin-fell-back" && e.Details!.Contains("Unplugged eGPU", StringComparison.Ordinal));
         // GPU acceleration switched off: a GPU pin cannot apply either, and says why.
         var off = settings with { GpuAcceleration = GpuAccelerationModes.Off };
         await RunAsync(Alpha, off);
@@ -477,7 +477,7 @@ public sealed class ModelPlacementTests
         var status = StatusOf(Alpha, settings);
         Assert.Single(status.Instances);
         Assert.Contains(status.Events, e => e.Kind == ModelRuntimeEventKinds.PlacementFallback);
-        Assert.Contains(audit.Events, e => e.Action == "chat.model-placement-fallback" && e.Details!.Contains("using automatic placement", StringComparison.Ordinal));
+        Assert.Contains(audit.Events, e => e.Action == "chat.model-placement-fell-back" && e.Details!.Contains("using automatic placement", StringComparison.Ordinal));
         return status;
     }
 

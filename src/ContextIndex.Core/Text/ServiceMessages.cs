@@ -79,6 +79,7 @@ public static class ServiceMessages
     public const string SettingsGraphDepthInvalid = "Graph depth limits are invalid.";
     public const string SettingsGraphNodesInvalid = "Graph node limits are invalid.";
     public const string SettingsRetentionRange = "Retention periods are out of range.";
+    public const string SettingsAuditCleanupConfirmation = "Deleting audit entries automatically needs a second confirmation: entries older than the retention are deleted permanently every day.";
     public const string SettingsExtensionInvalid = "'{0}' is not a valid extension.";
     public const string SettingsTooManyExcludes = "Too many exclusion patterns.";
     public const string ProfileIdRequired = "A profile id of 1-64 characters is required.";

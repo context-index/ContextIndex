@@ -1,3 +1,4 @@
+using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
 using ContextIndex.Infrastructure.Persistence;
@@ -8,7 +9,10 @@ using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Infrastructure.Maintenance;
 
-/// <summary>Daily retention cleanup (usage, audit, diagnostics, monitoring data) and removal of vectors of unused embedding models.</summary>
+/// <summary>
+/// Daily retention cleanup (usage, diagnostics, chat, monitoring data) and removal of vectors of unused embedding models. Audit entries
+/// are only deleted when an administrator turned that on (AuditRetentionDays &gt; 0, confirmed twice); every cleanup is audited.
+/// </summary>
 public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, ILogger<MaintenanceService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -30,22 +34,33 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, ILogge
         using var scope = scopeFactory.CreateScope();
         var settings = await scope.ServiceProvider.GetRequiredService<ISettingsStore>().GetAsync(cancellationToken);
         var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var audit = scope.ServiceProvider.GetService<IAuditLog>();
         var now = DateTimeOffset.UtcNow;
         var usageCutoff = now.AddDays(-settings.UsageRetentionDays);
-        var auditCutoff = now.AddDays(-settings.AuditRetentionDays);
         var diagnosticsCutoff = now.AddDays(-settings.DiagnosticsRetentionDays);
         var usage = await db.UsageEvents.Where(u => u.Timestamp < usageCutoff).ExecuteDeleteAsync(cancellationToken);
-        var audit = await db.AuditEvents.Where(a => a.Timestamp < auditCutoff).ExecuteDeleteAsync(cancellationToken);
+        if (settings.AuditRetentionDays > 0)
+        {
+            var auditCutoff = now.AddDays(-settings.AuditRetentionDays);
+            var purged = await db.AuditEvents.Where(a => a.Timestamp < auditCutoff).ExecuteDeleteAsync(cancellationToken);
+            logger.LogInformation("Maintenance removed {Audit} audit events older than {Days} days", purged, settings.AuditRetentionDays);
+            if (purged > 0 && audit is not null)
+                await audit.WriteAsync(new AuditEvent
+                {
+                    Actor = AuditActor.System.Actor, Action = "audit.purged", Target = "audit",
+                    Details = $"deleted: {purged}; older than: {auditCutoff:yyyy-MM-dd HH:mm}Z; AuditRetentionDays: {settings.AuditRetentionDays}",
+                }, cancellationToken);
+        }
         var diagnostics = await db.IndexDiagnostics.Where(d => d.CreatedAt < diagnosticsCutoff).ExecuteDeleteAsync(cancellationToken);
         var activeModels = await scope.ServiceProvider.GetRequiredService<IEmbeddingService>().GetActiveModelKeysAsync(cancellationToken);
         var vectors = await scope.ServiceProvider.GetRequiredService<IKnowledgeIndexWriter>().PruneEmbeddingsAsync(activeModels, cancellationToken);
-        logger.LogInformation("Maintenance removed {Usage} usage events, {Audit} audit events, {Diagnostics} diagnostics and {Vectors} unused vectors",
-            usage, audit, diagnostics, vectors);
+        logger.LogInformation("Maintenance removed {Usage} usage events, {Diagnostics} diagnostics and {Vectors} unused vectors", usage, diagnostics, vectors);
+        var removed = new List<string> { $"usage events: {usage}", $"indexing diagnostics: {diagnostics}", $"unused vectors: {vectors}" };
         if (scope.ServiceProvider.GetService<ContextIndex.Modules.Chat.Conversations.ChatRetentionService>() is { } chat)
-            await chat.PurgeAsync(now, cancellationToken);
+            removed.Add($"chat: {await chat.PurgeAsync(now, cancellationToken)}");
         // Chat analytics follow the usage retention (they hold no text).
         if (scope.ServiceProvider.GetService<ContextIndex.Modules.Chat.Analytics.ChatAnalyticsService>() is { } chatAnalytics)
-            await chatAnalytics.PurgeAsync(usageCutoff, cancellationToken);
+            removed.Add($"chat analytics: {await chatAnalytics.PurgeAsync(usageCutoff, cancellationToken)}");
         if (scope.ServiceProvider.GetService<ContextIndex.Modules.Monitoring.MonitoringMaintenance>() is { } monitoring)
         {
             var cleaned = await monitoring.RunAsync(cancellationToken);
@@ -53,6 +68,15 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, ILogge
                                   "{RequestHourly} hourly request buckets, {Notifications} notifications and {Runs} indexing runs; cleared {Queries} query texts",
                 cleaned.MinuteBuckets, cleaned.HourlyBuckets, cleaned.RequestMinuteBuckets, cleaned.RequestHourlyBuckets, cleaned.Notifications, cleaned.IndexRuns,
                 cleaned.QueryTexts);
+            removed.Add($"monitoring buckets: {cleaned.MinuteBuckets + cleaned.HourlyBuckets + cleaned.RequestMinuteBuckets + cleaned.RequestHourlyBuckets}");
+            removed.Add($"notifications: {cleaned.Notifications}");
+            removed.Add($"indexing runs: {cleaned.IndexRuns}");
+            removed.Add($"query texts cleared: {cleaned.QueryTexts}");
         }
+        if (audit is not null)
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = AuditActor.System.Actor, Action = "maintenance.retention-completed", Target = "retention", Details = string.Join("; ", removed),
+            }, cancellationToken);
     }
 }

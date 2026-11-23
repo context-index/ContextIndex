@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>المعرفة المعتمدة فقط</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, zero {# محاولة} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولةً} other {# محاولة}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>أحداث التدقيق</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>مدة الاحتفاظ بسجل التدقيق (بالأيام)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>الأحداث المتعلقة بالأمان: عمليات تسجيل الدخول، وتغييرات الأذونات، ومفاتيح API، والإعدادات.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>حذف سجلات التدقيق بعد (أيام)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>كل تغيير وكل تصدير: من ومتى وكيف وما الذي تغيّر (القديم → الجديد) والنتيجة.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, zero {# حدث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>تلقائي</value></data>
   <data name="Available" xml:space="preserve"><value>متاح</value></data>
@@ -4797,4 +4797,18 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>السماح مرة واحدة</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>لهذه الإجابة فقط. تبقى المحادثة كما هي، وسأسأل مجددًا في المرة القادمة.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>تم السماح بالوصول مرة واحدة · المشاريع ({0})</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>المجال</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>كل المجالات</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>كل القنوات</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>واجهة المستخدم</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>واجهة HTTP البرمجية</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>سطر الأوامر</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>النظام</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>أيام كاملة بالتوقيت العالمي المنسق (UTC).</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>تغيّر إلى</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>حذف سجلات التدقيق تلقائيًا</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>ستُحذف سجلات التدقيق الأقدم من {0} يومًا نهائيًا كل يوم. يُسجَّل هذا التغيير وكل عملية تنظيف في سجل التدقيق. هل تريد حذفها تلقائيًا؟</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>القيمة 0 تحتفظ بسجلات التدقيق إلى الأبد (الافتراضي). يتطلب تفعيل الحذف تأكيدًا ثانيًا.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>يتطلب حذف سجلات التدقيق تلقائيًا تأكيدًا ثانيًا: تُحذف السجلات الأقدم من مدة الاحتفاظ نهائيًا كل يوم.</value></data>
 </root>

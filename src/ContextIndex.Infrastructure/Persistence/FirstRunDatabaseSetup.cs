@@ -67,7 +67,13 @@ public sealed partial class FirstRunDatabaseSetup(
     public async Task<ConnectorTestReport> TestAsync(FirstRunPostgresRequest request, CancellationToken cancellationToken)
     {
         ValidateDatabaseName(request.DatabaseName);
-        return (await connectors.TestForFirstRunAsync(ToConnector(request), cancellationToken)).Report;
+        var report = (await connectors.TestForFirstRunAsync(ToConnector(request), cancellationToken)).Report;
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = Actor, Action = "database.connection-tested", Target = DatabaseProvider.PostgreSql.ToString(), Success = report.CanProvision,
+            Details = "first-run setup; " + string.Join(", ", report.Checks.Select(c => $"{c.Id}={c.Status}")),
+        }, cancellationToken);
+        return report;
     }
 
     /// <summary>Saves PostgreSQL as the management database when every check passes; otherwise nothing is saved.</summary>

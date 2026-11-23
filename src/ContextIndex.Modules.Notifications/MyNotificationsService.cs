@@ -147,6 +147,9 @@ public sealed class MyNotificationsService(
             row.UpdatedAt = time.GetUtcNow();
         }
         await db.SaveChangesAsync(cancellationToken);
+        await AuditAsync(scope, "notifications.preferences-saved", userId,
+            string.Join("; ", changes.Take(50).Select(c => $"{c.Type}.{c.Channel}: {(c.Enabled ? "on" : "off")}")) + (changes.Count > 50 ? $"; (+{changes.Count - 50} more)" : ""),
+            cancellationToken);
         return await GetAsync(scope, cancellationToken);
     }
 
@@ -154,7 +157,8 @@ public sealed class MyNotificationsService(
     public async Task<MyNotificationsView> ResetPreferencesAsync(AccessScope scope, CancellationToken cancellationToken)
     {
         var userId = RequireUser(scope);
-        await db.NotificationPreferences.Where(p => p.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+        var removed = await db.NotificationPreferences.Where(p => p.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+        await AuditAsync(scope, "notifications.preferences-reset", userId, $"personal choices removed: {removed}", cancellationToken);
         return await GetAsync(scope, cancellationToken);
     }
 
@@ -178,12 +182,16 @@ public sealed class MyNotificationsService(
         if (language is not null && !Languages.Contains(language)) errors["language"] = [ServiceMessages.Format(ServiceMessages.NtfLanguageInvalid, language.Length > 8 ? language[..8] : language)];
         if (errors.Count > 0) throw new ValidationException(errors);
         var row = await TelegramVerification.UserSettingsAsync(db, userId, cancellationToken);
+        var before = (row.QuietHoursStart, row.QuietHoursEnd, row.TimeZoneId, row.Language);
         row.QuietHoursStart = quiet ? update.QuietHoursStart : null;
         row.QuietHoursEnd = quiet ? update.QuietHoursEnd : null;
         row.TimeZoneId = zone;
         if (language is not null) row.Language = language;
         row.UpdatedAt = time.GetUtcNow();
         await db.SaveChangesAsync(cancellationToken);
+        await AuditAsync(scope, "notifications.my-settings-saved", userId, AuditChanges.Describe(("QuietHoursStart", before.QuietHoursStart, row.QuietHoursStart),
+            ("QuietHoursEnd", before.QuietHoursEnd, row.QuietHoursEnd), ("TimeZone", before.TimeZoneId, row.TimeZoneId), ("Language", before.Language, row.Language)) ?? "no changes",
+            cancellationToken);
         return await GetAsync(scope, cancellationToken);
     }
 
@@ -193,16 +201,21 @@ public sealed class MyNotificationsService(
         if (!Languages.Contains(language)) return;
         var row = await TelegramVerification.UserSettingsAsync(db, userId, cancellationToken);
         if (row.Language == language) return;
+        var previous = row.Language;
         row.Language = language;
         row.UpdatedAt = time.GetUtcNow();
         await db.SaveChangesAsync(cancellationToken);
+        await audit.WriteAsync(new AuditEvent { Action = "user.language-changed", Target = userId, Details = AuditChanges.Change("Language", previous, language) },
+            cancellationToken);
     }
 
     public async Task<TelegramCode> CreateTelegramCodeAsync(AccessScope scope, CancellationToken cancellationToken)
     {
         var userId = RequireUser(scope);
         await RequireChannelAsync(scope, NotificationChannels.Telegram, cancellationToken);
-        return await telegram.CreateCodeAsync(userId, cancellationToken);
+        var code = await telegram.CreateCodeAsync(userId, cancellationToken);
+        await AuditAsync(scope, "notifications.telegram-code-created", userId, "valid for 15 minutes", cancellationToken);
+        return code;
     }
 
     /// <summary>Checks the bot's messages for the pending code now; returns the updated view (and the error of the check, if any).</summary>
@@ -212,6 +225,8 @@ public sealed class MyNotificationsService(
         var error = await telegram.PollAsync(cancellationToken);
         var view = await GetAsync(scope, cancellationToken);
         if (error is null && !view.Telegram.Connected) error = ServiceMessages.NtfTelegramCodeNotFound;
+        // A connection is audited where it happens (TelegramVerification); a failed check here.
+        if (error is not null) await AuditAsync(scope, "notifications.telegram-linked", scope.UserId, error, cancellationToken, success: false);
         return (view, error);
     }
 
@@ -250,6 +265,10 @@ public sealed class MyNotificationsService(
     }
 
     /// <summary>Sends a test message to the caller's own target on a channel.</summary>
+    private Task AuditAsync(AccessScope scope, string action, string? target, string? details, CancellationToken cancellationToken, bool success = true) =>
+        audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = action, Target = target, Details = details, Success = success },
+            cancellationToken);
+
     public async Task<NotificationTestResult> SendTestAsync(AccessScope scope, string channel, CancellationToken cancellationToken)
     {
         var userId = RequireUser(scope);

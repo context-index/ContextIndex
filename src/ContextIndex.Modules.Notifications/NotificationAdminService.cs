@@ -11,7 +11,8 @@ using Microsoft.EntityFrameworkCore;
 namespace ContextIndex.Modules.Notifications;
 
 /// <summary>Sends "test" messages immediately (not through the queue) and records them in the delivery log.</summary>
-public sealed class NotificationTestSender(INotificationsDb db, DeliveryExecutor executor, INotificationTextLocalizer localizer, TimeProvider time)
+public sealed class NotificationTestSender(INotificationsDb db, DeliveryExecutor executor, INotificationTextLocalizer localizer, TimeProvider time,
+    IAuditLog? audit = null)
 {
     public async Task<NotificationTestResult> SendAsync(string channel, string? userId, Guid? webhookId, string target, string culture, string link,
         CancellationToken cancellationToken)
@@ -46,6 +47,13 @@ public sealed class NotificationTestSender(INotificationsDb db, DeliveryExecutor
         delivery.SentAt = result.Success ? delivery.UpdatedAt : null;
         delivery.LastError = result.Error;
         await db.SaveChangesAsync(CancellationToken.None);
+        // Every test send (administrators and users, every channel) is audited with its target and outcome; the caller comes from the context.
+        if (audit is not null)
+            await audit.WriteAsync(new AuditEvent
+            {
+                Action = "notifications.test-sent", Target = channel, Success = result.Success,
+                Details = $"to: {delivery.Target}" + (webhookId is { } id ? $"; webhook: {id}" : "") + (result.Success ? "" : "; error: " + result.Error),
+            }, CancellationToken.None);
         return new NotificationTestResult(result.Success, result.Error, delivery.Id);
     }
 }

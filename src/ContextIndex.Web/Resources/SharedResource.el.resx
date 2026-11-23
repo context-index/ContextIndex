@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>Μόνο εγκεκριμένη γνώση</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# προσπάθεια} other {# προσπάθειες}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Συμβάντα ελέγχου</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>Διατήρηση αρχείου ελέγχου (ημέρες)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>Συμβάντα σχετικά με την ασφάλεια: συνδέσεις, αλλαγές δικαιωμάτων, κλειδιά API και διαμόρφωση.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>Διαγραφή εγγραφών ελέγχου μετά από (ημέρες)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Κάθε αλλαγή και κάθε εξαγωγή: ποιος, πότε, πώς, τι άλλαξε (παλιό → νέο) και το αποτέλεσμα.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# συμβάν} other {# συμβάντα}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>αυτόματα</value></data>
   <data name="Available" xml:space="preserve"><value>Διαθέσιμο</value></data>
@@ -4797,4 +4797,18 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Να επιτραπεί μία φορά</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Μόνο για αυτή την απάντηση. Η συνομιλία μένει ως έχει και θα ρωτήσω ξανά την επόμενη φορά.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Επιτράπηκε η πρόσβαση μία φορά · Έργα ({0})</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>Περιοχή</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>Όλες οι περιοχές</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>Όλα τα κανάλια</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>Διεπαφή χρήστη</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>Γραμμή εντολών</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>Σύστημα</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>Ολόκληρες ημέρες σε UTC.</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>άλλαξε σε</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Αυτόματη διαγραφή εγγραφών ελέγχου</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>Οι εγγραφές ελέγχου παλαιότερες από {0} ημέρες θα διαγράφονται οριστικά κάθε μέρα. Η αλλαγή και κάθε εκκαθάριση καταγράφονται στο αρχείο ελέγχου. Να διαγράφονται αυτόματα;</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>Το 0 διατηρεί τις εγγραφές ελέγχου για πάντα (προεπιλογή). Η ενεργοποίηση της διαγραφής απαιτεί δεύτερη επιβεβαίωση.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Η αυτόματη διαγραφή εγγραφών ελέγχου απαιτεί δεύτερη επιβεβαίωση: οι εγγραφές παλαιότερες από την περίοδο διατήρησης διαγράφονται οριστικά κάθε μέρα.</value></data>
 </root>

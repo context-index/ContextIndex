@@ -820,14 +820,14 @@ public sealed partial class ChatModelRuntime
             var text = fallback.Describe();
             lock (sync) RecordLocked(state, new ModelRuntimeEvent { At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.PlacementFallback, Reason = fallback.Reason, Detail = text });
             logger.LogWarning("Placement of {Model}: {Fallback}", state.Key, text);
-            await AuditAsync(actor, actorId, "chat.model-placement-fallback", state.Key, text);
+            await AuditAsync(actor, actorId, "chat.model-placement-fell-back", state.Key, text);
         }
         if (resolved.PinNotice is { } pin)
         {
             lock (sync)
                 RecordLocked(state, new ModelRuntimeEvent { At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.DevicePinFallback, Reason = pin.Reason, Detail = pin.Detail });
             logger.LogWarning("Placement of {Model}: {Detail} Using automatic placement.", state.Key, pin.Detail);
-            await AuditAsync(actor, actorId, "chat.model-device-pin-fallback", state.Key, pin.Detail);
+            await AuditAsync(actor, actorId, "chat.model-device-pin-fell-back", state.Key, pin.Detail);
         }
     }
 
@@ -842,7 +842,7 @@ public sealed partial class ChatModelRuntime
                     At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.DevicePinFallback, Reason = placement.Notice, Detail = placement.NoticeDetail, InstanceId = placement.InstanceId,
                 });
             logger.LogWarning("Placement of {Model} (instance {Instance}): {Detail}", state.Key, placement.InstanceId, placement.NoticeDetail);
-            await AuditAsync(actor, actorId, "chat.model-device-pin-fallback", state.Key, placement.NoticeDetail);
+            await AuditAsync(actor, actorId, "chat.model-device-pin-fell-back", state.Key, placement.NoticeDetail);
         }
     }
 
