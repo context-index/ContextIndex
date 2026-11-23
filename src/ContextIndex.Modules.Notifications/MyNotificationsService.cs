@@ -137,8 +137,10 @@ public sealed class MyNotificationsService(
             }
             if (row is null)
             {
-                row = new NotificationPreference { UserId = userId, EventType = change.Type, Channel = change.Channel };
-                db.NotificationPreferences.Add(row);
+                // Inserted only when missing, atomically (another request of the user may save the same choice right now), then updated.
+                await db.InsertIfMissingAsync(new NotificationPreference { UserId = userId, EventType = change.Type, Channel = change.Channel, Enabled = change.Enabled },
+                    cancellationToken);
+                row = await db.NotificationPreferences.FirstAsync(p => p.UserId == userId && p.EventType == change.Type && p.Channel == change.Channel, cancellationToken);
                 existing.Add(row);
             }
             row.Enabled = change.Enabled;

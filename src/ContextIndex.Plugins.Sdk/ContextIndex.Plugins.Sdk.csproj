@@ -13,7 +13,7 @@
     <AssemblyVersion>$(ContextIndexPluginApiVersion).0.0.0</AssemblyVersion>
     <IsPackable>true</IsPackable>
     <PackageId>ContextIndex.Plugins.Sdk</PackageId>
-    <Authors>ContextIndex contributors</Authors>
+    <Authors>Husam Ebish</Authors>
     <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <!-- Brand app icon (docs/brand). -->
@@ -26,6 +26,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE.md" Pack="true" PackagePath="\" Visible="false" />
     <None Include="..\..\docs\brand\contextindex-icon-128.png" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
   <ItemGroup>

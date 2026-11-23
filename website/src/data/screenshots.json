@@ -553,6 +553,904 @@
       }
     }
   },
+  "api-access/create": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/api-access/create.ar.dark.png",
+        "width": 456,
+        "height": 661,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "projects",
+          "expiry",
+          "create"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-access/create.ar.light.png",
+        "width": 456,
+        "height": 661,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "projects",
+          "expiry",
+          "create"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/api-access/create.en.dark.png",
+        "width": 456,
+        "height": 672,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "projects",
+          "expiry",
+          "create"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-access/create.en.light.png",
+        "width": 456,
+        "height": 672,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "projects",
+          "expiry",
+          "create"
+        ]
+      }
+    }
+  },
+  "api-access/list": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/api-access/list.ar.dark.png",
+        "width": 608,
+        "height": 786,
+        "kind": "detail",
+        "marks": [
+          "toggles",
+          "prefix",
+          "projects",
+          "status",
+          "revoke"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-access/list.ar.light.png",
+        "width": 608,
+        "height": 786,
+        "kind": "detail",
+        "marks": [
+          "toggles",
+          "prefix",
+          "projects",
+          "status",
+          "revoke"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/api-access/list.en.dark.png",
+        "width": 608,
+        "height": 759,
+        "kind": "detail",
+        "marks": [
+          "toggles",
+          "prefix",
+          "projects",
+          "status",
+          "revoke"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-access/list.en.light.png",
+        "width": 608,
+        "height": 759,
+        "kind": "detail",
+        "marks": [
+          "toggles",
+          "prefix",
+          "projects",
+          "status",
+          "revoke"
+        ]
+      }
+    }
+  },
+  "api-access/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/api-access/page.ar.dark.png",
+        "width": 1100,
+        "height": 915,
+        "kind": "page",
+        "marks": [
+          "create",
+          "list"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-access/page.ar.light.png",
+        "width": 1100,
+        "height": 915,
+        "kind": "page",
+        "marks": [
+          "create",
+          "list"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/api-access/page.en.dark.png",
+        "width": 1100,
+        "height": 891,
+        "kind": "page",
+        "marks": [
+          "create",
+          "list"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-access/page.en.light.png",
+        "width": 1100,
+        "height": 891,
+        "kind": "page",
+        "marks": [
+          "create",
+          "list"
+        ]
+      }
+    }
+  },
+  "api-access/secret": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/api-access/secret.ar.dark.png",
+        "width": 656,
+        "height": 389,
+        "kind": "detail",
+        "marks": [
+          "warning",
+          "secret",
+          "copy",
+          "stored"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-access/secret.ar.light.png",
+        "width": 656,
+        "height": 389,
+        "kind": "detail",
+        "marks": [
+          "warning",
+          "secret",
+          "copy",
+          "stored"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/api-access/secret.en.dark.png",
+        "width": 656,
+        "height": 404,
+        "kind": "detail",
+        "marks": [
+          "warning",
+          "secret",
+          "copy",
+          "stored"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-access/secret.en.light.png",
+        "width": 656,
+        "height": 404,
+        "kind": "detail",
+        "marks": [
+          "warning",
+          "secret",
+          "copy",
+          "stored"
+        ]
+      }
+    }
+  },
+  "api-analytics/charts": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/api-analytics/charts.ar.dark.png",
+        "width": 1024,
+        "height": 738,
+        "kind": "detail",
+        "marks": [
+          "trend",
+          "latency",
+          "status",
+          "slowest"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-analytics/charts.ar.light.png",
+        "width": 1024,
+        "height": 738,
+        "kind": "detail",
+        "marks": [
+          "trend",
+          "latency",
+          "status",
+          "slowest"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/api-analytics/charts.en.dark.png",
+        "width": 1024,
+        "height": 724,
+        "kind": "detail",
+        "marks": [
+          "trend",
+          "latency",
+          "status",
+          "slowest"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-analytics/charts.en.light.png",
+        "width": 1024,
+        "height": 644,
+        "kind": "detail",
+        "marks": [
+          "trend",
+          "latency",
+          "status",
+          "slowest"
+        ]
+      }
+    }
+  },
+  "api-analytics/custom-range": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/api-analytics/custom-range.ar.dark.png",
+        "width": 1006,
+        "height": 323,
+        "kind": "detail",
+        "marks": [
+          "presets",
+          "from",
+          "until",
+          "apply",
+          "hint"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-analytics/custom-range.ar.light.png",
+        "width": 1006,
+        "height": 323,
+        "kind": "detail",
+        "marks": [
+          "presets",
+          "from",
+          "until",
+          "apply",
+          "hint"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/api-analytics/custom-range.en.dark.png",
+        "width": 1006,
+        "height": 321,
+        "kind": "detail",
+        "marks": [
+          "presets",
+          "from",
+          "until",
+          "apply",
+          "hint"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-analytics/custom-range.en.light.png",
+        "width": 1006,
+        "height": 321,
+        "kind": "detail",
+        "marks": [
+          "presets",
+          "from",
+          "until",
+          "apply",
+          "hint"
+        ]
+      }
+    }
+  },
+  "api-analytics/filters": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/api-analytics/filters.ar.dark.png",
+        "width": 984,
+        "height": 430,
+        "kind": "detail",
+        "marks": [
+          "range",
+          "channel",
+          "group-by",
+          "user",
+          "project",
+          "api-key",
+          "auth-method",
+          "client",
+          "endpoint",
+          "buttons"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-analytics/filters.ar.light.png",
+        "width": 984,
+        "height": 430,
+        "kind": "detail",
+        "marks": [
+          "range",
+          "channel",
+          "group-by",
+          "user",
+          "project",
+          "api-key",
+          "auth-method",
+          "client",
+          "endpoint",
+          "buttons"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/api-analytics/filters.en.dark.png",
+        "width": 984,
+        "height": 428,
+        "kind": "detail",
+        "marks": [
+          "range",
+          "channel",
+          "group-by",
+          "user",
+          "project",
+          "api-key",
+          "auth-method",
+          "client",
+          "endpoint",
+          "buttons"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-analytics/filters.en.light.png",
+        "width": 984,
+        "height": 428,
+        "kind": "detail",
+        "marks": [
+          "range",
+          "channel",
+          "group-by",
+          "user",
+          "project",
+          "api-key",
+          "auth-method",
+          "client",
+          "endpoint",
+          "buttons"
+        ]
+      }
+    }
+  },
+  "api-analytics/groups": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/api-analytics/groups.ar.dark.png",
+        "width": 984,
+        "height": 666,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/api-analytics/groups.ar.light.png",
+        "width": 984,
+        "height": 666,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/api-analytics/groups.en.dark.png",
+        "width": 984,
+        "height": 673,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/api-analytics/groups.en.light.png",
+        "width": 984,
+        "height": 411,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "api-analytics/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/api-analytics/page.ar.dark.png",
+        "width": 1100,
+        "height": 981,
+        "kind": "page",
+        "marks": [
+          "actions",
+          "filters",
+          "period",
+          "totals"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-analytics/page.ar.light.png",
+        "width": 1100,
+        "height": 981,
+        "kind": "page",
+        "marks": [
+          "actions",
+          "filters",
+          "period",
+          "totals"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/api-analytics/page.en.dark.png",
+        "width": 1100,
+        "height": 985,
+        "kind": "page",
+        "marks": [
+          "actions",
+          "filters",
+          "period",
+          "totals"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-analytics/page.en.light.png",
+        "width": 1100,
+        "height": 985,
+        "kind": "page",
+        "marks": [
+          "actions",
+          "filters",
+          "period",
+          "totals"
+        ]
+      }
+    }
+  },
+  "api-analytics/totals": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/api-analytics/totals.ar.dark.png",
+        "width": 1024,
+        "height": 450,
+        "kind": "detail",
+        "marks": [
+          "requests",
+          "failures",
+          "latency",
+          "payload",
+          "rejected",
+          "timeouts",
+          "callers"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-analytics/totals.ar.light.png",
+        "width": 1024,
+        "height": 450,
+        "kind": "detail",
+        "marks": [
+          "requests",
+          "failures",
+          "latency",
+          "payload",
+          "rejected",
+          "timeouts",
+          "callers"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/api-analytics/totals.en.dark.png",
+        "width": 1024,
+        "height": 461,
+        "kind": "detail",
+        "marks": [
+          "requests",
+          "failures",
+          "latency",
+          "payload",
+          "rejected",
+          "timeouts",
+          "callers"
+        ]
+      },
+      "light": {
+        "src": "img/docs/api-analytics/totals.en.light.png",
+        "width": 1024,
+        "height": 461,
+        "kind": "detail",
+        "marks": [
+          "requests",
+          "failures",
+          "latency",
+          "payload",
+          "rejected",
+          "timeouts",
+          "callers"
+        ]
+      }
+    }
+  },
+  "api-docs/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/api-docs/page.ar.dark.png",
+        "width": 1100,
+        "height": 851,
+        "kind": "page",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/api-docs/page.ar.light.png",
+        "width": 1100,
+        "height": 851,
+        "kind": "page",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/api-docs/page.en.dark.png",
+        "width": 1100,
+        "height": 851,
+        "kind": "page",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/api-docs/page.en.light.png",
+        "width": 1100,
+        "height": 851,
+        "kind": "page",
+        "marks": []
+      }
+    }
+  },
+  "audit/failures": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/audit/failures.ar.dark.png",
+        "width": 1024,
+        "height": 596,
+        "kind": "detail",
+        "marks": [
+          "action",
+          "actor",
+          "failures",
+          "apply",
+          "result",
+          "total"
+        ]
+      },
+      "light": {
+        "src": "img/docs/audit/failures.ar.light.png",
+        "width": 1024,
+        "height": 596,
+        "kind": "detail",
+        "marks": [
+          "action",
+          "actor",
+          "failures",
+          "apply",
+          "result",
+          "total"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/audit/failures.en.dark.png",
+        "width": 1024,
+        "height": 587,
+        "kind": "detail",
+        "marks": [
+          "action",
+          "actor",
+          "failures",
+          "apply",
+          "result",
+          "total"
+        ]
+      },
+      "light": {
+        "src": "img/docs/audit/failures.en.light.png",
+        "width": 1024,
+        "height": 587,
+        "kind": "detail",
+        "marks": [
+          "action",
+          "actor",
+          "failures",
+          "apply",
+          "result",
+          "total"
+        ]
+      }
+    }
+  },
+  "audit/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/audit/page.ar.dark.png",
+        "width": 1100,
+        "height": 1170,
+        "kind": "page",
+        "marks": [
+          "refresh",
+          "filters",
+          "table"
+        ]
+      },
+      "light": {
+        "src": "img/docs/audit/page.ar.light.png",
+        "width": 1100,
+        "height": 1209,
+        "kind": "page",
+        "marks": [
+          "refresh",
+          "filters",
+          "table"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/audit/page.en.dark.png",
+        "width": 1100,
+        "height": 1230,
+        "kind": "page",
+        "marks": [
+          "refresh",
+          "filters",
+          "table"
+        ]
+      },
+      "light": {
+        "src": "img/docs/audit/page.en.light.png",
+        "width": 1100,
+        "height": 1368,
+        "kind": "page",
+        "marks": [
+          "refresh",
+          "filters",
+          "table"
+        ]
+      }
+    }
+  },
+  "chat-analytics/by-model": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/chat-analytics/by-model.ar.dark.png",
+        "width": 1024,
+        "height": 404,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/chat-analytics/by-model.ar.light.png",
+        "width": 1024,
+        "height": 404,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/chat-analytics/by-model.en.dark.png",
+        "width": 1024,
+        "height": 402,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/chat-analytics/by-model.en.light.png",
+        "width": 1024,
+        "height": 402,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "chat-analytics/by-user": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/chat-analytics/by-user.ar.dark.png",
+        "width": 984,
+        "height": 274,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/chat-analytics/by-user.ar.light.png",
+        "width": 984,
+        "height": 274,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/chat-analytics/by-user.en.dark.png",
+        "width": 984,
+        "height": 311,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/chat-analytics/by-user.en.light.png",
+        "width": 984,
+        "height": 311,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "chat-analytics/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/chat-analytics/page.ar.dark.png",
+        "width": 1100,
+        "height": 996,
+        "kind": "page",
+        "marks": [
+          "filters",
+          "period",
+          "totals",
+          "chart"
+        ]
+      },
+      "light": {
+        "src": "img/docs/chat-analytics/page.ar.light.png",
+        "width": 1100,
+        "height": 996,
+        "kind": "page",
+        "marks": [
+          "filters",
+          "period",
+          "totals",
+          "chart"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/chat-analytics/page.en.dark.png",
+        "width": 1100,
+        "height": 1003,
+        "kind": "page",
+        "marks": [
+          "filters",
+          "period",
+          "totals",
+          "chart"
+        ]
+      },
+      "light": {
+        "src": "img/docs/chat-analytics/page.en.light.png",
+        "width": 1100,
+        "height": 1003,
+        "kind": "page",
+        "marks": [
+          "filters",
+          "period",
+          "totals",
+          "chart"
+        ]
+      }
+    }
+  },
+  "chat-analytics/totals": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/chat-analytics/totals.ar.dark.png",
+        "width": 1024,
+        "height": 484,
+        "kind": "detail",
+        "marks": [
+          "conversations",
+          "questions",
+          "tokens",
+          "speed",
+          "answer-time",
+          "errors",
+          "feedback",
+          "tools",
+          "users"
+        ]
+      },
+      "light": {
+        "src": "img/docs/chat-analytics/totals.ar.light.png",
+        "width": 1024,
+        "height": 484,
+        "kind": "detail",
+        "marks": [
+          "conversations",
+          "questions",
+          "tokens",
+          "speed",
+          "answer-time",
+          "errors",
+          "feedback",
+          "tools",
+          "users"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/chat-analytics/totals.en.dark.png",
+        "width": 1024,
+        "height": 478,
+        "kind": "detail",
+        "marks": [
+          "conversations",
+          "questions",
+          "tokens",
+          "speed",
+          "answer-time",
+          "errors",
+          "feedback",
+          "tools",
+          "users"
+        ]
+      },
+      "light": {
+        "src": "img/docs/chat-analytics/totals.en.light.png",
+        "width": 1024,
+        "height": 478,
+        "kind": "detail",
+        "marks": [
+          "conversations",
+          "questions",
+          "tokens",
+          "speed",
+          "answer-time",
+          "errors",
+          "feedback",
+          "tools",
+          "users"
+        ]
+      }
+    }
+  },
   "chat/answer": {
     "ar": {
       "dark": {
@@ -1551,6 +2449,1336 @@
       }
     }
   },
+  "database-connections/checks": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/database-connections/checks.ar.dark.png",
+        "width": 546,
+        "height": 970,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/database-connections/checks.ar.light.png",
+        "width": 546,
+        "height": 970,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/database-connections/checks.en.dark.png",
+        "width": 546,
+        "height": 1027,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/database-connections/checks.en.light.png",
+        "width": 546,
+        "height": 1027,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "database-connections/form": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/database-connections/form.ar.dark.png",
+        "width": 548,
+        "height": 1427,
+        "kind": "detail",
+        "marks": [
+          "host",
+          "port",
+          "user",
+          "password",
+          "runtime-user",
+          "tls",
+          "validation",
+          "root",
+          "timeout",
+          "maintenance",
+          "probe",
+          "buttons"
+        ]
+      },
+      "light": {
+        "src": "img/docs/database-connections/form.ar.light.png",
+        "width": 548,
+        "height": 1427,
+        "kind": "detail",
+        "marks": [
+          "host",
+          "port",
+          "user",
+          "password",
+          "runtime-user",
+          "tls",
+          "validation",
+          "root",
+          "timeout",
+          "maintenance",
+          "probe",
+          "buttons"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/database-connections/form.en.dark.png",
+        "width": 548,
+        "height": 1456,
+        "kind": "detail",
+        "marks": [
+          "host",
+          "port",
+          "user",
+          "password",
+          "runtime-user",
+          "tls",
+          "validation",
+          "root",
+          "timeout",
+          "maintenance",
+          "probe",
+          "buttons"
+        ]
+      },
+      "light": {
+        "src": "img/docs/database-connections/form.en.light.png",
+        "width": 548,
+        "height": 1456,
+        "kind": "detail",
+        "marks": [
+          "host",
+          "port",
+          "user",
+          "password",
+          "runtime-user",
+          "tls",
+          "validation",
+          "root",
+          "timeout",
+          "maintenance",
+          "probe",
+          "buttons"
+        ]
+      }
+    }
+  },
+  "database-connections/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/database-connections/page.ar.dark.png",
+        "width": 1100,
+        "height": 1501,
+        "kind": "page",
+        "marks": [
+          "connection",
+          "defaults",
+          "management"
+        ]
+      },
+      "light": {
+        "src": "img/docs/database-connections/page.ar.light.png",
+        "width": 1100,
+        "height": 1501,
+        "kind": "page",
+        "marks": [
+          "connection",
+          "defaults",
+          "management"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/database-connections/page.en.dark.png",
+        "width": 1100,
+        "height": 1504,
+        "kind": "page",
+        "marks": [
+          "connection",
+          "defaults",
+          "management"
+        ]
+      },
+      "light": {
+        "src": "img/docs/database-connections/page.en.light.png",
+        "width": 1100,
+        "height": 1504,
+        "kind": "page",
+        "marks": [
+          "connection",
+          "defaults",
+          "management"
+        ]
+      }
+    }
+  },
+  "database-connections/project-databases": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/database-connections/project-databases.ar.dark.png",
+        "width": 548,
+        "height": 495,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/database-connections/project-databases.ar.light.png",
+        "width": 548,
+        "height": 495,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/database-connections/project-databases.en.dark.png",
+        "width": 548,
+        "height": 550,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/database-connections/project-databases.en.light.png",
+        "width": 548,
+        "height": 550,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "database-connections/usage": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/database-connections/usage.ar.dark.png",
+        "width": 548,
+        "height": 611,
+        "kind": "detail",
+        "marks": [
+          "sqlite",
+          "journal",
+          "no-postgres"
+        ]
+      },
+      "light": {
+        "src": "img/docs/database-connections/usage.ar.light.png",
+        "width": 548,
+        "height": 611,
+        "kind": "detail",
+        "marks": [
+          "sqlite",
+          "journal",
+          "no-postgres"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/database-connections/usage.en.dark.png",
+        "width": 548,
+        "height": 631,
+        "kind": "detail",
+        "marks": [
+          "sqlite",
+          "journal",
+          "no-postgres"
+        ]
+      },
+      "light": {
+        "src": "img/docs/database-connections/usage.en.light.png",
+        "width": 548,
+        "height": 631,
+        "kind": "detail",
+        "marks": [
+          "sqlite",
+          "journal",
+          "no-postgres"
+        ]
+      }
+    }
+  },
+  "database/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/database/page.ar.dark.png",
+        "width": 1100,
+        "height": 887,
+        "kind": "page",
+        "marks": [
+          "warning",
+          "provider",
+          "buttons",
+          "current"
+        ]
+      },
+      "light": {
+        "src": "img/docs/database/page.ar.light.png",
+        "width": 1100,
+        "height": 887,
+        "kind": "page",
+        "marks": [
+          "warning",
+          "provider",
+          "buttons",
+          "current"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/database/page.en.dark.png",
+        "width": 1100,
+        "height": 887,
+        "kind": "page",
+        "marks": [
+          "warning",
+          "provider",
+          "buttons",
+          "current"
+        ]
+      },
+      "light": {
+        "src": "img/docs/database/page.en.light.png",
+        "width": 1100,
+        "height": 887,
+        "kind": "page",
+        "marks": [
+          "warning",
+          "provider",
+          "buttons",
+          "current"
+        ]
+      }
+    }
+  },
+  "database/postgres-selected": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/database/postgres-selected.ar.dark.png",
+        "width": 612,
+        "height": 1100,
+        "kind": "detail",
+        "marks": [
+          "migrate",
+          "createdb",
+          "source",
+          "connection"
+        ]
+      },
+      "light": {
+        "src": "img/docs/database/postgres-selected.ar.light.png",
+        "width": 612,
+        "height": 1100,
+        "kind": "detail",
+        "marks": [
+          "migrate",
+          "createdb",
+          "source",
+          "connection"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/database/postgres-selected.en.dark.png",
+        "width": 612,
+        "height": 1160,
+        "kind": "detail",
+        "marks": [
+          "migrate",
+          "createdb",
+          "source",
+          "connection"
+        ]
+      },
+      "light": {
+        "src": "img/docs/database/postgres-selected.en.light.png",
+        "width": 612,
+        "height": 1160,
+        "kind": "detail",
+        "marks": [
+          "migrate",
+          "createdb",
+          "source",
+          "connection"
+        ]
+      }
+    }
+  },
+  "deployment/central-brand": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/deployment/central-brand.ar.dark.png",
+        "width": 355,
+        "height": 179,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/deployment/central-brand.ar.light.png",
+        "width": 355,
+        "height": 179,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/deployment/central-brand.en.dark.png",
+        "width": 355,
+        "height": 178,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/deployment/central-brand.en.light.png",
+        "width": 355,
+        "height": 178,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "deployment/central-policy": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/deployment/central-policy.ar.dark.png",
+        "width": 984,
+        "height": 413,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "roots",
+          "denied",
+          "hosts"
+        ]
+      },
+      "light": {
+        "src": "img/docs/deployment/central-policy.ar.light.png",
+        "width": 984,
+        "height": 413,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "roots",
+          "denied",
+          "hosts"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/deployment/central-policy.en.dark.png",
+        "width": 984,
+        "height": 406,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "roots",
+          "denied",
+          "hosts"
+        ]
+      },
+      "light": {
+        "src": "img/docs/deployment/central-policy.en.light.png",
+        "width": 984,
+        "height": 406,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "roots",
+          "denied",
+          "hosts"
+        ]
+      }
+    }
+  },
+  "deployment/central-system": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/deployment/central-system.ar.dark.png",
+        "width": 532,
+        "height": 811,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "base-url",
+          "remote-mcp",
+          "oidc"
+        ]
+      },
+      "light": {
+        "src": "img/docs/deployment/central-system.ar.light.png",
+        "width": 532,
+        "height": 811,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "base-url",
+          "remote-mcp",
+          "oidc"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/deployment/central-system.en.dark.png",
+        "width": 532,
+        "height": 804,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "base-url",
+          "remote-mcp",
+          "oidc"
+        ]
+      },
+      "light": {
+        "src": "img/docs/deployment/central-system.en.light.png",
+        "width": 532,
+        "height": 804,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "base-url",
+          "remote-mcp",
+          "oidc"
+        ]
+      }
+    }
+  },
+  "developers/credentials": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/developers/credentials.ar.dark.png",
+        "width": 516,
+        "height": 693,
+        "kind": "detail",
+        "marks": [
+          "keys",
+          "links"
+        ]
+      },
+      "light": {
+        "src": "img/docs/developers/credentials.ar.light.png",
+        "width": 516,
+        "height": 693,
+        "kind": "detail",
+        "marks": [
+          "keys",
+          "links"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/developers/credentials.en.dark.png",
+        "width": 516,
+        "height": 672,
+        "kind": "detail",
+        "marks": [
+          "keys",
+          "links"
+        ]
+      },
+      "light": {
+        "src": "img/docs/developers/credentials.en.light.png",
+        "width": 516,
+        "height": 672,
+        "kind": "detail",
+        "marks": [
+          "keys",
+          "links"
+        ]
+      }
+    }
+  },
+  "developers/http-api": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/developers/http-api.ar.dark.png",
+        "width": 516,
+        "height": 454,
+        "kind": "detail",
+        "marks": [
+          "base-url",
+          "docs-url",
+          "key-hint",
+          "buttons"
+        ]
+      },
+      "light": {
+        "src": "img/docs/developers/http-api.ar.light.png",
+        "width": 516,
+        "height": 454,
+        "kind": "detail",
+        "marks": [
+          "base-url",
+          "docs-url",
+          "key-hint",
+          "buttons"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/developers/http-api.en.dark.png",
+        "width": 516,
+        "height": 456,
+        "kind": "detail",
+        "marks": [
+          "base-url",
+          "docs-url",
+          "key-hint",
+          "buttons"
+        ]
+      },
+      "light": {
+        "src": "img/docs/developers/http-api.en.light.png",
+        "width": 516,
+        "height": 456,
+        "kind": "detail",
+        "marks": [
+          "base-url",
+          "docs-url",
+          "key-hint",
+          "buttons"
+        ]
+      }
+    }
+  },
+  "developers/local": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/developers/local.ar.dark.png",
+        "width": 548,
+        "height": 790,
+        "kind": "detail",
+        "marks": [
+          "client",
+          "cli",
+          "register",
+          "verify",
+          "data-dir"
+        ]
+      },
+      "light": {
+        "src": "img/docs/developers/local.ar.light.png",
+        "width": 548,
+        "height": 790,
+        "kind": "detail",
+        "marks": [
+          "client",
+          "cli",
+          "register",
+          "verify",
+          "data-dir"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/developers/local.en.dark.png",
+        "width": 548,
+        "height": 797,
+        "kind": "detail",
+        "marks": [
+          "client",
+          "cli",
+          "register",
+          "verify",
+          "data-dir"
+        ]
+      },
+      "light": {
+        "src": "img/docs/developers/local.en.light.png",
+        "width": 548,
+        "height": 797,
+        "kind": "detail",
+        "marks": [
+          "client",
+          "cli",
+          "register",
+          "verify",
+          "data-dir"
+        ]
+      }
+    }
+  },
+  "developers/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/developers/page.ar.dark.png",
+        "width": 1100,
+        "height": 2433,
+        "kind": "page",
+        "marks": [
+          "read-only",
+          "transport",
+          "credentials",
+          "http-api",
+          "tools"
+        ]
+      },
+      "light": {
+        "src": "img/docs/developers/page.ar.light.png",
+        "width": 1100,
+        "height": 2433,
+        "kind": "page",
+        "marks": [
+          "read-only",
+          "transport",
+          "credentials",
+          "http-api",
+          "tools"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/developers/page.en.dark.png",
+        "width": 1100,
+        "height": 2368,
+        "kind": "page",
+        "marks": [
+          "read-only",
+          "transport",
+          "credentials",
+          "http-api",
+          "tools"
+        ]
+      },
+      "light": {
+        "src": "img/docs/developers/page.en.light.png",
+        "width": 1100,
+        "height": 2368,
+        "kind": "page",
+        "marks": [
+          "read-only",
+          "transport",
+          "credentials",
+          "http-api",
+          "tools"
+        ]
+      }
+    }
+  },
+  "developers/remote": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/developers/remote.ar.dark.png",
+        "width": 548,
+        "height": 1021,
+        "kind": "detail",
+        "marks": [
+          "endpoint",
+          "client",
+          "key",
+          "register"
+        ]
+      },
+      "light": {
+        "src": "img/docs/developers/remote.ar.light.png",
+        "width": 548,
+        "height": 1021,
+        "kind": "detail",
+        "marks": [
+          "endpoint",
+          "client",
+          "key",
+          "register"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/developers/remote.en.dark.png",
+        "width": 548,
+        "height": 1024,
+        "kind": "detail",
+        "marks": [
+          "endpoint",
+          "client",
+          "key",
+          "register"
+        ]
+      },
+      "light": {
+        "src": "img/docs/developers/remote.en.light.png",
+        "width": 548,
+        "height": 1024,
+        "kind": "detail",
+        "marks": [
+          "endpoint",
+          "client",
+          "key",
+          "register"
+        ]
+      }
+    }
+  },
+  "diagnostics/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/diagnostics/page.ar.dark.png",
+        "width": 1100,
+        "height": 1470,
+        "kind": "page",
+        "marks": [
+          "tiles",
+          "system",
+          "storage",
+          "policy",
+          "errors"
+        ]
+      },
+      "light": {
+        "src": "img/docs/diagnostics/page.ar.light.png",
+        "width": 1100,
+        "height": 1470,
+        "kind": "page",
+        "marks": [
+          "tiles",
+          "system",
+          "storage",
+          "policy",
+          "errors"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/diagnostics/page.en.dark.png",
+        "width": 1100,
+        "height": 1457,
+        "kind": "page",
+        "marks": [
+          "tiles",
+          "system",
+          "storage",
+          "policy",
+          "errors"
+        ]
+      },
+      "light": {
+        "src": "img/docs/diagnostics/page.en.light.png",
+        "width": 1100,
+        "height": 1457,
+        "kind": "page",
+        "marks": [
+          "tiles",
+          "system",
+          "storage",
+          "policy",
+          "errors"
+        ]
+      }
+    }
+  },
+  "embeddings/change-model": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/embeddings/change-model.ar.dark.png",
+        "width": 956,
+        "height": 1200,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/embeddings/change-model.ar.light.png",
+        "width": 956,
+        "height": 1200,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/embeddings/change-model.en.dark.png",
+        "width": 956,
+        "height": 1200,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/embeddings/change-model.en.light.png",
+        "width": 956,
+        "height": 1200,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "embeddings/downloading": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/embeddings/downloading.ar.dark.png",
+        "width": 942,
+        "height": 346,
+        "kind": "detail",
+        "marks": [
+          "state",
+          "progress"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/downloading.ar.light.png",
+        "width": 942,
+        "height": 346,
+        "kind": "detail",
+        "marks": [
+          "state",
+          "progress"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/embeddings/downloading.en.dark.png",
+        "width": 942,
+        "height": 370,
+        "kind": "detail",
+        "marks": [
+          "state",
+          "progress"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/downloading.en.light.png",
+        "width": 942,
+        "height": 370,
+        "kind": "detail",
+        "marks": [
+          "state",
+          "progress"
+        ]
+      }
+    }
+  },
+  "embeddings/license": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/embeddings/license.ar.dark.png",
+        "width": 656,
+        "height": 426,
+        "kind": "detail",
+        "marks": [
+          "terms",
+          "accept",
+          "download"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/license.ar.light.png",
+        "width": 656,
+        "height": 426,
+        "kind": "detail",
+        "marks": [
+          "terms",
+          "accept",
+          "download"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/embeddings/license.en.dark.png",
+        "width": 656,
+        "height": 420,
+        "kind": "detail",
+        "marks": [
+          "terms",
+          "accept",
+          "download"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/license.en.light.png",
+        "width": 656,
+        "height": 420,
+        "kind": "detail",
+        "marks": [
+          "terms",
+          "accept",
+          "download"
+        ]
+      }
+    }
+  },
+  "embeddings/model-card": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/embeddings/model-card.ar.dark.png",
+        "width": 942,
+        "height": 472,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "badges",
+          "advice",
+          "facts",
+          "measured",
+          "actions",
+          "manual"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/model-card.ar.light.png",
+        "width": 942,
+        "height": 472,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "badges",
+          "advice",
+          "facts",
+          "measured",
+          "actions",
+          "manual"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/embeddings/model-card.en.dark.png",
+        "width": 942,
+        "height": 508,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "badges",
+          "advice",
+          "facts",
+          "measured",
+          "actions",
+          "manual"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/model-card.en.light.png",
+        "width": 942,
+        "height": 508,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "badges",
+          "advice",
+          "facts",
+          "measured",
+          "actions",
+          "manual"
+        ]
+      }
+    }
+  },
+  "embeddings/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/embeddings/page.ar.dark.png",
+        "width": 1100,
+        "height": 1002,
+        "kind": "page",
+        "marks": [
+          "new-profile",
+          "tabs",
+          "hint",
+          "default-model"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/page.ar.light.png",
+        "width": 1100,
+        "height": 1002,
+        "kind": "page",
+        "marks": [
+          "new-profile",
+          "tabs",
+          "hint",
+          "default-model"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/embeddings/page.en.dark.png",
+        "width": 1100,
+        "height": 1054,
+        "kind": "page",
+        "marks": [
+          "new-profile",
+          "tabs",
+          "hint",
+          "default-model"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/page.en.light.png",
+        "width": 1100,
+        "height": 1054,
+        "kind": "page",
+        "marks": [
+          "new-profile",
+          "tabs",
+          "hint",
+          "default-model"
+        ]
+      }
+    }
+  },
+  "embeddings/profile-editor": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/embeddings/profile-editor.ar.dark.png",
+        "width": 656,
+        "height": 794,
+        "kind": "detail",
+        "marks": [
+          "id",
+          "name",
+          "provider",
+          "model",
+          "dimensions",
+          "tokens",
+          "batch",
+          "revision",
+          "prefixes",
+          "switches"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/profile-editor.ar.light.png",
+        "width": 656,
+        "height": 794,
+        "kind": "detail",
+        "marks": [
+          "id",
+          "name",
+          "provider",
+          "model",
+          "dimensions",
+          "tokens",
+          "batch",
+          "revision",
+          "prefixes",
+          "switches"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/embeddings/profile-editor.en.dark.png",
+        "width": 656,
+        "height": 782,
+        "kind": "detail",
+        "marks": [
+          "id",
+          "name",
+          "provider",
+          "model",
+          "dimensions",
+          "tokens",
+          "batch",
+          "revision",
+          "prefixes",
+          "switches"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/profile-editor.en.light.png",
+        "width": 656,
+        "height": 782,
+        "kind": "detail",
+        "marks": [
+          "id",
+          "name",
+          "provider",
+          "model",
+          "dimensions",
+          "tokens",
+          "batch",
+          "revision",
+          "prefixes",
+          "switches"
+        ]
+      }
+    }
+  },
+  "embeddings/profiles": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/embeddings/profiles.ar.dark.png",
+        "width": 982,
+        "height": 321,
+        "kind": "detail",
+        "marks": [
+          "profile",
+          "status",
+          "progress",
+          "actions"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/profiles.ar.light.png",
+        "width": 982,
+        "height": 321,
+        "kind": "detail",
+        "marks": [
+          "profile",
+          "status",
+          "progress",
+          "actions"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/embeddings/profiles.en.dark.png",
+        "width": 982,
+        "height": 351,
+        "kind": "detail",
+        "marks": [
+          "profile",
+          "status",
+          "progress",
+          "actions"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/profiles.en.light.png",
+        "width": 982,
+        "height": 351,
+        "kind": "detail",
+        "marks": [
+          "profile",
+          "status",
+          "progress",
+          "actions"
+        ]
+      }
+    }
+  },
+  "embeddings/projects": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/embeddings/projects.ar.dark.png",
+        "width": 982,
+        "height": 752,
+        "kind": "detail",
+        "marks": [
+          "search",
+          "filter",
+          "actions",
+          "model",
+          "progress"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/projects.ar.light.png",
+        "width": 982,
+        "height": 752,
+        "kind": "detail",
+        "marks": [
+          "search",
+          "filter",
+          "actions",
+          "model",
+          "progress"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/embeddings/projects.en.dark.png",
+        "width": 982,
+        "height": 990,
+        "kind": "detail",
+        "marks": [
+          "search",
+          "filter",
+          "actions",
+          "model",
+          "progress"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/projects.en.light.png",
+        "width": 982,
+        "height": 990,
+        "kind": "detail",
+        "marks": [
+          "search",
+          "filter",
+          "actions",
+          "model",
+          "progress"
+        ]
+      }
+    }
+  },
+  "embeddings/use-model": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/embeddings/use-model.ar.dark.png",
+        "width": 656,
+        "height": 825,
+        "kind": "detail",
+        "marks": [
+          "size",
+          "default",
+          "affected",
+          "estimate",
+          "reembed"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/use-model.ar.light.png",
+        "width": 656,
+        "height": 825,
+        "kind": "detail",
+        "marks": [
+          "size",
+          "default",
+          "affected",
+          "estimate",
+          "reembed"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/embeddings/use-model.en.dark.png",
+        "width": 656,
+        "height": 824,
+        "kind": "detail",
+        "marks": [
+          "size",
+          "default",
+          "affected",
+          "estimate",
+          "reembed"
+        ]
+      },
+      "light": {
+        "src": "img/docs/embeddings/use-model.en.light.png",
+        "width": 656,
+        "height": 824,
+        "kind": "detail",
+        "marks": [
+          "size",
+          "default",
+          "affected",
+          "estimate",
+          "reembed"
+        ]
+      }
+    }
+  },
   "explorer/entity": {
     "ar": {
       "dark": {
@@ -2379,6 +4607,412 @@
       }
     }
   },
+  "indexing/diagnostics": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/indexing/diagnostics.ar.dark.png",
+        "width": 984,
+        "height": 814,
+        "kind": "detail",
+        "marks": [
+          "filters",
+          "run",
+          "table"
+        ]
+      },
+      "light": {
+        "src": "img/docs/indexing/diagnostics.ar.light.png",
+        "width": 984,
+        "height": 814,
+        "kind": "detail",
+        "marks": [
+          "filters",
+          "run",
+          "table"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/indexing/diagnostics.en.dark.png",
+        "width": 984,
+        "height": 797,
+        "kind": "detail",
+        "marks": [
+          "filters",
+          "run",
+          "table"
+        ]
+      },
+      "light": {
+        "src": "img/docs/indexing/diagnostics.en.light.png",
+        "width": 984,
+        "height": 797,
+        "kind": "detail",
+        "marks": [
+          "filters",
+          "run",
+          "table"
+        ]
+      }
+    }
+  },
+  "indexing/now": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/indexing/now.ar.dark.png",
+        "width": 984,
+        "height": 267,
+        "kind": "detail",
+        "marks": [
+          "project",
+          "phase",
+          "counts",
+          "percent",
+          "cancel"
+        ]
+      },
+      "light": {
+        "src": "img/docs/indexing/now.ar.light.png",
+        "width": 984,
+        "height": 267,
+        "kind": "detail",
+        "marks": [
+          "project",
+          "phase",
+          "counts",
+          "percent",
+          "cancel"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/indexing/now.en.dark.png",
+        "width": 984,
+        "height": 266,
+        "kind": "detail",
+        "marks": [
+          "project",
+          "phase",
+          "counts",
+          "percent",
+          "cancel"
+        ]
+      },
+      "light": {
+        "src": "img/docs/indexing/now.en.light.png",
+        "width": 984,
+        "height": 266,
+        "kind": "detail",
+        "marks": [
+          "project",
+          "phase",
+          "counts",
+          "percent",
+          "cancel"
+        ]
+      }
+    }
+  },
+  "indexing/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/indexing/page.ar.dark.png",
+        "width": 1100,
+        "height": 2108,
+        "kind": "page",
+        "marks": [
+          "now",
+          "status",
+          "history",
+          "diagnostics"
+        ]
+      },
+      "light": {
+        "src": "img/docs/indexing/page.ar.light.png",
+        "width": 1100,
+        "height": 2108,
+        "kind": "page",
+        "marks": [
+          "now",
+          "status",
+          "history",
+          "diagnostics"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/indexing/page.en.dark.png",
+        "width": 1100,
+        "height": 2106,
+        "kind": "page",
+        "marks": [
+          "now",
+          "status",
+          "history",
+          "diagnostics"
+        ]
+      },
+      "light": {
+        "src": "img/docs/indexing/page.en.light.png",
+        "width": 1100,
+        "height": 2106,
+        "kind": "page",
+        "marks": [
+          "now",
+          "status",
+          "history",
+          "diagnostics"
+        ]
+      }
+    }
+  },
+  "indexing/run": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/indexing/run.ar.dark.png",
+        "width": 1100,
+        "height": 1317,
+        "kind": "page",
+        "marks": [
+          "header",
+          "metrics",
+          "timings",
+          "results",
+          "log"
+        ]
+      },
+      "light": {
+        "src": "img/docs/indexing/run.ar.light.png",
+        "width": 1100,
+        "height": 1317,
+        "kind": "page",
+        "marks": [
+          "header",
+          "metrics",
+          "timings",
+          "results",
+          "log"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/indexing/run.en.dark.png",
+        "width": 1100,
+        "height": 1293,
+        "kind": "page",
+        "marks": [
+          "header",
+          "metrics",
+          "timings",
+          "results",
+          "log"
+        ]
+      },
+      "light": {
+        "src": "img/docs/indexing/run.en.light.png",
+        "width": 1100,
+        "height": 1293,
+        "kind": "page",
+        "marks": [
+          "header",
+          "metrics",
+          "timings",
+          "results",
+          "log"
+        ]
+      }
+    }
+  },
+  "indexing/run-filters": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/indexing/run-filters.ar.dark.png",
+        "width": 1022,
+        "height": 313,
+        "kind": "detail",
+        "marks": [
+          "status",
+          "trigger",
+          "kind",
+          "from",
+          "to",
+          "file",
+          "apply"
+        ]
+      },
+      "light": {
+        "src": "img/docs/indexing/run-filters.ar.light.png",
+        "width": 1022,
+        "height": 313,
+        "kind": "detail",
+        "marks": [
+          "status",
+          "trigger",
+          "kind",
+          "from",
+          "to",
+          "file",
+          "apply"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/indexing/run-filters.en.dark.png",
+        "width": 1022,
+        "height": 311,
+        "kind": "detail",
+        "marks": [
+          "status",
+          "trigger",
+          "kind",
+          "from",
+          "to",
+          "file",
+          "apply"
+        ]
+      },
+      "light": {
+        "src": "img/docs/indexing/run-filters.en.light.png",
+        "width": 1022,
+        "height": 311,
+        "kind": "detail",
+        "marks": [
+          "status",
+          "trigger",
+          "kind",
+          "from",
+          "to",
+          "file",
+          "apply"
+        ]
+      }
+    }
+  },
+  "indexing/run-log": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/indexing/run-log.ar.dark.png",
+        "width": 984,
+        "height": 497,
+        "kind": "detail",
+        "marks": [
+          "export",
+          "level",
+          "stage",
+          "file",
+          "text",
+          "order",
+          "entry"
+        ]
+      },
+      "light": {
+        "src": "img/docs/indexing/run-log.ar.light.png",
+        "width": 984,
+        "height": 497,
+        "kind": "detail",
+        "marks": [
+          "export",
+          "level",
+          "stage",
+          "file",
+          "text",
+          "order",
+          "entry"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/indexing/run-log.en.dark.png",
+        "width": 984,
+        "height": 489,
+        "kind": "detail",
+        "marks": [
+          "export",
+          "level",
+          "stage",
+          "file",
+          "text",
+          "order",
+          "entry"
+        ]
+      },
+      "light": {
+        "src": "img/docs/indexing/run-log.en.light.png",
+        "width": 984,
+        "height": 489,
+        "kind": "detail",
+        "marks": [
+          "export",
+          "level",
+          "stage",
+          "file",
+          "text",
+          "order",
+          "entry"
+        ]
+      }
+    }
+  },
+  "indexing/runs": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/indexing/runs.ar.dark.png",
+        "width": 982,
+        "height": 816,
+        "kind": "detail",
+        "marks": [
+          "status",
+          "counts",
+          "log",
+          "diagnostics"
+        ]
+      },
+      "light": {
+        "src": "img/docs/indexing/runs.ar.light.png",
+        "width": 982,
+        "height": 816,
+        "kind": "detail",
+        "marks": [
+          "status",
+          "counts",
+          "log",
+          "diagnostics"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/indexing/runs.en.dark.png",
+        "width": 982,
+        "height": 809,
+        "kind": "detail",
+        "marks": [
+          "status",
+          "counts",
+          "log",
+          "diagnostics"
+        ]
+      },
+      "light": {
+        "src": "img/docs/indexing/runs.en.light.png",
+        "width": 982,
+        "height": 809,
+        "kind": "detail",
+        "marks": [
+          "status",
+          "counts",
+          "log",
+          "diagnostics"
+        ]
+      }
+    }
+  },
   "interface/collapsed": {
     "ar": {
       "dark": {
@@ -2901,6 +5535,1922 @@
       }
     }
   },
+  "mcp-analytics/breakdowns": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/mcp-analytics/breakdowns.ar.dark.png",
+        "width": 1024,
+        "height": 1171,
+        "kind": "detail",
+        "marks": [
+          "transport",
+          "caller",
+          "client-label",
+          "user",
+          "project"
+        ]
+      },
+      "light": {
+        "src": "img/docs/mcp-analytics/breakdowns.ar.light.png",
+        "width": 1024,
+        "height": 1171,
+        "kind": "detail",
+        "marks": [
+          "transport",
+          "caller",
+          "client-label",
+          "user",
+          "project"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/mcp-analytics/breakdowns.en.dark.png",
+        "width": 1024,
+        "height": 1122,
+        "kind": "detail",
+        "marks": [
+          "transport",
+          "caller",
+          "client-label",
+          "user",
+          "project"
+        ]
+      },
+      "light": {
+        "src": "img/docs/mcp-analytics/breakdowns.en.light.png",
+        "width": 1024,
+        "height": 1122,
+        "kind": "detail",
+        "marks": [
+          "transport",
+          "caller",
+          "client-label",
+          "user",
+          "project"
+        ]
+      }
+    }
+  },
+  "mcp-analytics/filters": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/mcp-analytics/filters.ar.dark.png",
+        "width": 984,
+        "height": 430,
+        "kind": "detail",
+        "marks": [
+          "range",
+          "group-by",
+          "transport",
+          "user",
+          "project",
+          "api-key",
+          "auth-method",
+          "client",
+          "tool",
+          "buttons"
+        ]
+      },
+      "light": {
+        "src": "img/docs/mcp-analytics/filters.ar.light.png",
+        "width": 984,
+        "height": 430,
+        "kind": "detail",
+        "marks": [
+          "range",
+          "group-by",
+          "transport",
+          "user",
+          "project",
+          "api-key",
+          "auth-method",
+          "client",
+          "tool",
+          "buttons"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/mcp-analytics/filters.en.dark.png",
+        "width": 984,
+        "height": 428,
+        "kind": "detail",
+        "marks": [
+          "range",
+          "group-by",
+          "transport",
+          "user",
+          "project",
+          "api-key",
+          "auth-method",
+          "client",
+          "tool",
+          "buttons"
+        ]
+      },
+      "light": {
+        "src": "img/docs/mcp-analytics/filters.en.light.png",
+        "width": 984,
+        "height": 428,
+        "kind": "detail",
+        "marks": [
+          "range",
+          "group-by",
+          "transport",
+          "user",
+          "project",
+          "api-key",
+          "auth-method",
+          "client",
+          "tool",
+          "buttons"
+        ]
+      }
+    }
+  },
+  "mcp-analytics/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/mcp-analytics/page.ar.dark.png",
+        "width": 1100,
+        "height": 1098,
+        "kind": "page",
+        "marks": [
+          "filters",
+          "sessions",
+          "totals"
+        ]
+      },
+      "light": {
+        "src": "img/docs/mcp-analytics/page.ar.light.png",
+        "width": 1100,
+        "height": 1098,
+        "kind": "page",
+        "marks": [
+          "filters",
+          "sessions",
+          "totals"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/mcp-analytics/page.en.dark.png",
+        "width": 1100,
+        "height": 1074,
+        "kind": "page",
+        "marks": [
+          "filters",
+          "sessions",
+          "totals"
+        ]
+      },
+      "light": {
+        "src": "img/docs/mcp-analytics/page.en.light.png",
+        "width": 1100,
+        "height": 1074,
+        "kind": "page",
+        "marks": [
+          "filters",
+          "sessions",
+          "totals"
+        ]
+      }
+    }
+  },
+  "mcp-analytics/sessions": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/mcp-analytics/sessions.ar.dark.png",
+        "width": 1024,
+        "height": 272,
+        "kind": "detail",
+        "marks": [
+          "stdio",
+          "http",
+          "endpoint",
+          "endpoint-latency"
+        ]
+      },
+      "light": {
+        "src": "img/docs/mcp-analytics/sessions.ar.light.png",
+        "width": 1024,
+        "height": 272,
+        "kind": "detail",
+        "marks": [
+          "stdio",
+          "http",
+          "endpoint",
+          "endpoint-latency"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/mcp-analytics/sessions.en.dark.png",
+        "width": 1024,
+        "height": 269,
+        "kind": "detail",
+        "marks": [
+          "stdio",
+          "http",
+          "endpoint",
+          "endpoint-latency"
+        ]
+      },
+      "light": {
+        "src": "img/docs/mcp-analytics/sessions.en.light.png",
+        "width": 1024,
+        "height": 269,
+        "kind": "detail",
+        "marks": [
+          "stdio",
+          "http",
+          "endpoint",
+          "endpoint-latency"
+        ]
+      }
+    }
+  },
+  "mcp-analytics/tools": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/mcp-analytics/tools.ar.dark.png",
+        "width": 984,
+        "height": 612,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/mcp-analytics/tools.ar.light.png",
+        "width": 984,
+        "height": 612,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/mcp-analytics/tools.en.dark.png",
+        "width": 984,
+        "height": 706,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/mcp-analytics/tools.en.light.png",
+        "width": 984,
+        "height": 706,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "mcp-analytics/totals": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/mcp-analytics/totals.ar.dark.png",
+        "width": 1024,
+        "height": 450,
+        "kind": "detail",
+        "marks": [
+          "requests",
+          "failures",
+          "latency",
+          "payload",
+          "rejected",
+          "timeouts",
+          "callers",
+          "tokens"
+        ]
+      },
+      "light": {
+        "src": "img/docs/mcp-analytics/totals.ar.light.png",
+        "width": 1024,
+        "height": 450,
+        "kind": "detail",
+        "marks": [
+          "requests",
+          "failures",
+          "latency",
+          "payload",
+          "rejected",
+          "timeouts",
+          "callers",
+          "tokens"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/mcp-analytics/totals.en.dark.png",
+        "width": 1024,
+        "height": 431,
+        "kind": "detail",
+        "marks": [
+          "requests",
+          "failures",
+          "latency",
+          "payload",
+          "rejected",
+          "timeouts",
+          "callers",
+          "tokens"
+        ]
+      },
+      "light": {
+        "src": "img/docs/mcp-analytics/totals.en.light.png",
+        "width": 1024,
+        "height": 431,
+        "kind": "detail",
+        "marks": [
+          "requests",
+          "failures",
+          "latency",
+          "payload",
+          "rejected",
+          "timeouts",
+          "callers",
+          "tokens"
+        ]
+      }
+    }
+  },
+  "model-performance/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/model-performance/page.ar.dark.png",
+        "width": 1100,
+        "height": 924,
+        "kind": "page",
+        "marks": [
+          "actions",
+          "tiles",
+          "profiles",
+          "inactive"
+        ]
+      },
+      "light": {
+        "src": "img/docs/model-performance/page.ar.light.png",
+        "width": 1100,
+        "height": 924,
+        "kind": "page",
+        "marks": [
+          "actions",
+          "tiles",
+          "profiles",
+          "inactive"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/model-performance/page.en.dark.png",
+        "width": 1100,
+        "height": 1019,
+        "kind": "page",
+        "marks": [
+          "actions",
+          "tiles",
+          "profiles",
+          "inactive"
+        ]
+      },
+      "light": {
+        "src": "img/docs/model-performance/page.en.light.png",
+        "width": 1100,
+        "height": 1019,
+        "kind": "page",
+        "marks": [
+          "actions",
+          "tiles",
+          "profiles",
+          "inactive"
+        ]
+      }
+    }
+  },
+  "monitoring-settings/maintenance": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/monitoring-settings/maintenance.ar.dark.png",
+        "width": 984,
+        "height": 1523,
+        "kind": "detail",
+        "marks": [
+          "retention-now",
+          "evaluate",
+          "budgets"
+        ]
+      },
+      "light": {
+        "src": "img/docs/monitoring-settings/maintenance.ar.light.png",
+        "width": 984,
+        "height": 1523,
+        "kind": "detail",
+        "marks": [
+          "retention-now",
+          "evaluate",
+          "budgets"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/monitoring-settings/maintenance.en.dark.png",
+        "width": 984,
+        "height": 1388,
+        "kind": "detail",
+        "marks": [
+          "retention-now",
+          "evaluate",
+          "budgets"
+        ]
+      },
+      "light": {
+        "src": "img/docs/monitoring-settings/maintenance.en.light.png",
+        "width": 984,
+        "height": 1388,
+        "kind": "detail",
+        "marks": [
+          "retention-now",
+          "evaluate",
+          "budgets"
+        ]
+      }
+    }
+  },
+  "monitoring-settings/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/monitoring-settings/page.ar.dark.png",
+        "width": 1100,
+        "height": 843,
+        "kind": "page",
+        "marks": [
+          "package",
+          "collection",
+          "retention"
+        ]
+      },
+      "light": {
+        "src": "img/docs/monitoring-settings/page.ar.light.png",
+        "width": 1100,
+        "height": 843,
+        "kind": "page",
+        "marks": [
+          "package",
+          "collection",
+          "retention"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/monitoring-settings/page.en.dark.png",
+        "width": 1100,
+        "height": 843,
+        "kind": "page",
+        "marks": [
+          "package",
+          "collection",
+          "retention"
+        ]
+      },
+      "light": {
+        "src": "img/docs/monitoring-settings/page.en.light.png",
+        "width": 1100,
+        "height": 843,
+        "kind": "page",
+        "marks": [
+          "package",
+          "collection",
+          "retention"
+        ]
+      }
+    }
+  },
+  "monitoring-settings/retention": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/monitoring-settings/retention.ar.dark.png",
+        "width": 984,
+        "height": 1386,
+        "kind": "detail",
+        "marks": [
+          "resource",
+          "requests",
+          "records",
+          "estimate",
+          "total"
+        ]
+      },
+      "light": {
+        "src": "img/docs/monitoring-settings/retention.ar.light.png",
+        "width": 984,
+        "height": 1386,
+        "kind": "detail",
+        "marks": [
+          "resource",
+          "requests",
+          "records",
+          "estimate",
+          "total"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/monitoring-settings/retention.en.dark.png",
+        "width": 984,
+        "height": 1353,
+        "kind": "detail",
+        "marks": [
+          "resource",
+          "requests",
+          "records",
+          "estimate",
+          "total"
+        ]
+      },
+      "light": {
+        "src": "img/docs/monitoring-settings/retention.en.light.png",
+        "width": 984,
+        "height": 1353,
+        "kind": "detail",
+        "marks": [
+          "resource",
+          "requests",
+          "records",
+          "estimate",
+          "total"
+        ]
+      }
+    }
+  },
+  "monitoring-settings/thresholds": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/monitoring-settings/thresholds.ar.dark.png",
+        "width": 984,
+        "height": 696,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/monitoring-settings/thresholds.ar.light.png",
+        "width": 984,
+        "height": 696,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/monitoring-settings/thresholds.en.dark.png",
+        "width": 984,
+        "height": 671,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/monitoring-settings/thresholds.en.light.png",
+        "width": 984,
+        "height": 671,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "my-notifications/matrix": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/my-notifications/matrix.ar.dark.png",
+        "width": 984,
+        "height": 373,
+        "kind": "detail",
+        "marks": [
+          "reset",
+          "channels",
+          "group",
+          "row"
+        ]
+      },
+      "light": {
+        "src": "img/docs/my-notifications/matrix.ar.light.png",
+        "width": 984,
+        "height": 373,
+        "kind": "detail",
+        "marks": [
+          "reset",
+          "channels",
+          "group",
+          "row"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/my-notifications/matrix.en.dark.png",
+        "width": 984,
+        "height": 368,
+        "kind": "detail",
+        "marks": [
+          "reset",
+          "channels",
+          "group",
+          "row"
+        ]
+      },
+      "light": {
+        "src": "img/docs/my-notifications/matrix.en.light.png",
+        "width": 984,
+        "height": 368,
+        "kind": "detail",
+        "marks": [
+          "reset",
+          "channels",
+          "group",
+          "row"
+        ]
+      }
+    }
+  },
+  "my-notifications/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/my-notifications/page.ar.dark.png",
+        "width": 1100,
+        "height": 2420,
+        "kind": "page",
+        "marks": [
+          "targets",
+          "subscriptions",
+          "quiet"
+        ]
+      },
+      "light": {
+        "src": "img/docs/my-notifications/page.ar.light.png",
+        "width": 1100,
+        "height": 2420,
+        "kind": "page",
+        "marks": [
+          "targets",
+          "subscriptions",
+          "quiet"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/my-notifications/page.en.dark.png",
+        "width": 1100,
+        "height": 2408,
+        "kind": "page",
+        "marks": [
+          "targets",
+          "subscriptions",
+          "quiet"
+        ]
+      },
+      "light": {
+        "src": "img/docs/my-notifications/page.en.light.png",
+        "width": 1100,
+        "height": 2408,
+        "kind": "page",
+        "marks": [
+          "targets",
+          "subscriptions",
+          "quiet"
+        ]
+      }
+    }
+  },
+  "my-notifications/quiet-hours": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/my-notifications/quiet-hours.ar.dark.png",
+        "width": 984,
+        "height": 441,
+        "kind": "detail",
+        "marks": [
+          "enabled",
+          "from",
+          "until",
+          "zone",
+          "language"
+        ]
+      },
+      "light": {
+        "src": "img/docs/my-notifications/quiet-hours.ar.light.png",
+        "width": 984,
+        "height": 441,
+        "kind": "detail",
+        "marks": [
+          "enabled",
+          "from",
+          "until",
+          "zone",
+          "language"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/my-notifications/quiet-hours.en.dark.png",
+        "width": 984,
+        "height": 435,
+        "kind": "detail",
+        "marks": [
+          "enabled",
+          "from",
+          "until",
+          "zone",
+          "language"
+        ]
+      },
+      "light": {
+        "src": "img/docs/my-notifications/quiet-hours.en.light.png",
+        "width": 984,
+        "height": 435,
+        "kind": "detail",
+        "marks": [
+          "enabled",
+          "from",
+          "until",
+          "zone",
+          "language"
+        ]
+      }
+    }
+  },
+  "my-notifications/targets": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/my-notifications/targets.ar.dark.png",
+        "width": 984,
+        "height": 355,
+        "kind": "detail",
+        "marks": [
+          "email",
+          "telegram",
+          "inapp"
+        ]
+      },
+      "light": {
+        "src": "img/docs/my-notifications/targets.ar.light.png",
+        "width": 984,
+        "height": 355,
+        "kind": "detail",
+        "marks": [
+          "email",
+          "telegram",
+          "inapp"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/my-notifications/targets.en.dark.png",
+        "width": 984,
+        "height": 361,
+        "kind": "detail",
+        "marks": [
+          "email",
+          "telegram",
+          "inapp"
+        ]
+      },
+      "light": {
+        "src": "img/docs/my-notifications/targets.en.light.png",
+        "width": 984,
+        "height": 361,
+        "kind": "detail",
+        "marks": [
+          "email",
+          "telegram",
+          "inapp"
+        ]
+      }
+    }
+  },
+  "my-usage/mcp": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/my-usage/mcp.ar.dark.png",
+        "width": 1100,
+        "height": 2048,
+        "kind": "page",
+        "marks": [
+          "totals",
+          "analytics",
+          "clients"
+        ]
+      },
+      "light": {
+        "src": "img/docs/my-usage/mcp.ar.light.png",
+        "width": 1100,
+        "height": 2048,
+        "kind": "page",
+        "marks": [
+          "totals",
+          "analytics",
+          "clients"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/my-usage/mcp.en.dark.png",
+        "width": 1100,
+        "height": 2107,
+        "kind": "page",
+        "marks": [
+          "totals",
+          "analytics",
+          "clients"
+        ]
+      },
+      "light": {
+        "src": "img/docs/my-usage/mcp.en.light.png",
+        "width": 1100,
+        "height": 2107,
+        "kind": "page",
+        "marks": [
+          "totals",
+          "analytics",
+          "clients"
+        ]
+      }
+    }
+  },
+  "my-usage/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/my-usage/page.ar.dark.png",
+        "width": 1100,
+        "height": 1122,
+        "kind": "page",
+        "marks": [
+          "export",
+          "range",
+          "tabs",
+          "totals",
+          "charts"
+        ]
+      },
+      "light": {
+        "src": "img/docs/my-usage/page.ar.light.png",
+        "width": 1100,
+        "height": 1122,
+        "kind": "page",
+        "marks": [
+          "export",
+          "range",
+          "tabs",
+          "totals",
+          "charts"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/my-usage/page.en.dark.png",
+        "width": 1100,
+        "height": 1114,
+        "kind": "page",
+        "marks": [
+          "export",
+          "range",
+          "tabs",
+          "totals",
+          "charts"
+        ]
+      },
+      "light": {
+        "src": "img/docs/my-usage/page.en.light.png",
+        "width": 1100,
+        "height": 1114,
+        "kind": "page",
+        "marks": [
+          "export",
+          "range",
+          "tabs",
+          "totals",
+          "charts"
+        ]
+      }
+    }
+  },
+  "my-usage/range": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/my-usage/range.ar.dark.png",
+        "width": 982,
+        "height": 299,
+        "kind": "detail",
+        "marks": [
+          "presets",
+          "from",
+          "until",
+          "apply"
+        ]
+      },
+      "light": {
+        "src": "img/docs/my-usage/range.ar.light.png",
+        "width": 982,
+        "height": 299,
+        "kind": "detail",
+        "marks": [
+          "presets",
+          "from",
+          "until",
+          "apply"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/my-usage/range.en.dark.png",
+        "width": 982,
+        "height": 297,
+        "kind": "detail",
+        "marks": [
+          "presets",
+          "from",
+          "until",
+          "apply"
+        ]
+      },
+      "light": {
+        "src": "img/docs/my-usage/range.en.light.png",
+        "width": 982,
+        "height": 297,
+        "kind": "detail",
+        "marks": [
+          "presets",
+          "from",
+          "until",
+          "apply"
+        ]
+      }
+    }
+  },
+  "notifications/channel-rules": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/notifications/channel-rules.ar.dark.png",
+        "width": 984,
+        "height": 462,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/notifications/channel-rules.ar.light.png",
+        "width": 984,
+        "height": 462,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/notifications/channel-rules.en.dark.png",
+        "width": 984,
+        "height": 459,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/notifications/channel-rules.en.light.png",
+        "width": 984,
+        "height": 459,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "notifications/delivery": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/notifications/delivery.ar.dark.png",
+        "width": 984,
+        "height": 387,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/notifications/delivery.ar.light.png",
+        "width": 984,
+        "height": 387,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/notifications/delivery.en.dark.png",
+        "width": 984,
+        "height": 381,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/notifications/delivery.en.light.png",
+        "width": 984,
+        "height": 381,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "notifications/email": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/notifications/email.ar.dark.png",
+        "width": 984,
+        "height": 734,
+        "kind": "detail",
+        "marks": [
+          "enabled",
+          "host",
+          "port",
+          "security",
+          "user",
+          "password",
+          "from",
+          "from-name",
+          "test",
+          "result"
+        ]
+      },
+      "light": {
+        "src": "img/docs/notifications/email.ar.light.png",
+        "width": 984,
+        "height": 734,
+        "kind": "detail",
+        "marks": [
+          "enabled",
+          "host",
+          "port",
+          "security",
+          "user",
+          "password",
+          "from",
+          "from-name",
+          "test",
+          "result"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/notifications/email.en.dark.png",
+        "width": 984,
+        "height": 740,
+        "kind": "detail",
+        "marks": [
+          "enabled",
+          "host",
+          "port",
+          "security",
+          "user",
+          "password",
+          "from",
+          "from-name",
+          "test",
+          "result"
+        ]
+      },
+      "light": {
+        "src": "img/docs/notifications/email.en.light.png",
+        "width": 984,
+        "height": 740,
+        "kind": "detail",
+        "marks": [
+          "enabled",
+          "host",
+          "port",
+          "security",
+          "user",
+          "password",
+          "from",
+          "from-name",
+          "test",
+          "result"
+        ]
+      }
+    }
+  },
+  "notifications/log": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/notifications/log.ar.dark.png",
+        "width": 984,
+        "height": 10954,
+        "kind": "detail",
+        "marks": [
+          "filters",
+          "counts",
+          "table"
+        ]
+      },
+      "light": {
+        "src": "img/docs/notifications/log.ar.light.png",
+        "width": 984,
+        "height": 10719,
+        "kind": "detail",
+        "marks": [
+          "filters",
+          "counts",
+          "table"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/notifications/log.en.dark.png",
+        "width": 984,
+        "height": 9210,
+        "kind": "detail",
+        "marks": [
+          "filters",
+          "counts",
+          "table"
+        ]
+      },
+      "light": {
+        "src": "img/docs/notifications/log.en.light.png",
+        "width": 984,
+        "height": 8667,
+        "kind": "detail",
+        "marks": [
+          "filters",
+          "counts",
+          "table"
+        ]
+      }
+    }
+  },
+  "notifications/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/notifications/page.ar.dark.png",
+        "width": 1100,
+        "height": 1056,
+        "kind": "page",
+        "marks": [
+          "my",
+          "counts",
+          "tabs",
+          "general",
+          "email"
+        ]
+      },
+      "light": {
+        "src": "img/docs/notifications/page.ar.light.png",
+        "width": 1100,
+        "height": 1056,
+        "kind": "page",
+        "marks": [
+          "my",
+          "counts",
+          "tabs",
+          "general",
+          "email"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/notifications/page.en.dark.png",
+        "width": 1100,
+        "height": 1041,
+        "kind": "page",
+        "marks": [
+          "my",
+          "counts",
+          "tabs",
+          "general",
+          "email"
+        ]
+      },
+      "light": {
+        "src": "img/docs/notifications/page.en.light.png",
+        "width": 1100,
+        "height": 1041,
+        "kind": "page",
+        "marks": [
+          "my",
+          "counts",
+          "tabs",
+          "general",
+          "email"
+        ]
+      }
+    }
+  },
+  "notifications/telegram": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/notifications/telegram.ar.dark.png",
+        "width": 984,
+        "height": 592,
+        "kind": "detail",
+        "marks": [
+          "token",
+          "test",
+          "chats",
+          "set-chat"
+        ]
+      },
+      "light": {
+        "src": "img/docs/notifications/telegram.ar.light.png",
+        "width": 984,
+        "height": 592,
+        "kind": "detail",
+        "marks": [
+          "token",
+          "test",
+          "chats",
+          "set-chat"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/notifications/telegram.en.dark.png",
+        "width": 984,
+        "height": 583,
+        "kind": "detail",
+        "marks": [
+          "token",
+          "test",
+          "chats",
+          "set-chat"
+        ]
+      },
+      "light": {
+        "src": "img/docs/notifications/telegram.en.light.png",
+        "width": 984,
+        "height": 583,
+        "kind": "detail",
+        "marks": [
+          "token",
+          "test",
+          "chats",
+          "set-chat"
+        ]
+      }
+    }
+  },
+  "notifications/types": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/notifications/types.ar.dark.png",
+        "width": 984,
+        "height": 2299,
+        "kind": "detail",
+        "marks": [
+          "group",
+          "admin-change",
+          "lockout"
+        ]
+      },
+      "light": {
+        "src": "img/docs/notifications/types.ar.light.png",
+        "width": 984,
+        "height": 2299,
+        "kind": "detail",
+        "marks": [
+          "group",
+          "admin-change",
+          "lockout"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/notifications/types.en.dark.png",
+        "width": 984,
+        "height": 2249,
+        "kind": "detail",
+        "marks": [
+          "group",
+          "admin-change",
+          "lockout"
+        ]
+      },
+      "light": {
+        "src": "img/docs/notifications/types.en.light.png",
+        "width": 984,
+        "height": 2249,
+        "kind": "detail",
+        "marks": [
+          "group",
+          "admin-change",
+          "lockout"
+        ]
+      }
+    }
+  },
+  "notifications/webhook-editor": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/notifications/webhook-editor.ar.dark.png",
+        "width": 956,
+        "height": 1200,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "format",
+          "url",
+          "teams",
+          "header",
+          "signing",
+          "severity",
+          "language",
+          "types"
+        ]
+      },
+      "light": {
+        "src": "img/docs/notifications/webhook-editor.ar.light.png",
+        "width": 956,
+        "height": 1200,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "format",
+          "url",
+          "teams",
+          "header",
+          "signing",
+          "severity",
+          "language",
+          "types"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/notifications/webhook-editor.en.dark.png",
+        "width": 956,
+        "height": 1200,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "format",
+          "url",
+          "teams",
+          "header",
+          "signing",
+          "severity",
+          "language",
+          "types"
+        ]
+      },
+      "light": {
+        "src": "img/docs/notifications/webhook-editor.en.light.png",
+        "width": 956,
+        "height": 1200,
+        "kind": "detail",
+        "marks": [
+          "name",
+          "format",
+          "url",
+          "teams",
+          "header",
+          "signing",
+          "severity",
+          "language",
+          "types"
+        ]
+      }
+    }
+  },
+  "notifications/webhooks": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/notifications/webhooks.ar.dark.png",
+        "width": 984,
+        "height": 624,
+        "kind": "detail",
+        "marks": [
+          "policy",
+          "add",
+          "list"
+        ]
+      },
+      "light": {
+        "src": "img/docs/notifications/webhooks.ar.light.png",
+        "width": 984,
+        "height": 624,
+        "kind": "detail",
+        "marks": [
+          "policy",
+          "add",
+          "list"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/notifications/webhooks.en.dark.png",
+        "width": 984,
+        "height": 609,
+        "kind": "detail",
+        "marks": [
+          "policy",
+          "add",
+          "list"
+        ]
+      },
+      "light": {
+        "src": "img/docs/notifications/webhooks.en.light.png",
+        "width": 984,
+        "height": 609,
+        "kind": "detail",
+        "marks": [
+          "policy",
+          "add",
+          "list"
+        ]
+      }
+    }
+  },
+  "oauth-clients/connection": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/oauth-clients/connection.ar.dark.png",
+        "width": 476,
+        "height": 472,
+        "kind": "detail",
+        "marks": [
+          "mcp-url",
+          "metadata",
+          "dcr"
+        ]
+      },
+      "light": {
+        "src": "img/docs/oauth-clients/connection.ar.light.png",
+        "width": 476,
+        "height": 472,
+        "kind": "detail",
+        "marks": [
+          "mcp-url",
+          "metadata",
+          "dcr"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/oauth-clients/connection.en.dark.png",
+        "width": 476,
+        "height": 486,
+        "kind": "detail",
+        "marks": [
+          "mcp-url",
+          "metadata",
+          "dcr"
+        ]
+      },
+      "light": {
+        "src": "img/docs/oauth-clients/connection.en.light.png",
+        "width": 476,
+        "height": 486,
+        "kind": "detail",
+        "marks": [
+          "mcp-url",
+          "metadata",
+          "dcr"
+        ]
+      }
+    }
+  },
+  "oauth-clients/consent": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/oauth-clients/consent.ar.dark.png",
+        "width": 536,
+        "height": 652,
+        "kind": "detail",
+        "marks": [
+          "client",
+          "scopes",
+          "read-only",
+          "decision"
+        ]
+      },
+      "light": {
+        "src": "img/docs/oauth-clients/consent.ar.light.png",
+        "width": 536,
+        "height": 652,
+        "kind": "detail",
+        "marks": [
+          "client",
+          "scopes",
+          "read-only",
+          "decision"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/oauth-clients/consent.en.dark.png",
+        "width": 536,
+        "height": 737,
+        "kind": "detail",
+        "marks": [
+          "client",
+          "scopes",
+          "read-only",
+          "decision"
+        ]
+      },
+      "light": {
+        "src": "img/docs/oauth-clients/consent.en.light.png",
+        "width": 536,
+        "height": 737,
+        "kind": "detail",
+        "marks": [
+          "client",
+          "scopes",
+          "read-only",
+          "decision"
+        ]
+      }
+    }
+  },
+  "oauth-clients/consent-dynamic": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/oauth-clients/consent-dynamic.ar.dark.png",
+        "width": 536,
+        "height": 665,
+        "kind": "detail",
+        "marks": [
+          "warning"
+        ]
+      },
+      "light": {
+        "src": "img/docs/oauth-clients/consent-dynamic.ar.light.png",
+        "width": 536,
+        "height": 665,
+        "kind": "detail",
+        "marks": [
+          "warning"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/oauth-clients/consent-dynamic.en.dark.png",
+        "width": 536,
+        "height": 720,
+        "kind": "detail",
+        "marks": [
+          "warning"
+        ]
+      },
+      "light": {
+        "src": "img/docs/oauth-clients/consent-dynamic.en.light.png",
+        "width": 536,
+        "height": 720,
+        "kind": "detail",
+        "marks": [
+          "warning"
+        ]
+      }
+    }
+  },
+  "oauth-clients/form": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/oauth-clients/form.ar.dark.png",
+        "width": 476,
+        "height": 600,
+        "kind": "detail",
+        "marks": [
+          "display-name",
+          "client-id",
+          "redirect-uris",
+          "save"
+        ]
+      },
+      "light": {
+        "src": "img/docs/oauth-clients/form.ar.light.png",
+        "width": 476,
+        "height": 600,
+        "kind": "detail",
+        "marks": [
+          "display-name",
+          "client-id",
+          "redirect-uris",
+          "save"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/oauth-clients/form.en.dark.png",
+        "width": 476,
+        "height": 591,
+        "kind": "detail",
+        "marks": [
+          "display-name",
+          "client-id",
+          "redirect-uris",
+          "save"
+        ]
+      },
+      "light": {
+        "src": "img/docs/oauth-clients/form.en.light.png",
+        "width": 476,
+        "height": 591,
+        "kind": "detail",
+        "marks": [
+          "display-name",
+          "client-id",
+          "redirect-uris",
+          "save"
+        ]
+      }
+    }
+  },
+  "oauth-clients/list": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/oauth-clients/list.ar.dark.png",
+        "width": 588,
+        "height": 433,
+        "kind": "detail",
+        "marks": [
+          "dynamic",
+          "client-id",
+          "redirect-uris",
+          "actions"
+        ]
+      },
+      "light": {
+        "src": "img/docs/oauth-clients/list.ar.light.png",
+        "width": 588,
+        "height": 433,
+        "kind": "detail",
+        "marks": [
+          "dynamic",
+          "client-id",
+          "redirect-uris",
+          "actions"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/oauth-clients/list.en.dark.png",
+        "width": 588,
+        "height": 423,
+        "kind": "detail",
+        "marks": [
+          "dynamic",
+          "client-id",
+          "redirect-uris",
+          "actions"
+        ]
+      },
+      "light": {
+        "src": "img/docs/oauth-clients/list.en.light.png",
+        "width": 588,
+        "height": 423,
+        "kind": "detail",
+        "marks": [
+          "dynamic",
+          "client-id",
+          "redirect-uris",
+          "actions"
+        ]
+      }
+    }
+  },
+  "oauth-clients/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/oauth-clients/page.ar.dark.png",
+        "width": 1100,
+        "height": 1088,
+        "kind": "page",
+        "marks": [
+          "form",
+          "connection",
+          "clients"
+        ]
+      },
+      "light": {
+        "src": "img/docs/oauth-clients/page.ar.light.png",
+        "width": 1100,
+        "height": 1088,
+        "kind": "page",
+        "marks": [
+          "form",
+          "connection",
+          "clients"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/oauth-clients/page.en.dark.png",
+        "width": 1100,
+        "height": 1091,
+        "kind": "page",
+        "marks": [
+          "form",
+          "connection",
+          "clients"
+        ]
+      },
+      "light": {
+        "src": "img/docs/oauth-clients/page.en.light.png",
+        "width": 1100,
+        "height": 1091,
+        "kind": "page",
+        "marks": [
+          "form",
+          "connection",
+          "clients"
+        ]
+      }
+    }
+  },
+  "operations/health": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/operations/health.ar.dark.png",
+        "width": 532,
+        "height": 528,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/operations/health.ar.light.png",
+        "width": 532,
+        "height": 528,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/operations/health.en.dark.png",
+        "width": 532,
+        "height": 513,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/operations/health.en.light.png",
+        "width": 532,
+        "height": 513,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "operations/kpis": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/operations/kpis.ar.dark.png",
+        "width": 1024,
+        "height": 441,
+        "kind": "detail",
+        "marks": [
+          "projects",
+          "documents",
+          "index-health",
+          "mcp",
+          "api",
+          "cpu-ram"
+        ]
+      },
+      "light": {
+        "src": "img/docs/operations/kpis.ar.light.png",
+        "width": 1024,
+        "height": 441,
+        "kind": "detail",
+        "marks": [
+          "projects",
+          "documents",
+          "index-health",
+          "mcp",
+          "api",
+          "cpu-ram"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/operations/kpis.en.dark.png",
+        "width": 1024,
+        "height": 413,
+        "kind": "detail",
+        "marks": [
+          "projects",
+          "documents",
+          "index-health",
+          "mcp",
+          "api",
+          "cpu-ram"
+        ]
+      },
+      "light": {
+        "src": "img/docs/operations/kpis.en.light.png",
+        "width": 1024,
+        "height": 413,
+        "kind": "detail",
+        "marks": [
+          "projects",
+          "documents",
+          "index-health",
+          "mcp",
+          "api",
+          "cpu-ram"
+        ]
+      }
+    }
+  },
+  "operations/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/operations/page.ar.dark.png",
+        "width": 1100,
+        "height": 2086,
+        "kind": "page",
+        "marks": [
+          "kpis",
+          "resources",
+          "indexing",
+          "trends",
+          "health",
+          "errors",
+          "events",
+          "storage"
+        ]
+      },
+      "light": {
+        "src": "img/docs/operations/page.ar.light.png",
+        "width": 1100,
+        "height": 2086,
+        "kind": "page",
+        "marks": [
+          "kpis",
+          "resources",
+          "indexing",
+          "trends",
+          "health",
+          "errors",
+          "events",
+          "storage"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/operations/page.en.dark.png",
+        "width": 1100,
+        "height": 1983,
+        "kind": "page",
+        "marks": [
+          "kpis",
+          "resources",
+          "indexing",
+          "trends",
+          "health",
+          "errors",
+          "events",
+          "storage"
+        ]
+      },
+      "light": {
+        "src": "img/docs/operations/page.en.light.png",
+        "width": 1100,
+        "height": 1963,
+        "kind": "page",
+        "marks": [
+          "kpis",
+          "resources",
+          "indexing",
+          "trends",
+          "health",
+          "errors",
+          "events",
+          "storage"
+        ]
+      }
+    }
+  },
   "overview/health": {
     "ar": {
       "dark": {
@@ -3005,6 +7555,314 @@
           "projects",
           "attention",
           "activity"
+        ]
+      }
+    }
+  },
+  "plugins/analyzers": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/plugins/analyzers.ar.dark.png",
+        "width": 588,
+        "height": 951,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/plugins/analyzers.ar.light.png",
+        "width": 588,
+        "height": 951,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/plugins/analyzers.en.dark.png",
+        "width": 588,
+        "height": 922,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/plugins/analyzers.en.light.png",
+        "width": 588,
+        "height": 922,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "plugins/install-unavailable": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/plugins/install-unavailable.ar.dark.png",
+        "width": 984,
+        "height": 365,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/plugins/install-unavailable.ar.light.png",
+        "width": 984,
+        "height": 365,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/plugins/install-unavailable.en.dark.png",
+        "width": 984,
+        "height": 382,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/plugins/install-unavailable.en.light.png",
+        "width": 984,
+        "height": 382,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "plugins/loading": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/plugins/loading.ar.dark.png",
+        "width": 532,
+        "height": 506,
+        "kind": "detail",
+        "marks": [
+          "state",
+          "how-to",
+          "variable",
+          "approved-hashes",
+          "directory"
+        ]
+      },
+      "light": {
+        "src": "img/docs/plugins/loading.ar.light.png",
+        "width": 532,
+        "height": 506,
+        "kind": "detail",
+        "marks": [
+          "state",
+          "how-to",
+          "variable",
+          "approved-hashes",
+          "directory"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/plugins/loading.en.dark.png",
+        "width": 532,
+        "height": 532,
+        "kind": "detail",
+        "marks": [
+          "state",
+          "how-to",
+          "variable",
+          "approved-hashes",
+          "directory"
+        ]
+      },
+      "light": {
+        "src": "img/docs/plugins/loading.en.light.png",
+        "width": 532,
+        "height": 532,
+        "kind": "detail",
+        "marks": [
+          "state",
+          "how-to",
+          "variable",
+          "approved-hashes",
+          "directory"
+        ]
+      }
+    }
+  },
+  "plugins/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/plugins/page.ar.dark.png",
+        "width": 1100,
+        "height": 1430,
+        "kind": "page",
+        "marks": [
+          "loading",
+          "how-to",
+          "install",
+          "assemblies",
+          "approvals"
+        ]
+      },
+      "light": {
+        "src": "img/docs/plugins/page.ar.light.png",
+        "width": 1100,
+        "height": 1430,
+        "kind": "page",
+        "marks": [
+          "loading",
+          "how-to",
+          "install",
+          "assemblies",
+          "approvals"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/plugins/page.en.dark.png",
+        "width": 1100,
+        "height": 1456,
+        "kind": "page",
+        "marks": [
+          "loading",
+          "how-to",
+          "install",
+          "assemblies",
+          "approvals"
+        ]
+      },
+      "light": {
+        "src": "img/docs/plugins/page.en.light.png",
+        "width": 1100,
+        "height": 1456,
+        "kind": "page",
+        "marks": [
+          "loading",
+          "how-to",
+          "install",
+          "assemblies",
+          "approvals"
+        ]
+      }
+    }
+  },
+  "plugins/publisher-dialog": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/plugins/publisher-dialog.ar.dark.png",
+        "width": 956,
+        "height": 744,
+        "kind": "detail",
+        "marks": [
+          "warning",
+          "name",
+          "key",
+          "computed",
+          "expected",
+          "note",
+          "trust"
+        ]
+      },
+      "light": {
+        "src": "img/docs/plugins/publisher-dialog.ar.light.png",
+        "width": 956,
+        "height": 744,
+        "kind": "detail",
+        "marks": [
+          "warning",
+          "name",
+          "key",
+          "computed",
+          "expected",
+          "note",
+          "trust"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/plugins/publisher-dialog.en.dark.png",
+        "width": 956,
+        "height": 773,
+        "kind": "detail",
+        "marks": [
+          "warning",
+          "name",
+          "key",
+          "computed",
+          "expected",
+          "note",
+          "trust"
+        ]
+      },
+      "light": {
+        "src": "img/docs/plugins/publisher-dialog.en.light.png",
+        "width": 956,
+        "height": 773,
+        "kind": "detail",
+        "marks": [
+          "warning",
+          "name",
+          "key",
+          "computed",
+          "expected",
+          "note",
+          "trust"
+        ]
+      }
+    }
+  },
+  "plugins/publishers": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/plugins/publishers.ar.dark.png",
+        "width": 984,
+        "height": 393,
+        "kind": "detail",
+        "marks": [
+          "add",
+          "policy",
+          "publisher",
+          "fingerprint",
+          "source"
+        ]
+      },
+      "light": {
+        "src": "img/docs/plugins/publishers.ar.light.png",
+        "width": 984,
+        "height": 393,
+        "kind": "detail",
+        "marks": [
+          "add",
+          "policy",
+          "publisher",
+          "fingerprint",
+          "source"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/plugins/publishers.en.dark.png",
+        "width": 984,
+        "height": 386,
+        "kind": "detail",
+        "marks": [
+          "add",
+          "policy",
+          "publisher",
+          "fingerprint",
+          "source"
+        ]
+      },
+      "light": {
+        "src": "img/docs/plugins/publishers.en.light.png",
+        "width": 984,
+        "height": 386,
+        "kind": "detail",
+        "marks": [
+          "add",
+          "policy",
+          "publisher",
+          "fingerprint",
+          "source"
         ]
       }
     }
@@ -4167,6 +9025,276 @@
       }
     }
   },
+  "reports/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/reports/page.ar.dark.png",
+        "width": 1100,
+        "height": 2315,
+        "kind": "page",
+        "marks": [
+          "export",
+          "filters",
+          "tiles",
+          "searches",
+          "breakdowns",
+          "per-project"
+        ]
+      },
+      "light": {
+        "src": "img/docs/reports/page.ar.light.png",
+        "width": 1100,
+        "height": 2315,
+        "kind": "page",
+        "marks": [
+          "export",
+          "filters",
+          "tiles",
+          "searches",
+          "breakdowns",
+          "per-project"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/reports/page.en.dark.png",
+        "width": 1100,
+        "height": 2264,
+        "kind": "page",
+        "marks": [
+          "export",
+          "filters",
+          "tiles",
+          "searches",
+          "breakdowns",
+          "per-project"
+        ]
+      },
+      "light": {
+        "src": "img/docs/reports/page.en.light.png",
+        "width": 1100,
+        "height": 2264,
+        "kind": "page",
+        "marks": [
+          "export",
+          "filters",
+          "tiles",
+          "searches",
+          "breakdowns",
+          "per-project"
+        ]
+      }
+    }
+  },
+  "reports/tiles": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/reports/tiles.ar.dark.png",
+        "width": 1024,
+        "height": 511,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/reports/tiles.ar.light.png",
+        "width": 1024,
+        "height": 511,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/reports/tiles.en.dark.png",
+        "width": 1024,
+        "height": 522,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/reports/tiles.en.light.png",
+        "width": 1024,
+        "height": 522,
+        "kind": "detail",
+        "marks": []
+      }
+    }
+  },
+  "search-quality/kpis": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/search-quality/kpis.ar.dark.png",
+        "width": 1024,
+        "height": 292,
+        "kind": "detail",
+        "marks": [
+          "searches",
+          "zero-results",
+          "low-confidence",
+          "degraded"
+        ]
+      },
+      "light": {
+        "src": "img/docs/search-quality/kpis.ar.light.png",
+        "width": 1024,
+        "height": 292,
+        "kind": "detail",
+        "marks": [
+          "searches",
+          "zero-results",
+          "low-confidence",
+          "degraded"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/search-quality/kpis.en.dark.png",
+        "width": 1024,
+        "height": 287,
+        "kind": "detail",
+        "marks": [
+          "searches",
+          "zero-results",
+          "low-confidence",
+          "degraded"
+        ]
+      },
+      "light": {
+        "src": "img/docs/search-quality/kpis.en.light.png",
+        "width": 1024,
+        "height": 287,
+        "kind": "detail",
+        "marks": [
+          "searches",
+          "zero-results",
+          "low-confidence",
+          "degraded"
+        ]
+      }
+    }
+  },
+  "search-quality/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/search-quality/page.ar.dark.png",
+        "width": 1100,
+        "height": 2353,
+        "kind": "page",
+        "marks": [
+          "range",
+          "kpis",
+          "per-day",
+          "latency",
+          "zero-results",
+          "freshness",
+          "reference"
+        ]
+      },
+      "light": {
+        "src": "img/docs/search-quality/page.ar.light.png",
+        "width": 1100,
+        "height": 2353,
+        "kind": "page",
+        "marks": [
+          "range",
+          "kpis",
+          "per-day",
+          "latency",
+          "zero-results",
+          "freshness",
+          "reference"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/search-quality/page.en.dark.png",
+        "width": 1100,
+        "height": 2381,
+        "kind": "page",
+        "marks": [
+          "range",
+          "kpis",
+          "per-day",
+          "latency",
+          "zero-results",
+          "freshness",
+          "reference"
+        ]
+      },
+      "light": {
+        "src": "img/docs/search-quality/page.en.light.png",
+        "width": 1100,
+        "height": 2381,
+        "kind": "page",
+        "marks": [
+          "range",
+          "kpis",
+          "per-day",
+          "latency",
+          "zero-results",
+          "freshness",
+          "reference"
+        ]
+      }
+    }
+  },
+  "search-quality/reference": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/search-quality/reference.ar.dark.png",
+        "width": 984,
+        "height": 1479,
+        "kind": "detail",
+        "marks": [
+          "evaluate",
+          "summary",
+          "form",
+          "table"
+        ]
+      },
+      "light": {
+        "src": "img/docs/search-quality/reference.ar.light.png",
+        "width": 984,
+        "height": 1479,
+        "kind": "detail",
+        "marks": [
+          "evaluate",
+          "summary",
+          "form",
+          "table"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/search-quality/reference.en.dark.png",
+        "width": 984,
+        "height": 1542,
+        "kind": "detail",
+        "marks": [
+          "evaluate",
+          "summary",
+          "form",
+          "table"
+        ]
+      },
+      "light": {
+        "src": "img/docs/search-quality/reference.en.light.png",
+        "width": 984,
+        "height": 1542,
+        "kind": "detail",
+        "marks": [
+          "evaluate",
+          "summary",
+          "form",
+          "table"
+        ]
+      }
+    }
+  },
   "search/document": {
     "ar": {
       "dark": {
@@ -4450,6 +9578,442 @@
           "excerpt",
           "actions"
         ]
+      }
+    }
+  },
+  "settings/file-types": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/settings/file-types.ar.dark.png",
+        "width": 984,
+        "height": 505,
+        "kind": "detail",
+        "marks": [
+          "documentation",
+          "code",
+          "exclude"
+        ]
+      },
+      "light": {
+        "src": "img/docs/settings/file-types.ar.light.png",
+        "width": 984,
+        "height": 505,
+        "kind": "detail",
+        "marks": [
+          "documentation",
+          "code",
+          "exclude"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/settings/file-types.en.dark.png",
+        "width": 984,
+        "height": 500,
+        "kind": "detail",
+        "marks": [
+          "documentation",
+          "code",
+          "exclude"
+        ]
+      },
+      "light": {
+        "src": "img/docs/settings/file-types.en.light.png",
+        "width": 984,
+        "height": 500,
+        "kind": "detail",
+        "marks": [
+          "documentation",
+          "code",
+          "exclude"
+        ]
+      }
+    }
+  },
+  "settings/graph": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/settings/graph.ar.dark.png",
+        "width": 532,
+        "height": 511,
+        "kind": "detail",
+        "marks": [
+          "depth",
+          "max-depth",
+          "nodes",
+          "max-nodes"
+        ]
+      },
+      "light": {
+        "src": "img/docs/settings/graph.ar.light.png",
+        "width": 532,
+        "height": 511,
+        "kind": "detail",
+        "marks": [
+          "depth",
+          "max-depth",
+          "nodes",
+          "max-nodes"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/settings/graph.en.dark.png",
+        "width": 532,
+        "height": 483,
+        "kind": "detail",
+        "marks": [
+          "depth",
+          "max-depth",
+          "nodes",
+          "max-nodes"
+        ]
+      },
+      "light": {
+        "src": "img/docs/settings/graph.en.light.png",
+        "width": 532,
+        "height": 483,
+        "kind": "detail",
+        "marks": [
+          "depth",
+          "max-depth",
+          "nodes",
+          "max-nodes"
+        ]
+      }
+    }
+  },
+  "settings/indexing": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/settings/indexing.ar.dark.png",
+        "width": 532,
+        "height": 987,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "interval",
+          "debounce",
+          "retries",
+          "file-size",
+          "cpu",
+          "startup",
+          "after-download",
+          "worktrees"
+        ]
+      },
+      "light": {
+        "src": "img/docs/settings/indexing.ar.light.png",
+        "width": 532,
+        "height": 987,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "interval",
+          "debounce",
+          "retries",
+          "file-size",
+          "cpu",
+          "startup",
+          "after-download",
+          "worktrees"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/settings/indexing.en.dark.png",
+        "width": 532,
+        "height": 967,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "interval",
+          "debounce",
+          "retries",
+          "file-size",
+          "cpu",
+          "startup",
+          "after-download",
+          "worktrees"
+        ]
+      },
+      "light": {
+        "src": "img/docs/settings/indexing.en.light.png",
+        "width": 532,
+        "height": 967,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "interval",
+          "debounce",
+          "retries",
+          "file-size",
+          "cpu",
+          "startup",
+          "after-download",
+          "worktrees"
+        ]
+      }
+    }
+  },
+  "settings/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/settings/page.ar.dark.png",
+        "width": 1100,
+        "height": 1891,
+        "kind": "page",
+        "marks": [
+          "actions",
+          "indexing",
+          "search",
+          "file-types",
+          "graph",
+          "privacy"
+        ]
+      },
+      "light": {
+        "src": "img/docs/settings/page.ar.light.png",
+        "width": 1100,
+        "height": 1891,
+        "kind": "page",
+        "marks": [
+          "actions",
+          "indexing",
+          "search",
+          "file-types",
+          "graph",
+          "privacy"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/settings/page.en.dark.png",
+        "width": 1100,
+        "height": 1826,
+        "kind": "page",
+        "marks": [
+          "actions",
+          "indexing",
+          "search",
+          "file-types",
+          "graph",
+          "privacy"
+        ]
+      },
+      "light": {
+        "src": "img/docs/settings/page.en.light.png",
+        "width": 1100,
+        "height": 1826,
+        "kind": "page",
+        "marks": [
+          "actions",
+          "indexing",
+          "search",
+          "file-types",
+          "graph",
+          "privacy"
+        ]
+      }
+    }
+  },
+  "settings/privacy": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/settings/privacy.ar.dark.png",
+        "width": 532,
+        "height": 511,
+        "kind": "detail",
+        "marks": [
+          "query-text",
+          "usage",
+          "audit",
+          "diagnostics",
+          "statistics"
+        ]
+      },
+      "light": {
+        "src": "img/docs/settings/privacy.ar.light.png",
+        "width": 532,
+        "height": 511,
+        "kind": "detail",
+        "marks": [
+          "query-text",
+          "usage",
+          "audit",
+          "diagnostics",
+          "statistics"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/settings/privacy.en.dark.png",
+        "width": 532,
+        "height": 483,
+        "kind": "detail",
+        "marks": [
+          "query-text",
+          "usage",
+          "audit",
+          "diagnostics",
+          "statistics"
+        ]
+      },
+      "light": {
+        "src": "img/docs/settings/privacy.en.light.png",
+        "width": 532,
+        "height": 483,
+        "kind": "detail",
+        "marks": [
+          "query-text",
+          "usage",
+          "audit",
+          "diagnostics",
+          "statistics"
+        ]
+      }
+    }
+  },
+  "settings/search": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/settings/search.ar.dark.png",
+        "width": 532,
+        "height": 987,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "page-size",
+          "max-page-size",
+          "chunk-target",
+          "chunk-max"
+        ]
+      },
+      "light": {
+        "src": "img/docs/settings/search.ar.light.png",
+        "width": 532,
+        "height": 987,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "page-size",
+          "max-page-size",
+          "chunk-target",
+          "chunk-max"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/settings/search.en.dark.png",
+        "width": 532,
+        "height": 967,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "page-size",
+          "max-page-size",
+          "chunk-target",
+          "chunk-max"
+        ]
+      },
+      "light": {
+        "src": "img/docs/settings/search.en.light.png",
+        "width": 532,
+        "height": 967,
+        "kind": "detail",
+        "marks": [
+          "mode",
+          "page-size",
+          "max-page-size",
+          "chunk-target",
+          "chunk-max"
+        ]
+      }
+    }
+  },
+  "settings/validation": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/settings/validation.ar.dark.png",
+        "width": 532,
+        "height": 987,
+        "kind": "detail",
+        "marks": [
+          "invalid",
+          "field"
+        ]
+      },
+      "light": {
+        "src": "img/docs/settings/validation.ar.light.png",
+        "width": 532,
+        "height": 987,
+        "kind": "detail",
+        "marks": [
+          "invalid",
+          "field"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/settings/validation.en.dark.png",
+        "width": 532,
+        "height": 967,
+        "kind": "detail",
+        "marks": [
+          "invalid",
+          "field"
+        ]
+      },
+      "light": {
+        "src": "img/docs/settings/validation.en.light.png",
+        "width": 532,
+        "height": 967,
+        "kind": "detail",
+        "marks": [
+          "invalid",
+          "field"
+        ]
+      }
+    }
+  },
+  "settings/validation-summary": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/settings/validation-summary.ar.dark.png",
+        "width": 1024,
+        "height": 214,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/settings/validation-summary.ar.light.png",
+        "width": 1024,
+        "height": 214,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/settings/validation-summary.en.dark.png",
+        "width": 1024,
+        "height": 211,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/settings/validation-summary.en.light.png",
+        "width": 1024,
+        "height": 211,
+        "kind": "detail",
+        "marks": []
       }
     }
   },
@@ -4925,6 +10489,52 @@
       }
     }
   },
+  "sso/login": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/sso/login.ar.dark.png",
+        "width": 1100,
+        "height": 887,
+        "kind": "page",
+        "marks": [
+          "local",
+          "external"
+        ]
+      },
+      "light": {
+        "src": "img/docs/sso/login.ar.light.png",
+        "width": 1100,
+        "height": 887,
+        "kind": "page",
+        "marks": [
+          "local",
+          "external"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/sso/login.en.dark.png",
+        "width": 1100,
+        "height": 887,
+        "kind": "page",
+        "marks": [
+          "local",
+          "external"
+        ]
+      },
+      "light": {
+        "src": "img/docs/sso/login.en.light.png",
+        "width": 1100,
+        "height": 887,
+        "kind": "page",
+        "marks": [
+          "local",
+          "external"
+        ]
+      }
+    }
+  },
   "support/page": {
     "ar": {
       "dark": {
@@ -4972,6 +10582,410 @@
           "note",
           "sponsors"
         ]
+      }
+    }
+  },
+  "system-monitor/cpu": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/system-monitor/cpu.ar.dark.png",
+        "width": 984,
+        "height": 1246,
+        "kind": "detail",
+        "marks": [
+          "figures",
+          "share",
+          "chart",
+          "cores",
+          "facts"
+        ]
+      },
+      "light": {
+        "src": "img/docs/system-monitor/cpu.ar.light.png",
+        "width": 984,
+        "height": 1246,
+        "kind": "detail",
+        "marks": [
+          "figures",
+          "share",
+          "chart",
+          "cores",
+          "facts"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/system-monitor/cpu.en.dark.png",
+        "width": 984,
+        "height": 1230,
+        "kind": "detail",
+        "marks": [
+          "figures",
+          "share",
+          "chart",
+          "cores",
+          "facts"
+        ]
+      },
+      "light": {
+        "src": "img/docs/system-monitor/cpu.en.light.png",
+        "width": 984,
+        "height": 1230,
+        "kind": "detail",
+        "marks": [
+          "figures",
+          "share",
+          "chart",
+          "cores",
+          "facts"
+        ]
+      }
+    }
+  },
+  "system-monitor/disks": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/system-monitor/disks.ar.dark.png",
+        "width": 984,
+        "height": 804,
+        "kind": "detail",
+        "marks": [
+          "charts",
+          "disks",
+          "volumes",
+          "facts"
+        ]
+      },
+      "light": {
+        "src": "img/docs/system-monitor/disks.ar.light.png",
+        "width": 984,
+        "height": 804,
+        "kind": "detail",
+        "marks": [
+          "charts",
+          "disks",
+          "volumes",
+          "facts"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/system-monitor/disks.en.dark.png",
+        "width": 984,
+        "height": 813,
+        "kind": "detail",
+        "marks": [
+          "charts",
+          "disks",
+          "volumes",
+          "facts"
+        ]
+      },
+      "light": {
+        "src": "img/docs/system-monitor/disks.en.light.png",
+        "width": 984,
+        "height": 831,
+        "kind": "detail",
+        "marks": [
+          "charts",
+          "disks",
+          "volumes",
+          "facts"
+        ]
+      }
+    }
+  },
+  "system-monitor/gpu": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/system-monitor/gpu.ar.dark.png",
+        "width": 984,
+        "height": 1167,
+        "kind": "detail",
+        "marks": [
+          "chart",
+          "adapter"
+        ]
+      },
+      "light": {
+        "src": "img/docs/system-monitor/gpu.ar.light.png",
+        "width": 984,
+        "height": 1167,
+        "kind": "detail",
+        "marks": [
+          "chart",
+          "adapter"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/system-monitor/gpu.en.dark.png",
+        "width": 984,
+        "height": 1143,
+        "kind": "detail",
+        "marks": [
+          "chart",
+          "adapter"
+        ]
+      },
+      "light": {
+        "src": "img/docs/system-monitor/gpu.en.light.png",
+        "width": 984,
+        "height": 1143,
+        "kind": "detail",
+        "marks": [
+          "chart",
+          "adapter"
+        ]
+      }
+    }
+  },
+  "system-monitor/memory": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/system-monitor/memory.ar.dark.png",
+        "width": 984,
+        "height": 810,
+        "kind": "detail",
+        "marks": [
+          "breakdown",
+          "chart",
+          "facts"
+        ]
+      },
+      "light": {
+        "src": "img/docs/system-monitor/memory.ar.light.png",
+        "width": 984,
+        "height": 810,
+        "kind": "detail",
+        "marks": [
+          "breakdown",
+          "chart",
+          "facts"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/system-monitor/memory.en.dark.png",
+        "width": 984,
+        "height": 794,
+        "kind": "detail",
+        "marks": [
+          "breakdown",
+          "chart",
+          "facts"
+        ]
+      },
+      "light": {
+        "src": "img/docs/system-monitor/memory.en.light.png",
+        "width": 984,
+        "height": 794,
+        "kind": "detail",
+        "marks": [
+          "breakdown",
+          "chart",
+          "facts"
+        ]
+      }
+    }
+  },
+  "system-monitor/network": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/system-monitor/network.ar.dark.png",
+        "width": 984,
+        "height": 535,
+        "kind": "detail",
+        "marks": [
+          "unit",
+          "chart",
+          "interfaces"
+        ]
+      },
+      "light": {
+        "src": "img/docs/system-monitor/network.ar.light.png",
+        "width": 984,
+        "height": 535,
+        "kind": "detail",
+        "marks": [
+          "unit",
+          "chart",
+          "interfaces"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/system-monitor/network.en.dark.png",
+        "width": 984,
+        "height": 527,
+        "kind": "detail",
+        "marks": [
+          "unit",
+          "chart",
+          "interfaces"
+        ]
+      },
+      "light": {
+        "src": "img/docs/system-monitor/network.en.light.png",
+        "width": 984,
+        "height": 527,
+        "kind": "detail",
+        "marks": [
+          "unit",
+          "chart",
+          "interfaces"
+        ]
+      }
+    }
+  },
+  "system-monitor/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/system-monitor/page.ar.dark.png",
+        "width": 1100,
+        "height": 843,
+        "kind": "page",
+        "marks": [
+          "range",
+          "view",
+          "pause",
+          "status",
+          "kpis",
+          "sections"
+        ]
+      },
+      "light": {
+        "src": "img/docs/system-monitor/page.ar.light.png",
+        "width": 1100,
+        "height": 843,
+        "kind": "page",
+        "marks": [
+          "range",
+          "view",
+          "pause",
+          "status",
+          "kpis",
+          "sections"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/system-monitor/page.en.dark.png",
+        "width": 1100,
+        "height": 843,
+        "kind": "page",
+        "marks": [
+          "range",
+          "view",
+          "pause",
+          "status",
+          "kpis",
+          "sections"
+        ]
+      },
+      "light": {
+        "src": "img/docs/system-monitor/page.en.light.png",
+        "width": 1100,
+        "height": 843,
+        "kind": "page",
+        "marks": [
+          "range",
+          "view",
+          "pause",
+          "status",
+          "kpis",
+          "sections"
+        ]
+      }
+    }
+  },
+  "system-monitor/process": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/system-monitor/process.ar.dark.png",
+        "width": 984,
+        "height": 1021,
+        "kind": "detail",
+        "marks": [
+          "charts",
+          "facts",
+          "cost"
+        ]
+      },
+      "light": {
+        "src": "img/docs/system-monitor/process.ar.light.png",
+        "width": 984,
+        "height": 1021,
+        "kind": "detail",
+        "marks": [
+          "charts",
+          "facts",
+          "cost"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/system-monitor/process.en.dark.png",
+        "width": 984,
+        "height": 995,
+        "kind": "detail",
+        "marks": [
+          "charts",
+          "facts",
+          "cost"
+        ]
+      },
+      "light": {
+        "src": "img/docs/system-monitor/process.en.light.png",
+        "width": 984,
+        "height": 995,
+        "kind": "detail",
+        "marks": [
+          "charts",
+          "facts",
+          "cost"
+        ]
+      }
+    }
+  },
+  "system-monitor/sensors": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/system-monitor/sensors.ar.dark.png",
+        "width": 984,
+        "height": 591,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/system-monitor/sensors.ar.light.png",
+        "width": 984,
+        "height": 591,
+        "kind": "detail",
+        "marks": []
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/system-monitor/sensors.en.dark.png",
+        "width": 984,
+        "height": 580,
+        "kind": "detail",
+        "marks": []
+      },
+      "light": {
+        "src": "img/docs/system-monitor/sensors.en.light.png",
+        "width": 984,
+        "height": 580,
+        "kind": "detail",
+        "marks": []
       }
     }
   },
@@ -5225,6 +11239,570 @@
           "password",
           "sign-in",
           "sso"
+        ]
+      }
+    }
+  },
+  "updates/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/updates/page.ar.dark.png",
+        "width": 1100,
+        "height": 1235,
+        "kind": "page",
+        "marks": [
+          "availability",
+          "installed",
+          "check",
+          "settings",
+          "notes"
+        ]
+      },
+      "light": {
+        "src": "img/docs/updates/page.ar.light.png",
+        "width": 1100,
+        "height": 1235,
+        "kind": "page",
+        "marks": [
+          "availability",
+          "installed",
+          "check",
+          "settings",
+          "notes"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/updates/page.en.dark.png",
+        "width": 1100,
+        "height": 1233,
+        "kind": "page",
+        "marks": [
+          "availability",
+          "installed",
+          "check",
+          "settings",
+          "notes"
+        ]
+      },
+      "light": {
+        "src": "img/docs/updates/page.en.light.png",
+        "width": 1100,
+        "height": 1233,
+        "kind": "page",
+        "marks": [
+          "availability",
+          "installed",
+          "check",
+          "settings",
+          "notes"
+        ]
+      }
+    }
+  },
+  "updates/settings": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/updates/settings.ar.dark.png",
+        "width": 984,
+        "height": 441,
+        "kind": "detail",
+        "marks": [
+          "enable",
+          "notify",
+          "channel",
+          "interval",
+          "save"
+        ]
+      },
+      "light": {
+        "src": "img/docs/updates/settings.ar.light.png",
+        "width": 984,
+        "height": 441,
+        "kind": "detail",
+        "marks": [
+          "enable",
+          "notify",
+          "channel",
+          "interval",
+          "save"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/updates/settings.en.dark.png",
+        "width": 984,
+        "height": 435,
+        "kind": "detail",
+        "marks": [
+          "enable",
+          "notify",
+          "channel",
+          "interval",
+          "save"
+        ]
+      },
+      "light": {
+        "src": "img/docs/updates/settings.en.light.png",
+        "width": 984,
+        "height": 435,
+        "kind": "detail",
+        "marks": [
+          "enable",
+          "notify",
+          "channel",
+          "interval",
+          "save"
+        ]
+      }
+    }
+  },
+  "usage-statistics/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/usage-statistics/page.ar.dark.png",
+        "width": 1100,
+        "height": 1713,
+        "kind": "page",
+        "marks": [
+          "explanation",
+          "switch",
+          "status",
+          "preview"
+        ]
+      },
+      "light": {
+        "src": "img/docs/usage-statistics/page.ar.light.png",
+        "width": 1100,
+        "height": 1713,
+        "kind": "page",
+        "marks": [
+          "explanation",
+          "switch",
+          "status",
+          "preview"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/usage-statistics/page.en.dark.png",
+        "width": 1100,
+        "height": 1703,
+        "kind": "page",
+        "marks": [
+          "explanation",
+          "switch",
+          "status",
+          "preview"
+        ]
+      },
+      "light": {
+        "src": "img/docs/usage-statistics/page.en.light.png",
+        "width": 1100,
+        "height": 1703,
+        "kind": "page",
+        "marks": [
+          "explanation",
+          "switch",
+          "status",
+          "preview"
+        ]
+      }
+    }
+  },
+  "usage-statistics/settings": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/usage-statistics/settings.ar.dark.png",
+        "width": 984,
+        "height": 486,
+        "kind": "detail",
+        "marks": [
+          "what",
+          "never",
+          "honesty",
+          "switch"
+        ]
+      },
+      "light": {
+        "src": "img/docs/usage-statistics/settings.ar.light.png",
+        "width": 984,
+        "height": 486,
+        "kind": "detail",
+        "marks": [
+          "what",
+          "never",
+          "honesty",
+          "switch"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/usage-statistics/settings.en.dark.png",
+        "width": 984,
+        "height": 491,
+        "kind": "detail",
+        "marks": [
+          "what",
+          "never",
+          "honesty",
+          "switch"
+        ]
+      },
+      "light": {
+        "src": "img/docs/usage-statistics/settings.en.light.png",
+        "width": 984,
+        "height": 491,
+        "kind": "detail",
+        "marks": [
+          "what",
+          "never",
+          "honesty",
+          "switch"
+        ]
+      }
+    }
+  },
+  "usage-statistics/status": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/usage-statistics/status.ar.dark.png",
+        "width": 984,
+        "height": 632,
+        "kind": "detail",
+        "marks": [
+          "receiver",
+          "pending",
+          "chain",
+          "actions",
+          "hint"
+        ]
+      },
+      "light": {
+        "src": "img/docs/usage-statistics/status.ar.light.png",
+        "width": 984,
+        "height": 632,
+        "kind": "detail",
+        "marks": [
+          "receiver",
+          "pending",
+          "chain",
+          "actions",
+          "hint"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/usage-statistics/status.en.dark.png",
+        "width": 984,
+        "height": 617,
+        "kind": "detail",
+        "marks": [
+          "receiver",
+          "pending",
+          "chain",
+          "actions",
+          "hint"
+        ]
+      },
+      "light": {
+        "src": "img/docs/usage-statistics/status.en.light.png",
+        "width": 984,
+        "height": 617,
+        "kind": "detail",
+        "marks": [
+          "receiver",
+          "pending",
+          "chain",
+          "actions",
+          "hint"
+        ]
+      }
+    }
+  },
+  "users/accounts": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/users/accounts.ar.dark.png",
+        "width": 984,
+        "height": 548,
+        "kind": "detail",
+        "marks": [
+          "you",
+          "role",
+          "disabled",
+          "last-sign-in",
+          "actions"
+        ]
+      },
+      "light": {
+        "src": "img/docs/users/accounts.ar.light.png",
+        "width": 984,
+        "height": 548,
+        "kind": "detail",
+        "marks": [
+          "you",
+          "role",
+          "disabled",
+          "last-sign-in",
+          "actions"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/users/accounts.en.dark.png",
+        "width": 984,
+        "height": 540,
+        "kind": "detail",
+        "marks": [
+          "you",
+          "role",
+          "disabled",
+          "last-sign-in",
+          "actions"
+        ]
+      },
+      "light": {
+        "src": "img/docs/users/accounts.en.light.png",
+        "width": 984,
+        "height": 540,
+        "kind": "detail",
+        "marks": [
+          "you",
+          "role",
+          "disabled",
+          "last-sign-in",
+          "actions"
+        ]
+      }
+    }
+  },
+  "users/edit-user": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/users/edit-user.ar.dark.png",
+        "width": 656,
+        "height": 626,
+        "kind": "detail",
+        "marks": [
+          "user-name",
+          "role",
+          "enabled"
+        ]
+      },
+      "light": {
+        "src": "img/docs/users/edit-user.ar.light.png",
+        "width": 656,
+        "height": 626,
+        "kind": "detail",
+        "marks": [
+          "user-name",
+          "role",
+          "enabled"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/users/edit-user.en.dark.png",
+        "width": 656,
+        "height": 620,
+        "kind": "detail",
+        "marks": [
+          "user-name",
+          "role",
+          "enabled"
+        ]
+      },
+      "light": {
+        "src": "img/docs/users/edit-user.en.light.png",
+        "width": 656,
+        "height": 620,
+        "kind": "detail",
+        "marks": [
+          "user-name",
+          "role",
+          "enabled"
+        ]
+      }
+    }
+  },
+  "users/new-user": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/users/new-user.ar.dark.png",
+        "width": 656,
+        "height": 693,
+        "kind": "detail",
+        "marks": [
+          "user-name",
+          "display-name",
+          "email",
+          "role",
+          "password",
+          "save"
+        ]
+      },
+      "light": {
+        "src": "img/docs/users/new-user.ar.light.png",
+        "width": 656,
+        "height": 693,
+        "kind": "detail",
+        "marks": [
+          "user-name",
+          "display-name",
+          "email",
+          "role",
+          "password",
+          "save"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/users/new-user.en.dark.png",
+        "width": 656,
+        "height": 685,
+        "kind": "detail",
+        "marks": [
+          "user-name",
+          "display-name",
+          "email",
+          "role",
+          "password",
+          "save"
+        ]
+      },
+      "light": {
+        "src": "img/docs/users/new-user.en.light.png",
+        "width": 656,
+        "height": 685,
+        "kind": "detail",
+        "marks": [
+          "user-name",
+          "display-name",
+          "email",
+          "role",
+          "password",
+          "save"
+        ]
+      }
+    }
+  },
+  "users/page": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/users/page.ar.dark.png",
+        "width": 1100,
+        "height": 1242,
+        "kind": "page",
+        "marks": [
+          "new-user",
+          "accounts",
+          "permissions"
+        ]
+      },
+      "light": {
+        "src": "img/docs/users/page.ar.light.png",
+        "width": 1100,
+        "height": 1242,
+        "kind": "page",
+        "marks": [
+          "new-user",
+          "accounts",
+          "permissions"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/users/page.en.dark.png",
+        "width": 1100,
+        "height": 1246,
+        "kind": "page",
+        "marks": [
+          "new-user",
+          "accounts",
+          "permissions"
+        ]
+      },
+      "light": {
+        "src": "img/docs/users/page.en.light.png",
+        "width": 1100,
+        "height": 1246,
+        "kind": "page",
+        "marks": [
+          "new-user",
+          "accounts",
+          "permissions"
+        ]
+      }
+    }
+  },
+  "users/permissions": {
+    "ar": {
+      "dark": {
+        "src": "img/docs/users/permissions.ar.dark.png",
+        "width": 984,
+        "height": 697,
+        "kind": "detail",
+        "marks": [
+          "project",
+          "type",
+          "principal",
+          "level",
+          "grant",
+          "list"
+        ]
+      },
+      "light": {
+        "src": "img/docs/users/permissions.ar.light.png",
+        "width": 984,
+        "height": 697,
+        "kind": "detail",
+        "marks": [
+          "project",
+          "type",
+          "principal",
+          "level",
+          "grant",
+          "list"
+        ]
+      }
+    },
+    "en": {
+      "dark": {
+        "src": "img/docs/users/permissions.en.dark.png",
+        "width": 984,
+        "height": 713,
+        "kind": "detail",
+        "marks": [
+          "project",
+          "type",
+          "principal",
+          "level",
+          "grant",
+          "list"
+        ]
+      },
+      "light": {
+        "src": "img/docs/users/permissions.en.light.png",
+        "width": 984,
+        "height": 713,
+        "kind": "detail",
+        "marks": [
+          "project",
+          "type",
+          "principal",
+          "level",
+          "grant",
+          "list"
         ]
       }
     }

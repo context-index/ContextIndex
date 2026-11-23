@@ -1,0 +1,143 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace ContextIndex.Infrastructure.UsageStatistics;
+
+/// <summary>
+/// One report of the anonymous usage statistics, schema version 1: exactly the JSON that is sent to the receiver
+/// (<c>POST {endpoint}/v1/report</c>) and shown by "Preview the next report". The JSON schema is <c>usage-report.schema.json</c> next to
+/// this file. Everything is a count, a class (bucketed value) or an id from a built-in list; the report never contains a name, path,
+/// query, prompt, answer, file content, user name, e-mail or network address. The receiver derives the country from the request and
+/// discards the IP address; the client never sends a location.
+/// </summary>
+/// <remarks>
+/// Compatibility: new optional fields may be added under schema 1 (receivers ignore unknown fields); removing or changing the meaning of
+/// a field requires schema 2.
+/// </remarks>
+public sealed record UsageReport
+{
+    public const int CurrentSchema = 1;
+
+    /// <summary>Schema version (1).</summary>
+    public int Schema { get; init; } = CurrentSchema;
+    /// <summary>Random id of this report (UUID). A report that is sent again after a lost answer keeps its id, so the receiver counts it once.</summary>
+    public string? BatchId { get; init; }
+    /// <summary>Random installation id issued by the receiver at the first registration; null in a preview before the first registration.</summary>
+    public string? InstallationId { get; init; }
+    /// <summary>When the report was built (UTC, ISO 8601, seconds).</summary>
+    public required string CreatedAt { get; init; }
+    /// <summary>The installation's software and hardware classes (sent with every report).</summary>
+    public required UsageInstallation Installation { get; init; }
+    /// <summary>Current totals (projects, models, plugins), bucketed where they could identify an installation.</summary>
+    public required UsageState State { get; init; }
+    /// <summary>The hourly buckets of this report, oldest first, a contiguous part of the hash chain.</summary>
+    public required IReadOnlyList<UsageReportBucket> Buckets { get; init; }
+    /// <summary>The result of the client's own chain check before sending.</summary>
+    public required UsageChainInfo Chain { get; init; }
+}
+
+/// <summary>Software and hardware classes of the installation. No exact model strings (GPU or CPU names could fingerprint a machine).</summary>
+public sealed record UsageInstallation
+{
+    /// <summary>Product version without build metadata, e.g. <c>0.9.0-beta.1</c>.</summary>
+    public required string ProductVersion { get; init; }
+    /// <summary><c>stable</c>, <c>prerelease</c> or <c>dev</c>.</summary>
+    public required string Channel { get; init; }
+    /// <summary><c>windows</c>, <c>linux</c>, <c>macos</c> or <c>other</c>.</summary>
+    public required string Os { get; init; }
+    /// <summary><c>x64</c>, <c>arm64</c>, <c>x86</c>, <c>arm</c> or <c>other</c>.</summary>
+    public required string Architecture { get; init; }
+    /// <summary>Runs in a container.</summary>
+    public bool Container { get; init; }
+    /// <summary><c>local</c> or <c>central</c>.</summary>
+    public required string DeploymentMode { get; init; }
+    /// <summary>Management database: <c>sqlite</c> or <c>postgresql</c>.</summary>
+    public required string ManagementDatabase { get; init; }
+    /// <summary>Logical processor class: <c>1-3</c>, <c>4-7</c>, <c>8-15</c>, <c>16-31</c>, <c>32-63</c>, <c>64+</c>.</summary>
+    public required string CpuCores { get; init; }
+    /// <summary>Installed memory class: <c>&lt;4gb</c>, <c>4-7gb</c>, <c>8-15gb</c>, <c>16-31gb</c>, <c>32-63gb</c>, <c>64-127gb</c>, <c>128gb+</c> or <c>unknown</c>.</summary>
+    public required string Memory { get; init; }
+    /// <summary>GPUs as vendor, kind and memory class (at most 8).</summary>
+    public required IReadOnlyList<UsageGpu> Gpus { get; init; }
+    /// <summary>Users per UI language they chose last (<c>default</c>: never chose one).</summary>
+    public required IReadOnlyDictionary<string, int> UiLanguages { get; init; }
+}
+
+/// <summary>A GPU without its model name.</summary>
+public sealed record UsageGpu
+{
+    /// <summary><c>nvidia</c>, <c>amd</c>, <c>intel</c>, <c>apple</c>, <c>qualcomm</c>, <c>virtual</c> or <c>other</c>.</summary>
+    public required string Vendor { get; init; }
+    /// <summary><c>discrete</c>, <c>integrated</c> or <c>unknown</c> (derived from the vendor and the product line, never sent itself).</summary>
+    public required string Kind { get; init; }
+    /// <summary>Dedicated memory class: <c>&lt;2gb</c>, <c>2-3gb</c>, <c>4-7gb</c>, <c>8-15gb</c>, <c>16-23gb</c>, <c>24-47gb</c>, <c>48gb+</c> or <c>unknown</c>.</summary>
+    public required string Memory { get; init; }
+}
+
+/// <summary>Current totals of the installation.</summary>
+public sealed record UsageState
+{
+    /// <summary>Number of projects.</summary>
+    public int Projects { get; init; }
+    /// <summary>Projects per knowledge database: <c>sqlite</c>, <c>postgresql</c>, <c>shared</c> (the management database).</summary>
+    public required IReadOnlyDictionary<string, int> ProjectsByDatabase { get; init; }
+    /// <summary>Indexed files of all projects, as a class (<c>0</c>, <c>1-9</c>, <c>10-99</c>, <c>100-999</c>, <c>1k-9k</c>, ..., <c>10m+</c>, <c>unknown</c>).</summary>
+    public required string Files { get; init; }
+    /// <summary>Chunks of all projects, as a class.</summary>
+    public required string Chunks { get; init; }
+    /// <summary>Code and data entities of all projects, as a class.</summary>
+    public required string Entities { get; init; }
+    /// <summary>Relations of all projects, as a class.</summary>
+    public required string Relations { get; init; }
+    /// <summary>Projects per embedding model: catalog ids, <c>custom</c> (any other model or provider) or <c>none</c> (semantic search off).</summary>
+    public required IReadOnlyDictionary<string, int> EmbeddingModels { get; init; }
+    /// <summary>Installed chat models: catalog ids, plus <c>custom</c> once when any other model file is installed.</summary>
+    public required IReadOnlyList<string> InstalledChatModels { get; init; }
+    /// <summary>Installed embedding models (catalog ids).</summary>
+    public required IReadOnlyList<string> InstalledEmbeddingModels { get; init; }
+    /// <summary>Number of approved plugins (no names: there is no official plugin catalog yet).</summary>
+    public int ApprovedPlugins { get; init; }
+    /// <summary>Request analytics (Monitoring) are on; without them the <c>api.*</c> and <c>mcp.*</c> counters are absent.</summary>
+    public bool RequestAnalytics { get; init; }
+}
+
+/// <summary>
+/// One hour of counters. <see cref="Hash"/> = lowercase hex SHA-256 of <see cref="UsageHashChain.Canonical"/>: the sequence, the hour,
+/// <see cref="PreviousHash"/> and every counter, so the receiver can recompute the chain and check that it continues the last report.
+/// </summary>
+public sealed record UsageReportBucket
+{
+    /// <summary>Position in the installation's chain (1, 2, 3, ...; never reused, also not after "Delete local statistics").</summary>
+    public long Sequence { get; init; }
+    /// <summary>Start of the UTC hour, <c>yyyy-MM-ddTHH:00:00Z</c>.</summary>
+    public required string Hour { get; init; }
+    /// <summary>Hash of the previous bucket; 64 zeros for the first bucket and after "Delete local statistics".</summary>
+    public required string PreviousHash { get; init; }
+    public required string Hash { get; init; }
+    /// <summary>
+    /// Counters of the hour: <c>metric{dimension=value,...}</c> → non-negative integer, keys sorted ordinally, dimensions sorted by name,
+    /// zero values omitted. Metric names and dimension values come from built-in lists (see <see cref="UsageMetrics"/>).
+    /// </summary>
+    public required IReadOnlyDictionary<string, long> Counters { get; init; }
+}
+
+/// <summary>The client's chain check.</summary>
+public sealed record UsageChainInfo
+{
+    /// <summary>Every stored bucket's hash and local MAC were recomputed and link to the previous one.</summary>
+    public bool Verified { get; init; }
+}
+
+/// <summary>JSON of the reports: camelCase, no indentation when sent, ordinal key order (sorted dictionaries).</summary>
+public static class UsageReportJson
+{
+    /// <summary>Relaxed escaping keeps classes such as <c>&lt;2gb</c> and <c>64+</c> readable in the preview; the body is JSON for the receiver, never HTML.</summary>
+    public static readonly JsonSerializerOptions Compact = new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.Never, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+    public static readonly JsonSerializerOptions Indented = new(Compact) { WriteIndented = true };
+
+    public static byte[] Serialize(UsageReport report) => JsonSerializer.SerializeToUtf8Bytes(report, Compact);
+    public static string Pretty(UsageReport report) => JsonSerializer.Serialize(report, Indented);
+}

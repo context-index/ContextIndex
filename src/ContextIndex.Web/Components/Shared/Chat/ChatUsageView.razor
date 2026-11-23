@@ -10,8 +10,8 @@
                   Hint="@L["ChatUsageTokensSplit", MonitoringUi.Number(Report.Totals.PromptTokens), MonitoringUi.Number(Report.Totals.CompletionTokens)]" data-testid="chat-usage-tokens" />
         <StatTile Label="@L["ChatUsageSpeed"]" Value="@Report.Totals.TokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)" Icon="@Icons.Gauge"
                   Hint="@L["ChatTokensPerSecond"]" />
-        <StatTile Label="@L["ChatUsageLatency"]" Value="@MonitoringUi.Ms(Report.Totals.AverageLatencyMs)" Icon="@Icons.Timer"
-                  Hint="@L["ChatUsageLatencyHint", MonitoringUi.Ms(Report.Totals.P95LatencyMs), MonitoringUi.Ms(Report.Totals.AverageFirstTokenMs)]" />
+        <StatTile Label="@L["ChatUsageLatency"]" Value="@Durations.Milliseconds(L, Report.Totals.AverageLatencyMs)" Icon="@Icons.Timer"
+                  Hint="@L["ChatUsageLatencyHint", Durations.Milliseconds(L, Report.Totals.P95LatencyMs), Durations.Milliseconds(L, Report.Totals.AverageFirstTokenMs)]" />
         <StatTile Label="@L["ChatUsageErrors"]" Value="@MonitoringUi.Number(Report.Totals.Errors)" Icon="@Icons.Warning" Hint="@L["ChatUsageStopped", MonitoringUi.Number(Report.Totals.Stopped)]" />
         <StatTile Label="@L["ChatUsageFeedback"]" Value="@($"{MonitoringUi.Number(Report.Totals.FeedbackUp)} / {MonitoringUi.Number(Report.Totals.FeedbackDown)}")" Icon="@Icons.ThumbUp"
                   Hint="@L["ChatUsageFeedbackHint"]" data-testid="chat-usage-feedback" />
@@ -96,7 +96,7 @@
                     <td class="ci-num">@MonitoringUi.Number(context.Totals.PromptTokens)</td>
                     <td class="ci-num">@MonitoringUi.Number(context.Totals.CompletionTokens)</td>
                     <td class="ci-num">@context.Totals.TokensPerSecond.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)</td>
-                    <td class="ci-num">@MonitoringUi.Ms(context.Totals.AverageLatencyMs)</td>
+                    <td class="ci-num">@Durations.Milliseconds(L, context.Totals.AverageLatencyMs)</td>
                     <td class="ci-num">@MonitoringUi.Number(context.Totals.Errors)</td>
                     <td class="ci-num">@($"{context.Totals.FeedbackUp} / {context.Totals.FeedbackDown}")</td>
                     <td class="ci-num">@MonitoringUi.Number(context.Totals.ToolCalls)</td>

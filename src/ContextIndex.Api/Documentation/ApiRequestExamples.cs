@@ -125,6 +125,7 @@ public static class ApiRequestExamples
                 CertificateValidation = ConnectorCertificateValidation.None, MaintenanceDatabase = "postgres",
             }),
         ],
+        [typeof(UsageStatisticsEnabledRequest)] = [new("on", "Enabled", new UsageStatisticsEnabledRequest(true)), new("off", "Disabled", new UsageStatisticsEnabledRequest(false))],
         [typeof(DatabaseConnectorTestRequest)] =
         [
             new("saved", "Test the saved profile (read-only checks)", new DatabaseConnectorTestRequest()),

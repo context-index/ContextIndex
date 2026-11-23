@@ -82,9 +82,9 @@ public sealed class FileSystemConnector : ISourceConnector
 
     /// <summary>
     /// Reads a scanned file and re-checks it at open time, on the open handle: the file actually opened must be the file at the expected
-    /// place inside the source folder (no link or junction on the way; Windows and Linux compare the handle's final path with the folder's
-    /// real path, elsewhere the path is checked again right after opening) and not larger than the folder's size limit. A file replaced
-    /// between the scan and the read is refused instead of read.
+    /// place inside the source folder (no link or junction on the way; Windows, Linux and macOS compare the handle's final path with the
+    /// folder's real path, other systems check the path again right after opening) and not larger than the folder's size limit. A file
+    /// replaced between the scan and the read is refused instead of read.
     /// </summary>
     internal static async Task<byte[]> ReadCheckedAsync(SourceFolder folder, string relativePath, CancellationToken cancellationToken)
     {
@@ -92,10 +92,9 @@ public sealed class FileSystemConnector : ISourceConnector
         using var handle = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, FileOptions.Asynchronous);
         var root = SourcePathPolicy.Canonical(folder.Path) ?? Path.GetFullPath(folder.Path);
         var relative = relativePath.Replace('/', Path.DirectorySeparatorChar);
-        var comparison = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         if (OpenedFiles.FinalPath(handle) is { } opened && OpenedFiles.FinalDirectoryPath(root) is { } realRoot)
         {
-            if (!string.Equals(opened, Path.Combine(realRoot, relative), comparison))
+            if (!OpenedFiles.IsExpectedFile(opened, realRoot, relativePath))
                 throw new UnauthorizedAccessException($"'{relativePath}' changed into a link after the scan and is not read.");
         }
         else if (IsLinkOnPath(root, Path.GetFullPath(Path.Combine(root, relative))))

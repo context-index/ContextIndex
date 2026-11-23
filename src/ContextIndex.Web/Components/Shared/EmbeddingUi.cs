@@ -33,12 +33,12 @@ public static class EmbeddingUi
 
     /// <summary>Estimated time to embed <paramref name="chunks"/> passages at <paramref name="chunksPerSecond"/>; "unknown" without a rate.</summary>
     public static string Estimate(IStringLocalizer localizer, double? chunksPerSecond, long chunks) =>
-        chunks <= 0 ? ModelAdvice.Duration(TimeSpan.Zero)
-        : chunksPerSecond is > 0 ? ModelAdvice.Duration(TimeSpan.FromSeconds(chunks / chunksPerSecond.Value))
+        chunks <= 0 ? Durations.Estimate(localizer, TimeSpan.Zero)
+        : chunksPerSecond is > 0 ? Durations.Estimate(localizer, TimeSpan.FromSeconds(chunks / chunksPerSecond.Value))
         : localizer["EstimateUnknown"];
 
     public static string Estimate(IStringLocalizer localizer, double? seconds) =>
-        seconds is { } value ? ModelAdvice.Duration(TimeSpan.FromSeconds(value)) : localizer["EstimateUnknown"];
+        seconds is { } value ? Durations.Estimate(localizer, TimeSpan.FromSeconds(value)) : localizer["EstimateUnknown"];
 
     public static string Number(long value) => value.ToString("N0", CultureInfo.CurrentCulture);
 }

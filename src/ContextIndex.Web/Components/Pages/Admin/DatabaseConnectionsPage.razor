@@ -67,7 +67,7 @@
                                 <SelectOption Value="@file">@file</SelectOption>
                             }
                         </Select>
-                        <NumberField TValue="int" @bind-Value="connectTimeout" Label="@L["ConnectionTimeout"]" Min="1" Max="300" Suffix="s" Id="pg-connect-timeout-seconds" Error="@ErrorFor("connectTimeoutSeconds")" />
+                        <NumberField TValue="int" @bind-Value="connectTimeout" Label="@L["ConnectionTimeout"]" Min="1" Max="300" Suffix="@L["SecondsShort"]" Id="pg-connect-timeout-seconds" Error="@ErrorFor("connectTimeoutSeconds")" />
                         <TextField @bind-Value="maintenanceDatabase" Immediate="true" Label="@L["MaintenanceDatabase"]" MaxLength="63" Mono="true" HelperText="@L["MaintenanceDatabaseHint"]"
                                    Id="pg-maintenance-database" Error="@ErrorFor("maintenanceDatabase")" />
                     </div>
@@ -98,7 +98,7 @@
                     }
                     @if (report is not null)
                     {
-                        <ConnectorChecks Report="report" />
+                        <ConnectorChecks Report="report" OnRetest="TestDraftAsync" Retesting="testing" />
                     }
                 </ChildContent>
             </Section>

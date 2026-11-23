@@ -179,6 +179,58 @@ public sealed class ModelRuntimeUiTests : IAsyncDisposable
         Assert.Equal("– tokens/s", One(cut, "[data-testid=runtime-instance-speed]").TextContent.Trim());
     }
 
+    /// <summary>The values of every row of a card (metrics and instances) as shown.</summary>
+    private static string CardText(IRenderedComponent<ModelRuntimePanel> cut) => One(cut, "[data-testid=runtime-model]").TextContent;
+
+    [Fact]
+    public void A_loading_model_shows_the_planned_context_or_a_dash_and_never_a_zero_value()
+    {
+        // Loading: no placement yet (no device, no uptime, no measured context) - the memory is the estimate for the settings' context.
+        var loading = Model("local:a", ModelRuntimeStates.Loading, parallel: 2) with
+        {
+            Placement = null, LoadedAt = null, UptimeSeconds = null, IdleSeconds = null, UnloadAt = null, LastTokensPerSecond = null,
+            Instances = [new ModelInstanceStatus { Id = "0", State = ModelRuntimeStates.Loading, MaxParallel = 2 }],
+        };
+        var status = Status(loading) with { ContextLength = 16384 };
+        var cut = context.Render<ModelRuntimePanel>(p => p.Add(s => s.Status, status));
+        var rows = MetricRows(cut);
+        // Every phase of the load (also queued at 0 %) shows the same rows and values: the planned context, "–" for what is not known yet.
+        foreach (var phase in ModelLoadPhases.All.Where(p => p != ModelLoadPhases.Ready))
+        {
+            var current = loading with { LoadProgress = new ModelLoadProgress { Phase = phase, Percent = phase == ModelLoadPhases.Queued ? 0 : 40 } };
+            cut.Render(p => p.Add(s => s.Status, status with { Models = [current] }));
+            Assert.Equal(rows, MetricRows(cut));
+            Assert.Equal("≈ 600.0 MB at 16384 tokens", One(cut, "[data-testid=runtime-per-chat]").TextContent.Trim());
+            Assert.Equal("RAM ≈ 3.0 GB", One(cut, "[data-testid=runtime-memory-model]").TextContent.Trim());
+            Assert.Equal("–", One(cut, "[data-testid=runtime-uptime]").TextContent.Trim());
+            Assert.Equal("–", One(cut, "[data-testid=runtime-device]").TextContent.Trim());
+            Assert.Equal("now – · last –", One(cut, "[data-testid=runtime-speed]").TextContent.Trim());
+            Assert.Equal("0 of 2 running · 0 waiting", One(cut, "[data-testid=runtime-chats]").TextContent.Trim());
+            Assert.Equal("Unloads after 30 min idle", One(cut, "[data-testid=runtime-unload]").TextContent.Trim());
+            Assert.Equal("– tokens/s", One(cut, "[data-testid=runtime-instance-speed]").TextContent.Trim());
+            Assert.Equal("–", One(cut, "[data-testid=runtime-instance-device]").TextContent.Trim());
+            Assert.DoesNotMatch(@"\b0 tokens|\b0 B\b|0\.0s", CardText(cut));
+        }
+
+        // A status without the settings' context: the memory alone, never "at 0 tokens".
+        cut.Render(p => p.Add(s => s.Status, status with { ContextLength = 0 }));
+        Assert.Equal("≈ 600.0 MB", One(cut, "[data-testid=runtime-per-chat]").TextContent.Trim());
+        Assert.DoesNotContain("0 tokens", CardText(cut), StringComparison.Ordinal);
+
+        // Before the runtime has an estimate (its empty placeholder): "–" instead of "≈ 0 B" and "RAM ≈ 0 B".
+        cut.Render(p => p.Add(s => s.Status, status with { Models = [loading with { Memory = new ModelMemoryEstimate(0, 0, 0, 2) }] }));
+        Assert.Equal(rows, MetricRows(cut));
+        Assert.Equal("–", One(cut, "[data-testid=runtime-per-chat]").TextContent.Trim());
+        Assert.Equal("–", One(cut, "[data-testid=runtime-memory-model]").TextContent.Trim());
+        Assert.DoesNotMatch(@"\b0 B\b", CardText(cut));
+
+        // Loaded: the context the model was loaded with wins over the settings (it is loaded again with the new one later).
+        cut.Render(p => p.Add(s => s.Status, status with { Models = [Model("local:a", ModelRuntimeStates.Ready, parallel: 2) with { ReloadPending = true }] }));
+        Assert.Equal(rows, MetricRows(cut));
+        Assert.Equal("≈ 600.0 MB at 8192 tokens", One(cut, "[data-testid=runtime-per-chat]").TextContent.Trim());
+        Assert.Contains("12m 00s", One(cut, "[data-testid=runtime-uptime]").TextContent, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_machine_load_keeps_the_gpu_figure_once_shown()
     {

@@ -1,4 +1,49 @@
-# Contributing
+# Contributing to ContextIndex
+
+Thank you for your interest in contributing to ContextIndex.
+
+## License and contributor agreement
+
+ContextIndex Core is distributed under the custom **ContextIndex Source Available License (CISAL)**. It is source-available, **not an OSI-approved open-source license**. Read `LICENSE.md` before contributing.
+
+**External contributions can be incorporated into the official repository only after the actual rights holder(s) have validly accepted the reviewed [Contributor Copyright Assignment Agreement](CONTRIBUTOR_ASSIGNMENT.md) (CCA).** The CCA provides for a conditional transfer of the Contributor's transferable economic rights to **Husam Ebish at the moment an Accepted Contribution is incorporated into the official repository**. It does not transfer rights merely because someone opens a Pull Request or a maintainer clicks Merge.
+
+A designated, independently recorded electronic acceptance workflow must display the exact agreement version and capture affirmative agreement. If you have already validly accepted that unchanged version, you normally need not sign it again for each Pull Request, but every PR must pass the contribution-agreement check. A changed version may require renewed acceptance.
+
+**Until the electronic acceptance workflow is enabled, externally authored contributions are not incorporated.**
+
+## Who has the rights to contribute?
+
+You must have legal authority over the rights you propose to transfer. Before submitting:
+
+- Confirm whether an employer, contracting client, company, co-author, or third party owns or controls any rights in your code or documentation. If so, obtain appropriate authorization from that rights holder, or ask them to accept through an authorized representative.
+- Identify all contributors whose original copyright-protected material is in the PR, including co-authors and contributors to commits you import or cherry-pick. The PR opener's acceptance does not cover everyone automatically.
+- Disclose third-party materials and their licenses, and any material with uncertain provenance, including relevant code introduced using external tools.
+- Do not submit confidential or proprietary material without authority, trade secrets, passwords, tokens, secrets, or unlawfully disclosed personal information.
+
+The CCA cannot transfer rights a Contributor does not own or control. If any required authorization is missing or uncertain, the contribution cannot be incorporated until resolved.
+
+## How to submit a change
+
+1. For substantial changes, open an issue first when practical.
+2. Fork the repository and work on a focused branch.
+3. Make your change, add appropriate tests, and preserve relevant copyright and third-party notices.
+4. Open a Pull Request using the supplied template, explaining the change, verification, and authorship/provenance concerns.
+5. Follow the separate CCA acceptance link posted by the configured integration if you have not already accepted the current exact version.
+6. Respond to any questions about employers, organizations, co-authors, imported commits, or third-party material. All relevant rights holders must be covered.
+7. Wait for code review, automated checks (including the CCA check), and authorized maintainer approval. Only authorized maintainers may incorporate changes.
+
+A PR is a proposal, **not** an Accepted Contribution. If the required agreement or authority is missing, maintainers must not incorporate it by merge, squash, rebase, or cherry-pick. New commits or authors may require a renewed check even if an earlier check passed.
+
+## Plugins are separate
+
+Submitting a contribution does not grant authorization to develop, create, distribute, or sell ContextIndex plugins where CISAL restricts that conduct. Such work may require separate written authorization, subject to applicable law.
+
+*Contributor Copyright Assignment Agreement version 1.0, CISAL 1.0.*
+
+---
+
+# Development workflow
 
 ## Workflow: pull requests into `main`, releases are tags
 

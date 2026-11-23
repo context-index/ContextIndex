@@ -576,7 +576,8 @@
             return;
         }
         if (item.Href is not { } href || !href.StartsWith('/') || href.StartsWith("//", StringComparison.Ordinal)) return;
-        Navigation.NavigateTo(href);
+        // A page outside the Blazor application (the API reference) needs a full page load; the router would show "not found".
+        Navigation.NavigateTo(href, forceLoad: NavCatalog.IsNewTab(href));
         if (item.FocusId is { } field)
         {
             try { await JS.InvokeVoidAsync("ci.palette.focusWhenReady", field); }

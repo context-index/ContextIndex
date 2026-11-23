@@ -107,6 +107,8 @@
   <data name="ModeKeywordHint" xml:space="preserve"><value>Yalnızca tam sözcükler, tanımlayıcılar ve simgeler.</value></data>
   <data name="ModeHybridHint" xml:space="preserve"><value>Tam tanımlayıcılar + anlam + ilişkiler. Önerilir.</value></data>
   <data name="MinutesShort" xml:space="preserve"><value>dk</value></data>
+  <data name="SecondsShort" xml:space="preserve"><value>sn</value></data>
+  <data name="MillisecondsShort" xml:space="preserve"><value>ms</value></data>
   <data name="MinimumCertainty" xml:space="preserve"><value>Minimum kesinlik</value></data>
   <data name="McpTransport" xml:space="preserve"><value>MCP aktarımı</value></data>
   <data name="MatchSemanticHint" xml:space="preserve"><value>Benzer anlam, muhtemelen başka bir dilde.</value></data>
@@ -211,6 +213,12 @@
   <data name="AgoHours" xml:space="preserve"><value>{0} sa önce</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>{0} dk önce</value></data>
   <data name="AgoNow" xml:space="preserve"><value>şimdi</value></data>
+  <data name="DurHoursMinutes" xml:space="preserve"><value>{0} sa {1} dk</value></data>
+  <data name="DurMinutesSeconds" xml:space="preserve"><value>{0} dk {1} sn</value></data>
+  <data name="DurSeconds" xml:space="preserve"><value>{0} sn</value></data>
+  <data name="DurUnderMinute" xml:space="preserve"><value>&lt; 1 dk</value></data>
+  <data name="DurMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="DurLatencySeconds" xml:space="preserve"><value>{0} sn</value></data>
   <data name="Why" xml:space="preserve"><value>Neden</value></data>
   <data name="VectorStore" xml:space="preserve"><value>Vektör deposu</value></data>
   <data name="Value" xml:space="preserve"><value>Değer</value></data>
@@ -301,7 +309,9 @@
   <data name="NavUsersAccess" xml:space="preserve"><value>Kullanıcılar ve Erişim</value></data>
   <data name="NavSecurityAudit" xml:space="preserve"><value>Güvenlik ve Denetim</value></data>
   <data name="NavOverview" xml:space="preserve"><value>Genel Bakış</value></data>
-  <data name="NavOperations" xml:space="preserve"><value>İşlemler</value></data>
+  <data name="NavAi" xml:space="preserve"><value>Yapay zekâ</value></data>
+  <data name="NavDevelopers" xml:space="preserve"><value>Geliştiriciler</value></data>
+  <data name="NavApiDocs" xml:space="preserve"><value>API belgeleri</value></data>
   <data name="NavModels" xml:space="preserve"><value>Modeller ve Embedding'ler</value></data>
   <data name="NavKnowledgeExplorer" xml:space="preserve"><value>Bilgi Gezgini</value></data>
   <data name="NavIntegrations" xml:space="preserve"><value>Entegrasyonlar ve MCP</value></data>
@@ -491,7 +501,6 @@
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Anahtarı şimdi kopyalayın. Yalnızca bir kez gösterilir ve kurtarılamaz.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>X-Api-Key veya Authorization: Bearer &lt;key&gt; başlığı olarak gönderin. Bir gizli bilgi deposunda veya ortam değişkeninde saklayın.</value></data>
   <data name="ApiKeysSubtitle" xml:space="preserve"><value>HTTP API ve uzak MCP istemcileri için kişisel salt okunur anahtarlar.</value></data>
-  <data name="ApiReference" xml:space="preserve"><value>API başvurusu</value></data>
   <data name="ApplyFilters" xml:space="preserve"><value>Filtreleri uygula</value></data>
   <data name="ApprovedHashes" xml:space="preserve"><value>{0} onaylı derleme özeti</value></data>
   <data name="ApprovedOnly" xml:space="preserve"><value>Yalnızca onaylı bilgi</value></data>
@@ -1341,7 +1350,7 @@
   <data name="NavApiAnalytics" xml:space="preserve"><value>API analizi</value></data>
   <data name="NavSearchQuality" xml:space="preserve"><value>Arama kalitesi</value></data>
   <data name="NavModelPerformance" xml:space="preserve"><value>Model performansı</value></data>
-  <data name="NavMonitoringSettings" xml:space="preserve"><value>İzleme</value></data>
+  <data name="NavMonitoringSettings" xml:space="preserve"><value>İzleme ayarları</value></data>
   <data name="OpenOperationsDashboard" xml:space="preserve"><value>İşlemler panosunu aç</value></data>
   <data name="Range15m" xml:space="preserve"><value>15 dk</value></data>
   <data name="Range1h" xml:space="preserve"><value>1 sa</value></data>
@@ -3703,6 +3712,7 @@
   <data name="AiRtVramEstimated" xml:space="preserve"><value>VRAM ≈ {0}</value></data>
   <data name="AiRtPerChat" xml:space="preserve"><value>Paralel sohbet başına</value></data>
   <data name="AiRtPerChatValue" xml:space="preserve"><value>{1} tokende ≈ {0}</value></data>
+  <data name="AiRtPerChatBytes" xml:space="preserve"><value>≈ {0}</value></data>
   <data name="AiRtSpeed" xml:space="preserve"><value>Saniyede token</value></data>
   <data name="AiRtSpeedValue" xml:space="preserve"><value>şimdi {0} · son {1}</value></data>
   <data name="AiRtUptime" xml:space="preserve"><value>Yüklü süre</value></data>
@@ -4609,4 +4619,125 @@
   <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Bilinmeyen veritabanı sağlayıcısı '{0}'. sqlite veya postgresql kullanın.</value></data>
   <data name="Svc_ManagementConnectionStringRequired" xml:space="preserve"><value>Bir bağlantı dizesi girin veya kayıtlı PostgreSQL bağlantısını bir veritabanı adıyla kullanın.</value></data>
   <data name="Svc_ManagementSavedConnectionPostgresOnly" xml:space="preserve"><value>Kayıtlı bağlantı yalnızca PostgreSQL için kullanılabilir.</value></data>
+  <data name="PgvGuideTitle" xml:space="preserve"><value>Nasıl düzeltilir</value></data>
+  <data name="PgvDetected" xml:space="preserve"><value>Algılandı: {1} üzerinde PostgreSQL {0}.</value></data>
+  <data name="PgvRoleSuperuser" xml:space="preserve"><value>{0} rolü bir süper kullanıcıdır.</value></data>
+  <data name="PgvRoleNotSuperuser" xml:space="preserve"><value>{0} rolü bir süper kullanıcı değildir.</value></data>
+  <data name="PgvStepInstall" xml:space="preserve"><value>1. pgvector'ü sunucuya yükleyin</value></data>
+  <data name="PgvStepInstallHint" xml:space="preserve"><value>pgvector bu sunucuda henüz yüklü değil. PostgreSQL {0} paketini, sunucunun kendisi nasıl kurulduysa o şekilde yükleyin:</value></data>
+  <data name="PgvRecommended" xml:space="preserve"><value>Bu sunucu için önerilen: {0}</value></data>
+  <data name="PgvMethodsLabel" xml:space="preserve"><value>Kurulum yöntemi</value></data>
+  <data name="PgvOtherPlatforms" xml:space="preserve"><value>Diğer platformlar (FreeBSD, Alpine, conda, kaynaktan derleme): pgvector kurulum notlarına bakın:</value></data>
+  <data name="PgvNotInstallableHint" xml:space="preserve"><value>pgvector {0} sunucuda yüklü, ancak yeni proje veritabanları henüz etkinleştiremiyor: güvenilir bir uzantı değil, {1} rolü süper kullanıcı değil ve template1 onu içermiyor.</value></data>
+  <data name="PgvStepEnableNumbered" xml:space="preserve"><value>2. Yeni proje veritabanları için etkinleştirin</value></data>
+  <data name="PgvStepEnable" xml:space="preserve"><value>pgvector'ü yeni proje veritabanları için etkinleştirin</value></data>
+  <data name="PgvEnableHint" xml:space="preserve"><value>Bir süper kullanıcı olarak uzantıyı template1 veritabanında bir kez oluşturun. Her yeni veritabanı template1'den kopyalanır ve onu devralır:</value></data>
+  <data name="PgvEnableSuperuserNote" xml:space="preserve"><value>{0} rolü süper kullanıcı değil: bu adım için bir süper kullanıcı olarak oturum açın (örneğin postgres).</value></data>
+  <data name="PgvEnablePsql" xml:space="preserve"><value>Veya psql ile (parolayı sorar; parolayı asla komuta yazmayın):</value></data>
+  <data name="PgvEnablePgAdmin" xml:space="preserve"><value>pgAdmin'de: template1 veritabanında Query Tool'u açın ve yukarıdaki SQL'i çalıştırın.</value></data>
+  <data name="PgvVerify" xml:space="preserve"><value>Sonucu template1'de kontrol edin:</value></data>
+  <data name="PgvRetest" xml:space="preserve"><value>Yeniden test et</value></data>
+  <data name="PgvRetestPasswordHint" xml:space="preserve"><value>Önce formdaki parolayı yeniden girin.</value></data>
+  <data name="PgvTabWindows" xml:space="preserve"><value>Windows (EDB yükleyicisi)</value></data>
+  <data name="PgvTabDebian" xml:space="preserve"><value>Debian / Ubuntu</value></data>
+  <data name="PgvTabRhel" xml:space="preserve"><value>RHEL / Fedora</value></data>
+  <data name="PgvTabMacos" xml:space="preserve"><value>macOS (Homebrew)</value></data>
+  <data name="PgvTabDocker" xml:space="preserve"><value>Docker</value></data>
+  <data name="PgvTabCloud" xml:space="preserve"><value>Yönetilen bulut</value></data>
+  <data name="PgvTabAi" xml:space="preserve"><value>Bir yapay zekâ asistanına sorun</value></data>
+  <data name="PgvWinStep1" xml:space="preserve"><value>C++ derleme araçlarını yükleyin: Visual Studio Installer'da (Visual Studio veya ücretsiz Build Tools for Visual Studio) "Desktop development with C++" (C++ ile masaüstü geliştirme) iş yükünü seçin. Git de yüklü olmalıdır.</value></data>
+  <data name="PgvWinStep2" xml:space="preserve"><value>Başlat menüsünden "x64 Native Tools Command Prompt for VS" uygulamasını yönetici olarak açın (sağ tıklayın, Yönetici olarak çalıştır).</value></data>
+  <data name="PgvWinStep3" xml:space="preserve"><value>Bu komutları çalıştırın. PGROOT, PostgreSQL kurulum klasörüdür (EDB yükleyicisinin varsayılanı gösterilmiştir):</value></data>
+  <data name="PgvWinStep4" xml:space="preserve"><value>PostgreSQL'in yeniden başlatılması gerekmez. 2. adımla devam edin.</value></data>
+  <data name="PgvReleaseTag" xml:space="preserve"><value>{0}, bu ContextIndex sürümü derlendiğinde güncel olan pgvector sürümüdür; daha yeni bir sürüm etiketi olabilir (pgvector README'sine bakın).</value></data>
+  <data name="PgvWinTrouble" xml:space="preserve"><value>Derleme "Cannot open include file: 'postgres.h'" ile başarısız olursa PGROOT'u kontrol edin. "error C2196" görürseniz x64 komut istemini kullanın, nmake /F Makefile.win clean çalıştırın ve tekrarlayın. "Access is denied" görürseniz komut istemini yönetici olarak başlatın.</value></data>
+  <data name="PgvDebianHint" xml:space="preserve"><value>Paket, PostgreSQL APT deposundan (PGDG) gelir. Depoyu orada anlatıldığı gibi kurun, ardından şunu çalıştırın:</value></data>
+  <data name="PgvRhelHint" xml:space="preserve"><value>Paket, PostgreSQL Yum deposundan gelir. Depoyu dağıtımınız için orada anlatıldığı gibi kurun, ardından şunu çalıştırın:</value></data>
+  <data name="PgvMacHint" xml:space="preserve"><value>Homebrew'un PostgreSQL'i ile:</value></data>
+  <data name="PgvMacNote" xml:space="preserve"><value>Homebrew'un pgvector'ü yalnızca Homebrew'un en yeni PostgreSQL sürümlerini destekler; Postgres.app ise pgvector'ü zaten içerir. Aksi halde kaynaktan derleyin:</value></data>
+  <data name="PgvDockerHint" xml:space="preserve"><value>postgres:{0} yerine pgvector/pgvector:pg{0} imajını çalıştırın. Bu, pgvector eklenmiş resmî PostgreSQL imajıdır ve aynı veri birimiyle aynı şekilde çalışır. Önemliyse imajınızın Debian sürümüne ait etiketi seçin (örneğin pg{0}-trixie veya pg{0}-bookworm).</value></data>
+  <data name="PgvDockerCompose" xml:space="preserve"><value>Docker Compose'da imajı değiştirin:</value></data>
+  <data name="PgvCloudHint" xml:space="preserve"><value>Yönetilen PostgreSQL hizmetleri pgvector'ü içerir. Sağlayıcının ayarlarında uzantıya izin verin veya etkinleştirin, ardından hizmetin yönetici kullanıcısıyla oluşturun:</value></data>
+  <data name="PgvCloudAzure" xml:space="preserve"><value>Azure Database for PostgreSQL: VECTOR'ü azure.extensions sunucu parametresine ekleyin.</value></data>
+  <data name="PgvCloudAws" xml:space="preserve"><value>Amazon RDS ve Aurora: kullanılabilir; ana kullanıcı (rds_superuser) oluşturabilir.</value></data>
+  <data name="PgvCloudGcp" xml:space="preserve"><value>Google Cloud SQL: kullanılabilir; cloudsqlsuperuser rolüne sahip bir kullanıcı oluşturabilir.</value></data>
+  <data name="PgvCloudSupabase" xml:space="preserve"><value>Supabase: Database, Extensions altında "vector"ü etkinleştirin.</value></data>
+  <data name="PgvCloudNeon" xml:space="preserve"><value>Neon: kullanılabilir; aşağıdaki SQL ile oluşturun.</value></data>
+  <data name="PgvCloudNote" xml:space="preserve"><value>Hizmet template1 üzerinde değişikliğe izin vermiyorsa, pgvector'ün yeni veritabanlarında nasıl kullanılabilir hale getirileceğini destek ekibine sorun.</value></data>
+  <data name="PgvAiIntro" xml:space="preserve"><value>Bu istemi bir yapay zekâ asistanına kopyalayın. Bu sunucuyu tanımlar ve adım adım komutlar ister:</value></data>
+  <data name="PgvAiPromptTitle" xml:space="preserve"><value>İstem</value></data>
+  <data name="PgvAiAdvice" xml:space="preserve"><value>Güncel ve yetenekli, genel amaçlı bir asistan modeli kullanın (büyük bir öncü model; sunucuda komut çalıştıran bir ajan için araç kullanabilen bir model). Küçük yerel modeller (kabaca 14B parametrenin altındakiler, örneğin ContextIndex'in yerelde çalıştırdığı 4B modeller) sunucu yönetimi komutları için güvenilir değildir. Parolaları asla sohbete yapıştırmayın.</value></data>
+  <data name="PgvOsUnknown" xml:space="preserve"><value>bilinmeyen bir işletim sistemi</value></data>
+  <data name="PgvUnknown" xml:space="preserve"><value>bilinmiyor</value></data>
+  <data name="PgvPromptIntro" xml:space="preserve"><value>ContextIndex için PostgreSQL uzantısı pgvector'ü yüklemek için yardıma ihtiyacım var.</value></data>
+  <data name="PgvPromptCheck" xml:space="preserve"><value>ContextIndex'in bağlantı testi şunu bildiriyor: "{0}"</value></data>
+  <data name="PgvPromptFacts" xml:space="preserve"><value>Ortamım:</value></data>
+  <data name="PgvPromptVersion" xml:space="preserve"><value>- PostgreSQL sürümü: {0}</value></data>
+  <data name="PgvPromptOs" xml:space="preserve"><value>- Veritabanı sunucusunun işletim sistemi: {0}</value></data>
+  <data name="PgvPromptHosting" xml:space="preserve"><value>- Barındırma: {0}</value></data>
+  <data name="PgvPromptSuperuser" xml:space="preserve"><value>- {0} rolü süper kullanıcı mı: {1}</value></data>
+  <data name="PgvPromptPgvector" xml:space="preserve"><value>- Sunucudaki pgvector: {0}</value></data>
+  <data name="PgvPromptPgvectorMissing" xml:space="preserve"><value>yüklü değil</value></data>
+  <data name="PgvPromptPgvectorAvailable" xml:space="preserve"><value>yüklü (sürüm {0}), ancak yeni veritabanları etkinleştiremiyor</value></data>
+  <data name="PgvPromptTemplate" xml:space="preserve"><value>- template1'de pgvector etkin mi: {0}</value></data>
+  <data name="PgvPromptGoal" xml:space="preserve"><value>Hedef: pgvector'ü yüklemek ve yeni veritabanlarının devralması için template1'de etkinleştirmek.</value></data>
+  <data name="PgvPromptAsk" xml:space="preserve"><value>Lütfen tam olarak bu ortam için adım adım komutlar ver. Başka hiçbir sunucu ayarını değiştirme, yıkıcı olabilecek her şeyden önce (yeniden başlatma, silme veya üzerine yazma gibi) bana sor ve benden asla parola isteme.</value></data>
+  <data name="PgvPromptVerify" xml:space="preserve"><value>Son olarak, sonucun template1'de ve yeni bir veritabanında şu komutla nasıl doğrulanacağını açıkla:</value></data>
+  <data name="UsageStatsTitle" xml:space="preserve"><value>Anonim kullanım istatistikleri</value></data>
+  <data name="UsageStatsSubtitle" xml:space="preserve"><value>ContextIndex'i geliştirmeye yardımcı olan anonim sayımlar. Neyin gönderildiğini tam olarak görebilir ve istediğiniz zaman kapatabilirsiniz.</value></data>
+  <data name="UsageStatsSetupOption" xml:space="preserve"><value>Anonim kullanım istatistiklerini paylaş</value></data>
+  <data name="UsageStatsSetupOptionHint" xml:space="preserve"><value>Önerilir. Bunu istediğiniz zaman Yönetim → Ayarlar → Kullanım istatistikleri altında değiştirebilirsiniz.</value></data>
+  <data name="UsageStatsPurpose" xml:space="preserve"><value>Yalnızca istatistik ve ürünü geliştirmek için kullanılır.</value></data>
+  <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex yerel olarak saat başına sayar ve sayımları günde bir kez tek bir rapor olarak gönderir.</value></data>
+  <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Neler gönderilir</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Saatlik sayımlar (moda göre aramalar, alana göre HTTP API istekleri, MCP araç çağrıları, dizinleme çalıştırmaları, sohbet yanıtları ve üretilen token'lar), kullanılan modellerin katalog kimlikleri ve bu kurulumun sınıfları: sürüm, işletim sistemi, işlemci çekirdekleri, bellek, GPU üreticisi ve sınıfı, veritabanı türü, proje sayısı ve dizinlenen dosyaların yaklaşık toplamları.</value></data>
+  <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Asla gönderilmeyenler</value></data>
+  <data name="UsageStatsNever" xml:space="preserve"><value>Kişisel veri, dosya içeriği, proje veya dosya adı, yol, arama sorgusu veya istem, kullanıcı adı gönderilmez. IP adresleri saklanmaz: alıcı bağlantıdan yalnızca ülkeyi ve kıtayı çıkarır.</value></data>
+  <data name="UsageStatsHonesty" xml:space="preserve"><value>Saklanan saatler hash ile zincirlenir ve her rapor imzalanır; bu nedenle saklanan istatistiklerdeki değişiklikler fark edilir. Açık kaynaklı bir istemci tamamen kurcalamaya dayanıklı yapılamaz; asıl koruma alıcının denetimleridir.</value></data>
+  <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Sonraki raporun önizlemesi</value></data>
+  <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Sonraki rapor (önizleme)</value></data>
+  <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Bu, bir sonraki gönderimin ileteceği gerçek JSON'dur. Devam eden saat, bittiğinde eklenir.</value></data>
+  <data name="UsageStatsBackToSetup" xml:space="preserve"><value>Kuruluma dön</value></data>
+  <data name="UsageStatsEnable" xml:space="preserve"><value>Anonim kullanım istatistiklerini topla ve gönder</value></data>
+  <data name="UsageStatsEnableHint" xml:space="preserve"><value>Kapalı, toplamayı ve göndermeyi hemen durdurur. Zaten saklanan istatistikler siz silene kadar kalır.</value></data>
+  <data name="UsageStatsDisabledNote" xml:space="preserve"><value>Kullanım istatistikleri kapalı: hiçbir şey toplanmaz veya gönderilmez.</value></data>
+  <data name="UsageStatsStatusTitle" xml:space="preserve"><value>Durum</value></data>
+  <data name="UsageStatsReceiver" xml:space="preserve"><value>Alıcı</value></data>
+  <data name="UsageStatsReceiverOff" xml:space="preserve"><value>Gönderim yapılandırma ile kapatıldı (ContextIndex:UsageStatistics:Endpoint boş): hiçbir şey gönderilmez.</value></data>
+  <data name="UsageStatsReceiverDevBuild" xml:space="preserve"><value>Geliştirme derlemesi: yerleşik alıcı kullanılmaz, hiçbir şey gönderilmez. Göndermek için ContextIndex:UsageStatistics:Endpoint ayarlayın.</value></data>
+  <data name="UsageStatsReceiverPlaceholder" xml:space="preserve"><value>Bu derlemenin henüz bir alıcısı yok: hiçbir şey gönderilmez.</value></data>
+  <data name="UsageStatsReceiverInvalid" xml:space="preserve"><value>Yapılandırılan alıcı (ContextIndex:UsageStatistics:Endpoint) bir HTTPS adresi değil: hiçbir şey gönderilmez.</value></data>
+  <data name="UsageStatsInstallationId" xml:space="preserve"><value>Kurulum kimliği</value></data>
+  <data name="UsageStatsNotRegistered" xml:space="preserve"><value>İlk gönderimde alıcı tarafından atanır</value></data>
+  <data name="UsageStatsCollectingSince" xml:space="preserve"><value>Toplama başlangıcı</value></data>
+  <data name="UsageStatsPending" xml:space="preserve"><value>Gönderilmeyi bekleyen saatler</value></data>
+  <data name="UsageStatsSent" xml:space="preserve"><value>Gönderilen saatler ({0} gün saklanır)</value></data>
+  <data name="UsageStatsChain" xml:space="preserve"><value>Bütünlük denetimi</value></data>
+  <data name="UsageStatsChainOk" xml:space="preserve"><value>Sağlam</value></data>
+  <data name="UsageStatsChainBroken" xml:space="preserve"><value>{0} numaralı saatte bozuk: saklanan istatistikler değiştirilmiş ve gönderilmiyor. Yeniden başlamak için yerel istatistikleri silin.</value></data>
+  <data name="UsageStatsLastSend" xml:space="preserve"><value>Son gönderim</value></data>
+  <data name="UsageStatsNotYet" xml:space="preserve"><value>Henüz yok</value></data>
+  <data name="UsageStatsResult" xml:space="preserve"><value>Sonuç</value></data>
+  <data name="UsageStatsNextSend" xml:space="preserve"><value>Sonraki gönderim</value></data>
+  <data name="UsageStatsResultSent" xml:space="preserve"><value>Gönderildi ({0} saat)</value></data>
+  <data name="UsageStatsResultNothing" xml:space="preserve"><value>Gönderilecek bir şey yok</value></data>
+  <data name="UsageStatsResultChainBroken" xml:space="preserve"><value>Gönderilmedi: saklanan istatistikler değiştirilmiş</value></data>
+  <data name="UsageStatsResultRegistrationFailed" xml:space="preserve"><value>Gönderilmedi: alıcıya kayıt başarısız oldu; daha sonra yeniden denenecek</value></data>
+  <data name="UsageStatsResultUnauthorized" xml:space="preserve"><value>Gönderilmedi: alıcı imzayı kabul etmedi; ContextIndex yeniden kaydoluyor</value></data>
+  <data name="UsageStatsResultRejected" xml:space="preserve"><value>Alıcı bir raporu reddetti ({0})</value></data>
+  <data name="UsageStatsResultFailed" xml:space="preserve"><value>Gönderilmedi ({0}); saatler saklı kalır ve daha sonra gönderilir</value></data>
+  <data name="UsageStatsSendNow" xml:space="preserve"><value>Şimdi gönder</value></data>
+  <data name="UsageStatsSendNowNoReceiver" xml:space="preserve"><value>“Şimdi gönder” için bir alıcı gerekir (ContextIndex:UsageStatistics:Endpoint).</value></data>
+  <data name="UsageStatsSendNowDisabled" xml:space="preserve"><value>Göndermek için kullanım istatistiklerini açın.</value></data>
+  <data name="UsageStatsDelete" xml:space="preserve"><value>Yerel istatistikleri sil</value></data>
+  <data name="UsageStatsDeleteConfirm" xml:space="preserve"><value>Bu sunucuda saklanan tüm kullanım istatistikleri silinsin mi? Zaten gönderilmiş raporlar alıcıda kalır.</value></data>
+  <data name="UsageStatsDeleted" xml:space="preserve"><value>Yerel kullanım istatistikleri silindi.</value></data>
+  <data name="UsageStatsTurnedOn" xml:space="preserve"><value>Kullanım istatistikleri açık.</value></data>
+  <data name="UsageStatsTurnedOff" xml:space="preserve"><value>Kullanım istatistikleri kapalı.</value></data>
+  <data name="UsageStatsSendDone" xml:space="preserve"><value>Gönderim tamamlandı.</value></data>
+  <data name="UsageStatsLoadFailed" xml:space="preserve"><value>Kullanım istatistikleri yüklenemedi.</value></data>
+  <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Önizlemeyi yenile</value></data>
+  <data name="UsageStatsOpen" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
+  <data name="UsageStatsSettingsHint" xml:space="preserve"><value>ContextIndex'i geliştirmeye yardımcı olan anonim sayımlar: tam olarak neyin gönderildiğini görün, şimdi gönderin veya kapatın.</value></data>
+  <data name="NavUsageStatistics" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
 </root>

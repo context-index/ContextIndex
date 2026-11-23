@@ -27,7 +27,7 @@
             <SelectOption Value="@("on")">@L["AiRtOn"]</SelectOption>
             <SelectOption Value="@("off")">@L["AiRtOff"]</SelectOption>
         </Select>
-        <NumberField TValue="int?" Label="@L["AiRtModelIdle"]" Value="Own.IdleUnloadMinutes" Min="1" Max="10080" Suffix="min" Disabled="Own.NeverUnload"
+        <NumberField TValue="int?" Label="@L["AiRtModelIdle"]" Value="Own.IdleUnloadMinutes" Min="1" Max="10080" Suffix="@L["MinutesShort"]" Disabled="Own.NeverUnload"
                      Placeholder="@(Runtime.EnergySaving ? Runtime.IdleUnloadMinutes.ToString(System.Globalization.CultureInfo.CurrentCulture) : "–")"
                      ValueChanged="v => SetOverride(Own with { IdleUnloadMinutes = v })" Error="@Error($"Runtime.Models[{Reference}].IdleUnloadMinutes")"
                      Id="@RuntimeSettingAnchors.ModelIdle(Reference)" data-dialog-initial="@Initial(RuntimeSettingAnchors.ModelIdle(Reference))" data-testid="ai-rt-model-idle" />

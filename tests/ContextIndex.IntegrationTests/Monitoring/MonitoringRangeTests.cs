@@ -17,7 +17,7 @@ public sealed class MonitoringRangeTests
 {
     private static readonly string Cpu = ResourceMetrics.HostCpuPercent;
 
-    private static MetricSample Sample(int resolution, DateTimeOffset bucket, double average, double min, double max, int count = 60, string metric = "host.cpu.percent",
+    internal static MetricSample Sample(int resolution, DateTimeOffset bucket, double average, double min, double max, int count = 60, string metric = "host.cpu.percent",
         string instance = "test-host") => new()
     {
         ResolutionMinutes = resolution, BucketStart = bucket, Metric = metric, Instance = instance, Count = count, Sum = average * count, Min = min, Max = max,
@@ -157,60 +157,6 @@ public sealed class MonitoringRangeTests
             Assert.Equal(["op 1 0.5", "op 1440 50", "op 60 5"], (await db.RequestMetrics.AsNoTracking().Select(m => m.Operation).ToListAsync()).Order(StringComparer.Ordinal));
             return 0;
         });
-    }
-
-    [Theory]
-    [InlineData(TestDatabase.Sqlite)]
-    [InlineData(TestDatabase.PostgreSql)]
-    public async Task A_year_of_resource_history_is_read_from_daily_rollups_with_a_bounded_number_of_rows(TestDatabase database)
-    {
-        await using var env = await TestEnvironment.CreateAsync(database: database);
-        var instance = env.Services.GetRequiredService<MonitoringInstance>().Name;
-        var now = DateTimeOffset.UtcNow;
-        var metrics = new[] { ResourceMetrics.HostCpuPercent, ResourceMetrics.HostMemoryUsedBytes, ResourceMetrics.DiskActivePercent };
-        await env.WithScopeAsync(async sp =>
-        {
-            var db = sp.GetRequiredService<IMonitoringDb>();
-            var today = Resolution.Floor(now, Resolution.Day);
-            foreach (var metric in metrics)
-            {
-                for (var d = 0; d < 400; d++) db.MetricSamples.Add(Sample(Resolution.Day, today.AddDays(-d), 40, 5, 90, 1440, metric, instance));
-                // Hourly rows of 60 days and minute rows of 2 days (what a 1-year query must not read).
-                for (var h = 0; h < 24 * 60; h++) db.MetricSamples.Add(Sample(Resolution.Hour, Resolution.Floor(now, Resolution.Hour).AddHours(-h), 40, 5, 90, 60, metric, instance));
-                for (var m = 0; m < 60 * 48; m++) db.MetricSamples.Add(Sample(Resolution.Minute, Resolution.Floor(now, Resolution.Minute).AddMinutes(-m), 40, 5, 90, 60, metric, instance));
-            }
-            await db.SaveChangesAsync();
-            return 0;
-        });
-
-        await env.WithScopeAsync(async sp =>
-        {
-            var history = sp.GetRequiredService<ResourceHistoryService>();
-            var watch = Stopwatch.StartNew();
-            var year = await history.GetAsync(metrics, "1y", null, null, null, CancellationToken.None);
-            watch.Stop();
-            Assert.Equal(Resolution.Day, year.ResolutionMinutes);
-            Assert.Equal("day", year.Resolution);
-            Assert.InRange(year.RowsRead, 3 * 365, 3 * 367);
-            Assert.All(year.Series, s => Assert.InRange(s.Points.Count, 365, 367));
-            // Generous bound for loaded CI machines; the measured time is reported in docs/OBSERVABILITY.md.
-            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"1-year history took {watch.ElapsedMilliseconds} ms");
-
-            var custom = await history.GetAsync(metrics, null, now.AddDays(-30), now, null, CancellationToken.None);
-            Assert.Equal(Resolution.Hour, custom.ResolutionMinutes);
-            Assert.InRange(custom.RowsRead, 3 * 719, 3 * 721);
-            var twoDays = await history.GetAsync(metrics, null, now.AddDays(-2), now, null, CancellationToken.None);
-            Assert.Equal(Resolution.Minute, twoDays.ResolutionMinutes);
-            return 0;
-        });
-
-        // Retention decides as well: with minute buckets kept for one day, a 2-day range is read from hourly rollups.
-        var store = env.Services.GetRequiredService<IMonitoringSettingsStore>();
-        var settings = (await store.GetAsync()).Clone();
-        settings.RawMetricsRetentionDays = 1;
-        await store.SaveAsync(settings, "test", null);
-        var fallback = await env.WithScopeAsync(sp => sp.GetRequiredService<ResourceHistoryService>().GetAsync(metrics, null, now.AddDays(-2), now, null, CancellationToken.None));
-        Assert.Equal(Resolution.Hour, fallback.ResolutionMinutes);
     }
 
     [Theory]
@@ -448,5 +394,67 @@ public sealed class ResolutionPolicyTests
         Assert.Equal(7, MetricRollupService.Percentile95([7]));
         Assert.Equal(19, MetricRollupService.Percentile95(Enumerable.Range(1, 20).Select(i => (double)i).Reverse().ToList()));
         Assert.Equal(95, MetricRollupService.Percentile95(Enumerable.Range(1, 100).Select(i => (double)i).ToList()));
+    }
+}
+
+/// <summary>
+/// A year of resource history read from the daily rollups, with its wall-clock bound: in the performance collection (not in parallel with the
+/// other test classes), because the bound measures the query, not the load of the rest of the suite on the same process.
+/// </summary>
+[Collection(ContextIndex.IntegrationTests.Modules.PerformanceCollection.Name)]
+public sealed class MonitoringRangePerformanceTests
+{
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task A_year_of_resource_history_is_read_from_daily_rollups_with_a_bounded_number_of_rows(TestDatabase database)
+    {
+        await using var env = await TestEnvironment.CreateAsync(database: database);
+        var instance = env.Services.GetRequiredService<MonitoringInstance>().Name;
+        var now = DateTimeOffset.UtcNow;
+        var metrics = new[] { ResourceMetrics.HostCpuPercent, ResourceMetrics.HostMemoryUsedBytes, ResourceMetrics.DiskActivePercent };
+        await env.WithScopeAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<IMonitoringDb>();
+            var today = Resolution.Floor(now, Resolution.Day);
+            foreach (var metric in metrics)
+            {
+                for (var d = 0; d < 400; d++) db.MetricSamples.Add(MonitoringRangeTests.Sample(Resolution.Day, today.AddDays(-d), 40, 5, 90, 1440, metric, instance));
+                // Hourly rows of 60 days and minute rows of 2 days (what a 1-year query must not read).
+                for (var h = 0; h < 24 * 60; h++) db.MetricSamples.Add(MonitoringRangeTests.Sample(Resolution.Hour, Resolution.Floor(now, Resolution.Hour).AddHours(-h), 40, 5, 90, 60, metric, instance));
+                for (var m = 0; m < 60 * 48; m++) db.MetricSamples.Add(MonitoringRangeTests.Sample(Resolution.Minute, Resolution.Floor(now, Resolution.Minute).AddMinutes(-m), 40, 5, 90, 60, metric, instance));
+            }
+            await db.SaveChangesAsync();
+            return 0;
+        });
+
+        await env.WithScopeAsync(async sp =>
+        {
+            var history = sp.GetRequiredService<ResourceHistoryService>();
+            var watch = Stopwatch.StartNew();
+            var year = await history.GetAsync(metrics, "1y", null, null, null, CancellationToken.None);
+            watch.Stop();
+            Assert.Equal(Resolution.Day, year.ResolutionMinutes);
+            Assert.Equal("day", year.Resolution);
+            Assert.InRange(year.RowsRead, 3 * 365, 3 * 367);
+            Assert.All(year.Series, s => Assert.InRange(s.Points.Count, 365, 367));
+            // Generous bound for loaded CI machines; the measured time is reported in docs/OBSERVABILITY.md.
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"1-year history took {watch.ElapsedMilliseconds} ms");
+
+            var custom = await history.GetAsync(metrics, null, now.AddDays(-30), now, null, CancellationToken.None);
+            Assert.Equal(Resolution.Hour, custom.ResolutionMinutes);
+            Assert.InRange(custom.RowsRead, 3 * 719, 3 * 721);
+            var twoDays = await history.GetAsync(metrics, null, now.AddDays(-2), now, null, CancellationToken.None);
+            Assert.Equal(Resolution.Minute, twoDays.ResolutionMinutes);
+            return 0;
+        });
+
+        // Retention decides as well: with minute buckets kept for one day, a 2-day range is read from hourly rollups.
+        var store = env.Services.GetRequiredService<IMonitoringSettingsStore>();
+        var settings = (await store.GetAsync()).Clone();
+        settings.RawMetricsRetentionDays = 1;
+        await store.SaveAsync(settings, "test", null);
+        var fallback = await env.WithScopeAsync(sp => sp.GetRequiredService<ResourceHistoryService>().GetAsync(metrics, null, now.AddDays(-2), now, null, CancellationToken.None));
+        Assert.Equal(Resolution.Hour, fallback.ResolutionMinutes);
     }
 }

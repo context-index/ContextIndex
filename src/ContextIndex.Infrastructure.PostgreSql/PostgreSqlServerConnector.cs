@@ -1,4 +1,5 @@
 using ContextIndex.Core.Text;
+using System.Data;
 using System.Diagnostics;
 using System.Net.Sockets;
 using System.Security.Authentication;
@@ -67,6 +68,7 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
         var checks = new Dictionary<string, ConnectorCheck>(StringComparer.Ordinal);
         void Set(string id, CheckStatus status, string message, string? detail = null) => checks[id] = new ConnectorCheck(id, status, message, detail);
         string? version = null;
+        PostgresSetupFacts? facts = null;
 
         NpgsqlConnection? connection = null;
         try
@@ -100,6 +102,7 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
                         ServiceMessages.Format(ServiceMessages.PgVersionUnsupported, connection.ServerVersion, MinimumServerMajorVersion));
 
                 await CheckTlsAsync(connection, settings, Set, cancellationToken);
+                facts = await ReadSetupFactsAsync(connection, settings, cancellationToken);
                 var role = await connection.QuerySingleAsync<(bool CreateDb, bool Super)>(new CommandDefinition(
                     "SELECT rolcreatedb, rolsuper FROM pg_roles WHERE rolname = current_user", cancellationToken: cancellationToken));
                 var canCreate = role.CreateDb || role.Super;
@@ -163,8 +166,31 @@ public sealed partial class PostgreSqlServerConnector(ILogger<PostgreSqlServerCo
         {
             Checks = ConnectorCheckIds.All.Where(checks.ContainsKey).Select(id => checks[id]).ToList(),
             ServerVersion = version,
+            SetupFacts = facts,
             ElapsedMs = stopwatch.ElapsedMilliseconds,
         };
+    }
+
+    /// <summary>
+    /// The facts of the pgvector setup guide (read-only). A failure to read them never fails the test: the guide then shows its
+    /// generic steps.
+    /// </summary>
+    private async Task<PostgresSetupFacts?> ReadSetupFactsAsync(NpgsqlConnection connection, ConnectorSettings settings, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await PostgresSetupFactsReader.ReadAsync(connection, settings.Host, settings.Port, async ct =>
+            {
+                await using var template = await OpenAsync(Build(settings, "template1", runtime: false, pooling: false), settings, ct);
+                return await template.ExecuteScalarAsync<string?>(new CommandDefinition(
+                    "SELECT extversion FROM pg_extension WHERE extname = 'vector'", cancellationToken: ct));
+            }, cancellationToken);
+        }
+        catch (Exception ex) when (ex is NpgsqlException or TimeoutException or InvalidOperationException or DataException)
+        {
+            logger.LogInformation("PostgreSQL setup facts could not be read for {Server}: {Reason}", settings.ToString(), ex.GetType().Name);
+            return null;
+        }
     }
 
     /// <summary>The pgvector version installed in template1 (inherited by new databases), or null.</summary>
