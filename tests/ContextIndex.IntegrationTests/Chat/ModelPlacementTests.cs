@@ -624,28 +624,57 @@ public sealed class ModelPlacementTests
         var strategy = Replicas();
         strategies.Registrations.Add(DelegateStrategy.Register(strategy));
         var settings = UsingStrategy(strategy.Id, r => r with { DefaultParallelChats = 2, MaxLoadedModels = 2, MemoryBudgetPercent = 80, IdleUnloadMinutes = 1 });
-        var random = new Random(7);
         var models = new[] { Alpha, Beta };
-        var work = Enumerable.Range(0, 60).Select(async i =>
+        // Eight users ask again and again while an administrator ejects every 15 ms and maintenance unloads idle models. A load of alpha (two
+        // instances one after the other) takes longer than the time between two of its ejects, so whether two of these short questions ever
+        // overlap (the second instance answers only then) is luck. Some rounds therefore hold two questions on alpha until two of its answers
+        // run at once (the second one always goes to the idle second instance), eject (alpha in half of these rounds, once forced) while they
+        // run and then let them finish: the second instance answers, and is unloaded during an answer, in every run on any machine.
+        using var stop = new CancellationTokenSource();
+        var users = Enumerable.Range(0, 8).Select(user => Task.Run(async () =>
         {
-            await Task.Delay(random.Next(0, 40));
-            try { await RunAsync(models[i % 2], settings); }
-            catch (ChatModelNoRoomException) { }
-            catch (ChatBusyException) { }
-            catch (ChatModelEjectedException) { }
-        }).ToList();
+            var random = new Random(7 + user);
+            while (!stop.IsCancellationRequested)
+            {
+                await Task.Delay(random.Next(0, 40));
+                try { await RunAsync(models[user % 2], settings); }
+                catch (ChatModelNoRoomException) { }
+                catch (ChatBusyException) { }
+                catch (ChatModelEjectedException) { }
+            }
+        })).ToList();
+        async Task<string> HeldAsync()
+        {
+            try { return await RunAsync(Alpha, settings, "hold"); }
+            catch (ChatModelEjectedException) { return "ejected"; }
+        }
         var chaos = Task.Run(async () =>
         {
-            for (var i = 0; i < 20; i++)
+            try
             {
-                await Task.Delay(15);
-                try { await runtime.EjectAsync(models[i % 2], force: i % 4 == 0, "Admin", null); }
-                catch (InvalidOperationException) { }
-                clock.Advance(TimeSpan.FromMinutes(2));
-                await runtime.RunMaintenanceAsync(settings, CancellationToken.None);
+                for (var i = 0; i < 20; i++)
+                {
+                    await Task.Delay(15);
+                    Task<string>[] held = [];
+                    if (i % 5 == 2)
+                    {
+                        held = [HeldAsync(), HeldAsync()];
+                        await UntilAsync(() => backend.Running("alpha") >= 2, "two answers of alpha at once");
+                    }
+                    try { await runtime.EjectAsync(models[i % 2], force: i % 4 == 0, "Admin", null); }
+                    catch (InvalidOperationException) { }
+                    // Releases until both held questions ended (one may still have been waiting for a load and hold after a release).
+                    await DrainAsync(held);
+                    clock.Advance(TimeSpan.FromMinutes(2));
+                    await runtime.RunMaintenanceAsync(settings, CancellationToken.None);
+                }
+            }
+            finally
+            {
+                await stop.CancelAsync();
             }
         });
-        await Task.WhenAll(work.Append(chaos)).WaitAsync(TimeSpan.FromSeconds(60));
+        await Task.WhenAll(users.Append(chaos)).WaitAsync(TimeSpan.FromSeconds(60));
         Assert.Equal(0, backend.Violations);
         Assert.Equal(0, runtime.Load.Active);
         Assert.Equal(0, runtime.Load.Waiting);
