@@ -17,7 +17,7 @@ namespace ContextIndex.Infrastructure.PostgreSql;
 
 /// <summary>
 /// PostgreSQL knowledge store: concurrent writers with one transaction per document update, tsvector/GIN keyword
-/// search (IDF-weighted ts_rank, see KeywordSearchAsync) and pgvector cosine search. Vector search is exact and filter-aware; per-model HNSW expression
+/// search (SQLite FTS5's tokenization and BM25, see KeywordSearchAsync) and pgvector cosine search. Vector search is exact and filter-aware; per-model HNSW expression
 /// indexes are created automatically and used once a model holds more than <see cref="ApproximateSearchThreshold"/> vectors.
 /// Semantics (fact origins, generation counter, filters, statistics, relation resolution) mirror the SQLite store.
 /// </summary>
@@ -141,6 +141,9 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
             await using var runtime = await dataSource.OpenConnectionAsync(cancellationToken);
             await runtime.ReloadTypesAsync(cancellationToken);
         }
+        // An upgraded database fills its keyword index in the background (searches use the version-1 column meanwhile).
+        await using (var connection = await dataSource.OpenConnectionAsync(cancellationToken))
+            await SearchVectorsReadyAsync(connection, cancellationToken);
     }
 
     public ValueTask ReleaseIdleConnectionsAsync()
@@ -152,12 +155,14 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
 
     public void Dispose()
     {
+        disposing.Cancel();
         dataSource.Dispose();
         if (!ReferenceEquals(schemaSource, dataSource)) schemaSource.Dispose();
     }
 
     public async ValueTask DisposeAsync()
     {
+        await disposing.CancelAsync();
         await dataSource.DisposeAsync();
         if (!ReferenceEquals(schemaSource, dataSource)) await schemaSource.DisposeAsync();
     }
@@ -488,14 +493,15 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
     // ------------------------------------------------------------------ reads
 
     /// <summary>
-    /// Keyword search ranked like BM25: every query term is weighted with its inverse document frequency (FTS5's formula, from
-    /// the rows of this database) and contributes <c>idf · ts_rank(tsv, term)</c> — a term-frequency factor that saturates with
-    /// repeated occurrences — and the sum is normalized by the chunk length relative to the average like BM25
-    /// (<c>0.25 + 0.75 · length / average length</c>, b = 0.75). Plain <c>ts_rank_cd</c> over the OR of all terms weighted
-    /// every term alike, so frequent words ("the", "of", "wird") decided the order, and it had to rank every chunk that
-    /// contains any of them (seconds on large projects). Candidates are the chunks that contain one of the rarer terms (rarest
-    /// first, up to <see cref="KeywordCandidateBudget"/> rows, always enough for the limit); chunks that only contain very
-    /// common terms would score lowest anyway.
+    /// Keyword search with SQLite FTS5's BM25: the same tokens (<see cref="PostgresFullText"/>: the chunk's <c>search_vector</c>
+    /// and the query's terms), and per query term <c>idf · f (k1 + 1) / (f + k1 (1 − b + b · length / average length))</c> with
+    /// FTS5's IDF <c>ln((N − n + 0.5) / (n + 0.5))</c> (at least 1e-6), k1 = 1.2, b = 0.75, the term's frequency f in the chunk
+    /// (<c>ts_rank_cd</c> with all weights 1 counts the term's occurrences, prefix and phrase terms included) and the chunk's
+    /// token count (<c>search_tokens</c>). On small databases (exact term counts) the scores equal SQLite's; larger ones take the
+    /// term counts from the planner statistics. Candidates are the chunks that contain one of the rarer terms (rarest first, up
+    /// to <see cref="KeywordCandidateBudget"/> rows, always enough for the limit); chunks that only contain very common terms
+    /// would score lowest anyway. Until the version-2 backfill of an upgraded database is complete, the version-1 <c>tsv</c>
+    /// column (PostgreSQL's parser) is searched with the same ranking.
     /// </summary>
     public async Task<IReadOnlyList<ChunkScore>> KeywordSearchAsync(KeywordSearchRequest request, CancellationToken cancellationToken) =>
         (await KeywordSearchWithCorpusStatisticsAsync(request, cancellationToken)).Hits.Select(h => h.Hit).ToList();
@@ -503,42 +509,55 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
     /// <summary>
     /// The keyword hits with the term statistics their scores are built from (<see cref="IKeywordCorpusScoring"/>): the IDF
     /// weights come from this database, so a search over several PostgreSQL databases re-scores them with corpus-wide counts.
-    /// The term weights of a hit are its length-normalized <c>ts_rank</c> per term.
+    /// The term weights of a hit are its BM25 term-frequency factors (FTS5's, <see cref="KeywordLengthNormalization.Bm25"/>).
     /// </summary>
     public async Task<KeywordCorpusResult> KeywordSearchWithCorpusStatisticsAsync(KeywordSearchRequest request, CancellationToken cancellationToken)
     {
-        var terms = BuildTsQueryTerms(request.Query);
-        if (terms.Count == 0 || request.Filter.ProjectIds.Count == 0) return KeywordCorpusResult.Empty;
-        var limit = Math.Clamp(request.Limit, 1, 2000);
+        if (request.Filter.ProjectIds.Count == 0) return KeywordCorpusResult.Empty;
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        var (rows, termRows) = await EstimateTermRowsAsync(connection, terms, cancellationToken);
+        var layout = await SearchVectorsReadyAsync(connection, cancellationToken) ? FullTextLayout.Current : FullTextLayout.Legacy;
+        var terms = layout.Terms(request.Query);
+        if (terms.Count == 0) return KeywordCorpusResult.Empty;
+        var limit = Math.Clamp(request.Limit, 1, 2000);
+        var (rows, averageLength) = await CorpusTotalsAsync(connection, layout, cancellationToken);
+        await using var tx = await connection.BeginTransactionAsync(cancellationToken);
+        // The GIN index answers which chunks contain a term exactly; a sequential scan decompresses every chunk's vector to test
+        // it. The planner does not price the decompression and prefers the scan for frequent terms (about 5 times slower here).
+        await connection.ExecuteAsync(new CommandDefinition("SET LOCAL enable_seqscan = off", transaction: tx, cancellationToken: cancellationToken));
+        var termRows = await TermRowsAsync(connection, tx, layout, terms, rows, cancellationToken);
         var candidates = CandidateTerms(termRows, rows, limit);
-        await using var command = new NpgsqlCommand { Connection = connection };
+        await using var command = new NpgsqlCommand { Connection = connection, Transaction = tx };
+        var frequencies = new StringBuilder();
         var factors = new StringBuilder();
         var score = new StringBuilder();
         var columns = new StringBuilder();
         for (var t = 0; t < terms.Count; t++)
         {
-            factors.Append(CultureInfo.InvariantCulture, $", ts_rank(c.tsv, to_tsquery('simple'::regconfig, @t{t}), 0) / (0.25 + 0.75 * c.token_estimate / @avgdl) AS r{t}");
-            score.Append(CultureInfo.InvariantCulture, $"{(t > 0 ? " + " : "")}@w{t} * r{t}");
-            columns.Append(CultureInfo.InvariantCulture, $", r{t}");
+            // Occurrences of the term (prefix and phrase terms included): every match is a cover of weight 1.
+            frequencies.Append(CultureInfo.InvariantCulture,
+                $", ts_rank_cd('{{1,1,1,1}}'::real[], v, {layout.Query(Name("@t", t))}, 0)::float8 AS f{t}");
+            factors.Append(CultureInfo.InvariantCulture,
+                $", CASE WHEN f{t} > 0 THEN f{t} * {Bm25K1Plus1} / (f{t} + {Bm25K1} * ({Bm25OneMinusB} + {Bm25B} * len / @avgdl)) ELSE 0 END AS b{t}");
+            score.Append(CultureInfo.InvariantCulture, $"{(t > 0 ? " + " : "")}@w{t} * b{t}");
+            columns.Append(CultureInfo.InvariantCulture, $", b{t}");
             Add(command, Name("w", t), KeywordCorpusResult.Bm25Idf(rows, termRows[t]));
             Add(command, Name("t", t), terms[t]);
         }
-        var averageLength = await AverageChunkLengthAsync(connection, cancellationToken);
         Add(command, "avgdl", averageLength);
-        // The inner query (OFFSET 0: not flattened) evaluates each term's factor once per candidate; the outer one weights them.
-        var sql = new StringBuilder("SELECT id, document_id, token_estimate, ").Append(score).Append(" AS score").Append(columns)
-            .Append(" FROM (SELECT c.id, c.document_id, c.token_estimate")
-            .Append(factors).Append("""
-
-            FROM kn_chunks c
-            JOIN kn_documents d ON d.id = c.document_id
-            WHERE c.tsv @@ to_tsquery('simple'::regconfig, @candidates)
-            """);
-        Add(command, "candidates", string.Join(" | ", candidates.Select(i => terms[i])));
+        // The innermost query selects the candidates and decompresses each one's vector once (setweight copies it unchanged: every
+        // position has the default weight D; each ts_rank_cd would decompress it again otherwise), the next one evaluates each
+        // term's frequency once per candidate, the one after turns the frequencies into BM25 factors, and the outer one weights
+        // them with the IDFs. OFFSET 0 keeps the first two from being flattened (the planner would repeat ts_rank_cd for every
+        // use of a frequency).
+        var sql = new StringBuilder("SELECT id, document_id, len, ").Append(score).Append(" AS score").Append(columns)
+            .Append(" FROM (SELECT id, document_id, len").Append(factors)
+            .Append(" FROM (SELECT id, document_id, len").Append(frequencies)
+            .Append(" FROM (SELECT c.id, c.document_id, coalesce(").Append(layout.Length).Append(", 1)::float8 AS len, setweight(").Append(layout.Vector)
+            .Append(", 'D') AS v\nFROM kn_chunks c\nJOIN kn_documents d ON d.id = c.document_id\nWHERE ")
+            .Append(layout.Vector).Append(" @@ ").Append(layout.Query("@candidates"));
+        Add(command, "candidates", string.Join(" | ", candidates.Select(i => "(" + terms[i] + ")")));
         AppendFilter(sql, command, request.Filter);
-        sql.Append(" OFFSET 0) AS x ORDER BY score DESC, id LIMIT @limit");
+        sql.Append(" OFFSET 0) AS c OFFSET 0) AS f) AS b ORDER BY score DESC, id LIMIT @limit");
         Add(command, "limit", limit);
         command.CommandText = sql.ToString();
         var hits = new List<KeywordTermHit>();
@@ -547,63 +566,87 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
         {
             var weights = new double[terms.Count];
             for (var t = 0; t < terms.Count; t++) weights[t] = reader.GetDouble(4 + t);
-            hits.Add(new KeywordTermHit(new ChunkScore(reader.GetInt64(0), reader.GetInt64(1), reader.GetDouble(3)), weights) { Length = reader.GetInt32(2) });
+            hits.Add(new KeywordTermHit(new ChunkScore(reader.GetInt64(0), reader.GetInt64(1), reader.GetDouble(3)), weights) { Length = reader.GetDouble(2) });
         }
-        return new KeywordCorpusResult(rows, termRows, hits) { TotalLength = averageLength * rows, Normalization = KeywordLengthNormalization.Divide };
+        await reader.DisposeAsync();
+        await tx.CommitAsync(cancellationToken);
+        return new KeywordCorpusResult(rows, termRows, hits) { TotalLength = averageLength * rows, Normalization = KeywordLengthNormalization.Bm25 };
+    }
+
+    private static readonly string Bm25K1 = KeywordCorpusResult.Bm25K1.ToString("R", CultureInfo.InvariantCulture);
+    private static readonly string Bm25K1Plus1 = (KeywordCorpusResult.Bm25K1 + 1).ToString("R", CultureInfo.InvariantCulture);
+    private static readonly string Bm25B = KeywordCorpusResult.Bm25B.ToString("R", CultureInfo.InvariantCulture);
+    private static readonly string Bm25OneMinusB = (1 - KeywordCorpusResult.Bm25B).ToString("R", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Where keyword search reads lexemes, lengths and query terms: the version-2 columns (<see cref="PostgresFullText"/>, tsquery
+    /// literals) or, while an upgraded database is still being filled, the version-1 <c>tsv</c> column (PostgreSQL's parser,
+    /// <c>to_tsquery('simple', …)</c>; the length is the chunk's token estimate).
+    /// </summary>
+    internal sealed record FullTextLayout(string Name, string Vector, string Length, Func<string, List<string>> Terms, Func<string, string> Query)
+    {
+        public static FullTextLayout Current { get; } = new("current", "c.search_vector", "c.search_tokens", PostgresFullText.BuildQueryTerms,
+            operand => operand + "::tsquery");
+
+        public static FullTextLayout Legacy { get; } = new("legacy", "c.tsv", "c.token_estimate", BuildTsQueryTerms,
+            operand => "to_tsquery('simple'::regconfig, " + operand + ")");
     }
 
     /// <summary>Rows of the chunk table above which term frequencies come from the planner statistics instead of an exact count.</summary>
     internal const int ExactTermStatisticsRows = 20_000;
 
     /// <summary>
-    /// Chunks in the full-text index and, per term, the chunks that contain it. Small tables are counted exactly (one scan);
-    /// larger ones use the planner's estimates from the column statistics (most common elements of the tsvector column, kept
-    /// current by autovacuum's ANALYZE): about 0.1 ms per term instead of a scan of every chunk that contains a frequent word.
-    /// The estimates are accurate for frequent terms, which matter for the weighting, and rough only for rare ones.
+    /// Chunks in the full-text index (BM25's N) and their average length in tokens (avgdl), cached until the knowledge changes
+    /// (generation counter).
     /// </summary>
-    /// <summary>Average chunk length in tokens (BM25's avgdl), cached until the knowledge changes (generation counter).</summary>
-    private async Task<double> AverageChunkLengthAsync(NpgsqlConnection connection, CancellationToken cancellationToken)
+    private async Task<(long Rows, double AverageLength)> CorpusTotalsAsync(NpgsqlConnection connection, FullTextLayout layout, CancellationToken cancellationToken)
     {
         var generation = await connection.ExecuteScalarAsync<string?>(new CommandDefinition(
             "SELECT value FROM kn_meta WHERE key = 'generation'", cancellationToken: cancellationToken)) ?? "";
-        if (averageChunkLength is { } cached && cached.Generation == generation) return cached.Value;
-        var value = Math.Max(1, await connection.ExecuteScalarAsync<double?>(new CommandDefinition(
-            "SELECT avg(token_estimate)::float8 FROM kn_chunks", cancellationToken: cancellationToken)) ?? 1);
-        averageChunkLength = new AverageLength(generation, value);
-        return value;
+        if (corpusTotals is { } cached && cached.Generation == generation && cached.Layout == layout.Name) return (cached.Rows, cached.AverageLength);
+        var (rows, average) = await connection.QuerySingleAsync<(long, double?)>(new CommandDefinition(
+            $"SELECT count(*), avg({layout.Length})::float8 FROM kn_chunks c", cancellationToken: cancellationToken));
+        var totals = new CorpusTotals(generation, layout.Name, rows, Math.Max(1, average ?? 1));
+        corpusTotals = totals;
+        return (totals.Rows, totals.AverageLength);
     }
 
-    private sealed record AverageLength(string Generation, double Value);
+    private sealed record CorpusTotals(string Generation, string Layout, long Rows, double AverageLength);
 
-    private AverageLength? averageChunkLength;
+    private CorpusTotals? corpusTotals;
 
-    private static async Task<(long Rows, long[] TermRows)> EstimateTermRowsAsync(NpgsqlConnection connection, IReadOnlyList<string> terms,
-        CancellationToken cancellationToken)
+    /// <summary>
+    /// Per term, the chunks that contain it (BM25's n). Below <see cref="ExactTermStatisticsRows"/> chunks they are counted exactly
+    /// (one index scan per term); larger tables use the planner's estimates from the column statistics (most common elements of the
+    /// tsvector column, kept current by autovacuum's ANALYZE): about 0.1 ms per term instead of a scan of every chunk that contains
+    /// a frequent word. The estimates are accurate for frequent terms, which matter for the weighting, and rough only for rare ones.
+    /// </summary>
+    private static async Task<long[]> TermRowsAsync(NpgsqlConnection connection, NpgsqlTransaction tx, FullTextLayout layout, IReadOnlyList<string> terms,
+        long rows, CancellationToken cancellationToken)
     {
-        var estimated = await connection.ExecuteScalarAsync<double?>(new CommandDefinition(
-            "SELECT reltuples::float8 FROM pg_class WHERE oid = 'kn_chunks'::regclass", cancellationToken: cancellationToken));
         var termRows = new long[terms.Count];
-        if (estimated is not { } reltuples || reltuples < ExactTermStatisticsRows)
+        if (rows < ExactTermStatisticsRows)
         {
-            await using var count = new NpgsqlCommand { Connection = connection };
-            var columns = new StringBuilder("count(*)");
+            await using var count = new NpgsqlCommand { Connection = connection, Transaction = tx };
+            var columns = new StringBuilder();
             for (var t = 0; t < terms.Count; t++)
             {
-                columns.Append(CultureInfo.InvariantCulture, $", count(*) FILTER (WHERE tsv @@ to_tsquery('simple'::regconfig, @t{t}))");
+                columns.Append(t > 0 ? ", " : "").Append(CultureInfo.InvariantCulture,
+                    $"(SELECT count(*) FROM kn_chunks c WHERE {layout.Vector} @@ {layout.Query(Name("@t", t))})");
                 Add(count, Name("t", t), terms[t]);
             }
-            count.CommandText = $"SELECT {columns} FROM kn_chunks";
+            count.CommandText = $"SELECT {columns}";
             await using var reader = await count.ExecuteReaderAsync(cancellationToken);
             await reader.ReadAsync(cancellationToken);
-            for (var t = 0; t < terms.Count; t++) termRows[t] = reader.GetInt64(t + 1);
-            return (reader.GetInt64(0), termRows);
+            for (var t = 0; t < terms.Count; t++) termRows[t] = reader.GetInt64(t);
+            return termRows;
         }
-        await using var batch = new NpgsqlBatch(connection);
+        await using var batch = new NpgsqlBatch(connection, tx);
         foreach (var term in terms)
         {
-            // EXPLAIN plans with the literal (parameters would get a generic estimate); terms are letters, digits and underscores.
+            // EXPLAIN plans with the literal (parameters would get a generic estimate); the literal is quoted.
             batch.BatchCommands.Add(new NpgsqlBatchCommand(
-                $"EXPLAIN (FORMAT JSON) SELECT 1 FROM kn_chunks WHERE tsv @@ to_tsquery('simple'::regconfig, {Literal(term)})"));
+                $"EXPLAIN (FORMAT JSON) SELECT 1 FROM kn_chunks c WHERE {layout.Vector} @@ {layout.Query(Literal(term))}"));
         }
         await using (var reader = await batch.ExecuteReaderAsync(cancellationToken))
         {
@@ -615,9 +658,8 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
                 termRows[t] = (long)Math.Round(plan.RootElement[0].GetProperty("Plan").GetProperty("Plan Rows").GetDouble());
             }
         }
-        var rows = (long)Math.Round(reltuples);
         for (var t = 0; t < terms.Count; t++) termRows[t] = Math.Clamp(termRows[t], 0, rows);
-        return (rows, termRows);
+        return termRows;
     }
 
     private static string Name(string prefix, int index) => prefix + index.ToString(CultureInfo.InvariantCulture);
@@ -644,8 +686,9 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
     }
 
     /// <summary>
-    /// The query terms of <see cref="KnowledgeRows.QueryTerms"/> as <c>to_tsquery('simple', …)</c> operands: quoted, reduced to
-    /// letters, digits and underscores (no tsquery syntax injection) and prefix-matched from four characters on (German compounds).
+    /// Version-1 query terms (searched in the <c>tsv</c> column until the version-2 backfill is complete): the terms of
+    /// <see cref="KnowledgeRows.QueryTerms"/> as <c>to_tsquery('simple', …)</c> operands, quoted, reduced to letters, digits and
+    /// underscores (no tsquery syntax injection) and prefix-matched from four characters on.
     /// </summary>
     internal static List<string> BuildTsQueryTerms(string query) =>
         KnowledgeRows.QueryTerms(query)
@@ -655,11 +698,145 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
             .Select(t => "'" + t + "'" + (t.Length >= 4 ? ":*" : ""))
             .ToList();
 
-    /// <summary>All query terms OR-ed as one <c>to_tsquery('simple', …)</c> expression (null without terms).</summary>
+    /// <summary>All version-1 query terms OR-ed as one <c>to_tsquery('simple', …)</c> expression (null without terms).</summary>
     internal static string? BuildTsQuery(string query)
     {
         var terms = BuildTsQueryTerms(query);
         return terms.Count == 0 ? null : string.Join(" | ", terms);
+    }
+
+    // ------------------------------------------------------------------ search vector backfill (schema version 2)
+
+    /// <summary>Chunks filled per backfill transaction.</summary>
+    internal int SearchVectorBatchSize { get; set; } = 1000;
+
+    /// <summary>False: the backfill only runs when <see cref="BackfillSearchVectorsAsync"/> is called (tests).</summary>
+    internal bool BackfillInBackground { get; set; } = true;
+
+    private volatile bool searchVectorsReady;
+    private readonly Lock backfillGate = new();
+    private Task? backfillTask;
+    private long backfillRetryAt;
+    private readonly CancellationTokenSource disposing = new();
+
+    /// <summary>The running or last backfill (tests).</summary>
+    internal Task? SearchVectorBackfill => backfillTask;
+
+    /// <summary>
+    /// Whether every chunk has its <c>search_vector</c> and the index exists (<c>kn_meta.search_vector_backfill = 'done'</c>);
+    /// otherwise starts the backfill in the background (once per store) and keyword search uses the version-1 column meanwhile.
+    /// </summary>
+    private async Task<bool> SearchVectorsReadyAsync(NpgsqlConnection connection, CancellationToken cancellationToken)
+    {
+        if (searchVectorsReady) return true;
+        var state = await connection.ExecuteScalarAsync<string?>(new CommandDefinition(
+            "SELECT value FROM kn_meta WHERE key = 'search_vector_backfill'", cancellationToken: cancellationToken));
+        if (state == "done")
+        {
+            searchVectorsReady = true;
+            return true;
+        }
+        StartSearchVectorBackfill();
+        return false;
+    }
+
+    private void StartSearchVectorBackfill()
+    {
+        lock (backfillGate)
+        {
+            if (!BackfillInBackground || searchVectorsReady || disposing.IsCancellationRequested || backfillTask is { IsCompleted: false }) return;
+            if (Environment.TickCount64 < Interlocked.Read(ref backfillRetryAt)) return;
+            var token = disposing.Token;
+            backfillTask = Task.Run(async () =>
+            {
+                try
+                {
+                    await BackfillSearchVectorsAsync(token);
+                }
+                catch (Exception)
+                {
+                    // Disposed, cancelled or failed (database unavailable, missing privileges): the next search or open retries, at
+                    // most once a minute; keyword search keeps working on the version-1 column meanwhile.
+                    Interlocked.Exchange(ref backfillRetryAt, Environment.TickCount64 + 60_000);
+                }
+            }, CancellationToken.None);
+        }
+    }
+
+    /// <summary>
+    /// Fills <c>search_vector</c> and <c>search_tokens</c> of the chunks of a database upgraded to schema version 2, in transactions
+    /// of <see cref="SearchVectorBatchSize"/> chunks in id order (short row locks, no table lock: reads and writes continue, and
+    /// several processes may run it at once). Then builds the GIN index concurrently (an index left invalid by an interrupted
+    /// build is rebuilt), refreshes the planner statistics and marks the backfill done, which switches keyword search over.
+    /// Idempotent: an interrupted backfill resumes with the chunks that are still empty.
+    /// </summary>
+    internal async Task BackfillSearchVectorsAsync(CancellationToken cancellationToken)
+    {
+        long after = 0;
+        var rescanned = false;
+        while (true)
+        {
+            await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+            var rows = (await connection.QueryAsync<(long Id, string Text)>(new CommandDefinition(
+                "SELECT id, search_text FROM kn_chunks WHERE id > @after AND search_vector IS NULL ORDER BY id LIMIT @batch",
+                new { after, batch = Math.Max(1, SearchVectorBatchSize) }, cancellationToken: cancellationToken))).ToList();
+            if (rows.Count == 0)
+            {
+                // Chunks below the last id that are still empty (written concurrently with explicit ids): one more pass.
+                if (after > 0 && !rescanned && await connection.ExecuteScalarAsync<bool>(new CommandDefinition(
+                        "SELECT EXISTS (SELECT 1 FROM kn_chunks WHERE search_vector IS NULL)", cancellationToken: cancellationToken)))
+                {
+                    after = 0;
+                    rescanned = true;
+                    continue;
+                }
+                break;
+            }
+            var vectors = rows.Select(r => PostgresFullText.BuildVector(r.Text)).ToList();
+            await using (var update = new NpgsqlCommand("""
+                UPDATE kn_chunks c SET search_vector = u.vector::tsvector, search_tokens = u.tokens
+                FROM unnest(@ids, @vectors, @tokens) AS u(id, vector, tokens)
+                WHERE c.id = u.id AND c.search_vector IS NULL
+                """, connection))
+            {
+                Add(update, "ids", rows.Select(r => r.Id).ToArray());
+                Add(update, "vectors", vectors.Select(v => v.Vector).ToArray());
+                Add(update, "tokens", vectors.Select(v => v.Tokens).ToArray());
+                await update.ExecuteNonQueryAsync(cancellationToken);
+            }
+            after = rows[^1].Id;
+        }
+        await using (var owner = await schemaSource.OpenConnectionAsync(cancellationToken))
+        {
+            var valid = await owner.ExecuteScalarAsync<bool?>(new CommandDefinition(
+                "SELECT i.indisvalid FROM pg_index i WHERE i.indexrelid = to_regclass('ix_kn_chunks_search_vector')",
+                cancellationToken: cancellationToken));
+            if (valid == false)
+            {
+                await using var drop = new NpgsqlCommand("DROP INDEX CONCURRENTLY IF EXISTS ix_kn_chunks_search_vector", owner) { CommandTimeout = 0 };
+                await drop.ExecuteNonQueryAsync(cancellationToken);
+            }
+            if (valid != true)
+            {
+                await using var create = new NpgsqlCommand(
+                    "CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_kn_chunks_search_vector ON kn_chunks USING gin (search_vector)", owner) { CommandTimeout = 0 };
+                await create.ExecuteNonQueryAsync(cancellationToken);
+            }
+            try
+            {
+                // Term statistics of the new column for the planner's estimates (TermRowsAsync); autovacuum would follow later.
+                await using var analyze = new NpgsqlCommand("ANALYZE kn_chunks", owner) { CommandTimeout = 0 };
+                await analyze.ExecuteNonQueryAsync(cancellationToken);
+            }
+            catch (PostgresException)
+            {
+                // Optional: autovacuum analyzes the table as well.
+            }
+            await owner.ExecuteAsync(new CommandDefinition(
+                "INSERT INTO kn_meta(key, value) VALUES ('search_vector_backfill', 'done') ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                cancellationToken: cancellationToken));
+        }
+        searchVectorsReady = true;
     }
 
     /// <summary>Candidate list size of the HNSW scan (<c>hnsw.ef_search</c>, at least the requested limit).</summary>
@@ -1154,11 +1331,14 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
     {
         if (chunks.Count == 0) return;
         await using var command = new NpgsqlCommand("""
-            INSERT INTO kn_chunks (document_id, project_id, ordinal, start_line, end_line, heading_path, text, search_text, text_hash, token_estimate)
-            SELECT @doc, @project, u.ordinal, u.start_line, u.end_line, u.heading_path, u.text, u.search_text, u.text_hash, u.token_estimate
-            FROM unnest(@ordinals, @starts, @ends, @headings, @texts, @searches, @hashes, @tokens)
-                AS u(ordinal, start_line, end_line, heading_path, text, search_text, text_hash, token_estimate)
+            INSERT INTO kn_chunks (document_id, project_id, ordinal, start_line, end_line, heading_path, text, search_text, text_hash, token_estimate,
+                search_vector, search_tokens)
+            SELECT @doc, @project, u.ordinal, u.start_line, u.end_line, u.heading_path, u.text, u.search_text, u.text_hash, u.token_estimate,
+                u.search_vector::tsvector, u.search_tokens
+            FROM unnest(@ordinals, @starts, @ends, @headings, @texts, @searches, @hashes, @tokens, @vectors, @lengths)
+                AS u(ordinal, start_line, end_line, heading_path, text, search_text, text_hash, token_estimate, search_vector, search_tokens)
             """, connection, tx);
+        var vectors = chunks.Select(c => PostgresFullText.BuildVector(Clean(c.SearchText))).ToList();
         Add(command, "doc", documentId);
         Add(command, "project", projectId);
         Add(command, "ordinals", chunks.Select(c => c.Ordinal).ToArray());
@@ -1169,6 +1349,8 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
         Add(command, "searches", chunks.Select(c => Clean(c.SearchText)).ToArray());
         Add(command, "hashes", chunks.Select(c => c.TextHash).ToArray());
         Add(command, "tokens", chunks.Select(c => c.TokenEstimate).ToArray());
+        Add(command, "vectors", vectors.Select(v => v.Vector).ToArray());
+        Add(command, "lengths", vectors.Select(v => v.Tokens).ToArray());
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
