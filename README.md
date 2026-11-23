@@ -113,8 +113,13 @@ Release notes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Support
 
-If ContextIndex saves you time, you can support its development: the *Support ContextIndex* page in the app (in the side navigation)
-has the current ways to do so.
+ContextIndex is free to use and source-available. If it saves you time, you can support its development:
+
+- **GitHub Sponsors:** https://github.com/sponsors/husam-ebish (monthly or one-time)
+- **Buy Me a Coffee:** https://buymeacoffee.com/Husam
+- **Card payment (Stripe):** https://buy.stripe.com/00wbIU2k696t9nB3XM4Vy00
+
+The app's *Support ContextIndex* page shows the same links, with QR codes for phones. Administrators can hide it with `ContextIndex:Support:Enabled=false`.
 
 ## Contributing
 
