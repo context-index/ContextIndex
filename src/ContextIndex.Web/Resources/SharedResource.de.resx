@@ -4797,4 +4797,284 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Einmal erlauben</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Nur für diese Antwort. Die Unterhaltung bleibt, wie sie ist, und ich frage beim nächsten Mal wieder.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Zugriff einmal erlaubt · Projekte ({0})</value></data>
+  <data name="NavObservability" xml:space="preserve"><value>Observability</value></data>
+  <data name="NavLogs" xml:space="preserve"><value>Protokolle</value></data>
+  <data name="ObsSubtitle" xml:space="preserve"><value>Metriken, Traces und Protokolle an Grafana, Prometheus, Loki, Tempo oder ein beliebiges OpenTelemetry-Backend senden und einen lokalen Protokollspeicher für Untersuchungen führen. Änderungen gelten sofort, ohne Neustart.</value></data>
+  <data name="ObsOpenLogs" xml:space="preserve"><value>Protokolle öffnen</value></data>
+  <data name="ObsExportStatus" xml:space="preserve"><value>Telemetrie-Export</value></data>
+  <data name="ObsExportActive" xml:space="preserve"><value>Export aktiv</value></data>
+  <data name="ObsExportFailing" xml:space="preserve"><value>Export schlägt fehl</value></data>
+  <data name="ObsEndpoint" xml:space="preserve"><value>OTLP-Endpunkt</value></data>
+  <data name="ObsProtocol" xml:space="preserve"><value>Protokoll</value></data>
+  <data name="ObsSource" xml:space="preserve"><value>Konfiguriert in</value></data>
+  <data name="ObsSourceEnvironment" xml:space="preserve"><value>Umgebung (OTEL_EXPORTER_OTLP_ENDPOINT)</value></data>
+  <data name="ObsSourceDashboard" xml:space="preserve"><value>Diese Seite</value></data>
+  <data name="ObsSignals" xml:space="preserve"><value>Signale</value></data>
+  <data name="ObsLastSuccess" xml:space="preserve"><value>Letzter erfolgreicher Export</value></data>
+  <data name="ObsLastError" xml:space="preserve"><value>Letzter Fehler</value></data>
+  <data name="ObsSavedInDashboard" xml:space="preserve"><value>Es gelten die Einstellungen dieser Seite. Hier leer gelassene Werte (Endpunkt, Protokoll, Header) stammen aus den Umgebungsvariablen OTEL_EXPORTER_OTLP_*.</value></data>
+  <data name="ObsFromConfiguration" xml:space="preserve"><value>Hier sind noch keine Einstellungen gespeichert: Es gilt die Konfiguration (ContextIndex:Observability und die Umgebungsvariablen OTEL_EXPORTER_OTLP_*). Das Speichern dieser Seite überschreibt sie.</value></data>
+  <data name="ObsLogStoreStatus" xml:space="preserve"><value>Protokollspeicher</value></data>
+  <data name="ObsLogFolder" xml:space="preserve"><value>Protokollordner</value></data>
+  <data name="ObsStreamFacts" xml:space="preserve"><value>{0} in {1} Dateien, ältester Tag {2}</value></data>
+  <data name="ObsFreeSpace" xml:space="preserve"><value>Freier Speicherplatz</value></data>
+  <data name="ObsFallbackActive" xml:space="preserve"><value>Der Ordner {0} ist nicht beschreibbar: Protokolle werden in den Standardordner geschrieben, bis er wieder erreichbar ist.</value></data>
+  <data name="ObsCapReached" xml:space="preserve"><value>Die Grössenbegrenzung ist erreicht: Neue Einträge werden nicht gespeichert (sie erreichen weiterhin die Konsole bzw. das Dienstprotokoll).</value></data>
+  <data name="ObsDiskLow" xml:space="preserve"><value>Wenig freier Speicherplatz auf dem Laufwerk des Protokollordners.</value></data>
+  <data name="ObsExportTitle" xml:space="preserve"><value>Export nach OpenTelemetry</value></data>
+  <data name="ObsExportHint" xml:space="preserve"><value>OTLP über gRPC oder HTTP, zum Beispiel an Grafana Cloud, einen OpenTelemetry Collector oder Grafana Alloy. Ohne Endpunkt verlässt nichts den Server.</value></data>
+  <data name="ObsExportEnabled" xml:space="preserve"><value>Telemetrie senden</value></data>
+  <data name="ObsExportEnabledHint" xml:space="preserve"><value>Schaltet den gesamten Export ein oder aus; der lokale Protokollspeicher ist davon nicht betroffen.</value></data>
+  <data name="ObsEndpointHint" xml:space="preserve"><value>gRPC: http://collector:4317. HTTP: die Basis-URL (http://collector:4318 oder die OTLP-URL von Grafana Cloud); /v1/metrics, /v1/traces und /v1/logs werden angehängt.</value></data>
+  <data name="ObsEndpointEnvHint" xml:space="preserve"><value>Leer: {0} (OTEL_EXPORTER_OTLP_ENDPOINT) wird verwendet.</value></data>
+  <data name="ObsProtocolHint" xml:space="preserve"><value>Grafana Cloud verwendet HTTP; Collectors und Alloy akzeptieren beides.</value></data>
+  <data name="ObsProtocolAutomatic" xml:space="preserve"><value>Automatisch (OTEL_EXPORTER_OTLP_PROTOCOL oder gRPC)</value></data>
+  <data name="ObsProtocolGrpc" xml:space="preserve"><value>gRPC</value></data>
+  <data name="ObsProtocolHttp" xml:space="preserve"><value>HTTP (protobuf)</value></data>
+  <data name="ObsInterval" xml:space="preserve"><value>Exportintervall</value></data>
+  <data name="ObsIntervalHint" xml:space="preserve"><value>1 bis 60 Sekunden; 10 s ist ein guter Standardwert für Live-Dashboards. Kürzere Intervalle kosten mehr Netzwerkverkehr, mehr Speicher in Prometheus und mehr CPU.</value></data>
+  <data name="ObsIntervalWarning" xml:space="preserve"><value>Ein Intervall unter 5 Sekunden vervielfacht den Netzwerkverkehr, den Speicherbedarf in Prometheus oder Grafana Cloud und die für den Export verwendete CPU. Grafana aktualisiert Dashboards höchstens alle 5 Sekunden, ausser min_refresh_interval wird gesenkt. Das Speichern verlangt eine zweite Bestätigung und wird im Audit-Protokoll festgehalten.</value></data>
+  <data name="ObsHeaders" xml:space="preserve"><value>Header</value></data>
+  <data name="ObsHeadersHint" xml:space="preserve"><value>Für API-Schlüssel und Tokens (Grafana Cloud: Authorization=Basic …). Die Werte werden verschlüsselt gespeichert und nie wieder angezeigt; nur ihre Namen werden aufgelistet.</value></data>
+  <data name="ObsNewHeaders" xml:space="preserve"><value>Neue Header</value></data>
+  <data name="ObsNewHeadersHint" xml:space="preserve"><value>Einer pro Zeile oder durch Kommas getrennt: name=value. Leer lassen, um die gespeicherten Header zu behalten.</value></data>
+  <data name="ObsRemoveHeaders" xml:space="preserve"><value>Gespeicherte Header entfernen</value></data>
+  <data name="ObsTestConnection" xml:space="preserve"><value>Verbindung testen</value></data>
+  <data name="ObsTestHint" xml:space="preserve"><value>Sendet pro ausgewähltem Signal ein Testsignal mit den Werten dieses Formulars (noch nicht gespeichert).</value></data>
+  <data name="ObsTestOk" xml:space="preserve"><value>Der Endpunkt hat die Testsignale angenommen.</value></data>
+  <data name="ObsTestFailed" xml:space="preserve"><value>Der Test ist fehlgeschlagen.</value></data>
+  <data name="ObsTestSignalOk" xml:space="preserve"><value>angenommen</value></data>
+  <data name="ObsTestSignalFailed" xml:space="preserve"><value>fehlgeschlagen</value></data>
+  <data name="ObsTestNoEndpoint" xml:space="preserve"><value>Gib zuerst einen Endpunkt ein (oder setze OTEL_EXPORTER_OTLP_ENDPOINT).</value></data>
+  <data name="ObsSignalMetrics" xml:space="preserve"><value>Metriken</value></data>
+  <data name="ObsSignalTraces" xml:space="preserve"><value>Traces</value></data>
+  <data name="ObsSignalLogs" xml:space="preserve"><value>Protokolle</value></data>
+  <data name="ObsMetricsTitle" xml:space="preserve"><value>Metriken</value></data>
+  <data name="ObsMetricsHint" xml:space="preserve"><value>Wähle aus, was gesendet wird. Jede Gruppe lässt sich als Ganzes schalten oder aufklappen, um ihre Teile zu wählen. Labels haben eine geringe Kardinalität: Projekt-IDs, Modelle, Kanäle; nie Suchanfragen, Prompts, Dateiinhalte oder Geheimnisse.</value></data>
+  <data name="ObsMetricsEnabled" xml:space="preserve"><value>Metriken senden</value></data>
+  <data name="ObsSetsSelected" xml:space="preserve"><value>{0} von {1}</value></data>
+  <data name="ObsTracesTitle" xml:space="preserve"><value>Traces</value></data>
+  <data name="ObsTracesHint" xml:space="preserve"><value>Ein Span pro Anfrage an die Web-Oberfläche, die HTTP-API und MCP sowie pro ausgehendem HTTP-Aufruf. URLs behalten nur ihre Routenvorlage; Query-Strings werden nie gesendet.</value></data>
+  <data name="ObsTracesEnabled" xml:space="preserve"><value>Traces senden</value></data>
+  <data name="ObsSampleRatio" xml:space="preserve"><value>Erfasste Anfragen</value></data>
+  <data name="ObsSampleRatioHint" xml:space="preserve"><value>Anteil der Anfragen, die verfolgt werden (100 % = jede Anfrage).</value></data>
+  <data name="ObsOtlpLogsTitle" xml:space="preserve"><value>Protokolle an OpenTelemetry</value></data>
+  <data name="ObsOtlpLogsHint" xml:space="preserve"><value>Sendet das Anwendungsprotokoll zusätzlich zum lokalen Protokollspeicher an Loki, Seq oder ein beliebiges OTLP-Log-Backend. Meldungen werden bereinigt.</value></data>
+  <data name="ObsOtlpLogsEnabled" xml:space="preserve"><value>Protokolle senden</value></data>
+  <data name="ObsMinimumLevel" xml:space="preserve"><value>Mindeststufe</value></data>
+  <data name="ObsMinimumLevelHint" xml:space="preserve"><value>Zuerst gelten die Protokollstufen der Konfiguration (Logging:LogLevel).</value></data>
+  <data name="ObsPrivacyTitle" xml:space="preserve"><value>Datenschutz</value></data>
+  <data name="ObsPrivacyHint" xml:space="preserve"><value>Nie exportiert: Geheimnisse, API-Schlüssel, Tokens, Suchanfragen, Prompts, Antworten und Dateiinhalte.</value></data>
+  <data name="ObsIncludeUserNames" xml:space="preserve"><value>Benutzernamen in Metrik-Labels</value></data>
+  <data name="ObsIncludeUserNamesHint" xml:space="preserve"><value>Aus: Metriken der HTTP-API und von MCP tragen nur Projekt-IDs. Ein: zusätzlich den Benutzernamen (user.name), der Personen identifizieren kann.</value></data>
+  <data name="ObsLogStoreTitle" xml:space="preserve"><value>Lokaler Protokollspeicher</value></data>
+  <data name="ObsLogStoreHint" xml:space="preserve"><value>Strukturierte Protokolle (JSON Lines) auf dem Datenträger zur Untersuchung von Vorfällen, durchsuchbar unter Protokolle. Dateien werden täglich oder ab einer bestimmten Grösse rotiert und komprimiert. Automatisch wird nichts gelöscht, ausser du legst unten eine Aufbewahrung oder „Älteste Dateien löschen“ fest.</value></data>
+  <data name="ObsLogStoreEnabled" xml:space="preserve"><value>Protokolle speichern</value></data>
+  <data name="ObsLogStoreEnabledHint" xml:space="preserve"><value>Die Konsole, das Windows Event Log und journald erhalten das Protokoll in jedem Fall wie bisher.</value></data>
+  <data name="ObsLogFolderHint" xml:space="preserve"><value>Leer: der Protokollordner des Datenverzeichnisses. Ein lokaler Ordner, ein verbundenes Laufwerk oder eine UNC-Freigabe (\\server\logs\contextindex). Ist er nicht beschreibbar, wird der Standardordner verwendet und eine Warnung angezeigt.</value></data>
+  <data name="ObsStoreLevelHint" xml:space="preserve"><value>Einträge unterhalb dieser Stufe werden nicht gespeichert. Sicherheitseinträge werden immer gespeichert.</value></data>
+  <data name="ObsMaxFileSize" xml:space="preserve"><value>Rotieren bei</value></data>
+  <data name="ObsMaxFileSizeHint" xml:space="preserve"><value>Eine Datei wird bei dieser Grösse und um Mitternacht (UTC) geschlossen und komprimiert.</value></data>
+  <data name="ObsDiskWarning" xml:space="preserve"><value>Warnen unter</value></data>
+  <data name="ObsDiskWarningHint" xml:space="preserve"><value>Freier Speicherplatz auf dem Laufwerk des Protokollordners, unterhalb dessen eine Warnung ausgelöst wird (0 = aus).</value></data>
+  <data name="ObsCheckFolder" xml:space="preserve"><value>Ordner prüfen</value></data>
+  <data name="ObsFolderWritable" xml:space="preserve"><value>Beschreibbar, {0} frei</value></data>
+  <data name="ObsFolderNotWritable" xml:space="preserve"><value>Nicht beschreibbar: {0}</value></data>
+  <data name="ObsAppRetention" xml:space="preserve"><value>Anwendungsprotokoll</value></data>
+  <data name="ObsSecurityRetention" xml:space="preserve"><value>Sicherheitsprotokoll</value></data>
+  <data name="ObsRetentionDays" xml:space="preserve"><value>Aufbewahren für</value></data>
+  <data name="ObsRetentionDaysHint" xml:space="preserve"><value>0 = unbegrenzt aufbewahren (Standard). Ältere Dateien werden gelöscht.</value></data>
+  <data name="ObsSizeCap" xml:space="preserve"><value>Grössenbegrenzung</value></data>
+  <data name="ObsSizeCapHint" xml:space="preserve"><value>0 = keine Begrenzung (Standard).</value></data>
+  <data name="ObsSizeCapAction" xml:space="preserve"><value>Wenn die Begrenzung erreicht ist</value></data>
+  <data name="ObsSizeCapActionHint" xml:space="preserve"><value>Standard: keine neuen Einträge mehr speichern und warnen; nichts wird gelöscht.</value></data>
+  <data name="ObsCapStop" xml:space="preserve"><value>Stoppen und warnen</value></data>
+  <data name="ObsCapDeleteOldest" xml:space="preserve"><value>Älteste Dateien löschen</value></data>
+  <data name="ObsAutoDeleteWarning" xml:space="preserve"><value>Protokolldateien werden automatisch gelöscht. Gelöschte Protokolle lassen sich nicht wiederherstellen und können bei einer Untersuchung fehlen.</value></data>
+  <data name="ObsShortIntervalConfirmTitle" xml:space="preserve"><value>Alle {0} Sekunden exportieren?</value></data>
+  <data name="ObsShortIntervalConfirm" xml:space="preserve"><value>Ein Exportintervall von {0} Sekunden kostet deutlich mehr Netzwerkverkehr, Speicher in Prometheus oder Grafana Cloud und CPU. Die Änderung wird mit deinem Namen im Audit-Protokoll festgehalten.</value></data>
+  <data name="ObsConfirmShortInterval" xml:space="preserve"><value>Kurzes Intervall verwenden</value></data>
+  <data name="ObsAutoDeleteConfirmTitle" xml:space="preserve"><value>Protokolle automatisch löschen?</value></data>
+  <data name="ObsAutoDeleteConfirm" xml:space="preserve"><value>Mit einer Aufbewahrung oder „Älteste Dateien löschen“ werden Protokolldateien ohne Rückfrage gelöscht. Gelöschte Protokolle lassen sich nicht wiederherstellen. Die Änderung wird mit deinem Namen im Audit-Protokoll festgehalten.</value></data>
+  <data name="ObsConfirmAutoDelete" xml:space="preserve"><value>Automatisch löschen</value></data>
+  <data name="ObsSaved" xml:space="preserve"><value>Observability-Einstellungen gespeichert und angewendet.</value></data>
+  <data name="ObsLoadFailed" xml:space="preserve"><value>Die Observability-Einstellungen konnten nicht geladen werden.</value></data>
+  <data name="ObsEndpointError" xml:space="preserve"><value>Gib eine http://- oder https://-URL ohne Anmeldedaten und ohne Query-String ein.</value></data>
+  <data name="ObsProtocolError" xml:space="preserve"><value>Wähle gRPC oder HTTP.</value></data>
+  <data name="ObsHeadersError" xml:space="preserve"><value>Schreibe jeden Header als name=value (Buchstaben, Ziffern, - _ . in Namen; keine Zeilenumbrüche in Werten).</value></data>
+  <data name="ObsLogFolderError" xml:space="preserve"><value>Gib einen absoluten Pfad ein (zum Beispiel D:\logs, /var/log/contextindex oder \\server\logs).</value></data>
+  <data name="ObsSizeCapError" xml:space="preserve"><value>0 (keine Begrenzung) oder zwischen 16 MB und 1 TB, und mindestens eine Datei.</value></data>
+  <data name="ObsInactiveDisabled" xml:space="preserve"><value>Aus</value></data>
+  <data name="ObsInactiveNoEndpoint" xml:space="preserve"><value>Aus: kein Endpunkt</value></data>
+  <data name="ObsInactiveNothing" xml:space="preserve"><value>Aus: nichts ausgewählt</value></data>
+  <data name="ObsInactiveError" xml:space="preserve"><value>Aus: Der Export konnte nicht starten (siehe Protokoll)</value></data>
+  <data name="ObsLogStoreOn" xml:space="preserve"><value>Protokolle werden gespeichert</value></data>
+  <data name="ObsLogStoreOff" xml:space="preserve"><value>Der Protokollspeicher ist ausgeschaltet.</value></data>
+  <data name="ObsLogStoreNotWritable" xml:space="preserve"><value>Der Protokollordner ist nicht beschreibbar</value></data>
+  <data name="ObsApplicationLog" xml:space="preserve"><value>Anwendungsprotokoll</value></data>
+  <data name="ObsSecurityLog" xml:space="preserve"><value>Sicherheitsprotokoll</value></data>
+  <data name="LogLevel_Trace" xml:space="preserve"><value>Trace</value></data>
+  <data name="LogLevel_Critical" xml:space="preserve"><value>Kritisch</value></data>
+  <data name="ObsGroup_http" xml:space="preserve"><value>HTTP-Anfragen</value></data>
+  <data name="ObsGroupHint_http" xml:space="preserve"><value>Anfragen an Web-Oberfläche, HTTP-API, MCP und OAuth nach Kanal, Route und Status (4xx/5xx), unbehandelte Ausnahmen, ausgehende Aufrufe.</value></data>
+  <data name="ObsGroup_api" xml:space="preserve"><value>HTTP-API-Endpunkte</value></data>
+  <data name="ObsGroupHint_api" xml:space="preserve"><value>Dauer und Status pro API-Route und Projekt; optional pro API-Schlüssel.</value></data>
+  <data name="ObsGroup_mcp" xml:space="preserve"><value>MCP-Tool-Aufrufe</value></data>
+  <data name="ObsGroupHint_mcp" xml:space="preserve"><value>Aufrufe, Dauer und Fehler pro Tool; zurückgegebene Tokens (geschätzt).</value></data>
+  <data name="ObsGroup_auth" xml:space="preserve"><value>Anmeldung und Sitzungen</value></data>
+  <data name="ObsGroupHint_auth" xml:space="preserve"><value>Anmeldungen und Fehlschläge, Sperren, Passwort- und Wiederherstellungsereignisse, aktive Sitzungen, OAuth-Tokens, Ablehnungen durch Ratenbegrenzung.</value></data>
+  <data name="ObsGroup_search" xml:space="preserve"><value>Suche</value></data>
+  <data name="ObsGroupHint_search" xml:space="preserve"><value>Suchanfragen pro Modus, Latenz, Ergebnisse und Suchen ohne Treffer; Scores der Referenzabfragen.</value></data>
+  <data name="ObsGroup_chat" xml:space="preserve"><value>KI-Chat</value></data>
+  <data name="ObsGroupHint_chat" xml:space="preserve"><value>Ein- und Ausgabe-Tokens pro Modell, Tokens pro Sekunde, Zeit bis zum ersten Token, Antworten, Unterhaltungen, Passagen, Zustimmungsentscheidungen, Modell-Ladevorgänge, Platzierung und Downloads.</value></data>
+  <data name="ObsGroup_indexing" xml:space="preserve"><value>Indizierung</value></data>
+  <data name="ObsGroupHint_indexing" xml:space="preserve"><value>Gestartete und beendete Läufe nach Auslöser und Status, Dauer und Phasen, Dateien und Abschnitte, Fehler, Warteschlange, Überwachungsereignisse und -fehler.</value></data>
+  <data name="ObsGroup_knowledge" xml:space="preserve"><value>Wissensumfang</value></data>
+  <data name="ObsGroupHint_knowledge" xml:space="preserve"><value>Dokumente, Abschnitte, Entitäten und Beziehungen pro Projekt.</value></data>
+  <data name="ObsGroup_embeddings" xml:space="preserve"><value>Embeddings</value></data>
+  <data name="ObsGroupHint_embeddings" xml:space="preserve"><value>Embeddings pro Sekunde und Modell, Batch-Dauer, Fehler, ausstehende Abschnitte.</value></data>
+  <data name="ObsGroup_notifications" xml:space="preserve"><value>Benachrichtigungen</value></data>
+  <data name="ObsGroupHint_notifications" xml:space="preserve"><value>Gesendete, wiederholte und fehlgeschlagene Zustellungen pro Kanal (E-Mail, Telegram, Webhooks) und ihre Dauer.</value></data>
+  <data name="ObsGroup_plugins" xml:space="preserve"><value>Plugins</value></data>
+  <data name="ObsGroupHint_plugins" xml:space="preserve"><value>Geladene und fehlgeschlagene Plugins, Lade- und Neuladevorgänge.</value></data>
+  <data name="ObsGroup_operations" xml:space="preserve"><value>Betrieb</value></data>
+  <data name="ObsGroupHint_operations" xml:space="preserve"><value>Sicherungen, Datenbankmigrationen und Berichte der Nutzungsstatistik.</value></data>
+  <data name="ObsGroup_database" xml:space="preserve"><value>Datenbank</value></data>
+  <data name="ObsGroupHint_database" xml:space="preserve"><value>Verbindungspools (PostgreSQL), Abfragedauer, Datenbankgrösse.</value></data>
+  <data name="ObsGroup_system" xml:space="preserve"><value>Systemressourcen</value></data>
+  <data name="ObsGroupHint_system" xml:space="preserve"><value>CPU (wie sie der Monitor des Betriebssystems anzeigt), Arbeitsspeicher, GPU sofern vorhanden, Laufwerk des Datenverzeichnisses, Netzwerk.</value></data>
+  <data name="ObsGroup_process" xml:space="preserve"><value>Prozess und Laufzeitumgebung</value></data>
+  <data name="ObsGroupHint_process" xml:space="preserve"><value>Zustand, Betriebszeit, Version, .NET-Speicherbereinigung, Heap, Threads und Ausnahmen.</value></data>
+  <data name="ObsSet_http_server" xml:space="preserve"><value>Eingehende Anfragen</value></data>
+  <data name="ObsSetHint_http_server" xml:space="preserve"><value>http.server.* nach Kanal, Route und Status; unbehandelte Ausnahmen; Blazor-Circuits.</value></data>
+  <data name="ObsSet_http_client" xml:space="preserve"><value>Ausgehende Anfragen</value></data>
+  <data name="ObsSetHint_http_client" xml:space="preserve"><value>http.client.* der Aufrufe an Modellserver, Hugging Face und Webhooks (URLs ohne Query-Strings).</value></data>
+  <data name="ObsSet_api_endpoints" xml:space="preserve"><value>API-Routen</value></data>
+  <data name="ObsSetHint_api_endpoints" xml:space="preserve"><value>Dauer und Status pro Route, Methode und Projekt.</value></data>
+  <data name="ObsSet_api_keys" xml:space="preserve"><value>Pro API-Schlüssel</value></data>
+  <data name="ObsSetHint_api_keys" xml:space="preserve"><value>Anfragen pro API-Schlüssel-ID (standardmässig aus: eine Zeitreihe pro Schlüssel).</value></data>
+  <data name="ObsSet_mcp_tools" xml:space="preserve"><value>Tool-Aufrufe</value></data>
+  <data name="ObsSetHint_mcp_tools" xml:space="preserve"><value>mcp.server.operation.duration pro Tool mit Fehlern; zurückgegebene Tokens.</value></data>
+  <data name="ObsSet_auth_signin" xml:space="preserve"><value>Anmeldungen und Sitzungen</value></data>
+  <data name="ObsSetHint_auth_signin" xml:space="preserve"><value>Anmeldungen, Fehlschläge, Sperren, Passwort- und Wiederherstellungsereignisse, aktive Sitzungen.</value></data>
+  <data name="ObsSet_auth_oauth" xml:space="preserve"><value>OAuth-Tokens</value></data>
+  <data name="ObsSetHint_auth_oauth" xml:space="preserve"><value>Ausgestellte, erneuerte, widerrufene und abgelehnte Tokens.</value></data>
+  <data name="ObsSet_auth_ratelimit" xml:space="preserve"><value>Ratenbegrenzungen</value></data>
+  <data name="ObsSetHint_auth_ratelimit" xml:space="preserve"><value>Mit 429 abgelehnte Anfragen pro Kanal.</value></data>
+  <data name="ObsSet_search_queries" xml:space="preserve"><value>Suchanfragen</value></data>
+  <data name="ObsSetHint_search_queries" xml:space="preserve"><value>Suchanfragen pro Modus und Kanal, Latenz, Ergebnisse, Suchen ohne Treffer.</value></data>
+  <data name="ObsSet_search_quality" xml:space="preserve"><value>Suchqualität</value></data>
+  <data name="ObsSetHint_search_quality" xml:space="preserve"><value>Trefferquoten und mittlerer reziproker Rang der Referenzabfragen.</value></data>
+  <data name="ObsSet_chat_answers" xml:space="preserve"><value>Antworten und Tokens</value></data>
+  <data name="ObsSetHint_chat_answers" xml:space="preserve"><value>Ein- und Ausgabe-Tokens pro Modell, Tokens pro Sekunde, Zeit bis zum ersten Token, Antworten, Unterhaltungen, Passagen.</value></data>
+  <data name="ObsSet_chat_consent" xml:space="preserve"><value>Zustimmungsentscheidungen</value></data>
+  <data name="ObsSetHint_chat_consent" xml:space="preserve"><value>Projektzugriff erlaubt, einmal erlaubt oder abgelehnt.</value></data>
+  <data name="ObsSet_chat_models" xml:space="preserve"><value>Modelle</value></data>
+  <data name="ObsSetHint_chat_models" xml:space="preserve"><value>Lade- und Entladevorgänge, Fehler, Ladezeit, Platzierung auf GPU oder CPU und Ausweichlösungen, Downloads.</value></data>
+  <data name="ObsSet_indexing_runs" xml:space="preserve"><value>Läufe</value></data>
+  <data name="ObsSetHint_indexing_runs" xml:space="preserve"><value>Gestartet und beendet nach Auslöser und Status, Dauer, Phasen, aktive und wartende Läufe.</value></data>
+  <data name="ObsSet_indexing_files" xml:space="preserve"><value>Dateien und Abschnitte</value></data>
+  <data name="ObsSetHint_indexing_files" xml:space="preserve"><value>Verarbeitete, geänderte, übersprungene und fehlgeschlagene Dateien; geschriebene und eingebettete Abschnitte; Fehler.</value></data>
+  <data name="ObsSet_indexing_watch" xml:space="preserve"><value>Überwachung</value></data>
+  <data name="ObsSetHint_indexing_watch" xml:space="preserve"><value>Änderungen, die eine Indizierung ausgelöst haben, Überwachungsfehler, nicht überwachte Ordner.</value></data>
+  <data name="ObsSet_knowledge_size" xml:space="preserve"><value>Pro Projekt</value></data>
+  <data name="ObsSetHint_knowledge_size" xml:space="preserve"><value>Dokumente, Abschnitte, Entitäten und Beziehungen pro Projekt.</value></data>
+  <data name="ObsSet_embeddings_throughput" xml:space="preserve"><value>Durchsatz</value></data>
+  <data name="ObsSetHint_embeddings_throughput" xml:space="preserve"><value>Embeddings pro Modell und Zweck, Batch-Dauer, Fehler, Warteschlange.</value></data>
+  <data name="ObsSet_embeddings_cache" xml:space="preserve"><value>Vektor-Cache</value></data>
+  <data name="ObsSetHint_embeddings_cache" xml:space="preserve"><value>Arbeitsspeicher und Treffer des Vektor-Caches, sofern das Speicher-Backend sie meldet.</value></data>
+  <data name="ObsSet_notifications_delivery" xml:space="preserve"><value>Zustellungen</value></data>
+  <data name="ObsSetHint_notifications_delivery" xml:space="preserve"><value>Gesendet, wiederholt und fehlgeschlagen pro Kanal; Zustelldauer.</value></data>
+  <data name="ObsSet_plugins_lifecycle" xml:space="preserve"><value>Plugins</value></data>
+  <data name="ObsSetHint_plugins_lifecycle" xml:space="preserve"><value>Geladen, fehlgeschlagen, Lade- und Neuladevorgänge.</value></data>
+  <data name="ObsSet_operations_maintenance" xml:space="preserve"><value>Sicherungen und Migrationen</value></data>
+  <data name="ObsSetHint_operations_maintenance" xml:space="preserve"><value>Sicherungen und ihre Dauer, Migrationen beim letzten Start, Berichte der Nutzungsstatistik.</value></data>
+  <data name="ObsSet_database_pool" xml:space="preserve"><value>Verbindungspools</value></data>
+  <data name="ObsSetHint_database_pool" xml:space="preserve"><value>db.client.connection.* der PostgreSQL-Pools (SQLite hat keine).</value></data>
+  <data name="ObsSet_database_queries" xml:space="preserve"><value>Abfragen</value></data>
+  <data name="ObsSetHint_database_queries" xml:space="preserve"><value>Befehlsdauer von Npgsql und EF Core, sofern sie diese melden.</value></data>
+  <data name="ObsSet_database_size" xml:space="preserve"><value>Grösse</value></data>
+  <data name="ObsSetHint_database_size" xml:space="preserve"><value>Grösse der Verwaltungsdatenbank.</value></data>
+  <data name="ObsSet_system_resources" xml:space="preserve"><value>Ressourcen</value></data>
+  <data name="ObsSetHint_system_resources" xml:space="preserve"><value>system.cpu, system.memory, process.*, hw.gpu (wenn eine GPU gefunden wird), Laufwerk des Datenverzeichnisses, Netzwerk.</value></data>
+  <data name="ObsSet_process_runtime" xml:space="preserve"><value>Prozess</value></data>
+  <data name="ObsSetHint_process_runtime" xml:space="preserve"><value>Zustand, Betriebszeit, Version und die Laufzeitmetriken von .NET (GC, Heap, Threads, Ausnahmen).</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Gespeicherte Protokolle durchsuchen, verfolgen und exportieren. Das Sicherheitsprotokoll enthält Anmeldungen, Berechtigungsänderungen und weitere Audit-Ereignisse.</value></data>
+  <data name="LogsLiveTail" xml:space="preserve"><value>Live verfolgen</value></data>
+  <data name="LogsStopTail" xml:space="preserve"><value>Verfolgung stoppen</value></data>
+  <data name="LogsExport" xml:space="preserve"><value>Exportieren</value></data>
+  <data name="LogsExportJsonl" xml:space="preserve"><value>JSON Lines</value></data>
+  <data name="LogsExportJsonlHint" xml:space="preserve"><value>Die gefilterten Einträge, ein JSON-Objekt pro Zeile</value></data>
+  <data name="LogsExportCsv" xml:space="preserve"><value>CSV</value></data>
+  <data name="LogsExportCsvHint" xml:space="preserve"><value>Die gefilterten Einträge für Excel und andere Tabellenkalkulationen</value></data>
+  <data name="LogsExportZip" xml:space="preserve"><value>Dateien als ZIP</value></data>
+  <data name="LogsExportZipHint" xml:space="preserve"><value>Die vollständigen Dateien der gewählten Tage</value></data>
+  <data name="LogsEmail" xml:space="preserve"><value>Per E-Mail senden</value></data>
+  <data name="LogsDelete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="LogsStoreFacts" xml:space="preserve"><value>Ordner {0} · {1} · ältester Eintrag {2} · {3} frei ·</value></data>
+  <data name="LogsSettingsLink" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="LogsText" xml:space="preserve"><value>Text suchen</value></data>
+  <data name="LogsMinLevel" xml:space="preserve"><value>Stufe</value></data>
+  <data name="LogsAllLevels" xml:space="preserve"><value>Alle Stufen</value></data>
+  <data name="LogsTimeRange" xml:space="preserve"><value>Zeit</value></data>
+  <data name="LogsAllTime" xml:space="preserve"><value>Gesamter Zeitraum</value></data>
+  <data name="LogsCustomRange" xml:space="preserve"><value>Eigener Zeitraum</value></data>
+  <data name="LogsFrom" xml:space="preserve"><value>Von</value></data>
+  <data name="LogsTo" xml:space="preserve"><value>Bis</value></data>
+  <data name="LogsMoreFilters" xml:space="preserve"><value>Weitere Filter</value></data>
+  <data name="LogsCategory" xml:space="preserve"><value>Kategorie</value></data>
+  <data name="LogsTraceId" xml:space="preserve"><value>Trace-ID</value></data>
+  <data name="LogsRequestId" xml:space="preserve"><value>Anforderungs-ID</value></data>
+  <data name="LogsUser" xml:space="preserve"><value>Benutzer</value></data>
+  <data name="LogsProject" xml:space="preserve"><value>Projekt</value></data>
+  <data name="LogsChannel" xml:space="preserve"><value>Kanal</value></data>
+  <data name="LogsAllChannels" xml:space="preserve"><value>Alle Kanäle</value></data>
+  <data name="LogsChannel_ui" xml:space="preserve"><value>Web-Oberfläche</value></data>
+  <data name="LogsChannel_api" xml:space="preserve"><value>HTTP-API</value></data>
+  <data name="LogsChannel_mcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="LogsChannel_oauth" xml:space="preserve"><value>OAuth</value></data>
+  <data name="LogsChannel_background" xml:space="preserve"><value>Hintergrund</value></data>
+  <data name="LogsReset" xml:space="preserve"><value>Filter zurücksetzen</value></data>
+  <data name="LogsVerifyChain" xml:space="preserve"><value>Integrität prüfen</value></data>
+  <data name="LogsChainIntact" xml:space="preserve"><value>Das Sicherheitsprotokoll ist intakt: {0} Einträge geprüft.</value></data>
+  <data name="LogsChainBroken" xml:space="preserve"><value>Das Sicherheitsprotokoll wurde verändert: {0} Einträge stimmen nicht überein ({1}).</value></data>
+  <data name="LogsEntries" xml:space="preserve"><value>Einträge</value></data>
+  <data name="LogsLevel" xml:space="preserve"><value>Stufe</value></data>
+  <data name="LogsMessage" xml:space="preserve"><value>Meldung</value></data>
+  <data name="LogsNoEntries" xml:space="preserve"><value>Keine Einträge</value></data>
+  <data name="LogsNoEntriesHint" xml:space="preserve"><value>Ändere die Filter oder den Zeitraum.</value></data>
+  <data name="LogsShown" xml:space="preserve"><value>{0} Einträge angezeigt</value></data>
+  <data name="LogsTruncated" xml:space="preserve"><value>die Suche wurde vorzeitig beendet; lade ältere Einträge, um fortzufahren</value></data>
+  <data name="LogsLoadOlder" xml:space="preserve"><value>Ältere Einträge laden</value></data>
+  <data name="LogsLoadFailed" xml:space="preserve"><value>Die Protokolle konnten nicht gelesen werden.</value></data>
+  <data name="LogsEntry" xml:space="preserve"><value>Protokolleintrag</value></data>
+  <data name="LogsEvent" xml:space="preserve"><value>Ereignis</value></data>
+  <data name="LogsHash" xml:space="preserve"><value>Hash</value></data>
+  <data name="LogsFile" xml:space="preserve"><value>Datei</value></data>
+  <data name="LogsException" xml:space="preserve"><value>Ausnahme</value></data>
+  <data name="LogsRelated" xml:space="preserve"><value>Zugehörige Einträge anzeigen</value></data>
+  <data name="LogsCopyJson" xml:space="preserve"><value>Als JSON kopieren</value></data>
+  <data name="LogsEmailTitle" xml:space="preserve"><value>Protokolle per E-Mail senden</value></data>
+  <data name="LogsEmailHint" xml:space="preserve"><value>Ein ZIP-Anhang (höchstens 10 MB) über den SMTP-Server unter Administration → Benachrichtigungen. Protokolle sind bereinigt, können aber Dateipfade und Benutzer-IDs enthalten.</value></data>
+  <data name="LogsEmailTo" xml:space="preserve"><value>An</value></data>
+  <data name="LogsEmailContent" xml:space="preserve"><value>Inhalt</value></data>
+  <data name="LogsEmailFiltered" xml:space="preserve"><value>Gefilterte Einträge</value></data>
+  <data name="LogsEmailFiles" xml:space="preserve"><value>Vollständige Dateien des Zeitraums</value></data>
+  <data name="LogsEmailSend" xml:space="preserve"><value>Senden</value></data>
+  <data name="LogsEmailSent" xml:space="preserve"><value>Gesendet (Anhang {0}).</value></data>
+  <data name="LogsDeleteTitle" xml:space="preserve"><value>Protokolle löschen</value></data>
+  <data name="LogsDeleteSecurityTitle" xml:space="preserve"><value>Sicherheitsprotokolle löschen</value></data>
+  <data name="LogsDeleteHint" xml:space="preserve"><value>Gelöschte Protokolldateien lassen sich nicht wiederherstellen. Das Löschen wird im Audit-Protokoll festgehalten.</value></data>
+  <data name="LogsDeleteSecurityHint" xml:space="preserve"><value>Gelöschte Sicherheitsprotokolle lassen sich nicht wiederherstellen. Das Löschen wird im Audit-Protokoll festgehalten, mit Zeitraum, Anzahl der Einträge und dem Hash des letzten gelöschten Eintrags.</value></data>
+  <data name="LogsDeleteRange" xml:space="preserve"><value>Was</value></data>
+  <data name="LogsDeleteOlder" xml:space="preserve"><value>Dateien vor einem Tag</value></data>
+  <data name="LogsDeleteAll" xml:space="preserve"><value>Alles</value></data>
+  <data name="LogsDeleteBefore" xml:space="preserve"><value>Dateien der Tage löschen vor</value></data>
+  <data name="LogsDeleteType" xml:space="preserve"><value>Zur Bestätigung {0} eingeben</value></data>
+  <data name="LogsDeleteTypeError" xml:space="preserve"><value>Gib genau {0} ein.</value></data>
+  <data name="LogsDeleteDateError" xml:space="preserve"><value>Wähle einen Tag.</value></data>
+  <data name="LogsDeleteConfirm" xml:space="preserve"><value>Löschen</value></data>
+  <data name="LogsDeleteSecondOlder" xml:space="preserve"><value>Wirklich alle Protokolldateien der Tage vor {0} löschen?</value></data>
+  <data name="LogsDeleteSecondAll" xml:space="preserve"><value>Wirklich alle Protokolldateien dieses Protokolls löschen?</value></data>
+  <data name="LogsDeleted" xml:space="preserve"><value>{0} Dateien mit {1} Einträgen gelöscht.</value></data>
 </root>
