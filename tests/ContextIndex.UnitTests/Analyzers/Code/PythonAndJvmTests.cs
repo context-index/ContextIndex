@@ -6,7 +6,7 @@ namespace ContextIndex.UnitTests.Analyzers.Code;
 /// <summary>Python, Java, Kotlin, Scala and Groovy.</summary>
 public sealed class PythonAndJvmTests
 {
-    private static readonly string Python = Lines(
+    internal static readonly string Python = Lines(
         "\"\"\"Order module.\"\"\"",                        // 1
         "from __future__ import annotations",               // 2
         "import os, sys",                                   // 3
