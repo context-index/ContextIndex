@@ -27,6 +27,16 @@ public sealed class LatencyHistogram
         if (milliseconds > MaxMs) MaxMs = milliseconds;
     }
 
+    /// <summary>Adds <paramref name="count"/> observations of one duration (a GROUP BY row): the same as that many <see cref="Add(double)"/> calls.</summary>
+    public void Add(double milliseconds, long count)
+    {
+        if (count <= 0) return;
+        if (double.IsNaN(milliseconds) || milliseconds < 0) milliseconds = 0;
+        counts[BucketOf(milliseconds)] += count;
+        Total += count;
+        if (milliseconds > MaxMs) MaxMs = milliseconds;
+    }
+
     public void Merge(LatencyHistogram other)
     {
         for (var i = 0; i < counts.Length; i++) counts[i] += other.counts[i];

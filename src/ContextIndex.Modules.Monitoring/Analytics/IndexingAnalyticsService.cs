@@ -108,15 +108,23 @@ public sealed class IndexingAnalyticsService(
     }
 
     /// <summary>All readable projects (or the given ones).</summary>
-    public async Task<IReadOnlyList<ProjectIndexingAnalytics>> GetManyAsync(AccessScope scope, IReadOnlyCollection<string>? projectIds, int historyLimit,
-        CancellationToken cancellationToken)
+    public Task<IReadOnlyList<ProjectIndexingAnalytics>> GetManyAsync(AccessScope scope, IReadOnlyCollection<string>? projectIds, int historyLimit,
+        CancellationToken cancellationToken) =>
+        GetManyAsync(scope, projectIds, historyLimit, wholeHistory: false, cancellationToken);
+
+    /// <param name="wholeHistory">
+    /// True: every run of the projects is read and counted in memory (the previous computation, the reference the windowed reads are
+    /// compared with in tests). False: only the runs the figures use (<see cref="LoadRunsAsync"/>).
+    /// </param>
+    internal async Task<IReadOnlyList<ProjectIndexingAnalytics>> GetManyAsync(AccessScope scope, IReadOnlyCollection<string>? projectIds, int historyLimit,
+        bool wholeHistory, CancellationToken cancellationToken)
     {
         var projects = await projectsDb.Projects.AsNoTracking().OrderBy(p => p.Name).ToListAsync(cancellationToken);
         var readable = projects.Where(p => scope.CanRead(p.Id) && (projectIds is null || projectIds.Contains(p.Id, StringComparer.OrdinalIgnoreCase))).ToList();
         if (readable.Count == 0) return [];
         var ids = readable.Select(p => p.Id).ToList();
         var stats = (await reader.GetStatisticsAsync(ids, cancellationToken)).ToDictionary(s => s.ProjectId);
-        var runs = await db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId)).ToListAsync(cancellationToken);
+        var (runs, runCounts) = wholeHistory ? await LoadAllRunsAsync(ids, cancellationToken) : await LoadRunsAsync(ids, historyLimit, cancellationToken);
         var settings = await systemSettings.GetAsync(cancellationToken);
         var monitoring = await monitoringSettings.GetAsync(cancellationToken);
         var allProfiles = await profiles.ListAsync(cancellationToken);
@@ -182,8 +190,8 @@ public sealed class IndexingAnalyticsService(
                     LastSuccessfulIndex = lastCompleted?.FinishedAt, AgeHours = Round(age),
                     Stale = project.Enabled && mode != IndexingMode.Manual && (age is null ? (now - project.CreatedAt).TotalHours > monitoring.StaleIndexHours : age > monitoring.StaleIndexHours),
                     LastRunStatus = lastFinished?.Status.ToString(),
-                    Running = coordinator?.IsRunning(project.Id) ?? projectRuns.Any(r => r.Status == IndexRunStatus.Running),
-                    QueuedRuns = projectRuns.Count(r => r.Status == IndexRunStatus.Queued),
+                    Running = coordinator?.IsRunning(project.Id) ?? runCounts.GetValueOrDefault(project.Id).Running > 0,
+                    QueuedRuns = runCounts.GetValueOrDefault(project.Id).Queued,
                     Progress = progress.Get(project.Id),
                     EffectiveIndexingMode = mode.ToString(),
                 },
@@ -195,6 +203,77 @@ public sealed class IndexingAnalyticsService(
                     r.ChunksEmbedded, IndexRunTimings.From(r))).ToList(),
             };
         }).ToList();
+    }
+
+    /// <summary>Runs read per project and figure: the newest of each kind the analytics use (see <see cref="LoadRunsAsync"/>).</summary>
+    internal const int RecentRuns = 20;
+    internal const int RecentFullRebuilds = 10;
+    internal const int MaxHistory = 500;
+    private const int ProjectsPerQuery = 100;
+
+    /// <summary>
+    /// The runs the analytics of the projects read, instead of the whole run history (up to a year of runs: a project indexed on every
+    /// change has thousands): per project the newest <see cref="RecentRuns"/> finished, incremental, file-changing, reading and
+    /// embedding runs, the newest <see cref="RecentFullRebuilds"/> full rebuilds, the newest completed run and the newest
+    /// <paramref name="historyLimit"/> runs ("newest N of the project" subqueries, ORDER BY QueuedAt DESC LIMIT N on the (ProjectId, QueuedAt)
+    /// index, combined with UNION ALL; the same SQL on SQLite and PostgreSQL). Every figure takes the newest runs of one of these kinds,
+    /// so the union holds all runs it reads and the figures are the same as over the whole history. Queued and running runs are
+    /// counted in the database.
+    /// </summary>
+    private async Task<(List<IndexRun> Runs, Dictionary<string, (int Queued, int Running)> Counts)> LoadRunsAsync(List<string> ids, int historyLimit,
+        CancellationToken cancellationToken)
+    {
+        var all = db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId));
+        var finished = all.Where(r => r.FinishedAt != null && r.StartedAt != null);
+        var completed = finished.Where(r => r.Status == IndexRunStatus.Succeeded || r.Status == IndexRunStatus.CompletedWithErrors);
+        var sets = new List<(IQueryable<IndexRun> Runs, int Count)>
+        {
+            (finished, RecentRuns),
+            (completed, 1),
+            (completed.Where(r => r.FullRebuild), RecentFullRebuilds),
+            (completed.Where(r => !r.FullRebuild), RecentRuns),
+            (completed.Where(r => r.FilesAdded + r.FilesChanged + r.FilesRenamed > 0), RecentRuns),
+            (completed.Where(r => r.ReadMs > 0 && r.BytesRead > 0), RecentRuns),
+            (completed.Where(r => r.EmbedMs > 0 && r.ChunksEmbedded > 0), RecentRuns),
+        };
+        var history = Math.Clamp(historyLimit, 0, MaxHistory);
+        if (history > 0) sets.Add((all, history));
+        var runs = new Dictionary<Guid, IndexRun>();
+        foreach (var (query, count) in sets)
+        {
+            // One UNION ALL of "newest N of the project" subqueries per kind (at most ProjectsPerQuery, below SQLite's limit of compound
+            // SELECT terms); each is a backward range scan of the (ProjectId, QueuedAt) index on both providers.
+            foreach (var chunk in ids.Chunk(ProjectsPerQuery))
+            {
+                IQueryable<IndexRun>? newest = null;
+                foreach (var id in chunk)
+                {
+                    var project = query.Where(r => r.ProjectId == id).OrderByDescending(r => r.QueuedAt).Take(count);
+                    newest = newest is null ? project : newest.Concat(project);
+                }
+                foreach (var run in await newest!.ToListAsync(cancellationToken)) runs.TryAdd(run.Id, run);
+            }
+        }
+        var counts = (await all.Where(r => r.Status == IndexRunStatus.Queued || r.Status == IndexRunStatus.Running)
+                .GroupBy(r => r.ProjectId)
+                .Select(g => new
+                {
+                    ProjectId = g.Key,
+                    Queued = g.Count(r => r.Status == IndexRunStatus.Queued),
+                    Running = g.Count(r => r.Status == IndexRunStatus.Running),
+                })
+                .ToListAsync(cancellationToken))
+            .ToDictionary(c => c.ProjectId, c => (c.Queued, c.Running), StringComparer.Ordinal);
+        return (runs.Values.ToList(), counts);
+    }
+
+    private async Task<(List<IndexRun> Runs, Dictionary<string, (int Queued, int Running)> Counts)> LoadAllRunsAsync(List<string> ids,
+        CancellationToken cancellationToken)
+    {
+        var runs = await db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId)).ToListAsync(cancellationToken);
+        var counts = runs.GroupBy(r => r.ProjectId).ToDictionary(g => g.Key,
+            g => (g.Count(r => r.Status == IndexRunStatus.Queued), g.Count(r => r.Status == IndexRunStatus.Running)), StringComparer.Ordinal);
+        return (runs, counts);
     }
 
     /// <summary>

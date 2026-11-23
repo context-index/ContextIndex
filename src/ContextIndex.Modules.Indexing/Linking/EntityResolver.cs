@@ -33,9 +33,6 @@ public sealed class EntityResolver
         "constructor", "property", "feature", "service", "module", "application", "library", "endpoint",
     };
 
-    private static readonly HashSet<string> SqlPrefixes = new(StringComparer.Ordinal)
-    { "table", "view", "column", "procedure", "sql_function", "trigger", "index" };
-
     private static readonly string[] ExternalTypePrefixes =
     [
         "type:system.", "type:microsoft.", "type:windows.", "type:newtonsoft.", "type:xunit.", "type:nunit.",
@@ -48,8 +45,17 @@ public sealed class EntityResolver
 
     private readonly string homeProject;
     private readonly Dictionary<string, List<EntityCatalogItem>> byKey = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, List<EntityCatalogItem>> byShortName = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<Candidate>> byShortName = new(StringComparer.Ordinal);
     private readonly List<(string Method, string Route, EntityCatalogItem Item)> endpoints = [];
+
+    /// <summary>
+    /// A name-resolution candidate with what every comparison needs, computed once: a common short name ("Dispose", "Id") has
+    /// thousands of candidates, compared with every reference of that name.
+    /// </summary>
+    /// <param name="Family">Kind family of the key's prefix (<see cref="Family(string)"/>).</param>
+    /// <param name="Body">The key without its kind prefix and parameter list (<see cref="NameCompatible"/>'s candidate side).</param>
+    /// <param name="AfterHash">The part of <paramref name="Body"/> after its first '#', null without one.</param>
+    private sealed record Candidate(EntityCatalogItem Item, string Family, string Body, string? AfterHash);
 
     public EntityResolver(IEnumerable<EntityCatalogItem> catalog, string homeProject)
     {
@@ -61,7 +67,9 @@ public sealed class EntityResolver
             var shortName = EntityKey.ShortName(item.Key);
             if (shortName.Length == 0) continue;
             if (!byShortName.TryGetValue(shortName, out var list)) byShortName[shortName] = list = [];
-            list.Add(item);
+            var body = StripParameters(BodyOf(item.Key));
+            var hash = body.IndexOf('#', StringComparison.Ordinal);
+            list.Add(new Candidate(item, Family(EntityKey.KindPrefix(item.Key)), body, hash >= 0 ? body[(hash + 1)..] : null));
             if (item.Kind == EntityKinds.Endpoint && TrySplitEndpoint(item.Key, out var method, out var route))
                 endpoints.Add((method, NormalizeRouteParameters(route), item));
         }
@@ -103,7 +111,8 @@ public sealed class EntityResolver
         }
         var shortName = EntityKey.ShortName("x:" + name);
         if (!byShortName.TryGetValue(shortName, out var candidates)) return (null, null, Resolutions.Unresolved);
-        var compatible = candidates.Where(c => NameCompatible(BodyOf(c.Key), name) && c.Kind != EntityKinds.DiagramNode).ToList();
+        var reference = StripParameters(name);
+        var compatible = candidates.Where(c => Compatible(c, reference) && c.Item.Kind != EntityKinds.DiagramNode).Select(c => c.Item).ToList();
         return Pick(compatible);
     }
 
@@ -111,25 +120,36 @@ public sealed class EntityResolver
     {
         var shortName = EntityKey.ShortName(kind + ":" + body);
         if (!byShortName.TryGetValue(shortName, out var candidates)) return (null, null, Resolutions.Unresolved);
-        var sameFamily = candidates.Where(c => Family(EntityKey.KindPrefix(c.Key)) == Family(kind)).ToList();
+        var family = Family(kind);
         List<EntityCatalogItem> compatible;
         if (kind == "type" && body.StartsWith("dart:#", StringComparison.Ordinal))
         {
             // Dart name reference: prefer Dart types, accept any type with the same short name.
+            var sameFamily = candidates.Where(c => c.Family == family).Select(c => c.Item).ToList();
             compatible = sameFamily.Where(c => c.Key.StartsWith("type:dart:", StringComparison.Ordinal)).ToList();
             if (compatible.Count == 0) compatible = sameFamily;
         }
-        else if (SqlPrefixes.Contains(kind))
-        {
-            compatible = sameFamily.Where(c => NameCompatible(BodyOf(c.Key), body)).ToList();
-        }
         else
         {
-            // Code symbols: accept when one qualified name is a suffix of the other (namespace omitted).
-            compatible = sameFamily.Where(c => NameCompatible(BodyOf(c.Key), body)).ToList();
+            // SQL objects and code symbols: accept when one qualified name is a suffix of the other (schema or namespace omitted).
+            var reference = StripParameters(body);
+            compatible = candidates.Where(c => c.Family == family && Compatible(c, reference)).Select(c => c.Item).ToList();
         }
         return Pick(compatible);
     }
+
+    /// <summary><see cref="NameCompatible"/> of a candidate and a reference without parameters, without allocating.</summary>
+    private static bool Compatible(Candidate candidate, string reference)
+    {
+        var body = candidate.Body;
+        if (string.Equals(body, reference, StringComparison.Ordinal)) return true;
+        if (EndsWithSegment(body, reference) || EndsWithSegment(reference, body)) return true;
+        return candidate.AfterHash is { } afterHash && string.Equals(afterHash, reference, StringComparison.Ordinal);
+    }
+
+    /// <summary><c>value.EndsWith("." + suffix, StringComparison.Ordinal)</c> without building the string.</summary>
+    private static bool EndsWithSegment(string value, string suffix) =>
+        value.Length > suffix.Length && value[value.Length - suffix.Length - 1] == '.' && value.EndsWith(suffix, StringComparison.Ordinal);
 
     private (string?, string?, string) ResolveEndpoint(string toKey)
     {
