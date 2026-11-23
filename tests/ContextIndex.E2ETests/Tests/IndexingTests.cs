@@ -129,7 +129,10 @@ public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixtu
         await Page.GetByRole(AriaRole.Button, new() { Name = Arabic("IndexNowFor", "large") }).ClickAsync();
 
         var progress = Page.GetByTestId("index-progress");
-        var template = Resources.GetString("FilesProgress", CultureInfo.GetCultureInfo("ar"))!;
+        var arabic = CultureInfo.GetCultureInfo("ar");
+        // The total picks its plural form (FilesProgress is an ICU plural text); the done count stays a placeholder.
+        var template = ContextIndex.Web.Localization.PluralFormat.Resolve(arabic, "ar", Resources.GetString("FilesProgress", arabic)!,
+            [1, IndexingServerFixture.LargeCorpusFiles]);
         var files = new Regex(Regex.Escape(template).Replace(@"\{0}", "[1-9][0-9]*").Replace(@"\{1}", IndexingServerFixture.LargeCorpusFiles.ToString(CultureInfo.InvariantCulture)));
         await Expect(progress).ToContainTextAsync(files, new() { Timeout = 60_000 });
         var first = await progress.InnerTextAsync();
