@@ -33,24 +33,62 @@ public static class ObservabilityLogLevels
     public static int Ordinal(string? value) => value is null ? 2 : All.ToList().IndexOf(value) is >= 0 and var i ? i : 2;
 }
 
-/// <summary>The local log store (always on by default): JSON Lines files in a folder, rotated, compressed and bounded.</summary>
+/// <summary>What happens when a log stream reaches its size cap.</summary>
+public static class LogSizeCapActions
+{
+    /// <summary>Stop writing that stream and warn (default): nothing is deleted; new entries still reach the console/service log.</summary>
+    public const string Stop = "stop";
+    /// <summary>Delete the oldest files (only when an administrator chooses it explicitly).</summary>
+    public const string DeleteOldest = "delete-oldest";
+
+    public static bool IsValid(string? value) => value is Stop or DeleteOldest;
+}
+
+/// <summary>Retention and size limits of one log stream. Defaults: keep forever, no size cap (only rotation and compression).</summary>
+public sealed class LogRetentionSettings
+{
+    /// <summary>Files older than this many days are deleted; 0 (default): keep forever.</summary>
+    public int RetentionDays { get; set; }
+    /// <summary>Size cap of the stream's files in MB; 0 (default): no cap.</summary>
+    public int MaxTotalSizeMb { get; set; }
+    /// <summary><see cref="LogSizeCapActions"/> when the cap is reached.</summary>
+    public string SizeCapAction { get; set; } = LogSizeCapActions.Stop;
+
+    /// <summary>True when files can be deleted automatically (a retention or "delete oldest").</summary>
+    public bool AutoDeletes => RetentionDays > 0 || (MaxTotalSizeMb > 0 && SizeCapAction == LogSizeCapActions.DeleteOldest);
+
+    public LogRetentionSettings Clone() => (LogRetentionSettings)MemberwiseClone();
+}
+
+/// <summary>
+/// The local log store (on by default): JSON Lines files in a folder, rotated daily or by size and compressed. Nothing is deleted
+/// automatically unless an administrator sets a retention or "delete oldest" for a size cap (docs/OBSERVABILITY.md).
+/// </summary>
 public sealed class LocalLogSettings
 {
     public bool Enabled { get; set; } = true;
     /// <summary>Folder of the log files (local, mapped drive or UNC share); null: <c>&lt;data directory&gt;/logs</c>.</summary>
     public string? Directory { get; set; }
-    /// <summary>All log files together (oldest files are deleted beyond it).</summary>
-    public int MaxTotalSizeMb { get; set; } = 1024;
-    /// <summary>Files older than this are deleted.</summary>
-    public int RetentionDays { get; set; } = 30;
     public string MinimumLevel { get; set; } = "Information";
     /// <summary>A file is rotated (and compressed) at this size, and at least once a day.</summary>
     public int MaxFileSizeMb { get; set; } = 32;
+    /// <summary>A warning is raised when the log folder's volume has less free space (MB); 0: off.</summary>
+    public int DiskFreeWarningMb { get; set; } = 2048;
+    /// <summary>The application log.</summary>
+    public LogRetentionSettings Retention { get; set; } = new();
+    /// <summary>The security log (folder <c>security</c>; its own limits, same defaults).</summary>
+    public LogRetentionSettings SecurityRetention { get; set; } = new();
 
     public const int MinTotalSizeMb = 16;
     public const int MaxTotalSizeLimitMb = 1_048_576;
 
-    public LocalLogSettings Clone() => (LocalLogSettings)MemberwiseClone();
+    public LocalLogSettings Clone()
+    {
+        var copy = (LocalLogSettings)MemberwiseClone();
+        copy.Retention = (Retention ?? new LogRetentionSettings()).Clone();
+        copy.SecurityRetention = (SecurityRetention ?? new LogRetentionSettings()).Clone();
+        return copy;
+    }
 }
 
 /// <summary>
@@ -116,14 +154,30 @@ public sealed class ObservabilitySettings
         LocalLogs.Directory = string.IsNullOrWhiteSpace(LocalLogs.Directory) ? null : LocalLogs.Directory.Trim();
         if (LocalLogs.Directory is { } directory && (directory.Length > 400 || directory.IndexOfAny(Path.GetInvalidPathChars()) >= 0 || !Path.IsPathFullyQualified(directory)))
             errors["LocalLogs.Directory"] = "The log folder must be an absolute path (local folder, mapped drive or UNC share).";
-        if (LocalLogs.MaxTotalSizeMb is < LocalLogSettings.MinTotalSizeMb or > LocalLogSettings.MaxTotalSizeLimitMb)
-            errors["LocalLogs.MaxTotalSizeMb"] = $"The total size must be between {LocalLogSettings.MinTotalSizeMb} MB and 1 TB.";
-        if (LocalLogs.RetentionDays is < 1 or > 3650) errors["LocalLogs.RetentionDays"] = "The retention must be between 1 and 3650 days.";
-        if (LocalLogs.MaxFileSizeMb is < 1 or > 1024 || LocalLogs.MaxFileSizeMb > LocalLogs.MaxTotalSizeMb)
-            errors["LocalLogs.MaxFileSizeMb"] = "The file size must be between 1 MB and 1024 MB and not above the total size.";
+        if (LocalLogs.MaxFileSizeMb is < 1 or > 1024) errors["LocalLogs.MaxFileSizeMb"] = "The file size must be between 1 MB and 1024 MB.";
+        if (LocalLogs.DiskFreeWarningMb is < 0 or > 10_485_760) errors["LocalLogs.DiskFreeWarningMb"] = "The free space warning must be between 0 (off) and 10 TB.";
         if (!ObservabilityLogLevels.IsValid(LocalLogs.MinimumLevel)) errors["LocalLogs.MinimumLevel"] = "Unknown log level.";
+        LocalLogs.Retention ??= new LogRetentionSettings();
+        LocalLogs.SecurityRetention ??= new LogRetentionSettings();
+        ValidateRetention(LocalLogs.Retention, "LocalLogs.Retention", LocalLogs.MaxFileSizeMb, errors);
+        ValidateRetention(LocalLogs.SecurityRetention, "LocalLogs.SecurityRetention", LocalLogs.MaxFileSizeMb, errors);
         return errors;
     }
+
+    private static void ValidateRetention(LogRetentionSettings retention, string prefix, int fileSizeMb, Dictionary<string, string> errors)
+    {
+        if (retention.RetentionDays is < 0 or > 36_500) errors[prefix + ".RetentionDays"] = "The retention must be between 0 (keep forever) and 36500 days.";
+        if (retention.MaxTotalSizeMb != 0 && (retention.MaxTotalSizeMb < LocalLogSettings.MinTotalSizeMb || retention.MaxTotalSizeMb > LocalLogSettings.MaxTotalSizeLimitMb))
+            errors[prefix + ".MaxTotalSizeMb"] = $"The size cap must be 0 (none) or between {LocalLogSettings.MinTotalSizeMb} MB and 1 TB.";
+        else if (retention.MaxTotalSizeMb != 0 && retention.MaxTotalSizeMb < fileSizeMb)
+            errors[prefix + ".MaxTotalSizeMb"] = "The size cap must not be smaller than one file.";
+        if (!LogSizeCapActions.IsValid(retention.SizeCapAction)) errors[prefix + ".SizeCapAction"] = "Unknown size cap action.";
+    }
+
+    /// <summary>True when <paramref name="after"/> lets the log store delete files automatically where <paramref name="before"/> did not.</summary>
+    public static bool EnablesAutoDelete(ObservabilitySettings before, ObservabilitySettings after) =>
+        (!before.LocalLogs.Retention.AutoDeletes && after.LocalLogs.Retention.AutoDeletes)
+        || (!before.LocalLogs.SecurityRetention.AutoDeletes && after.LocalLogs.SecurityRetention.AutoDeletes);
 
     /// <summary>Null when <paramref name="endpoint"/> is a usable OTLP endpoint.</summary>
     public static string? EndpointError(string endpoint)
@@ -140,6 +194,7 @@ public sealed class ObservabilitySettings
     {
         var left = Flatten(JsonSerializer.SerializeToNode(before, ObservabilityJson.Options));
         var right = Flatten(JsonSerializer.SerializeToNode(after, ObservabilityJson.Options));
+        // Header values are never part of the settings; their names are not secret.
         var changes = right.Keys.Union(left.Keys).Where(k => !Equals(left.GetValueOrDefault(k), right.GetValueOrDefault(k))).Order(StringComparer.Ordinal)
             .Select(k => $"{k}: {left.GetValueOrDefault(k) ?? "null"} → {right.GetValueOrDefault(k) ?? "null"}").ToList();
         return changes.Count == 0 ? null : string.Join("; ", changes);

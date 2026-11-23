@@ -1,0 +1,118 @@
+using System.IO.Compression;
+using System.Text;
+using ContextIndex.Core.Auditing;
+using ContextIndex.Infrastructure.Logging;
+using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.IntegrationTests.Notifications;
+using ContextIndex.Modules.Notifications;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace ContextIndex.IntegrationTests.Observability;
+
+/// <summary>The log store in the web host: security stream from audit events, exports, e-mail and deletion, all audited.</summary>
+public sealed class LogStoreAdminTests(TelemetryExportFactory factory) : IClassFixture<TelemetryExportFactory>
+{
+    private async Task<(LogStoreService Service, IServiceScope Scope)> ServiceAsync()
+    {
+        await factory.EnsureAdminAsync();
+        var scope = factory.Services.CreateScope();
+        return (scope.ServiceProvider.GetRequiredService<LogStoreService>(), scope);
+    }
+
+    private async Task<List<AuditEvent>> AuditAsync(string action)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        return await db.AuditEvents.AsNoTracking().Where(a => a.Action == action).ToListAsync();
+    }
+
+    [Fact]
+    public async Task Audit_events_reach_the_security_log_and_its_deletion_is_confirmed_and_recorded()
+    {
+        var (service, scope) = await ServiceAsync();
+        using var _ = scope;
+        var audit = scope.ServiceProvider.GetRequiredService<IAuditLog>();
+        await audit.WriteAsync(new AuditEvent { Actor = "mallory", Action = "login.failed", Target = "mallory", Success = false, IpAddress = "10.1.2.3" });
+        await service.Store.FlushAsync();
+        var security = service.Query(WebTestFactory.Admin, new LogQuery { Stream = LogStreams.Security, Text = "login.failed" }, null, 50);
+        var entry = Assert.Single(security.Entries, e => e.Actor == "mallory");
+        Assert.Equal(("login.failed", false, "10.1.2.3"), (entry.Action, entry.Success, entry.IpAddress));
+        Assert.NotNull(entry.Hash);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => service.DeleteAsync(WebTestFactory.Admin, LogStreams.Security, null, "delete", CancellationToken.None));
+        await Assert.ThrowsAsync<ContextIndex.Core.Security.AccessDeniedException>(() =>
+            service.DeleteAsync(ContextIndex.Core.Security.AccessScope.Anonymous, LogStreams.Security, null, "DELETE", CancellationToken.None));
+        var result = await service.DeleteAsync(WebTestFactory.Admin, LogStreams.Security, null, "DELETE", CancellationToken.None);
+        Assert.True(result.Entries >= 1);
+        Assert.NotNull(result.LastDeletedHash);
+        var recorded = Assert.Single(await AuditAsync("logs.security-deleted"));
+        Assert.Contains("last-hash=" + result.LastDeletedHash, recorded.Details);
+        Assert.Contains("entries=" + result.Entries, recorded.Details);
+        Assert.Equal("local-admin", recorded.Actor);
+        // The audit log itself is untouched by the deletion.
+        Assert.NotEmpty(await AuditAsync("login.failed"));
+        // The deletion is the first entry of the new security log.
+        await service.Store.FlushAsync();
+        Assert.Contains(service.Query(WebTestFactory.Admin, new LogQuery { Stream = LogStreams.Security }, null, 50).Entries, e => e.Action == "logs.security-deleted");
+    }
+
+    [Fact]
+    public async Task Exports_and_downloads_are_written_and_audited()
+    {
+        var (service, scope) = await ServiceAsync();
+        using var _ = scope;
+        factory.Services.GetRequiredService<ILoggerFactory>().CreateLogger("ContextIndex.Tests.Export").LogWarning("Export me, =cmd|' /C calc'!A0, with \"quotes\"");
+        await service.Store.FlushAsync();
+
+        using var csv = new MemoryStream();
+        var count = await service.ExportAsync(WebTestFactory.Admin, new LogQuery { Text = "Export me" }, LogExportFormats.Csv, csv, CancellationToken.None);
+        Assert.Equal(1, count);
+        var text = Encoding.UTF8.GetString(csv.ToArray()).TrimStart('﻿');
+        Assert.StartsWith(LogStoreService.CsvHeader, text);
+        Assert.Contains("\"Export me, =cmd|' /C calc'!A0, with \"\"quotes\"\"\"", text);
+
+        using var jsonl = new MemoryStream();
+        await service.ExportAsync(WebTestFactory.Admin, new LogQuery { Text = "Export me" }, LogExportFormats.JsonLines, jsonl, CancellationToken.None);
+        Assert.Contains("\"category\":\"ContextIndex.Tests.Export\"", Encoding.UTF8.GetString(jsonl.ToArray()));
+
+        using var zip = new MemoryStream();
+        var files = await service.DownloadFilesAsync(WebTestFactory.Admin, LogStreams.Application, null, null, zip, CancellationToken.None);
+        Assert.True(files >= 1);
+        zip.Position = 0;
+        using (var archive = new ZipArchive(zip)) Assert.Contains(archive.Entries, e => e.Name.StartsWith("contextindex-", StringComparison.Ordinal));
+
+        var exported = await AuditAsync("logs.exported");
+        Assert.Contains(exported, a => a.Details!.Contains("format=csv", StringComparison.Ordinal) && a.Details.Contains("text-filter", StringComparison.Ordinal));
+        Assert.DoesNotContain(exported, a => a.Details!.Contains("Export me", StringComparison.Ordinal));
+        Assert.NotEmpty(await AuditAsync("logs.downloaded"));
+    }
+
+    [Fact]
+    public async Task Logs_are_sent_by_email_through_the_configured_smtp_server()
+    {
+        var (service, scope) = await ServiceAsync();
+        using var _ = scope;
+        await using var smtp = new FakeSmtpServer();
+        var notifications = scope.ServiceProvider.GetRequiredService<NotificationSettingsStore>();
+        var settings = (await notifications.GetAsync()).Clone();
+        if (string.IsNullOrEmpty(settings.Email.Host))
+            Assert.False((await service.EmailAsync(WebTestFactory.Admin, new LogMailRequest { To = "ops@example.org", Query = new LogQuery() }, CancellationToken.None)).Sent);
+        settings.Email = new EmailChannelSettings
+        {
+            Enabled = true, Host = "127.0.0.1", Port = smtp.Port, Security = SmtpSecurityModes.None, FromAddress = "contextindex@example.org",
+        };
+        await notifications.SaveAsync(settings, "test", null);
+        factory.Services.GetRequiredService<ILoggerFactory>().CreateLogger("ContextIndex.Tests.Mail").LogWarning("Mail me");
+
+        Assert.False((await service.EmailAsync(WebTestFactory.Admin, new LogMailRequest { To = "not an address", Query = new LogQuery() }, CancellationToken.None)).Sent);
+        var sent = await service.EmailAsync(WebTestFactory.Admin, new LogMailRequest { To = "ops@example.org", Query = new LogQuery { Text = "Mail me" } }, CancellationToken.None);
+        Assert.True(sent.Sent, sent.Error);
+        var message = Assert.Single(smtp.Messages);
+        Assert.Contains(message.To, t => t.Contains("ops@example.org", StringComparison.Ordinal));
+        Assert.Contains("application/zip", message.Data);
+        var emailed = Assert.Single(await AuditAsync("logs.emailed"), a => a.Success);
+        Assert.Equal("ops@example.org", emailed.Target);
+    }
+}

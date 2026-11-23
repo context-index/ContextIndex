@@ -255,6 +255,12 @@ public static class ContextIndexWebHost
         builder.Services.AddSingleton<ILoggerProvider>(sp => sp.GetRequiredService<ContextIndex.Web.Observability.OtlpLogForwarder>());
         builder.Services.AddSingleton<ContextIndex.Web.Observability.TelemetryExportManager>();
         builder.Services.AddHostedService(sp => sp.GetRequiredService<ContextIndex.Web.Observability.TelemetryExportManager>());
+        // The persistent log store (JSON Lines under <data>/logs, Administration → Logs); the console and service logs stay as they are.
+        builder.Services.AddSingleton<ContextIndex.Infrastructure.Logging.LogStore>();
+        builder.Services.AddSingleton<ILoggerProvider>(sp => sp.GetRequiredService<ContextIndex.Infrastructure.Logging.LogStore>());
+        builder.Services.AddSingleton<ContextIndex.Infrastructure.Logging.LogStoreReader>();
+        builder.Services.AddScoped<ContextIndex.Infrastructure.Logging.LogStoreService>();
+        builder.Services.AddHostedService<ContextIndex.Web.Observability.LogStoreSettingsBinder>();
         if (options.DeploymentMode == DeploymentMode.Central)
         {
             builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -422,6 +428,8 @@ public static class ContextIndexWebHost
         // invalid token/authorization requests during authentication; guessing codes or refresh tokens must be limited too).
         app.UseWhen(RateLimiting.IsAnonymousPolicyEndpoint, limited => limited.UseRateLimiter());
         app.UseAuthentication();
+        // User, channel and project of the request on every log entry of the log store.
+        app.UseMiddleware<ContextIndex.Web.Observability.RequestLogScopeMiddleware>();
         // After authentication so API/MCP limits are partitioned per API key / user (client address for anonymous requests).
         app.UseWhen(context => !RateLimiting.IsAnonymousPolicyEndpoint(context), limited => limited.UseRateLimiter());
         app.UseAuthorization();
