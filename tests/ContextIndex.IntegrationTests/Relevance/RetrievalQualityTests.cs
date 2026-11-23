@@ -93,9 +93,10 @@ public sealed class PostgresRetrievalQualityTests
     }
 
     /// <summary>
-    /// PostgreSQL ranks keywords with IDF-weighted ts_rank (an approximation of FTS5's BM25) and searches vectors with HNSW. Measured
-    /// on this set: semantic equal to SQLite (Recall@10 91.9 %, MRR@10 0.68), hybrid Recall@10 94.6 % / MRR@10 0.63 against 95.5 % /
-    /// 0.69 on SQLite (docs/DATABASE.md). The bounds keep that gap from growing (ts_rank_cd over all terms scored hybrid far lower).
+    /// Measured with knowledge schema version 1, when PostgreSQL ranked keywords with IDF-weighted ts_rank (an approximation of FTS5's
+    /// BM25): semantic equal to SQLite (Recall@10 91.9 %, MRR@10 0.68), hybrid Recall@10 94.6 % / MRR@10 0.63 against 95.5 % / 0.69 on
+    /// SQLite (docs/DATABASE.md). Since version 2 keyword ranking equals SQLite's (KeywordSearchParityTests); HNSW vector search remains
+    /// the difference. The bounds keep the gap from growing (ts_rank_cd over all terms scored hybrid far lower).
     /// </summary>
     private const double PostgresRecallTolerance = 0.03, PostgresMrrTolerance = 0.07;
 }

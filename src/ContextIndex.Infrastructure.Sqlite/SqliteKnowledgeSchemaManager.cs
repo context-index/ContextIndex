@@ -14,7 +14,8 @@ namespace ContextIndex.Infrastructure.Sqlite;
 /// <item>partially created version-1 schema (interrupted creation): repaired with the idempotent version-1 DDL;</item>
 /// <item>newer version than this build, or invalid version metadata: refused (<see cref="KnowledgeSchemaException"/>), nothing is changed;</item>
 /// <item>older version: upgraded only when the policy allows it, under a lock file next to the database, after a verified
-/// VACUUM INTO backup (<c>&lt;directory&gt;/backups/</c>), in one transaction (an interrupted upgrade leaves the old version intact).</item>
+/// VACUUM INTO backup (<c>&lt;directory&gt;/backups/</c>; skipped when every pending step only records the version), in one transaction
+/// (an interrupted upgrade leaves the old version intact).</item>
 /// </list>
 /// </summary>
 public sealed class SqliteKnowledgeSchemaManager
@@ -80,7 +81,9 @@ public sealed class SqliteKnowledgeSchemaManager
         await upgrade.OpenAsync(cancellationToken);
         var current = await ClassifyAsync(upgrade, label, cancellationToken) ?? 1;
         if (current == CurrentVersion) return;
-        if (databaseFile is not null) await BackUpAsync(upgrade, databaseFile, current, cancellationToken);
+        // Steps that only record a new version modify nothing a backup would protect.
+        var needsBackup = Steps.Skip(current - 1).Any(s => s.RequiresBackup);
+        if (databaseFile is not null && needsBackup) await BackUpAsync(upgrade, databaseFile, current, cancellationToken);
         await ApplyStepsAsync(upgrade, current, label, cancellationToken);
     }
 
