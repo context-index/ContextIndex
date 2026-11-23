@@ -10,7 +10,7 @@ namespace ContextIndex.Analyzers.Code.TreeSitter;
 
 /// <summary>
 /// Source code analysis with Tree-sitter syntax trees for TypeScript/TSX, JavaScript, the scripts of Vue and Svelte components, Python, Java,
-/// Go, Rust, PHP, Ruby, C, C++, Scala and shell scripts (<see cref="TreeSitterLanguages"/>).
+/// Go, Rust, PHP, Ruby, C, C++, Scala, shell scripts, Haskell and Julia (<see cref="TreeSitterLanguages"/>).
 /// Same keys, sections and chunks as the structural analyzer (<see cref="GenericCodeAnalyzer"/>, whose builder it shares), but with exact
 /// declaration ranges (decorators, annotations, generics, nested types, multi-line headers), no declarations from strings, comments or
 /// local scopes, and calls between the declarations of the file (<c>calls</c>, <c>uses</c> for instantiations). Calls between files are
@@ -31,7 +31,7 @@ public sealed class TreeSitterCodeAnalyzer : IContentAnalyzer
     private readonly GenericCodeAnalyzer fallback = new();
 
     public string Id => AnalyzerId;
-    public string DisplayName => "Source code (Tree-sitter: TypeScript, JavaScript, Vue, Svelte, Python, Java, Go, Rust, PHP, Ruby, C, C++, Scala, shell)";
+    public string DisplayName => "Source code (Tree-sitter: TypeScript, JavaScript, Vue, Svelte, Python, Java, Go, Rust, PHP, Ruby, C, C++, Scala, shell, Haskell, Julia)";
     public string Version => "1.1.0";
     /// <summary>Above the structural analyzer (50), below the dedicated analyzers (100); no file is claimed by both.</summary>
     public int Priority => 60;
