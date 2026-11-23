@@ -6,8 +6,12 @@
   runs code from the pull request: triggers issue_comment/pull_request_target only, one job on ubuntu-latest with exactly one step
   (contributor-assistant/github-action pinned to a commit SHA), no actions/checkout, no run steps, no reference to the pull
   request's head, no contents write (docs/RELEASING.md, "Contributor agreement check");
-- only release.yml may hold write permissions, it is started only by tags and manual runs (never by branches or pull requests), and
-  each of its jobs with write permissions runs in a protected environment (prerelease or release), only when publishing was decided.
+- only release.yml may hold write permissions, it is started only by tags and manual runs (never by branches or pull requests), its
+  top-level permissions are read-only, and each of its jobs with write permissions runs in a protected environment (prerelease or
+  release), only when publishing was decided. One narrow exception: a job whose only write permission is id-token (the OIDC token for a
+  keyless Sigstore signature) may run in the test stage, also in a dry run, when it runs in the environment test (whose deployment rules
+  admit only main, release/* and v*), uses no stored secrets and verifies what it signs (cosign verify-blob) (docs/RELEASING.md,
+  "Security of the pipeline").
 Usage: python3 scripts/ci/check-workflows.py [.github/workflows]"""
 import pathlib
 import re
@@ -17,6 +21,8 @@ root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".github/workflows")
 errors = []
 uses = re.compile(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)\s*(#.*)?$")
 write = re.compile(r"(packages|attestations|id-token|contents):\s*write")
+# Every permission scope GitHub knows; any of them set to write counts (the four above are the ones the pipeline uses).
+any_write = re.compile(r"^\s*([a-z-]+):\s*write\b", re.MULTILINE)
 
 
 def jobs_of(text):
@@ -91,11 +97,23 @@ for workflow in sorted(root.glob("*.y*ml")):
             errors.append("release.yml: must only run for tags and manual dispatch")
         if "vars.RELEASE_PUBLISHING_ENABLED" not in code:
             errors.append("release.yml: publishing must require the repository variable RELEASE_PUBLISHING_ENABLED")
+        if any_write.search(code.split("\njobs:\n", 1)[0]):
+            errors.append("release.yml: top-level permissions must be read-only (each job requests what it needs)")
         jobs = jobs_of(code)
         if not jobs:
             errors.append("release.yml: no jobs found")
         for job, body in jobs.items():
-            if not write.search(body):
+            scopes = set(any_write.findall(body))
+            if not scopes:
+                continue
+            if scopes == {"id-token"} and re.search(r"environment:\s*\n\s+name:\s*test\s*$|environment:\s*test\s*$", body, re.MULTILINE):
+                # The test-stage signing job: keyless signature of the checksum file, also in dry runs; it publishes nothing.
+                if "secrets." in body:
+                    errors.append(f"release.yml: job '{job}' signs in the test stage and must not use stored secrets")
+                if not re.search(r"cosign sign-blob", body):
+                    errors.append(f"release.yml: job '{job}' holds id-token: write in the test stage but signs nothing (cosign sign-blob)")
+                if not re.search(r"cosign verify-blob|scripts/release/sigstore\.sh verify-blob", body):
+                    errors.append(f"release.yml: job '{job}' signs in the test stage but does not verify the signature (cosign verify-blob)")
                 continue
             if not re.search(r"environment:\s*\n\s+name:\s*(prerelease|release)\s*$|environment:\s*(prerelease|release)\s*$", body, re.MULTILINE):
                 errors.append(f"release.yml: job '{job}' has write permissions outside the protected environments prerelease/release")
