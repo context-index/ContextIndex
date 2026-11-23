@@ -524,7 +524,7 @@ public sealed partial class DocsPartC
             ["ContextIndex:AllowInsecureHttp"] = "true",
             ["ContextIndex:Database:Provider"] = "Sqlite",
             ["ContextIndex:PublicBaseUrl"] = "https://contextindex.example.org",
-            ["ContextIndex:AllowedSourceRoots:0"] = ShownSourcesRoot,
+            ["ContextIndex:AllowedSourceRoots:0"] = ShownPaths.SourcesRoot,
             ["ContextIndex:Monitoring:InstanceName"] = InstanceName,
             ["ContextIndex:RateLimiting:AuthPermitLimit"] = "1000",
             ["ContextIndex:Oidc:Enabled"] = "true",
@@ -555,7 +555,6 @@ public sealed partial class DocsPartC
             await page.Locator("[data-testid=source-policy]").WaitForAsync();
             await SettleAsync(page);
             await AdminHideMachineNameAsync(page);
-            await AdminSwapTextAsync(page, data, ShownDataDirectory);
             await shots.DetailAsync(page, variant, "deployment/central-brand", ".ci-sidenav-brand", pad: PanelPad);
             await shots.DetailAsync(page, variant, "deployment/central-system", ".ci-grid-2 > section:nth-child(1)", new Regions
             {
@@ -573,19 +572,6 @@ public sealed partial class DocsPartC
             });
         }
     }
-
-    /// <summary>Replaces a local path (both slash forms) in the page's text before a capture.</summary>
-    private static Task AdminSwapTextAsync(IPage page, string from, string to) => page.EvaluateAsync("""
-        ([from, to]) => {
-            const alt = from.split('\\').join('/');
-            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-            while (walker.nextNode()) {
-                const n = walker.currentNode;
-                const s = n.textContent.split(from).join(to).split(alt).join(to);
-                if (s !== n.textContent) n.textContent = s;
-            }
-        }
-        """, new[] { from, to });
 
     private static async Task<string> AdminCentralSignInAsync(IBrowser browser, DemoHost target)
     {

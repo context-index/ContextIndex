@@ -51,7 +51,8 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             await new DocsComposer(options, captures, log).RunAsync();
             return;
         }
-        shots = new DocsShots(captures, log, forbidden);
+        // Every step's captures show the data directories and the clones as ShownPaths' neutral paths; the forbidden texts catch the rest.
+        shots = new DocsShots(captures, log, new ShownPaths(options.WorkDirectory), forbidden);
 
         log("Installing Chromium for Playwright (no-op when present)");
         if (Microsoft.Playwright.Program.Main(["install", "chromium"]) != 0) throw new InvalidOperationException("playwright install chromium failed");

@@ -94,8 +94,7 @@ What it does, in isolated hosts with their own SQLite data directories (`Docs/Do
    with role-like names and project grants, notification channels pointing at `example.org` hosts that do not resolve (nothing is
    sent), OAuth clients, a publisher key, audit entries from real sign-ins. Then every page of indexing, monitoring, reports, the account
    pages, models and embeddings, the developer pages and the administration, and a short-lived Central-mode host with single sign-on
-   configured for the login page. The data directory and the clones lie in the work folder: every capture of this step shows them as
-   `D:\ContextIndex\data` and `D:\src`, the instance name is `contextindex-docs` and the machine name is refused like the user name.
+   configured for the login page. The instance name is `contextindex-docs` and the machine name is refused like the user name.
 5. **The user guide's Workspace part** (`--docs-steps workspace`, `Docs/DocsWorkspace.cs`), on the working installation of
    step 3: the interface (sidebar, top bar, global search, menus, collapsed sidebar, phone), Overview, Projects (list, the wizard step by
    step, the project page, Change database, statistics, usage), Search, Knowledge Explorer, Impact Analysis, the graph explorer, the AI
@@ -117,10 +116,16 @@ difference). The backdrop is the theme's flat page colour with a faint regular g
 | Annotated | `Regions` and the numbered `marks` | Up to five marks: a ring 10 px off the region's text and controls (less only where a neighbour is closer) and a light veil over the rest. Six and more: badges only. Badges sit in the start margin (right in Arabic), vertically centred on the first line or control of their region; regions starting in the same column share one badge column, a region further in (a second button in a row) gets its badge right before it, or right after it when there is no room before. Badges never cover text, controls, rings or other badges. |
 
 The numbered marks are also written to `src/data/screenshots.json`; the site's `<Screenshot>` component fails the build when a page
-declares other numbers. A screenshot
-that would show the Windows user name, the user profile path or the work folder is refused. The administrator is `admin` /
-*Administrator*, as the setup suggests; no invented people or projects appear. A run takes about 15 to 20 minutes (most of it
-indexing).
+declares other numbers.
+
+Local paths: the data directories of the hosts and the clones of the example projects lie in the work folder, usually under the user
+profile. Every capture, in every step, first replaces them in the page's text, field values and tooltips (both slash forms) with
+`D:\ContextIndex\data` and `D:\src` (`Docs/ShownPaths.cs`), so the screenshots show the same neutral paths whatever machine and work
+folder generated them; no drive mapping or special work folder is needed. A screenshot that would still show the user name, the user
+profile path or the work folder is refused.
+
+The administrator is `admin` / *Administrator*, as the setup suggests; no invented people or projects appear. A run takes about 15 to
+20 minutes (most of it indexing).
 
 ## What is real and what is staged
 
