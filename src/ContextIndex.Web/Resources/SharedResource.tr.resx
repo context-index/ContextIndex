@@ -528,7 +528,7 @@
   <data name="CertaintyVerifiedHint" xml:space="preserve"><value>Bir kaynak yapıttan ayrıştırıcı veya derleyici tarafından kanıtlanmış.</value></data>
   <data name="ChangeDatabase" xml:space="preserve"><value>Veritabanını değiştir</value></data>
   <data name="ChangePassword" xml:space="preserve"><value>Parolayı değiştir</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>En az 12 karakter kullanın. Diğer oturumlar, çerezlerinin süresi dolana kadar açık kalır.</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>En az 12 karakter kullanın. Parolayı değiştirmek, bu oturum dahil hesabınızın tüm oturumlarını bir dakika içinde kapatır: ardından yeni parolayla yeniden oturum açın. Bağlı MCP istemcileri (OAuth) da yeniden oturum açmalıdır; API anahtarları çalışmaya devam eder.</value></data>
   <data name="Children" xml:space="preserve"><value>Üyeler</value></data>
   <data name="ChunkMaxCharacters" xml:space="preserve"><value>Maksimum parça boyutu (karakter)</value></data>
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>Hedef parça boyutu (karakter)</value></data>
@@ -896,7 +896,7 @@
   <data name="PageSize" xml:space="preserve"><value>Sayfa başına</value></data>
   <data name="ParentResolvedAcrossDocuments" xml:space="preserve"><value>Üst bölüm başka bir belgede bulundu.</value></data>
   <data name="PassagePrefix" xml:space="preserve"><value>Pasaj öneki</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>Parolanız değiştirildi.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Parolanız değiştirildi. Bu oturum dahil oturumlarınız bir dakika içinde sona erer: yeni parolayla yeniden oturum açın.</value></data>
   <data name="PasswordResetDone" xml:space="preserve"><value>Parola sıfırlandı: {0}.</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>En az 4 farklı karakter içeren en az 12 karakter.</value></data>
   <data name="PathCertainty" xml:space="preserve"><value>Yol kesinliği</value></data>

@@ -528,7 +528,7 @@
   <data name="CertaintyVerifiedHint" xml:space="preserve"><value>Comprovada por um parser ou compilador a partir de um artefacto de origem.</value></data>
   <data name="ChangeDatabase" xml:space="preserve"><value>Mudar base de dados</value></data>
   <data name="ChangePassword" xml:space="preserve"><value>Alterar palavra-passe</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>Utilize, pelo menos, 12 caracteres. As outras sessões permanecem iniciadas até o respetivo cookie expirar.</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>Utilize, pelo menos, 12 caracteres. Alterar a palavra-passe termina, no prazo de um minuto, todas as sessões da sua conta, incluindo esta: inicie sessão novamente com a nova palavra-passe. Os clientes MCP ligados (OAuth) também têm de iniciar sessão novamente; as chaves de API continuam a funcionar.</value></data>
   <data name="Children" xml:space="preserve"><value>Membros</value></data>
   <data name="ChunkMaxCharacters" xml:space="preserve"><value>Tamanho máximo do fragmento (caracteres)</value></data>
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>Tamanho-alvo do fragmento (caracteres)</value></data>
@@ -896,7 +896,7 @@
   <data name="PageSize" xml:space="preserve"><value>Por página</value></data>
   <data name="ParentResolvedAcrossDocuments" xml:space="preserve"><value>O capítulo superior foi encontrado noutro documento.</value></data>
   <data name="PassagePrefix" xml:space="preserve"><value>Prefixo de passagem</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>A sua palavra-passe foi alterada.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>A sua palavra-passe foi alterada. As suas sessões terminam no prazo de um minuto, incluindo esta: inicie sessão novamente com a nova palavra-passe.</value></data>
   <data name="PasswordResetDone" xml:space="preserve"><value>A palavra-passe de {0} foi reposta.</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>Pelo menos 12 caracteres, com pelo menos 4 caracteres diferentes.</value></data>
   <data name="PathCertainty" xml:space="preserve"><value>Certeza do caminho</value></data>

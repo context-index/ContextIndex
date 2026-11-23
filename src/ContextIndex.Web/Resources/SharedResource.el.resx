@@ -528,7 +528,7 @@
   <data name="CertaintyVerifiedHint" xml:space="preserve"><value>Αποδεικνύεται από parser ή μεταγλωττιστή από ένα αρχείο πηγής.</value></data>
   <data name="ChangeDatabase" xml:space="preserve"><value>Αλλαγή βάσης δεδομένων</value></data>
   <data name="ChangePassword" xml:space="preserve"><value>Αλλαγή κωδικού πρόσβασης</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>Χρησιμοποιήστε τουλάχιστον 12 χαρακτήρες. Οι άλλες συνεδρίες παραμένουν συνδεδεμένες μέχρι να λήξει το cookie τους.</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>Χρησιμοποιήστε τουλάχιστον 12 χαρακτήρες. Η αλλαγή του κωδικού αποσυνδέει μέσα σε ένα λεπτό όλες τις συνεδρίες του λογαριασμού σας, και αυτήν: συνδεθείτε ξανά με τον νέο κωδικό. Οι συνδεδεμένοι πελάτες MCP (OAuth) πρέπει επίσης να συνδεθούν ξανά· τα κλειδιά API συνεχίζουν να λειτουργούν.</value></data>
   <data name="Children" xml:space="preserve"><value>Μέλη</value></data>
   <data name="ChunkMaxCharacters" xml:space="preserve"><value>Μέγιστο μέγεθος τμήματος (χαρακτήρες)</value></data>
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>Μέγεθος-στόχος τμήματος (χαρακτήρες)</value></data>
@@ -896,7 +896,7 @@
   <data name="PageSize" xml:space="preserve"><value>Ανά σελίδα</value></data>
   <data name="ParentResolvedAcrossDocuments" xml:space="preserve"><value>Το γονικό κεφάλαιο βρέθηκε σε άλλο έγγραφο.</value></data>
   <data name="PassagePrefix" xml:space="preserve"><value>Πρόθεμα αποσπάσματος</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>Ο κωδικός πρόσβασής σας άλλαξε.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Ο κωδικός πρόσβασής σας άλλαξε. Οι συνεδρίες σας λήγουν μέσα σε ένα λεπτό, και αυτή: συνδεθείτε ξανά με τον νέο κωδικό.</value></data>
   <data name="PasswordResetDone" xml:space="preserve"><value>Ο κωδικός πρόσβασης του {0} επαναφέρθηκε.</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>Τουλάχιστον 12 χαρακτήρες, με τουλάχιστον 4 διαφορετικούς χαρακτήρες.</value></data>
   <data name="PathCertainty" xml:space="preserve"><value>Βεβαιότητα διαδρομής</value></data>

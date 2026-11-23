@@ -528,7 +528,7 @@
   <data name="CertaintyVerifiedHint" xml:space="preserve"><value>Dimostrato da un parser o da un compilatore a partire da un artefatto sorgente.</value></data>
   <data name="ChangeDatabase" xml:space="preserve"><value>Cambia database</value></data>
   <data name="ChangePassword" xml:space="preserve"><value>Cambia password</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>Usare almeno 12 caratteri. Le altre sessioni restano connesse fino alla scadenza del relativo cookie.</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>Usare almeno 12 caratteri. La modifica della password disconnette entro un minuto tutte le sessioni dell'account, compresa questa: accedere di nuovo con la nuova password. Anche i client MCP collegati (OAuth) devono accedere di nuovo; le chiavi API continuano a funzionare.</value></data>
   <data name="Children" xml:space="preserve"><value>Membri</value></data>
   <data name="ChunkMaxCharacters" xml:space="preserve"><value>Dimensione massima del chunk (caratteri)</value></data>
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>Dimensione obiettivo del chunk (caratteri)</value></data>
@@ -896,7 +896,7 @@
   <data name="PageSize" xml:space="preserve"><value>Per pagina</value></data>
   <data name="ParentResolvedAcrossDocuments" xml:space="preserve"><value>Il capitolo padre è stato trovato in un altro documento.</value></data>
   <data name="PassagePrefix" xml:space="preserve"><value>Prefisso dei passaggi</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>La password è stata modificata.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>La password è stata modificata. Le sessioni terminano entro un minuto, compresa questa: accedere di nuovo con la nuova password.</value></data>
   <data name="PasswordResetDone" xml:space="preserve"><value>La password di {0} è stata reimpostata.</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>Almeno 12 caratteri, di cui almeno 4 diversi.</value></data>
   <data name="PathCertainty" xml:space="preserve"><value>Certezza del percorso</value></data>

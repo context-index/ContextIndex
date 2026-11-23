@@ -528,7 +528,7 @@
   <data name="CertaintyVerifiedHint" xml:space="preserve"><value>Proven by a parser or compiler from a source artifact.</value></data>
   <data name="ChangeDatabase" xml:space="preserve"><value>Change database</value></data>
   <data name="ChangePassword" xml:space="preserve"><value>Change password</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>Use at least 12 characters. Other sessions stay signed in until their cookie expires.</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>Use at least 12 characters. Changing the password signs out every session of your account within a minute, this one included: sign in again with the new password. Connected MCP clients (OAuth) must sign in again too; API keys keep working.</value></data>
   <data name="Children" xml:space="preserve"><value>Members</value></data>
   <data name="ChunkMaxCharacters" xml:space="preserve"><value>Maximum chunk size (characters)</value></data>
   <data name="ChunkTargetCharacters" xml:space="preserve"><value>Target chunk size (characters)</value></data>
@@ -896,7 +896,7 @@
   <data name="PageSize" xml:space="preserve"><value>Per page</value></data>
   <data name="ParentResolvedAcrossDocuments" xml:space="preserve"><value>The parent chapter was found in another document.</value></data>
   <data name="PassagePrefix" xml:space="preserve"><value>Passage prefix</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>Your password was changed.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Your password was changed. Your sessions end within a minute, this one included: sign in again with the new password.</value></data>
   <data name="PasswordResetDone" xml:space="preserve"><value>The password of {0} was reset.</value></data>
   <data name="PasswordRules" xml:space="preserve"><value>At least 12 characters with at least 4 different characters.</value></data>
   <data name="PathCertainty" xml:space="preserve"><value>Path certainty</value></data>
