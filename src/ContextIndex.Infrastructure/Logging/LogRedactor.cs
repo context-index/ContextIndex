@@ -33,6 +33,7 @@ public static partial class LogRedactor
         result = Authorization().Replace(result, m => m.Groups["scheme"].Value + " " + SecretRedactor.Placeholder);
         result = UrlCredentials().Replace(result, "://" + SecretRedactor.Placeholder + "@");
         result = QueryToken().Replace(result, m => m.Groups["key"].Value + "=" + SecretRedactor.Placeholder);
+        result = NamedToken().Replace(result, m => m.Groups["key"].Value + SecretRedactor.Placeholder);
         return result;
     }
 
@@ -41,6 +42,10 @@ public static partial class LogRedactor
 
     [GeneratedRegex(@"://[^/\s:@]+:[^/\s@]+@", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex UrlCredentials();
+
+    // "one-time token: 3f9c…", "token=…", "code: …" (the first-run setup token, recovery and reset codes) with long values.
+    [GeneratedRegex(@"(?<key>\b(?:token|code|secret)\b\s*[:=]\s*)[A-Za-z0-9_\-]{16,}", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 1000)]
+    private static partial Regex NamedToken();
 
     [GeneratedRegex(@"(?<key>[?&](?:access_token|refresh_token|id_token|token|code|code_verifier|client_secret|key|api_key|apikey|password|sig|signature))=[^&\s""']+", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 1000)]
     private static partial Regex QueryToken();

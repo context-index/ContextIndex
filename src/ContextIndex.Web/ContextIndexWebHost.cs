@@ -262,6 +262,9 @@ public static class ContextIndexWebHost
         // The persistent log store (JSON Lines under <data>/logs, Administration → Logs); the console and service logs stay as they are.
         builder.Services.AddSingleton<ContextIndex.Infrastructure.Logging.LogStore>();
         builder.Services.AddSingleton<ILoggerProvider>(sp => sp.GetRequiredService<ContextIndex.Infrastructure.Logging.LogStore>());
+        // Security entries (audit events) reach the security log at Information even when the configured levels are higher.
+        foreach (var category in ContextIndex.Infrastructure.Logging.LogStore.SecurityCategories)
+            builder.Logging.AddFilter<ContextIndex.Infrastructure.Logging.LogStore>(category, LogLevel.Information);
         builder.Services.AddSingleton<ContextIndex.Infrastructure.Logging.LogStoreReader>();
         builder.Services.AddScoped<ContextIndex.Infrastructure.Logging.LogStoreService>();
         builder.Services.AddHostedService<ContextIndex.Web.Observability.LogStoreSettingsBinder>();

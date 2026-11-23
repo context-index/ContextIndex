@@ -64,6 +64,7 @@ public sealed class LogStoreTests
         using (logger.BeginScope(new List<KeyValuePair<string, object?>> { new(LogScopeKeys.UserId, "user-42"), new(LogScopeKeys.Channel, "api"), new(LogScopeKeys.ProjectId, "shop"), new("Custom", "value") }))
         {
             logger.LogWarning(new EventId(7, "Seven"), "Calling with key {Key} and Bearer abcdefghijklmnop1234 password=hunter2hunter2", "cix_abcdefghijklmnopqrstuvwx");
+            logger.LogWarning("Setup from a non-local address requires this one-time token: b5822244bbba851064d70610c45dd039");
             logger.LogError(new InvalidOperationException("token sk-proj-abcdefghijklmnopqrstuvwxyz in exception"), "Failed");
         }
         h.Factory.CreateLogger("System.Net.Http.HttpClient.Default.LogicalHandler").LogWarning("GET https://example.org/?key=secret");
@@ -75,15 +76,15 @@ public sealed class LogStoreTests
         Assert.DoesNotContain("cix_abcdefghijklmnopqrstuvwx", text);
         Assert.DoesNotContain("abcdefghijklmnop1234", text);
         Assert.DoesNotContain("hunter2hunter2", text);
+        Assert.DoesNotContain("b5822244bbba851064d70610c45dd039", text);
         Assert.DoesNotContain("sk-proj-abcdefghijklmnopqrstuvwxyz", text);
         Assert.DoesNotContain("example.org", text);
         Assert.DoesNotContain("below the minimum", text);
-        var page = h.Reader.Query(new LogQuery(), null, 10);
-        Assert.Equal(2, page.Entries.Count);
-        var error = page.Entries[0];
+        Assert.Contains("one-time token: [REDACTED]", Assert.Single(h.Reader.Query(new LogQuery { Text = "token:" }, null, 10).Entries).Message);
+        var error = Assert.Single(h.Reader.Query(new LogQuery { MinLevel = "Error" }, null, 10).Entries);
         Assert.Equal("Error", error.Level);
         Assert.Contains("InvalidOperationException", error.Exception);
-        var warning = page.Entries[1];
+        var warning = Assert.Single(h.Reader.Query(new LogQuery { Text = "Calling with key" }, null, 10).Entries);
         Assert.Equal(("user-42", "api", "shop", 7, "Seven"), (warning.UserId, warning.Channel, warning.ProjectId, warning.EventId, warning.EventName));
         Assert.Equal("value", warning.Scope["Custom"]);
         Assert.Contains("[REDACTED]", warning.Message);
