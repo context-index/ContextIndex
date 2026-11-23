@@ -32,6 +32,8 @@
     <PackageVersion Include="Scalar.AspNetCore" Version="3.1.1" />
     <PackageVersion Include="ModelContextProtocol" Version="2.4.0" />
     <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
+    <!-- QR codes of the support page, encoded on the server and drawn as inline SVG (Apache-2.0, no dependencies); tests decode them. -->
+    <PackageVersion Include="ZXing.Net" Version="0.16.11" />
     <!-- Analysis -->
     <PackageVersion Include="Markdig" Version="1.6.0" />
     <PackageVersion Include="YamlDotNet" Version="18.1.0" />

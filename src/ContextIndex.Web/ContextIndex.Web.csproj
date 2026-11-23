@@ -18,6 +18,8 @@
     <!-- Release notes of the update check (rendered without HTML: Components/Shared/SafeMarkdown.cs). -->
     <PackageReference Include="Markdig" />
     <PackageReference Include="Scalar.AspNetCore" />
+    <!-- QR codes of the donation links (Components/UI/QrCodes.cs): encoded locally, nothing is fetched. -->
+    <PackageReference Include="ZXing.Net" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
     <PackageReference Include="OpenIddict.AspNetCore" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
