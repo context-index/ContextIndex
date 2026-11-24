@@ -46,6 +46,7 @@ public sealed partial class DocsPartC
         var clock = new ShiftedTime();
         await using var target = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, services =>
         {
+            DocsResourceProbe.Register(services);
             services.RemoveAll<ReauthenticationTokens>();
             services.AddSingleton(new ReauthenticationTokens(clock));
         }, new Dictionary<string, string>

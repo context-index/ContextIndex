@@ -64,7 +64,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             return;
         }
         // Every step's captures show the data directories and the clones as ShownPaths' neutral paths; the forbidden texts catch the rest.
-        shots = new DocsShots(captures, log, new ShownPaths(options.WorkDirectory), forbidden);
+        shots = new DocsShots(captures, log, new ShownPaths(options.WorkDirectory, options.RepositoryRoot), forbidden);
 
         log("Installing Chromium for Playwright (no-op when present)");
         if (Microsoft.Playwright.Program.Main(["install", "chromium"]) != 0) throw new InvalidOperationException("playwright install chromium failed");
@@ -131,11 +131,15 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 { "confirm", ".ci-field:has(#confirmPassword)" },
                 { "create", "button[type=submit]" },
             }, pad: CardPad);
-            // The lower part of the same form: the token field, the anonymous usage statistics with the preview link, the button.
+            // The lower part of the same form, in two pictures (the explanation of the usage statistics lies between them): the token
+            // field and the two choices of the usage statistics; then the preview link and the button.
             await shots.DetailAsync(page, variant, "setup/administrator-token", "section[aria-labelledby=setup-admin-title]", new Regions
             {
                 { "token", ".ci-field:has(#setupToken)" },
                 { "usage", "union:[data-testid=setup-usage-statistics] label.ci-check" },
+            }, pad: CardPad, focus: true);
+            await shots.DetailAsync(page, variant, "setup/administrator-create", "section[aria-labelledby=setup-admin-title]", new Regions
+            {
                 { "preview", "[data-testid=setup-usage-preview-link]" },
                 { "create", "button[type=submit]" },
             }, pad: CardPad, focus: true);
@@ -660,6 +664,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         var all = new Dictionary<string, string>(settings ?? new Dictionary<string, string>()) { ["ContextIndex:RateLimiting:AuthPermitLimit"] = "1000" };
         var host = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, services =>
         {
+            DocsResourceProbe.Register(services);
             if (options.HashEmbeddings) services.AddSingleton<ContextIndex.Core.Plugins.IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
         }, all);
         log($"  app running at {host.BaseUrl} (data: {dataName})");

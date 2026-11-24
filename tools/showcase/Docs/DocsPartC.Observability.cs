@@ -47,34 +47,16 @@ public sealed partial class DocsPartC
     private const string OtlpExampleHeaders = "Authorization=Bearer example-otlp-token";
 
     /// <summary>The message of the example error entry (it says what it is).</summary>
-    private const string ExampleErrorMessage = "Example error for the documentation: the connection to 127.0.0.1:4999 was refused";
 
     private LocalOtlpReceiver? otlpReceiver;
 
     private async Task SeedObservabilityAsync()
     {
-        log("  observability: local OTLP receiver, an example error entry, usage statistics with feature usage");
+        log("  observability: local OTLP receiver, usage statistics with feature usage");
         otlpReceiver = await LocalOtlpReceiver.StartAsync(OtlpPort, log);
 
-        // An error with a real exception and a trace id, with two information entries of the same trace ("Show related entries").
-        var loggers = host.Services.GetRequiredService<ILoggerFactory>();
-        var logger = loggers.CreateLogger("ContextIndex.Docs.Example");
-        using (var activity = new Activity("docs-example").SetIdFormat(ActivityIdFormat.W3C).Start())
-        {
-            logger.LogInformation("Example for the documentation: sending a test message to 127.0.0.1:{Port}", UnreachableOtlpPort);
-            try
-            {
-                using var client = new TcpClient();
-                await client.ConnectAsync(IPAddress.Loopback, UnreachableOtlpPort);
-            }
-            catch (SocketException ex)
-            {
-                // The refusal itself, without the stack of this generator (its frames would name the generator and the local path of
-                // the checkout).
-                logger.LogError(new SocketException(ex.ErrorCode), ExampleErrorMessage);
-            }
-            logger.LogInformation("Example for the documentation: the test message was not sent");
-        }
+        // The logs need no staged entry: the usage seeding's MCP calls leave a real error with its exception and trace id (get_document
+        // of a document that is not in the index), and the seeded sign-ins real warnings.
         await host.Services.GetRequiredService<LogStore>().FlushAsync();
 
         // Both switches of Usage statistics on (they are on by default; a development build has no receiver, nothing is sent).
@@ -168,9 +150,7 @@ public sealed partial class DocsPartC
             { "export-status", exportCard },
             { "log-status", "[data-testid=obs-status] > section:nth-child(2)" },
             { "export", "section:has(#obs-export-enabled)" },
-            { "metrics", "section:has(#obs-metrics-enabled)" },
-            { "log-store", "section:has(#obs-store-enabled)" },
-        }, until: "section:has(#obs-store-enabled)", below: 40);
+        }, until: "section:has(#obs-export-enabled)", below: 120, fade: true);
 
         // Test connection with the saved settings (and the saved header): every selected signal reaches the receiver.
         await page.Locator("[data-testid=obs-test]").ClickAsync();
@@ -273,11 +253,11 @@ public sealed partial class DocsPartC
             { "buttons", ".ci-cluster:has([data-testid=logs-search])" },
         });
 
-        // The example error entry in the drawer.
-        await SearchLogsAsync(page, "Error", "Example error for the documentation");
+        // A real error entry in the drawer: the MCP call of the usage seeding for a document that is not in the index.
+        await SearchLogsAsync(page, "Error", "get_document");
         if (await page.Locator("[data-testid=logs-open-entry]").CountAsync() == 0)
         {
-            Fail($"logs/entry [{variant}]", new InvalidOperationException("the example error entry is not in the log store"));
+            Fail($"logs/entry [{variant}]", new InvalidOperationException("no error entry of get_document in the log store"));
         }
         else
         {
@@ -397,7 +377,7 @@ public sealed partial class DocsPartC
         if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
         log("E-mail layout (fresh data directory data-mail, e-mail to the local mailbox)");
         await using var mailbox = new LocalMailbox();
-        await using var mailHost = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, null, new Dictionary<string, string>
+        await using var mailHost = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, DocsResourceProbe.Register, new Dictionary<string, string>
         {
             ["ContextIndex:Monitoring:InstanceName"] = InstanceName,
             ["ContextIndex:RateLimiting:AuthPermitLimit"] = "1000",

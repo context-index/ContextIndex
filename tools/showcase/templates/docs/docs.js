@@ -1,4 +1,4 @@
-import { placeMarkers, validateMarkers } from "./markers.js";
+import { leaderOf, placeMarkers, validateMarkers } from "./markers.js";
 
 // Composition of one documentation screenshot (shot.html?key=<name>.<lang>.<theme>). The capture and its description come from
 // /captures/manifest.json (Docs/DocsShots.cs): kind (page or detail), CSS size, region boxes, numbered marks and the boxes of every
@@ -285,7 +285,7 @@ function annotate() {
     const placement = placeMarkers({
         image: key, rtl: shot.rtl, regions, targets: contents.map((c, i) => ringed ? rings[i] : c), lines: firstLines.map(f => f.y),
         spans: firstLines, contents, pieces, textPieces, obstacles, texts, rings,
-        view, stage: stageBox, cropWidth: content.w,
+        view, stage: stageBox, cropWidth: content.w, leaders: modern,
     });
     problems.push(...placement.problems);
     // The geometry in stage coordinates, for review and highlight tools (Docs/DocsHighlights.cs, scripts/).
@@ -298,7 +298,8 @@ function annotate() {
         badge.dataset.mark = String(i);
         Object.assign(badge.style, { left: `${point.x}px`, top: `${point.y}px` });
     });
-    if (modern) drawLeaders(placement.points, contents.map((c, i) => ringed ? rings[i] : c), regions, obstacles, rings);
+    const targets = contents.map((c, i) => ringed ? rings[i] : c);
+    if (modern) drawLeaders(placement.points, targets);
     if (insets) drawInsets(insets);
 
     check = () => {
@@ -321,6 +322,12 @@ function annotate() {
         // A badge that could not be placed is already a problem; check the others against their own elements.
         const placedRegions = badges.map(b => regions[Number(b.dataset.mark)]);
         const placedPieces = badges.map(b => textPieces[Number(b.dataset.mark)]);
+        const placedTargets = badges.map(b => targets[Number(b.dataset.mark)]);
+        // The rendered leader lines (their end points, as drawn), in the order of the badges.
+        const leaderOfBadge = b => {
+            const line = stage.querySelector(`.leader[data-mark="${b.dataset.mark}"]`);
+            return line ? { x1: +line.dataset.x1, y1: +line.dataset.y1, x2: +line.dataset.x2, y2: +line.dataset.y2 } : null;
+        };
         const ringProblems = [];
         if (modern) {
             // A ring and its padding never touch the edge of the picture (a faded side runs out on purpose).
@@ -330,29 +337,28 @@ function annotate() {
                 if (room < 4) ringProblems.push(`${key}: marker ${i + 1}: its ring is ${room.toFixed(1)} px from the edge of the picture (at least 4)`);
             });
         }
-        return ringProblems.concat(validateMarkers({ image: key, rtl: shot.rtl, regions: placedRegions, pieces: placedPieces, markers, texts: texts.concat(own), stage: stageBox })
+        return ringProblems.concat(validateMarkers({ image: key, rtl: shot.rtl, regions: placedRegions, pieces: placedPieces, markers, texts: texts.concat(own), stage: stageBox,
+            leaders: modern ? badges.map(leaderOfBadge) : undefined, targets: placedTargets, rings: ringed ? badges.map(b => rings[Number(b.dataset.mark)]) : [] })
             .map(p => p.replace(/marker (\d+):/, (_, n) => `marker ${Number(badges[Number(n) - 1].dataset.mark) + 1}:`)));
     };
 }
 
 // ------------------------------------------------------------------ leader lines and close-ups (the new styles)
 
-// A thin line from a gutter badge to the start of its element, level with the badge. Drawn only where it is long enough to help
-// and crosses no text and no other ring; the line is decoration, the badge's place is checked by the marker rules either way.
-function drawLeaders(points, targets, regions, obstacles, rings) {
-    const dir = shot.rtl ? -1 : 1;
+// Every badge's leader line: from its circle straight to a dot at its element (its ring where it has one), as markers.js placed it
+// (rule 4: long enough to be seen, across no text, no other ring and no other marked element; markers.js checks it again).
+function drawLeaders(points, targets) {
     points.forEach((p, i) => {
-        if (!p || !p.gutter) return;
-        const t = targets[i];
-        const start = shot.rtl ? t.r : t.l;
-        const x1 = p.x + dir * 16, x2 = start - dir * 9;
-        if (dir * (x2 - x1) < 14) return;
-        const span = { l: Math.min(x1, x2), r: Math.max(x1, x2), t: p.y - 3, b: p.y + 3 };
-        if (obstacles.some(o => intersects(o, { ...span, l: span.l - 3, r: span.r + 3 }, 0))) return;
-        if (rings.some((g, j) => j !== i && intersects(g, span, 0))) return;
-        if (regions.some((r, j) => j !== i && intersects(r, span, 0.5))) return;
-        const line = el("div", "leader " + (dir > 0 ? "to-right" : "to-left"), stage);
-        Object.assign(line.style, { left: `${span.l}px`, top: `${p.y - 0.75}px`, width: `${span.r - span.l}px` });
+        if (!p) return;
+        const line = leaderOf(p, targets[i]);
+        if (line.length <= 0) return;
+        const length = Math.hypot(line.x2 - line.x1, line.y2 - line.y1);
+        const angle = Math.atan2(line.y2 - line.y1, line.x2 - line.x1) * 180 / Math.PI;
+        const leader = el("div", "leader to-right", stage);
+        leader.dataset.mark = String(i);
+        Object.assign(leader.dataset, { x1: line.x1, y1: line.y1, x2: line.x2, y2: line.y2 });
+        Object.assign(leader.style, { left: `${line.x1}px`, top: `${line.y1 - 0.5}px`, width: `${length}px`, transform: `rotate(${angle}deg)`,
+            transformOrigin: "0 50%" });
     });
 }
 

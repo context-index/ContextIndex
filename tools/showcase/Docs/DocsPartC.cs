@@ -49,6 +49,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
         Directory.CreateDirectory(modelsDirectory);
         host = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), dataDirectory, services =>
         {
+            DocsResourceProbe.Register(services);
             if (options.HashEmbeddings) services.AddSingleton<ContextIndex.Core.Plugins.IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
         }, new Dictionary<string, string>
         {

@@ -1055,6 +1055,10 @@ public sealed partial class DocsScenario
                 await page.WaitForTimeoutAsync(800);
                 await page.Locator("[data-testid=chat-sources-button]").First.ClickAsync();
                 await page.WaitForTimeoutAsync(700);
+                // The row of answer actions sits right under the source cards and over the metrics, its buttons side by side: for this
+                // capture only, a little more space above it, so the numbers of Copy answer and Regenerate get their lines (removed after).
+                await PageStyles.AddAsync(page, "/* docs-room */ [data-testid=chat-answer] *:has(> [data-testid=chat-copy-answer]) { margin-top: 30px !important; }");
+                await page.WaitForTimeoutAsync(300);
                 await shots.DetailAsync(page, variant, "chat/answer", "[data-testid=chat-answer]", await PresentAsync(page, new Regions
                 {
                     { "head", ".ci-chat-msg-head" },
@@ -1069,6 +1073,7 @@ public sealed partial class DocsScenario
                     { "feedback", "[data-testid=chat-feedback-down]" },
                     { "metrics", "[data-testid=chat-metrics]" },
                 }, "[data-testid=chat-answer]"));
+                await page.EvaluateAsync("() => document.querySelectorAll('style').forEach(s => { if (s.textContent.startsWith('/* docs-room */')) s.remove(); })");
                 await page.SetViewportSizeAsync(DocsShots.ViewportWidth, DocsShots.ViewportHeight);
                 await page.WaitForTimeoutAsync(500);
                 var citation = page.Locator("[data-testid=chat-answer-body] a.ci-cite").First;

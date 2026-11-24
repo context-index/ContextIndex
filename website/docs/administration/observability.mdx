@@ -21,13 +21,11 @@ want their figures next to those of other services, alerting in Grafana, or a hi
 
 <Screenshot
   name="observability/page"
-  alt="The Observability page: the status of the telemetry export and of the log store, the Export to OpenTelemetry section, the metric groups and the local log store"
+  alt="The top of the Observability page: the status of the telemetry export and of the log store, and the Export to OpenTelemetry section"
   marks={[
     {n: 1, region: 'export-status'},
     {n: 2, region: 'log-status'},
     {n: 3, region: 'export'},
-    {n: 4, region: 'metrics'},
-    {n: 5, region: 'log-store'},
   ]}
 />
 
@@ -35,11 +33,11 @@ want their figures next to those of other services, alerting in Grafana, or a hi
 2. <span class="ci-ui">Log store</span>: the folder, the size of each log and the free space ([below](#the-status-cards)).
 3. <span class="ci-ui">Export to OpenTelemetry</span>: endpoint, protocol, interval, headers and the connection test
    ([below](#export-to-opentelemetry)).
-4. <span class="ci-ui">Metrics</span>: which metric groups are sent ([below](#metrics)).
-5. <span class="ci-ui">Local log store</span>: folder, level, rotation and limits of the log files ([below](#local-log-store)).
 
-Further down: <span class="ci-ui">Traces</span>, <span class="ci-ui">Logs to OpenTelemetry</span>, <span class="ci-ui">Privacy</span>
-and the save bar. <span class="ci-ui">Save</span> applies everything at once (<span class="ci-msg">Observability settings saved and
+Below the export follow <span class="ci-ui">Metrics</span>: which metric groups are sent ([below](#metrics)), then
+<span class="ci-ui">Traces</span>, <span class="ci-ui">Logs to OpenTelemetry</span>, <span class="ci-ui">Privacy</span>,
+<span class="ci-ui">Local log store</span>: folder, level, rotation and limits of the log files ([below](#local-log-store)), and the
+save bar. <span class="ci-ui">Save</span> applies everything at once (<span class="ci-msg">Observability settings saved and
 applied.</span>): the exporters are rebuilt or stopped without a restart. <span class="ci-ui">Discard changes</span> reloads the saved
 settings. Invalid values are marked at their field and listed above the form; nothing is saved then. When the settings cannot be read,
 the page shows <span class="ci-msg">The observability settings could not be loaded.</span> with a retry button.

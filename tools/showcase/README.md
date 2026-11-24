@@ -78,7 +78,9 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --check-marker
 ```
 
 Every composed image is checked before it is written: each number beside its element (or in the start gutter of its row), never over
-text or another number, never at the image edge. A failure names the image, the number and its region. The capture refuses a
+text or another number, never at the image edge; in the new styles each number also has its leader line, a thin line from the circle to
+a small dot just outside its element (at least 6 px of line, across no text, no control, no other ring and no other marked element),
+and an image whose number has no such line fails. A failure names the image, the number and its region. The capture refuses a
 numbered region that is missing, hidden, zero-size, scrolled out of view or outside the crop, and a table that is cut off at the side.
 
 **Regions** are CSS selectors; a region is its first match, or with the prefix `union:` the box around all of its matches (fields

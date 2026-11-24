@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MARKER_RADIUS, MAX_DISTANCE, OUTLINE, distanceToBox, placeMarkers, validateMarkers } from "../templates/docs/markers.js";
+import { LEADER_MIN, MARKER_RADIUS, MAX_DISTANCE, OUTLINE, distanceToBox, leaderOf, leaderProblem, placeMarkers, validateMarkers } from "../templates/docs/markers.js";
 
 // Run with: node --test tools/showcase/tests/markers.test.mjs
 const box = (l, t, r, b) => ({ l, t, r, b });
@@ -39,7 +39,7 @@ test("Arabic mirrors the gutter to the right", () => {
 test("a short control gets its marker right before it on its line, never over text", () => {
     const label = box(300, 300, 380, 316), field = box(300, 320, 500, 356);
     const regions = [box(300, 300, 500, 356)];
-    const neighbour = box(180, 300, 270, 316);
+    const neighbour = box(180, 300, 250, 316);
     const { points, problems } = place("form.en.dark", { regions, obstacles: [label, field, neighbour], lines: [308] });
     assert.deepEqual(problems, []);
     const [p] = points;
@@ -111,16 +111,16 @@ test("the dense top bar keeps every marker beside its own control, in English an
     }
 });
 
-test("a status dot inside a marked list item: the item does not compete, both share the gutter one above the other", () => {
+test("a status dot inside a marked list item: the item does not compete, its marker sits beside the dot, the item's in the gutter", () => {
     const item = box(46, 80, 434, 192), dot = box(77, 93, 86, 102), other = box(46, 192, 434, 243);
     const texts = [box(66, 90, 76, 104), box(92, 88, 330, 106), box(92, 112, 140, 130), box(92, 136, 400, 180), box(66, 205, 330, 230)];
     const pieces = [texts.slice(0, 4), [], [texts[4]]];
     const { points, problems } = placeMarkers({ image: "picker.en.light", rtl: false, stage: box(0, 0, 480, 290), view: box(40, 40, 440, 250),
         regions: [item, dot, other], pieces, obstacles: texts, lines: [97, 97, 217] });
     assert.deepEqual(problems, []);
-    assert.equal(points[0].x, points[1].x, "one gutter");
-    assert.ok(Math.abs(points[1].y - 97) < 1, "the dot's marker level with the dot");
-    assert.ok(points[0].y >= item.t && points[0].y <= item.b && Math.abs(points[0].y - points[1].y) >= 28);
+    assert.ok(points[0].x < item.l, "the item's marker in the gutter before the item");
+    assert.ok(distanceToBox(points[1], dot) <= MAX_DISTANCE, "the dot's marker beside the dot");
+    assert.ok(points[0].y >= item.t && points[0].y <= item.b && Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y) >= 28);
 });
 
 test("where every place touches a control, a marker may cover a card's empty part, never its text", () => {
@@ -137,4 +137,28 @@ test("where every place touches a control, a marker may cover a card's empty par
     assert.ok(p, "the button gets a place");
     assert.ok(distanceToBox(p, button) <= MAX_DISTANCE);
     assert.ok(clearOf(p, [cardText, buttonText, metrics]));
+});
+
+test("with leader lines every marker keeps room for a short line to its element, across no text", () => {
+    const stage = box(0, 0, 600, 300), view = box(40, 40, 560, 260);
+    const buttons = [box(300, 120, 330, 146), box(334, 120, 364, 146)];
+    const texts = [box(200, 126, 290, 140), box(370, 126, 480, 140), ...buttons];
+    const { points, problems } = placeMarkers({ image: "row.en.light", rtl: false, stage, view, regions: buttons, obstacles: texts, leaders: true });
+    assert.deepEqual(problems, []);
+    points.forEach((p, i) => {
+        const line = leaderOf(p, buttons[i]);
+        assert.ok(line.length >= LEADER_MIN, `marker ${i + 1}: a line of ${line.length.toFixed(1)} px`);
+        assert.equal(leaderProblem(line, i, { obstacles: texts, rings: [], regions: buttons, targets: buttons }), null);
+    });
+});
+
+test("the check fails a marker without a line, with a line across text, or with a line that does not reach its element", () => {
+    const stage = box(0, 0, 400, 200), region = box(200, 80, 260, 100);
+    const markers = [{ x: 170, y: 90, radius: MARKER_RADIUS }];
+    const base = { image: "line.en.light", rtl: false, stage, regions: [region], texts: [], targets: [region], rings: [] };
+    assert.ok(validateMarkers({ ...base, markers, leaders: [null] }).some(p => p.includes("has no line")));
+    const good = { x1: 184, y1: 90, x2: 200, y2: 90 };
+    assert.deepEqual(validateMarkers({ ...base, markers, leaders: [good] }), []);
+    assert.ok(validateMarkers({ ...base, markers, leaders: [good], texts: [box(188, 86, 195, 94)] }).some(p => p.includes("across text")));
+    assert.ok(validateMarkers({ ...base, markers, leaders: [{ ...good, x2: 192 }] }).some(p => p.includes("does not end at its element")));
 });

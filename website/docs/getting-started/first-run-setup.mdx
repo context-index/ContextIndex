@@ -304,19 +304,29 @@ Two more parts of the form are not marked in the image above:
 
 <Screenshot
   name="setup/administrator-token"
-  alt="The lower part of the administrator step: the Setup token field, the anonymous usage statistics with the preview link, and Create administrator"
+  alt="The administrator step below the password: the Setup token field and the two choices of the anonymous usage statistics"
   marks={[
     {n: 1, region: 'token'},
     {n: 2, region: 'usage'},
-    {n: 3, region: 'preview'},
-    {n: 4, region: 'create'},
   ]}
 />
 
 1. <span class="ci-ui">Setup token</span>.
 2. <span class="ci-ui">Share anonymous usage statistics</span> and <span class="ci-ui">Include feature usage</span>.
-3. <span class="ci-ui">Preview the next report</span>.
-4. <span class="ci-ui">Create administrator</span>.
+
+Below the choices, the explanation (what is sent, what is never sent), then:
+
+<Screenshot
+  name="setup/administrator-create"
+  alt="The end of the administrator step: Preview the next report and Create administrator"
+  marks={[
+    {n: 1, region: 'preview'},
+    {n: 2, region: 'create'},
+  ]}
+/>
+
+1. <span class="ci-ui">Preview the next report</span>.
+2. <span class="ci-ui">Create administrator</span>.
 
 Below the button: <span class="ci-ui">Next: save the recovery codes of the account, optionally set up e-mail, then add a project with its
 code and documentation folders and connect your coding agent.</span>

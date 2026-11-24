@@ -520,7 +520,7 @@ public sealed partial class DocsPartC
         var data = Path.Combine(options.WorkDirectory, "data-admin-central");
         if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
         log("Central mode with single sign-on (fresh data directory data-admin-central)");
-        await using var central = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, null, new Dictionary<string, string>
+        await using var central = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, DocsResourceProbe.Register, new Dictionary<string, string>
         {
             ["ContextIndex:DeploymentMode"] = "Central",
             ["ContextIndex:AllowInsecureHttp"] = "true",
