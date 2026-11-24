@@ -35,7 +35,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 
 Búsqueda híbrida, por palabras clave o semántica en uno, varios (project=a&project=b) o todos los proyectos accesibles.
 
-El modo predeterminado es hybrid, con 10 resultados por página (máximo 50). Se comprueba la autorización para cada proyecto y se busca en su propia base de datos (SQLite o PostgreSQL); las clasificaciones de las distintas bases de datos se combinan sin comparar puntuaciones incompatibles. Los resultados incluyen proyecto, almacenamiento, cita, ruta, rango de líneas y un breve extracto; obtenga el texto completo mediante /documents. failedProjects enumera los proyectos en cuya base de datos no se ha podido buscar (resultado parcial). collapseDuplicates=true combina los pasajes idénticos de distintos proyectos.
+Modo predeterminado hybrid, 10 resultados por página (máx. 50). Cada proyecto se autoriza y se consulta en su propia base de datos (SQLite o PostgreSQL); las clasificaciones de distintas bases de datos se combinan sin comparar puntuaciones incompatibles. Los resultados incluyen proyecto, almacenamiento, cita, ruta, rango de líneas y un extracto compacto; obtenga el texto completo mediante /documents. failedProjects enumera los proyectos cuya base de datos no se pudo consultar (resultado parcial). collapseDuplicates=true fusiona los pasajes idénticos de proyectos distintos.
 
 | | |
 |---|---|
@@ -237,7 +237,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Buscar entidades por nombre y tipo.
 
-branch, approvedOnly y committedOnly conservan únicamente las entidades que tienen al menos una definición procedente de un documento que cumple los filtros (rama de Git, carpeta de origen aprobada, contenido confirmado). Las ubicaciones incluyen ámbito, rama, commit y uncommitted.
+branch, approvedOnly y committedOnly conservan solo las entidades con al menos una definición procedente de un documento que cumple el filtro (rama de Git, carpeta de origen aprobada, contenido confirmado). Las ubicaciones incluyen scope, branch, commit y uncommitted.
 
 | | |
 |---|---|
@@ -281,7 +281,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Definiciones de entidades y relaciones directas.
 
-De forma predeterminada se usan hechos verificados y documentados; minimumCertainty=verified|documented|inferred (o includeInferred=true) cambia este comportamiento. branch, approvedOnly y committedOnly filtran los hechos según sus documentos de evidencia: un hecho cuenta cuando al menos un documento de evidencia cumple los filtros, y solo se devuelven las evidencias que los cumplen. Las ubicaciones de las evidencias incluyen ámbito (local/approved), rama, commit y uncommitted; los resultados respaldados únicamente por evidencias sin confirmar o locales se etiquetan como uncommittedOnly / localOnly.
+De forma predeterminada se usan hechos verificados y documentados; minimumCertainty=verified|documented|inferred (o includeInferred=true) lo cambia. branch, approvedOnly y committedOnly filtran los hechos por sus documentos de evidencia: un hecho cuenta cuando al menos un documento de evidencia cumple el filtro, y solo se devuelven las evidencias que lo cumplen. Las ubicaciones de las evidencias incluyen scope (local/approved), branch, commit y uncommitted; los resultados respaldados solo por evidencias sin confirmar o locales se etiquetan como uncommittedOnly / localOnly.
 
 | | |
 |---|---|
@@ -324,7 +324,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Detalles consolidados de tabla/vista.
 
-De forma predeterminada se usan hechos verificados y documentados; minimumCertainty=verified|documented|inferred (o includeInferred=true) cambia este comportamiento. branch, approvedOnly y committedOnly filtran los hechos según sus documentos de evidencia: un hecho cuenta cuando al menos un documento de evidencia cumple los filtros, y solo se devuelven las evidencias que los cumplen. Las ubicaciones de las evidencias incluyen ámbito (local/approved), rama, commit y uncommitted; los resultados respaldados únicamente por evidencias sin confirmar o locales se etiquetan como uncommittedOnly / localOnly.
+De forma predeterminada se usan hechos verificados y documentados; minimumCertainty=verified|documented|inferred (o includeInferred=true) lo cambia. branch, approvedOnly y committedOnly filtran los hechos por sus documentos de evidencia: un hecho cuenta cuando al menos un documento de evidencia cumple el filtro, y solo se devuelven las evidencias que lo cumplen. Las ubicaciones de las evidencias incluyen scope (local/approved), branch, commit y uncommitted; los resultados respaldados solo por evidencias sin confirmar o locales se etiquetan como uncommittedOnly / localOnly.
 
 | | |
 |---|---|
@@ -366,7 +366,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Recorrido de dependencias de varios niveles.
 
-De forma predeterminada se usan hechos verificados y documentados; minimumCertainty=verified|documented|inferred (o includeInferred=true) cambia este comportamiento. branch, approvedOnly y committedOnly filtran los hechos según sus documentos de evidencia: un hecho cuenta cuando al menos un documento de evidencia cumple los filtros, y solo se devuelven las evidencias que los cumplen. Las ubicaciones de las evidencias incluyen ámbito (local/approved), rama, commit y uncommitted; los resultados respaldados únicamente por evidencias sin confirmar o locales se etiquetan como uncommittedOnly / localOnly.
+De forma predeterminada se usan hechos verificados y documentados; minimumCertainty=verified|documented|inferred (o includeInferred=true) lo cambia. branch, approvedOnly y committedOnly filtran los hechos por sus documentos de evidencia: un hecho cuenta cuando al menos un documento de evidencia cumple el filtro, y solo se devuelven las evidencias que lo cumplen. Las ubicaciones de las evidencias incluyen scope (local/approved), branch, commit y uncommitted; los resultados respaldados solo por evidencias sin confirmar o locales se etiquetan como uncommittedOnly / localOnly.
 
 | | |
 |---|---|
@@ -413,7 +413,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Análisis de impacto (dependientes ascendentes con rutas, certeza y completitud).
 
-De forma predeterminada se usan hechos verificados y documentados; minimumCertainty=verified|documented|inferred (o includeInferred=true) cambia este comportamiento. branch, approvedOnly y committedOnly filtran los hechos según sus documentos de evidencia: un hecho cuenta cuando al menos un documento de evidencia cumple los filtros, y solo se devuelven las evidencias que los cumplen. Las ubicaciones de las evidencias incluyen ámbito (local/approved), rama, commit y uncommitted; los resultados respaldados únicamente por evidencias sin confirmar o locales se etiquetan como uncommittedOnly / localOnly.
+De forma predeterminada se usan hechos verificados y documentados; minimumCertainty=verified|documented|inferred (o includeInferred=true) lo cambia. branch, approvedOnly y committedOnly filtran los hechos por sus documentos de evidencia: un hecho cuenta cuando al menos un documento de evidencia cumple el filtro, y solo se devuelven las evidencias que lo cumplen. Las ubicaciones de las evidencias incluyen scope (local/approved), branch, commit y uncommitted; los resultados respaldados solo por evidencias sin confirmar o locales se etiquetan como uncommittedOnly / localOnly.
 
 | | |
 |---|---|
@@ -458,7 +458,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Diagrama de relaciones Mermaid.
 
-De forma predeterminada se usan hechos verificados y documentados; minimumCertainty=verified|documented|inferred (o includeInferred=true) cambia este comportamiento. branch, approvedOnly y committedOnly filtran los hechos según sus documentos de evidencia: un hecho cuenta cuando al menos un documento de evidencia cumple los filtros, y solo se devuelven las evidencias que los cumplen. Las ubicaciones de las evidencias incluyen ámbito (local/approved), rama, commit y uncommitted; los resultados respaldados únicamente por evidencias sin confirmar o locales se etiquetan como uncommittedOnly / localOnly.
+De forma predeterminada se usan hechos verificados y documentados; minimumCertainty=verified|documented|inferred (o includeInferred=true) lo cambia. branch, approvedOnly y committedOnly filtran los hechos por sus documentos de evidencia: un hecho cuenta cuando al menos un documento de evidencia cumple el filtro, y solo se devuelven las evidencias que lo cumplen. Las ubicaciones de las evidencias incluyen scope (local/approved), branch, commit y uncommitted; los resultados respaldados solo por evidencias sin confirmar o locales se etiquetan como uncommittedOnly / localOnly.
 
 | | |
 |---|---|

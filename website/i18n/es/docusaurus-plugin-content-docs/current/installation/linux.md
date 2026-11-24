@@ -118,7 +118,7 @@ sudo journalctl -u contextindex -f
 carpeta actual y muestra los comandos que debe ejecutar. La unidad establece explícitamente el directorio de datos
 (`Environment=ContextIndex__DataDirectory=/var/lib/contextindex`), reinicia el host tras un fallo y refuerza su seguridad
 (`ProtectSystem=strict`, `ProtectHome=read-only`, sin capacidades, …) sin ocultar la GPU. Encontrará toda la información sobre la unidad, el refuerzo de su seguridad,
-el acceso a la GPU y las actualizaciones en [Ejecutar como servicio](../administration/running-as-a-service.md#linux-systemd).
+el acceso a la GPU y las actualizaciones en [Ejecución como servicio](../administration/running-as-a-service.md#linux-systemd).
 
 :::warning[El servicio tiene su propio directorio de datos]
 
@@ -172,9 +172,9 @@ ContextIndex__DataProtection__CertificatePassword=<password>
 
 Guarde el certificado junto con sus copias de seguridad: sin él, no se podrá leer un anillo de claves restaurado.
 
-### Un servidor para un equipo: modo Central detrás de un proxy inverso {#a-team-server-central-mode-behind-a-reverse-proxy}
+### Un servidor para un equipo: modo central detrás de un proxy inverso {#a-team-server-central-mode-behind-a-reverse-proxy}
 
-Para un equipo, ContextIndex se ejecuta en **modo Central** detrás de un proxy inverso que termina la conexión HTTPS. Añada lo siguiente a `contextindex.env` (o como
+Para un equipo, ContextIndex se ejecuta en **modo central** detrás de un proxy inverso que termina la conexión HTTPS. Añada lo siguiente a `contextindex.env` (o como
 líneas `Environment=` de la unidad):
 
 ```bash
@@ -187,7 +187,7 @@ AllowedHosts=contextindex.example.org
 ASPNETCORE_URLS=http://127.0.0.1:5184
 ```
 
-- El **modo Central** solo indexa carpetas situadas bajo `AllowedSourceRoots` y rechaza todas las rutas locales hasta que se configuren las rutas raíz. Coloque
+- El **modo central** solo indexa carpetas situadas bajo `AllowedSourceRoots` y rechaza todas las rutas locales hasta que se configuren las rutas raíz. Coloque
   los repositorios allí, con permisos de lectura para el usuario `contextindex`.
 - El **proxy** debe permitir el paso de conexiones WebSocket (la interfaz web mantiene una conexión activa). Ejemplo con nginx:
 
@@ -211,13 +211,13 @@ server {
 ```
 
 Después, seleccione PostgreSQL ([PostgreSQL con pgvector](./postgresql)), configure el inicio de sesión único y los permisos de los proyectos. Encontrará los detalles del
-modo Central en [Modos de implementación](../administration/deployment-modes) y [Refuerzo de la seguridad](../administration/security-hardening).
+modo central en [Modos de implementación](../administration/deployment-modes) y [Refuerzo de la seguridad](../administration/security-hardening).
 
 ## Repositorios Git de otros usuarios {#git-repositories-of-other-users}
 
-Git se niega a trabajar en un repositorio que pertenece a otro usuario del sistema operativo (*propiedad dudosa*). Cuando el usuario del servicio indexa
+Git se niega a trabajar en un repositorio que pertenece a otro usuario del sistema operativo (*dubious ownership*). Cuando el usuario del servicio indexa
 repositorios de los que no es propietario, la indexación con reconocimiento de Git no funciona en ellos: en ese caso, una carpeta del árbol de trabajo se lee como archivos normales (sin rama,
-sin commit ni indicadores de cambios sin confirmar), y una carpeta con el Modo Git <span class="ci-ui">Rama / etiqueta / commit</span> produce un fallo. Haga
+sin commit ni indicadores de cambios sin confirmar), y una carpeta con el modo Git <span class="ci-ui">Rama / etiqueta / commit</span> produce un fallo. Haga
 que el usuario del servicio sea el propietario de los repositorios (o que los clone) o, **solo para repositorios de confianza**, establezca
 `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` para el servicio (esto desactiva la comprobación de propiedad de Git para ContextIndex).
 
@@ -245,22 +245,22 @@ chat se ejecuta en la CPU. Consulte [No se utiliza la GPU](../troubleshooting/gp
 | `~/.local/share/contextindex` (o `$XDG_DATA_HOME/contextindex`, o `ContextIndex__DataDirectory`) | El [directorio de datos](../administration/data-directory) |
 | El registro de systemd (`journalctl`) o su terminal | El registro: ContextIndex solo lo escribe en la consola |
 
-## Resolución de problemas {#troubleshooting}
+## Solución de problemas {#troubleshooting}
 
 | Síntoma | Causa | Solución |
 |---|---|---|
 | `Couldn't find a valid ICU package installed on the system.` | Falta ICU. | Instale el paquete ICU de su distribución (`libicu*`). |
-| El chat de IA no puede cargar un modelo: *no se ha podido cargar el entorno de ejecución nativo de llama.cpp en esta plataforma* | Falta `libgomp1`. | `sudo apt install libgomp1`, reinicie ContextIndex. |
-| *la dirección ya está en uso* | El puerto 5184 está ocupado. | Detenga el otro proceso o establezca `ASPNETCORE_URLS=http://127.0.0.1:<port>`. |
+| El chat de IA no puede cargar un modelo: *the native llama.cpp runtime could not be loaded on this platform* | Falta `libgomp1`. | `sudo apt install libgomp1`, reinicie ContextIndex. |
+| *address already in use* | El puerto 5184 está ocupado. | Detenga el otro proceso o establezca `ASPNETCORE_URLS=http://127.0.0.1:<port>`. |
 | El usuario del servicio no puede leer una carpeta de origen | Permisos de archivos. | Conceda al usuario `contextindex` acceso de lectura (y de ejecución en las carpetas), o añádalo al grupo propietario. |
 | El modo Supervisión no reacciona a los cambios en repositorios grandes | Se han alcanzado los límites de inotify del kernel. La página del proyecto muestra una advertencia, los administradores reciben la notificación `indexing.watch_failed` y el mensaje menciona `fs.inotify.max_user_watches` y `fs.inotify.max_user_instances`. | Aumente ambos límites (`sysctl`, consulte [El modo Supervisión se ha detenido](../troubleshooting/indexing-problems#watch-failed)), o utilice el modo *Intervalo*. |
 | El servicio se inicia con una instalación vacía | Utiliza su propio directorio de datos, `/var/lib/contextindex`, en lugar del de su cuenta. | Consulte [Instalación existente](../administration/running-as-a-service.md#existing-installation). |
 | Todos deben volver a iniciar sesión después de una restauración o un traslado | Falta el anillo de claves o se ha sustituido. | Restaure `keys/` junto con las bases de datos (y el certificado, si utiliza uno). |
 
-Más información: [Resolución de problemas](../troubleshooting/).
+Más información: [Solución de problemas](../troubleshooting/).
 
 ## Páginas relacionadas {#related-pages}
 
 - [Docker y Docker Compose](./docker)
-- [Actualización](./upgrading), [Copia de seguridad y restauración](./backup-and-restore), [Desinstalación](./uninstall)
+- [Actualización](./upgrading), [Copia de seguridad y restauración](./backup-and-restore), [Desinstalar](./uninstall)
 - [Modos de implementación](../administration/deployment-modes)

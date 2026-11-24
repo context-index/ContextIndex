@@ -50,7 +50,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Probar una base de datos de gestión: accesible, compatible, pgvector y, en PostgreSQL, si el rol puede crear bases de datos (CREATEDB).
 
-Se devuelve success=false con canCreateDatabases=false y privilege (la corrección ALTER ROLE ... CREATEDB;) cuando el rol de PostgreSQL no puede crear bases de datos: cada proyecto puede tener su propia base de datos. useSavedConnection=true construye la conexión a partir de la conexión PostgreSQL guardada en el servidor (la contraseña nunca se devuelve).
+success=false con canCreateDatabases=false y privilege (la corrección ALTER ROLE ... CREATEDB;) cuando el rol de PostgreSQL no puede crear bases de datos: cada proyecto puede tener su propia base de datos. useSavedConnection=true crea la conexión en el servidor a partir de la conexión de PostgreSQL guardada (la contraseña nunca se devuelve).
 
 | | |
 |---|---|
@@ -108,7 +108,7 @@ curl -X POST \
 
 Seleccionar la base de datos de gestión (se aplica tras un reinicio; la nueva base de datos empieza vacía y no se migra nada).
 
-Los usuarios, la configuración, las claves de API, los proyectos y el historial no se trasladan. Si el rol de PostgreSQL no puede crear bases de datos, la solicitud se rechaza con 409 y el código create-database-privilege-missing; también se devuelve 409 cuando la base de datos está definida mediante la configuración.
+Los usuarios, la configuración, las claves de API, los proyectos y el historial no se trasladan. Un rol de PostgreSQL que no puede crear bases de datos se rechaza con 409 y el código create-database-privilege-missing; también 409 cuando la base de datos está fijada por la configuración.
 
 | | |
 |---|---|

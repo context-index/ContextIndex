@@ -6,7 +6,7 @@ toc_max_heading_level: 2
 
 Cree, modifique y elimine proyectos, ponga en cola ejecuciones de indexación y consulte el estado de Git de las carpetas de un proyecto. Solo sesión del navegador: para crear
 y eliminar un proyecto se necesita el rol de administrador; para los demás endpoints, el permiso Administrar sobre el proyecto. Las mismas funciones están disponibles en la interfaz
-web: [Proyectos](../../user-guide/projects). Un script completo que pone en cola una ejecución: [Desencadenar la indexación](../../http-api#example-indexing).
+web: [Proyectos](../../user-guide/projects). Un script completo que pone en cola una ejecución: [Iniciar la indexación](../../http-api#example-indexing).
 
 Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](../reference).
 
@@ -54,7 +54,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Crear un proyecto y su base de datos de conocimiento.
 
-storage=sqlite|postgresql|shared selecciona la base de datos (predeterminada: la predeterminada de la instalación). Cuando PostgreSQL no puede aprovisionar la base de datos, no se crea nada y 409 storage-unavailable enumera los motivos; repita la solicitud con storage=sqlite&fallbackConfirmed=true (y fallbackReason) para usar SQLite en su lugar. El uso de esta alternativa se audita y se registra en el proyecto. Modelo de embeddings: embeddingProfileId en el cuerpo selecciona un perfil (null: el predeterminado del sistema); embeddingModel=&lt;catalog model id> selecciona en su lugar un modelo instalado del catálogo (su perfil predefinido se crea cuando todavía ningún perfil usa el modelo).
+storage=sqlite|postgresql|shared selecciona la base de datos (predeterminada: la predeterminada de la instalación). Si PostgreSQL no puede aprovisionar la base de datos, no se crea nada y 409 storage-unavailable enumera los motivos; repita con storage=sqlite&fallbackConfirmed=true (y fallbackReason) para usar SQLite en su lugar. La alternativa se audita y se registra en el proyecto. Modelo de embeddings: embeddingProfileId en el cuerpo selecciona un perfil (null: el predeterminado del sistema); embeddingModel=&lt;catalog model id> selecciona en su lugar un modelo del catálogo instalado (su perfil predefinido se crea cuando todavía ningún perfil usa el modelo).
 
 | | |
 |---|---|
@@ -172,7 +172,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Actualizar un proyecto (configuración, carpetas, vínculos).
 
-embeddingProfileId selecciona el perfil de embeddings del proyecto (null: el predeterminado del sistema). embeddingModel=&lt;catalog model id> asigna en su lugar un modelo instalado del catálogo; para crear su perfil predefinido (cuando ningún perfil usa el modelo) se necesita un administrador.
+embeddingProfileId selecciona el perfil de embeddings del proyecto (null: el predeterminado del sistema). embeddingModel=&lt;catalog model id> asigna en su lugar un modelo del catálogo instalado; crear su perfil predefinido (cuando ningún perfil usa el modelo) requiere un administrador.
 
 | | |
 |---|---|

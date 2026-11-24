@@ -21,8 +21,8 @@ contextindex index [project ...] [--full] [--data <data-directory>]
 Para cada proyecto:
 
 1. Adquiere el **bloqueo de indexación** del proyecto (un archivo en `<data>/locks`). Si otro proceso lo tiene adquirido, por ejemplo, la aplicación web,
-   se omite el proyecto con el mensaje <span class="ci-msg">&lt;project&gt;: otro proceso está indexando el proyecto (p. ej., el
-   host web de ContextIndex); vuelva a intentarlo más tarde.</span>
+   se omite el proyecto con el mensaje <span class="ci-msg">&lt;project&gt;: the project is being indexed by another process (e.g.
+   the ContextIndex web host); try again later.</span>
 2. Registra una ejecución de indexación con el desencadenante **CLI** y el solicitante `cli`. La ejecución aparece en la aplicación web en el
    historial de indexación del proyecto como cualquier otra ejecución.
 3. Muestra `Indexing <project>...`, ejecuta el flujo y muestra la **línea de resumen**:
@@ -54,16 +54,16 @@ proyectos restantes de la misma invocación se siguen iniciando; vuelva a pulsar
 |---|---|
 | `0` | Todos los proyectos finalizaron con `Succeeded` o `CompletedWithErrors` (los problemas de cada archivo se registran como diagnósticos de la ejecución). |
 | `1` | Al menos un proyecto finalizó con `Failed` o `Cancelled`, o se omitió porque otro proceso lo estaba indexando. Los demás proyectos se ejecutaron igualmente. |
-| `2` | <span class="ci-msg">error: No hay proyectos que indexar. Cree uno con «contextindex projects add».</span>: no hay ningún proyecto habilitado y no se indicó ningún identificador. También se aplica a cualquier [error general](./index.md#exit-codes), por ejemplo, un esquema desactualizado. |
+| `2` | <span class="ci-msg">error: No projects to index. Create one with 'contextindex projects add'.</span>: no hay ningún proyecto habilitado y no se indicó ningún identificador. También se aplica a cualquier [error general](./index.md#exit-codes), por ejemplo, un esquema desactualizado. |
 
 ## Mensajes {#messages}
 
 | Salida | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">&lt;project&gt;: otro proceso está indexando el proyecto (p. ej., el host web de ContextIndex); vuelva a intentarlo más tarde.</span> | La aplicación web (o una segunda CLI) está indexando este proyecto en este momento. | Espere y vuelva a ejecutar el comando, o supervise la ejecución en la aplicación web. |
-| <span class="ci-msg">nope: Error — El proyecto «nope» ya no existe.</span> (con una entrada de registro `fail:`) | El identificador del proyecto es incorrecto. | `contextindex projects list` muestra los identificadores. |
-| <span class="ci-msg">Error — Omitido: el proyecto mezcla worktrees o ramas de un mismo repositorio de Git, lo que este servidor bloquea.</span> | Las carpetas del proyecto combinan worktrees o ramas de un mismo repositorio, lo que la política del servidor prohíbe. | Cambie las carpetas en la aplicación web (*Proyectos → Editar*). |
-| Un diagnóstico <span class="ci-msg">El proyecto no tiene carpetas de origen habilitadas.</span> en la ejecución | Todas las carpetas del proyecto están deshabilitadas. | Habilite una carpeta en la aplicación web. |
+| <span class="ci-msg">&lt;project&gt;: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.</span> | La aplicación web (o una segunda CLI) está indexando este proyecto en este momento. | Espere y vuelva a ejecutar el comando, o supervise la ejecución en la aplicación web. |
+| <span class="ci-msg">nope: Failed — Project 'nope' no longer exists.</span> (con una entrada de registro `fail:`) | El identificador del proyecto es incorrecto. | `contextindex projects list` muestra los identificadores. |
+| <span class="ci-msg">Failed — Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.</span> | Las carpetas del proyecto combinan worktrees o ramas de un mismo repositorio, lo que la directiva del servidor prohíbe. | Cambie las carpetas en la aplicación web (*Proyectos → Editar*). |
+| Un diagnóstico <span class="ci-msg">The project has no enabled source folders.</span> en la ejecución | Todas las carpetas del proyecto están deshabilitadas. | Habilite una carpeta en la aplicación web. |
 
 Los detalles de una ejecución (diagnósticos por archivo, tiempos) se encuentran en la aplicación web, dentro del proyecto, y en [Trabajos de indexación](../user-guide/indexing-jobs.mdx).
 Para ejecuciones lentas o con errores, consulte [Problemas de indexación](../troubleshooting/indexing-problems.md).

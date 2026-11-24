@@ -40,7 +40,7 @@ solo aprobados, solo con commit) no están disponibles aquí.
 - La primera línea: el número **total** de coincidencias (no solo las que se muestran), el modo **utilizado** y el tiempo en
   milisegundos.
 - Cada resultado: `[score] project:source/path:start-end  (matched by) title`, seguido de un máximo de **seis líneas** del extracto, con una sangría
-  de cuatro espacios. `source` es el nombre de la carpeta de origen y `start-end`, el intervalo de líneas del extracto. «Encontrado por» es `keyword`,
+  de cuatro espacios. `source` es el nombre de la carpeta de origen y `start-end`, el intervalo de líneas del extracto. «Matched by» es `keyword`,
   `semantic` o `hybrid` cuando ambos métodos han encontrado el pasaje.
 - Las advertencias se escriben en stderr como líneas `warning: …` antes de los resultados.
 
@@ -51,16 +51,16 @@ a las palabras clave.
 
 | Advertencia (stderr) | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">warning: Ningún proyecto legible coincide con la solicitud.</span> | No hay proyectos o `--project` especifica un id que no existe. | `contextindex projects list`. |
-| <span class="ci-msg">warning: El modelo de embeddings «&lt;profile&gt;» no está disponible: Los archivos del modelo «&lt;model&gt;» no están instalados. Descárguelos en Administración &gt; Modelos de embeddings o ejecute «contextindex models download &lt;model&gt;», o copie model.onnx, tokenizer.json en &lt;data&gt;/models/&lt;model&gt;.</span> | El modelo de embeddings del proyecto no se encuentra en este directorio de datos. | [`contextindex models download`](./models.md) y, después, [`contextindex index`](./index-command.md) para generar los embeddings de los fragmentos pendientes. |
-| <span class="ci-msg">warning: La búsqueda semántica no está disponible para los proyectos seleccionados; los resultados se basan únicamente en palabras clave.</span> | Aparece después de la advertencia anterior en modo híbrido. | Igual que arriba. En modo `semantic`, la búsqueda devuelve 0 resultados en su lugar. |
+| <span class="ci-msg">warning: No readable projects match the request.</span> | No hay proyectos o `--project` especifica un id que no existe. | `contextindex projects list`. |
+| <span class="ci-msg">warning: Embedding model '&lt;profile&gt;' is unavailable: Model files for '&lt;model&gt;' are not installed. Download them under Administration &gt; Embedding models or run 'contextindex models download &lt;model&gt;', or copy model.onnx, tokenizer.json into &lt;data&gt;/models/&lt;model&gt;.</span> | El modelo de embeddings del proyecto no se encuentra en este directorio de datos. | [`contextindex models download`](./models.md) y, después, [`contextindex index`](./index-command.md) para generar los embeddings de los fragmentos pendientes. |
+| <span class="ci-msg">warning: Semantic search is unavailable for the selected projects; results are keyword-only.</span> | Aparece después de la advertencia anterior en modo híbrido. | Igual que arriba. En modo `semantic`, la búsqueda devuelve 0 resultados en su lugar. |
 
 ## Errores {#errors}
 
 | Mensaje | Código de salida | Causa |
 |---|---|---|
-| <span class="ci-msg">error: Uso: contextindex search &lt;query&gt; [--project id] [--mode hybrid\|keyword\|semantic]</span> | `2` | Falta la consulta. |
-| <span class="ci-msg">error: El modo debe ser hybrid, keyword o semantic.</span> | `2` | Otro valor para `--mode`. |
+| <span class="ci-msg">error: Usage: contextindex search &lt;query&gt; [--project id] [--mode hybrid\|keyword\|semantic]</span> | `2` | Falta la consulta. |
+| <span class="ci-msg">error: Mode must be hybrid, keyword or semantic.</span> | `2` | Otro valor para `--mode`. |
 
 Una búsqueda sin resultados no es un error: código de salida `0`.
 

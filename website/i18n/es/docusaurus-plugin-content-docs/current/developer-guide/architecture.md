@@ -21,10 +21,10 @@ sigan compilándose ([SDK de plugins](./plugin-sdk.md)).
 | `ContextIndex.Plugins.Sdk` | Contratos | Contratos de plugins (analizadores, analizadores de diagramas, conectores de origen, proveedores de embeddings, ubicación de modelos), el modelo de análisis, el manifiesto, SemVer. Sin dependencias. |
 | `ContextIndex.Plugins.Licensing` | Contratos | Utilidades para plugins con licencia (archivos de licencia, firmas, protección contra el retroceso del reloj). |
 | `ContextIndex.Core` | Dominio | Modelo de dominio, puertos (interfaces como `IKnowledgeIndexReader`), eventos de dominio, versión del producto (`ProductInfo`), el analizador del registro de cambios. Reexporta los contratos de plugins del SDK. |
-| `ContextIndex.Analyzers` | Dominio | Los analizadores integrados: Markdown, texto, HTML/SVG, Mermaid, SQL, C# (Roslyn), Dart, el analizador Tree-sitter y su grafo de llamadas, el analizador estructural de código, manifiestos de configuración y compilación ([Analizadores e idiomas](./analyzers.md)). |
+| `ContextIndex.Analyzers` | Dominio | Los analizadores integrados: Markdown, texto, HTML/SVG, Mermaid, SQL, C# (Roslyn), Dart, el analizador Tree-sitter y su grafo de llamadas, el analizador estructural de código, manifiestos de configuración y compilación ([Analizadores y lenguajes](./analyzers.md)). |
 | `ContextIndex.Modules.Projects` | Módulo | Proyectos, carpetas de origen, enlaces entre proyectos: validación, auditoría, eventos. |
 | `ContextIndex.Modules.Indexing` | Módulo | El proceso de indexación, la detección de cambios, el registro de analizadores, el enlazador, los embeddings, el coordinador (cola y programador). |
-| `ContextIndex.Modules.Knowledge` | Módulo | Búsqueda, documentos, jerarquía, recorrido del grafo, análisis de impacto, tablas, el explorador del grafo. |
+| `ContextIndex.Modules.Knowledge` | Módulo | Búsqueda, documentos, jerarquía, recorrido del grafo, análisis de impacto, tablas, el explorador de grafos. |
 | `ContextIndex.Modules.Identity` | Módulo | Usuarios, roles, permisos de proyecto, claves de API, ámbitos de acceso, auditoría, configuración inicial. |
 | `ContextIndex.Modules.Reports` | Módulo | Métricas de uso, estadísticas, informes HTML y PDF. |
 | `ContextIndex.Modules.Monitoring` | Módulo | Supervisor de recursos, análisis de solicitudes y de MCP, registros de indexación, calidad de búsqueda, alertas, agregaciones. |
@@ -101,7 +101,7 @@ tipo de host (`ContextIndexHostKind`):
 |---|---|---|
 | `Web` | `ContextIndex.Web` | Todo, además de los servicios en segundo plano (más abajo). |
 | `Cli` | `contextindex <command>` | Los módulos dentro del proceso, **sin** programación en segundo plano: `contextindex index` ejecuta el proceso de indexación directamente. |
-| `McpStdio` | `contextindex mcp` | Recuperación de información de solo lectura. El servidor MCP local nunca crea ni actualiza un esquema ([Migraciones de base de datos](./database-migrations.md#who-applies-migrations)). |
+| `McpStdio` | `contextindex mcp` | Recuperación de información de solo lectura. El servidor MCP local nunca crea ni actualiza un esquema ([Migraciones de bases de datos](./database-migrations.md#who-applies-migrations)). |
 
 ### Trabajo en segundo plano en el host web {#background-work-in-the-web-host}
 
@@ -144,7 +144,7 @@ cada clic de ese usuario. Por ello, las páginas nunca ejecutan trabajo de los s
 Una **base de datos de gestión** (SQLite o PostgreSQL, una por instalación) contiene usuarios, roles, permisos, claves de API, datos de OAuth
 (OpenIddict), proyectos, carpetas de origen, enlaces entre proyectos, ejecuciones de indexación, diagnóstico, auditoría, uso, configuración, aprobaciones de plugins, el
 perfil del conector de base de datos, las asignaciones de bases de datos por proyecto y los trabajos de almacenamiento. Su esquema se versiona mediante migraciones de EF Core
-([Migraciones de base de datos](./database-migrations.md)).
+([Migraciones de bases de datos](./database-migrations.md)).
 
 El **conocimiento del proyecto** (documentos, fragmentos, secciones, entidades, relaciones, vectores) reside en una base de datos por proyecto: un archivo SQLite
 gestionado en `<data>/projects`, o una base de datos PostgreSQL aprovisionada mediante la única conexión PostgreSQL guardada. Los proyectos creados
@@ -202,7 +202,7 @@ flowchart LR
 ```
 
 1. **Orígenes.** Un conector enumera los archivos de una carpeta: un árbol de trabajo de Git (`git ls-files`, respeta `.gitignore`, marca los archivos
-   sin confirmar, admite worktrees vinculados), una referencia de Git o un espejo privado de un repositorio remoto (lee blobs confirmados, nunca el árbol
+   sin confirmar, admite worktrees vinculados), una referencia de Git o una réplica privada de un repositorio remoto (lee blobs confirmados, nunca el árbol
    de trabajo), o el sistema de archivos sin más (interpreta `.gitignore`). La selección de archivos (`FileSelection/FileFilter.cs`) aplica las listas de extensiones, las
    exclusiones y las reglas para archivos con secretos.
 2. **Detección de cambios.** Los ids de blobs de Git o el tamaño y la fecha de modificación permiten omitir los archivos sin cambios; un hash SHA-256 del contenido confirma un cambio. Los archivos
@@ -214,7 +214,7 @@ flowchart LR
    archivos con el analizador de corpus `tree-sitter-calls`; los demás lenguajes (Kotlin, Swift, PowerShell, ...) se procesan con el analizador estructural `code`,
    que también actúa como alternativa del analizador Tree-sitter, y los formatos de configuración con el analizador `config`. La versión del analizador
    forma parte de la huella de cada documento, por lo que una nueva versión del analizador vuelve a analizar sus archivos. Más detalles:
-   [Analizadores e idiomas](./analyzers.md).
+   [Analizadores y lenguajes](./analyzers.md).
 4. **Almacenamiento.** Un documento se sustituye de forma atómica junto con sus fragmentos, secciones y hechos. Los hechos se delimitan por origen (`file`,
    `corpus:<analyzer>`, `linker:mentions`).
 5. **Vinculación** (`KnowledgeLinker`, `EntityResolver`). Los destinos de las relaciones se resuelven dentro del proyecto y de sus proyectos vinculados: primero por
@@ -260,7 +260,7 @@ reconstrucción completa vuelve a obtenerlo todo. El diagnóstico de los archivo
 ## Búsqueda y recuperación de información {#search-and-retrieval}
 
 La búsqueda por palabras clave (FTS5 en SQLite, `tsvector` en PostgreSQL) y la búsqueda semántica (un recorrido SIMD exacto de instantáneas vectoriales en memoria en
-SQLite, pgvector en PostgreSQL) se ejecutan en cada base de datos de proyecto. El modo Híbrida fusiona las dos listas mediante fusión de rangos recíprocos. Cuando la consulta
+SQLite, pgvector en PostgreSQL) se ejecutan en cada base de datos de proyecto. El modo híbrido fusiona las dos listas mediante fusión de rangos recíprocos. Cuando la consulta
 nombra un símbolo que define uno de los archivos de origen presentes en los resultados (su nombre de archivo o una entidad indexada), las coincidencias en archivos de prueba pierden una pequeña
 parte configurable de su puntuación (*Configuración → Valores predeterminados de búsqueda → Penalización de archivos de prueba*, 10 % de forma predeterminada, 0 = desactivada), de modo que la definición aparece
 antes que sus pruebas; las consultas sobre pruebas no se ven afectadas (`TestFiles`, [Las definiciones antes que sus pruebas](../user-guide/search.mdx#definitions-before-tests)).
@@ -268,11 +268,11 @@ Los resultados se agrupan por documento y se paginan; entre proyectos, el enruta
 del grafo (dependencias, análisis de impacto, relaciones entre entidades) recorren las relaciones resueltas con filtros de certeza, en anchura, con
 límites de profundidad y de nodos.
 
-### El explorador del grafo {#the-graph-explorer}
+### El explorador de grafos {#the-graph-explorer}
 
 El explorador (`/graph` en la interfaz, `/api/v1/graph/explorer/…`, las herramientas MCP `get_architecture_map`, `get_file_dependencies` y
 `get_cross_project_map`) se construye únicamente a partir de hechos indexados respaldados por los orígenes. Sus vistas se describen en la guía del usuario
-([Explorador del grafo](../user-guide/graph-explorer.mdx)); su funcionamiento interno:
+([Explorador de grafos](../user-guide/graph-explorer.mdx)); su funcionamiento interno:
 
 - Los **ids de nodo** están cualificados por proyecto y son estables: `e:{project}|{entity key}` (entidades), `f:{project}/{source}/{path}` (archivos), `d:…`
   (directorios), `s:…` (carpetas de origen), `m:…` (módulos), `p:{project}` (proyectos). Las entidades de distintos proyectos nunca se fusionan,
@@ -351,13 +351,13 @@ pregunta vuelve a comprobar los permisos de los proyectos.
 | stdio | `contextindex mcp` (`AddContextIndexMcpStdio`) | El lector local: el índice de este equipo, de solo lectura, nunca modifica el esquema. |
 | Streamable HTTP | `/mcp` en el host web | Claves de API o tokens de acceso OAuth; se aplican los permisos de los proyectos de quien realiza la llamada. |
 
-Las herramientas, sus parámetros y resultados: [Referencia de herramientas](../mcp/tools.md); conexión de clientes: [Conecte un agente de programación](../mcp/connect-a-client.md).
+Las herramientas, sus parámetros y resultados: [Referencia de herramientas](../mcp/tools.md); conexión de clientes: [Conectar un agente de programación](../mcp/connect-a-client.md).
 
 ## La API HTTP {#the-http-api}
 
 `ContextIndex.Api` asigna las rutas de la API versionada bajo `/api/v1` como API mínimas (`ApiEndpoints.cs` y un archivo por área), valida
 los parámetros, responde a los errores con detalles del problema (`ApiProblems.cs`) y se describe mediante un documento OpenAPI (`/openapi/v1.json`, con la
-referencia localizada en `/api/docs`). El host web se encarga de la autenticación (cookie de sesión, clave de API, token de portador OAuth) y de la regla CSRF
+referencia localizada en `/api/docs`). El host web se encarga de la autenticación (cookie de sesión, clave de API, token bearer OAuth) y de la regla CSRF
 (`src/ContextIndex.Web/Security`). Consulte [API HTTP](../http-api/index.md).
 
 ## El host de plugins {#the-plugin-host}
@@ -406,9 +406,9 @@ Los canales, los permisos y la configuración de entrega son temas de administra
 
 ## Páginas relacionadas {#related-pages}
 
-- [Analizadores e idiomas](./analyzers.md)
+- [Analizadores y lenguajes](./analyzers.md)
 - [Migraciones de bases de datos](./database-migrations.md)
 - [Pruebas](./testing.md)
-- [Ejecute desde Visual Studio](./visual-studio)
+- [Ejecutar desde Visual Studio](./visual-studio)
 - [SDK de plugins](./plugin-sdk.md)
 - [Referencia de herramientas MCP](../mcp/tools.md) y [API HTTP](../http-api/index.md)

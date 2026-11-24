@@ -5,7 +5,7 @@ description: "Claves de API personales de solo lectura para la API HTTP y los cl
 
 import Screenshot from '@site/src/components/Screenshot';
 
-En **Acceso a la API** puede crear sus **Claves de API** personales. Una clave permite que una herramienta, un script o un cliente MCP en otro equipo utilice
+En **Acceso a la API** puede crear sus **claves de API** personales. Una clave permite que una herramienta, un script o un cliente MCP en otro equipo utilice
 ContextIndex en su nombre: busca y lee los proyectos que usted puede leer. Las claves son de **solo lectura**: nunca pueden modificar un proyecto,
 una opción de configuración ni un usuario, y nunca tienen acceso a las rutas del servidor.
 
@@ -141,15 +141,15 @@ deshabilita su cuenta, los permisos de la clave cambian en consecuencia. Cuando 
 | Mensaje | Causa | Solución |
 |---|---|---|
 | <span class="ci-msg">Se requiere un nombre de 1 a 100 caracteres.</span> | El nombre está vacío o es demasiado largo. | Introduzca un nombre más corto. |
-| <span class="ci-msg">La caducidad debe estar entre 1 y 3650 días.</span> | Solo a través de la API: una caducidad fuera del intervalo. | Elija entre 1–3650 días, o ninguna. |
+| <span class="ci-msg">La caducidad debe estar entre 1 y 3650 días.</span> | Solo a través de la API: una caducidad fuera del intervalo. | Elija entre 1 y 3650 días, o ninguna. |
 | <span class="ci-msg">Proyecto(s) desconocido(s): …</span> | Se eliminó un proyecto mientras el formulario estaba abierto, o se envió un identificador incorrecto a través de la API. | Recargue la página y vuelva a seleccionar. |
 | <span class="ci-msg">Solo puede limitar las claves a proyectos que puede leer.</span> | Se seleccionó un proyecto que usted no puede leer (a través de la API). | Seleccione solo proyectos que pueda leer. |
 | <span class="ci-msg">Solo los usuarios que han iniciado sesión pueden crear claves de API.</span> | Se utilizó una clave para crear otra clave. | Cree las claves en el navegador, tras iniciar sesión. |
 | <span class="ci-msg">Solo los administradores pueden crear claves para otros usuarios.</span> | Se solicitó una clave para otro usuario a través de la API. | Pídaselo a un administrador. |
 | <span class="ci-msg">No puede revocar esta clave.</span> | Se trata de la clave de otro usuario y usted no tiene permisos de administrador. | Pídaselo al propietario o a un administrador. |
 | <span class="ci-msg">Clave de API no encontrada.</span> | Ninguna clave tiene este identificador (se envió un identificador incorrecto a través de la API). | Recargue la página. |
-| Un cliente recibe `401` (*Clave de API no válida, caducada o revocada.*) | Clave incorrecta, incompleta, revocada o caducada. | Vuelva a copiar la clave completa, o cree una nueva. |
-| Un cliente recibe `401` (*El propietario de la clave de API está deshabilitado.*) | Se deshabilitó la cuenta del propietario. | Un administrador habilita la cuenta, o el cliente utiliza la clave de otro usuario. |
+| Un cliente recibe `401` (*Invalid, expired or revoked API key.*) | Clave incorrecta, incompleta, revocada o caducada. | Vuelva a copiar la clave completa, o cree una nueva. |
+| Un cliente recibe `401` (*The API key owner is disabled.*) | Se deshabilitó la cuenta del propietario. | Un administrador habilita la cuenta, o el cliente utiliza la clave de otro usuario. |
 | Un cliente recibe `403` | El endpoint necesita una sesión de navegador (las claves son de solo lectura), o la clave no tiene permiso para leer el proyecto. | Utilice el navegador para las tareas de gestión; cree una clave que incluya el proyecto. |
 
 ## Casos de uso {#use-cases}

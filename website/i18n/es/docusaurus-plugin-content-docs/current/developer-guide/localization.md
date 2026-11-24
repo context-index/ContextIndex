@@ -31,7 +31,7 @@ localización de solicitudes, el endpoint `/culture/set` y el selector la consul
 El proyecto mantiene las versiones en inglés y alemán. Los demás idiomas se tradujeron con asistencia de IA y se comprueban
 automáticamente (conjunto completo de claves, marcadores de posición, ausencia de valores vacíos) y mediante la revisión de la interfaz, pero aún no los han revisado hablantes nativos.
 Se agradecen las correcciones de hablantes nativos: modifique `SharedResource.<code>.resx` en una solicitud de incorporación de cambios (consulte
-[Contribuir](./contributing.md)).
+[Contribuciones y versiones](./contributing.md)).
 
 :::
 
@@ -52,7 +52,7 @@ Cuando falta una clave en un idioma, se utiliza el texto en inglés como alterna
 ### Nombres de las claves {#key-names}
 
 Las claves usan PascalCase y suelen comenzar con el prefijo de su área, para que los textos relacionados queden juntos al ordenarlos. Los prefijos más habituales son:
-`Ai` (modelos de IA locales), `Chat`, `Ntf` (notificaciones), `Plugin`, `Mon` (supervisión), `Gx` (explorador del grafo), `Model`, `Project`,
+`Ai` (modelos de IA locales), `Chat`, `Ntf` (notificaciones), `Plugin`, `Mon` (supervisión), `Gx` (explorador de grafos), `Model`, `Project`,
 `Upd` (actualizaciones), `Diag` (diagnóstico), `Db`, `Database` y `Storage`, `Rn` (notas de la versión), `Gs` (búsqueda global), `Nav`
 (navegación), `Setup` y `Svc_` para los mensajes del servicio. Elija el prefijo de la página o del componente al que pertenece el texto.
 
@@ -107,7 +107,7 @@ enlace a `/culture/set?culture=<code>&returnUrl=…` (`Security/AccountEndpoints
 - vuelve a `returnUrl` (solo direcciones locales). Un código desconocido no cambia nada.
 
 El selector es un elemento desplegable `<details>`: el botón muestra la bandera actual y el código abreviado (`EN`, `AR` …) y tiene el nombre
-«Idioma: Inglés» (`LanguagePickerLabel`) para los lectores de pantalla; la lista muestra la bandera y el nombre nativo de cada idioma. Funciona
+«Idioma: English» (`LanguagePickerLabel`) para los lectores de pantalla; la lista muestra la bandera y el nombre nativo de cada idioma. Funciona
 sin scripts; `wwwroot/js/ci.js` añade las teclas de flecha, Inicio/Fin, Escape y el cierre al hacer clic fuera. Las banderas son decorativas
 (`alt=""`), archivos SVG alojados en el propio servidor procedentes de [flag-icons](https://github.com/lipis/flag-icons) (MIT, `wwwroot/lib/flag-icons`, incluidos en
 `THIRD-PARTY-NOTICES.md`), porque Windows no representa los emojis de banderas.
@@ -237,7 +237,7 @@ La referencia de la API en `/api/docs` (Scalar) sigue el idioma de la interfaz d
 
 ## Pruebas {#tests}
 
-| Clase de prueba | Conjunto de pruebas | Comprobaciones |
+| Clase de pruebas | Conjunto de pruebas | Comprobaciones |
 |---|---|---|
 | `LanguageTests` | Web (bUnit) | Nueve idiomas con banderas, nombres nativos y un archivo de recursos para cada uno; para cada idioma, el mismo conjunto de claves que en inglés, sin valores vacíos y con los mismos marcadores de posición; cada cadena de formato se renderiza con argumentos de ejemplo (sin `FormatException`; los textos de plural también con las cantidades 0, 1, 2, 3, 11, 100 y 1234); cada texto de plural incluye exactamente las categorías de su idioma; todos los mensajes del servicio están traducidos; el alemán usa «du» y ortografía suiza; las claves que faltan recurren al inglés; el árabe aplica formato con dígitos latinos y el calendario gregoriano; el selector enumera todos los idiomas y muestra el actual; `<html>` tiene el idioma y la dirección; los iconos direccionales se reflejan; las fuentes cubren el griego y el árabe |
 | `LocalizationTests` | Web (bUnit) | Los mensajes del servicio tienen recursos con los mismos marcadores de posición y se muestran con la referencia cultural de la interfaz; el marcado de los componentes no contiene texto en inglés escrito directamente |
@@ -252,4 +252,4 @@ La referencia de la API en `/api/docs` (Scalar) sigue el idioma de la interfaz d
 - [Sistema de diseño](./design-system.md): tokens, componentes y reglas de la interfaz.
 - [Documentación y capturas de pantalla](./documentation.md): el sitio de documentación y sus traducciones.
 - [Pruebas](./testing.md): ejecución de los conjuntos de pruebas.
-- [Contribuir y publicar versiones](./contributing.md).
+- [Contribuciones y versiones](./contributing.md).

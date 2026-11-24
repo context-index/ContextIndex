@@ -24,7 +24,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`PUT /api/v1/admin/notifications/webhooks/{id}`](#put-admin-notifications-webhooks-id) | Modificar un webhook del sistema (url null conserva la URL; secretos: null conserva, "" elimina). | Administrador |
 | [`DELETE /api/v1/admin/notifications/webhooks/{id}`](#delete-admin-notifications-webhooks-id) | Eliminar un webhook del sistema. | Administrador |
 | [`POST /api/v1/admin/notifications/webhooks/{id}/test`](#post-admin-notifications-webhooks-id-test) | Enviar ahora un mensaje de prueba a un webhook del sistema. | Administrador |
-| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Registro de entregas, de la más reciente a la más antigua (estado, intentos, error depurado de datos sensibles; nunca los secretos del mensaje). Pagine con ?before=&lt;nextBeforeId>. | Administrador |
+| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Registro de entregas, primero lo más reciente (estado, intentos, error saneado; nunca secretos de los mensajes). Pagine con ?before=&lt;nextBeforeId>. | Administrador |
 | [`POST /api/v1/admin/notifications/deliveries/{id}/retry`](#post-admin-notifications-deliveries-id-retry) | Volver a poner en cola una entrega con error o suprimida (auditado). | Administrador |
 | [`GET /api/v1/admin/notifications/telegram`](#get-admin-notifications-telegram) | Usuarios con un chat de Telegram conectado. | Administrador |
 | [`PUT /api/v1/admin/notifications/users/{userId}/telegram`](#put-admin-notifications-users-userid-telegram) | Establecer (o eliminar con null) el id de chat de Telegram de un usuario, verificado por el administrador (auditado). | Administrador |
@@ -507,7 +507,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/deliveries` {#get-admin-notifications-deliveries}
 
-Registro de entregas, de la más reciente a la más antigua (estado, intentos, error depurado de datos sensibles; nunca los secretos del mensaje). Pagine con ?before=&lt;nextBeforeId>.
+Registro de entregas, primero lo más reciente (estado, intentos, error saneado; nunca secretos de los mensajes). Pagine con ?before=&lt;nextBeforeId>.
 
 | | |
 |---|---|
@@ -559,7 +559,7 @@ Volver a poner en cola una entrega con error o suprimida (auditado).
 
 | Nombre | En | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `id` | ruta | integer (int64) | sí |  | Id de la entrega.<br/>Rango: de 1 al límite del servidor. |
+| `id` | ruta | integer (int64) | sí |  | Id de la entrega.<br/>Intervalo: 1 al límite del servidor. |
 | `X-Requested-With` | encabezado | string, one of `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**

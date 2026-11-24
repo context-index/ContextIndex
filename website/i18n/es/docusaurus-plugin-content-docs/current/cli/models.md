@@ -1,6 +1,6 @@
 ---
 title: "contextindex models"
-description: "Liste, descargue, verifique y elimine los modelos de embeddings locales desde la línea de comandos, con aceptación de licencias, servidores espejo e instalación sin conexión."
+description: "Liste, descargue, verifique y elimine los modelos de embeddings locales desde la línea de comandos, con aceptación de licencias, réplicas e instalación sin conexión."
 ---
 
 `contextindex models` gestiona los **modelos de embeddings** del catálogo: los modelos que convierten texto en vectores para la búsqueda semántica e
@@ -19,7 +19,7 @@ sin argumentos equivale a `models list`.
 
 :::note[Solo modelos de embeddings]
 
-Los modelos del Chat de IA (archivos GGUF para llama.cpp) no se gestionan con la CLI: descárguelos y asígnelos en la aplicación web, en
+Los modelos del chat de IA (archivos GGUF para llama.cpp) no se gestionan con la CLI: descárguelos y asígnelos en la aplicación web, en
 [Modelos de IA locales](../user-guide/local-ai-models).
 
 :::
@@ -45,7 +45,7 @@ medida, también para código fuente), `Large` (alta calidad, descarga de gran t
 
 Descarga los archivos del modelo, comprueba cada archivo con el **SHA-256** y el tamaño fijados en el catálogo y los instala en
 `<data>/models/<model>`. El progreso se muestra como porcentaje en stderr. Si la operación se completa correctamente:
-<span class="ci-msg">Modelo «&lt;model&gt;» instalado y verificado. Un servidor en ejecución generará los embeddings de los fragmentos pendientes en su próxima ejecución de indexación.</span>
+<span class="ci-msg">Model '&lt;model&gt;' installed and verified. A running server embeds pending chunks with its next indexing run.</span>
 
 - Los archivos se escriben en una carpeta temporal junto a la de destino y solo se trasladan a su ubicación definitiva una vez verificados todos ellos. Si la descarga falla
   o se interrumpe, la versión instalada (si la hay) no cambia; la siguiente descarga elimina los restos de intentos
@@ -59,16 +59,16 @@ Descarga los archivos del modelo, comprueba cada archivo con el **SHA-256** y el
 
 Los modelos con condiciones de licencia (actualmente **EmbeddingGemma**, con las condiciones de uso de Gemma) requieren `--accept-license`. Si se omite:
 
-<span class="ci-msg">error: «embeddinggemma-300m» se distribuye bajo las condiciones de uso de Gemma (https://ai.google.dev/gemma/terms). Lea las
-condiciones y repita la operación con --accept-license para aceptarlas.</span> (código de salida `2`)
+<span class="ci-msg">error: 'embeddinggemma-300m' is licensed under the Gemma Terms of Use (https://ai.google.dev/gemma/terms). Read the terms and
+repeat with --accept-license to accept them.</span> (código de salida `2`)
 
 Con `--accept-license`, la aceptación se escribe en el registro de auditoría (`model.license-accepted`, actor `cli`, con la licencia y su
 URL) antes de que comience la descarga.
 
-### Servidores espejo e instalación sin conexión {#mirrors-and-offline-installation}
+### Réplicas e instalación sin conexión {#mirrors-and-offline-installation}
 
 De forma predeterminada, los archivos proceden del repositorio original del modelo en Hugging Face. Para redes corporativas, establezca
-`ContextIndex__Models__DownloadBaseUrl` en un servidor espejo compatible con Hugging Face (con la misma estructura de rutas,
+`ContextIndex__Models__DownloadBaseUrl` en una réplica compatible con Hugging Face (con la misma estructura de rutas,
 `{base}/{organization}/{repository}/resolve/{revision}/{file}`). La comprobación SHA-256 se aplica en ambos casos.
 
 Si no dispone de acceso a la red, copie los archivos del modelo (para el modelo predeterminado, `model.onnx` y `tokenizer.json`) en
@@ -78,10 +78,10 @@ Si no dispone de acceso a la red, copie los archivos del modelo (para el modelo 
 
 | Mensaje | Código de salida | Causa y solución |
 |---|---|---|
-| <span class="ci-msg">error: Modelo desconocido «&lt;model&gt;».</span> | `2` | No es un identificador del catálogo. `contextindex models list` muestra los identificadores. |
-| <span class="ci-msg">error: La suma de comprobación de &lt;file&gt; no coincide: se esperaba &lt;sha256&gt;, se obtuvo &lt;sha256&gt;.</span> | `2` | La descarga (o el servidor espejo) proporcionó bytes distintos. No se ha instalado nada; vuelva a intentarlo y compruebe el servidor espejo. |
-| <span class="ci-msg">error: &lt;file&gt; es más grande de lo esperado (…).</span> | `2` | El servidor envió más datos de los permitidos por el catálogo. No se ha instalado nada. |
-| `Unhandled exception. System.Net.Http.HttpRequestException: …` | otro | No hay conexión con el servidor de descargas (sin conexión, proxy, cortafuegos, URL incorrecta del servidor espejo). Compruebe la red o utilice un servidor espejo o la instalación sin conexión. |
+| <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | No es un identificador del catálogo. `contextindex models list` muestra los identificadores. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | La descarga (o la réplica) proporcionó bytes distintos. No se ha instalado nada; vuelva a intentarlo y compruebe la réplica. |
+| <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | El servidor envió más datos de los permitidos por el catálogo. No se ha instalado nada. |
+| `Unhandled exception. System.Net.Http.HttpRequestException: …` | otro | No hay conexión con el servidor de descargas (sin conexión, proxy, cortafuegos, URL incorrecta de la réplica). Compruebe la red o utilice una réplica o la instalación sin conexión. |
 
 ## models verify {#models-verify}
 
@@ -89,10 +89,10 @@ Comprueba que todos los archivos de un modelo instalado estén presentes y tenga
 
 | Salida | Código de salida |
 |---|---|
-| <span class="ci-msg">Todos los archivos del modelo están presentes y verificados.</span> | `0` |
-| <span class="ci-msg">Falta &lt;file&gt; en &lt;data&gt;/models/&lt;model&gt;.</span> | `1` |
-| <span class="ci-msg">&lt;file&gt; tiene una suma de comprobación inesperada.</span> | `1` |
-| <span class="ci-msg">Modelo del catálogo desconocido; los modelos personalizados no se verifican.</span> | `1` |
+| <span class="ci-msg">All model files are present and verified.</span> | `0` |
+| <span class="ci-msg">&lt;file&gt; is missing in &lt;data&gt;/models/&lt;model&gt;.</span> | `1` |
+| <span class="ci-msg">&lt;file&gt; has an unexpected checksum.</span> | `1` |
+| <span class="ci-msg">Unknown catalog model; custom models are not verified.</span> | `1` |
 
 ## models delete {#models-delete}
 
@@ -100,9 +100,9 @@ Elimina la carpeta del modelo en `<data>/models`.
 
 | Salida | Código de salida |
 |---|---|
-| <span class="ci-msg">Modelo «&lt;model&gt;» eliminado. El mantenimiento quitará sus vectores cuando ningún perfil lo utilice.</span> | `0` |
-| <span class="ci-msg">El modelo «&lt;model&gt;» no está instalado.</span> | `1` |
-| <span class="ci-msg">error: Modelo desconocido «&lt;model&gt;».</span> | `2` |
+| <span class="ci-msg">Model '&lt;model&gt;' deleted. Its vectors are removed by maintenance once no profile uses it.</span> | `0` |
+| <span class="ci-msg">Model '&lt;model&gt;' is not installed.</span> | `1` |
+| <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` |
 
 Los proyectos cuyo perfil de embeddings utilice un modelo eliminado pasan a utilizar la búsqueda por palabras clave (con una advertencia) hasta que el modelo se instale
 de nuevo. Los vectores almacenados se conservan hasta que ningún perfil de embeddings utilice ya el modelo.

@@ -31,8 +31,8 @@ página: abra la página mediante la URL que utilizarán sus agentes (no mediant
 
 <span class="ci-ui">Ejecuta ContextIndex como servidor MCP stdio en este equipo. No requiere acceso a la red ni clave de API.</span>
 
-1. **<span class="ci-ui">Usar la CLI de ContextIndex</span>**: <span class="ci-ui">El servidor MCP se ejecuta mediante el comando «mcp» de la CLI,
-   en el equipo donde se ejecuta su agente.</span> El bloque de código <span class="ci-ui">CLI de ContextIndex en este servidor</span> muestra la
+1. **<span class="ci-ui">Usar la CLI de ContextIndex</span>**: <span class="ci-ui">El servidor MCP se ejecuta como el comando «mcp» de la CLI, en
+   el equipo donde se ejecuta su agente.</span> El bloque de código <span class="ci-ui">CLI de ContextIndex en este servidor</span> muestra la
    ruta completa de `contextindex(.exe)` cuando la CLI está instalada junto con el host web (a su lado, en su subcarpeta `cli/` o en la carpeta `cli/`
    situada junto a `web/` en el archivo de versión); de lo contrario, muestra solo `contextindex` (el comando disponible en el `PATH`, tal como lo proporcionan la herramienta de .NET y la
    imagen de contenedor), con una nota que indica cómo instalar la CLI.
@@ -49,7 +49,7 @@ web.
 <span class="ci-ui">Endpoint Streamable HTTP para asistentes de IA en otros equipos. Autentíquese con una clave de API personal.</span>
 
 - <span class="ci-ui">Endpoint</span>: la dirección MCP, `<base URL>/mcp`, con <span class="ci-ui">Copiar URL</span>.
-- Cuando el endpoint está desactivado, aparece la advertencia <span class="ci-msg">El endpoint MCP remoto está deshabilitado
+- Cuando el endpoint está desactivado, aparece la advertencia <span class="ci-msg">The remote MCP endpoint is disabled
   (ContextIndex:RemoteMcp:Enabled = false).</span>
 
 1. **<span class="ci-ui">Crear una clave de API</span>**: <span class="ci-ui">Sustituya cix_YOUR_API_KEY por una clave de la página Claves de API,
@@ -101,7 +101,7 @@ claude mcp add --transport http contextindex https://contextindex.example.org/mc
 
 A continuación, ejecute `/mcp` en Claude Code y elija autenticarse: el navegador abre el inicio de sesión de ContextIndex y la
 [página de consentimiento](./remote-mcp.md#consent). Esto requiere un cliente OAuth registrado o el registro dinámico de clientes; consulte
-[MCP remoto mediante HTTP](./remote-mcp.md#oauth).
+[MCP remoto a través de HTTP](./remote-mcp.md#oauth).
 
 ## Claude Desktop y otros clientes JSON {#json-clients}
 
@@ -131,8 +131,8 @@ En JSON, las barras inversas de las rutas de Windows se duplican: `"C:\\Users\\<
 Codex CLI guarda sus servidores MCP en `~/.codex/config.toml` (en un proyecto de confianza, también en `.codex/config.toml`; la extensión de Codex para el IDE
 lee el mismo archivo). La página Integraciones y MCP tiene una opción predefinida **Codex CLI** en ambas pestañas: un bloque <span class="ci-ui">Codex CLI (línea
 de comandos)</span> con el comando `codex mcp add`, que escribe la entrada por usted, y la misma entrada como tabla de `~/.codex/config.toml`
-para pegar. <span class="ci-ui">Codex lee ~/.codex/config.toml y, en un proyecto de confianza, también .codex/config.toml; la extensión de Codex para el IDE
-utiliza el mismo archivo. Añada la tabla allí o ejecute el comando anterior, que la escribe por usted.</span>
+para pegar. <span class="ci-ui">Codex lee ~/.codex/config.toml y, en un proyecto de confianza, también .codex/config.toml; la extensión de Codex para IDE usa
+el mismo archivo. Añada allí la tabla o ejecute el comando de arriba, que la escribe por usted.</span>
 
 **Local (stdio).** El comando corresponde a la CLI instalada junto con el host web (también en `cli/`, junto a `web/`, en el archivo de versión), o a `contextindex` en el `PATH` (la carpeta `cli/` del archivo o la
 [herramienta de .NET](../cli/index.md#net-tool)); el directorio de datos es el de esta instalación:
@@ -154,7 +154,7 @@ Las rutas de Windows se escriben como cadenas literales de TOML entre comillas s
 `command = 'C:\ContextIndex\cli\contextindex.exe'`. Codex espera 10 segundos a que se inicie un servidor stdio; en un equipo lento, añada
 `startup_timeout_sec = 30` a la entrada (consulte [Problemas de conexión MCP](../troubleshooting/mcp-connection.md)).
 
-**Remoto (Streamable HTTP).** Codex lee la clave de API de una variable de entorno y la envía como token de portador:
+**Remoto (Streamable HTTP).** Codex lee la clave de API de una variable de entorno y la envía como token bearer:
 
 ```bash
 codex mcp add contextindex --url https://contextindex.example.org/mcp --bearer-token-env-var CONTEXTINDEX_API_KEY
@@ -166,8 +166,8 @@ url = "https://contextindex.example.org/mcp"
 bearer_token_env_var = "CONTEXTINDEX_API_KEY"
 ```
 
-<span class="ci-ui">Codex lee la clave de API de la variable de entorno CONTEXTINDEX_API_KEY y la envía como token de portador, por lo que la
-clave nunca se guarda en config.toml. Establezca la variable en el entorno que inicia Codex.</span> La variable contiene una clave `cix_…` de
+<span class="ci-ui">Codex lee la clave de API de la variable de entorno CONTEXTINDEX_API_KEY y la envía como token bearer, de modo que la clave
+nunca se guarda en config.toml. Defina la variable en el entorno que inicia Codex.</span> La variable contiene una clave `cix_…` de
 [Acceso a la API](../user-guide/api-access.mdx).
 
 Los nombres de las opciones pueden cambiar entre versiones de Codex; `codex mcp --help` enumera los de su versión.
@@ -337,12 +337,12 @@ Si el host web utiliza PostgreSQL, el servidor local necesita la misma configura
 
 | Problema | Causa | Solución |
 |---|---|---|
-| El servidor local termina inmediatamente con <span class="ci-msg">ContextIndex no está inicializado en este directorio de datos/base de datos. Inicie el host web una vez o ejecute «contextindex migrate»; el servidor MCP stdio nunca crea ni modifica una base de datos.</span> | El directorio de datos o la base de datos están vacíos, o el servidor busca en otro directorio de datos. | Compruebe `ContextIndex__DataDirectory`. Inicie el host web una vez o ejecute `contextindex migrate`. |
-| <span class="ci-msg">El esquema de la base de datos es anterior a esta versión de ContextIndex (…; migraciones pendientes: …). El servidor MCP stdio nunca actualiza las bases de datos: inicie el host web o ejecute «contextindex migrate».</span> | La CLI es más reciente que la base de datos (por ejemplo, tras actualizar solo la CLI). | Inicie el nuevo host web una vez (actualiza la base de datos) o ejecute `contextindex migrate`; consulte [contextindex migrate](../cli/migrate.md). |
+| El servidor local termina inmediatamente con <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | El directorio de datos o la base de datos están vacíos, o el servidor busca en otro directorio de datos. | Compruebe `ContextIndex__DataDirectory`. Inicie el host web una vez o ejecute `contextindex migrate`. |
+| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | La CLI es más reciente que la base de datos (por ejemplo, tras actualizar solo la CLI). | Inicie el nuevo host web una vez (actualiza la base de datos) o ejecute `contextindex migrate`; consulte [contextindex migrate](../cli/migrate.md). |
 | El agente no enumera ningún proyecto | Los proyectos están deshabilitados, aún no se han indexado o el servidor lee otro directorio de datos (por ejemplo, el `%LOCALAPPDATA%` de otro usuario). | Compare la ruta de <span class="ci-ui">El servidor local lee el índice en …</span> con el `env` de su configuración. |
 | El agente informa de que se ha agotado el tiempo de espera al iniciarse | `dotnet run` compila primero el proyecto. | Utilice una CLI publicada (consulte [Desde una copia del código fuente](#from-source)). |
 | `command not found` / `'contextindex' is not recognized` | La CLI no está en el `PATH` del agente. | Utilice la ruta completa de `contextindex(.exe)`. |
-| Remoto: `401 Unauthorized` | La clave de API falta, es incorrecta, ha caducado o se ha revocado, o el token OAuth ha caducado. | Cree una clave nueva; compruebe que el encabezado sea exactamente `Authorization: Bearer cix_…` o `X-Api-Key: cix_…`. Consulte [MCP remoto mediante HTTP](./remote-mcp.md#errors). |
+| Remoto: `401 Unauthorized` | La clave de API falta, es incorrecta, ha caducado o se ha revocado, o el token OAuth ha caducado. | Cree una clave nueva; compruebe que el encabezado sea exactamente `Authorization: Bearer cix_…` o `X-Api-Key: cix_…`. Consulte [MCP remoto a través de HTTP](./remote-mcp.md#errors). |
 | Remoto: `429 Too Many Requests` | Se ha alcanzado el límite de solicitudes de la clave o del usuario. | Espere el número de segundos indicado en `Retry-After`; consulte [límites de solicitudes](./remote-mcp.md#rate-limits). |
 | Remoto: `404` en `/mcp` | El endpoint está desactivado (`ContextIndex:RemoteMcp:Enabled=false`) o un proxy no reenvía la ruta. | Actívelo o corrija la ruta del proxy. |
 | Remoto: `406 Not Acceptable` | El cliente (o una herramienta de prueba) no acepta `text/event-stream`. | Envíe `Accept: application/json, text/event-stream`. |
@@ -351,7 +351,7 @@ Si el host web utiliza PostgreSQL, el servidor local necesita la misma configura
 ## Páginas relacionadas {#related-pages}
 
 - [MCP](./index.md): local frente a remoto, lo que el servidor nunca hace.
-- [MCP remoto mediante HTTP](./remote-mcp.md): claves de API, OAuth, límites y errores.
+- [MCP remoto a través de HTTP](./remote-mcp.md): claves de API, OAuth, límites y errores.
 - [Referencia de herramientas](./tools.md).
 - [Acceso a la API](../user-guide/api-access.mdx): creación y revocación de claves de API.
 - [contextindex mcp](../cli/mcp.md).

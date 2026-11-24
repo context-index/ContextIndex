@@ -4,27 +4,27 @@ description: "Compile, ejecute, pruebe y amplíe ContextIndex: por dónde empeza
 ---
 
 La guía para desarrolladores está dirigida a quienes compilan, modifican, prueban o publican versiones de ContextIndex, y a los desarrolladores de plugins autorizados. Los usuarios y
-administradores encontrarán los temas que les corresponden en la [guía de usuario](../user-guide/index.md) y en [Administración](../administration/index.md); las secciones de referencia
+administradores encontrarán los temas que les corresponden en la [guía del usuario](../user-guide/index.md) y en [Administración](../administration/index.md); las secciones de referencia
 ([CLI](../cli/index.md), [MCP](../mcp/index.md), [API HTTP](../http-api/index.md)) sirven a ambos grupos.
 
 ## Por dónde empezar {#where-to-start}
 
 1. **[Ejecutar desde Visual Studio](developer-guide/visual-studio)**: desde un repositorio recién clonado hasta ContextIndex en funcionamiento, los proyectos que se pueden iniciar, los puertos, el directorio
-   de datos, Depuración y Release.
-2. **[Arquitectura](./architecture.md)**: los proyectos y sus dependencias, el enrutamiento del almacenamiento, la canalización de indexación, el entorno de ejecución del chat,
+   de datos, Debug y Release.
+2. **[Arquitectura](./architecture.md)**: los proyectos y sus dependencias, el enrutamiento del almacenamiento, el proceso de indexación, el entorno de ejecución del chat,
    MCP, la API y el host de plugins.
-3. **[Pruebas](./testing.md)**: las cuatro baterías de pruebas, las variables para activarlas expresamente y la política sobre pruebas inestables.
-4. **[Contribuciones y versiones](./contributing.md)**: la licencia y el acuerdo de contribución, el flujo de trabajo, el control de versiones y la canalización
+3. **[Pruebas](./testing.md)**: las cuatro conjuntos de pruebas, las variables para activarlas expresamente y la política sobre pruebas inestables.
+4. **[Contribuciones y versiones](./contributing.md)**: la licencia y el acuerdo de contribución, el flujo de trabajo, el control de versiones y el flujo
    de publicación de versiones.
 
 ## Las páginas de esta guía {#pages}
 
 | Página | Léala cuando… |
 |---|---|
-| [Ejecutar desde Visual Studio](developer-guide/visual-studio) | configure la solución o inicie la aplicación web, el AppHost de Aspire, la CLI o el proveedor de identidades de prueba. |
-| [Arquitectura](./architecture.md) | necesite un mapa del código: módulos, hosts, servicios en segundo plano, almacenamiento, canalización, búsqueda y grafo, chat, MCP, plugins, notificaciones. |
+| [Ejecutar desde Visual Studio](developer-guide/visual-studio) | configure la solución o inicie la aplicación web, el AppHost de Aspire, la CLI o el proveedor de identidad de prueba. |
+| [Arquitectura](./architecture.md) | necesite un mapa del código: módulos, hosts, servicios en segundo plano, almacenamiento, proceso de indexación, búsqueda y grafo, chat, MCP, plugins, notificaciones. |
 | [Analizadores y lenguajes](./analyzers.md) | trabaje en un analizador o necesite saber qué extrae ContextIndex de un lenguaje. |
-| [Pruebas](./testing.md) | ejecute, escriba o depure pruebas, o configure PostgreSQL, los modelos o la GPU para las baterías de pruebas opcionales. |
+| [Pruebas](./testing.md) | ejecute, escriba o depure pruebas, o configure PostgreSQL, los modelos o la GPU para las conjuntos de pruebas opcionales. |
 | [Migraciones de bases de datos](./database-migrations.md) | modifique el esquema de gestión (EF Core, ambos proveedores) o el esquema de conocimiento. |
 | [Localización](./localization.md) | añada o modifique un texto de la interfaz de usuario, un idioma o el comportamiento de derecha a izquierda. |
 | [Sistema de diseño](./design-system.md) | cree o modifique componentes de la interfaz de usuario: tokens, componentes, temas, la política de seguridad de contenido. |
@@ -52,7 +52,7 @@ los textos del producto siguen mencionando se conservan como referencias de una 
 | `API.md` | [API HTTP](../http-api/index.md) y la referencia en `/api/docs` de una instancia |
 | `UPGRADING.md`, `DEPLOYMENT.md` | [Instalación](../installation/index.md) y [Actualización](../installation/upgrading.md); los comandos en [`migrate`](../cli/migrate.md) y [`backup`](../cli/backup.md) |
 | `CONFIGURATION.md`, `DATABASE.md`, `SECURITY.md`, `OBSERVABILITY.md`, `NOTIFICATIONS.md`, `UPDATES.md`, las partes de `PLUGINS.md` dirigidas a administradores | [Administración](../administration/index.md) |
-| `CHAT.md`, `EMBEDDINGS.md`, la interfaz de usuario de `GRAPH.md` | [Guía de usuario](../user-guide/index.md): [Chat de IA](../user-guide/ai-chat.mdx), [Modelos de IA locales](user-guide/local-ai-models), [Modelos y embeddings](../user-guide/models-and-embeddings.mdx), [Explorador del grafo](../user-guide/graph-explorer.mdx) |
+| `CHAT.md`, `EMBEDDINGS.md`, la interfaz de usuario de `GRAPH.md` | [Guía del usuario](../user-guide/index.md): [Chat de IA](../user-guide/ai-chat.mdx), [Modelos de IA locales](user-guide/local-ai-models), [Modelos y embeddings](../user-guide/models-and-embeddings.mdx), [Explorador de grafos](../user-guide/graph-explorer.mdx) |
 
 `docs/brand` (logotipos) y `docs/images/showcase` (las imágenes del README) permanecen donde están.
 
