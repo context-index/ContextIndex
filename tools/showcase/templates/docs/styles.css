@@ -16,13 +16,13 @@
     --badge-fill: #0E8F7E;
     --badge-ink: #FFFFFF;
     --badge-ring: #FFFFFF;
-    --leader: rgba(14, 143, 126, 0.55);
+    --leader: rgba(14, 143, 126, 0.8);
 }
 :root[data-theme="dark"][data-style="aurora"], :root[data-theme="dark"][data-style="spotlight"], :root[data-theme="dark"][data-style="studio"] {
     --badge-fill: #5EEAD4;
     --badge-ink: #04201C;
     --badge-ring: #F2F4F8;
-    --leader: rgba(94, 234, 212, 0.55);
+    --leader: rgba(94, 234, 212, 0.8);
 }
 
 [data-style]:not([data-style="classic"]) #stage::before { display: none; }
@@ -78,7 +78,7 @@
 }
 [data-style]:not([data-style="classic"]) .badge::after { content: none; }
 
-/* Leader lines: from a gutter badge to the start of its element, drawn only where they cross no text and no ring (docs.js). */
+/* Leader lines: from every badge to a dot at its element, across no text and no other ring (docs.js, markers.js rule 4). */
 .leader { position: absolute; height: 0; border-top: 1px solid var(--leader); pointer-events: none; }
 .leader::after {
     content: "";

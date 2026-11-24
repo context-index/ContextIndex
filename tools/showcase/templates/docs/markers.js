@@ -8,14 +8,21 @@
 //      then after it, then below it. A marker may cover an element's border or empty padding, never text, a control or another marker.
 //   3. Never far away: within MAX_DISTANCE of its element's box (rule 2) or level with its row in the gutter (rule 1), and always
 //      nearer to its own element than to any other marked one. No fallback to the image edge: when no place is free, the image fails.
+//   4. With leader lines (the new styles): every marker keeps room for a line from its circle to a dot at its element (at least
+//      LEADER_MIN px of line between the circle's outline and the dot), and that line crosses no text, no control, no other ring and
+//      no other marked element. A place without such a line is not taken.
 
 export const MARKER_RADIUS = 11;
 /** The badge's ring of surface colour around the green circle (box-shadow 0 0 0 2px in shot.html). */
 export const OUTLINE = 2;
-/** Most distance from a marker's centre to its element's box (rule 2). */
-export const MAX_DISTANCE = 28;
-const GAP = 6;                                  // between a badge and the element it sits before or after
-const ABOVE = 4;                                // between a badge and the element it sits above or below
+/** Most distance from a marker's centre to its element's box (rule 2): a short leader line fits in between. */
+export const MAX_DISTANCE = 44;
+/** Least visible length of a leader line, between the badge's outline and the dot at the element (rule 4). */
+export const LEADER_MIN = 6;
+/** The dot at the end of a leader line sits this far before its element's box (its radius with its outline, and half a pixel). */
+export const DOT_GAP = 5;
+const GAP = 18;                                 // between a badge and the element it sits before or after (room for its line)
+const ABOVE = 18;                               // between a badge and the element it sits above or below
 const CLEAR = MARKER_RADIUS + OUTLINE;          // the badge with its outline: from its centre to any text or control
 const AIR = 1;                                  // placement keeps this much more between a badge's outline and any text or control
 const SPACING = 2 * CLEAR + 2;                  // centre to centre of two badges
@@ -27,6 +34,57 @@ const GUTTER_SPAN = 96;                         // most distance from a gutter m
 /** Distance from a point to a box (zero inside). */
 export function distanceToBox({ x, y }, box) {
     return Math.hypot(Math.max(box.l - x, 0, x - box.r), Math.max(box.t - y, 0, y - box.b));
+}
+
+/**
+ * The leader line of a badge at p to its target box: from the badge's outline (plus 1 px) straight to the nearest point of the box,
+ * where the dot sits. A badge level with its target gets a horizontal line, one above or below it a vertical one. Returns
+ * {x1, y1, x2, y2, length} (length: the visible line between the outline and the dot; negative when the badge touches the box).
+ */
+export function leaderOf(p, target) {
+    const ex = Math.min(Math.max(p.x, target.l), target.r), ey = Math.min(Math.max(p.y, target.t), target.b);
+    const d = Math.hypot(ex - p.x, ey - p.y);
+    const from = MARKER_RADIUS + OUTLINE + 1;
+    if (d <= from + DOT_GAP) return { x1: p.x, y1: p.y, x2: ex, y2: ey, length: d - from - DOT_GAP };
+    const ux = (ex - p.x) / d, uy = (ey - p.y) / d;
+    // The dot sits just outside the element (its edge half a pixel off), never over the element's first letter.
+    return { x1: p.x + ux * from, y1: p.y + uy * from, x2: ex - ux * DOT_GAP, y2: ey - uy * DOT_GAP, length: d - from - DOT_GAP };
+}
+
+/** Whether a line segment passes through a box (shrunk by inset on every side). */
+export function segmentCrosses(s, box, inset = 0) {
+    const l = box.l + inset, t = box.t + inset, r = box.r - inset, b = box.b - inset;
+    if (r <= l || b <= t) return false;
+    let t0 = 0, t1 = 1;
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
+    for (const [pp, q] of [[-dx, s.x1 - l], [dx, r - s.x1], [-dy, s.y1 - t], [dy, b - s.y1]]) {
+        if (pp === 0) { if (q < 0) return false; continue; }
+        const u = q / pp;
+        if (pp < 0) { if (u > t1) return false; if (u > t0) t0 = u; }
+        else { if (u < t0) return false; if (u < t1) t1 = u; }
+    }
+    return t1 - t0 > 1e-6;
+}
+
+/** The segment without its last few pixels (the dot touches its element; the element's own text there is not crossed). */
+function shortened(s, by) {
+    const len = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+    if (len <= by) return { ...s, x2: s.x1, y2: s.y1 };
+    const k = (len - by) / len;
+    return { ...s, x2: s.x1 + (s.x2 - s.x1) * k, y2: s.y1 + (s.y2 - s.y1) * k };
+}
+
+/** Why a leader line does not work (null: it does): too short, or across text, a control, another ring or another marked element. */
+export function leaderProblem(line, i, { obstacles, rings, regions, targets }) {
+    if (line.length < LEADER_MIN) return "too close for a line";
+    const path = shortened(line, 1);
+    const own = regions[i], target = targets[i];
+    if (obstacles.some(o => !within(o, own) && !within(o, target) && segmentCrosses(path, o, 0.5))) return "line across text";
+    // A ring around the element (the section it belongs to) is not crossed: the line stays inside it.
+    const holds = g => { const cx = (own.l + own.r) / 2, cy = (own.t + own.b) / 2; return cx > g.l && cx < g.r && cy > g.t && cy < g.b; };
+    if (rings.some((g, j) => j !== i && !holds(g) && segmentCrosses(path, g, -1))) return "line across a ring";
+    if (regions.some((r, j) => j !== i && !within(own, r) && segmentCrosses(path, r, 0.5))) return "line across another element";
+    return null;
 }
 
 /**
@@ -62,6 +120,7 @@ export function placeMarkers(input) {
     const texts = input.texts ?? obstacles;
     const rings = input.rings ?? [];
     const lines = input.lines ?? targets.map(t => (t.t + Math.min(t.b, t.t + 40)) / 2);
+    const leaders = input.leaders === true;
     const cropWidth = input.cropWidth ?? (view.r - view.l);
     const toStart = rtl ? 1 : -1;
     const startOf = b => rtl ? b.r : b.l;
@@ -94,6 +153,7 @@ export function placeMarkers(input) {
             : borderDistance(p, g) < CLEAR + 1)) return "ring";
         const own = avoid === texts ? textPieces : pieces;
         if (!(p.gutter ? gutterAligned(p, i, regions, own, rtl) : near(p, i, regions, own))) return "not beside its element";
+        if (leaders) return leaderProblem(leaderOf(p, targets[i]), i, { obstacles: avoid, rings, regions, targets });
         return null;
     };
 
@@ -115,11 +175,14 @@ export function placeMarkers(input) {
         const aboveX = narrow ? (t.l + t.r) / 2 : startOf(t) - toStart * MARKER_RADIUS;
         const aboveEndX = endOf(t) + toStart * MARKER_RADIUS;
         const above = t.t - ABOVE - MARKER_RADIUS, below = t.b + ABOVE + MARKER_RADIUS;
-        // Before: GAP away, or closer where the next column's text leaves less room.
-        candidates.push(...[GAP, GAP - 2, GAP - 3].map(gap => ({ x: startOf(t) + toStart * (gap + MARKER_RADIUS), y, side: "before" })));
+        // Before: GAP away, or closer where the next column's text leaves less room (still with room for a line), or a little
+        // further where a line needs to clear something.
+        candidates.push(...[GAP, GAP - 3, GAP + 8].map(gap => ({ x: startOf(t) + toStart * (gap + MARKER_RADIUS), y, side: "before" })));
         candidates.push(
             { x: aboveX, y: above, side: "above" },
             { x: endOf(rings[i] ?? spans[i]) - toStart * (GAP + MARKER_RADIUS), y, side: "after" },
+            // Further after the first line: past a longer line below it (a value under its label), the line still short.
+            ...[8, 16, 24, 32, 40].map(more => ({ x: endOf(rings[i] ?? spans[i]) - toStart * (GAP + more + MARKER_RADIUS), y, side: "after" })),
             { x: aboveX, y: below, side: "below" },
             ...(narrow ? [] : [{ x: aboveEndX, y: above, side: "above" }, { x: aboveEndX, y: below, side: "below" }]));
         // A line full of text (percent, phase and time left of a load): a gutter on its start side, level with the line, the
@@ -130,7 +193,7 @@ export function placeMarkers(input) {
         candidates.push(...gutters.map(x => ({ x, y, gutter: true, side: "gutter" })));
         // A row of buttons with no room around them: on a corner of the element, over its border or empty padding (never over its
         // text or icon, which the obstacles hold); a ringed element's badge stays just outside its ring.
-        const box = rings[i] ?? r, out = rings[i] ? 9 : 3;
+        const box = rings[i] ?? r, out = leaders ? 20 : rings[i] ? 9 : 3;
         for (const [cx, cy] of [[startOf(box), box.t], [endOf(box), box.t], [startOf(box), box.b], [endOf(box), box.b]]) {
             candidates.push({ x: cx + (cx === box.l ? -out : out), y: cy + (cy === box.t ? -out : out), side: "corner" });
         }
@@ -181,7 +244,7 @@ export function placeMarkers(input) {
  * their element or level with its row in the gutter on the reading-start side (mirrored in Arabic), over no text box and no other
  * marker. Returns the problems ("image: marker n: reason"), empty when everything passes.
  */
-export function validateMarkers({ image, rtl, regions, pieces, markers, texts, stage }) {
+export function validateMarkers({ image, rtl, regions, pieces, markers, texts, stage, leaders, targets, rings, obstacles }) {
     const problems = [];
     pieces ??= regions.map(r => [r]);
     const fail = (i, reason) => problems.push(`${image}: marker ${i + 1}: ${reason}`);
@@ -205,6 +268,18 @@ export function validateMarkers({ image, rtl, regions, pieces, markers, texts, s
         for (let j = 0; j < i; j++) {
             const o = markers[j];
             if (Math.hypot(m.x - o.x, m.y - o.y) < m.radius + o.radius + 2 * OUTLINE - 0.25) fail(i, `overlaps marker ${j + 1}`);
+        }
+        // Rule 4: a line from the circle to a dot at the element, short and clear.
+        if (leaders) {
+            const line = leaders[i];
+            if (!line) { fail(i, "has no line to its element"); return; }
+            const target = targets?.[i] ?? regions[i];
+            const length = Math.hypot(line.x2 - line.x1, line.y2 - line.y1);
+            if (length < LEADER_MIN - 0.5) fail(i, `its line is ${length.toFixed(1)} px long (at least ${LEADER_MIN})`);
+            if (distanceToBox({ x: line.x2, y: line.y2 }, target) > DOT_GAP + 1.5) fail(i, "its line does not end at its element");
+            if (Math.hypot(line.x1 - m.x, line.y1 - m.y) > m.radius + OUTLINE + 2) fail(i, "its line does not start at the marker");
+            const crossed = leaderProblem({ ...line, length }, i, { obstacles: texts, rings: rings ?? [], regions, targets: targets ?? regions });
+            if (crossed && crossed !== "too close for a line") fail(i, `its ${crossed.replace("line ", "line goes ")}`);
         }
     });
     return problems;
