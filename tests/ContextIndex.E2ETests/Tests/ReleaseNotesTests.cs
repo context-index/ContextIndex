@@ -76,12 +76,18 @@ public sealed class ReleaseNotesTests(ReleaseNotesServerFixture fixture, Playwri
         await Expect(Page).ToHaveURLAsync(new Regex("/release-notes$"));
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Release notes", Level = 1 })).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("rn-installed-badge")).ToHaveTextAsync("You are on v" + ProductInfo.Current.Version);
+        // The versions since the last seen one (0.1.0) are marked; the installed one is the newest of them.
+        await Expect(Page.GetByTestId("rn-new-since")).ToContainTextAsync("the versions after v0.1.0");
+        await Expect(Page.GetByTestId("rn-release").First.GetByTestId("rn-new-for-you")).ToHaveTextAsync("New for you");
+        await ScreenshotAsync("whats-new-since");
         // Visiting the page clears everything, also after a reload (a new circuit reads the stored state).
         await Expect(Dot).ToHaveCountAsync(0);
         await Expect(Notice).ToHaveCountAsync(0);
         await Expect(NavEntry).Not.ToContainTextAsync("New");
         await Page.ReloadAsync();
         await WaitForInteractiveAsync();
+        await Expect(Page.GetByTestId("rn-new-since")).ToHaveCountAsync(0);
+        await Expect(Page.GetByTestId("rn-new-for-you")).ToHaveCountAsync(0);
         await GotoAsync("/projects");
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Projects", Level = 1 })).ToBeVisibleAsync();
         await Expect(Dot).ToHaveCountAsync(0);
@@ -174,7 +180,10 @@ public sealed class ReleaseNotesTests(ReleaseNotesServerFixture fixture, Playwri
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = Text("RnTitle", "ar"), Level = 1 })).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("rn-english-note")).ToContainTextAsync(Text("RnEnglishOnly", "ar"));
         await Expect(Page.GetByTestId("rn-release").First.GetByTestId("rn-highlights")).ToContainTextAsync(Text("RnSectionHighlights", "ar"));
-        await Page.GetByTestId("rn-all-changes").First.ClickAsync();
+        // This user lived through an upgrade: the installed version is marked as new and its changes are open without a click.
+        await Expect(Page.GetByTestId("rn-release").First.GetByTestId("rn-new-for-you")).ToHaveTextAsync(Text("RnNewForYou", "ar"));
+        await Expect(Page.GetByTestId("rn-new-since")).ToContainTextAsync("v0.1.0");
+        await Expect(Page.GetByTestId("rn-all-changes").First).ToHaveAttributeAsync("aria-expanded", "true");
         await Expect(Page.GetByTestId("rn-changes").First).ToBeVisibleAsync();
 
         // English notes are left-to-right lists inside the right-to-left page; inline code stays left-to-right.

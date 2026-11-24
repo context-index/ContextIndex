@@ -2281,12 +2281,14 @@
   <!-- Release infrastructure: updates (/admin/updates), versioning, plugin manifests -->
   <data name="NavUpdates" xml:space="preserve"><value>Updates</value></data>
   <data name="NotifyUpdateAvailable" xml:space="preserve"><value>Update available: {0}</value></data>
+  <data name="NotifySecurityUpdateAvailable" xml:space="preserve"><value>Security update available: {0}</value></data>
   <data name="UpdBadge" xml:space="preserve"><value>New</value></data>
   <data name="UpdSubtitle" xml:space="preserve"><value>Installed version, optional update check and upgrade instructions</value></data>
   <data name="UpdCheckNow" xml:space="preserve"><value>Check now</value></data>
   <data name="UpdLoadFailed" xml:space="preserve"><value>The update status could not be loaded.</value></data>
   <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>Update checks are disabled by the server configuration (ContextIndex:Updates:Allowed=false). No outbound connection is made.</value></data>
   <data name="UpdAvailable" xml:space="preserve"><value>ContextIndex {0} is available. Installed: {1}.</value></data>
+  <data name="UpdSecurityAvailable" xml:space="preserve"><value>ContextIndex {0} is available and its release notes list security fixes. Installed: {1}. Plan the upgrade soon.</value></data>
   <data name="UpdNeverChecked" xml:space="preserve"><value>No check has run yet. The periodic check is enabled; use "Check now" to check immediately.</value></data>
   <data name="UpdOffByDefault" xml:space="preserve"><value>The update check is off: ContextIndex makes no outbound connection for updates until you enable it below or press "Check now".</value></data>
   <data name="UpdUpToDate" xml:space="preserve"><value>ContextIndex {0} is up to date.</value></data>
@@ -3685,6 +3687,8 @@
   <data name="RnBadgeSecurity" xml:space="preserve"><value>Security</value></data>
   <data name="RnNoticeTitle" xml:space="preserve"><value>ContextIndex was updated to {0}</value></data>
   <data name="RnNoticeOpen" xml:space="preserve"><value>See what's new</value></data>
+  <data name="RnNewSince" xml:space="preserve"><value>New since your last visit: the notes of the versions after {0} are marked below. New versions: {1}.</value></data>
+  <data name="RnNewForYou" xml:space="preserve"><value>New for you</value></data>
   <data name="RnNoticeDismiss" xml:space="preserve"><value>Dismiss the update notice</value></data>
   <data name="RnVersionLinkTitle" xml:space="preserve"><value>Release notes of this version</value></data>
   <data name="RnVersionLinkLabel" xml:space="preserve"><value>Version {0}, open the release notes</value></data>

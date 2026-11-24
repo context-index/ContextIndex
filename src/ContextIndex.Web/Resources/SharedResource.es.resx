@@ -2274,12 +2274,14 @@
   <data name="Svc_PgDatabaseExists" xml:space="preserve"><value>Ya existe una base de datos llamada '{0}' en el servidor.</value></data>
   <data name="NavUpdates" xml:space="preserve"><value>Actualizaciones</value></data>
   <data name="NotifyUpdateAvailable" xml:space="preserve"><value>Actualización disponible: {0}</value></data>
+  <data name="NotifySecurityUpdateAvailable" xml:space="preserve"><value>Actualización de seguridad disponible: {0}</value></data>
   <data name="UpdBadge" xml:space="preserve"><value>Nuevo</value></data>
   <data name="UpdSubtitle" xml:space="preserve"><value>Versión instalada, comprobación opcional de actualizaciones e instrucciones de actualización</value></data>
   <data name="UpdCheckNow" xml:space="preserve"><value>Comprobar ahora</value></data>
   <data name="UpdLoadFailed" xml:space="preserve"><value>No se pudo cargar el estado de las actualizaciones.</value></data>
   <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>La comprobación de actualizaciones está deshabilitada por la configuración del servidor (ContextIndex:Updates:Allowed=false). No se realiza ninguna conexión saliente.</value></data>
   <data name="UpdAvailable" xml:space="preserve"><value>ContextIndex {0} está disponible. Instalada: {1}.</value></data>
+  <data name="UpdSecurityAvailable" xml:space="preserve"><value>ContextIndex {0} está disponible y sus notas de la versión incluyen correcciones de seguridad. Instalada: {1}. Planifique la actualización pronto.</value></data>
   <data name="UpdNeverChecked" xml:space="preserve"><value>Aún no se ha realizado ninguna comprobación. La comprobación periódica está habilitada; use «Comprobar ahora» para comprobar de inmediato.</value></data>
   <data name="UpdOffByDefault" xml:space="preserve"><value>La comprobación de actualizaciones está desactivada: ContextIndex no realiza ninguna conexión saliente para actualizaciones hasta que la habilite a continuación o pulse «Comprobar ahora».</value></data>
   <data name="UpdUpToDate" xml:space="preserve"><value>ContextIndex {0} está actualizado.</value></data>
@@ -3673,6 +3675,8 @@
   <data name="RnBadgeSecurity" xml:space="preserve"><value>Seguridad</value></data>
   <data name="RnNoticeTitle" xml:space="preserve"><value>ContextIndex se actualizó a {0}</value></data>
   <data name="RnNoticeOpen" xml:space="preserve"><value>Ver las novedades</value></data>
+  <data name="RnNewSince" xml:space="preserve"><value>Novedades desde su última visita: las notas de las versiones posteriores a {0} están marcadas abajo. Versiones nuevas: {1}.</value></data>
+  <data name="RnNewForYou" xml:space="preserve"><value>Nuevo para usted</value></data>
   <data name="RnNoticeDismiss" xml:space="preserve"><value>Cerrar el aviso de actualización</value></data>
   <data name="RnVersionLinkTitle" xml:space="preserve"><value>Notas de esta versión</value></data>
   <data name="RnVersionLinkLabel" xml:space="preserve"><value>Versión {0}, abrir las notas de la versión</value></data>

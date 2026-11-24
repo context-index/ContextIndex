@@ -2274,12 +2274,14 @@
   <data name="Svc_PgDatabaseExists" xml:space="preserve"><value>توجد بالفعل قاعدة بيانات باسم '{0}' على الخادم.</value></data>
   <data name="NavUpdates" xml:space="preserve"><value>التحديثات</value></data>
   <data name="NotifyUpdateAvailable" xml:space="preserve"><value>يتوفر تحديث: {0}</value></data>
+  <data name="NotifySecurityUpdateAvailable" xml:space="preserve"><value>يتوفر تحديث أمني: {0}</value></data>
   <data name="UpdBadge" xml:space="preserve"><value>جديد</value></data>
   <data name="UpdSubtitle" xml:space="preserve"><value>الإصدار المثبَّت، والتحقق الاختياري من التحديثات، وتعليمات الترقية</value></data>
   <data name="UpdCheckNow" xml:space="preserve"><value>التحقق الآن</value></data>
   <data name="UpdLoadFailed" xml:space="preserve"><value>تعذّر تحميل حالة التحديث.</value></data>
   <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>التحقق من التحديثات معطَّل في إعدادات الخادم (ContextIndex:Updates:Allowed=false). لا يُجرى أي اتصال صادر.</value></data>
   <data name="UpdAvailable" xml:space="preserve"><value>يتوفر ContextIndex {0}. المثبَّت: {1}.</value></data>
+  <data name="UpdSecurityAvailable" xml:space="preserve"><value>يتوفر ContextIndex {0} وتذكر ملاحظات الإصدار إصلاحات أمنية. المثبَّت: {1}. خطِّط للترقية قريبًا.</value></data>
   <data name="UpdNeverChecked" xml:space="preserve"><value>لم يُجرَ أي تحقق بعد. التحقق الدوري مفعَّل؛ استخدم «التحقق الآن» للتحقق فورًا.</value></data>
   <data name="UpdOffByDefault" xml:space="preserve"><value>التحقق من التحديثات متوقف: لا يجري ContextIndex أي اتصال صادر للتحديثات حتى تفعّله أدناه أو تضغط على «التحقق الآن».</value></data>
   <data name="UpdUpToDate" xml:space="preserve"><value>ContextIndex {0} محدَّث.</value></data>
@@ -3673,6 +3675,8 @@
   <data name="RnBadgeSecurity" xml:space="preserve"><value>أمان</value></data>
   <data name="RnNoticeTitle" xml:space="preserve"><value>تم تحديث ContextIndex إلى {0}</value></data>
   <data name="RnNoticeOpen" xml:space="preserve"><value>اطّلع على الجديد</value></data>
+  <data name="RnNewSince" xml:space="preserve"><value>الجديد منذ زيارتك الأخيرة: ملاحظات الإصدارات اللاحقة لـ {0} مميَّزة أدناه. الإصدارات الجديدة: {1}.</value></data>
+  <data name="RnNewForYou" xml:space="preserve"><value>جديد لك</value></data>
   <data name="RnNoticeDismiss" xml:space="preserve"><value>إغلاق إشعار التحديث</value></data>
   <data name="RnVersionLinkTitle" xml:space="preserve"><value>ملاحظات هذا الإصدار</value></data>
   <data name="RnVersionLinkLabel" xml:space="preserve"><value>الإصدار {0}، فتح ملاحظات الإصدار</value></data>

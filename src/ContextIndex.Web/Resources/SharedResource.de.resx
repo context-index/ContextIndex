@@ -2274,12 +2274,14 @@
   <data name="Svc_PgDatabaseExists" xml:space="preserve"><value>Auf dem Server existiert bereits eine Datenbank namens '{0}'.</value></data>
   <data name="NavUpdates" xml:space="preserve"><value>Updates</value></data>
   <data name="NotifyUpdateAvailable" xml:space="preserve"><value>Update verfügbar: {0}</value></data>
+  <data name="NotifySecurityUpdateAvailable" xml:space="preserve"><value>Sicherheitsupdate verfügbar: {0}</value></data>
   <data name="UpdBadge" xml:space="preserve"><value>Neu</value></data>
   <data name="UpdSubtitle" xml:space="preserve"><value>Installierte Version, optionale Update-Prüfung und Upgrade-Anleitung</value></data>
   <data name="UpdCheckNow" xml:space="preserve"><value>Jetzt prüfen</value></data>
   <data name="UpdLoadFailed" xml:space="preserve"><value>Der Update-Status konnte nicht geladen werden.</value></data>
   <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>Update-Prüfungen sind durch die Serverkonfiguration deaktiviert (ContextIndex:Updates:Allowed=false). Es wird keine ausgehende Verbindung aufgebaut.</value></data>
   <data name="UpdAvailable" xml:space="preserve"><value>ContextIndex {0} ist verfügbar. Installiert: {1}.</value></data>
+  <data name="UpdSecurityAvailable" xml:space="preserve"><value>ContextIndex {0} ist verfügbar und die Versionshinweise nennen Sicherheitskorrekturen. Installiert: {1}. Plane die Aktualisierung bald.</value></data>
   <data name="UpdNeverChecked" xml:space="preserve"><value>Es wurde noch nicht geprüft. Die regelmässige Prüfung ist aktiv; mit „Jetzt prüfen“ sofort prüfen.</value></data>
   <data name="UpdOffByDefault" xml:space="preserve"><value>Die Update-Prüfung ist aus: ContextIndex baut für Updates keine ausgehende Verbindung auf, bis du sie unten aktivierst oder „Jetzt prüfen“ wählst.</value></data>
   <data name="UpdUpToDate" xml:space="preserve"><value>ContextIndex {0} ist aktuell.</value></data>
@@ -3673,6 +3675,8 @@
   <data name="RnBadgeSecurity" xml:space="preserve"><value>Sicherheit</value></data>
   <data name="RnNoticeTitle" xml:space="preserve"><value>ContextIndex wurde auf {0} aktualisiert</value></data>
   <data name="RnNoticeOpen" xml:space="preserve"><value>Sieh dir an, was neu ist</value></data>
+  <data name="RnNewSince" xml:space="preserve"><value>Neu seit deinem letzten Besuch: Die Hinweise zu den Versionen nach {0} sind unten markiert. Neue Versionen: {1}.</value></data>
+  <data name="RnNewForYou" xml:space="preserve"><value>Neu für dich</value></data>
   <data name="RnNoticeDismiss" xml:space="preserve"><value>Update-Hinweis schliessen</value></data>
   <data name="RnVersionLinkTitle" xml:space="preserve"><value>Versionshinweise dieser Version</value></data>
   <data name="RnVersionLinkLabel" xml:space="preserve"><value>Version {0}, Versionshinweise öffnen</value></data>

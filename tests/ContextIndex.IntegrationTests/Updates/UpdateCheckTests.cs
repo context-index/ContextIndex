@@ -40,13 +40,16 @@ public sealed class UpdateCheckTests
             """)) + "]";
 
     internal static async Task<(TestEnvironment Env, FakeGitHub GitHub, UpdateService Service)> CreateAsync(string installed = "1.1.0", string channel = "stable",
-        IReadOnlyDictionary<string, string?>? settings = null)
+        IReadOnlyDictionary<string, string?>? settings = null, Action<IServiceCollection>? configure = null)
     {
         var github = new FakeGitHub();
         var values = new Dictionary<string, string?> { ["ContextIndex:Updates:Repository"] = Repository };
         if (settings is not null) foreach (var (k, v) in settings) values[k] = v;
         var env = await TestEnvironment.CreateAsync(settingsOverrides: values, configureServices: s =>
-            s.AddHttpClient(GitHubReleaseClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => github));
+        {
+            s.AddHttpClient(GitHubReleaseClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => github);
+            configure?.Invoke(s);
+        });
         var service = env.Services.GetRequiredService<UpdateService>();
         service.Installed = ProductInfo.Parse(installed + "+0123456789abcdef", channel, null, Repository, null);
         return (env, github, service);
@@ -148,6 +151,67 @@ public sealed class UpdateCheckTests
         Assert.True(final.UpdateAvailable);
         Assert.Equal("0.9.0", final.Latest!.Version);
         Assert.DoesNotContain(UpdateWarnings.MajorUpgrade, final.Warnings);
+    }
+
+    /// <summary>The release workflow copies the CHANGELOG section into the GitHub release, so "### Security" marks a security release.</summary>
+    [Theory]
+    [InlineData("### Highlights\n\n- New\n\n### Security\n\n- Fixed a path traversal.\n", true)]
+    [InlineData("## Security\r\n\r\nPlain text counts as content.\r\n", true)]
+    [InlineData("### security ###\n- lower case and closing hashes\n", true)]
+    [InlineData("## Security\n\n### Details\n\n- A subsection belongs to the security section.\n", true)]
+    [InlineData("### Security\n\n### Fixed\n\n- An empty security section, then another section.\n", false)]
+    [InlineData("### Fixed\n\n- Security of the sign-in page was improved.\n", false)]
+    [InlineData("### Security fixes\n\n- Not the Keep a Changelog heading.\n", false)]
+    [InlineData("```\n### Security\n- inside a code block\n```\n", false)]
+    [InlineData("#Security\n- not a heading without a space\n", false)]
+    [InlineData("", false)]
+    public void A_security_section_in_the_notes_marks_a_security_release(string notes, bool security) =>
+        Assert.Equal(security, ReleaseNotesText.HasSecuritySection(notes));
+
+    [Fact]
+    public async Task A_newer_release_with_a_security_section_is_announced_as_a_warning()
+    {
+        var publisher = new Chat.CapturingPublisher();
+        var (env, github, service) = await CreateAsync(configure: s => s.AddSingleton<ContextIndex.Core.Notifications.INotificationPublisher>(publisher));
+        await using var _ = env;
+        // The security fix is in 1.2.0, the latest release 1.3.0 has none: an installation on 1.1.0 still needs the fix.
+        github.Respond = _ => FakeGitHub.Json(ReleasesJson(
+            ("v1.3.0", false, false, "### Added\n\n- feature"), ("v1.2.0", false, false, "### Security\n\n- Fixed a path traversal."),
+            ("v1.1.0", false, false, "### Security\n\n- An older fix that is installed already.")));
+
+        var status = await service.CheckNowAsync("admin", null, CancellationToken.None);
+
+        Assert.True(status.SecurityUpdate);
+        Assert.Equal("1.3.0", status.Latest!.Version);
+        Assert.Equal([false, true], status.Newer.Select(r => r.Security));
+        var item = env.Services.GetRequiredService<NotificationCenter>().Transient.Single();
+        Assert.Equal(UpdateService.SecurityNotificationKind, item.Kind);
+        Assert.Equal("warning", item.Severity);
+        Assert.Contains("security fixes", item.Message, StringComparison.Ordinal);
+        var sent = Assert.Single(await publisher.WaitForAsync(ContextIndex.Core.Notifications.NotificationEventTypes.UpdateAvailable));
+        Assert.Equal(ContextIndex.Core.Notifications.NotificationSeverity.Warning, sent.Severity);
+        Assert.Equal("Security update: ContextIndex 1.3.0 is available", sent.Title);
+        Assert.Equal("1.3.0", sent.Arguments![0]);
+
+        // With 1.2.0 installed, the remaining update has no security section: an ordinary, informational update.
+        service.Installed = ProductInfo.Parse("1.2.0+0123456789abcdef", "stable", null, Repository, null);
+        var later = await service.GetStatusAsync(CancellationToken.None);
+        Assert.True(later.UpdateAvailable);
+        Assert.False(later.SecurityUpdate);
+        item = env.Services.GetRequiredService<NotificationCenter>().Transient.Single();
+        Assert.Equal(UpdateService.NotificationKind, item.Kind);
+        Assert.Equal("info", item.Severity);
+    }
+
+    [Fact]
+    public async Task The_notification_channels_get_an_information_for_an_ordinary_update()
+    {
+        var publisher = new Chat.CapturingPublisher();
+        await new ContextIndex.Infrastructure.Notifications.UpdateNotifications(publisher).PublishAsync("1.3.0", "1.2.0", security: false, CancellationToken.None);
+        var sent = Assert.Single(publisher.Events);
+        Assert.Equal(ContextIndex.Core.Notifications.NotificationSeverity.Info, sent.Severity);
+        Assert.Equal("ContextIndex 1.3.0 is available", sent.Title);
+        Assert.Equal("update.available|1.3.0", sent.DedupKey);
     }
 
     [Fact]

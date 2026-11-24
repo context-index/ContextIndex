@@ -56,7 +56,7 @@ users in the event type matrix). *Scope*: which events a user (not an administra
 | | `ai.model.load_failed` | warning | in-app | yes | system | the chat model runtime: loading failed (the reason, file paths removed), or no room because too many models are loaded and none can be unloaded |
 | | `ai.model.out_of_memory` | critical | in-app, e-mail | yes | system | the chat model runtime: a model does not fit into the memory budget for AI models (needed and free memory) |
 | | `ai.model.download_finished`, `ai.model.download_failed` | info/warning | in-app | yes | user | model downloads: built-in embedding models and chat models (*Local AI models*; the administrator who started it is the user) |
-| Updates | `update.available` | info | in-app, e-mail | yes | system | the opt-in update check found a newer release (once per version) |
+| Updates | `update.available` | info | in-app, e-mail | yes | system | the opt-in update check found a newer release (once per version); warning when a newer release has a `Security` section in its notes ([UPDATES.md](UPDATES.md#notifications)) |
 | Security | `security.lockout` | warning | in-app, e-mail | yes | user | an account was locked after failed sign-ins |
 | | `security.api_key_created` | info | in-app | yes | user | a new API key |
 | | `security.admin_change` | info | in-app | yes | system | administrative changes (users, roles, permissions, settings, OAuth clients, notification channels …), from the audit log |
