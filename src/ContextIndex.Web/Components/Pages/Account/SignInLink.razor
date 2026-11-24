@@ -1,0 +1,51 @@
+@page "/account/sign-in-link"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@using ContextIndex.Modules.Identity.SignIn
+@inject IStringLocalizer<SharedResource> L
+@inject ContextIndex.Infrastructure.Configuration.ContextIndexOptions Options
+@inject SignInPolicyStore Policies
+@inject ISignInMailer Mailer
+@* Sign-in links by e-mail (docs/SECURITY.md, "Sign-in links"): offered only when an administrator allows them and e-mail works. The answer is
+   the same whether an account exists or not; the link works once, for 15 minutes, in this browser only. *@
+
+<PageTitle>@L["SignInLinkTitle"] · ContextIndex</PageTitle>
+
+<div class="ci-stack ci-stack-sm">
+    <h1>@L["SignInLinkTitle"]</h1>
+</div>
+@if (Sent == "1")
+{
+    <Callout Tone="Tone.Success" Live="true" data-testid="sign-in-link-sent">@L["SignInLinkSent"]</Callout>
+    <p class="ci-help">@L["SignInLinkSentHint"]</p>
+}
+else if (!available)
+{
+    <Callout Tone="Tone.Info" data-testid="sign-in-link-unavailable">@L["SignInLinkUnavailable"]</Callout>
+}
+else
+{
+    <p class="ci-text-2">@L["SignInLinkIntro"]</p>
+    <form method="post" action="/account/sign-in-link" class="ci-stack" data-testid="sign-in-link-form">
+        <AntiforgeryToken />
+        <div class="ci-field">
+            <label for="nameOrEmail" class="ci-label ci-label-required">@L["UserNameOrEmail"]</label>
+            <div class="ci-control"><input id="nameOrEmail" name="nameOrEmail" class="ci-input" autocomplete="username" required autofocus maxlength="256" /></div>
+        </div>
+        <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.Mail" data-testid="sign-in-link-send">@L["SignInLinkSend"]</Button>
+    </form>
+    <p class="ci-help">@L["SignInLinkSameBrowser"]</p>
+}
+<div class="ci-auth-links"><a href="/account/login">@L["BackToSignIn"]</a></div>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromQuery] private string? Sent { get; set; }
+
+    private bool available;
+
+    protected override async Task OnInitializedAsync() =>
+        available = (await Policies.GetAsync(HttpContext.RequestAborted)).AllowSignInLinks
+                    && await Mailer.LinksAvailableAsync(ContextIndex.Web.Security.RecoveryEndpoints.FallbackBaseUrl(HttpContext, Options), HttpContext.RequestAborted);
+}

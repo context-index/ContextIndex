@@ -19,12 +19,13 @@
     }
 
     <Section Title="@L["UserAccounts"]" Flush="true">
-        <DataTable Items="users" Caption="@L["UserAccounts"]" MinWidth="900px" Loading="loading" Key="u => u.Id">
+        <DataTable Items="users" Caption="@L["UserAccounts"]" MinWidth="1040px" Loading="loading" Key="u => u.Id">
             <HeaderContent>
                 <SortHeader Title="@L["UserName"]" SortBy="u => u.UserName" />
                 <SortHeader Title="@L["DisplayName"]" SortBy="u => u.DisplayName" />
                 <th scope="col">@L["Role"]</th>
                 <th scope="col">@L["Status"]</th>
+                <th scope="col">@L["SignInMethodsColumn"]</th>
                 <SortHeader Title="@L["LastLogin"]" SortBy="u => u.LastLoginAt" />
                 <SortHeader Title="@L["Created"]" SortBy="u => u.CreatedAt" />
                 <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
@@ -81,6 +82,37 @@
                         }
                     </div>
                 </td>
+                <td data-testid="user-sign-in-methods">
+                    @if (!string.IsNullOrEmpty(context.ExternalProvider))
+                    {
+                        <span class="ci-small ci-muted">@L["SignInMethodsAtProvider"]</span>
+                    }
+                    else if (signInCounts.GetValueOrDefault(context.Id) is not { Total: > 0 } counts)
+                    {
+                        <span class="ci-small ci-muted" data-testid="user-password-only">@L["SignInMethodsPasswordOnly"]</span>
+                    }
+                    else
+                    {
+                        <div class="ci-cluster">
+                            @if (counts.Passkeys > 0)
+                            {
+                                <Badge Icon="@Icons.Fingerprint" Title="@L["SignInKindPasskey"]" data-testid="user-passkeys">@counts.Passkeys</Badge>
+                            }
+                            @if (counts.AuthenticatorApps > 0)
+                            {
+                                <Badge Icon="@Icons.Timer" Title="@L["SignInKindAuthenticator"]" data-testid="user-authenticators">@counts.AuthenticatorApps</Badge>
+                            }
+                            @if (counts.EmailCodes > 0)
+                            {
+                                <Badge Icon="@Icons.Mail" Title="@L["SignInKindEmail"]" data-testid="user-email-codes">@counts.EmailCodes</Badge>
+                            }
+                            @if (counts.Sms > 0)
+                            {
+                                <Badge Icon="@Icons.Phone" Title="@L["SignInKindSms"]" data-testid="user-sms">@counts.Sms</Badge>
+                            }
+                        </div>
+                    }
+                </td>
                 <td class="ci-nowrap">@Ui.Date(context.LastLoginAt)</td>
                 <td class="ci-nowrap">@Ui.Date(context.CreatedAt)</td>
                 <td class="ci-actions">
@@ -96,6 +128,11 @@
                             <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Key" OnClick="() => OpenReset(context)" AriaLabel="@L["ResetPasswordFor", context.UserName]" Title="@L["ResetPassword"]" />
                             <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Shield" OnClick="() => RegenerateCodesAsync(context)"
                                     AriaLabel="@L["RegenerateRecoveryCodesFor", context.UserName]" Title="@L["RegenerateRecoveryCodes"]" data-testid="regenerate-recovery-codes" />
+                            @if (signInCounts.GetValueOrDefault(context.Id) is { Total: > 0 })
+                            {
+                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Fingerprint" OnClick="() => ResetSignInMethodsAsync(context)"
+                                        AriaLabel="@L["ResetSignInMethodsFor", context.UserName]" Title="@L["ResetSignInMethods"]" data-testid="reset-sign-in-methods" />
+                            }
                         }
                         <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Trash" OnClick="() => DeleteAsync(context)"
                                 Disabled="@(context.Id == CurrentScope?.UserId)" AriaLabel="@L["DeleteNamed", context.UserName]" Title="@L["Delete"]" />
@@ -237,6 +274,8 @@
         new("principalId", L["Principal"], "grant-principal"), new("level", L["AccessLevel"], "grant-level"));
 
     private IReadOnlyList<UserSummary> users = [];
+    private IReadOnlyDictionary<string, ContextIndex.Modules.Identity.SignIn.SignInMethodCounts> signInCounts =
+        new Dictionary<string, ContextIndex.Modules.Identity.SignIn.SignInMethodCounts>();
     private IReadOnlyList<PermissionSummary> permissions = [];
     private IReadOnlyList<Project> projects = [];
     private bool loading;
@@ -278,6 +317,14 @@
         }));
     }
 
+    private async Task ResetSignInMethodsAsync(UserSummary user)
+    {
+        if (!await Confirm.AskAsync(L["ResetSignInMethods"], L["ResetSignInMethodsConfirm", user.UserName], L["ResetSignInMethods"], L["Cancel"])) return;
+        if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<ContextIndex.Modules.Identity.SignIn.SignInMethodService>().ResetForUserAsync(scope, user.Id, ct)),
+                L["SignInMethodsReset", user.UserName]))
+            await LoadAsync();
+    }
+
     private async Task RegenerateCodesAsync(UserSummary user)
     {
         if (!await Confirm.AskAsync(L["RegenerateRecoveryCodes"], L["RegenerateRecoveryCodesConfirm", user.UserName], L["RegenerateRecoveryCodes"], L["Cancel"])) return;
@@ -296,6 +343,7 @@
             var userService = services.ServiceProvider.Get<UserService>();
             users = await userService.ListAsync(scope, Aborted);
             permissions = await userService.ListPermissionsAsync(scope, null, Aborted);
+            signInCounts = await services.ServiceProvider.Get<ContextIndex.Modules.Identity.SignIn.SignInMethodService>().CountsAsync(scope, Aborted);
             projects = await services.ServiceProvider.Get<ProjectService>().ListAsync(scope, Aborted);
         });
         loading = false;

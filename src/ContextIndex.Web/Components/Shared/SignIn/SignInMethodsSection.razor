@@ -1,0 +1,472 @@
+@inherits AppComponentBase
+@using ContextIndex.Modules.Identity.SignIn
+@inject IJSRuntime JS
+@inject ContextIndex.Infrastructure.Configuration.ContextIndexOptions Options
+@* Security section of the profile (docs/SECURITY.md, "Sign-in methods"): the user's passkeys, authenticator apps and code methods. Changes need a
+   confirmation of identity - a sign-in within the last minutes, the current password, or a passkey - valid for a few minutes. Accounts of an
+   identity provider manage their sign-in there. *@
+
+<Section Title="@L["SecuritySection"]" Description="@L["SecuritySectionHint"]" data-testid="profile-security">
+    @if (overview is null)
+    {
+        <Skeleton Lines="3" />
+    }
+    else if (!overview.IsLocal)
+    {
+        <p class="ci-text-2" data-testid="security-external">@L["SignInManagedByProvider"]</p>
+    }
+    else
+    {
+        <div class="ci-stack">
+            @if (overview.SecondFactorRequired)
+            {
+                <Callout Tone="@(overview.HasRequiredFactor ? Tone.Info : Tone.Warning)" Dense="true" Icon="@Icons.ShieldCheck" data-testid="security-required">
+                    @L[overview.IsAdministrator && overview.Policy.Requirement == TwoFactorRequirement.Administrators ? "SecurityRequiredAdministrators" : "SecurityRequiredEveryone"]
+                </Callout>
+            }
+            <p class="ci-small ci-text-2" data-testid="security-status">@L[SecondFactorCount > 0 ? "SecurityTwoStepOn" : "SecurityTwoStepOff"]</p>
+
+            @if (proofUntil is null)
+            {
+                <div class="ci-security-confirm" data-testid="security-confirm">
+                    <p class="ci-small">@L["SecurityConfirmIntro"]</p>
+                    <form @onsubmit="ConfirmPasswordAsync" class="ci-security-confirm-row">
+                        <TextField Type="password" @bind-Value="confirmPassword" Label="@L["CurrentPassword"]" Immediate="true" MaxLength="256" AutoComplete="current-password"
+                                   Id="security-confirm-password" Error="@ErrorFor("confirmPassword")" />
+                        <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Lock" Loading="busy" Disabled="@string.IsNullOrEmpty(confirmPassword)"
+                                data-testid="security-confirm-submit">@L["SecurityConfirm"]</Button>
+                    </form>
+                    @if (overview.Policy.AllowPasskeys && passkeyIssue is null && overview.Methods.Any(m => m.Kind == SignInMethodKinds.Passkey))
+                    {
+                        <div><Button Variant="ButtonVariant.Ghost" Icon="@Icons.Fingerprint" OnClick="ConfirmWithPasskeyAsync" Loading="busy"
+                                     data-testid="security-confirm-passkey">@L["SecurityConfirmWithPasskey"]</Button></div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="ci-small ci-muted" data-testid="security-confirmed">@L["SecurityConfirmedUntil", Ui.Time(proofUntil.Value)]</p>
+            }
+
+            @if (overview.Methods.Count == 0)
+            {
+                <p class="ci-muted" data-testid="security-no-methods">@L["SecurityNoMethods"]</p>
+            }
+            else
+            {
+                <ul class="ci-security-methods" data-testid="security-methods">
+                    @foreach (var method in overview.Methods)
+                    {
+                        <li class="ci-security-method" data-testid="security-method" data-kind="@method.Kind">
+                            <Icon Path="@KindIcon(method.Kind)" />
+                            <div class="ci-stack ci-stack-xs ci-security-method-text">
+                                <span class="ci-strong" data-testid="security-method-name">@DisplayName(method)</span>
+                                <span class="ci-small ci-muted">
+                                    @KindName(method.Kind)@(method.Target is null ? "" : " · " + method.Target) · @L["SecurityAdded", Ui.Date(method.CreatedAt)]@(method.LastUsedAt is { } used ? " · " + L["SecurityLastUsed", Ui.Date(used)] : "")
+                                </span>
+                            </div>
+                            <div class="ci-cluster ci-cluster-end">
+                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" Disabled="@(proofUntil is null)"
+                                        OnClick="() => OpenRename(method)" AriaLabel="@L["SecurityRenameNamed", DisplayName(method)]" Title="@L["SecurityRename"]"
+                                        data-testid="security-method-rename" />
+                                <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Trash" Disabled="@(proofUntil is null)"
+                                        OnClick="() => RemoveAsync(method)" AriaLabel="@L["SecurityRemoveNamed", DisplayName(method)]" Title="@L["SecurityRemove"]"
+                                        data-testid="security-method-remove" />
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+            @if (ErrorFor("method") is { } methodError)
+            {
+                <Callout Tone="Tone.Error" Dense="true" Live="true" data-testid="security-method-error">@methodError</Callout>
+            }
+
+            @if (overview.Policy.AllowPasskeys && passkeyIssue is { } issue)
+            {
+                <Callout Tone="Tone.Info" Dense="true" data-testid="passkey-unavailable">@issue</Callout>
+            }
+            @if (adding == SignInMethodKinds.Passkey)
+            {
+                <div class="ci-security-add" data-testid="security-add-passkey">
+                    <h3 class="ci-h4">@L["SignInKindPasskey"]</h3>
+                    <p class="ci-small ci-text-2">@L["PasskeyExplanation"]</p>
+                    <form @onsubmit="AddPasskeyAsync" class="ci-stack">
+                        <TextField @bind-Value="newName" Label="@L["SignInMethodName"]" Placeholder="@L["PasskeyNamePlaceholder"]" MaxLength="64" Immediate="true"
+                                   Id="security-passkey-name" Error="@ErrorFor("name")" />
+                        @if (passkeyError is not null)
+                        {
+                            <Callout Tone="Tone.Error" Dense="true" Live="true" data-testid="security-passkey-error">@passkeyError</Callout>
+                        }
+                        <div class="ci-cluster">
+                            <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Fingerprint" Loading="busy" data-testid="security-passkey-create">@L["PasskeyCreate"]</Button>
+                            <Button Variant="ButtonVariant.Ghost" OnClick="CancelAdd">@L["Cancel"]</Button>
+                        </div>
+                    </form>
+                </div>
+            }
+            else if (adding is SignInMethodKinds.Email or SignInMethodKinds.Sms)
+            {
+                <div class="ci-security-add" data-testid="@("security-add-" + adding)">
+                    <h3 class="ci-h4">@KindName(adding)</h3>
+                    @if (codeTarget is null)
+                    {
+                        <p class="ci-small ci-text-2">@L[adding == SignInMethodKinds.Sms ? "SmsCodeExplanation" : "EmailCodeExplanation"]</p>
+                        <form @onsubmit="SendVerificationAsync" class="ci-stack">
+                            @if (adding == SignInMethodKinds.Sms)
+                            {
+                                <TextField @bind-Value="newPhone" Label="@L["SmsPhoneNumber"]" Placeholder="+41 79 123 45 67" MaxLength="40" Immediate="true" Type="tel"
+                                           AutoComplete="tel" Id="security-sms-phone" Error="@ErrorFor("phone")" HelperText="@L["SmsPhoneHint"]" />
+                            }
+                            else if (ErrorFor("email") is { } emailError)
+                            {
+                                <Callout Tone="Tone.Error" Dense="true" Live="true">@emailError</Callout>
+                            }
+                            <div class="ci-cluster">
+                                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@(adding == SignInMethodKinds.Sms ? Icons.Phone : Icons.Mail)" Loading="busy"
+                                        Disabled="@(adding == SignInMethodKinds.Sms && string.IsNullOrWhiteSpace(newPhone))" data-testid="security-code-send">@L[adding == SignInMethodKinds.Sms ? "SmsCodeSend" : "EmailCodeSend"]</Button>
+                                <Button Variant="ButtonVariant.Ghost" OnClick="CancelAdd">@L["Cancel"]</Button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="ci-small ci-text-2" data-testid="security-code-sent">@L[adding == SignInMethodKinds.Sms ? "SmsCodeSentTo" : "EmailCodeSentTo", codeTarget]</p>
+                        <form @onsubmit="AddCodeMethodAsync" class="ci-stack">
+                            @if (adding == SignInMethodKinds.Sms)
+                            {
+                                <TextField @bind-Value="newName" Label="@L["SignInMethodName"]" Placeholder="@L["AuthenticatorNamePlaceholder"]" MaxLength="64" Immediate="true"
+                                           Id="security-sms-name" Error="@ErrorFor("name")" />
+                            }
+                            <TextField @bind-Value="newCode" Label="@L["TwoFactorReceivedCode"]" MaxLength="7" Immediate="true" Mono="true" AutoComplete="one-time-code"
+                                       Id="security-code-input" Error="@(ErrorFor("code") ?? ErrorFor("phone"))" inputmode="numeric" />
+                            <div class="ci-cluster">
+                                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" Loading="busy" Disabled="@string.IsNullOrWhiteSpace(newCode)"
+                                        data-testid="security-code-confirm">@L[adding == SignInMethodKinds.Sms ? "SmsCodeConfirm" : "EmailCodeConfirm"]</Button>
+                                <Button Variant="ButtonVariant.Ghost" OnClick="CancelAdd">@L["Cancel"]</Button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            }
+            else if (adding == SignInMethodKinds.Totp && authenticator is not null)
+            {
+                <div class="ci-security-add" data-testid="security-add-authenticator">
+                    <h3 class="ci-h4">@L["SignInKindAuthenticator"]</h3>
+                    <AuthenticatorSetupView Uri="@AuthenticatorUri" FormattedKey="@authenticator.FormattedKey" />
+                    <form @onsubmit="AddAuthenticatorAsync" class="ci-stack">
+                        <TextField @bind-Value="newName" Label="@L["SignInMethodName"]" Placeholder="@L["AuthenticatorNamePlaceholder"]" MaxLength="64" Immediate="true"
+                                   Id="security-authenticator-name" Error="@ErrorFor("name")" />
+                        <TextField @bind-Value="newCode" Label="@L["TwoFactorAuthenticatorCode"]" MaxLength="7" Immediate="true" Mono="true" AutoComplete="one-time-code"
+                                   Id="security-authenticator-code" Error="@ErrorFor("code")" inputmode="numeric" />
+                        <div class="ci-cluster">
+                            <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" Loading="busy" Disabled="@string.IsNullOrWhiteSpace(newCode)"
+                                    data-testid="security-authenticator-confirm">@L["AuthenticatorConfirm"]</Button>
+                            <Button Variant="ButtonVariant.Ghost" OnClick="CancelAdd">@L["Cancel"]</Button>
+                        </div>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <div class="ci-cluster" data-testid="security-add-buttons">
+                    @if (overview.Policy.AllowPasskeys && passkeyIssue is null)
+                    {
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Fingerprint" Disabled="@(proofUntil is null)" OnClick="StartPasskey"
+                                data-testid="security-add-passkey-button">@L["PasskeyAdd"]</Button>
+                    }
+                    @if (overview.Policy.AllowAuthenticatorApp)
+                    {
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Timer" Disabled="@(proofUntil is null)" OnClick="StartAuthenticatorAsync"
+                                data-testid="security-add-authenticator-button">@L["AuthenticatorAdd"]</Button>
+                    }
+                    @if (overview.Policy.AllowEmailCodes && overview.EmailCodesAvailable && overview.HasEmailAddress)
+                    {
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Mail" Disabled="@(proofUntil is null)" OnClick="() => StartCodeMethod(SignInMethodKinds.Email)"
+                                data-testid="security-add-email-button">@L["EmailCodeAdd"]</Button>
+                    }
+                    @if (overview.Policy.AllowSms && overview.SmsAvailable)
+                    {
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Phone" Disabled="@(proofUntil is null)" OnClick="() => StartCodeMethod(SignInMethodKinds.Sms)"
+                                data-testid="security-add-sms-button">@L["SmsCodeAdd"]</Button>
+                    }
+                </div>
+                @if (overview.Policy.AllowEmailCodes && !(overview.EmailCodesAvailable && overview.HasEmailAddress))
+                {
+                    <p class="ci-small ci-muted" data-testid="security-email-unavailable">@L[overview.EmailCodesAvailable ? "EmailCodeNoAddress" : "EmailCodeUnavailable"]</p>
+                }
+                @if (overview.Policy.AllowSms)
+                {
+                    <p class="ci-small ci-muted" data-testid="security-sms-hint">@L[overview.SmsAvailable ? "SmsWeakestHint" : "SmsCodeUnavailable"]</p>
+                }
+            }
+
+            @if (overview.Policy.RememberDeviceDays > 0)
+            {
+                <div class="ci-cluster ci-security-devices">
+                    <span class="ci-small ci-text-2">@L["SecurityRememberedDevices", overview.Policy.RememberDeviceDays]</span>
+                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Logout" OnClick="ForgetDevicesAsync" data-testid="security-forget-devices">@L["SecurityForgetDevices"]</Button>
+                </div>
+            }
+        </div>
+    }
+</Section>
+
+<Dialog @bind-Open="renameOpen" Title="@L["SecurityRename"]" Icon="@Icons.Edit" TestId="security-rename-dialog">
+    <ChildContent>
+        <TextField @bind-Value="renameValue" Label="@L["SignInMethodName"]" MaxLength="64" Immediate="true" Required="true" Id="security-rename-name" Error="@ErrorFor("name")" />
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="() => renameOpen = false">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="RenameAsync" Loading="busy" Disabled="@string.IsNullOrWhiteSpace(renameValue)"
+                data-testid="security-rename-save">@L["Save"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    private SignInMethodsOverview? overview;
+    private System.Security.Claims.ClaimsPrincipal principal = new();
+    private string? proofToken;
+    private DateTimeOffset? proofUntil;
+    private string? confirmPassword;
+    private bool busy;
+    private string? adding;
+    private AuthenticatorSetup? authenticator;
+    private string? newName;
+    private string? newCode;
+    private bool renameOpen;
+    private SignInMethodInfo? renaming;
+    private string? renameValue;
+    private string? passkeyIssue;
+    private string? passkeyError;
+    private string? codeTarget;
+    private string? newPhone;
+
+    /// <summary>The answer of js/passkeys.js.</summary>
+    private sealed record PasskeyResult(bool Ok, string? Error, string? Message, PasskeyData? Data);
+    private sealed record PasskeyData(string? Token, DateTimeOffset? ValidUntil);
+
+    private int SecondFactorCount => overview?.Methods.Count(m => SignInMethodKinds.IsSecondFactor(m.Kind)) ?? 0;
+    private SignInProof Proof => SignInFlow.Proof(principal, proofToken);
+    private string AuthenticatorUri => AuthenticatorApp.Uri(Issuer, principal.Identity?.Name ?? "", authenticator!.Key);
+    private string Issuer => Uri.TryCreate(Options.PublicBaseUrl, UriKind.Absolute, out var configured) && !AccountEndpoints.IsLoopbackHost(configured.Host)
+        ? $"ContextIndex ({configured.Host})"
+        : new Uri(Navigation.BaseUri).Host is var host && !AccountEndpoints.IsLoopbackHost(host) ? $"ContextIndex ({host})" : "ContextIndex";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthenticationState is not null) principal = (await AuthenticationState).User;
+        passkeyIssue = PasskeyEnvironment.Problem(new Uri(Navigation.BaseUri), Options) is { } problem
+            ? PasskeyEnvironment.Describe(L, problem, new Uri(Navigation.BaseUri), Options) : null;
+        await TryAsync(LoadAsync);
+    }
+
+    private async Task LoadAsync()
+    {
+        overview = await QueryAsync((sp, scope, ct) => sp.Get<SignInMethodService>().OverviewAsync(scope, ct));
+        await RefreshProofAsync();
+    }
+
+    private async Task RefreshProofAsync()
+    {
+        var scope = await GetScopeAsync();
+        await using var services = ScopeFactory.CreateAsyncScope();
+        proofUntil = services.ServiceProvider.Get<SignInMethodService>().ProofValidUntil(scope, Proof);
+    }
+
+    private string KindName(string kind) => kind switch
+    {
+        SignInMethodKinds.Passkey => L["SignInKindPasskey"],
+        SignInMethodKinds.Totp => L["SignInKindAuthenticator"],
+        SignInMethodKinds.Email => L["SignInKindEmail"],
+        _ => L["SignInKindSms"],
+    };
+
+    private string DisplayName(SignInMethodInfo method) => string.IsNullOrWhiteSpace(method.Name) ? KindName(method.Kind) : method.Name;
+
+    private static string KindIcon(string kind) => kind switch
+    {
+        SignInMethodKinds.Passkey => Icons.Fingerprint,
+        SignInMethodKinds.Totp => Icons.Timer,
+        SignInMethodKinds.Email => Icons.Mail,
+        _ => Icons.Phone,
+    };
+
+    private async Task ConfirmPasswordAsync()
+    {
+        if (string.IsNullOrEmpty(confirmPassword)) return;
+        busy = true;
+        var password = confirmPassword;
+        (string Token, DateTimeOffset ValidUntil)? confirmed = null;
+        var ok = await TryAsync(async () => confirmed = await QueryAsync((sp, scope, ct) => sp.Get<SignInMethodService>().ConfirmPasswordAsync(scope, password, ct)));
+        busy = false;
+        if (!ok || confirmed is null) return;
+        confirmPassword = null;
+        proofToken = confirmed.Value.Token;
+        proofUntil = confirmed.Value.ValidUntil;
+    }
+
+    private async Task StartAuthenticatorAsync()
+    {
+        FieldErrors.Clear();
+        newName = newCode = null;
+        if (await TryAsync(async () => authenticator = await QueryAsync((sp, scope, ct) => sp.Get<SignInMethodService>().StartAuthenticatorAsync(scope, ct))))
+            adding = SignInMethodKinds.Totp;
+    }
+
+    private async Task AddAuthenticatorAsync()
+    {
+        busy = true;
+        var (name, code, proof) = (newName, newCode, Proof);
+        var ok = await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<SignInMethodService>().AddAuthenticatorAsync(scope, proof, name, code, ct)), L["AuthenticatorAdded"]);
+        busy = false;
+        if (!ok) return;
+        CancelAdd();
+        await TryAsync(LoadAsync);
+    }
+
+    private void StartCodeMethod(string kind)
+    {
+        FieldErrors.Clear();
+        newName = newCode = newPhone = codeTarget = null;
+        adding = kind;
+    }
+
+    private async Task SendVerificationAsync()
+    {
+        if (adding is not (SignInMethodKinds.Email or SignInMethodKinds.Sms)) return;
+        busy = true;
+        var (kind, phone, proof, culture) = (adding, newPhone, Proof, System.Globalization.CultureInfo.CurrentUICulture.Name);
+        string? target = null;
+        await TryAsync(async () => target = await QueryAsync((sp, scope, ct) => kind == SignInMethodKinds.Sms
+            ? sp.Get<SignInMethodService>().StartSmsAsync(scope, proof, phone, culture, ct)
+            : sp.Get<SignInMethodService>().StartEmailAsync(scope, proof, culture, ct)));
+        codeTarget = target;
+        busy = false;
+    }
+
+    private async Task AddCodeMethodAsync()
+    {
+        if (adding is not (SignInMethodKinds.Email or SignInMethodKinds.Sms)) return;
+        busy = true;
+        var (kind, name, code) = (adding, newName, newCode);
+        var ok = await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<SignInMethodService>().AddCodeMethodAsync(scope, kind, name, code, ct)),
+            L[kind == SignInMethodKinds.Sms ? "SmsCodeAdded" : "EmailCodeAdded"]);
+        busy = false;
+        if (!ok) return;
+        CancelAdd();
+        await TryAsync(LoadAsync);
+    }
+
+    private void StartPasskey()
+    {
+        FieldErrors.Clear();
+        newName = null;
+        passkeyError = null;
+        adding = SignInMethodKinds.Passkey;
+    }
+
+    private async Task AddPasskeyAsync()
+    {
+        busy = true;
+        passkeyError = null;
+        try
+        {
+            var result = await JS.InvokeAsync<PasskeyResult>("ci.passkeys.register", proofToken, newName ?? "", null);
+            if (!result.Ok)
+            {
+                passkeyError = result.Message ?? PasskeyErrorText(result.Error);
+                return;
+            }
+            Toast.Success(L["PasskeyAdded"]);
+            CancelAdd();
+            await TryAsync(LoadAsync);
+        }
+        catch (JSException)
+        {
+            passkeyError = L["PasskeyFailed"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task ConfirmWithPasskeyAsync()
+    {
+        busy = true;
+        try
+        {
+            var result = await JS.InvokeAsync<PasskeyResult>("ci.passkeys.reauthenticate");
+            if (result is { Ok: true, Data.Token: { } token, Data.ValidUntil: { } until })
+            {
+                proofToken = token;
+                proofUntil = until;
+            }
+            else Toast.Error(PasskeyErrorText(result.Error));
+        }
+        catch (JSException)
+        {
+            Toast.Error(L["PasskeyFailed"]);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private string PasskeyErrorText(string? error) => error switch
+    {
+        "cancelled" => L["PasskeyCancelled"],
+        "unsupported" => L["PasskeyUnsupportedBrowser"],
+        "proof" => L["PasskeyProofRequired"],
+        _ => L["PasskeyFailed"],
+    };
+
+    private void CancelAdd()
+    {
+        adding = null;
+        passkeyError = null;
+        codeTarget = null;
+        newPhone = null;
+        authenticator = null;
+        newName = newCode = null;
+        FieldErrors.Clear();
+    }
+
+    private void OpenRename(SignInMethodInfo method)
+    {
+        FieldErrors.Clear();
+        renaming = method;
+        renameValue = DisplayName(method);
+        renameOpen = true;
+    }
+
+    private async Task RenameAsync()
+    {
+        if (renaming is null) return;
+        busy = true;
+        var (method, name, proof) = (renaming, renameValue, Proof);
+        var ok = await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<SignInMethodService>().RenameAsync(scope, proof, method.Kind, method.Id, name, ct)), L["SecurityRenamed"]);
+        busy = false;
+        if (!ok) return;
+        renameOpen = false;
+        await TryAsync(LoadAsync);
+    }
+
+    private async Task RemoveAsync(SignInMethodInfo method)
+    {
+        FieldErrors.Clear();
+        if (!await Confirm.AskAsync(L["SecurityRemove"], L["SecurityRemoveConfirm", DisplayName(method)], L["SecurityRemove"], L["Cancel"])) return;
+        var proof = Proof;
+        if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<SignInMethodService>().RemoveAsync(scope, proof, method.Kind, method.Id, ct)), L["SecurityRemoved"]))
+            await TryAsync(LoadAsync);
+    }
+
+    private async Task ForgetDevicesAsync()
+    {
+        await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<SignInMethodService>().ForgetRememberedDevicesAsync(scope, ct)), L["SecurityDevicesForgotten"]);
+    }
+}

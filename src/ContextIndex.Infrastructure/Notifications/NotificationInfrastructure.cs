@@ -59,6 +59,7 @@ public sealed class NotifyingAuditLog(Modules.Identity.AuditLog inner, INotifica
         "notifications.settings-updated", "notifications.secret-stored", "notifications.secret-removed", "notifications.webhook-created",
         "notifications.webhook-updated", "notifications.webhook-deleted", "project.created", "project.deleted", "embedding-profile.created",
         "usage-statistics.enabled", "usage-statistics.disabled", "usage-statistics.deleted",
+        "sign-in.policy-updated", "sign-in.secret-stored", "sign-in.secret-removed", "user.sign-in-methods-reset",
     };
 
     public async Task WriteAsync(AuditEvent auditEvent, CancellationToken cancellationToken = default)

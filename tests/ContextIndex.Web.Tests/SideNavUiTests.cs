@@ -28,7 +28,7 @@ public sealed class SideNavUiTests : IAsyncDisposable
             "/reports", "/account/usage", "/account/notifications"]),
         ("NavAi", ["/admin/models", "/admin/ai-models", "/monitoring/models"]),
         ("NavDevelopers", ["/developers", "/api/docs", "/account/api-keys", "/admin/oauth-clients", "/admin/plugins"]),
-        ("Administration", ["/admin/users", "/admin/audit", "/admin/diagnostics", "/admin/monitoring", "/admin/notifications", "/admin/database-connections",
+        ("Administration", ["/admin/users", "/admin/sign-in", "/admin/audit", "/admin/diagnostics", "/admin/monitoring", "/admin/notifications", "/admin/database-connections",
             "/admin/database", "/admin/settings", "/admin/usage-statistics", "/admin/updates"]),
     ];
 

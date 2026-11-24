@@ -1,0 +1,200 @@
+@page "/account/two-factor"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@using ContextIndex.Modules.Identity.SignIn
+@inject IStringLocalizer<SharedResource> L
+@inject SecondFactorService Factors
+@inject SignInPolicyStore Policies
+@inject NavigationManager Navigation
+@inject ContextIndex.Infrastructure.Configuration.ContextIndexOptions Options
+@* The second step of a sign-in (docs/SECURITY.md, "Sign-in methods"): the password (or a sign-in link) was correct, now a second factor the
+   account set up - a passkey, an authenticator app, a code by e-mail or SMS - or a recovery code. The ticket of the first step is a short-lived
+   cookie; without it the page leads back to the sign-in. *@
+
+<PageTitle>@L["TwoFactorTitle"] · ContextIndex</PageTitle>
+
+@if (ticket is not null)
+{
+    <div class="ci-stack ci-stack-sm">
+        <h1>@L["TwoFactorTitle"]</h1>
+        <p class="ci-text-2" data-testid="two-factor-intro">@L["TwoFactorIntro", ticket.User.UserName ?? ""]</p>
+    </div>
+    @if (ErrorText is { } error)
+    {
+        <Callout Tone="Tone.Error" Live="true" id="two-factor-error" data-testid="two-factor-error">@error</Callout>
+    }
+    else if (Sent == "1" && selected is { Kind: SignInMethodKinds.Email or SignInMethodKinds.Sms })
+    {
+        <Callout Tone="Tone.Success" Live="true" data-testid="two-factor-sent">@L[selected.Kind == SignInMethodKinds.Sms ? "TwoFactorSmsSent" : "TwoFactorEmailSent", selected.Target ?? ""]</Callout>
+    }
+
+    @if (options.Any(o => o.Kind == SignInMethodKinds.Passkey) && passkeyIssue is { } issue)
+    {
+        <Callout Tone="Tone.Info" Dense="true" data-testid="passkey-unavailable">@issue</Callout>
+    }
+    else if (options.Any(o => o.Kind == SignInMethodKinds.Passkey))
+    {
+        <div class="ci-stack" data-ci-passkey-area>
+            <Button Variant="@(selected?.Kind == SignInMethodKinds.Passkey ? ButtonVariant.Primary : ButtonVariant.Secondary)" Size="ControlSize.Large" FullWidth="true"
+                    Icon="@Icons.Fingerprint" data-ci-passkey-second-factor data-return-url="@ticket.ReturnUrl" data-remember-field="remember-passkey"
+                    data-error-target="passkey-error" data-testid="two-factor-passkey">@L["TwoFactorUsePasskey"]</Button>
+            <p class="ci-small ci-text-2" id="passkey-error" role="status" aria-live="polite" hidden
+               data-cancelled="@L["PasskeyCancelled"]" data-failed="@L["PasskeyFailed"]" data-unsupported="@L["PasskeyUnsupportedBrowser"]"></p>
+            @if (rememberDays > 0)
+            {
+                <label class="ci-check" for="remember-passkey">
+                    <input id="remember-passkey" type="checkbox" value="true" data-testid="two-factor-remember-passkey" />
+                    <span class="ci-check-text"><span>@L["TwoFactorRemember", rememberDays]</span></span>
+                </label>
+            }
+        </div>
+    }
+
+    @if (selected is { Kind: SignInMethodKinds.Totp or SignInMethodKinds.RecoveryCode } || (selected is { Kind: SignInMethodKinds.Email or SignInMethodKinds.Sms } && Sent == "1"))
+    {
+        @if (options.Any(o => o.Kind == SignInMethodKinds.Passkey))
+        {
+            <div class="ci-auth-divider" aria-hidden="true"></div>
+        }
+        <form method="post" action="/account/two-factor" class="ci-stack" data-testid="two-factor-form">
+            <AntiforgeryToken />
+            <input type="hidden" name="method" value="@selected.Kind" />
+            @if (selected.MethodId is not null)
+            {
+                <input type="hidden" name="methodId" value="@selected.MethodId" />
+            }
+            <div class="ci-field">
+                <label for="code" class="ci-label ci-label-required">@CodeLabel(selected)</label>
+                @if (selected.Kind == SignInMethodKinds.RecoveryCode)
+                {
+                    <div class="ci-control"><input id="code" name="code" class="ci-input ci-input-mono" autocomplete="off" required autofocus maxlength="64" spellcheck="false"
+                                                    placeholder="xxxxx-xxxxx" dir="ltr" aria-describedby="code-help" /></div>
+                }
+                else
+                {
+                    <div class="ci-control"><input id="code" name="code" class="ci-input ci-input-mono" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9 ]{6,7}"
+                                                    required autofocus maxlength="7" spellcheck="false" dir="ltr" aria-describedby="code-help" /></div>
+                }
+                <div class="ci-help" id="code-help">@CodeHelp(selected)</div>
+            </div>
+            @if (rememberDays > 0 && selected.Kind != SignInMethodKinds.RecoveryCode)
+            {
+                <label class="ci-check" for="remember">
+                    <input id="remember" type="checkbox" name="remember" value="true" data-testid="two-factor-remember" />
+                    <span class="ci-check-text"><span>@L["TwoFactorRemember", rememberDays]</span></span>
+                </label>
+            }
+            <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.ShieldCheck" data-testid="two-factor-verify">@L["TwoFactorVerify"]</Button>
+        </form>
+    }
+    @if (selected is { Kind: SignInMethodKinds.Email or SignInMethodKinds.Sms })
+    {
+        <form method="post" action="/account/two-factor/send" class="ci-stack" data-testid="two-factor-send-form">
+            <AntiforgeryToken />
+            <input type="hidden" name="method" value="@selected.Kind" />
+            <input type="hidden" name="methodId" value="@selected.MethodId" />
+            <Button Type="submit" Variant="@(Sent == "1" ? ButtonVariant.Ghost : ButtonVariant.Primary)" Size="@(Sent == "1" ? ControlSize.Medium : ControlSize.Large)"
+                    FullWidth="@(Sent != "1")" Icon="@(selected.Kind == SignInMethodKinds.Sms ? Icons.Phone : Icons.Mail)" data-testid="two-factor-send">
+                @(Sent == "1" ? L["TwoFactorResend"] : L[selected.Kind == SignInMethodKinds.Sms ? "TwoFactorSendSms" : "TwoFactorSendEmail", selected.Target ?? ""])
+            </Button>
+        </form>
+    }
+
+    @if (Others.Count > 0)
+    {
+        <nav class="ci-stack ci-stack-xs" aria-label="@L["TwoFactorOtherWays"]" data-testid="two-factor-other-ways">
+            <span class="ci-small ci-muted">@L["TwoFactorOtherWays"]</span>
+            <ul class="ci-two-factor-ways">
+                @foreach (var option in Others)
+                {
+                    <li><a href="@Link(option)" data-testid="@("two-factor-way-" + option.Kind)">@OptionLabel(option)</a></li>
+                }
+            </ul>
+        </nav>
+    }
+    <form method="post" action="/account/two-factor/cancel">
+        <AntiforgeryToken />
+        <p class="ci-help">@L["TwoFactorNotYou"] <button type="submit" class="ci-link-button" data-testid="two-factor-cancel">@L["TwoFactorCancel"]</button></p>
+    </form>
+}
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromQuery] private string? Method { get; set; }
+    [SupplyParameterFromQuery] private string? MethodId { get; set; }
+    [SupplyParameterFromQuery] private string? Error { get; set; }
+    [SupplyParameterFromQuery] private string? Sent { get; set; }
+    [SupplyParameterFromQuery] private int? Retry { get; set; }
+
+    private ContextIndex.Web.Security.SignInFlow.Ticket? ticket;
+    private IReadOnlyList<SecondFactorOption> options = [];
+    private SecondFactorOption? selected;
+    private int rememberDays;
+    private string? passkeyIssue;
+
+    private IReadOnlyList<SecondFactorOption> Others => options.Where(o => o.Kind != SignInMethodKinds.Passkey && !Same(o, selected)).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        HttpContext.Response.Headers.CacheControl = "no-store";
+        ticket = await ContextIndex.Web.Security.SignInFlow.ReadTicketAsync(HttpContext);
+        if (ticket is null)
+        {
+            Navigation.NavigateTo("/account/login?error=expired");
+            return;
+        }
+        options = await Factors.OptionsAsync(ticket.User, HttpContext.RequestAborted);
+        if (options.Count == 0)
+        {
+            Navigation.NavigateTo("/account/login?error=expired");
+            return;
+        }
+        rememberDays = (await Policies.GetAsync(HttpContext.RequestAborted)).RememberDeviceDays;
+        passkeyIssue = ContextIndex.Web.Security.PasskeyEnvironment.Problem(HttpContext, Options) is { } problem
+            ? ContextIndex.Web.Security.PasskeyEnvironment.Describe(L, problem, HttpContext, Options) : null;
+        selected = options.FirstOrDefault(o => o.Kind == Method && (MethodId is null || o.MethodId == MethodId))
+                   ?? options.FirstOrDefault(o => o.Kind == SignInMethodKinds.Totp)
+                   ?? options.FirstOrDefault(o => o.Kind is SignInMethodKinds.Email or SignInMethodKinds.Sms)
+                   ?? options[0];
+    }
+
+    private static bool Same(SecondFactorOption a, SecondFactorOption? b) => b is not null && a.Kind == b.Kind && a.MethodId == b.MethodId;
+
+    private static string Link(SecondFactorOption option) =>
+        "/account/two-factor?method=" + option.Kind + (option.MethodId is null ? "" : "&methodId=" + option.MethodId);
+
+    private string OptionLabel(SecondFactorOption option) => option.Kind switch
+    {
+        SignInMethodKinds.Totp => L["TwoFactorWayAuthenticator"],
+        SignInMethodKinds.Email => L["TwoFactorWayEmail", option.Target ?? ""],
+        SignInMethodKinds.Sms => L["TwoFactorWaySms", option.Target ?? ""],
+        _ => L["TwoFactorWayRecoveryCode"],
+    };
+
+    private string CodeLabel(SecondFactorOption option) => option.Kind switch
+    {
+        SignInMethodKinds.Totp => L["TwoFactorAuthenticatorCode"],
+        SignInMethodKinds.RecoveryCode => L["RecoveryCode"],
+        _ => L["TwoFactorReceivedCode"],
+    };
+
+    private string CodeHelp(SecondFactorOption option) => option.Kind switch
+    {
+        SignInMethodKinds.Totp => L["TwoFactorAuthenticatorHelp"],
+        SignInMethodKinds.RecoveryCode => L["TwoFactorRecoveryHelp"],
+        _ => L["TwoFactorReceivedHelp", (int)OneTimeCodeStore.Lifetime.TotalMinutes],
+    };
+
+    private string? ErrorText => Error switch
+    {
+        null or "" => null,
+        "invalid" => L["TwoFactorInvalid"].Value,
+        "unavailable" => L["TwoFactorUnavailable"].Value,
+        "too-soon" => L["TwoFactorTooSoon", Retry ?? 30].Value,
+        "too-many" => L["TwoFactorTooMany", Math.Max(1, (int)Math.Ceiling((Retry ?? 900) / 60.0))].Value,
+        "send-failed" => L["TwoFactorSendFailed"].Value,
+        "passkey" => L["PasskeyFailed"].Value,
+        _ => L["UnexpectedError"].Value,
+    };
+}
