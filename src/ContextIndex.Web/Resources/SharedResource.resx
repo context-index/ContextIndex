@@ -4299,7 +4299,7 @@
   <data name="ModelPickerLastFree" xml:space="preserve"><value>1 of {0} chats free — the last one, answers start immediately</value></data>
   <data name="ModelPickerSingleFree" xml:space="preserve"><value>Free — answers start immediately (1 chat at a time)</value></data>
   <data name="ModelPickerFree" xml:space="preserve"><value>{0} of {1} chats free — answers start immediately</value></data>
-  <data name="ModelPickerThinksAlways" xml:space="preserve"><value>Thinks always</value></data>
+  <data name="ModelPickerThinksAlways" xml:space="preserve"><value>Always thinks</value></data>
   <data name="ModelPickerTools" xml:space="preserve"><value>Can use project data</value></data>
   <data name="ModelPickerUnavailable" xml:space="preserve"><value>Not available</value></data>
   <data name="ModelPickerFreeNow" xml:space="preserve"><value>Free now: {0}</value></data>
@@ -4566,7 +4566,7 @@
   <data name="AiEventsLoadFailed" xml:space="preserve"><value>The events could not be loaded.</value></data>
   <data name="AiRtAllEvents" xml:space="preserve"><value>All events of this model</value></data>
   <data name="AiEventRetention" xml:space="preserve"><value>Delete model events older than</value></data>
-  <data name="AiEventRetentionHint" xml:space="preserve"><value>Loads, unloads, failures and fallbacks of the models, kept for the audit. Never keeps the full history.</value></data>
+  <data name="AiEventRetentionHint" xml:space="preserve"><value>Loads, unloads, failures and fallbacks of the models, kept for the audit. "Never" keeps the full history.</value></data>
   <data name="AiEventKeep1Month" xml:space="preserve"><value>1 month</value></data>
   <data name="AiEventKeep3Months" xml:space="preserve"><value>3 months</value></data>
   <data name="AiEventKeep6Months" xml:space="preserve"><value>6 months</value></data>
@@ -5137,7 +5137,7 @@
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Deleting audit entries automatically needs a second confirmation: entries older than the retention are deleted permanently every day.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>First run · step 2 of 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>First run · step 3 of 3 (optional)</value></data>
-  <data name="SetupTokenWhere" xml:space="preserve"><value>Every first-run setup needs the one-time setup token. It is never shown on this page. You find it:</value></data>
+  <data name="SetupTokenWhere" xml:space="preserve"><value>Every first-run setup needs the one-time setup token. It is never shown on this page. You can find it:</value></data>
   <data name="SetupTokenConsole" xml:space="preserve"><value>in the console window or terminal that started ContextIndex (a framed banner);</value></data>
   <data name="SetupTokenLog" xml:space="preserve"><value>in the log of the service:</value></data>
   <data name="SetupTokenEventViewer" xml:space="preserve"><value>Windows Event Viewer → Application → ContextIndex</value></data>
