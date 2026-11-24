@@ -209,7 +209,7 @@ public static partial class AuditActions
         new("notifications.settings-updated", "The notification channels and policies were changed (old → new; secrets only as changed)."),
         new("notifications.secret-stored", "A notification secret (SMTP password, bot token) was stored; the value is never recorded."),
         new("notifications.secret-removed", "A notification secret was removed."),
-        new("notifications.test-sent", "A test notification was sent (e-mail, Telegram, webhook or a user's own channel; failures with the reason)."),
+        new("notifications.test-sent", "A test notification was sent (Telegram, webhook or a user's own channel; failures with the reason; the SMTP test is notifications.email-tested)."),
         new("notifications.email-tested", "The SMTP settings were tested with a message (setup or administration), with the outcome."),
         new("notifications.webhook-created", "A webhook was created (system or personal)."),
         new("notifications.webhook-updated", "A webhook was changed (old → new; the secret only as changed)."),
