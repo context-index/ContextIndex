@@ -21,6 +21,10 @@ public sealed class AlertEvaluationConcurrencyTests
     {
         await using var factory = new WebTestFactory();
         await factory.EnsureAdminAsync();
+        // The host's own minute timer is stopped first: on a slow runner the test outlasted the host's first minute, and that evaluation
+        // counted as a ninth occurrence. Only the eight evaluations below run.
+        var evaluator = factory.Services.GetServices<IHostedService>().OfType<AlertEvaluator>().Single();
+        await evaluator.StopAsync(Ct);
         await factory.CreateIndexedProjectAsync("gamma", new Dictionary<string, string> { ["gamma.md"] = "# Gamma\n\nGamma content.\n" });
         using (var scope = factory.Services.CreateScope())
         {
@@ -32,7 +36,6 @@ public sealed class AlertEvaluationConcurrencyTests
             });
             await db.SaveChangesAsync(Ct);
         }
-        var evaluator = factory.Services.GetServices<IHostedService>().OfType<AlertEvaluator>().Single();
 
         await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => evaluator.EvaluateOnceAsync(Ct), Ct)));
 
