@@ -364,7 +364,9 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
             if (requestId is not null) json.WriteString("requestId", requestId);
             json.WriteString("userId", userId ?? (channel is null ? null : "anonymous"));
             if (projectId is not null) json.WriteString("projectId", projectId);
-            json.WriteString("channel", channel ?? "background");
+            // Audit events carry their own channel (ui, api, mcp, cli, system) and credential (AuditContext): they win over the request scope.
+            var auditChannel = stream.Stream == LogStreams.Security ? entry.State?.FirstOrDefault(s => s.Key == "Channel").Value as string : null;
+            json.WriteString("channel", auditChannel ?? channel ?? "background");
             if (stream.Stream == LogStreams.Security && entry.State is not null)
             {
                 foreach (var (key, value) in entry.State)
@@ -377,6 +379,7 @@ public sealed class LogStore : ILoggerProvider, ISupportExternalScope
                         case "Target": json.WriteString("target", text is null ? null : LogRedactor.Redact(text)); break;
                         case "Success" when value is bool success: json.WriteBoolean("success", success); break;
                         case "Ip": json.WriteString("ip", text); break;
+                        case "Credential" when text is not null: json.WriteString("credential", text); break;
                     }
                 }
             }

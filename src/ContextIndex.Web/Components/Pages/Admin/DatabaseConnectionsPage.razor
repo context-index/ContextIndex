@@ -344,10 +344,12 @@
         {
             // PostgreSQL only while its provisioning role can create databases (tested now).
             if (provider == ProjectStorageProviders.PostgreSql) await sp.Get<DatabaseConnectorService>().EnsureUsableForNewProjectsAsync(scope, ct);
+            var previous = (await sp.Get<ProjectStorageSettings>().GetDefaultsAsync(ct)).DefaultProvider;
             await sp.Get<ProjectStorageSettings>().SaveDefaultsAsync(new ProjectStorageDefaults { DefaultProvider = provider }, scope.DisplayName, ct);
             await sp.Get<ContextIndex.Core.Auditing.IAuditLog>().WriteAsync(new ContextIndex.Core.Auditing.AuditEvent
             {
                 Actor = scope.DisplayName, ActorId = scope.UserId, Action = "storage.defaults-updated", Target = provider,
+                Details = ContextIndex.Core.Auditing.AuditChanges.Change("DefaultProvider", previous, provider) ?? "no changes",
             }, ct);
         }), L["Saved"]);
     }

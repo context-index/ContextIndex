@@ -96,7 +96,6 @@
   <data name="Ask_a_question_3a533d7e" xml:space="preserve"><value>Ask a question</value></data>
   <data name="Ask_a_question_or_6ba5d7f6" xml:space="preserve"><value>Ask a question (or regenerate=true: replace the last answer); the answer streams as server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).</value></data>
   <data name="Audit_events_to_return_771278e2" xml:space="preserve"><value>Audit events to return (newest first, 1-2000).</value></data>
-  <data name="Audit_log_newest_first_b8e3c9d4" xml:space="preserve"><value>Audit log (newest first).</value></data>
   <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>Authenticated, but the role, project permission, session or CSRF header is missing</value></data>
   <data name="Automatic_d461a493" xml:space="preserve"><value>Automatic</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>Automatic (default GPU)</value></data>
@@ -828,4 +827,18 @@ server and answered with a generic **500**.</value></data>
   <data name="Whether_a_folder_local_f22b5a11" xml:space="preserve"><value>Whether a folder (local, mapped drive or UNC share) is writable, and its free space.</value></data>
   <data name="Which_log_the_application_c26809c0" xml:space="preserve"><value>Which log: the application log or the security log.</value></data>
   <data name="Whole_files_of_a_faab28f4" xml:space="preserve"><value>Whole files of a week</value></data>
+  <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>Audit log (newest first), filterable by actor, action, area, channel, target and time.</value></data>
+  <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor, target: part of the text (case-insensitive; actor also matches the user id exactly); action: a catalog action (also finds entries stored under its name before a rename) or part of a name; area: user, project, chat, ...; channel: ui|api|mcp|cli|system; from/to: UTC (to exclusive); failuresOnly=true. X-Total-Count has the number of matches.</value></data>
+  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Export the audit log as CSV (default) or JSON with the filters of GET /admin/audit (newest first, at most 100,000 entries; audited).</value></data>
+  <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: 0 (the default) keeps audit entries forever. Turning their automatic deletion on, or shortening it, needs the second confirmation confirmAuditCleanup=true (without it: 400 on AuditRetentionDays); the change and every cleanup are audited.</value></data>
+  <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>Only entries whose actor contains this text, or whose user id is this value.</value></data>
+  <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>A catalog action (also its name before a rename) or part of an action name.</value></data>
+  <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>Every action of an area (user, project, chat, ...).</value></data>
+  <data name="Only_entries_that_arrived_8f01cbde" xml:space="preserve"><value>Only entries that arrived through this channel.</value></data>
+  <data name="User_interface_493fbaf2" xml:space="preserve"><value>User interface</value></data>
+  <data name="Command_line_tool_b616e6d2" xml:space="preserve"><value>Command-line tool</value></data>
+  <data name="Scheduler_background_services_and_71ada2af" xml:space="preserve"><value>Scheduler, background services and startup</value></data>
+  <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>Only entries whose target contains this text.</value></data>
+  <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>Only failed actions.</value></data>
+  <data name="Second_confirmation_for_turning_98258682" xml:space="preserve"><value>Second confirmation for turning on or shortening the automatic deletion of audit entries (AuditRetentionDays).</value></data>
 </root>

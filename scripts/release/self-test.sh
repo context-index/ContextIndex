@@ -308,7 +308,7 @@ tool_packages() { # <directory> <variant>: a minimal pointer package plus the fo
 import json, sys, zipfile
 out, variant = sys.argv[1], sys.argv[2]
 version = "1.2.3-beta.1"
-grammars = ["tree-sitter"] + [f"tree-sitter-{g}" for g in ("typescript", "tsx", "javascript", "python", "java", "go")]
+grammars = ["tree-sitter"] + [f"tree-sitter-{g}" for g in ("typescript", "tsx", "javascript", "python", "java", "go", "rust", "php", "ruby", "c", "cpp", "scala", "bash", "haskell", "julia")]
 natives = {"win-x64": ["onnxruntime.dll", "onnxruntime_providers_shared.dll", "e_sqlite3.dll"] + [g + ".dll" for g in grammars],
            "linux-x64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"] + [f"lib{g}.so" for g in grammars],
            "linux-arm64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"] + [f"lib{g}.so" for g in grammars],

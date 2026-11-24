@@ -53,6 +53,8 @@ public static partial class ApiParameterCatalog
     private const string GuidExample = "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90";
     private const string GuidExample2 = "b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b";
     private const string Server = "The server limit (system settings) applies; larger values are reduced to it.";
+    /// <summary>The audit log and its export share their filters.</summary>
+    private static readonly string[] AuditRoutes = ["api/v1/admin/audit", "api/v1/admin/audit/export"];
 
     private static readonly ApiParameterDoc[] Entries =
     [
@@ -226,6 +228,46 @@ public static partial class ApiParameterCatalog
         {
             Name = "limit", Routes = ["api/v1/admin/audit"], Description = "Audit events to return (newest first, 1-2000).", Default = "200", Minimum = 1, Maximum = 2000,
             Examples = [new("default", "200 events", 200), new("recent", "The last 50 events", 50)],
+        },
+        new()
+        {
+            Name = "actor", Routes = AuditRoutes, Description = "Only entries whose actor contains this text, or whose user id is this value.",
+            Examples = [new("admin", "Entries by admin", "admin")],
+        },
+        new()
+        {
+            Name = "action", Routes = AuditRoutes, Description = "A catalog action (also its name before a rename) or part of an action name.",
+            Examples = [new("logins", "Failed sign-ins", "login.failed")],
+        },
+        new()
+        {
+            Name = "area", Routes = AuditRoutes, Description = "Every action of an area (user, project, chat, ...).", Examples = [new("users", "User changes", "user")],
+        },
+        new()
+        {
+            Name = "channel", Routes = AuditRoutes, Description = "Only entries that arrived through this channel.", Closed = true,
+            Values = [new("ui", "User interface"), new("api", "HTTP API"), new("mcp", "MCP"), new("cli", "Command-line tool"),
+                new("system", "Scheduler, background services and startup")],
+            Examples = [new("api", "HTTP API only", "api")],
+        },
+        new()
+        {
+            Name = "target", Routes = AuditRoutes, Description = "Only entries whose target contains this text.", Examples = [new("shop", "Entries about shop", "shop")],
+        },
+        new()
+        {
+            Name = "failuresOnly", Routes = AuditRoutes, Description = "Only failed actions.", Examples = [new("failures", "Failures only", true)],
+        },
+        new()
+        {
+            Name = "format", Routes = ["api/v1/admin/audit/export"], Description = "Export format.", Default = "csv", Closed = true,
+            Values = [new("csv", "CSV with a header row"), new("json", "JSON")], Examples = [new("csv", "CSV", "csv")],
+        },
+        new()
+        {
+            Name = "confirmAuditCleanup", Routes = ["api/v1/admin/settings"],
+            Description = "Second confirmation for turning on or shortening the automatic deletion of audit entries (AuditRetentionDays).",
+            Examples = [new("confirm", "Confirm the audit cleanup", true)],
         },
         new()
         {

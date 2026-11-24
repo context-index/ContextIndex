@@ -41,6 +41,10 @@ var configuration = new ConfigurationBuilder()
 
 // Anonymous usage statistics (feature usage): the command's name only, counted by the commands that open the database.
 CliFeatureUsage.Command = parsed.Command;
+
+// Every audited action of a command is attributed to the operating-system user who ran the CLI (cli:<user>, channel cli).
+using var cliActor = ContextIndex.Core.Auditing.AuditContext.Begin(ContextIndex.Core.Auditing.AuditActor.Cli(Environment.UserName));
+
 try
 {
     return parsed.Command switch
@@ -150,9 +154,10 @@ static async Task<int> IndexAsync(IServiceProvider services, ParsedCommand parse
         }
         using var runScope = services.CreateScope();
         var db = runScope.ServiceProvider.GetRequiredService<IIndexingDb>();
-        var run = new IndexRun { ProjectId = projectId, Trigger = IndexTrigger.Cli, FullRebuild = parsed.Has("full"), Status = IndexRunStatus.Running, StartedAt = DateTimeOffset.UtcNow, RequestedBy = "cli" };
+        var run = new IndexRun { ProjectId = projectId, Trigger = IndexTrigger.Cli, FullRebuild = parsed.Has("full"), Status = IndexRunStatus.Running, StartedAt = DateTimeOffset.UtcNow, RequestedBy = CliIdentity.ActorName };
         db.IndexRuns.Add(run);
         await db.SaveChangesAsync();
+        await IndexRunAudit.WriteAsync(runScope.ServiceProvider, IndexRunAudit.Queued(run, merged: false));
         Console.WriteLine($"Indexing {projectId}...");
         using var cts = new CancellationTokenSource();
         Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
@@ -166,6 +171,9 @@ static async Task<int> IndexAsync(IServiceProvider services, ParsedCommand parse
         }
         run.FinishedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(CancellationToken.None);
+        var finished = IndexRunAudit.Finished(run);
+        finished.Actor = "";
+        await IndexRunAudit.WriteAsync(runScope.ServiceProvider, finished);
         Console.WriteLine($"{projectId}: {run.Status} — {run.Summary ?? run.Error}");
         if (run.Status is not (IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors)) exit = 1;
     }
@@ -195,7 +203,7 @@ static async Task<int> ProjectsAsync(IServiceProvider services, ParsedCommand pa
 {
     using var scope = services.CreateScope();
     var projects = scope.ServiceProvider.GetRequiredService<ProjectService>();
-    var admin = AccessScope.LocalAdministrator("cli");
+    var admin = CliIdentity.Administrator;
     var sub = parsed.Arguments.FirstOrDefault() ?? "list";
     switch (sub)
     {
@@ -276,8 +284,8 @@ static async Task<int> SetupTokenAsync(IServiceProvider services, ParsedCommand 
     var token = tokens.Issue();
     await services.GetRequiredService<ContextIndex.Core.Auditing.IAuditLog>().WriteAsync(new ContextIndex.Core.Auditing.AuditEvent
     {
-        Actor = "cli", Action = "setup.token-issued",
-        Details = "issued by contextindex setup-token --new (previous token " + (hadToken ? "replaced" : "none") + "); printed on its console (the value is not recorded); channel=cli",
+        Action = "setup.token-issued",
+        Details = "issued by contextindex setup-token --new (previous token " + (hadToken ? "replaced" : "none") + "); printed on its console (the value is not recorded)",
     });
     var options = services.GetRequiredService<ContextIndexOptions>();
     var url = string.IsNullOrWhiteSpace(options.PublicBaseUrl) ? null : options.PublicBaseUrl.TrimEnd('/') + "/account/setup";
@@ -325,7 +333,7 @@ static async Task<int> ResetPasswordAsync(IServiceProvider services, ParsedComma
 static Task AuditAsync(IServiceProvider services, string action, ApplicationUser user) =>
     services.GetRequiredService<ContextIndex.Core.Auditing.IAuditLog>().WriteAsync(new ContextIndex.Core.Auditing.AuditEvent
     {
-        Actor = "cli", Action = action, Target = user.UserName, Details = "command-line tool",
+        Action = action, Target = user.UserName, Details = "command-line tool",
     });
 
 static async Task<int> ModelsAsync(IServiceProvider services, ParsedCommand parsed)
@@ -350,7 +358,7 @@ static async Task<int> ModelsAsync(IServiceProvider services, ParsedCommand pars
             if (model.RequiresLicenseAcceptance)
                 await services.GetRequiredService<ContextIndex.Core.Auditing.IAuditLog>().WriteAsync(new ContextIndex.Core.Auditing.AuditEvent
                 {
-                    Actor = "cli", Action = "model.license-accepted", Target = model.Id, Details = $"{model.License} ({model.LicenseUrl}); command-line tool",
+                    Action = "model.license-accepted", Target = model.Id, Details = $"{model.License} ({model.LicenseUrl}); command-line tool",
                 });
             var last = -1;
             await downloads.DownloadAsync(model, CancellationToken.None, new Progress<double>(p =>
@@ -364,6 +372,11 @@ static async Task<int> ModelsAsync(IServiceProvider services, ParsedCommand pars
         case "delete":
             if (ModelCatalog.Find(modelId) is null) throw new ArgumentException($"Unknown model '{modelId}'.");
             var deleted = downloads.Delete(modelId);
+            if (deleted)
+                await services.GetRequiredService<ContextIndex.Core.Auditing.IAuditLog>().WriteAsync(new ContextIndex.Core.Auditing.AuditEvent
+                {
+                    Action = "model.deleted", Target = modelId, Details = "command-line tool",
+                });
             Console.WriteLine(deleted ? $"Model '{modelId}' deleted. Its vectors are removed by maintenance once no profile uses it." : $"Model '{modelId}' is not installed.");
             return deleted ? 0 : 1;
         case "verify":

@@ -44,7 +44,17 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         }
     }
 
-    public async Task SaveAsync(SystemSettings settings, string? actor, CancellationToken cancellationToken = default)
+    public Task SaveAsync(SystemSettings settings, string? actor, CancellationToken cancellationToken = default) =>
+        SaveAsync(settings, actor, confirmAuditCleanup: false, cancellationToken);
+
+    /// <summary>
+    /// True when the change turns the deletion of audit entries on or shortens it: such a change needs a second confirmation
+    /// (<paramref name="before"/>: the stored settings).
+    /// </summary>
+    public static bool NeedsAuditCleanupConfirmation(SystemSettings before, SystemSettings after) =>
+        after.AuditRetentionDays > 0 && (before.AuditRetentionDays == 0 || after.AuditRetentionDays < before.AuditRetentionDays);
+
+    public async Task SaveAsync(SystemSettings settings, string? actor, bool confirmAuditCleanup, CancellationToken cancellationToken = default)
     {
         settings.IndexingMaxCpuPercent = Math.Clamp(settings.IndexingMaxCpuPercent, IndexingCpuBudget.MinPercent, IndexingCpuBudget.MaxPercent);
         // Field-keyed (property names), so the UI and the API's validation problem name the field of every message.
@@ -53,6 +63,8 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
         var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == Key, cancellationToken);
         var previous = (row is null ? new SystemSettings() : JsonSerializer.Deserialize<SystemSettings>(row.Value, Json) ?? new SystemSettings()).UpgradeDefaults();
+        if (!confirmAuditCleanup && NeedsAuditCleanupConfirmation(previous, settings))
+            throw new ValidationException(new Dictionary<string, string[]> { [nameof(SystemSettings.AuditRetentionDays)] = [ServiceMessages.SettingsAuditCleanupConfirmation] });
         // What is saved is what the administrator chose: later reads must not add the upgrade defaults again.
         settings.DefaultsRevision = SystemSettings.CurrentDefaultsRevision;
         var json = JsonSerializer.Serialize(settings, Json);
@@ -106,7 +118,7 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         Check(s.GraphMaxNodeLimit is >= 1 and <= 5000, nameof(s.GraphMaxNodeLimit), ServiceMessages.SettingsGraphNodesInvalid);
         Check(s.GraphDefaultNodeLimit >= 1 && s.GraphDefaultNodeLimit <= s.GraphMaxNodeLimit, nameof(s.GraphDefaultNodeLimit), ServiceMessages.SettingsGraphNodesInvalid);
         Check(s.UsageRetentionDays is >= 1 and <= 3650, nameof(s.UsageRetentionDays), ServiceMessages.SettingsRetentionRange);
-        Check(s.AuditRetentionDays is >= 30 and <= 3650, nameof(s.AuditRetentionDays), ServiceMessages.SettingsRetentionRange);
+        Check(s.AuditRetentionDays is 0 or (>= 30 and <= 3650), nameof(s.AuditRetentionDays), ServiceMessages.SettingsRetentionRange);
         Check(s.DiagnosticsRetentionDays is >= 1 and <= 3650, nameof(s.DiagnosticsRetentionDays), ServiceMessages.SettingsRetentionRange);
         foreach (var ext in s.DocumentationExtensions)
             Check(IsExtension(ext), nameof(s.DocumentationExtensions), ServiceMessages.Format(ServiceMessages.SettingsExtensionInvalid, ext));

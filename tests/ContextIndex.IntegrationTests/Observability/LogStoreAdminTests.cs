@@ -34,11 +34,12 @@ public sealed class LogStoreAdminTests(TelemetryExportFactory factory) : IClassF
         var (service, scope) = await ServiceAsync();
         using var _ = scope;
         var audit = scope.ServiceProvider.GetRequiredService<IAuditLog>();
-        await audit.WriteAsync(new AuditEvent { Actor = "mallory", Action = "login.failed", Target = "mallory", Success = false, IpAddress = "10.1.2.3" });
+        await audit.WriteAsync(new AuditEvent { Actor = "mallory", Action = "login.failed", Target = "mallory", Success = false, IpAddress = "10.1.2.3", Channel = "api", Credential = "apikey:k-123" });
         await service.Store.FlushAsync();
         var security = service.Query(WebTestFactory.Admin, new LogQuery { Stream = LogStreams.Security, Text = "login.failed" }, null, 50);
         var entry = Assert.Single(security.Entries, e => e.Actor == "mallory");
         Assert.Equal(("login.failed", false, "10.1.2.3"), (entry.Action, entry.Success, entry.IpAddress));
+        Assert.Equal(("api", "apikey:k-123"), (entry.Channel, entry.Credential));
         Assert.NotNull(entry.Hash);
 
         await Assert.ThrowsAsync<ArgumentException>(() => service.DeleteAsync(WebTestFactory.Admin, LogStreams.Security, null, "delete", CancellationToken.None));

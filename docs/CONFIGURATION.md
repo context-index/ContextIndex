@@ -341,8 +341,10 @@ Recall@10 96.4 % / MRR@10 0.675, hybrid 96.4 % / 0.691; int8 semantic 91.9 % / 0
 
 ## Code analysis
 
-TypeScript, JavaScript, Python, Java and Go are analyzed with Tree-sitter syntax trees when the native library loads on the platform
-([ANALYZERS.md](ANALYZERS.md#tree-sitter)). `CONTEXTINDEX_TREE_SITTER=0` (environment variable of the web host and the CLI; also `false`,
+TypeScript, JavaScript, the scripts of Vue and Svelte components, Python, Java, Go, Rust, PHP, Ruby, C, C++, Scala, shell scripts,
+Haskell and Julia are analyzed with Tree-sitter syntax trees when the native library loads on the platform
+([ANALYZERS.md](ANALYZERS.md#tree-sitter)); *Administration → Plugins → Supported languages* shows the level that applies on the
+machine and, for a language that fell back to the structural analyzer, why. `CONTEXTINDEX_TREE_SITTER=0` (environment variable of the web host and the CLI; also `false`,
 `off`, `no`) turns it off: these files are then analyzed by the structural analyzer, without call relations.
 
 ## Git

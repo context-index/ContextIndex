@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>Μόνο εγκεκριμένη γνώση</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# προσπάθεια} other {# προσπάθειες}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Συμβάντα ελέγχου</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>Διατήρηση αρχείου ελέγχου (ημέρες)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>Συμβάντα σχετικά με την ασφάλεια: συνδέσεις, αλλαγές δικαιωμάτων, κλειδιά API και διαμόρφωση.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>Διαγραφή εγγραφών ελέγχου μετά από (ημέρες)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Κάθε αλλαγή και κάθε εξαγωγή: ποιος, πότε, πώς, τι άλλαξε (παλιό → νέο) και το αποτέλεσμα.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# συμβάν} other {# συμβάντα}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>αυτόματα</value></data>
   <data name="Available" xml:space="preserve"><value>Διαθέσιμο</value></data>
@@ -4202,14 +4202,33 @@
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Τύποι αρχείων στις ρυθμίσεις</value></data>
   <data name="AnalysisDepth" xml:space="preserve"><value>Ανάλυση</value></data>
   <data name="FileExtensionsAndNames" xml:space="preserve"><value>Επεκτάσεις και ονόματα αρχείων</value></data>
-  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Πλήρης (σημασιολογική)</value></data>
-  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Δομική</value></data>
-  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Ρυθμίσεις</value></data>
-  <data name="LanguageDepth_Text" xml:space="preserve"><value>Κείμενο</value></data>
-  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Ανάλυση επιπέδου μεταγλωττιστή: τύποι, μέλη, αναφορές και κλήσεις.</value></data>
-  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Δηλώσεις με ακριβείς γραμμές, εισαγωγές και κληρονομικότητα· τμήματα κατά τις δηλώσεις.</value></data>
-  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Τμήματα κατά τις διαδρομές κλειδιών (π.χ. services &gt; web).</value></data>
-  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Τμήματα κατά παραγράφους και επικεφαλίδες.</value></data>
+  <data name="CodeLevel_Compiler" xml:space="preserve"><value>Μεταγλωττιστής (Roslyn/ScriptDom)</value></data>
+  <data name="CodeLevel_Parser" xml:space="preserve"><value>Αναλυτής της γλώσσας</value></data>
+  <data name="CodeLevel_Syntax" xml:space="preserve"><value>Συντακτική (Tree-sitter)</value></data>
+  <data name="CodeLevel_Structural" xml:space="preserve"><value>Δομική</value></data>
+  <data name="CodeLevel_Configuration" xml:space="preserve"><value>Ρυθμίσεις</value></data>
+  <data name="CodeLevel_Text" xml:space="preserve"><value>Κείμενο</value></data>
+  <data name="CodeLevelHint_Compiler" xml:space="preserve"><value>Εμπρόσθιο τμήμα μεταγλωττιστή (Roslyn για C#, ScriptDom για T-SQL): τύποι, μέλη, αναφορές και κλήσεις.</value></data>
+  <data name="CodeLevelHint_Parser" xml:space="preserve"><value>Λεκτικός και συντακτικός αναλυτής της ίδιας της γλώσσας: τύποι, μέλη, εισαγωγές και κληρονομικότητα.</value></data>
+  <data name="CodeLevelHint_Syntax" xml:space="preserve"><value>Συντακτικά δέντρα: δηλώσεις με τα ακριβή τους εύρη, εισαγωγές και κλήσεις μέσα σε αρχεία και μεταξύ αρχείων.</value></data>
+  <data name="CodeLevelHint_Structural" xml:space="preserve"><value>Δηλώσεις με ακριβείς γραμμές, εισαγωγές και κληρονομικότητα· τμήματα κατά τις δηλώσεις.</value></data>
+  <data name="CodeLevelHint_Configuration" xml:space="preserve"><value>Τμήματα κατά τις διαδρομές κλειδιών (π.χ. services &gt; web).</value></data>
+  <data name="CodeLevelHint_Text" xml:space="preserve"><value>Τμήματα κατά παραγράφους και επικεφαλίδες.</value></data>
+  <data name="LanguageAnalyzer" xml:space="preserve"><value>Αναλυτής</value></data>
+  <data name="LanguageFeatures" xml:space="preserve"><value>Εξάγονται</value></data>
+  <data name="LanguageFeatureDeclarations" xml:space="preserve"><value>Δηλώσεις</value></data>
+  <data name="LanguageFeatureImports" xml:space="preserve"><value>Εισαγωγές</value></data>
+  <data name="LanguageFeatureCalls" xml:space="preserve"><value>Κλήσεις</value></data>
+  <data name="LanguageFeatureCrossFileCalls" xml:space="preserve"><value>Κλήσεις μεταξύ αρχείων</value></data>
+  <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>Μόνο τμήματα</value></data>
+  <data name="TreeSitterActive" xml:space="preserve"><value>Tree-sitter ενεργό</value></data>
+  <data name="TreeSitterActiveHint" xml:space="preserve"><value>Η εγγενής βιβλιοθήκη και οι {0} γραμματικές της φορτώθηκαν σε αυτόν τον υπολογιστή: οι γλώσσες του συντακτικού επιπέδου αναλύονται με συντακτικά δέντρα.</value></data>
+  <data name="TreeSitterOff" xml:space="preserve"><value>Tree-sitter ανενεργό</value></data>
+  <data name="TreeSitterOffHint" xml:space="preserve"><value>Έχει οριστεί {0}=0: οι γλώσσες με υποστήριξη Tree-sitter αναλύονται δομικά.</value></data>
+  <data name="TreeSitterUnavailable" xml:space="preserve"><value>Tree-sitter εν μέρει μη διαθέσιμο</value></data>
+  <data name="TreeSitterUnavailableHint" xml:space="preserve"><value>Φορτώθηκαν {0} από {1} γραμματικές σε αυτόν τον υπολογιστή· οι γλώσσες των οποίων η γραμματική δεν φορτώθηκε αναλύονται δομικά (η αιτία φαίνεται στη γραμμή τους).</value></data>
+  <data name="TreeSitterFallbackOff" xml:space="preserve"><value>Το Tree-sitter είναι απενεργοποιημένο</value></data>
+  <data name="TreeSitterFallbackUnavailable" xml:space="preserve"><value>Το Tree-sitter δεν φορτώθηκε</value></data>
   <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
   <data name="AiRtEnergyOffHint" xml:space="preserve"><value>Η εξοικονόμηση ενέργειας αφαιρεί από τη μνήμη τα μοντέλα που δεν χρησιμοποίησε κανείς για λίγο, ώστε να ελευθερωθούν μνήμη και ενέργεια· φορτώνονται ξανά αυτόματα όταν χρειαστούν.</value></data>
   <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Ρυθμίσεις εξοικονόμησης ενέργειας</value></data>
@@ -5087,6 +5106,20 @@
   <data name="LogsDeleteSecondOlder" xml:space="preserve"><value>Να διαγραφούν πράγματι όλα τα αρχεία καταγραφής των ημερών πριν από {0};</value></data>
   <data name="LogsDeleteSecondAll" xml:space="preserve"><value>Να διαγραφούν πράγματι όλα τα αρχεία αυτής της καταγραφής;</value></data>
   <data name="LogsDeleted" xml:space="preserve"><value>Διαγράφηκαν {0} αρχεία με {1} καταχωρίσεις.</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>Περιοχή</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>Όλες οι περιοχές</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>Όλα τα κανάλια</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>Διεπαφή χρήστη</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>Γραμμή εντολών</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>Σύστημα</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>Ολόκληρες ημέρες σε UTC.</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>άλλαξε σε</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Αυτόματη διαγραφή εγγραφών ελέγχου</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>Οι εγγραφές ελέγχου παλαιότερες από {0} ημέρες θα διαγράφονται οριστικά κάθε μέρα. Η αλλαγή και κάθε εκκαθάριση καταγράφονται στο αρχείο ελέγχου. Να διαγράφονται αυτόματα;</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>Το 0 διατηρεί τις εγγραφές ελέγχου για πάντα (προεπιλογή). Η ενεργοποίηση της διαγραφής απαιτεί δεύτερη επιβεβαίωση.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Η αυτόματη διαγραφή εγγραφών ελέγχου απαιτεί δεύτερη επιβεβαίωση: οι εγγραφές παλαιότερες από την περίοδο διατήρησης διαγράφονται οριστικά κάθε μέρα.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 2 από 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 3 από 3 (προαιρετικό)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>Κάθε αρχική ρύθμιση χρειάζεται το token ρύθμισης μίας χρήσης. Δεν εμφανίζεται ποτέ σε αυτή τη σελίδα. Θα το βρείτε:</value></data>

@@ -70,9 +70,20 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
         await ExpectSnackbarAsync("Settings saved.");
 
-        // Audited.
+        // Deleting audit entries is off by default and needs a second confirmation.
+        await Expect(Page.GetByLabel("Delete audit entries after (days)")).ToHaveValueAsync("0");
+        await Page.GetByLabel("Delete audit entries after (days)").FillAsync("400");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await ConfirmDialogAsync("Delete audit entries automatically");
+        await ExpectSnackbarAsync("Settings saved.");
+        await Page.GetByLabel("Delete audit entries after (days)").FillAsync("0");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await ExpectSnackbarAsync("Settings saved.");
+
+        // Audited, with old → new values.
         await GotoAsync("/admin/audit");
         await Expect(AuditRows.Filter(new() { HasText = "settings.updated" }).First).ToBeVisibleAsync();
+        await Expect(AuditRows.Filter(new() { HasText = "AuditRetentionDays" }).First).ToContainTextAsync("400");
         await AssertHealthyAsync();
     }
 
@@ -241,6 +252,18 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await Page.GetByRole(AriaRole.Button, new() { Name = "Apply filters" }).ClickAsync();
         await Expect(AuditRows.Filter(new() { HasText = "project.updated" }).First).ToBeVisibleAsync();
         await Expect(AuditRows.Filter(new() { HasText = "auditee" })).ToHaveCountAsync(0);
+
+        // Area and channel: the change made in the user interface, with its old → new value; the export takes the same filters.
+        await Page.GetByLabel("Actor").FillAsync("");
+        await Page.GetByLabel("Area").SelectOptionAsync("project");
+        await Page.GetByLabel("Channel").SelectOptionAsync("ui");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Apply filters" }).ClickAsync();
+        var change = AuditRows.Filter(new() { HasText = "project.updated" }).First;
+        await Expect(change).ToContainTextAsync("User interface");
+        await Expect(change.GetByTestId("audit-details")).ToContainTextAsync("Description");
+        await Expect(change.GetByTestId("audit-details")).ToContainTextAsync("Audited change");
+        await Expect(AuditRows.Filter(new() { HasText = "login." })).ToHaveCountAsync(0);
+        await Expect(Page.GetByTestId("audit-export-csv")).ToHaveAttributeAsync("href", new Regex("format=csv&area=project&channel=ui"));
         await AssertHealthyAsync();
     }
 

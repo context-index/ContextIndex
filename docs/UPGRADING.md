@@ -98,6 +98,16 @@ changed) and builds the call graph of each source folder; entity keys stay the s
 working, and local functions that were wrongly reported at file level disappear. Nothing else is re-analyzed. To keep the previous
 analysis, set `CONTEXTINDEX_TREE_SITTER=0` for the web host and the CLI (the next run then re-analyzes these files once more).
 
+Versions with Tree-sitter for all languages (analyzers `tree-sitter` and `tree-sitter-calls` 1.1.0, structural analyzer `code` 1.1.0) also
+analyze Rust, PHP, Ruby, C, C++, Scala, shell scripts and the scripts of Vue and Svelte components with syntax trees, and add Haskell
+(`.hs`) and Julia (`.jl`) as languages. The next run of a project analyzes every code file once more (the analyzer versions changed),
+also those of the languages that stay structural (Kotlin, Swift, PowerShell, Lua, ...: nested generics and annotation fixes); configuration
+files, documentation, C#, SQL and Dart keep their fingerprint. Entity keys stay the same; declarations that were found only because of
+line-pattern errors (inside strings, local functions) disappear, and methods the patterns missed appear. Defaults revision 5 adds `.hs`
+and `.jl` to the stored code extensions once (a list an administrator saved with this version is not changed again), so the next run
+of a code folder also indexes its Haskell and Julia files. Release archives grow by about 4 to 5 MB packed per platform for the nine new
+grammars (see [ANALYZERS.md](ANALYZERS.md#tree-sitter)).
+
 ## Upgrade procedures
 
 Check first: `contextindex migrate status` shows applied, pending and unknown migrations and project databases with an old schema version
