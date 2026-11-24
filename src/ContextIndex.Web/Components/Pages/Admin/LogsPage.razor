@@ -142,9 +142,9 @@
             @Fact(L["LogsRequestId"], entry.RequestId)
             @Fact(L["LogsUser"], entry.UserId)
             @Fact(L["LogsProject"], entry.ProjectId)
-            @Fact(L["LogsChannel"], entry.Channel is { } c ? L["LogsChannel_" + c].Value : null)
+            @Fact(L["LogsChannel"], entry.Channel is { } c ? ChannelName(c) : null)
             @Fact(L["Action"], entry.Action)
-            @Fact(L["Actor"], entry.Actor)
+            @Fact(L["Actor"], entry.Actor is { } actor ? actor + (entry.Credential is { } credential ? " (" + credential + ")" : "") : null)
             @Fact(L["Target"], entry.Target)
             @Fact(L["Result"], entry.Success is { } success ? (success ? L["Success"].Value : L["Failure"].Value) : null)
             @Fact(L["IpAddress"], entry.IpAddress)
@@ -535,6 +535,8 @@
         builder.AddContent(5, value);
         builder.CloseElement();
     };
+
+    private string ChannelName(string channel) => L["LogsChannel_" + channel] is { ResourceNotFound: false } text ? text.Value : channel;
 
     private static string Stamp(DateTimeOffset value) => value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
 

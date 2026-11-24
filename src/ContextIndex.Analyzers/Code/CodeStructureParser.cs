@@ -562,9 +562,40 @@ internal static class CodeStructureParser
             var code = source.Code[l - 1].Trim();
             if (code.Length == 0) break;
             if (code.StartsWith('@') || code.StartsWith("#[", StringComparison.Ordinal) || code.StartsWith('[') && code.EndsWith(']')) start = l;
+            else if (ParenthesisBalance(code) < 0 && MultiLineAttributeStart(source, l) is { } opening)
+            {
+                // The last line of an annotation whose arguments span several lines (@Suppress(, "x", ) on three lines).
+                start = opening;
+                l = opening;
+            }
             else break;
         }
         return start;
+    }
+
+    /// <summary>The first line of an annotation/attribute whose argument list ends on <paramref name="closingLine"/>, or null.</summary>
+    private static int? MultiLineAttributeStart(ScannedSource source, int closingLine)
+    {
+        var balance = 0;
+        for (var l = closingLine; l >= 1 && closingLine - l <= 15; l--)
+        {
+            var code = source.Code[l - 1].Trim();
+            balance += ParenthesisBalance(code);
+            if (balance < 0) continue;
+            return balance == 0 && (code.StartsWith('@') || code.StartsWith("#[", StringComparison.Ordinal)) ? l : null;
+        }
+        return null;
+    }
+
+    private static int ParenthesisBalance(string code)
+    {
+        var balance = 0;
+        foreach (var c in code)
+        {
+            if (c == '(') balance++;
+            else if (c == ')') balance--;
+        }
+        return balance;
     }
 
     /// <summary>Includes the comment and doc-comment lines directly above (stops at a blank line or code).</summary>

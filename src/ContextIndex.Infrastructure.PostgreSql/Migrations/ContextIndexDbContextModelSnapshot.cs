@@ -17,7 +17,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261123213603_FeatureUsageCounts";
+    public override string LastMigrationId => "20261123231620_AuditChannel";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -49,6 +49,14 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("ActorId")
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
+
+                b.Property<string>("Channel")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Credential")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
 
                 b.Property<string>("Details")
                     .HasMaxLength(2000)

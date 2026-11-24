@@ -95,7 +95,6 @@
   <data name="Ask_a_question_3a533d7e" xml:space="preserve"><value>Eine Frage stellen</value></data>
   <data name="Ask_a_question_or_6ba5d7f6" xml:space="preserve"><value>Eine Frage stellen (oder regenerate=true: die letzte Antwort ersetzen); die Antwort wird als Server-Sent Events gestreamt (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).</value></data>
   <data name="Audit_events_to_return_771278e2" xml:space="preserve"><value>Zurückzugebende Audit-Ereignisse (neueste zuerst, 1-2000).</value></data>
-  <data name="Audit_log_newest_first_b8e3c9d4" xml:space="preserve"><value>Audit-Protokoll (neueste zuerst).</value></data>
   <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>Authentifiziert, aber Rolle, Projektberechtigung, Sitzung oder CSRF-Header fehlen</value></data>
   <data name="Automatic_d461a493" xml:space="preserve"><value>Automatisch</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>Automatisch (Standard-GPU)</value></data>
@@ -827,4 +826,18 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="Whether_a_folder_local_f22b5a11" xml:space="preserve"><value>Ob ein Ordner (lokal, verbundenes Laufwerk oder UNC-Freigabe) beschreibbar ist, und sein freier Speicherplatz.</value></data>
   <data name="Which_log_the_application_c26809c0" xml:space="preserve"><value>Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.</value></data>
   <data name="Whole_files_of_a_faab28f4" xml:space="preserve"><value>Vollständige Dateien einer Woche</value></data>
+  <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>Audit-Protokoll (neueste zuerst), filterbar nach Akteur, Aktion, Bereich, Kanal, Ziel und Zeit.</value></data>
+  <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor, target: Teil des Texts (ohne Gross-/Kleinschreibung; actor passt auch genau auf die Benutzer-ID); action: eine Aktion des Katalogs (findet auch Einträge, die vor einer Umbenennung unter ihrem alten Namen gespeichert wurden) oder ein Teil eines Namens; area: user, project, chat, ...; channel: ui|api|mcp|cli|system; from/to: UTC (to ausschliesslich); failuresOnly=true. X-Total-Count enthält die Anzahl der Treffer.</value></data>
+  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Das Audit-Protokoll als CSV (Standard) oder JSON mit den Filtern von GET /admin/audit exportieren (neueste zuerst, höchstens 100'000 Einträge; wird auditiert).</value></data>
+  <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: 0 (Standard) behält Audit-Einträge für immer. Ihr automatisches Löschen einzuschalten oder zu verkürzen braucht die zweite Bestätigung confirmAuditCleanup=true (ohne sie: 400 auf AuditRetentionDays); die Änderung und jede Bereinigung werden auditiert.</value></data>
+  <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>Nur Einträge, deren Akteur diesen Text enthält oder deren Benutzer-ID genau dieser Wert ist.</value></data>
+  <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>Eine Aktion des Katalogs (auch ihr Name vor einer Umbenennung) oder ein Teil eines Aktionsnamens.</value></data>
+  <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>Alle Aktionen eines Bereichs (user, project, chat, ...).</value></data>
+  <data name="Only_entries_that_arrived_8f01cbde" xml:space="preserve"><value>Nur Einträge, die über diesen Kanal kamen.</value></data>
+  <data name="User_interface_493fbaf2" xml:space="preserve"><value>Benutzeroberfläche</value></data>
+  <data name="Command_line_tool_b616e6d2" xml:space="preserve"><value>Befehlszeilenwerkzeug</value></data>
+  <data name="Scheduler_background_services_and_71ada2af" xml:space="preserve"><value>Zeitplaner, Hintergrunddienste und Start</value></data>
+  <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>Nur Einträge, deren Ziel diesen Text enthält.</value></data>
+  <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>Nur fehlgeschlagene Aktionen.</value></data>
+  <data name="Second_confirmation_for_turning_98258682" xml:space="preserve"><value>Zweite Bestätigung, um das automatische Löschen von Audit-Einträgen einzuschalten oder zu verkürzen (AuditRetentionDays).</value></data>
 </root>

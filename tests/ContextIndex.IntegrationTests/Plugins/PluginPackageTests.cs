@@ -571,8 +571,10 @@ public sealed class PluginPackageTests : IAsyncLifetime
         Assert.Equal(PluginLicenseStates.Missing, removed.GetProperty("status").GetProperty("state").GetString());
         Assert.Equal(IndexRunStatus.Succeeded, (await factory.IndexAsync("specs")).Status);
         Assert.Equal(["Pay by card"], await EntitiesAsync("specs", "Pay by card"));
-        var actions = (await factory.AuditAsync("plugin.license.")).Select(a => a.Action).ToList();
-        Assert.Equal(3, actions.Count(a => a == "plugin.license.uploaded"));
-        Assert.Contains("plugin.license.removed", actions);
+        var entries = await factory.AuditAsync("plugin.license.");
+        Assert.Equal(3, entries.Count(a => a.Action == "plugin.license.uploaded" && a.Success));
+        // The refused upload (the license of another plugin) is recorded as a failure with its reason.
+        Assert.Contains(entries, a => a.Action == "plugin.license.uploaded" && !a.Success && !string.IsNullOrEmpty(a.Details));
+        Assert.Contains(entries, a => a.Action == "plugin.license.removed");
     }
 }

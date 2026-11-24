@@ -40,6 +40,8 @@ public sealed record LogEntry
     public string? Target { get; init; }
     public bool? Success { get; init; }
     public string? IpAddress { get; init; }
+    /// <summary>The credential of an audited action other than a sign-in session ("apikey:&lt;id&gt;", "oauth:&lt;client&gt;").</summary>
+    public string? Credential { get; init; }
     public string? Hash { get; init; }
     public string? PreviousHash { get; init; }
     /// <summary>File and line of the entry (identifies it in the viewer).</summary>
@@ -66,7 +68,7 @@ public sealed record LogEntry
                 TraceId = S("traceId"), SpanId = S("spanId"), RequestId = S("requestId"), UserId = S("userId"), ProjectId = S("projectId"), Channel = S("channel"),
                 Scope = scope, Action = S("action"), Actor = S("actor"), Target = S("target"),
                 Success = root.TryGetProperty("success", out var ok) && ok.ValueKind is JsonValueKind.True or JsonValueKind.False ? ok.GetBoolean() : null,
-                IpAddress = S("ip"), Hash = S("hash"), PreviousHash = S("prev"), File = file, Line = lineNumber,
+                IpAddress = S("ip"), Credential = S("credential"), Hash = S("hash"), PreviousHash = S("prev"), File = file, Line = lineNumber,
             };
         }
         catch (JsonException)

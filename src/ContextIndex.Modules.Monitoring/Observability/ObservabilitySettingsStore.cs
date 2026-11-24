@@ -108,8 +108,7 @@ public sealed class ObservabilitySettingsStore(IServiceScopeFactory scopeFactory
     /// Validates and stores the settings. <paramref name="newHeaders"/>: null keeps the stored headers, an empty string removes them,
     /// any other text replaces them (encrypted; only their names are kept in the settings). Audited without header values.
     /// </summary>
-    public async Task SaveAsync(ObservabilitySettings settings, string? newHeaders, string? actor, string? actorId, CancellationToken cancellationToken = default,
-        string channel = "ui")
+    public async Task SaveAsync(ObservabilitySettings settings, string? newHeaders, string? actor, string? actorId, CancellationToken cancellationToken = default)
     {
         settings = settings.Clone();
         var errors = new Dictionary<string, string>(settings.Validate(), StringComparer.Ordinal);
@@ -170,9 +169,10 @@ public sealed class ObservabilitySettingsStore(IServiceScopeFactory scopeFactory
             async Task WriteAsync(string action, string target, string? details) => await audit.WriteAsync(new AuditEvent
             {
                 Actor = actor ?? "system", ActorId = actorId, Action = action, Target = target,
-                Details = Limit($"channel={channel}" + (details is null ? "" : "; " + details)),
+                Details = details is null ? null : Limit(details),
             }, cancellationToken);
-            if (ObservabilitySettings.DescribeChanges(previous, settings) is { } changes) await WriteAsync("observability.settings-updated", Key, changes);
+            if (AuditChanges.DescribeJson(JsonSerializer.Serialize(previous, ObservabilityJson.Options), JsonSerializer.Serialize(settings, ObservabilityJson.Options)) is { } changes)
+                await WriteAsync("observability.settings-updated", Key, changes);
             if (headerAction is not null)
                 await WriteAsync(headerAction, HeadersKey, settings.HeaderNames.Count == 0 ? null : "header names: " + string.Join(", ", settings.HeaderNames) + " (values masked)");
             // Confirmed separately in the dashboard (docs/OBSERVABILITY.md): a short export interval and enabling automatic log deletion.

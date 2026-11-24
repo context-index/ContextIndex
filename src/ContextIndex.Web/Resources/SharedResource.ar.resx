@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>المعرفة المعتمدة فقط</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, zero {# محاولة} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولةً} other {# محاولة}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>أحداث التدقيق</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>مدة الاحتفاظ بسجل التدقيق (بالأيام)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>الأحداث المتعلقة بالأمان: عمليات تسجيل الدخول، وتغييرات الأذونات، ومفاتيح API، والإعدادات.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>حذف سجلات التدقيق بعد (أيام)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>كل تغيير وكل تصدير: من ومتى وكيف وما الذي تغيّر (القديم → الجديد) والنتيجة.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, zero {# حدث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>تلقائي</value></data>
   <data name="Available" xml:space="preserve"><value>متاح</value></data>
@@ -4202,14 +4202,33 @@
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>أنواع الملفات في الإعدادات</value></data>
   <data name="AnalysisDepth" xml:space="preserve"><value>التحليل</value></data>
   <data name="FileExtensionsAndNames" xml:space="preserve"><value>الامتدادات وأسماء الملفات</value></data>
-  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>كامل (دلالي)</value></data>
-  <data name="LanguageDepth_Structural" xml:space="preserve"><value>بنيوي</value></data>
-  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>إعدادات</value></data>
-  <data name="LanguageDepth_Text" xml:space="preserve"><value>نص</value></data>
-  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>تحليل بمستوى المترجم: الأنواع والأعضاء والمراجع والاستدعاءات.</value></data>
-  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>التعريفات بأسطرها بالضبط، والاستيرادات والوراثة؛ تقسيم حسب التعريفات.</value></data>
-  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>تقسيم حسب مسارات المفاتيح (مثل services &gt; web).</value></data>
-  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>تقسيم حسب الفقرات والعناوين.</value></data>
+  <data name="CodeLevel_Compiler" xml:space="preserve"><value>المترجم (Roslyn/ScriptDom)</value></data>
+  <data name="CodeLevel_Parser" xml:space="preserve"><value>محلّل اللغة</value></data>
+  <data name="CodeLevel_Syntax" xml:space="preserve"><value>نحوي (Tree-sitter)</value></data>
+  <data name="CodeLevel_Structural" xml:space="preserve"><value>بنيوي</value></data>
+  <data name="CodeLevel_Configuration" xml:space="preserve"><value>إعدادات</value></data>
+  <data name="CodeLevel_Text" xml:space="preserve"><value>نص</value></data>
+  <data name="CodeLevelHint_Compiler" xml:space="preserve"><value>واجهة مترجم (Roslyn لـ C#‏، وScriptDom لـ T-SQL): الأنواع والأعضاء والمراجع والاستدعاءات.</value></data>
+  <data name="CodeLevelHint_Parser" xml:space="preserve"><value>محلّل معجمي ونحوي خاص باللغة: الأنواع والأعضاء والاستيرادات والوراثة.</value></data>
+  <data name="CodeLevelHint_Syntax" xml:space="preserve"><value>أشجار نحوية: التعريفات بنطاقاتها الدقيقة، والاستيرادات، والاستدعاءات داخل الملفات وفيما بينها.</value></data>
+  <data name="CodeLevelHint_Structural" xml:space="preserve"><value>التعريفات بأسطرها بالضبط، والاستيرادات والوراثة؛ تقسيم حسب التعريفات.</value></data>
+  <data name="CodeLevelHint_Configuration" xml:space="preserve"><value>تقسيم حسب مسارات المفاتيح (مثل services &gt; web).</value></data>
+  <data name="CodeLevelHint_Text" xml:space="preserve"><value>تقسيم حسب الفقرات والعناوين.</value></data>
+  <data name="LanguageAnalyzer" xml:space="preserve"><value>المحلِّل</value></data>
+  <data name="LanguageFeatures" xml:space="preserve"><value>ما يُستخرج</value></data>
+  <data name="LanguageFeatureDeclarations" xml:space="preserve"><value>التعريفات</value></data>
+  <data name="LanguageFeatureImports" xml:space="preserve"><value>الاستيرادات</value></data>
+  <data name="LanguageFeatureCalls" xml:space="preserve"><value>الاستدعاءات</value></data>
+  <data name="LanguageFeatureCrossFileCalls" xml:space="preserve"><value>الاستدعاءات بين الملفات</value></data>
+  <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>مقاطع فقط</value></data>
+  <data name="TreeSitterActive" xml:space="preserve"><value>Tree-sitter مفعّل</value></data>
+  <data name="TreeSitterActiveHint" xml:space="preserve"><value>حُمِّلت المكتبة الأصلية وقواعدها النحوية ({0}) على هذا الجهاز: تُحلَّل اللغات ذات المستوى النحوي بأشجار نحوية.</value></data>
+  <data name="TreeSitterOff" xml:space="preserve"><value>Tree-sitter متوقف</value></data>
+  <data name="TreeSitterOffHint" xml:space="preserve"><value>المتغيّر {0}=0 مضبوط: تُحلَّل اللغات التي يدعمها Tree-sitter تحليلًا بنيويًا.</value></data>
+  <data name="TreeSitterUnavailable" xml:space="preserve"><value>Tree-sitter غير متاح جزئيًا</value></data>
+  <data name="TreeSitterUnavailableHint" xml:space="preserve"><value>حُمِّلت {0} من {1} قواعد نحوية على هذا الجهاز؛ وتُحلَّل اللغات التي لم تُحمَّل قواعدها تحليلًا بنيويًا (السبب مذكور في صفّها).</value></data>
+  <data name="TreeSitterFallbackOff" xml:space="preserve"><value>أُوقف Tree-sitter</value></data>
+  <data name="TreeSitterFallbackUnavailable" xml:space="preserve"><value>لم يُحمَّل Tree-sitter</value></data>
   <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
   <data name="AiRtEnergyOffHint" xml:space="preserve"><value>يُزيل توفير الطاقة من الذاكرة النماذجَ التي لم يستخدمها أحد منذ مدة لتوفير الذاكرة والطاقة؛ وتُحمَّل مجددًا تلقائيًا عند الحاجة.</value></data>
   <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>إعدادات توفير الطاقة</value></data>
@@ -5087,6 +5106,20 @@
   <data name="LogsDeleteSecondOlder" xml:space="preserve"><value>هل تريد حقًا حذف جميع ملفات السجلات للأيام السابقة لـ {0}؟</value></data>
   <data name="LogsDeleteSecondAll" xml:space="preserve"><value>هل تريد حقًا حذف جميع ملفات هذا السجل؟</value></data>
   <data name="LogsDeleted" xml:space="preserve"><value>تم حذف {0} من الملفات تحتوي على {1} من الإدخالات.</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>المجال</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>كل المجالات</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>كل القنوات</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>واجهة المستخدم</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>واجهة HTTP البرمجية</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>سطر الأوامر</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>النظام</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>أيام كاملة بالتوقيت العالمي المنسق (UTC).</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>تغيّر إلى</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>حذف سجلات التدقيق تلقائيًا</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>ستُحذف سجلات التدقيق الأقدم من {0} يومًا نهائيًا كل يوم. يُسجَّل هذا التغيير وكل عملية تنظيف في سجل التدقيق. هل تريد حذفها تلقائيًا؟</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>القيمة 0 تحتفظ بسجلات التدقيق إلى الأبد (الافتراضي). يتطلب تفعيل الحذف تأكيدًا ثانيًا.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>يتطلب حذف سجلات التدقيق تلقائيًا تأكيدًا ثانيًا: تُحذف السجلات الأقدم من مدة الاحتفاظ نهائيًا كل يوم.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>التشغيل الأول · الخطوة 2 من 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>التشغيل الأول · الخطوة 3 من 3 (اختيارية)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>يحتاج كل إعداد أولي إلى رمز الإعداد الصالح لمرة واحدة. لا يُعرض أبدًا في هذه الصفحة. تجده في:</value></data>

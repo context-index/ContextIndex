@@ -269,7 +269,7 @@ public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAudi
         await audit.WriteAsync(new AuditEvent
         {
             Actor = scope.DisplayName, ActorId = scope.UserId, Action = action, Target = target, Success = success,
-            Details = Limit("channel=" + scope.Channel + "; " + details),
+            Details = Limit(details),
         }, cancellationToken);
 
     private static string Limit(string text) => text.Length > 2000 ? text[..2000] : text;
@@ -296,13 +296,13 @@ public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAudi
         query.Channel is null ? null : "channel-filter=" + query.Channel,
     }.Where(s => s is not null));
 
-    public const string CsvHeader = "timestamp,level,category,message,exception,event_id,trace_id,request_id,user_id,project_id,channel,action,actor,target,success,ip";
+    public const string CsvHeader = "timestamp,level,category,message,exception,event_id,trace_id,request_id,user_id,project_id,channel,action,actor,target,success,ip,credential";
 
     public static string CsvLine(LogEntry e) => string.Join(",", new[]
     {
         e.Timestamp.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture), e.Level, e.Category, e.Message, e.Exception,
         e.EventId == 0 ? "" : e.EventId.ToString(CultureInfo.InvariantCulture), e.TraceId, e.RequestId, e.UserId, e.ProjectId, e.Channel,
-        e.Action, e.Actor, e.Target, e.Success?.ToString(), e.IpAddress,
+        e.Action, e.Actor, e.Target, e.Success?.ToString(), e.IpAddress, e.Credential,
     }.Select(Csv));
 
     /// <summary>A CSV field: quoted when needed, and formula characters neutralized (the file is opened in Excel).</summary>

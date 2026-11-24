@@ -33,7 +33,7 @@ public sealed class ObservabilityAdministration(ObservabilitySettingsStore store
     public async Task SaveAsync(AccessScope scope, ObservabilitySaveRequest request, CancellationToken cancellationToken)
     {
         Require(scope);
-        await store.SaveAsync(request.Settings, request.Headers, scope.DisplayName, scope.UserId, cancellationToken, scope.Channel);
+        await store.SaveAsync(request.Settings, request.Headers, scope.DisplayName, scope.UserId, cancellationToken);
         // The export and the log store apply the settings in the background; wait briefly so the status shown next is current.
         await export.ApplyAsync(store.Snapshot, cancellationToken);
         await logs.ConfigureAsync(store.Snapshot.LocalLogs);
@@ -62,7 +62,7 @@ public sealed class ObservabilityAdministration(ObservabilitySettingsStore store
         await audit.WriteAsync(new AuditEvent
         {
             Actor = scope.DisplayName, ActorId = scope.UserId, Action = action, Target = target, Success = success,
-            Details = Limit("channel=" + scope.Channel + "; " + details),
+            Details = Limit(details),
         }, cancellationToken);
 
     private static string Limit(string text) => text.Length > 2000 ? text[..2000] : text;
@@ -97,7 +97,7 @@ public static class ObservabilityEndpoints
                 }
             })
             .WithSummary("Save the settings; they apply at once (audited, header values masked). headers: null keeps, \"\" removes, name=value pairs replace.")
-            .Produces<ObservabilityView>().ProducesValidationProblem();
+            .Produces<ObservabilityView>().ProducesValidationProblem().Audited("observability.settings-updated", "observability");
         observability.MapPost("/test", async (HttpContext http, ObservabilityAdministration admin, ObservabilityViewTestRequest request) =>
             {
                 try { return Results.Ok(await admin.TestAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)); }
@@ -107,7 +107,7 @@ public static class ObservabilityEndpoints
                 }
             })
             .WithSummary("Send a test signal per selected signal to the endpoint of the given settings and report success or the error (audited).")
-            .Produces<TelemetryConnectionTest>().ProducesValidationProblem();
+            .Produces<TelemetryConnectionTest>().ProducesValidationProblem().Audited("observability.connection-tested", "observability");
 
         var logs = Group(app, "/api/v1/admin/logs", "Logs");
         logs.MapGet("/", async (HttpContext http, LogStoreService service, string? stream, string? text, string? minLevel, DateTimeOffset? from, DateTimeOffset? to, string? category, string? traceId, string? requestId, string? userId, string? projectId, string? channel, string? cursor, int? pageSize) =>
@@ -135,7 +135,7 @@ public static class ObservabilityEndpoints
                 return Results.Empty;
             })
             .WithSummary("Download the filtered entries as JSON Lines (format=jsonl) or CSV for spreadsheets (format=csv); audited.")
-            .Produces(StatusCodes.Status200OK, contentType: "application/x-ndjson", additionalContentTypes: ["text/csv"]);
+            .Produces(StatusCodes.Status200OK, contentType: "application/x-ndjson", additionalContentTypes: ["text/csv"]).Audited("logs.exported", "logs");
         logs.MapGet("/files", async (HttpContext http, LogStoreService service, string? stream, DateOnly? from, DateOnly? to) =>
             {
                 var scope = await http.GetAccessScopeAsync();
@@ -149,11 +149,11 @@ public static class ObservabilityEndpoints
                 return Results.Empty;
             })
             .WithSummary("Download the whole log files of a stream and day range as ZIP; audited.")
-            .Produces(StatusCodes.Status200OK, contentType: "application/zip");
+            .Produces(StatusCodes.Status200OK, contentType: "application/zip").Audited("logs.downloaded", "logs");
         logs.MapPost("/email", async (HttpContext http, LogStoreService service, LogMailRequest request) =>
                 Results.Ok(await service.EmailAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
             .WithSummary("Send filtered entries or whole files by e-mail as a ZIP (SMTP of Administration → Notifications, at most 10 MB); audited.")
-            .Produces<LogMailResult>();
+            .Produces<LogMailResult>().Audited("logs.emailed", "logs");
         logs.MapPost("/delete", async (HttpContext http, LogStoreService service, LogDeleteRequest request) =>
             {
                 try
@@ -166,7 +166,7 @@ public static class ObservabilityEndpoints
                 }
             })
             .WithSummary("Delete log files (all, or days before olderThan) after the typed confirmation \"DELETE\"; recorded in the audit log.")
-            .Produces<LogDeletionResult>().ProducesValidationProblem();
+            .Produces<LogDeletionResult>().ProducesValidationProblem().Audited("logs.deleted", "logs");
         logs.MapGet("/security/verify", async (HttpContext http, LogStoreService service) =>
             {
                 var scope = await http.GetAccessScopeAsync();

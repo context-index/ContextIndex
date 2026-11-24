@@ -58,6 +58,19 @@ internal sealed class CallResolver
     private bool IsJava => language == "java";
     private bool IsGo => language == "go";
     private bool IsPython => language == "python";
+    /// <summary>Java and Scala: imports name types and members, not modules.</summary>
+    private bool IsJvm => language is "java" or "scala";
+    private bool IsJavaScript => language is "javascript" or "typescript" or "vue" or "svelte";
+    /// <summary>Keys without a file prefix: names are global, qualified by their namespaces/modules only (C, C++, Ruby).</summary>
+    private bool GlobalNames => language is "c" or "cpp" or "ruby";
+    /// <summary>An unqualified call names a method of the enclosing types (and their bases) first.</summary>
+    private bool ImplicitThis => language is "java" or "scala" or "ruby" or "cpp";
+    /// <summary>An unqualified receiver may be a field of the enclosing types.</summary>
+    private bool ImplicitFields => language is "java" or "scala" or "cpp";
+    /// <summary>Receivers written as module/namespace paths (<c>util::run()</c>, <c>shop::helper()</c>, <c>Shop::Util.run</c>).</summary>
+    private bool QualifiedReceivers => language is "rust" or "cpp" or "c" or "ruby" or "php" or "haskell" or "julia";
+    /// <summary>A call of a type's name instantiates it (Python, Go conversions, Scala case classes, Rust tuple structs, C++ temporaries).</summary>
+    private bool CallInstantiates => language is "python" or "go" or "scala" or "rust" or "cpp" or "julia";
 
     /// <summary>The key body of a type declaration of this file (its key without <c>type:</c>).</summary>
     public string? BodyOf(CodeDeclaration declaration) =>
@@ -120,23 +133,36 @@ internal sealed class CallResolver
 
     private void ResolveName(CallSite call, string from, ICallTargets targets, List<ResolvedCall> result, Func<string, bool>? accept)
     {
-        if (IsJava)
-        {
-            // An unqualified call is a method of the enclosing types (innermost first, then inherited) or statically imported.
+        // A method of the enclosing types (innermost first, then inherited): Java, Scala, Ruby, C++.
+        if (ImplicitThis)
             foreach (var type in EnclosingTypes(call.Caller))
                 if (Method(type, call.Name, call, from, targets, result, accept)) return;
+        if (IsJava)
+        {
+            // ... or statically imported.
             if (file.Bindings.GetValueOrDefault(call.Name) is { Member: { } member } staticImport)
                 foreach (var body in targets.MemberPaths(staticImport.Module, member))
                     if (Add("method:" + body, RelationKinds.Calls, call, from, targets, result, accept)) return;
             return;
         }
-        // Module (Go: package) functions and classes of the file, then names bound by imports.
+        // Functions and classes of the enclosing namespaces/modules (innermost first), of the module (Go: package, PHP: namespace,
+        // Scala: package), then names bound by imports.
+        if (QualifiedReceivers)
+            foreach (var scope in ScopePaths(call.Caller))
+                if (Callable(Normalize(scope + "." + call.Name), call, from, targets, result, accept)) return;
         if (symbols.Prefix is { } prefix && Callable(Normalize(prefix + "." + call.Name), call, from, targets, result, accept)) return;
         if (file.Bindings.GetValueOrDefault(call.Name) is { Member: { } imported } binding && imported != "default")
         {
             foreach (var body in targets.MemberPaths(binding.Module, imported))
                 if (Callable(body, call, from, targets, result, accept)) return;
         }
+        // Global functions (C, C++, Ruby; PHP falls back to the global namespace for functions).
+        if ((GlobalNames || language == "php") && Callable(Normalize(call.Name), call, from, targets, result, accept)) return;
+        // Functions of wildcard imports (Python `from x import *`, Rust `use a::*`, Scala `import a._`) and of sourced shell scripts.
+        if (!IsJavaScript)
+            foreach (var module in file.WildcardModules)
+                foreach (var body in targets.MemberPaths(module, call.Name))
+                    if (Callable(body, call, from, targets, result, accept)) return;
     }
 
     private void ResolveMember(CallSite call, string from, ICallTargets targets, List<ResolvedCall> result, Func<string, bool>? accept)
@@ -146,8 +172,22 @@ internal sealed class CallResolver
             if (Method(type, call.Name, call, from, targets, result, accept)) return;
         foreach (var module in ReceiverModules(call.Receiver!, targets))
             if (Callable(Normalize(module + "." + call.Name), call, from, targets, result, accept)) return;
+        if (QualifiedReceivers && segments[0] is not ("this" or "super"))
+        {
+            // A module/namespace/type path as written, relative to the enclosing scopes, the module, then global.
+            var receiver = call.Receiver!;
+            var bases = ScopePaths(call.Caller).ToList();
+            if (symbols.Prefix is { } modulePrefix) bases.Add(modulePrefix);
+            bases.Add("");
+            foreach (var scope in bases)
+            {
+                var path = Normalize(scope.Length == 0 ? receiver : scope + "." + receiver);
+                if (Callable(Normalize(path + "." + call.Name), call, from, targets, result, accept)) return;
+                if (Method(path, call.Name, call, from, targets, result, accept)) return;
+            }
+        }
         // CommonJS objects: inside `app.init = function () { this.set(…) }`, this is app (`app.set = function …` of the same module).
-        if (call.Receiver == "this" && language is "javascript" or "typescript" && symbols.Prefix is { } prefix
+        if (call.Receiver == "this" && IsJavaScript && symbols.Prefix is { } prefix
             && CallerFunction(call.Caller) is { Name: var name } && name.LastIndexOf('.') is var dot and > 0)
             Add("function:" + Normalize(prefix + "." + name[..dot] + "." + call.Name), RelationKinds.Calls, call, from, targets, result, accept);
     }
@@ -158,20 +198,35 @@ internal sealed class CallResolver
     /// <summary>A function, or a type called like one (Python instantiation, Go conversion).</summary>
     private bool Callable(string body, CallSite call, string from, ICallTargets targets, List<ResolvedCall> result, Func<string, bool>? accept) =>
         Add("function:" + body, RelationKinds.Calls, call, from, targets, result, accept)
-        || (IsPython || IsGo) && Instantiation(body, call, from, targets, result, accept);
+        || CallInstantiates && Instantiation(body, call, from, targets, result, accept);
 
     private bool Instantiation(string body, CallSite call, string from, ICallTargets targets, List<ResolvedCall> result, Func<string, bool>? accept)
     {
-        if (!Add("type:" + body, RelationKinds.Uses, call, from, targets, result, accept)) return false;
+        if (!Add("type:" + body, RelationKinds.Uses, call, from, targets, result, accept))
+        {
+            // The type is declared in another file, its constructor here (C++ `Order::Order() {}`): the file analysis reports the call,
+            // the call graph (which skips targets of the file itself) the use of the type.
+            return LocalConstructor(body) is { } local && Add(local, RelationKinds.Calls, call, from, targets, result, accept);
+        }
         var constructor = language switch
         {
             "python" => "__init__",
-            "java" => LastSegment(body),
-            "go" => null,
+            "java" or "scala" or "cpp" => LastSegment(body),
+            "ruby" => "initialize",
+            "php" => "__construct",
+            "go" or "rust" or "c" or "shell" or "julia" or "haskell" => null,
             _ => "constructor",
         };
         if (constructor is not null) Add("constructor:" + body + "." + constructor, RelationKinds.Calls, call, from, targets, result, accept);
         return true;
+    }
+
+    /// <summary>The key of a constructor of the type declared in this file (out of line), or null.</summary>
+    private string? LocalConstructor(string body)
+    {
+        var name = language switch { "java" or "scala" or "cpp" => LastSegment(body), "python" => "__init__", "ruby" => "initialize", "php" => "__construct", _ => null };
+        var key = name is null ? null : "constructor:" + body + "." + name;
+        return key is not null && symbols.EntityKeys.Contains(key) ? key : null;
     }
 
     /// <summary>The method on the type or, breadth first, on its base types.</summary>
@@ -210,11 +265,12 @@ internal sealed class CallResolver
         var first = segments[0];
         List<string> types;
         if (first is "this" || IsPython && first is "self" or "cls") types = EnclosingTypes(caller).Take(1).ToList();
+        else if (first == "super") types = Expand(EnclosingTypes(caller).Take(1).SelectMany(targets.BasesOf), targets).ToList();
         else
         {
             types = [];
             if (VariableTypeOf(caller, first) is { } declared) types.AddRange(Expand(TypeBodies(declared, caller), targets));
-            if (types.Count == 0 && IsJava)
+            if (types.Count == 0 && ImplicitFields)
             {
                 // A field of an enclosing type (implicit this), else a type name (static call).
                 foreach (var type in EnclosingTypes(caller))
@@ -223,9 +279,9 @@ internal sealed class CallResolver
                     if (types.Count > 0) break;
                 }
             }
-            if (types.Count == 0 && first.Length > 0 && char.IsUpper(first[0]) && !file.Bindings.TryGetValue(first, out _) || types.Count == 0 && IsJava && file.Bindings.ContainsKey(first))
+            if (types.Count == 0 && first.Length > 0 && char.IsUpper(first[0]) && !file.Bindings.TryGetValue(first, out _) || types.Count == 0 && IsJvm && file.Bindings.ContainsKey(first))
                 types.AddRange(Expand(TypeBodies(first, caller), targets));
-            if (types.Count == 0 && !IsJava && file.Bindings.GetValueOrDefault(first) is { Member: { } member } binding && member != "default" && char.IsUpper(member[0]))
+            if (types.Count == 0 && !IsJvm && file.Bindings.GetValueOrDefault(first) is { Member: { } member } binding && member != "default" && char.IsUpper(member[0]))
                 types.AddRange(targets.MemberPaths(binding.Module, member)); // imported class: static method
         }
         for (var i = 1; i < segments.Length && types.Count > 0; i++)
@@ -236,7 +292,7 @@ internal sealed class CallResolver
     /// <summary>Modules a receiver names: an imported module (<c>render.JSON()</c>, <c>utils.f()</c>, <c>app.config.load()</c>).</summary>
     private IEnumerable<string> ReceiverModules(string receiver, ICallTargets targets)
     {
-        if (IsJava) yield break;
+        if (IsJvm) yield break;
         // Longest bound prefix: `import app.config` binds "app.config".
         var path = receiver;
         var rest = "";
@@ -276,13 +332,42 @@ internal sealed class CallResolver
         return targets.FieldTypes(typeBody, field);
     }
 
-    /// <summary>Key bodies of the types enclosing a declaration, innermost first (Go: the receiver type).</summary>
+    /// <summary>
+    /// Key bodies of the types enclosing a declaration, innermost first: enclosing type declarations, and the type of a member declared
+    /// outside it (Go receivers, out-of-line C++ members, methods of Rust impl blocks), taken from the member's key.
+    /// </summary>
     private IEnumerable<string> EnclosingTypes(CodeDeclaration? caller)
     {
         for (var current = caller; current is not null; current = current.Parent)
         {
             if (current.IsTypeLike && BodyOf(current) is { } body) yield return body;
-            else if (current.Owner is { } owner && current.Parent is null && symbols.Prefix is { } prefix) yield return Normalize(prefix + "." + owner);
+            else if (current.IsCallable && (current.Owner is not null || current.Parent is { IsTransparent: true }) && MemberTypeOf(current) is { } owner)
+                yield return owner;
+        }
+    }
+
+    /// <summary>The type body of a method/constructor key (<c>method:a.order.total</c> → <c>a.order</c>).</summary>
+    private string? MemberTypeOf(CodeDeclaration member)
+    {
+        if (!symbols.Keys.TryGetValue(member, out var key) || !(key.StartsWith("method:", StringComparison.Ordinal) || key.StartsWith("constructor:", StringComparison.Ordinal)))
+            return null;
+        var body = key[(key.IndexOf(':') + 1)..];
+        var dot = body.LastIndexOf('.');
+        return dot > 0 ? body[..dot] : null;
+    }
+
+    /// <summary>Key bodies of the namespaces/modules and types enclosing a declaration, innermost first (nested scopes of C++, Rust, Ruby).</summary>
+    private IEnumerable<string> ScopePaths(CodeDeclaration? caller)
+    {
+        for (var current = caller; current is not null; current = current.Parent)
+        {
+            if (current.IsCallable)
+            {
+                if ((current.Owner is not null || current.Parent is { IsTransparent: true }) && MemberTypeOf(current) is { } owner) yield return owner;
+                continue;
+            }
+            if (symbols.Keys.TryGetValue(current, out var key) && key.IndexOf(':') is var colon and > 0 && key[..colon] is "type" or "namespace")
+                yield return key[(colon + 1)..];
         }
     }
 
@@ -306,10 +391,17 @@ internal sealed class CallResolver
                 var module = binding.Member is null || binding.Member == "default" ? binding.Module : binding.Module + "." + binding.Member;
                 yield return Reference(module, rest);
             }
-            if (IsJava)
+            if (IsJvm)
             {
                 // Outer.Inner of the file, or a fully qualified name.
                 foreach (var local in LocalTypes(head, scope)) yield return Normalize(BodyOf(local) + "." + rest);
+                yield return Normalize(name);
+            }
+            else if (QualifiedReceivers)
+            {
+                // shop::model::Order, Shop::Order, Models\Order: relative to the enclosing scopes, the module, then global.
+                foreach (var enclosing in ScopePaths(scope)) yield return Normalize(enclosing + "." + name);
+                if (symbols.Prefix is { } modulePrefix) yield return Normalize(modulePrefix + "." + name);
                 yield return Normalize(name);
             }
             yield break;
@@ -326,8 +418,12 @@ internal sealed class CallResolver
             yield return Reference(imported.Module, member);
             yield break;
         }
+        // Types nested in the enclosing scopes (C++ namespaces, Ruby modules, Rust inline modules), then the same package/module.
+        if (QualifiedReceivers)
+            foreach (var enclosing in ScopePaths(scope)) yield return Normalize(enclosing + "." + name);
         if (symbols.Prefix is { } prefix) yield return Normalize(prefix + "." + name); // same package/module
-        if (IsJava)
+        if (GlobalNames) yield return Normalize(name);
+        if (IsJvm || language == "rust")
             foreach (var wildcard in file.WildcardModules) yield return Normalize(wildcard + "." + name);
     }
 

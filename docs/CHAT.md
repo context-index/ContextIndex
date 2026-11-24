@@ -259,7 +259,7 @@ the same explanation for screen readers.
 ## Web search
 
 Off by default and only available after an administrator enables it under *Administration → Local AI models → Web search*, which requires
-a confirmation that questions leave the server (recorded with name and time, audited as `chat.web-search-consent`; every settings change is
+a confirmation that questions leave the server (recorded with name and time, audited as `chat.web-search-consented`; every settings change is
 audited as well). Operators can remove the feature with `ContextIndex:Chat:WebSearchAllowed=false`. While it is enabled, every chat user sees
 the *Web search* toggle and decides per conversation; while it is disabled the toggle is hidden and conversations that had it on answer without
 the web (with a warning).
@@ -800,7 +800,7 @@ estimates of the Hugging Face search use the measured speed of the loaded model 
 | CPU threads | 0 = automatic | 4 with the whole model on the GPU, else the physical cores. |
 
 The settings are stored with the other chat settings, validated (`gpuAcceleration` must be `auto` or `off`; the GPU name 1-200
-characters) and audited (`chat.settings-changed`); *Retry GPU* is audited as `chat.gpu-retry`, model loads record the placement
+characters) and audited (`chat.settings-changed`); *Retry GPU* is audited as `chat.gpu-retried`, model loads record the placement
 (`GPU <name>, 37/37 layers` or `CPU (<reason>)`). HTTP: `POST /api/v1/admin/chat/gpu/retry`; the overview (`GET /api/v1/admin/chat/models`)
 contains `acceleration` and, per catalog entry, `gpu`. Changing GPU acceleration from *Off* to *Auto* after the CPU build was loaded in the
 process needs a restart (reason *restart required*); everything else applies to the next model load. Settings saved before this feature
@@ -830,7 +830,7 @@ Automatic*), never one model's GPU.
   device cannot run llama.cpp, failed before (until *Retry GPU*), or llama.cpp's Vulkan backend does not initialize it, the model is loaded
   with the **automatic placement** instead. The settings keep the pin (*Unplugged eGPU (not detected)*), the model card shows a warning
   (*Pinned to Radeon 890M, but it cannot be used now: …*) with a link to the field, the model's events record *Pinned device not used*, the
-  log has a warning and the audit log `chat.model-device-pin-fallback`. The pin applies again at the next load once the GPU is back.
+  log has a warning and the audit log `chat.model-device-pin-fell-back`. The pin applies again at the next load once the GPU is back.
 - **Video memory per device.** Several models on one GPU share its budget: each device's free memory for the next plan is the probed free
   memory minus what the models loaded since reserve there (their planned weights, the caches of all their parallel chats and the compute
   buffers; a split counts per device by its ratio), so a second model on the same GPU gets fewer layers (or the CPU) instead of overcommitting
@@ -884,7 +884,7 @@ text, number, yes/no, choice, a GPU, several GPUs) appear below and are validate
 energy saving and automatic loading act on all instances of the model; notifications carry the instance id. Whenever the plugin is
 missing, disabled, unlicensed, slow (5 s), throws, returns an invalid plan or a plan that cannot be loaded, the model is loaded with the
 automatic placement, the card says why (*Plugin X unavailable: using automatic placement*), the event log records *Placement plugin not
-used*, and the audit log has `chat.model-placement-fallback`. A faulty plugin never stops the runtime.
+used*, and the audit log has `chat.model-placement-fell-back`. A faulty plugin never stops the runtime.
 
 ### Hardware support
 
