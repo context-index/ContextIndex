@@ -1,0 +1,475 @@
+---
+title: "Notificaciones"
+description: "Correo electrónico, Telegram y webhooks para alertas y eventos: los canales y sus botones de prueba, las reglas por canal y tipo de evento, la deduplicación y los reintentos, y el registro de entregas con todos los estados y errores."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Configura la entrega en **Canales**. **Reglas** define los destinatarios y los canales predeterminados de cada evento. El **Historial de entregas** muestra los intentos y reintentos. Busca en **Plantillas** el texto de los eventos integrados y de los complementos.
+
+**Notificaciones** determina cómo ContextIndex informa a las personas sobre alertas y eventos: por correo electrónico (SMTP), Telegram, webhooks (Microsoft Teams,
+Slack, Mattermost, Discord, cualquier receptor JSON) y mediante entradas personales en la campana de notificaciones. Abra la página en la barra lateral, en
+**Administración → Notificaciones** (dirección `/admin/notifications`). Solo los administradores pueden verla. Subtítulo: <span class="ci-ui" data-key="NtfAdminSubtitle">Correo electrónico,
+Telegram y webhooks para alertas y eventos: canales, quién recibe qué y el registro de entregas.</span>
+
+<Screenshot
+  name="notifications/page"
+  alt="La página Notificaciones: Mis notificaciones, los contadores, las pestañas, la sección General y la sección de correo electrónico"
+  marks={[
+    {n: 1, region: 'my'},
+    {n: 2, region: 'counts'},
+    {n: 3, region: 'tabs'},
+    {n: 4, region: 'general'},
+    {n: 5, region: 'email'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NavMyNotifications">Mis notificaciones</span>: sus propias suscripciones y destinos ([Mis notificaciones](../user-guide/my-notifications)).
+2. <span class="ci-ui">… en cola</span> (entregas pendientes de envío) y <span class="ci-ui">… con error en 24 h</span> (en rojo si el valor no es 0).
+3. Las pestañas <span class="ci-ui" data-key="NtfTabChannels">Canales</span>, <span class="ci-ui" data-key="NtfTabRules">Reglas</span>, <span class="ci-ui" data-key="NtfTabHistory">Historial de entregas</span> y
+   <span class="ci-ui" data-key="NtfTabTemplates">Plantillas</span>.
+4. <span class="ci-ui" data-key="ChatModeGeneral">General</span> ([más abajo](#general)).
+5. <span class="ci-ui" data-key="NtfEmailSection">Correo electrónico (SMTP)</span> ([más abajo](#e-mail-smtp)).
+
+:::info[Cómo se transmite una notificación]
+
+Un módulo genera un **evento** (una ejecución de indexación ha fallado, el disco está casi lleno, se ha creado una nueva clave de API…). ContextIndex determina quién
+puede recibirlo —los administradores; en los eventos sobre un proyecto, también quienes tienen acceso de lectura; en los eventos sobre un usuario, también ese usuario— y por qué
+canales, según las [reglas de los tipos de evento](#event-types) y las preferencias de cada destinatario. Cada mensaje se redacta en el
+idioma del destinatario y se almacena en una bandeja de salida persistente, desde la que se envía, se reintenta y se registra. Los mensajes contienen un título, un texto breve y un enlace,
+**nunca contenido de proyectos ni secretos**.
+
+:::
+
+## Canales {#channels}
+
+La pestaña **Canales** contiene la configuración de los canales. Un cambio hace aparecer abajo la barra de guardado (<span class="ci-ui" data-key="UnsavedChanges">Cambios sin guardar</span>,
+<span class="ci-ui" data-key="DiscardChanges">Descartar cambios</span>, <span class="ci-ui" data-key="Save">Guardar</span>); al guardar se guarda toda la configuración
+(<span class="ci-ui" data-key="NtfSaved">Se ha guardado la configuración de notificaciones.</span>). Si sale de la página con cambios sin guardar, primero se le pregunta. Los secretos (contraseña SMTP, token del bot, URL y claves de los webhooks) se almacenan
+cifrados y son de **solo escritura**: la página solo indica <span class="ci-ui" data-key="NtfSecretStored">Guardado – déjelo vacío para conservarlo</span>. Cuando un valor no es válido, la barra de guardado muestra <span class="ci-ui" data-key="ValidationProblemsOne">1 problema por corregir</span> o <span class="ci-ui" data-key="ValidationProblemsMany">… problemas por corregir</span>; un clic lleva al campo.
+
+### General {#general}
+
+<span class="ci-ui" data-key="NtfGeneralHint">La dirección pública hace que los enlaces de los mensajes se puedan abrir. Los mensajes solo contienen títulos y enlaces, nunca contenido de proyectos
+ni secretos.</span>
+
+| Ajuste | Predeterminado | Efecto |
+|---|---|---|
+| <span class="ci-ui" data-key="NtfEnabled">Entregar notificaciones</span> | activado | <span class="ci-ui" data-key="NtfEnabledHint">Desactivado: no se envía nada por correo electrónico, Telegram, webhooks ni como mensajes personales en la aplicación.</span> En ese caso, la página muestra <span class="ci-ui" data-key="NtfDisabledHint">Las notificaciones están desactivadas: los eventos no se entregan por ningún canal, salvo las alertas de la campana de notificaciones.</span> |
+| <span class="ci-ui" data-key="NtfPublicBaseUrl">Dirección pública de ContextIndex</span> | vacío | <span class="ci-ui" data-key="NtfPublicBaseUrlHint">Por ejemplo, https://contextindex.example.com. Vacío: se usa el valor configurado en ContextIndex:PublicBaseUrl; si no lo hay, los mensajes no incluyen enlaces.</span> Si no es válida: <span class="ci-msg" data-key="Svc_NtfBaseUrlInvalid">La dirección pública debe ser una URL http o https absoluta sin cadena de consulta.</span> |
+
+### Correo electrónico (SMTP) {#e-mail-smtp}
+
+<span class="ci-ui" data-key="NtfEmailHint">Los mensajes se envían a través de su servidor SMTP con una parte HTML y otra de texto sin formato, en el idioma de cada destinatario.</span>
+Todos utilizan una misma [plantilla de correo electrónico](#e-mail-layout). El mismo canal también envía los correos de seguridad de ContextIndex: enlaces de restablecimiento de contraseña,
+códigos de inicio de sesión y enlaces de inicio de sesión ([más abajo](#password-reset-by-e-mail)).
+
+<Screenshot
+  name="notifications/email"
+  alt="La sección de correo electrónico: el interruptor, el servidor SMTP, el puerto, la seguridad de la conexión, el usuario, la contraseña, el remitente, el campo de prueba y una prueba fallida"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'host'},
+    {n: 3, region: 'port'},
+    {n: 4, region: 'security'},
+    {n: 5, region: 'user'},
+    {n: 6, region: 'password'},
+    {n: 7, region: 'from'},
+    {n: 8, region: 'from-name'},
+    {n: 9, region: 'test'},
+    {n: 10, region: 'result'},
+  ]}
+/>
+
+| # | Campo | Predeterminado | Notas |
+|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="NtfEmailEnabled">Enviar correos</span> | desactivado | Requiere un servidor y un remitente: <span class="ci-msg" data-key="Svc_NtfSmtpHostRequired">Se requiere un servidor SMTP cuando el correo electrónico está activado.</span>, <span class="ci-msg" data-key="Svc_NtfSenderRequired">Se requiere una dirección de remitente cuando el correo electrónico está activado.</span> |
+| 2 | <span class="ci-ui" data-key="NtfSmtpHost">Servidor SMTP</span> | | Nombre o dirección del host, como máximo 255 caracteres, sin espacios (<span class="ci-msg" data-key="Svc_NtfSmtpHostInvalid">El nombre del servidor SMTP no es válido.</span>). |
+| 3 | <span class="ci-ui" data-key="NtfSmtpPort">Puerto</span> | 587 | 1–65535 (<span class="ci-msg" data-key="Svc_ConnectorPortRange">El puerto debe estar entre 1 y 65535.</span>). |
+| 4 | <span class="ci-ui" data-key="NtfSmtpSecurity">Seguridad de la conexión</span> | <span class="ci-ui" data-key="NtfSmtpStartTls">STARTTLS (obligatorio)</span> | También <span class="ci-ui" data-key="NtfSmtpTls">TLS (implícito, SMTPS)</span> y <span class="ci-ui" data-key="NtfSmtpNone">Ninguna (sin cifrar)</span>. <span class="ci-ui" data-key="NtfSmtpSecurityHint">STARTTLS: normalmente el puerto 587. TLS (implícito): normalmente el puerto 465.</span> Con Ninguna (sin cifrar): <span class="ci-ui" data-key="NtfSmtpNoneWarning">Sin cifrado, la contraseña y los mensajes viajan en texto sin cifrar. Use esta opción solo para un servidor de retransmisión en el mismo equipo o en una red de confianza.</span> |
+| 5 | <span class="ci-ui" data-key="NtfSmtpUser">Nombre de usuario</span> | | Opcional (como máximo 256 caracteres); vacío para un servidor de retransmisión sin autenticación. |
+| 6 | <span class="ci-ui" data-key="NtfSmtpPassword">Contraseña</span> | | <span class="ci-ui" data-key="NtfSecretWriteOnly">Se guarda cifrado. No se vuelve a mostrar ni la API lo devuelve.</span> <span class="ci-ui" data-key="NtfRemoveSecret">Eliminar el secreto guardado</span> la elimina. Como máximo 512 caracteres. |
+| 7 | <span class="ci-ui" data-key="NtfSmtpFrom">Dirección del remitente</span> | | Por ejemplo, `contextindex@example.com` (<span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">Introduzca una dirección de correo electrónico válida.</span>). |
+| 8 | <span class="ci-ui" data-key="NtfSmtpFromName">Nombre del remitente</span> | `ContextIndex` | Como máximo 100 caracteres. |
+| 9 | <span class="ci-ui" data-key="NtfTestRecipient">Destinatario de prueba</span> y <span class="ci-ui" data-key="NtfSendTestEmail">Enviar correo de prueba</span> | <span class="ci-ui" data-key="NtfTestRecipientDefault">Su propia dirección de correo electrónico</span> | Envía un mensaje de prueba con la configuración **guardada**. |
+| 10 | El resultado | | <span class="ci-ui" data-key="NtfTestSent">Se ha enviado el mensaje de prueba.</span> o <span class="ci-msg">No se pudo enviar el mensaje de prueba: …</span> |
+
+Los correos se envían a la dirección del perfil de cada destinatario ([Usuarios y acceso](./users-and-access)). Un destinatario sin dirección no recibe
+correos; en ese caso, la prueba indica <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">Su perfil no tiene dirección de correo electrónico; pida a un administrador que añada una.</span> La prueba
+también requiere que el correo electrónico esté activado y la configuración guardada: <span class="ci-msg">Un administrador no ha configurado el canal e-mail.</span>
+
+**La prueba cuenta.** ContextIndex conserva el resultado del último mensaje de prueba junto con la configuración con la que se envió (servidor,
+puerto, seguridad, usuario y remitente). Las funcionalidades que dependen de que el correo electrónico funcione (restablecimiento de contraseña por correo, códigos por correo, enlaces de inicio de sesión) solo
+están disponibles si la última prueba **se completó correctamente con la configuración actual**: después de cambiar cualquiera de esos ajustes o de guardar una nueva contraseña SMTP,
+envíe una nueva prueba. Cada prueba se registra en el registro de auditoría como `notifications.email-tested`, junto con su resultado. El paso opcional de correo electrónico de la
+[configuración inicial](../getting-started/first-run-setup#step-3--e-mail-optional) guarda la misma configuración y envía la misma prueba.
+
+#### Restablecimiento de contraseña por correo {#password-reset-by-e-mail}
+
+El interruptor <span class="ci-ui" data-key="NtfEmailPasswordReset">Restablecimiento de contraseña por correo</span> (activado de forma predeterminada), junto a <span class="ci-ui" data-key="NtfEmailEnabled">Enviar correos</span>:
+<span class="ci-ui" data-key="NtfEmailPasswordResetHint">«¿Ha olvidado su contraseña?» en la página de inicio de sesión envía un enlace a las cuentas locales con dirección de correo. Solo se ofrece tras un mensaje de prueba
+correcto con la configuración actual.</span> La página de inicio de sesión solo muestra <span class="ci-ui" data-key="ForgotPassword">¿Ha olvidado su contraseña?</span> si
+
+1. el canal de correo electrónico está activado, con un servidor y un remitente;
+2. este interruptor está activado;
+3. el último mensaje de prueba con la configuración actual se envió correctamente;
+4. se conoce una dirección pública para el enlace: <span class="ci-ui" data-key="NtfPublicBaseUrl">Dirección pública de ContextIndex</span> ([General](#general)) o
+   `ContextIndex:PublicBaseUrl`. En el modo local, una solicitud realizada desde el propio equipo utiliza su propia dirección.
+
+Los enlaces de restablecimiento son válidos durante 30 minutos y solo funcionan una vez. Estos enlaces, los códigos de inicio de sesión y los enlaces de inicio de sesión se envían **directamente**, sin pasar por la
+bandeja de salida, por lo que nunca aparecen en el [registro de entregas](#delivery-log) ni se reintenta su envío. Cuando no se cumple alguna de las condiciones,
+[Usuarios y acceso](./users-and-access#password-reset-by-e-mail-is-not-available) muestra a los administradores el motivo. Más información:
+[Recuperación de contraseña](./password-recovery#reset-link-by-e-mail).
+
+| Error de prueba (extracto) | Causa | Solución |
+|---|---|---|
+| `The SMTP server is not reachable: …` | Nombre de host o puerto incorrectos, un cortafuegos o el servidor está caído. La captura de pantalla lo muestra para un nombre de host que no se puede resolver. | Compruebe el host y el puerto; pruebe la conexión desde el servidor. Se reintenta la entrega. |
+| Un error de autenticación | Nombre de usuario o contraseña incorrectos, o el servidor requiere otro método. | Corrija las credenciales. |
+| Un error de TLS | El modo de seguridad no corresponde al puerto, o el certificado no es de confianza. | 587 con STARTTLS, 465 con TLS. |
+| `5.7.x` y otras respuestas SMTP | El servidor rechaza al remitente o al destinatario (retransmisión no permitida, remitente sin verificar). | Permita que ContextIndex actúe como remitente en el servidor de correo. |
+
+### Plantilla de correo electrónico {#e-mail-layout}
+
+Todos los correos de ContextIndex (notificaciones de todos los tipos, el mensaje de prueba, los enlaces de restablecimiento de contraseña, los códigos de inicio de sesión y los enlaces de inicio de sesión)
+utilizan una misma plantilla, con una alternativa de texto sin formato para los clientes que no muestran HTML.
+
+<Screenshot
+  name="notifications/email-layout"
+  alt="Un correo de notificación con la plantilla de ContextIndex: el encabezado de marca, la línea de color según la gravedad, la gravedad y el tipo sobre el título, el texto, el botón y el pie"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'severity'},
+    {n: 3, region: 'body'},
+    {n: 4, region: 'button'},
+    {n: 5, region: 'footer'},
+  ]}
+/>
+
+1. El encabezado de marca con el logotipo de ContextIndex.
+2. Una línea de color según la gravedad (información en verde azulado, advertencia en ámbar, crítico en rojo), y la gravedad y el tipo sobre el título.
+3. El texto, con datos cuando resultan útiles (por ejemplo, la cuenta y la validez de un enlace de restablecimiento).
+4. Un botón para el enlace y la dirección como texto debajo para los clientes que bloquean los botones.
+5. El pie: `Sent by ContextIndex on <name>` (`ContextIndex:Monitoring:InstanceName` o, en su defecto, el nombre del equipo), el motivo por el que el destinatario recibe
+   el correo y el enlace a la configuración de notificaciones.
+
+- **Funciona en todos los clientes de correo**: una maquetación con tablas y estilos en línea (Outlook, Gmail, Apple Mail), con una anchura máxima de 600 píxeles y que ocupa todo
+  el ancho en los teléfonos.
+- **Modo oscuro** en los clientes que lo admiten y disposición **de derecha a izquierda**, alineada a la derecha, para el árabe. Todos los textos están en el idioma del destinatario.
+- **Sin conexión y con privacidad**: el logotipo está incrustado en el mensaje; no se carga nada del exterior (ni imágenes remotas, ni fuentes, ni elementos de seguimiento).
+- **Para desarrolladores**: la plantilla es `layout.html`, en el módulo de notificaciones. `{{name}}` inserta un valor con codificación HTML; `{{{name}}}`,
+  un fragmento que el propio código de la plantilla ha construido a partir de valores codificados; un marcador de posición desconocido provoca un error. Solo se insertan enlaces para
+  direcciones `http` y `https`.
+
+:::tip[Vea los correos sin un servidor de correo]
+
+[Correo electrónico durante el desarrollo](../developer-guide/visual-studio#development-mail-server-maildev). Elige `capture` para la bandeja local, `saved` para el SMTP guardado u `off` para desactivar el envío.
+
+<Screenshot name="notifications/mail-capture" alt="Correo electrónico durante el desarrollo — MailDev" />
+
+:::
+
+### Telegram {#telegram}
+
+<span class="ci-ui" data-key="NtfTelegramHint">Un bot de Telegram envía los mensajes por HTTPS. Los usuarios conectan su chat con un código de un solo uso, o un administrador
+introduce el id del chat.</span>
+
+<Screenshot
+  name="notifications/telegram"
+  alt="La sección de Telegram: el token del bot, la prueba del bot, los chats conectados y la configuración de un id de chat para un usuario"
+  marks={[
+    {n: 1, region: 'token'},
+    {n: 2, region: 'test'},
+    {n: 3, region: 'chats'},
+    {n: 4, region: 'set-chat'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NtfTelegramToken">Token del bot</span>: <span class="ci-ui" data-key="NtfTelegramTokenHint">De @BotFather. Se guarda cifrado y no se vuelve a mostrar.</span> Formato
+   esperado: `123456789:AA…` (<span class="ci-msg" data-key="Svc_NtfTelegramTokenInvalid">El token del bot tiene un formato inesperado (se esperaba 123456789:AA...).</span>).
+   <span class="ci-ui" data-key="NtfTelegramEnabled">Enviar mensajes de Telegram</span> requiere un token (<span class="ci-msg" data-key="Svc_NtfTelegramTokenRequired">Se requiere un token de bot cuando Telegram está
+   activado.</span>).
+2. <span class="ci-ui" data-key="NtfTestChatId">Id de chat de prueba</span> y <span class="ci-ui" data-key="NtfSendTestTelegram">Comprobar el bot y enviar prueba</span>: comprueba el token y muestra
+   <span class="ci-ui" data-key="NtfTelegramBot">Bot:</span> con el nombre del bot. Si no se indica un id de chat, utiliza su chat conectado; si no hay ninguno:
+   <span class="ci-ui">El bot … funciona. Conecte un chat para recibir un mensaje de prueba.</span>
+3. <span class="ci-ui" data-key="NtfTelegramRecipients">Chats conectados</span>: los usuarios y sus id de chat, <span class="ci-ui" data-key="NtfVerifiedByCode">conectado con un código de un solo uso</span> o
+   <span class="ci-ui">introducido por …</span>. Si aún no hay ninguno: <span class="ci-ui" data-key="NtfTelegramNoRecipients">Ningún usuario ha conectado todavía un chat de Telegram.</span>
+4. <span class="ci-ui" data-key="GroupBy_user">Usuario</span>, <span class="ci-ui" data-key="NtfTelegramChatId">Id de chat</span> y <span class="ci-ui" data-key="NtfSetChatId">Establecer id de chat</span>:
+   <span class="ci-ui" data-key="NtfTelegramUserHint">Introduzca un id de chat para un usuario que no pueda enviar el código por sí mismo. Deje el id de chat vacío para eliminar
+   la conexión.</span> Un id de chat es un número (los grupos y canales empiezan por `-`) o el `@name` de un canal público
+   (<span class="ci-msg" data-key="Svc_NtfTelegramChatIdInvalid">Un id de chat de Telegram es un número (los grupos y canales empiezan por -) o el @nombre de un canal público.</span>).
+
+Los usuarios conectan su propio chat en [Mis notificaciones](../user-guide/my-notifications) con un código de un solo uso. Se puede utilizar un servidor autoalojado de Telegram Bot API
+mediante `ContextIndex:Notifications:TelegramApiBaseUrl`.
+
+### Webhooks {#webhooks}
+
+<span class="ci-ui" data-key="NtfWebhookHint">Los webhooks del sistema reciben los tipos de evento seleccionados, por ejemplo en un canal de Microsoft Teams, Slack, Mattermost o Discord.</span>
+
+<Screenshot
+  name="notifications/webhooks"
+  alt="La sección de webhooks: los interruptores de la política y el tiempo de espera, Añadir webhook y la lista de webhooks del sistema"
+  marks={[
+    {n: 1, region: 'policy'},
+    {n: 2, region: 'add'},
+    {n: 3, region: 'list'},
+  ]}
+/>
+
+1. La política de webhooks:
+
+   | Ajuste | Predeterminado | Efecto |
+   |---|---|---|
+   | <span class="ci-ui" data-key="NtfAllowInternal">Permitir destinos de webhook internos</span> | desactivado | <span class="ci-ui" data-key="NtfAllowInternalHint">Permite direcciones de loopback, privadas y de enlace local (Teams o Mattermost en sus propias instalaciones).</span> Al activarlo, la página advierte: <span class="ci-ui" data-key="NtfAllowInternalWarning">Los destinos de webhook pueden ser ahora servicios internos de su red. Solo los administradores pueden añadir webhooks del sistema; los webhooks personales siguen la misma regla.</span> Los webhooks personales de los usuarios nunca acceden a direcciones internas. |
+   | <span class="ci-ui" data-key="NtfAllowHttp">Permitir http</span> | desactivado | <span class="ci-ui" data-key="NtfAllowHttpHint">De lo contrario, solo se aceptan URL https.</span> |
+   | <span class="ci-ui" data-key="NtfAllowPersonal">Permitir webhooks personales</span> | desactivado | <span class="ci-ui" data-key="NtfAllowPersonalHint">Los usuarios pueden añadir un webhook propio como destino de notificaciones.</span> |
+   | <span class="ci-ui" data-key="NtfWebhookTimeout">Tiempo de espera</span> | 10 s | 2–60 s por solicitud. |
+
+2. <span class="ci-ui" data-key="NtfAddWebhook">Añadir webhook</span> abre el editor ([más abajo](#the-webhook-editor)).
+3. <span class="ci-ui" data-key="NtfSystemWebhooks">Webhooks del sistema</span>: <span class="ci-ui" data-key="DiagRptName">Nombre</span>, <span class="ci-ui" data-key="NtfWebhookTarget">Destino</span> (solo el esquema, el host
+   y el puerto: las rutas suelen incluir tokens), <span class="ci-ui" data-key="NtfWebhookFormat">Formato</span>, <span class="ci-ui" data-key="NtfEventTypes">Tipos de evento</span>
+   (<span class="ci-ui" data-key="NtfAllTypes">Todos los tipos de evento</span> o <span class="ci-ui">… tipos de evento</span>, con `≥` para indicar la gravedad mínima) y
+   <span class="ci-ui" data-key="AiStatus">Estado</span>: <span class="ci-ui" data-key="NtfNotUsedYet">Aún no se ha usado</span>, <span class="ci-ui" data-key="NtfLastOk">El último intento se envió</span>,
+   <span class="ci-ui" data-key="NtfLastFailed">El último intento falló</span> (el error como información emergente) o <span class="ci-ui" data-key="Disabled">Deshabilitado</span>. Los botones de cada fila son
+   <span class="ci-ui" data-key="NtfTest">Probar</span>, <span class="ci-ui" data-key="Edit">Editar</span> y <span class="ci-ui" data-key="Delete">Eliminar</span> (<span class="ci-ui">¿Eliminar
+   el webhook …?</span> — <span class="ci-ui" data-key="NtfDeleteWebhookText">Ya no se le enviarán mensajes. Las entradas del registro de entregas se conservan.</span>).
+   Si aún no hay ninguno: <span class="ci-ui" data-key="NtfNoWebhooks">Aún no hay webhooks del sistema.</span>
+
+#### El editor de webhooks {#the-webhook-editor}
+
+<Screenshot
+  name="notifications/webhook-editor"
+  alt="El editor de un webhook de Microsoft Teams: nombre, formato, URL, la indicación para Teams, encabezado secreto, clave de firma, gravedad mínima, idioma y tipos de evento"
+  marks={[
+    {n: 1, region: 'name'},
+    {n: 2, region: 'format'},
+    {n: 3, region: 'url'},
+    {n: 4, region: 'teams'},
+    {n: 5, region: 'header'},
+    {n: 6, region: 'signing'},
+    {n: 7, region: 'severity'},
+    {n: 8, region: 'language'},
+    {n: 9, region: 'types'},
+  ]}
+/>
+
+| # | Campo | Notas |
+|---|---|---|
+| 1 | <span class="ci-ui" data-key="DiagRptName">Nombre</span> | Obligatorio, como máximo 100 caracteres (<span class="ci-msg" data-key="Svc_ApiKeyNameRequired">Se requiere un nombre de 1 a 100 caracteres.</span>). |
+| 2 | <span class="ci-ui" data-key="NtfWebhookFormat">Formato</span> | <span class="ci-ui" data-key="NtfFormat_generic">JSON genérico</span>, <span class="ci-ui" data-key="NtfFormat_teams">Microsoft Teams (flujos de trabajo)</span>, <span class="ci-ui" data-key="NtfFormat_slack">Compatible con Slack</span> (también Mattermost) o <span class="ci-ui" data-key="NtfFormat_discord">Discord</span>. |
+| 3 | <span class="ci-ui" data-key="NtfWebhookUrl">URL del webhook</span> | Obligatoria para un webhook nuevo. <span class="ci-ui" data-key="NtfWebhookUrlHint">Se guarda cifrada (las URL de webhook suelen contener un token). Se comprueba con las reglas de destinos internos al guardarla y antes de cada solicitud.</span> Al editar: <span class="ci-ui">Guardada (…) – déjela vacía para conservarla</span>. |
+| 4 | Indicación para Teams | <span class="ci-ui" data-key="NtfTeamsHint">Microsoft Teams: en el canal, cree un flujo de trabajo a partir de la plantilla «Post to a channel when a webhook request is received» y pegue aquí su URL. Los conectores retirados de Office 365 no son compatibles.</span> |
+| 5 | <span class="ci-ui" data-key="NtfSecretHeaderName">Nombre del encabezado secreto</span> y <span class="ci-ui" data-key="NtfSecretHeaderValue">Valor del encabezado secreto</span> | Un encabezado adicional, por ejemplo, `X-Webhook-Token`, para los receptores que comprueban un secreto compartido. |
+| 6 | <span class="ci-ui" data-key="NtfSigningKey">Clave de firma (HMAC-SHA256)</span> | <span class="ci-ui" data-key="NtfSigningKeyHint">Añade X-ContextIndex-Signature: sha256=… sobre «timestamp.body» y X-ContextIndex-Timestamp.</span> |
+| 7 | <span class="ci-ui" data-key="MinimumSeverity">Gravedad mínima</span> | <span class="ci-ui" data-key="SeverityInfo">Información</span>, <span class="ci-ui" data-key="HfEmbLevelWarning">Advertencia</span> (predeterminado) o <span class="ci-ui" data-key="LogLevel_Critical">Crítico</span>. |
+| 8 | <span class="ci-ui" data-key="NtfMessageLanguage">Idioma de los mensajes</span> | Uno de los nueve idiomas de la interfaz. |
+| 9 | <span class="ci-ui" data-key="NtfEventTypes">Tipos de evento</span> | <span class="ci-ui" data-key="NtfAllTypes">Todos los tipos de evento</span>, o los tipos elegidos, agrupados. |
+
+<span class="ci-ui" data-key="Enabled">Habilitado</span> permite desactivar un webhook sin eliminarlo. <span class="ci-ui" data-key="NtfRemoveWebhookSecrets">Eliminar el valor del encabezado y la
+clave de firma guardados</span> elimina ambos secretos. Al guardar: <span class="ci-ui" data-key="NtfWebhookSaved">Se ha guardado el webhook.</span>
+
+| Mensaje | Causa | Solución |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Introduzca una URL https absoluta sin nombre de usuario ni contraseña.</span> | No es una URL, o contiene `user:password@`. | Pegue la URL completa. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">No se permiten URL de webhook con http sin cifrar; use https o pida a un administrador que permita http.</span> | Una URL `http://` con *Permitir http* desactivado. | Utilice https o permita http. |
+| <span class="ci-msg">No se pudo resolver el host ….</span> | El nombre del host no se puede resolver (se comprueba al guardar, en un plazo de 10 segundos). | Compruebe el nombre del host y el DNS del servidor. |
+| <span class="ci-msg">El host … se resuelve en una dirección interna y no se permiten destinos de webhook internos.</span> | Un destino de loopback, privado o de enlace local. | Active *Permitir destinos de webhook internos* para los webhooks del sistema. |
+| <span class="ci-msg" data-key="Svc_NtfHeaderNameInvalid">El nombre del encabezado solo puede contener letras, dígitos y '-' y no debe ser un encabezado estándar.</span> | | Utilice un nombre personalizado, como `X-Webhook-Token`. |
+| <span class="ci-msg" data-key="Svc_NtfHeaderValueInvalid">El valor del encabezado no debe contener saltos de línea ni caracteres de control.</span> | | |
+| <span class="ci-msg" data-key="Svc_NtfSecretTooLong">Los secretos están limitados a 512 caracteres.</span> | | |
+
+Incluso cuando se permiten destinos internos, siempre se rechazan las direcciones no especificadas, de enlace local (metadatos de la nube), de multidifusión y de difusión.
+
+### Entrega {#delivery}
+
+<span class="ci-ui" data-key="NtfDeliveryHint">La deduplicación, el límite de frecuencia y los reintentos se aplican a todos los canales salvo el de la aplicación.</span>
+
+<Screenshot
+  name="notifications/delivery"
+  alt="La sección Entrega: ventana de deduplicación, mensajes por destinatario y hora, intentos y tiempo de conservación del registro de entregas"
+/>
+
+| Ajuste | Predeterminado | Intervalo | Efecto |
+|---|---|---|---|
+| <span class="ci-ui" data-key="NtfDedupWindow">Ventana de deduplicación</span> | 30 min | 0–10080 | <span class="ci-ui" data-key="NtfDedupWindowHint">El mismo evento llega a un destinatario como máximo una vez dentro de este periodo (0 = desactivado).</span> |
+| <span class="ci-ui" data-key="NtfRateLimit">Mensajes por destinatario y hora</span> | 30 | 1–1000 | <span class="ci-ui" data-key="NtfRateLimitHint">Los mensajes adicionales se suprimen y se registran; los eventos críticos se envían siempre.</span> |
+| <span class="ci-ui" data-key="NtfMaxAttempts">Intentos</span> | 6 | 1–12 | <span class="ci-ui" data-key="NtfMaxAttemptsHint">Los errores temporales se reintentan tras 30 s, 1, 2, 4 … minutos (como máximo 1 hora).</span> |
+| <span class="ci-ui" data-key="NtfRetention">Conservar el registro de entregas</span> | 30 d | 1–365 | Se eliminan las entregas finalizadas cuya antigüedad supera este periodo. |
+
+Fuera del intervalo: <span class="ci-msg">El valor debe estar entre … y ….</span>
+
+## Reglas {#event-types}
+
+La pestaña **Reglas** establece quién puede recibir qué y por qué canales de forma predeterminada; <span class="ci-ui" data-key="Search">Buscar</span> filtra los tipos de evento. Tiene
+su propia barra de guardado, separada de la configuración de los canales. <span class="ci-ui" data-key="NtfResetDefaults">Restablecer valores predeterminados</span> restaura los valores predeterminados del catálogo (guarde después).
+
+<Screenshot
+  name="notifications/channel-rules"
+  alt="Las reglas de canal: si los usuarios pueden usar cada canal y su gravedad mínima"
+/>
+
+<span class="ci-ui" data-key="NtfChannelPolicies">Reglas de canal</span>: <span class="ci-ui" data-key="NtfChannelPoliciesHint">Un canal reservado a los administradores no se ofrece a otros usuarios.
+Los eventos por debajo de la gravedad mínima nunca se envían por el canal.</span>
+
+| Canal | <span class="ci-ui" data-key="NtfAllowUsers">Los usuarios pueden usarlo</span> | <span class="ci-ui" data-key="MinimumSeverity">Gravedad mínima</span> (predeterminada) |
+|---|---|---|
+| <span class="ci-ui" data-key="NtfChannel_inapp">En la aplicación</span> | activado | <span class="ci-ui" data-key="SeverityInfo">Información</span> |
+| <span class="ci-ui" data-key="Email">Correo electrónico</span> | activado | <span class="ci-ui" data-key="SeverityInfo">Información</span> |
+| <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span> | activado | <span class="ci-ui" data-key="HfEmbLevelWarning">Advertencia</span> |
+| <span class="ci-ui" data-key="NtfChannel_webhook">Webhook</span> | activado | <span class="ci-ui" data-key="SeverityInfo">Información</span> |
+
+<Screenshot
+  name="notifications/types"
+  alt="La matriz de tipos de evento: un encabezado de grupo, la fila Cambio administrativo con correo electrónico de forma predeterminada y la fila obligatoria Bloqueo de inicio de sesión"
+  marks={[
+    {n: 1, region: 'group'},
+    {n: 2, region: 'admin-change'},
+    {n: 3, region: 'lockout'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfTypeMatrix">Tipos de evento y valores predeterminados</span>: <span class="ci-ui" data-key="NtfTypeMatrixHint">Los valores predeterminados se aplican hasta que un destinatario los cambia. Solo administradores:
+los demás usuarios no ven ni reciben el tipo. Obligatorio: los destinatarios no pueden desactivar sus canales predeterminados.</span>
+
+1. Un grupo: <span class="ci-ui" data-key="AuditChannelSystem">Sistema</span>, <span class="ci-ui" data-key="DiagRptResources">Recursos</span>, <span class="ci-ui" data-key="NtfGroup_usage">Uso</span>,
+   <span class="ci-ui" data-key="NtfGroup_ai">Modelos de IA</span>, <span class="ci-ui" data-key="NavUpdates">Actualizaciones</span>, <span class="ci-ui" data-key="NtfGroup_licenses">Licencias</span>, <span class="ci-ui" data-key="NtfGroup_security">Seguridad</span>.
+2. Un tipo con su nombre e id, <span class="ci-ui" data-key="NtfAdminsOnly">Solo administradores</span>, <span class="ci-ui" data-key="NtfMandatory">Obligatorio</span> y un interruptor por
+   canal para los canales predeterminados. En la captura de pantalla, *Cambio administrativo* también se envía por correo electrónico.
+3. Un tipo obligatorio: los destinatarios no pueden desactivar sus canales predeterminados.
+
+| Grupo | Tipo de evento (id) | Gravedad habitual | Solo administradores | Canales predeterminados |
+|---|---|---|---|---|
+| Sistema | Servicio iniciado (`system.started`) | Información | sí | En la aplicación |
+| Sistema | Detención del servicio (`system.stopping`) | Información | sí | En la aplicación |
+| Sistema | Recuperado tras una detención inesperada (`system.crash_recovered`) | Advertencia | sí | En la aplicación, Correo electrónico |
+| Sistema | Base de datos inaccesible (`database.unreachable`) | Crítico | sí | En la aplicación, Correo electrónico |
+| Sistema | Error al cambiar la base de datos del proyecto (`storage.change_failed`) | Advertencia | sí | En la aplicación, Correo electrónico |
+| Sistema | Proyecto SQLite grande (`storage.large_sqlite`) | Información | sí | En la aplicación |
+| Sistema | Falló la comprobación de la conexión PostgreSQL (`storage.connector_check_failed`) | Advertencia | sí | En la aplicación, Correo electrónico |
+| Sistema | Limpieza del almacenamiento necesaria (`storage.cleanup_needed`) | Advertencia | sí | En la aplicación, Correo electrónico |
+| Sistema | Error de indexación (`indexing.failed`) | Crítico | no (lectores del proyecto) | En la aplicación, Correo electrónico |
+| Sistema | Archivos con errores de indexación (`indexing.file_errors`) | Advertencia | no (lectores del proyecto) | En la aplicación |
+| Sistema | Índice desactualizado (`index.stale`) | Advertencia | no (lectores del proyecto) | En la aplicación |
+| Sistema | Error al supervisar cambios (`indexing.watch_failed`) | Advertencia | no (lectores del proyecto) | En la aplicación |
+| Recursos | Uso elevado de CPU, Uso elevado de memoria, Disco ocupado, Errores de red, Memoria de GPU casi llena, Temperatura elevada (`resource.*`) | Advertencia | sí | En la aplicación |
+| Recursos | Poco espacio en disco (`resource.disk`) | Advertencia | sí | En la aplicación, Correo electrónico |
+| Uso | Pico de errores de la API HTTP (`api.error_spike`), Solicitudes MCP rechazadas (`mcp.auth_failures`), Límites de frecuencia alcanzados (`usage.rate_limited`) | Advertencia | sí | En la aplicación |
+| Modelos de IA | Modelo de embeddings no disponible (`embedding.unavailable`) | Advertencia | sí | En la aplicación |
+| Modelos de IA | Embeddings en pausa (coherencia de los vectores) (`embedding.paused`) | Advertencia | sí | En la aplicación |
+| Modelos de IA | Embeddings reanudados (`embedding.resumed`) | Información | sí | En la aplicación |
+| Modelos de IA | Vectores cambiados en un dispositivo (coherencia de los vectores) (`embedding.vectors_drifted`) | Advertencia | sí | En la aplicación |
+| Modelos de IA | Espacio vectorial pendiente de decisión (`embedding.decision_needed`) | Advertencia | sí | En la aplicación |
+| Modelos de IA | Modelo de IA cargado, Modelo de IA descargado de memoria, Modelo de IA descargado de memoria para ahorrar energía (`ai.model.*`) | Información | sí | ninguna |
+| Modelos de IA | Error al cargar el modelo de IA (`ai.model.load_failed`) | Advertencia | sí | En la aplicación |
+| Modelos de IA | Memoria insuficiente para el modelo de IA (`ai.model.out_of_memory`) | Crítico | sí | En la aplicación, Correo electrónico |
+| Modelos de IA | Descarga del modelo finalizada, Error en la descarga del modelo (`ai.model.download_*`) | Información, Advertencia | sí | En la aplicación |
+| Actualizaciones | Nueva versión disponible (`update.available`): una vez por versión; una advertencia cuando una versión más reciente es una [versión de seguridad](./updates#security-releases) | Información (Advertencia para una versión de seguridad) | sí | En la aplicación, Correo electrónico |
+| Actualizaciones | Nuevo plugin en la tienda (`plugin.new`): una vez por plugin, desde [ContextIndex Cloud](./contextindex-cloud#new-plugins-in-the-store); solo aparece mientras el interruptor de publicación está activado | Información | sí | En la aplicación |
+| Licencias | Licencia de plugin a punto de vencer (`plugin.license_expiring`): al plazo de aviso configurado, 7 días y 1 día antes | Información, Advertencia | sí | En la aplicación, Correo electrónico |
+| Licencias | Problema de licencia de plugin (`plugin.license_problem`): periodo de gracia, caducada, puesto no activado, correo no coincidente, reloj atrasado, firma no válida; como máximo una vez al día por estado | Advertencia, Crítica | sí | En la aplicación, Correo electrónico |
+| Seguridad | Bloqueo de inicio de sesión (`security.lockout`) | Advertencia | sí | En la aplicación, Correo electrónico |
+| Seguridad | Nueva clave de API creada (`security.api_key_created`) | Información | sí | En la aplicación |
+| Seguridad | Cambio administrativo (`security.admin_change`) | Información | sí | En la aplicación |
+
+Al desactivar *Solo administradores*, el tipo queda disponible para los usuarios a los que afecta: los lectores del proyecto para los eventos del proyecto, el usuario
+afectado para los eventos relativos a un usuario (un bloqueo, una nueva clave de API, una descarga que haya iniciado), y todos los usuarios para los eventos del sistema. Los eventos de recursos y uso se generan según los [umbrales de alerta](./monitoring#alert-thresholds). Las alertas que la campana de notificaciones
+ya muestra no se añaden de nuevo como entradas personales en la aplicación.
+
+### Tipos de notificación de los plugins {#plugin-types}
+
+Los plugins pueden aportar sus propios tipos de notificación (punto de extensión `notification-types`, consulte
+[Complementos](./plugins)), por ejemplo un resumen semanal del ahorro de tokens.
+Aparecen en la matriz en el grupo que indica el plugin (normalmente <span class="ci-ui" data-key="NtfGroup_plugins">Plugins</span>) con el
+nombre y la descripción del plugin, la línea <span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">Del plugin</span> y
+su id `plugins.<plugin id>.<type id>`, y se entregan como los tipos integrados en todos los canales, con las mismas reglas, suscripciones,
+horas de silencio y límites.
+
+<Screenshot
+  name="plugin-ui/notification-type-admin"
+  alt="El tipo de notificación de un plugin en la matriz de tipos de evento: su nombre, su id, el plugin del que procede y sus canales predeterminados"
+/>
+
+Los tipos de un plugin solo se ofrecen mientras el plugin es **utilizable**: instalado, aprobado, activado, seleccionado en
+[Plugins: Puntos de extensión](./plugins.mdx#extension-points) y gratuito o con licencia. Cuando deja de ser utilizable (venció la licencia, se eliminó la licencia, se
+desactivó o se desinstaló el plugin):
+
+- ya no se entrega nada de sus tipos, tampoco los mensajes que ya estaban en cola;
+- la matriz y los ajustes de cada usuario conservan las filas, desactivadas, con el motivo, por ejemplo *No disponible: la licencia de … no
+  lo permite ahora. …*;
+- los tipos no se pueden activar ni cambiar hasta que el plugin vuelva a ser utilizable;
+- los ajustes guardados (los valores predeterminados de la matriz, las suscripciones de cada usuario, los tipos de evento de los webhooks) se conservan y vuelven a
+  aplicarse en cuanto el plugin vuelve a ser utilizable.
+
+Cada notificación que genera un plugin queda auditada (`plugin.notification-raised`, también cuando se rechaza), al igual que un tipo nuevo
+(`notification-type.registered`) y cada cambio en la disponibilidad de un tipo (`notification-type.availability-changed`, anterior → nuevo con el
+motivo). Un plugin puede generar como máximo 60 notificaciones por minuto.
+
+## Historial de entregas {#delivery-log}
+
+La pestaña **Historial de entregas** contiene la sección <span class="ci-ui" data-key="NtfDeliveryLog">Registro de entregas</span>.
+
+<Screenshot
+  name="notifications/log"
+  alt="El registro de entregas: los filtros, los recuentos por estado de las últimas 24 horas y las entregas con canal, destinatario, estado, intentos y error"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'counts'},
+    {n: 3, region: 'table'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfDeliveryLogHint">Cada mensaje con su estado, intentos y error. Los mensajes y los errores nunca contienen secretos.</span>
+
+1. Filtros: <span class="ci-ui" data-key="AiStatus">Estado</span>, <span class="ci-ui" data-key="Channel">Canal</span>, <span class="ci-ui" data-key="NtfEventType">Tipo de evento</span> (cada uno con
+   <span class="ci-ui" data-key="AiRtFilterAll">Todos</span> de forma predeterminada; *Mensaje de prueba* es un tipo independiente).
+2. <span class="ci-ui" data-key="NtfLast24h">Últimas 24 horas:</span> el número de entregas por estado.
+3. Las entregas, de la más reciente a la más antigua, de 100 en 100 (<span class="ci-ui" data-key="NtfLoadMore">Mostrar más</span> carga más): <span class="ci-ui" data-key="LogsTimeRange">Periodo</span>,
+   <span class="ci-ui" data-key="NtfEventType">Tipo de evento</span> con el título, <span class="ci-ui" data-key="Channel">Canal</span>, <span class="ci-ui" data-key="NtfRecipient">Destinatario</span> (nombre
+   del usuario y dirección, id del chat o webhook), <span class="ci-ui" data-key="AiStatus">Estado</span>, <span class="ci-ui" data-key="NtfAttempts">Intentos</span>,
+   <span class="ci-ui" data-key="Error">Error</span>. <span class="ci-ui" data-key="Refresh">Actualizar</span> vuelve a consultar el registro.
+
+| Estado | Significado |
+|---|---|
+| <span class="ci-ui" data-key="JobQueued">En cola</span> | En espera del proceso de envío (se ejecuta cada pocos segundos, `ContextIndex:Notifications:DispatchIntervalSeconds`, valor predeterminado 5). |
+| <span class="ci-ui" data-key="NtfStatus_sending">Enviando</span> | Se está enviando. |
+| <span class="ci-ui" data-key="NtfStatus_retrying">Reintentando</span> | Un fallo temporal; <span class="ci-ui">Próximo intento …</span> indica cuándo se volverá a intentar. |
+| <span class="ci-ui" data-key="MonSent">Enviado</span> | Entregado al canal. |
+| <span class="ci-ui" data-key="AccelerationState_failed">Error</span> | Un fallo permanente, o el último intento ha fallado. |
+| <span class="ci-ui" data-key="NtfStatus_suppressed">Suprimido</span> | No se ha enviado: `Duplicate: already delivered within … minutes.` o `Rate limit: … messages per hour reached.` |
+
+<span class="ci-ui" data-key="NtfRetry">Volver a enviar</span> aparece para las entregas con error, suprimidas y en reintento, y las vuelve a poner en cola
+(<span class="ci-ui" data-key="NtfRetryQueued">La entrega se ha vuelto a poner en cola.</span>; acción de auditoría `notifications.delivery-retried`). Si no hay coincidencias:
+<span class="ci-ui" data-key="NtfNoDeliveries">Ninguna entrega coincide con los filtros.</span>
+
+## Plantillas {#templates}
+
+La pestaña **Plantillas** muestra los tipos de evento con su origen (integrado o un plugin) y el texto de su mensaje; <span class="ci-ui" data-key="Search">Buscar</span>
+filtra la lista. Allí no se puede cambiar nada.
+
+## Configuración {#configuration}
+
+| Clave | Valor predeterminado | Efecto |
+|---|---|---|
+| `ContextIndex:Notifications:Enabled` | `true` | `false` deshabilita por completo la entrega (no hay proceso de envío; los eventos se descartan). |
+| `ContextIndex:Notifications:TelegramApiBaseUrl` | `https://api.telegram.org` | Un servidor autoalojado de Telegram Bot API. |
+| `ContextIndex:Notifications:DispatchIntervalSeconds` | `5` | Frecuencia con la que el proceso de envío busca entregas pendientes cuyo momento de envío ha llegado (1–300). |
+| `ContextIndex:PublicBaseUrl` | sin establecer | La dirección pública predeterminada para los enlaces. |
+
+## Casos de uso {#use-cases}
+
+- **Alertas al canal de operaciones.** Añada un webhook de Teams (flujos de trabajo) o Slack con la gravedad mínima *Advertencia* y los grupos
+  *Sistema* y *Recursos*.
+- **Eventos críticos en el teléfono.** Configure Telegram; la gravedad mínima de Telegram es *Advertencia* de forma predeterminada.
+- **Errores de indexación al equipo del proyecto.** *Error de indexación* está disponible para los lectores del proyecto y se envía por correo electrónico de forma predeterminada:
+  conceda al equipo acceso de lectura y una dirección de correo electrónico.
+- **Auditoría por correo electrónico.** Active el correo electrónico para *Cambio administrativo* en los tipos de evento, como en la captura de pantalla.
+- **Demasiados correos electrónicos.** Aumente la ventana de deduplicación o reduzca *Mensajes por destinatario y hora*.
+
+## Páginas relacionadas {#related-pages}
+
+- [Mis notificaciones](../user-guide/my-notifications): las preferencias y las horas de silencio de cada usuario.
+- [Configuración de supervisión](./monitoring): los umbrales de alerta.
+- [Seguridad y auditoría](./security-and-audit).

@@ -1,0 +1,73 @@
+---
+title: Apoyar ContextIndex
+description: La página con las formas de apoyar el proyecto ContextIndex (donaciones, patrocinadores) y cómo los administradores pueden ocultarla o configurar sus enlaces.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Apoyar ContextIndex** enumera las formas de apoyar el proyecto que desarrolla ContextIndex: enlaces de donación, patrocinadores y otras formas de
+ayudar. Abra <span class="ci-ui" data-key="NavSupport">Apoyar ContextIndex</span> en la barra lateral (dirección `/support`). Todos los usuarios que hayan iniciado sesión pueden verla, salvo que un
+administrador la haya desactivado.
+
+<Screenshot
+  name="support/page"
+  alt="Apoyar ContextIndex: Buy Me a Coffee y el pago con tarjeta como tarjetas con códigos QR, Patrocinar en GitHub como botón, la nota sobre los enlaces, los patrocinadores y otras formas de ayudar"
+  marks={[
+    {n: 1, region: 'qr'},
+    {n: 2, region: 'direct'},
+    {n: 3, region: 'note'},
+    {n: 4, region: 'sponsors'},
+  ]}
+/>
+
+El subtítulo dice <span class="ci-ui" data-key="SupportSubtitle">ContextIndex es de uso gratuito y su código fuente es público. Las donaciones y los patrocinios lo mantienen
+activo e independiente.</span>
+
+1. <span class="ci-ui" data-key="SupportWaysTitle">Formas de apoyar</span>: los canales con un código QR, en tarjetas iguales una al lado de la otra (apiladas en un teléfono): <span
+   class="ci-ui" data-key="SupportBuyMeACoffee">Buy Me a Coffee</span> (<span class="ci-ui" data-key="SupportBuyMeACoffeeText">Invite a un café a los mantenedores.</span>) y <span class="ci-ui" data-key="SupportStripe">Pago con tarjeta
+   (Stripe)</span> (<span class="ci-ui" data-key="SupportStripeText">Done con tarjeta a través de una página de pago segura de Stripe.</span>). Cada tarjeta tiene su código QR (<span
+   class="ci-ui" data-key="SupportScanQr">Escanéelo con su teléfono</span>) y un botón, <span class="ci-ui" data-key="SupportBuyMeACoffeeButton">Invíteme a un café</span> o <span class="ci-ui" data-key="SupportStripeButton">Donar con
+   tarjeta</span>. Junto a ellas, una tarjeta de <span class="ci-ui" data-key="SupportPayPal">PayPal</span> (<span class="ci-ui" data-key="SupportPayPalText">Una donación puntual con PayPal.</span>) muestra
+   el código QR de PayPal de los responsables de mantenimiento con <span class="ci-ui" data-key="SupportScanPayPal">Escanéelo con la app de PayPal en su teléfono</span>. **No tiene enlace ni botón**:
+   el código QR de PayPal abre la aplicación de PayPal en un teléfono, mientras que en un navegador solo llevaría a la página de la cartera de PayPal.
+2. <span class="ci-ui" data-key="SupportMoreWaysTitle">Otras formas de apoyar</span>: los canales sin código QR, en una fila de botones iguales: <span class="ci-ui" data-key="SupportGitHubSponsorsButton">Patrocinar en
+   GitHub</span> (<span class="ci-ui" data-key="SupportGitHubSponsorsText">Patrocinio mensual o puntual a través de GitHub.</span>) y, una vez configurado un enlace de PayPal, <span
+   class="ci-ui" data-key="SupportPayPalButton">Donar con PayPal</span>.
+3. <span class="ci-ui" data-key="SupportExternalNote">Los botones abren el sitio web del proveedor en una nueva pestaña. ContextIndex no envía nada a estos servicios.</span>
+4. <span class="ci-ui" data-key="SponsorsTitle">Patrocinadores</span>, agrupados en <span class="ci-ui" data-key="SponsorTier_gold">Patrocinadores oro</span>, <span class="ci-ui" data-key="SponsorTier_silver">Patrocinadores plata</span>, <span
+   class="ci-ui" data-key="SponsorTier_bronze">Patrocinadores bronce</span> y <span class="ci-ui" data-key="SponsorTier_backer">Colaboradores</span>, con cada nombre enlazado al sitio web del patrocinador cuando se haya indicado uno. Si no hay
+   patrocinadores: <span class="ci-ui" data-key="SponsorsEmpty">Aún no hay patrocinadores: sea el primero.</span>
+
+Al final: <span class="ci-ui" data-key="SupportOtherWaysTitle">Otras formas de ayudar</span> — <span class="ci-ui" data-key="SupportOtherWaysText">Notifique errores, sugiera funcionalidades, mejore la documentación o
+hable de ContextIndex a otras personas.</span>
+
+Ningún contenido de la página se carga desde Internet. ContextIndex genera cada código QR a partir del enlace configurado y lo dibuja en la
+página, por lo que siempre lleva al enlace que aparece junto a él; no se utilizan los botones ni los widgets de GitHub.
+
+## Para administradores {#configuration}
+
+La página lee `ContextIndex:Support` de la configuración (`appsettings.json` o variables de entorno como
+`ContextIndex__Support__Enabled=false`):
+
+| Clave | Significado |
+|---|---|
+| `Enabled` | `true` (por defecto): la página y su entrada en la barra lateral se muestran a todos los usuarios que hayan iniciado sesión. `false` oculta ambas y todos los enlaces, y la búsqueda global deja de ofrecer la página. |
+| `BuyMeACoffee` | Un nombre de página de Buy Me a Coffee o la dirección completa `https://buymeacoffee.com/…`. Una tarjeta con código QR. Por defecto: la página de los responsables de mantenimiento. |
+| `Stripe` | Un enlace de pago de Stripe (`https://buy.stripe.com/…` o `https://donate.stripe.com/…`). Una tarjeta con código QR. Por defecto: el enlace de pago de los responsables de mantenimiento. |
+| `GitHubSponsors` | Un nombre de usuario u organización de GitHub o la dirección completa `https://github.com/sponsors/…`. Un botón. Por defecto: la cuenta del responsable de mantenimiento. |
+| `PayPal` | Un nombre de PayPal.Me o una dirección de donación completa `https://paypal.me/…` o `https://www.paypal.com/…`. Un botón. Vacío por defecto. |
+| `PayPalQrCode` | `true` (por defecto) muestra el código QR de PayPal de los responsables de mantenimiento (una imagen incluida con ContextIndex) en una tarjeta sin enlace ni botón mientras `PayPal` esté vacío. `false` oculta la tarjeta. Cuando se configura `PayPal`, se muestra el botón en su lugar. |
+| `Sponsors` | Una lista de `{ "Name": "…", "Url": "https://…", "Tier": "gold" }`; niveles `gold`, `silver`, `bronze`, `backer` (por defecto). |
+
+Un valor vacío oculta ese canal. Solo se aceptan direcciones `https` en el host del propio proveedor; cualquier otra se omite sin aviso. Si todos los enlaces están
+vacíos, la página dice <span class="ci-ui" data-key="SupportNoLinks">Pronto se publicarán aquí los enlaces de donación. ¡Gracias por su interés en apoyar el
+proyecto!</span> Consulte [Configuración](../administration/settings) y la [referencia de configuración](../administration/configuration-reference).
+
+## Páginas relacionadas {#related}
+
+- [La interfaz](./interface#the-sidebar)
+- [Contribuir](../developer-guide/contributing)

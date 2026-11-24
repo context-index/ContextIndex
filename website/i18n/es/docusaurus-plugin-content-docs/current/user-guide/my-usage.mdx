@@ -1,0 +1,145 @@
+---
+title: Mi uso
+description: Su propio uso del chat de IA (preguntas, tokens, velocidad, valoraciones, llamadas a herramientas) y sus propias llamadas a herramientas MCP por clave de API y cliente OAuth, durante un intervalo de tiempo.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Mi uso** muestra lo que usted ha utilizado: sus preguntas al [Chat de IA](./ai-chat) con sus tokens, tiempos de respuesta y valoraciones, y
+las llamadas a herramientas MCP de sus claves de API, clientes OAuth y sesiones. Aquí no aparecen datos de otros usuarios, y los administradores ven esta misma página
+con sus propios datos; el uso de todos los usuarios se encuentra en [Analítica del chat de IA](./chat-analytics) y [Análisis de MCP](./mcp-analytics).
+
+Abra la página en la barra lateral, en **Supervisión → Mi uso** (dirección `/account/usage`). Está visible para todos los usuarios que hayan iniciado sesión.
+
+:::info[Qué se registra]
+
+Por cada respuesta del chat, ContextIndex conserva un registro de uso: la hora, el modelo, el número de tokens, las duraciones, las llamadas a herramientas y su
+valoración. El texto de la pregunta y de la respuesta no forma parte de este registro. Para MCP, se utilizan las estadísticas de solicitudes del endpoint HTTP
+(recuento, errores, duraciones y tamaño del texto devuelto).
+
+:::
+
+## La pestaña Chat de IA {#the-ai-chat-tab}
+
+<Screenshot
+  name="my-usage/page"
+  alt="Mi uso con la pestaña Chat de IA: exportación, intervalo de tiempo, pestañas, cifras principales y gráfico de tokens"
+  marks={[
+    {n: 1, region: 'export'},
+    {n: 2, region: 'range'},
+    {n: 3, region: 'tabs'},
+    {n: 4, region: 'totals'},
+    {n: 5, region: 'charts'},
+  ]}
+/>
+
+1. <span class="ci-ui">Exportar CSV</span> descarga su uso del chat en el intervalo seleccionado como `my-chat-usage.csv` (sin los textos de las preguntas ni de las respuestas). Solo se muestra en
+   la pestaña Chat de IA. <span class="ci-ui">Actualizar</span>, situado a su lado, vuelve a leer los datos.
+2. El [intervalo de tiempo](#time-range). El valor predeterminado es <span class="ci-ui">30 días</span>.
+3. Las pestañas <span class="ci-ui">Chat de IA</span> y <span class="ci-ui">MCP</span>.
+4. Las cifras principales (consulte la tabla siguiente). Encima de ellas: <span class="ci-ui">Desde … hasta …. Los datos de uso se conservan durante … días (retención
+   de datos de uso).</span>
+5. <span class="ci-ui">Tokens a lo largo del tiempo</span>: tokens de prompt y tokens de respuesta, apilados. Debajo, <span class="ci-ui">Por
+   modelo</span> (tokens y preguntas por modelo), <span class="ci-ui">Preguntas y errores a lo largo del tiempo</span> y la tabla
+   <span class="ci-ui">Por modelo</span>.
+
+| Tarjeta | Muestra |
+|---|---|
+| <span class="ci-ui">Conversaciones</span> | Conversaciones con al menos una pregunta en el intervalo. |
+| <span class="ci-ui">Preguntas</span> | Preguntas realizadas. |
+| <span class="ci-ui">Tokens</span> | Todos los tokens; debajo, <span class="ci-ui">… prompt · … respuesta</span>. El prompt contiene su pregunta, la conversación hasta ese momento y los pasajes que encontró el chat. |
+| <span class="ci-ui">Velocidad</span> | Tokens de respuesta por segundo (<span class="ci-ui">tokens/s</span>). |
+| <span class="ci-ui">Tiempo de respuesta</span> | Tiempo medio hasta que se completó la respuesta; debajo, <span class="ci-ui">p95 … · primer token …</span>. |
+| <span class="ci-ui">Errores</span> | Respuestas que fallaron; debajo, <span class="ci-ui">… detenidas</span> (respuestas que usted detuvo). |
+| <span class="ci-ui">Útil / no útil</span> | Sus valoraciones (<span class="ci-ui">Valoraciones de las respuestas</span>). |
+| <span class="ci-ui">Llamadas a herramientas</span> | Búsquedas y consultas que realizó el chat en los proyectos; debajo, <span class="ci-ui">… búsquedas web</span>. |
+
+La tabla <span class="ci-ui">Por modelo</span> repite estas cifras para cada modelo (<span class="ci-ui">Modelo</span>,
+<span class="ci-ui">Conversaciones</span>, <span class="ci-ui">Preguntas</span>, <span class="ci-ui">Tokens de prompt</span>,
+<span class="ci-ui">Tokens de respuesta</span>, <span class="ci-ui">Velocidad</span>, <span class="ci-ui">Tiempo de respuesta</span>,
+<span class="ci-ui">Errores</span>, <span class="ci-ui">Útil / no útil</span>, <span class="ci-ui">Llamadas a herramientas</span>), con 10, 25
+o 50 filas por página.
+
+Si no hay preguntas en el intervalo: <span class="ci-ui">No hay uso del chat en este periodo</span> — <span class="ci-ui">Aquí se contabiliza cada respuesta del chat de
+IA (tokens, tiempo, valoraciones), sin su texto.</span>
+
+## La pestaña MCP {#the-mcp-tab}
+
+<Screenshot
+  name="my-usage/mcp"
+  alt="La pestaña MCP: solicitudes, tasa de errores, P95 y tokens estimados, el análisis de solicitudes y la tabla por clave de API y cliente OAuth"
+  marks={[
+    {n: 1, region: 'totals'},
+    {n: 2, region: 'analytics'},
+    {n: 3, region: 'clients'},
+  ]}
+/>
+
+<span class="ci-ui">Llamadas a herramientas MCP de sus claves de API, clientes OAuth y sesiones (tokens estimados del texto devuelto).</span>
+
+1. <span class="ci-ui">Solicitudes</span>, <span class="ci-ui">Tasa de errores</span>, <span class="ci-ui">P95</span> (la duración por debajo de la cual se mantuvo el 95 %
+   de las llamadas) y <span class="ci-ui">Tokens (estimados)</span>: <span class="ci-ui">Texto devuelto a los clientes MCP,
+   aproximadamente 4 caracteres por token</span>.
+2. El análisis de las solicitudes de sus llamadas, agrupadas por <span class="ci-ui">Endpoint / herramienta</span>: totales, <span class="ci-ui">Solicitudes
+   y errores</span>, <span class="ci-ui">Tendencia de latencia</span>, <span class="ci-ui">Códigos de estado</span>, las herramientas más lentas y la
+   tabla de herramientas. Esta misma vista se explica en detalle en [Análisis de MCP](./mcp-analytics).
+3. <span class="ci-ui">Por clave de API y cliente OAuth</span>: <span class="ci-ui">Clave o cliente</span> (<span class="ci-ui">Clave de API
+   …</span> con el nombre y el prefijo de la clave, <span class="ci-ui">Cliente OAuth …</span> o <span class="ci-ui">Sesión
+   iniciada</span>), <span class="ci-ui">Solicitudes</span>, <span class="ci-ui">Tasa de errores</span> y <span class="ci-ui">Tokens
+   (estimados)</span>.
+
+Las llamadas se contabilizan para el usuario propietario de la clave de API o que autorizó al cliente OAuth. Si no hay llamadas en el intervalo, las tablas muestran
+<span class="ci-ui">No hay datos.</span>
+
+## Intervalo de tiempo {#time-range}
+
+<Screenshot
+  name="my-usage/range"
+  alt="El selector de intervalo de tiempo con sus opciones predefinidas y el intervalo personalizado abierto: Desde, Hasta, Aplicar"
+  marks={[
+    {n: 1, region: 'presets'},
+    {n: 2, region: 'from'},
+    {n: 3, region: 'until'},
+    {n: 4, region: 'apply'},
+  ]}
+/>
+
+1. Las opciones predefinidas <span class="ci-ui">1 h</span>, <span class="ci-ui">24 h</span>, <span class="ci-ui">7 días</span>,
+   <span class="ci-ui">30 días</span>, <span class="ci-ui">90 días</span>, <span class="ci-ui">1 año</span> y
+   <span class="ci-ui">Personalizado</span>. Las opciones que abarcan más tiempo que el historial conservado están deshabilitadas (<span class="ci-ui">Supera la
+   retención de … días</span>).
+2. <span class="ci-ui">Desde</span>: fecha y hora.
+3. <span class="ci-ui">Hasta</span>: fecha y hora; si el fin está en el futuro, se ajusta al momento actual.
+4. <span class="ci-ui">Aplicar</span> o <span class="ci-ui">Cancelar</span>. Debajo: <span class="ci-ui">Horas en …. Hasta … días atrás
+   (la retención de estos datos).</span> El intervalo personalizado se muestra entonces como un botón con su inicio y su fin; selecciónelo para cambiarlo.
+
+El intervalo se conserva en la dirección (`?range=7d`, o `from` y `to` para un intervalo personalizado), por lo que un enlace abre la misma vista.
+
+| Mensaje | Solución |
+|---|---|
+| <span class="ci-msg">Introduzca una fecha y una hora.</span> | Rellene ambos campos. |
+| <span class="ci-msg">El fin debe ser posterior al inicio.</span> | Corrija el orden. |
+| <span class="ci-msg">El inicio no puede estar en el futuro.</span> | Elija un inicio anterior. |
+| <span class="ci-msg">El intervalo puede tener una duración máxima de … días.</span> | Acorte el intervalo. |
+| <span class="ci-msg">Estos datos se conservan durante … días: elija un inicio posterior.</span> | Elija un inicio dentro del periodo de retención. |
+
+## Cuánto tiempo se conservan los datos {#retention}
+
+| Datos | Se conservan durante | Se configura en |
+|---|---|---|
+| Uso del chat | 90 días de forma predeterminada (<span class="ci-ui">Retención de datos de uso (días)</span>, 1–3650) | [Configuración](../administration/settings) |
+| Estadísticas de solicitudes MCP (diarias) | 1825 días de forma predeterminada | [Configuración de supervisión](../administration/monitoring) |
+
+La página permite usar como intervalo el mayor de los dos periodos; las cifras del chat anteriores al periodo de retención de datos de uso simplemente aparecen vacías.
+
+## Casos de uso {#use-cases}
+
+- **¿Cuánto uso el chat?** <span class="ci-ui">30 días</span> y, a continuación, las tarjetas *Preguntas* y *Tokens*.
+- **¿Cuál de mis agentes tiene más actividad?** La pestaña MCP, tabla <span class="ci-ui">Por clave de API y cliente OAuth</span>. Asigne a cada agente su propia
+  clave de API (consulte [Acceso a la API](./api-access)) para distinguirlos.
+- **¿Hay algún modelo que me responda más rápido?** Compare *Velocidad* y *Tiempo de respuesta* en la tabla *Por modelo*.
+
+## Páginas relacionadas {#related-pages}
+
+- [Chat de IA](./ai-chat) y [Acceso a la API](./api-access).
+- [Analítica del chat de IA](./chat-analytics) y [Análisis de MCP](./mcp-analytics): las mismas cifras para todos los usuarios (administradores).

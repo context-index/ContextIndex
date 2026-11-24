@@ -1,0 +1,772 @@
+---
+title: "Seguridad y auditoría"
+description: "El registro de auditoría: cada acción que modifica el estado, quién la realizó, cuándo, a través de qué canal y desde qué dirección, los valores anteriores → nuevos con los secretos enmascarados, los filtros, la exportación, cuánto tiempo se conservan las entradas y todas las acciones auditadas."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+El **registro de auditoría** registra **cada acción que modifica el estado**, independientemente de quién la realice (usuarios, administradores, el sistema y su
+programador de tareas) y de cómo llegue (interfaz web, API HTTP, MCP, línea de comandos), además de las lecturas relevantes para la seguridad: exportaciones y descargas
+de datos. Ábralo en la barra lateral, en **Administración → Seguridad y auditoría** (dirección `/admin/audit`). Solo los administradores pueden verlo. La
+página se titula <span class="ci-ui" data-key="Audit">Registro de auditoría</span>: <span class="ci-ui" data-key="AuditSubtitle">Cada cambio y cada exportación: quién, cuándo, cómo, qué cambió
+(anterior → nuevo) y el resultado.</span>
+
+<Screenshot
+  name="audit/page"
+  alt="El registro de auditoría: el botón Actualizar, los filtros y los eventos de auditoría más recientes"
+  marks={[
+    {n: 1, region: 'refresh'},
+    {n: 2, region: 'filters'},
+    {n: 3, region: 'table'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="Refresh">Actualizar</span>: vuelve a leer la lista (no se actualiza automáticamente). A su lado,
+   <span class="ci-ui" data-key="ExportCsv">Exportar CSV</span> y <span class="ci-ui" data-key="ExportJson">Exportar JSON</span> descargan las entradas que coinciden con los filtros aplicados
+   ([Exportar](#export)).
+2. Los filtros ([a continuación](#filters)).
+3. <span class="ci-ui" data-key="AuditEvents">Eventos de auditoría</span>: los más recientes primero, 50 por página.
+
+## Qué registra cada entrada {#what-every-entry-records}
+
+- **Quién:** el nombre y el identificador del usuario; la credencial cuando no se trata de una sesión de inicio de sesión (`apikey:<id>`, `oauth:<client id>`); `system` para
+  el programador de tareas, los servicios en segundo plano y el inicio del servidor; `cli:<operating-system user>` para la línea de comandos.
+- **Cuándo:** la hora, almacenada en UTC.
+- **Cómo:** el canal (interfaz web, API HTTP, MCP, línea de comandos, sistema) y la dirección del cliente cuando la hay.
+- **Qué:** la acción (`area.action`, en pasado, por ejemplo `project.updated`) y su destino.
+- **Cambio:** los valores anteriores y nuevos (`Setting: old → new`; los elementos de lista como `+added` y `-removed`).
+- **Resultado:** correcto o error, con el motivo del error.
+
+**Los secretos nunca se escriben.** Las contraseñas, los tokens, las claves de API, las claves privadas, las cadenas de conexión y otros secretos solo aparecen como `***` o como
+«cambiado»; se elimina la información de usuario de las direcciones; y un último paso de enmascaramiento sustituye el valor de cualquier campo cuyo nombre sugiera que contiene un secreto, independientemente de lo que
+haya pasado el código. **El contenido tampoco se audita nunca**: ni código, ni consultas de búsqueda, ni preguntas o respuestas de chat, ni títulos ni textos de memoria (solo que
+una memoria o un título ha cambiado). El token de configuración, los códigos de recuperación y los enlaces de restablecimiento de contraseña nunca se registran; solo se registra que se han emitido,
+utilizado o rechazado.
+
+## Las columnas {#the-columns}
+
+| Columna | Contenido |
+|---|---|
+| <span class="ci-ui" data-key="Time">Hora</span> | Cuándo ocurrió, en la zona horaria del servidor; la descripción emergente muestra la hora UTC. |
+| <span class="ci-ui" data-key="Actor">Actor</span> | Quién lo hizo: el nombre para mostrar del usuario, con la credencial debajo cuando no se trataba de una sesión de inicio de sesión (`apikey:…`, `oauth:…`); `system` para las acciones del servidor; `cli:<user>` para la línea de comandos; el nombre de usuario introducido para los inicios de sesión fallidos (`?` cuando no se conoce ninguno). |
+| <span class="ci-ui" data-key="Channel">Canal</span> | <span class="ci-ui" data-key="AuditChannelUi">Interfaz de usuario</span>, <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Línea de comandos</span> o <span class="ci-ui" data-key="AuditChannelSystem">Sistema</span>; `–` para las entradas escritas antes de que se registraran los canales. |
+| <span class="ci-ui" data-key="Action">Acción</span> | Un identificador estable, como `login.failed` o `permission.granted`; la descripción emergente indica qué registra ([todas las acciones](#audited-actions)). |
+| <span class="ci-ui" data-key="Target">Destino</span> | Sobre qué se actuó: un nombre de usuario, un proyecto, una entidad de seguridad (`User:…`, `Role:…`, `Group:…`), una clave de API, un ajuste o `–`. |
+| <span class="ci-ui" data-key="Result">Resultado</span> | <span class="ci-ui" data-key="Success">Correcto</span> o <span class="ci-ui" data-key="Failure">Error</span>. |
+| <span class="ci-ui" data-key="IpAddress">Dirección IP</span> | La dirección del cliente (detrás de un proxy inverso, la dirección reenviada por un [proxy de confianza](./deployment-modes#central-mode-behind-a-reverse-proxy)), o `–` para las acciones sin solicitud. |
+| <span class="ci-ui" data-key="Details">Detalles</span> | Una línea por dato. Los cambios se muestran como *nombre: anterior → nuevo* (los lectores de pantalla leen «cambió a»), y los demás datos como texto, por ejemplo `role: Reader` o `project=eshop; level=Manage`. Nunca contraseñas, secretos ni contenido. Como máximo, 2000 caracteres. |
+
+Debajo de la tabla: el número de entradas que coinciden con los filtros (<span class="ci-ui">… eventos</span>) y las páginas.
+
+## Filtros {#filters}
+
+<Screenshot
+  name="audit/failures"
+  alt="El registro de auditoría filtrado para mostrar solo errores: los campos de acción y actor, el interruptor Solo errores, Aplicar filtros, una entrada con error y el número de eventos"
+  marks={[
+    {n: 1, region: 'action'},
+    {n: 2, region: 'actor'},
+    {n: 3, region: 'failures'},
+    {n: 4, region: 'apply'},
+    {n: 5, region: 'result'},
+    {n: 6, region: 'total'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="Action">Acción</span>: parte del identificador de la acción, por ejemplo `login`, `project.` o `apikey.` (como máximo, 100 caracteres). El
+   campo sugiere todas las acciones conocidas con su descripción a medida que escribe.
+2. <span class="ci-ui" data-key="Actor">Actor</span>: parte del nombre del actor.
+3. <span class="ci-ui" data-key="FailuresOnly">Solo errores</span>: solo las entradas con el resultado Error.
+4. <span class="ci-ui" data-key="ApplyFilters">Aplicar filtros</span>: los aplica (también con Intro) y vuelve a la primera página.
+5. Una entrada con error: <span class="ci-ui" data-key="Failure">Error</span>.
+6. El número de eventos coincidentes.
+
+El formulario tiene más filtros junto a estos:
+
+- <span class="ci-ui" data-key="AuditArea">Área</span>: la parte de la acción anterior al primer punto (`login`, `user`, `project`, `chat`, …; <span
+  class="ci-ui" data-key="AuditAllAreas">Todas las áreas</span> de forma predeterminada).
+- <span class="ci-ui" data-key="Channel">Canal</span>: un canal o <span class="ci-ui" data-key="AuditAllChannels">Todos los canales</span>.
+- <span class="ci-ui" data-key="Target">Destino</span>: parte del destino (como máximo, 200 caracteres).
+- <span class="ci-ui" data-key="FromDate">Desde</span> y <span class="ci-ui" data-key="ToDate">Hasta</span>: <span class="ci-ui" data-key="AuditDatesUtc">Días completos en UTC.</span> El día final está
+  incluido.
+
+Los filtros de texto no distinguen entre mayúsculas y minúsculas. Si no hay coincidencias: <span class="ci-ui" data-key="NoAuditEvents">Ningún evento de auditoría coincide con los filtros.</span> Las acciones cuyo nombre ha cambiado
+se encuentran con ambos nombres ([a continuación](#audited-actions)).
+
+## Exportar {#export}
+
+<span class="ci-ui" data-key="ExportCsv">Exportar CSV</span> y <span class="ci-ui" data-key="ExportJson">Exportar JSON</span> descargan las entradas que coinciden con los filtros **aplicados** (todas las
+páginas). La propia exportación se audita como `audit.exported`. Lo mismo está disponible en la API HTTP: `GET /api/v1/admin/audit` (los mismos
+filtros `actor`, `action`, `area`, `channel`, `target`, `from`, `to`, `failuresOnly`; el total en `X-Total-Count`) y
+`GET /api/v1/admin/audit/export?format=csv|json` ([Referencia de la API](../http-api/reference/administration)).
+
+Cada entrada también se escribe en el registro del servidor (`AUDIT <action> by <actor> on <target> success=<result> ip=<address>`; los errores como
+advertencias) y en el [registro de seguridad](./logs#the-two-logs) encadenado mediante hashes, de modo que un recopilador de registros pueda conservarlas fuera de la base de datos.
+
+:::info[Auditoría y notificaciones]
+
+Algunas acciones también generan una [notificación](./notifications) para los administradores: un bloqueo de inicio de sesión, una nueva clave de API, un cambio fallido de la base de datos
+de un proyecto, cambios en los métodos de inicio de sesión y todos los cambios administrativos (usuarios, permisos, configuración, directiva de inicio de sesión, clientes
+OAuth, canales de notificación, proyectos y perfiles de embeddings).
+
+:::
+
+## Cuánto tiempo se conservan las entradas {#how-long-entries-are-kept}
+
+Las entradas de auditoría se **conservan para siempre** de forma predeterminada: <span class="ci-ui" data-key="AuditRetentionDays">Eliminar entradas de auditoría después de (días)</span> en [Configuración](./settings)
+es `0`. Activar la eliminación automática o reducir el plazo requiere una segunda confirmación (<span class="ci-ui" data-key="AuditCleanupConfirmTitle">Eliminar entradas de auditoría
+automáticamente</span>: <span class="ci-msg">Las entradas de auditoría con más de … días se eliminarán de forma permanente cada día. El cambio y cada limpieza
+quedan registrados en el registro de auditoría. ¿Eliminarlas automáticamente?</span>); en la API HTTP requiere `confirmAuditCleanup=true`. El
+cambio se audita (`settings.updated`), al igual que cada limpieza (`audit.purged`, con el número de entradas y la fecha límite).
+Las instalaciones actualizadas desde una versión que eliminaba las entradas después de 365 días las conservan a partir de ahora. La estimación de almacenamiento de
+[Configuración de supervisión](./monitoring#retention) muestra cuánto espacio ocupa el registro de auditoría.
+
+## Cómo funciona {#how-it-works}
+
+- Cada punto de entrada establece el actor una sola vez: la canalización HTTP por solicitud, la sesión del navegador por acción en la interfaz web y la
+  línea de comandos por comando. Los servicios escriben las entradas con sus valores anteriores → nuevos.
+- Cada endpoint HTTP que modifica el estado está marcado con su acción de auditoría. Cuando una solicitud no ha escrito ninguna entrada propia (una solicitud rechazada o
+  fallida), el endpoint escribe esa acción con quien la realizó, los valores de la ruta y el resultado. Las solicitudes administrativas rechazadas por falta
+  de permiso se auditan como `access.denied`.
+- Una prueba enumera todos los endpoints de la aplicación en ejecución y falla cuando un endpoint `POST`, `PUT`, `PATCH` o `DELETE` no está
+  auditado ni figura en una breve lista de excepciones con su justificación (vistas previas y comprobaciones de solo lectura, los endpoints del protocolo OAuth que auditan
+  por sí mismos todos los resultados y el transporte MCP). También comprueba que las descargas relevantes para la seguridad se auditen, que todas las herramientas MCP sean
+  de solo lectura, que todos los comandos de la línea de comandos se auditen o tengan una justificación y que la lista siguiente coincida con el catálogo del código.
+
+**No se auditan** (no hay cambios en los datos compartidos ni en los permisos): las lecturas (búsqueda, documentos, grafo, estadísticas), el estado de visualización de cada usuario (el
+marcador «vista» de una conversación, los avisos de «novedades»), la telemetría y el análisis de solicitudes (tienen sus propios registros), las
+agregaciones de supervisión, el monitor del estado de las conexiones a bases de datos, las notificaciones que las alertas generan o resuelven (son el propio registro) y la
+creación de una base de datos de gestión nueva y vacía (la configuración posterior sí se audita).
+
+## Investigar {#investigate}
+
+- **«No puedo iniciar sesión».** Filtre por el área `login` y el nombre de usuario del actor. `login.failed` con `unknown or disabled user` significa que el
+  nombre es incorrecto o que la cuenta está deshabilitada; `login.locked-out` significa que se han introducido 5 contraseñas incorrectas (la cuenta se bloquea durante 15 minutos);
+  `login.second-factor-failed` apunta al segundo paso. Los errores de inicio de sesión único se explican en
+  [Inicio de sesión único](./single-sign-on#messages-and-solutions), y los demás casos en [Problemas de inicio de sesión](../troubleshooting/sign-in-problems).
+- **«¿Quién dio acceso a este usuario?»** Filtre por el área `permission` y busque al usuario en *Destino*.
+- **«¿Quién cambió este ajuste?»** Filtre por la acción `settings.updated` (o por el área de la página, como `observability` o
+  `notifications`); *Detalles* muestra los valores anterior y nuevo.
+- **«¿De dónde viene esta clave de API?»** Filtre por `apikey.created`; el actor es el propietario.
+- **«¿Qué hizo este agente?»** Filtre por el canal <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> o <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>; la credencial
+  del actor (`apikey:…`, `oauth:…`) identifica la clave o el cliente.
+- **Intentos de acceso desde el exterior.** Active *Solo errores*: muchas entradas `login.failed`, `setup.token-rejected` u `oauth.token-rejected` desde
+  una misma dirección IP apuntan a intentos de adivinación. Los límites de solicitudes del inicio de sesión (10 intentos cada 5 minutos y por dirección de cliente de forma predeterminada) y el bloqueo
+  los detienen; consulte [Refuerzo de la seguridad](./security-hardening). <span class="ci-ui" data-key="ToDate">Hasta</span> obtener el contexto de una solicitud, busque su hora en la página [Registros](./logs).
+
+## Acciones auditadas {#audited-actions}
+
+La lista se genera a partir del catálogo del código (`AuditActions`); una prueba falla si no coincide. Las entradas marcadas con *(lectura)* son
+lecturas auditadas (exportaciones y descargas).
+
+{/* audit-actions:start */}
+
+**login**
+
+| Acción | Registros |
+|---|---|
+| `login.succeeded` | Un usuario inició sesión (los factores: contraseña, clave de acceso o enlace de inicio de sesión, y el segundo factor o un dispositivo recordado). |
+| `login.failed` | Un inicio de sesión falló (usuario desconocido, contraseña incorrecta, cuenta deshabilitada, una clave de acceso que no se pudo verificar). |
+| `login.first-factor-succeeded` | La contraseña o un enlace de inicio de sesión eran correctos; a continuación viene el segundo paso. |
+| `login.second-factor-failed` | El segundo paso falló (código incorrecto, usado o caducado, una clave de acceso que no se pudo verificar, demasiados intentos); nunca se registra el código. |
+| `login.second-factor-cancelled` | Un usuario canceló el segundo paso (inició sesión con otra identidad). |
+| `login.recovery-code-used` | Un código de recuperación sustituyó al segundo factor en un inicio de sesión (el código nunca se registra). |
+| `login.code-sent` | Se envió un código de inicio de sesión por correo electrónico o SMS (dirección o número enmascarados), o no se envió y se registró el motivo; nunca se registra el código. |
+| `login.link-requested` | Se solicitó un enlace de inicio de sesión por correo electrónico; se envió, no se envió o se limitó por cuenta (el enlace nunca se registra). |
+| `login.link-failed` | Se rechazó un enlace de inicio de sesión (desconocido, usado o caducado, o abierto en un navegador distinto del que lo solicitó). |
+| `login.locked-out` | Se bloqueó una cuenta tras varios intentos fallidos de inicio de sesión. |
+| `login.signed-out` | Un usuario cerró sesión. |
+| `login.external-succeeded` | Un usuario inició sesión a través del proveedor de identidad externo. |
+| `login.external-failed` | Un inicio de sesión externo falló. |
+| `login.external-denied` | Se denegó un inicio de sesión externo (cuenta deshabilitada o sin autorización). |
+| `login.external-rejected` | Se rechazó un inicio de sesión externo (emisor o declaraciones no aceptados). |
+
+**access**
+
+| Acción | Registros |
+|---|---|
+| `access.denied` | Un endpoint administrativo rechazó a un solicitante sin permiso de administrador. |
+
+**setup**
+
+| Acción | Registros |
+|---|---|
+| `setup.administrator-created` | Se creó el primer administrador durante la configuración. |
+| `setup.completed` | Se completó la configuración inicial. |
+| `setup.token-issued` | Se emitió un token de configuración de un solo uso (inicio del host web o contextindex setup-token --new); el token nunca se registra. |
+| `setup.token-issue-refused` | Se rechazó la emisión de un nuevo token de configuración. |
+| `setup.token-rejected` | Se rechazó una solicitud de configuración con un token de configuración ausente, incorrecto o caducado. |
+| `setup.email-skipped` | Se omitió el paso de correo electrónico de la configuración inicial. |
+
+**user**
+
+| Acción | Registros |
+|---|---|
+| `user.created` | Se creó un usuario (rol). |
+| `user.updated` | Se modificó un usuario (nombre para mostrar, correo electrónico, rol, habilitado: anterior → nuevo). |
+| `user.deleted` | Se eliminó un usuario. |
+| `user.password-reset` | Un administrador o la CLI restableció la contraseña de un usuario. |
+| `user.citation-links-changed` | Un usuario cambió los enlaces a fuentes en los asistentes de programación. |
+| `user.password-changed` | Un usuario cambió su propia contraseña. |
+| `user.password-change-failed` | El cambio de contraseña del propio usuario falló (contraseña actual incorrecta o incumplimiento de la política). |
+| `user.unlocked` | Se desbloqueó una cuenta bloqueada. |
+| `user.provisioned-external` | Se creó un usuario en su primer inicio de sesión externo. |
+| `user.external-issuer-bound` | Se vinculó un usuario existente al proveedor de identidad externo. |
+| `user.language-changed` | Un usuario cambió el idioma de la interfaz y de sus notificaciones. |
+| `user.email-changed` | Se cambió la dirección de correo electrónico de un usuario. |
+| `user.password-reset-requested` | Se solicitó un restablecimiento de contraseña por correo electrónico (el enlace nunca se registra). |
+| `user.password-reset-by-email` | Se restableció una contraseña mediante un enlace enviado por correo electrónico. |
+| `user.password-reset-link-failed` | Se rechazó un enlace de restablecimiento de contraseña (no válido, caducado o ya usado). |
+| `user.recovery-code-used` | Se restableció una contraseña mediante un código de recuperación (el código nunca se registra). |
+| `user.recovery-code-failed` | Se rechazó un código de recuperación. |
+| `user.recovery-codes-generated` | Se generaron códigos de recuperación. |
+| `user.recovery-codes-saved` | Un usuario confirmó que los códigos de recuperación están guardados. |
+| `user.recovery-codes-save-failed` | La confirmación de los códigos de recuperación guardados falló. |
+| `user.recovery-codes-regenerated` | Se regeneraron los códigos de recuperación de un usuario (los anteriores ya no funcionan). |
+| `user.recovery-codes-regenerate-failed` | La regeneración de los códigos de recuperación falló. |
+| `user.recovery-codes-invalidated` | Se invalidaron los códigos de recuperación de un usuario. |
+| `user.reauthenticated` | Un usuario confirmó su identidad (contraseña actual o clave de acceso) para cambiar sus métodos de inicio de sesión. |
+| `user.reauthentication-failed` | La confirmación de identidad falló (contraseña actual incorrecta, demasiados intentos, una clave de acceso que no se pudo verificar). |
+| `user.verification-code-sent` | Se envió un código para confirmar una nueva dirección de correo electrónico o un nuevo número de teléfono para los códigos de inicio de sesión (destino enmascarado); nunca se registra el código. |
+| `user.sign-in-method-added` | Un usuario añadió un método de inicio de sesión (clave de acceso, aplicación de autenticación, códigos por correo electrónico o SMS: tipo, nombre, destino enmascarado); nunca se registra una clave. |
+| `user.sign-in-method-add-failed` | Se rechazó la adición de un método de inicio de sesión (primer código incorrecto, identidad sin confirmar, no permitido, verificación fallida). |
+| `user.sign-in-method-renamed` | Se cambió el nombre de un método de inicio de sesión (nombre: anterior → nuevo). |
+| `user.sign-in-method-removed` | Se quitó un método de inicio de sesión (métodos: anteriores → nuevos); se olvidan los dispositivos recordados. |
+| `user.sign-in-method-change-failed` | Se rechazó el cambio de nombre o la eliminación de un método de inicio de sesión (p. ej., el último segundo factor exigido por la política). |
+| `user.remembered-devices-forgotten` | Un usuario hizo que todos los dispositivos recordados volvieran a solicitar el segundo factor. |
+| `user.sign-in-methods-reset` | Un administrador o la CLI quitó todos los segundos factores y claves de acceso de un usuario (métodos: anteriores → ninguno); las sesiones finalizan. |
+
+**permission**
+
+| Acción | Registros |
+|---|---|
+| `permission.granted` | Se concedió o modificó un permiso de proyecto (nivel anterior → nuevo). |
+| `permission.revoked` | Se revocó un permiso de proyecto. |
+
+**apikey**
+
+| Acción | Registros |
+|---|---|
+| `apikey.created` | Se creó una clave de API (proyectos, caducidad); el secreto nunca se registra. |
+| `apikey.revoked` | Se revocó una clave de API. |
+
+**sign-in**
+
+| Acción | Registros |
+|---|---|
+| `sign-in.policy-updated` | Se modificó la directiva de inicio de sesión (requisito de segundo factor, métodos permitidos, dispositivos recordados, proveedor de SMS: anterior → nuevo). |
+| `sign-in.secret-stored` | Se almacenó un secreto del proveedor de SMS (token de autenticación de Twilio, valor de encabezado de la pasarela); el valor nunca se registra. |
+| `sign-in.secret-removed` | Se quitó un secreto del proveedor de SMS. |
+| `sign-in.sms-tested` | Se envió un SMS de prueba con la configuración del proveedor (número enmascarado) y se registró el resultado. |
+
+**oauth**
+
+| Acción | Registros |
+|---|---|
+| `oauth.client-created` | Un administrador registró un cliente OAuth. |
+| `oauth.client-registered` | Un cliente se registró a sí mismo (registro dinámico de clientes). |
+| `oauth.client-updated` | Se modificó un cliente OAuth (anterior → nuevo). |
+| `oauth.client-deleted` | Se eliminó un cliente OAuth. |
+| `oauth.consent-granted` | Un usuario permitió que un cliente OAuth accediera a ContextIndex. |
+| `oauth.consent-denied` | Un usuario denegó la solicitud de un cliente OAuth. |
+| `oauth.code-issued` | Se emitió un código de autorización. |
+| `oauth.token-issued` | Se emitió un token de acceso. |
+| `oauth.token-rejected` | Se rechazó una solicitud de token. |
+| `oauth.token-revoked` | Se revocó un token. |
+
+**project**
+
+| Acción | Registros |
+|---|---|
+| `project.created` | Se creó un proyecto (carpetas, programación, perfil de embeddings, almacenamiento). |
+| `project.updated` | Se modificó un proyecto (nombre, descripción, carpetas, enlaces, programación, filtros, perfil de embeddings: anterior → nuevo). |
+| `project.file-size-limit-changed` | Se cambió el tamaño máximo de archivo de un proyecto o de una de sus carpetas de origen (anterior → nuevo), por ejemplo con «Subir» en la página de la ejecución. |
+| `project.deletion-requested` | Se solicitó la eliminación de un proyecto (el proyecto se oculta y se bloquea; una solicitud repetida se une a ella o la reintenta). |
+| `project.deleted` | Se eliminaron un proyecto, sus bases de datos y los datos de su índice, o la eliminación falló con su motivo (los archivos de origen nunca se modifican). |
+| `project.access-removed` | Se quitaron las concesiones de permisos de un proyecto eliminado. |
+| `project.embedding-changed` | Se cambió el perfil de embeddings de un proyecto (anterior → nuevo). |
+| `project.embedding-bulk-changed` | Se cambió el perfil de embeddings de varios proyectos a la vez. |
+| `project.storage.provisioned` | Se creó la base de datos de un proyecto. |
+| `project.storage.fallback-confirmed` | Se confirmó SQLite como alternativa cuando PostgreSQL no pudo aprovisionar una base de datos para el proyecto. |
+| `project.storage.shared` | Se ubicó un proyecto en la base de datos compartida. |
+| `project.storage.retired` | Se retiró la base de datos de un proyecto. |
+| `project.storage.change-started` | Se inició un cambio de la base de datos de un proyecto. |
+| `project.storage.changed` | Se completó un cambio de la base de datos de un proyecto. |
+| `project.storage.change-failed` | Un cambio de la base de datos de un proyecto falló (el proyecto permanece en su base de datos anterior). |
+| `project.storage.reverted` | Un proyecto volvió a su base de datos anterior. |
+| `project.storage.database-deleted` | Se eliminó una base de datos de proyecto retirada. |
+| `project.storage.shared-copy-removed` | Se quitó la copia de un proyecto de la base de datos compartida. |
+| `project.storage.orphan-removed` | La limpieza del almacenamiento quitó una base de datos de proyecto huérfana (un archivo o una base de datos sin proyecto, o una fila sin su proyecto). |
+| `project.storage.deletion-scheduled` | Un archivo de base de datos SQLite de un proyecto seguía en uso cuando la limpieza de almacenamiento o la eliminación de un proyecto lo quitó; quedó marcado y se elimina en el próximo inicio del servidor. |
+| `project.storage.pending-deletion-completed` | La comprobación de inicio eliminó un archivo de base de datos SQLite de un proyecto marcado para su eliminación (o aún no pudo eliminarlo). |
+
+**attachment**
+
+| Acción | Registros |
+|---|---|
+| `attachment.download-link-issued` | *(lectura)* Se emitió un enlace de descarga de corta duración de un adjunto (PDF, archivo de Office, imagen): el archivo, si se abre en el navegador y cuánto tiempo es válido (nunca el enlace en sí). |
+| `attachment.downloaded` | *(lectura)* Se descargó un adjunto (con la sesión o la clave de API, o con un enlace de descarga): el archivo y su tamaño. Las vistas previas en el navegador de imágenes y archivos PDF no se auditan. |
+
+**indexing**
+
+| Acción | Registros |
+|---|---|
+| `indexing.run-queued` | Se puso en cola una ejecución de indexación (desencadenante: manual, API, programación, supervisor de cambios, inicio, cambio de configuración, CLI; reconstrucción completa; reintento de archivos con errores). |
+| `indexing.run-cancelled` | Se canceló una ejecución de indexación. |
+| `indexing.run-finished` | Finalizó una ejecución de indexación (estado, desencadenante, archivos, duración). |
+| `indexing.run-paused` | Se pausó una ejecución de indexación en curso (se escribió su trabajo en curso; continúa donde se detuvo). |
+| `indexing.run-resumed` | Se reanudó una ejecución de indexación en pausa (a petición o por una nueva solicitud de indexación del proyecto). |
+| `indexing.embedding-scheduler-fell-back` | No se pudo usar el planificador de embeddings configurado de un plugin de motor de indexación (ausente, sin licencia); se ejecutó el integrado. |
+| `indexing.embedding-device-pool-changed` | Se cambiaron los dispositivos que pueden usar los grupos de dispositivos de embeddings (todos los dispositivos adecuados o una selección: anterior → nuevo). |
+| `indexing.embedding-device-pool-used` | Una indexación calculó embeddings en un grupo de dispositivos (varios dispositivos a la vez): los textos, el rendimiento y la proporción de cada dispositivo, y los dispositivos rechazados o con error. |
+| `indexing.embedding-device-failed` | Un dispositivo de un grupo de dispositivos de embeddings falló o se pausó mientras trabajaba y se retiró de la ejecución; sus lotes pasaron a los demás dispositivos. |
+| `indexing.log-exported` | *(lectura)* Se exportó el registro de una ejecución de indexación (JSON o CSV). |
+| `indexing.run-deferred` | El plugin de programación de la indexación aplazó una ejecución de indexación en cola (motivo, hora del reintento); se escribe en el primer aplazamiento de una ejecución. |
+
+**reference-query**
+
+| Acción | Registros |
+|---|---|
+| `reference-query.created` | Se añadió una consulta de referencia para evaluar la calidad de la búsqueda. |
+| `reference-query.deleted` | Se eliminó una consulta de referencia. |
+| `reference-query.evaluated` | Se evaluaron las consultas de referencia y se almacenaron los resultados. |
+
+**monitoring-settings**
+
+| Acción | Registros |
+|---|---|
+| `monitoring-settings.updated` | Se modificó la configuración de supervisión (anterior → nueva). |
+
+**monitoring**
+
+| Acción | Registros |
+|---|---|
+| `monitoring.retention-completed` | Un administrador eliminó datos de supervisión cuya antigüedad superaba los periodos de retención. |
+| `monitoring.alerts-evaluated` | Un administrador evaluó las reglas de alerta (puede generar o resolver notificaciones). |
+| `monitoring.requests-exported` | *(lectura)* Se exportaron los análisis de solicitudes de API o MCP (CSV o JSON). |
+
+**diagnostics**
+
+| Acción | Registros |
+|---|---|
+| `diagnostics.exported` | *(lectura)* Se descargó el paquete de diagnóstico. |
+
+**observability**
+
+| Acción | Registros |
+|---|---|
+| `observability.settings-updated` | Se modificó la configuración de exportación de telemetría o del almacén de registros (anterior → nueva; los valores de los encabezados nunca se registran). |
+| `observability.headers-stored` | Se almacenaron cifrados los encabezados OTLP (claves de API); solo se registran sus nombres. |
+| `observability.headers-removed` | Se quitaron los encabezados OTLP almacenados. |
+| `observability.short-interval-confirmed` | Se confirmó un intervalo de exportación inferior a 5 segundos (anterior → nuevo). |
+| `observability.connection-tested` | Se envió una señal de prueba a un endpoint OTLP (endpoint, protocolo, resultado por señal). |
+
+**logs**
+
+| Acción | Registros |
+|---|---|
+| `logs.auto-delete-enabled` | Se habilitó la eliminación automática de archivos de registro (por retención o eliminación de los más antiguos al alcanzar un límite de tamaño; confirmada dos veces). |
+| `logs.exported` | *(lectura)* Se exportaron entradas de registro (JSON Lines o CSV; se indican los nombres de los filtros, pero no se repite el contenido de los filtros de texto). |
+| `logs.downloaded` | *(lectura)* Se descargaron archivos de registro completos de un intervalo de días en formato ZIP. |
+| `logs.emailed` | Se enviaron entradas o archivos de registro por correo electrónico en un ZIP (destinatario, tamaño, filtros). |
+| `logs.deleted` | Se eliminaron archivos de registro de la aplicación (intervalo, archivos, entradas; con doble confirmación). |
+| `logs.security-deleted` | Se eliminaron archivos de registro de seguridad (intervalo, archivos, entradas y el hash de la última entrada eliminada; con doble confirmación). |
+
+**reports**
+
+| Acción | Registros |
+|---|---|
+| `reports.summary-exported` | *(lectura)* Se descargó el informe de resumen (HTML o PDF). |
+
+**maintenance**
+
+| Acción | Registros |
+|---|---|
+| `maintenance.retention-completed` | El mantenimiento diario eliminó datos cuya antigüedad superaba los periodos de retención (recuentos por tipo; las entradas de auditoría nunca se eliminan automáticamente). |
+
+**audit**
+
+| Acción | Registros |
+|---|---|
+| `audit.exported` | *(lectura)* Se exportó el registro de auditoría (CSV o JSON). |
+| `audit.purged` | Un administrador eliminó entradas de auditoría anteriores a una fecha (activación expresa, con doble confirmación). |
+
+**settings**
+
+| Acción | Registros |
+|---|---|
+| `settings.updated` | Se modificó la configuración del sistema (anterior → nueva). |
+| `settings.infrastructure-api-keys-changed` | Se activó o desactivó ContextIndex:Api:AllowInfrastructureWithApiKeys en la configuración (anterior → nuevo, registrado al iniciar). |
+
+**storage**
+
+| Acción | Registros |
+|---|---|
+| `storage.defaults-updated` | Se cambió la base de datos predeterminada para los proyectos nuevos (anterior → nueva). |
+
+**database**
+
+| Acción | Registros |
+|---|---|
+| `database.selection-saved` | Se seleccionó la base de datos de gestión (surte efecto tras un reinicio). |
+| `database.selection-refused` | Se rechazó una selección de base de datos de gestión. |
+| `database.connection-tested` | Se probó una conexión a la base de datos de gestión (configuración o administración). |
+| `database.schema-upgraded` | Se actualizó el esquema de la base de datos de gestión (inicio o migrate de la CLI). |
+
+**database-connector**
+
+| Acción | Registros |
+|---|---|
+| `database-connector.created` | Se creó un conector de PostgreSQL. |
+| `database-connector.updated` | Se modificó un conector de PostgreSQL (anterior → nuevo; de la contraseña solo se registra si ha cambiado). |
+| `database-connector.removed` | Se quitó un conector de PostgreSQL. |
+| `database-connector.save-refused` | Se rechazó el guardado de un conector de PostgreSQL. |
+| `database-connector.tested` | Se probó un conector de PostgreSQL. |
+| `database-connector.tested-with-probe` | Se probó un conector de PostgreSQL, incluida una prueba de aprovisionamiento. |
+
+**backup**
+
+| Acción | Registros |
+|---|---|
+| `backup.created` | Se creó una copia de seguridad de la instalación (manual o antes de una actualización). |
+
+**model**
+
+| Acción | Registros |
+|---|---|
+| `model.license-accepted` | Se aceptó la licencia de un modelo de embeddings. |
+| `model.download-started` | Se inició la descarga de un modelo de embeddings. |
+| `model.download-completed` | Se descargó y verificó un modelo de embeddings. |
+| `model.download-failed` | La descarga de un modelo de embeddings falló. |
+| `model.verified` | Se verificaron los archivos de un modelo de embeddings. |
+| `model.deleted` | Se eliminaron los archivos de un modelo de embeddings. |
+| `model.hf-license-accepted` | Se aceptó la licencia de un modelo de embeddings de Hugging Face (repositorio, licencia). |
+| `model.hf-download-started` | Se inició la descarga de un modelo de embeddings de Hugging Face (repositorio, commit fijado, archivo ONNX, tamaño). |
+| `model.hf-download-cancelled` | Se canceló la descarga de un modelo de embeddings de Hugging Face (se conservaron los archivos verificados y parciales para reanudarla). |
+| `model.hf-download-discarded` | Se canceló la descarga de un modelo de embeddings de Hugging Face y se eliminaron sus archivos parciales. |
+| `model.hf-download-failed` | La descarga de un modelo de embeddings de Hugging Face falló (suma de comprobación, tamaño, red o la inferencia de prueba tras la instalación). |
+| `model.hf-installed` | Se descargó, verificó e instaló un modelo de embeddings de Hugging Face, que superó la inferencia de prueba. |
+| `model.hf-deleted` | Se eliminó un modelo de embeddings instalado desde Hugging Face. |
+
+**embedding-profile**
+
+| Acción | Registros |
+|---|---|
+| `embedding-profile.created` | Se creó un perfil de embeddings. |
+| `embedding-profile.updated` | Se modificó un perfil de embeddings (anterior → nuevo). |
+| `embedding-profile.deleted` | Se eliminó un perfil de embeddings. |
+| `embedding-profile.tested` | Se probó un perfil de embeddings con su proveedor. |
+| `embedding-profile.reembed-queued` | Se puso en cola la regeneración de embeddings con un perfil para sus proyectos. |
+| `embedding-profile.model-unloaded` | El modelo de un perfil de embeddings local se descargó de la memoria (dónde se ejecutaba → no cargado) por un administrador, o por el sistema tras su tiempo de inactividad o para liberar una GPU para un modelo de chat (el motivo figura en los detalles); se vuelve a cargar en su próximo uso. |
+| `embedding-profile.model-load-cancelled` | Un administrador canceló la carga del modelo de un perfil de embeddings local (cuánto tiempo llevaba cargándose; cargando → no cargado; su memoria se libera cuando ONNX Runtime responde); se vuelve a cargar en su próximo uso. |
+| `embedding-profile.vector-space-switched` | Un administrador o la política switch-space trasladó un perfil de embeddings local a un espacio vectorial de otro dispositivo (clave de modelo anterior → nueva; se vuelven a generar los embeddings de todos los fragmentos). |
+| `embedding-profile.vector-space-decided` | Un administrador respondió a la decisión sobre un espacio vectorial (volver a generar aquí, continuar y marcar, seguir esperando) después de que faltara su dispositivo o cambiara el equipo. |
+
+**embedding-hardware**
+
+| Acción | Registros |
+|---|---|
+| `embedding-hardware.calibrated` | La selección automática comparó la velocidad de indexación en CPU y GPU y registró el dispositivo elegido. |
+| `embedding-hardware.default-changed` | Se cambió el hardware predeterminado de los modelos de embeddings locales (automático, CPU o una GPU: anterior → nuevo). |
+| `embedding-hardware.profile-changed` | Se cambió el hardware de un perfil de embeddings local (el predeterminado, automático, CPU o una GPU: anterior → nuevo). |
+| `embedding-hardware.idle-unload-changed` | Se cambió el tiempo de inactividad tras el cual se descargan los modelos de embeddings locales cargados (minutos, nunca o el valor predeterminado configurado: anterior → nuevo). |
+| `embedding-hardware.directml-downloaded` | Se descargó el redistribuible de DirectML (Microsoft.AI.DirectML) desde la fuente de paquetes de NuGet y se comprobó con el SHA-512 del catálogo (o la comprobación falló). |
+| `embedding-hardware.directml-installed` | Se instaló el redistribuible de DirectML en el directorio de datos tras aceptar su licencia (paquete, hash, hash de la licencia). |
+| `embedding-hardware.directml-removed` | Se quitó el redistribuible de DirectML (o su descarga pendiente) del directorio de datos. |
+| `embedding-hardware.fell-back` | Un modelo de embeddings local no pudo usar la GPU asignada (ausente, memoria insuficiente, los modelos de chat que hay en ella necesitan su memoria, fallo de carga o de la GPU) y se ejecuta en otro recurso. |
+| `embedding-hardware.consistency-changed` | Se cambió la política de respaldo del espacio vectorial (pause, continue-mark, switch-space) o el umbral de coherencia de los modelos de embeddings locales (anterior → nuevo). |
+| `embedding-hardware.sessions-changed` | Se cambiaron las sesiones de ONNX Runtime por GPU de los modelos de embeddings locales (automático o 1-4: anterior → nuevo). |
+| `embedding-hardware.placement-strategy-changed` | Se cambió la estrategia de ubicación de embeddings de un perfil de embeddings local (la integrada o la de un plugin, con su configuración: anterior → nueva). |
+| `embedding-hardware.placement-fell-back` | No se usó el plugin de ubicación de embeddings de un perfil (ausente, sin licencia, demasiado lento, con error o con un plan no válido); se usa la ubicación integrada. |
+| `embedding-hardware.vector-spaces-recorded` | Los espacios vectoriales que existían antes de su seguimiento se registraron con el dispositivo que creó sus vectores (una vez, por el sistema). |
+| `embedding-hardware.vector-space-established` | El espacio vectorial de un perfil de embeddings local obtuvo sus primeros vectores: se registra el dispositivo que los creó (ninguno → dispositivo). |
+| `embedding-hardware.vector-fallback` | Un modelo de embeddings local tuvo que generar embeddings en un dispositivo cuyos vectores difieren de los de su espacio vectorial (comprobación de coherencia por debajo del umbral); se aplicó la política de respaldo (en pausa, marcando o cambiando). |
+| `embedding-hardware.resumed` | Un modelo de embeddings local en pausa o marcando vuelve a estar en el dispositivo que creó su espacio vectorial (dispositivo disponible → dispositivo original); se pusieron en cola ejecuciones de indexación. |
+| `embedding-hardware.vectors-repaired` | Se eliminaron los vectores generados en un dispositivo de respaldo para volver a generarlos en el dispositivo que creó el espacio vectorial (marcados → eliminados). |
+| `embedding-hardware.vector-checks-changed` | Se cambiaron el intervalo de la comprobación puntual de los modelos de embeddings locales cargados o los días que puede faltar un dispositivo antes de pedir una decisión (anterior → nuevo). |
+| `embedding-hardware.reprobed` | Se volvieron a generar los embeddings de los textos de prueba en un dispositivo porque cambiaron su controlador, ONNX Runtime, el sistema operativo o el equipo, y se compararon con los vectores del espacio (anterior → nuevo, coincidencia o la política aplicada). |
+| `embedding-hardware.spot-checked` | Una comprobación puntual periódica o de un administrador volvió a generar los embeddings de los textos de prueba en el dispositivo en el que se ejecuta un modelo local y los comparó con los vectores de su espacio (coincidencia o la política aplicada). |
+| `embedding-hardware.machine-changed` | Los vectores de un espacio vectorial se crearon en otro equipo (se movió la carpeta de datos): un dispositivo de aquí con los mismos vectores tomó el relevo, o se pide una decisión. |
+| `embedding-hardware.device-gone` | El dispositivo que creó los vectores de un espacio vectorial falta desde hace los días configurados: se pide a los administradores que vuelvan a generar aquí, continúen y marquen o sigan esperando. |
+
+**npu**
+
+| Acción | Registros |
+|---|---|
+| `npu.provider-installed` | Se instaló un proveedor de ejecución para NPU a petición de un administrador (catálogo de Windows ML, Microsoft Store), con el estado anterior y posterior, o el motivo del fallo. |
+| `npu.model-preparation-started` | Empezó la preparación de un modelo de embeddings para la NPU (la NPU, su proveedor de ejecución y las formas de entrada que se compilan). |
+| `npu.model-prepared` | Terminó la preparación de un modelo de embeddings para la NPU: supported, unsupported o failed, con el motivo, el tiempo de compilación, la velocidad, la parte del tiempo en la NPU y el coseno frente a la CPU por forma. |
+| `npu.model-preparation-removed` | Se quitaron la preparación para la NPU de un modelo de embeddings y sus formas compiladas (vuelve a ejecutarse en la GPU o la CPU). |
+
+**chat**
+
+| Acción | Registros |
+|---|---|
+| `chat.conversation-created` | Se creó una conversación de chat (modelo, ámbito). |
+| `chat.conversation-updated` | Se modificó la configuración de una conversación (modelo, proyectos, búsqueda web, razonamiento, opciones: anterior → nueva; de un título nuevo solo se registra si ha cambiado). |
+| `chat.conversation-deleted` | Se eliminó una conversación. |
+| `chat.conversations-deleted` | Un usuario eliminó todas sus conversaciones. |
+| `chat.question-asked` | Se envió una pregunta o se regeneró una respuesta (modelo, sin texto). |
+| `chat.answer-stopped` | Se detuvo una respuesta en curso. |
+| `chat.consent-granted` | Un usuario permitió que el chat buscara en proyectos adicionales (siempre o una sola vez). |
+| `chat.consent-declined` | Un usuario rechazó una solicitud de acceso a proyectos del chat. |
+| `chat.feedback-saved` | Un usuario valoró una respuesta (solo la valoración). |
+| `chat.memory-updated` | Se modificó o borró la memoria de una conversación o del usuario (sin texto). |
+| `chat.memory-proposal-accepted` | Se aceptó una entrada de memoria propuesta. |
+| `chat.memory-proposal-dismissed` | Se descartó una entrada de memoria propuesta. |
+| `chat.memory-exported` | *(lectura)* Se exportó la memoria de una conversación o del usuario. |
+| `chat.usage-exported` | *(lectura)* Un usuario exportó sus datos de uso del chat (CSV). |
+| `chat.analytics-exported` | *(lectura)* Un administrador exportó los análisis del chat (CSV). |
+| `chat.settings-changed` | Se modificó la configuración del chat (anterior → nueva). |
+| `chat.remote-endpoints-consented` | Un administrador dio su consentimiento para enviar preguntas y extractos a endpoints de modelos en otros equipos. |
+| `chat.web-search-consented` | Un administrador dio su consentimiento para enviar preguntas al proveedor de búsqueda web. |
+| `chat.web-search-tested` | Se probó el proveedor de búsqueda web. |
+| `chat.secret-stored` | Se almacenó un secreto del chat (token de Hugging Face, clave de OpenAI); el valor nunca se registra. |
+| `chat.secret-removed` | Se quitó un secreto del chat. |
+| `chat.gpu-retried` | Un administrador volvió a intentar usar la GPU tras un fallo. |
+| `chat.model-license-accepted` | Se aceptó la licencia de un modelo de chat. |
+| `chat.model-download-started` | Se inició la descarga de un modelo de chat. |
+| `chat.model-download-cancelled` | Se canceló la descarga de un modelo de chat (se conservó el archivo parcial). |
+| `chat.model-download-discarded` | Se canceló la descarga de un modelo de chat y se eliminó su archivo parcial. |
+| `chat.model-download-failed` | La descarga de un modelo de chat falló. |
+| `chat.model-installed` | Se descargó y verificó un modelo de chat. |
+| `chat.model-deleted` | Se eliminó un modelo de chat instalado. |
+| `chat.model-verified` | Se verificó un archivo de modelo de chat. |
+| `chat.model-loaded` | Se cargó un modelo de chat. |
+| `chat.model-auto-loaded` | Se cargó un modelo de chat automáticamente. |
+| `chat.model-reloaded` | Se volvió a cargar un modelo de chat. |
+| `chat.model-load-failed` | La carga de un modelo de chat falló. |
+| `chat.model-unloaded` | Se descargó de la memoria un modelo de chat (por un administrador, por tiempo de inactividad, por una programación de ahorro de energía o para liberar espacio). |
+| `chat.model-eject-requested` | Se solicitó descargar de la memoria un modelo de chat mientras había respuestas en curso. |
+| `chat.model-load-cancelled` | Un administrador canceló la carga en curso de un modelo de chat (la fase y el porcentaje alcanzados, cuánto tardó la detención; cargando → no cargado; su memoria se libera). |
+| `chat.model-device-pinned` | Se fijó un modelo de chat a un dispositivo (anterior → nuevo). |
+| `chat.model-device-pin-fell-back` | No se pudo usar un dispositivo fijado; el modelo se ubicó automáticamente. |
+| `chat.model-placement-fell-back` | No se pudo usar la ubicación preferida de un modelo de chat. |
+| `chat.model-placement-strategy-changed` | Se cambió la estrategia de ubicación de los modelos de chat. |
+
+**token-analytics**
+
+| Acción | Registra |
+|---|---|
+| `token-analytics.exported` | *(lectura)* Un administrador exportó el análisis de tokens (registros individuales o totales diarios, CSV o JSON; periodo, filtros, filas). |
+| `token-analytics.deleted` | Un administrador eliminó el análisis de tokens de un periodo o completo (registros individuales y totales diarios; cuántos se eliminaron). |
+
+**plugin**
+
+| Acción | Registros |
+|---|---|
+| `plugin.approved` | Se aprobó un plugin. |
+| `plugin.revoked` | Se revocó la aprobación de un plugin. |
+| `plugin.loaded` | Se cargó un plugin. |
+| `plugin.load-failed` | La carga de un plugin falló. |
+| `plugin.unloaded` | Se descargó de la memoria un plugin. |
+| `plugin.restart-required` | Un cambio en un plugin surte efecto tras un reinicio. |
+| `plugin.update-rolled-back` | Se revirtió una actualización de un plugin. |
+| `plugin.rescanned` | Se volvió a examinar el directorio de plugins. |
+| `plugin.acceleration-suggestion-dismissed` | Un usuario descartó la sugerencia de instalar el plugin de aceleración que sirve a una GPU o NPU de este equipo, por un tiempo (ahora no) o para siempre (antes → después). |
+| `plugin.acceleration-suggestion-reset` | Un usuario volvió a mostrar las sugerencias de plugins de aceleración descartadas (número de sugerencias descartadas, antes → después). |
+| `plugin.reindex-requested` | Se solicitó la reindexación de todos los proyectos tras un cambio en un plugin. |
+| `plugin.package.installed` | Se instaló un paquete de plugin. |
+| `plugin.package.updated` | Se actualizó un paquete de plugin. |
+| `plugin.package.unchanged` | Un paquete de plugin subido contenía la versión instalada. |
+| `plugin.package.rejected` | Se rechazó un paquete de plugin (firma, política o contenido). |
+| `plugin.package.uninstalled` | Se desinstaló un paquete de plugin. |
+| `plugin.license.uploaded` | Se subió una licencia de plugin. |
+| `plugin.license.checked` | Se ejecutó la comprobación de licencia de un plugin tras su activación, al iniciar o en la pasada horaria (el estado que notificó, o sin respuesta; en un plugin gratuito, también el veredicto del host sobre su licencia gratuita); actor sistema. |
+| `plugin.free-license.state-changed` | Cambió el veredicto del host sobre la licencia de un plugin gratuito (estado anterior → nuevo): sin una licencia válida el plugin gratuito está cargado pero inactivo, con una vuelve a funcionar; actor sistema. |
+| `plugin.license.removed` | Se quitó una licencia de plugin. |
+| `plugin.license.renewed` | Se renovó o amplió una licencia de plugin sin reinstalar el plugin (licencia anterior → nueva, vencimiento y puestos). |
+| `plugin.license.seat-activated` | Se activó localmente en esta instalación un puesto reservado de una licencia de plugin (solo activación sin conexión). |
+| `plugin.license.seat-activated-online` | Se activó en línea un puesto de una licencia de plugin a través del servicio de licencias del editor, o el intento falló (resultado, código del servicio; nunca valores de hardware). |
+| `plugin.license.seat-transferred` | Un puesto vinculado a otro hardware se trasladó en línea a esta máquina, o el intento falló (resultado, código del servicio; nunca valores de hardware). |
+| `plugin.license.seat-request-exported` | Se exportó una solicitud de activación de puesto para el editor o se envió a su servicio de licencias. |
+| `plugin.license.seat-certificate-imported` | Se importó un certificado de puesto del editor (archivo o en línea), con los certificados a los que sustituye. |
+| `plugin.license.seat-deactivated` | Se liberó un puesto de una licencia de plugin en esta instalación; se creó un recibo de liberación firmado. |
+| `plugin.license.settings-changed` | Se modificó la configuración de licencias de plugins (aviso de vencimiento, regla de coincidencia de correos) (anterior → nuevo). |
+| `plugin.data.written` | Un plugin escribió una entrada de su almacén de datos (API de plugins 1.6): quién (el usuario en cuyo nombre actúa el plugin, el llamante o el plugin), plugin, proyecto, colección, clave, versión, valor anterior → nuevo como tipo, tamaño y SHA-256 (nunca el contenido), etiquetas y caducidad. |
+| `plugin.data.deleted` | Un plugin eliminó una entrada de su almacén de datos: quién, plugin, proyecto, colección, clave, versión y el valor que contenía como tipo, tamaño y SHA-256 (nunca el contenido). |
+| `plugin.data.expired` | La limpieza de retención eliminó entradas caducadas del almacén de datos de un plugin (tiempo de vida de la entrada o de su colección): número, tamaño y las primeras claves. |
+| `plugin.data.retention-changed` | Un plugin cambió la retención (tiempo de vida) de una colección de su almacén de datos (anterior → nuevo). |
+| `plugin.data.purged` | Un administrador eliminó los datos de un plugin (todos o los de un proyecto), o se retiraron los datos de un proyecto eliminado: plugin, proyecto, entradas y tamaño anterior → 0. |
+| `plugin.data.quota-changed` | Un administrador cambió la cuota del almacén de datos de un plugin (tamaño y número de entradas máximos, anterior → nuevo; vuelta a los valores predeterminados). |
+| `plugin.data.exported` | *(lectura)* Se exportaron los datos de un plugin (exportación de administración como JSON Lines, o la exportación MCP): plugin, proyecto, número de entradas, canal. |
+| `plugin.publisher-key.added` | Se confió en una clave de editor. |
+| `plugin.publisher-key.removed` | Se quitó una clave de editor. |
+| `plugin.package-policy.changed` | Se modificó la política de paquetes de plugins (paquetes sin firmar) (anterior → nueva). |
+| `plugin.permission.granted` | Se concedió un permiso que declara un plugin (host de red, credencial, capacidad sensible), con la aprobación o más adelante (estado anterior → nuevo, ámbito). |
+| `plugin.permission.denied` | Se denegó un permiso que declara un plugin (estado anterior → nuevo); un permiso obligatorio denegado mantiene el plugin deshabilitado. |
+| `plugin.permission.used` | Un plugin usó un permiso concedido (host de red, credencial, capacidad); como máximo una entrada por plugin y permiso cada 15 minutos, con el número de usos. |
+| `plugin.permission.refused` | Un plugin intentó usar un permiso que no declara o que no está concedido (rechazado); con limitación de frecuencia como plugin.permission.used. |
+| `plugin.credential.set` | Se introdujo o sustituyó una credencial que declara un plugin (cifrada; el valor nunca se registra). |
+| `plugin.credential.removed` | Se eliminó una credencial de un plugin. |
+| `plugin.catalog.settings-changed` | Se activó o desactivó el catálogo de plugins o se cambió su dirección (anterior → nueva). |
+| `plugin.catalog.settings-configured` | El ajuste del catálogo de plugins se tomó de la configuración (`ContextIndex:Plugins:Catalog`, o la regla de dirección del contenedor oficial) y se escribió en la base de datos (anterior → nuevo); actor `configuration`. |
+| `plugin.catalog.refreshed` | Se descargó y verificó el catálogo de plugins firmado (entradas, editor), o falló la descarga o la verificación. |
+| `plugin.catalog.installed` | Se descargó un plugin del catálogo verificado, se comprobó con su SHA-256 y se instaló (sigue necesitando una aprobación), o falló la descarga, la comprobación o la instalación. |
+| `plugin.catalog.stale-retry` | Una descarga del catálogo no coincidía con el catálogo almacenado: el catálogo se volvió a cargar y la instalación se reintentó con su entrada (correcto), o siguió sin coincidir (error; no se instaló nada). |
+| `plugin.compatibility.blocked` | Se rechazó, con el motivo, una descarga, instalación, licencia gratuita o carga de un plugin que no es compatible con este ContextIndex (falta la API de plugins, un paquete oficial sin hostVersion, una versión oficial revocada, retirada o anterior a la versión mínima del catálogo firmado, sistema operativo, arquitectura o hardware). |
+| `plugin.compatibility.untested-acknowledged` | Un administrador confirmó que los plugins oficiales instalados que no se han probado con esta versión de ContextIndex siguen en ejecución (por plugin: versión, la versión para la que se compiló y la actualización que sigue ofreciéndose). |
+| `plugin.host-version.updated` | Tras el consentimiento del administrador, se descargaron de ContextIndex Cloud y se instalaron las versiones de los plugins publicadas con este ContextIndex (por plugin: de → a y el resultado). |
+| `plugin.free-terms.accepted` | Un administrador aceptó las condiciones de plugin gratuito (de un plugin gratuito que las tiene) antes de instalarlo: la versión y el texto de las condiciones, carga o catálogo, y la versión de las condiciones de licencia que enlazaba el texto (si enlazaba alguna). |
+| `plugin.notification-raised` | Un plugin lanzó una notificación de uno de sus propios tipos de notificación (tipo, gravedad, proyecto o usuario al que se refiere, título; o por qué se rechazó). |
+| `plugin.mcp-tool-called` | Se llamó a una herramienta MCP de un plugin (herramienta, plugin, efecto, resultado y los cambios que comunicó: anterior → nuevo). |
+| `plugin.mcp-tool-denied` | Se rechazó una llamada a una herramienta MCP de un plugin (desactivada, sin licencia o la credencial no tiene el ámbito mcp:write). |
+
+**plugin-store**
+
+| Acción | Registros |
+|---|---|
+| `plugin-store.favorite-changed` | Un administrador marcó o desmarcó un plugin de la tienda de plugins como favorito (su propia preferencia; anterior → nuevo). |
+
+**cloud**
+
+| Acción | Registros |
+|---|---|
+| `cloud.link-started` | Se inició la vinculación de la instalación con una cuenta de ContextIndex Cloud (flujo de dispositivo: el código de usuario y la dirección de aprobación, nunca el código de dispositivo), o la nube la rechazó. |
+| `cloud.linked` | La instalación se vinculó a una cuenta de ContextIndex Cloud (cuenta anterior → nueva, ámbitos; el token de instancia se guarda cifrado y nunca se registra). |
+| `cloud.link-failed` | Una vinculación con una cuenta de ContextIndex Cloud terminó sin éxito (rechazada en el navegador, el código caducó). |
+| `cloud.unlinked` | La instalación se desvinculó de su cuenta de ContextIndex Cloud, o se canceló una vinculación en curso (anterior → nuevo; si se avisó a la nube). |
+| `cloud.settings-changed` | Cambió la configuración de ContextIndex Cloud (el correo electrónico de la licencia para el que se activan los puestos: anterior → nuevo). |
+| `cloud.catalog-refreshed` | Se obtuvo el catálogo de la nube firmado de esta versión de ContextIndex y se verificó con la clave de licencia de la nube (plugins, clave), o falló la obtención o la verificación. |
+| `cloud.free-license.requested` | Se solicitó a ContextIndex Cloud una licencia Personal gratuita con la confirmación de uso no comercial (versión de las condiciones), se instaló y se activó su puesto (licencia anterior → nueva, caducidad, renovación), o la nube la rechazó (código). |
+| `cloud.free-license.renewed` | Una licencia Personal gratuita se renovó automáticamente con conexión (licencia y caducidad anteriores → nuevas), o falló la renovación (sin conexión, se necesita una nueva confirmación). |
+| `cloud.free-plugin-license.requested` | Se solicitó a ContextIndex Cloud la licencia de plugins gratuitos para un plugin gratuito (uso comercial incluido, sin confirmación) - automáticamente al instalar o al iniciar, o por un administrador -, se instaló y se activó su puesto (licencia anterior → nueva y tipo, caducidad, periodo de gracia sin conexión, renovación), o la nube la rechazó (código). |
+| `cloud.free-plugin-license.renewed` | La licencia de plugins gratuitos de un plugin gratuito se renovó automáticamente con conexión (licencia y caducidad anteriores → nuevas), o falló la renovación (sin conexión). |
+| `cloud.package.installed` | Se descargó de la tienda de ContextIndex Cloud el paquete del plugin de exactamente esta versión de ContextIndex (sesión de descarga, partes comprobadas con el catálogo firmado) y se instaló (sigue necesitando una aprobación), o falló la sesión, la descarga, la comprobación o la instalación. |
+| `cloud.licenses-synced` | Se obtuvieron las licencias de la cuenta de ContextIndex Cloud vinculada y se instalaron o renovaron (recuentos y resultado por licencia), o falló la obtención. |
+| `cloud.download.started` | Se creó una sesión de descarga en ContextIndex Cloud (artefacto, tipo, partes, bytes), o la nube la rechazó (sin derecho, otra versión). |
+| `cloud.download.completed` | Una descarga terminó con cada parte verificada con su SHA-256 (enlaces renovados, nombre de archivo), o se interrumpió (se reanuda más tarde) o falló. |
+| `cloud.download.cancelled` | Se canceló una descarga o se quitó de la lista junto con sus archivos (estado anterior). |
+
+**extension-point**
+
+| Acción | Registros |
+|---|---|
+| `extension-point.selection-changed` | Cambiaron las contribuciones seleccionadas para un punto de extensión, globalmente o para un proyecto (anterior → nuevo; vacío: integrado). |
+| `extension-point.fell-back` | No se usó una contribución seleccionada de un punto de extensión (sin licencia, demasiado lenta, con error o con una respuesta no válida); se ejecutó el comportamiento integrado (como máximo una vez por hora por contribución y motivo). |
+
+**top-bar**
+
+| Acción | Registra |
+|---|---|
+| `top-bar.settings-changed` | Un usuario cambió su configuración de las cifras de un plugin en la barra superior (por ejemplo, qué GPU se muestran), anterior → nuevo. |
+
+**ui-contribution**
+
+| Acción | Registra |
+|---|---|
+| `ui-contribution.visibility-changed` | Un administrador ocultó para todos una contribución de interfaz de un plugin (página, sección, tarjeta, elemento de la barra superior, sección de ajustes o tema), o la mostró de nuevo (anterior → nuevo). |
+| `ui-contribution.action` | Un usuario pulsó un botón de una contribución de interfaz de un plugin (id de la acción, los cambios que informa el plugin, éxito o fallo). |
+| `ui-contribution.settings-changed` | Un usuario cambió una sección de ajustes de un plugin: sus propios valores o, como administrador, los de la instalación (anterior → nuevo). |
+| `ui-contribution.file-downloaded` | *(lectura)* Un usuario descargó el archivo que generó un botón de un plugin (plugin, nombre del archivo, tipo de medio, tamaño y SHA-256; nunca el contenido). |
+
+**notification-type**
+
+| Acción | Registra |
+|---|---|
+| `notification-type.registered` | Un tipo de notificación de un plugin apareció por primera vez (plugin, nombre, grupo, destinatarios, canales predeterminados). |
+| `notification-type.availability-changed` | Un tipo de notificación de un plugin dejó de estar disponible (licencia, desactivado, eliminado) o volvió a estarlo (antes → después, con el motivo). |
+
+**execution-provider**
+
+| Acción | Registros |
+|---|---|
+| `execution-provider.device-selection-changed` | Cambió el proveedor de ejecución de una GPU: automático, el integrado o el proveedor de un paquete de aceleración (anterior → nuevo). |
+| `execution-provider.license-accepted` | Un administrador aceptó las licencias del fabricante de un componente de un paquete de aceleración antes de instalarlo (nombres y direcciones de las licencias, componente y versión). |
+| `execution-provider.component-installed` | Un paquete de aceleración instaló un componente (un runtime del fabricante descargado y verificado, un proveedor de Windows ML), o la instalación falló y por qué. |
+| `execution-provider.offer-state-changed` | El estado del proveedor de un paquete de aceleración para una GPU cambió (anterior → nuevo, el entorno y el motivo del paquete): por ejemplo, CUDA no disponible en WSL 2, listo tras una instalación o con error. |
+
+**vector-space**
+
+| Acción | Registros |
+|---|---|
+| `vector-space.version-created` | Se creó una nueva versión del espacio vectorial de un proyecto para un perfil de embeddings (la construye un plugin en segundo plano). |
+| `vector-space.build-cancelled` | Se canceló la construcción de una versión del espacio vectorial. |
+| `vector-space.version-ready` | Una versión del espacio vectorial tiene un vector para cada texto del proyecto. |
+| `vector-space.version-failed` | Falló la construcción de una versión del espacio vectorial (motivo). |
+| `vector-space.version-activated` | Una versión del espacio vectorial pasó a ser la activa del proyecto; la anterior se conservó para poder revertir (perfil anterior → nuevo). |
+| `vector-space.rolled-back` | Un proyecto volvió a su versión anterior del espacio vectorial (perfil anterior → nuevo). |
+| `vector-space.version-removed` | Se quitó una versión retirada o fallida del espacio vectorial; el siguiente mantenimiento elimina sus vectores. |
+
+**project-composition**
+
+| Acción | Registros |
+|---|---|
+| `project-composition.saved` | Se creó o modificó una composición de proyectos (miembros en los que se busca conjuntamente) (miembros anteriores → nuevos). |
+| `project-composition.deleted` | Se eliminó una composición de proyectos (los proyectos miembros se conservan). |
+
+**notifications**
+
+| Acción | Registros |
+|---|---|
+| `notifications.settings-updated` | Se modificaron los canales y las políticas de notificación (anteriores → nuevos; de los secretos solo se registra si han cambiado). |
+| `notifications.secret-stored` | Se almacenó un secreto de notificaciones (contraseña SMTP, token de bot); el valor nunca se registra. |
+| `notifications.secret-removed` | Se quitó un secreto de notificaciones. |
+| `notifications.test-sent` | Se envió una notificación de prueba (Telegram, webhook o un canal propio del usuario; fallos con su motivo; la prueba de SMTP es notifications.email-tested). |
+| `notifications.email-tested` | Se probó la configuración de SMTP con un mensaje (configuración o administración) y se registró el resultado. |
+| `notifications.webhook-created` | Se creó un webhook (del sistema o personal). |
+| `notifications.webhook-updated` | Se modificó un webhook (anterior → nuevo; del secreto solo se registra si ha cambiado). |
+| `notifications.webhook-deleted` | Se eliminó un webhook. |
+| `notifications.telegram-set` | Un administrador configuró el chat de Telegram de un usuario. |
+| `notifications.telegram-removed` | Se desconectó un chat de Telegram. |
+| `notifications.telegram-code-created` | Un usuario creó un código de vinculación de Telegram. |
+| `notifications.telegram-linked` | Un usuario conectó su chat de Telegram. |
+| `notifications.preferences-saved` | Un usuario cambió sus suscripciones a notificaciones (anteriores → nuevas). |
+| `notifications.preferences-reset` | Un usuario restableció sus suscripciones a notificaciones a los valores predeterminados. |
+| `notifications.my-settings-saved` | Un usuario modificó su configuración de notificaciones (horas de silencio, zona horaria, idioma: anterior → nuevo). |
+| `notifications.acknowledged` | Se confirmó la recepción de una notificación. |
+| `notifications.delivery-retried` | Un administrador reintentó una entrega fallida. |
+| `notifications.delivery-failed` | La entrega de una notificación falló de forma permanente (canal, motivo). |
+| `notifications.deliveries-pruned` | Se eliminaron entregas de notificaciones antiguas. |
+
+**updates**
+
+| Acción | Registros |
+|---|---|
+| `updates.checked` | Se ejecutó la comprobación de actualizaciones (por un administrador o el programador). |
+| `updates.settings-changed` | Se modificó la configuración de actualizaciones (anterior → nueva). |
+| `updates.download-started` | Se inició la descarga de una versión. |
+| `updates.download-verified` | Se verificó una versión descargada. |
+| `updates.download-failed` | La descarga de una versión falló. |
+| `updates.download-cancelled` | Se canceló la descarga de una versión. |
+| `updates.download-cancel-requested` | Un administrador solicitó cancelar la descarga de la versión. |
+| `updates.install-started` | Un administrador inició la instalación de una versión desde la aplicación (versión instalada → nueva). |
+| `updates.install-prepared` | Una versión se descargó, se verificó, se extrajo junto a la instalación y se inició de prueba; está a la espera del reinicio. |
+| `updates.install-cancelled` | Se canceló la preparación de una instalación desde la aplicación, o se descartó la versión preparada. |
+| `updates.restart-requested` | Un administrador reinició el servidor para instalar una versión preparada (versión instalada → nueva). |
+| `updates.installed` | Una versión instalada desde la aplicación se inició y atiende solicitudes (lo registra la nueva versión). |
+| `updates.install-failed` | Falló una instalación desde la aplicación (la preparación, el intercambio de los archivos del programa o un inicio que no se pudo revertir). |
+| `updates.rolled-back` | Una versión instalada desde la aplicación no se inició; se restableció la versión anterior (y se restauró su base de datos). |
+
+**usage-statistics**
+
+| Acción | Registros |
+|---|---|
+| `usage-statistics.enabled` | Se activaron las estadísticas de uso anónimas. |
+| `usage-statistics.disabled` | Se desactivaron las estadísticas de uso anónimas. |
+| `usage-statistics.sent` | Se envió el informe de estadísticas de uso. |
+| `usage-statistics.deleted` | Se eliminaron los datos locales de estadísticas de uso. |
+| `usage-statistics.feature-usage-enabled` | Se activó el recuento de las funciones utilizadas en las estadísticas de uso. |
+| `usage-statistics.feature-usage-disabled` | Se desactivó el recuento de las funciones utilizadas en las estadísticas de uso. |
+| `usage-statistics.plugin-usage-enabled` | Las estadísticas de uso de un plugin vuelven a compartirse en el informe de estadísticas de uso (siguen el ajuste global). |
+| `usage-statistics.plugin-usage-disabled` | Las estadísticas de uso de un plugin se excluyeron del informe de estadísticas de uso. |
+| `usage-statistics.registered` | La instalación se registró en el receptor de estadísticas de uso. |
+| `usage-statistics.registration-failed` | El registro en el receptor de estadísticas de uso falló. |
+| `usage-statistics.send-failed` | El envío del informe de estadísticas de uso falló. |
+| `usage-statistics.pruned` | Se eliminaron los datos de estadísticas de uso cuya antigüedad superaba su periodo de retención. |
+
+Acciones con nombre modificado (las entradas anteriores conservan el nombre antiguo; los filtros encuentran ambos nombres): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
+
+{/* audit-actions:end */}
+
+## Páginas relacionadas {#related-pages}
+
+- [Usuarios y acceso](./users-and-access).
+- [Registros](./logs): el registro de seguridad con su cadena de hashes y el registro de la aplicación.
+- [Métodos de inicio de sesión](./sign-in-methods) y [Recuperación de contraseña](./password-recovery).
+- [Notificaciones](./notifications): la entrega de eventos de seguridad.
+- [Refuerzo de la seguridad](./security-hardening).

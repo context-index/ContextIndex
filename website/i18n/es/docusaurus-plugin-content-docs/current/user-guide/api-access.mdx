@@ -1,0 +1,168 @@
+---
+title: "Acceso a la API"
+description: "Claves de API personales de solo lectura para la API HTTP y los clientes MCP remotos: creación, limitación a proyectos, caducidad, el secreto que se muestra una sola vez, la lista de claves y revocación."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+En **Acceso a la API** puede crear sus **Claves de API** personales. Una clave permite que una herramienta, un script o un cliente MCP en otro equipo utilice
+ContextIndex en su nombre: busca y lee los proyectos que usted puede leer. Las claves son de **solo lectura**: nunca pueden modificar un proyecto,
+una opción de configuración ni un usuario, y nunca tienen acceso a las rutas del servidor.
+
+Abra la página desde la barra lateral, en **Desarrolladores → Acceso a la API** (dirección `/account/api-keys`). Todos los usuarios que han iniciado sesión disponen de esta página y ven
+sus propias claves; los administradores también pueden ver las claves de todos los usuarios. El botón <span class="ci-ui">Integraciones y MCP</span> del
+encabezado abre las [instrucciones de configuración para agentes](./integrations).
+
+<Screenshot
+  name="api-access/page"
+  alt="La página Claves de API: el formulario para crear una clave y la lista de claves"
+  marks={[
+    {n: 1, region: 'create'},
+    {n: 2, region: 'list'},
+  ]}
+/>
+
+1. <span class="ci-ui">Crear clave de API</span>: nombre, proyectos y caducidad de una nueva clave. Consulte [Crear una clave](#creating-a-key).
+2. <span class="ci-ui">Claves de API</span>: sus claves y su estado. Consulte [La lista de claves](#the-key-list).
+
+La página se titula <span class="ci-ui">Claves de API</span>: <span class="ci-ui">Claves personales de solo lectura para la API HTTP y los clientes MCP
+remotos.</span>
+
+## Crear una clave {#creating-a-key}
+
+<span class="ci-ui">Las claves de API son de solo lectura. Autentican herramientas, scripts y clientes MCP (X-Api-Key o Authorization: Bearer).</span>
+
+<Screenshot
+  name="api-access/create"
+  alt="El formulario para crear una clave de API: nombre, proyectos, caducidad y el botón Crear clave de API"
+  marks={[
+    {n: 1, region: 'name'},
+    {n: 2, region: 'projects'},
+    {n: 3, region: 'expiry'},
+    {n: 4, region: 'create'},
+  ]}
+/>
+
+| # | Campo | Valores | Efecto |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Nombre</span> | Obligatorio, 1–100 caracteres (texto de ejemplo <span class="ci-ui">p. ej., Claude Code en mi portátil</span>) | Solo para usted: permite distinguir las claves en la lista, en [Mi uso](./my-usage) y en el registro de auditoría. Elija un nombre que identifique el cliente y el equipo. |
+| 2 | <span class="ci-ui">Proyectos</span> | Una casilla por cada proyecto que puede leer | <span class="ci-ui">Vacío = los mismos proyectos que usted puede leer (se evalúa en cada solicitud).</span> Si marca proyectos, la clave solo podrá leer esos, aunque usted pueda leer más. |
+| 3 | <span class="ci-ui">Caducidad</span> | <span class="ci-ui">Caduca en 30 días</span>, <span class="ci-ui">Caduca en 90 días</span> (predeterminado), <span class="ci-ui">Caduca en 180 días</span>, <span class="ci-ui">Caduca en 365 días</span>, <span class="ci-ui">No caduca nunca</span> | Una vez pasada la fecha, la clave deja de funcionar; permanece en la lista como <span class="ci-ui">Caducada</span>. |
+| 4 | <span class="ci-ui">Crear clave de API</span> | | Se habilita al introducir un nombre. Crea la clave y muestra su secreto. |
+
+:::tip[Limite las claves a lo que necesitan]
+
+Una clave sin proyectos se rige por sus permisos: cuando un administrador le da acceso a un nuevo proyecto, la clave también puede leerlo.
+Para un trabajo de CI o una herramienta compartida, marque solo los proyectos que necesite y elija una caducidad.
+
+:::
+
+### El secreto, que se muestra una sola vez {#the-secret}
+
+<Screenshot
+  name="api-access/secret"
+  alt="El cuadro de diálogo Clave de API creada: la advertencia, el secreto, Copiar clave y He guardado la clave"
+  marks={[
+    {n: 1, region: 'warning'},
+    {n: 2, region: 'secret'},
+    {n: 3, region: 'copy'},
+    {n: 4, region: 'stored'},
+  ]}
+/>
+
+Al pulsar <span class="ci-ui">Crear clave de API</span>, se abre el cuadro de diálogo <span class="ci-ui">Clave de API creada</span>:
+
+1. <span class="ci-ui">Copie la clave ahora. Solo se muestra una vez y no se puede recuperar.</span>
+2. El secreto: `cix_` seguido de 43 caracteres aleatorios. Debajo: <span class="ci-ui">Envíela como encabezado X-Api-Key o Authorization:
+   Bearer &lt;key&gt;. Guárdela en un almacén de secretos o en una variable de entorno.</span>
+3. <span class="ci-ui">Copiar clave</span> la copia al portapapeles.
+4. <span class="ci-ui">He guardado la clave</span> cierra el cuadro de diálogo. La tecla Escape no lo cierra, para evitar que el secreto se pierda por accidente.
+
+ContextIndex solo almacena un hash SHA-256 del secreto y sus primeros 12 caracteres (el **prefijo**, por ejemplo `cix_Ab3dE6gH`). Nadie,
+ni siquiera un administrador, puede volver a mostrar el secreto. Un secreto perdido no se puede recuperar: revoque la clave y cree una nueva.
+
+## La lista de claves {#the-key-list}
+
+<Screenshot
+  name="api-access/list"
+  alt="La lista de claves de API con los interruptores, el prefijo, los proyectos, el estado y el botón Revocar"
+  marks={[
+    {n: 1, region: 'toggles'},
+    {n: 2, region: 'prefix'},
+    {n: 3, region: 'projects'},
+    {n: 4, region: 'status'},
+    {n: 5, region: 'revoke'},
+  ]}
+/>
+
+1. Los interruptores: <span class="ci-ui">Mostrar las claves de todos los usuarios</span> (solo para administradores; añade la columna <span class="ci-ui">Propietario</span>
+   con el nombre de usuario) y <span class="ci-ui">Mostrar revocadas</span> (las claves revocadas están ocultas de forma predeterminada).
+2. <span class="ci-ui">Prefijo</span>: los primeros 12 caracteres del secreto. Compárelo con el principio de la clave de un cliente para
+   saber qué clave utiliza.
+3. <span class="ci-ui">Proyectos</span>: los proyectos a los que está limitada la clave, o <span class="ci-ui">Todos los proyectos a los que tiene acceso</span>.
+4. <span class="ci-ui">Estado</span>: <span class="ci-ui">Activo</span>, <span class="ci-ui">Caducada</span> o
+   <span class="ci-ui">Revocada</span> (la fecha de revocación se muestra en un texto emergente).
+5. <span class="ci-ui">Revocar</span>: se muestra para las claves que no están revocadas.
+
+Las demás columnas: <span class="ci-ui">Nombre</span>, <span class="ci-ui">Creado</span>, <span class="ci-ui">Último uso</span> (un
+tiempo relativo, o <span class="ci-ui">Nunca usada</span>; se actualiza como máximo una vez cada cinco minutos) y
+<span class="ci-ui">Caduca</span> (una fecha, o <span class="ci-ui">Nunca</span>). Se puede ordenar por *Nombre*, *Creado*, *Último uso* y *Caduca*.
+Si no hay claves: <span class="ci-ui">Aún no hay claves de API.</span>
+
+### Revocar una clave {#revoking-a-key}
+
+<span class="ci-ui">Revocar</span> pregunta <span class="ci-ui">¿Revocar la clave de API «…» (…)? Los clientes que la utilicen perderán el acceso inmediatamente.</span>
+y confirma con <span class="ci-ui">Clave de API «…» revocada.</span> La siguiente solicitud que utilice la clave se rechaza. Una clave revocada no se puede
+volver a activar; permanece visible con <span class="ci-ui">Mostrar revocadas</span>. Puede revocar sus propias claves; los administradores pueden revocar
+cualquier clave (con <span class="ci-ui">Mostrar las claves de todos los usuarios</span>). La creación y la revocación de claves quedan registradas en el
+[registro de auditoría](../administration/security-and-audit) (`apikey.created`, `apikey.revoked`).
+
+## Usar una clave {#using-a-key}
+
+Envíe la clave con cada solicitud, en uno de estos dos encabezados:
+
+```http
+X-Api-Key: cix_…
+Authorization: Bearer cix_…
+```
+
+| Dónde | Cómo |
+|---|---|
+| Clientes MCP remotos | Las configuraciones de [Integraciones y MCP](./integrations#remote-http) ya contienen el encabezado. |
+| API HTTP | `curl -H "X-Api-Key: $CONTEXTINDEX_API_KEY" "<base URL>/api/v1/search?q=…"`, consulte [API HTTP](../http-api). |
+| La [Documentación de la API](./api-docs) interactiva | Seleccione **Bearer** en el panel de autenticación y pegue la clave. |
+
+Una clave actúa con **sus permisos actuales**: cuando cambia su rol, pierde el acceso a un proyecto o se
+deshabilita su cuenta, los permisos de la clave cambian en consecuencia. Cuando se elimina un usuario, se revocan todas sus claves. Las solicitudes por clave están sujetas a un límite (`ContextIndex:RateLimiting:ApiRequestsPerMinute`, consulte la
+[referencia de configuración](../administration/configuration-reference)).
+
+## Mensajes y soluciones {#messages-and-solutions}
+
+| Mensaje | Causa | Solución |
+|---|---|---|
+| <span class="ci-msg">Se requiere un nombre de 1 a 100 caracteres.</span> | El nombre está vacío o es demasiado largo. | Introduzca un nombre más corto. |
+| <span class="ci-msg">La caducidad debe estar entre 1 y 3650 días.</span> | Solo a través de la API: una caducidad fuera del intervalo. | Elija entre 1–3650 días, o ninguna. |
+| <span class="ci-msg">Proyecto(s) desconocido(s): …</span> | Se eliminó un proyecto mientras el formulario estaba abierto, o se envió un identificador incorrecto a través de la API. | Recargue la página y vuelva a seleccionar. |
+| <span class="ci-msg">Solo puede limitar las claves a proyectos que puede leer.</span> | Se seleccionó un proyecto que usted no puede leer (a través de la API). | Seleccione solo proyectos que pueda leer. |
+| <span class="ci-msg">Solo los usuarios que han iniciado sesión pueden crear claves de API.</span> | Se utilizó una clave para crear otra clave. | Cree las claves en el navegador, tras iniciar sesión. |
+| <span class="ci-msg">Solo los administradores pueden crear claves para otros usuarios.</span> | Se solicitó una clave para otro usuario a través de la API. | Pídaselo a un administrador. |
+| <span class="ci-msg">No puede revocar esta clave.</span> | Se trata de la clave de otro usuario y usted no tiene permisos de administrador. | Pídaselo al propietario o a un administrador. |
+| <span class="ci-msg">Clave de API no encontrada.</span> | Ninguna clave tiene este identificador (se envió un identificador incorrecto a través de la API). | Recargue la página. |
+| Un cliente recibe `401` (*Clave de API no válida, caducada o revocada.*) | Clave incorrecta, incompleta, revocada o caducada. | Vuelva a copiar la clave completa, o cree una nueva. |
+| Un cliente recibe `401` (*El propietario de la clave de API está deshabilitado.*) | Se deshabilitó la cuenta del propietario. | Un administrador habilita la cuenta, o el cliente utiliza la clave de otro usuario. |
+| Un cliente recibe `403` | El endpoint necesita una sesión de navegador (las claves son de solo lectura), o la clave no tiene permiso para leer el proyecto. | Utilice el navegador para las tareas de gestión; cree una clave que incluya el proyecto. |
+
+## Casos de uso {#use-cases}
+
+- **Claude Code en su portátil conectado al servidor del equipo.** Nombre *Claude Code en mi portátil*, ningún proyecto, 90 días. Pegue la clave en
+  el comando de [Integraciones y MCP](./integrations#remote-http).
+- **Un trabajo de CI nocturno.** Nombre *Pipeline de CI (solo lectura)*, marque los dos proyectos en los que realiza búsquedas, 365 días. Guarde la clave como secreto de CI.
+- **Se ha filtrado una clave.** Revóquela de inmediato (el cliente pierde el acceso en la siguiente solicitud) y cree una nueva.
+- **Encontrar una clave que nadie utiliza.** Ordene por *Último uso*: las claves con *Nunca usada* o una fecha antigua se pueden revocar.
+
+## Páginas relacionadas {#related-pages}
+
+- [Integraciones y MCP](./integrations): configuraciones de clientes listas para copiar.
+- [Documentación de la API](./api-docs) y [API HTTP → Autenticación](../http-api/authentication).
+- [Clientes OAuth](../administration/oauth-clients): inicio de sesión sin claves para clientes MCP compatibles con OAuth.
+- [Mi uso](./my-usage): para qué se han utilizado sus claves.
