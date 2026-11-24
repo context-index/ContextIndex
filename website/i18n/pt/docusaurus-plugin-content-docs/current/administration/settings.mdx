@@ -1,0 +1,420 @@
+---
+title: Definições
+description: As predefinições de toda a instalação para indexação, pesquisa, fragmentação, tipos de ficheiro, grafos, privacidade e retenção. Cada campo com a sua predefinição, intervalo, efeito e mensagem de validação.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+O separador geral reúne as predefinições de indexação, os anexos e as definições dos plugins. Em **Indexação e pesquisa** pode ajustar o desempenho, a ordenação e os limites do grafo. O separador de privacidade controla a recolha de dados. **Extensões de código** inclui tipos de ficheiro, analisadores, linguagens e fornecedores de embeddings.
+
+As **Definições** contêm as predefinições que se aplicam a toda a instalação: como os projetos são indexados quando não têm definições
+próprias, como se comportam a pesquisa e os grafos, que ficheiros são lidos e durante quanto tempo são guardados os dados de utilização, auditoria e diagnóstico.
+
+Aceda na barra lateral a **Administração → Definições** (endereço `/admin/settings`). Só os administradores veem esta página. Os valores são
+guardados na base de dados de gestão (e não em `appsettings.json`), pelo que são os mesmos para todos os processos que utilizam esta base de dados: o
+servidor web, a CLI e o servidor MCP. As chaves de configuração do servidor são uma questão distinta: consulte a
+[Referência de configuração](./configuration-reference).
+
+<Screenshot
+  name="settings/page"
+  alt="A página de definições: os botões, as predefinições de indexação e os separadores"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'indexing'},
+    {n: 3, region: 'tabs'},
+  ]}
+/>
+
+1. Os botões: <span class="ci-ui" data-key="RestoreDefaults">Restaurar predefinições</span>, <span class="ci-ui" data-key="DiscardChanges">Descartar alterações</span> e
+   <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> (consulte [Guardar](#saving)).
+2. <span class="ci-ui" data-key="IndexingDefaults">Predefinições de indexação</span>: [como e quando os projetos são indexados](#indexing-defaults).
+3. Os separadores:
+   - <span class="ci-ui" data-key="General">Geral</span>: esta vista (1 e 2).
+   - <span class="ci-ui" data-key="SettingsTabIndexingSearch">Indexação e pesquisa</span>: <span class="ci-ui" data-key="SearchDefaults">Predefinições de pesquisa</span> com <span class="ci-ui" data-key="Chunking">Fragmentação</span> ([a pesquisa e o tamanho das passagens](#search-defaults)); <span class="ci-ui" data-key="GraphLimits">Limites do grafo</span> ([o tamanho das respostas do grafo](#graph-limits)).
+   - <span class="ci-ui" data-key="PrivacyRetention">Privacidade e retenção</span>: [textos das consultas, retenção e estatísticas de utilização](#privacy-and-retention).
+   - <span class="ci-ui" data-key="SettingsTabCodeExtensions">Extensões de código</span>: <span class="ci-ui" data-key="FileTypes">Tipos de ficheiro</span> ([que ficheiros são lidos e quais são ignorados](#file-types)).
+
+O subtítulo é <span class="ci-ui" data-key="SettingsSubtitle">Predefinições globais do sistema para indexação, pesquisa, grafos e privacidade.</span> Por baixo do formulário, uma nota
+indica <span class="ci-ui" data-key="SettingsApplyHint">As alterações aplicam-se à próxima execução de indexação e a novas pesquisas.</span>
+
+## Guardar {#saving}
+
+| Botão | O que faz |
+|---|---|
+| <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> | Verifica todos os valores e guarda o formulário completo. Em seguida: <span class="ci-ui" data-key="AiSettingsSaved">Definições guardadas.</span> A alteração é registada no registo de auditoria com o seu nome. |
+| <span class="ci-ui" data-key="DiscardChanges">Descartar alterações</span> | Volta a ler os valores guardados; as alterações que não guardou são perdidas. |
+| <span class="ci-ui" data-key="RestoreDefaults">Restaurar predefinições</span> | Pergunta <span class="ci-ui" data-key="RestoreDefaultsConfirm">Carregar os valores predefinidos no formulário? Nada é guardado até clicar em Guardar.</span> e preenche o formulário com as predefinições incorporadas das tabelas abaixo. Clique em <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> para as manter. |
+
+Os valores são verificados ao guardar. Um campo com um problema apresenta a mensagem por baixo, a respetiva secção apresenta o número de problemas no
+título e um resumo no topo da página lista todos os problemas; clicar numa entrada do resumo coloca o foco no campo.
+
+<Screenshot
+  name="settings/validation"
+  alt="Um valor recusado: o título da secção contabiliza o problema e o campo apresenta a mensagem"
+  marks={[
+    {n: 1, region: 'invalid'},
+    {n: 2, region: 'field'},
+  ]}
+/>
+
+1. O título da secção com o número de problemas.
+2. O campo com a mensagem: aqui, um <span class="ci-ui" data-key="DefaultPageSize">Tamanho de página predefinido</span> de 20 superior a um <span class="ci-ui" data-key="MaxPageSize">Tamanho máximo de
+   página</span> de 10.
+
+<Screenshot name="settings/validation-summary" alt="O resumo de todos os problemas no topo da página" />
+
+## Predefinições de indexação {#indexing-defaults}
+
+<Screenshot
+  name="settings/indexing"
+  alt="As predefinições de indexação: modo, intervalo, atraso de monitorização, tentativas de repetição, tamanho do ficheiro, limite de CPU, arranque, indexação automática após transferências e mistura de worktrees"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'interval'},
+    {n: 3, region: 'debounce'},
+    {n: 4, region: 'retries'},
+    {n: 5, region: 'file-size'},
+    {n: 6, region: 'cpu'},
+    {n: 7, region: 'startup'},
+    {n: 8, region: 'after-download'},
+    {n: 9, region: 'worktrees'},
+  ]}
+/>
+
+| # | Definição | Predefinição | Intervalo | Efeito |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="DefaultIndexingMode">Modo de indexação predefinido</span> | <span class="ci-ui" data-key="IndexingModeInterval">Intervalo</span> | <span class="ci-ui" data-key="IndexingModeManual">Manual</span>, <span class="ci-ui" data-key="IndexingModeInterval">Intervalo</span>, <span class="ci-ui" data-key="IndexingModeWatch">Monitorizar</span> | O modo de cada projeto cujo modo próprio é *Herdar*. *Manual*: apenas quando alguém inicia uma execução. *Intervalo*: a cada *Intervalo (minutos)*. *Monitorizar*: pouco depois de os ficheiros serem alterados (consulte *Atraso de monitorização*). |
+| 2 | <span class="ci-ui" data-key="IntervalMinutes">Intervalo (minutos)</span> | 30 | 1–10080 | O intervalo dos projetos em modo de intervalo que não têm um intervalo próprio. |
+| 3 | <span class="ci-ui" data-key="WatchDebounceSeconds">Atraso de monitorização (segundos)</span> | 5 | 1–600 | No modo de monitorização, quanto tempo o ContextIndex espera após a última alteração de ficheiro antes de iniciar uma execução, para que uma série de alterações (um checkout, uma compilação) origine uma única execução. |
+| 4 | <span class="ci-ui" data-key="MaxRetryAttempts">Tentativas de repetição</span> | 3 | 1–10 | Quantas vezes se tenta ler ou processar um ficheiro quando a operação falha com um erro transitório (um ficheiro bloqueado por outro programa, um erro breve de E/S). Os tempos de espera aumentam: 0,2; 0,6; 1,8 segundos, … Um ficheiro que continue a falhar é assinalado no diagnóstico da execução. |
+| 5 | <span class="ci-ui" data-key="MaxFileSizeKb">Tamanho máximo do ficheiro (KB)</span> | 262144 (256 MB) | 1–4194304 (4 GB) | A predefinição do servidor para o maior ficheiro indexado. Um projeto pode definir o seu próprio limite (página do projeto, *Ficheiros grandes*) e uma pasta o seu (definições da pasta; 0 herda); prevalece o mais específico. Os ficheiros maiores são ignorados e listados na página da execução, com um botão que aumenta o limite da pasta, nunca em silêncio. Acima de 50 MB, um aviso explica o custo (tempo de indexação, espaço em disco, embedding). Consulte [Ficheiros grandes](../user-guide/large-files.md). |
+| 6 | <span class="ci-ui" data-key="IndexingMaxCpuPercent">Limite de CPU da indexação</span> | 50 % | 10–100 %, incrementos de 5 | <span class="ci-ui" data-key="IndexingMaxCpuPercentHint">Fração de todos os threads do processador que a indexação pode usar em conjunto (todos os projetos). A pesquisa, o chat e a interface não são limitados. Predefinição: 50 %.</span> O campo acrescenta o que isso significa neste servidor, por exemplo <span class="ci-ui">Neste servidor: 12 de 24 threads do processador.</span> Aplica-se de imediato, também às execuções em curso. |
+| 7 | <span class="ci-ui" data-key="IndexOnStartup">Indexar no arranque</span> | ativado | ativado / desativado | Quando o servidor arranca, cada projeto ativado que não esteja em modo manual recebe uma execução (acionador *Arranque*). As execuções que estavam em fila antes do reinício são executadas em qualquer caso. |
+| 8 | <span class="ci-ui" data-key="AutoIndexAfterModelDownload">Indexar automaticamente após a transferência de um modelo</span> | ativado | ativado / desativado | <span class="ci-ui" data-key="AutoIndexAfterModelDownloadHint">Coloca em fila execuções de indexação para os projetos que utilizam o modelo transferido e que ainda têm fragmentos sem vetores (não para projetos em modo manual).</span> |
+| 9 | <span class="ci-ui" data-key="WorktreeMixingPolicy">Mistura de worktrees/branches de um repositório num projeto</span> | <span class="ci-ui">Automático (atualmente: …)</span> | Automático, <span class="ci-ui" data-key="WorktreeMixingWarn">Permitir e avisar</span>, <span class="ci-ui" data-key="WorktreeMixingBlock">Bloquear</span> | <span class="ci-ui" data-key="WorktreeMixingPolicyHint">Automático avisa no modo Local e bloqueia no modo Central. Bloquear impede guardar esses projetos e ignora a indexação dos existentes.</span> A opção mostra o que *Automático* significa nesta instalação. |
+
+:::info[Como funciona o limite de CPU]
+
+O limite é um número de threads de indexação que podem efetuar cálculos ao mesmo tempo: a fração multiplicada pelo número de processadores lógicos, com um mínimo de um.
+Cada parte da indexação que exige muito da CPU (leitura e análise de ficheiros, cálculo de hashes das árvores de trabalho, tokenização e geração de embeddings de passagens) ocupa uma
+destas vagas enquanto efetua cálculos, para todos os projetos em conjunto, e é executada com prioridade inferior à normal. As pesquisas, o chat e a interface web
+nunca ficam à espera. Para limitar também o processo completo, utilize os orçamentos de recursos da configuração
+(`ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent`, `…:MaxConcurrentIndexingRuns`, consulte a
+[Referência de configuração](./configuration-reference)).
+
+:::
+
+## Desempenho da indexação {#indexing-performance}
+
+A secção <span class="ci-ui" data-key="IndexingPerformance">Desempenho da indexação</span> controla a forma como uma execução utiliza a máquina: processos de análise, o tamanho dos lotes do
+escritor, a frequência com que o progresso é guardado, quando começam os embeddings, os lotes de embeddings, a pré-preparação e os lotes em simultâneo,
+o planeador de embeddings, a criação do índice vetorial do PostgreSQL e o âmbito opcional dos embeddings para repositórios enormes. `0` significa automático; cada
+campo mostra o que o modo automático escolhe neste servidor. Cada definição, o seu intervalo e o seu efeito: [Desempenho da indexação](./indexing-performance).
+
+## Predefinições de pesquisa {#search-defaults}
+
+<Screenshot
+  name="settings/search"
+  alt="As predefinições de pesquisa: modo de pesquisa, tamanho de página predefinido e máximo, tamanho-alvo e máximo dos fragmentos"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'page-size'},
+    {n: 3, region: 'max-page-size'},
+    {n: 4, region: 'chunk-target'},
+    {n: 5, region: 'chunk-max'},
+  ]}
+/>
+
+| # | Definição | Predefinição | Intervalo | Efeito |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="DefaultSearchMode">Modo de pesquisa predefinido</span> | <span class="ci-ui" data-key="ModeHybrid">Híbrida</span> | <span class="ci-ui" data-key="ModeHybrid">Híbrida</span>, <span class="ci-ui" data-key="ModeKeyword">Palavras-chave</span>, <span class="ci-ui" data-key="ModeSemantic">Semântica</span> | O modo inicial da página [Pesquisar](../user-guide/search). |
+| 2 | <span class="ci-ui" data-key="DefaultPageSize">Tamanho de página predefinido</span> | 10 | 1–50, até ao máximo | Resultados por página quando uma pesquisa não especifica um número (página de pesquisa, HTTP API, MCP). |
+| 3 | <span class="ci-ui" data-key="MaxPageSize">Tamanho máximo de página</span> | 50 | 1–50 | O maior número de resultados que uma página pode ter; os pedidos de valores superiores recebem esta quantidade. |
+| – | <span class="ci-ui" data-key="TestFilePenalty">Penalização de ficheiros de teste</span> | 10 % | 0–50 %, 0 desativa-a | <span class="ci-ui" data-key="TestFilePenaltyHint">Quando uma pesquisa refere um símbolo definido num ficheiro de código-fonte, os resultados em ficheiros de teste (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) pontuam esta percentagem a menos, para que a definição apareça primeiro. As pesquisas sobre testes não são afetadas. 0 desativa-a.</span> Definição `SearchTestFilePenaltyPercent` (`searchTestFilePenaltyPercent` em `PUT /api/v1/admin/settings`). Consulte [Definições antes dos respetivos testes](../user-guide/search#definitions-before-tests). |
+| 4 | <span class="ci-ui" data-key="ChunkTargetCharacters">Tamanho-alvo do fragmento (caracteres)</span> | 1200 | 200–8000, incrementos de 100 | O tamanho que os analisadores procuram atingir ao dividir documentos e código em passagens (fragmentos). Cada passagem recebe um vetor. |
+| 5 | <span class="ci-ui" data-key="ChunkMaxCharacters">Tamanho máximo do fragmento (caracteres)</span> | 2400 | pelo menos igual ao alvo, até 16000 | Nenhuma passagem é mais longa. |
+
+<span class="ci-ui" data-key="ChunkingHint">Alterar os tamanhos dos fragmentos volta a fragmentar e a gerar embeddings dos documentos na próxima reconstrução completa.</span> Passagens menores tornam
+os resultados mais precisos e o índice maior; passagens maiores fornecem mais contexto por resultado. Os ficheiros sem alterações mantêm as suas passagens até uma reconstrução
+completa (página do projeto, <span class="ci-ui" data-key="FullRebuild">Reconstrução completa</span>).
+
+## Reordenação da pesquisa {#search-reranking}
+
+A secção <span class="ci-ui" data-key="RerankTitle">Reordenação da pesquisa</span> escolhe um plugin reordenador que reordena os primeiros resultados da pesquisa depois da
+classificação fundida (ponto de extensão `search-reranker`, API de plugins 1.6), por exemplo com um modelo cross-encoder. O ContextIndex não traz
+nenhum reordenador próprio: <span class="ci-ui" data-key="RerankNoPlugins">Nenhum plugin ativo fornece um reordenador. Os resultados da pesquisa mantêm a ordem fundida.</span>
+
+<Screenshot
+  name="settings/search-reranking"
+  alt="A secção de reordenação da pesquisa: o reordenador, os resultados a reordenar, o limite de tempo e a explicação da alternativa"
+  marks={[
+    {n: 1, region: 'no-plugins'},
+    {n: 2, region: 'reranker'},
+    {n: 3, region: 'top-k'},
+    {n: 4, region: 'time-limit'},
+    {n: 5, region: 'explanation'},
+  ]}
+/>
+
+| # | Definição | Predefinição | Intervalo | Efeito |
+|---|---|---|---|---|
+| 1 | – | – | – | Mostrado enquanto nenhum plugin ativo contribuir com um reordenador; a lista de reordenadores fica então desativada. |
+| 2 | <span class="ci-ui" data-key="RerankReranker">Reordenador</span> | <span class="ci-ui" data-key="RerankNone">Nenhum (ordem fundida)</span> | os reordenadores dos plugins ativos | <span class="ci-ui" data-key="RerankRerankerHint">Usado em cada projeto sem escolha própria. A escolha aplica-se de imediato; o top-k e o limite de tempo aplicam-se ao guardar.</span> A alteração é auditada como `extension-point.selection-changed`. |
+| 3 | <span class="ci-ui" data-key="RerankTopK">Resultados a reordenar (top-k)</span> | 50 | 2–200 | <span class="ci-ui" data-key="RerankTopKHint">Os primeiros resultados que o reordenador reordena (2-200); os resultados seguintes mantêm a ordem fundida.</span> Definição `SearchRerankTopK` (`searchRerankTopK` em `PUT /api/v1/admin/settings`). |
+| 4 | <span class="ci-ui" data-key="RerankTimeLimit">Limite de tempo</span> | 1500 ms | 50–30000 ms | <span class="ci-ui" data-key="RerankTimeLimitHint">Se o reordenador demorar mais (50-30000 ms), a pesquisa responde na ordem fundida.</span> Definição `SearchRerankTimeoutMs` (`searchRerankTimeoutMs`). |
+| 5 | – | – | – | <span class="ci-ui" data-key="RerankExplain">Se o reordenador for demasiado lento, falhar ou der uma resposta inválida, a pesquisa mantém em silêncio a ordem fundida e o registo de auditoria regista a alternativa (no máximo uma vez por hora). O reordenador usa os limites de CPU e GPU do embedding e a prioridade em segundo plano (Limites de recursos).</span> |
+
+Enquanto um plugin fornecer um reordenador, <span class="ci-ui" data-key="ObsSet_knowledge_size">Por projeto</span> permite que um projeto use outro: escolha o <span class="ci-ui" data-key="Project">Projeto</span> e o respetivo <span class="ci-ui" data-key="RerankProjectReranker">Reordenador deste projeto</span>, ou <span class="ci-ui" data-quote="partial">Igual a
+todos os projetos</span> para seguir a escolha acima. <span class="ci-ui" data-key="RerankProjectOverrideHint">Um projeto pode usar outro reordenador. Uma pesquisa em vários projetos só é
+reordenada quando todos usam o mesmo reordenador.</span> As mesmas seleções fazem-se em **Administração → Plugins → Pontos de
+extensão**, com `PUT /api/v1/admin/extension-points/{point}/selection` (`point` = `search-reranker`) ou `contextindex extensions select search-reranker <key>
+[--project <id>]`. O aspeto de uma pesquisa reordenada: [Reordenação](../user-guide/search#reranking).
+
+## Tipos de ficheiro {#file-types}
+
+<Screenshot
+  name="settings/file-types"
+  alt="Os tipos de ficheiro: extensões de documentação, extensões de código e padrões de exclusão globais"
+  marks={[
+    {n: 1, region: 'documentation'},
+    {n: 2, region: 'code'},
+    {n: 3, region: 'exclude'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="DocumentationExtensions">Extensões de ficheiros de documentação</span>: lidas nas pastas de documentação. Predefinição:
+   `.md, .markdown, .txt, .html, .htm, .mmd, .mermaid, .svg` (e `.sql`, tratado como definições documentadas de tabelas).
+2. <span class="ci-ui" data-key="CodeExtensions">Extensões de ficheiros de código</span>: lidas nas pastas de código, juntamente com ficheiros README em Markdown e texto. A predefinição
+   abrange todas as linguagens que o ContextIndex analisa (C#, SQL, Dart, TypeScript e JavaScript, Python, Go, Java, Kotlin e as outras
+   linguagens suportadas, ficheiros de configuração e manifestos de compilação como `.csproj`, `.sln` e `.props`). Além destas extensões,
+   as pastas de código sem uma lista de extensões própria leem ficheiros de compilação conhecidos sem extensão (`Dockerfile`, `Makefile`, …) e
+   scripts sem extensão em pastas `scripts/`.
+3. <span class="ci-ui" data-key="GlobalExcludePatterns">Padrões de exclusão globais</span>: ignorados em todas as pastas de todos os projetos. <span class="ci-ui" data-key="ExcludePatternsHint">Um
+   padrão ao estilo gitignore por linha, p. ex. drafts/ ou *.tmp</span>. A predefinição ignora pastas de controlo de versões e do IDE (`.git/`, `.vs/`,
+   `.idea/`, `.vscode/`), resultados de compilação (`bin/`, `obj/`, `build/`, `dist/`, `out/`, `target/`), dependências (`node_modules/`,
+   `vendor/`, `Pods/`, as pastas antigas de pacotes NuGet `**/packages/*.[0-9]*.[0-9]*/`, ambientes virtuais e caches de Python),
+   código gerado (`*.g.cs`, `*.designer.cs`, `*.pb.go`, `*_pb2.py`, …), ficheiros minificados e agrupados, mapas de código-fonte e ficheiros de bloqueio.
+
+As extensões são <span class="ci-ui" data-key="ExtensionsListHint">Separadas por vírgulas, p. ex. .md, .txt</span>. Ao guardar, é acrescentado um ponto quando falta
+e a lista é convertida para minúsculas. Cada pasta de origem pode restringir ainda mais esta seleção com as suas próprias extensões e padrões, e os ficheiros `.gitignore` são respeitados quando
+a pasta assim o define (página do projeto, definições da pasta).
+
+:::note[Predefinições que crescem com as novas versões]
+
+Quando uma nova versão suporta mais linguagens, acrescenta as respetivas extensões e padrões de exclusão às listas guardadas uma única vez (nada do que
+acrescentou é removido). Fora isso, uma lista que tenha alterado de qualquer forma é mantida tal como está.
+
+:::
+
+## Anexos {#attachments}
+
+<span class="ci-ui" data-key="Attachments">Anexos</span>: ficheiros PDF, Word, PowerPoint, Excel e de imagem em pastas de documentação e
+mistas, cada tipo ativado ou desativado com o respetivo tamanho máximo (predefinições 100, 50, 200, 50 e 25 MB; de 1 MB a 4 GB), se as pastas de
+código também os indexam (desativado), o limite de tempo da extração de texto por ficheiro (120 s) e durante quanto tempo as ligações de
+transferência permanecem válidas (10 minutos). Consulte [Anexos](../user-guide/attachments.md#settings).
+
+## Limites do grafo {#graph-limits}
+
+<Screenshot
+  name="settings/graph"
+  alt="Os limites do grafo: profundidade predefinida e máxima, limite de nós predefinido e máximo"
+  marks={[
+    {n: 1, region: 'depth'},
+    {n: 2, region: 'max-depth'},
+    {n: 3, region: 'nodes'},
+    {n: 4, region: 'max-nodes'},
+  ]}
+/>
+
+| # | Definição | Predefinição | Intervalo | Efeito |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="GraphDefaultDepth">Profundidade predefinida</span> | 3 | 1 até à profundidade máxima | Quantos passos de relações uma resposta do grafo percorre a partir do seu ponto inicial quando o pedido não especifica uma profundidade (API do grafo, ferramentas de grafo do MCP). O [Explorador de arquitetura e grafos](../user-guide/graph-explorer) começa com, no máximo, 2 passos na vista de conhecimento e 1 nas restantes. |
+| 2 | <span class="ci-ui" data-key="GraphMaxDepth">Profundidade máxima</span> | 8 | 1–20 | As profundidades superiores pedidas são reduzidas a este valor. |
+| 3 | <span class="ci-ui" data-key="GraphDefaultNodeLimit">Limite de nós predefinido</span> | 100 | 1 até ao limite máximo de nós | Nós numa resposta do grafo quando o pedido não especifica um limite. |
+| 4 | <span class="ci-ui" data-key="GraphMaxNodeLimit">Limite máximo de nós</span> | 1000 | 1–5000 | O maior número de nós que uma resposta pode ter (e quatro vezes esse número de arestas no Explorador de arquitetura e grafos). |
+
+Limites mais elevados produzem grafos mais completos e respostas mais lentas e pesadas; os clientes de IA que utilizam MCP funcionam geralmente melhor com grafos menores.
+
+## Privacidade e retenção {#privacy-and-retention}
+
+Uma nota no topo desta secção diz por palavras claras do que se trata, porque alguns administradores a confundiam com as estatísticas de
+utilização partilhadas com o programador. As duas coisas não são o mesmo.
+
+<Screenshot
+  name="settings/privacy-scope"
+  pending
+  alt="A nota no topo de Privacidade e retenção: o que este servidor guarda localmente, quem o vê e as estatísticas de utilização à parte"
+  marks={[
+    {n: 1, region: 'local'},
+    {n: 2, region: 'who'},
+    {n: 3, region: 'shared'},
+    {n: 4, region: 'usage-statistics'},
+  ]}
+/>
+
+- **<span class="ci-ui" data-key="PrivacyScopeTitle">Registos guardados neste servidor</span>.** <span class="ci-ui" data-key="PrivacyScopeLocal">Esta secção define durante quanto tempo este servidor guarda os seus próprios registos: eventos de utilização, análise de tokens, diagnósticos de indexação e o registo de auditoria. O histórico de chat e os ficheiros de registo têm a sua própria retenção (ver abaixo). Tudo fica na base de dados e na pasta de registos desta instalação.</span> Nada disto é enviado para lado nenhum.
+- **Quem os vê.** <span class="ci-ui" data-key="PrivacyScopeWho">Quem os vê: os administradores veem o registo de auditoria, os registos, os diagnósticos e a utilização de todos; cada utilizador vê os seus próprios chats e a sua própria utilização em A minha utilização.</span>
+- **O que sai do servidor.** <span class="ci-ui" data-key="PrivacyScopeShared">O que é partilhado de forma anónima com o programador, se o permitir, é uma definição à parte: Estatísticas de utilização.</span> A nota liga diretamente a elas, à [retenção do chat](../user-guide/ai-chat) e à [retenção de
+  registos](./observability#local-log-store), pelo que a página certa está a um clique.
+
+Além disso, cada campo de retenção abaixo tem uma ajuda de uma linha que diz exatamente o que é eliminado e quando.
+
+<Screenshot
+  name="settings/privacy"
+  alt="Privacidade e retenção: registar o texto das consultas de pesquisa, os três períodos de retenção e a ligação para as estatísticas de utilização"
+  marks={[
+    {n: 1, region: 'query-text'},
+    {n: 2, region: 'usage'},
+    {n: 3, region: 'audit'},
+    {n: 4, region: 'diagnostics'},
+    {n: 5, region: 'statistics'},
+  ]}
+/>
+
+| # | Definição | Predefinição | Intervalo | Efeito |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="RecordQueryText">Registar o texto das consultas de pesquisa</span> | desativado | ativado / desativado | <span class="ci-ui" data-key="RecordQueryTextHint">Desativado por predefinição: apenas são guardadas contagens e tempos.</span> Ativado: o texto de cada pesquisa é guardado com o respetivo registo de utilização, para que a [Qualidade da pesquisa](../user-guide/search-quality) possa listar as consultas mais frequentes sem resultados. |
+| 2 | <span class="ci-ui" data-key="UsageRetentionDays">Retenção dos dados de utilização (dias)</span> | 90 | 1–3650 | Os registos de utilização de pesquisas e pedidos, bem como os dados de análise do chat, mais antigos do que este período são eliminados. |
+| 3 | <span class="ci-ui" data-key="AuditRetentionDays">Eliminar entradas de auditoria após (dias)</span> | 0 | 0, ou 30–3650 | <span class="ci-ui" data-key="AuditRetentionHint">As entradas de auditoria mais antigas do que isto são eliminadas definitivamente todos os dias. 0 mantém-nas para sempre (predefinição); ativar a eliminação requer uma segunda confirmação.</span> Aplica-se às entradas do [registo de auditoria](./security-and-audit#how-long-entries-are-kept). Ativar a eliminação ou encurtar o período pede a confirmação <span class="ci-ui" data-key="AuditCleanupConfirmTitle">Eliminar automaticamente as entradas de auditoria</span> antes de guardar; a alteração e cada limpeza são registadas na auditoria. |
+| 4 | <span class="ci-ui" data-key="DiagnosticsRetentionDays">Retenção do diagnóstico (dias)</span> | 30 | 1–3650 | Os dados de diagnóstico das execuções de indexação (ficheiros ignorados e com falhas, avisos) mais antigos do que este período são eliminados. |
+| 5 | <span class="ci-ui" data-key="UsageStatsTitle">Estatísticas de utilização anónimas</span> | | | <span class="ci-ui" data-key="UsageStatsSettingsHint">Contagens anónimas que ajudam a melhorar o ContextIndex: veja exatamente o que é enviado, envie agora ou desative.</span> O botão <span class="ci-ui" data-key="NavUsageStatistics">Estatísticas de utilização</span> abre [a sua própria página](./usage-statistics). |
+
+As eliminações são executadas numa tarefa de manutenção cinco minutos após o arranque do servidor e, depois, uma vez por dia. A mesma tarefa remove vetores de
+modelos de embedding que já não são utilizados por nenhum projeto. A retenção do histórico de recursos e pedidos, das notificações e das execuções de indexação
+é definida em [Definições de monitorização](./monitoring); a retenção das conversas, nas definições do Chat de IA.
+
+### Análise de tokens {#token-analytics}
+
+<Screenshot
+  name="settings/token-analytics"
+  pending
+  alt="A análise de tokens nas definições: o interruptor, a retenção dos registos em bruto e o botão que abre a página"
+  marks={[
+    {n: 1, region: 'switch'},
+    {n: 2, region: 'retention'},
+    {n: 3, region: 'open'},
+  ]}
+/>
+
+| # | Definição | Predefinição | Intervalo | Efeito |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="TokenAnalyticsEnabled">Recolher a análise de tokens</span> | ativado | ativado / desativado | Regista as contagens de cada pesquisa, chamada de ferramenta MCP, resposta do chat e leitura da API que devolve contexto: tokens devolvidos, a estimativa sem o índice, resultados, duração, projeto, utilizador e cliente; nunca uma consulta, passagem ou nome de ficheiro ([o que é guardado](../user-guide/token-analytics#what-is-stored)). Desativado para os registos novos de imediato; os dados recolhidos antes ficam guardados até os eliminar. |
+| 2 | <span class="ci-ui" data-key="TokenAnalyticsRawRetentionDays">Registos em bruto da análise de tokens (dias)</span> | 90 | 7–3650 | Os registos em bruto da análise de tokens mais antigos do que este período são eliminados; os respetivos totais diários ficam guardados até um administrador os eliminar. |
+
+<span class="ci-ui" data-key="TokenAnalyticsOpen">Abrir a análise de tokens</span> (3) abre a [Análise de tokens](../user-guide/token-analytics). Ambas as alterações
+são registadas na auditoria (`settings.updated`).
+
+## Mensagens {#messages}
+
+| Mensagem | Campo | Solução |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_SettingsIntervalRange">O intervalo predefinido tem de estar entre 1 e 10080 minutos.</span> | *Intervalo (minutos)* | Introduza 1 a 10080 (uma semana). |
+| <span class="ci-msg" data-key="Svc_SettingsDebounceRange">O atraso de monitorização tem de estar entre 1 e 600 segundos.</span> | *Atraso de monitorização* | Introduza 1 a 600. |
+| <span class="ci-msg" data-key="Svc_SettingsRetryRange">As tentativas de repetição têm de estar entre 1 e 10.</span> | *Tentativas de repetição* | Introduza 1 a 10. |
+| <span class="ci-msg" data-key="Svc_MaxFileSizeRange">O tamanho máximo do ficheiro tem de estar entre 1 KB e 4 GB.</span> | *Tamanho máximo do ficheiro* | Introduza 1 a 4194304. |
+| <span class="ci-msg" data-key="EmbeddingMaxChunksPerFile">Limite de embedding por ficheiro (fragmentos)</span> fora de 0 a 10 000 000 | *Limite de embedding por ficheiro* | Introduza 0 (sem limite) a 10000000. |
+| <span class="ci-msg" data-key="Svc_SettingsChunkTargetRange">O tamanho-alvo do fragmento tem de estar entre 200 e 8000 caracteres.</span> | *Tamanho-alvo do fragmento* | Introduza 200 a 8000. |
+| <span class="ci-msg" data-key="Svc_SettingsChunkMaxRange">O tamanho máximo do fragmento tem de ser, pelo menos, igual ao alvo e, no máximo, 16000.</span> | *Tamanho máximo do fragmento* | Aumente-o até ao valor-alvo ou mais, até 16000. |
+| <span class="ci-msg" data-key="Svc_SettingsPageSizeRange">Os tamanhos de página de pesquisa têm de estar entre 1 e 50 (predefinição ≤ máximo).</span> | *Tamanho de página predefinido* ou *Tamanho máximo de página* | Mantenha ambos entre 1–50 e a predefinição igual ou inferior ao máximo. |
+| <span class="ci-msg" data-key="Svc_SettingsSearchModeInvalid">O modo de pesquisa predefinido tem de ser hybrid, keyword ou semantic.</span> | *Modo de pesquisa predefinido* | Apenas através da HTTP API: escolha um dos três. |
+| <span class="ci-msg" data-key="Svc_SettingsGraphDepthInvalid">Os limites de profundidade do grafo são inválidos.</span> | *Profundidade predefinida* ou *Profundidade máxima* | Máximo 1–20; predefinição de 1 até ao máximo. |
+| <span class="ci-msg" data-key="Svc_SettingsGraphNodesInvalid">Os limites de nós do grafo são inválidos.</span> | *Limite de nós predefinido* ou *Limite máximo de nós* | Máximo 1–5000; predefinição de 1 até ao máximo. |
+| <span class="ci-msg" data-key="Svc_SettingsRetentionRange">Os períodos de retenção estão fora do intervalo permitido.</span> | Um campo de retenção | Utilização e diagnóstico 1–3650 dias, auditoria 0 (para sempre) ou 30–3650 dias. |
+| <span class="ci-msg">«…» não é uma extensão válida.</span> | Uma lista de extensões | Uma extensão é um ponto seguido de até 15 letras ou algarismos, por exemplo `.md`. |
+| <span class="ci-msg" data-key="Svc_SettingsTooManyExcludes">Demasiados padrões de exclusão.</span> | *Padrões de exclusão globais* | No máximo, 500 padrões. |
+
+O *Limite de CPU da indexação* não é recusado: um valor fora de 10–100 % é ajustado ao limite mais próximo.
+
+## Casos de utilização {#use-cases}
+
+- **Um portátil que deve manter-se silencioso.** Reduza o *Limite de CPU da indexação* para 25 % e escolha *Intervalo* com 60 minutos: a indexação é executada em
+  segundo plano sem pôr as ventoinhas a rodar; a pesquisa mantém-se rápida.
+- **Um servidor de equipa que acompanha de perto o repositório.** Escolha *Monitorizar*: as alterações são indexadas segundos após um pull. Um *Atraso de
+  monitorização* maior (30 segundos) evita várias execuções durante um checkout demorado.
+- **Descobrir o que as pessoas não encontram.** Ative *Registar o texto das consultas de pesquisa* durante algumas semanas e consulte as consultas sem resultados em
+  [Qualidade da pesquisa](../user-guide/search-quality); volte a desativar depois se os textos forem sensíveis.
+- **Manter o registo de auditoria para uma auditoria.** Mantenha *Eliminar entradas de auditoria após (dias)* em `0` (para sempre, a predefinição); consulte a estimativa de armazenamento
+  em [Definições de monitorização](./monitoring).
+- **Ignorar código gerado ou de terceiros.** Acrescente uma linha como `third_party/` ou `*.generated.ts` a *Padrões de exclusão globais* e execute uma
+  reconstrução completa dos projetos afetados.
+
+## Páginas relacionadas {#related-pages}
+
+- [Referência de configuração](./configuration-reference): a configuração do servidor (`appsettings.json`, variáveis de ambiente).
+- [Tarefas de indexação](../user-guide/indexing-jobs): as execuções iniciadas por estas predefinições.
+- [Estatísticas de utilização anónimas](./usage-statistics).
+- [Definições de monitorização](./monitoring): retenção dos dados de monitorização e orçamentos de recursos.
+
+## Registo de analisadores {#analyzer-registry}
+
+<Screenshot
+  name="plugins/analyzers"
+  alt="O registo de analisadores: cada analisador com tipo, versão, origem e estado"
+/>
+
+Todos os analisadores que o ContextIndex utiliza, integrados ou provenientes de um plugin: <span class="ci-ui" data-key="Analyzer">Analisador</span> (nome e id),
+<span class="ci-ui" data-key="Type">Tipo</span>, <span class="ci-ui" data-key="DiagRptVersion">Versão</span>, <span class="ci-ui" data-key="Origin">Origem</span> e <span class="ci-ui" data-key="AiStatus">Estado</span>:
+<span class="ci-ui" data-key="Active">Ativo</span> ou <span class="ci-ui" data-key="CircuitOpen">Em pausa (falhas repetidas)</span>.
+
+<span class="ci-ui" data-key="DiagRptEmbeddingProviders">Fornecedores de embeddings</span>, no final da página, lista os fornecedores que podem calcular embeddings (nome e
+id do fornecedor).
+
+## Linguagens suportadas {#supported-languages}
+
+<span class="ci-ui" data-key="SupportedLanguages">Linguagens suportadas</span> (com o número de linguagens) mostra <span class="ci-ui" data-key="SupportedLanguagesHint">Todas as linguagens que o ContextIndex
+reconhece e a profundidade da análise. Os tipos de ficheiro indexados definem-se nas definições:</span> A ligação
+<span class="ci-ui" data-key="SupportedLanguagesSettingsLink">Tipos de ficheiro nas definições</span> abre as extensões de código nas [Definições](#file-types). A tabela mostra
+a análise integrada **tal como se aplica neste computador**; os plugins podem analisar outras linguagens.
+
+<Screenshot
+  name="plugins/languages"
+  alt="Linguagens suportadas: o estado do Tree-sitter e a tabela com a linguagem, o nível de análise, o analisador, os factos extraídos e as extensões"
+  marks={[
+    {n: 1, region: 'tree-sitter-status'},
+    {n: 2, region: 'level'},
+    {n: 3, region: 'analyzer'},
+    {n: 4, region: 'features'},
+    {n: 5, region: 'extensions'},
+  ]}
+/>
+
+1. O **estado do Tree-sitter** neste computador:
+
+   | Estado | Texto | Significado |
+   |---|---|---|
+   | <span class="ci-ui" data-key="TreeSitterActive">Tree-sitter ativo</span> | <span class="ci-ui">A biblioteca nativa e as suas … gramáticas foram carregadas neste computador: as linguagens do nível sintático são analisadas com árvores sintáticas.</span> | Situação normal. |
+   | <span class="ci-ui" data-key="TreeSitterUnavailable">Tree-sitter parcialmente indisponível</span> | <span class="ci-ui">Foram carregadas … de … gramáticas neste computador; as linguagens cuja gramática não foi carregada são analisadas de forma estrutural (o motivo aparece na respetiva linha).</span> | O runtime nativo ou uma gramática não foi carregado nesta plataforma. |
+   | <span class="ci-ui" data-key="TreeSitterOff">Tree-sitter desativado</span> | <span class="ci-ui">CONTEXTINDEX_TREE_SITTER=0 está definido: as linguagens suportadas pelo Tree-sitter são analisadas de forma estrutural.</span> | A opção abaixo está definida. |
+
+2. <span class="ci-ui" data-key="AnalysisDepth">Análise</span>: o nível da linguagem (permite ordenar; a descrição explica-o):
+
+   | Nível | Significado | Linguagens |
+   |---|---|---|
+   | <span class="ci-ui" data-key="CodeLevel_Compiler">Compilador (Roslyn/ScriptDom)</span> | <span class="ci-ui" data-key="CodeLevelHint_Compiler">Front-end de compilador (Roslyn para C#, ScriptDom para T-SQL): tipos, membros, referências e chamadas.</span> | C#, SQL |
+   | <span class="ci-ui" data-key="CodeLevel_Parser">Analisador da linguagem</span> | <span class="ci-ui" data-key="CodeLevelHint_Parser">Analisadores léxico e sintático próprios da linguagem: tipos, membros, importações e herança.</span> | Dart / Flutter |
+   | <span class="ci-ui" data-key="CodeLevel_Syntax">Sintática (Tree-sitter)</span> | <span class="ci-ui" data-key="CodeLevelHint_Syntax">Árvores sintáticas: declarações com os seus intervalos exatos, importações e chamadas dentro dos ficheiros e entre eles.</span> | TypeScript, JavaScript, Vue, Svelte (os seus blocos `<script>`), Python, Java, Scala, Go, Rust, PHP, Ruby, C, C++, Shell (sh, Bash, Zsh), Haskell, Julia |
+   | <span class="ci-ui" data-key="CodeLevel_Structural">Estrutural</span> | <span class="ci-ui" data-key="CodeLevelHint_Structural">Declarações com as linhas exatas, importações e herança; fragmentos alinhados com as declarações.</span> | Kotlin, Groovy / Gradle, Swift, C# script, PowerShell, Lua, Perl, GraphQL, Terraform / HCL, Dockerfile, Makefile, CMake; e todas as linguagens do nível sintático para as quais o Tree-sitter está desativado ou não foi carregado |
+   | <span class="ci-ui" data-key="CodeLevel_Configuration">Configuração</span> | <span class="ci-ui" data-key="CodeLevelHint_Configuration">Fragmentos segundo os caminhos das chaves (p. ex. services > web).</span> | YAML, JSON, TOML, INI / properties, modelos .env, projetos MSBuild, soluções Visual Studio, módulos Go, Maven POM |
+   | <span class="ci-ui" data-key="CodeLevel_Text">Texto</span> | <span class="ci-ui" data-key="CodeLevelHint_Text">Fragmentos por parágrafos e títulos.</span> | Batch do Windows |
+
+   Quando uma linguagem do nível sintático recorre ao analisador estrutural, a respetiva linha indica o motivo: <span class="ci-ui" data-key="TreeSitterFallbackOff">O Tree-sitter está desativado</span>
+   (com `CONTEXTINDEX_TREE_SITTER=0`) ou <span class="ci-ui" data-key="TreeSitterFallbackUnavailable">O Tree-sitter não foi carregado</span> (com a gramática e o respetivo erro, por
+   exemplo `tree-sitter-rust: …`).
+3. <span class="ci-ui" data-key="Analyzer">Analisador</span>: os ids dos analisadores integrados que leem os ficheiros (por exemplo `tree-sitter, tree-sitter-calls`
+   ou `code`) e, enquanto o Tree-sitter estiver ativo, as gramáticas (`tree-sitter-typescript`, `tree-sitter-tsx`, …). Uma linguagem precisa de todas as suas
+   gramáticas: Vue e Svelte precisam das gramáticas TypeScript, TSX e JavaScript, C das gramáticas C e C++ (um ficheiro `.h` com código C++ é analisado como C++).
+4. <span class="ci-ui" data-key="LanguageFeatures">Extraído</span>: <span class="ci-ui" data-key="LanguageFeatureDeclarations">Declarações</span>, <span class="ci-ui" data-key="LanguageFeatureImports">Importações</span>,
+   <span class="ci-ui" data-key="LanguageFeatureCalls">Chamadas</span> e <span class="ci-ui" data-key="LanguageFeatureCrossFileCalls">Chamadas entre ficheiros</span>, ou <span class="ci-ui" data-key="LanguageFeatureChunksOnly">Apenas fragmentos</span>.
+5. <span class="ci-ui" data-key="FileExtensionsAndNames">Extensões e nomes de ficheiro</span> que selecionam a linguagem (por exemplo `.ts`, `.tsx`, `Dockerfile`, `go.mod`).
+   Os formatos de documentação (Markdown, texto, HTML/SVG, Mermaid) não constam desta tabela; consulte [Analisadores e linguagens](../developer-guide/analyzers).
+
+**Desativar o Tree-sitter.** Defina a variável de ambiente `CONTEXTINDEX_TREE_SITTER=0` (também `false`, `off`, `no`) para o anfitrião web e
+a CLI e reinicie: as linguagens do nível sintático passam a ser analisadas de forma estrutural, sem relações de chamadas, e a próxima execução de indexação analisa os seus
+ficheiros novamente. Remova-a para repor o comportamento anterior. Utilize-a apenas para comparar resultados ou quando a biblioteca nativa causar problemas numa plataforma.
+
+A profundidade de análise de cada linguagem, o que o Tree-sitter altera em relação à análise estrutural, as medições e as linguagens que continuam a ter
+análise estrutural (e porquê) encontram-se em [Analisadores e linguagens: Tree-sitter](../developer-guide/analyzers#tree-sitter).

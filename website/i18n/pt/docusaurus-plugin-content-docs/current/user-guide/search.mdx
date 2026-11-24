@@ -1,0 +1,275 @@
+---
+title: Pesquisar
+description: A página de pesquisa. Os três modos, onde pesquisar, todos os filtros, os tipos de resultado, como ler um resultado e a respetiva citação, as entidades relacionadas, a vista de documento, o teclado e as mensagens.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Pesquisar** encontra passagens de código e documentação em todos os projetos que pode ler, em qualquer idioma, e associa cada uma ao respetivo ficheiro
+e linhas através de uma citação. Abra <span class="ci-ui">Pesquisar</span> na barra lateral (endereço `/search`), utilize o painel de pesquisa da
+[Vista geral](./overview#the-search-panel) ou escolha <span class="ci-ui">Ver todos os resultados de "…"</span> na [pesquisa
+global](./interface#the-global-search).
+
+<Screenshot
+  name="search/page"
+  alt="A página de pesquisa com uma pergunta sobre Gin: consulta, modo, âmbito, filtros, tipos de resultado, o primeiro resultado, entidades relacionadas e a legenda"
+  marks={[
+    {n: 1, region: 'query'},
+    {n: 2, region: 'mode'},
+    {n: 3, region: 'scope'},
+    {n: 4, region: 'filters'},
+    {n: 5, region: 'tabs'},
+    {n: 6, region: 'result'},
+    {n: 7, region: 'related'},
+    {n: 8, region: 'legend'},
+  ]}
+/>
+
+1. **Consulta** (<span class="ci-ui">p. ex. como é cancelada uma encomenda?</span>, até 1000 caracteres) e <span class="ci-ui">Pesquisar</span>. Faça
+   uma pergunta por palavras, cole um identificador ou combine ambos.
+2. **Modo**: [Híbrida, Palavras-chave ou Semântica](#search-modes), com uma explicação do modo escolhido numa linha.
+3. <span class="ci-ui">Pesquisar em</span>: [onde pesquisar](#where-to-search).
+4. Os [filtros](#filters) ativos sob a forma de etiquetas e <span class="ci-ui">Filtros</span> para os abrir todos.
+5. **Tipos de resultado** (<span class="ci-ui">Todos</span>, <span class="ci-ui">Documentação</span>, <span class="ci-ui">Código</span>, <span
+   class="ci-ui">Esquema</span>) com o tempo (<span class="ci-ui">… ms</span>) e <span class="ci-ui">… projetos pesquisados</span>. Abaixo:
+   <span class="ci-ui">… resultados para "…"</span> e o modo utilizado.
+6. Um [resultado](#reading-a-result).
+7. <span class="ci-ui">Entidades relacionadas</span>: <span class="ci-ui">Entidades definidas ou referenciadas nos resultados.</span>
+8. <span class="ci-ui">Como ler os resultados</span>: a legenda dos distintivos.
+
+Cada pesquisa é uma ligação: o endereço contém a consulta e todas as opções (`/search?q=…&mode=keyword&project=gin`). Guarde-a nos favoritos, partilhe-a
+ou utilize o botão de retroceder do navegador para voltar a resultados anteriores. Os valores iguais às predefinições são omitidos do endereço.
+
+## Modos de pesquisa {#search-modes}
+
+| Modo | Encontra | Utilize para |
+|---|---|---|
+| <span class="ci-ui">Híbrida</span> (predefinição) | <span class="ci-ui">Identificadores exatos + significado + relações. Recomendado.</span> Os resultados por palavras-chave e semânticos são combinados, e são acrescentadas passagens sobre entidades mencionadas na consulta. | Quase tudo |
+| <span class="ci-ui">Palavras-chave</span> | <span class="ci-ui">Apenas palavras exatas, identificadores e símbolos.</span> | Nomes de classes, códigos de erro, chaves de configuração |
+| <span class="ci-ui">Semântica</span> | <span class="ci-ui">Apenas significado, entre idiomas; requer um modelo de embedding.</span> | Perguntas num idioma diferente do das fontes, paráfrases |
+
+O modo predefinido e o número de resultados por página são definidos por um administrador em [Definições](../administration/settings) (predefinições
+de pesquisa).
+
+### Como são ordenados os resultados {#ranking}
+
+Todos os modos ordenam **passagens** (fragmentos), em vez de ficheiros inteiros, seguindo os mesmos passos na página de pesquisa, na pesquisa global, na HTTP API, no MCP e
+nas evidências do Chat de IA:
+
+1. A **recuperação por palavras-chave** encontra as passagens que contêm palavras da consulta, ordenadas por BM25: as palavras raras têm mais peso do que as comuns,
+   as palavras repetidas mais do que uma única menção, e as passagens longas não são favorecidas pelo seu comprimento. O SQLite utiliza o seu índice de texto integral (FTS5),
+   o PostgreSQL a sua pesquisa de texto integral com o mesmo tipo de ponderação. Os identificadores também são divididos nas suas partes, pelo que uma consulta por
+   `CustomerId` também encontra passagens sobre o identificador do cliente.
+2. A **recuperação semântica** (Híbrida e Semântica) gera um embedding da consulta com o modelo de embedding dos projetos e encontra as passagens cujo
+   significado é mais próximo (similaridade de cosseno dos vetores), em qualquer idioma que o modelo conheça. Os projetos com modelos de embedding diferentes são
+   pesquisados por modelo.
+3. **Fusão.** A pesquisa híbrida combina as listas pela **posição**, em vez das pontuações brutas (fusão por posição recíproca: cada lista acrescenta 1 ÷ (60 +
+   posição) a uma passagem). Assim, uma passagem encontrada tanto pelas suas palavras como pelo seu significado fica acima de uma encontrada apenas por um dos critérios, e um
+   valor BM25 nunca é comparado com uma similaridade. Os resultados de bases de dados diferentes (projetos SQLite e PostgreSQL, modelos de embedding
+   diferentes) são combinados da mesma forma.
+4. **Entidades.** Quando a consulta menciona uma entidade indexada (uma classe, função, tabela … com exatamente esse nome), as passagens dos ficheiros que
+   a definem recebem um pequeno peso adicional, e a entidade aparece entre as entidades relacionadas.
+5. Os **ficheiros de teste** perdem uma parte da sua pontuação quando a consulta menciona um símbolo definido por um ficheiro de código-fonte ([abaixo](#definitions-before-tests)).
+6. **Um resultado por ficheiro**: a melhor passagem de um ficheiro representa-o (<span class="ci-ui">+… correspondências adicionais neste documento</span>), e
+   as passagens idênticas em vários projetos tornam-se um único resultado quando *Combinar passagens idênticas* está ativado.
+
+A **pontuação** apresentada num resultado é relativa: o melhor resultado da pesquisa tem `1.000`, e os restantes a respetiva proporção desse valor. Ordena os resultados
+de uma pesquisa e não pode ser comparada entre pesquisas. O distintivo de modo de um resultado indica como foi encontrado: <span class="ci-ui">Palavras-chave</span>,
+<span class="ci-ui">Semântica</span> ou <span class="ci-ui">Híbrida</span> (por ambos). Quando o melhor resultado de uma pesquisa híbrida foi encontrado apenas
+por um dos critérios, a pesquisa conta como sendo de **baixa confiança** em [Qualidade da pesquisa](./search-quality).
+
+### Definições antes dos respetivos testes {#definitions-before-tests}
+
+Uma pesquisa por um símbolo encontra frequentemente correspondências tão fortes nos seus ficheiros de teste como no ficheiro que o define: `OrderServiceTests.cs` menciona
+`OrderService` com a mesma frequência que `OrderService.cs`. Para que a definição apareça primeiro, todas as pesquisas (a página de pesquisa, a pesquisa
+global, a HTTP API, o MCP e as evidências do Chat de IA) aplicam uma ligeira **penalização prévia dos ficheiros de teste**:
+
+- Aplica-se quando a consulta menciona um símbolo (um termo com forma de identificador, como `OrderService` ou `order_service`) e um ficheiro de código-fonte entre
+  os primeiros resultados o define: o nome do ficheiro corresponde (`OrderService.cs`, `order_service.go`), ou contém uma entidade indexada com
+  esse nome.
+- Nesse caso, os resultados em ficheiros de teste perdem uma parte da sua pontuação: por predefinição, 10 %. Os administradores definem-na em <span class="ci-ui">Penalização de ficheiros de
+  teste</span>, em [Definições → Predefinições de pesquisa](../administration/settings#search-defaults) (0–50 %, 0 desativa-a).
+- As consultas sobre testes não são afetadas: uma consulta com uma palavra como `test`, `tests`, `spec`, `mock`, `fixture` ou o nome de um framework de testes
+  (`xunit`, `pytest`, `jest`, …), "OrderService tests", "OrderServiceTests" ou "test_cart" mantém a ordenação anterior.
+- Os ficheiros de teste nunca são removidos dos resultados; apenas descem um pouco na ordenação.
+
+Os ficheiros de teste são reconhecidos pelo seu caminho, segundo as convenções das linguagens e dos frameworks de testes mais comuns:
+
+| Tipo | Exemplos |
+|---|---|
+| Pastas de teste | `test/`, `tests/`, `__tests__/`, `spec/`, `specs/`, `testing/`, `testdata/`, `test-data/`, `e2e/`, `unittests/` |
+| Projetos de teste .NET | `Shop.Tests/`, `Shop.UnitTests/`, `Shop.IntegrationTests/`, `Shop_Tests/`, `ShopTests/` |
+| Conjuntos de código-fonte Gradle e Kotlin | `src/test/`, `androidTest/`, `jvmTest/`, `commonTest/` |
+| Nomes de ficheiros | `OrderServiceTests.cs`, `OrderServiceTest.java`, `OrderServiceIT.java`, `OrderServiceSpec.scala`, `order_service_test.go`, `test_order_service.py`, `order_service_test.py`, `conftest.py`, `order-service.spec.ts`, `order.test.js`, `orders.e2e-spec.ts`, `order.cy.ts`, `order_spec.rb`, `order_test.dart`, `order_unittest.cc` |
+
+Nomes como `Latest.cs`, `Contest.java` ou `AUDIT.md` não são ficheiros de teste: `Test`, `Spec` e `IT` só contam como uma palavra autónoma
+no final de um nome.
+
+:::warning[Resultados apenas por palavras-chave]
+
+Quando a pesquisa semântica não está disponível (não existe um modelo de embedding ou o modelo ainda está a ser instalado), o ContextIndex não falha:
+pesquisa por palavras-chave e indica-o: <span class="ci-ui">Resultados apenas por palavras-chave</span> — <span class="ci-ui">A pesquisa semântica não está disponível, pelo que os
+resultados provêm apenas da correspondência por palavras-chave. Os identificadores exatos continuam a corresponder; paráfrases e outros idiomas podem não corresponder.</span>, juntamente com
+<span class="ci-ui">A pesquisa no modo … não estava disponível; foi utilizado o modo ….</span> Os administradores dispõem de <span class="ci-ui">Abrir modelos e
+embeddings</span>. Consulte [Modelos e embeddings](./models-and-embeddings).
+
+:::
+
+## Onde pesquisar {#where-to-search}
+
+| Opção | Pesquisa |
+|---|---|
+| <span class="ci-ui">Projeto atual (…)</span> | O último projeto aberto (consulte [o seletor de projetos](./interface#the-project-switcher)); desativado enquanto não existir nenhum |
+| <span class="ci-ui">Projetos selecionados</span> | Os projetos assinalados nos filtros (abre os filtros) |
+| <span class="ci-ui">Todos os meus projetos</span> | Todos os projetos que pode ler |
+
+O botão <span class="ci-ui">Projetos: …</span> apresenta a opção (<span class="ci-ui">Todos os projetos</span> ou os nomes), com <span
+class="ci-ui">+ ligados</span> quando são incluídos projetos ligados.
+
+## Filtros {#filters}
+
+<Screenshot
+  name="search/filters"
+  alt="Os filtros abertos: projetos, tipos de documento, branch, prefixo do caminho, resultados por página, os interruptores e os botões"
+  marks={[
+    {n: 1, region: 'projects'},
+    {n: 2, region: 'kinds'},
+    {n: 3, region: 'fields'},
+    {n: 4, region: 'switches'},
+    {n: 5, region: 'actions'},
+  ]}
+/>
+
+1. <span class="ci-ui">Projetos</span> (<span class="ci-ui">Vazio = todos os projetos que pode ler</span>), cada um com a sua base de dados, e <span
+   class="ci-ui">Incluir projetos ligados</span>: também os projetos [ligados](./projects#linked-projects) aos selecionados.
+2. <span class="ci-ui">Tipos de documento</span> (<span class="ci-ui">Vazio = todos os tipos</span>): `markdown`, `text`, `html`, `svg`, `mermaid` e
+   todas as linguagens suportadas (`csharp`, `sql`, `go`, `python`, `java`, `typescript`, …).
+3. <span class="ci-ui">Branch</span> (por exemplo, `main`): apenas passagens indexadas a partir dessa branch. <span class="ci-ui">Prefixo do caminho</span> (por
+   exemplo, `docs/orders`): apenas ficheiros sob esse caminho na respetiva pasta de origem. <span class="ci-ui">Por página</span>: 10, 20, 30 ou 50 (e a
+   predefinição do administrador).
+4. <span class="ci-ui">Apenas conhecimento aprovado</span>: apenas pastas com o âmbito *aprovado*. <span class="ci-ui">Excluir alterações sem
+   commit</span>: sem passagens de ficheiros sem commit de uma árvore de trabalho. <span class="ci-ui">Combinar passagens idênticas</span>: <span
+   class="ci-ui">As passagens que ocorrem de forma idêntica em vários projetos são mostradas uma vez, com as outras localizações.</span>
+5. <span class="ci-ui">Repor filtros</span> e <span class="ci-ui">Aplicar filtros</span>.
+
+Os filtros ativos permanecem visíveis sob a forma de etiquetas acima dos resultados; o ✕ de uma etiqueta remove esse filtro e volta a pesquisar. Os filtros definidos
+no endereço abrem o painel de filtros.
+
+Os **tipos de resultado** acima dos resultados são atalhos para filtros de tipo: <span class="ci-ui">Documentação</span> (Markdown, texto, HTML,
+Mermaid, SVG), <span class="ci-ui">Código</span> (todas as linguagens de código exceto SQL) e <span class="ci-ui">Esquema</span> (SQL). O tipo ativo
+apresenta o número de resultados.
+
+## Ler um resultado {#reading-a-result}
+
+<Screenshot
+  name="search/result"
+  alt="Um resultado de pesquisa: número e título, pontuação, a referência à origem, o excerto e os botões"
+  marks={[
+    {n: 1, region: 'title'},
+    {n: 2, region: 'score'},
+    {n: 3, region: 'reference'},
+    {n: 4, region: 'excerpt'},
+    {n: 5, region: 'actions'},
+  ]}
+/>
+
+1. A posição (<span class="ci-ui">[1]</span>), o título (um título de secção, um símbolo ou o ficheiro) e os distintivos: como foi encontrado
+   (<span class="ci-ui">Híbrida</span>, <span class="ci-ui">Palavras-chave</span>, <span class="ci-ui">Semântica</span>), o tipo de documento, a
+   base de dados, <span class="ci-ui">sem commit</span> (<span class="ci-ui">De uma cópia de trabalho com alterações sem commit.</span>) e <span
+   class="ci-ui">aprovado</span>.
+2. A **pontuação** (quanto maior, melhor; compara apenas resultados da mesma pesquisa).
+3. A **referência à origem**: projeto, `source folder/path`, linhas, commit e branch.
+4. O **excerto**, com o caminho dos títulos de uma passagem de documentação acima. <span class="ci-ui">Passagem idêntica também em:</span> enumera
+   as outras localizações quando *Combinar passagens idênticas* está ativado.
+5. <span class="ci-ui">Abrir na linha …</span> abre o [documento](#the-document-view) na passagem; <span class="ci-ui">Obter documento
+   completo</span> abre-o desde o início; <span class="ci-ui">Copiar citação</span> copia a citação; <span class="ci-ui">+… correspondências adicionais
+   neste documento</span> indica que houve correspondência com mais passagens do mesmo ficheiro.
+
+**A citação** tem a forma `project/source/path:lines @ commit`, por exemplo, `gin/code/tree.go:412-468 @ 73726dc`. É a mesma
+forma utilizada pelo [Chat de IA](./ai-chat#citations-and-sources) e pelas ferramentas MCP, pelo que uma citação pode ser colada num ticket ou numa conversa e encontrada
+novamente.
+
+As **entidades relacionadas** ao lado dos resultados são as classes, funções, tabelas e outras entidades definidas ou referenciadas nos
+resultados, com o respetivo tipo, projeto e localização e as relações com os resultados. Cada uma dispõe de <span class="ci-ui">Análise de impacto</span>; uma
+tabela ou vista dispõe também de <span class="ci-ui">Vista de tabela</span>. Quando não há nenhuma: <span class="ci-ui">Não há entidades ligadas a estes resultados.</span>
+
+Os resultados são paginados (<span class="ci-ui">Páginas de resultados de pesquisa</span>); a página faz parte do endereço.
+
+## A vista de documento {#the-document-view}
+
+<Screenshot
+  name="search/document"
+  alt="Um documento aberto a partir de um resultado de pesquisa: cabeçalho, barra de ferramentas, dados e a estrutura"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'toolbar'},
+    {n: 3, region: 'facts'},
+    {n: 4, region: 'outline'},
+  ]}
+/>
+
+Um resultado abre o documento indexado (`/documents/<id>`), na passagem se tiver utilizado *Abrir na linha*.
+
+1. O nome do ficheiro com a respetiva referência à origem (projeto, `source/path`, commit, <span class="ci-ui">sem commit</span>) e os botões <span
+   class="ci-ui">Copiar caminho</span>, <span class="ci-ui">Copiar citação</span>, <span class="ci-ui">Hierarquia</span> (a [hierarquia de
+   documentação](./knowledge-explorer#documentation-hierarchy)) e <span class="ci-ui">Projeto</span>.
+2. A barra de ferramentas: <span class="ci-ui">Linhas …–… de …</span>, a linha realçada (`L412`) e <span class="ci-ui">Carregar linhas anteriores</span>
+   quando a vista começa mais abaixo.
+3. <span class="ci-ui">Detalhes</span>: <span class="ci-ui">Projeto</span>, <span class="ci-ui">Pasta de origem</span>, <span
+   class="ci-ui">Caminho</span>, <span class="ci-ui">Tipo</span>, <span class="ci-ui">Idioma</span>, <span class="ci-ui">Numeração</span>, <span
+   class="ci-ui">Linhas</span> e tamanho, <span class="ci-ui">Branch</span>, <span class="ci-ui">Commit</span>, <span class="ci-ui">Cópia de
+   trabalho</span> (<span class="ci-ui">Com commit</span> ou <span class="ci-ui">sem commit</span>), <span class="ci-ui">Âmbito</span>, <span
+   class="ci-ui">Modificado</span>, <span class="ci-ui">Indexado</span> e o <span class="ci-ui">Estado da análise</span>.
+4. A <span class="ci-ui">Estrutura</span> de um ficheiro de documentação: os seus títulos com numeração e linha; um clique leva à localização correspondente.
+
+O conteúdo é apresentado com números de linha e a passagem realçada. Os ficheiros longos são carregados por partes: <span class="ci-ui">Carregar mais (… linhas
+restantes)</span> no final. Quando o documento já não existe: <span class="ci-msg">O documento não foi encontrado ou não tem acesso ao mesmo.</span> — <span
+class="ci-msg">O documento pode ter sido removido por uma execução de indexação posterior, ou pode não ter acesso ao respetivo projeto.</span>
+
+## Teclado {#keyboard}
+
+| Teclas | O que fazem |
+|---|---|
+| <kbd>/</kbd> | Coloca o cursor no campo da consulta (em qualquer ponto da página, fora de outros campos). A página vazia apresenta esta indicação: <span class="ci-ui">coloca o foco no campo de pesquisa</span>. |
+| <kbd>Enter</kbd> | Pesquisa. |
+| <kbd>←</kbd> <kbd>→</kbd> | Permitem deslocar-se entre os modos, os âmbitos e os tipos de resultado. |
+| <kbd>Ctrl</kbd> + <kbd>K</kbd> | A [pesquisa global](./interface#the-global-search) da barra superior. |
+
+<Screenshot
+  name="search/empty"
+  alt="A página de pesquisa vazia: O que procura? com a indicação da barra"
+  marks={[
+    {n: 1, region: 'panel'},
+    {n: 2, region: 'hint'},
+  ]}
+/>
+
+Antes da primeira pesquisa, a página apresenta <span class="ci-ui">O que procura?</span> — <span class="ci-ui">Pesquise documentação e
+código em qualquer idioma. Utilize filtros para restringir por projeto, tipo, branch ou caminho.</span> (1), com a indicação de <kbd>/</kbd> (2).
+
+## Mensagens {#messages}
+
+| Mensagem | Causa | O que fazer |
+|---|---|---|
+| <span class="ci-msg">Sem resultados.</span> · <span class="ci-msg">Experimente menos palavras, outro modo de pesquisa ou menos filtros.</span> | Não houve correspondências. | <span class="ci-ui">Repor filtros</span> ou <span class="ci-ui">Experimentar a pesquisa híbrida</span>, ambas disponíveis nesse local. |
+| <span class="ci-msg">Não foi possível pesquisar … de … projetos – os resultados estão incompletos</span> | A base de dados de um projeto não respondeu (PostgreSQL indisponível, um ficheiro bloqueado); o motivo é indicado por projeto. | São apresentados os resultados dos outros projetos. Verifique a [base de dados de conhecimento](./projects#knowledge-database) do projeto. |
+| <span class="ci-msg">Não foi possível concluir a pesquisa</span> · <span class="ci-msg">Tente novamente. Se o problema persistir, verifique o estado da indexação e os modelos de embedding.</span> | A pesquisa falhou na totalidade. | <span class="ci-ui">Tentar novamente</span>; depois, [Tarefas de indexação](./indexing-jobs) e [Modelos e embeddings](./models-and-embeddings). |
+| <span class="ci-msg">Resultados apenas por palavras-chave</span> | Nenhum modelo de embedding disponível. | Consulte [acima](#search-modes). |
+
+A primeira pesquisa semântica de um projeto SQLite grande carrega os respetivos vetores para a memória e pode demorar alguns segundos; a página aparece de imediato
+e apresenta os resultados quando estiverem prontos. Os projetos grandes são mais rápidos em [PostgreSQL](./projects#change-database).
+
+## Casos de utilização {#use-cases}
+
+- **Onde está isto implementado?** Híbrida, uma pergunta pelas suas palavras: *como é que o Gin faz a correspondência de uma rota com parâmetros de caminho?*
+- **Todas as utilizações de um identificador.** Palavras-chave, o nome exato: `MudDataGrid`, `ERR_TIMEOUT`, `ConnectionStrings:Default`.
+- **Documentação noutro idioma.** Semântica: uma pergunta em alemão encontra documentação em inglês.
+- **Apenas o estado de uma branch com commit.** Branch `main` e *Excluir alterações sem commit*.
+- **O esquema.** O tipo *Esquema* e depois *Vista de tabela* numa tabela relacionada.
+
+## Páginas relacionadas {#related}
+
+- [Explorador de conhecimento](./knowledge-explorer): entidades e as suas relações
+- [Chat de IA](./ai-chat): respostas escritas a partir dos resultados de pesquisa, com citações
+- [Qualidade da pesquisa](./search-quality): o desempenho das pesquisas (administradores)
+- [Modelos e embeddings](./models-and-embeddings): o que a pesquisa semântica requer

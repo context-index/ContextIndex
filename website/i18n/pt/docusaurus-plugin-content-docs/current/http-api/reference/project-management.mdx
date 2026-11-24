@@ -1,0 +1,547 @@
+---
+title: Gestão de projetos
+description: Os endpoints de gestão de projetos da HTTP API do ContextIndex com acesso, parâmetros, corpos de pedido e resposta, códigos de estado e exemplos de curl.
+toc_max_heading_level: 2
+---
+
+Crie, altere e elimine projetos, coloque execuções de indexação na fila e consulte o estado do Git das pastas de um projeto. Apenas com sessão do navegador: criar
+e eliminar um projeto requer a função de administrador; os restantes endpoints requerem a permissão de gestão no projeto. As mesmas operações na interface
+web: [Projetos](../../user-guide/projects). Um script completo que coloca uma execução na fila: [Acionar a indexação](../../http-api#example-indexing).
+
+Como ler esta página e os exemplos de `curl`: [Referência da API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Resumo | Acesso |
+|---|---|---|
+| [`GET /api/v1/manage/projects`](#get-manage-projects) | Configurações de projetos visíveis para quem faz o pedido (caminhos das pastas apenas para projetos que pode gerir). | Sessão |
+| [`POST /api/v1/manage/projects`](#post-manage-projects) | Criar um projeto e a respetiva base de dados de conhecimento. | Administrador |
+| [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Configuração de um projeto (caminhos das pastas apenas quando quem faz o pedido pode gerir o projeto); o Location de um projeto criado. | Sessão |
+| [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Atualizar um projeto (definições, pastas, ligações). | Sessão |
+| [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Eliminar um projeto e os respetivos dados do índice (os ficheiros de origem nunca são alterados). | Administrador |
+| [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Colocar uma execução de indexação na fila. | Sessão |
+| [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Branch, commit e worktrees do Git e alterações sem commit nas pastas do projeto. | Sessão |
+
+## `GET /api/v1/manage/projects` {#get-manage-projects}
+
+Configurações de projetos visíveis para quem faz o pedido (caminhos das pastas apenas para projetos que pode gerir).
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: array de [`Project`](#schema-project) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/manage/projects"
+```
+
+## `POST /api/v1/manage/projects` {#post-manage-projects}
+
+Criar um projeto e a respetiva base de dados de conhecimento.
+
+storage=sqlite|postgresql|shared seleciona a base de dados (predefinição: a predefinição da instalação). Quando o PostgreSQL não consegue criar a base de dados, nada é criado e 409 storage-unavailable apresenta os motivos; repita com storage=sqlite&fallbackConfirmed=true (e fallbackReason) para utilizar SQLite em alternativa. O recurso à alternativa é auditado e registado no projeto. Modelo de embedding: embeddingProfileId no corpo seleciona um perfil (null: a predefinição do sistema); embeddingModel=&lt;catalog model id> seleciona, em alternativa, um modelo instalado do catálogo (o respetivo perfil predefinido é criado quando ainda nenhum perfil utiliza o modelo).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `storage` | consulta | string, um de `sqlite`, `postgresql`, `shared` | não |  | Base de dados do novo projeto (predefinição: a predefinição da instalação em Administração → Ligações de base de dados).<br/>Valores permitidos:<br/>- `sqlite`: Um ficheiro SQLite próprio (não requer servidor).<br/>- `postgresql`: Uma base de dados PostgreSQL própria no servidor configurado (pgvector).<br/>- `shared`: As tabelas partilhadas da base de dados de gestão (modo de compatibilidade; tem de ser permitido). |
+| `fallbackConfirmed` | consulta | booleano | não | `false` | Aceitar SQLite após uma resposta 409 storage-unavailable para PostgreSQL (auditado). |
+| `fallbackReason` | consulta | string | não |  | Motivo pelo qual se utiliza SQLite em vez de PostgreSQL (registado com o recurso à alternativa). |
+| `embeddingModel` | consulta | string | não |  | Modelo de embedding integrado (id do catálogo) a utilizar; o respetivo perfil predefinido é criado quando ainda nenhum perfil o utiliza. |
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`Project`](#schema-project) |
+
+Exemplo (pasta de documentação, indexada de hora a hora):
+
+```json
+{
+  "id": "shop-docs",
+  "name": "Shop documentation",
+  "description": "Architecture and operations handbook of the shop.",
+  "enabled": true,
+  "indexingMode": "Interval",
+  "intervalMinutes": 60,
+  "createdAt": "2026-11-01T09:00:00+00:00",
+  "updatedAt": "2026-11-01T09:00:00+00:00",
+  "folders": [
+    {
+      "id": "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+      "projectId": "shop-docs",
+      "name": "docs",
+      "path": "/srv/repos/shop/docs",
+      "kind": "Documentation",
+      "enabled": true,
+      "includeExtensions": [],
+      "excludePatterns": [],
+      "gitMode": "Auto",
+      "scope": "Local",
+      "respectGitIgnore": true,
+      "maxFileSizeKb": 2048
+    }
+  ],
+  "links": []
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `201` | Criado | `application/json`: [`Project`](#schema-project) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":2048}],"links":[]}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects"
+```
+
+## `GET /api/v1/manage/projects/{id}` {#get-manage-projects-id}
+
+Configuração de um projeto (caminhos das pastas apenas quando quem faz o pedido pode gerir o projeto); o Location de um projeto criado.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `id` | caminho | string | sim |  | Id do projeto (slug em minúsculas). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`Project`](#schema-project) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `PUT /api/v1/manage/projects/{id}` {#put-manage-projects-id}
+
+Atualizar um projeto (definições, pastas, ligações).
+
+embeddingProfileId seleciona o perfil de embedding do projeto (null: a predefinição do sistema). embeddingModel=&lt;catalog model id> atribui, em alternativa, um modelo instalado do catálogo; a criação do respetivo perfil predefinido (quando nenhum perfil utiliza o modelo) requer um administrador.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `id` | caminho | string | sim |  | Id do projeto (slug em minúsculas). |
+| `embeddingModel` | consulta | string | não |  | Modelo de embedding integrado (id do catálogo) a utilizar; o respetivo perfil predefinido é criado quando ainda nenhum perfil o utiliza. |
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`Project`](#schema-project) |
+
+Exemplo (pasta de documentação, indexada de hora a hora):
+
+```json
+{
+  "id": "shop-docs",
+  "name": "Shop documentation",
+  "description": "Architecture and operations handbook of the shop.",
+  "enabled": true,
+  "indexingMode": "Interval",
+  "intervalMinutes": 60,
+  "createdAt": "2026-11-01T09:00:00+00:00",
+  "updatedAt": "2026-11-01T09:00:00+00:00",
+  "folders": [
+    {
+      "id": "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+      "projectId": "shop-docs",
+      "name": "docs",
+      "path": "/srv/repos/shop/docs",
+      "kind": "Documentation",
+      "enabled": true,
+      "includeExtensions": [],
+      "excludePatterns": [],
+      "gitMode": "Auto",
+      "scope": "Local",
+      "respectGitIgnore": true,
+      "maxFileSizeKb": 2048
+    }
+  ],
+  "links": []
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`Project`](#schema-project) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":2048}],"links":[]}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `DELETE /api/v1/manage/projects/{id}` {#delete-manage-projects-id}
+
+Eliminar um projeto e os respetivos dados do índice (os ficheiros de origem nunca são alterados).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador. |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `id` | caminho | string | sim |  | Id do projeto (slug em minúsculas). |
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `204` | Sem conteúdo | Sem corpo |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `POST /api/v1/manage/projects/{id}/index` {#post-manage-projects-id-index}
+
+Colocar uma execução de indexação na fila.
+
+O cabeçalho Location aponta para GET /api/v1/monitoring/indexing/runs/\{runId\}: o estado, os tempos e o progresso em tempo real da execução.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `id` | caminho | string | sim |  | Id do projeto (slug em minúsculas). |
+| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+
+**Corpo do pedido** (opcional)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`IndexRequest`](#schema-indexrequest), aceita null |
+
+Exemplo (indexar apenas os ficheiros alterados):
+
+```json
+{
+  "fullRebuild": false
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `202` | Aceite | `application/json`: [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"fullRebuild":false}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/index"
+```
+
+## `GET /api/v1/manage/projects/{id}/git` {#get-manage-projects-id-git}
+
+Branch, commit e worktrees do Git e alterações sem commit nas pastas do projeto.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada. Os endpoints de um projeto também verificam a permissão nesse projeto ([quem pode chamar o quê](../authentication#who-may-call-what)). |
+| Autenticação | Apenas sessão do navegador (cookie `ContextIndex.Auth`): as chaves de API e os tokens OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `id` | caminho | string | sim |  | Id do projeto (slug em minúsculas). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: array de [`GitFolderInfo`](#schema-gitfolderinfo) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/git"
+```
+
+## Esquemas {#schemas}
+
+Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades seguem a convenção `camelCase`; as propriedades cujo valor é `null` são omitidas nas respostas.
+
+### `GitFolderInfo` {#schema-gitfolderinfo}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `folder` | cadeia de caracteres | sim |  |
+| `revision` | [`SourceRevision`](#schema-sourcerevision) | sim |  |
+| `uncommittedFiles` | inteiro (int32) | sim |  |
+| `worktrees` | matriz de [`GitWorktreeInfo`](#schema-gitworktreeinfo) | sim |  |
+| `localBranches` | matriz de cadeias de caracteres | sim |  |
+| `remotes` | matriz de cadeias de caracteres | sim |  |
+| `error` | cadeia de caracteres, anulável | sim |  |
+
+### `GitMode` {#schema-gitmode}
+
+Como uma pasta é lida.
+
+Tipo: um de `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
+
+### `GitWorktreeInfo` {#schema-gitworktreeinfo}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `path` | cadeia de caracteres | sim |  |
+| `branch` | cadeia de caracteres, anulável | sim |  |
+| `commit` | cadeia de caracteres, anulável | sim |  |
+| `isMain` | booleano | sim |  |
+
+### `IndexRequest` {#schema-indexrequest}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `fullRebuild` | booleano | não | Predefinição: `false`. |
+
+### `IndexRunSummary` {#schema-indexrunsummary}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres (uuid) | sim |  |
+| `projectId` | cadeia de caracteres | sim |  |
+| `status` | cadeia de caracteres | sim |  |
+| `trigger` | cadeia de caracteres | sim |  |
+| `fullRebuild` | booleano | não |  |
+| `queuedAt` | cadeia de caracteres (date-time) | não |  |
+| `startedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `finishedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `durationSeconds` | número (double), anulável | não |  |
+| `filesDiscovered` | inteiro (int32) | não |  |
+| `filesAdded` | inteiro (int32) | não |  |
+| `filesChanged` | inteiro (int32) | não |  |
+| `filesUnchanged` | inteiro (int32) | não |  |
+| `filesDeleted` | inteiro (int32) | não |  |
+| `filesRenamed` | inteiro (int32) | não |  |
+| `filesFailed` | inteiro (int32) | não |  |
+| `filesSkipped` | inteiro (int32) | não |  |
+| `chunksEmbedded` | inteiro (int32) | não |  |
+| `embeddingsPending` | inteiro (int32) | não |  |
+| `entitiesExtracted` | inteiro (int32) | não |  |
+| `relationsExtracted` | inteiro (int32) | não |  |
+| `summary` | cadeia de caracteres, anulável | não |  |
+| `error` | cadeia de caracteres, anulável | não |  |
+| `requestedBy` | cadeia de caracteres, anulável | não |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), anulável | não |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `queueWaitMs` | número (double), anulável | não |  |
+| `scanMs` | inteiro (int64) | não |  |
+| `readMs` | inteiro (int64) | não |  |
+| `parseMs` | inteiro (int64) | não |  |
+| `storeMs` | inteiro (int64) | não |  |
+| `corpusMs` | inteiro (int64) | não |  |
+| `linkMs` | inteiro (int64) | não |  |
+| `embedMs` | inteiro (int64) | não |  |
+| `bytesRead` | inteiro (int64) | não |  |
+| `cpuTimeMs` | inteiro (int64) | não |  |
+| `cpuPercent` | número (double), anulável | não |  |
+| `peakWorkingSetBytes` | inteiro (int64) | não |  |
+| `filesPerSecond` | número (double), anulável | não |  |
+| `embeddingsPerSecond` | número (double), anulável | não |  |
+
+### `IndexingMode` {#schema-indexingmode}
+
+Tipo: um de `Inherit`, `Manual`, `Interval`, `Watch`.
+
+### `KnowledgeScope` {#schema-knowledgescope}
+
+Distingue o conhecimento aprovado/central das cópias de trabalho locais dos programadores.
+
+Tipo: um de `Local`, `Approved`.
+
+### `Project` {#schema-project}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | não |  |
+| `name` | cadeia de caracteres | não |  |
+| `description` | cadeia de caracteres, anulável | não |  |
+| `enabled` | booleano | não |  |
+| `indexingMode` | [`IndexingMode`](#schema-indexingmode) | não |  |
+| `intervalMinutes` | inteiro (int32), anulável | não |  |
+| `embeddingProfileId` | cadeia de caracteres, anulável | não |  |
+| `createdAt` | cadeia de caracteres (date-time) | não |  |
+| `updatedAt` | cadeia de caracteres (date-time) | não |  |
+| `folders` | matriz de [`SourceFolder`](#schema-sourcefolder) | não |  |
+| `links` | matriz de [`ProjectLink`](#schema-projectlink) | não |  |
+
+### `ProjectLink` {#schema-projectlink}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `projectId` | cadeia de caracteres | não |  |
+| `linkedProjectId` | cadeia de caracteres | não |  |
+| `kind` | [`ProjectLinkKind`](#schema-projectlinkkind) | não |  |
+
+### `ProjectLinkKind` {#schema-projectlinkkind}
+
+Tipo: um de `DependsOn`, `SharesDatabase`, `Related`.
+
+### `SourceFolder` {#schema-sourcefolder}
+
+Uma pasta (ou referência Git) que é indexada em modo só de leitura.
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres (uuid) | não |  |
+| `projectId` | cadeia de caracteres | não |  |
+| `name` | cadeia de caracteres | não | Slug curto e único (por projeto) utilizado nos caminhos dos documentos, por exemplo, "docs" ou "backend". |
+| `path` | cadeia de caracteres | não |  |
+| `kind` | [`SourceKind`](#schema-sourcekind) | não |  |
+| `enabled` | booleano | não |  |
+| `includeExtensions` | matriz de cadeias de caracteres | não | Extensões de ficheiro (com ponto inicial) a incluir. Vazio = predefinições para SourceKind SourceFolder.Kind. |
+| `excludePatterns` | matriz de cadeias de caracteres | não | Padrões glob de exclusão adicionais (ao estilo gitignore), relativos à cadeia de caracteres SourceFolder.Path. |
+| `gitMode` | [`GitMode`](#schema-gitmode) | não |  |
+| `gitRef` | cadeia de caracteres, anulável | não | Branch, tag ou commit a indexar nos modos GitMode.Ref / GitMode.RemoteMirror. |
+| `remoteUrl` | cadeia de caracteres, anulável | não | URL do repositório remoto para GitMode.RemoteMirror. |
+| `scope` | [`KnowledgeScope`](#schema-knowledgescope) | não |  |
+| `respectGitIgnore` | booleano | não |  |
+| `maxFileSizeKb` | inteiro (int32) | não |  |
+| `lastIndexedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `lastIndexedCommit` | cadeia de caracteres, anulável | não |  |
+| `lastIndexedBranch` | cadeia de caracteres, anulável | não |  |
+
+### `SourceKind` {#schema-sourcekind}
+
+Tipo: um de `Documentation`, `Code`, `Mixed`.
+
+### `SourceRevision` {#schema-sourcerevision}
+
+Informações de controlo de versões sobre uma origem no momento em que foi lida.
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `isGitRepository` | booleano | sim |  |
+| `repositoryRoot` | cadeia de caracteres, anulável | sim |  |
+| `commonGitDirectory` | cadeia de caracteres, anulável | sim |  |
+| `isWorktree` | booleano | sim |  |
+| `branch` | cadeia de caracteres, anulável | sim |  |
+| `commit` | cadeia de caracteres, anulável | sim |  |
+| `ref` | cadeia de caracteres, anulável | sim |  |
+| `hasUncommittedChanges` | booleano | sim |  |
+
+{/* END GENERATED API REFERENCE */}

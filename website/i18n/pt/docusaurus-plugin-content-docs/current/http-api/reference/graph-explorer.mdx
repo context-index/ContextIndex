@@ -1,0 +1,416 @@
+---
+title: Explorador de grafos
+description: Os endpoints do Explorador de grafos da HTTP API do ContextIndex com acesso, parâmetros, corpos de pedido e de resposta, códigos de estado e exemplos de curl.
+toc_max_heading_level: 2
+---
+
+Os grafos limitados do [Explorador de grafos](../../user-guide/graph-explorer): os ficheiros de um projeto, o mapa de arquitetura, o
+grafo de conhecimento em torno de uma entidade e o mapa entre projetos, em JSON ou como fluxograma Mermaid. Tal como os endpoints de conhecimento,
+aceitam chaves de API e tokens de acesso OAuth.
+
+Como ler esta página e os exemplos de `curl`: [Referência da API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Resumo | Acesso |
+|---|---|---|
+| [`GET /api/v1/graph/explorer/files`](#get-graph-explorer-files) | Grafo de ficheiros de um projeto: diretórios, ficheiros e as suas dependências. | Leitura |
+| [`GET /api/v1/graph/explorer/architecture`](#get-graph-explorer-architecture) | Mapa de arquitetura: projetos, módulos, serviços, endpoints, workers, pontos de entrada, bases de dados. | Leitura |
+| [`GET /api/v1/graph/explorer/knowledge`](#get-graph-explorer-knowledge) | Grafo de conhecimento em torno de uma entidade (foco). | Leitura |
+| [`GET /api/v1/graph/explorer/cross-project`](#get-graph-explorer-cross-project) | Mapa entre projetos: projetos, as suas bases de dados, ligações entre projetos e relações resolvidas entre projetos. | Leitura |
+| [`GET /api/v1/graph/explorer/{view}/mermaid`](#get-graph-explorer-view-mermaid) | Fluxograma Mermaid de uma vista do explorador (files, architecture, knowledge, cross-project). | Leitura |
+
+## `GET /api/v1/graph/explorer/files` {#get-graph-explorer-files}
+
+Grafo de ficheiros de um projeto: diretórios, ficheiros e as suas dependências.
+
+Pastas de origem e diretórios (grupos, abertos a pedido através de expand), ficheiros e dependências ao nível dos ficheiros derivadas das relações das entidades que um ficheiro define (importações, referências, chamadas, herança, mapeamentos EF, ligações de documentação), além dos objetos de base de dados que os ficheiros leem ou escrevem. focus mostra as dependências de saída e de entrada de um ficheiro. Limitado: depth, maxNodes e maxEdges estão sujeitos aos limites de grafos do servidor; completeness indica o truncamento, os nós e arestas omitidos, os limites de análise, as referências não resolvidas, as relações inferidas excluídas e os ciclos. Os nós têm identificadores estáveis, qualificados pelo projeto (as entidades de projetos diferentes nunca são fundidas); passe os identificadores dos nós em expand para carregar mais elementos a pedido. As arestas agregam relações (count) e incluem a sua evidência mais forte (documento, linhas, certeza, resolução, proveniência). Os projetos cuja base de dados falha são listados em failedProjects (resultado parcial).
+
+| | |
+|---|---|
+| Acesso | Leitura: qualquer autor de pedidos autenticado. Apenas são visíveis os projetos que o autor do pedido pode ler; um pedido relativo a outro projeto recebe `404`. |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `project` | query | matriz de cadeias de caracteres | não |  | Identificador do projeto (repita para vários: project=a&project=b). O grafo de ficheiros exige exatamente um projeto; as outras vistas incluem, por predefinição, todos os projetos que pode ler. |
+| `focus` | query | cadeia de caracteres | não |  | files: um ficheiro (path, source/path ou chave do documento); knowledge: uma chave ou nome de entidade; cross-project: um identificador de projeto. |
+| `path` | query | cadeia de caracteres | não |  | Grafo de ficheiros: o diretório (source/path) apresentado como raiz da árvore. |
+| `expand` | query | matriz de cadeias de caracteres | não |  | Identificadores dos nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
+| `depth` | query | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
+| `direction` | query | cadeia de caracteres, um de `both`, `outgoing`, `incoming` | não | `both` | Quais as relações do foco a seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o foco utiliza.<br/>- `incoming`: O que utiliza o foco. |
+| `kind` | query | matriz de cadeias de caracteres | não |  | Apenas nós destes tipos (repita): tipos de entidade (table, class, service, endpoint, ...) ou, no grafo de ficheiros, tipos de ficheiro (csharp, markdown, ...). O foco é sempre mantido. |
+| `relationKind` | query | matriz de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências a tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
+| `minimumCertainty` | query | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); sobrepõe-se a includeInferred. |
+| `branch` | query | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir desta branch Git (os factos contam quando pelo menos um documento de evidência provém da branch). |
+| `approvedOnly` | query | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
+| `committedOnly` | query | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
+| `includeStructure` | query | booleano | não | `false` | Vista knowledge: seguir também as relações de contenção (da tabela para as colunas, da classe para os membros, do documento para as secções). |
+| `maxNodes` | query | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 1000. |
+| `maxEdges` | query | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição de quatro por nó). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 até ao limite do servidor. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Bad Request | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/files"
+```
+
+## `GET /api/v1/graph/explorer/architecture` {#get-graph-explorer-architecture}
+
+Mapa de arquitetura: projetos, módulos, serviços, endpoints, workers, pontos de entrada, bases de dados.
+
+Componentes agrupados por projeto e módulo (pasta de nível superior), com funções verificadas (tipo base da framework resolvido), documentadas ou inferidas (convenção de nomenclatura), e a comunicação entre eles agregada a partir das relações dos seus membros. crossBoundary assinala as arestas entre módulos ou projetos. Os módulos grandes são recolhidos (expanda-os pelo identificador). Limitado: depth, maxNodes e maxEdges estão sujeitos aos limites de grafos do servidor; completeness indica o truncamento, os nós e arestas omitidos, os limites de análise, as referências não resolvidas, as relações inferidas excluídas e os ciclos. Os nós têm identificadores estáveis, qualificados pelo projeto (as entidades de projetos diferentes nunca são fundidas); passe os identificadores dos nós em expand para carregar mais elementos a pedido. As arestas agregam relações (count) e incluem a sua evidência mais forte (documento, linhas, certeza, resolução, proveniência). Os projetos cuja base de dados falha são listados em failedProjects (resultado parcial).
+
+| | |
+|---|---|
+| Acesso | Leitura: qualquer autor de pedidos autenticado. Apenas são visíveis os projetos que o autor do pedido pode ler; um pedido relativo a outro projeto recebe `404`. |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `project` | query | matriz de cadeias de caracteres | não |  | Identificador do projeto (repita para vários: project=a&project=b). O grafo de ficheiros exige exatamente um projeto; as outras vistas incluem, por predefinição, todos os projetos que pode ler. |
+| `focus` | query | cadeia de caracteres | não |  | files: um ficheiro (path, source/path ou chave do documento); knowledge: uma chave ou nome de entidade; cross-project: um identificador de projeto. |
+| `path` | query | cadeia de caracteres | não |  | Grafo de ficheiros: o diretório (source/path) apresentado como raiz da árvore. |
+| `expand` | query | matriz de cadeias de caracteres | não |  | Identificadores dos nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
+| `depth` | query | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
+| `direction` | query | cadeia de caracteres, um de `both`, `outgoing`, `incoming` | não | `both` | Quais as relações do foco a seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o foco utiliza.<br/>- `incoming`: O que utiliza o foco. |
+| `kind` | query | matriz de cadeias de caracteres | não |  | Apenas nós destes tipos (repita): tipos de entidade (table, class, service, endpoint, ...) ou, no grafo de ficheiros, tipos de ficheiro (csharp, markdown, ...). O foco é sempre mantido. |
+| `relationKind` | query | matriz de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências a tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
+| `minimumCertainty` | query | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); sobrepõe-se a includeInferred. |
+| `branch` | query | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir desta branch Git (os factos contam quando pelo menos um documento de evidência provém da branch). |
+| `approvedOnly` | query | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
+| `committedOnly` | query | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
+| `includeStructure` | query | booleano | não | `false` | Vista knowledge: seguir também as relações de contenção (da tabela para as colunas, da classe para os membros, do documento para as secções). |
+| `maxNodes` | query | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 1000. |
+| `maxEdges` | query | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição de quatro por nó). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 até ao limite do servidor. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Bad Request | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/architecture"
+```
+
+## `GET /api/v1/graph/explorer/knowledge` {#get-graph-explorer-knowledge}
+
+Grafo de conhecimento em torno de uma entidade (foco).
+
+Vizinhança de uma entidade explorada em largura (funcionalidades, documentos, classes, métodos, serviços, tabelas, colunas, chaves, triggers, procedimentos, endpoints, diagramas), com proveniência em cada relação. Os nomes ambíguos devolvem 409 com candidatos. Limitado: depth, maxNodes e maxEdges estão sujeitos aos limites de grafos do servidor; completeness indica o truncamento, os nós e arestas omitidos, os limites de análise, as referências não resolvidas, as relações inferidas excluídas e os ciclos. Os nós têm identificadores estáveis, qualificados pelo projeto (as entidades de projetos diferentes nunca são fundidas); passe os identificadores dos nós em expand para carregar mais elementos a pedido. As arestas agregam relações (count) e incluem a sua evidência mais forte (documento, linhas, certeza, resolução, proveniência). Os projetos cuja base de dados falha são listados em failedProjects (resultado parcial).
+
+| | |
+|---|---|
+| Acesso | Leitura: qualquer autor de pedidos autenticado. Apenas são visíveis os projetos que o autor do pedido pode ler; um pedido relativo a outro projeto recebe `404`. |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `project` | query | matriz de cadeias de caracteres | não |  | Identificador do projeto (repita para vários: project=a&project=b). O grafo de ficheiros exige exatamente um projeto; as outras vistas incluem, por predefinição, todos os projetos que pode ler. |
+| `focus` | query | cadeia de caracteres | não |  | files: um ficheiro (path, source/path ou chave do documento); knowledge: uma chave ou nome de entidade; cross-project: um identificador de projeto. |
+| `path` | query | cadeia de caracteres | não |  | Grafo de ficheiros: o diretório (source/path) apresentado como raiz da árvore. |
+| `expand` | query | matriz de cadeias de caracteres | não |  | Identificadores dos nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
+| `depth` | query | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
+| `direction` | query | cadeia de caracteres, um de `both`, `outgoing`, `incoming` | não | `both` | Quais as relações do foco a seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o foco utiliza.<br/>- `incoming`: O que utiliza o foco. |
+| `kind` | query | matriz de cadeias de caracteres | não |  | Apenas nós destes tipos (repita): tipos de entidade (table, class, service, endpoint, ...) ou, no grafo de ficheiros, tipos de ficheiro (csharp, markdown, ...). O foco é sempre mantido. |
+| `relationKind` | query | matriz de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências a tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
+| `minimumCertainty` | query | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Nível mínimo de certeza dos factos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); sobrepõe-se a includeInferred. |
+| `branch` | query | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir desta branch Git (os factos contam quando pelo menos um documento de evidência provém da branch). |
+| `approvedOnly` | query | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
+| `committedOnly` | query | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
+| `includeStructure` | query | booleano | não | `false` | Vista knowledge: seguir também as relações de contenção (da tabela para as colunas, da classe para os membros, do documento para as secções). |
+| `maxNodes` | query | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 1000. |
+| `maxEdges` | query | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição de quatro por nó). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 até ao limite do servidor. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Bad Request | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/knowledge"
+```
+
+## `GET /api/v1/graph/explorer/cross-project` {#get-graph-explorer-cross-project}
+
+Mapa entre projetos: projetos, as respetivas bases de dados, ligações entre projetos e relações resolvidas entre projetos.
+
+Um nó por projeto acessível para leitura, com a respetiva base de dados (sqlite, postgresql, shared-*). Arestas: ligações configuradas entre projetos (declaradas) e relações que o mecanismo de ligação resolveu de um projeto para outro, agregadas por par de projetos; focus ou expand=p:\{id\} mostra-as entidade a entidade. As relações resolvidas apenas pelo nome e as correspondências de contratos de endpoints entre projetos ligados são apresentadas como inferidas. Com limites: depth, maxNodes e maxEdges estão sujeitos aos limites de grafos do servidor; a informação de completude indica truncagem, nós e arestas omitidos, limites de análise, referências não resolvidas, relações inferidas excluídas e ciclos. Os nós têm identificadores estáveis, qualificados pelo projeto (as entidades de projetos diferentes nunca são fundidas); passe identificadores de nós em expand para carregar mais nós a pedido. As arestas agregam relações (count) e incluem as evidências mais fortes (documento, linhas, grau de certeza, resolução, proveniência). Os projetos cuja base de dados falha são listados em failedProjects (resultado parcial).
+
+| | |
+|---|---|
+| Acesso | Leitura: qualquer autor da chamada autenticado. Apenas são visíveis os projetos que o autor da chamada pode ler; qualquer outro projeto devolve `404`. |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `project` | query | matriz de cadeias de caracteres | não |  | Identificador do projeto (repita para vários: project=a&project=b). O grafo de ficheiros requer exatamente um projeto; as outras vistas incluem, por predefinição, todos os projetos que pode ler. |
+| `focus` | query | cadeia de caracteres | não |  | files: um ficheiro (caminho, source/path ou chave do documento); knowledge: uma chave ou nome de entidade; cross-project: um identificador de projeto. |
+| `path` | query | cadeia de caracteres | não |  | Grafo de ficheiros: o diretório (source/path) apresentado como raiz da árvore. |
+| `expand` | query | matriz de cadeias de caracteres | não |  | Identificadores dos nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
+| `depth` | query | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
+| `direction` | query | cadeia de caracteres, um de `both`, `outgoing`, `incoming` | não | `both` | Que relações do elemento em foco seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o elemento em foco utiliza.<br/>- `incoming`: O que utiliza o elemento em foco. |
+| `kind` | query | matriz de cadeias de caracteres | não |  | Apenas nós destes tipos (repita): tipos de entidade (table, class, service, endpoint, ...) ou, no grafo de ficheiros, tipos de ficheiro (csharp, markdown, ...). O elemento em foco é sempre mantido. |
+| `relationKind` | query | matriz de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências a tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
+| `minimumCertainty` | query | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Grau mínimo de certeza dos factos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); sobrepõe-se a includeInferred. |
+| `branch` | query | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir desta branch Git (os factos são contabilizados quando pelo menos um documento de evidência provém da branch). |
+| `approvedOnly` | query | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
+| `committedOnly` | query | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit nas cópias de trabalho são ignoradas. |
+| `includeStructure` | query | booleano | não | `false` | Vista knowledge: seguir também as relações de inclusão (tabela para colunas, classe para membros, documento para secções). |
+| `maxNodes` | query | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 1000. |
+| `maxEdges` | query | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição de quatro por nó). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 até ao limite do servidor. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autenticado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Acesso proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/cross-project"
+```
+
+## `GET /api/v1/graph/explorer/{view}/mermaid` {#get-graph-explorer-view-mermaid}
+
+Fluxograma Mermaid de uma vista do explorador (files, architecture, knowledge, cross-project).
+
+Os mesmos parâmetros da vista; os grupos tornam-se subgrafos. Setas contínuas: verificado/documentado; pontilhadas: inferido; '?': desconhecido.
+
+| | |
+|---|---|
+| Acesso | Leitura: qualquer autor da chamada autenticado. Apenas são visíveis os projetos que o autor da chamada pode ler; qualquer outro projeto devolve `404`. |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `view` | path | cadeia de caracteres, um de `files`, `architecture`, `knowledge`, `cross-project` | sim |  | Vista do explorador a representar.<br/>Valores permitidos:<br/>- `files`: Diretórios, ficheiros e as respetivas dependências (um projeto).<br/>- `architecture`: Módulos, serviços, endpoints, workers e bases de dados.<br/>- `knowledge`: A vizinhança de uma entidade (elemento em foco).<br/>- `cross-project`: Projetos e as relações entre eles. |
+| `project` | query | matriz de cadeias de caracteres | não |  | Identificador do projeto (repita para vários: project=a&project=b). O grafo de ficheiros requer exatamente um projeto; as outras vistas incluem, por predefinição, todos os projetos que pode ler. |
+| `focus` | query | cadeia de caracteres | não |  | files: um ficheiro (caminho, source/path ou chave do documento); knowledge: uma chave ou nome de entidade; cross-project: um identificador de projeto. |
+| `path` | query | cadeia de caracteres | não |  | Grafo de ficheiros: o diretório (source/path) apresentado como raiz da árvore. |
+| `expand` | query | matriz de cadeias de caracteres | não |  | Identificadores dos nós a expandir (repita): diretórios e grupos, ficheiros, entidades (knowledge: prefixo out: ou in: para uma direção), projetos (p:\{id\}). No máximo 40. |
+| `depth` | query | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição de 3 para percursos, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 8. |
+| `direction` | query | cadeia de caracteres, um de `both`, `outgoing`, `incoming` | não | `both` | Que relações do elemento em foco seguir.<br/>Valores permitidos:<br/>- `both`: De saída e de entrada (predefinição).<br/>- `outgoing`: O que o elemento em foco utiliza.<br/>- `incoming`: O que utiliza o elemento em foco. |
+| `kind` | query | matriz de cadeias de caracteres | não |  | Apenas nós destes tipos (repita): tipos de entidade (table, class, service, endpoint, ...) ou, no grafo de ficheiros, tipos de ficheiro (csharp, markdown, ...). O elemento em foco é sempre mantido. |
+| `relationKind` | query | matriz de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências a tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
+| `minimumCertainty` | query | cadeia de caracteres, um de `verified`, `documented`, `inferred` | não | `documented` | Grau mínimo de certeza dos factos a utilizar.<br/>Valores permitidos:<br/>- `verified`: Apenas factos verificados a partir do código ou do esquema (símbolos resolvidos, chaves estrangeiras).<br/>- `documented`: Factos verificados e factos indicados na documentação (predefinição).<br/>- `inferred`: Também factos inferidos (convenções de nomenclatura, heurísticas); sobrepõe-se a includeInferred. |
+| `branch` | query | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir desta branch Git (os factos são contabilizados quando pelo menos um documento de evidência provém da branch). |
+| `approvedOnly` | query | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
+| `committedOnly` | query | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit nas cópias de trabalho são ignoradas. |
+| `includeStructure` | query | booleano | não | `false` | Vista knowledge: seguir também as relações de inclusão (tabela para colunas, classe para membros, documento para secções). |
+| `maxNodes` | query | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 a 1000. |
+| `maxEdges` | query | inteiro (int32) | não |  | Número máximo de arestas no resultado (predefinição de quatro por nó). Aplica-se o limite do servidor (definições do sistema); os valores superiores são reduzidos a esse limite.<br/>Intervalo: 1 até ao limite do servidor. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `text/plain`: cadeia de caracteres |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autenticado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Acesso proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/architecture/mermaid"
+```
+
+## Esquemas {#schemas}
+
+Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propriedades seguem a convenção `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+
+### `EntityLocation` {#schema-entitylocation}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `documentId` | inteiro (int64) | sim |  |
+| `projectId` | cadeia de caracteres | sim |  |
+| `source` | cadeia de caracteres | sim |  |
+| `path` | cadeia de caracteres | sim |  |
+| `startLine` | inteiro (int32) | sim |  |
+| `endLine` | inteiro (int32) | sim |  |
+| `certainty` | cadeia de caracteres | sim |  |
+| `scope` | cadeia de caracteres | não | Predefinição: `local`. |
+| `branch` | cadeia de caracteres, permite null | não |  |
+| `commit` | cadeia de caracteres, permite null | não |  |
+| `uncommitted` | booleano | não | Predefinição: `false`. |
+
+### `ExplorerCompleteness` {#schema-explorercompleteness}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `truncated` | booleano | não |  |
+| `nodeLimit` | inteiro (int32) | não |  |
+| `edgeLimit` | inteiro (int32) | não |  |
+| `omittedNodes` | inteiro (int32) | não |  |
+| `omittedEdges` | inteiro (int32) | não |  |
+| `filteredNodes` | inteiro (int32) | não |  |
+| `depthLimitReached` | booleano | não |  |
+| `scanLimitReached` | booleano | não |  |
+| `unresolvedReferences` | inteiro (int32) | não |  |
+| `excludedInferred` | inteiro (int32) | não |  |
+| `cyclesDetected` | booleano | não |  |
+| `notes` | matriz de cadeias de caracteres | não |  |
+| `isComplete` | booleano | não |  |
+
+### `ExplorerEdge` {#schema-exploreredge}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `source` | cadeia de caracteres | sim |  |
+| `target` | cadeia de caracteres | sim |  |
+| `kind` | cadeia de caracteres | sim |  |
+| `certainty` | cadeia de caracteres | sim |  |
+| `verified` | booleano | não |  |
+| `inferredOnly` | booleano | não |  |
+| `resolution` | cadeia de caracteres | não |  |
+| `count` | inteiro (int32) | não |  |
+| `aggregated` | booleano | não |  |
+| `crossProject` | booleano | não |  |
+| `crossBoundary` | booleano | não |  |
+| `inCycle` | booleano | não |  |
+| `declared` | booleano | não |  |
+| `uncommittedOnly` | booleano | não |  |
+| `localOnly` | booleano | não |  |
+| `evidence` | matriz de [`ExplorerEvidence`](#schema-explorerevidence) | não |  |
+
+### `ExplorerEvidence` {#schema-explorerevidence}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `location` | [`EntityLocation`](#schema-entitylocation) | sim |  |
+| `fromKey` | cadeia de caracteres | sim |  |
+| `toKey` | cadeia de caracteres | sim |  |
+| `fromName` | cadeia de caracteres, permite null | não |  |
+| `toName` | cadeia de caracteres, permite null | não |  |
+| `kind` | cadeia de caracteres | sim |  |
+| `certainty` | cadeia de caracteres | sim |  |
+| `resolution` | cadeia de caracteres | sim |  |
+| `origin` | cadeia de caracteres, permite null | não |  |
+| `description` | cadeia de caracteres, permite null | não |  |
+
+### `ExplorerGraph` {#schema-explorergraph}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `view` | cadeia de caracteres | sim |  |
+| `nodes` | matriz de [`ExplorerNode`](#schema-explorernode) | não |  |
+| `edges` | matriz de [`ExplorerEdge`](#schema-exploreredge) | não |  |
+| `focusId` | cadeia de caracteres, permite null | não |  |
+| `cycles` | matriz de matrizes de cadeias de caracteres | não |  |
+| `completeness` | [`ExplorerCompleteness`](#schema-explorercompleteness) | sim |  |
+| `includedCertainty` | cadeia de caracteres | não |  |
+| `projects` | matriz de [`SearchedProject`](#schema-searchedproject) | não |  |
+| `failedProjects` | matriz de [`ProjectFailure`](#schema-projectfailure) | não |  |
+| `partial` | booleano | não |  |
+| `nodeKinds` | matriz de cadeias de caracteres | não |  |
+| `relationKinds` | matriz de cadeias de caracteres | não |  |
+| `branches` | matriz de cadeias de caracteres | não |  |
+| `elapsedMs` | inteiro (int64) | não |  |
+| `generation` | inteiro (int64) | não |  |
+
+### `ExplorerNode` {#schema-explorernode}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `kind` | cadeia de caracteres | sim |  |
+| `category` | cadeia de caracteres | sim |  |
+| `label` | cadeia de caracteres | sim |  |
+| `key` | cadeia de caracteres, permite null | não |  |
+| `projectId` | cadeia de caracteres, permite null | não |  |
+| `parent` | cadeia de caracteres, permite null | não |  |
+| `isGroup` | booleano | não |  |
+| `collapsed` | booleano | não |  |
+| `memberCount` | inteiro (int32) | não |  |
+| `counts` | mapa de cadeias de caracteres para inteiros (int32), permite null | não |  |
+| `summary` | cadeia de caracteres, permite null | não |  |
+| `role` | cadeia de caracteres, permite null | não |  |
+| `roleCertainty` | cadeia de caracteres, permite null | não |  |
+| `certainty` | cadeia de caracteres, permite null | não |  |
+| `location` | [`EntityLocation`](#schema-entitylocation), permite null | não |  |
+| `resolved` | booleano | não |  |
+| `focus` | booleano | não |  |
+| `distance` | inteiro (int32) | não |  |
+| `expandable` | booleano | não |  |
+| `storage` | cadeia de caracteres, permite null | não |  |
+| `status` | cadeia de caracteres, permite null | não |  |
+| `uncommittedOnly` | booleano | não |  |
+| `localOnly` | booleano | não |  |
+| `properties` | mapa de cadeias de caracteres para cadeias de caracteres, permite null | não |  |
+
+### `ProjectFailure` {#schema-projectfailure}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `projectId` | cadeia de caracteres | sim |  |
+| `reason` | cadeia de caracteres | sim |  |
+
+### `SearchedProject` {#schema-searchedproject}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `name` | cadeia de caracteres, permite null | não |  |
+| `storage` | cadeia de caracteres, permite null | não |  |
+| `status` | cadeia de caracteres | sim |  |
+| `error` | cadeia de caracteres, permite null | não |  |
+
+{/* END GENERATED API REFERENCE */}

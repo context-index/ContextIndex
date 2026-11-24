@@ -1,0 +1,258 @@
+---
+title: "Registos"
+description: "Pesquise, acompanhe, exporte, envie por e-mail e elimine os registos armazenados da aplicação e de segurança, verifique a integridade do registo de segurança e investigue um incidente."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Registos** mostra o registo que o ContextIndex mantém no disco, para permitir a investigação de um incidente após a sua ocorrência, no próprio servidor e
+sem outras ferramentas. Aceda à página na barra lateral em **Administração → Registos** (endereço `/admin/logs`). Só os administradores a veem.
+Subtítulo: <span class="ci-ui">Pesquise, acompanhe e exporte os registos armazenados. O registo de segurança contém inícios de sessão, alterações de permissões e outros
+eventos de auditoria.</span>
+
+O armazenamento de registos está ativado por predefinição; a pasta, o nível, a rotação e os limites são definidos em [Observabilidade](./observability#local-log-store).
+A consola, o Registo de Eventos do Windows (como serviço) e o journald (sob systemd) também recebem os registos, independentemente do que aí estiver definido.
+
+<Screenshot
+  name="logs/page"
+  alt="A página Registos: as ações, os separadores do registo da aplicação e do registo de segurança, os filtros, as entradas e a contagem com Carregar entradas mais antigas"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'table'},
+    {n: 5, region: 'footer'},
+  ]}
+/>
+
+1. <span class="ci-ui">Acompanhar em tempo real</span>, <span class="ci-ui">Exportar</span>, <span class="ci-ui">Enviar por e-mail</span> e
+   <span class="ci-ui">Eliminar</span> ([abaixo](#live-tail)).
+2. <span class="ci-ui">Registo da aplicação</span> e <span class="ci-ui">Registo de segurança</span> ([os dois registos](#the-two-logs)). Por baixo dos
+   separadores: a pasta, o tamanho do registo, a entrada mais antiga e o espaço livre (<span class="ci-ui">Pasta … · … · entrada mais antiga … · …
+   livres</span>), com uma ligação para as <span class="ci-ui">Definições</span>. Quando o armazenamento de registos está desativado: <span class="ci-msg">O armazenamento de registos está
+   desativado.</span>
+3. Os filtros ([abaixo](#filters)).
+4. <span class="ci-ui">Entradas</span>, da mais recente para a mais antiga: <span class="ci-ui">Hora</span> (o fuso horário do servidor), <span class="ci-ui">Nível</span>,
+   <span class="ci-ui">Categoria</span> (as duas últimas partes) e <span class="ci-ui">Mensagem</span> (para entradas de auditoria: ação, autor e
+   mensagem). Clique numa mensagem para abrir a entrada ([abaixo](#an-entry)).
+5. <span class="ci-ui">… entradas mostradas</span> e <span class="ci-ui">Carregar entradas mais antigas</span> quando há mais.
+
+## Os dois registos {#the-two-logs}
+
+| Registo | Conteúdo |
+|---|---|
+| <span class="ci-ui">Registo da aplicação</span> | Tudo o que o servidor regista no *Nível mínimo* do armazenamento ou acima deste (predefinição: Informação): indexação, pesquisa, conversa, carregamentos de modelos, plugins, erros com as respetivas exceções. |
+| <span class="ci-ui">Registo de segurança</span> | Todos os [eventos de auditoria](./security-and-audit) (inícios de sessão e falhas, bloqueios e desbloqueios, alterações de palavras-passe e códigos de recuperação, alterações de funções e permissões, eventos de chaves de API e tokens OAuth, eventos de configuração inicial, alterações de definições) e as mensagens do ASP.NET Core Identity. Sempre armazenados, independentemente do nível mínimo. Cada entrada inclui a ação, o autor, o alvo, o resultado e o endereço do cliente. |
+
+O registo de segurança é um fluxo separado com limites próprios e uma **cadeia de hashes**: cada linha inclui o hash da linha anterior
+(`prev`) e o seu próprio SHA-256 (`hash`), pelo que uma linha alterada, removida ou reordenada quebra a cadeia. O registo de auditoria na base de dados continua a ser a
+referência; cada evento de auditoria corresponde a uma entrada do registo de segurança.
+
+## Filtros {#filters}
+
+<Screenshot
+  name="logs/filters"
+  alt="Os filtros da página Registos com Mais filtros aberto: pesquisar texto, nível, período, categoria, ID do rastreio, utilizador, projeto, canal, Pesquisar e Repor filtros"
+  marks={[
+    {n: 1, region: 'text'},
+    {n: 2, region: 'level'},
+    {n: 3, region: 'time'},
+    {n: 4, region: 'more'},
+    {n: 5, region: 'channel'},
+    {n: 6, region: 'buttons'},
+  ]}
+/>
+
+1. <span class="ci-ui">Pesquisar texto</span>: uma parte da mensagem, da exceção ou de outro campo.
+2. <span class="ci-ui">Nível</span>: <span class="ci-ui">Todos os níveis</span> ou um mínimo (Rastreio, Depuração, Informação, Aviso, Erro,
+   Crítico).
+3. <span class="ci-ui">Período</span>: 1 h, 24 h (predefinição), 7 dias, 30 dias, <span class="ci-ui">Todo o período</span> ou <span class="ci-ui">Intervalo
+   personalizado</span> com <span class="ci-ui">De</span> e <span class="ci-ui">Até</span>.
+4. <span class="ci-ui">Mais filtros</span>: <span class="ci-ui">Categoria</span> (por exemplo, `ContextIndex.Modules.Indexing`),
+   <span class="ci-ui">ID do rastreio</span> (um pedido), <span class="ci-ui">Utilizador</span> (o ID do utilizador) e <span class="ci-ui">Projeto</span>
+   (o ID do projeto).
+5. <span class="ci-ui">Canal</span>: <span class="ci-ui">Interface web</span>, <span class="ci-ui">API HTTP</span>, <span class="ci-ui">MCP</span>,
+   <span class="ci-ui">OAuth</span> ou <span class="ci-ui">Segundo plano</span> (agendador, indexação, manutenção).
+6. <span class="ci-ui">Pesquisar</span> aplica os filtros; <span class="ci-ui">Repor filtros</span> limpa-os.
+
+A pesquisa nunca carrega um registo para a memória: os ficheiros são lidos do mais recente para o mais antigo, os ficheiros de dias fora do período são ignorados e as
+entradas são transmitidas em fluxo. A pesquisa para ao atingir um limite de leitura (cerca de três milhões de linhas ou oito segundos); nesse caso, a contagem indica
+<span class="ci-ui">a pesquisa parou antes do fim; carregue entradas mais antigas para continuar</span>. Sem correspondências: <span class="ci-ui">Sem
+entradas</span> – <span class="ci-ui">Altere os filtros ou o período.</span> Quando não é possível ler os ficheiros:
+<span class="ci-msg">Não foi possível ler os registos.</span> com um botão para tentar novamente.
+
+## Uma entrada {#an-entry}
+
+<Screenshot
+  name="logs/entry"
+  alt="Uma entrada de registo aberta no painel lateral: os campos, a mensagem, a exceção com o rastreio da pilha e os botões Mostrar entradas relacionadas e Copiar como JSON"
+  marks={[
+    {n: 1, region: 'facts'},
+    {n: 2, region: 'message'},
+    {n: 3, region: 'exception'},
+    {n: 4, region: 'related'},
+  ]}
+/>
+
+1. Os campos: a hora em UTC (e no fuso horário do servidor), nível, categoria, evento, ID do rastreio, ID do pedido, utilizador, projeto, canal; para entradas de auditoria,
+   a ação, o autor, o alvo, o resultado e o endereço IP; os restantes valores de âmbito; para o registo de segurança, o hash; e o ficheiro e a linha
+   de onde foi lida.
+2. <span class="ci-ui">Mensagem</span>.
+3. <span class="ci-ui">Exceção</span>: a exceção com o respetivo rastreio da pilha, quando existe.
+4. <span class="ci-ui">Mostrar entradas relacionadas</span> lista todas as entradas com o mesmo ID do rastreio (tudo o que o mesmo pedido registou);
+   <span class="ci-ui">Copiar como JSON</span> copia a entrada tal como está armazenada.
+
+## Acompanhar em tempo real {#live-tail}
+
+<span class="ci-ui">Acompanhar em tempo real</span> adiciona novas entradas que correspondem aos filtros a cada 2 segundos, com as mais recentes no topo e um indicador «em direto».
+<span class="ci-ui">Parar acompanhamento</span> interrompe o acompanhamento.
+
+## Exportar {#export}
+
+<span class="ci-ui">Exportar</span> permite transferir:
+
+| Opção | O que obtém |
+|---|---|
+| <span class="ci-ui">JSON Lines</span> | <span class="ci-ui">As entradas filtradas, um objeto JSON por linha</span> – para ferramentas. |
+| <span class="ci-ui">CSV</span> | <span class="ci-ui">As entradas filtradas para Excel e outras folhas de cálculo</span>. As células que começam com um caráter de fórmula são neutralizadas. |
+| <span class="ci-ui">Ficheiros em ZIP</span> | <span class="ci-ui">Os ficheiros completos dos dias escolhidos</span> do registo atual, tal como estão armazenados (período dos filtros). |
+
+## Enviar por e-mail {#send-by-e-mail}
+
+<Screenshot
+  name="logs/email-dialog"
+  alt="A caixa de diálogo Enviar registos por e-mail: o destinatário, a escolha entre as entradas filtradas e os ficheiros completos, e Enviar"
+  marks={[
+    {n: 1, region: 'to'},
+    {n: 2, region: 'content'},
+    {n: 3, region: 'send'},
+  ]}
+/>
+
+<span class="ci-ui">Um anexo ZIP (no máximo 10 MB) através do servidor SMTP de Administração → Notificações. Os registos são expurgados, mas podem
+conter caminhos de ficheiros e IDs de utilizadores.</span>
+
+1. <span class="ci-ui">Para</span>: o destinatário, por exemplo, a pessoa que está a investigar.
+2. <span class="ci-ui">Conteúdo</span>: <span class="ci-ui">Entradas filtradas</span> ou <span class="ci-ui">Ficheiros completos do
+   período</span>.
+3. <span class="ci-ui">Enviar</span>: <span class="ci-msg">Enviado (anexo de …).</span>, ou o motivo pelo qual não foi enviado:
+
+| Mensagem | Solução |
+|---|---|
+| <span class="ci-msg">E-mail is not configured (Administration → Notifications).</span> | Configure o canal de e-mail em [Notificações](./notifications). |
+| <span class="ci-msg">The attachment would be … MB; at most 10 MB can be sent. Narrow the filters or the time range.</span> | Restrinja os filtros ou use *Exportar* e partilhe o ficheiro de outra forma. |
+| <span class="ci-msg">The e-mail address is invalid.</span> | Corrija o endereço. |
+
+## Eliminar {#delete}
+
+<Screenshot
+  name="logs/delete-dialog"
+  alt="A caixa de diálogo Eliminar registos: ficheiros anteriores a um dia ou tudo, o dia, o campo para escrever DELETE e o botão Eliminar"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'before'},
+    {n: 3, region: 'confirm'},
+    {n: 4, region: 'delete'},
+  ]}
+/>
+
+<span class="ci-ui">Eliminar</span> elimina ficheiros do registo no separador atual: <span class="ci-ui">Os ficheiros de registo eliminados não podem ser
+restaurados. A eliminação fica registada no registo de auditoria.</span>
+
+1. <span class="ci-ui">O quê</span>: <span class="ci-ui">Ficheiros anteriores a um dia</span> ou <span class="ci-ui">Tudo</span>.
+2. <span class="ci-ui">Eliminar os ficheiros dos dias anteriores a</span>: o primeiro dia a manter (proposta: há 30 dias).
+3. <span class="ci-ui">Escreva DELETE para confirmar</span>: o botão permanece desativado até que `DELETE` seja escrito exatamente.
+4. <span class="ci-ui">Eliminar</span> pede uma segunda confirmação (<span class="ci-ui">Eliminar mesmo todos os ficheiros de registo dos dias anteriores a …?</span>
+   ou <span class="ci-ui">Eliminar mesmo todos os ficheiros deste registo?</span>) e depois indica <span class="ci-msg">… ficheiros com … entradas
+   eliminados.</span>
+
+Para o registo de segurança, a caixa de diálogo é <span class="ci-ui">Eliminar registos de segurança</span>: <span class="ci-ui">Os registos de segurança eliminados não podem
+ser restaurados. A eliminação fica registada no registo de auditoria com o período, o número de entradas e o hash da última entrada
+eliminada.</span> Essa entrada de auditoria é também a primeira entrada do novo registo de segurança, pelo que a cadeia recomeça a partir de um ponto registado. A
+eliminação de registos nunca altera o registo de auditoria na base de dados.
+
+Nada é eliminado automaticamente, a menos que um administrador ative a retenção ou *Eliminar os ficheiros mais antigos* em
+[Observabilidade](./observability#local-log-store), o que exige uma segunda confirmação própria.
+
+## Verificar o registo de segurança {#verify-integrity}
+
+<Screenshot
+  name="logs/security"
+  alt="O separador Registo de segurança: entradas de auditoria, o botão Verificar integridade e o resultado que indica que o registo está intacto"
+  marks={[
+    {n: 1, region: 'tab'},
+    {n: 2, region: 'verify'},
+    {n: 3, region: 'result'},
+  ]}
+/>
+
+1. O separador <span class="ci-ui">Registo de segurança</span>.
+2. <span class="ci-ui">Verificar integridade</span> recalcula o hash de cada linha e compara-o com a cadeia.
+3. O resultado: <span class="ci-msg">O registo de segurança está intacto: … entradas verificadas.</span> ou <span class="ci-msg">O registo de segurança foi
+   alterado: … entradas não correspondem (…).</span> com o ficheiro e a linha das primeiras quebras.
+
+Uma quebra significa que uma linha foi editada, removida ou reordenada fora do ContextIndex (ou que um ficheiro foi danificado). Guarde uma cópia dos ficheiros
+(*Ficheiros em ZIP*) antes de fazer qualquer outra coisa e compare as entradas em torno da quebra com o [registo de auditoria](./security-and-audit).
+
+## O armazenamento de registos no disco {#the-log-store-on-disk}
+
+| | |
+|---|---|
+| Pasta | `<data directory>/logs/` por predefinição, ou a pasta definida em [Observabilidade](./observability#local-log-store) (local, unidade mapeada ou partilha UNC). O registo de segurança encontra-se na subpasta `security/`. |
+| Ficheiros | `contextindex-yyyyMMdd-NNN.jsonl` (aplicação) e `security/security-yyyyMMdd-NNN.jsonl`; cada ficheiro contém entradas de um dia UTC. |
+| Rotação | À meia-noite (UTC) e ao atingir o valor de *Rodar ao atingir* (predefinição: 32 MB); os ficheiros fechados são comprimidos para `.jsonl.gz`. |
+| Formato | JSON Lines, um objeto por entrada: `ts` (UTC), `level`, `category`, `message`, `exception`, `eventId`, `eventName`, `traceId`, `spanId`, `requestId`, `userId` (ou `anonymous`), `projectId`, `channel` (ui, api, mcp, oauth, background) e outros valores de âmbito em `scope`; no registo de segurança, também `prev` e `hash`. |
+| Expurgação | As mensagens, exceções e valores são expurgados (chaves de API, credenciais bearer e basic, palavras-passe em cadeias de ligação, parâmetros de consulta semelhantes a tokens); os segredos não chegam a ser registados. |
+| Escrita | Através de uma fila com capacidade limitada numa única thread em segundo plano: o registo nunca espera pelo disco. |
+| Limites | Mantidos **para sempre** por predefinição, sem limite de tamanho: apenas rotação e compressão. A retenção, o limite de tamanho e a ação ao atingir o limite são definidos por registo em [Observabilidade](./observability#local-log-store); ao atingir um limite, a predefinição é parar de armazenar e emitir um aviso. |
+| Problemas | Se não for possível escrever numa pasta, é usada a pasta predefinida e é emitido um aviso (nova tentativa a cada minuto); o armazenamento cheio e a falta de espaço no disco geram avisos no sino de notificações. |
+
+Inclua a pasta de registos nas suas cópias de segurança quando os registos tiverem de ser mantidos; [O diretório de dados](./data-directory) indica-a.
+
+## Investigar um incidente {#investigating-an-incident}
+
+1. Abra **Registos**, escolha o período do incidente e <span class="ci-ui">Aviso</span> como nível.
+2. Abra um erro: são apresentados a exceção, o ID do rastreio do pedido, o utilizador e o projeto. <span class="ci-ui">Mostrar entradas
+   relacionadas</span> lista o que esse pedido registou antes do erro.
+3. No **Registo de segurança**, filtre por utilizador ou texto (`login.failed`) para ver inícios de sessão, bloqueios e alterações administrativas;
+   <span class="ci-ui">Verificar integridade</span> confirma que o registo não foi alterado.
+4. Exporte as entradas (CSV para uma folha de cálculo, JSON Lines para ferramentas) ou envie-as por e-mail à pessoa que está a investigar.
+5. Com os rastreios exportados ([Observabilidade](./observability)), procure o mesmo ID do rastreio no Tempo ou no Grafana Cloud para consultar os tempos de cada
+   passo.
+
+## Armazenamento local de registos ou Grafana Loki {#local-log-store-or-grafana-loki}
+
+| | Armazenamento local de registos | Grafana Loki |
+|---|---|---|
+| Configuração | Integrado, ativado por predefinição | Um servidor Loki ou Grafana Cloud e *Enviar registos* em [Observabilidade](./observability#logs-to-opentelemetry) |
+| Funciona offline, sem outros servidores | Sim | Não |
+| Pesquisa | Por instância, pesquisa em fluxo com filtros | LogQL entre instâncias, índices de etiquetas, rápido com grandes volumes |
+| Retenção e armazenamento | Ficheiros numa pasta ou partilha, rotação, compressão, limites opcionais | Retenção do Loki, armazenamento de objetos (S3, MinIO) |
+| Registo de segurança com cadeia de hashes, eliminação com confirmação escrita, exportação por e-mail | Sim | Não integrado |
+| Correlação | Filtro por ID do rastreio | Ligações do ID do rastreio ao Tempo, painéis e alertas |
+
+Ambos podem funcionar em conjunto: o armazenamento local para investigações no próprio servidor (e instalações isoladas da rede), o Loki para pesquisa central,
+alertas e correlação com métricas e rastreios entre várias instâncias.
+
+## Auditoria {#audit}
+
+Cada exportação, transferência, envio por e-mail e eliminação é registado no [registo de auditoria](./security-and-audit) com o utilizador, o canal e os filtros
+(os filtros de texto são identificados pelo nome, sem repetir o texto):
+
+| Ação | O que regista |
+|---|---|
+| `logs.exported` | Entradas exportadas como JSON Lines ou CSV. |
+| `logs.downloaded` | Ficheiros completos de um intervalo de dias transferidos como ZIP. |
+| `logs.emailed` | Entradas ou ficheiros enviados por e-mail: destinatário, tamanho, filtros; um e-mail recusado com o motivo. |
+| `logs.deleted` | Ficheiros do registo da aplicação eliminados: período, ficheiros, entradas. |
+| `logs.security-deleted` | Ficheiros do registo de segurança eliminados: período, ficheiros, entradas e o hash da última entrada eliminada. |
+
+As eliminações também notificam os administradores, tal como outras alterações administrativas. A HTTP API encontra-se em `/api/v1/admin/logs` (pesquisa, `newer`,
+`status`, `folder-check`, `export`, `files`, `email`, `delete`, `security/verify`): consulte a [referência da API](../http-api/reference/logs).
+
+## Páginas relacionadas {#related-pages}
+
+- [Observabilidade](./observability): as definições do armazenamento de registos e a exportação para backends OpenTelemetry.
+- [Segurança e auditoria](./security-and-audit): o registo de auditoria na base de dados.
+- [Diagnóstico](./diagnostics) e o [pacote de diagnóstico](./monitoring#the-diagnostics-package) para apoio técnico.
+- [O diretório de dados](./data-directory).
