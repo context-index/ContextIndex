@@ -22,6 +22,9 @@ public static class EmbeddingHardwareUi
         EmbeddingHardwareReasons.DeviceLost => localizer["EmbHwReasonDeviceLost"],
         EmbeddingHardwareReasons.GpuMemory => localizer["EmbHwReasonGpuMemory"],
         EmbeddingHardwareReasons.AutoNoDiscrete => localizer["EmbHwReasonAutoNoDiscrete"],
+        EmbeddingHardwareReasons.DirectMlOutdated => localizer["EmbHwReasonDirectMlOutdated", DirectMlRuntime.MinimumVersion.ToString(3)],
+        EmbeddingHardwareReasons.NoCoreMl => localizer["EmbHwReasonNoCoreMl"],
+        EmbeddingHardwareReasons.IntegratedFp16 => localizer["EmbHwReasonIntegratedFp16"],
         null or "" => "",
         _ => reason,
     };
@@ -32,6 +35,7 @@ public static class EmbeddingHardwareUi
         EmbeddingDeviceWarnings.IntegratedGpu => localizer["EmbHwWarningIntegratedGpu"],
         EmbeddingDeviceWarnings.CpuModel => localizer["EmbHwWarningCpuModel"],
         EmbeddingDeviceWarnings.UntestedModel => localizer["EmbHwWarningUntestedModel"],
+        EmbeddingDeviceWarnings.CoreMlUnverified => localizer["EmbHwWarningCoreMlUnverified"],
         null or "" => "",
         _ => warning,
     };
@@ -43,12 +47,15 @@ public static class EmbeddingHardwareUi
         EmbeddingHardwareReasons.NoDirectMl => localizer["EmbHwUnavailableBuild"],
         EmbeddingHardwareReasons.ConfigurationCpu => localizer["EmbHwUnavailableConfiguration"],
         EmbeddingHardwareReasons.NoDevice => localizer["EmbHwUnavailableNoDevice"],
+        EmbeddingHardwareReasons.DirectMlOutdated => localizer["EmbHwUnavailableDirectMlOutdated", DirectMlRuntime.MinimumVersion.ToString(3)],
+        EmbeddingHardwareReasons.NoCoreMl => localizer["EmbHwUnavailableNoCoreMl"],
         _ => Reason(localizer, reason),
     };
 
     /// <summary>"RTX 5080 · discrete · 16.0 GB" (integrated GPUs: their own and the shared memory).</summary>
     public static string Gpu(IStringLocalizer localizer, EmbeddingGpu gpu)
     {
+        if (gpu.Backend == EmbeddingGpuBackend.CoreML) return $"{gpu.Name} · {localizer["EmbHwCoreMlUnverifiedShort"].Value}";
         var kind = gpu.Kind switch
         {
             GpuDeviceKind.Discrete => localizer["AiGpuKindDiscrete"].Value,
@@ -64,11 +71,13 @@ public static class EmbeddingHardwareUi
 
     /// <summary>Where a plan puts the model: "GPU 0: RTX 5080" or "CPU (12 threads)".</summary>
     public static string Placement(IStringLocalizer localizer, EmbeddingDevicePlan plan, int threads) =>
-        plan.Gpu is { } gpu ? localizer["EmbHwOnGpu", gpu.AdapterIndex, GpuNames.Short(gpu.Name)] : localizer["EmbHwOnCpu", threads];
+        plan.Gpu is { Backend: EmbeddingGpuBackend.CoreML } ? localizer["EmbHwOnCoreMl"]
+        : plan.Gpu is { } gpu ? localizer["EmbHwOnGpu", gpu.AdapterIndex, GpuNames.Short(gpu.Name)] : localizer["EmbHwOnCpu", threads];
 
     /// <summary>Where a loaded model runs.</summary>
     public static string Running(IStringLocalizer localizer, EmbeddingExecution execution) =>
-        execution.OnGpu ? localizer["EmbHwOnGpu", execution.AdapterIndex ?? 0, GpuNames.Short(execution.DeviceName)] : localizer["EmbHwOnCpu", execution.Threads];
+        execution is { OnGpu: true, Backend: EmbeddingGpuBackend.CoreML } ? localizer["EmbHwOnCoreMl"]
+        : execution.OnGpu ? localizer["EmbHwOnGpu", execution.AdapterIndex ?? 0, GpuNames.Short(execution.DeviceName)] : localizer["EmbHwOnCpu", execution.Threads];
 
     /// <summary>
     /// The label of an option: "Automatic (CPU)", "CPU (12 threads)", "RTX 5080 · discrete · 16.0 GB", with the reason when it cannot be chosen.
@@ -81,7 +90,8 @@ public static class EmbeddingHardwareUi
             EmbeddingDeviceChoices.Auto when automaticNow is not null => localizer["EmbHwOptionAutoGives", automaticNow].Value,
             EmbeddingDeviceChoices.Auto => localizer["EmbHwOptionAuto"].Value,
             EmbeddingDeviceChoices.Cpu => localizer["EmbHwOnCpu", threads].Value,
-            _ => option.Gpu is { } gpu ? localizer["EmbHwOptionGpu", gpu.AdapterIndex, Gpu(localizer, gpu)].Value : option.Choice,
+            _ => option.Gpu is { Backend: EmbeddingGpuBackend.CoreML } coreMl ? Gpu(localizer, coreMl)
+                : option.Gpu is { } gpu ? localizer["EmbHwOptionGpu", gpu.AdapterIndex, Gpu(localizer, gpu)].Value : option.Choice,
         };
         return option.Enabled ? label : $"{label} · {Reason(localizer, option.Reason)}";
     }

@@ -1,0 +1,119 @@
+@using ContextIndex.Infrastructure.Embeddings
+@inject IStringLocalizer<SharedResource> L
+@* The DirectML library of GPU embeddings on Windows (Hardware tab). Windows 11 brings a recent enough DirectML; where it is missing or too old
+   (Windows 10, older Windows 11 versions) the administrator can install Microsoft's DirectML redistributable: downloaded from the NuGet feed,
+   checked against the catalog's SHA-512, its licence shown from the package and accepted, only DirectML.dll kept in the data directory. *@
+<div class="ci-stack-sm" data-testid="directml" data-reason="@(Status.Needed ? EmbeddingHardwareReasons.DirectMlOutdated : "")" data-needed="@(Status.Needed ? "true" : "false")" data-installed="@(Status.Installed is not null ? "true" : "false")">
+    @if (Status.Installed is { } installed)
+    {
+        <Callout Tone="@(Status.RestartRequired ? Tone.Warning : Tone.Success)" Dense="true" data-testid="directml-installed">
+            <ChildContent>
+                <span>@L["EmbHwDirectMlInstalled", installed.PackageVersion]</span>
+                @if (Status.RestartRequired)
+                {
+                    <span> @L["EmbHwDirectMlRestart"]</span>
+                }
+            </ChildContent>
+            <Actions>
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Trash" OnClick="() => OnRemove.InvokeAsync()" Disabled="Busy" Loading="Busy"
+                        data-testid="directml-remove">@L["EmbHwDirectMlRemove"]</Button>
+            </Actions>
+        </Callout>
+    }
+    else if (Status.Needed)
+    {
+        <Callout Tone="Tone.Warning" Dense="true" data-testid="directml-needed">
+            <ChildContent>
+                <p class="ci-m0">@(Status.Library is { Source: not DirectMlSource.Missing } ? L["EmbHwDirectMlNeeded", SystemVersion, Status.Minimum] : L["EmbHwDirectMlNeededMissing", Status.Minimum])</p>
+                @if (Status.CanInstall)
+                {
+                    <p class="ci-m0 ci-xs ci-muted">@L["EmbHwDirectMlHow", Status.PackageId, Status.PackageVersion, EmbeddingHardwareUi.Bytes(Status.DownloadBytes)]</p>
+                    @if (Status.Downloaded && Download is null)
+                    {
+                        <p class="ci-m0 ci-xs" data-testid="directml-waiting">@L["EmbHwDirectMlWaiting"]</p>
+                    }
+                }
+                else
+                {
+                    <p class="ci-m0 ci-xs" data-testid="directml-cannot-install">@L["EmbHwDirectMlCannotInstall"]</p>
+                }
+            </ChildContent>
+            <Actions>
+                @if (Status.CanInstall)
+                {
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Download" OnClick="() => OnDownload.InvokeAsync()" Disabled="Busy" Loading="Busy"
+                            data-testid="directml-download">@L["EmbHwDirectMlDownload"]</Button>
+                    @if (Status.Downloaded)
+                    {
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => OnRemove.InvokeAsync()" Disabled="Busy" data-testid="directml-discard">@L["EmbHwDirectMlDiscard"]</Button>
+                    }
+                }
+            </Actions>
+        </Callout>
+    }
+</div>
+
+<Dialog Open="@(Download is not null)" OpenChanged="OpenChanged" Title="@L["EmbHwDirectMlLicenseTitle"]" Icon="@Icons.Book" Size="DialogSize.Wide" TestId="directml-license-dialog">
+    <ChildContent>
+        @if (Download is { } download)
+        {
+            <div class="ci-stack-sm">
+                <p class="ci-m0">@L["EmbHwDirectMlLicenseIntro", download.PackageId, download.PackageVersion, EmbeddingHardwareUi.Bytes(download.Bytes)]</p>
+                <a href="@Status.LicenseUrl" target="_blank" rel="noopener noreferrer" class="ci-link ci-xs">@L["EmbHwDirectMlLicenseLink"]</a>
+                <CodeBlock Code="@download.LicenseText" Language="text" Title="LICENSE.txt" Wrap="true" Copy="false" MaxHeight="45vh" AriaLabel="@L["EmbHwDirectMlLicenseTitle"]" />
+                <Checkbox @bind-Value="accepted" Label="@L["EmbHwDirectMlLicenseAccept"]" data-testid="directml-license-accept" />
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="CancelAsync" Disabled="Busy" data-testid="directml-license-cancel">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" OnClick="InstallAsync" Disabled="@(!accepted || Busy)" Loading="Busy"
+                data-testid="directml-install">@L["EmbHwDirectMlInstall"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    [Parameter, EditorRequired] public DirectMlStatus Status { get; set; } = new();
+    /// <summary>The verified download whose licence is shown (the dialog is open while it is set).</summary>
+    [Parameter] public DirectMlDownload? Download { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnDownload { get; set; }
+    /// <summary>Installs the download; the argument is the SHA-256 of the licence that was shown and accepted.</summary>
+    [Parameter] public EventCallback<string> OnInstall { get; set; }
+    /// <summary>Removes the installed redistributable or discards the waiting download.</summary>
+    [Parameter] public EventCallback OnRemove { get; set; }
+    /// <summary>The licence dialog was closed without installing (the download keeps waiting).</summary>
+    [Parameter] public EventCallback OnCloseLicense { get; set; }
+
+    private bool accepted;
+    private string? shownLicense;
+
+    protected override void OnParametersSet()
+    {
+        // A new licence must be accepted anew.
+        if (Download?.LicenseSha256 != shownLicense)
+        {
+            shownLicense = Download?.LicenseSha256;
+            accepted = false;
+        }
+    }
+
+    private string SystemVersion => Status.Library is { } library
+        ? library.Version ?? L["EmbHwDirectMlOldVersion", library.FileVersion ?? "?"].Value
+        : "?";
+
+    /// <summary>Where the DirectML library comes from, in words (the hardware tab's GPU section).</summary>
+    public static string SourceLabel(IStringLocalizer localizer, DirectMlSource source) => source switch
+    {
+        DirectMlSource.System => localizer["EmbHwDirectMlSourceSystem"],
+        DirectMlSource.Installed => localizer["EmbHwDirectMlSourceInstalled"],
+        DirectMlSource.Application => localizer["EmbHwDirectMlSourceApplication"],
+        _ => source.ToString(),
+    };
+
+    private Task InstallAsync() => Download is { } download && accepted ? OnInstall.InvokeAsync(download.LicenseSha256) : Task.CompletedTask;
+
+    private Task CancelAsync() => OnCloseLicense.InvokeAsync();
+
+    private Task OpenChanged(bool open) => open ? Task.CompletedTask : OnCloseLicense.InvokeAsync();
+}

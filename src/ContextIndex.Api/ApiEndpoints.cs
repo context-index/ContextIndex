@@ -309,8 +309,10 @@ public static class ApiEndpoints
                 Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), refresh ?? false, http.RequestAborted)))
             .WithSummary("Where the local embedding models run: GPU support of this build, the detected GPUs, the default, each profile's choice, plan and current device, and where every catalog model could run.")
             .WithDescription("refresh=true detects the GPUs again. Every option lists whether it can work here (enabled), else the reason (unsupported-os, no-directml, " +
-                             "configuration-cpu, gpu-memory), a warning where it works but is usually slower (integrated-gpu, cpu-model, untested-model) and the " +
-                             "placement it gives the model. GPU ids are stable ids (gpu:<id>), the same as for chat models; adapterIndex is DirectML's device id.")
+                             "directml-outdated, no-coreml, configuration-cpu, gpu-memory, integrated-fp16), a warning where it works but is usually slower or not " +
+                             "verified (integrated-gpu, cpu-model, untested-model, coreml-unverified) and the placement it gives the model. GPU ids are stable ids " +
+                             "(gpu:<id>), the same as for chat models; adapterIndex is DirectML's device id; backend is DirectML (Windows) or CoreML (macOS on Apple " +
+                             "Silicon, a single device gpu:coreml). directMl tells which DirectML library is used and whether the redistributable is needed (Windows 10).")
             .Produces<EmbeddingHardwareOverview>();
         admin.MapPut("/embedding-hardware/default", async (HttpContext http, EmbeddingHardwareService service, SetEmbeddingDeviceRequest request) =>
                 Results.Ok(await service.SetDefaultAsync(await http.GetAccessScopeAsync(), request.Device, http.RequestAborted)))
@@ -326,6 +328,26 @@ public static class ApiEndpoints
             .WithDescription("Only options that can work for the profile's model on this machine are accepted (400 with the reason otherwise); profiles of embedding " +
                              "servers (Ollama, OpenAI-compatible) are refused, their hardware is chosen on the server.")
             .Produces<EmbeddingHardwareChangeResult>();
+        admin.MapPost("/embedding-hardware/directml/download", async (HttpContext http, DirectMlRedistributableService service) =>
+                Results.Ok(await service.DownloadAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .Audited("embedding-hardware.directml-downloaded")
+            .WithSummary("Download the DirectML redistributable (Microsoft.AI.DirectML) where Windows' own DirectML is too old for GPU embeddings (Windows 10); returns its license.")
+            .WithDescription("Only when the overview's directMl.canInstall is true. The package comes from the configured NuGet feed (ContextIndex:Embeddings:DirectMlFeed, " +
+                             "nuget.org by default) and must match the SHA-512 of the feed's catalog (on nuget.org also the hash ContextIndex expects); it waits in the " +
+                             "data directory until it is installed or removed. Show licenseText and send licenseSha256 to the install endpoint to accept it.")
+            .Produces<DirectMlDownload>();
+        admin.MapPost("/embedding-hardware/directml/install", async (HttpContext http, DirectMlRedistributableService service, InstallDirectMlRequest request) =>
+                Results.Ok(await service.InstallAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
+            .Audited("embedding-hardware.directml-installed")
+            .WithSummary("Install the downloaded DirectML redistributable after its license was accepted (licenseAccepted and the licenseSha256 of the download).")
+            .WithDescription("Extracts only DirectML.dll of this architecture and the license into <data>/native/directml/1.15.4 and loads it from there; GPU embeddings " +
+                             "then work without a restart unless another DirectML was loaded already (restartRequired).")
+            .Produces<DirectMlChangeResult>();
+        admin.MapDelete("/embedding-hardware/directml", async (HttpContext http, DirectMlRedistributableService service) =>
+                Results.Ok(await service.RemoveAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .Audited("embedding-hardware.directml-removed")
+            .WithSummary("Remove the installed DirectML redistributable and a waiting download (a loaded one is deleted at the next start; GPU embeddings then need Windows 11 again).")
+            .Produces<DirectMlChangeResult>();
         admin.MapGet("/embedding-speed", async (HttpContext http, EmbeddingSpeedService service) =>
                 Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("Expected indexing speed of every catalog model and local profile on the CPU and each GPU of this machine, with the measured speed where there is one.")

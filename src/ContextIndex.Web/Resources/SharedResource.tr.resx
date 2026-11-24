@@ -5611,8 +5611,8 @@
   <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>Lisans {0}: indirmeden önce okuyun ve kabul edin.</value></data>
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>Donanım</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>Yerel (ONNX) embedding modelleri bu makinede, CPU'da veya bir GPU'da çalışır. Tüm modeller için bir varsayılan ve gerektiğinde bir profil için kendi donanımını seçin. Burada çalışamayacak seçenekler nedeniyle birlikte devre dışıdır. Değişiklikler yeniden başlatmadan geçerli olur: yüklü bir model bir sonraki kullanımında yeni donanıma yeniden yüklenir ve süren bir dizinleme orada devam eder.</value></data>
-  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>GPU embedding'leri yalnızca Windows'ta bulunan DirectML'i kullanır. Bu işletim sisteminde yerel embedding modelleri CPU'da çalışır.</value></data>
-  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Bu derleme embedding'leri yalnızca CPU'da hesaplar: ONNX Runtime'ında DirectML yoktur. DirectML içeren Windows derlemeleri GPU'yu kullanabilir (docs/CONFIGURATION.md, GPU hızlandırma).</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>GPU embedding'leri Windows'ta DirectML'i, Apple Silicon işlemcili Mac'lerde CoreML'i kullanır. Bu sistemde yerel embedding modelleri CPU üzerinde çalışır (Linux'ta bir GPU, ek kurulum gerektiren ve dahil olmayan CUDA'ya ihtiyaç duyardı).</value></data>
+  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Bu derleme embedding'leri yalnızca CPU'da hesaplar: ONNX Runtime'ı DirectML içermez. Windows sürüm arşivleri DirectML içerir; kaynak koddan bir derleme -p:ContextIndexDirectML=true gerektirir (docs/CONFIGURATION.md, GPU hızlandırma).</value></data>
   <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>Kurulum embedding'ler için yalnızca CPU'ya izin veriyor (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
   <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>DirectML'in kullanabileceği bir GPU bulunamadı, bu nedenle yerel embedding modelleri CPU'da çalışıyor.</value></data>
   <data name="EmbHwGpus" xml:space="preserve"><value>Algılanan GPU'lar</value></data>
@@ -5652,7 +5652,7 @@
   <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>CPU seçildi.</value></data>
   <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Bu model en hızlı CPU'da çalışır; otomatik mod GPU'yu yalnızca bunun için yapılmış modellerde kullanır.</value></data>
   <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>Yapılandırma yalnızca CPU'ya izin veriyor.</value></data>
-  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Windows gerektirir (DirectML).</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Windows (DirectML) veya Apple Silicon işlemcili bir Mac (CoreML) gerektirir.</value></data>
   <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Bu derlemede kullanılamaz (DirectML yok).</value></data>
   <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>GPU bulunamadı.</value></data>
   <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>Seçilen GPU bulunamadı.</value></data>
@@ -5660,7 +5660,7 @@
   <data name="EmbHwReasonDeviceLost" xml:space="preserve"><value>GPU embedding sırasında başarısız oldu; donanım değiştirilene kadar CPU kullanılır.</value></data>
   <data name="EmbHwReasonGpuMemory" xml:space="preserve"><value>Bu model için GPU belleği yetersiz.</value></data>
   <data name="EmbHwReasonAutoNoDiscrete" xml:space="preserve"><value>Otomatik mod yalnızca harici GPU'ları kullanır; tümleşik bir GPU'yu kendiniz seçin.</value></data>
-  <data name="EmbHwWarningIntegratedGpu" xml:space="preserve"><value>Tümleşik GPU: sistem belleğini paylaşır ve genellikle CPU'dan yavaştır.</value></data>
+  <data name="EmbHwWarningIntegratedGpu" xml:space="preserve"><value>Tümleşik GPU: sistem belleğini paylaşır ve genellikle CPU'dan yavaştır. Yarım duyarlıklı (fp16) modeller hiçbir zaman bunun üzerinde çalışmaz.</value></data>
   <data name="EmbHwWarningCpuModel" xml:space="preserve"><value>Bu model CPU için yapılmıştır (int8): hızlı bir harici GPU yine de daha hızlı olabilir, küçük bir GPU daha yavaştır.</value></data>
   <data name="EmbHwWarningUntestedModel" xml:space="preserve"><value>Bu model bir GPU'da test edilmedi.</value></data>
   <data name="EmbHwCompatTitle" xml:space="preserve"><value>Bu makinede</value></data>
@@ -5747,4 +5747,46 @@
   <data name="LuRemainingUnknown" xml:space="preserve"><value>kalan süre henüz bilinmiyor</value></data>
   <data name="LuNotIndexing" xml:space="preserve"><value>Şu anda dizinleme yok</value></data>
   <data name="LuRemainingUnderMinute" xml:space="preserve"><value>bir dakikadan az kaldı</value></data>
+  <data name="EmbHwReasonDirectMlOutdated" xml:space="preserve"><value>DirectML {0} veya daha yenisini gerektirir (Windows 11 ya da DirectML yeniden dağıtılabilir paketi).</value></data>
+  <data name="EmbHwReasonNoCoreMl" xml:space="preserve"><value>Bu derlemede kullanılamaz (CoreML yok).</value></data>
+  <data name="EmbHwReasonIntegratedFp16" xml:space="preserve"><value>Tümleşik GPU'da yarım duyarlıklı (fp16) modeller için devre dışı: GPU sıfırlanma riski.</value></data>
+  <data name="EmbHwWarningCoreMlUnverified" xml:space="preserve"><value>CoreML henüz gerçek donanımda doğrulanmadı: yükleme veya embedding başarısız olursa model CPU'da çalışır.</value></data>
+  <data name="EmbHwUnavailableDirectMlOutdated" xml:space="preserve"><value>GPU embedding'leri DirectML {0} veya daha yenisini gerektirir. Bu Windows'un DirectML'i eksik ya da daha eski (Windows 10 ve Windows 11'in eski sürümleri): güncel Windows 11'e yükseltin veya aşağıdan DirectML yeniden dağıtılabilir paketini kurun. O zamana kadar yerel embedding modelleri CPU'da çalışır.</value></data>
+  <data name="EmbHwUnavailableNoCoreMl" xml:space="preserve"><value>Bu derlemenin ONNX Runtime'ı CoreML içermez: yerel embedding modelleri CPU'da çalışır.</value></data>
+  <data name="EmbHwCoreMlUnverifiedShort" xml:space="preserve"><value>CoreML, henüz doğrulanmadı</value></data>
+  <data name="EmbHwOnCoreMl" xml:space="preserve"><value>Apple GPU / Neural Engine (CoreML)</value></data>
+  <data name="EmbHwGpuCoreMl" xml:space="preserve"><value>CoreML: Mac'in tamamı için tek bir aygıt (GPU, Neural Engine ve CPU)</value></data>
+  <data name="EmbHwIntegratedFp16Note" xml:space="preserve"><value>Tümleşik GPU'lar yarım duyarlıklı (fp16) modeller için devre dışıdır: bir toplu iş, Windows'un bir GPU'nun ara vermeden çalışmasına izin verdiği süreden uzun sürebilir ve Windows bu durumda GPU'yu sıfırlar (Radeon 890M üzerinde ölçüldü; model ardından CPU'ya geri döner). int8 modeller tümleşik GPU'yu kullanmaya devam edebilir.</value></data>
+  <data name="EmbHwDirectMlInstalled" xml:space="preserve"><value>DirectML yeniden dağıtılabilir paketi {0} veri dizinine kurulu ve GPU embedding'leri için kullanılıyor.</value></data>
+  <data name="EmbHwDirectMlRestart" xml:space="preserve"><value>Değişikliğin etkili olması için ContextIndex'i yeniden başlatın.</value></data>
+  <data name="EmbHwDirectMlRemove" xml:space="preserve"><value>DirectML'i kaldır</value></data>
+  <data name="EmbHwDirectMlNeeded" xml:space="preserve"><value>Bu Windows DirectML {0} sağlıyor; GPU embedding'leri {1} veya daha yenisini gerektirir. Güncel Windows 11'e yükseltin ya da Microsoft'un DirectML yeniden dağıtılabilir paketini kurun.</value></data>
+  <data name="EmbHwDirectMlHow" xml:space="preserve"><value>ContextIndex resmî NuGet paketi {0} {1} ({2}) dosyasını nuget.org'dan indirir, NuGet kataloğundaki SHA-512 ile doğrular ve lisansını gösterir. DirectML.dll ancak lisansı kabul ettikten sonra veri dizininde tutulur; sistemde başka hiçbir şey değişmez.</value></data>
+  <data name="EmbHwDirectMlWaiting" xml:space="preserve"><value>Doğrulanmış bir indirme, lisansının kabul edilmesini bekliyor.</value></data>
+  <data name="EmbHwDirectMlCannotInstall" xml:space="preserve"><value>Yeniden dağıtılabilir paket burada kurulamaz (indirmesi kapalı ya da bu işlemci için paket yok). GPU embedding'leri güncel Windows 11'i gerektirir.</value></data>
+  <data name="EmbHwDirectMlDownload" xml:space="preserve"><value>DirectML'i indir…</value></data>
+  <data name="EmbHwDirectMlDiscard" xml:space="preserve"><value>İndirmeyi at</value></data>
+  <data name="EmbHwDirectMlInUse" xml:space="preserve"><value>Kullanılan DirectML: {0} ({1})</value></data>
+  <data name="EmbHwDirectMlOldVersion" xml:space="preserve"><value>{0} (eski bir sürüm)</value></data>
+  <data name="EmbHwDirectMlSourceSystem" xml:space="preserve"><value>Windows</value></data>
+  <data name="EmbHwDirectMlSourceInstalled" xml:space="preserve"><value>veri dizinindeki yeniden dağıtılabilir paket</value></data>
+  <data name="EmbHwDirectMlSourceApplication" xml:space="preserve"><value>uygulama klasörü</value></data>
+  <data name="EmbHwDirectMlLicenseTitle" xml:space="preserve"><value>DirectML yeniden dağıtılabilir paketinin lisansı</value></data>
+  <data name="EmbHwDirectMlLicenseIntro" xml:space="preserve"><value>{0} {1} indirildi ve doğrulandı ({2}). Lisansını okuyun: ancak kabul ettikten sonra kurulur.</value></data>
+  <data name="EmbHwDirectMlLicenseLink" xml:space="preserve"><value>nuget.org üzerindeki lisans</value></data>
+  <data name="EmbHwDirectMlLicenseAccept" xml:space="preserve"><value>Microsoft DirectML lisans koşullarını kabul ediyorum</value></data>
+  <data name="EmbHwDirectMlInstall" xml:space="preserve"><value>Kabul et ve kur</value></data>
+  <data name="EmbHwDirectMlInstalledToast" xml:space="preserve"><value>DirectML kuruldu: GPU embedding'leri artık kullanılabilir.</value></data>
+  <data name="EmbHwDirectMlInstalledRestartToast" xml:space="preserve"><value>DirectML kuruldu: kullanmak için ContextIndex'i yeniden başlatın.</value></data>
+  <data name="EmbHwDirectMlRemovedToast" xml:space="preserve"><value>DirectML yeniden dağıtılabilir paketi kaldırıldı.</value></data>
+  <data name="EmbHwDirectMlRemovedRestartToast" xml:space="preserve"><value>DirectML yeniden dağıtılabilir paketi ContextIndex yeniden başlatıldığında kaldırılır.</value></data>
+  <data name="Svc_DirectMlAdminOnly" xml:space="preserve"><value>DirectML yeniden dağıtılabilir paketini yalnızca yöneticiler kurabilir veya kaldırabilir.</value></data>
+  <data name="Svc_DirectMlNotNeeded" xml:space="preserve"><value>DirectML yeniden dağıtılabilir paketine burada gerek yok: bu sistemin DirectML'i yeterince yeni, paket zaten kurulu ya da bu derleme veya sistem DirectML kullanmıyor.</value></data>
+  <data name="Svc_DirectMlUnsupportedArchitecture" xml:space="preserve"><value>Bu işlemci mimarisi için DirectML yeniden dağıtılabilir paketi yok.</value></data>
+  <data name="Svc_DirectMlDownloadFailed" xml:space="preserve"><value>DirectML yeniden dağıtılabilir paketi indirilemedi: {0}</value></data>
+  <data name="Svc_DirectMlVerificationFailed" xml:space="preserve"><value>İndirilen DirectML paketi NuGet kataloğundaki SHA-512 ile eşleşmiyor; silindi.</value></data>
+  <data name="Svc_DirectMlNotDownloaded" xml:space="preserve"><value>Önce DirectML yeniden dağıtılabilir paketini indirin ve lisansını okuyun.</value></data>
+  <data name="Svc_DirectMlLicenseNotAccepted" xml:space="preserve"><value>Kurmadan önce gösterilen DirectML yeniden dağıtılabilir paketi lisansını kabul edin.</value></data>
+  <data name="Svc_DirectMlInstallFailed" xml:space="preserve"><value>DirectML yeniden dağıtılabilir paketi kurulamadı veya kaldırılamadı: {0}</value></data>
+  <data name="EmbHwDirectMlNeededMissing" xml:space="preserve"><value>Bu Windows'ta DirectML yok; GPU embedding'leri {0} veya daha yenisini gerektirir. Güncel Windows 11'e yükseltin ya da Microsoft'un DirectML yeniden dağıtılabilir paketini kurun.</value></data>
 </root>

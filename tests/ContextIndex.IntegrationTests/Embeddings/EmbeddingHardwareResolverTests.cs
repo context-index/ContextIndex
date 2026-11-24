@@ -58,8 +58,11 @@ public sealed class EmbeddingHardwareResolverTests
     [Fact]
     public void The_configured_adapter_steers_the_automatic_gpu_and_directml_configuration_means_every_model()
     {
-        // The configured adapter is used even when it is an integrated GPU (the deployment chose it).
-        Assert.Same(Integrated, EmbeddingHardwareResolver.Resolve(Machine(adapter: 0, gpus: [Integrated, Discrete]), Settings(), "p", Fp16).Gpu);
+        // The configured adapter is used even when it is an integrated GPU (the deployment chose it), but never for an fp16 model (GPU resets).
+        Assert.Same(Integrated, EmbeddingHardwareResolver.Resolve(Machine(EmbeddingAcceleration.DirectML, adapter: 0, gpus: [Integrated, Discrete]), Settings(), "p", Int8).Gpu);
+        var fp16 = EmbeddingHardwareResolver.Resolve(Machine(adapter: 0, gpus: [Integrated, Discrete]), Settings(), "p", Fp16);
+        Assert.Null(fp16.Gpu);
+        Assert.Equal(EmbeddingHardwareReasons.IntegratedFp16, fp16.Reason);
         // An adapter that does not exist falls back to the most capable GPU.
         Assert.Same(Discrete, EmbeddingHardwareResolver.Resolve(Machine(adapter: 7, gpus: [Integrated, Discrete]), Settings(), "p", Fp16).Gpu);
         Assert.Same(Discrete, EmbeddingHardwareResolver.Resolve(Machine(EmbeddingAcceleration.DirectML, gpus: [Integrated, Discrete]), Settings(), "p", Int8).Gpu);
@@ -104,16 +107,48 @@ public sealed class EmbeddingHardwareResolverTests
     }
 
     [Fact]
-    public void Automatic_never_takes_an_integrated_gpu_but_it_can_be_chosen()
+    public void Automatic_never_takes_an_integrated_gpu_but_it_can_be_chosen_for_int8_models()
     {
         var machine = Machine(gpus: [Integrated]);
         var automatic = EmbeddingHardwareResolver.Resolve(machine, Settings(), "p", Fp16);
         Assert.Null(automatic.Gpu);
         Assert.Equal(EmbeddingHardwareReasons.AutoNoDiscrete, automatic.Reason);
-        Assert.Same(Integrated, EmbeddingHardwareResolver.Resolve(machine, Settings(EmbeddingDeviceChoices.Gpu(Integrated)), "p", Fp16).Gpu);
-        var option = EmbeddingHardwareResolver.Options(machine, Fp16).Single(o => o.Gpu == Integrated);
+        Assert.Same(Integrated, EmbeddingHardwareResolver.Resolve(machine, Settings(EmbeddingDeviceChoices.Gpu(Integrated)), "p", Int8).Gpu);
+        var option = EmbeddingHardwareResolver.Options(machine, Int8).Single(o => o.Gpu == Integrated);
         Assert.True(option.Enabled);
         Assert.Equal(EmbeddingDeviceWarnings.IntegratedGpu, option.Warning);
+    }
+
+    /// <summary>
+    /// fp16 on an integrated GPU (DirectML) is disabled, not only warned about: measured on a Radeon 890M it reset the GPU (887A0006). A choice
+    /// stored before (the profile's or the default) runs on the CPU with the reason; int8 on the same GPU stays possible.
+    /// </summary>
+    [Fact]
+    public void Half_precision_models_never_run_on_an_integrated_gpu()
+    {
+        var machine = Machine(gpus: [Integrated, Discrete]);
+        var option = EmbeddingHardwareResolver.Options(machine, Fp16).Single(o => o.Gpu == Integrated);
+        Assert.Equal((false, EmbeddingHardwareReasons.IntegratedFp16, (string?)null), (option.Enabled, option.Reason, option.Warning));
+        Assert.True(EmbeddingHardwareResolver.Options(machine, Fp16).Single(o => o.Gpu == Discrete).Enabled);
+        foreach (var settings in new[] { Settings(own: EmbeddingDeviceChoices.Gpu(Integrated)), Settings(EmbeddingDeviceChoices.Gpu(Integrated)) })
+        {
+            var plan = EmbeddingHardwareResolver.Resolve(machine, settings, "p", Fp16);
+            Assert.Null(plan.Gpu);
+            Assert.Equal(EmbeddingHardwareReasons.IntegratedFp16, plan.Reason);
+            Assert.True(EmbeddingHardwareReasons.IsFallback(plan.Reason));
+            Assert.Same(Integrated, EmbeddingHardwareResolver.Resolve(machine, settings, "p", Int8).Gpu);
+        }
+        // A Hugging Face fp16 export (traits: made for the GPU) is treated like the catalog's fp16 model.
+        var traits = new EmbeddingModelTraits(GpuRecommended: true, 300L << 20);
+        Assert.Equal(EmbeddingHardwareReasons.IntegratedFp16,
+            EmbeddingHardwareResolver.Options(machine, "hf:org/model@1/onnx/model_fp16.onnx", traits).Single(o => o.Gpu == Integrated).Reason);
+        // The default of all models does not know the model: the integrated GPU stays selectable there, with its warning.
+        var defaultOption = EmbeddingHardwareResolver.Options(machine, null).Single(o => o.Gpu == Integrated);
+        Assert.Equal((true, EmbeddingDeviceWarnings.IntegratedGpu), (defaultOption.Enabled, defaultOption.Warning));
+        // A discrete-like GPU of unknown kind with its own memory is not affected.
+        var other = Integrated with { StableId = "name:other", Kind = GpuDeviceKind.Other, DedicatedMemoryBytes = 8L << 30 };
+        Assert.False(other.ResetRisk);
+        Assert.True(EmbeddingHardwareResolver.Options(Machine(gpus: [other]), Fp16).Single(o => o.Gpu == other).Enabled);
     }
 
     [Fact]
