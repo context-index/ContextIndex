@@ -79,7 +79,8 @@ Tutto il resto è identico in entrambe le modalità: stessi utenti, ruoli e perm
 
 :::tip[Modalità centralizzata con SQLite]
 
-La modalità centralizzata funziona con SQLite, ma in questo caso il pacchetto di diagnostica segnala <span class="ci-msg">Modalità centralizzata con SQLite: PostgreSQL è consigliato per utenti e indicizzazione simultanei.</span> SQLite consente una sola esecuzione di indicizzazione alla volta; PostgreSQL ne consente due per impostazione predefinita. Vedi
+La modalità centralizzata funziona con SQLite, ma in questo caso il pacchetto di diagnostica segnala <span class="ci-msg">Central mode on SQLite: PostgreSQL is
+recommended for concurrent users and indexing.</span> SQLite consente una sola esecuzione di indicizzazione alla volta; PostgreSQL ne consente due per impostazione predefinita. Vedi
 [Database](./database) e [PostgreSQL](../installation/postgresql).
 
 :::
@@ -128,20 +129,20 @@ tramite HTTP su un indirizzo interno.
 
 Vengono applicati solo gli header di inoltro dei proxy attendibili: l'indirizzo del client nel registro di audit, i limiti di frequenza e il blocco degli accessi
 si riferiscono quindi al client reale, non al proxy. Una voce non valida impedisce l'avvio con il messaggio
-<span class="ci-msg">ContextIndex:TrustedProxies: «…» non è un indirizzo IP.</span> oppure <span class="ci-msg">ContextIndex:TrustedNetworks:
-«…» non è una rete CIDR (ad es. 10.0.0.0/8).</span>
+<span class="ci-msg">ContextIndex:TrustedProxies: '…' is not an IP address.</span> oppure <span class="ci-msg">ContextIndex:TrustedNetworks:
+'…' is not a CIDR network (e.g. 10.0.0.0/8).</span>
 
 ### Messaggi all'avvio {#messages-at-startup}
 
 | Messaggio (log del server) | Causa | Soluzione |
 |---|---|---|
-| <span class="ci-msg">La modalità centralizzata serve HTTP non cifrato su un indirizzo diverso da quello di loopback. Usa HTTPS o un reverse proxy che termini TLS (e imposta ContextIndex:AllowInsecureHttp=true solo dietro un proxy di questo tipo).</span> | La modalità centralizzata rimane in ascolto su `http://` su un indirizzo di rete senza `AllowInsecureHttp`. | Configura HTTPS oppure anteponi un proxy TLS e imposta `AllowInsecureHttp=true`. |
-| <span class="ci-msg">Il server di autorizzazione OAuth non è disponibile: in modalità centralizzata, l'emittente e la risorsa non devono essere ricavati dall'header Host della richiesta. Configura ContextIndex:PublicBaseUrl (o un elenco esplicito in AllowedHosts) e riavvia il server.</span> | Modalità centralizzata con il server OAuth attivato, ma senza `PublicBaseUrl` né un elenco esplicito in `AllowedHosts`. Gli endpoint OAuth rifiutano le richieste. | Imposta `ContextIndex:PublicBaseUrl`. |
+| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | La modalità centralizzata rimane in ascolto su `http://` su un indirizzo di rete senza `AllowInsecureHttp`. | Configura HTTPS oppure anteponi un proxy TLS e imposta `AllowInsecureHttp=true`. |
+| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Modalità centralizzata con il server OAuth attivato, ma senza `PublicBaseUrl` né un elenco esplicito in `AllowedHosts`. Gli endpoint OAuth rifiutano le richieste. | Imposta `ContextIndex:PublicBaseUrl`. |
 
 Il [pacchetto di diagnostica](./monitoring#the-diagnostics-package) elenca anche le segnalazioni relative alla configurazione, ad esempio
-<span class="ci-msg">Modalità centralizzata senza AllowedSourceRoots: non è possibile registrare cartelle sorgente locali.</span>,
-<span class="ci-msg">AllowInsecureHttp è attivato; assicurati che davanti al server sia presente un reverse proxy che termini TLS.</span> e
-<span class="ci-msg">Il server OAuth è attivato in modalità centralizzata senza PublicBaseUrl; gli URL dei metadati vengono ricavati dalle richieste.</span>
+<span class="ci-msg">Central mode without AllowedSourceRoots: no local source folders can be registered.</span>,
+<span class="ci-msg">AllowInsecureHttp is enabled; make sure a TLS-terminating reverse proxy is in front of the server.</span> e
+<span class="ci-msg">The OAuth server is enabled in central mode without PublicBaseUrl; metadata URLs are derived from requests.</span>
 
 ## Casi d'uso {#use-cases}
 

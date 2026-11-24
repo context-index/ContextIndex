@@ -17,10 +17,10 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | [`GET /api/v1/admin/database-connectors`](#get-admin-database-connectors) | Tipi di connettore con il rispettivo unico profilo di connessione (le password non vengono mai restituite). | Amministratore |
 | [`GET /api/v1/admin/database-connectors/root-certificates`](#get-admin-database-connectors-root-certificates) | File dei certificati radice attendibili a cui un profilo può fare riferimento (dalla cartella dei certificati nella directory dei dati). | Amministratore |
 | [`GET /api/v1/admin/database-connectors/{type}`](#get-admin-database-connectors-type) | Il profilo di connessione di un tipo di connettore. | Amministratore |
-| [`POST /api/v1/admin/database-connectors/{type}`](#post-admin-database-connectors-type) | Crea il profilo di connessione di un tipo di connettore (409 se ne esiste già uno: un profilo per tipo). | Amministratore |
-| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Modifica o sostituisci il profilo di connessione (una password vuota mantiene quella memorizzata; la versione protegge dalle modifiche simultanee). | Amministratore |
-| [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | Rimuovi il profilo di connessione (409 finché i database dei progetti sul server sono in uso). | Amministratore |
-| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Verifica il profilo salvato o i valori non salvati: connettività, autenticazione, versione, TLS, CREATEDB, pgvector, privilegi. | Amministratore |
+| [`POST /api/v1/admin/database-connectors/{type}`](#post-admin-database-connectors-type) | Creare il profilo di connessione di un tipo di connettore (409 se ne esiste già uno: un profilo per tipo). | Amministratore |
+| [`PUT /api/v1/admin/database-connectors/{type}`](#put-admin-database-connectors-type) | Modificare o sostituire il profilo di connessione (una password vuota mantiene quella memorizzata; la versione protegge dalle modifiche simultanee). | Amministratore |
+| [`DELETE /api/v1/admin/database-connectors/{type}`](#delete-admin-database-connectors-type) | Rimuovere il profilo di connessione (409 finché i database dei progetti sul server sono in uso). | Amministratore |
+| [`POST /api/v1/admin/database-connectors/{type}/test`](#post-admin-database-connectors-type-test) | Verificare il profilo salvato o i valori non salvati: connettività, autenticazione, versione, TLS, CREATEDB, pgvector, privilegi. | Amministratore |
 
 ## `GET /api/v1/admin/database-connectors` {#get-admin-database-connectors}
 
@@ -30,7 +30,7 @@ Tipi di connettore con il rispettivo unico profilo di connessione (le password n
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -59,7 +59,7 @@ File dei certificati radice attendibili a cui un profilo può fare riferimento (
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Risposte**
 
@@ -88,7 +88,7 @@ Il profilo di connessione di un tipo di connettore.
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -117,7 +117,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/database-connectors/{type}` {#post-admin-database-connectors-type}
 
-Crea il profilo di connessione di un tipo di connettore (409 se ne esiste già uno: un profilo per tipo).
+Creare il profilo di connessione di un tipo di connettore (409 se ne esiste già uno: un profilo per tipo).
 
 La password viene crittografata con ASP.NET Core Data Protection. Un ruolo di runtime separato (senza CREATEDB) è facoltativo e consigliato. I valori vengono verificati prima del salvataggio: se il ruolo di provisioning accede ma non può creare database (non dispone di CREATEDB né dei privilegi di superutente), non viene salvato nulla e la risposta è 409 con il codice create-database-privilege-missing, il ruolo e la soluzione (ALTER ROLE ... CREATEDB;). Se il server non è raggiungibile, il profilo viene salvato con l'esito negativo del test.
 
@@ -126,7 +126,7 @@ La password viene crittografata con ASP.NET Core Data Protection. Un ruolo di ru
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -186,7 +186,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/database-connectors/{type}` {#put-admin-database-connectors-type}
 
-Modifica o sostituisci il profilo di connessione (una password vuota mantiene quella memorizzata; la versione protegge dalle modifiche simultanee).
+Modificare o sostituire il profilo di connessione (una password vuota mantiene quella memorizzata; la versione protegge dalle modifiche simultanee).
 
 La verifica avviene prima del salvataggio, come per POST: un ruolo di provisioning senza CREATEDB viene rifiutato con 409 (create-database-privilege-missing), a meno che i database dei progetti non usino già il profilo; in tal caso, la modifica viene salvata e il profilo rimane impossibilitato a creare database.
 
@@ -195,7 +195,7 @@ La verifica avviene prima del salvataggio, come per POST: un ruolo di provisioni
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -255,14 +255,14 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/database-connectors/{type}` {#delete-admin-database-connectors-type}
 
-Rimuovi il profilo di connessione (409 finché i database dei progetti sul server sono in uso).
+Rimuovere il profilo di connessione (409 finché i database dei progetti sul server sono in uso).
 
 | | |
 |---|---|
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -294,7 +294,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/database-connectors/{type}/test` {#post-admin-database-connectors-type-test}
 
-Verifica il profilo salvato o i valori non salvati: connettività, autenticazione, versione, TLS, CREATEDB, pgvector, privilegi.
+Verificare il profilo salvato o i valori non salvati: connettività, autenticazione, versione, TLS, CREATEDB, pgvector, privilegi.
 
 Ogni controllo ha esito verified, notPermitted, unknown o failed. Il server non viene modificato, a meno che allowProvisioningProbe=true non autorizzi esplicitamente la creazione e la rimozione di un database temporaneo.
 
@@ -303,7 +303,7 @@ Ogni controllo ha esito verified, notPermitted, unknown o failed. Il server non 
 | Accesso | Amministratore: il ruolo di amministratore. |
 | Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
 | Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
-| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+| Limite di frequenza | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
 
 **Parametri**
 
@@ -316,7 +316,7 @@ Ogni controllo ha esito verified, notPermitted, unknown o failed. Il server non 
 
 | Tipo di contenuto | Schema |
 |---|---|
-| `application/json` | [`DatabaseConnectorTestRequest`](#schema-databaseconnectortestrequest), può essere null |
+| `application/json` | [`DatabaseConnectorTestRequest`](#schema-databaseconnectortestrequest), ammette null |
 
 Esempio (Verificare il profilo salvato (controlli in sola lettura)):
 
@@ -371,11 +371,11 @@ Tipo: uno tra `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
 | `checks` | array di [`ConnectorCheck`](#schema-connectorcheck) | sì |  |
-| `serverVersion` | stringa, può essere null | no |  |
+| `serverVersion` | stringa, ammette null | no |  |
 | `elapsedMs` | intero (int64) | no |  |
 | `testedAt` | stringa (date-time) | no |  |
-| `trigger` | stringa, può essere null | no |  |
-| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), può essere null | no |  |
+| `trigger` | stringa, ammette null | no |  |
+| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), ammette null | no |  |
 | `lacksCreateDatabase` | booleano | no |  |
 | `canProvision` | booleano | no |  |
 | `reachable` | booleano | no |  |
@@ -385,19 +385,19 @@ Tipo: uno tra `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
 | `name` | stringa, ammette null | no |  |
-| `host` | stringa, può essere null | no |  |
+| `host` | stringa, ammette null | no |  |
 | `port` | intero (int32) | no |  |
-| `username` | stringa, può essere null | no |  |
-| `password` | stringa, può essere null | no |  |
-| `runtimeUsername` | stringa, può essere null | no |  |
-| `runtimePassword` | stringa, può essere null | no |  |
+| `username` | stringa, ammette null | no |  |
+| `password` | stringa, ammette null | no |  |
+| `runtimeUsername` | stringa, ammette null | no |  |
+| `runtimePassword` | stringa, ammette null | no |  |
 | `clearRuntimeRole` | booleano | no |  |
 | `sslMode` | stringa | no |  |
 | `certificateValidation` | stringa | no |  |
-| `rootCertificateFile` | stringa, può essere null | no |  |
+| `rootCertificateFile` | stringa, ammette null | no |  |
 | `connectTimeoutSeconds` | intero (int32) | no |  |
 | `commandTimeoutSeconds` | intero (int32) | no |  |
-| `maintenanceDatabase` | stringa, può essere null | no |  |
+| `maintenanceDatabase` | stringa, ammette null | no |  |
 | `version` | stringa, ammette null | no |  |
 
 ### `DatabaseConnectorSummary` {#schema-databaseconnectorsummary}
@@ -406,13 +406,13 @@ Tipo: uno tra `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 |---|---|---|---|
 | `connectorType` | stringa | sì |  |
 | `supported` | booleano | sì |  |
-| `profile` | [`DatabaseConnectorView`](#schema-databaseconnectorview), può essere null | sì |  |
+| `profile` | [`DatabaseConnectorView`](#schema-databaseconnectorview), ammette null | sì |  |
 
 ### `DatabaseConnectorTestRequest` {#schema-databaseconnectortestrequest}
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
-| `draft` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest), può essere null | no |  |
+| `draft` | [`DatabaseConnectorRequest`](#schema-databaseconnectorrequest), ammette null | no |  |
 | `allowProvisioningProbe` | booleano | no |  |
 
 ### `DatabaseConnectorView` {#schema-databaseconnectorview}
@@ -426,21 +426,21 @@ Tipo: uno tra `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 | `port` | intero (int32) | no |  |
 | `username` | stringa | sì |  |
 | `hasPassword` | booleano | no |  |
-| `runtimeUsername` | stringa, può essere null | no |  |
+| `runtimeUsername` | stringa, ammette null | no |  |
 | `hasRuntimePassword` | booleano | no |  |
 | `sslMode` | stringa | sì |  |
 | `certificateValidation` | stringa | sì |  |
-| `rootCertificateFile` | stringa, può essere null | no |  |
+| `rootCertificateFile` | stringa, ammette null | no |  |
 | `connectTimeoutSeconds` | intero (int32) | no |  |
 | `commandTimeoutSeconds` | intero (int32) | no |  |
 | `maintenanceDatabase` | stringa | sì |  |
 | `createdAt` | stringa (date-time) | no |  |
-| `createdBy` | stringa, può essere null | no |  |
+| `createdBy` | stringa, ammette null | no |  |
 | `updatedAt` | stringa (date-time) | no |  |
-| `updatedBy` | stringa, può essere null | no |  |
-| `lastTestedAt` | stringa (date-time), può essere null | no |  |
-| `lastTestSucceeded` | booleano, può essere null | no |  |
-| `lastTest` | [`ConnectorTestReport`](#schema-connectortestreport), può essere null | no |  |
+| `updatedBy` | stringa, ammette null | no |  |
+| `lastTestedAt` | stringa (date-time), ammette null | no |  |
+| `lastTestSucceeded` | booleano, ammette null | no |  |
+| `lastTest` | [`ConnectorTestReport`](#schema-connectortestreport), ammette null | no |  |
 | `projectDatabaseCount` | intero (int32) | no |  |
 | `version` | stringa | sì |  |
 
@@ -450,18 +450,18 @@ Tipo: uno tra `Verified`, `NotPermitted`, `Unknown`, `Failed`.
 |---|---|---|---|
 | `majorVersion` | intero (int32) | no |  |
 | `version` | stringa | no |  |
-| `versionText` | stringa, può essere null | no |  |
-| `platform` | stringa, può essere null | no |  |
+| `versionText` | stringa, ammette null | no |  |
+| `platform` | stringa, ammette null | no |  |
 | `operatingSystem` | stringa | no |  |
-| `distribution` | stringa, può essere null | no |  |
-| `managedService` | stringa, può essere null | no |  |
-| `role` | stringa, può essere null | no |  |
+| `distribution` | stringa, ammette null | no |  |
+| `managedService` | stringa, ammette null | no |  |
+| `role` | stringa, ammette null | no |  |
 | `superuser` | booleano | no |  |
 | `pgvectorStatus` | stringa | no |  |
-| `pgvectorVersion` | stringa, può essere null | no |  |
-| `pgvectorTrusted` | booleano, può essere null | no |  |
-| `pgvectorInTemplate1` | booleano, può essere null | no |  |
-| `host` | stringa, può essere null | no |  |
+| `pgvectorVersion` | stringa, ammette null | no |  |
+| `pgvectorTrusted` | booleano, ammette null | no |  |
+| `pgvectorInTemplate1` | booleano, ammette null | no |  |
+| `host` | stringa, ammette null | no |  |
 | `port` | intero (int32) | no |  |
 
 {/* END GENERATED API REFERENCE */}

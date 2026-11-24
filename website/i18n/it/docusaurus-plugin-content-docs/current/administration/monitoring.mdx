@@ -12,7 +12,7 @@ generati gli avvisi. Mostra anche i limiti in vigore e permette di scaricare il 
 Il monitoraggio è locale: i dati restano nel database dell'applicazione e nulla lascia la macchina a meno che non sia configurato un endpoint OpenTelemetry
 in [Osservabilità](./observability) (o tramite `OTEL_EXPORTER_OTLP_ENDPOINT`). Le pagine che mostrano questi dati sono descritte nella guida
 utente: [Dashboard operativa](../user-guide/operations-dashboard), [Monitor di sistema](../user-guide/system-monitor) e le pagine di analisi.
-Anche il registro dell'applicazione viene conservato su disco e puoi eseguire ricerche al suo interno da [Log](./logs).
+Anche il log dell'applicazione viene conservato su disco e puoi eseguire ricerche al suo interno da [Log](./logs).
 
 <Screenshot
   name="monitoring-settings/page"
@@ -33,7 +33,7 @@ Più in basso: <span class="ci-ui">Soglie di avviso</span>, la barra di salvatag
 <span class="ci-ui">Budget di utilizzo e risorse</span>.
 
 <span class="ci-ui">Salva</span> nella barra in fondo salva insieme le tre sezioni (<span class="ci-ui">Impostazioni di monitoraggio salvate.</span>); <span class="ci-ui">Annulla modifiche</span> le ricarica. Un valore fuori dall'intervallo consentito viene segnalato accanto al relativo campo con
-<span class="ci-msg">Inserisci un valore compreso tra … e ….</span> e con il messaggio a comparsa <span class="ci-msg">Correggere i campi evidenziati.</span>; in questo caso non viene salvato nulla. Ogni salvataggio viene registrato nel registro di audit (`monitoring-settings.updated`, con ciascuna modifica nel formato
+<span class="ci-msg">Inserire un valore compreso tra … e ….</span> e con il messaggio a comparsa <span class="ci-msg">Correggere i campi evidenziati.</span>; in questo caso non viene salvato nulla. Ogni salvataggio viene registrato nel registro di audit (`monitoring-settings.updated`, con ciascuna modifica nel formato
 `Name: old → new`). Se non è possibile leggere le impostazioni, la pagina mostra <span class="ci-msg">Impossibile caricare le impostazioni di monitoraggio.</span> con un pulsante per riprovare.
 
 ## Raccolta {#collection}
@@ -68,9 +68,9 @@ Più in basso: <span class="ci-ui">Soglie di avviso</span>, la barra di salvatag
 4. <span class="ci-ui">Spazio stimato</span>: per ciascun tipo di dati, <span class="ci-ui">Righe al giorno</span> (misurate negli ultimi giorni;
    `~` indica una stima), <span class="ci-ui">Conservato</span> e <span class="ci-ui">Dimensione stimata</span>. Si aggiorna mentre digiti.
    Per i dati il cui periodo di conservazione è impostato altrove, <span class="ci-ui">Modifica nelle relative impostazioni</span> rimanda alla pagina corrispondente.
-5. Il totale: <span class="ci-ui">Totale circa … (…). Le stime includono gli indici; dopo le eliminazioni, il file del database si riduce solo quando viene compattato.</span>
+5. Il totale: <span class="ci-ui">Totale circa … (…). Le stime includono gli indici; dopo le eliminazioni il file del database si riduce solo quando viene compattato.</span>
 
-Sotto il campo di ciascun livello, <span class="ci-ui">… a circa … righe al giorno</span> ne mostra la dimensione stimata.
+Sotto il campo di ciascun livello, <span class="ci-ui">… con circa … righe al giorno</span> ne mostra la dimensione stimata.
 
 | Impostazione | Valore predefinito | Intervallo |
 |---|---|---|
@@ -109,15 +109,15 @@ in quella pagina la conservazione dell'audit (con due conferme, vedi [Sicurezza 
 | <span class="ci-ui">Spazio libero su disco inferiore a</span> | 10 % | 0–99 | Spazio su disco insufficiente (il volume della directory dei dati) |
 | <span class="ci-ui">Controlla lo spazio libero su tutti i volumi</span> | disattivato | | <span class="ci-ui">Applica la soglia di spazio libero a ogni volume fisso, non solo a quello della cartella dati.</span> |
 | <span class="ci-ui">Avviso tempo di attività del disco</span> | 0 (disattivato) | 0–100 % | Disco occupato (media su 5 minuti) |
-| <span class="ci-ui">Avviso errori di rete</span> | 0 (disattivato) | 0–1,000,000 /min | Errori di rete (ricezione e invio, media su 5 minuti) |
+| <span class="ci-ui">Avviso errori di rete</span> | 0 (disattivato) | 0–1.000.000 /min | Errori di rete (ricezione e invio, media su 5 minuti) |
 | <span class="ci-ui">Avviso memoria GPU</span> | 0 (disattivato) | 0–100 % | Memoria GPU quasi piena. Disattivato per impostazione predefinita: i modelli di IA locali spesso occupano intenzionalmente tutta la memoria GPU. |
 | <span class="ci-ui">Avviso temperatura</span> | 0 (disattivato) | 0–150 °C | Temperatura elevata (qualsiasi sensore o GPU, media su 5 minuti) |
 | <span class="ci-ui">Tasso di errore dell'API HTTP (15 min)</span> | 10 % | 1–100 | Picco di errori dell'API HTTP (5xx e timeout) |
-| <span class="ci-ui">Richieste minime per il tasso di errore</span> | 20 | 1–1,000,000 | Il tasso di errore viene valutato solo oltre questo numero di richieste in 15 minuti. |
-| <span class="ci-ui">Richieste MCP rifiutate (15 min)</span> | 20 | 1–1,000,000 | Richieste MCP respinte (401/403) |
-| <span class="ci-ui">Richieste respinte dai limiti di frequenza (15 min)</span> | 100 | 0–1,000,000 | Limiti di frequenza raggiunti. <span class="ci-ui">Numero di richieste API e MCP respinte dai limiti di frequenza oltre il quale viene generato un avviso (0 = disattivato).</span> |
-| <span class="ci-ui">Soglia per richieste lente (P95)</span> | 3000 ms | 10–600,000 | Nessun avviso: le pagine di analisi segnalano le operazioni il cui 95° percentile supera questa soglia. |
-| <span class="ci-ui">L'indice diventa obsoleto dopo</span> | 72 h | 1–87,600 | Indice obsoleto, per i progetti con indicizzazione pianificata o attivata dal rilevamento delle modifiche la cui ultima esecuzione riuscita risale a prima di questo intervallo. |
+| <span class="ci-ui">Richieste minime per il tasso di errore</span> | 20 | 1–1.000.000 | Il tasso di errore viene valutato solo oltre questo numero di richieste in 15 minuti. |
+| <span class="ci-ui">Richieste MCP rifiutate (15 min)</span> | 20 | 1–1.000.000 | Richieste MCP respinte (401/403) |
+| <span class="ci-ui">Richieste respinte dai limiti di frequenza (15 min)</span> | 100 | 0–1.000.000 | Limiti di frequenza raggiunti. <span class="ci-ui">Numero di richieste API e MCP respinte dai limiti di frequenza oltre il quale viene generato un avviso (0 = disattivato).</span> |
+| <span class="ci-ui">Soglia per richieste lente (P95)</span> | 3000 ms | 10–600.000 | Nessun avviso: le pagine di analisi segnalano le operazioni il cui 95° percentile supera questa soglia. |
+| <span class="ci-ui">L'indice diventa obsoleto dopo</span> | 72 h | 1–87.600 | Indice obsoleto, per i progetti con indicizzazione pianificata o attivata dal rilevamento delle modifiche la cui ultima esecuzione riuscita risale a prima di questo intervallo. |
 
 <span class="ci-ui">0 disattiva questo avviso.</span> contrassegna le soglie che puoi disattivare. Gli avvisi compaiono nella
 campanella delle notifiche e nella [Dashboard operativa](../user-guide/operations-dashboard) e vengono inviati tramite e-mail, Telegram o
@@ -173,7 +173,7 @@ Modifica questi valori nella configurazione e riavvia; vedi il [riferimento dell
 <span class="ci-ui">Il pacchetto di diagnostica (ZIP) contiene versioni, provider, stato, risorse, impostazioni ed errori recenti ripuliti – nessun segreto, token, stringa di connessione, contenuto di documenti, testo di query o percorso del server. I download vengono registrati nell'audit.</span>
 Contiene, tra le altre cose, la versione, la modalità, il sistema operativo, il provider e la dimensione del database, i profili di embedding, le
 impostazioni di sistema e di monitoraggio, le notifiche aperte, un riepilogo delle risorse e i rilievi sulla configurazione (ad esempio
-<span class="ci-msg">I plugin sono abilitati; le approvazioni provengono solo dal database (Amministrazione → Plugin).</span>). Ogni download viene
+<span class="ci-msg">Plugins are enabled; approvals come only from the database (Administration → Plugins).</span>). Ogni download viene
 registrato come `diagnostics.exported`. Lo stesso pacchetto è disponibile tramite `GET /api/v1/admin/monitoring/diagnostics-package?format=zip|html|pdf`.
 Le etichette sono nella lingua dell'interfaccia indicata dal cookie delle impostazioni cultura, impostato dal [selettore della lingua](../user-guide/interface#language)
 (`.AspNetCore.Culture`); in sua assenza, sono in inglese. I precedenti parametri `?culture=` e `?ui-culture=` sono stati rimossi: per ottenere il pacchetto

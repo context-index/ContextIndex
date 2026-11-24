@@ -121,8 +121,8 @@ predefinito della pagina.
 Più lungo è l'intervallo, meno dettagliati sono i punti, così un intervallo lungo è veloce quanto uno breve. L'analisi delle richieste di questa pagina e
 di [Analisi MCP](./mcp-analytics) legge un punto al **minuto** fino a 6 ore, uno all'**ora** fino a 60 giorni e uno al
 **giorno** oltre tale durata. Quando i dati più dettagliati di un intervallo non sono più conservati o contengono moltissime righe, viene utilizzato il livello di dettaglio immediatamente inferiore. Ogni
-grafico indica la propria risoluzione: <span class="ci-ui">Un punto al minuto.</span>, <span class="ci-ui">Un punto all'ora.</span> o
-<span class="ci-ui">Un punto al giorno.</span> Il [Monitor di sistema](./system-monitor#time-range-and-history) ha livelli propri.
+grafico indica la propria risoluzione: <span class="ci-ui">Un punto per minuto.</span>, <span class="ci-ui">Un punto per ora.</span> o
+<span class="ci-ui">Un punto per giorno.</span> Il [Monitor di sistema](./system-monitor#time-range-and-history) ha livelli propri.
 
 La durata della conservazione dei dati delle richieste al minuto, orari e giornalieri viene impostata nelle [impostazioni di monitoraggio](../administration/monitoring)
 (valori predefiniti: 7, 90 e 1825 giorni). Il selettore di questa pagina permette di risalire fino ai dati giornalieri più vecchi.
@@ -200,7 +200,7 @@ Passa il puntatore su un punto per visualizzarne il valore. Un grafico senza dat
 
 <Screenshot name="api-analytics/groups" alt="La tabella Primi per Endpoint / strumento con richieste, frequenza, tasso di errore, P50, P95, P99, dimensione media delle risposte e richieste rifiutate" />
 
-<span class="ci-ui">Primi per …</span> elenca i gruppi di *Raggruppa per* (fino a 200), ordinabili per qualsiasi colonna:
+<span class="ci-ui">Principali per …</span> elenca i gruppi di *Raggruppa per* (fino a 200), ordinabili per qualsiasi colonna:
 
 | Colonna | Cosa mostra |
 |---|---|
@@ -221,7 +221,7 @@ stessi dati aggregati della pagina, mai i contenuti delle richieste.
 
 | Messaggio | Causa | Soluzione |
 |---|---|---|
-| <span class="ci-msg">Impossibile caricare le analisi.</span> | Non è stato possibile leggere il database. | <span class="ci-ui">Riprova</span>; controlla il registro del server e la pagina [Diagnostica](../administration/diagnostics). |
+| <span class="ci-msg">Impossibile caricare le analisi.</span> | Non è stato possibile leggere il database. | <span class="ci-ui">Riprova</span>; controlla il log del server e la pagina [Diagnostica](../administration/diagnostics). |
 | <span class="ci-ui">Nessuna richiesta in questo periodo.</span> | Non sono state effettuate richieste nell'intervallo, oppure i filtri escludono tutti i risultati. | Scegli un intervallo più lungo o seleziona <span class="ci-ui">Cancella filtri</span>. Se non viene mai registrato nulla, verifica che il monitoraggio sia attivo (`ContextIndex:Monitoring:Enabled` e l'interruttore per la raccolta nelle [Impostazioni di monitoraggio](../administration/monitoring)). |
 
 ## Casi d'uso {#use-cases}

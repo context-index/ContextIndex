@@ -255,7 +255,7 @@ sostituire il Collector (`deploy/grafana/alloy/config.alloy`).
 
 ### Senza Docker {#without-docker}
 
-Installa Prometheus, Loki, Tempo e Grafana come servizi (tramite i pacchetti o gli archivi delle versioni di ciascun progetto) con i file di configurazione
+Installa Prometheus, Loki, Tempo e Grafana come servizi (tramite i pacchetti o gli archivi di rilascio di ciascun progetto) con i file di configurazione
 di `deploy/grafana`, quindi esegui uno dei seguenti comandi:
 
 ```bash
@@ -301,8 +301,7 @@ dashboard mostra le tracce, le metriche e i log dell'host web senza dover aprire
 1. <span class="ci-ui">Memorizza i log</span> (attivo per impostazione predefinita). <span class="ci-ui">La console, il Windows Event Log e journald ricevono il log come prima in ogni caso.</span>
 2. <span class="ci-ui">Cartella dei log</span>: <span class="ci-ui">Vuoto: la cartella dei log nella directory dei dati. Una cartella locale, un'unità
    mappata o una condivisione UNC (`\\server\logs\contextindex`). Se non è scrivibile, viene usata la cartella predefinita e viene mostrato un
-   avviso.</span> Il percorso deve essere assoluto: <span class="ci-msg">Inserisci un percorso assoluto (ad esempio `D:\logs`,
-   `/var/log/contextindex` o `\\server\logs`).</span>
+   avviso.</span> Il percorso deve essere assoluto: <span class="ci-msg">Inserire un percorso assoluto (ad esempio `D:\logs`, `/var/log/contextindex` o `\\server\logs`).</span>
 3. <span class="ci-ui">Livello minimo</span> (predefinito Information): <span class="ci-ui">Le voci al di sotto di questo livello non vengono memorizzate. Le voci di sicurezza vengono sempre memorizzate.</span>
 4. <span class="ci-ui">Ruota a</span> (1–1024 MB, predefinito 32): <span class="ci-ui">Un file viene chiuso e compresso a questa dimensione e a mezzanotte (UTC).</span>
 5. <span class="ci-ui">Avvisa sotto</span> (predefinito 2048 MB): <span class="ci-ui">Spazio libero del volume della cartella dei log al di sotto del quale viene generato un avviso (0 = disattivato).</span>

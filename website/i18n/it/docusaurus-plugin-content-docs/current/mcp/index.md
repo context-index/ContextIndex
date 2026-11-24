@@ -21,7 +21,7 @@ Git, l'indice o la configurazione di ContextIndex.
 | Database | Apre l'indice in sola lettura; non crea, aggiorna o modifica mai un database | La connessione dell'host web |
 | Limite di richieste | Nessuno | Token bucket per chiave API, utente o indirizzo (`RemoteMcp:RequestsPerMinute`, valore predefinito 240) |
 | Analisi | Le chiamate agli strumenti vengono registrate con il trasporto `stdio` e il chiamante `local` | Le chiamate agli strumenti vengono registrate con il trasporto `http` e l'utente, l'id della chiave API o l'id del client OAuth |
-| Uso tipico | Il computer di uno sviluppatore con ContextIndex installato localmente | Un server di team (modalità centrale) o un container |
+| Uso tipico | Il computer di uno sviluppatore con ContextIndex installato localmente | Un server di team (modalità centralizzata) o un container |
 
 Entrambi i trasporti offrono gli stessi strumenti con gli stessi argomenti e risultati; la [guida di riferimento degli strumenti](./tools.md) si applica a entrambi. Puoi
 usarli contemporaneamente: più agenti possono eseguire ciascuno il proprio server stdio mentre l'host web serve `/mcp`.
@@ -42,7 +42,7 @@ Quando un client si connette (`initialize`), ContextIndex comunica:
 |---|---|
 | `serverInfo.name` | `contextindex` |
 | `serverInfo.version` | La versione del prodotto, la stessa restituita da `contextindex --version` e mostrata nell'interfaccia web (ad esempio `0.9.0-beta.1`) |
-| `capabilities` | `tools` e `logging`. Non sono disponibili risorse MCP né prompt: `resources/list` e `prompts/list` rispondono con l'errore JSON-RPC `-32601` (<span class="ci-msg">Il metodo «resources/list» non è disponibile.</span>). |
+| `capabilities` | `tools` e `logging`. Non sono disponibili risorse MCP né prompt: `resources/list` e `prompts/list` rispondono con l'errore JSON-RPC `-32601` (<span class="ci-msg">Method 'resources/list' is not available.</span>). |
 | `instructions` | Le istruzioni del server riportate di seguito. La maggior parte degli agenti le aggiunge al proprio prompt di sistema. |
 
 Le istruzioni del server, parola per parola:
@@ -81,8 +81,8 @@ Il trasporto HTTP è Streamable HTTP **senza stato**:
 - **Nessun segreto.** I risultati non contengono mai chiavi API, token o stringhe di connessione. I percorsi delle cartelle sorgente sul server sono mostrati solo ai
   chiamanti che possono gestire il progetto; le chiavi API, i token OAuth e il server stdio locale non li vedono mai.
 - **Nessuna informazione su altri progetti.** I risultati sono limitati ai progetti che il chiamante può leggere. Un progetto che il chiamante non può
-  leggere viene segnalato esattamente come uno che non esiste: <span class="ci-msg">Il progetto «…» non è stato trovato oppure non hai accesso
-  ad esso.</span>
+  leggere viene segnalato esattamente come uno che non esiste: <span class="ci-msg">Project '…' was not found or you do not have access
+  to it.</span>
 - **Nessun argomento memorizzato.** Le Analisi MCP registrano il nome dello strumento, la durata, l'esito e le dimensioni, mai gli argomenti o i risultati.
 - **Il server locale non modifica mai un database.** `contextindex mcp` rifiuta di avviarsi quando il database è assente o precedente alla versione del
   programma; vedi [contextindex mcp](../cli/mcp.md).

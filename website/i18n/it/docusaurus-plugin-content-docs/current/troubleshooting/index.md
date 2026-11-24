@@ -34,7 +34,7 @@ casella di ricerca in cima alla pagina, oppure parti da uno dei sintomi qui sott
 
 1. **Il messaggio esatto**, copiato come testo (non solo uno screenshot), e dove è apparso.
 2. **La versione**: `contextindex version` (versione, runtime, piattaforma).
-3. **L'installazione**: archivio di rilascio, Docker o compilazione dal codice sorgente; piattaforma; modalità Locale o Centrale; SQLite o PostgreSQL.
+3. **L'installazione**: archivio di rilascio, Docker o compilazione dal codice sorgente; piattaforma; modalità locale o centralizzata; SQLite o PostgreSQL.
 4. **Il log** relativo al momento in cui si è verificato il problema: la console, `journalctl -u contextindex` o `docker compose logs contextindex`.
 5. **`contextindex info`**: versione, directory dei dati, database e modelli in formato JSON (la stringa di connessione è oscurata).
 6. Per l'indicizzazione: la diagnostica dell'esecuzione (Monitoraggio → Processi di indicizzazione, seleziona l'esecuzione). Per la GPU: il motivo e il dettaglio tecnico

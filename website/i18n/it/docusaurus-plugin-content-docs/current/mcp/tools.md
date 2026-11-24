@@ -53,7 +53,7 @@ Gli strumenti del grafo accettano un argomento `entity` (o `table`): una **chiav
 
 I documenti e le sezioni non vengono risolti per nome. Quando un nome corrisponde a più entità e nessuna ha una definizione chiaramente più solida delle altre, la
 chiamata fallisce e riporta i candidati, ad esempio:
-<span class="ci-msg">«Orders» corrisponde a 2 entità. Usa una delle chiavi. Candidati: table:archive.orders (tabella, schema.sql:3), table:sales.orders (tabella, schema.sql:9)</span>
+<span class="ci-msg">'Orders' matches 2 entities. Use one of the keys. Candidates: table:archive.orders (table, schema.sql:3), table:sales.orders (table, schema.sql:9)</span>
 (al massimo 25 candidati). Ripeti la chiamata con una delle chiavi oppure restringi `projectIds`. Una chiave o un nome di entità deve contenere da 1 a 512 caratteri.
 
 ### Certezza {#certainty}
@@ -110,7 +110,7 @@ conoscenze già sottoposte a revisione passano `approvedOnly=true` e/o `committe
 **Arco del grafo**: `from`, `to`, `kind`, `certainty`, `resolution`, `evidence`, `crossProject`, `uncommittedOnly`, `localOnly`.
 
 **Completezza** (strumenti del grafo): `truncated`, `unresolvedReferences`, `ambiguousReferences`, `excludedInferredEdges`, `cyclesDetected`,
-`notes` (spiegazioni in linguaggio naturale come <span class="ci-msg">È stato raggiunto il limite di nodi; il risultato è troncato.</span>) e
+`notes` (spiegazioni in linguaggio naturale come <span class="ci-msg">The node limit was reached; the result is truncated.</span>) e
 `isComplete` (true quando nulla è stato troncato e non vi sono riferimenti non risolti o ambigui).
 
 **Grafo di esplorazione** (`get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`):
@@ -194,10 +194,10 @@ Ogni risultato: `documentId`, `chunkId`, `projectId`, `projectName`, `storage` (
 ```
 
 `modeUsed` differisce da `modeRequested` quando la ricerca ibrida non dispone di vettori per i progetti selezionati: la ricerca viene eseguita solo per parole chiave e
-`warnings` riporta <span class="ci-msg">La ricerca semantica non è disponibile per i progetti selezionati; i risultati si basano solo sulle parole chiave.</span> Altri
+`warnings` riporta <span class="ci-msg">Semantic search is unavailable for the selected projects; results are keyword-only.</span> Altri
 avvisi segnalano i progetti senza un modello di embedding, un modello non disponibile o i progetti il cui database ha restituito un errore (i relativi risultati sono assenti
-e `partial` è true). In assenza di progetti leggibili, il risultato è vuoto e contiene l'avviso <span class="ci-msg">Nessun progetto leggibile corrisponde
-alla richiesta.</span>
+e `partial` è true). In assenza di progetti leggibili, il risultato è vuoto e contiene l'avviso <span class="ci-msg">No readable projects match
+the request.</span>
 
 ## get_document {#get_document}
 
@@ -219,7 +219,7 @@ alla richiesta.</span>
 `truncated`, `nextStartLine` (in caso di troncamento: la riga da richiedere successivamente), `content` e, su richiesta, `outline[]` (`numbering`, `title`,
 `level`, `startLine`, `endLine`).
 
-Errori: <span class="ci-msg">Specifica un documentId oppure un projectId insieme a un percorso (source/relative/path.md).</span> ·
+Errori: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
 <span class="ci-msg">Il documento non è stato trovato oppure non si dispone dell'accesso.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}
@@ -236,12 +236,12 @@ Errori: <span class="ci-msg">Specifica un documentId oppure un projectId insieme
 | `maxDepth` | intero | `6` | Limitato all'intervallo 1–20. |
 | `maxNodes` | intero | `300` | Limitato all'intervallo 1–5000. |
 
-**Risultato.** `projectId`, `roots[]`, `issues[]`, `totalSections`, `returnedNodes`, `truncated` e la `note` <span class="ci-msg">Gerarchia della documentazione
-derivata dalla numerazione dei titoli e dalla struttura dei documenti. Non è un grafo delle dipendenze del codice.</span> Ogni nodo: `sectionId`,
+**Risultato.** `projectId`, `roots[]`, `issues[]`, `totalSections`, `returnedNodes`, `truncated` e la `note` <span class="ci-msg">Documentation
+hierarchy derived from heading numbering and document structure. It is not a code dependency graph.</span> Ogni nodo: `sectionId`,
 `documentId`, `path`, `numbering`, `title`, `level`, `startLine`, `endLine`, `parentResolution` (`structural` = stesso documento,
 `same-directory`, `source` = stessa cartella sorgente, `none` = radice o padre mancante), `issues` e `children[]`. Ogni problema: `type` (ad
-esempio `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span class="ci-msg">Non esiste alcuna sezione numerata 1 per
-1.1.</span>, <span class="ci-msg">Il padre 1.2 di 1.2.3 è ambiguo (2 candidati).</span>), `candidates`.
+esempio `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span class="ci-msg">No section numbered 1 exists for
+1.1.</span>, <span class="ci-msg">Parent 1.2 of 1.2.3 is ambiguous (2 candidates).</span>), `candidates`.
 
 ## get_table_details {#get_table_details}
 
@@ -337,8 +337,8 @@ Una modifica a un'entità modifica anche le sue parti: l'analisi parte dall'enti
 membri di una classe), elencate in `includedParts`.
 
 **Risultato.** `target` (nodo), `includedParts[]`, `affectedProjects[]`, `groups[]` (`kind`, `count`, `items[]`), `unresolvedEdges[]`,
-`cycles[]`, `completeness`, `includedCertainty`, `mermaid` (su richiesta) e il `disclaimer` <span class="ci-msg">Derivato esclusivamente da evidenze indicizzate
-e supportate dalle sorgenti. L'assenza di un risultato non dimostra l'assenza di una dipendenza.</span> Ogni elemento: `entity` (nodo), `distance`,
+`cycles[]`, `completeness`, `includedCertainty`, `mermaid` (su richiesta) e il `disclaimer` <span class="ci-msg">Derived from indexed,
+source-backed evidence only. Absence of a result does not prove absence of a dependency.</span> Ogni elemento: `entity` (nodo), `distance`,
 `pathCertainty` (il grado di certezza più basso lungo il percorso), `pathUncommitted`, `explanation` (la catena di dipendenze descritta a parole) e `path[]`
 (archi).
 
@@ -383,8 +383,8 @@ flowchart LR
 | `includePackages` | booleano | `false` | Elenca i pacchetti esterni di ciascun sottoprogetto con le relative versioni (altrimenti solo i conteggi). |
 | `maxNodes` | intero | `200` | Sottoprogetti e nodi delle cartelle per progetto, 1–1000. |
 
-**Risultato.** `projects[]` e `notes[]` (ad esempio <span class="ci-msg">Sono descritti solo i primi 10 dei 12 progetti accessibili in lettura; passa
-projectId per un altro progetto.</span>). Per progetto: `projectId`, `projectName`, `subProjectCount`, `solutions[]` (`key`, `name`, `kind`:
+**Risultato.** `projects[]` e `notes[]` (ad esempio <span class="ci-msg">Only the first 10 of 12 readable projects are described; pass
+projectId for another one.</span>). Per progetto: `projectId`, `projectName`, `subProjectCount`, `solutions[]` (`key`, `name`, `kind`:
 `solution` o `workspace`, `ecosystem`, `manifest`, `members` – membri della soluzione nel formato `folder/name`), `subProjects[]`, `dependencies[]`
 (`from`, `to`, `external`), `entryPoints[]` (`name`, `type`, `certainty`: verificato dal manifest o dedotto da una funzione `main` o
 una classe `Program`, `location`), `testProjects[]`, `folderTree[]` (`path`, `depth`, `files`, `kinds`, `subProject`), `sourceFolders[]`
@@ -486,38 +486,38 @@ e `timings` (durata delle fasi in millisecondi, byte letti, tempo e percentuale 
 | `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Vedi sopra. |
 
 **Risultato.** Un [grafo esplorabile](#shared-objects) con `view: "cross-project"`; i nodi dei progetti contengono `storage`, `status` e `counts`
-(`documents`, `entities`, `relations`). Se c'è un solo progetto leggibile, una nota indica <span class="ci-msg">Un solo progetto è leggibile
-o selezionato: non ci sono relazioni tra progetti da mostrare.</span>
+(`documents`, `entities`, `relations`). Se c'è un solo progetto leggibile, una nota indica <span class="ci-msg">Only one project is readable
+or selected: there are no cross-project relations to show.</span>
 
 ## Errori {#errors}
 
 Gli argomenti non validi e le informazioni mancanti vengono restituiti come **risultati degli strumenti con `isError: true`**, non come errori di protocollo. Il testo è
 `An error occurred invoking '<tool>': <message>`, ad esempio
-<span class="ci-msg">Si è verificato un errore durante l'invocazione di «search_knowledge»: Mode deve essere hybrid, keyword o semantic.</span>
+<span class="ci-msg">An error occurred invoking 'search_knowledge': Mode must be hybrid, keyword or semantic.</span>
 
 | Messaggio | Causa |
 |---|---|
-| <span class="ci-msg">Nessuna entità indicizzata corrisponde a «…».</span> | Nessuna entità con questa chiave o questo nome (nei progetti leggibili, dopo l'applicazione dei filtri). |
-| <span class="ci-msg">«…» corrisponde a N entità. Usa una delle chiavi. Candidati: …</span> | Nome ambiguo; vedi [Chiavi delle entità](#entity-keys). |
-| <span class="ci-msg">È richiesta una chiave o un nome di entità di 1-512 caratteri.</span> | `entity` vuoto o troppo lungo. |
-| <span class="ci-msg">Il progetto «…» non è stato trovato oppure non disponi dell'accesso.</span> | Progetto sconosciuto, disabilitato o non leggibile. |
-| <span class="ci-msg">La query deve contenere 1-1000 caratteri.</span> | `query` vuota o troppo lunga. |
-| <span class="ci-msg">Mode deve essere hybrid, keyword o semantic.</span> | `mode` non valido. |
-| <span class="ci-msg">La paginazione è limitata ai primi 1000 risultati; affina la query.</span> | `page` oltre il limite. |
-| <span class="ci-msg">direction deve essere downstream, upstream o both.</span> | `direction` non valido (`trace_dependencies`, `get_impact_diagram`). |
+| <span class="ci-msg">Nessuna entità indicizzata corrisponde a '…'.</span> | Nessuna entità con questa chiave o questo nome (nei progetti leggibili, dopo l'applicazione dei filtri). |
+| <span class="ci-msg">'…' matches N entities. Use one of the keys. Candidates: …</span> | Nome ambiguo; vedi [Chiavi delle entità](#entity-keys). |
+| <span class="ci-msg">An entity key or name of 1-512 characters is required.</span> | `entity` vuoto o troppo lungo. |
+| <span class="ci-msg">Project '…' was not found or you do not have access to it.</span> | Progetto sconosciuto, disabilitato o non leggibile. |
+| <span class="ci-msg">The query must contain 1-1000 characters.</span> | `query` vuota o troppo lunga. |
+| <span class="ci-msg">Mode must be hybrid, keyword or semantic.</span> | `mode` non valido. |
+| <span class="ci-msg">Pagination is limited to the first 1000 results; refine the query.</span> | `page` oltre il limite. |
+| <span class="ci-msg">direction must be downstream, upstream or both.</span> | `direction` non valido (`trace_dependencies`, `get_impact_diagram`). |
 | <span class="ci-msg">direction deve essere both, outgoing o incoming.</span> | `direction` non valido (`get_file_dependencies`). |
 | <span class="ci-msg">minimumCertainty deve essere verified, documented o inferred.</span> | `minimumCertainty` non valido. |
-| <span class="ci-msg">Specifica un documentId oppure un projectId insieme a un percorso (source/relative/path.md).</span> | `get_document` senza un documento. |
+| <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> | `get_document` senza un documento. |
 | <span class="ci-msg">Il documento non è stato trovato oppure non si dispone dell'accesso.</span> | Documento sconosciuto o non leggibile. |
-| <span class="ci-msg">È richiesta l'autenticazione.</span> | L'account del chiamante è diventato inutilizzabile (ad esempio bloccato) mentre la credenziale era ancora accettata. |
-| <span class="ci-msg">Impossibile completare la richiesta. L'errore è stato registrato.</span> | Errore imprevisto del server; i dettagli sono disponibili solo nel registro del server. |
+| <span class="ci-msg">Authentication is required.</span> | L'account del chiamante è diventato inutilizzabile (ad esempio bloccato) mentre la credenziale era ancora accettata. |
+| <span class="ci-msg">The request could not be completed. The error has been logged.</span> | Errore imprevisto del server; i dettagli sono disponibili solo nel log del server. |
 
 **Come vengono registrati e conteggiati gli errori.** Questi errori sono causati dalla richiesta (un progetto, un documento o un'entità sconosciuti, accesso negato,
 argomenti non validi o mancanti). Il server li registra come un'unica riga di livello **Informazioni** senza traccia dello stack, così un client che richiede un
 documento inesistente non riempie di errori la pagina [Registri](../administration/logs), l'esportazione dei registri, gli avvisi o i contatori
 degli errori. Le [Analisi MCP](../user-guide/mcp-analytics) li conteggiano come chiamate non riuscite con lo stato che l'API HTTP usa per lo stesso errore
 (400, 401, 403, 404 o 409). Solo gli errori imprevisti del server vengono registrati al livello **Errore** con la traccia dello stack; vengono conteggiati con stato 500 e il
-client riceve il messaggio generico <span class="ci-msg">Impossibile completare la richiesta. L'errore è stato registrato.</span>
+client riceve il messaggio generico <span class="ci-msg">The request could not be completed. The error has been logged.</span>
 
 Una chiamata annullata (il client invia `notifications/cancelled` o chiude la connessione) interrompe il lavoro sul server e viene registrata come
 annullata nelle analisi.

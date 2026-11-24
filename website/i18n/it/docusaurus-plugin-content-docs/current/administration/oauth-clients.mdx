@@ -149,7 +149,7 @@ Quando un client avvia l'accesso, l'utente accede a ContextIndex (se necessario)
 
 Sopra gli indicatori: <span class="ci-ui">… richiede l'accesso a ContextIndex come ….</span> con il nome visualizzato del client e il nome utente.
 
-1. <span class="ci-ui">ID client …; verrai reindirizzato a ….</span>: l'ID client e l'origine dell'URI di reindirizzamento. Se non è
+1. <span class="ci-ui">ID client …; al termine si verrà reindirizzati a ….</span>: l'ID client e l'origine dell'URI di reindirizzamento. Se non è
    l'applicazione che hai avviato, nega l'accesso.
 2. Gli ambiti, ciascuno con il relativo significato: `contextindex.read` <span class="ci-ui">cercare e leggere la conoscenza dei tuoi progetti</span>, `openid`
    <span class="ci-ui">confermare la tua identità</span>, `profile` <span class="ci-ui">il tuo nome utente</span>, `offline_access`
@@ -188,21 +188,21 @@ il client viene eliminato. Le chiavi di firma e crittografia vengono generate un
 | Cosa vedi | Causa | Soluzione |
 |---|---|---|
 | <span class="ci-ui">OAuth è disattivato</span>: <span class="ci-ui">Il server di autorizzazione OAuth è disattivato (ContextIndex:OAuth:Enabled=false).</span> | La configurazione ha disattivato il server OAuth. In questo caso, i client MCP usano solo chiavi API. | Imposta `ContextIndex:OAuth:Enabled` su `true` e riavvia. |
-| I client ricevono un errore da `/connect/…` su un server centrale: <span class="ci-msg">Il server di autorizzazione OAuth non è disponibile: in modalità centrale, l'emittente e la risorsa non devono essere ricavati dall'intestazione Host della richiesta. Configura ContextIndex:PublicBaseUrl (o AllowedHosts espliciti) e riavvia il server.</span> | Modalità centrale senza un URL di base pubblico. | Imposta `ContextIndex:PublicBaseUrl` (ad esempio `https://contextindex.example.org`) e riavvia. |
+| I client ricevono un errore da `/connect/…` su un server centrale: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Modalità centralizzata senza un URL di base pubblico. | Imposta `ContextIndex:PublicBaseUrl` (ad esempio `https://contextindex.example.org`) e riavvia. |
 | L'accesso tramite HTTP non crittografato da un altro computer non riesce. | Gli endpoint OAuth richiedono HTTPS, tranne che dallo stesso computer (loopback). | Usa HTTPS oppure, se il server si trova dietro un proxy che termina TLS, imposta `ContextIndex:AllowInsecureHttp`. |
 
 ## Messaggi e soluzioni {#messages-and-solutions}
 
 | Messaggio | Causa | Soluzione |
 |---|---|---|
-| <span class="ci-msg">È richiesto un nome visualizzato di 1-100 caratteri.</span> | Il nome è vuoto o troppo lungo. | Inserisci un nome più breve. |
-| <span class="ci-msg">L'ID client deve contenere 3-100 caratteri (lettere, cifre, '.', '_', ':', '-').</span> | Contiene un carattere non consentito oppure è troppo corto. | Correggi l'ID o lascia il campo vuoto. |
-| <span class="ci-msg">Esiste già un client OAuth con ID «…».</span> | L'ID è già in uso. | Scegli un altro ID o modifica il client esistente. |
-| <span class="ci-msg">È richiesto almeno un URI di reindirizzamento.</span> | Il campo è vuoto. | Inserisci l'URI di reindirizzamento indicato nella documentazione del client. |
-| <span class="ci-msg">Sono consentiti al massimo 10 URI di reindirizzamento.</span> | Sono presenti più di 10 righe. | Rimuovi gli URI non utilizzati. |
-| <span class="ci-msg">«…» non è un URI assoluto.</span> | È un percorso relativo o contiene un errore di battitura. | Scrivi l'URI completo di schema e host. |
-| <span class="ci-msg">«…» non deve contenere frammenti o informazioni utente.</span> | L'URI contiene `#…` o `user@`. | Rimuovili. |
-| <span class="ci-msg">«…» non è consentito: usa https, http://127.0.0.1, http://[::1] o http://localhost, oppure uno schema per uso privato a dominio inverso.</span> | HTTP non crittografato verso un altro host oppure uno schema non supportato. | Usa HTTPS o un indirizzo di loopback. |
+| <span class="ci-msg">A display name of 1-100 characters is required.</span> | Il nome è vuoto o troppo lungo. | Inserisci un nome più breve. |
+| <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> | Contiene un carattere non consentito oppure è troppo corto. | Correggi l'ID o lascia il campo vuoto. |
+| <span class="ci-msg">An OAuth client with ID '…' already exists.</span> | L'ID è già in uso. | Scegli un altro ID o modifica il client esistente. |
+| <span class="ci-msg">At least one redirect URI is required.</span> | Il campo è vuoto. | Inserisci l'URI di reindirizzamento indicato nella documentazione del client. |
+| <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | Sono presenti più di 10 righe. | Rimuovi gli URI non utilizzati. |
+| <span class="ci-msg">'…' is not an absolute URI.</span> | È un percorso relativo o contiene un errore di battitura. | Scrivi l'URI completo di schema e host. |
+| <span class="ci-msg">'…' must not contain a fragment or user info.</span> | L'URI contiene `#…` o `user@`. | Rimuovili. |
+| <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | HTTP non crittografato verso un altro host oppure uno schema non supportato. | Usa HTTPS o un indirizzo di loopback. |
 | <span class="ci-msg">Client OAuth non trovato.</span> | Il client è stato eliminato nel frattempo. | Ricarica la pagina. |
 
 ## Casi d'uso {#use-cases}

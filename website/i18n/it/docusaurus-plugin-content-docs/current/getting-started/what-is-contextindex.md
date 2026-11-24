@@ -20,13 +20,13 @@ scarichi un modello, verifichi la disponibilità di aggiornamenti, usi la ricerc
 | Area | Cosa offre | Approfondimenti |
 |---|---|---|
 | **Indicizzazione** | Un numero illimitato di cartelle e repository Git in sola lettura per progetto: documentazione (Markdown, testo, HTML e diagrammi SVG, Mermaid), codice (C#, SQL e Dart/Flutter con analizzatori semantici; TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP, Ruby, Swift, C/C++, shell, PowerShell e altri con un analizzatore strutturale) e configurazione (YAML, JSON, TOML, INI, Dockerfile, Makefile, manifest di compilazione). È incrementale: vengono riletti solo i file modificati. | [Progetti](../user-guide/projects), [Processi di indicizzazione](../user-guide/indexing-jobs) |
-| **Cerca** | Ricerca ibrida: ricerca per parole chiave (BM25) e ricerca semantica basata su embedding locali, combinate in un'unica classifica, con filtri per progetto, tipo, branch e percorso ed estratti con numeri di riga. | [Cerca](../user-guide/search) |
+| **Ricerca** | Ricerca ibrida: ricerca per parole chiave (BM25) e ricerca semantica basata su embedding locali, combinate in un'unica classifica, con filtri per progetto, tipo, branch e percorso ed estratti con numeri di riga. | [Cerca](../user-guide/search) |
 | **Grafo della conoscenza** | Applicazioni, servizi, classi, metodi, endpoint, tabelle, colonne, chiavi, trigger, procedure e le relative relazioni, ciascuna con un grado di certezza: *verificata*, *documentata*, *dedotta* o *sconosciuta*. | [Esplora conoscenza](../user-guide/knowledge-explorer), [Esplora grafo](../user-guide/graph-explorer) |
 | **Analisi dell'impatto** | Cosa potrebbe risentire della modifica di un'entità, a monte e a valle, anche tra progetti diversi, con percorsi, cicli e un diagramma Mermaid. | [Analisi dell'impatto](../user-guide/impact-analysis) |
 | **Chat IA** (facoltativa, disattivata per impostazione predefinita) | Risposte di un modello linguistico locale (llama.cpp, sulla CPU o su una GPU tramite Vulkan), basate sulle evidenze indicizzate, con citazioni validate. | [Chat IA](../user-guide/ai-chat), [Modelli IA locali](../user-guide/local-ai-models) |
 | **Server MCP** | 16 strumenti in sola lettura per agenti di programmazione: ricerca, documenti, tabelle, entità, relazioni, dipendenze, impatto, architettura, struttura del progetto e stato dell'indicizzazione. In locale tramite stdio, da remoto tramite HTTP con una chiave API o OAuth. | [MCP](../mcp/), [Collega un client](../mcp/connect-a-client) |
 | **API HTTP e CLI** | Un'API REST con versionamento e documentazione interattiva disponibile in `/api/docs`, e lo strumento da riga di comando `contextindex` per indicizzazione, ricerca, utenti, modelli, backup e migrazioni. | [API HTTP](../http-api/), [Riferimento della CLI](../cli/) |
-| **Server per il team** | Modalità Centrale protetta da HTTPS, PostgreSQL con pgvector, accesso aziendale (OpenID Connect), ruoli e permessi di progetto, chiavi API, un registro di audit, monitoraggio e notifiche. | [Modalità di distribuzione](../administration/deployment-modes) |
+| **Server per il team** | Modalità centralizzata protetta da HTTPS, PostgreSQL con pgvector, accesso aziendale (OpenID Connect), ruoli e permessi di progetto, chiavi API, un registro di audit, monitoraggio e notifiche. | [Modalità di distribuzione](../administration/deployment-modes) |
 
 L'interfaccia web è disponibile in nove lingue (inglese, tedesco, francese, spagnolo, italiano, portoghese, turco, greco e arabo)
 con un tema chiaro e uno scuro.
@@ -75,9 +75,9 @@ Entrambi usano la stessa directory dei dati e gli stessi database. I termini usa
 
 | Chi sei | Configurazione tipica |
 |---|---|
-| Uno sviluppatore sul proprio computer | L'archivio della release, SQLite, modalità Locale. Il tuo agente di programmazione avvia `contextindex mcp`. |
-| Un team | Un server centrale in modalità Centrale protetto da HTTPS, PostgreSQL con pgvector, accesso aziendale, MCP remoto con chiavi API. |
-| Stai valutando il prodotto | L'archivio della release o Docker Compose con SQLite e uno o due dei tuoi repository. |
+| Uno sviluppatore sul proprio computer | L'archivio di rilascio, SQLite, modalità locale. Il tuo agente di programmazione avvia `contextindex mcp`. |
+| Un team | Un server centrale in modalità centralizzata protetto da HTTPS, PostgreSQL con pgvector, accesso aziendale, MCP remoto con chiavi API. |
+| Stai valutando il prodotto | L'archivio di rilascio o Docker Compose con SQLite e uno o due dei tuoi repository. |
 
 ## Passi successivi {#next-steps}
 

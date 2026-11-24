@@ -52,18 +52,17 @@ l'esecuzione segnala un errore:
 |---|---|---|
 | *la cartella si sovrappone alla directory dei dati di ContextIndex, che non viene mai indicizzata.* | La cartella è la directory dei dati, si trova al suo interno oppure la contiene. | Scegli una cartella esterna alla directory dei dati. |
 | *la cartella si sovrappone a una posizione protetta dell'installazione di ContextIndex, che non viene mai indicizzata.* | La cartella del programma, un database esterno alla directory dei dati, backup o certificati. | Scegli un'altra cartella. |
-| *le distribuzioni centralizzate indicizzano solo le cartelle all'interno di ContextIndex:AllowedSourceRoots e non è configurata alcuna radice.* | Modalità Central senza radici sorgente. | Un amministratore configura `ContextIndex:AllowedSourceRoots` e riavvia il server. |
+| *le distribuzioni centralizzate indicizzano solo le cartelle all'interno di ContextIndex:AllowedSourceRoots e non è configurata alcuna radice.* | Modalità centralizzata senza radici sorgente. | Un amministratore configura `ContextIndex:AllowedSourceRoots` e riavvia il server. |
 | *la cartella non si trova all'interno di una radice sorgente consentita (ContextIndex:AllowedSourceRoots).* | La cartella è esterna a tutte le radici configurate. | Aggiungi una radice (ad esempio `ContextIndex__AllowedSourceRoots__1=/srv/docs`) e riavvia, oppure sposta la cartella. |
 | *la cartella è un collegamento la cui destinazione è esterna alle radici sorgente consentite (ContextIndex:AllowedSourceRoots).* | Un collegamento simbolico o una giunzione punta all'esterno delle radici. | Registra la destinazione all'interno di una radice oppure aggiungi la destinazione come radice. |
 | *i percorsi di rete (UNC) sono accettati solo all'interno di una radice UNC esplicitamente consentita (ContextIndex:AllowedSourceRoots).* | `\\server\share\…` senza una radice corrispondente. | Aggiungi la condivisione come radice (`ContextIndex__AllowedSourceRoots__2=\\fileserver\docs`). |
-| *la cartella non si trova su un'unità fissa locale e non sono configurate radici sorgente (ContextIndex:AllowedSourceRoots).* | Windows, modalità Local: un'unità di rete, ottica o sconosciuta. | Aggiungi l'unità o la cartella come radice, oppure copia i sorgenti su un'unità locale. |
+| *la cartella non si trova su un'unità fissa locale e non sono configurate radici sorgente (ContextIndex:AllowedSourceRoots).* | Windows, modalità locale: un'unità di rete, ottica o sconosciuta. | Aggiungi l'unità o la cartella come radice, oppure copia i sorgenti su un'unità locale. |
 | *l'host remoto non è consentito (ContextIndex:Git:AllowedRemoteHosts).* | Un mirror remoto su un host non presente nell'elenco. | Aggiungi l'host a `ContextIndex:Git:AllowedRemoteHosts`. |
 | *i percorsi di dispositivo (\\?\…, \\.\…) non sono accettati. …* | Un percorso di dispositivo Windows. | Inserisci un percorso di unità (`C:\…`) oppure un percorso UNC. |
 | *il server non riesce a risolvere il percorso: un collegamento simbolico o una giunzione al suo interno non è valido o non è accessibile. …* | Un collegamento non valido nel percorso. | Correggi il collegamento oppure registra direttamente la sua destinazione. |
 
 Le radici vengono lette all'avvio: riavvia dopo averle modificate. **Amministrazione → Diagnostica → Criteri per le cartelle sorgente** elenca tutte le
-cartelle registrate che violano i criteri (<span class="ci-ui">… cartelle registrate violano i criteri per le cartelle sorgente e non vengono
-indicizzate</span>), insieme alla voce di configurazione che le renderebbe consentite. Per le posizioni che nessuna configurazione può consentire viene mostrato
+cartelle registrate che violano i criteri (<span class="ci-ui">… cartelle registrate violano i criteri sulle sorgenti e non vengono indicizzate</span>), insieme alla voce di configurazione che le renderebbe consentite. Per le posizioni che nessuna configurazione può consentire viene mostrato
 <span class="ci-ui">La configurazione non può consentire questa posizione: modificare il percorso della cartella o rimuovere la cartella.</span>
 
 ### La cartella è assente o illeggibile {#the-folder-is-missing-or-unreadable}
@@ -84,14 +83,14 @@ prima del salvataggio: <span class="ci-ui">ContextIndex non analizza le cartelle
 
 | Messaggio | Causa | Soluzione |
 |---|---|---|
-| `Git is not installed or not on PATH.`, oppure nel log `Git is not available; Git-aware indexing falls back to file-system enumeration.` | Git non è disponibile. Le cartelle dell'albero di lavoro vengono lette come normali cartelle; le cartelle con una ref Git o un mirror remoto non possono essere lette. | Installa Git e aggiungilo al `PATH` dell'account che esegue ContextIndex (anche per i servizi e i launch agent). |
+| `Git is not installed or not on PATH.`, oppure nel log `Git is not available; Git-aware indexing falls back to file-system enumeration.` | Git non è disponibile. Le cartelle della directory di lavoro vengono lette come normali cartelle; le cartelle con una ref Git o un mirror remoto non possono essere lette. | Installa Git e aggiungilo al `PATH` dell'account che esegue ContextIndex (anche per i servizi e i launch agent). |
 | Nessuna indicazione di branch, commit o modifiche non confermate per un repository | Git rifiuta il repository perché appartiene a un altro utente (*proprietà dubbia*); la cartella viene letta come un normale insieme di file. | Esegui ContextIndex con l'account del proprietario oppure, per i repository attendibili, imposta `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true`. |
 | `Git ref '<ref>' was not found: …` | Il branch, il tag o il commit non esiste (oppure Git ha rifiutato il repository, vedi sopra). | Correggi la ref; recuperala nel repository con un fetch. |
 | `'<path>' is no longer a Git working tree.` | La cartella `.git` è stata rimossa o spostata. | Correggi il repository oppure imposta la modalità Git su <span class="ci-ui">Solo file system</span>. |
 | `Cloning the remote mirror failed: …` | URL errato, rete non disponibile o autenticazione non riuscita. ContextIndex non richiede mai credenziali (nessuna richiesta interattiva, nessun agente SSH). | Usa un URL senza credenziali incorporate, configura una chiave SSH con `ContextIndex:Git:SshCommand` (ad esempio `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`) e consenti l'host. |
 | `Fetching the remote mirror failed; indexing the last fetched state: …` (avviso) | Questa volta il repository remoto non era raggiungibile. | Viene indicizzato l'ultimo stato recuperato; correggi il problema di rete o le credenziali. |
 | `git … exceeded <n> s.` | Git ha impiegato più di 5 minuti (elenco dei file) o 30 minuti (clone o fetch). | Controlla il repository e la rete; per i repository molto grandi potrebbe essere necessario eseguire manualmente la prima clonazione. |
-| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Due cartelle sono worktree o branch diversi dello stesso repository e l'impostazione <span class="ci-ui">Combinazione di worktree/branch di un repository in un progetto</span> lo impedisce (impostazione predefinita in modalità Central). | Inserisci ciascun worktree in un progetto separato, indicizza l'altro branch come istantanea (modalità Git <span class="ci-ui">Branch / tag / commit</span>) oppure disabilita una cartella. |
+| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Due cartelle sono worktree o branch diversi dello stesso repository e l'impostazione <span class="ci-ui">Combinazione di worktree/branch di un repository in un progetto</span> lo impedisce (impostazione predefinita in modalità centralizzata). | Inserisci ciascun worktree in un progetto separato, indicizza l'altro branch come istantanea (modalità Git <span class="ci-ui">Branch / tag / commit</span>) oppure disabilita una cartella. |
 
 ## File mancanti dall'indice {#files-that-are-missing-from-the-index}
 
@@ -187,14 +186,14 @@ ancora in corso, la contrassegna come Interrotta.
 ### Monitoraggio delle modifiche non riuscito {#watch-failed}
 
 Una cartella di un progetto in modalità di monitoraggio che non può essere monitorata, o il cui processo di monitoraggio si arresta con un errore, ora viene sempre segnalata (le versioni
-precedenti si limitavano a registrare l'errore nel registro e le modifiche smettevano di essere indicizzate senza alcuna segnalazione):
+precedenti si limitavano a registrare l'errore nel log e le modifiche smettevano di essere indicizzate senza alcuna segnalazione):
 
 - La **pagina del progetto** mostra l'avviso <span class="ci-ui">Le modifiche non vengono monitorate.</span> con il motivo, ad esempio
   <span class="ci-msg">Impossibile monitorare le modifiche alla cartella «…»: è stato raggiunto il limite del sistema operativo per il monitoraggio dei file (Linux: aumenta
   fs.inotify.max_user_watches e fs.inotify.max_user_instances). Finché il monitoraggio non è attivo, le modifiche vengono indicizzate tramite esecuzioni manuali.</span>, oppure
   <span class="ci-msg">Impossibile monitorare le modifiche alla cartella «…»: …</span> e <span class="ci-msg">Il monitoraggio delle modifiche alla cartella «…» si è
   arrestato: …</span> con l'errore del sistema operativo.
-- La **notifica** <span class="ci-ui">Monitoraggio delle modifiche a … non riuscito</span> (tipo `indexing.watch_failed`, avviso, per gli utenti con accesso in lettura
+- La **notifica** <span class="ci-ui">Monitoraggio delle modifiche di … non riuscito</span> (tipo `indexing.watch_failed`, avviso, per gli utenti con accesso in lettura
   al progetto): <span class="ci-ui">… Il progetto è in modalità di monitoraggio: avvia manualmente l'indicizzazione per rilevare le modifiche finché il monitoraggio non torna
   a funzionare.</span> Si risolve automaticamente non appena la cartella viene nuovamente monitorata.
 - Un processo di monitoraggio che si è arrestato viene riavviato al ciclo successivo dello scheduler, quindi un problema transitorio si risolve da solo.
@@ -215,7 +214,7 @@ si applicano i limiti dell'host.
 ## Un indice non aggiornato {#a-stale-index}
 
 <span class="ci-ui">L'indice di … non è aggiornato</span>: nessuna esecuzione riuscita da oltre 72 ore (valore configurabile) per un progetto che non è in modalità
-Manuale. Il banner <span class="ci-ui">… potrebbe non essere aggiornato</span> indica che le sorgenti sono cambiate dopo l'ultima indicizzazione riuscita. Consulta le
+Manuale. Il banner <span class="ci-ui">… potrebbe essere obsoleto</span> indica che le sorgenti sono cambiate dopo l'ultima indicizzazione riuscita. Consulta le
 ultime esecuzioni del progetto per individuarne il motivo.
 
 ## Pagine correlate {#related-pages}
