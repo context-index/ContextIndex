@@ -89,7 +89,7 @@ public sealed class DurationFormatTests : IAsyncDisposable
         var uptime = One(cut, "[data-testid=runtime-uptime]").TextContent;
         Assert.Contains("29 د 56 ث", uptime, StringComparison.Ordinal);
         Assert.Contains("خامل 3 د 00 ث", uptime, StringComparison.Ordinal);
-        Assert.Contains("يُزال خلال 27 د 00 ث", One(cut, "[data-testid=runtime-unload]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("يُلغى تحميله خلال 27 د 00 ث", One(cut, "[data-testid=runtime-unload]").TextContent, StringComparison.Ordinal);
         Assert.Contains("عند 8192 رمز", One(cut, "[data-testid=runtime-per-chat]").TextContent, StringComparison.Ordinal);
         Assert.DoesNotMatch(@"\d+(h|m|s)\b", uptime + One(cut, "[data-testid=runtime-unload]").TextContent);
     }
