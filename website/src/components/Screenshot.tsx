@@ -16,6 +16,10 @@ import styles from './Screenshot.module.css';
  *
  * `marks` repeats the numbers of the image for the reader of the source: the build fails when they differ from the numbers drawn
  * into the image, so the numbered list below an image always matches it.
+ *
+ * `pending` marks a screenshot the generator does not make yet (a new screen): until it exists the page shows nothing in its place
+ * (a dashed placeholder with the name in the development server) instead of failing the build. Once the generator writes it, the
+ * image appears and its marks are checked like any other; then remove `pending`.
  */
 
 type Variant = {src: string; width: number; height: number; kind?: 'page' | 'detail'; marks?: string[]};
@@ -37,6 +41,8 @@ type Props = {
   marks?: Mark[];
   /** Largest display width in CSS pixels (defaults to the image's CSS width, limited by the column). */
   width?: number;
+  /** Not generated yet: render nothing (a placeholder in development) instead of failing the build. */
+  pending?: boolean;
 };
 
 const data = shots as unknown as Record<string, Shot>;
@@ -79,9 +85,19 @@ function Image({variant, theme, alt, width}: {variant: Variant; theme: string; a
   );
 }
 
-export default function Screenshot({name, alt, caption, marks = [], width}: Props): ReactNode {
+export default function Screenshot({name, alt, caption, marks = [], width, pending = false}: Props): ReactNode {
   const {i18n} = useDocusaurusContext();
   const shot = data[name];
+  if (!shot?.en && pending) {
+    return process.env.NODE_ENV === 'development' ? (
+      <figure className={clsx(styles.figure, styles.pending)}>
+        <figcaption className={styles.caption}>
+          Screenshot pending: <code>{name}</code>
+          {marks.length > 0 ? ` (${marks.map(mark => `${mark.n}=${mark.region}`).join(', ')})` : ''}
+        </figcaption>
+      </figure>
+    ) : null;
+  }
   if (!shot?.en) {
     throw new Error(`Screenshot "${name}" is missing; run the screenshot generator (tools/showcase --scenario docs).`);
   }

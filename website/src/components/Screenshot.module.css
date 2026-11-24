@@ -28,3 +28,10 @@
   font-size: 0.875rem;
   text-align: center;
 }
+
+/* A screenshot the generator does not make yet (development server only). */
+.pending {
+  padding: 1rem;
+  border: 1px dashed var(--ifm-color-emphasis-400);
+  border-radius: 8px;
+}

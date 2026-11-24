@@ -85,6 +85,10 @@ cause and its solution, readable by users and by new developers.
   image always matches it. The component shows the light or dark variant with the site's colour mode, the Arabic capture on Arabic
   pages and the English capture in every other language, at the image's own size (narrower when the column is narrower).
 
+  A screen the generator does not capture yet gets `pending`: `<Screenshot name="logs/page" pending alt="…" marks={[…]} />`. The
+  page then shows nothing in its place (a dashed placeholder with the name and marks in the development server) instead of failing
+  the build. Add the capture to `DocsScenario.cs` with the same name and marks, run the generator, and remove `pending`.
+
 ## Screenshots
 
 All screenshots come from the real application with real public projects (listed on the page *About → Example projects*). They
