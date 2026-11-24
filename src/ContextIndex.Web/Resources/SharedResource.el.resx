@@ -5494,4 +5494,7 @@
   <data name="MailLinkButton" xml:space="preserve"><value>Σύνδεση</value></data>
   <data name="MailLinkNote" xml:space="preserve"><value>Ο σύνδεσμος λειτουργεί μόνο στο πρόγραμμα περιήγησης όπου ζητήθηκε. Αν δεν τον ζητήσατε, αγνοήστε αυτό το email.</value></data>
   <data name="MailLinkReason" xml:space="preserve"><value>Λαμβάνετε αυτό το email επειδή ζητήθηκε σύνδεσμος σύνδεσης για τον λογαριασμό σας. Τα email ασφαλείας δεν μπορούν να απενεργοποιηθούν.</value></data>
+  <data name="Svc_HfEmbeddingNotOnnxFile" xml:space="preserve"><value>Επιλέξτε μια εξαγωγή ONNX του αποθετηρίου (model*.onnx στη ρίζα του αποθετηρίου ή στον φάκελο onnx/).</value></data>
+  <data name="Svc_HfEmbeddingIncompatible" xml:space="preserve"><value>Το «{0}» δεν μπορεί να εκτελεστεί με τον ενσωματωμένο πάροχο ONNX: {1}</value></data>
+  <data name="Svc_HfEmbeddingTrialFailed" xml:space="preserve"><value>Τα αρχεία επαληθεύτηκαν, αλλά η δοκιμαστική εκτέλεση απέτυχε, οπότε το μοντέλο αφαιρέθηκε ξανά: {0}</value></data>
 </root>

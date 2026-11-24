@@ -840,4 +840,26 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>Nur Einträge, deren Ziel diesen Text enthält.</value></data>
   <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>Nur fehlgeschlagene Aktionen.</value></data>
   <data name="Second_confirmation_for_turning_98258682" xml:space="preserve"><value>Zweite Bestätigung, um das automatische Löschen von Audit-Einträgen einzuschalten oder zu verkürzen (AuditRetentionDays).</value></data>
+  <data name="4_bit_weights_d5fc7ac5" xml:space="preserve"><value>4-Bit-Gewichte</value></data>
+  <data name="8_bit_quantized_CPU_dbfa8fde" xml:space="preserve"><value>8-Bit-quantisiert (CPU)</value></data>
+  <data name="A_model_whose_license_db9bd873" xml:space="preserve"><value>Ein Modell, dessen Lizenz akzeptiert werden muss</value></data>
+  <data name="A_repository_at_its_2e2f50e2" xml:space="preserve"><value>Ein Repository am festgelegten Commit (ONNX-Dateien mit Grössen und Prüfsummen, Tokenizer, Pooling, Dimensionen, maximale Sequenzlänge, Präfixe) und die Kompatibilitätsprüfung einer ONNX-Datei mit dem eingebauten Provider auf diesem Server (Standard: die empfohlene Datei).</value></data>
+  <data name="BGE_family_a1faff46" xml:space="preserve"><value>BGE-Familie</value></data>
+  <data name="Cancel_a_download_verified_ce3dd6e3" xml:space="preserve"><value>Einen Download abbrechen (geprüfte und unvollständige Dateien bleiben zum Fortsetzen erhalten) oder mit discard=true seine unvollständigen Dateien löschen.</value></data>
+  <data name="Delete_an_embedding_model_42ce065a" xml:space="preserve"><value>Ein von Hugging Face installiertes Embedding-Modell löschen (protokolliert). Profile, die es verwenden, erzeugen keine Embeddings mehr, bis es wieder installiert ist; gespeicherte Vektoren bleiben erhalten, bis die Wartung ungenutzte entfernt.</value></data>
+  <data name="E5_family_6140a52c" xml:space="preserve"><value>E5-Familie</value></data>
+  <data name="Embedding_models_installed_from_61d2dab7" xml:space="preserve"><value>Von Hugging Face installierte Embedding-Modelle (Repository, festgelegter Commit, Datei, Prüfsummen, Pooling, Dimensionen, Probelauf).</value></data>
+  <data name="Full_precision_55cf8022" xml:space="preserve"><value>Volle Genauigkeit</value></data>
+  <data name="Half_precision_GPU_bb1dda05" xml:space="preserve"><value>Halbe Genauigkeit (GPU)</value></data>
+  <data name="Id_of_an_embedding_08b2b282" xml:space="preserve"><value>Id eines Embedding-Modells von Hugging Face (hf-…, aus den Downloads oder der Liste der installierten Modelle).</value></data>
+  <data name="Largest_estimated_size_of_b7a75495" xml:space="preserve"><value>Grösste geschätzte Grösse der kleinsten ONNX-Datei in Bytes (Modelle unbekannter Grösse bleiben in der Liste).</value></data>
+  <data name="Only_models_tagged_multilingual_9ac2855a" xml:space="preserve"><value>Nur Modelle, die als mehrsprachig markiert sind oder mindestens fünf Sprachen angeben.</value></data>
+  <data name="Only_repositories_with_an_55dcc8e1" xml:space="preserve"><value>Nur Repositorys mit einer ONNX-Datei dieser Genauigkeit.</value></data>
+  <data name="Running_failed_and_paused_0b27db65" xml:space="preserve"><value>Laufende, fehlgeschlagene und pausierte Downloads von Embedding-Modellen von Hugging Face.</value></data>
+  <data name="Search_Hugging_Face_for_9fff5ced" xml:space="preserve"><value>Hugging Face nach Embedding-Modellen mit ONNX-Export durchsuchen (feature-extraction und sentence-similarity; zwei ausgehende HTTPS-Anfragen): Filter für Sprache, mehrsprachig, freizügige Lizenz, geschätzte Grösse und Genauigkeit; sortiert nach Downloads, Likes oder Aktualisierung.</value></data>
+  <data name="Search_text_for_Hugging_5edfcaf4" xml:space="preserve"><value>Suchtext für Embedding-Modelle auf Hugging Face (Familie, Autor, Sprache); leer listet die beliebtesten auf.</value></data>
+  <data name="Start_or_resume_downloading_e59ea5c2" xml:space="preserve"><value>Den Download einer ONNX-Datei eines Hugging-Face-Repositorys als Embedding-Modell starten (oder fortsetzen): zuerst auf Kompatibilität geprüft (abgelehnt, wenn sie nicht laufen kann), auf den Commit festgelegt, jede Datei geprüft (SHA-256 oder git-SHA-1), dann installiert und mit einem Probelauf getestet. Eine Lizenz, die keine übliche freizügige ist, braucht licenseAccepted=true (protokolliert).</value></data>
+  <data name="The_int8_export_of_aa3624ab" xml:space="preserve"><value>Der int8-Export von multilingual-e5-small (MIT, keine Zustimmung nötig)</value></data>
+  <data name="all_MiniLM_L6_v2_07db4e1f" xml:space="preserve"><value>all-MiniLM-L6-v2</value></data>
+  <data name="Xenova_multilingual_e5_small_48f3ea70" xml:space="preserve"><value>Xenova/multilingual-e5-small</value></data>
 </root>

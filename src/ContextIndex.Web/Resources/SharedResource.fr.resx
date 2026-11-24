@@ -5494,4 +5494,7 @@
   <data name="MailLinkButton" xml:space="preserve"><value>Se connecter</value></data>
   <data name="MailLinkNote" xml:space="preserve"><value>Le lien ne fonctionne que dans le navigateur où il a été demandé. Si vous ne l'avez pas demandé, ignorez cet e-mail.</value></data>
   <data name="MailLinkReason" xml:space="preserve"><value>Vous recevez cet e-mail parce qu'un lien de connexion a été demandé pour votre compte. Les e-mails de sécurité ne peuvent pas être désactivés.</value></data>
+  <data name="Svc_HfEmbeddingNotOnnxFile" xml:space="preserve"><value>Choisissez un export ONNX du dépôt (model*.onnx à la racine du dépôt ou dans le dossier onnx/).</value></data>
+  <data name="Svc_HfEmbeddingIncompatible" xml:space="preserve"><value>« {0} » ne peut pas fonctionner avec le fournisseur ONNX intégré : {1}</value></data>
+  <data name="Svc_HfEmbeddingTrialFailed" xml:space="preserve"><value>Les fichiers ont été vérifiés, mais l'inférence d'essai a échoué ; le modèle a donc été supprimé : {0}</value></data>
 </root>

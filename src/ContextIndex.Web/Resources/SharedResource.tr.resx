@@ -5494,4 +5494,7 @@
   <data name="MailLinkButton" xml:space="preserve"><value>Oturum aç</value></data>
   <data name="MailLinkNote" xml:space="preserve"><value>Bağlantı yalnızca istendiği tarayıcıda çalışır. Bunu siz istemediyseniz bu e-postayı yok sayın.</value></data>
   <data name="MailLinkReason" xml:space="preserve"><value>Bu e-postayı, hesabınız için bir oturum açma bağlantısı istendiği için alıyorsunuz. Güvenlik e-postaları kapatılamaz.</value></data>
+  <data name="Svc_HfEmbeddingNotOnnxFile" xml:space="preserve"><value>Deponun bir ONNX dışa aktarımını seçin (deponun kökünde veya onnx/ klasöründe model*.onnx).</value></data>
+  <data name="Svc_HfEmbeddingIncompatible" xml:space="preserve"><value>'{0}' yerleşik ONNX sağlayıcısıyla çalışamaz: {1}</value></data>
+  <data name="Svc_HfEmbeddingTrialFailed" xml:space="preserve"><value>Dosyalar doğrulandı ancak deneme çıkarımı başarısız oldu, bu yüzden model yeniden kaldırıldı: {0}</value></data>
 </root>

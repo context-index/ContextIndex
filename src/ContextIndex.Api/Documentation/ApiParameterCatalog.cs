@@ -749,6 +749,41 @@ public static partial class ApiParameterCatalog
             Examples = [new("huggingface", "Hugging Face token", "huggingface-token")],
         },
 
+        // ------------------------------------------------------------------ embedding models from Hugging Face
+        new()
+        {
+            Name = "q", Routes = ["api/v1/admin/models/huggingface/*"], Description = "Search text for Hugging Face embedding models (family, author, language); empty lists the most popular ones.",
+            Examples = [new("e5", "E5 family", "multilingual-e5"), new("bge", "BGE family", "bge-small")],
+        },
+        Flag("multilingual", "Only models tagged multilingual or listing at least five languages."),
+        new()
+        {
+            Name = "maxBytes", Description = "Largest estimated size of the smallest ONNX file in bytes (models of unknown size are kept).", Minimum = 1,
+            Examples = [new("500mb", "500 MB", 500_000_000L)],
+        },
+        new()
+        {
+            Name = "precision", Description = "Only repositories with an ONNX file of this precision.",
+            Values = [new("fp32", "Full precision"), new("fp16", "Half precision (GPU)"), new("int8", "8-bit quantized (CPU)"), new("q4", "4-bit weights")],
+            Examples = [new("int8", "8-bit quantized", "int8")],
+        },
+        new()
+        {
+            Name = "file", Description = "Path of the ONNX file in the repository (default: the recommended file).", MaxLength = 300,
+            Examples = [new("int8", "The int8 export", "onnx/model_quantized.onnx")],
+        },
+        new()
+        {
+            Name = "repository", Routes = ["api/v1/admin/models/huggingface/*"], Description = "Hugging Face repository (owner/name).",
+            RequiredMessage = "The repository (owner/name) is required.", MaxLength = 200,
+            Examples = [new("e5", "Xenova/multilingual-e5-small", "Xenova/multilingual-e5-small"), new("minilm", "all-MiniLM-L6-v2", "sentence-transformers/all-MiniLM-L6-v2")],
+        },
+        new()
+        {
+            Name = "id", In = "path", Routes = ["api/v1/admin/models/huggingface/*"], Description = "Id of an embedding model from Hugging Face (hf-…, from the downloads or the installed list).",
+            Examples = [new("model", "A model id", "hf-bge-small-en-v1.5-int8-1a2b3c4d")],
+        },
+
         // ------------------------------------------------------------------ notifications
         new()
         {

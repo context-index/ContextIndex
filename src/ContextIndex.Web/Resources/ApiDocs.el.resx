@@ -840,4 +840,26 @@ strings, οι τιμές null παραλείπονται.
   <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>Μόνο εγγραφές των οποίων ο στόχος περιέχει αυτό το κείμενο.</value></data>
   <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>Μόνο αποτυχημένες ενέργειες.</value></data>
   <data name="Second_confirmation_for_turning_98258682" xml:space="preserve"><value>Δεύτερη επιβεβαίωση για την ενεργοποίηση ή τη σύντμηση της αυτόματης διαγραφής εγγραφών ελέγχου (AuditRetentionDays).</value></data>
+  <data name="4_bit_weights_d5fc7ac5" xml:space="preserve"><value>Βάρη 4 bit</value></data>
+  <data name="8_bit_quantized_CPU_dbfa8fde" xml:space="preserve"><value>Κβαντισμένο 8 bit (CPU)</value></data>
+  <data name="A_model_whose_license_db9bd873" xml:space="preserve"><value>Ένα μοντέλο του οποίου η άδεια πρέπει να γίνει αποδεκτή</value></data>
+  <data name="A_repository_at_its_2e2f50e2" xml:space="preserve"><value>Ένα αποθετήριο στο καρφιτσωμένο commit (αρχεία ONNX με μεγέθη και αθροίσματα ελέγχου, tokenizer, pooling, διαστάσεις, μέγιστο μήκος ακολουθίας, προθέματα) και ο έλεγχος συμβατότητας ενός αρχείου ONNX με τον ενσωματωμένο πάροχο σε αυτόν τον διακομιστή (προεπιλογή: το προτεινόμενο αρχείο).</value></data>
+  <data name="BGE_family_a1faff46" xml:space="preserve"><value>Οικογένεια BGE</value></data>
+  <data name="Cancel_a_download_verified_ce3dd6e3" xml:space="preserve"><value>Ακύρωση μιας λήψης (τα επαληθευμένα και τα μερικά αρχεία διατηρούνται για συνέχιση) ή, με discard=true, διαγραφή των μερικών αρχείων της.</value></data>
+  <data name="Delete_an_embedding_model_42ce065a" xml:space="preserve"><value>Διαγραφή ενός μοντέλου embedding που εγκαταστάθηκε από το Hugging Face (καταγράφεται). Τα προφίλ που το χρησιμοποιούν σταματούν να υπολογίζουν embeddings μέχρι να εγκατασταθεί ξανά· τα αποθηκευμένα διανύσματα διατηρούνται μέχρι η συντήρηση να αφαιρέσει όσα δεν χρησιμοποιούνται.</value></data>
+  <data name="E5_family_6140a52c" xml:space="preserve"><value>Οικογένεια E5</value></data>
+  <data name="Embedding_models_installed_from_61d2dab7" xml:space="preserve"><value>Μοντέλα embedding που εγκαταστάθηκαν από το Hugging Face (αποθετήριο, καρφιτσωμένο commit, αρχείο, αθροίσματα ελέγχου, pooling, διαστάσεις, δοκιμαστική εκτέλεση).</value></data>
+  <data name="Full_precision_55cf8022" xml:space="preserve"><value>Πλήρης ακρίβεια</value></data>
+  <data name="Half_precision_GPU_bb1dda05" xml:space="preserve"><value>Μισή ακρίβεια (GPU)</value></data>
+  <data name="Id_of_an_embedding_08b2b282" xml:space="preserve"><value>Αναγνωριστικό μοντέλου embedding από το Hugging Face (hf-…, από τις λήψεις ή τη λίστα εγκατεστημένων).</value></data>
+  <data name="Largest_estimated_size_of_b7a75495" xml:space="preserve"><value>Μέγιστο εκτιμώμενο μέγεθος του μικρότερου αρχείου ONNX σε byte (τα μοντέλα άγνωστου μεγέθους διατηρούνται).</value></data>
+  <data name="Only_models_tagged_multilingual_9ac2855a" xml:space="preserve"><value>Μόνο μοντέλα με ετικέτα πολύγλωσσα ή που αναφέρουν τουλάχιστον πέντε γλώσσες.</value></data>
+  <data name="Only_repositories_with_an_55dcc8e1" xml:space="preserve"><value>Μόνο αποθετήρια με αρχείο ONNX αυτής της ακρίβειας.</value></data>
+  <data name="Running_failed_and_paused_0b27db65" xml:space="preserve"><value>Λήψεις μοντέλων embedding από το Hugging Face σε εξέλιξη, αποτυχημένες και σε παύση.</value></data>
+  <data name="Search_Hugging_Face_for_9fff5ced" xml:space="preserve"><value>Αναζήτηση στο Hugging Face για μοντέλα embedding με εξαγωγή ONNX (feature-extraction και sentence-similarity· δύο εξερχόμενα αιτήματα HTTPS): φίλτρα για γλώσσα, πολύγλωσσα, ελαστική άδεια, εκτιμώμενο μέγεθος και ακρίβεια· ταξινόμηση κατά λήψεις, likes ή ενημέρωση.</value></data>
+  <data name="Search_text_for_Hugging_5edfcaf4" xml:space="preserve"><value>Κείμενο αναζήτησης για μοντέλα embedding του Hugging Face (οικογένεια, δημιουργός, γλώσσα)· κενό εμφανίζει τα πιο δημοφιλή.</value></data>
+  <data name="Start_or_resume_downloading_e59ea5c2" xml:space="preserve"><value>Έναρξη (ή συνέχιση) λήψης ενός αρχείου ONNX ενός αποθετηρίου Hugging Face ως μοντέλο embedding: πρώτα ελέγχεται η συμβατότητα (απορρίπτεται αν δεν μπορεί να εκτελεστεί), καρφιτσώνεται στο commit, κάθε αρχείο επαληθεύεται (SHA-256 ή git SHA-1), έπειτα εγκαθίσταται και δοκιμάζεται με δοκιμαστική εκτέλεση. Άδεια που δεν είναι τυπική ελαστική απαιτεί licenseAccepted=true (καταγράφεται).</value></data>
+  <data name="The_int8_export_of_aa3624ab" xml:space="preserve"><value>Η εξαγωγή int8 του multilingual-e5-small (MIT, χωρίς ανάγκη αποδοχής)</value></data>
+  <data name="all_MiniLM_L6_v2_07db4e1f" xml:space="preserve"><value>all-MiniLM-L6-v2</value></data>
+  <data name="Xenova_multilingual_e5_small_48f3ea70" xml:space="preserve"><value>Xenova/multilingual-e5-small</value></data>
 </root>

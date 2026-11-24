@@ -328,7 +328,7 @@ public static class ApiEndpoints
             .WithSummary("Built-in embedding models and their download state.").Produces(StatusCodes.Status200OK, contentType: "application/json");
         admin.MapPost("/models/{id}/download", async (HttpContext http, ModelDownloadService models, IAuditLog audit, string id, [FromQuery] bool? acceptLicense) =>
             {
-                var model = ModelCatalog.Find(id);
+                var model = ModelCatalog.IsBuiltIn(id) ? ModelCatalog.Find(id) : null;
                 if (model is null) return Results.Problem($"Unknown model '{id}'.", statusCode: 404);
                 if (model.RequiresLicenseAcceptance && acceptLicense != true)
                     return Results.Problem($"Downloading '{model.Id}' requires accepting its license ({model.License}: {model.LicenseUrl}); repeat the request with acceptLicense=true.",
@@ -361,6 +361,7 @@ public static class ApiEndpoints
             })
             .Audited("model.deleted").WithSummary("Delete the files of an installed built-in embedding model (audited). Stored vectors are kept until maintenance removes unused ones.")
             .Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+        admin.MapHfEmbeddingModels();
         admin.MapGet("/users", async (HttpContext http, UserService users) => Results.Ok(await users.ListAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
             .WithSummary("Users with roles.").Produces<IReadOnlyList<UserSummary>>();
         admin.MapGet("/permissions", async (HttpContext http, UserService users, string? projectId) =>
