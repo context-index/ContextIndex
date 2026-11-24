@@ -34,7 +34,7 @@
   <data name="apiClient.authOptions.httpBearer" xml:space="preserve"><value>HTTP Bearer</value></data>
   <data name="apiClient.authOptions.oauth2AuthorizationFlow" xml:space="preserve"><value>Authorization code OAuth2</value></data>
   <data name="apiClient.authOptions.oauth2ClientCredentials" xml:space="preserve"><value>Client credentials OAuth2</value></data>
-  <data name="apiClient.authOptions.oauth2DeviceAuthorization" xml:space="preserve"><value>OAuth2 Device Authorization</value></data>
+  <data name="apiClient.authOptions.oauth2DeviceAuthorization" xml:space="preserve"><value>Device authorization OAuth2</value></data>
   <data name="apiClient.authOptions.oauth2Implicit" xml:space="preserve"><value>Flusso implicito OAuth2</value></data>
   <data name="apiClient.authOptions.oauth2Password" xml:space="preserve"><value>Flusso password OAuth2</value></data>
   <data name="apiClient.authSelector.addGroup" xml:space="preserve"><value>Aggiungi nuova autenticazione</value></data>
@@ -151,7 +151,7 @@
   <data name="apiClient.oauth2.waitingForAuthorization" xml:space="preserve"><value>In attesa di autorizzazione…</value></data>
   <data name="apiClient.oauthScopesAddModal.add" xml:space="preserve"><value>Aggiungi scope</value></data>
   <data name="apiClient.oauthScopesAddModal.description" xml:space="preserve"><value>Descrizione:</value></data>
-  <data name="apiClient.oauthScopesAddModal.duplicate" xml:space="preserve"><value>Esiste già uno scope denominato "{name}".</value></data>
+  <data name="apiClient.oauthScopesAddModal.duplicate" xml:space="preserve"><value>Esiste già uno scope denominato “{name}”.</value></data>
   <data name="apiClient.oauthScopesAddModal.edit" xml:space="preserve"><value>Modifica scope</value></data>
   <data name="apiClient.oauthScopesAddModal.name" xml:space="preserve"><value>Nome:</value></data>
   <data name="apiClient.oauthScopesAddModal.readUserData" xml:space="preserve"><value>Leggere i dati utente</value></data>
@@ -410,7 +410,7 @@
   <data name="developerTools.unknownError" xml:space="preserve"><value>Si è verificato un errore sconosciuto</value></data>
   <data name="developerTools.uploadDocument" xml:space="preserve"><value>Carica documento</value></data>
   <data name="developerTools.waitlistBack" xml:space="preserve"><value>Indietro</value></data>
-  <data name="developerTools.waitlistEmail" xml:space="preserve"><value>Email</value></data>
+  <data name="developerTools.waitlistEmail" xml:space="preserve"><value>E-mail</value></data>
   <data name="developerTools.waitlistError" xml:space="preserve"><value>Ops! Qualcosa è andato storto, riprova</value></data>
   <data name="developerTools.waitlistPlaceholder" xml:space="preserve"><value>you@example.com</value></data>
   <data name="developerTools.waitlistRateLimit" xml:space="preserve"><value>Troppe iscrizioni, riprova tra poco</value></data>
