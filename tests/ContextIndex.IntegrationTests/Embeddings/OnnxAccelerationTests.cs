@@ -15,7 +15,7 @@ public sealed class OnnxAccelerationTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    /// <summary>True when this build contains the DirectML execution provider (Windows build with -p:ContextIndexDirectML=true).</summary>
+    /// <summary>True when this build contains the DirectML execution provider (a Windows build, unless made with -p:ContextIndexDirectML=false).</summary>
     private static bool DirectMLBuild => OrtEnv.Instance().GetAvailableProviders().Contains("DmlExecutionProvider");
 
     [Theory]
@@ -157,6 +157,38 @@ public sealed class OnnxAccelerationTests
     }
 
     /// <summary>
+    /// Unload frees the model while calls that run finish on their sessions; the next call loads it again where it is planned. An unloaded
+    /// (or never loaded) model reports false. Runs everywhere with CONTEXTINDEX_TEST_MODEL_DIR.
+    /// </summary>
+    [Fact]
+    public async Task Unload_frees_the_model_after_running_calls_and_the_next_call_loads_it_again()
+    {
+        var dir = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODEL_DIR");
+        Assert.SkipWhen(dir is null || !File.Exists(Path.Combine(dir, "model.onnx")), "Set CONTEXTINDEX_TEST_MODEL_DIR to a folder with model.onnx and tokenizer.json.");
+        var planner = new SwitchingPlanner();
+        using var provider = Provider(dir!, EmbeddingAcceleration.Auto, planner);
+        Assert.False(provider.Unload());
+        var first = await provider.EmbedAsync(["Bestellungen werden nachts archiviert."], EmbeddingPurpose.Query, Ct);
+        Assert.True(provider.Execution.Loaded);
+
+        // Calls running while the model is unloaded complete (reference-counted sessions).
+        var passages = OnnxEmbeddingEquivalenceTests.Passages();
+        var calls = Enumerable.Range(0, 4).Select(_ => Task.Run(() => provider.EmbedAsync(passages, EmbeddingPurpose.Passage, Ct), Ct)).ToList();
+        await Task.Delay(50, Ct);
+        provider.Unload();
+        foreach (var vectors in await Task.WhenAll(calls))
+            Assert.All(vectors, v => Assert.InRange(TensorPrimitives.Norm(v), 0.999f, 1.001f));
+
+        provider.Unload();
+        Assert.False(provider.Execution.Loaded);
+        Assert.Equal("not loaded", provider.ExecutionStatus);
+        Assert.False(provider.Unload());
+        var again = await provider.EmbedAsync(["Bestellungen werden nachts archiviert."], EmbeddingPurpose.Query, Ct);
+        Assert.True(provider.Execution.Loaded);
+        Assert.True(TensorPrimitives.CosineSimilarity(first[0], again[0]) > 0.9999f);
+    }
+
+    /// <summary>
     /// Every GPU of this machine can be chosen by its DirectML adapter index and the model then runs there (needs the fp16 model in
     /// CONTEXTINDEX_TEST_FP16_MODEL_DIR and a DirectML build).
     /// </summary>
@@ -184,7 +216,7 @@ public sealed class OnnxAccelerationTests
     /// <summary>
     /// Measures passage throughput of the installed catalog models on the CPU and on every GPU (chunks of the repository's docs, 1,000
     /// characters each). Opt-in: CONTEXTINDEX_TEST_MEASURE_HARDWARE=1 and CONTEXTINDEX_TEST_MODELS_ROOT (the data directory's models folder).
-    /// Run it once with the CPU build and once with -p:ContextIndexDirectML=true to compare the ONNX Runtime builds.
+    /// Run it once with the DirectML build (the default on Windows) and once with -p:ContextIndexDirectML=false to compare the ONNX Runtime builds.
     /// </summary>
     [Fact]
     public async Task Measure_cpu_and_gpu_throughput()
@@ -192,8 +224,9 @@ public sealed class OnnxAccelerationTests
         var root = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODELS_ROOT");
         Assert.SkipUnless(Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MEASURE_HARDWARE") == "1" && root is not null,
             "Set CONTEXTINDEX_TEST_MEASURE_HARDWARE=1 and CONTEXTINDEX_TEST_MODELS_ROOT to measure.");
-        var docs = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "docs");
-        var text = string.Join(Environment.NewLine, Directory.GetFiles(docs, "*.md").Order(StringComparer.Ordinal).Select(File.ReadAllText));
+        // The documentation site's English pages (docs/ only points there now).
+        var docs = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "website", "docs");
+        var text = string.Join(Environment.NewLine, Directory.GetFiles(docs, "*.md*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).Select(File.ReadAllText));
         var chunks = Enumerable.Range(0, Math.Min(1500, text.Length / 1000)).Select(i => text.Substring(i * 1000, 1000)).ToList();
         var build = DirectMLBuild ? "DirectML build (ONNX Runtime " + typeof(OrtEnv).Assembly.GetName().Version + ")" : "CPU build (ONNX Runtime " + typeof(OrtEnv).Assembly.GetName().Version + ")";
         var gpus = DirectMLBuild ? EmbeddingHardwareResolver.Match(DxgiAdapters.Enumerate(), []) : [];
@@ -201,7 +234,9 @@ public sealed class OnnxAccelerationTests
         {
             if (!File.Exists(Path.Combine(root!, ModelCatalog.SafeDirectoryName(id), "model.onnx"))) continue;
             var placements = new List<EmbeddingDevicePlan> { new() { Choice = EmbeddingDeviceChoices.Cpu } };
-            placements.AddRange(gpus.Select(g => new EmbeddingDevicePlan { Choice = EmbeddingDeviceChoices.Gpu(g), Gpu = g }));
+            // fp16 is never run on an integrated GPU (it can reset the GPU), so it is not measured there either.
+            placements.AddRange(gpus.Where(g => !(ModelCatalog.Find(id)!.PreferGpu && g.ResetRisk))
+                .Select(g => new EmbeddingDevicePlan { Choice = EmbeddingDeviceChoices.Gpu(g), Gpu = g }));
             foreach (var placement in placements)
             {
                 var planner = new SwitchingPlanner();

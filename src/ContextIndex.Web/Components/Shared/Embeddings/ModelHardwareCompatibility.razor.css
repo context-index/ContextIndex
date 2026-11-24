@@ -1,5 +1,14 @@
-/* Where a catalog model can run on this machine: a compact list under the model's facts. */
-.ci-emc { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+/* Where a catalog model can run on this machine: the title and one wrapping row of device chips (icon + text, never colour alone), each with
+   its (i); the device of the current default has a stronger border. */
+.ci-emc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
 .ci-emc-title { font-weight: 600; color: var(--ci-text-2); }
-.ci-emc-list { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; padding: 0; list-style: none; }
-.ci-emc-list li { display: inline-flex; align-items: flex-start; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.ci-emc-list { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.ci-emc-chip {
+    display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding-block: 1px; padding-inline: 8px 2px; border: 1px solid var(--ci-border);
+    border-radius: 99px; background: var(--ci-surface-2); color: var(--ci-text); overflow-wrap: anywhere;
+}
+.ci-emc-chip[data-tone="ok"] > ::deep svg { color: var(--ci-success-text); }
+.ci-emc-chip[data-tone="warn"] > ::deep svg { color: var(--ci-warning-text); }
+.ci-emc-chip[data-tone="no"] { color: var(--ci-text-muted); }
+.ci-emc-chip[data-default="true"] { border-color: var(--ci-border-strong); font-weight: 600; }
+.ci-emc-default { padding-inline-start: 2px; }

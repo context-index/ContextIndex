@@ -1,0 +1,64 @@
+@using ContextIndex.Infrastructure.LiveUsage
+@inherits LiveUsageComponentBase
+@inject IStringLocalizer<SharedResource> L
+@* The Hardware tab's live usage: a summary row ("In use: 1 · Idle: 2 · All running indexing …" or "Idle: 3 · No indexing right now")
+   that opens the details: all running indexing and one block per profile (a full block while it works, one line while idle). Closed while
+   everything is idle, opened when something starts; a user's own toggle is kept until the state changes. *@
+<Section TitleContent="Title" Class="ci-elsec" data-testid="embedding-live-usage" data-active="@(Active ? "true" : "false")">
+    @if (Live is null)
+    {
+        <div class="ci-lu is-waiting" data-testid="live-usage-waiting" aria-busy="true"><span class="ci-lu-title">@L["LuTitle"]</span></div>
+    }
+    else
+    {
+        <Disclosure Open="Active" Quiet="false" TestId="embedding-live-details">
+            <SummaryContent>
+                <span class="ci-elsec-summary ci-lu-num" data-testid="embedding-live-summary">@SummaryText</span>
+            </SummaryContent>
+            <ChildContent>
+                <div class="ci-stack">
+                    @if (Live.Indexing.Running)
+                    {
+                        <LiveIndexingOverall Indexing="Live.Indexing" />
+                    }
+                    <div class="ci-elsec-list">
+                        @foreach (var id in ProfileIds)
+                        {
+                            <EmbeddingLiveUsage @key="id" ProfileId="@id" ShowProfileName="true" Snapshot="Live" />
+                        }
+                    </div>
+                </div>
+            </ChildContent>
+        </Disclosure>
+    }
+</Section>
+
+@code {
+    /// <summary>The profiles to show, in the order of the profiles table.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> ProfileIds { get; set; } = [];
+
+    private IReadOnlyList<LiveEmbeddingUsage> Usages =>
+        Live is not { } live ? [] : ProfileIds.Select(live.Embedding).Where(u => u is not null).Select(u => u!).ToList();
+
+    /// <summary>Something works now: a profile is in use or an indexing run is running.</summary>
+    private bool Active => Live is { } live && (live.Indexing.Running || Usages.Any(u => u.InUse));
+
+    private string SummaryText
+    {
+        get
+        {
+            var usages = Usages;
+            var inUse = usages.Count(u => u.InUse);
+            var parts = new List<string>(3);
+            if (inUse > 0) parts.Add(L["LuSummaryInUse", inUse]);
+            if (usages.Count - inUse > 0) parts.Add(L["LuSummaryIdle", usages.Count - inUse]);
+            parts.Add(Live is { Indexing.Running: true } live ? LiveUsageUi.Overall(L, live.Indexing) : L["LuNotIndexing"].Value);
+            return string.Join(" · ", parts);
+        }
+    }
+
+    private RenderFragment Title => __builder =>
+    {
+        <span class="ci-elsec-title">@L["LuTitle"] <InfoHint Label="@L["Help"]" TestId="embedding-live-hint">@L["LuSectionHint"]</InfoHint></span>
+    };
+}

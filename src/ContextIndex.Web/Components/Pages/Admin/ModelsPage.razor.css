@@ -32,3 +32,9 @@
     border-color: var(--ci-accent);
     box-shadow: inset 3px 0 0 var(--ci-accent);
 }
+
+/* At a glance: the description in at most two lines (the full text is its tooltip); the machine-specific facts aligned with the
+   name (past the icon), in one column on narrow cards. */
+.ci-model-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.ci-model-facts, ::deep .ci-model-details-toggle { padding-inline-start: calc(36px + var(--ci-space-3)); min-inline-size: 0; }
+@media (max-width: 479.98px) { .ci-model-facts, ::deep .ci-model-details-toggle { padding-inline-start: 0; } }

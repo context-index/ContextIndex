@@ -1,9 +1,11 @@
-/* The hardware tab: the detected GPUs as a compact list, the default's select at a readable width. */
+/* The hardware tab: the detected GPUs as a compact list (a GPU embeddings cannot use says so in its card), the default's select at a
+   readable width, a profile's hardware column wide enough for "Default: Automatic (now RTX 5080)", section titles with their (i). */
 .ci-ehp-gpus { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .ci-ehp-gpus li {
     display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 12px; overflow-wrap: anywhere;
     border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); background: var(--ci-surface-2);
 }
+.ci-ehp-unusable { display: inline-flex; align-items: flex-start; gap: 4px; margin-top: 2px; color: var(--ci-text-2); }
 .ci-ehp-default { max-width: 520px; }
-/* The live usage of every profile: one card each, side by side where there is room. */
-.ci-ehp-live { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+.ci-ehp-title { display: inline-flex; align-items: center; gap: 4px; }
+::deep th.ci-ehp-col-hardware, ::deep td.ci-ehp-col-hardware { min-width: min(17rem, 60vw); }

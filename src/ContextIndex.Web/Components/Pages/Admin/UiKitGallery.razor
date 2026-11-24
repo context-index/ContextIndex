@@ -66,6 +66,8 @@
             <Button Variant="ButtonVariant.Secondary" OnClick="() => dialogOpen = true">@L["KitDialog"]</Button>
             <Button Variant="ButtonVariant.Secondary" OnClick="() => drawerOpen = true">@L["KitDrawer"]</Button>
             <Tooltip Text="@L["CertaintyVerifiedHint"]"><Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Help" AriaLabel="@L["Help"]" /></Tooltip>
+            <InfoHint Label="@L["Help"]" Text="@L["CertaintyVerifiedHint"]" />
+            <Disclosure Summary="@L["Details"]"><span class="ci-small">@L["CertaintyVerifiedHint"]</span></Disclosure>
             <Menu AriaLabel="@L["Actions"]" TriggerClass="ci-kit-menu">
                 <Trigger><Icon Path="@Icons.More" Size="18" /></Trigger>
                 <ChildContent>

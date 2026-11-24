@@ -9,9 +9,11 @@
 @using ContextIndex.Modules.Indexing.Embedding
 @using ContextIndex.Core.Security
 @using ContextIndex.Web.Components.Shared.Embeddings
+@using ContextIndex.Web.Components.Shared.LiveUsage
 @inject ModelDownloadService Downloads
 @inject EmbeddingService Embeddings
 @inject DataPaths Paths
+@inject IServiceProvider PageServices
 
 <PageTitle>@L["EmbeddingModels"] · ContextIndex</PageTitle>
 
@@ -38,6 +40,10 @@
                 var advice = Advice(model);
                 var users = UsersOf(model);
                 var isDefaultModel = users.Any(u => u.Profile.IsDefault);
+                @* The card at a glance: name and badges, one line of description, status and actions, the live line of its profiles, where it can
+                   run here (device chips with (i)) and the fastest speed (all devices behind "Show all devices"). Facts, licence, quality,
+                   profiles and the offline installation are behind "Details"; the full live figures and the speed per profile are on the
+                   Hardware tab. *@
                 <Card Inset="true" @key="model.Id" Class="@(isDefaultModel ? "ci-model-active" : null)" data-testid="model-entry" data-model="@model.Id">
                     <div class="ci-stack-sm">
                         <div class="ci-model-entry">
@@ -62,45 +68,7 @@
                                         <Badge Tone="Tone.Warning" Icon="@Icons.Book">@L["LicenseAcceptanceRequired"]</Badge>
                                     }
                                 </div>
-                                @if (advice is not null)
-                                {
-                                    <p class="ci-m0 ci-small" data-testid="model-advice">@advice</p>
-                                }
-                                <p class="ci-m0 ci-text-2 ci-small">@Description(model)</p>
-                                <p class="ci-m0 ci-muted ci-xs">
-                                    @L["ModelFactsExtended", model.Dimensions, model.MaxTokens.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), model.Languages, model.Variant]
-                                    @if (model.MatryoshkaDimensions.Count > 0)
-                                    {
-                                        <span> · @L["ModelMatryoshka", string.Join(", ", model.MatryoshkaDimensions)]</span>
-                                    }
-                                </p>
-                                <p class="ci-m0 ci-muted ci-xs">
-                                    @L["ModelSizes", Ui.Bytes(model.TotalBytes), state.Installed ? Ui.Bytes(state.InstalledBytes) : "–"] ·
-                                    @L["ModelLicense"] <a href="@model.LicenseUrl" target="_blank" rel="noopener noreferrer" class="ci-link">@model.License</a> ·
-                                    <a href="@model.Repository" target="_blank" rel="noopener noreferrer" class="ci-link ci-break">@model.Repository</a>
-                                </p>
-                                @if (model.HybridRecallAt10 is { } recall && model.HybridMrrAt10 is { } mrr)
-                                {
-                                    <p class="ci-m0 ci-muted ci-xs" data-testid="model-measured">
-                                        @L["ModelMeasured", recall.ToString("P1", System.Globalization.CultureInfo.CurrentCulture), mrr.ToString("0.000", System.Globalization.CultureInfo.CurrentCulture)]
-                                        @if (speedsUnavailable)
-                                        {
-                                            <span> · @L["ModelSpeed", ModelAdvice.EstimatedChunksPerSecond(model).ToString("N1", System.Globalization.CultureInfo.CurrentCulture), model.ReferenceChunksPerSecond.ToString("N1", System.Globalization.CultureInfo.CurrentCulture)]</span>
-                                        }
-                                    </p>
-                                }
-                                @if (users.Count > 0)
-                                {
-                                    <p class="ci-m0 ci-xs">@L["ModelInUseBy", string.Join(", ", users.Select(u => u.Profile.DisplayName))]</p>
-                                }
-                                @if (hardware?.Catalog.FirstOrDefault(c => c.ModelId == model.Id) is { } compatibility)
-                                {
-                                    <ModelHardwareCompatibility Compatibility="compatibility" Threads="hardware.CpuThreads" GpuUnavailableReason="@hardware.GpuUnavailableReason" />
-                                }
-                                @if (speeds?.Models.FirstOrDefault(s => s.ModelId == model.Id) is { } speed)
-                                {
-                                    <EmbeddingSpeedBlock Speed="speed" />
-                                }
+                                <p class="ci-m0 ci-text-2 ci-small ci-model-desc" data-testid="model-description" title="@Description(model)">@Description(model)</p>
                             </div>
                             <div class="ci-cluster ci-cluster-end">
                                 @if (state.Downloading)
@@ -128,11 +96,21 @@
                                 }
                             </div>
                         </div>
-                        @if (users.Count > 0 && state.Installed)
-                        {
-                            @* Live: whether a profile of this model indexes or answers search queries now, where it runs and how busy that device is. *@
-                            <EmbeddingLiveUsage Model="@model.Id" ShowProfileName="@(users.Count > 1)" />
-                        }
+                        <div class="ci-model-facts ci-stack-xs">
+                            @if (users.Count > 0 && state.Installed)
+                            {
+                                @* Live: what its profiles do now and where they run; the figures are on the Hardware tab. *@
+                                <EmbeddingLiveStatus Model="@model.Id" ShowProfileName="@(users.Count > 1)" OnUnload="UnloadAsync" />
+                            }
+                            @if (hardware?.Catalog.FirstOrDefault(c => c.ModelId == model.Id) is { } compatibility)
+                            {
+                                <ModelHardwareCompatibility Compatibility="compatibility" Threads="hardware.CpuThreads" GpuUnavailableReason="@hardware.GpuUnavailableReason" />
+                            }
+                            @if (speeds?.Models.FirstOrDefault(s => s.ModelId == model.Id) is { } speed)
+                            {
+                                <EmbeddingSpeedBlock Speed="speed" Summary="true" />
+                            }
+                        </div>
                         @if (state.Downloading)
                         {
                             <LogoProgress Value="@(state.Progress * 100)" Label="@L["DownloadProgress"]" Detail="@($"{Ui.Bytes(state.InstalledBytes)} / {Ui.Bytes(model.TotalBytes)}")"
@@ -146,9 +124,43 @@
                         {
                             <Callout Tone="@(verified.Valid ? Tone.Success : Tone.Warning)" Dense="true" Live="true">@verified.Message</Callout>
                         }
-                        <p class="ci-m0 ci-muted ci-xs ci-mono ci-break">
-                            @L["ManualInstall", System.IO.Path.Combine(Paths.ModelsDirectory, ModelCatalog.SafeDirectoryName(model.Id)), string.Join(", ", model.Files.Select(f => f.LocalName))]
-                        </p>
+                        <Disclosure Summary="@L["Details"]" TestId="model-details" Class="ci-model-details-toggle">
+                            <div class="ci-stack-xs ci-model-details">
+                                @if (advice is not null)
+                                {
+                                    <p class="ci-m0 ci-small" data-testid="model-advice">@advice</p>
+                                }
+                                <p class="ci-m0 ci-muted ci-xs">
+                                    @L["ModelFactsExtended", model.Dimensions, model.MaxTokens.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), model.Languages, model.Variant]
+                                    @if (model.MatryoshkaDimensions.Count > 0)
+                                    {
+                                        <span> · @L["ModelMatryoshka", string.Join(", ", model.MatryoshkaDimensions)]</span>
+                                    }
+                                </p>
+                                <p class="ci-m0 ci-muted ci-xs">
+                                    @L["ModelSizes", Ui.Bytes(model.TotalBytes), state.Installed ? Ui.Bytes(state.InstalledBytes) : "–"] ·
+                                    @L["ModelLicense"] <a href="@model.LicenseUrl" target="_blank" rel="noopener noreferrer" class="ci-link">@model.License</a> ·
+                                    <a href="@model.Repository" target="_blank" rel="noopener noreferrer" class="ci-link ci-break">@model.Repository</a>
+                                </p>
+                                @if (model.HybridRecallAt10 is { } recall && model.HybridMrrAt10 is { } mrr)
+                                {
+                                    <p class="ci-m0 ci-muted ci-xs" data-testid="model-measured">
+                                        @L["ModelMeasured", recall.ToString("P1", System.Globalization.CultureInfo.CurrentCulture), mrr.ToString("0.000", System.Globalization.CultureInfo.CurrentCulture)]
+                                        @if (speedsUnavailable)
+                                        {
+                                            <span> · @L["ModelSpeed", ModelAdvice.EstimatedChunksPerSecond(model).ToString("N1", System.Globalization.CultureInfo.CurrentCulture), model.ReferenceChunksPerSecond.ToString("N1", System.Globalization.CultureInfo.CurrentCulture)]</span>
+                                        }
+                                    </p>
+                                }
+                                @if (users.Count > 0)
+                                {
+                                    <p class="ci-m0 ci-xs">@L["ModelInUseBy", string.Join(", ", users.Select(u => u.Profile.DisplayName))]</p>
+                                }
+                                <p class="ci-m0 ci-muted ci-xs ci-mono ci-break" data-testid="model-offline-install">
+                                    @L["ManualInstall", System.IO.Path.Combine(Paths.ModelsDirectory, ModelCatalog.SafeDirectoryName(model.Id)), string.Join(", ", model.Files.Select(f => f.LocalName))]
+                                </p>
+                            </div>
+                        </Disclosure>
                     </div>
                 </Card>
             }
@@ -249,7 +261,7 @@
     </TabPanel>
     <TabPanel Key="@HardwareTab" Title="@L["EmbeddingTabHardware"]" Icon="@Icons.Chip">
         <EmbeddingHardwarePanel Overview="hardware" Speeds="speeds" Error="@hardwareError" Refreshing="hardwareRefreshing" Busy="hardwareBusy" LoadResults="hardwareLoads"
-                                OnDefaultChange="DefaultDeviceChangedAsync" OnProfileChange="ProfileDeviceChangedAsync" OnLoad="LoadNowAsync"
+                                OnDefaultChange="DefaultDeviceChangedAsync" OnProfileChange="ProfileDeviceChangedAsync" OnLoad="LoadNowAsync" OnUnload="UnloadAsync"
                                 OnRefresh="() => LoadHardwareAsync(refresh: true)" DirectMlDownload="directMlDownload" DirectMlBusy="directMlBusy"
                                 OnDirectMlDownload="DownloadDirectMlAsync" OnDirectMlInstall="InstallDirectMlAsync" OnDirectMlRemove="RemoveDirectMlAsync"
                                 OnDirectMlCloseLicense="() => directMlDownload = null" />
@@ -871,6 +883,29 @@
         {
             Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-profile.tested", Target = profileId, Success = outcome.Ok, Details = outcome.Message,
         }, ct)));
+        await LoadHardwareAsync(refresh: false);
+    }
+
+    /// <summary>
+    /// Unloads a profile's model and frees its memory (audited by the service, embedding-profile.model-unloaded); calls that run finish first
+    /// and the next use loads it again. From the Hardware tab's row menu and the catalog card's live line.
+    /// </summary>
+    private async Task UnloadAsync(string profileId)
+    {
+        hardwareBusy.Add(profileId);
+        hardwareLoads.Remove(profileId);
+        EmbeddingUnloadResult? result = null;
+        await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingHardwareService>().UnloadAsync(scope, profileId, ct)));
+        hardwareBusy.Remove(profileId);
+        if (result is not null)
+        {
+            var name = profiles.FirstOrDefault(p => p.Id == profileId)?.DisplayName ?? profileId;
+            var message = result.Unloaded ? L["EmbHwUnloaded", name].Value : L["EmbHwUnloadNothing", name].Value;
+            hardwareLoads[profileId] = (true, message);
+            Toast.Success(message);
+        }
+        // The live lines show the change at once (the clock stops while everything is idle).
+        PageServices.GetService<ContextIndex.Web.Components.Shared.LiveUsage.LiveUsageTicker>()?.Wake();
         await LoadHardwareAsync(refresh: false);
     }
 

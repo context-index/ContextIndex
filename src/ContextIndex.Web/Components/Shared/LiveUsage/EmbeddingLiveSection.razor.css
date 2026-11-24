@@ -1,0 +1,4 @@
+/* The live usage of the Hardware tab: the summary row, then one block (or line) per profile, side by side where there is room. */
+.ci-elsec-summary { font-size: var(--ci-text-sm); color: var(--ci-text); overflow-wrap: anywhere; }
+.ci-elsec-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 8px 12px; }
+.ci-elsec-title { display: inline-flex; align-items: center; gap: 4px; }

@@ -1,46 +1,53 @@
 @using ContextIndex.Infrastructure.Embeddings
 @using ContextIndex.Modules.Chat.Runtime
 @inject IStringLocalizer<SharedResource> L
-@* Where a catalog model can run on this machine, before or after its download: the CPU with the memory it needs, every detected GPU (usable with
-   the GPU memory it needs, or why not, and a warning where it is usually slower), why no GPU can be used in this build or operating system, and
-   where the model runs with the current default. Kept separate so that other model lists (a model search) can show it as well. *@
+@* Where a catalog model can run on this machine, before or after its download, as one row of device chips: ✓ the CPU and every GPU that can
+   run it (with the memory it needs there), ⚠ one that can but is usually slower, ✗ one that cannot (or "GPU" when this build or system
+   cannot use any). Each chip's (i) explains it: the memory, the warning or the reason. The chip of the device the current default uses is
+   marked, and "With the default: …" closes the row. Kept separate so that other model lists (a model search) can show it as well. *@
 <div class="ci-emc" data-testid="model-compatibility" data-model="@Compatibility.ModelId">
     <span class="ci-emc-title ci-xs">@L["EmbHwCompatTitle"]</span>
     <ul class="ci-emc-list ci-xs">
-        <li data-testid="model-compatibility-cpu">
-            <Icon Path="@Icons.Check" Size="14" StrokeWidth="2" />
-            <span>@L["EmbHwCompatCpu", EmbeddingHardwareUi.Bytes(Compatibility.CpuMemoryBytes)]</span>
+        <li class="ci-emc-chip" data-testid="model-compatibility-cpu" data-tone="ok" data-default="@(Compatibility.WithDefault.Gpu is null ? "true" : "false")">
+            <Icon Path="@Icons.Check" Size="12" StrokeWidth="2.4" />
+            <span>@L["LuCpu"] · @EmbeddingHardwareUi.Bytes(Compatibility.CpuMemoryBytes)</span>
+            <InfoHint Label="@L["EmbHwChipAbout", L["LuCpu"]]" TestId="model-compatibility-hint">@L["EmbHwCompatCpu", EmbeddingHardwareUi.Bytes(Compatibility.CpuMemoryBytes)]</InfoHint>
         </li>
         @foreach (var option in Compatibility.Options.Where(o => o.Gpu is not null))
         {
             var gpu = option.Gpu!;
-            <li data-testid="model-compatibility-gpu" data-enabled="@(option.Enabled ? "true" : "false")" data-warning="@(option.Warning ?? "")">
-                <Icon Path="@(option.Enabled ? option.Warning is null ? Icons.Check : Icons.Warning : Icons.Close)" Size="14" StrokeWidth="2" />
-                <span dir="auto">
+            var name = gpu.Backend == EmbeddingGpuBackend.CoreML ? L["EmbHwOnCoreMl"].Value : GpuNames.Short(gpu.Name);
+            var tone = !option.Enabled ? "no" : option.Warning is null ? "ok" : "warn";
+            <li class="ci-emc-chip" data-testid="model-compatibility-gpu" data-tone="@tone" data-enabled="@(option.Enabled ? "true" : "false")" data-warning="@(option.Warning ?? "")"
+                data-default="@(Compatibility.WithDefault.Gpu?.StableId == gpu.StableId ? "true" : "false")">
+                <Icon Path="@(tone == "ok" ? Icons.Check : tone == "warn" ? Icons.Warning : Icons.Close)" Size="12" StrokeWidth="2.4" />
+                <span dir="auto">@(option.Enabled ? $"{name} · {EmbeddingHardwareUi.Bytes(Compatibility.GpuMemoryBytes)}" : name)</span>
+                <InfoHint Label="@L["EmbHwChipAbout", name]" TestId="model-compatibility-hint">
                     @if (option.Enabled)
                     {
-                        @L["EmbHwCompatGpu", GpuNames.Short(gpu.Name), EmbeddingHardwareUi.Bytes(Compatibility.GpuMemoryBytes), EmbeddingHardwareUi.Bytes(gpu.UsableMemoryBytes)]
+                        @L["EmbHwCompatGpu", name, EmbeddingHardwareUi.Bytes(Compatibility.GpuMemoryBytes), EmbeddingHardwareUi.Bytes(gpu.UsableMemoryBytes)]
                         @if (option.Warning is { } warning)
                         {
-                            <span class="ci-warning-text"> · @EmbeddingHardwareUi.Warning(L, warning)</span>
+                            <span>. @EmbeddingHardwareUi.Warning(L, warning)</span>
                         }
                     }
                     else
                     {
-                        @L["EmbHwCompatGpuNo", GpuNames.Short(gpu.Name), EmbeddingHardwareUi.Reason(L, option.Reason)]
+                        @EmbeddingHardwareUi.Reason(L, option.Reason)
                     }
-                </span>
+                </InfoHint>
             </li>
         }
         @if (GpuUnavailableReason is { } unavailable && !Compatibility.Options.Any(o => o.Gpu is not null))
         {
-            <li data-testid="model-compatibility-no-gpu">
-                <Icon Path="@Icons.Close" Size="14" StrokeWidth="2" />
-                <span>@L["EmbHwCompatNoGpu", EmbeddingHardwareUi.Reason(L, unavailable)]</span>
+            <li class="ci-emc-chip" data-testid="model-compatibility-no-gpu" data-tone="no">
+                <Icon Path="@Icons.Close" Size="12" StrokeWidth="2.4" />
+                <span>@L["EmbSpeedGpuAny"]</span>
+                <InfoHint Label="@L["EmbHwChipAbout", L["EmbSpeedGpuAny"]]" TestId="model-compatibility-hint">@EmbeddingHardwareUi.Reason(L, unavailable)</InfoHint>
             </li>
         }
+        <li class="ci-emc-default ci-muted" data-testid="model-compatibility-default" dir="auto">@L["EmbHwCompatDefaultShort", EmbeddingHardwareUi.Placement(L, Compatibility.WithDefault, Threads)]</li>
     </ul>
-    <span class="ci-muted ci-xs" data-testid="model-compatibility-default">@L["EmbHwCompatWithDefault", EmbeddingHardwareUi.Placement(L, Compatibility.WithDefault, Threads)]</span>
 </div>
 
 @code {

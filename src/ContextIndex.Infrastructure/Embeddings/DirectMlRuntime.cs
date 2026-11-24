@@ -40,7 +40,7 @@ public sealed record DirectMlLibrary
 /// <param name="Windows">The operating system is Windows.</param>
 /// <param name="MacOs">The operating system is macOS.</param>
 /// <param name="Architecture">The process architecture.</param>
-/// <param name="DirectMlProvider">The loaded ONNX Runtime contains the DirectML execution provider (a Windows build with -p:ContextIndexDirectML=true).</param>
+/// <param name="DirectMlProvider">The loaded ONNX Runtime contains the DirectML execution provider (a Windows build, unless made with -p:ContextIndexDirectML=false).</param>
 /// <param name="CoreMlProvider">The loaded ONNX Runtime contains the CoreML execution provider (the osx-arm64 runtime of Microsoft.ML.OnnxRuntime).</param>
 /// <param name="DirectMl">The DirectML library that would be used (Windows).</param>
 public sealed record EmbeddingPlatform(bool Windows, bool MacOs, Architecture Architecture, bool DirectMlProvider, bool CoreMlProvider, DirectMlLibrary? DirectMl);

@@ -9,8 +9,9 @@
 # Usage: scripts/release/build-artifact.sh <version> <rid> <output-dir> [commit] [build-timestamp] [repository]
 #   version: X.Y.Z[-pre] for releases, "dev" for a development build (dry runs)
 # ONNX Runtime (scripts/release/onnx-flavor.sh): the win-* archives use the DirectML build (GPU embeddings, -p:ContextIndexDirectML=true;
-#   DirectML.dll is never shipped), every other archive the CPU build. CONTEXTINDEX_DIRECTML=false (environment) builds win-* with the CPU
-#   build too; docs/RELEASING.md, "GPU embeddings in the release archives", explains the trade-offs.
+#   DirectML.dll is never shipped), every other archive the CPU build (-p:ContextIndexDirectML=false). The value is always passed: the
+#   build's own default follows the build machine (DirectML on Windows), not the archive's runtime identifier. CONTEXTINDEX_DIRECTML=false
+#   (environment) builds win-* with the CPU build too; docs/RELEASING.md, "GPU embeddings in the release archives", explains the trade-offs.
 set -euo pipefail
 VERSION=${1:?version}; RID=${2:?rid}; OUT=${3:?output directory}
 COMMIT=${4:-$(git rev-parse HEAD 2>/dev/null || true)}
@@ -26,7 +27,7 @@ mkdir -p "$STAGE"
 PROPS=(-c Release -r "$RID" --self-contained true -p:ContextIndexReleaseVersion="$RELEASE_VERSION" -p:SourceRevisionId="$COMMIT"
        -p:ContextIndexBuildTimestamp="$TIMESTAMP" -p:ContextIndexRepository="$REPOSITORY" -p:ContinuousIntegrationBuild=true)
 FLAVOR=$("$ROOT/scripts/release/onnx-flavor.sh" "$RID")
-if [ "$FLAVOR" = directml ]; then PROPS+=(-p:ContextIndexDirectML=true); fi
+if [ "$FLAVOR" = directml ]; then PROPS+=(-p:ContextIndexDirectML=true); else PROPS+=(-p:ContextIndexDirectML=false); fi
 echo "building $RID with the $FLAVOR build of ONNX Runtime"
 dotnet publish "$ROOT/src/ContextIndex.Web/ContextIndex.Web.csproj" "${PROPS[@]}" -o "$STAGE/web"
 dotnet publish "$ROOT/src/ContextIndex.Cli/ContextIndex.Cli.csproj" "${PROPS[@]}" -o "$STAGE/cli"

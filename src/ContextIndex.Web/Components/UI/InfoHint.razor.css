@@ -1,0 +1,18 @@
+/* The (i) of an explanation: a 22 px target around a 14 px icon, quiet until hovered; the popover is a small inverse-free card in the top
+   layer (light and dark from the tokens), below its button where anchor positioning exists. */
+.ci-infohint { display: inline-flex; vertical-align: middle; }
+.ci-infohint-button {
+    display: inline-flex; align-items: center; justify-content: center; inline-size: 22px; block-size: 22px; padding: 0; margin: -4px 0;
+    border: 0; border-radius: 99px; background: transparent; color: var(--ci-text-muted); cursor: pointer;
+}
+.ci-infohint-button:hover { color: var(--ci-text); background: var(--ci-surface-3); }
+.ci-infohint-button:focus-visible { outline: 2px solid var(--ci-border-focus); outline-offset: 1px; }
+.ci-infohint-warning .ci-infohint-button { color: var(--ci-warning-text); }
+.ci-infohint-pop {
+    max-inline-size: min(320px, calc(100vw - 32px)); margin: auto; padding: 8px 10px; border: 1px solid var(--ci-border-strong);
+    border-radius: var(--ci-radius-sm); background: var(--ci-surface); color: var(--ci-text); box-shadow: var(--ci-shadow-overlay);
+    font-size: var(--ci-text-sm); font-weight: 400; line-height: 1.45; white-space: normal; overflow-wrap: anywhere; text-align: start;
+}
+@supports (position-area: bottom) {
+    .ci-infohint-pop { inset: auto; margin: 4px 0 0; position-area: bottom span-inline-end; position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline; }
+}
