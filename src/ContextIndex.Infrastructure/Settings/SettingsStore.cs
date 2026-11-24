@@ -159,6 +159,7 @@ public sealed class EmbeddingProfileStore(ContextIndexDbContext db) : IEmbedding
         if (string.IsNullOrWhiteSpace(profile.Provider) || string.IsNullOrWhiteSpace(profile.Model)) throw new ArgumentException(ServiceMessages.ProfileProviderModelRequired);
         if (profile.BatchSize is < 1 or > 256) throw new ArgumentException(ServiceMessages.ProfileBatchSizeRange);
         if (profile.MaxInputTokens is < 16 or > 8192) throw new ArgumentException(ServiceMessages.ProfileMaxTokensRange);
+        if (profile.QueryPrefix?.Length > 256 || profile.PassagePrefix?.Length > 256) throw new ArgumentException(ServiceMessages.ProfilePrefixTooLong);
         if (profile.IsDefault)
         {
             foreach (var other in await db.EmbeddingProfiles.Where(p => p.Id != profile.Id && p.IsDefault).ToListAsync(cancellationToken))
