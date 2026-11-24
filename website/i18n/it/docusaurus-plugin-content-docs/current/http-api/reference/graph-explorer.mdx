@@ -1,0 +1,416 @@
+---
+title: Esplora grafo
+description: Gli endpoint di Esplora grafo dell'API HTTP di ContextIndex con accesso, parametri, corpi di richiesta e risposta, codici di stato ed esempi curl.
+toc_max_heading_level: 2
+---
+
+I grafi di dimensioni limitate di [Esplora grafo](../../user-guide/graph-explorer): i file di un progetto, la mappa dell'architettura, il
+grafo della conoscenza attorno a un'entità e la mappa tra progetti, in formato JSON o come diagramma di flusso Mermaid. Come gli endpoint della conoscenza,
+accettano chiavi API e token di accesso OAuth.
+
+Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Riepilogo | Accesso |
+|---|---|---|
+| [`GET /api/v1/graph/explorer/files`](#get-graph-explorer-files) | Grafo dei file di un progetto: directory, file e relative dipendenze. | Lettura |
+| [`GET /api/v1/graph/explorer/architecture`](#get-graph-explorer-architecture) | Mappa dell'architettura: progetti, moduli, servizi, endpoint, worker, punti di ingresso, database. | Lettura |
+| [`GET /api/v1/graph/explorer/knowledge`](#get-graph-explorer-knowledge) | Grafo della conoscenza attorno a un'entità (focus). | Lettura |
+| [`GET /api/v1/graph/explorer/cross-project`](#get-graph-explorer-cross-project) | Mappa tra progetti: progetti, relativi database, collegamenti tra progetti e relazioni risolte tra progetti. | Lettura |
+| [`GET /api/v1/graph/explorer/{view}/mermaid`](#get-graph-explorer-view-mermaid) | Diagramma di flusso Mermaid di una vista di Esplora grafo (files, architecture, knowledge, cross-project). | Lettura |
+
+## `GET /api/v1/graph/explorer/files` {#get-graph-explorer-files}
+
+Grafo dei file di un progetto: directory, file e relative dipendenze.
+
+Cartelle sorgente e directory (gruppi, aperti su richiesta tramite expand), file e dipendenze tra file derivate dalle relazioni delle entità definite da ciascun file (importazioni, riferimenti, chiamate, ereditarietà, mapping EF, collegamenti alla documentazione), oltre agli oggetti del database letti o scritti dai file. focus mostra le dipendenze in uscita e in entrata di un file. Dimensioni limitate: depth, maxNodes e maxEdges sono soggetti ai limiti del server per i grafi; completeness segnala troncamenti, nodi e archi omessi, limiti di scansione, riferimenti non risolti, relazioni inferite escluse e cicli. I nodi hanno ID stabili e qualificati per progetto (le entità di progetti diversi non vengono mai unite); passa gli ID dei nodi in expand per caricarne altri su richiesta. Gli archi aggregano le relazioni (count) e riportano l'evidenza più solida (documento, righe, certezza, risoluzione, provenienza). I progetti per i quali si verifica un errore del database sono elencati in failedProjects (risultato parziale).
+
+| | |
+|---|---|
+| Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `project` | query | array di stringhe | no |  | Id del progetto (ripeti per specificarne più di uno: project=a&project=b). Il grafo dei file richiede esattamente un progetto; le altre viste includono per impostazione predefinita tutti i progetti che puoi leggere. |
+| `focus` | query | stringa | no |  | files: un file (percorso, source/path o chiave del documento); knowledge: una chiave o un nome di entità; cross-project: un ID di progetto. |
+| `path` | query | stringa | no |  | Grafo dei file: la directory (source/path) mostrata come radice dell'albero. |
+| `expand` | query | array di stringhe | no |  | Id dei nodi da espandere (ripeti): directory e gruppi, file, entità (knowledge: prefisso out: o in: per una sola direzione), progetti (p:\{id\}). Al massimo 40. |
+| `depth` | query | intero (int32) | no |  | Livelli di relazione da seguire dal punto di partenza (valore predefinito: 3 per le tracce, 1-2 nell'esploratore). Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 8. |
+| `direction` | query | stringa, uno tra `both`, `outgoing`, `incoming` | no | `both` | Quali relazioni del focus seguire.<br/>Valori consentiti:<br/>- `both`: In uscita e in entrata (predefinito).<br/>- `outgoing`: Ciò che il focus utilizza.<br/>- `incoming`: Ciò che utilizza il focus. |
+| `kind` | query | array di stringhe | no |  | Solo nodi di questi tipi (ripeti): tipi di entità (table, class, service, endpoint, ...) oppure, nel grafo dei file, tipi di file (csharp, markdown, ...). Il focus viene sempre mantenuto. |
+| `relationKind` | query | array di stringhe | no |  | Solo relazioni di questi tipi (ripeti), ad esempio calls, reads, writes, references, foreign_key, depends_on.<br/>Valori comuni:<br/>- `calls`: Chiamate di metodi<br/>- `reads`: Letture di tabelle o viste<br/>- `writes`: Scritture su tabelle<br/>- `references`: Riferimenti a tipi e simboli<br/>- `foreign_key`: Chiavi esterne tra tabelle<br/>- `depends_on`: Dipendenze dichiarate |
+| `minimumCertainty` | query | stringa, uno tra `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (valore predefinito).<br/>- `inferred`: Anche fatti dedotti (convenzioni di denominazione, euristiche); ha la precedenza su includeInferred. |
+| `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
+| `approvedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
+| `committedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da contenuti Git inclusi in un commit; le modifiche delle copie di lavoro non incluse in un commit vengono ignorate. |
+| `includeStructure` | query | booleano | no | `false` | Vista knowledge: segui anche le relazioni di contenimento (dalla tabella alle colonne, dalla classe ai membri, dal documento alle sezioni). |
+| `maxNodes` | query | intero (int32) | no |  | Numero massimo di nodi nel risultato. Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 1000. |
+| `maxEdges` | query | intero (int32) | no |  | Numero massimo di archi nel risultato (valore predefinito: quattro per nodo). Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 fino al limite del server. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/files"
+```
+
+## `GET /api/v1/graph/explorer/architecture` {#get-graph-explorer-architecture}
+
+Mappa dell'architettura: progetti, moduli, servizi, endpoint, worker, punti di ingresso, database.
+
+Componenti raggruppati per progetto e modulo (cartella di primo livello), con ruoli verificati (tipo base del framework risolto), documentati o inferiti (convenzione di denominazione), e comunicazioni tra i componenti aggregate a partire dalle relazioni dei rispettivi membri. crossBoundary contrassegna gli archi tra moduli o progetti. I moduli di grandi dimensioni sono compressi (espandili tramite ID). Dimensioni limitate: depth, maxNodes e maxEdges sono soggetti ai limiti del server per i grafi; completeness segnala troncamenti, nodi e archi omessi, limiti di scansione, riferimenti non risolti, relazioni inferite escluse e cicli. I nodi hanno ID stabili e qualificati per progetto (le entità di progetti diversi non vengono mai unite); passa gli ID dei nodi in expand per caricarne altri su richiesta. Gli archi aggregano le relazioni (count) e riportano l'evidenza più solida (documento, righe, certezza, risoluzione, provenienza). I progetti per i quali si verifica un errore del database sono elencati in failedProjects (risultato parziale).
+
+| | |
+|---|---|
+| Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `project` | query | array di stringhe | no |  | Id del progetto (ripeti per specificarne più di uno: project=a&project=b). Il grafo dei file richiede esattamente un progetto; le altre viste includono per impostazione predefinita tutti i progetti che puoi leggere. |
+| `focus` | query | stringa | no |  | files: un file (percorso, source/path o chiave del documento); knowledge: una chiave o un nome di entità; cross-project: un ID di progetto. |
+| `path` | query | stringa | no |  | Grafo dei file: la directory (source/path) mostrata come radice dell'albero. |
+| `expand` | query | array di stringhe | no |  | Id dei nodi da espandere (ripeti): directory e gruppi, file, entità (knowledge: prefisso out: o in: per una sola direzione), progetti (p:\{id\}). Al massimo 40. |
+| `depth` | query | intero (int32) | no |  | Livelli di relazione da seguire dal punto di partenza (valore predefinito: 3 per le tracce, 1-2 nell'esploratore). Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 8. |
+| `direction` | query | stringa, uno tra `both`, `outgoing`, `incoming` | no | `both` | Quali relazioni del focus seguire.<br/>Valori consentiti:<br/>- `both`: In uscita e in entrata (predefinito).<br/>- `outgoing`: Ciò che il focus utilizza.<br/>- `incoming`: Ciò che utilizza il focus. |
+| `kind` | query | array di stringhe | no |  | Solo nodi di questi tipi (ripeti): tipi di entità (table, class, service, endpoint, ...) oppure, nel grafo dei file, tipi di file (csharp, markdown, ...). Il focus viene sempre mantenuto. |
+| `relationKind` | query | array di stringhe | no |  | Solo relazioni di questi tipi (ripeti), ad esempio calls, reads, writes, references, foreign_key, depends_on.<br/>Valori comuni:<br/>- `calls`: Chiamate di metodi<br/>- `reads`: Letture di tabelle o viste<br/>- `writes`: Scritture su tabelle<br/>- `references`: Riferimenti a tipi e simboli<br/>- `foreign_key`: Chiavi esterne tra tabelle<br/>- `depends_on`: Dipendenze dichiarate |
+| `minimumCertainty` | query | stringa, uno tra `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (valore predefinito).<br/>- `inferred`: Anche fatti dedotti (convenzioni di denominazione, euristiche); ha la precedenza su includeInferred. |
+| `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
+| `approvedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
+| `committedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da contenuti Git inclusi in un commit; le modifiche delle copie di lavoro non incluse in un commit vengono ignorate. |
+| `includeStructure` | query | booleano | no | `false` | Vista knowledge: segui anche le relazioni di contenimento (dalla tabella alle colonne, dalla classe ai membri, dal documento alle sezioni). |
+| `maxNodes` | query | intero (int32) | no |  | Numero massimo di nodi nel risultato. Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 1000. |
+| `maxEdges` | query | intero (int32) | no |  | Numero massimo di archi nel risultato (valore predefinito: quattro per nodo). Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 fino al limite del server. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/architecture"
+```
+
+## `GET /api/v1/graph/explorer/knowledge` {#get-graph-explorer-knowledge}
+
+Grafo della conoscenza attorno a un'entità (focus).
+
+Intorno di un'entità esplorato in ampiezza (funzionalità, documenti, classi, metodi, servizi, tabelle, colonne, chiavi, trigger, procedure, endpoint, diagrammi), con informazioni sulla provenienza per ogni relazione. I nomi ambigui restituiscono 409 con i candidati. Limiti: depth, maxNodes e maxEdges sono soggetti ai limiti del grafo impostati sul server; completeness segnala troncamenti, nodi e archi omessi, limiti di scansione, riferimenti non risolti, relazioni inferite escluse e cicli. I nodi hanno id stabili, qualificati con il progetto (le entità di progetti diversi non vengono mai unite); passa gli id dei nodi in expand per caricare altri elementi su richiesta. Gli archi aggregano le relazioni (conteggio) e riportano l'evidenza più solida (documento, righe, certezza, risoluzione, provenienza). I progetti il cui database non è accessibile sono elencati in failedProjects (risultato parziale).
+
+| | |
+|---|---|
+| Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `project` | query | array di stringhe | no |  | Id del progetto (ripeti per specificarne più di uno: project=a&project=b). Il grafo dei file richiede esattamente un progetto; le altre viste includono per impostazione predefinita tutti i progetti che puoi leggere. |
+| `focus` | query | stringa | no |  | files: un file (percorso, source/path o chiave del documento); knowledge: una chiave o un nome di entità; cross-project: un ID di progetto. |
+| `path` | query | stringa | no |  | Grafo dei file: la directory (source/path) mostrata come radice dell'albero. |
+| `expand` | query | array di stringhe | no |  | Id dei nodi da espandere (ripeti): directory e gruppi, file, entità (knowledge: prefisso out: o in: per una sola direzione), progetti (p:\{id\}). Al massimo 40. |
+| `depth` | query | intero (int32) | no |  | Livelli di relazione da seguire dal punto di partenza (valore predefinito: 3 per le tracce, 1-2 nell'esploratore). Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 8. |
+| `direction` | query | stringa, uno tra `both`, `outgoing`, `incoming` | no | `both` | Quali relazioni del focus seguire.<br/>Valori consentiti:<br/>- `both`: In uscita e in entrata (predefinito).<br/>- `outgoing`: Ciò che il focus utilizza.<br/>- `incoming`: Ciò che utilizza il focus. |
+| `kind` | query | array di stringhe | no |  | Solo nodi di questi tipi (ripeti): tipi di entità (table, class, service, endpoint, ...) oppure, nel grafo dei file, tipi di file (csharp, markdown, ...). Il focus viene sempre mantenuto. |
+| `relationKind` | query | array di stringhe | no |  | Solo relazioni di questi tipi (ripeti), ad esempio calls, reads, writes, references, foreign_key, depends_on.<br/>Valori comuni:<br/>- `calls`: Chiamate di metodi<br/>- `reads`: Letture di tabelle o viste<br/>- `writes`: Scritture su tabelle<br/>- `references`: Riferimenti a tipi e simboli<br/>- `foreign_key`: Chiavi esterne tra tabelle<br/>- `depends_on`: Dipendenze dichiarate |
+| `minimumCertainty` | query | stringa, uno tra `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (valore predefinito).<br/>- `inferred`: Anche fatti dedotti (convenzioni di denominazione, euristiche); ha la precedenza su includeInferred. |
+| `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
+| `approvedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
+| `committedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da contenuti Git inclusi in un commit; le modifiche delle copie di lavoro non incluse in un commit vengono ignorate. |
+| `includeStructure` | query | booleano | no | `false` | Vista knowledge: segui anche le relazioni di contenimento (dalla tabella alle colonne, dalla classe ai membri, dal documento alle sezioni). |
+| `maxNodes` | query | intero (int32) | no |  | Numero massimo di nodi nel risultato. Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 1000. |
+| `maxEdges` | query | intero (int32) | no |  | Numero massimo di archi nel risultato (valore predefinito: quattro per nodo). Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 fino al limite del server. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/knowledge"
+```
+
+## `GET /api/v1/graph/explorer/cross-project` {#get-graph-explorer-cross-project}
+
+Mappa tra progetti: progetti, relativi database, collegamenti tra progetti e relazioni risolte tra progetti.
+
+Un nodo per ogni progetto leggibile, con il relativo database (sqlite, postgresql, shared-*). Archi: collegamenti tra progetti configurati (dichiarati) e relazioni che il linker ha risolto da un progetto a un altro, aggregate per coppia di progetti; focus o expand=p:\{id\} le mostra entità per entità. Le relazioni risolte solo per nome e le corrispondenze tra contratti degli endpoint di progetti collegati vengono riportate come inferite. Limiti: depth, maxNodes e maxEdges sono soggetti ai limiti del grafo impostati sul server; completeness segnala troncamenti, nodi e archi omessi, limiti di scansione, riferimenti non risolti, relazioni inferite escluse e cicli. I nodi hanno id stabili, qualificati con il progetto (le entità di progetti diversi non vengono mai unite); passa gli id dei nodi in expand per caricare altri elementi su richiesta. Gli archi aggregano le relazioni (conteggio) e riportano l'evidenza più solida (documento, righe, certezza, risoluzione, provenienza). I progetti il cui database non è accessibile sono elencati in failedProjects (risultato parziale).
+
+| | |
+|---|---|
+| Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `project` | query | array di stringhe | no |  | Id del progetto (ripeti per specificarne più di uno: project=a&project=b). Il grafo dei file richiede esattamente un progetto; le altre viste includono per impostazione predefinita tutti i progetti che puoi leggere. |
+| `focus` | query | stringa | no |  | files: un file (percorso, source/path o chiave del documento); knowledge: una chiave o un nome di entità; cross-project: un ID di progetto. |
+| `path` | query | stringa | no |  | Grafo dei file: la directory (source/path) mostrata come radice dell'albero. |
+| `expand` | query | array di stringhe | no |  | Id dei nodi da espandere (ripeti): directory e gruppi, file, entità (knowledge: prefisso out: o in: per una sola direzione), progetti (p:\{id\}). Al massimo 40. |
+| `depth` | query | intero (int32) | no |  | Livelli di relazione da seguire dal punto di partenza (valore predefinito: 3 per le tracce, 1-2 nell'esploratore). Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 8. |
+| `direction` | query | stringa, uno tra `both`, `outgoing`, `incoming` | no | `both` | Quali relazioni del focus seguire.<br/>Valori consentiti:<br/>- `both`: In uscita e in entrata (predefinito).<br/>- `outgoing`: Ciò che il focus utilizza.<br/>- `incoming`: Ciò che utilizza il focus. |
+| `kind` | query | array di stringhe | no |  | Solo nodi di questi tipi (ripeti): tipi di entità (table, class, service, endpoint, ...) oppure, nel grafo dei file, tipi di file (csharp, markdown, ...). Il focus viene sempre mantenuto. |
+| `relationKind` | query | array di stringhe | no |  | Solo relazioni di questi tipi (ripeti), ad esempio calls, reads, writes, references, foreign_key, depends_on.<br/>Valori comuni:<br/>- `calls`: Chiamate di metodi<br/>- `reads`: Letture di tabelle o viste<br/>- `writes`: Scritture su tabelle<br/>- `references`: Riferimenti a tipi e simboli<br/>- `foreign_key`: Chiavi esterne tra tabelle<br/>- `depends_on`: Dipendenze dichiarate |
+| `minimumCertainty` | query | stringa, uno tra `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (valore predefinito).<br/>- `inferred`: Anche fatti dedotti (convenzioni di denominazione, euristiche); ha la precedenza su includeInferred. |
+| `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
+| `approvedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
+| `committedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da contenuti Git inclusi in un commit; le modifiche delle copie di lavoro non incluse in un commit vengono ignorate. |
+| `includeStructure` | query | booleano | no | `false` | Vista knowledge: segui anche le relazioni di contenimento (dalla tabella alle colonne, dalla classe ai membri, dal documento alle sezioni). |
+| `maxNodes` | query | intero (int32) | no |  | Numero massimo di nodi nel risultato. Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 1000. |
+| `maxEdges` | query | intero (int32) | no |  | Numero massimo di archi nel risultato (valore predefinito: quattro per nodo). Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 fino al limite del server. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ExplorerGraph`](#schema-explorergraph) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/cross-project"
+```
+
+## `GET /api/v1/graph/explorer/{view}/mermaid` {#get-graph-explorer-view-mermaid}
+
+Diagramma di flusso Mermaid di una vista dell'esploratore (file, architettura, conoscenza, tra progetti).
+
+Stessi parametri della vista; i gruppi diventano sottografi. Frecce continue: verificato/documentato; tratteggiate: dedotto; «?»: sconosciuto.
+
+| | |
+|---|---|
+| Accesso | Lettura: qualsiasi chiamante autenticato. Sono visibili solo i progetti che il chiamante può leggere; per gli altri progetti viene restituito `404`. |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `view` | percorso | stringa, uno tra `files`, `architecture`, `knowledge`, `cross-project` | sì |  | Vista dell'esploratore da visualizzare.<br/>Valori consentiti:<br/>- `files`: Directory, file e relative dipendenze (un progetto).<br/>- `architecture`: Moduli, servizi, endpoint, worker e database.<br/>- `knowledge`: Il vicinato di un'entità (focus).<br/>- `cross-project`: Progetti e relazioni tra di essi. |
+| `project` | query | array di stringhe | no |  | Id del progetto (ripeti per specificarne più di uno: project=a&project=b). Il grafo dei file richiede esattamente un progetto; le altre viste includono per impostazione predefinita tutti i progetti che puoi leggere. |
+| `focus` | query | stringa | no |  | files: un file (percorso, source/path o chiave del documento); knowledge: una chiave o un nome di entità; cross-project: un ID di progetto. |
+| `path` | query | stringa | no |  | Grafo dei file: la directory (source/path) mostrata come radice dell'albero. |
+| `expand` | query | array di stringhe | no |  | Id dei nodi da espandere (ripeti): directory e gruppi, file, entità (knowledge: prefisso out: o in: per una sola direzione), progetti (p:\{id\}). Al massimo 40. |
+| `depth` | query | intero (int32) | no |  | Livelli di relazione da seguire dal punto di partenza (valore predefinito: 3 per le tracce, 1-2 nell'esploratore). Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 8. |
+| `direction` | query | stringa, uno tra `both`, `outgoing`, `incoming` | no | `both` | Quali relazioni del focus seguire.<br/>Valori consentiti:<br/>- `both`: In uscita e in entrata (predefinito).<br/>- `outgoing`: Ciò che il focus utilizza.<br/>- `incoming`: Ciò che utilizza il focus. |
+| `kind` | query | array di stringhe | no |  | Solo nodi di questi tipi (ripeti): tipi di entità (table, class, service, endpoint, ...) oppure, nel grafo dei file, tipi di file (csharp, markdown, ...). Il focus viene sempre mantenuto. |
+| `relationKind` | query | array di stringhe | no |  | Solo relazioni di questi tipi (ripeti), ad esempio calls, reads, writes, references, foreign_key, depends_on.<br/>Valori comuni:<br/>- `calls`: Chiamate di metodi<br/>- `reads`: Letture di tabelle o viste<br/>- `writes`: Scritture su tabelle<br/>- `references`: Riferimenti a tipi e simboli<br/>- `foreign_key`: Chiavi esterne tra tabelle<br/>- `depends_on`: Dipendenze dichiarate |
+| `minimumCertainty` | query | stringa, uno tra `verified`, `documented`, `inferred` | no | `documented` | Fatti meno certi da usare.<br/>Valori consentiti:<br/>- `verified`: Solo fatti verificati dal codice o dallo schema (simboli risolti, chiavi esterne).<br/>- `documented`: Fatti verificati e fatti riportati nella documentazione (valore predefinito).<br/>- `inferred`: Anche fatti dedotti (convenzioni di denominazione, euristiche); ha la precedenza su includeInferred. |
+| `branch` | query | stringa | no |  | Solo contenuti indicizzati da questo branch Git (i fatti vengono inclusi quando almeno un documento di evidenza proviene dal branch). |
+| `approvedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da cartelle sorgente approvate (gestite centralmente); le copie di lavoro locali vengono ignorate. |
+| `committedOnly` | query | booleano | no | `false` | Solo evidenze provenienti da contenuti Git inclusi in un commit; le modifiche delle copie di lavoro non incluse in un commit vengono ignorate. |
+| `includeStructure` | query | booleano | no | `false` | Vista knowledge: segui anche le relazioni di contenimento (dalla tabella alle colonne, dalla classe ai membri, dal documento alle sezioni). |
+| `maxNodes` | query | intero (int32) | no |  | Numero massimo di nodi nel risultato. Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 a 1000. |
+| `maxEdges` | query | intero (int32) | no |  | Numero massimo di archi nel risultato (valore predefinito: quattro per nodo). Si applica il limite del server (impostazioni di sistema); i valori superiori vengono ridotti a tale limite.<br/>Intervallo: da 1 fino al limite del server. |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `text/plain`: stringa |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/explorer/architecture/mermaid"
+```
+
+## Schemi {#schemas}
+
+Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle proprietà sono in `camelCase`; le proprietà con valore `null` vengono omesse dalle risposte.
+
+### `EntityLocation` {#schema-entitylocation}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `documentId` | intero (int64) | sì |  |
+| `projectId` | stringa | sì |  |
+| `source` | stringa | sì |  |
+| `path` | stringa | sì |  |
+| `startLine` | intero (int32) | sì |  |
+| `endLine` | intero (int32) | sì |  |
+| `certainty` | stringa | sì |  |
+| `scope` | stringa | no | Valore predefinito: `local`. |
+| `branch` | stringa, ammette null | no |  |
+| `commit` | stringa, ammette null | no |  |
+| `uncommitted` | booleano | no | Valore predefinito: `false`. |
+
+### `ExplorerCompleteness` {#schema-explorercompleteness}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `truncated` | booleano | no |  |
+| `nodeLimit` | intero (int32) | no |  |
+| `edgeLimit` | intero (int32) | no |  |
+| `omittedNodes` | intero (int32) | no |  |
+| `omittedEdges` | intero (int32) | no |  |
+| `filteredNodes` | intero (int32) | no |  |
+| `depthLimitReached` | booleano | no |  |
+| `scanLimitReached` | booleano | no |  |
+| `unresolvedReferences` | intero (int32) | no |  |
+| `excludedInferred` | intero (int32) | no |  |
+| `cyclesDetected` | booleano | no |  |
+| `notes` | array di stringhe | no |  |
+| `isComplete` | booleano | no |  |
+
+### `ExplorerEdge` {#schema-exploreredge}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `id` | stringa | sì |  |
+| `source` | stringa | sì |  |
+| `target` | stringa | sì |  |
+| `kind` | stringa | sì |  |
+| `certainty` | stringa | sì |  |
+| `verified` | booleano | no |  |
+| `inferredOnly` | booleano | no |  |
+| `resolution` | stringa | no |  |
+| `count` | intero (int32) | no |  |
+| `aggregated` | booleano | no |  |
+| `crossProject` | booleano | no |  |
+| `crossBoundary` | booleano | no |  |
+| `inCycle` | booleano | no |  |
+| `declared` | booleano | no |  |
+| `uncommittedOnly` | booleano | no |  |
+| `localOnly` | booleano | no |  |
+| `evidence` | array di [`ExplorerEvidence`](#schema-explorerevidence) | no |  |
+
+### `ExplorerEvidence` {#schema-explorerevidence}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `location` | [`EntityLocation`](#schema-entitylocation) | sì |  |
+| `fromKey` | stringa | sì |  |
+| `toKey` | stringa | sì |  |
+| `fromName` | stringa, nullable | no |  |
+| `toName` | stringa, nullable | no |  |
+| `kind` | stringa | sì |  |
+| `certainty` | stringa | sì |  |
+| `resolution` | stringa | sì |  |
+| `origin` | stringa, nullable | no |  |
+| `description` | stringa, ammette null | no |  |
+
+### `ExplorerGraph` {#schema-explorergraph}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `view` | stringa | sì |  |
+| `nodes` | array di [`ExplorerNode`](#schema-explorernode) | no |  |
+| `edges` | array di [`ExplorerEdge`](#schema-exploreredge) | no |  |
+| `focusId` | stringa, nullable | no |  |
+| `cycles` | array di array di stringhe | no |  |
+| `completeness` | [`ExplorerCompleteness`](#schema-explorercompleteness) | sì |  |
+| `includedCertainty` | stringa | no |  |
+| `projects` | array di [`SearchedProject`](#schema-searchedproject) | no |  |
+| `failedProjects` | array di [`ProjectFailure`](#schema-projectfailure) | no |  |
+| `partial` | booleano | no |  |
+| `nodeKinds` | array di stringhe | no |  |
+| `relationKinds` | array di stringhe | no |  |
+| `branches` | array di stringhe | no |  |
+| `elapsedMs` | intero (int64) | no |  |
+| `generation` | intero (int64) | no |  |
+
+### `ExplorerNode` {#schema-explorernode}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `id` | stringa | sì |  |
+| `kind` | stringa | sì |  |
+| `category` | stringa | sì |  |
+| `label` | stringa | sì |  |
+| `key` | stringa, nullable | no |  |
+| `projectId` | stringa, ammette null | no |  |
+| `parent` | stringa, nullable | no |  |
+| `isGroup` | booleano | no |  |
+| `collapsed` | booleano | no |  |
+| `memberCount` | intero (int32) | no |  |
+| `counts` | mappa da stringa a intero (int32), nullable | no |  |
+| `summary` | stringa, ammette null | no |  |
+| `role` | stringa, può essere null | no |  |
+| `roleCertainty` | stringa, nullable | no |  |
+| `certainty` | stringa, nullable | no |  |
+| `location` | [`EntityLocation`](#schema-entitylocation), nullable | no |  |
+| `resolved` | booleano | no |  |
+| `focus` | booleano | no |  |
+| `distance` | intero (int32) | no |  |
+| `expandable` | booleano | no |  |
+| `storage` | stringa, ammette null | no |  |
+| `status` | stringa, nullable | no |  |
+| `uncommittedOnly` | booleano | no |  |
+| `localOnly` | booleano | no |  |
+| `properties` | mappa da stringa a stringa, nullable | no |  |
+
+### `ProjectFailure` {#schema-projectfailure}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `projectId` | stringa | sì |  |
+| `reason` | stringa | sì |  |
+
+### `SearchedProject` {#schema-searchedproject}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `id` | stringa | sì |  |
+| `name` | stringa, ammette null | no |  |
+| `storage` | stringa, ammette null | no |  |
+| `status` | stringa | sì |  |
+| `error` | stringa, ammette null | no |  |
+
+{/* END GENERATED API REFERENCE */}

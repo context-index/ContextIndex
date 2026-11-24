@@ -1,0 +1,327 @@
+---
+title: Monitor di sistema
+description: Utilizzo in tempo reale e cronologia di CPU, memoria, dischi, rete, GPU e temperature del computer su cui è in esecuzione ContextIndex e del processo ContextIndex stesso - tutte le sezioni, i valori e le impostazioni, e come il valore della CPU corrisponde a quello di Gestione attività.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Il **Monitor di sistema** mostra l'attività del computer su cui è in esecuzione ContextIndex: CPU, memoria, dischi, rete, GPU e
+temperature dell'intero computer, affiancati dai consumi di ContextIndex stesso. Si aggiorna in tempo reale (un nuovo campione ogni secondo per
+impostazione predefinita) e conserva una cronologia fino a cinque anni. Tutti i dati vengono letti dalle interfacce del sistema operativo, senza
+diritti di amministratore, e rimangono su questo server.
+
+Aprilo dalla barra laterale in **Monitoraggio → Monitor di sistema** (indirizzo `/monitoring/system`), oppure fai clic sul valore della CPU nella barra
+superiore. È visibile solo agli amministratori.
+
+## La parte superiore della pagina {#the-top-of-the-page}
+
+<Screenshot
+  name="system-monitor/page"
+  alt="Il monitor di sistema: intervallo di tempo con la vista in tempo reale, modalità di visualizzazione, pausa, ora del campione, sei riquadri e collegamenti alle sezioni"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'view'},
+    {n: 3, region: 'pause'},
+    {n: 4, region: 'status'},
+    {n: 5, region: 'kpis'},
+    {n: 6, region: 'sections'},
+  ]}
+/>
+
+1. L'[intervallo di tempo](#time-range-and-history): <span class="ci-ui">In tempo reale (5 min)</span> (predefinito) o un intervallo della cronologia salvata.
+2. <span class="ci-ui">Visualizzazione</span>: <span class="ci-ui">Grafici</span> o <span class="ci-ui">Tabelle</span>. *Tabelle* aggiunge una
+   tabella dei valori sotto ogni grafico (utile per leggere i valori esatti e per gli screen reader).
+3. <span class="ci-ui">Pausa</span> / <span class="ci-ui">Riprendi</span> (solo in tempo reale): interrompe l'aggiornamento in tempo reale per permetterti di leggere i
+   valori; i campioni acquisiti nel frattempo vengono conservati e *Riprendi* mostra di nuovo l'intera finestra temporale. <span class="ci-ui">Impostazioni</span>, accanto,
+   apre le [impostazioni di monitoraggio](../administration/monitoring).
+4. La riga di stato: <span class="ci-ui">Campionato …</span> seguito da <span class="ci-ui">in tempo reale, un campione ogni … s (in pausa quando
+   questa scheda è nascosta)</span>, <span class="ci-ui">vista in tempo reale in pausa</span> o <span class="ci-ui">cronologia salvata</span>. Il punto è
+   verde quando la vista in tempo reale è attiva.
+5. I riquadri, ciascuno con l'andamento dell'ultimo minuto e un collegamento alla relativa sezione:
+
+   | Riquadro | Valore | Sotto |
+   |---|---|---|
+   | <span class="ci-ui">CPU</span> | Intero computer | <span class="ci-ui">ContextIndex: …</span> |
+   | <span class="ci-ui">Memoria</span> | Memoria in uso | <span class="ci-ui">… di …</span> |
+   | <span class="ci-ui">Dischi</span> | Tempo di attività del disco più occupato | <span class="ci-ui">Disco più occupato · lettura … · scrittura …</span> |
+   | <span class="ci-ui">Rete</span> | Ricevuti e inviati insieme | <span class="ci-ui">↓ … · ↑ …</span> |
+   | <span class="ci-ui">GPU</span> | Il motore più occupato della GPU più occupata, oppure <span class="ci-ui">Non disponibile</span> | <span class="ci-ui">… GPU, motore più occupato</span>, oppure <span class="ci-ui">La sezione sotto ne spiega il motivo</span> |
+   | <span class="ci-ui">Temperature</span> | Il sensore più caldo | <span class="ci-ui">Sensore più caldo</span>, oppure <span class="ci-ui">La sezione sotto ne spiega il motivo</span> |
+
+6. Collegamenti alle sezioni: [CPU](#cpu), [Memoria](#memory), [Dischi](#disks), [Rete](#network), [GPU](#gpu),
+   [Temperature](#temperatures), <span class="ci-ui">Limiti del container</span> (solo in un [container](#container-limits)) e
+   [Processo ContextIndex](#contextindex-process).
+
+Sopra i riquadri compaiono avvisi quando un valore supera le soglie di allarme delle [impostazioni di
+monitoraggio](../administration/monitoring):
+
+| Avviso | Quando |
+|---|---|
+| <span class="ci-ui">Utilizzo elevato della CPU</span> — <span class="ci-msg">La CPU del computer è al … (soglia …); ContextIndex ne utilizza ….</span> | La CPU raggiunge o supera la soglia CPU (predefinita: 90 %). |
+| <span class="ci-ui">Utilizzo elevato della memoria</span> — <span class="ci-msg">La memoria dell'host è al … (soglia …).</span> | La memoria raggiunge o supera la soglia di memoria (predefinita: 90 %). |
+| <span class="ci-ui">Spazio su disco insufficiente</span> — <span class="ci-msg">Solo … del volume dei dati è libero (soglia …).</span> | Lo spazio libero sul volume della directory dei dati raggiunge o scende sotto la soglia (predefinita: 10 %). |
+| <span class="ci-ui">Limite di memoria del container quasi raggiunto</span> — <span class="ci-msg">Il container utilizza … del suo limite di ….</span> | In un container, la memoria raggiunge o supera la percentuale del limite indicata dalla soglia di memoria. |
+| <span class="ci-ui">Temperatura elevata</span> — <span class="ci-msg">Il sensore più caldo rileva … (soglia …).</span> | È impostata una soglia di temperatura (disattivata per impostazione predefinita) e viene raggiunta. |
+
+Questi avvisi descrivono il campione visualizzato. Gli allarmi (notifiche agli amministratori) vengono valutati separatamente dal server: vedi
+[Notifiche](../administration/notifications).
+
+## CPU {#cpu}
+
+<Screenshot
+  name="system-monitor/cpu"
+  alt="La sezione CPU: intero computer, ContextIndex, altri programmi e frequenza, barra di utilizzo CPU, grafico, processori logici e dati del processore"
+  marks={[
+    {n: 1, region: 'figures'},
+    {n: 2, region: 'share'},
+    {n: 3, region: 'chart'},
+    {n: 4, region: 'cores'},
+    {n: 5, region: 'facts'},
+  ]}
+/>
+
+1. <span class="ci-ui">Intero computer</span>, <span class="ci-ui">ContextIndex</span>, <span class="ci-ui">Altri programmi</span>
+   e <span class="ci-ui">Frequenza</span> (la frequenza corrente, con <span class="ci-ui">base …</span> se nota). Il sottotitolo della
+   sezione indica il modello del processore.
+2. <span class="ci-ui">Utilizzo CPU</span>: una barra suddivisa in ContextIndex, altri programmi e <span class="ci-ui">Inattivo</span>, con
+   la nota <span class="ci-ui">Altri programmi = intero computer meno ContextIndex. Tutti i valori sono quote del tempo del processore, come li mostra Gestione attività (la frequenza di clock non conta).</span>
+3. <span class="ci-ui">Utilizzo CPU: intero computer e ContextIndex</span> nell'intervallo di tempo, con la soglia di allarme CPU rappresentata dalla
+   linea <span class="ci-ui">Soglia di avviso</span>.
+4. <span class="ci-ui">Processori logici</span>: un riquadro per ogni processore logico, con riempimento e colore proporzionali al carico, con il numero
+   e il valore (e la frequenza nel suggerimento, se nota).
+5. I dati: <span class="ci-ui">Modello</span>, <span class="ci-ui">Core</span> (<span class="ci-ui">… core fisici · … core logici</span>), <span class="ci-ui">Frequenza massima</span>, <span class="ci-ui">Tempo CPU per modalità</span> (<span class="ci-ui">utente …
+   · kernel … · interrupt …</span>, su Linux anche <span class="ci-ui">attesa I/O … · steal …</span>),
+   <span class="ci-ui">Processi · thread · handle</span>, <span class="ci-ui">Carico medio (1 · 5 · 15 min)</span> (Linux e
+   macOS), <span class="ci-ui">Tempo di attività del sistema</span>, <span class="ci-ui">Architettura</span>, <span class="ci-ui">Sistema operativo</span> e <span class="ci-ui">Runtime</span>.
+
+### Come viene misurato il valore della CPU {#how-the-cpu-value-is-measured}
+
+I valori della CPU sono gli stessi del monitor del sistema operativo: **Gestione attività** (scheda Prestazioni) su Windows, Monitoraggio
+Attività su macOS, `top` e i monitor di sistema su Linux. Rappresentano la **quota del tempo del processore occupata** tra due campioni:
+
+| Valore | Formula | Origine su Windows |
+|---|---|---|
+| Intero computer | 100 × (tempo del processore trascorso − tempo di inattività) ÷ tempo del processore trascorso, su tutti i processori logici | `GetSystemTimes` |
+| Per processore logico | 100 × (1 − tempo di inattività ÷ tempo trascorso) di quel processore | I contatori `% Processor Time` usati da Gestione attività |
+| ContextIndex | Tempo CPU del processo ÷ tempo del processore trascorso tra le stesse letture (formula di Gestione attività per i processi) | Il tempo CPU del processo |
+| Altri programmi | Intero computer − ContextIndex | |
+
+Le due quote hanno lo stesso denominatore, quindi *ContextIndex + altri programmi = intero computer*. Su Linux il tempo occupato comprende tutto
+tranne l'inattività e l'attesa I/O (`/proc/stat`); su macOS si usano i tick del processore rilevati dal sistema. Il contatore `% Processor
+Utility`, che tiene conto della frequenza, non viene usato per scelta: misura il lavoro rispetto alla frequenza di base, supera il 100 % con il turbo boost e non corrisponde più a ciò che
+mostra Gestione attività (dall'aggiornamento di maggio 2025 di Windows 11, anche questo usa la quota di tempo).
+
+Questo è il valore della scheda *Prestazioni* di Gestione attività. Entrambi acquisiscono un campione circa una volta al secondo, quindi le letture dello stesso secondo coincidono;
+letture a un secondo di distanza possono differire mentre il carico cambia. Il valore nell'intestazione della scheda *Processi* di Gestione attività è inferiore di qualche punto percentuale: è
+la somma dei valori visualizzati nelle righe dei processi, ciascuno arrotondato per difetto allo 0,1 %, senza il tempo dei DPC e degli interrupt.
+
+## Memoria {#memory}
+
+<Screenshot
+  name="system-monitor/memory"
+  alt="La sezione memoria: barra di ripartizione, grafico della memoria in uso e della cache disponibile e dati della memoria"
+  marks={[
+    {n: 1, region: 'breakdown'},
+    {n: 2, region: 'chart'},
+    {n: 3, region: 'facts'},
+  ]}
+/>
+
+1. Una barra per tutta la memoria: <span class="ci-ui">ContextIndex</span>, <span class="ci-ui">Altri programmi</span>,
+   <span class="ci-ui">Cache (disponibile)</span> (memoria che il sistema usa come cache e rende immediatamente disponibile) e
+   <span class="ci-ui">Libera</span>.
+2. <span class="ci-ui">Memoria: in uso e cache disponibile</span>, con valori impilati, in GB.
+3. I dati: <span class="ci-ui">Totale dell'host</span>, <span class="ci-ui">In uso</span>, <span class="ci-ui">Disponibile sull'host</span>,
+   <span class="ci-ui">Nella cache (secondo il sistema)</span>, <span class="ci-ui">Libera</span>, <span class="ci-ui">Sottoposto a commit</span>
+   (memoria impegnata rispetto al limite), <span class="ci-ui">Swap / file di paging</span> (oppure <span class="ci-ui">Nessuno spazio di swap configurato</span>) e <span class="ci-ui">ContextIndex</span> (<span class="ci-ui">working set … · privata … · heap GC
+   …</span>).
+
+## Dischi {#disks}
+
+<Screenshot
+  name="system-monitor/disks"
+  alt="La sezione dischi: grafici del throughput e del tempo di attività, dischi fisici, volumi con la directory dei dati, I/O del processo e dimensione del database"
+  marks={[
+    {n: 1, region: 'charts'},
+    {n: 2, region: 'disks'},
+    {n: 3, region: 'volumes'},
+    {n: 4, region: 'facts'},
+  ]}
+/>
+
+<span class="ci-ui">Dischi fisici (con il tempo di attività di Gestione attività) e volumi; la cartella dati è evidenziata.</span>
+
+1. <span class="ci-ui">Throughput del disco (host)</span> (lettura e scrittura) e <span class="ci-ui">Tempo di attività del disco più occupato</span>, con la soglia del tempo di attività del disco, se impostata.
+2. <span class="ci-ui">Dischi fisici</span>: <span class="ci-ui">Disco</span> (con l'etichetta <span class="ci-ui">Directory dei dati</span> sul disco che la contiene), <span class="ci-ui">Tempo di attività</span>, <span class="ci-ui">Lettura</span>,
+   <span class="ci-ui">Scrittura</span>, <span class="ci-ui">Operazioni/s (lettura / scrittura)</span>, <span class="ci-ui">Coda</span>,
+   <span class="ci-ui">Latenza</span> e <span class="ci-ui">Ultimo minuto</span>.
+3. <span class="ci-ui">Volumi</span>: <span class="ci-ui">Volume</span> (nome, etichetta, directory dei dati evidenziata),
+   <span class="ci-ui">Usato</span> (assume un colore di avviso in prossimità della soglia di spazio libero), <span class="ci-ui">Spazio libero su disco</span>, <span class="ci-ui">Capacità</span> e <span class="ci-ui">File system</span>.
+4. <span class="ci-ui">I/O del processo</span> di ContextIndex (<span class="ci-ui">Lettura … · scrittura …</span>), il
+   <span class="ci-ui">Provider del database</span> e <span class="ci-ui">Dimensione del database e dell'indice</span> (<span class="ci-ui">Dimensione non riportata da questo provider</span> quando il database non può fornirla).
+
+## Rete {#network}
+
+<Screenshot
+  name="system-monitor/network"
+  alt="La sezione rete: selettore dell'unità, grafico del traffico e tabella delle interfacce"
+  marks={[
+    {n: 1, region: 'unit'},
+    {n: 2, region: 'chart'},
+    {n: 3, region: 'interfaces'},
+  ]}
+/>
+
+<span class="ci-ui">Interfacce attive; loopback, tunnel e adattatori virtuali sono nascosti salvo diversa configurazione.</span>
+
+1. <span class="ci-ui">Unità</span>: <span class="ci-ui">bit/s</span> (predefinita, l'unità usata per le velocità dei collegamenti di rete) oppure
+   <span class="ci-ui">byte/s</span>.
+2. <span class="ci-ui">Traffico di rete (tutte le interfacce mostrate)</span>: ricevuti e inviati.
+3. <span class="ci-ui">Interfacce di rete</span>: <span class="ci-ui">Interfaccia</span> (nome, tipo <span class="ci-ui">Ethernet</span>,
+   <span class="ci-ui">Wi-Fi</span>, <span class="ci-ui">Mobile</span>, <span class="ci-ui">Virtuale</span> o <span class="ci-ui">Altro</span>,
+   e descrizione dell'adattatore), <span class="ci-ui">Ricevuti</span>, <span class="ci-ui">Inviati</span>,
+   <span class="ci-ui">Pacchetti/s (in / out)</span>, <span class="ci-ui">Errori/s · scartati/s</span> (evidenziati in caso di errori),
+   <span class="ci-ui">Velocità del collegamento</span> e <span class="ci-ui">Ultimo minuto</span>.
+
+Gli adattatori virtuali (Hyper-V, WSL, bridge Docker, adattatori VPN e tunnel) vengono mostrati con
+`ContextIndex:Monitoring:SystemMonitor:IncludeVirtualNetworkInterfaces=true`; le singole interfacce vengono nascoste con
+`ContextIndex:Monitoring:SystemMonitor:ExcludedNetworkInterfaces` (nomi o descrizioni, sono ammessi `*` e `?`).
+
+## GPU {#gpu}
+
+<Screenshot
+  name="system-monitor/gpu"
+  alt="La sezione GPU: grafico dell'utilizzo e una scheda per ogni adattatore grafico con motori, memoria, temperatura e potenza"
+  marks={[
+    {n: 1, region: 'chart'},
+    {n: 2, region: 'adapter'},
+  ]}
+/>
+
+<span class="ci-ui">L'utilizzo è quello del motore più occupato (come in Gestione attività); la memoria è la memoria video dedicata in uso.</span>
+
+1. <span class="ci-ui">Utilizzo della GPU</span>: in tempo reale, una linea per adattatore (fino a quattro); in un intervallo della cronologia salvata, la GPU più occupata.
+2. Una scheda per adattatore: il nome, l'etichetta <span class="ci-ui">NPU</span> per un'unità di elaborazione neurale (un acceleratore di IA senza
+   uscita video), l'origine dei valori (ad esempio `nvml`, la libreria del driver NVIDIA), <span class="ci-ui">Utilizzo</span>,
+   una barra per motore (<span class="ci-ui">3D</span>, <span class="ci-ui">Calcolo</span>, <span class="ci-ui">Copia</span>,
+   <span class="ci-ui">Decodifica video</span>, <span class="ci-ui">Codifica video</span>, <span class="ci-ui">Altro</span>),
+   <span class="ci-ui">Memoria dedicata</span>, <span class="ci-ui">Memoria condivisa</span>, <span class="ci-ui">Temperatura</span> e
+   <span class="ci-ui">Potenza</span>.
+
+Su Windows, senza la libreria del driver NVIDIA, la nota riporta <span class="ci-ui">Temperatura e potenza richiedono la libreria del driver del produttore (NVIDIA: installata con il driver); i contatori GPU di Windows non le forniscono.</span> In assenza di valori della GPU, la sezione
+mostra <span class="ci-ui">Nessuna metrica GPU</span> con <span class="ci-ui">Nessuna GPU trovata.</span> oppure <span class="ci-ui">Non disponibile:
+…</span> e il motivo (ad esempio su macOS o con `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false`). Questi sono i
+valori del sistema operativo; la possibilità per i [modelli di IA locali](./local-ai-models#the-gpu-vulkan-panel) di usare una GPU è indicata nella
+loro pagina.
+
+Sui portatili con grafica ibrida, interrogare il driver NVIDIA può mantenere attiva la GPU dedicata: se i contatori di Windows segnalano già
+l'adattatore, il driver viene interrogato al massimo una volta ogni `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` secondi (valore predefinito: 10, 0 =
+mai).
+
+## Temperature {#temperatures}
+
+<Screenshot name="system-monitor/sensors" alt="La sezione delle temperature: il sensore più caldo nel tempo e la tabella dei sensori, oppure il motivo per cui non ce ne sono" />
+
+<span class="ci-ui">Sensori che il sistema operativo espone senza diritti di amministratore, più le temperature delle GPU.</span> Il grafico
+mostra il <span class="ci-ui">Sensore più caldo</span>; la tabella elenca <span class="ci-ui">Nome</span>, <span class="ci-ui">Origine</span>
+(`acpi`, `hwmon`, `thermal` o l'origine della GPU), <span class="ci-ui">Temperatura</span> (evidenziata quando si trova entro 5 °C dal valore
+critico) e <span class="ci-ui">Critico</span>. Su Windows: <span class="ci-ui">Windows riporta le zone termiche ACPI della scheda madre; non sono necessariamente la temperatura dei core della CPU.</span>
+
+In assenza di sensori, la sezione mostra <span class="ci-ui">Nessun sensore di temperatura</span> e ne indica il motivo — di solito su macOS, in un container o
+su un computer Windows senza zone termiche ACPI. `ContextIndex:Monitoring:SystemMonitor:CollectSensors=false` ne disattiva la raccolta.
+
+## Limiti del container {#container-limits}
+
+Solo quando ContextIndex è eseguito in un control group Linux (Docker, Podman, Kubernetes, systemd): <span class="ci-ui">ContextIndex è eseguito in un control group Linux (container). I suoi limiti sono mostrati accanto a quelli dell'host; le altre sezioni mostrano l'intero host.</span> I
+dati: <span class="ci-ui">Versione cgroup</span>, <span class="ci-ui">Limite CPU</span> e <span class="ci-ui">Limite di memoria</span>
+(ciascuno con <span class="ci-ui">… (host: …)</span> oppure <span class="ci-ui">Illimitato</span>), <span class="ci-ui">CPU usata dal container</span>,
+<span class="ci-ui">Memoria del container</span> e <span class="ci-ui">Processi e thread</span>, con la nota
+<span class="ci-ui">All'interno di un container di solito non sono visibili temperature, altri processi e dischi dell'host.</span>
+
+## Processo ContextIndex {#contextindex-process}
+
+<Screenshot
+  name="system-monitor/process"
+  alt="Il processo ContextIndex: i grafici di CPU e memoria, i dati del processo e il costo del monitoraggio"
+  marks={[
+    {n: 1, region: 'charts'},
+    {n: 2, region: 'facts'},
+    {n: 3, region: 'cost'},
+  ]}
+/>
+
+<span class="ci-ui">Ciò che usa ContextIndex stesso (le altre sezioni mostrano l'intero computer).</span>
+
+1. <span class="ci-ui">CPU di ContextIndex</span> e <span class="ci-ui">Memoria di ContextIndex</span> (working set, byte privati,
+   heap gestito) nell'intervallo di tempo.
+2. I dati: <span class="ci-ui">CPU di ContextIndex</span>, <span class="ci-ui">Working set del processo</span>,
+   <span class="ci-ui">Byte privati del processo</span>, <span class="ci-ui">Heap gestito</span> (<span class="ci-ui">memoria impegnata …</span>),
+   <span class="ci-ui">Thread</span>, <span class="ci-ui">Handle</span>, <span class="ci-ui">Pool di thread</span>
+   (<span class="ci-ui">… thread · … elementi di lavoro in coda</span>), <span class="ci-ui">Garbage collection</span>,
+   <span class="ci-ui">Tempo di pausa del GC</span> (con la velocità di allocazione), <span class="ci-ui">I/O del processo</span>,
+   <span class="ci-ui">Tempo di attività</span>, <span class="ci-ui">Id del processo</span>, <span class="ci-ui">Versione</span> ed
+   <span class="ci-ui">Esecuzioni di indicizzazione attive</span> (ciascuna con il relativo progetto e lo stato di avanzamento, con un link all'esecuzione).
+3. <span class="ci-ui">Costo del monitoraggio</span>: <span class="ci-ui">… per campione, ogni … s</span> — il tempo impiegato per raccogliere
+   l'ultimo campione. Con un campione al secondo, è di pochi millisecondi, ben al di sotto dell'uno percento di un processore.
+
+## Intervallo di tempo e cronologia {#time-range-and-history}
+
+<span class="ci-ui">In tempo reale (5 min)</span> mostra gli ultimi cinque minuti e ogni nuovo campione viene inviato alla pagina non appena viene
+raccolto (senza polling). La vista in tempo reale si mette in pausa quando la scheda del browser è nascosta. Tutti gli altri intervalli usano la cronologia
+salvata e si aggiornano una volta al minuto; la riga sopra le sezioni mostra quindi <span class="ci-ui">… – … · … · istanza …</span>
+(intervallo, risoluzione, istanza). Il selettore è descritto in [L'intervallo di tempo](./api-analytics#the-time-range).
+
+| Intervallo | Ogni punto rappresenta | Conservazione (predefinita) |
+|---|---|---|
+| Fino a 1 ora | <span class="ci-ui">Campioni grezzi (ogni … s)</span> (dalla memoria, se questo processo è rimasto in esecuzione per l'intera ora) | 1 ora, solo in memoria |
+| Fino a 2 giorni | <span class="ci-ui">Medie al minuto</span> | 7 giorni |
+| Fino a 60 giorni | <span class="ci-ui">Medie orarie</span> | 365 giorni |
+| Intervalli più lunghi | <span class="ci-ui">Medie giornaliere</span> | 1825 giorni (5 anni) |
+
+Quando i dati più dettagliati di un intervallo non sono più disponibili, viene usato il livello di aggregazione immediatamente successivo. L'intervallo di campionamento (predefinito: 1 secondo, da 1 a 300)
+e la conservazione si configurano nelle [impostazioni di monitoraggio](../administration/monitoring). I suggerimenti degli intervalli basati sulla cronologia salvata mostrano anche
+il minimo, il massimo e il 95° percentile di ciascun punto, così i picchi di un secondo non si perdono nelle medie.
+
+Quando più istanze di ContextIndex scrivono nello stesso database (modalità centrale), l'elenco <span class="ci-ui">Istanza</span>
+sotto le sezioni ti permette di scegliere di quale istanza visualizzare la cronologia. La vista in tempo reale si riferisce sempre a questo server. Il nome dell'istanza è
+`ContextIndex:Monitoring:InstanceName` (predefinito: il nome del computer).
+
+## Messaggi {#messages}
+
+| Messaggio | Causa | Soluzione |
+|---|---|---|
+| <span class="ci-ui">Il monitoraggio è disattivato</span> — <span class="ci-msg">Il monitoraggio delle risorse è disattivato dalla configurazione (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | Rimuovi l'impostazione o impostala su `true` e riavvia. |
+| <span class="ci-msg">Impossibile caricare i dati sulle risorse.</span> | Non è stato possibile leggere il primo campione o le impostazioni. | <span class="ci-ui">Riprova</span>; controlla il registro del server. |
+| <span class="ci-msg">Impossibile caricare la cronologia delle risorse.</span> | Non è stato possibile leggere la cronologia salvata. | <span class="ci-ui">Riprova</span> oppure scegli un altro intervallo. |
+| <span class="ci-msg">L'ultimo aggiornamento automatico non è riuscito; i valori mostrati potrebbero non essere aggiornati.</span> | Un aggiornamento in tempo reale non ha potuto verificare nuovamente il ruolo di amministratore o leggere i dati. | Ricarica la pagina; verifica che il server sia in esecuzione. |
+| <span class="ci-ui">In attesa di campioni…</span> | La finestra in tempo reale è ancora vuota. | Attendi un secondo. |
+| <span class="ci-ui">Non disponibile su questo sistema operativo.</span> | Il valore non esiste su questa piattaforma (ad esempio il carico medio su Windows). | È il comportamento previsto. |
+| <span class="ci-ui">Non visibile in questo container.</span> | Il container lo nasconde. | È il comportamento previsto. |
+| <span class="ci-ui">Il sistema operativo non ne segnala.</span> | Nessun elemento di questo tipo (nessuna area di swap, nessun sensore). | È il comportamento previsto. |
+| <span class="ci-ui">Disattivato nella configurazione.</span> | `CollectGpu` o `CollectSensors` è impostato su `false`. | Impostalo su `true` se ti servono i valori. |
+| <span class="ci-ui">In attesa della seconda misurazione (le velocità ne richiedono due).</span> | Per calcolare le velocità servono due campioni. | Attendi il prossimo campione. |
+| <span class="ci-ui">Impossibile leggere.</span> | Si è verificato un errore nell'interfaccia del sistema operativo. | Controlla il registro del server. |
+
+## Privacy {#privacy}
+
+Il monitor legge i contatori dell'intero computer e i dati del processo ContextIndex stesso. Non legge mai le righe di comando, le variabili d'ambiente,
+i nomi o i proprietari degli altri processi, i nomi dei file, gli indirizzi di rete o le connessioni. I nomi delle interfacce, le etichette dei volumi e i punti di montaggio
+sono visibili solo agli amministratori.
+
+## Casi d'uso {#use-cases}
+
+- **È ContextIndex la causa?** Confronta *Intero computer* con *ContextIndex* nella sezione CPU: quando *Altri programmi* rappresenta la
+  parte maggiore, è qualcos'altro a impegnare le risorse del computer.
+- **L'indicizzazione rallenta il computer.** Osserva *ContextIndex* mentre è attiva un'esecuzione (elencata in *Esecuzioni di indicizzazione attive*) e imposta
+  un limite di CPU o memoria per l'indicizzazione (`ContextIndex:Monitoring:Budgets`, vedi il [riferimento alla
+  configurazione](../administration/configuration-reference)).
+- **Il disco si sta riempiendo.** *Volumi* contrassegna il volume della directory dei dati; anche la [Dashboard operativa](./operations-dashboard) mostra
+  lo spazio libero e viene generato un avviso al raggiungimento della soglia.
+- **Il picco della settimana scorsa.** Scegli <span class="ci-ui">7 giorni</span> e passa il puntatore sul picco: il suggerimento mostra il valore massimo di quel punto.
+
+## Pagine correlate {#related-pages}
+
+- [Dashboard operativa](./operations-dashboard).
+- [Impostazioni di monitoraggio](../administration/monitoring): intervallo di campionamento, conservazione, soglie.
+- [Modelli IA locali](./local-ai-models): utilizzo della GPU da parte dei modelli di chat.
+- [Riferimento alla configurazione](../administration/configuration-reference): `ContextIndex:Monitoring`.

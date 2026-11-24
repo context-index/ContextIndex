@@ -1,0 +1,354 @@
+---
+title: "Osservabilità"
+description: "Invia metriche, tracce e log a Grafana, Prometheus, Loki, Tempo o qualsiasi backend OpenTelemetry, scegli cosa esportare, verifica la connessione e configura l'archivio locale dei log."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Osservabilità** collega ContextIndex agli strumenti di monitoraggio che già usi. Invia **metriche**, **tracce** e **log** tramite
+OTLP (il protocollo OpenTelemetry, gRPC o HTTP) a qualsiasi backend OpenTelemetry: Grafana Cloud, un OpenTelemetry Collector o Grafana
+Alloy a monte di Prometheus, Loki e Tempo, la dashboard di .NET Aspire, Seq e altri. La stessa pagina configura l'**archivio locale
+dei log**, i file di log su disco in cui [Log](./logs) esegue le ricerche.
+
+Aprila dalla barra laterale in **Amministrazione → Osservabilità** (indirizzo `/admin/observability`). È visibile solo agli amministratori.
+Sottotitolo: <span class="ci-ui">Inviare metriche, tracce e log a Grafana, Prometheus, Loki, Tempo o qualsiasi backend OpenTelemetry e mantenere un archivio locale dei log per le indagini. Le modifiche si applicano subito, senza riavvio.</span> Il pulsante
+<span class="ci-ui">Apri i log</span> apre [Log](./logs).
+
+Senza endpoint nulla lascia il server. Le pagine di monitoraggio integrate ([Dashboard operativa](../user-guide/operations-dashboard),
+[Monitor di sistema](../user-guide/system-monitor), le pagine di analisi) funzionano senza queste impostazioni; l'esportazione serve alle installazioni che
+vogliono affiancare i propri dati a quelli di altri servizi, ricevere avvisi in Grafana o conservare una cronologia più lunga del periodo di conservazione integrato.
+
+<Screenshot
+  name="observability/page"
+  alt="La parte superiore della pagina Osservabilità: lo stato dell'esportazione della telemetria e dell'archivio dei log e la sezione Esportazione verso OpenTelemetry"
+  marks={[
+    {n: 1, region: 'export-status'},
+    {n: 2, region: 'log-status'},
+    {n: 3, region: 'export'},
+  ]}
+/>
+
+1. <span class="ci-ui">Esportazione della telemetria</span>: se l'esportazione è attiva, verso quale destinazione e da quando ([sotto](#the-status-cards)).
+2. <span class="ci-ui">Archivio dei log</span>: la cartella, la dimensione di ciascun log e lo spazio libero ([sotto](#the-status-cards)).
+3. <span class="ci-ui">Esportazione verso OpenTelemetry</span>: endpoint, protocollo, intervallo, header e verifica della connessione
+   ([sotto](#export-to-opentelemetry)).
+
+Sotto l'esportazione trovi <span class="ci-ui">Metriche</span>: quali gruppi di metriche vengono inviati ([sotto](#metrics)), poi
+<span class="ci-ui">Tracce</span>, <span class="ci-ui">Log verso OpenTelemetry</span>, <span class="ci-ui">Privacy</span>,
+<span class="ci-ui">Archivio locale dei log</span>: cartella, livello, rotazione e limiti dei file di log ([sotto](#local-log-store)) e la
+barra di salvataggio. <span class="ci-ui">Salva</span> applica tutto subito (<span class="ci-msg">Impostazioni di osservabilità salvate e applicate.</span>): i componenti di esportazione vengono ricreati o arrestati senza riavvio. <span class="ci-ui">Annulla modifiche</span> ricarica le impostazioni
+salvate. I valori non validi vengono segnalati accanto al rispettivo campo ed elencati sopra il modulo; in tal caso non viene salvato nulla. Quando non è possibile leggere le impostazioni,
+la pagina mostra <span class="ci-msg">Impossibile caricare le impostazioni di osservabilità.</span> con un pulsante per riprovare.
+
+## Da dove provengono le impostazioni {#where-the-settings-come-from}
+
+1. **Questa pagina.** Dopo il primo salvataggio da parte di un amministratore, si applicano le impostazioni della pagina. La scheda di stato indica <span class="ci-ui">Si applicano le impostazioni di questa pagina. I valori lasciati vuoti qui (endpoint, protocollo, header) provengono dalle variabili d'ambiente OTEL_EXPORTER_OTLP_*.</span>
+2. **Configurazione** (`ContextIndex:Observability` in `appsettings.json` o le variabili d'ambiente `ContextIndex__Observability__…`)
+   si applica fino al primo salvataggio in questa pagina: <span class="ci-ui">Nessuna impostazione ancora salvata qui: si applica la configurazione (ContextIndex:Observability e le variabili d'ambiente OTEL_EXPORTER_OTLP_*). Il salvataggio di questa pagina la sostituisce.</span> Le chiavi sono
+   elencate nella [guida di riferimento alla configurazione](./configuration-reference).
+3. **Le variabili standard di OpenTelemetry** forniscono i valori lasciati vuoti: `OTEL_EXPORTER_OTLP_ENDPOINT` quando non è impostato alcun endpoint,
+   `OTEL_EXPORTER_OTLP_PROTOCOL` quando il protocollo è *Automatico*, `OTEL_EXPORTER_OTLP_HEADERS` quando non sono memorizzati header,
+   `OTEL_METRIC_EXPORT_INTERVAL` (millisecondi) come intervallo prima del primo salvataggio, `OTEL_SERVICE_NAME` (valore predefinito `contextindex`) e
+   `OTEL_RESOURCE_ATTRIBUTES` per la risorsa.
+
+Le installazioni che impostano già `OTEL_EXPORTER_OTLP_ENDPOINT` (Docker, Kubernetes, l'[AppHost di Aspire](../developer-guide/visual-studio#contextindexapphost-net-aspire))
+continuano quindi a funzionare senza dover aprire questa pagina: metriche e tracce vengono esportate, i log solo quando è impostato `LogsEnabled`.
+
+## Le schede di stato {#the-status-cards}
+
+<Screenshot
+  name="observability/status-failing"
+  alt="La scheda Esportazione della telemetria quando l'esportazione non riesce: lo stato, l'endpoint, dove è configurato, l'ultima esportazione riuscita e l'ultimo errore"
+  marks={[
+    {n: 1, region: 'state'},
+    {n: 2, region: 'endpoint'},
+    {n: 3, region: 'source'},
+    {n: 4, region: 'last-success'},
+    {n: 5, region: 'last-error'},
+  ]}
+/>
+
+1. Lo stato: <span class="ci-ui">Esportazione attiva</span> (con l'animazione «live»), <span class="ci-ui">Esportazione non riuscita</span> o il motivo per cui è
+   disattivata: <span class="ci-ui">Disattivato</span>, <span class="ci-ui">Disattivato: nessun endpoint</span>, <span class="ci-ui">Disattivato: nulla selezionato</span>
+   (nessun segnale attivato) o <span class="ci-ui">Disattivato: impossibile avviare l'esportazione (vedere il log)</span>.
+2. <span class="ci-ui">Endpoint OTLP</span> e <span class="ci-ui">Protocollo</span> in uso e i <span class="ci-ui">Segnali</span>
+   inviati.
+3. <span class="ci-ui">Configurato in</span>: <span class="ci-ui">Questa pagina</span> o <span class="ci-ui">Ambiente (OTEL_EXPORTER_OTLP_ENDPOINT)</span>.
+4. <span class="ci-ui">Ultima esportazione riuscita</span>.
+5. <span class="ci-ui">Ultimo errore</span>: il messaggio del componente di esportazione (connessione rifiutata, 401, TLS, timeout), visualizzato finché l'esportazione non riesce.
+
+Se tutte le esportazioni degli ultimi cinque minuti sono fallite, compare anche un avviso *Esportazione della telemetria non riuscita* nella
+[campanella delle notifiche](../user-guide/interface); scompare alla successiva esportazione riuscita.
+
+La scheda <span class="ci-ui">Archivio dei log</span> mostra <span class="ci-ui">Memorizzazione dei log attiva</span>, <span class="ci-ui">L'archivio dei log è disattivato.</span> o <span class="ci-ui">La cartella dei log non è scrivibile</span>, la <span class="ci-ui">Cartella dei log</span>, per ciascun log
+(<span class="ci-ui">Log dell'applicazione</span>, <span class="ci-ui">Log di sicurezza</span>) la dimensione, il numero di file e la data più vecchia, e lo
+<span class="ci-ui">Spazio libero</span>. Avvisi:
+
+| Messaggio | Causa | Soluzione |
+|---|---|---|
+| <span class="ci-msg">La cartella … non è scrivibile: i log vengono scritti nella cartella predefinita finché non torna raggiungibile.</span> | Non è possibile scrivere nella cartella configurata (ad esempio una cartella condivisa). Ogni minuto viene effettuato un nuovo tentativo di accesso alla cartella. | Verifica che la cartella condivisa sia raggiungibile e che l'account del servizio possa scrivervi; *Verifica cartella* esegue questo controllo. |
+| <span class="ci-msg">Il limite di dimensione è stato raggiunto: le nuove voci non vengono memorizzate (continuano ad arrivare alla console o al log del servizio).</span> | Un log ha raggiunto il proprio *Limite di dimensione* con *Interrompi e avvisa*. | Aumenta il limite, elimina i file vecchi in [Log](./logs) o scegli *Elimina i file più vecchi*. |
+| <span class="ci-msg">Poco spazio libero su disco nel volume della cartella dei log.</span> | Lo spazio libero è inferiore a *Avvisa sotto*. | Libera spazio sul volume o sposta la cartella dei log. |
+
+## Esportazione verso OpenTelemetry {#export-to-opentelemetry}
+
+<span class="ci-ui">OTLP tramite gRPC o HTTP, ad esempio verso Grafana Cloud, un OpenTelemetry Collector o Grafana Alloy. Senza endpoint nulla lascia il server.</span>
+
+<Screenshot
+  name="observability/export"
+  alt="La sezione Esportazione verso OpenTelemetry: Invia telemetria, l'endpoint, il protocollo, l'intervallo di esportazione, gli header e Verifica connessione con il relativo risultato"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'endpoint'},
+    {n: 3, region: 'protocol'},
+    {n: 4, region: 'interval'},
+    {n: 5, region: 'headers'},
+    {n: 6, region: 'test'},
+    {n: 7, region: 'result'},
+  ]}
+/>
+
+1. <span class="ci-ui">Invia telemetria</span>: <span class="ci-ui">Attiva o disattiva l'intera esportazione; l'archivio locale dei log non ne è interessato.</span> (attivato per impostazione predefinita; senza endpoint non viene comunque inviato nulla).
+2. <span class="ci-ui">Endpoint OTLP</span>: per gRPC `http://collector:4317`; per HTTP l'URL di base (`http://collector:4318`, l'URL
+   OTLP di Grafana Cloud) a cui vengono aggiunti `/v1/metrics`, `/v1/traces` e `/v1/logs`. Se vuoto: viene usato il valore di `OTEL_EXPORTER_OTLP_ENDPOINT`, che il
+   campo indica. Un indirizzo con credenziali o una query string viene rifiutato: <span class="ci-msg">Inserire un URL http:// o https:// senza credenziali né query string.</span>
+3. <span class="ci-ui">Protocollo</span>: <span class="ci-ui">Automatico (OTEL_EXPORTER_OTLP_PROTOCOL o gRPC)</span>,
+   <span class="ci-ui">gRPC</span> o <span class="ci-ui">HTTP (protobuf)</span>. <span class="ci-ui">Grafana Cloud usa HTTP; i collector e Alloy accettano entrambi.</span>
+4. <span class="ci-ui">Intervallo di esportazione</span>: da 1 a 60 secondi, valore predefinito 10 ([Dashboard in tempo reale](#live-dashboards)).
+5. <span class="ci-ui">Header</span> per chiavi API e token, ad esempio `Authorization=Basic …` per Grafana Cloud. Inseriscili in
+   <span class="ci-ui">Nuovi header</span>, uno per riga o separati da virgole nel formato `name=value`; se il campo è vuoto, vengono mantenuti quelli memorizzati,
+   <span class="ci-ui">Rimuovi gli header memorizzati</span> li elimina. Gli header vengono memorizzati in forma crittografata con il portachiavi dell'installazione e
+   **non vengono mai più mostrati o restituiti**: la pagina elenca solo i loro nomi (`Authorization: ••••••`). Se un header non è valido:
+   <span class="ci-msg">Scrivere ogni header come name=value (lettere, cifre, - _ . nei nomi; nessun a capo nei valori).</span>
+6. <span class="ci-ui">Verifica connessione</span>: <span class="ci-ui">Invia un segnale di test per ogni segnale selezionato con i valori di questo modulo (non ancora salvati).</span> (una metrica gauge `contextindex.connection_test`, uno span e una voce di log). Senza alcun endpoint:
+   <span class="ci-msg">Inserire prima un endpoint (o impostare OTEL_EXPORTER_OTLP_ENDPOINT).</span>
+7. Il risultato: <span class="ci-msg">L'endpoint ha accettato i segnali di test.</span> o <span class="ci-msg">Il test non è riuscito.</span>,
+   con *accettato* o *non riuscito* e l'errore del componente di esportazione per ciascuno dei segnali Metriche, Tracce e Log.
+
+:::warning[Intervalli inferiori a 5 secondi]
+
+Sotto i 5 secondi la pagina avvisa: <span class="ci-msg">Un intervallo inferiore a 5 secondi moltiplica il traffico di rete, lo spazio occupato in Prometheus o Grafana Cloud e la CPU usata per l'esportazione. Grafana aggiorna le dashboard al massimo ogni 5 secondi, a meno che min_refresh_interval non venga ridotto. Il salvataggio richiede una seconda conferma e viene registrato nel registro di audit.</span> Al salvataggio viene quindi chiesto
+<span class="ci-ui">Esportare ogni … secondi?</span>; solo <span class="ci-ui">Usa l'intervallo breve</span> salva l'impostazione.
+
+:::
+
+### Tracce {#traces}
+
+<span class="ci-ui">Uno span per ogni richiesta dell'interfaccia web, dell'API HTTP e di MCP e per ogni chiamata HTTP in uscita. Gli URL conservano solo il modello di route; le query string non vengono mai inviate.</span> <span class="ci-ui">Invia tracce</span> (attivato per impostazione predefinita) e <span class="ci-ui">Richieste campionate</span> (1–100 %, valore predefinito 100 %; campionamento proporzionale basato sullo span padre).
+
+### Log verso OpenTelemetry {#logs-to-opentelemetry}
+
+<span class="ci-ui">Invia il log dell'applicazione a Loki, Seq o qualsiasi backend di log OTLP, in aggiunta all'archivio locale dei log. I messaggi vengono oscurati nelle parti sensibili.</span> <span class="ci-ui">Invia log</span> (disattivato per impostazione predefinita) e <span class="ci-ui">Livello minimo</span> (valore predefinito
+Information). <span class="ci-ui">Si applicano prima i livelli di log della configurazione (Logging:LogLevel).</span>
+
+### Privacy {#privacy}
+
+<span class="ci-ui">Mai esportati: segreti, chiavi API, token, testi delle query, prompt, risposte e contenuti dei file.</span>
+<span class="ci-ui">Nomi utente nelle etichette delle metriche</span> (disattivato per impostazione predefinita): <span class="ci-ui">Disattivato: le metriche dell'API HTTP e di MCP riportano solo gli id dei progetti. Attivato: anche il nome utente (user.name), che può identificare le persone.</span>
+
+Altre misure di protezione dei dati:
+
+- Gli URL degli span conservano solo il modello di route (`url.query` viene rimosso, `url.path` diventa `http.route`); dagli URL in uscita vengono rimosse le query
+  string e le richieste il cui URL contiene un segreto (Telegram, webhook) non vengono tracciate affatto.
+- Nei messaggi di log, nelle eccezioni e nei valori vengono oscurate le parti sensibili: chiavi API, credenziali bearer e basic, password nelle stringhe di connessione e
+  parametri di query riconducibili a token. Le categorie che registrano URL completi (`Microsoft.AspNetCore.Hosting.Diagnostics`,
+  `System.Net.Http.HttpClient`) non vengono esportate.
+- Le etichette delle metriche hanno una cardinalità bassa: id dei progetti, modelli, strumenti, route, canali ed esiti.
+
+## Metriche {#metrics}
+
+<span class="ci-ui">Scegliere cosa inviare. Ogni gruppo può essere attivato per intero oppure aperto per sceglierne le parti. Le etichette hanno bassa cardinalità: id dei progetti, modelli, canali; mai testi delle query, prompt, contenuti dei file o segreti.</span>
+
+<Screenshot
+  name="observability/metrics"
+  alt="I gruppi di metriche: Invia metriche, un gruppo attivato per intero, un gruppo aperto con le sue parti e il numero di parti selezionate"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'group'},
+    {n: 3, region: 'sets'},
+    {n: 4, region: 'count'},
+  ]}
+/>
+
+1. <span class="ci-ui">Invia metriche</span> (attivo per impostazione predefinita).
+2. Un gruppo con la sua descrizione, attivabile per intero.
+3. Un gruppo aperto: le sue parti, ciascuna con il proprio interruttore (ad esempio <span class="ci-ui">Per chiave API</span> sotto
+   <span class="ci-ui">Endpoint dell'API HTTP</span>).
+4. Quante parti del gruppo sono selezionate (<span class="ci-ui">1 di 2</span>).
+
+Tutte le parti sono attive per impostazione predefinita tranne <span class="ci-ui">Per chiave API</span> (una serie per chiave). Le durate sono espresse in secondi; i nomi seguono
+le convenzioni semantiche di OpenTelemetry, quando disponibili. I valori provengono dagli stessi dati delle pagine integrate, quindi coincidono:
+la CPU, ad esempio, riporta il valore di Gestione attività, Monitoraggio Attività o `top`, come nel [Monitor di sistema](../user-guide/system-monitor).
+
+| Gruppo (parti) | Strumenti | Etichette |
+|---|---|---|
+| <span class="ci-ui">Richieste HTTP</span> (in entrata, in uscita) | `http.server.request.duration`, `http.server.active_requests`, `aspnetcore.diagnostics.exceptions` (non gestite), `contextindex.requests`, `contextindex.request.duration`; in uscita `http.client.request.duration` | `contextindex.channel` (ui, api, mcp, oauth, health), `http.route`, `http.response.status_code`; `server.address` |
+| <span class="ci-ui">Endpoint dell'API HTTP</span> (Route API, Per chiave API) | `contextindex.api.request.duration`; `contextindex.api.key.requests` | `http.request.method`, `http.route`, `http.response.status_code`, `contextindex.project`, `user.name`\*; `contextindex.api_key.id` |
+| <span class="ci-ui">Chiamate agli strumenti MCP</span> | `mcp.server.operation.duration` (conteggio, durata, `error.type`), `contextindex.mcp.tool.tokens` | `gen_ai.tool.name`, `mcp.method.name`, `network.transport`, `contextindex.project`, `user.name`\* |
+| <span class="ci-ui">Accesso e sessioni</span> (accessi e sessioni, Token OAuth, limiti di frequenza) | `contextindex.auth.signins`, `contextindex.auth.events` (modifiche e reimpostazioni delle password, codici di recupero, sblocchi, eventi relativi a permessi, chiavi API e configurazione), metriche di Identity e dei circuiti Blazor; `contextindex.auth.oauth.tokens`; `contextindex.ratelimit.rejections`, `aspnetcore.rate_limiting.*` | esito, metodo, `contextindex.audit.action`; `contextindex.oauth.event`; canale |
+| <span class="ci-ui">Cerca</span> (query, qualità della ricerca) | `contextindex.search.queries`, `contextindex.search.duration`, `contextindex.search.results`; `contextindex.search.quality.score` | modalità, canale, esito (ok, vuoto, non riuscito); `contextindex.search.quality.metric` (hit_at_1, hit_at_3, hit_at_10, mrr) |
+| <span class="ci-ui">Chat IA</span> (risposte e token, decisioni sul consenso, modelli) | `gen_ai.client.token.usage`, `gen_ai.client.operation.duration`, `contextindex.chat.time_to_first_token`, `contextindex.chat.generated_tokens` e `contextindex.chat.generation.time` (i token al secondo si ottengono dal rapporto tra i rispettivi tassi di variazione), `contextindex.chat.answers`, `contextindex.chat.conversations`, `contextindex.chat.retrieval.passages`, `contextindex.chat.tool_calls`; `contextindex.chat.consent.decisions`; `contextindex.chat.model.events`, `contextindex.chat.model.load.duration`, `contextindex.model.download.completed` | `gen_ai.request.model`, `gen_ai.token.type`, stato, canale; consentito, consentito una volta, rifiutato; modello, evento, tipo, esito |
+| <span class="ci-ui">Indicizzazione</span> (esecuzioni, file e chunk, monitoraggio delle modifiche) | `contextindex.indexing.runs.started`, `contextindex.indexing.runs`, `contextindex.indexing.run.duration`, `contextindex.indexing.phase.duration`, `contextindex.indexing.runs.active`, `contextindex.indexing.runs.queued`; `contextindex.indexing.files.processed`, `contextindex.indexing.files`, `contextindex.indexing.chunks`, `contextindex.indexing.errors`; `contextindex.indexing.watch.events`, `.failures`, `.problems` | progetto, evento scatenante, stato, fase; esito, stadio |
+| <span class="ci-ui">Dimensione della conoscenza</span> | `contextindex.knowledge.documents`, `.chunks`, `.entities`, `.relations` | progetto |
+| <span class="ci-ui">Embedding</span> (velocità di elaborazione, cache vettoriale) | `contextindex.embeddings.generated`, `contextindex.embeddings.batch.duration`, `contextindex.embeddings.failures`, `contextindex.embeddings.pending`; `contextindex.embeddings.cache.memory`, `contextindex.embeddings.cache.lookups` (archivi SQLite) | modello, scopo (query, passaggio); riscontro, mancato riscontro |
+| <span class="ci-ui">Notifiche</span> | `contextindex.notifications.deliveries`, `contextindex.notifications.delivery.duration` | canale, esito |
+| <span class="ci-ui">Plugin</span> | `contextindex.plugins.loaded`, `contextindex.plugins.loads` | esito, ricaricamento |
+| <span class="ci-ui">Operazioni</span> | `contextindex.backups.runs`, `contextindex.backups.duration`, `contextindex.migrations.last_applied`, `contextindex.migrations.last_duration`, `contextindex.usage_statistics.reports` | esito |
+| <span class="ci-ui">Database</span> (pool di connessioni, query, dimensione) | `db.client.connection.count` (in uso, inattive), `db.client.connection.max` (pool PostgreSQL; SQLite non ne ha); durata dei comandi Npgsql ed EF Core; `contextindex.database.size` | pool, stato |
+| <span class="ci-ui">Risorse di sistema</span> | `system.cpu.utilization`, `process.cpu.utilization`, `system.memory.usage`, `system.memory.limit`, `process.memory.usage`, `system.filesystem.usage`/`.limit` (volume della directory dei dati), `hw.gpu.utilization`, `hw.gpu.memory.usage`/`.limit`, `hw.temperature` (quando una GPU o un sensore li fornisce), `contextindex.host.network.*`, `contextindex.host.disk.active` | `hw.id`, `hw.name`, stato, punto di montaggio |
+| <span class="ci-ui">Processo e runtime</span> | `process.uptime`, `contextindex.build.info` (versione), `contextindex.health.status` (1, 0.5, 0), il misuratore del runtime .NET (`dotnet.gc.*`, `dotnet.process.*`, `dotnet.thread_pool.*`, `dotnet.exceptions`) | `service.version` |
+
+\* solo con <span class="ci-ui">Nomi utente nelle etichette delle metriche</span>. Gli indicatori che richiedono il database (coda, dimensione della conoscenza, embedding
+in attesa, dimensione del database, stato di integrità, qualità della ricerca, plugin) vengono aggiornati ogni 15 secondi, e solo durante l'esportazione delle metriche. Le metriche API
+e MCP seguono le analisi delle richieste: vengono registrate quando *Registra analisi delle richieste e cronologia delle risorse* è attivo
+([Impostazioni di monitoraggio](./monitoring#collection)).
+
+**In Prometheus** i nomi vengono convertiti: `contextindex.search.queries` → `contextindex_search_queries_total`,
+`contextindex.search.duration` → `contextindex_search_duration_seconds_bucket`, l'unità `By` → `_bytes`, i rapporti → `_ratio`.
+ContextIndex non dispone di un endpoint `/metrics` senza autenticazione: Prometheus riceve le metriche tramite OTLP (il suo ricevitore OTLP oppure tramite un
+Collector o Alloy).
+
+## Dashboard in tempo reale {#live-dashboards}
+
+«In tempo reale» corrisponde all'intervallo di esportazione più quello di aggiornamento della dashboard: con l'intervallo predefinito di 10 s e un aggiornamento ogni 10 s in Grafana, un valore risale al
+massimo a circa 20 s prima (più il tempo di acquisizione del backend). Intervalli più brevi comportano più traffico di rete, più campioni memorizzati in Prometheus
+o Grafana Cloud (dove la fatturazione dipende dalle serie attive e dalla frequenza di campionamento) e più CPU per la raccolta e l'invio; un intervallo di 1–4 s richiede la seconda
+conferma descritta sopra. Per impostazione predefinita, Grafana aggiorna una dashboard al massimo ogni 5 s; per un aggiornamento ogni 1 s serve `min_refresh_interval = 1s` in
+`grafana.ini` (`GF_DASHBOARDS_MIN_REFRESH_INTERVAL=1s`, impostato nell'esempio docker-compose), e Grafana Cloud potrebbe non consentire intervalli
+inferiori a 5 s.
+
+## Grafana {#grafana}
+
+Il repository include una configurazione Grafana pronta all'uso in `deploy/grafana/`:
+
+| File | Contenuto |
+|---|---|
+| `contextindex-dashboard.json` | La dashboard: una riga per gruppo di metriche (panoramica, HTTP, API, MCP, accesso, ricerca, chat, indicizzazione, dimensione della conoscenza, embedding, notifiche/plugin/operazioni, database, risorse di sistema, runtime .NET, log), variabili per le sorgenti dati delle metriche (Prometheus, metriche di Grafana Cloud o Mimir) e dei log (Loki), filtri per servizio (`job`), istanza e progetto, aggiornamento ogni 10 s con la possibilità di scegliere tra 1 s, 5 s e 10 s. |
+| `docker-compose.yaml` | Un OpenTelemetry Collector, Prometheus, Loki, Tempo e Grafana con le sorgenti dati e la dashboard preconfigurate. |
+| `otel-collector.yaml`, `prometheus.yaml`, `loki.yaml`, `tempo.yaml` | I rispettivi file di configurazione (Loki può conservare i dati su S3 o MinIO, vedi `loki.yaml`). |
+| `alloy/config.alloy` | Una configurazione di Grafana Alloy che sostituisce il Collector. |
+
+Importa la dashboard in qualsiasi installazione di Grafana con **Dashboard → Nuovo → Importa** e scegli le sorgenti dati.
+
+### Grafana Cloud (piano gratuito) {#grafana-cloud}
+
+1. Nel portale Grafana Cloud apri il tuo stack → **OpenTelemetry** → *Configura*: annota l'endpoint OTLP
+   (`https://otlp-gateway-<region>.grafana.net/otlp`) e l'id dell'istanza, poi crea un token di accesso.
+2. In **Amministrazione → Osservabilità**: <span class="ci-ui">Endpoint OTLP</span> = quell'URL, <span class="ci-ui">Protocollo</span>
+   <span class="ci-ui">HTTP (protobuf)</span>, <span class="ci-ui">Nuovi header</span> `Authorization=Basic <base64 of "instanceId:token">`,
+   i segnali che desideri. Seleziona <span class="ci-ui">Verifica connessione</span>, poi <span class="ci-ui">Salva</span>.
+3. Importa `contextindex-dashboard.json` e scegli le sorgenti dati Prometheus e Loki dello stack.
+
+Il piano gratuito limita le serie attive e il volume dei log: mantieni disattivati <span class="ci-ui">Per chiave API</span> e <span class="ci-ui">Nomi utente nelle etichette delle metriche</span>
+e imposta l'intervallo su 10 s o più.
+
+### Hosting autonomo con Docker {#self-hosted}
+
+```bash
+docker compose -f deploy/grafana/docker-compose.yaml up -d
+```
+
+Il Collector riceve OTLP sulle porte 4317 (gRPC) e 4318 (HTTP) e inoltra le metriche a Prometheus (al suo ricevitore OTLP), i log a Loki e
+le tracce a Tempo. Imposta l'endpoint `http://<host>:4317` con gRPC (oppure `http://<host>:4318` con HTTP) in questa pagina e apri Grafana all'indirizzo
+`http://<host>:3000` (primo accesso `admin` / `admin`; cambia la password). I dati vengono conservati in volumi con nome. Grafana Alloy può
+sostituire il Collector (`deploy/grafana/alloy/config.alloy`).
+
+### Senza Docker {#without-docker}
+
+Installa Prometheus, Loki, Tempo e Grafana come servizi (tramite i pacchetti o gli archivi delle versioni di ciascun progetto) con i file di configurazione
+di `deploy/grafana`, quindi esegui uno dei seguenti comandi:
+
+```bash
+otelcol-contrib --config deploy/grafana/otel-collector.yaml
+alloy run deploy/grafana/alloy/config.alloy
+```
+
+Con Alloy, configura Tempo per ricevere OTLP sulla porta 14317, come previsto da quel file, perché Alloy stesso è in ascolto sulla 4317. Avvia Prometheus con
+`--web.enable-otlp-receiver`.
+
+ContextIndex può anche inviare **direttamente** a un solo backend, senza un Collector:
+
+| Backend | Endpoint | Protocollo | Segnali |
+|---|---|---|---|
+| Prometheus | `http://prometheus:9090/api/v1/otlp` | HTTP | solo metriche (disattiva tracce e log) |
+| Loki | `http://loki:3100/otlp` | HTTP | solo log |
+
+### La dashboard Aspire {#aspire}
+
+In sviluppo, l'AppHost di .NET Aspire imposta `OTEL_EXPORTER_OTLP_ENDPOINT` e `ContextIndex__Observability__LogsEnabled=true`, quindi la sua
+dashboard mostra le tracce, le metriche e i log dell'host web senza dover aprire questa pagina; le impostazioni salvate qui hanno la precedenza. Vedi
+[Esegui da Visual Studio](../developer-guide/visual-studio#contextindexapphost-net-aspire).
+
+## Archivio locale dei log {#local-log-store}
+
+<span class="ci-ui">Log strutturati (JSON Lines) su disco per indagare sugli incidenti, consultabili in Log. I file vengono ruotati ogni giorno o al raggiungimento di una dimensione e compressi. Nulla viene eliminato automaticamente, a meno che sotto non si imposti una conservazione o «Elimina i file più vecchi».</span>
+
+<Screenshot
+  name="observability/log-store"
+  alt="La sezione Archivio locale dei log: Memorizza i log, la cartella dei log con Verifica cartella, il livello minimo, Ruota a, Avvisa sotto e i limiti del log dell'applicazione e del log di sicurezza"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'folder'},
+    {n: 3, region: 'level'},
+    {n: 4, region: 'rotate'},
+    {n: 5, region: 'disk-warning'},
+    {n: 6, region: 'check-folder'},
+    {n: 7, region: 'app-retention'},
+    {n: 8, region: 'security-retention'},
+  ]}
+/>
+
+1. <span class="ci-ui">Memorizza i log</span> (attivo per impostazione predefinita). <span class="ci-ui">La console, il Windows Event Log e journald ricevono il log come prima in ogni caso.</span>
+2. <span class="ci-ui">Cartella dei log</span>: <span class="ci-ui">Vuoto: la cartella dei log nella directory dei dati. Una cartella locale, un'unità
+   mappata o una condivisione UNC (`\\server\logs\contextindex`). Se non è scrivibile, viene usata la cartella predefinita e viene mostrato un
+   avviso.</span> Il percorso deve essere assoluto: <span class="ci-msg">Inserisci un percorso assoluto (ad esempio `D:\logs`,
+   `/var/log/contextindex` o `\\server\logs`).</span>
+3. <span class="ci-ui">Livello minimo</span> (predefinito Information): <span class="ci-ui">Le voci al di sotto di questo livello non vengono memorizzate. Le voci di sicurezza vengono sempre memorizzate.</span>
+4. <span class="ci-ui">Ruota a</span> (1–1024 MB, predefinito 32): <span class="ci-ui">Un file viene chiuso e compresso a questa dimensione e a mezzanotte (UTC).</span>
+5. <span class="ci-ui">Avvisa sotto</span> (predefinito 2048 MB): <span class="ci-ui">Spazio libero del volume della cartella dei log al di sotto del quale viene generato un avviso (0 = disattivato).</span>
+6. <span class="ci-ui">Verifica cartella</span>: verifica la cartella indicata nel campo, prima del salvataggio: <span class="ci-ui">Scrivibile, … liberi</span>
+   oppure <span class="ci-ui">Non scrivibile: …</span> con il motivo.
+7. <span class="ci-ui">Log dell'applicazione</span>: i suoi limiti (descritti sotto).
+8. <span class="ci-ui">Log di sicurezza</span>: limiti separati, con gli stessi campi.
+
+Ogni log ha tre limiti:
+
+| Campo | Valore predefinito | Significato |
+|---|---|---|
+| <span class="ci-ui">Conserva per</span> | 0 | <span class="ci-ui">0 = conserva per sempre (predefinito). I file più vecchi vengono eliminati.</span> (0–36.500 giorni) |
+| <span class="ci-ui">Limite di dimensione</span> | 0 | <span class="ci-ui">0 = nessun limite (predefinito).</span> Altrimenti da 16 MB a 1 TB, e almeno un file. |
+| <span class="ci-ui">Al raggiungimento del limite</span> | <span class="ci-ui">Interrompi e avvisa</span> | <span class="ci-ui">Predefinito: smettere di memorizzare nuove voci e avvisare; nulla viene eliminato.</span> <span class="ci-ui">Elimina i file più vecchi</span> elimina invece i file più vecchi. |
+
+:::danger[L'eliminazione automatica richiede una seconda conferma]
+
+Per impostazione predefinita ContextIndex **non elimina mai autonomamente un file di log**: i log vengono conservati per sempre e solo ruotati e compressi. Una conservazione in
+giorni o *Elimina i file più vecchi* cambia questo comportamento: la sezione mostra <span class="ci-msg">I file di log verranno eliminati automaticamente. I log eliminati non possono essere ripristinati e potrebbero mancare in un'indagine.</span>, e al salvataggio viene chiesto <span class="ci-ui">Eliminare i log automaticamente?</span> (<span class="ci-msg">Con una conservazione o «Elimina i file più vecchi», i file di log vengono eliminati senza chiedere conferma. I log eliminati non possono essere ripristinati. La modifica viene registrata nel registro di audit con il proprio nome.</span>). Solo <span class="ci-ui">Elimina automaticamente</span> salva la modifica; l'operazione viene registrata nel registro di audit come `logs.auto-delete-enabled`.
+
+:::
+
+Cosa contengono i file, come vengono denominati e come cercare al loro interno: [Log](./logs#the-log-store-on-disk). Includi la cartella dei log nei
+tuoi backup quando i log devono essere conservati e concedi all'account del servizio l'accesso in scrittura quando la cartella è una condivisione di rete.
+
+## Audit {#audit}
+
+Ogni salvataggio, modifica delle intestazioni e test viene registrato nel [registro di audit](./security-and-audit) con l'utente, il canale e l'indirizzo
+del client, e gli amministratori ricevono una notifica come per le altre modifiche amministrative:
+
+| Azione | Dati registrati |
+|---|---|
+| `observability.settings-updated` | Le impostazioni, con ogni modifica nel formato `old → new` (mai i valori delle intestazioni). |
+| `observability.headers-stored` / `observability.headers-removed` | Intestazioni archiviate in forma crittografata o rimosse; solo i nomi. |
+| `observability.short-interval-confirmed` | È stato confermato un intervallo inferiore a 5 secondi (vecchio → nuovo). |
+| `observability.connection-tested` | Un test: endpoint, protocollo e risultato per ciascun segnale. |
+| `logs.auto-delete-enabled` | È stata attivata l'eliminazione automatica dei file di log (con doppia conferma). |
+
+L'API HTTP espone `GET` e `PUT /api/v1/admin/observability` e `POST /api/v1/admin/observability/test`
+([Riferimento API](../http-api/reference/observability)); anche qui i valori delle intestazioni sono di sola scrittura.
+
+## Pagine correlate {#related-pages}
+
+- [Log](./logs): cerca, esporta, invia per e-mail ed elimina i log archiviati; il log di sicurezza.
+- [Impostazioni di monitoraggio](./monitoring): il monitoraggio integrato, la conservazione dei dati e gli avvisi.
+- [Monitor di sistema](../user-guide/system-monitor) e [Dashboard operativa](../user-guide/operations-dashboard).
+- [Riferimento della configurazione](./configuration-reference): le chiavi `ContextIndex:Observability`.
+- [Sicurezza e audit](./security-and-audit).
