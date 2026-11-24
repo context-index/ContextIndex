@@ -1,3 +1,9 @@
+using System.IO.Compression;
+using System.Net;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
+using ContextIndex.Core.Settings;
 using ContextIndex.E2ETests.Infrastructure;
 using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Modules.Chat.Runtime;
@@ -11,7 +17,12 @@ public sealed class TwoGpuEmbeddingDetector : IEmbeddingGpuDetector
 {
     public string? Unsupported { get; set; }
 
+    /// <summary>The DirectML library of "Windows" (null: none reported).</summary>
+    public DirectMlLibrary? Library { get; set; }
+
     public string? GpuUnsupported() => Unsupported;
+
+    public DirectMlLibrary? DirectMl() => Library;
 
     public IReadOnlyList<DxgiAdapter> Adapters() =>
     [
@@ -20,21 +31,72 @@ public sealed class TwoGpuEmbeddingDetector : IEmbeddingGpuDetector
     ];
 }
 
+/// <summary>A NuGet v3 feed in memory with Microsoft.AI.DirectML 1.15.4 (a stand-in DLL per architecture and a licence).</summary>
+public sealed class FakeDirectMlFeed : HttpMessageHandler
+{
+    public const string Index = "https://feed.test/v3/index.json";
+    public const string License = "MICROSOFT SOFTWARE LICENSE TERMS\nMICROSOFT DIRECTX MACHINE LEARNING (DIRECTML)\nTest copy for the browser tests.";
+    private readonly byte[] package;
+
+    public FakeDirectMlFeed()
+    {
+        using var stream = new MemoryStream();
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            void Add(string name, string content)
+            {
+                using var writer = new StreamWriter(zip.CreateEntry(name).Open(), new UTF8Encoding(false));
+                writer.Write(content);
+            }
+            Add("Microsoft.AI.DirectML.nuspec", "<package><metadata><license type=\"file\">LICENSE.txt</license></metadata></package>");
+            Add("LICENSE.txt", License);
+            foreach (var architecture in new[] { "x64-win", "arm64-win" }) Add($"bin/{architecture}/DirectML.dll", "stand-in");
+        }
+        package = stream.ToArray();
+    }
+
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        HttpResponseMessage Json(object value) => new(HttpStatusCode.OK) { Content = JsonContent.Create(value) };
+        return Task.FromResult(request.RequestUri!.ToString() switch
+        {
+            Index => Json(new
+            {
+                resources = new object[]
+                {
+                    new Dictionary<string, string> { ["@id"] = "https://feed.test/flat/", ["@type"] = "PackageBaseAddress/3.0.0" },
+                    new Dictionary<string, string> { ["@id"] = "https://feed.test/registration/", ["@type"] = "RegistrationsBaseUrl" },
+                },
+            }),
+            "https://feed.test/registration/microsoft.ai.directml/1.15.4.json" => Json(new { catalogEntry = "https://feed.test/catalog/1.15.4.json" }),
+            "https://feed.test/catalog/1.15.4.json" => Json(new { packageHash = Convert.ToBase64String(SHA512.HashData(package)), packageHashAlgorithm = "SHA512" }),
+            "https://feed.test/flat/microsoft.ai.directml/1.15.4/microsoft.ai.directml.1.15.4.nupkg" => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(package) },
+            _ => new HttpResponseMessage(HttpStatusCode.NotFound),
+        });
+    }
+}
+
 /// <summary>The default (ONNX) embedding profile on a machine with the two test GPUs and DirectML.</summary>
 public sealed class EmbeddingHardwareServerFixture : ServerFixture
 {
     public TwoGpuEmbeddingDetector Detector { get; } = new();
+
+    public FakeDirectMlFeed Feed { get; } = new();
 
     public EmbeddingHardwareStore Store => Server.Services.GetRequiredService<EmbeddingHardwareStore>();
 
     protected override AppServerOptions Options => new()
     {
         HashEmbeddings = false,
-        Settings = new Dictionary<string, string?> { ["ContextIndex:Models:DownloadBaseUrl"] = "http://127.0.0.1:9" },
+        Settings = new Dictionary<string, string?>
+        {
+            ["ContextIndex:Models:DownloadBaseUrl"] = "http://127.0.0.1:9", ["ContextIndex:Embeddings:DirectMlFeed"] = FakeDirectMlFeed.Index,
+        },
         ConfigureServices = services =>
         {
             services.AddSingleton<IGpuProbe, TwoGpuProbe>();
             services.AddSingleton<IEmbeddingGpuDetector>(Detector);
+            services.AddHttpClient(DirectMlRedistributableService.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Feed);
         },
     };
 }
@@ -117,6 +179,77 @@ public sealed class EmbeddingHardwareTests(EmbeddingHardwareServerFixture fixtur
         {
             Fixture.Detector.Unsupported = null;
             await Fixture.Server.Services.GetRequiredService<EmbeddingHardwareProbe>().GetAsync(refresh: true);
+        }
+        await AssertHealthyAsync();
+    }
+
+    /// <summary>
+    /// Windows 10 (DirectML 1.13.1, too old): the GPUs are listed but cannot be chosen; the redistributable is downloaded from the (fake) NuGet
+    /// feed, its licence shown from the package and accepted, installed into the data directory and removed again.
+    /// </summary>
+    [Fact]
+    public async Task Windows_10_installs_the_directml_redistributable_after_accepting_its_license()
+    {
+        Fixture.Detector.Unsupported = EmbeddingHardwareReasons.DirectMlOutdated;
+        Fixture.Detector.Library = new DirectMlLibrary { Source = DirectMlSource.System, Path = @"C:\Windows\System32\DirectML.dll", Version = "1.13.1", FileVersion = "1.13.1" };
+        var directory = DirectMlRedistributable.VersionDirectory(Fixture.Server.DataDirectory);
+        try
+        {
+            await GotoAsync("/admin/models?tab=hardware");
+            await Page.GetByTestId("embedding-hardware-refresh").ClickAsync();
+            await Expect(Page.GetByTestId("directml")).ToHaveAttributeAsync("data-reason", EmbeddingHardwareReasons.DirectMlOutdated, new() { Timeout = 20_000 });
+            await Expect(Page.GetByTestId("directml-library")).ToContainTextAsync("DirectML in use: 1.13.1 (Windows)");
+            await Expect(Page.GetByTestId("embedding-gpu")).ToHaveCountAsync(2);
+            await Expect(Page.GetByTestId("embedding-default-device").Locator("option[disabled]")).ToHaveCountAsync(2);
+            await Expect(Page.GetByTestId("directml-needed")).ToContainTextAsync("This Windows provides DirectML 1.13.1; GPU embeddings need 1.14.0 or newer.");
+            await ShootAsync("embedding-hardware-directml-needed", Page.GetByTestId("embedding-hardware"));
+
+            await Page.GetByTestId("directml-download").ClickAsync();
+            var dialog = Page.GetByTestId("directml-license-dialog");
+            await Expect(dialog).ToContainTextAsync("MICROSOFT DIRECTX MACHINE LEARNING (DIRECTML)", new() { Timeout = 20_000 });
+            await Expect(Page.GetByTestId("directml-install")).ToBeDisabledAsync();
+            await ShootAsync("embedding-hardware-directml-license", dialog);
+            await Page.GetByTestId("directml-license-accept").ClickAsync();
+            await Page.GetByTestId("directml-install").ClickAsync();
+            await Expect(Page.GetByTestId("directml-installed")).ToContainTextAsync("The DirectML redistributable 1.15.4 is installed in the data directory", new() { Timeout = 20_000 });
+            Assert.True(File.Exists(Path.Combine(directory, "DirectML.dll")));
+            Assert.True(File.Exists(Path.Combine(directory, "LICENSE.txt")));
+            await ShootAsync("embedding-hardware-directml-installed", Page.GetByTestId("directml"));
+
+            await Page.GetByTestId("directml-remove").ClickAsync();
+            await Expect(Page.GetByTestId("directml-needed")).ToBeVisibleAsync(new() { Timeout = 20_000 });
+            Assert.False(Directory.Exists(directory));
+        }
+        finally
+        {
+            Fixture.Detector.Unsupported = null;
+            Fixture.Detector.Library = null;
+            await Fixture.Server.Services.GetRequiredService<EmbeddingHardwareProbe>().GetAsync(refresh: true);
+        }
+        await AssertHealthyAsync();
+    }
+
+    /// <summary>A half-precision (fp16) profile cannot be put on the integrated GPU: the option is disabled and the reason (GPU resets) is visible.</summary>
+    [Fact]
+    public async Task A_half_precision_profile_cannot_use_the_integrated_gpu_and_the_page_says_why()
+    {
+        const string id = "e2e-fp16";
+        using (var scope = Fixture.Server.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<IEmbeddingProfileStore>().SaveAsync(ModelCatalog.CreateProfile(ModelCatalog.Find(ModelCatalog.Fp16ModelId)!, id, "e5 fp16"));
+        try
+        {
+            await GotoAsync("/admin/models?tab=hardware");
+            var own = Row(id).GetByTestId("embedding-profile-device");
+            await Expect(own.Locator($"option[value='{Amd}']")).ToBeDisabledAsync(new() { Timeout = 20_000 });
+            await Expect(own.Locator($"option[value='{Amd}']")).ToContainTextAsync("Disabled for half-precision (fp16) models on an integrated GPU");
+            await Expect(own.Locator($"option[value='{Nvidia}']")).ToBeEnabledAsync();
+            await Expect(Row(id).GetByTestId("embedding-device-igpu-fp16")).ToContainTextAsync("Windows then resets the GPU");
+            await ShootAsync("embedding-hardware-igpu-fp16", Row(id));
+        }
+        finally
+        {
+            using var scope = Fixture.Server.Services.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<IEmbeddingProfileStore>().DeleteAsync(id);
         }
         await AssertHealthyAsync();
     }

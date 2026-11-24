@@ -199,6 +199,13 @@ public static class DependencyInjection
         services.AddSingleton<EmbeddingHardwareProbe>();
         services.AddSingleton<IEmbeddingDevicePlanner, EmbeddingDevicePlanner>();
         services.AddScoped<EmbeddingHardwareService>();
+        services.AddScoped<DirectMlRedistributableService>();
+        // The DirectML redistributable (Windows 10): HTTPS to the NuGet feed, registration pages may be compressed, 200 MB package.
+        services.AddHttpClient(DirectMlRedistributableService.HttpClientName, c => c.Timeout = TimeSpan.FromMinutes(30))
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AutomaticDecompression = System.Net.DecompressionMethods.All, ConnectTimeout = TimeSpan.FromSeconds(30), MaxAutomaticRedirections = 5,
+            });
         services.AddSingleton<EmbeddingSpeedRecorder>();
         services.AddScoped<EmbeddingSpeedService>();
         if (host is ContextIndexHostKind.Web or ContextIndexHostKind.Cli) services.AddHostedService<EmbeddingSpeedFlushService>();

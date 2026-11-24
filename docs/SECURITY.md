@@ -639,6 +639,9 @@ The list is generated from `AuditActions` (`CONTEXTINDEX_UPDATE_AUDIT_DOCS=1` wi
 |---|---|
 | `embedding-hardware.default-changed` | The default hardware of local embedding models was changed (automatic, CPU or a GPU: old → new). |
 | `embedding-hardware.profile-changed` | The hardware of one local embedding profile was changed (the default, automatic, CPU or a GPU: old → new). |
+| `embedding-hardware.directml-downloaded` | The DirectML redistributable (Microsoft.AI.DirectML) was downloaded from the NuGet feed and checked against the catalog's SHA-512 (or the check failed). |
+| `embedding-hardware.directml-installed` | The DirectML redistributable was installed into the data directory after its licence was accepted (package, hash, licence hash). |
+| `embedding-hardware.directml-removed` | The DirectML redistributable (or its waiting download) was removed from the data directory. |
 | `embedding-hardware.fell-back` | A local embedding model could not use the GPU it was given (missing, too little memory, loading or the GPU failed) and runs elsewhere. |
 
 **chat**

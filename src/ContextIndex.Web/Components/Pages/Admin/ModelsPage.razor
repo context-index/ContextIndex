@@ -250,7 +250,9 @@
     <TabPanel Key="@HardwareTab" Title="@L["EmbeddingTabHardware"]" Icon="@Icons.Chip">
         <EmbeddingHardwarePanel Overview="hardware" Speeds="speeds" Error="@hardwareError" Refreshing="hardwareRefreshing" Busy="hardwareBusy" LoadResults="hardwareLoads"
                                 OnDefaultChange="DefaultDeviceChangedAsync" OnProfileChange="ProfileDeviceChangedAsync" OnLoad="LoadNowAsync"
-                                OnRefresh="() => LoadHardwareAsync(refresh: true)" />
+                                OnRefresh="() => LoadHardwareAsync(refresh: true)" DirectMlDownload="directMlDownload" DirectMlBusy="directMlBusy"
+                                OnDirectMlDownload="DownloadDirectMlAsync" OnDirectMlInstall="InstallDirectMlAsync" OnDirectMlRemove="RemoveDirectMlAsync"
+                                OnDirectMlCloseLicense="() => directMlDownload = null" />
     </TabPanel>
     <TabPanel Key="@ProjectsTab" Title="@L["EmbeddingTabProjects"]" Icon="@Icons.Folder" Count="@overview?.Projects.Count">
         <Section Title="@L["ProjectEmbeddingsTitle"]" Description="@L["ProjectEmbeddingsHint"]">
@@ -798,6 +800,44 @@
         hardwareBusy.Remove(key);
         if (result is { Changed: true })
             Toast.Success(result.Applies == EmbeddingHardwareApplies.Reload ? L["EmbHwAppliesReload"] : L["EmbHwAppliesNextUse"]);
+        await LoadHardwareAsync(refresh: false);
+    }
+
+    // ---- The DirectML redistributable (Windows 10 and older Windows 11): download and verify, show the licence, install, remove (all audited) ----
+    private DirectMlDownload? directMlDownload;
+    private bool directMlBusy;
+
+    private async Task DownloadDirectMlAsync()
+    {
+        directMlBusy = true;
+        await TryAsync(async () => directMlDownload = await QueryAdminAsync((sp, scope, ct) => sp.Get<DirectMlRedistributableService>().DownloadAsync(scope, ct)));
+        directMlBusy = false;
+        await LoadHardwareAsync(refresh: false);
+    }
+
+    private async Task InstallDirectMlAsync(string licenseSha256)
+    {
+        directMlBusy = true;
+        DirectMlChangeResult? result = null;
+        await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) =>
+            sp.Get<DirectMlRedistributableService>().InstallAsync(scope, new InstallDirectMlRequest(true, licenseSha256), ct)));
+        directMlBusy = false;
+        if (result is not null)
+        {
+            directMlDownload = null;
+            Toast.Success(result.RestartRequired ? L["EmbHwDirectMlInstalledRestartToast"] : L["EmbHwDirectMlInstalledToast"]);
+        }
+        await LoadHardwareAsync(refresh: false);
+    }
+
+    private async Task RemoveDirectMlAsync()
+    {
+        directMlBusy = true;
+        DirectMlChangeResult? result = null;
+        await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<DirectMlRedistributableService>().RemoveAsync(scope, ct)));
+        directMlBusy = false;
+        directMlDownload = null;
+        if (result is { Changed: true }) Toast.Success(result.RestartRequired ? L["EmbHwDirectMlRemovedRestartToast"] : L["EmbHwDirectMlRemovedToast"]);
         await LoadHardwareAsync(refresh: false);
     }
 

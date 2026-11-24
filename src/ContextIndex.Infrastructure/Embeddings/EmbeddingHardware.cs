@@ -62,9 +62,37 @@ public sealed record EmbeddingHardwareSettings
     public string? For(string profileId) => Profiles.TryGetValue(profileId, out var own) ? own.Device : null;
 }
 
-/// <summary>A GPU the DirectML execution provider can use, with the matching Vulkan device of the chat runtime when there is one.</summary>
+/// <summary>The ONNX Runtime execution provider a GPU option uses.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<EmbeddingGpuBackend>))]
+public enum EmbeddingGpuBackend
+{
+    /// <summary>DirectML (Windows): one device per DXGI adapter.</summary>
+    DirectML = 0,
+    /// <summary>
+    /// CoreML (macOS on Apple Silicon): one device for the whole system; CoreML itself distributes the work over the GPU, the Neural Engine
+    /// and the CPU. Not verified on real hardware yet.
+    /// </summary>
+    CoreML = 1,
+}
+
+/// <summary>
+/// A GPU an execution provider can use: a DirectML adapter, with the matching Vulkan device of the chat runtime when there is one, or the
+/// single CoreML device of a Mac with Apple Silicon.
+/// </summary>
 public sealed record EmbeddingGpu
 {
+    /// <summary>The stable id of the CoreML device (one per Mac).</summary>
+    public const string CoreMlStableId = "coreml";
+
+    /// <summary>The CoreML device of a Mac with Apple Silicon (its memory is the system's; 0: unknown, never a limit).</summary>
+    public static EmbeddingGpu CoreMl { get; } = new()
+    {
+        StableId = CoreMlStableId, Name = "Apple GPU / Neural Engine (CoreML)", AdapterIndex = 0, Kind = GpuDeviceKind.Integrated,
+        VendorId = 0x106B, Backend = EmbeddingGpuBackend.CoreML,
+    };
+
+    /// <summary>The execution provider (DirectML or CoreML).</summary>
+    public EmbeddingGpuBackend Backend { get; init; }
     /// <summary>The id stored in choices: the Vulkan device's <see cref="GpuDevice.StableId"/> when the adapter was matched (by LUID), else a name-based id.</summary>
     public required string StableId { get; init; }
     public required string Name { get; init; }
@@ -86,6 +114,12 @@ public sealed record EmbeddingGpu
 
     /// <summary>Memory a model can use: a discrete GPU's video memory; an integrated GPU also shares the system memory.</summary>
     public long UsableMemoryBytes => DiscreteLike ? DedicatedMemoryBytes : DedicatedMemoryBytes + SharedMemoryBytes;
+
+    /// <summary>
+    /// An integrated GPU used through DirectML: Windows resets a GPU whose work takes longer than its timeout (TDR, 2 s), and measured on a
+    /// Radeon 890M the fp16 model did exactly that (DXGI_ERROR_DEVICE_HUNG). The CoreML device is not affected (macOS schedules it itself).
+    /// </summary>
+    public bool ResetRisk => Backend == EmbeddingGpuBackend.DirectML && !DiscreteLike;
 }
 
 /// <summary>Why a local embedding model does not run on the GPU (or not on the chosen one). The UI localizes the codes.</summary>
@@ -97,7 +131,10 @@ public static class EmbeddingHardwareReasons
     public const string AutoCpu = "auto-cpu";
     /// <summary>The deployment configuration (<c>ContextIndex:Embeddings:Acceleration = Cpu</c>) allows only the CPU.</summary>
     public const string ConfigurationCpu = "configuration-cpu";
-    /// <summary>GPU embeddings use DirectML, which exists only on Windows.</summary>
+    /// <summary>
+    /// GPU embeddings use DirectML (Windows) or CoreML (macOS on Apple Silicon); other systems (Linux: CUDA would need extra installs) embed on
+    /// the CPU.
+    /// </summary>
     public const string UnsupportedOs = "unsupported-os";
     /// <summary>This build of ContextIndex has no GPU support for embeddings (ONNX Runtime without DirectML).</summary>
     public const string NoDirectMl = "no-directml";
@@ -113,13 +150,31 @@ public static class EmbeddingHardwareReasons
     public const string GpuMemory = "gpu-memory";
     /// <summary>Automatic uses only discrete GPUs (an integrated GPU is usually slower than the CPU); it can be chosen explicitly.</summary>
     public const string AutoNoDiscrete = "auto-no-discrete";
+    /// <summary>
+    /// The DirectML library Windows provides is missing or older than ONNX Runtime needs (<see cref="DirectMlRuntime.MinimumVersion"/>; Windows
+    /// 10 and older Windows 11 versions): Windows 11 brings a new enough one, or the DirectML redistributable can be installed.
+    /// </summary>
+    public const string DirectMlOutdated = "directml-outdated";
+    /// <summary>This build's ONNX Runtime has no CoreML execution provider (macOS on Apple Silicon).</summary>
+    public const string NoCoreMl = "no-coreml";
+    /// <summary>
+    /// A half-precision (fp16) model on an integrated GPU (DirectML) is not allowed: its batches can exceed Windows' GPU timeout and reset the
+    /// GPU (measured on a Radeon 890M). int8 models may still use it.
+    /// </summary>
+    public const string IntegratedFp16 = "integrated-fp16";
 
     public static readonly IReadOnlyList<string> All =
-        [ChosenCpu, AutoCpu, ConfigurationCpu, UnsupportedOs, NoDirectMl, NoDevice, DeviceMissing, LoadFailed, DeviceLost, GpuMemory, AutoNoDiscrete];
+    [
+        ChosenCpu, AutoCpu, ConfigurationCpu, UnsupportedOs, NoDirectMl, NoDevice, DeviceMissing, LoadFailed, DeviceLost, GpuMemory, AutoNoDiscrete,
+        DirectMlOutdated, NoCoreMl, IntegratedFp16,
+    ];
 
     /// <summary>The reasons that mean "a GPU was wanted but is not used" (a fallback), as opposed to a CPU that was chosen or is the better choice.</summary>
     public static bool IsFallback(string? reason) =>
-        reason is UnsupportedOs or NoDirectMl or NoDevice or DeviceMissing or LoadFailed or DeviceLost or GpuMemory;
+        reason is UnsupportedOs or NoDirectMl or NoDevice or DeviceMissing or LoadFailed or DeviceLost or GpuMemory or DirectMlOutdated or NoCoreMl or IntegratedFp16;
+
+    /// <summary>The reasons the whole machine or build cannot embed on a GPU (no GPU option can be chosen).</summary>
+    public static bool IsPlatform(string? reason) => reason is UnsupportedOs or NoDirectMl or DirectMlOutdated or NoCoreMl;
 
     /// <summary>The English text of a code (logs and the provider's status line; the UI shows its own translation).</summary>
     public static string Describe(string? reason) => reason switch
@@ -127,8 +182,11 @@ public static class EmbeddingHardwareReasons
         ChosenCpu => "the CPU was chosen",
         AutoCpu => "this model runs fastest on the CPU",
         ConfigurationCpu => "the configuration allows only the CPU (ContextIndex:Embeddings:Acceleration = Cpu)",
-        UnsupportedOs => "DirectML is only available on Windows",
+        UnsupportedOs => "GPU embeddings need Windows (DirectML) or macOS on Apple Silicon (CoreML); this system embeds on the CPU",
         NoDirectMl => "this build does not include DirectML (build with -p:ContextIndexDirectML=true)",
+        DirectMlOutdated => $"the DirectML of this Windows is missing or older than {DirectMlRuntime.MinimumVersion.ToString(3)} (Windows 11 or the DirectML redistributable needed)",
+        NoCoreMl => "this build's ONNX Runtime has no CoreML execution provider",
+        IntegratedFp16 => "half-precision (fp16) models are not run on integrated GPUs (risk of a GPU reset)",
         NoDevice => "no GPU adapter was found",
         DeviceMissing => "the chosen GPU was not found; the automatic GPU is used",
         LoadFailed => "loading the model on the GPU failed",
@@ -153,12 +211,19 @@ public enum EmbeddingDeviceSource
 public sealed record EmbeddingHardwareEnvironment
 {
     /// <summary>
-    /// <see cref="EmbeddingHardwareReasons.UnsupportedOs"/> or <see cref="EmbeddingHardwareReasons.NoDirectMl"/> when this build or operating
-    /// system cannot run embeddings on a GPU at all; null when DirectML is available.
+    /// Why this build or operating system cannot run embeddings on a GPU at all (<see cref="EmbeddingHardwareReasons.IsPlatform"/>:
+    /// unsupported-os, no-directml, directml-outdated, no-coreml); null when DirectML or CoreML is available.
     /// </summary>
     public string? GpuUnsupported { get; init; }
-    /// <summary>The GPUs DirectML can use (hardware adapters in DXGI order); empty without DirectML.</summary>
+    /// <summary>
+    /// The GPUs: DirectML's hardware adapters in DXGI order (also listed, but not selectable, when Windows' DirectML is too old), or the single
+    /// CoreML device of a Mac with Apple Silicon; empty otherwise.
+    /// </summary>
     public IReadOnlyList<EmbeddingGpu> Gpus { get; init; } = [];
+    /// <summary>The DirectML library this process uses or would load (Windows builds with DirectML), else null.</summary>
+    public DirectMlLibrary? DirectMl { get; init; }
+    /// <summary>The execution provider of the GPUs (DirectML or CoreML) when the platform has one (also with a too old DirectML), else null.</summary>
+    public EmbeddingGpuBackend? Backend { get; init; }
     /// <summary><c>ContextIndex:Embeddings:Acceleration</c>: the deployment's default and limit.</summary>
     public EmbeddingAcceleration Configured { get; init; } = EmbeddingAcceleration.Auto;
     /// <summary><c>ContextIndex:Embeddings:DeviceId</c>: the DXGI adapter the automatic choice uses (null: the most capable GPU).</summary>
@@ -198,8 +263,8 @@ public sealed record EmbeddingDevicePlan
     /// <summary>Estimated GPU memory the model needs (0: unknown, a model outside the catalog).</summary>
     public long GpuMemoryBytes { get; init; }
 
-    /// <summary>Identifies the placement: a session loaded for one key is reloaded when the key changes ("cpu" or "gpu:&lt;adapter&gt;").</summary>
-    public string PlacementKey => Gpu is { } gpu ? $"gpu:{gpu.AdapterIndex}" : "cpu";
+    /// <summary>Identifies the placement: a session loaded for one key is reloaded when the key changes ("cpu", "gpu:&lt;adapter&gt;" or "coreml").</summary>
+    public string PlacementKey => Gpu is { } gpu ? gpu.Backend == EmbeddingGpuBackend.CoreML ? "coreml" : $"gpu:{gpu.AdapterIndex}" : "cpu";
 }
 
 /// <summary>
@@ -242,12 +307,15 @@ public static class EmbeddingHardwareResolver
         if (environment.Configured == EmbeddingAcceleration.Cpu) return Cpu(EmbeddingHardwareReasons.ConfigurationCpu);
         if (environment.GpuUnsupported is { } unsupported) return Cpu(unsupported);
         if (environment.Gpus.Count == 0) return Cpu(EmbeddingHardwareReasons.NoDevice);
+        // fp16 on an integrated GPU (DirectML) can reset the GPU: never, whatever was chosen.
+        bool Resets(EmbeddingGpu gpu) => recommended && gpu.ResetRisk;
         if (pinned is not null && environment.Gpus.FirstOrDefault(g => string.Equals(g.StableId, pinned, StringComparison.Ordinal)) is { } chosen)
-            return Fits(chosen) ? On(chosen) : Cpu(EmbeddingHardwareReasons.GpuMemory);
+            return Resets(chosen) ? Cpu(EmbeddingHardwareReasons.IntegratedFp16) : Fits(chosen) ? On(chosen) : Cpu(EmbeddingHardwareReasons.GpuMemory);
         var candidates = environment.AutomaticCandidates.ToList();
-        if (candidates.FirstOrDefault(Fits) is { } automatic) return On(automatic, pinned is null ? null : EmbeddingHardwareReasons.DeviceMissing);
+        if (candidates.FirstOrDefault(g => Fits(g) && !Resets(g)) is { } automatic) return On(automatic, pinned is null ? null : EmbeddingHardwareReasons.DeviceMissing);
         return Cpu(pinned is not null ? EmbeddingHardwareReasons.DeviceMissing
-            : candidates.Count == 0 ? EmbeddingHardwareReasons.AutoNoDiscrete : EmbeddingHardwareReasons.GpuMemory);
+            : candidates.Count == 0 ? EmbeddingHardwareReasons.AutoNoDiscrete
+            : candidates.All(Resets) ? EmbeddingHardwareReasons.IntegratedFp16 : EmbeddingHardwareReasons.GpuMemory);
     }
 
     /// <summary>
@@ -275,11 +343,13 @@ public static class EmbeddingHardwareResolver
         var blocked = environment.GpuUnsupported ?? (environment.Configured == EmbeddingAcceleration.Cpu ? EmbeddingHardwareReasons.ConfigurationCpu : null);
         foreach (var gpu in environment.Gpus)
         {
-            var reason = blocked ?? (needed > 0 && gpu.UsableMemoryBytes > 0 && needed > gpu.UsableMemoryBytes ? EmbeddingHardwareReasons.GpuMemory : null);
+            var reason = blocked ?? (needed > 0 && gpu.UsableMemoryBytes > 0 && needed > gpu.UsableMemoryBytes ? EmbeddingHardwareReasons.GpuMemory : null)
+                ?? (catalog?.GpuRecommended == true && gpu.ResetRisk ? EmbeddingHardwareReasons.IntegratedFp16 : null);
             string? warning = null;
             if (reason is null)
             {
-                if (!gpu.DiscreteLike) warning = EmbeddingDeviceWarnings.IntegratedGpu;
+                if (gpu.Backend == EmbeddingGpuBackend.CoreML) warning = EmbeddingDeviceWarnings.CoreMlUnverified;
+                else if (!gpu.DiscreteLike) warning = EmbeddingDeviceWarnings.IntegratedGpu;
                 else if (catalog is not null && !catalog.GpuRecommended) warning = EmbeddingDeviceWarnings.CpuModel;
                 else if (catalog is null && model is not null) warning = EmbeddingDeviceWarnings.UntestedModel;
             }
@@ -329,8 +399,13 @@ public static class EmbeddingHardwareResolver
 /// <summary>Why an option works but may not be a good idea (the UI localizes the codes).</summary>
 public static class EmbeddingDeviceWarnings
 {
-    /// <summary>An integrated GPU: it shares the system memory and is usually slower than the CPU for embeddings.</summary>
+    /// <summary>
+    /// An integrated GPU: it shares the system memory and is usually slower than the CPU for embeddings; half-precision (fp16) models are
+    /// never run on it (<see cref="EmbeddingHardwareReasons.IntegratedFp16"/>).
+    /// </summary>
     public const string IntegratedGpu = "integrated-gpu";
+    /// <summary>The CoreML device (macOS): implemented, falls back to the CPU on any failure, but not verified on real hardware yet.</summary>
+    public const string CoreMlUnverified = "coreml-unverified";
     /// <summary>A model made for the CPU (int8): a fast discrete GPU can still be faster, a small one is usually slower.</summary>
     public const string CpuModel = "cpu-model";
     /// <summary>A model outside the catalog: not tested on the GPU.</summary>

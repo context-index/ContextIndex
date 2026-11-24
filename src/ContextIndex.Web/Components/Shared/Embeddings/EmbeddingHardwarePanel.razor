@@ -1,8 +1,8 @@
 @using ContextIndex.Infrastructure.Embeddings
 @using ContextIndex.Modules.Chat.Runtime
 @inject IStringLocalizer<SharedResource> L
-@* The "Hardware" tab of Administration › Embedding models: whether this build and machine can embed on a GPU (and why not), the detected GPUs
-   with their DirectML adapter and chat (Vulkan) device, the default of all local models, and every profile with its own choice, where its
+@* The "Hardware" tab of Administration › Embedding models: whether this build and machine can embed on a GPU (and why not), the DirectML library
+   (and the redistributable where Windows' own is too old), the detected GPUs with their DirectML adapter and chat (Vulkan) device (or the CoreML device), the default of all local models, and every profile with its own choice, where its
    model will run and where it runs now. Choices are gated (EmbeddingDeviceSelect); the page saves them through EmbeddingHardwareService. *@
 <div class="ci-stack-lg" data-testid="embedding-hardware">
     <Callout Tone="Tone.Info" Dense="true">@L["EmbHwHint"]</Callout>
@@ -21,10 +21,18 @@
     else
     {
         var overview = Overview;
-        @if (overview.GpuUnavailableReason is { } unavailable)
+        @* A too old DirectML is explained by the DirectML block below (with the version found and the way out). *@
+        @if (overview.GpuUnavailableReason is { } unavailable
+             && !(unavailable == ContextIndex.Infrastructure.Embeddings.EmbeddingHardwareReasons.DirectMlOutdated && overview.DirectMl is { Needed: true }))
         {
             <Callout Tone="@(unavailable == ContextIndex.Infrastructure.Embeddings.EmbeddingHardwareReasons.NoDevice ? Tone.Info : Tone.Warning)" Dense="true"
                      data-testid="embedding-hardware-unavailable" data-reason="@unavailable">@EmbeddingHardwareUi.Unavailable(L, unavailable)</Callout>
+        }
+        @if (overview.DirectMl is { } directMl)
+        {
+            <DirectMlRedistributablePanel Status="directMl" Download="DirectMlDownload" Busy="DirectMlBusy" OnDownload="() => OnDirectMlDownload.InvokeAsync()"
+                                          OnInstall="sha => OnDirectMlInstall.InvokeAsync(sha)" OnRemove="() => OnDirectMlRemove.InvokeAsync()"
+                                          OnCloseLicense="() => OnDirectMlCloseLicense.InvokeAsync()" />
         }
 
         <Section Title="@L["EmbHwGpus"]" Description="@L["EmbHwGpusHint"]">
@@ -42,16 +50,29 @@
                     <ul class="ci-ehp-gpus">
                         @foreach (var gpu in overview.Gpus)
                         {
-                            <li data-testid="embedding-gpu" data-adapter="@gpu.AdapterIndex">
+                            <li data-testid="embedding-gpu" data-adapter="@gpu.AdapterIndex" data-backend="@gpu.Backend">
                                 <span class="ci-cell-title" dir="auto">@gpu.Name</span>
                                 <span class="ci-muted ci-xs">@EmbeddingHardwareUi.Gpu(L, gpu)</span>
-                                <span class="ci-muted ci-xs">
-                                    @L["EmbHwGpuAdapter", gpu.AdapterIndex] ·
-                                    @(gpu.VulkanIndex is { } vulkan ? L["EmbHwGpuVulkan", vulkan] : L["EmbHwGpuNoVulkan"])
-                                </span>
+                                @if (gpu.Backend == ContextIndex.Infrastructure.Embeddings.EmbeddingGpuBackend.CoreML)
+                                {
+                                    <span class="ci-muted ci-xs">@L["EmbHwGpuCoreMl"]</span>
+                                }
+                                else
+                                {
+                                    <span class="ci-muted ci-xs">
+                                        @L["EmbHwGpuAdapter", gpu.AdapterIndex] ·
+                                        @(gpu.VulkanIndex is { } vulkan ? L["EmbHwGpuVulkan", vulkan] : L["EmbHwGpuNoVulkan"])
+                                    </span>
+                                }
                             </li>
                         }
                     </ul>
+                }
+                @if (overview.DirectMl?.Library is { Source: not ContextIndex.Infrastructure.Embeddings.DirectMlSource.Missing } library)
+                {
+                    <p class="ci-m0 ci-xs ci-muted" data-testid="directml-library" data-source="@library.Source">
+                        @L["EmbHwDirectMlInUse", library.Version ?? library.FileVersion ?? "?", DirectMlRedistributablePanel.SourceLabel(L, library.Source)]
+                    </p>
                 }
             </ChildContent>
         </Section>
@@ -156,6 +177,14 @@
     [Parameter] public EventCallback<(string ProfileId, string? Device)> OnProfileChange { get; set; }
     [Parameter] public EventCallback<string> OnLoad { get; set; }
     [Parameter] public EventCallback OnRefresh { get; set; }
+    /// <summary>The verified DirectML download whose licence is shown (Windows 10: the redistributable).</summary>
+    [Parameter] public ContextIndex.Infrastructure.Embeddings.DirectMlDownload? DirectMlDownload { get; set; }
+    [Parameter] public bool DirectMlBusy { get; set; }
+    [Parameter] public EventCallback OnDirectMlDownload { get; set; }
+    /// <summary>Installs the download; the argument is the SHA-256 of the accepted licence.</summary>
+    [Parameter] public EventCallback<string> OnDirectMlInstall { get; set; }
+    [Parameter] public EventCallback OnDirectMlRemove { get; set; }
+    [Parameter] public EventCallback OnDirectMlCloseLicense { get; set; }
 
     private string? AutomaticNow(ContextIndex.Infrastructure.Embeddings.EmbeddingHardwareOverview overview) =>
         overview.AutomaticGpu is { } gpu ? L["EmbHwAutomaticGpu", GpuNames.Short(gpu)] : L["EmbHwAutomaticCpu"];

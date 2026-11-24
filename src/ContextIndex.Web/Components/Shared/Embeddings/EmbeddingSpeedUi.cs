@@ -11,7 +11,8 @@ public static class EmbeddingSpeedUi
 {
     /// <summary>"CPU (12 threads)" or "GPU 0: RTX 5080".</summary>
     public static string Device(IStringLocalizer localizer, EmbeddingDeviceSpeed speed) =>
-        speed.Gpu is { } gpu ? localizer["EmbHwOnGpu", gpu.AdapterIndex, GpuNames.Short(gpu.Name)] : localizer["EmbHwOnCpu", speed.Threads];
+        speed.Gpu is { Backend: EmbeddingGpuBackend.CoreML } ? localizer["EmbHwOnCoreMl"]
+        : speed.Gpu is { } gpu ? localizer["EmbHwOnGpu", gpu.AdapterIndex, GpuNames.Short(gpu.Name)] : localizer["EmbHwOnCpu", speed.Threads];
 
     /// <summary>"52 chunks/s" for a measurement, "≈ 52 chunks/s" for an estimate.</summary>
     public static string Speed(IStringLocalizer localizer, double? chunksPerSecond, bool measured)

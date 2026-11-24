@@ -5611,8 +5611,8 @@
   <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>الترخيص {0}: اقرأه واقبله قبل التنزيل.</value></data>
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>العتاد</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>تعمل نماذج التضمين المحلية (ONNX) على هذا الجهاز، على المعالج المركزي CPU أو على وحدة GPU. اختر إعدادًا افتراضيًا لجميع النماذج، وعند الحاجة عتادًا خاصًا بملف تعريفي. الخيارات التي لا يمكن أن تعمل هنا معطَّلة مع ذكر السبب. تسري التغييرات دون إعادة تشغيل: يُعاد تحميل النموذج المحمَّل على العتاد الجديد عند استخدامه التالي، وتستمر عملية الفهرسة الجارية هناك.</value></data>
-  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>تستخدم التضمينات على GPU تقنية DirectML المتوفرة على Windows فقط. على نظام التشغيل هذا تعمل نماذج التضمين المحلية على المعالج المركزي CPU.</value></data>
-  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>يحسب هذا الإصدار التضمينات على المعالج المركزي CPU فقط: لا يتضمن ONNX Runtime فيه تقنية DirectML. يمكن لإصدارات Windows المزودة بتقنية DirectML استخدام GPU (docs/CONFIGURATION.md، تسريع GPU).</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>تستخدم التضمينات على GPU تقنية DirectML على Windows وتقنية CoreML على أجهزة Mac بمعالج Apple Silicon. على هذا النظام تعمل نماذج التضمين المحلية على المعالج المركزي CPU (على Linux ستحتاج GPU إلى CUDA الذي يتطلب تثبيتات إضافية وغير مضمَّن).</value></data>
+  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>هذا الإصدار يحسب التضمينات على المعالج المركزي CPU فقط: لا يتضمن ONNX Runtime الخاص به DirectML. تتضمن أرشيفات الإصدار لنظام Windows تقنية DirectML؛ أما البناء من الشيفرة المصدرية فيحتاج إلى -p:ContextIndexDirectML=true (docs/CONFIGURATION.md، تسريع GPU).</value></data>
   <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>يسمح التثبيت باستخدام المعالج المركزي CPU فقط للتضمينات (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
   <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>لم يُعثر على وحدة GPU يمكن لتقنية DirectML استخدامها، لذلك تعمل نماذج التضمين المحلية على المعالج المركزي CPU.</value></data>
   <data name="EmbHwGpus" xml:space="preserve"><value>وحدات GPU المكتشفة</value></data>
@@ -5652,7 +5652,7 @@
   <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>اختير المعالج المركزي CPU.</value></data>
   <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>يعمل هذا النموذج بأقصى سرعة على المعالج المركزي CPU؛ ولا يستخدم الوضع التلقائي وحدة GPU إلا للنماذج المصممة لها.</value></data>
   <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>لا يسمح الإعداد إلا بالمعالج المركزي CPU.</value></data>
-  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>يتطلب Windows (DirectML).</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>يتطلب Windows (DirectML) أو جهاز Mac بمعالج Apple Silicon (CoreML).</value></data>
   <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>غير متاح في هذا الإصدار (دون DirectML).</value></data>
   <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>لم يُعثر على وحدة GPU.</value></data>
   <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>لم يُعثر على وحدة GPU المختارة.</value></data>
@@ -5660,7 +5660,7 @@
   <data name="EmbHwReasonDeviceLost" xml:space="preserve"><value>تعطّلت وحدة GPU أثناء حساب التضمينات؛ ويُستخدم المعالج المركزي CPU حتى يُغيَّر العتاد.</value></data>
   <data name="EmbHwReasonGpuMemory" xml:space="preserve"><value>ذاكرة GPU غير كافية لهذا النموذج.</value></data>
   <data name="EmbHwReasonAutoNoDiscrete" xml:space="preserve"><value>لا يستخدم الوضع التلقائي إلا وحدات GPU المنفصلة؛ اختر وحدة GPU المدمجة بنفسك.</value></data>
-  <data name="EmbHwWarningIntegratedGpu" xml:space="preserve"><value>وحدة GPU مدمجة: تشارك ذاكرة النظام وتكون عادةً أبطأ من المعالج المركزي CPU.</value></data>
+  <data name="EmbHwWarningIntegratedGpu" xml:space="preserve"><value>وحدة GPU مدمجة: تشارك ذاكرة النظام وتكون عادةً أبطأ من المعالج المركزي CPU. لا تعمل عليها نماذج نصف الدقة (fp16) أبدًا.</value></data>
   <data name="EmbHwWarningCpuModel" xml:space="preserve"><value>صُمِّم هذا النموذج للمعالج المركزي CPU (int8): قد تكون وحدة GPU منفصلة سريعة أسرع مع ذلك، أما الصغيرة فأبطأ.</value></data>
   <data name="EmbHwWarningUntestedModel" xml:space="preserve"><value>لم يُختبر هذا النموذج على وحدة GPU.</value></data>
   <data name="EmbHwCompatTitle" xml:space="preserve"><value>على هذا الجهاز</value></data>
@@ -5747,4 +5747,46 @@
   <data name="LuRemainingUnknown" xml:space="preserve"><value>الوقت المتبقي غير معروف بعد</value></data>
   <data name="LuNotIndexing" xml:space="preserve"><value>لا فهرسة الآن</value></data>
   <data name="LuRemainingUnderMinute" xml:space="preserve"><value>يتبقى أقل من دقيقة</value></data>
+  <data name="EmbHwReasonDirectMlOutdated" xml:space="preserve"><value>يتطلب DirectML {0} أو أحدث (Windows 11 أو حزمة DirectML القابلة لإعادة التوزيع).</value></data>
+  <data name="EmbHwReasonNoCoreMl" xml:space="preserve"><value>غير متاح في هذا الإصدار (لا يوجد CoreML).</value></data>
+  <data name="EmbHwReasonIntegratedFp16" xml:space="preserve"><value>معطَّل لنماذج نصف الدقة (fp16) على وحدة GPU مدمجة: خطر إعادة ضبط وحدة GPU.</value></data>
+  <data name="EmbHwWarningCoreMlUnverified" xml:space="preserve"><value>لم يتم التحقق من CoreML على أجهزة حقيقية بعد: إذا فشل التحميل أو التضمين يعمل النموذج على المعالج المركزي CPU.</value></data>
+  <data name="EmbHwUnavailableDirectMlOutdated" xml:space="preserve"><value>تحتاج التضمينات على GPU إلى DirectML {0} أو أحدث. نسخة DirectML في Windows هذا مفقودة أو أقدم (Windows 10 والإصدارات الأقدم من Windows 11): حدِّث إلى Windows 11 الحالي أو ثبِّت حزمة DirectML القابلة لإعادة التوزيع أدناه. وحتى ذلك الحين تعمل نماذج التضمين المحلية على المعالج المركزي CPU.</value></data>
+  <data name="EmbHwUnavailableNoCoreMl" xml:space="preserve"><value>لا يتضمن ONNX Runtime في هذا الإصدار CoreML: تعمل نماذج التضمين المحلية على المعالج المركزي CPU.</value></data>
+  <data name="EmbHwCoreMlUnverifiedShort" xml:space="preserve"><value>CoreML، لم يتم التحقق منه بعد</value></data>
+  <data name="EmbHwOnCoreMl" xml:space="preserve"><value>GPU من Apple / Neural Engine (CoreML)</value></data>
+  <data name="EmbHwGpuCoreMl" xml:space="preserve"><value>CoreML: جهاز واحد لجهاز Mac بأكمله (GPU وNeural Engine وCPU)</value></data>
+  <data name="EmbHwIntegratedFp16Note" xml:space="preserve"><value>وحدات GPU المدمجة معطَّلة لنماذج نصف الدقة (fp16): قد تستغرق دفعة واحدة وقتًا أطول مما يسمح به Windows لوحدة GPU بالعمل دون توقف، فيعيد Windows عندها ضبط وحدة GPU (تم القياس على Radeon 890M؛ بعدها يعود النموذج إلى المعالج المركزي CPU). يمكن لنماذج int8 الاستمرار في استخدام وحدة GPU مدمجة.</value></data>
+  <data name="EmbHwDirectMlInstalled" xml:space="preserve"><value>حزمة DirectML القابلة لإعادة التوزيع {0} مثبتة في دليل البيانات وتُستخدم للتضمينات على GPU.</value></data>
+  <data name="EmbHwDirectMlRestart" xml:space="preserve"><value>أعد تشغيل ContextIndex لكي يسري التغيير.</value></data>
+  <data name="EmbHwDirectMlRemove" xml:space="preserve"><value>إزالة DirectML</value></data>
+  <data name="EmbHwDirectMlNeeded" xml:space="preserve"><value>يوفر Windows هذا DirectML {0}؛ وتحتاج التضمينات على GPU إلى {1} أو أحدث. حدِّث إلى Windows 11 الحالي أو ثبِّت حزمة DirectML القابلة لإعادة التوزيع من Microsoft.</value></data>
+  <data name="EmbHwDirectMlHow" xml:space="preserve"><value>يقوم ContextIndex بتنزيل حزمة NuGet الرسمية {0} {1} ({2}) من nuget.org، ويتحقق منها مقابل SHA-512 في فهرس NuGet ويعرض ترخيصها. لا يُحفظ DirectML.dll في دليل البيانات إلا بعد موافقتك عليه؛ ولا يتغير أي شيء آخر في النظام.</value></data>
+  <data name="EmbHwDirectMlWaiting" xml:space="preserve"><value>تنزيل تم التحقق منه ينتظر الموافقة على ترخيصه.</value></data>
+  <data name="EmbHwDirectMlCannotInstall" xml:space="preserve"><value>لا يمكن تثبيت الحزمة القابلة لإعادة التوزيع هنا (تنزيلها معطَّل أو لا توجد حزمة لهذا المعالج). تحتاج التضمينات على GPU إلى Windows 11 الحالي.</value></data>
+  <data name="EmbHwDirectMlDownload" xml:space="preserve"><value>تنزيل DirectML…</value></data>
+  <data name="EmbHwDirectMlDiscard" xml:space="preserve"><value>تجاهل التنزيل</value></data>
+  <data name="EmbHwDirectMlInUse" xml:space="preserve"><value>DirectML المستخدم: {0} ({1})</value></data>
+  <data name="EmbHwDirectMlOldVersion" xml:space="preserve"><value>{0} (إصدار قديم)</value></data>
+  <data name="EmbHwDirectMlSourceSystem" xml:space="preserve"><value>Windows</value></data>
+  <data name="EmbHwDirectMlSourceInstalled" xml:space="preserve"><value>حزمة قابلة لإعادة التوزيع في دليل البيانات</value></data>
+  <data name="EmbHwDirectMlSourceApplication" xml:space="preserve"><value>مجلد التطبيق</value></data>
+  <data name="EmbHwDirectMlLicenseTitle" xml:space="preserve"><value>ترخيص حزمة DirectML القابلة لإعادة التوزيع</value></data>
+  <data name="EmbHwDirectMlLicenseIntro" xml:space="preserve"><value>تم تنزيل {0} {1} والتحقق منه ({2}). اقرأ ترخيصه: لا يُثبَّت إلا بعد موافقتك عليه.</value></data>
+  <data name="EmbHwDirectMlLicenseLink" xml:space="preserve"><value>الترخيص على nuget.org</value></data>
+  <data name="EmbHwDirectMlLicenseAccept" xml:space="preserve"><value>أوافق على شروط ترخيص Microsoft DirectML</value></data>
+  <data name="EmbHwDirectMlInstall" xml:space="preserve"><value>الموافقة والتثبيت</value></data>
+  <data name="EmbHwDirectMlInstalledToast" xml:space="preserve"><value>تم تثبيت DirectML: يمكن الآن استخدام التضمينات على GPU.</value></data>
+  <data name="EmbHwDirectMlInstalledRestartToast" xml:space="preserve"><value>تم تثبيت DirectML: أعد تشغيل ContextIndex لاستخدامه.</value></data>
+  <data name="EmbHwDirectMlRemovedToast" xml:space="preserve"><value>تمت إزالة حزمة DirectML القابلة لإعادة التوزيع.</value></data>
+  <data name="EmbHwDirectMlRemovedRestartToast" xml:space="preserve"><value>تُزال حزمة DirectML القابلة لإعادة التوزيع عند إعادة تشغيل ContextIndex.</value></data>
+  <data name="Svc_DirectMlAdminOnly" xml:space="preserve"><value>يمكن للمسؤولين فقط تثبيت حزمة DirectML القابلة لإعادة التوزيع أو إزالتها.</value></data>
+  <data name="Svc_DirectMlNotNeeded" xml:space="preserve"><value>حزمة DirectML القابلة لإعادة التوزيع غير مطلوبة هنا: إصدار DirectML في هذا النظام حديث بما يكفي، أو أنها مثبتة بالفعل، أو أن هذا الإصدار أو النظام لا يستخدم DirectML.</value></data>
+  <data name="Svc_DirectMlUnsupportedArchitecture" xml:space="preserve"><value>لا توجد حزمة DirectML قابلة لإعادة التوزيع لبنية المعالج هذه.</value></data>
+  <data name="Svc_DirectMlDownloadFailed" xml:space="preserve"><value>تعذّر تنزيل حزمة DirectML القابلة لإعادة التوزيع: {0}</value></data>
+  <data name="Svc_DirectMlVerificationFailed" xml:space="preserve"><value>حزمة DirectML التي تم تنزيلها لا تطابق SHA-512 المدرج في فهرس NuGet؛ وقد حُذفت.</value></data>
+  <data name="Svc_DirectMlNotDownloaded" xml:space="preserve"><value>نزِّل أولًا حزمة DirectML القابلة لإعادة التوزيع واقرأ ترخيصها.</value></data>
+  <data name="Svc_DirectMlLicenseNotAccepted" xml:space="preserve"><value>وافق على ترخيص حزمة DirectML القابلة لإعادة التوزيع المعروض قبل تثبيتها.</value></data>
+  <data name="Svc_DirectMlInstallFailed" xml:space="preserve"><value>تعذّر تثبيت حزمة DirectML القابلة لإعادة التوزيع أو إزالتها: {0}</value></data>
+  <data name="EmbHwDirectMlNeededMissing" xml:space="preserve"><value>لا يحتوي Windows هذا على DirectML؛ وتحتاج التضمينات على GPU إلى {0} أو أحدث. حدِّث إلى Windows 11 الحالي أو ثبِّت حزمة DirectML القابلة لإعادة التوزيع من Microsoft.</value></data>
 </root>
