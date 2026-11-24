@@ -11,6 +11,11 @@ public enum LanguageDepth
     Configuration = 2,
     /// <summary>Chunks only (paragraphs, headings).</summary>
     Text = 3,
+    /// <summary>
+    /// Syntax trees (Tree-sitter): declarations with exact ranges, imports and calls within and between files; structural where the
+    /// native Tree-sitter library or the grammar does not load (the Plugins page shows the level that applies on the machine).
+    /// </summary>
+    Syntax = 4,
 }
 
 /// <summary>A source language known to ContextIndex.</summary>
@@ -24,7 +29,7 @@ public sealed record SourceLanguage(string Id, string DisplayName, LanguageDepth
     IReadOnlyList<string> FileNames, IReadOnlyList<string> Interpreters)
 {
     /// <summary>True for programming, script and build languages (not documentation or configuration formats).</summary>
-    public bool IsCode => Depth is LanguageDepth.Semantic or LanguageDepth.Structural || Id is "batch";
+    public bool IsCode => Depth is LanguageDepth.Semantic or LanguageDepth.Syntax or LanguageDepth.Structural || Id is "batch";
 }
 
 /// <summary>
@@ -41,26 +46,28 @@ public static class SourceLanguages
         new("csharp", "C#", LanguageDepth.Semantic, [".cs"], None, None),
         new("sql", "SQL", LanguageDepth.Semantic, [".sql"], None, None),
         new("dart", "Dart / Flutter", LanguageDepth.Semantic, [".dart"], None, None),
-        new("typescript", "TypeScript", LanguageDepth.Structural, [".ts", ".tsx", ".mts", ".cts"], None, ["ts-node", "tsx", "deno", "bun"]),
-        new("javascript", "JavaScript", LanguageDepth.Structural, [".js", ".jsx", ".mjs", ".cjs"], None, ["node", "nodejs"]),
-        new("vue", "Vue", LanguageDepth.Structural, [".vue"], None, None),
-        new("svelte", "Svelte", LanguageDepth.Structural, [".svelte"], None, None),
-        new("python", "Python", LanguageDepth.Structural, [".py", ".pyi", ".pyw"], None, ["python", "python2", "python3", "pypy", "pypy3"]),
-        new("java", "Java", LanguageDepth.Structural, [".java"], None, None),
+        new("typescript", "TypeScript", LanguageDepth.Syntax, [".ts", ".tsx", ".mts", ".cts"], None, ["ts-node", "tsx", "deno", "bun"]),
+        new("javascript", "JavaScript", LanguageDepth.Syntax, [".js", ".jsx", ".mjs", ".cjs"], None, ["node", "nodejs"]),
+        new("vue", "Vue", LanguageDepth.Syntax, [".vue"], None, None),
+        new("svelte", "Svelte", LanguageDepth.Syntax, [".svelte"], None, None),
+        new("python", "Python", LanguageDepth.Syntax, [".py", ".pyi", ".pyw"], None, ["python", "python2", "python3", "pypy", "pypy3"]),
+        new("java", "Java", LanguageDepth.Syntax, [".java"], None, None),
         new("kotlin", "Kotlin", LanguageDepth.Structural, [".kt", ".kts"], None, ["kotlin"]),
-        new("scala", "Scala", LanguageDepth.Structural, [".scala", ".sc"], None, ["scala"]),
+        new("scala", "Scala", LanguageDepth.Syntax, [".scala", ".sc"], None, ["scala"]),
         new("groovy", "Groovy / Gradle", LanguageDepth.Structural, [".groovy", ".gradle"], ["Jenkinsfile"], ["groovy"]),
-        new("go", "Go", LanguageDepth.Structural, [".go"], None, None),
-        new("rust", "Rust", LanguageDepth.Structural, [".rs"], None, None),
-        new("php", "PHP", LanguageDepth.Structural, [".php"], None, ["php"]),
-        new("ruby", "Ruby", LanguageDepth.Structural, [".rb", ".rake", ".gemspec"], ["Gemfile", "Rakefile", "Vagrantfile", "Podfile", "Fastfile"], ["ruby"]),
+        new("go", "Go", LanguageDepth.Syntax, [".go"], None, None),
+        new("rust", "Rust", LanguageDepth.Syntax, [".rs"], None, None),
+        new("php", "PHP", LanguageDepth.Syntax, [".php"], None, ["php"]),
+        new("ruby", "Ruby", LanguageDepth.Syntax, [".rb", ".rake", ".gemspec"], ["Gemfile", "Rakefile", "Vagrantfile", "Podfile", "Fastfile"], ["ruby"]),
         new("swift", "Swift", LanguageDepth.Structural, [".swift"], None, ["swift"]),
-        new("c", "C", LanguageDepth.Structural, [".c", ".h"], None, None),
-        new("cpp", "C++", LanguageDepth.Structural, [".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx"], None, None),
+        new("c", "C", LanguageDepth.Syntax, [".c", ".h"], None, None),
+        new("cpp", "C++", LanguageDepth.Syntax, [".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx"], None, None),
         new("csharp-script", "C# script", LanguageDepth.Structural, [".csx"], None, ["dotnet-script"]),
-        new("shell", "Shell (sh, Bash, Zsh)", LanguageDepth.Structural, [".sh", ".bash", ".zsh", ".ksh"], None, ["sh", "bash", "zsh", "ksh", "dash", "ash"]),
+        new("shell", "Shell (sh, Bash, Zsh)", LanguageDepth.Syntax, [".sh", ".bash", ".zsh", ".ksh"], None, ["sh", "bash", "zsh", "ksh", "dash", "ash"]),
         new("powershell", "PowerShell", LanguageDepth.Structural, [".ps1", ".psm1", ".psd1"], None, ["pwsh", "powershell"]),
         new("lua", "Lua", LanguageDepth.Structural, [".lua"], None, ["lua", "luajit"]),
+        new("haskell", "Haskell", LanguageDepth.Syntax, [".hs"], None, ["runhaskell", "runghc"]),
+        new("julia", "Julia", LanguageDepth.Syntax, [".jl"], None, ["julia"]),
         new("perl", "Perl", LanguageDepth.Structural, [".pl", ".pm"], None, ["perl"]),
         new("graphql", "GraphQL", LanguageDepth.Structural, [".graphql", ".gql"], None, None),
         new("terraform", "Terraform / HCL", LanguageDepth.Structural, [".tf", ".hcl"], None, None),

@@ -46,6 +46,38 @@ public static class OpenApiDocumentation
         [
             new("vscode", "An MCP client with a loopback redirect", new Security.OAuth.OAuthClientRequest("vscode-mcp", "VS Code MCP", ["http://127.0.0.1:33418/callback"])),
         ]);
+        var grafanaCloud = new Modules.Monitoring.Observability.ObservabilitySettings
+        {
+            Endpoint = "https://otlp-gateway-prod-eu-west-2.grafana.net/otlp", Protocol = Modules.Monitoring.Observability.OtlpProtocols.HttpProtobuf, ExportIntervalSeconds = 10,
+            LogsEnabled = true, LogMinimumLevel = "Warning",
+        };
+        var collector = new Modules.Monitoring.Observability.ObservabilitySettings { Endpoint = "http://otel-collector:4317", Protocol = Modules.Monitoring.Observability.OtlpProtocols.Grpc };
+        ApiRequestExamples.Register(typeof(Observability.ObservabilitySaveRequest),
+        [
+            new("grafana-cloud", "Grafana Cloud with an access token", new Observability.ObservabilitySaveRequest(grafanaCloud, "Authorization=Basic MTIzNDU2OmdsY19leGFtcGxl")),
+            new("collector", "A local OpenTelemetry Collector, headers kept", new Observability.ObservabilitySaveRequest(collector, null)),
+            new("off", "Export off (defaults otherwise)", new Observability.ObservabilitySaveRequest(new Modules.Monitoring.Observability.ObservabilitySettings { ExportEnabled = false }, null)),
+        ]);
+        ApiRequestExamples.Register(typeof(Observability.ObservabilityViewTestRequest),
+        [
+            new("collector", "Test a local collector", new Observability.ObservabilityViewTestRequest(collector, null)),
+        ]);
+        ApiRequestExamples.Register(typeof(Infrastructure.Logging.LogMailRequest),
+        [
+            new("errors", "Today's errors", new Infrastructure.Logging.LogMailRequest
+            {
+                To = "ops@example.org", Query = new Infrastructure.Logging.LogQuery { MinLevel = "Error", From = new DateTimeOffset(2026, 11, 22, 0, 0, 0, TimeSpan.Zero) },
+            }),
+            new("files", "Whole files of a week", new Infrastructure.Logging.LogMailRequest
+            {
+                To = "ops@example.org", FilesStream = "app", FilesFrom = new DateOnly(2026, 11, 16), FilesTo = new DateOnly(2026, 11, 22),
+            }),
+        ]);
+        ApiRequestExamples.Register(typeof(Observability.LogDeleteRequest),
+        [
+            new("older", "Application log files before a day", new Observability.LogDeleteRequest("app", new DateOnly(2026, 1, 1), "DELETE")),
+            new("security-all", "The whole security log", new Observability.LogDeleteRequest("security", null, "DELETE")),
+        ]);
     }
 
     public static OpenApiOptions AddContextIndexDocumentation(this OpenApiOptions options)

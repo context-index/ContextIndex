@@ -80,11 +80,6 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
     /// the local tokenizer's ids, or the server's usage field, else an estimate), for other providers (plugins)
     /// <see cref="EmbeddingText.EstimateTokens"/> of the texts.
     /// </summary>
-    internal static async Task<EmbeddingCallResult> EmbedBatchAsync(IEmbeddingProvider provider, IReadOnlyList<string> texts, CancellationToken cancellationToken)
-    {
-        if (provider is ITokenCountingEmbeddingProvider counting)
-            return await counting.EmbedCountingTokensAsync(texts, EmbeddingPurpose.Passage, cancellationToken);
-        var vectors = await provider.EmbedAsync(texts, EmbeddingPurpose.Passage, cancellationToken);
-        return new EmbeddingCallResult(vectors, texts.Sum(t => (long)EmbeddingText.EstimateTokens(t)), EmbeddingTokenSource.Estimate);
-    }
+    internal static Task<EmbeddingCallResult> EmbedBatchAsync(IEmbeddingProvider provider, IReadOnlyList<string> texts, CancellationToken cancellationToken) =>
+        EmbeddingTokenCount.EmbedAsync(provider, texts, EmbeddingPurpose.Passage, cancellationToken);
 }

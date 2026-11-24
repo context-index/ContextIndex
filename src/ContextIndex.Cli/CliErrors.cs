@@ -63,3 +63,11 @@ public static class CliErrors
 
     private static string OneLine(string text) => string.Join(' ', text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
 }
+
+/// <summary>The identity of the command-line tool: the local administrator named after the operating-system user (audited as cli:&lt;user&gt;).</summary>
+public static class CliIdentity
+{
+    public static string ActorName => Core.Auditing.AuditActor.Cli(Environment.UserName).Actor;
+
+    public static Core.Security.AccessScope Administrator => Core.Security.AccessScope.LocalAdministrator("cli") with { DisplayName = ActorName };
+}

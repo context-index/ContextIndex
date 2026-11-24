@@ -96,6 +96,19 @@ public sealed class SecretLoggingTests(SecretLoggingFactory factory) : IClassFix
                 .Select(e => $"#{s.i}: {e.Replace(s.s, "<SECRET>", StringComparison.Ordinal)}"))
             .ToList();
         Assert.True(leaks.Count == 0, "Secrets were written to the log:\n" + string.Join("\n", leaks));
+
+        // The log store on disk (application and security log) holds none of them either.
+        var store = factory.Services.GetRequiredService<ContextIndex.Infrastructure.Logging.LogStore>();
+        await store.FlushAsync();
+        var stored = string.Join("\n", Directory.EnumerateFiles(store.Status.Folder, "*.jsonl", SearchOption.AllDirectories).Select(f =>
+        {
+            using var stream = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(stream);
+            return reader.ReadToEnd();
+        }));
+        Assert.Contains("oauth.token-issued", stored, StringComparison.Ordinal);
+        var storedLeaks = secrets.Select((s, i) => (s, i)).Where(s => s.s.Length >= 12 && stored.Contains(s.s, StringComparison.Ordinal)).Select(s => "#" + s.i).ToList();
+        Assert.True(storedLeaks.Count == 0, "Secrets were written to the log store: " + string.Join(", ", storedLeaks));
     }
 }
 

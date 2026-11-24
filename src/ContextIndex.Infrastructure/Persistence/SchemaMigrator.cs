@@ -146,11 +146,21 @@ public sealed class SchemaMigrator(IServiceScopeFactory scopes, IReadOnlyList<ID
         if (BeforeApplyForTesting is { } hook) await hook(cancellationToken);
 
         logger.LogInformation("Applying {Count} database migration(s): {Migrations}", status.Pending.Count, string.Join(", ", status.Pending));
-        await using (var scope = scopes.CreateAsyncScope())
+        var migrationStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+        try
+        {
+            await using (var scope = scopes.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
             await db.Database.MigrateAsync(cancellationToken);
         }
+        }
+        catch
+        {
+            ContextIndex.Core.Diagnostics.ProductMetrics.Migrations(0, System.Diagnostics.Stopwatch.GetElapsedTime(migrationStarted).TotalSeconds, success: false);
+            throw;
+        }
+        ContextIndex.Core.Diagnostics.ProductMetrics.Migrations(status.Pending.Count, System.Diagnostics.Stopwatch.GetElapsedTime(migrationStarted).TotalSeconds, success: true);
         var after = await GetStatusAsync(cancellationToken);
         if (!after.IsUpToDate)
             throw new InvalidOperationException("The database schema is not current after applying the migrations (pending: " + string.Join(", ", after.Pending) + ").");

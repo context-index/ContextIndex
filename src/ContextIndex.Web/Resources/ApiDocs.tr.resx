@@ -95,7 +95,6 @@
   <data name="Ask_a_question_3a533d7e" xml:space="preserve"><value>Soru sor</value></data>
   <data name="Ask_a_question_or_6ba5d7f6" xml:space="preserve"><value>Bir soru sor (veya regenerate=true: son yanıtı değiştir); yanıt server-sent events olarak akış hâlinde gelir (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).</value></data>
   <data name="Audit_events_to_return_771278e2" xml:space="preserve"><value>Döndürülecek denetim olayları (en yenisi önce, 1-2000).</value></data>
-  <data name="Audit_log_newest_first_b8e3c9d4" xml:space="preserve"><value>Denetim günlüğü (en yenisi önce).</value></data>
   <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>Kimlik doğrulandı, ancak rol, proje izni, oturum veya CSRF başlığı eksik</value></data>
   <data name="Automatic_d461a493" xml:space="preserve"><value>Otomatik</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>Otomatik (varsayılan GPU)</value></data>
@@ -778,4 +777,67 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>Location başlığı GET /api/v1/monitoring/indexing/runs/{runId} adresini gösterir: çalışmanın durumu, süreleri ve canlı ilerlemesi.</value></data>
   <data name="One_reference_query_with_193de5e0" xml:space="preserve"><value>Son değerlendirmesiyle tek bir referans sorgusu; oluşturulan bir referans sorgusunun Location değeri.</value></data>
   <data name="One_system_webhook_never_4f4fa432" xml:space="preserve"><value>Tek bir sistem webhook'u (URL veya gizli değerler asla döndürülmez); oluşturulan bir webhook'un Location değeri.</value></data>
+  <data name="A_local_OpenTelemetry_Collector_53dbba02" xml:space="preserve"><value>Yerel bir OpenTelemetry Collector, başlıklar korunur</value></data>
+  <data name="A_local_folder_2856f09e" xml:space="preserve"><value>Yerel bir klasör</value></data>
+  <data name="A_network_share_6c54db16" xml:space="preserve"><value>Bir ağ paylaşımı</value></data>
+  <data name="Absolute_folder_path_local_18594540" xml:space="preserve"><value>Mutlak klasör yolu (yerel, eşlenmiş sürücü veya UNC paylaşımı); varsayılan klasör için belirtmeyin.</value></data>
+  <data name="Application_log_61d83bc0" xml:space="preserve"><value>Uygulama günlüğü</value></data>
+  <data name="Application_log_files_before_657a706b" xml:space="preserve"><value>Belirli bir günden önceki uygulama günlüğü dosyaları</value></data>
+  <data name="Background_work_db08291c" xml:space="preserve"><value>Arka plan işleri</value></data>
+  <data name="CSV_for_spreadsheets_24d1fd3a" xml:space="preserve"><value>Elektronik tablolar için CSV</value></data>
+  <data name="Critical_errors_only_dc996ab7" xml:space="preserve"><value>Yalnızca kritik hatalar</value></data>
+  <data name="Cursor_of_the_newest_6f0c0ea9" xml:space="preserve"><value>Zaten gösterilmiş en yeni kaydın imleci (önceki çağrının latest değeri); en yeni dosya için belirtmeyin.</value></data>
+  <data name="Debug_and_above_cf06b014" xml:space="preserve"><value>Hata ayıklama ve üzeri</value></data>
+  <data name="Delete_log_files_all_40a2ee4d" xml:space="preserve"><value>Yazılan "DELETE" onayından sonra günlük dosyalarını sil (tümünü veya olderThan öncesindeki günleri); denetim günlüğüne kaydedilir.</value></data>
+  <data name="Download_the_filtered_entries_5cbc878e" xml:space="preserve"><value>Filtrelenen kayıtları JSON Lines (format=jsonl) veya elektronik tablolar için CSV (format=csv) olarak indir; denetim kaydına alınır.</value></data>
+  <data name="Download_the_whole_log_f934ee6d" xml:space="preserve"><value>Bir akışın ve gün aralığının günlük dosyalarının tamamını ZIP olarak indir; denetim kaydına alınır.</value></data>
+  <data name="Entries_per_page_f0d119e8" xml:space="preserve"><value>Sayfa başına kayıt.</value></data>
+  <data name="Errors_cb702378" xml:space="preserve"><value>Hatalar</value></data>
+  <data name="Export_off_defaults_otherwise_6b56f0a3" xml:space="preserve"><value>Dışa aktarım kapalı (diğerleri varsayılan)</value></data>
+  <data name="First_day_yyyy_MM_2456f720" xml:space="preserve"><value>Dosyaların ilk günü (yyyy-MM-dd, UTC).</value></data>
+  <data name="Folder_sizes_files_oldest_0652f251" xml:space="preserve"><value>Günlük deposunun klasörü, boyutları, dosyaları, en eski günü, boş alanı ve uyarıları.</value></data>
+  <data name="Full_text_entries_whose_e03de5b0" xml:space="preserve"><value>Tam metin: iletisi, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harf duyarsız).</value></data>
+  <data name="Grafana_Cloud_with_an_3a45669b" xml:space="preserve"><value>Erişim token'ı ile Grafana Cloud</value></data>
+  <data name="JSON_Lines_one_entry_049123b8" xml:space="preserve"><value>JSON Lines (satır başına bir kayıt)</value></data>
+  <data name="Last_day_yyyy_MM_baea6650" xml:space="preserve"><value>Dosyaların son günü (yyyy-MM-dd, UTC).</value></data>
+  <data name="Live_tail_entries_after_22dcf897" xml:space="preserve"><value>Canlı izleme: 'after' imlecinden sonraki kayıtlar (en yenisi önce) ve en yeni kaydın imleci.</value></data>
+  <data name="Logs_ea2100dc" xml:space="preserve"><value>Günlükler</value></data>
+  <data name="Lowest_level_of_the_24bde2cf" xml:space="preserve"><value>Kayıtların en düşük düzeyi.</value></data>
+  <data name="MCP_53f13ae9" xml:space="preserve"><value>MCP</value></data>
+  <data name="OAuth_27f8943c" xml:space="preserve"><value>OAuth</value></data>
+  <data name="Observability_a37c9310" xml:space="preserve"><value>Gözlemlenebilirlik</value></data>
+  <data name="Only_entries_of_requests_8272b573" xml:space="preserve"><value>Yalnızca bu kanaldaki isteklerin kayıtları.</value></data>
+  <data name="Only_entries_of_this_33f30adf" xml:space="preserve"><value>Yalnızca bu kullanıcının kayıtları (kullanıcı kimliği; güvenlik günlüğünde aktörün adı da).</value></data>
+  <data name="Only_entries_of_this_70b9a404" xml:space="preserve"><value>Yalnızca bu izin kayıtları (W3C iz kimliği): bir isteğin günlüğe yazdığı her şey.</value></data>
+  <data name="Only_entries_of_this_a70fbc80" xml:space="preserve"><value>Yalnızca bu ASP.NET Core istek kimliğinin kayıtları.</value></data>
+  <data name="Only_entries_whose_category_c45b12f8" xml:space="preserve"><value>Yalnızca kategorisi bu metinle başlayan kayıtlar.</value></data>
+  <data name="Paging_cursor_older_entries_22bb6160" xml:space="preserve"><value>Sayfalama imleci: imleci next olarak döndüren sayfadan sonraki daha eski kayıtlar.</value></data>
+  <data name="Save_the_settings_they_cdbad4db" xml:space="preserve"><value>Ayarları kaydet; hemen uygulanır (denetim kaydına alınır, başlık değerleri maskelenir). headers: null korur, "" kaldırır, name=value çiftleri değiştirir.</value></data>
+  <data name="Search_the_stored_log_2a89a260" xml:space="preserve"><value>Saklanan günlük kayıtlarında ara, en yenisi önce (next: sonraki sayfanın imleci).</value></data>
+  <data name="Security_log_audit_events_bd3510d4" xml:space="preserve"><value>Güvenlik günlüğü (denetim olayları, oturum açmalar)</value></data>
+  <data name="Send_a_test_signal_a56580ee" xml:space="preserve"><value>Seçilen her sinyal için verilen ayarlardaki uç noktaya bir test sinyali gönder ve başarıyı veya hatayı bildir (denetim kaydına alınır).</value></data>
+  <data name="Send_filtered_entries_or_45b0b2cd" xml:space="preserve"><value>Filtrelenen kayıtları veya dosyaların tamamını ZIP olarak e-postayla gönder (Yönetim → Bildirimler'deki SMTP, en fazla 10 MB); denetim kaydına alınır.</value></data>
+  <data name="Telemetry_export_and_log_41e769cc" xml:space="preserve"><value>Telemetri dışa aktarımı ve günlük deposu ayarları ile durumları (başlık değerleri asla döndürülmez).</value></data>
+  <data name="Test_a_local_collector_aac6162a" xml:space="preserve"><value>Yerel bir collector'ı test et</value></data>
+  <data name="The_whole_security_log_612426ff" xml:space="preserve"><value>Güvenlik günlüğünün tamamı</value></data>
+  <data name="Today_s_errors_1fe3ff98" xml:space="preserve"><value>Bugünün hataları</value></data>
+  <data name="Verify_the_hash_chain_06302ee3" xml:space="preserve"><value>Güvenlik günlüğünün hash zincirini doğrula (kopukluklar dosyayı ve satırı belirtir).</value></data>
+  <data name="Web_UI_aadbcf9e" xml:space="preserve"><value>Web arayüzü</value></data>
+  <data name="Whether_a_folder_local_f22b5a11" xml:space="preserve"><value>Bir klasörün (yerel, eşlenmiş sürücü veya UNC paylaşımı) yazılabilir olup olmadığı ve boş alanı.</value></data>
+  <data name="Which_log_the_application_c26809c0" xml:space="preserve"><value>Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.</value></data>
+  <data name="Whole_files_of_a_faab28f4" xml:space="preserve"><value>Bir haftanın dosyalarının tamamı</value></data>
+  <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>Denetim günlüğü (en yeni önce); aktör, eylem, alan, kanal, hedef ve zamana göre filtrelenebilir.</value></data>
+  <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor, target: metnin bir parçası (büyük/küçük harf duyarsız; actor ayrıca kullanıcı kimliğiyle tam eşleşir); action: katalogdaki bir eylem (yeniden adlandırmadan önceki adıyla kaydedilmiş kayıtları da bulur) ya da bir adın parçası; area: user, project, chat, ...; channel: ui|api|mcp|cli|system; from/to: UTC (to hariç); failuresOnly=true. X-Total-Count eşleşme sayısını içerir.</value></data>
+  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Denetim günlüğünü GET /admin/audit filtreleriyle CSV (varsayılan) veya JSON olarak dışa aktarır (en yeni önce, en fazla 100.000 kayıt; denetlenir).</value></data>
+  <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: 0 (varsayılan) denetim kayıtlarını süresiz saklar. Otomatik silmeyi açmak veya süresini kısaltmak ikinci onay olan confirmAuditCleanup=true gerektirir (olmadan: AuditRetentionDays için 400); değişiklik ve her temizlik denetlenir.</value></data>
+  <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>Yalnızca aktörü bu metni içeren veya kullanıcı kimliği bu değer olan kayıtlar.</value></data>
+  <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>Katalogdaki bir eylem (yeniden adlandırmadan önceki adı da) veya bir eylem adının parçası.</value></data>
+  <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>Bir alanın tüm eylemleri (user, project, chat, ...).</value></data>
+  <data name="Only_entries_that_arrived_8f01cbde" xml:space="preserve"><value>Yalnızca bu kanal üzerinden gelen kayıtlar.</value></data>
+  <data name="User_interface_493fbaf2" xml:space="preserve"><value>Kullanıcı arayüzü</value></data>
+  <data name="Command_line_tool_b616e6d2" xml:space="preserve"><value>Komut satırı aracı</value></data>
+  <data name="Scheduler_background_services_and_71ada2af" xml:space="preserve"><value>Zamanlayıcı, arka plan hizmetleri ve başlatma</value></data>
+  <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>Yalnızca hedefi bu metni içeren kayıtlar.</value></data>
+  <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>Yalnızca başarısız eylemler.</value></data>
+  <data name="Second_confirmation_for_turning_98258682" xml:space="preserve"><value>Denetim kayıtlarının otomatik silinmesini açmak veya kısaltmak için ikinci onay (AuditRetentionDays).</value></data>
 </root>

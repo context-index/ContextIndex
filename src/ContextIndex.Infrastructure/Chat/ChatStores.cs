@@ -129,13 +129,13 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
             if (settings.AllowRemoteEndpoints && !previous.AllowRemoteEndpoints)
                 await audit.WriteAsync(new AuditEvent
                 {
-                    Actor = actor, ActorId = actorId, Action = "chat.remote-endpoints-consent", Target = "chat",
+                    Actor = actor, ActorId = actorId, Action = "chat.remote-endpoints-consented", Target = "chat",
                     Details = "Consented that questions and retrieved source excerpts may be sent to model endpoints on other machines.",
                 }, cancellationToken);
             if (webConsented)
                 await audit.WriteAsync(new AuditEvent
                 {
-                    Actor = actor, ActorId = actorId, Action = "chat.web-search-consent", Target = "chat",
+                    Actor = actor, ActorId = actorId, Action = "chat.web-search-consented", Target = "chat",
                     Details = $"Consented that the questions of users who switch on web search are sent to {settings.WebSearch.Provider} ({settings.WebSearch.Endpoint}).",
                 }, cancellationToken);
         }

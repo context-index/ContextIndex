@@ -99,6 +99,7 @@ public sealed class UserService(
             throw ValidationException.For("user", ServiceMessages.UserCannotDemoteSelf);
         if (currentRoles.Contains(Roles.Administrator) && (role != Roles.Administrator || !enabled) && await CountAdministratorsAsync(cancellationToken) <= 1)
             throw ValidationException.For("user", ServiceMessages.UserLastEnabledAdministrator);
+        var before = (user.DisplayName, user.Email, user.IsEnabled, Role: currentRoles.OrderByDescending(Roles.Ceiling).FirstOrDefault());
         user.DisplayName = displayName.Trim();
         user.Email = string.IsNullOrWhiteSpace(email) ? null : email.Trim();
         user.IsEnabled = enabled;
@@ -112,7 +113,8 @@ public sealed class UserService(
             ? await db.ProjectPermissions.CountAsync(p => p.PrincipalType == PrincipalType.User && p.PrincipalId == userId && p.Level == AccessLevel.Manage, cancellationToken)
             : 0;
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.updated", Target = user.UserName,
-            Details = $"enabled={enabled}; role={role}" + (cappedManageGrants > 0 ? $"; manage grants capped at read={cappedManageGrants}" : "") }, cancellationToken);
+            Details = (AuditChanges.Describe(("DisplayName", before.DisplayName, user.DisplayName), ("Email", before.Email, user.Email), ("Enabled", before.IsEnabled, enabled),
+                ("Role", before.Role, role)) ?? "no changes") + (cappedManageGrants > 0 ? $"; manage grants capped at read: {cappedManageGrants}" : "") }, cancellationToken);
     }
 
     public async Task ResetPasswordAsync(AccessScope scope, string userId, string newPassword, CancellationToken cancellationToken)
@@ -247,6 +249,7 @@ public sealed class UserService(
         foreach (var key in keys) key.RevokedAt = DateTimeOffset.UtcNow;
         db.ProjectPermissions.RemoveRange(db.ProjectPermissions.Where(p => p.PrincipalType == PrincipalType.User && p.PrincipalId == userId));
         db.RecoveryCodes.RemoveRange(db.RecoveryCodes.Where(c => c.UserId == userId));
+        db.SignInMethods.RemoveRange(db.SignInMethods.Where(m => m.UserId == userId));
         await db.SaveChangesAsync(cancellationToken);
         await users.DeleteAsync(user);
         resolver.Invalidate(userId);
@@ -306,6 +309,7 @@ public sealed class UserService(
             throw ValidationException.For("principalId", ServiceMessages.PermissionUnknownUser);
         if (principalType == PrincipalType.Role && !Roles.All.Contains(principalId)) throw ValidationException.For("principalId", ServiceMessages.RoleUnknown);
         var existing = await db.ProjectPermissions.FirstOrDefaultAsync(p => p.ProjectId == projectId && p.PrincipalType == principalType && p.PrincipalId == principalId, cancellationToken);
+        var previousLevel = existing?.Level;
         if (existing is null)
         {
             existing = new ProjectPermission { ProjectId = projectId, PrincipalType = principalType, PrincipalId = principalId, Level = level, CreatedBy = scope.UserId };
@@ -318,7 +322,7 @@ public sealed class UserService(
         var summary = (await ListPermissionsAsync(scope, null, cancellationToken)).First(p => p.Id == existing.Id);
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "permission.granted",
             Target = $"{principalType}:{principalId}",
-            Details = $"project={projectId}; level={level}" + (summary.Ceiling == GrantCeiling.Role ? $"; effective={summary.EffectiveLevel} (role {summary.CeilingRole})" : "") },
+            Details = $"project: {projectId}; " + (previousLevel is { } old ? AuditChanges.Change("Level", old, level) ?? $"Level: {level} (unchanged)" : $"Level: {level}") + (summary.Ceiling == GrantCeiling.Role ? $"; effective={summary.EffectiveLevel} (role {summary.CeilingRole})" : "") },
             cancellationToken);
         return summary;
     }
@@ -332,7 +336,7 @@ public sealed class UserService(
         if (permission.PrincipalType == PrincipalType.User) resolver.Invalidate(permission.PrincipalId);
         else resolver.InvalidateAll();
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "permission.revoked",
-            Target = $"{permission.PrincipalType}:{permission.PrincipalId}", Details = $"project={permission.ProjectId}" }, cancellationToken);
+            Target = $"{permission.PrincipalType}:{permission.PrincipalId}", Details = $"project: {permission.ProjectId}; Level: {permission.Level}" }, cancellationToken);
     }
 
     private async Task<int> CountAdministratorsAsync(CancellationToken cancellationToken) =>

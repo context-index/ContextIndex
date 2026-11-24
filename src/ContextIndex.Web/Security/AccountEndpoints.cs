@@ -1,5 +1,6 @@
 using System.Net;
 using System.Security.Claims;
+using ContextIndex.Api;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
@@ -44,17 +45,15 @@ public static class AccountEndpoints
             // Failed attempts lock the account, except for direct loopback requests in local mode (the single local
             // administrator cannot be locked out of their own machine; the sign-in rate limit still applies).
             var lockout = !(options.DeploymentMode == DeploymentMode.Local && IsLocalRequest(http));
-            var result = await signIn.PasswordSignInAsync(user, password ?? "", isPersistent: false, lockoutOnFailure: lockout);
+            // The password is the first factor: the second step follows when the account has a second factor (SignInFlow).
+            var result = await signIn.CheckPasswordSignInAsync(user, password ?? "", lockoutOnFailure: lockout);
             if (!result.Succeeded)
             {
                 await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = result.IsLockedOut ? "login.locked-out" : "login.failed", Success = false });
                 return Results.Redirect($"/account/login?error={(result.IsLockedOut ? "locked" : "invalid")}&returnUrl={Uri.EscapeDataString(target)}");
             }
-            user.LastLoginAt = DateTimeOffset.UtcNow;
-            await users.UpdateAsync(user);
-            await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.succeeded" });
-            return Results.LocalRedirect(target);
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+            return Results.LocalRedirect(await SignInFlow.AfterFirstFactorAsync(http, user, "password", target));
+        }).Audited("login.failed").RequireRateLimiting(RateLimiting.AuthPolicy);
 
         account.MapPost("/logout", async (HttpContext http, SignInManager<ApplicationUser> signIn, IAuditLog audit, IAntiforgery antiforgery) =>
         {
@@ -62,9 +61,9 @@ public static class AccountEndpoints
             if (!await antiforgery.IsRequestValidAsync(http)) return Results.BadRequest();
             var name = http.User.Identity?.Name;
             await signIn.SignOutAsync();
-            if (name is not null) await audit.WriteAsync(new AuditEvent { Actor = name, ActorId = http.User.FindFirstValue(ClaimTypes.NameIdentifier), Action = "logout" });
+            if (name is not null) await audit.WriteAsync(new AuditEvent { Actor = name, ActorId = http.User.FindFirstValue(ClaimTypes.NameIdentifier), Action = "login.signed-out" });
             return Results.LocalRedirect("/account/login");
-        });
+        }).Audited("login.signed-out");
 
         account.MapPost("/setup", async (HttpContext http, SetupService setup, ISetupTokenStore tokens, SignInManager<ApplicationUser> signIn, SetupState state,
             PasswordRecoveryService recovery, SetupDatabaseResults results, IAuditLog audit, Infrastructure.UsageStatistics.UsageStatisticsService usage, ILoggerFactory loggers,
@@ -98,7 +97,8 @@ public static class AccountEndpoints
                 // Next steps of the wizard: save the recovery codes (required), then optionally set up e-mail.
                 await recovery.RequireNewCodesAsync(user, CancellationToken.None, "first-run setup: the administrator saves the codes in the next step; channel=ui");
                 SetupTokenProof.Forget(http);
-                await signIn.SignInAsync(user, isPersistent: false);
+                await signIn.SignInWithClaimsAsync(user, isPersistent: false,
+                    [new Claim(ContextIndexClaims.AuthenticatedAt, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture))]);
                 return Results.LocalRedirect(RecoveryCodeGateMiddleware.PagePath + "?setup=1");
             }
             catch (ValidationException ex)
@@ -112,15 +112,17 @@ public static class AccountEndpoints
                 state.MarkCompleted();
                 return Results.LocalRedirect("/account/login");
             }
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("setup.administrator-created").RequireRateLimiting(RateLimiting.AuthPolicy);
         account.MapSetupDatabaseEndpoints();
         account.MapPost("/setup/token", async (HttpContext http, SetupService setup, SetupTokenAnnouncer announcer, IAntiforgery antiforgery) =>
         {
             if (!await antiforgery.IsRequestValidAsync(http)) return Results.BadRequest();
             if (!await setup.IsSetupRequiredAsync()) return Results.LocalRedirect("/account/login");
             return Results.LocalRedirect("/account/setup?token=" + (await announcer.IssueOnRequestAsync(http) ? "issued" : "wait"));
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("setup.token-issued", "setup token").RequireRateLimiting(RateLimiting.AuthPolicy);
         account.MapRecoveryEndpoints();
+        account.MapSignInMethodEndpoints();
+        account.MapPasskeyEndpoints();
 
         account.MapGet("/external", (HttpContext http, ContextIndexOptions options, string? returnUrl) =>
         {

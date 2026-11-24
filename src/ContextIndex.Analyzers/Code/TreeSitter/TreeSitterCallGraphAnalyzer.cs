@@ -17,8 +17,8 @@ public sealed class TreeSitterCallGraphAnalyzer : ICorpusAnalyzer
     private const int MaxExportDepth = 4;
 
     public string Id => AnalyzerId;
-    public string DisplayName => "Call graph (Tree-sitter: TypeScript, JavaScript, Python, Java, Go)";
-    public string Version => "1.0.0";
+    public string DisplayName => "Call graph (Tree-sitter: TypeScript, JavaScript, Vue, Svelte, Python, Java, Go, Rust, PHP, Ruby, C, C++, Scala, shell, Haskell, Julia)";
+    public string Version => "1.1.0";
 
     public bool CanAnalyze(SourceFileDescriptor file)
     {
@@ -42,6 +42,7 @@ public sealed class TreeSitterCallGraphAnalyzer : ICorpusAnalyzer
                 parsed.Add(cached);
                 continue;
             }
+            if (TreeSitterCodeAnalyzer.FallbackCache.TryGetValue(file.Content, out _)) continue; // analyzed structurally in this run
             var fileContext = new AnalysisContext
             {
                 ProjectId = context.ProjectId, SourceName = context.SourceName, SourceKind = context.SourceKind,
@@ -88,6 +89,7 @@ public sealed class TreeSitterCallGraphAnalyzer : ICorpusAnalyzer
         private readonly Dictionary<string, List<string>> bases = new(StringComparer.Ordinal);
         private readonly Dictionary<(string Type, string Field), List<string>> fields = new();
         private readonly Dictionary<string, List<string>> moduleIdCache = new(StringComparer.Ordinal);
+        private readonly Dictionary<(string Module, string Member), List<string>> memberPathCache = new();
 
         public FolderTargets(List<FileSymbols> files, List<CallResolver> resolvers)
         {
@@ -141,9 +143,12 @@ public sealed class TreeSitterCallGraphAnalyzer : ICorpusAnalyzer
 
         public IEnumerable<string> MemberPaths(string module, string member)
         {
+            // Memoized: wildcard imports (Haskell, Julia includes, shell sources) look the same names up through the same modules often.
+            if (memberPathCache.TryGetValue((module, member), out var cached)) return cached;
             var seen = new HashSet<string>(StringComparer.Ordinal);
             var result = new List<string>();
             Collect(module, member, 0, seen, result);
+            memberPathCache[(module, member)] = result;
             return result;
         }
 

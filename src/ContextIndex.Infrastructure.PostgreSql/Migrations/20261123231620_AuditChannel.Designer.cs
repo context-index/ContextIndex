@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace ContextIndex.Infrastructure.PostgreSql.Migrations;
 
 [DbContext(typeof(ContextIndexDbContext))]
-[Migration("20261123230319_IndexRunTokensEmbedded")]
-partial class IndexRunTokensEmbedded
+[Migration("20261123231620_AuditChannel")]
+partial class AuditChannel
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -47,6 +47,14 @@ partial class IndexRunTokensEmbedded
                 b.Property<string>("ActorId")
                     .HasMaxLength(450)
                     .HasColumnType("character varying(450)");
+
+                b.Property<string>("Channel")
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<string>("Credential")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
 
                 b.Property<string>("Details")
                     .HasMaxLength(2000)
@@ -315,9 +323,6 @@ partial class IndexRunTokensEmbedded
                 b.Property<string>("Summary")
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)");
-
-                b.Property<long>("TokensEmbedded")
-                    .HasColumnType("bigint");
 
                 b.Property<string>("Trigger")
                     .IsRequired()

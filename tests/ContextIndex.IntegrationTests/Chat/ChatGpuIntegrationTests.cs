@@ -142,7 +142,7 @@ public sealed class ChatGpuIntegrationTests : IAsyncLifetime
         var retried = await AdminAsync(s => s.RetryGpuAsync(admin, CancellationToken.None));
         Assert.Equal(GpuBackends.Cpu, retried!.Backend);
         Assert.Equal(2, factory.Probe.Probes);
-        Assert.Single(await AuditAsync("chat.gpu-retry"));
+        Assert.Single(await AuditAsync("chat.gpu-retried"));
         await AdminAsync(async s => { await s.UnloadAsync(admin); return true; });
         await factory.ConfigureChatAsync();
     }

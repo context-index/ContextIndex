@@ -95,7 +95,6 @@
   <data name="Ask_a_question_3a533d7e" xml:space="preserve"><value>Υποβολή ερώτησης</value></data>
   <data name="Ask_a_question_or_6ba5d7f6" xml:space="preserve"><value>Υποβολή ερώτησης (ή regenerate=true: αντικατάσταση της τελευταίας απάντησης)· η απάντηση μεταδίδεται ως server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).</value></data>
   <data name="Audit_events_to_return_771278e2" xml:space="preserve"><value>Συμβάντα ελέγχου προς επιστροφή (τα νεότερα πρώτα, 1-2000).</value></data>
-  <data name="Audit_log_newest_first_b8e3c9d4" xml:space="preserve"><value>Αρχείο ελέγχου (τα νεότερα πρώτα).</value></data>
   <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>Η πιστοποίηση έγινε, αλλά λείπει ο ρόλος, το δικαίωμα στο έργο, η συνεδρία ή η κεφαλίδα CSRF</value></data>
   <data name="Automatic_d461a493" xml:space="preserve"><value>Αυτόματα</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>Αυτόματα (προεπιλεγμένη GPU)</value></data>
@@ -778,4 +777,67 @@ strings, οι τιμές null παραλείπονται.
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>Η κεφαλίδα Location δείχνει στο GET /api/v1/monitoring/indexing/runs/{runId}: την κατάσταση, τους χρόνους και τη ζωντανή πρόοδο της εκτέλεσης.</value></data>
   <data name="One_reference_query_with_193de5e0" xml:space="preserve"><value>Ένα ερώτημα αναφοράς με την τελευταία αξιολόγησή του· το Location ενός ερωτήματος αναφοράς που δημιουργήθηκε.</value></data>
   <data name="One_system_webhook_never_4f4fa432" xml:space="preserve"><value>Ένα webhook συστήματος (ποτέ η URL ή τα μυστικά)· το Location ενός webhook που δημιουργήθηκε.</value></data>
+  <data name="A_local_OpenTelemetry_Collector_53dbba02" xml:space="preserve"><value>Ένα τοπικό OpenTelemetry Collector, με διατήρηση των κεφαλίδων</value></data>
+  <data name="A_local_folder_2856f09e" xml:space="preserve"><value>Ένας τοπικός φάκελος</value></data>
+  <data name="A_network_share_6c54db16" xml:space="preserve"><value>Ένας κοινόχρηστος πόρος δικτύου</value></data>
+  <data name="Absolute_folder_path_local_18594540" xml:space="preserve"><value>Απόλυτη διαδρομή φακέλου (τοπικός, αντιστοιχισμένη μονάδα δίσκου ή κοινόχρηστος πόρος UNC)· παραλείψτε τη για τον προεπιλεγμένο φάκελο.</value></data>
+  <data name="Application_log_61d83bc0" xml:space="preserve"><value>Αρχείο καταγραφής εφαρμογής</value></data>
+  <data name="Application_log_files_before_657a706b" xml:space="preserve"><value>Αρχεία καταγραφής εφαρμογής πριν από μια ημέρα</value></data>
+  <data name="Background_work_db08291c" xml:space="preserve"><value>Εργασίες παρασκηνίου</value></data>
+  <data name="CSV_for_spreadsheets_24d1fd3a" xml:space="preserve"><value>CSV για υπολογιστικά φύλλα</value></data>
+  <data name="Critical_errors_only_dc996ab7" xml:space="preserve"><value>Μόνο κρίσιμα σφάλματα</value></data>
+  <data name="Cursor_of_the_newest_6f0c0ea9" xml:space="preserve"><value>Δρομέας της νεότερης καταχώρισης που έχει ήδη εμφανιστεί (latest της προηγούμενης κλήσης)· παραλείψτε τον για το νεότερο αρχείο.</value></data>
+  <data name="Debug_and_above_cf06b014" xml:space="preserve"><value>Αποσφαλμάτωση και άνω</value></data>
+  <data name="Delete_log_files_all_40a2ee4d" xml:space="preserve"><value>Διαγραφή αρχείων καταγραφής (όλων ή των ημερών πριν από το olderThan) μετά την πληκτρολογημένη επιβεβαίωση "DELETE"· καταγράφεται στο αρχείο ελέγχου.</value></data>
+  <data name="Download_the_filtered_entries_5cbc878e" xml:space="preserve"><value>Λήψη των φιλτραρισμένων καταχωρίσεων ως JSON Lines (format=jsonl) ή CSV για υπολογιστικά φύλλα (format=csv)· με καταγραφή ελέγχου.</value></data>
+  <data name="Download_the_whole_log_f934ee6d" xml:space="preserve"><value>Λήψη των πλήρων αρχείων καταγραφής μιας ροής και ενός εύρους ημερών ως ZIP· με καταγραφή ελέγχου.</value></data>
+  <data name="Entries_per_page_f0d119e8" xml:space="preserve"><value>Καταχωρίσεις ανά σελίδα.</value></data>
+  <data name="Errors_cb702378" xml:space="preserve"><value>Σφάλματα</value></data>
+  <data name="Export_off_defaults_otherwise_6b56f0a3" xml:space="preserve"><value>Εξαγωγή ανενεργή (κατά τα λοιπά προεπιλογές)</value></data>
+  <data name="First_day_yyyy_MM_2456f720" xml:space="preserve"><value>Πρώτη ημέρα (yyyy-MM-dd, UTC) των αρχείων.</value></data>
+  <data name="Folder_sizes_files_oldest_0652f251" xml:space="preserve"><value>Φάκελος, μεγέθη, αρχεία, παλαιότερη ημέρα, ελεύθερος χώρος και προειδοποιήσεις της αποθήκης αρχείων καταγραφής.</value></data>
+  <data name="Full_text_entries_whose_e03de5b0" xml:space="preserve"><value>Πλήρες κείμενο: καταχωρίσεις των οποίων το μήνυμα, η εξαίρεση, η κατηγορία ή οι τιμές περιέχουν αυτό το κείμενο (χωρίς διάκριση πεζών-κεφαλαίων).</value></data>
+  <data name="Grafana_Cloud_with_an_3a45669b" xml:space="preserve"><value>Grafana Cloud με token πρόσβασης</value></data>
+  <data name="JSON_Lines_one_entry_049123b8" xml:space="preserve"><value>JSON Lines (μία καταχώριση ανά γραμμή)</value></data>
+  <data name="Last_day_yyyy_MM_baea6650" xml:space="preserve"><value>Τελευταία ημέρα (yyyy-MM-dd, UTC) των αρχείων.</value></data>
+  <data name="Live_tail_entries_after_22dcf897" xml:space="preserve"><value>Ζωντανή παρακολούθηση: καταχωρίσεις μετά τον δρομέα 'after' (οι νεότερες πρώτα) και ο δρομέας της νεότερης καταχώρισης.</value></data>
+  <data name="Logs_ea2100dc" xml:space="preserve"><value>Αρχεία καταγραφής</value></data>
+  <data name="Lowest_level_of_the_24bde2cf" xml:space="preserve"><value>Χαμηλότερο επίπεδο των καταχωρίσεων.</value></data>
+  <data name="MCP_53f13ae9" xml:space="preserve"><value>MCP</value></data>
+  <data name="OAuth_27f8943c" xml:space="preserve"><value>OAuth</value></data>
+  <data name="Observability_a37c9310" xml:space="preserve"><value>Παρατηρησιμότητα</value></data>
+  <data name="Only_entries_of_requests_8272b573" xml:space="preserve"><value>Μόνο καταχωρίσεις αιτημάτων αυτού του καναλιού.</value></data>
+  <data name="Only_entries_of_this_33f30adf" xml:space="preserve"><value>Μόνο καταχωρίσεις αυτού του χρήστη (id χρήστη· στο αρχείο καταγραφής ασφαλείας και το όνομα του δράστη).</value></data>
+  <data name="Only_entries_of_this_70b9a404" xml:space="preserve"><value>Μόνο καταχωρίσεις αυτού του ίχνους (id ίχνους W3C): ό,τι κατέγραψε ένα αίτημα.</value></data>
+  <data name="Only_entries_of_this_a70fbc80" xml:space="preserve"><value>Μόνο καταχωρίσεις αυτού του id αιτήματος ASP.NET Core.</value></data>
+  <data name="Only_entries_whose_category_c45b12f8" xml:space="preserve"><value>Μόνο καταχωρίσεις των οποίων η κατηγορία αρχίζει με αυτό το κείμενο.</value></data>
+  <data name="Paging_cursor_older_entries_22bb6160" xml:space="preserve"><value>Δρομέας σελιδοποίησης: παλαιότερες καταχωρίσεις μετά τη σελίδα που τον επέστρεψε ως next.</value></data>
+  <data name="Save_the_settings_they_cdbad4db" xml:space="preserve"><value>Αποθήκευση των ρυθμίσεων· ισχύουν αμέσως (με καταγραφή ελέγχου, οι τιμές κεφαλίδων αποκρύπτονται). headers: το null διατηρεί, το "" καταργεί, τα ζεύγη name=value αντικαθιστούν.</value></data>
+  <data name="Search_the_stored_log_2a89a260" xml:space="preserve"><value>Αναζήτηση στις αποθηκευμένες καταχωρίσεις αρχείων καταγραφής, οι νεότερες πρώτα (next: ο δρομέας της επόμενης σελίδας).</value></data>
+  <data name="Security_log_audit_events_bd3510d4" xml:space="preserve"><value>Αρχείο καταγραφής ασφαλείας (συμβάντα ελέγχου, συνδέσεις)</value></data>
+  <data name="Send_a_test_signal_a56580ee" xml:space="preserve"><value>Αποστολή ενός δοκιμαστικού σήματος ανά επιλεγμένο σήμα στο τελικό σημείο των δοσμένων ρυθμίσεων και αναφορά της επιτυχίας ή του σφάλματος (με καταγραφή ελέγχου).</value></data>
+  <data name="Send_filtered_entries_or_45b0b2cd" xml:space="preserve"><value>Αποστολή φιλτραρισμένων καταχωρίσεων ή πλήρων αρχείων με e-mail ως ZIP (SMTP από Διαχείριση → Ειδοποιήσεις, έως 10 MB)· με καταγραφή ελέγχου.</value></data>
+  <data name="Telemetry_export_and_log_41e769cc" xml:space="preserve"><value>Ρυθμίσεις εξαγωγής τηλεμετρίας και αποθήκης αρχείων καταγραφής με την κατάστασή τους (οι τιμές των κεφαλίδων δεν επιστρέφονται ποτέ).</value></data>
+  <data name="Test_a_local_collector_aac6162a" xml:space="preserve"><value>Δοκιμή ενός τοπικού collector</value></data>
+  <data name="The_whole_security_log_612426ff" xml:space="preserve"><value>Ολόκληρο το αρχείο καταγραφής ασφαλείας</value></data>
+  <data name="Today_s_errors_1fe3ff98" xml:space="preserve"><value>Σημερινά σφάλματα</value></data>
+  <data name="Verify_the_hash_chain_06302ee3" xml:space="preserve"><value>Επαλήθευση της αλυσίδας hash του αρχείου καταγραφής ασφαλείας (οι διακοπές αναφέρουν το αρχείο και τη γραμμή).</value></data>
+  <data name="Web_UI_aadbcf9e" xml:space="preserve"><value>Διεπαφή web</value></data>
+  <data name="Whether_a_folder_local_f22b5a11" xml:space="preserve"><value>Αν ένας φάκελος (τοπικός, αντιστοιχισμένη μονάδα δίσκου ή κοινόχρηστος πόρος UNC) είναι εγγράψιμος, και ο ελεύθερος χώρος του.</value></data>
+  <data name="Which_log_the_application_c26809c0" xml:space="preserve"><value>Ποιο αρχείο καταγραφής: το αρχείο καταγραφής εφαρμογής ή το αρχείο καταγραφής ασφαλείας.</value></data>
+  <data name="Whole_files_of_a_faab28f4" xml:space="preserve"><value>Πλήρη αρχεία μιας εβδομάδας</value></data>
+  <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>Αρχείο ελέγχου (τα νεότερα πρώτα), με φίλτρα κατά δράστη, ενέργεια, περιοχή, κανάλι, στόχο και χρόνο.</value></data>
+  <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor, target: μέρος του κειμένου (χωρίς διάκριση πεζών-κεφαλαίων· το actor ταιριάζει και ακριβώς με το αναγνωριστικό χρήστη)· action: μια ενέργεια του καταλόγου (βρίσκει και εγγραφές που αποθηκεύτηκαν με το όνομά της πριν από μετονομασία) ή μέρος ονόματος· area: user, project, chat, ...· channel: ui|api|mcp|cli|system· from/to: UTC (το to εξαιρείται)· failuresOnly=true. Το X-Total-Count περιέχει τον αριθμό των αποτελεσμάτων.</value></data>
+  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Εξαγωγή του αρχείου ελέγχου ως CSV (προεπιλογή) ή JSON με τα φίλτρα του GET /admin/audit (τα νεότερα πρώτα, έως 100.000 εγγραφές· καταγράφεται στον έλεγχο).</value></data>
+  <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: το 0 (προεπιλογή) διατηρεί τις εγγραφές ελέγχου για πάντα. Η ενεργοποίηση ή η σύντμηση της αυτόματης διαγραφής τους απαιτεί τη δεύτερη επιβεβαίωση confirmAuditCleanup=true (χωρίς αυτήν: 400 στο AuditRetentionDays)· η αλλαγή και κάθε εκκαθάριση καταγράφονται.</value></data>
+  <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>Μόνο εγγραφές των οποίων ο δράστης περιέχει αυτό το κείμενο ή το αναγνωριστικό χρήστη είναι αυτή η τιμή.</value></data>
+  <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>Μια ενέργεια του καταλόγου (και το όνομά της πριν από μετονομασία) ή μέρος ονόματος ενέργειας.</value></data>
+  <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>Όλες οι ενέργειες μιας περιοχής (user, project, chat, ...).</value></data>
+  <data name="Only_entries_that_arrived_8f01cbde" xml:space="preserve"><value>Μόνο εγγραφές που έφτασαν μέσω αυτού του καναλιού.</value></data>
+  <data name="User_interface_493fbaf2" xml:space="preserve"><value>Διεπαφή χρήστη</value></data>
+  <data name="Command_line_tool_b616e6d2" xml:space="preserve"><value>Εργαλείο γραμμής εντολών</value></data>
+  <data name="Scheduler_background_services_and_71ada2af" xml:space="preserve"><value>Χρονοπρογραμματιστής, υπηρεσίες παρασκηνίου και εκκίνηση</value></data>
+  <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>Μόνο εγγραφές των οποίων ο στόχος περιέχει αυτό το κείμενο.</value></data>
+  <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>Μόνο αποτυχημένες ενέργειες.</value></data>
+  <data name="Second_confirmation_for_turning_98258682" xml:space="preserve"><value>Δεύτερη επιβεβαίωση για την ενεργοποίηση ή τη σύντμηση της αυτόματης διαγραφής εγγραφών ελέγχου (AuditRetentionDays).</value></data>
 </root>

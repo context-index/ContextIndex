@@ -30,7 +30,7 @@ public static class UpdateEndpoints
                 var scope = await http.GetAccessScopeAsync();
                 return Results.Ok(await service.SaveSettingsAsync(settings, scope.DisplayName, scope.UserId, http.RequestAborted));
             })
-            .WithSummary("Enable or disable the periodic check (off by default), choose the channel (stable/prerelease), interval and notifications (audited).")
+            .Audited("updates.settings-changed", "updates").WithSummary("Enable or disable the periodic check (off by default), choose the channel (stable/prerelease), interval and notifications (audited).")
             .Produces<UpdateStatus>();
 
         updates.MapPost("/check", async (HttpContext http, UpdateService service) =>
@@ -38,7 +38,7 @@ public static class UpdateEndpoints
                 var scope = await http.GetAccessScopeAsync();
                 return Results.Ok(await service.CheckNowAsync(scope.DisplayName, scope.UserId, http.RequestAborted));
             })
-            .WithSummary("Check the configured GitHub repository for releases now (one outbound HTTPS request, no installation data; audited).")
+            .Audited("updates.checked", "updates").WithSummary("Check the configured GitHub repository for releases now (one outbound HTTPS request, no installation data; audited).")
             .Produces<UpdateStatus>();
 
         updates.MapGet("/download", (UpdateDownloadService downloads) => Results.Ok(downloads.Progress))
@@ -50,11 +50,11 @@ public static class UpdateEndpoints
                 return Results.Accepted("/api/v1/admin/updates/download",
                     await downloads.StartAsync(request.Version, scope.DisplayName, scope.UserId, http.RequestAborted));
             })
-            .WithSummary("Download and verify (SHA256SUMS, size, allowed HTTPS hosts) this platform's archive of a checked release. Never installs it.")
+            .Audited("updates.download-started", "updates").WithSummary("Download and verify (SHA256SUMS, size, allowed HTTPS hosts) this platform's archive of a checked release. Never installs it.")
             .Produces<DownloadProgress>(StatusCodes.Status202Accepted);
 
         updates.MapDelete("/download", (UpdateDownloadService downloads) => downloads.Cancel() ? Results.NoContent() : Results.Problem("No download is running.", statusCode: 409))
-            .WithSummary("Cancel the running download (the partial file is deleted).").Produces(StatusCodes.Status204NoContent);
+            .Audited("updates.download-cancel-requested", "updates").WithSummary("Cancel the running download (the partial file is deleted).").Produces(StatusCodes.Status204NoContent);
         return app;
     }
 }

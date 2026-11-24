@@ -4,6 +4,7 @@
 @using ContextIndex.Infrastructure.Plugins
 @using ContextIndex.Modules.Indexing.Analysis
 @using ContextIndex.Web.Components.Pages.Admin.Plugins
+@using ContextIndex.Analyzers.Code
 @inject AnalyzerRegistry Registry
 @inject ContextIndex.Infrastructure.Embeddings.EmbeddingService Embeddings
 
@@ -280,26 +281,73 @@
                 </DataTable>
             </ChildContent>
         </Section>
-        <Section Flush="true" data-testid="supported-languages">
-            <TitleContent>@L["SupportedLanguages"] <Badge>@ContextIndex.Core.Text.SourceLanguages.All.Count</Badge></TitleContent>
+        <Section Flush="true" Class="ci-span-all" data-testid="supported-languages">
+            <TitleContent>@L["SupportedLanguages"] <Badge>@languages.Count</Badge></TitleContent>
             <ChildContent>
-                <p class="ci-help ci-m0 ci-supported-languages-hint">
-                    @L["SupportedLanguagesHint"]
-                    <a href="admin/settings#settings-code-extensions" class="ci-link" data-testid="supported-languages-settings">@L["SupportedLanguagesSettingsLink"]</a>
-                </p>
-                <DataTable Items="ContextIndex.Core.Text.SourceLanguages.All" Caption="@L["SupportedLanguages"]" MinWidth="640px" Paginate="false" Dense="true">
+                <div class="ci-supported-languages-hint">
+                    <p class="ci-help ci-m0">
+                        @L["SupportedLanguagesHint"]
+                        <a href="admin/settings#settings-code-extensions" class="ci-link" data-testid="supported-languages-settings">@L["SupportedLanguagesSettingsLink"]</a>
+                    </p>
+                    <div class="ci-tree-sitter-status" data-testid="tree-sitter-status" data-state="@TreeSitterSummary">
+                        @if (!treeSitterEnabled)
+                        {
+                            <StatusChip Kind="StatusKind.Disabled" Label="@L["TreeSitterOff"]" />
+                            <span class="ci-help">@L["TreeSitterOffHint", CodeAnalysisCatalog.TreeSitterSwitch]</span>
+                        }
+                        else if (treeSitterFailed.Count == 0)
+                        {
+                            <StatusChip Kind="StatusKind.Success" Label="@L["TreeSitterActive"]" />
+                            <span class="ci-help">@L["TreeSitterActiveHint", treeSitterLoaded.Count]</span>
+                        }
+                        else
+                        {
+                            <StatusChip Kind="StatusKind.Warning" Label="@L["TreeSitterUnavailable"]" />
+                            <span class="ci-help">@L["TreeSitterUnavailableHint", treeSitterLoaded.Count, CodeAnalysisCatalog.TreeSitterGrammars.Count]</span>
+                        }
+                    </div>
+                </div>
+                <DataTable Items="languages" Caption="@L["SupportedLanguages"]" MinWidth="880px" Paginate="false" Dense="true">
                     <HeaderContent>
-                        <SortHeader Title="@L["Language"]" SortBy="l => l.DisplayName" />
-                        <SortHeader Title="@L["AnalysisDepth"]" SortBy="l => (int)l.Depth" />
+                        <SortHeader Title="@L["Language"]" SortBy="l => l.Language.DisplayName" />
+                        <SortHeader Title="@L["AnalysisDepth"]" SortBy="l => (int)l.Level" />
+                        <th scope="col">@L["LanguageAnalyzer"]</th>
+                        <th scope="col">@L["LanguageFeatures"]</th>
                         <th scope="col">@L["FileExtensionsAndNames"]</th>
                     </HeaderContent>
                     <RowTemplate>
-                        <td data-testid="supported-language" data-language="@context.Id">
-                            <span class="ci-cell-title">@context.DisplayName</span>
-                            <div class="ci-cell-sub ci-mono">@context.Id</div>
+                        <td data-testid="supported-language" data-language="@context.Language.Id">
+                            <span class="ci-cell-title"><bdi>@context.Language.DisplayName</bdi></span>
+                            <div class="ci-cell-sub ci-mono">@context.Language.Id</div>
                         </td>
-                        <td><Badge Tone="@DepthTone(context.Depth)" Title="@L["LanguageDepthHint_" + context.Depth]">@L["LanguageDepth_" + context.Depth]</Badge></td>
-                        <td><span class="ci-mono ci-small" dir="ltr">@string.Join(", ", context.Extensions.Concat(context.FileNames))</span></td>
+                        <td data-testid="language-level" data-level="@context.Level" data-tree-sitter="@context.TreeSitter">
+                            <Badge Tone="@LevelTone(context.Level)" Title="@L["CodeLevelHint_" + context.Level]">@L["CodeLevel_" + context.Level]</Badge>
+                            @if (context.FallbackReason is { } reason)
+                            {
+                                <div class="ci-language-fallback" data-testid="language-fallback">
+                                    <Icon Path="@Icons.Warning" Size="12" />
+                                    <span>@(context.TreeSitter == TreeSitterState.Disabled ? L["TreeSitterFallbackOff"] : L["TreeSitterFallbackUnavailable"])</span>
+                                    <span class="ci-mono ci-xs ci-muted ci-language-fallback-reason" dir="ltr">@reason</span>
+                                </div>
+                            }
+                        </td>
+                        <td>
+                            <span class="ci-mono ci-small" dir="ltr">@string.Join(", ", context.Analyzers)</span>
+                            @if (context.TreeSitter == TreeSitterState.Active)
+                            {
+                                <div class="ci-cell-sub ci-mono" dir="ltr">@string.Join(", ", context.Grammars.Select(g => "tree-sitter-" + g))</div>
+                            }
+                        </td>
+                        <td>
+                            <div class="ci-language-features" data-testid="language-features">
+                                @if (context.Declarations) { <Badge Icon="@Icons.Check" data-feature="declarations">@L["LanguageFeatureDeclarations"]</Badge> }
+                                @if (context.Imports) { <Badge Icon="@Icons.Check" data-feature="imports">@L["LanguageFeatureImports"]</Badge> }
+                                @if (context.Calls) { <Badge Icon="@Icons.Check" data-feature="calls">@L["LanguageFeatureCalls"]</Badge> }
+                                @if (context.CrossFileCalls) { <Badge Icon="@Icons.Check" data-feature="cross-file-calls">@L["LanguageFeatureCrossFileCalls"]</Badge> }
+                                @if (!context.Declarations && !context.Imports && !context.Calls && !context.CrossFileCalls) { <span class="ci-muted ci-small">@L["LanguageFeatureChunksOnly"]</span> }
+                            </div>
+                        </td>
+                        <td><span class="ci-mono ci-small" dir="ltr">@string.Join(", ", context.Language.Extensions.Concat(context.Language.FileNames))</span></td>
                     </RowTemplate>
                 </DataTable>
             </ChildContent>
@@ -390,10 +438,18 @@
     private IReadOnlyList<string> warnings = [];
     private IReadOnlyList<AnalyzerDescriptor> analyzers = [];
 
-    private static Tone DepthTone(ContextIndex.Core.Text.LanguageDepth depth) => depth switch
+    private IReadOnlyList<LanguageAnalysis> languages = [];
+    private bool treeSitterEnabled;
+    private IReadOnlyList<string> treeSitterLoaded = [];
+    private IReadOnlyDictionary<string, string> treeSitterFailed = new Dictionary<string, string>();
+
+    private string TreeSitterSummary => !treeSitterEnabled ? "disabled" : treeSitterFailed.Count == 0 ? "active" : "unavailable";
+
+    private static Tone LevelTone(CodeAnalysisLevel level) => level switch
     {
-        ContextIndex.Core.Text.LanguageDepth.Semantic => Tone.Success,
-        ContextIndex.Core.Text.LanguageDepth.Structural => Tone.Info,
+        CodeAnalysisLevel.Compiler or CodeAnalysisLevel.Parser => Tone.Success,
+        CodeAnalysisLevel.Syntax => Tone.Accent,
+        CodeAnalysisLevel.Structural => Tone.Info,
         _ => Tone.Neutral,
     };
     private bool enabled;
@@ -435,6 +491,11 @@
         pendingUnloads = overview.PendingUnloads ?? [];
         instanceId = overview.InstanceId;
         analyzers = Registry.Describe().OrderBy(a => a.Type, StringComparer.Ordinal).ThenBy(a => a.Id, StringComparer.Ordinal).ToList();
+        // The level that applies on this machine: Tree-sitter languages fall back to the structural analyzer when the native library,
+        // a grammar or the switch keeps Tree-sitter from running.
+        treeSitterEnabled = CodeAnalysisCatalog.TreeSitterEnabled;
+        (treeSitterLoaded, treeSitterFailed) = CodeAnalysisCatalog.TreeSitterGrammarStatus();
+        languages = CodeAnalysisCatalog.Describe();
     }
 
     private void OpenApprove(PluginInfo plugin)

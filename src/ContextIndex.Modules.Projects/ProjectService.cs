@@ -132,6 +132,21 @@ public sealed class ProjectService(
         return project;
     }
 
+    /// <summary>
+    /// The audited configuration of a project: settings, links and one entry per folder (path, kind, Git mode and reference, remote without
+    /// credentials, filters), so a change lists added, removed and changed folders.
+    /// </summary>
+    private static (string Name, object? Value)[] AuditState(Project p) =>
+    [
+        ("Name", p.Name), ("Description", p.Description), ("Enabled", p.Enabled), ("IndexingMode", p.IndexingMode), ("IntervalMinutes", p.IntervalMinutes),
+        ("EmbeddingProfile", p.EmbeddingProfileId ?? "(default)"),
+        ("Links", p.Links.Select(l => $"{l.LinkedProjectId} ({l.Kind})").OrderBy(l => l, StringComparer.Ordinal).ToList()),
+        ("Folders", p.Folders.OrderBy(f => f.Name, StringComparer.Ordinal).Select(f => AuditChanges.RedactUrls(
+            $"{f.Name}={f.Path} [{f.Kind}, {(f.Enabled ? "on" : "off")}, git {f.GitMode}{(f.GitRef is null ? "" : " " + f.GitRef)}{(f.RemoteUrl is null ? "" : ", remote " + f.RemoteUrl)}, " +
+            $"{f.Scope}, include {string.Join(" ", f.IncludeExtensions)}, exclude {string.Join(" ", f.ExcludePatterns)}, gitignore {(f.RespectGitIgnore ? "on" : "off")}, " +
+            $"max {f.MaxFileSizeKb} KB]")).ToList()),
+    ];
+
     /// <summary>Updates project settings, folders (matched by id) and links. Removed folders lose their indexed data.</summary>
     public async Task<Project> UpdateAsync(AccessScope scope, Project update, CancellationToken cancellationToken = default)
     {
@@ -142,6 +157,7 @@ public sealed class ProjectService(
             .FirstOrDefaultAsync(p => p.Id == update.Id, cancellationToken)
             ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, update.Id));
         var previousProfile = existing.EmbeddingProfileId;
+        var before = AuditState(existing);
         if (!string.Equals(previousProfile, update.EmbeddingProfileId, StringComparison.Ordinal))
             await EnsureEmbeddingProfileExistsAsync(update.EmbeddingProfileId, cancellationToken);
 
@@ -193,14 +209,10 @@ public sealed class ProjectService(
         foreach (var folder in removed)
             await index.DeleteSourceAsync(existing.Id, folder.Id, cancellationToken);
 
-        var details = new List<string>();
-        if (removed.Count > 0) details.Add($"removed folders: {string.Join(", ", removed.Select(f => f.Name))}");
-        if (!string.Equals(previousProfile, existing.EmbeddingProfileId, StringComparison.Ordinal))
-            details.Add($"embedding profile: {previousProfile ?? "(default)"} -> {existing.EmbeddingProfileId ?? "(default)"}");
         await audit.WriteAsync(new AuditEvent
         {
             Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.updated", Target = existing.Id,
-            Details = details.Count > 0 ? string.Join("; ", details) : null,
+            Details = AuditChanges.Describe(before.Zip(AuditState(existing), (b, a) => (b.Name, b.Value, a.Value)).ToArray()) ?? "no changes",
         }, cancellationToken);
         await events.PublishAsync(new ProjectChanged(existing.Id, "updated"), cancellationToken);
         return existing;

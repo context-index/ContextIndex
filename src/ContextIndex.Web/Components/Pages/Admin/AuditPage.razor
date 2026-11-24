@@ -2,19 +2,44 @@
 @attribute [Authorize(Policy = Policies.Administrator)]
 @inherits AppComponentBase
 @using ContextIndex.Core.Auditing
-@using Microsoft.EntityFrameworkCore
+@using ContextIndex.Infrastructure.Auditing
 
 <PageTitle>@L["Audit"] · ContextIndex</PageTitle>
 
 <div class="ci-page">
     <PageHeader Title="@L["Audit"]" Subtitle="@L["AuditSubtitle"]">
         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" Href="@ExportUrl("csv")" Download="" data-testid="audit-export-csv">@L["ExportCsv"]</Button>
+        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" Href="@ExportUrl("json")" Download="" data-testid="audit-export-json">@L["ExportJson"]</Button>
     </PageHeader>
 
     <Card>
-        <form @onsubmit="ApplyFiltersAsync" class="ci-form-row">
-            <TextField Immediate="true" @bind-Value="actionFilter" Label="@L["Action"]" Placeholder="login, project., apikey." MaxLength="100" Mono="true" />
+        <form @onsubmit="ApplyFiltersAsync" class="ci-form-row" data-testid="audit-filters">
+            <TextField Immediate="true" @bind-Value="actionFilter" Label="@L["Action"]" Placeholder="login, project., apikey." MaxLength="100" Mono="true" list="audit-actions" />
+            <datalist id="audit-actions">
+                @foreach (var known in AuditActions.All)
+                {
+                    <option value="@known.Name">@known.Description</option>
+                }
+            </datalist>
+            <Select TValue="string" @bind-Value="areaFilter" Label="@L["AuditArea"]" Id="audit-area">
+                <SelectOption Value="@("")">@L["AuditAllAreas"]</SelectOption>
+                @foreach (var area in AuditActions.Areas)
+                {
+                    <SelectOption Value="@area">@area</SelectOption>
+                }
+            </Select>
             <TextField Immediate="true" @bind-Value="actorFilter" Label="@L["Actor"]" MaxLength="100" />
+            <Select TValue="string" @bind-Value="channelFilter" Label="@L["Channel"]" Id="audit-channel">
+                <SelectOption Value="@("")">@L["AuditAllChannels"]</SelectOption>
+                @foreach (var channel in AuditChannels.All)
+                {
+                    <SelectOption Value="@channel">@ChannelLabel(channel)</SelectOption>
+                }
+            </Select>
+            <TextField Immediate="true" @bind-Value="targetFilter" Label="@L["Target"]" MaxLength="200" />
+            <TextField Type="date" Immediate="true" @bind-Value="fromFilter" Label="@L["From"]" HelperText="@L["AuditDatesUtc"]" Id="audit-from" />
+            <TextField Type="date" Immediate="true" @bind-Value="toFilter" Label="@L["To"]" Id="audit-to" />
             <Checkbox Switch="true" @bind-Value="failuresOnly" Label="@L["FailuresOnly"]" />
             <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Filter">@L["ApplyFilters"]</Button>
         </form>
@@ -22,10 +47,11 @@
 
     <Section Flush="true" Title="@L["AuditEvents"]">
         <ChildContent>
-            <DataTable Items="events" Caption="@L["AuditEvents"]" MinWidth="980px" Loading="loading" Paginate="false" TestId="audit-table">
+            <DataTable Items="events" Caption="@L["AuditEvents"]" MinWidth="1080px" Loading="loading" Paginate="false" TestId="audit-table">
                 <HeaderContent>
                     <th scope="col">@L["Time"]</th>
                     <th scope="col">@L["Actor"]</th>
+                    <th scope="col">@L["Channel"]</th>
                     <th scope="col">@L["Action"]</th>
                     <th scope="col">@L["Target"]</th>
                     <th scope="col">@L["Result"]</th>
@@ -33,13 +59,43 @@
                     <th scope="col">@L["Details"]</th>
                 </HeaderContent>
                 <RowTemplate>
-                    <td class="ci-nowrap">@Ui.Date(context.Timestamp)</td>
-                    <td>@context.Actor</td>
-                    <td><span class="ci-mono ci-small">@context.Action</span></td>
+                    <td class="ci-nowrap" title="@Utc(context.Timestamp)">@Ui.Date(context.Timestamp)</td>
+                    <td>
+                        @context.Actor
+                        @if (context.Credential is { } credential)
+                        {
+                            <div class="ci-mono ci-small ci-text-2">@credential</div>
+                        }
+                    </td>
+                    <td class="ci-small">@(context.Channel is { } channel ? ChannelLabel(channel) : "–")</td>
+                    <td><span class="ci-mono ci-small" title="@(AuditActions.Find(context.Action)?.Description)">@context.Action</span></td>
                     <td><span class="ci-break ci-small">@(context.Target ?? "–")</span></td>
                     <td><StatusChip Kind="@(context.Success ? StatusKind.Success : StatusKind.Failed)" Label="@(context.Success ? L["Success"] : L["Failure"])" /></td>
                     <td><span class="ci-mono ci-small">@(context.IpAddress ?? "–")</span></td>
-                    <td><span class="ci-break ci-small">@(context.Details ?? "")</span></td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(context.Details))
+                        {
+                            <ul class="audit-changes ci-small" data-testid="audit-details">
+                                @foreach (var part in context.Details.Split("; ", StringSplitOptions.RemoveEmptyEntries))
+                                {
+                                    var change = Change(part);
+                                    @if (change is { } c)
+                                    {
+                                        <li class="ci-break">
+                                            <span class="ci-mono">@c.Name</span>:
+                                            <span class="audit-old">@c.Before</span>
+                                            <span aria-hidden="true">→</span><span class="visually-hidden">@L["AuditChangedTo"]</span>
+                                            <span class="audit-new">@c.After</span>
+                                        </li>
+                                    }
+                                    else
+                                    {
+                                        <li class="ci-break">@part</li>
+                                    }
+                                }
+                            </ul>
+                        }
+                    </td>
                 </RowTemplate>
                 <EmptyContent><EmptyState Compact="true" Icon="@Icons.Shield" Title="@L["NoAuditEvents"]" /></EmptyContent>
             </DataTable>
@@ -63,39 +119,81 @@
     private bool loading;
     private string? actionFilter;
     private string? actorFilter;
+    private string areaFilter = "";
+    private string channelFilter = "";
+    private string? targetFilter;
+    private string? fromFilter;
+    private string? toFilter;
     private bool failuresOnly;
+    private AuditFilter applied = new();
 
     private int Pages => (int)Math.Ceiling(total / (double)PageSize);
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
+    private string ChannelLabel(string channel) => channel switch
+    {
+        AuditChannels.Ui => L["AuditChannelUi"],
+        AuditChannels.Api => L["AuditChannelApi"],
+        AuditChannels.Mcp => L["AuditChannelMcp"],
+        AuditChannels.Cli => L["AuditChannelCli"],
+        AuditChannels.System => L["AuditChannelSystem"],
+        _ => channel,
+    };
+
+    /// <summary>"Name: old → new" of a details part, or null for other texts.</summary>
+    private static (string Name, string Before, string After)? Change(string part)
+    {
+        var colon = part.IndexOf(": ", StringComparison.Ordinal);
+        var arrow = part.IndexOf(" → ", StringComparison.Ordinal);
+        return colon > 0 && arrow > colon ? (part[..colon], part[(colon + 2)..arrow], part[(arrow + 3)..]) : null;
+    }
+
+    private static string Utc(DateTimeOffset time) =>
+        time.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The filter of the form; dates are whole UTC days (the end date included).</summary>
+    private AuditFilter Filter() => new()
+    {
+        Action = Blank(actionFilter), Actor = Blank(actorFilter), Area = Blank(areaFilter), Channel = Blank(channelFilter), Target = Blank(targetFilter),
+        From = Day(fromFilter), To = Day(toFilter)?.AddDays(1), FailuresOnly = failuresOnly,
+    };
+
+    /// <summary>The export of the applied filter (the endpoint audits the export).</summary>
+    private string ExportUrl(string format)
+    {
+        var query = new List<string> { "format=" + format };
+        void Add(string name, string? value)
+        {
+            if (!string.IsNullOrEmpty(value)) query.Add(name + "=" + Uri.EscapeDataString(value));
+        }
+        Add("action", applied.Action);
+        Add("actor", applied.Actor);
+        Add("area", applied.Area);
+        Add("channel", applied.Channel);
+        Add("target", applied.Target);
+        Add("from", applied.From is { } from ? Utc(from).Replace(' ', 'T') : null);
+        Add("to", applied.To is { } to ? Utc(to).Replace(' ', 'T') : null);
+        if (applied.FailuresOnly) query.Add("failuresOnly=true");
+        return "/api/v1/admin/audit/export?" + string.Join("&", query);
+    }
+
     private async Task LoadAsync()
     {
         loading = true;
-        var action = string.IsNullOrWhiteSpace(actionFilter) ? null : actionFilter.Trim();
-        var actor = string.IsNullOrWhiteSpace(actorFilter) ? null : actorFilter.Trim();
-        var failures = failuresOnly;
+        var filter = applied;
         var skip = (page - 1) * PageSize;
         await TryAsync(async () =>
         {
             await RequireAdministratorAsync();
-            (total, events) = await WithServicesAsync(async (sp, ct) =>
-            {
-                var query = sp.Get<IIdentityDb>().AuditEvents.AsNoTracking();
-                // Case-insensitive on every provider (SQLite instr() and PostgreSQL strpos() are case-sensitive).
-                var actionLower = action?.ToLowerInvariant();
-                var actorLower = actor?.ToLowerInvariant();
-                if (actionLower is not null) query = query.Where(e => e.Action.ToLower().Contains(actionLower));
-                if (actorLower is not null) query = query.Where(e => e.Actor.ToLower().Contains(actorLower));
-                if (failures) query = query.Where(e => !e.Success);
-                return (await query.CountAsync(ct), await query.OrderByDescending(e => e.Id).Skip(skip).Take(PageSize).ToListAsync(ct));
-            });
+            (total, events) = await WithServicesAsync((sp, ct) => sp.Get<AuditLogQuery>().SearchAsync(filter, skip, PageSize, ct));
         });
         loading = false;
     }
 
     private async Task ApplyFiltersAsync()
     {
+        applied = Filter();
         page = 1;
         await LoadAsync();
     }
@@ -105,4 +203,10 @@
         page = value;
         await LoadAsync();
     }
+
+    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static DateTimeOffset? Day(string? value) =>
+        DateOnly.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day)
+            ? new DateTimeOffset(day.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero) : null;
 }
