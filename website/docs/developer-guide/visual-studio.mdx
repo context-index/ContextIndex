@@ -15,7 +15,7 @@ project does. Everything here also works from the command line; the equivalent c
 | .NET Aspire | **No workload needed.** The AppHost fetches the matching Aspire CLI with `dotnet dnx` on its first start (network access needed once; cached under `~/.aspire`). |
 | Git | Recommended: the indexer reads Git history, and some tests skip without the `git` command. |
 | Docker or Podman | Only for the Aspire profile with PostgreSQL and for the Compose files. Not needed for the normal start. |
-| Node.js | **Not needed.** The web interface's libraries are vendored in `src/ContextIndex.Web/wwwroot/lib`, and the Playwright package of the browser tests brings its own driver. (Node is only used to build this documentation site, in `website/`.) |
+| Node.js | **Not needed** for the web app: the web interface's libraries are vendored in `src/ContextIndex.Web/wwwroot/lib`, and the Playwright package of the browser tests brings its own driver. Needed (with `npx`) for the AppHost's [development mail server](#development-mail-server-maildev), unless you turn it off, and to build this documentation site in `website/`. |
 | GPU | Optional. Local AI uses llama.cpp's Vulkan backend on Windows and Linux x64 with a current GPU driver; without it, models run on the CPU. |
 
 ## The solution {#the-solution}
@@ -48,7 +48,7 @@ The screenshot generator `tools/showcase` is deliberately **not** in the solutio
 |---|---|---|---|
 | Work on the application | **ContextIndex.Web** (the default) | `ContextIndex (local)` | The web app on `http://127.0.0.1:5184`, with the browser |
 | The same with HTTPS | ContextIndex.Web | `ContextIndex (local, https)` | `https://localhost:7184` and `http://127.0.0.1:5184` |
-| Logs, traces and metrics in a dashboard | **ContextIndex.AppHost** | `Aspire (SQLite)` | The Aspire dashboard and the web app |
+| Logs, traces and metrics in a dashboard; e-mail in a local inbox | **ContextIndex.AppHost** | `Aspire (SQLite)` | The Aspire dashboard, MailDev and the web app |
 | The same on PostgreSQL | ContextIndex.AppHost | `Aspire (PostgreSQL + pgvector, requires Docker)` | Also a PostgreSQL container with pgvector |
 | The command-line tool | **ContextIndex.Cli** | – (no profile) | `contextindex` with the arguments you give |
 | The local MCP server (stdio) | ContextIndex.Cli | – | `contextindex mcp` |
@@ -70,7 +70,8 @@ The host of everything a user sees: the Blazor interface, the HTTP API under `/a
 MCP endpoint `/mcp`, `/health` and the background indexing.
 
 Both profiles set `ASPNETCORE_ENVIRONMENT=Development` and open the browser. Press **F5** (with the debugger) or **Ctrl+F5**
-(without). The first start shows the [first-run setup](../getting-started/first-run-setup): on `127.0.0.1` no setup token is needed.
+(without). The first start shows the [first-run setup](../getting-started/first-run-setup): copy the setup token from the framed banner in the
+console window (or the Aspire dashboard's console log of `web`).
 
 Command line:
 
@@ -83,8 +84,11 @@ is configured (`urls`, `ASPNETCORE_URLS` or `Kestrel:Endpoints:Http:Url`).
 
 ### ContextIndex.AppHost (.NET Aspire) {#contextindexapphost-net-aspire}
 
-The optional Aspire orchestration. It starts the web project and the **Aspire dashboard** with its logs, traces and metrics
-(ContextIndex sends OpenTelemetry data when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, which Aspire does).
+The optional Aspire orchestration. It starts the web project, the **Aspire dashboard** with its logs, traces and metrics, and the
+[MailDev](#development-mail-server-maildev) development mail server. Aspire sets `OTEL_EXPORTER_OTLP_ENDPOINT`, and the AppHost also sets
+`ContextIndex__Observability__LogsEnabled=true`, so the dashboard receives the traces, metrics **and** logs of the web host. Settings
+saved under [Administration → Observability](../administration/observability#where-the-settings-come-from) override this (for example
+to send to a local Grafana stack instead).
 
 | Profile | Dashboard | Notes |
 |---|---|---|
@@ -98,12 +102,35 @@ The optional Aspire orchestration. It starts the web project and the **Aspire da
   [read-only](../getting-started/first-run-setup#when-the-database-is-set-by-configuration).
 - The dashboard uses HTTPS: trust the development certificate once with `dotnet dev-certs https --trust`.
 - Other ports of the profiles: `21184` (the dashboard's OTLP endpoint) and `22184` (its resource service).
+- MailDev listens on `127.0.0.1:1025` (SMTP) and `http://127.0.0.1:1080` (its inbox); [below](#development-mail-server-maildev).
 
 Command line:
 
 ```bash
 dotnet run --project src/ContextIndex.AppHost --launch-profile "Aspire (SQLite)"
 ```
+
+#### Development mail server (MailDev) {#development-mail-server-maildev}
+
+The AppHost starts [MailDev](https://github.com/maildev/maildev) as an executable resource (`npx --yes maildev@2.2.1`, no Docker), so
+e-mail works out of the box while you develop: notifications, the test message, password reset and sign-in e-mails, and log e-mails
+all land in one local inbox instead of a real mailbox.
+
+- It needs **Node.js** (with `npx`) on the `PATH`. The first start downloads MailDev into the npm cache.
+- The dashboard lists its two endpoints: **smtp** (`127.0.0.1:1025`) and **web** (`http://127.0.0.1:1080`, the inbox). Both listen on
+  the loopback address only.
+- The AppHost passes `ContextIndex__DevMail__SmtpHost`, `ContextIndex__DevMail__SmtpPort` and `ContextIndex__DevMail__WebUrl` to the web
+  host, which waits for MailDev to start. In the **Development** environment the web host then points the e-mail settings of
+  [Administration → Notifications](../administration/notifications) at MailDev (plain SMTP, sender `contextindex@example.test`) **only
+  while no SMTP server is saved**: settings that name a server are never changed. The log says which server e-mail uses.
+- Without Node.js the `maildev` resource fails to start and the web host keeps waiting for it. Leave MailDev out with
+  `ContextIndex:DevMail=false`:
+
+  ```bash
+  dotnet run --project src/ContextIndex.AppHost -- --ContextIndex:DevMail=false
+  ```
+
+Outside the Development environment the `ContextIndex:DevMail:*` keys have no effect.
 
 ### ContextIndex.Cli and the MCP stdio server {#contextindexcli-and-the-mcp-stdio-server}
 
@@ -155,6 +182,7 @@ ContextIndex (`ContextIndex__Oidc__Enabled=true`, authority, client id and secre
 | `localhost:7184` | Web app (HTTPS) | Profile `ContextIndex (local, https)` |
 | `localhost:17184` / `15184` | Aspire dashboard (HTTPS / HTTP) | AppHost launch profiles |
 | `21184`, `22184` | Aspire OTLP endpoint and resource service | AppHost launch profiles |
+| `127.0.0.1:1025`, `127.0.0.1:1080` | MailDev SMTP and inbox (development mail server) | `src/ContextIndex.AppHost/Program.cs` |
 | `127.0.0.1:5199` | Test identity provider | Its default |
 
 ## The data directory {#the-data-directory}
@@ -271,6 +299,8 @@ The performance tests carry the trait `Category=Performance`. Leave them out wit
 | The browser warns about the certificate on `https://localhost:7184` or the Aspire dashboard | Run `dotnet dev-certs https --trust` once. |
 | The Aspire PostgreSQL profile fails | Docker (or Podman) must be running. The SQLite profile needs neither. |
 | The first Aspire start hangs | It downloads the Aspire CLI once; it needs network access. |
+| The `maildev` resource fails and the web host does not start | MailDev needs Node.js with `npx` on the `PATH`. Install Node.js, or start the AppHost with `--ContextIndex:DevMail=false`. |
+| E-mail does not arrive in MailDev | An SMTP server is already saved under *Administration → Notifications*; MailDev only fills empty settings. Clear the server there (or use the saved server's mailbox). |
 | E2E tests fail with "Executable doesn't exist" | Install Chromium with the `playwright.ps1` command above (for the configuration you built). |
 | PostgreSQL tests are skipped | Expected without `CONTEXTINDEX_TEST_POSTGRES`. |
 | Indexing is very slow under the debugger | Use Release or Ctrl+F5 (no debugger). |

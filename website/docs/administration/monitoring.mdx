@@ -11,8 +11,9 @@ raised. It also shows the limits in effect and offers the diagnostics package fo
 retention and alert thresholds of the built-in monitoring; budgets in effect; diagnostics package.</span>
 
 Monitoring is local: the data stays in the application database, and nothing leaves the machine unless an OpenTelemetry endpoint is
-configured (`OTEL_EXPORTER_OTLP_ENDPOINT`). The pages that show it are described in the user guide:
-[Operations dashboard](../user-guide/operations-dashboard), [System monitor](../user-guide/system-monitor) and the analytics pages.
+configured on [Observability](./observability) (or with `OTEL_EXPORTER_OTLP_ENDPOINT`). The pages that show it are described in the user
+guide: [Operations dashboard](../user-guide/operations-dashboard), [System monitor](../user-guide/system-monitor) and the analytics pages.
+The application log is kept on disk as well and searched under [Logs](./logs).
 
 <Screenshot
   name="monitoring-settings/page"
@@ -95,7 +96,9 @@ days.</span> or <span class="ci-msg">Enter at least the hourly rollup retention 
 also limits how far back the monitoring pages can show a custom range.
 
 The storage estimate also lists data kept by other settings: usage events, the audit log, AI chat usage and conversations. Their
-retention is on [Settings](./settings) and on the AI chat settings.
+retention is on [Settings](./settings) and on the AI chat settings. Audit entries are kept forever unless an administrator turns on the
+audit retention there (confirmed twice, see [Security & Audit](./security-and-audit)). The log files on disk have their own limits on
+[Observability](./observability#local-log-store), also "keep forever" by default.
 
 ## Alert thresholds {#alert-thresholds}
 
@@ -143,7 +146,7 @@ webhooks as configured on [Notifications](./notifications) (event group *Resourc
 1. <span class="ci-ui">Run retention now</span>: <span class="ci-ui">Apply the retention periods now instead of waiting for the daily
    maintenance.</span> It asks <span class="ci-ui">Delete monitoring data older than the retention periods now? This cannot be
    undone.</span> and then reports <span class="ci-ui">Removed … minute buckets, … hourly and … daily rollups, … notifications and …
-   indexing runs; cleared … query texts.</span> (audit action `monitoring.retention-run`).
+   indexing runs; cleared … query texts.</span> (audit action `monitoring.retention-completed`).
 2. <span class="ci-ui">Evaluate alerts now</span>: checks the thresholds at once (<span class="ci-ui">Alerts evaluated.</span>). With
    monitoring disabled by configuration: <span class="ci-msg">Alerts are disabled by configuration.</span>
 3. <span class="ci-ui">Usage and resource budgets</span>: <span class="ci-ui">Limits in effect (read-only).</span> The description
@@ -198,7 +201,7 @@ The settings on this page tune monitoring at runtime. What is collected at all i
 | `ContextIndex:Monitoring:InstanceName` | the computer name | Name of this instance in the metrics. |
 | `ContextIndex:Monitoring:MaxSeriesPerMinute` | `5000` | Distinct combinations per minute in the request analytics; more are merged into `(other)`. |
 | `ContextIndex:Monitoring:SystemMonitor:*` | | GPU, sensors and network interfaces of the system monitor; see the [configuration reference](./configuration-reference). |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | unset | Exports traces and metrics (meter `ContextIndex`) to an OpenTelemetry collector. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | unset | The OTLP endpoint for the export of metrics, traces and logs while no endpoint is saved on [Observability](./observability#where-the-settings-come-from), which configures the export at runtime (no restart). Prometheus receives the metrics over OTLP; there is no `/metrics` endpoint. |
 
 ## Use cases {#use-cases}
 
@@ -211,6 +214,9 @@ The settings on this page tune monitoring at runtime. What is collected at all i
 
 ## Related pages {#related-pages}
 
+- [Observability](./observability): export metrics, traces and logs to Grafana, Prometheus, Loki, Tempo or another OpenTelemetry
+  backend; the local log store.
+- [Logs](./logs): search and export the stored logs.
 - [Notifications](./notifications): where alerts are delivered.
 - [Operations dashboard](../user-guide/operations-dashboard) and [System monitor](../user-guide/system-monitor).
 - [Diagnostics](./diagnostics).
