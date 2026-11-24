@@ -70,11 +70,12 @@ public sealed class FirstRunSqliteDatabaseTests(FirstRunDatabaseServerFixture fi
         await Expect(step.GetByRole(AriaRole.Link, new() { Name = "Use PostgreSQL instead" })).ToHaveAttributeAsync("href", "/account/setup?database=postgresql");
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "2 · Administrator" })).ToBeVisibleAsync();
 
+        await Page.Locator("#setupToken").FillAsync(Server.IssueSetupToken());
         await Page.GetByLabel("User name").FillAsync("admin");
         await Page.GetByLabel("Password", new() { Exact = true }).FillAsync(AppServer.AdminPassword);
         await Page.GetByLabel("Confirm password").FillAsync(AppServer.AdminPassword);
         await Page.GetByRole(AriaRole.Button, new() { Name = "Create administrator" }).ClickAsync();
-        await Expect(Page).ToHaveURLAsync(new Regex("/$"));
+        await CompleteSetupAfterAdministratorAsync();
         Assert.Equal(DatabaseProvider.Sqlite, Server.Services.GetRequiredService<EffectiveDatabase>().Provider);
         Assert.False(File.Exists(Path.Combine(Server.DataDirectory, "database.json")));
         Assert.False(Server.Services.GetRequiredService<HostRestart>().Requested);
@@ -134,6 +135,7 @@ public sealed class FirstRunPostgresDatabaseTests(FirstRunDatabaseServerFixture 
         var restarted = false;
         try
         {
+            var setupToken = Server.IssueSetupToken();
             await Page.GotoAsync("/account/setup");
             await Page.GetByTestId("setup-use-postgres").ClickAsync();
             await Expect(Page).ToHaveURLAsync(new Regex("/account/setup\\?database=postgresql$"));
@@ -141,8 +143,10 @@ public sealed class FirstRunPostgresDatabaseTests(FirstRunDatabaseServerFixture 
             // The administrator form follows once the database is chosen.
             await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Create administrator" })).ToHaveCountAsync(0);
 
-            // A role without CREATEDB: refused with the fix, nothing saved, the password is not sent back.
+            // A role without CREATEDB: refused with the fix, nothing saved, the password is not sent back. The setup token is entered once
+            // (this browser does not need it again).
             await FillAsync(role, rolePassword, database);
+            await Page.Locator("#pgSetupToken").FillAsync(setupToken);
             await Page.GetByRole(AriaRole.Button, new() { Name = "Test and use PostgreSQL" }).ClickAsync();
             await Expect(Page.GetByTestId("setup-postgres-refused")).ToBeVisibleAsync(new() { Timeout = 30_000 });
             await Expect(Check("create-database")).ToContainTextAsync("Not permitted");
@@ -190,7 +194,7 @@ public sealed class FirstRunPostgresDatabaseTests(FirstRunDatabaseServerFixture 
             await Page.GetByLabel("Password", new() { Exact = true }).FillAsync(AppServer.AdminPassword);
             await Page.GetByLabel("Confirm password").FillAsync(AppServer.AdminPassword);
             await Page.GetByRole(AriaRole.Button, new() { Name = "Create administrator" }).ClickAsync();
-            await Expect(Page).ToHaveURLAsync(new Regex("/$"));
+            await CompleteSetupAfterAdministratorAsync();
             Assert.True(await Server.WithScopeAsync(async sp => !await sp.GetRequiredService<ContextIndex.Modules.Identity.SetupService>().IsSetupRequiredAsync()));
             await AssertHealthyAsync();
         }

@@ -21,6 +21,10 @@ public sealed record NotificationMessage
     /// <summary>Link to the recipient's notification settings (e-mail footer).</summary>
     public string? SettingsUrl { get; init; }
     public string SettingsLabel { get; init; } = "Notification settings";
+    /// <summary>"If the button does not work, copy this address into your browser:" (e-mail).</summary>
+    public string LinkFallback { get; init; } = "If the button does not work, copy this address into your browser:";
+    /// <summary>"Sent by ContextIndex on …" with the instance name (e-mail footer).</summary>
+    public string? SentBy { get; init; }
     public DateTimeOffset OccurredAt { get; init; } = DateTimeOffset.UtcNow;
     public Guid EventId { get; init; }
     public long DeliveryId { get; init; }

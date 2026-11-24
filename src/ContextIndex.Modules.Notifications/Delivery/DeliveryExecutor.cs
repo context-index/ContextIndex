@@ -14,12 +14,13 @@ public sealed class DeliveryExecutor(
     EmailSender email,
     TelegramClient telegram,
     WebhookSender webhooks,
-    NotificationBaseUrl baseUrl)
+    NotificationBaseUrl baseUrl,
+    NotificationInstance? instance = null)
 {
     public async Task<DeliveryResult> ExecuteAsync(NotificationDelivery delivery, CancellationToken cancellationToken)
     {
         var settings = await settingsStore.GetAsync(cancellationToken);
-        var message = NotificationMessages.For(delivery, settings, localizer, baseUrl.Value);
+        var message = NotificationMessages.For(delivery, settings, localizer, baseUrl.Value, instance?.Name);
         await using var scope = scopeFactory.CreateAsyncScope();
         switch (delivery.Channel)
         {
@@ -86,3 +87,6 @@ public sealed class DeliveryExecutor(
 
 /// <summary>The configured public address (<c>ContextIndex:PublicBaseUrl</c>) for links; the notification settings can override it.</summary>
 public sealed record NotificationBaseUrl(string? Value);
+
+/// <summary>The name of this installation in e-mail footers (<c>ContextIndex:Monitoring:InstanceName</c>, else the machine name).</summary>
+public sealed record NotificationInstance(string Name);

@@ -122,24 +122,28 @@ public sealed partial class PostgresKnowledgeStore
         }
         if (batch.Chunks.Count > 0)
         {
-            await using var copy = await connection.BeginBinaryImportAsync(
-                $"COPY kn_chunks ({KnowledgeTransferRows.ChunkColumns}) FROM STDIN (FORMAT BINARY)", cancellationToken);
-            foreach (var c in batch.Chunks)
+            // The importer keeps the connection in the COPY state until it is disposed (not merely completed): it is disposed before the
+            // keyword columns are filled on the same connection.
+            await using (var copy = await connection.BeginBinaryImportAsync(
+                             $"COPY kn_chunks ({KnowledgeTransferRows.ChunkColumns}) FROM STDIN (FORMAT BINARY)", cancellationToken))
             {
-                await copy.StartRowAsync(cancellationToken);
-                await copy.WriteAsync(c.Id, NpgsqlDbType.Bigint, cancellationToken);
-                await copy.WriteAsync(c.DocumentId, NpgsqlDbType.Bigint, cancellationToken);
-                await copy.WriteAsync(c.ProjectId, NpgsqlDbType.Text, cancellationToken);
-                await copy.WriteAsync(c.Ordinal, NpgsqlDbType.Integer, cancellationToken);
-                await copy.WriteAsync(c.StartLine, NpgsqlDbType.Integer, cancellationToken);
-                await copy.WriteAsync(c.EndLine, NpgsqlDbType.Integer, cancellationToken);
-                await WriteNullableAsync(copy, CleanOrNull(c.HeadingPath), NpgsqlDbType.Text, cancellationToken);
-                await copy.WriteAsync(Clean(c.Text), NpgsqlDbType.Text, cancellationToken);
-                await copy.WriteAsync(Clean(c.SearchText), NpgsqlDbType.Text, cancellationToken);
-                await copy.WriteAsync(c.TextHash, NpgsqlDbType.Text, cancellationToken);
-                await copy.WriteAsync(c.TokenEstimate, NpgsqlDbType.Integer, cancellationToken);
+                foreach (var c in batch.Chunks)
+                {
+                    await copy.StartRowAsync(cancellationToken);
+                    await copy.WriteAsync(c.Id, NpgsqlDbType.Bigint, cancellationToken);
+                    await copy.WriteAsync(c.DocumentId, NpgsqlDbType.Bigint, cancellationToken);
+                    await copy.WriteAsync(c.ProjectId, NpgsqlDbType.Text, cancellationToken);
+                    await copy.WriteAsync(c.Ordinal, NpgsqlDbType.Integer, cancellationToken);
+                    await copy.WriteAsync(c.StartLine, NpgsqlDbType.Integer, cancellationToken);
+                    await copy.WriteAsync(c.EndLine, NpgsqlDbType.Integer, cancellationToken);
+                    await WriteNullableAsync(copy, CleanOrNull(c.HeadingPath), NpgsqlDbType.Text, cancellationToken);
+                    await copy.WriteAsync(Clean(c.Text), NpgsqlDbType.Text, cancellationToken);
+                    await copy.WriteAsync(Clean(c.SearchText), NpgsqlDbType.Text, cancellationToken);
+                    await copy.WriteAsync(c.TextHash, NpgsqlDbType.Text, cancellationToken);
+                    await copy.WriteAsync(c.TokenEstimate, NpgsqlDbType.Integer, cancellationToken);
+                }
+                await copy.CompleteAsync(cancellationToken);
             }
-            await copy.CompleteAsync(cancellationToken);
             await FillSearchVectorsAsync(connection, tx, batch.Chunks.Select(c => (c.Id, Clean(c.SearchText))).ToList(), cancellationToken);
         }
         if (batch.Sections.Count > 0)

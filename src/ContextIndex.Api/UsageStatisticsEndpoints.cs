@@ -8,9 +8,11 @@ namespace ContextIndex.Api;
 
 public sealed record UsageStatisticsEnabledRequest(bool Enabled);
 
+public sealed record UsageStatisticsFeatureUsageRequest(bool Enabled);
+
 /// <summary>
 /// Anonymous usage statistics under <c>/api/v1/admin/usage-statistics</c>: status, the preview of the next report (the real pending JSON),
-/// on/off, "send now" and deleting the local statistics. Interactive administrator sessions only, CSRF header for state changes; changes
+/// on/off, "Include feature usage" on/off, "send now" and deleting the local statistics. Interactive administrator sessions only, CSRF header for state changes; changes
 /// are audited.
 /// </summary>
 public static class UsageStatisticsEndpoints
@@ -33,9 +35,17 @@ public static class UsageStatisticsEndpoints
         usage.MapPut("/enabled", async (HttpContext http, UsageStatisticsService service, UsageStatisticsEnabledRequest request) =>
             {
                 var scope = await http.GetAccessScopeAsync();
-                return Results.Ok(await service.SetEnabledAsync(request.Enabled, scope.DisplayName, scope.UserId, http.RequestAborted));
+                return Results.Ok(await service.SetEnabledAsync(request.Enabled, scope.DisplayName, scope.UserId, UsageAuditChannels.Api, http.RequestAborted));
             })
             .WithSummary("Turn usage statistics on or off (audited). Off stops collecting and sending at once.")
+            .Produces<UsageStatisticsStatus>();
+
+        usage.MapPut("/feature-usage", async (HttpContext http, UsageStatisticsService service, UsageStatisticsFeatureUsageRequest request) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                return Results.Ok(await service.SetFeatureUsageAsync(request.Enabled, scope.DisplayName, scope.UserId, UsageAuditChannels.Api, http.RequestAborted));
+            })
+            .WithSummary("Include feature usage in the reports or not (audited; on by default). Off discards the feature usage counts at once; the basic statistics continue.")
             .Produces<UsageStatisticsStatus>();
 
         usage.MapPost("/send", async (HttpContext http, UsageStatisticsService service) =>
@@ -43,7 +53,7 @@ public static class UsageStatisticsEndpoints
                 var scope = await http.GetAccessScopeAsync();
                 try
                 {
-                    return Results.Ok(await service.SendAsync(manual: true, scope.DisplayName, scope.UserId, http.RequestAborted));
+                    return Results.Ok(await service.SendAsync(manual: true, scope.DisplayName, scope.UserId, UsageAuditChannels.Api, http.RequestAborted));
                 }
                 catch (UsageStatisticsUnavailableException ex)
                 {
@@ -57,7 +67,7 @@ public static class UsageStatisticsEndpoints
         usage.MapDelete("/data", async (HttpContext http, UsageStatisticsService service) =>
             {
                 var scope = await http.GetAccessScopeAsync();
-                await service.DeleteLocalDataAsync(scope.DisplayName, scope.UserId, http.RequestAborted);
+                await service.DeleteLocalDataAsync(scope.DisplayName, scope.UserId, UsageAuditChannels.Api, http.RequestAborted);
                 return Results.NoContent();
             })
             .WithSummary("Delete the local usage statistics (sent and unsent buckets) and start a new chain (audited).")

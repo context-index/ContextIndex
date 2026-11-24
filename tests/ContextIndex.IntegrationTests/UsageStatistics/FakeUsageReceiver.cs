@@ -23,6 +23,8 @@ public sealed class FakeUsageReceiver : HttpMessageHandler
     public Queue<HttpStatusCode> ReportFailures { get; } = new();
     /// <summary>Simulates a lost answer: the report is stored but the client sees a 503.</summary>
     public bool LoseNextAnswer { get; set; }
+    /// <summary>Behaves like a receiver before schema 2: any other schema is refused with 400 <c>invalid-schema</c> (nothing stored).</summary>
+    public bool SchemaOneOnly { get; set; }
 
     public int Reports
     {
@@ -47,6 +49,8 @@ public sealed class FakeUsageReceiver : HttpMessageHandler
             if (headers.GetValueOrDefault(UsageReportSigner.SignatureHeader) != UsageReportSigner.Sign(Secret, timestamp, body))
                 return Json(HttpStatusCode.Unauthorized, new { error = "invalid-signature" });
             var report = JsonDocument.Parse(body).RootElement.Clone();
+            if (SchemaOneOnly && report.GetProperty("schema").GetInt32() != 1)
+                return Json(HttpStatusCode.BadRequest, new { error = "invalid-schema", detail = "schema: must be 1" });
             var batchId = report.GetProperty("batchId").GetString()!;
             if (!AcceptedBatches.Add(batchId)) return Json(HttpStatusCode.OK, new { accepted = true, duplicate = true, batchId });
             AcceptedReports.Add(report);

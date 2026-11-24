@@ -8,6 +8,12 @@
     <UsageStatisticsExplanation />
     <Checkbox Switch="true" Value="Status.Enabled" ValueChanged="EnabledChanged" Disabled="Saving" Label="@L["UsageStatsEnable"]"
               Description="@L["UsageStatsEnableHint"]" data-testid="usage-enabled" />
+    <Checkbox Switch="true" Value="@(Status.Enabled && Status.FeatureUsage)" ValueChanged="FeatureUsageChanged" Disabled="@(Saving || !Status.Enabled)"
+              Label="@L["UsageStatsFeatureUsage"]" Description="@L["UsageStatsFeatureUsageHint"]" data-testid="usage-feature-usage" />
+    @if (Status.FeatureUsageRefusedUntil is { } refusedUntil)
+    {
+        <Callout Tone="Tone.Neutral" Dense="true" Icon="@Icons.Info" data-testid="usage-feature-refused">@L["UsageStatsFeatureRefused", Ui.Date(refusedUntil)]</Callout>
+    }
     @if (!Status.Enabled)
     {
         <Callout Tone="Tone.Neutral" Dense="true" Icon="@Icons.Info" data-testid="usage-disabled-note">@L["UsageStatsDisabledNote"]</Callout>
@@ -19,6 +25,10 @@
         <div><dt>@L["UsageStatsReceiver"]</dt><dd data-testid="usage-receiver" data-source="@Status.EndpointSource">@ReceiverText</dd></div>
         <div><dt>@L["UsageStatsInstallationId"]</dt><dd class="ci-mono ci-break">@(Status.InstallationId ?? L["UsageStatsNotRegistered"].Value)</dd></div>
         <div><dt>@L["UsageStatsCollectingSince"]</dt><dd>@Ui.Date(Status.CollectingSince)</dd></div>
+        <div>
+            <dt>@L["UsageStatsFeatureUsageSince"]</dt>
+            <dd data-testid="usage-feature-since">@(Status.FeatureUsageSince is { } since ? Ui.Date(since) : L["UsageStatsFeatureUsageOff"].Value)</dd>
+        </div>
         <div><dt>@L["UsageStatsPending"]</dt><dd data-testid="usage-pending">@Status.PendingBuckets</dd></div>
         <div><dt>@L["UsageStatsSent", Status.RetentionDays]</dt><dd data-testid="usage-sent">@Status.SentBuckets</dd></div>
         <div>
@@ -65,6 +75,7 @@
     [Parameter] public bool Deleting { get; set; }
     [Parameter] public bool LoadingPreview { get; set; }
     [Parameter] public EventCallback<bool> EnabledChanged { get; set; }
+    [Parameter] public EventCallback<bool> FeatureUsageChanged { get; set; }
     [Parameter] public EventCallback SendNow { get; set; }
     [Parameter] public EventCallback DeleteData { get; set; }
     [Parameter] public EventCallback RefreshPreview { get; set; }

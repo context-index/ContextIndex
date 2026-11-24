@@ -17,11 +17,32 @@ dotnet publish src/ContextIndex.Web -c Release -o out/web
 dotnet publish src/ContextIndex.Cli -c Release -o out/cli
 ```
 
+### First-run setup token
+
+A new installation asks for the one-time **setup token** on its setup page (`/account/setup`), also in a browser on the same machine.
+The token is never shown on a web page; it is valid 30 minutes (`ContextIndex:Setup:TokenLifetime`). Where to find it:
+
+- **Console or terminal** that started ContextIndex (`dotnet run`, the release archive, `docker compose up` without `-d`): a framed
+  banner with the token, its expiry and the setup address (coloured on a terminal).
+- **Service log**: `journalctl -u contextindex` (systemd), Windows Event Viewer → *Windows Logs → Application*, source `ContextIndex`
+  (Windows service), `docker logs <container>` or `docker compose logs contextindex` (Docker).
+- **A new token**: *Request a new token* on the setup page (printed in the console and the log, at most once a minute), or on the
+  server `contextindex setup-token --new` (prints it; run it as the service account, e.g.
+  `sudo -u contextindex contextindex setup-token --new`, or `docker compose exec contextindex contextindex setup-token --new`).
+  `contextindex setup-token` shows whether a token is valid. The previous token stops working.
+
+Unattended installations can create the administrator without the browser: `contextindex setup-admin <user>` (password via prompt or
+`CONTEXTINDEX_ADMIN_PASSWORD`; prints the administrator's recovery codes once).
+
+After the administrator form the setup shows the administrator's 10 **recovery codes** (save them: download, copy or print) and then an
+optional **e-mail (SMTP)** step with a test message; it can be skipped and set up later under Administration → Notifications.
+
 ### Release archives (direct installation)
 
 Releases (see [RELEASING.md](RELEASING.md)) provide **self-contained** archives for `win-x64`, `linux-x64`, `linux-arm64` and
 `osx-arm64` (no .NET installation needed): `web/` is the web host (`web/ContextIndex.Web[.exe]`), `cli/` the CLI and stdio MCP server
-(`cli/contextindex[.exe]`). Verify the download (`sha256sum -c SHA256SUMS`, optionally `gh attestation verify`), extract it into a
+(`cli/contextindex[.exe]`). Verify the download (`SHA256SUMS.txt` and its signature; Windows, macOS and Linux commands, SmartScreen
+and Gatekeeper: [VERIFY-DOWNLOAD.md](VERIFY-DOWNLOAD.md)), extract it into a
 **new** folder per version (never over the running installation) and point your service at it ([Running as a
 service](#running-as-a-service): Windows service, systemd, launchd). The data directory stays where it is
 (`ContextIndex__DataDirectory` or the platform default), so switching versions is switching folders; see [UPGRADING.md](UPGRADING.md)
@@ -37,8 +58,8 @@ Core 11 runtimes of the SDK, and `dotnet tool update` replaces it.
 Each release carries five packages: `ContextIndex.Cli.<version>.nupkg` (the package you name when installing) and one package per
 platform, `ContextIndex.Cli.<rid>.<version>.nupkg` for `win-x64`, `linux-x64`, `linux-arm64` and `osx-arm64`, with only that platform's
 native libraries (ONNX Runtime, SQLite). `dotnet tool install` picks the right one, so download all five (or at least the first and
-the one of your platform) into one folder, verify them (`sha256sum -c SHA256SUMS --ignore-missing`, optionally `gh attestation
-verify`), then:
+the one of your platform) into one folder, verify them (`sha256sum -c SHA256SUMS.txt --ignore-missing` and the signature of
+`SHA256SUMS.txt`, [VERIFY-DOWNLOAD.md](VERIFY-DOWNLOAD.md#net-tool)), then:
 
 ```bash
 # install (prereleases need the exact --version)
@@ -71,7 +92,7 @@ Under a service manager:
 - **Windows service** (service name `ContextIndex`): reports start and stop to the Service Control Manager; the content root is the
   folder of `ContextIndex.Web.exe` (its `appsettings.json` and static files), not the service's working directory `C:\Windows\System32`;
   warnings and errors are also written to the Event Log (*Windows Logs → Application*, source `ContextIndex`, registered by
-  `service install`), including the one-time setup token of a new installation.
+  `service install`), including the one-time setup token of a new installation ([where to find it](#first-run-setup-token)).
 - **systemd** (`Type=notify`): reports readiness once the host serves requests (`systemctl start` and `enable --now` wait for it) and
   `STOPPING` when it shuts down; logs go to the journal with their priority (`journalctl -u contextindex -p warning`).
 - **Stopping** (`sc.exe stop`, `systemctl stop`, system shutdown) is graceful: running indexing runs end as *Interrupted* and queued
@@ -152,6 +173,7 @@ sudo ln -sfn /opt/contextindex/contextindex-1.2.3-linux-x64 /opt/contextindex/cu
 sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
 contextindex service status                 # or: systemctl status contextindex
 journalctl -u contextindex -f               # the log, with the one-time setup token of a new installation
+sudo -u contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data /var/lib/contextindex   # a new setup token
 sudo /opt/contextindex/current/cli/contextindex service uninstall
 ```
 
@@ -217,8 +239,8 @@ file system (writes go to the `/data` volume and a `/tmp` tmpfs), `no-new-privil
 overlay ContextIndex connects as its own role `contextindex` (`CREATEDB`, no superuser), which `docker/postgres/initdb` creates when
 the volume is first initialized (keep the `docker/` folder next to the Compose files); the superuser `postgres` is only for database
 administration. Volumes created before that still use the superuser: [UPGRADING.md](UPGRADING.md#postgresql-in-docker-dedicated-application-role)
-shows how to switch. Verify an image before use:
-`cosign verify` / `gh attestation verify oci://…` ([RELEASING.md](RELEASING.md#artifacts-and-verification)).
+shows how to switch. Verify an image before use, by the digest the release notes name:
+`cosign verify` / `gh attestation verify oci://…` ([VERIFY-DOWNLOAD.md](VERIFY-DOWNLOAD.md#docker-image)).
 
 **Update** = set `CONTEXTINDEX_VERSION` to the new version, `docker compose … pull`, `docker compose … up -d` (the container is recreated,
 the volumes are kept; SQLite is backed up and upgraded on start, PostgreSQL needs the documented `migrate --confirm-backup` step).
@@ -232,6 +254,7 @@ process has no access to the Docker socket and updates are always performed by a
 docker compose up --build -d                                         # SQLite
 docker compose -f compose.yaml -f compose.postgres.yaml up --build -d  # PostgreSQL + pgvector (needs CONTEXTINDEX_DB_PASSWORD and CONTEXTINDEX_DB_SUPERUSER_PASSWORD in .env)
 docker compose logs contextindex                                     # shows the one-time setup token
+docker compose exec contextindex contextindex setup-token --new      # a new setup token (the previous one stops working)
 docker compose exec contextindex contextindex setup-admin admin      # alternative: create the administrator in the container
 ```
 
