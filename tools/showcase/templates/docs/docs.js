@@ -232,10 +232,11 @@ function annotate() {
             }));
         }
 
-        // Rings side by side less than 10 px apart (their lines and glow nearly touch: a row of small parts) would read as one blob:
-        // numbers only, as with more than MAX_RINGS marks.
+        // Rings side by side less than 10 px apart or overlapping (their lines and glow touch: a row of small parts) would read as
+        // one blob: numbers only, as with more than MAX_RINGS marks. A ring inside another one is not side by side.
+        const inside = (a, b) => b.l <= a.l && b.t <= a.t && b.r >= a.r && b.b >= a.b;
         if (modern && rings.some((g, i) => rings.some((o, j) => j > i && g.t < o.b && o.t < g.b
-            && Math.max(o.l - g.r, g.l - o.r) >= -2 && Math.max(o.l - g.r, g.l - o.r) < 10))) {
+            && !inside(g, o) && !inside(o, g) && Math.max(o.l - g.r, g.l - o.r) < 10))) {
             rings = [];
             ringed = false;
         }

@@ -17,10 +17,10 @@ public sealed partial class DocsScenario
     /// <c>chat/warmup</c>: a question in the chat of each variant while <paramref name="modelRef"/> loads, so the waiting answer shows the
     /// warm-up meter with its percent, layer cells, legend and steps. The model is unloaded first; for the load, at most two thirds of its
     /// layers go onto the GPU (<see cref="ContextIndex.Modules.Chat.ChatSettings.GpuLayers"/>), so the meter shows the GPU and the CPU part
-    /// (llama.cpp keeps the first layers on the CPU); the setting is restored afterwards. All four variants ask at once and are captured
-    /// during the same load (like <c>ai-models/card-loading</c>); a load that finishes before the meter could be captured is tried once
+    /// (llama.cpp keeps the first layers on the CPU); the setting is restored afterwards. Two variants ask at once and are captured
+    /// during the same load (the model answers two chats at a time; a third question would wait in the queue without the meter); a load that finishes before the meter could be captured is tried once
     /// more, then the shot keeps its previous capture. Call it at the end of <see cref="CaptureModelsAsync"/>, after the other captures
-    /// (the answers of the four questions run afterwards and are awaited here).
+    /// (the answers run afterwards and are awaited here).
     /// </summary>
     private async Task CaptureWarmupAsync(IBrowser browser, DemoHost host, AccessScope scope, string state, string modelRef)
     {
@@ -46,13 +46,16 @@ public sealed partial class DocsScenario
         var contexts = new List<IBrowserContext>();
         try
         {
+            // Two variants per load: the model answers two chats at once (MaxParallelChats 2), a third question would wait in the queue
+            // and show the queue instead of the meter.
+            foreach (var round in DocsVariant.All.Chunk(2))
             for (var attempt = 1; attempt <= 2; attempt++)
             {
                 await admin.UnloadAsync(scope);
                 await WaitForAsync(admin, scope, modelRef, s => s.State == ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.NotLoaded, TimeSpan.FromSeconds(60));
 
                 var pages = new Dictionary<DocsVariant, IPage>();
-                foreach (var variant in DocsVariant.All)
+                foreach (var variant in round)
                 {
                     var context = await NewContextAsync(browser, host, variant, state);
                     contexts.Add(context);
@@ -61,7 +64,7 @@ public sealed partial class DocsScenario
                     await page.GetByTestId("chat-input").FillAsync(WarmupQuestions[variant.Language]);
                     pages[variant] = page;
                 }
-                // All four at once: the first question starts the load, the others wait for it.
+                // Both at once: the first question starts the load, the other waits for it.
                 foreach (var page in pages.Values) await page.GetByTestId("chat-send").ClickAsync();
 
                 const string answer = "article[data-testid=chat-answer]:has([data-testid=chat-load-progress])";
@@ -69,7 +72,7 @@ public sealed partial class DocsScenario
                 try
                 {
                     // The load lasts a few seconds once the layers are placed: each page keeps a still copy of its waiting answer as soon as
-                    // the meter has filled a part of its cells (the live answer goes on, hidden), and the four copies are captured afterwards.
+                    // the meter has filled a part of its cells (the live answer goes on, hidden), and the copies are captured afterwards.
                     var frozen = await Task.WhenAll(pages.Values.Select(page => page.EvaluateAsync<bool>(FreezeWarmupScript, 90_000)));
                     if (frozen.Any(f => !f)) throw new TimeoutException("the meter did not reach the wanted progress in every variant");
                     await ForAllAsync(pages, async (page, variant) =>
@@ -91,12 +94,12 @@ public sealed partial class DocsScenario
                     // What the chat showed instead, for the operator (the work folder is never published).
                     try
                     {
-                        await pages[DocsVariant.All[0]].ScreenshotAsync(new() { Path = Path.Combine(options.WorkDirectory, $"warmup-attempt-{attempt}.png") });
+                        await pages[round[0]].ScreenshotAsync(new() { Path = Path.Combine(options.WorkDirectory, $"warmup-{round[0]}-attempt-{attempt}.png") });
                     }
                     catch (PlaywrightException) { }
                 }
 
-                // The four answers run to the end before anything else uses the model.
+                // The answers run to the end before anything else uses the model.
                 // The model's own status tells (the pages show still copies): at most ten minutes, answers on this machine can be slow.
                 if (!await WaitForAsync(admin, scope, modelRef, s => s.Running == 0 && s.Queued == 0 && s.State != ContextIndex.Modules.Chat.Runtime.ModelRuntimeStates.Loading,
                         TimeSpan.FromMinutes(10)))

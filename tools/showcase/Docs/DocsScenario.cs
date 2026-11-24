@@ -45,7 +45,13 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
     public async Task RunAsync()
     {
         reposRoot = Path.Combine(options.WorkDirectory, "repos");
-        var forbidden = new List<string> { Environment.UserName, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), options.WorkDirectory };
+        // The checkout too: a stack trace or a source link would show where it lies. The machine name in every step (the admin step refuses
+        // it already).
+        var forbidden = new List<string>
+        {
+            Environment.UserName, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), options.WorkDirectory, Path.GetFullPath(options.RepositoryRoot),
+            Environment.MachineName,
+        };
         var captures = Path.Combine(options.WorkDirectory, "docs-captures");
         if (options.DocsHighlights is not null)
         {
@@ -415,6 +421,14 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         var defaultRef = "local:" + models[0];
         var secondRef = models.Count > 1 ? "local:" + models[1] : null;
         var card = $"[data-testid=runtime-model][data-model='{defaultRef}']";
+        // --only chat/warmup (with --reuse-data): only the warm-up meter, after one load that tells the layer count.
+        var only = options.Only?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (only is not null && only.Any(o => "chat/warmup".StartsWith(o, StringComparison.Ordinal)) && !only.Any(o => o.StartsWith("ai-models", StringComparison.Ordinal)))
+        {
+            await admin.LoadAsync(scope, defaultRef, CancellationToken.None);
+            await CaptureWarmupAsync(browser, host, scope, state, defaultRef);
+            return;
+        }
 
         var pages = new Dictionary<DocsVariant, IPage>();
         var contexts = new List<IBrowserContext>();

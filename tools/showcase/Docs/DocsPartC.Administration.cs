@@ -224,7 +224,7 @@ public sealed partial class DocsPartC
             { "you", "tbody tr:has(.ci-badge-accent) td:first-child" },
             { "role", "tbody tr:has-text('maintainer@example.org') td:nth-child(3)" },
             { "disabled", "tbody tr:has-text('contractor@example.org') td:nth-child(4)" },
-            { "last-sign-in", "tbody tr:has-text('reader@example.org') td:nth-child(5)" },
+            { "last-sign-in", "tbody tr:has-text('reader@example.org') td:nth-child(6)" },
             { "actions", "tbody tr:has-text('reader@example.org') td.ci-actions" },
         });
         await DetailAsync(page, variant, "users/permissions", "[data-testid=project-permissions]", new Regions
@@ -284,6 +284,8 @@ public sealed partial class DocsPartC
             { "table", "[data-testid=audit-table]" },
         }, until: "[data-testid=audit-table] tbody tr:nth-child(12)", below: 60, fade: true);
         // Failures only: the failed sign-ins.
+        // Failures of the sign-ins only (other failures of the run, such as e-mail tests, would change from variant to variant).
+        await page.Locator("[data-testid=audit-filters] input[list=audit-actions]").FillAsync("login");
         await page.Locator(".ci-page > .ci-card label.ci-check").ClickAsync();
         await page.Locator(".ci-page > .ci-card button[type=submit]").ClickAsync();
         await page.WaitForTimeoutAsync(900);
@@ -293,7 +295,7 @@ public sealed partial class DocsPartC
             { "actor", "[data-testid=audit-filters] > div.ci-field:nth-of-type(3)" },
             { "failures", ".ci-card label.ci-check" },
             { "apply", ".ci-card button[type=submit]" },
-            { "result", "[data-testid=audit-table] tbody tr:first-child td:nth-child(5)" },
+            { "result", "[data-testid=audit-table] tbody tr:first-child td:nth-child(6)" },
             { "total", ".ci-section-foot" },
         }, pad: PanelPad);
     }

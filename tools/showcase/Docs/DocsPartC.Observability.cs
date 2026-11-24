@@ -69,7 +69,9 @@ public sealed partial class DocsPartC
             }
             catch (SocketException ex)
             {
-                logger.LogError(ex, ExampleErrorMessage);
+                // The refusal itself, without the stack of this generator (its frames would name the generator and the local path of
+                // the checkout).
+                logger.LogError(new SocketException(ex.ErrorCode), ExampleErrorMessage);
             }
             logger.LogInformation("Example for the documentation: the test message was not sent");
         }
@@ -465,7 +467,7 @@ public sealed partial class DocsPartC
                 { "header", ":scope > tbody > tr:first-child > td" },
                 { "severity", "union:td.ci-card > div:first-child, td.ci-card td.ci-pad > p:first-child" },
                 { "body", "union:td.ci-card td.ci-pad > p.ci-text, td.ci-card table.ci-facts" },
-                { "button", "table.ci-button-table" },
+                { "button", "table.ci-button-table td:has(> a.ci-button-link)" },
                 { "footer", "td.ci-rule" },
             }, pad: 24);
         }

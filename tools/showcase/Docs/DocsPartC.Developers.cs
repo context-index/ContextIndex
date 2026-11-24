@@ -157,7 +157,7 @@ public sealed partial class DocsPartC
             { "prefix", "tbody tr:first-child td:first-child .ci-merge-md" },
             { "projects", "tbody tr:first-child td:nth-child(3)" },
             { "status", "tbody tr:first-child td:nth-last-child(2)" },
-            { "revoke", "tbody tr:first-child td.ci-actions" },
+            { "revoke", "tbody tr:first-child td.ci-actions .ci-row-actions-inline button" },
         });
 
         // The form filled in, then the one-time secret of the new key.
@@ -225,7 +225,7 @@ public sealed partial class DocsPartC
             { "dynamic", "tbody .ci-badge" },
             { "client-id", "tbody tr:first-child td:first-child .ci-cell-sub" },
             { "redirect-uris", "tbody tr:first-child td:nth-child(2)" },
-            { "actions", "tbody tr:first-child td.ci-actions" },
+            { "actions", "tbody tr:first-child td.ci-actions .ci-cluster" },
         });
 
         // The consent page a user sees when a client signs in (a static page): a registered client, then the self-registered one.
