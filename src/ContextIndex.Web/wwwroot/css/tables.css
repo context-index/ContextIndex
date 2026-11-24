@@ -9,8 +9,9 @@
    Merged values: an element marked ci-merge-{tier} is shown only while the ci-col-{tier} columns are hidden, so a hidden column's
    value can move into another cell (for example <div class="ci-cell-sub ci-merge-lg">) instead of disappearing.
    Long values: <Truncated Text="…" /> (span.ci-clip) cuts a value off with an ellipsis and keeps the full text as its tooltip; the
-   column gives way before the table grows. Row actions: <RowActions> (span.ci-row-actions) turns labelled buttons into icons and
-   then into one menu as the box gets narrower. */
+   column gives way before the table grows. Free text under a cell's title (div.ci-cell-sub: descriptions, ids) wraps anywhere, so
+   a URL or token without a break opportunity does not set the column's minimum width (DataTable.razor.css).
+   Row actions: <RowActions> (span.ci-row-actions) turns labelled buttons into icons and then into one menu as the box gets narrower. */
 
 /* position: absolutely positioned content of the table (visually hidden labels and headers) stays inside the scroll box and is cut
    off with the table; otherwise it would sit where the table overflows and widen the page (on the left in right-to-left pages). */
