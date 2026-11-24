@@ -114,6 +114,18 @@ public static partial class UsageMetrics
     public const string ModelDownloads = "ai.model_downloads";
     /// <summary>Embedding models downloaded and installed: <c>source</c> (<c>catalog</c> or <c>huggingface</c>; never a model or repository name).</summary>
     public const string EmbeddingModelDownloads = "embedding.model_downloads";
+    /// <summary>
+    /// Seconds local embedding models spent embedding for indexing: <c>device</c> (<c>cpu</c> or <c>gpu-&lt;vendor&gt;-&lt;kind&gt;</c>, as
+    /// <see cref="EmbeddingThroughput"/>). Gives the share of indexing time on a GPU vs the CPU; from the same hourly sums as the throughput.
+    /// </summary>
+    public const string EmbeddingIndexingSeconds = "embedding.indexing_seconds";
+    /// <summary>Minutes with index runs side by side, by the most runs in the minute: <c>runs</c> (1, 2, 3, 4+). From the system monitor's minute buckets.</summary>
+    public const string IndexConcurrencyMinutes = "index.concurrency_minutes";
+    /// <summary>
+    /// Minutes with writes into the knowledge databases, by the rows written per second while writing: <c>le</c>
+    /// (<see cref="UsageClasses.WriteRowsPerSecondBounds"/>, inf). From the system monitor's minute buckets.
+    /// </summary>
+    public const string IndexDbWriteMinutes = "index.db_write_minutes";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -121,7 +133,7 @@ public static partial class UsageMetrics
         ApiRequests, McpToolCalls, McpToolErrors, McpHttpRequests, SearchRequests, SearchFailures, SearchLatency, IndexRuns, IndexRunsFailed,
         IndexDurationMs, IndexFiles, IndexChunks, EmbeddingChunks, EmbeddingTokens, ChatAnswers, ChatConversations, ChatTokensGenerated, ChatPromptTokens,
         ChatTokensPerSecond, ChatTools, ModelLoads, ModelLoadFailures, ModelLoadPlacements, ModelLoadNoSingleGpuFit, ModelLoadFitsCombinedGpus, ModelDownloads,
-        EmbeddingModelDownloads,
+        EmbeddingModelDownloads, EmbeddingIndexingSeconds, IndexConcurrencyMinutes, IndexDbWriteMinutes,
     };
 
     /// <summary>The key grammar the receiver enforces.</summary>
@@ -421,4 +433,17 @@ public static partial class UsageClasses
 
     /// <summary>Upper bounds of the embedding throughput classes (chunks per second).</summary>
     public static readonly IReadOnlyList<double> ChunksPerSecondBounds = [2, 5, 10, 20, 50, 100, 200, 500];
+
+    /// <summary>Upper bounds of the database write speed classes (rows per second while writing).</summary>
+    public static readonly IReadOnlyList<double> WriteRowsPerSecondBounds = [10, 100, 1000, 10000];
+
+    /// <summary>The class of the most index runs side by side in a minute: 1, 2, 3 or 4+ (null for none).</summary>
+    public static string? ConcurrentRuns(double runs) => runs switch
+    {
+        < 1 => null,
+        < 2 => "1",
+        < 3 => "2",
+        < 4 => "3",
+        _ => "4+",
+    };
 }

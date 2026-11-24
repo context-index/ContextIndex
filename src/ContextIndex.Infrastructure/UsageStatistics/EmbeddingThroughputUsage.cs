@@ -18,12 +18,22 @@ public static class EmbeddingThroughputUsage
         CancellationToken cancellationToken)
     {
         var json = await db.Settings.AsNoTracking().Where(s => s.Key == EmbeddingSpeedRecorder.Key).Select(s => s.Value).FirstOrDefaultAsync(cancellationToken);
-        foreach (var h in EmbeddingSpeedRecorder.Read(json).Hours)
+        var hours = EmbeddingSpeedRecorder.Read(json).Hours;
+        foreach (var h in hours)
         {
             if (h.Hour < from || h.Hour >= to || h.Chunks < MinChunks || h.Seconds <= 0) continue;
             hour(h.Hour).Add(UsageMetrics.EmbeddingThroughput, 1,
                 ("device", Device(h.Device)), ("le", UsageClasses.Le(h.Chunks / h.Seconds, UsageClasses.ChunksPerSecondBounds)),
                 ("model", Model(h.Model)), ("precision", EmbeddingPrecisions.All.Contains(h.Precision) ? h.Precision : "other"));
+        }
+        // The time spent embedding for indexing per device class (GPU vs CPU share), from the same sums: every hour counts, also small ones.
+        foreach (var (at, device, seconds) in hours
+                     .Where(h => h.Hour >= from && h.Hour < to && h.Seconds > 0)
+                     .GroupBy(h => (h.Hour, Device(h.Device)))
+                     .Select(g => (g.Key.Hour, g.Key.Item2, g.Sum(h => h.Seconds))))
+        {
+            var rounded = (long)Math.Round(seconds);
+            if (rounded > 0) hour(at).Add(UsageMetrics.EmbeddingIndexingSeconds, rounded, ("device", device));
         }
     }
 
