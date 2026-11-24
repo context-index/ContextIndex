@@ -1076,20 +1076,27 @@ public sealed partial class DocsScenario
                 await page.EvaluateAsync("() => document.querySelectorAll('style').forEach(s => { if (s.textContent.startsWith('/* docs-room */')) s.remove(); })");
                 await page.SetViewportSizeAsync(DocsShots.ViewportWidth, DocsShots.ViewportHeight);
                 await page.WaitForTimeoutAsync(500);
-                var citation = page.Locator("[data-testid=chat-answer-body] a.ci-cite").First;
-                if (await citation.CountAsync() > 0) await citation.ClickAsync();
-                else await page.Locator("[data-testid=chat-source-card]").First.ClickAsync();
+                // The first source card: its item is first in the list, under the group title and the budget (a citation in the text can
+                // select a source far down the list, which differs from run to run).
+                await page.Locator("[data-testid=chat-source-card]").First.ClickAsync();
                 await page.Locator("[data-testid=chat-evidence] [data-testid=chat-sources]").WaitForAsync();
                 await page.WaitForTimeoutAsync(600);
-                await shots.DetailAsync(page, variant, "chat/sources", "[data-testid=chat-evidence]", await PresentAsync(page, new Regions
+                try
                 {
-                    { "group", ".ci-chat-source-group-title" },
-                    { "budget", ".ci-budget" },
-                    { "selected", ".ci-chat-source-item.is-selected" },
-                    { "item", ".ci-chat-source-item:not(.is-selected)" },
-                }, "[data-testid=chat-evidence]"));
-                await page.Keyboard.PressAsync("Escape");
-                await page.WaitForTimeoutAsync(300);
+                    await shots.DetailAsync(page, variant, "chat/sources", "[data-testid=chat-evidence]", await PresentAsync(page, new Regions
+                    {
+                        { "group", ".ci-chat-source-group-title" },
+                        { "budget", ".ci-budget" },
+                        { "selected", ".ci-chat-source-item.is-selected" },
+                        { "item", ".ci-chat-source-item.is-selected + .ci-chat-source-item" },
+                    }, "[data-testid=chat-evidence]"));
+                }
+                finally
+                {
+                    await page.Keyboard.PressAsync("Escape");
+                    await page.SetViewportSizeAsync(DocsShots.ViewportWidth, DocsShots.ViewportHeight);
+                    await page.WaitForTimeoutAsync(400);
+                }
             });
 
             await TryShotAsync("chat/composer", variant, async () =>
