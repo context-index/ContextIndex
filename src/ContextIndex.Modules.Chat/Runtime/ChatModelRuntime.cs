@@ -381,7 +381,9 @@ public sealed partial class ChatModelRuntime
         }
         try
         {
-            return await Task.Run(() => router.Route(request)).WaitAsync(ModelPlacementApi.CallTimeout);
+            var (answered, routed) = await PlacementPluginCall<string?>.TryRunAsync(() => router.Route(request));
+            if (!answered) logger.LogDebug("The instance router of {Model} did not answer in time; the least loaded instance answers", state.Key);
+            return answered ? routed : null;
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -1469,9 +1471,8 @@ public sealed partial class ChatModelRuntime
         var request = new PlacementStatusRequest(snapshot.Model.Key, snapshot.Instances.Select(i => i.Load).ToList(), snapshot.Placement.Settings);
         try
         {
-            var call = Task.Run(() => provider.DescribeStatus(request));
-            if (!call.Wait(ModelPlacementApi.CallTimeout)) return [];
-            return (call.Result ?? []).Where(r => r is not null && !string.IsNullOrWhiteSpace(r.Label)).Take(ModelPlacementApi.MaxStatusRows)
+            if (!PlacementPluginCall<IReadOnlyList<PlacementStatusRow>>.TryRun(() => provider.DescribeStatus(request), out var rows)) return [];
+            return (rows ?? []).Where(r => r is not null && !string.IsNullOrWhiteSpace(r.Label)).Take(ModelPlacementApi.MaxStatusRows)
                 .Select(r => r with { Label = Clip(r.Label, 60), Value = Clip(r.Value, 200) }).ToList();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
