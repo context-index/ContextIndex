@@ -74,6 +74,17 @@ and plugin providers) or `none`. Index runs count in the hour they finished.
 | `ai.model_load_fits_combined_gpus` | `gpus`, `memory`, `outcome`, `size` | Those of them that no single GPU but the GPUs together would have held |
 | `ai.model_load_failures`, `ai.model_downloads` | `model` | Failed loads and installed chat models |
 | `embedding.model_downloads` | `source` | Installed embedding models by source: `catalog` (the built-in catalog) or `huggingface` (searched and installed from Hugging Face; from the audited installations, no model or repository name) |
+| `embedding.indexing_seconds` | `device` | Seconds local embedding models spent embedding for indexing, per device class (`cpu`, `gpu-<vendor>-<kind>` as `embeddingDevices`): the share of indexing time on a GPU vs the CPU (below) |
+| `index.concurrency_minutes` | `runs` | Minutes with index runs, by the most runs side by side in the minute: `1`, `2`, `3`, `4+` (below) |
+| `index.db_write_minutes` | `le` | Minutes with writes into the knowledge databases, by the rows per second while writing: `10`, `100`, `1000`, `10000`, `inf` (below) |
+
+**Indexing load** (`embedding.indexing_seconds`, `index.concurrency_minutes`, `index.db_write_minutes`; the live model cards,
+[MODEL-LIVE-USAGE.md](MODEL-LIVE-USAGE.md)): how indexing loads an installation, as classes. The seconds per device class come from the
+same hourly sums as the throughput (kept only while the statistics are on; every hour counts, also one with few chunks). The minutes come
+from the system monitor's minute buckets that are stored anyway (`indexing.active_runs`: the most runs of the minute over all instances;
+`indexing.db_write_rows_per_second`: recorded only while something is written, summed over instances) - absent while the system monitor
+does not collect, like the API counters. No project, model, GPU, machine or instance name. Receivers accept the new counters without an
+update.
 
 **Embedding throughput** (`embedding.throughput`): the local (ONNX) provider measures its indexing calls for the expected indexing speed
 ([EMBEDDINGS.md](EMBEDDINGS.md#expected-indexing-speed)); while the statistics are on, it also keeps per hour, model, device class and
