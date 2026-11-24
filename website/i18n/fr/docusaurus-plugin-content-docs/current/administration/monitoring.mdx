@@ -116,15 +116,15 @@ confirmation, voir [Sécurité et audit](./security-and-audit)). Les fichiers jo
 | <span class="ci-ui">Espace disque libre inférieur à</span> | 10 % | 0–99 | Espace disque faible (sur le volume du répertoire de données) |
 | <span class="ci-ui">Vérifier l'espace libre de tous les volumes</span> | désactivé | | <span class="ci-ui">Appliquer le seuil d'espace libre à chaque volume fixe, pas seulement à celui du répertoire de données.</span> |
 | <span class="ci-ui">Alerte de temps d'activité du disque</span> | 0 (désactivé) | 0–100 % | Disque occupé (moyenne sur 5 minutes) |
-| <span class="ci-ui">Alerte d'erreurs réseau</span> | 0 (désactivé) | 0–1,000,000 /min | Erreurs réseau (en réception et en émission, moyenne sur 5 minutes) |
+| <span class="ci-ui">Alerte d'erreurs réseau</span> | 0 (désactivé) | 0–1 000 000 /min | Erreurs réseau (en réception et en émission, moyenne sur 5 minutes) |
 | <span class="ci-ui">Alerte de mémoire GPU</span> | 0 (désactivé) | 0–100 % | Mémoire GPU presque pleine. Désactivé par défaut : les modèles d'IA locaux remplissent souvent volontairement la mémoire GPU. |
 | <span class="ci-ui">Alerte de température</span> | 0 (désactivé) | 0–150 °C | Température élevée (sur n'importe quel capteur ou GPU, moyenne sur 5 minutes) |
-| <span class="ci-ui">Taux d'erreur de l'API HTTP (15 min)</span> | 10 % | 1–100 | Pic d'erreurs de HTTP API (5xx et délais d'attente dépassés) |
-| <span class="ci-ui">Nombre minimal de requêtes pour le taux d'erreur</span> | 20 | 1–1,000,000 | Le taux d'erreur n'est évalué qu'au-delà de ce nombre de requêtes en 15 minutes. |
-| <span class="ci-ui">Requêtes MCP rejetées (15 min)</span> | 20 | 1–1,000,000 | Requêtes MCP rejetées (401/403) |
-| <span class="ci-ui">Requêtes limitées en débit (15 min)</span> | 100 | 0–1,000,000 | Limites de débit atteintes. <span class="ci-ui">Nombre de requêtes API et MCP rejetées par les limites de débit qui déclenche une alerte (0 = désactivé).</span> |
-| <span class="ci-ui">Seuil de requête lente (P95)</span> | 3000 ms | 10–600,000 | Aucune alerte : les pages d'analyse signalent les opérations dont le 95e centile dépasse ce seuil. |
-| <span class="ci-ui">L'index est obsolète après</span> | 72 h | 1–87,600 | Index obsolète, pour les projets dont l'indexation est planifiée ou déclenchée par surveillance et dont la dernière exécution réussie est plus ancienne. |
+| <span class="ci-ui">Taux d'erreur de l'API HTTP (15 min)</span> | 10 % | 1–100 | Pic d'erreurs de l'API HTTP (5xx et délais d'attente dépassés) |
+| <span class="ci-ui">Nombre minimal de requêtes pour le taux d'erreur</span> | 20 | 1–1 000 000 | Le taux d'erreur n'est évalué qu'au-delà de ce nombre de requêtes en 15 minutes. |
+| <span class="ci-ui">Requêtes MCP rejetées (15 min)</span> | 20 | 1–1 000 000 | Requêtes MCP rejetées (401/403) |
+| <span class="ci-ui">Requêtes limitées en débit (15 min)</span> | 100 | 0–1 000 000 | Limites de débit atteintes. <span class="ci-ui">Nombre de requêtes API et MCP rejetées par les limites de débit qui déclenche une alerte (0 = désactivé).</span> |
+| <span class="ci-ui">Seuil de requête lente (P95)</span> | 3000 ms | 10–600 000 | Aucune alerte : les pages d'analyse signalent les opérations dont le 95e centile dépasse ce seuil. |
+| <span class="ci-ui">L'index est obsolète après</span> | 72 h | 1–87 600 | Index obsolète, pour les projets dont l'indexation est planifiée ou déclenchée par surveillance et dont la dernière exécution réussie est plus ancienne. |
 
 La mention <span class="ci-ui">0 désactive cette alerte.</span> indique les seuils qui peuvent être désactivés. Les alertes apparaissent
 dans la cloche de notification et sur le [Tableau de bord d'exploitation](../user-guide/operations-dashboard), et sont envoyées par e-mail,

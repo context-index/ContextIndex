@@ -1,6 +1,6 @@
 ---
 title: Gestion des projets
-description: Les points de terminaison de gestion des projets de la HTTP API de ContextIndex avec les accès, les paramètres, les corps de requête et de réponse, les codes d'état et des exemples curl.
+description: Les points de terminaison de gestion des projets de l'API HTTP de ContextIndex avec les accès, les paramètres, les corps de requête et de réponse, les codes d'état et des exemples curl.
 toc_max_heading_level: 2
 ---
 
@@ -15,7 +15,7 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
 | [`GET /api/v1/manage/projects`](#get-manage-projects) | Configurations des projets visibles par l'appelant (chemins des dossiers uniquement pour les projets que l'appelant peut gérer). | Session |
-| [`POST /api/v1/manage/projects`](#post-manage-projects) | Créez un projet et sa base de données de connaissances. | Administrateur |
+| [`POST /api/v1/manage/projects`](#post-manage-projects) | Créez un projet et sa base de connaissances. | Administrateur |
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Configuration d'un projet (chemins des dossiers uniquement lorsque l'appelant peut gérer le projet) ; valeur de l'en-tête Location d'un projet créé. | Session |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Mettez à jour un projet (paramètres, dossiers, liens). | Session |
 | [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Supprimez un projet et les données de son index (les fichiers sources ne sont jamais modifiés). | Administrateur |
@@ -52,7 +52,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/manage/projects` {#post-manage-projects}
 
-Créez un projet et sa base de données de connaissances.
+Créez un projet et sa base de connaissances.
 
 storage=sqlite|postgresql|shared sélectionne la base de données (par défaut : la valeur par défaut de l'installation). Lorsque PostgreSQL ne peut pas provisionner la base de données, rien n'est créé et 409 storage-unavailable indique les raisons ; répétez la requête avec storage=sqlite&fallbackConfirmed=true (et fallbackReason) pour utiliser SQLite à la place. Le recours à SQLite est consigné dans le journal d'audit et enregistré sur le projet. Modèle d'embedding : embeddingProfileId dans le corps sélectionne un profil (null : la valeur par défaut du système) ; embeddingModel=&lt;catalog model id> sélectionne à la place un modèle installé du catalogue (son profil prédéfini est créé lorsqu'aucun profil n'utilise encore le modèle).
 

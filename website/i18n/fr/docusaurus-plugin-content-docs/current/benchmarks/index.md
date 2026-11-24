@@ -13,5 +13,5 @@ Elle fait partie du plan de documentation et sera complétée lors d'une étape 
 
 - Débit d'indexation sur des projets publics réels
 - Latence et pertinence de la recherche
-- Débit de l'IA locale en tokens par seconde sur CPU et GPU
+- Débit de l'IA locale en jetons par seconde sur CPU et GPU
 - Comment reproduire les mesures

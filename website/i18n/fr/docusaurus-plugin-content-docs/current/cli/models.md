@@ -35,7 +35,7 @@ bge-m3  not installed  2178 MB  BGE-M3 (fp32, 1024 dimensions)  [Large; MIT]
 snowflake-arctic-embed-l-v2.0  not installed  559 MB  Snowflake Arctic Embed L v2.0 (int8, 1024 dimensions)  [Large; Apache-2.0]
 ```
 
-Chaque ligne indique : l'identifiant, `installed` ou `not installed` (dans ce répertoire de données), la taille du téléchargement en MB, le nom d'affichage et, entre crochets,
+Chaque ligne indique : l'identifiant, `installed` ou `not installed` (dans ce répertoire de données), la taille du téléchargement en Mo, le nom d'affichage et, entre crochets,
 la recommandation et la licence. Les recommandations sont `Fast` (le plus petit et le plus rapide, utilisé par défaut), `BestQuality` (meilleure qualité
 mesurée, y compris pour le code source), `Large` (qualité élevée, téléchargement volumineux et exécution lente sur le CPU) et `None`. Les modèles portant la mention
 `needs --accept-license` sont soumis à des conditions de licence qui doivent être acceptées avant le téléchargement. Pour savoir quel modèle convient à quel projet, consultez

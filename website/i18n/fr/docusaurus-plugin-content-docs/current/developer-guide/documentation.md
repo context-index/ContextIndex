@@ -69,7 +69,7 @@ cause et sa solution, dans un langage accessible aux utilisateurs et aux nouveau
   page importe des composants (les captures d'écran), `.md` dans les autres cas.
 - **Une page par écran** dans le guide utilisateur, dans l'ordre de navigation du produit : l'utilité de l'écran et son emplacement, une
   capture d'écran avec des repères numérotés, une liste numérotée qui explique chaque numéro, puis les détails, les paramètres, les messages et les solutions, les cas
-  d'utilisation et les pages associées. Les pages de référence (CLI, MCP, HTTP API) suivent le code : chaque commande, option, outil et erreur.
+  d'utilisation et les pages associées. Les pages de référence (CLI, MCP, API HTTP) suivent le code : chaque commande, option, outil et erreur.
 - **Citez le produit à l'identique.** Les libellés proviennent de `src/ContextIndex.Web/Resources/SharedResource.resx` (les textes en anglais), les messages
   du code (`ServiceMessages.cs`, les fichiers de ressources, les exceptions). Balisez les libellés de l'interface avec `<span class="ci-ui">…</span>`
   et les messages cités avec `<span class="ci-msg">…</span>`. N'inventez jamais de comportements, de limites, de valeurs par défaut ou de messages : vérifiez chacun dans
@@ -242,7 +242,7 @@ Conventions :
 Procédez aux mises à niveau de manière réfléchie : choisissez des versions publiées depuis au moins deux semaines, modifiez `package.json`, exécutez `npm install`, `npm run build`, puis
 vérifiez les pages en mode clair, en mode sombre et en arabe.
 
-## Pages associées {#related-pages}
+## Pages connexes {#related-pages}
 
 - [Système de conception](./design-system.md) : les tokens, les polices et l'identité de marque du produit réutilisés par le site.
 - [Localisation](./localization.md) : les traductions du produit.

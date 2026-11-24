@@ -1,11 +1,11 @@
 ---
 title: Supervision
-description: Les points de terminaison de supervision de l'HTTP API de ContextIndex avec les accès, les paramètres, les corps des requêtes et des réponses, les codes de statut et des exemples curl.
+description: Les points de terminaison de supervision de l'API HTTP de ContextIndex avec les accès, les paramètres, les corps des requêtes et des réponses, les codes de statut et des exemples curl.
 toc_max_heading_level: 2
 ---
 
 Les données de supervision des projets auxquels vous avez accès en lecture : les notifications dans l'application (alertes de santé) et leur acquittement, les statistiques
-d'indexation, le rapport sur la qualité des connaissances et l'utilisation de l'HTTP API et de MCP d'un projet, ainsi que les exécutions d'indexation et leurs journaux. Session de navigateur
+d'indexation, le rapport sur la qualité des connaissances et l'utilisation de l'API HTTP et de MCP d'un projet, ainsi que les exécutions d'indexation et leurs journaux. Session de navigateur
 uniquement. Dans l'interface web : [Tâches d'indexation](../../user-guide/indexing-jobs) ; la supervision de l'ensemble de l'installation se trouve dans
 [Administration de la supervision](./monitoring-administration).
 
@@ -19,7 +19,7 @@ Pour savoir comment lire cette page et les exemples `curl` : [Référence de l'
 | [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Acquittez une notification (alertes de projet : gestionnaires du projet ; alertes système : administrateurs). | Session |
 | [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Statistiques d'indexation d'un projet : fichiers, contenu, durées, débit, fraîcheur, modèle d'embedding, estimation de réindexation et historique des performances des exécutions. | Session |
 | [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Rapport sur la qualité des connaissances : relations non résolues, références de documents rompues, problèmes de hiérarchie, entités en double et non documentées. | Session |
-| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Utilisation de l'HTTP API et de MCP d'un projet (période de 15m … 1y, ou from/to ; opérations et codes de statut, sans ventilation par utilisateur ou par clé). | Session |
+| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Utilisation de l'API HTTP et de MCP d'un projet (période de 15m … 1y, ou from/to ; opérations et codes de statut, sans ventilation par utilisateur ou par clé). | Session |
 | [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Exécutions d'indexation des projets accessibles en lecture avec les durées des phases, filtrables par projet, statut, déclencheur, plage de dates et fichier. | Session |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Une exécution d'indexation : métriques, durées, progression en temps réel et compteurs de diagnostic. | Session |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Journal chronologique d'une exécution d'indexation avec recherche (Debug/Information/Warning/Error ; filtres par niveau, étape, fichier et texte). | Session |
@@ -171,7 +171,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/usage` {#get-monitoring-projects-projectid-usage}
 
-Utilisation de l'HTTP API et de MCP d'un projet (période de 15m … 1y, ou from/to ; opérations et codes de statut, sans ventilation par utilisateur ou par clé).
+Utilisation de l'API HTTP et de MCP d'un projet (période de 15m … 1y, ou from/to ; opérations et codes de statut, sans ventilation par utilisateur ou par clé).
 
 | | |
 |---|---|
@@ -223,7 +223,7 @@ Exécutions d'indexation des projets accessibles en lecture avec les durées des
 |---|---|---|---|---|---|
 | `projectId` | requête | chaîne | non |  | Uniquement ce projet (identifiant du projet). Omettez ce paramètre pour tous les projets auxquels vous avez accès. |
 | `status` | requête | chaîne | non |  | Uniquement les exécutions ayant ce statut.<br/>Valeurs courantes :<br/>- `Queued` : En attente<br/>- `Running` : En cours<br/>- `Succeeded` : Terminée<br/>- `CompletedWithErrors` : Terminée avec des erreurs de fichiers<br/>- `Failed` : Échec<br/>- `Cancelled` : Annulée<br/>- `Interrupted` : Interrompue par un redémarrage |
-| `trigger` | requête | chaîne | non |  | Uniquement les exécutions démarrées de cette manière.<br/>Valeurs courantes :<br/>- `Manual` : Interface utilisateur<br/>- `Schedule` : Intervalle<br/>- `Watch` : Surveillance des fichiers<br/>- `Startup` : Démarrage du serveur<br/>- `Api` : HTTP API<br/>- `Cli` : Ligne de commande<br/>- `ConfigurationChange` : Modification de la configuration du projet<br/>- `StorageMigration` : Changement de base de données |
+| `trigger` | requête | chaîne | non |  | Uniquement les exécutions démarrées de cette manière.<br/>Valeurs courantes :<br/>- `Manual` : Interface utilisateur<br/>- `Schedule` : Intervalle<br/>- `Watch` : Surveillance des fichiers<br/>- `Startup` : Démarrage du serveur<br/>- `Api` : API HTTP<br/>- `Cli` : Ligne de commande<br/>- `ConfigurationChange` : Modification de la configuration du projet<br/>- `StorageMigration` : Changement de base de données |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
 | `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; maintenant par défaut. |
 | `file` | requête | chaîne | non |  | Uniquement les entrées de ce fichier (chemin complet ou partiel). |

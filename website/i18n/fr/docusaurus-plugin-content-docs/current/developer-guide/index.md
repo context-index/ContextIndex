@@ -5,7 +5,7 @@ description: "Compilez, exécutez, testez et étendez ContextIndex : par où co
 
 Le guide du développeur s'adresse aux personnes qui compilent, modifient, testent ou publient ContextIndex, ainsi qu'aux développeurs de plugins autorisés. Les utilisateurs et les
 administrateurs trouveront les sujets qui les concernent dans le [guide de l'utilisateur](../user-guide/index.md) et dans [Administration](../administration/index.md) ; les sections de référence
-([CLI](../cli/index.md), [MCP](../mcp/index.md), [HTTP API](../http-api/index.md)) s'adressent aux deux publics.
+([CLI](../cli/index.md), [MCP](../mcp/index.md), [API HTTP](../http-api/index.md)) s'adressent aux deux publics.
 
 ## Par où commencer {#where-to-start}
 
@@ -49,7 +49,7 @@ les textes du produit sont conservés sous forme de renvois d'une ligne ; les a
 | Couverture des tests de sécurité dans `SECURITY.md` | [Tests](./testing.md#security-regression-tests) |
 | « Pour les développeurs » dans `NOTIFICATIONS.md` | [Architecture : notifications pour les développeurs](./architecture.md#notifications-for-developers) |
 | `MCP.md` | [MCP](../mcp/index.md), [Référence des outils](../mcp/tools.md), [MCP à distance](../mcp/remote-mcp.md), [`contextindex mcp`](../cli/mcp.md) |
-| `API.md` | [HTTP API](../http-api/index.md) et la référence à l'adresse `/api/docs` d'une instance |
+| `API.md` | [API HTTP](../http-api/index.md) et la référence à l'adresse `/api/docs` d'une instance |
 | `UPGRADING.md`, `DEPLOYMENT.md` | [Installation](../installation/index.md) et [Mise à niveau](../installation/upgrading.md) ; les commandes dans [`migrate`](../cli/migrate.md) et [`backup`](../cli/backup.md) |
 | `CONFIGURATION.md`, `DATABASE.md`, `SECURITY.md`, `OBSERVABILITY.md`, `NOTIFICATIONS.md`, `UPDATES.md`, les parties de `PLUGINS.md` destinées aux administrateurs | [Administration](../administration/index.md) |
 | `CHAT.md`, `EMBEDDINGS.md`, l'interface utilisateur de `GRAPH.md` | [Guide de l'utilisateur](../user-guide/index.md) : [Chat IA](../user-guide/ai-chat.mdx), [Modèles d'IA locaux](user-guide/local-ai-models), [Modèles et embeddings](../user-guide/models-and-embeddings.mdx), [Explorateur de graphes](../user-guide/graph-explorer.mdx) |

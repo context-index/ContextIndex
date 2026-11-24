@@ -4,7 +4,7 @@ description: "L'hôte web s'arrête au démarrage ou la page est inaccessible :
 ---
 
 Lorsque ContextIndex ne démarre pas, la raison figure dans le **journal** de l'hôte web : la fenêtre de console (lancez-le depuis un terminal pour qu'elle ne se
-ferme pas), le journal systemd (`journalctl -u contextindex`), le fichier journal de l'agent de lancement ou `docker compose logs contextindex`.
+ferme pas), le journal systemd (`journalctl -u contextindex`), le fichier journal de l'agent launchd ou `docker compose logs contextindex`.
 ContextIndex n'écrit aucun fichier journal propre.
 
 ## Les premières lignes d'un démarrage normal {#the-first-lines-of-a-healthy-start}
@@ -32,7 +32,7 @@ choix : `default`, `database.json` (choisi lors de la configuration) ou `config
 | `The database schema needs an upgrade (…), and automatic migrations are disabled (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.` | `AutomaticUpgrade=Never`. | `contextindex migrate`. |
 | `The configured database contains tables but no ContextIndex migration history. …` | La chaîne de connexion pointe vers la base de données d'une autre application. | Utilisez une base de données vide. |
 | Une erreur de mise à niveau indiquant l'espace manquant | Une mise à niveau SQLite nécessite une sauvegarde vérifiée et le disque est trop plein. | Libérez de l'espace sur le lecteur du répertoire de données (ou du dossier de sauvegarde), puis redémarrez. |
-| `ContextIndex:Oidc requires Authority and ClientId when enabled.` | L'authentification unique est activée, mais sa configuration est incomplète. | Complétez `ContextIndex:Oidc` ou désactivez-le. |
+| `ContextIndex:Oidc requires Authority and ClientId when enabled.` | L'authentification unique est activée, mais sa configuration est incomplète. | Complétez `ContextIndex:Oidc` ou désactivez-la. |
 | `ContextIndex:TrustedProxies: '…' is not an IP address.` / `ContextIndex:TrustedNetworks: '…' is not a CIDR network (e.g. 10.0.0.0/8).` | Une entrée de proxy est invalide. | Corrigez-la. |
 | `Couldn't find a valid ICU package installed on the system.` | Linux sans ICU. | Installez le paquet ICU de la distribution. |
 | *Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).* (critique, le démarrage se poursuit) | Le mode Central écoute sur une adresse réseau en HTTP. | Placez un proxy inverse TLS en amont ; la connexion ne fonctionne pas en HTTP non chiffré en mode Central. |

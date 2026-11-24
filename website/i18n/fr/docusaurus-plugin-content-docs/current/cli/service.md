@@ -3,9 +3,9 @@ title: "contextindex service"
 description: "Enregistrez l'hôte web comme service Windows ou systemd, supprimez-le et affichez son état : options, effet de chaque étape, sortie, remarques sur le répertoire de données et codes de sortie."
 ---
 
-`contextindex service` enregistre l'**hôte web** d'une archive de distribution comme service du système d'exploitation, le supprime et affiche son
-état. La commande prend en charge les **services Windows** et **systemd** (Linux). Sur macOS, il n'existe pas de commande `service` : utilisez l'exemple launchd de
-l'archive de distribution ([macOS (launchd)](../administration/running-as-a-service.md#macos-launchd)).
+`contextindex service` enregistre l'**hôte web** d'une archive de version comme service du système d'exploitation, le supprime et affiche son
+état. La commande prend en charge les **services Windows** et **systemd** (Linux). Sous macOS, il n'existe pas de commande `service` : utilisez l'exemple launchd de
+l'archive de version ([macOS (launchd)](../administration/running-as-a-service.md#macos-launchd)).
 
 ```text
 contextindex service install [--web <path>] [--data <dir>] [--name <name>] [--account LocalService|NetworkService|LocalSystem]
@@ -22,7 +22,7 @@ par défaut sont décrits dans [Exécution en tant que service](../administratio
 
 | Option | Effet | Valeur par défaut |
 |---|---|---|
-| `--web <path>` | L'exécutable de l'hôte web que le service démarre. | `web/ContextIndex.Web[.exe]` à côté du dossier `cli/` de l'archive de distribution à laquelle appartient cette CLI |
+| `--web <path>` | L'exécutable de l'hôte web que le service démarre. | `web/ContextIndex.Web[.exe]` à côté du dossier `cli/` de l'archive de version à laquelle appartient cette CLI |
 | `--data <dir>` | Le répertoire de données du service, défini explicitement dans l'environnement du service (`ContextIndex__DataDirectory`). | Windows `%ProgramData%\ContextIndex` (`C:\ProgramData\ContextIndex`) ; Linux `/var/lib/contextindex` |
 | `--name <name>` | Le nom du service. L'unité systemd porte ce nom en minuscules. | `ContextIndex` (unité `contextindex.service`) |
 | `--account <account>` | Windows : le compte du service, `LocalService`, `NetworkService` ou `LocalSystem`. | `LocalService` |
@@ -37,7 +37,7 @@ sans `install`, `uninstall` ou `status` affiche la syntaxe ci-dessus et se termi
 
 Exécutez la commande dans un terminal **avec élévation de privilèges** (*Exécuter en tant qu'administrateur*). Sans droits d'administrateur, `install` et `uninstall` s'arrêtent avec
 <span class="ci-msg">error: Installing a Windows service requires administrator rights. Run this command in an elevated terminal (Run as
-administrator).</span> (ou <span class="ci-msg">Removing a Windows service …</span>). Extrayez l'archive de distribution dans un
+administrator).</span> (ou <span class="ci-msg">Removing a Windows service …</span>). Extrayez l'archive de version dans un
 dossier accessible à l'échelle de la machine, tel que `C:\Program Files\ContextIndex` : le compte du service ne peut généralement pas lire les dossiers d'un profil utilisateur, et la commande
 émet un avertissement lorsque l'hôte web se trouve sous `C:\Users\`.
 
@@ -126,7 +126,7 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
    backend Vulkan du chat IA.
 3. **Le répertoire de données** (`--data`, par défaut `/var/lib/contextindex`) est créé avec le mode `0700` pour l'utilisateur du service. Les dossiers parents
    d'un répertoire de données situé dans le répertoire personnel d'un utilisateur existant sont créés pour cet utilisateur.
-4. **L'unité** `/etc/systemd/system/contextindex.service` est écrite à partir de l'exemple d'unité de l'archive de distribution
+4. **L'unité** `/etc/systemd/system/contextindex.service` est écrite à partir de l'exemple d'unité de l'archive de version
    (`contrib/systemd/contextindex.service`), avec l'hôte web, l'utilisateur, le groupe et le répertoire de données de cette installation. Pour un répertoire de données
    autre que `/var/lib/contextindex`, la directive `ReadWritePaths=` de l'unité le désigne afin qu'il reste accessible en écriture malgré `ProtectHome=read-only`.
 5. `systemctl daemon-reload` et `systemctl enable --now contextindex.service` (avec `--no-start` : `enable` uniquement). Chaque commande est
@@ -168,7 +168,7 @@ Service contextindex.service: active (running)
 
 Le service n'utilise jamais le répertoire de données de **votre** compte utilisateur. `install` indique ce que le service trouvera dans son répertoire de données :
 
-- <span class="ci-msg">The data directory … already contains a ContextIndex installation; the service serves it.</span> Sur Windows, la commande
+- <span class="ci-msg">The data directory … already contains a ContextIndex installation; the service serves it.</span> Sous Windows, la commande
   ajoute que le trousseau de clés de ce dossier est chiffré avec DPAPI pour le compte qui l'a créé : s'il ne s'agit pas du compte du service,
   les utilisateurs doivent se reconnecter et les mots de passe enregistrés des connecteurs de base de données doivent être saisis à nouveau.
 - <span class="ci-msg">The service uses the data directory …. It contains no installation yet: the first start creates a new one with

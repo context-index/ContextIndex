@@ -23,7 +23,7 @@ sudo apt update
 sudo apt install libgomp1 git
 ```
 
-## 1. Téléchargez et vérifiez {#1-download-and-verify}
+## 1. Télécharger et vérifier {#1-download-and-verify}
 
 Téléchargez `contextindex-<version>-linux-x64.tar.gz` (ou `linux-arm64`) et `SHA256SUMS.txt` depuis la page des versions du projet sur GitHub, puis :
 
@@ -35,7 +35,7 @@ gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-ind
 
 Recommandé : vérifiez la signature de `SHA256SUMS.txt` avec cosign ([Vérifier un téléchargement](./verify-download#signature)).
 
-## 2. Installez pour votre usage personnel {#2-install-for-your-own-use}
+## 2. Installer pour votre usage personnel {#2-install-for-your-own-use}
 
 ```bash
 mkdir -p ~/.local/opt
@@ -87,7 +87,7 @@ journalctl --user -u contextindex -f        # the log
 Le service utilisateur s'exécute sous votre compte avec votre répertoire de données (`~/.local/share/contextindex`) et s'arrête lorsque vous vous déconnectez, sauf si
 le maintien des services après la déconnexion est activé (`loginctl enable-linger $USER`).
 
-## 3. Installez en tant que serveur (service système systemd) {#3-install-as-a-server-systemd-system-service}
+## 3. Installer en tant que serveur (service système systemd) {#3-install-as-a-server-systemd-system-service}
 
 L'hôte web s'intègre à systemd (`Type=notify` : il signale qu'il est prêt et qu'il s'arrête, et écrit dans le journal avec des niveaux de priorité).
 [`contextindex service install`](../cli/service.md) configure le service à partir du modèle d'unité à sécurité renforcée fourni dans l'archive
@@ -159,7 +159,7 @@ les variables de `contextindex.env`, si vous utilisez ce fichier), par exemple
 
 :::
 
-### Protégez le trousseau de clés {#protect-the-key-ring}
+### Protéger le trousseau de clés {#protect-the-key-ring}
 
 Sous Linux, le trousseau de clés dans `<data>/keys` (qui chiffre les mots de passe enregistrés des bases de données, la connexion PostgreSQL de `database.json`, les clés
 OAuth et les cookies de connexion) est stocké **sans chiffrement**, sauf si vous fournissez un certificat à ContextIndex. ContextIndex définit les autorisations du
@@ -217,7 +217,7 @@ mode Central figurent dans [Modes de déploiement](../administration/deployment-
 
 Git refuse de travailler dans un dépôt appartenant à un autre utilisateur du système d'exploitation (*dubious ownership*). Lorsque l'utilisateur du service indexe
 des dépôts qui ne lui appartiennent pas, l'indexation tenant compte de Git ne fonctionne pas pour ces dépôts : un dossier d'arbre de travail est alors lu comme de simples fichiers (sans branche,
-sans commit, sans indicateurs de modifications non validées), et un dossier utilisant le mode Git <span class="ci-ui">Branche / tag / commit</span> échoue. Faites en sorte que
+sans commit, sans indicateurs de modifications non commitées), et un dossier utilisant le mode Git <span class="ci-ui">Branche / tag / commit</span> échoue. Faites en sorte que
 l'utilisateur du service soit propriétaire des dépôts (ou les clone) ou, **uniquement pour les dépôts de confiance**, définissez
 `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` pour le service (la vérification de propriété de Git est alors désactivée pour ContextIndex).
 

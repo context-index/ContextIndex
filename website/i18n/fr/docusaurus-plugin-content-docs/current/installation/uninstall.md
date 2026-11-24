@@ -14,7 +14,7 @@ se contente de les lire.
 
 :::
 
-## 1. Arrêtez ContextIndex {#1-stop-contextindex}
+## 1. Arrêter ContextIndex {#1-stop-contextindex}
 
 | Installation | Arrêt et suppression du démarrage automatique |
 |---|---|
@@ -29,7 +29,7 @@ se contente de les lire.
 Retirez également ContextIndex de la configuration MCP de vos agents de programmation (pour Claude Code : `claude mcp remove contextindex`), sinon ils
 tenteront de démarrer `contextindex mcp`.
 
-## 2. Supprimez le programme {#2-remove-the-program}
+## 2. Supprimer le programme {#2-remove-the-program}
 
 Supprimez le dossier dans lequel vous avez extrait l'archive (toutes les versions) :
 
@@ -46,7 +46,7 @@ lien symbolique `~/.local/bin/contextindex`, les variables d'environnement `Cont
 ContextIndex n'écrit aucune entrée dans le registre, n'installe aucun pilote et n'ajoute aucun service système de lui-même. Pour Docker : supprimez l'image avec
 `docker image rm ghcr.io/<owner>/contextindex:<version>`.
 
-## 3. Supprimez les données (facultatif) {#3-remove-the-data-optional}
+## 3. Supprimer les données (facultatif) {#3-remove-the-data-optional}
 
 :::danger[Cette opération est irréversible]
 
@@ -69,8 +69,8 @@ ainsi que le trousseau de clés qui permet de les déchiffrer. Les sauvegardes s
 | Dossier ou fichier | Contenu | Taille |
 |---|---|---|
 | `contextindex.db` (+ `-wal`, `-shm`) | Base de données de gestion (SQLite) | petite à moyenne |
-| `projects/` | Bases de données SQLite des projets et leurs copies antérieures aux mises à niveau | la partie la plus volumineuse : jusqu'à plusieurs GB par grand projet |
-| `models/`, `chat-models/` | Modèles d'embedding (135 MB à 2.4 GB chacun) et modèles de chat (0.5 à 4.7 GB chacun) | volumineuse |
+| `projects/` | Bases de données SQLite des projets et leurs copies antérieures aux mises à niveau | la partie la plus volumineuse : jusqu'à plusieurs Go par grand projet |
+| `models/`, `chat-models/` | Modèles d'embedding (135 Mo à 2,4 Go chacun) et modèles de chat (0,5 à 4,7 Go chacun) | volumineuse |
 | `backups/` | Sauvegardes de `contextindex backup` et sauvegardes effectuées avant les mises à niveau | une copie des bases de données par sauvegarde |
 | `keys/`, `database.json` | Trousseau de clés et sélection de la base de données | minuscule |
 | `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Miroirs de dépôts distants, plugins, rapports, archives de mise à jour téléchargées, certificats, fichiers de verrouillage | variable |

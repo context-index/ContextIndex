@@ -8,7 +8,7 @@ fichier correspond exactement à celui produit par le pipeline de publication du
 
 | Fichier / vérification | Ce que cela prouve |
 |---|---|
-| `SHA256SUMS.txt` | La somme de contrôle SHA-256 de chaque fichier de la version (archives, packages `.nupkg`, SBOM). |
+| `SHA256SUMS.txt` | La somme de contrôle SHA-256 de chaque fichier de la version (archives, paquets `.nupkg`, SBOM). |
 | `SHA256SUMS.txt.sigstore.json` | Une signature sans clé [Sigstore](https://www.sigstore.dev/) de `SHA256SUMS.txt`, créée par le pipeline de publication de `context-index/ContextIndex`. |
 | Provenance de compilation (`gh attestation verify`) | Le dépôt, le workflow et le commit qui ont produit chaque fichier. |
 | Signature de l'image de conteneur (`cosign verify`) | L'image `ghcr.io/context-index/contextindex` a été publiée et signée par le même pipeline, par empreinte. |
@@ -20,12 +20,12 @@ avertissement de Windows SmartScreen ou de macOS Gatekeeper au premier démarrag
 
 Les commandes utilisent la version `0.9.0` à titre d'exemple ; utilisez la version que vous avez téléchargée.
 
-## 1. Téléchargez uniquement depuis la page de la version {#download}
+## 1. Télécharger uniquement depuis la page de la version {#download}
 
 Téléchargez les fichiers depuis `https://github.com/context-index/ContextIndex/releases`, ainsi que `SHA256SUMS.txt` (et, pour l'étape 3,
 `SHA256SUMS.txt.sigstore.json`), dans un même dossier. N'utilisez pas de copies provenant d'autres sites ou de miroirs.
 
-## 2. Vérifiez la somme de contrôle {#checksum}
+## 2. Vérifier la somme de contrôle {#checksum}
 
 La somme de contrôle indique que le fichier n'a été ni modifié ni endommagé après la compilation de la version. `SHA256SUMS.txt` contient une ligne par fichier :
 `<sha256>  <file name>`.
@@ -65,7 +65,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 Tout résultat autre que `OK` (ou `MISMATCH` dans PowerShell) signifie que vous devez supprimer le fichier et le télécharger à nouveau depuis la page de la version. Si la somme de contrôle
 ne correspond toujours pas, n'utilisez pas le fichier et [signalez le problème](../developer-guide/contributing#reporting-vulnerabilities).
 
-## 3. Vérifiez la signature de SHA256SUMS.txt (recommandé) {#signature}
+## 3. Vérifier la signature de SHA256SUMS.txt (recommandé) {#signature}
 
 Une somme de contrôle seule prouve uniquement que le fichier correspond à `SHA256SUMS.txt`. La signature prouve que `SHA256SUMS.txt` lui-même a été créé par le
 pipeline de publication du dépôt ; ensemble, ils couvrent donc chaque fichier de la version. La signature est *sans clé* : elle a été créée avec un
@@ -146,7 +146,7 @@ Rien ne s'affiche ; le système ne vérifie pas les signatures. Vérifiez tout 
 ## Outil .NET {#net-tool}
 
 La CLI sous forme d'outil .NET (`ContextIndex.Cli*.nupkg`, [installation de la CLI](../cli/index.md#net-tool)) n'est pas vérifiée par SmartScreen ni par
-Gatekeeper et n'affiche aucun avertissement : elle s'exécute via `dotnet` (sans exécutable non signé qui lui soit propre), et les packages ne sont pas signés par NuGet.
+Gatekeeper et n'affiche aucun avertissement : elle s'exécute via `dotnet` (sans exécutable non signé qui lui soit propre), et les paquets ne sont pas signés par NuGet.
 Vérifiez les fichiers `.nupkg` que vous avez téléchargés en suivant [l'étape 2](#checksum) et [l'étape 3](#signature) (ils figurent dans `SHA256SUMS.txt`), puis
 installez-les **uniquement** depuis ce dossier :
 
@@ -154,7 +154,7 @@ installez-les **uniquement** depuis ce dossier :
 dotnet tool install -g ContextIndex.Cli --version 0.9.0 --source ./contextindex-0.9.0
 ```
 
-`--source <folder>` garantit qu'aucun package du même nom ne provient d'un autre flux ; les packages ne sont pas publiés sur nuget.org.
+`--source <folder>` garantit qu'aucun paquet du même nom ne provient d'un autre flux ; les paquets ne sont pas publiés sur nuget.org.
 
 ## Image Docker {#docker-image}
 

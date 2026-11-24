@@ -1,11 +1,11 @@
 ---
 title: "Intégrations et MCP"
-description: "Connectez vos agents de code à ContextIndex : configuration MCP locale (stdio) et distante (HTTP), configurations client prêtes à copier, vos identifiants, aperçu de l'API HTTP et répertoire des outils MCP."
+description: "Connectez vos agents de programmation à ContextIndex : configuration MCP locale (stdio) et distante (HTTP), configurations client prêtes à copier, vos identifiants, aperçu de l'API HTTP et répertoire des outils MCP."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
 
-**Intégrations et MCP** vous permet de connecter les agents de code IA (Claude Code, VS Code, Cursor et tout autre client MCP) et vos propres
+**Intégrations et MCP** vous permet de connecter les agents de programmation IA (Claude Code, VS Code, Cursor et tout autre client MCP) et vos propres
 outils à ContextIndex. Cette page présente, pour ce serveur, les commandes exactes et les fichiers de configuration à copier, vos clés d'API, l'adresse de
 l'API HTTP et la liste des outils MCP qu'un agent peut appeler. Tout ce qu'un agent obtient par MCP est en **lecture seule** : il peut rechercher et
 lire les connaissances indexées, mais ne peut jamais modifier un dépôt, un projet ou un paramètre.
@@ -65,7 +65,7 @@ un contexte précis et sourcé — sans les laisser toucher à vos dépôts.</sp
 2. <span class="ci-ui">Utiliser la CLI ContextIndex</span> : <span class="ci-ui">Le serveur MCP s'exécute via la commande « mcp » de la CLI, sur la
    machine où s'exécute votre agent.</span> L'encadré <span class="ci-ui">CLI ContextIndex sur ce serveur</span> affiche le chemin complet de la
    CLI installée avec l'application web : à côté de celle-ci, dans son sous-dossier `cli/`, ou dans le dossier `cli/` à côté de `web/` dans
-   l'archive de la version (`cli/contextindex`, `cli\contextindex.exe` sous Windows). Les commandes des étapes suivantes utilisent ce chemin ; elles fonctionnent donc
+   l'archive de version (`cli/contextindex`, `cli\contextindex.exe` sous Windows). Les commandes des étapes suivantes utilisent ce chemin ; elles fonctionnent donc
    sans que la CLI figure dans le `PATH`. Si aucune CLI n'y est trouvée (outil .NET, image de conteneur), l'encadré affiche simplement `contextindex`
    avec la note <span class="ci-ui">Aucune CLI n'a été trouvée à côté de ce serveur ; les commandes appellent donc contextindex depuis le PATH. Installez la
    CLI comme outil .NET (les paquets ContextIndex.Cli de la version, voir DEPLOYMENT.md) ou remplacez contextindex par le chemin de
@@ -215,7 +215,7 @@ une courte description :
 
 Les quatre derniers outils n'ont pas encore de texte court dans l'interface ; la page affiche la description complète en anglais que le serveur fournit à l'agent.
 Sous la liste, la page affiche les instructions que le serveur MCP envoie à chaque agent (commencez par `search_knowledge`, ouvrez le texte intégral avec
-`get_document`, la signification des niveaux de certitude des relations *vérifiée*, *documentée* et *inférée*). Chaque outil, ses paramètres et ses
+`get_document`, la signification des niveaux de certitude des relations *vérifiée*, *documentée* et *déduite*). Chaque outil, ses paramètres et ses
 résultats : [Référence des outils](../mcp/tools).
 
 ## Problèmes et solutions {#problems-and-solutions}
@@ -238,11 +238,11 @@ résultats : [Référence des outils](../mcp/tools).
 - **Vérifier qu'un agent utilise réellement ContextIndex.** Demandez-lui d'appeler `get_project_information`, puis consultez
   [Analyse MCP](./mcp-analytics) (administrateurs) ou [Mon utilisation](./my-usage).
 
-## Pages associées {#related-pages}
+## Pages connexes {#related-pages}
 
 - [Accès API](./api-access) : créez, limitez et révoquez des clés d'API.
 - [Documentation de l'API](./api-docs) : la référence interactive de l'API.
 - [Clients OAuth](../administration/oauth-clients) : connexion des clients MCP sans clé.
-- [Connecter un agent de code](../mcp/connect-a-client), [MCP distant par HTTP](../mcp/remote-mcp), [Référence des outils](../mcp/tools).
+- [Connecter un agent de programmation](../mcp/connect-a-client), [MCP distant par HTTP](../mcp/remote-mcp), [Référence des outils](../mcp/tools).
 - [API HTTP](../http-api) et [Authentification](../http-api/authentication).
 - [Projets d'exemple](../about/example-projects) : les projets présentés dans les captures d'écran.

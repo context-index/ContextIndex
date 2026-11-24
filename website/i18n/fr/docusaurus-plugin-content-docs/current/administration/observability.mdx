@@ -217,7 +217,7 @@ le CPU, par exemple, correspond à la valeur du Gestionnaire des tâches, du Mon
 | <span class="ci-ui">Processus et runtime</span> | `process.uptime`, `contextindex.build.info` (version), `contextindex.health.status` (1, 0.5, 0), le compteur du runtime .NET (`dotnet.gc.*`, `dotnet.process.*`, `dotnet.thread_pool.*`, `dotnet.exceptions`) | `service.version` |
 
 \* uniquement avec <span class="ci-ui">Noms d'utilisateur dans les étiquettes des métriques</span>. Les jauges qui nécessitent la base de données (file d'attente, volume des connaissances, embeddings en
-attente, taille de la base de données, état de santé, qualité de la recherche, plugins) sont actualisées toutes les 15 secondes, et uniquement pendant l'export des métriques. Les métriques de HTTP API
+attente, taille de la base de données, état de santé, qualité de la recherche, plugins) sont actualisées toutes les 15 secondes, et uniquement pendant l'export des métriques. Les métriques de l'API HTTP
 et de MCP suivent les analyses des requêtes : elles sont enregistrées tant que l'option *Enregistrer les analyses des requêtes et l'historique des ressources* est activée
 ([Paramètres de supervision](./monitoring#collection)).
 
@@ -325,9 +325,9 @@ tableau de bord affiche les traces, métriques et journaux de l'hôte web sans a
    `/var/log/contextindex` ou `\\server\logs`).</span>
 3. <span class="ci-ui">Niveau minimal</span> (Information par défaut) : <span class="ci-ui">Les entrées inférieures à ce niveau ne sont pas stockées.
    Les entrées de sécurité sont toujours stockées.</span>
-4. <span class="ci-ui">Rotation à</span> (1–1024 MB, 32 par défaut) : <span class="ci-ui">Un fichier est fermé et compressé à cette taille et
+4. <span class="ci-ui">Rotation à</span> (1–1024 Mo, 32 par défaut) : <span class="ci-ui">Un fichier est fermé et compressé à cette taille et
    à minuit (UTC).</span>
-5. <span class="ci-ui">Avertir en dessous de</span> (2048 MB par défaut) : <span class="ci-ui">Espace libre du volume du dossier des journaux en dessous duquel un
+5. <span class="ci-ui">Avertir en dessous de</span> (2048 Mo par défaut) : <span class="ci-ui">Espace libre du volume du dossier des journaux en dessous duquel un
    avertissement est émis (0 = désactivé).</span>
 6. <span class="ci-ui">Vérifier le dossier</span> : teste le dossier indiqué dans le champ, avant l'enregistrement : <span class="ci-ui">Accessible en écriture, … libre(s)</span>
    ou <span class="ci-ui">Non accessible en écriture : …</span> avec la raison.
@@ -338,8 +338,8 @@ Chaque journal dispose de trois limites :
 
 | Champ | Valeur par défaut | Signification |
 |---|---|---|
-| <span class="ci-ui">Conserver pendant</span> | 0 | <span class="ci-ui">0 = conserver indéfiniment (par défaut). Les fichiers plus anciens sont supprimés.</span> (0–36,500 jours) |
-| <span class="ci-ui">Taille maximale</span> | 0 | <span class="ci-ui">0 = aucune limite (par défaut).</span> Sinon, de 16 MB à 1 TB, et au moins un fichier. |
+| <span class="ci-ui">Conserver pendant</span> | 0 | <span class="ci-ui">0 = conserver indéfiniment (par défaut). Les fichiers plus anciens sont supprimés.</span> (0–36 500 jours) |
+| <span class="ci-ui">Taille maximale</span> | 0 | <span class="ci-ui">0 = aucune limite (par défaut).</span> Sinon, de 16 Mo à 1 To, et au moins un fichier. |
 | <span class="ci-ui">Lorsque la limite est atteinte</span> | <span class="ci-ui">Arrêter et avertir</span> | <span class="ci-ui">Par défaut : arrêter de stocker les nouvelles entrées et avertir ; rien n'est supprimé.</span> <span class="ci-ui">Supprimer les fichiers les plus anciens</span> supprime à la place les fichiers les plus anciens. |
 
 :::danger[La suppression automatique nécessite une seconde confirmation]
@@ -369,7 +369,7 @@ du client, et les administrateurs sont avertis comme pour les autres modificatio
 | `observability.connection-tested` | Un test : le point de terminaison, le protocole et le résultat pour chaque signal. |
 | `logs.auto-delete-enabled` | La suppression automatique des fichiers journaux a été activée (confirmée deux fois). |
 
-La HTTP API utilise `GET` et `PUT /api/v1/admin/observability` et `POST /api/v1/admin/observability/test`
+L'API HTTP utilise `GET` et `PUT /api/v1/admin/observability` et `POST /api/v1/admin/observability/test`
 ([Référence de l'API](../http-api/reference/observability)) ; les valeurs des en-têtes y sont également accessibles uniquement en écriture.
 
 ## Pages connexes {#related-pages}
