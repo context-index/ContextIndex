@@ -141,8 +141,9 @@ public sealed class EmbeddingSpeedEstimatorTests
         Assert.Equal(12, cpu.Threads);
         Assert.InRange(cpu.TypicalSeconds!.Value * cpu.ChunksPerSecond!.Value / EmbeddingTypicalProject.ExampleChunks, 0.98, 1.02);
         Assert.Equal((EmbeddingTypicalProject.ExampleChunks, 0), (speed.TypicalChunks, speed.TypicalProjects));
-        // The integrated GPU works but is usually slower: its warning is kept.
-        Assert.Equal(EmbeddingDeviceWarnings.IntegratedGpu, Device(speed, Igpu).Warning);
+        // fp16 never runs on the integrated GPU (GPU resets): the reason instead of a speed; int8 works there with its warning.
+        Assert.Equal((false, EmbeddingHardwareReasons.IntegratedFp16), (Device(speed, Igpu).Available, Device(speed, Igpu).Reason));
+        Assert.Equal(EmbeddingDeviceWarnings.IntegratedGpu, Device(Estimate(ModelCatalog.DefaultModelId), Igpu).Warning);
 
         // The int8 model on a machine without a discrete GPU: the CPU is fastest.
         var int8 = Estimate(ModelCatalog.DefaultModelId, environment: new EmbeddingHardwareEnvironment { Gpus = [Igpu] });
@@ -190,8 +191,8 @@ public sealed class EmbeddingSpeedEstimatorTests
         var fp16 = Estimate(ModelCatalog.Fp16ModelId);
         Assert.Equal(EmbeddingSpeedConfidence.Estimated, Device(fp16, null).Confidence);
         Assert.Equal(EmbeddingSpeedConfidence.Estimated, Device(fp16, Rtx).Confidence);
-        // Nobody measured fp16 on an integrated GPU or BGE-M3 on any GPU.
-        Assert.Equal(EmbeddingSpeedConfidence.Rough, Device(fp16, Igpu).Confidence);
+        // Nobody measured BGE-M3 on any GPU (fp16 on an integrated GPU is not allowed at all).
+        Assert.Null(Device(fp16, Igpu).Confidence);
         Assert.Equal(EmbeddingSpeedConfidence.Rough, Device(Estimate(ModelCatalog.BgeM3Id), Rtx).Confidence);
         Assert.Equal(EmbeddingSpeedConfidence.Estimated, Device(Estimate(ModelCatalog.BgeM3Id), null).Confidence);
         // A Hugging Face result is rough everywhere.
@@ -222,7 +223,7 @@ public sealed class EmbeddingSpeedEstimatorTests
         // On a GPU the measurement of that GPU counts, not of another.
         var gpu = Estimate(ModelCatalog.Fp16ModelId, [Measured(ModelCatalog.Fp16ModelId, Rtx, 4_000, 10)]);
         Assert.Equal((EmbeddingSpeedConfidence.Measured, 400.0), (Device(gpu, Rtx).Confidence, Device(gpu, Rtx).ChunksPerSecond!.Value));
-        Assert.Equal(EmbeddingSpeedConfidence.Rough, Device(gpu, Igpu).Confidence);
+        Assert.False(Device(gpu, Igpu).Available);
     }
 
     [Fact]
