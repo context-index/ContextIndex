@@ -142,10 +142,12 @@ public sealed partial class DocsPartC
 
                 try
                 {
-                    await GotoAsync(live, "/admin/models");
-                    await live.Locator($"{card} [data-testid=live-usage-progress][data-running=true]").WaitForAsync(new() { Timeout = 120_000 });
+                    // The full live block is on the Hardware tab (the catalog card shows one live line and links there).
+                    await GotoAsync(live, "/admin/models?tab=hardware");
+                    const string block = "[data-testid=embedding-live-usage] [data-testid=live-usage][data-state=indexing]";
+                    await live.Locator($"{block} [data-testid=live-usage-progress][data-running=true]").First.WaitForAsync(new() { Timeout = 120_000 });
                     await SettleAsync(live);
-                    await DetailAsync(live, variant, "embeddings/live-usage", $"{card} [data-testid=live-usage]", new Regions
+                    await DetailAsync(live, variant, "embeddings/live-usage", $"{block} >> nth=0", new Regions
                     {
                         { "activity", "[data-testid=live-usage-activity]" },
                         { "device", "union:[data-testid=live-usage-gpu], [data-testid=live-usage-cpu]" },
@@ -199,8 +201,8 @@ public sealed partial class DocsPartC
             { "cpu", $"[data-testid=model-compatibility-cpu]" },
             { "gpu", $"union:[data-testid=model-compatibility-gpu], [data-testid=model-compatibility-no-gpu]" },
             { "default", "[data-testid=model-compatibility-default]" },
-            { "speed", "[data-testid=model-speed] [data-testid=model-speed-device] >> nth=0" },
-            { "confidence", "[data-testid=model-speed] [data-testid=model-speed-confidence] >> nth=0" },
+            { "speed", "[data-testid=model-speed-summary]" },
+            { "confidence", "[data-testid=model-speed-summary-confidence]" },
         }, focus: true);
     }
 

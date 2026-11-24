@@ -52,6 +52,26 @@ public sealed class EmbeddingSpeedUiTests : IAsyncDisposable
 
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
 
+    /// <summary>A catalog card: one line with the fastest device, its speed, the time and the confidence; every device behind "Show all devices".</summary>
+    [Fact]
+    public void The_summary_is_one_line_with_the_fastest_device_and_the_list_is_behind_show_all()
+    {
+        var cut = context.Render<EmbeddingSpeedBlock>(p => p.Add(s => s.Speed, Speed(ModelCatalog.Fp16ModelId)).Add(s => s.Summary, true));
+        var line = One(cut, "[data-testid=model-speed-summary]");
+        Assert.Equal("gpu:uuid:b2", line.GetAttribute("data-device"));
+        Assert.Contains("Fastest here: GPU 0: RTX 5080", line.TextContent, StringComparison.Ordinal);
+        Assert.Matches("^≈ [0-9,]+ chunks/s · .+ for a typical project$", One(cut, "[data-testid=model-speed-summary-value]").TextContent.Trim());
+        Assert.False(string.IsNullOrWhiteSpace(One(cut, "[data-testid=model-speed-summary-confidence]").TextContent));
+        var all = One(cut, "[data-testid=model-speed-all]");
+        Assert.False(all.HasAttribute("open"));
+        Assert.Contains("Show all devices", One(cut, "[data-testid=model-speed-all-summary]").TextContent, StringComparison.Ordinal);
+        Assert.Equal(4, all.QuerySelectorAll("[data-testid=model-speed-device]").Length);
+        // In the list the badges follow the value in their own element (they wrap below it, never over it).
+        var row = all.QuerySelector("[data-testid=model-speed-device][data-available=true]")!;
+        Assert.NotNull(row.QuerySelector(".ci-esp-meta > .ci-esp-value"));
+        Assert.NotNull(row.QuerySelector(".ci-esp-meta > .ci-esp-tags [data-testid=model-speed-confidence]"));
+    }
+
     [Fact]
     public void A_model_shows_its_speed_on_every_device_with_confidence_and_the_fastest_device()
     {

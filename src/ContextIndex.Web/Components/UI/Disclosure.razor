@@ -1,0 +1,29 @@
+@* A section that is closed until asked for (a native <details>: keyboard and screen readers work, no script): the summary says what is
+   inside ("Details", "Show all devices", "Offline installation"), the chevron turns when it opens. Open sets the initial state; a later
+   change of Open applies it again, a user's own toggle is kept until then. *@
+<details class="ci-disclosure @(Quiet ? "ci-disclosure-quiet" : "") @Class" open="@Open" data-testid="@TestId" @attributes="AdditionalAttributes">
+    <summary class="ci-disclosure-summary" data-testid="@($"{TestId}-summary")">
+        <span class="ci-disclosure-chevron" aria-hidden="true"><Icon Path="@Icons.ChevronRight" Size="14" StrokeWidth="2.2" /></span>
+        @if (SummaryContent is not null)
+        {
+            @SummaryContent
+        }
+        else
+        {
+            <span>@Summary</span>
+        }
+    </summary>
+    <div class="ci-disclosure-body">@ChildContent</div>
+</details>
+
+@code {
+    [Parameter] public string? Summary { get; set; }
+    [Parameter] public RenderFragment? SummaryContent { get; set; }
+    [Parameter] public bool Open { get; set; }
+    /// <summary>A plain text link look (inside cards); otherwise a bordered row.</summary>
+    [Parameter] public bool Quiet { get; set; } = true;
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string TestId { get; set; } = "disclosure";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

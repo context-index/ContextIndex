@@ -1,0 +1,34 @@
+@* An (i) button that shows an explanation on click, tap or Enter (a native popover: Escape or a click elsewhere closes it, no script). Long
+   reasons and hints stay out of the layout until asked for; the button's name says what it explains. Tone.Warning shows the warning
+   icon (something to look at). The popover opens below the button where the browser supports anchor positioning, else centred on the
+   screen; it lives in the top layer, so it never widens the page. *@
+<span class="ci-infohint ci-infohint-@ToneClass.Of(Tone) @Class" data-testid="@TestId" @attributes="AdditionalAttributes">
+    <button type="button" class="ci-infohint-button" popovertarget="@id" aria-label="@Label" title="@Label" style="@($"anchor-name:--{id}")">
+        <Icon Path="@(Tone == Tone.Warning ? Icons.Warning : Icons.Info)" Size="@Size" StrokeWidth="2" />
+    </button>
+    <span id="@id" popover="auto" class="ci-infohint-pop" role="note" style="@($"position-anchor:--{id}")" data-testid="@($"{TestId}-text")">
+        @if (ChildContent is not null)
+        {
+            @ChildContent
+        }
+        else
+        {
+            @Text
+        }
+    </span>
+</span>
+
+@code {
+    private readonly string id = UiIds.Next("hint");
+
+    /// <summary>The explanation (or <see cref="ChildContent"/>).</summary>
+    [Parameter] public string? Text { get; set; }
+    /// <summary>The accessible name of the button ("Why not?", "About this GPU").</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public Tone Tone { get; set; } = Tone.Neutral;
+    [Parameter] public int Size { get; set; } = 14;
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string TestId { get; set; } = "info-hint";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}
