@@ -581,9 +581,15 @@ and the model's row). It comes from llama.cpp itself: `llama_model_params.progre
   the value with a few atomic operations and never blocks; at most about eight updates a second are published, on the thread pool.
 - **Cancellation.** The callback returns false once the load is cancelled (the user stopped the question, the server shuts down) and
   llama.cpp stops loading; the load ends as a cancellation (never as a failed GPU or a damaged file).
-- **Accessible.** The design system's `ProgressBar` (`role="progressbar"`, `aria-valuenow`, an `aria-valuetext` with the same words);
-  screen readers hear the load at 25, 50, 75 and 100 % only (a polite live region), not at every update. Reduced motion removes the bar's
-  easing and the stripes of an estimate; right to left in Arabic; both themes; it wraps on phones.
+- **Where the layers go.** Once the placement is planned, the load reports the model's transformer layers and how many of them go to the
+  GPU (`totalLayers`, `gpuLayers`; llama.cpp keeps the first layers on the CPU and offloads the last ones). The waiting answer then shows the
+  model warm-up meter ([design system](design-system.md#motion), B7): one cell per layer, filled as the weights load, in the accent for GPU
+  layers and violet and hatched for CPU layers, with *GPU · 24 layers*, *CPU · 4 layers* and the steps (*Load the layers onto the GPU*,
+  *Prepare the context*, *Test the GPU*). Until the placement is known, and on the model card's one-line row, the logo progress (B8).
+- **Accessible.** One element is the progress bar (`role="progressbar"`, `aria-valuenow`, an `aria-valuetext` with the same words and the
+  layer counts); screen readers hear the load at 25, 50, 75 and 100 % only (a polite live region), not at every update. Reduced motion
+  removes the easing; right to left in Arabic; both themes; it wraps on phones; the card's row keeps its height whether or not the
+  placement is known.
 - **Live.** A question waiting for the load (also a second question for the same model) receives the progress in its answer stream
   (`load-progress` events, a few a second, then `ready`); the panel follows the runtime's change events (at most four refreshes a second)
   and the picker of other chat pages its 5-second refresh. HTTP: `loadProgress` in `GET /api/v1/admin/chat/runtime` (per model and per

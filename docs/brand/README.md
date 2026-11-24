@@ -87,6 +87,16 @@ Its arms are wide enough to stay legible at 24–32 px.
 While the assistant thinks or writes, the sparkle pulses gently (scale and opacity, 1.6 s); there is no motion under
 `prefers-reduced-motion`. The assistant mark is for the assistant only - never use it as the product logo.
 
+## Loading animations
+
+The "no effects on the mark" rule above has one accepted exception: loading states. The motion catalogue of the web UI
+([design system](../design-system.md#motion)) animates parts of the mark while something loads or runs - the index lines draw in
+(loading), a stroke runs along the frame (busy), the dot breathes (live), orbits the frame (background work) or turns into the
+assistant's sparkle (an answer starts), the whole mark builds itself (app start), the frame fills with the share done (progress). The
+geometry, stroke weights and colours never change, the mark is never rotated, skewed or mirrored, the simplified geometry is used at
+32 px and below, and the reduced-motion versions are still or nearly still. An animated mark always stands for a state and comes with
+its words; the static logo (`BrandMark`, `BrandLogo`, the favicon, the lockups) never animates.
+
 ## In the product
 
 | Place | Variant |
