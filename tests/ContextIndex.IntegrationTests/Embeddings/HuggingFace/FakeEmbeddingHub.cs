@@ -99,7 +99,7 @@ public sealed class FakeEmbeddingHub : HttpMessageHandler
                 return Json($$"""
                     {"id":"{{repository}}","sha":"{{Commit}}","gated":{{(Gated ? "\"manual\"" : "false")}},"pipeline_tag":"{{(export ? "feature-extraction" : "sentence-similarity")}}",
                      "library_name":"{{(export ? "transformers.js" : "sentence-transformers")}}","downloads":1234,"likes":56,"lastModified":"2026-10-01T10:00:00.000Z",
-                     "tags":["onnx","bert","en","de","license:{{License}}"{{(export ? $",\"base_model:{Repository}\"" : "")}}],
+                     "tags":["onnx","bert","en","de"{{(export ? $",\"base_model:{Repository}\"" : $",\"license:{License}\"")}}],
                      "config":{"model_type":"bert"},"siblings":[{{siblings}}]}
                     """);
             }

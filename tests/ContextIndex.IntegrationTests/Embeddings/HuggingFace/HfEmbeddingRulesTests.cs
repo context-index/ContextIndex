@@ -399,9 +399,50 @@ public sealed class HfEmbeddingRulesTests
     }
 
     [Fact]
+    public void Models_from_hugging_face_go_through_the_embedding_hardware_rules_like_catalog_models()
+    {
+        var environment = new EmbeddingHardwareEnvironment
+        {
+            Gpus = [new EmbeddingGpu { StableId = "gpu-1", Name = "Test GPU", Kind = ContextIndex.Modules.Chat.Runtime.GpuDeviceKind.Discrete, DedicatedMemoryBytes = 8L << 30 }],
+        };
+        // Before the download: the file's precision and size decide (half precision is made for the GPU).
+        var fp16 = EmbeddingHardwareResolver.Resolve(environment, EmbeddingDeviceChoices.Auto, EmbeddingDeviceSource.Default, "hf-x-fp16-00000000",
+            new EmbeddingModelTraits(GpuRecommended: true, Bytes: 250L << 20));
+        Assert.True(fp16.UsesGpu);
+        var int8 = EmbeddingHardwareResolver.Resolve(environment, EmbeddingDeviceChoices.Auto, EmbeddingDeviceSource.Default, "hf-x-int8-00000000",
+            new EmbeddingModelTraits(GpuRecommended: false, Bytes: 120L << 20));
+        Assert.False(int8.UsesGpu);
+        Assert.Equal(EmbeddingHardwareReasons.AutoCpu, int8.Reason);
+        var huge = EmbeddingHardwareResolver.Options(environment, "hf-x-fp32-00000000", new EmbeddingModelTraits(false, 6L << 30));
+        Assert.Equal(EmbeddingHardwareReasons.GpuMemory, Assert.Single(huge, o => o.Gpu is not null).Reason);
+
+        // Installed: resolved from its manifest (PreferGpu of a half-precision file) without traits.
+        var manifest = new HfEmbeddingManifest
+        {
+            Id = "hf-rules-fp16-0badc0de", DisplayName = "rules (fp16)", Repository = "acme/rules", Revision = new string('c', 40), OnnxPath = "onnx/model_fp16.onnx",
+            Precision = "fp16", PreferGpu = true, Dimensions = 8,
+            Files = [new HfEmbeddingManifestFile { RemotePath = "onnx/model_fp16.onnx", LocalName = "model.onnx", Sha256 = new string('d', 64), SizeBytes = 250L << 20 }],
+        };
+        HfEmbeddingModels.Register(manifest);
+        try
+        {
+            Assert.True(EmbeddingHardwareResolver.Resolve(environment, EmbeddingDeviceChoices.Auto, EmbeddingDeviceSource.Default, manifest.Id).UsesGpu);
+            Assert.Null(Assert.Single(EmbeddingHardwareResolver.Options(environment, manifest.Id), o => o.Gpu is not null).Warning);
+        }
+        finally
+        {
+            HfEmbeddingModels.Remove(manifest.Id);
+        }
+    }
+
+    [Fact]
     public void A_license_that_is_not_permissive_is_warned_and_must_be_accepted()
     {
         Assert.Equal(HfCheckLevel.Ok, Check(HfEmbeddingCompatibility.Evaluate(Repository(), Variant(), Onnx(), Machine, 4), "license").Level);
+        // A conversion without a license of its own: the base model's license as a hint, the acceptance is still required.
+        var hint = HfEmbeddingCompatibility.Evaluate(Repository() with { License = null, BaseModel = "BAAI/bge-small-en-v1.5", BaseModelLicense = "mit" }, Variant(), Onnx(), Machine, 4);
+        Assert.Contains("BAAI/bge-small-en-v1.5 is licensed mit", Check(hint, "license-base").Message, StringComparison.Ordinal);
+        Assert.Equal(HfCheckLevel.Warning, Check(hint, "license-base").Level);
         var restricted = HfEmbeddingCompatibility.Evaluate(Repository(license: "cc-by-nc-4.0"), Variant(), Onnx(), Machine, 4);
         Assert.Equal(HfCheckLevel.Warning, Check(restricted, "license").Level);
         Assert.True(restricted.Compatible);

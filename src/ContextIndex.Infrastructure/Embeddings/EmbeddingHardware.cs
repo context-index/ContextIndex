@@ -199,9 +199,20 @@ public sealed record EmbeddingDevicePlan
     public string PlacementKey => Gpu is { } gpu ? $"gpu:{gpu.AdapterIndex}" : "cpu";
 }
 
+/// <summary>
+/// What the placement needs to know about a model that is not (yet) resolvable by <see cref="ModelCatalog.Find"/>: a Hugging Face export before
+/// its download (its files' size and whether its precision is made for the GPU).
+/// </summary>
+public sealed record EmbeddingModelTraits(bool GpuRecommended, long Bytes);
+
 /// <summary>Resolves a profile's placement from the choices, the configuration and what the machine and build offer (pure; unit-tested).</summary>
 public static class EmbeddingHardwareResolver
 {
+    /// <summary>The traits of a known model (built-in or installed from Hugging Face); null for an unknown one.</summary>
+    private static EmbeddingModelTraits? TraitsOf(string? model) => model is null ? null : ModelCatalog.Find(model) is { } catalog
+        ? new EmbeddingModelTraits(catalog.PreferGpu, catalog.TotalBytes)
+        : null;
+
     public static EmbeddingDevicePlan Resolve(EmbeddingHardwareEnvironment environment, EmbeddingHardwareSettings settings, string profileId, string model)
     {
         var own = settings.For(profileId);
@@ -209,11 +220,12 @@ public static class EmbeddingHardwareResolver
     }
 
     /// <summary>The placement of <paramref name="model"/> with <paramref name="choice"/>.</summary>
-    public static EmbeddingDevicePlan Resolve(EmbeddingHardwareEnvironment environment, string choice, EmbeddingDeviceSource source, string model)
+    public static EmbeddingDevicePlan Resolve(EmbeddingHardwareEnvironment environment, string choice, EmbeddingDeviceSource source, string model,
+        EmbeddingModelTraits? traits = null)
     {
-        var catalog = ModelCatalog.Find(model);
-        var recommended = catalog?.PreferGpu == true;
-        var needed = GpuMemoryNeeded(catalog?.TotalBytes ?? 0);
+        traits ??= TraitsOf(model);
+        var recommended = traits?.GpuRecommended == true;
+        var needed = GpuMemoryNeeded(traits?.Bytes ?? 0);
         EmbeddingDevicePlan Cpu(string reason) => new() { Choice = choice, Source = source, Reason = reason, GpuRecommended = recommended, GpuMemoryBytes = needed };
         EmbeddingDevicePlan On(EmbeddingGpu gpu, string? reason = null) =>
             new() { Choice = choice, Source = source, Gpu = gpu, Reason = reason, GpuRecommended = recommended, GpuMemoryBytes = needed };
@@ -246,16 +258,16 @@ public static class EmbeddingHardwareResolver
     /// GPU, each enabled only when it can work here (else with the reason), with a warning where it works but is not a good idea, and the
     /// placement it gives.
     /// </summary>
-    public static IReadOnlyList<EmbeddingDeviceOption> Options(EmbeddingHardwareEnvironment environment, string? model)
+    public static IReadOnlyList<EmbeddingDeviceOption> Options(EmbeddingHardwareEnvironment environment, string? model, EmbeddingModelTraits? traits = null)
     {
         var probe = model ?? "";
-        var catalog = model is null ? null : ModelCatalog.Find(model);
-        var needed = GpuMemoryNeeded(catalog?.TotalBytes ?? 0);
+        var catalog = traits ?? TraitsOf(model);
+        var needed = GpuMemoryNeeded(catalog?.Bytes ?? 0);
         var source = model is null ? EmbeddingDeviceSource.Default : EmbeddingDeviceSource.Profile;
         var options = new List<EmbeddingDeviceOption>
         {
-            new(EmbeddingDeviceChoices.Auto, null, true, null, null, model is null ? null : Resolve(environment, EmbeddingDeviceChoices.Auto, source, probe)),
-            new(EmbeddingDeviceChoices.Cpu, null, true, null, null, model is null ? null : Resolve(environment, EmbeddingDeviceChoices.Cpu, source, probe)),
+            new(EmbeddingDeviceChoices.Auto, null, true, null, null, model is null ? null : Resolve(environment, EmbeddingDeviceChoices.Auto, source, probe, catalog)),
+            new(EmbeddingDeviceChoices.Cpu, null, true, null, null, model is null ? null : Resolve(environment, EmbeddingDeviceChoices.Cpu, source, probe, catalog)),
         };
         var blocked = environment.GpuUnsupported ?? (environment.Configured == EmbeddingAcceleration.Cpu ? EmbeddingHardwareReasons.ConfigurationCpu : null);
         foreach (var gpu in environment.Gpus)
@@ -265,11 +277,11 @@ public static class EmbeddingHardwareResolver
             if (reason is null)
             {
                 if (!gpu.DiscreteLike) warning = EmbeddingDeviceWarnings.IntegratedGpu;
-                else if (catalog is not null && !catalog.PreferGpu) warning = EmbeddingDeviceWarnings.CpuModel;
+                else if (catalog is not null && !catalog.GpuRecommended) warning = EmbeddingDeviceWarnings.CpuModel;
                 else if (catalog is null && model is not null) warning = EmbeddingDeviceWarnings.UntestedModel;
             }
             var choice = EmbeddingDeviceChoices.Gpu(gpu);
-            options.Add(new EmbeddingDeviceOption(choice, gpu, reason is null, reason, warning, model is null ? null : Resolve(environment, choice, source, probe)));
+            options.Add(new EmbeddingDeviceOption(choice, gpu, reason is null, reason, warning, model is null ? null : Resolve(environment, choice, source, probe, catalog)));
         }
         return options;
     }

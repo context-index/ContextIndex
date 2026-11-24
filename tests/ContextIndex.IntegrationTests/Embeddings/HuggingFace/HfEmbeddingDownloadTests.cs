@@ -107,6 +107,10 @@ public sealed class HfEmbeddingDownloadTests : IAsyncLifetime
         Assert.Equal("query: ", repository.QueryPrefix);
         Assert.Contains(FakeEmbeddingHub.Repository, Assert.Single(check!.Checks, c => c.Code == "pooling").Message, StringComparison.Ordinal);
         Assert.DoesNotContain(check.Checks, c => c.Code == "pooling-none");
+        // It declares no license: the base model's as a hint, the acceptance is still required.
+        Assert.Null(repository.License);
+        Assert.Equal("mit", repository.BaseModelLicense);
+        Assert.Equal(HfCheckLevel.Warning, Assert.Single(check.Checks, c => c.Code == "license-base").Level);
     }
 
     [Fact]
