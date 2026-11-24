@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>Nur freigegebenes Wissen</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# Versuch} other {# Versuche}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Audit-Ereignisse</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>Aufbewahrung Audit (Tage)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>Sicherheitsrelevante Ereignisse: Anmeldungen, Berechtigungsänderungen, API-Schlüssel und Konfiguration.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>Audit-Einträge löschen nach (Tagen)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Jede Änderung und jeder Export: wer, wann, wie, was sich geändert hat (alt → neu) und das Ergebnis.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# Ereignis} other {# Ereignisse}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>automatisch</value></data>
   <data name="Available" xml:space="preserve"><value>Verfügbar</value></data>
@@ -4807,6 +4807,20 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Einmal erlauben</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Nur für diese Antwort. Die Unterhaltung bleibt, wie sie ist, und ich frage beim nächsten Mal wieder.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Zugriff einmal erlaubt · Projekte ({0})</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>Bereich</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>Alle Bereiche</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>Alle Kanäle</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>Benutzeroberfläche</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>HTTP-API</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>Befehlszeile</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>System</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>Ganze Tage in UTC.</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>geändert zu</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Audit-Einträge automatisch löschen</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>Audit-Einträge, die älter als {0} Tage sind, werden täglich endgültig gelöscht. Die Änderung und jede Bereinigung werden im Audit-Protokoll festgehalten. Willst du sie automatisch löschen?</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>0 behält Audit-Einträge für immer (Standard). Das Löschen einzuschalten braucht eine zweite Bestätigung.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Audit-Einträge automatisch zu löschen braucht eine zweite Bestätigung: Einträge, die älter als die Aufbewahrungsfrist sind, werden täglich endgültig gelöscht.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>Ersteinrichtung · Schritt 2 von 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>Ersteinrichtung · Schritt 3 von 3 (optional)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>Jede Ersteinrichtung braucht das einmalige Einrichtungs-Token. Es wird nie auf dieser Seite angezeigt. Du findest es:</value></data>

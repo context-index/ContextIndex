@@ -95,7 +95,6 @@
   <data name="Ask_a_question_3a533d7e" xml:space="preserve"><value>Υποβολή ερώτησης</value></data>
   <data name="Ask_a_question_or_6ba5d7f6" xml:space="preserve"><value>Υποβολή ερώτησης (ή regenerate=true: αντικατάσταση της τελευταίας απάντησης)· η απάντηση μεταδίδεται ως server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).</value></data>
   <data name="Audit_events_to_return_771278e2" xml:space="preserve"><value>Συμβάντα ελέγχου προς επιστροφή (τα νεότερα πρώτα, 1-2000).</value></data>
-  <data name="Audit_log_newest_first_b8e3c9d4" xml:space="preserve"><value>Αρχείο ελέγχου (τα νεότερα πρώτα).</value></data>
   <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>Η πιστοποίηση έγινε, αλλά λείπει ο ρόλος, το δικαίωμα στο έργο, η συνεδρία ή η κεφαλίδα CSRF</value></data>
   <data name="Automatic_d461a493" xml:space="preserve"><value>Αυτόματα</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>Αυτόματα (προεπιλεγμένη GPU)</value></data>
@@ -778,4 +777,19 @@ strings, οι τιμές null παραλείπονται.
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>Η κεφαλίδα Location δείχνει στο GET /api/v1/monitoring/indexing/runs/{runId}: την κατάσταση, τους χρόνους και τη ζωντανή πρόοδο της εκτέλεσης.</value></data>
   <data name="One_reference_query_with_193de5e0" xml:space="preserve"><value>Ένα ερώτημα αναφοράς με την τελευταία αξιολόγησή του· το Location ενός ερωτήματος αναφοράς που δημιουργήθηκε.</value></data>
   <data name="One_system_webhook_never_4f4fa432" xml:space="preserve"><value>Ένα webhook συστήματος (ποτέ η URL ή τα μυστικά)· το Location ενός webhook που δημιουργήθηκε.</value></data>
+  <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>Αρχείο ελέγχου (τα νεότερα πρώτα), με φίλτρα κατά δράστη, ενέργεια, περιοχή, κανάλι, στόχο και χρόνο.</value></data>
+  <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor, target: μέρος του κειμένου (χωρίς διάκριση πεζών-κεφαλαίων· το actor ταιριάζει και ακριβώς με το αναγνωριστικό χρήστη)· action: μια ενέργεια του καταλόγου (βρίσκει και εγγραφές που αποθηκεύτηκαν με το όνομά της πριν από μετονομασία) ή μέρος ονόματος· area: user, project, chat, ...· channel: ui|api|mcp|cli|system· from/to: UTC (το to εξαιρείται)· failuresOnly=true. Το X-Total-Count περιέχει τον αριθμό των αποτελεσμάτων.</value></data>
+  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Εξαγωγή του αρχείου ελέγχου ως CSV (προεπιλογή) ή JSON με τα φίλτρα του GET /admin/audit (τα νεότερα πρώτα, έως 100.000 εγγραφές· καταγράφεται στον έλεγχο).</value></data>
+  <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: το 0 (προεπιλογή) διατηρεί τις εγγραφές ελέγχου για πάντα. Η ενεργοποίηση ή η σύντμηση της αυτόματης διαγραφής τους απαιτεί τη δεύτερη επιβεβαίωση confirmAuditCleanup=true (χωρίς αυτήν: 400 στο AuditRetentionDays)· η αλλαγή και κάθε εκκαθάριση καταγράφονται.</value></data>
+  <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>Μόνο εγγραφές των οποίων ο δράστης περιέχει αυτό το κείμενο ή το αναγνωριστικό χρήστη είναι αυτή η τιμή.</value></data>
+  <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>Μια ενέργεια του καταλόγου (και το όνομά της πριν από μετονομασία) ή μέρος ονόματος ενέργειας.</value></data>
+  <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>Όλες οι ενέργειες μιας περιοχής (user, project, chat, ...).</value></data>
+  <data name="Only_entries_that_arrived_8f01cbde" xml:space="preserve"><value>Μόνο εγγραφές που έφτασαν μέσω αυτού του καναλιού.</value></data>
+  <data name="User_interface_493fbaf2" xml:space="preserve"><value>Διεπαφή χρήστη</value></data>
+  <data name="MCP_53f13ae9" xml:space="preserve"><value>MCP</value></data>
+  <data name="Command_line_tool_b616e6d2" xml:space="preserve"><value>Εργαλείο γραμμής εντολών</value></data>
+  <data name="Scheduler_background_services_and_71ada2af" xml:space="preserve"><value>Χρονοπρογραμματιστής, υπηρεσίες παρασκηνίου και εκκίνηση</value></data>
+  <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>Μόνο εγγραφές των οποίων ο στόχος περιέχει αυτό το κείμενο.</value></data>
+  <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>Μόνο αποτυχημένες ενέργειες.</value></data>
+  <data name="Second_confirmation_for_turning_98258682" xml:space="preserve"><value>Δεύτερη επιβεβαίωση για την ενεργοποίηση ή τη σύντμηση της αυτόματης διαγραφής εγγραφών ελέγχου (AuditRetentionDays).</value></data>
 </root>

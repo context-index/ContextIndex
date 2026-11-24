@@ -95,7 +95,6 @@
   <data name="Ask_a_question_3a533d7e" xml:space="preserve"><value>طرح سؤال</value></data>
   <data name="Ask_a_question_or_6ba5d7f6" xml:space="preserve"><value>طرح سؤال (أو regenerate=true: استبدال الإجابة الأخيرة)؛ تُبَث الإجابة على هيئة أحداث مرسَلة من الخادم (started، tool، evidence، web، queued، generating، reasoning، token، consent-required، done | error).</value></data>
   <data name="Audit_events_to_return_771278e2" xml:space="preserve"><value>أحداث التدقيق المطلوب إرجاعها (الأحدث أولًا، 1-2000).</value></data>
-  <data name="Audit_log_newest_first_b8e3c9d4" xml:space="preserve"><value>سجل التدقيق (الأحدث أولًا).</value></data>
   <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>تمت المصادقة، لكن الدور أو إذن المشروع أو الجلسة أو ترويسة CSRF غير متوفر</value></data>
   <data name="Automatic_d461a493" xml:space="preserve"><value>تلقائي</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>تلقائي (GPU الافتراضية)</value></data>
@@ -778,4 +777,19 @@
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>تشير ترويسة Location إلى GET /api/v1/monitoring/indexing/runs/{runId}: حالة التشغيل وتوقيتاته وتقدمه المباشر.</value></data>
   <data name="One_reference_query_with_193de5e0" xml:space="preserve"><value>استعلام مرجعي واحد مع آخر تقييم له؛ عنوان Location لاستعلام مرجعي مُنشأ.</value></data>
   <data name="One_system_webhook_never_4f4fa432" xml:space="preserve"><value>Webhook نظام واحد (دون عنوان URL أو الأسرار أبدًا)؛ عنوان Location لـ Webhook مُنشأ.</value></data>
+  <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>سجل التدقيق (الأحدث أولًا)، قابل للتصفية حسب المنفّذ والإجراء والمجال والقناة والهدف والوقت.</value></data>
+  <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor وtarget: جزء من النص (دون تمييز حالة الأحرف؛ يطابق actor أيضًا معرّف المستخدم تمامًا)؛ action: إجراء من الفهرس (يجد أيضًا السجلات المحفوظة باسمه قبل إعادة التسمية) أو جزء من اسم؛ area: user وproject وchat وغيرها؛ channel: ui|api|mcp|cli|system؛ from/to: بتوقيت UTC (to غير شامل)؛ failuresOnly=true. يحتوي X-Total-Count على عدد النتائج المطابقة.</value></data>
+  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>تصدير سجل التدقيق بصيغة CSV (الافتراضية) أو JSON بمرشحات GET /admin/audit (الأحدث أولًا، 100,000 سجل على الأكثر؛ يُسجَّل في التدقيق).</value></data>
+  <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: القيمة 0 (الافتراضية) تحتفظ بسجلات التدقيق إلى الأبد. يتطلب تفعيل حذفها التلقائي أو تقصير مدته التأكيد الثاني confirmAuditCleanup=true (بدونه: 400 على AuditRetentionDays)؛ ويُسجَّل التغيير وكل عملية تنظيف في التدقيق.</value></data>
+  <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>فقط السجلات التي يحتوي منفّذها على هذا النص أو التي يساوي معرّف مستخدمها هذه القيمة.</value></data>
+  <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>إجراء من الفهرس (وكذلك اسمه قبل إعادة التسمية) أو جزء من اسم إجراء.</value></data>
+  <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>كل إجراءات مجال ما (user وproject وchat وغيرها).</value></data>
+  <data name="Only_entries_that_arrived_8f01cbde" xml:space="preserve"><value>فقط السجلات التي وصلت عبر هذه القناة.</value></data>
+  <data name="User_interface_493fbaf2" xml:space="preserve"><value>واجهة المستخدم</value></data>
+  <data name="MCP_53f13ae9" xml:space="preserve"><value>MCP</value></data>
+  <data name="Command_line_tool_b616e6d2" xml:space="preserve"><value>أداة سطر الأوامر</value></data>
+  <data name="Scheduler_background_services_and_71ada2af" xml:space="preserve"><value>المجدول والخدمات الخلفية وبدء التشغيل</value></data>
+  <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>فقط السجلات التي يحتوي هدفها على هذا النص.</value></data>
+  <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>الإجراءات الفاشلة فقط.</value></data>
+  <data name="Second_confirmation_for_turning_98258682" xml:space="preserve"><value>التأكيد الثاني لتفعيل الحذف التلقائي لسجلات التدقيق أو تقصير مدته (AuditRetentionDays).</value></data>
 </root>

@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>Approved knowledge only</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# attempt} other {# attempts}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Audit events</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>Audit retention (days)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>Security-relevant events: sign-ins, permission changes, API keys and configuration.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>Delete audit entries after (days)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Every change and every export: who, when, how, what changed (old → new) and the result.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# event} other {# events}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>auto</value></data>
   <data name="Available" xml:space="preserve"><value>Available</value></data>
@@ -4820,6 +4820,20 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Allow once</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Only for this answer. The conversation stays as it is, and I'll ask again next time.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Access allowed once · Projects ({0})</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>Area</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>All areas</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>All channels</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>User interface</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>Command line</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>System</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>Whole days in UTC.</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>changed to</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Delete audit entries automatically</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>Audit entries older than {0} days will be deleted permanently every day. The change and every cleanup are recorded in the audit log. Delete them automatically?</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>0 keeps audit entries forever (the default). Turning the deletion on needs a second confirmation.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Deleting audit entries automatically needs a second confirmation: entries older than the retention are deleted permanently every day.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>First run · step 2 of 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>First run · step 3 of 3 (optional)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>Every first-run setup needs the one-time setup token. It is never shown on this page. You find it:</value></data>

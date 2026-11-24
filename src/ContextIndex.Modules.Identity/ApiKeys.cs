@@ -51,7 +51,8 @@ public sealed class ApiKeyService(IIdentityDb db, IProjectsDb projects, IAuditLo
         await audit.WriteAsync(new AuditEvent
         {
             Actor = scope.DisplayName, ActorId = scope.UserId, Action = "apikey.created", Target = $"{key.Prefix} ({key.Name})",
-            Details = requested.Count > 0 ? "projects: " + string.Join(",", requested) : "projects: owner's access",
+            Details = (requested.Count > 0 ? "projects: " + string.Join(",", requested) : "projects: owner's access") +
+                      $"; expires: {(key.ExpiresAt is { } expires ? expires.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : "never")}; key id: {key.Id}",
         }, cancellationToken);
         return new CreatedApiKey(key, secret);
     }

@@ -338,7 +338,7 @@ public sealed class PasswordRecoveryService(
             gate.Invalidate(user.Id);
         }
         CodeThrottle.Reset(key);
-        await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "user.recovery_code_used", Target = user.UserName,
+        await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "user.recovery-code-used", Target = user.UserName,
             Details = $"password reset with a recovery code; {left} unused code(s) left; all sessions ended" }, cancellationToken);
         return PasswordRecoveryResult.Of(PasswordRecoveryOutcome.Succeeded);
     }

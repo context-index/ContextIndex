@@ -363,7 +363,7 @@ public sealed class ChatModesTests(ChatModesFixture fixture) : IClassFixture<Cha
             Assert.Equal("admin", saved!.WebSearch.ConsentBy);
             using var scope = Factory.Services.CreateScope();
             var audit = scope.ServiceProvider.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>().AuditEvents;
-            Assert.True(await audit.AnyAsync(a => a.Action == "chat.web-search-consent"));
+            Assert.True(await audit.AnyAsync(a => a.Action == "chat.web-search-consented"));
             Assert.True(await audit.AnyAsync(a => a.Action == "chat.settings-changed" && a.Details!.Contains("webSearch.enabled: false -> true")));
             // Users see the toggle now.
             var status = await reader.GetFromJsonAsync<ChatStatus>("/api/v1/chat/status", ChatTestFactory.JsonOptions);

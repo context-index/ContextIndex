@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>Apenas conhecimento aprovado</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# tentativa} other {# tentativas}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Eventos de auditoria</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>Retenção da auditoria (dias)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>Eventos relevantes para a segurança: inícios de sessão, alterações de permissões, chaves de API e configuração.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>Eliminar entradas de auditoria após (dias)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Cada alteração e cada exportação: quem, quando, como, o que mudou (antigo → novo) e o resultado.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# evento} other {# eventos}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>auto</value></data>
   <data name="Available" xml:space="preserve"><value>Disponível</value></data>
@@ -4807,6 +4807,20 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Permitir uma vez</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Apenas para esta resposta. A conversa mantém-se como está e voltarei a perguntar da próxima vez.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Acesso permitido uma vez · Projetos ({0})</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>Área</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>Todas as áreas</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>Todos os canais</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>Interface do utilizador</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>API HTTP</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>Linha de comandos</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>Sistema</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>Dias completos em UTC.</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>alterado para</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Eliminar automaticamente as entradas de auditoria</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>As entradas de auditoria com mais de {0} dias serão eliminadas definitivamente todos os dias. A alteração e cada limpeza ficam registadas no registo de auditoria. Eliminá-las automaticamente?</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>0 mantém as entradas de auditoria para sempre (predefinição). Ativar a eliminação requer uma segunda confirmação.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Eliminar automaticamente as entradas de auditoria requer uma segunda confirmação: as entradas mais antigas do que o período de retenção são eliminadas definitivamente todos os dias.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>Primeira execução · passo 2 de 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>Primeira execução · passo 3 de 3 (opcional)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>Cada primeira configuração precisa do token de configuração de utilização única. Nunca é mostrado nesta página. Encontra-o:</value></data>
