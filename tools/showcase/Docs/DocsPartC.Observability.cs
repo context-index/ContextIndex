@@ -55,8 +55,8 @@ public sealed partial class DocsPartC
         log("  observability: local OTLP receiver, usage statistics with feature usage");
         otlpReceiver = await LocalOtlpReceiver.StartAsync(OtlpPort, log);
 
-        // The logs need no staged entry: the usage seeding's MCP calls leave a real error with its exception and trace id (get_document
-        // of a document that is not in the index), and the seeded sign-ins real warnings.
+        // The logs need no staged entry: the seeded sign-ins leave real warnings; the error entry of logs/entry comes from a failed
+        // download on a host of its own (CaptureLogEntryAsync).
         await host.Services.GetRequiredService<LogStore>().FlushAsync();
 
         // Both switches of Usage statistics on (they are on by default; a development build has no receiver, nothing is sent).
@@ -253,27 +253,7 @@ public sealed partial class DocsPartC
             { "buttons", ".ci-cluster:has([data-testid=logs-search])" },
         });
 
-        // A real error entry in the drawer: the MCP call of the usage seeding for a document that is not in the index.
-        await SearchLogsAsync(page, "Error", "get_document");
-        if (await page.Locator("[data-testid=logs-open-entry]").CountAsync() == 0)
-        {
-            Fail($"logs/entry [{variant}]", new InvalidOperationException("no error entry of get_document in the log store"));
-        }
-        else
-        {
-            await page.Locator("[data-testid=logs-open-entry]").First.ClickAsync();
-            await page.Locator("[data-testid=logs-entry-exception]").WaitForAsync();
-            await SettleAsync(page);
-            await DetailAsync(page, variant, "logs/entry", "[data-testid=logs-entry]", new Regions
-            {
-                { "facts", "dl.logs-facts" },
-                { "message", "[data-testid=logs-entry-message]" },
-                { "exception", "[data-testid=logs-entry-exception]" },
-                { "related", ".ci-drawer-body > .ci-cluster" },
-            }, focus: true);
-            await page.Keyboard.PressAsync("Escape");
-            await page.WaitForTimeoutAsync(300);
-        }
+        // The entry drawer (logs/entry) comes from a host of its own with a real failed download (CaptureLogEntryAsync).
 
         // Send by e-mail (not sent).
         await GotoAsync(page, "/admin/logs");

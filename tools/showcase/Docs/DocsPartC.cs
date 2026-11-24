@@ -50,11 +50,14 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
         host = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), dataDirectory, services =>
         {
             DocsResourceProbe.Register(services);
+            // Hugging Face and the release feed answer from local stand-ins (no network).
+            StandIns.Register(services);
             if (options.HashEmbeddings) services.AddSingleton<ContextIndex.Core.Plugins.IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
         }, new Dictionary<string, string>
         {
             // No raised rate limits: the pages show the configured limits (Diagnostics, budgets), and the seeding stays well below them.
             ["ContextIndex:Monitoring:InstanceName"] = InstanceName,
+            ["ContextIndex:Updates:Repository"] = DocsStandIns.ReleaseRepository,
             ["ContextIndex:Chat:ModelsDirectory"] = modelsDirectory,
         });
         try
@@ -72,6 +75,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             await SeedDevelopersAsync();
             await SeedAdministrationAsync();
             await SeedObservabilityAsync();
+            await SeedFeaturesAsync();
             await SeedSettingsAsync();
 
             await AcknowledgeResourceAlertsAsync();
@@ -89,7 +93,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
                          {
                              ("user guide", CaptureUserGuideAsync), ("monitoring", CaptureMonitoringAsync), ("developers", CaptureDevelopersAsync),
                              ("administration", CaptureAdministrationAsync), ("settings", CaptureSettingsAsync),
-                             ("observability", CaptureObservabilityAsync),
+                             ("observability", CaptureObservabilityAsync), ("features", CaptureFeaturesAsync),
                          })
                 {
                     if (!Area(area)) continue;
@@ -121,6 +125,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
         foreach (var (area, capture) in new (string, Func<IBrowser, Task>)[]
                  {
                      ("central", CaptureCentralAsync), ("sign-in", CaptureSignInAsync), ("mail", CaptureEmailLayoutAsync),
+                     ("offline", CaptureLogEntryAsync),
                  })
         {
             if (!Area(area) || Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is { } selected && !selected.Contains(area, StringComparison.Ordinal))
@@ -141,14 +146,14 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
     /// <summary>
     /// CONTEXTINDEX_DOCS_AREAS=sign-in,observability limits a run to some areas (for work on their captures; the others keep their
     /// captures): the areas of the main host (user guide, monitoring, developers, administration, settings, observability; "main" for all
-    /// of them) and the hosts of their own (central, sign-in, mail).
+    /// of them) and the hosts of their own (central, sign-in, mail, offline).
     /// </summary>
     private static bool Area(string area)
     {
         if (Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_AREAS") is not { Length: > 0 } value) return true;
         var areas = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var main = area is "user guide" or "monitoring" or "developers" or "administration" or "settings" or "observability";
-        return areas.Contains(area) || area == "main" && areas.Any(a => a is "main" or "user guide" or "monitoring" or "developers" or "administration" or "settings" or "observability")
+        var main = area is "user guide" or "monitoring" or "developers" or "administration" or "settings" or "observability" or "features";
+        return areas.Contains(area) || area == "main" && areas.Any(a => a is "main" or "user guide" or "monitoring" or "developers" or "administration" or "settings" or "observability" or "features")
                || main && areas.Contains("main");
     }
 
