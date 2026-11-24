@@ -194,6 +194,7 @@ public static class DependencyInjection
 
         // Embeddings
         services.AddSingleton<EmbeddingHardwareStore>();
+        services.TryAddSingleton<IEmbeddingGpuDetector, SystemEmbeddingGpuDetector>();
         services.AddSingleton<EmbeddingHardwareProbe>();
         services.AddSingleton<IEmbeddingDevicePlanner, EmbeddingDevicePlanner>();
         services.AddScoped<EmbeddingHardwareService>();

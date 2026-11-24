@@ -5507,4 +5507,70 @@
   <data name="MailLinkButton" xml:space="preserve"><value>Sign in</value></data>
   <data name="MailLinkNote" xml:space="preserve"><value>The link works only in the browser where it was requested. If you did not ask for it, ignore this e-mail.</value></data>
   <data name="MailLinkReason" xml:space="preserve"><value>You receive this e-mail because a sign-in link was requested for your account. Security e-mails cannot be turned off.</value></data>
+  <data name="EmbeddingTabHardware" xml:space="preserve"><value>Hardware</value></data>
+  <data name="EmbHwHint" xml:space="preserve"><value>Local (ONNX) embedding models run on this machine, on the CPU or on a GPU. Choose a default for all models and, where needed, a profile's own hardware. Options that cannot work here are disabled with the reason. Changes apply without a restart: a loaded model is loaded again on the new hardware at its next use, and a running indexing run continues there.</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>GPU embeddings use DirectML, which exists only on Windows. On this operating system local embedding models run on the CPU.</value></data>
+  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>This build embeds on the CPU only: its ONNX Runtime has no DirectML. Windows builds with DirectML can use the GPU (docs/CONFIGURATION.md, GPU acceleration).</value></data>
+  <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>The deployment allows only the CPU for embeddings (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
+  <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>No GPU was found that DirectML can use, so local embedding models run on the CPU.</value></data>
+  <data name="EmbHwGpus" xml:space="preserve"><value>Detected GPUs</value></data>
+  <data name="EmbHwGpusHint" xml:space="preserve"><value>DirectML numbers the GPUs in Windows' adapter order, which can differ from the order of the chat runtime (Vulkan); both are shown.</value></data>
+  <data name="EmbHwGpuAdapter" xml:space="preserve"><value>DirectML adapter {0}</value></data>
+  <data name="EmbHwGpuVulkan" xml:space="preserve"><value>chat device {0} (Vulkan)</value></data>
+  <data name="EmbHwGpuNoVulkan" xml:space="preserve"><value>not found by the chat runtime (Vulkan)</value></data>
+  <data name="EmbHwGpuMemoryShared" xml:space="preserve"><value>{0} + {1} shared</value></data>
+  <data name="EmbHwNoGpus" xml:space="preserve"><value>No GPU detected.</value></data>
+  <data name="EmbHwDetectAgain" xml:space="preserve"><value>Detect again</value></data>
+  <data name="EmbHwDefault" xml:space="preserve"><value>Default for all models</value></data>
+  <data name="EmbHwDefaultHint" xml:space="preserve"><value>Automatic uses a discrete GPU for models made for it (the fp16 model) and the CPU for the others. With a GPU as the default, models that cannot use it run on the CPU.</value></data>
+  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>now {0}</value></data>
+  <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>now the CPU</value></data>
+  <data name="EmbHwOptionAuto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="EmbHwOptionAutoGives" xml:space="preserve"><value>Automatic ({0})</value></data>
+  <data name="EmbHwOptionGpu" xml:space="preserve"><value>GPU {0}: {1}</value></data>
+  <data name="EmbHwOptionInherit" xml:space="preserve"><value>Default: {0}</value></data>
+  <data name="EmbHwOptionMissing" xml:space="preserve"><value>{0} (not detected)</value></data>
+  <data name="EmbHwOnGpu" xml:space="preserve"><value>GPU {0}: {1}</value></data>
+  <data name="EmbHwOnCpu" xml:space="preserve"><value>CPU ({0, plural, one {# thread} other {# threads}})</value></data>
+  <data name="EmbHwProfiles" xml:space="preserve"><value>Embedding profiles</value></data>
+  <data name="EmbHwProfilesHint" xml:space="preserve"><value>Each profile follows the default unless it has its own hardware. Planned: where its model will run. Runs now: where the loaded model runs.</value></data>
+  <data name="EmbHwColProfile" xml:space="preserve"><value>Profile</value></data>
+  <data name="EmbHwColHardware" xml:space="preserve"><value>Hardware</value></data>
+  <data name="EmbHwColPlanned" xml:space="preserve"><value>Planned</value></data>
+  <data name="EmbHwColRunning" xml:space="preserve"><value>Runs now</value></data>
+  <data name="EmbHwFor" xml:space="preserve"><value>Hardware of {0}</value></data>
+  <data name="EmbHwNotLoaded" xml:space="preserve"><value>Not loaded</value></data>
+  <data name="EmbHwServer" xml:space="preserve"><value>Runs on its server ({0}); its hardware is chosen there.</value></data>
+  <data name="EmbHwLoadNow" xml:space="preserve"><value>Load now</value></data>
+  <data name="EmbHwLoadNowNamed" xml:space="preserve"><value>Load {0} now</value></data>
+  <data name="EmbHwSourceProfile" xml:space="preserve"><value>own choice</value></data>
+  <data name="EmbHwDetail" xml:space="preserve"><value>Detail: {0}</value></data>
+  <data name="EmbHwAppliesReload" xml:space="preserve"><value>Saved. The loaded model moves at its next use; a running indexing run continues on the new hardware.</value></data>
+  <data name="EmbHwAppliesNextUse" xml:space="preserve"><value>Saved. It applies when the model is loaded next.</value></data>
+  <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>The CPU was chosen.</value></data>
+  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>This model runs fastest on the CPU; automatic uses a GPU only for models made for it.</value></data>
+  <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>The configuration allows only the CPU.</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Needs Windows (DirectML).</value></data>
+  <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Not available in this build (no DirectML).</value></data>
+  <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>No GPU found.</value></data>
+  <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>The chosen GPU was not found.</value></data>
+  <data name="EmbHwReasonLoadFailed" xml:space="preserve"><value>Loading on the GPU failed.</value></data>
+  <data name="EmbHwReasonDeviceLost" xml:space="preserve"><value>The GPU failed during embedding; the CPU is used until the hardware is changed.</value></data>
+  <data name="EmbHwReasonGpuMemory" xml:space="preserve"><value>Not enough GPU memory for this model.</value></data>
+  <data name="EmbHwReasonAutoNoDiscrete" xml:space="preserve"><value>Automatic uses only discrete GPUs; choose an integrated GPU yourself.</value></data>
+  <data name="EmbHwWarningIntegratedGpu" xml:space="preserve"><value>Integrated GPU: it shares the system memory and is usually slower than the CPU.</value></data>
+  <data name="EmbHwWarningCpuModel" xml:space="preserve"><value>This model is made for the CPU (int8): a fast discrete GPU can still be faster, a small one is slower.</value></data>
+  <data name="EmbHwWarningUntestedModel" xml:space="preserve"><value>This model was not tested on a GPU.</value></data>
+  <data name="EmbHwCompatTitle" xml:space="preserve"><value>On this machine</value></data>
+  <data name="EmbHwCompatCpu" xml:space="preserve"><value>CPU: about {0} of memory</value></data>
+  <data name="EmbHwCompatGpu" xml:space="preserve"><value>{0}: about {1} of {2}</value></data>
+  <data name="EmbHwCompatGpuNo" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="EmbHwCompatNoGpu" xml:space="preserve"><value>GPU: {0}</value></data>
+  <data name="EmbHwCompatWithDefault" xml:space="preserve"><value>With the current default it runs on {0}.</value></data>
+  <data name="Svc_EmbeddingHardwareAdminOnly" xml:space="preserve"><value>Only administrators can change the hardware of embedding models.</value></data>
+  <data name="Svc_EmbeddingDeviceInvalid" xml:space="preserve"><value>Choose "auto", "cpu" or "gpu:&lt;id&gt;" of a detected GPU.</value></data>
+  <data name="Svc_EmbeddingDeviceNotLocal" xml:space="preserve"><value>Only local (ONNX) embedding models run on this machine's hardware; a server's models use the hardware chosen on that server.</value></data>
+  <data name="Svc_EmbeddingDeviceNotDetected" xml:space="preserve"><value>The GPU '{0}' was not detected on this machine.</value></data>
+  <data name="Svc_EmbeddingGpuUnavailable" xml:space="preserve"><value>GPU embeddings are not available: {0}.</value></data>
+  <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>not usable: GPU acceleration is off</value></data>
 </root>

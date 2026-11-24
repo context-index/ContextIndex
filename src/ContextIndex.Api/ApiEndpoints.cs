@@ -300,6 +300,27 @@ public static class ApiEndpoints
                 }, http.RequestAborted);
                 return Results.Ok(profile);
             }).Audited("embedding-profile.updated").WithSummary("Create or update an embedding profile (audited).").Produces<EmbeddingProfile>();
+        admin.MapGet("/embedding-hardware", async (HttpContext http, EmbeddingHardwareService service, bool? refresh) =>
+                Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), refresh ?? false, http.RequestAborted)))
+            .WithSummary("Where the local embedding models run: GPU support of this build, the detected GPUs, the default, each profile's choice, plan and current device, and where every catalog model could run.")
+            .WithDescription("refresh=true detects the GPUs again. Every option lists whether it can work here (enabled), else the reason (unsupported-os, no-directml, " +
+                             "configuration-cpu, gpu-memory), a warning where it works but is usually slower (integrated-gpu, cpu-model, untested-model) and the " +
+                             "placement it gives the model. GPU ids are stable ids (gpu:<id>), the same as for chat models; adapterIndex is DirectML's device id.")
+            .Produces<EmbeddingHardwareOverview>();
+        admin.MapPut("/embedding-hardware/default", async (HttpContext http, EmbeddingHardwareService service, SetEmbeddingDeviceRequest request) =>
+                Results.Ok(await service.SetDefaultAsync(await http.GetAccessScopeAsync(), request.Device, http.RequestAborted)))
+            .Audited("embedding-hardware.default-changed")
+            .WithSummary("Set the default hardware of all local embedding models: \"auto\", \"cpu\" or \"gpu:<stable id>\" of a detected GPU (validated and audited).")
+            .WithDescription("Automatic uses a discrete GPU for models made for it (the fp16 model) and the CPU otherwise. With a GPU as default, models that cannot use " +
+                             "it run on the CPU. A loaded model moves at its next embedding call without a restart; applies says when the change takes effect.")
+            .Produces<EmbeddingHardwareChangeResult>();
+        admin.MapPut("/embedding-hardware/profiles/{id}", async (HttpContext http, EmbeddingHardwareService service, string id, SetEmbeddingDeviceRequest request) =>
+                Results.Ok(await service.SetProfileAsync(await http.GetAccessScopeAsync(), id, request.Device, http.RequestAborted)))
+            .Audited("embedding-hardware.profile-changed")
+            .WithSummary("Set the hardware of one local embedding profile: null (follow the default), \"auto\", \"cpu\" or \"gpu:<stable id>\" (validated and audited).")
+            .WithDescription("Only options that can work for the profile's model on this machine are accepted (400 with the reason otherwise); profiles of embedding " +
+                             "servers (Ollama, OpenAI-compatible) are refused, their hardware is chosen on the server.")
+            .Produces<EmbeddingHardwareChangeResult>();
         admin.MapGet("/project-embeddings", async (HttpContext http, ProjectEmbeddingService service, string? search) =>
                 Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), search, http.RequestAborted)))
             .WithSummary("Embedding model choices and the embedding model of every project (profile, default marker, dimensions, embedded/total/pending chunks, last indexing).")
