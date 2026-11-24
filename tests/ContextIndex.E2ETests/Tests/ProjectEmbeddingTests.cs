@@ -327,7 +327,9 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
         }
         await next.ClickAsync();
         cards = Page.GetByTestId("project-embedding").GetByTestId("embedding-default-group").GetByTestId("embedding-choice");
-        var rtl = await cards.EvaluateAllAsync<double[]>("cs => cs.map(c => c.getBoundingClientRect().left)");
+        // The click returns before the next step is rendered: measure the two cards once they are there.
+        await Expect(cards).ToHaveCountAsync(2);
+        var rtl =await cards.EvaluateAllAsync<double[]>("cs => cs.map(c => c.getBoundingClientRect().left)");
         Assert.True(rtl[0] > rtl[1], "In Arabic the first default card is not on the right.");
         var directory = Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS");
         if (!string.IsNullOrEmpty(directory))
