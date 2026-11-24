@@ -5497,4 +5497,116 @@
   <data name="Svc_HfEmbeddingNotOnnxFile" xml:space="preserve"><value>اختر تصدير ONNX للمستودع (model*.onnx في جذر المستودع أو في المجلد onnx/).</value></data>
   <data name="Svc_HfEmbeddingIncompatible" xml:space="preserve"><value>لا يمكن تشغيل '{0}' بمزوّد ONNX المدمج: {1}</value></data>
   <data name="Svc_HfEmbeddingTrialFailed" xml:space="preserve"><value>تم التحقق من الملفات، لكن الاستدلال التجريبي فشل، لذا أُزيل النموذج مجددًا: {0}</value></data>
+  <data name="HfEmbTitle" xml:space="preserve"><value>نماذج التضمين من Hugging Face</value></data>
+  <data name="HfEmbHint" xml:space="preserve"><value>مزيد من نماذج التضمين: تصديرات ONNX من Hugging Face يمكن للمزوّد المدمج تشغيلها. لا يُتّصل بـ Hugging Face إلا عند البحث. يُفحص كل ملف قبل التنزيل ويُثبَّت على إيداعه ويُتحقق منه بمجموعه الاختباري؛ وبعد التثبيت يجب أن ينجح استدلال تجريبي.</value></data>
+  <data name="HfEmbOpenSearch" xml:space="preserve"><value>البحث عن نموذج في Hugging Face</value></data>
+  <data name="HfEmbSearchLabel" xml:space="preserve"><value>البحث في نماذج التضمين</value></data>
+  <data name="HfEmbMirrorNote" xml:space="preserve"><value>تم إعداد مرآة للتنزيل: تأتي الملفات من المرآة؛ ويستخدم البحث والفحص huggingface.co.</value></data>
+  <data name="HfEmbNoneInstalled" xml:space="preserve"><value>لم يُثبَّت أي نموذج من Hugging Face بعد.</value></data>
+  <data name="HfEmbInstalledTitle" xml:space="preserve"><value>المثبتة من Hugging Face</value></data>
+  <data name="HfEmbInstalledFacts" xml:space="preserve"><value>{0} بُعدًا · حتى {1} رمز إدخال · التجميع {2} · {3}</value></data>
+  <data name="HfEmbPrefixesValue" xml:space="preserve"><value>بادئة الاستعلام "{0}" · بادئة المقطع "{1}"</value></data>
+  <data name="HfEmbTrialOk" xml:space="preserve"><value>نجح الاستدلال التجريبي · {0}</value></data>
+  <data name="HfEmbInstalledToast" xml:space="preserve"><value>تم تثبيت {0} واختباره.</value></data>
+  <data name="HfEmbPausedDetail" xml:space="preserve"><value>تم الاحتفاظ بـ {0} من {1}؛ ويتابع الاستئناف من حيث توقف التنزيل.</value></data>
+  <data name="HfEmbVerifying" xml:space="preserve"><value>جارٍ التحقق من المجاميع الاختبارية</value></data>
+  <data name="HfEmbTesting" xml:space="preserve"><value>استدلال تجريبي</value></data>
+  <data name="HfEmbFailed" xml:space="preserve"><value>فشل</value></data>
+  <data name="HfEmbProfilesMayUse" xml:space="preserve"><value>انظر الملفات الشخصية أدناه</value></data>
+  <data name="HfEmbPrecision" xml:space="preserve"><value>الدقة</value></data>
+  <data name="HfEmbAnyPrecision" xml:space="preserve"><value>أي دقة</value></data>
+  <data name="HfEmbPrecisionInt8" xml:space="preserve"><value>int8 (CPU)</value></data>
+  <data name="HfEmbPrecisionFp32" xml:space="preserve"><value>fp32 (دقة كاملة)</value></data>
+  <data name="HfEmbPrecisionFp16" xml:space="preserve"><value>fp16 (GPU)</value></data>
+  <data name="HfEmbPrecisionQ4" xml:space="preserve"><value>4 بت</value></data>
+  <data name="HfEmbMaxSize" xml:space="preserve"><value>أكبر ملف (تقديري)</value></data>
+  <data name="HfEmbAnySize" xml:space="preserve"><value>أي حجم</value></data>
+  <data name="HfEmbMultilingual" xml:space="preserve"><value>النماذج متعددة اللغات فقط</value></data>
+  <data name="HfEmbNoResults" xml:space="preserve"><value>لا يطابق أي نموذج تضمين ذو تصدير ONNX. جرّب اسمًا آخر أو مرشحات أقل.</value></data>
+  <data name="HfEmbMultilingualBadge" xml:space="preserve"><value>متعدد اللغات</value></data>
+  <data name="HfEmbSentenceTransformersHint" xml:space="preserve"><value>التجميع والتطبيع مُصرَّح بهما في ملفات sentence-transformers ومعروفان قبل التنزيل.</value></data>
+  <data name="HfEmbNoTokenizer" xml:space="preserve"><value>لا يوجد tokenizer.json</value></data>
+  <data name="HfEmbModelType" xml:space="preserve"><value>نوع النموذج</value></data>
+  <data name="HfEmbUpdated" xml:space="preserve"><value>آخر تحديث</value></data>
+  <data name="HfEmbLanguages" xml:space="preserve"><value>اللغات</value></data>
+  <data name="HfEmbFiles" xml:space="preserve"><value>ملف ONNX</value></data>
+  <data name="HfEmbCheckButton" xml:space="preserve"><value>فحص التوافق</value></data>
+  <data name="HfEmbGatedHint" xml:space="preserve"><value>هذا المستودع مقيّد الوصول: اقبل شروطه في Hugging Face واحفظ رمز وصول Hugging Face ضمن نماذج الذكاء الاصطناعي المحلية › رموز الوصول.</value></data>
+  <data name="HfEmbCommit" xml:space="preserve"><value>الإيداع المثبّت</value></data>
+  <data name="HfEmbTokenizer" xml:space="preserve"><value>المرمِّز</value></data>
+  <data name="HfEmbPooling" xml:space="preserve"><value>التجميع</value></data>
+  <data name="HfEmbPoolingGraph" xml:space="preserve"><value>داخل النموذج</value></data>
+  <data name="HfEmbDimensions" xml:space="preserve"><value>الأبعاد</value></data>
+  <data name="HfEmbMaxTokens" xml:space="preserve"><value>الحد الأقصى لرموز الإدخال</value></data>
+  <data name="HfEmbModules" xml:space="preserve"><value>وحدات sentence-transformers</value></data>
+  <data name="HfEmbPrefixes" xml:space="preserve"><value>البادئات</value></data>
+  <data name="HfEmbChecking" xml:space="preserve"><value>جارٍ فحص المستودع وملف ONNX الخاص به…</value></data>
+  <data name="HfEmbChecksTitle" xml:space="preserve"><value>التوافق على هذا الخادم</value></data>
+  <data name="HfEmbCompatible" xml:space="preserve"><value>متوافق: يمكن للمزوّد المدمج تشغيل هذا الملف.</value></data>
+  <data name="HfEmbCompatibleWithWarnings" xml:space="preserve"><value>متوافق، مع تحذيرات: اقرأها قبل التنزيل. ما يزال غير معروف يحسمه الاستدلال التجريبي بعد التثبيت.</value></data>
+  <data name="HfEmbIncompatible" xml:space="preserve"><value>غير متوافق: لا يمكن تشغيل هذا الملف بالمزوّد المدمج (الأسباب أدناه).</value></data>
+  <data name="HfEmbEstimate" xml:space="preserve"><value>التنزيل {0} · نحو {1} من الذاكرة أثناء التضمين · الأفضل على: {2}</value></data>
+  <data name="HfEmbDeviceCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="HfEmbDeviceGpu" xml:space="preserve"><value>GPU (DirectML)</value></data>
+  <data name="HfEmbLicenseRequired" xml:space="preserve"><value>الترخيص {0} ليس ترخيصًا متساهلًا قياسيًا: اقرأه واقبله قبل التنزيل.</value></data>
+  <data name="HfEmbLevelOk" xml:space="preserve"><value>سليم</value></data>
+  <data name="HfEmbLevelInfo" xml:space="preserve"><value>ملاحظة</value></data>
+  <data name="HfEmbLevelUnknown" xml:space="preserve"><value>غير معروف بعد</value></data>
+  <data name="HfEmbLevelWarning" xml:space="preserve"><value>تحذير</value></data>
+  <data name="HfEmbLevelBlocked" xml:space="preserve"><value>يمنع التنزيل</value></data>
+  <data name="HfEmbCheck_access_Blocked" xml:space="preserve"><value>المستودع مقيّد الوصول: اقبل شروطه في Hugging Face واحفظ رمز وصول.</value></data>
+  <data name="HfEmbCheck_file_Blocked" xml:space="preserve"><value>'{0}' ليس تصديرًا لتضمين الجمل (المتوقع model*.onnx في جذر المستودع أو في onnx/).</value></data>
+  <data name="HfEmbCheck_file_name_Blocked" xml:space="preserve"><value>لملف بيانات خارجي لـ '{0}' اسم لا يمكن حفظه بأمان.</value></data>
+  <data name="HfEmbCheck_checksum_Blocked" xml:space="preserve"><value>لا يذكر Hugging Face مجموعًا اختباريًا لأحد الملفات: لا يمكن التحقق منه.</value></data>
+  <data name="HfEmbCheck_checksum_Ok" xml:space="preserve"><value>‏SHA-256 لكل ملف من بيانات LFS الوصفية في Hugging Face؛ ويُتحقق منه بعد التنزيل.</value></data>
+  <data name="HfEmbCheck_checksum_git_Ok" xml:space="preserve"><value>تُتحقق الملفات الصغيرة خارج LFS بقيمة git blob SHA-1، وملفات LFS بقيمة SHA-256.</value></data>
+  <data name="HfEmbCheck_inputs_Unknown" xml:space="preserve"><value>تعذّرت قراءة المدخلات قبل التنزيل؛ ويفحصها الاستدلال التجريبي.</value></data>
+  <data name="HfEmbCheck_inputs_legacy_Unknown" xml:space="preserve"><value>تصدير قديم (إصدار IR أقل من 4) يدرج أوزانه كمدخلات؛ وتُفحص المدخلات في الاستدلال التجريبي.</value></data>
+  <data name="HfEmbCheck_inputs_Blocked" xml:space="preserve"><value>مدخلات نموذج غير مدعومة: {0} (المدعومة: input_ids وattention_mask وtoken_type_ids وposition_ids).</value></data>
+  <data name="HfEmbCheck_inputs_missing_Blocked" xml:space="preserve"><value>لا يحتوي النموذج على المدخل input_ids.</value></data>
+  <data name="HfEmbCheck_inputs_Ok" xml:space="preserve"><value>المدخلات: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Ok" xml:space="preserve"><value>المخرجات: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Blocked" xml:space="preserve"><value>لا يوجد مُخرَج تضمين (last_hidden_state أو token_embeddings أو sentence_embedding)؛ يحتوي النموذج على: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Unknown" xml:space="preserve"><value>تعذّرت قراءة المخرجات قبل التنزيل؛ ويفحصها الاستدلال التجريبي.</value></data>
+  <data name="HfEmbCheck_opset_domain_Blocked" xml:space="preserve"><value>تحتاج نطاقات المشغّلات المخصصة إلى امتدادات ONNX Runtime: {0}.</value></data>
+  <data name="HfEmbCheck_opset_Warning" xml:space="preserve"><value>مجموعة المشغّلات {0} أحدث من {1} المتحقق منها؛ ويُظهر الاستدلال التجريبي ما إذا كان ONNX Runtime هذا يدعمها.</value></data>
+  <data name="HfEmbCheck_opset_Ok" xml:space="preserve"><value>مجموعة المشغّلات {0} (إصدار IR {1}).</value></data>
+  <data name="HfEmbCheck_opset_Unknown" xml:space="preserve"><value>تعذّرت قراءة مجموعة المشغّلات قبل التنزيل؛ ويفحصها الاستدلال التجريبي.</value></data>
+  <data name="HfEmbCheck_external_data_Blocked" xml:space="preserve"><value>يحتاج الرسم البياني إلى ملفات أوزان غير موجودة بجانبه في المستودع: {0}.</value></data>
+  <data name="HfEmbCheck_tokenizer_missing_Blocked" xml:space="preserve"><value>لا يحتوي المستودع على tokenizer.json (الجذر أو onnx/).</value></data>
+  <data name="HfEmbCheck_tokenizer_Unknown" xml:space="preserve"><value>تعذّرت قراءة نوع المرمِّز؛ ويفحصه الاستدلال التجريبي.</value></data>
+  <data name="HfEmbCheck_tokenizer_Blocked" xml:space="preserve"><value>المرمِّز {0} غير مدعوم (المدعومة: {1}).</value></data>
+  <data name="HfEmbCheck_tokenizer_Ok" xml:space="preserve"><value>المرمِّز {0} ({1}).</value></data>
+  <data name="HfEmbCheck_tokenizer_Warning" xml:space="preserve"><value>المرمِّز {0}، مستنتج من فئة المرمِّز في {1}.</value></data>
+  <data name="HfEmbCheck_pooling_dense_Warning" xml:space="preserve"><value>يحتوي النموذج على إسقاط Dense بعد التجميع؛ ولا يُستخدم إلا إذا تضمّنه رسم ONNX البياني (المُخرَج sentence_embedding)، وهو ما يفحصه الاستدلال التجريبي.</value></data>
+  <data name="HfEmbCheck_pooling_dense_Blocked" xml:space="preserve"><value>يحتوي النموذج على إسقاط Dense بعد التجميع لا يتضمّنه تصدير ONNX هذا: ستختلف متجهاته عن متجهات النموذج.</value></data>
+  <data name="HfEmbCheck_pooling_graph_Ok" xml:space="preserve"><value>التجميع داخل الرسم البياني (المُخرَج sentence_embedding).</value></data>
+  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>التجميع: {0} (1_Pooling/config.json).</value></data>
+  <data name="HfEmbCheck_pooling_Blocked" xml:space="preserve"><value>تجميع غير مدعوم: {0} (المدعومة: mean وcls وlasttoken).</value></data>
+  <data name="HfEmbCheck_pooling_none_Warning" xml:space="preserve"><value>لا يوجد إعداد للتجميع (لا توجد ملفات sentence-transformers): يُفترض التجميع بالمتوسط. راجع بطاقة النموذج.</value></data>
+  <data name="HfEmbCheck_normalize_model_Info" xml:space="preserve"><value>يطبّع النموذج متجهاته؛ ويطبّع ContextIndex كل متجه أيضًا (L2).</value></data>
+  <data name="HfEmbCheck_normalize_Info" xml:space="preserve"><value>يطبّع ContextIndex كل متجه (L2، تشابه جيب التمام)؛ ولا يتغير الترتيب للنماذج التي لا تطبّع.</value></data>
+  <data name="HfEmbCheck_dimensions_Ok" xml:space="preserve"><value>{0} بُعدًا ({1}).</value></data>
+  <data name="HfEmbCheck_dimensions_Unknown" xml:space="preserve"><value>حجم المتجه غير مُصرَّح به؛ ويحدده الاستدلال التجريبي.</value></data>
+  <data name="HfEmbCheck_max_tokens_Ok" xml:space="preserve"><value>{0} رمز إدخال كحد أقصى ({1}).</value></data>
+  <data name="HfEmbCheck_max_tokens_Warning" xml:space="preserve"><value>الحد الأقصى لطول الإدخال غير مُصرَّح به: يُفترض 512 رمزًا.</value></data>
+  <data name="HfEmbCheck_prefixes_none_Info" xml:space="preserve"><value>لا توجد بادئات مُصرَّح بها للاستعلام أو المقطع؛ راجع بطاقة النموذج (يمكن ضبطها في ملف التضمين الشخصي).</value></data>
+  <data name="HfEmbCheck_prefixes_family_Warning" xml:space="preserve"><value>بادئات عائلة النموذج: الاستعلام "{0}"، المقطع "{1}" (قابلة للتعديل في الملف الشخصي).</value></data>
+  <data name="HfEmbCheck_prefixes_Ok" xml:space="preserve"><value>البادئات من config_sentence_transformers.json: الاستعلام "{0}"، المقطع "{1}".</value></data>
+  <data name="HfEmbCheck_size_Blocked" xml:space="preserve"><value>حجم التنزيل {0}؛ والحد المسموح به {1}.</value></data>
+  <data name="HfEmbCheck_disk_Blocked" xml:space="preserve"><value>لا توجد مساحة كافية على القرص: المطلوب {0}، والمتاح {1}.</value></data>
+  <data name="HfEmbCheck_memory_Blocked" xml:space="preserve"><value>يلزم نحو {0} من الذاكرة أثناء التضمين، والمتاح {1}.</value></data>
+  <data name="HfEmbCheck_memory_Warning" xml:space="preserve"><value>يلزم نحو {0} من الذاكرة أثناء التضمين، والمتاح {1}: مساحة قليلة لأعمال أخرى.</value></data>
+  <data name="HfEmbCheck_memory_Ok" xml:space="preserve"><value>يلزم نحو {0} من الذاكرة أثناء التضمين (المتاح {1}).</value></data>
+  <data name="HfEmbCheck_device_o4_Warning" xml:space="preserve"><value>مستوى Optimum ‏O4: نصف دقة مع دمج لوحدة GPU؛ قد يكون بطيئًا على CPU أو يتعذر تحميله. للمعالج CPU فضّل model.onnx أو ملف int8.</value></data>
+  <data name="HfEmbCheck_device_fp16_Info" xml:space="preserve"><value>نصف دقة: مناسبة لوحدة GPU (‏DirectML على Windows)؛ تعمل على CPU لكن أبطأ من fp32 أو int8.</value></data>
+  <data name="HfEmbCheck_device_arm64_Warning" xml:space="preserve"><value>مكمّم لمعالجات ARM64؛ هذا الخادم x64: يعمل، وربما أبطأ أو أقل دقة. فضّل ملف AVX2 أو AVX-512.</value></data>
+  <data name="HfEmbCheck_device_isa_Warning" xml:space="preserve"><value>مكمّم لـ {0}؛ وهذا المعالج يفتقر إليه: يعمل، وربما أبطأ. فضّل ملف AVX2.</value></data>
+  <data name="HfEmbCheck_device_avx2_Warning" xml:space="preserve"><value>مكمّم لـ AVX2؛ وهذا المعالج يفتقر إليه: يعمل، وربما أبطأ.</value></data>
+  <data name="HfEmbCheck_device_int8_Ok" xml:space="preserve"><value>أوزان 8 بت: الأفضل على CPU (الأصغر والأسرع هناك).</value></data>
+  <data name="HfEmbCheck_device_q4_Info" xml:space="preserve"><value>أوزان 4 بت: تنزيل صغير؛ وعادةً أبطأ من int8 على CPU.</value></data>
+  <data name="HfEmbCheck_device_fp32_Ok" xml:space="preserve"><value>دقة كاملة: يعمل على CPU وGPU؛ أكبر ملف.</value></data>
+  <data name="HfEmbCheck_device_Unknown" xml:space="preserve"><value>لا يمكن معرفة الدقة من اسم الملف.</value></data>
+  <data name="HfEmbCheck_license_Ok" xml:space="preserve"><value>الترخيص {0} (متساهل).</value></data>
+  <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>الترخيص {0}: اقرأه واقبله قبل التنزيل.</value></data>
 </root>

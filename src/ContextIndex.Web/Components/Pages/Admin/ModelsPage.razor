@@ -8,6 +8,7 @@
 @using ContextIndex.Infrastructure.Embeddings
 @using ContextIndex.Modules.Indexing.Embedding
 @using ContextIndex.Core.Security
+@using ContextIndex.Web.Components.Shared.Embeddings
 @inject ModelDownloadService Downloads
 @inject EmbeddingService Embeddings
 @inject DataPaths Paths
@@ -139,6 +140,8 @@
         </div>
     </Section>
 
+    <HfEmbeddingSection OnUse="OpenUse" OnChanged="LoadUsageAsync" />
+
     <Section Title="@L["EmbeddingProfiles"]" Flush="true">
         <DataTable Items="profiles" Caption="@L["EmbeddingProfiles"]" Loading="loading" MinWidth="320px" Key="p => p.Id" TestId="profile-table">
             <HeaderContent>
@@ -256,7 +259,7 @@
                     @if (editing.Provider == "onnx")
                     {
                         <Select TValue="string" Value="editing.Model" ValueChanged="CatalogModelChanged" Label="@L["Model"]" HelperText="@L["OnnxModelHint"]">
-                            @foreach (var model in ModelCatalog.Models)
+                            @foreach (var model in ModelCatalog.Available)
                             {
                                 <SelectOption Value="@model.Id">@model.DisplayName</SelectOption>
                             }
