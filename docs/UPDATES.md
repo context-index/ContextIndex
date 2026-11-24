@@ -66,6 +66,9 @@ The notes are English in every UI language and rendered like the update check's 
   to vX - see what's new" appears above the notifications. Opening the page marks the notes as seen; dismissing the notice hides it for
   that version. A user without a record (a new account, or the first version with this page) is recorded silently: nobody is told about
   the version they started with.
+  On the first visit of the page after an upgrade, the versions since the last seen one (newer than it, up to the installed one)
+  carry a *New for you* badge and their technical changes are open, under a summary *New since your last visit*; the marks stay
+  until the user's next session. The notes come from the build itself, so this works offline.
 
 ## Upgrading
 
