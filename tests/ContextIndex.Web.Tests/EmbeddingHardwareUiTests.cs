@@ -77,15 +77,19 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
     {
         string? changed = "unset";
         var cut = context.Render<EmbeddingDeviceSelect>(p => p
-            .Add(s => s.Options, EmbeddingHardwareResolver.Options(Machine(), ModelCatalog.Fp16ModelId)).Add(s => s.Value, EmbeddingDeviceChoices.Gpu(Igpu))
+            .Add(s => s.Options, EmbeddingHardwareResolver.Options(Machine(), ModelCatalog.DefaultModelId)).Add(s => s.Value, EmbeddingDeviceChoices.Gpu(Igpu))
             .Add(s => s.Threads, 12).Add(s => s.InheritLabel, "Default: Automatic").Add(s => s.OnChange, v => changed = v));
         var options = cut.FindAll("option");
-        Assert.Equal(["Default: Automatic", "Automatic (GPU 0: RTX 5080)", "CPU (12 threads)", "GPU 0: RTX 5080 · discrete · 16.0 GB",
+        Assert.Equal(["Default: Automatic", "Automatic (CPU (12 threads))", "CPU (12 threads)", "GPU 0: RTX 5080 · discrete · 16.0 GB",
                 "GPU 1: Radeon 890M · integrated (shared memory) · 512.0 MB + 16.0 GB shared",
                 "GPU 2: Tiny · discrete · 256.0 MB · Not enough GPU memory for this model."],
             options.Select(o => o.TextContent.Trim()));
         Assert.Equal([false, false, false, false, false, true], options.Select(o => o.HasAttribute("disabled")));
-        Assert.Contains("usually slower than the CPU", One(cut, "[data-testid=embedding-device-warning]").TextContent, StringComparison.Ordinal);
+        // int8 on the integrated GPU: selectable, with the warning (also that fp16 models never run there).
+        var warning = One(cut, "[data-testid=embedding-device-warning]").TextContent;
+        Assert.Contains("usually slower than the CPU", warning, StringComparison.Ordinal);
+        Assert.Contains("Half-precision (fp16) models never run on it", warning, StringComparison.Ordinal);
+        Assert.Empty(cut.FindAll("[data-testid=embedding-device-igpu-fp16]"));
 
         cut.Find("select").Change("");
         Assert.Null(changed);
@@ -95,7 +99,8 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
 
     [Theory]
     [InlineData(EmbeddingHardwareReasons.NoDirectMl, "Not available in this build (no DirectML).")]
-    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "Needs Windows (DirectML).")]
+    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "Needs Windows (DirectML) or a Mac with Apple Silicon (CoreML).")]
+    [InlineData(EmbeddingHardwareReasons.DirectMlOutdated, "Needs DirectML 1.14.0 or newer (Windows 11 or the DirectML redistributable).")]
     public void Without_gpu_support_only_automatic_and_the_cpu_can_be_chosen(string unsupported, string reason)
     {
         var machine = Machine(unsupported: unsupported) with { Gpus = [Rtx] };
@@ -105,6 +110,21 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
         Assert.Equal([false, false, true], options.Select(o => o.HasAttribute("disabled")));
         Assert.EndsWith(reason, options[2].TextContent.Trim(), StringComparison.Ordinal);
         Assert.Equal("Automatic (CPU (4 threads))", options[0].TextContent.Trim());
+    }
+
+    /// <summary>fp16 on an integrated GPU is disabled, not only warned about, and the reason (GPU resets) is visible below the choice.</summary>
+    [Fact]
+    public void Half_precision_models_cannot_be_put_on_an_integrated_gpu_and_the_choice_says_why()
+    {
+        var cut = context.Render<EmbeddingDeviceSelect>(p => p.Add(s => s.Options, EmbeddingHardwareResolver.Options(Machine(), ModelCatalog.Fp16ModelId))
+            .Add(s => s.Value, EmbeddingDeviceChoices.Auto).Add(s => s.Threads, 12));
+        var igpu = cut.FindAll("option").Single(o => o.GetAttribute("value") == EmbeddingDeviceChoices.Gpu(Igpu));
+        Assert.True(igpu.HasAttribute("disabled"));
+        Assert.EndsWith("Disabled for half-precision (fp16) models on an integrated GPU: risk of a GPU reset.", igpu.TextContent.Trim(), StringComparison.Ordinal);
+        var note = One(cut, "[data-testid=embedding-device-igpu-fp16]").TextContent;
+        Assert.Contains("Windows then resets the GPU", note, StringComparison.Ordinal);
+        Assert.Contains("int8 models can still use an integrated GPU", note, StringComparison.Ordinal);
+        Assert.False(cut.FindAll("option").Single(o => o.GetAttribute("value") == EmbeddingDeviceChoices.Gpu(Rtx)).HasAttribute("disabled"));
     }
 
     [Fact]
@@ -143,7 +163,8 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
 
     [Theory]
     [InlineData(EmbeddingHardwareReasons.NoDirectMl, "This build embeds on the CPU only")]
-    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "exists only on Windows")]
+    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "on Linux a GPU would need CUDA, which needs extra installations and is not included")]
+    [InlineData(EmbeddingHardwareReasons.DirectMlOutdated, "update to the current Windows 11 or install the DirectML redistributable below")]
     [InlineData(EmbeddingHardwareReasons.ConfigurationCpu, "ContextIndex:Embeddings:Acceleration = Cpu")]
     public void The_hardware_tab_says_honestly_why_no_gpu_can_be_used(string reason, string text)
     {

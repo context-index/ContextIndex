@@ -186,6 +186,9 @@ public static partial class AuditActions
         new("embedding-profile.reembed-queued", "Re-embedding with a profile was queued for its projects."),
         new("embedding-hardware.default-changed", "The default hardware of local embedding models was changed (automatic, CPU or a GPU: old → new)."),
         new("embedding-hardware.profile-changed", "The hardware of one local embedding profile was changed (the default, automatic, CPU or a GPU: old → new)."),
+        new("embedding-hardware.directml-downloaded", "The DirectML redistributable (Microsoft.AI.DirectML) was downloaded from the NuGet feed and checked against the catalog's SHA-512 (or the check failed)."),
+        new("embedding-hardware.directml-installed", "The DirectML redistributable was installed into the data directory after its licence was accepted (package, hash, licence hash)."),
+        new("embedding-hardware.directml-removed", "The DirectML redistributable (or its waiting download) was removed from the data directory."),
         new("embedding-hardware.fell-back", "A local embedding model could not use the GPU it was given (missing, too little memory, loading or the GPU failed) and runs elsewhere."),
 
         // Chat (no questions, answers or memory text are ever recorded)

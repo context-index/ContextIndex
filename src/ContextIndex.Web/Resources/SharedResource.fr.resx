@@ -5611,8 +5611,8 @@
   <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>Licence {0} : lisez-la et acceptez-la avant le téléchargement.</value></data>
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>Matériel</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>Les modèles d'embedding locaux (ONNX) s'exécutent sur cette machine, sur le CPU ou sur un GPU. Choisissez une valeur par défaut pour tous les modèles et, si nécessaire, un matériel propre à un profil. Les options qui ne peuvent pas fonctionner ici sont désactivées avec leur raison. Les modifications s'appliquent sans redémarrage : un modèle chargé est rechargé sur le nouveau matériel lors de sa prochaine utilisation, et une indexation en cours s'y poursuit.</value></data>
-  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Les embeddings sur GPU utilisent DirectML, qui n'existe que sous Windows. Sur ce système d'exploitation, les modèles d'embedding locaux s'exécutent sur le CPU.</value></data>
-  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Ce build calcule les embeddings uniquement sur le CPU : son ONNX Runtime ne contient pas DirectML. Les builds Windows avec DirectML peuvent utiliser le GPU (docs/CONFIGURATION.md, accélération GPU).</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Les embeddings sur GPU utilisent DirectML sous Windows et CoreML sur les Mac avec Apple Silicon. Sur ce système, les modèles d'embedding locaux s'exécutent sur le CPU (sous Linux, un GPU nécessiterait CUDA, qui demande des installations supplémentaires et n'est pas inclus).</value></data>
+  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Cette version calcule les embeddings uniquement sur le CPU : son ONNX Runtime ne contient pas DirectML. Les archives de publication Windows incluent DirectML ; une compilation depuis les sources nécessite -p:ContextIndexDirectML=true (docs/CONFIGURATION.md, accélération GPU).</value></data>
   <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>Le déploiement n'autorise que le CPU pour les embeddings (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
   <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>Aucun GPU utilisable par DirectML n'a été trouvé, les modèles d'embedding locaux s'exécutent donc sur le CPU.</value></data>
   <data name="EmbHwGpus" xml:space="preserve"><value>GPU détectés</value></data>
@@ -5652,7 +5652,7 @@
   <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>Le CPU a été choisi.</value></data>
   <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Ce modèle est le plus rapide sur le CPU ; le mode automatique n'utilise un GPU que pour les modèles conçus pour cela.</value></data>
   <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>La configuration n'autorise que le CPU.</value></data>
-  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Nécessite Windows (DirectML).</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Nécessite Windows (DirectML) ou un Mac avec Apple Silicon (CoreML).</value></data>
   <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Non disponible dans ce build (pas de DirectML).</value></data>
   <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>Aucun GPU trouvé.</value></data>
   <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>Le GPU choisi n'a pas été trouvé.</value></data>
@@ -5660,7 +5660,7 @@
   <data name="EmbHwReasonDeviceLost" xml:space="preserve"><value>Le GPU a échoué pendant le calcul des embeddings ; le CPU est utilisé jusqu'à ce que le matériel soit changé.</value></data>
   <data name="EmbHwReasonGpuMemory" xml:space="preserve"><value>Mémoire GPU insuffisante pour ce modèle.</value></data>
   <data name="EmbHwReasonAutoNoDiscrete" xml:space="preserve"><value>Le mode automatique n'utilise que des GPU dédiés ; choisissez vous-même un GPU intégré.</value></data>
-  <data name="EmbHwWarningIntegratedGpu" xml:space="preserve"><value>GPU intégré : il partage la mémoire système et est généralement plus lent que le CPU.</value></data>
+  <data name="EmbHwWarningIntegratedGpu" xml:space="preserve"><value>GPU intégré : il partage la mémoire système et est généralement plus lent que le CPU. Les modèles en demi-précision (fp16) ne s'y exécutent jamais.</value></data>
   <data name="EmbHwWarningCpuModel" xml:space="preserve"><value>Ce modèle est conçu pour le CPU (int8) : un GPU dédié rapide peut quand même être plus rapide, un petit est plus lent.</value></data>
   <data name="EmbHwWarningUntestedModel" xml:space="preserve"><value>Ce modèle n'a pas été testé sur un GPU.</value></data>
   <data name="EmbHwCompatTitle" xml:space="preserve"><value>Sur cette machine</value></data>
@@ -5747,4 +5747,46 @@
   <data name="LuRemainingUnknown" xml:space="preserve"><value>temps restant encore inconnu</value></data>
   <data name="LuNotIndexing" xml:space="preserve"><value>Aucune indexation en ce moment</value></data>
   <data name="LuRemainingUnderMinute" xml:space="preserve"><value>moins d'une minute restante</value></data>
+  <data name="EmbHwReasonDirectMlOutdated" xml:space="preserve"><value>Nécessite DirectML {0} ou plus récent (Windows 11 ou le redistribuable DirectML).</value></data>
+  <data name="EmbHwReasonNoCoreMl" xml:space="preserve"><value>Non disponible dans cette version (pas de CoreML).</value></data>
+  <data name="EmbHwReasonIntegratedFp16" xml:space="preserve"><value>Désactivé pour les modèles en demi-précision (fp16) sur un GPU intégré : risque de réinitialisation du GPU.</value></data>
+  <data name="EmbHwWarningCoreMlUnverified" xml:space="preserve"><value>CoreML n'a pas encore été vérifié sur du matériel réel : si le chargement ou l'embedding échoue, le modèle s'exécute sur le CPU.</value></data>
+  <data name="EmbHwUnavailableDirectMlOutdated" xml:space="preserve"><value>Les embeddings sur GPU nécessitent DirectML {0} ou plus récent. Le DirectML de ce Windows est absent ou plus ancien (Windows 10 et anciennes versions de Windows 11) : mettez à jour vers le Windows 11 actuel ou installez ci-dessous le redistribuable DirectML. D'ici là, les modèles d'embedding locaux s'exécutent sur le CPU.</value></data>
+  <data name="EmbHwUnavailableNoCoreMl" xml:space="preserve"><value>L'ONNX Runtime de cette version ne contient pas CoreML : les modèles d'embedding locaux s'exécutent sur le CPU.</value></data>
+  <data name="EmbHwCoreMlUnverifiedShort" xml:space="preserve"><value>CoreML, pas encore vérifié</value></data>
+  <data name="EmbHwOnCoreMl" xml:space="preserve"><value>GPU Apple / Neural Engine (CoreML)</value></data>
+  <data name="EmbHwGpuCoreMl" xml:space="preserve"><value>CoreML : un seul périphérique pour tout le Mac (GPU, Neural Engine et CPU)</value></data>
+  <data name="EmbHwIntegratedFp16Note" xml:space="preserve"><value>Les GPU intégrés sont désactivés pour les modèles en demi-précision (fp16) : un lot peut durer plus longtemps que Windows ne laisse un GPU travailler sans pause, et Windows réinitialise alors le GPU (mesuré sur une Radeon 890M ; le modèle repasse ensuite sur le CPU). Les modèles int8 peuvent toujours utiliser un GPU intégré.</value></data>
+  <data name="EmbHwDirectMlInstalled" xml:space="preserve"><value>Le redistribuable DirectML {0} est installé dans le répertoire de données et utilisé pour les embeddings sur GPU.</value></data>
+  <data name="EmbHwDirectMlRestart" xml:space="preserve"><value>Redémarrez ContextIndex pour que la modification prenne effet.</value></data>
+  <data name="EmbHwDirectMlRemove" xml:space="preserve"><value>Supprimer DirectML</value></data>
+  <data name="EmbHwDirectMlNeeded" xml:space="preserve"><value>Ce Windows fournit DirectML {0} ; les embeddings sur GPU nécessitent {1} ou plus récent. Mettez à jour vers le Windows 11 actuel ou installez le redistribuable DirectML de Microsoft.</value></data>
+  <data name="EmbHwDirectMlHow" xml:space="preserve"><value>ContextIndex télécharge le paquet NuGet officiel {0} {1} ({2}) depuis nuget.org, le vérifie avec le SHA-512 du catalogue NuGet et affiche sa licence. Ce n'est qu'après votre acceptation que DirectML.dll est conservé dans le répertoire de données ; rien d'autre ne change sur le système.</value></data>
+  <data name="EmbHwDirectMlWaiting" xml:space="preserve"><value>Un téléchargement vérifié attend l'acceptation de sa licence.</value></data>
+  <data name="EmbHwDirectMlCannotInstall" xml:space="preserve"><value>Le redistribuable ne peut pas être installé ici (son téléchargement est désactivé ou il n'existe pas de paquet pour ce processeur). Les embeddings sur GPU nécessitent le Windows 11 actuel.</value></data>
+  <data name="EmbHwDirectMlDownload" xml:space="preserve"><value>Télécharger DirectML…</value></data>
+  <data name="EmbHwDirectMlDiscard" xml:space="preserve"><value>Abandonner le téléchargement</value></data>
+  <data name="EmbHwDirectMlInUse" xml:space="preserve"><value>DirectML utilisé : {0} ({1})</value></data>
+  <data name="EmbHwDirectMlOldVersion" xml:space="preserve"><value>{0} (une ancienne version)</value></data>
+  <data name="EmbHwDirectMlSourceSystem" xml:space="preserve"><value>Windows</value></data>
+  <data name="EmbHwDirectMlSourceInstalled" xml:space="preserve"><value>redistribuable dans le répertoire de données</value></data>
+  <data name="EmbHwDirectMlSourceApplication" xml:space="preserve"><value>dossier de l'application</value></data>
+  <data name="EmbHwDirectMlLicenseTitle" xml:space="preserve"><value>Licence du redistribuable DirectML</value></data>
+  <data name="EmbHwDirectMlLicenseIntro" xml:space="preserve"><value>{0} {1} a été téléchargé et vérifié ({2}). Lisez sa licence : il n'est installé qu'après votre acceptation.</value></data>
+  <data name="EmbHwDirectMlLicenseLink" xml:space="preserve"><value>La licence sur nuget.org</value></data>
+  <data name="EmbHwDirectMlLicenseAccept" xml:space="preserve"><value>J'accepte les termes de la licence de Microsoft DirectML</value></data>
+  <data name="EmbHwDirectMlInstall" xml:space="preserve"><value>Accepter et installer</value></data>
+  <data name="EmbHwDirectMlInstalledToast" xml:space="preserve"><value>DirectML est installé : les embeddings sur GPU sont utilisables dès maintenant.</value></data>
+  <data name="EmbHwDirectMlInstalledRestartToast" xml:space="preserve"><value>DirectML est installé : redémarrez ContextIndex pour l'utiliser.</value></data>
+  <data name="EmbHwDirectMlRemovedToast" xml:space="preserve"><value>Le redistribuable DirectML a été supprimé.</value></data>
+  <data name="EmbHwDirectMlRemovedRestartToast" xml:space="preserve"><value>Le redistribuable DirectML sera supprimé au redémarrage de ContextIndex.</value></data>
+  <data name="Svc_DirectMlAdminOnly" xml:space="preserve"><value>Seuls les administrateurs peuvent installer ou supprimer le redistribuable DirectML.</value></data>
+  <data name="Svc_DirectMlNotNeeded" xml:space="preserve"><value>Le redistribuable DirectML n'est pas nécessaire ici : le DirectML de ce système est assez récent, il est déjà installé, ou cette version ou ce système n'utilise pas DirectML.</value></data>
+  <data name="Svc_DirectMlUnsupportedArchitecture" xml:space="preserve"><value>Il n'existe pas de redistribuable DirectML pour cette architecture de processeur.</value></data>
+  <data name="Svc_DirectMlDownloadFailed" xml:space="preserve"><value>Le redistribuable DirectML n'a pas pu être téléchargé : {0}</value></data>
+  <data name="Svc_DirectMlVerificationFailed" xml:space="preserve"><value>Le paquet DirectML téléchargé ne correspond pas au SHA-512 indiqué dans le catalogue NuGet ; il a été supprimé.</value></data>
+  <data name="Svc_DirectMlNotDownloaded" xml:space="preserve"><value>Téléchargez d'abord le redistribuable DirectML et lisez sa licence.</value></data>
+  <data name="Svc_DirectMlLicenseNotAccepted" xml:space="preserve"><value>Acceptez la licence affichée du redistribuable DirectML avant de l'installer.</value></data>
+  <data name="Svc_DirectMlInstallFailed" xml:space="preserve"><value>Le redistribuable DirectML n'a pas pu être installé ou supprimé : {0}</value></data>
+  <data name="EmbHwDirectMlNeededMissing" xml:space="preserve"><value>Ce Windows n'a pas de DirectML ; les embeddings sur GPU nécessitent {0} ou plus récent. Mettez à jour vers le Windows 11 actuel ou installez le redistribuable DirectML de Microsoft.</value></data>
 </root>
