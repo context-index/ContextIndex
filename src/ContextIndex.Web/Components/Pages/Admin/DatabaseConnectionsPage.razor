@@ -104,21 +104,24 @@
             </Section>
 
             <Section Title="@L["ProjectDatabases"]" Description="@L["ProjectDatabasesHint"]" Flush="true" data-testid="project-databases">
-                <DataTable Items="databases" Caption="@L["ProjectDatabases"]" MinWidth="820px" Key="d => d.Id">
+                <DataTable Items="databases" Caption="@L["ProjectDatabases"]" MinWidth="320px" Key="d => d.Id">
                     <HeaderContent>
                         <SortHeader Title="@L["Project"]" SortBy="d => d.ProjectId" />
-                        <th scope="col">@L["DatabaseProvider"]</th>
+                        <th scope="col" class="ci-col-md">@L["DatabaseProvider"]</th>
                         <SortHeader Title="@L["Status"]" SortBy="d => d.State" />
-                        <th scope="col">@L["DatabaseLocation"]</th>
-                        <SortHeader Title="@L["Created"]" SortBy="d => d.CreatedAt" />
+                        <th scope="col" class="ci-col-sm">@L["DatabaseLocation"]</th>
+                        <SortHeader Title="@L["Created"]" SortBy="d => d.CreatedAt" Class="ci-col-lg" />
                         <th scope="col">@L["DatabaseHealth"]</th>
                     </HeaderContent>
                     <RowTemplate>
-                        <td><a href="@Ui.ProjectUrl(context.ProjectId)" class="ci-mono">@context.ProjectId</a></td>
-                        <td><StorageBadge Storage="@context.Provider" /></td>
+                        <td>
+                            <a href="@Ui.ProjectUrl(context.ProjectId)" class="ci-mono">@context.ProjectId</a>
+                            <div class="ci-merge-md"><StorageBadge Storage="@context.Provider" /></div>
+                        </td>
+                        <td class="ci-col-md"><StorageBadge Storage="@context.Provider" /></td>
                         <td><Badge Tone="@(context.State == ProjectDatabaseStates.Active ? Tone.Success : context.State == ProjectDatabaseStates.Failed ? Tone.Error : Tone.Neutral)">@StateLabel(context.State)</Badge></td>
-                        <td class="ci-mono ci-small ci-break">@context.Location</td>
-                        <td class="ci-nowrap ci-muted">@Ui.Relative(L, context.CreatedAt)</td>
+                        <td class="ci-mono ci-small ci-break ci-col-sm">@context.Location</td>
+                        <td class="ci-nowrap ci-muted ci-col-lg">@Ui.Relative(L, context.CreatedAt)</td>
                         <td>
                             @if (context.LastCheckHealthy is { } healthy)
                             {
