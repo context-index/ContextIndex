@@ -338,7 +338,8 @@ function annotate() {
             });
         }
         return ringProblems.concat(validateMarkers({ image: key, rtl: shot.rtl, regions: placedRegions, pieces: placedPieces, markers, texts: texts.concat(own), stage: stageBox,
-            leaders: modern ? badges.map(leaderOfBadge) : undefined, targets: placedTargets, rings: ringed ? badges.map(b => rings[Number(b.dataset.mark)]) : [] })
+            leaders: modern ? badges.map(leaderOfBadge) : undefined, targets: placedTargets, rings: ringed ? badges.map(b => rings[Number(b.dataset.mark)]) : [],
+            relaxed: placement.relaxed === true })
             .map(p => p.replace(/marker (\d+):/, (_, n) => `marker ${Number(badges[Number(n) - 1].dataset.mark) + 1}:`)));
     };
 }
@@ -350,7 +351,7 @@ function annotate() {
 function drawLeaders(points, targets) {
     points.forEach((p, i) => {
         if (!p) return;
-        const line = leaderOf(p, targets[i]);
+        const line = leaderOf(p, p.to ?? targets[i]);
         if (line.length <= 0) return;
         const length = Math.hypot(line.x2 - line.x1, line.y2 - line.y1);
         const angle = Math.atan2(line.y2 - line.y1, line.x2 - line.x1) * 180 / Math.PI;

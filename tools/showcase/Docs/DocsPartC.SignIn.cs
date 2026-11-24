@@ -345,7 +345,7 @@ public sealed partial class DocsPartC
     /// </summary>
     private async Task<string> SignInReaderMethodsAsync(IBrowser browser, string baseUrl, LocalMailbox mailbox)
     {
-        await using var context = await SignInContextAsync(browser, baseUrl, DocsVariant.All[0], null);
+        await using var context = await SignInContextAsync(browser, baseUrl, DocsVariant.English, null);
         var page = await context.NewPageAsync();
         var cdp = await context.NewCDPSessionAsync(page);
         await cdp.SendAsync("WebAuthn.enable");
@@ -452,7 +452,7 @@ public sealed partial class DocsPartC
         {
             BaseURL = baseUrl,
             StorageState = storageState,
-            Locale = variant.Language == "ar" ? "ar" : "en-US",
+            Locale = variant.Locale,
             TimezoneId = "Europe/Zurich",
             ColorScheme = variant.Theme == "dark" ? ColorScheme.Dark : ColorScheme.Light,
             ViewportSize = new ViewportSize { Width = DocsShots.ViewportWidth, Height = DocsShots.ViewportHeight },

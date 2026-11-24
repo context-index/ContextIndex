@@ -162,3 +162,45 @@ test("the check fails a marker without a line, with a line across text, or with 
     assert.ok(validateMarkers({ ...base, markers, leaders: [good], texts: [box(188, 86, 195, 94)] }).some(p => p.includes("across text")));
     assert.ok(validateMarkers({ ...base, markers, leaders: [{ ...good, x2: 192 }] }).some(p => p.includes("does not end at its element")));
 });
+
+// The relaxed second pass (longer labels of a translation): only when the first pass leaves a marker without a place.
+const tile = (l, label, value) => ({ region: box(l, 410, l + 192, 445), label: box(l, 410, label, 427), value: box(l, 428, value, 445) });
+const tiles = [tile(58, 150, 235), tile(265, 367, 423), tile(471, 560, 650), tile(678, 800, 870)];
+
+test("relaxed: a value that fills its column lets the marker after the label draw its line to the label's end", () => {
+    // A row of four value tiles (the model card in French) between a field above and a row below.
+    const texts = tiles.flatMap(t => [t.label, t.value]).concat([box(58, 336, 871, 400), box(58, 452, 700, 470)]);
+    const region = tiles[1].region, target = box(265, 410, 423, 445);
+    const input = { regions: [region], targets: [target], contents: [target], spans: [{ l: 265, r: 367 }], lines: [418.5], obstacles: texts,
+        leaders: true, cropWidth: 900 };
+    const { points, problems, relaxed } = place("tiles.fr.light", input);
+    assert.deepEqual(problems, []);
+    assert.equal(relaxed, true, "the first pass found no place");
+    const [p] = points;
+    assert.ok(p.x > 423 && p.x < 471 && Math.abs(p.y - 418.5) < 0.01, "after the label, past the value, before the next column");
+    const line = leaderOf(p, p.to);
+    assert.ok(line.length >= LEADER_MIN && Math.abs(line.x2 - 372) < 1, "the line ends just after the label");
+    assert.deepEqual(validateMarkers({ image: "tiles.fr.light", rtl: false, stage, regions: [region], texts, targets: [target],
+        markers: rendered(points), leaders: [line], relaxed: true }), []);
+    // An image that the first pass places is not relaxed.
+    assert.equal(place("tiles.en.light", { ...input, obstacles: tiles.flatMap(t => [t.label, t.value]) }).relaxed, false);
+});
+
+test("relaxed: a line may cross the empty part of another marked box and an enclosing ring, never text", () => {
+    const own = box(100, 300, 300, 330);
+    // Another marked element: a full-width line whose text ends at 200.
+    const wide = box(60, 250, 900, 270), wideText = box(60, 250, 200, 266);
+    const down = { x1: 600, y1: 230, x2: 600, y2: 296, length: 50 };
+    const plain = { obstacles: [wideText], rings: [], regions: [wide, own], targets: [wide, own] };
+    assert.equal(leaderProblem(down, 1, plain), "line across another element");
+    assert.equal(leaderProblem(down, 1, { ...plain, relaxed: true }), null);
+    const throughText = { x1: 150, y1: 230, x2: 150, y2: 296, length: 50 };
+    assert.equal(leaderProblem(throughText, 1, { ...plain, relaxed: true }), "line across text");
+    // The section around it, its ring drawn apart from the element's own ring: crossing it is refused, then allowed when relaxed.
+    const section = box(60, 240, 900, 330), sectionRing = box(60, 240, 900, 296);
+    const fromGutter = { x1: 20, y1: 315, x2: 95, y2: 315, length: 50 };
+    const ringed = { obstacles: [], rings: [sectionRing, box(95, 298, 305, 335)], regions: [section, own], targets: [sectionRing, own] };
+    const crossing = { ...fromGutter, y1: 290, y2: 300, x2: 95 };
+    assert.equal(leaderProblem(crossing, 1, ringed), "line across a ring");
+    assert.equal(leaderProblem(crossing, 1, { ...ringed, relaxed: true }), null);
+});

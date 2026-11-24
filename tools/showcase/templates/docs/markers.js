@@ -74,16 +74,22 @@ function shortened(s, by) {
     return { ...s, x2: s.x1 + (s.x2 - s.x1) * k, y2: s.y1 + (s.y2 - s.y1) * k };
 }
 
-/** Why a leader line does not work (null: it does): too short, or across text, a control, another ring or another marked element. */
-export function leaderProblem(line, i, { obstacles, rings, regions, targets }) {
+/**
+ * Why a leader line does not work (null: it does): too short, or across text, a control, another ring or another marked element.
+ * relaxed (the second pass of placeMarkers, only for an image whose markers find no place otherwise): the line may cross the empty
+ * part of another marked element's box (never its text or controls: the obstacles) and the ring of a marked element that encloses
+ * its own element (the section it belongs to, when the rings had to be drawn apart).
+ */
+export function leaderProblem(line, i, { obstacles, rings, regions, targets, relaxed = false }) {
     if (line.length < LEADER_MIN) return "too close for a line";
     const path = shortened(line, 1);
     const own = regions[i], target = targets[i];
     if (obstacles.some(o => !within(o, own) && !within(o, target) && segmentCrosses(path, o, 0.5))) return "line across text";
     // A ring around the element (the section it belongs to) is not crossed: the line stays inside it.
     const holds = g => { const cx = (own.l + own.r) / 2, cy = (own.t + own.b) / 2; return cx > g.l && cx < g.r && cy > g.t && cy < g.b; };
-    if (rings.some((g, j) => j !== i && !holds(g) && segmentCrosses(path, g, -1))) return "line across a ring";
-    if (regions.some((r, j) => j !== i && !within(own, r) && segmentCrosses(path, r, 0.5))) return "line across another element";
+    const encloses = j => relaxed && regions[j] && within(own, regions[j]);
+    if (rings.some((g, j) => j !== i && !holds(g) && !encloses(j) && segmentCrosses(path, g, -1))) return "line across a ring";
+    if (!relaxed && regions.some((r, j) => j !== i && !within(own, r) && segmentCrosses(path, r, 0.5))) return "line across another element";
     return null;
 }
 
@@ -107,9 +113,24 @@ export function leaderProblem(line, i, { obstacles, rings, regions, targets }) {
  *   view       the container: the floated component or the window's page
  *   stage      the whole composed image
  *   cropWidth  width of the capture on the stage (for the 40 % rule; default the view's width)
- * Returns { points: [{x, y, gutter}] (null where nothing is free), problems: ["image: marker n: reason"] }.
+ * Returns { points: [{x, y, gutter, to}] (null where nothing is free; to: the box the leader line ends at when it is not the target),
+ * problems: ["image: marker n: reason"], relaxed }.
+ *
+ * Two passes. The first applies every rule above. Only when it leaves a marker without a place (longer labels of a translation: a
+ * value that fills its column, a wider window that lets a list run under its last row) does a second, relaxed pass run, and its
+ * result is taken when it places more markers: a leader line may then cross the empty part of another marked element's box and the
+ * ring of an element that encloses its own (leaderProblem), and a badge level with its element's first line, after it, may draw its
+ * line to the end of that line instead of to the box of all the element's content. Images that pass the first pass are unchanged.
  */
 export function placeMarkers(input) {
+    const strict = placeOnce(input, false);
+    if (strict.points.every((p, i) => p || !strict.problems.some(m => m.includes(`marker ${i + 1}: no free place`)))) return strict;
+    const relaxed = placeOnce(input, true);
+    const placed = r => r.points.filter(Boolean).length;
+    return placed(relaxed) > placed(strict) ? { ...relaxed, relaxed: true } : strict;
+}
+
+function placeOnce(input, relaxed) {
     const { image, rtl, regions, view, stage } = input;
     const targets = input.targets ?? regions;
     const contents = input.contents ?? regions;
@@ -153,7 +174,7 @@ export function placeMarkers(input) {
             : borderDistance(p, g) < CLEAR + 1)) return "ring";
         const own = avoid === texts ? textPieces : pieces;
         if (!(p.gutter ? gutterAligned(p, i, regions, own, rtl) : near(p, i, regions, own))) return "not beside its element";
-        if (leaders) return leaderProblem(leaderOf(p, targets[i]), i, { obstacles: avoid, rings, regions, targets });
+        if (leaders) return leaderProblem(leaderOf(p, p.to ?? targets[i]), i, { obstacles: avoid, rings, regions, targets, relaxed });
         return null;
     };
 
@@ -178,11 +199,13 @@ export function placeMarkers(input) {
         // Before: GAP away, or closer where the next column's text leaves less room (still with room for a line), or a little
         // further where a line needs to clear something.
         candidates.push(...[GAP, GAP - 3, GAP + 8].map(gap => ({ x: startOf(t) + toStart * (gap + MARKER_RADIUS), y, side: "before" })));
+        // Relaxed pass, no ring: a badge after the first line draws its line to the end of that line (a value below it may be longer).
+        const lineEnd = relaxed && !rings[i] ? { to: { l: spans[i].l, r: spans[i].r, t: y - 1, b: y + 1 } } : {};
         candidates.push(
             { x: aboveX, y: above, side: "above" },
-            { x: endOf(rings[i] ?? spans[i]) - toStart * (GAP + MARKER_RADIUS), y, side: "after" },
+            { x: endOf(rings[i] ?? spans[i]) - toStart * (GAP + MARKER_RADIUS), y, side: "after", ...lineEnd },
             // Further after the first line: past a longer line below it (a value under its label), the line still short.
-            ...[8, 16, 24, 32, 40].map(more => ({ x: endOf(rings[i] ?? spans[i]) - toStart * (GAP + more + MARKER_RADIUS), y, side: "after" })),
+            ...[8, 16, 24, 32, 40].map(more => ({ x: endOf(rings[i] ?? spans[i]) - toStart * (GAP + more + MARKER_RADIUS), y, side: "after", ...lineEnd })),
             { x: aboveX, y: below, side: "below" },
             ...(narrow ? [] : [{ x: aboveEndX, y: above, side: "above" }, { x: aboveEndX, y: below, side: "below" }]));
         // A line full of text (percent, phase and time left of a load): a gutter on its start side, level with the line, the
@@ -236,7 +259,7 @@ export function placeMarkers(input) {
                 + [...reasons[i]].map(([side, reason]) => `${side}: ${reason}`).join(", ") + ")");
         }
     });
-    return { points, problems };
+    return { points, problems, relaxed };
 }
 
 /**
@@ -244,7 +267,7 @@ export function placeMarkers(input) {
  * their element or level with its row in the gutter on the reading-start side (mirrored in Arabic), over no text box and no other
  * marker. Returns the problems ("image: marker n: reason"), empty when everything passes.
  */
-export function validateMarkers({ image, rtl, regions, pieces, markers, texts, stage, leaders, targets, rings, obstacles }) {
+export function validateMarkers({ image, rtl, regions, pieces, markers, texts, stage, leaders, targets, rings, obstacles, relaxed = false }) {
     const problems = [];
     pieces ??= regions.map(r => [r]);
     const fail = (i, reason) => problems.push(`${image}: marker ${i + 1}: ${reason}`);
@@ -278,7 +301,7 @@ export function validateMarkers({ image, rtl, regions, pieces, markers, texts, s
             if (length < LEADER_MIN - 0.5) fail(i, `its line is ${length.toFixed(1)} px long (at least ${LEADER_MIN})`);
             if (distanceToBox({ x: line.x2, y: line.y2 }, target) > DOT_GAP + 1.5) fail(i, "its line does not end at its element");
             if (Math.hypot(line.x1 - m.x, line.y1 - m.y) > m.radius + OUTLINE + 2) fail(i, "its line does not start at the marker");
-            const crossed = leaderProblem({ ...line, length }, i, { obstacles: texts, rings: rings ?? [], regions, targets: targets ?? regions });
+            const crossed = leaderProblem({ ...line, length }, i, { obstacles: texts, rings: rings ?? [], regions, targets: targets ?? regions, relaxed });
             if (crossed && crossed !== "too close for a line") fail(i, `its ${crossed.replace("line ", "line goes ")}`);
         }
     });

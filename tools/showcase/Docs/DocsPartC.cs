@@ -300,7 +300,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
         {
             BaseURL = host.BaseUrl,
             StorageState = storageState,
-            Locale = variant.Language == "ar" ? "ar" : "en-US",
+            Locale = variant.Locale,
             TimezoneId = "Europe/Zurich",
             ColorScheme = variant.Theme == "dark" ? ColorScheme.Dark : ColorScheme.Light,
             ViewportSize = new ViewportSize { Width = DocsShots.ViewportWidth, Height = DocsShots.ViewportHeight },

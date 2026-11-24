@@ -57,9 +57,11 @@ and magnifier bindings: `<img data-shot="dashboard">`, `data-theme="other"`, `da
 ## Documentation screenshots (`--scenario docs`)
 
 The screenshots of the documentation site (`website/`) come from the same real application, with real public example projects, real
-local chat models and real failure states. Every screenshot exists in English and Arabic, light and dark, as
-`website/static/img/docs/<name>.<lang>.<theme>.webp` (WebP quality 0.80, rendered at device scale factor 2), with its size and numbered
-marks in `website/src/data/screenshots.json`.
+local chat models and real failure states. Every screenshot exists in the nine UI languages (en, de, fr, es, it, pt, tr, el, ar), light
+and dark, as `img/docs/<name>.<lang>.<theme>.webp` on the orphan branch `docs-screenshots` (WebP quality 0.80, rendered at device scale
+factor 2; not in main), with its size and numbered marks in `website/src/data/screenshots.json` on main. The generator writes the images
+into a worktree of that branch, `website/screenshots` by default (`npm run fetch-screenshots -- --worktree` in `website/`;
+`--screenshots <dir>` for another one); commit them there, push the branch, then commit `screenshots.json` in main.
 
 **Prerequisites:** the .NET SDK of `global.json`; Playwright's Chromium (installed on the first capture run); a model cache for the
 embedding model and the two chat models (`--cache`, about 2 GB, downloaded once); a work folder that is kept between runs (`--work`:
@@ -67,8 +69,10 @@ clones, data directories and the raw captures in `<work>/docs-captures`). `--pos
 failure screenshots.
 
 ```bash
-# all screenshots into website/
+# all screenshots (all nine languages) into website/screenshots and website/src/data/screenshots.json
 dotnet run --project tools/showcase -c Release -- --scenario docs --work <work> --cache <cache>
+# only some languages; the images and entries of the others are kept
+dotnet run --project tools/showcase -c Release -- --scenario docs --langs de --work <work-de> --cache <cache>
 # some steps (setup, models, admin, workspace, troubleshooting) and only some groups
 dotnet run --project tools/showcase -c Release -- --scenario docs --docs-steps workspace --only chat/,projects/list --work <work> --cache <cache>
 # compose again from the captures, without starting the app (optionally into another --site)
@@ -82,6 +86,15 @@ text or another number, never at the image edge; in the new styles each number a
 a small dot just outside its element (at least 6 px of line, across no text, no control, no other ring and no other marked element),
 and an image whose number has no such line fails. A failure names the image, the number and its region. The capture refuses a
 numbered region that is missing, hidden, zero-size, scrolled out of view or outside the crop, and a table that is cut off at the side.
+
+**Languages and parallel runs:** `--langs de,fr` limits a run (capture, `--compose-only`, `--check-markers`) to some languages;
+without it a capture run takes all nine, and a compose or check takes the languages of the work folder's captures. Only the run's
+languages are written or removed. Several processes can run at once, one work folder each (e.g. one language per process): build once
+(`dotnet build tools/showcase -c Release`) and start `bin/Release/net11.0/contextindex-showcase.exe` (no parallel builds). The hosts
+and the mailbox take free ports; the OTLP receiver takes another port when 4317 is taken and the pages still show 4317; the temporary
+PostgreSQL roles carry a suffix of the work folder (shown without it); `screenshots.json` is merged under a lock file; the model cache
+(`--cache`) is shared read-only. Each process needs about 1.3 GB of work folder; the clones (`<work>/repos`) can be copied from
+another work folder instead of cloned again.
 
 **Regions** are CSS selectors; a region is its first match, or with the prefix `union:` the box around all of its matches (fields
 that are explained together, such as server, port and security of a mail server). E-mail is set up against `Docs/LocalMailbox.cs`, a
