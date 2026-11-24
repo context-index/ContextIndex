@@ -18,9 +18,12 @@ public class ServerFixture : IAsyncLifetime
 
     public virtual async ValueTask InitializeAsync()
     {
-        server = await AppServer.StartAsync(Options);
+        server = await StartServerAsync(Options);
         await SeedAsync(server);
     }
+
+    /// <summary>Starts the server of the fixture (a new temporary data directory unless the options name one).</summary>
+    protected virtual Task<AppServer> StartServerAsync(AppServerOptions options) => AppServer.StartAsync(options);
 
     /// <summary>Seeds data (projects, users, indexes) after the server has started.</summary>
     protected virtual Task SeedAsync(AppServer app) => Task.CompletedTask;
