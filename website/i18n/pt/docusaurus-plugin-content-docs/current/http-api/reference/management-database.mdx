@@ -13,13 +13,13 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 
 | Endpoint | Resumo | Acesso |
 |---|---|---|
-| [`GET /api/v1/admin/database`](#get-admin-database) | A base de dados de gestão em utilização e uma seleção guardada a aguardar um reinício (nunca uma cadeia de ligação). | Administrador |
-| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | Testar uma base de dados de gestão: se está acessível, se é suportada, o pgvector e, no caso do PostgreSQL, se a função pode criar bases de dados (CREATEDB). | Administrador |
-| [`PUT /api/v1/admin/database/selection`](#put-admin-database-selection) | Selecionar a base de dados de gestão (entra em vigor após um reinício; a nova base de dados começa vazia, nada é migrado). | Administrador |
+| [`GET /api/v1/admin/database`](#get-admin-database) | A base de dados de gestão em uso e uma seleção guardada à espera de um reinício (nunca uma cadeia de ligação). | Administrador |
+| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | Testar uma base de dados de gestão: acessível, suportada, pgvector e, no PostgreSQL, se a função pode criar bases de dados (CREATEDB). | Administrador |
+| [`PUT /api/v1/admin/database/selection`](#put-admin-database-selection) | Selecionar a base de dados de gestão (aplica-se após um reinício; a nova base de dados começa vazia e nada é migrado). | Administrador |
 
 ## `GET /api/v1/admin/database` {#get-admin-database}
 
-A base de dados de gestão em utilização e uma seleção guardada a aguardar um reinício (nunca uma cadeia de ligação).
+A base de dados de gestão em uso e uma seleção guardada à espera de um reinício (nunca uma cadeia de ligação).
 
 | | |
 |---|---|
@@ -48,9 +48,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/database/test` {#post-admin-database-test}
 
-Testar uma base de dados de gestão: se está acessível, se é suportada, o pgvector e, no caso do PostgreSQL, se a função pode criar bases de dados (CREATEDB).
+Testar uma base de dados de gestão: acessível, suportada, pgvector e, no PostgreSQL, se a função pode criar bases de dados (CREATEDB).
 
-success=false com canCreateDatabases=false e privilege (a correção ALTER ROLE ... CREATEDB;) quando a função do PostgreSQL não pode criar bases de dados: cada projeto pode ter a sua própria base de dados. useSavedConnection=true constrói a ligação a partir da ligação PostgreSQL guardada no servidor (a palavra-passe nunca é devolvida).
+success=false com canCreateDatabases=false e privilege (a correção ALTER ROLE ... CREATEDB;) quando a função do PostgreSQL não pode criar bases de dados: cada projeto pode ter a sua própria base de dados. useSavedConnection=true cria a ligação no servidor a partir da ligação do PostgreSQL guardada (a palavra-passe nunca é devolvida).
 
 | | |
 |---|---|
@@ -63,7 +63,7 @@ success=false com canCreateDatabases=false e privilege (a correção ALTER ROLE 
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de carateres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (já preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -106,9 +106,9 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/database/selection` {#put-admin-database-selection}
 
-Selecionar a base de dados de gestão (entra em vigor após um reinício; a nova base de dados começa vazia, nada é migrado).
+Selecionar a base de dados de gestão (aplica-se após um reinício; a nova base de dados começa vazia e nada é migrado).
 
-Os utilizadores, as definições, as chaves de API, os projetos e o histórico não são transferidos. Uma função do PostgreSQL que não possa criar bases de dados é recusada com 409 e o código create-database-privilege-missing; também é devolvido 409 quando a base de dados é definida pela configuração.
+Os utilizadores, as definições, as chaves de API, os projetos e o histórico não são transferidos. Uma função do PostgreSQL que não pode criar bases de dados é recusada com 409 e o código create-database-privilege-missing; também 409 quando a base de dados é definida pela configuração.
 
 | | |
 |---|---|
@@ -121,7 +121,7 @@ Os utilizadores, as definições, as chaves de API, os projetos e o histórico n
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de carateres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (já preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -164,38 +164,38 @@ curl -X PUT \
 
 ## Esquemas {#schemas}
 
-Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propriedades seguem o formato `camelCase`; as propriedades cujo valor é `null` são omitidas nas respostas.
+Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades usam `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
 
 ### `ManagementDatabaseRequest` {#schema-managementdatabaserequest}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `provider` | cadeia de carateres, admite null | não |  |
+| `provider` | cadeia de caracteres, anulável | não |  |
 | `useSavedConnection` | booleano | não |  |
-| `databaseName` | cadeia de carateres, admite null | não |  |
-| `connectionString` | cadeia de carateres, admite null | não |  |
+| `databaseName` | cadeia de caracteres, anulável | não |  |
+| `connectionString` | cadeia de caracteres, anulável | não |  |
 
 ### `ManagementDatabaseTestResult` {#schema-managementdatabasetestresult}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `success` | booleano | sim |  |
-| `message` | cadeia de carateres | sim |  |
-| `canCreateDatabases` | booleano, admite null | sim |  |
-| `privilege` | cadeia de carateres, admite null | sim |  |
-| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), admite null | não |  |
-| `pgvectorIssue` | cadeia de carateres, admite null | não |  |
+| `message` | cadeia de caracteres | sim |  |
+| `canCreateDatabases` | booleano, anulável | sim |  |
+| `privilege` | cadeia de caracteres, anulável | sim |  |
+| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts), anulável | não |  |
+| `pgvectorIssue` | cadeia de caracteres, anulável | não |  |
 
 ### `ManagementDatabaseView` {#schema-managementdatabaseview}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `provider` | cadeia de carateres | sim |  |
-| `source` | cadeia de carateres | sim |  |
+| `provider` | cadeia de caracteres | sim |  |
+| `source` | cadeia de caracteres | sim |  |
 | `lockedByConfiguration` | booleano | não |  |
-| `pendingProvider` | cadeia de carateres, admite null | não |  |
-| `pendingSavedAt` | cadeia de carateres (date-time), admite null | não |  |
-| `pendingSavedBy` | cadeia de carateres, admite null | não |  |
+| `pendingProvider` | cadeia de caracteres, anulável | não |  |
+| `pendingSavedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `pendingSavedBy` | cadeia de caracteres, anulável | não |  |
 | `restartRequired` | booleano | não |  |
 
 ### `PostgresSetupFacts` {#schema-postgressetupfacts}
@@ -203,19 +203,19 @@ Os objetos JSON dos pedidos e das respostas nesta página. Os nomes das propried
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `majorVersion` | inteiro (int32) | não |  |
-| `version` | cadeia de carateres | não |  |
-| `versionText` | cadeia de carateres, admite null | não |  |
-| `platform` | cadeia de carateres, admite null | não |  |
-| `operatingSystem` | cadeia de carateres | não |  |
-| `distribution` | cadeia de carateres, admite null | não |  |
-| `managedService` | cadeia de carateres, admite null | não |  |
-| `role` | cadeia de carateres, admite null | não |  |
+| `version` | cadeia de caracteres | não |  |
+| `versionText` | cadeia de caracteres, anulável | não |  |
+| `platform` | cadeia de caracteres, anulável | não |  |
+| `operatingSystem` | cadeia de caracteres | não |  |
+| `distribution` | cadeia de caracteres, anulável | não |  |
+| `managedService` | cadeia de caracteres, anulável | não |  |
+| `role` | cadeia de caracteres, anulável | não |  |
 | `superuser` | booleano | não |  |
-| `pgvectorStatus` | cadeia de carateres | não |  |
-| `pgvectorVersion` | cadeia de carateres, admite null | não |  |
-| `pgvectorTrusted` | booleano, admite null | não |  |
-| `pgvectorInTemplate1` | booleano, admite null | não |  |
-| `host` | cadeia de carateres, admite null | não |  |
+| `pgvectorStatus` | cadeia de caracteres | não |  |
+| `pgvectorVersion` | cadeia de caracteres, anulável | não |  |
+| `pgvectorTrusted` | booleano, anulável | não |  |
+| `pgvectorInTemplate1` | booleano, anulável | não |  |
+| `host` | cadeia de caracteres, anulável | não |  |
 | `port` | inteiro (int32) | não |  |
 
 {/* END GENERATED API REFERENCE */}

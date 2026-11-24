@@ -11,7 +11,7 @@ próprio documento OpenAPI do servidor, pelo que descreve sempre exatamente a ve
 [Referência da API](../http-api/reference) desta documentação, gerada a partir do mesmo documento OpenAPI.
 
 Abra-a na barra lateral em **Programadores → Documentação da API** (endereço `/api/docs`); abre-se num novo separador. A página
-[Integrações e MCP](./integrations) também tem uma ligação para a referência (<span class="ci-ui">Documentação da API</span> no painel *HTTP API*). Qualquer
+[Integrações e MCP](./integrations) também tem uma ligação para a referência (<span class="ci-ui">Documentação da API</span> no painel *API HTTP*). Qualquer
 utilizador com sessão iniciada pode aceder.
 
 <Screenshot
@@ -21,8 +21,8 @@ utilizador com sessão iniciada pode aceder.
 
 A página utiliza o visualizador de referência de API [Scalar](https://scalar.com/), servido pelo próprio ContextIndex. A navegação lateral apresenta os
 endpoints agrupados por área (pesquisa, documentos, grafo de conhecimento, projetos, administração e outras), com um campo de pesquisa; a coluna
-principal começa com a introdução à **ContextIndex API** e depois descreve cada endpoint. A barra de ferramentas de programador do Scalar (*Implementar .NET*,
-*Gerar SDK*, *Ferramentas de programador*) está desativada: disponibiliza os serviços em linha do próprio Scalar, que não fazem parte do ContextIndex.
+principal começa com a introdução à **ContextIndex API** e depois descreve cada endpoint. A barra de ferramentas de programador do Scalar (*Deploy .NET*,
+*Generate SDK*, *Developer Tools*) está desativada: disponibiliza os serviços online do próprio Scalar, que não fazem parte do ContextIndex.
 
 ## O que explica a introdução {#the-introduction}
 
@@ -52,7 +52,7 @@ Pode experimentar cada endpoint com o cliente de pedidos da página. As credenci
 - Os pedidos que alteram o estado (`POST`, `PUT`, `PATCH`, `DELETE`) e utilizam a sessão do navegador também têm de enviar o cabeçalho
   `X-Requested-With: ContextIndex`. A página preenche-o previamente nestas operações; protege contra pedidos entre sites.
 - **Nada é guardado**: uma chave que cole não é guardada pela página e desaparece quando a fecha.
-- Os pedidos são enviados apenas para este servidor. A página não carrega nada de fora do servidor: não há telemetria nem tipos de letra da Web, e o agente de IA
+- Os pedidos são enviados apenas para este servidor. A página não carrega nada de fora do servidor: não há telemetria nem tipos de letra da web, e o agente de IA
   e a integração MCP do Scalar estão desativados.
 
 :::warning[Os pedidos de teste são reais]
@@ -103,5 +103,5 @@ a API para ferramentas como o Postman. <span class="ci-ui">OpenAPI (JSON)</span>
 - [Integrações e MCP](./integrations): o URL base e exemplos prontos a copiar.
 - [Acesso à API](./api-access): chaves de API.
 - [HTTP API](../http-api), [Autenticação](../http-api/authentication), [Erros](../http-api/errors),
-  [Controlo de versões e limites](../http-api/versioning).
+  [Versionamento e limites](../http-api/versioning).
 - [Referência da API](../http-api/reference): todos os endpoints com os respetivos parâmetros, corpos, códigos de estado e um exemplo `curl`.

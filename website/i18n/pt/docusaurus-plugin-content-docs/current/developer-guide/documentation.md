@@ -118,7 +118,7 @@ O que faz:
 
 ## O gerador de capturas de ecrã {#the-screenshot-generator}
 
-Todas as capturas de ecrã vêm da **aplicação real**: `tools/showcase` (que não faz parte da solução) aloja a aplicação Web real da
+Todas as capturas de ecrã vêm da **aplicação real**: `tools/showcase` (que não faz parte da solução) aloja a aplicação web real da
 compilação deste repositório numa porta de loopback livre, com diretórios de dados novos, controla-a com Playwright (Chromium) e compõe as imagens.
 Tem dois cenários.
 
@@ -131,19 +131,19 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 | Opção | Efeito |
 |---|---|
 | `--work <dir>` | Pasta de trabalho: diretórios de dados, clones dos projetos de exemplo, as capturas em bruto (`docs-captures`). Predefinição: `artifacts/docs-screenshots` (ignorada pelo Git). |
-| `--cache <dir>` | Cache dos modelos (o modelo de embedding e os modelos de conversa, mantidos entre execuções). Predefinição: `<work>/cache`. |
+| `--cache <dir>` | Cache dos modelos (o modelo de embedding e os modelos de chat, mantidos entre execuções). Predefinição: `<work>/cache`. |
 | `--site <dir>` | O site de documentação. Predefinição: `website`: imagens em `static/img/docs`, dimensões e marcações em `src/data/screenshots.json`. |
 | `--docs-steps a,b` | Apenas alguns passos, executados por esta ordem: `setup`, `models`, `admin` (o resto do guia do utilizador e da administração, numa cópia dos dados de `models`), `workspace` (a parte Área de trabalho do guia do utilizador, com os dados de `models`), `troubleshooting`. `admin` e `workspace` precisam de uma pasta de trabalho em que `models` tenha sido executado. Sem esta opção, são executados todos os passos. As capturas e as entradas JSON dos restantes passos são mantidas. |
 | `--reuse-data` | Mantém os projetos de exemplo indexados da execução anterior em vez de os indexar novamente (trabalho de captura e de modelos de composição). |
 | `--compose-only` | Não inicia a aplicação: volta a renderizar as imagens a partir das últimas capturas. `--only setup/,ai-models/card` limita a operação aos nomes que começam por estes prefixos. |
 | `--postgres-admin <connection string>` | Uma ligação de superutilizador PostgreSQL com pgvector instalado. Sem ela, as capturas de ecrã de falhas do PostgreSQL são ignoradas. |
-| `--chat-models id,id` | Identificadores de catálogo dos modelos de conversa. Predefinição: `granite-3.3-2b-instruct-q4km` e `qwen2.5-0.5b-instruct-q4km`. |
+| `--chat-models id,id` | Identificadores de catálogo dos modelos de chat. Predefinição: `granite-3.3-2b-instruct-q4km` e `qwen2.5-0.5b-instruct-q4km`. |
 | `--hash-embeddings` | Alternativa offline para o modelo de embedding (determinística, não semântica). |
 
 O que é real:
 
 - Os dados são **projetos públicos reais** (eShop, OpenIddict, MudBlazor, Spring PetClinic, FastAPI e Gin), clonados com histórico reduzido em
-  commits fixados (`Docs/RealRepositories.cs`) e indexados com o modelo de embedding real; os modelos de conversa são modelos locais reais; os
+  commits fixados (`Docs/RealRepositories.cs`) e indexados com o modelo de embedding real; os modelos de chat são modelos locais reais; os
   estados de falha são reais (por exemplo, uma função PostgreSQL sem CREATEDB). Consulte [Projetos de exemplo](../about/example-projects.md).
 - As falhas do PostgreSQL utilizam **funções temporárias** (`Docs/PostgresFixtures.cs`): nada é desinstalado, as funções com o mesmo nome que a ferramenta
   não criou nunca são alteradas, tudo o que cria é eliminado no fim e o servidor nunca é parado nem reconfigurado.
@@ -189,8 +189,8 @@ dotnet run --project tools/showcase -c Release
 ```
 
 Preenche os dados com sete projetos de demonstração **inventados** (`Corpus/`, `demo-content/`: código-fonte gerado por stack, mais ADRs, procedimentos operacionais e
-código escritos à mão), indexa-os, faz pesquisas REST e chamadas MCP reais e captura o painel, a pesquisa, o grafo, a página Programadores, os modelos, a conversa
-e uma página em árabe. O Chat de IA nestas imagens segue um guião (`ShowcaseChatBackend.cs`, etiqueta do modelo «Respostas de demonstração predefinidas»); as suas
+código escritos à mão), indexa-os, faz pesquisas REST e chamadas MCP reais e captura o painel, a pesquisa, o grafo, a página Programadores, os modelos, o chat
+e uma página em árabe. O Chat de IA nestas imagens segue um guião (`ShowcaseChatBackend.cs`, etiqueta do modelo «Scripted demo answers»); as suas
 citações apontam para as passagens devolvidas pela recuperação real.
 
 | Opção | Efeito |
@@ -246,5 +246,5 @@ verifique as páginas nos modos claro e escuro e em árabe.
 
 - [Sistema de design](./design-system.md): os tokens, os tipos de letra e a marca do produto que o site reutiliza.
 - [Localização](./localization.md): as traduções do produto.
-- [Contribuir e publicar versões](./contributing.md).
+- [Contribuições e versões](./contributing.md).
 - [Projetos de exemplo](../about/example-projects.md).

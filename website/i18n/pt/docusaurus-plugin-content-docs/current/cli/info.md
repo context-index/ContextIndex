@@ -6,7 +6,7 @@ description: "O que contextindex info apresenta sobre uma instalação e as duas
 ## info {#info}
 
 `contextindex info` apresenta os dados da instalação que esta chamada da CLI vê, em JSON na saída padrão. É o primeiro comando a executar
-quando a CLI, o servidor MCP e a aplicação Web parecem divergir: mostra o diretório de dados e a base de dados que a CLI
+quando a CLI, o servidor MCP e a aplicação web parecem divergir: mostra o diretório de dados e a base de dados que a CLI
 utiliza efetivamente.
 
 ```text
@@ -52,7 +52,7 @@ camelCase.
 | `pluginApi` | A versão da API de plugins usada para verificar a compatibilidade dos plugins. |
 | `dataDirectory` | O diretório de dados em utilização (consulte [o diretório de dados](./index.md#the-data-directory)). |
 | `database` | `Sqlite` ou `PostgreSql`. |
-| `databaseSource` | A origem da escolha: `configuration` (variáveis de ambiente), `database.json` (guardado pela configuração da primeira execução ou por *Administração → Base de dados*) ou `default` (SQLite no diretório de dados). |
+| `databaseSource` | A origem da escolha: `configuration` (variáveis de ambiente), `database.json` (guardado pela configuração inicial ou por *Administração → Base de dados*) ou `default` (SQLite no diretório de dados). |
 | `connection` | A cadeia de ligação à base de dados de gestão, com a palavra-passe **ocultada**. |
 | `projects` | Número de projetos. |
 | `models` | Todos os modelos de embedding do catálogo, com o respetivo `id`, `displayName` e a indicação de estarem ou não `installed` neste diretório de dados. |
@@ -63,11 +63,11 @@ erro. As versões anteriores não os incluíam, escreviam `"Id"` ao lado de `"in
 `info` precisa de uma base de dados que possa abrir: se o esquema estiver desatualizado, para com a [mensagem sobre o esquema](./index.md#schema-rules); nesse caso, utilize
 `contextindex migrate status`.
 
-:::tip[Compare com a aplicação Web]
+:::tip[Compare com a aplicação web]
 
 Execute `info` no mesmo ambiente do processo que está a verificar, por exemplo com as variáveis da
 configuração do cliente MCP, ou dentro do contentor (`docker compose exec contextindex contextindex info`). Se `dataDirectory` ou `connection`
-diferirem dos valores em *Administração → Base de dados* na aplicação Web, a CLI ou o servidor MCP está a trabalhar com outros dados.
+diferirem dos valores em *Administração → Base de dados* na aplicação web, a CLI ou o servidor MCP está a trabalhar com outros dados.
 
 :::
 
@@ -98,7 +98,7 @@ Plugin API: 1
 ```
 
 Nenhuma das formas precisa de um diretório de dados ou de uma base de dados; ambas terminam com o código de saída `0`. A versão é a mesma em todas as partes de uma instalação:
-a aplicação Web, a HTTP API, ambos os transportes MCP e a CLI comunicam o mesmo valor.
+a aplicação web, a HTTP API, ambos os transportes MCP e a CLI comunicam o mesmo valor.
 
 ## Páginas relacionadas {#related-pages}
 

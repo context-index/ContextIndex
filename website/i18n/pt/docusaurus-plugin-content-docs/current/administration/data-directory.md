@@ -38,7 +38,7 @@ em cada arranque. Para executar como serviço a instalação que criou interativ
 
 :::
 
-:::warning[Um único diretório de dados para o servidor Web, a CLI e o servidor MCP]
+:::warning[Um único diretório de dados para o servidor web, a CLI e o servidor MCP]
 
 A ferramenta de linha de comandos e um servidor MCP iniciado por um cliente de IA (`contextindex mcp`) leem apenas variáveis de ambiente, não
 `appsettings.json`. Quando mover o diretório de dados, defina `ContextIndex__DataDirectory` ou `CONTEXTINDEX_DATA` como variável de ambiente
@@ -57,7 +57,7 @@ instalação vazia.
 | `setup-connector.json` | Apenas entre a configuração inicial e o reinício: a ligação PostgreSQL para as bases de dados dos projetos, encriptada, à espera de ser guardada. |
 | `projects/` | Uma base de dados SQLite por projeto (`ContextIndex:Storage:SqliteDirectory` altera a sua localização). Os projetos em PostgreSQL têm a sua base de dados no servidor. |
 | `models/` | Os modelos de embedding, uma pasta por modelo (`model.onnx`, `tokenizer.json`, …). |
-| `chat-models/` | Os modelos de conversa locais (ficheiros GGUF) e os resultados do autoteste da GPU (`.gpu-selftest.json`); `ContextIndex:Chat:ModelsDirectory` altera a sua localização. |
+| `chat-models/` | Os modelos de chat locais (ficheiros GGUF) e os resultados do autoteste da GPU (`.gpu-selftest.json`); `ContextIndex:Chat:ModelsDirectory` altera a sua localização. |
 | `keys/` | O conjunto de chaves do Data Protection e as chaves de assinatura e encriptação OAuth geradas. **Secreto.** |
 | `certificates/` | Certificados de raiz que as ligações de base de dados podem referenciar pelo nome do ficheiro ([Ligações de base de dados](./database-connections), TLS). |
 | `plugins/` | Plugins instalados (`ContextIndex:Plugins:Directory` altera a sua localização); `plugin-native/` contém as suas bibliotecas nativas. |
@@ -67,7 +67,7 @@ instalação vazia.
 | `updates/` | Transferências verificadas da verificação de atualizações (`ContextIndex:Updates:DownloadDirectory`). |
 | `logs/` | O [armazenamento de registos](./logs#the-log-store-on-disk): o registo da aplicação em `contextindex-yyyyMMdd-NNN.jsonl` (ficheiros mais antigos comprimidos para `.jsonl.gz`) e o registo de segurança em `logs/security/`. Conservados indefinidamente, salvo se forem definidos limites; pode escolher outra pasta ou uma partilha em [Observabilidade](./observability#local-log-store). |
 | `setup-token.json` | Apenas até existir o primeiro administrador: o hash e a validade do token de configuração de utilização única da [configuração inicial](../getting-started/first-run-setup) (nunca o próprio token; apenas o proprietário o pode ler). Eliminado quando a configuração estiver concluída. |
-| `contextindex.running` | Existe enquanto o servidor Web está em execução. Se ainda estiver presente no arranque seguinte, significa que a execução anterior não terminou corretamente (falha, corte de energia, processo terminado à força), e os administradores são notificados. |
+| `contextindex.running` | Existe enquanto o servidor web está em execução. Se ainda estiver presente no arranque seguinte, significa que a execução anterior não terminou corretamente (falha, corte de energia, processo terminado à força), e os administradores são notificados. |
 
 ## O conjunto de chaves {#the-key-ring}
 
@@ -89,14 +89,14 @@ segredos dos canais. Faça uma cópia de segurança de `keys/` juntamente com as
 Nos sistemas que não sejam Windows, o ContextIndex torna o diretório de dados e `keys/` acessíveis apenas ao respetivo proprietário (modo `0700`) quando os cria ou
 abre; uma pasta que não pertence à conta do processo (um volume montado) mantém as permissões que o operador lhe atribuiu. No Windows, a pasta
 predefinida herda as permissões de `%LOCALAPPDATA%` (apenas o utilizador); uma conta de serviço precisa de um diretório de dados com controlo total para
-essa conta. `contextindex service install` cria `%ProgramData%\ContextIndex` com acesso apenas para SYSTEM, Administrators e a
+essa conta. `contextindex service install` cria `%ProgramData%\ContextIndex` com acesso apenas para SYSTEM, Administradores e a
 conta de serviço.
 
 As pastas de origem dos projetos nunca podem estar dentro do diretório de dados: uma pasta nessas condições é recusada.
 
 ## Mover o diretório de dados {#moving-the-data-directory}
 
-1. Pare o ContextIndex (o servidor Web e qualquer servidor MCP iniciado por um cliente de IA).
+1. Pare o ContextIndex (o servidor web e qualquer servidor MCP iniciado por um cliente de IA).
 2. Faça uma cópia de segurança: `contextindex backup` (ou copie a pasta enquanto tudo estiver parado).
 3. Mova a pasta inteira, incluindo `keys/`, para o novo local.
 4. Defina `ContextIndex__DataDirectory` (ou `CONTEXTINDEX_DATA`) com o novo caminho para a conta que executa o ContextIndex e para os utilizadores
@@ -119,8 +119,8 @@ Consulte [Cópia de segurança e restauro](../installation/backup-and-restore).
 
 ## Espaço em disco {#disk-space}
 
-Os elementos que ocupam mais espaço são as bases de dados dos projetos (o índice e os vetores crescem com as origens indexadas), `chat-models/` (de 0.5 GB a dezenas de GB por
-modelo) e `models/` (cerca de 0.1 a 2.3 GB por modelo de embedding). `logs/` cresce com o volume de registos e nunca é reduzido por predefinição:
+Os elementos que ocupam mais espaço são as bases de dados dos projetos (o índice e os vetores crescem com as origens indexadas), `chat-models/` (de 0,5 GB a dezenas de GB por
+modelo) e `models/` (cerca de 0,1 a 2,3 GB por modelo de embedding). `logs/` cresce com o volume de registos e nunca é reduzido por predefinição:
 acompanhe-o em [Observabilidade](./observability#the-status-cards), que também avisa quando o volume onde se encontra tem pouco espaço disponível. [Definições de monitorização](./monitoring) estima o crescimento dos
 dados de monitorização e auditoria, e um alerta avisa quando o volume do diretório de dados fica sem espaço livre.
 

@@ -36,7 +36,7 @@ Iniciar sessão na interface web (conta local em `/account/login` ou início de 
 | Validade | 8 horas, renovável (cada utilização prolonga-a); um cookie de sessão, que não é guardado depois de fechar o navegador |
 | Revalidação | Aproximadamente a cada minuto (`ContextIndex:Security:SessionRevalidationInterval`, predefinição `00:01:00`): uma conta desativada ou bloqueada, uma palavra-passe alterada ou um carimbo de segurança reposto terminam a sessão. Um utilizador que altere a própria palavra-passe termina desta forma todas as sessões da conta, incluindo a atual, e os respetivos tokens OAuth; as chaves de API continuam a funcionar. |
 
-Apenas as sessões do navegador permitem aceder aos endpoints **interativos** (gestão, conversa, monitorização, notificações, administração). As chaves de API e os
+Apenas as sessões do navegador permitem aceder aos endpoints **interativos** (gestão, chat, monitorização, notificações, administração). As chaves de API e os
 tokens OAuth nunca o permitem, independentemente da função do respetivo utilizador.
 
 Nas chamadas não autenticadas a `/api`, `/mcp` e `/openapi`, o servidor nunca redireciona para a página de início de sessão. Todas as respostas `401` incluem um
@@ -59,8 +59,8 @@ Um script que precise de um endpoint de gestão pode iniciar sessão como o nave
 
 ## O cabeçalho CSRF {#the-csrf-header}
 
-Os pedidos autenticados por cookie que alteram algo (todos os métodos exceto `GET`, `HEAD` e `OPTIONS`) nos endpoints de gestão, conversa,
-monitorização, notificações, base de dados do projeto e administração têm de incluir:
+Os pedidos autenticados por cookie que alteram algo (todos os métodos exceto `GET`, `HEAD` e `OPTIONS`) nos endpoints de gestão, chat,
+monitorização, notificações, bases de dados de projeto e administração têm de incluir:
 
 ```text
 X-Requested-With: ContextIndex
@@ -127,12 +127,12 @@ segredo:
 
 | Mensagem | Estado | Causa | Solução |
 |---|---|---|---|
-| <span class="ci-msg">É necessário um nome com 1-100 caracteres.</span> | 400 (campo `name`) | Nome vazio ou com mais de 100 caracteres | Atribua um nome curto à chave. |
-| <span class="ci-msg">A expiração tem de estar entre 1 e 3650 dias.</span> | 400 (campo `expiresInDays`) | `expiresInDays` inferior a 1 ou superior a 3650 | Utilize um valor entre 1 e 3650, ou omita-o para não definir expiração. |
-| <span class="ci-msg">Projeto(s) desconhecido(s): \{0}</span> | 400 (campo `projectIds`) | Um identificador de projeto na lista não existe | Utilize os identificadores de projeto apresentados em <span class="ci-ui">Projetos</span>. |
-| <span class="ci-msg">Só pode limitar chaves a projetos que pode ler.</span> | 403 | A lista contém um projeto que não pode ler | Remova-o ou peça acesso de leitura a um administrador. |
-| <span class="ci-msg">As chaves de API só podem ser criadas por utilizadores com sessão iniciada.</span> | 403 | O pedido foi feito com uma chave de API ou um token OAuth | Crie chaves com uma sessão do navegador. |
-| <span class="ci-msg">Só os administradores podem criar chaves para outros utilizadores.</span> | 403 | Criação de uma chave para outro utilizador sem a função de administrador | Peça a um administrador. |
+| <span class="ci-msg">A name of 1-100 characters is required.</span> | 400 (campo `name`) | Nome vazio ou com mais de 100 caracteres | Atribua um nome curto à chave. |
+| <span class="ci-msg">Expiry must be between 1 and 3650 days.</span> | 400 (campo `expiresInDays`) | `expiresInDays` inferior a 1 ou superior a 3650 | Utilize um valor entre 1 e 3650, ou omita-o para não definir expiração. |
+| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (campo `projectIds`) | Um identificador de projeto na lista não existe | Utilize os identificadores de projeto apresentados em <span class="ci-ui">Projetos</span>. |
+| <span class="ci-msg">You can only scope keys to projects you can read.</span> | 403 | A lista contém um projeto que não pode ler | Remova-o ou peça acesso de leitura a um administrador. |
+| <span class="ci-msg">API keys can only be created by signed-in users.</span> | 403 | O pedido foi feito com uma chave de API ou um token OAuth | Crie chaves com uma sessão do navegador. |
+| <span class="ci-msg">Only administrators can create keys for other users.</span> | 403 | Criação de uma chave para outro utilizador sem a função de administrador | Peça a um administrador. |
 
 ### Listar e revogar {#listing-and-revoking}
 
@@ -142,7 +142,7 @@ segredo:
 | `GET /api/v1/account/api-keys?all=true` | Administradores: as chaves de todos os utilizadores. |
 | `DELETE /api/v1/account/api-keys/{id}` | Revoga a chave imediatamente (`204`). As suas próprias chaves; os administradores podem revogar qualquer chave. Revogar uma chave já revogada também devolve `204`. |
 
-Mensagens de revogação: <span class="ci-msg">Chave de API não encontrada.</span> (`404`), <span class="ci-msg">Não pode revogar esta chave.</span>
+Mensagens de revogação: <span class="ci-msg">API key not found.</span> (`404`), <span class="ci-msg">You cannot revoke this key.</span>
 (`403`, a chave pertence a outro utilizador e não tem a função de administrador).
 
 As chaves desconhecidas, expiradas e revogadas recebem a resposta `401`, tal como uma credencial em falta. A criação e a revogação de chaves são registadas no registo
@@ -177,7 +177,7 @@ os tokens de atualização têm uma validade de 14 dias (`ContextIndex:OAuth:Ref
 | Função | Significado |
 |---|---|
 | Administrador | Todos os projetos, toda a administração. Verificada novamente na base de dados em cada pedido de administração, pelo que um administrador despromovido ou desativado perde o acesso de imediato. |
-| Responsável pela manutenção | Lê os projetos aos quais lhe foi concedido acesso e gere (definições, pastas, indexação) os projetos aos quais lhe foi concedido acesso com **Gerir**. |
+| Responsável de manutenção | Lê os projetos aos quais lhe foi concedido acesso e gere (definições, pastas, indexação) os projetos aos quais lhe foi concedido acesso com **Gerir**. |
 | Leitor | Lê os projetos aos quais lhe foi concedido acesso. |
 
 As permissões são concedidas por projeto ou para todos os projetos, a utilizadores, funções ou grupos do fornecedor de identidade: consulte

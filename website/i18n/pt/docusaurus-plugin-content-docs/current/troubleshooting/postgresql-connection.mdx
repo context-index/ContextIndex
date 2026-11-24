@@ -98,7 +98,7 @@ formulário (15 s por predefinição).
 | <span class="ci-msg">O servidor … está acessível.</span> | Verificado: o servidor respondeu, mas o início de sessão falhou (consulte [Autenticação](#2-authentication)). | – |
 | <span class="ci-msg">A ligação a …:… foi recusada: nenhum servidor PostgreSQL está à escuta nesta porta.</span> | Nada está à escuta neste anfitrião e nesta porta: o PostgreSQL está parado, está à escuta noutra porta ou apenas em `localhost`. | Inicie o PostgreSQL; verifique a porta (`SHOW port;`); para um servidor remoto, defina `listen_addresses = '*'` (ou o endereço do servidor) em `postgresql.conf` e reinicie o PostgreSQL. |
 | <span class="ci-msg">Não foi possível resolver o nome de anfitrião '…'.</span> | O DNS não conhece o nome. | Corrija o nome ou utilize o endereço IP. No Docker Compose, o nome do anfitrião é o nome do serviço (`postgres`). |
-| <span class="ci-msg">A ligação a …:… excedeu o tempo limite. Verifique a firewall e a rota de rede.</span> | O sistema operativo desistiu: os pacotes são descartados pelo caminho. | Abra a porta nas firewalls entre o ContextIndex e o servidor (incluindo os grupos de segurança na cloud); verifique a VPN e o encaminhamento. |
+| <span class="ci-msg">A ligação a …:… excedeu o tempo limite. Verifique a firewall e a rota de rede.</span> | O sistema operativo desistiu: os pacotes são descartados pelo caminho. | Abra a porta nas firewalls entre o ContextIndex e o servidor (incluindo os grupos de segurança na nuvem); verifique a VPN e o encaminhamento. |
 | <span class="ci-msg">…:… não respondeu dentro de … segundos. Verifique o nome do anfitrião, a porta e a firewall.</span> | Não houve resposta dentro do tempo limite da ligação. | Como acima. Aumente o <span class="ci-ui">Tempo limite da ligação</span> (até 300 s) apenas para ligações lentas. |
 | <span class="ci-msg">…:… não respondeu dentro de … segundos. Verifique o nome do anfitrião, a porta, a firewall e se o PostgreSQL está à escuta neste endereço.</span> | O mesmo problema, detetado pelo limite de tempo do próprio ContextIndex (tempo limite + 2 s). | Como acima. |
 | <span class="ci-msg">Não foi possível ligar a …:…. Verifique o nome do anfitrião, a porta, a firewall e se o PostgreSQL está à escuta neste endereço.</span> | Outro erro de rede, por exemplo, uma falha temporária do DNS. | Teste novamente; verifique a rede. O registo do servidor do ContextIndex contém os detalhes. Os relatórios guardados por versões anteriores apresentam <span class="ci-msg">Não foi possível ligar a …:…: ….</span> com o nome de um tipo de erro. |
@@ -239,7 +239,7 @@ este conector.</span>, mesmo quando há projetos a utilizar o servidor: selecion
 ## 9. Teste de aprovisionamento {#9-provisioning-test}
 
 Só é executado quando assinala <span class="ci-ui">Autorizar um teste de aprovisionamento</span> e confirma <span class="ci-ui">O teste cria uma
-base de dados temporária no servidor e volta a removê-la. Continuar?</span> Cria uma base de dados com o nome `ci_probe_` seguido de dez carateres aleatórios,
+base de dados temporária no servidor e volta a removê-la. Continuar?</span> Cria uma base de dados com o nome `ci_probe_` seguido de dez caracteres aleatórios,
 ativa o pgvector, cria uma tabela, concede acesso à função de execução, escreve e lê uma linha como essa função e volta a eliminar a base de dados.
 
 | Estado | Mensagem | Solução |
@@ -258,7 +258,7 @@ O PostgreSQL aceita `max_connections` ligações (100 por predefinição, 3 rese
 pools: até 84 ligações para as bases de dados de projeto com as predefinições, mais a base de dados de gestão (a predefinição do Npgsql é até 100).
 Quando o servidor está cheio, as novas ligações falham com `sorry, too many clients already` (SQLSTATE `53300`); uma função com o seu próprio
 `CONNECTION LIMIT` recebe o mesmo erro quando o atinge. As verificações de ligação indicam então, no aprovisionamento e no
-início de sessão em tempo de execução: <span class="ci-msg">O servidor … está acessível.</span> e <span class="ci-msg">O servidor … não aceita mais ligações: foi atingido o limite de ligações do servidor (max_connections) ou desta função (CONNECTION LIMIT). Feche as ligações inativas ou aumente o limite e teste novamente.</span> A verificação do início de sessão falha, pelo que a ligação não fica *Pronta* até voltarem a existir ligações livres. Identifique quem as mantém abertas:
+início de sessão da função de execução: <span class="ci-msg">O servidor … está acessível.</span> e <span class="ci-msg">O servidor … não aceita mais ligações: foi atingido o limite de ligações do servidor (max_connections) ou desta função (CONNECTION LIMIT). Feche as ligações inativas ou aumente o limite e teste novamente.</span> A verificação do início de sessão falha, pelo que a ligação não fica *Pronta* até voltarem a existir ligações livres. Identifique quem as mantém abertas:
 
 ```sql
 SELECT usename, datname, state, count(*) FROM pg_stat_activity GROUP BY 1, 2, 3 ORDER BY 4 DESC;

@@ -10,7 +10,7 @@ apenas as leu.
 
 :::tip[Faça primeiro uma cópia de segurança se ponderar voltar a utilizar o ContextIndex]
 
-`contextindex backup` guarda os utilizadores, as definições, os projetos e o porta-chaves. Consulte [Cópia de segurança e restauro](./backup-and-restore).
+`contextindex backup` guarda os utilizadores, as definições, os projetos e o conjunto de chaves. Consulte [Cópia de segurança e restauro](./backup-and-restore).
 
 :::
 
@@ -22,8 +22,8 @@ apenas as leu.
 | Tarefa agendada do Windows | `Stop-ScheduledTask ContextIndex; Unregister-ScheduledTask ContextIndex -Confirm:$false` (e `'ContextIndex backup'` se a tiver criado) |
 | Serviço do Windows | `contextindex service uninstall` num terminal com privilégios de administrador (para e remove o serviço; o diretório de dados `C:\ProgramData\ContextIndex` é mantido). Um serviço configurado com um wrapper: remova-o com as ferramentas do wrapper. |
 | Serviço de utilizador do Linux | `systemctl --user disable --now contextindex; rm ~/.config/systemd/user/contextindex.service` |
-| Serviço de sistema do Linux | `sudo contextindex service uninstall`, ou manualmente `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. O utilizador de serviço `contextindex` e `/var/lib/contextindex` permanecem: `sudo userdel contextindex`, e elimine o diretório de dados conforme indicado abaixo. |
-| Agente de arranque do macOS | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` (o exemplo do ficheiro comprimido: `local.contextindex` e `local.contextindex.plist`) |
+| Serviço de sistema do Linux | `sudo contextindex service uninstall`, ou manualmente `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. O utilizador do serviço `contextindex` e `/var/lib/contextindex` permanecem: `sudo userdel contextindex`, e elimine o diretório de dados conforme indicado abaixo. |
+| Agente de lançamento do macOS | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` (o exemplo do arquivo: `local.contextindex` e `local.contextindex.plist`) |
 | Docker | `docker compose -f compose.release.yaml down` (adicione a sobreposição PostgreSQL se a utilizar) |
 
 Remova também o ContextIndex da configuração MCP dos seus agentes de programação (para o Claude Code: `claude mcp remove contextindex`), caso contrário
@@ -31,7 +31,7 @@ tentarão iniciar `contextindex mcp`.
 
 ## 2. Remover o programa {#2-remove-the-program}
 
-Elimine a pasta para a qual extraiu o ficheiro comprimido (todas as versões):
+Elimine a pasta para a qual extraiu o arquivo (todas as versões):
 
 | Plataforma | Pasta habitual |
 |---|---|
@@ -40,7 +40,7 @@ Elimine a pasta para a qual extraiu o ficheiro comprimido (todas as versões):
 | macOS | `~/Applications/ContextIndex/` |
 
 Em seguida, remova o que adicionou para o programa: a entrada no `PATH` da pasta `cli` (Windows: *Editar as variáveis de ambiente da sua conta*), a
-ligação simbólica `~/.local/bin/contextindex`, as variáveis de ambiente `ContextIndex__*`, `/etc/contextindex/` e o utilizador de serviço
+ligação simbólica `~/.local/bin/contextindex`, as variáveis de ambiente `ContextIndex__*`, `/etc/contextindex/` e o utilizador do serviço
 (`sudo userdel contextindex`) num servidor.
 
 O ContextIndex não escreve entradas no registo, não instala controladores nem adiciona serviços de sistema por si só. Docker: remova a imagem com
@@ -51,7 +51,7 @@ O ContextIndex não escreve entradas no registo, não instala controladores nem 
 :::danger[Esta ação não pode ser anulada]
 
 A remoção do diretório de dados elimina todos os utilizadores, chaves de API, definições, projetos, índices, modelos transferidos e as **cópias de segurança** aí
-armazenadas, bem como o porta-chaves que as desencripta. As cópias de segurança armazenadas noutro local não podem ser desencriptadas sem uma cópia desse porta-chaves.
+armazenadas, bem como o conjunto de chaves que as desencripta. As cópias de segurança armazenadas noutro local não podem ser desencriptadas sem uma cópia desse conjunto de chaves.
 
 :::
 
@@ -70,10 +70,10 @@ armazenadas, bem como o porta-chaves que as desencripta. As cópias de seguranç
 |---|---|---|
 | `contextindex.db` (+ `-wal`, `-shm`) | Base de dados de gestão (SQLite) | pequeno a médio |
 | `projects/` | Bases de dados SQLite dos projetos e respetivas cópias anteriores à atualização | a maior parte: até vários GB por projeto de grande dimensão |
-| `models/`, `chat-models/` | Modelos de embedding (135 MB a 2.4 GB cada) e modelos de conversa (0.5 a 4.7 GB cada) | grande |
+| `models/`, `chat-models/` | Modelos de embedding (135 MB a 2,4 GB cada) e modelos de chat (0,5 a 4,7 GB cada) | grande |
 | `backups/` | Cópias de segurança de `contextindex backup` e anteriores às atualizações | cada uma é uma cópia das bases de dados |
-| `keys/`, `database.json` | Porta-chaves e seleção da base de dados | muito pequeno |
-| `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Espelhos de repositórios remotos, plugins, relatórios, ficheiros comprimidos de atualizações transferidos, certificados, ficheiros de bloqueio | variável |
+| `keys/`, `database.json` | Conjunto de chaves e seleção da base de dados | muito pequeno |
+| `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Espelhos de repositórios remotos, plugins, relatórios, arquivos de atualizações transferidos, certificados, ficheiros de bloqueio | variável |
 
 Algumas localizações podem ser configuradas fora do diretório de dados; verifique na sua configuração os valores de `ContextIndex:Chat:ModelsDirectory`,
 `ContextIndex:Storage:SqliteDirectory`, `ContextIndex:Database:Migrations:BackupDirectory`, `ContextIndex:Updates:DownloadDirectory` e
@@ -131,7 +131,7 @@ Sem esta opção, `down` mantém-nos e um `up` posterior continua com os mesmos 
 | Os cookies e as definições guardadas no navegador para `127.0.0.1:5184` | O seu navegador | Elimine os dados do site no navegador, se pretender. |
 | Configuração do cliente MCP | `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `claude_desktop_config.json`, definições do Claude Code | Remova a entrada `contextindex`. |
 | Chaves de API e tokens OAuth fornecidos a agentes noutras máquinas | A configuração desses agentes | Remova-os; com o servidor removido, deixam de funcionar de qualquer forma. |
-| Registos | A consola, o diário do systemd, `~/Library/Logs/ContextIndex.log` (se o tiver configurado), o registo do Docker | Elimine o ficheiro de registo se tiver criado um. |
+| Registos | A consola, o journal do systemd, `~/Library/Logs/ContextIndex.log` (se o tiver configurado), o registo do Docker | Elimine o ficheiro de registo se tiver criado um. |
 
 ## Páginas relacionadas {#related-pages}
 

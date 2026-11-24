@@ -9,7 +9,7 @@ primeiro. Nunca se tenta regressar a uma versão anterior: uma versão mais anti
 
 ## Antes de cada atualização {#before-every-upgrade}
 
-1. **Leia as notas de versão** (`CHANGELOG.md` no ficheiro compactado, ou **Notas de versão** na navegação da interface) para conhecer os passos manuais.
+1. **Leia as notas de versão** (`CHANGELOG.md` no arquivo, ou **Notas de versão** na navegação da interface) para conhecer os passos manuais.
 2. **Veja o que vai mudar:** com a CLI da **nova** versão,
 
    ```bash
@@ -94,7 +94,7 @@ continuam a funcionar.
   a documentação, C#, SQL e Dart mantêm a sua impressão digital. As declarações encontradas apenas devido a erros nos padrões de linha (dentro de
   cadeias de caracteres, funções locais) desaparecem, e os métodos que os padrões não detetavam passam a aparecer. A revisão 5 das predefinições adiciona `.hs` e `.jl` às extensões de
   código guardadas uma única vez (uma lista guardada por um administrador com esta versão não volta a ser alterada), pelo que a execução seguinte de uma pasta de código também
-  indexa os seus ficheiros Haskell e Julia. Os ficheiros compactados das versões aumentam cerca de 4 a 5 MB por plataforma devido às nove novas gramáticas.
+  indexa os seus ficheiros Haskell e Julia. Os arquivos das versões aumentam cerca de 4 a 5 MB por plataforma devido às nove novas gramáticas.
 - **Para manter a análise anterior**, defina `CONTEXTINDEX_TREE_SITTER=0` para o anfitrião web e para a CLI (a execução seguinte volta então a analisar estes
   ficheiros uma vez mais, de forma estrutural). *Administração → Plugins → Linguagens suportadas* apresenta o nível aplicável
   ([Plugins](../administration/plugins#supported-languages)).
@@ -106,10 +106,10 @@ Esta é a instalação local predefinida (Windows, Linux, macOS).
 1. **Pare** o ContextIndex: o anfitrião web e qualquer comando `contextindex` ou servidor MCP que utilize o mesmo diretório de dados (feche a sessão do seu
    agente de programação).
 2. **Faça uma cópia de segurança** (recomendado; o anfitrião web também faz a sua própria cópia de segurança antes da atualização): `contextindex backup`.
-3. **Instale a nova versão ao lado da antiga**: extraia o ficheiro compactado para uma nova pasta. Nunca o extraia sobre a instalação
+3. **Instale a nova versão ao lado da antiga**: extraia o arquivo para uma nova pasta. Nunca o extraia sobre a instalação
    em execução.
 4. **Aponte tudo para a nova pasta**: a tarefa agendada, o serviço Windows (`sc.exe config ContextIndex binPath= …`, consulte
-   [Executar como serviço](../administration/running-as-a-service.md#windows-service)), a ligação `current` da unidade systemd ou o agente launchd; a entrada em `PATH` ou a ligação simbólica da
+   [Executar como serviço](../administration/running-as-a-service.md#windows-service)), a ligação `current` da unidade systemd ou o agente de lançamento; a entrada em `PATH` ou a ligação simbólica da
    CLI; o comando na configuração do seu cliente MCP. Se utilizar a CLI como uma [ferramenta .NET](../cli/index.md#net-tool), atualize-a para a
    mesma versão a partir dos pacotes da nova versão (transferidos para uma pasta própria):
    `dotnet tool update -g ContextIndex.Cli --version <new version> --source <folder>`. A ferramenta e o anfitrião web têm de ter a mesma versão:
@@ -198,7 +198,7 @@ docker compose $F run --rm --entrypoint contextindex contextindex migrate --conf
 docker compose $F up -d
 ```
 
-Guarde os ficheiros de cópia de segurança fora dos volumes Docker.
+Guarde os dumps fora dos volumes Docker.
 
 ### PostgreSQL no Docker: mudar para uma função de aplicação dedicada {#postgresql-in-docker-switch-to-a-dedicated-application-role}
 
@@ -265,7 +265,7 @@ cp <backup-folder>/database.json <data>/             # if present
 As bases de dados de projetos atualizadas posteriormente têm as suas próprias cópias em `<data>/projects/backups/<name>.v<version>.<timestamp>.db`. Em seguida, inicie a
 versão antiga (Docker: volte a definir `CONTEXTINDEX_VERSION` para a versão anterior e execute `docker compose up -d`).
 
-**PostgreSQL:** pare todos os processos, restaure os ficheiros de cópia de segurança (`pg_restore --clean --if-exists -d contextindex contextindex.dump`, de igual modo para
+**PostgreSQL:** pare todos os processos, restaure os dumps (`pg_restore --clean --if-exists -d contextindex contextindex.dump`, de igual modo para
 cada base de dados de projeto), restaure `keys/` e `database.json` se necessário e, em seguida, inicie a versão antiga.
 
 ## Atualizações interrompidas {#interrupted-upgrades}
@@ -293,7 +293,7 @@ cada base de dados de projeto), restaure `keys/` e `database.json` se necessári
 
 ## Notas de versão da alteração do ambiente de execução {#release-notes-of-the-runtime-change}
 
-O ContextIndex é executado em **.NET 11** (anteriormente era executado em .NET 10). Os ficheiros compactados das versões incluem o ambiente de execução, pelo que nada muda na sua
+O ContextIndex é executado em **.NET 11** (anteriormente era executado em .NET 10). Os arquivos das versões incluem o ambiente de execução, pelo que nada muda na sua
 máquina. A imagem de contentor passou do Ubuntu 24.04 para o Ubuntu 26.04 (`mcr.microsoft.com/dotnet/aspnet:11.0`) e continua a ser executada com o UID
 1654 na porta 8080 com `/data`; os volumes e os ficheiros `.env` não precisam de alterações. As compilações a partir do código-fonte requerem o SDK do .NET 11.
 

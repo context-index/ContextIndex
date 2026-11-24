@@ -44,7 +44,7 @@ automaticamente a cada 30 segundos enquanto o separador do navegador estiver vis
    erro). <span class="ci-ui">Sem erros de indexação.</span> quando não há erros. <span class="ci-ui">Diagnóstico da indexação</span> abre
    [Tarefas de indexação](./indexing-jobs).
 7. <span class="ci-ui">Eventos recentes</span>: os cinco alertas atualizados mais recentemente que ainda não foram resolvidos (gravidade, título, quando;
-   os alertas reconhecidos permanecem aqui até serem resolvidos), seguidos das últimas seis
+   os alertas confirmados permanecem aqui até serem resolvidos), seguidos das últimas seis
    execuções concluídas: <span class="ci-ui">… · …</span> (estado e projeto) com <span class="ci-ui">… ficheiros alterados · … fragmentos com embedding · …</span> (a duração). Cada execução abre os seus detalhes. <span class="ci-ui">Ainda não há execuções concluídas.</span> numa instalação nova.
 8. <span class="ci-ui">Armazenamento</span>: <span class="ci-ui">Fornecedor de base de dados</span>, <span class="ci-ui">Tamanho da base de dados e do índice</span>, <span class="ci-ui">Modelos</span> (o tamanho da pasta dos modelos), <span class="ci-ui">Livre no volume de dados</span> e <span class="ci-ui">Tamanho do conteúdo</span> (o texto de todos os documentos indexados, com <span class="ci-ui">… de … fragmentos com embedding</span>).
 
@@ -99,7 +99,7 @@ concluído. Os *erros de ficheiro* correspondem a ficheiros que não foi possív
 | <span class="ci-ui">Execuções de indexação</span> | <span class="ci-ui">Em bom estado</span> ou <span class="ci-ui">… com falhas</span> (projetos cuja última execução falhou) | <span class="ci-ui">… em execução · … em fila</span> | [Tarefas de indexação](./indexing-jobs) |
 | <span class="ci-ui">Atualidade do índice</span> | <span class="ci-ui">Atualizado</span> ou <span class="ci-ui">… desatualizados</span> | <span class="ci-ui">Último índice bem-sucedido …</span> | [Projetos](./projects) |
 | <span class="ci-ui">Pendentes de embedding</span> | <span class="ci-ui">Vazio</span> ou <span class="ci-ui">… fragmentos</span> | <span class="ci-ui">… de … fragmentos com embedding</span> | [Desempenho dos modelos](./model-performance) |
-| <span class="ci-ui">Alertas em aberto</span> | <span class="ci-ui">Nenhum em aberto</span> ou <span class="ci-ui">… em aberto</span>: alertas ainda não resolvidos, reconhecidos ou não (a vermelho quando um deles é crítico) | <span class="ci-ui">… críticos · … avisos</span> | |
+| <span class="ci-ui">Alertas em aberto</span> | <span class="ci-ui">Nenhum em aberto</span> ou <span class="ci-ui">… em aberto</span>: alertas ainda não resolvidos, confirmados ou não (a vermelho quando um deles é crítico) | <span class="ci-ui">… críticos · … avisos</span> | |
 
 *Limiar excedido* significa que a amostra atual é igual ou superior a um dos limiares de alerta das definições de monitorização (CPU,
 memória, espaço livre em disco e os limiares de temperatura e de memória da GPU, quando definidos). O mesmo estado determina a cor do valor da CPU

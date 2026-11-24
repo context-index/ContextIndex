@@ -8,14 +8,14 @@ ficheiro é exatamente aquele que o pipeline de publicação do projeto criou:
 
 | Ficheiro / verificação | O que comprova |
 |---|---|
-| `SHA256SUMS.txt` | A soma de verificação SHA-256 de cada ficheiro da versão (ficheiros comprimidos, pacotes `.nupkg`, SBOMs). |
+| `SHA256SUMS.txt` | A soma de verificação SHA-256 de cada ficheiro da versão (arquivos, pacotes `.nupkg`, SBOMs). |
 | `SHA256SUMS.txt.sigstore.json` | Uma assinatura sem chave do [Sigstore](https://www.sigstore.dev/) de `SHA256SUMS.txt`, criada pelo pipeline de publicação de `context-index/ContextIndex`. |
 | Proveniência da compilação (`gh attestation verify`) | Que repositório, workflow e commit criaram cada ficheiro. |
 | Assinatura da imagem de contentor (`cosign verify`) | A imagem `ghcr.io/context-index/contextindex` foi enviada e assinada pelo mesmo pipeline, por digest. |
 
 Os programas do ContextIndex **não são assinados com um certificado pago de assinatura de código** (sem assinatura Windows Authenticode, sem Apple Developer ID
 nem notarização). É uma escolha deliberada para um produto gratuito; o programa funciona da mesma forma em qualquer dos casos. O efeito visível é um
-aviso do Windows SmartScreen ou do macOS Gatekeeper na primeira vez que inicia um programa a partir de um ficheiro comprimido transferido
+aviso do Windows SmartScreen ou do macOS Gatekeeper na primeira vez que inicia um programa a partir de um arquivo transferido
 ([abaixo](#windows-smartscreen)). As verificações desta página substituem a confiança que um certificado lhe daria.
 
 Os comandos usam a versão `0.9.0` como exemplo; use a versão que transferiu.
@@ -91,7 +91,7 @@ cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
 ```
 
 O que significa a identidade: apenas o workflow `.github/workflows/release.yml` do repositório `context-index/ContextIndex`, iniciado a partir de
-`main`, de uma branch de manutenção `release/X.Y` ou por uma etiqueta de pré-lançamento `vX.Y.Z-…`, assinado pelo GitHub Actions (o emissor OIDC). Uma
+`main`, de uma branch de manutenção `release/X.Y` ou por uma tag de pré-lançamento `vX.Y.Z-…`, assinado pelo GitHub Actions (o emissor OIDC). Uma
 assinatura de qualquer outro repositório, fork, workflow ou branch falha a verificação. Execute depois o [passo 2](#checksum): um ficheiro que corresponda a um
 `SHA256SUMS.txt` corretamente assinado é o ficheiro que o pipeline criou.
 
@@ -103,28 +103,28 @@ gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/C
 
 ## Windows SmartScreen {#windows-smartscreen}
 
-Quando inicia `web\ContextIndex.Web.exe` ou `cli\contextindex.exe` a partir do ficheiro comprimido para Windows pela primeira vez, o Windows pode mostrar:
+Quando inicia `web\ContextIndex.Web.exe` ou `cli\contextindex.exe` a partir do arquivo para Windows pela primeira vez, o Windows pode mostrar:
 
 > **Windows protected your PC**
 > Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.
 > App: ContextIndex.Web.exe · Publisher: Unknown publisher
 
 Isto acontece porque o programa não tem uma assinatura Authenticode e é novo para o SmartScreen; não se trata de uma deteção de malware. Continue apenas
-se tiver transferido o ficheiro comprimido da página da versão **e** a soma de verificação (e, idealmente, a assinatura) tiver sido validada:
+se tiver transferido o arquivo da página da versão **e** a soma de verificação (e, idealmente, a assinatura) tiver sido validada:
 
 - clique em **Mais informações** e depois em **Executar mesmo assim** (uma vez por programa e versão), ou
 - de preferência, antes de extrair: clique com o botão direito do rato no `.zip` → **Propriedades** → selecione **Desbloquear** → **OK** (PowerShell:
   `Unblock-File .\contextindex-0.9.0-win-x64.zip`). Os ficheiros extraídos ficam assim sem a marca «transferido da Internet» e o
   SmartScreen não pede confirmação para cada programa.
 
-Com o **Controlo de Aplicações Inteligente** ativado (Windows 11), os programas não assinados podem ser bloqueados sem um botão *Executar mesmo assim*. Use a
-[ferramenta .NET](#net-tool) ou a [imagem Docker](#docker-image) em alternativa; desativar o Controlo de Aplicações Inteligente é uma decisão que afeta todo o sistema e que
+Com o **Controlo Inteligente de Aplicações** ativado (Windows 11), os programas não assinados podem ser bloqueados sem um botão *Executar mesmo assim*. Use a
+[ferramenta .NET](#net-tool) ou a [imagem Docker](#docker-image) em alternativa; desativar o Controlo Inteligente de Aplicações é uma decisão que afeta todo o sistema e que
 não se recomenda apenas por causa do ContextIndex.
 
 ## macOS Gatekeeper {#macos-gatekeeper}
 
-Os programas do ficheiro comprimido `osx-arm64` têm uma assinatura ad hoc (conforme exigido pelo Apple Silicon), mas não são notarizados pela Apple. Quando um navegador
-transfere o ficheiro comprimido, o macOS marca-o como estando em quarentena, e iniciar `web/ContextIndex.Web` ou `cli/contextindex` mostra uma mensagem como:
+Os programas do arquivo `osx-arm64` têm uma assinatura ad hoc (conforme exigido pelo Apple Silicon), mas não são notarizados pela Apple. Quando um navegador
+transfere o arquivo, o macOS marca-o como estando em quarentena, e iniciar `web/ContextIndex.Web` ou `cli/contextindex` mostra uma mensagem como:
 
 > **"contextindex" Not Opened** - Apple could not verify "contextindex" is free of malware that may harm your Mac or compromise your
 > privacy. (Older versions: *"contextindex" cannot be opened because the developer cannot be verified.*)
@@ -136,12 +136,12 @@ xattr -dr com.apple.quarantine ~/Applications/contextindex-0.9.0-osx-arm64
 ```
 
 Em alternativa, após o primeiro início bloqueado: **Definições do Sistema → Privacidade e segurança → Abrir mesmo assim** (macOS 15 e posterior; nas versões
-anteriores, clique com o botão direito do rato no programa → **Abrir**). O ficheiro comprimido contém muitas bibliotecas nativas, pelo que o comando `xattr` é a forma prática.
+anteriores, clique com o botão direito do rato no programa → **Abrir**). O arquivo contém muitas bibliotecas nativas, pelo que o comando `xattr` é a forma prática.
 Os ficheiros transferidos com `curl` ou `gh release download` não são colocados em quarentena. Mais sobre macOS: [macOS](./macos#gatekeeper-and-quarantine).
 
 ## Linux {#linux}
 
-Não é mostrado nada; o sistema não verifica assinaturas. Ainda assim, verifique a soma de verificação (e a assinatura) antes de extrair o ficheiro comprimido.
+Não é mostrado nada; o sistema não verifica assinaturas. Ainda assim, verifique a soma de verificação (e a assinatura) antes de extrair o arquivo.
 
 ## Ferramenta .NET {#net-tool}
 
@@ -158,7 +158,7 @@ dotnet tool install -g ContextIndex.Cli --version 0.9.0 --source ./contextindex-
 
 ## Imagem Docker {#docker-image}
 
-A imagem `ghcr.io/context-index/contextindex` é assinada por digest (as notas de versão indicam a etiqueta e o digest). O próprio Docker não mostra
+A imagem `ghcr.io/context-index/contextindex` é assinada por digest (as notas de versão indicam a tag e o digest). O próprio Docker não mostra
 qualquer aviso nem verifica a assinatura, pelo que deve verificá-la antes de usar uma nova versão:
 
 ```bash
@@ -168,7 +168,7 @@ cosign verify ghcr.io/context-index/contextindex@sha256:<digest from the release
 gh attestation verify oci://ghcr.io/context-index/contextindex:0.9.0 --repo context-index/ContextIndex   # optional: build provenance
 ```
 
-Após `docker compose … pull`, confirme que a etiqueta que executa corresponde ao digest verificado:
+Após `docker compose … pull`, confirme que a tag que executa corresponde ao digest verificado:
 
 ```bash
 docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/contextindex:0.9.0

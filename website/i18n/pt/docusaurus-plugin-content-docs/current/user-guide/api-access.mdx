@@ -75,7 +75,7 @@ Depois de clicar em <span class="ci-ui">Criar chave de API</span>, abre-se a cai
 1. <span class="ci-ui">Copie a chave agora. É mostrada apenas uma vez e não pode ser recuperada.</span>
 2. O segredo: `cix_` seguido de 43 caracteres aleatórios. Por baixo: <span class="ci-ui">Envie-a no cabeçalho X-Api-Key ou Authorization:
    Bearer &lt;key&gt;. Guarde-a num cofre de segredos ou numa variável de ambiente.</span>
-3. <span class="ci-ui">Copiar chave</span> copia-a para a área de transferência.
+3. <span class="ci-ui">Copiar chave</span> copia-o para a área de transferência.
 4. <span class="ci-ui">Guardei a chave</span> fecha a caixa de diálogo. A tecla Escape não a fecha, para que o segredo não se perca por acidente.
 
 O ContextIndex guarda apenas um hash SHA-256 do segredo e os seus primeiros 12 caracteres (o **prefixo**, por exemplo `cix_Ab3dE6gH`). Ninguém,
@@ -133,7 +133,7 @@ Authorization: Bearer cix_…
 | A [Documentação da API](./api-docs) interativa | Escolha **Bearer** no painel de autenticação e cole a chave. |
 
 Uma chave atua com **as suas permissões atuais**: quando a sua função muda, quando perde acesso a um projeto ou quando a sua conta é
-desativada, a chave acompanha essas alterações. Quando um utilizador é eliminado, todas as suas chaves são revogadas. Os pedidos por chave estão sujeitos a um limite de frequência (`ContextIndex:RateLimiting:ApiRequestsPerMinute`, consulte a
+desativada, a chave acompanha essas alterações. Quando um utilizador é eliminado, todas as suas chaves são revogadas. Os pedidos por chave estão sujeitos a um limite de pedidos (`ContextIndex:RateLimiting:ApiRequestsPerMinute`, consulte a
 [referência de configuração](../administration/configuration-reference)).
 
 ## Mensagens e soluções {#messages-and-solutions}

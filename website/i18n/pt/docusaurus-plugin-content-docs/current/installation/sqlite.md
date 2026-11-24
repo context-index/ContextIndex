@@ -29,13 +29,13 @@ A pasta das bases de dados dos projetos pode ser movida com `ContextIndex:Storag
 | Pesquisa por palavras-chave | Índice de texto integral FTS5 (BM25), com reconhecimento de identificadores |
 | Pesquisa semântica | Pesquisa exata em todos os vetores do projeto, em memória, com instruções SIMD |
 | Concorrência | Modo WAL: vários leitores, um escritor por ficheiro. Os diferentes projetos são indexados em paralelo porque cada um tem o seu próprio ficheiro. |
-| Vetores em memória | Carregados na primeira pesquisa semântica de um projeto ou pelo pré-carregamento no arranque (`ContextIndex:Search:WarmUp`), como int8 (cerca de um quarto do seu tamanho em float: ≈ 90 MB para 117,000 vetores de 768 dimensões). Libertados após 15 minutos sem pesquisas semânticas (`ContextIndex:Storage:VectorCacheIdleMinutes`) ou após um minuto sob pressão de memória. |
+| Vetores em memória | Carregados na primeira pesquisa semântica de um projeto ou pelo pré-carregamento no arranque (`ContextIndex:Search:WarmUp`), como int8 (cerca de um quarto do seu tamanho em float: ≈ 90 MB para 117 000 vetores de 768 dimensões). Libertados após 15 minutos sem pesquisas semânticas (`ContextIndex:Storage:VectorCacheIdleMinutes`) ou após um minuto sob pressão de memória. |
 
 A primeira pesquisa semântica após um arranque carrega o modelo de embedding e os vetores do projeto: alguns segundos para um projeto grande; a
 página de pesquisa aparece de imediato e indica que a pesquisa está em curso. O anfitrião web prepara ambos em segundo plano logo após o arranque,
 quando a máquina tem memória livre suficiente (`ContextIndex:Search:WarmUp`, predefinição `Auto`; `Keyword` mantém-nos fora da memória até à
 primeira pesquisa semântica, `Off` desativa o pré-carregamento; consulte a [referência de configuração](../administration/configuration-reference#search)). A primeira pesquisa semântica após uma execução de indexação reconstrói uma cache de
-filtros (cerca de 0.1 s num índice grande).
+filtros (cerca de 0,1 s num índice grande).
 
 ## Quanto cresce {#how-large-it-grows}
 
@@ -43,8 +43,8 @@ O tamanho depende das origens e do modelo de embedding (mais dimensões, mais by
 
 | Projeto | Documentos | Fragmentos | Vetores | Base de dados |
 |---|---|---|---|---|
-| dotnet/efcore | 5,530 | 72,340 | 384 dimensões (multilingual-e5-small) | 853 MB |
-| Um repositório grande com conteúdo misto | 16,000 | 117,000 | 768 dimensões (EmbeddingGemma) | 1.4 GB |
+| dotnet/efcore | 5 530 | 72 340 | 384 dimensões (multilingual-e5-small) | 853 MB |
+| Um repositório grande com conteúdo misto | 16 000 | 117 000 | 768 dimensões (EmbeddingGemma) | 1,4 GB |
 
 Preveja espaço livre para, pelo menos, mais uma cópia das bases de dados: a atualização de uma base de dados SQLite só é executada após uma cópia de segurança verificada e
 é recusada quando o disco está demasiado cheio (a mensagem indica quanto espaço é necessário).
@@ -52,7 +52,7 @@ Preveja espaço livre para, pelo menos, mais uma cópia das bases de dados: a at
 ## Quando optar por PostgreSQL {#when-to-use-postgresql-instead}
 
 SQLite é a escolha adequada para uma máquina e para projetos pequenos e médios. O ContextIndex recomenda PostgreSQL com pgvector quando um
-projeto ultrapassa **50,000 fragmentos** ou um ficheiro de base de dados de **1 GB**:
+projeto ultrapassa **50 000 fragmentos** ou um ficheiro de base de dados de **1 GB**:
 
 - a página do projeto apresenta <span class="ci-ui">Projeto grande em SQLite</span>: <span class="ci-ui">Este projeto tem … fragmentos numa base de dados
   SQLite de …. Para projetos desta dimensão recomenda-se PostgreSQL com pgvector: os vetores ficam na base de dados com um índice HNSW
@@ -63,7 +63,7 @@ Os limites são `ContextIndex:Storage:LargeSqliteProjectChunks` (predefinição 
 desativa a recomendação).
 
 Outros motivos para optar por PostgreSQL: um servidor de equipa com muitos utilizadores em simultâneo, vários anfitriões web, cópias de segurança centrais de um servidor de base de dados.
-O débito em SQLite é limitado pela CPU: o cálculo exato das pontuações dos vetores percorre todos os vetores do modelo (≈ 5 ms por consulta para 72,000
+O débito em SQLite é limitado pela CPU: o cálculo exato das pontuações dos vetores percorre todos os vetores do modelo (≈ 5 ms por consulta para 72 000
 vetores), e o FTS5 classifica todos os fragmentos que correspondem a um termo comum. Valores medidos no índice efcore: cerca de 446 pedidos por segundo com
 20 utilizadores em simultâneo (percentil 95 de 103 ms).
 

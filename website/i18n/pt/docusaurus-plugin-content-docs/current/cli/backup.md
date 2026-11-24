@@ -1,10 +1,10 @@
 ---
 title: "contextindex backup"
-description: "Cópias de segurança em linha verificadas das bases de dados SQLite, do porta-chaves e de database.json, o manifesto e a verificação de uma cópia de segurança com backup verify."
+description: "Cópias de segurança em linha verificadas das bases de dados SQLite, do conjunto de chaves e de database.json, o manifesto e a verificação de uma cópia de segurança com backup verify."
 ---
 
 `contextindex backup` cria uma **cópia verificada e consistente** do que o ContextIndex precisa para recuperar uma instalação: a base de dados
-de gestão SQLite, as bases de dados SQLite dos projetos, o porta-chaves do Data Protection e `database.json`. `contextindex backup verify`
+de gestão SQLite, as bases de dados SQLite dos projetos, o conjunto de chaves do Data Protection e `database.json`. `contextindex backup verify`
 verifica posteriormente uma cópia de segurança deste tipo.
 
 ```text
@@ -17,7 +17,7 @@ contextindex backup verify <backup-directory>
 | `--output <dir>` | `ContextIndex:Database:Migrations:BackupDirectory`, caso contrário `<data>/backups` | A pasta onde é criada a pasta da cópia de segurança. |
 | `--management-only` | desativado | Exclui as bases de dados SQLite dos projetos (`<data>/projects/*.db`). A base de dados de gestão, `keys/` e `database.json` continuam a ser copiados. |
 
-A aplicação Web pode continuar em execução: as bases de dados são copiadas em linha com `VACUUM INTO` do SQLite, que grava um instantâneo consistente.
+A aplicação web pode continuar em execução: as bases de dados são copiadas em linha com `VACUUM INTO` do SQLite, que grava um instantâneo consistente.
 
 ## O que contém uma cópia de segurança {#what-is-in-a-backup}
 
@@ -27,7 +27,7 @@ Uma pasta `<timestamp>-manual` (por exemplo, `20261122T211956Z-manual`; uma segu
 |---|---|
 | `management/contextindex.db` | A base de dados de gestão SQLite (utilizadores, permissões, projetos, definições, auditoria, …). Não se aplica a PostgreSQL. |
 | `projects/*.db` | As bases de dados SQLite dos projetos (excluídas com `--management-only`). |
-| `keys/` | O porta-chaves do Data Protection. Desencripta `database.json`, palavras-passe dos conectores e chaves de assinatura OAuth. |
+| `keys/` | O conjunto de chaves do Data Protection. Desencripta `database.json`, palavras-passe dos conectores e chaves de assinatura OAuth. |
 | `database.json` | A seleção de base de dados guardada, se existir. |
 | `manifest.json` | Versão do formato, data e hora, versão do produto, motivo (`manual`), fornecedor, indicação de que a base de dados de gestão está incluída, migrações aplicadas e cada ficheiro com o respetivo SHA-256 e tamanho. Também as notas. |
 
@@ -54,7 +54,7 @@ Seguem-se as notas do manifesto em linhas `note: …`:
 
 :::danger[Uma cópia de segurança é tão sensível como o diretório de dados]
 
-O porta-chaves desencripta os segredos guardados. Mantenha as cópias de segurança tão protegidas como o próprio diretório de dados e sempre junto das cópias
+O conjunto de chaves desencripta os segredos guardados. Mantenha as cópias de segurança tão protegidas como o próprio diretório de dados e sempre junto das cópias
 das bases de dados: uma base de dados sem a pasta `keys/` correspondente não consegue desencriptar `database.json`, palavras-passe dos conectores ou chaves OAuth. As cópias de segurança
 nunca são eliminadas automaticamente; remova as antigas manualmente (`<data>/backups`, `<data>/projects/backups`).
 
