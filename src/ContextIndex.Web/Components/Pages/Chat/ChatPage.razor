@@ -458,6 +458,11 @@
     /// <summary>The model the user chose last (preselected for new conversations).</summary>
     private string preferredModel = "";
     private bool generating;
+    /// <summary>
+    /// Stop was pressed while this page was starting the answer (the button shows at once; the run exists, and can be stopped like any
+    /// answer, only once the question is stored): the run is stopped as soon as the start has returned.
+    /// </summary>
+    private bool stopRequested;
     private bool regenerating;
     private ChatMessageView? pending;
     private string streamingText = "";
@@ -908,6 +913,7 @@
     private void BeginStreaming(bool regenerate)
     {
         generating = true;
+        stopRequested = false;
         regenerating = regenerate;
         deferredConsent = null;
         modelIssue = null;
@@ -1153,6 +1159,11 @@
             StateHasChanged();
             return;
         }
+        if (stopRequested)
+        {
+            stopRequested = false;
+            Answers.Stop(CurrentScope?.UserId, id);
+        }
         // The user may have opened another conversation meanwhile: the answer continues there, in the background.
         if (details?.Conversation.Id != id || run is not null) return;
         Attach(started);
@@ -1246,6 +1257,13 @@
     /// <summary>Stops the answer of the open conversation (also one started on another page or tab); the partial answer is stored as stopped.</summary>
     private Task StopAsync()
     {
+        // This page is still starting the answer (the question is not stored yet, the run may not exist): the start stops it once it has
+        // returned, so the answer is stored as stopped.
+        if (generating && run is null)
+        {
+            stopRequested = true;
+            return Task.CompletedTask;
+        }
         if (details is { } current) Answers.Stop(CurrentScope?.UserId, current.Conversation.Id);
         return Task.CompletedTask;
     }

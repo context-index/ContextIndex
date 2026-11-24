@@ -262,6 +262,50 @@ public sealed class ChatBackgroundAnswerTests(ChatBackgroundFixture fixture) : I
         Assert.Equal(ChatMessageStatus.Stopped, (await SummaryAsync(alice, id)).LastAnswerStatus);
     }
 
+    /// <summary>
+    /// Regression: Stop right after the start - while the answer was still being prepared (history, memory, search), before the model was
+    /// asked - ended the background answer as a failure ("The request could not be completed"): no answer was stored, the conversation's
+    /// last answer was an error. It is stored as stopped, and a stopped regeneration replaces the previous answer like any stopped answer.
+    /// The stream is driven by hand here, so the stop lands exactly between the start (the question is stored) and the preparation; a
+    /// background answer is the same stream with the run's stop token.
+    /// </summary>
+    [Fact]
+    public async Task Stop_before_the_model_answers_stores_the_answer_as_stopped()
+    {
+        var alice = await fixture.ScopeAsync(fixture.AliceId);
+        var id = await fixture.CreateAsync(alice);
+        var first = await Answers.StartAsync(alice, id, Ask("What is a monad?"));
+        await first.Completion.WaitAsync(Timeout);
+
+        var events = new List<ChatStreamEvent>();
+        using (var scope = fixture.Factory.Services.CreateScope())
+        using (var stop = new CancellationTokenSource())
+        {
+            var stream = scope.ServiceProvider.GetRequiredService<ChatService>()
+                .AskAsync(alice, id, new AskRequest { Regenerate = true, UiLanguage = "en" }, stop.Token).GetAsyncEnumerator(CancellationToken.None);
+            await using (stream)
+            {
+                Assert.True(await stream.MoveNextAsync());
+                Assert.Equal(ChatStreamEventTypes.Started, stream.Current.Type);
+                stop.Cancel();
+                while (await stream.MoveNextAsync()) events.Add(stream.Current);
+            }
+        }
+
+        var terminal = events.Single(e => e.IsTerminal);
+        Assert.Equal(ChatStreamEventTypes.Done, terminal.Type);
+        Assert.Equal(ChatMessageStatus.Stopped, terminal.Message!.Status);
+        Assert.DoesNotContain(events, e => e.Type == ChatStreamEventTypes.Generating);
+        var stored = await fixture.WithChatAsync(c => c.GetAsync(alice, id, CancellationToken.None));
+        Assert.Equal(ChatMessageStatus.Stopped, stored.Messages[^1].Status);
+        Assert.Single(stored.Messages, m => m.Role == ChatRoles.User);
+        Assert.Single(stored.Messages, m => m.Role == ChatRoles.Assistant);
+        Assert.Equal(ChatMessageStatus.Stopped, (await SummaryAsync(alice, id)).LastAnswerStatus);
+        // Not "being written" any more.
+        var row = await fixture.WithDbAsync(db => db.ChatConversations.AsNoTracking().SingleAsync(c => c.Id == id));
+        Assert.Null(row.AnswerStartedAt);
+    }
+
     [Fact]
     public async Task Checkpoints_are_written_while_the_answer_runs_and_a_restart_stores_it_as_interrupted()
     {

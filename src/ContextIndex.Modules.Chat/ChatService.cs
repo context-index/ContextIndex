@@ -692,12 +692,22 @@ public sealed class ChatService(
                 yield break;
             }
 
+            // Stopped while the answer is prepared (history, memory, project tools, search, web search): the remaining steps end at once (their
+            // token is cancelled), the model is not asked, and the answer is stored as stopped like one stopped while the model writes - not as
+            // a failure of the background answer.
+            bool StoppedEarly(Exception ex) => ex is OperationCanceledException && generation.IsCancellationRequested;
+
             var analysis = QuestionAnalyzer.Analyze(question);
             // Language rule: an explicit request of this or an earlier question, else the question's clear language, else the UI language.
             var questionId = questionMessage.Id;
-            var earlier = await db.ChatMessages.AsNoTracking()
-                .Where(m => m.ConversationId == conversationId && m.Role == ChatRoles.User && m.Id < questionId)
-                .OrderByDescending(m => m.Id).Select(m => m.Content).Take(50).ToListAsync(cancellationToken);
+            List<string> earlier = [];
+            try
+            {
+                earlier = await db.ChatMessages.AsNoTracking()
+                    .Where(m => m.ConversationId == conversationId && m.Role == ChatRoles.User && m.Id < questionId)
+                    .OrderByDescending(m => m.Id).Select(m => m.Content).Take(50).ToListAsync(cancellationToken);
+            }
+            catch (Exception ex) when (StoppedEarly(ex)) { }
             string language;
             try { language = ReplyLanguage.Resolve(question, earlier, uiLanguage).Language; }
             catch (RegexMatchTimeoutException) { language = uiLanguage ?? "en"; }
@@ -708,7 +718,9 @@ public sealed class ChatService(
             Func<string, int> count = text => backend.CountTokens(model, text);
 
             // Memory notes the user saved (conversation, and optionally all conversations).
-            var memory = await MemoryForPromptAsync(conversation, settings, count, warnings, cancellationToken);
+            List<ChatMemorySource> memory = [];
+            try { memory = await MemoryForPromptAsync(conversation, settings, count, warnings, cancellationToken); }
+            catch (Exception ex) when (StoppedEarly(ex)) { }
 
             // Read-only project tools: the projects in scope (always with project search), and the project data the question asks for.
             var projectData = new List<ChatProjectData>();
@@ -722,6 +734,7 @@ public sealed class ChatService(
                     inScope = await tools!.DescribeScopeAsync(scope, projects, generation.Token);
                     plan = ProjectQuestionRouter.Plan(question, inScope);
                 }
+                catch (Exception ex) when (StoppedEarly(ex)) { }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     logger.LogWarning(ex, "The project tools for conversation {Conversation} are unavailable", conversationId);
@@ -740,7 +753,9 @@ public sealed class ChatService(
                     yield return new ChatStreamEvent { Type = ChatStreamEventTypes.Tool, ConversationId = conversationId, ProjectData = scopeData };
                 foreach (var call in plan.Calls)
                 {
-                    var result = await tools!.ExecuteAsync(scope, inScope, call.Tool, call.Arguments, settings.ProjectToolsReadDisk, generation.Token);
+                    ToolResult result;
+                    try { result = await tools!.ExecuteAsync(scope, inScope, call.Tool, call.Arguments, settings.ProjectToolsReadDisk, generation.Token); }
+                    catch (Exception ex) when (StoppedEarly(ex)) { break; }
                     var data = ToData(result, projectData.Count + 1, ChatToolTriggers.Question, count);
                     projectData.Add(data);
                     yield return new ChatStreamEvent { Type = ChatStreamEventTypes.Tool, ConversationId = conversationId, ProjectData = data };
@@ -777,12 +792,13 @@ public sealed class ChatService(
                     evidence.AddRange(retrieval.Evidence);
                     warnings.AddRange(retrieval.Warnings);
                 }
+                catch (Exception ex) when (StoppedEarly(ex)) { }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     logger.LogWarning(ex, "Retrieval for conversation {Conversation} failed", conversationId);
                     warnings.Add(ServiceMessages.Format(ServiceMessages.ChatRetrievalFailed, SafeErrors.MessageFor(ex)));
                 }
-                if (evidence.Count == 0 && projectData.Count(d => d.Trigger != ChatToolTriggers.Context) == 0)
+                if (evidence.Count == 0 && projectData.Count(d => d.Trigger != ChatToolTriggers.Context) == 0 && !generation.IsCancellationRequested)
                 {
                     noProjectEvidence = true;
                     warnings.Add(ServiceMessages.ChatNoProjectEvidence);
@@ -795,9 +811,14 @@ public sealed class ChatService(
 
             // Web search: only the question leaves the server; result pages come from the public internet only.
             var webSources = new List<ChatWebSource>();
+            WebSearchOutcome? outcome = null;
             if (web)
             {
-                var outcome = await webSearch!.SearchAsync(question, settings.WebSearch, count, generation.Token);
+                try { outcome = await webSearch!.SearchAsync(question, settings.WebSearch, count, generation.Token); }
+                catch (Exception ex) when (StoppedEarly(ex)) { }
+            }
+            if (outcome is not null)
+            {
                 webSources.AddRange(outcome.Sources);
                 warnings.AddRange(outcome.Warnings);
                 yield return new ChatStreamEvent
@@ -836,6 +857,8 @@ public sealed class ChatService(
             {
                 try
                 {
+                    // Stopped while the answer was prepared: the model is not asked (no queue, no model load).
+                    generation.Token.ThrowIfCancellationRequested();
                     var generating = false;
                     var turn = messages.ToList();
                     for (var round = 0; ; round++)
