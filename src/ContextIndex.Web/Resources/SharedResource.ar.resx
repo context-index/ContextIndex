@@ -207,8 +207,8 @@
   <data name="ActiveFilters" xml:space="preserve"><value>عوامل التصفية النشطة</value></data>
   <data name="SizeUnknown" xml:space="preserve"><value>لا يُبلغ هذا المزوّد عن الحجم</value></data>
   <data name="DatabaseSize" xml:space="preserve"><value>حجم قاعدة البيانات {0}</value></data>
-  <data name="SetupNextSteps" xml:space="preserve"><value>التالي: سجّل الدخول، وأضف مشروعًا مع مجلدات الشيفرة والتوثيق الخاصة به، ثم اربط وكيل البرمجة الخاص بك.</value></data>
-  <data name="SetupStep" xml:space="preserve"><value>التشغيل الأول · الخطوة 1 من 2</value></data>
+  <data name="SetupNextSteps" xml:space="preserve"><value>التالي: احفظ رموز الاسترداد للحساب، واضبط البريد الإلكتروني إن أردت، ثم أضف مشروعًا مع مجلدات الشيفرة والتوثيق الخاصة به واربط وكيل البرمجة الخاص بك.</value></data>
+  <data name="SetupStep" xml:space="preserve"><value>التشغيل الأول · الخطوة 1 من 3</value></data>
   <data name="AgoDays" xml:space="preserve"><value>منذ {0} يوم</value></data>
   <data name="AgoHours" xml:space="preserve"><value>منذ {0} ساعة</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>منذ {0} دقيقة</value></data>
@@ -416,7 +416,7 @@
   <data name="SetupTitle" xml:space="preserve"><value>مرحبًا بك في ContextIndex</value></data>
   <data name="SetupIntro" xml:space="preserve"><value>أنشئ أول حساب مسؤول. يجب أن تتكون كلمة المرور من 12 حرفًا على الأقل.</value></data>
   <data name="SetupToken" xml:space="preserve"><value>رمز الإعداد</value></data>
-  <data name="SetupTokenHint" xml:space="preserve"><value>يتطلب الإعداد من حاسوب آخر الرمز لمرة واحدة المطبوع في سجل الخادم.</value></data>
+  <data name="SetupTokenHint" xml:space="preserve"><value>رمز الإعداد من وحدة التحكم أو سجل الخادم (راجع «رمز الإعداد» أعلاه).</value></data>
   <data name="SetupTokenInvalid" xml:space="preserve"><value>رمز الإعداد غير صالح.</value></data>
   <data name="PasswordMismatch" xml:space="preserve"><value>كلمتا المرور غير متطابقتين.</value></data>
   <data name="UserNameInvalid" xml:space="preserve"><value>أدخل اسم مستخدم (64 حرفًا كحد أقصى).</value></data>
@@ -4782,6 +4782,16 @@
   <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>تحديث المعاينة</value></data>
   <data name="UsageStatsOpen" xml:space="preserve"><value>إحصاءات الاستخدام</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>إحصاءات مجهولة الهوية تساعد على تحسين ContextIndex: اطّلع على ما يُرسَل بالضبط، أو أرسل الآن، أو أوقفها.</value></data>
+  <data name="UsageStatsFeatureUsage" xml:space="preserve"><value>تضمين استخدام الميزات</value></data>
+  <data name="UsageStatsFeatureUsageHint" xml:space="preserve"><value>يعدّ مرات استخدام الصفحات والميزات وأدوات MCP ومجالات واجهة API وأوامر CLI. عند الإيقاف تستمر الإحصاءات الأساسية وتُحذف أعداد الميزات فورًا.</value></data>
+  <data name="UsageStatsFeatureUsageSetupHint" xml:space="preserve"><value>موصى به. يعدّ الصفحات والميزات المستخدمة؛ بلا نقرات وبلا محتوى. ينطبق فقط عند مشاركة إحصاءات الاستخدام.</value></data>
+  <data name="UsageStatsFeatureRefused" xml:space="preserve"><value>لا يقبل المستقبِل استخدام الميزات بعد: تُرسَل التقارير من دونه حتى {0}.</value></data>
+  <data name="UsageStatsFeatureUsageSince" xml:space="preserve"><value>يُعدّ استخدام الميزات منذ</value></data>
+  <data name="UsageStatsFeatureUsageOff" xml:space="preserve"><value>غير مضمَّن</value></data>
+  <data name="UsageStatsFeatureUsageOn" xml:space="preserve"><value>استخدام الميزات مضمَّن.</value></data>
+  <data name="UsageStatsFeatureUsageOffDone" xml:space="preserve"><value>لم يعد استخدام الميزات مضمَّنًا؛ حُذفت أعداده.</value></data>
+  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>مع استخدام الميزات: عدد مرات استخدام كل صفحة (كنمط عنوان بلا معرّفات)، وكل ميزة (البحث حسب الوضع، ومحادثة الذكاء الاصطناعي بنموذج محلي أو بعيد، والمستكشفات، وتحليل الأثر، والتقارير، والتصدير إلى PDF، وعمليات الفهرسة حسب المشغِّل)، وكل أداة MCP، وكل مجال في واجهة HTTP API، وكل أمر CLI، وأنواع الأخطاء المعروضة، وسمة الجلسات ولغتها، والإعدادات كأنواع ونطاقات (تفعيل SSO أو عدمه، وأنواع قنوات الإشعارات، وأعداد المشاريع والمستخدمين والإضافات).</value></data>
+  <data name="UsageStatsNeverFeatures" xml:space="preserve"><value>لا تتبّع للنقرات: لا مواضع نقر، ولا تسجيل للجلسات، ولا أوقات للإجراءات الفردية، ولا عناوين تحتوي على معرّفات.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>إحصاءات الاستخدام</value></data>
   <data name="UnlockUser" xml:space="preserve"><value>إلغاء القفل</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>إلغاء قفل {0}</value></data>
@@ -4816,4 +4826,113 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>السماح مرة واحدة</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>لهذه الإجابة فقط. تبقى المحادثة كما هي، وسأسأل مجددًا في المرة القادمة.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>تم السماح بالوصول مرة واحدة · المشاريع ({0})</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>التشغيل الأول · الخطوة 2 من 3</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>التشغيل الأول · الخطوة 3 من 3 (اختيارية)</value></data>
+  <data name="SetupTokenWhere" xml:space="preserve"><value>يحتاج كل إعداد أولي إلى رمز الإعداد الصالح لمرة واحدة. لا يُعرض أبدًا في هذه الصفحة. تجده في:</value></data>
+  <data name="SetupTokenConsole" xml:space="preserve"><value>في نافذة وحدة التحكم أو الطرفية التي شغّلت ContextIndex (إطار بارز)؛</value></data>
+  <data name="SetupTokenLog" xml:space="preserve"><value>في سجل الخدمة:</value></data>
+  <data name="SetupTokenEventViewer" xml:space="preserve"><value>عارض أحداث Windows ← التطبيق ← ContextIndex</value></data>
+  <data name="SetupTokenCli" xml:space="preserve"><value>أو أصدر رمزًا جديدًا على الخادم:</value></data>
+  <data name="SetupTokenValidUntil" xml:space="preserve"><value>الرمز الحالي صالح حتى {0}.</value></data>
+  <data name="SetupTokenExpiredNotice" xml:space="preserve"><value>انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا: يظهر في وحدة التحكم والسجل.</value></data>
+  <data name="SetupTokenMissingNotice" xml:space="preserve"><value>لا يوجد رمز إعداد نشط. اطلب رمزًا: يظهر في وحدة التحكم والسجل.</value></data>
+  <data name="SetupTokenIssued" xml:space="preserve"><value>تم إصدار رمز إعداد جديد. راجع وحدة التحكم أو سجل الخادم؛ لم يعد الرمز السابق صالحًا.</value></data>
+  <data name="SetupTokenWait" xml:space="preserve"><value>صدر رمز قبل أقل من دقيقة. انتظر قليلًا قبل طلب رمز آخر.</value></data>
+  <data name="SetupTokenRequest" xml:space="preserve"><value>طلب رمز جديد</value></data>
+  <data name="SetupTokenExpired" xml:space="preserve"><value>انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا وأدخله.</value></data>
+  <data name="RecoveryCodesTitle" xml:space="preserve"><value>رموز الاسترداد</value></data>
+  <data name="RecoveryCodesIntro" xml:space="preserve"><value>احفظ رموز الاسترداد العشرة هذه قبل المتابعة. لن تُعرض إلا الآن.</value></data>
+  <data name="RecoveryCodesIntroSetup" xml:space="preserve"><value>حساب المسؤول جاهز. احفظ رموز الاسترداد العشرة الخاصة به قبل المتابعة: لن تُعرض إلا الآن.</value></data>
+  <data name="RecoveryCodesExplanation" xml:space="preserve"><value>إذا نسيت كلمة المرور، فلا يمكنك إعادة تعيينها إلا بأحد هذه الرموز (كل رمز يعمل مرة واحدة)، أو عن طريق مسؤول، أو على الخادم بالأمر 'contextindex reset-password'. لا يتوفر رابط إعادة التعيين بالبريد الإلكتروني إلا عند إعداد البريد الإلكتروني (SMTP).</value></data>
+  <data name="RecoveryCodesSavedCheck" xml:space="preserve"><value>لقد حفظت رموز الاسترداد الخاصة بي</value></data>
+  <data name="RecoveryCodesSignOutHint" xml:space="preserve"><value>ليس الآن؟</value></data>
+  <data name="RecoveryCodesConfirmRequired" xml:space="preserve"><value>أكّد أنك حفظت الرموز. تم إنشاء رموز جديدة؛ احفظ هذه الرموز.</value></data>
+  <data name="RecoveryCodesOutdated" xml:space="preserve"><value>تم استبدال تلك الرموز (مثلًا في علامة تبويب أخرى). احفظ هذه الرموز الجديدة بدلًا منها؛ الرموز السابقة لا تعمل.</value></data>
+  <data name="RecoveryCodesAlreadySaved" xml:space="preserve"><value>رموز الاسترداد محفوظة. الرموز غير المستخدمة: {0}.</value></data>
+  <data name="RecoveryCodesRegenerateInProfile" xml:space="preserve"><value>يمكنك إنشاء مجموعة جديدة في أي وقت من ملفك الشخصي.</value></data>
+  <data name="RecoveryCodesPrintTitle" xml:space="preserve"><value>رموز استرداد ContextIndex · {0}</value></data>
+  <data name="RecoveryCodesDownload" xml:space="preserve"><value>تنزيل (.txt)</value></data>
+  <data name="RecoveryCodesPrint" xml:space="preserve"><value>طباعة</value></data>
+  <data name="RecoveryCodesDownloaded" xml:space="preserve"><value>تم تنزيل الملف الذي يحتوي على الرموز.</value></data>
+  <data name="RecoveryCodesFileTitle" xml:space="preserve"><value>رموز استرداد ContextIndex</value></data>
+  <data name="RecoveryCodesFileAccount" xml:space="preserve"><value>الحساب: {0}</value></data>
+  <data name="RecoveryCodesFileCreated" xml:space="preserve"><value>تاريخ الإنشاء: {0}</value></data>
+  <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>كل رمز يعمل مرة واحدة. هل نسيت كلمة المرور؟ في صفحة تسجيل الدخول اختر «استخدام رمز استرداد» وأدخل اسم المستخدم ورمزًا وكلمة مرور جديدة. احفظ هذه الرموز بعيدًا عن كلمة المرور.</value></data>
+  <data name="PasswordChangedSignIn" xml:space="preserve"><value>تم تغيير كلمة المرور وإنهاء جميع الجلسات. سجّل الدخول بكلمة المرور الجديدة.</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>هل نسيت كلمة المرور؟</value></data>
+  <data name="UseRecoveryCode" xml:space="preserve"><value>استخدام رمز استرداد</value></data>
+  <data name="RecoverTitle" xml:space="preserve"><value>إعادة تعيين كلمة المرور برمز استرداد</value></data>
+  <data name="RecoverIntro" xml:space="preserve"><value>أدخل اسم المستخدم وأحد رموز الاسترداد وكلمة مرور جديدة. كل رمز يعمل مرة واحدة.</value></data>
+  <data name="RecoveryCode" xml:space="preserve"><value>رمز الاسترداد</value></data>
+  <data name="RecoveryCodeHint" xml:space="preserve"><value>10 أحرف، مثل abcde-fgh23 (لا يهم حالة الأحرف ولا الشرطات).</value></data>
+  <data name="SetNewPassword" xml:space="preserve"><value>تعيين كلمة المرور الجديدة</value></data>
+  <data name="RecoverSessionsEnd" xml:space="preserve"><value>يؤدي تعيين كلمة مرور جديدة إلى تسجيل خروجك من جميع الأجهزة ويرفع أي قفل.</value></data>
+  <data name="RecoverExternalHint" xml:space="preserve"><value>الحسابات التي تسجّل الدخول عبر {0} تعيد تعيين كلمة المرور لدى موفّر الهوية.</value></data>
+  <data name="RecoverNoCodes" xml:space="preserve"><value>لم تبقَ رموز؟ يمكن للمسؤول إعادة تعيين كلمة المرور، أو شغّل 'contextindex reset-password' على الخادم.</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>العودة إلى تسجيل الدخول</value></data>
+  <data name="RecoverInvalid" xml:space="preserve"><value>اسم المستخدم أو رمز الاسترداد غير صالح، أو سبق استخدام الرمز.</value></data>
+  <data name="RecoverExternalAccount" xml:space="preserve"><value>يسجّل هذا الحساب الدخول عبر موفّر هوية: أعد تعيين كلمة المرور لدى موفّر الهوية الخاص بك.</value></data>
+  <data name="RecoverThrottled" xml:space="preserve"><value>محاولات كثيرة جدًا لهذا الحساب. حاول مرة أخرى بعد 15 دقيقة.</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>إعادة تعيين كلمة المرور بالبريد الإلكتروني</value></data>
+  <data name="ForgotPasswordIntro" xml:space="preserve"><value>أدخل اسم المستخدم أو عنوان البريد الإلكتروني. ستتلقى رابطًا لاختيار كلمة مرور جديدة.</value></data>
+  <data name="UserNameOrEmail" xml:space="preserve"><value>اسم المستخدم أو عنوان البريد الإلكتروني</value></data>
+  <data name="SendResetLink" xml:space="preserve"><value>إرسال الرابط</value></data>
+  <data name="ForgotPasswordLocalOnly" xml:space="preserve"><value>لا تتلقى الرابط إلا الحسابات المحلية التي لها عنوان بريد إلكتروني. أما حسابات موفّر الهوية فتعيد تعيين كلمة المرور لديه.</value></data>
+  <data name="ForgotPasswordSent" xml:space="preserve"><value>إذا كان هناك حساب بهذا الاسم أو العنوان، فقد أرسلنا رابطًا إلى عنوان بريده الإلكتروني.</value></data>
+  <data name="ForgotPasswordSentHint" xml:space="preserve"><value>الرابط صالح لمدة 30 دقيقة ويعمل مرة واحدة. لم يصل شيء؟ تحقّق من مجلد الرسائل غير المرغوب فيها أو استخدم رمز استرداد.</value></data>
+  <data name="ForgotPasswordUnavailable" xml:space="preserve"><value>إعادة التعيين بالبريد الإلكتروني غير متاحة على هذا الخادم. استخدم رمز استرداد أو اطلب من المسؤول إعادة تعيين كلمة المرور.</value></data>
+  <data name="ResetPasswordTitle" xml:space="preserve"><value>اختيار كلمة مرور جديدة</value></data>
+  <data name="ResetPasswordIntro" xml:space="preserve"><value>أدخل كلمة المرور الجديدة مرتين. تنطبق قواعد كلمات المرور.</value></data>
+  <data name="ResetLinkInvalid" xml:space="preserve"><value>هذا الرابط غير صالح أو سبق استخدامه أو انتهت صلاحيته (الروابط صالحة لمدة 30 دقيقة).</value></data>
+  <data name="RequestNewLink" xml:space="preserve"><value>طلب رابط جديد</value></data>
+  <data name="SetupEmailTitle" xml:space="preserve"><value>البريد الإلكتروني (اختياري)</value></data>
+  <data name="SetupEmailIntro" xml:space="preserve"><value>باستخدام خادم SMTP يرسل ContextIndex الإشعارات بالبريد الإلكتروني، ويمكن للمستخدمين إعادة تعيين كلمة مرور منسية برابط («هل نسيت كلمة المرور؟» في صفحة تسجيل الدخول). وبدونه تظل رموز الاسترداد تعمل.</value></data>
+  <data name="SetupEmailPasswordHint" xml:space="preserve"><value>لن تُعرض مرة أخرى. اتركها فارغة للإبقاء على كلمة مرور محفوظة.</value></data>
+  <data name="SetupEmailYourAddress" xml:space="preserve"><value>عنوان بريدك الإلكتروني</value></data>
+  <data name="SetupEmailYourAddressHint" xml:space="preserve"><value>يستقبل رسالة الاختبار ويُحفظ في حسابك (الإشعارات، إعادة تعيين كلمة المرور).</value></data>
+  <data name="SetupEmailTest" xml:space="preserve"><value>حفظ وإرسال رسالة اختبار</value></data>
+  <data name="SetupEmailSkip" xml:space="preserve"><value>تخطٍّ الآن</value></data>
+  <data name="SetupEmailLater" xml:space="preserve"><value>يمكنك إعداد البريد الإلكتروني لاحقًا في أي وقت:</value></data>
+  <data name="SetupEmailLaterLink" xml:space="preserve"><value>الإدارة ← الإشعارات ← القنوات ← البريد الإلكتروني</value></data>
+  <data name="SetupEmailSuccess" xml:space="preserve"><value>تم إرسال رسالة الاختبار إلى {0}. البريد الإلكتروني يعمل: الإشعارات و«هل نسيت كلمة المرور؟» متاحة.</value></data>
+  <data name="SetupEmailFailed" xml:space="preserve"><value>تعذّر إرسال رسالة الاختبار: {0}</value></data>
+  <data name="SetupEmailContinue" xml:space="preserve"><value>المتابعة إلى ContextIndex</value></data>
+  <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>رموز لمرة واحدة لإعادة تعيين كلمة مرور منسية بدون بريد إلكتروني.</value></data>
+  <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>يسجّل حسابك الدخول عبر موفّر هوية. أعد تعيين كلمة المرور المنسية هناك؛ لا تُستخدم رموز الاسترداد.</value></data>
+  <data name="RecoveryCodesLeft" xml:space="preserve"><value>رموز الاسترداد غير المستخدمة: {0} من 10.</value></data>
+  <data name="RecoveryCodesLow" xml:space="preserve"><value>لم يتبقَّ سوى عدد قليل من رموز الاسترداد. أنشئ مجموعة جديدة الآن حتى لا تفقد الوصول.</value></data>
+  <data name="RecoveryCodesRegenerateHint" xml:space="preserve"><value>تحل المجموعة الجديدة محل جميع الرموز الحالية: تتوقف الرموز القديمة عن العمل.</value></data>
+  <data name="RecoveryCodesRegenerate" xml:space="preserve"><value>إنشاء رموز استرداد جديدة</value></data>
+  <data name="RecoveryCodesNewShownOnce" xml:space="preserve"><value>تم إنشاء رموز استرداد جديدة؛ لم تعد الرموز السابقة تعمل. احفظها الآن: لن تُعرض إلا مرة واحدة.</value></data>
+  <data name="RecoveryCodesDone" xml:space="preserve"><value>لقد حفظتها</value></data>
+  <data name="EmailResetUnavailableAdmin" xml:space="preserve"><value>إعادة التعيين بالبريد الإلكتروني غير متاحة: البريد (SMTP) غير مُعد، أو فشل آخر اختبار له، أو أن إعادة التعيين متوقفة. لا يزال بإمكان المستخدمين استخدام رموز الاسترداد.</value></data>
+  <data name="EmailResetSmtpSettings" xml:space="preserve"><value>إعدادات البريد الإلكتروني</value></data>
+  <data name="RecoveryCodesPending" xml:space="preserve"><value>رموز معلّقة</value></data>
+  <data name="RecoveryCodesPendingHint" xml:space="preserve"><value>يحفظ المستخدم مجموعة جديدة من رموز الاسترداد عند تسجيل الدخول التالي.</value></data>
+  <data name="RecoveryCodesFew" xml:space="preserve"><value>تبقّى {0} رموز</value></data>
+  <data name="RegenerateRecoveryCodes" xml:space="preserve"><value>إعادة إنشاء رموز الاسترداد</value></data>
+  <data name="RegenerateRecoveryCodesFor" xml:space="preserve"><value>إعادة إنشاء رموز الاسترداد للمستخدم {0}</value></data>
+  <data name="RegenerateRecoveryCodesConfirm" xml:space="preserve"><value>تتوقف رموز الاسترداد الحالية للمستخدم {0} عن العمل فورًا. سيرى {0} مجموعة جديدة ويحفظها عند تسجيل الدخول التالي.</value></data>
+  <data name="RecoveryCodesRegenerated" xml:space="preserve"><value>تم إبطال رموز الاسترداد للمستخدم {0}؛ تُعرض رموز جديدة عند تسجيل الدخول التالي.</value></data>
+  <data name="NtfEmailPasswordReset" xml:space="preserve"><value>إعادة تعيين كلمة المرور بالبريد الإلكتروني</value></data>
+  <data name="NtfEmailPasswordResetHint" xml:space="preserve"><value>يرسل «هل نسيت كلمة المرور؟» في صفحة تسجيل الدخول رابطًا إلى الحسابات المحلية التي لها عنوان بريد إلكتروني. لا يُعرض إلا بعد رسالة اختبار ناجحة بالإعدادات الحالية.</value></data>
+  <data name="Svc_WrongCurrentPassword" xml:space="preserve"><value>كلمة المرور الحالية غير صحيحة.</value></data>
+  <data name="Svc_RecoveryCodesLocalOnly" xml:space="preserve"><value>رموز الاسترداد متاحة للحسابات المحلية فقط؛ أما حسابات موفّر الهوية فتعيد تعيين كلمة المرور لديه.</value></data>
+  <data name="MailSentBy" xml:space="preserve"><value>أُرسلت من ContextIndex على {0}</value></data>
+  <data name="MailLinkFallback" xml:space="preserve"><value>إذا لم يعمل الزر، فانسخ هذا العنوان إلى المتصفح:</value></data>
+  <data name="MailTestReason" xml:space="preserve"><value>تتلقى هذه الرسالة لأن مسؤولًا أرسل رسالة اختبار إلى هذا العنوان.</value></data>
+  <data name="MailResetSubject" xml:space="preserve"><value>أعد تعيين كلمة مرور ContextIndex</value></data>
+  <data name="MailResetTitle" xml:space="preserve"><value>أعد تعيين كلمة المرور</value></data>
+  <data name="MailResetEyebrow" xml:space="preserve"><value>أمان الحساب</value></data>
+  <data name="MailResetPreheader" xml:space="preserve"><value>اختر كلمة مرور جديدة. الرابط صالح لمدة 30 دقيقة.</value></data>
+  <data name="MailResetGreeting" xml:space="preserve"><value>مرحبًا {0}،</value></data>
+  <data name="MailResetBody" xml:space="preserve"><value>طلب أحدهم إعادة تعيين كلمة مرور حسابك في ContextIndex. اختر كلمة مرور جديدة باستخدام الزر أدناه.</value></data>
+  <data name="MailResetAccount" xml:space="preserve"><value>الحساب</value></data>
+  <data name="MailResetValidFor" xml:space="preserve"><value>صلاحية الرابط</value></data>
+  <data name="MailResetMinutes" xml:space="preserve"><value>{0} دقيقة، مرة واحدة</value></data>
+  <data name="MailResetButton" xml:space="preserve"><value>اختيار كلمة مرور جديدة</value></data>
+  <data name="MailResetNote" xml:space="preserve"><value>يؤدي تعيين كلمة مرور جديدة إلى تسجيل خروجك من جميع الأجهزة. إذا لم تطلب ذلك، فتجاهل هذه الرسالة: تبقى كلمة المرور كما هي.</value></data>
+  <data name="MailResetReason" xml:space="preserve"><value>تتلقى هذه الرسالة لأنه طُلبت إعادة تعيين كلمة المرور لحسابك. لا يمكن إيقاف رسائل الأمان.</value></data>
+  <data name="SetupTokenAccepted" xml:space="preserve"><value>تم قبول رمز الإعداد في هذا المتصفح: يمكنك ترك هذا الحقل فارغًا.</value></data>
+  <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>التأكيد بكلمة المرور الخاصة بك</value></data>
 </root>

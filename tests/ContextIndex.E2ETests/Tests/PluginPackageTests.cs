@@ -200,7 +200,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await Expect(CardOf("acme.lines")).ToHaveCountAsync(0);
 
         // Allowing unverified packages asks for confirmation and shows a warning.
-        await policy.CheckAsync(new() { Force = true });
+        await policy.CheckAsync();
         await ConfirmDialogAsync("Allow");
         await ExpectSnackbarAsync("The package policy was saved.");
         await Expect(Page.GetByTestId("plugin-policy-warning")).ToBeVisibleAsync();
@@ -244,7 +244,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         await Expect(Registry.Filter(new() { HasText = "acme-lines" })).ToHaveCountAsync(0);
         Assert.False(Directory.Exists(Path.Combine(Server.DataDirectory, "plugins", "acme.lines")));
 
-        await policy.UncheckAsync(new() { Force = true });
+        await policy.UncheckAsync();
         await ExpectSnackbarAsync("The package policy was saved.");
         await AssertHealthyAsync();
     }

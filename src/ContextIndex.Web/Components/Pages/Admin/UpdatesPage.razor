@@ -350,7 +350,7 @@
 
     private static string VerifyCommands(string repository, string asset) =>
         $"""
-        sha256sum -c SHA256SUMS --ignore-missing
+        sha256sum -c SHA256SUMS.txt --ignore-missing
         gh attestation verify {asset} --repo {repository}
         """;
 }

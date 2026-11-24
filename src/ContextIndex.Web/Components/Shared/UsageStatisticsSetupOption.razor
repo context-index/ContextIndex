@@ -12,6 +12,14 @@
             <span id="usageStatistics-desc" class="ci-check-desc">@L["UsageStatsSetupOptionHint", L["Administration"], L["NavUsageStatistics"]]</span>
         </span>
     </label>
+    <label class="ci-check" for="usageFeatureUsage">
+        <input id="usageFeatureUsage" name="usageFeatureUsage" type="checkbox" value="true" checked="@FeatureUsageChecked" aria-describedby="usageFeatureUsage-desc"
+               data-testid="setup-usage-feature-usage-option" />
+        <span class="ci-check-text">
+            <span>@L["UsageStatsFeatureUsage"]</span>
+            <span id="usageFeatureUsage-desc" class="ci-check-desc">@L["UsageStatsFeatureUsageSetupHint"]</span>
+        </span>
+    </label>
     <UsageStatisticsExplanation />
     <p class="ci-help">
         <a href="@PreviewUrl" target="_blank" rel="noopener" data-testid="setup-usage-preview-link">@L["UsageStatsPreviewLink"]</a>
@@ -21,5 +29,7 @@
 @code {
     /// <summary>Pre-selected: usage statistics are on by default.</summary>
     [Parameter] public bool Checked { get; set; } = true;
+    /// <summary>Pre-selected: feature usage is included by default (it only matters while usage statistics are shared).</summary>
+    [Parameter] public bool FeatureUsageChecked { get; set; } = true;
     [Parameter] public string PreviewUrl { get; set; } = "/account/setup/usage-statistics";
 }

@@ -207,6 +207,7 @@ public sealed class PgvectorGuideSetupTests(PgvectorGuideSetupFixture fixture, P
         await Page.GetByLabel("Host name or IP address").FillAsync("127.0.0.1");
         await Page.GetByLabel("Provisioning user").FillAsync("postgres");
         await Page.GetByLabel("Password", new() { Exact = true }).FillAsync("E2e-Setup-Secret-23!");
+        await Page.Locator("#pgSetupToken").FillAsync(Server.IssueSetupToken());
         await Page.GetByRole(AriaRole.Button, new() { Name = "Test connection" }).ClickAsync();
     }
 

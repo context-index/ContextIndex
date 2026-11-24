@@ -86,6 +86,12 @@ public class WebTestFactory : WebApplicationFactory<Program>
         await scope.ServiceProvider.GetRequiredService<SetupService>().EnsureRolesAsync();
     }
 
+    /// <summary>Where the first-run setup continues after the administrator was created: saving the recovery codes.</summary>
+    public const string AfterSetupLocation = "/account/recovery-codes?setup=1";
+
+    /// <summary>Issues a first-run setup token (as the console banner or <c>contextindex setup-token --new</c> would) and returns it.</summary>
+    public string IssueSetupToken() => Services.GetRequiredService<ISetupTokenStore>().Issue().Value;
+
     public async Task<string> EnsureAdminAsync(string userName = "admin")
     {
         await InitializeDatabaseAsync();

@@ -28,4 +28,8 @@
     <None Include="..\..\examples\**\*" LinkBase="examples" CopyToOutputDirectory="PreserveNewest" />
     <None Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The SMTP sink of the notification tests (password reset e-mails). -->
+    <Compile Include="../ContextIndex.IntegrationTests/Notifications/FakeSmtpServer.cs" Link="Infrastructure/FakeSmtpServer.cs" />
+  </ItemGroup>
 </Project>

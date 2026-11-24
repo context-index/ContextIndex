@@ -105,7 +105,9 @@ expected to work but are not yet verified (see [Deployment](docs/DEPLOYMENT.md))
 (Or publish the CLI once: `dotnet publish src/ContextIndex.Cli -c Release -o <dir>` and use `<dir>/contextindex mcp`.)
 
 From a release, use `cli/contextindex[.exe]` of the archive, or install the CLI as a .NET tool from the release's
-`ContextIndex.Cli*.nupkg` files (downloaded into one folder; needs the .NET 11 SDK):
+`ContextIndex.Cli*.nupkg` files (downloaded into one folder; needs the .NET 11 SDK). Check downloads with the release's
+`SHA256SUMS.txt` and its signature first ([Verify a download](docs/VERIFY-DOWNLOAD.md); it also explains the Windows SmartScreen and
+macOS Gatekeeper warnings for the unsigned archives):
 
 ```bash
 dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>   # then: contextindex mcp
@@ -140,7 +142,7 @@ Tools: `search_knowledge`, `get_document`, `get_document_hierarchy`, `get_table_
 
 - [Architecture](docs/ARCHITECTURE.md) · [Analyzers & supported languages](docs/ANALYZERS.md) · [Configuration](docs/CONFIGURATION.md) · [Databases, project storage & migrations](docs/DATABASE.md)
 - [HTTP API](docs/API.md) (interactive docs at `/api/docs`, OpenAPI at `/openapi/v1.json`) · [MCP](docs/MCP.md) · [AI chat & local models](docs/CHAT.md) · [Notifications](docs/NOTIFICATIONS.md)
-- [Plugins](docs/PLUGINS.md) · [Plugin SDK & manifest](docs/PLUGIN-SDK.md) · [Deployment](docs/DEPLOYMENT.md) · [Security](docs/SECURITY.md) · [Contributing](CONTRIBUTING.md)
+- [Plugins](docs/PLUGINS.md) · [Plugin SDK & manifest](docs/PLUGIN-SDK.md) · [Deployment](docs/DEPLOYMENT.md) · [Verify a download](docs/VERIFY-DOWNLOAD.md) · [Security](docs/SECURITY.md) · [Anonymous usage statistics](docs/USAGE-STATISTICS.md) · [Contributing](CONTRIBUTING.md)
 - [Versioning](docs/VERSIONING.md) · [Upgrading, rollback & backups](docs/UPGRADING.md) · [Updates](docs/UPDATES.md) · [Releasing](docs/RELEASING.md) · [Changelog](CHANGELOG.md)
 
 ## Verify
