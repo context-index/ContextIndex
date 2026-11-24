@@ -4826,6 +4826,286 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Να επιτραπεί μία φορά</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Μόνο για αυτή την απάντηση. Η συνομιλία μένει ως έχει και θα ρωτήσω ξανά την επόμενη φορά.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Επιτράπηκε η πρόσβαση μία φορά · Έργα ({0})</value></data>
+  <data name="NavObservability" xml:space="preserve"><value>Παρατηρησιμότητα</value></data>
+  <data name="NavLogs" xml:space="preserve"><value>Αρχεία καταγραφής</value></data>
+  <data name="ObsSubtitle" xml:space="preserve"><value>Αποστείλετε μετρήσεις, ίχνη και αρχεία καταγραφής στο Grafana, Prometheus, Loki, Tempo ή σε οποιοδήποτε backend OpenTelemetry και διατηρήστε μια τοπική αποθήκη αρχείων καταγραφής για διερευνήσεις. Οι αλλαγές ισχύουν αμέσως, χωρίς επανεκκίνηση.</value></data>
+  <data name="ObsOpenLogs" xml:space="preserve"><value>Άνοιγμα αρχείων καταγραφής</value></data>
+  <data name="ObsExportStatus" xml:space="preserve"><value>Εξαγωγή τηλεμετρίας</value></data>
+  <data name="ObsExportActive" xml:space="preserve"><value>Εξαγωγή σε εξέλιξη</value></data>
+  <data name="ObsExportFailing" xml:space="preserve"><value>Η εξαγωγή αποτυγχάνει</value></data>
+  <data name="ObsEndpoint" xml:space="preserve"><value>Τελικό σημείο OTLP</value></data>
+  <data name="ObsProtocol" xml:space="preserve"><value>Πρωτόκολλο</value></data>
+  <data name="ObsSource" xml:space="preserve"><value>Ρύθμιση από</value></data>
+  <data name="ObsSourceEnvironment" xml:space="preserve"><value>Περιβάλλον (OTEL_EXPORTER_OTLP_ENDPOINT)</value></data>
+  <data name="ObsSourceDashboard" xml:space="preserve"><value>Αυτή η σελίδα</value></data>
+  <data name="ObsSignals" xml:space="preserve"><value>Σήματα</value></data>
+  <data name="ObsLastSuccess" xml:space="preserve"><value>Τελευταία επιτυχής εξαγωγή</value></data>
+  <data name="ObsLastError" xml:space="preserve"><value>Τελευταίο σφάλμα</value></data>
+  <data name="ObsSavedInDashboard" xml:space="preserve"><value>Ισχύουν οι ρυθμίσεις αυτής της σελίδας. Οι τιμές που μένουν κενές εδώ (τελικό σημείο, πρωτόκολλο, κεφαλίδες) προέρχονται από τις μεταβλητές περιβάλλοντος OTEL_EXPORTER_OTLP_*.</value></data>
+  <data name="ObsFromConfiguration" xml:space="preserve"><value>Δεν έχουν αποθηκευτεί ακόμη ρυθμίσεις εδώ: ισχύει η διαμόρφωση (ContextIndex:Observability και οι μεταβλητές περιβάλλοντος OTEL_EXPORTER_OTLP_*). Η αποθήκευση αυτής της σελίδας την αντικαθιστά.</value></data>
+  <data name="ObsLogStoreStatus" xml:space="preserve"><value>Αποθήκη αρχείων καταγραφής</value></data>
+  <data name="ObsLogFolder" xml:space="preserve"><value>Φάκελος αρχείων καταγραφής</value></data>
+  <data name="ObsStreamFacts" xml:space="preserve"><value>{0} σε {1} αρχεία, παλαιότερη ημέρα {2}</value></data>
+  <data name="ObsFreeSpace" xml:space="preserve"><value>Ελεύθερος χώρος</value></data>
+  <data name="ObsFallbackActive" xml:space="preserve"><value>Δεν είναι δυνατή η εγγραφή στον φάκελο {0}: τα αρχεία καταγραφής γράφονται στον προεπιλεγμένο φάκελο μέχρι να γίνει ξανά προσβάσιμος.</value></data>
+  <data name="ObsCapReached" xml:space="preserve"><value>Το όριο μεγέθους συμπληρώθηκε: οι νέες καταχωρίσεις δεν αποθηκεύονται (εξακολουθούν να φτάνουν στην κονσόλα ή στο αρχείο καταγραφής της υπηρεσίας).</value></data>
+  <data name="ObsDiskLow" xml:space="preserve"><value>Λίγος ελεύθερος χώρος δίσκου στον τόμο του φακέλου αρχείων καταγραφής.</value></data>
+  <data name="ObsExportTitle" xml:space="preserve"><value>Εξαγωγή σε OpenTelemetry</value></data>
+  <data name="ObsExportHint" xml:space="preserve"><value>OTLP μέσω gRPC ή HTTP, για παράδειγμα στο Grafana Cloud, σε ένα OpenTelemetry Collector ή στο Grafana Alloy. Χωρίς τελικό σημείο, τίποτα δεν φεύγει από τον διακομιστή.</value></data>
+  <data name="ObsExportEnabled" xml:space="preserve"><value>Αποστολή τηλεμετρίας</value></data>
+  <data name="ObsExportEnabledHint" xml:space="preserve"><value>Ενεργοποιεί ή απενεργοποιεί ολόκληρη την εξαγωγή· η τοπική αποθήκη αρχείων καταγραφής δεν επηρεάζεται.</value></data>
+  <data name="ObsEndpointHint" xml:space="preserve"><value>gRPC: http://collector:4317. HTTP: η βασική διεύθυνση URL (http://collector:4318 ή η διεύθυνση URL OTLP του Grafana Cloud)· προστίθενται τα /v1/metrics, /v1/traces και /v1/logs.</value></data>
+  <data name="ObsEndpointEnvHint" xml:space="preserve"><value>Κενό: χρησιμοποιείται το {0} (OTEL_EXPORTER_OTLP_ENDPOINT).</value></data>
+  <data name="ObsProtocolHint" xml:space="preserve"><value>Το Grafana Cloud χρησιμοποιεί HTTP· οι collectors και το Alloy δέχονται και τα δύο.</value></data>
+  <data name="ObsProtocolAutomatic" xml:space="preserve"><value>Αυτόματο (OTEL_EXPORTER_OTLP_PROTOCOL ή gRPC)</value></data>
+  <data name="ObsProtocolGrpc" xml:space="preserve"><value>gRPC</value></data>
+  <data name="ObsProtocolHttp" xml:space="preserve"><value>HTTP (protobuf)</value></data>
+  <data name="ObsInterval" xml:space="preserve"><value>Διάστημα εξαγωγής</value></data>
+  <data name="ObsIntervalHint" xml:space="preserve"><value>1 έως 60 δευτερόλεπτα· τα 10 δευτ. είναι καλή προεπιλογή για ζωντανούς πίνακες ελέγχου. Τα μικρότερα διαστήματα κοστίζουν περισσότερη κίνηση δικτύου, περισσότερο χώρο στο Prometheus και περισσότερη CPU.</value></data>
+  <data name="ObsIntervalWarning" xml:space="preserve"><value>Ένα διάστημα κάτω από 5 δευτερόλεπτα πολλαπλασιάζει την κίνηση δικτύου, τον αποθηκευτικό χώρο του Prometheus ή του Grafana Cloud και την CPU που χρησιμοποιείται για την εξαγωγή. Το Grafana ανανεώνει τους πίνακες ελέγχου το πολύ κάθε 5 δευτερόλεπτα, εκτός αν μειωθεί το min_refresh_interval. Η αποθήκευση ζητά δεύτερη επιβεβαίωση και καταγράφεται στο αρχείο ελέγχου.</value></data>
+  <data name="ObsHeaders" xml:space="preserve"><value>Κεφαλίδες</value></data>
+  <data name="ObsHeadersHint" xml:space="preserve"><value>Για κλειδιά API και tokens (Grafana Cloud: Authorization=Basic …). Αποθηκεύονται κρυπτογραφημένες και δεν εμφανίζονται ποτέ ξανά· εμφανίζονται μόνο τα ονόματά τους.</value></data>
+  <data name="ObsNewHeaders" xml:space="preserve"><value>Νέες κεφαλίδες</value></data>
+  <data name="ObsNewHeadersHint" xml:space="preserve"><value>Μία ανά γραμμή ή διαχωρισμένες με κόμμα: name=value. Αφήστε κενό για να διατηρηθούν οι αποθηκευμένες κεφαλίδες.</value></data>
+  <data name="ObsRemoveHeaders" xml:space="preserve"><value>Κατάργηση των αποθηκευμένων κεφαλίδων</value></data>
+  <data name="ObsTestConnection" xml:space="preserve"><value>Δοκιμή σύνδεσης</value></data>
+  <data name="ObsTestHint" xml:space="preserve"><value>Στέλνει ένα δοκιμαστικό σήμα για κάθε επιλεγμένο σήμα με τις τιμές αυτής της φόρμας (δεν έχουν αποθηκευτεί ακόμη).</value></data>
+  <data name="ObsTestOk" xml:space="preserve"><value>Το τελικό σημείο αποδέχτηκε τα δοκιμαστικά σήματα.</value></data>
+  <data name="ObsTestFailed" xml:space="preserve"><value>Η δοκιμή απέτυχε.</value></data>
+  <data name="ObsTestSignalOk" xml:space="preserve"><value>έγινε αποδεκτό</value></data>
+  <data name="ObsTestSignalFailed" xml:space="preserve"><value>απέτυχε</value></data>
+  <data name="ObsTestNoEndpoint" xml:space="preserve"><value>Εισαγάγετε πρώτα ένα τελικό σημείο (ή ορίστε το OTEL_EXPORTER_OTLP_ENDPOINT).</value></data>
+  <data name="ObsSignalMetrics" xml:space="preserve"><value>Μετρήσεις</value></data>
+  <data name="ObsSignalTraces" xml:space="preserve"><value>Ίχνη</value></data>
+  <data name="ObsSignalLogs" xml:space="preserve"><value>Αρχεία καταγραφής</value></data>
+  <data name="ObsMetricsTitle" xml:space="preserve"><value>Μετρήσεις</value></data>
+  <data name="ObsMetricsHint" xml:space="preserve"><value>Επιλέξτε τι αποστέλλεται. Κάθε ομάδα μπορεί να ενεργοποιηθεί συνολικά ή να αναπτυχθεί για να επιλέξετε τα μέρη της. Οι ετικέτες έχουν χαμηλή πληθικότητα: αναγνωριστικά έργων, μοντέλα, κανάλια· ποτέ κείμενα ερωτημάτων, prompts, περιεχόμενα αρχείων ή μυστικά.</value></data>
+  <data name="ObsMetricsEnabled" xml:space="preserve"><value>Αποστολή μετρήσεων</value></data>
+  <data name="ObsSetsSelected" xml:space="preserve"><value>{0} από {1}</value></data>
+  <data name="ObsTracesTitle" xml:space="preserve"><value>Ίχνη</value></data>
+  <data name="ObsTracesHint" xml:space="preserve"><value>Ένα span ανά αίτημα της διεπαφής web, του HTTP API και του MCP, και ανά εξερχόμενη κλήση HTTP. Οι διευθύνσεις URL διατηρούν μόνο το πρότυπο διαδρομής τους· οι συμβολοσειρές ερωτήματος δεν αποστέλλονται ποτέ.</value></data>
+  <data name="ObsTracesEnabled" xml:space="preserve"><value>Αποστολή ιχνών</value></data>
+  <data name="ObsSampleRatio" xml:space="preserve"><value>Αιτήματα δείγματος</value></data>
+  <data name="ObsSampleRatioHint" xml:space="preserve"><value>Ποσοστό των αιτημάτων που ιχνηλατούνται (100% = κάθε αίτημα).</value></data>
+  <data name="ObsOtlpLogsTitle" xml:space="preserve"><value>Αρχεία καταγραφής σε OpenTelemetry</value></data>
+  <data name="ObsOtlpLogsHint" xml:space="preserve"><value>Στέλνει το αρχείο καταγραφής της εφαρμογής στο Loki, στο Seq ή σε οποιοδήποτε backend αρχείων καταγραφής OTLP, επιπλέον της τοπικής αποθήκης. Τα ευαίσθητα στοιχεία των μηνυμάτων αποκρύπτονται.</value></data>
+  <data name="ObsOtlpLogsEnabled" xml:space="preserve"><value>Αποστολή αρχείων καταγραφής</value></data>
+  <data name="ObsMinimumLevel" xml:space="preserve"><value>Ελάχιστο επίπεδο</value></data>
+  <data name="ObsMinimumLevelHint" xml:space="preserve"><value>Πρώτα ισχύουν τα επίπεδα καταγραφής της διαμόρφωσης (Logging:LogLevel).</value></data>
+  <data name="ObsPrivacyTitle" xml:space="preserve"><value>Απόρρητο</value></data>
+  <data name="ObsPrivacyHint" xml:space="preserve"><value>Δεν εξάγονται ποτέ: μυστικά, κλειδιά API, tokens, κείμενα ερωτημάτων, prompts, απαντήσεις και περιεχόμενα αρχείων.</value></data>
+  <data name="ObsIncludeUserNames" xml:space="preserve"><value>Ονόματα χρηστών στις ετικέτες μετρήσεων</value></data>
+  <data name="ObsIncludeUserNamesHint" xml:space="preserve"><value>Απενεργοποιημένο: οι μετρήσεις του HTTP API και του MCP περιέχουν μόνο αναγνωριστικά έργων. Ενεργοποιημένο: επίσης το όνομα χρήστη (user.name), που μπορεί να ταυτοποιήσει πρόσωπα.</value></data>
+  <data name="ObsLogStoreTitle" xml:space="preserve"><value>Τοπική αποθήκη αρχείων καταγραφής</value></data>
+  <data name="ObsLogStoreHint" xml:space="preserve"><value>Δομημένα αρχεία καταγραφής (JSON Lines) στον δίσκο για τη διερεύνηση περιστατικών, με δυνατότητα αναζήτησης στα Αρχεία καταγραφής. Τα αρχεία εναλλάσσονται καθημερινά ή όταν φτάσουν ένα μέγεθος και συμπιέζονται. Τίποτα δεν διαγράφεται αυτόματα, εκτός αν ορίσετε παρακάτω διατήρηση ή «Διαγραφή των παλαιότερων αρχείων».</value></data>
+  <data name="ObsLogStoreEnabled" xml:space="preserve"><value>Αποθήκευση αρχείων καταγραφής</value></data>
+  <data name="ObsLogStoreEnabledHint" xml:space="preserve"><value>Η κονσόλα, το Windows Event Log και το journald λαμβάνουν την καταγραφή όπως πριν σε κάθε περίπτωση.</value></data>
+  <data name="ObsLogFolderHint" xml:space="preserve"><value>Κενό: ο φάκελος αρχείων καταγραφής του καταλόγου δεδομένων. Ένας τοπικός φάκελος, μια αντιστοιχισμένη μονάδα δίσκου ή ένας κοινόχρηστος πόρος UNC (\\server\logs\contextindex). Αν δεν είναι δυνατή η εγγραφή σε αυτόν, χρησιμοποιείται ο προεπιλεγμένος φάκελος και εμφανίζεται προειδοποίηση.</value></data>
+  <data name="ObsStoreLevelHint" xml:space="preserve"><value>Οι καταχωρίσεις κάτω από αυτό το επίπεδο δεν αποθηκεύονται. Οι καταχωρίσεις ασφαλείας αποθηκεύονται πάντα.</value></data>
+  <data name="ObsMaxFileSize" xml:space="preserve"><value>Εναλλαγή στα</value></data>
+  <data name="ObsMaxFileSizeHint" xml:space="preserve"><value>Ένα αρχείο κλείνει και συμπιέζεται σε αυτό το μέγεθος και τα μεσάνυχτα (UTC).</value></data>
+  <data name="ObsDiskWarning" xml:space="preserve"><value>Προειδοποίηση κάτω από</value></data>
+  <data name="ObsDiskWarningHint" xml:space="preserve"><value>Ελεύθερος χώρος του τόμου του φακέλου αρχείων καταγραφής κάτω από τον οποίο εκδίδεται προειδοποίηση (0 = ανενεργό).</value></data>
+  <data name="ObsCheckFolder" xml:space="preserve"><value>Έλεγχος φακέλου</value></data>
+  <data name="ObsFolderWritable" xml:space="preserve"><value>Εγγράψιμος, {0} ελεύθερα</value></data>
+  <data name="ObsFolderNotWritable" xml:space="preserve"><value>Μη εγγράψιμος: {0}</value></data>
+  <data name="ObsAppRetention" xml:space="preserve"><value>Αρχείο καταγραφής εφαρμογής</value></data>
+  <data name="ObsSecurityRetention" xml:space="preserve"><value>Αρχείο καταγραφής ασφαλείας</value></data>
+  <data name="ObsRetentionDays" xml:space="preserve"><value>Διατήρηση για</value></data>
+  <data name="ObsRetentionDaysHint" xml:space="preserve"><value>0 = διατήρηση για πάντα (προεπιλογή). Τα παλαιότερα αρχεία διαγράφονται.</value></data>
+  <data name="ObsSizeCap" xml:space="preserve"><value>Όριο μεγέθους</value></data>
+  <data name="ObsSizeCapHint" xml:space="preserve"><value>0 = χωρίς όριο (προεπιλογή).</value></data>
+  <data name="ObsSizeCapAction" xml:space="preserve"><value>Όταν συμπληρωθεί το όριο</value></data>
+  <data name="ObsSizeCapActionHint" xml:space="preserve"><value>Προεπιλογή: διακοπή αποθήκευσης νέων καταχωρίσεων και προειδοποίηση· τίποτα δεν διαγράφεται.</value></data>
+  <data name="ObsCapStop" xml:space="preserve"><value>Διακοπή και προειδοποίηση</value></data>
+  <data name="ObsCapDeleteOldest" xml:space="preserve"><value>Διαγραφή των παλαιότερων αρχείων</value></data>
+  <data name="ObsAutoDeleteWarning" xml:space="preserve"><value>Τα αρχεία καταγραφής θα διαγράφονται αυτόματα. Τα διαγραμμένα αρχεία καταγραφής δεν μπορούν να επαναφερθούν και ενδέχεται να λείπουν σε μια διερεύνηση.</value></data>
+  <data name="ObsShortIntervalConfirmTitle" xml:space="preserve"><value>Εξαγωγή κάθε {0} δευτερόλεπτα;</value></data>
+  <data name="ObsShortIntervalConfirm" xml:space="preserve"><value>Ένα διάστημα εξαγωγής {0} δευτερολέπτων κοστίζει σημαντικά περισσότερη κίνηση δικτύου, αποθηκευτικό χώρο στο Prometheus ή στο Grafana Cloud και CPU. Η αλλαγή καταγράφεται στο αρχείο ελέγχου με το όνομά σας.</value></data>
+  <data name="ObsConfirmShortInterval" xml:space="preserve"><value>Χρήση του σύντομου διαστήματος</value></data>
+  <data name="ObsAutoDeleteConfirmTitle" xml:space="preserve"><value>Αυτόματη διαγραφή αρχείων καταγραφής;</value></data>
+  <data name="ObsAutoDeleteConfirm" xml:space="preserve"><value>Με διατήρηση ή «Διαγραφή των παλαιότερων αρχείων», τα αρχεία καταγραφής διαγράφονται χωρίς ερώτηση. Τα διαγραμμένα αρχεία καταγραφής δεν μπορούν να επαναφερθούν. Η αλλαγή καταγράφεται στο αρχείο ελέγχου με το όνομά σας.</value></data>
+  <data name="ObsConfirmAutoDelete" xml:space="preserve"><value>Αυτόματη διαγραφή</value></data>
+  <data name="ObsSaved" xml:space="preserve"><value>Οι ρυθμίσεις παρατηρησιμότητας αποθηκεύτηκαν και εφαρμόστηκαν.</value></data>
+  <data name="ObsLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων παρατηρησιμότητας.</value></data>
+  <data name="ObsEndpointError" xml:space="preserve"><value>Εισαγάγετε μια διεύθυνση URL http:// ή https:// χωρίς διαπιστευτήρια ή συμβολοσειρά ερωτήματος.</value></data>
+  <data name="ObsProtocolError" xml:space="preserve"><value>Επιλέξτε gRPC ή HTTP.</value></data>
+  <data name="ObsHeadersError" xml:space="preserve"><value>Γράψτε κάθε κεφαλίδα ως name=value (γράμματα, ψηφία, - _ . στα ονόματα· χωρίς αλλαγές γραμμής στις τιμές).</value></data>
+  <data name="ObsLogFolderError" xml:space="preserve"><value>Εισαγάγετε μια απόλυτη διαδρομή (για παράδειγμα D:\logs, /var/log/contextindex ή \\server\logs).</value></data>
+  <data name="ObsSizeCapError" xml:space="preserve"><value>0 (χωρίς όριο) ή από 16 MB έως 1 TB, και τουλάχιστον ένα αρχείο.</value></data>
+  <data name="ObsInactiveDisabled" xml:space="preserve"><value>Ανενεργό</value></data>
+  <data name="ObsInactiveNoEndpoint" xml:space="preserve"><value>Ανενεργό: χωρίς τελικό σημείο</value></data>
+  <data name="ObsInactiveNothing" xml:space="preserve"><value>Ανενεργό: δεν έχει επιλεγεί τίποτα</value></data>
+  <data name="ObsInactiveError" xml:space="preserve"><value>Ανενεργό: δεν ήταν δυνατή η έναρξη της εξαγωγής (δείτε το αρχείο καταγραφής)</value></data>
+  <data name="ObsLogStoreOn" xml:space="preserve"><value>Αποθήκευση αρχείων καταγραφής ενεργή</value></data>
+  <data name="ObsLogStoreOff" xml:space="preserve"><value>Η αποθήκη αρχείων καταγραφής είναι ανενεργή.</value></data>
+  <data name="ObsLogStoreNotWritable" xml:space="preserve"><value>Δεν είναι δυνατή η εγγραφή στον φάκελο αρχείων καταγραφής</value></data>
+  <data name="ObsApplicationLog" xml:space="preserve"><value>Αρχείο καταγραφής εφαρμογής</value></data>
+  <data name="ObsSecurityLog" xml:space="preserve"><value>Αρχείο καταγραφής ασφαλείας</value></data>
+  <data name="LogLevel_Trace" xml:space="preserve"><value>Ιχνηλάτηση</value></data>
+  <data name="LogLevel_Critical" xml:space="preserve"><value>Κρίσιμο</value></data>
+  <data name="ObsGroup_http" xml:space="preserve"><value>Αιτήματα HTTP</value></data>
+  <data name="ObsGroupHint_http" xml:space="preserve"><value>Αιτήματα της διεπαφής web, του HTTP API, του MCP και του OAuth ανά κανάλι, διαδρομή και κατάσταση (4xx/5xx), μη χειριζόμενες εξαιρέσεις, εξερχόμενες κλήσεις.</value></data>
+  <data name="ObsGroup_api" xml:space="preserve"><value>Τελικά σημεία HTTP API</value></data>
+  <data name="ObsGroupHint_api" xml:space="preserve"><value>Διάρκεια και κατάσταση ανά διαδρομή API και έργο· προαιρετικά ανά κλειδί API.</value></data>
+  <data name="ObsGroup_mcp" xml:space="preserve"><value>Κλήσεις εργαλείων MCP</value></data>
+  <data name="ObsGroupHint_mcp" xml:space="preserve"><value>Κλήσεις, διάρκεια και σφάλματα ανά εργαλείο· επιστρεφόμενα tokens (εκτίμηση).</value></data>
+  <data name="ObsGroup_auth" xml:space="preserve"><value>Σύνδεση και συνεδρίες</value></data>
+  <data name="ObsGroupHint_auth" xml:space="preserve"><value>Συνδέσεις και αποτυχίες, κλειδώματα, συμβάντα κωδικού πρόσβασης και ανάκτησης, ενεργές συνεδρίες, tokens OAuth, απορρίψεις λόγω ορίου ρυθμού.</value></data>
+  <data name="ObsGroup_search" xml:space="preserve"><value>Αναζήτηση</value></data>
+  <data name="ObsGroupHint_search" xml:space="preserve"><value>Ερωτήματα ανά λειτουργία, καθυστέρηση, αποτελέσματα και αναζητήσεις χωρίς αποτελέσματα· βαθμολογίες των ερωτημάτων αναφοράς.</value></data>
+  <data name="ObsGroup_chat" xml:space="preserve"><value>Συνομιλία AI</value></data>
+  <data name="ObsGroupHint_chat" xml:space="preserve"><value>Tokens εισόδου και εξόδου ανά μοντέλο, tokens ανά δευτερόλεπτο, χρόνος έως το πρώτο token, απαντήσεις, συνομιλίες, αποσπάσματα, αποφάσεις συναίνεσης, φορτώσεις μοντέλων, τοποθέτηση και λήψεις.</value></data>
+  <data name="ObsGroup_indexing" xml:space="preserve"><value>Ευρετηρίαση</value></data>
+  <data name="ObsGroupHint_indexing" xml:space="preserve"><value>Εκτελέσεις που ξεκίνησαν και ολοκληρώθηκαν ανά έναυσμα και κατάσταση, διάρκεια και φάσεις, αρχεία και τμήματα, σφάλματα, ουρά, συμβάντα και αποτυχίες παρακολούθησης.</value></data>
+  <data name="ObsGroup_knowledge" xml:space="preserve"><value>Μέγεθος γνώσης</value></data>
+  <data name="ObsGroupHint_knowledge" xml:space="preserve"><value>Έγγραφα, τμήματα, οντότητες και σχέσεις ανά έργο.</value></data>
+  <data name="ObsGroup_embeddings" xml:space="preserve"><value>Ενσωματώσεις</value></data>
+  <data name="ObsGroupHint_embeddings" xml:space="preserve"><value>Ενσωματώσεις ανά δευτερόλεπτο και μοντέλο, διάρκεια παρτίδων, αποτυχίες, τμήματα σε αναμονή.</value></data>
+  <data name="ObsGroup_notifications" xml:space="preserve"><value>Ειδοποιήσεις</value></data>
+  <data name="ObsGroupHint_notifications" xml:space="preserve"><value>Παραδόσεις που στάλθηκαν, επαναλήφθηκαν και απέτυχαν ανά κανάλι (e-mail, Telegram, webhooks) και η διάρκειά τους.</value></data>
+  <data name="ObsGroup_plugins" xml:space="preserve"><value>Πρόσθετα</value></data>
+  <data name="ObsGroupHint_plugins" xml:space="preserve"><value>Πρόσθετα που φορτώθηκαν και απέτυχαν, φορτώσεις και επαναφορτώσεις.</value></data>
+  <data name="ObsGroup_operations" xml:space="preserve"><value>Λειτουργίες</value></data>
+  <data name="ObsGroupHint_operations" xml:space="preserve"><value>Αντίγραφα ασφαλείας, μεταβάσεις βάσης δεδομένων και αναφορές στατιστικών χρήσης.</value></data>
+  <data name="ObsGroup_database" xml:space="preserve"><value>Βάση δεδομένων</value></data>
+  <data name="ObsGroupHint_database" xml:space="preserve"><value>Δεξαμενές συνδέσεων (PostgreSQL), διάρκεια ερωτημάτων, μέγεθος βάσης δεδομένων.</value></data>
+  <data name="ObsGroup_system" xml:space="preserve"><value>Πόροι συστήματος</value></data>
+  <data name="ObsGroupHint_system" xml:space="preserve"><value>CPU (όπως την εμφανίζει η παρακολούθηση του λειτουργικού συστήματος), μνήμη, GPU όπου υπάρχει, δίσκος του καταλόγου δεδομένων, δίκτυο.</value></data>
+  <data name="ObsGroup_process" xml:space="preserve"><value>Διεργασία και runtime</value></data>
+  <data name="ObsGroupHint_process" xml:space="preserve"><value>Κατάσταση υγείας, χρόνος λειτουργίας, έκδοση, συλλογή απορριμμάτων .NET, heap, νήματα και εξαιρέσεις.</value></data>
+  <data name="ObsSet_http_server" xml:space="preserve"><value>Εισερχόμενα αιτήματα</value></data>
+  <data name="ObsSetHint_http_server" xml:space="preserve"><value>http.server.* ανά κανάλι, διαδρομή και κατάσταση· μη χειριζόμενες εξαιρέσεις· κυκλώματα Blazor.</value></data>
+  <data name="ObsSet_http_client" xml:space="preserve"><value>Εξερχόμενα αιτήματα</value></data>
+  <data name="ObsSetHint_http_client" xml:space="preserve"><value>http.client.* των κλήσεων προς διακομιστές μοντέλων, Hugging Face και webhooks (διευθύνσεις URL χωρίς συμβολοσειρές ερωτήματος).</value></data>
+  <data name="ObsSet_api_endpoints" xml:space="preserve"><value>Διαδρομές API</value></data>
+  <data name="ObsSetHint_api_endpoints" xml:space="preserve"><value>Διάρκεια και κατάσταση ανά διαδρομή, μέθοδο και έργο.</value></data>
+  <data name="ObsSet_api_keys" xml:space="preserve"><value>Ανά κλειδί API</value></data>
+  <data name="ObsSetHint_api_keys" xml:space="preserve"><value>Αιτήματα ανά αναγνωριστικό κλειδιού API (ανενεργό από προεπιλογή: μία χρονοσειρά ανά κλειδί).</value></data>
+  <data name="ObsSet_mcp_tools" xml:space="preserve"><value>Κλήσεις εργαλείων</value></data>
+  <data name="ObsSetHint_mcp_tools" xml:space="preserve"><value>mcp.server.operation.duration ανά εργαλείο με σφάλματα· επιστρεφόμενα tokens.</value></data>
+  <data name="ObsSet_auth_signin" xml:space="preserve"><value>Συνδέσεις και συνεδρίες</value></data>
+  <data name="ObsSetHint_auth_signin" xml:space="preserve"><value>Συνδέσεις, αποτυχίες, κλειδώματα, συμβάντα κωδικού πρόσβασης και ανάκτησης, ενεργές συνεδρίες.</value></data>
+  <data name="ObsSet_auth_oauth" xml:space="preserve"><value>Tokens OAuth</value></data>
+  <data name="ObsSetHint_auth_oauth" xml:space="preserve"><value>Tokens που εκδόθηκαν, ανανεώθηκαν, ανακλήθηκαν και απορρίφθηκαν.</value></data>
+  <data name="ObsSet_auth_ratelimit" xml:space="preserve"><value>Όρια ρυθμού</value></data>
+  <data name="ObsSetHint_auth_ratelimit" xml:space="preserve"><value>Αιτήματα που απορρίφθηκαν με 429 ανά κανάλι.</value></data>
+  <data name="ObsSet_search_queries" xml:space="preserve"><value>Ερωτήματα</value></data>
+  <data name="ObsSetHint_search_queries" xml:space="preserve"><value>Ερωτήματα ανά λειτουργία και κανάλι, καθυστέρηση, αποτελέσματα, αναζητήσεις χωρίς αποτελέσματα.</value></data>
+  <data name="ObsSet_search_quality" xml:space="preserve"><value>Ποιότητα αναζήτησης</value></data>
+  <data name="ObsSetHint_search_quality" xml:space="preserve"><value>Ποσοστά ευστοχίας και μέση αντίστροφη κατάταξη των ερωτημάτων αναφοράς.</value></data>
+  <data name="ObsSet_chat_answers" xml:space="preserve"><value>Απαντήσεις και tokens</value></data>
+  <data name="ObsSetHint_chat_answers" xml:space="preserve"><value>Tokens εισόδου και εξόδου ανά μοντέλο, tokens ανά δευτερόλεπτο, χρόνος έως το πρώτο token, απαντήσεις, συνομιλίες, αποσπάσματα.</value></data>
+  <data name="ObsSet_chat_consent" xml:space="preserve"><value>Αποφάσεις συναίνεσης</value></data>
+  <data name="ObsSetHint_chat_consent" xml:space="preserve"><value>Πρόσβαση στο έργο επιτράπηκε, επιτράπηκε μία φορά ή απορρίφθηκε.</value></data>
+  <data name="ObsSet_chat_models" xml:space="preserve"><value>Μοντέλα</value></data>
+  <data name="ObsSetHint_chat_models" xml:space="preserve"><value>Φορτώσεις, εκφορτώσεις, αποτυχίες, χρόνος φόρτωσης, τοποθέτηση σε GPU ή CPU και εναλλακτικές λύσεις, λήψεις.</value></data>
+  <data name="ObsSet_indexing_runs" xml:space="preserve"><value>Εκτελέσεις</value></data>
+  <data name="ObsSetHint_indexing_runs" xml:space="preserve"><value>Έναρξη και ολοκλήρωση ανά έναυσμα και κατάσταση, διάρκεια, φάσεις, ενεργές εκτελέσεις και εκτελέσεις σε αναμονή.</value></data>
+  <data name="ObsSet_indexing_files" xml:space="preserve"><value>Αρχεία και τμήματα</value></data>
+  <data name="ObsSetHint_indexing_files" xml:space="preserve"><value>Αρχεία που επεξεργάστηκαν, άλλαξαν, παραλείφθηκαν και απέτυχαν· τμήματα που γράφτηκαν και ενσωματώθηκαν· σφάλματα.</value></data>
+  <data name="ObsSet_indexing_watch" xml:space="preserve"><value>Παρακολούθηση</value></data>
+  <data name="ObsSetHint_indexing_watch" xml:space="preserve"><value>Αλλαγές που προκάλεσαν ευρετηρίαση, αποτυχίες παρακολούθησης, φάκελοι που δεν παρακολουθούνται.</value></data>
+  <data name="ObsSet_knowledge_size" xml:space="preserve"><value>Ανά έργο</value></data>
+  <data name="ObsSetHint_knowledge_size" xml:space="preserve"><value>Έγγραφα, τμήματα, οντότητες και σχέσεις ανά έργο.</value></data>
+  <data name="ObsSet_embeddings_throughput" xml:space="preserve"><value>Ρυθμαπόδοση</value></data>
+  <data name="ObsSetHint_embeddings_throughput" xml:space="preserve"><value>Ενσωματώσεις ανά μοντέλο και σκοπό, διάρκεια παρτίδων, αποτυχίες, ουρά.</value></data>
+  <data name="ObsSet_embeddings_cache" xml:space="preserve"><value>Κρυφή μνήμη διανυσμάτων</value></data>
+  <data name="ObsSetHint_embeddings_cache" xml:space="preserve"><value>Μνήμη και επιτυχίες της κρυφής μνήμης διανυσμάτων, όπου ο χώρος αποθήκευσης τις αναφέρει.</value></data>
+  <data name="ObsSet_notifications_delivery" xml:space="preserve"><value>Παραδόσεις</value></data>
+  <data name="ObsSetHint_notifications_delivery" xml:space="preserve"><value>Αποστάλθηκαν, επαναλήφθηκαν και απέτυχαν ανά κανάλι· χρόνος παράδοσης.</value></data>
+  <data name="ObsSet_plugins_lifecycle" xml:space="preserve"><value>Πρόσθετα</value></data>
+  <data name="ObsSetHint_plugins_lifecycle" xml:space="preserve"><value>Φορτώθηκαν, απέτυχαν, φορτώσεις και επαναφορτώσεις.</value></data>
+  <data name="ObsSet_operations_maintenance" xml:space="preserve"><value>Αντίγραφα ασφαλείας και μεταβάσεις</value></data>
+  <data name="ObsSetHint_operations_maintenance" xml:space="preserve"><value>Αντίγραφα ασφαλείας και η διάρκειά τους, μεταβάσεις κατά την τελευταία εκκίνηση, αναφορές στατιστικών χρήσης.</value></data>
+  <data name="ObsSet_database_pool" xml:space="preserve"><value>Δεξαμενές συνδέσεων</value></data>
+  <data name="ObsSetHint_database_pool" xml:space="preserve"><value>db.client.connection.* των δεξαμενών PostgreSQL (το SQLite δεν έχει).</value></data>
+  <data name="ObsSet_database_queries" xml:space="preserve"><value>Ερωτήματα</value></data>
+  <data name="ObsSetHint_database_queries" xml:space="preserve"><value>Διάρκεια εντολών του Npgsql και του EF Core, όπου την αναφέρουν.</value></data>
+  <data name="ObsSet_database_size" xml:space="preserve"><value>Μέγεθος</value></data>
+  <data name="ObsSetHint_database_size" xml:space="preserve"><value>Μέγεθος της βάσης δεδομένων διαχείρισης.</value></data>
+  <data name="ObsSet_system_resources" xml:space="preserve"><value>Πόροι</value></data>
+  <data name="ObsSetHint_system_resources" xml:space="preserve"><value>system.cpu, system.memory, process.*, hw.gpu (όταν εντοπιστεί GPU), τόμος καταλόγου δεδομένων, δίκτυο.</value></data>
+  <data name="ObsSet_process_runtime" xml:space="preserve"><value>Διεργασία</value></data>
+  <data name="ObsSetHint_process_runtime" xml:space="preserve"><value>Κατάσταση υγείας, χρόνος λειτουργίας, έκδοση και οι μετρήσεις του runtime .NET (GC, heap, νήματα, εξαιρέσεις).</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Αναζητήστε, παρακολουθήστε και εξαγάγετε τα αποθηκευμένα αρχεία καταγραφής. Το αρχείο καταγραφής ασφαλείας περιέχει συνδέσεις, αλλαγές δικαιωμάτων και άλλα συμβάντα ελέγχου.</value></data>
+  <data name="LogsLiveTail" xml:space="preserve"><value>Ζωντανή παρακολούθηση</value></data>
+  <data name="LogsStopTail" xml:space="preserve"><value>Διακοπή παρακολούθησης</value></data>
+  <data name="LogsExport" xml:space="preserve"><value>Εξαγωγή</value></data>
+  <data name="LogsExportJsonl" xml:space="preserve"><value>JSON Lines</value></data>
+  <data name="LogsExportJsonlHint" xml:space="preserve"><value>Οι φιλτραρισμένες καταχωρίσεις, ένα αντικείμενο JSON ανά γραμμή</value></data>
+  <data name="LogsExportCsv" xml:space="preserve"><value>CSV</value></data>
+  <data name="LogsExportCsvHint" xml:space="preserve"><value>Οι φιλτραρισμένες καταχωρίσεις για Excel και άλλα υπολογιστικά φύλλα</value></data>
+  <data name="LogsExportZip" xml:space="preserve"><value>Αρχεία ως ZIP</value></data>
+  <data name="LogsExportZipHint" xml:space="preserve"><value>Τα πλήρη αρχεία των επιλεγμένων ημερών</value></data>
+  <data name="LogsEmail" xml:space="preserve"><value>Αποστολή με e-mail</value></data>
+  <data name="LogsDelete" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="LogsStoreFacts" xml:space="preserve"><value>Φάκελος {0} · {1} · παλαιότερη καταχώριση {2} · {3} ελεύθερα ·</value></data>
+  <data name="LogsSettingsLink" xml:space="preserve"><value>Ρυθμίσεις</value></data>
+  <data name="LogsText" xml:space="preserve"><value>Αναζήτηση κειμένου</value></data>
+  <data name="LogsMinLevel" xml:space="preserve"><value>Επίπεδο</value></data>
+  <data name="LogsAllLevels" xml:space="preserve"><value>Όλα τα επίπεδα</value></data>
+  <data name="LogsTimeRange" xml:space="preserve"><value>Χρόνος</value></data>
+  <data name="LogsAllTime" xml:space="preserve"><value>Όλο το διάστημα</value></data>
+  <data name="LogsCustomRange" xml:space="preserve"><value>Προσαρμοσμένο διάστημα</value></data>
+  <data name="LogsFrom" xml:space="preserve"><value>Από</value></data>
+  <data name="LogsTo" xml:space="preserve"><value>Έως</value></data>
+  <data name="LogsMoreFilters" xml:space="preserve"><value>Περισσότερα φίλτρα</value></data>
+  <data name="LogsCategory" xml:space="preserve"><value>Κατηγορία</value></data>
+  <data name="LogsTraceId" xml:space="preserve"><value>Id ίχνους</value></data>
+  <data name="LogsRequestId" xml:space="preserve"><value>Id αιτήματος</value></data>
+  <data name="LogsUser" xml:space="preserve"><value>Χρήστης</value></data>
+  <data name="LogsProject" xml:space="preserve"><value>Έργο</value></data>
+  <data name="LogsChannel" xml:space="preserve"><value>Κανάλι</value></data>
+  <data name="LogsAllChannels" xml:space="preserve"><value>Όλα τα κανάλια</value></data>
+  <data name="LogsChannel_ui" xml:space="preserve"><value>Διεπαφή web</value></data>
+  <data name="LogsChannel_api" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="LogsChannel_mcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="LogsChannel_oauth" xml:space="preserve"><value>OAuth</value></data>
+  <data name="LogsChannel_background" xml:space="preserve"><value>Παρασκήνιο</value></data>
+  <data name="LogsReset" xml:space="preserve"><value>Επαναφορά φίλτρων</value></data>
+  <data name="LogsVerifyChain" xml:space="preserve"><value>Επαλήθευση ακεραιότητας</value></data>
+  <data name="LogsChainIntact" xml:space="preserve"><value>Το αρχείο καταγραφής ασφαλείας είναι ακέραιο: ελέγχθηκαν {0} καταχωρίσεις.</value></data>
+  <data name="LogsChainBroken" xml:space="preserve"><value>Το αρχείο καταγραφής ασφαλείας έχει τροποποιηθεί: {0} καταχωρίσεις δεν ταιριάζουν ({1}).</value></data>
+  <data name="LogsEntries" xml:space="preserve"><value>Καταχωρίσεις</value></data>
+  <data name="LogsLevel" xml:space="preserve"><value>Επίπεδο</value></data>
+  <data name="LogsMessage" xml:space="preserve"><value>Μήνυμα</value></data>
+  <data name="LogsNoEntries" xml:space="preserve"><value>Δεν υπάρχουν καταχωρίσεις</value></data>
+  <data name="LogsNoEntriesHint" xml:space="preserve"><value>Αλλάξτε τα φίλτρα ή το χρονικό διάστημα.</value></data>
+  <data name="LogsShown" xml:space="preserve"><value>Εμφανίζονται {0} καταχωρίσεις</value></data>
+  <data name="LogsTruncated" xml:space="preserve"><value>η αναζήτηση σταμάτησε νωρίς· φορτώστε παλαιότερες καταχωρίσεις για να συνεχίσετε</value></data>
+  <data name="LogsLoadOlder" xml:space="preserve"><value>Φόρτωση παλαιότερων καταχωρίσεων</value></data>
+  <data name="LogsLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση των αρχείων καταγραφής.</value></data>
+  <data name="LogsEntry" xml:space="preserve"><value>Καταχώριση αρχείου καταγραφής</value></data>
+  <data name="LogsEvent" xml:space="preserve"><value>Συμβάν</value></data>
+  <data name="LogsHash" xml:space="preserve"><value>Hash</value></data>
+  <data name="LogsFile" xml:space="preserve"><value>Αρχείο</value></data>
+  <data name="LogsException" xml:space="preserve"><value>Εξαίρεση</value></data>
+  <data name="LogsRelated" xml:space="preserve"><value>Εμφάνιση σχετικών καταχωρίσεων</value></data>
+  <data name="LogsCopyJson" xml:space="preserve"><value>Αντιγραφή ως JSON</value></data>
+  <data name="LogsEmailTitle" xml:space="preserve"><value>Αποστολή αρχείων καταγραφής με e-mail</value></data>
+  <data name="LogsEmailHint" xml:space="preserve"><value>Ένα συνημμένο ZIP (έως 10 MB) μέσω του διακομιστή SMTP από Διαχείριση → Ειδοποιήσεις. Τα ευαίσθητα στοιχεία αποκρύπτονται, αλλά τα αρχεία καταγραφής μπορεί να περιέχουν διαδρομές αρχείων και αναγνωριστικά χρηστών.</value></data>
+  <data name="LogsEmailTo" xml:space="preserve"><value>Προς</value></data>
+  <data name="LogsEmailContent" xml:space="preserve"><value>Περιεχόμενο</value></data>
+  <data name="LogsEmailFiltered" xml:space="preserve"><value>Φιλτραρισμένες καταχωρίσεις</value></data>
+  <data name="LogsEmailFiles" xml:space="preserve"><value>Πλήρη αρχεία του χρονικού διαστήματος</value></data>
+  <data name="LogsEmailSend" xml:space="preserve"><value>Αποστολή</value></data>
+  <data name="LogsEmailSent" xml:space="preserve"><value>Στάλθηκε (συνημμένο {0}).</value></data>
+  <data name="LogsDeleteTitle" xml:space="preserve"><value>Διαγραφή αρχείων καταγραφής</value></data>
+  <data name="LogsDeleteSecurityTitle" xml:space="preserve"><value>Διαγραφή αρχείων καταγραφής ασφαλείας</value></data>
+  <data name="LogsDeleteHint" xml:space="preserve"><value>Τα διαγραμμένα αρχεία καταγραφής δεν μπορούν να επαναφερθούν. Η διαγραφή καταγράφεται στο αρχείο ελέγχου.</value></data>
+  <data name="LogsDeleteSecurityHint" xml:space="preserve"><value>Τα διαγραμμένα αρχεία καταγραφής ασφαλείας δεν μπορούν να επαναφερθούν. Η διαγραφή καταγράφεται στο αρχείο ελέγχου με το διάστημα, τον αριθμό των καταχωρίσεων και το hash της τελευταίας διαγραμμένης καταχώρισης.</value></data>
+  <data name="LogsDeleteRange" xml:space="preserve"><value>Τι</value></data>
+  <data name="LogsDeleteOlder" xml:space="preserve"><value>Αρχεία πριν από μια ημέρα</value></data>
+  <data name="LogsDeleteAll" xml:space="preserve"><value>Όλα</value></data>
+  <data name="LogsDeleteBefore" xml:space="preserve"><value>Διαγραφή αρχείων των ημερών πριν από</value></data>
+  <data name="LogsDeleteType" xml:space="preserve"><value>Πληκτρολογήστε {0} για επιβεβαίωση</value></data>
+  <data name="LogsDeleteTypeError" xml:space="preserve"><value>Πληκτρολογήστε ακριβώς {0}.</value></data>
+  <data name="LogsDeleteDateError" xml:space="preserve"><value>Επιλέξτε μια ημέρα.</value></data>
+  <data name="LogsDeleteConfirm" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="LogsDeleteSecondOlder" xml:space="preserve"><value>Να διαγραφούν πράγματι όλα τα αρχεία καταγραφής των ημερών πριν από {0};</value></data>
+  <data name="LogsDeleteSecondAll" xml:space="preserve"><value>Να διαγραφούν πράγματι όλα τα αρχεία αυτής της καταγραφής;</value></data>
+  <data name="LogsDeleted" xml:space="preserve"><value>Διαγράφηκαν {0} αρχεία με {1} καταχωρίσεις.</value></data>
   <data name="AuditArea" xml:space="preserve"><value>Περιοχή</value></data>
   <data name="AuditAllAreas" xml:space="preserve"><value>Όλες οι περιοχές</value></data>
   <data name="AuditAllChannels" xml:space="preserve"><value>Όλα τα κανάλια</value></data>

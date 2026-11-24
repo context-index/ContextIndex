@@ -246,6 +246,10 @@ public static class DependencyInjection
         services.AddMonitoringModule(options.Monitoring, instance, backgroundServices: host == ContextIndexHostKind.Web);
         services.AddSingleton<IMonitoringHostInfo>(_ => new MonitoringHostInfo(options, paths, database, host, configuration));
         services.AddScoped<IMonitoringDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
+        // Observability (docs/OBSERVABILITY.md): OpenTelemetry export and the local log store, configured in the dashboard.
+        services.AddSingleton(ObservabilityConfigurationReader.Read(configuration, paths));
+        services.AddSingleton<ContextIndex.Modules.Monitoring.Observability.IObservabilitySecretProtector, ObservabilitySecretProtector>();
+        services.AddSingleton<ContextIndex.Modules.Monitoring.Observability.ObservabilitySettingsStore>();
         services.AddScoped<ContextIndex.Modules.Monitoring.Analytics.IRetentionVolumeSource, ContextIndex.Infrastructure.Monitoring.ChatRetentionVolumeSource>();
         services.AddScoped<ContextIndex.Modules.Monitoring.Diagnostics.IDiagnosticsContributor, ContextIndex.Infrastructure.Monitoring.RuntimeDiagnosticsContributor>();
         // Notifications (docs/NOTIFICATIONS.md): e-mail, Telegram, webhooks and the in-app channel through a durable outbox. Delivered by the web

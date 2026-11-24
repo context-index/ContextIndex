@@ -46,6 +46,8 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         "GET /api/v1/admin/audit/export",
         "GET /api/v1/admin/monitoring/diagnostics-package",
         "GET /api/v1/admin/monitoring/requests/export",
+        "GET /api/v1/admin/logs/export",
+        "GET /api/v1/admin/logs/files",
         "GET /api/v1/monitoring/indexing/runs/{runId:guid}/log/export",
         "GET /api/v1/chat/conversations/{id:guid}/memory.md",
         "GET /api/v1/chat/memory.md",
@@ -84,6 +86,8 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         "requests.minute", "resource.day", "resource.hour", "resource.minute", "setup-connector.json", "storage.defaults", "storage.installation-id",
         "telegram.token", "text-embedding-nomic-embed-text-v1.5", "update.available", "updates.state", "usage-statistics.state", "monitoring.rollups",
         "notifications.email.last-test",
+        // Observability: the encrypted headers row, metric label names and an OAuth event prefix of the metrics.
+        "observability.secret.headers", "user.name", "oauth.token-",
         // Notification kinds of the monitoring module.
         "database.unreachable", "indexing.failed", "indexing.file_errors", "indexing.watch_failed", "storage.connector_check_failed", "storage.large_sqlite",
     };

@@ -1028,6 +1028,8 @@ public sealed class ChatService(
                 ToolCalls = projectData.Count(d => d.Trigger != ChatToolTriggers.Context), WebSearches = web ? 1 : 0,
             });
             Record(scope, projects, stopwatch, evidence.Count + webSources.Count, success: status != ChatMessageStatus.Error);
+            ContextIndex.Core.Diagnostics.ProductMetrics.ChatAnswer(modelText, scope.Channel is { Length: > 0 and <= 16 } metricChannel ? metricChannel : "ui", status, message.PromptTokens,
+                message.CompletionTokens, message.DurationMs, firstTokenMs, firstAnswer, evidence.Count + webSources.Count, projectData.Count(d => d.Trigger != ChatToolTriggers.Context), web ? 1 : 0);
             // The model answered that it cannot see the user's projects although the question was about them: offer access after the answer.
             // Both signals are required (the question mentions projects, the answer's first sentences say "no access") to keep this rare.
             ChatMessageView? followUp = null;
@@ -1256,6 +1258,7 @@ public sealed class ChatService(
         conversation.UpdatedAt = now;
         await db.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Access request {Message} of conversation {Conversation}: {State}", messageId, id, consent.State);
+        ContextIndex.Core.Diagnostics.ProductMetrics.ConsentDecided(consent.State);
         await AuditAsync(scope, consent.State == ChatConsentStates.Declined ? "chat.consent-declined" : "chat.consent-granted", id.ToString(),
             $"message: {messageId}; decision: {consent.State}" + (consent.State == ChatConsentStates.Declined ? "" : consent.AllProjects ? "; projects: all" : $"; projects: {string.Join(", ", consent.AllowedProjectIds ?? [])}"),
             cancellationToken);

@@ -600,6 +600,7 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
                         refusedUntil = Clock.GetUtcNow() + FeatureRetryAfter;
                         takeFeatures = false;
                     }
+                    ContextIndex.Core.Diagnostics.ProductMetrics.UsageReport(outcome.Outcome == UsageSendOutcome.Accepted);
                     if (outcome.Outcome is UsageSendOutcome.Accepted or UsageSendOutcome.Rejected)
                     {
                         // A definitive rejection is also final: the receiver would refuse the same buckets forever.

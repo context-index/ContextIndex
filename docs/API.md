@@ -391,6 +391,23 @@ manage the project, and always in exports):
 | `POST /api/v1/admin/monitoring/alerts/evaluate` | Evaluates the alert thresholds now; `NotificationList` (409 when monitoring is disabled) |
 | `POST /api/v1/admin/monitoring/retention/run` | Applies the monitoring retention now: `{minuteBuckets, hourlyBuckets, requestMinuteBuckets, requestHourlyBuckets, notifications, indexRuns, queryTexts, dailyBuckets, requestDailyBuckets}` (audited) |
 
+**Observability and logs** (administrators, browser session; [OBSERVABILITY.md](OBSERVABILITY.md#opentelemetry-export)). Header values are
+write-only: requests may set them, responses only list their names. Every change, test, export, e-mail and deletion is audited.
+
+| Endpoint | Response |
+|---|---|
+| `GET /api/v1/admin/observability` | `{settings, export {active, inactiveReason, endpoint, protocol, source, headerCount, metrics, traces, logs, exportIntervalSeconds, activeSince, lastSuccessAt, lastErrorAt, lastError}, logs (LogStoreStatus), savedInDashboard, environmentEndpoint, defaultLogFolder}` |
+| `PUT /api/v1/admin/observability` | Body `{settings, headers}` (`headers`: `null` keeps, `""` removes, `name=value` pairs replace); applied at once; 400 with field errors |
+| `POST /api/v1/admin/observability/test` | Body `{settings, headers}`: `{success, endpoint, protocol, signals: [{signal, success, error}], milliseconds}` |
+| `GET /api/v1/admin/logs?stream=app&text=&minLevel=&from=&to=&category=&traceId=&requestId=&userId=&projectId=&channel=&cursor=&pageSize=100` | `{entries: [{timestamp, level, category, message, exception, eventId, eventName, traceId, spanId, requestId, userId, projectId, channel, scope, action, actor, target, success, ipAddress, hash, previousHash, file, line}], next, truncated, scannedLines}`, newest first; `stream` = `app` or `security` |
+| `GET /api/v1/admin/logs/newer?after=` (plus the filters) | `{entries, latest}` (live tail) |
+| `GET /api/v1/admin/logs/status`, `GET /api/v1/admin/logs/folder-check?folder=` | Store state; `{folder, writable, problem, freeBytes}` |
+| `GET /api/v1/admin/logs/export?format=jsonl` (or `csv`, plus the filters) | JSON Lines or CSV download (audited as `logs.exported`) |
+| `GET /api/v1/admin/logs/files?stream=app&from=2026-11-01&to=2026-11-22` | ZIP of the whole files (audited as `logs.downloaded`) |
+| `POST /api/v1/admin/logs/email` | Body `{to, query}` or `{to, filesStream, filesFrom, filesTo}`: `{sent, error, attachmentBytes}` (at most 10 MB; audited as `logs.emailed`) |
+| `POST /api/v1/admin/logs/delete` | Body `{stream, olderThan, confirmation: "DELETE"}`: `{stream, files, entries, firstDay, lastDay, lastDeletedHash}` (audited as `logs.deleted` / `logs.security-deleted`) |
+| `GET /api/v1/admin/logs/security/verify` | `{entries, breaks, anchorHash, intact}` |
+
 ## Notifications
 
 Browser session only (API keys and OAuth tokens never); changes need `X-Requested-With: ContextIndex`. Channels, event types, permissions
