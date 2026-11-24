@@ -238,7 +238,7 @@ public sealed class PasskeyBrowserTests(PasskeyServerFixture fixture, Playwright
     {
         var context = await Playwright.Browser.NewContextAsync(new BrowserNewContextOptions
         {
-            BaseURL = LocalhostUrl, Locale = "en-US", ViewportSize = new ViewportSize { Width = 1440, Height = 1000 },
+            BaseURL = LocalhostUrl, Locale = "en-US", ViewportSize = new ViewportSize { Width = 1440, Height = 1000 }, ReducedMotion = Motion,
         });
         context.SetDefaultTimeout(20_000);
         var page = await context.NewPageAsync();
