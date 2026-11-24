@@ -1,0 +1,540 @@
+---
+title: Arayüz
+description: Her sayfanın ortak bölümleri. Proje seçiciyi içeren kenar çubuğu, içerik haritasını içeren üst çubuk, genel arama (Ctrl K), sistem göstergesi, bildirimler, dil, tema ve kullanıcı menüsü, daraltılmış kenar çubuğu, telefon düzeni ve klavye.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex'in her sayfası aynı çerçeve içinde yer alır: solda (Arapçada sağda) bir **kenar çubuğu**, içeriğin üzerinde bir
+**üst çubuk** ve **sayfanın** kendisi. Bu sayfa, bu çerçeveyi bir kez açıklar; böylece kullanıcı kılavuzunun diğer sayfaları yalnızca
+kendi içeriklerini açıklar.
+
+<Screenshot
+  name="interface/shell"
+  alt="Kenar çubuğu, üst çubuk ve içerik alanıyla Genel Bakış sayfası"
+  marks={[
+    {n: 1, region: 'sidebar'},
+    {n: 2, region: 'topbar'},
+    {n: 3, region: 'content'},
+  ]}
+/>
+
+1. [Kenar çubuğu](#the-sidebar): marka, proje seçici, gezinme ve örnek kartı.
+2. [Üst çubuk](#the-top-bar): içerik haritası, genel arama, anlık durum, dil, tema ve hesabınız.
+3. **Sayfa**. Başlığı, kısa açıklaması ve ana düğmeleri her zaman en üstte yer alır.
+
+:::info[Gördükleriniz rolünüze bağlıdır]
+
+ContextIndex'te üç rol vardır. **Okuyucular**, erişim izni verilen projeleri görür. **Bakımcılar** bu projeleri ayrıca değiştirebilir ve
+dizinleyebilir. **Yöneticiler**, *Yapay zekâ* ve *Yönetim* bölümleri ile *İzleme* ve *Geliştiriciler* bölümlerindeki yönetici öğeleri dahil
+her şeyi görür. Kullanma izniniz olmayan sayfalar ve düğmeler gösterilmez; böyle bir sayfaya giden bağlantı "erişim reddedildi" mesajı gösterir.
+Roller ve proje erişimi [Kullanıcılar ve Erişim](../administration/users-and-access) altında yönetilir.
+
+:::
+
+## Kenar çubuğu {#the-sidebar}
+
+<Screenshot
+  name="interface/sidenav"
+  alt="Kenar çubuğu: marka, proje seçici, Çalışma alanı, İzleme, Yapay zekâ, Geliştiriciler ve Yönetim bölümleri, örnek kartı ve İsviçre'de yapıldı satırı"
+  marks={[
+    {n: 1, region: 'brand'},
+    {n: 2, region: 'switcher'},
+    {n: 3, region: 'workspace'},
+    {n: 4, region: 'monitoring'},
+    {n: 5, region: 'ai'},
+    {n: 6, region: 'developers'},
+    {n: 7, region: 'administration'},
+    {n: 8, region: 'instance'},
+    {n: 9, region: 'madein'},
+  ]}
+/>
+
+1. **Marka**: ContextIndex logosu ve kurulum türü: <span class="ci-ui" data-key="InstanceLocal">Yerel örnek</span> veya
+   <span class="ci-ui" data-key="InstanceCentral">Merkezi · ekip örneği</span> (bkz. [Dağıtım modları](../administration/deployment-modes)). Tıklandığında
+   [Genel Bakış](./overview) açılır.
+2. [Proje seçici](#the-project-switcher).
+3. **Çalışma alanı**: her gün kullandığınız ve kullanıcı kılavuzunun bu bölümünde açıklanan sayfalar: <span class="ci-ui" data-key="NavOverview">Genel Bakış</span>,
+   <span class="ci-ui" data-key="DiagRptProjects">Projeler</span>, <span class="ci-ui" data-key="Search">Ara</span>, <span class="ci-ui" data-key="NavKnowledgeExplorer">Bilgi Gezgini</span>,
+   <span class="ci-ui" data-key="NavImpactAnalysis">Etki Analizi</span>, <span class="ci-ui" data-key="NavGraphExplorer">Mimari ve graf gezgini</span>, <span class="ci-ui" data-key="MyUsageChat">Yapay zekâ
+   sohbeti</span>, <span class="ci-ui" data-key="NavSupport">ContextIndex'i destekleyin</span> ve <span class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span>.
+4. **İzleme**: kurulumun durumu: herkes için <span class="ci-ui" data-key="NavIndexingJobs">Dizinleme İşleri</span>, <span class="ci-ui" data-key="Reports">Raporlar</span>, <span
+   class="ci-ui" data-key="NavMyUsage">Kullanımım</span> ve <span class="ci-ui" data-key="NavMyNotifications">Bildirimlerim</span>; yöneticiler için ayrıca İşlemler panosu,
+   Sistem izleyicisi, MCP analizi, Yapay zekâ sohbet analizi, API analizi ve <span class="ci-ui" data-key="ObsGroup_search">Arama</span> kalitesi.
+5. **Yapay zekâ** (yalnızca yöneticiler): <span class="ci-ui" data-key="NavModels">Modeller ve Embedding'ler</span>, <span class="ci-ui" data-key="AiEventsBack">Yerel yapay zekâ modelleri</span> ve <span
+   class="ci-ui" data-key="NavModelPerformance">Model performansı</span>.
+6. **Geliştiriciler**: <span class="ci-ui" data-key="NavIntegrations">Entegrasyonlar ve MCP</span>, <span class="ci-ui" data-key="NavApiDocs">API belgeleri</span> (yeni sekmede açılan,
+   ↗ ile işaretlenmiş API başvurusu), <span class="ci-ui" data-key="NavApiAccess">API Erişimi</span> ve yöneticiler için <span class="ci-ui" data-key="OAuthClients">OAuth istemcileri</span> ile <span
+   class="ci-ui" data-key="DiagRptPlugins">Eklentiler</span>.
+7. **Yönetim** (yalnızca yöneticiler): kullanıcılar, güvenlik, tanılama, izleme ayarları, bildirimler, veritabanları, ayarlar, kullanım
+   istatistikleri ve güncellemeler.
+8. **Örnek kartı**: uzak MCP uç noktasının açık olup olmadığı (yeşil noktayla birlikte <span class="ci-ui" data-key="RemoteMcpEnabled">Uzak MCP uç noktası etkin</span>
+   veya <span class="ci-ui" data-key="RemoteMcpOff">Uzak MCP uç noktası devre dışı</span>), MCP istemcilerinin nasıl bağlanabileceği (<span class="ci-ui" data-key="McpStdioAvailable">stdio · yerel
+   CLI</span> ve <span class="ci-ui" data-key="McpHttpOAuth">http · OAuth veya API anahtarları</span>, <span class="ci-ui" data-key="McpHttpKeys">http · API anahtarları</span> veya <span
+   class="ci-ui" data-key="McpHttpOff">http · devre dışı</span>) ve kurulu **sürüm**. Sürüm, [sürüm notlarına](./release-notes) giden bir bağlantıdır.
+   Yanındaki <span class="ci-ui" data-key="LicTitle">Lisans</span> bağlantısı [lisans sayfasını](#license) açar.
+   Daha fazla bilgi için [İstemci bağlama](../mcp/connect-a-client) sayfasına bakın.
+9. İsviçre bayrağıyla birlikte <span class="ci-ui">İsviçre'de ♥ ile yapıldı</span>. Ekran okuyucular <span class="ci-ui" data-key="MadeInSwitzerland">İsviçre'de sevgiyle
+   yapıldı</span> metnini okur.
+
+Rolünüz için hiçbir öğe içermeyen bölümler, başlıklarıyla birlikte gösterilmez.
+
+Bulunduğunuz sayfanın öğesi vurgulanır. Bazı öğelerde **rozet** bulunur:
+
+| Rozet | Öğe | Anlamı |
+|---|---|---|
+| <span class="ci-ui">… çalışıyor</span> | Dizinleme İşleri | Şu anda devam eden dizinleme çalışmaları. |
+| <span class="ci-ui">… yeni</span> | Yapay zekâ sohbeti | Geldikten sonra henüz açmadığınız konuşmalardaki yanıtlar; örneğin sohbetten ayrıldıktan sonra tamamlanan bir yanıt. Bkz. [Yapay zekâ sohbeti](./ai-chat#answers-in-the-background). |
+| <span class="ci-ui" data-key="RnBadgeNew">Yeni</span> | Sürüm notları | ContextIndex güncellendi ve yeni sürümün sürüm notlarını henüz açmadınız. |
+| <span class="ci-ui" data-key="RnBadgeNew">Yeni</span> | Güncellemeler (yöneticiler) | Son güncelleme denetiminde daha yeni bir sürüm bulundu. Kenar çubuğu saklanan sonucu gösterir; kendisi herhangi bir denetim yapmaz. |
+
+Yönetici destek sayfasını kapattığında <span class="ci-ui" data-key="NavSupport">ContextIndex'i destekleyin</span> gösterilmez
+(`ContextIndex:Support:Enabled` = `false`, bkz. [ContextIndex'i destekleyin](./support)).
+
+Kurulum kartında sürüm bağlantısının ipucu <span class="ci-ui" data-key="RnVersionLinkTitle">Bu sürümün notları</span>, lisans bağlantısının ipucu ise <span class="ci-ui" data-key="LicLinkTitle">Lisansı okuyun (CISAL 1.0)</span> metnidir.
+
+### Proje seçici {#the-project-switcher}
+
+<Screenshot
+  name="interface/switcher"
+  alt="Örnek projeler ve Tüm projeler seçeneğiyle açık proje seçici"
+/>
+
+Seçici, **geçerli projeyi** baş harfleri, adı ve dizinlenmiş dalı ile commit'iyle gösterir (örneğin
+`main @ 73726dc`). Geçerli bir proje yoksa <span class="ci-ui" data-key="AllProjects">Tüm projeler</span> ve okuma izniniz olan proje sayısı
+(<span class="ci-ui">6 proje</span>) gösterilir.
+
+Tıklandığında projeleriniz ada göre sıralanmış olarak, her birinin dizinlenmiş dalı ve commit'iyle açılır; geçerli proje işaretlidir. En fazla 20 proje
+listelenir; sondaki <span class="ci-ui" data-key="AllProjects">Tüm projeler</span> seçeneği [proje listesini](./projects) açar. Hiç proje yoksa listede
+<span class="ci-ui" data-key="NoProjectsYet">Henüz proje yok.</span> yazısı gösterilir ve proje listesine yönlendirilir.
+
+Bir projeyi açmak (buradan, proje listesinden veya bir bağlantıdan) onu **geçerli proje** yapar. Diğer sayfalar bu projeyi kullanır:
+
+- [Ara](./search#where-to-search), kapsam olarak <span class="ci-ui">Geçerli proje (…)</span> seçeneğini sunar.
+- [Dosya grafı](./graph-explorer#file-graph) bu projeyle başlar.
+
+Başka bir proje açana kadar geçerli proje aynı kalır.
+
+## Üst çubuk {#the-top-bar}
+
+<Screenshot
+  name="interface/topbar"
+  alt="Üst çubuk: daraltma düğmesi, içerik haritası, genel arama, sistem göstergesi, bildirimler, dil, tema ve hesap düğmesi"
+  marks={[
+    {n: 1, region: 'collapse'},
+    {n: 2, region: 'crumbs'},
+    {n: 3, region: 'search'},
+    {n: 4, region: 'indicator'},
+    {n: 5, region: 'bell'},
+    {n: 6, region: 'language'},
+    {n: 7, region: 'theme'},
+    {n: 8, region: 'user'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="CollapseNavigation">Gezinmeyi daralt</span> / <span class="ci-ui" data-key="ExpandNavigation">Gezinmeyi genişlet</span>: bkz. [Daraltılmış kenar çubuğu](#the-collapsed-sidebar).
+2. [İçerik haritası](#breadcrumbs).
+3. [Genel arama](#the-global-search).
+4. [Sistem göstergesi](#the-system-indicator) (yalnızca yöneticiler).
+5. [Bildirimler](#notifications).
+6. [Dil](#language).
+7. [Tema](#theme): açık tema veya [Dark Mode](../plugins/dark-mode) gibi bir eklentinin teması.
+8. [Kullanıcı menüsü](#the-user-menu).
+
+Sayfa kaydırılırken üst çubuk yerinde kalır.
+
+Tema ile hesabınız arasındaki soru işaretli düğme, bulunduğunuz sayfanın [yardımını](#help) açar.
+
+Bildirimler ile dil arasındaki kalp (<span class="ci-ui" data-key="TopBarSupport">ContextIndex'i beğendiniz mi? Projeyi destekleyin</span>) [ContextIndex'i destekleyin](./support) sayfasını açar; destek sayfası kapatıldığında görünmez.
+
+### İçerik haritası {#breadcrumbs}
+
+İçerik haritası nerede olduğunuzu gösterir: kenar çubuğundaki **bölüm**, **sayfa** ve onun altında açtığınız öğe; örneğin
+<span class="ci-ui">Çalışma alanı / Projeler / FastAPI</span>. Bölüm ve son parça dışındaki her parça bir bağlantıdır. Kenar çubuğunda
+yer almayan sayfalarda (örneğin profilinizde) <span class="ci-ui" data-key="NavWorkspace">Çalışma alanı</span> ve sayfa gösterilir. Satır çok uzunsa
+önceki parçalar "…" ile kısaltılır; tam metin araç ipucunda yer alır.
+
+## Genel arama {#the-global-search}
+
+Üst çubuğun ortasındaki alan, siz yazarken **görme izniniz olan her şeyde** arama yapar: arayüzün sayfaları ve ayarları,
+projeleriniz, kod ve belgeler, varlıklar ve semboller, dizinleme günlükleri, sohbet konuşmalarınız, kullanma izniniz olan sohbet modelleri ve
+yöneticiler için tüm modeller, eklentiler, kullanıcılar, OAuth istemcileri ve son denetim olayları. Her yerden tıklayarak veya <kbd>Ctrl</kbd> + <kbd>K</kbd> (Mac'te <kbd>⌘</kbd> + <kbd>K</kbd>)
+ile ya da kendi arama alanı olmayan sayfalarda <kbd>/</kbd> ile açın.
+
+<Screenshot
+  name="interface/search"
+  alt="search sorgusuyla genel arama: sayfalar ve ayarlar, kod ve belgeler, varlıklar ve semboller ile klavye ipuçları"
+  marks={[
+    {n: 1, region: 'field'},
+    {n: 2, region: 'pages'},
+    {n: 3, region: 'code'},
+    {n: 4, region: 'entities'},
+    {n: 5, region: 'all'},
+    {n: 6, region: 'keys'},
+  ]}
+/>
+
+1. Alan (<span class="ci-ui" data-key="GsPlaceholder">Sayfa, ayar, proje, kod arayın…</span>, en fazla 200 karakter). Liste açıkken
+   ✕ düğmesi (<span class="ci-ui" data-key="GsClose">Aramayı kapat</span>) listeyi kapatır.
+2. <span class="ci-ui" data-key="GsGroupPages">Sayfalar ve ayarlar</span> hemen görünür. Bir sayfa sonucu sayfayı açar. Bir **ayar** sonucu (örneğin <span
+   class="ci-ui">Ayar · Ayarlar › Arama varsayılanları</span>) ilgili sayfayı açar ve imleci doğrudan o alana yerleştirir.
+   Adlar hem arayüzün dilinde **hem de** İngilizce olarak bulunur.
+3. <span class="ci-ui" data-key="GsGroupCode">Kod ve belgeler</span>: okuma izniniz olan her projenin dizinlenmiş dosyalarından pasajlar; dosya, satır
+   ve bir alıntıyla birlikte gösterilir. Bu, hızlı bir **anahtar kelime** aramasıdır; [arama sayfası](./search) pasajları anlamlarına göre de bulur.
+4. <span class="ci-ui" data-key="GsGroupEntities">Varlıklar ve semboller</span>: sınıflar, fonksiyonlar, uç noktalar, tablolar ve diğer semboller, türleri ve anahtarlarıyla birlikte.
+5. <span class="ci-ui" data-key="GsSeeAllResults">Tüm sonuçları göster: “…”</span>, sorguyla birlikte [arama sayfasını](./search) açar.
+6. Tuşlar: <kbd>↑</kbd> <kbd>↓</kbd> <span class="ci-ui" data-key="GsKeyMove">gezin</span>, <kbd>Enter</kbd> <span class="ci-ui" data-key="GsKeyOpen">aç</span>,
+   <kbd>Tab</kbd> <span class="ci-ui" data-key="GsKeyGroup">sonraki grup</span>, <kbd>Esc</kbd> <span class="ci-ui" data-key="GsKeyClose">kapat</span>. Bir sonuç seçili değilken
+   <kbd>Enter</kbd> arama sayfasını açar.
+
+Gruplar birbiri ardına gelir: önce sayfalar, ardından projeler, konuşmalar ve yönetici grupları, sonra kod ve
+semboller. Gruplarda arama sürerken alt kısımda <span class="ci-ui" data-key="GsSearching">Aranıyor…</span> yazısı görünür. Bastığınız her tuş
+önceki aramayı iptal eder.
+
+| Grup | İçerik | Kimler görür |
+|---|---|---|
+| <span class="ci-ui" data-key="GsGroupPages">Sayfalar ve ayarlar</span> | Kenar çubuğundaki sayfalar, profiliniz ve tek tek ayarlar | Herkes; yönetici sayfaları ve ayarları: yöneticiler |
+| <span class="ci-ui" data-key="Actions">Eylemler</span> | <span class="ci-ui" data-key="NewProject">Yeni proje</span>, <span class="ci-ui" data-key="ChatNew">Yeni sohbet</span>, <span class="ci-ui" data-key="GsActionOpenSettings">Ayarları aç</span>, <span class="ci-ui" data-key="GsActionCreateApiKey">API anahtarı oluştur</span>; sorgu "index" içerdiğinde <span class="ci-ui">Projeyi dizinle: …</span> (örneğin `index gin`) | Herkes; Yeni proje ve Ayarları aç: yöneticiler; Projeyi dizinle: yönetme izniniz olan projeler |
+| <span class="ci-ui" data-key="DiagRptProjects">Projeler</span> | Ada, kimliğe ve açıklamaya göre projeler; devre dışı olanlar <span class="ci-ui" data-key="Disabled">Devre dışı</span> olarak işaretlenir | Okuma izniniz olan projeler |
+| <span class="ci-ui" data-key="GsGroupCode">Kod ve belgeler</span> | Dizinlenmiş dosyalardaki anahtar kelime eşleşmeleri | Okuma izniniz olan projeler |
+| <span class="ci-ui" data-key="GsGroupEntities">Varlıklar ve semboller</span> | Uygulamalar, özellikler, hizmetler, modüller, uç noktalar, sınıflar, arayüzler, record türleri, struct türleri, enum türleri, metotlar, fonksiyonlar, özellikler (property), kitaplıklar, tablolar, görünümler, tetikleyiciler, prosedürler | Okuma izniniz olan projeler |
+| <span class="ci-ui" data-key="GsGroupLogs">Günlükler</span> | Çalışma günlüklerindeki gibi dizinleme günlüğü kayıtları: son 5.000 kaydın mesaja, dosyaya, aşamaya veya bileşene göre tanılama bilgileri ve son 500 çalışmanın hataları. Bir kayıt düzeyini, projesini, zamanını ve dosyasını gösterir; ait olduğu çalışmanın günlüğünü o dosyaya göre filtrelenmiş olarak açar. | Okuma izniniz olan projeler; yönetme izniniz olmayan projelerde mutlak sunucu yolları gizlenir ve bunlarda arama da yapılamaz |
+| <span class="ci-ui" data-key="GsGroupConversations">Sohbet konuşmaları</span> | Kendi konuşmalarınız | Oturum açmış kullanıcılar |
+| <span class="ci-ui" data-key="ApiKeys">API anahtarları</span> | Ada göre API anahtarlarınız (yöneticiler: tüm anahtarlar). Gizli değer hiçbir zaman gösterilmez. | Oturum açmış kullanıcılar |
+| <span class="ci-ui" data-key="AiEndpointModels">Modeller</span> | Yöneticiler: kurulu tüm sohbet ve embedding modelleri. Diğer herkes: yalnızca sohbette seçme izniniz olan sohbet modelleri (sohbet etkinken varsayılan model, etkinleştirilmiş modeller ve okuma izniniz olan projelerin modelleri); görünen adlarına göre bulunur ve sohbeti açar | Oturum açmış kullanıcılar |
+| <span class="ci-ui" data-key="DiagRptPlugins">Eklentiler</span> | Yalnızca geçerli olan eklentiler: onaylanmış, değiştirilmemiş bir paketten gelenler (etkin veya onaylanmış ve yeniden başlatma bekleyen). Onaylanmamış, değiştirilmiş, başarısız olmuş, kaldırılmış veya onayı iptal edilmiş paketler listelenmez. | Yöneticiler |
+| <span class="ci-ui" data-key="CloudUserSeats">Kullanıcılar</span>, <span class="ci-ui" data-key="OAuthClients">OAuth istemcileri</span>, <span class="ci-ui" data-key="Audit">Denetim günlüğü</span> | Kullanıcılar, OAuth istemcileri, son 5000 denetim olayı | Yöneticiler |
+
+Her grup en fazla beş sonuç gösterir. <span class="ci-ui">Tümünü göster: …</span>, yalnızca o grubu en fazla 25 sonuçla gösterir; <span
+class="ci-ui" data-key="GsBackToAll">Tüm sonuçlara dön</span> (veya <kbd>Esc</kbd>) geri döner. <span class="ci-ui">Projeyi dizinle: …</span>, bir dizinleme
+çalışmasını hemen kuyruğa alır ve <span class="ci-ui">Dizinleme kuyruğa alındı: ….</span> mesajıyla onaylar. Sunucu, her grubu ve her
+sonucu kimin görme izni olduğunu denetler; arama hiçbir zaman bağlantı verdiği sayfalardan daha fazlasını göstermez.
+
+**Son aramalar ve açılan öğeler.** Alan boşken listede <span class="ci-ui" data-key="GsRecentSearches">Son aramalar</span> ve <span
+class="ci-ui" data-key="GsRecentItems">Son açılanlar</span> öğeleriniz, her birinden altışar tane, en yeniler önce olacak şekilde gösterilir. Bunlar kullanıcı başına **yalnızca bu tarayıcıda**
+saklanır; sunucuya hiçbir şey gönderilmez. <span class="ci-ui" data-key="GsClearRecent">Geçmişi temizle</span> bunları kaldırır.
+
+| Mesaj | Anlamı |
+|---|---|
+| <span class="ci-msg" data-key="GsEmptyHint">Sayfalarda, ayarlarda, projelerde, kodda, sembollerde ve konuşmalarınızda arayın.</span> | Liste açık ve henüz yakın zamanda yapılmış bir arama veya açılmış bir öğe yok. |
+| <span class="ci-msg">Şu arama için sonuç yok: “…”</span> · <span class="ci-msg" data-key="GsNoResultsHint">Yazımı kontrol edin veya daha az kelime deneyin. Arama sayfası pasajları anlamlarına göre de bulur.</span> | Hiçbir grup bir sonuç bulamadı. |
+| <span class="ci-msg" data-key="GsGroupFailed">Bu grupta şu anda arama yapılamadı; diğer sonuçlar eksiksizdir.</span> | Bir grupta arama başarısız oldu: bir proje veritabanı yanıt vermedi veya aynı anda çok fazla aramanız çalışıyor. Biraz sonra yeniden deneyin. |
+
+Telefonlarda sonuçlar tam ekran bir panel olarak açılır.
+
+## Sistem göstergesi {#the-system-indicator}
+
+Yöneticiler, üst çubukta sunucunun anlık yükünü görür: parantez içinde ContextIndex'in payıyla (<span class="ci-ui">CI …</span>)
+birlikte <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span>, kullanılan <span class="ci-ui" data-key="RamShort">RAM</span>, bir GPU'nun ölçümleri alındığında <span class="ci-ui" data-key="AccelerationDevice">GPU</span>
+ve geniş ekranlarda ağ (<span class="ci-ui" data-key="NetShort">AĞ</span> ↓ alınan ↑ gönderilen). Tarayıcı sekmesi görünürken her 5 saniyede bir
+yenilenir. CPU değeri, işletim sisteminin kendi izleme aracındaki değerle aynıdır (Görev Yöneticisi, Etkinlik Monitörü,
+`top`).
+
+[İzleme ayarlarında](../administration/monitoring) belirlenen bir eşik aşıldığında gösterge bir uyarı simgesine dönüşür ve
+araç ipucu <span class="ci-ui" data-key="ResourceIndicatorWarning">Bir kullanım eşiği aşıldı.</span> ile biter. Tıklandığında [Sistem izleyicisi](./system-monitor) açılır.
+Dar ekranlarda yalnızca simge kalır. Okuyucular ve bakımcılar göstergeyi görmez.
+
+Eklentiler göstergenin yanına değerler ekleyebilir. Bu değerlere tıklamak ayarlarını açar.
+
+## Bildirimler {#notifications}
+
+Zil, **henüz kimsenin onaylamadığı açık uyarıların** sayısını gösterir (<span class="ci-ui">99+</span> değerine kadar): uyarılardan biri
+kritikse kırmızı, değilse kehribar rengindedir. Tıklandığında <span class="ci-ui" data-key="NavNotifications">Bildirimler</span> yan paneli açılır. Liste, sekme görünürken her
+30 saniyede bir yenilenir ve yeni bir uyarı ekran okuyuculara sesli olarak bildirilir.
+
+<Screenshot
+  name="interface/notifications"
+  alt="Bildirimler yan paneli: Çözülenleri göster geçiş düğmesiyle özet, bir uyarı ve alttaki düğmeler"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'item'},
+    {n: 3, region: 'footer'},
+  ]}
+/>
+
+1. <span class="ci-ui">… açık · … kritik · … uyarı</span> özeti ve sonradan çözülmüş
+   uyarıları da ekleyen <span class="ci-ui" data-key="ShowResolved">Çözülenleri göster</span> seçeneği (bu uyarılar <span class="ci-ui" data-key="Resolved">Çözüldü</span> olarak işaretlenir).
+2. Bir uyarı: önem derecesi, en son ne zaman değiştiği, başlığı ve mesajı ile nereye ait olduğu: bir proje (bağlantı), <span
+   class="ci-ui" data-key="AuditChannelSystem">Sistem</span> veya <span class="ci-ui" data-key="NtfPersonalItem">Sizin için</span> (kişisel bir bildirim). <span class="ci-ui">… kez gerçekleşti</span>
+   tekrarları sayar; <span class="ci-ui" data-key="NotificationTransient">saklanmadı (veritabanına erişilemiyor)</span>, veritabanına yazılamadığı için
+   yalnızca bellekte bulunan bir uyarıyı işaretler.
+   - <span class="ci-ui" data-key="Acknowledge">Onayla</span>, uyarıyı herkes için görülmüş olarak işaretler; ardından <span class="ci-ui">… tarafından onaylandı ·
+     …</span> yazısı görünür. Proje uyarılarını projeyi yönetme izni olanlar, sistem uyarılarını yöneticiler, kişisel
+     bildirimleri ise alıcıları onaylar.
+   - Bir bağlantı, işlem yapacağınız yere götürür: başarısız veya güncel olmayan dizinleme için <span class="ci-ui" data-key="NavIndexingJobs">Dizinleme İşleri</span>; yöneticiler için
+     Sistem izleyicisi, API analizi, MCP analizi, Model performansı, büyük bir SQLite
+     projesi için <span class="ci-ui" data-key="ChangeDatabase">Veritabanını değiştir</span>, yeni bir sürüm için <span class="ci-ui" data-key="NavUpdates">Güncellemeler</span>.
+3. <span class="ci-ui" data-key="Refresh">Yenile</span> ve yöneticiler için <span class="ci-ui" data-key="NavOperationsDashboard">İşlemler panosu</span>.
+
+Proje uyarıları, projeyi okuma izni olan herkese; sistem uyarıları ise yöneticilere gösterilir. Uyarıların ne zaman oluşturulacağı
+[İzleme](../administration/monitoring) altında; ayrıca nereye gönderileceği (e-posta, Telegram, webhook'lar)
+[Bildirimler](../administration/notifications) ve [Bildirimlerim](./my-notifications) altında ayarlanır.
+
+| Mesaj | Yapılacak işlem |
+|---|---|
+| <span class="ci-msg" data-key="NoNotifications">Bildirim yok</span> · <span class="ci-msg" data-key="NoNotificationsHint">Sistem durumu uyarıları (başarısız dizinleme, güncel olmayan dizinler, kaynaklar, API hataları) burada görünür.</span> | Hiçbir işlem gerekmez. |
+| <span class="ci-msg" data-key="NotificationsLoadFailed">Bildirimler yüklenemedi.</span> | Veritabanı yanıt vermedi. <span class="ci-ui" data-key="AiRetry">Yeniden dene</span> düğmesini kullanın; sorun sürerse [Tanılama](../administration/diagnostics) sayfasına bakın. |
+
+## Dil {#language}
+
+<Screenshot
+  name="interface/language"
+  alt="Dokuz dili içeren açık dil listesi, English seçili"
+/>
+
+Düğme, arayüz dilinin bayrağını ve kodunu gösterir. Liste, ContextIndex'in dokuz dilini her birinin kendi dilindeki adıyla
+sunar: English, Deutsch, العربية, Türkçe, Français, Español, Italiano, Português ve Ελληνικά. Bir dil seçildiğinde geçerli
+sayfa o dilde yeniden yüklenir.
+
+- Seçiminiz, bu tarayıcının bir çerezinde bir yıl süreyle saklanır. Dili belirleyen tek şey bu çerezdir: çerez yoksa
+  tarayıcının veya işletim sisteminin tercih ettiği dil ne olursa olsun arayüz İngilizcedir ve adresteki `?culture=`
+  hiçbir şeyi değiştirmez.
+- Hesabınız için bu dil, bildirimlerinizin de dili olur (e-posta, Telegram, webhook'lar).
+- Arapça sağdan sola yazılır: düzen aynalanır ve kenar çubuğu sağa taşınır.
+- Kod, yollar, tanımlayıcılar ve [sürüm notları](./release-notes) İngilizce kalır.
+- [Yapay zekâ sohbetinde](./ai-chat) gönderilmemiş bir soru, yeniden yükleme sırasında korunur.
+
+Klavyeyle: <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> ve <kbd>Enter</kbd>; <kbd>Esc</kbd> listeyi kapatır.
+
+## Tema {#theme}
+
+ContextIndex bir **açık tema** ile gelir. Koyu tema, eklenti kataloğundan ücretsiz edinilen
+[Dark Mode](../plugins/dark-mode) eklentisidir; başka eklentiler de tema ekleyebilir. Güneş düğmesi (koyu bir tema uygulanırken ay) tema değiştiriciyi açar,
+<span class="ci-ui" data-key="ThemeSwitchLabel">Tema</span>:
+
+- <span class="ci-ui" data-key="ThemeLight">Açık tema</span> ve bir eklentinin sunduğu, *(eklenti)* ile işaretlenmiş her tema.
+- Koyu bir tema yokken ayrıca <span class="ci-ui" data-key="ThemeDark">Koyu tema</span>
+  (<span class="ci-ui" data-key="ThemeDarkModeHint">Eklenti kataloğundan ücretsiz eklenti</span>). Bu seçenek bir iletişim kutusu açar:
+  <span class="ci-ui" data-key="DarkModeDialogTitle_none">Koyu temayı edinin</span>. Yöneticiler, eklentinin *Yönetim → Eklentiler*
+  altındaki girişini gösteren <span class="ci-ui" data-key="DarkModeDialogInstall">Koyu modu kur</span> düğmesini görür; diğer
+  kullanıcılardan bir yöneticiye başvurmaları istenir.
+
+<Screenshot
+  name="interface/theme-switch"
+  alt="Dark Mode eklentisi olmadan tema değiştirici: açık tema ve koyu tema girişi"
+  marks={[
+    {n: 1, region: 'light'},
+    {n: 2, region: 'dark'},
+  ]}
+  pending
+/>
+
+1. Seçili açık tema.
+2. Koyu tema: Dark Mode eklentisi olmadan aşağıdaki iletişim kutusunu açar.
+
+<Screenshot
+  name="interface/dark-mode-dialog"
+  alt="İletişim kutusu: Koyu mod bir eklentidir, eklenti kataloğundan yükleyin (ücretsiz)"
+  marks={[
+    {n: 1, region: 'text'},
+    {n: 2, region: 'open'},
+  ]}
+  pending
+/>
+
+1. Koyu temanın nereden geldiği: <span class="ci-ui" data-key="DarkModeDialogText_none" data-quote="partial">Koyu mod, ContextIndex'in ücretsiz bir eklentisidir.</span>
+2. Eklentinin eklenti kataloğundaki girişi (yöneticiler için). Eklentiyi yüklerken ücretsiz eklentilerin koşullarını onaylarsınız.
+
+Seçiminiz bu tarayıcıda saklanır ve sayfa görünmeden önce uygulanır; böylece diğer tema kısa bir an için bile görünmez. Siz bir seçim
+yapana kadar koyu bir eklenti teması işletim sisteminizi izler: sistem ayarınız koyuysa ContextIndex eklentinin koyu temasını kullanır.
+Böyle bir eklenti yoksa koyu bir sistemde de açık tema kalır ve her sayfa tamamen okunabilir kalır. Eklenti kaldırıldığında veya
+gizlendiğinde açık tema uygulanır; seçiminiz saklı kalır ve eklentiyle birlikte geri gelir.
+
+Yüksek kontrast ve azaltılmış hareket ücretsizdir ve her temada çalışır: işletim sisteminizde *hareketi azalt* açıksa animasyonlar durur
+veya sakin biçimlerini gösterir; Windows kontrast temalarında (zorunlu renkler) tarayıcının sistem renkleri uygulanır.
+
+Oturum açma, kurulum ve onay sayfaları <span class="ci-ui" data-key="ToggleTheme">Koyu modu aç/kapat</span> düğmesini yalnızca bir eklenti koyu tema sunarken gösterir. Düğme açık tema ile bu koyu tema arasında geçiş yapar ve sunucu bağlantısı olmadan çalışır.
+
+### Önceki sürümlerin koyu teması {#dark-theme-of-earlier-versions}
+
+ContextIndex'in önceki sürümlerinde yerleşik bir koyu tema vardı. Onu seçtiyseniz ContextIndex artık açık temayı gösterir ve bunu bir kez
+bildirir: <span class="ci-ui" data-key="ThemeNoticeTitle">Koyu mod artık bir eklenti</span>. Dark Mode eklentisi kuruluysa koyu
+seçiminiz bildirim gösterilmeden eklentinin temasına geçer. Yöneticiler bildirimden eklentinin katalog girişini açabilir.
+
+<Screenshot
+  name="interface/dark-mode-notice"
+  alt="Tek seferlik bildirim: Koyu mod artık bir eklenti"
+  marks={[
+    {n: 1, region: 'text'},
+    {n: 2, region: 'dismiss'},
+  ]}
+  pending
+/>
+
+1. Neyin değiştiği.
+2. Bildirimi kapatın. Bu tarayıcıda yeniden gösterilmez.
+
+## Yardım {#help}
+
+Soru işaretli düğme, <span class="ci-ui" data-key="TopBarHelp">Yardım: bu sayfanın belgeleri</span>, bu dokümantasyonun bulunduğunuz ekranı anlatan sayfasını
+kendi dilinizde ve yeni bir sekmede açar: *Modeller ve Embedding'ler* ekranında [Modeller ve Embedding'ler](./models-and-embeddings)
+sayfasını, bir projede [Projeler](./projects) sayfasını ve benzeri. Kendine ait bir sayfası olmayan ekran, dokümantasyonun başlangıç
+sayfasını açar. [Kullanıcı menüsündeki](#the-user-menu) <span class="ci-ui" data-key="Documentation">Dokümantasyon</span> öğesi de başlangıç sayfasını açar.
+Yöneticiler ikisini de dokümantasyonun kendi kopyalarına yönlendirebilir veya gizleyebilir (`ContextIndex:Documentation:BaseUrl`,
+[Yapılandırma başvurusu](../administration/configuration-reference#documentation)).
+
+## Animasyonlar ve azaltılmış hareket {#reduced-motion}
+
+ContextIndex yalnızca bir şeylerin gerçekleştiğini bildirmek için hareket eder ve her animasyonun **tek bir sabit anlamı** vardır: dizin çizgilerinin belirmesi
+bir sayfanın veya bölümün yüklendiğini, düğmenin içindeki tarama hareketi düğmenin meşgul olduğunu, yavaşça soluk alıp verir gibi görünen bir nokta bir şeyin canlı olduğunu (Sistem
+izleyicisi, günlüğün canlı takibi, izlenen bir proje), yörüngede dönen bir nokta arka planda çalışıldığını (bir dizinleme çalışması), noktalardan oluşan bir ağ bir
+grafın hesaplandığını, üzerinde parıltı dolaşan gri çizgiler bir tablonun yüklendiğini ve logonun dolması ölçülebilir bir ilerlemeyi (indirmeler,
+dizinleme, bir modelin yüklenmesi) gösterir. Yapay zekâ sohbetinin kendine özgü animasyonları vardır: *Düşünüyor* metninin parıldaması, kaynakların uçarak belirmesi, yanıt
+yazılırken parlayan imleç ve yerel bir model yüklenirken katman başına ilerleme göstergesi ([Yapay zekâ sohbeti](./ai-chat#model-warm-up)).
+
+- **Her zaman sözcüklerle, asla yalnızca hareketle değil.** Her yükleme durumu, görünür metinle veya ekran okuyucular için ne olduğunu da belirtir; ilerleme,
+  değeriyle birlikte bir ilerleme çubuğu olarak duyurulur.
+- **Azaltılmış hareket.** İşletim sisteminiz daha az hareket istediğinde her animasyon durağan bir sürüme dönüşür (tamamlanmış işaret, hareketsiz
+  çizgiler, düz bir *Düşünüyor* metni, tek seferde çizilen graf), geçişler kapatılır ve ilerleme, yumuşatma olmadan güncellenmeye devam eder.
+  Ayar, sayfa görünmeden önce okunur ve değiştirdiğinizde bu değişiklik uygulanır. Şu konumlardan etkinleştirin:
+
+  | Sistem | Ayar |
+  |---|---|
+  | Windows 11 | *Ayarlar → Erişilebilirlik → Görsel efektler → Animasyon efektleri* kapalı |
+  | macOS | *Sistem Ayarları → Erişilebilirlik → Ekran → Hareketi azalt* |
+  | Linux (GNOME) | *Ayarlar → Erişilebilirlik → Görme → Animasyonu Azalt* (diğer masaüstü ortamlarında benzer bir seçenek bulunur) |
+  | iOS / Android | *Erişilebilirlik → Hareket → Hareketi Azalt* / *Erişilebilirlik → Animasyonları kaldır* |
+
+- **Kimsenin bakmadığı yerde hiçbir şey hareket etmez.** Sayfanın görünür kısmının dışında ve gizli bir tarayıcı sekmesinde bulunan animasyonlar duraklatılır.
+
+## Kullanıcı menüsü {#the-user-menu}
+
+<Screenshot
+  name="interface/user-menu"
+  alt="Açık kullanıcı menüsü: ad ve rol, Profil, API anahtarları, Geliştiriciler: API ve MCP, Sürüm notları ve Oturumu kapat"
+/>
+
+Baş harflerinizi içeren yuvarlak düğme hesap menünüzü açar. En üstte adınız ve rolünüz (<span
+class="ci-ui" data-key="RoleAdministrator">Yönetici</span>, <span class="ci-ui" data-key="RoleMaintainer">Bakımcı</span> veya <span class="ci-ui" data-key="RoleReader">Okuyucu</span>) yer alır.
+
+| Öğe | Açtığı içerik |
+|---|---|
+| <span class="ci-ui" data-key="EmbHwColProfile">Profil</span> | Profiliniz: görünen ad, e-posta ve parola. <span class="ci-ui" data-key="ChangePassword">Parolayı değiştir</span> bölümünde şu açıklama yer alır: <span class="ci-ui" data-key="ChangePasswordHint">En az 12 karakter kullanın. Parolayı değiştirmek, bu oturum dahil hesabınızın tüm oturumlarını bir dakika içinde kapatır: ardından yeni parolayla yeniden oturum açın. Bağlı MCP istemcileri (OAuth) da yeniden oturum açmalıdır; API anahtarları çalışmaya devam eder.</span> |
+| <span class="ci-ui" data-key="ApiKeys">API anahtarları</span> | [API Erişimi](./api-access): betikler ve MCP istemcileri için anahtarlar. |
+| <span class="ci-ui" data-key="UserMenuDevelopers">Geliştiriciler: API ve MCP</span> | [Entegrasyonlar ve MCP](./integrations): API adresi ve belgeleri, MCP kurulumu. |
+| <span class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span> | [Sürüm notları](./release-notes); bir güncellemeden sonra <span class="ci-ui" data-key="RnBadgeNew">Yeni</span> etiketiyle gösterilir. |
+| <span class="ci-ui" data-key="AiLicense">Lisans</span> | [Lisans sayfası](#license): CISAL 1.0 ve üçüncü taraf bildirimleri. |
+| <span class="ci-ui" data-key="Documentation">Dokümantasyon</span> | Bu dokümantasyonun başlangıç sayfası, kendi dilinizde, yeni bir sekmede ([Yardım](#help)). |
+| <span class="ci-ui" data-key="UserMenuGitHub">GitHub</span> | ContextIndex deposunu yeni bir sekmede açar. |
+| <span class="ci-ui" data-key="SignOut">Oturumu kapat</span> | Bu tarayıcıdaki oturumunuzu kapatır. |
+
+### Güncellemeden sonraki yenilikler {#whats-new}
+
+ContextIndex güncellendikten sonra, siz açana kadar üç gösterge yeni sürümün sürüm notlarına işaret eder:
+
+- sayfanın üzerindeki bir bildirim: <span class="ci-ui">ContextIndex v… sürümüne güncellendi</span>; <span class="ci-ui" data-key="RnNoticeOpen">Yenilikleri
+  görün</span> bağlantısı ve bildirimi kalıcı olarak kaldıran bir ✕ (<span class="ci-ui" data-key="RnNoticeDismiss">Güncelleme bildirimini kapat</span>) içerir;
+- hesap düğmenizde bir nokta ve menüdeki <span class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span> öğesinde <span class="ci-ui" data-key="RnBadgeNew">Yeni</span> etiketi;
+- kenar çubuğundaki <span class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span> öğesinde <span class="ci-ui" data-key="RnBadgeNew">Yeni</span> etiketi.
+
+Sürüm notlarını açmak üçünü de temizler. Bu durum kullanıcı başına saklandığından diğer tarayıcılarda da geçerli olur.
+
+### Lisans {#license}
+
+Kullanıcı menüsündeki ve örnek kartında sürümün yanındaki <span class="ci-ui" data-key="AiLicense">Lisans</span> bağlantısı **Lisans** sayfasını açar. Sayfa,
+ContextIndex'in kaynak kodunun ContextIndex Source Available License (CISAL) 1.0 kapsamında erişilebilir olduğunu belirtir; kurulu sürümün
+tam lisans metnini ve [üçüncü taraf bildirimlerini](../about/third-party-notices) gösterir. İki metin de programın bir parçasıdır, bu
+nedenle sayfa internet bağlantısı olmadan da çalışır. Metinler her dilde İngilizce kalır; yalnızca İngilizce metin bağlayıcıdır. Oturum
+açmış her kullanıcı sayfayı açabilir. Kenar çubuğu daraltıldığında örnek kartı gizlenir; kullanıcı menüsündeki giriş her zaman oradadır.
+
+<Screenshot
+  name="license/page"
+  pending
+  alt="Lisans sayfası: sürümle birlikte özet, yalnızca İngilizce metnin bağlayıcı olduğu notu ve lisans metni"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'english'},
+    {n: 3, region: 'text'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="LicSummaryTitle">Kaynak kodu CISAL 1.0 lisansıyla erişilebilir</span>, kurulu sürümle birlikte.
+2. <span class="ci-ui" data-key="LicEnglishBinding">Lisans ve bildirimler İngilizce gösterilir. Yalnızca İngilizce metin bağlayıcıdır.</span>
+3. <span class="ci-ui" data-key="LicTextHeading">Lisans metni</span>; altında
+   <span class="ci-ui" data-key="LicNoticesHeading">Üçüncü taraf bildirimleri</span>.
+
+## Daraltılmış kenar çubuğu {#the-collapsed-sidebar}
+
+<Screenshot
+  name="interface/collapsed"
+  alt="Daraltılmış kenar çubuğuyla Genel Bakış: yalnızca simgeler ve üst çubuktaki genişletme düğmesi"
+  marks={[
+    {n: 1, region: 'sidebar'},
+    {n: 2, region: 'toggle'},
+  ]}
+/>
+
+1. Daraltıldığında kenar çubuğunda logo, öğelerin simgeleri, kalp ve bayrak görünür. Her simgenin adı araç ipucu olarak gösterilir;
+   ekran okuyucular adları okumaya devam eder.
+2. <span class="ci-ui" data-key="ExpandNavigation">Gezinmeyi genişlet</span>, kenar çubuğunun tamamını geri getirir.
+
+Daraltma, örneğin [graf gezgini](./graph-explorer) için sayfaya daha fazla genişlik sağlar. En az
+1024 piksel genişliğindeki ekranlarda kullanılabilir ve sayfa yeniden yüklenene kadar geçerli kalır.
+
+## Telefonda veya dar bir pencerede {#phone-layout}
+
+<div className="row">
+<div className="col col--6">
+
+<Screenshot
+  name="interface/phone"
+  alt="Telefonda Genel Bakış: menü düğmesi, araçlar ve ayrı bir satırdaki arama alanı"
+/>
+
+</div>
+<div className="col col--6">
+
+<Screenshot
+  name="interface/phone-menu"
+  alt="Telefonda sayfanın üzerinde çekmece olarak açılmış kenar çubuğu"
+/>
+
+</div>
+</div>
+
+1024 pikselin altında kenar çubuğu bir **çekmeceye** dönüşür (sağdaki görsel):
+
+- <span class="ci-ui" data-key="OpenNavigation">Gezinmeyi aç</span> (☰, üst çubuğun başında) çekmeceyi açar. Daraltma düğmesi gösterilmez.
+- Üst çubuğun araçları yerlerini korur: bildirimler, kalp, dil, tema ve hesabınız. 420 pikselin altında dil düğmesi yalnızca bayrağını
+  gösterir; 360 pikselin altında yardım simgesi yer açar (<span class="ci-ui" data-key="Documentation">Dokümantasyon</span> kullanıcı menüsünde kalır).
+- 720 pikselin altında arama, tam genişlikte ayrı bir satıra yerleşir (soldaki görsel); sonuçları tam ekran bir panelde açılır.
+
+Bir sayfa seçtiğinizde, çekmecenin dışına dokunduğunuzda (<span class="ci-ui" data-key="CloseNavigation">Gezinmeyi kapat</span>) veya <kbd>Esc</kbd> tuşuna bastığınızda çekmece kapanır. Geniş tablolar
+yatay olarak kaydırılır; graflar ise tablo görünümlerini sunar.
+
+## Klavye {#keyboard}
+
+Her şey klavyeyle çalışır. Bir sayfada <kbd>Tab</kbd> tuşuna ilk basışınızda <span class="ci-ui" data-key="SkipToContent">İçeriğe atla</span> bağlantısına ulaşırsınız; bu bağlantı
+gezinmeyi atlar.
+
+| Tuşlar | Nerede | İşlevleri |
+|---|---|---|
+| <kbd>Ctrl</kbd> + <kbd>K</kbd> (<kbd>⌘</kbd> + <kbd>K</kbd>) | Her yerde | [Genel aramayı](#the-global-search) açar. |
+| <kbd>/</kbd> | Metin alanlarının dışında | İmleci sayfanın kendi arama alanına yerleştirir ([Ara](./search), [Bilgi Gezgini](./knowledge-explorer), [Etki Analizi](./impact-analysis)); diğer yerlerde genel aramayı açar. |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> <kbd>Tab</kbd> <kbd>Esc</kbd> | Genel arama | Gezinme, açma, sonraki gruba geçme, kapatma. |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd> <kbd>Esc</kbd> | Menüler, dil listesi, sohbetin model seçicisi | Öğeler arasında gezinme; kapatma ve düğmeye dönme. |
+| <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd> | Bölümlü düğmeler ve sekmeler | Gezinme ve seçme (Arapçada yönler tersine çevrilir). |
+| <kbd>Esc</kbd> | Yan paneller, iletişim kutuları, gezinme çekmecesi | Kapatma; odak, bunları açan düğmeye döner. |
+| <kbd>Enter</kbd> / <kbd>Shift</kbd> + <kbd>Enter</kbd> | [Yapay zekâ sohbeti](./ai-chat#the-composer) | Gönderme / yeni satır. |
+| Ok tuşları, <kbd>Enter</kbd>, <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd>, <kbd>Esc</kbd> | [Graf tuvali](./graph-explorer#canvas-controls) | Seçme, genişletme, yakınlaştırma ve uzaklaştırma, sığdırma, seçimi temizleme. |
+
+## Bir sorun olduğunda {#problems}
+
+| Gördüğünüz durum | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg" data-key="ReconnectTitle">Sunucu bağlantısı kesildi</span>, ardından <span class="ci-msg" data-key="ReconnectUnavailableTitle">Sunucuya ulaşılamıyor</span> ile <span class="ci-ui" data-key="PluginStoreRetry">Yeniden dene</span> ve <span class="ci-ui" data-key="ReconnectReloadPage">Sayfayı yeniden yükle</span> | Tarayıcı sunucuyla canlı bağlantıyı kaybetti: sunucu durdu veya yeniden başlıyor ya da ağ kesildi. İletişim kutusu kendiliğinden yeniden bağlanır (hemen, sonra birkaç saniyede bir). | Bekleyin: sunucu yeniden çalışınca iletişim kutusu kapanır ve kaldığınız yerden devam edersiniz. İkinci iletiyi gösterirse sunucuyu başlatın, ardından <span class="ci-ui" data-key="PluginStoreRetry">Yeniden dene</span> veya <span class="ci-ui" data-key="ReconnectReloadPage">Sayfayı yeniden yükle</span> seçeneğini seçin. |
+| <span class="ci-msg" data-key="UnhandledError">İşlenmeyen bir hata oluştu.</span> mesajı ve <span class="ci-ui" data-key="AiDevReloadNow">Yeniden yükle</span> seçeneği | Tarayıcı ile sunucu arasındaki canlı bağlantı koptu: sunucu yeniden başlatıldı, ağ bağlantısı kesildi veya sunucuda bir hata oluştu. | Sayfayı <span class="ci-ui" data-key="AiDevReloadNow">Yeniden yükle</span> seçeneğiyle yeniden yükleyin. Tekrarlanırsa bir yönetici hatayı [Tanılama](../administration/diagnostics) altında bulabilir. |
+| Sayfanın bir bölümü gri kalıyor | Hâlâ yükleniyordur; sayfanın bölümleri birbirinden bağımsız yüklenir. | Biraz bekleyin. Yüklenemeyen bölümler, <span class="ci-ui" data-key="AiRetry">Yeniden dene</span> seçeneğiyle birlikte kendi mesajlarını gösterir. |
+
+Kısa onaylar ve hatalar küçük bildirimler (toast) olarak görünür. Bir bildirimin ✕ düğmesi, <span class="ci-ui" data-key="Dismiss">Kapat</span>, onu hemen kaldırır.
+
+## İlgili sayfalar {#related}
+
+- [Genel Bakış](./overview), oturum açtıktan sonraki ilk sayfa
+- [Kullanıcılar ve Erişim](../administration/users-and-access): roller ve proje izinleri
+- [Bildirimlerim](./my-notifications): hangi uyarıların size nereden ulaştığı
+- [Yerelleştirme](../developer-guide/localization): dokuz dilin nasıl oluşturulduğu

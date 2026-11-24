@@ -1,0 +1,54 @@
+---
+title: Sistem
+description: ContextIndex HTTP API sistem uç noktası olan /api/v1/health canlılık yoklaması, yanıtı ve bir curl örneği.
+toc_max_heading_level: 2
+---
+
+Canlılık yoklaması. `GET /api/v1/health`, API'nin kimlik bilgileri gerektirmeyen ve hız sınırı olmayan tek uç noktasıdır: yük
+dengeleyiciler, konteyner sağlık denetimleri ve çalışma süresi izleyicileri için kullanın. Sunucu istekleri işlediği sürece sürüm bilgisiyle birlikte `ok` yanıtını verir;
+veritabanını denetlemez. Yönetim veritabanını da denetleyen sağlık denetimi `/health` uç noktasıdır; bkz.
+[Sağlık uç noktası](../../administration/diagnostics#the-health-endpoint).
+
+Bu sayfanın ve `curl` örneklerinin nasıl okunacağı hakkında: [API başvurusu](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Uç nokta | Özet | Erişim |
+|---|---|---|
+| [`GET /api/v1/health`](#get-health) | Canlılık yoklaması. | Herkese açık |
+
+## `GET /api/v1/health` {#get-health}
+
+Canlılık yoklaması.
+
+| | |
+|---|---|
+| Erişim | Herkese açık: kimlik bilgileri gerekmez. |
+| Kimlik doğrulama | Yok |
+| Hız sınırı | Yok |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | Başarılı | `application/json`: [`HealthResponse`](#schema-healthresponse) |
+
+**Örnek**
+
+```bash
+curl "http://127.0.0.1:5184/api/v1/health"
+```
+
+## Şemalar {#schemas}
+
+Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+
+### `HealthResponse` {#schema-healthresponse}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `status` | string | evet |  |
+| `product` | string | evet |  |
+| `version` | string | evet |  |
+
+{/* END GENERATED API REFERENCE */}

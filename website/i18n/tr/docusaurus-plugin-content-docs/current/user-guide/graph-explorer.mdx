@@ -1,0 +1,290 @@
+---
+title: Mimari ve graf gezgini
+description: Dört etkileşimli graf (mimari haritası, dosya grafı, bilgi grafı, projeler arası harita), parametreleri, araç çubuğu, gruplandırma ve filtreler, tuval denetimleri ve yerleşimler, tablo görünümü, kanıt paneli, düğümleri genişletme ve Mermaid dışa aktarımı.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Mimari ve graf gezgini**, ContextIndex'in bildiklerini etkileşimli graflar olarak çizer: bir uygulamanın parçalarının birbiriyle nasıl
+iletişim kurduğunu, hangi dosyaların hangilerini içe aktardığını, bir varlığın çevresini ve projelerin birbiriyle ilişkilerini gösterir.
+Her çizgi kaynaklardaki kanıtlara dayanır. Kenar çubuğunda <span class="ci-ui">Mimari ve graf gezgini</span> sayfasını açın (adres `/graph`).
+
+<Screenshot
+  name="graph/landing"
+  alt="Graf gezgininin dört görünümü içeren başlangıç sayfası"
+  marks={[
+    {n: 1, region: 'architecture'},
+    {n: 2, region: 'files'},
+    {n: 3, region: 'knowledge'},
+    {n: 4, region: 'cross'},
+  ]}
+/>
+
+<span class="ci-ui">Dosyaları, mimariyi, bilgiyi ve projeler arası ilişkileri, yalnızca dizinlenmiş ve kaynağa dayalı kanıtlardan oluşturulan
+etkileşimli graflar olarak keşfedin.</span> Her kartta <span class="ci-ui">Aç</span> düğmesi bir görünüm açar:
+
+1. <span class="ci-ui">Mimari haritası</span>: <span class="ci-ui">Projeler, modüller, hizmetler, uç noktalar, arka plan çalışanları, giriş noktaları ve
+   veritabanları ile bunların nasıl iletişim kurduğu.</span>
+2. <span class="ci-ui">Dosya grafı</span>: <span class="ci-ui">Bir projenin dizinleri ve dosyaları; içe aktarmalar, başvurular, çağrılar, veritabanı
+   kullanımı ve dokümantasyon bağlantılarıyla.</span>
+3. <span class="ci-ui">Bilgi grafı</span>: <span class="ci-ui">Bir varlığın çevresi: özellikler, belgeler, sınıflar, metotlar, tablolar,
+   sütunlar, anahtarlar, tetikleyiciler, uç noktalar ve diyagramlar.</span>
+4. <span class="ci-ui">Projeler arası harita</span>: <span class="ci-ui">Kendi veritabanlarındaki projeler, yapılandırılmış proje bağlantıları ve
+   bunlar arasında çözümlenen ilişkiler.</span>
+
+<span class="ci-ui">Her ilişki kanıtına (dosya, satırlar, kesinlik) bağlanır. Doğrulanmış, belgelenmiş ve çıkarımsal ilişkiler farklı çizilir;
+bir kenarın olmaması bir bağımlılığın olmadığını kanıtlamaz.</span>
+
+## Bir görünüm {#a-view}
+
+<Screenshot
+  name="graph/architecture"
+  alt="eShop'un mimari haritası: görünüm sekmeleri, parametreler, araç çubuğu, filtreler, graf tuvali, kanıt paneli ve gösterge"
+  marks={[
+    {n: 1, region: 'views'},
+    {n: 2, region: 'parameters'},
+    {n: 3, region: 'toolbar'},
+    {n: 4, region: 'filters'},
+    {n: 5, region: 'canvas'},
+    {n: 6, region: 'evidence'},
+    {n: 7, region: 'legend'},
+  ]}
+/>
+
+1. Sekmeler halinde dört görünüm; geçerli görünüm vurgulanır.
+2. [Parametreler](#parameters); graf, <span class="ci-ui">Grafı göster</span> düğmesiyle sunucuda hesaplanır.
+3. [Araç çubuğu](#the-toolbar): bulma, gruplandırma, filtreleme, daraltma, dışa aktarma, graf veya tablo.
+4. <span class="ci-ui">Türler</span> ve <span class="ci-ui">Projeler</span> **filtreleri** (birden fazla olduğunda gösterilir): basılı durumdaki etiketin
+   temsil ettiği öğeler gösterilir; tıklamak o türü veya projeyi gizler.
+5. [Tuval](#canvas-controls).
+6. [Kanıt paneli](#the-evidence-panel): <span class="ci-ui">Kanıtını görmek için bir düğüm veya ilişki seçin.</span>
+7. **Gösterge**: <span class="ci-ui">Doğrulanmış kenar</span>, <span class="ci-ui">Yalnızca belgelenmiş</span>, <span class="ci-ui">Çıkarımsal</span>,
+   <span class="ci-ui">Yapılandırılmış proje bağlantısı</span>, <span class="ci-ui">Bir döngüde</span>, <span class="ci-ui">Daraltılmış grup</span> ve
+   <span class="ci-ui">… düğüm · … ilişki gösteriliyor</span> (<span class="ci-ui">… düğüm · … ilişki filtrelerle gizlendi</span>).
+
+Görünümün altında: <span class="ci-ui">… ilişkiden … ms içinde hesaplandı.</span> Her görünüm bir bağlantıdır: adres, görünümü ve tüm
+parametreleri içerir; böylece bir graf yer imlerine eklenebilir ve paylaşılabilir.
+
+### Parametreler {#parameters}
+
+| Parametre | Görünümler | Anlamı |
+|---|---|---|
+| <span class="ci-ui">Proje</span> | Tümü | Tek bir proje veya <span class="ci-ui">Okunabilir tüm projeler</span> (dosya grafında kullanılamaz) |
+| <span class="ci-ui">Hedef varlık</span> | Bilgi grafı | Merkezdeki varlığın anahtarı veya tam adı (`table:sales.orders`, `OrderService`) |
+| <span class="ci-ui">Klasör</span>, <span class="ci-ui">Dosya</span> | Dosya grafı | Bir klasör (<span class="ci-ui">source/folder (isteğe bağlı)</span>) ve odaklanılacak bir dosya (<span class="ci-ui">source/path/file.cs (isteğe bağlı)</span>) |
+| <span class="ci-ui">İlişkileri gösterilecek proje</span> | Projeler arası harita | <span class="ci-ui">Yalnızca genel bakış</span> veya projeler arası ilişkileri listelenecek tek bir proje |
+| <span class="ci-ui">Maksimum derinlik</span> | Bilgi grafı | Hedeften kaç ilişki uzağa gidileceği (varsayılan 2) |
+| <span class="ci-ui">Graf yönü</span> | Bilgi grafı, dosya grafı | <span class="ci-ui">Her iki yön</span>, <span class="ci-ui">Giden</span>, <span class="ci-ui">Gelen</span> |
+| <span class="ci-ui">Minimum kesinlik</span> | Tümü | <span class="ci-ui">doğrulanmış</span>, <span class="ci-ui">belgelenmiş</span> veya <span class="ci-ui">çıkarımsal</span>. Varsayılan, mimari ve projeler arası haritalar için *çıkarımsal*, diğerleri için *belgelenmiş* |
+| <span class="ci-ui">Dal</span> | Tümü | <span class="ci-ui">Herhangi bir dal</span> veya dizinlenmiş dallardan biri |
+| <span class="ci-ui">Maks. düğüm</span> | Tümü | 10'dan yöneticinin belirlediği sınıra kadar ([Ayarlar](../administration/settings) sayfasındaki graf sınırları), 10'ar artışlarla; varsayılan 150 veya yapılandırılmış varsayılan değer |
+| <span class="ci-ui">Yapıyı dahil et</span> | Bilgi grafı | <span class="ci-ui">Kapsama ilişkilerini de izle: tablo → sütunlar, sınıf → üyeler.</span> |
+
+Graf hesaplanırken <span class="ci-ui">İptal</span> düğmesi işlemi durdurur (<span class="ci-ui">Grafın yüklenmesi iptal edildi.</span>). Genişletmelerden
+sonra (aşağıya bakın), <span class="ci-ui">Genişletmeleri sıfırla (…)</span> düğmesi hesaplanan grafa geri döner.
+
+## Araç çubuğu {#the-toolbar}
+
+<Screenshot
+  name="graph/toolbar"
+  alt="Araç çubuğu: düğüm bulma, gruplandırma ölçütü, gösterilecek ilişkiler, tümünü daraltma, tümünü genişletme, Mermaid dışa aktarımı ve graf veya tablo geçişi"
+  marks={[
+    {n: 1, region: 'find'},
+    {n: 2, region: 'group'},
+    {n: 3, region: 'certainty'},
+    {n: 4, region: 'collapse'},
+    {n: 5, region: 'expand'},
+    {n: 6, region: 'mermaid'},
+    {n: 7, region: 'mode'},
+  ]}
+/>
+
+1. <span class="ci-ui">Düğüm bul</span> (<span class="ci-ui">Ad, anahtar veya yol</span>) ve <span class="ci-ui">Bul</span>: eşleşmeler
+   vurgulanır, <span class="ci-ui">… eşleşme</span>.
+2. <span class="ci-ui">Gruplandırma ölçütü</span>: <span class="ci-ui">Yapı (klasörler, modüller)</span>, <span class="ci-ui">Proje</span>, <span
+   class="ci-ui">Tür</span> veya <span class="ci-ui">Gruplandırma yok</span>. Gruplar, düğümlerini çevreleyen kutulardır.
+3. <span class="ci-ui">Gösterilecek ilişkiler</span>: <span class="ci-ui">Tüm yüklenenler</span>, <span class="ci-ui">Doğrulanmış, belgelenmiş,
+   çıkarımsal</span>, <span class="ci-ui">Doğrulanmış ve belgelenmiş</span> veya <span class="ci-ui">Yalnızca doğrulanmış</span>. Bu seçenek, sunucuya yeniden
+   sormadan, zaten yüklenmiş olanları filtreler.
+4. <span class="ci-ui">Tümünü daralt</span>: her grup, ilişkileri birleştirilerek tek bir kutuya (<span class="ci-ui">Daraltılmış grup</span>)
+   dönüşür.
+5. <span class="ci-ui">Tümünü genişlet</span>: daraltılmış tüm grupları açar.
+6. <span class="ci-ui">Mermaid dışa aktarımı</span>: [aşağıya](#mermaid-export) bakın.
+7. <span class="ci-ui">Graf</span> veya <span class="ci-ui">Tablo</span>.
+
+Gruplandırma, filtreleme ve daraltma tarayıcıda gerçekleşir ve anında uygulanır.
+
+## Tuval denetimleri {#canvas-controls}
+
+<Screenshot
+  name="graph/canvas-toolbar"
+  alt="Tuval denetimleri: uzaklaştırma, yakınlaştırma düzeyi, yakınlaştırma, görünüme sığdırma, yeniden yerleştirme, kenar etiketleri ve klavye ipucu"
+  marks={[
+    {n: 1, region: 'zoom-out'},
+    {n: 2, region: 'zoom'},
+    {n: 3, region: 'zoom-in'},
+    {n: 4, region: 'fit'},
+    {n: 5, region: 'relayout'},
+    {n: 6, region: 'labels'},
+    {n: 7, region: 'hint'},
+  ]}
+/>
+
+1. <span class="ci-ui">Uzaklaştır</span>, 2. yüzde olarak yakınlaştırma düzeyi, 3. <span class="ci-ui">Yakınlaştır</span> (fare tekerleği de kullanılabilir).
+4. <span class="ci-ui">Görünüme sığdır</span>: grafın tamamını tuvale sığdırır.
+5. <span class="ci-ui">Yeniden yerleştir</span>: düğümleri yeniden düzenler.
+6. <span class="ci-ui">Kenar etiketleri</span>: ilişkiyi (*çağırır*, *içe aktarır*, *okur*, …) her çizginin üzerine yazar.
+7. <span class="ci-ui">Ok tuşları seçer, Enter genişletir, + / - yakınlaştırır/uzaklaştırır, 0 sığdırır.</span>
+
+Fareyle: grafı taşımak için arka planı, bir düğümü taşımak için düğümü sürükleyin; seçmek için bir düğüme veya çizgiye tıklayın; genişletmek
+için bir düğüme çift tıklayın. Klavyeyle (önce tuvale tıklayın): ok tuşları seçimi o yöndeki en yakın düğüme taşır, <kbd>Enter</kbd>
+seçili düğümü genişletir, <kbd>+</kbd> / <kbd>-</kbd> yakınlaştırır/uzaklaştırır, <kbd>0</kbd> sığdırır, <kbd>Esc</kbd> seçimi temizler.
+
+**Yerleşimler.** Grup içeren graflar (mimari haritası, dosya grafı, projeler arası harita, yapı içeren bir bilgi grafı), bir grubun üyelerini
+bir arada tutan kuvvet yönlendirmeli bir yerleşim kullanır. Grup içermeyen bir bilgi grafı, hedef varlığın etrafında halkalar halinde
+yerleştirilir. Tarayıcı sekmesinde kaldığınız sürece konumlar her görünüm ve proje için hatırlanır; böylece bir görünüme döndüğünüzde aynı görüntüyü görürsünüz.
+
+Tuval geniş bir pencere gerektirir; dar bir pencerede <span class="ci-ui">Graf daha geniş bir ekran gerektiriyor; aynı ilişkiler aşağıda
+listelenmiştir.</span> iletisi ve <span class="ci-ui">Tabloyu göster</span> düğmesi görüntülenir. Tuval tarayıcıda başlatılamazsa: <span class="ci-ui">Graf tuvali
+bu tarayıcıda başlatılamadı; tablo görünümünü kullanın.</span>
+
+## Tablo görünümü {#the-table-view}
+
+<Screenshot
+  name="graph/table"
+  alt="owners tablosunun tablo görünümündeki bilgi grafı, seçili bir düğüm ve kanıtı"
+  marks={[
+    {n: 1, region: 'table'},
+    {n: 2, region: 'evidence'},
+  ]}
+/>
+
+1. <span class="ci-ui">Düğümler (…)</span>: <span class="ci-ui">Ad</span>, <span class="ci-ui">Tür</span>, <span class="ci-ui">Grup</span>,
+   <span class="ci-ui">Proje</span>, <span class="ci-ui">İlişkiler</span>, <span class="ci-ui">Kesinlik</span> ve <span
+   class="ci-ui">Konum</span>; ardından <span class="ci-ui">İlişkiler (…)</span>: <span class="ci-ui">Kaynak</span>, <span
+   class="ci-ui">İlişki</span>, <span class="ci-ui">Hedef</span>, <span class="ci-ui">Sayı</span> ve kesinlik. Hedef, <span
+   class="ci-ui">Odak</span> olarak işaretlenir. Bir ada tıklamak, tuvalde olduğu gibi onu seçer.
+2. Seçimin kanıtı.
+
+Tablolar, tuvalin gösterdiği öğelerin aynısını sıralanabilir biçimde ve sayfa başına 25 satır olarak gösterir; her grafı incelemek için erişilebilir bir yol sunar.
+
+## Kanıt paneli {#the-evidence-panel}
+
+<Screenshot
+  name="graph/evidence"
+  alt="Seçili bir düğümün kanıt paneli: bilgiler, görünümdeki ilişkiler ve eylemler"
+/>
+
+Bir **düğüm** için: adı ve türü, kesinliğiyle birlikte rolü (<span class="ci-ui">Rol: …</span>), duruma göre <span class="ci-ui">Çözümlenmemiş</span> veya <span
+class="ci-ui">Veritabanı kullanılamıyor</span>, bilgiler (<span class="ci-ui">Tanımlandığı yer</span>, <span class="ci-ui">Anahtar</span>,
+<span class="ci-ui">Veritabanı</span>, <span class="ci-ui">Üyeler</span>), bir grubun içeriği ve <span class="ci-ui">Görünümdeki ilişkiler
+(…)</span>. Eylemler:
+
+| Eylem | İşlevi |
+|---|---|
+| <span class="ci-ui">Gidenleri genişlet</span> / <span class="ci-ui">Gelenleri genişlet</span> | Düğümün diğer ilişkilerini grafa yükler (en fazla 40 genişletme: <span class="ci-ui">En fazla 40 düğüm genişletilebilir. Genişletmeleri sıfırlayın veya bir düğüme odaklanın.</span>) |
+| <span class="ci-ui">İçeriği yükle</span> | Bir grubun üyelerini yükler (bir klasörün dosyaları, bir sınıfın üyeleri) |
+| <span class="ci-ui">Grubu daralt</span> / <span class="ci-ui">Grubu genişlet</span> | Bu grubu daraltır veya açar |
+| <span class="ci-ui">Buraya odaklan</span> | Düğümü yeni bir grafın merkezi yapar |
+| <span class="ci-ui">Dosyayı aç</span> | Tanımın bulunduğu konumdaki [belge](./search#the-document-view) |
+| <span class="ci-ui">Varlığı aç</span> | [Bilgi Gezgini](./knowledge-explorer#an-entity) içindeki varlık |
+| <span class="ci-ui">Bilgi grafı</span> | Bu düğümün çevresindeki bilgi grafı |
+
+Bir **ilişki** için: bu çizgide birleştirilen <span class="ci-ui">… ilişki</span>, rozetler (<span class="ci-ui">Yapılandırılmış bağlantı</span>,
+<span class="ci-ui">projeler arası</span>, <span class="ci-ui">Döngü</span>, <span class="ci-ui">Toplanmış</span>, <span class="ci-ui">Bir sınırı
+geçiyor</span>), <span class="ci-ui">En güçlü kanıt: …. Aşağıdaki her satır, ilişkinin bulunduğu bir yerdir.</span> ve dosya, satırlar ve bir
+alıntı içeren kanıt satırları. Yapılandırılmış bir proje bağlantısında satır bulunmaz: <span class="ci-ui">Bu proje bağlantısını bir yönetici
+yapılandırdı; kaynak kanıtı yok.</span> Listelenenden daha fazla satır varsa: <span class="ci-ui">… kanıt satırı daha listelenmiyor.</span>
+
+## Dört görünüm {#the-four-views}
+
+### Mimari haritası {#architecture-map}
+
+Bir uygulamanın parçaları ve nasıl iletişim kurdukları: projeler, modüller (.NET için bir çözümün projeleri), hizmetler, uç noktalar,
+arka plan çalışanları, giriş noktaları ve veritabanları. İlişkiler birleştirilir: iki modül arasındaki tek bir çizgi, üyeleri arasındaki
+tüm çağrıları veya başvuruları temsil eder (<span class="ci-ui">Toplanmış</span>). Bir projenin [Yapı](./projects#structure) bölümü, <span
+class="ci-ui">Mimari harita</span> ile bu görünümü açar. Varsayılan minimum kesinlik *çıkarımsal* olduğundan, parçalar arasındaki ada dayalı bağlantılar da görünür;
+kodun kanıtladıklarını görmek için *doğrulanmış* seçeneğini seçin.
+
+### Dosya grafı {#file-graph}
+
+<Screenshot
+  name="graph/files"
+  alt="Gin'in dosya grafı: parametreler, klasörleri ve dosyaları içeren tuval ve gösterge"
+  marks={[
+    {n: 1, region: 'parameters'},
+    {n: 2, region: 'canvas'},
+    {n: 3, region: 'legend'},
+  ]}
+/>
+
+Tek bir projenin dizinleri ve dosyaları ([geçerli projeyle](./interface#the-project-switcher) başlar): dosyalar arasındaki içe aktarmalar, başvurular, çağrılar,
+veritabanı kullanımı ve dokümantasyon bağlantıları. Büyük bir projenin bir bölümüne bakmak için <span class="ci-ui">Klasör</span>, bir dosyayı merkeze almak için
+<span class="ci-ui">Dosya</span> girin. Okunabilir proje yoksa: <span class="ci-msg">Dosya grafı için okunabilir proje yok.</span>
+
+### Bilgi grafı {#knowledge-graph}
+
+<Screenshot
+  name="graph/knowledge"
+  alt="Spring PetClinic'in owners tablosunun çevresindeki, yapısını da içeren bilgi grafı: parametreler, eksiksizlik notları, tuval ve kanıt paneli"
+  marks={[
+    {n: 1, region: 'parameters'},
+    {n: 2, region: 'completeness'},
+    {n: 3, region: 'canvas'},
+    {n: 4, region: 'evidence'},
+  ]}
+/>
+
+Seçilen derinliğe kadar bir varlığın çevresi. Hedef yoksa: <span class="ci-ui">Henüz graf yok</span> — <span class="ci-ui">Çevresini keşfetmek için bir
+varlık anahtarı veya adı girin (örneğin table:sales.orders veya OrderService).</span> Ad birden fazla varlıkla eşleştiğinde,
+listeden birini seçin.
+
+### Projeler arası harita {#cross-project-map}
+
+Tüm projeleriniz, bir yöneticinin yapılandırdığı [bağlantılar](./projects#linked-projects) (kesikli çizgiyle, <span class="ci-ui">Yapılandırılmış proje
+bağlantısı</span>) ve ContextIndex'in projeler arasında çözümlediği ilişkiler (bir istemcinin arka ucun uç noktasını çağırması, paylaşılan bir tablo). <span
+class="ci-ui">İlişkileri gösterilecek proje</span> seçeneği, bir projenin projeler arası ilişkilerini ayrıntılı olarak listeler.
+
+## Eksiksizlik {#completeness}
+
+Büyük graflar sınırlara ulaşıldığında kesilir ve gezgin bunu grafın üstünde belirtir:
+
+| Not | Anlamı |
+|---|---|
+| <span class="ci-msg">… düğüm sınırında … düğüm dışarıda bırakıldı. Daha az düğüm genişletin, filtreleyin veya sınırı yükseltin.</span> | *Maks. düğüm* sınırına ulaşıldı. |
+| <span class="ci-msg">… ilişki dışarıda bırakıldı (kenar sınırı … veya atlanan düğümler).</span> | |
+| <span class="ci-msg">Bu büyük proje için sunucu tarafı tarama sınırına ulaşıldı; daha fazlasını görmek için bir klasör açın veya bir dosyaya odaklanın.</span> | *Klasör* veya *Dosya* kullanın. |
+| <span class="ci-msg">Derinlik sınırına ulaşıldı; daha uzak ilişkiler olabilir.</span> | |
+| <span class="ci-msg">… başvuru dizinlenmiş bir varlığa çözümlenemedi ve gösterilmiyor.</span> | |
+| <span class="ci-msg">… çıkarımsal (olası) ilişki hariç tutuldu; bunları incelemek için minimum kesinlik olarak Çıkarımsal'ı seçin.</span> | |
+| <span class="ci-msg">… düğüm tür filtresi tarafından gizlendi.</span> | |
+| <span class="ci-msg">… bağımlılık döngüsü algılandı (vurgulanmış).</span> | Döngüler kendilerine özgü bir renkle çizilir. |
+| <span class="ci-msg">'…' projesi okunamadı (…); grafın bu kısmı eksik.</span> | Bir proje veritabanı yanıt vermedi. |
+| <span class="ci-ui">Gösterilecek bir şey yok</span> · <span class="ci-ui">Filtreler tüm düğümleri gizliyor veya parametrelerle eşleşen bir şey yok.</span> | Filtreleri gevşetin. |
+| <span class="ci-ui">Bu gezgin görünümü mevcut değil.</span> | Yanlış bir adres. |
+
+Graf hesaplanamadığında (bilinmeyen bir dosya, varlık veya proje), ileti <span class="ci-ui">Projeyi, dosyayı veya varlığı kontrol edip
+yeniden deneyin.</span> metniyle birlikte gösterilir.
+
+## Mermaid dışa aktarımı {#mermaid-export}
+
+<Screenshot
+  name="graph/mermaid"
+  alt="Akış şemasının kaynak metnini, Mermaid kopyala ve Mermaid indir düğmelerini içeren Mermaid dışa aktarım iletişim kutusu"
+/>
+
+<span class="ci-ui">Tam olarak gösterilenin akış şeması (gruplar alt graflara dönüşür). Markdown'a veya bir Mermaid düzenleyicisine yapıştırın.</span> <span
+class="ci-ui">Mermaid kopyala</span> metni kopyalar, <span class="ci-ui">Mermaid indir</span> dosya olarak kaydeder.
+
+## Kullanım senaryoları {#use-cases}
+
+- **Bir uygulamayı tanıma.** Projenin yapıya göre gruplandırılmış mimari haritası: modüller ve birbirlerini nasıl çağırdıkları.
+- **Bir klasörün karmaşık ilişkilerini çözme.** *Klasör* ayarlanmış, *Yalnızca doğrulanmış* seçilmiş ve döngüsel içe aktarmalar için göstergede *Bir döngüde* bulunan dosya grafı.
+- **Bir tablonun çevresindeki her şey.** Hedefi `table:orders` olan bilgi grafı, sütunları ve anahtarları için *Yapıyı dahil et*.
+- **Sistemler arasındaki yapının belgelenmesi.** Projeler arası harita, *Mermaid dışa aktarımı*, mimari belgesine yapıştırma.
+
+## İlgili sayfalar {#related}
+
+- [Bilgi Gezgini](./knowledge-explorer) ve [Etki Analizi](./impact-analysis)
+- [Projeler](./projects#structure): bir projenin yapısı
+- [MCP araçları](../mcp/tools): kodlama ajanları için `get_architecture_map` ve `get_cross_project_map`

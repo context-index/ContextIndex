@@ -1,0 +1,512 @@
+---
+title: İlk çalıştırma kurulumu
+description: Kurulum token'ı, veritabanı ve ilk yönetici, kurtarma kodları ve isteğe bağlı e-posta adımı. İlk çalıştırma kurulumunun her alanı, her denetimi ve her mesajı.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex ilk kez başlatıldığında hiç kullanıcısı yoktur. İlk yönetici oluşturulana kadar web arayüzünün her sayfası
+**kurulum sayfasını** (`/account/setup`) açar. Kurulum üç adımdan oluşur:
+
+1. Kurulum sayfasında: sunucunun konsolundan veya günlüğünden alınan tek kullanımlık **kurulum token'ı**, kullanıcıları, ayarları ve
+   projeleri saklayan **veritabanı** ve **yönetici hesabı** (<span class="ci-ui">İlk çalıştırma · adım 1/3</span>).
+2. Yöneticinin **kurtarma kodları** (<span class="ci-ui">İlk çalıştırma · adım 2/3</span>).
+3. İsteğe bağlı olarak bir test mesajıyla **e-posta (SMTP)** (<span class="ci-ui">İlk çalıştırma · adım 3/3 (isteğe bağlı)</span>).
+
+Çoğu kurulumda yalnızca token ve parola gerekir: SQLite varsayılandır ve giriş gerektirmez.
+
+<Screenshot
+  name="setup/page"
+  alt="İlk çalıştırma kurulum sayfası: SQLite ile veritabanı adımı ve yönetici adımı"
+  marks={[
+    {n: 1, region: 'database'},
+    {n: 2, region: 'administrator'},
+  ]}
+/>
+
+1. **Veritabanı**: kullanıcıların, ayarların ve projelerin saklandığı yer. PostgreSQL seçmediğiniz sürece SQLite kullanılır.
+2. **Yönetici**: ilk hesap. Yönetici rolünü alır ve hemen oturum açılır.
+
+İkisinin üstündeki <span class="ci-ui">Kurulum token'ı</span> bölümü, token'ı nerede bulacağınızı belirtir ([aşağıda](#the-setup-token)).
+
+:::info[Kurulum sayfası ne zaman görünür]
+
+- Yalnızca hiç kullanıcı yokken. Yönetici oluşturulur oluşturulmaz `/account/setup` sizi oturum açma sayfasına gönderir.
+- O zamana kadar arayüzün her sayfası buraya yönlendirir. HTTP API (`/api`), MCP uç noktası (`/mcp`), `/health` ve statik
+  dosyalar yönlendirilmez; böylece sistem durumu denetimleri kurulum sırasında çalışmaya devam eder.
+- Sayfa başlığında <span class="ci-ui">İlk çalıştırma · adım 1/3</span> ve <span class="ci-ui">ContextIndex'e hoş geldiniz</span> yazıları yer alır:
+  <span class="ci-ui">İlk yönetici hesabını oluşturun. Parola en az 12 karakter olmalıdır.</span>
+
+:::
+
+## Başlamadan önce {#before-you-start}
+
+| Soru | Yanıt |
+|---|---|
+| Hangi veritabanı? | Tek bir makine için **SQLite**: yüklenecek veya girilecek bir şey yoktur. Bir ekip sunucusu veya çok sayıda büyük proje için **pgvector ile PostgreSQL**. Aşağıdaki [karşılaştırmaya](#sqlite-or-postgresql) bakın. |
+| Kurulum token'ı gerekli mi? | Evet, aynı makinedeki bir tarayıcıda da her zaman gereklidir. Sunucunun konsolunda veya günlüğünde bulunur: [Kurulum token'ı](#the-setup-token) bölümüne bakın. |
+| Nasıl bir parola? | En az 4 farklı karakter içeren en az 12 karakter. |
+| E-posta gerekli mi? | Hayır. Bir SMTP sunucusuyla ContextIndex bildirim gönderir ve kullanıcılar unuttukları parolayı e-postayla sıfırlayabilir; SMTP sunucusu olmadan da [kurtarma kodları](#step-2--recovery-codes) çalışır. Daha sonra ayarlayabilirsiniz. |
+
+### SQLite mı, PostgreSQL mi? {#sqlite-or-postgresql}
+
+| | SQLite (varsayılan) | pgvector ile PostgreSQL |
+|---|---|---|
+| Kurulum | Yerleşik: [veri dizininde](../administration/data-directory) bir dosya | pgvector uzantısı olan bir PostgreSQL sunucusu (13 veya daha yeni) |
+| Kurulumda girilecek bilgiler | Yok | Sunucu, bağlantı noktası, CREATEDB yetkisine sahip bir rol, parola, veritabanı adı, TLS modu |
+| Uygun olduğu kullanım | Tek makine, kişisel kullanım, değerlendirme | Ekip sunucuları, çok sayıda veya çok büyük projeler, merkezi yedeklemeler |
+| Proje verileri | Veri dizininde proje başına bir SQLite veritabanı | Her proje kendi PostgreSQL veritabanını alabilir |
+
+:::warning[Şimdi seçin]
+
+Bu seçim bir veritabanı taşıma yöntemi değildir. Yönetim veritabanını daha sonra değiştirirseniz (Yönetim → Veritabanı), ContextIndex orada
+**boş** bir veritabanıyla başlar: kullanıcılar, ayarlar ve projeler kopyalanmaz. Değişiklikten sonra projeleri yeniden dizinleyin.
+
+:::
+
+## Adım 1 · Veritabanı {#step-1--database}
+
+### SQLite (varsayılan) {#sqlite-the-default}
+
+<Screenshot
+  name="setup/database-sqlite"
+  alt="SQLite ile veritabanı adımı: mevcut veritabanı ve Bunun yerine PostgreSQL kullan düğmesi"
+  marks={[
+    {n: 1, region: 'current'},
+    {n: 2, region: 'use-postgres'},
+  ]}
+/>
+
+1. <span class="ci-ui">Kullanıcılar, ayarlar ve projeler SQLite (yerel dosya) içinde saklanır.</span> Kullanılan veritabanı. Altında:
+   <span class="ci-ui">SQLite varsayılandır ve tek bir makine için önerilir; giriş gerektirmez. Şimdi seçin: yönetim
+   veritabanını sonradan değiştirmek boş bir veritabanıyla başlar.</span>
+2. <span class="ci-ui">Bunun yerine PostgreSQL kullan</span>, PostgreSQL formunu açar. Yalnızca bu derleme
+   PostgreSQL sağlayıcısını içeriyorsa gösterilir.
+
+SQLite ile 1. adımda yapılacak bir şey yoktur: [yönetici adımıyla](#step-2--administrator) devam edin.
+
+:::note[SQLite kullan (varsayılan)]
+
+PostgreSQL daha önce seçildiyse ve yönetici oluşturulmadan önce sunucu yeniden başlatıldıysa, bu adım mevcut veritabanını
+(PostgreSQL) ve bunun yerine <span class="ci-ui">SQLite kullan (varsayılan)</span> düğmesini gösterir. Bu düğme, [PostgreSQL seçildiğinde](#after-choosing-postgresql-the-automatic-restart)
+olduğu gibi, seçimi SQLite olarak kaydeder ve ContextIndex'i yeniden başlatır.
+
+:::
+
+### PostgreSQL {#postgresql}
+
+<span class="ci-ui">Bunun yerine PostgreSQL kullan</span>, PostgreSQL formunu şu ipucuyla gösterir: <span class="ci-ui">Bir sunucuda
+pgvector ile PostgreSQL. Her proje kendi veritabanını alabileceğinden kullanıcının CREATEDB yetkisi olmalıdır. Yalnızca tüm denetimler
+geçerse devam edebilirsiniz; bağlantı Veritabanı bağlantıları altında da kaydedilir.</span>
+
+<Screenshot
+  name="setup/postgres-form"
+  alt="Kurulumun PostgreSQL formu: ana bilgisayar, bağlantı noktası, hazırlık kullanıcısı, parola, yönetim veritabanı adı, TLS modu ve düğmeler"
+  marks={[
+    {n: 1, region: 'host'},
+    {n: 2, region: 'port'},
+    {n: 3, region: 'user'},
+    {n: 4, region: 'password'},
+    {n: 5, region: 'database'},
+    {n: 6, region: 'tls'},
+    {n: 7, region: 'test'},
+    {n: 8, region: 'use'},
+    {n: 9, region: 'back'},
+  ]}
+/>
+
+| # | Alan veya düğme | Zorunlu | Varsayılan | Kurallar ve mesajlar |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui">Ana bilgisayar adı veya IP adresi</span> | evet | – | En fazla 253 karakter. Geçersiz veya boş: <span class="ci-msg">Bir ana bilgisayar adı veya IP adresi girin.</span> |
+| 2 | <span class="ci-ui">Bağlantı noktası</span> | evet | 5432 | 1 ile 65535 arasında: <span class="ci-msg">Bağlantı noktası 1 ile 65535 arasında olmalıdır.</span> |
+| 3 | <span class="ci-ui">Hazırlık kullanıcısı</span> | evet | – | En fazla 63 karakterlik bir PostgreSQL rolü. Yardım metni: <span class="ci-ui">CREATEDB gerektirir; proje veritabanlarının ve şemalarının sahibidir.</span> Geçersiz: <span class="ci-msg">Geçerli bir PostgreSQL rol adı girin.</span> |
+| 4 | <span class="ci-ui">Parola</span> | evet | – | En fazla 1024 karakter. Boş: <span class="ci-msg">Parola gereklidir.</span> Çok uzun: <span class="ci-msg">Parola çok uzun.</span> |
+| 5 | <span class="ci-ui">Yönetim veritabanı adı</span> | evet | `contextindex` | 1 ile 63 karakter arasında: harfler, rakamlar, `_` ve `-`. Mevcut değilse taşımalar tarafından oluşturulur. Geçersiz: <span class="ci-msg">Geçerli bir veritabanı adı girin.</span> |
+| 6 | <span class="ci-ui">SSL/TLS modu</span> | hayır | Tercih et | [TLS modlarına](#tls-modes) bakın. |
+| 7 | <span class="ci-ui">Bağlantıyı test et</span> | | | [Denetimleri](#what-test-connection-checks) çalıştırır. Hiçbir şey kaydetmez ve sunucuda hiçbir şeyi değiştirmez. |
+| 8 | <span class="ci-ui">Test et ve PostgreSQL kullan</span> | | | Denetimleri yeniden çalıştırır. Gerekli tüm denetimler geçtiğinde PostgreSQL seçimini kaydeder ve [ContextIndex'i yeniden başlatır](#after-choosing-postgresql-the-automatic-restart); aksi takdirde seçim [reddedilir](#test-and-use-postgresql-was-refused). |
+| 9 | <span class="ci-ui">SQLite'a dön</span> | | | SQLite görünümüne döner. Hiçbir şey kaydedilmez. |
+
+Formda bir alan daha vardır: <span class="ci-ui">Kurulum token'ı</span> ([Kurulum token'ı](#the-setup-token) bölümüne bakın). Token bu tarayıcıda
+kabul edildikten sonra alan boş bırakılabilir: <span class="ci-ui">Kurulum token'ı bu tarayıcıda kabul edildi: bu alanı boş
+bırakabilirsiniz.</span>
+
+:::tip[Parola asla geri gönderilmez]
+
+Bir testten sonra sayfa, parola dışındaki değerlerinizi yeniden gösterir: <span class="ci-ui">Parolayı yeniden girin: tarayıcıya asla geri
+gönderilmez.</span> Sonraki her testten önce parolayı girin.
+
+:::
+
+Yanlış bir değer, herhangi bir test yapılmadan önce denetimlerin üstünde bildirilir. Örneğin: boşluk içeren bir veritabanı adı.
+
+<Screenshot name="setup/postgres-invalid-name" alt="Doğrulama mesajı: Geçerli bir veritabanı adı girin." width={520} />
+
+#### TLS modları {#tls-modes}
+
+| Seçenek | Anlamı |
+|---|---|
+| <span class="ci-ui">Tercih et (sunulduğunda TLS)</span> | Sunucu TLS sunuyorsa şifrelenir, aksi takdirde şifrelenmez. Sunucu sertifikası **doğrulanmaz**. |
+| <span class="ci-ui">Zorunlu</span> | Şifrelenir; sertifika ve ana bilgisayar adı doğrulanır. Sunucunun bu ana bilgisayar adı için geçerli bir sertifikası yoksa bağlantı başarısız olur. |
+| <span class="ci-ui">Devre dışı (şifresiz)</span> | TLS kullanılmaz. Yalnızca aynı makinedeki veya güvenilir bir ağdaki sunucu için kullanın. |
+
+### Bağlantıyı test et neleri denetler {#what-test-connection-checks}
+
+Test, hazırlık kullanıcısıyla sunucunun `postgres` veritabanına bağlanır (zaman aşımı 15 saniye) ve aşağıdakileri denetler.
+Her satır bir durum gösterir: <span class="ci-ui">Doğrulandı</span>, <span class="ci-ui">İzin verilmiyor</span>,
+<span class="ci-ui">Başarısız</span> veya <span class="ci-ui">Bilinmiyor – test edilmedi</span>.
+
+| Denetim | Neyi doğrular | Devam etmek için gerekli mi |
+|---|---|---|
+| <span class="ci-ui">Sunucu bağlantısı</span> | Sunucu, belirtilen ana bilgisayar ve bağlantı noktasında yanıt verir. | evet |
+| <span class="ci-ui">Kimlik doğrulama</span> | Kullanıcı adı ve parola kabul edilir: <span class="ci-ui">'…' olarak oturum açıldı.</span> | evet |
+| <span class="ci-ui">PostgreSQL sürümü</span> | Sürüm 13 veya daha yeni. Daha eskiyse: <span class="ci-msg">PostgreSQL … desteklenmiyor; 13 veya daha yeni bir sürüm gereklidir.</span> | evet |
+| <span class="ci-ui">TLS</span> | Bağlantının şifrelenip şifrelenmediği ve sertifikanın nasıl doğrulandığı. | hayır (uyarı) |
+| <span class="ci-ui">Veritabanı oluşturma ayrıcalığı</span> | Rolün CREATEDB yetkisi vardır veya rol bir süper kullanıcıdır. | evet |
+| <span class="ci-ui">pgvector kullanılabilir</span> | pgvector uzantısı sunucuda yüklüdür. | evet |
+| <span class="ci-ui">Yeni veritabanlarında pgvector</span> | Yeni proje veritabanlarında pgvector etkinleştirilebilir (süper kullanıcı, güvenilir uzantı veya template1 içine yüklenmiş olması). | evet |
+| <span class="ci-ui">Şema ve taşıma ayrıcalıkları</span> | Rol, proje veritabanlarının sahibi olabilir ve şemalarını taşıyabilir (CREATEDB yetkisine bağlıdır). | CREATEDB yetkisine bağlıdır |
+| <span class="ci-ui">Çalışma zamanı rolü</span> | Kurulumda her zaman <span class="ci-ui">Bilinmiyor – test edilmedi</span>: burada ayrı bir çalışma zamanı rolü yapılandırılmaz. | başarısız olmamalıdır |
+| <span class="ci-ui">Mevcut proje veritabanları</span> | Kurulumda her zaman bilinmiyor: henüz hiçbir proje sunucuyu kullanmaz. | hayır |
+| <span class="ci-ui">Hazırlık testi</span> | Kurulumda çalıştırılmaz (geçici bir veritabanı oluştururdu). | hayır |
+
+Listenin üstündeki özet, sunucunun kullanılıp kullanılamayacağını belirtir:
+<span class="ci-ui">Proje veritabanlarını hazırlamaya hazır (… ms içinde test edildi).</span> veya <span class="ci-ui">Bu ayarlarla henüz yeni proje veritabanları
+hazırlanamıyor. Aşağıdaki öğeleri kontrol edin.</span>
+
+Örnek: TLS olmayan bir sunucuda CREATEDB yetkisi olmayan bir rol.
+
+<Screenshot
+  name="setup/checks-no-createdb"
+  alt="CREATEDB yetkisi olmayan bir rol için Bağlantıyı test et sonuçları: Veritabanı oluşturma ayrıcalığına izin verilmiyor"
+/>
+
+Bu örnekteki mesajlar ve yapılması gerekenler:
+
+| Denetim | Mesaj | Çözüm |
+|---|---|---|
+| <span class="ci-ui">TLS</span> | <span class="ci-msg">Sunucu TLS anlaşması yapmadı: bağlantı şifrelenmemiş. Sunucuda ssl'i etkinleştirin veya require TLS modunu kullanın.</span> | Devam etmeyi engellemez. Uzak bir sunucu için `postgresql.conf` dosyasında bir sertifikayla `ssl = on` ayarını etkinleştirin ve <span class="ci-ui">Zorunlu</span> seçeneğini seçin. <span class="ci-ui">Devre dışı (şifresiz)</span> seçildiğinde denetimde <span class="ci-ui">Bu profil için TLS devre dışı: kimlik bilgileri ve veriler şifrelenmeden iletilir.</span> yazısı görünür. |
+| <span class="ci-ui">Veritabanı oluşturma ayrıcalığı</span> | <span class="ci-msg">'ctxdocs_user' veritabanı oluşturamıyor. Şu komutla yetki verin: ALTER ROLE "ctxdocs_user" CREATEDB;</span> | Belirtilen ifadeyi süper kullanıcı olarak çalıştırın, ardından yeniden test edin. |
+| <span class="ci-ui">Yeni veritabanlarında pgvector</span> | <span class="ci-msg">pgvector bu sunucuda güvenilir bir uzantı değil: yalnızca bir süper kullanıcı etkinleştirebilir. template1 içine yükleyin (yeni veritabanları devralır) veya güvenilir olarak işaretleyin.</span> | [pgvector kullanılamıyor](../troubleshooting/pgvector-not-available#enable-pgvector-for-new-databases-template1) bölümüne bakın. |
+| <span class="ci-ui">Şema ve taşıma ayrıcalıkları</span> | <span class="ci-msg">CREATEDB olmadan bu rol proje veritabanlarına ve şemalarına sahip olamaz.</span> | CREATEDB ile birlikte çözülür. |
+
+:::tip[ContextIndex için bir rol]
+
+Süper kullanıcı `postgres` yerine CREATEDB yetkisine sahip özel bir rol oluşturun. Süper kullanıcı çalışır (bu durumda denetimde
+<span class="ci-ui">'postgres' bir süper kullanıcı (yalnızca CREATEDB yetkisine sahip bir rol yeterlidir ve daha güvenlidir).</span> yazısı görünür), ancak yalnızca
+CREATEDB yetkisine sahip bir rol daha güvenlidir:
+
+```sql
+CREATE ROLE contextindex LOGIN CREATEDB PASSWORD 'choose-a-long-password';
+```
+
+:::
+
+### Test et ve PostgreSQL kullan reddedildi {#test-and-use-postgresql-was-refused}
+
+<span class="ci-ui">Test et ve PostgreSQL kullan</span>, seçimi yalnızca gerekli tüm denetimler geçtiğinde kaydeder. Aksi takdirde hiçbir şey
+kaydedilmez ve sayfa, nedeni denetimlerin üstünde gösterir:
+
+<Screenshot
+  name="setup/postgres-refused"
+  alt="Rolün CREATEDB yetkisi olmadığı için Test et ve PostgreSQL kullan reddedildi"
+  marks={[
+    {n: 1, region: 'password-again'},
+    {n: 2, region: 'refused'},
+    {n: 3, region: 'createdb'},
+  ]}
+/>
+
+1. Parola alanı yeniden boştur: sonraki deneme için parolayı girin.
+2. <span class="ci-msg">PostgreSQL seçilmedi: önce aşağıdaki tüm denetimlerin geçmesi gerekir (başarısız veya izin verilmedi olarak
+   işaretlenenleri düzeltin).</span> CREATEDB yetkisi yoksa ikinci bir mesaj neden gerekli olduğunu açıklar: <span class="ci-msg">PostgreSQL henüz yeni projeler için
+   kullanılamaz: her proje kendi veritabanını alabildiğinden hazırlama kullanıcısının CREATEDB yetkisi olmalıdır. Yetkiyi verin (CREATEDB
+   denetimine bakın) ve yeniden test edin.</span>
+3. Düzeltilmesi gereken denetim ve onu düzelten ifade.
+
+Sorun **pgvector** ise <span class="ci-ui">pgvector kullanılabilir</span> denetiminde
+<span class="ci-msg">pgvector uzantısı sunucuda yüklü değil. Bu PostgreSQL sürümü için pgvector paketini
+yükleyin.</span> yazısı görünür. [pgvector kullanılamıyor](../troubleshooting/pgvector-not-available) sayfası her platformda
+kurulumu açıklar.
+
+### PostgreSQL seçildikten sonra: otomatik yeniden başlatma {#after-choosing-postgresql-the-automatic-restart}
+
+Tüm denetimler geçtiğinde <span class="ci-ui">Test et ve PostgreSQL kullan</span>:
+
+1. veri dizinindeki `database.json` dosyasında yönetim veritabanı olarak PostgreSQL seçimini kaydeder. Bağlantı dizesi,
+   kurulumun anahtarlarıyla şifrelenir. Taşımaların tabloları oluşturması gerektiğinden hazırlık kullanıcısı yönetim veritabanının sahibidir;
+2. yeniden başlatma için bağlantının şifrelenmiş bir kopyasını tutar ve bir denetim kaydı yazar (`database.selection-saved`);
+3. aynı işlem içinde **ContextIndex'i yeniden başlatır**. Sayfada <span class="ci-ui">Yeni veritabanıyla yeniden başlatılıyor</span> ve
+   <span class="ci-ui">ContextIndex yeniden başlıyor ve yönetim veritabanını oluşturuyor. Hazır olur olmaz bu sayfa yönetici hesabıyla
+   devam eder.</span> yazıları görünür. Her saniye kontrol eder ve kendiliğinden devam eder;
+4. yeniden başlatmanın ardından taşımalar, yönetim veritabanını (5. alanda adlandırılan) ve tablolarını oluşturur; bağlantı
+   **Yönetim → Veritabanı bağlantıları** altında kaydedilir, böylece sunucu bilgilerini yeniden girmeden proje veritabanları oluşturulabilir.
+
+Ardından kurulum sayfası, mevcut veritabanı PostgreSQL olacak şekilde yeniden açılır: [yönetici adımıyla](#step-2--administrator) devam edin.
+
+:::note[Sayfa devam etmezse]
+
+Yeniden başlatma genellikle birkaç saniye sürer. Sayfa beklemeye devam ederse mesajın altındaki <span class="ci-ui">Devam</span> seçeneğini seçin.
+Sunucu günlüğü, bağlantının Veritabanı bağlantıları altında kaydedilemediğini gösteriyorsa (`First-run setup: the PostgreSQL
+connection could not be saved under Database connections; enter it there`), yönetim veritabanı çalışıyordur; bağlantıyı
+kurulumdan sonra Yönetim → Veritabanı bağlantıları altında ekleyin.
+
+:::
+
+### Veritabanı yapılandırmayla belirlendiğinde {#when-the-database-is-set-by-configuration}
+
+`ContextIndex:Database:Provider` ayarı (`ContextIndex__Database__Provider` ortam değişkeni) veya bir bağlantı dizesi
+(`ContextIndex__Database__ConnectionString`), `appsettings.json` dosyasında ya da ortamda ayarlanmışsa yapılandırma belirleyicidir. Bu
+durumda adım salt okunurdur:
+
+<Screenshot
+  name="setup/central-database"
+  alt="Veritabanı yapılandırmayla belirlendiğinde veritabanı adımı"
+  marks={[{n: 1, region: 'configured'}]}
+/>
+
+1. <span class="ci-msg">Veritabanı yapılandırmayla belirlenmiştir (appsettings veya ortam değişkenleri): SQLite (yerel dosya).</span>
+
+Başka bir veritabanı kullanmak için yapılandırmayı değiştirin ve ContextIndex'i yeniden başlatın. Bu, Docker Compose ve
+veritabanının dağıtımın bir parçası olduğu yönetilen dağıtımlar için olağan kurulumdur.
+
+## Adım 2 · Yönetici {#step-2--administrator}
+
+<Screenshot
+  name="setup/administrator"
+  alt="Yönetici adımı: kullanıcı adı, görünen ad, parola, onay ve Yönetici oluştur"
+  marks={[
+    {n: 1, region: 'user-name'},
+    {n: 2, region: 'display-name'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'confirm'},
+    {n: 5, region: 'create'},
+  ]}
+/>
+
+| # | Alan veya düğme | Zorunlu | Varsayılan | Kurallar |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui">Kullanıcı adı</span> | evet | `admin` | En fazla 64 karakter: harfler, rakamlar ve `- . _ @ +`. Oturum açmak için kullanılır. |
+| 2 | <span class="ci-ui">Görünen ad</span> | hayır | `Administrator` | En fazla 120 karakter. Arayüzde ve denetim günlüğünde gösterilir. Boşsa kullanıcı adı kullanılır. |
+| 3 | <span class="ci-ui">Parola</span> | evet | – | <span class="ci-ui">En az 4 farklı karakter içeren en az 12 karakter.</span> En fazla 256 karakter. |
+| 4 | <span class="ci-ui">Parolayı onaylayın</span> | evet | – | Aynı parolayı yeniden girin. |
+| 5 | <span class="ci-ui">Yönetici oluştur</span> | | | Hesabı Yönetici rolüyle oluşturur, oturumunuzu açar ve [kurtarma kodlarını](#step-2--recovery-codes) açar. |
+
+Formun iki bölümü daha yukarıdaki görselde işaretlenmemiştir:
+
+- <span class="ci-ui">Kurulum token'ı</span> (zorunlu): <span class="ci-ui">Sunucunun konsolundaki veya günlüğündeki kurulum token'ı (yukarıdaki
+  “Kurulum token'ı” bölümüne bakın).</span> Biçim: `XXXXX-XXXXX-XXXXX-XXXXX`.
+- <span class="ci-ui">Anonim kullanım istatistikleri</span>: <span class="ci-ui">Anonim kullanım istatistiklerini paylaş</span> ve
+  <span class="ci-ui">Özellik kullanımını dahil et</span>, ikisi de önceden seçilidir (<span class="ci-ui">Önerilen</span>); bir açıklama ve
+  gönderilecek gerçek raporu (<span class="ci-ui">Sonraki rapor
+  (önizleme)</span>, `/account/setup/usage-statistics`) yeni bir sekmede açan <span class="ci-ui">Sonraki raporun önizlemesi</span> bulunur. Her ikisi de daha sonra Yönetim → Kullanım istatistikleri altında değiştirilebilir
+  ([Anonim kullanım istatistikleri](../administration/usage-statistics)).
+
+<Screenshot
+  name="setup/administrator-token"
+  alt="Yönetici adımında parolanın altı: Kurulum token'ı alanı ve anonim kullanım istatistiklerinin iki seçeneği"
+  marks={[
+    {n: 1, region: 'token'},
+    {n: 2, region: 'usage'},
+  ]}
+/>
+
+1. <span class="ci-ui">Kurulum token'ı</span>.
+2. <span class="ci-ui">Anonim kullanım istatistiklerini paylaş</span> ve <span class="ci-ui">Özellik kullanımını dahil et</span>.
+
+Seçeneklerin altında açıklama (nelerin gönderildiği, nelerin asla gönderilmediği), ardından:
+
+<Screenshot
+  name="setup/administrator-create"
+  alt="Yönetici adımının sonu: Sonraki raporun önizlemesi ve Yönetici oluştur"
+  marks={[
+    {n: 1, region: 'preview'},
+    {n: 2, region: 'create'},
+  ]}
+/>
+
+1. <span class="ci-ui">Sonraki raporun önizlemesi</span>.
+2. <span class="ci-ui">Yönetici oluştur</span>.
+
+Düğmenin altında: <span class="ci-ui">Sonraki adımlar: hesabın kurtarma kodlarını kaydedin, isteğe bağlı olarak e-postayı ayarlayın, ardından kod ve
+dokümantasyon klasörleriyle bir proje ekleyip kodlama ajanınızı bağlayın.</span>
+
+:::tip[Parola yöneticisi kullanın]
+
+En az on iki karakter gerekir. Oluşturulmuş bir parola ifadesini yazmak daha kolay, tahmin etmek ise daha zordur. Sonraki adımın kurtarma kodlarını
+aynı parola yöneticisinde (ayrı bir kayıtta) saklayın: parolayı unutursanız yeniden erişim sağlamanızı sağlarlar.
+
+:::
+
+## Adım 2 · Kurtarma kodları {#step-2--recovery-codes}
+
+<span class="ci-ui">Yönetici oluştur</span> seçeneğinin hemen ardından <span class="ci-ui">Kurtarma kodları</span> sayfası açılır
+(<span class="ci-ui">İlk çalıştırma · adım 2/3</span>): <span class="ci-ui">Yönetici hesabı hazır. Devam etmeden önce 10 kurtarma kodunu kaydedin: yalnızca şimdi gösterilirler.</span>
+
+<Screenshot
+  name="setup/recovery-codes"
+  alt="İlk çalıştırma kurulumunun 2. adımı: yöneticinin on kurtarma kodu, Kopyala, İndir ve Yazdır seçenekleri, onay ve Devam"
+  marks={[
+    {n: 1, region: 'codes'},
+    {n: 2, region: 'actions'},
+    {n: 3, region: 'confirm'},
+    {n: 4, region: 'continue'},
+  ]}
+/>
+
+1. Her biri bir kez kullanılabilen on kod (`xxxxx-xxxxx`).
+2. <span class="ci-ui">Kopyala</span>, <span class="ci-ui">İndir (.txt)</span> ve <span class="ci-ui">Yazdır</span>.
+3. <span class="ci-ui">Kurtarma kodlarımı kaydettim</span>.
+4. <span class="ci-ui">Devam</span>: e-posta adımını açar.
+
+<span class="ci-ui">Parolanızı unutursanız, onu yalnızca bu kodlardan biriyle (her biri bir kez çalışır), bir yönetici aracılığıyla veya sunucuda 'contextindex reset-password' komutuyla sıfırlayabilirsiniz. E-posta ile sıfırlama bağlantısı yalnızca e-posta (SMTP) ayarlandığında vardır.</span>
+
+Siz onaylayana kadar ContextIndex yalnızca bu sayfayı (ve <span class="ci-ui">Oturumu kapat</span> seçeneğini) gösterir. Sayfayı yeniden yüklediğinizde yeni bir kod kümesi gösterilir;
+önceki kaydedilmemiş küme artık çalışmaz. Kodlar hakkında daha fazla bilgi: [Oturum açma ve hesap güvenliği](../user-guide/signing-in#recovery-codes).
+
+## Adım 3 · E-posta (isteğe bağlı) {#step-3--e-mail-optional}
+
+<span class="ci-ui">E-posta (isteğe bağlı)</span> (`/account/setup/email`, <span class="ci-ui">İlk çalıştırma · adım 3/3 (isteğe bağlı)</span>):
+<span class="ci-ui">Bir SMTP sunucusuyla ContextIndex bildirimleri e-postayla gönderir ve kullanıcılar unutulan parolayı bir bağlantıyla sıfırlayabilir (oturum açma sayfasında “Parolanızı mı unuttunuz?”). Olmadan da kurtarma kodları çalışır.</span>
+
+<Screenshot
+  name="setup/email"
+  alt="İlk çalıştırma kurulumunun 3. adımı: SMTP sunucusu, bağlantı noktası, bağlantı güvenliği, kullanıcı adı, parola, gönderen, e-posta adresiniz, Kaydet ve test mesajı gönder, Şimdilik atla"
+  marks={[
+    {n: 1, region: 'server'},
+    {n: 2, region: 'credentials'},
+    {n: 3, region: 'sender'},
+    {n: 4, region: 'test-to'},
+    {n: 5, region: 'test'},
+    {n: 6, region: 'skip'},
+  ]}
+/>
+
+1. <span class="ci-ui">SMTP sunucusu</span>, <span class="ci-ui">Bağlantı noktası</span> ve <span class="ci-ui">Bağlantı güvenliği</span>
+   (<span class="ci-ui">STARTTLS (zorunlu)</span>, <span class="ci-ui">TLS (örtük, SMTPS)</span> veya <span class="ci-ui">Yok (şifrelenmemiş)</span>; <span class="ci-ui">STARTTLS: genellikle 587 numaralı bağlantı noktası. TLS (örtük): genellikle 465 numaralı bağlantı noktası.</span>).
+2. Posta sunucusunun <span class="ci-ui">Kullanıcı adı</span> ve <span class="ci-ui">Parola</span> bilgileri (isteğe bağlı; <span class="ci-ui">Bir daha gösterilmez. Kayıtlı bir parolayı korumak için boş bırakın.</span>).
+3. <span class="ci-ui">Gönderen adresi</span> (zorunlu) ve <span class="ci-ui">Gönderen adı</span>.
+4. <span class="ci-ui">E-posta adresiniz</span>: <span class="ci-ui">Test mesajını alır ve hesabınıza kaydedilir (bildirimler, parola sıfırlama).</span>
+5. <span class="ci-ui">Kaydet ve test mesajı gönder</span>: ayarları
+   [Bildirimler](../administration/notifications#e-mail-smtp) sayfasındaki e-posta kanalına kaydeder (ve kanalı etkinleştirir), hesabınızda bir adres yoksa adresinizi hesabınıza kaydeder ve
+   bir test mesajı gönderir.
+6. <span class="ci-ui">Şimdilik atla</span>: e-posta ayarlanmadan Genel Bakış sayfasını açar.
+
+| Sonuç | Anlamı |
+|---|---|
+| <span class="ci-ui">Test mesajı … adresine gönderildi. E-posta çalışıyor: bildirimler ve “Parolanızı mı unuttunuz?” kullanılabilir.</span> | Ardından <span class="ci-ui">ContextIndex'e devam et</span> seçeneğini seçin. |
+| <span class="ci-msg">Test mesajı gönderilemedi: …</span> | Ayarlar kaydedilir, ancak bir test başarılı olana kadar e-posta parola sıfırlama için kullanılmaz. Ayarları düzeltip yeniden deneyin veya bu adımı atlayın; hata mesajları [Bildirimler](../administration/notifications#e-mail-smtp) bölümünde açıklanmıştır. |
+| Bir doğrulama mesajı (örneğin <span class="ci-msg">Geçerli bir e-posta adresi girin.</span>) | Alanı düzeltin. |
+
+<span class="ci-ui">E-postayı daha sonra istediğiniz zaman ayarlayabilirsiniz:</span> <span class="ci-ui">Yönetim → Bildirimler → Kanallar →
+E-posta</span>. Atlama işlemi denetim günlüğüne kaydedilir (`setup.email-skipped`).
+
+## Kurulum token'ı {#the-setup-token}
+
+Kurulum token'ı yeni bir kurulumu korur: token olmadan, sayfaya ilk ulaşan herhangi biri (veya herhangi bir program) yönetici hesabını
+oluşturabilir. Local ve Merkezi modlarda, aynı makinedeki bir tarayıcıda da **her kurulum için gereklidir**. Hiçbir web sayfasında
+gösterilmez; kurulum sayfası yalnızca nerede bulunabileceğini belirtir.
+
+<Screenshot
+  name="setup/token"
+  alt="Kurulum sayfasının Kurulum token'ı bölümü: token'ın nerede bulunabileceği, ne zamana kadar geçerli olduğu ve Yeni token iste"
+  marks={[
+    {n: 1, region: 'places'},
+    {n: 2, region: 'validity'},
+    {n: 3, region: 'request'},
+  ]}
+/>
+
+1. <span class="ci-ui">Her ilk kurulum tek kullanımlık kurulum token'ını gerektirir. Bu sayfada asla gösterilmez. Şuralarda bulabilirsiniz:</span> ContextIndex'i başlatan
+   konsol penceresinde veya terminalde (çerçeveli bir başlık); hizmetin günlüğünde (`journalctl -u contextindex`,
+   <span class="ci-ui">Windows Olay Görüntüleyicisi → Uygulama → ContextIndex</span>, `docker logs <container>`); veya sunucuda
+   `contextindex setup-token --new` komutuyla yeni bir token oluşturun.
+2. <span class="ci-ui">Geçerli token şu zamana kadar geçerlidir: ….</span> Aksi durumda <span class="ci-ui">Kurulum token'ının süresi doldu. Yenisini isteyin: konsolda ve günlükte görünür.</span> veya <span class="ci-ui">Etkin bir kurulum token'ı yok. Bir tane isteyin: konsolda ve günlükte görünür.</span>
+3. <span class="ci-ui">Yeni token iste</span>: <span class="ci-ui">Yeni bir kurulum token'ı oluşturuldu. Sunucunun konsoluna veya günlüğüne bakın; önceki token artık çalışmıyor.</span> Dakikada en fazla bir kez.
+
+Formlardaki token alanı:
+
+<Screenshot
+  name="setup/central-administrator"
+  alt="Kurulum token'ı alanıyla yönetici adımı"
+  marks={[{n: 1, region: 'token'}]}
+/>
+
+1. <span class="ci-ui">Kurulum token'ı</span>: <span class="ci-ui">Sunucunun konsolundaki veya günlüğündeki kurulum token'ı (yukarıdaki “Kurulum token'ı” bölümüne bakın).</span>
+
+Sayfadaki her form bu token'ı ister: yönetici adımı, her PostgreSQL testi ve <span class="ci-ui">SQLite kullan (varsayılan)</span>.
+Token bir kez kabul edildikten sonra, bu tarayıcıda kurulumun geri kalanında alan boş bırakılabilir.
+
+**Nerede bulunur.** ContextIndex başlatıldığında konsoluna çerçeveli bir başlık yazdırır:
+
+```text
++-----------------------------------------------------------------------+
+| ContextIndex first-run setup                                          |
+|                                                                       |
+| Setup token:  K7M2Q-XR4TD-9HPWN-C3VJE                                 |
+| Valid until:  2026-11-24 14:30:00 +01:00 (30 minutes)                 |
+|                                                                       |
+| Enter the token on the setup page. A new token: 'Request a new token' |
+| on the setup page, or run: contextindex setup-token --new             |
++-----------------------------------------------------------------------+
+```
+
+ve bunu günlüğüne uyarı olarak yazar: `ContextIndex has no users yet. First-run setup token: K7M2Q-XR4TD-9HPWN-C3VJE (valid until …).
+Open /account/setup and enter the token. A new token: 'contextindex setup-token --new'.`
+
+| ContextIndex'in çalıştırılma biçimi | Token'ı okuma yöntemi |
+|---|---|
+| Bir terminalde (sürüm arşivi, `dotnet run`) | O terminaldeki başlık. |
+| systemd hizmeti olarak | `journalctl -u contextindex` |
+| Windows hizmeti olarak | Olay Görüntüleyicisi → *Windows Günlükleri → Uygulama*, kaynak `ContextIndex` |
+| Docker içinde | `docker logs <container>` veya `docker compose logs contextindex` |
+
+**Geçerlilik.** 30 dakika (`ContextIndex:Setup:TokenLifetime`, 1 dakika ile 24 saat arasında). Token dört grupta toplam 20 karakterden oluşur.
+Süresi dolmuş bir token: <span class="ci-msg">Kurulum token'ının süresi doldu. Yenisini isteyip girin.</span> Sayfada veya
+sunucuda yeni bir token isteyin:
+
+```bash
+contextindex setup-token            # is a token valid?
+contextindex setup-token --new      # a new token (the previous one stops working); run it as the account that runs the server
+```
+
+Token'ın nasıl korunduğu ve tarayıcı olmadan yönetici hesabının nasıl oluşturulacağı: [Parola kurtarma → Kurulum
+token'ı](../administration/password-recovery#the-setup-token).
+
+## Mesajlar ve çözümler {#messages-and-solutions}
+
+| Mesaj veya belirti | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg">Kurulum token'ı geçersiz.</span> | Token eksik, yanlış yazılmış veya eski (daha sonra yeni bir token istenmiş). | En son token'ı konsoldan veya günlükten kopyalayın ya da <span class="ci-ui">Yeni token iste</span> seçeneğini seçin. |
+| <span class="ci-msg">Kurulum token'ının süresi doldu. Yenisini isteyip girin.</span> | Token oluşturulalı 30 dakikadan fazla olmuş. | <span class="ci-ui">Yeni token iste</span> seçeneğini seçin veya sunucuda `contextindex setup-token --new` komutunu çalıştırın. |
+| <span class="ci-ui">Bir dakikadan kısa süre önce bir token oluşturuldu. Yenisini istemeden önce biraz bekleyin.</span> | <span class="ci-ui">Yeni token iste</span> seçeneği son bir dakika içinde kullanılmış. | Yeni oluşturulan token'ı kullanın veya bir dakika bekleyin. |
+| <span class="ci-msg">Parolalar eşleşmiyor.</span> | Parola ve onayı farklı. | İkisini de yeniden girin. |
+| <span class="ci-msg">Bir kullanıcı adı girin (en fazla 64 karakter).</span> | Kullanıcı adı boş veya 64 karakterden uzun. | Daha kısa bir kullanıcı adı girin. |
+| <span class="ci-msg">Passwords must be at least 12 characters.</span> | Parola çok kısa. | En az 12 karakter kullanın. |
+| <span class="ci-msg">Passwords must use at least 4 different characters.</span> | Örneğin `aaaaaaaaaaaa`. | En az dört farklı karakter kullanın. |
+| <span class="ci-msg">Username '…' is invalid, can only contain letters or digits.</span> | Kullanıcı adı boşluk veya izin verilmeyen başka bir karakter içeriyor. | Yalnızca harf, rakam ve `- . _ @ +` karakterlerini kullanın. |
+| <span class="ci-msg">Beklenmeyen bir hata oluştu.</span> | Sayfanın açıklayamadığı bir hata (ayrıntılar sunucu günlüğünde). | Sunucu günlüğünü kontrol edin; sayfayı yeniden yükleyip tekrar deneyin. |
+| Çok sayıda denemeden sonra bir hata sayfası (HTTP 429 Too Many Requests) | Kurulum formları oturum açma sınırını paylaşır: her istemci adresi için 5 dakikada 10 deneme. | 5 dakikaya kadar bekleyin. Yöneticiler sınırı `ContextIndex:RateLimiting:AuthPermitLimit` ve `AuthWindow` ayarlarıyla değiştirebilir. |
+| Kurulum yerine oturum açma sayfası açılıyor | Bir yönetici zaten var (başka bir tarayıcı sekmesinde veya CLI ile oluşturulmuş olabilir). | Oturum açın. Parolayı kimse bilmiyorsa sunucuda `contextindex reset-password <user>` komutunu kullanın. |
+| PostgreSQL kontrolleri başarısız oluyor | Kontrolün mesajına bakın. | [Bağlantıyı test et seçeneğinin yaptığı kontroller](#what-test-connection-checks), [pgvector kullanılamıyor](../troubleshooting/pgvector-not-available), [PostgreSQL bağlantı kontrolleri başarısız oluyor](../troubleshooting/postgresql-connection). |
+| <span class="ci-msg">Yönetim veritabanı yapılandırmayla belirlenmiştir (appsettings veya ortam değişkenleri) ve burada değiştirilemez.</span> | Veritabanı yapılandırmada belirlenmiş. | [Yapılandırmayı değiştirin](#when-the-database-is-set-by-configuration) ve yeniden başlatın. |
+
+## Kullanım senaryoları {#use-cases}
+
+- **Kendi dizüstü bilgisayarınız veya iş istasyonunuz.** Token'ı terminalden kopyalayın, SQLite seçimini koruyun, bir parola girin, kurtarma kodlarını kaydedin, e-posta adımını
+  atlayın. Kodlama ajanlarını hemen bağlayabilirsiniz.
+- **Bir ekip sunucusu.** HTTPS arkasında Merkezi modda çalıştırın, CREATEDB yetkisine sahip özel bir rolle PostgreSQL'i seçin, sunucu günlüğündeki kurulum token'ını
+  hazır bulundurun ve kullanıcıların unutulan parolalarını sıfırlayabilmeleri için 3. adımda e-postayı ayarlayın.
+- **Otomatik kurulum.** Sunucudaki CLI ile tarayıcı olmadan yönetici hesabını oluşturun:
+  `CONTEXTINDEX_ADMIN_PASSWORD=… contextindex setup-admin admin --display-name "Administrator"`. Komut, yöneticinin kurtarma
+  kodlarını bir kez yazdırır. Bir yönetici zaten varsa komut çalışmayı reddeder.
+
+## İlgili sayfalar {#related-pages}
+
+- [Veri dizini](../administration/data-directory): `database.json` dosyasının, SQLite dosyalarının ve anahtarların saklandığı yer.
+- [pgvector ile PostgreSQL](../installation/postgresql): sunucuyu hazırlama.
+- [Yerel ve Merkezi mod](../administration/deployment-modes).
+- [Parola kurtarma](../administration/password-recovery): kurulum token'ı, kurtarma kodları ve hesaba yeniden erişmenin tüm yolları.
+- [Bildirimler](../administration/notifications#e-mail-smtp): 3. adımın e-posta ayarları.
+- [Veritabanı](../administration/database) ve [Veritabanı bağlantıları](../administration/database-connections): kurulumdan
+  sonra veritabanını değiştirme.

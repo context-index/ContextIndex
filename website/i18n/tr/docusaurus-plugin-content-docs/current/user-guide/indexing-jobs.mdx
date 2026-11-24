@@ -1,0 +1,359 @@
+---
+title: Dizinleme işleri
+description: Çalışan dizinleme işlerini izleyin, yeni bir iş başlatın, kuyruğu ve çalışma geçmişini inceleyip filtreleyin, bir çalışmanın günlüğünü açın, dışa aktarın ve başarısız dosyaları yeniden deneyin.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Dizinleme İşleri**, dizinleyicinin yaptıklarını gösterir: o anda çalışan işleri, her projenin dizininin durumunu, kuyruğu ve tüm
+çalışmaların geçmişini, ayrıca dizinleyicinin kaydettiği sorunları. Her çalışmanın, sürelerini ve tüm günlüğünü içeren ayrı bir sayfası vardır.
+
+Kenar çubuğunda **İzleme → Dizinleme İşleri** altında açın (adres `/indexing`). Oturum açmış her kullanıcı bu sayfayı görür, ancak yalnızca
+okuma izni olan projeler gösterilir. Bir çalışmayı başlatan veya iptal eden düğmeler yalnızca kullanıcının yönetme izni olan projelerde
+görünür (projenin bakım sorumluları ve yöneticiler).
+
+:::info[Çalışma nedir?]
+
+Bir **çalışma** (dizinleme işi), bir projenin kaynak klasörlerini okur, değişen dosyaları analiz eder, belgeleri, parçaları, varlıkları ve
+ilişkileri saklar, bunları birbirine bağlar ve anlamsal arama için embedding'leri hesaplar. **Artımlı** çalışma, yalnızca son çalışmadan bu yana
+değişenleri işler; **tam yeniden oluşturma**, her dosyayı yeniden okur, analiz eder ve embedding'lerini yeniden oluşturur. Aynı projenin
+çalışmaları hiçbir zaman aynı anda yürütülmez: yeni bir istek kuyrukta bekler; zaten kuyrukta çalışması olan bir projeye gelen istek, mevcut isteğe birleştirilir.
+
+:::
+
+## Sayfa {#the-page}
+
+<Screenshot
+  name="indexing/page"
+  alt="Tam yeniden oluşturma sırasında Dizinleme sayfası: Şu anda dizinleniyor, proje durumu, kuyruk ve çalışma geçmişi ile tanılama"
+  marks={[
+    {n: 1, region: 'now'},
+    {n: 2, region: 'status'},
+    {n: 3, region: 'history'},
+    {n: 4, region: 'diagnostics'},
+  ]}
+/>
+
+1. [Şu anda dizinleniyor](#indexing-now): o anda etkin olan çalışmalar, canlı olarak.
+2. [Proje durumu](#project-status): her proje için dizininin durumunu gösteren bir satır.
+3. [Kuyruk ve çalışma geçmişi](#queue-and-run-history): en yeniler önce olacak şekilde tüm çalışmalar ve filtreler.
+4. [Dizinleme tanılaması](#indexing-diagnostics): dosya ve aşama bazında kaydedilen sorunlar.
+
+Sayfanın başlığı <span class="ci-ui">Dizinleme</span>, altındaki satır ise <span class="ci-ui">Canlı ilerleme, çalışma geçmişi ve
+tanılama.</span> şeklindedir. <span class="ci-ui">Yenile</span> tüm verileri yeniden okur. Bir çalışma etkinken tablolar
+kendiliğinden (en sık 5 saniyede bir) ve çalışma sona erdiğinde bir kez daha yenilenir.
+
+## Şu anda dizinleniyor {#indexing-now}
+
+<Screenshot
+  name="indexing/now"
+  alt="Devam eden tam yeniden oluşturma: proje, aşama, işlenen dosyalar, yüzde ve Çalışmayı iptal et düğmesi"
+  marks={[
+    {n: 1, region: 'project'},
+    {n: 2, region: 'phase'},
+    {n: 3, region: 'counts'},
+    {n: 4, region: 'percent'},
+    {n: 5, region: 'cancel'},
+  ]}
+/>
+
+1. Proje. Bağlantı, proje sayfasını açar.
+2. Aşama: <span class="ci-ui">Taranıyor</span>, <span class="ci-ui">Dosyalar dizinleniyor</span>, <span class="ci-ui">Kod analiz
+   ediliyor</span>, <span class="ci-ui">Bağlanıyor</span>, <span class="ci-ui">Embedding oluşturuluyor</span> ve sonunda
+   <span class="ci-ui">Tamamlandı</span> veya <span class="ci-ui">Başarısız</span>.
+3. Sayaçlar: <span class="ci-ui">… / … dosya</span>, ardından parçalar vektör beklemeye başladığında <span class="ci-ui">… / … embedding</span>
+   ve başarısız dosyalar olduğunda kırmızı renkte <span class="ci-ui">… hata</span>.
+4. Yüzde olarak ilerleme: işlenen dosyalar ile tamamlanan embedding'lerin toplamının, tüm dosya ve embedding'lerin toplamına oranı.
+   Altındaki çubuk aynı değeri gösterir; onun altında işlenmekte olan dosya, *kaynak klasör/yol* biçiminde gösterilir.
+5. <span class="ci-ui">Çalışmayı iptal et</span>, çalışmayı durdurur (yönetme izniniz olan projelerde). Ardından: <span class="ci-ui">İptal
+   istendi.</span> Çalışma, <span class="ci-ui">İptal edildi</span> durumuyla sona erer; o ana kadar sakladığı veriler korunur ve sonraki çalışma
+   kaldığı yerden devam eder.
+
+Etkin çalışma yoksa bölümde <span class="ci-ui">Etkin dizinleme çalışması yok.</span> yazar.
+
+### Süren tüm dizinleme {#all-running-indexing}
+
+Çalışan işlerin üstündeki <span class="ci-ui">Süren tüm dizinleme</span>, devam eden tüm çalışmaları birlikte gösterir: <span class="ci-ui">Çalıştırmalar: … ·
+… tamamlandı</span> ve kalan süre (<span class="ci-ui">yaklaşık … kaldı</span>, <span class="ci-ui">bir dakikadan az kaldı</span> veya
+bir çalışmanın hızı henüz belirlenmemişse <span class="ci-ui">kalan süre henüz bilinmiyor</span>), çalışmaların veritabanına yazma işlemleriyle birlikte gösterilir. Kalan süre,
+her çalışmanın o ana kadarki hızına göre hesaplanır; en yavaş çalışma belirleyicidir. Çalışmalar dosyaları keşfettikçe toplamlar artar, bu nedenle
+başlangıçtaki tahmin kabadır. Aynı sayılar embedding modeli kartlarında da görünür: [Canlı kullanım](./models-and-embeddings#live-usage).
+
+<Screenshot
+  name="indexing/all-running"
+  alt="Çalışmanın üstünde süren tüm dizinleme çubuğuyla Şu anda dizinleniyor bölümü"
+  marks={[
+    {n: 1, region: 'overall'},
+    {n: 2, region: 'overall-text'},
+    {n: 3, region: 'run'},
+  ]}
+/>
+
+1. <span class="ci-ui">Süren tüm dizinleme</span>: tüm çalışmalar için tek bir çubuk.
+2. Çalışmalar, birleşik yüzde ve en yavaş çalışmanın tamamlanmasına kalan süre (bir çalışma hâlâ tarama yapıyorsa
+   <span class="ci-ui">kalan süre henüz bilinmiyor</span>).
+3. Çalışmanın kendisi: proje, aşama, sayaçlar, yüzde ve <span class="ci-ui">Çalışmayı iptal et</span> ([yukarıda](#indexing-now)).
+
+## Proje durumu {#project-status}
+
+<span class="ci-ui">Proje durumu</span> tablosunda, okuma izniniz olan her proje için bir satır bulunur:
+
+| Sütun | Gösterilen |
+|---|---|
+| <span class="ci-ui">Proje</span> | Proje kimliği; bağlantı, proje sayfasını açar. |
+| <span class="ci-ui">Durum</span> | Bir çalışma etkinken <span class="ci-ui">Çalışıyor</span>, diğer durumlarda son biten çalışmanın durumu (bkz. [Çalışma durumları](#run-statuses)) veya <span class="ci-ui">hiç dizinlenmedi</span>. <span class="ci-ui">… kuyrukta</span> rozeti, bekleyen çalışmaların sayısını gösterir. |
+| <span class="ci-ui">Son başarılı dizinleme</span> | *Başarılı* veya *Hatalarla tamamlandı* durumuyla sona eren son çalışmanın bitiş zamanı. |
+| <span class="ci-ui">Belgeler</span> | Dizindeki belgeler (dosyalar). |
+| <span class="ci-ui">Embedding'ler</span> | Vektörü olan parçalar / tüm parçalar. Vektör sayısı parça sayısından azsa embedding oluşturma tamamlanmamıştır veya embedding modeli değiştirilmiştir (bkz. [Modeller ve Embedding'ler](./models-and-embeddings)). |
+| <span class="ci-ui">Çözümlenmemiş</span> | Hedefi bulunamayan ilişkiler (örneğin dizinlenmemiş bir kütüphaneye yapılan çağrı). |
+| <span class="ci-ui">Sorunlar</span> | Son çalışmanın ve son 7 günün uyarıları ve hataları (en fazla 20). 0'dan büyük bir sayı bağlantıdır: aşağıdaki tanılamayı bu projeye göre filtreler. |
+| | <span class="ci-ui">Şimdi dizinle</span>, artımlı bir çalışmayı kuyruğa alır (yönetme izniniz olan projelerde). Ardından: <span class="ci-ui">Dizinleme kuyruğa alındı: ….</span> |
+
+Tam yeniden oluşturma, [proje sayfasında](./projects) başlatılır (<span class="ci-ui">Tam yeniden oluşturma</span>,
+<span class="ci-ui">Bu projenin her dosyası yeniden okunsun, yeniden analiz edilsin ve embedding'leri yeniden oluşturulsun mu? Büyük projelerde bu biraz zaman alabilir.</span> sorusundan sonra).
+
+## Kuyruk ve çalışma geçmişi {#queue-and-run-history}
+
+<span class="ci-ui">Kuyruk ve çalışma geçmişi</span>, okuma izniniz olan projelerin kuyruktaki, çalışan ve biten çalışmalarını en yeniler
+önce olacak şekilde listeler. <span class="ci-ui">Tanılamasını görmek için bir çalışmaya tıklayın.</span> Tablonun altında: <span class="ci-ui">Eşleşen …
+çalışmanın … tanesi gösteriliyor (en yeniler önce).</span> Sayfa, eşleşen en yeni 100 çalışmayı yükler ve sayfa başına 10 çalışma gösterir.
+
+### Filtreler {#filters}
+
+<Screenshot
+  name="indexing/run-filters"
+  alt="Çalışma filtreleri: durum, tetikleyici, çalışma türü, başlangıç, bitiş, dosya yolu ve Filtreleri uygula"
+  marks={[
+    {n: 1, region: 'status'},
+    {n: 2, region: 'trigger'},
+    {n: 3, region: 'kind'},
+    {n: 4, region: 'from'},
+    {n: 5, region: 'to'},
+    {n: 6, region: 'file'},
+    {n: 7, region: 'apply'},
+  ]}
+/>
+
+1. <span class="ci-ui">Durum</span>: <span class="ci-ui">Tüm durumlar</span> veya bir [çalışma durumu](#run-statuses).
+2. <span class="ci-ui">Tetikleyici</span>: <span class="ci-ui">Tüm tetikleyiciler</span> veya çalışmayı başlatan etken (bkz. [Tetikleyiciler](#triggers)).
+3. <span class="ci-ui">Çalışma türü</span>: <span class="ci-ui">Tam ve artımlı</span>, <span class="ci-ui">Tam yeniden oluşturma</span> veya
+   <span class="ci-ui">Artımlı</span>.
+4. <span class="ci-ui">Başlangıç</span>: bu gün veya sonrasında kuyruğa alınan çalışmalar.
+5. <span class="ci-ui">Bitiş</span>: bu gün veya öncesinde kuyruğa alınan çalışmalar (günün tamamı sayılır). Günler, sunucunun saat
+   dilimine göredir.
+6. <span class="ci-ui">Dosya yolu şunu içerir</span> (örneğin <span class="ci-ui">ör. orders.sql</span>): yalnızca bu metni içeren bir
+   yol için tanılama kaydı bulunan çalışmalar. Büyük/küçük harf ayrımı yapılmaz; `\` ve `/` aynı kabul edilir.
+7. <span class="ci-ui">Filtreleri uygula</span>, dosya filtresini uygular (diğer filtreler hemen uygulanır). Bir filtre ayarlandığında
+   <span class="ci-ui">Filtreleri temizle</span> görünür.
+
+Proje, [tanılama](#indexing-diagnostics) bölümündeki <span class="ci-ui">Proje</span> seçicisiyle seçilir: her iki tabloyu da filtreler.
+`/indexing?project=eshop` adresi, sayfayı tek bir projeye göre filtrelenmiş olarak açar.
+
+### Tablo {#the-table}
+
+<Screenshot
+  name="indexing/runs"
+  alt="Durum, proje, tetikleyici, zamanlar, sayaçlar ile Günlük ve Tanılama düğmelerini içeren çalışma geçmişi tablosu"
+  marks={[
+    {n: 1, region: 'status'},
+    {n: 2, region: 'counts'},
+    {n: 3, region: 'log'},
+    {n: 4, region: 'diagnostics'},
+  ]}
+/>
+
+1. <span class="ci-ui">Durum</span> ve tam yeniden oluşturmalar için <span class="ci-ui">Tam yeniden oluşturma</span> rozeti.
+2. Sayaçlar (aşağıdaki tabloya bakın).
+3. <span class="ci-ui">Günlük</span>, [çalışma sayfasını](#the-run-page) açar.
+4. <span class="ci-ui">Tanılama</span>, aşağıda yalnızca bu çalışmanın tanılamasını gösterir (seçiliyken basılı görünür; tümünü göstermek için tekrar basın).
+
+| Sütun | Gösterilen |
+|---|---|
+| <span class="ci-ui">Proje</span> | Proje kimliği (projeye bağlantı). |
+| <span class="ci-ui">Tetikleyici</span> | Çalışmayı başlatan etken. |
+| <span class="ci-ui">Kuyruğa alınma</span> | Çalışmanın istendiği zaman. |
+| <span class="ci-ui">Süre</span> | Başlangıçtan bitişe kadar; kuyruktayken boştur. |
+| <span class="ci-ui">dosya</span> | Kaynak klasörlerde bulunan dosyalar. |
+| <span class="ci-ui">Değişen</span> | Eklenen, değişen, silinen veya yeniden adlandırılan dosyalar. Araç ipucu ayrıntıları gösterir: <span class="ci-ui">… eklendi · … değişti · … silindi · … yeniden adlandırıldı · … değişmedi · … atlandı</span>. |
+| <span class="ci-ui">Başarısız</span> | Dizinlenemeyen dosyalar; 0'dan büyükse kırmızı renktedir. |
+| <span class="ci-ui">Varlıklar</span>, <span class="ci-ui">İlişkiler</span> | Bu çalışmada çıkarılanlar. |
+| <span class="ci-ui">Embedding oluşturulan</span> | Bu çalışmada embedding oluşturulan parçalar; araç ipucunda <span class="ci-ui">… embedding bekliyor</span> yazar. |
+| <span class="ci-ui">İsteyen</span> | Kullanıcının görünen adı veya `–`. |
+| | ⓘ simgesi çalışmanın özetini, kırmızı bir simge ise hatasını gösterir. Kuyruktaki ve çalışan çalışmalar için <span class="ci-ui">Çalışmayı iptal et</span> görünür. |
+
+### Çalışma durumları {#run-statuses}
+
+| Durum | Anlamı |
+|---|---|
+| <span class="ci-ui">Kuyrukta</span> | Boş bir çalışma yuvası bekliyor. Varsayılan olarak, hem SQLite hem de PostgreSQL ile farklı projelerin iki çalışması aynı anda etkin olur (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, bkz. [yapılandırma başvurusu](../administration/configuration-reference)). Kuyruktaki bir çalışmayı iptal etmek, çalışmayı "Cancelled before start." özetiyle hemen sonlandırır. |
+| <span class="ci-ui">Çalışıyor</span> | Etkin; bkz. [Şu anda dizinleniyor](#indexing-now). |
+| <span class="ci-ui">Başarılı</span> | Hatasız bitti. |
+| <span class="ci-ui">Hatalarla tamamlandı</span> | Bitti, ancak bazı dosyalarda veya adımlarda hatalar oluştu. Dizin kullanılabilir; başarısız dosyalar tanılamada ve çalışma günlüğünde listelenir. |
+| <span class="ci-ui">Başarısız</span> | Çalışma bir hatayla durdu (çalışma sayfasında <span class="ci-ui">Çalışma hatası</span> olarak gösterilir). |
+| <span class="ci-ui">İptal edildi</span> | Bir kullanıcı tarafından durduruldu. |
+| <span class="ci-ui">Kesintiye uğradı</span> | Çalışma sırasında ContextIndex durdu veya yeniden başlatıldı ("Interrupted by an application restart."). Kuyruktaki çalışmalar yeniden başlatmadan sonra tekrar başlatılır. |
+
+### Tetikleyiciler {#triggers}
+
+| Tetikleyici | Başlatan |
+|---|---|
+| <span class="ci-ui">Manuel</span> | Web arayüzündeki bir kullanıcı (Şimdi dizinle, Tam yeniden oluşturma, yeni bir proje, embedding modelinin değiştirilmesi). |
+| <span class="ci-ui">Zamanlama</span> | Projenin dizinleme zamanlaması. |
+| <span class="ci-ui">Dosya değişikliği</span> | Değişikliklerde dizinleme yapan bir projenin dosya izleyicisi. |
+| <span class="ci-ui">Başlangıç</span> | [Ayarlarda](../administration/settings) *Başlangıçta dizinle* açıkken, manuel olarak dizinlenmeyen projeler için başlangıçta ContextIndex. *İsteyen* değeri `system` olur. |
+| <span class="ci-ui">API</span> | [HTTP API](../http-api/index.md). |
+| <span class="ci-ui">CLI</span> | [Komut satırı](../cli/index-command). |
+| <span class="ci-ui">Yapılandırma değişikliği</span> | Projenin yapılandırmasında yeni bir çalışma gerektiren bir değişiklik. |
+| <span class="ci-ui">Veritabanı değişikliği</span> | Projenin başka bir veritabanına taşınması (depolama geçişi); bu işlem projeyi yeni veritabanında dizinler. |
+
+Bir projenin dizinleme modu (manuel, zamanlanmış, dosya değişikliklerinde), [proje sayfasında](./projects) ayarlanır.
+
+## Dizinleme tanılaması {#indexing-diagnostics}
+
+<Screenshot
+  name="indexing/diagnostics"
+  alt="Bir eShop çalışmasının tanılaması: proje ve önem düzeyi filtreleri, çalışma filtresi etiketi ve tablo"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'run'},
+    {n: 3, region: 'table'},
+  ]}
+/>
+
+1. <span class="ci-ui">Proje</span> (<span class="ci-ui">Tüm projeler</span> veya tek bir proje) ve <span class="ci-ui">Minimum
+   önem düzeyi</span>: <span class="ci-ui">Bilgi</span>, <span class="ci-ui">Uyarı</span> (varsayılan) veya <span class="ci-ui">Hata</span>.
+2. Çalışma filtresi: çalışma kimliğinin ilk sekiz karakteriyle <span class="ci-ui">Çalışma …</span>; çalışma geçmişindeki
+   <span class="ci-ui">Tanılama</span> ile ayarlanır; × filtreyi kaldırır. Bir çalışma seçildiğinde, çalışmanın tüm kayıtlarının listelenmesi için minimum önem düzeyi de
+   <span class="ci-ui">Bilgi</span> olarak düşürülür. Çalışma seçilmediğinde: <span class="ci-ui">Yalnızca tanılamasını görmek için
+   yukarıdan bir çalışma seçin.</span>
+3. En yeniler önce, sayfa başına 25 kayıtla tanılama: <span class="ci-ui">Zaman</span>, <span class="ci-ui">Önem düzeyi</span>,
+   <span class="ci-ui">Proje</span>, <span class="ci-ui">Aşama</span> (bileşenle birlikte, örneğin bir analizci),
+   <span class="ci-ui">Yol</span> (kaynak klasöre göre, biliniyorsa satırla birlikte) ve <span class="ci-ui">İleti</span>
+   (aynı sorun birkaç kez kaydedildiyse <span class="ci-ui">… deneme</span> ile birlikte). Altında: <span class="ci-ui">…
+   kayıt</span>.
+
+Ekran görüntüsünde eShop çalışması, oluşturulmuş dosyaları (Entity Framework model anlık görüntüleri, gRPC kodu) atlamıştır; bu,
+*Bilgi* olarak kaydedilir. Hiçbir kayıt eşleşmediğinde: <span class="ci-ui">Filtrelerle eşleşen tanılama kaydı yok.</span>
+
+Aşamalar `scan` (klasörleri listeleme), `read`, `parse`/`analyze`, `store`, `corpus`, `link`, `embed` ve `plugin` şeklindedir.
+
+## Çalışma sayfası {#the-run-page}
+
+Çalışma geçmişindeki <span class="ci-ui">Günlük</span>, tek bir çalışmanın sayfasını açar (adres `/indexing/runs/<run id>`). Gezinme yolu,
+projenin altında <span class="ci-ui">Çalışma …</span> gösterir.
+
+<Screenshot
+  name="indexing/run"
+  alt="OpenIddict için bitmiş bir tam yeniden oluşturmanın sayfası: üst bölüm, temel sayılar, aşama süreleri, sonuçlar ve günlük filtreleri"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'metrics'},
+    {n: 3, region: 'timings'},
+    {n: 4, region: 'results'},
+    {n: 5, region: 'log'},
+  ]}
+/>
+
+1. <span class="ci-ui">Dizinleme çalışması · …</span> üst bölümü: durum, kısa çalışma kimliği (araç ipucunda tam kimlik), tetikleyici,
+   <span class="ci-ui">Tam yeniden oluşturma</span> veya <span class="ci-ui">Artımlı</span> ve <span class="ci-ui">… · … tarafından kuyruğa alındı</span>.
+   Düğmeler: <span class="ci-ui">İstatistikler ve kalite</span> (projenin istatistikleri), <span class="ci-ui">Çalışmayı iptal et</span>
+   (kuyruktayken veya çalışırken) ve <span class="ci-ui">Başarısız dosyaları yeniden dene</span> (bkz. [aşağıda](#retry-failed-files)).
+2. Temel sayılar:
+   - <span class="ci-ui">Süre</span>, <span class="ci-ui">Kuyrukta bekleme …</span> ile birlikte;
+   - <span class="ci-ui">dosya</span>, eklenen, değişen, silinen, yeniden adlandırılan, değişmeyen ve atlanan dosyaların dağılımıyla birlikte;
+   - <span class="ci-ui">Başarısız</span>, <span class="ci-ui">Hata içeren … farklı dosya</span> ile birlikte;
+   - <span class="ci-ui">Embedding oluşturulan</span>, <span class="ci-ui">… embedding bekliyor</span> ile birlikte;
+   - <span class="ci-ui">İşlem hızı</span>: <span class="ci-ui">… dosya/s</span> ve <span class="ci-ui">… embedding/s</span>;
+   - <span class="ci-ui">CPU ve bellek</span>: işlemin çalışma sırasındaki CPU kullanımı, <span class="ci-ui">en yüksek … · okunan
+     …</span> ile birlikte (en yüksek bellek kullanımı, değişen dosyalardan okunan baytlar). CPU süresi tüm işleme aittir, bu nedenle eşzamanlı işler (aramalar,
+     sohbetler) de buna dahildir.
+3. <span class="ci-ui">Aşama süreleri (ms)</span>: <span class="ci-ui">Her işlem hattı aşamasında geçen süre.</span> —
+   <span class="ci-ui">Tarama</span>, <span class="ci-ui">Okuma</span>, <span class="ci-ui">Ayrıştırma ve analiz</span>,
+   <span class="ci-ui">Saklama</span>, <span class="ci-ui">Derlem analizi</span>, <span class="ci-ui">Bağlama</span> ve
+   <span class="ci-ui">Embedding</span>. Okuma, ayrıştırma ve saklama süreleri tüm dosyalar üzerinden toplanır. <span class="ci-ui">Süre bilgisi yok</span>:
+   <span class="ci-ui">Çalışma, aşama süreleri ölçülmeye başlanmadan önce kaydedildi veya henüz tamamlanmadı.</span>
+4. <span class="ci-ui">Sonuçlar</span>: <span class="ci-ui">Varlıklar</span>, <span class="ci-ui">İlişkiler</span>,
+   <span class="ci-ui">Başlangıç – bitiş</span>, <span class="ci-ui">Düzeye göre tanılama</span>, <span class="ci-ui">Aşamaya göre
+   tanılama</span> ve çalışmanın <span class="ci-ui">Özet</span> bilgisi.
+5. [Çalışma günlüğü](#the-run-log).
+
+Çalışma etkinken bu sayfadaki <span class="ci-ui">Şu anda dizinleniyor</span> bölümü canlı ilerlemeyi gösterir. Başarısız bir çalışma,
+hatasını kırmızı bir <span class="ci-ui">Çalışma hatası</span> kutusunda gösterir.
+
+### Çalışma günlüğü {#the-run-log}
+
+<Screenshot
+  name="indexing/run-log"
+  alt="Dışa aktarma düğmeleri, filtreleri ve ilk kayıtlarıyla çalışma günlüğü"
+  marks={[
+    {n: 1, region: 'export'},
+    {n: 2, region: 'level'},
+    {n: 3, region: 'stage'},
+    {n: 4, region: 'file'},
+    {n: 5, region: 'text'},
+    {n: 6, region: 'order'},
+    {n: 7, region: 'entry'},
+  ]}
+/>
+
+<span class="ci-ui">Çalışma günlüğü</span>: <span class="ci-ui">Kronolojik günlük: yaşam döngüsü ve aşama süreleri (Hata ayıklama), kuyruğa alındı/başladı/bitti
+(Bilgi), dosya bazında tanılama (Uyarı/Hata).</span>
+
+1. <span class="ci-ui">JSON olarak dışa aktar</span> ve <span class="ci-ui">CSV olarak dışa aktar</span>, günlüğü geçerli filtrelerle indirir (en fazla
+   20.000 kayıt). Dışa aktarılan veriler hiçbir zaman mutlak sunucu yollarını içermez.
+2. <span class="ci-ui">Minimum düzey</span>: <span class="ci-ui">Hata ayıklama</span> (tümü, varsayılan), <span class="ci-ui">Bilgi</span>,
+   <span class="ci-ui">Uyarı</span> veya <span class="ci-ui">Hata</span>.
+3. <span class="ci-ui">Aşama</span>: <span class="ci-ui">Tüm aşamalar</span>, `run`, `scan`, `read`, `parse`, `analyze`, `store`,
+   `corpus`, `link`, `embed`, `plugin` ve çalışmanın kaydettiği diğer aşamalar.
+4. <span class="ci-ui">Dosya yolu şunu içerir</span>.
+5. <span class="ci-ui">Metin ara</span> (<span class="ci-ui">İleti veya yol</span>).
+6. <span class="ci-ui">Sıralama</span>: <span class="ci-ui">En eskiler önce</span> veya <span class="ci-ui">En yeniler önce</span>.
+7. Bir kayıt: <span class="ci-ui">Zaman</span> (milisaniye hassasiyetinde), <span class="ci-ui">Düzey</span>, <span class="ci-ui">Aşama</span>,
+   <span class="ci-ui">Yol</span> ve <span class="ci-ui">İleti</span>.
+
+Dosya ve metin filtreleri <span class="ci-ui">Filtreleri uygula</span> ile, diğerleri ise hemen uygulanır. Günlük, sayfa başına 100 kayıt gösterir;
+altında: <span class="ci-ui">… kayıt</span>. Projeyi okuma izni olup yönetme izni olmayan kullanıcılar için mutlak yollar gizlenir:
+<span class="ci-ui">Bu projeyi yönetemediğiniz için sunucu yolları gizlendi.</span>
+
+### Başarısız dosyaları yeniden deneme {#retry-failed-files}
+
+<span class="ci-ui">Başarısız dosyaları yeniden dene</span>, başarısız dosyaları olan bitmiş bir çalışmada, projeyi yönetme izni olan kullanıcılara görünür.
+<span class="ci-ui">Bu proje için artımlı bir çalışma kuyruğa alınsın mı? Okunamayan veya saklanamayan dosyalar (bu çalışmada … başarısız)
+yeniden denenir; analizci hatası olan dosyalar yalnızca değiştiklerinde veya tam yeniden oluşturmada yeniden analiz edilir.</span> sorusunu sorar ve ardından
+<span class="ci-ui">Yeniden deneme kuyruğa alındı</span>: <span class="ci-ui">Okunamayan veya saklanamayan … dosya yeniden deneniyor; … dosyada
+analizci hatası vardı.</span> metnini <span class="ci-ui">Kuyruğa alınan çalışmayı aç</span> bağlantısıyla gösterir.
+
+## İletiler {#messages}
+
+| İleti | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg">Bu projeyi yönetemezsiniz.</span> | Yalnızca okuma izniniz olan bir proje için şimdi dizinleme, iptal etme veya yeniden deneme. | Projenin bakım sorumlusundan veya bir yöneticiden yardım isteyin. |
+| <span class="ci-msg">Çalışma artık çalışmıyor veya kuyrukta değil.</span> | İptal isteği ulaşmadan önce çalışma sona erdi. | Yapılacak bir şey yok. |
+| <span class="ci-ui">Çalışma bulunamadı</span> — <span class="ci-ui">Çalışma mevcut değil (artık) veya okuyamadığınız bir projeye ait.</span> | Eski bir bağlantı (çalışma, geçmişiyle birlikte silinmiş) veya erişiminiz olmayan bir proje. | <span class="ci-ui">Dizinleme İşleri</span> listeye döner. |
+| <span class="ci-msg">Çalışma yüklenemedi.</span> | Veritabanı okunamadı. | Yeniden deneyin; sunucu günlüğünü kontrol edin. |
+| *The project has no enabled source folders.* (uyarı, aşama `scan`) | Projenin tüm klasörleri devre dışı bırakılmış veya kaldırılmış. | Proje sayfasında bir klasör ekleyin veya etkinleştirin. |
+| *Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.* (çalışma hatası) | Projenin iki klasörü, aynı deponun farklı çalışma ağaçları veya dallarıdır. | Bunlardan birini tutun veya ayrı projelere yerleştirin. |
+
+Diğer nedenler ve çözümler: [Dizinleme sorunları](../troubleshooting/indexing-problems).
+
+## Geçmiş ve saklama {#history-and-retention}
+
+Çalışmalar ve tanılamaları varsayılan olarak 365 gün saklanır
+([izleme ayarlarındaki](../administration/monitoring) *Dizinleme çalışması saklama süresi*, 7 ile 3.650 gün arası). Bir projeyi silmek, çalışmalarını da siler.
+
+## Kullanım senaryoları {#use-cases}
+
+- **Değişikliğim dizinde mi?** Geçmişte projenin en yeni çalışmasını bulun; durumu *Başarılı* ve *Kuyruğa alınma* zamanı
+  commit işleminizden sonraysa değişiklik dizinlenmiştir.
+- **Bir dosya neden eksik?** <span class="ci-ui">Dosya yolu şunu içerir</span> alanına yolunun bir kısmını girin, filtreyi uygulayın ve çalışmanın günlüğünü açın:
+  kayıt, dosyanın atlandığını (örneğin oluşturulmuş kod olarak) veya işlenemediğini belirtir.
+- **Bir çalışma yavaş.** Çalışma sayfasını açın: aşama süreleri, zamanın okuma, analiz veya embedding oluşturmada harcandığını gösterir. Embedding modelinin
+  değiştirilmesinden sonra en çok zamanı embedding oluşturma alır; daha hızlı bir model veya GPU yardımcı olur (bkz. [Modeller ve Embedding'ler](./models-and-embeddings)).
+- **Bir olay için rapor.** Geçmişi <span class="ci-ui">Başarısız</span> durumuna göre filtreleyin ve çalışma günlüğünü CSV olarak dışa aktarın.
+
+## İlgili sayfalar {#related-pages}
+
+- [Projeler](./projects): klasörler, dizinleme modu, tam yeniden oluşturma.
+- [Modeller ve Embedding'ler](./models-and-embeddings): embedding modeli ve embedding'lerin yeniden oluşturulması.
+- [Raporlar](./reports): bir döneme ait dizinleme istatistikleri.
+- [Dizinleme sorunları](../troubleshooting/indexing-problems).

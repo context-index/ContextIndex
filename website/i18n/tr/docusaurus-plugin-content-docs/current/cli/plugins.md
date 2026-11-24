@@ -1,0 +1,143 @@
+---
+title: "contextindex plugins"
+description: "Yönetim → Eklentiler ile aynı doğrulama, imza ilkesi ve denetim günlüğünü kullanarak eklenti paketlerini komut satırından listeleyin, yükleyin, güncelleyin ve kaldırın."
+---
+
+`contextindex plugins`, sunucuya erişimi olan operatörler için *Yönetim → Eklentiler* bölümündeki paket işlemlerini gerçekleştirir:
+aynı doğrulama, aynı imza ilkesi ve aynı denetim günlüğü kullanılır. Paketler betiklerle dağıtıldığında veya tarayıcı üzerinden
+karşıya yükleme tercih edilmediğinde kullanışlıdır.
+
+```text
+contextindex plugins [list]
+contextindex plugins install <package.cipkg> [--allow-unverified]
+contextindex plugins uninstall <plugin-id>
+```
+
+Başka bir alt komut kullanıldığında veya bir bağımsız değişken eksik olduğunda <span class="ci-msg">error: Usage: contextindex plugins list | install
+&lt;package.cipkg&gt; [--allow-unverified] | uninstall &lt;plugin-id&gt;</span> yazdırılır (çıkış kodu `2`).
+
+:::danger[Eklentiler ContextIndex'in izinleriyle çalışır]
+
+Eklenti, ContextIndex içinde çalışan ve onun veri dizinine, veritabanına ve kaynaklara erişimini kullanan .NET kodudur. Yalnızca
+güvendiğiniz yayıncıların paketlerini yükleyin. Yükleme işlemi eklentiyi çalıştırmaz: eklenti ancak bir yöneticinin
+*Yönetim → Eklentiler* altında **onaylamasının** ardından çalışır.
+
+:::
+
+## plugins list {#plugins-list}
+
+```text
+Plugin loading: disabled (ContextIndex__Plugins__Enabled=true); directory: /srv/contextindex/plugins
+Installation id: fc535d39-c8b6-4e56-88a7-157cc5ab74f3
+acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.Proto.dll
+```
+
+- 1. satır: eklenti yüklemenin etkin olup olmadığı. Etkin değilse satırda bunu etkinleştiren değişken gösterilir. Ardından eklenti dizini gelir.
+- `Installation id`: lisanslı eklentilerin bağlı olduğu bu kurulumun kimliği.
+- Her eklenti paketi için bir satır: eklenti kimliği, sürüm, **durum**, yayıncı doğrulaması ve eklenti dizinindeki yol.
+- Paket yoksa: <span class="ci-msg">No plugins installed.</span>
+
+| Durum | Anlamı |
+|---|---|
+| `blocked-by-configuration` | Eklenti yükleme kapalıdır (`ContextIndex:Plugins:Enabled = false`). |
+| `not-approved` | Yüklüdür, yönetici onayı beklemektedir. |
+| `changed` | Bir dosya onaylanan dosyadan farklıdır: inceleyin ve yeniden onaylayın. |
+| `approved` | Onaylanmıştır ancak henüz çalıştırılmak üzere yüklenmemiştir. |
+| `active` | Çalıştırılmak üzere yüklenmiştir ve çalışmaktadır. |
+| `failed` | Çalıştırılmak üzere yükleme veya kaydetme başarısız olmuştur; web uygulaması nedenini gösterir. |
+| `requires-restart` | Etkinleştirme veya devre dışı bırakma, yeniden başlatmanın ardından geçerli olur. |
+| `update-available` | Yeni bir sürüm yüklenmiştir; yeni sürüm onaylanana kadar etkin sürüm çalışmaya devam eder. |
+
+| Yayıncı | Anlamı |
+|---|---|
+| `trusted <publisher>` | Güvenilir bir yayıncı anahtarıyla imzalanmıştır. |
+| `untrusted` | İmzalanmıştır ancak kullanılan anahtara bu kurulum güvenmemektedir. |
+| `unsigned` | İmza yoktur. |
+| `invalid` | İmza paketle eşleşmemektedir. |
+| `no manifest` | Bildirim dosyası içeren bir paket değildir (örneğin tek başına bir derleme). |
+
+## plugins install {#plugins-install}
+
+Bir `.cipkg` paketini yükler veya yüklü bir eklentiyi paketin sürümüne **günceller**.
+
+| Bağımsız değişken / seçenek | Etkisi |
+|---|---|
+| `<package.cipkg>` | Paket dosyasının yolu (göreli yollar geçerli klasöre göre çözümlenir). |
+| `--allow-unverified` | Sunucu güvenilir imzaları zorunlu tutmuyorsa (`ContextIndex:Plugins:Signing:RequireTrustedSignature`), bu kurulum için imzasız bir paketi veya güvenilmeyen bir anahtarla imzalanmış bir paketi kabul eder. |
+
+Paket, web uygulamasında karşıya yüklenen bir paketle tam olarak aynı denetimlerden geçer: boyut sınırı, bildirim dosyası, her dosyanın
+SHA-256 değerinin bildirim dosyasındaki değerle eşleşmesi, paket kökünde bildirim dosyasıyla eşleşen sabit bir kimliğe sahip tek bir
+eklenti derlemesinin bulunması, bu ContextIndex ile uyumluluk ve yayıncı imzası. Ardından dosyalar `<plugins>/<plugin-id>/` dizinine
+taşınır. Çalışan bir web uygulaması, yeniden başlatma gerektirmeden paketi hemen gösterir.
+
+Başarılı işlem çıktısı:
+
+```text
+installed: acme.proto 1.2.0
+Publisher: trusted 'Acme Corp', key 1a2b …
+SHA-256: 3f…
+Acme Proto 1.2.0 was installed. Review and approve it to activate it.
+Approve it under Administration → Plugins; it runs only after the approval.
+```
+
+İlk sözcük sonucu belirtir: `installed`, (`(was <version>)` ile birlikte) `updated` veya `unchanged`
+(<span class="ci-msg">This exact package is already installed.</span>). Etkin bir eklenti güncellendiğinde şu mesaj gösterilir:
+<span class="ci-msg">Version &lt;new&gt; was installed. Version &lt;old&gt; stays active until you approve the update; approving switches
+without a restart.</span> Uyarılar ardından stderr üzerinde gösterilir; örneğin <span class="ci-msg">warning: Another copy of this plugin is in the
+plugins directory (&lt;path&gt;); remove it so that only one version can be approved.</span>
+
+### Yükleme hataları {#install-errors}
+
+Tümünde çıkış kodu `2` olur; reddedilen paket denetim günlüğüne kaydedilir.
+
+| Mesaj | Neden ve çözüm |
+|---|---|
+| <span class="ci-msg">error: '&lt;path&gt;' does not exist.</span> | Dosya yolu yanlıştır. |
+| <span class="ci-msg">error: Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.</span> | **Hem** CLI hem de web uygulaması için `ContextIndex__Plugins__Enabled=true` değerini ayarlayın. |
+| <span class="ci-msg">error: Validation failed: package: The package is not signed. Trust the publisher's key or allow unverified packages under Administration → Plugins first.</span> | Paket imzasızdır. Yayıncıya güvenin, doğrulanmamış paketlere izin verin veya `--allow-unverified` seçeneğini kullanın. |
+| <span class="ci-msg">… The package is signed by an untrusted publisher key &lt;fingerprint&gt;. …</span> | Bilinmeyen bir anahtarla oluşturulmuş imza için yukarıdaki durum geçerlidir. |
+| <span class="ci-msg">… Only packages signed by a trusted publisher can be installed (ContextIndex:Plugins:Signing:RequireTrustedSignature). …</span> | Sunucu yalnızca güvenilir imzaları kabul eder; `--allow-unverified` seçeneği çözüm sağlamaz. |
+| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | Paket değiştirilmiş veya hasar görmüştür. Yayıncıdan yeniden edinin. |
+| <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | Eklenti, başka bir eklenti API'si veya ContextIndex sürümü gerektirir. |
+| <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | Dosya bozuk veya çok büyüktür. |
+| <span class="ci-msg">… The manifest lists '&lt;file&gt;', which is not in the package.</span>, <span class="ci-msg">'&lt;file&gt;' does not match the SHA-256 in the manifest.</span>, <span class="ci-msg">'&lt;file&gt;' is in the package but not listed in the manifest's files.</span> | Paket, bildirim dosyasıyla eşleşmemektedir. |
+| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> ve diğer derleme denetimleri | Geçerli bir eklenti paketi değildir; yayıncıyla iletişime geçin. |
+| <span class="ci-msg">… The folder for this plugin id already exists in the plugins directory and does not contain this plugin. Remove it first.</span> | Eklenti dizininde, eklentinin kimliğini taşıyan ve ona ait olmayan bir klasör işlemi engellemektedir. |
+
+## plugins uninstall {#plugins-uninstall}
+
+Eklentinin onaylarını iptal eder, eklentiyi devre dışı bırakır ve klasörünü eklenti dizininin dışına taşır. Lisansı ve korunan verileri
+saklanır; böylece yeniden yükleme, lisanslı bir eklentiyi geri yükler.
+
+| Çıktı | Anlamı |
+|---|---|
+| <span class="ci-msg">The plugin was removed and deactivated without a restart. Its license and protected data are kept.</span> | Tamamlandı. |
+| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Eklentiyi bellekten kaldırmak için web uygulamasını yeniden başlatın. |
+
+| Hata (çıkış kodu `2`) | Neden |
+|---|---|
+| <span class="ci-msg">error: No installed plugin has this id.</span> | Kimlik yanlıştır; `plugins list` komutu kimlikleri gösterir. |
+| <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | Dizin köküne elle kopyalanmış bir eklentidir. |
+| <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | Birden fazla eklenti aynı klasörü paylaşmaktadır. |
+
+## Örnekler {#examples}
+
+```bash
+export ContextIndex__Plugins__Enabled=true
+contextindex plugins install ./acme-proto-1.2.0.cipkg
+contextindex plugins list
+contextindex plugins uninstall acme.proto
+```
+
+PowerShell:
+
+```powershell
+$env:ContextIndex__Plugins__Enabled = "true"
+contextindex plugins install .\acme-proto-1.2.0.cipkg
+```
+
+## İlgili sayfalar {#related-pages}
+
+- [Eklentiler](../administration/plugins.mdx): web uygulamasında onay, güvenilir yayıncılar ve lisanslar.
+- [Eklenti SDK'sı](../developer-guide/plugin-sdk.md): paket oluşturma ve imzalama (yetkili eklenti geliştiricileri).
+- [CLI başvuru kılavuzu](./index.md).
