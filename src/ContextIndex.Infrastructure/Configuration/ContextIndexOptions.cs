@@ -253,7 +253,9 @@ public enum EmbeddingAcceleration
     Auto = 0,
     /// <summary>Always the CPU.</summary>
     Cpu = 1,
-    /// <summary>DirectML (Windows GPU) for any model; falls back to the CPU when DirectML is unavailable.</summary>
+    /// <summary>
+    /// The GPU for any model (DirectML on Windows; CoreML on macOS with Apple Silicon); falls back to the CPU when no GPU can be used.
+    /// </summary>
     DirectML = 2,
 }
 
@@ -267,6 +269,11 @@ public sealed class EmbeddingOptions
     /// Embedding models › Hardware.
     /// </summary>
     public int? DeviceId { get; set; }
+    /// <summary>
+    /// NuGet v3 feed (service index) the DirectML redistributable is downloaded from where Windows' own DirectML is too old (Windows 10):
+    /// empty (default) nuget.org, another URL an internal mirror, "off" offers no download.
+    /// </summary>
+    public string? DirectMlFeed { get; set; }
 }
 
 /// <summary>What the web host prepares in the background after it started, so that the first search is not slow (<c>ContextIndex:Search:WarmUp</c>).</summary>

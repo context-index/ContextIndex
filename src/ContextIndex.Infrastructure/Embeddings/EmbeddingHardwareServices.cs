@@ -111,26 +111,59 @@ public sealed class EmbeddingHardwareStore(IServiceScopeFactory scopeFactory)
     }
 }
 
-/// <summary>The native side of the GPU detection (replaced in tests): whether DirectML can run here, and the DXGI adapters.</summary>
+/// <summary>
+/// The native side of the GPU detection (replaced in tests): whether this build and system can embed on a GPU, with which execution provider,
+/// the DXGI adapters (DirectML) and the DirectML library.
+/// </summary>
 public interface IEmbeddingGpuDetector
 {
-    /// <summary>Null when this process can run DirectML; otherwise <see cref="EmbeddingHardwareReasons.UnsupportedOs"/> or <see cref="EmbeddingHardwareReasons.NoDirectMl"/>.</summary>
+    /// <summary>Null when this process can embed on a GPU; otherwise why not (<see cref="EmbeddingHardwareReasons.IsPlatform"/>).</summary>
     string? GpuUnsupported();
 
+    /// <summary>The DXGI adapters (DirectML).</summary>
     IReadOnlyList<DxgiAdapter> Adapters();
-}
 
-/// <summary>This process: the ONNX Runtime build's providers and DXGI.</summary>
-public sealed class SystemEmbeddingGpuDetector : IEmbeddingGpuDetector
-{
-    public string? GpuUnsupported() => EmbeddingHardwareProbe.GpuUnsupported();
+    /// <summary>The execution provider of this platform's GPUs: DirectML (one device per DXGI adapter) or CoreML (one device for the Mac).</summary>
+    EmbeddingGpuBackend Backend => EmbeddingGpuBackend.DirectML;
 
-    public IReadOnlyList<DxgiAdapter> Adapters() => DxgiAdapters.Enumerate();
+    /// <summary>The DirectML library used or to be used (Windows builds with DirectML), else null.</summary>
+    DirectMlLibrary? DirectMl() => null;
 }
 
 /// <summary>
-/// Detects what this build and machine offer for GPU embeddings: DirectML in the ONNX Runtime build, Windows, and the DXGI adapters
-/// matched to the chat runtime's Vulkan devices (when the Vulkan probe is registered). Detected once; <c>refresh</c> detects again.
+/// This process: the ONNX Runtime build's providers, DXGI, CoreML on Apple Silicon, and the DirectML library (the one of Windows, or the
+/// redistributable installed into the data directory, which is loaded here before any DirectML session exists).
+/// </summary>
+public sealed class SystemEmbeddingGpuDetector : IEmbeddingGpuDetector
+{
+    private readonly string? installed;
+
+    public SystemEmbeddingGpuDetector(IDataPaths? paths = null, ILogger<SystemEmbeddingGpuDetector>? logger = null)
+    {
+        if (paths is null || !OperatingSystem.IsWindows()) return;
+        DirectMlRedistributable.ApplyPendingRemoval(paths.DataDirectory, logger);
+        installed = DirectMlRedistributable.InstalledDll(paths.DataDirectory);
+        DirectMlRuntime.InstalledPath = installed;
+        if (installed is not null && EmbeddingGpuSupport.DirectMlProvider && !DirectMlRuntime.TryLoadInstalled(installed, out var error))
+            logger?.LogWarning("The DirectML redistributable in {Path} is not used: {Reason}", installed, error);
+    }
+
+    public string? GpuUnsupported() => EmbeddingGpuSupport.Evaluate(EmbeddingGpuSupport.Current(Installed)).Unsupported;
+
+    public IReadOnlyList<DxgiAdapter> Adapters() => OperatingSystem.IsWindows() ? DxgiAdapters.Enumerate() : [];
+
+    public EmbeddingGpuBackend Backend => OperatingSystem.IsMacOS() ? EmbeddingGpuBackend.CoreML : EmbeddingGpuBackend.DirectML;
+
+    public DirectMlLibrary? DirectMl() => OperatingSystem.IsWindows() && EmbeddingGpuSupport.DirectMlProvider ? DirectMlRuntime.Current(Installed) : null;
+
+    /// <summary>The installed redistributable (also one installed after this process started).</summary>
+    private string? Installed => DirectMlRuntime.InstalledPath ?? installed;
+}
+
+/// <summary>
+/// Detects what this build and machine offer for GPU embeddings: DirectML (Windows; the DXGI adapters matched to the chat runtime's Vulkan
+/// devices when the Vulkan probe is registered, and a recent enough DirectML library) or CoreML (macOS on Apple Silicon). Detected once;
+/// <c>refresh</c> detects again.
 /// </summary>
 public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IServiceProvider services, ILogger<EmbeddingHardwareProbe> logger,
     IEmbeddingGpuDetector detector)
@@ -155,7 +188,12 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
             IReadOnlyList<GpuDevice> vulkan = [];
             var unsupported = detector.GpuUnsupported();
             IReadOnlyList<EmbeddingGpu> gpus = [];
-            if (unsupported is null)
+            if (detector.Backend == EmbeddingGpuBackend.CoreML)
+            {
+                if (unsupported is null) gpus = [EmbeddingGpu.CoreMl];
+            }
+            // With a DirectML that is too old the GPUs are still listed (disabled, with the reason).
+            else if (unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated)
             {
                 if (services.GetService<IGpuProbe>() is { } probe)
                 {
@@ -164,14 +202,18 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
                 }
                 gpus = EmbeddingHardwareResolver.Match(await Task.Run(detector.Adapters, cancellationToken), vulkan);
             }
-            var detected = Environment(options.Embeddings, unsupported, gpus);
+            var detected = Environment(options.Embeddings, unsupported, gpus, detector.DirectMl(),
+                unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated ? detector.Backend : null);
             if (last is null || !last.Gpus.SequenceEqual(detected.Gpus) || last.GpuUnsupported != detected.GpuUnsupported)
             {
                 if (last is not null) Interlocked.Increment(ref version);
-                logger.LogInformation("Embedding hardware: {Gpus}", detected.GpuUnsupported is { } reason
+                var library = detected.DirectMl is { } dml ? $"; DirectML {dml.Version ?? dml.FileVersion ?? "missing"} ({dml.Source})" : "";
+                logger.LogInformation("Embedding hardware: {Gpus}", (detected.GpuUnsupported is { } reason
                     ? "CPU only (" + EmbeddingHardwareReasons.Describe(reason) + ")"
                     : detected.Gpus.Count == 0 ? "no GPU adapter"
-                    : string.Join("; ", detected.Gpus.Select(g => $"DirectML adapter {g.AdapterIndex}: {g.Name} ({g.StableId})")));
+                    : string.Join("; ", detected.Gpus.Select(g => g.Backend == EmbeddingGpuBackend.CoreML
+                        ? $"CoreML: {g.Name} (not verified on real hardware yet)"
+                        : $"DirectML adapter {g.AdapterIndex}: {g.Name} ({g.StableId})"))) + library);
             }
             last = detected;
             return detected;
@@ -182,33 +224,19 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
         }
     }
 
-    internal static EmbeddingHardwareEnvironment Environment(EmbeddingOptions configured, string? unsupported, IReadOnlyList<EmbeddingGpu> gpus) => new()
+    internal static EmbeddingHardwareEnvironment Environment(EmbeddingOptions configured, string? unsupported, IReadOnlyList<EmbeddingGpu> gpus,
+        DirectMlLibrary? directMl = null, EmbeddingGpuBackend? backend = null) => new()
     {
-        GpuUnsupported = unsupported, Gpus = unsupported is null ? gpus : [], Configured = configured.Acceleration, ConfiguredAdapter = configured.DeviceId,
-        CpuThreads = OnnxEmbeddingProvider.DefaultParallelism,
+        GpuUnsupported = unsupported, Gpus = unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated ? gpus : [], DirectMl = directMl,
+        Backend = backend ?? gpus.FirstOrDefault()?.Backend ?? (unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated ? EmbeddingGpuBackend.DirectML : null),
+        Configured = configured.Acceleration, ConfiguredAdapter = configured.DeviceId, CpuThreads = OnnxEmbeddingProvider.DefaultParallelism,
     };
 
-    /// <summary>Null when this process can run DirectML; otherwise why not (Windows only; the ONNX Runtime build must contain DirectML).</summary>
-    public static string? GpuUnsupported()
-    {
-        if (!OperatingSystem.IsWindows()) return EmbeddingHardwareReasons.UnsupportedOs;
-        return DirectMlBuild ? null : EmbeddingHardwareReasons.NoDirectMl;
-    }
+    /// <summary>Null when this process can embed on a GPU (DirectML on Windows, CoreML on Apple Silicon); otherwise why not.</summary>
+    public static string? GpuUnsupported() => EmbeddingGpuSupport.Evaluate(EmbeddingGpuSupport.Current(DirectMlRuntime.InstalledPath)).Unsupported;
 
     /// <summary>True when the loaded ONNX Runtime contains the DirectML execution provider (Windows build with -p:ContextIndexDirectML=true).</summary>
-    public static bool DirectMlBuild { get; } = HasDirectMl();
-
-    private static bool HasDirectMl()
-    {
-        try
-        {
-            return OrtEnv.Instance().GetAvailableProviders().Contains("DmlExecutionProvider", StringComparer.Ordinal);
-        }
-        catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or TypeInitializationException)
-        {
-            return false;
-        }
-    }
+    public static bool DirectMlBuild => EmbeddingGpuSupport.DirectMlProvider;
 }
 
 /// <summary>
@@ -268,7 +296,9 @@ public sealed class ConfiguredEmbeddingDevicePlanner(EmbeddingOptions options) :
     private readonly Lazy<EmbeddingHardwareEnvironment> environment = new(() =>
     {
         var unsupported = options.Acceleration == EmbeddingAcceleration.Cpu ? null : EmbeddingHardwareProbe.GpuUnsupported();
-        var gpus = unsupported is null && options.Acceleration != EmbeddingAcceleration.Cpu ? EmbeddingHardwareResolver.Match(DxgiAdapters.Enumerate(), []) : [];
+        IReadOnlyList<EmbeddingGpu> gpus = unsupported is not null || options.Acceleration == EmbeddingAcceleration.Cpu ? []
+            : OperatingSystem.IsMacOS() ? [EmbeddingGpu.CoreMl]
+            : EmbeddingHardwareResolver.Match(DxgiAdapters.Enumerate(), []);
         return EmbeddingHardwareProbe.Environment(options, unsupported, gpus);
     });
 
@@ -283,15 +313,17 @@ public sealed record EmbeddingExecution
 {
     public bool Loaded { get; init; }
     public bool OnGpu { get; init; }
-    /// <summary>DirectML's adapter index when on the GPU.</summary>
+    /// <summary>DirectML's adapter index when on the GPU (0 for CoreML).</summary>
     public int? AdapterIndex { get; init; }
+    /// <summary>The execution provider when on the GPU.</summary>
+    public EmbeddingGpuBackend? Backend { get; init; }
     public string? DeviceName { get; init; }
     public int Threads { get; init; }
     /// <summary><see cref="EmbeddingHardwareReasons"/> when the model runs on the CPU (or not on the chosen GPU).</summary>
     public string? Reason { get; init; }
     /// <summary>Technical detail of a failure (English, from ONNX Runtime).</summary>
     public string? Detail { get; init; }
-    /// <summary>"CPU (12 threads)", "DirectML (GPU 1: …)", with the reason of a fallback; English, as in the log.</summary>
+    /// <summary>"CPU (12 threads)", "DirectML (GPU 1: …)", "CoreML (…)", with the reason of a fallback; English, as in the log.</summary>
     public string Status { get; init; } = "not loaded";
 }
 
@@ -347,8 +379,12 @@ public sealed record EmbeddingHardwareOverview
     /// <see cref="EmbeddingHardwareReasons.ConfigurationCpu"/> or <see cref="EmbeddingHardwareReasons.NoDevice"/>; null when one can.
     /// </summary>
     public string? GpuUnavailableReason { get; init; }
-    /// <summary>This build contains the DirectML execution provider.</summary>
+    /// <summary>This build contains the DirectML execution provider (Windows).</summary>
     public bool DirectMlBuild { get; init; }
+    /// <summary>The execution provider of the GPUs (DirectML on Windows, CoreML on Apple Silicon), else null (CPU only).</summary>
+    public EmbeddingGpuBackend? Backend { get; init; }
+    /// <summary>The DirectML library and whether the redistributable is needed or installed (Windows builds with DirectML), else null.</summary>
+    public DirectMlStatus? DirectMl { get; init; }
     /// <summary><c>ContextIndex:Embeddings:Acceleration</c> (Auto, Cpu, DirectML).</summary>
     public string Configured { get; init; } = nameof(EmbeddingAcceleration.Auto);
     public int? ConfiguredAdapter { get; init; }
@@ -394,7 +430,7 @@ public sealed record SetEmbeddingDeviceRequest(string? Device);
 /// </summary>
 public sealed class EmbeddingHardwareService(
     EmbeddingHardwareStore store, EmbeddingHardwareProbe probe, IEmbeddingProfileStore profiles, EmbeddingService embeddings, IAuditLog audit,
-    ModelDownloadService downloads)
+    ModelDownloadService downloads, IDataPaths paths, ContextIndexOptions options)
 {
     public async Task<EmbeddingHardwareOverview> GetOverviewAsync(AccessScope scope, bool refresh, CancellationToken cancellationToken)
     {
@@ -423,7 +459,12 @@ public sealed class EmbeddingHardwareService(
         return new EmbeddingHardwareOverview
         {
             Default = settings.Default, DefaultDeviceName = settings.DefaultDeviceName, GpuSelectable = environment.GpuSelectable,
-            GpuUnavailableReason = UnavailableReason(environment), DirectMlBuild = environment.GpuUnsupported is null,
+            GpuUnavailableReason = UnavailableReason(environment), DirectMlBuild = environment.Backend == EmbeddingGpuBackend.DirectML,
+            Backend = environment.Backend,
+            DirectMl = environment.Backend == EmbeddingGpuBackend.DirectML && (environment.DirectMl is not null || environment.GpuUnsupported is not null)
+                ? DirectMlRedistributable.Status(environment, paths.DataDirectory, System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture,
+                    !string.Equals(options.Embeddings.DirectMlFeed, "off", StringComparison.OrdinalIgnoreCase))
+                : null,
             Configured = environment.Configured.ToString(), ConfiguredAdapter = environment.ConfiguredAdapter, CpuThreads = environment.CpuThreads,
             Gpus = environment.Gpus, AutomaticGpu = environment.GpuSelectable ? environment.AutomaticGpu?.Name : null, Profiles = rows,
             DefaultOptions = EmbeddingHardwareResolver.Options(environment, null), Catalog = catalog,

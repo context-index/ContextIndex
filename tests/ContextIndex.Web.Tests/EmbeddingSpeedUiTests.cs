@@ -69,7 +69,8 @@ public sealed class EmbeddingSpeedUiTests : IAsyncDisposable
         Assert.StartsWith("≈ ", rows[1].QuerySelector("[data-testid=model-speed-value]")!.TextContent, StringComparison.Ordinal);
         Assert.EndsWith("chunks/s", rows[1].QuerySelector("[data-testid=model-speed-value]")!.TextContent, StringComparison.Ordinal);
         Assert.Equal("Estimated", rows[1].QuerySelector("[data-testid=model-speed-confidence]")!.TextContent.Trim());
-        Assert.Equal("Rough estimate", rows[2].QuerySelector("[data-testid=model-speed-confidence]")!.TextContent.Trim());
+        // fp16 never runs on the integrated GPU (GPU resets): the reason instead of a speed.
+        Assert.Equal(("false", EmbeddingHardwareReasons.IntegratedFp16), (rows[2].GetAttribute("data-available"), rows[2].GetAttribute("data-reason")));
         Assert.DoesNotContain("Measured here", root.TextContent, StringComparison.Ordinal);
         Assert.Contains("Not measured here yet", rows[1].QuerySelector("[data-testid=model-speed-confidence]")!.GetAttribute("title"), StringComparison.Ordinal);
         Assert.Equal("true", rows[1].GetAttribute("data-fastest"));
@@ -99,7 +100,7 @@ public sealed class EmbeddingSpeedUiTests : IAsyncDisposable
 
     [Theory]
     [InlineData(EmbeddingHardwareReasons.NoDirectMl, "Not available in this build (no DirectML).")]
-    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "Needs Windows (DirectML).")]
+    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "Needs Windows (DirectML) or a Mac with Apple Silicon (CoreML).")]
     public void Without_gpu_support_the_cpu_is_the_only_speed_and_the_gpu_says_why(string unsupported, string reason)
     {
         var cut = context.Render<EmbeddingSpeedBlock>(p => p.Add(s => s.Speed, Speed(ModelCatalog.Fp16ModelId, machine: Machine(unsupported: unsupported))));

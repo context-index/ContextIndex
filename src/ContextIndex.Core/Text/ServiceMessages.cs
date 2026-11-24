@@ -137,6 +137,14 @@ public static class ServiceMessages
     public const string EmbeddingDeviceNotLocal = "Only local (ONNX) embedding models run on this machine's hardware; a server's models use the hardware chosen on that server.";
     public const string EmbeddingDeviceNotDetected = "The GPU '{0}' was not detected on this machine.";
     public const string EmbeddingGpuUnavailable = "GPU embeddings are not available: {0}.";
+    public const string DirectMlAdminOnly = "Only administrators can install or remove the DirectML redistributable.";
+    public const string DirectMlNotNeeded = "The DirectML redistributable is not needed here: this system's DirectML is recent enough, it is installed already, or this build or system does not use DirectML.";
+    public const string DirectMlUnsupportedArchitecture = "There is no DirectML redistributable for this processor architecture.";
+    public const string DirectMlDownloadFailed = "The DirectML redistributable could not be downloaded: {0}";
+    public const string DirectMlVerificationFailed = "The downloaded DirectML package does not match the SHA-512 listed in the NuGet catalog; it was deleted.";
+    public const string DirectMlNotDownloaded = "Download the DirectML redistributable and read its license first.";
+    public const string DirectMlLicenseNotAccepted = "Accept the license of the DirectML redistributable that was shown before installing it.";
+    public const string DirectMlInstallFailed = "The DirectML redistributable could not be installed or removed: {0}";
     public const string EmbeddingSpeedAdminOnly = "Only administrators can see the expected indexing speed of embedding models.";
     public const string EmbeddingSpeedModelInvalid = "Describe the model with an id of at most 200 characters, up to 1 trillion weights, up to 4 TB of files and up to 65,536 dimensions.";
 

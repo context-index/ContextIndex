@@ -3,8 +3,8 @@
 @inject IStringLocalizer<SharedResource> L
 @* The hardware of local embedding models (the default of all models or one profile's own choice): automatic, the CPU and every detected GPU.
    Options that cannot work here (this build or operating system, the configuration, too little GPU memory for the model) are listed disabled
-   with the reason; the selected option's warning (an integrated GPU, a model made for the CPU) is shown below. A stored GPU that is not
-   detected now stays selectable as "(not detected)". *@
+   with the reason; the selected option's warning (an integrated GPU, a model made for the CPU, CoreML not verified yet) is shown below, and
+   why integrated GPUs are disabled for half-precision (fp16) models. A stored GPU that is not detected now stays selectable as "(not detected)". *@
 <div class="ci-eds" data-testid="@TestId" data-value="@(Value ?? "")">
     <Select TValue="string" Label="@Label" HideLabel="HideLabel" Value="@(Value ?? "")" ValueChanged="ChangeAsync" Disabled="Busy" data-testid="embedding-device-select">
         @if (InheritLabel is not null)
@@ -25,6 +25,14 @@
         <p class="ci-eds-warning ci-xs" role="note" data-testid="embedding-device-warning">
             <Icon Path="@Icons.Warning" Size="14" StrokeWidth="2" />
             <span>@EmbeddingHardwareUi.Warning(L, warning)</span>
+        </p>
+    }
+    @if (Options.Any(o => o.Reason == EmbeddingHardwareReasons.IntegratedFp16))
+    {
+        @* fp16 on an integrated GPU is not only discouraged but disabled: say why, visibly (a disabled option's reason is easy to miss). *@
+        <p class="ci-eds-warning ci-xs" role="note" data-testid="embedding-device-igpu-fp16">
+            <Icon Path="@Icons.Warning" Size="14" StrokeWidth="2" />
+            <span>@L["EmbHwIntegratedFp16Note"]</span>
         </p>
     }
 </div>

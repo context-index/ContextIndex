@@ -24,7 +24,8 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// padded batches the batch-mates influenced every vector) and reproducible across runs.
 /// </para>
 /// <para>
-/// GPU (DirectML, Windows builds with <c>-p:ContextIndexDirectML=true</c>): texts are sorted by length and run in padded
+/// GPU (DirectML on Windows, in the release archives and builds with <c>-p:ContextIndexDirectML=true</c>; CoreML on macOS with Apple
+/// Silicon, not verified on real hardware yet): texts are sorted by length and run in padded
 /// batches of similar length on two sessions, so that the CPU prepares the next batch while the GPU computes. Where a model
 /// runs comes from <see cref="IEmbeddingDevicePlanner"/>: the administrators' choice (automatic, the CPU or one GPU, by
 /// default or per profile) within the limits of <c>ContextIndex:Embeddings</c>; automatically only catalog models marked for
@@ -429,6 +430,33 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
     };
 
     /// <summary>
+    /// Adds the CoreML execution provider (macOS on Apple Silicon) to <paramref name="sessionOptions"/>: the ML Program format (fp16 and
+    /// flexible input shapes) on all compute units (GPU, Neural Engine, CPU); operators CoreML cannot run stay on ONNX Runtime's CPU provider.
+    /// Returns null on success, else the reason it is unavailable. Not verified on real hardware yet: every failure falls back to the CPU.
+    /// </summary>
+    internal static string? TryAddCoreMl(SessionOptions sessionOptions)
+    {
+        if (!OperatingSystem.IsMacOS()) return "CoreML is only available on macOS";
+        try
+        {
+            sessionOptions.AppendExecutionProvider("CoreML", new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["ModelFormat"] = "MLProgram",
+                ["MLComputeUnits"] = "ALL",
+            });
+            return null;
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return "this build's ONNX Runtime has no CoreML execution provider";
+        }
+        catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or NotSupportedException or InvalidOperationException or ArgumentException)
+        {
+            return ex.Message;
+        }
+    }
+
+    /// <summary>
     /// Adds the DirectML execution provider to <paramref name="sessionOptions"/>. Returns null on success, else the reason
     /// it is unavailable (not Windows, a build without DirectML, no usable adapter).
     /// </summary>
@@ -500,7 +528,7 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
             EmbeddingExecution result;
             string? failure = null;
             var lost = placement.Gpu is not null && sessions.Placement != placement.PlacementKey;
-            var gpu = placement.Gpu is { } target && !lost ? TryLoadGpu(modelPath, target.AdapterIndex, out failure) : null;
+            var gpu = placement.Gpu is { } target && !lost ? TryLoadGpu(modelPath, target, out failure) : null;
             if (gpu is not null)
             {
                 sessions.Gpu = gpu;
@@ -509,7 +537,9 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
                 result = new EmbeddingExecution
                 {
                     Loaded = true, OnGpu = true, AdapterIndex = device.AdapterIndex, DeviceName = device.Name, Threads = parallelism, Reason = placement.Reason,
-                    Status = $"DirectML (GPU {device.AdapterIndex}: {device.Name})" + (placement.Reason is { } why ? "; " + EmbeddingHardwareReasons.Describe(why) : ""),
+                    Backend = device.Backend,
+                    Status = (device.Backend == EmbeddingGpuBackend.CoreML ? $"CoreML ({device.Name})" : $"DirectML (GPU {device.AdapterIndex}: {device.Name})")
+                             + (placement.Reason is { } why ? "; " + EmbeddingHardwareReasons.Describe(why) : ""),
                 };
             }
             else
@@ -522,7 +552,8 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
                 var status = $"CPU ({parallelism} threads)";
                 // A GPU was wanted but cannot be used: the status says why (a chosen or automatic CPU is not a fallback).
                 if (reason is EmbeddingHardwareReasons.LoadFailed or EmbeddingHardwareReasons.DeviceLost or EmbeddingHardwareReasons.UnsupportedOs
-                    or EmbeddingHardwareReasons.NoDirectMl or EmbeddingHardwareReasons.NoDevice)
+                    or EmbeddingHardwareReasons.NoDirectMl or EmbeddingHardwareReasons.NoDevice or EmbeddingHardwareReasons.DirectMlOutdated
+                    or EmbeddingHardwareReasons.NoCoreMl or EmbeddingHardwareReasons.IntegratedFp16)
                 {
                     var why = failure ?? EmbeddingHardwareReasons.Describe(reason);
                     status += $"; GPU unavailable: {why}";
@@ -620,8 +651,8 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
         throw new InvalidDataException($"Model returned {modelDimensions} dimensions, profile expects {expected}.");
     }
 
-    /// <summary>Creates the GPU sessions and verifies them with one inference; null (with the reason) when that fails.</summary>
-    private InferenceSession[]? TryLoadGpu(string modelPath, int adapter, out string? reason)
+    /// <summary>Creates the GPU sessions (DirectML or CoreML) and verifies them with one inference; null (with the reason) when that fails.</summary>
+    private InferenceSession[]? TryLoadGpu(string modelPath, EmbeddingGpu gpu, out string? reason)
     {
         var created = new List<InferenceSession>();
         try
@@ -635,7 +666,7 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
                     // Required by the DirectML execution provider.
                     EnableMemoryPattern = false,
                 };
-                reason = TryAddDirectML(gpuOptions, adapter);
+                reason = gpu.Backend == EmbeddingGpuBackend.CoreML ? TryAddCoreMl(gpuOptions) : TryAddDirectML(gpuOptions, gpu.AdapterIndex);
                 if (reason is not null) return null;
                 created.Add(new InferenceSession(modelPath, gpuOptions));
                 if (i == 0) ReadMetadata(created[0]);
@@ -646,7 +677,8 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
             created.Clear();
             return result;
         }
-        catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or InvalidDataException or NotSupportedException)
+        catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or InvalidDataException or NotSupportedException
+                                       or ArgumentException or InvalidOperationException)
         {
             reason = ex.Message;
             return null;
