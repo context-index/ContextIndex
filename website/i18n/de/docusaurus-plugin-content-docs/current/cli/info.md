@@ -98,7 +98,7 @@ Plugin API: 1
 ```
 
 Keiner der beiden Aufrufe benötigt ein Datenverzeichnis oder eine Datenbank; beide enden mit Exitcode `0`. Die Version ist in allen Teilen einer Installation gleich:
-Die Web-App, die HTTP API, beide MCP-Transporte und die CLI melden denselben Wert.
+Die Web-App, die HTTP-API, beide MCP-Transporte und die CLI melden denselben Wert.
 
 ## Verwandte Seiten {#related-pages}
 

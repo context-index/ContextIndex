@@ -110,7 +110,7 @@ ContextIndex__Database__ConnectionString="Host=db;Database=contextindex;Username
 ```
 
 `ContextIndex:Database:Migrations:AutomaticUpgrade` legt fest, ob der Server das Schema einer vorhandenen Datenbank selbstständig aktualisiert
-(`Safe`, die Standardeinstellung: SQLite nach einer überprüften Sicherung, PostgreSQL nie; `Always`; `Never`). Siehe [Aktualisieren](../installation/upgrading)
+(`Safe`, die Standardeinstellung: SQLite nach einer überprüften Sicherung, PostgreSQL nie; `Always`; `Never`). Siehe [Upgrade](../installation/upgrading)
 und die [Konfigurationsreferenz](./configuration-reference).
 
 ## Stichwortsuche mit PostgreSQL {#keyword-search-on-postgresql}
@@ -146,7 +146,7 @@ Wörter; 34 Suchanfragen; PostgreSQL 18.6 auf demselben Rechner):
 SQLite beantwortet dieselben Suchanfragen in 2–3 / 8–11 ms. Die exakten Begriffshäufigkeiten verursachen beim 95. Perzentil einen etwas höheren Aufwand.
 
 **Die Aktualisierung.** Eine vorhandene PostgreSQL-Datenbank benötigt die bestätigte Aktualisierung: Erstelle eine Sicherung und führe dann `contextindex migrate
---confirm-backup` aus (oder setze `AutomaticUpgrade=Always`), siehe [Aktualisieren](../installation/upgrading#knowledge-schema-version-2). Dieser
+--confirm-backup` aus (oder setze `AutomaticUpgrade=Always`), siehe [Upgrade](../installation/upgrading#knowledge-schema-version-2). Dieser
 Schritt fügt nur die beiden Spalten hinzu und ändert damit nur den Katalog: kein Neuschreiben der Tabelle, keine lange Sperre. Der Server befüllt danach die vorhandenen Chunks
 im Hintergrund, 1,000 pro Transaktion (Lese- und Schreibzugriffe sowie andere Prozesse laufen weiter; eine unterbrochene Nachbefüllung wird fortgesetzt), erstellt den GIN-Index
 mit `CREATE INDEX CONCURRENTLY` und führt `ANALYZE` aus. Bis zum Abschluss verwendet die Stichwortsuche weiterhin die bisherige Spalte mit der neuen
@@ -171,9 +171,9 @@ Rangfolge, sodass die Suche durchgehend funktioniert. Eine leere Datenbank erhä
 - **Grosse Projekte auf SQLite.** Behalte die Verwaltungsdatenbank bei und verschiebe nur die grossen Projekte mit *Datenbank wechseln* auf
   deren Projektseite nach PostgreSQL; siehe [Datenbankverbindungen](./database-connections).
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Datenbankverbindungen](./database-connections): der PostgreSQL-Server für Projektdatenbanken.
 - [Ersteinrichtung](../getting-started/first-run-setup).
 - [SQLite](../installation/sqlite) und [PostgreSQL](../installation/postgresql).
-- [Sichern und Wiederherstellen](../installation/backup-and-restore).
+- [Sicherung und Wiederherstellung](../installation/backup-and-restore).

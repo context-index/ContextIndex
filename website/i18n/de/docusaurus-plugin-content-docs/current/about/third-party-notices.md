@@ -17,7 +17,7 @@ ContextIndex ist unter der ContextIndex Source Available License (CISAL) 1.0 (`L
 | Dapper | Apache-2.0 | Datenzugriff |
 | ModelContextProtocol (C# SDK) | Apache-2.0 (Paketlizenz; noch nicht neu lizenzierte Beiträge bleiben unter MIT) | MCP-Server |
 | Scalar.AspNetCore | MIT | interaktive API-Dokumentation |
-| OpenIddict (AspNetCore, EntityFrameworkCore) | Apache-2.0 | OAuth 2.1-Autorisierungsserver für entfernte MCP-Clients, Identitätsdatenmodell |
+| OpenIddict (AspNetCore, EntityFrameworkCore) | Apache-2.0 | OAuth 2.1-Autorisierungsserver für Remote-MCP-Clients, Identitätsdatenmodell |
 | Markdig | BSD-2-Clause | Markdown-Parsing |
 | ZXing.Net 0.16.11 (Michael Jahn, https://github.com/micjahn/ZXing.Net) | Apache-2.0 | QR-Codes der Spendenlinks auf der Seite *ContextIndex unterstützen*, lokal kodiert |
 | Otp.NET 1.4.1 (Kyle Spearrin, https://github.com/kspearrin/Otp.NET) | MIT | zeitbasierte Einmalcodes (RFC 6238) von Authenticator-Apps, lokal berechnet |
@@ -32,7 +32,7 @@ ContextIndex ist unter der ContextIndex Source Available License (CISAL) 1.0 (`L
 | PDFsharp / MigraDoc 6.2.x | MIT | PDF-Berichte (6.5 und spätere Versionen stehen unter AGPL-3.0 oder einer kommerziellen Lizenz; führe kein Upgrade ohne Lizenzentscheidung durch) |
 | OpenTelemetry .NET | Apache-2.0 | Telemetrie (optional) |
 | MailKit 5.0.0 und seine Abhängigkeit MimeKit.Core 5.0.0 (Jeffrey Stedfast, https://github.com/jstedfast/MailKit; seit 5.0 ohne BouncyCastle) | MIT | E-Mail-Benachrichtigungen über SMTP (STARTTLS / TLS) |
-| Noto Sans-Schriftarten (in Berichte eingebettet) | SIL Open Font License 1.1 (`src/ContextIndex.Modules.Reports/Fonts/OFL.txt`) | PDF-Darstellung (Lateinisch, Griechisch, Kyrillisch) |
+| Noto-Sans-Schriftarten (in Berichte eingebettet) | SIL Open Font License 1.1 (`src/ContextIndex.Modules.Reports/Fonts/OFL.txt`) | PDF-Darstellung (Lateinisch, Griechisch, Kyrillisch) |
 | Noto Sans Arabic Regular 2.013 (statische TTF mit Hinting von notofonts, in Berichte eingebettet) | SIL Open Font License 1.1 (`src/ContextIndex.Modules.Reports/Fonts/OFL-NotoSansArabic.txt`) | PDF-Darstellung arabischer Texte |
 | Inter, JetBrains Mono (variable Webfont-Teilmengen latin, latin-ext und greek), Space Grotesk (latin, latin-ext; variable Schriftstärke 300–700; Copyright 2020 The Space Grotesk Project Authors, https://github.com/floriankarsten/space-grotesk), wie von Google Fonts bereitgestellt | SIL Open Font License 1.1 (`src/ContextIndex.Web/wwwroot/fonts/OFL-*.txt`) | selbst gehostete Schriftarten der Weboberfläche (`src/ContextIndex.Web/wwwroot/fonts`); Space Grotesk SemiBold wird für die Wortmarke (`docs/brand`) und hervorgehobene Überschriften verwendet |
 | Noto Sans Arabic (variable Webfont-Teilmenge arabic, Google Fonts v33, `noto-sans-arabic.woff2`; SHA-256 `ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669`), Copyright 2022 The Noto Project Authors | SIL Open Font License 1.1 (`src/ContextIndex.Web/wwwroot/fonts/OFL-NotoSansArabic.txt`) | arabische Oberflächensprache, selbst gehostet (`src/ContextIndex.Web/wwwroot/fonts`) |
@@ -42,7 +42,7 @@ ContextIndex ist unter der ContextIndex Source Available License (CISAL) 1.0 (`L
 | LLamaSharp.Backend.Cpu 0.30.0: native llama.cpp- und ggml-Bibliotheken (ggml-org), erstellt vom LLamaSharp-Projekt | MIT | CPU-Inferenz (AVX-512/AVX2/AVX/no-AVX-Varianten auf x64, ARM64, Metal auf Apple Silicon); nur die Dateien der Ziellaufzeitumgebung werden kopiert |
 | LLamaSharp.Backend.Vulkan.Windows 0.30.0 und LLamaSharp.Backend.Vulkan.Linux 0.30.0: native llama.cpp- und ggml-Bibliotheken mit dem Vulkan-Backend von ggml (ggml-org; seine eingebetteten SPIR-V-Shader sind Teil von ggml), erstellt vom LLamaSharp-Projekt | MIT | GPU-Inferenz auf win-x64 und linux-x64 über den Vulkan-Loader des GPU-Treibers (nicht mitgeliefert: `vulkan-1.dll` / `libvulkan.so.1` sind Teil des Treibers); nur die Dateien der Ziellaufzeitumgebung werden kopiert, nicht im Container-Image enthalten |
 | CommunityToolkit.HighPerformance, System.Linq.Async, Microsoft.Extensions.AI.Abstractions (Abhängigkeiten von LLamaSharp) | MIT | Chat-Laufzeitumgebung |
-| libgomp1 (GCC OpenMP-Laufzeitumgebung, im Container-Image installiertes Ubuntu-Paket; Basis `mcr.microsoft.com/dotnet/aspnet:11.0`, Ubuntu 26.04) | GPL-3.0 mit der GCC Runtime Library Exception | von den Linux-Bibliotheken von llama.cpp benötigt; nicht in den Anwendungsarchiven enthalten (Systempaket) |
+| libgomp1 (GCC-OpenMP-Laufzeitumgebung, im Container-Image installiertes Ubuntu-Paket; Basis `mcr.microsoft.com/dotnet/aspnet:11.0`, Ubuntu 26.04) | GPL-3.0 mit der GCC Runtime Library Exception | von den Linux-Bibliotheken von llama.cpp benötigt; nicht in den Anwendungsarchiven enthalten (Systempaket) |
 | Syntaxhervorhebung von Chat-Antworten (`src/ContextIndex.Web/Components/Shared/CodeHighlighter.cs`) | eigener Code (CISAL 1.0) | es wird keine Drittanbieterkomponente zur Syntaxhervorhebung verwendet |
 
 **Embedding-Modelle (nicht mitgeliefert, bei Bedarf von einem Administrator heruntergeladen, festgelegte Revisionen, mittels SHA-256 verifiziert):**
