@@ -1,0 +1,186 @@
+---
+title: API keys
+description: The API keys endpoints of the ContextIndex HTTP API with access, parameters, request and response bodies, status codes and curl examples.
+toc_max_heading_level: 2
+---
+
+Create, list and revoke API keys. Keys are managed with a browser session; the keys themselves are read-only. The key format, project
+scoping and every message: [API keys](../authentication#api-keys); in the web interface: [API access](../../user-guide/api-access).
+
+How to read this page and the `curl` examples: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`GET /api/v1/account/api-keys`](#get-account-api-keys) | List the caller's API keys (administrators: all keys with all=true). | Session |
+| [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Create a read-only API key. The secret is returned once. | Session |
+| [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Revoke an API key immediately. | Session |
+
+## `GET /api/v1/account/api-keys` {#get-account-api-keys}
+
+List the caller's API keys (administrators: all keys with all=true).
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `all` | query | boolean | no | `false` | Administrators: list the keys of every user instead of only your own. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of [`ApiKeyResponse`](#schema-apikeyresponse) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/account/api-keys"
+```
+
+## `POST /api/v1/account/api-keys` {#post-account-api-keys}
+
+Create a read-only API key. The secret is returned once.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`CreateApiKeyRequest`](#schema-createapikeyrequest) |
+
+Example (Key for a CI pipeline, one project, 90 days):
+
+```json
+{
+  "name": "CI pipeline",
+  "projectIds": [
+    "shop-backend"
+  ],
+  "expiresInDays": 90
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`CreatedApiKeyResponse`](#schema-createdapikeyresponse) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"CI pipeline","projectIds":["shop-backend"],"expiresInDays":90}' \
+  "http://127.0.0.1:5184/api/v1/account/api-keys"
+```
+
+## `DELETE /api/v1/account/api-keys/{id}` {#delete-account-api-keys-id}
+
+Revoke an API key immediately.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | yes |  | API key id (id in the key list; not the secret). |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `204` | No Content | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `ApiKeyResponse` {#schema-apikeyresponse}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+| `prefix` | string | yes |  |
+| `ownerUserId` | string | yes |  |
+| `projectIds` | array of string | yes |  |
+| `createdAt` | string (date-time) | yes |  |
+| `expiresAt` | string (date-time), nullable | yes |  |
+| `lastUsedAt` | string (date-time), nullable | yes |  |
+| `revokedAt` | string (date-time), nullable | yes |  |
+
+### `CreateApiKeyRequest` {#schema-createapikeyrequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `projectIds` | array of string, nullable | yes |  |
+| `expiresInDays` | integer (int32), nullable | yes |  |
+
+### `CreatedApiKeyResponse` {#schema-createdapikeyresponse}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+| `prefix` | string | yes |  |
+| `secret` | string | yes |  |
+| `expiresAt` | string (date-time), nullable | yes |  |
+| `projectIds` | array of string | yes |  |
+
+{/* END GENERATED API REFERENCE */}

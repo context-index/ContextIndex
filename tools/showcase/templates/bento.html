@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bento grid</title>
+<link rel="stylesheet" href="_showcase.css">
+<style>
+    #stage { width: 1200px; padding: 28px; --glow-a-x: 15%; --glow-a-y: 12%; --glow-b-x: 88%; --glow-b-y: 88%; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: auto; gap: 14px; }
+
+    /* Double bezel: shell (hairline, translucent) and core (surface with an inner highlight). */
+    .tile { padding: 5px; border-radius: 24px; background: var(--shell); box-shadow: 0 0 0 1px var(--shell-line); }
+    .tile .core { position: relative; height: 100%; border-radius: 19px; overflow: hidden; background: var(--surface); box-shadow: 0 0 0 1px var(--core-line), var(--highlight); }
+    .tile .text { position: relative; z-index: 1; padding: 24px 26px 0; max-width: 430px; }
+    .tile h3 { font-size: 19px; line-height: 1.2; }
+    .tile p { margin-top: 6px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+
+    /* Media: a real UI crop that bleeds off the tile's lower edge. */
+    .media { position: absolute; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--core-line), var(--shadow-lg); }
+    .media img { display: block; width: 100%; }
+
+    .t-dashboard { grid-column: span 7; height: 380px; }
+    .t-dashboard .media { left: 26px; top: 112px; width: 760px; }
+    .t-search { grid-column: span 5; height: 380px; }
+    .t-search .media { left: 26px; top: 112px; width: 560px; }
+
+    .t-graph { grid-column: span 5; height: 372px; }
+    .t-graph .media { left: 26px; right: 26px; top: 112px; bottom: 22px; display: flex; align-items: center; justify-content: center; background: var(--bg); }
+    .t-graph .media img { width: 440px; flex: none; margin-top: -18px; }
+    .t-chat { grid-column: span 7; height: 372px; }
+    .t-chat .media { left: 26px; top: 112px; width: 640px; }
+
+    .t-mcp, .t-models, .t-languages { grid-column: span 4; height: 318px; }
+    .t-mcp .media { left: 22px; top: 128px; width: 520px; }
+    .t-models .media { left: 22px; top: 128px; width: 430px; }
+    .t-languages .media { right: 22px; top: 128px; width: 560px; }
+
+    .t-offline { grid-column: span 12; height: 232px; }
+    .t-offline .text { max-width: 390px; padding-top: 34px; }
+    .t-offline p { font-size: 14px; }
+    .facts { position: absolute; left: 444px; top: 34px; display: grid; grid-template-columns: repeat(2, 176px); gap: 18px 24px; }
+    .fact b { display: block; font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 15px; letter-spacing: -0.02em; color: var(--ink); }
+    .fact span { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+    .t-offline .media { right: 26px; top: 26px; width: 250px; }
+</style>
+</head>
+<body>
+<div id="stage" class="field">
+    <div class="grid">
+        <div class="tile t-dashboard"><div class="core">
+            <div class="text"><h3 class="title">Every project at a glance</h3><p>Files, chunks, entities, relationships and search latency for all your repositories.</p></div>
+            <div class="media"><img data-shot="dashboard"></div>
+        </div></div>
+        <div class="tile t-search"><div class="core">
+            <div class="text"><h3 class="title">Hybrid search with citations</h3><p>Every hit names its file, lines, branch and commit.</p></div>
+            <div class="media"><img data-shot="search-result"></div>
+        </div></div>
+
+        <div class="tile t-graph"><div class="core">
+            <div class="text"><h3 class="title">A knowledge graph of your code</h3><p>Tables, classes, endpoints and docs, connected with evidence.</p></div>
+            <div class="media"><img data-shot="graph-arch-canvas"></div>
+        </div></div>
+        <div class="tile t-chat"><div class="core">
+            <div class="text"><h3 class="title">Answers grounded in your projects</h3><p>Local AI chat on llama.cpp cites the passages it used.</p></div>
+            <div class="media"><img data-shot="chat-answer"></div>
+        </div></div>
+
+        <div class="tile t-mcp"><div class="core">
+            <div class="text"><h3 class="title">Built for coding agents</h3><p>An MCP server with read-only tools, over stdio or HTTP.</p></div>
+            <div class="media"><img data-shot="mcp-tools"></div>
+        </div></div>
+        <div class="tile t-models"><div class="core">
+            <div class="text"><h3 class="title">Local models, curated</h3><p>Pinned downloads with memory estimates for this machine.</p></div>
+            <div class="media"><img data-shot="ai-model-card"></div>
+        </div></div>
+        <div class="tile t-languages"><div class="core">
+            <div class="text"><h3 class="title">Nine languages</h3><p>Including Arabic, with a mirrored right-to-left layout.</p></div>
+            <div class="media"><img data-shot="dashboard-ar-hero"></div>
+        </div></div>
+
+        <div class="tile t-offline"><div class="core">
+            <div class="text"><h3 class="title">Offline-first and private</h3><p>Your index, embeddings and models stay on your machine. It connects to the internet only when you ask: a model download, an update check, web search.</p></div>
+            <div class="facts">
+                <div class="fact"><b>SQLite or PostgreSQL</b><span>One file to back up, or the server you already run.</span></div>
+                <div class="fact"><b>Local embeddings</b><span>ONNX models on the CPU or GPU, no API key.</span></div>
+                <div class="fact"><b>Plugin SDK</b><span>Analyzers, connectors and embedding providers as plugins.</span></div>
+                <div class="fact"><b>.NET 11</b><span>One process on Windows, Linux or macOS, or a container.</span></div>
+            </div>
+            <div class="media"><img data-shot="dashboard-health"></div>
+        </div></div>
+    </div>
+</div>
+<script type="module" src="_showcase.js"></script>
+</body>
+</html>

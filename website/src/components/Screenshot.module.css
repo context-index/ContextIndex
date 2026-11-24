@@ -1,0 +1,37 @@
+/* Screenshots: finished compositions (window or floated component on a backdrop, highlights drawn in). No frame of their own. */
+
+.figure {
+  margin: 1.75rem 0 2rem;
+}
+
+.link {
+  display: block;
+  margin-inline: auto;
+  line-height: 0;
+  border-radius: 22px;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 3px;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.caption {
+  margin-top: 0.75rem;
+  color: var(--ci-text-2);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* A screenshot the generator does not make yet (development server only). */
+.pending {
+  padding: 1rem;
+  border: 1px dashed var(--ifm-color-emphasis-400);
+  border-radius: 8px;
+}

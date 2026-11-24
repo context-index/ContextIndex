@@ -1,0 +1,380 @@
+using System.Security.Cryptography;
+using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.Modules.Identity;
+using ContextIndex.Web.Security.OAuth;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.Showcase.Docs;
+
+// Integrations and MCP, API docs, API access, OAuth clients, plugins, updates, anonymous usage statistics.
+public sealed partial class DocsPartC
+{
+    /// <summary>Name of the key created through the page for the "API key created" dialog (revoked right after each capture).</summary>
+    private const string ShownSecretKeyName = "Release dashboard";
+
+    /// <summary>The client id of the self-registered (dynamic) OAuth client, for its consent page.</summary>
+    private string? dynamicClientId;
+
+    /// <summary>
+    /// API keys of the administrator (scoped and used, unscoped and never used, expired), OAuth clients (two registered by the administrator,
+    /// one self-registered through dynamic client registration) and a trusted plugin publisher key (a real ECDSA P-256 key generated here).
+    /// No plugin package is installed: none is published, and the page shows exactly that state.
+    /// </summary>
+    private async Task SeedDevelopersAsync()
+    {
+        string? usedSecret = null;
+        await host.WithScopeAsync(async sp =>
+        {
+            var keys = sp.GetRequiredService<ApiKeyService>();
+            var ci = await keys.CreateAsync(scope, "CI pipeline (read-only)", ["eshop", "spring-petclinic"], 90, null, CancellationToken.None);
+            usedSecret = ci.Secret;
+            await keys.CreateAsync(scope, "Docs search script", null, null, null, CancellationToken.None);
+            var expired = await keys.CreateAsync(scope, "Old deploy check", ["gin"], 30, null, CancellationToken.None);
+            // An expired key: the service only accepts future expiry dates, so the date is moved into the past directly.
+            var db = sp.GetRequiredService<IIdentityDb>();
+            var entity = await db.ApiKeys.FirstAsync(k => k.Id == expired.Key.Id);
+            entity.ExpiresAt = DateTimeOffset.UtcNow.AddDays(-3);
+            await db.SaveChangesAsync(CancellationToken.None);
+        });
+        // One real request with the CI key: its "Last used" column shows a time instead of "Never used".
+        using (var http = new HttpClient { BaseAddress = host.BaseUri })
+        {
+            http.DefaultRequestHeaders.Add("X-Api-Key", usedSecret);
+            using var response = await http.GetAsync("/api/v1/projects");
+            if (!response.IsSuccessStatusCode) log($"  API key request: HTTP {(int)response.StatusCode}");
+        }
+
+        await host.WithScopeAsync(async sp =>
+        {
+            var clients = sp.GetRequiredService<OAuthClientService>();
+            await clients.CreateAsync(scope, new OAuthClientRequest("vscode-mcp", "VS Code (MCP)", ["http://127.0.0.1:33418/callback", "https://vscode.dev/redirect"]),
+                CancellationToken.None);
+            await clients.CreateAsync(scope, new OAuthClientRequest(null, "Team MCP client", ["http://127.0.0.1/callback"]), CancellationToken.None);
+            var selfRegistered = await clients.RegisterDynamicAsync(new OAuthClientRequest(null, "Desktop MCP client", ["http://localhost:6274/oauth/callback"]),
+                CancellationToken.None);
+            dynamicClientId = selfRegistered.ClientId;
+        });
+
+        await host.WithScopeAsync(async sp =>
+        {
+            using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+            var pem = key.ExportSubjectPublicKeyInfoPem();
+            var preview = PluginTrustStore.Preview(pem);
+            await sp.GetRequiredService<PluginTrustStore>().AddAsync(scope,
+                new AddPublisherKeyRequest("Platform team (internal plugins)", pem, preview.Fingerprint, "Fingerprint confirmed by phone"), CancellationToken.None);
+        });
+    }
+
+    private async Task CaptureDevelopersAsync(IPage page, DocsVariant variant)
+    {
+        await CaptureIntegrationsAsync(page, variant);
+        await CaptureApiDocsAsync(page, variant);
+        await CaptureApiAccessAsync(page, variant);
+        await CaptureOAuthClientsAsync(page, variant);
+        await CapturePluginsAsync(page, variant);
+        await CaptureUpdatesAsync(page, variant);
+        await CaptureUsageStatisticsAsync(page, variant);
+    }
+
+    // ------------------------------------------------------------------ Integrations & MCP (/developers)
+
+    private async Task CaptureIntegrationsAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/developers");
+        await page.Locator("[data-testid=tool-directory]").WaitForAsync();
+        await PageAsync(page, variant, "developers/page", "/developers", new Regions
+        {
+            { "read-only", "[data-testid=tools-read-only]" },
+            { "transport", ".ci-connect-card" },
+            { "credentials", "[data-testid=mcp-credentials]" },
+            { "http-api", "[data-testid=http-api]" },
+            { "tools", "[data-testid=tool-directory]" },
+        }, until: "[data-testid=tool-directory]", below: 40, fade: true);
+
+        // Local (stdio): the client choice and the three steps.
+        await DetailAsync(page, variant, "developers/local", ".ci-connect-card", new Regions
+        {
+            { "client", ".ci-cluster:has(.ci-segmented)" },
+            { "cli", ".ci-steps > li:nth-child(1)" },
+            { "register", ".ci-steps > li:nth-child(2)" },
+            { "verify", ".ci-steps > li:nth-child(3)" },
+            { "data-dir", "[role=tabpanel] > .ci-help" },
+        });
+
+        // Remote (HTTP): the endpoint, the client choice and the steps.
+        await page.Locator(".ci-connect-card [role=tab]").Nth(1).ClickAsync();
+        await page.Locator("[data-testid=mcp-endpoint]").WaitForAsync();
+        await SettleAsync(page, 300);
+        await DetailAsync(page, variant, "developers/remote", ".ci-connect-card", new Regions
+        {
+            { "endpoint", ".ci-endpoint" },
+            { "client", ".ci-cluster:has(.ci-segmented)" },
+            { "key", ".ci-steps > li:nth-child(1)" },
+            { "register", ".ci-steps > li:nth-child(2)" },
+        });
+
+        await DetailAsync(page, variant, "developers/credentials", "[data-testid=mcp-credentials]", new Regions
+        {
+            { "keys", ".ci-creds" },
+            { "links", ".ci-section-foot" },
+        });
+        await DetailAsync(page, variant, "developers/http-api", "[data-testid=http-api]", new Regions
+        {
+            { "base-url", ".ci-endpoint:has([data-testid=api-endpoint])" },
+            { "docs-url", ".ci-endpoint:has([data-testid=api-docs-url])" },
+            { "key-hint", "[data-testid=api-key-hint]" },
+            { "buttons", ".ci-section-body > .ci-cluster" },
+        });
+    }
+
+    // ------------------------------------------------------------------ API docs (/api/docs: Scalar, not a Blazor page)
+
+    private async Task CaptureApiDocsAsync(IPage page, DocsVariant variant)
+    {
+        await page.GotoAsync("/api/docs");
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await page.GetByText("ContextIndex API").First.WaitForAsync(new() { Timeout = 60_000 });
+        await SettleAsync(page, 1500);
+        await PageAsync(page, variant, "api-docs/page", "/api/docs", until: "text=ContextIndex API", below: 760, fade: true);
+    }
+
+    // ------------------------------------------------------------------ API access (/account/api-keys)
+
+    private async Task CaptureApiAccessAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/account/api-keys");
+        await page.Locator("[data-testid=api-key-list] tbody tr").First.WaitForAsync();
+        await SettleAsync(page);
+        await PageAsync(page, variant, "api-access/page", "/account/api-keys", new Regions
+        {
+            { "create", "[data-testid=create-api-key]" },
+            { "list", "[data-testid=api-key-list]" },
+        });
+        await DetailAsync(page, variant, "api-access/list", "[data-testid=api-key-list]", new Regions
+        {
+            { "toggles", ".ci-section-actions" },
+            { "prefix", "tbody tr:first-child td:first-child .ci-merge-md" },
+            { "projects", "tbody tr:first-child td:nth-child(3)" },
+            { "status", "tbody tr:first-child td:nth-last-child(2)" },
+            { "revoke", "tbody tr:first-child td.ci-actions .ci-row-actions-inline button" },
+        });
+
+        // The form filled in, then the one-time secret of the new key.
+        await page.Locator("#key-name").FillAsync(ShownSecretKeyName);
+        await page.Locator("#key-project-ids input[type=checkbox]").First.CheckAsync();
+        await SettleAsync(page, 300);
+        await DetailAsync(page, variant, "api-access/create", "[data-testid=create-api-key]", new Regions
+        {
+            { "name", ".ci-field:has(#key-name)" },
+            { "projects", "#key-project-ids" },
+            { "expiry", ".ci-field:has(#key-expires-in-days)" },
+            { "create", "button.ci-btn-primary" },
+        });
+        await page.Locator("[data-testid=create-api-key] button.ci-btn-primary").ClickAsync();
+        var dialog = page.Locator("dialog[data-testid=api-key-secret]");
+        await dialog.Locator("[data-testid=api-key-secret-value]").WaitForAsync();
+        await SettleAsync(page, 400);
+        await DetailAsync(page, variant, "api-access/secret", "dialog[data-testid=api-key-secret]", new Regions
+        {
+            { "warning", ".ci-callout" },
+            { "secret", "[data-testid=api-key-secret-value]" },
+            { "copy", ".ci-dialog-foot > :first-child" },
+            { "stored", ".ci-dialog-foot button.ci-btn-primary" },
+        });
+        await dialog.Locator(".ci-dialog-foot button.ci-btn-primary").ClickAsync();
+        // Revoke it again, so the lists of the next language and theme look the same (revoked keys are hidden by default).
+        await host.WithScopeAsync(async sp =>
+        {
+            var keys = sp.GetRequiredService<ApiKeyService>();
+            foreach (var key in (await keys.ListAsync(scope, false, CancellationToken.None)).Where(k => k.Name == ShownSecretKeyName && k.RevokedAt is null))
+                await keys.RevokeAsync(scope, key.Id, CancellationToken.None);
+        });
+    }
+
+    // ------------------------------------------------------------------ OAuth clients (/admin/oauth-clients) and the consent page
+
+    private async Task CaptureOAuthClientsAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/admin/oauth-clients");
+        await page.Locator(".ci-oauth-grid tbody tr").First.WaitForAsync();
+        await SettleAsync(page);
+        const string clients = ".ci-oauth-grid > section";
+        const string connection = ".ci-oauth-grid > .ci-stack > section:nth-child(2)";
+        await PageAsync(page, variant, "oauth-clients/page", "/admin/oauth-clients", new Regions
+        {
+            { "form", "[data-testid=oauth-client-form]" },
+            { "connection", connection },
+            { "clients", clients },
+        });
+        await DetailAsync(page, variant, "oauth-clients/form", "[data-testid=oauth-client-form]", new Regions
+        {
+            { "display-name", ".ci-field:has(#oauth-display-name)" },
+            { "client-id", ".ci-field:has(#oauth-client-id)" },
+            { "redirect-uris", ".ci-field:has(#oauth-redirect-uris)" },
+            { "save", "button.ci-btn-primary" },
+        });
+        await DetailAsync(page, variant, "oauth-clients/connection", connection, new Regions
+        {
+            { "mcp-url", ".ci-codeblock >> nth=0" },
+            { "metadata", ".ci-codeblock >> nth=1" },
+            { "dcr", ".ci-callout" },
+        });
+        await DetailAsync(page, variant, "oauth-clients/list", clients, new Regions
+        {
+            { "dynamic", "tbody .ci-badge" },
+            { "client-id", "tbody tr:first-child td:first-child .ci-cell-sub" },
+            { "redirect-uris", "tbody tr:first-child td:nth-child(2)" },
+            { "actions", "tbody tr:first-child td.ci-actions .ci-cluster" },
+        });
+
+        // The consent page a user sees when a client signs in (a static page): a registered client, then the self-registered one.
+        await page.GotoAsync("/account/consent?client_id=vscode-mcp&redirect_uri=" + Uri.EscapeDataString("http://127.0.0.1:33418/callback") +
+                             "&response_type=code&scope=" + Uri.EscapeDataString("contextindex.read openid profile offline_access"));
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await SettleAsync(page);
+        await DetailAsync(page, variant, "oauth-clients/consent", ".ci-auth-card", new Regions
+        {
+            { "client", "p.ci-break" },
+            { "scopes", ".ci-consent-scopes" },
+            { "read-only", ".ci-callout-success" },
+            { "decision", ".ci-consent-actions" },
+        });
+        if (dynamicClientId is { } id)
+        {
+            await page.GotoAsync("/account/consent?client_id=" + Uri.EscapeDataString(id) + "&redirect_uri=" +
+                                 Uri.EscapeDataString("http://localhost:6274/oauth/callback") + "&response_type=code&scope=" + Uri.EscapeDataString("contextindex.read"));
+            await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+            await SettleAsync(page);
+            await DetailAsync(page, variant, "oauth-clients/consent-dynamic", ".ci-auth-card", new Regions
+            {
+                { "warning", ".ci-callout-warning" },
+            });
+        }
+    }
+
+    // ------------------------------------------------------------------ Plugins (/admin/plugins)
+
+    private async Task CapturePluginsAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/admin/plugins");
+        await page.Locator("[data-testid=plugin-publishers] tbody tr").First.WaitForAsync();
+        await SettleAsync(page);
+        await PageAsync(page, variant, "plugins/page", "/admin/plugins", new Regions
+        {
+            { "loading", "[data-testid=plugin-loading]" },
+            { "how-to", ".ci-grid-2 > section:nth-child(2)" },
+            { "install", "[data-testid=plugin-install]" },
+            { "assemblies", "[data-testid=plugin-list]" },
+            { "approvals", "[data-testid=plugin-approvals]" },
+        }, until: "[data-testid=plugin-publishers]", below: 60, fade: true);
+        await DetailAsync(page, variant, "plugins/loading", "[data-testid=plugin-loading]", new Regions
+        {
+            { "state", ".ci-status" },
+            { "how-to", "[data-testid=plugin-loading-disabled]" },
+            { "variable", ".ci-codeblock" },
+            { "approved-hashes", ".ci-section-body > p.ci-small" },
+            { "directory", ".ci-section-body > .ci-stack" },
+        });
+        await DetailAsync(page, variant, "plugins/install-unavailable", "[data-testid=plugin-install]");
+        await DetailAsync(page, variant, "plugins/publishers", "[data-testid=plugin-publishers]", new Regions
+        {
+            { "add", "[data-testid=plugin-publisher-add]" },
+            { "policy", "label:has([data-testid=plugin-policy-unverified])" },
+            { "publisher", "tbody tr:first-child td:nth-child(1)" },
+            { "fingerprint", "tbody tr:first-child td:nth-child(2)" },
+            { "source", "tbody tr:first-child td:nth-child(3)" },
+        });
+
+        // "Trust a publisher key" with a pasted key: the computed fingerprint and the fingerprint from the publisher.
+        await page.Locator("[data-testid=plugin-publisher-add]").ClickAsync();
+        await page.Locator("[data-testid=plugin-publisher-dialog]").WaitForAsync();
+        using (var key = ECDsa.Create(ECCurve.NamedCurves.nistP384))
+        {
+            var pem = key.ExportSubjectPublicKeyInfoPem();
+            await page.Locator("#publisher-name").FillAsync("Build team");
+            await page.Locator("#publisher-public-key").FillAsync(pem);
+            await page.Locator("#publisher-public-key").BlurAsync();
+            await page.Locator("[data-testid=plugin-publisher-preview]").WaitForAsync();
+            await page.Locator("#publisher-expected-fingerprint").FillAsync(PluginTrustStore.Preview(pem).FormattedFingerprint);
+        }
+        await SettleAsync(page, 300);
+        const string dialog = "dialog:has([data-testid=plugin-publisher-dialog])";
+        await DetailAsync(page, variant, "plugins/publisher-dialog", dialog, new Regions
+        {
+            { "warning", ".ci-callout" },
+            { "name", ".ci-field:has(#publisher-name)" },
+            { "key", ".ci-field:has(#publisher-public-key)" },
+            { "computed", "[data-testid=plugin-publisher-preview]" },
+            { "expected", ".ci-field:has(#publisher-expected-fingerprint)" },
+            { "note", ".ci-field:has(#publisher-note)" },
+            { "trust", "[data-testid=plugin-publisher-confirm]" },
+        });
+        await page.Locator($"{dialog} .ci-dialog-foot button.ci-btn-secondary").ClickAsync();
+
+        await DetailAsync(page, variant, "plugins/analyzers", "[data-testid=analyzer-registry]");
+    }
+
+    // ------------------------------------------------------------------ Updates (/admin/updates): no check is run (no network)
+
+    private async Task CaptureUpdatesAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/admin/updates");
+        await page.Locator("[data-testid=update-installed]").WaitForAsync();
+        await SettleAsync(page);
+        await PageAsync(page, variant, "updates/page", "/admin/updates", new Regions
+        {
+            { "availability", "[data-testid=update-availability]" },
+            { "installed", "section:has([data-testid=update-installed])" },
+            { "check", "section:has([data-testid=update-check])" },
+            { "settings", "section:has([data-testid=update-enabled])" },
+            { "notes", "[data-testid=update-release-notes]" },
+        });
+        await DetailAsync(page, variant, "updates/settings", "section:has([data-testid=update-enabled])", new Regions
+        {
+            { "enable", "label:has([data-testid=update-enabled])" },
+            { "notify", ".ci-form-grid > label:nth-child(2)" },
+            { "channel", ".ci-field:has([data-testid=update-channel])" },
+            { "interval", ".ci-form-grid > :nth-child(4)" },
+            { "save", "[data-testid=update-save]" },
+        });
+    }
+
+    // ------------------------------------------------------------------ Anonymous usage statistics (/admin/usage-statistics)
+
+    private async Task CaptureUsageStatisticsAsync(IPage page, DocsVariant variant)
+    {
+        await GotoAsync(page, "/admin/usage-statistics");
+        if (await page.Locator("[data-testid=usage-statistics-page]").CountAsync() == 0)
+        {
+            log("    usage statistics: this build has no /admin/usage-statistics page; skipped");
+            return;
+        }
+        await page.Locator("[data-testid=usage-preview]").WaitForAsync(new() { Timeout = 60_000 });
+        await SettleAsync(page);
+        const string settings = "section:has([data-testid=usage-statistics-explanation])";
+        const string status = "section:has([data-testid=usage-status])";
+        await PageAsync(page, variant, "usage-statistics/page", "/admin/usage-statistics", new Regions
+        {
+            { "explanation", "[data-testid=usage-statistics-explanation]" },
+            { "switch", "label:has([data-testid=usage-enabled])" },
+            { "status", status },
+            { "preview", "section:has([data-testid=usage-preview])" },
+        }, until: "[data-testid=usage-preview]", below: 40, fade: true);
+        await DetailAsync(page, variant, "usage-statistics/settings", settings, new Regions
+        {
+            { "what", "[data-testid=usage-statistics-explanation] > div:nth-of-type(1)" },
+            { "never", "[data-testid=usage-statistics-never]" },
+            { "honesty", "[data-testid=usage-statistics-honesty]" },
+            { "switch", "label:has([data-testid=usage-enabled])" },
+        });
+        await DetailAsync(page, variant, "usage-statistics/status", status, new Regions
+        {
+            { "receiver", "div:has(> [data-testid=usage-receiver])" },
+            { "pending", "div:has(> [data-testid=usage-pending])" },
+            { "chain", "div:has(> [data-testid=usage-chain])" },
+            { "actions", ".ci-cluster" },
+            { "hint", "[data-testid=usage-send-now-hint]" },
+        });
+    }
+}

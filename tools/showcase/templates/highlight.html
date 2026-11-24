@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feature highlight</title>
+<link rel="stylesheet" href="_showcase.css">
+<style>
+    #stage { width: 1200px; height: 760px; --glow-a-x: 30%; --glow-a-y: 50%; --glow-b-x: 85%; --glow-b-y: 30%; }
+    .window { position: absolute; left: 44px; top: 128px; width: 700px; }
+    .window .core { position: relative; }
+    .callouts { position: absolute; left: 818px; top: 0; bottom: 0; width: 340px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+    .callout { position: relative; }
+    .lens {
+        border-radius: 14px; background-repeat: no-repeat; background-color: var(--surface);
+        box-shadow: 0 0 0 1px var(--shell-line), 0 0 0 5px var(--shell), 0 0 0 6px var(--shell-line), var(--shadow-lg);
+    }
+    .callout h3 { margin-top: 16px; font-size: 17px; }
+    .callout p { margin-top: 5px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+    .mark {
+        position: absolute; border-radius: 10px; pointer-events: none;
+        box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px var(--accent-soft), 0 0 18px 0 var(--accent-soft);
+    }
+    /* Numbered badges pair each marked region with its callout. No connector lines: a line would cross the text of the screenshot. */
+    .badge {
+        position: absolute; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px;
+        background: var(--accent); color: var(--bg); font: 700 13px/1 "Inter", system-ui, sans-serif; pointer-events: none;
+        box-shadow: 0 0 0 3px var(--surface), 0 8px 18px -8px rgba(0, 0, 0, 0.5);
+    }
+    /* Diagonally outside the top-left corner of the region: the badge covers none of its content. Side-by-side tiles get it above
+       their middle instead, so a badge never sits on the line between two marked tiles. */
+    .mark .badge { left: -27px; top: -27px; }
+    .mark.top .badge { left: calc(50% - 13px); top: -33px; }
+    .mark.left .badge { left: -33px; top: calc(50% - 13px); }
+    .callout .badge { position: absolute; left: -13px; top: -13px; z-index: 1; }
+</style>
+<script>
+    // Each callout magnifies one region of the dashboard capture (boxes recorded by the capture step); a numbered badge on the region
+    // and on the callout pairs them.
+    window.compose = ({ theme, manifest }) => {
+        const stage = document.getElementById("stage");
+        const shot = document.querySelector(".window img.shot");
+        const size = manifest.dashboard;
+        const boxes = manifest["dashboard:boxes"];
+        const lensWidth = 340;
+        const s = stage.getBoundingClientRect();
+        for (const callout of document.querySelectorAll(".callout")) {
+            const [x0, y0, w0, h0] = boxes[callout.dataset.region];
+            const pad = parseFloat(callout.dataset.pad || "10");
+            const [x, y, w, h] = [x0 - pad, y0 - pad, w0 + 2 * pad, h0 + 2 * pad];
+            const scale = Math.min(parseFloat(callout.dataset.max || "1.6"), lensWidth / w);
+            const lens = callout.querySelector(".lens");
+            lens.style.width = `${w * scale}px`;
+            lens.style.height = `${h * scale}px`;
+            lens.style.backgroundImage = `url(/captures/${theme}/dashboard.png)`;
+            lens.style.backgroundSize = `${size.width * scale}px ${size.height * scale}px`;
+            lens.style.backgroundPosition = `${-x * scale}px ${-y * scale}px`;
+        }
+        // Positions depend on the laid-out screenshot: computed after layout.
+        return new Promise(resolve => requestAnimationFrame(() => {
+            const img = shot.getBoundingClientRect();
+            const k = img.width / size.width;
+            [...document.querySelectorAll(".callout")].forEach((callout, i) => {
+                const [x0, y0, w0, h0] = boxes[callout.dataset.region];
+                // Held off the region's text: tiles are marked on their own border (their padding keeps the ring off the text),
+                // rows a little outside it.
+                const pad = parseFloat(callout.dataset.markPad || "8");
+                const mark = document.createElement("div");
+                mark.className = "mark" + (callout.dataset.badge ? ` ${callout.dataset.badge}` : "");
+                const left = img.left - s.left + (x0 - pad) * k, top = img.top - s.top + (y0 - pad) * k;
+                const width = (w0 + 2 * pad) * k, height = (h0 + 2 * pad) * k;
+                Object.assign(mark.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
+                mark.insertAdjacentHTML("beforeend", `<span class="badge">${i + 1}</span>`);
+                stage.appendChild(mark);
+                callout.insertAdjacentHTML("afterbegin", `<span class="badge">${i + 1}</span>`);
+            });
+            resolve();
+        }));
+    };
+</script>
+</head>
+<body>
+<div id="stage" class="field">
+    <div class="window shell">
+        <div class="core">
+            <div class="browser-bar">
+                <div class="browser-dots"><i></i><i></i><i></i></div>
+                <div class="browser-url">localhost</div>
+                <div class="browser-spacer"></div>
+            </div>
+            <img class="shot" data-shot="dashboard">
+        </div>
+    </div>
+    <div class="callouts">
+        <div class="callout" data-region="kpi-relationships" data-pad="6" data-max="0.95" data-mark-pad="0" data-badge="top">
+            <div class="lens"></div>
+            <h3 class="title">Evidence on every edge</h3>
+            <p>Relationships are marked verified, documented or inferred, so you know what to trust.</p>
+        </div>
+        <div class="callout" data-region="kpi-latency" data-pad="6" data-max="0.95" data-mark-pad="0" data-badge="top">
+            <div class="lens"></div>
+            <h3 class="title">Hybrid search in milliseconds</h3>
+            <p>Keyword, semantic and relationship signals ranked together, every hit cited to file and line.</p>
+        </div>
+        <div class="callout" data-region="health-embeddings" data-pad="8" data-mark-pad="8" data-badge="left">
+            <div class="lens"></div>
+            <h3 class="title">Embeddings on this machine</h3>
+            <p>A built-in ONNX model embeds every chunk locally. No API key, no data leaving the server.</p>
+        </div>
+    </div>
+</div>
+<script type="module" src="_showcase.js"></script>
+</body>
+</html>

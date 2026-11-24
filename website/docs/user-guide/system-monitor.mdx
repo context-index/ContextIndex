@@ -1,0 +1,338 @@
+---
+title: System monitor
+description: Live and stored use of CPU, memory, disks, network, GPU and temperatures of the computer running ContextIndex, and of the ContextIndex process itself - every section, figure and setting, and how the CPU value matches Task Manager.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+The **System monitor** shows what the computer that runs ContextIndex is doing: CPU, memory, disks, network, GPUs and
+temperatures of the whole computer, and next to them what ContextIndex itself uses. It is live (a new sample every second by
+default) and keeps a history of up to five years. Everything is read from interfaces of the operating system, without
+administrator rights, and stays on this server.
+
+Open it in the sidebar under **Monitoring → System monitor** (address `/monitoring/system`), or click the CPU figure in the top
+bar. Only administrators see it.
+
+## The top of the page {#the-top-of-the-page}
+
+<Screenshot
+  name="system-monitor/page"
+  alt="The system monitor: time range with Live, display mode, pause, the sample time, the six tiles and the links to the sections"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'view'},
+    {n: 3, region: 'pause'},
+    {n: 4, region: 'status'},
+    {n: 5, region: 'kpis'},
+    {n: 6, region: 'sections'},
+  ]}
+/>
+
+1. The [time range](#time-range-and-history): <span class="ci-ui">Live (5 min)</span> (the default) or a stored range.
+2. <span class="ci-ui">Display</span>: <span class="ci-ui">Charts</span> or <span class="ci-ui">Tables</span>. *Tables* adds a
+   table of the values under every chart (useful to read exact values, and for screen readers).
+3. <span class="ci-ui">Pause</span> / <span class="ci-ui">Resume</span> (live only): stops the live update so you can read the
+   values; samples taken meanwhile are kept, and *Resume* shows the full window again. <span class="ci-ui">Settings</span> next to
+   it opens the [monitoring settings](../administration/monitoring).
+4. The status line: <span class="ci-ui">Sampled …</span> followed by <span class="ci-ui">live, one sample every … s (paused while
+   this tab is hidden)</span>, <span class="ci-ui">live view paused</span> or <span class="ci-ui">stored history</span>. The dot is
+   green while the live view is running.
+5. The tiles, each with the trend of the last minute and a link to its section:
+
+   | Tile | Value | Below |
+   |---|---|---|
+   | <span class="ci-ui">CPU</span> | The whole computer | <span class="ci-ui">ContextIndex: …</span> |
+   | <span class="ci-ui">Memory</span> | Memory in use | <span class="ci-ui">… of …</span> |
+   | <span class="ci-ui">Disks</span> | Active time of the busiest disk | <span class="ci-ui">Busiest disk · read … · write …</span> |
+   | <span class="ci-ui">Network</span> | Received and sent together | <span class="ci-ui">↓ … · ↑ …</span> |
+   | <span class="ci-ui">GPU</span> | The busiest engine of the busiest GPU, or <span class="ci-ui">Unavailable</span> | <span class="ci-ui">… GPUs, busiest engine</span>, or <span class="ci-ui">The section below explains why</span> |
+   | <span class="ci-ui">Temperatures</span> | The hottest sensor | <span class="ci-ui">Hottest sensor</span>, or <span class="ci-ui">The section below explains why</span> |
+
+6. Links to the sections: [CPU](#cpu), [Memory](#memory), [Disks](#disks), [Network](#network), [GPU](#gpu),
+   [Temperatures](#temperatures), <span class="ci-ui">Container limits</span> (only in a [container](#container-limits)) and
+   [ContextIndex process](#contextindex-process).
+
+Above the tiles, warnings appear while a value is beyond the alert thresholds of the [monitoring
+settings](../administration/monitoring):
+
+| Warning | When |
+|---|---|
+| <span class="ci-ui">High CPU use</span> — <span class="ci-msg">The computer's CPU is at … (threshold …); ContextIndex uses … of it.</span> | CPU at or above the CPU threshold (default 90 %). |
+| <span class="ci-ui">High memory use</span> — <span class="ci-msg">Host memory is at … (threshold …).</span> | Memory at or above the memory threshold (default 90 %). |
+| <span class="ci-ui">Low disk space</span> — <span class="ci-msg">Only … of the data volume is free (threshold …).</span> | Free space of the data directory's volume at or below the threshold (default 10 %). |
+| <span class="ci-ui">Container memory limit almost reached</span> — <span class="ci-msg">The container uses … of its … limit.</span> | In a container, its memory at or above the memory threshold of its limit. |
+| <span class="ci-ui">High temperature</span> — <span class="ci-msg">The hottest sensor reports … (threshold …).</span> | A temperature threshold is set (default off) and reached. |
+
+These warnings describe the sample shown. Alerts (notifications to administrators) are evaluated separately by the server: see
+[Notifications](../administration/notifications).
+
+## CPU {#cpu}
+
+<Screenshot
+  name="system-monitor/cpu"
+  alt="The CPU section: whole computer, ContextIndex, other programs and clock, the CPU use bar, the chart, the logical processors and the processor facts"
+  marks={[
+    {n: 1, region: 'figures'},
+    {n: 2, region: 'share'},
+    {n: 3, region: 'chart'},
+    {n: 4, region: 'cores'},
+    {n: 5, region: 'facts'},
+  ]}
+/>
+
+1. <span class="ci-ui">Whole computer</span>, <span class="ci-ui">ContextIndex</span>, <span class="ci-ui">Other programs</span>
+   and <span class="ci-ui">Clock</span> (the current clock, with <span class="ci-ui">base …</span> when known). The section's
+   subtitle is the processor model.
+2. <span class="ci-ui">CPU use</span>: one bar split into ContextIndex, other programs and <span class="ci-ui">Idle</span>, with
+   the note <span class="ci-ui">Other programs = whole computer minus ContextIndex. All values are shares of processor time, as
+   Task Manager shows them (the clock speed does not count).</span>
+3. <span class="ci-ui">CPU use: whole computer and ContextIndex</span> over the time range, with the CPU alert threshold as the
+   line <span class="ci-ui">Warning threshold</span>.
+4. <span class="ci-ui">Logical processors</span>: one tile per logical processor, filled and tinted by its load, with its number
+   and value (and its clock in the tooltip when known).
+5. The facts: <span class="ci-ui">Model</span>, <span class="ci-ui">Cores</span> (<span class="ci-ui">… physical · … logical
+   cores</span>), <span class="ci-ui">Maximum clock</span>, <span class="ci-ui">CPU time by mode</span> (<span class="ci-ui">user …
+   · kernel … · interrupts …</span>, on Linux also <span class="ci-ui">I/O wait … · steal …</span>),
+   <span class="ci-ui">Processes · threads · handles</span>, <span class="ci-ui">Load average (1 · 5 · 15 min)</span> (Linux and
+   macOS), <span class="ci-ui">System uptime</span>, <span class="ci-ui">Architecture</span>, <span class="ci-ui">Operating
+   system</span> and <span class="ci-ui">Runtime</span>.
+
+### How the CPU value is measured {#how-the-cpu-value-is-measured}
+
+The CPU values are the same as in the operating system's own monitor: **Task Manager** (Performance tab) on Windows, Activity
+Monitor on macOS, `top` and the system monitors on Linux. They are the **busy share of processor time** between two samples:
+
+| Value | Formula | Source on Windows |
+|---|---|---|
+| Whole computer | 100 × (elapsed processor time − idle time) ÷ elapsed processor time, over all logical processors | `GetSystemTimes` |
+| Per logical processor | 100 × (1 − idle time ÷ elapsed time) of that processor | The `% Processor Time` counters Task Manager uses |
+| ContextIndex | CPU time of the process ÷ elapsed processor time of the same readings (Task Manager's process formula) | The process's CPU time |
+| Other programs | Whole computer − ContextIndex | |
+
+Both shares have the same denominator, so *ContextIndex + other programs = whole computer*. On Linux the busy time is everything
+except idle and I/O wait (`/proc/stat`); on macOS the processor ticks of the system. The frequency-scaled counter `% Processor
+Utility` is deliberately not used: it counts work relative to the base clock, exceeds 100 % in turbo boost and is no longer what
+Task Manager shows (since the May 2025 update of Windows 11 it uses the time share as well).
+
+This is the value of Task Manager's *Performance* tab. Both sample about once per second, so readings of the same second agree;
+readings a second apart can differ while the load changes. The header of Task Manager's *Processes* tab is a few points lower: it
+adds up the process rows as displayed, each rounded down to 0.1 %, without the DPC and interrupt time.
+
+## Memory {#memory}
+
+<Screenshot
+  name="system-monitor/memory"
+  alt="The memory section: the breakdown bar, the chart of memory in use and available cache, and the memory facts"
+  marks={[
+    {n: 1, region: 'breakdown'},
+    {n: 2, region: 'chart'},
+    {n: 3, region: 'facts'},
+  ]}
+/>
+
+1. One bar for all memory: <span class="ci-ui">ContextIndex</span>, <span class="ci-ui">Other programs</span>,
+   <span class="ci-ui">Cache (available)</span> (memory the system uses as cache and gives back at once) and
+   <span class="ci-ui">Free</span>.
+2. <span class="ci-ui">Memory: in use and available cache</span>, stacked, in GB.
+3. The facts: <span class="ci-ui">Host total</span>, <span class="ci-ui">In use</span>, <span class="ci-ui">Host available</span>,
+   <span class="ci-ui">Cached (as the OS reports it)</span>, <span class="ci-ui">Free</span>, <span class="ci-ui">Committed</span>
+   (commit charge of its limit), <span class="ci-ui">Swap / page file</span> (or <span class="ci-ui">No swap space
+   configured</span>) and <span class="ci-ui">ContextIndex</span> (<span class="ci-ui">working set … · private … · GC heap
+   …</span>).
+
+## Disks {#disks}
+
+<Screenshot
+  name="system-monitor/disks"
+  alt="The disks section: throughput and active time charts, the physical disks, the volumes with the data directory, and the process I/O and database size"
+  marks={[
+    {n: 1, region: 'charts'},
+    {n: 2, region: 'disks'},
+    {n: 3, region: 'volumes'},
+    {n: 4, region: 'facts'},
+  ]}
+/>
+
+<span class="ci-ui">Physical disks (with Task Manager's active time) and volumes; the data directory is marked.</span>
+
+1. <span class="ci-ui">Disk throughput (host)</span> (read and write) and <span class="ci-ui">Active time of the busiest
+   disk</span>, with the disk active time threshold when one is set.
+2. <span class="ci-ui">Physical disks</span>: <span class="ci-ui">Disk</span> (with the badge <span class="ci-ui">Data
+   directory</span> on the disk that holds it), <span class="ci-ui">Active time</span>, <span class="ci-ui">Read</span>,
+   <span class="ci-ui">Write</span>, <span class="ci-ui">Operations/s (read / write)</span>, <span class="ci-ui">Queue</span>,
+   <span class="ci-ui">Latency</span> and <span class="ci-ui">Last minute</span>.
+3. <span class="ci-ui">Volumes</span>: <span class="ci-ui">Volume</span> (name, label, the data directory marked),
+   <span class="ci-ui">Used</span> (turns to a warning colour near the free space threshold), <span class="ci-ui">Free disk
+   space</span>, <span class="ci-ui">Capacity</span> and <span class="ci-ui">File system</span>.
+4. <span class="ci-ui">Process I/O</span> of ContextIndex (<span class="ci-ui">Read … · write …</span>), the
+   <span class="ci-ui">Database provider</span> and <span class="ci-ui">Database and index size</span> (<span class="ci-ui">Size not
+   reported by this provider</span> when the database cannot tell).
+
+## Network {#network}
+
+<Screenshot
+  name="system-monitor/network"
+  alt="The network section: the unit switch, the traffic chart and the table of interfaces"
+  marks={[
+    {n: 1, region: 'unit'},
+    {n: 2, region: 'chart'},
+    {n: 3, region: 'interfaces'},
+  ]}
+/>
+
+<span class="ci-ui">Interfaces that are up; loopback, tunnels and virtual adapters are hidden unless configured otherwise.</span>
+
+1. <span class="ci-ui">Unit</span>: <span class="ci-ui">bit/s</span> (default, as network links are rated) or
+   <span class="ci-ui">byte/s</span>.
+2. <span class="ci-ui">Network traffic (all shown interfaces)</span>: received and sent.
+3. <span class="ci-ui">Network interfaces</span>: <span class="ci-ui">Interface</span> (name, kind <span class="ci-ui">Ethernet</span>,
+   <span class="ci-ui">Wi-Fi</span>, <span class="ci-ui">Mobile</span>, <span class="ci-ui">Virtual</span> or <span class="ci-ui">Other</span>,
+   and the adapter's description), <span class="ci-ui">Received</span>, <span class="ci-ui">Sent</span>,
+   <span class="ci-ui">Packets/s (in / out)</span>, <span class="ci-ui">Errors/s · drops/s</span> (highlighted when errors occur),
+   <span class="ci-ui">Link speed</span> and <span class="ci-ui">Last minute</span>.
+
+Virtual adapters (Hyper-V, WSL, Docker bridges, VPN and tunnel adapters) are shown with
+`ContextIndex:Monitoring:SystemMonitor:IncludeVirtualNetworkInterfaces=true`; single interfaces are hidden with
+`ContextIndex:Monitoring:SystemMonitor:ExcludedNetworkInterfaces` (names or descriptions, `*` and `?` allowed).
+
+## GPU {#gpu}
+
+<Screenshot
+  name="system-monitor/gpu"
+  alt="The GPU section: the utilization chart and a card per graphics adapter with its engines, memory, temperature and power"
+  marks={[
+    {n: 1, region: 'chart'},
+    {n: 2, region: 'adapter'},
+  ]}
+/>
+
+<span class="ci-ui">Utilization is the busiest engine (as Task Manager shows it); memory is the dedicated video memory in use.</span>
+
+1. <span class="ci-ui">GPU utilization</span>: live one line per adapter (up to four); in a stored range the busiest GPU.
+2. One card per adapter: its name, the badge <span class="ci-ui">NPU</span> for a neural processing unit (an AI accelerator without
+   display output), the source of the figures (for example `nvml`, the NVIDIA driver library), <span class="ci-ui">Utilization</span>,
+   a bar per engine (<span class="ci-ui">3D</span>, <span class="ci-ui">Compute</span>, <span class="ci-ui">Copy</span>,
+   <span class="ci-ui">Video decode</span>, <span class="ci-ui">Video encode</span>, <span class="ci-ui">Other</span>),
+   <span class="ci-ui">Dedicated memory</span>, <span class="ci-ui">Shared memory</span>, <span class="ci-ui">Temperature</span> and
+   <span class="ci-ui">Power</span>.
+
+On Windows without the NVIDIA driver library the note says <span class="ci-ui">Temperature and power need the vendor's driver
+library (NVIDIA: installed with the driver); the Windows GPU counters do not report them.</span> Without GPU figures the section
+shows <span class="ci-ui">No GPU metrics</span> with <span class="ci-ui">No GPU found.</span> or <span class="ci-ui">Unavailable:
+…</span> and the reason (for example on macOS, or with `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false`). These are the
+figures of the operating system; whether the [local AI models](./local-ai-models#the-gpu-vulkan-panel) can use a GPU is shown on
+their own page.
+
+On hybrid laptops, querying the NVIDIA driver can keep the discrete GPU awake: while the Windows counters already report the
+adapter, the driver is asked at most every `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` (default 10, 0 =
+never).
+
+## Temperatures {#temperatures}
+
+<Screenshot name="system-monitor/sensors" alt="The temperatures section: the hottest sensor over time and the table of sensors, or the reason why there are none" />
+
+<span class="ci-ui">Sensors the operating system exposes without administrator rights, plus GPU temperatures.</span> The chart
+shows the <span class="ci-ui">Hottest sensor</span>; the table lists <span class="ci-ui">Name</span>, <span class="ci-ui">Source</span>
+(`acpi`, `hwmon`, `thermal`, or the GPU's source), <span class="ci-ui">Temperature</span> (highlighted within 5 °C of the critical
+value) and <span class="ci-ui">Critical</span>. On Windows: <span class="ci-ui">Windows reports the mainboard's ACPI thermal zones;
+they are not necessarily the CPU core temperature.</span>
+
+Without sensors the section says <span class="ci-ui">No temperature sensors</span> and why — usually on macOS, in a container or
+on a Windows computer without ACPI thermal zones. `ContextIndex:Monitoring:SystemMonitor:CollectSensors=false` turns them off.
+
+## Container limits {#container-limits}
+
+Only when ContextIndex runs in a Linux control group (Docker, Podman, Kubernetes, systemd): <span class="ci-ui">ContextIndex runs in a
+Linux control group (container). Its limits are shown next to the host; the other sections show the whole host.</span> The
+facts: <span class="ci-ui">cgroup version</span>, <span class="ci-ui">CPU limit</span> and <span class="ci-ui">Memory limit</span>
+(each <span class="ci-ui">… (host: …)</span>, or <span class="ci-ui">Unlimited</span>), <span class="ci-ui">CPU used by the
+container</span>, <span class="ci-ui">Container memory</span> and <span class="ci-ui">Processes and threads</span>, with the note
+<span class="ci-ui">Inside a container, temperatures, other processes and the host's disks are usually not visible.</span>
+
+## ContextIndex process {#contextindex-process}
+
+<Screenshot
+  name="system-monitor/process"
+  alt="The ContextIndex process: CPU and memory charts, the process facts and the cost of monitoring"
+  marks={[
+    {n: 1, region: 'charts'},
+    {n: 2, region: 'facts'},
+    {n: 3, region: 'cost'},
+  ]}
+/>
+
+<span class="ci-ui">What ContextIndex itself uses (the other sections show the whole computer).</span>
+
+1. <span class="ci-ui">ContextIndex CPU</span> and <span class="ci-ui">ContextIndex memory</span> (working set, private bytes,
+   managed heap) over the time range.
+2. The facts: <span class="ci-ui">ContextIndex CPU</span>, <span class="ci-ui">Process working set</span>,
+   <span class="ci-ui">Process private bytes</span>, <span class="ci-ui">Managed heap</span> (<span class="ci-ui">committed
+   …</span>), <span class="ci-ui">Threads</span>, <span class="ci-ui">Handles</span>, <span class="ci-ui">Thread pool</span>
+   (<span class="ci-ui">… threads · … queued work items</span>), <span class="ci-ui">Garbage collections</span>,
+   <span class="ci-ui">GC pause time</span> (with the allocation rate), <span class="ci-ui">Process I/O</span>,
+   <span class="ci-ui">Uptime</span>, <span class="ci-ui">Process id</span>, <span class="ci-ui">Version</span> and
+   <span class="ci-ui">Active indexing runs</span> (each with its project and progress, linked to the run).
+3. <span class="ci-ui">Cost of monitoring</span>: <span class="ci-ui">… per sample, every … s</span> — the time the last sample
+   took. At one sample per second it is a few milliseconds, well below one percent of one processor.
+
+## Time range and history {#time-range-and-history}
+
+<span class="ci-ui">Live (5 min)</span> shows the last five minutes, and every new sample is pushed to the page the moment it is
+taken (nothing is polled). The live view pauses itself while the browser tab is hidden. All other ranges come from the stored
+history and refresh once a minute; the line above the sections then reads <span class="ci-ui">… – … · … · instance …</span>
+(range, resolution, instance). The picker itself is explained under [The time range](./api-analytics#the-time-range).
+
+| Range | One point is | Kept for (default) |
+|---|---|---|
+| Up to 1 hour | <span class="ci-ui">Raw samples (every … s)</span> (from memory, while this process has run for the whole hour) | 1 hour, in memory only |
+| Up to 2 days | <span class="ci-ui">Minute averages</span> | 7 days |
+| Up to 60 days | <span class="ci-ui">Hourly averages</span> | 365 days |
+| Longer | <span class="ci-ui">Daily averages</span> | 1825 days (5 years) |
+
+When the finer data of a range is no longer kept, the next coarser one is used. The sample interval (default 1 second, 1–300)
+and the retention are set in the [monitoring settings](../administration/monitoring). The tooltips of a stored range also show
+each point's minimum, maximum and 95th percentile, so one-second peaks are not lost in the averages.
+
+When several ContextIndex instances write into the same database (central mode), an <span class="ci-ui">Instance</span> list
+below the sections chooses whose history is shown. The live view is always this server. The instance name is
+`ContextIndex:Monitoring:InstanceName` (default: the computer's name).
+
+## Messages {#messages}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-ui">Monitoring is disabled</span> — <span class="ci-msg">Resource monitoring is switched off by configuration (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | Remove the setting or set it to `true` and restart. |
+| <span class="ci-msg">The resource data could not be loaded.</span> | The first sample or the settings could not be read. | <span class="ci-ui">Try again</span>; check the server log. |
+| <span class="ci-msg">The resource history could not be loaded.</span> | The stored history could not be read. | <span class="ci-ui">Try again</span>, or choose another range. |
+| <span class="ci-msg">The last automatic refresh failed; the values shown may be outdated.</span> | A live update could not re-check the administrator role or read the facts. | Reload the page; check that the server is running. |
+| <span class="ci-ui">Waiting for samples…</span> | The live window is still empty. | Wait a second. |
+| <span class="ci-ui">Not available on this operating system.</span> | The value does not exist on this platform (for example the load average on Windows). | Expected. |
+| <span class="ci-ui">Not visible inside this container.</span> | The container hides it. | Expected. |
+| <span class="ci-ui">The operating system reports none.</span> | Nothing of this kind (no swap, no sensors). | Expected. |
+| <span class="ci-ui">Switched off in the configuration.</span> | `CollectGpu` or `CollectSensors` is `false`. | Set it to `true` if you need the values. |
+| <span class="ci-ui">Waiting for the second sample (rates need two).</span> | Rates need two samples. | Wait for the next sample. |
+| <span class="ci-ui">Could not be read.</span> | The operating system interface failed. | Check the server log. |
+
+## Privacy {#privacy}
+
+The monitor reads machine-wide counters and the ContextIndex process itself. It never reads the command lines, environments,
+names or owners of other processes, file names, network addresses or connections. Interface names, volume labels and mount points
+are shown to administrators only.
+
+## Use cases {#use-cases}
+
+- **Is ContextIndex the cause?** Compare *Whole computer* with *ContextIndex* in the CPU section: when *Other programs* is the
+  larger part, something else loads the machine.
+- **Indexing slows the machine down.** Watch *ContextIndex* while a run is active (it is listed under *Active indexing runs*) and set
+  an indexing CPU or memory budget (`ContextIndex:Monitoring:Budgets`, see the [configuration
+  reference](../administration/configuration-reference)).
+- **The disk is filling up.** *Volumes* marks the data directory's volume; the [Operations dashboard](./operations-dashboard) shows
+  the free space too, and an alert is raised at the threshold.
+- **Last week's peak.** Choose <span class="ci-ui">7 days</span> and hover the peak: the tooltip shows the maximum of that point.
+
+## Related pages {#related-pages}
+
+- [Operations dashboard](./operations-dashboard).
+- [Monitoring settings](../administration/monitoring): sample interval, retention, thresholds.
+- [Local AI models](./local-ai-models): GPU use of the chat models.
+- [Configuration reference](../administration/configuration-reference): `ContextIndex:Monitoring`.

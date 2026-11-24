@@ -1,0 +1,284 @@
+---
+title: ContextIndex aus Visual Studio starten
+description: Die Projektmappe, die zu startenden Projekte, Startprofile und Ports, .NET Aspire, das Datenverzeichnis, Debug im Vergleich zu Release und die vier Testsuiten.
+---
+
+Diese Seite führt dich als neuen Entwickler vom frisch geklonten Repository zu einem laufenden ContextIndex in Visual Studio und erklärt,
+was jedes startbare Projekt macht. Alles funktioniert auch über die Befehlszeile; die entsprechenden Befehle stehen beim jeweiligen Schritt.
+
+## Voraussetzungen {#prerequisites}
+
+| Was | Version und Hinweise |
+|---|---|
+| .NET SDK | **11.0.100** oder ein neueres 11.0-Featureband. `global.json` legt `11.0.100` mit `rollForward: latestFeature` fest und schliesst Vorabversionen aus. Prüfe die installierten SDKs mit `dotnet --list-sdks`. |
+| IDE | **Visual Studio 2026** mit der Workload *ASP.NET und Webentwicklung*. VS Code mit C# Dev Kit und JetBrains Rider funktionieren ebenfalls. |
+| .NET Aspire | **Keine Workload erforderlich.** Der AppHost lädt beim ersten Start die passende Aspire CLI mit `dotnet dnx` herunter (einmaliger Netzwerkzugriff erforderlich; zwischengespeichert unter `~/.aspire`). |
+| Git | Empfohlen: Der Indexer liest den Git-Verlauf, und einige Tests werden ohne den Befehl `git` übersprungen. |
+| Docker oder Podman | Nur für das Aspire-Profil mit PostgreSQL und für die Compose-Dateien. Für den normalen Start nicht erforderlich. |
+| Node.js | **Nicht erforderlich.** Die Bibliotheken der Weboberfläche sind unter `src/ContextIndex.Web/wwwroot/lib` im Repository enthalten, und das Playwright-Paket der Browsertests bringt seinen eigenen Treiber mit. (Node wird nur zum Erstellen dieser Dokumentationswebsite unter `website/` verwendet.) |
+| GPU | Optional. Lokale KI verwendet das Vulkan-Backend von llama.cpp unter Windows und Linux x64 mit einem aktuellen GPU-Treiber; ohne dieses Backend laufen die Modelle auf der CPU. |
+
+## Die Projektmappe {#the-solution}
+
+Öffne **`ContextIndex.sln`** im Stammverzeichnis des Repositorys. Die Projektmappenordner:
+
+| Ordner | Projekte |
+|---|---|
+| `src` | Die Anwendung: `ContextIndex.Web` (der Host), `ContextIndex.Core`, `ContextIndex.Analyzers`, die Module `ContextIndex.Modules.*` (Projects, Indexing, Knowledge, Identity, Reports, Monitoring, Chat, Notifications), die Infrastruktur `ContextIndex.Infrastructure`, `.Sqlite`, `.PostgreSql`, `.LlamaCpp`, `ContextIndex.Mcp`, `ContextIndex.Api`, `ContextIndex.Cli`, `ContextIndex.AppHost`, `ContextIndex.Plugins.Sdk`, `ContextIndex.Plugins.Licensing` |
+| `tests` | `ContextIndex.UnitTests`, `ContextIndex.IntegrationTests`, `ContextIndex.Web.Tests`, `ContextIndex.E2ETests` und `ContextIndex.TestIdentityProvider` (ein Testhilfsprogramm, keine Testsuite) |
+| `tools` | `ContextIndex.PluginDevTool` (das Plugin-Entwicklungswerkzeug `contextindex-plugin-dev`) |
+| `samples` | `ContextIndex.Samples.ProtoAnalyzer`, `ContextIndex.Samples.LicensedAnalyzer` (Beispiel-Plugins) |
+
+Der Screenshot-Generator `tools/showcase` ist bewusst **nicht** in der Projektmappe enthalten; er wird mit `dotnet run --project tools/showcase` ausgeführt.
+
+:::info[Wichtige Buildeinstellungen]
+
+- **Warnungen gelten als Fehler** (`TreatWarningsAsErrors` in `Directory.Build.props`). Eine neue Warnung lässt den Build fehlschlagen.
+- **Zentrale Paketverwaltung**: Alle Paketversionen stehen in `Directory.Packages.props`; Projektdateien verweisen auf Pakete
+  ohne Versionsangaben.
+- Das Plugin-SDK, die Lizenzierungshilfen, das Plugin-Entwicklungswerkzeug und die Beispiel-Plugins werden auch für `net10.0` erstellt, damit Plugins
+  für die vorherige .NET-Version weiterhin kompilieren. Die Anwendung selbst verwendet `net11.0` als Zielframework. Lösche diese `bin/*/net10.0`-Ordner nicht.
+- Stelle die lokalen Tools einmal wieder her: `dotnet tool restore` (installiert `dotnet-ef` für Migrationen).
+
+:::
+
+## Welches Projekt du starten solltest {#which-project-to-start}
+
+| Ziel | Startprojekt | Startprofil | Was gestartet wird |
+|---|---|---|---|
+| An der Anwendung arbeiten | **ContextIndex.Web** (Standard) | `ContextIndex (local)` | Die Webanwendung unter `http://127.0.0.1:5184` mit dem Browser |
+| Dasselbe mit HTTPS | ContextIndex.Web | `ContextIndex (local, https)` | `https://localhost:7184` und `http://127.0.0.1:5184` |
+| Logs, Traces und Metriken in einem Dashboard | **ContextIndex.AppHost** | `Aspire (SQLite)` | Das Aspire-Dashboard und die Webanwendung |
+| Dasselbe mit PostgreSQL | ContextIndex.AppHost | `Aspire (PostgreSQL + pgvector, requires Docker)` | Zusätzlich ein PostgreSQL-Container mit pgvector |
+| Das Befehlszeilenwerkzeug | **ContextIndex.Cli** | – (kein Profil) | `contextindex` mit den von dir angegebenen Argumenten |
+| Der lokale MCP-Server (stdio) | ContextIndex.Cli | – | `contextindex mcp` |
+
+`ContextIndex.Web` ist das erste Projekt in der Projektmappe, daher startet Visual Studio es standardmässig. Um dies zu ändern, klicke mit der rechten Maustaste auf ein Projekt
+→ **Als Startprojekt festlegen** und wähle dann das Profil in der Dropdownliste neben der Startschaltfläche.
+
+:::tip[Zwei fertige Startkonfigurationen]
+
+`ContextIndex.slnLaunch` definiert zwei Startprofile für mehrere Projekte, die in der Dropdownliste zum Starten erscheinen:
+**ContextIndex (web, SQLite)** (die Webanwendung mit ihrem Profil `ContextIndex (local)`) und **ContextIndex (Aspire)** (der AppHost mit
+`Aspire (SQLite)`).
+
+:::
+
+### ContextIndex.Web {#contextindexweb}
+
+Der Host für alles, was Benutzer sehen: die Blazor-Oberfläche, die HTTP-API unter `/api/v1` mit ihrer Referenz unter `/api/docs`, den entfernten
+MCP-Endpunkt `/mcp`, `/health` und die Indexierung im Hintergrund.
+
+Beide Profile setzen `ASPNETCORE_ENVIRONMENT=Development` und öffnen den Browser. Drücke **F5** (mit Debugger) oder **Ctrl+F5**
+(ohne). Beim ersten Start erscheint die [Ersteinrichtung](../getting-started/first-run-setup): Unter `127.0.0.1` ist kein Einrichtungstoken erforderlich.
+
+Befehlszeile:
+
+```bash
+dotnet run --project src/ContextIndex.Web
+```
+
+Ohne Startprofil lauscht die Anwendung weiterhin auf `http://127.0.0.1:5184`: Im lokalen Modus bindet sie sich an diese Adresse, wenn keine URL
+konfiguriert ist (`urls`, `ASPNETCORE_URLS` oder `Kestrel:Endpoints:Http:Url`).
+
+### ContextIndex.AppHost (.NET Aspire) {#contextindexapphost-net-aspire}
+
+Die optionale Aspire-Orchestrierung. Sie startet das Webprojekt und das **Aspire-Dashboard** mit seinen Logs, Traces und Metriken
+(ContextIndex sendet OpenTelemetry-Daten, wenn `OTEL_EXPORTER_OTLP_ENDPOINT` gesetzt ist; Aspire setzt diese Variable).
+
+| Profil | Dashboard | Hinweise |
+|---|---|---|
+| `Aspire (SQLite)` | `https://localhost:17184` (http `15184`) | Kein Docker. |
+| `Aspire (PostgreSQL + pgvector, requires Docker)` | dasselbe | Setzt `ContextIndex__UsePostgres=true`: Fügt einen `pgvector/pgvector:pg17`-Container mit dem Datenvolume `contextindex-postgres` und einer Datenbank `contextindex` hinzu und übergibt die Verbindung an die Webanwendung. |
+
+- Die Webanwendung selbst antwortet weiterhin unter `http://127.0.0.1:5184`.
+- Aspire-Ausführungen verwenden **ein eigenes Datenverzeichnis**, `src/ContextIndex.AppHost/.data` (von Git ignoriert), sodass sich ihre Daten nie mit denen deiner
+  normalen Installation vermischen.
+- Bei PostgreSQL wird die Datenbank durch die Konfiguration festgelegt: Die Ersteinrichtung zeigt den Datenbankschritt
+  [schreibgeschützt](../getting-started/first-run-setup#when-the-database-is-set-by-configuration) an.
+- Das Dashboard verwendet HTTPS: Vertraue dem Entwicklungszertifikat einmal mit `dotnet dev-certs https --trust`.
+- Weitere Ports der Profile: `21184` (OTLP-Endpunkt des Dashboards) und `22184` (dessen Ressourcendienst).
+
+Befehlszeile:
+
+```bash
+dotnet run --project src/ContextIndex.AppHost --launch-profile "Aspire (SQLite)"
+```
+
+### ContextIndex.Cli und der MCP-stdio-Server {#contextindexcli-and-the-mcp-stdio-server}
+
+Das Befehlszeilenwerkzeug `contextindex` arbeitet direkt im eigenen Prozess mit dem Datenverzeichnis und der Datenbank; es kommuniziert nicht mit einer
+laufenden Webanwendung. Es liest seine Konfiguration aus Umgebungsvariablen und `--data`, nicht aus `appsettings.json`.
+
+Lege die Argumente in Visual Studio unter **Projekt → Eigenschaften von ContextIndex.Cli → Debuggen → Benutzeroberfläche für Debugstartprofile öffnen →
+Befehlszeilenargumente** fest, zum Beispiel `info` oder `search "token validation" --mode hybrid`.
+
+```bash
+dotnet run --project src/ContextIndex.Cli -- help
+dotnet run --project src/ContextIndex.Cli -- info
+```
+
+Der **lokale MCP-Server** ist der CLI-Befehl `contextindex mcp`. Er verwendet das Model Context Protocol über stdin und stdout (Logs gehen
+an stderr), öffnet den Index **schreibgeschützt** und ändert das Schema nie. `ContextIndex.Mcp` selbst ist eine Klassenbibliothek mit den Tools;
+sie wird sowohl vom stdio-Server als auch vom `/mcp`-Endpunkt der Webanwendung verwendet. Ein Coding-Agent startet den Server so:
+
+```json
+{
+  "mcpServers": {
+    "contextindex": {
+      "command": "dotnet",
+      "args": ["run", "--project", "<repo>/src/ContextIndex.Cli", "--", "mcp"]
+    }
+  }
+}
+```
+
+Wenn der Index nicht im Standarddatenverzeichnis liegt, füge `"env": {"ContextIndex__DataDirectory": "<path>"}` hinzu.
+
+### ContextIndex.TestIdentityProvider {#contextindextestidentityprovider}
+
+Ein simulierter OpenID Connect-Provider, um Single Sign-on lokal auszuprobieren. Er ist nicht für den Produktivbetrieb gedacht.
+
+```bash
+dotnet run --project tests/ContextIndex.TestIdentityProvider
+```
+
+Er lauscht auf `http://127.0.0.1:5199`, erwartet ContextIndex unter `http://127.0.0.1:5184/signin-oidc`, gibt die in
+ContextIndex vorzunehmenden Einstellungen aus (`ContextIndex__Oidc__Enabled=true`, Authority, Client-ID und Secret) und kennt die Benutzer `alice`, `bob`, `carol` und
+`dave` (Passwort = Benutzername).
+
+## Ports auf einen Blick {#ports-at-a-glance}
+
+| Port | Verwendet von | Definiert in |
+|---|---|---|
+| `127.0.0.1:5184` | Webanwendung (HTTP) | Web-Startprofilen; auch der integrierte Standard im lokalen Modus |
+| `localhost:7184` | Webanwendung (HTTPS) | Profil `ContextIndex (local, https)` |
+| `localhost:17184` / `15184` | Aspire-Dashboard (HTTPS / HTTP) | AppHost-Startprofilen |
+| `21184`, `22184` | Aspire-OTLP-Endpunkt und Ressourcendienst | AppHost-Startprofilen |
+| `127.0.0.1:5199` | Test-Identitätsprovider | Dessen Standardwert |
+
+## Das Datenverzeichnis {#the-data-directory}
+
+ContextIndex speichert seine Datenbanken, Modelle, Schlüssel und Plugins in einem Ordner. Dieser wird in folgender Reihenfolge bestimmt:
+
+1. der Konfigurationswert `ContextIndex:DataDirectory` (Umgebungsvariable `ContextIndex__DataDirectory` oder `--data` für die
+   CLI); darin enthaltene `%VARIABLES%` werden aufgelöst;
+2. die Umgebungsvariable `CONTEXTINDEX_DATA`;
+3. der Standardwert der Plattform:
+
+| Plattform | Standardwert |
+|---|---|
+| Windows | `%LOCALAPPDATA%\ContextIndex` |
+| macOS | `~/Library/Application Support/ContextIndex` |
+| Linux | `$XDG_DATA_HOME/contextindex`, sonst `~/.local/share/contextindex` |
+
+Debug- und Release-Builds verwenden **dasselbe** Datenverzeichnis; nur Aspire verwendet ein eigenes (`src/ContextIndex.AppHost/.data`).
+
+:::warning[Entwicklungsdaten getrennt halten]
+
+Wenn du ContextIndex auf demselben Rechner auch für deine eigentliche Arbeit verwendest, gib deinen Entwicklungsausführungen einen eigenen Ordner. Füge dem Startprofil
+in `src/ContextIndex.Web/Properties/launchSettings.json` eine Umgebungsvariable hinzu (committe die Änderung nicht) oder setze sie für
+die Shell:
+
+```json
+"environmentVariables": {
+  "ASPNETCORE_ENVIRONMENT": "Development",
+  "ContextIndex__DataDirectory": "C:\\dev\\contextindex-data"
+}
+```
+
+:::
+
+## Debug oder Release {#debug-or-release}
+
+Die Projektdateien enthalten keine Debug- oder Release-spezifischen Einstellungen; der Unterschied liegt in der Compileroptimierung und im Debugger.
+
+- **Debug mit angehängtem Debugger (F5)** ist beim Indexieren grosser Repositorys deutlich langsamer: First-Chance-Exceptions, das Laden von Modulen und
+  die Diagnosetools kosten Zeit, und der Code ist nicht optimiert. Verwende diesen Modus, um Code schrittweise auszuführen.
+- **Release** für den täglichen Einsatz, Messungen und Screenshots: `dotnet build -c Release`, oder wechsle die Konfiguration in der Symbolleiste.
+  Die Prüfskripte und die kontinuierliche Integration erstellen Release-Builds.
+- `ASPNETCORE_ENVIRONMENT=Development` (durch die Profile gesetzt) überspringt die benutzerfreundlichen Fehlerseiten der Oberfläche, sodass Exceptions
+  mit Details angezeigt werden. Die HTTP-API antwortet in jeder Umgebung mit Problemdetails.
+
+## Tests {#tests}
+
+Alle vier Testsuiten verwenden **xUnit v3** auf **Microsoft.Testing.Platform** (`global.json`). In Visual Studio erscheinen sie nach einem Build im **Test-Explorer**.
+Erstelle über die Befehlszeile einmal einen Build und führe dann jede Testsuite aus:
+
+```bash
+dotnet build ContextIndex.sln -c Release
+dotnet test --project tests/ContextIndex.UnitTests -c Release --no-build
+dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
+dotnet test --project tests/ContextIndex.Web.Tests -c Release --no-build
+dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
+```
+
+| Testsuite | Was sie testet | Hinweise |
+|---|---|---|
+| `ContextIndex.UnitTests` | Die Analyzer (C#, SQL, Markdown und die anderen Sprachen) | Darf keine Referenz auf EF Core enthalten: Die C#-Analyzer-Tests setzen voraus, dass EF-Typen nicht aufgelöst werden können. |
+| `ContextIndex.IntegrationTests` | Module, Suche, MCP (auch den echten stdio-Server), Git, Plugins, das OpenAPI-Dokument, Relevanz | Startet die CLI und das Plugin-Entwicklungswerkzeug als untergeordnete Prozesse. |
+| `ContextIndex.Web.Tests` | Blazor-Komponenten mit bUnit | Schnell, ohne Browser. |
+| `ContextIndex.E2ETests` | Die echte Webanwendung in Chromium mit Playwright | Jede Testklasse startet einen eigenen Server auf einem freien Loopback-Port mit einem temporären Datenverzeichnis. |
+
+Alles in einem Durchlauf: `pwsh ./scripts/verify.ps1` (Windows PowerShell 5.1:
+`powershell -ExecutionPolicy Bypass -File scripts\verify.ps1`) oder `bash scripts/verify.sh`. Die Skripte stellen die Tools wieder her, erstellen einen Release-Build
+und führen die Testsuiten aus. Setze `CONTEXTINDEX_SKIP_E2E=1`, um die Browsertests zu überspringen.
+
+### Browsertests (E2E) {#browser-tests-e2e}
+
+Installiere Chromium für Playwright einmal nach einem Build (das Skript liegt in der Buildausgabe und benötigt PowerShell 7):
+
+```bash
+pwsh tests/ContextIndex.E2ETests/bin/Release/net11.0/playwright.ps1 install chromium
+```
+
+Füge unter Linux `--with-deps` hinzu. Bei einem Fehler schreibt ein Test einen Screenshot und einen Trace nach
+`tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`. `CONTEXTINDEX_E2E_HEADED=1` zeigt den Browser an, während
+die Tests laufen.
+
+### PostgreSQL-Tests {#postgresql-tests}
+
+Tests, die PostgreSQL benötigen, werden **übersprungen**, sofern `CONTEXTINDEX_TEST_POSTGRES` keine Verbindungszeichenfolge enthält. Als Grund wird angezeigt:
+`Set CONTEXTINDEX_TEST_POSTGRES to a PostgreSQL (pgvector) connection string to run PostgreSQL tests.`
+
+```powershell
+$env:CONTEXTINDEX_TEST_POSTGRES = "Host=127.0.0.1;Port=5432;Database=contextindex_test;Username=postgres;Password=<password>"
+dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
+```
+
+Der Benutzer benötigt CREATEDB und muss pgvector aktivieren können (siehe [pgvector ist nicht verfügbar](../troubleshooting/pgvector-not-available)).
+Jede Testklasse erstellt eine eigene Datenbank `ci_test_<random>` und löscht sie anschliessend. Ein lokaler Server in Docker:
+`docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=<password> pgvector/pgvector:pg17`.
+
+### Weitere optionale Testeinstellungen {#other-opt-in-test-settings}
+
+| Variable | Wirkung |
+|---|---|
+| `CONTEXTINDEX_TEST_POSTGRES_ADMIN` | Eine Superuser-Verbindung für die Konnektor- und Rollentests. |
+| `CONTEXTINDEX_TEST_MODEL_DIR` | Ein Ordner mit `model.onnx` und `tokenizer.json` von multilingual-e5-small: Führt die Tests mit dem echten Embedding-Modell aus. |
+| `CONTEXTINDEX_TEST_GPU=1` mit `CONTEXTINDEX_TEST_REASONING_MODELS_DIR` | Führt die Tests mit echter GPU und echten Chatmodellen aus. |
+| `CONTEXTINDEX_E2E_SCREENSHOTS=<dir>` | Führt die Screenshot-Tests aus. |
+
+Die Performancetests tragen das Trait `Category=Performance`. Schliesse sie mit `-- --filter-not-trait "Category=Performance"` aus.
+
+## Fehlerbehebung {#troubleshooting}
+
+| Problem | Lösung |
+|---|---|
+| `A compatible .NET SDK was not found` / Fehler mit `global.json` | Installiere das .NET 11 SDK (11.0.100 oder neuer). Die Version von Visual Studio muss .NET 11 unterstützen. |
+| Der Build schlägt wegen einer Warnung fehl | Warnungen gelten bewusst als Fehler: Behebe die Warnung. |
+| Port 5184 wird bereits verwendet | Eine andere ContextIndex-Instanz läuft (möglicherweise eine installierte Instanz oder eine vorherige Debugsitzung). Beende sie oder starte diese Instanz mit einer anderen URL: `dotnet run --project src/ContextIndex.Web -- --urls http://127.0.0.1:5285`. |
+| Der Browser warnt vor dem Zertifikat unter `https://localhost:7184` oder beim Aspire-Dashboard | Führe einmal `dotnet dev-certs https --trust` aus. |
+| Das Aspire-Profil mit PostgreSQL schlägt fehl | Docker (oder Podman) muss laufen. Das SQLite-Profil benötigt keines von beiden. |
+| Der erste Aspire-Start hängt | Dabei wird die Aspire CLI einmalig heruntergeladen; dafür ist Netzwerkzugriff erforderlich. |
+| E2E-Tests schlagen mit "Executable doesn't exist" fehl | Installiere Chromium mit dem oben angegebenen `playwright.ps1`-Befehl (für die Konfiguration, die du erstellt hast). |
+| PostgreSQL-Tests werden übersprungen | Ohne `CONTEXTINDEX_TEST_POSTGRES` ist das zu erwarten. |
+| Die Indexierung ist unter dem Debugger sehr langsam | Verwende Release oder Ctrl+F5 (ohne Debugger). |
+
+## Verwandte Seiten {#related-pages}
+
+- [Architektur](./architecture): die Projekte und ihre Abhängigkeiten.
+- [Tests](./testing): Tests schreiben.
+- [Ersteinrichtung](../getting-started/first-run-setup).
+- [Das Datenverzeichnis](../administration/data-directory).
+- [CLI-Referenz](../cli) und [MCP](../mcp).

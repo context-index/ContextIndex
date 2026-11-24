@@ -1,0 +1,523 @@
+---
+title: "Anonymous usage statistics"
+description: "What the anonymous usage statistics contain and never contain, every counter and feature usage key, the exact report preview, the last sent reports with the receiver's answer, the two switches, the status, Send now and Delete local statistics, how the data is protected, and the configuration."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex can send **anonymous usage statistics**: counts of how it is used (searches, API and MCP requests, index runs, chat
+answers, model and embedding tokens, and optionally which pages and features are used) and classes of the installation (version,
+operating system, hardware classes, database type). They help to see which features and platforms matter, and nothing else. You can see
+**exactly** what would be sent, before it is sent, and turn it off at any time. This page lists everything a report can contain.
+
+Open it in the sidebar under **Administration → Usage statistics** (address `/admin/usage-statistics`), or from
+**Administration → Settings** with the button <span class="ci-ui" data-key="NavUsageStatistics">Usage statistics</span>. Only administrators see it.
+
+<Screenshot
+  name="usage-statistics/page"
+  alt="The usage statistics page: what is and is never sent, the switch, the status and the preview of the next report"
+  marks={[
+    {n: 1, region: 'explanation'},
+    {n: 2, region: 'switch'},
+    {n: 3, region: 'status'},
+    {n: 4, region: 'preview'},
+  ]}
+/>
+
+1. What is sent, what is never sent, and how it is protected. See [What is sent](#what-is-sent).
+2. <span class="ci-ui" data-key="UsageStatsEnable">Collect and send anonymous usage statistics</span> and <span class="ci-ui" data-key="UsageStatsFeatureUsage">Include feature usage</span>: the two
+   switches. See [The switches](#the-switches).
+3. <span class="ci-ui" data-key="AiStatus">Status</span>: the receiver, the stored hours, the integrity check and the last send. See [Status](#status).
+4. <span class="ci-ui" data-key="UsageStatsPreviewTitle">Next report (preview)</span>: the real JSON of the next report. See [The preview](#the-preview).
+
+Between the status and the preview, <span class="ci-ui" data-key="UsageStatsLastSentTitle">Last sent report</span> shows what was really sent last time, and what the
+receiver answered. See [Last sent report](#last-sent-report).
+
+The page is titled <span class="ci-ui" data-key="UsageStatsTitle">Anonymous usage statistics</span>: <span class="ci-ui" data-key="UsageStatsSubtitle">Anonymous counts that help improve
+ContextIndex. You can see exactly what is sent and turn it off at any time.</span>
+
+:::info[On by default, chosen at the setup]
+
+The [first-run setup](../getting-started/first-run-setup) offers <span class="ci-ui" data-key="UsageStatsSetupOption">Share anonymous usage statistics</span>
+(<span class="ci-ui">Recommended. You can change this at any time under Administration → Usage statistics.</span>) and
+<span class="ci-ui" data-key="UsageStatsFeatureUsage">Include feature usage</span> (<span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">Recommended. Counts which pages and features are used; no clicks
+and no content. Applies only when usage statistics are shared.</span>), both ticked by default. Its link
+<span class="ci-ui" data-key="UsageStatsPreviewLink">Preview the next report</span> (`/account/setup/usage-statistics`) shows the real report (without hourly counts yet)
+before you decide. An installation that never made a choice counts as **on**.
+
+:::
+
+## What is sent {#what-is-sent}
+
+<Screenshot
+  name="usage-statistics/settings"
+  alt="What is sent, what is never sent, the integrity note and the switch"
+  marks={[
+    {n: 1, region: 'what'},
+    {n: 2, region: 'never'},
+    {n: 3, region: 'honesty'},
+    {n: 4, region: 'switch'},
+  ]}
+/>
+
+At the top: <span class="ci-ui" data-key="UsageStatsPurpose">Used only for statistics and to improve the product.</span> <span class="ci-ui" data-key="UsageStatsHow">ContextIndex counts locally
+per hour and sends the counts once a day as one report.</span>
+
+1. <span class="ci-ui" data-key="UsageStatsWhatTitle">What is sent</span>: <span class="ci-ui" data-key="UsageStatsWhat">Hourly counts (searches by mode, HTTP API requests by area, MCP tool calls,
+   index runs, embedded chunks and their tokens, chat answers and generated tokens, local model loads by placement and model size class,
+   embedding model downloads by source: catalog or Hugging Face, embedding speed classes per device class, model and precision), the
+   catalog ids of the models in use (a model from Hugging Face only as "huggingface", never its name), and classes of this installation:
+   version, operating system, processor cores, memory, GPU vendor and class, local chat models per placement setting, local embedding
+   models per hardware choice, device class and fallback reason, database type, number of projects and approximate totals of indexed
+   files.</span> Below it: <span class="ci-ui" data-key="UsageStatsWhatFeatures">With feature usage: how often each page (as its address
+   pattern, without ids), feature (search by mode, AI chat with a local or remote model, explorers, impact analysis, reports, PDF export,
+   index runs by trigger), MCP tool, HTTP API area and CLI command was used, the kinds of errors shown, the theme and UI language of
+   sessions, and settings as kinds and ranges (SSO on or off, kinds of notification channels, numbers of projects, users and
+   plugins).</span>
+2. <span class="ci-ui" data-key="UsageStatsNeverTitle">What is never sent</span>: <span class="ci-ui" data-key="UsageStatsNever">No personal data, no file contents, no project or file names, no
+   paths, no search queries or prompts, no user names. IP addresses are not stored: the receiver only derives the country and continent
+   from the connection.</span> <span class="ci-ui" data-key="UsageStatsNeverFeatures">No click tracking: no click positions, no session recordings, no times of single
+   actions, no addresses with ids.</span>
+3. <span class="ci-ui" data-key="UsageStatsHonesty">Stored hours are hash-chained and every report is signed, so changes to the stored statistics are detected. A
+   client whose source code is public cannot be made fully tamper-proof; the receiver's checks are the real protection.</span>
+4. The switches (see [below](#the-switches)).
+
+### What is never sent {#what-is-never-sent}
+
+No personal data, no file contents, no project or file names, no paths, no search queries or prompts, no answers, no user names or e-mail
+addresses, no model file names of custom models. **No click tracking:** no click positions, no session recordings, no times of single
+actions, no page addresses with ids (pages are counted as their route templates such as `/projects/{id}`). Everything in a report is a
+**count**, a **class** (a range instead of an exact value) or an **id from a built-in list**; nothing comes from user input. The receiver
+derives the country and continent from the connection and does not store the IP address.
+
+### The report {#the-report}
+
+Every report is one JSON document, signed with the installation's secret (header `X-ContextIndex-Signature: v1=…`, HMAC-SHA-256). The JSON
+schema is `src/ContextIndex.Infrastructure/UsageStatistics/usage-report.schema.json` in the source.
+
+| Part | Content |
+|---|---|
+| `schema` | `1` without feature usage, `2` with the `features` section. |
+| `batchId`, `createdAt` | A random id of the report (a report sent again after a lost answer keeps its id, so it is counted once) and the time it was built (UTC). |
+| `installationId` | A random id the receiver issues at the first send; `null` before. It identifies the installation to the receiver, not a person or a machine. |
+| `installation` | `productVersion` (without build metadata), `channel` (`stable`, `prerelease`, `dev`), `os` (`windows`, `linux`, `macos`, `other`), `architecture`, `container` (true/false), `deploymentMode` (`local`, `central`), `managementDatabase` (`sqlite`, `postgresql`), `cpuCores` as a class (`1-3`, `4-7`, `8-15`, `16-31`, `32-63`, `64+`), `memory` as a class (`<4gb` … `128gb+`), `gpus` as vendor (`nvidia`, `amd`, `intel`, `apple`, `qualcomm`, `virtual`, `other`), kind (`discrete`, `integrated`, `unknown`) and memory class (never the model name), `uiLanguages` (users per interface language). |
+| `state` | `projects` (number), projects per knowledge database (`sqlite`, `postgresql`, `shared`), indexed `files`, `chunks`, `entities` and `relations` as classes (`0`, `1-9`, `10-99`, … `10m+`), projects per embedding model (catalog ids, `huggingface`, `custom` or `none`), the installed chat and embedding models (catalog ids; any other model is `custom`; `huggingface` once when embedding models from Hugging Face are installed), the [hardware counts](#hardware-counts) of chat and embedding models, the number of approved plugins (no names), whether request analytics are on. |
+| `buckets` | One entry per closed hour: `sequence`, `hour` (UTC), `previousHash`, `hash` and the `counters` ([below](#hourly-counters)). |
+| `chain` | `verified`: the result of the client's own integrity check of the stored chain. |
+| `features` | Schema 2 only: the feature usage of a period ([below](#feature-usage)). |
+
+### Hourly counters {#hourly-counters}
+
+A counter key is `metric{dimension=value,…}` (dimensions sorted by name); names and values are lowercase ASCII from built-in lists, and
+zero counts are left out. Model dimensions are catalog ids; any other model is only its kind, never a name: chat models `local-custom`,
+`ollama`, `openai-compatible`, `other`; embedding models `huggingface` (a model installed from Hugging Face: never its repository, which
+can be private), `custom` (also Ollama, OpenAI-compatible and plugin providers) or `none`. Index runs count in the hour they finished.
+
+| Counter | Dimensions | Counts |
+|---|---|---|
+| `api.requests` | `group`, `status` | HTTP API requests by area (the route group, e.g. `search`) and status class (`2xx`, `4xx`, `5xx`). |
+| `mcp.tool_calls`, `mcp.tool_errors` | `tool`, `transport` | MCP tool calls and failed ones, by tool and transport (`stdio`, `http`). |
+| `mcp.http_requests` | `status` | HTTP requests to the MCP endpoint. |
+| `search.requests`, `search.failures` | `channel`, `mode` | Searches and failed searches by channel (`ui`, `api`, `mcp`, `cli`) and mode. |
+| `search.latency` | `le`, `mode` | A search latency histogram (ms: 50, 100, 250, 500, 1000, 2500, inf). |
+| `index.runs` | `trigger` | Finished index runs. |
+| `index.runs_failed`, `index.duration_ms`, `index.files_processed`, `index.chunks_written` | none | Failed runs, summed run time, files added, changed, renamed or deleted, chunks written. |
+| `embedding.chunks_embedded` | `model` | Chunks embedded by the runs. |
+| `embedding.tokens_embedded` | `model` | Tokens sent to the embedding model for those chunks ([below](#embedding-tokens)). |
+| `chat.answers` | `model`, `status` | Chat answers. |
+| `chat.conversations`, `chat.tokens_generated`, `chat.prompt_tokens` | `model` | New conversations, generated and prompt tokens. |
+| `chat.tokens_per_second` | `le`, `model` | A generation speed histogram (5, 10, 20, 40, 80, inf). |
+| `chat.tools` | `kind` | Tool calls, web searches and answers that searched projects. |
+| `ai.model_loads` | `device`, `model` | Local chat model loads by device class. |
+| `ai.model_load_failures`, `ai.model_downloads` | `model` | Failed loads and installed chat models. |
+| `ai.model_load_placements` | `choice`, `outcome`, `size` | Local chat model loads by placement ([below](#model-placement)). |
+| `ai.model_load_no_single_gpu_fit` | `fit`, `gpus`, `outcome`, `size` | Loads whose model did not fit the chosen GPU, so layers went to the CPU. |
+| `ai.model_load_fits_combined_gpus` | `gpus`, `memory`, `outcome`, `size` | Those of them that no single GPU but the GPUs together would have held. |
+| `embedding.model_downloads` | `source` | Installed embedding models by source: `catalog` or `huggingface` (no model or repository name). |
+| `embedding.throughput` | `device`, `le`, `model`, `precision` | Measured indexing throughput of local embedding models ([below](#embedding-throughput)). |
+| `embedding.indexing_seconds` | `device` | Seconds local embedding models spent embedding for indexing, per device class ([below](#indexing-load)). |
+| `index.concurrency_minutes` | `runs` | Minutes with index runs, by the most runs side by side in the minute: `1`, `2`, `3`, `4+`. |
+| `index.db_write_minutes` | `le` | Minutes with writes into the knowledge databases, by the rows per second while writing: `10`, `100`, `1000`, `10000`, `inf`. |
+
+#### Embedding tokens {#embedding-tokens}
+
+Embedding tokens are the tokens of the inputs the model actually received (prefixes such as `passage: ` included), counted where they are
+known anyway, so counting costs nothing:
+
+| Provider | Source of the count |
+|---|---|
+| Local ONNX models | Exact: the number of token ids after truncation to the profile's *maximum input tokens*, special tokens included (padding of GPU batches is not counted). Nothing is tokenized twice. |
+| Ollama | `prompt_eval_count` of the `/api/embed` answer. |
+| OpenAI-compatible servers | `usage.prompt_tokens` of the `/v1/embeddings` answer, else `usage.total_tokens`. |
+| Servers without a usage field, plugin providers | Estimated like the chunks' stored token estimate: about four characters per token of every input as sent. The server may truncate further, so the estimate can be higher than what it processed. |
+
+Each index run stores its count; runs recorded before this version count 0 and add no counter.
+
+#### Hardware counts {#hardware-counts}
+
+Part of `state`, counts only, every class listed, no profile, model or GPU name or id:
+
+| Field | Counts |
+|---|---|
+| `chatModelPlacements` | Installed local chat models per placement setting: `automatic`, `pinned-gpu`, `pinned-cpu`, `plugin`. |
+| `embeddingDeviceChoices` | Local (ONNX) embedding profiles in use per [hardware choice](../user-guide/models-and-embeddings#hardware): `default-auto`, `default-cpu`, `default-gpu`, `own-auto`, `own-cpu`, `own-gpu`. |
+| `embeddingDevices` | The same profiles per device class they run on: `cpu` or `gpu-<vendor>-<kind>` (vendor `nvidia`, `amd`, `intel`, `other`; kind `discrete`, `integrated`, `other`). |
+| `embeddingFallbacks` | Those that wanted a GPU but do not run on it, per reason: `unsupported-os`, `no-directml`, `no-device`, `device-missing`, `load-failed`, `device-lost`, `gpu-memory`. |
+| `embeddingFallbackPolicy` | The vector-space fallback policy chosen: 1 for `pause`, `continue-mark` or `switch-space`. |
+| `embeddingSessionsPerGpu` | The sessions per GPU chosen: 1 for `auto`, `1`, `2`, `3` or `4`. |
+| `embeddingConsistency` | Consistency checks of catalog models on GPUs against the CPU: `<precision>.<vendor>.<bucket>` (precision `fp32`, `fp16`, `q4`, `int8`; vendor as above; minimum cosine `ge-0.99999`, `ge-0.9999`, `ge-0.999`, `ge-0.99`, `lt-0.99`). No model name, GPU name or value. |
+| `embeddingBatchIndependence` | The same checks: `<precision>.<vendor>.independent` or `.dependent` (padded batches change the vectors). |
+| `embeddingVectorChecks` | The checks of the vector spaces: the spot check interval (1 for `spot-check.off`, `.le-24h`, `.le-168h`, `.gt-168h`), the days a device may be missing (1 for `device-gone.le-3d`, `.le-7d`, `.le-30d`, `.gt-30d`) and the vector spaces in use per state (`space.checked-consistent`, `space.checked-differs`, `space.unchecked`, `space.decision-pending`, `space.other-machine`). No driver version, machine id or value. |
+
+#### Embedding throughput {#embedding-throughput}
+
+The built-in provider measures its indexing calls for the [expected indexing speed](../user-guide/models-and-embeddings#expected-indexing-speed).
+While the statistics are on, it also keeps per hour, model, device class and precision the chunks and the time, already as classes. Each
+hour with at least 64 chunks of one combination counts once in its class: `le` chunks per second (2, 5, 10, 20, 50, 100, 200, 500, inf),
+`device` `cpu` or `gpu-<vendor>-<kind>`, `model` a catalog id, `huggingface` or `custom`, `precision` `int8`, `q4`, `fp16` or `fp32`. No
+model, repository, GPU or machine name or id. They show which hardware embeds how fast in practice, so the defaults and the estimates can
+follow real installations. While the statistics are off, nothing is kept for them (the local measurement for the expected speed still is).
+
+#### Indexing load {#indexing-load}
+
+`embedding.indexing_seconds`, `index.concurrency_minutes` and `index.db_write_minutes` say, as classes, how indexing loads an installation
+(the same figures as the [live usage](../user-guide/models-and-embeddings#live-usage) of the model cards). The seconds per device class come
+from the same hourly sums as the throughput. The minutes come from the system monitor's minute buckets that are stored anyway (the most
+runs of the minute; the rows per second while writing), so they are absent while the system monitor does not collect. No project, model,
+GPU, machine or instance name.
+
+#### Model placement {#model-placement}
+
+Every successful load of a local chat model stores its placement as classes with its load event; the hourly buckets count only the
+classes, without the model and without device names or ids:
+
+| Dimension | Values |
+|---|---|
+| `choice` | What the administrator chose for the model: `automatic`, `pinned-gpu`, `pinned-cpu`, `plugin`. |
+| `outcome` | Where the load ended up: `gpu-full`, `gpu-partial` (the rest of the layers on the CPU because the model did not fit), `gpu-partial-limited` (GPU layers limited by the administrator), `cpu-no-fit`, `cpu` (pinned, GPU acceleration off, no usable GPU, a failed GPU), `gpu-split` (a plugin split the layers across GPUs), `multi-instance` (replicas of a plugin). |
+| `size` | The memory the whole model needs as the placement estimates it: `0-1gb`, `2-3gb`, `4-7gb`, `8-15gb`, `16-23gb`, `24-47gb`, `48-95gb`, `96gb+`, `unknown`. |
+| `gpus` | GPUs the placement could use at the load: `0`, `1`, `2`, `3`, `4+`. |
+| `fit` | Where a model that did not fit the chosen GPU would have fitted, with two or more usable GPUs: `single`, `free` (the free memory of all GPUs together), `total` (only their total memory), `none`; `unknown` otherwise. |
+| `memory` | `free` or `total` as in `fit`: only these loads count in `ai.model_load_fits_combined_gpus`. |
+
+Receivers accept new counters and new optional fields without an update: they check the counter key grammar and value ranges, not a list
+of names, and ignore a field they do not know yet.
+
+### Feature usage {#feature-usage}
+
+With <span class="ci-ui" data-key="UsageStatsFeatureUsage">Include feature usage</span> on, a report (schema 2) also carries aggregated counts of a period. They come from
+cheap counters in memory (no database write per use); every process (web host, stdio MCP server, CLI command) stores its counts in the
+management database every five minutes and when it stops. The next report takes them; a report sent again after a lost answer carries
+exactly the same section; once the receiver acknowledged it, the counts are gone and a new period starts. Only keys of a built-in
+allow-list are counted (at most 4,096 keys, each capped at 1,000,000,000).
+
+| Field | Content |
+|---|---|
+| `from`, `to` | Start and end of the counting period (UTC, seconds). |
+| `counts` | `category:name` → number of uses in the period (zero counts left out). |
+| `settings.sso` | Sign-in through an external identity provider (OIDC) is on (`true`/`false`). |
+| `settings.notificationChannels` | Kinds of configured notification channels: `email`, `telegram`, `webhook-generic`, `webhook-teams`, `webhook-slack`, `webhook-discord`. |
+| `settings.projects`, `settings.users`, `settings.plugins` | Numbers of projects, user accounts and approved plugins as ranges: `0`, `1`, `2-5`, `6-20`, `21-100`, `101-500`, `501+` (exact small numbers could single out an installation). |
+
+#### Every key that can be sent {#every-feature-key}
+
+The allow-list is `src/ContextIndex.Core/Usage/feature-usage-keys.json` in the source; the receiver drops counts of keys it does not know.
+Nothing else is ever counted. Tests check that every page route, MCP tool, API route group and CLI command of the build is on it.
+
+| Category | Counted when | Names |
+|---|---|---|
+| `page:` | A page is opened (interactive navigation or a server-rendered page; the prerendering of an interactive page is not counted twice; a change of the query string or fragment is not a new page). | `/`, `/account/api-keys`, `/account/consent`, `/account/denied`, `/account/forgot-password`, `/account/login`, `/account/notifications`, `/account/profile`, `/account/recover`, `/account/recovery-codes`, `/account/reset-password`, `/account/setup`, `/account/setup/email`, `/account/setup/usage-statistics`, `/account/sign-in-link`, `/account/sign-in-link/confirm`, `/account/two-factor`, `/account/two-factor/setup`, `/account/usage`, `/admin/ai-models`, `/admin/ai-models/events`, `/admin/audit`, `/admin/database`, `/admin/database-connections`, `/admin/diagnostics`, `/admin/logs`, `/admin/models`, `/admin/monitoring`, `/admin/notifications`, `/admin/oauth-clients`, `/admin/observability`, `/admin/plugins`, `/admin/settings`, `/admin/sign-in`, `/admin/updates`, `/admin/usage-statistics`, `/admin/users`, `/chat`, `/chat/{conversationid}`, `/developers`, `/documents/{id}`, `/error`, `/error/{statuscode}`, `/explore`, `/explore/entity`, `/explore/hierarchy`, `/explore/table`, `/graph`, `/graph/{view}`, `/impact`, `/indexing`, `/indexing/runs/{runid}`, `/monitoring/api`, `/monitoring/chat`, `/monitoring/mcp`, `/monitoring/models`, `/monitoring/search`, `/monitoring/system`, `/operations`, `/projects`, `/projects/new`, `/projects/{id}`, `/projects/{id}/statistics`, `/release-notes`, `/reports`, `/search`, `/support`, `/ui-kit` |
+| `feature:` | A feature is used from the web UI, the HTTP API or the CLI (MCP clients are counted per tool instead). | `search.hybrid`, `search.keyword`, `search.semantic`, `search.none` (search by the mode actually used), `quick-search` (the global search, Ctrl+K), `document.open`, `knowledge-explorer.entity`, `knowledge-explorer.dependencies`, `knowledge-explorer.table`, `impact-analysis`, `graph-explorer.files`, `graph-explorer.architecture`, `graph-explorer.knowledge`, `graph-explorer.cross-project`, `huggingface.embedding-search` (a search for embedding models on Hugging Face; never the query), `chat.local` (an answer of a model run by ContextIndex), `chat.remote` (Ollama or an OpenAI-compatible endpoint; never the model name), `report.html`, `report.pdf`, `index.manual`, `index.schedule`, `index.watch`, `index.startup`, `index.api`, `index.cli`, `index.configuration-change`, `index.storage-migration` (finished index runs by trigger), `embedding.automatic.gpu`, `embedding.automatic.cpu`, `embedding.automatic.vector-space` (where *Automatic* loaded a local embedding model), `embedding.sessions.auto`, `embedding.sessions.manual` (GPU loads by session setting), `embedding.batch-one-text` (a GPU load with one text per batch), `embedding.fallback.consistent`, `embedding.fallback.pause`, `embedding.fallback.continue-mark`, `embedding.fallback.switch-space` (fallbacks by outcome), `embedding.resumed`, `embedding.reprobe.driver`, `embedding.reprobe.runtime`, `embedding.reprobe.os`, `embedding.reprobe.machine`, `embedding.reprobe.probe-version`, `embedding.reprobe.device` (probe texts measured again, by what changed), `embedding.spot-check.consistent`, `embedding.spot-check.drifted` (spot checks by outcome), `embedding.driver-changed` (a loaded model reloaded after a GPU driver update), `embedding.rehomed` (a device of another machine took over a vector space), `embedding.decision-raised.device-gone`, `embedding.decision-raised.machine-changed`, `embedding.decision.re-embed-here`, `embedding.decision.continue-mark`, `embedding.decision.keep-waiting` (decisions asked and answered), `api-key.read`, `api-key.write`, `api-key.admin` (API keys created, by their highest scope), `api-key.mcp-write` (keys created with the scope for plugin MCP tools), `oauth.consent.mcp-write` (OAuth consents that include it), `plugin-license.*` (plugin licenses: `applied`, `renewed`, `removed`, `format-1`/`format-2`, `seats-1`/`seats-2-5`/`seats-6-20`/`seats-21-plus`, `activation.local`/`activation.offline`/`activation.online`, `seat-request-exported`, `seat-deactivated`, `seat-replaced`, `settings-changed`, `offline-refused`, `hardware-transfer`, online activation outcomes `online.retried`/`online.unreachable`/`online.invalid-answer`/`online.refused.<code>` (the license service's error code), `release.online`/`release.online-failed`, the hardware binding `hardware.components-1`…`-4`/`hardware.container`/`hardware.virtual-machine`, and once a day per installed license `state.*`, `expiry.*` and `installed.first-party`/`installed.third-party`; never an e-mail, a name or an id), `commerce.*` (the ContextIndex Cloud client: `link.started`/`link.completed`/`link.denied`/`link.expired`/`link.failed`, `unlinked`, `settings-changed`, `catalog.refreshed.ok`/`.failed`, `free-license.issued`/`renewed`/`refused`/`renewal-failed`/`non-commercial-confirmed`, `free-license.refused.<code>` and `trial.refused.<code>` (the cloud's refusal code, known codes only), `trial.started`/`trial.started.ui`/`trial.refused`, `licenses.synced`/`sync-failed`/`installed`/`renewed`/`failed`, `seats.listed`, `reconnected`; counts only, never an e-mail, a licence or an installation id), `token-analytics.*` (the [token analytics](../user-guide/token-analytics): `summary.ui`/`summary.api`/`summary.mcp`, `export.csv`/`export.json`/`export.records`/`export.daily`, `delete.all`/`delete.period`, `setting.enabled`/`setting.disabled`, `setting.raw-retention.<days>`, `write-failed`, and once a day `collection.enabled`/`collection.disabled`, `raw-retention.<days>`, `daily-calls.<range>`, `counting.chars4`/`counting.model` and `reader.first-party`/`reader.third-party`; counts only, never a token count of a call) |
+| `mcp:` | A built-in MCP tool is called (stdio and HTTP). | `analyze_impact`, `find_entities`, `get_architecture_map`, `get_cross_project_map`, `get_document`, `get_document_hierarchy`, `get_entity_relationships`, `get_file_dependencies`, `get_impact_diagram`, `get_indexing_status`, `get_project_information`, `get_project_structure`, `get_table_details`, `get_token_usage_summary`, `search_knowledge`, `trace_dependencies` |
+| `api:` | A successful (2xx/3xx) HTTP API call, by the route group of the matched endpoint (never the URL). | `account`, `admin`, `chat`, `document`, `documents`, `entities`, `graph`, `health`, `hierarchy`, `indexing`, `manage`, `monitoring`, `projects`, `reports`, `search`, `structure`, `tables` |
+| `cli:` | A CLI command runs, by its words and its mode: local runs are counted with the local database, remote runs by the server (the CLI names the command once in the header `X-ContextIndex-Cli`). Never arguments, ids, names or paths; `version` and `service` are not counted. | `<noun>.<verb>.local`, `<noun>.<verb>.remote`: `index.local`, `index.remote`, `projects.add.local`, `projects.update.remote`, `embedding.hardware.pin.remote`, `api-keys.create.local`, … (every command and mode, `keys.cli` of `feature-usage-keys.json`) |
+| `error:` | The web UI shows an error, by kind (never the message). | `validation`, `not-found`, `access-denied`, `ambiguous`, `rejected` (another refusal by ContextIndex), `unexpected` |
+| `theme:` | An interactive session starts, by its theme. | `dark`, `light` |
+| `language:` | An interactive session starts, by its UI language. | `ar`, `de`, `el`, `en`, `es`, `fr`, `it`, `pt`, `tr` |
+
+Deployment mode, database type and UI languages are already in `installation`, searches by mode, index runs by trigger and chat answers per
+model also in the hourly counters; the feature section counts them independently of the request analytics.
+
+#### Plugin meters {#plugin-meters}
+
+Plugins can count their own uses through the plugin usage channel (plugin API 1.6, [Plugins](./plugins)).
+Their meters are feature usage like the core's: nothing is recorded while statistics or feature usage are off, they are stored and sent the
+same way, and they count toward the same limits. A plugin can only count names its manifest declares, in a fixed grammar (lower-case letters,
+digits, `.` and `-`); anything else is dropped.
+
+| Key | Counted when |
+|---|---|
+| `feature:plugin.<plugin>.<meter>` | A first-party plugin (a package signed with a ContextIndex publisher key, with an id `contextindex.<plugin>`) records a meter of the allow-list, for example `feature:plugin.nvidia-acceleration.devices.1` or `feature:plugin.amd-acceleration.provider.migraphx.ready`. Daily states (such as the mode in use) count once per day. A plugin that only has a `contextindex.*` id, without that signature, is counted like any other plugin: in the totals only. |
+| `feature:plugin.third-party.count` | Any other plugin records a use of one of its declared meters (the sum of all of them). |
+| `feature:plugin.third-party.state` | Any other plugin reports a daily state (once per plugin, meter and class per day). |
+| `feature:plugin.third-party.plugin-days` | Any other plugin recorded something that day (once per plugin per day). |
+| `feature:plugin-usage.dropped.<reason>` | A meter was dropped: `undeclared` (not in the manifest), `invalid` (malformed name or amount), `not-allow-listed` (a first-party meter this version does not know), `limit` (more than 256 names of one plugin). |
+
+The names of other plugins and of their meters never leave the installation. The allow-list holds the meters of the first-party plugins;
+licence states and the settings in use are daily states:
+
+- `plugin.nvidia-acceleration.*`, `plugin.amd-acceleration.*`, `plugin.intel-acceleration.*` (the GPU acceleration packs): the vendor's GPUs
+  found by count, the state of each execution provider and where it comes from (a configured library or Windows ML), and for NVIDIA the
+  llama.cpp CUDA build for chat models.
+
+Under Administration → Usage statistics, the table <span class="ci-ui" data-key="UsageStatsPluginMetersTitle">Plugin meters in this report</span>
+below the preview lists the `feature:plugin.*` counts of the next report.
+
+#### Sharing per plugin {#plugin-sharing}
+
+Every plugin follows the settings above: while usage statistics and feature usage are on, its meters are part of the report. Each installed plugin also has its own switch, <span class="ci-ui" data-key="PluginUsageSharing">Share this plugin's usage statistics</span>, on its card under Administration → Plugins and on the plugin's page. Switching it off keeps the plugin out of every report: its meters are no longer counted (a third-party plugin no longer adds to the `plugin.third-party.*` totals), and the counts it already made, stored or waiting in a report that is not delivered yet, are deleted at once. Switching it on follows the global setting again. The global switches always win: while usage statistics or feature usage are off, nothing is sent for any plugin.
+
+Below the preview, the table <span class="ci-ui" data-key="UsageStatsPluginSharingTitle">Usage statistics per plugin</span> lists every plugin with its state in the next report (<span class="ci-ui" data-key="UsageStatsPluginSharingIncluded">Included</span>, <span class="ci-ui" data-key="UsageStatsPluginSharingExcluded">Excluded</span>, or not sent while the global settings are off) and whether its meters are reported by name or only in the third-party totals.
+
+Every change is audited (`usage-statistics.plugin-usage-enabled`, `usage-statistics.plugin-usage-disabled`) with the plugin id and the old and new value. The same switch is available in the HTTP API (`GET /api/v1/admin/usage-statistics/plugins`, `PUT /api/v1/admin/usage-statistics/plugins/{pluginId}`) and in the CLI (`contextindex usage-statistics plugins`, `contextindex usage-statistics plugin <plugin-id> <on|off>`). The change itself is counted without any name: `feature:plugins.usage-sharing.enabled` / `feature:plugins.usage-sharing.disabled`.
+
+### Example {#example}
+
+A report of schema 2 (shortened: one hourly bucket):
+
+```json
+{
+  "schema": 2,
+  "batchId": "6f1c2a4e-8b0d-4c4e-9a51-2f7d3c1b9e10",
+  "installationId": "0b7e6a52-3c1d-4f0e-8a2b-9d4c5e6f7a81",
+  "createdAt": "2026-11-23T14:05:12Z",
+  "installation": { "productVersion": "0.9.0", "channel": "stable", "os": "windows", "architecture": "x64", "container": false,
+    "deploymentMode": "local", "managementDatabase": "sqlite", "cpuCores": "8-15", "memory": "32-63gb",
+    "gpus": [{ "vendor": "nvidia", "kind": "discrete", "memory": "8-15gb" }], "uiLanguages": { "de": 1 } },
+  "state": { "projects": 3, "projectsByDatabase": { "postgresql": 0, "shared": 0, "sqlite": 3 }, "files": "1k-9k", "chunks": "10k-99k",
+    "entities": "10k-99k", "relations": "10k-99k", "embeddingModels": { "multilingual-e5-small": 3 }, "installedChatModels": ["qwen3-4b-q4km"],
+    "installedEmbeddingModels": ["multilingual-e5-small"], "approvedPlugins": 0, "requestAnalytics": true },
+  "buckets": [{ "sequence": 41, "hour": "2026-11-23T08:00:00Z", "previousHash": "…", "hash": "…",
+    "counters": { "embedding.chunks_embedded{model=multilingual-e5-small}": 120,
+      "embedding.tokens_embedded{model=multilingual-e5-small}": 31744, "search.requests{channel=ui,mode=hybrid}": 4 } }],
+  "chain": { "verified": true },
+  "features": {
+    "from": "2026-11-22T14:03:40Z",
+    "to": "2026-11-23T14:05:12Z",
+    "counts": {
+      "api:search": 12,
+      "cli:index.local": 1,
+      "error:validation": 1,
+      "feature:chat.local": 5,
+      "feature:impact-analysis": 2,
+      "feature:index.watch": 9,
+      "feature:report.pdf": 1,
+      "feature:search.hybrid": 17,
+      "language:de": 3,
+      "mcp:search_knowledge": 40,
+      "page:/": 3,
+      "page:/projects/{id}": 7,
+      "page:/search": 6,
+      "theme:dark": 3
+    },
+    "settings": { "sso": false, "notificationChannels": ["email", "webhook-teams"], "projects": "2-5", "users": "1", "plugins": "0" }
+  }
+}
+```
+
+## The switches {#the-switches}
+
+<Screenshot
+  name="usage-statistics/feature-usage"
+  alt="The two switches: Collect and send anonymous usage statistics and Include feature usage, with Feature usage counted since in the status"
+  marks={[
+    {n: 1, region: 'enable'},
+    {n: 2, region: 'feature-usage'},
+    {n: 3, region: 'feature-since'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UsageStatsEnable">Collect and send anonymous usage statistics</span>: <span class="ci-ui" data-key="UsageStatsEnableHint">Off stops collecting and sending at once.
+   Statistics already stored stay until you delete them.</span> It confirms with <span class="ci-ui" data-key="UsageStatsTurnedOn">Usage statistics are on.</span> or
+   <span class="ci-ui" data-key="UsageStatsTurnedOff">Usage statistics are off.</span> While it is off: <span class="ci-ui" data-key="UsageStatsDisabledNote">Usage statistics are off: nothing is
+   collected or sent.</span> Turning it off also deletes the feature usage counts.
+2. <span class="ci-ui" data-key="UsageStatsFeatureUsage">Include feature usage</span>: <span class="ci-ui" data-key="UsageStatsFeatureUsageHint">Counts how often pages, features, MCP tools, API areas and CLI
+   commands are used. Off keeps the basic statistics and deletes the feature counts at once.</span> It can only be changed while the
+   statistics are on, and confirms with <span class="ci-ui" data-key="UsageStatsFeatureUsageOn">Feature usage is included.</span> or <span class="ci-ui" data-key="UsageStatsFeatureUsageOffDone">Feature usage is no
+   longer included; its counts were deleted.</span> While it is off, reports use schema 1 and nothing is counted.
+3. <span class="ci-ui" data-key="UsageStatsFeatureUsageSince">Feature usage counted since</span> in the status: the start of the current counting period, or
+   <span class="ci-ui" data-key="UsageStatsFeatureUsageOff">Not included</span>.
+
+| Switch | Default | Effect |
+|---|---|---|
+| <span class="ci-ui" data-key="UsageStatsEnable">Collect and send anonymous usage statistics</span> | on | Off stops collecting and sending at once and deletes the feature usage counts. Stored hourly counts stay until <span class="ci-ui" data-key="UsageStatsDelete">Delete local statistics</span>. |
+| <span class="ci-ui" data-key="UsageStatsFeatureUsage">Include feature usage</span> | on (while statistics are on) | Off keeps the basic statistics (schema 1) and deletes the feature usage counts at once (stored and in memory); nothing is counted until it is turned on again. |
+
+Turning the statistics on again starts counting with the current hour; the time they were off is never filled in later. Every change is
+written to the [audit log](./security-and-audit) ([below](#audit)).
+
+:::note[A receiver that does not know feature usage yet]
+
+A receiver that accepts only schema 1 refuses a schema 2 report. ContextIndex then sends the same report (same id, same hours) again as
+schema 1, drops the feature counts of that period and sends schema 1 for 7 days before it tries schema 2 again. The page says so:
+<span class="ci-ui">The receiver does not accept feature usage yet: reports are sent without it until …</span>
+
+:::
+
+## Status {#status}
+
+<Screenshot
+  name="usage-statistics/status"
+  alt="The status: receiver, hours waiting to be sent, integrity check, the Send now and Delete buttons and the hint"
+  marks={[
+    {n: 1, region: 'receiver'},
+    {n: 2, region: 'pending'},
+    {n: 3, region: 'chain'},
+    {n: 4, region: 'actions'},
+    {n: 5, region: 'hint'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UsageStatsReceiver">Receiver</span>: the host name of the receiver the reports go to, or why nothing is sent:
+
+   | Text | Meaning |
+   |---|---|
+   | A host name | Reports are sent there once a day. Release builds send to the receiver run by the ContextIndex project. |
+   | <span class="ci-ui" data-key="UsageStatsReceiverPlaceholder">This build has no receiver yet: nothing is sent.</span> | The built-in receiver is not set up in this version. |
+   | <span class="ci-ui" data-key="UsageStatsReceiverDevBuild">Development build: the built-in receiver is not used, nothing is sent. Set ContextIndex:UsageStatistics:Endpoint to send.</span> | A build from source (as in the screenshots). |
+   | <span class="ci-ui" data-key="UsageStatsReceiverOff">Sending is turned off by the configuration (ContextIndex:UsageStatistics:Endpoint is empty): nothing is sent.</span> | The configuration switched sending off. |
+   | <span class="ci-ui" data-key="UsageStatsReceiverInvalid">The configured receiver (ContextIndex:UsageStatistics:Endpoint) is not an HTTPS address: nothing is sent.</span> | A wrong address in the configuration. |
+
+2. <span class="ci-ui" data-key="UsageStatsPending">Hours waiting to be sent</span>: hourly buckets stored but not sent yet. Next to it: <span class="ci-ui" data-key="PluginInstanceId">Installation
+   id</span> (or <span class="ci-ui" data-key="UsageStatsNotRegistered">Assigned by the receiver at the first send</span>), <span class="ci-ui" data-key="UsageStatsCollectingSince">Collecting since</span>,
+   <span class="ci-ui" data-key="UsageStatsFeatureUsageSince">Feature usage counted since</span> and <span class="ci-ui">Hours sent (kept for … days)</span>.
+3. <span class="ci-ui" data-key="UsageStatsChain">Integrity check</span>: <span class="ci-ui" data-key="UsageStatsChainOk">Intact</span>, or <span class="ci-ui">Broken at hour no. …: the stored
+   statistics were changed and are not sent. Delete the local statistics to start again.</span> Further facts: <span class="ci-ui" data-key="UsageStatsLastSend">Last
+   send</span> (or <span class="ci-ui" data-key="UsageStatsNotYet">Not yet</span>), <span class="ci-ui" data-key="Result">Result</span> and <span class="ci-ui" data-key="UsageStatsNextSend">Next send</span>.
+4. <span class="ci-ui" data-key="UsageStatsSendNow">Send now</span> sends all waiting hours at once (audited as `usage-statistics.sent`); *Result* then shows the
+   outcome (screen readers announce <span class="ci-ui" data-key="UsageStatsSendDone">Send finished.</span>). <span class="ci-ui" data-key="UsageStatsDelete">Delete local statistics</span> asks <span class="ci-ui" data-key="UsageStatsDeleteConfirm">Delete all usage
+   statistics stored on this server? Reports that were already sent stay with the receiver.</span> and confirms with
+   <span class="ci-ui" data-key="UsageStatsDeleted">The local usage statistics were deleted.</span> (audited as `usage-statistics.deleted`); a new chain starts and the
+   feature counts and the [history of the last sends](#last-sent-report) are deleted too.
+5. Why <span class="ci-ui" data-key="UsageStatsSendNow">Send now</span> is disabled: <span class="ci-ui" data-key="UsageStatsSendNowDisabled">Turn usage statistics on to send.</span> or
+   <span class="ci-ui" data-key="UsageStatsSendNowNoReceiver">Send now needs a receiver (ContextIndex:UsageStatistics:Endpoint).</span>
+
+The results of a send:
+
+| Result | Meaning |
+|---|---|
+| <span class="ci-ui">Sent (… hours)</span> | The receiver stored the report. |
+| <span class="ci-ui" data-key="UsageStatsResultNothing">Nothing to send</span> | No hour was waiting. |
+| <span class="ci-ui" data-key="UsageStatsResultChainBroken">Not sent: the stored statistics were changed</span> | The integrity check failed; delete the local statistics. |
+| <span class="ci-ui" data-key="UsageStatsResultRegistrationFailed">Not sent: registering with the receiver failed; it is tried again later</span> | The first contact failed. |
+| <span class="ci-ui" data-key="UsageStatsResultUnauthorized">Not sent: the receiver did not accept the signature; ContextIndex registers again</span> | The receiver no longer knows the installation. |
+| <span class="ci-ui">The receiver rejected a report (…)</span> | Refused for good (schema, chain, plausibility); it is not sent again. |
+| <span class="ci-ui">Not sent (…); the hours stay stored and are sent later</span> | Network error, timeout, rate limit or server error. |
+
+## The preview {#the-preview}
+
+<span class="ci-ui" data-key="UsageStatsPreviewHint">This is the real JSON the next send transmits. The hour in progress is added once it has ended.</span> The preview is
+built from the stored hours and the current feature counts exactly like a real report (with the `batchId` of a report that is waiting for
+a retry, otherwise `null`). <span class="ci-ui" data-key="UsageStatsRefreshPreview">Refresh preview</span> builds it again. Read it before you decide: what you see is all that
+is sent.
+
+## Last sent report {#last-sent-report}
+
+The preview shows what *will* be sent. <span class="ci-ui" data-key="UsageStatsLastSentTitle">Last sent report</span> shows what *was* sent: <span class="ci-ui" data-key="UsageStatsLastSentHint">The report
+exactly as it was sent, when it was sent and what the receiver answered. The last 10 sends are kept on this server only; nothing extra is
+sent.</span>
+
+<Screenshot
+  name="usage-statistics/last-sent"
+  alt="Last sent report: the time and the receiver's answer, the payload as it was sent and the list of the last sends"
+  marks={[
+    {n: 1, region: 'answer'},
+    {n: 2, region: 'payload'},
+    {n: 3, region: 'history'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UsageStatsAnswer">Receiver's answer</span>, with <span class="ci-ui" data-key="MonSent">Sent</span> (the time), <span class="ci-ui" data-key="UsageStatsReportId">Report id</span> (the
+   `batchId`), <span class="ci-ui" data-key="Content">Content</span> (hours, schema and size) and <span class="ci-ui" data-key="UsageStatsSentBy">Sent by</span>:
+   <span class="ci-ui" data-key="UsageStatsSentByUi">Send now on this page</span>, <span class="ci-ui" data-key="UsageStatsSentByApi">Send now in the API or CLI</span>, <span class="ci-ui" data-key="UsageStatsSentByReconnect">The send after
+   reconnecting</span> or <span class="ci-ui" data-key="UsageStatsSentBySystem">The daily send</span>. The answer is a badge with the HTTP status and the receiver's error
+   code:
+
+   | Answer | Meaning |
+   |---|---|
+   | <span class="ci-ui" data-key="PathOk">Accepted</span> | The receiver stored the report (`HTTP 200`). <span class="ci-ui" data-key="UsageStatsOutcomeDuplicateHint">The receiver had already stored this report; it was counted once.</span> when it was a repeat of a report whose answer was lost. |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeRejected">Rejected</span> | <span class="ci-ui" data-key="UsageStatsOutcomeRejectedHint">The receiver refused these hours for good; they are not sent again.</span> (for example `HTTP 400 · invalid-schema` or `HTTP 422 · implausible`). |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeUnauthorized">Signature refused</span> | `HTTP 401`: the receiver no longer knows the installation; ContextIndex registers again. |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeConflict">Report id in use</span> | `HTTP 409`: the receiver has another report with this id. |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeNotStored">Not stored</span> | A server error, a rate limit or <span class="ci-ui" data-key="UsageStatsNoAnswer">No answer (network error or timeout)</span>. <span class="ci-ui" data-key="UsageStatsOutcomeRetryHint">The hours stay stored and are sent again later.</span> |
+
+2. <span class="ci-ui" data-key="UsageStatsPayloadTitle">Payload as sent</span>: the request body exactly as it was transmitted. <span class="ci-ui">Shown indented for
+   reading; it was sent as compact JSON of …</span> The HTTP API returns the body byte for byte.
+3. <span class="ci-ui">Last sends (at most 10)</span>, newest first, with the time, the answer, the hours and the size.
+   <span class="ci-ui" data-key="UiContribShow">Show</span> opens that report above. A receiver that does not accept feature usage yet shows two sends of the
+   same report: the first <span class="ci-ui" data-key="UsageStatsOutcomeRejected">Rejected</span> with `invalid-schema`, then the same hours without feature usage, accepted.
+
+The history is a table of the management database (`ci_usage_sent_reports`). It holds only what was already sent, it is never sent
+itself, older entries are deleted after the tenth send, and <span class="ci-ui" data-key="UsageStatsDelete">Delete local statistics</span> deletes it. Reading it is
+not audited (it changes nothing). The same data is available in the HTTP API and the CLI:
+
+| Purpose | HTTP API | CLI |
+|---|---|---|
+| The last sends (without the payload) | `GET /api/v1/admin/usage-statistics/sent` | `contextindex usage-statistics sent` |
+| The last report with its exact payload | `GET /api/v1/admin/usage-statistics/sent/last` | `contextindex usage-statistics last-sent` |
+| One report of the history | `GET /api/v1/admin/usage-statistics/sent/{id}` | `contextindex usage-statistics sent-report <id>` |
+
+Before the first send the section shows <span class="ci-ui" data-key="UsageStatsLastSentNone">No report has been sent yet.</span>, and the API answers `404` with the code
+`usage-statistics-not-sent`.
+
+## How it works {#how-it-works}
+
+- **Counting**: every hour that has ended (five minutes after its end) becomes one stored bucket of counters, also an hour without use (the
+  receiver then sees that the installation ran). No single event, query or request is stored.
+- **Sending**: once a day (24 hours plus up to one hour of random delay; the first time 5–30 minutes after the start), all waiting hours
+  are sent, up to 168 hours per report and 10 reports per send. After a failure the next attempt waits 15 minutes, doubling up to 12 hours.
+  Nothing is sent while the server is offline; everything waits locally until the next successful report. When the server reaches the
+  [ContextIndex Cloud](./contextindex-cloud) again after being offline (for example a free-licence renewal after a month without internet),
+  the waiting hours are sent at once instead of after the back-off - only while usage statistics are on.
+- **The connection**: HTTPS only, to public addresses only, without redirects or cookies, with the user agent
+  `ContextIndex-UsageStatistics/1`. The client sends no location.
+- **Registration**: at the first send the installation registers with the receiver, which issues the `installationId` and a secret; every
+  report is then signed with that secret (HMAC-SHA-256). When the receiver no longer accepts the signature, ContextIndex registers again.
+- **Protection**: every bucket's hash covers its counters and the previous bucket's hash (a hash chain); a local HMAC with a key protected
+  by the installation's Data Protection keys detects changes to the stored buckets. A client whose source code is public cannot be made
+  fully tamper-proof; the receiver's checks (signature per installation, report ids counted once, chain continuity, plausibility and size
+  limits, the strict feature allow-list) are the real protection.
+- **Keeping**: sent hours are kept locally for 30 days (`RetentionDays`) and never sent again; hours that could not be sent are deleted
+  unsent after 90 days (`UnsentRetentionDays`).
+
+## Audit {#audit}
+
+Every change is in the [audit log](./security-and-audit) (target `usage-statistics`, with the channel `ui`, `api`, `setup` or `system`):
+`usage-statistics.enabled` / `.disabled` and `.feature-usage-enabled` / `.feature-usage-disabled` (old → new value, discarded feature
+counts), `.sent` / `.send-failed` (every send that reached the receiver, by the administrator for <span class="ci-ui" data-key="UsageStatsSendNow">Send now</span>, else
+by `system`; per report the id, hours, schema and the feature counts that were reset), `.registered` / `.registration-failed`, `.deleted`
+(<span class="ci-ui" data-key="UsageStatsDelete">Delete local statistics</span>, with the discarded feature counts) and `.pruned` (sent hours removed after the
+retention).
+
+## Configuration {#configuration}
+
+| Key | Default | Effect |
+|---|---|---|
+| `ContextIndex:UsageStatistics:Endpoint` | not set: the built-in receiver (release builds only) | The receiver's base URL (HTTPS). An empty string, `off` or `none`: nothing is ever sent, the preview still works. |
+| `ContextIndex:UsageStatistics:RetentionDays` | `30` | Days sent hours are kept locally. |
+| `ContextIndex:UsageStatistics:UnsentRetentionDays` | `90` | Days unsent hours are kept before they are deleted unsent. |
+| `ContextIndex:UsageStatistics:MaxBucketsPerBatch` | `168` | Hours per report (one week). |
+| `ContextIndex:UsageStatistics:MaxBatchesPerSend` | `10` | Reports per send. |
+
+Whether statistics and feature usage are collected is the administrator's setting on this page, not the configuration. To make sure an
+installation never sends anything, set `ContextIndex__UsageStatistics__Endpoint=off`.
+
+The same functions are available in the HTTP API for administrators (browser session, every change audited):
+`GET /api/v1/admin/usage-statistics`, `GET …/preview`, `GET …/sent`, `GET …/sent/last`, `GET …/sent/{id}`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`409` with
+`usage-statistics-disabled` or `usage-statistics-no-endpoint`) and `DELETE …/data`. See the
+[API reference](../http-api/reference/administration).
+
+| Message | Solution |
+|---|---|
+| <span class="ci-ui" data-key="UsageStatsLoadFailed">The usage statistics could not be loaded.</span> | <span class="ci-ui" data-key="AiRetry">Try again</span>; check the server log. |
+
+## Related pages {#related-pages}
+
+- [First-run setup](../getting-started/first-run-setup): the choice at the start.
+- [Settings](./settings) and [Security & Audit](./security-and-audit).
+- [Updates](./updates): the update check, the other optional connection to the internet.
+- [Configuration reference](./configuration-reference).

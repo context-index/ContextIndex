@@ -1,0 +1,222 @@
+---
+title: "Updates"
+description: "The installed version, the optional update check against GitHub Releases (off by default, what it sends), its settings, the upgrade instructions with the verified download, the release notes and every message."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Updates** shows which version of ContextIndex is installed and, only if you want it, whether a newer release exists, what it brings
+and how to upgrade. ContextIndex **never updates itself** and makes **no connection to the internet for updates** until an
+administrator enables the check or presses <span class="ci-ui">Check now</span>.
+
+Open it in the sidebar under **Administration → Updates** (address `/admin/updates`). Only administrators see it. When the check knows a
+newer version and notifications are on, the entry carries the mark <span class="ci-ui">New</span>.
+
+<Screenshot
+  name="updates/page"
+  alt="The updates page: the availability message, the installed version, the update check, its settings and the release notes"
+  marks={[
+    {n: 1, region: 'availability'},
+    {n: 2, region: 'installed'},
+    {n: 3, region: 'check'},
+    {n: 4, region: 'settings'},
+    {n: 5, region: 'notes'},
+  ]}
+/>
+
+1. **Availability**: one message about the state of the check. See [Availability messages](#availability-messages).
+2. <span class="ci-ui">Installed version</span>: the facts of this build. See [Installed version](#installed-version).
+3. <span class="ci-ui">Update check</span>: the result of the last check. See [Update check](#update-check).
+4. <span class="ci-ui">Update check settings</span>: see [Settings](#settings).
+5. <span class="ci-ui">Release notes</span>: the notes of the releases the last check found, newest first (at most ten). Before the first
+   successful check: <span class="ci-ui">No release information</span> — <span class="ci-ui">Release notes appear after a successful
+   update check.</span>
+
+The subtitle reads <span class="ci-ui">Installed version, optional update check and upgrade instructions</span>. The header button
+<span class="ci-ui">Check now</span> runs one check at once (disabled when the configuration forbids checks).
+
+## Availability messages {#availability-messages}
+
+| Message | When |
+|---|---|
+| <span class="ci-ui">The update check is off: ContextIndex makes no outbound connection for updates until you enable it below or press "Check now".</span> | The default: never checked, periodic check off. |
+| <span class="ci-ui">No check has run yet. The periodic check is enabled; use "Check now" to check immediately.</span> | Enabled, but the first check has not run. |
+| <span class="ci-ui">ContextIndex … is up to date.</span> | The last check found nothing newer. |
+| <span class="ci-ui">ContextIndex … is available. Installed: ….</span> | A newer release exists; the [upgrade section](#upgrading) appears. |
+| <span class="ci-ui">ContextIndex … is available and its release notes list security fixes. Installed: …. Plan the upgrade soon.</span> | A newer release (the latest one or one in between) is a [security release](#security-releases); shown as a warning. |
+| <span class="ci-ui">Update checks are disabled by the server configuration (ContextIndex:Updates:Allowed=false). No outbound connection is made.</span> | The deployment forbids checks and downloads. |
+| An error of the last check | See [Check errors](#check-errors). |
+
+Warnings below the message:
+
+| Warning | Meaning |
+|---|---|
+| <span class="ci-ui">This is a development build. It is never offered as a release, and version comparisons with releases are approximate.</span> | A build from source (as in the screenshots). |
+| <span class="ci-ui">The latest version is a new major version: read its release notes for manual migration steps before upgrading.</span> | The major version changes. |
+| <span class="ci-ui">The installed version is not among the published releases (it may have been withdrawn).</span> | Your version is no longer listed on GitHub. |
+| <span class="ci-ui">Some releases have invalid version tags and were ignored.</span> | Tags that are not `vMAJOR.MINOR.PATCH[-PRE]` were skipped. |
+
+## Security releases {#security-releases}
+
+A release whose GitHub release notes have a non-empty `Security` section (the `### Security` section of the changelog, which the release
+workflow publishes as the release body) is a **security release**. When a newer release of the selected channel is one, the update is
+flagged more prominently:
+
+- the availability message is a warning (above), and the release carries the badge <span class="ci-ui">Security</span> in the release
+  notes on this page;
+- the notification bell shows a warning, <span class="ci-ui">Security update available: …</span>, instead of the information;
+- the e-mail, Telegram and webhook notification ([Notifications](./notifications)) has warning severity and the title
+  *Security update: ContextIndex … is available*.
+
+Nothing else is sent or fetched for this: the flag is read from the notes the check already has. Maintainers use the `### Security`
+section only for real security fixes, so the warning keeps its meaning.
+
+<Screenshot
+  name="updates/security-release"
+  alt="The Updates page with a security release available, and the notification bell"
+  marks={[
+    {n: 1, region: 'bell'},
+    {n: 2, region: 'security'},
+    {n: 3, region: 'latest'},
+    {n: 4, region: 'installed'},
+  ]}
+/>
+
+The picture shows an example release from a local release feed.
+
+1. The notification bell: the update notification of administrators, a warning for a security release.
+2. <span class="ci-ui">ContextIndex … is available and its release notes list security fixes. Installed: …. Plan the upgrade soon.</span>
+3. <span class="ci-ui">Latest version (selected channel)</span>: the newest release the check found.
+4. <span class="ci-ui">Installed version</span>.
+
+## Installed version {#installed-version}
+
+| Fact | Shows |
+|---|---|
+| <span class="ci-ui">Version</span> | The installed version, for example `0.9.0-beta.1` (a development build ends in `-dev`). |
+| <span class="ci-ui">Release channel</span> | <span class="ci-ui">Stable</span>, <span class="ci-ui">Prerelease</span> or <span class="ci-ui">Development build</span>. |
+| <span class="ci-ui">Commit</span> | The short commit the build was made from, linked to GitHub when the repository is known. |
+| <span class="ci-ui">Build date</span> | The build time; for a development build the file time, marked <span class="ci-ui">(file time of the development build)</span>. |
+| <span class="ci-ui">Runtime</span> | The .NET runtime and the runtime identifier (for example `win-x64`). |
+| <span class="ci-ui">Deployment</span> | <span class="ci-ui">Direct installation</span> or <span class="ci-ui">Container image</span>; it decides how to upgrade. |
+| <span class="ci-ui">Plugin API version</span> | The plugin API this build offers ([Plugins](./plugins)). |
+
+<span class="ci-ui">Release notes of the installed version</span> opens [Release notes](../user-guide/release-notes): the notes of the
+installed build, embedded in it, without any network.
+
+## Update check {#update-check}
+
+| Fact | Shows |
+|---|---|
+| <span class="ci-ui">Latest version (selected channel)</span> | The newest release of the channel, or `–`. |
+| <span class="ci-ui">Last check</span> | When, or <span class="ci-ui">Never</span>. |
+| <span class="ci-ui">Result</span> | <span class="ci-ui">Succeeded (… releases)</span> or the error. |
+| <span class="ci-ui">Next periodic check</span> | A date, <span class="ci-ui">Due</span>, or <span class="ci-ui">Off</span>. |
+| <span class="ci-ui">Repository</span> | The GitHub repository (`owner/name`) whose releases are checked. |
+
+<span class="ci-ui">The check sends one HTTPS request to the GitHub Releases API of this repository. It contains no project, user or
+installation data.</span> Precisely: one `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30` with a generic user agent
+(`ContextIndex-UpdateCheck/1`) and a conditional `If-None-Match` header, no credentials. The result is stored in the management
+database, so the page and the *New* mark work after a restart without a new request.
+
+## Settings {#settings}
+
+<Screenshot
+  name="updates/settings"
+  alt="The update check settings: Check periodically, Notify administrators, Channel, Check interval and Save"
+  marks={[
+    {n: 1, region: 'enable'},
+    {n: 2, region: 'notify'},
+    {n: 3, region: 'channel'},
+    {n: 4, region: 'interval'},
+    {n: 5, region: 'save'},
+  ]}
+/>
+
+<span class="ci-ui">Only administrators see and change these settings. Changes are audited.</span>
+
+| # | Setting | Default | Range | Effect |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui">Check periodically</span> | off | | <span class="ci-ui">Off by default. When on, the server checks GitHub Releases at the chosen interval.</span> Disabled when the configuration forbids checks. |
+| 2 | <span class="ci-ui">Notify administrators</span> | on | | <span class="ci-ui">Show an in-app notification and a mark in the navigation when a newer version is available.</span> Administrators only, from the stored result (no network). |
+| 3 | <span class="ci-ui">Channel</span> | <span class="ci-ui">Stable</span> | <span class="ci-ui">Stable</span>, <span class="ci-ui">Prerelease</span> | <span class="ci-ui">Prerelease also offers release candidates and betas.</span> |
+| 4 | <span class="ci-ui">Check interval</span> | 24 h | 6–168 h | How often the periodic check runs. |
+| 5 | <span class="ci-ui">Save</span> | | | Saves all four: <span class="ci-ui">Update settings saved.</span> |
+
+## Upgrading {#upgrading}
+
+When a newer release exists, the section <span class="ci-ui">Upgrading to …</span> appears. What it offers depends on the deployment.
+
+**Direct installation:**
+
+1. <span class="ci-ui">Archive</span> and <span class="ci-ui">Size</span> of the release archive for this platform.
+2. <span class="ci-ui">Download and verify</span>: <span class="ci-ui">Downloads the archive over HTTPS from GitHub into the data directory
+   and checks size and SHA-256. Nothing is installed and the running version is not changed.</span> The progress bar
+   <span class="ci-ui">Download progress</span> with <span class="ci-ui">Cancel</span>; then <span class="ci-ui">The archive was downloaded
+   and its SHA-256 matches the release checksums.</span> with the <span class="ci-ui">File</span> and its <span class="ci-ui">SHA-256</span>.
+   The archive is stored in `<data>/updates/<version>/`.
+3. <span class="ci-ui">Manual installation</span>:
+   1. <span class="ci-ui">Optionally verify the archive's build provenance (command below).</span>
+   2. <span class="ci-ui">Back up (contextindex backup) and stop the service.</span>
+   3. <span class="ci-ui">Extract the archive into a new folder next to the current installation; never overwrite the running files.</span>
+   4. <span class="ci-ui">Point the service at the new folder and start it. The web host backs up and upgrades the database on start
+      (PostgreSQL: run contextindex migrate --confirm-backup first).</span>
+
+   <span class="ci-ui">Verify the download</span> shows `sha256sum -c SHA256SUMS.txt --ignore-missing` and
+   `gh attestation verify <archive> --repo <owner/name>`. The page checks the SHA-256 against the release's `SHA256SUMS.txt` (and GitHub's
+   asset digest when reported); build provenance and the Sigstore signature of `SHA256SUMS.txt` are not verified by the server. The
+   `cosign verify-blob` command for the signature is on [Verify a download](../installation/verify-download#signature).
+
+**Container image:** <span class="ci-ui">This instance runs from a container image. Upgrade by changing the image version; ContextIndex
+never controls Docker itself.</span> <span class="ci-ui">Commands (production Compose files)</span>: set `CONTEXTINDEX_VERSION=<version>`
+in `.env` (an explicit version, never `latest`), then `contextindex backup` inside the container, `docker compose … pull`, `up -d` and
+`logs`. <span class="ci-ui">The web process has no access to the Docker socket; an administrator recreates the container.</span>
+
+Both end with the warning <span class="ci-ui">Rolling back to the previous version does not roll back database migrations: restore the
+backup made before the upgrade (see docs/UPGRADING.md). Persistent data is never deleted by an upgrade.</span> More:
+[Upgrading](../installation/upgrading).
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-ui">This release has no archive for this platform (…).</span> | No archive for this runtime identifier. | Download a suitable archive by hand, or use the container image. |
+| <span class="ci-ui">This release publishes no SHA256SUMS file, so a download could not be verified.</span> | The release lacks its checksum file. | Download and verify by hand. |
+| <span class="ci-ui">The download failed and was discarded: …</span> | Network, size, disk space or checksum problem. | Retry; check the reason shown. |
+| <span class="ci-ui">The download was cancelled and the partial file deleted.</span> | You pressed *Cancel*. | — |
+
+## Check errors {#check-errors}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-ui">GitHub could not be reached (offline or blocked). The last known releases are shown; the check is retried later.</span> | No internet, a proxy or a firewall. | Allow HTTPS to `api.github.com`, or turn the periodic check off. |
+| <span class="ci-ui">GitHub's API rate limit was reached. Next attempt after ….</span> | Too many unauthenticated requests from your address (shared NAT). | Wait; the check honours the limit. |
+| <span class="ci-ui">The repository does not exist, is private or has no published releases.</span> | Wrong `ContextIndex:Updates:Repository`, or no release yet. | Correct the repository. |
+| <span class="ci-ui">The repository has moved. Update ContextIndex:Updates:Repository.</span> | The repository was renamed. | Set the new `owner/name`. |
+| <span class="ci-ui">GitHub returned an unexpected response; it was ignored.</span> | An unexpected answer (for example from a proxy). | Retry later. |
+| <span class="ci-ui">No release repository is known for this build. Set ContextIndex:Updates:Repository (owner/name).</span> | A development build without a repository. | Set the repository, or ignore it on a development build. |
+| <span class="ci-ui">The update check failed. Try again later.</span> | Another HTTP error. | Retry later. |
+| <span class="ci-ui">The update status could not be loaded.</span> | The page could not read the stored state. | <span class="ci-ui">Try again</span>; check the server log. |
+
+## Configuration {#configuration}
+
+The deployment decides whether checks are possible at all (`ContextIndex:Updates`):
+
+| Key | Default | Effect |
+|---|---|---|
+| `ContextIndex:Updates:Allowed` | `true` | `false`: no checks and no downloads at all (air-gapped or centrally managed installations). |
+| `ContextIndex:Updates:Repository` | the repository the release was built from | `owner/name` whose releases are checked. |
+| `ContextIndex:Updates:ApiBaseUrl` | `https://api.github.com` | GitHub Enterprise Server: `https://<host>/api/v3`. |
+| `ContextIndex:Updates:AllowedDownloadHosts` | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Hosts a release archive may come from (after redirects). |
+| `ContextIndex:Updates:MaxDownloadBytes` | `1073741824` (1 GB) | The largest archive downloaded. |
+| `ContextIndex:Updates:DownloadDirectory` | `<data>/updates` | Where verified archives are stored. |
+
+## Use cases {#use-cases}
+
+- **An offline installation.** Leave the check off; to be sure, set `ContextIndex:Updates:Allowed` to `false`.
+- **Know when a release is out.** Turn on *Check periodically* and *Notify administrators*; the *New* mark and a notification appear.
+- **Test release candidates on a staging server.** Choose the channel *Prerelease* there, *Stable* in production.
+
+## Related pages {#related-pages}
+
+- [Upgrading](../installation/upgrading) and [Backup and restore](../installation/backup-and-restore).
+- [Release notes](../user-guide/release-notes).
+- [Anonymous usage statistics](./usage-statistics): another outbound connection, and how to see and control it.

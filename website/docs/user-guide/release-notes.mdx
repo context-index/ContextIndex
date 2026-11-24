@@ -1,0 +1,106 @@
+---
+title: Release notes
+description: What's new in ContextIndex, version by version, inside the application. The installed version, highlights and all changes, the search and the section filters, and the notice after an update.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Release notes** shows what changed in ContextIndex, version by version, up to the version installed on this server. The notes are part of
+the build: nothing is downloaded. Open <span class="ci-ui">Release notes</span> in the sidebar, in the user menu, or with a click on the
+version in the sidebar's instance card (address `/release-notes`).
+
+<Screenshot
+  name="release-notes/page"
+  alt="Release notes: the installed version, the search and section filters, and the newest release with its highlights"
+  marks={[
+    {n: 1, region: 'installed'},
+    {n: 2, region: 'search'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'release'},
+  ]}
+/>
+
+<span class="ci-ui">What's new in ContextIndex, version by version.</span>
+
+1. **The installed version**: <span class="ci-ui">You are on v…</span> and its kind (<span class="ci-ui">Stable</span>, <span
+   class="ci-ui">Beta</span>, <span class="ci-ui">Release candidate</span>, <span class="ci-ui">Prerelease</span> or <span
+   class="ci-ui">Development</span>), with <span class="ci-ui">The notes of every version up to the one installed here. They are part of this
+   build: nothing is downloaded.</span> A development build says instead <span class="ci-ui">A development build: "In development" lists what has
+   changed since the last release. …</span>
+2. <span class="ci-ui">Search the release notes</span>: matches are marked in the text; versions without a match are hidden.
+3. <span class="ci-ui">Filter by section</span>: one chip per section that occurs (<span class="ci-ui">Highlights</span>, <span
+   class="ci-ui">Added</span>, <span class="ci-ui">Changed</span>, <span class="ci-ui">Fixed</span>, <span class="ci-ui">Security</span>, <span
+   class="ci-ui">Deprecated</span>, <span class="ci-ui">Removed</span>, <span class="ci-ui">Other changes</span>). Pressed chips show only those
+   sections.
+4. A **release**, newest first: the version (<span class="ci-ui">In development</span> for unreleased changes), its kind, <span
+   class="ci-ui">Installed here</span> for this server's version, and the date (<span class="ci-ui">Not released yet</span>, <span
+   class="ci-ui">No date</span>).
+
+Each release starts with its <span class="ci-ui">Highlights</span> in plain language. <span class="ci-ui">All changes (…)</span> unfolds the
+technical sections, each with a badge and its number of entries: <span class="ci-ui">Added</span> (<span class="ci-ui">New</span>), <span
+class="ci-ui">Changed</span> (<span class="ci-ui">Improvement</span>), <span class="ci-ui">Fixed</span> (<span class="ci-ui">Bug fix</span>), <span
+class="ci-ui">Security</span>, <span class="ci-ui">Deprecated</span> (<span class="ci-ui">Going away</span>) and <span class="ci-ui">Removed</span>
+(<span class="ci-ui">No longer available</span>). While searching or filtering, all matching sections are open.
+
+While a search or a filter is active: <span class="ci-ui">Matching entries: … (versions: …)</span> and <span class="ci-ui">Clear search and
+filters</span>; without a match: <span class="ci-ui">No matching entries</span> — <span class="ci-ui">Try other words or another section.</span>
+
+:::info[English only]
+
+The release notes are written in English. In the other languages of the interface the page says <span class="ci-ui">The release notes are
+written in English.</span> Links in the notes open in the browser; the text is shown as safe Markdown (no images, no scripts).
+
+:::
+
+## A newer release {#newer-release}
+
+Administrators see <span class="ci-ui">Newer release available: v…. Its release notes and the upgrade steps are on the Updates page.</span> with
+<span class="ci-ui">Open Updates</span> when the last update check found one. The page itself checks nothing on the internet; see
+[Updates](../administration/updates).
+
+## After an update {#after-an-update}
+
+After an update, ContextIndex points you here until you open the page: a notice <span class="ci-ui">ContextIndex was updated to v…</span> with
+<span class="ci-ui">See what's new</span>, a dot on your account button and <span class="ci-ui">New</span> in the sidebar and the user menu. See
+[What's new after an update](./interface#whats-new). Opening this page clears them.
+
+### New for you {#new-for-you}
+
+On your first visit of the page after an upgrade, the versions since the one you saw last (newer than it, up to the installed one) carry the
+badge <span class="ci-ui">New for you</span>, and their technical changes are open. A summary above them says
+<span class="ci-ui">New since your last visit: the notes of the versions after … are marked below. New versions: ….</span> The marks stay
+until your next session. Like the rest of the page this works offline: the notes come from the build itself. A new account, or the first
+version with this page, is recorded silently: nobody is told about the version they started with.
+
+<Screenshot
+  name="release-notes/new-for-you"
+  alt="Release notes with what is new since your last visit and the New for you badge"
+  marks={[
+    {n: 1, region: 'new-since'},
+    {n: 2, region: 'installed'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'new-for-you'},
+  ]}
+/>
+
+1. <span class="ci-ui">New since your last visit: …</span>: the versions that are new for you.
+2. The installed version (<span class="ci-ui">You are on v…</span>).
+3. The search and the section filters.
+4. The badge <span class="ci-ui">New for you</span> on a release.
+
+A release with a `Security` section shows the <span class="ci-ui">Security</span> section with its badge like the others; administrators
+are warned about a newer [security release](../administration/updates#security-releases) on the Updates page and in the bell.
+
+## Messages {#messages}
+
+| Message | Meaning |
+|---|---|
+| <span class="ci-msg">No release notes</span> · <span class="ci-msg">There are no release notes for the version of this build yet.</span> | The build has no notes for its version. |
+| <span class="ci-msg">This build does not include the release notes.</span> | A build made without the changelog. |
+
+The [AI chat](./ai-chat#project-data) answers questions about ContextIndex itself from these notes (*What's new in this version?*).
+
+## Related pages {#related}
+
+- [Updates](../administration/updates) and [Upgrading](../installation/upgrading)
+- [The interface](./interface#whats-new)

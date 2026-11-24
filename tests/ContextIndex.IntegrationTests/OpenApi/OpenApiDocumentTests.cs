@@ -241,12 +241,19 @@ public sealed partial class OpenApiDocumentTests(OpenApiFixture fixture) : IClas
         Assert.Equal("#/components/examples/ValidationProblem", badRequest.GetProperty("$ref").GetString());
     }
 
+    /// <summary>
+    /// Routes named in the hand-written pages of the documentation site (docs/API.md moved there) exist. The generated API reference
+    /// (website/docs/http-api/reference) is left out: ApiReferencePagesTests compares it with the document as a whole.
+    /// </summary>
     [Fact]
-    public void Routes_documented_in_API_md_exist()
+    public void Routes_documented_on_the_documentation_site_exist()
     {
         var root = PluginLoaderTests.FindRepositoryRoot();
         Assert.SkipWhen(root is null, "Repository sources are not available.");
-        var markdown = File.ReadAllText(Path.Combine(root!, "docs", "API.md"));
+        var docs = Path.Combine(root!, "website", "docs");
+        var reference = Path.Combine(docs, "http-api", "reference") + Path.DirectorySeparatorChar;
+        var markdown = string.Join('\n', Directory.EnumerateFiles(docs, "*.md*", SearchOption.AllDirectories)
+            .Where(f => !f.StartsWith(reference, StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal).Select(File.ReadAllText));
         var documented = new HashSet<string>(StringComparer.Ordinal);
         foreach (Match match in DocumentedRoute().Matches(markdown))
         {
@@ -255,7 +262,9 @@ public sealed partial class OpenApiDocumentTests(OpenApiFixture fixture) : IClas
         }
         Assert.True(documented.Count > 30, $"only {documented.Count} documented routes parsed");
         var actual = Operations().Select(o => o.Key[..o.Key.IndexOf(' ')] + " " + Normalize(o.Path)).ToHashSet(StringComparer.Ordinal);
-        var missing = documented.Where(d => !actual.Contains(d)).Order(StringComparer.Ordinal).ToList();
+        // "`DELETE /api/v1/manage/projects…`" names a group of routes: at least one route must start with the prefix.
+        var missing = documented.Where(d => d.EndsWith('…') ? !actual.Any(a => a.StartsWith(d.TrimEnd('…'), StringComparison.Ordinal)) : !actual.Contains(d))
+            .Order(StringComparer.Ordinal).ToList();
         Assert.True(missing.Count == 0, "Documented but not in the OpenAPI document: " + string.Join(", ", missing));
     }
 

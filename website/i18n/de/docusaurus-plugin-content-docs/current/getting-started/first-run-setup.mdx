@@ -1,0 +1,349 @@
+---
+title: Ersteinrichtung
+description: Wähle die Datenbank und lege den ersten Administrator an. Jedes Feld, jede Prüfung und jede Meldung der Einrichtungsseite.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Beim ersten Start von ContextIndex gibt es noch keine Benutzer. Solange der erste Administrator noch nicht existiert, öffnet jede Seite der Weboberfläche
+die **Einrichtungsseite** (`/account/setup`). Sie hat zwei Schritte: die **Datenbank**, in der Benutzer, Einstellungen und Projekte gespeichert werden, und das
+**Administratorkonto**. Bei den meisten Installationen musst du nur ein Passwort eingeben: SQLite ist der Standard und braucht keine Eingaben.
+
+<Screenshot
+  name="setup/page"
+  alt="Die Einrichtungsseite beim ersten Start: der Datenbankschritt mit SQLite und der Administratorschritt"
+  marks={[
+    {n: 1, region: 'database'},
+    {n: 2, region: 'administrator'},
+  ]}
+/>
+
+1. **Datenbank**: Hier werden Benutzer, Einstellungen und Projekte gespeichert. SQLite, sofern du nicht PostgreSQL wählst.
+2. **Administrator**: das erste Konto. Es erhält die Rolle Administrator und wird sofort angemeldet.
+
+:::info[Wann die Einrichtungsseite erscheint]
+
+- Nur solange noch kein Benutzer existiert. Sobald der Administrator existiert, leitet dich `/account/setup` zur Anmeldeseite weiter.
+- Bis dahin leitet jede Seite der Oberfläche hierher weiter. Die HTTP API (`/api`), der MCP-Endpunkt (`/mcp`), `/health` und statische
+  Dateien werden nicht umgeleitet, damit die Zustandsprüfungen während der Einrichtung weiter funktionieren.
+- Im Seitenkopf stehen <span class="ci-ui">Ersteinrichtung · Schritt 1 von 2</span> und <span class="ci-ui">Willkommen bei ContextIndex</span>.
+
+:::
+
+## Bevor du beginnst {#before-you-start}
+
+| Frage | Antwort |
+|---|---|
+| Welche Datenbank? | **SQLite** für einen einzelnen Rechner: nichts installieren, nichts eingeben. **PostgreSQL mit pgvector** für einen Teamserver oder viele grosse Projekte. Siehe [den Vergleich](#sqlite-or-postgresql) unten. |
+| Brauche ich das Einrichtungs-Token? | Nicht auf dem Rechner, auf dem ContextIndex im standardmässigen Modus **Local** läuft. Im Modus **Central** und bei der Einrichtung von einem anderen Rechner aus (Docker, ein Reverse Proxy) brauchst du es: siehe [Das Einrichtungs-Token](#the-setup-token). |
+| Welches Passwort? | Mindestens 12 Zeichen mit mindestens 4 unterschiedlichen Zeichen. |
+
+### SQLite oder PostgreSQL? {#sqlite-or-postgresql}
+
+| | SQLite (Standard) | PostgreSQL mit pgvector |
+|---|---|---|
+| Installation | Integriert: eine Datei im [Datenverzeichnis](../administration/data-directory) | Ein PostgreSQL-Server (13 oder neuer) mit der Erweiterung pgvector |
+| Eingaben bei der Einrichtung | Keine | Server, Port, eine Rolle mit CREATEDB, Passwort, Datenbankname, TLS-Modus |
+| Geeignet für | Einen einzelnen Rechner, persönliche Nutzung, Evaluation | Teamserver, viele oder sehr grosse Projekte, zentrale Sicherungen |
+| Projektdaten | Eine SQLite-Datenbank pro Projekt im Datenverzeichnis | Jedes Projekt kann eine eigene PostgreSQL-Datenbank erhalten |
+
+:::warning[Entscheide jetzt]
+
+Mit der Auswahl werden keine Daten migriert. Wenn du die Verwaltungsdatenbank später änderst (Administration → Datenbank), startet ContextIndex dort
+mit einer **leeren** Datenbank: Benutzer, Einstellungen und Projekte werden nicht kopiert. Indexiere die Projekte nach einem Wechsel erneut.
+
+:::
+
+## Schritt 1 · Datenbank {#step-1--database}
+
+### SQLite (der Standard) {#sqlite-the-default}
+
+<Screenshot
+  name="setup/database-sqlite"
+  alt="Der Datenbankschritt mit SQLite: die aktuelle Datenbank und die Schaltfläche Stattdessen PostgreSQL verwenden"
+  marks={[
+    {n: 1, region: 'current'},
+    {n: 2, region: 'use-postgres'},
+  ]}
+/>
+
+1. <span class="ci-ui">Benutzer, Einstellungen und Projekte werden in SQLite (lokale Datei) gespeichert.</span> Die verwendete Datenbank. Darunter:
+   <span class="ci-ui">SQLite ist der Standard und für einen einzelnen Rechner empfohlen; es braucht keine Eingaben. Entscheide jetzt: Ein späterer Wechsel der Verwaltungsdatenbank beginnt mit einer leeren Datenbank.</span>
+2. <span class="ci-ui">Stattdessen PostgreSQL verwenden</span> öffnet das PostgreSQL-Formular. Die Schaltfläche wird nur angezeigt, wenn dieser Build den
+   PostgreSQL-Provider enthält.
+
+Mit SQLite gibt es in Schritt 1 nichts zu tun: Fahre mit [dem Administrator](#step-2--administrator) fort.
+
+:::note[SQLite verwenden (Standard)]
+
+Wenn zuvor PostgreSQL ausgewählt und der Host neu gestartet wurde, bevor der Administrator existierte, zeigt der Schritt die aktuelle Datenbank
+(PostgreSQL) und stattdessen die Schaltfläche <span class="ci-ui">SQLite verwenden (Standard)</span>. Sie speichert SQLite als Auswahl und startet
+ContextIndex neu, wie bei [der Auswahl von PostgreSQL](#after-choosing-postgresql-the-automatic-restart).
+
+:::
+
+### PostgreSQL {#postgresql}
+
+<span class="ci-ui">Stattdessen PostgreSQL verwenden</span> zeigt das PostgreSQL-Formular mit diesem Hinweis: <span class="ci-ui">PostgreSQL mit pgvector auf einem Server. Der Benutzer braucht CREATEDB, weil jedes Projekt eine eigene Datenbank erhalten kann. Weiter geht es nur, wenn alle Prüfungen bestehen; die Verbindung wird auch unter Datenbankverbindungen gespeichert.</span>
+
+<Screenshot
+  name="setup/postgres-form"
+  alt="Das PostgreSQL-Formular der Einrichtung: Host, Port, Bereitstellungsbenutzer, Passwort, Name der Verwaltungsdatenbank, SSL/TLS-Modus und die Schaltflächen"
+  marks={[
+    {n: 1, region: 'host'},
+    {n: 2, region: 'port'},
+    {n: 3, region: 'user'},
+    {n: 4, region: 'password'},
+    {n: 5, region: 'database'},
+    {n: 6, region: 'tls'},
+    {n: 7, region: 'test'},
+    {n: 8, region: 'use'},
+    {n: 9, region: 'back'},
+  ]}
+/>
+
+| # | Feld oder Schaltfläche | Erforderlich | Standard | Regeln und Meldungen |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui">Hostname oder IP-Adresse</span> | ja | – | Bis zu 253 Zeichen. Ungültig oder leer: <span class="ci-msg">Gib einen Hostnamen oder eine IP-Adresse ein.</span> |
+| 2 | <span class="ci-ui">Port</span> | ja | 5432 | 1 bis 65535: <span class="ci-msg">Der Port muss zwischen 1 und 65535 liegen.</span> |
+| 3 | <span class="ci-ui">Bereitstellungsbenutzer</span> | ja | – | Eine PostgreSQL-Rolle, bis zu 63 Zeichen. Hilfetext: <span class="ci-ui">Benötigt CREATEDB; besitzt die Projektdatenbanken und ihr Schema.</span> Ungültig: <span class="ci-msg">Gib einen gültigen PostgreSQL-Rollennamen ein.</span> |
+| 4 | <span class="ci-ui">Passwort</span> | ja | – | Bis zu 1024 Zeichen. Leer: <span class="ci-msg">Ein Passwort ist erforderlich.</span> Zu lang: <span class="ci-msg">Das Passwort ist zu lang.</span> |
+| 5 | <span class="ci-ui">Name der Verwaltungsdatenbank</span> | ja | `contextindex` | 1 bis 63 Zeichen: Buchstaben, Ziffern, `_` und `-`. Wird durch die Migrationen angelegt, wenn sie noch nicht existiert. Ungültig: <span class="ci-msg">Gib einen gültigen Datenbanknamen ein.</span> |
+| 6 | <span class="ci-ui">SSL/TLS-Modus</span> | nein | Bevorzugen | Siehe [TLS-Modi](#tls-modes). |
+| 7 | <span class="ci-ui">Verbindung testen</span> | | | Führt [die Prüfungen](#what-test-connection-checks) aus. Speichert nichts und ändert nichts auf dem Server. |
+| 8 | <span class="ci-ui">Testen und PostgreSQL verwenden</span> | | | Führt die Prüfungen erneut aus. Wenn alle erforderlichen Prüfungen bestehen, wird PostgreSQL gespeichert und [ContextIndex neu gestartet](#after-choosing-postgresql-the-automatic-restart); andernfalls wird die Auswahl [abgelehnt](#test-and-use-postgresql-was-refused). |
+| 9 | <span class="ci-ui">Zurück zu SQLite</span> | | | Kehrt zur SQLite-Ansicht zurück. Es wird nichts gespeichert. |
+
+Wenn das Einrichtungs-Token erforderlich ist, enthält das Formular ein weiteres Feld, <span class="ci-ui">Einrichtungs-Token</span> (siehe
+[Das Einrichtungs-Token](#the-setup-token)).
+
+:::tip[Das Passwort wird nie zurückgesendet]
+
+Nach einem Test zeigt die Seite deine Werte erneut an, ausser dem Passwort: <span class="ci-ui">Gib das Passwort erneut ein: Es wird nie an den Browser zurückgesendet.</span> Gib es vor jedem weiteren Test ein.
+
+:::
+
+Ein falscher Wert wird oberhalb der Prüfungen gemeldet, bevor etwas getestet wird. Beispiel: ein Datenbankname mit einem Leerzeichen.
+
+<Screenshot name="setup/postgres-invalid-name" alt="Validierungsmeldung: Gib einen gültigen Datenbanknamen ein." width={520} />
+
+#### TLS-Modi {#tls-modes}
+
+| Option | Bedeutung |
+|---|---|
+| <span class="ci-ui">Bevorzugen (TLS, wenn angeboten)</span> | Verschlüsselt, wenn der Server TLS anbietet, andernfalls unverschlüsselt. Das Serverzertifikat wird **nicht** geprüft. |
+| <span class="ci-ui">Verlangen</span> | Verschlüsselt; das Zertifikat und der Hostname werden geprüft. Die Verbindung schlägt fehl, wenn der Server kein gültiges Zertifikat für diesen Hostnamen hat. |
+| <span class="ci-ui">Deaktivieren (unverschlüsselt)</span> | Kein TLS. Verwende diese Option nur für einen Server auf demselben Rechner oder in einem vertrauenswürdigen Netzwerk. |
+
+### Was Verbindung testen prüft {#what-test-connection-checks}
+
+Der Test verbindet sich mit dem Bereitstellungsbenutzer mit der Datenbank `postgres` des Servers (Zeitlimit 15 Sekunden) und prüft Folgendes.
+Jede Zeile zeigt einen Status: <span class="ci-ui">Bestätigt</span>, <span class="ci-ui">Nicht erlaubt</span>,
+<span class="ci-ui">Fehlgeschlagen</span> oder <span class="ci-ui">Unbekannt – nicht geprüft</span>.
+
+| Prüfung | Was geprüft wird | Zum Fortfahren erforderlich |
+|---|---|---|
+| <span class="ci-ui">Erreichbarkeit des Servers</span> | Der Server antwortet unter dem angegebenen Host und Port. | ja |
+| <span class="ci-ui">Anmeldung</span> | Benutzername und Passwort werden akzeptiert: <span class="ci-ui">Angemeldet als '…'.</span> | ja |
+| <span class="ci-ui">PostgreSQL-Version</span> | Version 13 oder neuer. Bei älteren Versionen: <span class="ci-msg">PostgreSQL … wird nicht unterstützt; Version 13 oder neuer ist erforderlich.</span> | ja |
+| <span class="ci-ui">TLS</span> | Ob die Verbindung verschlüsselt ist und wie das Zertifikat geprüft wird. | nein (eine Warnung) |
+| <span class="ci-ui">Recht zum Anlegen von Datenbanken</span> | Die Rolle hat CREATEDB oder ist ein Superuser. | ja |
+| <span class="ci-ui">pgvector verfügbar</span> | Die Erweiterung pgvector ist auf dem Server installiert. | ja |
+| <span class="ci-ui">pgvector in neuen Datenbanken</span> | Neue Projektdatenbanken können pgvector aktivieren (Superuser, vertrauenswürdige Erweiterung oder in template1 installiert). | ja |
+| <span class="ci-ui">Schema- und Migrationsrechte</span> | Die Rolle kann Projektdatenbanken besitzen und deren Schema migrieren (ergibt sich aus CREATEDB). | ergibt sich aus CREATEDB |
+| <span class="ci-ui">Laufzeitrolle</span> | Bei der Einrichtung immer <span class="ci-ui">Unbekannt – nicht geprüft</span>: Hier wird keine separate Laufzeitrolle konfiguriert. | darf nicht fehlschlagen |
+| <span class="ci-ui">Vorhandene Projektdatenbanken</span> | Bei der Einrichtung immer unbekannt: Noch kein Projekt verwendet den Server. | nein |
+| <span class="ci-ui">Bereitstellungstest</span> | Wird bei der Einrichtung nicht ausgeführt (würde eine temporäre Datenbank anlegen). | nein |
+
+Oberhalb der Liste zeigt eine Zusammenfassung, ob der Server verwendet werden kann:
+<span class="ci-ui">Bereit, Projektdatenbanken bereitzustellen (getestet in … ms).</span> oder <span class="ci-ui">Mit diesen Einstellungen können noch keine Projektdatenbanken bereitgestellt werden. Prüfe die Punkte unten.</span>
+
+Beispiel: eine Rolle ohne CREATEDB auf einem Server ohne TLS.
+
+<Screenshot
+  name="setup/checks-no-createdb"
+  alt="Ergebnisse von Verbindung testen für eine Rolle ohne CREATEDB: Recht zum Anlegen von Datenbanken ist nicht erlaubt"
+/>
+
+Die Meldungen in diesem Beispiel und was du tun kannst:
+
+| Prüfung | Meldung | Lösung |
+|---|---|---|
+| <span class="ci-ui">TLS</span> | <span class="ci-msg">Der Server hat kein TLS ausgehandelt: Die Verbindung ist unverschlüsselt. Aktiviere ssl auf dem Server oder verwende den TLS-Modus require.</span> | Verhindert das Fortfahren nicht. Aktiviere für einen entfernten Server `ssl = on` in `postgresql.conf` mit einem Zertifikat und wähle <span class="ci-ui">Verlangen</span>. Mit <span class="ci-ui">Deaktivieren (unverschlüsselt)</span> lautet die Prüfung <span class="ci-ui">TLS ist für dieses Profil deaktiviert: Zugangsdaten und Daten werden unverschlüsselt übertragen.</span> |
+| <span class="ci-ui">Recht zum Anlegen von Datenbanken</span> | <span class="ci-msg">'ctxdocs_user' kann keine Datenbanken anlegen. Erteile das Recht mit: ALTER ROLE "ctxdocs_user" CREATEDB;</span> | Führe die angegebene Anweisung als Superuser aus und teste erneut. |
+| <span class="ci-ui">pgvector in neuen Datenbanken</span> | <span class="ci-msg">pgvector ist auf diesem Server keine vertrauenswürdige Erweiterung: Nur ein Superuser kann sie aktivieren. Installiere sie in template1 (neue Datenbanken übernehmen sie) oder markiere sie als vertrauenswürdig.</span> | Siehe [pgvector ist nicht verfügbar](../troubleshooting/pgvector-not-available#enable-pgvector-for-new-databases-template1). |
+| <span class="ci-ui">Schema- und Migrationsrechte</span> | <span class="ci-msg">Ohne CREATEDB kann diese Rolle keine Projektdatenbanken und deren Schema besitzen.</span> | Wird zusammen mit CREATEDB behoben. |
+
+:::tip[Eine Rolle für ContextIndex]
+
+Lege eine eigene Rolle mit CREATEDB an, statt den Superuser `postgres` zu verwenden. Ein Superuser funktioniert (die Prüfung lautet dann
+<span class="ci-ui">'postgres' ist ein Superuser (eine Rolle mit nur CREATEDB genügt und ist sicherer).</span>), aber eine Rolle mit nur
+CREATEDB ist sicherer:
+
+```sql
+CREATE ROLE contextindex LOGIN CREATEDB PASSWORD 'choose-a-long-password';
+```
+
+:::
+
+### Testen und PostgreSQL verwenden wurde abgelehnt {#test-and-use-postgresql-was-refused}
+
+<span class="ci-ui">Testen und PostgreSQL verwenden</span> speichert die Auswahl nur, wenn alle erforderlichen Prüfungen bestehen. Andernfalls wird nichts
+gespeichert, und die Seite zeigt den Grund oberhalb der Prüfungen:
+
+<Screenshot
+  name="setup/postgres-refused"
+  alt="Testen und PostgreSQL verwenden wurde abgelehnt, weil der Rolle CREATEDB fehlt"
+  marks={[
+    {n: 1, region: 'password-again'},
+    {n: 2, region: 'refused'},
+    {n: 3, region: 'createdb'},
+  ]}
+/>
+
+1. Das Passwortfeld ist wieder leer: Gib das Passwort für den nächsten Versuch ein.
+2. <span class="ci-msg">PostgreSQL wurde nicht ausgewählt: Zuerst müssen alle Prüfungen unten bestehen (behebe die als fehlgeschlagen oder nicht erlaubt markierten Punkte).</span> Wenn CREATEDB fehlt, erklärt eine zweite Meldung, warum es benötigt wird: <span class="ci-msg">PostgreSQL kann noch nicht für neue Projekte verwendet werden: Jedes Projekt kann eine eigene Datenbank erhalten, daher braucht der Bereitstellungsbenutzer CREATEDB. Erteile das Recht (siehe die CREATEDB-Prüfung) und teste erneut.</span>
+3. Die Prüfung, deren Fehler du beheben musst, mit der passenden Anweisung.
+
+Wenn **pgvector** das Problem ist, zeigt die Prüfung <span class="ci-ui">pgvector verfügbar</span>
+<span class="ci-msg">Die Erweiterung pgvector ist auf dem Server nicht installiert. Installiere das pgvector-Paket für diese PostgreSQL-Version.</span> Die Seite [pgvector ist nicht verfügbar](../troubleshooting/pgvector-not-available) erklärt die Installation auf allen
+Plattformen.
+
+### Nach der Auswahl von PostgreSQL: der automatische Neustart {#after-choosing-postgresql-the-automatic-restart}
+
+Wenn alle Prüfungen bestehen, führt <span class="ci-ui">Testen und PostgreSQL verwenden</span> folgende Schritte aus:
+
+1. speichert PostgreSQL als Verwaltungsdatenbank in `database.json` im Datenverzeichnis. Die Verbindungszeichenfolge wird mit den
+   Schlüsseln der Installation verschlüsselt. Der Bereitstellungsbenutzer besitzt die Verwaltungsdatenbank, weil die Migrationen deren Tabellen anlegen müssen;
+2. hält eine verschlüsselte Kopie der Verbindung für den Neustart vor und schreibt einen Audit-Eintrag (`database.selection-saved`);
+3. **startet ContextIndex neu**, innerhalb desselben Prozesses. Die Seite zeigt <span class="ci-ui">Neustart mit der neuen Datenbank</span> und
+   <span class="ci-ui">ContextIndex startet neu und legt die Verwaltungsdatenbank an. Diese Seite fährt mit dem Administratorkonto fort, sobald sie bereit ist.</span> Sie prüft jede Sekunde und fährt selbstständig fort;
+4. nach dem Neustart legen die Migrationen die Verwaltungsdatenbank (mit dem Namen aus Feld 5) und deren Tabellen an, und die Verbindung wird
+   unter **Administration → Datenbankverbindungen** gespeichert, damit Projektdatenbanken angelegt werden können, ohne den Server erneut einzugeben.
+
+Danach öffnet sich die Einrichtungsseite erneut mit PostgreSQL als aktueller Datenbank: Fahre mit [dem Administrator](#step-2--administrator) fort.
+
+:::note[Wenn die Seite nicht fortfährt]
+
+Der Neustart dauert normalerweise wenige Sekunden. Wenn die Seite weiter wartet, wähle <span class="ci-ui">Weiter</span> unterhalb der Meldung.
+Wenn das Serverprotokoll zeigt, dass die Verbindung nicht unter Datenbankverbindungen gespeichert werden konnte (`First-run setup: the PostgreSQL
+connection could not be saved under Database connections; enter it there`), funktioniert die Verwaltungsdatenbank; füge die Verbindung
+nach der Einrichtung unter Administration → Datenbankverbindungen hinzu.
+
+:::
+
+### Wenn die Datenbank durch die Konfiguration festgelegt ist {#when-the-database-is-set-by-configuration}
+
+Wenn `ContextIndex:Database:Provider` (Umgebungsvariable `ContextIndex__Database__Provider`) oder eine Verbindungszeichenfolge
+(`ContextIndex__Database__ConnectionString`) in `appsettings.json` oder in der Umgebung gesetzt ist, entscheidet die Konfiguration. Der
+Schritt ist dann schreibgeschützt:
+
+<Screenshot
+  name="setup/central-database"
+  alt="Der Datenbankschritt, wenn die Datenbank durch die Konfiguration festgelegt ist"
+  marks={[{n: 1, region: 'configured'}]}
+/>
+
+1. <span class="ci-msg">Die Datenbank ist durch die Konfiguration festgelegt (appsettings oder Umgebungsvariablen): SQLite (lokale Datei).</span>
+
+Um eine andere Datenbank zu verwenden, ändere die Konfiguration und starte ContextIndex neu. Das ist die übliche Einrichtung für Docker Compose und für
+verwaltete Bereitstellungen, bei denen die Datenbank Teil der Bereitstellung ist.
+
+## Schritt 2 · Administrator {#step-2--administrator}
+
+<Screenshot
+  name="setup/administrator"
+  alt="Der Administratorschritt: Benutzername, Anzeigename, Passwort, Bestätigung und Administrator anlegen"
+  marks={[
+    {n: 1, region: 'user-name'},
+    {n: 2, region: 'display-name'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'confirm'},
+    {n: 5, region: 'create'},
+  ]}
+/>
+
+| # | Feld oder Schaltfläche | Erforderlich | Standard | Regeln |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui">Benutzername</span> | ja | `admin` | Bis zu 64 Zeichen: Buchstaben, Ziffern und `- . _ @ +`. Wird für die Anmeldung verwendet. |
+| 2 | <span class="ci-ui">Anzeigename</span> | nein | `Administrator` | Bis zu 120 Zeichen. Wird in der Oberfläche und im Audit-Protokoll angezeigt. Leer: Der Benutzername wird verwendet. |
+| 3 | <span class="ci-ui">Passwort</span> | ja | – | <span class="ci-ui">Mindestens 12 Zeichen mit mindestens 4 unterschiedlichen Zeichen.</span> Bis zu 256 Zeichen. |
+| 4 | <span class="ci-ui">Passwort bestätigen</span> | ja | – | Dasselbe Passwort erneut. |
+| 5 | <span class="ci-ui">Administrator anlegen</span> | | | Legt das Konto mit der Rolle Administrator an, meldet dich an und öffnet die Übersicht. |
+
+Unterhalb der Schaltfläche: <span class="ci-ui">Danach: anmelden, ein Projekt mit Code- und Dokumentationsordnern hinzufügen und den Coding-Agenten verbinden.</span>
+
+:::tip[Verwende einen Passwortmanager]
+
+Zwölf Zeichen sind das Minimum. Eine generierte Passphrase lässt sich leichter eingeben und ist schwerer zu erraten. Für den ersten Administrator gibt es
+keine Passwortwiederherstellung per E-Mail: Wenn du das Passwort verlierst, setze es auf dem Server mit
+[`contextindex reset-password admin`](../cli/users) zurück.
+
+:::
+
+## Das Einrichtungs-Token {#the-setup-token}
+
+Das Einrichtungs-Token schützt eine neue Installation, die von anderen Rechnern erreichbar ist: Ohne dieses Token könnte jede Person, die die Seite zuerst aufruft,
+den Administrator anlegen.
+
+<Screenshot
+  name="setup/central-administrator"
+  alt="Der Administratorschritt mit dem Feld Einrichtungs-Token"
+  marks={[{n: 1, region: 'token'}]}
+/>
+
+1. <span class="ci-ui">Einrichtungs-Token</span>, mit dem Hilfetext <span class="ci-ui">Die Einrichtung von einem anderen Rechner erfordert das einmalige Token aus dem Serverprotokoll.</span>
+
+**Wann es erforderlich ist**
+
+- **Modus Central** (`ContextIndex:DeploymentMode=Central`): immer, auch auf dem Server selbst.
+- **Modus Local** (der Standard): nur wenn die Anfrage nicht direkt vom selben Rechner kommt. Eine Anfrage gilt nur dann als lokal, wenn
+  sie von einer Loopback-Adresse (`127.0.0.1`, `::1`) kommt, einen Loopback-Hostnamen (`localhost`, `127.0.0.1`, `[::1]`) verwendet und
+  keine Weiterleitungsheader (`X-Forwarded-For`, `Forwarded`, `X-Forwarded-Host`) enthält. Eine Docker-Portzuordnung oder ein Reverse Proxy
+  benötigt daher das Token.
+
+Wenn es erforderlich ist, fragt jedes Formular der Seite danach: der Administratorschritt und jeder PostgreSQL-Test.
+
+**Wo du es findest**
+
+Bei jedem Start ohne Benutzer schreibt ContextIndex diese Warnung in sein Protokoll (Konsole, Docker-Protokoll oder Dienstprotokoll):
+
+```text
+ContextIndex has no users yet. Complete the first-run setup in the browser. Setup from a non-local address requires this one-time token: 3f9c0b6e1d2a4f5c8e7b9a0d1c2e3f4a
+```
+
+Das Token hat 32 hexadezimale Zeichen. Bei Docker liest du es mit `docker logs <container>` oder `docker compose logs` aus. Bei jedem Start wird ein neues Token
+erzeugt. Verwende daher immer das Token des letzten Starts. Leerzeichen davor oder danach werden ignoriert.
+
+## Meldungen und Lösungen {#messages-and-solutions}
+
+| Meldung oder Symptom | Ursache | Lösung |
+|---|---|---|
+| <span class="ci-msg">Das Einrichtungs-Token ist ungültig.</span> | Das Token fehlt, wurde falsch eingegeben oder stammt von einem früheren Start. | Kopiere das Token aus dem Protokoll des **aktuellen** Starts. |
+| <span class="ci-msg">Die Passwörter stimmen nicht überein.</span> | Passwort und Bestätigung unterscheiden sich. | Gib beide erneut ein. |
+| <span class="ci-msg">Gib einen Benutzernamen ein (max. 64 Zeichen).</span> | Der Benutzername ist leer oder länger als 64 Zeichen. | Gib einen kürzeren Benutzernamen ein. |
+| <span class="ci-msg">Passwords must be at least 12 characters.</span> | Das Passwort ist zu kurz. | Verwende mindestens 12 Zeichen. |
+| <span class="ci-msg">Passwords must use at least 4 different characters.</span> | Zum Beispiel `aaaaaaaaaaaa`. | Verwende mindestens vier unterschiedliche Zeichen. |
+| <span class="ci-msg">Username '…' is invalid, can only contain letters or digits.</span> | Der Benutzername enthält ein Leerzeichen oder ein anderes unzulässiges Zeichen. | Verwende nur Buchstaben, Ziffern und `- . _ @ +`. |
+| <span class="ci-msg">Ein unerwarteter Fehler ist aufgetreten.</span> | Ein Fehler, den die Seite nicht erklären kann (Details im Serverprotokoll). | Prüfe das Serverprotokoll; lade die Seite neu und versuche es erneut. |
+| Eine Fehlerseite nach vielen Versuchen (HTTP 429 Too Many Requests) | Für die Einrichtungsformulare gilt dasselbe Limit wie für die Anmeldung: 10 Versuche pro 5 Minuten und Client-Adresse. | Warte bis zu 5 Minuten. Administratoren können das Limit mit `ContextIndex:RateLimiting:AuthPermitLimit` und `AuthWindow` ändern. |
+| Die Anmeldeseite öffnet sich statt der Einrichtungsseite | Ein Administrator existiert bereits (möglicherweise in einem anderen Browser-Tab oder mit der CLI angelegt). | Melde dich an. Wenn niemand das Passwort kennt, verwende `contextindex reset-password <user>` auf dem Server. |
+| PostgreSQL-Prüfungen schlagen fehl | Siehe die Meldung der Prüfung. | [Was Verbindung testen prüft](#what-test-connection-checks), [pgvector ist nicht verfügbar](../troubleshooting/pgvector-not-available), [PostgreSQL-Verbindungsprüfungen schlagen fehl](../troubleshooting/postgresql-connection). |
+| <span class="ci-msg">Die Verwaltungsdatenbank ist durch die Konfiguration festgelegt (appsettings oder Umgebungsvariablen) und kann hier nicht geändert werden.</span> | Die Konfiguration legt die Datenbank fest. | [Ändere die Konfiguration](#when-the-database-is-set-by-configuration) und starte neu. |
+
+## Anwendungsfälle {#use-cases}
+
+- **Dein eigener Laptop oder Arbeitsplatzrechner.** Behalte SQLite bei, gib ein Passwort ein, fertig. Du kannst sofort Coding-Agenten verbinden.
+- **Ein Teamserver.** Betreibe ContextIndex im Modus Central hinter HTTPS, wähle PostgreSQL mit einer eigenen Rolle mit CREATEDB und halte das Einrichtungs-Token
+  aus dem Serverprotokoll bereit.
+- **Automatisierte Installation.** Lege den Administrator ohne Browser mit der CLI auf dem Server an:
+  `CONTEXTINDEX_ADMIN_PASSWORD=… contextindex setup-admin admin --display-name "Administrator"`. Der Befehl verweigert die Ausführung, wenn bereits ein
+  Administrator existiert.
+
+## Verwandte Seiten {#related-pages}
+
+- [Das Datenverzeichnis](../administration/data-directory): Hier werden `database.json`, die SQLite-Dateien und die Schlüssel gespeichert.
+- [PostgreSQL mit pgvector](../installation/postgresql): den Server vorbereiten.
+- [Die Modi Local und Central](../administration/deployment-modes).
+- [Datenbank](../administration/database) und [Datenbankverbindungen](../administration/database-connections): die Datenbank
+  nach der Einrichtung ändern.
