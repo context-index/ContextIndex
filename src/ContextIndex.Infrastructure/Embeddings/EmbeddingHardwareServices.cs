@@ -106,11 +106,29 @@ public sealed class EmbeddingHardwareStore(IServiceScopeFactory scopeFactory)
     }
 }
 
+/// <summary>The native side of the GPU detection (replaced in tests): whether DirectML can run here, and the DXGI adapters.</summary>
+public interface IEmbeddingGpuDetector
+{
+    /// <summary>Null when this process can run DirectML; otherwise <see cref="EmbeddingHardwareReasons.UnsupportedOs"/> or <see cref="EmbeddingHardwareReasons.NoDirectMl"/>.</summary>
+    string? GpuUnsupported();
+
+    IReadOnlyList<DxgiAdapter> Adapters();
+}
+
+/// <summary>This process: the ONNX Runtime build's providers and DXGI.</summary>
+public sealed class SystemEmbeddingGpuDetector : IEmbeddingGpuDetector
+{
+    public string? GpuUnsupported() => EmbeddingHardwareProbe.GpuUnsupported();
+
+    public IReadOnlyList<DxgiAdapter> Adapters() => DxgiAdapters.Enumerate();
+}
+
 /// <summary>
 /// Detects what this build and machine offer for GPU embeddings: DirectML in the ONNX Runtime build, Windows, and the DXGI adapters
 /// matched to the chat runtime's Vulkan devices (when the Vulkan probe is registered). Detected once; <c>refresh</c> detects again.
 /// </summary>
-public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IServiceProvider services, ILogger<EmbeddingHardwareProbe> logger)
+public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IServiceProvider services, ILogger<EmbeddingHardwareProbe> logger,
+    IEmbeddingGpuDetector detector)
 {
     private readonly SemaphoreSlim gate = new(1, 1);
     private EmbeddingHardwareEnvironment? last;
@@ -130,7 +148,7 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
         {
             if (!refresh && last is { } current) return current;
             IReadOnlyList<GpuDevice> vulkan = [];
-            var unsupported = GpuUnsupported();
+            var unsupported = detector.GpuUnsupported();
             IReadOnlyList<EmbeddingGpu> gpus = [];
             if (unsupported is null)
             {
@@ -139,7 +157,7 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
                     try { vulkan = (await probe.ProbeAsync(refresh, cancellationToken)).Devices; }
                     catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException) { vulkan = []; }
                 }
-                gpus = EmbeddingHardwareResolver.Match(await Task.Run(DxgiAdapters.Enumerate, cancellationToken), vulkan);
+                gpus = EmbeddingHardwareResolver.Match(await Task.Run(detector.Adapters, cancellationToken), vulkan);
             }
             var detected = Environment(options.Embeddings, unsupported, gpus);
             if (last is null || !last.Gpus.SequenceEqual(detected.Gpus) || last.GpuUnsupported != detected.GpuUnsupported)
@@ -401,7 +419,7 @@ public sealed class EmbeddingHardwareService(
         return new EmbeddingHardwareOverview
         {
             Default = settings.Default, DefaultDeviceName = settings.DefaultDeviceName, GpuSelectable = environment.GpuSelectable,
-            GpuUnavailableReason = UnavailableReason(environment), DirectMlBuild = EmbeddingHardwareProbe.DirectMlBuild,
+            GpuUnavailableReason = UnavailableReason(environment), DirectMlBuild = environment.GpuUnsupported is null,
             Configured = environment.Configured.ToString(), ConfiguredAdapter = environment.ConfiguredAdapter, CpuThreads = environment.CpuThreads,
             Gpus = environment.Gpus, AutomaticGpu = environment.GpuSelectable ? environment.AutomaticGpu?.Name : null, Profiles = rows,
             DefaultOptions = EmbeddingHardwareResolver.Options(environment, null), Catalog = catalog,

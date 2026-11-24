@@ -1,0 +1,147 @@
+@using ContextIndex.Infrastructure.Embeddings
+@using ContextIndex.Modules.Chat.Runtime
+@inject IStringLocalizer<SharedResource> L
+@* The "Hardware" tab of Administration › Embedding models: whether this build and machine can embed on a GPU (and why not), the detected GPUs
+   with their DirectML adapter and chat (Vulkan) device, the default of all local models, and every profile with its own choice, where its
+   model will run and where it runs now. Choices are gated (EmbeddingDeviceSelect); the page saves them through EmbeddingHardwareService. *@
+<div class="ci-stack-lg" data-testid="embedding-hardware">
+    <Callout Tone="Tone.Info" Dense="true">@L["EmbHwHint"]</Callout>
+
+    @if (Error is { } error)
+    {
+        <Callout Tone="Tone.Error" Dense="true">
+            <ChildContent>@error</ChildContent>
+            <Actions><Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => OnRefresh.InvokeAsync()">@L["TryAgain"]</Button></Actions>
+        </Callout>
+    }
+    else if (Overview is null)
+    {
+        <p class="ci-muted ci-small" role="status">@L["InProgress"]</p>
+    }
+    else
+    {
+        var overview = Overview;
+        @if (overview.GpuUnavailableReason is { } unavailable)
+        {
+            <Callout Tone="@(unavailable == ContextIndex.Infrastructure.Embeddings.EmbeddingHardwareReasons.NoDevice ? Tone.Info : Tone.Warning)" Dense="true"
+                     data-testid="embedding-hardware-unavailable" data-reason="@unavailable">@EmbeddingHardwareUi.Unavailable(L, unavailable)</Callout>
+        }
+
+        <Section Title="@L["EmbHwGpus"]" Description="@L["EmbHwGpusHint"]">
+            <Actions>
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Refresh" OnClick="() => OnRefresh.InvokeAsync()" Disabled="Refreshing"
+                        Loading="Refreshing" data-testid="embedding-hardware-refresh">@L["EmbHwDetectAgain"]</Button>
+            </Actions>
+            <ChildContent>
+                @if (overview.Gpus.Count == 0)
+                {
+                    <p class="ci-m0 ci-muted ci-small" data-testid="embedding-gpu-none">@L["EmbHwNoGpus"]</p>
+                }
+                else
+                {
+                    <ul class="ci-ehp-gpus">
+                        @foreach (var gpu in overview.Gpus)
+                        {
+                            <li data-testid="embedding-gpu" data-adapter="@gpu.AdapterIndex">
+                                <span class="ci-cell-title" dir="auto">@gpu.Name</span>
+                                <span class="ci-muted ci-xs">@EmbeddingHardwareUi.Gpu(L, gpu)</span>
+                                <span class="ci-muted ci-xs">
+                                    @L["EmbHwGpuAdapter", gpu.AdapterIndex] ·
+                                    @(gpu.VulkanIndex is { } vulkan ? L["EmbHwGpuVulkan", vulkan] : L["EmbHwGpuNoVulkan"])
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </ChildContent>
+        </Section>
+
+        <Section Title="@L["EmbHwDefault"]" Description="@L["EmbHwDefaultHint"]">
+            <div class="ci-ehp-default">
+                <EmbeddingDeviceSelect Options="overview.DefaultOptions" Value="@overview.Default" DeviceName="@overview.DefaultDeviceName" Threads="overview.CpuThreads"
+                                       AutomaticNow="@AutomaticNow(overview)" Label="@L["EmbHwDefault"]" HideLabel="true" Busy="@Busy.Contains(DefaultKey)"
+                                       TestId="embedding-default-device" OnChange="v => OnDefaultChange.InvokeAsync(v ?? ContextIndex.Infrastructure.Embeddings.EmbeddingDeviceChoices.Auto)" />
+            </div>
+        </Section>
+
+        <Section Title="@L["EmbHwProfiles"]" Description="@L["EmbHwProfilesHint"]" Flush="true">
+            <DataTable Items="overview.Profiles" Caption="@L["EmbHwProfiles"]" MinWidth="320px" Key="p => p.ProfileId" TestId="embedding-hardware-profiles" Paginate="false">
+                <HeaderContent>
+                    <th scope="col">@L["EmbHwColProfile"]</th>
+                    <th scope="col">@L["EmbHwColHardware"]</th>
+                    <th scope="col" class="ci-col-md">@L["EmbHwColPlanned"]</th>
+                    <th scope="col">@L["EmbHwColRunning"]</th>
+                    <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td data-testid="embedding-hardware-row" data-profile="@context.ProfileId">
+                        <div class="ci-cell-title">@context.DisplayName</div>
+                        <div class="ci-muted ci-xs ci-mono ci-break">@context.Provider · @context.Model</div>
+                    </td>
+                    @if (context.Local)
+                    {
+                        <td>
+                            <EmbeddingDeviceSelect Options="context.Options" Value="@context.Device" DeviceName="@context.DeviceName" Threads="overview.CpuThreads"
+                                                   InheritLabel="@InheritLabel(overview)" InheritedChoice="@overview.Default" Label="@L["EmbHwFor", context.DisplayName]" HideLabel="true"
+                                                   Busy="@Busy.Contains(context.ProfileId)" TestId="embedding-profile-device"
+                                                   OnChange="v => OnProfileChange.InvokeAsync((context.ProfileId, v))" />
+                        </td>
+                        <td class="ci-col-md"><EmbeddingPlacement Plan="context.Plan" Threads="overview.CpuThreads" TestId="embedding-planned" /></td>
+                        <td>
+                            @if (context.Running is { } running)
+                            {
+                                <EmbeddingPlacement Execution="running" Threads="overview.CpuThreads" TestId="embedding-running" />
+                            }
+                            else
+                            {
+                                <span class="ci-muted ci-xs" data-testid="embedding-not-loaded">@L["EmbHwNotLoaded"]</span>
+                            }
+                            @if (LoadResults.TryGetValue(context.ProfileId, out var result))
+                            {
+                                <div class="ci-xs ci-break @(result.Ok ? "ci-muted" : "ci-error-text")" role="status" data-testid="embedding-load-result">@result.Message</div>
+                            }
+                        </td>
+                        <td class="ci-actions">
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Play" OnClick="() => OnLoad.InvokeAsync(context.ProfileId)"
+                                    Disabled="@(!context.Enabled || Busy.Contains(context.ProfileId))" Loading="@Busy.Contains(context.ProfileId)"
+                                    AriaLabel="@L["EmbHwLoadNowNamed", context.DisplayName]" data-testid="embedding-load-now">@L["EmbHwLoadNow"]</Button>
+                        </td>
+                    }
+                    else
+                    {
+                        <td colspan="4" class="ci-muted ci-xs" data-testid="embedding-hardware-server">@L["EmbHwServer", context.Endpoint ?? context.Provider]</td>
+                    }
+                </RowTemplate>
+                <EmptyContent><EmptyState Compact="true" Icon="@Icons.Cube" Title="@L["NoProfiles"]" /></EmptyContent>
+            </DataTable>
+        </Section>
+    }
+</div>
+
+@code {
+    /// <summary>The key of the default in <see cref="Busy"/>.</summary>
+    public const string DefaultKey = "*default";
+
+    [Parameter] public ContextIndex.Infrastructure.Embeddings.EmbeddingHardwareOverview? Overview { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Refreshing { get; set; }
+    /// <summary>Profiles (and <see cref="DefaultKey"/>) whose change or load is running.</summary>
+    [Parameter] public IReadOnlySet<string> Busy { get; set; } = new HashSet<string>();
+    /// <summary>The outcome of "Load now" per profile.</summary>
+    [Parameter] public IReadOnlyDictionary<string, (bool Ok, string Message)> LoadResults { get; set; } = new Dictionary<string, (bool, string)>();
+    [Parameter] public EventCallback<string> OnDefaultChange { get; set; }
+    [Parameter] public EventCallback<(string ProfileId, string? Device)> OnProfileChange { get; set; }
+    [Parameter] public EventCallback<string> OnLoad { get; set; }
+    [Parameter] public EventCallback OnRefresh { get; set; }
+
+    private string? AutomaticNow(ContextIndex.Infrastructure.Embeddings.EmbeddingHardwareOverview overview) =>
+        overview.AutomaticGpu is { } gpu ? L["EmbHwAutomaticGpu", GpuNames.Short(gpu)] : L["EmbHwAutomaticCpu"];
+
+    /// <summary>"Default: Automatic" (the default's own label).</summary>
+    private string InheritLabel(ContextIndex.Infrastructure.Embeddings.EmbeddingHardwareOverview overview)
+    {
+        var option = overview.DefaultOptions.FirstOrDefault(o => o.Choice == overview.Default);
+        var label = option is null ? overview.DefaultDeviceName ?? overview.Default : EmbeddingHardwareUi.Option(L, option with { Enabled = true }, overview.CpuThreads, AutomaticNow(overview));
+        return L["EmbHwOptionInherit", label];
+    }
+}
