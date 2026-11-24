@@ -1,5 +1,5 @@
 ---
-title: Connecter un agent de code
+title: Connecter un agent de programmation
 description: La page Intégrations et MCP et les configurations MCP prêtes à copier pour Claude Code, Claude Desktop, Codex CLI, VS Code avec GitHub Copilot, Cursor et d'autres clients, en local (stdio) et à distance (HTTP), ainsi que la procédure de test de la connexion.
 ---
 
@@ -34,7 +34,7 @@ avec laquelle vous avez ouvert la page : ouvrez la page via l'URL que vos agent
 1. **<span class="ci-ui">Utiliser la CLI ContextIndex</span>** : <span class="ci-ui">Le serveur MCP s'exécute via la commande « mcp » de la CLI,
    sur la machine où s'exécute votre agent.</span> Le bloc de code <span class="ci-ui">CLI ContextIndex sur ce serveur</span> affiche le
    chemin complet de `contextindex(.exe)` lorsque la CLI est installée avec l'hôte web (à côté de celui-ci, dans son sous-dossier `cli/`, ou dans le
-   dossier `cli/` à côté de `web/` dans l'archive de distribution), sinon simplement `contextindex` (la commande présente dans le `PATH`, telle que la fournissent l'outil .NET et
+   dossier `cli/` à côté de `web/` dans l'archive de version), sinon simplement `contextindex` (la commande présente dans le `PATH`, telle que la fournissent l'outil .NET et
    l'image de conteneur), avec une note indiquant comment installer la CLI.
 2. **<span class="ci-ui">Enregistrer le serveur dans votre client</span>** : la configuration du client sélectionné (ci-dessous).
 3. **<span class="ci-ui">Vérifier</span>** : <span class="ci-ui">Demandez à votre agent de lister les projets ContextIndex
@@ -67,7 +67,7 @@ web.
 claude mcp add --transport stdio contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp
 ```
 
-Si `contextindex` n'est pas dans le `PATH`, utilisez le chemin complet de la CLI à la place (dans les archives de distribution :
+Si `contextindex` n'est pas dans le `PATH`, utilisez le chemin complet de la CLI à la place (dans les archives de version :
 `<install folder>/cli/contextindex`, sous Windows `cli\contextindex.exe`).
 
 **Distant avec une clé d'API.** La page génère une commande et le fichier de projet équivalent :
@@ -134,7 +134,7 @@ de commande)</span> avec la commande `codex mcp add`, qui écrit l'entrée pour 
 à coller. <span class="ci-ui">Codex lit ~/.codex/config.toml et, dans un projet de confiance, aussi .codex/config.toml ; l'extension Codex pour
 IDE utilise le même fichier. Ajoutez-y la table, ou exécutez la commande ci-dessus, qui l'écrit pour vous.</span>
 
-**Local (stdio).** La commande est celle de la CLI installée avec l'hôte web (également dans `cli/` à côté de `web/` dans l'archive de distribution), ou `contextindex` dans le `PATH` (le dossier `cli/` de l'archive ou
+**Local (stdio).** La commande est celle de la CLI installée avec l'hôte web (également dans `cli/` à côté de `web/` dans l'archive de version), ou `contextindex` dans le `PATH` (le dossier `cli/` de l'archive ou
 l'[outil .NET](../cli/index.md#net-tool)) ; le répertoire de données est celui de cette installation :
 
 ```bash

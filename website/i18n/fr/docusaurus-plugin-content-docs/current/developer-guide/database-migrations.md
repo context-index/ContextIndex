@@ -42,7 +42,7 @@ Déroulement d'une mise à niveau :
    qu'aucune autre migration n'est en cours.
 5. Les migrations EF Core sont appliquées, chacune dans sa propre transaction, puis le résultat est vérifié.
 
-Les bases de données de connaissances suivent les mêmes règles à leur ouverture : une valeur `kn_meta.schema_version` plus récente ou invalide rend uniquement le projet concerné
+Les bases de connaissances suivent les mêmes règles à leur ouverture : une valeur `kn_meta.schema_version` plus récente ou invalide rend uniquement le projet concerné
 indisponible (les recherches le répertorient dans `failedProjects` ; la base de données n'est jamais modifiée). Une version plus ancienne n'est mise à niveau que par l'hôte web ou
 `contextindex migrate` : les fichiers SQLite après une copie vérifiée avec `VACUUM INTO` dans `<data>/projects/backups/`, les bases de données PostgreSQL uniquement après
 `--confirm-backup` (ou avec `AutomaticUpgrade=Always`). Chaque mise à niveau des connaissances s'exécute dans une seule transaction sous verrou ; une mise à niveau interrompue

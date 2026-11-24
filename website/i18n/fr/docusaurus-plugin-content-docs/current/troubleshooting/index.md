@@ -12,7 +12,7 @@ champ de recherche en haut de la page, ou partez d'un symptôme ci-dessous.
 |---|---|
 | ContextIndex s'arrête au démarrage, la page est inaccessible, *400 Bad Request*, une mise à niveau est refusée | [ContextIndex ne démarre pas](./troubleshooting/startup-problems) |
 | Mot de passe incorrect, compte verrouillé, *La connexion externe a échoué*, déconnexion, jeton de configuration | [Problèmes de connexion](./troubleshooting/sign-in-problems) |
-| Un test de connexion PostgreSQL échoue (connectivité, authentification, TLS, CREATEDB, rôle d'exécution) | [Les vérifications de connexion PostgreSQL échouent](./troubleshooting/postgresql-connection) |
+| Un test de connexion PostgreSQL échoue (connectivité, authentification, TLS, CREATEDB, rôle d'exécution) | [Échec des vérifications de connexion à PostgreSQL](./troubleshooting/postgresql-connection) |
 | La vérification *pgvector disponible* ou *pgvector dans les nouvelles bases de données* échoue | [pgvector n'est pas disponible](./troubleshooting/pgvector-not-available) |
 | Une exécution d'indexation échoue, se termine avec des erreurs, reste en attente, des fichiers ou des dossiers sont manquants | [Problèmes d'indexation](./troubleshooting/indexing-problems) |
 | Le chat IA local utilise le CPU alors qu'un GPU est présent | [Le GPU n'est pas utilisé](./troubleshooting/gpu-not-used) |
@@ -26,21 +26,21 @@ champ de recherche en haut de la page, ou partez d'un symptôme ci-dessous.
 | Se connecter | [Problèmes de connexion](./troubleshooting/sign-in-problems#the-messages) |
 | Supervision → Tâches d'indexation | [Problèmes d'indexation](./troubleshooting/indexing-problems) |
 | IA → Modèles d'IA locaux | [Modèles d'IA locaux](./user-guide/local-ai-models), [Le GPU n'est pas utilisé](./troubleshooting/gpu-not-used) |
-| Administration → Connexions aux bases de données | [Les vérifications de connexion PostgreSQL échouent](./troubleshooting/postgresql-connection) |
-| Administration → Base de données | [Les vérifications de connexion PostgreSQL échouent → Administration → Base de données](./troubleshooting/postgresql-connection#administration--database-the-management-database) |
+| Administration → Connexions aux bases de données | [Échec des vérifications de connexion à PostgreSQL](./troubleshooting/postgresql-connection) |
+| Administration → Base de données | [Échec des vérifications de connexion à PostgreSQL → Administration → Base de données](./troubleshooting/postgresql-connection#administration--database-the-management-database) |
 | Administration → Diagnostics → Politique des dossiers sources | [Problèmes d'indexation → La politique des sources](./troubleshooting/indexing-problems#the-source-policy) |
 
-## Rassemblez les informations avant de demander de l'aide {#collect-information-before-asking-for-help}
+## Rassembler les informations avant de demander de l'aide {#collect-information-before-asking-for-help}
 
 1. **Le message exact**, copié sous forme de texte (pas uniquement une capture d'écran), et l'endroit où il est apparu.
 2. **La version** : `contextindex version` (version, environnement d'exécution, plateforme).
-3. **L'installation** : archive de distribution, Docker ou compilation à partir des sources ; la plateforme ; mode Local ou Central ; SQLite ou PostgreSQL.
+3. **L'installation** : archive de version, Docker ou compilation à partir des sources ; la plateforme ; mode Local ou Central ; SQLite ou PostgreSQL.
 4. **Le journal** au moment du problème : la console, `journalctl -u contextindex` ou `docker compose logs contextindex`.
 5. **`contextindex info`** : version, répertoire de données, base de données et modèles au format JSON (la chaîne de connexion est masquée).
 6. Pour l'indexation : les diagnostics de l'exécution (Supervision → Tâches d'indexation, sélectionnez l'exécution). Pour le GPU : la raison et le détail technique
    du panneau GPU.
 
-Les administrateurs peuvent également télécharger un paquet de diagnostics sous **Administration → Diagnostics** (voir
+Les administrateurs peuvent également télécharger un paquet de diagnostic sous **Administration → Diagnostics** (voir
 [Diagnostics](./administration/diagnostics)).
 
 :::danger[Ne partagez jamais de secrets]

@@ -10,7 +10,7 @@ Cette page explique comment installer l'archive de version sous **Windows 10 ou 
 
 - Windows x64. Aucune archive de version n'est disponible pour Windows sur ARM.
 - Aucune installation de .NET n'est nécessaire : l'archive contient l'environnement d'exécution.
-- Facultatif : [Git for Windows](https://git-scm.com/download/win) dans le `PATH`, pour une indexation qui tient compte de Git (branches, commits, modifications non validées,
+- Facultatif : [Git for Windows](https://git-scm.com/download/win) dans le `PATH`, pour une indexation qui tient compte de Git (branches, commits, modifications non commitées,
   références Git, miroirs distants).
 - Facultatif : un pilote GPU récent pour l'accélération GPU du chat IA local (voir [Pilotes GPU](#gpu-drivers)).
 
@@ -68,14 +68,14 @@ suivant reprend l'indexation de manière incrémentale.
 
 Les binaires Windows ne sont pas signés avec Authenticode. Lorsque vous démarrez `ContextIndex.Web.exe` pour la première fois depuis une archive téléchargée,
 Microsoft Defender SmartScreen peut afficher *Windows protected your PC*. Vérifiez d'abord le téléchargement avec `SHA256SUMS.txt`, puis choisissez
-*More info* → *Run anyway*. Vous pouvez également retirer la marque de téléchargement de l'archive avant de l'extraire :
+*Informations complémentaires* → *Exécuter quand même*. Vous pouvez également retirer la marque de téléchargement de l'archive avant de l'extraire :
 `Unblock-File .\contextindex-<version>-win-x64.zip`. Pour Smart App Control et les autres détails, consultez :
 [Vérifier un téléchargement](./verify-download#windows-smartscreen).
 
 ## 4. Ajouter la CLI au PATH {#4-put-the-cli-on-the-path}
 
 L'outil en ligne de commande est `cli\contextindex.exe`. Ajoutez son dossier à votre `PATH` utilisateur pour que `contextindex` fonctionne dans tous les terminaux et
-que les agents de développement puissent démarrer `contextindex mcp` :
+que les agents de programmation puissent démarrer `contextindex mcp` :
 
 ```powershell
 $cli = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\cli"
@@ -115,7 +115,7 @@ dossier commun à toute la machine (par exemple `C:\Program Files\ContextIndex`)
 contextindex service status
 ```
 
-[`contextindex service install`](../cli/service.md) enregistre le service `ContextIndex` (démarrage *Automatic (Delayed Start)*, compte
+[`contextindex service install`](../cli/service.md) enregistre le service `ContextIndex` (démarrage *Automatique (début différé)*, compte
 *LocalService*, redémarrage après un échec), lui attribue le répertoire de données `C:\ProgramData\ContextIndex`, enregistre la source du journal des événements et
 le démarre. Détails, options et mises à jour : [Exécution en tant que service](../administration/running-as-a-service.md#windows-service).
 
@@ -124,7 +124,7 @@ le démarre. Détails, options et mises à jour : [Exécution en tant que servi
 | Le service possède son **propre répertoire de données** | Le répertoire de données par défaut appartient au compte qui exécute le processus. Le service utilise `C:\ProgramData\ContextIndex`, et non votre `%LOCALAPPDATA%\ContextIndex` : son premier démarrage correspond à une nouvelle installation avec sa propre configuration au premier démarrage. Pour utiliser votre installation existante, consultez [Installation existante](../administration/running-as-a-service.md#existing-installation). |
 | Conservez définitivement le même compte | Sous Windows, le trousseau de clés est protégé par DPAPI pour le compte qui exécute ContextIndex. Un autre compte ne peut pas le déchiffrer : les utilisateurs doivent se reconnecter, et les mots de passe de bases de données enregistrés ainsi que la connexion PostgreSQL de la base de données de gestion ne peuvent pas être lus. |
 | Exécutez la CLI avec le répertoire de données du service | `contextindex --data C:\ProgramData\ContextIndex …`. Les commandes qui nécessitent des secrets enregistrés ont besoin du trousseau de clés du compte de service ; utilisez l'interface web pour ces commandes. |
-| Les dossiers sources doivent être lisibles par le compte de service | *LocalService* ne peut pas lire votre profil utilisateur et lit les partages réseau de manière anonyme. Accordez un accès en lecture (`icacls D:epos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) ou utilisez `--account NetworkService`. |
+| Les dossiers sources doivent être lisibles par le compte de service | *LocalService* ne peut pas lire votre profil utilisateur et lit les partages réseau de manière anonyme. Accordez un accès en lecture (`icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) ou utilisez `--account NetworkService`. |
 | Prévoyez une exécution du chat IA sur le CPU | Les services s'exécutent sans session de bureau ; le chargeur Vulkan du pilote GPU est souvent inutilisable dans ce contexte (*The Vulkan driver could not be initialized*). |
 | Journaux | Avertissements et erreurs (y compris le jeton de configuration à usage unique) dans l'Observateur d'événements : *Windows Logs → Application*, source `ContextIndex`. |
 
@@ -179,7 +179,7 @@ si le GPU est utilisé et, dans le cas contraire, pourquoi. Les sessions Bureau 
 
 L'archive de version permet également de calculer des embeddings sur un GPU via **DirectML**, sur tout GPU DirectX 12, avec le DirectML de Windows (Windows 11). Sous
 Windows 10, le DirectML du système est trop ancien : **IA → Modèles et embeddings → Matériel** propose le redistribuable DirectML de Microsoft (environ
-193 MB téléchargés une seule fois depuis nuget.org ou votre miroir, environ 18 MB conservés dans le répertoire de données ; connexion HTTPS sortante vers `api.nuget.org`, ou définissez
+193 Mo téléchargés une seule fois depuis nuget.org ou votre miroir, environ 18 Mo conservés dans le répertoire de données ; connexion HTTPS sortante vers `api.nuget.org`, ou définissez
 `ContextIndex__Embeddings__DirectMlFeed` sur `off`). Consultez [DirectML sous Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10).
 Tout échec du GPU entraîne un repli sur le CPU.
 
