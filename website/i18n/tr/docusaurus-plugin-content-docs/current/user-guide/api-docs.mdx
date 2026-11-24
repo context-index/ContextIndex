@@ -1,0 +1,107 @@
+---
+title: "API belgeleri"
+description: "/api/docs adresindeki HTTP API'nin etkileşimli başvuru kaynağı: kimlerin açabileceği, sayfadan gönderilen isteklerin nasıl kimlik doğruladığı, dili ve temel aldığı OpenAPI belgesi."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**API belgeleri**, ContextIndex HTTP API'nin etkileşimli başvuru kaynağıdır: her uç noktayı parametreleriyle, istek ve yanıt
+örnekleriyle ve hata yanıtlarıyla birlikte sunar; ayrıca sayfadan bu sunucuya gerçek istekler gönderen bir istemci içerir. Sunucunun kendi
+OpenAPI belgesinden oluşturulduğu için her zaman tam olarak çalıştırdığınız sürümü açıklar. Başvuru kaynağını çalışan bir sunucu olmadan okumak için bu
+belgelerdeki, aynı OpenAPI belgesinden oluşturulan [API referansını](../http-api/reference) kullanın.
+
+Kenar çubuğunda **Geliştiriciler → API belgeleri** altından açın (adres: `/api/docs`); yeni bir sekmede açılır.
+[Entegrasyonlar ve MCP](./integrations) sayfasında da bir bağlantısı bulunur (*HTTP API* panelindeki <span class="ci-ui">API belgeleri</span>). Oturum açmış
+her kullanıcı bu sayfayı açabilir.
+
+<Screenshot
+  name="api-docs/page"
+  alt="API referansı: yandaki uç nokta gezintisi ve ContextIndex API tanıtımı"
+/>
+
+Sayfa, ContextIndex'in kendisi tarafından sunulan [Scalar](https://scalar.com/) API referans görüntüleyicisidir. Yandaki gezinti bölümünde
+uç noktalar alanlarına göre (arama, belgeler, bilgi grafı, projeler, yönetim ve diğerleri) gruplandırılmış olarak bir arama alanıyla birlikte listelenir; ana
+sütun **ContextIndex API** tanıtımıyla başlar ve ardından her uç noktayı açıklar. Scalar'ın geliştirici araç çubuğu (*.NET dağıt*, 
+*SDK oluştur*, *Geliştirici Araçları*) kapalıdır: bu araç çubuğu Scalar'ın ContextIndex'e dahil olmayan kendi çevrimiçi hizmetlerini sunar.
+
+## Tanıtımda açıklananlar {#the-introduction}
+
+Başvuru kaynağının üst kısmındaki tanıtım, OpenAPI belgesinin bir parçasıdır. Şunları kapsar:
+
+- **API'nin kullanım amacı**: araçlar ve yapay zekâ asistanları için salt okunur bilgi alma (arama, belgeler, hiyerarşi, varlıklar, graf izleri, etki analizi, tablolar,
+  graf gezgini) ve tarayıcı oturumuyla proje yönetimi ve yönetim işlemleri. JSON camelCase biçimindedir,
+  enum değerleri dize olarak gösterilir, null değerler dahil edilmez.
+- **Kimlik doğrulama**, aşağıdaki üç yöntemi içeren bir tablo olarak sunulur.
+- **401 mi, 403 mü?** 401: geçerli kimlik bilgileri yoktur (oturum açılmamış, oturumun süresi dolmuş, anahtar bilinmiyor, iptal edilmiş veya süresi dolmuş). 403: kimlik bilgileri geçerlidir ancak
+  yeterli değildir (uç nokta bir tarayıcı oturumu, başka bir rol, proje üzerinde izin veya `X-Requested-With: ContextIndex`
+  üst bilgisini gerektirir). Okuyamadığınız projeler için de 404 döndürülür: bu projelerin varlığı açıklanmaz.
+- **Hatalar**: her hata, `title`, `status`, `detail` ve yöneticiye iletebileceğiniz bir `traceId` içeren RFC 7807 biçiminde bir sorun yanıtıdır (`application/problem+json`);
+  400, geçersiz her alanı `errors` içinde belirtir; 409, çakışan durumu bildirir; 429, `Retry-After` ile hız sınırını bildirir.
+  Ayrıntılar: [Hatalar](../http-api/errors).
+
+## Sayfadan istek gönderme {#sending-requests}
+
+Her uç nokta, sayfanın istek istemcisiyle denenebilir. İsteğin taşıdığı kimlik bilgileri:
+
+| Yöntem | Sayfada yapılması gereken | Yapabilecekleri |
+|---|---|---|
+| Tarayıcı oturumu | Hiçbir şey. Oturum açmış durumdasınız; tarayıcı, sayfanın her isteğiyle oturum çerezinizi (`ContextIndex.Auth`, HttpOnly) gönderir. Token alanını boş bırakın. | Rollerinizin ve proje izinlerinizin izin verdiği her şey. Proje yönetimi ve yönetim uç noktalarını çağırmanın tek yoludur. |
+| API anahtarı | Kimlik doğrulama panelinde **Bearer** seçeneğini seçin (önceden seçilidir) ve anahtarı (`cix_…`) yapıştırın. `X-Api-Key` de kullanılabilir. | Salt okunur: anahtarın okuma izni olan projelerin bilgi ve graf gezgini uç noktaları. |
+| OAuth erişim token'ı | Bir MCP istemcisine verilen token ile aynı `Authorization: Bearer` üst bilgisi. | API anahtarı gibi salt okunur. |
+
+- Tarayıcı oturumunu kullanan, durumu değiştiren istekler (`POST`, `PUT`, `PATCH`, `DELETE`) ayrıca
+  `X-Requested-With: ContextIndex` üst bilgisini göndermelidir. Sayfa, bu işlemler için üst bilgiyi önceden doldurur; bu üst bilgi siteler arası isteklere karşı koruma sağlar.
+- **Hiçbir şey saklanmaz**: yapıştırdığınız anahtar sayfa tarafından kaydedilmez ve sayfayı kapattığınızda silinir.
+- İstekler yalnızca bu sunucuya gider. Sayfa, sunucu dışından hiçbir şey yüklemez: telemetri ve web yazı tipleri yoktur; Scalar'ın yapay zekâ
+  ajanı ve MCP entegrasyonu kapalıdır.
+
+:::warning[Deneme istekleri gerçektir]
+
+Sayfadan gönderilen bir istek, kurulumunuzda sizin izinlerinizle çalışır. Yönetici oturumuyla bir yönetim
+uç noktası ayarları, kullanıcıları veya projeleri gerçekten değiştirir ve bu değişiklik denetim günlüğüne yazılır.
+
+:::
+
+## Dil {#language}
+
+Başvuru kaynağı, ContextIndex'te seçtiğiniz arayüz dilini kullanır (dil menüsünden seçilir, dil çerezinde saklanır):
+
+- **Sayfanın kendi metinleri** (düğmeler, istek istemcisinin etiketleri): Scalar İngilizce, Almanca, Fransızca, İspanyolca, Portekizce ve
+  Arapça çevirileri içerir; İtalyanca, Türkçe ve Yunanca çevirileri ContextIndex sağlar. Daha yeni bir Scalar sürümüne ait, henüz çevrilmemiş
+  metinler İngilizce görünür.
+- **İçerik** (tanıtım, alan adları, uç noktaların, parametrelerin ve şemaların özetleri ve açıklamaları, örnek adları, hata
+  açıklamaları): sayfa, dilinize çevrilmiş OpenAPI belgesini `/openapi/v1.json?lang=<code>` adresinden yükler.
+- **Arapça** sağdan sola gösterilir.
+- **Hiçbir zaman çevrilmeyenler**: yollar, işlem kimlikleri, parametre adları, şema adları, enum değerleri ve JSON örnekleri; böylece okuduğunuz
+  ile gönderdiğiniz aynı olur.
+
+`lang` parametresi **olmadan** (veya `lang=en` ile) alınan belge her zaman İngilizcedir; bu da kod oluşturucular için belgenin sabit kalmasını sağlar.
+
+## OpenAPI belgesi {#the-openapi-document}
+
+`/openapi/v1.json`, API'nin OpenAPI belgesidir (başlık: *ContextIndex API*, sürüm: `v1`). İstemciler oluşturmak veya
+API'yi Postman gibi araçlara aktarmak için kullanın. [Entegrasyonlar ve MCP](./integrations) sayfasındaki <span class="ci-ui">OpenAPI (JSON)</span> bu belgeyi açar.
+
+| Adres | Kimler açabilir |
+|---|---|
+| `/api/docs` | Oturum açmış kullanıcılar (tarayıcı oturumu). |
+| `/openapi/v1.json` | Oturum açmış kullanıcılar ve API anahtarları (OAuth token'ları da kullanılabilir). |
+| `GET /api/v1/health` | Herkes: herkese açık tek uç nokta. |
+
+## Sorunlar ve çözümler {#problems-and-solutions}
+
+| Sorun | Neden | Çözüm |
+|---|---|---|
+| `/api/docs` adresi oturum açma sayfasını açıyor. | Oturum açmamışsınız veya oturumun süresi dolmuş. | Oturum açın; ardından sayfa açılır. |
+| Sayfadan gönderilen bir istek 401 döndürüyor. | Token alanında yanlış, iptal edilmiş veya süresi dolmuş bir anahtar var. | Anahtarı düzeltin veya oturumunuzu kullanmak için alanı boşaltın. |
+| API anahtarıyla gönderilen bir istek 403 döndürüyor. | Uç nokta bir tarayıcı oturumu gerektiriyor: anahtarlar salt okunurdur. | Token alanını boşaltın ve isteği oturumunuzla gönderin. |
+| Oturumla gönderilen bir `POST` isteği 403 döndürüyor. | `X-Requested-With: ContextIndex` üst bilgisi istekten kaldırılmış. | Üst bilgiyi gönderin (önceden doldurulur). |
+| Arayüz İngilizce olmadığı halde başvuru kaynağı İngilizce. | Bu tarayıcıda dil çerezi ayarlanmamış (örneğin gizli pencerede açılan yeni bir sekmede). | ContextIndex'te dili bir kez seçin, ardından başvuru kaynağını yeniden açın. |
+
+## İlgili sayfalar {#related-pages}
+
+- [Entegrasyonlar ve MCP](./integrations): temel URL ve kopyalanmaya hazır örnekler.
+- [API Erişimi](./api-access): API anahtarları.
+- [HTTP API](../http-api), [Kimlik doğrulama](../http-api/authentication), [Hatalar](../http-api/errors),
+  [Sürümleme ve sınırlar](../http-api/versioning).
+- [API referansı](../http-api/reference): her uç nokta; parametreleri, gövdeleri, durum kodları ve bir `curl` örneğiyle birlikte.

@@ -1,0 +1,419 @@
+---
+title: "Anonim kullanım istatistikleri"
+description: "Anonim kullanım istatistiklerinin neler içerdiği ve asla içermediği, tüm sayaçlar ve özellik kullanımı anahtarları, raporun tam önizlemesi, iki anahtar, durum, Şimdi gönder ve Yerel istatistikleri sil, verilerin nasıl korunduğu ve yapılandırma."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex **anonim kullanım istatistikleri** gönderebilir: nasıl kullanıldığına ilişkin sayımlar (aramalar, API ve MCP istekleri, dizinleme
+çalışmaları, sohbet yanıtları, model ve embedding token'ları ve isteğe bağlı olarak hangi sayfaların ve özelliklerin kullanıldığı) ve kurulumun
+sınıfları (sürüm, işletim sistemi, donanım sınıfları, veritabanı türü). Bunlar yalnızca hangi özelliklerin ve platformların önemli olduğunu
+görmeye yardımcı olur. Gönderilmeden önce ne gönderileceğini **tam olarak** görebilir ve istediğiniz zaman kapatabilirsiniz. Bu sayfa,
+bir raporun içerebileceği her şeyi listeler.
+
+Kenar çubuğunda **Yönetim → Kullanım istatistikleri** altında (`/admin/usage-statistics` adresinde) veya
+**Yönetim → Ayarlar** sayfasındaki <span class="ci-ui">Kullanım istatistikleri</span> düğmesiyle açın. Bu sayfayı yalnızca yöneticiler görür.
+
+<Screenshot
+  name="usage-statistics/page"
+  alt="Kullanım istatistikleri sayfası: nelerin gönderildiği ve asla gönderilmediği, anahtar, durum ve sonraki raporun önizlemesi"
+  marks={[
+    {n: 1, region: 'explanation'},
+    {n: 2, region: 'switch'},
+    {n: 3, region: 'status'},
+    {n: 4, region: 'preview'},
+  ]}
+/>
+
+1. Nelerin gönderildiği, asla gönderilmediği ve nasıl korunduğu. Bkz. [Neler gönderilir](#what-is-sent).
+2. <span class="ci-ui">Anonim kullanım istatistiklerini topla ve gönder</span> ve <span class="ci-ui">Özellik kullanımını dahil et</span>: iki
+   anahtar. Bkz. [Anahtarlar](#the-switches).
+3. <span class="ci-ui">Durum</span>: alıcı, saklanan saatler, bütünlük denetimi ve son gönderim. Bkz. [Durum](#status).
+4. <span class="ci-ui">Sonraki rapor (önizleme)</span>: sonraki raporun gerçek JSON içeriği. Bkz. [Önizleme](#the-preview).
+
+Sayfanın başlığı <span class="ci-ui">Anonim kullanım istatistikleri</span>: <span class="ci-ui">ContextIndex'i geliştirmeye yardımcı olan
+anonim sayımlar. Neyin gönderildiğini tam olarak görebilir ve istediğiniz zaman kapatabilirsiniz.</span>
+
+:::info[Varsayılan olarak açık, kurulum sırasında seçilir]
+
+[İlk çalıştırma kurulumu](../getting-started/first-run-setup), ikisi de varsayılan olarak işaretli olan <span class="ci-ui">Anonim kullanım istatistiklerini paylaş</span>
+(<span class="ci-ui">Önerilir. Bunu istediğiniz zaman Yönetim → Kullanım istatistikleri altında değiştirebilirsiniz.</span>) ve
+<span class="ci-ui">Özellik kullanımını dahil et</span> (<span class="ci-ui">Önerilir. Hangi sayfaların ve özelliklerin kullanıldığını sayar;
+tıklama ve içerik yok. Yalnızca kullanım istatistikleri paylaşılıyorsa geçerlidir.</span>) seçeneklerini sunar.
+<span class="ci-ui">Sonraki raporun önizlemesi</span> bağlantısı (`/account/setup/usage-statistics`), karar vermeden önce gerçek raporu
+(henüz saatlik sayımlar olmadan) gösterir. Hiç seçim yapılmamış bir kurulumda bu ayar **açık** sayılır.
+
+:::
+
+## Neler gönderilir {#what-is-sent}
+
+<Screenshot
+  name="usage-statistics/settings"
+  alt="Nelerin gönderildiği, asla gönderilmediği, bütünlük notu ve anahtar"
+  marks={[
+    {n: 1, region: 'what'},
+    {n: 2, region: 'never'},
+    {n: 3, region: 'honesty'},
+    {n: 4, region: 'switch'},
+  ]}
+/>
+
+En üstte: <span class="ci-ui">Yalnızca istatistik ve ürünü geliştirmek için kullanılır.</span> <span class="ci-ui">ContextIndex yerel olarak
+saat başına sayar ve sayımları günde bir kez tek bir rapor olarak gönderir.</span>
+
+1. <span class="ci-ui">Neler gönderilir</span>: <span class="ci-ui">Saatlik sayımlar (moda göre aramalar, alana göre HTTP API istekleri, MCP araç çağrıları,
+   dizinleme çalışmaları, embedding oluşturulan parçalar ve token'ları, sohbet yanıtları ve üretilen token'lar), kullanılan modellerin katalog kimlikleri ve
+   bu kurulumun sınıfları: sürüm, işletim sistemi, işlemci çekirdekleri, bellek, GPU üreticisi ve sınıfı, veritabanı türü, proje sayısı ve
+   dizinlenen dosyaların yaklaşık toplamları.</span> Altında: <span class="ci-ui">Özellik kullanımıyla: her sayfanın (kimlik içermeyen adres kalıbı olarak),
+   özelliğin (moda göre arama, yerel veya uzak modelle yapay zekâ sohbeti, gezginler, etki analizi, raporlar, PDF dışa aktarma,
+   tetikleyiciye göre dizinleme çalışmaları), MCP aracının, HTTP API alanının ve CLI komutunun ne sıklıkta kullanıldığı, gösterilen hata türleri,
+   oturumların teması ve dili, ayrıca tür ve aralık olarak ayarlar (SSO açık veya kapalı, bildirim kanalı türleri, proje, kullanıcı ve
+   eklenti sayıları).</span>
+2. <span class="ci-ui">Asla gönderilmeyenler</span>: <span class="ci-ui">Kişisel veri, dosya içeriği, proje veya dosya adı,
+   yol, arama sorgusu veya istem, kullanıcı adı gönderilmez. IP adresleri saklanmaz: alıcı bağlantıdan yalnızca ülkeyi ve kıtayı
+   çıkarır.</span> <span class="ci-ui">Tıklama takibi yok: tıklama konumu yok, oturum kaydı yok, tek tek işlemlerin zamanı yok,
+   kimlik içeren adres yok.</span>
+3. <span class="ci-ui">Saklanan saatler hash ile zincirlenir ve her rapor imzalanır; bu nedenle saklanan istatistiklerdeki değişiklikler fark edilir.
+   Kaynak kodu herkese açık bir istemci tamamen kurcalamaya dayanıklı yapılamaz; asıl koruma alıcının denetimleridir.</span>
+4. Anahtarlar (bkz. [aşağıda](#the-switches)).
+
+### Asla gönderilmeyenler {#what-is-never-sent}
+
+Kişisel veri, dosya içeriği, proje veya dosya adı, yol, arama sorgusu veya istem, yanıt, kullanıcı adı veya e-posta adresi,
+özel modellerin model dosyası adları gönderilmez. **Tıklama takibi yok:** tıklama konumu, oturum kaydı, tek tek işlemlerin zamanı,
+kimlik içeren sayfa adresleri yoktur (sayfalar `/projects/{id}` gibi rota şablonlarıyla sayılır). Rapordaki her şey bir
+**sayı**, bir **sınıf** (tam bir değer yerine bir aralık) veya **yerleşik bir listeden alınan kimliktir**; hiçbir şey kullanıcı girdisinden gelmez.
+Alıcı, bağlantıdan ülkeyi ve kıtayı çıkarır ve IP adresini saklamaz.
+
+### Rapor {#the-report}
+
+Her rapor, kurulumun gizli anahtarıyla imzalanmış tek bir JSON belgesidir (`X-ContextIndex-Signature: v1=…` üstbilgisi, HMAC-SHA-256). JSON
+şeması, kaynak kodundaki `src/ContextIndex.Infrastructure/UsageStatistics/usage-report.schema.json` dosyasıdır.
+
+| Bölüm | İçerik |
+|---|---|
+| `schema` | Özellik kullanımı olmadan `1`, `features` bölümüyle `2`. |
+| `batchId`, `createdAt` | Raporun rastgele kimliği (yanıt kaybolduktan sonra yeniden gönderilen bir rapor kimliğini korur, böylece bir kez sayılır) ve oluşturulma zamanı (UTC). |
+| `installationId` | Alıcının ilk gönderimde verdiği rastgele kimlik; öncesinde `null`. Alıcıya bir kişiyi veya makineyi değil, kurulumu tanımlar. |
+| `installation` | `productVersion` (derleme meta verileri olmadan), `channel` (`stable`, `prerelease`, `dev`), `os` (`windows`, `linux`, `macos`, `other`), `architecture`, `container` (true/false), `deploymentMode` (`local`, `central`), `managementDatabase` (`sqlite`, `postgresql`), sınıf olarak `cpuCores` (`1-3`, `4-7`, `8-15`, `16-31`, `32-63`, `64+`), sınıf olarak `memory` (`<4gb` … `128gb+`), üretici (`nvidia`, `amd`, `intel`, `apple`, `qualcomm`, `virtual`, `other`), tür (`discrete`, `integrated`, `unknown`) ve bellek sınıfı olarak `gpus` (asla model adı değil), `uiLanguages` (arayüz dili başına kullanıcı sayısı). |
+| `state` | `projects` (sayı), bilgi veritabanı başına projeler (`sqlite`, `postgresql`, `shared`), sınıf olarak dizinlenen `files`, `chunks`, `entities` ve `relations` (`0`, `1-9`, `10-99`, … `10m+`), embedding modeli başına projeler (katalog kimlikleri, `huggingface`, `custom` veya `none`), kurulu sohbet ve embedding modelleri (katalog kimlikleri; diğer tüm modeller `custom`; Hugging Face'ten embedding modelleri kurulduğunda bir kez `huggingface`), sohbet ve embedding modellerinin [donanım sayımları](#hardware-counts), onaylanan eklenti sayısı (adları olmadan), istek analizinin açık olup olmadığı. |
+| `buckets` | Tamamlanan her saat için bir kayıt: `sequence`, `hour` (UTC), `previousHash`, `hash` ve `counters` ([aşağıda](#hourly-counters)). |
+| `chain` | `verified`: istemcinin saklanan zincir üzerinde yaptığı kendi bütünlük denetiminin sonucu. |
+| `features` | Yalnızca şema 2: bir dönemin özellik kullanımı ([aşağıda](#feature-usage)). |
+
+### Saatlik sayaçlar {#hourly-counters}
+
+Sayaç anahtarı `metric{dimension=value,…}` biçimindedir (boyutlar ada göre sıralanır); adlar ve değerler, yerleşik listelerden alınan küçük harfli
+ASCII karakterleridir ve sıfır sayımları dahil edilmez. Model boyutları katalog kimlikleridir; diğer tüm modeller yalnızca türüyle belirtilir, asla adıyla değil:
+sohbet modelleri `local-custom`, `ollama`, `openai-compatible`, `other`; embedding modelleri `huggingface` (Hugging Face'ten kurulan bir model:
+özel olabilecek deposu asla belirtilmez), `custom` (Ollama, OpenAI uyumlu sağlayıcılar ve eklenti sağlayıcıları da dahil) veya `none`.
+Dizinleme çalışmaları tamamlandıkları saatte sayılır.
+
+| Sayaç | Boyutlar | Sayılanlar |
+|---|---|---|
+| `api.requests` | `group`, `status` | Alana (rota grubu, ör. `search`) ve durum sınıfına (`2xx`, `4xx`, `5xx`) göre HTTP API istekleri. |
+| `mcp.tool_calls`, `mcp.tool_errors` | `tool`, `transport` | Araca ve aktarım yöntemine (`stdio`, `http`) göre MCP araç çağrıları ve başarısız olanlar. |
+| `mcp.http_requests` | `status` | MCP uç noktasına yapılan HTTP istekleri. |
+| `search.requests`, `search.failures` | `channel`, `mode` | Kanala (`ui`, `api`, `mcp`, `cli`) ve moda göre aramalar ve başarısız aramalar. |
+| `search.latency` | `le`, `mode` | Arama gecikmesi histogramı (ms: 50, 100, 250, 500, 1000, 2500, inf). |
+| `index.runs` | `trigger` | Tamamlanan dizinleme çalışmaları. |
+| `index.runs_failed`, `index.duration_ms`, `index.files_processed`, `index.chunks_written` | yok | Başarısız çalışmalar, toplam çalışma süresi, eklenen, değiştirilen, yeniden adlandırılan veya silinen dosyalar, yazılan parçalar. |
+| `embedding.chunks_embedded` | `model` | Çalışmalar sırasında embedding oluşturulan parçalar. |
+| `embedding.tokens_embedded` | `model` | Bu parçalar için embedding modeline gönderilen token'lar ([aşağıda](#embedding-tokens)). |
+| `chat.answers` | `model`, `status` | Sohbet yanıtları. |
+| `chat.conversations`, `chat.tokens_generated`, `chat.prompt_tokens` | `model` | Yeni konuşmalar, üretilen token'lar ve istem token'ları. |
+| `chat.tokens_per_second` | `le`, `model` | Üretim hızı histogramı (5, 10, 20, 40, 80, inf). |
+| `chat.tools` | `kind` | Araç çağrıları, web aramaları ve projelerde arama yapan yanıtlar. |
+| `ai.model_loads` | `device`, `model` | Cihaz sınıfına göre yerel sohbet modeli yüklemeleri. |
+| `ai.model_load_failures`, `ai.model_downloads` | `model` | Başarısız yüklemeler ve kurulan sohbet modelleri. |
+| `ai.model_load_placements` | `choice`, `outcome`, `size` | Yerleşime göre yerel sohbet modeli yüklemeleri ([aşağıda](#model-placement)). |
+| `ai.model_load_no_single_gpu_fit` | `fit`, `gpus`, `outcome`, `size` | Modelin seçilen GPU'ya sığmadığı ve bu nedenle katmanların CPU'ya geçtiği yüklemeler. |
+| `ai.model_load_fits_combined_gpus` | `gpus`, `memory`, `outcome`, `size` | Bunlar arasında, modelin tek bir GPU'ya sığmayıp GPU'ların birlikte barındırabileceği yüklemeler. |
+| `embedding.model_downloads` | `source` | Kaynağa göre kurulan embedding modelleri: `catalog` veya `huggingface` (model veya depo adı olmadan). |
+| `embedding.throughput` | `device`, `le`, `model`, `precision` | Yerel embedding modellerinin ölçülen dizinleme işlem hızı ([aşağıda](#embedding-throughput)). |
+| `embedding.indexing_seconds` | `device` | Cihaz sınıfı başına, yerel embedding modellerinin dizinleme için embedding oluşturmaya harcadığı saniyeler ([aşağıda](#indexing-load)). |
+| `index.concurrency_minutes` | `runs` | Dizinleme çalışması yürütülen dakikalar; bir dakika içinde aynı anda yürütülen en yüksek çalışma sayısına göre: `1`, `2`, `3`, `4+`. |
+| `index.db_write_minutes` | `le` | Bilgi veritabanlarına yazma yapılan dakikalar; yazma sırasında saniye başına satır sayısına göre: `10`, `100`, `1000`, `10000`, `inf`. |
+
+#### Embedding token'ları {#embedding-tokens}
+
+Embedding token'ları, modelin gerçekten aldığı girdilerin token'larıdır (`passage: ` gibi önekler dahil); zaten bilindikleri noktada
+sayılırlar, dolayısıyla sayımın ek maliyeti yoktur:
+
+| Sağlayıcı | Sayımın kaynağı |
+|---|---|
+| Yerel ONNX modelleri | Kesin: profilin *en fazla girdi token'ı* sınırına göre kırpıldıktan sonraki token kimliklerinin sayısı, özel token'lar dahil (GPU gruplarının doldurma token'ları sayılmaz). Hiçbir şey iki kez token'lara ayrılmaz. |
+| Ollama | `/api/embed` yanıtındaki `prompt_eval_count`. |
+| OpenAI uyumlu sunucular | `/v1/embeddings` yanıtındaki `usage.prompt_tokens`, yoksa `usage.total_tokens`. |
+| Kullanım alanı olmayan sunucular, eklenti sağlayıcıları | Parçalar için saklanan token tahmini gibi tahmin edilir: gönderilen her girdide token başına yaklaşık dört karakter. Sunucu daha fazla kırpma yapabileceğinden tahmin, işlediği miktardan yüksek olabilir. |
+
+Her dizinleme çalışması kendi sayımını saklar; bu sürümden önce kaydedilen çalışmalar 0 sayılır ve sayaç eklemez.
+
+#### Donanım sayımları {#hardware-counts}
+
+`state` bölümünün parçasıdır; yalnızca sayımları içerir, her sınıf listelenir, profil, model veya GPU adı ya da kimliği içermez:
+
+| Alan | Sayılanlar |
+|---|---|
+| `chatModelPlacements` | Yerleşim ayarı başına kurulu yerel sohbet modelleri: `automatic`, `pinned-gpu`, `pinned-cpu`, `plugin`. |
+| `embeddingDeviceChoices` | [Donanım seçimi](../user-guide/models-and-embeddings#hardware) başına kullanılan yerel (ONNX) embedding profilleri: `default-auto`, `default-cpu`, `default-gpu`, `own-auto`, `own-cpu`, `own-gpu`. |
+| `embeddingDevices` | Aynı profiller, çalıştıkları cihaz sınıfına göre: `cpu` veya `gpu-<vendor>-<kind>` (üretici `nvidia`, `amd`, `intel`, `other`; tür `discrete`, `integrated`, `other`). |
+| `embeddingFallbacks` | GPU kullanımı istenen ancak GPU üzerinde çalışmayan profiller, nedene göre: `unsupported-os`, `no-directml`, `no-device`, `device-missing`, `load-failed`, `device-lost`, `gpu-memory`. |
+
+#### Embedding işlem hızı {#embedding-throughput}
+
+Yerleşik sağlayıcı, [beklenen dizinleme hızı](../user-guide/models-and-embeddings#expected-indexing-speed) için dizinleme çağrılarını ölçer.
+İstatistikler açıkken saat, model, cihaz sınıfı ve hassasiyet başına parçaları ve süreyi de sınıf olarak saklar. Bir
+kombinasyonda en az 64 parça bulunan her saat, kendi sınıfında bir kez sayılır: saniye başına parça sayısı için `le` (2, 5, 10, 20, 50, 100, 200, 500, inf),
+`device` için `cpu` veya `gpu-<vendor>-<kind>`, `model` için katalog kimliği, `huggingface` veya `custom`, `precision` için `int8`, `q4`, `fp16` veya `fp32`.
+Model, depo, GPU veya makine adı ya da kimliği içermez. Bunlar, hangi donanımın pratikte ne kadar hızlı embedding oluşturduğunu gösterir; böylece varsayılanlar
+ve tahminler gerçek kurulumlara göre uyarlanabilir. İstatistikler kapalıyken bunlar için hiçbir şey saklanmaz (beklenen hız için yerel ölçüm yine yapılır).
+
+#### Dizinleme yükü {#indexing-load}
+
+`embedding.indexing_seconds`, `index.concurrency_minutes` ve `index.db_write_minutes`, dizinlemenin bir kuruluma nasıl yük bindirdiğini
+sınıflar halinde belirtir (model kartlarının [anlık kullanım](../user-guide/models-and-embeddings#live-usage) bölümündeki rakamlarla aynıdır).
+Cihaz sınıfı başına saniyeler, işlem hızıyla aynı saatlik toplamlardan gelir. Dakikalar, sistem izleyicisinin zaten saklanan dakikalık
+gruplarından gelir (dakika içindeki en yüksek eş zamanlı çalışma sayısı; yazma sırasında saniye başına satır sayısı); bu nedenle sistem izleyicisi
+veri toplamadığında bu değerler bulunmaz. Proje, model, GPU, makine veya örnek adı içermez.
+
+#### Model yerleşimi {#model-placement}
+
+Yerel bir sohbet modelinin her başarılı yüklemesinde, yerleşimi yükleme olayıyla birlikte sınıflar halinde saklanır; saatlik gruplar yalnızca
+sınıfları sayar, modeli ve cihaz adlarını veya kimliklerini içermez:
+
+| Boyut | Değerler |
+|---|---|
+| `choice` | Yöneticinin model için seçtiği ayar: `automatic`, `pinned-gpu`, `pinned-cpu`, `plugin`. |
+| `outcome` | Yüklemenin gerçekleştiği yer: `gpu-full`, `gpu-partial` (model sığmadığı için kalan katmanlar CPU'da), `gpu-partial-limited` (GPU katmanları yönetici tarafından sınırlandırılmış), `cpu-no-fit`, `cpu` (sabitlenmiş, GPU hızlandırması kapalı, kullanılabilir GPU yok, GPU hatası), `gpu-split` (bir eklenti katmanları GPU'lar arasında bölüştürmüş), `multi-instance` (bir eklentinin replikaları). |
+| `size` | Yerleşim tahminine göre tüm modelin ihtiyaç duyduğu bellek: `0-1gb`, `2-3gb`, `4-7gb`, `8-15gb`, `16-23gb`, `24-47gb`, `48-95gb`, `96gb+`, `unknown`. |
+| `gpus` | Yerleşimin yükleme sırasında kullanabileceği GPU sayısı: `0`, `1`, `2`, `3`, `4+`. |
+| `fit` | İki veya daha fazla kullanılabilir GPU olduğunda, seçilen GPU'ya sığmayan bir modelin nereye sığabileceği: `single`, `free` (tüm GPU'ların toplam boş belleği), `total` (yalnızca toplam bellekleri), `none`; diğer durumlarda `unknown`. |
+| `memory` | `fit` boyutunda olduğu gibi `free` veya `total`: `ai.model_load_fits_combined_gpus` sayacında yalnızca bu yüklemeler sayılır. |
+
+Alıcılar, güncelleme olmadan yeni sayaçları ve yeni isteğe bağlı alanları kabul eder: bir ad listesini değil, sayaç anahtarının sözdizimini
+ve değer aralıklarını denetler, henüz tanımadıkları alanları yok sayarlar.
+
+### Özellik kullanımı {#feature-usage}
+
+<span class="ci-ui">Özellik kullanımını dahil et</span> açıkken rapor (şema 2), bir döneme ait toplu sayımları da içerir. Bunlar bellekteki
+düşük maliyetli sayaçlardan gelir (her kullanımda veritabanına yazılmaz); her işlem (web sunucusu, stdio MCP sunucusu, CLI komutu), sayımlarını
+beş dakikada bir ve durduğunda yönetim veritabanına kaydeder. Sonraki rapor bu sayımları alır; yanıt kaybolduktan sonra yeniden gönderilen rapor,
+tam olarak aynı bölümü içerir; alıcı raporu onayladığında sayımlar silinir ve yeni bir dönem başlar. Yalnızca yerleşik bir izin listesindeki
+anahtarlar sayılır (en fazla 1,024 anahtar; her biri en fazla 1,000,000,000 ile sınırlıdır).
+
+| Alan | İçerik |
+|---|---|
+| `from`, `to` | Sayım döneminin başlangıcı ve sonu (UTC, saniye). |
+| `counts` | `category:name` → dönem içindeki kullanım sayısı (sıfır olan sayımlar dahil edilmez). |
+| `settings.sso` | Harici bir kimlik sağlayıcısı (OIDC) üzerinden oturum açma açıktır (`true`/`false`). |
+| `settings.notificationChannels` | Yapılandırılmış bildirim kanallarının türleri: `email`, `telegram`, `webhook-generic`, `webhook-teams`, `webhook-slack`, `webhook-discord`. |
+| `settings.projects`, `settings.users`, `settings.plugins` | Proje, kullanıcı hesabı ve onaylı eklenti sayıları, aralık olarak: `0`, `1`, `2-5`, `6-20`, `21-100`, `101-500`, `501+` (küçük sayıların tam olarak verilmesi, bir kurulumun ayırt edilmesini sağlayabilir). |
+
+#### Gönderilebilecek tüm anahtarlar {#every-feature-key}
+
+İzin listesi, kaynak koddaki `src/ContextIndex.Core/Usage/feature-usage-keys.json` dosyasıdır; alıcı, tanımadığı anahtarların sayımlarını atar.
+Bunun dışında hiçbir şey sayılmaz. Testler, derlemedeki her sayfa rotasının, MCP aracının, API rota grubunun ve CLI komutunun bu listede olduğunu denetler.
+
+| Kategori | Ne zaman sayılır | Adlar |
+|---|---|---|
+| `page:` | Bir sayfa açıldığında (etkileşimli gezinme veya sunucuda işlenen bir sayfa; etkileşimli bir sayfanın ön işlemesi iki kez sayılmaz; sorgu dizesinin veya fragment bölümünün değişmesi yeni bir sayfa sayılmaz). | `/`, `/account/api-keys`, `/account/consent`, `/account/denied`, `/account/forgot-password`, `/account/login`, `/account/notifications`, `/account/profile`, `/account/recover`, `/account/recovery-codes`, `/account/reset-password`, `/account/setup`, `/account/setup/email`, `/account/setup/usage-statistics`, `/account/sign-in-link`, `/account/sign-in-link/confirm`, `/account/two-factor`, `/account/two-factor/setup`, `/account/usage`, `/admin/ai-models`, `/admin/ai-models/events`, `/admin/audit`, `/admin/database`, `/admin/database-connections`, `/admin/diagnostics`, `/admin/logs`, `/admin/models`, `/admin/monitoring`, `/admin/notifications`, `/admin/oauth-clients`, `/admin/observability`, `/admin/plugins`, `/admin/settings`, `/admin/sign-in`, `/admin/updates`, `/admin/usage-statistics`, `/admin/users`, `/chat`, `/chat/{conversationid}`, `/developers`, `/documents/{id}`, `/error`, `/error/{statuscode}`, `/explore`, `/explore/entity`, `/explore/hierarchy`, `/explore/table`, `/graph`, `/graph/{view}`, `/impact`, `/indexing`, `/indexing/runs/{runid}`, `/monitoring/api`, `/monitoring/chat`, `/monitoring/mcp`, `/monitoring/models`, `/monitoring/search`, `/monitoring/system`, `/operations`, `/projects`, `/projects/new`, `/projects/{id}`, `/projects/{id}/statistics`, `/release-notes`, `/reports`, `/search`, `/support`, `/ui-kit` |
+| `feature:` | Bir özellik web arayüzünden, HTTP API üzerinden veya CLI üzerinden kullanıldığında (MCP istemcileri ise araç başına sayılır). | `search.hybrid`, `search.keyword`, `search.semantic`, `search.none` (gerçekte kullanılan moda göre arama), `quick-search` (genel arama, Ctrl+K), `document.open`, `knowledge-explorer.entity`, `knowledge-explorer.dependencies`, `knowledge-explorer.table`, `impact-analysis`, `graph-explorer.files`, `graph-explorer.architecture`, `graph-explorer.knowledge`, `graph-explorer.cross-project`, `huggingface.embedding-search` (Hugging Face üzerinde embedding modeli araması; sorgu asla sayılmaz), `chat.local` (ContextIndex tarafından çalıştırılan bir modelin yanıtı), `chat.remote` (Ollama veya OpenAI uyumlu bir uç nokta; model adı asla sayılmaz), `report.html`, `report.pdf`, `index.manual`, `index.schedule`, `index.watch`, `index.startup`, `index.api`, `index.cli`, `index.configuration-change`, `index.storage-migration` (tetikleyiciye göre tamamlanan dizinleme çalışmaları) |
+| `mcp:` | Yerleşik bir MCP aracı çağrıldığında (stdio ve HTTP). | `analyze_impact`, `find_entities`, `get_architecture_map`, `get_cross_project_map`, `get_document`, `get_document_hierarchy`, `get_entity_relationships`, `get_file_dependencies`, `get_impact_diagram`, `get_indexing_status`, `get_project_information`, `get_project_structure`, `get_table_details`, `search_knowledge`, `trace_dependencies` |
+| `api:` | Başarılı (2xx/3xx) bir HTTP API çağrısında, eşleşen uç noktanın rota grubuna göre (URL asla sayılmaz). | `account`, `admin`, `chat`, `document`, `documents`, `entities`, `graph`, `health`, `hierarchy`, `indexing`, `manage`, `monitoring`, `projects`, `reports`, `search`, `tables` |
+| `cli:` | Veritabanını açan bir CLI komutu çalıştırıldığında (yalnızca adı, bağımsız değişkenleri asla sayılmaz; `version` ve `service` sayılmaz). | `backup`, `index`, `info`, `mcp`, `migrate`, `models`, `plugins`, `projects`, `reset-password`, `reset-sign-in-methods`, `search`, `setup-admin`, `setup-token`, `unlock` |
+| `error:` | Web arayüzü bir hata gösterdiğinde, türüne göre (mesaj asla sayılmaz). | `validation`, `not-found`, `access-denied`, `ambiguous`, `rejected` (ContextIndex tarafından yapılan başka bir ret), `unexpected` |
+| `theme:` | Etkileşimli bir oturum başladığında, temasına göre. | `dark`, `light` |
+| `language:` | Etkileşimli bir oturum başladığında, arayüz diline göre. | `ar`, `de`, `el`, `en`, `es`, `fr`, `it`, `pt`, `tr` |
+
+Dağıtım modu, veritabanı türü ve arayüz dilleri zaten `installation` bölümünde; moda göre aramalar, tetikleyiciye göre dizinleme çalışmaları ve model başına
+sohbet yanıtları da saatlik sayaçlarda yer alır; özellik bölümü bunları istek analizinden bağımsız olarak sayar.
+
+### Örnek {#example}
+
+Şema 2 kullanan bir rapor (kısaltılmış: tek bir saatlik grup):
+
+```json
+{
+  "schema": 2,
+  "batchId": "6f1c2a4e-8b0d-4c4e-9a51-2f7d3c1b9e10",
+  "installationId": "0b7e6a52-3c1d-4f0e-8a2b-9d4c5e6f7a81",
+  "createdAt": "2026-11-23T14:05:12Z",
+  "installation": { "productVersion": "0.9.0", "channel": "stable", "os": "windows", "architecture": "x64", "container": false,
+    "deploymentMode": "local", "managementDatabase": "sqlite", "cpuCores": "8-15", "memory": "32-63gb",
+    "gpus": [{ "vendor": "nvidia", "kind": "discrete", "memory": "8-15gb" }], "uiLanguages": { "de": 1 } },
+  "state": { "projects": 3, "projectsByDatabase": { "postgresql": 0, "shared": 0, "sqlite": 3 }, "files": "1k-9k", "chunks": "10k-99k",
+    "entities": "10k-99k", "relations": "10k-99k", "embeddingModels": { "multilingual-e5-small": 3 }, "installedChatModels": ["qwen3-4b-q4km"],
+    "installedEmbeddingModels": ["multilingual-e5-small"], "approvedPlugins": 0, "requestAnalytics": true },
+  "buckets": [{ "sequence": 41, "hour": "2026-11-23T08:00:00Z", "previousHash": "…", "hash": "…",
+    "counters": { "embedding.chunks_embedded{model=multilingual-e5-small}": 120,
+      "embedding.tokens_embedded{model=multilingual-e5-small}": 31744, "search.requests{channel=ui,mode=hybrid}": 4 } }],
+  "chain": { "verified": true },
+  "features": {
+    "from": "2026-11-22T14:03:40Z",
+    "to": "2026-11-23T14:05:12Z",
+    "counts": {
+      "api:search": 12,
+      "cli:index": 1,
+      "error:validation": 1,
+      "feature:chat.local": 5,
+      "feature:impact-analysis": 2,
+      "feature:index.watch": 9,
+      "feature:report.pdf": 1,
+      "feature:search.hybrid": 17,
+      "language:de": 3,
+      "mcp:search_knowledge": 40,
+      "page:/": 3,
+      "page:/projects/{id}": 7,
+      "page:/search": 6,
+      "theme:dark": 3
+    },
+    "settings": { "sso": false, "notificationChannels": ["email", "webhook-teams"], "projects": "2-5", "users": "1", "plugins": "0" }
+  }
+}
+```
+
+## Açma/kapatma anahtarları {#the-switches}
+
+<Screenshot
+  name="usage-statistics/feature-usage"
+  alt="İki anahtar: Anonim kullanım istatistiklerini topla ve gönder ile Özellik kullanımını dahil et; durum bölümünde Özellik kullanımının sayıldığı başlangıç"
+  marks={[
+    {n: 1, region: 'enable'},
+    {n: 2, region: 'feature-usage'},
+    {n: 3, region: 'feature-since'},
+  ]}
+/>
+
+1. <span class="ci-ui">Anonim kullanım istatistiklerini topla ve gönder</span>: <span class="ci-ui">Kapalı, toplamayı ve göndermeyi hemen durdurur.
+   Zaten saklanan istatistikler siz silene kadar kalır.</span> <span class="ci-ui">Kullanım istatistikleri açık.</span> veya
+   <span class="ci-ui">Kullanım istatistikleri kapalı.</span> ile onaylanır. Kapalıyken: <span class="ci-ui">Kullanım istatistikleri kapalı: hiçbir şey toplanmaz veya gönderilmez.</span> Kapatıldığında özellik kullanımı sayımları da silinir.
+2. <span class="ci-ui">Özellik kullanımını dahil et</span>: <span class="ci-ui">Sayfaların, özelliklerin, MCP araçlarının, API alanlarının ve CLI komutlarının ne sıklıkta kullanıldığını sayar. Kapalıyken temel istatistikler sürer ve özellik sayımları hemen silinir.</span> Yalnızca
+   istatistikler açıkken değiştirilebilir ve <span class="ci-ui">Özellik kullanımı dahil.</span> veya <span class="ci-ui">Özellik kullanımı artık dahil değil; sayımları silindi.</span> ile onaylanır. Kapalıyken raporlar şema 1 kullanır ve hiçbir şey sayılmaz.
+3. Durum bölümündeki <span class="ci-ui">Özellik kullanımının sayıldığı başlangıç</span>: geçerli sayım döneminin başlangıcı veya
+   <span class="ci-ui">Dahil değil</span>.
+
+| Anahtar | Varsayılan | Etki |
+|---|---|---|
+| <span class="ci-ui">Anonim kullanım istatistiklerini topla ve gönder</span> | açık | Kapatıldığında toplama ve gönderme hemen durur ve özellik kullanımı sayımları silinir. Saklanan saatlik sayımlar, <span class="ci-ui">Yerel istatistikleri sil</span> kullanılana kadar kalır. |
+| <span class="ci-ui">Özellik kullanımını dahil et</span> | açık (istatistikler açıkken) | Kapatıldığında temel istatistikler (şema 1) sürer ve özellik kullanımı sayımları (saklananlar ve bellektekiler) hemen silinir; yeniden açılana kadar hiçbir şey sayılmaz. |
+
+İstatistikler yeniden açıldığında sayım geçerli saatle başlar; kapalı kaldıkları sürenin verileri daha sonra tamamlanmaz. Her değişiklik
+[denetim günlüğüne](./security-and-audit) yazılır ([aşağıda](#audit)).
+
+:::note[Özellik kullanımını henüz tanımayan bir alıcı]
+
+Yalnızca şema 1 kabul eden bir alıcı, şema 2 kullanan bir raporu reddeder. ContextIndex daha sonra aynı raporu (aynı kimlik, aynı saatler)
+şema 1 ile yeniden gönderir, o dönemin özellik sayımlarını atar ve şema 2 kullanmayı yeniden denemeden önce 7 gün boyunca şema 1 gönderir. Sayfada bu durum belirtilir:
+<span class="ci-ui">Alıcı özellik kullanımını henüz kabul etmiyor: raporlar … tarihine kadar onsuz gönderilir.</span>
+
+:::
+
+## Durum {#status}
+
+<Screenshot
+  name="usage-statistics/status"
+  alt="Durum: alıcı, gönderilmeyi bekleyen saatler, bütünlük denetimi, Şimdi gönder ve Sil düğmeleri ve ipucu"
+  marks={[
+    {n: 1, region: 'receiver'},
+    {n: 2, region: 'pending'},
+    {n: 3, region: 'chain'},
+    {n: 4, region: 'actions'},
+    {n: 5, region: 'hint'},
+  ]}
+/>
+
+1. <span class="ci-ui">Alıcı</span>: raporların gönderildiği alıcının ana bilgisayar adı veya hiçbir şey gönderilmemesinin nedeni:
+
+   | Metin | Anlamı |
+   |---|---|
+   | Bir ana bilgisayar adı | Raporlar günde bir kez buraya gönderilir. Sürüm derlemeleri, ContextIndex projesinin işlettiği alıcıya gönderir. |
+   | <span class="ci-ui">Bu derlemenin henüz bir alıcısı yok: hiçbir şey gönderilmez.</span> | Bu sürümde yerleşik alıcı ayarlanmamıştır. |
+   | <span class="ci-ui">Geliştirme derlemesi: yerleşik alıcı kullanılmaz, hiçbir şey gönderilmez. Göndermek için ContextIndex:UsageStatistics:Endpoint ayarlayın.</span> | Kaynak koddan oluşturulmuş bir derleme (ekran görüntülerindeki gibi). |
+   | <span class="ci-ui">Gönderim yapılandırma ile kapatıldı (ContextIndex:UsageStatistics:Endpoint boş): hiçbir şey gönderilmez.</span> | Yapılandırma gönderimi kapatmıştır. |
+   | <span class="ci-ui">Yapılandırılan alıcı (ContextIndex:UsageStatistics:Endpoint) bir HTTPS adresi değil: hiçbir şey gönderilmez.</span> | Yapılandırmada yanlış bir adres vardır. |
+
+2. <span class="ci-ui">Gönderilmeyi bekleyen saatler</span>: saklanan ancak henüz gönderilmeyen saatlik gruplar. Yanında: <span class="ci-ui">Kurulum kimliği</span> (veya <span class="ci-ui">İlk gönderimde alıcı tarafından atanır</span>), <span class="ci-ui">Toplama başlangıcı</span>,
+   <span class="ci-ui">Özellik kullanımının sayıldığı başlangıç</span> ve <span class="ci-ui">Gönderilen saatler (… gün saklanır)</span>.
+3. <span class="ci-ui">Bütünlük denetimi</span>: <span class="ci-ui">Sağlam</span> veya <span class="ci-ui">… numaralı saatte bozuk: saklanan istatistikler değiştirilmiş ve gönderilmiyor. Yeniden başlamak için yerel istatistikleri silin.</span> Diğer bilgiler: <span class="ci-ui">Son gönderim</span> (veya <span class="ci-ui">Henüz yok</span>), <span class="ci-ui">Sonuç</span> ve <span class="ci-ui">Sonraki gönderim</span>.
+4. <span class="ci-ui">Şimdi gönder</span>, bekleyen tüm saatleri tek seferde gönderir (denetim günlüğüne `usage-statistics.sent` olarak kaydedilir); ardından *Sonuç*
+   işlemin sonucunu gösterir (ekran okuyucular <span class="ci-ui">Gönderim tamamlandı.</span> duyurusunu yapar). <span class="ci-ui">Yerel istatistikleri sil</span>, <span class="ci-ui">Bu sunucuda saklanan tüm kullanım istatistikleri silinsin mi? Zaten gönderilmiş raporlar alıcıda kalır.</span> sorusunu sorar ve
+   <span class="ci-ui">Yerel kullanım istatistikleri silindi.</span> ile onaylar (denetim günlüğüne `usage-statistics.deleted` olarak kaydedilir); yeni bir zincir başlar ve
+   özellik sayımları da silinir.
+5. <span class="ci-ui">Şimdi gönder</span> düğmesinin neden devre dışı olduğu: <span class="ci-ui">Göndermek için kullanım istatistiklerini açın.</span> veya
+   <span class="ci-ui">“Şimdi gönder” için bir alıcı gerekir (ContextIndex:UsageStatistics:Endpoint).</span>
+
+Gönderim sonuçları:
+
+| Sonuç | Anlamı |
+|---|---|
+| <span class="ci-ui">Gönderildi (… saat)</span> | Alıcı raporu kaydetti. |
+| <span class="ci-ui">Gönderilecek bir şey yok</span> | Bekleyen saat yoktu. |
+| <span class="ci-ui">Gönderilmedi: saklanan istatistikler değiştirilmiş</span> | Bütünlük denetimi başarısız oldu; yerel istatistikleri silin. |
+| <span class="ci-ui">Gönderilmedi: alıcıya kayıt başarısız oldu; daha sonra yeniden denenecek</span> | İlk bağlantı başarısız oldu. |
+| <span class="ci-ui">Gönderilmedi: alıcı imzayı kabul etmedi; ContextIndex yeniden kaydoluyor</span> | Alıcı artık kurulumu tanımıyor. |
+| <span class="ci-ui">Alıcı bir raporu reddetti (…)</span> | Kalıcı olarak reddedildi (şema, zincir, makullük); yeniden gönderilmez. |
+| <span class="ci-ui">Gönderilmedi (…); saatler saklı kalır ve daha sonra gönderilir</span> | Ağ hatası, zaman aşımı, istek hızı sınırı veya sunucu hatası. |
+
+## Önizleme {#the-preview}
+
+<span class="ci-ui">Bu, bir sonraki gönderimin ileteceği gerçek JSON'dur. Devam eden saat, bittiğinde eklenir.</span> Önizleme,
+saklanan saatlerden ve geçerli özellik sayımlarından, gerçek bir raporla tam olarak aynı şekilde oluşturulur (yeniden denemeyi bekleyen
+bir rapor varsa o raporun `batchId` değeriyle, yoksa `null` ile). <span class="ci-ui">Önizlemeyi yenile</span> bunu yeniden oluşturur. Karar vermeden önce okuyun: gönderilenlerin tamamı
+gördüklerinizden ibarettir.
+
+## Nasıl çalışır {#how-it-works}
+
+- **Sayım**: sona eren her saat (bitiminden beş dakika sonra), saklanan tek bir sayaç grubuna dönüşür; kullanım olmayan saatler de buna dahildir
+  (alıcı böylece kurulumun çalıştığını görür). Tekil olaylar, sorgular veya istekler saklanmaz.
+- **Gönderim**: günde bir kez (24 saat ve buna ek olarak en fazla bir saatlik rastgele gecikme; ilk seferde başlangıçtan 5–30 dakika sonra), bekleyen tüm saatler
+  gönderilir; rapor başına en fazla 168 saat ve gönderim başına en fazla 10 rapor gönderilir. Başarısızlıktan sonraki deneme için 15 dakika beklenir; bu süre ikiye katlanarak en fazla 12 saate çıkar.
+  Sunucu çevrimdışıyken hiçbir şey gönderilmez; bir sonraki başarılı rapora kadar her şey yerel olarak bekler.
+- **Bağlantı**: yalnızca HTTPS üzerinden, yalnızca genel adreslere, yönlendirme veya çerez olmadan,
+  `ContextIndex-UsageStatistics/1` kullanıcı aracısı ile yapılır. İstemci konum göndermez.
+- **Kayıt**: ilk gönderimde kurulum, alıcıya kaydolur; alıcı bir `installationId` değeri ve bir sır verir; daha sonra her
+  rapor bu sır ile imzalanır (HMAC-SHA-256). Alıcı imzayı artık kabul etmediğinde ContextIndex yeniden kaydolur.
+- **Koruma**: her grubun karması, kendi sayaçlarını ve önceki grubun karmasını kapsar (karma zinciri); kurulumun Data Protection
+  anahtarlarıyla korunan bir anahtar kullanan yerel HMAC, saklanan gruplardaki değişiklikleri algılar. Kaynak kodu herkese açık olan bir istemci,
+  müdahaleye karşı tamamen korunamaz; asıl korumayı alıcının denetimleri (kurulum başına imza, rapor kimliklerinin bir kez sayılması, zincir sürekliliği, makullük ve boyut
+  sınırları, katı özellik izin listesi) sağlar.
+- **Saklama**: gönderilen saatler yerel olarak 30 gün (`RetentionDays`) saklanır ve bir daha gönderilmez; gönderilemeyen saatler
+  90 gün sonra (`UnsentRetentionDays`) gönderilmeden silinir.
+
+## Denetim {#audit}
+
+Her değişiklik [denetim günlüğünde](./security-and-audit) yer alır (hedef `usage-statistics`, kanal `ui`, `api`, `setup` veya `system`):
+`usage-statistics.enabled` / `.disabled` ve `.feature-usage-enabled` / `.feature-usage-disabled` (eski → yeni değer, atılan özellik
+sayımları), `.sent` / `.send-failed` (alıcıya ulaşan her gönderim; <span class="ci-ui">Şimdi gönder</span> için yönetici, diğer durumlarda
+`system` tarafından; her rapor için kimlik, saatler, şema ve sıfırlanan özellik sayımları), `.registered` / `.registration-failed`, `.deleted`
+(<span class="ci-ui">Yerel istatistikleri sil</span>, atılan özellik sayımlarıyla birlikte) ve `.pruned` (saklama süresi dolduktan sonra kaldırılan
+gönderilmiş saatler).
+
+## Yapılandırma {#configuration}
+
+| Anahtar | Varsayılan | Etki |
+|---|---|---|
+| `ContextIndex:UsageStatistics:Endpoint` | ayarlanmamış: yerleşik alıcı (yalnızca sürüm derlemeleri) | Alıcının temel URL adresi (HTTPS). Boş bir dize, `off` veya `none`: hiçbir zaman hiçbir şey gönderilmez, önizleme çalışmaya devam eder. |
+| `ContextIndex:UsageStatistics:RetentionDays` | `30` | Gönderilen saatlerin yerel olarak saklandığı gün sayısı. |
+| `ContextIndex:UsageStatistics:UnsentRetentionDays` | `90` | Gönderilmeyen saatlerin, gönderilmeden silinmeden önce saklandığı gün sayısı. |
+| `ContextIndex:UsageStatistics:MaxBucketsPerBatch` | `168` | Rapor başına saat sayısı (bir hafta). |
+| `ContextIndex:UsageStatistics:MaxBatchesPerSend` | `10` | Gönderim başına rapor sayısı. |
+
+İstatistiklerin ve özellik kullanımının toplanıp toplanmayacağını yapılandırma değil, yöneticinin bu sayfadaki ayarı belirler. Bir
+kurulumun hiçbir zaman hiçbir şey göndermemesini sağlamak için `ContextIndex__UsageStatistics__Endpoint=off` ayarını yapın.
+
+Aynı işlevler yöneticiler için HTTP API üzerinden de kullanılabilir (tarayıcı oturumu, her değişiklik denetim günlüğüne kaydedilir):
+`GET /api/v1/admin/usage-statistics`, `GET …/preview`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`usage-statistics-disabled`
+veya `usage-statistics-no-endpoint` ile `409`) ve `DELETE …/data`. Bkz.
+[API başvurusu](../http-api/reference/administration).
+
+| Mesaj | Çözüm |
+|---|---|
+| <span class="ci-ui">Kullanım istatistikleri yüklenemedi.</span> | <span class="ci-ui">Yeniden dene</span>; sunucu günlüğünü kontrol edin. |
+
+## İlgili sayfalar {#related-pages}
+
+- [İlk çalıştırma kurulumu](../getting-started/first-run-setup): başlangıçtaki seçim.
+- [Ayarlar](./settings) ve [Güvenlik ve Denetim](./security-and-audit).
+- [Güncellemeler](./updates): güncelleme denetimi, internete yapılan diğer isteğe bağlı bağlantı.
+- [Yapılandırma başvurusu](./configuration-reference).

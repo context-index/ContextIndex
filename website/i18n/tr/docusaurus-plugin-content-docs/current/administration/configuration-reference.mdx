@@ -1,0 +1,499 @@
+---
+title: Yapılandırma başvurusu
+description: ContextIndex'in tüm yapılandırma anahtarları (appsettings.json ve ContextIndex__… ortam değişkenleri), türleri, varsayılanları, izin verilen değerleri ve etkileri.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+Bu sayfa, ContextIndex'in **tüm yapılandırma anahtarlarını** listeler: operatörün sunucu başlamadan önce `appsettings.json` dosyasında,
+ortam değişkenlerinde veya komut satırında belirlediği sunucu ayarlarıdır. Bunlar dağıtımın politikalarıdır (verilerin nerede tutulduğu,
+hangi veritabanının kullanıldığı, nelerin indirilebileceği, nelerin erişime açıldığı). Yöneticinin çalışan uygulamada değiştirdiği
+dizinleme varsayılanları, izleme eşikleri veya bildirim kanalları gibi her şey ise veritabanında saklanır ve ilgili
+sayfada belgelenir (örneğin [Ayarlar](./settings)).
+
+## Yapılandırma nasıl okunur {#how-configuration-is-read}
+
+**Web sunucusu**, ASP.NET Core'un standart kaynaklarını kullanır; sonraki kaynaklar öncekileri geçersiz kılar:
+
+1. programın yanındaki `appsettings.json`, ardından `appsettings.<Environment>.json` (`ASPNETCORE_ENVIRONMENT`, varsayılan
+   olarak `Production`);
+2. kullanıcı gizli bilgileri (yalnızca `Development` ortamında);
+3. ortam değişkenleri;
+4. komut satırı bağımsız değişkenleri (`--ContextIndex:DeploymentMode=Central`).
+
+**Komut satırı aracı** (`contextindex index`, `search`, `mcp`, …) **yalnızca ortam değişkenlerini** (ve `--data <folder>` seçeneğini) okur;
+`appsettings.json` dosyasını okumaz. Bu nedenle CLI ve MCP sunucusunun web sunucusuyla paylaşması gereken ayarlar, özellikle veri dizini ve
+veritabanı, ortam değişkenlerinde yer almalıdır.
+
+| Biçim | Örnek |
+|---|---|
+| `appsettings.json` | `{ "ContextIndex": { "Database": { "Provider": "PostgreSql" } } }` |
+| Ortam değişkeni | `ContextIndex__Database__Provider=PostgreSql` (her `:` için iki alt çizgi; Linux'ta ad yalnızca kabukta büyük/küçük harfe duyarlıdır, değer ise anahtarlar ve seçenekler için büyük/küçük harfe duyarsızdır) |
+| Liste | `ContextIndex__AllowedSourceRoots__0=/srv/repos`, `ContextIndex__AllowedSourceRoots__1=/srv/docs` |
+| Nesne listesi (aşağıdaki `…:n:…`) | `ContextIndex__Plugins__Signing__TrustedPublisherKeys__0__Name=ContextIndex` |
+| Komut satırı | `--ContextIndex:Monitoring:Enabled=false` |
+
+Yapılandırma, bir süreç başladığında okunur: bir değişiklikten sonra değişikliğin uygulanması için web sunucusunu (ve yapay zekâ istemcilerinizin
+başlattığı MCP sunucularını) **yeniden başlatın**. Windows'ta CLI aracını hizmetle aynı hesap altında çalıştırın: anahtar halkası bu hesap için DPAPI ile korunur.
+
+Tabloları okuma: *mantıksal*, `true` veya `false` değeridir; *zaman aralığı*, `hh:mm:ss` veya `d.hh:mm:ss` biçimindedir (`1.00:00:00` bir gündür); *(yok)*,
+anahtarın ayarlanmadığı anlamına gelir ve etki sütunu bu durumda neyin geçerli olduğunu belirtir; *(boş)*, boş metindir. Gizli bilgi içeren anahtarlar
+(bağlantı dizeleri, parolalar, istemci gizli bilgileri) ortam değişkenlerinde veya bir gizli bilgi deposunda tutulmalıdır; asla sürüm
+kontrolü altındaki bir dosyada tutulmamalıdır.
+
+:::info[Dağıtımla gelen appsettings.json dosyasının ayarladıkları]
+
+Sürümle gelen `appsettings.json` dosyası, birkaç anahtarı açıkça tablolardaki değerlere (`DeploymentMode`, `RemoteMcp`,
+`Oidc` varsayılanları, `Plugins:Enabled`) ve projenin destek bağlantılarına (`Support:BuyMeACoffee`, `Support:Stripe`, `Support:GitHubSponsors`; `Support:PayPal` boş,
+`Support:PayPalQrCode=true`) ayarlar. Dosyayı düzenlemek yerine
+ortam değişkenleriyle bunları geçersiz kılın; böylece yükseltme sırasında değerlerinizin üzerine yazılmaz.
+
+:::
+
+## Genel {#general}
+
+Kurulumun modu, adresi ve verilerini nerede tuttuğu.
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:DataDirectory` | metin | (yok) | SQLite veritabanlarının, modellerin, anahtarların, eklentilerin, Git yansılarının ve yedeklerin klasörü ([Veri dizini](./data-directory)). Ayarlanmamışsa: `CONTEXTINDEX_DATA`, o da yoksa `%LOCALAPPDATA%\ContextIndex` (Windows), `~/Library/Application Support/ContextIndex` (macOS), `$XDG_DATA_HOME/contextindex` veya `~/.local/share/contextindex` (Linux). Değerdeki ortam değişkenleri genişletilir. Varsayılan, sürecin çalıştığı hesaba aittir: bir Windows veya systemd hizmeti için açıkça ayarlayın ([Hizmet olarak çalıştırma](./running-as-a-service#data-directory-of-a-service)). |
+| `ContextIndex:DeploymentMode` | `Local`, `Central` değerlerinden biri | Local | `Local`: tek makine; URL'ler yapılandırılmamışsa sunucu yalnızca `http://127.0.0.1:5184` adresini dinler ve `AllowedHosts` ayarı `localhost;127.0.0.1;[::1]` ile sınırlandırılır. `Central`: TLS arkasında bir ekip sunucusu (güvenli çerezler, HSTS, iletilen üst bilgiler, yalnızca `AllowedSourceRoots` altındaki kaynak klasörler). Bkz. [Yerel ve Merkezi mod](./deployment-modes). |
+| `ContextIndex:PublicBaseUrl` | metin | (yok) | Merkezi sunucunun dış adresi, örneğin `https://contextindex.example.org`. OAuth issuer değerini ve MCP kaynağını (`<PublicBaseUrl>/mcp`) sabitler ve bildirimlerdeki bağlantılar için varsayılandır; ayarlanmamışsa bunlar isteğin ana bilgisayarından alınır. |
+| `ContextIndex:AllowInsecureHttp` | mantıksal | `false` | Yalnızca Merkezi mod: şifrelenmemiş HTTP'ye izin verir. Yalnızca TLS'yi sonlandıran bir proxy'nin arkasında kullanın. |
+| `ContextIndex:Api:AllowInfrastructureWithApiKeys` | boole | `false` | `admin` kapsamlı API anahtarlarının veritabanı altyapısını değiştirmesine izin verir: veritabanı bağlantıları (oluşturma, değiştirme, silme, test), yönetim veritabanı (test, seçim), yeni projelerin varsayılan veritabanı ve proje veritabanları (taşıma, geri alma, kaldırma). Kapalı: bunları yalnızca yöneticilerin tarayıcı oturumları ve sunucuda yerel modda çalışan CLI değiştirir; okuma etkilenmez. Bir değişiklik başlangıçta denetim kaydına yazılır (`settings.infrastructure-api-keys-changed`). |
+| `ContextIndex:AllowedSourceRoots` | metin listesi | (yok) | Kaynak klasörlerin kaydedilebileceği üst klasörler. Boşsa: Yerel mod herhangi bir yerel sabit yolu kabul eder, Merkezi mod hiçbirini kabul etmez. UNC yolları yalnızca açıkça belirtilmiş bir UNC kökü altında kabul edilir; veri dizini her zaman reddedilir. |
+
+## Veritabanı {#database}
+
+Yönetim veritabanı ve şema yükseltmeleri ([Veritabanı](./database), [Yükseltme](../installation/upgrading)).
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Database:Provider` | `Sqlite`, `PostgreSql` değerlerinden biri | Sqlite | Yönetim veritabanı. Ayarlandığında, ilk çalıştırma kurulumundaki ve [Veritabanı](./database) sayfasındaki seçimi geçersiz kılar. |
+| `ContextIndex:Database:ConnectionString` | metin | (yok) | PostgreSQL: zorunludur. SQLite: `<data>/contextindex.db` yerine açıkça belirtilen bir bağlantı dizesi. Bir ortam değişkeninde veya gizli bilgi deposunda tutun. |
+| `ContextIndex:Database:Migrations:AutomaticUpgrade` | `Safe`, `Always`, `Never` değerlerinden biri | Safe | Web sunucusunun eski bir şemayla neler yapabileceği. `Safe`: yeni veritabanları oluşturur, mevcut bir SQLite veritabanını doğrulanmış bir yedekten sonra yükseltir, mevcut bir PostgreSQL veritabanını `contextindex migrate --confirm-backup` komutu çalıştırılana kadar reddeder. `Always`: PostgreSQL'i de yükseltir (yedekleri siz garanti edersiniz). `Never`: şemayı yalnızca `contextindex migrate` komutu değiştirir. |
+| `ContextIndex:Database:Migrations:BackupDirectory` | metin | (yok) | Yükseltme öncesi yedeklerin ve elle alınan yedeklerin klasörü. Ayarlanmamışsa: `<data>/backups`. |
+| `ContextIndex:Database:Migrations:LockTimeoutSeconds` | tam sayı | 120 | Bir sürecin, şemayı yükselten başka bir süreci ne kadar süre beklediği (1–3600). |
+
+## Proje veritabanları {#storage}
+
+Her projenin kendi veritabanı vardır: bir SQLite dosyası veya [Veritabanı bağlantıları](./database-connections) sayfasındaki sunucuda bir PostgreSQL veritabanı.
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Storage:AllowSharedStorage` | mantıksal | `false` | Yönetim veritabanının paylaşılan bilgi tablolarında yeni projelere izin verir (daha fazla veritabanı oluşturamayan sunucular için uyumluluk modu). Mevcut paylaşılan projeler her iki durumda da çalışır. |
+| `ContextIndex:Storage:SqliteDirectory` | metin | (yok) | SQLite proje veritabanlarının klasörü. Ayarlanmamışsa: `<data>/projects`. |
+| `ContextIndex:Storage:MaxOpenDatabases` | tam sayı | 64 | Aynı anda açık olan proje veritabanları; en uzun süredir kullanılmayanlar önce kapatılır. |
+| `ContextIndex:Storage:IdleCloseMinutes` | tam sayı | 10 | Bu süre boyunca kullanılmayan proje veritabanı kapatılır (bağlantılar, önbellekler ve vektörler serbest bırakılır). |
+| `ContextIndex:Storage:ConnectorCheckIntervalMinutes` | tam sayı | 60 | [Veritabanı bağlantıları](./database-connections) sayfasındaki kayıtlı PostgreSQL bağlantısının ne sıklıkla kontrol edildiği; artık proje veritabanı oluşturamadığında yöneticilere bildirilir. En az 5; `0`, yinelenen kontrolü kapatır. |
+| `ContextIndex:Storage:VectorCacheIdleMinutes` | tam sayı | 15 | Bir SQLite projesinin vektörleri, ilk anlamsal aramasından (veya başlangıçtaki ön hazırlıktan, `ContextIndex:Search:WarmUp`) sonra bellekte tutulur ve bu kadar dakika boyunca anlamsal arama yapılmazsa bellekten kaldırılır (bellek baskısı altında bir dakika sonra). `0`: veritabanı açıkken tutulur. |
+| `ContextIndex:Storage:LargeSqliteProjectChunks` | tam sayı | 50000 | En az bu kadar parçası olan bir SQLite projesi "büyük" sayılır: pgvector ile PostgreSQL önerilir. `0`: kapalı. |
+| `ContextIndex:Storage:LargeSqliteProjectSizeMb` | tam sayı | 1024 | MB cinsinden en az bu boyuttaki bir SQLite proje veritabanı "büyük" sayılır. `0`: kapalı. |
+| `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` | tam sayı | 5 | PostgreSQL proje veritabanı başına havuzdaki bağlantılar (bir hibrit arama üç bağlantı kullanır). Boştaki bağlantılar 15 saniye sonra kapanır. |
+| `ContextIndex:Storage:PostgresMaxOpenDatabases` | tam sayı | 14 | Aynı anda bağlantı kurulan PostgreSQL proje veritabanları. Havuz boyutuyla birlikte sunucu bağlantılarını sınırlar: süreç başına en fazla bu değer × (havuz boyutu + 1) (14 × 6 = 84). Tüm süreçlerin toplamını sunucunun `max_connections` değerinin altında tutun. |
+| `ContextIndex:Storage:FederatedQueryConcurrency` | tam sayı | 32 | Projeler arası tek bir aramada paralel sorgulanan proje veritabanları. |
+| `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | tam sayı | 30 | Projeler arası bir aramada tek bir proje veritabanının süre sınırı; daha yavaş projeler kısmi başarısızlık olarak bildirilir. |
+| `ContextIndex:Storage:CatalogRefreshSeconds` | tam sayı | 15 | Projelerin veritabanlarına atanmasının ne kadar süre önbelleğe alındığı (bu sürecin yaptığı değişiklikler hemen uygulanır). |
+
+## Oturum açma, oturumlar, proxy'ler ve hız sınırları {#security}
+
+Doğrudan web sunucusu tarafından okunur.
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:RateLimiting:ApiRequestsPerMinute` | tam sayı | `ContextIndex:RemoteMcp:RequestsPerMinute` | API anahtarı, kullanıcı veya istemci adresi başına HTTP API ve MCP token kovası: dakika başına token sayısı. Daha fazla istek `429` yanıtı alır. |
+| `ContextIndex:RateLimiting:ApiBurst` | tam sayı | `ApiRequestsPerMinute` (240) | Bu kovanın boyutu: bir kerede izin verilen istekler. Varsayılan olarak bir dakikalık kapasiteye sahiptir; açıkça belirtilen değer önceliklidir. |
+| `ContextIndex:RateLimiting:ApiQueueLimit` | tam sayı | 20 | `429` döndürülmeden önce token bekleyen istekler. |
+| `ContextIndex:RateLimiting:AuthPermitLimit` | tam sayı | 10 | Oturum açma, kurulum (kurulum token'ı), kurtarma kodu, *Parolanızı mı unuttunuz?* ve sıfırlama formlarında `AuthWindow` süresi içinde istemci adresi başına gönderimler; ayrıca ikinci oturum açma adımı, oturum açma bağlantıları ve anonim geçiş anahtarı uç noktaları. |
+| `ContextIndex:RateLimiting:AuthWindow` | zaman aralığı | 00:05:00 | `AuthPermitLimit` ayarının zaman penceresi (`hh:mm:ss`). |
+| `ContextIndex:RateLimiting:InteractiveConcurrency` | tam sayı | 4 | Bir kullanıcının web arayüzünde aynı anda çalıştırabileceği aramalar, etki analizleri ve raporlar. |
+| `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` | tam sayı | 30 | `/api/v1/admin/plugins` adresine dakika ve kullanıcı başına istekler (dosyaları onaylama ve yeniden tarama). |
+| `ContextIndex:TrustedProxies` | IP adresi listesi | (yok) | Merkezi mod: `X-Forwarded-*` üst bilgilerine güvenilen proxy adresleri. IP adresi olmayan bir girdi başlatmayı durdurur. |
+| `ContextIndex:TrustedNetworks` | CIDR ağı listesi | (yok) | Merkezi mod: `X-Forwarded-*` üst bilgilerine güvenilen, CIDR gösterimindeki proxy ağları (örneğin `10.0.0.0/8`). Geçersiz bir girdi başlatmayı durdurur. |
+| `ContextIndex:Setup:TokenLifetime` | zaman aralığı | 00:30:00 | İlk çalıştırma [kurulum token'ının](./password-recovery#the-setup-token) ne kadar süre geçerli olduğu (1 dakika ile 24 saat arası; diğer değerlerde 30 dakikaya dönülür). Token her zaman zorunludur; kapatmak için bir anahtar yoktur. |
+| `ContextIndex:Passkeys:ServerDomain` | metin | (yok) | [Geçiş anahtarlarının](./sign-in-methods#passkeys-behind-a-reverse-proxy) güvenen taraf kimliği: bağlı oldukları ana bilgisayar adı (örneğin `contextindex.example.com` veya `example.com` gibi bir üst etki alanı). Sayfanın ana bilgisayarı veya onun bir üst etki alanı olmalıdır, asla IP adresi olamaz. Ayarlanmamışsa: `PublicBaseUrl` değerinin ana bilgisayarı, o da yoksa isteğin ana bilgisayarı. Daha sonra değiştirilmesi, kayıtlı geçiş anahtarlarını kullanılamaz hâle getirir. |
+| `ContextIndex:Passkeys:Origins` | metin listesi | (yok) | Geçiş anahtarı yanıtının gelebileceği kökenler (örneğin `https://contextindex.example.com`). Ayarlanmamışsa: `PublicBaseUrl` değerinin kökeni, o da yoksa isteğin kökeni. Bir kurulumun birden fazla ana bilgisayar adı varsa her kökeni listeleyin. |
+| `ContextIndex:Security:SessionRevalidationInterval` | zaman aralığı | 00:01:00 | Oturum açma çerezlerinin ve açık tarayıcı oturumlarının kullanıcı veritabanına göre ne sıklıkla yeniden kontrol edildiği (güvenlik damgası, etkinlik durumu, rol). Sıfır veya daha az: varsayılan. |
+
+## Tek oturum açma (OpenID Connect) {#oidc}
+
+Şirketin kimlik sağlayıcısında harici oturum açma ([Tek oturum açma](./single-sign-on)).
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Oidc:Enabled` | mantıksal | `false` | OpenID Connect ile harici oturum açma. Bkz. [Tek oturum açma](./single-sign-on). |
+| `ContextIndex:Oidc:DisplayName` | metin | `Company sign-in` | Oturum açma düğmesinin metni. |
+| `ContextIndex:Oidc:Authority` | metin | (yok) | Kimlik sağlayıcısı (issuer URL'si). HTTPS zorunludur. |
+| `ContextIndex:Oidc:ClientId` | metin | (yok) | Sağlayıcıda kayıtlı istemci (yönlendirme URI'si `https://<host>/signin-oidc`). |
+| `ContextIndex:Oidc:ClientSecret` | metin | (yok) | İstemcinin gizli bilgisi. Bir ortam değişkeninde veya gizli bilgi deposunda tutun. |
+| `ContextIndex:Oidc:Scopes` | metin listesi | `openid`, `profile`, `email` | İstenen kapsamlar. |
+| `ContextIndex:Oidc:GroupsClaim` | metin | `groups` | Kullanıcının gruplarını taşıyan talep (ID token ve userinfo). |
+| `ContextIndex:Oidc:AdministratorGroups` | metin listesi | (yok) | Bu grupların üyeleri yönetici olur (her oturum açmada). |
+| `ContextIndex:Oidc:MaintainerGroups` | metin listesi | (yok) | Bu grupların üyeleri bakımcı olur. Projeleri yalnızca Bakımcılar ve Yöneticiler yönetir: rol, bir gruba verilen *Yönetme* izni dahil her izni sınırlar ([Kullanıcılar ve Erişim](./users-and-access#the-role-caps-every-grant)). |
+| `ContextIndex:Oidc:AutoProvisionUsers` | mantıksal | `true` | İlk harici oturum açmada yerel bir kullanıcı oluşturur (bir grup başka bir role eşlenmiyorsa Okuyucu olarak). Kapalıysa: yalnızca sağlayıcının özne kimliği için zaten mevcut olan kullanıcılar oturum açabilir. |
+| `ContextIndex:Oidc:MaxSessionLifetime` | zaman aralığı | 1.00:00:00 | Harici oturum açmayla başlayan bir oturumun mutlak ömrü (`d.hh:mm:ss`); sonrasında kullanıcı sağlayıcıda yeniden oturum açar, böylece kaldırılan gruplar ve devre dışı bırakılan hesaplar etkili olur. Sıfır veya daha az: varsayılan. |
+
+## Uzak MCP ve OAuth {#mcp-and-oauth}
+
+HTTP MCP uç noktası ve MCP istemcileri için yerleşik yetkilendirme sunucusu ([OAuth istemcileri](./oauth-clients)).
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:RemoteMcp:Enabled` | mantıksal | `true` | `/mcp` adresindeki kimlik doğrulamalı Streamable HTTP MCP uç noktası. |
+| `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` | mantıksal | `false` | Herkese açık MCP OAuth istemcilerinin `/connect/register` adresinde anonim RFC 7591 kaydı (yalnızca geri döngü veya HTTPS yönlendirme URI'leri). Kapalıysa: yöneticiler istemcileri [OAuth istemcileri](./oauth-clients) altında kaydeder. |
+| `ContextIndex:RemoteMcp:RequestsPerMinute` | tam sayı | 240 | HTTP API ve MCP için API anahtarı, kullanıcı veya istemci adresi başına dakikalık istekler (`RateLimiting:ApiRequestsPerMinute` ayarının varsayılanı). |
+| `ContextIndex:OAuth:Enabled` | mantıksal | `true` | Yerleşik OAuth 2.1 yetkilendirme sunucusu (`/connect/*`) ve `/mcp` ile okuma API'sindeki OAuth taşıyıcı token'ları. |
+| `ContextIndex:OAuth:AccessTokenLifetimeMinutes` | tam sayı | 60 | Erişim token'ının ömrü (5–1440). |
+| `ContextIndex:OAuth:RefreshTokenLifetimeDays` | tam sayı | 14 | Yenileme token'ının ömrü (1–365); yenileme token'ları kullanımda yenileriyle değiştirilir. |
+| `ContextIndex:OAuth:SigningCertificatePath` | metin | (yok) | Token imzaları için bir PKCS#12 sertifikası. Ayarlanmamışsa: `<data>/keys` içinde bir kez RSA anahtarı oluşturulur (Data Protection ile şifrelenir). |
+| `ContextIndex:OAuth:SigningCertificatePassword` | metin | (yok) | Sertifikanın parolası. |
+| `ContextIndex:OAuth:EncryptionCertificatePath` | metin | (yok) | Erişim token'larını şifreleyen bir PKCS#12 sertifikası (imzalama anahtarıyla aynı yedek yöntem). |
+| `ContextIndex:OAuth:EncryptionCertificatePassword` | metin | (yok) | Sertifikanın parolası. |
+
+## Data Protection ve Git {#data-protection-and-git}
+
+Saklanan gizli bilgileri şifreleyen anahtar halkası ve uzak Git yansıları.
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Git:AllowedRemoteHosts` | metin listesi | (yok) | Uzak Git yansılarının klonlanabileceği ana bilgisayar adları. Boşsa: herhangi bir ana bilgisayar (yalnızca yöneticiler). |
+| `ContextIndex:Git:SshCommand` | metin | (yok) | Uzak yansılar için `GIT_SSH_COMMAND`. Ayarlanmamışsa: `ssh -o BatchMode=yes -o IdentityAgent=none` (hizmet hesabının aracısı iletilmez). Örnek: `ssh -i /keys/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes`. |
+| `ContextIndex:DataProtection:CertificatePath` | metin | (yok) | Data Protection anahtar halkasını diskte şifreleyen bir PFX sertifikası (Linux ve macOS'ta önerilir; Windows DPAPI kullanır). |
+| `ContextIndex:DataProtection:CertificatePassword` | metin | (yok) | Sertifikanın parolası. |
+
+## Arama {#search}
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Search:WarmUp` | `Auto`, `Keyword`, `Off` değerlerinden biri | Auto | Başlatma sonrasındaki ilk aramanın yavaş olmaması için web sunucusunun ve stdio MCP sunucusunun (`contextindex mcp`; kodlama ajanları bunu her oturumda başlatır) başladıktan sonra arka planda neleri hazırladığı. `Auto`: etkin projelerde bir anahtar kelime araması (veritabanları, tam metin dizinleri, sorgular ve derlenmiş kod) ve bu projelerin kullandığı yerel ONNX embedding modelleri ile vektörleri (SQLite: bellekteki vektör önbelleği; PostgreSQL: pgvector dizin sayfaları); bir model ve vektörleri aynı anda yüklenir. Bir model yalnızca en az 4 GB belleği olan ve model dosyalarının boyutunun iki katına ek olarak 1 GB boş bellek tutabilen bir makinede yüklenir; vektörleri de yalnızca bunlara ek olarak aynı miktarda boş bellek kalıyorsa yüklenir; aksi hâlde yalnızca anahtar kelime kısmı çalışır. Embedding sunucularının modelleri (Ollama, OpenAI uyumlu) hiçbir zaman çağrılmaz ve hiçbir şey indirilmez. `Keyword`: yalnızca anahtar kelime kısmı, asla modeller veya vektörler değil (az belleği olan makineler için). `Off`: ön hazırlık yok. Başlatma ve istekler bunu hiçbir zaman beklemez; 3 dakika sonra durur ve hâlâ yüklenmekte olan bir şeye ihtiyaç duyan arama aynı yükleme işlemini paylaşır. Vektör önbelleği, `Storage:VectorCacheIdleMinutes` süresinden sonra yeniden bellekten kaldırılır. |
+
+## Embedding modelleri {#embeddings}
+
+Embedding modellerinin indirmeleri ve donanımı ([Modeller ve Embedding'ler](../user-guide/models-and-embeddings)).
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Models:DownloadBaseUrl` | metin | (yok) | Embedding modeli kataloğu için Hugging Face uyumlu bir yansı (`{base}/{organization}/{repository}/resolve/{revision}/{file}`), örneğin kurum içi bir artefakt proxy'si. Dosyalar her iki durumda da SHA-256 ile doğrulanır. |
+| `ContextIndex:Models:ModelSupportUrl` | text | (none) | Uyumsuz bir Hugging Face embedding modelinin «Bu model için destek iste» bağlantısının önceden doldurulmuş bir istekle açtığı adres. Varsayılan: ContextIndex GitHub deposunda yeni bir issue. |
+| `ContextIndex:Embeddings:Acceleration` | `Auto`, `Cpu`, `DirectML` değerlerinden biri | Auto | Dağıtımın yerleşik ONNX embedding sağlayıcısı için varsayılanı ve sınırı; yöneticiler model başına donanımı [Modeller ve Embedding'ler → Donanım](../user-guide/models-and-embeddings#hardware) altında seçer (veritabanında saklanır). `Auto`: *Otomatik* her fp32, fp16 ve 4 bit model için ayrık bir GPU, int8 modeller için CPU kullanır (vektörleri başka bir cihazda üretilmiş bir profil o cihazı korur). `Cpu`: arayüzde ne seçilirse seçilsin yalnızca CPU (GPU seçenekleri orada devre dışı bırakılır). `DirectML`: *Otomatik*, her model için GPU kullanır (Apple Silicon içeren bir Mac'te CoreML cihazı). Her zaman CPU'ya geri dönebilir. |
+| `ContextIndex:Embeddings:DirectMlFeed` | metin | (yok) | Windows'un kendi DirectML sürümü GPU embedding'leri için çok eski olduğunda (Windows 10), yeniden dağıtılabilir DirectML paketinin indirildiği NuGet v3 akışı (hizmet dizini URL'si): `https://api.nuget.org/v3/index.json` için boş bırakın, kurum içi bir yansının URL'sini girin veya indirme sunmamak için `off` kullanın (bu durumda Donanım sekmesi GPU embedding'lerinin Windows 11 gerektirdiğini belirtir). Paket, akış kataloğundaki SHA-512 ile eşleşmelidir. Bkz. [Windows 10'da DirectML](../user-guide/models-and-embeddings#directml-on-windows-10). |
+| `ContextIndex:Embeddings:DeviceId` | tam sayı | (yok) | *Otomatik* seçeneğinin kullandığı DirectML bağdaştırıcı dizini (DXGI sırası, `0` = ana ekranın bağdaştırıcısı); boşsa: en fazla video belleğine sahip harici GPU. Arayüzde seçilen GPU önceliklidir. |
+| `ContextIndex:Embeddings:Npu:Enabled` | mantıksal | `true` | Yerel embedding modellerinin NPU desteği: `false` hiçbir NPU sunmaz. Bir modelin NPU'yu kullanıp kullanmadığını kaynak sınırlarının *NPU'yu kullan* seçeneği belirler. |
+| `ContextIndex:Embeddings:Npu:PrepareTimeoutMinutes` | tam sayı | 60 | Bir modelin NPU için hazırlanmasının (her giriş şeklinin derlenmesi ve bir çalışan süreçte denetlenmesi) durdurulmadan önce sürebileceği dakika. |
+| `ContextIndex:Embeddings:Npu:ProviderLibraries` | eşleme | (yok) | Sağlayıcı adına göre kaydedilecek ONNX Runtime eklenti yürütme sağlayıcısı kitaplıkları, ör. `OpenVINOExecutionProvider` = Linux'ta Intel NPU'ları için OpenVINO eklenti kitaplığının yolu. |
+| `ContextIndex:Embeddings:IdleUnloadMinutes` | integer | 15 | Yüklü bir yerel (ONNX) embedding modeli, bu kadar dakika embedding çağrısı almazsa bellekten kaldırılır ve bir sonraki kullanımda yeniden yüklenir; çalışan çağrılar önce tamamlanır. `0`: hiçbir zaman; en fazla 10080 (bir hafta). [Modeller ve Embedding'ler → Donanım](../user-guide/models-and-embeddings#idle-unload) altında ayarlanan değer (veritabanında saklanır) önceliklidir. |
+| `ContextIndex:Embeddings:ShareGpuWithChat` | boolean | `true` | Yerel embedding modelleri bir GPU'yu yerel sohbet modelleriyle paylaşır: bir sohbet modeli o GPU'nun belleğine ihtiyaç duyduğunda boştaki bir embedding modeli bellekten kaldırılır ve sohbet modelleri bu belleğe ihtiyaç duyduğu sürece embedding modeli CPU'ya yüklenir. `false`: birbirlerini asla hesaba katmazlar. |
+
+## Yapay zekâ sohbeti ve yerel modeller {#chat}
+
+Yapay zekâ sohbetinin politikası; bununla ilgili diğer her şey (modeller, enerji tasarrufu, GPU) arayüzde ayarlanır ([Yerel yapay zekâ modelleri](../user-guide/local-ai-models)).
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Chat:Allowed` | mantıksal | `true` | `false`, yapay zekâ sohbetini ve model yönetimini tamamen devre dışı bırakır; arayüzde hiçbir şey etkinleştirilemez. Bkz. [Yerel yapay zekâ modelleri](../user-guide/local-ai-models). |
+| `ContextIndex:Chat:ModelsDirectory` | metin | (yok) | Yerel sohbet modellerinin (ve GPU öz sınama sonuçlarının) klasörü. Ayarlanmamışsa: `<data>/chat-models`. |
+| `ContextIndex:Chat:DownloadBaseUrl` | metin | (yok) | Katalogdaki sohbet modelleri için Hugging Face uyumlu bir yansı. Ayarlandığında yalnızca katalog modelleri (sabitlenmiş sağlama toplamları) indirilebilir. Şifrelenmemiş HTTP yalnızca geri döngü yansıları için kullanılabilir. |
+| `ContextIndex:Chat:AllowedDownloadHosts` | metin listesi | (yok) | İndirmelerin ve yönlendirmelerinin kullanabileceği ana bilgisayarlar: tam adlar veya `*.domain`; yalnızca HTTPS; genel erişime açık olmayan adresler her zaman reddedilir. Boşsa: `huggingface.co`, `*.huggingface.co`, `*.hf.co`. |
+| `ContextIndex:Chat:MaxDownloadBytes` | tam sayı | 42949672960 | İndirilebilecek en büyük model dosyası (bayt; 40 GB). |
+| `ContextIndex:Chat:WebSearchAllowed` | mantıksal | `true` | `false`, web aramasını sohbetten tamamen kaldırır; yöneticiler etkinleştiremez. |
+
+## Ek sohbet kataloğu girdileri {#chat-catalog}
+
+Operatör tarafından yönetilen katalog girdileri; örneğin, yerleşik kataloğun alanlarını kullanan ve kurum içinde yansılanan modeller: `ContextIndex:Chat:AdditionalCatalog:0:Id`, `…:1:Id` vb. `Id`, `DisplayName`, `Provider`, `Parameters`, `Quantization`, `Description`, `Repository`, `Revision`, `FileName`, `Sha256`, `SizeBytes`, `ContextLength`, `Languages`, `License` ve `LicenseUrl` zorunludur.
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Chat:AdditionalCatalog:n:Id` | metin | (yok) | Katalog kimliği; model `local:<Id>` olarak seçilir. |
+| `ContextIndex:Chat:AdditionalCatalog:n:DisplayName` | metin | (yok) | Katalogdaki ad. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Provider` | metin | (yok) | Modeli eğiten kişi veya kuruluş. |
+| `ContextIndex:Chat:AdditionalCatalog:n:QuantizedBy` | metin | (yok) | GGUF nicemlemesini yapan kişi veya kuruluş, sağlayıcıdan farklıysa. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Parameters` | metin | (yok) | Boyut, örneğin `3B`. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Quantization` | metin | (yok) | Örneğin `Q4_K_M`. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Description` | metin | (yok) | Katalog kartının metni. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Repository` | metin | (yok) | `https://huggingface.co/{organization}/{repository}`. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Revision` | metin | (yok) | Dosyanın sabitlendiği commit'in tam SHA değeri. |
+| `ContextIndex:Chat:AdditionalCatalog:n:FileName` | metin | (yok) | Depodaki GGUF dosyası. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Sha256` | metin | (yok) | Dosyanın SHA-256 değeri; indirilen dosya bu değere göre doğrulanır. |
+| `ContextIndex:Chat:AdditionalCatalog:n:SizeBytes` | tam sayı | 0 | Bayt cinsinden dosya boyutu. |
+| `ContextIndex:Chat:AdditionalCatalog:n:ContextLength` | tam sayı | 0 | Modelin eğitildiği bağlam uzunluğu (token). |
+| `ContextIndex:Chat:AdditionalCatalog:n:Languages` | metin | (yok) | Katalogda gösterilen diller. |
+| `ContextIndex:Chat:AdditionalCatalog:n:License` | metin | (yok) | Lisans adı. |
+| `ContextIndex:Chat:AdditionalCatalog:n:LicenseUrl` | metin | (yok) | Lisans bağlantısı. |
+| `ContextIndex:Chat:AdditionalCatalog:n:SpecialLicenseTerms` | mantıksal | `false` | Lisans, MIT veya Apache 2.0 gibi yaygın bir lisansın ötesinde koşullar içerir; örneğin kullanım kısıtlamaları (lisans iletişim kutusunda belirgin biçimde gösterilir). |
+| `ContextIndex:Chat:AdditionalCatalog:n:Layers` | tam sayı | 0 | Modelin `config.json` dosyasından alınır; sonraki iki alanla birlikte yalnızca bellek tahminleri için kullanılır. |
+| `ContextIndex:Chat:AdditionalCatalog:n:KeyValueHeads` | tam sayı | 0 | Anahtar/değer başlıkları. |
+| `ContextIndex:Chat:AdditionalCatalog:n:HeadDimension` | tam sayı | 0 | Başlık boyutu. |
+| `ContextIndex:Chat:AdditionalCatalog:n:SlidingWindow` | tam sayı | 0 | Kayan pencere dikkati: token cinsinden pencere boyutu. |
+| `ContextIndex:Chat:AdditionalCatalog:n:SlidingWindowLayerShare` | sayı | 0 | Kayan pencereyi kullanan katmanların oranı (0–1). |
+| `ContextIndex:Chat:AdditionalCatalog:n:PromptSuffix` | metin | (yok) | Kullanıcı mesajının sonuna eklenen metin. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Reasoning` | mantıksal | `false` | Model, yanıt vermeden önce akıl yürütür (düşünme süreci gösterilebilir). |
+| `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | mantıksal | `false` | Akıl yürütme, istemde her istek için açılır veya kapatılır (`/think`, `/no_think`). |
+| `ContextIndex:Chat:AdditionalCatalog:n:Tools` | mantıksal | `false` | Hermes/Qwen biçiminde işlev çağırma (salt okunur proje araçları). |
+| `ContextIndex:Chat:AdditionalCatalog:n:Vision` | mantıksal | (yok) | Model, görüntüleri çok kipli projektör dosyası (`mmproj`) aracılığıyla okur: model kartında belirtildiği gibi `true` veya `false`; ayarlanmamışsa: bilinmiyor. Kurulduktan sonra model, projektör dosyası model dosyasının yanında bulunduğunda görüntüleri okur. |
+| `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | sayı | (yok) | Akıl yürütme sırasında örnekleme: sıcaklık. |
+| `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | sayı | (yok) | Akıl yürütme sırasında örnekleme: top-p. |
+| `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | mantıksal | `true` | Sorudan sonra kaynak gösterme kuralını tekrarlar. |
+| `ContextIndex:Chat:AdditionalCatalog:n:ChatTemperature` | sayı | (yok) | Kaynaksız yanıtlar için modelin geliştiricileri tarafından önerilen sıcaklık. |
+| `ContextIndex:Chat:AdditionalCatalog:n:TopP` | sayı | (yok) | Önerilen top-p. |
+| `ContextIndex:Chat:AdditionalCatalog:n:TopK` | tam sayı | (yok) | Önerilen top-k. |
+| `ContextIndex:Chat:AdditionalCatalog:n:MinP` | sayı | (yok) | Önerilen min-p. |
+| `ContextIndex:Chat:AdditionalCatalog:n:RepeatPenalty` | sayı | (yok) | Önerilen tekrar cezası. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Recommended` | mantıksal | `false` | Önerilen ilk seçenek olarak işaretlenir. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Notes` | metin | (yok) | Katalogda gösterilen ek açıklamalar. |
+
+## İzleme {#monitoring}
+
+Kaynak izleyicisi, istek analizi, uyarılar ve arka plan çalışmalarının kaynak bütçeleri. Her şey veritabanında kalır; yalnızca yapılandırılmış bir OpenTelemetry uç noktasına ([Gözlemlenebilirlik](#observability)) telemetri gönderilir. Eşikler ve saklama süreleri kullanıcı arayüzünden ayarlanır ([İzleme ayarları](./monitoring)).
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Monitoring:Enabled` | mantıksal | `true` | Kaynak izleyicisi, istek analizi ve uyarılar için ana anahtar. Kapalıyken: örnekleme veya değerlendirme yapılmaz ve izleme API'leri boş veri döndürür. |
+| `ContextIndex:Monitoring:InstanceName` | metin | (yok) | Kaydedilen metriklerde bu örneğin adı. Ayarlanmamışsa: makine adı. Birden fazla merkezi örnek aynı veritabanını paylaştığında yararlıdır. |
+| `ContextIndex:Monitoring:MaxSeriesPerMinute` | tam sayı | 5000 | İstek analizinde dakika başına farklı boyut birleşimleri; fazlası `(other)` altında birleştirilir. |
+| `ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns` | tam sayı | (yok) | Farklı projelerin paralel dizinleme çalışmaları (1–16). Ayarlanmamışsa veya 0 ise: 2. |
+| `ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent` | sayı | 0 | ContextIndex işleminin CPU kullanımı bu değeri aştığında arka plan dizinlemesi dosyalar arasında duraklar (tüm mantıksal işlemcilerin yüzdesi). `0`: kapalı. [Ayarlar](./settings) sayfasındaki *Dizinleme CPU sınırı* ise dizinleme iş parçacıklarını sınırlar. |
+| `ContextIndex:Monitoring:Budgets:IndexingMemoryLimitMb` | tam sayı | 0 | İşlemin çalışma kümesi bu MB miktarını aştığında arka plan dizinlemesi dosyalar arasında duraklar. `0`: kapalı. |
+| `ContextIndex:Monitoring:Budgets:MaxThrottleDelayMs` | tam sayı | 2000 | Bir bütçe aşıldığında dosya başına en uzun duraklama (dizinleme her zaman ilerler). |
+| `ContextIndex:Monitoring:SystemMonitor:CollectGpu` | mantıksal | `true` | Her üreticinin GPU ve NPU envanteri, kullanımı ve belleği (Windows DXCore ve GPU sayaçları, NVIDIA sürücü kitaplığı, Linux DRM, accel ve fdinfo, macOS IOKit). |
+| `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` | tam sayı | 10 | Windows: GPU sayaçları bağdaştırıcıyı zaten raporluyorsa NVIDIA sürücü kitaplığına (sıcaklık, güç, toplam bellek) en fazla bu sıklıkta sorgu gönderilir (sürücü sorguları, hibrit bir dizüstü bilgisayarın harici GPU'sunu uyanık tutabilir). `0`: hiçbir zaman. Tek kaynak olduğu Linux'ta: her örneklemede. |
+| `ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds` | tam sayı | 10 | Windows: çekirdek bağdaştırıcı verileri (Görev Yöneticisi'nin gösterdiği GPU sıcaklığı) en fazla bu sıklıkta okunur. `0`: hiçbir zaman. |
+| `ContextIndex:Monitoring:SystemMonitor:CollectSensors` | mantıksal | `true` | Sıcaklıklar (Windows ACPI termal bölgeleri, Linux hwmon ve termal bölgeler). |
+| `ContextIndex:Monitoring:SystemMonitor:IncludeVirtualNetworkInterfaces` | mantıksal | `false` | Sanal bağdaştırıcıları da gösterir (Hyper-V, WSL, Docker köprüleri, VPN ve tünel bağdaştırıcıları, veth). Geri döngü hiçbir zaman gösterilmez. |
+| `ContextIndex:Monitoring:SystemMonitor:ExcludedNetworkInterfaces` | metin listesi | (yok) | Ada veya açıklamaya göre gizlenecek arayüzler (büyük/küçük harfe duyarsız, `*` ve `?` joker karakterleri); örneğin `vEthernet*`. |
+
+## Gözlemlenebilirlik {#observability}
+
+OpenTelemetry dışa aktarımı ve yerel günlük deposu [Gözlemlenebilirlik](./observability) sayfasından yapılandırılır ve yeniden
+başlatma gerektirmeden hemen uygulanır. **Öncelik:** bu sayfada kaydedilen ayarlar önceliklidir; ilk kayda kadar aşağıdaki `ContextIndex:Observability` bölümü geçerlidir;
+uç nokta, protokol veya üst bilgi listesi boşsa standart OpenTelemetry değişkenleri kullanılır
+([Ayarların kaynakları](./observability#where-the-settings-come-from)).
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Observability:ExportEnabled` | mantıksal | `true` | OTLP dışa aktarımını açar veya kapatır. Uç nokta olmadan hiçbir şey gönderilmez. |
+| `ContextIndex:Observability:Endpoint` | metin | (yok) | OTLP uç noktası (gRPC: `http://collector:4317`; HTTP: temel URL). Ayarlanmamışsa: `OTEL_EXPORTER_OTLP_ENDPOINT`. |
+| `ContextIndex:Observability:Protocol` | `grpc`, `http/protobuf` değerlerinden biri | (yok) | Ayarlanmamışsa: `OTEL_EXPORTER_OTLP_PROTOCOL`, o da yoksa gRPC. |
+| `ContextIndex:Observability:ExportIntervalSeconds` | tam sayı | 10 | Metrik dışa aktarımları arasındaki saniye sayısı (1–60); ilk kayıttan önce `OTEL_METRIC_EXPORT_INTERVAL` (ms) de geçerlidir. Bkz. [Canlı panolar](./observability#live-dashboards). |
+| `ContextIndex:Observability:MetricsEnabled` | mantıksal | `true` | Metrikleri açar veya kapatır. |
+| `ContextIndex:Observability:Metrics` | eşleme | `api.keys` dışındaki tüm kümeler | Kimliğe göre metrik kümeleri; örneğin `ContextIndex__Observability__Metrics__api.keys=true` veya `ContextIndex__Observability__Metrics__system.resources=false`. Kümeler: [Metrikler](./observability#metrics). |
+| `ContextIndex:Observability:TracesEnabled` | mantıksal | `true` | İzleri açar veya kapatır. |
+| `ContextIndex:Observability:TraceSampleRatio` | sayı | 1 | Örneklenen izlerin oranı (0.01–1). |
+| `ContextIndex:Observability:LogsEnabled` | mantıksal | `false` | OTLP üzerinden uygulama günlüğü (yerel günlük deposuna ek olarak). |
+| `ContextIndex:Observability:LogMinimumLevel` | metin | `Information` | OTLP üzerinden dışa aktarılan en düşük düzey (`Trace` … `Critical`). |
+| `ContextIndex:Observability:IncludeUserNames` | mantıksal | `false` | HTTP API, MCP ve sohbet metriklerine `user.name` ekler. Kapalıyken: yalnızca proje kimlikleri. |
+| `ContextIndex:Observability:LocalLogs:Enabled` | mantıksal | `true` | [Yerel günlük deposu](./observability#local-log-store) (JSON Lines dosyaları). |
+| `ContextIndex:Observability:LocalLogs:Directory` | metin | (yok) | Günlük dosyalarının klasörü: yerel bir klasör, eşlenmiş bir sürücü veya UNC paylaşımı. Ayarlanmamışsa: `<data directory>/logs`. |
+| `ContextIndex:Observability:LocalLogs:MinimumLevel` | metin | `Information` | Kaydedilen en düşük düzey. |
+| `ContextIndex:Observability:LocalLogs:MaxFileSizeMb` | tam sayı | 32 | Dosya bu boyuta ulaştığında ve günde en az bir kez döndürülür ve sıkıştırılır. |
+| `ContextIndex:Observability:LocalLogs:DiskFreeWarningMb` | tam sayı | 2048 | Günlük klasörünün bulunduğu birimdeki boş alan bu değerin (MB) altına düştüğünde uyarı verilir. `0`: kapalı. |
+| `ContextIndex:Observability:LocalLogs:Retention:RetentionDays` | tam sayı | 0 | Uygulama günlüğü: bu gün sayısından daha eski dosyalar silinir. `0`: süresiz sakla. |
+| `ContextIndex:Observability:LocalLogs:Retention:MaxTotalSizeMb` | tam sayı | 0 | Uygulama günlüğü: MB cinsinden boyut sınırı. `0`: sınır yok. |
+| `ContextIndex:Observability:LocalLogs:Retention:SizeCapAction` | `stop`, `delete-oldest` değerlerinden biri | `stop` | Sınıra ulaşıldığında: kaydetmeyi durdur ve uyar veya en eski dosyaları sil. |
+| `ContextIndex:Observability:LocalLogs:SecurityRetention:RetentionDays` | tam sayı | 0 | Güvenlik günlüğü için aynı ayar. |
+| `ContextIndex:Observability:LocalLogs:SecurityRetention:MaxTotalSizeMb` | tam sayı | 0 | Güvenlik günlüğü için aynı ayar. |
+| `ContextIndex:Observability:LocalLogs:SecurityRetention:SizeCapAction` | `stop`, `delete-oldest` değerlerinden biri | `stop` | Güvenlik günlüğü için aynı ayar. |
+
+Yedek olarak okunan standart değişkenler: `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_EXPORTER_OTLP_HEADERS` (gizli:
+yalnızca dışa aktarıcıya iletilir), `OTEL_METRIC_EXPORT_INTERVAL`, `OTEL_SERVICE_NAME` (varsayılan `contextindex`), `OTEL_RESOURCE_ATTRIBUTES`.
+Gözlemlenebilirlik sayfasında kaydedilen üst bilgiler, Data Protection anahtar halkasıyla şifrelenir. `Logging:LogLevel`, günlük deposuna ve
+OTLP günlük dışa aktarımına öncelikle uygulanır (sağlayıcı takma adları `LogStore` ve `OpenTelemetry`; örneğin `Logging:LogStore:LogLevel:Default`).
+
+[Geliştirme sırasında e-posta](../developer-guide/visual-studio#development-mail-server-maildev). Development ortamında çalışan bir Debug derlemesinde `capture`, her giden iletiyi gönderim anında MailDev’e yönlendirir. Kayıtlı SMTP ayarları ve parola korunur. Kayıtlı SMTP sunucusuyla göndermek için `saved`, gönderimi kapatmak için `off` seçin. Release derlemeleri DevMail ayarlarını yok sayar. DevMail yapılandırıldığında varsayılan mod yakalamadır. DevMail yapılandırması yoksa kayıtlı SMTP ayarları kullanılır.
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:DevMail:Mode` | metin | capture | Yerel gelen kutusu için `capture`, kayıtlı SMTP sunucusu için `saved`, gönderimi kapatmak için `off` seçin. |
+| `ContextIndex:DevMail:AutoStart` | mantıksal | `false` | Yakalama modunda MailDev’i otomatik başlatır. |
+| `ContextIndex:DevMail:SmtpHost` | metin | 127.0.0.1 | Geliştirme posta sunucusunun SMTP ana makinesi. |
+| `ContextIndex:DevMail:SmtpPort` | tam sayı | 1025 | SMTP portu. |
+| `ContextIndex:DevMail:WebUrl` | metin | http://127.0.0.1:1080 | Günlükte belirtilen web gelen kutusu. |
+
+## Bildirimler {#notifications}
+
+Bildirimlerin iletilmesi; kanallar ve kurallar kullanıcı arayüzünden ayarlanır.
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Notifications:Enabled` | mantıksal | `true` | `false` iletimi devre dışı bırakır: dağıtıcı çalışmaz, olaylar atılır. Kanallar ve kurallar [Bildirimler](./notifications) sayfasından ayarlanır. |
+| `ContextIndex:Notifications:TelegramApiBaseUrl` | metin | (yok) | Kendi barındırdığınız bir Telegram Bot API sunucusu. Ayarlanmamışsa: `https://api.telegram.org`. |
+| `ContextIndex:Notifications:DispatchIntervalSeconds` | tam sayı | 5 | Dağıtıcıya sinyal gelmediğinde, zamanı gelen iletimleri ne sıklıkla kontrol ettiği (1–300). |
+
+**E-postayla parola sıfırlama**, e-posta kanalının çalışma zamanı ayarıdır (*Yönetim → Bildirimler → Kanallar → E-posta*; ilk çalıştırma
+kurulumunun isteğe bağlı e-posta adımında da bulunur) ve varsayılan olarak açıktır. Oturum açma sayfasındaki *Parolanızı mı unuttunuz?* seçeneği yalnızca bu ayar açıkken,
+e-posta kanalı açıkken, geçerli SMTP ayarlarıyla gönderilen son test mesajı başarılı olduğunda ve bağlantılar için herkese açık bir adres bilindiğinde sunulur
+(`ContextIndex:PublicBaseUrl` veya bildirim ayarları). Sıfırlama bağlantıları 30 dakika geçerlidir ve bir kez kullanılabilir. Kurtarma kodları
+yapılandırma gerektirmez. Bkz. [Parola kurtarma](./password-recovery#reset-link-by-e-mail) ve
+[Bildirimler](./notifications#password-reset-by-e-mail).
+
+## Eklentiler {#plugins}
+
+Harici eklentiler ve paketleri ([Eklentiler](./plugins)).
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Acceleration:ProviderLibraries` | eşleme | (yok) | Hızlandırma eklentilerinin kendi kitaplıklarını kurmak yerine kullandığı ONNX Runtime yürütme sağlayıcısı kitaplıkları, sağlayıcı adına göre; örneğin `MIGraphXExecutionProvider` = Linux'ta ONNX Runtime'ın MIGraphX sağlayıcısının yolu. Bu ContextIndex'in ONNX Runtime sürümü için derlenmiş olmalıdır. Bkz. [NVIDIA](../plugins/nvidia-acceleration), [AMD](../plugins/amd-acceleration), [Intel hızlandırma](../plugins/intel-acceleration). |
+| `ContextIndex:Acceleration:AllowDownloads` | mantıksal | `true` | Hızlandırma eklentileri bir yöneticinin isteği üzerine üretici çalışma zamanlarını (CUDA, cuDNN) indirebilir. `false`: internetsiz kurulumlar veri dizinine yerleştirilmiş arşivleri, yapılandırılmış kitaplıkları ve önceden kurulmuş Windows ML sağlayıcılarını kullanır. |
+| `ContextIndex:Plugins:Enabled` | mantıksal | `true` | Eklentiler klasöründen harici eklentileri yükler. Bir dağıtım kararıdır: kullanıcı arayüzünden değiştirilemez. Bkz. [Eklentiler](./plugins). `false` değeri hiçbir eklentiyi yüklemez. Bir eklenti ancak bir yönetici onayladıktan sonra çalışır. |
+| `ContextIndex:Plugins:Directory` | metin | (yok) | Eklentilerin bulunduğu konum. Ayarlanmamışsa: `<data>/plugins`; göreli bir yol, veri dizinine göre çözümlenir. Sembolik bağlantılar ve birleşim noktaları izlenmez. |
+| `ContextIndex:Plugins:ApprovedSha256` | metin listesi | (yok) | Yapılandırmayla onaylanan eklenti derlemelerinin ve bağımlılıklarının SHA-256 özetleri (onaltılık; kullanıcı arayüzünde salt okunur). Başka özetlere sahip dosyalar, bir yönetici onaylamadıkça hiçbir zaman yüklenmez. |
+| `ContextIndex:Plugins:RegistrationTimeoutSeconds` | tam sayı | 30 | Bir eklentinin etkinleştirilmesinden vazgeçilmeden önce kurucusunun ve kaydının alabileceği süre (1–600). |
+| `ContextIndex:Plugins:PackageInstallAvailable` | mantıksal | `true` | Kullanıcı arayüzünden ve `POST /api/v1/admin/plugins/packages` ile eklenti paketlerini kurma ve güncelleme. Paket yüklemelerini engellemek için `false` olarak ayarlayın: sayfada eklenti kurulumunun kapalı olduğu belirtilir ve uç nokta `409` (`plugin-install-unavailable`) yanıtını verir. Yüklü eklentiler etkilenmez. |
+| `ContextIndex:Plugins:MaxPackageSizeMegabytes` | tam sayı | 64 | Karşıya yükleme için kabul edilen en büyük eklenti paketi (`.cipkg`) (1–512). |
+| `ContextIndex:Plugins:Signing:TrustedPublisherKeys:n:Name` | metin | (boş) | ContextIndex yalnızca ContextIndex tarafından imzalanmış eklentileri kabul eder. |
+| `ContextIndex:Plugins:Signing:TrustedPublisherKeys:n:PublicKey` | metin | (boş) | ECDSA P-256 veya P-384 açık anahtarı: Base64 SubjectPublicKeyInfo veya PEM. |
+| `ContextIndex:Plugins:Signing:RequireTrustedSignature` | mantıksal | `false` | İmzasız eklentilere yalnızca `Development` ortamında izin verilir. |
+| `ContextIndex:Plugins:BuildAttestation:VerifierKeys` | metin listesi | (yok) | Geliştirme derlemelerini doğrulamak için kullanılan açık anahtarlar (Base64 SPKI veya PEM). Resmî sürümler gömülü üretim anahtarını kullanır. |
+| `ContextIndex:Plugins:Signing:FirstPartyKeyFingerprints` | metin listesi | (yok) | Paketleri birinci taraf eklenti sayılan yayıncı anahtarlarının parmak izleri (anahtarın SHA-256 değeri, 64 onaltılık karakter; boşluklar ve iki nokta üst üste yok sayılır); resmi bir sürümün resmi anahtarına ek olarak. Böyle bir paket, ihtiyaç duyduğu eklenti API'si mevcut olduğu sürece çalışır; bir sürümü yalnızca imzalı katalog engelleyebilir (bkz. [Eklentiler](./plugins#version-lockstep)). |
+| `ContextIndex:Plugins:Licensing:AllowOfflineActivation` | mantıksal | `false` | Lisanslı eklentilerin koltuklarının çevrimdışı etkinleştirilmesine izin verir (etkinleştirme isteği ve koltuk sertifikası dosyaları, ayrılmış koltukların yerel olarak etkinleştirilmesi). Yalnızca yayıncıyla anlaşarak, internet erişimi olmayan kurulumlar için; lisansın da buna izin vermesi gerekir. Kapalıyken koltuklar çevrimiçi etkinleştirilir. Bkz. [Eklentiler](./plugins#license-seats). |
+| `ContextIndex:Plugins:Licensing:ServiceTimeoutSeconds` | tam sayı | 15 | Bir yayıncının lisans hizmetine yapılan tek bir isteğin süre sınırı (5–120 saniye). |
+| `ContextIndex:Plugins:Licensing:ServiceAttempts` | tam sayı | 3 | Lisans hizmetine ulaşılamadığında veya hizmet 408, 429 ya da 5xx yanıtı verdiğinde bir etkinleştirme veya serbest bırakma için deneme sayısı (1–5). |
+| `ContextIndex:Plugins:Licensing:ServiceRetryDelayMilliseconds` | tam sayı | 1000 | Denemeler arasındaki ilk bekleme, milisaniye cinsinden (her seferinde rastgele bir sapmayla iki katına çıkar; hizmetin en fazla 30 saniyelik bir `Retry-After` değeri önceliklidir). |
+| `ContextIndex:Plugins:DataStore:DefaultQuotaMegabytes` | tam sayı | 256 | Bir eklentinin veri deposunun megabayt cinsinden varsayılan kotası (1–1048576); yöneticiler eklenti başına başka bir kota belirler. Bkz. [Eklenti verileri](./plugin-data). |
+| `ContextIndex:Plugins:DataStore:DefaultMaxEntries` | tam sayı | 100000 | Bir eklentinin veri deposunun varsayılan en fazla kayıt sayısı (1–100000000). |
+| `ContextIndex:Plugins:DataStore:MaxValueKilobytes` | tam sayı | 4096 | Veri deposundaki bir kaydın kilobayt cinsinden en büyük değeri (1–16384); bir kota bunu artıramaz. |
+| `ContextIndex:Plugins:DataStore:CleanupIntervalMinutes` | tam sayı | 60 | Veri deposunun süresi dolmuş kayıtlarını kaldıran saklama temizliğinin iki çalışması arasındaki dakika (1–1440). |
+| `ContextIndex:Plugins:Catalog:Enabled` | mantıksal | (yok) | İmzalı eklenti kataloğunu yapılandırma ile açar (`true`) veya kapatır (`false`). Ayarlanmamışsa: yöneticilerin ayarı geçerlidir (Yönetim → Eklentiler, `PUT /api/v1/admin/plugins/catalog`). Ayarlanmışsa önceliklidir: veritabanına yazılır (`plugin.catalog.settings-configured` olarak denetlenir), yapılandırma tarafından belirlenmiş olarak gösterilir ve arayüzden veya API'den yapılan değişiklikler `409` (`plugin-catalog-locked`) ile reddedilir. Bkz. [Eklentiler](./plugins#plugin-catalog-by-configuration). |
+| `ContextIndex:Plugins:Catalog:Url` | metin | (yok) | Katalog adresi (`index.json`; imzası `index.json.sig` yanında bulunur), yalnızca https. Ayarlanmamışsa: yöneticilerin ayarı geçerlidir. Ayarlanmışsa `Catalog:Enabled` gibi önceliklidir ve arayüzden veya API'den değiştirilemez. Resmî kapsayıcı imajında (`DOTNET_RUNNING_IN_CONTAINER=true`) adres yalnızca bu anahtardan (veya yayımlandığında yerleşik resmî adresten) gelir: yöneticiler orada adresi ayarlayamaz veya değiştiremez; kataloğu açıp kapatmak ise serbesttir. |
+| `ContextIndex:Plugins:Catalog:AllowLoopbackHttp` | mantıksal | `false` | Yalnızca geliştirme için: `http://127.0.0.1`, `http://localhost` ve `http://[::1]` katalog ve indirme adreslerini de kabul eder (sertifikasız yerel bir katalog). `Development` ortamında her zaman açık, resmî kapsayıcıda hiçbir zaman. http'ye yönlendirmeler her durumda reddedilir; üretim ortamı yalnızca https kabul eder. |
+
+## ContextIndex Cloud {#commerce}
+
+ContextIndex Cloud'un yayın anahtarı: bir ContextIndex Cloud hesabına bağlama, bulut mağazası, ücretsiz lisanslar ve
+lisansların otomatik kurulumu ve yenilenmesi ([ContextIndex Cloud](./contextindex-cloud)).
+
+Dağıtımla gelen `appsettings.json` dosyası `ContextIndex:Commerce:Enabled` ayarını `true` olarak belirler ve `ContextIndex:Commerce:LicenseKeys` listesine üretim ortamının lisans doğrulama açık anahtarını ekler. Tabloda bu ayarlar belirtilmediğinde kullanılan değerler gösterilir.
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Commerce:Enabled` | mantıksal | `false` | Yönetim → Eklentiler altında ContextIndex Cloud bölümünü gösterir ve API ile CLI'ına izin verir. Ne sunulacağına ek olarak bulut karar verir. Kapalıyken: uç noktalar `409` yanıtını verir. |
+| `ContextIndex:Commerce:CloudUrl` | metin | `https://account.contextindex.ch` | ContextIndex Cloud'un HTTPS temel adresi. |
+| `ContextIndex:Commerce:LicenseKeys` | metin listesi | (yok) | Bulutun lisans imzalama açık anahtarları (Base64 SubjectPublicKeyInfo veya PEM). İmzalı bulut kataloğu bunlarla doğrulanır (eklenti paketi yayıncı anahtarlarıyla değil) ve ana bilgisayar bulut lisanslarını bunlarla doğrular. Boşsa: bulut kataloğuna asla güvenilmez. |
+| `ContextIndex:Commerce:TimeoutSeconds` | tam sayı | 30 | Buluta yapılan tek bir isteğin zaman sınırı (5–120 saniye). |
+| `ContextIndex:Commerce:CheckIntervalMinutes` | tam sayı | 60 | Sunucunun lisanslarını ne sıklıkla denetlediği: zamanı gelen ücretsiz Personal lisanslarını yeniler, bağlı hesabın lisanslarını her gün getirir (son 7 gününde veya ek süredeyken her saat) (5–1440). |
+
+## Güncellemeler {#updates}
+
+GitHub Releases üzerinden isteğe bağlı güncelleme kontrolü ([Güncellemeler](./updates)).
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Updates:Allowed` | mantıksal | `true` | `false`: güncelleme kontrolü ve indirmeler kullanılamaz (ağdan yalıtılmış veya merkezi olarak yönetilen kurulumlar). Kontrol, bir yönetici [Güncellemeler](./updates) sayfasından açana kadar kapalıdır. |
+| `ContextIndex:Updates:Repository` | metin | (yok) | Sürümleri kontrol edilen GitHub deposu (`owner/name`). Ayarlanmamışsa: sürümün derlendiği depo. |
+| `ContextIndex:Updates:ApiBaseUrl` | metin | `https://api.github.com` | GitHub REST API temel URL'si (HTTPS). GitHub Enterprise Server: `https://ghe.example.org/api/v3`. |
+| `ContextIndex:Updates:AllowedDownloadHosts` | metin listesi | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Sürüm dosyalarının indirilebileceği ana makineler (yönlendirmelerden sonra). Yalnızca HTTPS. |
+| `ContextIndex:Updates:MaxDownloadBytes` | tam sayı | 1073741824 | İndirilen en büyük sürüm dosyası (bayt; 1 GB). |
+| `ContextIndex:Updates:DownloadDirectory` | metin | (yok) | Doğrulanmış indirmelerin saklandığı konum. Ayarlanmamışsa: `<data>/updates`. |
+| `ContextIndex:Updates:InAppInstall` | mantıksal | `true` | `false`: yöneticiler uygulamadan sürüm kuramaz ([Güncelleme kurma](./updates#installing-an-update)); merkezi olarak yönetilen kurulumlar. Kontrol ve indirme `Allowed` ayarının belirlediği gibi kalır. |
+
+## Anonim kullanım istatistikleri {#usage-statistics}
+
+Alıcı ve yerel saklama. İstatistiklerin toplanıp toplanmayacağını yönetici belirler ([Anonim kullanım istatistikleri](./usage-statistics)).
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:UsageStatistics:Endpoint` | metin | (yok) | [Anonim kullanım istatistikleri](./usage-statistics) alıcısının temel URL'si. Ayarlanmamışsa: yerleşik alıcı (yalnızca sürüm derlemelerinde; kaynak koddan yapılan derlemelerde hiçbir zaman). Boş bir değer, `off` veya `none`: hiçbir zaman hiçbir şey gönderilmez. Yalnızca HTTPS (geri döngü için HTTP). |
+| `ContextIndex:UsageStatistics:RetentionDays` | tam sayı | 30 | Gönderilen saatlik bir grubun yerel olarak saklandığı gün sayısı (bir daha gönderilmez). |
+| `ContextIndex:UsageStatistics:UnsentRetentionDays` | tam sayı | 90 | Gönderilmemiş bir grubun saklandığı gün sayısı (örneğin alıcı yapılandırılmamışken); daha eski gruplar gönderilmeden silinir. |
+| `ContextIndex:UsageStatistics:MaxBucketsPerBatch` | tam sayı | 168 | Rapor başına saatlik grup sayısı (bir hafta). |
+| `ContextIndex:UsageStatistics:MaxBatchesPerSend` | tam sayı | 10 | Gönderim başına rapor sayısı; biriken veriler birkaç rapor hâlinde gönderilir. |
+
+## Destek sayfası {#support}
+
+*ContextIndex'i destekleyin* sayfası.
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Support:Enabled` | mantıksal | `true` | *ContextIndex'i destekleyin* sayfasını ve gezinme menüsündeki öğesini oturum açmış tüm kullanıcılara gösterir. `false` bunları gizler. |
+| `ContextIndex:Support:GitHubSponsors` | metin | (yok) | GitHub Sponsors hesabı veya `https://github.com/sponsors/…` URL'si (destek sayfasında bir düğme). Boş bir değer kanalı gizler. |
+| `ContextIndex:Support:PayPal` | metin | (yok) | PayPal.Me adı veya `https://paypal.me/…` / `https://www.paypal.com/…` bağış URL'si (bir düğme). Boş bir değer kanalı gizler. |
+| `ContextIndex:Support:PayPalQrCode` | mantıksal | `false` | `PayPal` boşken, birlikte gelen PayPal QR kodunu destek sayfasında bir kart olarak gösterir; yalnızca QR kodu bulunur (bağlantı veya düğme yoktur). Ayarlanmamışsa kapalıdır; dağıtımla gelen `appsettings.json` dosyası bunu açar. |
+| `ContextIndex:Support:BuyMeACoffee` | metin | (yok) | Buy Me a Coffee sayfa adı veya URL'si (QR kartı; QR kodu bağlantıdan yerel olarak oluşturulur). Boş bir değer kanalı gizler. |
+| `ContextIndex:Support:Stripe` | metin | (yok) | Stripe Payment Link (`https://buy.stripe.com/…` veya `https://donate.stripe.com/…`; QR kartı). Boş bir değer kanalı gizler. |
+| `ContextIndex:Support:Sponsors:n:Name` | metin | (boş) | Destek sayfasında gösterilen bir sponsor (`n` = 0, 1, …). |
+| `ContextIndex:Support:Sponsors:n:Url` | metin | (yok) | Sponsorun isteğe bağlı HTTPS bağlantısı. |
+| `ContextIndex:Support:Sponsors:n:Tier` | metin | (yok) | `gold`, `silver`, `bronze` veya `backer` (varsayılan). |
+
+## Dokümantasyon bağlantısı {#documentation}
+
+Üst çubuktaki yardım simgesi (?) ve kullanıcı menüsündeki *Dokümantasyon* öğesi ([Üst çubuk](../user-guide/interface#the-top-bar)).
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Documentation:BaseUrl` | metin | `https://context-index.github.io/ContextIndex/` | Dokümantasyon sitesinin adresi. Yardım simgesi, geçerli ekranın sayfasını kullanıcının dilinde (İngilizce için `<BaseUrl>docs/…`, Türkçe için `<BaseUrl>tr/docs/…` vb.) yeni bir sekmede açar; *Dokümantasyon* sitenin başlangıç sayfasını açar. İnternet erişimi olmayan bir ağda, sitenin kendi kopyanızı (`docs-site/` klasöründen derlenmiş) buraya girin. Bu sunucuya eklenti yüklenemiyorsa, önerilen bir hızlandırma eklentisinin <span class="ci-ui" data-key="AccPackSuggestDocsButton">Kılavuzu oku</span> düğmesi eklentinin belgesini aynı sitede açar. Boş bir değer simgeyi, öğeyi ve bu düğmeyi gizler. Bu adresten hiçbir şey indirilmez: bağlantıyı yalnızca tarayıcı izler. |
+
+## Diğer ortam değişkenleri ve ana makine ayarları {#other-environment-variables}
+
+| Değişken veya anahtar | Etki |
+|---|---|
+| `CONTEXTINDEX_DATA` | `ContextIndex:DataDirectory` ayarlanmamışken veri dizini (CLI dahil tüm ana makineler). |
+| `CONTEXTINDEX_ADMIN_PASSWORD` | CLI: istem yerine `contextindex create-admin` ve `contextindex reset-password` komutları için parola (betikler için). |
+| `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES` | `true`, Git'e `safe.directory=*` iletir; böylece başka bir işletim sistemi kullanıcısına ait depolar okunur. Yalnızca güvendiğiniz depolar için; Docker görüntüsünde ayarlı değildir. |
+| `GGML_VK_VISIBLE_DEVICES` | Ayarlandığında, llama.cpp (yerel sohbet modelleri) tarafından hangi GPU'ların görüleceğini ContextIndex yerine bu değişken belirler. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` (ve diğer `OTEL_*` değişkenleri) | Gözlemlenebilirlik sayfasında ve `ContextIndex:Observability` bölümünde uç nokta belirtilmediğinde [OpenTelemetry dışa aktarımı](#observability) için yedek değerler. Hiçbir yerde ayarlanmamışsa: makineden hiçbir şey çıkmaz. |
+| `CONTEXTINDEX_TREE_SITTER` | Web sunucusu ve CLI için `0` (ayrıca `false`, `off`, `no`), [Tree-sitter analizini](../developer-guide/analyzers#tree-sitter) kapatır: bu diller daha sonra yapısal analizci tarafından, çağrı ilişkileri olmadan analiz edilir. *Yönetim → Eklentiler → Desteklenen diller* geçerli düzeyi gösterir ([Eklentiler](./plugins#supported-languages)). |
+| `urls`, `ASPNETCORE_URLS`, `Kestrel:Endpoints:…` | Web sunucusunun dinlediği adresler. Bunlar olmadan Yerel mod `http://127.0.0.1:5184` adresinde dinler. `Kestrel:Certificates:Default:Path`, TLS sertifikasını ayarlar. |
+| `AllowedHosts` | ASP.NET Core ana makine filtrelemesi. Yerel modda varsayılan `*` değeri `localhost;127.0.0.1;[::1]` ile daraltılır (DNS yeniden bağlama saldırılarına karşı koruma; diğer `Host` üst bilgileri `400` yanıtını alır). Yerel bir örneğe başka bir adla erişmek için adları listeleyin; örneğin `localhost;contextindex.lan`. Merkezi mod yapılandırılmış değeri kullanır. |
+| `Logging:LogLevel:…` | Günlük düzeyleri; örneğin `Logging__LogLevel__ContextIndex=Information`. CLI varsayılan olarak uyarıları günlüğe kaydeder. |
+| `ASPNETCORE_ENVIRONMENT` | Varsayılan olarak `Production`. `Development`, kullanıcı gizli bilgilerini etkinleştirir ve yerel denemeler için `http://` kullanan bir OpenID Connect yetkilisine izin verir. |
+
+## Örnekler {#examples}
+
+Ters proxy arkasında PostgreSQL kullanan bir ekip sunucusu:
+
+```bash
+ContextIndex__DeploymentMode=Central
+ContextIndex__PublicBaseUrl=https://contextindex.example.org
+ContextIndex__AllowInsecureHttp=true            # TLS ends at the proxy
+ContextIndex__TrustedNetworks__0=10.0.0.0/8
+ContextIndex__AllowedSourceRoots__0=/srv/repos
+ContextIndex__Database__Provider=PostgreSql
+ContextIndex__Database__ConnectionString="Host=db;Database=contextindex;Username=contextindex;Password=…"
+urls=http://0.0.0.0:8080
+```
+
+Modelleri kurum içi bir yansıdan indiren ve GitHub ile hiçbir zaman iletişim kurmayan, ağdan yalıtılmış bir kurulum:
+
+```json
+{
+  "ContextIndex": {
+    "Models": { "DownloadBaseUrl": "https://artifacts.example.org/huggingface" },
+    "Chat": { "DownloadBaseUrl": "https://artifacts.example.org/huggingface", "WebSearchAllowed": false },
+    "Updates": { "Allowed": false },
+    "UsageStatistics": { "Endpoint": "" }
+  }
+}
+```
+
+## Bu sayfanın eksiksiz tutulması {#keeping-this-page-complete}
+
+Anahtar tabloları, `ConfigurationReferenceTests` testi (`tests/ContextIndex.Web.Tests`) tarafından kodla karşılaştırılarak kontrol edilir: test,
+`ContextIndex` bölümünden bağlanan seçeneklerin tüm anahtarlarını yansıma yoluyla ve web sunucusunun doğrudan okuduğu anahtarları toplar; bir anahtarın
+burada satırı yoksa, bir satırın varsayılanı koddakinden farklıysa veya bir satır artık var olmayan bir anahtarı belirtiyorsa başarısız olur. Ayrıca
+kaynak kodda listelenmemiş bir `ContextIndex:…` anahtarı belirtiliyorsa da başarısız olur. Yeni anahtarların satırlarını bu sayfanın biçiminde
+(anahtar, tür ve izin verilen değerler, varsayılan) almak için testi bir çıktı dosyasıyla çalıştırın:
+
+```bash
+CONTEXTINDEX_CONFIG_REFERENCE_OUT=keys.md dotnet test tests/ContextIndex.Web.Tests --filter ConfigurationReferenceTests
+```
+
+ve her yeni anahtarın etkisini elle ekleyin.
+
+## İlgili sayfalar {#related-pages}
+
+- [Ayarlar](./settings): yöneticilerin çalışan uygulamada değiştirdiği varsayılanlar.
+- [Veri dizini](./data-directory).
+- [Yerel ve Merkezi mod](./deployment-modes).
+- [Güvenliği sıkılaştırma](./security-hardening).
+
+## Geliştirme bulutu
+
+Web sunucusunu veya Aspire uygulamasını başlatırken `--DevelopmentCloud` kullanın. Varsayılan başlatma profili `off` seçeneğini kullanır. `local` veya `dev` için ilgili açık lisans anahtarını belirtilen dosyaya ya da web sunucusunun kullanıcı gizli bilgilerine kaydedin. Her seçim lisans anahtarları listesinin tamamını değiştirir.
+
+| `--DevelopmentCloud` | URL | SPKI |
+| --- | --- | --- |
+| `off` | — | — |
+| `local` | `https://127.0.0.1:8790` | `~/.contextindex/dev-keys/cloud-local/licence.public.txt` / `DevelopmentCloudKeys:local` |
+| `dev` | `https://account-dev.contextindex.ch` | `~/.contextindex/dev-keys/cloud/dev.public.txt` / `DevelopmentCloudKeys:dev` |
+| `staging` | `https://account-staging.contextindex.ch` | `MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkAMwK+StbtMBOnNToDm9xqls6+fl5kzXCXJkHK9edGBa6QaPzvI0UFdhPOQqkRfMHhBwubzJ3Oq4BLDtJt5JRw==` |

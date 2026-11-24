@@ -1,0 +1,203 @@
+---
+title: "Oturum açma yöntemleri"
+description: "Kimlerin ikinci faktöre ihtiyaç duyduğu, hangi yöntemlere izin verildiği, hatırlanan cihazlar, SMS sağlayıcısı, ters proxy arkasındaki geçiş anahtarları ve denetim günlüğüne nelerin kaydedildiği."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Oturum açma yöntemleri**, yerel hesapların parolalarının ötesinde nasıl oturum açacağını belirler: kimlik doğrulayıcı uygulaması,
+geçiş anahtarı veya e-posta ya da SMS koduyla iki adımlı doğrulama ve geçiş anahtarı veya e-posta bağlantısıyla parolasız oturum açma.
+Kenar çubuğundaki **Yönetim → Oturum açma yöntemleri** altında açın (adres: `/admin/sign-in`). Yalnızca yöneticiler görebilir. Sayfada
+<span class="ci-ui">Yerel hesaplar için iki adımlı doğrulama, geçiş anahtarları ve oturum açma bağlantıları.</span> yazısı yer alır.
+
+Kullanıcıların gördükleri ve yaptıkları (ikinci adım, profillerine yöntem ekleme): [Oturum açma ve hesap güvenliği](../user-guide/signing-in).
+
+:::info[Yalnızca yerel hesaplar]
+
+<span class="ci-ui">Yalnızca yerel hesaplar için geçerlidir. Kimlik sağlayıcı hesapları orada oturum açar; API anahtarları ve MCP istemcilerinin OAuth token'ları etkilenmez.</span> Tek oturum açma hesapları için çok faktörlü kimlik doğrulamayı kimlik sağlayıcıda yapılandırın.
+
+:::
+
+<Screenshot
+  name="sign-in-methods/page"
+  alt="Oturum açma yöntemleri sayfası: Kaydet ve Değişiklikleri at, kimin ikinci faktöre ihtiyacı olduğu, izin verilen yöntemler ve SMS sağlayıcısı"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'requirement'},
+    {n: 3, region: 'methods'},
+    {n: 4, region: 'sms'},
+  ]}
+/>
+
+1. <span class="ci-ui">Kaydet</span> ve <span class="ci-ui">Değişiklikleri at</span>. Değişiklikler kaydedildiğinde uygulanır: <span class="ci-ui">Oturum açma ilkesi kaydedildi.</span>
+2. <span class="ci-ui">Kimin ikinci faktöre ihtiyacı var</span> ve hatırlanan cihazlar ([aşağıda](#who-needs-a-second-factor)).
+3. <span class="ci-ui">İzin verilen yöntemler</span> ([aşağıda](#allowed-methods)).
+4. <span class="ci-ui">SMS sağlayıcısı</span> ([aşağıda](#sms-provider)).
+
+## Yöntemler {#the-methods}
+
+| Yöntem | Tür | Varsayılan | Gereksinimler |
+|---|---|---|---|
+| <span class="ci-ui">Kimlik doğrulayıcı uygulaması</span> (TOTP) | ikinci faktör | izin verilir | gereksinim yok; çevrimdışı çalışır |
+| <span class="ci-ui">Geçiş anahtarı</span> (WebAuthn / FIDO2) | parolasız oturum açma veya ikinci faktör | izin verilir | ana bilgisayar adıyla HTTPS veya `http://localhost` ([aşağıda](#passkeys-behind-a-reverse-proxy)) |
+| <span class="ci-ui">E-postayla kod</span> | ikinci faktör | izin verilir | çalışan e-posta: [Bildirimler](./notifications#e-mail-smtp) altında ayarlanmış ve başarıyla test edilmiş |
+| <span class="ci-ui">E-postayla oturum açma bağlantıları</span> | parolasız oturum açma (ikinci faktörün değil, parolanın yerini alır) | **kapalı** | çalışan e-posta ve sunucunun genel adresi |
+| <span class="ci-ui">SMS ile kod</span> | ikinci faktör | **kapalı** | son test SMS'i başarılı olan bir [SMS sağlayıcısı](#sms-provider) |
+
+**Kurtarma kodları** ikinci faktör yerine her zaman kabul edilir ve kapatılamaz ([Parola kurtarma](./password-recovery)).
+
+## Kimin ikinci faktöre ihtiyacı var {#who-needs-a-second-factor}
+
+<span class="ci-ui">Gerekli ikinci faktörü olmayan hesaplar bir sonraki oturum açışta bir tane ayarlar.</span>
+
+| Seçenek | Anlamı |
+|---|---|
+| <span class="ci-ui">İsteğe bağlı</span> (varsayılan) | <span class="ci-ui">Kullanıcılar karar verir. Ayarladıkları ikinci faktör her zaman istenir.</span> |
+| <span class="ci-ui">Yöneticiler</span> | <span class="ci-ui">Yöneticiler SMS dışında bir ikinci faktör kullanmalıdır.</span> |
+| <span class="ci-ui">Herkes</span> | <span class="ci-ui">Her yerel hesap ikinci bir faktör kullanmalıdır.</span> |
+
+Zorunlu tutulan faktöre sahip olmayan hesaplar, bir sonraki oturum açışlarında <span class="ci-ui">İki adımlı doğrulamayı ayarla</span> sayfasına
+yönlendirilir. Faktör ayarlanana kadar bu tarayıcı oturumu yalnızca kurulum sayfasına ve oturumu kapatma işlemine erişebilir; HTTP API, MCP
+ve etkileşimli sayfalar bu oturum için `403` yanıtını döndürür. Seçeneklerin altında: <span class="ci-ui">İkinci faktörü olan yerel hesaplar: …/….</span>
+
+**SMS yöneticiler için neden hiçbir zaman yeterli sayılmaz?** SMS en zayıf faktördür: numaralar ele geçirilebilir (SIM kartı değiştirme)
+ve mesajlar araya girilerek okunabilir. Bu nedenle bir yöneticinin her zaman kimlik doğrulayıcı uygulamasına, geçiş anahtarına veya e-posta
+kodlarına ihtiyacı vardır: yönetici SMS'i tek faktör olarak ekleyemez ve SMS dışındaki son faktörü kaldıramaz
+(<span class="ci-msg">Yöneticilerin SMS'in yanında başka bir ikinci faktöre (kimlik doğrulayıcı uygulaması, geçiş anahtarı veya e-posta kodu) ihtiyacı vardır.</span>).
+
+<span class="ci-ui">Cihazları hatırla (gün)</span>: <span class="ci-ui">0, "Bu cihazı hatırla" seçeneğini kapatır. En fazla 90 gün.</span> Varsayılan
+0. Bir değer girildiğinde ikinci adımda <span class="ci-ui">Bu cihazı … gün hatırla</span> seçeneği sunulur: tarayıcı bu süre boyunca ikinci
+adımı atlar. Değeri düşürdüğünüzde veya kapattığınızda, herhangi bir parola sıfırlamasından sonra, yönetici kullanıcının yöntemlerini
+sıfırladıktan sonra, kullanıcı hatırlanan cihazlarını unutturduğunda veya bir ikinci faktörü kaldırdığında hatırlanan cihaz yeniden dikkate alınmaz.
+
+## İzin verilen yöntemler {#allowed-methods}
+
+<span class="ci-ui">Kullanıcıların ayarlayıp kullanabileceği yöntemler. Kurtarma kodları ikinci faktör yerine her zaman kabul edilir.</span>
+
+| Anahtar | İpucu |
+|---|---|
+| <span class="ci-ui">Kimlik doğrulayıcı uygulaması</span> | <span class="ci-ui">Telefondaki bir uygulamanın kodları (TOTP). Çevrimdışı çalışır.</span> |
+| <span class="ci-ui">Geçiş anahtarı</span> | <span class="ci-ui">Cihazın ekran kilidi veya bir güvenlik anahtarıyla kimlik avına dayanıklı oturum açma. HTTPS veya localhost gerektirir.</span> |
+| <span class="ci-ui">E-postayla kod</span> | <span class="ci-ui">E-postayla 6 haneli kodlar, 10 dakika geçerli.</span> Çalışan e-posta yoksa: <span class="ci-ui">Çalışan bir e-posta gerektirir (Bildirimler'de ayarlanmış ve test edilmiş).</span> mesajı ve <span class="ci-ui">E-posta ayarları</span> bağlantısı gösterilir. |
+| <span class="ci-ui">SMS ile kod</span> | <span class="ci-ui">En zayıf faktör (SIM kartı değiştirme, araya girme). Yöneticilerin asla tek ikinci faktörü olamaz.</span> |
+| <span class="ci-ui">E-postayla oturum açma bağlantıları</span> | <span class="ci-ui">Yalnızca onu isteyen tarayıcıda çalışan tek kullanımlık bir bağlantıyla (15 dakika) parolasız oturum açma.</span> Çalışan e-posta veya genel adres yoksa: <span class="ci-ui">Çalışan bir e-posta ve bu sunucunun genel adresini gerektirir.</span> |
+
+Bir türü kapatmak, kullanımını hemen durdurur: kullanıcıların ayarladığı bu türdeki yöntemler artık sunulmaz.
+
+| Mesaj | Neden |
+|---|---|
+| <span class="ci-msg">SMS izin verilen tek ikinci faktör olamaz: kimlik doğrulayıcı uygulamalarına, geçiş anahtarlarına veya e-posta kodlarına da izin verin.</span> | Yalnızca SMS'e izin verilmiştir. |
+| <span class="ci-msg">İkinci faktörü zorunlu kılmak için en az bir ikinci faktöre izin verin.</span> | İkinci faktör zorunludur ancak hiçbir türe izin verilmemiştir. |
+
+### Yöntemler nasıl çalışır {#how-the-methods-work}
+
+| Yöntem | Ayrıntılar |
+|---|---|
+| Kimlik doğrulayıcı uygulaması | RFC 6238: HMAC-SHA1, 6 hane, 30 saniyelik adımlar. Önceki, geçerli ve sonraki adımın kodları kabul edilir (±30 saniye saat sapması) ve her kod bir kez çalışır. 160 bitlik anahtar, kurulumun Data Protection anahtarlarıyla şifrelenerek saklanır, bir daha gösterilmez ve denetim günlüğüne hiçbir zaman kaydedilmez. QR kodu sunucuda oluşturulur. |
+| Geçiş anahtarı | Kullanıcı doğrulaması zorunlu WebAuthn (ekran kilidi, PIN, biyometri); yalnızca açık anahtarlar saklanır. Keşfedilebilir geçiş anahtarları kullanıcı adı olmadan oturum açar. Geçiş anahtarıyla oturum açma işlemi tamamlanmış sayılır: başka bir faktör istenmez. |
+| E-postayla kod | 6 rastgele hane, 10 dakika geçerli, tek kullanımlık, kod başına en fazla 5 deneme; yeni kod öncekinin yerini alır; yöntem başına 30 saniyede en fazla bir kod ve 15 dakikada en fazla 5 kod. Doğrudan [e-posta düzeninde](./notifications#e-mail-layout) gönderilir, hiçbir zaman bildirim giden kutusundan veya onun teslimat günlüğünden geçmez. |
+| SMS ile kod | E-posta kodlarıyla aynı şekilde, SMS sağlayıcısı üzerinden çalışır. Telefon numaraları uluslararası biçimde (E.164) saklanır ve bir kodla onaylanır. |
+| Oturum açma bağlantısı | 15 dakika geçerli, tek kullanımlık, hesap başına 15 dakikada en fazla 3 bağlantı. HttpOnly çerezindeki rastgele bir değerle bağlantıyı isteyen tarayıcıya bağlanır; yalnızca özet değerleri saklanır. Açıldığında yalnızca *Oturum açmaya devam et* gösterilir. |
+
+İkinci adımda yanlış kodlar ve başarısız geçiş anahtarı kontrolleri **hesap başına 15 dakikada 5** ile sınırlıdır; ardından oturum açma
+işlemi baştan başlar. İkinci adımın kendisi 10 dakika içinde tamamlanmalıdır.
+
+## SMS sağlayıcısı {#sms-provider}
+
+<span class="ci-ui">SMS kodlarını gönderir. SMS ile kodlar ancak geçerli ayarlarla bir test SMS'i başarılı olduktan sonra sunulur.</span> Sayfada
+şu uyarı tekrarlanır: <span class="ci-ui">SMS en zayıf ikinci faktördür: numaralar ele geçirilebilir (SIM kartı değiştirme) ve mesajlar araya girilerek okunabilir. Varsayılan olarak kapalıdır ve asla yöneticilerin tek ikinci faktörü olamaz.</span>
+
+<Screenshot
+  name="sign-in-methods/sms"
+  alt="Twilio kullanılan SMS sağlayıcısı bölümü: hesap SID'si, gönderen, kimlik doğrulama token'ı, test numarası ve Test SMS'i gönder"
+  marks={[
+    {n: 1, region: 'provider'},
+    {n: 2, region: 'account'},
+    {n: 3, region: 'sender'},
+    {n: 4, region: 'token'},
+    {n: 5, region: 'test'},
+    {n: 6, region: 'result'},
+  ]}
+/>
+
+1. <span class="ci-ui">Sağlayıcı</span>: <span class="ci-ui">Yok (SMS kapalı)</span>, Twilio veya <span class="ci-ui">HTTP ağ geçidi</span>.
+2. Twilio: <span class="ci-ui">Hesap SID'si</span> (`AC` ile başlar).
+3. <span class="ci-ui">Gönderen</span>: <span class="ci-ui">Bir Twilio telefon numarası (+…) veya bir mesajlaşma hizmeti SID'si (MG…).</span>
+4. <span class="ci-ui">Kimlik doğrulama token'ı</span>: <span class="ci-ui">Şifrelenmiş olarak saklanır. Korumak için boş bırakın.</span> (veya <span
+   class="ci-ui">Henüz saklanmadı.</span>).
+5. <span class="ci-ui">Test numarası</span> ve <span class="ci-ui">Test SMS'i gönder</span>.
+6. Son test: <span class="ci-ui">Son test …: gönderildi.</span> veya <span class="ci-ui">Son test … başarısız oldu: …</span>
+
+Diğer sağlayıcılar için <span class="ci-ui">HTTP ağ geçidi</span> seçeneğini seçin:
+
+| Alan | Anlamı |
+|---|---|
+| <span class="ci-ui">Ağ geçidi URL'si</span> | Kullanıcı adı veya parola içermeyen mutlak bir `https` URL'si (`http` yalnızca bu makine için). <span class="ci-ui">Yer tutucular:</span> `{to}` <span class="ci-ui">(telefon numarası) ve</span> `{message}` <span class="ci-ui">(metin) değiştirilir.</span> |
+| <span class="ci-ui">Yöntem</span> | POST veya GET. |
+| <span class="ci-ui">İçerik türü</span> | `application/json` veya `application/x-www-form-urlencoded`. |
+| <span class="ci-ui">Yetkilendirme başlığı (isteğe bağlı)</span> | Başlık adı, örneğin `Authorization`. |
+| <span class="ci-ui">Başlık değeri</span> | Şifrelenerek saklanır, bir daha gösterilmez. |
+| <span class="ci-ui">İstek gövdesi (isteğe bağlı)</span> | Aynı yer tutucuları içeren bir şablon. URL veya gövde her ikisini de içermelidir. |
+
+<span class="ci-ui">Önce ayarları kaydedin; her değişiklikten sonra SMS ile kodlar sunulmadan önce yeni bir test SMS'i gerekir.</span> Değiştirilen
+bir ayar veya gizli bilgi test edilmemiş sayılır. Twilio kimlik doğrulama token'ı ve başlık değeri, kurulumun Data Protection anahtarlarıyla
+şifrelenir ve hiçbir zaman gösterilmez, döndürülmez veya denetim günlüğüne kaydedilmez.
+
+| Mesaj | Neden |
+|---|---|
+| <span class="ci-msg">Twilio hesap SID'sini girin (AC ile başlar).</span> | Hesap SID'si eksik veya yanlış. |
+| <span class="ci-msg">Göndereni uluslararası biçimde bir telefon numarası veya bir mesajlaşma hizmeti SID'si (MG…) olarak girin.</span> | Gönderen yanlış. |
+| <span class="ci-msg">Kullanıcı adı veya parola içermeyen mutlak bir https URL'si girin (http yalnızca bu makine için).</span> | Ağ geçidi URL'si yanlış. |
+| <span class="ci-msg">URL veya gövde her iki yer tutucuyu da içermelidir: telefon numarası ve metin.</span> | Bir yer tutucu eksik. |
+| <span class="ci-msg">Test SMS'i gönderilemedi: …</span> | Sağlayıcının yanıtı; kimlik bilgilerini ve göndereni kontrol edin. |
+
+## Ters proxy arkasındaki geçiş anahtarları {#passkeys-behind-a-reverse-proxy}
+
+Geçiş anahtarları bir **güvenen taraf kimliğine** bağlıdır: sunucunun ana bilgisayar adı (veya bunun üst alan adı). Tarayıcılar bunları yalnızca
+ana bilgisayar adı olan güvenli bir bağlamda kullanır: HTTPS veya makinenin kendisinde `http://localhost`. Yerel varsayılan `http://127.0.0.1:5184`
+bir IP adresidir, bu nedenle orada `http://localhost:5184` adresini açın.
+
+TLS sonlandıran bir proxy arkasındaki ekip sunucusunda:
+
+1. `ContextIndex:PublicBaseUrl` ayarını yapın (örneğin `https://contextindex.example.com`): güvenen taraf kimliği bu URL'nin ana bilgisayar adı,
+   izin verilen tek kaynak ise bu URL'nin kaynağı olur. Ya da `ContextIndex:Passkeys:ServerDomain` ve `ContextIndex:Passkeys:Origins`
+   ayarlarını açıkça belirtin; bir kurulumun birden çok ana bilgisayar adı varsa tüm kaynakları listeleyin ve ortak üst alan adlarını sunucu
+   alan adı olarak kullanın. Hiçbir zaman IP adresi kullanmayın.
+2. Proxy'nin `Host` (veya `X-Forwarded-Host`) ve `X-Forwarded-Proto` başlıklarını iletmesini sağlayın ve proxy'yi `ContextIndex:TrustedProxies`
+   veya `TrustedNetworks` listesine ekleyin; böylece ContextIndex isteği HTTPS olarak görür.
+3. Güvenen taraf kimliğini kullanıcılar geçiş anahtarlarını kaydetmeden **önce** seçin. Daha sonra değiştirmek, kayıtlı tüm geçiş anahtarlarını kullanılamaz hale getirir.
+
+Ayarlar [yapılandırma başvurusunda](./configuration-reference) yer alır.
+
+## Yönetim ve kurtarma {#administration-and-recovery}
+
+- [Kullanıcılar ve Erişim](./users-and-access), her yerel hesabın yöntemlerini gösterir ve <span class="ci-ui">Oturum açma yöntemlerini sıfırla</span>
+  seçeneğini sunar: tüm ikinci faktörler ve geçiş anahtarları kaldırılır, oturumlar ve hatırlanan cihazlar sonlandırılır, kullanıcı bir sonraki
+  oturum açışında yeni kurtarma kodlarını kaydeder ve ikinci faktör zorunluysa yeniden bir ikinci faktör ayarlar.
+- Kimse oturum açamıyorsa `contextindex reset-sign-in-methods <user>` komutu aynı işlemi sunucuda gerçekleştirir ([CLI](../cli/users)).
+
+## Denetim ve bildirimler {#audit-and-notifications}
+
+Bu sayfada kaydedilen her değişiklik `sign-in.policy-updated` olarak, her bir değişiklik ise `old → new` biçiminde denetim günlüğüne kaydedilir;
+SMS gizli bilgisinin saklanması veya kaldırılması `sign-in.secret-stored` / `sign-in.secret-removed` olarak (değer hiçbir zaman kaydedilmez);
+test SMS'i ise maskelenmiş numara ve sonuçla birlikte `sign-in.sms-tested` olarak kaydedilir. Oturum açma işlemleri faktörlerini kaydeder
+(`login.succeeded`, örneğin `password + totp`, `passkey`, `sign-in link + sms`, `password + remembered device`) ve kullanıcının yöntemlerindeki
+her değişiklik `user.sign-in-method-*` olarak denetim günlüğüne kaydedilir; hiçbir zaman kod, anahtar veya token içermez. İlke değişiklikleri,
+sağlayıcı gizli bilgileri ve sıfırlama işlemleri, diğer yönetim değişiklikleri gibi yöneticilere bildirilir. Tam liste:
+[Güvenlik ve Denetim](./security-and-audit).
+
+:::note[Birden çok web ana bilgisayarı ve yeniden başlatmalar]
+
+Bekleyen kodlar, onaylar, oturum açma bağlantıları ve geçiş anahtarı doğrulama istekleri web ana bilgisayarının belleğinde tutulur. Yeniden
+başlatma bunları sonlandırır (kullanıcılar yeni bir kod veya bağlantı ister). Yük dengeleyici arkasındaki birden çok web ana bilgisayarı,
+oturum açma sayfaları için yapışkan oturumlar gerektirir.
+
+:::
+
+## İlgili sayfalar {#related-pages}
+
+- [Oturum açma ve hesap güvenliği](../user-guide/signing-in): kullanıcı tarafı.
+- [Parola kurtarma](./password-recovery).
+- [Kullanıcılar ve Erişim](./users-and-access).
+- [Bildirimler](./notifications): kodların ve bağlantıların kullandığı e-posta kanalı.
+- [Güvenlik sıkılaştırma](./security-hardening).

@@ -1,0 +1,205 @@
+---
+title: Raporlar
+description: Erişim, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle ContextIndex HTTP API rapor uç noktaları.
+toc_max_heading_level: 2
+---
+
+[Raporlar](../../user-guide/reports) sayfasında olduğu gibi, projelerinizin istatistikleri ve HTML veya PDF biçiminde özet rapor. Yalnızca tarayıcı
+oturumuyla erişilebilir; raporlar, okuma izninizin olduğu projeleri kapsar.
+
+Bu sayfanın ve `curl` örneklerinin nasıl okunacağı hakkında: [API başvuru kılavuzu](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Uç nokta | Özet | Erişim |
+|---|---|---|
+| [`GET /api/v1/reports/statistics`](#get-reports-statistics) | Çağrıyı yapan kullanıcının projelerinin dizin ve kullanım istatistikleri. | Oturum |
+| [`GET /api/v1/reports/summary.html`](#get-reports-summary-html) | HTML biçiminde özet rapor. | Oturum |
+| [`GET /api/v1/reports/summary.pdf`](#get-reports-summary-pdf) | PDF biçiminde özet rapor. | Oturum |
+
+## `GET /api/v1/reports/statistics` {#get-reports-statistics}
+
+Çağrıyı yapan kullanıcının projelerinin dizin ve kullanım istatistikleri.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de denetler ([kim hangi çağrıyı yapabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için bu parametreyi belirtmeyin. |
+| `days` | sorgu | tam sayı (int32) | hayır | `30` | Şu andan geriye doğru gün sayısı.<br/>Aralık: 1 ile 3660. |
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Başarılı | `application/json`: [`DashboardStatistics`](#schema-dashboardstatistics) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/reports/statistics"
+```
+
+## `GET /api/v1/reports/summary.html` {#get-reports-summary-html}
+
+HTML biçiminde özet rapor.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de denetler ([kim hangi çağrıyı yapabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için bu parametreyi belirtmeyin. |
+| `days` | sorgu | tam sayı (int32) | hayır | `30` | Şu andan geriye doğru gün sayısı.<br/>Aralık: 1 ile 3660. |
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Başarılı | `text/html`: dize |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/reports/summary.html"
+```
+
+## `GET /api/v1/reports/summary.pdf` {#get-reports-summary-pdf}
+
+PDF biçiminde özet rapor.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de denetler ([kim hangi çağrıyı yapabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için bu parametreyi belirtmeyin. |
+| `days` | sorgu | tam sayı (int32) | hayır | `30` | Şu andan geriye doğru gün sayısı.<br/>Aralık: 1 ile 3660. |
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Başarılı | `application/pdf`: dize (byte) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  -o summary.pdf \
+  "http://127.0.0.1:5184/api/v1/reports/summary.pdf"
+```
+
+## Şemalar {#schemas}
+
+Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+
+### `CountItem` {#schema-countitem}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `name` | dize | evet |  |
+| `count` | tam sayı (int64) | evet |  |
+
+### `DailyPoint` {#schema-dailypoint}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `day` | dize (date) | evet |  |
+| `count` | tam sayı (int64) | evet |  |
+| `averageMs` | sayı (double) | evet |  |
+
+### `DashboardStatistics` {#schema-dashboardstatistics}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `generatedAt` | dize (date-time) | hayır |  |
+| `periodDays` | tam sayı (int32) | hayır |  |
+| `projectFilter` | dize, null olabilir | hayır |  |
+| `projects` | tam sayı (int32) | hayır |  |
+| `documents` | tam sayı (int64) | hayır |  |
+| `markdownDocuments` | tam sayı (int64) | hayır |  |
+| `sourceCodeFiles` | tam sayı (int64) | hayır |  |
+| `chunks` | tam sayı (int64) | hayır |  |
+| `entities` | tam sayı (int64) | hayır |  |
+| `relations` | tam sayı (int64) | hayır |  |
+| `unresolvedRelations` | tam sayı (int64) | hayır |  |
+| `embeddedChunks` | tam sayı (int64) | hayır |  |
+| `sections` | tam sayı (int64) | hayır |  |
+| `documentsByKind` | [`CountItem`](#schema-countitem) dizisi | hayır |  |
+| `entitiesByKind` | [`CountItem`](#schema-countitem) dizisi | hayır |  |
+| `relationsByCertainty` | [`CountItem`](#schema-countitem) dizisi | hayır |  |
+| `embeddingsByModel` | [`CountItem`](#schema-countitem) dizisi | hayır |  |
+| `perProject` | [`ProjectStatisticsRow`](#schema-projectstatisticsrow) dizisi | hayır |  |
+| `runsInPeriod` | tam sayı (int32) | hayır |  |
+| `failedRunsInPeriod` | tam sayı (int32) | hayır |  |
+| `fileErrorsInPeriod` | tam sayı (int32) | hayır |  |
+| `runsByStatus` | [`CountItem`](#schema-countitem) dizisi | hayır |  |
+| `lastSuccessfulIndex` | dize (date-time), null olabilir | hayır |  |
+| `searchRequests` | tam sayı (int64) | hayır |  |
+| `searchAverageMs` | sayı (double) | hayır |  |
+| `searchP95Ms` | sayı (double) | hayır |  |
+| `mcpRequests` | tam sayı (int64) | hayır |  |
+| `mcpByOperation` | [`CountItem`](#schema-countitem) dizisi | hayır |  |
+| `requestsByChannel` | [`CountItem`](#schema-countitem) dizisi | hayır |  |
+| `searchesPerDay` | [`DailyPoint`](#schema-dailypoint) dizisi | hayır |  |
+| `databaseSizeBytes` | tam sayı (int64), null olabilir | hayır |  |
+| `storageProvider` | dize | hayır |  |
+| `storageDescription` | dize | hayır |  |
+
+### `ProjectStatisticsRow` {#schema-projectstatisticsrow}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `projectId` | dize | evet |  |
+| `name` | dize | evet |  |
+| `enabled` | mantıksal | hayır |  |
+| `documents` | tam sayı (int64) | hayır |  |
+| `markdownDocuments` | tam sayı (int64) | hayır |  |
+| `sourceCodeFiles` | tam sayı (int64) | hayır |  |
+| `chunks` | tam sayı (int64) | hayır |  |
+| `entities` | tam sayı (int64) | hayır |  |
+| `relations` | tam sayı (int64) | hayır |  |
+| `unresolvedRelations` | tam sayı (int64) | hayır |  |
+| `embeddedChunks` | tam sayı (int64) | hayır |  |
+| `embeddingCoverage` | sayı (double) | hayır |  |
+| `contentBytes` | tam sayı (int64) | hayır |  |
+| `lastSuccessfulIndex` | dize (date-time), null olabilir | hayır |  |
+| `lastRunStatus` | dize, null olabilir | hayır |  |
+| `failedRuns` | tam sayı (int32) | hayır |  |
+| `fileErrors` | tam sayı (int32) | hayır |  |
+
+{/* END GENERATED API REFERENCE */}

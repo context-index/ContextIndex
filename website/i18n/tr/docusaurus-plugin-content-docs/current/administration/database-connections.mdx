@@ -1,0 +1,234 @@
+---
+title: "Veritabanı bağlantıları"
+description: "Proje veritabanlarını hazırlayan PostgreSQL bağlantısı, yeni projelerin veritabanı, proje veritabanlarının listesi ve sunucunun sınırlarıyla birlikte bağlantı kullanımı."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Her projenin, dizinini içeren kendi **proje veritabanı** vardır. Bu, veri dizininde bir SQLite dosyası veya
+pgvector içeren bir PostgreSQL sunucusunda projeye ait bir veritabanıdır. **Veritabanı bağlantıları**, bu veritabanlarını oluşturan ve açan tek PostgreSQL bağlantısını barındırır,
+yeni projelerin veritabanını seçmenizi sağlar ve tüm proje veritabanlarını durumlarıyla birlikte listeler. Kenar çubuğunda
+**Yönetim → Veritabanı bağlantıları** altında açın (adres: `/admin/database-connections`). Yalnızca yöneticiler görebilir. Alt başlık:
+<span class="ci-ui">Proje veritabanlarını hazırlayan PostgreSQL bağlantısı, yeni projelerin veritabanı ve tüm proje
+veritabanları.</span>
+
+<Screenshot
+  name="database-connections/page"
+  alt="Veritabanı bağlantıları sayfası: PostgreSQL bağlantısı, yeni projelerin veritabanı ve yönetim veritabanına giden bağlantı"
+  marks={[
+    {n: 1, region: 'connection'},
+    {n: 2, region: 'defaults'},
+    {n: 3, region: 'management'},
+  ]}
+/>
+
+1. <span class="ci-ui">PostgreSQL bağlantısı</span>: sunucu, roller ve TLS ([aşağıda](#the-postgresql-connection)). Sağdaki
+   rozet <span class="ci-ui">Yapılandırılmadı</span>, <span class="ci-ui">Henüz test edilmedi</span> veya <span class="ci-ui">Test edildi:
+   …</span> gösterir (son test başarılıysa yeşil).
+2. <span class="ci-ui">Yeni projeler</span>: <span class="ci-ui">Sağlayıcı seçilmediğinde proje sihirbazının ve API'nin kullandığı
+   veritabanı.</span> ([aşağıda](#new-projects)).
+3. <span class="ci-ui">Yönetim veritabanı</span>: <span class="ci-ui">Kullanıcılar, projeler, izinler, ayarlar, denetim kayıtları ve işler proje veritabanlarından
+   ayrı olarak saklanır.</span> <span class="ci-ui">Yönetim veritabanı ayarları</span>,
+   [Veritabanı](./database) sayfasını açar.
+
+Daha aşağıda: <span class="ci-ui">Proje veritabanları</span> ve <span class="ci-ui">Bağlantılar</span>.
+
+## PostgreSQL bağlantısı {#the-postgresql-connection}
+
+<span class="ci-ui">Proje veritabanlarını oluşturmak ve bunlara erişmek için kullanılan sunucu, kimlik bilgileri ve TLS ayarları.</span>
+<span class="ci-ui">ContextIndex her veritabanı türü için tam olarak bir bağlantı tutar. Burada düzenleyin veya değiştirin; ikinci bir PostgreSQL bağlantısı
+oluşturulamaz.</span>
+
+<Screenshot
+  name="database-connections/form"
+  alt="PostgreSQL bağlantı formu: ana bilgisayar, bağlantı noktası, hazırlık kullanıcısı, parola, çalışma zamanı kullanıcısı, TLS modu, sertifika doğrulama, kök sertifika, zaman aşımı, bakım veritabanı, hazırlık testi ve düğmeler"
+  marks={[
+    {n: 1, region: 'host'},
+    {n: 2, region: 'port'},
+    {n: 3, region: 'user'},
+    {n: 4, region: 'password'},
+    {n: 5, region: 'runtime-user'},
+    {n: 6, region: 'tls'},
+    {n: 7, region: 'validation'},
+    {n: 8, region: 'root'},
+    {n: 9, region: 'timeout'},
+    {n: 10, region: 'maintenance'},
+    {n: 11, region: 'probe'},
+    {n: 12, region: 'buttons'},
+  ]}
+/>
+
+| # | Alan | Varsayılan | Notlar |
+|---|---|---|---|
+| | <span class="ci-ui">Bağlantı adı</span> | `PostgreSQL` | Salt okunur: <span class="ci-ui">Tam olarak bir PostgreSQL bağlantısı vardır; bu bağlantı birçok proje veritabanı hazırlayabilir.</span> |
+| 1 | <span class="ci-ui">Ana bilgisayar adı veya IP adresi</span> | | Zorunlu, en fazla 253 karakter. |
+| 2 | <span class="ci-ui">Bağlantı noktası</span> | 5432 | 1–65535. |
+| 3 | <span class="ci-ui">Hazırlık kullanıcısı</span> | | <span class="ci-ui">CREATEDB gerektirir; proje veritabanlarının ve şemalarının sahibidir.</span> Süper kullanıcı da kullanılabilir ancak önerilmez. |
+| 4 | <span class="ci-ui">Parola</span> | | <span class="ci-ui">Şifrelenmiş olarak saklanır; bir daha asla gösterilmez.</span> Kaydedildikten sonra: <span class="ci-ui">•••••• (saklandı)</span> ve <span class="ci-ui">Saklanan parolayı korumak için boş bırakın. Kaydedilen parolalar bir daha asla gösterilmez.</span> |
+| 5 | <span class="ci-ui">Çalışma zamanı kullanıcısı (önerilir)</span> ve <span class="ci-ui">Çalışma zamanı parolası</span> | boş | <span class="ci-ui">Tüm okuma ve yazma işlemleri için CREATEDB yetkisi olmayan kısıtlı bir rol; boş = hazırlık kullanıcısı.</span> Hazırlık kullanıcısından farklı olmalıdır. |
+| 6 | <span class="ci-ui">SSL/TLS modu</span> | <span class="ci-ui">Zorunlu</span> | <span class="ci-ui">Tercih et (sunulduğunda TLS)</span>, <span class="ci-ui">Devre dışı (şifresiz)</span>. <span class="ci-ui">Ağ üzerinden erişilen sunucular için TLS zorunlu tutun.</span> |
+| 7 | <span class="ci-ui">Sertifika doğrulama</span> | <span class="ci-ui">Sertifika yetkilisi ve ana bilgisayar adı</span> | <span class="ci-ui">Sertifika yetkilisi</span>, <span class="ci-ui">Yok (yalnızca şifrele)</span>. Yalnızca Zorunlu modunda. |
+| 8 | <span class="ci-ui">Kök sertifika</span> | <span class="ci-ui">İşletim sistemi güven deposu</span> | <span class="ci-ui">Veri dizinindeki certificates klasöründe bulunan sertifikalar (.crt, .pem, .cer).</span> |
+| 9 | <span class="ci-ui">Bağlantı zaman aşımı</span> | 15 s | 1–300 s. |
+| 10 | <span class="ci-ui">Bakım veritabanı</span> | `postgres` | <span class="ci-ui">Sunucu düzeyindeki denetimler ve CREATE DATABASE için kullanılır (genellikle postgres).</span> |
+| 11 | <span class="ci-ui">Bir hazırlık testine izin ver</span> | kapalı | <span class="ci-ui">Test geçici bir veritabanı (ci_probe_…) oluşturur, pgvector'ü etkinleştirir, bir tablo oluşturup kullanır ve veritabanını yeniden kaldırır. Bu izin olmadan sunucu asla değiştirilmez.</span> Önce şunu sorar: <span class="ci-ui">Test, sunucuda geçici bir veritabanı oluşturur ve yeniden kaldırır. Devam edilsin mi?</span> |
+| 12 | Düğmeler | | <span class="ci-ui">Bağlantıyı test et</span> (formdaki değerler, kaydedilmez), <span class="ci-ui">Değişiklikleri kaydet</span> ve kaydedildikten sonra <span class="ci-ui">Kaydedilen bağlantıyı yeniden test et</span> ve <span class="ci-ui">Bağlantıyı kaldır</span>. |
+
+TLS modları [İlk çalıştırma kurulumu](../getting-started/first-run-setup#tls-modes) sayfasında açıklanır.
+
+**Kaydetmeden önce test yapılır.** Yeni bir bağlantı, yalnızca hazırlık kullanıcısı veritabanı oluşturabiliyorsa kaydedilir; aksi durumda
+<span class="ci-msg">PostgreSQL bağlantısı kaydedilmedi. '…' veritabanı oluşturamaz. Her proje kendi PostgreSQL veritabanını alabildiğinden bu rolün CREATEDB yetkisi olmalıdır. Şununla verin: ALTER ROLE … CREATEDB;</span> mesajı gösterilir ve denetimler çözümü belirtir. Kaydedildiğinde:
+<span class="ci-ui">PostgreSQL bağlantısı kaydedildi.</span>
+
+Düğmelerin altında: <span class="ci-ui">Son denetim … (…): ….</span>, örneğin *Son denetim 5 dakika önce (otomatik): proje veritabanlarını
+hazırlamaya hazır.* (<span class="ci-ui">otomatik</span>, <span class="ci-ui">kaydederken</span> veya <span class="ci-ui">elle
+test</span>; <span class="ci-ui">proje veritabanlarını hazırlamaya hazır</span> veya <span class="ci-ui">hazır değil (denetimlere
+bakın)</span>) ve <span class="ci-ui">Her … dakikada bir otomatik denetlenir; bir denetim başarısız olursa yöneticilere bildirim
+gönderilir.</span> Aralık `ContextIndex:Storage:ConnectorCheckIntervalMinutes` ayarıyla belirlenir (varsayılan 60, en az 5); 0 değerinde:
+<span class="ci-ui">Otomatik denetimler kapalı (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</span> Başarısız bir otomatik denetim,
+*PostgreSQL bağlantı denetimi başarısız* bildirimini oluşturur ([Bildirimler](./notifications#event-types)).
+
+### Denetimler {#the-checks}
+
+<Screenshot
+  name="database-connections/checks"
+  alt="Kaydedilen PostgreSQL bağlantısının denetimleri: bağlantı, oturum açma, sürüm, CREATEDB, pgvector, TLS, çalışma zamanı rolü ve proje veritabanları"
+/>
+
+Her test, denetimleri sonuçlarıyla birlikte listeler: erişilebilirlik, oturum açma, sürüm, CREATEDB, pgvector, şema sahipliği, TLS, çalışma zamanı
+rolü, mevcut proje veritabanları ve izin verildiğinde hazırlık testi. Her denetim ve mesaj
+[Bağlantıyı test et hangi denetimleri yapar?](../getting-started/first-run-setup#what-test-connection-checks) sayfasında; pgvector eksikliği ise
+[pgvector kullanılamıyor](../troubleshooting/pgvector-not-available) sayfasında açıklanır.
+
+### pgvector "Nasıl düzeltilir" kılavuzu {#the-pgvector-how-to-fix-guide}
+
+Bir test pgvector'ün eksik olduğunu veya yeni veritabanlarında etkinleştirilemediğini tespit ederse, başarısız olan denetimin altında daraltılabilir bir <span class="ci-ui">Nasıl
+düzeltilir</span> kılavuzu görünür:
+
+1. <span class="ci-ui">Algılandı: … üzerinde PostgreSQL ….</span> ve oturum açan rolün süper kullanıcı olup olmadığı (testin
+   sunucu hakkında tespit ettiği bilgiler).
+2. pgvector yüklü değilse <span class="ci-ui">1. pgvector'ü sunucuya yükleyin</span>: her yöntem için bir sekme — Windows,
+   Debian/Ubuntu, RHEL/Fedora, macOS, Docker, yönetilen bir bulut hizmeti ve bir yapay zekâ asistanına sorma — başta
+   <span class="ci-ui">Bu sunucu için önerilen: …</span> ve tespit edilen PostgreSQL sürümüne yönelik komutlarla birlikte.
+   <span class="ci-ui">Diğer platformlar (FreeBSD, Alpine, conda, kaynaktan derleme): pgvector kurulum notlarına bakın:</span>
+   bağlantısı pgvector README dosyasına gider.
+3. <span class="ci-ui">2. Yeni proje veritabanları için etkinleştirin</span>: <span class="ci-ui">Bir süper kullanıcı olarak uzantıyı template1
+   veritabanında bir kez oluşturun. Her yeni veritabanı template1'den kopyalanır ve onu devralır:</span> ifadesiyle birlikte SQL, bu sunucu için `psql` komutu
+   ve sonucu kontrol etmek için bir sorgu (<span class="ci-ui">Sonucu template1'de kontrol edin:</span>). pgvector yüklü
+   ancak kullanılamıyorsa: <span class="ci-ui">pgvector … sunucuda yüklü, ancak yeni proje veritabanları henüz etkinleştiremiyor: güvenilir
+   bir uzantı değil, … rolü süper kullanıcı değil ve template1 onu içermiyor.</span>
+4. <span class="ci-ui">Yeniden test et</span>, testi bir kez daha çalıştırır.
+
+Aynı adımlar daha fazla arka plan bilgisiyle [pgvector kullanılamıyor](../troubleshooting/pgvector-not-available) sayfasında yer alır.
+
+### Bağlantıyı kaldırma {#remove-the-connection}
+
+<span class="ci-ui">Bağlantıyı kaldır</span>, <span class="ci-ui">PostgreSQL bağlantısı kaldırılsın mı? Yalnızca hiçbir proje PostgreSQL
+veritabanı kullanmıyorken kaldırılabilir.</span> sorusunu gösterir. Projeler bağlantıyı kullanırken: <span class="ci-msg">Bağlantı profili … proje
+tarafından kullanılıyor (…). Önce bu projeleri başka bir veritabanına taşıyın.</span> Kaldırıldığında: <span class="ci-ui">PostgreSQL bağlantısı kaldırıldı.</span>
+
+## Yeni projeler {#new-projects}
+
+<span class="ci-ui">Yeni projelerin veritabanı</span>:
+
+| Seçenek | İpucu |
+|---|---|
+| <span class="ci-ui">SQLite</span> (varsayılan) | <span class="ci-ui">Veri dizininde yönetilen bir SQLite dosyası; kurulum gerekmez.</span> |
+| <span class="ci-ui">PostgreSQL</span> | <span class="ci-ui">PostgreSQL sunucusunda ayrı bir veritabanı (pgvector, eşzamanlı dizinleme).</span> Kullanıcısı veritabanı oluşturabilen bir bağlantı kaydedilene kadar devre dışıdır. |
+| <span class="ci-ui">Paylaşılan veritabanı</span> | <span class="ci-ui">Uyumluluk modu: yönetim veritabanının paylaşılan tabloları.</span> Yalnızca `ContextIndex:Storage:AllowSharedStorage=true` ayarıyla; aksi durumda: <span class="ci-ui">Paylaşılan veritabanı yeni projeler için yalnızca uyumluluk modunda kullanılabilir (ContextIndex:Storage:AllowSharedStorage).</span> |
+
+<span class="ci-ui">Varsayılanı kaydet</span>, seçimi kaydeder (<span class="ci-ui">Kaydedildi.</span>, denetim eylemi: `storage.defaults-updated`).
+PostgreSQL seçildiğinde önce bağlantı test edilir. Proje sihirbazı yine de her proje için başka bir veritabanı seçebilir.
+
+## Proje veritabanları {#project-databases}
+
+<Screenshot
+  name="database-connections/project-databases"
+  alt="Sağlayıcı, durum, dosya, oluşturulma zamanı ve veritabanı durumuyla birlikte proje veritabanlarının listesi"
+/>
+
+<span class="ci-ui">Etkin veritabanları ve bir değişiklik veya proje silme işleminden sonra saklanan veritabanları.</span>
+
+| Sütun | İçerik |
+|---|---|
+| <span class="ci-ui">Proje</span> | Proje kimliği (projeyi açar). |
+| <span class="ci-ui">Veritabanı sağlayıcısı</span> | SQLite, PostgreSQL veya Paylaşılan veritabanı. |
+| <span class="ci-ui">Durum</span> | <span class="ci-ui">Etkin</span>, <span class="ci-ui">Hazırlanıyor</span>, <span class="ci-ui">Oluşturuluyor</span>, <span class="ci-ui">Kullanımdan kaldırıldı</span> (veritabanı değiştirildikten veya proje silindikten sonra saklanır) veya <span class="ci-ui">Başarısız</span>. |
+| <span class="ci-ui">Veritabanı dosyası veya adı</span> | SQLite dosyası veya PostgreSQL veritabanı adı. |
+| <span class="ci-ui">Oluşturulma</span> | Oluşturulduğu zaman. |
+| <span class="ci-ui">Veritabanı durumu</span> | <span class="ci-ui">Sağlıklı</span>, <span class="ci-ui">Kullanılamıyor</span> (hata, araç ipucu olarak gösterilir) veya <span class="ci-ui">Denetlenmedi</span>. |
+
+Proje yoksa: <span class="ci-ui">Henüz proje veritabanı yok.</span> Bir proje, kendi sayfasındaki *Veritabanını değiştir* ile
+başka bir veritabanına taşınır ([Projeler](../user-guide/projects)).
+
+## Bağlantılar {#connections}
+
+<Screenshot
+  name="database-connections/usage"
+  alt="SQLite kullanılırken Bağlantılar bölümü: yönetim veritabanı dosyası, boyutu, günlük modu, zaman aşımları ve SQLite proje veritabanları"
+  marks={[
+    {n: 1, region: 'sqlite'},
+    {n: 2, region: 'journal'},
+    {n: 3, region: 'no-postgres'},
+  ]}
+/>
+
+<span class="ci-ui">Bu işlemin bağlantı havuzları, kullanılan bağlantılar ve sunucunun sınırları. Parolalar ve bağlantı dizeleri
+asla gösterilmez.</span> <span class="ci-ui">Yenile</span>, bunları yeniden okur.
+
+1. <span class="ci-ui">SQLite yönetim veritabanı</span>: <span class="ci-ui">Dosya</span>, <span class="ci-ui">Boyut</span>,
+   <span class="ci-ui">Meşgul zaman aşımı</span>, <span class="ci-ui">Komut zaman aşımı</span> ve <span class="ci-ui">SQLite proje
+   veritabanları</span> (sayıları ve klasörleri). <span class="ci-ui">SQLite'ta sunucu bağlantı sınırı yoktur. WAL modunda dizinleme yazarken
+   aramalar okumaya devam eder; kilitli bir veritabanı zaman aşımları dolana kadar yeniden denenir.</span>
+2. <span class="ci-ui">Günlük modu</span>: `WAL` (yeşil) olması beklenir; diğer değerler kehribar renginde gösterilir.
+3. <span class="ci-ui">Hiçbir PostgreSQL sunucusu kullanılmıyor: yönetim veritabanı ve proje veritabanları SQLite dosyalarıdır.</span>
+
+PostgreSQL kullanıldığında her sunucu, sürümüyle birlikte bir <span class="ci-ui">PostgreSQL sunucusu …</span> bloğunda gösterilir:
+
+| Bölüm | İçerik |
+|---|---|
+| <span class="ci-ui">ContextIndex işlemleri</span> | <span class="ci-ui">Aynı anda bağlanan web sunucuları, CLI komutları ve stdio MCP sunucuları. Her işlemin kendi havuzları vardır; arka plan işleri bunları paylaşır.</span> Aynı anda kaç tanesinin çalıştığını girin (1–1000); aşağıdaki bağlantı bütçesi bu sayıyı kullanır. |
+| Kutucuklar | <span class="ci-ui">Azami bağlantı</span> (`max_connections`), <span class="ci-ui">Ayrılmış bağlantılar</span>, <span class="ci-ui">Kullanılabilir bağlantılar</span>, <span class="ci-ui">Sunucuda kullanımda</span> (<span class="ci-ui">… tanesi ContextIndex'e ait</span>) ve <span class="ci-ui">İşlem başına en kötü durum</span>. |
+| <span class="ci-ui">Bağlantı havuzları</span> | Her havuz için (<span class="ci-ui">Yönetim veritabanı</span>, <span class="ci-ui">Paylaşılan bilgi tabloları</span>, <span class="ci-ui">Proje veritabanları</span>, <span class="ci-ui">Şema sahibi (yalnızca DDL)</span>): havuzlar, boyut, zaman aşımları, boşta kalma ömrü, çoklama, uygulama adı, kullanımda / boşta ve en kötü durum. |
+| <span class="ci-ui">Sunucu oturumları</span> | <span class="ci-ui">ContextIndex veritabanlarının uygulamaya ve duruma göre oturumları, tüm işlemlerden (pg_stat_activity).</span> Gerekli yetki yoksa: <span class="ci-ui">Bu rol diğer rollerin oturumlarının durumunu göremez. Görmek için role pg_read_all_stats verin.</span> |
+
+| Mesaj | Çözüm |
+|---|---|
+| <span class="ci-ui">… işlem için en kötü durum … bağlantı; sunucu … bağlantı kabul ediyor.</span> | Yapılması gereken bir şey yok. |
+| <span class="ci-ui">Sunucunun bağlantıları tükenebilir</span> — <span class="ci-ui">En kötü durumda … işlem … bağlantıya ihtiyaç duyar, ancak sunucu yalnızca … bağlantı kabul eder (max_connections eksi ayrılmış bağlantılar). Yeni bağlantılar o zaman "too many clients" hatasıyla başarısız olur.</span> | <span class="ci-ui">Yönetim veritabanının bağlantı dizesinde Maximum Pool Size değerini düşürün (örneğin Maximum Pool Size=20).</span> / <span class="ci-ui">ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (şu an …) veya ContextIndex:Storage:PostgresMaxOpenDatabases (şu an …) değerini düşürün.</span> / <span class="ci-ui">Sunucuda max_connections değerini yükseltin (şu an …) veya önüne PgBouncer gibi bir bağlantı havuzlayıcı koyun.</span> / <span class="ci-ui">Bu sunucuya aynı anda daha az ContextIndex işlemi bağlayın.</span> |
+| <span class="ci-ui">Sunucunun … kullanılabilir bağlantısından … tanesi şu anda kullanımda.</span> | %80 veya daha fazlası kullanımda: sunucunun diğer istemcilerini kontrol edin. |
+| <span class="ci-ui">Sunucunun bağlantı istatistikleri okunamadı. Ayrıntılar sunucu günlüğünde.</span> | Sunucu günlüğünü kontrol edin. |
+
+Varsayılan ayarlarla bir işlem, proje veritabanları için en fazla 14 proje veritabanı × (5 havuz bağlantısı + 1) = 84 bağlantı kullanır
+(`ContextIndex:Storage:PostgresMaxOpenDatabases` = 14, `PostgresMaxPoolSizePerDatabase` = 5); yönetim veritabanıyla birlikte
+PostgreSQL'in varsayılan `max_connections` değeri olan 100'ün altında kalır.
+
+## Mesajlar ve çözümler {#messages-and-solutions}
+
+| Mesaj | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg">Bir ana bilgisayar adı veya IP adresi girin.</span> | Ana bilgisayar boş veya geçersiz. | |
+| <span class="ci-msg">Geçerli bir PostgreSQL rol adı girin.</span> | Geçersiz kullanıcı adı. | En fazla 63 karakter. |
+| <span class="ci-msg">Parola gereklidir.</span> | Parolası olmayan yeni bir bağlantı. | |
+| <span class="ci-msg">Çalışma zamanı rolü hazırlık rolünden farklı olmalıdır (veya boş bırakılmalıdır).</span> | İki kullanıcı da aynı. | Çalışma zamanı kullanıcısını boş bırakın veya başka bir rol kullanın. |
+| <span class="ci-msg">Veri dizininin certificates klasöründen bir sertifika dosyası seçin.</span> | Kök sertifika dosyası mevcut değil. | Dosyayı `<data>/certificates` klasörüne koyun ve yeniden yükleyin. |
+| <span class="ci-msg">Bağlantı zaman aşımı 1 ile 300 saniye arasında olmalıdır.</span> | | |
+| <span class="ci-msg">Geçerli bir veritabanı adı girin.</span> | Geçersiz bakım veritabanı. | |
+| <span class="ci-msg">Bir … bağlantı profili zaten var. Düzenleyin veya değiştirin; ikinci bir profile izin verilmez.</span> | İki yönetici aynı anda bir profil oluşturdu. | Sayfayı yeniden yükleyin. |
+| <span class="ci-msg">Bağlantı profili başka biri tarafından değiştirildi. Yeniden yükleyin ve değişikliklerinizi tekrar uygulayın.</span> | Eşzamanlı bir değişiklik. | Yeniden yükleyin. |
+| <span class="ci-msg">Veritabanı bağlantılarını yönetmek için yönetici izni gereklidir.</span> | Kullanıcı yönetici değil. | |
+
+## Kullanım senaryoları {#use-cases}
+
+- **Büyük projeler PostgreSQL'de, diğerleri SQLite'ta.** Bağlantıyı kaydedin, varsayılanı SQLite olarak bırakın ve büyük projeleri
+  *Veritabanını değiştir* ile taşıyın. ContextIndex bunu önerir: 50.000 parçadan veya 1 GB boyuttan itibaren *Büyük SQLite projesi* bildirimi
+  görünür (`ContextIndex:Storage:LargeSqliteProjectChunks`, `LargeSqliteProjectSizeMb`).
+- **En az yetki.** `CREATEDB` yetkisine sahip bir hazırlık rolü (süper kullanıcı olmayan) ve bu yetkiye sahip olmayan ayrı bir çalışma zamanı rolü oluşturun.
+- **Bulutta yönetilen bir PostgreSQL.** Sertifika doğrulamasıyla Zorunlu TLS modu, sağlayıcının
+  `<data>/certificates` klasöründeki kök sertifikası ve etkinleştirilmiş pgvector; bkz. [PostgreSQL](../installation/postgresql).
+
+## İlgili sayfalar {#related-pages}
+
+- [Veritabanı](./database): yönetim veritabanı.
+- [İlk çalıştırma kurulumu](../getting-started/first-run-setup#what-test-connection-checks): her denetim ve çözümü.
+- [PostgreSQL bağlantı sorunları](../troubleshooting/postgresql-connection).

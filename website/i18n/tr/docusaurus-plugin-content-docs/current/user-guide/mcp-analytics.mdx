@@ -1,0 +1,181 @@
+---
+title: MCP analizi
+description: Kodlama ajanlarının ve diğer MCP istemcilerinin HTTP ve stdio üzerinden yaptığı MCP aracı çağrıları - etkin oturumlar, MCP uç noktası, araç, istemci, kullanıcı ve proje başına çağrılar, hatalar, gecikme ve tahmini token sayısı.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**MCP analizi**, MCP istemcilerinin (kodlama ajanları, IDE asistanları, sohbet uygulamaları) ContextIndex ile neler yaptığını gösterir: hangi araçları
+çağırdıklarını, ne sıklıkla çağırdıklarını, çağrıların ne kadar hızlı olduğunu, hangi hatalarla karşılaştıklarını ve ne kadar metin aldıklarını. Uzak MCP uç noktasının
+(`/mcp`, HTTP) ve aynı veritabanını kullanan, `contextindex mcp` ile başlatılmış yerel MCP sunucularının (stdio) çağrılarını sayar. Yalnızca toplu veriler
+saklanır: araç adları, sonuç durumları, süreler ve boyutlar; bağımsız değişkenler, istemler veya sonuçlar hiçbir zaman saklanmaz.
+
+Kenar çubuğunda **İzleme → MCP analizi** altından açın (adres: `/monitoring/mcp`). Yalnızca yöneticiler görebilir.
+[İşlemler panosu](./operations-dashboard), *MCP çağrıları (1 sa)* kutucuğundan buraya bağlantı verir.
+
+## Sayfa {#the-page}
+
+<Screenshot
+  name="mcp-analytics/page"
+  alt="MCP analizi: filtreler, oturumlar ve MCP uç noktası ile son saatteki araç çağrılarının temel göstergeleri"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'sessions'},
+    {n: 3, region: 'totals'},
+  ]}
+/>
+
+1. [Filtreler](#filters).
+2. [Oturumlar ve MCP uç noktası](#sessions-and-the-mcp-endpoint).
+3. [Araç çağrılarının temel göstergeleri](#key-figures), ardından grafikler, [araç tablosu](#tools) ve
+   [dağılımlar](#breakdowns).
+
+Üst bölümde <span class="ci-ui">CSV olarak dışa aktar</span> (geçerli görünüm,
+`GET /api/v1/admin/monitoring/requests/export?format=csv&channel=mcp` üzerinden) ve <span class="ci-ui">Yenile</span> bulunur; sayfa
+kendiliğinden yenilenmez. Araçlara göre gruplandırılmış son 24 saati göstererek açılır; ekran görüntüleri son saati gösterir (`?range=1h`).
+
+## Filtreler {#filters}
+
+<Screenshot
+  name="mcp-analytics/filters"
+  alt="MCP analizi filtreleri: zaman aralığı, gruplandırma ölçütü, aktarım, kullanıcı, proje, API anahtarı, kimlik doğrulama yöntemi, OAuth istemci kimliği, MCP aracı ve düğmeler"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'group-by'},
+    {n: 3, region: 'transport'},
+    {n: 4, region: 'user'},
+    {n: 5, region: 'project'},
+    {n: 6, region: 'api-key'},
+    {n: 7, region: 'auth-method'},
+    {n: 8, region: 'client'},
+    {n: 9, region: 'tool'},
+    {n: 10, region: 'buttons'},
+  ]}
+/>
+
+| # | Filtre | Değerler | Etki |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Zaman aralığı</span> | Hazır seçenekler ve <span class="ci-ui">Özel</span> | Varsayılan: <span class="ci-ui">24 sa</span>. Bkz. [Zaman aralığı](./api-analytics#the-time-range). |
+| 2 | <span class="ci-ui">Gruplandırma ölçütü</span> | <span class="ci-ui">Uç nokta / araç</span> (varsayılan: araç), <span class="ci-ui">Aktarım</span>, <span class="ci-ui">Kullanıcı</span>, <span class="ci-ui">API anahtarı</span>, <span class="ci-ui">OAuth istemcisi</span>, <span class="ci-ui">İstemci etiketi (kendi bildirdiği)</span>, <span class="ci-ui">Çağıran</span>, <span class="ci-ui">Proje</span>, <span class="ci-ui">Durum kodu</span>, <span class="ci-ui">Durum sınıfı</span>, <span class="ci-ui">Kimlik doğrulama yöntemi</span> | [Tablonun](#tools) gruplandırma boyutu. |
+| 3 | <span class="ci-ui">Aktarım</span> | <span class="ci-ui">Tüm aktarımlar</span>, <span class="ci-ui">HTTP</span>, <span class="ci-ui">stdio (yerel)</span> | Uzak uç nokta veya yerel stdio sunucuları. |
+| 4 | <span class="ci-ui">Kullanıcı</span> | <span class="ci-ui">Tüm kullanıcılar</span> veya tek bir kullanıcı | |
+| 5 | <span class="ci-ui">Proje</span> | <span class="ci-ui">Tüm projeler</span> veya tek bir proje kimliği | Bu projeyi belirten çağrılar. |
+| 6 | <span class="ci-ui">API anahtarı</span> | <span class="ci-ui">Tüm API anahtarları</span> veya tek bir anahtar | |
+| 7 | <span class="ci-ui">Kimlik doğrulama yöntemi</span> | <span class="ci-ui">Tüm yöntemler</span>, <span class="ci-ui">API anahtarı</span>, <span class="ci-ui">OAuth token'ı</span>, <span class="ci-ui">Tarayıcı oturumu</span>, <span class="ci-ui">Yerel (stdio)</span>, <span class="ci-ui">Diğer</span> | *Yerel (stdio)*, yerel kullanıcı olarak çalışan bir yerel stdio sunucusunun çağrılarıdır. |
+| 8 | <span class="ci-ui">OAuth istemci kimliği</span> | Metin | Bir OAuth istemcisinin tam istemci kimliği (bkz. [OAuth istemcileri](../administration/oauth-clients)). |
+| 9 | <span class="ci-ui">MCP aracı (tam ad)</span> | Metin, örneğin `search_knowledge` | Yalnızca bu araç. [MCP araçları](../mcp/tools) sayfasında araçlar listelenir. |
+| 10 | <span class="ci-ui">Filtreleri uygula</span>, <span class="ci-ui">Filtreleri temizle</span> | | Liste seçimleri hemen, metin alanları ise <span class="ci-ui">Filtreleri uygula</span> veya Enter ile uygulanır. <span class="ci-ui">Filtreleri temizle</span> varsayılanları geri yükler. |
+
+## Oturumlar ve MCP uç noktası {#sessions-and-the-mcp-endpoint}
+
+<Screenshot
+  name="mcp-analytics/sessions"
+  alt="Etkin stdio oturumları, etkin HTTP istemcileri, MCP uç noktası istekleri ve MCP uç noktasının P95 değeri"
+  marks={[
+    {n: 1, region: 'stdio'},
+    {n: 2, region: 'http'},
+    {n: 3, region: 'endpoint'},
+    {n: 4, region: 'endpoint-latency'},
+  ]}
+/>
+
+| # | Gösterge | Gösterdiği |
+|---|---|---|
+| 1 | <span class="ci-ui">Etkin stdio oturumları</span> | <span class="ci-ui">son 5 dakikada çağrısı olan</span> yerel stdio MCP sunucuları. |
+| 2 | <span class="ci-ui">Etkin HTTP istemcileri</span> | Son 5 dakikada `/mcp` uç noktasına başarılı istek gönderen, kimliği doğrulanmış benzersiz çağıranlar. HTTP aktarımı oturum tutmadığı için bu gösterge bağlantıları değil, çağıranları sayar. |
+| 3 | <span class="ci-ui">MCP uç noktası istekleri</span> | Aralık içinde `/mcp` uç noktasına gönderilen tüm HTTP istekleri (bir araç çağrısı birden fazla istek içerebilir); <span class="ci-ui">… kimlik doğrulama hatası · … hız sınırına takıldı</span> bilgisiyle birlikte. |
+| 4 | <span class="ci-ui">MCP uç noktası P95</span> | Uç noktanın yanıt süresinin 95. yüzdelik değeri, <span class="ci-ui">Hata oranı …</span> bilgisiyle birlikte. |
+
+1 ve 2 numaralı göstergeler, seçilen aralıktan bağımsız olarak her zaman son 5 dakikayı gösterir. Uç nokta araçları bilmediği için *MCP aracı* filtresi
+ayarlandığında 3 ve 4 numaralı göstergeler gizlenir. Uç nokta isteklerinin ayrıntıları, [API
+analizi](./api-analytics) sayfasında <span class="ci-ui">MCP uç noktası (HTTP)</span> kanalıyla görüntülenir.
+
+## Temel göstergeler {#key-figures}
+
+<Screenshot
+  name="mcp-analytics/totals"
+  alt="Araç çağrılarının temel göstergeleri: istekler, başarısızlıklar, gecikme, ortalama yanıt boyutu, reddedilenler, zaman aşımları ve iptaller, benzersiz çağıranlar, tahmini token sayısı"
+  marks={[
+    {n: 1, region: 'requests'},
+    {n: 2, region: 'failures'},
+    {n: 3, region: 'latency'},
+    {n: 4, region: 'payload'},
+    {n: 5, region: 'rejected'},
+    {n: 6, region: 'timeouts'},
+    {n: 7, region: 'callers'},
+    {n: 8, region: 'tokens'},
+  ]}
+/>
+
+1 ile 7 arasındaki göstergeler, **araç çağrısı** başına sayılan [istek analizi](./api-analytics#key-figures) göstergeleridir: başarısızlık, hatayla
+sonuçlanan bir araç çağrısıdır (örneğin mevcut olmayan bir belge). 8 numaralı gösterge:
+
+| # | Gösterge | Gösterdiği |
+|---|---|---|
+| 8 | <span class="ci-ui">Tahmini token sayısı</span> | <span class="ci-ui">Döndürülen karakterler / 4 (bir tahmin)</span>: araçların istemcilerin dil modellerine yaklaşık ne kadar metin döndürdüğü. İngilizce metinler için yaygın bir yaklaşık hesaplama yöntemidir; bir tokenizer sayımı değildir. |
+
+Göstergelerin altında, araç çağrısı başına hesaplanan, API analizi sayfasındakiyle aynı [grafikler](./api-analytics#charts) yer alır.
+
+## Araçlar {#tools}
+
+<Screenshot name="mcp-analytics/tools" alt="Uç nokta / araç bazında en çok tablosu: her MCP aracı için çağrılar, çağrı hızı, hata oranı, gecikme yüzdelikleri, ortalama yanıt boyutu ve tahmini token sayısı" />
+
+<span class="ci-ui">… bazında en çok</span>, *Gruplandırma ölçütü* gruplarını listeler; varsayılan olarak her araç (`search_knowledge`, `find_entities`,
+`get_document` vb.) listelenir. Sütunlar [API analizi tablosundaki](./api-analytics#the-table) gibidir; reddedilen istekler yerine
+<span class="ci-ui">Tahmini token sayısı</span> bulunur. *Gruplandırma ölçütü* olarak <span class="ci-ui">İstemci etiketi
+(kendi bildirdiği)</span> seçildiğinde her satırda <span class="ci-ui">kendi bildirdiği (güvenilmez)</span> yazar.
+
+## Dağılımlar {#breakdowns}
+
+<Screenshot
+  name="mcp-analytics/breakdowns"
+  alt="Aktarıma, kimliği doğrulanmış istemciye, istemci etiketine, kullanıcıya ve projeye göre araç çağrıları"
+  marks={[
+    {n: 1, region: 'transport'},
+    {n: 2, region: 'caller'},
+    {n: 3, region: 'client-label'},
+    {n: 4, region: 'user'},
+    {n: 5, region: 'project'},
+  ]}
+/>
+
+Aynı çağrıları gösteren beş küçük tablo; her birinde <span class="ci-ui">İstekler</span>, <span class="ci-ui">Hata oranı</span>,
+<span class="ci-ui">P95</span> ve <span class="ci-ui">Token (tahmini)</span> sütunları bulunur, her sayfada beş satır gösterilir:
+
+1. <span class="ci-ui">Aktarıma göre</span>: `http` ve `stdio`.
+2. <span class="ci-ui">Kimliği doğrulanmış istemciye göre</span>: <span class="ci-ui">OAuth istemcisi veya API anahtarı (sunucu tarafından doğrulanmış).</span>
+   Satırlarda <span class="ci-ui">OAuth istemcisi …</span>, <span class="ci-ui">API anahtarı …</span> (anahtarın adı) veya
+   <span class="ci-ui">Kullanıcı …</span> yazar.
+3. <span class="ci-ui">İstemci etiketine göre</span>: <span class="ci-ui">MCP istemcisinin kendisi hakkında bildirdiği clientInfo adı;
+   doğrulanmaz.</span>, <span class="ci-ui">kendi bildirdiği (güvenilmez)</span> olarak işaretlenir. Ekran görüntüsünde iki istemci kendilerini
+   `coding-agent` ve `docs-assistant` olarak adlandırmıştır. Her istemci istediği adı gönderebilir; bu nedenle kararlarınızı hiçbir zaman bu ada dayandırmayın; bu adın kaydedilmesi
+   [İzleme ayarları](../administration/monitoring) bölümünden kapatılabilir.
+4. <span class="ci-ui">Kullanıcıya göre</span>.
+5. <span class="ci-ui">Projeye göre</span>: çağrıların belirttiği projeler; tüm projeleri kapsayan çağrılar için
+   <span class="ci-ui">(yok)</span>.
+
+## Mesajlar {#messages}
+
+| Mesaj | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg">Analiz verileri yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui">Yeniden dene</span> seçeneğini kullanın; sunucu günlüğünü kontrol edin. |
+| <span class="ci-ui">Bu dönemde istek yok.</span>, <span class="ci-ui">Veri yok.</span> | Aralık içinde veya bu filtrelerle eşleşen araç çağrısı yok. | Daha uzun bir aralık seçin veya <span class="ci-ui">Filtreleri temizle</span> seçeneğini kullanın. Bir istemcinin çağrıları hiç görünmüyorsa bu sunucuya bağlandığını (bkz. [Bir istemci bağlama](../mcp/connect-a-client)) ve izlemenin açık olduğunu kontrol edin. |
+| Çok sayıda <span class="ci-ui">Reddedilen (429, 401/403)</span> | Yanlış, süresi dolmuş veya iptal edilmiş bir anahtar ya da token kullanan veya hız sınırını aşan bir istemci (`ContextIndex:RateLimiting:ApiRequestsPerMinute`; varsayılan olarak `ContextIndex:RemoteMcp:RequestsPerMinute`, API anahtarı, kullanıcı veya adres başına dakikada 240 istek). | İstemciye geçerli bir anahtar ([API Erişimi](./api-access)) veya token verin; çağrılar meşruysa sınırı yükseltin. |
+
+## Kullanım senaryoları {#use-cases}
+
+- **Ajanlar hangi araçları kullanıyor?** <span class="ci-ui">7 gün</span> boyunca varsayılan görünüm: sık `search_knowledge` çağrılarıyla birlikte
+  az sayıda `get_document` çağrısı olması, genellikle arama sonuçlarının soruyu zaten yanıtladığı anlamına gelir.
+- **Çok token tüketen bir istemci.** Araçları <span class="ci-ui">Tahmini token sayısı</span> sütununa göre sıralayın, ardından istemcinin API anahtarına göre filtreleyin: büyük
+  `get_document` sonuçları, istemci tarafından `maxLines` ile sınırlandırılabilir.
+- **Yerel sunucuyu hâlâ kim kullanıyor?** <span class="ci-ui">Aktarım</span> için <span class="ci-ui">stdio (yerel)</span> ve
+  <span class="ci-ui">Etkin stdio oturumları</span>.
+- **Tek bir aracın hataları.** Aracı <span class="ci-ui">MCP aracı (tam ad)</span> alanına girin ve
+  <span class="ci-ui">Proje</span> ölçütüne göre gruplandırın.
+
+## İlgili sayfalar {#related-pages}
+
+- [API analizi](./api-analytics): ortak zaman aralığı, göstergeler ve grafikler ile MCP uç noktasının HTTP istekleri.
+- [MCP](../mcp/) ve [MCP araçları](../mcp/tools).
+- [Uzak MCP](../mcp/remote-mcp).
+- [İşlemler panosu](./operations-dashboard).

@@ -1,0 +1,212 @@
+---
+title: "Windows'ta kurulum"
+description: "Windows x64 üzerinde sürüm arşivinden ContextIndex kurulumu: indirme, doğrulama, başlatma, CLI'yi PATH'e ekleme, oturum açıldığında başlatma, hizmet olarak çalıştırma, güvenlik duvarı, yapılandırma ve GPU sürücüleri."
+---
+
+Bu sayfada, kişisel kullanımınız için **Windows 10 veya 11 (x64)** üzerinde sürüm arşivinden kurulum anlatılmaktadır. Bir ekip sunucusu için bu sayfayı
+[Dağıtım modları](../administration/deployment-modes) ile birlikte okuyun.
+
+## Gereksinimler {#requirements}
+
+- Windows x64. Windows on ARM için sürüm arşivi yoktur.
+- .NET kurulumu gerekmez: arşiv, çalışma zamanını içerir.
+- İsteğe bağlı: Git'e duyarlı dizinleme (dallar, commit'ler, commit edilmemiş
+  değişiklikler, Git referansları, uzak aynalar) için `PATH` üzerinde [Git for Windows](https://git-scm.com/download/win).
+- İsteğe bağlı: yerel yapay zekâ sohbetinde GPU hızlandırması için güncel bir GPU sürücüsü (bkz. [GPU sürücüleri](#gpu-drivers)).
+
+## 1. İndirin ve doğrulayın {#1-download-and-verify}
+
+Projenin GitHub Releases sayfasından `contextindex-<version>-win-x64.zip` ve `SHA256SUMS.txt` dosyalarını indirin. Sağlama toplamını
+PowerShell'de karşılaştırın:
+
+```powershell
+$expected = (Select-String -Path .\SHA256SUMS.txt -Pattern 'win-x64.zip').Line.Split(' ')[0]
+$actual   = (Get-FileHash .\contextindex-<version>-win-x64.zip -Algorithm SHA256).Hash.ToLower()
+$expected -eq $actual   # True
+```
+
+Önerilen: `SHA256SUMS.txt` dosyasının imzasını cosign ile ve isteğe bağlı olarak derleme kökenini GitHub CLI ile
+(`gh attestation verify .\contextindex-<version>-win-x64.zip --repo context-index/ContextIndex`) denetleyin; her iki komut da
+[İndirilen dosyayı doğrulama](./verify-download#signature) sayfasındadır.
+
+## 2. Arşivi açın {#2-extract}
+
+Arşivi kendine ait bir klasöre, örneğin `%LOCALAPPDATA%\Programs` altında açın:
+
+```powershell
+$target = "$env:LOCALAPPDATA\Programs\ContextIndex"
+New-Item -ItemType Directory -Force $target | Out-Null
+Expand-Archive .\contextindex-<version>-win-x64.zip -DestinationPath $target
+# result: %LOCALAPPDATA%\Programs\ContextIndex\contextindex-<version>-win-x64\web and \cli
+```
+
+Her sürüm için ayrı bir klasör kullanın: [yükseltme](./upgrading) sırasında yeni sürüm, eski sürümün yanına açılır ve hiçbir zaman çalışmakta olan dosyaların üzerine yazılmaz.
+Kendi profilinize kurulum yaptığınızda yönetici hakları gerekmez.
+
+## 3. Başlatın {#3-start}
+
+Web ana bilgisayarını başlatın:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
+```
+
+veya Dosya Gezgini'nde `web\ContextIndex.Web.exe` dosyasına çift tıklayın. Bir konsol penceresinde günlük gösterilir:
+
+```text
+info: ContextIndex.Startup[0]
+      ContextIndex data directory: C:\Users\<you>\AppData\Local\ContextIndex; database: Sqlite (default); deployment mode: Local
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5184
+```
+
+**http://127.0.0.1:5184** adresini açın ve [ilk çalıştırma kurulumunu](../getting-started/first-run-setup) tamamlayın. Konsol penceresini kapatmak (veya
+<kbd>Ctrl</kbd>+<kbd>C</kbd>) ContextIndex'i durdurur; devam eden dizinleme çalışmaları <span class="ci-ui">Kesintiye uğradı</span> olarak işaretlenir ve sonraki
+başlatmada artımlı olarak devam eder.
+
+### SmartScreen {#smartscreen}
+
+Windows ikili dosyaları Authenticode ile imzalanmamıştır. İndirilen bir arşivdeki `ContextIndex.Web.exe` dosyasını ilk kez başlattığınızda
+Microsoft Defender SmartScreen, *Windows protected your PC* mesajını gösterebilir. Önce indirilen dosyayı `SHA256SUMS.txt` ile denetleyin, ardından
+*More info* → *Run anyway* seçeneklerini seçin. Alternatif olarak, arşivi açmadan önce indirme işaretini kaldırın:
+`Unblock-File .\contextindex-<version>-win-x64.zip`. Smart App Control ve diğer ayrıntılar:
+[İndirilen dosyayı doğrulama](./verify-download#windows-smartscreen).
+
+## 4. CLI'yi PATH'e ekleyin {#4-put-the-cli-on-the-path}
+
+Komut satırı aracı `cli\contextindex.exe` dosyasıdır. `contextindex` komutunun her terminalde çalışması ve
+kodlama ajanlarının `contextindex mcp` komutunu başlatabilmesi için klasörü kullanıcı `PATH` değişkenine ekleyin:
+
+```powershell
+$cli = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\cli"
+[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ";$cli", 'User')
+# open a new terminal, then:
+contextindex info
+```
+
+`contextindex info` komutu sürümü, veri dizinini, veritabanını ve kurulu modelleri JSON olarak yazdırır. Bir yükseltmeden sonra
+`PATH` girdisini yeni klasöre göre değiştirin (veya MCP yapılandırmanızda mutlak yolu kullanın).
+
+## 5. Oturum açıldığında otomatik başlatın {#5-start-automatically-at-sign-in}
+
+ContextIndex'in sistem tepsisi simgesi veya otomatik başlatma ayarı yoktur. Oturum açtığınızda başlatmak için Görev Zamanlayıcı'yı kullanın:
+
+```powershell
+$exe = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
+$action  = New-ScheduledTaskAction -Execute $exe -WorkingDirectory (Split-Path $exe)
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName 'ContextIndex' -Action $action -Trigger $trigger -Settings $settings
+```
+
+- `-ExecutionTimeLimit 0` seçeneği, Windows'un görevi durdurmasına neden olan varsayılan üç günlük sınırı kaldırır.
+- Görev, sizin hesabınız altında ve sizin oturumunuzda çalışır: veri dizini, anahtar halkası ve GPU, elle
+  başlattığınızda kullanılanlarla aynıdır. Oturum açıldığında bir konsol penceresi açılır; bu pencereyi simge durumuna küçültün.
+- `Stop-ScheduledTask ContextIndex` komutuyla durdurun, `Unregister-ScheduledTask ContextIndex` komutuyla kaldırın.
+
+## Windows hizmeti olarak çalıştırma {#run-as-a-windows-service}
+
+Web ana bilgisayarı yerel olarak bir Windows hizmeti şeklinde çalışır: durumunu Hizmet Denetim Yöneticisi'ne bildirir,
+içerik kökü olarak `ContextIndex.Web.exe` dosyasının klasörünü kullanır ve uyarılarla hataları Olay Günlüğü'ne de yazar. Arşivi
+makine genelinde kullanılan bir klasöre (örneğin `C:\Program Files\ContextIndex`) açın, ardından **yönetici olarak açılmış** bir PowerShell'de şunu çalıştırın:
+
+```powershell
+& "C:\Program Files\ContextIndex\contextindex-<version>-win-x64\cli\contextindex.exe" service install
+contextindex service status
+```
+
+[`contextindex service install`](../cli/service.md) komutu `ContextIndex` hizmetini kaydeder (başlangıç türü *Automatic (Delayed Start)*, hesap
+*LocalService*, hatalardan sonra yeniden başlatma), veri dizini olarak `C:\ProgramData\ContextIndex` dizinini atar, Olay Günlüğü kaynağını kaydeder ve
+hizmeti başlatır. Ayrıntılar, seçenekler ve güncellemeler: [Hizmet olarak çalıştırma](../administration/running-as-a-service.md#windows-service).
+
+| Konu | Nedeni |
+|---|---|
+| Hizmetin **kendi veri dizini** vardır | Varsayılan veri dizini, işlemi çalıştıran hesaba aittir. Hizmet, sizin `%LOCALAPPDATA%\ContextIndex` dizininiz yerine `C:\ProgramData\ContextIndex` dizinini kullanır: ilk başlatılması, kendi ilk çalıştırma kurulumu olan yeni bir kurulumdur. Mevcut kurulumunuzu hizmet üzerinden sunmak için [Mevcut kurulum](../administration/running-as-a-service.md#existing-installation) bölümüne bakın. |
+| Aynı hesabı kalıcı olarak kullanın | Windows'ta anahtar halkası, ContextIndex'i çalıştıran hesap için DPAPI ile korunur. Başka bir hesap bunun şifresini çözemez: kullanıcıların yeniden oturum açması gerekir; kaydedilmiş veritabanı parolaları ve yönetim veritabanının PostgreSQL bağlantısı okunamaz. |
+| CLI'yi hizmetin veri diziniyle çalıştırın | `contextindex --data C:\ProgramData\ContextIndex …`. Kayıtlı gizli bilgilere ihtiyaç duyan komutlar, hizmet hesabının anahtar halkasına ihtiyaç duyar; bunlar için web arayüzünü kullanın. |
+| Kaynak klasörler hizmet hesabı tarafından okunabilmelidir | *LocalService*, kullanıcı profilinizi okuyamaz ve ağ paylaşımlarını anonim olarak okur. Okuma erişimi verin (`icacls D:
+epos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) veya `--account NetworkService` seçeneğini kullanın. |
+| Yapay zekâ sohbetinin CPU üzerinde çalışmasını bekleyin | Hizmetler masaüstü oturumu olmadan çalışır; GPU sürücüsünün Vulkan yükleyicisi bu ortamda çoğu zaman kullanılamaz (*The Vulkan driver could not be initialized*). |
+| Günlükler | Uyarılar ve hatalar (tek seferlik kurulum token'ı dahil) Olay Görüntüleyicisi'nde bulunur: *Windows Logs → Application*, kaynak `ContextIndex`. |
+
+Kişisel kurulum için [zamanlanmış görev](#5-start-automatically-at-sign-in) daha basittir ve veri dizininizi ve
+GPU'yu kullanmaya devam eder.
+
+## Güvenlik duvarı ve ağ {#firewall-and-network}
+
+Yerel modda ContextIndex yalnızca `127.0.0.1:5184` adresini dinler. Diğer bilgisayarlardan hiçbir şeye erişilemez ve Windows
+bir güvenlik duvarı kuralı istemez.
+
+**Başka bir bağlantı noktası.** `--urls` seçeneğiyle başlatın:
+
+```powershell
+.\ContextIndex.Web.exe --urls http://127.0.0.1:5185
+```
+
+veya `ASPNETCORE_URLS` ortam değişkenini ayarlayın. Bağlantı noktası kullanımda ise başlatma, web sunucusundan gelen *address already in use* hatasıyla
+başarısız olur; başka bir bağlantı noktası seçin.
+
+**Diğer bilgisayarlardan erişim.** Bu işlem, kişisel kurulumu bir sunucuya dönüştürür. Gerçek bir ekip kurulumunu tercih edin (HTTPS kullanan
+bir ters proxy arkasında Merkezi mod, bkz. [Dağıtım modları](../administration/deployment-modes)). Yine de güvenilir bir
+ağda denemek isterseniz:
+
+1. Tüm arayüzleri dinleyin: `--urls http://0.0.0.0:5184`.
+2. Diğer kullanıcıların kullandığı ana bilgisayar adına izin verin: Yerel modda yalnızca `localhost`, `127.0.0.1` ve `[::1]` kabul edilir, diğer tüm ana bilgisayar adları
+   *400 Bad Request* yanıtı alır. `AllowedHosts` ayarını belirtin, örneğin `$env:AllowedHosts = 'localhost;127.0.0.1;mypc.lan'`.
+3. Güvenlik duvarında bağlantı noktasına izin verin (yönetici olarak):
+   `New-NetFirewallRule -DisplayName 'ContextIndex' -Direction Inbound -Protocol TCP -LocalPort 5184 -Action Allow -Profile Private`.
+4. İlk çalıştırma kurulumu için konsoldaki veya günlükteki kurulum token'ı gerekir (hangi bilgisayardan erişildiğine bakılmaksızın); başka bir bilgisayardan oturum açma girişimleri de
+   kilitleme sayacına dahil edilir (5 yanlış parola hesabı 15 dakika boyunca kilitler).
+
+## Yapılandırma {#configuration}
+
+Web arayüzünde bulunmayan ayarlar, yapılandırma anahtarlarıdır (bkz.
+[yapılandırma başvurusu](../administration/configuration-reference)). Windows'ta bunları, ayırıcı olarak `__`
+kullanarak **kullanıcı ortam değişkenleri** şeklinde ayarlayın:
+
+```powershell
+[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'D:\ContextIndex\data', 'User')
+```
+
+Ortam değişkenleri yükseltmelerden sonra korunur ve web ana bilgisayarı **ve** CLI tarafından okunur. `web\appsettings.json` dosyası da web
+ana bilgisayarı için çalışır, ancak her yeni sürümde değiştirilir ve CLI bu dosyayı okumaz.
+
+## GPU sürücüleri {#gpu-drivers}
+
+Yerel yapay zekâ sohbeti, her güncel GPU sürücüsünün kurduğu **Vulkan** üzerinden GPU kullanır (`C:\Windows\System32\vulkan-1.dll`). GPU
+üreticinizin (NVIDIA, AMD veya Intel) güncel sürücüsünü kurun; CUDA veya başka bir SDK gerekmez. **Yapay zekâ → Yerel yapay zekâ modelleri** sayfası,
+GPU'nun kullanılıp kullanılmadığını ve kullanılmıyorsa nedenini gösterir. Uzak Masaüstü oturumlarında ve GPU'ya erişimi olmayan hesaplarda CPU'ya geçilir. Bkz.
+[GPU kullanılmıyor](../troubleshooting/gpu-not-used).
+
+Sürüm arşivi, Windows'un DirectML bileşenini (Windows 11) kullanarak herhangi bir DirectX 12 GPU üzerinde **DirectML** aracılığıyla
+embedding de üretir. Windows 10'da sistemin DirectML bileşeni çok eskidir: **Yapay zekâ → Modeller ve Embedding'ler → Donanım**, Microsoft'un yeniden dağıtılabilir DirectML paketini sunar (nuget.org veya
+aynanızdan bir kez yaklaşık 193 MB indirilir, veri dizininde yaklaşık 18 MB tutulur; `api.nuget.org` adresine giden HTTPS bağlantısı gerekir veya
+`ContextIndex__Embeddings__DirectMlFeed` ayarını `off` değerine ayarlayın). Bkz. [Windows 10'da DirectML](../user-guide/models-and-embeddings#directml-on-windows-10).
+Her GPU hatasında CPU'ya geçilir.
+
+## Dosyalar ve klasörler {#files-and-folders}
+
+| Yol | İçerik |
+|---|---|
+| `%LOCALAPPDATA%\Programs\ContextIndex\contextindex-<version>-win-x64\` | Program (arşivi açtığınız konum) |
+| `%LOCALAPPDATA%\ContextIndex\` | [Veri dizini](../administration/data-directory): veritabanları, anahtar halkası, modeller, yedekler |
+
+ContextIndex kayıt defteri girdisi oluşturmaz ve `Program Files` konumuna hiçbir şey yazmaz. Bkz. [Kaldırma](./uninstall).
+
+## Sorun giderme {#troubleshooting}
+
+| Belirti | Neden | Çözüm |
+|---|---|---|
+| Konsol penceresi hemen kapanıyor | Başlatma hatası; mesaj pencereyle birlikte kaybolur. | Hatayı okumak için bir PowerShell penceresinden başlatın. |
+| *address already in use* | Başka bir program (veya ikinci bir ContextIndex) 5184 bağlantı noktasını kullanıyor. | Diğer işlemi durdurun veya `--urls` seçeneğiyle başka bir bağlantı noktası kullanın. |
+| Tarayıcı *400 Bad Request* gösteriyor | Sayfa, Yerel modda `localhost` veya `127.0.0.1` dışında bir ana bilgisayar adıyla açılmıştır. | `http://127.0.0.1:5184` adresini kullanın veya `AllowedHosts` ayarını belirtin. |
+| `contextindex` komutu tanınmıyor | `cli` klasörü `PATH` üzerinde değildir veya terminal değişiklikten önce açılmıştır. | Klasörü ekleyin (4. adım) ve yeni bir terminal açın. |
+| Başka bir hesaba geçtikten sonra herkesin yeniden oturum açması gerekiyor ve kayıtlı PostgreSQL parolaları çalışmıyor | Anahtar halkası Windows hesabına bağlıdır (DPAPI). | Aynı hesabı kullanın veya parolaları yeniden girin. Bkz. [Yedekleme ve geri yükleme](./backup-and-restore#restore-on-another-machine). |
+
+Daha fazlası: [Sorun giderme](../troubleshooting/).
+
+## İlgili sayfalar {#related-pages}
+
+- [Hızlı başlangıç](../getting-started/quick-start)
+- [Yükseltme](./upgrading), [Yedekleme ve geri yükleme](./backup-and-restore), [Kaldırma](./uninstall)
+- [Veri dizini](../administration/data-directory)

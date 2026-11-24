@@ -1,0 +1,559 @@
+---
+title: Günlükler
+description: Erişim, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle ContextIndex HTTP API günlük uç noktaları.
+toc_max_heading_level: 2
+---
+
+Uygulama günlüğünde ve güvenlik günlüğünde arama, canlı takip, dışa aktarma, e-posta ile gönderme ve silme işlemleri ile güvenlik
+günlüğünün karma zincirinin bütünlük denetimi. Yalnızca yönetici oturumu ile kullanılabilir. Dışa aktarma, indirme, e-posta ile gönderme ve silme işlemleri
+[denetim günlüğüne](../../administration/security-and-audit) kaydedilir; silme işlemi için `DELETE` yazılarak onay verilmesi gerekir. Web arayüzünde:
+[Günlükler](../../administration/logs). Bu sayfanın nasıl okunacağı: [API başvurusu](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Uç nokta | Özet | Erişim |
+|---|---|---|
+| [`GET /api/v1/admin/logs`](#get-admin-logs) | Saklanan günlük kayıtlarında en yeni kayıtlar önce gelecek şekilde arama yapın (next: sonraki sayfanın imleci). | Yönetici |
+| [`GET /api/v1/admin/logs/newer`](#get-admin-logs-newer) | Canlı takip: 'after' imlecinden sonraki kayıtlar (en yeni kayıtlar önce) ve en yeni kaydın imleci. | Yönetici |
+| [`GET /api/v1/admin/logs/status`](#get-admin-logs-status) | Günlük deposunun klasörü, boyutları, dosyaları, en eski günü, boş alanı ve uyarıları. | Yönetici |
+| [`GET /api/v1/admin/logs/folder-check`](#get-admin-logs-folder-check) | Bir klasörün (yerel, eşlenmiş sürücü veya UNC paylaşımı) yazılabilir olup olmadığı ve boş alanı. | Yönetici |
+| [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | Filtrelenen kayıtları JSON Lines (format=jsonl) veya elektronik tablolar için CSV (format=csv) biçiminde indirin; denetim günlüğüne kaydedilir. | Yönetici |
+| [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | Bir akışa ve gün aralığına ait günlük dosyalarının tamamını ZIP olarak indirin; denetim günlüğüne kaydedilir. | Yönetici |
+| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Filtrelenen kayıtları veya dosyaların tamamını ZIP olarak e-posta ile gönderin (Yönetim → Bildirimler bölümündeki SMTP, en fazla 10 MB); denetim günlüğüne kaydedilir. | Yönetici |
+| [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | "DELETE" yazılarak verilen onayın ardından günlük dosyalarını silin (tümü veya olderThan ile belirtilen tarihten önceki günler); denetim günlüğüne kaydedilir. | Yönetici |
+| [`GET /api/v1/admin/logs/security/verify`](#get-admin-logs-security-verify) | Güvenlik günlüğünün karma zincirini doğrulayın (kopukluklar için dosya ve satır belirtilir). | Yönetici |
+
+## `GET /api/v1/admin/logs` {#get-admin-logs}
+
+Saklanan günlük kayıtlarında en yeni kayıtlar önce gelecek şekilde arama yapın (next: sonraki sayfanın imleci).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
+| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açma işlemleri) |
+| `text` | sorgu | dize | hayır |  | Tam metin: mesajı, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harfe duyarsız). |
+| `minLevel` | sorgu | dize, şu değerlerden biri: `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | hayır |  | Kayıtların en düşük düzeyi.<br/>İzin verilen değerler:<br/>- `Trace`: Her şey<br/>- `Debug`: Hata ayıklama ve üzeri<br/>- `Information`: Bilgi ve üzeri<br/>- `Warning`: Uyarılar ve hatalar<br/>- `Error`: Hatalar<br/>- `Critical`: Yalnızca kritik hatalar |
+| `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
+| `category` | sorgu | dize | hayır |  | Yalnızca kategorisi bu metinle başlayan kayıtlar. |
+| `traceId` | sorgu | dize | hayır |  | Yalnızca bu ize ait kayıtlar (W3C iz kimliği): bir isteğin günlüğe kaydettiği her şey. |
+| `requestId` | sorgu | dize | hayır |  | Yalnızca bu ASP.NET Core istek kimliğine ait kayıtlar. |
+| `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcıya ait kayıtlar (kullanıcı kimliği; güvenlik günlüğünde ayrıca işlemi yapanın adı). |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `channel` | sorgu | dize | hayır |  | Yalnızca bu kanaldaki isteklere ait kayıtlar.<br/>Yaygın değerler:<br/>- `ui`: Web arayüzü<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Arka plan işleri |
+| `cursor` | sorgu | dize | hayır |  | Sayfalama imleci: bu imleci next olarak döndüren sayfadan sonraki daha eski kayıtlar. |
+| `pageSize` | sorgu | tam sayı (int32) | hayır | `100` | Sayfa başına kayıt sayısı.<br/>Aralık: 1 ile 500. |
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Tamam | `application/json`: [`LogPage`](#schema-logpage) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs"
+```
+
+## `GET /api/v1/admin/logs/newer` {#get-admin-logs-newer}
+
+Canlı takip: 'after' imlecinden sonraki kayıtlar (en yeni kayıtlar önce) ve en yeni kaydın imleci.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
+| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açma işlemleri) |
+| `text` | sorgu | dize | hayır |  | Tam metin: mesajı, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harfe duyarsız). |
+| `minLevel` | sorgu | dize, şu değerlerden biri: `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | hayır |  | Kayıtların en düşük düzeyi.<br/>İzin verilen değerler:<br/>- `Trace`: Her şey<br/>- `Debug`: Hata ayıklama ve üzeri<br/>- `Information`: Bilgi ve üzeri<br/>- `Warning`: Uyarılar ve hatalar<br/>- `Error`: Hatalar<br/>- `Critical`: Yalnızca kritik hatalar |
+| `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
+| `category` | sorgu | dize | hayır |  | Yalnızca kategorisi bu metinle başlayan kayıtlar. |
+| `traceId` | sorgu | dize | hayır |  | Yalnızca bu ize ait kayıtlar (W3C iz kimliği): bir isteğin günlüğe kaydettiği her şey. |
+| `requestId` | sorgu | dize | hayır |  | Yalnızca bu ASP.NET Core istek kimliğine ait kayıtlar. |
+| `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcıya ait kayıtlar (kullanıcı kimliği; güvenlik günlüğünde ayrıca işlemi yapanın adı). |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `channel` | sorgu | dize | hayır |  | Yalnızca bu kanaldaki isteklere ait kayıtlar.<br/>Yaygın değerler:<br/>- `ui`: Web arayüzü<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Arka plan işleri |
+| `after` | sorgu | dize | hayır |  | Daha önce gösterilen en yeni kaydın imleci (önceki çağrının en yeni kaydı); en yeni dosya için boş bırakın. |
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Tamam | `application/json`: [`LogTail`](#schema-logtail) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/newer"
+```
+
+## `GET /api/v1/admin/logs/status` {#get-admin-logs-status}
+
+Günlük deposunun klasörü, boyutları, dosyaları, en eski günü, boş alanı ve uyarıları.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
+| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Tamam | `application/json`: [`LogStoreStatus`](#schema-logstorestatus) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/status"
+```
+
+## `GET /api/v1/admin/logs/folder-check` {#get-admin-logs-folder-check}
+
+Bir klasörün (yerel, eşlenmiş sürücü veya UNC paylaşımı) yazılabilir olup olmadığı ve boş alanı.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
+| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `folder` | sorgu | dize | hayır |  | Mutlak klasör yolu (yerel, eşlenmiş sürücü veya UNC paylaşımı); varsayılan klasör için boş bırakın. |
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Tamam | `application/json`: [`LogFolderCheck`](#schema-logfoldercheck) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/folder-check"
+```
+
+## `GET /api/v1/admin/logs/export` {#get-admin-logs-export}
+
+Filtrelenen kayıtları JSON Lines (format=jsonl) veya elektronik tablolar için CSV (format=csv) biçiminde indirin; denetim günlüğüne kaydedilir.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
+| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açma işlemleri) |
+| `text` | sorgu | dize | hayır |  | Tam metin: mesajı, özel durumu, kategorisi veya değerleri bu metni içeren kayıtlar (büyük/küçük harfe duyarsız). |
+| `minLevel` | sorgu | dize, şu değerlerden biri: `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | hayır |  | Kayıtların en düşük düzeyi.<br/>İzin verilen değerler:<br/>- `Trace`: Her şey<br/>- `Debug`: Hata ayıklama ve üzeri<br/>- `Information`: Bilgi ve üzeri<br/>- `Warning`: Uyarılar ve hatalar<br/>- `Error`: Hatalar<br/>- `Critical`: Yalnızca kritik hatalar |
+| `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
+| `category` | sorgu | dize | hayır |  | Yalnızca kategorisi bu metinle başlayan kayıtlar. |
+| `traceId` | sorgu | dize | hayır |  | Yalnızca bu ize ait kayıtlar (W3C iz kimliği): bir isteğin günlüğe kaydettiği her şey. |
+| `requestId` | sorgu | dize | hayır |  | Yalnızca bu ASP.NET Core istek kimliğine ait kayıtlar. |
+| `userId` | sorgu | dize | hayır |  | Yalnızca bu kullanıcıya ait kayıtlar (kullanıcı kimliği; güvenlik günlüğünde ayrıca işlemi yapanın adı). |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `channel` | sorgu | dize | hayır |  | Yalnızca bu kanaldaki isteklere ait kayıtlar.<br/>Yaygın değerler:<br/>- `ui`: Web arayüzü<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Arka plan işleri |
+| `format` | sorgu | dize, şu değerlerden biri: `jsonl`, `csv` | hayır | `jsonl` | Dışa aktarma biçimi.<br/>İzin verilen değerler:<br/>- `jsonl`: JSON Lines (satır başına bir kayıt)<br/>- `csv`: Elektronik tablolar için CSV |
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Tamam | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/export"
+```
+
+## `GET /api/v1/admin/logs/files` {#get-admin-logs-files}
+
+Bir akışa ve gün aralığına ait günlük dosyalarının tamamını ZIP olarak indirin; denetim günlüğüne kaydedilir.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
+| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `stream` | sorgu | dize, şu değerlerden biri: `app`, `security` | hayır | `app` | Hangi günlük: uygulama günlüğü veya güvenlik günlüğü.<br/>İzin verilen değerler:<br/>- `app`: Uygulama günlüğü<br/>- `security`: Güvenlik günlüğü (denetim olayları, oturum açma işlemleri) |
+| `from` | sorgu | dize (date) | hayır |  | Dosyaların ilk günü (yyyy-MM-dd, UTC). |
+| `to` | sorgu | dize (date) | hayır |  | Dosyaların son günü (yyyy-MM-dd, UTC). |
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Tamam | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/files"
+```
+
+## `POST /api/v1/admin/logs/email` {#post-admin-logs-email}
+
+Filtrelenen kayıtları veya dosyaların tamamını ZIP olarak e-posta ile gönderin (Yönetim → Bildirimler bölümündeki SMTP, en fazla 10 MB); denetim günlüğüne kaydedilir.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`LogMailRequest`](#schema-logmailrequest) |
+
+Örnek (Bugünün hataları):
+
+```json
+{
+  "to": "ops@example.org",
+  "query": {
+    "stream": "app",
+    "minLevel": "Error",
+    "from": "2026-11-22T00:00:00+00:00"
+  }
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Tamam | `application/json`: [`LogMailResult`](#schema-logmailresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"to":"ops@example.org","query":{"stream":"app","minLevel":"Error","from":"2026-11-22T00:00:00+00:00"}}' \
+  "http://127.0.0.1:5184/api/v1/admin/logs/email"
+```
+
+## `POST /api/v1/admin/logs/delete` {#post-admin-logs-delete}
+
+"DELETE" yazılarak verilen onayın ardından günlük dosyalarını silin (tümü veya olderThan ile belirtilen tarihten önceki günler); denetim günlüğüne kaydedilir.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`LogDeleteRequest`](#schema-logdeleterequest) |
+
+Örnek (Belirli bir günden önceki uygulama günlüğü dosyaları):
+
+```json
+{
+  "stream": "app",
+  "olderThan": "2026-01-01",
+  "confirmation": "DELETE"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Tamam | `application/json`: [`LogDeletionResult`](#schema-logdeletionresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"stream":"app","olderThan":"2026-01-01","confirmation":"DELETE"}' \
+  "http://127.0.0.1:5184/api/v1/admin/logs/delete"
+```
+
+## `GET /api/v1/admin/logs/security/verify` {#get-admin-logs-security-verify}
+
+Güvenlik günlüğünün karma zincirini doğrulayın (kopukluklar için dosya ve satır belirtilir).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü. |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
+| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlam | Gövde |
+|---|---|---|
+| `200` | Tamam | `application/json`: [`SecurityChainReport`](#schema-securitychainreport) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/security/verify"
+```
+
+## Şemalar {#schemas}
+
+Bu sayfadaki isteklerin ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+
+### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `type` | dize, null değer alabilir | hayır |  |
+| `title` | dize, null değer alabilir | hayır |  |
+| `status` | tam sayı (int32), null değer alabilir | hayır |  |
+| `detail` | dize, null değer alabilir | hayır |  |
+| `instance` | dize, null değer alabilir | hayır |  |
+| `errors` | dizeden dize dizisine eşleme | hayır |  |
+
+### `LogDeleteRequest` {#schema-logdeleterequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `stream` | dize | evet |  |
+| `olderThan` | dize (tarih), null değer alabilir | evet |  |
+| `confirmation` | dize | evet |  |
+
+### `LogDeletionResult` {#schema-logdeletionresult}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `stream` | dize | evet |  |
+| `files` | tam sayı (int32) | evet |  |
+| `entries` | tam sayı (int64) | evet |  |
+| `firstDay` | dize (tarih), null değer alabilir | evet |  |
+| `lastDay` | dize (tarih), null değer alabilir | evet |  |
+| `lastDeletedHash` | dize, null değer alabilir | evet |  |
+
+### `LogEntry` {#schema-logentry}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `timestamp` | dize (tarih-saat) | hayır |  |
+| `level` | dize | hayır |  |
+| `category` | dize | hayır |  |
+| `message` | dize | hayır |  |
+| `exception` | dize, null değer alabilir | hayır |  |
+| `eventId` | tam sayı (int32) | hayır |  |
+| `eventName` | dize, null değer alabilir | hayır |  |
+| `traceId` | dize, null değer alabilir | hayır |  |
+| `spanId` | dize, null değer alabilir | hayır |  |
+| `requestId` | dize, null değer alabilir | hayır |  |
+| `userId` | dize, null değer alabilir | hayır |  |
+| `projectId` | dize, null değer alabilir | hayır |  |
+| `channel` | dize, null değer alabilir | hayır |  |
+| `scope` | dizeden dizeye eşleme | hayır |  |
+| `action` | dize, null değer alabilir | hayır |  |
+| `actor` | dize, null değer alabilir | hayır |  |
+| `target` | dize, null değer alabilir | hayır |  |
+| `success` | mantıksal, null değer alabilir | hayır |  |
+| `ipAddress` | dize, null değer alabilir | hayır |  |
+| `credential` | dize, null değer alabilir | hayır |  |
+| `hash` | dize, null değer alabilir | hayır |  |
+| `previousHash` | dize, null değer alabilir | hayır |  |
+| `file` | dize | hayır |  |
+| `line` | tam sayı (int64) | hayır |  |
+
+### `LogFolderCheck` {#schema-logfoldercheck}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `folder` | dize | evet |  |
+| `writable` | mantıksal | evet |  |
+| `problem` | dize, null değer alabilir | evet |  |
+| `freeBytes` | tam sayı (int64), null değer alabilir | evet |  |
+
+### `LogMailRequest` {#schema-logmailrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `to` | dize | evet |  |
+| `query` | [`LogQuery`](#schema-logquery), null değer alabilir | hayır |  |
+| `filesStream` | dize, null değer alabilir | hayır |  |
+| `filesFrom` | dize (tarih), null değer alabilir | hayır |  |
+| `filesTo` | dize (tarih), null değer alabilir | hayır |  |
+
+### `LogMailResult` {#schema-logmailresult}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `sent` | mantıksal | evet |  |
+| `error` | dize, null değer alabilir | evet |  |
+| `attachmentBytes` | tam sayı (int64) | evet |  |
+
+### `LogPage` {#schema-logpage}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `entries` | [`LogEntry`](#schema-logentry) dizisi | evet |  |
+| `next` | dize, null değer alabilir | evet |  |
+| `truncated` | mantıksal | evet |  |
+| `scannedLines` | tam sayı (int64) | evet |  |
+
+### `LogQuery` {#schema-logquery}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `stream` | dize | hayır |  |
+| `text` | dize, null değer alabilir | hayır |  |
+| `minLevel` | dize, null değer alabilir | hayır |  |
+| `from` | dize (tarih-saat), null değer alabilir | hayır |  |
+| `to` | dize (tarih-saat), null değer alabilir | hayır |  |
+| `category` | dize, null değer alabilir | hayır |  |
+| `traceId` | dize, null değer alabilir | hayır |  |
+| `requestId` | dize, null değer alabilir | hayır |  |
+| `userId` | dize, null değer alabilir | hayır |  |
+| `projectId` | dize, null değer alabilir | hayır |  |
+| `channel` | dize, null değer alabilir | hayır |  |
+
+### `LogStoreStatus` {#schema-logstorestatus}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `enabled` | mantıksal | hayır |  |
+| `folder` | dize | evet |  |
+| `configuredFolder` | dize | evet |  |
+| `fallbackActive` | mantıksal | hayır |  |
+| `writable` | mantıksal | hayır |  |
+| `error` | dize, null değer alabilir | hayır |  |
+| `freeBytes` | tam sayı (int64), null değer alabilir | hayır |  |
+| `diskLow` | mantıksal | hayır |  |
+| `streams` | [`LogStreamStatus`](#schema-logstreamstatus) dizisi | evet |  |
+
+### `LogStreamStatus` {#schema-logstreamstatus}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `stream` | dize | evet |  |
+| `folder` | dize | evet |  |
+| `activeFile` | dize, null değer alabilir | hayır |  |
+| `totalBytes` | tam sayı (int64) | hayır |  |
+| `files` | tam sayı (int32) | hayır |  |
+| `oldestDay` | dize (tarih), null değer alabilir | hayır |  |
+| `capReached` | mantıksal | hayır |  |
+| `dropped` | tam sayı (int64) | hayır |  |
+
+### `LogTail` {#schema-logtail}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `entries` | [`LogEntry`](#schema-logentry) dizisi | evet |  |
+| `latest` | dize, null değer alabilir | evet |  |
+
+### `SecurityChainReport` {#schema-securitychainreport}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `entries` | tam sayı (int64) | evet |  |
+| `breaks` | dize dizisi | evet |  |
+| `anchorHash` | dize, null değer alabilir | evet |  |
+| `intact` | mantıksal | hayır |  |
+
+{/* END GENERATED API REFERENCE */}

@@ -1,0 +1,258 @@
+---
+title: "Günlükler"
+description: "Saklanan uygulama ve güvenlik günlüklerinde arama yapın, günlükleri canlı izleyin, dışa aktarın, e-postayla gönderin ve silin; güvenlik günlüğünün bütünlüğünü doğrulayın ve bir olayı inceleyin."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Günlükler**, bir olayın gerçekleştikten sonra sunucunun kendisinde ve başka araçlara gerek kalmadan incelenebilmesi için ContextIndex'in
+diskte tuttuğu günlüğü gösterir. Kenar çubuğunda **Yönetim → Günlükler** altından açın (adres: `/admin/logs`). Yalnızca yöneticiler görebilir.
+Alt başlık: <span class="ci-ui">Saklanan günlüklerde arama yapın, onları canlı izleyin ve dışa aktarın. Güvenlik günlüğü oturum açmaları, izin değişikliklerini ve diğer
+denetim olaylarını içerir.</span>
+
+Günlük deposu varsayılan olarak açıktır; klasörü, düzeyi, döndürme ayarları ve sınırları [Gözlemlenebilirlik](./observability#local-log-store) sayfasında belirlenir.
+Buradaki ayarlar ne olursa olsun günlük konsola, Windows Olay Günlüğü'ne (hizmet olarak çalışırken) ve journald hizmetine (systemd altında) de gönderilir.
+
+<Screenshot
+  name="logs/page"
+  alt="Günlükler sayfası: eylemler, uygulama ve güvenlik günlüğü sekmeleri, filtreler, kayıtlar ve Daha eski kayıtları yükle ile kayıt sayısı"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'table'},
+    {n: 5, region: 'footer'},
+  ]}
+/>
+
+1. <span class="ci-ui">Canlı izle</span>, <span class="ci-ui">Dışa aktar</span>, <span class="ci-ui">E-postayla gönder</span> ve
+   <span class="ci-ui">Sil</span> ([aşağıda](#live-tail)).
+2. <span class="ci-ui">Uygulama günlüğü</span> ve <span class="ci-ui">Güvenlik günlüğü</span> ([iki günlük](#the-two-logs)). Sekmelerin
+   altında: klasör, günlüğün boyutu, en eski kaydı ve boş alan (<span class="ci-ui">Klasör … · … · en eski kayıt … · …
+   boş</span>) ile <span class="ci-ui">Ayarlar</span> bağlantısı. Günlük deposu kapalıyken: <span class="ci-msg">Günlük deposu
+   kapalı.</span>
+3. Filtreler ([aşağıda](#filters)).
+4. <span class="ci-ui">Kayıtlar</span>, en yenisi önce gösterilir: <span class="ci-ui">Zaman</span> (sunucunun saat dilimi), <span class="ci-ui">Düzey</span>,
+   <span class="ci-ui">Kategori</span> (son iki bölümü) ve <span class="ci-ui">İleti</span> (denetim kayıtları için: eylem, aktör ve
+   ileti). Kaydı açmak için bir iletiye tıklayın ([aşağıda](#an-entry)).
+5. <span class="ci-ui">… kayıt gösteriliyor</span> ve daha fazla kayıt varsa <span class="ci-ui">Daha eski kayıtları yükle</span>.
+
+## İki günlük {#the-two-logs}
+
+| Günlük | İçerik |
+|---|---|
+| <span class="ci-ui">Uygulama günlüğü</span> | Sunucunun, deponun *Minimum düzey* ayarında belirtilen düzeyde veya üzerinde (varsayılan: Bilgi) günlüğe kaydettiği her şey: dizinleme, arama, sohbet, model yüklemeleri, eklentiler, özel durumlarıyla birlikte hatalar. |
+| <span class="ci-ui">Güvenlik günlüğü</span> | Her [denetim olayı](./security-and-audit) (oturum açmalar ve başarısız girişimler, kilitlemeler ve kilit açmalar, parola ve kurtarma kodu değişiklikleri, rol ve izin değişiklikleri, API anahtarı ve OAuth token olayları, kurulum olayları, ayar değişiklikleri) ve ASP.NET Core Identity iletileri. Minimum düzey ne olursa olsun her zaman saklanır. Her kayıt; eylemi, aktörü, hedefi, sonucu ve istemci adresini içerir. |
+
+Güvenlik günlüğü, kendi sınırları ve bir **hash zinciri** olan ayrı bir akıştır: her satır, kendisinden önceki satırın hash değerini
+(`prev`) ve kendi SHA-256 değerini (`hash`) içerir; böylece değiştirilen, kaldırılan veya sırası değiştirilen bir satır zinciri bozar. Veritabanındaki denetim günlüğü
+referans olmaya devam eder; her denetim olayı, güvenlik günlüğünde bir kayda karşılık gelir.
+
+## Filtreler {#filters}
+
+<Screenshot
+  name="logs/filters"
+  alt="Diğer filtreler açıkken Günlükler sayfasındaki filtreler: metin ara, düzey, zaman, kategori, iz kimliği, kullanıcı, proje, kanal, Ara ve Filtreleri sıfırla"
+  marks={[
+    {n: 1, region: 'text'},
+    {n: 2, region: 'level'},
+    {n: 3, region: 'time'},
+    {n: 4, region: 'more'},
+    {n: 5, region: 'channel'},
+    {n: 6, region: 'buttons'},
+  ]}
+/>
+
+1. <span class="ci-ui">Metin ara</span>: iletinin, özel durumun veya başka bir alanın bir bölümü.
+2. <span class="ci-ui">Düzey</span>: <span class="ci-ui">Tüm düzeyler</span> veya bir minimum düzey (İzleme, Hata ayıklama, Bilgi, Uyarı, Hata,
+   Kritik).
+3. <span class="ci-ui">Zaman</span>: 1 sa, 24 sa (varsayılan), 7 gün, 30 gün, <span class="ci-ui">Tüm zamanlar</span> veya <span class="ci-ui">Başlangıç</span>
+   ve <span class="ci-ui">Bitiş</span> ile <span class="ci-ui">Özel aralık</span>.
+4. <span class="ci-ui">Diğer filtreler</span>: <span class="ci-ui">Kategori</span> (örneğin `ContextIndex.Modules.Indexing`),
+   <span class="ci-ui">İz kimliği</span> (tek bir istek), <span class="ci-ui">Kullanıcı</span> (kullanıcı kimliği) ve <span class="ci-ui">Proje</span>
+   (proje kimliği).
+5. <span class="ci-ui">Kanal</span>: <span class="ci-ui">Web arayüzü</span>, <span class="ci-ui">HTTP API</span>, <span class="ci-ui">MCP</span>,
+   <span class="ci-ui">OAuth</span> veya <span class="ci-ui">Arka plan</span> (zamanlayıcı, dizinleme, bakım).
+6. <span class="ci-ui">Ara</span> filtreleri uygular, <span class="ci-ui">Filtreleri sıfırla</span> filtreleri temizler.
+
+Arama sırasında bir günlüğün tamamı hiçbir zaman belleğe yüklenmez: dosyalar en yenisi önce okunur, zaman aralığı dışındaki günlere ait dosyalar atlanır ve
+kayıtlar akış halinde işlenir. Tarama bütçesine (yaklaşık üç milyon satır veya sekiz saniye) ulaşıldığında arama durur; bu durumda sayım alanında
+<span class="ci-ui">arama erken durdu; devam etmek için daha eski kayıtları yükleyin</span> yazar. Eşleşme yoksa: <span class="ci-ui">Kayıt
+yok</span> – <span class="ci-ui">Filtreleri veya zaman aralığını değiştirin.</span> Dosyalar okunamadığında:
+<span class="ci-msg">Günlükler okunamadı.</span> iletisi ve yeniden deneme düğmesi gösterilir.
+
+## Bir kayıt {#an-entry}
+
+<Screenshot
+  name="logs/entry"
+  alt="Yan panelde açılmış bir günlük kaydı: alanları, ileti, yığın iziyle birlikte özel durum ve İlgili kayıtları göster ile JSON olarak kopyala düğmeleri"
+  marks={[
+    {n: 1, region: 'facts'},
+    {n: 2, region: 'message'},
+    {n: 3, region: 'exception'},
+    {n: 4, region: 'related'},
+  ]}
+/>
+
+1. Alanlar: UTC (ve sunucunun saat diliminde) zaman, düzey, kategori, olay, iz kimliği, istek kimliği, kullanıcı, proje, kanal; denetim kayıtları için
+   eylem, aktör, hedef, sonuç ve IP adresi; diğer kapsam değerleri; güvenlik günlüğü için hash değeri ve kaydın okunduğu dosya ile
+   satır.
+2. <span class="ci-ui">İleti</span>.
+3. <span class="ci-ui">Özel durum</span>: varsa yığın iziyle birlikte özel durum.
+4. <span class="ci-ui">İlgili kayıtları göster</span>, aynı iz kimliğine sahip tüm kayıtları listeler (aynı isteğin günlüğe kaydettiği her şey);
+   <span class="ci-ui">JSON olarak kopyala</span>, kaydı saklandığı biçimde kopyalar.
+
+## Canlı izleme {#live-tail}
+
+<span class="ci-ui">Canlı izle</span>, filtrelerle eşleşen yeni kayıtları 2 saniyede bir, en yenileri en üstte olacak şekilde ve bir "canlı" göstergesiyle ekler.
+<span class="ci-ui">Canlı izlemeyi durdur</span> bu işlemi durdurur.
+
+## Dışa aktarma {#export}
+
+<span class="ci-ui">Dışa aktar</span> ile şunlar indirilir:
+
+| Seçim | Elde edilen içerik |
+|---|---|
+| <span class="ci-ui">JSON Lines</span> | <span class="ci-ui">Filtrelenen kayıtlar, satır başına bir JSON nesnesi</span> – araçlar için. |
+| <span class="ci-ui">CSV</span> | <span class="ci-ui">Excel ve diğer elektronik tablolar için filtrelenen kayıtlar</span>. Formül karakteriyle başlayan hücreler etkisizleştirilir. |
+| <span class="ci-ui">ZIP olarak dosyalar</span> | Geçerli günlüğün <span class="ci-ui">Seçilen günlerin dosyalarının tamamı</span>, saklandıkları biçimde (filtrelerdeki zaman aralığı). |
+
+## E-postayla gönderme {#send-by-e-mail}
+
+<Screenshot
+  name="logs/email-dialog"
+  alt="Günlükleri e-postayla gönder iletişim kutusu: alıcı, filtrelenen kayıtlar ile dosyaların tamamı arasındaki seçim ve Gönder"
+  marks={[
+    {n: 1, region: 'to'},
+    {n: 2, region: 'content'},
+    {n: 3, region: 'send'},
+  ]}
+/>
+
+<span class="ci-ui">Yönetim → Bildirimler altındaki SMTP sunucusuyla gönderilen bir ZIP eki (en fazla 10 MB). Günlüklerdeki hassas bilgiler gizlenir, ancak
+dosya yolları ve kullanıcı kimlikleri içerebilirler.</span>
+
+1. <span class="ci-ui">Alıcı</span>: alıcı, örneğin incelemeyi yapan kişi.
+2. <span class="ci-ui">İçerik</span>: <span class="ci-ui">Filtrelenen kayıtlar</span> veya <span class="ci-ui">Zaman aralığındaki dosyaların
+   tamamı</span>.
+3. <span class="ci-ui">Gönder</span>: <span class="ci-msg">Gönderildi (… ek).</span> veya gönderilememe nedeni:
+
+| İleti | Çözüm |
+|---|---|
+| <span class="ci-msg">E-mail is not configured (Administration → Notifications).</span> | [Bildirimler](./notifications) sayfasında e-posta kanalını ayarlayın. |
+| <span class="ci-msg">The attachment would be … MB; at most 10 MB can be sent. Narrow the filters or the time range.</span> | Filtreleri daraltın veya *Dışa aktar* seçeneğini kullanıp dosyayı başka bir yolla paylaşın. |
+| <span class="ci-msg">The e-mail address is invalid.</span> | Adresi düzeltin. |
+
+## Silme {#delete}
+
+<Screenshot
+  name="logs/delete-dialog"
+  alt="Günlükleri sil iletişim kutusu: belirli bir günden önceki dosyalar veya tümü, gün, DELETE yazılacak alan ve Sil düğmesi"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'before'},
+    {n: 3, region: 'confirm'},
+    {n: 4, region: 'delete'},
+  ]}
+/>
+
+<span class="ci-ui">Sil</span>, geçerli sekmedeki günlüğün dosyalarını siler: <span class="ci-ui">Silinen günlük dosyaları geri
+yüklenemez. Silme işlemi denetim günlüğüne kaydedilir.</span>
+
+1. <span class="ci-ui">Ne silinsin</span>: <span class="ci-ui">Belirli bir günden önceki dosyalar</span> veya <span class="ci-ui">Tümü</span>.
+2. <span class="ci-ui">Şu tarihten önceki günlerin dosyalarını sil</span>: saklanacak ilk gün (önerilen: 30 gün öncesi).
+3. <span class="ci-ui">Onaylamak için DELETE yazın</span>: `DELETE` tam olarak yazılana kadar düğme devre dışı kalır.
+4. <span class="ci-ui">Sil</span> ikinci kez sorar (<span class="ci-ui">… tarihinden önceki günlerin tüm günlük dosyaları gerçekten silinsin mi?</span>
+   veya <span class="ci-ui">Bu günlüğün tüm dosyaları gerçekten silinsin mi?</span>), ardından <span class="ci-msg">… kayıt içeren … dosya
+   silindi.</span> iletisini gösterir.
+
+Güvenlik günlüğü için iletişim kutusunun adı <span class="ci-ui">Güvenlik günlüklerini sil</span> olur: <span class="ci-ui">Silinen güvenlik günlükleri geri
+yüklenemez. Silme işlemi; aralık, kayıt sayısı ve silinen son kaydın hash değeriyle birlikte denetim günlüğüne
+kaydedilir.</span> Bu denetim kaydı aynı zamanda yeni güvenlik günlüğünün ilk kaydıdır; böylece zincir, kayıt altına alınmış bir noktadan yeniden başlar.
+Günlük silme işlemi, veritabanındaki denetim günlüğüne hiçbir zaman dokunmaz.
+
+Bir yönetici [Gözlemlenebilirlik](./observability#local-log-store) sayfasında bir saklama süresini veya *En eski dosyaları sil*
+seçeneğini etkinleştirmedikçe hiçbir şey otomatik olarak silinmez; bu işlem için de ayrıca ikinci bir onay gerekir.
+
+## Güvenlik günlüğünü doğrulama {#verify-integrity}
+
+<Screenshot
+  name="logs/security"
+  alt="Güvenlik günlüğü sekmesi: denetim kayıtları, Bütünlüğü doğrula düğmesi ve günlüğün bozulmamış olduğunu gösteren sonuç"
+  marks={[
+    {n: 1, region: 'tab'},
+    {n: 2, region: 'verify'},
+    {n: 3, region: 'result'},
+  ]}
+/>
+
+1. <span class="ci-ui">Güvenlik günlüğü</span> sekmesi.
+2. <span class="ci-ui">Bütünlüğü doğrula</span>, her satırın hash değerini yeniden hesaplar ve zincirle karşılaştırır.
+3. Sonuç: <span class="ci-msg">Güvenlik günlüğü bozulmamış: … kayıt denetlendi.</span> veya ilk kopmaların dosyası ve satırıyla birlikte <span class="ci-msg">Güvenlik günlüğü
+   değiştirilmiş: … kayıt eşleşmiyor (…).</span>
+
+Kopma, ContextIndex dışında bir satırın düzenlendiği, kaldırıldığı veya sırasının değiştirildiği (ya da bir dosyanın hasar gördüğü) anlamına gelir. Başka bir işlem yapmadan önce dosyaların
+bir kopyasını saklayın (*ZIP olarak dosyalar*) ve kopmanın çevresindeki kayıtları [denetim günlüğüyle](./security-and-audit) karşılaştırın.
+
+## Diskteki günlük deposu {#the-log-store-on-disk}
+
+| | |
+|---|---|
+| Klasör | Varsayılan olarak `<data directory>/logs/` veya [Gözlemlenebilirlik](./observability#local-log-store) sayfasında ayarlanan klasör (yerel klasör, eşlenmiş sürücü veya UNC paylaşımı). Güvenlik günlüğü, bunun `security/` alt klasöründedir. |
+| Dosyalar | `contextindex-yyyyMMdd-NNN.jsonl` (uygulama) ve `security/security-yyyyMMdd-NNN.jsonl`; her dosya tek bir UTC gününün kayıtlarını içerir. |
+| Döndürme | Gece yarısında (UTC) ve *Döndürme boyutu* değerine ulaşıldığında (varsayılan: 32 MB); kapatılan dosyalar `.jsonl.gz` biçiminde sıkıştırılır. |
+| Biçim | JSON Lines, kayıt başına bir nesne: `ts` (UTC), `level`, `category`, `message`, `exception`, `eventId`, `eventName`, `traceId`, `spanId`, `requestId`, `userId` (veya `anonymous`), `projectId`, `channel` (ui, api, mcp, oauth, background) ve `scope` içinde diğer kapsam değerleri; güvenlik günlüğünde ayrıca `prev` ve `hash`. |
+| Hassas bilgilerin gizlenmesi | İletilerdeki, özel durumlardaki ve değerlerdeki hassas bilgiler gizlenir (API anahtarları, bearer ve basic kimlik bilgileri, bağlantı dizelerindeki parolalar, token benzeri sorgu parametreleri); gizli bilgiler en başta günlüğe kaydedilmez. |
+| Yazma | Tek bir arka plan iş parçacığında, kapasitesi sınırlı bir kuyruk üzerinden: günlük kaydı hiçbir zaman diski beklemez. |
+| Sınırlar | Varsayılan olarak boyut sınırı olmadan **sonsuza kadar** saklanır: yalnızca döndürme ve sıkıştırma uygulanır. Saklama süresi, boyut sınırı ve sınıra ulaşıldığında yapılacak işlem, [Gözlemlenebilirlik](./observability#local-log-store) sayfasında her günlük için ayrı ayarlanır; sınıra ulaşıldığında varsayılan davranış saklamayı durdurmak ve uyarı vermektir. |
+| Sorunlar | Klasöre yazılamıyorsa bir uyarıyla varsayılan klasöre dönülür (her dakika yeniden denenir); depo dolduğunda veya disk alanı azaldığında bildirim zilinde uyarılar gösterilir. |
+
+Günlüklerin saklanması gerekiyorsa günlük klasörünü yedeklerinize dahil edin; klasör [Veri dizini](./data-directory) sayfasında listelenir.
+
+## Bir olayı inceleme {#investigating-an-incident}
+
+1. **Günlükler** sayfasını açın, olayın zaman aralığını ve düzey olarak <span class="ci-ui">Uyarı</span> seçeneğini seçin.
+2. Bir hatayı açın: özel durum, isteğin iz kimliği, kullanıcı ve proje gösterilir. <span class="ci-ui">İlgili kayıtları
+   göster</span>, bu isteğin hatadan önce günlüğe kaydettiklerini listeler.
+3. **Güvenlik günlüğü** içinde kullanıcıya veya metne (`login.failed`) göre filtreleyerek oturum açmaları, kilitlemeleri ve yönetim değişikliklerini görün;
+   <span class="ci-ui">Bütünlüğü doğrula</span>, günlüğün değiştirilmediğini doğrular.
+4. Kayıtları dışa aktarın (elektronik tablo için CSV, araçlar için JSON Lines) veya incelemeyi yapan kişiye e-postayla gönderin.
+5. İzler dışa aktarılmışsa ([Gözlemlenebilirlik](./observability)), her adımın zamanlamasını görmek için aynı iz kimliğini Tempo veya Grafana Cloud içinde
+   arayın.
+
+## Yerel günlük deposu veya Grafana Loki {#local-log-store-or-grafana-loki}
+
+| | Yerel günlük deposu | Grafana Loki |
+|---|---|---|
+| Kurulum | Yerleşiktir, varsayılan olarak açıktır | Bir Loki sunucusu veya Grafana Cloud ve [Gözlemlenebilirlik](./observability#logs-to-opentelemetry) sayfasındaki *Günlük gönder* seçeneği |
+| Çevrimdışı, başka sunucular olmadan çalışır | Evet | Hayır |
+| Arama | Her örnek için filtrelerle akış halinde arama | Örnekler arasında LogQL, etiket dizinleri, büyük hacimlerde hızlı |
+| Saklama ve depolama | Bir klasör veya paylaşımdaki dosyalar, döndürme, sıkıştırma, isteğe bağlı sınırlar | Loki saklama ayarları, nesne depolama (S3, MinIO) |
+| Hash zincirli güvenlik günlüğü, metin yazarak onaylanan silme, e-postayla dışa aktarma | Evet | Yerleşik değil |
+| İlişkilendirme | İz kimliği filtresi | Tempo'ya iz kimliği bağlantıları, panolar ve uyarılar |
+
+İkisi birlikte çalışabilir: yerel depo, sunucunun kendisinde yapılacak incelemeler (ve ağdan yalıtılmış kurulumlar) için; Loki ise merkezi arama,
+uyarı verme ve birden çok örnekteki metrikler ile izleri ilişkilendirme için kullanılabilir.
+
+## Denetim {#audit}
+
+Her dışa aktarma, indirme, e-posta ve silme işlemi; kullanıcı, kanal ve filtrelerle birlikte [denetim günlüğüne](./security-and-audit) yazılır
+(metin filtrelerinin adı belirtilir, içerikleri tekrarlanmaz):
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `logs.exported` | JSON Lines veya CSV olarak dışa aktarılan kayıtlar. |
+| `logs.downloaded` | Bir gün aralığının ZIP olarak indirilen dosyalarının tamamı. |
+| `logs.emailed` | E-postayla gönderilen kayıtlar veya dosyalar: alıcı, boyut, filtreler; reddedilen e-posta ve nedeni. |
+| `logs.deleted` | Silinen uygulama günlüğü dosyaları: aralık, dosyalar, kayıtlar. |
+| `logs.security-deleted` | Silinen güvenlik günlüğü dosyaları: aralık, dosyalar, kayıtlar ve silinen son kaydın hash değeri. |
+
+Silme işlemleri, diğer yönetim değişiklikleri gibi yöneticilere de bildirilir. HTTP API, `/api/v1/admin/logs` altında bulunur (arama, `newer`,
+`status`, `folder-check`, `export`, `files`, `email`, `delete`, `security/verify`): [API başvurusuna](../http-api/reference/logs) bakın.
+
+## İlgili sayfalar {#related-pages}
+
+- [Gözlemlenebilirlik](./observability): günlük deposunun ayarları ve OpenTelemetry arka uçlarına dışa aktarma.
+- [Güvenlik ve Denetim](./security-and-audit): veritabanındaki denetim günlüğü.
+- Destek için [Tanılama](./diagnostics) ve [tanılama paketi](./monitoring#the-diagnostics-package).
+- [Veri dizini](./data-directory).

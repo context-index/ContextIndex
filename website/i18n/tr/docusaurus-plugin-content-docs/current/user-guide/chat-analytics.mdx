@@ -1,0 +1,128 @@
+---
+title: Yapay zekâ sohbet analizi
+description: Yapay zekâ sohbetinin herkes tarafından nasıl kullanıldığı - soru veya yanıt metni olmadan gün, model ve kullanıcı başına sohbetler, sorular, token'lar, hız, yanıt süresi, hatalar, değerlendirmeler ve araç çağrıları.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Yapay zekâ sohbet analizi**, [Yapay zekâ sohbeti](./ai-chat) özelliğinin ne kadar kullanıldığını, yerel modellerin ne kadar hızlı yanıt verdiğini ve yanıtların nasıl
+değerlendirildiğini tüm kullanıcılar için toplu olarak, model başına ve kullanıcı başına gösterir. Her yanıt; token'ları, süreleri, sonucu ve değerlendirmesiyle bir kez sayılır.
+Bunun için **hiçbir soru veya yanıt metni** saklanmaz.
+
+Kenar çubuğunda **İzleme → Yapay zekâ sohbet analizi** altında açın (adres `/monitoring/chat`). Yalnızca yöneticiler görebilir. Her
+kullanıcı, kendi sohbetleri için aynı göstergeleri [Kullanımım](./my-usage) sayfasında görür.
+
+## Sayfa {#the-page}
+
+<Screenshot
+  name="chat-analytics/page"
+  alt="Yapay zekâ sohbet analizi: filtreler, kullanım verisi saklama süresiyle birlikte dönem, temel göstergeler ve zaman içindeki token'lar"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'period'},
+    {n: 3, region: 'totals'},
+    {n: 4, region: 'chart'},
+  ]}
+/>
+
+1. Filtreler:
+
+   | Filtre | Değerler | Etki |
+   |---|---|---|
+   | <span class="ci-ui">Zaman aralığı</span> | Hazır seçenekler ve <span class="ci-ui">Özel</span> | Varsayılan <span class="ci-ui">30 gün</span>. Bkz. [Zaman aralığı](./api-analytics#the-time-range). Kullanım verilerinin saklandığı süre kadar geriye gider. |
+   | <span class="ci-ui">Kullanıcı</span> | <span class="ci-ui">Tüm kullanıcılar</span> veya tek bir kullanıcı | Yalnızca bu kullanıcının yanıtları. |
+   | <span class="ci-ui">Model</span> | <span class="ci-ui">Tüm modeller</span> veya bu aralıkta yanıt vermiş bir model | Yalnızca bu modelin yanıtları; örneğin `local:granite-3.3-2b-instruct-q4km`. |
+
+   Her değişiklik hemen uygulanır.
+2. <span class="ci-ui">… ile … arası. Kullanım verileri … gün saklanır (kullanım saklama süresi).</span> Kullanım verisi saklama süresi,
+   [ayarlardaki](../administration/settings) <span class="ci-ui">Kullanım verisi saklama süresi (gün)</span> ayarıdır (varsayılan 90); daha eski yanıtlar
+   analizden kaldırılır.
+3. [Temel göstergeler](#the-figures).
+4. <span class="ci-ui">Zaman içinde token'lar</span>: istem ve yanıt token'ları üst üste yığılmış olarak gösterilir; iki güne kadar olan aralıklarda saat başına,
+   daha uzun aralıklarda ise gün başına bir nokta bulunur.
+
+Üst bölümde <span class="ci-ui">CSV olarak dışa aktar</span> ve <span class="ci-ui">Yenile</span> bulunur. Sayfa kendiliğinden yenilenmez.
+
+## Göstergeler {#the-figures}
+
+Bu göstergeler, grafikler ve tablolar [Kullanımım](./my-usage) sayfasında da yer alır; orada kendi sohbetlerinizle sınırlıdır ve kullanıcı bilgileri bulunmaz.
+
+<Screenshot
+  name="chat-analytics/totals"
+  alt="Temel göstergeler: sohbetler, sorular, token'lar, hız, yanıt süresi, hatalar, değerlendirmeler, araç çağrıları ve etkin kullanıcılar"
+  marks={[
+    {n: 1, region: 'conversations'},
+    {n: 2, region: 'questions'},
+    {n: 3, region: 'tokens'},
+    {n: 4, region: 'speed'},
+    {n: 5, region: 'answer-time'},
+    {n: 6, region: 'errors'},
+    {n: 7, region: 'feedback'},
+    {n: 8, region: 'tools'},
+    {n: 9, region: 'users'},
+  ]}
+/>
+
+| # | Gösterge | Gösterdiği bilgi |
+|---|---|---|
+| 1 | <span class="ci-ui">Sohbetler</span> | Aralıkta en az bir yanıt içeren konuşmalar. |
+| 2 | <span class="ci-ui">Sorular</span> | Aralıktaki yanıtlar (başarısız olan veya durdurulanlar da dahil, her soru için bir yanıt). |
+| 3 | <span class="ci-ui">Token</span> | İstem ve yanıt token'larının toplamı; altında: <span class="ci-ui">… istem · … yanıt</span>. İstem; soruyu, o ana kadarki konuşmayı ve sohbetin projelerde bulduğu pasajları içerdiğinden genellikle yanıttan çok daha büyüktür. |
+| 4 | <span class="ci-ui">Hız</span> | Yanıt yazılırken <span class="ci-ui">token/s</span> cinsinden hız: ilkinden sonraki yanıt token'larının sayısının, ilk token'dan yanıtın sonuna kadar geçen süreye bölünmesiyle hesaplanır. Kuyrukta bekleme ve istemi okuma süreleri hesaba katılmaz. |
+| 5 | <span class="ci-ui">Yanıt süresi</span> | Sorudan yanıtın sonuna kadar geçen ortalama süre; altında: <span class="ci-ui">p95 … · ilk token …</span> (95. yüzdelik dilim ve ilk sözcüğün görünmesine kadar geçen ortalama süre). |
+| 6 | <span class="ci-ui">Hatalar</span> | Hatayla sona eren yanıtlar; altında: <span class="ci-ui">… durduruldu</span> (kullanıcının durdurduğu yanıtlar). |
+| 7 | <span class="ci-ui">Yararlı / yararsız</span> | Kullanıcıların yanıtlar için verdiği değerlendirmeler (<span class="ci-ui">Yanıtların değerlendirmeleri</span>). |
+| 8 | <span class="ci-ui">Araç çağrıları</span> | Modelin yanıtları sırasında yaptığı araç çağrıları (proje araması, belgeler, ilişkiler vb.); altında: <span class="ci-ui">… web araması</span>. |
+| 9 | <span class="ci-ui">Etkin kullanıcılar</span> | Aralıkta en az bir yanıtı olan kullanıcılar (yalnızca bu sayfada). |
+
+### Grafikler ve tablolar {#charts-and-tables}
+
+<Screenshot name="chat-analytics/by-model" alt="Modele göre: model başına token'lar ve sorular ile zaman içindeki sorular ve hatalar" />
+
+- <span class="ci-ui">Modele göre</span> (çubuk grafik): en fazla token'a sahip sekiz modelin token'ları ve soruları.
+- <span class="ci-ui">Zaman içinde sorular ve hatalar</span>: token grafiğinde olduğu gibi saat veya gün başına.
+
+<Screenshot name="chat-analytics/by-user" alt="Sohbetler, sorular, istem ve yanıt token'ları, hız, yanıt süresi, hatalar, değerlendirmeler ve araç çağrılarını içeren Kullanıcıya göre tablosu" />
+
+<span class="ci-ui">Kullanıcıya göre</span> ve <span class="ci-ui">Modele göre</span> tablolarında kullanıcı veya model başına bir satır bulunur (en fazla
+token'a sahip olanlar önce gösterilir, her sütuna göre sıralanabilir, sayfa başına 10 satır): <span class="ci-ui">Sohbetler</span>,
+<span class="ci-ui">Sorular</span>, <span class="ci-ui">İstem token'ları</span>, <span class="ci-ui">Yanıt token'ları</span>,
+<span class="ci-ui">Hız</span>, <span class="ci-ui">Yanıt süresi</span>, <span class="ci-ui">Hatalar</span>,
+<span class="ci-ui">Yararlı / yararsız</span> ve <span class="ci-ui">Araç çağrıları</span>.
+
+Aralıkta yanıt yoksa grafiklerin ve tabloların yerine <span class="ci-ui">Bu dönemde sohbet kullanımı yok</span> —
+<span class="ci-ui">Yapay zekâ sohbetinin her yanıtı burada sayılır (token, süre, değerlendirme), metni olmadan.</span> gösterilir.
+
+## Dışa aktarma {#export}
+
+<span class="ci-ui">CSV olarak dışa aktar</span>, geçerli aralık, kullanıcı ve model için verileri `GET /api/v1/admin/chat/analytics.csv` üzerinden indirir:
+her gün, kullanıcı ve model için bir satır bulunur; sütunlar `day`, `user`, `model`, `conversations`, `questions`, `prompt_tokens`,
+`completion_tokens`, `tokens_per_second`, `avg_latency_ms`, `errors`, `stopped`, `feedback_up`, `feedback_down`, `tool_calls` ve
+`web_searches` şeklindedir. Sohbetlerin metinlerini içermez.
+
+## Mesajlar {#messages}
+
+| Mesaj | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg">Analiz verileri yüklenemedi.</span> | Veritabanı okunamadı veya aralık geçersiz. | <span class="ci-ui">Yeniden dene</span>; sunucu günlüğünü kontrol edin. |
+| <span class="ci-ui">Bu dönemde sohbet kullanımı yok</span> | Aralıkta kimse sohbeti kullanmadı veya filtreler tüm verileri dışarıda bırakıyor. | Daha uzun bir aralık, <span class="ci-ui">Tüm kullanıcılar</span> ve <span class="ci-ui">Tüm modeller</span> seçin. Bir yönetici [Yerel yapay zekâ modelleri](./local-ai-models#enable-the-ai-chat) sayfasında etkinleştirene kadar sohbet kapalıdır. |
+| <span class="ci-ui">Bu dönemde 200,000 yanıttan fazlası var: rakamlar ilk 200,000 yanıtı kapsar. Eksiksiz rakamlar için daha kısa bir dönem seçin.</span> | Göstergeler, istek başına en fazla 200,000 yanıttan hesaplanır. | Daha kısa bir aralık seçin. |
+
+## Kullanım senaryoları {#use-cases}
+
+- **Sohbet kullanılıyor mu?** <span class="ci-ui">90 gün</span> boyunca <span class="ci-ui">Etkin kullanıcılar</span> ve
+  <span class="ci-ui">Sorular</span>.
+- **Yavaş bir model.** *Modele göre* tablosunda modellerin <span class="ci-ui">Hız</span> değerlerini karşılaştırın. Düşük hız genellikle modelin
+  CPU üzerinde çalıştığını veya katmanlarının yalnızca bir kısmının GPU üzerinde olduğunu gösterir: bkz. [Yerel yapay zekâ modelleri](./local-ai-models) ve [Model
+  performansı](./model-performance). Normal hızla birlikte uzun bir <span class="ci-ui">ilk token</span> süresi, uzun istemlere veya
+  boş bir işlem yuvası bekleyen sorulara işaret eder.
+- **Yanıtlar yararlı mı?** Bir model için çok sayıda <span class="ci-ui">Yararlı değil</span> değerlendirmesi varsa başka bir varsayılan model deneyin.
+- **Hatalar.** *Zaman içinde sorular ve hatalar* grafiğinde yükselen bir çizgi varsa aynı zamana ait [model olaylarını](./local-ai-models#model-events)
+  açın.
+
+## İlgili sayfalar {#related-pages}
+
+- [Yapay zekâ sohbeti](./ai-chat).
+- [Kullanımım](./my-usage): kendi göstergeleriniz.
+- [Yerel yapay zekâ modelleri](./local-ai-models) ve [Model performansı](./model-performance).
+- [Ayarlar](../administration/settings): kullanım verisi saklama süresi.

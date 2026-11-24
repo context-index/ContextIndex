@@ -1,0 +1,179 @@
+---
+title: "Veritabanı"
+description: "Yönetim veritabanı: SQLite veya PostgreSQL, geçişin anlamı, kayıtlı bağlantı, veri taşıma için ayrılan yer, yeniden başlatma ve sayfadaki tüm mesajlar."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex iki tür veritabanı tutar:
+
+- **yönetim veritabanı**: kullanıcılar, izinler, projeler ve bunların ayarları, API anahtarları, ayarlar, denetim günlüğü, izleme verileri
+  ve işler;
+- her proje için dizinini (dosyalar, parçalar, vektörler, bilgi grafı) içeren bir **proje veritabanı**; bunlar
+  [Veritabanı bağlantıları](./database-connections) üzerinden ve her projenin sayfasından yönetilir.
+
+Bu sayfa **yönetim veritabanı** hakkındadır. Kenar çubuğunda **Yönetim → Veritabanı** altında açın (adres:
+`/admin/database`). Yalnızca yöneticiler görebilir. Alt başlık: <span class="ci-ui">ContextIndex'in dizinini, kullanıcılarını ve ayarlarını nerede saklayacağını seçin.</span> Bu seçim genellikle [ilk çalıştırma kurulumunda](../getting-started/first-run-setup) bir kez yapılır.
+
+<Screenshot
+  name="database/page"
+  alt="Veritabanı sayfası: geçişin bir taşıma olduğu uyarısı, sağlayıcı seçimi, düğmeler ve geçerli veritabanı"
+  marks={[
+    {n: 1, region: 'warning'},
+    {n: 2, region: 'provider'},
+    {n: 3, region: 'buttons'},
+    {n: 4, region: 'current'},
+  ]}
+/>
+
+1. <span class="ci-ui">Geçiş bir taşımadır, çalışırken değiştirme değildir</span>: <span class="ci-ui">ContextIndex'i kurarken dikkatli seçin. Yönetim veritabanını sonradan değiştirmek kullanıcıları, ayarları, API anahtarlarını, projeleri, geçmişi veya diğer yönetim verilerini taşımaz: yeni veritabanı boş başlar ve değişiklik yeniden başlatmadan sonra geçerli olur.</span> — <span class="ci-ui">Proje bilgi veritabanları ayrıdır: her proje daha sonra proje sayfasındaki Veritabanını değiştir ile SQLite ve PostgreSQL arasında taşınabilir.</span>
+2. <span class="ci-ui">Sağlayıcı</span>: <span class="ci-ui">SQLite</span> (<span class="ci-ui">Varsayılan, yerel, sunucu gerekmez.</span>) veya <span class="ci-ui">PostgreSQL</span> (<span class="ci-ui">pgvector ile merkezi seçenek; bir sunucu gerektirir.</span>).
+3. <span class="ci-ui">Bağlantıyı test et</span> ve <span class="ci-ui">Seçimi kaydet</span>.
+4. <span class="ci-ui">Geçerli veritabanı</span> ([aşağıda](#current-database)).
+
+## Geçerli veritabanı {#current-database}
+
+| Bilgi | Gösterilen |
+|---|---|
+| <span class="ci-ui">Sağlayıcı</span> | SQLite veya PostgreSQL. |
+| <span class="ci-ui">Yapılandıran</span> | <span class="ci-ui">Varsayılan (veri dizininde SQLite)</span>, <span class="ci-ui">Yönetici seçimi (database.json)</span> veya <span class="ci-ui">Yapılandırma (appsettings / ortam)</span>. |
+| <span class="ci-ui">Bağlantı dizesi</span> | Parola gizlenerek gösterilir. Varsayılan SQLite veritabanı için: veri dizinindeki `contextindex.db` dosyası. |
+| <span class="ci-ui">Veri dizini</span> | Bkz. [Veri dizini](./data-directory). |
+
+Kaydedilmiş ancak henüz etkin olmayan bir seçimden sonra: <span class="ci-ui">…, … tarihinde … tarafından seçildi; yeniden başlatmadan sonra geçerli olur.</span>
+
+## PostgreSQL seçimi {#choose-postgresql}
+
+<Screenshot
+  name="database/postgres-selected"
+  alt="PostgreSQL seçili: mevcut verileri taşıma için devre dışı seçenek, CREATEDB açıklaması, bağlantı kaynağı ve veritabanı adı"
+  marks={[
+    {n: 1, region: 'migrate'},
+    {n: 2, region: 'createdb'},
+    {n: 3, region: 'source'},
+    {n: 4, region: 'connection'},
+  ]}
+/>
+
+1. <span class="ci-ui">Mevcut verileri SQLite veritabanından PostgreSQL veritabanına taşı</span> (veya tersi), yanında
+   <span class="ci-ui">Bu özellik şu anda kullanılamıyor.</span> metniyle gösterilir. Seçilen sağlayıcı geçerli sağlayıcıdan farklı olduğunda görünür
+   ve her zaman devre dışıdır: yönetim verilerini veritabanı sistemleri arasında taşıma henüz kullanılamıyor. Bu nedenle bir geçiş,
+   **boş** bir yönetim veritabanıyla başlar.
+2. <span class="ci-ui">PostgreSQL rolünün CREATEDB yetkisi olmalıdır: her proje kendi veritabanını alabilir. Bağlantıyı test et bunu denetler; yetki olmadan kaydetme reddedilir.</span>
+3. [Veritabanı bağlantıları](./database-connections) üzerinde bir PostgreSQL sunucusu kayıtlıysa <span class="ci-ui">Bağlantı</span>:
+   - <span class="ci-ui">Kayıtlı bağlantıyı kullan: host:port</span> — <span class="ci-ui">Veritabanı bağlantılarından …, rol: …. Kayıtlı parola sunucuda kalır.</span> (varsayılan);
+   - <span class="ci-ui">Bağlantı dizesini elle gir</span> — <span class="ci-ui">pgvector içeren herhangi bir PostgreSQL sunucusu, farklı kimlik bilgileriyle de.</span>
+
+   Kayıtlı sunucu yoksa: <span class="ci-ui">Kayıtlı PostgreSQL bağlantısı yok</span> — <span class="ci-ui">Sunucuyu burada parolayı yeniden girmeden seçmek için bir kez Veritabanı bağlantıları altında kaydedin ya da aşağıya bir bağlantı dizesi girin.</span> metni ve
+   <span class="ci-ui">Kayıtlı bağlantı oluştur</span> seçeneği gösterilir.
+4. Kayıtlı bağlantıyla <span class="ci-ui">Yönetim veritabanı adı</span> (varsayılan `contextindex`, en fazla 63 karakter):
+   <span class="ci-ui">Kayıtlı sunucuda yönetim verileri için veritabanı (yoksa geçişler tarafından oluşturulur). Bağlantı kayıtlı hazırlık kullanıcısını kullanır; yeniden başlatma için şifrelenmiş bir kopya saklanır, bu nedenle bağlantının parolasını değiştirdikten sonra yeniden kaydedin.</span> Elle girişte: <span class="ci-ui">Bağlantı dizesi</span>, örneğin
+   `Host=db;Database=contextindex;Username=contextindex;Password=…` (göz düğmesi bunu gösterir veya gizler).
+
+SQLite için bağlantı dizesi boş bırakılabilir: <span class="ci-ui">Boş = veri dizinindeki contextindex.db</span>.
+
+## Test etme, kaydetme ve yeniden başlatma {#test-save-and-restart}
+
+1. **Bağlantıyı test et**, girilen değerlerle bağlantı kurar ve sonucu arayüz dilinde bildirir; örneğin
+   <span class="ci-msg">SQLite …, FTS5 ile.</span> veya <span class="ci-msg">PostgreSQL …, pgvector … ile.</span>; başarısızlık durumunda,
+   veritabanı sürücüsünün ham hatası yerine [bağlantı denetimlerinde](../troubleshooting/postgresql-connection#administration--database-the-management-database) olduğu gibi
+   bir açıklama gösterilir (dolu bir sunucu, başlatılmakta olan bir sunucu, yanlış parola, …). PostgreSQL için rolün veritabanı
+   oluşturup oluşturamadığını da bildirir: <span class="ci-msg">'…' proje veritabanlarının gerektirdiği gibi veritabanı oluşturabilir (CREATEDB).</span> veya
+   <span class="ci-msg">'…' veritabanı oluşturamaz. Her proje kendi PostgreSQL veritabanını alabildiğinden bu rolün CREATEDB yetkisi olmalıdır. Şununla verin: ALTER ROLE … CREATEDB;</span>
+   Test, pgvector bileşeninin eksik olduğunu tespit ederse sonucun altında <span class="ci-ui">Nasıl düzeltilir</span> kılavuzu görünür: bkz.
+   [pgvector kılavuzu](./database-connections#the-pgvector-how-to-fix-guide).
+2. **Seçimi kaydet**, <span class="ci-ui">Yönetim veritabanı … olarak değiştirilsin mi? Yeniden başlatmadan sonra ContextIndex boş bir yönetim veritabanıyla başlar: kullanıcılar, ayarlar, API anahtarları, projeler ve geçmiş taşınmaz.</span> diye sorar. Seçimi şifrelenmiş olarak
+   veri dizinindeki `database.json` dosyasında saklar ve şu onayı gösterir: <span class="ci-ui">Seçim kaydedildi. ContextIndex'i yeniden başlatın, ardından tüm projeleri yeniden dizinleyin – mevcut veriler taşınmaz.</span> (denetim eylemi `database.selection-saved`).
+3. ContextIndex'i **yeniden başlatın**. Başlangıçta yeni veritabanını kullanır (boş bir PostgreSQL veritabanının şeması oluşturulur) ve
+   [ilk çalıştırma kurulumu](../getting-started/first-run-setup) yeniden bir yönetici ister.
+
+Erişilemeyen bir sunucu, kaydetme sırasında reddedilmez: sorun yeniden başlatmada bildirilir. CREATEDB yetkisi olmayan bir PostgreSQL rolü reddedilir (denetim eylemi
+`database.selection-refused`).
+
+:::danger[Geçiş yapmadan önce]
+
+Geçerli yönetim veritabanından hiçbir şey taşınmaz: kullanıcılar, izinler, API anahtarları, projeler, ayarlar, denetim günlüğü ve izleme
+geçmişi. İhtiyacınız olanları dışa aktarın veya eski veri dizinini saklayın. Daha sonra önceki sağlayıcıya dönüldüğünde eski veriler ancak
+o veritabanı hâlâ mevcutsa yeniden bulunur.
+
+:::
+
+## Veritabanı yapılandırmayla belirlendiğinde {#when-the-database-is-set-by-configuration}
+
+`ContextIndex:Database:Provider` ayarı (veya bir bağlantı dizesi) `appsettings.json` dosyasında ya da ortam değişkenlerinde belirlenmişse sayfada
+<span class="ci-ui">Veritabanı yapılandırma (appsettings veya ortam değişkenleri) ile belirlenmiştir ve burada değiştirilemez.</span> metni gösterilir ve
+tüm denetimler devre dışı bırakılır. Bunun yerine yapılandırmayı değiştirin ve yeniden başlatın:
+
+```bash
+ContextIndex__Database__Provider=PostgreSql
+ContextIndex__Database__ConnectionString="Host=db;Database=contextindex;Username=contextindex;Password=…"
+```
+
+`ContextIndex:Database:Migrations:AutomaticUpgrade` ayarı, sunucunun mevcut bir veritabanının şemasını kendiliğinden yükseltip yükseltmeyeceğini belirler
+(`Safe`, varsayılan: SQLite için doğrulanmış bir yedekten sonra, PostgreSQL için hiçbir zaman; `Always`; `Never`). Bkz. [Yükseltme](../installation/upgrading)
+ve [yapılandırma başvurusu](./configuration-reference).
+
+## PostgreSQL üzerinde anahtar sözcük araması {#keyword-search-on-postgresql}
+
+Bilgi şeması sürüm 2'den itibaren bir PostgreSQL proje veritabanı, anahtar sözcükleri **SQLite ile tam olarak aynı şekilde** bulur ve sıralar: aynı parçalar,
+aynı sırayla ve aynı BM25 puanlarıyla. Bu nedenle bir proje, anahtar sözcük ve hibrit sonuçları değişmeden SQLite ile PostgreSQL arasında
+taşınabilir. Bu, proje veritabanları ve bir PostgreSQL yönetim veritabanının paylaşılan bilgi tabloları için geçerlidir.
+
+- **Token'lar.** ContextIndex, parçaları ve sorguları SQLite FTS5 token'laştırıcısı (`unicode61 remove_diacritics 2`) ile aynı şekilde kendisi token'laştırır:
+  bir token; harf, rakam ve benzer karakterlerden oluşan bir dizidir, diğer her şey token'ları ayırır, token'larda harf büyüklüğü farkları kaldırılır ve Latin harflerinin
+  aksan işaretleri kaldırılır (`Müller` → `muller`, `Café` → `cafe`). Sonucu, konumlarla birlikte bir `tsvector` olarak
+  (`kn_chunks.search_vector`, GIN dizini) ve token sayısını (`search_tokens`) saklar. PostgreSQL'in kendi metin arama ayrıştırıcısı artık kullanılmaz:
+  bu ayrıştırıcı `System.Text.Json`, yollar, URL'ler, e-posta adresleri ve sürüm numaralarını tek sözcük olarak tutuyordu (`json` araması
+  `System.Text.Json` değerini bulmuyordu), `<string>` ifadesini HTML etiketi olarak çıkarıyordu, aksan işaretlerini koruyordu ve `C` yerel ayarına sahip bir veritabanında
+  ASCII dışı harfleri küçük harfe dönüştürmüyordu (`привет` araması `Привет` değerini bulmuyordu).
+- **Sıralama.** Her sorgu terimi için FTS5'in BM25 yöntemi kullanılır (tam terim sıklıkları, FTS5'in IDF değeri, k1 = 1.2, b = 0.75, parçanın token sayısının
+  veritabanı ortalamasıyla karşılaştırılması). Alt çizgi içeren bir terim bir sözcük öbeğidir (`customer_id`), önek eşleştirmesi dört karakterden itibaren başlar ve
+  tanımlayıcıların camelCase ve snake_case bölümleri her iki motor tarafından da dizinlenir. Hibrit arama, anahtar sözcük ve anlamsal sıralamaları
+  sıra konumuna göre birleştirir; bu nedenle aynı anahtar sözcük sıralamaları aynı hibrit sonuçları verir.
+- pgvector dışında **hiçbir uzantı** gerekmez (`unaccent` gerekmez).
+
+4,000 parçadan oluşan bir test derlemi üzerinde ölçülmüştür (düz yazı, kod tanımlayıcıları, noktayla ayrılmış adlar, yollar, Almanca, Fransızca, Lehçe, Rusça ve Japonca
+sözcükler; 34 sorgu; aynı makinede PostgreSQL 18.6):
+
+| PostgreSQL anahtar sözcük araması | Önce (şema sürüm 1) | Şimdi (şema sürüm 2) |
+|---|---:|---:|
+| İlk 10 sonucun SQLite ile aynı olması (sıra ve parçalar) | 34 sorgudan 2 | 34 sorgudan 34 (puanlar aynı) |
+| İlk 10 sonucun SQLite ile ortalama örtüşmesi | 29.7 % | 100 % |
+| İlk sonucun SQLite ile aynı olması | 34 sorgudan 9 | 34 sorgudan 34 |
+| SQLite'ın yanıtladığı ancak sonuç bulunamayan sorgular | 6 (`muller`, `cafe`, `Привет`, `istanbul`, `v2.3.1`, `Deserialize`) | 0 |
+| Isınmış durumda gecikme p50 / p95 (60 sonuç) | 15–16 / 23–27 ms | 11–20 / 31–36 ms |
+
+SQLite aynı aramaları 2–3 / 8–11 ms içinde yanıtlar. Tam terim sıklıkları, 95. yüzdelik dilimde biraz daha fazla maliyet getirir.
+
+**Yükseltme.** Mevcut bir PostgreSQL veritabanı için onaylı yükseltme gerekir: yedekleyin, ardından `contextindex migrate
+--confirm-backup` komutunu çalıştırın (veya `AutomaticUpgrade=Always` ayarını yapın); bkz. [Yükseltme](../installation/upgrading#knowledge-schema-version-2). Bu
+adım yalnızca iki sütun eklediğinden sadece kataloğu değiştirir: tablo yeniden yazılmaz, uzun süreli kilit oluşmaz. Sunucu daha sonra mevcut parçaları
+arka planda, işlem başına 1,000 parça olacak şekilde doldurur (okumalar, yazmalar ve diğer süreçler devam eder; kesintiye uğrayan doldurma işlemi kaldığı yerden sürer), GIN
+dizinini `CREATE INDEX CONCURRENTLY` ile oluşturur ve `ANALYZE` komutunu çalıştırır. İşlem tamamlanana kadar anahtar sözcük araması önceki sütunu yeni
+sıralamayla kullanmayı sürdürür; böylece arama tüm süreç boyunca çalışır. Boş bir veritabanında dizin hemen oluşturulur. SQLite veritabanları herhangi bir değişiklik olmadan sürüm 2'yi kaydeder.
+
+## Mesajlar ve çözümler {#messages-and-solutions}
+
+| Mesaj | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg">Bağlantı dizesi gereklidir.</span> | Elle bağlantı kullanılan PostgreSQL ve boş bırakılmış alan. | Bağlantı dizesini girin veya kayıtlı bağlantıyı kullanın. |
+| <span class="ci-msg">Yönetim veritabanı değiştirilmedi. '…' veritabanı oluşturamaz. …</span> | Rolün CREATEDB yetkisi yok. | Süper kullanıcı olarak `ALTER ROLE … CREATEDB;` komutunu çalıştırın, ardından yeniden kaydedin. |
+| <span class="ci-msg">Yönetim veritabanı yapılandırmayla belirlenmiştir (appsettings veya ortam değişkenleri) ve burada değiştirilemez.</span> | Bkz. yukarıdaki açıklama. | Yapılandırmayı değiştirin. |
+| <span class="ci-msg">Bir bağlantı dizesi girin veya kayıtlı PostgreSQL bağlantısını bir veritabanı adıyla kullanın.</span> | Ne bağlantı dizesi ne de veritabanı adı girilmiş. | Bunlardan birini girin. |
+| <span class="ci-msg">Kayıtlı bağlantı yalnızca PostgreSQL için kullanılabilir.</span> | SQLite ve kayıtlı bağlantı içeren API isteği. | |
+| <span class="ci-ui">PostgreSQL bu kurulumun parçası değil. Etkinleştirmek için PostgreSQL sağlayıcı derlemesini ana uygulamayla birlikte dağıtın.</span> | PostgreSQL sağlayıcısı içermeyen bir derleme. | Standart paketleri kullanın. |
+| Testin bağlantı hataları (ana makine bulunamadı, kimlik doğrulama başarısız, pgvector eksik …) | | Bkz. [Bağlantıyı test et neleri denetler](../getting-started/first-run-setup#what-test-connection-checks), [PostgreSQL bağlantısı](../troubleshooting/postgresql-connection) ve [pgvector kullanılamıyor](../troubleshooting/pgvector-not-available). |
+
+## Kullanım senaryoları {#use-cases}
+
+- **Denemeden ekip sunucusuna.** Ekip sunucusunu baştan PostgreSQL ile kurun (ilk çalıştırma kurulumu), ardından projeleri
+  orada yeniden oluşturun; mevcut kurulumda sağlayıcı değiştirmek de zaten boş bir veritabanıyla başlatır.
+- **SQLite üzerinde büyük projeler.** Yönetim veritabanını koruyun ve yalnızca büyük projeleri, proje sayfalarındaki *Veritabanını değiştir* seçeneğiyle
+  PostgreSQL'e taşıyın; bkz. [Veritabanı bağlantıları](./database-connections).
+
+## İlgili sayfalar {#related-pages}
+
+- [Veritabanı bağlantıları](./database-connections): proje veritabanları için PostgreSQL sunucusu.
+- [İlk çalıştırma kurulumu](../getting-started/first-run-setup).
+- [SQLite](../installation/sqlite) ve [PostgreSQL](../installation/postgresql).
+- [Yedekleme ve geri yükleme](../installation/backup-and-restore).
