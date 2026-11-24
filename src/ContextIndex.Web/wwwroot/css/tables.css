@@ -1,0 +1,77 @@
+/* Responsive tables (DataTable). A table fits the box it is in: every DataTable's scroll box is a size container ("ci-table"), and
+   the columns, long values and row actions adapt to the width of that box, not of the window. So the same table fits a full-width
+   section at 1200 px, a half-width card at 1440 px and a phone. Scrolling sideways inside the table's own box is the last resort
+   (DataTable MinWidth, for phones); the page itself never scrolls sideways.
+
+   Column priority: a column marked ci-col-{tier} is shown only while the table's box is at least that wide; unmarked columns are
+   always shown. Put the class on the header cell (<SortHeader Class="ci-col-lg">, <th class="ci-col-lg">) and on the row's cell.
+       sm 480 px · md 640 px · lg 860 px (a full-width table at 1200 px) · xl 1060 px (a full-width table at 1440 px) · xxl 1240 px
+   Merged values: an element marked ci-merge-{tier} is shown only while the ci-col-{tier} columns are hidden, so a hidden column's
+   value can move into another cell (for example <div class="ci-cell-sub ci-merge-lg">) instead of disappearing.
+   Long values: <Truncated Text="…" /> (span.ci-clip) cuts a value off with an ellipsis and keeps the full text as its tooltip; the
+   column gives way before the table grows. Row actions: <RowActions> (span.ci-row-actions) turns labelled buttons into icons and
+   then into one menu as the box gets narrower. */
+
+/* position: absolutely positioned content of the table (visually hidden labels and headers) stays inside the scroll box and is cut
+   off with the table; otherwise it would sit where the table overflows and widen the page (on the left in right-to-left pages). */
+.ci-table-scroll { container: ci-table / inline-size; position: relative; }
+
+@container ci-table (max-width: 479.98px) { .ci-table .ci-col-sm { display: none; } }
+@container ci-table (max-width: 639.98px) { .ci-table .ci-col-md { display: none; } }
+@container ci-table (max-width: 859.98px) { .ci-table .ci-col-lg { display: none; } }
+@container ci-table (max-width: 1059.98px) { .ci-table .ci-col-xl { display: none; } }
+@container ci-table (max-width: 1239.98px) { .ci-table .ci-col-xxl { display: none; } }
+
+@container ci-table (min-width: 480px) { .ci-table .ci-merge-sm { display: none; } }
+@container ci-table (min-width: 640px) { .ci-table .ci-merge-md { display: none; } }
+@container ci-table (min-width: 860px) { .ci-table .ci-merge-lg { display: none; } }
+@container ci-table (min-width: 1060px) { .ci-table .ci-merge-xl { display: none; } }
+@container ci-table (min-width: 1240px) { .ci-table .ci-merge-xxl { display: none; } }
+
+/* In a phone-sized box, dates and other values kept on one line may wrap: two lines beat scrolling sideways. */
+@container ci-table (max-width: 479.98px) { .ci-table td.ci-nowrap, .ci-table td > .ci-nowrap { white-space: normal; } }
+
+/* Cut-off value: the grid track (0 up to the text's width) lets the column shrink below the text instead of widening the table;
+   --ci-clip-max caps the width, --ci-clip-min keeps a few characters visible. */
+.ci-clip {
+    display: grid;
+    grid-template-columns: minmax(0, max-content);
+    min-width: min(var(--ci-clip-min, 6em), 100%);
+    max-width: var(--ci-clip-max, 100%);
+}
+.ci-clip > * { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Row actions (<RowActions>): the buttons of the row (the menu selectors outweigh the Menu component's own display rule). Below the LabelsFrom tier they show only their icons (the label stays their
+   accessible name and becomes their tooltip); below the MenuBelow tier one "Actions" menu replaces them. */
+.ci-row-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--ci-space-1); }
+.ci-row-actions-inline { display: inline-flex; align-items: center; flex-wrap: nowrap; gap: var(--ci-space-1); }
+.ci-row-actions .ci-menu.ci-row-actions-menu { display: none; }
+.ci-row-actions-icons .ci-btn:has(> .ci-btn-label) { width: var(--ci-btn-h); padding: 0; }
+.ci-row-actions-icons .ci-btn-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@container ci-table (max-width: 639.98px) {
+    .ci-row-actions-labels-md .ci-btn:has(> .ci-btn-label) { width: var(--ci-btn-h); padding: 0; }
+    .ci-row-actions-labels-md .ci-btn-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .ci-row-actions-menu-md .ci-row-actions-inline { display: none; }
+    .ci-row-actions-menu-md .ci-menu.ci-row-actions-menu { display: inline-flex; }
+}
+@container ci-table (max-width: 859.98px) {
+    .ci-row-actions-labels-lg .ci-btn:has(> .ci-btn-label) { width: var(--ci-btn-h); padding: 0; }
+    .ci-row-actions-labels-lg .ci-btn-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .ci-row-actions-menu-lg .ci-row-actions-inline { display: none; }
+    .ci-row-actions-menu-lg .ci-menu.ci-row-actions-menu { display: inline-flex; }
+}
+@container ci-table (max-width: 1059.98px) {
+    .ci-row-actions-labels-xl .ci-btn:has(> .ci-btn-label) { width: var(--ci-btn-h); padding: 0; }
+    .ci-row-actions-labels-xl .ci-btn-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .ci-row-actions-menu-xl .ci-row-actions-inline { display: none; }
+    .ci-row-actions-menu-xl .ci-menu.ci-row-actions-menu { display: inline-flex; }
+}
+@container ci-table (max-width: 1239.98px) {
+    .ci-row-actions-labels-xxl .ci-btn:has(> .ci-btn-label) { width: var(--ci-btn-h); padding: 0; }
+    .ci-row-actions-labels-xxl .ci-btn-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .ci-row-actions-menu-xxl .ci-row-actions-inline { display: none; }
+    .ci-row-actions-menu-xxl .ci-menu.ci-row-actions-menu { display: inline-flex; }
+}
+
+/* An open row menu is not cut off by the table's scroll box (the table fits its box whenever the menu is shown). */
+.ci-table-scroll:has(.ci-row-actions-menu .ci-menu-list) { overflow: visible; }

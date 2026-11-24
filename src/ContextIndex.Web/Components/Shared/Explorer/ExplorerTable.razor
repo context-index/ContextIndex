@@ -5,16 +5,16 @@
    drives the same evidence panel as the canvas. Rows stay one line high: long names, groups and paths are elided and shown in full
    in their tooltip. *@
 <div class="gx-table ci-stack ci-stack-sm" data-testid="graph-table">
-    <DataTable Items="NodeRows" Caption="@L["GxNodesCaption", NodeRows.Count]" MinWidth="760px" Key="n => n.Id" PageSize="25" TestId="graph-node-table" Dense="true"
+    <DataTable Items="NodeRows" Caption="@L["GxNodesCaption", NodeRows.Count]" MinWidth="320px" Key="n => n.Id" PageSize="25" TestId="graph-node-table" Dense="true"
                IsSelected="n => n.Id == SelectedId">
         <HeaderContent>
             <SortHeader Title="@L["Name"]" SortBy="n => Label(n)" />
-            <SortHeader Title="@L["Kind"]" SortBy="n => n.Node.Kind" />
-            <SortHeader Title="@L["GxGroup"]" SortBy="n => ParentLabel(n)" />
-            <SortHeader Title="@L["Project"]" SortBy="n => n.Node.ProjectId ?? string.Empty" />
-            <SortHeader Title="@L["GxDegree"]" SortBy="n => Degree(n.Id)" Numeric="true" />
+            <SortHeader Title="@L["Kind"]" SortBy="n => n.Node.Kind" Class="ci-col-sm" />
+            <SortHeader Title="@L["GxGroup"]" SortBy="n => ParentLabel(n)" Class="ci-col-lg" />
+            <SortHeader Title="@L["Project"]" SortBy="n => n.Node.ProjectId ?? string.Empty" Class="ci-col-md" />
+            <SortHeader Title="@L["GxDegree"]" SortBy="n => Degree(n.Id)" Numeric="true" Class="ci-col-md" />
             <SortHeader Title="@L["Certainty"]" SortBy="n => ExplorerDisplay.CertaintyRank(n.Node.Certainty)" />
-            <th scope="col">@L["Location"]</th>
+            <th scope="col" class="ci-col-lg">@L["Location"]</th>
         </HeaderContent>
         <RowTemplate>
             <td>
@@ -35,30 +35,30 @@
                 }
               </div>
             </td>
-            <td class="ci-mono ci-nowrap">@context.Node.Kind</td>
-            <td><span class="gx-cell-text" title="@ParentLabel(context)">@ParentLabel(context)</span></td>
-            <td><span class="gx-cell-text" title="@context.Node.ProjectId">@context.Node.ProjectId</span></td>
-            <td class="ci-num ci-mono">@Degree(context.Id).ToString(CultureInfo.CurrentCulture)</td>
+            <td class="ci-mono ci-nowrap ci-col-sm">@context.Node.Kind</td>
+            <td class="ci-col-lg"><span class="gx-cell-text" title="@ParentLabel(context)">@ParentLabel(context)</span></td>
+            <td class="ci-col-md"><span class="gx-cell-text" title="@context.Node.ProjectId">@context.Node.ProjectId</span></td>
+            <td class="ci-num ci-mono ci-col-md">@Degree(context.Id).ToString(CultureInfo.CurrentCulture)</td>
             <td>
                 @if (context.Node.Certainty is { } certainty)
                 {
                     <CertaintyBadge Certainty="@certainty" />
                 }
             </td>
-            <td><LocationLink Location="@context.Node.Location" /></td>
+            <td class="ci-col-lg"><LocationLink Location="@context.Node.Location" /></td>
         </RowTemplate>
         <EmptyContent><span class="ci-muted">@L["GxNoNodes"]</span></EmptyContent>
     </DataTable>
 
-    <DataTable Items="EdgeRows" Caption="@L["GxEdgesCaption", EdgeRows.Count]" MinWidth="860px" Key="e => e.Id" PageSize="25" TestId="graph-edge-table" Dense="true"
+    <DataTable Items="EdgeRows" Caption="@L["GxEdgesCaption", EdgeRows.Count]" MinWidth="320px" Key="e => e.Id" PageSize="25" TestId="graph-edge-table" Dense="true"
                IsSelected="e => e.Id == SelectedId">
         <HeaderContent>
             <SortHeader Title="@L["From"]" SortBy="e => NodeLabel(e.Source)" />
             <SortHeader Title="@L["RelationKind"]" SortBy="e => e.Kind" />
             <SortHeader Title="@L["To"]" SortBy="e => NodeLabel(e.Target)" />
-            <SortHeader Title="@L["Certainty"]" SortBy="e => ExplorerDisplay.CertaintyRank(e.Certainty)" />
-            <SortHeader Title="@L["GxRelationCountHeader"]" SortBy="e => e.Count" Numeric="true" />
-            <th scope="col">@L["Evidence"]</th>
+            <SortHeader Title="@L["Certainty"]" SortBy="e => ExplorerDisplay.CertaintyRank(e.Certainty)" Class="ci-col-md" />
+            <SortHeader Title="@L["GxRelationCountHeader"]" SortBy="e => e.Count" Numeric="true" Class="ci-col-md" />
+            <th scope="col" class="ci-col-lg">@L["Evidence"]</th>
         </HeaderContent>
         <RowTemplate>
             <td><span class="gx-cell-text" title="@NodeLabel(context.Source)">@NodeLabel(context.Source)</span></td>
@@ -81,9 +81,9 @@
               </div>
             </td>
             <td><span class="gx-cell-text" title="@NodeLabel(context.Target)">@NodeLabel(context.Target)</span></td>
-            <td><CertaintyBadge Certainty="@context.Certainty" /></td>
-            <td class="ci-num ci-mono">@context.Count.ToString(CultureInfo.CurrentCulture)</td>
-            <td><LocationLink Location="@context.Members.SelectMany(m => m.Evidence).FirstOrDefault()?.Location" /></td>
+            <td class="ci-col-md"><CertaintyBadge Certainty="@context.Certainty" /></td>
+            <td class="ci-num ci-mono ci-col-md">@context.Count.ToString(CultureInfo.CurrentCulture)</td>
+            <td class="ci-col-lg"><LocationLink Location="@context.Members.SelectMany(m => m.Evidence).FirstOrDefault()?.Location" /></td>
         </RowTemplate>
         <EmptyContent><span class="ci-muted">@L["NoRelationships"]</span></EmptyContent>
     </DataTable>

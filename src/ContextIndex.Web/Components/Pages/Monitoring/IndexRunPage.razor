@@ -186,19 +186,22 @@
                 {
                     <p class="ci-help ci-log-note">@L["LogPathsRedacted"]</p>
                 }
-                <DataTable Items="log?.Items ?? []" Caption="@L["RunLogTitle"]" MinWidth="900px" TestId="run-log-table" Loading="loadingLog" Paginate="false" Dense="true">
+                <DataTable Items="log?.Items ?? []" Caption="@L["RunLogTitle"]" MinWidth="320px" TestId="run-log-table" Loading="loadingLog" Paginate="false" Dense="true">
                     <HeaderContent>
                         <th scope="col">@L["Time"]</th>
                         <th scope="col">@L["Level"]</th>
-                        <th scope="col">@L["Stage"]</th>
+                        <th scope="col" class="ci-col-md">@L["Stage"]</th>
                         <th scope="col">@L["Path"]</th>
                         <th scope="col">@L["Message"]</th>
                     </HeaderContent>
                     <RowTemplate>
                         <td class="ci-nowrap ci-mono ci-xs">@context.Timestamp.ToLocalTime().ToString("HH:mm:ss.fff", System.Globalization.CultureInfo.InvariantCulture)</td>
                         <td><StatusChip Kind="@LevelKind(context.Level)" Label="@LevelText(context.Level)" /></td>
-                        <td><span class="ci-mono">@context.Stage</span>@(string.IsNullOrEmpty(context.Component) ? "" : $" · {context.Component}")</td>
-                        <td><span class="ci-mono ci-break ci-small">@(context.Path ?? "–")@(context.Line is { } line ? $":{line}" : "")</span></td>
+                        <td class="ci-col-md"><span class="ci-mono">@context.Stage</span>@(string.IsNullOrEmpty(context.Component) ? "" : $" · {context.Component}")</td>
+                        <td>
+                            <span class="ci-mono ci-break ci-small">@(context.Path ?? "–")@(context.Line is { } line ? $":{line}" : "")</span>
+                            <div class="ci-cell-sub ci-merge-md"><span class="ci-mono">@context.Stage</span>@(string.IsNullOrEmpty(context.Component) ? "" : $" · {context.Component}")</div>
+                        </td>
                         <td>
                             <span class="ci-break">@context.Message</span>
                             @if (context.Attempts > 1)

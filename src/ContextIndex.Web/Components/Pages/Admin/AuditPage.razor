@@ -47,15 +47,15 @@
 
     <Section Flush="true" Title="@L["AuditEvents"]">
         <ChildContent>
-            <DataTable Items="events" Caption="@L["AuditEvents"]" MinWidth="1080px" Loading="loading" Paginate="false" TestId="audit-table">
+            <DataTable Items="events" Caption="@L["AuditEvents"]" MinWidth="320px" Loading="loading" Paginate="false" TestId="audit-table">
                 <HeaderContent>
                     <th scope="col">@L["Time"]</th>
                     <th scope="col">@L["Actor"]</th>
-                    <th scope="col">@L["Channel"]</th>
+                    <th scope="col" class="ci-col-lg">@L["Channel"]</th>
                     <th scope="col">@L["Action"]</th>
                     <th scope="col">@L["Target"]</th>
                     <th scope="col">@L["Result"]</th>
-                    <th scope="col">@L["IpAddress"]</th>
+                    <th scope="col" class="ci-col-xl">@L["IpAddress"]</th>
                     <th scope="col">@L["Details"]</th>
                 </HeaderContent>
                 <RowTemplate>
@@ -66,12 +66,20 @@
                         {
                             <div class="ci-mono ci-small ci-text-2">@credential</div>
                         }
+                        @if (context.Channel is { } mergedChannel)
+                        {
+                            <div class="ci-cell-sub ci-merge-lg">@ChannelLabel(mergedChannel)</div>
+                        }
+                        @if (context.IpAddress is { } mergedIp)
+                        {
+                            <div class="ci-cell-sub ci-mono ci-merge-xl">@mergedIp</div>
+                        }
                     </td>
-                    <td class="ci-small">@(context.Channel is { } channel ? ChannelLabel(channel) : "–")</td>
+                    <td class="ci-small ci-col-lg">@(context.Channel is { } channel ? ChannelLabel(channel) : "–")</td>
                     <td><span class="ci-mono ci-small" title="@(AuditActions.Find(context.Action)?.Description)">@context.Action</span></td>
                     <td><span class="ci-break ci-small">@(context.Target ?? "–")</span></td>
                     <td><StatusChip Kind="@(context.Success ? StatusKind.Success : StatusKind.Failed)" Label="@(context.Success ? L["Success"] : L["Failure"])" /></td>
-                    <td><span class="ci-mono ci-small">@(context.IpAddress ?? "–")</span></td>
+                    <td class="ci-col-xl"><span class="ci-mono ci-small">@(context.IpAddress ?? "–")</span></td>
                     <td>
                         @if (!string.IsNullOrEmpty(context.Details))
                         {

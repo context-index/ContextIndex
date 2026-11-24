@@ -37,14 +37,14 @@
     @if (status is not null)
     {
         <Section Title="@L["ProjectStatus"]" Flush="true">
-            <DataTable Items="status.Projects" Caption="@L["ProjectStatus"]" MinWidth="960px" TestId="project-status-table" Key="p => p.ProjectId">
+            <DataTable Items="status.Projects" Caption="@L["ProjectStatus"]" MinWidth="320px" TestId="project-status-table" Key="p => p.ProjectId">
                 <HeaderContent>
                     <SortHeader Title="@L["Project"]" SortBy="p => p.ProjectId" />
                     <th scope="col">@L["Status"]</th>
-                    <SortHeader Title="@L["LastSuccessfulIndex"]" SortBy="p => p.LastSuccessfulRun?.FinishedAt" />
-                    <SortHeader Title="@L["Documents"]" SortBy="p => p.Documents" Numeric="true" />
-                    <SortHeader Title="@L["Embeddings"]" SortBy="p => p.EmbeddedChunks" Numeric="true" />
-                    <SortHeader Title="@L["Unresolved"]" SortBy="p => p.UnresolvedRelations" Numeric="true" />
+                    <SortHeader Title="@L["LastSuccessfulIndex"]" SortBy="p => p.LastSuccessfulRun?.FinishedAt" Class="ci-col-sm" />
+                    <SortHeader Title="@L["Documents"]" SortBy="p => p.Documents" Numeric="true" Class="ci-col-md" />
+                    <SortHeader Title="@L["Embeddings"]" SortBy="p => p.EmbeddedChunks" Numeric="true" Class="ci-col-lg" />
+                    <SortHeader Title="@L["Unresolved"]" SortBy="p => p.UnresolvedRelations" Numeric="true" Class="ci-col-xl" />
                     <SortHeader Title="@L["RecentProblems"]" SortBy="p => p.RecentProblems.Count" Numeric="true" />
                     <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
                 </HeaderContent>
@@ -69,11 +69,12 @@
                                 <Badge Tone="Tone.Info">@L["QueuedCount", context.QueuedRuns]</Badge>
                             }
                         </div>
+                        <div class="ci-cell-sub ci-merge-sm">@Ui.Date(context.LastSuccessfulRun?.FinishedAt)</div>
                     </td>
-                    <td class="ci-nowrap">@Ui.Date(context.LastSuccessfulRun?.FinishedAt)</td>
-                    <td class="ci-num">@context.Documents.ToString("N0")</td>
-                    <td class="ci-num">@($"{context.EmbeddedChunks:N0} / {context.Chunks:N0}")</td>
-                    <td class="ci-num">@context.UnresolvedRelations.ToString("N0")</td>
+                    <td class="ci-nowrap ci-col-sm">@Ui.Date(context.LastSuccessfulRun?.FinishedAt)</td>
+                    <td class="ci-num ci-col-md">@context.Documents.ToString("N0")</td>
+                    <td class="ci-num ci-nowrap ci-col-lg">@($"{context.EmbeddedChunks:N0} / {context.Chunks:N0}")</td>
+                    <td class="ci-num ci-col-xl">@context.UnresolvedRelations.ToString("N0")</td>
                     <td class="ci-num">
                         @if (context.RecentProblems.Count > 0)
                         {
@@ -87,8 +88,10 @@
                     <td class="ci-actions">
                         @if (CurrentScope?.CanManage(context.ProjectId) == true)
                         {
-                            <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Play" OnClick="() => IndexAsync(context.ProjectId)"
-                                    AriaLabel="@L["IndexNowFor", context.ProjectId]">@L["IndexNow"]</Button>
+                            <RowActions LabelsFrom="lg">
+                                <RowAction Icon="@Icons.Play" Label="@L["IndexNow"]" Variant="ButtonVariant.Secondary" OnClick="() => IndexAsync(context.ProjectId)"
+                                           AriaLabel="@L["IndexNowFor", context.ProjectId]" />
+                            </RowActions>
                         }
                     </td>
                 </RowTemplate>
@@ -170,21 +173,24 @@
                     <span class="ci-help">@L["SelectRunHint"]</span>
                 }
             </div>
-            <DataTable Items="diagnostics" Caption="@L["DiagnosticsTitle"]" MinWidth="960px" TestId="diagnostics-table" Loading="loadingDiagnostics" Paginate="false">
+            <DataTable Items="diagnostics" Caption="@L["DiagnosticsTitle"]" MinWidth="320px" TestId="diagnostics-table" Loading="loadingDiagnostics" Paginate="false">
                 <HeaderContent>
                     <th scope="col">@L["Time"]</th>
                     <th scope="col">@L["Severity"]</th>
-                    <th scope="col">@L["Project"]</th>
-                    <th scope="col">@L["Stage"]</th>
+                    <th scope="col" class="ci-col-lg">@L["Project"]</th>
+                    <th scope="col" class="ci-col-md">@L["Stage"]</th>
                     <th scope="col">@L["Path"]</th>
                     <th scope="col">@L["Message"]</th>
                 </HeaderContent>
                 <RowTemplate>
                     <td class="ci-nowrap">@Ui.Date(context.CreatedAt)</td>
                     <td><StatusChip Kind="@SeverityKind(context.Severity)" Label="@SeverityLabel(context.Severity)" /></td>
-                    <td class="ci-mono">@context.ProjectId</td>
-                    <td><span class="ci-mono">@context.Stage</span>@(string.IsNullOrEmpty(context.Component) ? "" : $" · {context.Component}")</td>
-                    <td><span class="ci-mono ci-break ci-small">@(context.Path ?? "–")@(context.Line is { } line ? $":{line}" : "")</span></td>
+                    <td class="ci-mono ci-col-lg">@context.ProjectId</td>
+                    <td class="ci-col-md"><span class="ci-mono">@context.Stage</span>@(string.IsNullOrEmpty(context.Component) ? "" : $" · {context.Component}")</td>
+                    <td>
+                        <span class="ci-mono ci-break ci-small">@(context.Path ?? "–")@(context.Line is { } line ? $":{line}" : "")</span>
+                        <div class="ci-cell-sub ci-merge-lg"><span class="ci-mono">@context.ProjectId</span><span class="ci-merge-md"> · <span class="ci-mono">@context.Stage</span></span></div>
+                    </td>
                     <td>
                         <span class="ci-break">@context.Message</span>
                         @if (context.Attempts > 1)

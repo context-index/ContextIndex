@@ -89,11 +89,11 @@
 
     private RenderFragment Table(IReadOnlyList<Row> rows, string caption) => __builder =>
     {
-        <DataTable Items="rows" Caption="@caption" MinWidth="900px" PageSize="20" PageSizeOptions="pageSizes">
+        <DataTable Items="rows" Caption="@caption" MinWidth="320px" PageSize="20" PageSizeOptions="pageSizes">
             <HeaderContent>
                 <SortHeader Title="@L["Component"]" SortBy="r => r.Item.Entity.Name" />
                 <SortHeader Title="@L["Kind"]" SortBy="r => r.Kind" />
-                <SortHeader Title="@L["Project"]" SortBy="r => string.Join(',', r.Item.Entity.Projects)" />
+                <SortHeader Title="@L["Project"]" SortBy="r => string.Join(',', r.Item.Entity.Projects)" Class="ci-col-lg" />
                 <SortHeader Title="@L["Distance"]" SortBy="r => r.Item.Distance" Numeric="true" />
                 <SortHeader Title="@L["PathCertainty"]" SortBy="r => EdgeTable.CertaintyOrder(r.Item.PathCertainty)" />
                 <th scope="col">@L["Why"]</th>
@@ -110,8 +110,11 @@
                         <div><LocationLink Location="location" /></div>
                     }
                 </td>
-                <td><Badge Mono="true">@context.Kind</Badge></td>
-                <td>@string.Join(", ", context.Item.Entity.Projects)</td>
+                <td>
+                    <Badge Mono="true">@context.Kind</Badge>
+                    <div class="ci-cell-sub ci-merge-lg">@string.Join(", ", context.Item.Entity.Projects)</div>
+                </td>
+                <td class="ci-col-lg">@string.Join(", ", context.Item.Entity.Projects)</td>
                 <td class="ci-num ci-mono">d@(context.Item.Distance)</td>
                 <td><CertaintyBadge Certainty="@context.Item.PathCertainty" /></td>
                 <td>

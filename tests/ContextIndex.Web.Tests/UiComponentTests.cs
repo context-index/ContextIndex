@@ -303,5 +303,76 @@ public sealed class UiComponentTests : IAsyncDisposable
         Assert.Equal(DayOfWeek.Friday, value);
     }
 
+    [Fact]
+    public void RowActions_render_the_buttons_once_and_the_same_actions_in_a_menu_for_narrow_tables()
+    {
+        var opened = 0;
+        var deleted = 0;
+        var cut = context.Render<RowActions>(p => p
+            .Add(c => c.LabelsFrom, "lg")
+            .Add(c => c.MenuBelow, "md")
+            .Add(c => c.MenuLabel, "Actions for shop")
+            .AddChildContent<RowAction>(a => a.Add(x => x.Icon, Icons.FileText).Add(x => x.Label, "Run log").Add(x => x.AriaLabel, "Open run log of shop")
+                .Add(x => x.OnClick, () => opened++).AddUnmatched("data-testid", "run-log-link"))
+            .AddChildContent<RowAction>(a => a.Add(x => x.Icon, Icons.Trash).Add(x => x.Label, "Delete").Add(x => x.Danger, true)
+                .Add(x => x.OnClick, () => deleted++)));
+
+        var root = One(cut, ".ci-row-actions");
+        Assert.Contains("ci-row-actions-labels-lg", root.ClassName, StringComparison.Ordinal);
+        Assert.Contains("ci-row-actions-menu-md", root.ClassName, StringComparison.Ordinal);
+        // The buttons in the row: label (visually hidden on narrow tables by css/tables.css) as tooltip, the accessible name kept.
+        var buttons = All(cut, ".ci-row-actions-inline .ci-btn");
+        Assert.Equal(2, buttons.Count);
+        Assert.Equal("Run log", buttons[0].GetAttribute("title"));
+        Assert.Equal("Open run log of shop", buttons[0].GetAttribute("aria-label"));
+        Assert.Equal("Run log", One(cut, ".ci-row-actions-inline .ci-btn .ci-btn-label").TextContent);
+        Assert.Single(All(cut, "[data-testid=run-log-link]"));
+        // The menu holds its items only while it is open.
+        var trigger = One(cut, ".ci-row-actions-menu [aria-haspopup=menu]");
+        Assert.Equal("Actions for shop", trigger.GetAttribute("aria-label"));
+        Assert.Empty(All(cut, "[role=menuitem]"));
+
+        trigger.Click();
+        var items = All(cut, "[role=menuitem]");
+        Assert.Equal(["Run log", "Delete"], items.Select(i => i.TextContent.Trim()));
+        Assert.Equal("Open run log of shop", items[0].GetAttribute("aria-label"));
+        Assert.Contains("ci-menu-item-danger", items[1].ClassName, StringComparison.Ordinal);
+        Assert.Single(All(cut, "[data-testid=run-log-link]"));
+        items[1].Click();
+        Assert.Equal(1, deleted);
+
+        buttons = All(cut, ".ci-row-actions-inline .ci-btn");
+        buttons[0].Click();
+        Assert.Equal(1, opened);
+    }
+
+    [Fact]
+    public void RowActions_without_labels_are_icon_buttons_named_by_their_label_and_without_a_menu()
+    {
+        var cut = context.Render<RowActions>(p => p
+            .Add(c => c.Labels, false)
+            .AddChildContent<RowAction>(a => a.Add(x => x.Icon, Icons.Edit).Add(x => x.Label, "Edit").Add(x => x.Href, "/projects/shop")));
+
+        Assert.Contains("ci-row-actions-icons", One(cut, ".ci-row-actions").ClassName, StringComparison.Ordinal);
+        var link = One(cut, "a.ci-btn");
+        Assert.Equal("/projects/shop", link.GetAttribute("href"));
+        Assert.Equal("Edit", link.GetAttribute("title"));
+        Assert.Empty(All(cut, ".ci-row-actions-menu"));
+    }
+
+    [Fact]
+    public void Truncated_keeps_the_full_text_as_tooltip_and_caps_the_width()
+    {
+        var cut = context.Render<Truncated>(p => p
+            .Add(c => c.Text, "Visual Studio Code Insiders with a very long extension name")
+            .Add(c => c.Mono, true)
+            .Add(c => c.MaxWidth, "24ch"));
+
+        var clip = One(cut, ".ci-clip");
+        Assert.Equal("Visual Studio Code Insiders with a very long extension name", clip.GetAttribute("title"));
+        Assert.Equal("--ci-clip-max:24ch;", clip.GetAttribute("style"));
+        Assert.Equal("Visual Studio Code Insiders with a very long extension name", One(cut, ".ci-clip > .ci-mono").TextContent);
+    }
+
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
 }
