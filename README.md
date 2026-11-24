@@ -38,6 +38,16 @@ and gets a grouped answer with dependency paths, certainty and exact citations.
 - **Agents get facts, not guesses.** Every answer carries its file, lines, branch and commit, and every relationship says whether it is
   *verified*, *documented* or *inferred*.
 
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/how-it-works-dark.svg">
+  <img src="docs/images/diagrams/how-it-works-light.svg" width="100%"
+       alt="How ContextIndex works: your code, documentation and database schemas are analyzed, embedded and indexed into a knowledge graph on your machine; you and AI coding agents (through MCP and the HTTP API) get answers with sources cited to file and line.">
+</picture>
+
+More detail: [Architecture](website/docs/developer-guide/architecture.md).
+
 ## Key features
 
 <picture>
