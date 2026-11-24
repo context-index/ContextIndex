@@ -385,6 +385,27 @@ The list is generated from `AuditActions` (`CONTEXTINDEX_UPDATE_AUDIT_DOCS=1` wi
 |---|---|
 | `diagnostics.exported` | *(read)* The diagnostics package was downloaded. |
 
+**observability**
+
+| Action | Records |
+|---|---|
+| `observability.settings-updated` | The telemetry export or log store settings were changed (old → new; header values are never recorded). |
+| `observability.headers-stored` | OTLP headers (API keys) were stored encrypted; only their names are recorded. |
+| `observability.headers-removed` | The stored OTLP headers were removed. |
+| `observability.short-interval-confirmed` | An export interval below 5 seconds was confirmed (old → new). |
+| `observability.connection-tested` | A test signal was sent to an OTLP endpoint (endpoint, protocol, result per signal). |
+
+**logs**
+
+| Action | Records |
+|---|---|
+| `logs.auto-delete-enabled` | Automatic deletion of log files was enabled (retention or delete-oldest at a size cap; confirmed twice). |
+| `logs.exported` | *(read)* Log entries were exported (JSON Lines or CSV; the filters are named, text filters are not repeated). |
+| `logs.downloaded` | *(read)* Whole log files of a day range were downloaded as ZIP. |
+| `logs.emailed` | Log entries or files were sent by e-mail as a ZIP (recipient, size, filters). |
+| `logs.deleted` | Application log files were deleted (range, files, entries; confirmed twice). |
+| `logs.security-deleted` | Security log files were deleted (range, files, entries and the hash of the last deleted entry; confirmed twice). |
+
 **reports**
 
 | Action | Records |

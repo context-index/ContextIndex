@@ -300,6 +300,28 @@ host by path (`AddDotnetProject`, package `Aspire.Hosting.Dotnet`) and builds it
 `AspireCliInvocationMode=DnxPinned`): on first run `dotnet dnx` fetches the matching `aspire.cli` package from NuGet and caches it
 under `~/.aspire`. No global Aspire CLI installation is required.
 
+The web host sends its traces, metrics and logs to the Aspire dashboard (Aspire sets `OTEL_EXPORTER_OTLP_ENDPOINT`; the AppHost also sets
+`ContextIndex__Observability__LogsEnabled=true`). Settings saved under Administration → Observability override this.
+
+### Development mail server (MailDev)
+
+The AppHost starts [MailDev](https://github.com/maildev/maildev) as an executable resource (`npx --yes maildev@2.2.1`, no Docker). It needs
+**Node.js** (with `npx`) on the PATH; the first start downloads MailDev into the npm cache. The dashboard lists its endpoints: **smtp**
+(`127.0.0.1:1025`) and **web** (`http://127.0.0.1:1080`, the inbox). The web host gets `ContextIndex__DevMail__SmtpHost`/`SmtpPort` and, in
+the Development environment, points the e-mail settings of Administration → Notifications at MailDev (plain SMTP, sender
+`contextindex@example.test`) **only while no SMTP server is saved**; saved settings are never changed. Every message (notifications,
+log e-mails) then appears in the MailDev inbox. Without Node.js the `maildev` resource fails to start and the web host waits for it:
+start the AppHost with `ContextIndex:DevMail=false` (for example `dotnet run --project src/ContextIndex.AppHost -- --ContextIndex:DevMail=false`)
+to leave it out.
+
+## Monitoring with Grafana
+
+Traces, metrics and logs go to any OpenTelemetry backend (Administration → Observability). `deploy/grafana/` contains an importable
+Grafana dashboard (`contextindex-dashboard.json`), a docker-compose example (OpenTelemetry Collector, Prometheus, Loki, Tempo, Grafana)
+and a Grafana Alloy configuration; [OBSERVABILITY.md](OBSERVABILITY.md#grafana) describes Grafana Cloud, the self-hosted stack and a setup
+without Docker. The application log is kept on disk under `<data directory>/logs` (or a folder/share of your choice): include it in
+backups if logs must be kept, and give the service account write access when the folder is a network share.
+
 ## Central team server
 
 1. Set `ContextIndex__DeploymentMode=Central`, `ContextIndex__PublicBaseUrl=https://contextindex.example.org` and use PostgreSQL.

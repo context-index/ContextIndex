@@ -217,8 +217,8 @@ can additionally be restricted with `branch`, `approvedOnly` and `committedOnly`
 ## Monitoring
 
 Resource monitor, request analytics, alerts and budgets; details in [OBSERVABILITY.md](OBSERVABILITY.md). Collection is local:
-data stays in the application database; only a configured OTLP endpoint (`OTEL_EXPORTER_OTLP_ENDPOINT`) receives telemetry
-(including the `ContextIndex` meter).
+data stays in the application database; only a configured OTLP endpoint (see [Observability](#observability-opentelemetry-export-and-log-store))
+receives telemetry.
 
 Host settings (`ContextIndex:Monitoring`):
 
@@ -261,6 +261,37 @@ Runtime settings (administrators, `GET/PUT /api/v1/admin/monitoring/settings`, s
 | `mcpAuthFailureWarningCount` | `20` | Rejected (401/403) MCP requests in 15 minutes. |
 | `slowRequestWarningMs` | `3000` | P95 latency warning in the analytics responses. |
 | `staleIndexHours` | `72` | Scheduled/watched projects without a successful run for this long are reported as stale. |
+
+## Observability (OpenTelemetry export and log store)
+
+Configured under Administration → Observability ([OBSERVABILITY.md](OBSERVABILITY.md#opentelemetry-export)); applied at once without a
+restart. **Precedence:** settings saved in the dashboard win; until the first save the `ContextIndex:Observability` section applies; an
+empty endpoint, protocol or header list falls back to the standard OpenTelemetry variables.
+
+| Key | Default | Description |
+|---|---|---|
+| `Observability:ExportEnabled` | `true` | OTLP export on or off (nothing is sent without an endpoint). |
+| `Observability:Endpoint` | – | OTLP endpoint; empty: `OTEL_EXPORTER_OTLP_ENDPOINT`. |
+| `Observability:Protocol` | – | `grpc` or `http/protobuf`; empty: `OTEL_EXPORTER_OTLP_PROTOCOL`, else gRPC. |
+| `Observability:ExportIntervalSeconds` | `10` | 1–60; before the first save also `OTEL_METRIC_EXPORT_INTERVAL` (ms). |
+| `Observability:MetricsEnabled`, `Observability:Metrics:<set>` | `true`, every set except `api.keys` | Metric sets, e.g. `Observability__Metrics__api.keys=true`, `Observability__Metrics__system.resources=false` (sets: [OBSERVABILITY.md](OBSERVABILITY.md#metrics)). |
+| `Observability:TracesEnabled`, `Observability:TraceSampleRatio` | `true`, `1` | Traces and their sample ratio (0.01–1). |
+| `Observability:LogsEnabled`, `Observability:LogMinimumLevel` | `false`, `Information` | OTLP log export. |
+| `Observability:IncludeUserNames` | `false` | `user.name` in API, MCP and chat metrics. |
+| `Observability:LocalLogs:Enabled` | `true` | The local log store (JSON Lines). |
+| `Observability:LocalLogs:Directory` | `<data>/logs` | Folder (local, mapped drive, UNC share). |
+| `Observability:LocalLogs:MinimumLevel`, `:MaxFileSizeMb`, `:DiskFreeWarningMb` | `Information`, `32`, `2048` | Level, rotation size, free space warning. |
+| `Observability:LocalLogs:Retention:RetentionDays`, `:MaxTotalSizeMb`, `:SizeCapAction` | `0` (forever), `0` (no cap), `stop` | Application log limits; `delete-oldest` deletes the oldest files at the cap. |
+| `Observability:LocalLogs:SecurityRetention:…` | same | The security log's limits. |
+
+Standard variables read as fallbacks: `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_EXPORTER_OTLP_HEADERS` (secret: only
+passed to the exporter), `OTEL_METRIC_EXPORT_INTERVAL`, `OTEL_SERVICE_NAME` (default `contextindex`), `OTEL_RESOURCE_ATTRIBUTES`.
+Headers saved in the dashboard are encrypted with the Data Protection key ring. `Logging:LogLevel` applies to the log store and the OTLP
+log export first (provider aliases `LogStore` and `OpenTelemetry`, for example `Logging:LogStore:LogLevel:Default`).
+
+Development (the Aspire AppHost sets these): `ContextIndex:DevMail:SmtpHost`, `:SmtpPort`, `:WebUrl` — in the Development environment
+the e-mail settings of Administration → Notifications are pointed at that server while they name no SMTP server
+([DEPLOYMENT.md](DEPLOYMENT.md#development-mail-server-maildev)).
 
 ## Notifications
 

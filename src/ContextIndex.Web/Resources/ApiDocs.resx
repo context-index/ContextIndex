@@ -778,6 +778,55 @@ server and answered with a generic **500**.</value></data>
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>The Location header points to GET /api/v1/monitoring/indexing/runs/{runId}: the run's status, timings and live progress.</value></data>
   <data name="One_reference_query_with_193de5e0" xml:space="preserve"><value>One reference query with its last evaluation; the Location of a created reference query.</value></data>
   <data name="One_system_webhook_never_4f4fa432" xml:space="preserve"><value>One system webhook (never the URL or secrets); the Location of a created webhook.</value></data>
+  <data name="A_local_OpenTelemetry_Collector_53dbba02" xml:space="preserve"><value>A local OpenTelemetry Collector, headers kept</value></data>
+  <data name="A_local_folder_2856f09e" xml:space="preserve"><value>A local folder</value></data>
+  <data name="A_network_share_6c54db16" xml:space="preserve"><value>A network share</value></data>
+  <data name="Absolute_folder_path_local_18594540" xml:space="preserve"><value>Absolute folder path (local, mapped drive or UNC share); omit for the default folder.</value></data>
+  <data name="Application_log_61d83bc0" xml:space="preserve"><value>Application log</value></data>
+  <data name="Application_log_files_before_657a706b" xml:space="preserve"><value>Application log files before a day</value></data>
+  <data name="Background_work_db08291c" xml:space="preserve"><value>Background work</value></data>
+  <data name="CSV_for_spreadsheets_24d1fd3a" xml:space="preserve"><value>CSV for spreadsheets</value></data>
+  <data name="Critical_errors_only_dc996ab7" xml:space="preserve"><value>Critical errors only</value></data>
+  <data name="Cursor_of_the_newest_6f0c0ea9" xml:space="preserve"><value>Cursor of the newest entry already shown (latest of the previous call); omit for the newest file.</value></data>
+  <data name="Debug_and_above_cf06b014" xml:space="preserve"><value>Debug and above</value></data>
+  <data name="Delete_log_files_all_40a2ee4d" xml:space="preserve"><value>Delete log files (all, or days before olderThan) after the typed confirmation "DELETE"; recorded in the audit log.</value></data>
+  <data name="Download_the_filtered_entries_5cbc878e" xml:space="preserve"><value>Download the filtered entries as JSON Lines (format=jsonl) or CSV for spreadsheets (format=csv); audited.</value></data>
+  <data name="Download_the_whole_log_f934ee6d" xml:space="preserve"><value>Download the whole log files of a stream and day range as ZIP; audited.</value></data>
+  <data name="Entries_per_page_f0d119e8" xml:space="preserve"><value>Entries per page.</value></data>
+  <data name="Errors_cb702378" xml:space="preserve"><value>Errors</value></data>
+  <data name="Export_off_defaults_otherwise_6b56f0a3" xml:space="preserve"><value>Export off (defaults otherwise)</value></data>
+  <data name="First_day_yyyy_MM_2456f720" xml:space="preserve"><value>First day (yyyy-MM-dd, UTC) of the files.</value></data>
+  <data name="Folder_sizes_files_oldest_0652f251" xml:space="preserve"><value>Folder, sizes, files, oldest day, free space and warnings of the log store.</value></data>
+  <data name="Full_text_entries_whose_e03de5b0" xml:space="preserve"><value>Full text: entries whose message, exception, category or values contain this text (case-insensitive).</value></data>
+  <data name="Grafana_Cloud_with_an_3a45669b" xml:space="preserve"><value>Grafana Cloud with an access token</value></data>
+  <data name="JSON_Lines_one_entry_049123b8" xml:space="preserve"><value>JSON Lines (one entry per line)</value></data>
+  <data name="Last_day_yyyy_MM_baea6650" xml:space="preserve"><value>Last day (yyyy-MM-dd, UTC) of the files.</value></data>
+  <data name="Live_tail_entries_after_22dcf897" xml:space="preserve"><value>Live tail: entries after the cursor 'after' (newest first) and the cursor of the newest entry.</value></data>
+  <data name="Logs_ea2100dc" xml:space="preserve"><value>Logs</value></data>
+  <data name="Lowest_level_of_the_24bde2cf" xml:space="preserve"><value>Lowest level of the entries.</value></data>
+  <data name="MCP_53f13ae9" xml:space="preserve"><value>MCP</value></data>
+  <data name="OAuth_27f8943c" xml:space="preserve"><value>OAuth</value></data>
+  <data name="Observability_a37c9310" xml:space="preserve"><value>Observability</value></data>
+  <data name="Only_entries_of_requests_8272b573" xml:space="preserve"><value>Only entries of requests of this channel.</value></data>
+  <data name="Only_entries_of_this_33f30adf" xml:space="preserve"><value>Only entries of this user (user id; in the security log also the actor name).</value></data>
+  <data name="Only_entries_of_this_70b9a404" xml:space="preserve"><value>Only entries of this trace (W3C trace id): everything one request logged.</value></data>
+  <data name="Only_entries_of_this_a70fbc80" xml:space="preserve"><value>Only entries of this ASP.NET Core request id.</value></data>
+  <data name="Only_entries_whose_category_c45b12f8" xml:space="preserve"><value>Only entries whose category starts with this text.</value></data>
+  <data name="Paging_cursor_older_entries_22bb6160" xml:space="preserve"><value>Paging cursor: older entries after the page that returned it as next.</value></data>
+  <data name="Save_the_settings_they_cdbad4db" xml:space="preserve"><value>Save the settings; they apply at once (audited, header values masked). headers: null keeps, "" removes, name=value pairs replace.</value></data>
+  <data name="Search_the_stored_log_2a89a260" xml:space="preserve"><value>Search the stored log entries, newest first (next: the cursor of the following page).</value></data>
+  <data name="Security_log_audit_events_bd3510d4" xml:space="preserve"><value>Security log (audit events, sign-ins)</value></data>
+  <data name="Send_a_test_signal_a56580ee" xml:space="preserve"><value>Send a test signal per selected signal to the endpoint of the given settings and report success or the error (audited).</value></data>
+  <data name="Send_filtered_entries_or_45b0b2cd" xml:space="preserve"><value>Send filtered entries or whole files by e-mail as a ZIP (SMTP of Administration → Notifications, at most 10 MB); audited.</value></data>
+  <data name="Telemetry_export_and_log_41e769cc" xml:space="preserve"><value>Telemetry export and log store settings with their state (header values are never returned).</value></data>
+  <data name="Test_a_local_collector_aac6162a" xml:space="preserve"><value>Test a local collector</value></data>
+  <data name="The_whole_security_log_612426ff" xml:space="preserve"><value>The whole security log</value></data>
+  <data name="Today_s_errors_1fe3ff98" xml:space="preserve"><value>Today's errors</value></data>
+  <data name="Verify_the_hash_chain_06302ee3" xml:space="preserve"><value>Verify the hash chain of the security log (breaks name the file and line).</value></data>
+  <data name="Web_UI_aadbcf9e" xml:space="preserve"><value>Web UI</value></data>
+  <data name="Whether_a_folder_local_f22b5a11" xml:space="preserve"><value>Whether a folder (local, mapped drive or UNC share) is writable, and its free space.</value></data>
+  <data name="Which_log_the_application_c26809c0" xml:space="preserve"><value>Which log: the application log or the security log.</value></data>
+  <data name="Whole_files_of_a_faab28f4" xml:space="preserve"><value>Whole files of a week</value></data>
   <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>Audit log (newest first), filterable by actor, action, area, channel, target and time.</value></data>
   <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor, target: part of the text (case-insensitive; actor also matches the user id exactly); action: a catalog action (also finds entries stored under its name before a rename) or part of a name; area: user, project, chat, ...; channel: ui|api|mcp|cli|system; from/to: UTC (to exclusive); failuresOnly=true. X-Total-Count has the number of matches.</value></data>
   <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Export the audit log as CSV (default) or JSON with the filters of GET /admin/audit (newest first, at most 100,000 entries; audited).</value></data>
@@ -787,7 +836,6 @@ server and answered with a generic **500**.</value></data>
   <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>Every action of an area (user, project, chat, ...).</value></data>
   <data name="Only_entries_that_arrived_8f01cbde" xml:space="preserve"><value>Only entries that arrived through this channel.</value></data>
   <data name="User_interface_493fbaf2" xml:space="preserve"><value>User interface</value></data>
-  <data name="MCP_53f13ae9" xml:space="preserve"><value>MCP</value></data>
   <data name="Command_line_tool_b616e6d2" xml:space="preserve"><value>Command-line tool</value></data>
   <data name="Scheduler_background_services_and_71ada2af" xml:space="preserve"><value>Scheduler, background services and startup</value></data>
   <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>Only entries whose target contains this text.</value></data>

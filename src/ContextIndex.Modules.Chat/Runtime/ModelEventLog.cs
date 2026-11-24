@@ -69,7 +69,11 @@ public sealed class ModelEventLog : IModelEventSink
 
     public ChannelReader<ChatModelEventRecord> Reader => channel.Reader;
 
-    public void Record(string model, ModelRuntimeEvent entry) => channel.Writer.TryWrite(ChatModelEventRecord.From(model, entry));
+    public void Record(string model, ModelRuntimeEvent entry)
+    {
+        ContextIndex.Core.Diagnostics.ProductMetrics.ModelEvent(model, entry.Kind, entry.LoadMs);
+        channel.Writer.TryWrite(ChatModelEventRecord.From(model, entry));
+    }
 }
 
 /// <summary>A filter of the stored model events: one model, one kind, a time range (UTC; null: open), one page.</summary>

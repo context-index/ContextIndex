@@ -58,7 +58,7 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
         _ = Task.Run(async () =>
         {
             try { await DownloadAsync(model, CancellationToken.None, licenseAccepted: true); }
-            catch (Exception ex) { logger.LogError(ex, "Model download for {Model} failed", model.Id); }
+            catch (Exception ex) { ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("embedding", success: false); logger.LogError(ex, "Model download for {Model} failed", model.Id); }
         });
         return true;
     }
@@ -115,6 +115,7 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
             embeddings.Invalidate();
             progress?.Report(1);
             logger.LogInformation("Model {Model} installed in {Directory}", model.Id, target);
+            ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("embedding", success: true);
         }
         catch (Exception ex)
         {

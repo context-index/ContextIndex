@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
+using ContextIndex.Core.Diagnostics;
 
 namespace ContextIndex.Modules.Monitoring.Telemetry;
 
@@ -29,6 +30,8 @@ public readonly record struct RequestObservation
     public double DurationMs { get; init; }
     public string? ProjectId { get; init; }
     public string? UserId { get; init; }
+    /// <summary>The caller's name: only a metric label, and only when an administrator allows user names (never stored).</summary>
+    public string? UserName { get; init; }
     public string? ApiKeyId { get; init; }
     public string? ClientId { get; init; }
     public string? ClientLabel { get; init; }
@@ -152,6 +155,22 @@ public sealed class RequestTelemetry(MonitoringOptions options, IMonitoringSetti
             };
             RequestCounter.Add(1, tags);
             RequestDuration.Record(observation.DurationMs, tags);
+        }
+        var seconds = observation.DurationMs / 1000.0;
+        switch (observation.Channel)
+        {
+            case RequestChannels.Api:
+                var space = key.Operation.IndexOf(' ');
+                ProductMetrics.ApiRequest(space > 0 ? key.Operation[..space] : "other", space > 0 ? key.Operation[(space + 1)..] : key.Operation, observation.StatusCode, seconds,
+                    key.ProjectId, observation.UserName, key.ApiKeyId);
+                break;
+            case RequestChannels.Mcp:
+                ProductMetrics.McpToolCall(key.Operation, key.Transport, observation.Failed, observation.Cancelled, seconds, observation.EstimatedTokens, key.ProjectId,
+                    observation.UserName, key.ApiKeyId, observation.StatusCode);
+                break;
+            case RequestChannels.McpHttp:
+                ProductMetrics.McpHttpRejected(observation.StatusCode);
+                break;
         }
     }
 

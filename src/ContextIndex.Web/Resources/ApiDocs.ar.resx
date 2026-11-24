@@ -777,6 +777,55 @@
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>تشير ترويسة Location إلى GET /api/v1/monitoring/indexing/runs/{runId}: حالة التشغيل وتوقيتاته وتقدمه المباشر.</value></data>
   <data name="One_reference_query_with_193de5e0" xml:space="preserve"><value>استعلام مرجعي واحد مع آخر تقييم له؛ عنوان Location لاستعلام مرجعي مُنشأ.</value></data>
   <data name="One_system_webhook_never_4f4fa432" xml:space="preserve"><value>Webhook نظام واحد (دون عنوان URL أو الأسرار أبدًا)؛ عنوان Location لـ Webhook مُنشأ.</value></data>
+  <data name="A_local_OpenTelemetry_Collector_53dbba02" xml:space="preserve"><value>OpenTelemetry Collector محلي، مع الإبقاء على الترويسات</value></data>
+  <data name="A_local_folder_2856f09e" xml:space="preserve"><value>مجلد محلي</value></data>
+  <data name="A_network_share_6c54db16" xml:space="preserve"><value>مشاركة شبكة</value></data>
+  <data name="Absolute_folder_path_local_18594540" xml:space="preserve"><value>المسار المطلق للمجلد (محلي، أو محرك أقراص معيَّن، أو مشاركة UNC)؛ احذفه لاستخدام المجلد الافتراضي.</value></data>
+  <data name="Application_log_61d83bc0" xml:space="preserve"><value>سجل التطبيق</value></data>
+  <data name="Application_log_files_before_657a706b" xml:space="preserve"><value>ملفات سجل التطبيق السابقة ليوم معيّن</value></data>
+  <data name="Background_work_db08291c" xml:space="preserve"><value>الأعمال في الخلفية</value></data>
+  <data name="CSV_for_spreadsheets_24d1fd3a" xml:space="preserve"><value>CSV لجداول البيانات</value></data>
+  <data name="Critical_errors_only_dc996ab7" xml:space="preserve"><value>الأخطاء الحرجة فقط</value></data>
+  <data name="Cursor_of_the_newest_6f0c0ea9" xml:space="preserve"><value>مؤشر أحدث إدخال معروض بالفعل (latest من الاستدعاء السابق)؛ احذفه للحصول على أحدث ملف.</value></data>
+  <data name="Debug_and_above_cf06b014" xml:space="preserve"><value>التصحيح وما فوقه</value></data>
+  <data name="Delete_log_files_all_40a2ee4d" xml:space="preserve"><value>حذف ملفات السجلات (جميعها، أو الأيام السابقة لـ olderThan) بعد كتابة التأكيد "DELETE"؛ يُسجَّل في سجل التدقيق.</value></data>
+  <data name="Download_the_filtered_entries_5cbc878e" xml:space="preserve"><value>تنزيل الإدخالات المصفّاة بصيغة JSON Lines (format=jsonl) أو CSV لجداول البيانات (format=csv)؛ يُسجَّل في سجل التدقيق.</value></data>
+  <data name="Download_the_whole_log_f934ee6d" xml:space="preserve"><value>تنزيل ملفات السجلات الكاملة لتدفق ونطاق أيام بصيغة ZIP؛ يُسجَّل في سجل التدقيق.</value></data>
+  <data name="Entries_per_page_f0d119e8" xml:space="preserve"><value>عدد الإدخالات في الصفحة.</value></data>
+  <data name="Errors_cb702378" xml:space="preserve"><value>الأخطاء</value></data>
+  <data name="Export_off_defaults_otherwise_6b56f0a3" xml:space="preserve"><value>التصدير متوقف (والقيم الافتراضية لما سواه)</value></data>
+  <data name="First_day_yyyy_MM_2456f720" xml:space="preserve"><value>اليوم الأول (yyyy-MM-dd، UTC) للملفات.</value></data>
+  <data name="Folder_sizes_files_oldest_0652f251" xml:space="preserve"><value>المجلد والأحجام والملفات وأقدم يوم والمساحة الحرة وتحذيرات مخزن السجلات.</value></data>
+  <data name="Full_text_entries_whose_e03de5b0" xml:space="preserve"><value>نص كامل: الإدخالات التي تحتوي رسالتها أو استثناؤها أو فئتها أو قيمها على هذا النص (دون تمييز حالة الأحرف).</value></data>
+  <data name="Grafana_Cloud_with_an_3a45669b" xml:space="preserve"><value>Grafana Cloud مع رمز وصول</value></data>
+  <data name="JSON_Lines_one_entry_049123b8" xml:space="preserve"><value>JSON Lines (إدخال واحد في كل سطر)</value></data>
+  <data name="Last_day_yyyy_MM_baea6650" xml:space="preserve"><value>اليوم الأخير (yyyy-MM-dd، UTC) للملفات.</value></data>
+  <data name="Live_tail_entries_after_22dcf897" xml:space="preserve"><value>المتابعة المباشرة: الإدخالات اللاحقة للمؤشر 'after' (الأحدث أولًا) ومؤشر أحدث إدخال.</value></data>
+  <data name="Logs_ea2100dc" xml:space="preserve"><value>السجلات</value></data>
+  <data name="Lowest_level_of_the_24bde2cf" xml:space="preserve"><value>أدنى مستوى للإدخالات.</value></data>
+  <data name="MCP_53f13ae9" xml:space="preserve"><value>MCP</value></data>
+  <data name="OAuth_27f8943c" xml:space="preserve"><value>OAuth</value></data>
+  <data name="Observability_a37c9310" xml:space="preserve"><value>قابلية المراقبة</value></data>
+  <data name="Only_entries_of_requests_8272b573" xml:space="preserve"><value>إدخالات طلبات هذه القناة فقط.</value></data>
+  <data name="Only_entries_of_this_33f30adf" xml:space="preserve"><value>إدخالات هذا المستخدم فقط (معرّف المستخدم؛ وفي سجل الأمان أيضًا اسم الجهة المنفِّذة).</value></data>
+  <data name="Only_entries_of_this_70b9a404" xml:space="preserve"><value>إدخالات هذا التتبّع فقط (معرّف تتبّع W3C): كل ما سجّله طلب واحد.</value></data>
+  <data name="Only_entries_of_this_a70fbc80" xml:space="preserve"><value>إدخالات معرّف طلب ASP.NET Core هذا فقط.</value></data>
+  <data name="Only_entries_whose_category_c45b12f8" xml:space="preserve"><value>الإدخالات التي تبدأ فئتها بهذا النص فقط.</value></data>
+  <data name="Paging_cursor_older_entries_22bb6160" xml:space="preserve"><value>مؤشر التقسيم إلى صفحات: الإدخالات الأقدم بعد الصفحة التي أرجعته بوصفه next.</value></data>
+  <data name="Save_the_settings_they_cdbad4db" xml:space="preserve"><value>حفظ الإعدادات؛ تُطبَّق فورًا (يُسجَّل في سجل التدقيق، مع إخفاء قيم الترويسات). headers: القيمة null تُبقي، و"" تُزيل، وأزواج name=value تستبدل.</value></data>
+  <data name="Search_the_stored_log_2a89a260" xml:space="preserve"><value>البحث في إدخالات السجلات المخزَّنة، الأحدث أولًا (next: مؤشر الصفحة التالية).</value></data>
+  <data name="Security_log_audit_events_bd3510d4" xml:space="preserve"><value>سجل الأمان (أحداث التدقيق، عمليات تسجيل الدخول)</value></data>
+  <data name="Send_a_test_signal_a56580ee" xml:space="preserve"><value>إرسال إشارة اختبار لكل إشارة محددة إلى نقطة النهاية في الإعدادات المعطاة والإبلاغ عن النجاح أو الخطأ (يُسجَّل في سجل التدقيق).</value></data>
+  <data name="Send_filtered_entries_or_45b0b2cd" xml:space="preserve"><value>إرسال الإدخالات المصفّاة أو الملفات الكاملة بالبريد الإلكتروني بصيغة ZIP (خادم SMTP المحدد في الإدارة → الإشعارات، بحد أقصى 10 MB)؛ يُسجَّل في سجل التدقيق.</value></data>
+  <data name="Telemetry_export_and_log_41e769cc" xml:space="preserve"><value>إعدادات تصدير بيانات القياس عن بُعد ومخزن السجلات مع حالتها (لا تُرجَع قيم الترويسات أبدًا).</value></data>
+  <data name="Test_a_local_collector_aac6162a" xml:space="preserve"><value>اختبار مجمِّع محلي</value></data>
+  <data name="The_whole_security_log_612426ff" xml:space="preserve"><value>سجل الأمان بالكامل</value></data>
+  <data name="Today_s_errors_1fe3ff98" xml:space="preserve"><value>أخطاء اليوم</value></data>
+  <data name="Verify_the_hash_chain_06302ee3" xml:space="preserve"><value>التحقق من سلسلة التجزئة في سجل الأمان (تذكر حالات الانقطاع الملف والسطر).</value></data>
+  <data name="Web_UI_aadbcf9e" xml:space="preserve"><value>واجهة الويب</value></data>
+  <data name="Whether_a_folder_local_f22b5a11" xml:space="preserve"><value>ما إذا كان المجلد (محليًا، أو محرك أقراص معيَّنًا، أو مشاركة UNC) قابلًا للكتابة، ومساحته الحرة.</value></data>
+  <data name="Which_log_the_application_c26809c0" xml:space="preserve"><value>أي سجل: سجل التطبيق أو سجل الأمان.</value></data>
+  <data name="Whole_files_of_a_faab28f4" xml:space="preserve"><value>الملفات الكاملة لأسبوع</value></data>
   <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>سجل التدقيق (الأحدث أولًا)، قابل للتصفية حسب المنفّذ والإجراء والمجال والقناة والهدف والوقت.</value></data>
   <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor وtarget: جزء من النص (دون تمييز حالة الأحرف؛ يطابق actor أيضًا معرّف المستخدم تمامًا)؛ action: إجراء من الفهرس (يجد أيضًا السجلات المحفوظة باسمه قبل إعادة التسمية) أو جزء من اسم؛ area: user وproject وchat وغيرها؛ channel: ui|api|mcp|cli|system؛ from/to: بتوقيت UTC (to غير شامل)؛ failuresOnly=true. يحتوي X-Total-Count على عدد النتائج المطابقة.</value></data>
   <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>تصدير سجل التدقيق بصيغة CSV (الافتراضية) أو JSON بمرشحات GET /admin/audit (الأحدث أولًا، 100,000 سجل على الأكثر؛ يُسجَّل في التدقيق).</value></data>
@@ -786,7 +835,6 @@
   <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>كل إجراءات مجال ما (user وproject وchat وغيرها).</value></data>
   <data name="Only_entries_that_arrived_8f01cbde" xml:space="preserve"><value>فقط السجلات التي وصلت عبر هذه القناة.</value></data>
   <data name="User_interface_493fbaf2" xml:space="preserve"><value>واجهة المستخدم</value></data>
-  <data name="MCP_53f13ae9" xml:space="preserve"><value>MCP</value></data>
   <data name="Command_line_tool_b616e6d2" xml:space="preserve"><value>أداة سطر الأوامر</value></data>
   <data name="Scheduler_background_services_and_71ada2af" xml:space="preserve"><value>المجدول والخدمات الخلفية وبدء التشغيل</value></data>
   <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>فقط السجلات التي يحتوي هدفها على هذا النص.</value></data>

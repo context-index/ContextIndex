@@ -26,8 +26,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Configuration.Memory;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Trace;
 using Scalar.AspNetCore;
 
 namespace ContextIndex.Web;
@@ -259,14 +257,26 @@ public static class ContextIndexWebHost
             ApiProblems.Complete(context.ProblemDetails, context.HttpContext.Response.StatusCode));
         builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
         builder.Services.AddHealthChecks().AddDbContextCheck<ContextIndexDbContext>("database");
-        if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
-        {
-            builder.Services.AddOpenTelemetry()
-                // Requests whose URL carries a secret (Telegram bot token, webhook URLs) are never traced (OutboundTelemetry).
-                .WithTracing(t => t.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation(o => o.FilterHttpRequestMessage = OutboundTelemetry.IsTraced).AddOtlpExporter())
-                .WithMetrics(m => m.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation()
-                    .AddMeter(ContextIndex.Modules.Monitoring.Telemetry.ContextIndexMetrics.MeterName).AddOtlpExporter());
-        }
+        // OpenTelemetry export (docs/OBSERVABILITY.md): configured in Administration → Observability (or ContextIndex:Observability and the
+        // OTEL_EXPORTER_OTLP_* variables) and rebuilt at runtime when the settings change; nothing is exported without an endpoint.
+        builder.Services.AddSingleton<ContextIndex.Web.Observability.OtlpExportHealth>();
+        builder.Services.AddSingleton<ContextIndex.Web.Observability.OtlpLogForwarder>();
+        builder.Services.AddSingleton<ILoggerProvider>(sp => sp.GetRequiredService<ContextIndex.Web.Observability.OtlpLogForwarder>());
+        builder.Services.AddSingleton<ContextIndex.Web.Observability.TelemetryExportManager>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<ContextIndex.Web.Observability.TelemetryExportManager>());
+        builder.Services.AddHostedService<ContextIndex.Web.Observability.TelemetryGaugeRefresher>();
+        builder.Services.AddScoped<ContextIndex.Web.Observability.ObservabilityAdministration>();
+        // Development with the Aspire AppHost: e-mail goes to its MailDev server while no SMTP server is saved (DevelopmentMail).
+        if (DevelopmentMail.Configured(builder.Configuration, builder.Environment)) builder.Services.AddHostedService<DevelopmentMail>();
+        // The persistent log store (JSON Lines under <data>/logs, Administration → Logs); the console and service logs stay as they are.
+        builder.Services.AddSingleton<ContextIndex.Infrastructure.Logging.LogStore>();
+        builder.Services.AddSingleton<ILoggerProvider>(sp => sp.GetRequiredService<ContextIndex.Infrastructure.Logging.LogStore>());
+        // Security entries (audit events) reach the security log at Information even when the configured levels are higher.
+        foreach (var category in ContextIndex.Infrastructure.Logging.LogStore.SecurityCategories)
+            builder.Logging.AddFilter<ContextIndex.Infrastructure.Logging.LogStore>(category, LogLevel.Information);
+        builder.Services.AddSingleton<ContextIndex.Infrastructure.Logging.LogStoreReader>();
+        builder.Services.AddScoped<ContextIndex.Infrastructure.Logging.LogStoreService>();
+        builder.Services.AddHostedService<ContextIndex.Web.Observability.LogStoreSettingsBinder>();
         if (options.DeploymentMode == DeploymentMode.Central)
         {
             builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -343,6 +353,13 @@ public static class ContextIndexWebHost
 
     private static void Configure(WebApplication app, ContextIndexOptions options)
     {
+        // The channel (ui, api, mcp, oauth, health) as a label of the ASP.NET Core request metrics (http.server.request.duration).
+        app.Use((context, next) =>
+        {
+            context.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMetricsTagsFeature>()?.Tags
+                .Add(new("contextindex.channel", ContextIndex.Web.Observability.RequestChannel.Of(context.Request.Path)));
+            return next(context);
+        });
         if (options.DeploymentMode == DeploymentMode.Central) app.UseForwardedHeaders();
         // The HTTP API answers with RFC 7807 problem details in every environment, Development included (the developer exception
         // page would echo stack traces, request headers and cookies): binding errors name the field (400/415), other exceptions
@@ -429,6 +446,8 @@ public static class ContextIndexWebHost
         // invalid token/authorization requests during authentication; guessing codes or refresh tokens must be limited too).
         app.UseWhen(RateLimiting.IsAnonymousPolicyEndpoint, limited => limited.UseRateLimiter());
         app.UseAuthentication();
+        // User, channel and project of the request on every log entry of the log store.
+        app.UseMiddleware<ContextIndex.Web.Observability.RequestLogScopeMiddleware>();
         // The audit actor of the request (user, channel, credential, client address) for every audited action it performs.
         app.UseMiddleware<AuditContextMiddleware>();
         // After authentication so API/MCP limits are partitioned per API key / user (client address for anonymous requests).
@@ -455,6 +474,7 @@ public static class ContextIndexWebHost
                 : $"<meta property=\"csp-nonce\" content=\"{nonce}\" /><script src=\"{http.Request.PathBase}/js/api-docs-csp.js\"></script>{styles}";
         }).RequireAuthorization(Policies.Interactive);
         app.MapContextIndexApi();
+        ContextIndex.Web.Observability.ObservabilityEndpoints.MapObservabilityApi(app);
         if (options.RemoteMcp.Enabled)
         {
             app.MapMcp("/mcp").RequireAuthorization(Policies.KnowledgeRead).RequireRateLimiting("api");

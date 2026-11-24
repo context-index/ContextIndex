@@ -23,9 +23,10 @@ public sealed class AuditLog(IIdentityDb db, ILogger<AuditLog> logger, IHttpCont
         if (auditEvent.Actor.Length > 256) auditEvent.Actor = auditEvent.Actor[..256];
         db.AuditEvents.Add(auditEvent);
         await db.SaveChangesAsync(cancellationToken);
+        ContextIndex.Core.Diagnostics.ProductMetrics.AuditEvent(auditEvent.Action, auditEvent.Success);
         AuditContext.NotifyWritten();
         logger.Log(auditEvent.Success ? LogLevel.Information : LogLevel.Warning,
-            "AUDIT {Action} by {Actor} via {Channel} on {Target} success={Success} ip={Ip}",
-            auditEvent.Action, auditEvent.Actor, auditEvent.Channel, auditEvent.Target, auditEvent.Success, auditEvent.IpAddress);
+            "AUDIT {Action} by {Actor} via {Channel} on {Target} success={Success} ip={Ip} credential={Credential}",
+            auditEvent.Action, auditEvent.Actor, auditEvent.Channel, auditEvent.Target, auditEvent.Success, auditEvent.IpAddress, auditEvent.Credential);
     }
 }
