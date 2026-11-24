@@ -5229,4 +5229,230 @@
   <data name="MailResetReason" xml:space="preserve"><value>Si riceve questa e-mail perché è stata richiesta la reimpostazione della password del proprio account. Le e-mail di sicurezza non si possono disattivare.</value></data>
   <data name="SetupTokenAccepted" xml:space="preserve"><value>Il token di configurazione è stato accettato in questo browser: è possibile lasciare vuoto questo campo.</value></data>
   <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Confermare con la propria password</value></data>
+  <data name="NavSignInMethods" xml:space="preserve"><value>Metodi di accesso</value></data>
+  <data name="LoginSecondStepExpired" xml:space="preserve"><value>L'accesso ha richiesto troppo tempo. Accedere di nuovo.</value></data>
+  <data name="LoginSecondStepThrottled" xml:space="preserve"><value>Troppi codici errati. Attendere 15 minuti, poi accedere di nuovo.</value></data>
+  <data name="SignInKindPasskey" xml:space="preserve"><value>Passkey</value></data>
+  <data name="SignInKindAuthenticator" xml:space="preserve"><value>App di autenticazione</value></data>
+  <data name="SignInKindEmail" xml:space="preserve"><value>Codice via e-mail</value></data>
+  <data name="SignInKindSms" xml:space="preserve"><value>Codice via SMS</value></data>
+  <data name="SignInMethodName" xml:space="preserve"><value>Nome (facoltativo)</value></data>
+  <data name="SignInManagedByProvider" xml:space="preserve"><value>L'accesso è gestito dal provider di identità. Configurare lì le passkey o la verifica in due passaggi.</value></data>
+  <data name="TwoFactorTitle" xml:space="preserve"><value>Verifica in due passaggi</value></data>
+  <data name="TwoFactorIntro" xml:space="preserve"><value>La password per {0} è corretta. Confermare l'accesso con il secondo fattore.</value></data>
+  <data name="TwoFactorUsePasskey" xml:space="preserve"><value>Usa una passkey</value></data>
+  <data name="TwoFactorAuthenticatorCode" xml:space="preserve"><value>Codice dell'app di autenticazione</value></data>
+  <data name="TwoFactorAuthenticatorHelp" xml:space="preserve"><value>6 cifre; l'app mostra un nuovo codice ogni 30 secondi.</value></data>
+  <data name="TwoFactorReceivedCode" xml:space="preserve"><value>Codice</value></data>
+  <data name="TwoFactorReceivedHelp" xml:space="preserve"><value>6 cifre, valido {0, plural, one {# minuto} other {# minuti}}, una sola volta.</value></data>
+  <data name="TwoFactorRecoveryHelp" xml:space="preserve"><value>Uno dei codici di recupero salvati (xxxxx-xxxxx). Ogni codice vale una volta.</value></data>
+  <data name="TwoFactorRemember" xml:space="preserve"><value>Ricorda questo dispositivo per {0, plural, one {# giorno} other {# giorni}}</value></data>
+  <data name="TwoFactorVerify" xml:space="preserve"><value>Verifica</value></data>
+  <data name="TwoFactorResend" xml:space="preserve"><value>Invia un nuovo codice</value></data>
+  <data name="TwoFactorSendEmail" xml:space="preserve"><value>Invia un codice a {0}</value></data>
+  <data name="TwoFactorSendSms" xml:space="preserve"><value>Invia un codice via SMS al {0}</value></data>
+  <data name="TwoFactorEmailSent" xml:space="preserve"><value>È stato inviato un codice a {0}.</value></data>
+  <data name="TwoFactorSmsSent" xml:space="preserve"><value>È stato inviato un codice via SMS al {0}.</value></data>
+  <data name="TwoFactorOtherWays" xml:space="preserve"><value>Altri modi per confermare</value></data>
+  <data name="TwoFactorWayAuthenticator" xml:space="preserve"><value>Codice dell'app di autenticazione</value></data>
+  <data name="TwoFactorWayEmail" xml:space="preserve"><value>Codice via e-mail a {0}</value></data>
+  <data name="TwoFactorWaySms" xml:space="preserve"><value>Codice via SMS al {0}</value></data>
+  <data name="TwoFactorWayRecoveryCode" xml:space="preserve"><value>Usa un codice di recupero</value></data>
+  <data name="TwoFactorNotYou" xml:space="preserve"><value>Non sei tu?</value></data>
+  <data name="TwoFactorCancel" xml:space="preserve"><value>Accedi con un altro account</value></data>
+  <data name="TwoFactorInvalid" xml:space="preserve"><value>Il codice non è valido. Controllarlo e riprovare.</value></data>
+  <data name="TwoFactorUnavailable" xml:space="preserve"><value>Questo metodo non può essere usato al momento. Sceglierne un altro o usare un codice di recupero.</value></data>
+  <data name="TwoFactorTooSoon" xml:space="preserve"><value>È appena stato inviato un codice. Attendere {0, plural, one {# secondo} other {# secondi}} prima di richiederne un altro.</value></data>
+  <data name="TwoFactorTooMany" xml:space="preserve"><value>Sono stati inviati troppi codici. Riprovare tra {0, plural, one {# minuto} other {# minuti}} o scegliere un altro metodo.</value></data>
+  <data name="TwoFactorSendFailed" xml:space="preserve"><value>Impossibile inviare il codice. Scegliere un altro metodo o usare un codice di recupero.</value></data>
+  <data name="PasskeyCancelled" xml:space="preserve"><value>La richiesta della passkey è stata chiusa. Riprovare quando si è pronti.</value></data>
+  <data name="PasskeyFailed" xml:space="preserve"><value>Impossibile verificare la passkey. Riprovare o scegliere un altro metodo.</value></data>
+  <data name="PasskeyUnsupportedBrowser" xml:space="preserve"><value>Questo browser non supporta le passkey.</value></data>
+  <data name="TwoFactorSetupTitle" xml:space="preserve"><value>Configura la verifica in due passaggi</value></data>
+  <data name="TwoFactorSetupIntro" xml:space="preserve"><value>Un amministratore richiede un secondo fattore per l'account. Configurarne uno per continuare.</value></data>
+  <data name="TwoFactorSetupDone" xml:space="preserve"><value>L'account ha il secondo fattore richiesto.</value></data>
+  <data name="TwoFactorSetupAdded" xml:space="preserve"><value>Il secondo fattore è stato aggiunto. D'ora in poi verrà richiesto dopo la password.</value></data>
+  <data name="TwoFactorSetupSignOutHint" xml:space="preserve"><value>È possibile continuare solo dopo aver configurato un secondo fattore.</value></data>
+  <data name="AuthenticatorStepInstall" xml:space="preserve"><value>Installare un'app di autenticazione sul telefono (ad esempio Microsoft Authenticator, Google Authenticator, Aegis o un gestore di password).</value></data>
+  <data name="AuthenticatorStepScan" xml:space="preserve"><value>Scansionare il codice QR con l'app o inserire la chiave manualmente.</value></data>
+  <data name="AuthenticatorStepCode" xml:space="preserve"><value>Inserire il codice a 6 cifre mostrato dall'app per confermare.</value></data>
+  <data name="AuthenticatorQrLabel" xml:space="preserve"><value>Codice QR della nuova chiave di autenticazione</value></data>
+  <data name="AuthenticatorManualKey" xml:space="preserve"><value>Chiave per l'inserimento manuale</value></data>
+  <data name="AuthenticatorManualDetails" xml:space="preserve"><value>Basato sul tempo, 6 cifre, ogni 30 secondi (SHA-1).</value></data>
+  <data name="AuthenticatorNamePlaceholder" xml:space="preserve"><value>ad es. Telefono</value></data>
+  <data name="AuthenticatorConfirm" xml:space="preserve"><value>Conferma e aggiungi</value></data>
+  <data name="AuthenticatorAdd" xml:space="preserve"><value>Aggiungi un'app di autenticazione</value></data>
+  <data name="AuthenticatorAdded" xml:space="preserve"><value>L'app di autenticazione è stata aggiunta.</value></data>
+  <data name="SecuritySection" xml:space="preserve"><value>Sicurezza</value></data>
+  <data name="SecuritySectionHint" xml:space="preserve"><value>Passkey e secondi fattori dell'account. Il secondo fattore viene richiesto dopo la password; in alternativa funzionano sempre i codici di recupero.</value></data>
+  <data name="SecurityRequiredEveryone" xml:space="preserve"><value>Un amministratore richiede un secondo fattore per ogni account.</value></data>
+  <data name="SecurityRequiredAdministrators" xml:space="preserve"><value>Un amministratore richiede un secondo fattore per gli amministratori (l'SMS non vale).</value></data>
+  <data name="SecurityTwoStepOn" xml:space="preserve"><value>La verifica in due passaggi è attiva: dopo la password viene richiesto un secondo fattore.</value></data>
+  <data name="SecurityTwoStepOff" xml:space="preserve"><value>La verifica in due passaggi non è attiva: per accedere basta la password.</value></data>
+  <data name="SecurityConfirmIntro" xml:space="preserve"><value>Confermare la propria identità per aggiungere, rinominare o rimuovere metodi di accesso.</value></data>
+  <data name="SecurityConfirm" xml:space="preserve"><value>Conferma</value></data>
+  <data name="SecurityConfirmedUntil" xml:space="preserve"><value>Identità confermata: le modifiche sono possibili fino a {0}.</value></data>
+  <data name="SecurityNoMethods" xml:space="preserve"><value>Ancora nessuna passkey o secondo fattore.</value></data>
+  <data name="SecurityAdded" xml:space="preserve"><value>aggiunto: {0}</value></data>
+  <data name="SecurityLastUsed" xml:space="preserve"><value>ultimo uso: {0}</value></data>
+  <data name="SecurityRename" xml:space="preserve"><value>Rinomina</value></data>
+  <data name="SecurityRenameNamed" xml:space="preserve"><value>Rinomina {0}</value></data>
+  <data name="SecurityRenamed" xml:space="preserve"><value>Il metodo di accesso è stato rinominato.</value></data>
+  <data name="SecurityRemove" xml:space="preserve"><value>Rimuovi</value></data>
+  <data name="SecurityRemoveNamed" xml:space="preserve"><value>Rimuovi {0}</value></data>
+  <data name="SecurityRemoveConfirm" xml:space="preserve"><value>Rimuovere {0}? Questo metodo non potrà più essere usato per accedere. I dispositivi memorizzati chiederanno di nuovo un secondo fattore.</value></data>
+  <data name="SecurityRemoved" xml:space="preserve"><value>Il metodo di accesso è stato rimosso.</value></data>
+  <data name="SecurityRememberedDevices" xml:space="preserve"><value>I dispositivi che si è scelto di memorizzare saltano il secondo passaggio per un massimo di {0, plural, one {# giorno} other {# giorni}}.</value></data>
+  <data name="SecurityForgetDevices" xml:space="preserve"><value>Dimentica i dispositivi memorizzati</value></data>
+  <data name="SecurityDevicesForgotten" xml:space="preserve"><value>Tutti i dispositivi memorizzati chiedono di nuovo un secondo fattore.</value></data>
+  <data name="SignInMethodsColumn" xml:space="preserve"><value>Metodi di accesso</value></data>
+  <data name="SignInMethodsAtProvider" xml:space="preserve"><value>Presso il provider di identità</value></data>
+  <data name="SignInMethodsPasswordOnly" xml:space="preserve"><value>Solo password</value></data>
+  <data name="ResetSignInMethods" xml:space="preserve"><value>Reimposta i metodi di accesso</value></data>
+  <data name="ResetSignInMethodsFor" xml:space="preserve"><value>Reimposta i metodi di accesso di {0}</value></data>
+  <data name="ResetSignInMethodsConfirm" xml:space="preserve"><value>Rimuovere tutte le passkey e tutti i secondi fattori di {0}? Le sue sessioni terminano; al prossimo accesso salverà nuovi codici di recupero e configurerà di nuovo un secondo fattore, se richiesto.</value></data>
+  <data name="SignInMethodsReset" xml:space="preserve"><value>I metodi di accesso di {0} sono stati reimpostati.</value></data>
+  <data name="SignInPolicySubtitle" xml:space="preserve"><value>Verifica in due passaggi, passkey e link di accesso per gli account locali.</value></data>
+  <data name="SignInPolicyRequirement" xml:space="preserve"><value>Chi deve usare un secondo fattore</value></data>
+  <data name="SignInPolicyRequirementHint" xml:space="preserve"><value>Gli account privi del secondo fattore richiesto ne configurano uno al prossimo accesso.</value></data>
+  <data name="SignInRequirementOptional" xml:space="preserve"><value>Facoltativo</value></data>
+  <data name="SignInRequirementOptionalHint" xml:space="preserve"><value>Decidono gli utenti. Un secondo fattore configurato viene sempre richiesto.</value></data>
+  <data name="SignInRequirementAdministrators" xml:space="preserve"><value>Amministratori</value></data>
+  <data name="SignInRequirementAdministratorsHint" xml:space="preserve"><value>Gli amministratori devono usare un secondo fattore diverso dall'SMS.</value></data>
+  <data name="SignInRequirementEveryone" xml:space="preserve"><value>Tutti</value></data>
+  <data name="SignInRequirementEveryoneHint" xml:space="preserve"><value>Ogni account locale deve usare un secondo fattore.</value></data>
+  <data name="SignInPolicyRememberDays" xml:space="preserve"><value>Ricorda dispositivi (giorni)</value></data>
+  <data name="SignInPolicyRememberDaysHint" xml:space="preserve"><value>0 disattiva "Ricorda questo dispositivo". Al massimo 90 giorni.</value></data>
+  <data name="SignInPolicyCoverage" xml:space="preserve"><value>Account locali con un secondo fattore: {0} su {1}.</value></data>
+  <data name="SignInPolicyScope" xml:space="preserve"><value>Vale solo per gli account locali. Gli account del provider di identità accedono presso di esso; le chiavi API e i token OAuth dei client MCP non sono interessati.</value></data>
+  <data name="SignInPolicyMethods" xml:space="preserve"><value>Metodi consentiti</value></data>
+  <data name="SignInPolicyMethodsHint" xml:space="preserve"><value>Metodi che gli utenti possono configurare e usare. I codici di recupero sono sempre accettati al posto di un secondo fattore.</value></data>
+  <data name="SignInPolicyAuthenticatorHint" xml:space="preserve"><value>Codici di un'app sul telefono (TOTP). Funziona offline.</value></data>
+  <data name="SignInPolicyPasskeysHint" xml:space="preserve"><value>Accesso resistente al phishing con il blocco schermo del dispositivo o una chiave di sicurezza. Richiede HTTPS o localhost.</value></data>
+  <data name="SignInPolicyEmailHint" xml:space="preserve"><value>Codici a 6 cifre via e-mail, validi 10 minuti.</value></data>
+  <data name="SignInPolicyEmailUnavailable" xml:space="preserve"><value>Richiede un'e-mail funzionante (configurata e testata in Notifiche).</value></data>
+  <data name="SignInPolicySmsHint" xml:space="preserve"><value>Il fattore più debole (SIM swapping, intercettazione). Mai l'unico secondo fattore degli amministratori.</value></data>
+  <data name="SignInPolicyLinks" xml:space="preserve"><value>Link di accesso via e-mail</value></data>
+  <data name="SignInPolicyLinksHint" xml:space="preserve"><value>Accesso senza password con un link monouso (15 minuti) che funziona solo nel browser che lo ha richiesto.</value></data>
+  <data name="SignInPolicyLinksUnavailable" xml:space="preserve"><value>Richiede un'e-mail funzionante e un indirizzo pubblico di questo server.</value></data>
+  <data name="SignInPolicySaved" xml:space="preserve"><value>Il criterio di accesso è stato salvato.</value></data>
+  <data name="Svc_SignInLocalOnly" xml:space="preserve"><value>I metodi di accesso di questo account sono gestiti dal suo provider di identità.</value></data>
+  <data name="Svc_SignInConfirmIdentity" xml:space="preserve"><value>Confermare prima la propria identità con la password attuale o una passkey.</value></data>
+  <data name="Svc_SignInMethodNotAllowed" xml:space="preserve"><value>Questo metodo di accesso non è consentito da un amministratore.</value></data>
+  <data name="Svc_SignInSetupExpired" xml:space="preserve"><value>La configurazione è scaduta. Ricominciare.</value></data>
+  <data name="Svc_SignInCodeInvalid" xml:space="preserve"><value>Il codice non è valido. Controllarlo e riprovare.</value></data>
+  <data name="Svc_SignInCodeThrottled" xml:space="preserve"><value>Troppi codici errati. Riprovare tra 15 minuti.</value></data>
+  <data name="Svc_SignInNameInvalid" xml:space="preserve"><value>Inserire un nome di 1-64 caratteri.</value></data>
+  <data name="Svc_SignInMethodNotFound" xml:space="preserve"><value>Metodo di accesso non trovato.</value></data>
+  <data name="Svc_SignInTooMany" xml:space="preserve"><value>È possibile configurare al massimo {0} metodi di questo tipo.</value></data>
+  <data name="Svc_SignInLastRequiredFactor" xml:space="preserve"><value>Per l'account è richiesto un secondo fattore: aggiungerne un altro prima di rimuovere questo.</value></data>
+  <data name="Svc_SignInAdminSmsNotAlone" xml:space="preserve"><value>Gli amministratori hanno bisogno di un altro secondo fattore oltre all'SMS (app di autenticazione, passkey o codice via e-mail).</value></data>
+  <data name="Svc_SignInAlreadySetUp" xml:space="preserve"><value>Questo indirizzo o numero è già configurato.</value></data>
+  <data name="Svc_SignInEmailUnavailable" xml:space="preserve"><value>L'e-mail non funziona su questo server, quindi non è possibile inviare codici via e-mail.</value></data>
+  <data name="Svc_SignInNoEmailAddress" xml:space="preserve"><value>L'account non ha un indirizzo e-mail; chiedere a un amministratore di aggiungerne uno.</value></data>
+  <data name="Svc_SignInSmsUnavailable" xml:space="preserve"><value>L'SMS non è configurato su questo server.</value></data>
+  <data name="Svc_SignInPhoneInvalid" xml:space="preserve"><value>Inserire il numero di telefono in formato internazionale, ad es. +41 79 123 45 67.</value></data>
+  <data name="Svc_SignInCodeTooSoon" xml:space="preserve"><value>È appena stato inviato un codice. Attendere {0} secondi prima di richiederne un altro.</value></data>
+  <data name="Svc_SignInCodeTooMany" xml:space="preserve"><value>Sono stati inviati troppi codici. Riprovare tra {0} minuti.</value></data>
+  <data name="Svc_SignInCodeSendFailed" xml:space="preserve"><value>Impossibile inviare il codice: {0}</value></data>
+  <data name="Svc_SignInPasskeyFailed" xml:space="preserve"><value>Impossibile verificare la passkey.</value></data>
+  <data name="Svc_SignInRequirementInvalid" xml:space="preserve"><value>Scegliere chi deve usare un secondo fattore: nessuno, gli amministratori o tutti.</value></data>
+  <data name="Svc_SignInRequirementNeedsMethod" xml:space="preserve"><value>Consentire almeno un secondo fattore per poterne richiedere uno.</value></data>
+  <data name="Svc_SignInSmsNotAlone" xml:space="preserve"><value>L'SMS non può essere l'unico secondo fattore consentito: consentire anche app di autenticazione, passkey o codici via e-mail.</value></data>
+  <data name="Svc_SmsProviderInvalid" xml:space="preserve"><value>Scegliere nessun provider, Twilio o un gateway HTTP.</value></data>
+  <data name="Svc_SmsTwilioAccountInvalid" xml:space="preserve"><value>Inserire il SID dell'account Twilio (inizia con AC).</value></data>
+  <data name="Svc_SmsTwilioFromInvalid" xml:space="preserve"><value>Inserire il mittente come numero di telefono in formato internazionale o come SID di un servizio di messaggistica (MG…).</value></data>
+  <data name="Svc_SmsHttpUrlInvalid" xml:space="preserve"><value>Inserire un URL https assoluto senza nome utente né password (http solo per questo computer).</value></data>
+  <data name="Svc_SmsHttpHeaderInvalid" xml:space="preserve"><value>Il nome dell'intestazione può contenere solo lettere, cifre, '-' e '_'.</value></data>
+  <data name="Svc_SmsHttpNeedsPlaceholders" xml:space="preserve"><value>L'URL o il corpo devono contenere entrambi i segnaposto: il numero di telefono e il testo.</value></data>
+  <data name="Svc_SmsSecretInvalid" xml:space="preserve"><value>Il segreto non deve contenere interruzioni di riga o caratteri di controllo.</value></data>
+  <data name="Svc_SmsTestFailed" xml:space="preserve"><value>Impossibile inviare l'SMS di prova: {0}</value></data>
+  <data name="SignInWithPasskey" xml:space="preserve"><value>Accedi con una passkey</value></data>
+  <data name="PasskeySignInFailed" xml:space="preserve"><value>L'accesso con la passkey non è riuscito. Potrebbe appartenere a un altro server o account, oppure è stata rimossa. Accedere invece con la password.</value></data>
+  <data name="PasskeyUseLocalhost" xml:space="preserve"><value>Le passkey non funzionano con un indirizzo IP. Aprire ContextIndex all'indirizzo {0} per usarle.</value></data>
+  <data name="PasskeyNeedsHostName" xml:space="preserve"><value>Le passkey richiedono un nome host, non un indirizzo IP. Aprire ContextIndex tramite il suo nome di dominio con HTTPS.</value></data>
+  <data name="PasskeyWrongHost" xml:space="preserve"><value>Le passkey di questo server appartengono a {0}. Aprire ContextIndex a quell'indirizzo per usarle.</value></data>
+  <data name="PasskeyNeedsHttps" xml:space="preserve"><value>Le passkey richiedono HTTPS (o http://localhost su questo computer). Chiedere a un amministratore di configurare HTTPS.</value></data>
+  <data name="PasskeyExplanation" xml:space="preserve"><value>Una passkey consente di accedere con il blocco schermo del dispositivo (impronta digitale, volto o PIN) o con una chiave di sicurezza. Non può essere sottratta tramite phishing e non richiede password.</value></data>
+  <data name="PasskeyNamePlaceholder" xml:space="preserve"><value>ad es. Portatile o YubiKey</value></data>
+  <data name="PasskeyAdd" xml:space="preserve"><value>Aggiungi una passkey</value></data>
+  <data name="PasskeyCreate" xml:space="preserve"><value>Crea la passkey</value></data>
+  <data name="PasskeyAdded" xml:space="preserve"><value>La passkey è stata aggiunta.</value></data>
+  <data name="PasskeyProofRequired" xml:space="preserve"><value>Confermare prima la propria identità: inserire correttamente la password attuale.</value></data>
+  <data name="SecurityConfirmWithPasskey" xml:space="preserve"><value>Conferma con una passkey</value></data>
+  <data name="EmailCodeAdd" xml:space="preserve"><value>Aggiungi codici via e-mail</value></data>
+  <data name="EmailCodeAdded" xml:space="preserve"><value>I codici via e-mail sono stati aggiunti.</value></data>
+  <data name="EmailCodeConfirm" xml:space="preserve"><value>Conferma e aggiungi</value></data>
+  <data name="EmailCodeExplanation" xml:space="preserve"><value>A ogni accesso viene inviato un codice a 6 cifre all'indirizzo e-mail dell'account. Confermare prima che l'indirizzo lo riceve.</value></data>
+  <data name="EmailCodeNoAddress" xml:space="preserve"><value>I codici via e-mail richiedono un indirizzo e-mail nell'account. Chiedere a un amministratore di aggiungerne uno.</value></data>
+  <data name="EmailCodeSend" xml:space="preserve"><value>Invia un codice di conferma</value></data>
+  <data name="EmailCodeSentTo" xml:space="preserve"><value>È stato inviato un codice a {0}. Inserirlo per confermare l'indirizzo.</value></data>
+  <data name="EmailCodeUnavailable" xml:space="preserve"><value>I codici via e-mail non sono disponibili: l'e-mail non funziona su questo server.</value></data>
+  <data name="SignInLinkOffer" xml:space="preserve"><value>Inviami un link di accesso via e-mail</value></data>
+  <data name="SignInLinkTitle" xml:space="preserve"><value>Accedi con un link</value></data>
+  <data name="SignInLinkIntro" xml:space="preserve"><value>Inserire il nome utente o l'indirizzo e-mail. Se appartengono a un account, viene inviato un link di accesso al suo indirizzo e-mail.</value></data>
+  <data name="SignInLinkSend" xml:space="preserve"><value>Invia il link</value></data>
+  <data name="SignInLinkSameBrowser" xml:space="preserve"><value>Aprire il link in questo browser: funziona una volta, per 15 minuti, e non in un altro browser.</value></data>
+  <data name="SignInLinkSent" xml:space="preserve"><value>Se i dati appartengono a un account con indirizzo e-mail, un link di accesso è in arrivo.</value></data>
+  <data name="SignInLinkSentHint" xml:space="preserve"><value>Aprire l'e-mail in questo browser. Nessuna e-mail? Controllare la cartella spam o accedere con la password.</value></data>
+  <data name="SignInLinkUnavailable" xml:space="preserve"><value>I link di accesso non sono disponibili su questo server. Accedere con la password.</value></data>
+  <data name="SignInLinkConfirmIntro" xml:space="preserve"><value>Continuare l'accesso con il link dell'e-mail. Se per l'account è configurato un secondo fattore, verrà richiesto subito dopo.</value></data>
+  <data name="SignInLinkContinue" xml:space="preserve"><value>Continua l'accesso</value></data>
+  <data name="SignInLinkInvalid" xml:space="preserve"><value>Questo link di accesso non è valido: è già stato usato, è scaduto o è incompleto. Richiederne uno nuovo.</value></data>
+  <data name="SignInLinkOtherBrowser" xml:space="preserve"><value>Questo link di accesso è stato richiesto in un altro browser. Aprirlo nel browser in cui è stato richiesto o richiederne uno nuovo qui.</value></data>
+  <data name="SignInLinkRequestNew" xml:space="preserve"><value>Richiedi un nuovo link</value></data>
+  <data name="SmsCodeAdd" xml:space="preserve"><value>Aggiungi codici via SMS</value></data>
+  <data name="SmsCodeAdded" xml:space="preserve"><value>I codici via SMS sono stati aggiunti.</value></data>
+  <data name="SmsCodeConfirm" xml:space="preserve"><value>Conferma e aggiungi</value></data>
+  <data name="SmsCodeExplanation" xml:space="preserve"><value>A ogni accesso viene inviato un codice a 6 cifre via SMS al telefono. L'SMS è il secondo fattore più debole: è preferibile una passkey o un'app di autenticazione.</value></data>
+  <data name="SmsCodeSend" xml:space="preserve"><value>Invia un codice di conferma</value></data>
+  <data name="SmsCodeSentTo" xml:space="preserve"><value>È stato inviato un codice via SMS al {0}. Inserirlo per confermare il numero.</value></data>
+  <data name="SmsCodeUnavailable" xml:space="preserve"><value>I codici via SMS non sono disponibili: nessun provider SMS funziona su questo server.</value></data>
+  <data name="SmsWeakestHint" xml:space="preserve"><value>L'SMS è il secondo fattore più debole (SIM swapping, intercettazione). Gli amministratori hanno bisogno di un altro fattore oltre all'SMS.</value></data>
+  <data name="SmsPhoneNumber" xml:space="preserve"><value>Numero di cellulare</value></data>
+  <data name="SmsPhoneHint" xml:space="preserve"><value>Formato internazionale con prefisso del paese, ad es. +41 79 123 45 67.</value></data>
+  <data name="SmsProviderTitle" xml:space="preserve"><value>Provider SMS</value></data>
+  <data name="SmsProviderHint" xml:space="preserve"><value>Invia i codici SMS. I codici via SMS vengono offerti solo dopo che un SMS di prova con le impostazioni attuali è riuscito.</value></data>
+  <data name="SmsWeakestFactor" xml:space="preserve"><value>L'SMS è il secondo fattore più debole: i numeri possono essere sottratti (SIM swapping) e i messaggi intercettati. È disattivato per impostazione predefinita e non è mai l'unico secondo fattore degli amministratori.</value></data>
+  <data name="SmsProvider" xml:space="preserve"><value>Provider</value></data>
+  <data name="SmsProviderNone" xml:space="preserve"><value>Nessuno (SMS disattivato)</value></data>
+  <data name="SmsProviderHttp" xml:space="preserve"><value>Gateway HTTP</value></data>
+  <data name="SmsTwilioAccountSid" xml:space="preserve"><value>SID dell'account</value></data>
+  <data name="SmsTwilioFrom" xml:space="preserve"><value>Mittente</value></data>
+  <data name="SmsTwilioFromHint" xml:space="preserve"><value>Un numero di telefono Twilio (+…) o il SID di un servizio di messaggistica (MG…).</value></data>
+  <data name="SmsTwilioToken" xml:space="preserve"><value>Token di autenticazione</value></data>
+  <data name="SmsSecretStored" xml:space="preserve"><value>Memorizzato in forma cifrata. Lasciare vuoto per mantenerlo.</value></data>
+  <data name="SmsSecretMissing" xml:space="preserve"><value>Non ancora memorizzato.</value></data>
+  <data name="SmsHttpUrl" xml:space="preserve"><value>URL del gateway</value></data>
+  <data name="SmsHttpPlaceholders" xml:space="preserve"><value>Segnaposto: {0} (il numero di telefono) e {1} (il testo) vengono sostituiti.</value></data>
+  <data name="SmsHttpMethod" xml:space="preserve"><value>Metodo</value></data>
+  <data name="SmsHttpContentType" xml:space="preserve"><value>Tipo di contenuto</value></data>
+  <data name="SmsHttpAuthHeader" xml:space="preserve"><value>Intestazione di autorizzazione (facoltativa)</value></data>
+  <data name="SmsHttpAuthValue" xml:space="preserve"><value>Valore dell'intestazione</value></data>
+  <data name="SmsHttpBody" xml:space="preserve"><value>Corpo della richiesta (facoltativo)</value></data>
+  <data name="SmsTestTo" xml:space="preserve"><value>Numero di prova</value></data>
+  <data name="SmsTest" xml:space="preserve"><value>Invia SMS di prova</value></data>
+  <data name="SmsTestSent" xml:space="preserve"><value>L'SMS di prova è stato inviato.</value></data>
+  <data name="SmsTestSucceeded" xml:space="preserve"><value>Ultimo test {0}: inviato.</value></data>
+  <data name="SmsTestFailed" xml:space="preserve"><value>Ultimo test {0} non riuscito: {1}</value></data>
+  <data name="SmsTestRequired" xml:space="preserve"><value>Salvare prima le impostazioni; ogni modifica richiede un nuovo SMS di prova prima che vengano offerti i codici via SMS.</value></data>
+  <data name="MailCodeSubject" xml:space="preserve"><value>Codice di accesso a ContextIndex</value></data>
+  <data name="MailCodeTitle" xml:space="preserve"><value>Codice di accesso</value></data>
+  <data name="MailCodePreheader" xml:space="preserve"><value>Il codice è valido {0} minuti, una sola volta.</value></data>
+  <data name="MailCodeBody" xml:space="preserve"><value>La password era corretta. Inserire questo codice per completare l'accesso a ContextIndex:</value></data>
+  <data name="MailCodeLabel" xml:space="preserve"><value>Codice</value></data>
+  <data name="MailCodeValidFor" xml:space="preserve"><value>Valido per</value></data>
+  <data name="MailCodeNote" xml:space="preserve"><value>Non condividere mai questo codice. Se non è appena stato effettuato un accesso, qualcuno conosce la password: cambiarla subito.</value></data>
+  <data name="MailCodeReason" xml:space="preserve"><value>Si riceve questa e-mail perché i codici via e-mail sono un metodo di accesso del proprio account. Le e-mail di sicurezza non si possono disattivare.</value></data>
+  <data name="MailVerifySubject" xml:space="preserve"><value>Confermare l'indirizzo e-mail per ContextIndex</value></data>
+  <data name="MailVerifyTitle" xml:space="preserve"><value>Confermare l'indirizzo e-mail</value></data>
+  <data name="MailVerifyBody" xml:space="preserve"><value>Inserire questo codice in ContextIndex per ricevere i codici di accesso a questo indirizzo:</value></data>
+  <data name="MailVerifyNote" xml:space="preserve"><value>Se non è stata fatta questa richiesta, ignorare questa e-mail: non cambia nulla.</value></data>
+  <data name="MailLinkSubject" xml:space="preserve"><value>Link di accesso a ContextIndex</value></data>
+  <data name="MailLinkTitle" xml:space="preserve"><value>Accedere a ContextIndex</value></data>
+  <data name="MailLinkPreheader" xml:space="preserve"><value>Il link è valido {0} minuti, una sola volta, nel browser che lo ha richiesto.</value></data>
+  <data name="MailLinkBody" xml:space="preserve"><value>Qualcuno ha chiesto un link di accesso per il proprio account ContextIndex. Aprirlo nello stesso browser per accedere.</value></data>
+  <data name="MailLinkButton" xml:space="preserve"><value>Accedi</value></data>
+  <data name="MailLinkNote" xml:space="preserve"><value>Il link funziona solo nel browser in cui è stato richiesto. Se non è stato richiesto, ignorare questa e-mail.</value></data>
+  <data name="MailLinkReason" xml:space="preserve"><value>Si riceve questa e-mail perché è stato richiesto un link di accesso per il proprio account. Le e-mail di sicurezza non si possono disattivare.</value></data>
 </root>

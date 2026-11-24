@@ -38,6 +38,15 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         ["POST /connect/register"] = "Dynamic client registration: the service audits oauth.client-registered.",
         ["POST /mcp/"] = "MCP transport (JSON-RPC over POST): every tool is read-only (Mcp_tools_are_read_only).",
         ["DELETE, GET /mcp"] = "Answers 405: stateless MCP has no sessions to delete.",
+        ["POST /account/passkeys/sign-in/options"] =
+            "Starts a passkey ceremony: a challenge in memory for 5 minutes, nothing stored; the response endpoint audits login.succeeded or login.failed.",
+        ["POST /account/passkeys/two-factor/options"] =
+            "Starts a passkey ceremony of the second step (a challenge in memory, nothing stored); the response endpoint audits the outcome.",
+        ["POST /account/passkeys/register/options"] =
+            "Starts adding a passkey (a challenge in memory, nothing stored; a password confirmation is audited as user.reauthenticated or user.reauthentication-failed); " +
+            "the response endpoint audits user.sign-in-method-added or user.sign-in-method-add-failed.",
+        ["POST /account/passkeys/reauthenticate/options"] =
+            "Starts confirming the identity with a passkey (a challenge in memory, nothing stored); the response endpoint audits the outcome.",
     };
 
     /// <summary>Security-relevant reads that are audited (exports and downloads of data).</summary>
@@ -67,6 +76,7 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         ["setup-admin"] = "audited: setup.administrator-created",
         ["setup-token"] = "audited: setup.token-issued",
         ["reset-password"] = "audited: user.password-reset",
+        ["reset-sign-in-methods"] = "audited: user.sign-in-methods-reset",
         ["unlock"] = "audited: user.unlocked",
         ["models"] = "audited: model.license-accepted model.download-completed model.download-failed model.deleted",
         ["plugins"] = "audited: plugin.package.installed plugin.package.updated plugin.package.unchanged plugin.package.rejected plugin.package.uninstalled",
@@ -85,7 +95,7 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         "instance.id", "knowledge.read", "notifications.telegram.offset", "plugins.packages.allow-unverified", "requests.day", "requests.hour",
         "requests.minute", "resource.day", "resource.hour", "resource.minute", "setup-connector.json", "storage.defaults", "storage.installation-id",
         "telegram.token", "text-embedding-nomic-embed-text-v1.5", "update.available", "updates.state", "usage-statistics.state", "monitoring.rollups",
-        "notifications.email.last-test",
+        "notifications.email.last-test", "sign-in.sms.last-test",
         // Observability: the encrypted headers row, metric label names and an OAuth event prefix of the metrics.
         "observability.secret.headers", "user.name", "oauth.token-",
         // Notification kinds of the monitoring module.

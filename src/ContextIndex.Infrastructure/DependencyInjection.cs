@@ -232,6 +232,8 @@ public static class DependencyInjection
             services.AddHostedService(sp => sp.GetRequiredService<Search.SearchWarmupService>());
         }
         services.AddIdentityModule();
+        // Authenticator keys and SMS provider secrets are encrypted with the installation's Data Protection key ring (same in every host).
+        services.AddSingleton<ContextIndex.Modules.Identity.SignIn.ISignInSecretProtector, Identity.SignInSecretProtector>();
         // The first-run setup token (hash and expiry in the data directory), shared by the web host and the command-line tool.
         services.AddSingleton<ISetupTokenStore>(sp => new Setup.SetupTokenFile(paths, options, sp.GetService<TimeProvider>()));
         services.AddReportsModule();

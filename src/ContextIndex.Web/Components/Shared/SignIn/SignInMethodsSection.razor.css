@@ -1,0 +1,10 @@
+.ci-security-methods { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ci-security-method { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--ci-border); border-radius: var(--ci-radius, 8px);
+    background: var(--ci-surface); }
+.ci-security-method-text { flex: 1 1 auto; min-width: 0; }
+.ci-security-method-text > span { overflow-wrap: anywhere; }
+.ci-security-confirm { display: grid; gap: 8px; padding: 12px; border: 1px dashed var(--ci-border); border-radius: var(--ci-radius, 8px); }
+.ci-security-confirm-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
+.ci-security-confirm-row ::deep .ci-field { flex: 1 1 220px; }
+.ci-security-add { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--ci-border); border-radius: var(--ci-radius, 8px); background: var(--ci-surface-2); }
+.ci-security-devices { justify-content: space-between; }

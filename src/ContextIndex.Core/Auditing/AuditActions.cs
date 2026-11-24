@@ -22,8 +22,15 @@ public static partial class AuditActions
     private static readonly AuditActionInfo[] Catalog =
     [
         // Sign-in, sessions and access
-        new("login.succeeded", "A user signed in with a password."),
-        new("login.failed", "A password sign-in failed (unknown user, wrong password, disabled account)."),
+        new("login.succeeded", "A user signed in (the factors: password, passkey or sign-in link, and the second factor or a remembered device)."),
+        new("login.failed", "A sign-in failed (unknown user, wrong password, disabled account, a passkey that could not be verified)."),
+        new("login.first-factor-succeeded", "The password or a sign-in link was correct; the second step follows."),
+        new("login.second-factor-failed", "The second step failed (wrong, used or expired code, a passkey that could not be verified, too many attempts); never the code."),
+        new("login.second-factor-cancelled", "A user cancelled the second step (signed in as someone else)."),
+        new("login.recovery-code-used", "A recovery code replaced the second factor in a sign-in (the code is never recorded)."),
+        new("login.code-sent", "A sign-in code was sent by e-mail or SMS (masked address or number), or not sent and why; never the code."),
+        new("login.link-requested", "A sign-in link by e-mail was requested; sent, not sent or limited per account (the link is never recorded)."),
+        new("login.link-failed", "A sign-in link was refused (unknown, used or expired, or opened in another browser than the one that asked for it)."),
         new("login.locked-out", "An account was locked after repeated failed sign-ins."),
         new("login.signed-out", "A user signed out."),
         new("login.external-succeeded", "A user signed in through the external identity provider."),
@@ -61,10 +68,26 @@ public static partial class AuditActions
         new("user.recovery-codes-regenerated", "A user's recovery codes were regenerated (the old ones no longer work)."),
         new("user.recovery-codes-regenerate-failed", "Regenerating recovery codes failed."),
         new("user.recovery-codes-invalidated", "A user's recovery codes were invalidated."),
+        new("user.reauthenticated", "A user confirmed their identity (current password or passkey) for changes of their sign-in methods."),
+        new("user.reauthentication-failed", "Confirming the identity failed (wrong current password, too many attempts, a passkey that could not be verified)."),
+        new("user.verification-code-sent", "A code to confirm a new e-mail address or phone number for sign-in codes was sent (masked); never the code."),
+        new("user.sign-in-method-added", "A user added a sign-in method (passkey, authenticator app, codes by e-mail or SMS: kind, name, masked target); never a key."),
+        new("user.sign-in-method-add-failed", "Adding a sign-in method was refused (wrong first code, no confirmation of identity, not allowed, verification failed)."),
+        new("user.sign-in-method-renamed", "A sign-in method was renamed (name: old → new)."),
+        new("user.sign-in-method-removed", "A sign-in method was removed (methods: old → new); remembered devices are forgotten."),
+        new("user.sign-in-method-change-failed", "Renaming or removing a sign-in method was refused (e.g. the last second factor the policy requires)."),
+        new("user.remembered-devices-forgotten", "A user made every remembered device ask for the second factor again."),
+        new("user.sign-in-methods-reset", "An administrator or the CLI removed every second factor and passkey of a user (methods: old → none); sessions end."),
         new("permission.granted", "A project permission was granted or changed (old → new level)."),
         new("permission.revoked", "A project permission was revoked."),
         new("apikey.created", "An API key was created (projects, expiry); the secret is never recorded."),
         new("apikey.revoked", "An API key was revoked."),
+
+        // Sign-in methods policy and SMS provider
+        new("sign-in.policy-updated", "The sign-in policy was changed (second factor requirement, allowed methods, remembered devices, SMS provider: old → new)."),
+        new("sign-in.secret-stored", "An SMS provider secret (Twilio auth token, gateway header value) was stored; the value is never recorded."),
+        new("sign-in.secret-removed", "An SMS provider secret was removed."),
+        new("sign-in.sms-tested", "A test SMS was sent with the provider settings (masked number), with the outcome."),
 
         // OAuth
         new("oauth.client-created", "An administrator registered an OAuth client."),

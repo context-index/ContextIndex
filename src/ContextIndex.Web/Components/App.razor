@@ -33,6 +33,8 @@
 <body>
     <Routes @rendermode="PageRenderMode" />
     <script type="module" src="@Assets["js/ci.js"]"></script>
+    @* Passkeys (WebAuthn): after ci.js, it adds window.ci.passkeys. *@
+    <script type="module" src="@Assets["js/passkeys.js"]"></script>
     <script src="_framework/blazor.web.js"></script>
 </body>
 </html>

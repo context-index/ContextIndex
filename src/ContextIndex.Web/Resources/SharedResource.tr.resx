@@ -5229,4 +5229,230 @@
   <data name="MailResetReason" xml:space="preserve"><value>Bu e-postayı, hesabınız için parola sıfırlama istendiği için alıyorsunuz. Güvenlik e-postaları kapatılamaz.</value></data>
   <data name="SetupTokenAccepted" xml:space="preserve"><value>Kurulum token'ı bu tarayıcıda kabul edildi: bu alanı boş bırakabilirsiniz.</value></data>
   <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Parolanızla onaylayın</value></data>
+  <data name="NavSignInMethods" xml:space="preserve"><value>Oturum açma yöntemleri</value></data>
+  <data name="LoginSecondStepExpired" xml:space="preserve"><value>Oturum açma çok uzun sürdü. Yeniden oturum açın.</value></data>
+  <data name="LoginSecondStepThrottled" xml:space="preserve"><value>Çok fazla yanlış kod girildi. 15 dakika bekleyin, ardından yeniden oturum açın.</value></data>
+  <data name="SignInKindPasskey" xml:space="preserve"><value>Geçiş anahtarı</value></data>
+  <data name="SignInKindAuthenticator" xml:space="preserve"><value>Kimlik doğrulayıcı uygulaması</value></data>
+  <data name="SignInKindEmail" xml:space="preserve"><value>E-postayla kod</value></data>
+  <data name="SignInKindSms" xml:space="preserve"><value>SMS ile kod</value></data>
+  <data name="SignInMethodName" xml:space="preserve"><value>Ad (isteğe bağlı)</value></data>
+  <data name="SignInManagedByProvider" xml:space="preserve"><value>Oturum açma işleminiz kimlik sağlayıcınız tarafından yönetiliyor. Geçiş anahtarlarını veya iki adımlı doğrulamayı orada ayarlayın.</value></data>
+  <data name="TwoFactorTitle" xml:space="preserve"><value>İki adımlı doğrulama</value></data>
+  <data name="TwoFactorIntro" xml:space="preserve"><value>{0} için parolanız doğruydu. Oturum açmayı ikinci faktörünüzle onaylayın.</value></data>
+  <data name="TwoFactorUsePasskey" xml:space="preserve"><value>Geçiş anahtarı kullan</value></data>
+  <data name="TwoFactorAuthenticatorCode" xml:space="preserve"><value>Kimlik doğrulayıcı uygulamasındaki kod</value></data>
+  <data name="TwoFactorAuthenticatorHelp" xml:space="preserve"><value>6 hane; uygulama her 30 saniyede yeni bir kod gösterir.</value></data>
+  <data name="TwoFactorReceivedCode" xml:space="preserve"><value>Kod</value></data>
+  <data name="TwoFactorReceivedHelp" xml:space="preserve"><value>6 hane, {0, plural, one {# dakika} other {# dakika}} geçerli, tek kullanımlık.</value></data>
+  <data name="TwoFactorRecoveryHelp" xml:space="preserve"><value>Kaydettiğiniz kurtarma kodlarından biri (xxxxx-xxxxx). Her kod bir kez çalışır.</value></data>
+  <data name="TwoFactorRemember" xml:space="preserve"><value>Bu cihazı {0, plural, one {# gün} other {# gün}} hatırla</value></data>
+  <data name="TwoFactorVerify" xml:space="preserve"><value>Doğrula</value></data>
+  <data name="TwoFactorResend" xml:space="preserve"><value>Yeni kod gönder</value></data>
+  <data name="TwoFactorSendEmail" xml:space="preserve"><value>{0} adresine kod gönder</value></data>
+  <data name="TwoFactorSendSms" xml:space="preserve"><value>{0} numarasına SMS ile kod gönder</value></data>
+  <data name="TwoFactorEmailSent" xml:space="preserve"><value>{0} adresine bir kod gönderildi.</value></data>
+  <data name="TwoFactorSmsSent" xml:space="preserve"><value>{0} numarasına SMS ile bir kod gönderildi.</value></data>
+  <data name="TwoFactorOtherWays" xml:space="preserve"><value>Diğer onay yolları</value></data>
+  <data name="TwoFactorWayAuthenticator" xml:space="preserve"><value>Kimlik doğrulayıcı uygulamasındaki kod</value></data>
+  <data name="TwoFactorWayEmail" xml:space="preserve"><value>{0} adresine e-postayla kod</value></data>
+  <data name="TwoFactorWaySms" xml:space="preserve"><value>{0} numarasına SMS ile kod</value></data>
+  <data name="TwoFactorWayRecoveryCode" xml:space="preserve"><value>Kurtarma kodu kullan</value></data>
+  <data name="TwoFactorNotYou" xml:space="preserve"><value>Siz değil misiniz?</value></data>
+  <data name="TwoFactorCancel" xml:space="preserve"><value>Başka bir hesapla oturum aç</value></data>
+  <data name="TwoFactorInvalid" xml:space="preserve"><value>Kod geçerli değil. Kontrol edip yeniden deneyin.</value></data>
+  <data name="TwoFactorUnavailable" xml:space="preserve"><value>Bu yöntem şu anda kullanılamıyor. Başka bir yöntem seçin veya bir kurtarma kodu kullanın.</value></data>
+  <data name="TwoFactorTooSoon" xml:space="preserve"><value>Az önce bir kod gönderildi. Yeni bir kod istemeden önce {0, plural, one {# saniye} other {# saniye}} bekleyin.</value></data>
+  <data name="TwoFactorTooMany" xml:space="preserve"><value>Çok fazla kod gönderildi. {0, plural, one {# dakika} other {# dakika}} sonra yeniden deneyin veya başka bir yöntem seçin.</value></data>
+  <data name="TwoFactorSendFailed" xml:space="preserve"><value>Kod gönderilemedi. Başka bir yöntem seçin veya bir kurtarma kodu kullanın.</value></data>
+  <data name="PasskeyCancelled" xml:space="preserve"><value>Geçiş anahtarı istemi kapatıldı. Hazır olduğunuzda yeniden deneyin.</value></data>
+  <data name="PasskeyFailed" xml:space="preserve"><value>Geçiş anahtarı doğrulanamadı. Yeniden deneyin veya başka bir yöntem seçin.</value></data>
+  <data name="PasskeyUnsupportedBrowser" xml:space="preserve"><value>Bu tarayıcı geçiş anahtarlarını desteklemiyor.</value></data>
+  <data name="TwoFactorSetupTitle" xml:space="preserve"><value>İki adımlı doğrulamayı ayarla</value></data>
+  <data name="TwoFactorSetupIntro" xml:space="preserve"><value>Bir yönetici hesabınız için ikinci bir faktör gerektiriyor. Devam etmek için bir tane ayarlayın.</value></data>
+  <data name="TwoFactorSetupDone" xml:space="preserve"><value>Hesabınızda gereken ikinci faktör var.</value></data>
+  <data name="TwoFactorSetupAdded" xml:space="preserve"><value>İkinci faktör eklendi. Bundan sonra parolanızdan sonra istenecek.</value></data>
+  <data name="TwoFactorSetupSignOutHint" xml:space="preserve"><value>Ancak ikinci bir faktör ayarladıktan sonra devam edebilirsiniz.</value></data>
+  <data name="AuthenticatorStepInstall" xml:space="preserve"><value>Telefonunuza bir kimlik doğrulayıcı uygulaması yükleyin (örneğin Microsoft Authenticator, Google Authenticator, Aegis veya bir parola yöneticisi).</value></data>
+  <data name="AuthenticatorStepScan" xml:space="preserve"><value>QR kodunu uygulamayla tarayın veya anahtarı elle girin.</value></data>
+  <data name="AuthenticatorStepCode" xml:space="preserve"><value>Onaylamak için uygulamanın gösterdiği 6 haneli kodu girin.</value></data>
+  <data name="AuthenticatorQrLabel" xml:space="preserve"><value>Yeni kimlik doğrulayıcı anahtarının QR kodu</value></data>
+  <data name="AuthenticatorManualKey" xml:space="preserve"><value>Elle giriş için anahtar</value></data>
+  <data name="AuthenticatorManualDetails" xml:space="preserve"><value>Zamana dayalı, 6 hane, her 30 saniyede (SHA-1).</value></data>
+  <data name="AuthenticatorNamePlaceholder" xml:space="preserve"><value>örn. Telefon</value></data>
+  <data name="AuthenticatorConfirm" xml:space="preserve"><value>Onayla ve ekle</value></data>
+  <data name="AuthenticatorAdd" xml:space="preserve"><value>Kimlik doğrulayıcı uygulaması ekle</value></data>
+  <data name="AuthenticatorAdded" xml:space="preserve"><value>Kimlik doğrulayıcı uygulaması eklendi.</value></data>
+  <data name="SecuritySection" xml:space="preserve"><value>Güvenlik</value></data>
+  <data name="SecuritySectionHint" xml:space="preserve"><value>Hesabınızın geçiş anahtarları ve ikinci faktörleri. İkinci faktör parolanızdan sonra istenir; bunun yerine kurtarma kodları her zaman çalışır.</value></data>
+  <data name="SecurityRequiredEveryone" xml:space="preserve"><value>Bir yönetici her hesap için ikinci bir faktör gerektiriyor.</value></data>
+  <data name="SecurityRequiredAdministrators" xml:space="preserve"><value>Bir yönetici, yöneticiler için ikinci bir faktör gerektiriyor (SMS sayılmaz).</value></data>
+  <data name="SecurityTwoStepOn" xml:space="preserve"><value>İki adımlı doğrulama açık: parolanızdan sonra ikinci bir faktör istenir.</value></data>
+  <data name="SecurityTwoStepOff" xml:space="preserve"><value>İki adımlı doğrulama kapalı: yalnızca parolanızla oturum açarsınız.</value></data>
+  <data name="SecurityConfirmIntro" xml:space="preserve"><value>Oturum açma yöntemlerini eklemek, yeniden adlandırmak veya kaldırmak için kimliğinizi doğrulayın.</value></data>
+  <data name="SecurityConfirm" xml:space="preserve"><value>Onayla</value></data>
+  <data name="SecurityConfirmedUntil" xml:space="preserve"><value>Kimlik doğrulandı: değişiklikler şu zamana kadar yapılabilir: {0}.</value></data>
+  <data name="SecurityNoMethods" xml:space="preserve"><value>Henüz geçiş anahtarı veya ikinci faktör yok.</value></data>
+  <data name="SecurityAdded" xml:space="preserve"><value>eklenme: {0}</value></data>
+  <data name="SecurityLastUsed" xml:space="preserve"><value>son kullanım: {0}</value></data>
+  <data name="SecurityRename" xml:space="preserve"><value>Yeniden adlandır</value></data>
+  <data name="SecurityRenameNamed" xml:space="preserve"><value>Yeniden adlandır: {0}</value></data>
+  <data name="SecurityRenamed" xml:space="preserve"><value>Oturum açma yöntemi yeniden adlandırıldı.</value></data>
+  <data name="SecurityRemove" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="SecurityRemoveNamed" xml:space="preserve"><value>Kaldır: {0}</value></data>
+  <data name="SecurityRemoveConfirm" xml:space="preserve"><value>{0} kaldırılsın mı? Artık oturum açmak için kullanılamaz. Hatırlanan cihazlar yeniden ikinci bir faktör ister.</value></data>
+  <data name="SecurityRemoved" xml:space="preserve"><value>Oturum açma yöntemi kaldırıldı.</value></data>
+  <data name="SecurityRememberedDevices" xml:space="preserve"><value>Hatırlanmasını seçtiğiniz cihazlar ikinci adımı {0, plural, one {# güne} other {# güne}} kadar atlar.</value></data>
+  <data name="SecurityForgetDevices" xml:space="preserve"><value>Hatırlanan cihazları unut</value></data>
+  <data name="SecurityDevicesForgotten" xml:space="preserve"><value>Hatırlanan tüm cihazlar yeniden ikinci bir faktör ister.</value></data>
+  <data name="SignInMethodsColumn" xml:space="preserve"><value>Oturum açma yöntemleri</value></data>
+  <data name="SignInMethodsAtProvider" xml:space="preserve"><value>Kimlik sağlayıcıda</value></data>
+  <data name="SignInMethodsPasswordOnly" xml:space="preserve"><value>Yalnızca parola</value></data>
+  <data name="ResetSignInMethods" xml:space="preserve"><value>Oturum açma yöntemlerini sıfırla</value></data>
+  <data name="ResetSignInMethodsFor" xml:space="preserve"><value>Oturum açma yöntemlerini sıfırla: {0}</value></data>
+  <data name="ResetSignInMethodsConfirm" xml:space="preserve"><value>{0} kullanıcısının tüm geçiş anahtarları ve ikinci faktörleri kaldırılsın mı? Oturumları sona erer; bir sonraki oturum açışta yeni kurtarma kodlarını kaydeder ve gerekiyorsa yeniden ikinci bir faktör ayarlar.</value></data>
+  <data name="SignInMethodsReset" xml:space="preserve"><value>{0} kullanıcısının oturum açma yöntemleri sıfırlandı.</value></data>
+  <data name="SignInPolicySubtitle" xml:space="preserve"><value>Yerel hesaplar için iki adımlı doğrulama, geçiş anahtarları ve oturum açma bağlantıları.</value></data>
+  <data name="SignInPolicyRequirement" xml:space="preserve"><value>Kimin ikinci faktöre ihtiyacı var</value></data>
+  <data name="SignInPolicyRequirementHint" xml:space="preserve"><value>Gerekli ikinci faktörü olmayan hesaplar bir sonraki oturum açışta bir tane ayarlar.</value></data>
+  <data name="SignInRequirementOptional" xml:space="preserve"><value>İsteğe bağlı</value></data>
+  <data name="SignInRequirementOptionalHint" xml:space="preserve"><value>Kullanıcılar karar verir. Ayarladıkları ikinci faktör her zaman istenir.</value></data>
+  <data name="SignInRequirementAdministrators" xml:space="preserve"><value>Yöneticiler</value></data>
+  <data name="SignInRequirementAdministratorsHint" xml:space="preserve"><value>Yöneticiler SMS dışında bir ikinci faktör kullanmalıdır.</value></data>
+  <data name="SignInRequirementEveryone" xml:space="preserve"><value>Herkes</value></data>
+  <data name="SignInRequirementEveryoneHint" xml:space="preserve"><value>Her yerel hesap ikinci bir faktör kullanmalıdır.</value></data>
+  <data name="SignInPolicyRememberDays" xml:space="preserve"><value>Cihazları hatırla (gün)</value></data>
+  <data name="SignInPolicyRememberDaysHint" xml:space="preserve"><value>0, "Bu cihazı hatırla" seçeneğini kapatır. En fazla 90 gün.</value></data>
+  <data name="SignInPolicyCoverage" xml:space="preserve"><value>İkinci faktörü olan yerel hesaplar: {0}/{1}.</value></data>
+  <data name="SignInPolicyScope" xml:space="preserve"><value>Yalnızca yerel hesaplar için geçerlidir. Kimlik sağlayıcı hesapları orada oturum açar; API anahtarları ve MCP istemcilerinin OAuth token'ları etkilenmez.</value></data>
+  <data name="SignInPolicyMethods" xml:space="preserve"><value>İzin verilen yöntemler</value></data>
+  <data name="SignInPolicyMethodsHint" xml:space="preserve"><value>Kullanıcıların ayarlayıp kullanabileceği yöntemler. Kurtarma kodları ikinci faktör yerine her zaman kabul edilir.</value></data>
+  <data name="SignInPolicyAuthenticatorHint" xml:space="preserve"><value>Telefondaki bir uygulamanın kodları (TOTP). Çevrimdışı çalışır.</value></data>
+  <data name="SignInPolicyPasskeysHint" xml:space="preserve"><value>Cihazın ekran kilidi veya bir güvenlik anahtarıyla kimlik avına dayanıklı oturum açma. HTTPS veya localhost gerektirir.</value></data>
+  <data name="SignInPolicyEmailHint" xml:space="preserve"><value>E-postayla 6 haneli kodlar, 10 dakika geçerli.</value></data>
+  <data name="SignInPolicyEmailUnavailable" xml:space="preserve"><value>Çalışan bir e-posta gerektirir (Bildirimler'de ayarlanmış ve test edilmiş).</value></data>
+  <data name="SignInPolicySmsHint" xml:space="preserve"><value>En zayıf faktör (SIM kartı değiştirme, araya girme). Yöneticilerin asla tek ikinci faktörü olamaz.</value></data>
+  <data name="SignInPolicyLinks" xml:space="preserve"><value>E-postayla oturum açma bağlantıları</value></data>
+  <data name="SignInPolicyLinksHint" xml:space="preserve"><value>Yalnızca onu isteyen tarayıcıda çalışan tek kullanımlık bir bağlantıyla (15 dakika) parolasız oturum açma.</value></data>
+  <data name="SignInPolicyLinksUnavailable" xml:space="preserve"><value>Çalışan bir e-posta ve bu sunucunun genel adresini gerektirir.</value></data>
+  <data name="SignInPolicySaved" xml:space="preserve"><value>Oturum açma ilkesi kaydedildi.</value></data>
+  <data name="Svc_SignInLocalOnly" xml:space="preserve"><value>Bu hesabın oturum açma yöntemleri kimlik sağlayıcısı tarafından yönetilir.</value></data>
+  <data name="Svc_SignInConfirmIdentity" xml:space="preserve"><value>Önce mevcut parolanız veya bir geçiş anahtarıyla kimliğinizi doğrulayın.</value></data>
+  <data name="Svc_SignInMethodNotAllowed" xml:space="preserve"><value>Bu oturum açma yöntemine bir yönetici izin vermiyor.</value></data>
+  <data name="Svc_SignInSetupExpired" xml:space="preserve"><value>Kurulumun süresi doldu. Yeniden başlayın.</value></data>
+  <data name="Svc_SignInCodeInvalid" xml:space="preserve"><value>Kod geçerli değil. Kontrol edip yeniden deneyin.</value></data>
+  <data name="Svc_SignInCodeThrottled" xml:space="preserve"><value>Çok fazla yanlış kod girildi. 15 dakika sonra yeniden deneyin.</value></data>
+  <data name="Svc_SignInNameInvalid" xml:space="preserve"><value>1-64 karakterlik bir ad girin.</value></data>
+  <data name="Svc_SignInMethodNotFound" xml:space="preserve"><value>Oturum açma yöntemi bulunamadı.</value></data>
+  <data name="Svc_SignInTooMany" xml:space="preserve"><value>Bu türden en fazla {0} yöntem ayarlanabilir.</value></data>
+  <data name="Svc_SignInLastRequiredFactor" xml:space="preserve"><value>Hesabınız için ikinci bir faktör gereklidir: bunu kaldırmadan önce başka bir tane ekleyin.</value></data>
+  <data name="Svc_SignInAdminSmsNotAlone" xml:space="preserve"><value>Yöneticilerin SMS'in yanında başka bir ikinci faktöre (kimlik doğrulayıcı uygulaması, geçiş anahtarı veya e-posta kodu) ihtiyacı vardır.</value></data>
+  <data name="Svc_SignInAlreadySetUp" xml:space="preserve"><value>Bu adres veya numara zaten ayarlı.</value></data>
+  <data name="Svc_SignInEmailUnavailable" xml:space="preserve"><value>Bu sunucuda e-posta çalışmıyor, bu nedenle kodlar e-postayla gönderilemez.</value></data>
+  <data name="Svc_SignInNoEmailAddress" xml:space="preserve"><value>Hesabınızın e-posta adresi yok; bir yöneticiden eklemesini isteyin.</value></data>
+  <data name="Svc_SignInSmsUnavailable" xml:space="preserve"><value>Bu sunucuda SMS ayarlanmamış.</value></data>
+  <data name="Svc_SignInPhoneInvalid" xml:space="preserve"><value>Telefon numarasını uluslararası biçimde girin, örn. +41 79 123 45 67.</value></data>
+  <data name="Svc_SignInCodeTooSoon" xml:space="preserve"><value>Az önce bir kod gönderildi. Yeni bir kod istemeden önce {0} saniye bekleyin.</value></data>
+  <data name="Svc_SignInCodeTooMany" xml:space="preserve"><value>Çok fazla kod gönderildi. {0} dakika sonra yeniden deneyin.</value></data>
+  <data name="Svc_SignInCodeSendFailed" xml:space="preserve"><value>Kod gönderilemedi: {0}</value></data>
+  <data name="Svc_SignInPasskeyFailed" xml:space="preserve"><value>Geçiş anahtarı doğrulanamadı.</value></data>
+  <data name="Svc_SignInRequirementInvalid" xml:space="preserve"><value>Kimin ikinci faktöre ihtiyacı olduğunu seçin: hiç kimse, yöneticiler veya herkes.</value></data>
+  <data name="Svc_SignInRequirementNeedsMethod" xml:space="preserve"><value>İkinci faktörü zorunlu kılmak için en az bir ikinci faktöre izin verin.</value></data>
+  <data name="Svc_SignInSmsNotAlone" xml:space="preserve"><value>SMS izin verilen tek ikinci faktör olamaz: kimlik doğrulayıcı uygulamalarına, geçiş anahtarlarına veya e-posta kodlarına da izin verin.</value></data>
+  <data name="Svc_SmsProviderInvalid" xml:space="preserve"><value>Sağlayıcı yok, Twilio veya bir HTTP ağ geçidi seçin.</value></data>
+  <data name="Svc_SmsTwilioAccountInvalid" xml:space="preserve"><value>Twilio hesap SID'sini girin (AC ile başlar).</value></data>
+  <data name="Svc_SmsTwilioFromInvalid" xml:space="preserve"><value>Göndereni uluslararası biçimde bir telefon numarası veya bir mesajlaşma hizmeti SID'si (MG…) olarak girin.</value></data>
+  <data name="Svc_SmsHttpUrlInvalid" xml:space="preserve"><value>Kullanıcı adı veya parola içermeyen mutlak bir https URL'si girin (http yalnızca bu makine için).</value></data>
+  <data name="Svc_SmsHttpHeaderInvalid" xml:space="preserve"><value>Başlık adı yalnızca harf, rakam, '-' ve '_' içerebilir.</value></data>
+  <data name="Svc_SmsHttpNeedsPlaceholders" xml:space="preserve"><value>URL veya gövde her iki yer tutucuyu da içermelidir: telefon numarası ve metin.</value></data>
+  <data name="Svc_SmsSecretInvalid" xml:space="preserve"><value>Gizli anahtar satır sonu veya denetim karakteri içermemelidir.</value></data>
+  <data name="Svc_SmsTestFailed" xml:space="preserve"><value>Test SMS'i gönderilemedi: {0}</value></data>
+  <data name="SignInWithPasskey" xml:space="preserve"><value>Geçiş anahtarıyla oturum aç</value></data>
+  <data name="PasskeySignInFailed" xml:space="preserve"><value>Geçiş anahtarı oturumunuzu açmadı. Başka bir sunucuya veya hesaba ait olabilir ya da kaldırılmış olabilir. Bunun yerine parolanızla oturum açın.</value></data>
+  <data name="PasskeyUseLocalhost" xml:space="preserve"><value>Geçiş anahtarları IP adresiyle çalışmaz. Kullanmak için ContextIndex'i şu adreste açın: {0}.</value></data>
+  <data name="PasskeyNeedsHostName" xml:space="preserve"><value>Geçiş anahtarları IP adresi değil, ana bilgisayar adı gerektirir. ContextIndex'i alan adıyla HTTPS üzerinden açın.</value></data>
+  <data name="PasskeyWrongHost" xml:space="preserve"><value>Bu sunucunun geçiş anahtarları {0} adresine aittir. Kullanmak için ContextIndex'i bu adreste açın.</value></data>
+  <data name="PasskeyNeedsHttps" xml:space="preserve"><value>Geçiş anahtarları HTTPS gerektirir (veya bu makinede http://localhost). Bir yöneticiden HTTPS'yi ayarlamasını isteyin.</value></data>
+  <data name="PasskeyExplanation" xml:space="preserve"><value>Geçiş anahtarı, cihazınızın ekran kilidiyle (parmak izi, yüz veya PIN) ya da bir güvenlik anahtarıyla oturumunuzu açar. Kimlik avıyla ele geçirilemez ve parola gerektirmez.</value></data>
+  <data name="PasskeyNamePlaceholder" xml:space="preserve"><value>örn. Dizüstü bilgisayar veya YubiKey</value></data>
+  <data name="PasskeyAdd" xml:space="preserve"><value>Geçiş anahtarı ekle</value></data>
+  <data name="PasskeyCreate" xml:space="preserve"><value>Geçiş anahtarını oluştur</value></data>
+  <data name="PasskeyAdded" xml:space="preserve"><value>Geçiş anahtarı eklendi.</value></data>
+  <data name="PasskeyProofRequired" xml:space="preserve"><value>Önce kimliğinizi doğrulayın: mevcut parolanızı doğru girin.</value></data>
+  <data name="SecurityConfirmWithPasskey" xml:space="preserve"><value>Geçiş anahtarıyla onayla</value></data>
+  <data name="EmailCodeAdd" xml:space="preserve"><value>E-postayla kodları ekle</value></data>
+  <data name="EmailCodeAdded" xml:space="preserve"><value>E-postayla kodlar eklendi.</value></data>
+  <data name="EmailCodeConfirm" xml:space="preserve"><value>Onayla ve ekle</value></data>
+  <data name="EmailCodeExplanation" xml:space="preserve"><value>Her oturum açışta hesabınızın e-posta adresine 6 haneli bir kod gönderilir. Önce adresin kodu aldığını onaylayın.</value></data>
+  <data name="EmailCodeNoAddress" xml:space="preserve"><value>E-postayla kodlar için hesabınızda bir e-posta adresi olmalıdır. Bir yöneticiden eklemesini isteyin.</value></data>
+  <data name="EmailCodeSend" xml:space="preserve"><value>Onay kodu gönder</value></data>
+  <data name="EmailCodeSentTo" xml:space="preserve"><value>{0} adresine bir kod gönderildi. Adresi onaylamak için kodu girin.</value></data>
+  <data name="EmailCodeUnavailable" xml:space="preserve"><value>E-postayla kodlar kullanılamıyor: bu sunucuda e-posta çalışmıyor.</value></data>
+  <data name="SignInLinkOffer" xml:space="preserve"><value>Bana e-postayla oturum açma bağlantısı gönder</value></data>
+  <data name="SignInLinkTitle" xml:space="preserve"><value>Bağlantıyla oturum aç</value></data>
+  <data name="SignInLinkIntro" xml:space="preserve"><value>Kullanıcı adınızı veya e-posta adresinizi girin. Bir hesaba aitse, hesabın e-posta adresine bir oturum açma bağlantısı gönderilir.</value></data>
+  <data name="SignInLinkSend" xml:space="preserve"><value>Bağlantıyı gönder</value></data>
+  <data name="SignInLinkSameBrowser" xml:space="preserve"><value>Bağlantıyı bu tarayıcıda açın: bir kez, 15 dakika boyunca çalışır ve başka bir tarayıcıda çalışmaz.</value></data>
+  <data name="SignInLinkSent" xml:space="preserve"><value>Bilgiler e-posta adresi olan bir hesaba aitse, oturum açma bağlantısı yolda.</value></data>
+  <data name="SignInLinkSentHint" xml:space="preserve"><value>E-postayı bu tarayıcıda açın. E-posta gelmedi mi? İstenmeyen klasörünü kontrol edin veya parolanızla oturum açın.</value></data>
+  <data name="SignInLinkUnavailable" xml:space="preserve"><value>Oturum açma bağlantıları bu sunucuda kullanılamıyor. Parolanızla oturum açın.</value></data>
+  <data name="SignInLinkConfirmIntro" xml:space="preserve"><value>E-postanızdaki bağlantıyla oturum açmaya devam edin. Hesabınız için ikinci bir faktör ayarlıysa, sonra o istenir.</value></data>
+  <data name="SignInLinkContinue" xml:space="preserve"><value>Oturum açmaya devam et</value></data>
+  <data name="SignInLinkInvalid" xml:space="preserve"><value>Bu oturum açma bağlantısı geçerli değil: zaten kullanılmış, süresi dolmuş veya eksik. Yeni bir bağlantı isteyin.</value></data>
+  <data name="SignInLinkOtherBrowser" xml:space="preserve"><value>Bu oturum açma bağlantısı başka bir tarayıcıda istendi. Bağlantıyı istediğiniz tarayıcıda açın veya buradan yeni bir bağlantı isteyin.</value></data>
+  <data name="SignInLinkRequestNew" xml:space="preserve"><value>Yeni bağlantı iste</value></data>
+  <data name="SmsCodeAdd" xml:space="preserve"><value>SMS ile kodları ekle</value></data>
+  <data name="SmsCodeAdded" xml:space="preserve"><value>SMS ile kodlar eklendi.</value></data>
+  <data name="SmsCodeConfirm" xml:space="preserve"><value>Onayla ve ekle</value></data>
+  <data name="SmsCodeExplanation" xml:space="preserve"><value>Her oturum açışta telefonunuza SMS ile 6 haneli bir kod gönderilir. SMS en zayıf ikinci faktördür: bir geçiş anahtarını veya kimlik doğrulayıcı uygulamasını tercih edin.</value></data>
+  <data name="SmsCodeSend" xml:space="preserve"><value>Onay kodu gönder</value></data>
+  <data name="SmsCodeSentTo" xml:space="preserve"><value>{0} numarasına SMS ile bir kod gönderildi. Numarayı onaylamak için kodu girin.</value></data>
+  <data name="SmsCodeUnavailable" xml:space="preserve"><value>SMS ile kodlar kullanılamıyor: bu sunucuda çalışan bir SMS sağlayıcısı yok.</value></data>
+  <data name="SmsWeakestHint" xml:space="preserve"><value>SMS en zayıf ikinci faktördür (SIM kartı değiştirme, araya girme). Yöneticilerin SMS'in yanında başka bir faktöre ihtiyacı vardır.</value></data>
+  <data name="SmsPhoneNumber" xml:space="preserve"><value>Cep telefonu numarası</value></data>
+  <data name="SmsPhoneHint" xml:space="preserve"><value>Ülke koduyla uluslararası biçim, örn. +41 79 123 45 67.</value></data>
+  <data name="SmsProviderTitle" xml:space="preserve"><value>SMS sağlayıcısı</value></data>
+  <data name="SmsProviderHint" xml:space="preserve"><value>SMS kodlarını gönderir. SMS ile kodlar ancak geçerli ayarlarla bir test SMS'i başarılı olduktan sonra sunulur.</value></data>
+  <data name="SmsWeakestFactor" xml:space="preserve"><value>SMS en zayıf ikinci faktördür: numaralar ele geçirilebilir (SIM kartı değiştirme) ve mesajlar araya girilerek okunabilir. Varsayılan olarak kapalıdır ve asla yöneticilerin tek ikinci faktörü olamaz.</value></data>
+  <data name="SmsProvider" xml:space="preserve"><value>Sağlayıcı</value></data>
+  <data name="SmsProviderNone" xml:space="preserve"><value>Yok (SMS kapalı)</value></data>
+  <data name="SmsProviderHttp" xml:space="preserve"><value>HTTP ağ geçidi</value></data>
+  <data name="SmsTwilioAccountSid" xml:space="preserve"><value>Hesap SID'si</value></data>
+  <data name="SmsTwilioFrom" xml:space="preserve"><value>Gönderen</value></data>
+  <data name="SmsTwilioFromHint" xml:space="preserve"><value>Bir Twilio telefon numarası (+…) veya bir mesajlaşma hizmeti SID'si (MG…).</value></data>
+  <data name="SmsTwilioToken" xml:space="preserve"><value>Kimlik doğrulama token'ı</value></data>
+  <data name="SmsSecretStored" xml:space="preserve"><value>Şifrelenmiş olarak saklanır. Korumak için boş bırakın.</value></data>
+  <data name="SmsSecretMissing" xml:space="preserve"><value>Henüz saklanmadı.</value></data>
+  <data name="SmsHttpUrl" xml:space="preserve"><value>Ağ geçidi URL'si</value></data>
+  <data name="SmsHttpPlaceholders" xml:space="preserve"><value>Yer tutucular: {0} (telefon numarası) ve {1} (metin) değiştirilir.</value></data>
+  <data name="SmsHttpMethod" xml:space="preserve"><value>Yöntem</value></data>
+  <data name="SmsHttpContentType" xml:space="preserve"><value>İçerik türü</value></data>
+  <data name="SmsHttpAuthHeader" xml:space="preserve"><value>Yetkilendirme başlığı (isteğe bağlı)</value></data>
+  <data name="SmsHttpAuthValue" xml:space="preserve"><value>Başlık değeri</value></data>
+  <data name="SmsHttpBody" xml:space="preserve"><value>İstek gövdesi (isteğe bağlı)</value></data>
+  <data name="SmsTestTo" xml:space="preserve"><value>Test numarası</value></data>
+  <data name="SmsTest" xml:space="preserve"><value>Test SMS'i gönder</value></data>
+  <data name="SmsTestSent" xml:space="preserve"><value>Test SMS'i gönderildi.</value></data>
+  <data name="SmsTestSucceeded" xml:space="preserve"><value>Son test {0}: gönderildi.</value></data>
+  <data name="SmsTestFailed" xml:space="preserve"><value>Son test {0} başarısız oldu: {1}</value></data>
+  <data name="SmsTestRequired" xml:space="preserve"><value>Önce ayarları kaydedin; her değişiklikten sonra SMS ile kodlar sunulmadan önce yeni bir test SMS'i gerekir.</value></data>
+  <data name="MailCodeSubject" xml:space="preserve"><value>ContextIndex oturum açma kodunuz</value></data>
+  <data name="MailCodeTitle" xml:space="preserve"><value>Oturum açma kodunuz</value></data>
+  <data name="MailCodePreheader" xml:space="preserve"><value>Kod {0} dakika geçerlidir ve bir kez çalışır.</value></data>
+  <data name="MailCodeBody" xml:space="preserve"><value>Parolanız doğruydu. ContextIndex'te oturum açmayı tamamlamak için bu kodu girin:</value></data>
+  <data name="MailCodeLabel" xml:space="preserve"><value>Kod</value></data>
+  <data name="MailCodeValidFor" xml:space="preserve"><value>Geçerlilik süresi</value></data>
+  <data name="MailCodeNote" xml:space="preserve"><value>Bu kodu asla paylaşmayın. Az önce oturum açmadıysanız birisi parolanızı biliyor: hemen değiştirin.</value></data>
+  <data name="MailCodeReason" xml:space="preserve"><value>Bu e-postayı, e-postayla kodlar hesabınızın bir oturum açma yöntemi olduğu için alıyorsunuz. Güvenlik e-postaları kapatılamaz.</value></data>
+  <data name="MailVerifySubject" xml:space="preserve"><value>ContextIndex için e-posta adresinizi onaylayın</value></data>
+  <data name="MailVerifyTitle" xml:space="preserve"><value>E-posta adresinizi onaylayın</value></data>
+  <data name="MailVerifyBody" xml:space="preserve"><value>Bu adrese oturum açma kodları almak için bu kodu ContextIndex'e girin:</value></data>
+  <data name="MailVerifyNote" xml:space="preserve"><value>Bunu siz istemediyseniz bu e-postayı yok sayın: hiçbir şey değişmez.</value></data>
+  <data name="MailLinkSubject" xml:space="preserve"><value>ContextIndex oturum açma bağlantınız</value></data>
+  <data name="MailLinkTitle" xml:space="preserve"><value>ContextIndex'te oturum açın</value></data>
+  <data name="MailLinkPreheader" xml:space="preserve"><value>Bağlantı {0} dakika geçerlidir, bir kez ve yalnızca onu isteyen tarayıcıda çalışır.</value></data>
+  <data name="MailLinkBody" xml:space="preserve"><value>Birisi ContextIndex hesabınız için bir oturum açma bağlantısı istedi. Oturum açmak için bağlantıyı aynı tarayıcıda açın.</value></data>
+  <data name="MailLinkButton" xml:space="preserve"><value>Oturum aç</value></data>
+  <data name="MailLinkNote" xml:space="preserve"><value>Bağlantı yalnızca istendiği tarayıcıda çalışır. Bunu siz istemediyseniz bu e-postayı yok sayın.</value></data>
+  <data name="MailLinkReason" xml:space="preserve"><value>Bu e-postayı, hesabınız için bir oturum açma bağlantısı istendiği için alıyorsunuz. Güvenlik e-postaları kapatılamaz.</value></data>
 </root>

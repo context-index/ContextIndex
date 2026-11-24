@@ -54,6 +54,10 @@ public static class Icons
     public const string Commit = "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM3 12h6M15 12h6";
     public const string Server = "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01";
     public const string Terminal = "M4 5h16v14H4zM8 10l2.5 2L8 14M13 14h3";
+    /// <summary>A fingerprint (passkeys).</summary>
+    public const string Fingerprint = "M7.5 4.8A8 8 0 0 1 20 11.5M4 9.5a8 8 0 0 1 1.6-2.7M4 13.5v-1.5M8 18.5A10 10 0 0 0 8 12a4 4 0 0 1 8 0v1M12 12v2a8 8 0 0 1-1.5 6M16 16.5a14 14 0 0 1-1 3.5M19.8 15a15 15 0 0 1-.3 2";
+    /// <summary>A mobile phone (SMS codes).</summary>
+    public const string Phone = "M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3zM11 18h2";
     public const string Lock = "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z";
     /// <summary>An open padlock (unlock an account).</summary>
     public const string Unlock = "M7 11V8a5 5 0 0 1 9.6-2M5 11h14v10H5z";
