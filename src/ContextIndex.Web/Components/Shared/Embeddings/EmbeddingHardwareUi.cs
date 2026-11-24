@@ -93,8 +93,15 @@ public static class EmbeddingHardwareUi
             _ => option.Gpu is { Backend: EmbeddingGpuBackend.CoreML } coreMl ? Gpu(localizer, coreMl)
                 : option.Gpu is { } gpu ? localizer["EmbHwOptionGpu", gpu.AdapterIndex, Gpu(localizer, gpu)].Value : option.Choice,
         };
-        return option.Enabled ? label : $"{label} · {Reason(localizer, option.Reason)}";
+        return option.Enabled ? label : $"{label} · {ShortReason(localizer, option.Reason)}";
     }
+
+    /// <summary>The reason in an option's label: short where the full one is a sentence (the (i) next to the select explains it).</summary>
+    public static string ShortReason(IStringLocalizer localizer, string? reason) => reason switch
+    {
+        EmbeddingHardwareReasons.IntegratedFp16 => localizer["EmbHwReasonIntegratedFp16Short"],
+        _ => Reason(localizer, reason),
+    };
 
     /// <summary>"16.0 GB" in the UI culture (bytes).</summary>
     public static string Bytes(long bytes) => Ui.Bytes(bytes);

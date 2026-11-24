@@ -224,8 +224,9 @@ public sealed class OnnxAccelerationTests
         var root = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODELS_ROOT");
         Assert.SkipUnless(Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MEASURE_HARDWARE") == "1" && root is not null,
             "Set CONTEXTINDEX_TEST_MEASURE_HARDWARE=1 and CONTEXTINDEX_TEST_MODELS_ROOT to measure.");
-        var docs = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "docs");
-        var text = string.Join(Environment.NewLine, Directory.GetFiles(docs, "*.md").Order(StringComparer.Ordinal).Select(File.ReadAllText));
+        // The documentation site's English pages (docs/ only points there now).
+        var docs = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "website", "docs");
+        var text = string.Join(Environment.NewLine, Directory.GetFiles(docs, "*.md*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).Select(File.ReadAllText));
         var chunks = Enumerable.Range(0, Math.Min(1500, text.Length / 1000)).Select(i => text.Substring(i * 1000, 1000)).ToList();
         var build = DirectMLBuild ? "DirectML build (ONNX Runtime " + typeof(OrtEnv).Assembly.GetName().Version + ")" : "CPU build (ONNX Runtime " + typeof(OrtEnv).Assembly.GetName().Version + ")";
         var gpus = DirectMLBuild ? EmbeddingHardwareResolver.Match(DxgiAdapters.Enumerate(), []) : [];
@@ -233,7 +234,9 @@ public sealed class OnnxAccelerationTests
         {
             if (!File.Exists(Path.Combine(root!, ModelCatalog.SafeDirectoryName(id), "model.onnx"))) continue;
             var placements = new List<EmbeddingDevicePlan> { new() { Choice = EmbeddingDeviceChoices.Cpu } };
-            placements.AddRange(gpus.Select(g => new EmbeddingDevicePlan { Choice = EmbeddingDeviceChoices.Gpu(g), Gpu = g }));
+            // fp16 is never run on an integrated GPU (it can reset the GPU), so it is not measured there either.
+            placements.AddRange(gpus.Where(g => !(ModelCatalog.Find(id)!.PreferGpu && g.ResetRisk))
+                .Select(g => new EmbeddingDevicePlan { Choice = EmbeddingDeviceChoices.Gpu(g), Gpu = g }));
             foreach (var placement in placements)
             {
                 var planner = new SwitchingPlanner();

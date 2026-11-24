@@ -62,7 +62,7 @@ public sealed class LiveUsageUiTests : IAsyncDisposable
     [Fact]
     public void An_idle_local_model_shows_the_still_mark_where_it_will_run_and_quiet_rows()
     {
-        var cut = context.Render<EmbeddingLiveUsage>(p => p.Add(c => c.ProfileId, "default").Add(c => c.Snapshot, Snapshot(Idle())));
+        var cut = context.Render<EmbeddingLiveUsage>(p => p.Add(c => c.ProfileId, "default").Add(c => c.Snapshot, Snapshot(Idle())).Add(c => c.CompactWhenIdle, false));
         var card = One(cut, "[data-testid=live-usage]");
         Assert.Equal("idle", card.GetAttribute("data-state"));
         Assert.Equal("idle", card.QuerySelector(".ci-breathe")!.GetAttribute("data-state"));
@@ -149,7 +149,7 @@ public sealed class LiveUsageUiTests : IAsyncDisposable
 
         // A model on another server: no figures of this machine for it.
         var remote = Idle() with { Provider = "ollama", Local = false, Device = new LiveDevice { Kind = LiveDeviceKinds.Server, Provider = "ollama" }, ModelMemoryBytes = null };
-        cut = context.Render<EmbeddingLiveUsage>(p => p.Add(c => c.ProfileId, "default").Add(c => c.Snapshot, Snapshot(remote)));
+        cut = context.Render<EmbeddingLiveUsage>(p => p.Add(c => c.ProfileId, "default").Add(c => c.Snapshot, Snapshot(remote)).Add(c => c.CompactWhenIdle, false));
         Assert.Equal("Its hardware is not visible from here.", One(cut, "[data-testid=live-usage-remote]").TextContent.Trim());
         Assert.Contains("Its own server (ollama)", One(cut, "[data-testid=live-device]").TextContent, StringComparison.Ordinal);
         Assert.Empty(All(cut, "[data-testid=live-usage-cpu]"));
@@ -158,6 +158,73 @@ public sealed class LiveUsageUiTests : IAsyncDisposable
         cut = context.Render<EmbeddingLiveUsage>(p => p.Add(c => c.ProfileId, "default").Add(c => c.Snapshot, Snapshot(Idle() with { Enabled = false })));
         Assert.Equal("disabled", One(cut, "[data-testid=live-usage]").GetAttribute("data-state"));
         Assert.Contains("Profile switched off", One(cut, "[data-testid=live-usage-activity]").TextContent, StringComparison.Ordinal);
+    }
+
+    /// <summary>Idle is one line (activity, device, memory or "not loaded"): no rows of dashes, no "No indexing right now" per profile.</summary>
+    [Fact]
+    public void An_idle_profile_is_one_compact_line_and_the_full_block_returns_while_it_works()
+    {
+        var loaded = Idle() with { Device = new LiveDevice { Kind = LiveDeviceKinds.Gpu, Name = Rtx.Name, Vendor = GpuVendors.Nvidia, Loaded = true, Gpu = Rtx } };
+        var cut = context.Render<EmbeddingLiveUsage>(p => p.Add(c => c.ProfileId, "default").Add(c => c.Snapshot, Snapshot(loaded)).Add(c => c.ShowProfileName, true));
+        var line = One(cut, "[data-testid=live-usage]");
+        Assert.Equal("true", line.GetAttribute("data-compact"));
+        Assert.Contains("Idle", line.TextContent, StringComparison.Ordinal);
+        Assert.Contains("RTX 5080", line.TextContent, StringComparison.Ordinal);
+        Assert.Equal("model ≈ 240.0 MB (estimate)", One(cut, "[data-testid=live-usage-memory]").TextContent.Trim());
+        Assert.Empty(All(cut, "[data-testid=live-usage-projects]"));
+        Assert.Empty(All(cut, "[data-testid=live-usage-progress]"));
+        Assert.DoesNotContain("No indexing right now", cut.Markup, StringComparison.Ordinal);
+
+        // Not loaded: says so instead of a memory figure.
+        cut = context.Render<EmbeddingLiveUsage>(p => p.Add(c => c.ProfileId, "default").Add(c => c.Snapshot, Snapshot(Idle())));
+        Assert.Equal("not loaded", One(cut, "[data-testid=live-usage-memory]").TextContent.Trim());
+        Assert.Equal("false", One(cut, "[data-testid=live-usage-memory]").GetAttribute("data-loaded"));
+
+        // In use: the full block with every row.
+        cut = context.Render<EmbeddingLiveUsage>(p => p.Add(c => c.ProfileId, "gpu").Add(c => c.Snapshot, Snapshot(Indexing())));
+        Assert.Null(One(cut, "[data-testid=live-usage]").GetAttribute("data-compact"));
+        Assert.Single(All(cut, "[data-testid=live-usage-projects]"));
+    }
+
+    /// <summary>The Hardware tab's live section: closed to one summary row while everything is idle, open while something works.</summary>
+    [Fact]
+    public void The_live_section_is_a_summary_while_idle_and_opens_while_a_model_works()
+    {
+        var second = Idle() with { ProfileId = "second", DisplayName = "Second" };
+        var cut = context.Render<EmbeddingLiveSection>(p => p.Add(c => c.ProfileIds, ["default", "second"]).Add(c => c.Snapshot, Snapshot(Idle(), second)));
+        var details = One(cut, "[data-testid=embedding-live-details]");
+        Assert.False(details.HasAttribute("open"));
+        Assert.Equal("Idle: 2 · No indexing right now", One(cut, "[data-testid=embedding-live-summary]").TextContent.Trim());
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Count(cut.Markup, "No indexing right now"));
+        Assert.All(All(cut, "[data-testid=live-usage]"), u => Assert.Equal("true", u.GetAttribute("data-compact")));
+
+        cut = context.Render<EmbeddingLiveSection>(p => p.Add(c => c.ProfileIds, ["default", "gpu"]).Add(c => c.Snapshot, Snapshot(Idle(), Indexing())));
+        Assert.True(One(cut, "[data-testid=embedding-live-details]").HasAttribute("open"));
+        Assert.Equal("In use: 1 · Idle: 1 · Runs: 2 · 40 % done · about 3m 00s left", One(cut, "[data-testid=embedding-live-summary]").TextContent.Trim());
+        Assert.Single(All(cut, "[data-testid=live-indexing-overall]"));
+    }
+
+    /// <summary>A catalog card shows one live line per profile (state, device, link to the Hardware tab); a loaded model has Unload in its menu.</summary>
+    [Fact]
+    public void A_catalog_card_shows_a_live_line_with_unload_in_its_menu_for_a_loaded_model()
+    {
+        string? unloaded = null;
+        var loaded = Indexing() with { ProfileId = "gpu" };
+        var cut = context.Render<EmbeddingLiveStatus>(p => p.Add(c => c.Model, ModelCatalog.Fp16ModelId).Add(c => c.Snapshot, Snapshot(loaded))
+            .Add(c => c.OnUnload, (string id) => unloaded = id));
+        var line = One(cut, "[data-testid=live-usage-status]");
+        Assert.Equal("indexing", line.GetAttribute("data-state"));
+        Assert.Equal("/admin/models?tab=hardware", One(cut, "[data-testid=live-usage-status-link]").GetAttribute("href"));
+        Assert.Empty(All(cut, "[data-testid=live-usage-gpu]"));
+        One(cut, "[data-testid=live-usage-status-menu]").Click();
+        One(cut, "[data-testid=embedding-unload]").Click();
+        Assert.Equal("gpu", unloaded);
+
+        // Not loaded: no menu.
+        cut = context.Render<EmbeddingLiveStatus>(p => p.Add(c => c.Model, ModelCatalog.DefaultModelId).Add(c => c.Snapshot, Snapshot(Idle()))
+            .Add(c => c.OnUnload, (string _) => { }));
+        Assert.Equal("false", One(cut, "[data-testid=live-usage-status]").GetAttribute("data-loaded"));
+        Assert.Empty(All(cut, "[data-testid=live-usage-status-menu]"));
     }
 
     [Fact]

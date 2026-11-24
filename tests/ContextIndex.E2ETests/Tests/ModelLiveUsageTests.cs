@@ -76,10 +76,13 @@ public sealed class ModelLiveUsageTests(ModelLiveUsageServerFixture fixture, Pla
         await GotoAsync("/admin/models?tab=hardware");
         var section = Page.GetByTestId("embedding-live-usage");
         var card = section.GetByTestId("live-usage").And(Page.Locator($"[data-profile='{profileId}']"));
+        // Idle: one summary row, closed; the profile is one line (no rows of dashes, "No indexing right now" once, in the summary).
         await Expect(card).ToHaveAttributeAsync("data-state", "idle", new() { Timeout = 20_000 });
-        await Expect(card.GetByTestId("live-usage-projects")).ToContainTextAsync("No indexing right now");
-        await Expect(card.GetByTestId("live-usage-remote")).ToBeVisibleAsync();
-        await Expect(section.GetByTestId("live-indexing-overall")).ToHaveAttributeAsync("data-running", "false");
+        await Expect(card).ToHaveAttributeAsync("data-compact", "true");
+        await Expect(section.GetByTestId("embedding-live-summary")).ToContainTextAsync("No indexing right now");
+        await Expect(section.GetByTestId("embedding-live-details")).Not.ToHaveAttributeAsync("open", "");
+        await Expect(section.GetByTestId("live-indexing-overall")).ToHaveCountAsync(0);
+        await Expect(card.GetByTestId("live-usage-projects")).ToHaveCountAsync(0);
 
         // A run starts: the card wakes up without a reload (the live clock was idle) and shows the project and the combined progress.
         Fixture.Embeddings.PassageDelay = TimeSpan.FromMilliseconds(400);
@@ -87,6 +90,9 @@ public sealed class ModelLiveUsageTests(ModelLiveUsageServerFixture fixture, Pla
         {
             var run = await Fixture.Server.Services.GetRequiredService<IIndexingCoordinator>().EnqueueAsync("live", IndexTrigger.Manual, true, "e2e");
             await Expect(card).ToHaveAttributeAsync("data-state", "indexing", new() { Timeout = 30_000 });
+            // In use: the section opens by itself and the profile shows the full block.
+            await Expect(section).ToHaveAttributeAsync("data-active", "true");
+            await Expect(section.GetByTestId("embedding-live-details")).ToHaveAttributeAsync("open", "");
             await Expect(card.Locator("[data-motion=orbit]")).ToBeVisibleAsync();
             await Expect(card.GetByTestId("live-usage-projects")).ToHaveAttributeAsync("data-count", "1");
             await Expect(card.GetByTestId("live-usage-projects")).ToContainTextAsync("live");
@@ -118,7 +124,8 @@ public sealed class ModelLiveUsageTests(ModelLiveUsageServerFixture fixture, Pla
         }
         // Done: idle again (the clock shows the idle state once and stops).
         await Expect(card).ToHaveAttributeAsync("data-state", "idle", new() { Timeout = 30_000 });
-        await Expect(card.GetByTestId("live-usage-projects")).ToHaveAttributeAsync("data-count", "0");
+        await Expect(card).ToHaveAttributeAsync("data-compact", "true");
+        await Expect(section).ToHaveAttributeAsync("data-active", "false");
         await AssertHealthyAsync();
     }
 
