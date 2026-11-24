@@ -1,5 +1,8 @@
+import {cp} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
+import path from 'node:path';
 import {themes as prismThemes} from 'prism-react-renderer';
-import type {Config} from '@docusaurus/types';
+import type {Config, LoadContext, Plugin} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
 /*
@@ -19,10 +22,38 @@ const LOCALES = ['en', 'de', 'fr', 'es', 'it', 'pt', 'tr', 'el', 'ar'];
 
 const licenseLink = {href: LICENSE_URL};
 
+/*
+ * The screenshots (website/README.md, "Screenshots") are not part of main: `npm run fetch-screenshots` puts the branch
+ * docs-screenshots into website/screenshots (img/docs/<name>.<lang>.<theme>.webp). A production build copies them once to the root of
+ * the build output and every language links them there (BASE_URL + img/docs/…): a static folder would be copied into the output of
+ * each of the nine languages. The development server serves the folder as a static directory of its own language.
+ */
+const SCREENSHOTS_DIR = 'screenshots';
+const DEVELOPMENT = process.env.NODE_ENV !== 'production';
+
+function screenshotsPlugin(context: LoadContext): Plugin {
+  return {
+    name: 'ci-screenshots',
+    async postBuild({outDir}) {
+      const {currentLocale, defaultLocale} = context.i18n;
+      // The default language is built first, into the root (and clears it); another language alone copies them when they are missing.
+      const root = currentLocale === defaultLocale ? outDir : path.dirname(outDir);
+      const from = path.join(context.siteDir, SCREENSHOTS_DIR, 'img', 'docs');
+      const to = path.join(root, 'img', 'docs');
+      if (currentLocale !== defaultLocale && existsSync(to)) return;
+      await cp(from, to, {recursive: true, filter: source => !path.basename(source).startsWith('.')});
+    },
+  };
+}
+
 const config: Config = {
   title: 'ContextIndex',
   tagline: 'Project knowledge, ready for your AI agents.',
   favicon: 'img/brand/favicon.svg',
+  staticDirectories: DEVELOPMENT ? ['static', SCREENSHOTS_DIR] : ['static'],
+  // Where the screenshots are linked from: the root of the site in a build, the development server's own static folder otherwise.
+  customFields: {screenshotBaseUrl: DEVELOPMENT ? null : BASE_URL},
+  plugins: [screenshotsPlugin],
   url: SITE_URL,
   baseUrl: BASE_URL,
   trailingSlash: false,
