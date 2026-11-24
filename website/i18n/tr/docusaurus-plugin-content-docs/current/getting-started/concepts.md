@@ -78,7 +78,7 @@ okur ve analiz eder, ilişkileri bağlar ve eksik embedding'leri hesaplar. Durum
 ancak bazı dosyalar veya klasörler işlenememiştir), <span class="ci-ui">Başarısız</span>, <span class="ci-ui">İptal edildi</span> veya
 <span class="ci-ui">Kesintiye uğradı</span> (uygulama çalışma sırasında durmuştur) olabilir.
 
-**Artımlı dizinleme.** Yalnızca içeriği değişen dosyalar yeniden okunur ve analiz edilir (içerik karmaları, Git blob kimlikleri, yeniden adlandırma
+**Artımlı dizinleme.** Yalnızca içeriği değişen dosyalar yeniden okunur ve analiz edilir (içerik özetleri, Git blob kimlikleri, yeniden adlandırma
 tespiti). <span class="ci-ui">Tam yeniden oluşturma</span>, her dosyayı yeniden okur, analiz eder ve her dosyanın embedding'lerini yeniden oluşturur.
 
 **Dizinleme modu** (zamanlama):
@@ -96,9 +96,9 @@ ve bir embedding modeli indirildikten sonra da başlar.
 **Tanılama iletisi.** Bir dizinleme çalışmasının bir dosya, klasör veya aşama hakkında ürettiği, önem derecesi (bilgi, uyarı, hata) olan iletidir.
 İzleme → Dizinleme İşleri altında gösterilir.
 
-**Analizör.** Bir dosya türünü anlayan bileşendir: C# için Roslyn, SQL için T-SQL ve DDL ayrıştırıcısı, Dart ayrıştırıcısı, Markdown,
-Mermaid ve HTML/SVG diyagram ayrıştırıcıları, 25'ten fazla başka dil için yapısal analizör ve yapılandırma
-dosyaları için anahtar yollarını tanıyan analizör. Eklentiler analizör ekleyebilir.
+**Analizci.** Bir dosya türünü anlayan bileşendir: C# için Roslyn, SQL için T-SQL ve DDL ayrıştırıcısı, Dart ayrıştırıcısı, Markdown,
+Mermaid ve HTML/SVG diyagram ayrıştırıcıları, 25'ten fazla başka dil için yapısal analizci ve yapılandırma
+dosyaları için anahtar yollarını tanıyan analizci. Eklentiler analizci ekleyebilir.
 
 ## Belgeler, parçalar ve embedding'ler {#documents-chunks-and-embeddings}
 
@@ -129,7 +129,7 @@ araması bunları bulur; embedding'leri oluşturulana kadar anlamsal arama bulam
 
 ## Varlıklar, ilişkiler ve kanıtlar {#entities-relationships-and-evidence}
 
-**Varlık.** Analizörlerin tanıdığı bir öğedir: uygulama, hizmet, özellik, sınıf, metot, uç nokta, tablo,
+**Varlık.** Analizcilerin tanıdığı bir öğedir: uygulama, hizmet, özellik, sınıf, metot, uç nokta, tablo,
 sütun, anahtar, dizin, tetikleyici, prosedür, dosya. Varlıkların `table:sales.orders` gibi bir anahtarı vardır.
 
 **İlişki.** İki varlık arasındaki yönlü bağlantıdır: çağrı, kalıtım, içe aktarma, referans, yabancı anahtar,
@@ -162,10 +162,10 @@ ilişkilerini tutar. Veri dizinindeki SQLite dosyaları (`projects/<project-id>-
 tablolarda tutulur. Proje başına veritabanları kullanıma sunulmadan önce oluşturulan projeler bunu kullanır.
 
 **Veritabanı bağlantısı.** PostgreSQL proje veritabanlarını oluşturan ve açan tek kayıtlı PostgreSQL sunucusudur (Yönetim → Veritabanı bağlantıları).
-Bir **sağlama kullanıcısı** (`CREATEDB` gerektirir; proje veritabanlarının ve şemalarının sahibidir) ve isteğe bağlı bir
+Bir **hazırlık kullanıcısı** (`CREATEDB` gerektirir; proje veritabanlarının ve şemalarının sahibidir) ve isteğe bağlı bir
 **çalışma zamanı kullanıcısı** (`CREATEDB` yoktur; okuma ve yazma yapar) vardır.
 
-**pgvector.** Vektörleri saklayan ve bir HNSW diziniyle arayan PostgreSQL eklentisidir. PostgreSQL üzerinde gereklidir.
+**pgvector.** Vektörleri saklayan ve bir HNSW diziniyle arayan PostgreSQL uzantısıdır. PostgreSQL üzerinde gereklidir.
 
 **Veri dizini.** ContextIndex'in yerel olarak sakladığı her şeyi içeren klasördür: SQLite veritabanları, `database.json` (hangi yönetim
 veritabanının kullanıldığı), **anahtar halkası** (`keys/`, parolaları, çerezleri ve OAuth anahtarlarını şifreleyen anahtarlar), modeller, Git yansıları, eklentiler ve
@@ -214,13 +214,13 @@ yerel bir dil modeli tarafından doğrulanmış kaynak atıflarıyla yanıtlanı
 **Sohbet modeli.** Özenle seçilmiş katalogdan (Qwen3, Gemma 3, Phi-4-mini, IBM
 Granite) indirilen ve ContextIndex içinde **llama.cpp** tarafından CPU üzerinde veya **Vulkan** aracılığıyla GPU üzerinde çalıştırılan, GGUF biçiminde bir dil modeli dosyasıdır.
 
-**Sabitleme.** Otomatik yerleştirme yerine bir sohbet modelini bir aygıta (bir GPU'ya veya yalnızca CPU'ya) atamadır.
+**Sabitleme.** Otomatik yerleşim yerine bir sohbet modelini bir aygıta (bir GPU'ya veya yalnızca CPU'ya) atamadır.
 
 ## Sözlük {#glossary}
 
 | Terim | Kısa tanım | Bölüm |
 |---|---|---|
-| Analizör | Bir dosya türünü anlar, parçaları ve varlıkları çıkarır | [Dizinleme](#indexing) |
+| Analizci | Bir dosya türünü anlar, parçaları ve varlıkları çıkarır | [Dizinleme](#indexing) |
 | API anahtarı | API ve uzak MCP için salt okunur `cix_…` anahtarı | [Kullanıcılar ve erişim](#users-and-access) |
 | Onaylı (kapsam) | Bir klasörün gözden geçirilmiş, merkezi içeriği | [Projeler ve kaynaklar](#projects-and-sources) |
 | Merkezi mod | HTTPS arkasındaki ekip sunucusu modu | [Dağıtım](#deployment) |
@@ -242,10 +242,10 @@ Granite) indirilen ve ContextIndex içinde **llama.cpp** tarafından CPU üzerin
 | Yerel mod | Kişisel mod, yalnızca geri döngü adresi | [Dağıtım](#deployment) |
 | Yönetim veritabanı | Kullanıcılar, ayarlar, projeler, çalışmalar | [Veritabanları ve depolama](#databases-and-storage) |
 | MCP | Kodlama ajanları için araç arayüzü | [Yapay zekâ](#ai) |
-| pgvector | Vektörler için PostgreSQL eklentisi | [Veritabanları ve depolama](#databases-and-storage) |
+| pgvector | Vektörler için PostgreSQL uzantısı | [Veritabanları ve depolama](#databases-and-storage) |
 | Proje | Dizinleme, izin ve arama birimi | [Projeler ve kaynaklar](#projects-and-sources) |
 | Proje bağlantısı | Projeler arasında belgelenmiş bağımlılık | [Projeler ve kaynaklar](#projects-and-sources) |
-| Sağlama kullanıcısı | CREATEDB yetkisine sahip, proje veritabanlarının sahibi olan PostgreSQL rolü | [Veritabanları ve depolama](#databases-and-storage) |
+| Hazırlık kullanıcısı | CREATEDB yetkisine sahip, proje veritabanlarının sahibi olan PostgreSQL rolü | [Veritabanları ve depolama](#databases-and-storage) |
 | İlişki | İki varlık arasındaki yönlü bağlantı | [Varlıklar, ilişkiler ve kanıtlar](#entities-relationships-and-evidence) |
 | Çalışma zamanı kullanıcısı | Okuma ve yazma için kullanılan, CREATEDB yetkisi olmayan isteğe bağlı PostgreSQL rolü | [Veritabanları ve depolama](#databases-and-storage) |
 | Kurulum token'ı | İlk çalıştırma kurulumunun her zaman istediği tek kullanımlık kod | [Dağıtım](#deployment) |

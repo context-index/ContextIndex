@@ -1,9 +1,9 @@
 ---
 title: "ContextIndex başlamıyor"
-description: "Web ana bilgisayarı başlangıçta kapanıyor veya sayfaya erişilemiyor: bağlantı noktaları, ana bilgisayar adları, veritabanı yükseltmeleri, yapılandırma hataları, veri dizini ve eksik sistem kitaplıkları."
+description: "Web sunucusu başlangıçta kapanıyor veya sayfaya erişilemiyor: bağlantı noktaları, ana bilgisayar adları, veritabanı yükseltmeleri, yapılandırma hataları, veri dizini ve eksik sistem kitaplıkları."
 ---
 
-ContextIndex başlamadığında, nedenini web ana bilgisayarının **günlüğünde** bulabilirsiniz: konsol penceresinde (kapanmaması için bir terminalden başlatın),
+ContextIndex başlamadığında, nedenini web sunucusunun **günlüğünde** bulabilirsiniz: konsol penceresinde (kapanmaması için bir terminalden başlatın),
 systemd günlüğünde (`journalctl -u contextindex`), başlatma aracısının günlük dosyasında veya `docker compose logs contextindex` çıktısında.
 ContextIndex kendi günlük dosyasını yazmaz.
 
@@ -27,7 +27,7 @@ seçimin kaynağını belirtir: `default`, `database.json` (kurulum sırasında 
 | Günlükteki mesaj | Neden | Çözüm |
 |---|---|---|
 | *Failed to bind to address http://127.0.0.1:5184: address already in use.* | Başka bir program veya ikinci bir ContextIndex bağlantı noktasını kullanıyor. | Bunu durdurun veya `--urls http://127.0.0.1:<port>` (ya da `ASPNETCORE_URLS`) ile başlatın. |
-| `The PostgreSQL management database needs an upgrade to this ContextIndex version (…)` | Bir PostgreSQL veritabanında yeni bir sürüm çalıştırılıyor: web ana bilgisayarı, yedek olmadan PostgreSQL'i yükseltmez. | [Yedekleyin ve geçiş yapın](../installation/upgrading#postgresql-direct-installation-or-server). |
+| `The PostgreSQL management database needs an upgrade to this ContextIndex version (…)` | Bir PostgreSQL veritabanında yeni bir sürüm çalıştırılıyor: web sunucusu, yedek olmadan PostgreSQL'i yükseltmez. | [Yedekleyin ve geçiş yapın](../installation/upgrading#postgresql-direct-installation-or-server). |
 | `The management database was upgraded by a newer ContextIndex version: …` | Daha yeni bir veritabanında eski bir sürüm başlatıldı. | Daha yeni sürümü başlatın veya [geri alın](../installation/upgrading#rollback). |
 | `The database schema needs an upgrade (…), and automatic migrations are disabled (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.` | `AutomaticUpgrade=Never`. | `contextindex migrate`. |
 | `The configured database contains tables but no ContextIndex migration history. …` | Bağlantı dizesi başka bir uygulamanın veritabanını gösteriyor. | Boş bir veritabanı kullanın. |
@@ -36,7 +36,7 @@ seçimin kaynağını belirtir: `default`, `database.json` (kurulum sırasında 
 | `ContextIndex:TrustedProxies: '…' is not an IP address.` / `ContextIndex:TrustedNetworks: '…' is not a CIDR network (e.g. 10.0.0.0/8).` | Geçersiz bir proxy girdisi. | Girdiyi düzeltin. |
 | `Couldn't find a valid ICU package installed on the system.` | Linux'ta ICU yok. | Dağıtımın ICU paketini yükleyin. |
 | *Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).* (kritik, başlatma devam eder) | Merkezi mod bir ağ adresinde HTTP üzerinden dinliyor. | Önüne bir TLS ters proxy yerleştirin; Merkezi modda düz HTTP üzerinden oturum açma çalışmaz. |
-| OAuth sağlayıcı adresinin isteğin host başlığından alınacağını belirten bir uyarı (Merkezi mod) | Ne `PublicBaseUrl` ne de açıkça belirtilmiş bir `AllowedHosts` değeri ayarlanmış. Bu durumda uzaktan MCP oturum açma (OAuth) *503* yanıtı verir. | `ContextIndex:PublicBaseUrl` (veya `AllowedHosts`) ayarını yapın ve yeniden başlatın. |
+| OAuth veren adresinin (issuer) isteğin Host üst bilgisinden alınacağını belirten bir uyarı (Merkezi mod) | Ne `PublicBaseUrl` ne de açıkça belirtilmiş bir `AllowedHosts` değeri ayarlanmış. Bu durumda uzak MCP oturum açma (OAuth) *503* yanıtı verir. | `ContextIndex:PublicBaseUrl` (veya `AllowedHosts`) ayarını yapın ve yeniden başlatın. |
 
 Veri dizinine ilişkin izin hataları (*Access to the path … is denied*), ContextIndex'i çalıştıran hesabın veri dizinine yazamadığı
 anlamına gelir: sahipliği ve izinleri düzeltin veya `ContextIndex__DataDirectory` ayarını hesabın sahip olduğu bir klasörü gösterecek şekilde değiştirin.
@@ -48,7 +48,7 @@ anlamına gelir: sahipliği ve izinleri düzeltin veya `ContextIndex__DataDirect
 | Başka bir bilgisayardan erişirken *This site can't be reached* | Yerel mod yalnızca `127.0.0.1` adresinde dinler. | Makinenin kendisini veya bir SSH tüneli (`ssh -L 5184:127.0.0.1:5184 server`) kullanın ya da bir sunucu kurun ([Dağıtım modları](../administration/deployment-modes)). |
 | *400 Bad Request* | Yerel mod ana bilgisayar adı olarak yalnızca `localhost`, `127.0.0.1` ve `[::1]` değerlerini kabul eder. | `http://127.0.0.1:5184` adresini kullanın veya `AllowedHosts` ayarını yapın. |
 | Docker: sayfaya erişilemiyor | Bağlantı noktası **ana makinenin** `127.0.0.1` adresinde yayımlanır; tasarım gereği başka bir bilgisayardan erişilemez. Ya da kapsayıcı henüz sağlıklı durumda değildir. | `docker compose ps` (sağlık durumu), `docker compose logs contextindex`. |
-| Sayfa yükleniyor, ancak bir proxy arkasında etkileşimlere yanıt vermiyor | Proxy, WebSocket bağlantılarını iletmiyor. | WebSocket yükseltmelerini (`Upgrade` ve `Connection` başlıklarını) yapılandırın. Bkz. [Linux](../installation/linux#a-team-server-central-mode-behind-a-reverse-proxy). |
+| Sayfa yükleniyor, ancak bir proxy arkasında etkileşimlere yanıt vermiyor | Proxy, WebSocket bağlantılarını iletmiyor. | WebSocket yükseltmelerini (`Upgrade` ve `Connection` üst bilgilerini) yapılandırın. Bkz. [Linux](../installation/linux#a-team-server-central-mode-behind-a-reverse-proxy). |
 | Her sayfa kurulumu gösteriyor | **Bu** veri dizininde ve veritabanında kullanıcı yok. | İlk günlük satırını kontrol edin; bkz. [Oturum açma sorunları → İlk çalıştırma kurulumu](./sign-in-problems#the-first-run-setup). |
 
 `/health` uç noktası oturum açmadan yanıt verir ve izleme ile kapsayıcı sağlık kontrolleri için doğru adrestir.
@@ -56,5 +56,5 @@ anlamına gelir: sahipliği ve izinleri düzeltin veya `ContextIndex__DataDirect
 ## İlgili sayfalar {#related-pages}
 
 - [Yükseltme](../installation/upgrading)
-- [Windows'a yükleme](../installation/windows), [Linux](../installation/linux), [macOS](../installation/macos), [Docker](../installation/docker)
+- [Windows'ta kurulum](../installation/windows), [Linux](../installation/linux), [macOS](../installation/macos), [Docker](../installation/docker)
 - [Veri dizini](../administration/data-directory)

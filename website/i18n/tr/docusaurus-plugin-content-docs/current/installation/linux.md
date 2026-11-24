@@ -16,7 +16,7 @@ Komutlarda Debian ve Ubuntu paket adları kullanılır; diğer dağıtımlarda a
 | `libvulkan1` ve bir GPU sürücüsü | Yerel yapay zekâ sohbetinin GPU ile hızlandırılması, **yalnızca x64** (isteğe bağlı) | `sudo apt install libvulkan1 mesa-vulkan-drivers` (AMD, Intel) veya NVIDIA sürücüsü |
 
 Arşivler glibc tabanlı dağıtımlar için derlenmiştir. Sürüm arşivleri Alpine ve diğer musl tabanlı dağıtımları desteklemez
-(bu dağıtımlarda [Docker imajını](./docker) kullanın). ARM64 üzerinde yerel yapay zekâ sohbeti yalnızca CPU üzerinde çalışır.
+(bu dağıtımlarda [Docker görüntüsünü](./docker) kullanın). ARM64 üzerinde yerel yapay zekâ sohbeti yalnızca CPU üzerinde çalışır.
 
 ```bash
 sudo apt update
@@ -33,7 +33,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-index/ContextIndex   # optional: build provenance
 ```
 
-Önerilir: `SHA256SUMS.txt` dosyasının imzasını cosign ile denetleyin ([İndirilen dosyayı doğrulama](./verify-download#signature)).
+Önerilir: `SHA256SUMS.txt` dosyasının imzasını cosign ile denetleyin ([İndirilen bir dosyayı doğrulama](./verify-download#signature)).
 
 ## 2. Kişisel kullanımınız için kurun {#2-install-for-your-own-use}
 
@@ -216,8 +216,7 @@ Merkezi modun ayrıntıları [Dağıtım modları](../administration/deployment-
 ## Diğer kullanıcıların Git depoları {#git-repositories-of-other-users}
 
 Git, başka bir işletim sistemi kullanıcısına ait bir depoda çalışmayı reddeder (*dubious ownership*). Hizmet kullanıcısı
-kendisine ait olmayan depoları dizinlediğinde, bu depolar için Git bilgilerini kullanan dizinleme çalışmaz: çalışma ağacı klasörü bu durumda düz dosyalar olarak okunur (dal,
-commit ve kaydedilmemiş değişiklik işaretleri olmadan) ve Git modu <span class="ci-ui">Dal / etiket / commit</span> olan bir klasörün dizinlenmesi başarısız olur.
+kendisine ait olmayan depoları dizinlediğinde, bu depolar için Git bilgilerini kullanan dizinleme çalışmaz: çalışma ağacı klasörü bu durumda düz dosyalar olarak okunur (dal, commit ve commit edilmemiş değişiklik işaretleri olmadan) ve Git modu <span class="ci-ui">Dal / etiket / commit</span> olan bir klasörün dizinlenmesi başarısız olur.
 Hizmet kullanıcısını depoların sahibi yapın (veya depoları bu kullanıcıyla klonlayın) ya da **yalnızca güvenilir depolar için** hizmette
 `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` ayarını yapın (bu durumda Git'in sahiplik denetimi ContextIndex için devre dışı bırakılır).
 

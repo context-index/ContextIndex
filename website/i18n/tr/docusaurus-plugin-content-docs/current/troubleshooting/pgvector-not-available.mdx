@@ -6,16 +6,16 @@ description: PostgreSQL sunucusunda pgvector uzantısı yok veya yeni veritabanl
 import Screenshot from '@site/src/components/Screenshot';
 
 ContextIndex yalnızca **pgvector** uzantısına sahip bir PostgreSQL sunucusunu kullanabilir. Uzantı eksik olduğunda veya yeni veritabanlarında
-etkinleştirilemediğinde bağlantı kontrolleri başarısız olur ve PostgreSQL seçilemez. SQLite bundan etkilenmez: bunların hiçbirine ihtiyaç duymaz.
+etkinleştirilemediğinde bağlantı denetimleri başarısız olur ve PostgreSQL seçilemez. SQLite bundan etkilenmez: bunların hiçbirine ihtiyaç duymaz.
 
 ## Ne görürsünüz? {#what-you-see}
 
-PostgreSQL bağlantısının kontrollerinde ([ilk çalıştırma kurulumu](../getting-started/first-run-setup#what-test-connection-checks) sırasında ve
+PostgreSQL bağlantısının denetimlerinde ([ilk çalıştırma kurulumu](../getting-started/first-run-setup#what-test-connection-checks) sırasında ve
 **Yönetim → Veritabanı bağlantıları → Test et** altında) pgvector ile ilgili iki satır bulunur:
 
 <Screenshot
   name="setup/checks-no-pgvector"
-  alt="Bağlantı kontrolleri: pgvector kullanılabilir kontrolü başarısız, Yeni veritabanlarında pgvector kontrolü test edilmedi"
+  alt="Bağlantı denetimleri: pgvector kullanılabilir denetimi başarısız, Yeni veritabanlarında pgvector denetimi test edilmedi"
   marks={[
     {n: 1, region: 'available'},
     {n: 2, region: 'installable'},
@@ -25,20 +25,20 @@ PostgreSQL bağlantısının kontrollerinde ([ilk çalıştırma kurulumu](../ge
 1. <span class="ci-ui">pgvector kullanılabilir</span>: uzantı sunucuda yüklü mü?
 2. <span class="ci-ui">Yeni veritabanlarında pgvector</span>: yeni bir proje veritabanında uzantı etkinleştirilebilir mi?
 
-İletilerin tam metinleri ve her birinin anlamı:
+Mesajların tam metinleri ve her birinin anlamı:
 
-| Kontrol | Durum | İleti | Anlamı |
+| Denetim | Durum | Mesaj | Anlamı |
 |---|---|---|---|
 | pgvector kullanılabilir | <span class="ci-ui">Başarısız</span> | <span class="ci-msg">pgvector uzantısı sunucuda yüklü değil. Bu PostgreSQL sürümü için pgvector paketini yükleyin.</span> | Sunucuda pgvector dosyaları yok. [pgvector'ü yükleyin](#install-pgvector). |
 | Yeni veritabanlarında pgvector | <span class="ci-ui">Bilinmiyor – test edilmedi</span> | <span class="ci-msg">Test edilmedi (pgvector kullanılamıyor).</span> | Yukarıdaki satırın sonucudur. |
 | pgvector kullanılabilir | <span class="ci-ui">Doğrulandı</span> | <span class="ci-msg">pgvector 0.8.7 kullanılabilir.</span> | Yüklü (sunucudaki sürüm). |
 | Yeni veritabanlarında pgvector | <span class="ci-ui">Doğrulandı</span> | <span class="ci-msg">pgvector 0.8.7, template1 içinde yüklü: yeni proje veritabanları bunu devralır.</span> | CREATEDB iznine sahip bir rol için önerilen durumdur. |
-| Yeni veritabanlarında pgvector | <span class="ci-ui">Doğrulandı</span> | <span class="ci-msg">Süper kullanıcılar yeni veritabanlarında pgvector'ü etkinleştirebilir.</span> | Veritabanlarını oluşturan kullanıcı bir süper kullanıcıdır. |
+| Yeni veritabanlarında pgvector | <span class="ci-ui">Doğrulandı</span> | <span class="ci-msg">Süper kullanıcılar yeni veritabanlarında pgvector'ü etkinleştirebilir.</span> | Hazırlık kullanıcısı bir süper kullanıcıdır. |
 | Yeni veritabanlarında pgvector | <span class="ci-ui">Doğrulandı</span> | <span class="ci-msg">pgvector güvenilir bir uzantıdır: yeni bir proje veritabanının sahibi onu etkinleştirebilir.</span> | Uzantı bu sunucuda güvenilir olarak işaretlenmiştir. |
 | Yeni veritabanlarında pgvector | <span class="ci-ui">İzin verilmiyor</span> | <span class="ci-msg">pgvector bu sunucuda güvenilir bir uzantı değil: yalnızca bir süper kullanıcı etkinleştirebilir. template1 içine yükleyin (yeni veritabanları devralır) veya güvenilir olarak işaretleyin.</span> | Yüklü, ancak yalnızca CREATEDB iznine sahip bir rol uzantıyı etkinleştiremez. [Uzantıyı template1 içinde etkinleştirin](#enable-pgvector-for-new-databases-template1). |
 | Yeni veritabanlarında pgvector | <span class="ci-ui">İzin verilmiyor</span> | <span class="ci-msg">pgvector güvenilir, ancak bu rol veritabanı oluşturamıyor (ve sahiplenemiyor).</span> | Role CREATEDB izni verin: `ALTER ROLE "name" CREATEDB;` |
 
-Yönetim veritabanının kendisi test edildiğinde (Yönetim → Veritabanı), iletiler
+Yönetim veritabanının kendisi test edildiğinde (Yönetim → Veritabanı), mesajlar
 <span class="ci-msg">… erişilebilir, ancak pgvector uzantısı sunucuda yüklü değil.</span> veya
 <span class="ci-msg">… üzerinde pgvector 0.8.7 mevcut, ancak bu rol onu etkinleştiremez (…). Bir veritabanı yöneticisinden şunu çalıştırmasını isteyin: CREATE
 EXTENSION vector;</span> şeklindedir.
@@ -130,14 +130,14 @@ sunucu geliştirme dosyalarının eksik olduğu anlamına gelir: `sudo apt insta
 
 ### Docker {#docker}
 
-Yalın `postgres` imajı yerine resmî pgvector imajını kullanın; bu imaj, pgvector eklenmiş aynı PostgreSQL'i içerir:
+Yalın `postgres` görüntüsü yerine resmî pgvector görüntüsünü kullanın; bu görüntü, pgvector eklenmiş aynı PostgreSQL'i içerir:
 
 ```bash
 docker pull pgvector/pgvector:pg19
 ```
 
 Ana sürümünüze uygun etiketi seçin (`pg17`, `pg18`, `pg19`, …). ContextIndex'in kendi `compose.postgres.yaml` dosyası,
-özet değeriyle sabitlenmiş `pgvector/pgvector:0.8.7-pg17` imajını kullanır. Mevcut bir konteyneri bu imaja geçirirken
+özet değeriyle sabitlenmiş `pgvector/pgvector:0.8.7-pg17` görüntüsünü kullanır. Mevcut bir kapsayıcıyı bu görüntüye geçirirken
 veri birimini koruyun ve aynı ana sürümü kullanın.
 
 ### Bulutta yönetilen PostgreSQL {#managed-postgresql-in-the-cloud}
@@ -149,12 +149,12 @@ uzantının genellikle bu rol tarafından her veritabanında ayrı ayrı etkinle
   sunucu parametresinde `VECTOR` için izin vermenizi gerektirir);
 - sağlayıcının yönetici rolüyle bağlanın ve sağlayıcı izin veriyorsa `template1` veritabanında (sonraki bölüme bakın),
   aksi takdirde her veritabanında `CREATE EXTENSION vector;` komutunu çalıştırın;
-- yeni veritabanları uzantıyı devralamıyorsa ContextIndex'e veritabanlarını oluşturacak kullanıcı olarak sağlayıcının yönetici rolünü verin veya proje
+- yeni veritabanları uzantıyı devralamıyorsa sağlayıcının yönetici rolünü ContextIndex'e hazırlık kullanıcısı olarak verin veya proje
   veritabanlarını uzantıyı içerecek şekilde önceden oluşturun.
 
 ## Yeni veritabanları için pgvector'ü etkinleştirin (template1) {#enable-pgvector-for-new-databases-template1}
 
-pgvector güvenilir bir uzantı **değildir**: `CREATE EXTENSION vector` komutunu yalnızca bir süper kullanıcı çalıştırabilir. ContextIndex'in veritabanlarını oluşturan kullanıcısı
+pgvector güvenilir bir uzantı **değildir**: `CREATE EXTENSION vector` komutunu yalnızca bir süper kullanıcı çalıştırabilir. ContextIndex'in hazırlık kullanıcısı
 CREATEDB iznine sahip olmalı, ancak süper kullanıcı olmamalıdır. Çözüm, uzantıyı her yeni veritabanının kopyalandığı şablon olan
 **`template1` içinde bir kez** etkinleştirmektir. Böylece yeni proje veritabanları uzantıyı zaten içerir.
 
@@ -165,12 +165,12 @@ Bir süper kullanıcı (örneğin `postgres`) olarak `template1` veritabanına b
 CREATE EXTENSION IF NOT EXISTS vector;
 ```
 
-ContextIndex'te bağlantıyı yeniden test edin: <span class="ci-ui">Yeni veritabanlarında pgvector</span> satırında artık şu ileti görünür:
+ContextIndex'te bağlantıyı yeniden test edin: <span class="ci-ui">Yeni veritabanlarında pgvector</span> satırında artık şu mesaj görünür:
 <span class="ci-msg">pgvector 0.8.7, template1 içinde yüklü: yeni proje veritabanları bunu devralır.</span>
 
 :::caution[Uzantıyı güvenilir olarak işaretleme]
 
-İleti ayrıca uzantının **güvenilir** olarak işaretlenmesinden de söz eder (uzantının `vector.control` dosyasında `trusted = true`). Bu durumda herhangi bir
+Mesaj ayrıca uzantının **güvenilir** olarak işaretlenmesinden de söz eder (uzantının `vector.control` dosyasında `trusted = true`). Bu durumda herhangi bir
 veritabanı sahibi uzantıyı etkinleştirebilir. Bu işlem, kurulumun bir dosyasını değiştirir, pgvector güncellemeleri bu değişikliğin üzerine yazar ve değişiklik
 sunucudaki her veritabanı için geçerlidir. `template1` yöntemini tercih edin.
 
@@ -178,7 +178,7 @@ sunucudaki her veritabanı için geçerlidir. `template1` yöntemini tercih edin
 
 ## Doğrulayın {#verify}
 
-Bu sorguları bir süper kullanıcı olarak çalıştırın. Her biri, ilgili kontrolün gördüğü bilgileri gösterir.
+Bu sorguları bir süper kullanıcı olarak çalıştırın. Her biri, ilgili denetimin gördüğü bilgileri gösterir.
 
 ```sql
 -- Installed on the server? (pgvector available)
@@ -224,7 +224,7 @@ Parolaları, parola içeren bağlantı dizelerini, özel anahtarları veya token
 
 :::
 
-Bu istemi kopyalayın, açılı ayraçların içini doldurun ve iletileri tam olarak ContextIndex'te göründükleri gibi yapıştırın:
+Bu istemi kopyalayın, açılı ayraçların içini doldurun ve mesajları tam olarak ContextIndex'te göründükleri gibi yapıştırın:
 
 ```text
 I want to use PostgreSQL with the pgvector extension for ContextIndex (a self-hosted application).
@@ -251,14 +251,14 @@ Her komutu çalıştırmadan önce kontrol edin ve mümkünse komutları önce b
 
 | Belirti | Neden | Çözüm |
 |---|---|---|
-| Yüklü, ancak <span class="ci-ui">pgvector kullanılabilir</span> kontrolü hâlâ başarısız oluyor | pgvector **başka bir** PostgreSQL sürümü için derlenmiş veya yüklenmiş (makinede birden fazla sürüm var). | `SELECT version();` komutunun bildirdiği sürüm için yükleyin (Windows'ta `PGROOT`, Linux ve macOS'ta `PG_CONFIG`, doğru numaralı paket). |
+| Yüklü, ancak <span class="ci-ui">pgvector kullanılabilir</span> denetimi hâlâ başarısız oluyor | pgvector **başka bir** PostgreSQL sürümü için derlenmiş veya yüklenmiş (makinede birden fazla sürüm var). | `SELECT version();` komutunun bildirdiği sürüm için yükleyin (Windows'ta `PGROOT`, Linux ve macOS'ta `PG_CONFIG`, doğru numaralı paket). |
 | `CREATE EXTENSION` çalıştırılırken `could not open extension control file ".../vector.control"` | Yukarıdakiyle aynı: dosyalar bu sunucunun uzantı klasöründe değil. | Yukarıdaki gibi. |
 | `permission denied to create extension "vector"` | Rol bir süper kullanıcı değil ve pgvector güvenilir değil. | Bir süper kullanıcı olarak [uzantıyı template1 içinde etkinleştirin](#enable-pgvector-for-new-databases-template1). |
-| Docker: imaj değiştirildikten sonra hâlâ pgvector yok | Konteyner hâlâ eski imajı çalıştırıyor. | Veri birimini koruyarak konteyneri yeniden oluşturun (`docker compose up -d --force-recreate`). |
+| Docker: görüntü değiştirildikten sonra hâlâ pgvector yok | Kapsayıcı hâlâ eski görüntüyü çalıştırıyor. | Veri birimini koruyarak kapsayıcıyı yeniden oluşturun (`docker compose up -d --force-recreate`). |
 | Yönetilen bulut: `extension "vector" is not allow-listed` veya benzeri | Sağlayıcı önce uzantının etkinleştirilmesini gerektiriyor. | Sağlayıcının ayarlarında `vector` uzantısını etkinleştirin, ardından oluşturun. |
 
 ## İlgili sayfalar {#related-pages}
 
-- [İlk çalıştırma kurulumu](../getting-started/first-run-setup): veritabanı adımı ve kontrolleri.
+- [İlk çalıştırma kurulumu](../getting-started/first-run-setup): veritabanı adımı ve denetimleri.
 - [pgvector ile PostgreSQL](../installation/postgresql): ContextIndex için bir sunucu hazırlama.
-- [PostgreSQL bağlantı kontrolleri başarısız oluyor](./postgresql-connection): bağlantı, kimlik doğrulama, TLS ve CREATEDB.
+- [PostgreSQL bağlantı denetimleri başarısız oluyor](./postgresql-connection): bağlantı, kimlik doğrulama, TLS ve CREATEDB.

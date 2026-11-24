@@ -66,7 +66,7 @@ raporunda kurulumu tanımlar. Önceki sürümler bu alanları içermiyor, `"inst
 :::tip[Web uygulamasıyla karşılaştırın]
 
 `info` komutunu, denetlediğiniz süreçle aynı ortamda çalıştırın; örneğin MCP istemcisinin yapılandırmasındaki
-değişkenlerle veya konteynerin içinde (`docker compose exec contextindex contextindex info`). `dataDirectory` veya `connection` değerleri
+değişkenlerle veya kapsayıcının içinde (`docker compose exec contextindex contextindex info`). `dataDirectory` veya `connection` değerleri
 web uygulamasındaki *Yönetim → Veritabanı* bölümündekilerden farklıysa CLI veya MCP sunucusu başka veriler üzerinde çalışıyordur.
 
 :::
@@ -102,6 +102,6 @@ web uygulaması, HTTP API, her iki MCP aktarımı ve CLI aynı değeri bildirir.
 
 ## İlgili sayfalar {#related-pages}
 
-- [CLI başvuru kılavuzu](./index.md): yapılandırma, veri dizini ve veritabanı.
+- [CLI başvurusu](./index.md): yapılandırma, veri dizini ve veritabanı.
 - [contextindex migrate](./migrate.md): şema durumu.
 - [Güncellemeler](../administration/updates.mdx): yeni sürümler.

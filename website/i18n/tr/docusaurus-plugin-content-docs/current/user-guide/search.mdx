@@ -29,7 +29,7 @@ sayfasındaki arama panelini kullanın veya [genel aramada](./interface#the-glob
    sorun, bir tanımlayıcı yapıştırın veya ikisini birlikte kullanın.
 2. **Mod**: [Hibrit, Anahtar kelime veya Anlamsal](#search-modes); seçilen modun tek satırlık açıklamasıyla birlikte.
 3. <span class="ci-ui">Arama kapsamı</span>: [nerede aranacağı](#where-to-search).
-4. Etiketler halinde etkin [filtreler](#filters) ve tümünü açmak için <span class="ci-ui">Filtreler</span>.
+4. Etiketler hâlinde etkin [filtreler](#filters) ve tümünü açmak için <span class="ci-ui">Filtreler</span>.
 5. **Sonuç türleri** (<span class="ci-ui">Tümü</span>, <span class="ci-ui">Dokümantasyon</span>, <span class="ci-ui">Kod</span>, <span
    class="ci-ui">Şema</span>), süre (<span class="ci-ui">… ms</span>) ve <span class="ci-ui">… projede arandı</span> bilgisiyle birlikte. Altında:
    <span class="ci-ui">"…" için … sonuç</span> ve kullanılan mod.
@@ -71,12 +71,12 @@ Her mod, arama sayfası, genel arama, HTTP API, MCP ve yapay zekâ sohbetinin ka
    dosyaların pasajlarına küçük bir ek ağırlık verilir ve varlık, ilgili varlıklar arasında görünür.
 5. **Test dosyaları**, sorguda bir kaynak dosyanın tanımladığı bir simgenin adı geçtiğinde puanlarının bir kısmını kaybeder ([aşağıda](#definitions-before-tests)).
 6. **Dosya başına tek sonuç**: bir dosyayı en iyi pasajı temsil eder (<span class="ci-ui">Bu belgede +… eşleşme daha</span>) ve
-   *Aynı pasajları birleştir* açıkken birden fazla projedeki aynı pasajlar tek sonuç haline gelir.
+   *Aynı pasajları birleştir* açıkken birden fazla projedeki aynı pasajlar tek sonuç hâline gelir.
 
 Bir sonuçta gösterilen **puan** görecelidir: aramanın en iyi sonucu `1.000` değerini alır, diğerleri ise buna oranlarını. Tek bir aramanın
 sonuçlarını sıralar ve farklı aramalar arasında karşılaştırılamaz. Bir sonucun mod rozeti, nasıl bulunduğunu belirtir: <span class="ci-ui">Anahtar kelime</span>,
 <span class="ci-ui">Anlamsal</span> veya <span class="ci-ui">Hibrit</span> (her ikisiyle). Hibrit aramanın en iyi sonucu yalnızca
-bunlardan biriyle bulunduğunda, arama [Arama kalitesi](./search-quality) sayfasında **düşük güvenli** olarak sayılır.
+bunlardan biriyle bulunduğunda, arama [Arama kalitesi](./search-quality) sayfasında **düşük güvenilirlikli** olarak sayılır.
 
 ### Testlerinden önce tanımlar {#definitions-before-tests}
 
@@ -129,7 +129,7 @@ class="ci-ui">+ bağlantılı</span> görünür.
 
 <Screenshot
   name="search/filters"
-  alt="Açık filtreler: projeler, belge türleri, dal, yol öneki, sayfa başına sonuç sayısı, anahtarlar ve düğmeler"
+  alt="Açık filtreler: projeler, belge türleri, dal, yol öneki, sayfa başına sonuç sayısı, açma/kapama seçenekleri ve düğmeler"
   marks={[
     {n: 1, region: 'projects'},
     {n: 2, region: 'kinds'},
@@ -151,7 +151,7 @@ class="ci-ui">+ bağlantılı</span> görünür.
    class="ci-ui">Birden fazla projede aynı şekilde geçen pasajlar, diğer konumlarıyla birlikte bir kez gösterilir.</span>
 5. <span class="ci-ui">Filtreleri sıfırla</span> ve <span class="ci-ui">Filtreleri uygula</span>.
 
-Etkin filtreler, sonuçların üzerinde etiketler halinde görünür kalır; etiketteki ✕, o filtreyi kaldırır ve yeniden arar. Adreste ayarlanan
+Etkin filtreler, sonuçların üzerinde etiketler hâlinde görünür kalır; etiketteki ✕, o filtreyi kaldırır ve yeniden arar. Adreste ayarlanan
 filtreler, filtre panelini açar.
 
 Sonuçların üzerindeki **sonuç türleri**, tür filtrelerinin kısayollarıdır: <span class="ci-ui">Dokümantasyon</span> (Markdown, metin, HTML,
@@ -221,7 +221,7 @@ Bir sonuç, dizinlenmiş belgeyi (`/documents/<id>`) açar; *Satırda aç* seçe
    class="ci-ui">Değiştirilme</span>, <span class="ci-ui">Dizinlenme</span> ve <span class="ci-ui">Analiz durumu</span>.
 4. Bir dokümantasyon dosyasının <span class="ci-ui">Ana hat</span> bölümü: numaralandırma ve satır bilgisiyle birlikte başlıkları; tıklandığında oraya atlanır.
 
-İçerik, satır numaralarıyla gösterilir ve pasaj vurgulanır. Uzun dosyalar parçalar halinde yüklenir: sonda <span class="ci-ui">Daha fazla yükle (… satır kaldı)</span>
+İçerik, satır numaralarıyla gösterilir ve pasaj vurgulanır. Uzun dosyalar parçalar hâlinde yüklenir: sonda <span class="ci-ui">Daha fazla yükle (… satır kaldı)</span>
 bulunur. Belge artık yoksa: <span class="ci-msg">Belge bulunamadı veya belgeye erişiminiz yok.</span> — <span
 class="ci-msg">Belge daha sonraki bir dizinleme çalışmasıyla kaldırılmış olabilir veya projesine erişiminiz olmayabilir.</span>
 
@@ -258,7 +258,7 @@ class="ci-msg">Belge daha sonraki bir dizinleme çalışmasıyla kaldırılmış
 Büyük bir SQLite projesindeki ilk anlamsal arama, vektörlerini belleğe yükler ve birkaç saniye sürebilir; sayfa hemen açılır
 ve sonuçlar hazır olduğunda gösterilir. Büyük projeler [PostgreSQL](./projects#change-database) üzerinde daha hızlıdır.
 
-## Kullanım örnekleri {#use-cases}
+## Kullanım senaryoları {#use-cases}
 
 - **Bu nerede uygulanmış?** Hibrit, kendi sözcüklerinizle bir soru: *Gin, yol parametreleri içeren bir rotayı nasıl eşleştirir?*
 - **Bir tanımlayıcının tüm kullanımları.** Anahtar kelime, tam ad: `MudDataGrid`, `ERR_TIMEOUT`, `ConnectionStrings:Default`.

@@ -4,8 +4,7 @@ description: /api/v1 altındaki sürümlendirilmiş HTTP API, /api/docs adresind
 ---
 
 ContextIndex, **`/api/v1`** altında JSON tabanlı bir HTTP API sunar. Web arayüzü, betikler, CI işleri ve diğer araçlar aynı API'yi kullanır: okuma
-erişimi olan herkes için arama, belgeler, bilgi grafı, etki analizi, proje bilgileri ve dizinleme durumu; oturum açmış kullanıcılar için proje
-yönetimi, sohbet, izleme, bildirimler ve yönetim.
+erişimi olan herkes için arama, belgeler, bilgi grafı, etki analizi, proje bilgileri ve dizinleme durumu; oturum açmış kullanıcılar için proje yönetimi, sohbet, izleme, bildirimler ve sistem yönetimi.
 
 Bu bölüm, API'nin nasıl kullanılacağını açıklar. Her uç noktanın, parametrenin ve yanıtın başvurusu iki yerde bulunur: bu sürümün OpenAPI
 belgesinden oluşturulan, bu sitedeki [API başvurusu](./http-api/reference) ve **kendi kurulumunuzda** `/api/docs` adresinde bulunan,
@@ -14,9 +13,9 @@ belgesinden oluşturulan, bu sitedeki [API başvurusu](./http-api/reference) ve 
 | Sayfa | İçerik |
 |---|---|
 | Bu sayfa | Başvurunun konumu, uç nokta grupları, kurallar, örnekler |
-| [Kimlik doğrulama](./authentication.md) | Tarayıcı oturumu, API anahtarları, OAuth erişim token'ları, CSRF üstbilgisi, hangi uç noktaların hangi rolü gerektirdiği |
-| [Hatalar](./errors.md) | Problem ayrıntıları biçimi ve nedeni ile çözümüyle birlikte her problem, durum ve kod |
-| [Sürümlendirme ve sınırlar](./versioning.md) | Sürüm ilkesi, hız sınırları, sayfa boyutları ve istek boyutu sınırları |
+| [Kimlik doğrulama](./authentication.md) | Tarayıcı oturumu, API anahtarları, OAuth erişim token'ları, CSRF üst bilgisi, hangi uç noktaların hangi rolü gerektirdiği |
+| [Hatalar](./errors.md) | Sorun ayrıntıları biçimi ve nedeni ile çözümüyle birlikte her sorun, durum ve kod |
+| [Sürümleme ve sınırlar](./versioning.md) | Sürüm politikası, hız sınırları, sayfa boyutları ve istek boyutu sınırları |
 | [API başvurusu](./http-api/reference) | Erişim koşulları, parametreleri, istek ve yanıt gövdeleri, durum kodları ve bir `curl` örneğiyle birlikte her uç nokta |
 
 ## Etkileşimli başvuru: /api/docs {#the-interactive-reference-apidocs}
@@ -28,9 +27,9 @@ arayüzünde, yan gezinme menüsündeki <span class="ci-ui">API belgeleri</span>
 | Özellik | Davranış |
 |---|---|
 | Kimler açabilir | Yalnızca oturum açılmış tarayıcı oturumları. API anahtarı veya OAuth token'ı içeren bir istek `403` yanıtı alır. |
-| Neleri gösterir | `/api/v1` altındaki her işlemi etiketlerine göre gruplanmış olarak; açıklamalar, varsayılanlar, izin verilen değerler, sınırlar, problem yanıtları ve parametreler ile JSON gövdeleri için adlandırılmış gerçekçi örneklerle birlikte gösterir (örnek seçici isteği doldurur). |
+| Neleri gösterir | `/api/v1` altındaki her işlemi etiketlerine göre gruplanmış olarak; açıklamalar, varsayılanlar, izin verilen değerler, sınırlar, sorun yanıtları ve parametreler ile JSON gövdeleri için adlandırılmış gerçekçi örneklerle birlikte gösterir (örnek seçici isteği doldurur). |
 | İstekleri deneme | İstekler doğrudan sayfadan gönderilir. Oturumunuz açıkken tarayıcı, oturum çerezinizi otomatik olarak ekler: *Cookie* şeması için herhangi bir giriş gerekmez. API anahtarıyla bir istek denemek için kimlik doğrulama panelinde **Bearer** seçeneğini seçin (önceden seçilidir) ve `cix_…` değerini yapıştırın; Bearer alanı boş bırakılırsa istek oturumunuzu kullanır. Girdiğiniz hiçbir şey tarayıcıda saklanmaz. |
-| Durumu değiştiren işlemler | Gerekli `X-Requested-With: ContextIndex` üstbilgisini önceden doldurulmuş olarak listelerler (bkz. [CSRF üstbilgisi](./authentication.md#the-csrf-header)). |
+| Durumu değiştiren işlemler | Gerekli `X-Requested-With: ContextIndex` üst bilgisini önceden doldurulmuş olarak listelerler (bkz. [CSRF üst bilgisi](./authentication.md#the-csrf-header)). |
 | Çevrimdışı | Sayfa, sunucunuzun dışından hiçbir şey yüklemez: telemetri, YZ ajanı, MCP entegrasyonu veya web yazı tipleri yoktur. |
 
 ### Başvurunun dili {#language-of-the-reference}
@@ -48,7 +47,7 @@ Makine tarafından kullanılan bölümler hiçbir zaman çevrilmez: yollar, işl
 :::note[Hata mesajları İngilizcedir]
 
 API ve MCP hata yanıtlarındaki mesajlar her dilde İngilizcedir; `Accept-Language` değerine bağlı değildir. Web arayüzü,
-aynı hizmet mesajlarını çevrilmiş olarak gösterir.
+aynı servis mesajlarını çevrilmiş olarak gösterir.
 
 :::
 
@@ -72,9 +71,9 @@ Belge üç güvenlik şeması tanımlar ve her işlem kabul ettiği şemaları l
 
 | Şema | Tür | Kabul edenler |
 |---|---|---|
-| `ApiKey` | `X-Api-Key` üstbilgisi | Bilgi ve graf gezgini uç noktaları |
-| `Bearer` | `Authorization: Bearer cix_…` (OAuth erişim token'ları aynı üstbilgiyi kullanır) | Bilgi ve graf gezgini uç noktaları |
-| `Cookie` | `ContextIndex.Auth` tarayıcı oturumu çerezi | Korunan her uç nokta; proje yönetimi ve yönetim uç noktalarının tek şeması |
+| `ApiKey` | `X-Api-Key` üst bilgisi | Bilgi ve graf gezgini uç noktaları |
+| `Bearer` | `Authorization: Bearer cix_…` (OAuth erişim token'ları aynı üst bilgiyi kullanır) | Bilgi ve graf gezgini uç noktaları |
+| `Cookie` | `ContextIndex.Auth` tarayıcı oturumu çerezi | Korunan her uç nokta; proje yönetimi ve sistem yönetimi uç noktalarının tek şeması |
 
 `GET /api/v1/health` için güvenlik gereksinimi yoktur. Her işlem ayrıca `x-contextindex-access` ve `x-contextindex-rate-limit`
 uzantılarında kimlerin çağrı yapabileceğini ve hız sınırını belirtir (bkz. [OpenAPI belgesinde erişim](./http-api/reference#openapi-extensions)).
@@ -94,13 +93,13 @@ anahtarı veya OAuth token'ı); "Oturum" ise oturum açılmış bir tarayıcı o
 | [Proje veritabanları](./http-api/reference/project-databases) | `/api/v1/manage/projects/{projectId}/storage…`, `/api/v1/admin/storage…` | Oturum | Bir projenin veritabanı: durum, bağlantı denetimi, başka bir veritabanına taşıma |
 | [API anahtarları](./http-api/reference/api-keys) | `/api/v1/account/api-keys` | Oturum | Kendi API anahtarlarınızı oluşturma, listeleme ve iptal etme |
 | [Raporlar](./http-api/reference/reports) | `/api/v1/reports/statistics`, `/summary.html`, `/summary.pdf` | Oturum | İstatistikler ve özet raporu |
-| [Sohbet](./http-api/reference/chat) | `/api/v1/chat…` | Oturum | Yapay zekâ sohbeti konuşmaları (yanıtlar `text/event-stream` olarak akış halinde iletilir), bellek, kendi sohbet kullanımınız |
+| [Sohbet](./http-api/reference/chat) | `/api/v1/chat…` | Oturum | Yapay zekâ sohbeti konuşmaları (yanıtlar `text/event-stream` olarak akış hâlinde iletilir), bellek, kendi sohbet kullanımınız |
 | [İzleme](./http-api/reference/monitoring) | `/api/v1/monitoring…` | Oturum | Uyarılar, dizinleme analizi, bilgi kalitesi, çalışma günlükleri |
 | [Bildirimlerim](./http-api/reference/my-notifications) | `/api/v1/account/notifications…` | Oturum | Kendi bildirim tercihleriniz, Telegram ve kişisel webhook |
 | [Yönetim](./http-api/reference/administration) | `/api/v1/admin/settings`, `/users`, `/permissions`, `/audit`, `/source-policy`, `/models`, `/embedding-profiles`, `/project-embeddings`, `/plugins`, `/updates`, `/usage-statistics`, `/oauth-clients` | Yönetici oturumu | Sistem ayarları, kullanıcılar ve izinler, denetim günlüğü, embedding modelleri, eklentiler, güncellemeler, kullanım istatistikleri, OAuth istemcileri |
 | [Sohbet yönetimi](./http-api/reference/chat-administration) | `/api/v1/admin/chat…` | Yönetici oturumu | Sohbet modelleri, indirmeler, çalışma zamanı, ayarlar, analiz |
 | [İzleme yönetimi](./http-api/reference/monitoring-administration) | `/api/v1/admin/monitoring…` | Yönetici oturumu | Pano, kaynaklar, istek ve MCP analizi, arama kalitesi, tanılama paketi, saklama |
-| [Bildirim yönetimi](./http-api/reference/notification-administration) | `/api/v1/admin/notifications…` | Yönetici oturumu | Kanallar, webhook'lar, teslimatlar |
+| [Bildirim yönetimi](./http-api/reference/notification-administration) | `/api/v1/admin/notifications…` | Yönetici oturumu | Kanallar, webhook'lar, teslimler |
 | [Veritabanı bağlayıcıları](./http-api/reference/database-connectors) | `/api/v1/admin/database-connectors…` | Yönetici oturumu | Proje veritabanları için PostgreSQL bağlantısı |
 | [Yönetim veritabanı](./http-api/reference/management-database) | `/api/v1/admin/database…` | Yönetici oturumu | Kullanıcıların, ayarların ve projelerin veritabanı |
 
@@ -110,11 +109,11 @@ istemcilerine hizmet verir; [HTTP üzerinden uzak MCP](../mcp/remote-mcp.md) say
 ## Kurallar {#conventions}
 
 - **JSON.** İstekler ve yanıtlar, `camelCase` adlandırması kullanan JSON biçimindedir; enum değerleri dizelerdir (`"Queued"`, `"keyword"`); değeri
-  `null` olan özellikler yanıtlara dahil edilmez. Gövdeleri `Content-Type: application/json` ile gönderin (aksi halde `415`).
+  `null` olan özellikler yanıtlara dahil edilmez. Gövdeleri `Content-Type: application/json` ile gönderin (aksi hâlde `415`).
 - **Diğer biçimler:** `/api/v1/graph/mermaid` ve `/graph/explorer/{view}/mermaid`, `text/plain`; `/reports/summary.html`, HTML;
   `/reports/summary.pdf`, PDF; `*.csv` uç noktaları, CSV ve sohbet yanıtı, `text/event-stream` döndürür.
-- **Hatalar**, her ortamda RFC 9457 problem ayrıntılarıdır (`application/problem+json`): bkz. [Hatalar](./errors.md).
-- **Önbelleğe alma yoktur.** `/api`, `/mcp` ve `/connect` yanıtları `Cache-Control: no-store` üstbilgisini taşır.
+- **Hatalar**, her ortamda RFC 9457 sorun ayrıntılarıdır (`application/problem+json`): bkz. [Hatalar](./errors.md).
+- **Önbelleğe alma yoktur.** `/api`, `/mcp` ve `/connect` yanıtları `Cache-Control: no-store` üst bilgisini taşır.
 - **Proje bazında yetkilendirme.** Her proje için ayrı yetkilendirme yapılır ve her proje kendi veritabanından okunur. Okuyamadığınız bir proje,
   mevcut olmayan bir proje gibi davranır (`404`); birden fazla projede yapılan arama yalnızca okunabilir projelerin sonuçlarını döndürür.
 - **Uzun işlemler** (dizinleme, veritabanı taşıma, model indirme) bir arka plan işi başlatır ve `202 Accepted` yanıtını döndürür; işi,
@@ -132,12 +131,12 @@ bu maksimuma **düşürülür** (hata oluşmaz).
 | Ofset | `offset` (0'dan başlar) ve `limit` | `/projects/{projectId}/documents` (100, en fazla 500), `/manage/runs/diagnostics` (100), izleme çalışma listeleri ve günlükleri | Öğeler; uç noktada mevcutsa `total` ile birlikte |
 | Satırlar | `startLine`, `endLine`, `maxLines` | `/documents/{id}` ve `/projects/{projectId}/document` (400 satır, en fazla 2.000) | `startLine`, `endLine`, `totalLines`, `truncated`, `nextStartLine` |
 
-Tüm varsayılanlar ve maksimumlar: [Sürümlendirme ve sınırlar](./versioning.md#page-sizes).
+Tüm varsayılanlar ve maksimumlar: [Sürümleme ve sınırlar](./versioning.md#page-sizes).
 
 ## Örnekler {#examples}
 
 Örneklerde, `CONTEXTINDEX_KEY` ortam değişkeninde bir API anahtarı ve `http://127.0.0.1:5184` adresinde yerel bir kurulum kullanılır.
-Anahtarı web arayüzündeki <span class="ci-ui">API Erişimi</span> altında oluşturun (bkz. [API erişimi](../user-guide/api-access.mdx)); gizli değer
+Anahtarı web arayüzündeki <span class="ci-ui">API Erişimi</span> altında oluşturun (bkz. [API Erişimi](../user-guide/api-access.mdx)); gizli değer
 bir kez gösterilir.
 
 ### Arama {#example-search}
@@ -204,13 +203,13 @@ Invoke-RestMethod -Headers $headers "http://127.0.0.1:5184/api/v1/graph/impact?k
 
 `key` değeri, bir varlık anahtarı (`table:sales.orders`) veya bir addır; anahtarları `GET /api/v1/entities?name=orders` ile bulun. Birden fazla
 varlıkla eşleşen bir ad, aralarından seçim yapılabilecek `candidates` alanıyla birlikte `409` yanıtına yol açar (bkz. [Hatalar](./errors.md#ambiguous-entity)). Varsayılan olarak doğrulanmış ve belgelenmiş
-ilişkiler kullanılır; `minimumCertainty=inferred` (veya `includeInferred=true`), çıkarımla elde edilen ilişkileri ekler. `diagram=true`, bir Mermaid
+ilişkiler kullanılır; `minimumCertainty=inferred` (veya `includeInferred=true`), çıkarımsal ilişkileri ekler. `diagram=true`, bir Mermaid
 diyagramı ekler.
 
 ### Dizinlemeyi tetikleme {#example-indexing}
 
-Bir dizinleme çalışmasını kuyruğa almak bir **yönetim** işlemidir: proje için yönetme iznine sahip, oturum açılmış bir tarayıcı oturumu
-ve CSRF üstbilgisi gerektirir. API anahtarları `403` yanıtı alır. Gözetimsiz dizinleme için projenin dizinleme zamanlamasını veya komut satırını
+Bir dizinleme çalışmasını kuyruğa almak bir **proje yönetimi** işlemidir: proje için yönetme iznine sahip, oturum açılmış bir tarayıcı oturumu
+ve CSRF üst bilgisi gerektirir. API anahtarları `403` yanıtı alır. Gözetimsiz dizinleme için projenin dizinleme zamanlamasını veya komut satırını
 kullanın ([contextindex index](../cli/index-command.md)).
 
 Bir betik, tarayıcı gibi oturum açabilir (yerel bir hesapla; tek oturum açma ile mümkün değildir):
@@ -231,8 +230,8 @@ Yanıt, çalışma bilgileriyle (`id`, `status` değeri `Queued`, `trigger` değ
 dizini yeniden oluşturur. Çalışmayı `GET /api/v1/indexing/status?projectId=shop-docs` (API anahtarıyla da kullanılabilir) veya
 `GET /api/v1/manage/runs?projectId=shop-docs` ile takip edin.
 
-Yanıtın `Location` üstbilgisi, `GET /api/v1/monitoring/indexing/runs/{runId}` adresini gösterir: tarayıcı oturumuyla çalışmanın durumu, süreleri ve canlı
-ilerlemesi (*başarısız dosyaları yeniden deneme* gibi). Oluşturulan bir proje (`POST /api/v1/manage/projects`), `Location` olarak
+Yanıtın `Location` üst bilgisi, `GET /api/v1/monitoring/indexing/runs/{runId}` adresini gösterir: tarayıcı oturumuyla çalışmanın durumu, süreleri ve canlı
+ilerlemesi (*Başarısız dosyaları yeniden dene* gibi). Oluşturulan bir proje (`POST /api/v1/manage/projects`), `Location` olarak
 `GET /api/v1/manage/projects/{id}`; bir başvuru sorgusu, `GET /api/v1/admin/monitoring/reference-queries/{id}` ve bir sistem
 webhook'u, `GET /api/v1/admin/notifications/webhooks/{id}` adresini döndürür; bunların tümü yanıt verir.
 
@@ -248,7 +247,7 @@ foreach (var hit in search.GetProperty("results").EnumerateArray())
 
 ## İlgili sayfalar {#related-pages}
 
-- [Kimlik doğrulama](./authentication.md), [Hatalar](./errors.md), [Sürümlendirme ve sınırlar](./versioning.md).
-- [API erişimi](../user-guide/api-access.mdx): web arayüzünde API anahtarı oluşturma.
+- [Kimlik doğrulama](./authentication.md), [Hatalar](./errors.md), [Sürümleme ve sınırlar](./versioning.md).
+- [API Erişimi](../user-guide/api-access.mdx): web arayüzünde API anahtarı oluşturma.
 - [MCP](../mcp/index.md): Model Context Protocol aracılığıyla kodlama ajanları için aynı bilgi.
 - [CLI başvurusu](../cli/index.md): komut satırından dizinleme ve arama.

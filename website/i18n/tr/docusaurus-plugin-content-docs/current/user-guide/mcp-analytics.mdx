@@ -159,7 +159,7 @@ Aynı çağrıları gösteren beş küçük tablo; her birinde <span class="ci-u
 | Mesaj | Neden | Çözüm |
 |---|---|---|
 | <span class="ci-msg">Analiz verileri yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui">Yeniden dene</span> seçeneğini kullanın; sunucu günlüğünü kontrol edin. |
-| <span class="ci-ui">Bu dönemde istek yok.</span>, <span class="ci-ui">Veri yok.</span> | Aralık içinde veya bu filtrelerle eşleşen araç çağrısı yok. | Daha uzun bir aralık seçin veya <span class="ci-ui">Filtreleri temizle</span> seçeneğini kullanın. Bir istemcinin çağrıları hiç görünmüyorsa bu sunucuya bağlandığını (bkz. [Bir istemci bağlama](../mcp/connect-a-client)) ve izlemenin açık olduğunu kontrol edin. |
+| <span class="ci-ui">Bu dönemde istek yok.</span>, <span class="ci-ui">Veri yok.</span> | Aralık içinde veya bu filtrelerle eşleşen araç çağrısı yok. | Daha uzun bir aralık seçin veya <span class="ci-ui">Filtreleri temizle</span> seçeneğini kullanın. Bir istemcinin çağrıları hiç görünmüyorsa bu sunucuya bağlandığını (bkz. [İstemci bağlama](../mcp/connect-a-client)) ve izlemenin açık olduğunu kontrol edin. |
 | Çok sayıda <span class="ci-ui">Reddedilen (429, 401/403)</span> | Yanlış, süresi dolmuş veya iptal edilmiş bir anahtar ya da token kullanan veya hız sınırını aşan bir istemci (`ContextIndex:RateLimiting:ApiRequestsPerMinute`; varsayılan olarak `ContextIndex:RemoteMcp:RequestsPerMinute`, API anahtarı, kullanıcı veya adres başına dakikada 240 istek). | İstemciye geçerli bir anahtar ([API Erişimi](./api-access)) veya token verin; çağrılar meşruysa sınırı yükseltin. |
 
 ## Kullanım senaryoları {#use-cases}

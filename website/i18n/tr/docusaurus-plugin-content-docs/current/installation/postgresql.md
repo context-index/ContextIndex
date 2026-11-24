@@ -5,7 +5,7 @@ description: "Yönetim veritabanı ve proje veritabanları için PostgreSQL sunu
 
 ContextIndex, verilerini SQLite dosyaları yerine bir PostgreSQL sunucusunda tutabilir. Bu yapılandırma ekip sunucuları, çok sayıda
 eşzamanlı kullanıcı ve çok büyük projeler için önerilir: vektörler belleğe yüklenmek yerine bir HNSW diziniyle (pgvector) veritabanında
-kalır. Anahtar sözcük araması, bulma ve sıralama işlemlerini SQLite ile tamamen aynı şekilde yapar ([PostgreSQL'de anahtar sözcük
+kalır. Anahtar kelime araması, bulma ve sıralama işlemlerini SQLite ile tamamen aynı şekilde yapar ([PostgreSQL'de anahtar kelime
 araması](../administration/database#keyword-search-on-postgresql)); böylece bir proje her ikisinde de aynı sonuçları verir.
 
 PostgreSQL birbirinden bağımsız iki yerde kullanılır:
@@ -31,7 +31,7 @@ kendisine verilen sunucuyu Veritabanı bağlantıları altına da kaydeder; böy
 Windows, Debian/Ubuntu, Red Hat, macOS, Docker ve yönetilen bulut hizmetlerinde pgvector kurulumu,
 [pgvector kullanılamıyor](../troubleshooting/pgvector-not-available#install-pgvector) sayfasında adım adım açıklanır.
 
-## 1. PostgreSQL ve pgvector kurulumu {#1-install-postgresql-and-pgvector}
+## 1. PostgreSQL ve pgvector'ü kurun {#1-install-postgresql-and-pgvector}
 
 | Platform | PostgreSQL | pgvector |
 |---|---|---|
@@ -39,12 +39,12 @@ Windows, Debian/Ubuntu, Red Hat, macOS, Docker ve yönetilen bulut hizmetlerinde
 | Red Hat, Rocky, Alma, Fedora | [PostgreSQL Yum deposu](https://www.postgresql.org/download/linux/redhat/) | `sudo dnf install pgvector_17` |
 | Windows | EDB yükleyicisi | Visual Studio C++ araçlarıyla derleyin ([adımlar](../troubleshooting/pgvector-not-available#windows-edb-installer)) |
 | macOS | Homebrew veya Postgres.app | `brew install pgvector`; Postgres.app bunu içerir |
-| Docker | `pgvector/pgvector:pg17` imajı (veya başka bir ana sürüm) | dahildir; ContextIndex'in Compose ek yapılandırması her şeyi hazırlar ([Docker](./docker#postgresql-composereleasepostgresyaml)) |
+| Docker | `pgvector/pgvector:pg17` görüntüsü (veya başka bir ana sürüm) | dahildir; ContextIndex'in Compose ek yapılandırması her şeyi hazırlar ([Docker](./docker#postgresql-composereleasepostgresyaml)) |
 | Yönetilen bulut hizmeti | sağlayıcının PostgreSQL 13+ sürümü | sağlayıcının ayarlarında `vector` uzantısını etkinleştirin |
 
 `17` değerini kullandığınız ana sürümle değiştirin. 13 ve üzerindeki tüm sürümler çalışır; güncel bir sürüm kullanın.
 
-## 2. Rolleri oluşturma {#2-create-the-roles}
+## 2. Rolleri oluşturun {#2-create-the-roles}
 
 Bir süper kullanıcı olarak bağlanın (örneğin `sudo -u postgres psql`) ve şunları çalıştırın:
 
@@ -62,14 +62,14 @@ CREATE EXTENSION IF NOT EXISTS vector;
 
 | Rol | Ayrıcalıklar | Kullanım amacı |
 |---|---|---|
-| Hazırlık kullanıcısı (`contextindex`) | `LOGIN CREATEDB` | Proje veritabanlarını oluşturma, bunların sahibi olma ve şemalarını geçirme (bilgi şeması, her embedding modeli için HNSW dizini). Yönetim veritabanı olarak PostgreSQL kullanıldığında bu veritabanının da sahibidir. |
+| Hazırlık kullanıcısı (`contextindex`) | `LOGIN CREATEDB` | Proje veritabanlarını oluşturma, bunların sahibi olma ve şema geçişlerini uygulama (bilgi şeması, her embedding modeli için HNSW dizini). Yönetim veritabanı olarak PostgreSQL kullanıldığında bu veritabanının da sahibidir. |
 | Çalışma zamanı kullanıcısı (`contextindex_runtime`, isteğe bağlı) | yalnızca `LOGIN` | Proje veritabanlarındaki tüm okuma ve yazma işlemleri. ContextIndex, her yeni proje veritabanında bu kullanıcıya `CONNECT` (bu yetki `PUBLIC` rolünden geri alınır), tablolarda `SELECT, INSERT, UPDATE, DELETE` ve dizilerde `USAGE, SELECT` yetkilerini verir; bunlar varsayılan ayrıcalıklar olarak da tanımlanır. DDL yetkisi yoktur. |
 
 Çalışma zamanı kullanıcısı yoksa hazırlık kullanıcısı her şeyi yapar. Bir süper kullanıcı da hazırlık kullanıcısı olarak kullanılabilir; ancak bu durumda denetimde
 <span class="ci-ui">'postgres' bir süper kullanıcı (yalnızca CREATEDB yetkisine sahip bir rol yeterlidir ve daha güvenlidir).</span> yazısı görünür. ContextIndex hiç kimseye
 `CREATEDB` veya süper kullanıcı yetkileri vermez.
 
-## 3. Bağlantıya izin verme {#3-allow-the-connection}
+## 3. Bağlantıya izin verin {#3-allow-the-connection}
 
 ContextIndex, PostgreSQL'den farklı bir makinede çalışıyorsa:
 
@@ -99,7 +99,7 @@ Kendi sertifika yetkilinizden alınmış bir sunucu sertifikası için kök sert
 olarak seçin. Aksi takdirde işletim sisteminin güven deposu kullanılır. İlk çalıştırma kurulumu, işletim sisteminin güven deposuna karşı tam doğrulamayla
 üç modu sunar; kök sertifika daha sonra Veritabanı bağlantıları altında seçilebilir.
 
-## 5. ContextIndex bağlantısını kurma {#5-connect-contextindex}
+## 5. ContextIndex'i bağlayın {#5-connect-contextindex}
 
 ### İlk çalıştırma kurulumunda {#in-the-first-run-setup}
 
@@ -109,7 +109,7 @@ veritabanının adını ve TLS modunu girin, ardından <span class="ci-ui">Test 
 
 ### Yapılandırmayla {#by-configuration}
 
-Otomatik dağıtımlar veya konteyner dağıtımları için yönetim veritabanını ortam değişkenlerinde ayarlayın:
+Otomatik dağıtımlar veya kapsayıcı dağıtımları için yönetim veritabanını ortam değişkenlerinde ayarlayın:
 
 ```bash
 ContextIndex__Database__Provider=PostgreSql
@@ -149,7 +149,7 @@ sihirbazında proje bazında seçin (<span class="ci-ui">Bilgi veritabanı</span
 
 ## Bağlantı bütçesi {#the-connection-budget}
 
-Her ContextIndex sürecinin (web ana bilgisayarı, her CLI komutu ve her yerel MCP sunucusu) kendi bağlantı havuzları vardır:
+Her ContextIndex sürecinin (web sunucusu, her CLI komutu ve her yerel MCP sunucusu) kendi bağlantı havuzları vardır:
 
 | Havuz | Varsayılan boyut |
 |---|---|
@@ -169,11 +169,11 @@ aşabilir; bu durumda yeni bağlantılar `sorry, too many clients already` hatas
 
 - ContextIndex **PostgreSQL veritabanlarını yedeklemez**. Yönetim veritabanını ve her proje veritabanını (`ci_…`), `pg_dump` ile (veya platformunuzun yedekleme ya da belirli bir zamana
   geri yükleme olanaklarıyla) yedekleyin.
-- Web ana bilgisayarı varsayılan olarak bir PostgreSQL veritabanının şemasını yükseltmeyi **reddeder**. Yedek alın, ardından yeni sürümle
+- Web sunucusu varsayılan olarak bir PostgreSQL veritabanının şemasını yükseltmeyi **reddeder**. Yedek alın, ardından yeni sürümle
   `contextindex migrate --confirm-backup` komutunu çalıştırın. Bkz. [Yükseltme](./upgrading#postgresql-direct-installation-or-server).
-- **Bilgi şeması sürüm 2** (SQLite ile tamamen aynı bulma ve sıralama işlemlerini yapan anahtar sözcük araması) de bu onaylı yükseltmeyi gerektirir:
+- **Bilgi şeması sürüm 2** (SQLite ile tamamen aynı bulma ve sıralama işlemlerini yapan anahtar kelime araması) de bu onaylı yükseltmeyi gerektirir:
   `contextindex migrate --confirm-backup`. Bu adım yalnızca iki sütun ekler; mevcut parçalar arka planda doldurulur ve
-  arama bu süreç boyunca çalışır. Bkz. [PostgreSQL'de anahtar sözcük araması](../administration/database#keyword-search-on-postgresql).
+  arama bu süreç boyunca çalışır. Bkz. [PostgreSQL'de anahtar kelime araması](../administration/database#keyword-search-on-postgresql).
 - Veri dizinindeki anahtar halkası kayıtlı parolaların şifresini çözer: veritabanı dökümleriyle birlikte bunu da yedekleyin. Bkz.
   [Yedekleme ve geri yükleme](./backup-and-restore#postgresql).
 

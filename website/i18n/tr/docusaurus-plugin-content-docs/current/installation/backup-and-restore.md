@@ -15,7 +15,7 @@ API anahtarları, ayarlar, proje tanımları, denetim günlüğü** ve parolalar
 | Anahtar halkası | `<data>/keys/` | **evet**. `database.json` dosyasının, kaydedilmiş veritabanı parolalarının, OAuth imzalama anahtarlarının ve oturum açma çerezlerinin şifresini çözer. |
 | Veritabanı seçimi | `<data>/database.json` (şifrelenmiş bağlantı dizesi) | **evet** |
 | Embedding ve sohbet modelleri | `<data>/models`, `<data>/chat-models` | hayır: yeniden indirilebilirler |
-| Eklentiler, Git aynaları, raporlar | `<data>/plugins`, `git-mirrors`, `reports` | hayır: yeniden oluşturulabilirler |
+| Eklentiler, Git yansıları, raporlar | `<data>/plugins`, `git-mirrors`, `reports` | hayır: yeniden oluşturulabilirler |
 | Eklenti verileri (lisans saati ve diğer eklenti değerleri; ikinci bir kopyası yönetim veritabanındadır) | `<data>/plugin-data` | hayır |
 | Yapılandırdıysanız anahtar halkasının PFX sertifikası (Linux, macOS) | `ContextIndex:DataProtection:CertificatePath` ayarının gösterdiği konum | hayır: yedeklerle birlikte saklayın |
 | Yapılandırmanız (ortam değişkenleri, `appsettings.json`, `.env`) | Veri dizininin dışında | hayır |
@@ -36,7 +36,7 @@ contextindex backup [--output <folder>] [--management-only]
 
 **Çalışma sırasında tutarlı bir kopya** oluşturur: web sunucusu çalışmaya devam edebilir. SQLite veritabanları `VACUUM INTO` ile kopyalanır (kullanımdaki bir
 veritabanının temiz bir kopyası); anahtar halkası ve `database.json` dosyası kopyalanır ve her dosya, SHA-256 özeti ve boyutuyla birlikte `manifest.json` dosyasına kaydedilir.
-Bu dosyada ayrıca ürün sürümü, uygulanmış geçişler ve *PostgreSQL veritabanları dahil DEĞİLDİR* gibi notlar bulunur. Yedek,
+Bu dosyada ayrıca ürün sürümü, uygulanmış geçişler ve *PostgreSQL databases are NOT included* gibi notlar bulunur. Yedek,
 `<name>.partial` adıyla yazılır ve yalnızca doğrulandıktan sonra yeniden adlandırılır.
 
 ```text
@@ -125,7 +125,7 @@ docker compose -f compose.release.yaml exec contextindex contextindex backup
 docker compose -f compose.release.yaml cp contextindex:/data/backups ./contextindex-backups
 ```
 
-**PostgreSQL ek yapılandırması:** `postgres` konteynerindeki veritabanlarının dökümünü alın (süper kullanıcı, güncel dosyalarla oluşturulan
+**PostgreSQL ek yapılandırması:** `postgres` kapsayıcısındaki veritabanlarının dökümünü alın (süper kullanıcı, güncel dosyalarla oluşturulan
 birimlerde `postgres`, eski birimlerde `contextindex` hesabıdır) ve veri biriminin anahtar halkasını yedekleyin:
 
 ```bash
@@ -135,7 +135,7 @@ docker compose $F exec contextindex contextindex backup --management-only
 docker compose $F cp contextindex:/data/backups ./contextindex-backups
 ```
 
-Konteynerler durdurulmuş durumdayken **birimlerin tamamını** yedekleme (örneğin riskli bir değişiklikten önce):
+Kapsayıcılar durdurulmuş durumdayken **birimlerin tamamını** yedekleme (örneğin riskli bir değişiklikten önce):
 
 ```bash
 docker compose -f compose.release.yaml stop
@@ -174,7 +174,7 @@ pg_restore -U contextindex --clean --if-exists -d contextindex contextindex.dump
 pg_restore -U contextindex --clean --if-exists -d ci_orders_3f2a9c1b07 ci_orders_3f2a9c1b07.dump
 ```
 
-Artık mevcut olmayan bir veritabanını önce sağlama kullanıcısının sahipliğinde oluşturun:
+Artık mevcut olmayan bir veritabanını önce hazırlık kullanıcısının sahipliğinde oluşturun:
 `createdb -U contextindex ci_orders_3f2a9c1b07` (pgvector, `template1` şablonundan gelir). Gerekirse `keys/` klasörünü ve `database.json` dosyasını
 `--management-only` seçeneğiyle oluşturulan yedekten geri yükleyin, ardından ContextIndex'i başlatın.
 
@@ -192,7 +192,7 @@ Artık mevcut olmayan bir veritabanını önce sağlama kullanıcısının sahip
 Windows'ta anahtar halkası, ContextIndex'i çalıştıran kullanıcı hesabı için DPAPI ile korunur. Başka bir makinede veya başka bir
 hesap altında şifresi çözülemez: herkesin yeniden oturum açması gerekir; kaydedilmiş veritabanı parolaları ve şifrelenmiş `database.json` dosyası
 (kurulumda seçilen bir PostgreSQL yönetim veritabanı) okunamaz. Bu durumda PostgreSQL bağlantısını yeniden girin (veya
-yapılandırma yoluyla ayarlayın) ve parolayı Veritabanı bağlantıları altında yeniden kaydedin. Linux ve macOS'ta anahtar halkasını taşınabilir ve şifrelenmiş hale getirmek için bir PFX sertifikası
+yapılandırma yoluyla ayarlayın) ve parolayı Veritabanı bağlantıları altında yeniden kaydedin. Linux ve macOS'ta anahtar halkasını taşınabilir ve şifrelenmiş hâle getirmek için bir PFX sertifikası
 (`ContextIndex:DataProtection:CertificatePath`) kullanın.
 
 :::

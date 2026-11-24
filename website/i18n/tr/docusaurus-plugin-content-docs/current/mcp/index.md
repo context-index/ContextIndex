@@ -19,7 +19,7 @@ geçmişini, dizini veya ContextIndex yapılandırmasını değiştiremez.
 | Kimlik doğrulama | Yok: veri dizinini okuyabilen herkes içindeki tüm projeleri okuyabilir | Bir kullanıcının [API anahtarı](./remote-mcp.md#api-keys) veya [OAuth erişim token'ı](./remote-mcp.md#oauth) |
 | Neleri görebilir | Yerel dizindeki etkinleştirilmiş tüm projeler | Kullanıcının okuyabildiği etkinleştirilmiş projeler (bir API anahtarı ayrıca belirli projelerle sınırlandırılabilir) |
 | Veritabanı | Dizini salt okunur olarak açar; hiçbir zaman veritabanı oluşturmaz, yükseltmez veya değiştirmez | Web sunucusunun kendi bağlantısı |
-| İstek hızı sınırı | Yok | API anahtarı, kullanıcı veya adres başına token kovası (`RemoteMcp:RequestsPerMinute`, varsayılan 240) |
+| Hız sınırı | Yok | API anahtarı, kullanıcı veya adres başına token kovası (`RemoteMcp:RequestsPerMinute`, varsayılan 240) |
 | Analiz | Araç çağrıları, aktarım yöntemi `stdio` ve çağıran `local` olarak kaydedilir | Araç çağrıları, aktarım yöntemi `http` ve kullanıcı, API anahtarı kimliği veya OAuth istemci kimliği ile kaydedilir |
 | Tipik kullanım | ContextIndex'in yerel olarak kurulu olduğu bir geliştirici makinesi | Bir ekip sunucusu (merkezî mod) veya bir kapsayıcı |
 
@@ -30,7 +30,7 @@ aynı anda kullanılabilir: web sunucusu `/mcp` üzerinden hizmet verirken birde
 
 ContextIndex kendi bilgisayarınızda çalışıyorsa **yerel (stdio)** yöntemini kullanın: anahtar ve ağ gerekmez, komut dışında yapılandırılacak bir şey yoktur.
 ContextIndex bir sunucuda, Docker içinde veya bir ekip için çalışıyorsa API anahtarıyla ya da istemciniz destekliyorsa OAuth ile **uzak (HTTP)** yöntemini kullanın.
-[Kodlama ajanı bağlama](./connect-a-client.md) sayfasında her istemci için hazır yapılandırma bulunur.
+[Bir kodlama ajanını bağlama](./connect-a-client.md) sayfasında her istemci için hazır yapılandırma bulunur.
 
 :::
 
@@ -47,12 +47,12 @@ Bir istemci bağlandığında (`initialize`), ContextIndex şunları bildirir:
 
 Sunucu talimatları, kelimesi kelimesine:
 
-> ContextIndex, dizinlenmiş yazılım projeleri hakkında salt okunur, kaynağa dayalı bilgi sağlar (belgeler, kaynak kodu, veritabanı
-> şemaları ve bunların ilişkileri). search_knowledge ile başlayın; tam metni get_document ile açın; yapısal sorular için get_table_details,
-> get_entity_relationships, trace_dependencies ve analyze_impact kullanın. Alt projeler, çözümler, çalışma alanları,
-> modüller, katmanlar ve bir projenin nasıl düzenlendiği için get_project_structure çağrısı yapın (get_project_information alt projeleri değil,
-> kaynak klasörleri listeler). Sonuçlar proje, yol ve satır numaralarını belirtir. İlişki kesinliği: verified (bir ayrıştırıcı/derleyici tarafından kanıtlanmış),
-> documented (belgelerde belirtilmiş), inferred (olası; yalnızca includeInferred=true olduğunda).
+> ContextIndex provides read-only, source-backed knowledge about indexed software projects (documentation, source code, database
+> schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
+> get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
+> modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
+> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
 Her araç, `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` ve
 `openWorldHint: false` MCP ek açıklamalarını taşır. Bu nedenle "yazma" araçlarından önce onay isteyen istemciler, bu araçların onay istemeden çalışmasına izin verebilir.
@@ -91,7 +91,7 @@ HTTP aktarımı, **durum bilgisi tutmayan** Streamable HTTP kullanır:
 
 Bir sonuçtaki her varlık ve ilişki bir **kesinlik** değeri taşır:
 
-| Kesinlik | Anlamı | Varsayılan olarak dâhil edilir |
+| Kesinlik | Anlamı | Varsayılan olarak dahil edilir |
 |---|---|---|
 | `verified` | Bir kaynak öğesinden (DDL kısıtı, çözümlenmiş C# sembolü, derleme bildirimi) bir ayrıştırıcı veya derleyici tarafından kanıtlanmıştır | Evet |
 | `documented` | Belgelerde açıkça belirtilmiştir (yapılandırılmış tablolar, diyagramlar, ön bilgiler, bağlantılar) | Evet |
@@ -102,7 +102,7 @@ Kanıt ayrıca bir bilginin nereden geldiğini belirtir: `scope` (bir `local` ç
 ayrıca yerel değişiklikler içeren dosyalar için `uncommitted`. İncelenmiş bilgilere dayanması gereken ajanlar `approvedOnly=true` ve/veya
 `committedOnly=true` geçirir. [Araç başvurusu](./tools.md#common-filters) bu filtreleri açıklar.
 
-## Kullanım örnekleri {#use-cases}
+## Kullanım senaryoları {#use-cases}
 
 - **Bir tabloyu değiştirmeden önce:** "Orders tablosunu değiştirirsem hangi uygulamalar, hizmetler, tablolar ve tetikleyiciler etkilenebilir?"
   Ajan, `analyze_impact` çağrısı yapar ve bağımlılık yollarını, kesinliği, dosya ve satır referanslarını içeren gruplandırılmış bir yanıt alır.
@@ -115,7 +115,7 @@ ayrıca yerel değişiklikler içeren dosyalar için `uncommitted`. İncelenmiş
 
 ## İlgili sayfalar {#related-pages}
 
-- [Kodlama ajanı bağlama](./connect-a-client.md): her istemci için yapılandırma.
+- [Bir kodlama ajanını bağlama](./connect-a-client.md): her istemci için yapılandırma.
 - [HTTP üzerinden uzak MCP](./remote-mcp.md): API anahtarları, OAuth, sınırlar ve hatalar.
 - [Araç başvurusu](./tools.md): her araç, bağımsız değişken ve sonuç alanı.
 - [contextindex mcp](../cli/mcp.md): yerel stdio sunucusu.

@@ -3,7 +3,7 @@ title: "contextindex projects"
 description: "Komut satırından projeleri listeleme, oluşturma ve kaldırma: klasör belirtimi, zamanlamalar, doğrulama mesajları ve örnekler."
 ---
 
-`contextindex projects` komutu, betiklerle yapılan kurulumlarda, konteynerlerde ve tarayıcısı olmayan sunucularda projeleri web uygulaması olmadan yönetir.
+`contextindex projects` komutu, betiklerle yapılan kurulumlarda, kapsayıcılarda ve tarayıcısı olmayan sunucularda projeleri web uygulaması olmadan yönetir.
 Web uygulaması burada oluşturulan projeleri hemen gösterir ve CLI'da bulunmayan tüm ayarları sunar (açıklamalar, bağlantılar, uzantılar,
 hariç tutmalar, depolama, izinler).
 
@@ -28,13 +28,13 @@ shop  Shop system  (enabled, Inherit)
 
 İlk satır: kimlik, ad, `enabled` veya `disabled` ve zamanlama (`Inherit`, `Manual`, `Interval` veya `Watch`). Her klasör için: ad, yol,
 tür (`Documentation`, `Code`, `Mixed`), Git modu (`Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`), ayarlanmışsa Git referansı
-ve uzak ayna için uzak URL. Proje yoksa çıktı verilmez, çıkış kodu `0` olur.
+ve uzak yansı için uzak URL. Proje yoksa çıktı verilmez, çıkış kodu `0` olur.
 
 ## projects add {#projects-add}
 
 Kurulumun varsayılan proje depolama alanında (*Yönetim → Veritabanı*) bir proje oluşturur.
 
-| Argüman / seçenek | Varsayılan | Etkisi |
+| Bağımsız değişken / seçenek | Varsayılan | Etkisi |
 |---|---|---|
 | `<id>` | zorunlu | Proje kimliği: harf veya rakamla başlayan, 1–63 küçük harf, rakam, `-` veya `_` karakterinden oluşur. Büyük harfler küçük harfe dönüştürülür (`Shop` değeri `shop` olur). Sonradan değiştirilemez. |
 | `--name <name>` | kimlik | Görünen ad, 1–120 karakter. |
@@ -49,10 +49,10 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 
 | Bölüm | Varsayılan | Anlamı |
 |---|---|---|
-| `name=path` | zorunlu, ilk sırada | Klasör adı (1–63 küçük harf, rakam, `-` veya `_` karakteri, proje içinde benzersiz; büyük harfler küçük harfe dönüştürülür) ve bu makinenin (veya konteynerin) gördüğü **mutlak** yolu. Uzak ayna için yolu boş bırakın: `mirror=`. |
+| `name=path` | zorunlu, ilk sırada | Klasör adı (1–63 küçük harf, rakam, `-` veya `_` karakteri, proje içinde benzersiz; büyük harfler küçük harfe dönüştürülür) ve bu makinenin (veya kapsayıcının) gördüğü **mutlak** yolu. Uzak yansı için yolu boş bırakın: `mirror=`. |
 | `kind=` | `documentation` | `documentation`, `code` veya `mixed`. |
 | `ref=` | – | Bir dal, etiket veya commit: çalışma ağacı yerine her zaman Git nesnelerindeki bu referansı dizinler (Git modu `Ref`). |
-| `remote=` | – | Uzak depo URL'si (`https://`, `ssh://` veya `git@host:path`, kimlik bilgileri olmadan): ContextIndex, veri dizininde özel bir ayna tutar ve referansı dizinler (Git modu `RemoteMirror`). Öncesinde veya sonrasında `ref=` gerektirir. |
+| `remote=` | – | Uzak depo URL'si (`https://`, `ssh://` veya `git@host:path`, kimlik bilgileri olmadan): ContextIndex, veri dizininde özel bir yansı tutar ve referansı dizinler (Git modu `RemoteMirror`). Öncesinde veya sonrasında `ref=` gerektirir. |
 | `scope=` | `local` | `local` veya `approved`. Ajanlar, `approvedOnly=true` ile onaylanmış kaynakları alır. |
 | `git=` | türetilir, aşağıya bakın | Git modunu açıkça belirtir: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror` veya `None` (bir deponun içinde bile normal dosya sistemi). |
 
@@ -65,7 +65,7 @@ bölümlerin sırasına göre değil, bölümlere göre belirlenir:
 3. aksi takdirde `ref=` varsa `Ref`;
 4. aksi takdirde `Auto`.
 
-Dolayısıyla `ref=main;remote=<url>` ve `remote=<url>;ref=main` aynı uzak aynayı belirtir. (Önceki sürümler bölümleri soldan
+Dolayısıyla `ref=main;remote=<url>` ve `remote=<url>;ref=main` aynı uzak yansıyı belirtir. (Önceki sürümler bölümleri soldan
 sağa uygulardı ve `ref=` ile `remote=` bölümlerinden sonuncusu modu belirlerdi.) Dahil etme ve hariç tutma kalıpları, azami dosya boyutu ve `.gitignore`
 işleme davranışı varsayılan değerlerini korur; bunları web uygulamasında değiştirin.
 
@@ -103,7 +103,7 @@ Diğer hatalar:
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | Bir bölüm iki kez belirtilmiştir. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': unknown part '&lt;key&gt;='. Use kind=, ref=, remote=, scope= or git= (…).</span> | Bir bölüm yanlış yazılmıştır. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;value&gt;' is not a valid kind= value. Use one of: documentation, code, mixed.</span> | Bilinmeyen bir `kind=` değeri belirtilmiştir; aynısı `scope=` (`local, approved`) ve `git=` (`Auto, WorkingTree, Ref, RemoteMirror, None`) için de geçerlidir. |
-| Bir kaynak ilkesi mesajı, örneğin <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | Yol, izin verilen kaynak köklerinin (`ContextIndex__AllowedSourceRoots__*`) dışındadır, bir aygıt yoludur, bozuk bir bağlantıdır veya veri dizininin kendisidir ya da uzak ana makineye izin verilmemiştir (`ContextIndex__Git__AllowedRemoteHosts__*`). Mesaj, buna izin verecek yapılandırma girdisini belirtir. Bkz. [Güvenliği güçlendirme](../administration/security-hardening.md). |
+| Bir kaynak politikası mesajı, örneğin <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | Yol, izin verilen kaynak köklerinin (`ContextIndex__AllowedSourceRoots__*`) dışındadır, bir aygıt yoludur, bozuk bir bağlantıdır veya veri dizininin kendisidir ya da uzak ana bilgisayara izin verilmemiştir (`ContextIndex__Git__AllowedRemoteHosts__*`). Mesaj, buna izin verecek yapılandırma girdisini belirtir. Bkz. [Güvenliği sıkılaştırma](../administration/security-hardening.md). |
 
 ## projects remove {#projects-remove}
 
@@ -144,7 +144,7 @@ contextindex projects add shop --name "Shop system" `
   --folder "api=D:\Sources\shop\src;kind=code;ref=main;scope=approved"
 ```
 
-Docker (konteynere bağlanan yollarla):
+Docker (kapsayıcıya bağlanan yollarla):
 
 ```bash
 docker compose exec contextindex contextindex projects add shop --folder "docs=/sources/shop;kind=mixed"
@@ -154,4 +154,4 @@ docker compose exec contextindex contextindex projects add shop --folder "docs=/
 
 - Kullanıcı kılavuzundaki [Projeler](../user-guide/projects.mdx): tüm proje ayarları.
 - [contextindex index](./index-command.md).
-- [CLI başvuru kılavuzu](./index.md): yapılandırma ve çıkış kodları.
+- [CLI başvurusu](./index.md): yapılandırma ve çıkış kodları.

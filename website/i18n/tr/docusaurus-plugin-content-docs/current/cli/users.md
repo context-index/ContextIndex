@@ -3,7 +3,7 @@ title: "Kullanıcılar: setup-admin, setup-token, reset-password, reset-sign-in-
 description: "Tarayıcı olmadan ilk yöneticiyi oluşturun, yeni bir kurulum token'ı verin, unutulan parolayı veya kaybedilen oturum açma yöntemlerini sıfırlayın ve oturum açma kilidini komut satırından kaldırın."
 ---
 
-Bu komutlar, veri dizinine doğrudan erişerek yerel hesapları yönetir: başsız kurulumlar, betikle yapılan kurulumlar ve
+Bu komutlar, veri dizinine doğrudan erişerek yerel hesapları yönetir: grafik arayüzü olmayan kurulumlar, betikle yapılan kurulumlar ve
 bir yöneticinin hesabının kilitlenmesi gibi durumlar içindir. **Yerel hesaplar** (kullanıcı adı ve parola) için tasarlanmıştır; şirket
 SSO sistemiyle oturum açan kullanıcılar kimlik sağlayıcısı tarafından yönetilir.
 
@@ -42,7 +42,7 @@ değeri bir gizli bilgi deposundan okuyun ve ardından ortam değişkenini kald�
 Henüz kullanıcısı olmayan bir kurulumun **ilk yöneticisini** oluşturur: [ilk çalıştırma kurulumunun](../getting-started/first-run-setup)
 hesap adımında oluşturulanla aynı hesaptır.
 
-| Argüman / seçenek | Varsayılan | Etki |
+| Bağımsız değişken / seçenek | Varsayılan | Etki |
 |---|---|---|
 | `user` | `admin` | Yöneticinin kullanıcı adı. |
 | `--display-name <name>` | kullanıcı adı | Arayüzde gösterilen ad. |
@@ -78,7 +78,7 @@ hem CLI hem de web uygulaması için `ContextIndex__Database__Provider` ve `Cont
 
 :::
 
-| İleti | Çıkış kodu | Neden ve çözüm |
+| Mesaj | Çıkış kodu | Neden ve çözüm |
 |---|---|---|
 | <span class="ci-msg">error: An administrator already exists.</span> | `2` | Kurulumda zaten kullanıcılar var. Oturum açın veya `reset-password` komutunu kullanın. |
 | <span class="ci-msg">error: Validation failed: password: Passwords must be at least 12 characters.</span> | `2` | Parola çok kısa. Diğer parola kuralları da aynı şekilde bildirilir, örneğin <span class="ci-msg">Passwords must use at least 4 different characters.</span> |
@@ -111,7 +111,7 @@ sudo -u contextindex contextindex setup-token --new --data /var/lib/contextindex
 docker compose exec contextindex contextindex setup-token --new                    # Docker
 ```
 
-| İleti | Çıkış kodu | Neden |
+| Mesaj | Çıkış kodu | Neden |
 |---|---|---|
 | <span class="ci-msg">error: Setup is complete: an administrator exists, so no setup token is needed or accepted.</span> | `2` | Kurulum tamamlanmıştır; bunun yerine oturum açın. |
 
@@ -124,7 +124,7 @@ oturumları kapatılır (güvenlik damgası değişir) ve sıfırlama denetim g�
 ayrıca <span class="ci-msg">At the next sign-in the user saves a new set of recovery codes (the old ones no longer work).</span> İkinci
 faktörler ve geçiş anahtarları korunur; bkz. [reset-sign-in-methods](#reset-sign-in-methods).
 
-| İleti | Çıkış kodu | Neden |
+| Mesaj | Çıkış kodu | Neden |
 |---|---|---|
 | <span class="ci-msg">error: Usage: contextindex reset-password &lt;user&gt;</span> | `2` | Kullanıcı adı verilmemiş. |
 | <span class="ci-msg">error: User not found.</span> | `2` | Bu kullanıcı adına sahip bir kullanıcı yok (görünen ad veya e-posta değil, kullanıcı adı). |
@@ -154,7 +154,7 @@ gerekiyorsa yeniden bir ikinci faktör kurar. Parola değiştirilmez. Denetim g�
 <span class="ci-msg">At the next sign-in the user saves a new set of recovery codes and sets up a second factor again if one is
 required.</span>
 
-| İleti | Çıkış kodu | Neden |
+| Mesaj | Çıkış kodu | Neden |
 |---|---|---|
 | <span class="ci-msg">error: Usage: contextindex reset-sign-in-methods &lt;user&gt;</span> | `2` | Kullanıcı adı verilmemiş. |
 | <span class="ci-msg">error: User not found.</span> | `2` | Yanlış kullanıcı adı. |
@@ -168,7 +168,7 @@ aynı işlemi kilitli hesabın [Kilidi aç](../administration/users-and-access.m
 
 Çıktı: <span class="ci-msg">User '&lt;user&gt;' unlocked.</span> Hesap kilitli olmadığında da komut başarılı olur.
 
-| İleti | Çıkış kodu | Neden |
+| Mesaj | Çıkış kodu | Neden |
 |---|---|---|
 | <span class="ci-msg">error: Usage: contextindex unlock &lt;user&gt;</span> | `2` | Kullanıcı adı verilmemiş. |
 | <span class="ci-msg">error: User not found.</span> | `2` | Yanlış kullanıcı adı. |
@@ -179,12 +179,12 @@ aynı işlemi kilitli hesabın [Kilidi aç](../administration/users-and-access.m
 
 Veri dizinine ve veritabanına erişerek CLI çalıştırabilen herkes. Bu, tasarım gereğidir: komutlar, hiçbir yönetici oturum
 açamadığında kurtarma yoludur. Veri dizinini (ve PostgreSQL kimlik bilgilerini) buna uygun şekilde koruyun; bkz.
-[Güvenlik ve denetim](../administration/security-and-audit.mdx).
+[Güvenlik ve Denetim](../administration/security-and-audit.mdx).
 
 ## İlgili sayfalar {#related-pages}
 
 - [İlk çalıştırma kurulumu](../getting-started/first-run-setup).
 - [Parola kurtarma](../administration/password-recovery.mdx): hesaba yeniden erişmenin tüm yolları.
-- [Kullanıcılar ve erişim](../administration/users-and-access.mdx).
+- [Kullanıcılar ve Erişim](../administration/users-and-access.mdx).
 - [Oturum açma sorunları](../troubleshooting/sign-in-problems.mdx).
 - [CLI başvurusu](./index.md): veri dizini, veritabanı ve çıkış kodları.
