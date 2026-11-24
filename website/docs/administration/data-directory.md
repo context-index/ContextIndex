@@ -1,6 +1,6 @@
 ---
 title: The data directory
-description: Where ContextIndex keeps its databases, models, keys and plugins, what each file and folder is, how to move it, its permissions and what to back up.
+description: Where ContextIndex keeps its databases, models, keys, plugins and logs, what each file and folder is, how to move it, its permissions and what to back up.
 ---
 
 The **data directory** holds everything ContextIndex stores on disk: the management database (with SQLite), the project databases,
@@ -65,6 +65,8 @@ empty installation.
 | `locks/` | One lock file per project while it is being indexed, so two processes never index the same project at the same time. The operating system releases it when a process ends. |
 | `backups/` | Verified backups (`contextindex backup`, and before every schema upgrade of SQLite). **They contain the key ring.** `ContextIndex:Database:Migrations:BackupDirectory` moves them. |
 | `updates/` | Verified downloads of the update check (`ContextIndex:Updates:DownloadDirectory`). |
+| `logs/` | The [log store](./logs#the-log-store-on-disk): the application log as `contextindex-yyyyMMdd-NNN.jsonl` (older files compressed to `.jsonl.gz`) and the security log in `logs/security/`. Kept forever unless limits are set; another folder or a share can be chosen on [Observability](./observability#local-log-store). |
+| `setup-token.json` | Only until the first administrator exists: the hash and validity of the one-time setup token of the [first-run setup](../getting-started/first-run-setup) (never the token itself; readable by the owner only). Deleted when the setup is done. |
 | `contextindex.running` | Exists while the web server runs. Still present at the next start, it means the previous run did not end cleanly (crash, power loss, killed process), and administrators are notified. |
 
 ## The key ring {#the-key-ring}
@@ -111,12 +113,15 @@ certificate first.
 <dir>` checks one again. A backup is written as `<name>.partial` and renamed only after verification, so an interrupted backup is never
 mistaken for a complete one. PostgreSQL databases are never copied by ContextIndex (the backup's `manifest.json` says so): back them up
 with `pg_dump` or the backups of your database service. Models and Git mirrors need no backup: they are downloaded and cloned again.
+The log files (`logs/`, or the folder set on [Observability](./observability#local-log-store)) are not part of `contextindex backup`:
+include that folder in your file backups when logs must be kept, for example for the security log.
 See [Backup and restore](../installation/backup-and-restore).
 
 ## Disk space {#disk-space}
 
 The large parts are the project databases (index and vectors grow with the indexed sources), `chat-models/` (0.5 GB to tens of GB per
-model) and `models/` (about 0.1 to 2.3 GB per embedding model). [Monitoring settings](./monitoring) estimates the growth of the
+model) and `models/` (about 0.1 to 2.3 GB per embedding model). `logs/` grows with the log volume and is never trimmed by default:
+watch it on [Observability](./observability#the-status-cards), which also warns when its volume runs low on space. [Monitoring settings](./monitoring) estimates the growth of the
 monitoring and audit data, and an alert warns when the volume of the data directory runs out of free space.
 
 ## Related pages {#related-pages}

@@ -81,6 +81,8 @@ const sidebars: SidebarsConfig = {
         'administration/security-and-audit',
         'administration/diagnostics',
         'administration/monitoring',
+        'administration/observability',
+        'administration/logs',
         'administration/notifications',
         'administration/database',
         'administration/database-connections',
