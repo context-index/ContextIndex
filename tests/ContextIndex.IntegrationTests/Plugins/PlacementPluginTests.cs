@@ -173,8 +173,8 @@ public sealed class PlacementPluginTests : IAsyncLifetime
 
     /// <summary>
     /// The model's status once the placement plugin's status rows are in it. The host asks the plugin for them on every status read with a
-    /// 250 ms limit (ModelPlacementApi.CallTimeout) on the thread pool; on a loaded machine one read can miss it and show no rows, the next one
-    /// (the live panel refreshes) has them.
+    /// 250 ms limit (ModelPlacementApi.CallTimeout, counted from when the plugin code starts); the first call of a freshly loaded plugin
+    /// (compiling its code) on a loaded machine can still miss it and show no rows, the next one (the live panel refreshes) has them.
     /// </summary>
     private async Task<ModelRuntimeStatus> StatusWithPluginRowsAsync(Func<ModelRuntimeStatus, bool> hasRows)
     {

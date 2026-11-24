@@ -66,12 +66,7 @@ public sealed class TestEnvironment : IAsyncDisposable
         {
             var server = PostgreSql.PostgresTestDatabase.ServerConnectionString!;
             postgresDatabase = "ci_env_" + Guid.NewGuid().ToString("N")[..12];
-            await using (var admin = new Npgsql.NpgsqlConnection(server))
-            {
-                await admin.OpenAsync();
-                await using var create = new Npgsql.NpgsqlCommand($"CREATE DATABASE \"{postgresDatabase}\"", admin);
-                await create.ExecuteNonQueryAsync();
-            }
+            await PostgreSql.PostgresTestServer.CreateDatabaseAsync(server, postgresDatabase);
             settings["ContextIndex:Database:Provider"] = "PostgreSql";
             settings["ContextIndex:Database:ConnectionString"] = new Npgsql.NpgsqlConnectionStringBuilder(server) { Database = postgresDatabase }.ToString();
         }
@@ -151,13 +146,7 @@ public sealed class TestEnvironment : IAsyncDisposable
         await Services.DisposeAsync();
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         if (postgresDatabase is not null && PostgreSql.PostgresTestDatabase.ServerConnectionString is { } server)
-        {
-            Npgsql.NpgsqlConnection.ClearAllPools();
-            await using var admin = new Npgsql.NpgsqlConnection(server);
-            await admin.OpenAsync();
-            await using var drop = new Npgsql.NpgsqlCommand($"DROP DATABASE IF EXISTS \"{postgresDatabase}\" WITH (FORCE)", admin);
-            await drop.ExecuteNonQueryAsync();
-        }
+            await PostgreSql.PostgresTestServer.DropDatabaseAsync(server, postgresDatabase);
         TestPaths.TryDeleteDirectory(Root);
     }
 }

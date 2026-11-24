@@ -2,6 +2,7 @@ using System.Globalization;
 using ContextIndex.E2ETests.Infrastructure;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Monitoring;
+using ContextIndex.Modules.Monitoring.SystemResources;
 using ContextIndex.Modules.Monitoring.Telemetry;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -15,10 +16,21 @@ namespace ContextIndex.E2ETests.Tests;
 /// pages with tables (every tab included) is wider than its container and no page scrolls sideways. Less important columns give way,
 /// long values are cut off with the full text in a tooltip and row actions shrink to icons or a menu. The same holds in Arabic (right
 /// to left), and on a phone the page itself never scrolls sideways (a table may scroll inside its own box there, as the last resort).
+/// The system monitor shows the long volume, disk, interface and sensor names of other machines (<see cref="LongHostNamesProbe"/>).
 /// </summary>
-public sealed class ResponsiveTableTests(SeededServerFixture fixture, PlaywrightFixture playwright)
-    : BrowserTest<SeededServerFixture>(fixture, playwright), IClassFixture<SeededServerFixture>
+public sealed class ResponsiveTableTests(ResponsiveTableTests.TablesServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<ResponsiveTableTests.TablesServerFixture>(fixture, playwright), IClassFixture<ResponsiveTableTests.TablesServerFixture>
 {
+    /// <summary>The seeded server whose resource probe adds long host-provided names to the real samples.</summary>
+    public sealed class TablesServerFixture : SeededServerFixture
+    {
+        protected override AppServerOptions Options => new()
+        {
+            ConfigureServices = services => services.AddSingleton<IResourceProbe>(sp =>
+                new LongHostNamesProbe(new ResourceProbe(sp.GetRequiredService<MonitoringOptions>().SystemMonitor))),
+        };
+    }
+
     /// <summary>The pages with tables; {run}, {entity} are replaced with the seeded index run and the sales.Orders table entity.</summary>
     public static TheoryData<string> Pages => new()
     {
@@ -198,12 +210,12 @@ public sealed class ResponsiveTableTests(SeededServerFixture fixture, Playwright
         await SwitchLanguageAsync("ar");
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
         var problems = new List<string>();
-        foreach (var path in new[] { "/projects", "/indexing", "/indexing/runs/{run}", "/admin/users", "/monitoring/api", "/reports", "/admin/audit" })
+        foreach (var path in new[] { "/projects", "/indexing", "/indexing/runs/{run}", "/admin/users", "/monitoring/api", "/monitoring/system", "/reports", "/admin/audit" })
             problems.AddRange(await CheckPageAndTabsAsync(path));
         Assert.True(problems.Count == 0, "Tables wider than their container at 1200 px in Arabic:" + Environment.NewLine + string.Join(Environment.NewLine, problems));
 
         await Page.SetViewportSizeAsync(390, 844);
-        foreach (var path in new[] { "/projects", "/indexing", "/indexing/runs/{run}", "/admin/users", "/monitoring/api", "/admin/audit" })
+        foreach (var path in new[] { "/projects", "/indexing", "/indexing/runs/{run}", "/admin/users", "/monitoring/api", "/monitoring/system", "/admin/audit" })
         {
             await GotoAsync(await ResolveAsync(path));
             var measurement = await MeasureAsync();

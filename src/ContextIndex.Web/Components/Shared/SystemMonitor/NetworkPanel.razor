@@ -31,11 +31,13 @@
                 </HeaderContent>
                 <RowTemplate Context="nic">
                     <td>
-                        <span>@nic.Name</span>
-                        <Badge Class="ci-mon-badge">@MonitorText.InterfaceKind(L, nic.Kind)</Badge>
+                        <div class="ci-mon-name">
+                            <Truncated Text="@nic.Name" />
+                            <Badge>@MonitorText.InterfaceKind(L, nic.Kind)</Badge>
+                        </div>
                         @if (nic.Description is { } description)
                         {
-                            <div class="ci-xs ci-muted ci-break">@description</div>
+                            <div class="ci-cell-sub"><Truncated Text="@description" /></div>
                         }
                     </td>
                     <td class="ci-num">@MonitoringUi.NetworkRate(nic.ReceiveBytesPerSecond, View.Bits)</td>
