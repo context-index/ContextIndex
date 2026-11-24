@@ -115,6 +115,9 @@ are capped by the graph limits of the system settings; at most 40 `expand` value
 `GET /api/v1/manage/runs/diagnostics`, `GET/POST /api/v1/account/api-keys`, `DELETE /api/v1/account/api-keys/{id}`, `GET /api/v1/reports/statistics`,
 `GET /api/v1/reports/summary.html`, `GET /api/v1/reports/summary.pdf`. Administrators: `GET/PUT /api/v1/admin/settings`,
 `GET /api/v1/admin/embedding-profiles`, `PUT /api/v1/admin/embedding-profiles/{id}`, `GET /api/v1/admin/models`, `POST /api/v1/admin/models/{id}/download`,
+embedding models from Hugging Face (see [EMBEDDINGS.md](EMBEDDINGS.md#models-from-hugging-face)): `GET /api/v1/admin/models/huggingface/search`,
+`GET /api/v1/admin/models/huggingface/repository`, `GET/POST /api/v1/admin/models/huggingface/downloads`, `DELETE /api/v1/admin/models/huggingface/downloads/{id}`,
+`GET /api/v1/admin/models/huggingface/installed`, `DELETE /api/v1/admin/models/huggingface/installed/{id}`,
 `GET /api/v1/admin/users`, `GET /api/v1/admin/permissions` (each grant with its `level`, the `effectiveLevel` after the role ceiling, and
 `ceiling`: `None`, `Role` with the capping `ceilingRole`, or `MemberRole` for a group's *Manage* grant, which manages only for members
 whose role allows it; see [SECURITY.md](SECURITY.md#authorization)), `GET /api/v1/admin/audit` (filters `actor`, `action`, `area`, `channel`, `target`,
