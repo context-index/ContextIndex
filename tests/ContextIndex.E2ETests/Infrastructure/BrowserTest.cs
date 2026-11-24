@@ -133,6 +133,19 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
 
     protected Task WaitForInteractiveAsync() => WaitForInteractiveAsync(Page);
 
+    /// <summary>
+    /// Chooses a UI language in the top bar's language picker and waits until the page has been loaded again in that language and is
+    /// interactive. The option is a link through /culture/set: until the new page replaces it, the old one is still there - and still
+    /// interactive, so waiting for interactivity alone could return at once and the next action would hit the page being replaced.
+    /// </summary>
+    protected async Task SwitchLanguageAsync(string code)
+    {
+        await Page.GetByTestId("language-picker-trigger").ClickAsync();
+        await Page.GetByTestId("language-option-" + code).ClickAsync();
+        await Assertions.Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", code);
+        await WaitForInteractiveAsync();
+    }
+
     protected static Task WaitForInteractiveAsync(IPage page) =>
         page.Locator("#ci-interactive[data-interactive='true']").WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Attached });
 

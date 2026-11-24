@@ -333,7 +333,12 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
 
         // Remote (streamable HTTP): this host's endpoint; the API key comes from an environment variable as a bearer token.
         await Page.GetByRole(AriaRole.Tab, new() { Name = "Remote · HTTP" }).ClickAsync();
-        await Page.GetByRole(AriaRole.Tabpanel).GetByRole(AriaRole.Radio, new() { Name = "Codex CLI", Exact = true }).ClickAsync();
+        // The click returns before the remote panel replaces the local one: choose the client in the remote panel, not again in the
+        // local one (where Codex CLI is already chosen).
+        await Expect(Page.GetByRole(AriaRole.Tabpanel).GetByTestId("mcp-endpoint")).ToBeVisibleAsync();
+        var remoteCodex = Page.GetByRole(AriaRole.Tabpanel).GetByRole(AriaRole.Radio, new() { Name = "Codex CLI", Exact = true });
+        await remoteCodex.ClickAsync();
+        await Expect(remoteCodex).ToBeCheckedAsync();
         var mcpUrl = Server.BaseUrl + "/mcp";
         var remote = Page.GetByTestId("codex-remote-toml");
         var remoteToml = await CopyAndReadClipboardAsync(remote.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Copy") }),
