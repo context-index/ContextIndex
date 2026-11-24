@@ -267,6 +267,11 @@ on a GPU) and where the loaded model runs now. Options that cannot work here are
 also shows, before its download, where it could run on this machine (CPU memory, GPU memory needed per GPU). Changes apply
 without a restart. Details: [CONFIGURATION.md](CONFIGURATION.md#gpu-acceleration-windows-optional).
 
+**Live usage.** The same tab (section *Live usage*) and every catalog card of a model in use show live whether a profile is indexing
+(with its projects, their combined progress and time left) or answering search queries, where its model runs (the GPU with its vendor's
+name, the CPU, or its own server), the load and memory of that GPU, the process's CPU and memory, and the database write speed of the
+projects indexing with it; values a system cannot provide say so. Details: [MODEL-LIVE-USAGE.md](MODEL-LIVE-USAGE.md).
+
 Measured on one laptop (Ryzen AI 9 HX 370 with 12 inference threads, RTX 5080 Laptop GPU, Radeon 890M; 774 passages of 1,000
 characters from this repository's docs; other programs were running, so expect ±20 % between runs;
 `OnnxAccelerationTests.Measure_cpu_and_gpu_throughput` repeats it):

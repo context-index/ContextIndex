@@ -670,6 +670,10 @@ eject*, *Reload* / *Load* and *Set as default*. The catalog cards and the instal
 chat's model picker (below) shows the state and the free chats of every model, and the chip under the input the selected model's state
 (refreshed every 5 seconds).
 
+Each card also has a **live part** ([MODEL-LIVE-USAGE.md](MODEL-LIVE-USAGE.md)): *Answering chats* (animated) or idle, the device with the
+GPU vendor's name, the load and memory of **that** GPU from the system monitor (or why it is not available on this system), the
+process's CPU, and the model's memory estimate next to the process's working set.
+
 ### The model picker
 
 The composer's model picker (`ChatModelPicker`) is a compact button - state dot, model name, capability icons, the free chats - that opens a
