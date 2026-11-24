@@ -155,7 +155,7 @@ function annotate() {
         return { l: Math.min(...inside.map(o => o.l)), t: Math.min(...inside.map(o => o.t)), r: Math.max(...inside.map(o => o.r)), b: Math.max(...inside.map(o => o.b)) };
     });
 
-    const ringed = marks.length <= MAX_RINGS;
+    let ringed = marks.length <= MAX_RINGS;
     let rings = [];
     if (ringed) {
         // Rings: 10 px off the content; where other content is closer, half the gap (at least 4 px, so neighbouring rings never meet).
@@ -215,11 +215,11 @@ function annotate() {
                 if (o.b - g.b < 6) g.b = Math.max(c.b + 3, Math.min(g.b, o.b - 6));
             }));
             // Side by side rings keep 8 px between them: each gives up half, a ring never closer than 3 px to its own content; a ring on
-            // a frame of its own may move up to 4 px inside that frame (onto its padding).
+            // a frame of its own may move onto that frame.
             rings.forEach((g, i) => rings.forEach((o, j) => {
                 if (j <= i) return;
                 const level = g.t < o.b && o.t < g.b, column = g.l < o.r && o.l < g.r;
-                const room = ring => ring.framed ? -4 : 3;
+                const room = ring => ring.framed ? 0 : 3;
                 const split = (a, b, ca, cb, sideA, sideB) => {
                     const gap = b[sideB] - a[sideA];
                     if (gap >= 8 || gap < -2) return;
@@ -232,6 +232,16 @@ function annotate() {
             }));
         }
 
+        // Rings that still nearly touch (a row of small parts a few pixels apart) would read as one blob: numbers only, as with
+        // more than MAX_RINGS marks.
+        const encloses = (a, b) => a.l <= b.l && a.t <= b.t && a.r >= b.r && a.b >= b.b;
+        if (modern && rings.some((g, i) => rings.some((o, j) => j > i && !encloses(g, o) && !encloses(o, g)
+            && Math.max(o.l - g.r, g.l - o.r, o.t - g.b, g.t - o.b) < 6))) {
+            rings = [];
+            ringed = false;
+        }
+    }
+    if (ringed) {
         // A light veil over the rest of the screenshot keeps the eye on the marked parts; the marked parts stay untouched.
         const veil = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         veil.setAttribute("class", "veil");
