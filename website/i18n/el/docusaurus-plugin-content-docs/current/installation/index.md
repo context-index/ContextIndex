@@ -3,28 +3,28 @@ title: "Εγκατάσταση"
 description: "Επιλέξτε πώς θα εγκαταστήσετε το ContextIndex: αρχείο έκδοσης ανά πλατφόρμα, Docker, SQLite ή PostgreSQL· τι εγκαθίσταται και πού."
 ---
 
-Το ContextIndex εγκαθίσταται με την εξαγωγή ενός συμπιεσμένου αρχείου ή με την εκκίνηση ενός container. Δεν υπάρχει πρόγραμμα εγκατάστασης, καταχώριση στο μητρώο ή
-αλλαγή σε όλο το σύστημα: το πρόγραμμα είναι ένας φάκελος και όλα όσα αποθηκεύει βρίσκονται στον **Κατάλογο δεδομένων** του.
+Το ContextIndex εγκαθίσταται με την εξαγωγή ενός συμπιεσμένου αρχείου ή με την εκκίνηση ενός κοντέινερ. Δεν υπάρχει πρόγραμμα εγκατάστασης, καταχώριση στο μητρώο ή
+αλλαγή σε όλο το σύστημα: το πρόγραμμα είναι ένας φάκελος και όλα όσα αποθηκεύει βρίσκονται στον **κατάλογο δεδομένων** του.
 
 ## Επιλέξτε την εγκατάστασή σας {#choose-your-installation}
 
-| Περίπτωση | Εγκατάσταση | Βάση δεδομένων | Τρόπος λειτουργίας |
+| Περίπτωση | Εγκατάσταση | Βάση δεδομένων | Λειτουργία |
 |---|---|---|---|
 | Ο προσωπικός σας υπολογιστής με Windows | [Windows](./installation/windows) | [SQLite](./installation/sqlite) | Τοπικός |
-| Ο προσωπικός σας σταθμός εργασίας με Linux | [Linux](./installation/linux) | SQLite | Τοπικός |
-| Ένας Mac με Apple Silicon | [macOS](./installation/macos) | SQLite | Τοπικός |
-| Μια γρήγορη δοκιμή ή τα container αποτελούν τη συνήθη πρακτική σας | [Docker](./installation/docker) | SQLite | Τοπικός |
-| Ένας διακομιστής για μια ομάδα | [Linux](./installation/linux) με υπηρεσία systemd ή [Docker](./installation/docker) με το πρόσθετο αρχείο ρυθμίσεων PostgreSQL | [PostgreSQL με pgvector](./installation/postgresql) | [Κεντρικός](./administration/deployment-modes) |
+| Ο προσωπικός σας σταθμός εργασίας με Linux | [Linux](./installation/linux) | SQLite | Τοπική |
+| Ένας Mac με Apple Silicon | [macOS](./installation/macos) | SQLite | Τοπική |
+| Μια γρήγορη δοκιμή ή τα κοντέινερ αποτελούν τη συνήθη πρακτική σας | [Docker](./installation/docker) | SQLite | Τοπική |
+| Ένας διακομιστής για μια ομάδα | [Linux](./installation/linux) με υπηρεσία systemd ή [Docker](./installation/docker) με το αρχείο επικάλυψης PostgreSQL | [PostgreSQL με pgvector](./installation/postgresql) | [Κεντρική](./administration/deployment-modes) |
 
-Όλες οι εγκαταστάσεις έχουν τις ίδιες δυνατότητες. Η Επιτάχυνση GPU της τοπικής Συνομιλίας AI είναι διαθέσιμη μόνο στα συμπιεσμένα αρχεία έκδοσης για
+Όλες οι εγκαταστάσεις έχουν τις ίδιες δυνατότητες. Η επιτάχυνση GPU της τοπικής Συνομιλίας AI είναι διαθέσιμη μόνο στα συμπιεσμένα αρχεία έκδοσης για
 Windows x64 και Linux x64 (δείτε [Απαιτήσεις συστήματος](./getting-started/system-requirements#gpu-optional)).
 
 ## Τι εγκαθίσταται και πού {#what-is-installed-where}
 
 | Μέρος | Τοποθεσία | Αντικαθίσταται κατά την αναβάθμιση |
 |---|---|---|
-| Το πρόγραμμα: `web/` (σύστημα φιλοξενίας ιστού) και `cli/` (εργαλείο γραμμής εντολών και τοπικός διακομιστής MCP) | Ο φάκελος στον οποίο εξάγετε το συμπιεσμένο αρχείο ή η εικόνα του container | ναι: νέος φάκελος ανά έκδοση |
-| Τα δεδομένα: βάσεις δεδομένων, συλλογή κλειδιών, μοντέλα, Κατοπτρισμοί Git, πρόσθετα, αντίγραφα ασφαλείας | Ο [Κατάλογος δεδομένων](./administration/data-directory) | όχι: παραμένουν και αναβαθμίζονται στην ίδια θέση |
+| Το πρόγραμμα: `web/` (web host) και `cli/` (εργαλείο γραμμής εντολών και τοπικός διακομιστής MCP) | Ο φάκελος στον οποίο εξάγετε το συμπιεσμένο αρχείο ή η εικόνα του κοντέινερ | ναι: νέος φάκελος ανά έκδοση |
+| Τα δεδομένα: βάσεις δεδομένων, κλειδοθήκη, μοντέλα, κατοπτρισμοί Git, πρόσθετα, αντίγραφα ασφαλείας | Ο [κατάλογος δεδομένων](./administration/data-directory) | όχι: παραμένουν και αναβαθμίζονται στην ίδια θέση |
 | Βάσεις δεδομένων PostgreSQL (μόνο με την PostgreSQL) | Ο διακομιστής PostgreSQL σας | όχι: αναβαθμίζονται με την εντολή `contextindex migrate --confirm-backup` |
 
 Ο προεπιλεγμένος κατάλογος δεδομένων:
@@ -34,10 +34,10 @@ Windows x64 και Linux x64 (δείτε [Απαιτήσεις συστήματ�
 | Windows | `%LOCALAPPDATA%\ContextIndex` |
 | macOS | `~/Library/Application Support/ContextIndex` |
 | Linux | `$XDG_DATA_HOME/contextindex`, διαφορετικά `~/.local/share/contextindex` |
-| Docker | `/data` μέσα στο container (ο τόμος `contextindex-data`) |
+| Docker | `/data` μέσα στο κοντέινερ (ο τόμος `contextindex-data`) |
 
 Η προεπιλογή εξαρτάται από τον **λογαριασμό χρήστη** που εκτελεί το ContextIndex. Για να χρησιμοποιήσετε άλλον φάκελο, ορίστε τη μεταβλητή περιβάλλοντος
-`ContextIndex__DataDirectory` (ή `CONTEXTINDEX_DATA`) για το σύστημα φιλοξενίας ιστού **και** για το CLI και τον διακομιστή MCP ή περάστε το `--data <folder>`
+`ContextIndex__DataDirectory` (ή `CONTEXTINDEX_DATA`) για τον web host **και** για το CLI και τον διακομιστή MCP ή περάστε το `--data <folder>`
 στο CLI.
 
 ## Το συμπιεσμένο αρχείο έκδοσης {#the-release-archive}
@@ -78,7 +78,7 @@ contextindex-<version>-<platform>/
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-Το `SHA256SUMS.txt` υπογράφεται χωρίς κλειδί με το Sigstore από τη διοχέτευση έκδοσης και κάθε αρχείο διαθέτει βεβαίωση προέλευσης build.
+Το `SHA256SUMS.txt` υπογράφεται χωρίς κλειδί με το Sigstore από τη διαδικασία έκδοσης και κάθε αρχείο διαθέτει βεβαίωση προέλευσης build.
 Η σελίδα [Επαλήθευση λήψης](./installation/verify-download) περιλαμβάνει τις εντολές για Windows, macOS και Linux, τον έλεγχο υπογραφής με το cosign, το
 εργαλείο .NET και την εικόνα Docker:
 
@@ -98,7 +98,7 @@ gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-ind
 ## Τα βήματα κάθε εγκατάστασης {#the-steps-of-every-installation}
 
 1. Εγκαταστήστε το πρόγραμμα (εξαγάγετε το συμπιεσμένο αρχείο ή λάβετε την εικόνα).
-2. Εκκινήστε το σύστημα φιλοξενίας ιστού και ανοίξτε το `http://127.0.0.1:5184`.
+2. Εκκινήστε τον web host και ανοίξτε το `http://127.0.0.1:5184`.
 3. Ολοκληρώστε την [αρχική ρύθμιση](./getting-started/first-run-setup): επιλέξτε τη βάση δεδομένων και δημιουργήστε τον διαχειριστή.
 4. Προαιρετικά: λάβετε το μοντέλο ενσωματώσεων (Τεχνητή νοημοσύνη → Μοντέλα & ενσωματώσεις) για σημασιολογική αναζήτηση.
 5. Προσθέστε έργα, ευρετηριάστε τα και συνδέστε τους πράκτορες προγραμματισμού σας ([Γρήγορη εκκίνηση](./getting-started/quick-start)).
@@ -109,7 +109,7 @@ gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-ind
 
 - [Windows](./installation/windows), [Linux](./installation/linux), [macOS](./installation/macos): το συμπιεσμένο αρχείο έκδοσης, η εκκίνηση, η εκτέλεση στο παρασκήνιο, το τείχος προστασίας,
   τα προγράμματα οδήγησης GPU.
-- [Docker και Docker Compose](./installation/docker): η εικόνα, τα αρχεία Compose, οι μεταβλητές `.env`, το πρόσθετο αρχείο ρυθμίσεων PostgreSQL.
+- [Docker και Docker Compose](./installation/docker): η εικόνα, τα αρχεία Compose, οι μεταβλητές `.env`, το αρχείο επικάλυψης PostgreSQL.
 - [Επαλήθευση λήψης](./installation/verify-download): αθροίσματα ελέγχου, η υπογραφή χωρίς κλειδί, η προέλευση build, το SmartScreen και το Gatekeeper.
 - [SQLite](./installation/sqlite) και [PostgreSQL με pgvector](./installation/postgresql): οι βάσεις δεδομένων.
 - [Αναβάθμιση](./installation/upgrading), [Δημιουργία αντιγράφων ασφαλείας και επαναφορά](./installation/backup-and-restore), [Απεγκατάσταση](./installation/uninstall).

@@ -16,17 +16,17 @@ contextindex unlock <user>
 ```
 
 Όπως κάθε εντολή, δέχονται το `--data <folder>` για τον κατάλογο δεδομένων ([Αναφορά CLI](./index.md)). Εκτελέστε τις με τον λογαριασμό που
-εκτελεί το σύστημα φιλοξενίας της εφαρμογής web, με τον αντίστοιχο κατάλογο δεδομένων: διαφορετικά, τροποποιούν μια άλλη, ενδεχομένως κενή, εγκατάσταση.
+εκτελεί τον web host, με τον αντίστοιχο κατάλογο δεδομένων: διαφορετικά, τροποποιούν μια άλλη, ενδεχομένως κενή, εγκατάσταση.
 
 ## Κωδικοί πρόσβασης {#passwords}
 
 Οι `setup-admin` και `reset-password` λαμβάνουν τον κωδικό πρόσβασης από τη μεταβλητή περιβάλλοντος **`CONTEXTINDEX_ADMIN_PASSWORD`** όταν είναι
 ορισμένη, διαφορετικά τον ζητούν στο τερματικό χωρίς να εμφανίζουν τους χαρακτήρες που πληκτρολογείτε (το Backspace λειτουργεί, το Enter ολοκληρώνει την εισαγωγή).
 
-- Προτροπές: <span class="ci-msg">Κωδικός πρόσβασης διαχειριστή (τουλάχιστον 12 χαρακτήρες):</span> και <span class="ci-msg">Νέος κωδικός πρόσβασης (τουλάχιστον 12
-  χαρακτήρες):</span>. Ο κωδικός πρόσβασης ζητείται **μία φορά**· δεν υπάρχει επιβεβαίωση, επομένως πληκτρολογήστε προσεκτικά.
+- Προτροπές: <span class="ci-msg">Administrator password (min. 12 characters):</span> και <span class="ci-msg">New password (min. 12
+  characters):</span>. Ο κωδικός πρόσβασης ζητείται **μία φορά**· δεν υπάρχει επιβεβαίωση, επομένως πληκτρολογήστε προσεκτικά.
 - Όταν η είσοδος ανακατευθύνεται (script, διοχέτευση, `docker compose exec -T`), δεν εμφανίζεται προτροπή και η εντολή σταματά με
-  <span class="ci-msg">σφάλμα: Ορίστε το CONTEXTINDEX_ADMIN_PASSWORD όταν η είσοδος ανακατευθύνεται.</span>
+  <span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span>
 - Οι κανόνες για τον κωδικό πρόσβασης είναι ίδιοι με της εφαρμογής web: τουλάχιστον **12 χαρακτήρες** με τουλάχιστον **4 διαφορετικούς χαρακτήρες**· δεν
   απαιτούνται συγκεκριμένες κατηγορίες χαρακτήρων. Μια μεγάλη φράση πρόσβασης είναι αποδεκτή.
 
@@ -48,8 +48,8 @@ contextindex unlock <user>
 | `--display-name <name>` | το όνομα χρήστη | Το όνομα που εμφανίζεται στη διεπαφή. |
 | `--email <address>` | καμία | Προαιρετική διεύθυνση e-mail. Όταν παρέχεται, αποθηκεύεται ως επιβεβαιωμένη. |
 
-Σε περίπτωση επιτυχίας: <span class="ci-msg">Ο διαχειριστής '&lt;user&gt;' δημιουργήθηκε.</span> (και η γραμμή αρχείου καταγραφής
-<span class="ci-msg">Η ρύθμιση πρώτης εκτέλεσης ολοκληρώθηκε: ο διαχειριστής '&lt;user&gt;' δημιουργήθηκε</span>), και στη συνέχεια οι **10
+Σε περίπτωση επιτυχίας: <span class="ci-msg">Administrator '&lt;user&gt;' created.</span> (και η γραμμή αρχείου καταγραφής
+<span class="ci-msg">First-run setup completed: administrator '&lt;user&gt;' created</span>), και στη συνέχεια οι **10
 κωδικοί ανάκτησης** του διαχειριστή, οι οποίοι εκτυπώνονται μόνο αυτή τη φορά:
 
 ```text
@@ -80,9 +80,9 @@ A reset link by e-mail exists only when e-mail (SMTP) is set up under Administra
 
 | Μήνυμα | Κωδικός εξόδου | Αιτία και λύση |
 |---|---|---|
-| <span class="ci-msg">σφάλμα: Υπάρχει ήδη διαχειριστής.</span> | `2` | Η εγκατάσταση έχει ήδη χρήστες. Συνδεθείτε ή χρησιμοποιήστε την `reset-password`. |
-| <span class="ci-msg">σφάλμα: Η επικύρωση απέτυχε: password: Οι κωδικοί πρόσβασης πρέπει να έχουν τουλάχιστον 12 χαρακτήρες.</span> | `2` | Ο κωδικός πρόσβασης είναι πολύ μικρός. Οι υπόλοιποι κανόνες κωδικών πρόσβασης αναφέρονται με τον ίδιο τρόπο, για παράδειγμα <span class="ci-msg">Οι κωδικοί πρόσβασης πρέπει να χρησιμοποιούν τουλάχιστον 4 διαφορετικούς χαρακτήρες.</span> |
-| <span class="ci-msg">σφάλμα: Ορίστε το CONTEXTINDEX_ADMIN_PASSWORD όταν η είσοδος ανακατευθύνεται.</span> | `2` | Δεν υπάρχει τερματικό για την προτροπή. |
+| <span class="ci-msg">error: An administrator already exists.</span> | `2` | Η εγκατάσταση έχει ήδη χρήστες. Συνδεθείτε ή χρησιμοποιήστε την `reset-password`. |
+| <span class="ci-msg">error: Validation failed: password: Passwords must be at least 12 characters.</span> | `2` | Ο κωδικός πρόσβασης είναι πολύ μικρός. Οι υπόλοιποι κανόνες κωδικών πρόσβασης αναφέρονται με τον ίδιο τρόπο, για παράδειγμα <span class="ci-msg">Passwords must use at least 4 different characters.</span> |
+| <span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span> | `2` | Δεν υπάρχει τερματικό για την προτροπή. |
 
 Docker, χωρίς τερματικό:
 
@@ -103,7 +103,7 @@ docker compose exec contextindex contextindex setup-admin admin --display-name "
 
 | Εντολή | Αποτέλεσμα |
 |---|---|
-| `contextindex setup-token` | Αναφέρει αν ένα token είναι έγκυρο: <span class="ci-msg">Ένα token ρύθμισης είναι έγκυρο έως ….</span>, <span class="ci-msg">Το τελευταίο token ρύθμισης έχει λήξει.</span> ή <span class="ci-msg">Δεν έχει εκδοθεί ακόμη token ρύθμισης.</span>, και πού το εκτυπώνει ο διακομιστής. Αποθηκεύεται μόνο η τιμή κατακερματισμού, επομένως το ίδιο το token δεν μπορεί να εμφανιστεί ξανά. |
+| `contextindex setup-token` | Αναφέρει αν ένα token είναι έγκυρο: <span class="ci-msg">A setup token is valid until ….</span>, <span class="ci-msg">The last setup token has expired.</span> ή <span class="ci-msg">No setup token has been issued yet.</span>, και πού το εκτυπώνει ο διακομιστής. Αποθηκεύεται μόνο η τιμή κατακερματισμού, επομένως το ίδιο το token δεν μπορεί να εμφανιστεί ξανά. |
 | `contextindex setup-token --new` | Εκδίδει ένα νέο token και το εκτυπώνει στο ίδιο πλαίσιο αναγγελίας με τον διακομιστή (με τη διεύθυνση ρύθμισης όταν έχει οριστεί το `ContextIndex:PublicBaseUrl`). Το προηγούμενο token παύει να λειτουργεί. Καταγράφεται στο αρχείο ελέγχου ως `setup.token-issued` (ποτέ η τιμή του). |
 
 ```bash
@@ -113,22 +113,22 @@ docker compose exec contextindex contextindex setup-token --new                 
 
 | Μήνυμα | Κωδικός εξόδου | Αιτία |
 |---|---|---|
-| <span class="ci-msg">σφάλμα: Η ρύθμιση έχει ολοκληρωθεί: υπάρχει διαχειριστής, επομένως δεν απαιτείται ούτε γίνεται αποδεκτό token ρύθμισης.</span> | `2` | Η ρύθμιση έχει ολοκληρωθεί· συνδεθείτε. |
+| <span class="ci-msg">error: Setup is complete: an administrator exists, so no setup token is needed or accepted.</span> | `2` | Η ρύθμιση έχει ολοκληρωθεί· συνδεθείτε. |
 
 ## reset-password {#reset-password}
 
 Ορίζει νέο κωδικό πρόσβασης για έναν τοπικό χρήστη, **καταργεί ένα κλείδωμα** και μηδενίζει τον μετρητή αποτυχημένων συνδέσεων. Οι υπάρχουσες συνεδρίες του χρήστη
 αποσυνδέονται (η σφραγίδα ασφαλείας αλλάζει) και η επαναφορά καταγράφεται στο αρχείο ελέγχου (`user.password-reset`, εκτελών `cli`).
 
-Έξοδος: <span class="ci-msg">Ο κωδικός πρόσβασης επαναφέρθηκε· ο λογαριασμός ξεκλειδώθηκε και οι υπάρχουσες συνεδρίες αποσυνδέθηκαν.</span> Για έναν τοπικό λογαριασμό,
-επίσης <span class="ci-msg">Στην επόμενη σύνδεση ο χρήστης αποθηκεύει ένα νέο σύνολο κωδικών ανάκτησης (οι παλιοί δεν λειτουργούν πλέον).</span> Οι δεύτεροι
+Έξοδος: <span class="ci-msg">Password reset; the account is unlocked and existing sessions are signed out.</span> Για έναν τοπικό λογαριασμό,
+επίσης <span class="ci-msg">At the next sign-in the user saves a new set of recovery codes (the old ones no longer work).</span> Οι δεύτεροι
 παράγοντες και τα κλειδιά πρόσβασης διατηρούνται· δείτε την [reset-sign-in-methods](#reset-sign-in-methods).
 
 | Μήνυμα | Κωδικός εξόδου | Αιτία |
 |---|---|---|
-| <span class="ci-msg">σφάλμα: Χρήση: contextindex reset-password &lt;user&gt;</span> | `2` | Δεν δόθηκε όνομα χρήστη. |
-| <span class="ci-msg">σφάλμα: Ο χρήστης δεν βρέθηκε.</span> | `2` | Δεν υπάρχει χρήστης με αυτό το όνομα χρήστη (το όνομα χρήστη, όχι το εμφανιζόμενο όνομα ή το e-mail). |
-| <span class="ci-msg">σφάλμα: Οι κωδικοί πρόσβασης πρέπει να έχουν τουλάχιστον 12 χαρακτήρες.</span> | `2` | Ο νέος κωδικός πρόσβασης παραβιάζει έναν κανόνα κωδικών πρόσβασης (πολλοί κανόνες παρατίθενται σε μία γραμμή). |
+| <span class="ci-msg">error: Usage: contextindex reset-password &lt;user&gt;</span> | `2` | Δεν δόθηκε όνομα χρήστη. |
+| <span class="ci-msg">error: User not found.</span> | `2` | Δεν υπάρχει χρήστης με αυτό το όνομα χρήστη (το όνομα χρήστη, όχι το εμφανιζόμενο όνομα ή το e-mail). |
+| <span class="ci-msg">error: Passwords must be at least 12 characters.</span> | `2` | Ο νέος κωδικός πρόσβασης παραβιάζει έναν κανόνα κωδικών πρόσβασης (πολλοί κανόνες παρατίθενται σε μία γραμμή). |
 
 ```bash
 contextindex reset-password admin
@@ -150,28 +150,28 @@ Remove-Item Env:CONTEXTINDEX_ADMIN_PASSWORD
 παράγοντα ενός τοπικού λογαριασμού, τερματίζει τις συνεδρίες του και καταργεί τις απομνημονευμένες συσκευές· στην επόμενη σύνδεση ο χρήστης αποθηκεύει νέους κωδικούς ανάκτησης και ρυθμίζει
 ξανά έναν δεύτερο παράγοντα, αν απαιτείται. Ο κωδικός πρόσβασης δεν αλλάζει. Καταγράφεται στο αρχείο ελέγχου ως `user.sign-in-methods-reset`.
 
-Έξοδος: <span class="ci-msg">Οι δεύτεροι παράγοντες και τα κλειδιά πρόσβασης του χρήστη '&lt;user&gt;' αφαιρέθηκαν· οι υπάρχουσες συνεδρίες αποσυνδέθηκαν.</span>
-<span class="ci-msg">Στην επόμενη σύνδεση ο χρήστης αποθηκεύει ένα νέο σύνολο κωδικών ανάκτησης και ρυθμίζει ξανά έναν δεύτερο παράγοντα, αν
-απαιτείται.</span>
+Έξοδος: <span class="ci-msg">The second factors and passkeys of '&lt;user&gt;' were removed; existing sessions are signed out.</span>
+<span class="ci-msg">At the next sign-in the user saves a new set of recovery codes and sets up a second factor again if one is
+required.</span>
 
 | Μήνυμα | Κωδικός εξόδου | Αιτία |
 |---|---|---|
-| <span class="ci-msg">σφάλμα: Χρήση: contextindex reset-sign-in-methods &lt;user&gt;</span> | `2` | Δεν δόθηκε όνομα χρήστη. |
-| <span class="ci-msg">σφάλμα: Ο χρήστης δεν βρέθηκε.</span> | `2` | Λανθασμένο όνομα χρήστη. |
-| <span class="ci-msg">σφάλμα: Ο λογαριασμός συνδέεται μέσω παρόχου ταυτότητας· οι μέθοδοι σύνδεσής του διαχειρίζονται εκεί.</span> | `2` | Λογαριασμός ενιαίας σύνδεσης. |
+| <span class="ci-msg">error: Usage: contextindex reset-sign-in-methods &lt;user&gt;</span> | `2` | Δεν δόθηκε όνομα χρήστη. |
+| <span class="ci-msg">error: User not found.</span> | `2` | Λανθασμένο όνομα χρήστη. |
+| <span class="ci-msg">error: The account signs in with an identity provider; its sign-in methods are managed there.</span> | `2` | Λογαριασμός ενιαίας σύνδεσης. |
 
 ## unlock {#unlock}
 
-Καταργεί ένα **Κλείδωμα σύνδεσης** χωρίς να αλλάζει τον κωδικό πρόσβασης. Μετά από 5 αποτυχημένες συνδέσεις, ένας λογαριασμός κλειδώνεται για 15 λεπτά· η `unlock`
+Καταργεί ένα **κλείδωμα σύνδεσης** χωρίς να αλλάζει τον κωδικό πρόσβασης. Μετά από 5 αποτυχημένες συνδέσεις, ένας λογαριασμός κλειδώνεται για 15 λεπτά· η `unlock`
 τερματίζει αμέσως το κλείδωμα και μηδενίζει τον μετρητή. Καταγράφεται στο αρχείο ελέγχου ως `user.unlocked`. Στη διεπαφή web, οι διαχειριστές κάνουν το
 ίδιο με το κουμπί [Ξεκλείδωμα](../administration/users-and-access.mdx#unlock-an-account) ενός κλειδωμένου λογαριασμού.
 
-Έξοδος: <span class="ci-msg">Ο χρήστης '&lt;user&gt;' ξεκλειδώθηκε.</span> Η εντολή εκτελείται επιτυχώς ακόμη και όταν ο λογαριασμός δεν ήταν κλειδωμένος.
+Έξοδος: <span class="ci-msg">User '&lt;user&gt;' unlocked.</span> Η εντολή εκτελείται επιτυχώς ακόμη και όταν ο λογαριασμός δεν ήταν κλειδωμένος.
 
 | Μήνυμα | Κωδικός εξόδου | Αιτία |
 |---|---|---|
-| <span class="ci-msg">σφάλμα: Χρήση: contextindex unlock &lt;user&gt;</span> | `2` | Δεν δόθηκε όνομα χρήστη. |
-| <span class="ci-msg">σφάλμα: Ο χρήστης δεν βρέθηκε.</span> | `2` | Λανθασμένο όνομα χρήστη. |
+| <span class="ci-msg">error: Usage: contextindex unlock &lt;user&gt;</span> | `2` | Δεν δόθηκε όνομα χρήστη. |
+| <span class="ci-msg">error: User not found.</span> | `2` | Λανθασμένο όνομα χρήστη. |
 
 Η `unlock` δεν ενεργοποιεί έναν λογαριασμό με κατάσταση **Απενεργοποιημένο**· ένας διαχειριστής τον ενεργοποιεί από τη *Διαχείριση → Χρήστες & πρόσβαση*.
 

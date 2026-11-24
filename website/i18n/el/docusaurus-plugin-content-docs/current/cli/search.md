@@ -51,16 +51,16 @@ contextindex search <query> [--project <id>] [--mode hybrid|keyword|semantic] [-
 
 | Προειδοποίηση (stderr) | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-msg">προειδοποίηση: Κανένα έργο με δικαίωμα ανάγνωσης δεν αντιστοιχεί στο αίτημα.</span> | Δεν υπάρχουν έργα ή το `--project` ορίζει ένα αναγνωριστικό που δεν υπάρχει. | `contextindex projects list`. |
-| <span class="ci-msg">προειδοποίηση: Το μοντέλο ενσωματώσεων «&lt;profile&gt;» δεν είναι διαθέσιμο: Τα αρχεία μοντέλου για το «&lt;model&gt;» δεν είναι εγκατεστημένα. Πραγματοποιήστε λήψη τους από τη διαδρομή Διαχείριση &gt; Μοντέλα ενσωματώσεων ή εκτελέστε την εντολή «contextindex models download &lt;model&gt;» ή αντιγράψτε τα model.onnx, tokenizer.json στο &lt;data&gt;/models/&lt;model&gt;.</span> | Το μοντέλο ενσωματώσεων του έργου δεν βρίσκεται σε αυτόν τον κατάλογο δεδομένων. | [`contextindex models download`](./models.md) και, στη συνέχεια, [`contextindex index`](./index-command.md) για τη δημιουργία ενσωματώσεων για τα τμήματα που εκκρεμούν. |
-| <span class="ci-msg">προειδοποίηση: Η σημασιολογική αναζήτηση δεν είναι διαθέσιμη για τα επιλεγμένα έργα· τα αποτελέσματα βασίζονται μόνο σε λέξεις-κλειδιά.</span> | Ακολουθεί την παραπάνω προειδοποίηση στην υβριδική λειτουργία. | Όπως παραπάνω. Στη λειτουργία `semantic`, η αναζήτηση επιστρέφει αντί αυτού 0 αποτελέσματα. |
+| <span class="ci-msg">warning: No readable projects match the request.</span> | Δεν υπάρχουν έργα ή το `--project` ορίζει ένα αναγνωριστικό που δεν υπάρχει. | `contextindex projects list`. |
+| <span class="ci-msg">warning: Embedding model '&lt;profile&gt;' is unavailable: Model files for '&lt;model&gt;' are not installed. Download them under Administration &gt; Embedding models or run 'contextindex models download &lt;model&gt;', or copy model.onnx, tokenizer.json into &lt;data&gt;/models/&lt;model&gt;.</span> | Το μοντέλο ενσωματώσεων του έργου δεν βρίσκεται σε αυτόν τον κατάλογο δεδομένων. | [`contextindex models download`](./models.md) και, στη συνέχεια, [`contextindex index`](./index-command.md) για τη δημιουργία ενσωματώσεων για τα τμήματα που εκκρεμούν. |
+| <span class="ci-msg">warning: Semantic search is unavailable for the selected projects; results are keyword-only.</span> | Ακολουθεί την παραπάνω προειδοποίηση στην υβριδική λειτουργία. | Όπως παραπάνω. Στη λειτουργία `semantic`, η αναζήτηση επιστρέφει αντί αυτού 0 αποτελέσματα. |
 
 ## Σφάλματα {#errors}
 
 | Μήνυμα | Κωδικός εξόδου | Αιτία |
 |---|---|---|
-| <span class="ci-msg">σφάλμα: Χρήση: contextindex search &lt;query&gt; [--project id] [--mode hybrid\|keyword\|semantic]</span> | `2` | Δεν δόθηκε ερώτημα. |
-| <span class="ci-msg">σφάλμα: Η λειτουργία πρέπει να είναι hybrid, keyword ή semantic.</span> | `2` | Διαφορετική τιμή για το `--mode`. |
+| <span class="ci-msg">error: Usage: contextindex search &lt;query&gt; [--project id] [--mode hybrid\|keyword\|semantic]</span> | `2` | Δεν δόθηκε ερώτημα. |
+| <span class="ci-msg">error: Mode must be hybrid, keyword or semantic.</span> | `2` | Διαφορετική τιμή για το `--mode`. |
 
 Μια αναζήτηση χωρίς αποτελέσματα δεν αποτελεί σφάλμα: κωδικός εξόδου `0`.
 

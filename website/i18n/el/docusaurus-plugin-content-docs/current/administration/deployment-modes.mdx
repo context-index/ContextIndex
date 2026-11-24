@@ -1,17 +1,17 @@
 ---
 title: "Τοπική και κεντρική λειτουργία"
-description: "Μια προσωπική εγκατάσταση σε έναν υπολογιστή ή ένας κοινόχρηστος διακομιστής ομάδας: τι αλλάζει η λειτουργία ανάπτυξης, πώς να τη ρυθμίσετε και πώς να εκτελέσετε την κεντρική λειτουργία πίσω από έναν αντίστροφο διαμεσολαβητή."
+description: "Μια προσωπική εγκατάσταση σε έναν υπολογιστή ή ένας κοινόχρηστος διακομιστής ομάδας: τι αλλάζει η λειτουργία ανάπτυξης, πώς να τη ρυθμίσετε και πώς να εκτελέσετε την κεντρική λειτουργία πίσω από έναν αντίστροφο διακομιστή μεσολάβησης."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
 
-Το ContextIndex εκτελείται σε μία από δύο **λειτουργίες ανάπτυξης**. Η λειτουργία ορίζεται μόνο μέσω ρυθμίσεων, ποτέ από τη διεπαφή, και τίθεται σε ισχύ
+Το ContextIndex εκτελείται σε μία από δύο **λειτουργίες ανάπτυξης**. Η λειτουργία ορίζεται μόνο μέσω διαμόρφωσης, ποτέ από τη διεπαφή, και τίθεται σε ισχύ
 κατά την επόμενη εκκίνηση:
 
-| Λειτουργία | Για | Ρύθμιση |
+| Λειτουργία | Για | Διαμόρφωση |
 |---|---|---|
 | **Τοπική** (η προεπιλογή) | Ένα άτομο στον δικό του υπολογιστή: ο διακομιστής δέχεται συνδέσεις μόνο σε αυτόν τον υπολογιστή και το άτομο στο πληκτρολόγιο θεωρείται έμπιστο. | `ContextIndex:DeploymentMode=Local` ή καμία ρύθμιση |
-| **Κεντρική** | Ένας διακομιστής ομάδας στον οποίο συνδέονται άλλοι υπολογιστές μέσω του δικτύου, συνήθως πίσω από έναν αντίστροφο διαμεσολαβητή με HTTPS. | `ContextIndex:DeploymentMode=Central` |
+| **Κεντρική** | Ένας διακομιστής ομάδας στον οποίο συνδέονται άλλοι υπολογιστές μέσω του δικτύου, συνήθως πίσω από έναν αντίστροφο διακομιστή μεσολάβησης με HTTPS. | `ContextIndex:DeploymentMode=Central` |
 
 ```json title="appsettings.json"
 {
@@ -25,7 +25,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Το ίδιο με μεταβλητές περιβάλλοντος (για Docker και υπηρεσίες): `ContextIndex__DeploymentMode=Central`,
 `ContextIndex__PublicBaseUrl=https://contextindex.example.org`, `ContextIndex__AllowedSourceRoots__0=/srv/sources`. Κάθε κλειδί παρατίθεται
-στην [αναφορά ρυθμίσεων](./configuration-reference).
+στην [αναφορά διαμόρφωσης](./configuration-reference).
 
 ## Πού εμφανίζεται η λειτουργία {#where-you-see-the-mode}
 
@@ -63,11 +63,11 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|---|
 | Διεύθυνση ακρόασης | `http://127.0.0.1:5184`, εκτός αν έχει ρυθμιστεί κάποια διεύθυνση (`urls`, `ASPNETCORE_URLS` ή `Kestrel:Endpoints:Http:Url`). Ο διακομιστής δεν γίνεται ποτέ προσβάσιμος από άλλους υπολογιστές κατά λάθος. | Οι ρυθμισμένες διευθύνσεις. |
 | Αποδεκτά ονόματα host | `localhost`, `127.0.0.1` και `[::1]` όταν το `AllowedHosts` είναι κενό ή `*` (προστασία από επιθέσεις DNS rebinding). | Το `AllowedHosts` όπως έχει ρυθμιστεί. |
-| Αρχική ρύθμιση κατά την πρώτη εκτέλεση | Απαιτείται το [token ρύθμισης](../getting-started/first-run-setup#the-setup-token), ακόμη και σε πρόγραμμα περιήγησης στον ίδιο υπολογιστή. | Το ίδιο. |
+| Ρύθμιση πρώτης εκτέλεσης | Απαιτείται το [token ρύθμισης](../getting-started/first-run-setup#the-setup-token), ακόμη και σε πρόγραμμα περιήγησης στον ίδιο υπολογιστή. | Το ίδιο. |
 | Αποτυχημένες συνδέσεις | Τα απευθείας αιτήματα από τον ίδιο υπολογιστή δεν κλειδώνουν ποτέ έναν λογαριασμό (το άτομο στο πληκτρολόγιο δεν μπορεί να αποκλείσει τον εαυτό του). Τα αιτήματα από άλλους υπολογιστές μπορούν να τον κλειδώσουν. | 5 λανθασμένοι κωδικοί πρόσβασης κλειδώνουν έναν τοπικό λογαριασμό για 15 λεπτά. |
 | Cookie σύνδεσης | Αποστέλλεται μέσω HTTP και HTTPS. | Επισημαίνεται ως *Secure* (μόνο HTTPS), εκτός αν `ContextIndex:AllowInsecureHttp=true`. |
 | HSTS | Όχι. | Η κεφαλίδα `Strict-Transport-Security` στις αποκρίσεις HTTPS. |
-| Κεφαλίδες αντίστροφου διαμεσολαβητή | Αγνοούνται. | `X-Forwarded-For`, `X-Forwarded-Proto` και `X-Forwarded-Host` από έμπιστους διαμεσολαβητές (βλ. παρακάτω). |
+| Κεφαλίδες αντίστροφου διακομιστή μεσολάβησης | Αγνοούνται. | `X-Forwarded-For`, `X-Forwarded-Proto` και `X-Forwarded-Host` από έμπιστους διακομιστές μεσολάβησης (βλ. παρακάτω). |
 | Φάκελοι πηγών | Χωρίς `AllowedSourceRoots`: οποιοσδήποτε φάκελος σε τοπική σταθερή μονάδα δίσκου του υπολογιστή (όχι ο κατάλογος δεδομένων). | Μόνο φάκελοι κάτω από το `AllowedSourceRoots`. Χωρίς ρίζες, δεν μπορεί να ευρετηριαστεί κανένας τοπικός φάκελος. |
 | Ανάμειξη Git worktree σε ένα έργο («Αυτόματα») | Να επιτρέπεται με προειδοποίηση. | Αποκλεισμός. Βλ. [Ρυθμίσεις](./settings). |
 | Οδηγός δημιουργίας έργου | <span class="ci-ui">Τοπική λειτουργία: φάκελοι σε αυτόν τον υπολογιστή</span> | <span class="ci-ui">Κεντρική λειτουργία: διαδρομές στον διακομιστή</span> (<span class="ci-ui">Οι διαδρομές είναι φάκελοι στον διακομιστή του ContextIndex, όχι στον υπολογιστή σας. Μπορούν να προστεθούν μόνο φάκελοι μέσα στο AllowedSourceRoots.</span>) |
@@ -78,7 +78,8 @@ import Screenshot from '@site/src/components/Screenshot';
 
 :::tip[Κεντρική λειτουργία με SQLite]
 
-Η κεντρική λειτουργία λειτουργεί με τη SQLite, αλλά το πακέτο διαγνωστικών αναφέρει τότε <span class="ci-msg">Κεντρική λειτουργία με SQLite: συνιστάται η PostgreSQL για ταυτόχρονους χρήστες και ευρετηρίαση.</span> Η SQLite επιτρέπει μία εκτέλεση ευρετηρίασης κάθε φορά· η PostgreSQL δύο από προεπιλογή. Βλ.
+Η κεντρική λειτουργία λειτουργεί με τη SQLite, αλλά το πακέτο διαγνωστικών αναφέρει τότε <span class="ci-msg">Central mode on SQLite: PostgreSQL is
+recommended for concurrent users and indexing.</span> Η SQLite επιτρέπει μία εκτέλεση ευρετηρίασης κάθε φορά· η PostgreSQL δύο από προεπιλογή. Βλ.
 [Βάση δεδομένων](./database) και [PostgreSQL](../installation/postgresql).
 
 :::
@@ -111,53 +112,53 @@ import Screenshot from '@site/src/components/Screenshot';
 Οι διαδρομές δικτύου (UNC) γίνονται δεκτές μόνο κάτω από μια ρίζα που είναι και η ίδια διαδρομή UNC. Οι φάκελοι που καταχωρίστηκαν πριν από την εφαρμογή της πολιτικής παρατίθενται
 στην ίδια σελίδα μαζί με τη ρύθμιση που θα τους επέτρεπε· βλ. [Διαγνωστικά](./diagnostics#source-folder-policy).
 
-## Κεντρική λειτουργία πίσω από έναν αντίστροφο διαμεσολαβητή {#central-mode-behind-a-reverse-proxy}
+## Κεντρική λειτουργία πίσω από έναν αντίστροφο διακομιστή μεσολάβησης {#central-mode-behind-a-reverse-proxy}
 
-Η συνήθης διάταξη περιλαμβάνει έναν αντίστροφο διαμεσολαβητή (nginx, Caddy, Traefik, IIS, έναν εξισορροπητή φορτίου στο cloud) που τερματίζει το HTTPS και προωθεί τα αιτήματα στο ContextIndex
+Η συνήθης διάταξη περιλαμβάνει έναν αντίστροφο διακομιστή μεσολάβησης (nginx, Caddy, Traefik, IIS, έναν εξισορροπητή φορτίου στο cloud) που τερματίζει το HTTPS και προωθεί τα αιτήματα στο ContextIndex
 μέσω HTTP σε μια εσωτερική διεύθυνση.
 
 | Κλειδί | Τι να ορίσετε |
 |---|---|
 | `ContextIndex:DeploymentMode` | `Central` |
 | `ContextIndex:PublicBaseUrl` | Η διεύθυνση που πληκτρολογούν οι χρήστες, για παράδειγμα `https://contextindex.example.org`. Χρησιμοποιείται για τα μεταδεδομένα OAuth των απομακρυσμένων πελατών MCP και ως προεπιλεγμένη διεύθυνση για συνδέσμους στις ειδοποιήσεις. |
-| `ContextIndex:AllowInsecureHttp` | `true` μόνο όταν το TLS τερματίζεται στον διαμεσολαβητή και η πρόσβαση στο ίδιο το ContextIndex γίνεται μέσω απλού HTTP. |
-| `ContextIndex:TrustedProxies` | Οι διευθύνσεις IP των διαμεσολαβητών των οποίων οι κεφαλίδες προώθησης θεωρούνται έμπιστες, για παράδειγμα `[ "10.0.0.5" ]`. |
-| `ContextIndex:TrustedNetworks` | Δίκτυα έμπιστων διαμεσολαβητών σε σημειογραφία CIDR, για παράδειγμα `[ "10.0.0.0/8" ]`. |
+| `ContextIndex:AllowInsecureHttp` | `true` μόνο όταν το TLS τερματίζεται στον διακομιστή μεσολάβησης και η πρόσβαση στο ίδιο το ContextIndex γίνεται μέσω απλού HTTP. |
+| `ContextIndex:TrustedProxies` | Οι διευθύνσεις IP των διακομιστών μεσολάβησης των οποίων οι κεφαλίδες προώθησης θεωρούνται έμπιστες, για παράδειγμα `[ "10.0.0.5" ]`. |
+| `ContextIndex:TrustedNetworks` | Δίκτυα έμπιστων διακομιστών μεσολάβησης σε σημειογραφία CIDR, για παράδειγμα `[ "10.0.0.0/8" ]`. |
 | `AllowedHosts` | Το δημόσιο όνομα host, για παράδειγμα `contextindex.example.org` (φιλτράρισμα host του ASP.NET Core). |
 | `urls` ή `ASPNETCORE_URLS` | Η εσωτερική διεύθυνση στην οποία δέχεται συνδέσεις το ContextIndex, για παράδειγμα `http://0.0.0.0:8080`. |
 
-Εφαρμόζονται μόνο οι κεφαλίδες προώθησης από έμπιστους διαμεσολαβητές: η διεύθυνση πελάτη στο αρχείο ελέγχου, τα όρια ρυθμού αιτημάτων και το κλείδωμα σύνδεσης
-αντιστοιχούν τότε στον πραγματικό πελάτη, όχι στον διαμεσολαβητή. Μια μη έγκυρη καταχώριση διακόπτει την εκκίνηση με το μήνυμα
-<span class="ci-msg">ContextIndex:TrustedProxies: «…» δεν είναι διεύθυνση IP.</span> ή <span class="ci-msg">ContextIndex:TrustedNetworks:
-«…» δεν είναι δίκτυο CIDR (π.χ. 10.0.0.0/8).</span>
+Εφαρμόζονται μόνο οι κεφαλίδες προώθησης από έμπιστους διακομιστές μεσολάβησης: η διεύθυνση πελάτη στο αρχείο ελέγχου, τα όρια ρυθμού αιτημάτων και το κλείδωμα σύνδεσης
+αντιστοιχούν τότε στον πραγματικό πελάτη, όχι στον διακομιστή μεσολάβησης. Μια μη έγκυρη καταχώριση διακόπτει την εκκίνηση με το μήνυμα
+<span class="ci-msg">ContextIndex:TrustedProxies: '…' is not an IP address.</span> ή <span class="ci-msg">ContextIndex:TrustedNetworks:
+'…' is not a CIDR network (e.g. 10.0.0.0/8).</span>
 
 ### Μηνύματα κατά την εκκίνηση {#messages-at-startup}
 
 | Μήνυμα (αρχείο καταγραφής διακομιστή) | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-msg">Η κεντρική λειτουργία παρέχει απλό HTTP σε διεύθυνση που δεν είναι loopback. Χρησιμοποιήστε HTTPS ή έναν αντίστροφο διαμεσολαβητή που τερματίζει το TLS (και ορίστε ContextIndex:AllowInsecureHttp=true μόνο πίσω από έναν τέτοιο διαμεσολαβητή).</span> | Η κεντρική λειτουργία δέχεται συνδέσεις μέσω `http://` σε διεύθυνση δικτύου χωρίς `AllowInsecureHttp`. | Παρέχετε HTTPS ή τοποθετήστε έναν διαμεσολαβητή TLS μπροστά από τον διακομιστή και ορίστε `AllowInsecureHttp=true`. |
-| <span class="ci-msg">Ο διακομιστής εξουσιοδότησης OAuth δεν είναι διαθέσιμος: στην κεντρική λειτουργία, ο εκδότης και ο πόρος του δεν πρέπει να λαμβάνονται από την κεφαλίδα Host του αιτήματος. Ρυθμίστε το ContextIndex:PublicBaseUrl (ή ρητά το AllowedHosts) και επανεκκινήστε τον διακομιστή.</span> | Κεντρική λειτουργία με ενεργοποιημένο τον διακομιστή OAuth, αλλά χωρίς `PublicBaseUrl` και χωρίς ρητή λίστα `AllowedHosts`. Τα αιτήματα προς τα τελικά σημεία OAuth απορρίπτονται. | Ορίστε το `ContextIndex:PublicBaseUrl`. |
+| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | Η κεντρική λειτουργία δέχεται συνδέσεις μέσω `http://` σε διεύθυνση δικτύου χωρίς `AllowInsecureHttp`. | Παρέχετε HTTPS ή τοποθετήστε έναν διακομιστή μεσολάβησης TLS μπροστά από τον διακομιστή και ορίστε `AllowInsecureHttp=true`. |
+| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Κεντρική λειτουργία με ενεργοποιημένο τον διακομιστή OAuth, αλλά χωρίς `PublicBaseUrl` και χωρίς ρητή λίστα `AllowedHosts`. Τα αιτήματα προς τα τελικά σημεία OAuth απορρίπτονται. | Ορίστε το `ContextIndex:PublicBaseUrl`. |
 
-Το [πακέτο διαγνωστικών](./monitoring#the-diagnostics-package) παραθέτει επίσης ευρήματα ρυθμίσεων, για παράδειγμα
-<span class="ci-msg">Κεντρική λειτουργία χωρίς AllowedSourceRoots: δεν μπορούν να καταχωριστούν τοπικοί φάκελοι πηγών.</span>,
-<span class="ci-msg">Το AllowInsecureHttp είναι ενεργοποιημένο· βεβαιωθείτε ότι υπάρχει αντίστροφος διαμεσολαβητής που τερματίζει το TLS μπροστά από τον διακομιστή.</span> και
-<span class="ci-msg">Ο διακομιστής OAuth είναι ενεργοποιημένος στην κεντρική λειτουργία χωρίς PublicBaseUrl· τα URL μεταδεδομένων προκύπτουν από τα αιτήματα.</span>
+Το [πακέτο διαγνωστικών](./monitoring#the-diagnostics-package) παραθέτει επίσης ευρήματα διαμόρφωσης, για παράδειγμα
+<span class="ci-msg">Central mode without AllowedSourceRoots: no local source folders can be registered.</span>,
+<span class="ci-msg">AllowInsecureHttp is enabled; make sure a TLS-terminating reverse proxy is in front of the server.</span> και
+<span class="ci-msg">The OAuth server is enabled in central mode without PublicBaseUrl; metadata URLs are derived from requests.</span>
 
 ## Περιπτώσεις χρήσης {#use-cases}
 
 - **Φορητός υπολογιστής προγραμματιστή.** Διατηρήστε την προεπιλογή. Δεν χρειάζεται καμία ρύθμιση· ο διακομιστής είναι προσβάσιμος μόνο από αυτόν τον υπολογιστή και η Συνομιλία AI,
   η αναζήτηση και οι πελάτες MCP στον ίδιο υπολογιστή λειτουργούν αμέσως.
-- **Μια μικρή ομάδα σε έναν διακομιστή.** Κεντρική λειτουργία, PostgreSQL, αντίστροφος διαμεσολαβητής με HTTPS, `PublicBaseUrl` και
+- **Μια μικρή ομάδα σε έναν διακομιστή.** Κεντρική λειτουργία, PostgreSQL, αντίστροφος διακομιστής μεσολάβησης με HTTPS, `PublicBaseUrl` και
   `AllowedSourceRoots` ορισμένο στον φάκελο όπου έχουν εξαχθεί τα αποθετήρια. Προσθέστε τους χρήστες στη σελίδα
   [Χρήστες & πρόσβαση](./users-and-access) ή συνδέστε τον εταιρικό πάροχο ταυτότητας με [ενιαία σύνδεση](./single-sign-on).
-- **Docker.** Η εικόνα του container εκτελείται στην τοπική λειτουργία και δέχεται συνδέσεις στη θύρα 8080 του container (`ASPNETCORE_URLS=http://+:8080`).
-  Ο πρώτος διαχειριστής χρειάζεται το token ρύθμισης από το αρχείο καταγραφής του container (`docker compose logs contextindex`), όπως σε κάθε αρχική
-  ρύθμιση κατά την πρώτη εκτέλεση. Για μια ομάδα, ορίστε `ContextIndex__DeploymentMode=Central`. Βλ. [Docker](../installation/docker).
+- **Docker.** Η εικόνα του κοντέινερ εκτελείται στην τοπική λειτουργία και δέχεται συνδέσεις στη θύρα 8080 του κοντέινερ (`ASPNETCORE_URLS=http://+:8080`).
+  Ο πρώτος διαχειριστής χρειάζεται το token ρύθμισης από το αρχείο καταγραφής του κοντέινερ (`docker compose logs contextindex`), όπως σε κάθε
+  ρύθμιση πρώτης εκτέλεσης. Για μια ομάδα, ορίστε `ContextIndex__DeploymentMode=Central`. Βλ. [Docker](../installation/docker).
 
 ## Σχετικές σελίδες {#related-pages}
 
-- [Αρχική ρύθμιση κατά την πρώτη εκτέλεση](../getting-started/first-run-setup): το token ρύθμισης.
+- [Ρύθμιση πρώτης εκτέλεσης](../getting-started/first-run-setup): το token ρύθμισης.
 - [Ενιαία σύνδεση](./single-sign-on).
 - [Ενίσχυση ασφάλειας](./security-hardening).
-- [Αναφορά ρυθμίσεων](./configuration-reference).
-- [Εκτέλεση ως υπηρεσία](./running-as-a-service): το σύστημα φιλοξενίας ιστού ως υπηρεσία Windows, υπηρεσία systemd ή πράκτορας launchd.
+- [Αναφορά διαμόρφωσης](./configuration-reference).
+- [Εκτέλεση ως υπηρεσία](./running-as-a-service): ο web host ως υπηρεσία Windows, υπηρεσία systemd ή πράκτορας launchd.
