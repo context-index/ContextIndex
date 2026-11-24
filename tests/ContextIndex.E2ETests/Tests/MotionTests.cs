@@ -13,6 +13,9 @@ namespace ContextIndex.E2ETests.Tests;
 public sealed class MotionTests(AssistantServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<AssistantServerFixture>(fixture, playwright), IClassFixture<AssistantServerFixture>
 {
+    /// <summary>These tests check the full animations (and emulate reduced motion where they check the reduced versions).</summary>
+    protected override ReducedMotion Motion => ReducedMotion.NoPreference;
+
     private static string? Screenshots => Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } directory ? directory : null;
 
     private static readonly string[] Ids = ["A1", "A2", "A3", "A4", "A5", "A6", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9"];
