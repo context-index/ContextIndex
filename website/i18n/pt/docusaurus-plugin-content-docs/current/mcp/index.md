@@ -14,17 +14,17 @@ do Git, o índice ou a configuração do ContextIndex.
 
 | | Local (stdio) | Remoto (Streamable HTTP) |
 |---|---|---|
-| Como funciona | O agente inicia `contextindex mcp`, um comando da [CLI](../cli/mcp.md), como processo subordinado e comunica com ele através de stdin e stdout | O agente liga-se a `http(s)://<host>/mcp` de um anfitrião Web do ContextIndex em execução |
+| Como funciona | O agente inicia `contextindex mcp`, um comando da [CLI](../cli/mcp.md), como processo subordinado e comunica com ele através de stdin e stdout | O agente liga-se a `http(s)://<host>/mcp` de um anfitrião web do ContextIndex em execução |
 | Onde | Na máquina onde o agente é executado, junto do índice (o diretório de dados) | Qualquer máquina que consiga aceder ao servidor |
 | Autenticação | Nenhuma: quem puder ler o diretório de dados pode ler todos os projetos nele contidos | Uma [chave de API](./remote-mcp.md#api-keys) ou um [token de acesso OAuth](./remote-mcp.md#oauth) de um utilizador |
 | O que pode ver | Todos os projetos ativados do índice local | Os projetos ativados que o utilizador pode ler (uma chave de API pode ser ainda mais limitada a determinados projetos) |
-| Base de dados | Abre o índice só de leitura; nunca cria, atualiza ou altera uma base de dados | A ligação do próprio anfitrião Web |
+| Base de dados | Abre o índice só de leitura; nunca cria, atualiza ou altera uma base de dados | A ligação do próprio anfitrião web |
 | Limite de pedidos | Nenhum | Balde de tokens por chave de API, utilizador ou endereço (`RemoteMcp:RequestsPerMinute`, predefinição 240) |
 | Análise | As chamadas a ferramentas são registadas com o transporte `stdio` e o autor da chamada `local` | As chamadas a ferramentas são registadas com o transporte `http` e o utilizador, o ID da chave de API ou o ID do cliente OAuth |
 | Utilização típica | A máquina do próprio programador com o ContextIndex instalado localmente | Um servidor de equipa (modo Central) ou um contentor |
 
 Ambos os transportes disponibilizam as mesmas ferramentas com os mesmos argumentos e resultados; a [referência das ferramentas](./tools.md) aplica-se a ambos. Podem
-ser utilizados ao mesmo tempo: vários agentes podem executar o seu próprio servidor stdio enquanto o anfitrião Web disponibiliza `/mcp`.
+ser utilizados ao mesmo tempo: vários agentes podem executar o seu próprio servidor stdio enquanto o anfitrião web disponibiliza `/mcp`.
 
 :::tip[Qual devo utilizar?]
 
@@ -41,18 +41,18 @@ Quando um cliente se liga (`initialize`), o ContextIndex comunica:
 | Campo | Valor |
 |---|---|
 | `serverInfo.name` | `contextindex` |
-| `serverInfo.version` | A versão do produto, a mesma de `contextindex --version` e da interface Web (por exemplo, `0.9.0-beta.1`) |
+| `serverInfo.version` | A versão do produto, a mesma de `contextindex --version` e da interface web (por exemplo, `0.9.0-beta.1`) |
 | `capabilities` | `tools` e `logging`. Não existem recursos MCP nem prompts: `resources/list` e `prompts/list` respondem com o erro JSON-RPC `-32601` (<span class="ci-msg">Method 'resources/list' is not available.</span>). |
 | `instructions` | As instruções do servidor apresentadas abaixo. A maioria dos agentes adiciona-as ao seu prompt de sistema. |
 
 As instruções do servidor, palavra por palavra:
 
-> O ContextIndex fornece conhecimento só de leitura, sustentado nas fontes, sobre projetos de software indexados (documentação, código-fonte, esquemas
-> de base de dados e respetivas relações). Comece por search_knowledge; abra o texto completo com get_document; utilize get_table_details,
-> get_entity_relationships, trace_dependencies e analyze_impact para questões estruturais. Para subprojetos, soluções, áreas de trabalho,
-> módulos, camadas e a organização de um projeto, chame get_project_structure (get_project_information lista pastas de origem, não
-> subprojetos). Os resultados indicam o projeto, o caminho e os números de linha. Certeza das relações: verified (comprovada por um analisador/compilador),
-> documented (declarada na documentação), inferred (potencial; apenas quando includeInferred=true).
+> ContextIndex provides read-only, source-backed knowledge about indexed software projects (documentation, source code, database
+> schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
+> get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
+> modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
+> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
 Cada ferramenta inclui as anotações MCP `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` e
 `openWorldHint: false`. Assim, os clientes que pedem confirmação antes de executar ferramentas de «escrita» podem permitir a sua execução sem pedir confirmação.
@@ -75,9 +75,9 @@ O transporte HTTP é Streamable HTTP **sem estado**:
 ## O que nunca faz {#what-it-never-does}
 
 - **Sem escritas.** Nenhuma ferramenta modifica ficheiros de origem, documentação, histórico do Git, índice, definições, utilizadores ou chaves. A indexação, a
-  configuração de projetos e a administração só estão disponíveis na interface Web, na HTTP API (com uma sessão de navegador) e na CLI.
+  configuração de projetos e a administração só estão disponíveis na interface web, na HTTP API (com uma sessão de navegador) e na CLI.
 - **Nada fora do índice.** As ferramentas devolvem o que foi indexado. Não abrem ficheiros arbitrários, não executam comandos nem acedem à rede.
-- **Sem conversa nem modelos.** O MCP não expõe o Chat de IA nem a administração de modelos.
+- **Sem chat nem modelos.** O MCP não expõe o Chat de IA nem a administração de modelos.
 - **Sem segredos.** Os resultados nunca contêm chaves de API, tokens ou cadeias de ligação. Os caminhos das pastas de origem no servidor só são apresentados a
   quem pode gerir o projeto; as chaves de API, os tokens OAuth e o servidor stdio local nunca os veem.
 - **Sem informações sobre outros projetos.** Os resultados estão limitados aos projetos que o autor da chamada pode ler. Um projeto que o autor da chamada não pode
@@ -98,13 +98,13 @@ Cada entidade e relação num resultado inclui um **grau de certeza**:
 | `inferred` | Deduzido por heurísticas (correspondências de nomes, menções no texto, convenções de nomenclatura): apenas uma relação potencial | Não: passe `includeInferred=true` ou `minimumCertainty=inferred` |
 | `unknown` | Não foi possível determinar o destino (uma referência não resolvida ou ambígua) | Não: comunicado como referências não resolvidas |
 
-As evidências também indicam a origem de um facto: `scope` (uma cópia de trabalho `local` ou uma fonte `approved`), o `branch` e o `commit` do Git,
+As evidências também indicam a origem de um facto: `scope` (uma cópia de trabalho `local` ou uma origem `approved`), a `branch` e o `commit` do Git,
 e `uncommitted` para ficheiros com alterações locais. Os agentes que têm de se basear em conhecimento revisto passam `approvedOnly=true` e/ou
 `committedOnly=true`. A [referência das ferramentas](./tools.md#common-filters) explica estes filtros.
 
 ## Casos de utilização {#use-cases}
 
-- **Antes de alterar uma tabela:** «Que aplicações, serviços, tabelas e acionadores podem ser afetados se alterar a tabela Orders?»
+- **Antes de alterar uma tabela:** «Que aplicações, serviços, tabelas e triggers podem ser afetados se alterar a tabela Orders?»
   O agente chama `analyze_impact` e obtém uma resposta agrupada com caminhos de dependências, grau de certeza e referências a ficheiros e linhas.
 - **Integração inicial:** «Como está organizado este repositório e o que depende do módulo de faturação?» → `get_project_structure`,
   `get_architecture_map`, `trace_dependencies`.

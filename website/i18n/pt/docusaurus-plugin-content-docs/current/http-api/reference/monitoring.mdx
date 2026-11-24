@@ -1,6 +1,6 @@
 ---
 title: Monitorização
-description: Os endpoints de Monitorização da HTTP API do ContextIndex com acesso, parâmetros, corpos de pedido e resposta, códigos de estado e exemplos de curl.
+description: Os endpoints de monitorização da HTTP API do ContextIndex com acesso, parâmetros, corpos de pedido e resposta, códigos de estado e exemplos de curl.
 toc_max_heading_level: 2
 ---
 
@@ -15,20 +15,20 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 
 | Endpoint | Resumo | Acesso |
 |---|---|---|
-| [`GET /api/v1/monitoring/notifications`](#get-monitoring-notifications) | Notificações na aplicação (alertas de estado de funcionamento) visíveis a quem faz o pedido: alertas do projeto para quem tem acesso de leitura ao projeto, alertas do sistema para administradores. | Sessão |
-| [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Confirmar uma notificação (alertas do projeto: gestores do projeto; alertas do sistema: administradores). | Sessão |
+| [`GET /api/v1/monitoring/notifications`](#get-monitoring-notifications) | Notificações na aplicação (alertas de estado) visíveis para o autor do pedido: alertas de projeto para os leitores do projeto, alertas do sistema para os administradores. | Sessão |
+| [`POST /api/v1/monitoring/notifications/{id}/acknowledge`](#post-monitoring-notifications-id-acknowledge) | Confirmar uma notificação (alertas de projeto: gestores do projeto; alertas do sistema: administradores). | Sessão |
 | [`GET /api/v1/monitoring/projects/{projectId}/indexing`](#get-monitoring-projects-projectid-indexing) | Estatísticas de indexação de um projeto: ficheiros, conteúdo, durações, débito, atualidade, modelo de embedding, estimativa de reindexação e histórico de desempenho das execuções. | Sessão |
-| [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Relatório de qualidade do conhecimento: relações por resolver, referências a documentos quebradas, problemas de hierarquia, entidades duplicadas e sem documentação. | Sessão |
-| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Utilização da HTTP API e do MCP de um projeto (intervalo 15m … 1y, ou from/to; operações e códigos de estado, sem discriminação por utilizador ou por chave). | Sessão |
-| [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Execuções de indexação dos projetos com acesso de leitura, com tempos por fase, filtráveis por projeto, estado, acionador, intervalo de datas e ficheiro. | Sessão |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Uma execução de indexação: métricas, tempos, progresso em tempo real e contagens de diagnóstico. | Sessão |
-| [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Registo cronológico e pesquisável de uma execução de indexação (Debug/Information/Warning/Error; filtrar por nível, etapa, ficheiro e texto). | Sessão |
+| [`GET /api/v1/monitoring/projects/{projectId}/quality`](#get-monitoring-projects-projectid-quality) | Relatório de qualidade do conhecimento: relações não resolvidas, referências de documentos quebradas, problemas de hierarquia, entidades duplicadas e não documentadas. | Sessão |
+| [`GET /api/v1/monitoring/projects/{projectId}/usage`](#get-monitoring-projects-projectid-usage) | Utilização da API HTTP e do MCP de um projeto (intervalo 15m … 1y, ou from/to; operações e códigos de estado, sem discriminação por utilizador ou por chave). | Sessão |
+| [`GET /api/v1/monitoring/indexing/runs`](#get-monitoring-indexing-runs) | Execuções de indexação de projetos legíveis com tempos por fase, filtráveis por projeto, estado, acionador, intervalo de datas e ficheiro. | Sessão |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}`](#get-monitoring-indexing-runs-runid) | Uma execução de indexação: métricas, tempos, progresso em direto e contagens de diagnósticos. | Sessão |
+| [`GET /api/v1/monitoring/indexing/runs/{runId}/log`](#get-monitoring-indexing-runs-runid-log) | Registo cronológico e pesquisável de uma execução de indexação (Debug/Information/Warning/Error; filtrar por nível, fase, ficheiro e texto). | Sessão |
 | [`GET /api/v1/monitoring/indexing/runs/{runId}/log/export`](#get-monitoring-indexing-runs-runid-log-export) | Exportar o registo de uma execução de indexação em JSON ou CSV (caminhos do servidor ocultados). | Sessão |
-| [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Colocar na fila uma execução que volta a tentar processar os ficheiros com falhas de uma execução (gestores do projeto). | Sessão |
+| [`POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed`](#post-monitoring-indexing-runs-runid-retry-failed) | Colocar em fila uma execução que volta a tentar os ficheiros com falha de uma execução (gestores do projeto). | Sessão |
 
 ## `GET /api/v1/monitoring/notifications` {#get-monitoring-notifications}
 
-Notificações na aplicação (alertas de estado de funcionamento) visíveis a quem faz o pedido: alertas do projeto para quem tem acesso de leitura ao projeto, alertas do sistema para administradores.
+Notificações na aplicação (alertas de estado) visíveis para o autor do pedido: alertas de projeto para os leitores do projeto, alertas do sistema para os administradores.
 
 | | |
 |---|---|
@@ -40,7 +40,7 @@ Notificações na aplicação (alertas de estado de funcionamento) visíveis a q
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | consulta | string | não |  | Apenas este projeto (ID do projeto). Omita para incluir todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
 | `includeResolved` | consulta | booleano | não | `false` | Devolver também as notificações resolvidas. |
 | `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
 
@@ -64,7 +64,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/monitoring/notifications/{id}/acknowledge` {#post-monitoring-notifications-id-acknowledge}
 
-Confirmar uma notificação (alertas do projeto: gestores do projeto; alertas do sistema: administradores).
+Confirmar uma notificação (alertas de projeto: gestores do projeto; alertas do sistema: administradores).
 
 | | |
 |---|---|
@@ -78,7 +78,7 @@ Confirmar uma notificação (alertas do projeto: gestores do projeto; alertas do
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `id` | caminho | inteiro (int64) | sim |  | ID da notificação.<br/>Intervalo: de 1 até ao limite do servidor. |
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -114,7 +114,7 @@ Estatísticas de indexação de um projeto: ficheiros, conteúdo, durações, d�
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | caminho | string | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
 | `history` | consulta | inteiro (int32) | não | `50` | Número de execuções recentes no histórico de desempenho.<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
@@ -137,7 +137,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/quality` {#get-monitoring-projects-projectid-quality}
 
-Relatório de qualidade do conhecimento: relações por resolver, referências a documentos quebradas, problemas de hierarquia, entidades duplicadas e sem documentação.
+Relatório de qualidade do conhecimento: relações não resolvidas, referências de documentos quebradas, problemas de hierarquia, entidades duplicadas e não documentadas.
 
 | | |
 |---|---|
@@ -149,7 +149,7 @@ Relatório de qualidade do conhecimento: relações por resolver, referências a
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | caminho | string | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
 
 **Respostas**
 
@@ -171,7 +171,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/projects/{projectId}/usage` {#get-monitoring-projects-projectid-usage}
 
-Utilização da HTTP API e do MCP de um projeto (intervalo 15m … 1y, ou from/to; operações e códigos de estado, sem discriminação por utilizador ou por chave).
+Utilização da API HTTP e do MCP de um projeto (intervalo 15m … 1y, ou from/to; operações e códigos de estado, sem discriminação por utilizador ou por chave).
 
 | | |
 |---|---|
@@ -183,11 +183,11 @@ Utilização da HTTP API e do MCP de um projeto (intervalo 15m … 1y, ou from/t
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | caminho | string | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
-| `range` | consulta | string | não | `24h` | Período que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
-| `groupBy` | consulta | string | não | `operation` | Dimensão pela qual agrupar (sem dados por utilizador ou por chave).<br/>Valores comuns:<br/>- `operation`: Endpoint ou ferramenta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio |
-| `from` | consulta | string (date-time) | não |  | Início do período (ISO 8601, recomenda-se UTC). |
-| `to` | consulta | string (date-time) | não |  | Fim do período (ISO 8601); por predefinição, agora. |
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
+| `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
+| `groupBy` | consulta | cadeia de caracteres | não | `operation` | Dimensão pela qual agrupar (sem dados por utilizador ou por chave).<br/>Valores comuns:<br/>- `operation`: Endpoint ou ferramenta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio |
+| `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
+| `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 
 **Respostas**
 
@@ -209,7 +209,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs` {#get-monitoring-indexing-runs}
 
-Execuções de indexação dos projetos com acesso de leitura, com tempos por fase, filtráveis por projeto, estado, acionador, intervalo de datas e ficheiro.
+Execuções de indexação de projetos legíveis com tempos por fase, filtráveis por projeto, estado, acionador, intervalo de datas e ficheiro.
 
 | | |
 |---|---|
@@ -221,13 +221,13 @@ Execuções de indexação dos projetos com acesso de leitura, com tempos por fa
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | consulta | string | não |  | Apenas este projeto (ID do projeto). Omita para incluir todos os projetos a que pode aceder. |
-| `status` | consulta | string | não |  | Apenas execuções com este estado.<br/>Valores comuns:<br/>- `Queued`: Em espera<br/>- `Running`: Em curso<br/>- `Succeeded`: Concluída<br/>- `CompletedWithErrors`: Concluída com erros nos ficheiros<br/>- `Failed`: Falhou<br/>- `Cancelled`: Cancelada<br/>- `Interrupted`: Interrompida por um reinício |
-| `trigger` | consulta | string | não |  | Apenas execuções iniciadas desta forma.<br/>Valores comuns:<br/>- `Manual`: Interface de utilizador<br/>- `Schedule`: Intervalo<br/>- `Watch`: Monitor de ficheiros<br/>- `Startup`: Arranque do servidor<br/>- `Api`: HTTP API<br/>- `Cli`: Linha de comandos<br/>- `ConfigurationChange`: Alteração da configuração do projeto<br/>- `StorageMigration`: Alteração da base de dados |
-| `from` | consulta | string (date-time) | não |  | Início do período (ISO 8601, recomenda-se UTC). |
-| `to` | consulta | string (date-time) | não |  | Fim do período (ISO 8601); por predefinição, agora. |
-| `file` | consulta | string | não |  | Apenas entradas deste ficheiro (caminho ou parte dele). |
-| `fullRebuild` | consulta | booleano | não | `false` | Ler novamente todos os ficheiros em vez de apenas os alterados. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `status` | consulta | cadeia de caracteres | não |  | Apenas execuções com este estado.<br/>Valores comuns:<br/>- `Queued`: Em espera<br/>- `Running`: Em curso<br/>- `Succeeded`: Concluída<br/>- `CompletedWithErrors`: Concluída com erros nos ficheiros<br/>- `Failed`: Falhou<br/>- `Cancelled`: Cancelada<br/>- `Interrupted`: Interrompida por um reinício |
+| `trigger` | consulta | cadeia de caracteres | não |  | Apenas execuções iniciadas desta forma.<br/>Valores comuns:<br/>- `Manual`: Interface de utilizador<br/>- `Schedule`: Intervalo<br/>- `Watch`: Monitor de ficheiros<br/>- `Startup`: Arranque do servidor<br/>- `Api`: HTTP API<br/>- `Cli`: Linha de comandos<br/>- `ConfigurationChange`: Alteração da configuração do projeto<br/>- `StorageMigration`: Alteração da base de dados |
+| `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
+| `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
+| `file` | consulta | cadeia de caracteres | não |  | Apenas entradas deste ficheiro (caminho, ou parte dele). |
+| `fullRebuild` | consulta | booleano | não | `false` | Voltar a ler todos os ficheiros em vez de apenas os alterados. |
 | `offset` | consulta | inteiro (int32) | não | `0` | Número de itens a ignorar (paginação).<br/>Intervalo: de 0 até ao limite do servidor. |
 | `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
 
@@ -251,7 +251,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}` {#get-monitoring-indexing-runs-runid}
 
-Uma execução de indexação: métricas, tempos, progresso em tempo real e contagens de diagnóstico.
+Uma execução de indexação: métricas, tempos, progresso em direto e contagens de diagnósticos.
 
 | | |
 |---|---|
@@ -263,7 +263,7 @@ Uma execução de indexação: métricas, tempos, progresso em tempo real e cont
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `runId` | caminho | string (uuid) | sim |  | ID da execução de indexação. |
+| `runId` | caminho | cadeia de caracteres (uuid) | sim |  | ID da execução de indexação. |
 
 **Respostas**
 
@@ -285,7 +285,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/monitoring/indexing/runs/{runId}/log` {#get-monitoring-indexing-runs-runid-log}
 
-Registo cronológico e pesquisável de uma execução de indexação (Debug/Information/Warning/Error; filtrar por nível, etapa, ficheiro e texto).
+Registo cronológico e pesquisável de uma execução de indexação (Debug/Information/Warning/Error; filtrar por nível, fase, ficheiro e texto).
 
 | | |
 |---|---|
@@ -297,11 +297,11 @@ Registo cronológico e pesquisável de uma execução de indexação (Debug/Info
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `runId` | caminho | string (uuid) | sim |  | ID da execução de indexação. |
-| `level` | consulta | string | não |  | Nível mínimo de registo.<br/>Valores comuns:<br/>- `debug`: Tudo<br/>- `information`: Informação e níveis superiores<br/>- `warning`: Avisos e erros<br/>- `error`: Apenas erros |
-| `stage` | consulta | string | não |  | Apenas entradas desta etapa de indexação, por exemplo read, analyze, embed ou store. |
-| `file` | consulta | string | não |  | Apenas entradas deste ficheiro (caminho ou parte dele). |
-| `q` | consulta | string | não |  | Apenas entradas cuja mensagem ou caminho contenha este texto (sem distinção entre maiúsculas e minúsculas). |
+| `runId` | caminho | cadeia de caracteres (uuid) | sim |  | ID da execução de indexação. |
+| `level` | consulta | cadeia de caracteres | não |  | Nível mínimo de registo.<br/>Valores comuns:<br/>- `debug`: Tudo<br/>- `information`: Informação e níveis superiores<br/>- `warning`: Avisos e erros<br/>- `error`: Apenas erros |
+| `stage` | consulta | cadeia de caracteres | não |  | Apenas entradas desta fase de indexação, por exemplo read, analyze, embed ou store. |
+| `file` | consulta | cadeia de caracteres | não |  | Apenas entradas deste ficheiro (caminho, ou parte dele). |
+| `q` | consulta | cadeia de caracteres | não |  | Apenas entradas cuja mensagem ou caminho contém este texto (sem distinção entre maiúsculas e minúsculas). |
 | `descending` | consulta | booleano | não | `false` | Entradas mais recentes primeiro. |
 | `offset` | consulta | inteiro (int32) | não | `0` | Número de itens a ignorar (paginação).<br/>Intervalo: de 0 até ao limite do servidor. |
 | `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
@@ -338,12 +338,12 @@ Exportar o registo de uma execução de indexação em JSON ou CSV (caminhos do 
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `runId` | caminho | string (uuid) | sim |  | ID da execução de indexação. |
-| `format` | consulta | string, um de `json`, `csv` | não | `json` | Formato de exportação.<br/>Valores permitidos:<br/>- `json`: Array JSON<br/>- `csv`: CSV com uma linha de cabeçalho |
-| `level` | consulta | string | não |  | Nível mínimo de registo.<br/>Valores comuns:<br/>- `debug`: Tudo<br/>- `information`: Informação e níveis superiores<br/>- `warning`: Avisos e erros<br/>- `error`: Apenas erros |
-| `stage` | consulta | string | não |  | Apenas entradas desta etapa de indexação, por exemplo read, analyze, embed ou store. |
-| `file` | consulta | string | não |  | Apenas entradas deste ficheiro (caminho ou parte dele). |
-| `q` | consulta | string | não |  | Apenas entradas cuja mensagem ou caminho contenha este texto (sem distinção entre maiúsculas e minúsculas). |
+| `runId` | caminho | cadeia de caracteres (uuid) | sim |  | ID da execução de indexação. |
+| `format` | consulta | cadeia de caracteres, um de `json`, `csv` | não | `json` | Formato de exportação.<br/>Valores permitidos:<br/>- `json`: Array JSON<br/>- `csv`: CSV com uma linha de cabeçalho |
+| `level` | consulta | cadeia de caracteres | não |  | Nível mínimo de registo.<br/>Valores comuns:<br/>- `debug`: Tudo<br/>- `information`: Informação e níveis superiores<br/>- `warning`: Avisos e erros<br/>- `error`: Apenas erros |
+| `stage` | consulta | cadeia de caracteres | não |  | Apenas entradas desta fase de indexação, por exemplo read, analyze, embed ou store. |
+| `file` | consulta | cadeia de caracteres | não |  | Apenas entradas deste ficheiro (caminho, ou parte dele). |
+| `q` | consulta | cadeia de caracteres | não |  | Apenas entradas cuja mensagem ou caminho contém este texto (sem distinção entre maiúsculas e minúsculas). |
 
 **Respostas**
 
@@ -365,7 +365,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/monitoring/indexing/runs/{runId}/retry-failed` {#post-monitoring-indexing-runs-runid-retry-failed}
 
-Coloca na fila uma execução que tenta processar novamente os ficheiros com falhas de uma execução (gestores de projetos).
+Colocar em fila uma execução que volta a tentar os ficheiros com falha de uma execução (gestores do projeto).
 
 | | |
 |---|---|
@@ -379,8 +379,8 @@ Coloca na fila uma execução que tenta processar novamente os ficheiros com fal
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `runId` | caminho | cadeia de caracteres (uuid) | sim |  | ID da execução de indexação. |
-| `fullRebuild` | consulta | booleano | não | `false` | Volta a ler todos os ficheiros em vez de apenas os alterados. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (preenchidos aqui). |
+| `fullRebuild` | consulta | booleano | não | `false` | Voltar a ler todos os ficheiros em vez de apenas os alterados. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -405,7 +405,7 @@ curl -X POST \
 
 ## Esquemas {#schemas}
 
-Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades seguem a convenção `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades usam `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
 
 ### `DuplicateEntity` {#schema-duplicateentity}
 

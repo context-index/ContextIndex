@@ -1,9 +1,9 @@
 ---
 title: Executar como serviço
-description: "Execute o anfitrião Web do ContextIndex como um serviço do Windows, um serviço systemd ou um agente launchd: o comportamento do anfitrião sob um gestor de serviços, o diretório de dados de um serviço, a unidade systemd com o seu reforço de segurança e acesso à GPU, as atualizações e a utilização da CLI com um serviço."
+description: "Execute o anfitrião web do ContextIndex como um serviço do Windows, um serviço systemd ou um agente launchd: o comportamento do anfitrião sob um gestor de serviços, o diretório de dados de um serviço, a unidade systemd com o seu reforço de segurança e acesso à GPU, as atualizações e a utilização da CLI com um serviço."
 ---
 
-O anfitrião Web é executado nativamente como um **serviço do Windows** e como um **serviço systemd**, e o pacote para macOS inclui um exemplo
+O anfitrião web é executado nativamente como um **serviço do Windows** e como um **serviço systemd**, e o pacote para macOS inclui um exemplo
 para **launchd**. O anfitrião deteta o gestor de serviços que o iniciou. Quando é iniciado a partir de uma consola, em Docker, pelo launchd ou por testes,
 comporta-se exatamente como antes.
 
@@ -105,7 +105,7 @@ como o utilizador do serviço, para que os novos ficheiros lhe pertençam:
 sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info
 ```
 
-No Windows, o conjunto de chaves pertence à conta do serviço; utilize a interface Web para tudo o que envolva segredos guardados. Consulte
+No Windows, o conjunto de chaves pertence à conta do serviço; utilize a interface web para tudo o que envolva segredos guardados. Consulte
 [Referência da CLI](../cli/index.md#the-data-directory).
 
 ## Serviço do Windows {#windows-service}
@@ -175,7 +175,7 @@ unidade aponta para a pasta da versão a partir da qual a CLI é executada.
 |---|---|
 | `Type=notify` | O anfitrião comunica que está pronto e que está a encerrar. |
 | `User=contextindex`, `Group=contextindex` | Um utilizador do sistema dedicado, sem shell de início de sessão. |
-| `WorkingDirectory=/opt/contextindex/current/web`, `ExecStart=/opt/contextindex/current/web/ContextIndex.Web` | O anfitrião Web da versão em utilização. |
+| `WorkingDirectory=/opt/contextindex/current/web`, `ExecStart=/opt/contextindex/current/web/ContextIndex.Web` | O anfitrião web da versão em utilização. |
 | `Environment=ContextIndex__DataDirectory=/var/lib/contextindex` | Sempre explícito (veja [acima](#data-directory-of-a-service)). |
 | `StateDirectory=contextindex`, `StateDirectoryMode=0700` | O systemd cria o diretório de dados para o utilizador do serviço. |
 | `CacheDirectory=contextindex`, `Environment=XDG_CACHE_HOME=/var/cache/contextindex` | Caches de bibliotecas nativas, por exemplo a cache de shaders Vulkan do Chat de IA. |
@@ -241,4 +241,4 @@ utilizador; aplicam-se as [regras do diretório de dados](#data-directory-of-a-s
 - [contextindex service](../cli/service.md): o comando, as suas opções, a saída e os códigos de saída.
 - [O diretório de dados](./data-directory.md) e [Modos de implementação](./deployment-modes.mdx).
 - Instalação em [Windows](../installation/windows.md), [Linux](../installation/linux.md) e [macOS](../installation/macos.md).
-- [Atualizar](../installation/upgrading.md).
+- [Atualização](../installation/upgrading.md).

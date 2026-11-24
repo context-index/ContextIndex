@@ -140,7 +140,7 @@ passo de teste: recusa de versões mais recentes e inválidas, os responsáveis,
 - **As migrações de dados têm de ser idempotentes** e não podem depender do modelo atual do EF.
 - **Ambos os fornecedores, sempre.** Uma alteração para apenas um fornecedor é um erro; os testes do PostgreSQL são executados em CI.
 - **Regras de versões.** São permitidas novas migrações numa versão MINOR; uma versão PATCH só pode conter uma migração quando esta corrige problemas de dados ou
-  de esquema ([Contribuir e versões](./contributing.md#versioning)).
+  de esquema ([Contribuições e versões](./contributing.md#versioning)).
 - **Sem regressos a versões anteriores.** Todos os anfitriões recusam uma base de dados com migrações ou uma versão do esquema de conhecimento que desconheçam. Reverter significa
   restaurar a cópia de segurança efetuada antes da atualização ([Atualização](../installation/upgrading.md)).
 

@@ -5,15 +5,15 @@ description: "Da transferência à primeira pesquisa e ao primeiro agente de pro
 
 import Screenshot from '@site/src/components/Screenshot';
 
-Esta página segue o caminho mais curto: o ficheiro comprimido da versão na sua própria máquina, SQLite, modo Local. Os passos demoram cerca de cinco minutos;
-a indexação demora mais em repositórios grandes (alguns segundos para um pequeno, cerca de três minutos para um repositório com 6,000 ficheiros).
+Esta página segue o caminho mais curto: o arquivo da versão na sua própria máquina, SQLite, modo Local. Os passos demoram cerca de cinco minutos;
+a indexação demora mais em repositórios grandes (alguns segundos para um pequeno, cerca de três minutos para um repositório com 6 000 ficheiros).
 Para Docker, consulte [Docker e Docker Compose](../installation/docker); para todos os detalhes de uma plataforma, consulte [Instalação](../installation/).
 
 ## 1. Transferir {#1-download}
 
-Transfira o ficheiro comprimido para o seu sistema a partir da página **GitHub Releases** do projeto, juntamente com o ficheiro `SHA256SUMS.txt`:
+Transfira o arquivo para o seu sistema a partir da página **GitHub Releases** do projeto, juntamente com o ficheiro `SHA256SUMS.txt`:
 
-| Sistema | Ficheiro comprimido |
+| Sistema | Arquivo |
 |---|---|
 | Windows x64 | `contextindex-<version>-win-x64.zip` |
 | Linux x64 | `contextindex-<version>-linux-x64.tar.gz` |
@@ -35,7 +35,7 @@ A assinatura de `SHA256SUMS.txt`, a imagem Docker e os avisos do SmartScreen e d
 
 ## 2. Extrair e iniciar {#2-extract-and-start}
 
-Extraia o ficheiro comprimido para uma pasta à sua escolha. Contém uma pasta, `contextindex-<version>-<platform>`, com `web/` (o anfitrião
+Extraia o arquivo para uma pasta à sua escolha. Contém uma pasta, `contextindex-<version>-<platform>`, com `web/` (o anfitrião
 web) e `cli/` (a ferramenta de linha de comandos e o servidor MCP local).
 
 ```powershell
@@ -79,10 +79,10 @@ info: Microsoft.Hosting.Lifetime[14]
 +-----------------------------------------------------------------------+
 ```
 
-O bloco emoldurado mostra o **token de configuração** de utilização única de que precisa no passo seguinte (o token acima é um exemplo). É válido durante 30
+O painel emoldurado mostra o **token de configuração** de utilização única de que precisa no passo seguinte (o token acima é um exemplo). É válido durante 30
 minutos; a página de configuração permite pedir um novo.
 
-Mantenha a janela aberta: fechá-la para o ContextIndex. Para o executar em segundo plano ou no arranque, consulte a página da sua plataforma em
+Mantenha a janela aberta: fechá-la termina o ContextIndex. Para o executar em segundo plano ou no arranque, consulte a página da sua plataforma em
 [Instalação](../installation/).
 
 ## 3. Criar o administrador {#3-create-the-administrator}
@@ -130,7 +130,7 @@ ativada por predefinição).
    <span class="ci-ui">Adicionar pasta</span> e introduza um <span class="ci-ui">Nome da pasta</span> (um identificador curto, como `src` ou `docs`)
    e o <span class="ci-ui">Caminho absoluto</span> de uma pasta nesta máquina, por exemplo `C:\src\my-service` ou
    `/home/me/src/my-service`. Um repositório Git é reconhecido automaticamente. A pasta é apenas lida, nunca modificada.
-4. **Indexação**: mantenha o agendamento <span class="ci-ui">Predefinição do sistema</span> (na configuração inicial, a cada 30 minutos, apenas os ficheiros alterados)
+4. **Indexação**: mantenha o agendamento <span class="ci-ui">Predefinição do sistema</span> (por predefinição, a cada 30 minutos, apenas os ficheiros alterados)
    ou escolha <span class="ci-ui">Quando há alterações</span> para indexar pouco depois de cada alteração.
 5. **Rever**: selecione <span class="ci-ui">Criar e iniciar indexação</span>.
 
@@ -143,7 +143,7 @@ possível pesquisá-lo, mas não foi possível ler alguns ficheiros ou pastas: o
 
 Abra **Pesquisar**, escreva uma pergunta ou um nome, por exemplo `how is an order cancelled` ou `OrderStatus`, e prima Enter. Os resultados
 mostram o projeto, o ficheiro, os números de linha e um excerto; selecione um para ler o documento. A pesquisa híbrida (a predefinição) combina
-a pesquisa por palavras-chave e a pesquisa semântica. Consulte [Pesquisa](../user-guide/search).
+a pesquisa por palavras-chave e a pesquisa semântica. Consulte [Pesquisar](../user-guide/search).
 
 ## 7. Ligar o seu agente de programação (MCP) {#7-connect-your-coding-agent-mcp}
 
@@ -202,6 +202,6 @@ O separador <span class="ci-ui">Remoto · HTTP</span> da mesma página contém o
 |---|---|
 | Executar o ContextIndex em segundo plano ou no arranque | [Windows](../installation/windows), [Linux](../installation/linux), [macOS](../installation/macos) |
 | Compreender os projetos, as pastas, os fragmentos e o grafo | [Conceitos e glossário](./concepts) |
-| Fazer perguntas numa conversa com um modelo local | [Modelos de IA locais](../user-guide/local-ai-models), [Chat de IA](../user-guide/ai-chat) |
+| Fazer perguntas num chat com um modelo local | [Modelos de IA locais](../user-guide/local-ai-models), [Chat de IA](../user-guide/ai-chat) |
 | Configurar um servidor para uma equipa | [Modos de implementação](../administration/deployment-modes), [PostgreSQL com pgvector](../installation/postgresql) |
 | Fazer uma cópia de segurança da sua instalação | [Cópia de segurança e restauro](../installation/backup-and-restore) |

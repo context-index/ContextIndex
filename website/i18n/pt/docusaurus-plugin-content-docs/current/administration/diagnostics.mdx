@@ -12,7 +12,7 @@ ambiente, armazenamento e erros recentes.</span>
 
 <Screenshot
   name="diagnostics/page"
-  alt="A página Diagnóstico: os mosaicos de contagem, as informações de Sistema e Armazenamento e ferramentas, a política de pastas de origem e os erros de indexação recentes"
+  alt="A página Diagnóstico: os cartões de contagem, as informações de Sistema e Armazenamento e ferramentas, a política de pastas de origem e os erros de indexação recentes"
   marks={[
     {n: 1, region: 'tiles'},
     {n: 2, region: 'system'},
@@ -23,7 +23,7 @@ ambiente, armazenamento e erros recentes.</span>
 />
 
 1. As contagens: <span class="ci-ui">Utilizadores</span>, <span class="ci-ui">Chaves de API ativas</span>, <span class="ci-ui">Projetos</span> (com
-   <span class="ci-ui">… pastas de origem</span>) e <span class="ci-ui">Eventos de auditoria</span>. Cada mosaico abre a respetiva página.
+   <span class="ci-ui">… pastas de origem</span>) e <span class="ci-ui">Eventos de auditoria</span>. Cada cartão abre a respetiva página.
 2. <span class="ci-ui">Sistema</span> ([abaixo](#system)).
 3. <span class="ci-ui">Armazenamento e ferramentas</span> ([abaixo](#storage-and-tools)).
 4. <span class="ci-ui">Política de pastas de origem</span> ([abaixo](#source-folder-policy)).
@@ -43,7 +43,7 @@ que abre `/health` num novo separador.
 | <span class="ci-ui">Tempo de atividade</span> | Há quanto tempo o processo do servidor está em execução. |
 | <span class="ci-ui">Memória</span> | A memória do processo (conjunto de trabalho) e do respetivo heap gerido (`GC`). |
 | <span class="ci-ui">Processadores</span> | Os processadores lógicos que o processo pode utilizar. |
-| <span class="ci-ui">Modo de implementação</span> | `Local` ou `Central` ([Modo Local e Central](./deployment-modes)). |
+| <span class="ci-ui">Modo de implementação</span> | `Local` ou `Central` ([Modos Local e Central](./deployment-modes)). |
 | <span class="ci-ui">URL base público</span> | `ContextIndex:PublicBaseUrl` ou `–`. |
 | <span class="ci-ui">MCP remoto (Streamable HTTP)</span> | Ativado ou Desativado, com <span class="ci-ui">… pedidos/minuto</span>. |
 | <span class="ci-ui">Início de sessão externo (OIDC)</span> | Desativado, ou Ativado com o texto do botão e a autoridade ([Início de sessão único](./single-sign-on)). |
@@ -105,7 +105,7 @@ Causas e soluções: [Problemas de indexação](../troubleshooting/indexing-prob
 ## O endpoint de estado {#the-health-endpoint}
 
 `GET /health` responde sem início de sessão: `Healthy` (HTTP 200) quando a base de dados de gestão responde; caso contrário, `Unhealthy` (HTTP 503).
-Destina-se a balanceadores de carga, verificações de estado do Docker e sistemas de monitorização. Não é redirecionado para a configuração da primeira execução.
+Destina-se a balanceadores de carga, verificações de estado do Docker e sistemas de monitorização. Não é redirecionado para a configuração inicial.
 
 ## Casos de utilização {#use-cases}
 
@@ -113,10 +113,10 @@ Destina-se a balanceadores de carga, verificações de estado do Docker e sistem
   [pacote de diagnóstico](./monitoring#the-diagnostics-package), que contém todas estas informações sem segredos.
 - **Após uma atualização.** Verifique a versão, o estado da base de dados e a política de pastas de origem: as pastas registadas antes da versão 1.0 podem
   violá-la.
-- **«As refs Git não são indexadas.»** Consulte Git: <span class="ci-ui">Não disponível</span> significa que o Git não está no PATH do servidor.
+- **«As refs Git não são indexadas.»** Veja a linha Git: <span class="ci-ui">Não disponível</span> significa que o Git não está no PATH do servidor.
 
 ## Páginas relacionadas {#related-pages}
 
 - [Definições de monitorização](./monitoring): o pacote de diagnóstico, a retenção e os alertas.
 - [O diretório de dados](./data-directory).
-- [Modo Local e Central](./deployment-modes).
+- [Modos Local e Central](./deployment-modes).

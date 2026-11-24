@@ -14,7 +14,7 @@ contextindex index [project ...] [--full] [--data <data-directory>]
 
 | Argumento / opção | Predefinição | Efeito |
 |---|---|---|
-| `project ...` | todos os projetos **ativados** | IDs dos projetos a indexar, um após o outro, pela ordem indicada. Um projeto indicado pelo nome é indexado mesmo que esteja desativado. |
+| `project ...` | todos os projetos **ativados** | IDs dos projetos a indexar, um após o outro, pela ordem indicada. Um projeto indicado explicitamente é indexado mesmo que esteja desativado. |
 | `--full` | desativada (incremental) | Uma reconstrução completa: todos os ficheiros são analisados novamente, e não apenas os alterados. |
 
 ## O que faz uma execução {#what-a-run-does}

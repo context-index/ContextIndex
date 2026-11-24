@@ -3,9 +3,9 @@ title: HTTP API
 description: A HTTP API com versões em /api/v1, a sua referência interativa em /api/docs, o documento OpenAPI, os grupos de endpoints, as convenções e exemplos comuns.
 ---
 
-O ContextIndex tem uma HTTP API JSON em **`/api/v1`**. A interface Web, os scripts, as tarefas de CI e outras ferramentas usam a mesma API: pesquisa,
+O ContextIndex tem uma HTTP API JSON em **`/api/v1`**. A interface web, os scripts, as tarefas de CI e outras ferramentas usam a mesma API: pesquisa,
 documentos, grafo de conhecimento, análise de impacto, informações dos projetos e estado da indexação para todos os que têm acesso de leitura; gestão
-de projetos, conversas, monitorização, notificações e administração para utilizadores com sessão iniciada.
+de projetos, chat, monitorização, notificações e administração para utilizadores com sessão iniciada.
 
 Esta secção explica como usar a API. A referência de cada endpoint, parâmetro e resposta está em dois locais: a
 [Referência da API](./http-api/reference) deste site, gerada a partir do documento OpenAPI desta versão, e a referência
@@ -16,13 +16,13 @@ interativa da **sua própria instância** em `/api/docs`, gerada a partir do có
 | Esta página | Onde encontrar a referência, os grupos de endpoints, as convenções, exemplos |
 | [Autenticação](./authentication.md) | Sessão do navegador, chaves de API, tokens de acesso OAuth, o cabeçalho CSRF, que endpoints exigem cada função |
 | [Erros](./errors.md) | O formato de detalhes do problema e cada problema, estado e código com a respetiva causa e solução |
-| [Versões e limites](./versioning.md) | Política de versões, limites de frequência, tamanhos de página e limites do tamanho dos pedidos |
+| [Versionamento e limites](./versioning.md) | Política de versões, limites de pedidos, tamanhos de página e limites do tamanho dos pedidos |
 | [Referência da API](./http-api/reference) | Cada endpoint com o respetivo acesso, parâmetros, corpos do pedido e da resposta, códigos de estado e um exemplo de `curl` |
 
 ## A referência interativa: /api/docs {#the-interactive-reference-apidocs}
 
 Abra **`http(s)://<your host>/api/docs`** no navegador, por exemplo `http://127.0.0.1:5184/api/docs` numa instalação local. Na
-interface Web, a entrada <span class="ci-ui">Documentação da API</span> na navegação lateral e o botão com o mesmo nome na
+interface web, a entrada <span class="ci-ui">Documentação da API</span> na navegação lateral e o botão com o mesmo nome na
 página <span class="ci-ui">Programadores</span> abrem-na num novo separador.
 
 | Propriedade | Comportamento |
@@ -31,7 +31,7 @@ página <span class="ci-ui">Programadores</span> abrem-na num novo separador.
 | O que apresenta | Todas as operações de `/api/v1`, agrupadas por etiqueta, com descrições, predefinições, valores permitidos, limites, respostas de problemas e exemplos realistas com nome para parâmetros e corpos JSON (o seletor de exemplos preenche o pedido). |
 | Experimentar pedidos | Os pedidos são enviados a partir da própria página. Enquanto tiver sessão iniciada, o navegador anexa automaticamente o cookie de sessão: o esquema *Cookie* não exige qualquer introdução de dados. Para experimentar um pedido com uma chave de API, escolha **Bearer** no painel de autenticação (está pré-selecionado) e cole `cix_…`; se deixar o campo Bearer vazio, o pedido usa a sua sessão. Nada do que introduzir é guardado no navegador. |
 | Operações que alteram o estado | Indicam o cabeçalho obrigatório `X-Requested-With: ContextIndex`, já preenchido (consulte [o cabeçalho CSRF](./authentication.md#the-csrf-header)). |
-| Sem ligação à Internet | A página não carrega nada de fora do seu servidor: nem telemetria, nem agente de IA, nem integração MCP, nem tipos de letra Web. |
+| Sem ligação à Internet | A página não carrega nada de fora do seu servidor: nem telemetria, nem agente de IA, nem integração MCP, nem tipos de letra web. |
 
 ### Idioma da referência {#language-of-the-reference}
 
@@ -47,7 +47,7 @@ de código recebem sempre o mesmo ficheiro.
 
 :::note[As mensagens de erro estão em inglês]
 
-As mensagens nas respostas de erro da API e do MCP estão em inglês em todos os idiomas; não dependem de `Accept-Language`. A interface Web
+As mensagens nas respostas de erro da API e do MCP estão em inglês em todos os idiomas; não dependem de `Accept-Language`. A interface web
 apresenta as mesmas mensagens do serviço traduzidas.
 
 :::
@@ -76,7 +76,7 @@ O documento declara três esquemas de segurança, e cada operação indica os es
 | `Bearer` | `Authorization: Bearer cix_…` (os tokens de acesso OAuth usam o mesmo cabeçalho) | Endpoints de conhecimento e do explorador de grafos |
 | `Cookie` | o cookie de sessão do navegador `ContextIndex.Auth` | Todos os endpoints protegidos; o único esquema dos endpoints de gestão e administração |
 
-`GET /api/v1/health` não tem requisitos de segurança. Cada operação também indica quem a pode invocar e o respetivo limite de frequência nas extensões
+`GET /api/v1/health` não tem requisitos de segurança. Cada operação também indica quem a pode invocar e o respetivo limite de pedidos nas extensões
 `x-contextindex-access` e `x-contextindex-rate-limit` (consulte [Acesso no documento OpenAPI](./http-api/reference#openapi-extensions)).
 
 ## Grupos de endpoints {#endpoint-groups}
@@ -86,22 +86,22 @@ API ou token OAuth); «Sessão» significa uma sessão do navegador com sessão 
 
 | Grupo (etiqueta) | Caminhos | Acesso | Finalidade |
 |---|---|---|---|
-| [Sistema](./http-api/reference/system) | `GET /api/v1/health` | Anónimo | Verificação de atividade: `{"status": "ok", "product": "ContextIndex", "version": "…"}` |
+| [Sistema](./http-api/reference/system) | `GET /api/v1/health` | Anónimo | Sonda de atividade (liveness): `{"status": "ok", "product": "ContextIndex", "version": "…"}` |
 | [Conhecimento](./http-api/reference/knowledge) | `/api/v1/search`, `/documents/{id}`, `/projects`, `/projects/{projectId}`, `/projects/{projectId}/document`, `/projects/{projectId}/documents`, `/projects/{projectId}/hierarchy`, `/entities`, `/entities/details`, `/tables/{name}`, `/graph/trace`, `/graph/impact`, `/graph/mermaid`, `/indexing/status` | Leitura | Pesquisar, ler documentos, encontrar entidades, detalhes de tabelas, rastreios de dependências, análise de impacto, diagramas Mermaid, estatísticas dos projetos e estado da indexação |
-| [Explorador de grafos](./http-api/reference/graph-explorer) | `/api/v1/graph/explorer/files`, `/architecture`, `/knowledge`, `/cross-project`, `/{view}/mermaid` | Leitura | Os grafos de âmbito delimitado do [Explorador de grafos](../user-guide/graph-explorer.mdx) |
+| [Explorador de grafos](./http-api/reference/graph-explorer) | `/api/v1/graph/explorer/files`, `/architecture`, `/knowledge`, `/cross-project`, `/{view}/mermaid` | Leitura | Os grafos de âmbito delimitado do [Explorador de arquitetura e grafos](../user-guide/graph-explorer.mdx) |
 | [Gestão de projetos](./http-api/reference/project-management) | `/api/v1/manage/projects…` | Sessão | Criar, alterar e eliminar projetos, colocar execuções de indexação na fila, estado Git das pastas |
 | [Indexação](./http-api/reference/indexing) | `/api/v1/manage/runs…` | Sessão | Execuções recentes, cancelar uma execução, diagnóstico da indexação |
-| [Bases de dados dos projetos](./http-api/reference/project-databases) | `/api/v1/manage/projects/{projectId}/storage…`, `/api/v1/admin/storage…` | Sessão | A base de dados de um projeto: estado, verificação da ligação, transferência para outra base de dados |
+| [Bases de dados de projeto](./http-api/reference/project-databases) | `/api/v1/manage/projects/{projectId}/storage…`, `/api/v1/admin/storage…` | Sessão | A base de dados de um projeto: estado, verificação da ligação, mudança para outra base de dados |
 | [Chaves de API](./http-api/reference/api-keys) | `/api/v1/account/api-keys` | Sessão | Criar, listar e revogar as suas próprias chaves de API |
 | [Relatórios](./http-api/reference/reports) | `/api/v1/reports/statistics`, `/summary.html`, `/summary.pdf` | Sessão | Estatísticas e o relatório de resumo |
-| [Conversas](./http-api/reference/chat) | `/api/v1/chat…` | Sessão | Conversas de IA (as respostas são transmitidas como `text/event-stream`), memória, a sua própria utilização das conversas |
+| [Chat](./http-api/reference/chat) | `/api/v1/chat…` | Sessão | Conversas do Chat de IA (as respostas são transmitidas como `text/event-stream`), memória, a sua própria utilização do chat |
 | [Monitorização](./http-api/reference/monitoring) | `/api/v1/monitoring…` | Sessão | Alertas, análise da indexação, qualidade do conhecimento, registos das execuções |
 | [As minhas notificações](./http-api/reference/my-notifications) | `/api/v1/account/notifications…` | Sessão | As suas próprias preferências de notificação, Telegram e webhook pessoal |
 | [Administração](./http-api/reference/administration) | `/api/v1/admin/settings`, `/users`, `/permissions`, `/audit`, `/source-policy`, `/models`, `/embedding-profiles`, `/project-embeddings`, `/plugins`, `/updates`, `/usage-statistics`, `/oauth-clients` | Sessão de administrador | Definições do sistema, utilizadores e permissões, registo de auditoria, modelos de embedding, plugins, atualizações, estatísticas de utilização, clientes OAuth |
-| [Administração das conversas](./http-api/reference/chat-administration) | `/api/v1/admin/chat…` | Sessão de administrador | Modelos de conversa, transferências, ambiente de execução, definições, análise |
+| [Administração do chat](./http-api/reference/chat-administration) | `/api/v1/admin/chat…` | Sessão de administrador | Modelos de chat, transferências, ambiente de execução, definições, análise |
 | [Administração da monitorização](./http-api/reference/monitoring-administration) | `/api/v1/admin/monitoring…` | Sessão de administrador | Painel, recursos, análise de pedidos e de MCP, qualidade da pesquisa, pacote de diagnóstico, retenção |
 | [Administração das notificações](./http-api/reference/notification-administration) | `/api/v1/admin/notifications…` | Sessão de administrador | Canais, webhooks, entregas |
-| [Conectores de bases de dados](./http-api/reference/database-connectors) | `/api/v1/admin/database-connectors…` | Sessão de administrador | A ligação PostgreSQL para as bases de dados dos projetos |
+| [Conectores de base de dados](./http-api/reference/database-connectors) | `/api/v1/admin/database-connectors…` | Sessão de administrador | A ligação PostgreSQL para as bases de dados dos projetos |
 | [Base de dados de gestão](./http-api/reference/management-database) | `/api/v1/admin/database…` | Sessão de administrador | A base de dados de utilizadores, definições e projetos |
 
 Os endpoints OAuth 2.1 (`/.well-known/…`, `/connect/authorize`, `/connect/token`, `/connect/revoke`, `/connect/register`) servem clientes
@@ -109,15 +109,15 @@ MCP; estão descritos em [MCP remoto por HTTP](../mcp/remote-mcp.md).
 
 ## Convenções {#conventions}
 
-- **JSON.** Os pedidos e as respostas são JSON com nomes em `camelCase`; as enumerações são cadeias de texto (`"Queued"`, `"keyword"`); as propriedades cujo valor
+- **JSON.** Os pedidos e as respostas são JSON com nomes em `camelCase`; as enumerações são cadeias de caracteres (`"Queued"`, `"keyword"`); as propriedades cujo valor
   é `null` são omitidas das respostas. Envie os corpos com `Content-Type: application/json` (caso contrário, `415`).
 - **Outros formatos:** `/api/v1/graph/mermaid` e `/graph/explorer/{view}/mermaid` respondem com `text/plain`, `/reports/summary.html` com HTML,
-  `/reports/summary.pdf` com um PDF, os endpoints `*.csv` com CSV e a resposta da conversa com `text/event-stream`.
+  `/reports/summary.pdf` com um PDF, os endpoints `*.csv` com CSV e a resposta do chat com `text/event-stream`.
 - **Erros** são detalhes de problemas RFC 9457 (`application/problem+json`) em todos os ambientes: consulte [Erros](./errors.md).
 - **Sem cache.** As respostas de `/api`, `/mcp` e `/connect` incluem `Cache-Control: no-store`.
 - **Autorização por projeto.** A autorização de cada projeto é verificada individualmente e os dados são lidos da respetiva base de dados. Um projeto que não pode ler
   comporta-se como um projeto inexistente (`404`), e uma pesquisa em vários projetos só devolve resultados de projetos com acesso de leitura.
-- **Operações demoradas** (indexação, transferências de bases de dados, transferências de modelos) iniciam uma tarefa em segundo plano e respondem com `202 Accepted`; acompanhe a tarefa através
+- **Operações demoradas** (indexação, mudanças de base de dados, transferências de modelos) iniciam uma tarefa em segundo plano e respondem com `202 Accepted`; acompanhe a tarefa através
   do respetivo endpoint de estado.
 - **Parâmetros repetidos.** Os parâmetros como `project` e `kind` podem ser repetidos (`project=shop&project=erp`), com um máximo de 50 valores cada.
 
@@ -132,12 +132,12 @@ São usados três estilos de paginação. Todos são validados: os valores abaix
 | Deslocamento | `offset` (a partir de 0) e `limit` | `/projects/{projectId}/documents` (100, no máximo 500), `/manage/runs/diagnostics` (100), as listas de execuções e os registos da monitorização | os itens, com `total` quando o endpoint o disponibiliza |
 | Linhas | `startLine`, `endLine`, `maxLines` | `/documents/{id}` e `/projects/{projectId}/document` (400 linhas, no máximo 2 000) | `startLine`, `endLine`, `totalLines`, `truncated`, `nextStartLine` |
 
-Todas as predefinições e valores máximos: [Versões e limites](./versioning.md#page-sizes).
+Todas as predefinições e valores máximos: [Versionamento e limites](./versioning.md#page-sizes).
 
 ## Exemplos {#examples}
 
 Os exemplos usam uma chave de API na variável de ambiente `CONTEXTINDEX_KEY` e uma instância local em `http://127.0.0.1:5184`. Crie a
-chave em <span class="ci-ui">Acesso à API</span> na interface Web (consulte [Acesso à API](../user-guide/api-access.mdx)); o segredo é apresentado
+chave em <span class="ci-ui">Acesso à API</span> na interface web (consulte [Acesso à API](../user-guide/api-access.mdx)); o segredo é apresentado
 uma vez.
 
 ### Pesquisa {#example-search}
@@ -232,7 +232,7 @@ A resposta é `202 Accepted` com a execução (`id`, `status` `Queued`, `trigger
 `GET /api/v1/manage/runs?projectId=shop-docs`.
 
 O cabeçalho `Location` da resposta aponta para `GET /api/v1/monitoring/indexing/runs/{runId}`: o estado da execução, os tempos e o progresso
-em tempo real, com uma sessão do navegador (tal como *tentar novamente os ficheiros com falha*). Um projeto criado (`POST /api/v1/manage/projects`) responde com
+em tempo real, com uma sessão do navegador (tal como *Repetir ficheiros com falha*). Um projeto criado (`POST /api/v1/manage/projects`) responde com
 `Location` `GET /api/v1/manage/projects/{id}`, uma consulta de referência com `GET /api/v1/admin/monitoring/reference-queries/{id}` e um
 webhook do sistema com `GET /api/v1/admin/notifications/webhooks/{id}`; todos respondem.
 
@@ -248,7 +248,7 @@ foreach (var hit in search.GetProperty("results").EnumerateArray())
 
 ## Páginas relacionadas {#related-pages}
 
-- [Autenticação](./authentication.md), [Erros](./errors.md), [Versões e limites](./versioning.md).
-- [Acesso à API](../user-guide/api-access.mdx): criar chaves de API na interface Web.
+- [Autenticação](./authentication.md), [Erros](./errors.md), [Versionamento e limites](./versioning.md).
+- [Acesso à API](../user-guide/api-access.mdx): criar chaves de API na interface web.
 - [MCP](../mcp/index.md): o mesmo conhecimento para agentes de programação através do Model Context Protocol.
 - [Referência da CLI](../cli/index.md): indexação e pesquisa a partir da linha de comandos.

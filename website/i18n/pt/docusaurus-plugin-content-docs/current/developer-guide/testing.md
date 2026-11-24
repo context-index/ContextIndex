@@ -12,9 +12,9 @@ do PostgreSQL) encontram-se em [Executar a partir do Visual Studio](./visual-stu
 | Conjunto de testes | O que testa | Notas |
 |---|---|---|
 | `tests/ContextIndex.UnitTests` | Os analisadores (C#, SQL, Markdown, Mermaid, HTML, Dart, o analisador estrutural de código, configuração, manifestos), controlo de versões, pequenos utilitários de segurança | **Não pode referenciar o EF Core**: os testes do analisador de C# dependem de os tipos do EF Core não poderem ser resolvidos. Por isso, os testes rápidos dos módulos encontram-se nos testes de integração (`Modules/`). |
-| `tests/ContextIndex.IntegrationTests` | Módulos, pesquisa e relevância, os armazenamentos de conhecimento em SQLite e PostgreSQL, MCP (incluindo o servidor stdio real), Git, plugins e a ferramenta de desenvolvimento de plugins, OAuth, segurança, o documento OpenAPI, atualizações e migrações, conversas, notificações, monitorização, estatísticas de utilização | Inicia a CLI e `contextindex-plugin-dev` como processos subordinados; a aplicação Web é executada no próprio processo (`WebTestFactory`). As pastas têm o nome da área (`Mcp/`, `Git/`, `Upgrades/`, `Relevance/`, `Performance/`, …). |
+| `tests/ContextIndex.IntegrationTests` | Módulos, pesquisa e relevância, os armazenamentos de conhecimento em SQLite e PostgreSQL, MCP (incluindo o servidor stdio real), Git, plugins e a ferramenta de desenvolvimento de plugins, OAuth, segurança, o documento OpenAPI, atualizações e migrações, chat, notificações, monitorização, estatísticas de utilização | Inicia a CLI e `contextindex-plugin-dev` como processos subordinados; a aplicação web é executada no próprio processo (`WebTestFactory`). As pastas têm o nome da área (`Mcp/`, `Git/`, `Upgrades/`, `Relevance/`, `Performance/`, …). |
 | `tests/ContextIndex.Web.Tests` | Componentes Blazor com bUnit, os ficheiros de recursos dos nove idiomas | Rápidos, sem navegador. |
-| `tests/ContextIndex.E2ETests` | A aplicação Web real no Chromium sem interface gráfica com Playwright para .NET | Cada classe de testes inicia o seu próprio servidor (a composição de produção numa porta de loopback livre, um diretório de dados temporário, embeddings de teste determinísticos, salvo se um teste precisar do modelo real); cada teste recebe um novo contexto de navegador. Executa coleções de testes em paralelo com um máximo de 4 threads (`xunit.runner.json`). |
+| `tests/ContextIndex.E2ETests` | A aplicação web real no Chromium sem interface gráfica com Playwright para .NET | Cada classe de testes inicia o seu próprio servidor (a composição de produção numa porta de loopback livre, um diretório de dados temporário, embeddings de teste determinísticos, salvo se um teste precisar do modelo real); cada teste recebe um novo contexto de navegador. Executa coleções de testes em paralelo com um máximo de 4 threads (`xunit.runner.json`). |
 
 `tests/ContextIndex.TestIdentityProvider` é um fornecedor OpenID Connect simulado, utilizado pelos testes de início de sessão e para experimentar o início de sessão único
 manualmente ([Executar a partir do Visual Studio](./visual-studio#contextindextestidentityprovider)); não é um conjunto de testes.
@@ -93,7 +93,7 @@ base de dados com dados reais.
 | Variável | Efeito |
 |---|---|
 | `CONTEXTINDEX_TEST_CHAT_MODEL` | Um ficheiro GGUF (por exemplo, `qwen2.5-0.5b-instruct-q4_k_m.gguf` do catálogo): geração local real nos testes de integração e E2E. `CONTEXTINDEX_TEST_CHAT_TRANSCRIPT` escreve a transcrição num ficheiro. |
-| `CONTEXTINDEX_TEST_REASONING_MODELS_DIR` | Uma pasta com modelos de conversa do catálogo para os testes do assistente real; `CONTEXTINDEX_TEST_REASONING_MODEL` seleciona o modelo (predefinição: `qwen3-4b-q4km`, `qwen3-1.7b-q8` para o teste de captura de ecrã do estado da GPU). |
+| `CONTEXTINDEX_TEST_REASONING_MODELS_DIR` | Uma pasta com modelos de chat do catálogo para os testes do assistente real; `CONTEXTINDEX_TEST_REASONING_MODEL` seleciona o modelo (predefinição: `qwen3-4b-q4km`, `qwen3-1.7b-q8` para o teste de captura de ecrã do estado da GPU). |
 | `CONTEXTINDEX_TEST_GPU=1` | Executa os testes com a GPU real. `CONTEXTINDEX_TEST_GPU_MODE` (`auto` por predefinição, ou `off`), `CONTEXTINDEX_TEST_GPU_LAYERS`, `CONTEXTINDEX_TEST_GPU_FORCE=1` e `CONTEXTINDEX_TEST_GPU_RESULTS` (um ficheiro para os resultados JSON) ajustam esses testes. |
 | `CONTEXTINDEX_TEST_GPU_PLACEMENT=1` | Executa os testes de colocação dos modelos; `CONTEXTINDEX_TEST_SECOND_MODEL` indica o segundo modelo (predefinição: `qwen3-4b-q4km`). |
 | `CONTEXTINDEX_TEST_PINNED_MODELS_DIR` | Uma pasta com os ficheiros dos modelos Qwen3 4B e Gemma 3 4B do catálogo: fixação do dispositivo por modelo. |
@@ -161,7 +161,7 @@ Testes de integração em `tests/ContextIndex.IntegrationTests`, salvo quando é
 | Área | Classes de testes |
 |---|---|
 | Contas locais, política de palavras-passe, bloqueio, recuperação pela CLI | `AuthenticationSecurityTests`, `CentralModeAuthenticationTests`, `CliAccountRecoveryTests` |
-| Configuração na primeira execução | `SetupSecurityTests` |
+| Configuração inicial | `SetupSecurityTests` |
 | Sessões, cookies, CSRF, proteção contra falsificação de pedidos | `SessionSecurityTests`, `HttpHardeningTests`, `CentralModeHardeningTests`, `AuthenticationSecurityTests` |
 | Autorização, isolamento de projetos, novas verificações de administrador | `ProjectIsolationTests`, `AuthorizationMatrixTests`, `WebSecurityTests`, `LinkAndPathExposureTests`, `Reports/ReportTests`, UnitTests `Security/AccessScopeTests` |
 | Chaves de API | `ApiKeySecurityTests`, `WebSecurityTests` |
@@ -175,7 +175,7 @@ Testes de integração em `tests/ContextIndex.IntegrationTests`, salvo quando é
 | Proteção do conjunto de chaves, segredos nos registos, auditoria | `DataProtectionKeyTests`, `OAuth/SecretLoggingTests`, `Audit/AuditCoverageTests`, `Audit/ConfigurationAuditTests` |
 | Ligações de saída (modelos, embeddings) | `OutboundConnectionTests`, `Indexing/SecureDefaultsTests` |
 | Chat de IA: isolamento, autorização, citações, injeção de prompts, ocultação de informações sensíveis, transferências, consentimento para endpoints remotos | `Chat/ChatPipelineTests`, `Chat/ChatDownloadTests`, `Chat/ChatRagUnitTests`, `Chat/ChatConcurrencyTests`, `OpenApi/OpenApiDocumentTests`, Web.Tests `ChatUiTests` |
-| Chat de IA: modos de resposta, atribuição, pesquisa na Web, memória | `Chat/ChatModesTests`, `Chat/ChatWebSearchTests`, `Chat/ChatAttributionTests`, `OutboundConnectionTests` |
+| Chat de IA: modos de resposta, atribuição, pesquisa na web, memória | `Chat/ChatModesTests`, `Chat/ChatWebSearchTests`, `Chat/ChatAttributionTests`, `OutboundConnectionTests` |
 | Scripts de funções do PostgreSQL em Docker | `PostgreSql/DockerInitScriptTests` |
 | Ficheiros incluídos nos commits (sem dados de execução, segredos nem notas de IA; o workflow CCA indica a versão e o hash do acordo) | `RepositoryHygieneTests` |
 
@@ -185,5 +185,5 @@ Uma alteração a uma destas áreas adiciona ou alarga um teste nas classes indi
 
 - [Executar a partir do Visual Studio: testes](./visual-studio#tests)
 - [Migrações da base de dados: testar atualizações](./database-migrations.md#testing-upgrades)
-- [Contribuir e versões](./contributing.md)
+- [Contribuições e versões](./contributing.md)
 - [Localização](./localization.md): os testes de recursos

@@ -71,7 +71,7 @@ O texto do corpo (`text` sobre `bg`) tem um contraste de 16:1 no tema escuro. Qu
 O símbolo, as composições e os ícones encontram-se em `docs/brand` (o respetivo `README.md` é o guia da marca: ficheiros, cores, logótipo tipográfico, área de proteção e
 tamanhos mínimos). Utilize os ficheiros tal como estão; não os redesenhe, não altere as cores nem as proporções. Na interface, as cores da marca são os
 tokens `--ci-brand-*`, pelo que o símbolo usa a variante escura no tema escuro e a variante clara no tema claro. O logótipo tipográfico usa
-Space Grotesk SemiBold, sempre em carateres latinos, incluindo nas páginas em árabe.
+Space Grotesk SemiBold, sempre em caracteres latinos, incluindo nas páginas em árabe.
 
 As imagens raster que a aplicação web disponibiliza (`favicon.ico`, `favicon-*.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`,
 `site.webmanifest` em `wwwroot`) são geradas a partir de `favicon.svg` e `app-icon.svg`: quando uma origem mudar, renderize-as novamente com as suas
@@ -105,7 +105,7 @@ Nunca abra um diálogo sobre outro: apresente o passo seguinte dentro dele.
   por um intervalo superior a `MaxGap` não são ligadas, pelo que os dados em falta aparecem como uma lacuna. `Fill` sombreia a área abaixo de cada linha, `Stacked` desenha cada
   série sobre as anteriores e `ShowTable` apresenta os dados numa tabela visível com deslocamento, em vez do gráfico. `Resolution`
   indica o que um ponto representa («Médias horárias»). As colunas apresentadas ao passar o rato (60 por gráfico) mostram os valores do respetivo intervalo temporal, com o mínimo, o máximo
-  e o percentil 95 quando `ChartPoint` os contém; as séries com mais de 1,200 pontos são reduzidas por coluna de píxeis (mantêm-se o primeiro ponto, o mais baixo, o mais alto
+  e o percentil 95 quando `ChartPoint` os contém; as séries com mais de 1 200 pontos são reduzidas por coluna de píxeis (mantêm-se o primeiro ponto, o mais baixo, o mais alto
   e o último).
 - As tabelas ocultas dos gráficos ficam dentro de um contentor `visually-hidden`: as tabelas ignoram a largura e o transbordo e, de outra forma, alargariam a página nos
   telemóveis.
@@ -133,12 +133,12 @@ páginas sem um campo de pesquisa próprio) coloca o foco nesse campo.
 - **Grupos** (`ContextIndex.Web.QuickSearch`), cada um com a mesma autorização da página que abre: *Páginas e definições* (etiquetas pesquisadas no idioma da interface
   e em inglês; entradas de administrador apenas para administradores), *Ações*, *Projetos*, *Código e documentação* (pesquisa por palavras-chave
   nos projetos que o utilizador pode ler), *Entidades e símbolos*, *Conversas do chat* (as do próprio utilizador, por título e perguntas, nunca pelas respostas),
-  *Registos* (entradas do registo de indexação dos projetos que o utilizador pode ler: diagnóstico das 5,000 entradas mais recentes e erros das 500 execuções mais
+  *Registos* (entradas do registo de indexação dos projetos que o utilizador pode ler: diagnóstico das 5 000 entradas mais recentes e erros das 500 execuções mais
   recentes, por mensagem, ficheiro, etapa ou componente; caminhos do servidor ocultados e não pesquisáveis nos projetos que o utilizador não pode gerir; uma
-  entrada abre o registo da respetiva execução filtrado pelo seu ficheiro), *Chaves de API*, *Modelos* (administradores: todos os modelos de conversa e de embedding instalados;
-  outros utilizadores com sessão iniciada: apenas os modelos de conversa que podem escolher no Chat de IA, pelo nome de apresentação, enquanto o chat estiver ativado) e, para
+  entrada abre o registo da respetiva execução filtrado pelo seu ficheiro), *Chaves de API*, *Modelos* (administradores: todos os modelos de chat e de embedding instalados;
+  outros utilizadores com sessão iniciada: apenas os modelos de chat que podem escolher no Chat de IA, pelo nome a apresentar, enquanto o chat estiver ativado) e, para
   administradores, *Plugins* (apenas os plugins em vigor provenientes de um pacote aprovado e inalterado), *Utilizadores*, *Clientes OAuth* e *Registo de auditoria* (as
-  5,000 entradas mais recentes). Todas as regras são verificadas por `QuickSearchService` no servidor, não pelo componente. No máximo cinco itens
+  5 000 entradas mais recentes). Todas as regras são verificadas por `QuickSearchService` no servidor, não pelo componente. No máximo cinco itens
   por grupo; *Mostrar tudo em …* lista um grupo com até 25.
 - **Desempenho.** As páginas, definições e ações são pesquisadas de imediato em memória. Após uma pausa de 150 ms, os grupos da base de dados são executados fora do
   circuito (`CircuitWork`) e aparecem à medida que respondem; cada tecla premida cancela a consulta anterior. `QuickSearchPerformanceTests`
@@ -161,15 +161,15 @@ em CSS e SVG simples (SMIL apenas para `Orbit` e `SparkMorph`), em `wwwroot/css/
 | A3 | `Breathe` | Em direto / em bom estado | Vista em direto do Monitor do sistema, acompanhamento em direto dos Registos, *A exportar* da Observabilidade, um projeto em modo de monitorização (*A monitorizar alterações*), o endpoint MCP remoto (*À escuta de clientes MCP*) |
 | A4 | `Orbit` | Atividade em segundo plano | `StatusChip Running` (execuções de indexação, incluindo as agendadas; instâncias de modelos a carregar) |
 | A5 | `SparkMorph` | Uma resposta começa | O avatar da resposta a ser escrita: o ponto da marca transforma-se na centelha do assistente e depois pulsa |
-| A6 | `Assemble` | Arranque da aplicação | A configuração da primeira execução enquanto o servidor reinicia com a base de dados escolhida |
+| A6 | `Assemble` | Arranque da aplicação | A configuração inicial enquanto o servidor reinicia com a base de dados escolhida |
 | B1 | `ThinkingShimmer` | O modelo raciocina | A fase *A pensar* do chat e o painel de raciocínio aberto; o passo atual do carregamento de um modelo |
 | B2 | `SourcesFlyIn` | Recuperação | As fases de pesquisa do chat (*A pesquisar nas origens indexadas*, *A pesquisar na web*, *A ler n fontes*): um cartão por fonte recuperada, com uma única reprodução |
 | B3 | `Constellation` | Um grafo é calculado | Pesquisa do Explorador de conhecimento, Análise de impacto, rastreio, impacto e diagrama de uma entidade, o explorador de grafos |
 | B4 | `StreamCaret` + `StreamText` | Transmissão em fluxo | A resposta a ser escrita: um cursor luminoso e as palavras desde a última atualização aparecem gradualmente |
 | B5 | `Skeleton` | Carregamento de dados | Tabelas (`DataTable`), relatórios, páginas de análise e monitorização, utilização e estatísticas, o registo de auditoria |
 | B6 | `TypingIndicator` | O modelo escreve | A linha de fase do chat antes das primeiras palavras, a lista de conversas (*A responder…*), a etiqueta do modelo por baixo do campo de introdução, o passo atual de um carregamento |
-| B7 | `ModelWarmupMeter` | Um modelo local carrega | A resposta em espera e o cartão do modelo (linha compacta): uma célula por camada, GPU ou CPU, de acordo com a distribuição real do carregamento |
-| B8 | `LogoProgress` | Progresso determinado | Transferências de modelos e atualizações, carregamentos de plugins, execuções de indexação, embeddings, o carregamento de um modelo até a sua distribuição ser conhecida |
+| B7 | `ModelWarmupMeter` | Um modelo local carrega | A resposta em espera e o cartão do modelo (linha compacta): uma célula por camada, GPU ou CPU, de acordo com a colocação real do carregamento |
+| B8 | `LogoProgress` | Progresso determinado | Transferências de modelos e atualizações, carregamentos de plugins, execuções de indexação, embeddings, o carregamento de um modelo até a sua colocação ser conhecida |
 | B9 | `AuraBorder` | Uma tarefa longa | Uma resposta que utiliza ferramentas do projeto, após 8 s; uma de cada vez (a mais dispendiosa) |
 
 - **Palavras, nunca apenas movimento.** Os estados de carregamento são regiões de estado com o respetivo texto (visível ou para leitores de ecrã: `IndexScan`,
@@ -268,12 +268,12 @@ com `sandbox` (sem scripts, sem acesso à mesma origem).
 - **Apenas dados reais.** Os componentes nunca apresentam valores de exemplo; as funcionalidades que o backend não tem são ocultadas ou desativadas com uma
   explicação.
 - **Nunca apenas a cor.** O estado, a certeza e a validação usam um ícone e texto para além da cor.
-- **Teclado.** Todas as ações são acessíveis por teclado; os widgets compostos (controlos segmentados, separadores, menus) usam foco móvel com as
+- **Teclado.** Todas as ações são acessíveis por teclado; os widgets compostos (controlos segmentados, separadores, menus) usam foco itinerante com as
   teclas de seta; Ctrl/⌘+K abre a pesquisa global, `/` dá o foco ao campo de pesquisa da própria página (ou, na sua ausência, à pesquisa global); os diálogos mantêm o foco no seu interior
   e devolvem-no ao fechar.
 - **Nomes.** Os botões que apresentam apenas um ícone exigem `AriaLabel` (caso contrário, o componente lança uma exceção); os botões de cópia identificam o que copiam.
 - **Regiões dinâmicas.** As notificações breves usam uma região de estado não intrusiva (erros: uma região de alerta assertiva, mantida até ser dispensada); o trabalho de longa duração apresenta
-  progresso determinado quando é mensurável (`LogoProgress`), e o carregamento descreve a sua animação por palavras ([Movimento](#motion)).
+  progresso determinado quando é mensurável (`LogoProgress`), e os estados de carregamento acompanham a sua animação com palavras ([Movimento](#motion)).
 - **Segredos e caminhos.** Os segredos são apresentados uma vez (criação de chaves de API) e nunca mais; os caminhos do servidor são apresentados apenas aos administradores.
 - **Localização.** Todo o texto provém dos ficheiros de recursos; o teste de completude falha se existir inglês fixo na marcação (consulte
   [Localização](./localization.md)).
@@ -319,6 +319,6 @@ a 1440 px e a um telemóvel. `ResponsiveTableTests` (E2E) verifica todas as pág
 ## Páginas relacionadas {#related-pages}
 
 - [Localização](./localization.md).
-- [Documentação e capturas de ecrã](./documentation.md): o sítio de documentação usa os mesmos tokens de cor e tipos de letra.
+- [Documentação e capturas de ecrã](./documentation.md): o site de documentação usa os mesmos tokens de cor e tipos de letra.
 - [Arquitetura](./architecture.md).
 - [Testes](./testing.md).

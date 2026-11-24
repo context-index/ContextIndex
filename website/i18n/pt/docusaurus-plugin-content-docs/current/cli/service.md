@@ -3,9 +3,9 @@ title: "contextindex service"
 description: "Registar o anfitrião web como serviço do Windows ou serviço systemd, removê-lo e mostrar o seu estado: opções, o que faz cada passo, a saída, as notas sobre o diretório de dados e os códigos de saída."
 ---
 
-`contextindex service` regista o **anfitrião web** de um pacote compactado de uma versão como serviço do sistema operativo, remove-o e mostra o seu
+`contextindex service` regista o **anfitrião web** de um arquivo de uma versão como serviço do sistema operativo, remove-o e mostra o seu
 estado. Funciona com **serviços do Windows** e **systemd** (Linux). No macOS não existe o comando `service`: utilize o exemplo de launchd do
-pacote compactado da versão ([macOS (launchd)](../administration/running-as-a-service.md#macos-launchd)).
+arquivo da versão ([macOS (launchd)](../administration/running-as-a-service.md#macos-launchd)).
 
 ```text
 contextindex service install [--web <path>] [--data <dir>] [--name <name>] [--account LocalService|NetworkService|LocalSystem]
@@ -22,7 +22,7 @@ valores predefinidos estão descritos em [Executar como serviço](../administrat
 
 | Opção | Efeito | Predefinição |
 |---|---|---|
-| `--web <path>` | O executável do anfitrião web que o serviço inicia. | `web/ContextIndex.Web[.exe]` junto à pasta `cli/` do pacote compactado da versão a que esta CLI pertence |
+| `--web <path>` | O executável do anfitrião web que o serviço inicia. | `web/ContextIndex.Web[.exe]` junto à pasta `cli/` do arquivo da versão a que esta CLI pertence |
 | `--data <dir>` | O diretório de dados do serviço, definido explicitamente no ambiente do serviço (`ContextIndex__DataDirectory`). | Windows `%ProgramData%\ContextIndex` (`C:\ProgramData\ContextIndex`); Linux `/var/lib/contextindex` |
 | `--name <name>` | O nome do serviço. A unidade systemd usa esse nome em minúsculas. | `ContextIndex` (unidade `contextindex.service`) |
 | `--account <account>` | Windows: a conta do serviço, `LocalService`, `NetworkService` ou `LocalSystem`. | `LocalService` |
@@ -37,7 +37,7 @@ sem `install`, `uninstall` ou `status` apresenta as instruções de utilização
 
 Execute-o num terminal **com privilégios elevados** (*Executar como administrador*). Sem direitos de administrador, `install` e `uninstall` param com
 <span class="ci-msg">error: Installing a Windows service requires administrator rights. Run this command in an elevated terminal (Run as
-administrator).</span> (ou <span class="ci-msg">Removing a Windows service …</span>). Extraia o pacote compactado da versão para uma pasta acessível a todo o sistema,
+administrator).</span> (ou <span class="ci-msg">Removing a Windows service …</span>). Extraia o arquivo da versão para uma pasta acessível a todo o sistema,
 como `C:\Program Files\ContextIndex`: normalmente, a conta do serviço não consegue ler pastas dentro de um perfil de utilizador, e o comando
 avisa quando o anfitrião web se encontra em `C:\Users\`.
 
@@ -126,7 +126,7 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
    backend Vulkan do Chat de IA utiliza.
 3. **O diretório de dados** (`--data`, predefinição `/var/lib/contextindex`) é criado com o modo `0700` para o utilizador do serviço. As pastas acima
    de um diretório de dados situado dentro do diretório pessoal de um utilizador existente são criadas para esse utilizador.
-4. **A unidade** `/etc/systemd/system/contextindex.service` é escrita a partir da unidade de exemplo do pacote compactado da versão
+4. **A unidade** `/etc/systemd/system/contextindex.service` é escrita a partir da unidade de exemplo do arquivo da versão
    (`contrib/systemd/contextindex.service`), com o anfitrião web, o utilizador, o grupo e o diretório de dados desta instalação. Para um diretório de dados
    diferente de `/var/lib/contextindex`, `ReadWritePaths=` da unidade indica esse diretório, para que continue a permitir escrita apesar de `ProtectHome=read-only`.
 5. `systemctl daemon-reload` e `systemctl enable --now contextindex.service` (com `--no-start`: apenas `enable`). Cada comando é

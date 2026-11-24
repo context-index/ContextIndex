@@ -17,7 +17,7 @@ superior. Só os administradores o veem.
 
 <Screenshot
   name="system-monitor/page"
-  alt="O monitor do sistema: intervalo de tempo com a opção Em direto, modo de apresentação, pausa, hora da amostra, os seis mosaicos e as ligações para as secções"
+  alt="O monitor do sistema: intervalo de tempo com a opção Em direto, modo de apresentação, pausa, hora da amostra, os seis cartões e as ligações para as secções"
   marks={[
     {n: 1, region: 'range'},
     {n: 2, region: 'view'},
@@ -37,9 +37,9 @@ superior. Só os administradores o veem.
 4. A linha de estado: <span class="ci-ui">Amostra de …</span> seguido de <span class="ci-ui">em direto, uma medição a cada … s (em pausa enquanto
    este separador está oculto)</span>, <span class="ci-ui">vista em direto em pausa</span> ou <span class="ci-ui">histórico guardado</span>. O ponto fica
    verde enquanto a vista em direto está em funcionamento.
-5. Os mosaicos, cada um com a tendência do último minuto e uma ligação para a respetiva secção:
+5. Os cartões, cada um com a tendência do último minuto e uma ligação para a respetiva secção:
 
-   | Mosaico | Valor | Por baixo |
+   | Cartão | Valor | Por baixo |
    |---|---|---|
    | <span class="ci-ui">CPU</span> | Todo o computador | <span class="ci-ui">ContextIndex: …</span> |
    | <span class="ci-ui">Memória</span> | Memória em uso | <span class="ci-ui">… de …</span> |
@@ -52,7 +52,7 @@ superior. Só os administradores o veem.
    [Temperaturas](#temperatures), <span class="ci-ui">Limites do contentor</span> (apenas num [contentor](#container-limits)) e
    [Processo do ContextIndex](#contextindex-process).
 
-Acima dos mosaicos, surgem avisos enquanto um valor ultrapassa os limiares de alerta das [definições de
+Acima dos cartões, surgem avisos enquanto um valor ultrapassa os limiares de alerta das [definições de
 monitorização](../administration/monitoring):
 
 | Aviso | Quando |
@@ -88,7 +88,7 @@ Estes avisos descrevem a amostra apresentada. Os alertas (notificações aos adm
    o Gestor de Tarefas os mostra (a frequência do relógio não conta).</span>
 3. <span class="ci-ui">Utilização da CPU: todo o computador e ContextIndex</span> ao longo do intervalo de tempo, com o limiar de alerta da CPU representado pela
    linha <span class="ci-ui">Limiar de aviso</span>.
-4. <span class="ci-ui">Processadores lógicos</span>: um mosaico por processador lógico, preenchido e colorido de acordo com a sua carga, com o respetivo número
+4. <span class="ci-ui">Processadores lógicos</span>: um cartão por processador lógico, preenchido e colorido de acordo com a sua carga, com o respetivo número
    e valor (e a frequência na descrição flutuante, quando conhecida).
 5. Os dados: <span class="ci-ui">Modelo</span>, <span class="ci-ui">Núcleos</span> (<span class="ci-ui">… núcleos físicos · … 
    lógicos</span>), <span class="ci-ui">Frequência máxima</span>, <span class="ci-ui">Tempo de CPU por modo</span> (<span class="ci-ui">utilizador …
@@ -116,7 +116,7 @@ o Gestor de Tarefas mostra (desde a atualização de maio de 2025 do Windows 11,
 
 Este é o valor do separador *Desempenho* do Gestor de Tarefas. Ambos recolhem amostras aproximadamente uma vez por segundo, pelo que as leituras do mesmo segundo coincidem;
 leituras com um segundo de diferença podem divergir enquanto a carga varia. O cabeçalho do separador *Processos* do Gestor de Tarefas apresenta um valor alguns pontos inferior: 
-soma as linhas dos processos tal como são apresentadas, cada uma arredondada por defeito a 0.1 %, sem o tempo de DPC e de interrupções.
+soma as linhas dos processos tal como são apresentadas, cada uma arredondada por defeito a 0,1 %, sem o tempo de DPC e de interrupções.
 
 ## Memória {#memory}
 
@@ -293,7 +293,7 @@ Quando os dados mais detalhados de um intervalo já não são conservados, é us
 e a retenção são definidos nas [definições de monitorização](../administration/monitoring). As descrições flutuantes de um intervalo guardado também mostram
 o mínimo, o máximo e o percentil 95 de cada ponto, para que os picos de um segundo não se percam nas médias.
 
-Quando várias instâncias do ContextIndex escrevem na mesma base de dados (modo central), uma lista <span class="ci-ui">Instância</span>
+Quando várias instâncias do ContextIndex escrevem na mesma base de dados (modo Central), uma lista <span class="ci-ui">Instância</span>
 abaixo das secções permite escolher o histórico apresentado. A vista em direto corresponde sempre a este servidor. O nome da instância é
 `ContextIndex:Monitoring:InstanceName` (predefinição: o nome do computador).
 
@@ -334,5 +334,5 @@ são apresentados apenas aos administradores.
 
 - [Painel de operações](./operations-dashboard).
 - [Definições de monitorização](../administration/monitoring): intervalo de amostragem, retenção, limiares.
-- [Modelos de IA locais](./local-ai-models): utilização da GPU pelos modelos de conversa.
+- [Modelos de IA locais](./local-ai-models): utilização da GPU pelos modelos de chat.
 - [Referência de configuração](../administration/configuration-reference): `ContextIndex:Monitoring`.

@@ -41,7 +41,7 @@ A consola, o Registo de Eventos do Windows (como serviço) e o journald (sob sys
 
 | Registo | Conteúdo |
 |---|---|
-| <span class="ci-ui">Registo da aplicação</span> | Tudo o que o servidor regista no *Nível mínimo* do armazenamento ou acima deste (predefinição: Informação): indexação, pesquisa, conversa, carregamentos de modelos, plugins, erros com as respetivas exceções. |
+| <span class="ci-ui">Registo da aplicação</span> | Tudo o que o servidor regista no *Nível mínimo* do armazenamento ou acima deste (predefinição: Informação): indexação, pesquisa, chat, carregamentos de modelos, plugins, erros com as respetivas exceções. |
 | <span class="ci-ui">Registo de segurança</span> | Todos os [eventos de auditoria](./security-and-audit) (inícios de sessão e falhas, bloqueios e desbloqueios, alterações de palavras-passe e códigos de recuperação, alterações de funções e permissões, eventos de chaves de API e tokens OAuth, eventos de configuração inicial, alterações de definições) e as mensagens do ASP.NET Core Identity. Sempre armazenados, independentemente do nível mínimo. Cada entrada inclui a ação, o autor, o alvo, o resultado e o endereço do cliente. |
 
 O registo de segurança é um fluxo separado com limites próprios e uma **cadeia de hashes**: cada linha inclui o hash da linha anterior
@@ -114,7 +114,7 @@ entradas</span> – <span class="ci-ui">Altere os filtros ou o período.</span> 
 | Opção | O que obtém |
 |---|---|
 | <span class="ci-ui">JSON Lines</span> | <span class="ci-ui">As entradas filtradas, um objeto JSON por linha</span> – para ferramentas. |
-| <span class="ci-ui">CSV</span> | <span class="ci-ui">As entradas filtradas para Excel e outras folhas de cálculo</span>. As células que começam com um caráter de fórmula são neutralizadas. |
+| <span class="ci-ui">CSV</span> | <span class="ci-ui">As entradas filtradas para Excel e outras folhas de cálculo</span>. As células que começam com um carácter de fórmula são neutralizadas. |
 | <span class="ci-ui">Ficheiros em ZIP</span> | <span class="ci-ui">Os ficheiros completos dos dias escolhidos</span> do registo atual, tal como estão armazenados (período dos filtros). |
 
 ## Enviar por e-mail {#send-by-e-mail}

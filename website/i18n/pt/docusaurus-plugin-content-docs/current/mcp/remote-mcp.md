@@ -18,7 +18,7 @@ os clientes se autenticam, quais são os limites e o que significa cada erro.
 | Opção | `ContextIndex:RemoteMcp:Enabled` (predefinição: `true`). Quando é `false`, `/mcp` não existe e a página Programadores mostra um aviso. |
 
 O URL base é `ContextIndex:PublicBaseUrl` quando está definido; caso contrário, é o esquema e o anfitrião do pedido. Atrás de um proxy inverso, defina
-`PublicBaseUrl` (e os proxies fidedignos) para que os metadados OAuth e os fragmentos gerados indiquem o endereço público; consulte
+`PublicBaseUrl` (e os proxies de confiança) para que os metadados OAuth e os excertos gerados indiquem o endereço público; consulte
 [Modos de implementação](../administration/deployment-modes.mdx).
 
 ## Quem pode utilizá-lo {#authentication}
@@ -147,7 +147,7 @@ erro OAuth `access_denied` ao cliente. Quando o pedido é inválido ou o cliente
 - Os tokens de acesso estão **associados ao recurso** `<base URL>/mcp` (o seu destinatário) e incluem `contextindex.read`. Funcionam em `/mcp`
   e nos endpoints de leitura da [HTTP API](../http-api/authentication.md), nunca nos endpoints de gestão ou administração.
 - Cada pedido volta a verificar o utilizador. **Desativar, bloquear ou eliminar a conta, alterar a palavra-passe ou alterar uma função** invalida todos
-  os tokens de acesso e de atualização do utilizador de uma só vez (o token contém uma impressão digital do selo de segurança da conta).
+  os tokens de acesso e de atualização do utilizador de uma só vez (o token contém uma impressão digital do carimbo de segurança da conta).
 - **Eliminar o cliente** em <span class="ci-ui">Clientes OAuth</span> revoga os seus consentimentos e todos os seus tokens.
 - Os clientes podem revogar os seus próprios tokens em `/connect/revoke`.
 - Os tokens são assinados e encriptados com chaves RSA que o ContextIndex gera uma única vez e guarda em `<data directory>/keys/oauth-*.key`,
@@ -196,10 +196,10 @@ Os erros são documentos de erro OAuth com o estado `400`:
 
 #### Requisitos dos endpoints OAuth {#oauth-requirements}
 
-- **HTTPS.** `/connect/*` e `/.well-known/*` só respondem por HTTP simples a clientes de loopback (modo local, máquinas de programadores) ou quando
+- **HTTPS.** `/connect/*` e `/.well-known/*` só respondem por HTTP simples a clientes de loopback (modo Local, máquinas de programadores) ou quando
   `ContextIndex:AllowInsecureHttp=true` (o TLS termina num proxy inverso). Caso contrário: `400` com
   `{"error":"invalid_request","error_description":"HTTPS is required."}`.
-- **Um endereço público fixo no modo central.** No modo central, sem `ContextIndex:PublicBaseUrl` e sem
+- **Um endereço público fixo no modo Central.** No modo Central, sem `ContextIndex:PublicBaseUrl` e sem
   `AllowedHosts` explícito, o emissor seria obtido do cabeçalho `Host`, escolhido por qualquer cliente. Nesse caso, os endpoints OAuth devolvem `503` com
   `temporarily_unavailable` e <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and
   resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and
@@ -215,7 +215,7 @@ Os erros são documentos de erro OAuth com o estado `400`:
 
 Um pedido rejeitado recebe `429 Too Many Requests` com `Retry-After` (segundos) e um documento de problema: título
 <span class="ci-msg">Too many requests</span>, detalhe <span class="ci-msg">Too many requests. Wait before retrying.</span> O servidor
-stdio local não tem limite de pedidos. Consulte [Controlo de versões e limites](../http-api/versioning.md) para a parte relativa à HTTP API.
+stdio local não tem limite de pedidos. Consulte [Versionamento e limites](../http-api/versioning.md) para a parte relativa à HTTP API.
 
 ## Análise {#analytics}
 
@@ -255,7 +255,7 @@ Os problemas com o próprio pedido são estados HTTP; os problemas dentro de uma
 | `ContextIndex:OAuth:AccessTokenLifetimeMinutes` | `60` | 5–1440. |
 | `ContextIndex:OAuth:RefreshTokenLifetimeDays` | `14` | 1–365. |
 | `ContextIndex:OAuth:SigningCertificatePath` / `…Password`, `EncryptionCertificatePath` / `…Password` | – | Certificados PKCS#12 em vez das chaves geradas. |
-| `ContextIndex:PublicBaseUrl` | – | Endereço público; fixa o emissor e o recurso `<PublicBaseUrl>/mcp`. Obrigatório para OAuth no modo central, a menos que `AllowedHosts` seja explícito. |
+| `ContextIndex:PublicBaseUrl` | – | Endereço público; fixa o emissor e o recurso `<PublicBaseUrl>/mcp`. Obrigatório para OAuth no modo Central, a menos que `AllowedHosts` seja explícito. |
 | `ContextIndex:AllowInsecureHttp` | `false` | Aceita HTTP simples nos endpoints OAuth (TLS num proxy). |
 
 Nas variáveis de ambiente, `:` passa a `__` (por exemplo `ContextIndex__RemoteMcp__AllowDynamicClientRegistration=true`). Todas as chaves:
