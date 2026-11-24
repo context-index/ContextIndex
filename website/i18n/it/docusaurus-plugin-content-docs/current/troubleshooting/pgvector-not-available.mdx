@@ -1,0 +1,264 @@
+---
+title: pgvector non è disponibile
+description: Il server PostgreSQL non dispone dell'estensione pgvector oppure i nuovi database non possono attivarla. Perché ContextIndex ne ha bisogno, come installarla su ogni piattaforma e come verificarla.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex può usare solo un server PostgreSQL su cui è installata l'estensione **pgvector**. Quando manca, oppure quando i nuovi database
+non possono attivarla, le verifiche della connessione non riescono e non puoi selezionare PostgreSQL. SQLite non è interessato: non richiede nulla di tutto questo.
+
+## Cosa vedi {#what-you-see}
+
+Le verifiche di una connessione PostgreSQL (nella [configurazione al primo avvio](../getting-started/first-run-setup#what-test-connection-checks) e
+in **Amministrazione → Connessioni ai database → Verifica**) contengono due righe relative a pgvector:
+
+<Screenshot
+  name="setup/checks-no-pgvector"
+  alt="Verifiche della connessione: pgvector disponibile non riuscito, pgvector nei nuovi database non verificato"
+  marks={[
+    {n: 1, region: 'available'},
+    {n: 2, region: 'installable'},
+  ]}
+/>
+
+1. <span class="ci-ui">pgvector disponibile</span>: l'estensione è installata sul server?
+2. <span class="ci-ui">pgvector nei nuovi database</span>: un nuovo database di progetto può attivarla?
+
+I messaggi esatti e il loro significato:
+
+| Verifica | Stato | Messaggio | Significato |
+|---|---|---|---|
+| pgvector disponibile | <span class="ci-ui">Non riuscito</span> | <span class="ci-msg">L'estensione pgvector non è installata sul server. Installare il pacchetto pgvector per questa versione di PostgreSQL.</span> | Sul server mancano i file di pgvector. [Installa pgvector](#install-pgvector). |
+| pgvector nei nuovi database | <span class="ci-ui">Sconosciuto – non verificato</span> | <span class="ci-msg">Non verificato (pgvector non è disponibile).</span> | È una conseguenza della riga precedente. |
+| pgvector disponibile | <span class="ci-ui">Verificato</span> | <span class="ci-msg">pgvector 0.8.7 è disponibile.</span> | Installato (la versione presente sul server). |
+| pgvector nei nuovi database | <span class="ci-ui">Verificato</span> | <span class="ci-msg">pgvector 0.8.7 è installato in template1: i nuovi database di progetto lo ereditano.</span> | Lo stato consigliato per un ruolo con CREATEDB. |
+| pgvector nei nuovi database | <span class="ci-ui">Verificato</span> | <span class="ci-msg">I superutenti possono attivare pgvector nei nuovi database.</span> | L'utente usato per la creazione dei database è un superutente. |
+| pgvector nei nuovi database | <span class="ci-ui">Verificato</span> | <span class="ci-msg">pgvector è un'estensione attendibile: il proprietario di un nuovo database di progetto può attivarla.</span> | L'estensione è stata contrassegnata come attendibile su questo server. |
+| pgvector nei nuovi database | <span class="ci-ui">Non consentito</span> | <span class="ci-msg">pgvector non è un'estensione attendibile su questo server: solo un superutente può attivarla. Installarla in template1 (i nuovi database la ereditano) oppure contrassegnarla come attendibile.</span> | Installato, ma un ruolo con il solo privilegio CREATEDB non può attivarlo. [Attivalo in template1](#enable-pgvector-for-new-databases-template1). |
+| pgvector nei nuovi database | <span class="ci-ui">Non consentito</span> | <span class="ci-msg">pgvector è attendibile, ma questo ruolo non può creare (né possedere) database.</span> | Concedi CREATEDB al ruolo: `ALTER ROLE "name" CREATEDB;` |
+
+Quando viene verificato il database di gestione stesso (Amministrazione → Database), i messaggi sono
+<span class="ci-msg">… è raggiungibile, ma l'estensione pgvector non è installata sul server.</span> oppure
+<span class="ci-msg">… dispone di pgvector 0.8.7, ma questo utente non può attivarlo (…). Chiedere a un amministratore di database di eseguire: CREATE
+EXTENSION vector;</span>
+
+## Perché ContextIndex ha bisogno di pgvector {#why-contextindex-needs-pgvector}
+
+ContextIndex memorizza un **embedding** (un vettore di numeri che descrive il significato di un testo) per ogni chunk di codice e
+documentazione che indicizza. La ricerca semantica e quella ibrida trovano i chunk i cui vettori sono più vicini al vettore della tua domanda. In
+PostgreSQL questi vettori vengono memorizzati in colonne di tipo `vector` e ricercati tramite un indice HNSW; entrambi sono forniti da pgvector. Ogni database
+di progetto esegue `CREATE EXTENSION IF NOT EXISTS vector` al momento della creazione, quindi l'estensione deve essere **installata sul server** e
+**consentita nei nuovi database**.
+
+## Installa pgvector {#install-pgvector}
+
+pgvector si installa sul **server di database**, per la **stessa versione principale** di PostgreSQL in esecuzione. Per prima cosa, individua la versione:
+
+```sql
+SELECT version();
+SHOW server_version;
+```
+
+Sostituisci `19` nei comandi seguenti con la tua versione principale (ad esempio `17` o `18`). Non è necessario riavviare PostgreSQL dopo
+l'installazione. I comandi seguono il [README di pgvector](https://github.com/pgvector/pgvector#installation) (versione 0.8.7).
+
+### Windows (installer EDB) {#windows-edb-installer}
+
+L'installer EDB di PostgreSQL non include pgvector; compilalo dai sorgenti con gli strumenti Microsoft C++.
+
+1. Installa gli [strumenti di compilazione C++ di Visual Studio](https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line?view=msvc-170#download-and-install-the-tools)
+   (il carico di lavoro **Sviluppo di applicazioni desktop con C++**) e [Git](https://git-scm.com/).
+2. Apri **x64 Native Tools Command Prompt for VS** *come amministratore* (menu Start → clic con il pulsante destro → Esegui come amministratore).
+3. Compila e installa:
+
+   ```bat
+   set "PGROOT=C:\Program Files\PostgreSQL\19"
+   cd %TEMP%
+   git clone --branch v0.8.7 https://github.com/pgvector/pgvector.git
+   cd pgvector
+   nmake /F Makefile.win
+   nmake /F Makefile.win install
+   ```
+
+| Problema (dal README di pgvector) | Soluzione |
+|---|---|
+| `Cannot open include file: 'postgres.h': No such file or directory` | `PGROOT` è errato: deve indicare la cartella della tua versione di PostgreSQL. |
+| `error C2196: case value '4' already used` | Usa il Native Tools Command Prompt **x64**, esegui `nmake /F Makefile.win clean`, poi compila di nuovo. |
+| `unresolved external symbol float_to_shortest_decimal_bufn` | PostgreSQL dalla versione 17.0 alla 17.2: aggiorna alla versione 17.3 o successiva. |
+| `Access is denied` | Esegui il prompt dei comandi come amministratore. |
+
+### Debian e Ubuntu (APT) {#debian-and-ubuntu-apt}
+
+Dopo aver configurato il [repository APT di PostgreSQL](https://wiki.postgresql.org/wiki/Apt):
+
+```bash
+sudo apt install postgresql-19-pgvector
+```
+
+### Red Hat, Rocky, Alma, Fedora (DNF / Yum) {#red-hat-rocky-alma-fedora-dnf--yum}
+
+Dopo aver configurato il [repository Yum di PostgreSQL](https://www.postgresql.org/download/linux/redhat/):
+
+```bash
+sudo dnf install pgvector_19
+```
+
+### macOS (Homebrew) {#macos-homebrew}
+
+```bash
+brew install pgvector
+```
+
+Questo aggiunge pgvector alle formule Homebrew `postgresql@19` e `postgresql@18`. Postgres.app include già pgvector.
+
+### Compilazione dai sorgenti (Linux e macOS) {#build-from-source-linux-and-macos}
+
+Quando non è disponibile un pacchetto per il tuo sistema:
+
+```bash
+cd /tmp
+git clone --branch v0.8.7 https://github.com/pgvector/pgvector.git
+cd pgvector
+make
+make install # may need sudo
+```
+
+Se sono installate più versioni di PostgreSQL, indica alla compilazione quella corretta con `export PG_CONFIG=/path/to/pg_config` (ad
+esempio `/usr/lib/postgresql/19/bin/pg_config`) e usa `sudo --preserve-env=PG_CONFIG make install`. Se manca `postgres.h`,
+significa che mancano i file di sviluppo del server: `sudo apt install postgresql-server-dev-19`.
+
+### Docker {#docker}
+
+Usa l'immagine ufficiale di pgvector al posto dell'immagine base `postgres`; contiene lo stesso PostgreSQL con l'aggiunta di pgvector:
+
+```bash
+docker pull pgvector/pgvector:pg19
+```
+
+Scegli il tag della tua versione principale (`pg17`, `pg18`, `pg19`, …). Il file `compose.postgres.yaml` di ContextIndex usa
+`pgvector/pgvector:0.8.7-pg17`, fissata tramite digest. Mantieni il
+volume dei dati quando passi a questa immagine per un container esistente e usa la stessa versione principale.
+
+### PostgreSQL gestito nel cloud {#managed-postgresql-in-the-cloud}
+
+La maggior parte dei fornitori offre pgvector con il nome di estensione `vector`. Di solito è necessario attivarlo per ogni database tramite il
+ruolo di amministratore del fornitore, perché quel ruolo non è un vero superutente:
+
+- consulta l'elenco delle estensioni supportate dal fornitore (alcuni, come Azure Database for PostgreSQL, richiedono prima di consentire `VECTOR` in un
+  parametro del server);
+- connettiti con il ruolo di amministratore del fornitore ed esegui `CREATE EXTENSION vector;` in `template1` se il fornitore lo consente (vedi la
+  sezione successiva), altrimenti in ogni database;
+- se i nuovi database non possono ereditarlo, assegna a ContextIndex il ruolo di amministratore del fornitore come utente per la creazione dei database, oppure crea in anticipo i database
+  di progetto con l'estensione.
+
+## Attiva pgvector per i nuovi database (template1) {#enable-pgvector-for-new-databases-template1}
+
+pgvector **non** è un'estensione attendibile: solo un superutente può eseguire `CREATE EXTENSION vector`. L'utente usato da ContextIndex per la creazione dei database
+dovrebbe avere CREATEDB senza essere un superutente. La soluzione è attivare l'estensione **una sola volta in `template1`**, il modello da cui viene copiato ogni
+nuovo database. I nuovi database di progetto la conterranno già.
+
+Connettiti a `template1` come superutente (ad esempio `postgres`) ed esegui:
+
+```sql
+-- psql -U postgres -d template1
+CREATE EXTENSION IF NOT EXISTS vector;
+```
+
+Verifica di nuovo la connessione in ContextIndex: <span class="ci-ui">pgvector nei nuovi database</span> ora mostra
+<span class="ci-msg">pgvector 0.8.7 è installato in template1: i nuovi database di progetto lo ereditano.</span>
+
+:::caution[Contrassegnare l'estensione come attendibile]
+
+Il messaggio menziona anche la possibilità di contrassegnare l'estensione come **attendibile** (`trusted = true` nel file `vector.control` dell'estensione). In questo modo qualsiasi
+proprietario di un database può attivarla. Questa operazione modifica un file dell'installazione, viene sovrascritta dagli aggiornamenti di pgvector e si applica a ogni
+database del server. Preferisci `template1`.
+
+:::
+
+## Verifica {#verify}
+
+Esegui queste query come superutente. Ognuna mostra ciò che rileva la verifica corrispondente.
+
+```sql
+-- Installed on the server? (pgvector available)
+SELECT name, default_version, installed_version
+FROM pg_available_extensions
+WHERE name = 'vector';
+
+-- Trusted? (false is normal for pgvector)
+SELECT version, trusted
+FROM pg_available_extension_versions
+WHERE name = 'vector';
+
+-- Enabled in template1? Run this connected to template1. (pgvector in new databases)
+SELECT extversion FROM pg_extension WHERE extname = 'vector';
+
+-- May the provisioning role create databases? (Database creation privilege)
+SELECT rolname, rolcreatedb, rolsuper FROM pg_roles WHERE rolname = 'contextindex';
+```
+
+Poi seleziona di nuovo <span class="ci-ui">Verifica connessione</span> in ContextIndex. Entrambe le righe relative a pgvector dovrebbero mostrare
+<span class="ci-ui">Verificato</span>.
+
+## Aggiornare pgvector in seguito {#updating-pgvector-later}
+
+Installa la nuova versione con lo stesso metodo usato in precedenza, poi aggiorna l'estensione in `template1` e in ogni database che la usa
+(i database di progetto e il database di gestione):
+
+```sql
+ALTER EXTENSION vector UPDATE;
+SELECT extversion FROM pg_extension WHERE extname = 'vector';
+```
+
+## Chiedere a un assistente IA {#ask-an-ai-assistant}
+
+L'amministrazione dei server varia da un sistema all'altro. Un assistente IA può aiutarti ad adattare questi passaggi al tuo. Usa un **modello
+di grandi dimensioni per uso generale** recente. I piccoli modelli locali (con meno di circa 14 miliardi di parametri) non sono affidabili per l'amministrazione dei server: 
+inventano nomi di pacchetti e opzioni con sicurezza.
+
+:::danger[Non incollare mai segreti]
+
+Non incollare password, stringhe di connessione con password, chiavi private o token in nessun assistente. Sostituiscili con
+segnaposto come `<password>`.
+
+:::
+
+Copia questo prompt, compila le parti tra parentesi angolari e incolla i messaggi esattamente come li mostra ContextIndex:
+
+```text
+I want to use PostgreSQL with the pgvector extension for ContextIndex (a self-hosted application).
+Its connection test reports these checks:
+<paste the lines "pgvector available" and "pgvector in new databases" with their messages>
+
+My system:
+- Operating system and version: <for example Windows Server 2022, Ubuntu 24.04>
+- PostgreSQL version (SELECT version();): <paste>
+- How PostgreSQL was installed: <EDB installer / apt from apt.postgresql.org / dnf / Homebrew / Docker image / managed cloud service, name>
+- The role ContextIndex uses has CREATEDB and is not a superuser.
+
+Please give me step-by-step commands to:
+1. install pgvector for exactly this PostgreSQL version,
+2. enable it in template1 so new databases inherit it,
+3. verify each step with a query.
+Say which commands need administrator or superuser rights, and how to undo each step.
+Do not suggest disabling authentication or making the role a superuser.
+```
+
+Controlla ogni comando prima di eseguirlo e, se puoi, eseguili prima su un server di test.
+
+## Il problema persiste? {#still-failing}
+
+| Sintomo | Causa | Soluzione |
+|---|---|---|
+| Installato, ma la verifica <span class="ci-ui">pgvector disponibile</span> continua a non riuscire | pgvector è stato compilato o installato per **un'altra** versione di PostgreSQL (sulla macchina sono presenti più versioni). | Installalo per la versione indicata da `SELECT version();` (`PGROOT` su Windows, `PG_CONFIG` su Linux e macOS, il pacchetto con il numero corretto). |
+| `could not open extension control file ".../vector.control"` durante l'esecuzione di `CREATE EXTENSION` | Come sopra: i file non si trovano nella cartella delle estensioni di questo server. | Come sopra. |
+| `permission denied to create extension "vector"` | Il ruolo non è un superutente e pgvector non è attendibile. | [Attivalo in template1](#enable-pgvector-for-new-databases-template1) come superutente. |
+| Docker: pgvector continua a mancare dopo aver cambiato l'immagine | Il container usa ancora la vecchia immagine. | Ricrea il container (`docker compose up -d --force-recreate`), mantenendo il volume dei dati. |
+| Cloud gestito: `extension "vector" is not allow-listed` o un messaggio simile | Il fornitore richiede prima di abilitare l'estensione. | Abilita `vector` nelle impostazioni del fornitore, poi crea l'estensione. |
+
+## Pagine correlate {#related-pages}
+
+- [Configurazione al primo avvio](../getting-started/first-run-setup): il passaggio relativo al database e le sue verifiche.
+- [PostgreSQL con pgvector](../installation/postgresql): preparare un server per ContextIndex.
+- [Le verifiche della connessione PostgreSQL non riescono](./postgresql-connection): connettività, autenticazione, TLS e CREATEDB.

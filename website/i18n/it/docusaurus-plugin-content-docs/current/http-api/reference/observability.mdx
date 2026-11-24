@@ -1,0 +1,361 @@
+---
+title: Osservabilità
+description: Gli endpoint di osservabilità dell'API HTTP di ContextIndex con accesso, parametri, corpi delle richieste e delle risposte, codici di stato ed esempi curl.
+toc_max_heading_level: 2
+---
+
+L'esportazione OpenTelemetry (endpoint, protocollo, intestazioni, intervallo, gruppi di metriche, tracce, log), le impostazioni dell'archivio locale dei log e il
+test di connessione. Solo con una sessione di amministratore. I valori delle intestazioni sono di sola scrittura: le richieste possono impostarli, mentre le risposte ne elencano solo i nomi.
+Ogni modifica e ogni test vengono registrati nel [registro di audit](../../administration/security-and-audit). Nell'interfaccia web:
+[Osservabilità](../../administration/observability). Come leggere questa pagina: [Riferimento API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Riepilogo | Accesso |
+|---|---|---|
+| [`GET /api/v1/admin/observability`](#get-admin-observability) | Impostazioni dell'esportazione della telemetria e dell'archivio dei log con il relativo stato (i valori delle intestazioni non vengono mai restituiti). | Amministratore |
+| [`PUT /api/v1/admin/observability`](#put-admin-observability) | Salva le impostazioni; vengono applicate immediatamente (operazione registrata nel registro di audit, valori delle intestazioni mascherati). headers: null mantiene le intestazioni, "" le rimuove, le coppie name=value le sostituiscono. | Amministratore |
+| [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | Invia un segnale di test per ogni segnale selezionato all'endpoint indicato nelle impostazioni fornite e riporta l'esito positivo o l'errore (operazione registrata nel registro di audit). | Amministratore |
+
+## `GET /api/v1/admin/observability` {#get-admin-observability}
+
+Impostazioni dell'esportazione della telemetria e dell'archivio dei log con il relativo stato (i valori delle intestazioni non vengono mai restituiti).
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/observability"
+```
+
+## `PUT /api/v1/admin/observability` {#put-admin-observability}
+
+Salva le impostazioni; vengono applicate immediatamente (operazione registrata nel registro di audit, valori delle intestazioni mascherati). headers: null mantiene le intestazioni, "" le rimuove, le coppie name=value le sostituiscono.
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Corpo della richiesta** (obbligatorio)
+
+| Tipo di contenuto | Schema |
+|---|---|
+| `application/json` | [`ObservabilitySaveRequest`](#schema-observabilitysaverequest) |
+
+Esempio (Grafana Cloud con un token di accesso):
+
+```json
+{
+  "settings": {
+    "exportEnabled": true,
+    "endpoint": "https://otlp-gateway-prod-eu-west-2.grafana.net/otlp",
+    "protocol": "http/protobuf",
+    "headerNames": [],
+    "exportIntervalSeconds": 10,
+    "metricsEnabled": true,
+    "metrics": {},
+    "tracesEnabled": true,
+    "traceSampleRatio": 1,
+    "logsEnabled": true,
+    "logMinimumLevel": "Warning",
+    "includeUserNames": false,
+    "localLogs": {
+      "enabled": true,
+      "minimumLevel": "Information",
+      "maxFileSizeMb": 32,
+      "diskFreeWarningMb": 2048,
+      "retention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      },
+      "securityRetention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      }
+    }
+  },
+  "headers": "Authorization=Basic MTIzNDU2OmdsY19leGFtcGxl"
+}
+```
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"settings":{"exportEnabled":true,"endpoint":"https://otlp-gateway-prod-eu-west-2.grafana.net/otlp","protocol":"http/protobuf","headerNames":[],"exportIntervalSeconds":10,"metricsEnabled":true,"metrics":{},"tracesEnabled":true,"traceSampleRatio":1,"logsEnabled":true,"logMinimumLevel":"Warning","includeUserNames":false,"localLogs":{"enabled":true,"minimumLevel":"Information","maxFileSizeMb":32,"diskFreeWarningMb":2048,"retention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false},"securityRetention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false}}},"headers":"Authorization=Basic MTIzNDU2OmdsY19leGFtcGxl"}' \
+  "http://127.0.0.1:5184/api/v1/admin/observability"
+```
+
+## `POST /api/v1/admin/observability/test` {#post-admin-observability-test}
+
+Invia un segnale di test per ogni segnale selezionato all'endpoint indicato nelle impostazioni fornite e riporta l'esito positivo o l'errore (operazione registrata nel registro di audit).
+
+| | |
+|---|---|
+| Accesso | Amministratore: il ruolo di amministratore. |
+| Autenticazione | Solo sessione del browser (cookie `ContextIndex.Auth`): le chiavi API e i token OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di richieste | [API](../versioning#rate-limits): per chiave API, altrimenti per utente, altrimenti per indirizzo del client |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `X-Requested-With` | intestazione | stringa, uno tra `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questa intestazione e questo valore (già compilati qui). |
+
+**Corpo della richiesta** (obbligatorio)
+
+| Tipo di contenuto | Schema |
+|---|---|
+| `application/json` | [`ObservabilityViewTestRequest`](#schema-observabilityviewtestrequest) |
+
+Esempio (Verificare un collector locale):
+
+```json
+{
+  "settings": {
+    "exportEnabled": true,
+    "endpoint": "http://otel-collector:4317",
+    "protocol": "grpc",
+    "headerNames": [],
+    "exportIntervalSeconds": 10,
+    "metricsEnabled": true,
+    "metrics": {},
+    "tracesEnabled": true,
+    "traceSampleRatio": 1,
+    "logsEnabled": false,
+    "logMinimumLevel": "Information",
+    "includeUserNames": false,
+    "localLogs": {
+      "enabled": true,
+      "minimumLevel": "Information",
+      "maxFileSizeMb": 32,
+      "diskFreeWarningMb": 2048,
+      "retention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      },
+      "securityRetention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      }
+    }
+  }
+}
+```
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`TelemetryConnectionTest`](#schema-telemetryconnectiontest) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"settings":{"exportEnabled":true,"endpoint":"http://otel-collector:4317","protocol":"grpc","headerNames":[],"exportIntervalSeconds":10,"metricsEnabled":true,"metrics":{},"tracesEnabled":true,"traceSampleRatio":1,"logsEnabled":false,"logMinimumLevel":"Information","includeUserNames":false,"localLogs":{"enabled":true,"minimumLevel":"Information","maxFileSizeMb":32,"diskFreeWarningMb":2048,"retention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false},"securityRetention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false}}}}' \
+  "http://127.0.0.1:5184/api/v1/admin/observability/test"
+```
+
+## Schemi {#schemas}
+
+Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle proprietà sono in `camelCase`; le proprietà con valore `null` vengono omesse dalle risposte.
+
+### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `type` | stringa, ammette null | no |  |
+| `title` | stringa, ammette null | no |  |
+| `status` | intero (int32), ammette null | no |  |
+| `detail` | stringa, ammette null | no |  |
+| `instance` | stringa, ammette null | no |  |
+| `errors` | mappa da stringhe ad array di stringhe | no |  |
+
+### `LocalLogSettings` {#schema-locallogsettings}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `enabled` | booleano | no |  |
+| `directory` | stringa, ammette null | no |  |
+| `minimumLevel` | stringa | no |  |
+| `maxFileSizeMb` | intero (int32) | no |  |
+| `diskFreeWarningMb` | intero (int32) | no |  |
+| `retention` | [`LogRetentionSettings`](#schema-logretentionsettings) | no |  |
+| `securityRetention` | [`LogRetentionSettings`](#schema-logretentionsettings) | no |  |
+
+### `LogRetentionSettings` {#schema-logretentionsettings}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `retentionDays` | intero (int32) | no |  |
+| `maxTotalSizeMb` | intero (int32) | no |  |
+| `sizeCapAction` | stringa | no |  |
+| `autoDeletes` | booleano | no |  |
+
+### `LogStoreStatus` {#schema-logstorestatus}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `enabled` | booleano | no |  |
+| `folder` | stringa | sì |  |
+| `configuredFolder` | stringa | sì |  |
+| `fallbackActive` | booleano | no |  |
+| `writable` | booleano | no |  |
+| `error` | stringa, ammette null | no |  |
+| `freeBytes` | intero (int64), ammette null | no |  |
+| `diskLow` | booleano | no |  |
+| `streams` | array di [`LogStreamStatus`](#schema-logstreamstatus) | sì |  |
+
+### `LogStreamStatus` {#schema-logstreamstatus}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `stream` | stringa | sì |  |
+| `folder` | stringa | sì |  |
+| `activeFile` | stringa, ammette null | no |  |
+| `totalBytes` | intero (int64) | no |  |
+| `files` | intero (int32) | no |  |
+| `oldestDay` | stringa (date), ammette null | no |  |
+| `capReached` | booleano | no |  |
+| `dropped` | intero (int64) | no |  |
+
+### `ObservabilitySaveRequest` {#schema-observabilitysaverequest}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | sì |  |
+| `headers` | stringa, ammette null | sì |  |
+
+### `ObservabilitySettings` {#schema-observabilitysettings}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `exportEnabled` | booleano | no |  |
+| `endpoint` | stringa, ammette null | no |  |
+| `protocol` | stringa, ammette null | no |  |
+| `headerNames` | array di stringhe | no |  |
+| `exportIntervalSeconds` | intero (int32) | no |  |
+| `metricsEnabled` | booleano | no |  |
+| `metrics` | mappa da stringhe a booleani | no |  |
+| `tracesEnabled` | booleano | no |  |
+| `traceSampleRatio` | numero (double) | no |  |
+| `logsEnabled` | booleano | no |  |
+| `logMinimumLevel` | stringa | no |  |
+| `includeUserNames` | booleano | no |  |
+| `localLogs` | [`LocalLogSettings`](#schema-locallogsettings) | no |  |
+
+### `ObservabilityView` {#schema-observabilityview}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | sì |  |
+| `export` | [`TelemetryExportStatus`](#schema-telemetryexportstatus) | sì |  |
+| `logs` | [`LogStoreStatus`](#schema-logstorestatus) | sì |  |
+| `savedInDashboard` | booleano | sì |  |
+| `environmentEndpoint` | stringa, ammette null | sì |  |
+| `defaultLogFolder` | stringa | sì |  |
+
+### `ObservabilityViewTestRequest` {#schema-observabilityviewtestrequest}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | sì |  |
+| `headers` | stringa, ammette null | sì |  |
+
+### `TelemetryConnectionTest` {#schema-telemetryconnectiontest}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `success` | booleano | sì |  |
+| `endpoint` | stringa | sì |  |
+| `protocol` | stringa | sì |  |
+| `signals` | array di [`TelemetrySignalTest`](#schema-telemetrysignaltest) | sì |  |
+| `milliseconds` | numero (double) | sì |  |
+
+### `TelemetryExportStatus` {#schema-telemetryexportstatus}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `active` | booleano | no |  |
+| `inactiveReason` | stringa, ammette null | no |  |
+| `endpoint` | stringa, ammette null | no |  |
+| `protocol` | stringa, ammette null | no |  |
+| `source` | stringa, ammette null | no |  |
+| `headerCount` | intero (int32) | no |  |
+| `metrics` | booleano | no |  |
+| `traces` | booleano | no |  |
+| `logs` | booleano | no |  |
+| `exportIntervalSeconds` | intero (int32) | no |  |
+| `activeSince` | stringa (date-time), ammette null | no |  |
+| `lastSuccessAt` | stringa (data e ora), ammette null | no |  |
+| `lastErrorAt` | stringa (date-time), ammette null | no |  |
+| `lastError` | stringa, ammette null | no |  |
+| `savedInDashboard` | booleano | no |  |
+
+### `TelemetrySignalTest` {#schema-telemetrysignaltest}
+
+| Proprietà | Tipo | Obbligatorio | Descrizione |
+|---|---|---|---|
+| `signal` | stringa | sì |  |
+| `success` | booleano | sì |  |
+| `error` | stringa, ammette null | sì |  |
+
+{/* END GENERATED API REFERENCE */}

@@ -1,0 +1,130 @@
+---
+title: Dashboard operativa
+description: Progetti, stato dell'indice, attività API e MCP, risorse, stato dei servizi, errori di indicizzazione, avvisi e archiviazione dell'installazione in un'unica pagina - cosa significa ogni riquadro, pannello e stato e dove porta.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+La **Dashboard operativa** offre all'amministratore una panoramica: i progetti sono indicizzati e aggiornati, i client raggiungono ContextIndex,
+la macchina è sotto carico, ci sono errori o avvisi aperti e quanto spazio viene utilizzato. Ogni elemento rimanda alla pagina con i
+dettagli.
+
+Aprila dalla barra laterale in **Monitoraggio → Dashboard operativa** (indirizzo `/operations`). È visibile solo agli amministratori. Si aggiorna
+automaticamente ogni 30 secondi mentre la scheda del browser è visibile; <span class="ci-ui">Aggiorna</span> ricarica subito i dati e
+<span class="ci-ui">Panoramica</span> torna alla [Panoramica](./overview).
+
+## La pagina {#the-page}
+
+<Screenshot
+  name="operations/page"
+  alt="La dashboard operativa: i riquadri, l'utilizzo delle risorse, l'attività di indicizzazione, l'andamento API e MCP, lo stato dei servizi, gli errori di indicizzazione, gli eventi recenti e l'archiviazione"
+  marks={[
+    {n: 1, region: 'kpis'},
+    {n: 2, region: 'resources'},
+    {n: 3, region: 'indexing'},
+    {n: 4, region: 'trends'},
+    {n: 5, region: 'health'},
+    {n: 6, region: 'errors'},
+    {n: 7, region: 'events'},
+    {n: 8, region: 'storage'},
+  ]}
+/>
+
+1. I [riquadri](#tiles).
+2. <span class="ci-ui">Utilizzo delle risorse</span> (<span class="ci-ui">Ultima ora</span>): <span class="ci-ui">CPU dell'host</span>,
+   <span class="ci-ui">CPU di ContextIndex</span> e <span class="ci-ui">Memoria dell'host</span> in percentuale. <span class="ci-ui">Monitor di sistema</span> apre il [Monitor di sistema](./system-monitor).
+3. <span class="ci-ui">Attività di indicizzazione</span> (<span class="ci-ui">File modificati per esecuzione · ultime … esecuzioni · tutti i progetti che puoi leggere</span>): una barra per ciascuna delle ultime 24 esecuzioni, con i file <span class="ci-ui">Modificati</span> (aggiunti, modificati, eliminati e rinominati)
+   e quelli con stato <span class="ci-ui">Non riuscito</span>; un'esecuzione in corso viene evidenziata. <span class="ci-ui">Processi di indicizzazione</span> apre
+   [Processi di indicizzazione](./indexing-jobs).
+4. <span class="ci-ui">Andamento API e MCP</span> (<span class="ci-ui">Ultime 24 ore</span>): <span class="ci-ui">Richieste all'ora</span> dell'<span class="ci-ui">API HTTP</span> e delle <span class="ci-ui">Chiamate agli strumenti MCP</span>, con i relativi
+   <span class="ci-ui">Errori</span>. I pulsanti aprono [Analisi MCP](./mcp-analytics) e [Analisi API](./api-analytics).
+5. [Stato dei servizi](#service-health).
+6. <span class="ci-ui">Errori di indicizzazione</span>: gli otto errori più recenti di tutte le esecuzioni: <span class="ci-ui">Ora</span>,
+   <span class="ci-ui">Progetto</span> (apre l'esecuzione) e <span class="ci-ui">Messaggio</span> (il file o la fase di indicizzazione e
+   l'errore). <span class="ci-ui">Nessun errore di indicizzazione.</span> quando non ce ne sono. <span class="ci-ui">Diagnostica dell'indicizzazione</span> apre
+   [Processi di indicizzazione](./indexing-jobs).
+7. <span class="ci-ui">Eventi recenti</span>: i cinque avvisi aggiornati più di recente e non ancora risolti (gravità, titolo, data e ora;
+   gli avvisi di cui è stata confermata la presa visione restano qui finché non vengono risolti), seguiti dalle ultime sei esecuzioni
+   terminate: <span class="ci-ui">… · …</span> (stato e progetto) con <span class="ci-ui">… file modificati · … chunk con embedding · …</span> (la durata). Ogni esecuzione apre i propri dettagli. <span class="ci-ui">Ancora nessuna esecuzione terminata.</span> su una nuova installazione.
+8. <span class="ci-ui">Archiviazione</span>: <span class="ci-ui">Provider del database</span>, <span class="ci-ui">Dimensione del database e dell'indice</span>, <span class="ci-ui">Modelli</span> (la dimensione della cartella dei modelli), <span class="ci-ui">Spazio libero sul volume dei dati</span> e <span class="ci-ui">Dimensione del contenuto</span> (il testo di tutti i documenti indicizzati, con <span class="ci-ui">… di … chunk con embedding</span>).
+
+La riga sotto il titolo riporta <span class="ci-ui">Versione … · modalità … · attivo da … · aggiornato …</span>: la versione di ContextIndex, la
+[modalità di distribuzione](../administration/deployment-modes) (Locale o Centrale), da quanto tempo il processo è in esecuzione e quando sono stati
+letti i dati della dashboard. Quando la raccolta è disattivata nelle [impostazioni di monitoraggio](../administration/monitoring), compare una nota:
+<span class="ci-ui">Il monitoraggio è disattivato</span> — <span class="ci-ui">Non vengono registrate nuove metriche. Attivare la raccolta nelle impostazioni di monitoraggio.</span>
+
+## Riquadri {#tiles}
+
+<Screenshot
+  name="operations/kpis"
+  alt="I sei riquadri: progetti, documenti, stato dell'indice, chiamate MCP, richieste API, CPU e RAM"
+  marks={[
+    {n: 1, region: 'projects'},
+    {n: 2, region: 'documents'},
+    {n: 3, region: 'index-health'},
+    {n: 4, region: 'mcp'},
+    {n: 5, region: 'api'},
+    {n: 6, region: 'cpu-ram'},
+  ]}
+/>
+
+| # | Riquadro | Valore | Sotto | Apre |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui">Progetti</span> | Tutti i progetti | <span class="ci-ui">… indicizzati · … non aggiornati · … con errori</span> | [Progetti](./projects) |
+| 2 | <span class="ci-ui">Documenti</span> | Documenti indicizzati di tutti i progetti | <span class="ci-ui">… entità · … relazioni</span> (del grafo della conoscenza) | |
+| 3 | <span class="ci-ui">Stato dell'indice (24 h)</span> | Esecuzioni <span class="ci-ui">… non riuscite</span> nelle ultime 24 ore | <span class="ci-ui">… esecuzioni · … errori sui file · … embedding in sospeso</span> | [Processi di indicizzazione](./indexing-jobs) |
+| 4 | <span class="ci-ui">Chiamate MCP (1 h)</span> | Chiamate agli strumenti MCP nell'ultima ora | <span class="ci-ui">… in 24 h · … client HTTP · … sessioni stdio attive</span> | [Analisi MCP](./mcp-analytics) |
+| 5 | <span class="ci-ui">Richieste API (1 h)</span> | Richieste all'API HTTP nell'ultima ora | <span class="ci-ui">… in 24 h · tasso di errore …</span> | [Analisi API](./api-analytics) |
+| 6 | <span class="ci-ui">CPU · RAM</span> | CPU e memoria del computer, in percentuale | <span class="ci-ui">… di … memoria in uso</span> | [Monitor di sistema](./system-monitor) |
+
+Significato dei conteggi dei progetti:
+
+| Conteggio | Un progetto viene conteggiato quando |
+|---|---|
+| indicizzati | È stato indicizzato correttamente almeno una volta. |
+| non aggiornati | È attivato, viene indicizzato automaticamente (secondo una pianificazione o monitorando le sue cartelle, non in modalità *Manuale*) e la sua ultima esecuzione riuscita risale a un momento precedente alla soglia per gli indici non aggiornati delle [impostazioni di monitoraggio](../administration/monitoring) (72 ore per impostazione predefinita) — oppure non è mai stato indicizzato ed è stato creato da più tempo rispetto a tale soglia. Un progetto indicizzato manualmente non viene mai considerato non aggiornato. |
+| con errori | La sua ultima esecuzione non è riuscita. |
+
+Gli *Embedding in sospeso* sono chunk memorizzati per i quali non è ancora stato calcolato un embedding: la ricerca semantica non li trova finché il calcolo
+non è terminato. Gli *Errori sui file* indicano i file che non è stato possibile indicizzare (vedi [Processi di indicizzazione](./indexing-jobs)).
+
+## Stato dei servizi {#service-health}
+
+<Screenshot name="operations/health" alt="Stato dei servizi: database, monitoraggio, esecuzioni di indicizzazione, aggiornamento dell'indice, arretrato degli embedding e avvisi aperti, ciascuno con il proprio stato" />
+
+| Riga | Stato | Dettaglio | Apre |
+|---|---|---|---|
+| <span class="ci-ui">Database</span> | <span class="ci-ui">Raggiungibile</span> | Il provider (SQLite o PostgreSQL) | [Database](../administration/database) |
+| <span class="ci-ui">Monitoraggio</span> | <span class="ci-ui">Attivato</span> o <span class="ci-ui">Disattivato</span> | <span class="ci-ui">Risorse: …</span> — <span class="ci-ui">entro le soglie</span>, <span class="ci-ui">soglia superata</span> (avvertimento) o <span class="ci-ui">ancora nessun campione</span> | [Impostazioni di monitoraggio](../administration/monitoring) |
+| <span class="ci-ui">Esecuzioni di indicizzazione</span> | <span class="ci-ui">Integro</span> o <span class="ci-ui">… con errori</span> (progetti la cui ultima esecuzione non è riuscita) | <span class="ci-ui">… in corso · … in coda</span> | [Processi di indicizzazione](./indexing-jobs) |
+| <span class="ci-ui">Aggiornamento dell'indice</span> | <span class="ci-ui">Aggiornato</span> o <span class="ci-ui">… non aggiornati</span> | <span class="ci-ui">Ultima indicizzazione riuscita …</span> | [Progetti](./projects) |
+| <span class="ci-ui">Arretrato degli embedding</span> | <span class="ci-ui">Vuoto</span> o <span class="ci-ui">… chunk</span> | <span class="ci-ui">… di … chunk con embedding</span> | [Prestazioni dei modelli](./model-performance) |
+| <span class="ci-ui">Avvisi aperti</span> | <span class="ci-ui">Nessuno aperto</span> o <span class="ci-ui">… aperti</span>: avvisi non ancora risolti, con o senza conferma di presa visione (in rosso quando uno è critico) | <span class="ci-ui">… critici · … avvertimenti</span> | |
+
+*Soglia superata* significa che il campione corrente raggiunge o supera una delle soglie di avviso delle impostazioni di monitoraggio (CPU,
+memoria, spazio libero su disco e le soglie di temperatura e memoria GPU, quando impostate). Lo stesso stato determina il colore del valore della CPU nella
+barra superiore.
+
+## Messaggi {#messages}
+
+| Messaggio | Causa | Soluzione |
+|---|---|---|
+| <span class="ci-msg">Impossibile caricare la dashboard operativa.</span> | Non è stato possibile leggere il database. | Seleziona <span class="ci-ui">Riprova</span>; controlla il registro del server e la [Diagnostica](../administration/diagnostics). Se un aggiornamento automatico non riesce, mantiene l'ultima dashboard e riprova dopo 30 secondi. |
+| <span class="ci-ui">Ancora nessun campione in questo periodo.</span> | Nessun campione delle risorse nell'ultima ora (il monitoraggio è appena stato avviato oppure è disattivato). | Attendi un minuto; verifica che il monitoraggio sia attivato. |
+| <span class="ci-ui">Nessuna richiesta in questo periodo.</span> | Nessuna richiesta API o chiamata MCP nelle ultime 24 ore. | È normale finché non si connette un client: vedi [Connetti un client](../mcp/connect-a-client). |
+
+## Casi d'uso {#use-cases}
+
+- **Il controllo del mattino.** *Stato dell'indice* con <span class="ci-ui">0 non riuscite</span>, *Aggiornamento dell'indice* su <span class="ci-ui">Aggiornato</span>,
+  *Avvisi aperti* su <span class="ci-ui">Nessuno aperto</span>: non c'è nulla da fare.
+- **Un progetto presenta errori.** Fai clic su *Progetti* o sulla riga *Esecuzioni di indicizzazione*, apri l'esecuzione non riuscita e leggi la relativa diagnostica (vedi
+  [Problemi di indicizzazione](../troubleshooting/indexing-problems)).
+- **La ricerca non trova i nuovi documenti.** Un *Arretrato degli embedding* non vuoto indica che gli embedding sono ancora in fase di calcolo; seguine l'andamento in [Prestazioni dei modelli](./model-performance).
+- **Gli agenti segnalano che ContextIndex è lento.** Confronta *Andamento API e MCP* con *Utilizzo delle risorse*, poi apri [Analisi MCP](./mcp-analytics).
+- **Spazio.** *Spazio libero sul volume dei dati* e *Dimensione del database e dell'indice*: vedi [La directory dei dati](../administration/data-directory).
+
+## Pagine correlate {#related-pages}
+
+- [Monitor di sistema](./system-monitor), [Analisi API](./api-analytics), [Analisi MCP](./mcp-analytics).
+- [Processi di indicizzazione](./indexing-jobs).
+- [Notifiche](../administration/notifications) e [Impostazioni di monitoraggio](../administration/monitoring).

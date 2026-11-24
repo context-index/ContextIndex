@@ -1,0 +1,233 @@
+---
+title: Le mie notifiche
+description: Scegli quali eventi ricevere e su quale canale (nell'app, e-mail, Telegram, webhook personale), collega Telegram, invia messaggi di prova, imposta le ore di silenzio e la lingua dei messaggi.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Le mie notifiche** è la pagina in cui ogni utente decide quali eventi ricevere e dove: nella campanella delle notifiche dell'interfaccia web, tramite
+e-mail, su Telegram o tramite un webhook personale. Gli amministratori configurano i canali e le impostazioni predefinite in
+[Notifiche](../administration/notifications); qui ogni utente li adatta alle proprie esigenze.
+
+Aprila dalla barra laterale, in **Monitoraggio → Le mie notifiche** (indirizzo `/account/notifications`). È visibile a tutti gli utenti che hanno effettuato l'accesso.
+Gli amministratori hanno anche il pulsante <span class="ci-ui" data-key="NavNotifications">Notifiche</span> nell'intestazione, che apre la pagina di amministrazione.
+
+La pagina riporta <span class="ci-ui" data-key="NtfMySubtitle">Scegliere quali eventi ricevere e dove. Sono visibili solo i tipi di evento che si è autorizzati a ricevere.</span>
+
+## La pagina {#the-page}
+
+<Screenshot
+  name="my-notifications/page"
+  alt="Le mie notifiche: dove si ricevono le notifiche, la matrice delle sottoscrizioni e le ore di silenzio"
+  marks={[
+    {n: 1, region: 'targets'},
+    {n: 2, region: 'subscriptions'},
+    {n: 3, region: 'quiet'},
+  ]}
+/>
+
+1. [Dove si ricevono le notifiche](#where-you-receive-notifications): le tue destinazioni per ciascun canale, con i pulsanti di prova.
+2. [Sottoscrizioni](#subscriptions): quali tipi di evento ricevi su ciascun canale.
+3. [Ore di silenzio](#quiet-hours), il tuo fuso orario e la lingua dei messaggi.
+
+## Dove si ricevono le notifiche {#where-you-receive-notifications}
+
+<Screenshot
+  name="my-notifications/targets"
+  alt="Le destinazioni: E-mail, Telegram e Nell'app, ciascuna con il proprio stato e il pulsante Invia prova"
+  marks={[
+    {n: 1, region: 'email'},
+    {n: 2, region: 'telegram'},
+    {n: 3, region: 'inapp'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfTargetsHint">I messaggi di prova vengono inviati solo alle proprie destinazioni.</span>
+
+1. <span class="ci-ui" data-key="Email">E-mail</span>: l'indirizzo del tuo profilo (<span class="ci-ui" data-key="NtfEmailFromProfile">L'indirizzo del proprio profilo.</span>) e
+   <span class="ci-ui" data-key="NtfSendTest">Invia prova</span>. Se un amministratore non ha configurato l'e-mail: <span class="ci-ui" data-key="NtfChannelOff">Non configurato da un amministratore</span>. Se nel tuo profilo manca un indirizzo: <span class="ci-ui" data-key="NtfNoEmail">Il profilo non ha un indirizzo e-mail. Chiedere a un amministratore di aggiungerne uno.</span>
+2. <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span>: vedi [Collega Telegram](#connect-telegram). <span class="ci-ui" data-key="NtfLockChannel">Non disponibile per questo account</span>
+   quando un amministratore riserva il canale agli amministratori; <span class="ci-ui" data-key="NtfChannelOff">Non configurato da un amministratore</span> quando non
+   è configurato alcun bot.
+3. <span class="ci-ui" data-key="NtfChannel_inapp">Nell'app</span>: <span class="ci-ui" data-key="NtfInAppHint">I messaggi personali compaiono nella campanella delle notifiche; gli avvisi già visibili lì non vengono ripetuti.</span> Sempre disponibile.
+
+Una quarta scheda, <span class="ci-ui" data-key="NtfPersonalWebhook">Webhook personale</span>, compare quando un amministratore consente i webhook personali (vedi
+[più avanti](#personal-webhook)).
+
+Dopo <span class="ci-ui" data-key="NtfSendTest">Invia prova</span>: <span class="ci-msg" data-key="NtfTestSent">Il messaggio di prova è stato inviato.</span> oppure <span class="ci-msg">Impossibile inviare il messaggio di prova: …</span> con il motivo.
+
+### Collega Telegram {#connect-telegram}
+
+1. <span class="ci-ui" data-key="NtfTelegramConnect">Collega Telegram</span> (<span class="ci-ui" data-key="NtfTelegramConnectHint">Collegare la propria chat Telegram con un codice monouso.</span>) crea un
+   codice. È valido per 15 minuti (<span class="ci-ui">Il codice è valido fino a ….</span>).
+2. <span class="ci-ui" data-key="NtfTelegramStep1">Aprire il bot</span> (il link riporta il nome del bot), poi <span class="ci-ui" data-key="NtfTelegramStep2">Inviargli questo messaggio:</span>
+   `/start <code>`. <span class="ci-ui" data-key="NtfOpenTelegram">Apri Telegram</span> apre il bot con il messaggio già preparato.
+3. <span class="ci-ui" data-key="NtfTelegramStep3">Tornare qui e selezionare Verifica.</span> — <span class="ci-ui" data-key="NtfTelegramCheck">Verifica</span> cerca il codice tra i messaggi recenti
+   del bot. Compare quindi <span class="ci-ui" data-key="NtfTelegramConnectedToast">Telegram è collegato.</span> e la scheda mostra <span class="ci-ui" data-key="NtfTelegramConnected">Collegato</span> con l'ID
+   della chat, <span class="ci-ui" data-key="NtfSendTest">Invia prova</span> e <span class="ci-ui" data-key="NtfDisconnect">Scollega</span> (<span class="ci-ui" data-key="NtfTelegramDisconnected">Telegram è stato scollegato.</span>).
+
+| Messaggio | Soluzione |
+|---|---|
+| <span class="ci-msg" data-key="Svc_NtfTelegramCodeNotFound">Il codice non è ancora stato trovato tra i messaggi recenti del bot. Inviarlo al bot e verificare di nuovo.</span> | Invia esattamente `/start <code>` al bot indicato nella scheda, poi seleziona Verifica. Dopo 15 minuti crea un nuovo codice. |
+| <span class="ci-msg" data-key="Svc_NtfTelegramNotConnected">Telegram non è ancora collegato.</span> | Hai eseguito una prova prima del collegamento: collega prima Telegram. |
+
+### Webhook personale {#personal-webhook}
+
+Se i webhook personali sono consentiti, la scheda <span class="ci-ui" data-key="NtfPersonalWebhook">Webhook personale</span> ti permette di inviare le notifiche a un servizio
+di tua scelta (un canale di chat, un'automazione):
+
+| Campo | Significato |
+|---|---|
+| <span class="ci-ui" data-key="DiagRptName">Nome</span> | Fino a 100 caratteri. |
+| <span class="ci-ui" data-key="NtfWebhookUrl">URL del webhook</span> | Un indirizzo `https` assoluto. Dopo il salvataggio viene mostrato abbreviato; lascia il campo vuoto per mantenerlo (<span class="ci-ui">Memorizzato (…) – lasciare vuoto per mantenerlo</span>). |
+| <span class="ci-ui" data-key="NtfWebhookFormat">Formato</span> | <span class="ci-ui" data-key="NtfFormat_generic">JSON generico</span>, <span class="ci-ui" data-key="NtfFormat_teams">Microsoft Teams (flussi di lavoro)</span>, <span class="ci-ui" data-key="NtfFormat_slack">Compatibile con Slack</span> o <span class="ci-ui" data-key="NtfFormat_discord">Discord</span>. |
+| <span class="ci-ui" data-key="NtfSigningKey">Chiave di firma (HMAC-SHA256)</span> | Facoltativa. <span class="ci-ui" data-key="NtfSigningKeyHint">Aggiunge X-ContextIndex-Signature: sha256=… su "timestamp.body" e X-ContextIndex-Timestamp.</span> Una chiave memorizzata non viene più mostrata (<span class="ci-ui" data-key="NtfSecretStored">Memorizzato – lasciare vuoto per mantenerlo</span>). |
+
+<span class="ci-ui" data-key="PluginCredentialSave">Salva</span> conferma con <span class="ci-ui" data-key="NtfWebhookSaved">Il webhook è stato salvato.</span> Un webhook salvato dispone di
+<span class="ci-ui" data-key="NtfSendTest">Invia prova</span>, <span class="ci-ui" data-key="Edit">Modifica</span> ed <span class="ci-ui" data-key="Delete">Elimina</span>, che chiede
+<span class="ci-ui">Rimuovere il webhook …?</span> — <span class="ci-ui" data-key="NtfDeleteWebhookText">Non gli verranno più inviati messaggi. Le voci del registro delle consegne vengono conservate.</span> Mentre modifichi un webhook salvato, <span class="ci-ui" data-key="Cancel">Annulla</span> esce dalla modifica senza salvare.
+
+| Messaggio | Causa e soluzione |
+|---|---|
+| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Inserire un URL https assoluto senza nome utente né password.</span> | Inserisci l'indirizzo completo, ad esempio `https://hooks.example.com/…`. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Gli URL di webhook in http non crittografato non sono consentiti; usare https o chiedere a un amministratore di consentire http.</span> | Usa `https`. |
+| <span class="ci-msg">Impossibile risolvere l'host ….</span> | Verifica il nome host. |
+| <span class="ci-msg">L'host … si risolve in un indirizzo interno e le destinazioni webhook interne non sono consentite.</span> | Le destinazioni interne sono bloccate, a meno che un amministratore non le consenta. |
+| <span class="ci-msg" data-key="Svc_NtfPersonalWebhooksDisabled">I webhook personali non sono consentiti da un amministratore.</span> | Chiedi a un amministratore. |
+| <span class="ci-msg" data-key="Svc_NtfSecretTooLong">I segreti sono limitati a 512 caratteri.</span> | Usa una chiave di firma più corta. |
+
+## Sottoscrizioni {#subscriptions}
+
+<Screenshot
+  name="my-notifications/matrix"
+  alt="La matrice delle sottoscrizioni: Ripristina impostazioni predefinite, una colonna per canale, i gruppi e una riga per tipo di evento"
+  marks={[
+    {n: 1, region: 'reset'},
+    {n: 2, region: 'channels'},
+    {n: 3, region: 'group'},
+    {n: 4, region: 'row'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfSubscriptionsHint">Attivare o disattivare i tipi di evento per canale. Le impostazioni predefinite sono definite dall'amministratore.</span>
+
+1. <span class="ci-ui" data-key="NtfResetDefaults">Ripristina impostazioni predefinite</span> chiede <span class="ci-ui" data-key="NtfResetConfirm">Tutte le proprie scelte vengono rimosse e tornano a valere le impostazioni predefinite dell'amministratore.</span>
+2. Una colonna per canale: <span class="ci-ui" data-key="NtfChannel_inapp">Nell'app</span>, <span class="ci-ui" data-key="Email">E-mail</span>, <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span>,
+   <span class="ci-ui" data-key="NtfChannel_webhook">Webhook</span>. Sotto il nome: <span class="ci-ui">da …</span> quando il canale invia solo a partire da un certo livello
+   di gravità (ad esempio *da Avviso*), <span class="ci-ui" data-key="NtfNoTarget">ancora nessuna destinazione</span> quando non hai una destinazione per quel canale, oppure <span class="ci-ui" data-key="NtfChannelOff">Non configurato da un amministratore</span>.
+3. I gruppi: <span class="ci-ui" data-key="AuditChannelSystem">Sistema</span>, <span class="ci-ui" data-key="DiagRptResources">Risorse</span>, <span class="ci-ui" data-key="NtfGroup_usage">Utilizzo</span>,
+   <span class="ci-ui" data-key="NtfGroup_ai">Modelli di IA</span>, <span class="ci-ui" data-key="NavUpdates">Aggiornamenti</span> e <span class="ci-ui" data-key="NtfGroup_security">Sicurezza</span>.
+4. Una riga per tipo di evento con una casella di controllo per canale.
+
+Una cella può essere bloccata:
+
+| Cella | Significato |
+|---|---|
+| <span class="ci-ui" data-key="NtfLockMandatory">Obbligatorio</span> (casella di controllo disabilitata) | Un amministratore ha reso obbligatorio il tipo su questo canale. |
+| `–` (<span class="ci-ui" data-key="NtfLockChannel">Non disponibile per questo account</span>) | Il canale è riservato agli amministratori. |
+| Casella di controllo disabilitata, <span class="ci-ui" data-key="NtfLockPluginUnavailable">Non disponibile al momento</span> | Il tipo proviene da un plugin che al momento non è utilizzabile (vedi sotto). La tua scelta viene conservata. |
+
+<span class="ci-ui" data-key="PluginCredentialSave">Salva</span> salva le modifiche (<span class="ci-ui">… modifiche non salvate</span> ne indica il numero fino al salvataggio) e conferma con
+<span class="ci-ui" data-key="NtfSaved">Le impostazioni delle notifiche sono state salvate.</span>
+
+### Tipi di evento {#event-types}
+
+Gli utenti vedono solo i tipi a cui hanno accesso. Per impostazione predefinita, la maggior parte dei tipi è riservata agli amministratori; un amministratore può rendere un tipo accessibile a tutti
+gli utenti. I tipi relativi all'indicizzazione sono accessibili a ogni utente con permesso di lettura sul progetto.
+
+| Gruppo | Tipi di evento | Canali predefiniti |
+|---|---|---|
+| <span class="ci-ui" data-key="AuditChannelSystem">Sistema</span> | <span class="ci-ui" data-key="NtfType_system_started">Servizio avviato</span>, <span class="ci-ui" data-key="NtfType_system_stopping">Arresto del servizio</span> | Nell'app |
+| | <span class="ci-ui" data-key="NtfType_system_crash_recovered">Ripristino dopo un arresto imprevisto</span>, <span class="ci-ui" data-key="NotifyDatabaseUnreachable">Database non raggiungibile</span>, <span class="ci-ui" data-key="NtfType_storage_change_failed">Cambio del database del progetto non riuscito</span>, <span class="ci-ui" data-key="NotifyConnectorCheckFailed">Controllo della connessione PostgreSQL non riuscito</span> | Nell'app, E-mail |
+| | <span class="ci-ui" data-key="NtfType_storage_large_sqlite">Progetto SQLite di grandi dimensioni</span> | Nell'app |
+| | <span class="ci-ui" data-key="NtfType_indexing_failed">Indicizzazione non riuscita</span> (tutti gli utenti del progetto) | Nell'app, E-mail |
+| | <span class="ci-ui" data-key="NtfType_indexing_file_errors">File non indicizzati</span>, <span class="ci-ui" data-key="NtfType_index_stale">Indice obsoleto</span> (tutti gli utenti del progetto) | Nell'app |
+| <span class="ci-ui" data-key="DiagRptResources">Risorse</span> | <span class="ci-ui" data-key="HighCpuTitle">Utilizzo elevato della CPU</span>, <span class="ci-ui" data-key="HighMemoryTitle">Utilizzo elevato della memoria</span>, <span class="ci-ui" data-key="NotifyDiskBusy">Disco occupato</span>, <span class="ci-ui" data-key="NotifyNetworkErrors">Errori di rete</span>, <span class="ci-ui" data-key="NotifyGpuMemoryHigh">Memoria GPU quasi piena</span>, <span class="ci-ui" data-key="NotifyTemperatureHigh">Temperatura elevata</span> | Nell'app |
+| | <span class="ci-ui" data-key="LowDiskTitle">Spazio su disco insufficiente</span> | Nell'app, E-mail |
+| <span class="ci-ui" data-key="NtfGroup_usage">Utilizzo</span> | <span class="ci-ui" data-key="NotifyApiErrorSpike">Picco di errori dell'API HTTP</span>, <span class="ci-ui" data-key="NotifyMcpAuthFailures">Richieste MCP rifiutate</span>, <span class="ci-ui" data-key="NtfType_usage_rate_limited">Limiti di frequenza raggiunti</span> | Nell'app |
+| <span class="ci-ui" data-key="NtfGroup_ai">Modelli di IA</span> | <span class="ci-ui" data-key="NotifyEmbeddingUnavailable">Modello di embedding non disponibile</span>, <span class="ci-ui" data-key="NtfType_ai_model_load_failed">Caricamento del modello di IA non riuscito</span>, <span class="ci-ui" data-key="NtfType_ai_model_download_finished">Download del modello completato</span>, <span class="ci-ui" data-key="NtfType_ai_model_download_failed">Download del modello non riuscito</span> | Nell'app |
+| | <span class="ci-ui" data-key="NtfType_ai_model_out_of_memory">Memoria insufficiente per il modello di IA</span> | Nell'app, E-mail |
+| | <span class="ci-ui" data-key="NtfType_ai_model_loaded">Modello di IA caricato</span>, <span class="ci-ui" data-key="NtfType_ai_model_unloaded">Modello di IA scaricato</span>, <span class="ci-ui" data-key="NtfType_ai_model_energy_save_unload">Modello di IA scaricato per risparmiare energia</span> | nessuno (attiva le sottoscrizioni per riceverli) |
+| <span class="ci-ui" data-key="NavUpdates">Aggiornamenti</span> | <span class="ci-ui" data-key="NtfType_update_available">Nuova versione disponibile</span> | Nell'app, E-mail |
+| <span class="ci-ui" data-key="NtfGroup_security">Sicurezza</span> | <span class="ci-ui" data-key="NtfType_security_lockout">Blocco dell'accesso</span> | Nell'app, E-mail |
+| | <span class="ci-ui" data-key="NtfType_security_api_key_created">Nuova chiave API creata</span>, <span class="ci-ui" data-key="NtfType_security_admin_change">Modifica amministrativa</span> | Nell'app |
+
+L'amministratore può modificare le impostazioni predefinite e i destinatari di ogni tipo; la tua pagina mostra sempre lo stato attuale.
+
+#### Tipi di notifica dei plugin {#plugin-types}
+
+I plugin possono aggiungere i propri tipi, ad esempio un riepilogo settimanale dei token risparmiati. Sono elencati nel gruppo scelto dal plugin
+(di solito <span class="ci-ui" data-key="NtfGroup_plugins">Plugin</span>) con il nome e la descrizione del plugin e la riga
+<span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">Dal plugin</span>, e ti iscrivi a essi come a qualsiasi
+altro tipo.
+
+<Screenshot
+  name="plugin-ui/notification-type"
+  alt="Il tipo di notifica di un plugin in Le mie notifiche: il suo nome, il plugin da cui proviene, la sua descrizione e una casella di controllo per canale"
+/>
+
+Finché il plugin non è utilizzabile (la sua licenza è scaduta o è stata rimossa, un amministratore lo ha disattivato o
+rimosso), i suoi tipi restano nell'elenco con il motivo, ad esempio *Non disponibile: la licenza di … non lo consente al momento. …* Non viene inviato nulla di essi e le caselle di controllo non
+possono essere modificate. Le tue scelte vengono conservate e tornano a valere non appena il plugin torna utilizzabile.
+
+## Ore di silenzio {#quiet-hours}
+
+<Screenshot
+  name="my-notifications/quiet-hours"
+  alt="Ore di silenzio: l'interruttore, Da, Alle, il fuso orario e la lingua dei messaggi"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'from'},
+    {n: 3, region: 'until'},
+    {n: 4, region: 'zone'},
+    {n: 5, region: 'language'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfQuietHoursHint">Durante le ore di silenzio, i messaggi e-mail, Telegram e webhook attendono fino al termine; gli eventi critici vengono inviati subito.</span> I messaggi nell'app non vengono mai ritardati. Un messaggio ritardato viene inviato al termine del periodo di silenzio.
+
+1. <span class="ci-ui" data-key="NtfQuietHoursEnabled">Usa le ore di silenzio</span>: attiva o disattiva.
+2. <span class="ci-ui" data-key="NtfQuietFrom">Dalle</span>: l'inizio (valore predefinito 22:00).
+3. <span class="ci-ui" data-key="NtfQuietUntil">Alle</span>: la fine (valore predefinito 07:00). L'intervallo può proseguire oltre la mezzanotte; se l'ora di inizio e di fine coincidono, non si applicano ore di silenzio.
+4. <span class="ci-ui" data-key="NtfTimeZone">Fuso orario</span>: il fuso dei due orari. Sotto il campo: <span class="ci-ui">Le ore di silenzio vengono valutate in …</span>,
+   oppure, se non è ancora stato salvato un fuso orario (o quello salvato non è riconosciuto dal server), <span class="ci-ui">Nessun fuso orario ancora salvato: le ore di silenzio vengono valutate nel fuso orario del server, …</span>
+5. <span class="ci-ui" data-key="NtfMessageLanguage">Lingua dei messaggi</span>: la lingua dei testi di e-mail, Telegram e webhook, una delle nove lingue
+   dell'interfaccia. <span class="ci-ui" data-key="NtfMessageLanguageHint">Viene impostata anche dal selettore della lingua nella barra superiore.</span>
+
+Quando un valore non è valido, la barra di salvataggio mostra <span class="ci-ui" data-key="ValidationProblemsOne">1 problema da risolvere</span> o <span class="ci-ui" data-key="ValidationProblemsMany">… problemi da risolvere</span>; un clic porta al campo.
+
+<span class="ci-ui" data-key="PluginCredentialSave">Salva</span> (di questa sezione) conferma con <span class="ci-ui" data-key="NtfSaved">Le impostazioni delle notifiche sono state salvate.</span>
+
+| Messaggio | Soluzione |
+|---|---|
+| <span class="ci-msg" data-key="Svc_NtfQuietHoursInvalid">Le ore di silenzio richiedono un inizio e una fine tra le 00:00 e le 23:59.</span> | Inserisci entrambi gli orari. |
+| <span class="ci-msg">Fuso orario sconosciuto «…».</span> | Scegli un fuso orario dall'elenco. |
+| <span class="ci-msg">Lingua sconosciuta «…».</span> | Scegli una lingua dall'elenco. |
+
+## Altri messaggi {#other-messages}
+
+| Messaggio | Causa | Soluzione |
+|---|---|---|
+| <span class="ci-ui" data-key="NtfLoadFailed">Impossibile caricare le impostazioni delle notifiche.</span> | Non è stato possibile leggere il database. | Riprova; controlla il log del server. |
+| <span class="ci-msg">Il canale … non è configurato da un amministratore.</span> | Una prova o una sottoscrizione su un canale non configurato. | Chiedi a un amministratore di configurarlo. |
+| <span class="ci-msg">Il canale «…» non è disponibile per questo account.</span> | Il canale è riservato agli amministratori. | Usa un altro canale. |
+| <span class="ci-msg">Non è possibile ricevere notifiche di tipo «…».</span> | Il tipo è riservato agli amministratori. | Chiedi a un amministratore di renderlo accessibile. |
+| <span class="ci-msg">Le notifiche di tipo «…» sono obbligatorie su questo canale per decisione di un amministratore.</span> | Hai tentato di disattivare una cella obbligatoria. | Nessuna azione da eseguire; rimane attiva. |
+| <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">Il profilo non ha un indirizzo e-mail; chiedere a un amministratore di aggiungerne uno.</span> | Prova e-mail senza un indirizzo. | Chiedi a un amministratore. |
+| <span class="ci-msg" data-key="Svc_NtfSignInRequired">Accedere con il proprio account utente per gestire le notifiche.</span> | Una richiesta senza un utente (ad esempio con una chiave che non appartiene ad alcun utente). | Accedi. |
+
+## Casi d'uso {#use-cases}
+
+- **Solo ciò che riguarda i miei progetti.** Mantieni *Indicizzazione non riuscita* attivo su E-mail e disattiva gli altri tipi.
+- **Reperibilità.** Collega Telegram e attiva su quel canale le sottoscrizioni a *Database non raggiungibile* e *Spazio su disco insufficiente*; gli eventi critici vengono inviati anche durante
+  le ore di silenzio.
+- **Un canale del team.** Un webhook personale nel formato *Microsoft Teams (flussi di lavoro)* o *Compatibile con Slack* pubblica i messaggi nel canale.
+
+## Pagine correlate {#related-pages}
+
+- [Notifiche](../administration/notifications): canali, impostazioni predefinite, destinatari e registro delle consegne (amministratori).
+- [Impostazioni di monitoraggio](../administration/monitoring): le soglie che attivano gli avvisi sulle risorse.

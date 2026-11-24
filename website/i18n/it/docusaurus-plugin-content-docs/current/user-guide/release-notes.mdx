@@ -1,0 +1,106 @@
+---
+title: Note di rilascio
+description: Le novità di ContextIndex, versione per versione, all'interno dell'applicazione. La versione installata, le novità in evidenza e tutte le modifiche, la ricerca e i filtri per sezione, e l'avviso dopo un aggiornamento.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Note di rilascio** mostra le modifiche di ContextIndex, versione per versione, fino a quella installata su questo server. Le note fanno parte
+della build: non viene scaricato nulla. Apri <span class="ci-ui">Note di rilascio</span> dalla barra laterale, dal menu utente o facendo clic sulla
+versione nella scheda dell'istanza nella barra laterale (indirizzo `/release-notes`).
+
+<Screenshot
+  name="release-notes/page"
+  alt="Note di rilascio: la versione installata, la ricerca e i filtri per sezione, e la versione più recente con le novità in evidenza"
+  marks={[
+    {n: 1, region: 'installed'},
+    {n: 2, region: 'search'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'release'},
+  ]}
+/>
+
+<span class="ci-ui">Le novità di ContextIndex, versione per versione.</span>
+
+1. **La versione installata**: <span class="ci-ui">Stai usando la v…</span> e il relativo tipo (<span class="ci-ui">Stabile</span>, <span
+   class="ci-ui">Beta</span>, <span class="ci-ui">Release candidate</span>, <span class="ci-ui">Pre-release</span> o <span
+   class="ci-ui">Sviluppo</span>), con <span class="ci-ui">Le note di tutte le versioni fino a quella installata qui. Fanno parte di questa build: non viene scaricato nulla.</span>
+   Una build di sviluppo mostra invece <span class="ci-ui">Una build di sviluppo: «In sviluppo» elenca le modifiche
+   apportate dall'ultimo rilascio. …</span>
+2. <span class="ci-ui">Cerca nelle note di rilascio</span>: le corrispondenze sono evidenziate nel testo; le versioni senza corrispondenze vengono nascoste.
+3. <span class="ci-ui">Filtra per sezione</span>: un pulsante per ogni sezione presente (<span class="ci-ui">In evidenza</span>, <span
+   class="ci-ui">Aggiunto</span>, <span class="ci-ui">Modificati</span>, <span class="ci-ui">Corretto</span>, <span class="ci-ui">Sicurezza</span>, <span
+   class="ci-ui">Deprecato</span>, <span class="ci-ui">Rimosso</span>, <span class="ci-ui">Altre modifiche</span>). I pulsanti selezionati mostrano solo le
+   rispettive sezioni.
+4. Una **versione**, a partire dalla più recente: il numero di versione (<span class="ci-ui">In sviluppo</span> per le modifiche non ancora pubblicate), il tipo, <span
+   class="ci-ui">Installata qui</span> per la versione di questo server e la data (<span class="ci-ui">Non ancora pubblicata</span>, <span
+   class="ci-ui">Senza data</span>).
+
+Ogni versione inizia con la sezione <span class="ci-ui">In evidenza</span>, scritta in un linguaggio semplice. <span class="ci-ui">Tutte le modifiche (…)</span> espande le
+sezioni tecniche, ciascuna con un badge e il numero di voci: <span class="ci-ui">Aggiunto</span> (<span class="ci-ui">Nuovo</span>), <span
+class="ci-ui">Modificati</span> (<span class="ci-ui">Miglioramento</span>), <span class="ci-ui">Corretto</span> (<span class="ci-ui">Correzione</span>), <span
+class="ci-ui">Sicurezza</span>, <span class="ci-ui">Deprecato</span> (<span class="ci-ui">In dismissione</span>) e <span class="ci-ui">Rimosso</span>
+(<span class="ci-ui">Non più disponibile</span>). Durante la ricerca o il filtraggio, tutte le sezioni corrispondenti sono aperte.
+
+Quando una ricerca o un filtro è attivo: <span class="ci-ui">Voci corrispondenti: … (versioni: …)</span> e <span class="ci-ui">Cancella ricerca e filtri</span>;
+se non ci sono corrispondenze: <span class="ci-ui">Nessuna voce corrispondente</span> — <span class="ci-ui">Prova con altre parole o un'altra sezione.</span>
+
+:::info[Solo in inglese]
+
+Le note di rilascio sono scritte in inglese. Nelle altre lingue dell'interfaccia, la pagina mostra <span class="ci-ui">Le note di rilascio sono scritte in inglese.</span>
+I link nelle note si aprono nel browser; il testo viene visualizzato come Markdown sicuro (senza immagini né script).
+
+:::
+
+## Una versione più recente {#newer-release}
+
+Gli amministratori vedono <span class="ci-ui">È disponibile una versione più recente: v…. Le note di rilascio e la procedura di aggiornamento sono nella pagina Aggiornamenti.</span> con
+<span class="ci-ui">Apri Aggiornamenti</span> quando l'ultimo controllo degli aggiornamenti ne ha trovata una. La pagina stessa non effettua controlli su Internet; vedi
+[Aggiornamenti](../administration/updates).
+
+## Dopo un aggiornamento {#after-an-update}
+
+Dopo un aggiornamento, ContextIndex ti indirizza qui finché non apri la pagina: un avviso <span class="ci-ui">ContextIndex è stato aggiornato alla v…</span> con
+<span class="ci-ui">Scopri le novità</span>, un pallino sul pulsante del tuo account e <span class="ci-ui">Nuovo</span> nella barra laterale e nel menu utente. Vedi
+[Le novità dopo un aggiornamento](./interface#whats-new). L'apertura di questa pagina li rimuove.
+
+### Nuovo per te {#new-for-you}
+
+Alla tua prima visita alla pagina dopo un aggiornamento, le versioni successive all'ultima che hai visto (fino a quella installata) hanno il
+badge <span class="ci-ui">Nuovo per te</span> e le relative modifiche tecniche sono espanse. Un riepilogo sopra di esse indica
+<span class="ci-ui">Novità dalla tua ultima visita: le note delle versioni successive a … sono contrassegnate qui sotto. Nuove versioni: ….</span> I contrassegni rimangono
+fino alla tua prossima sessione. Come il resto della pagina, questa funzione è disponibile offline: le note provengono dalla build stessa. Per un nuovo account, o per la prima
+versione che include questa pagina, la versione iniziale viene registrata senza avvisi: nessuno riceve notifiche sulla versione con cui ha iniziato.
+
+<Screenshot
+  name="release-notes/new-for-you"
+  alt="Note di rilascio con le novità dalla tua ultima visita e il badge Nuovo per te"
+  marks={[
+    {n: 1, region: 'new-since'},
+    {n: 2, region: 'installed'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'new-for-you'},
+  ]}
+/>
+
+1. <span class="ci-ui">Novità dalla tua ultima visita: …</span>: le versioni nuove per te.
+2. La versione installata (<span class="ci-ui">Stai usando la v…</span>).
+3. La ricerca e i filtri per sezione.
+4. Il badge <span class="ci-ui">Nuovo per te</span> su una versione.
+
+Una versione con una sezione `Security` mostra la sezione <span class="ci-ui">Sicurezza</span> con il relativo badge, come le altre; gli amministratori
+ricevono un avviso su una [versione di sicurezza](../administration/updates#security-releases) più recente nella pagina Aggiornamenti e nella campanella.
+
+## Messaggi {#messages}
+
+| Messaggio | Significato |
+|---|---|
+| <span class="ci-msg">Nessuna nota di rilascio</span> · <span class="ci-msg">Non ci sono ancora note per la versione di questa build.</span> | La build non contiene note per la propria versione. |
+| <span class="ci-msg">Questa build non include le note di rilascio.</span> | Una build creata senza il registro delle modifiche. |
+
+La [Chat IA](./ai-chat#project-data) usa queste note per rispondere alle domande su ContextIndex stesso (*Quali sono le novità di questa versione?*).
+
+## Pagine correlate {#related}
+
+- [Aggiornamenti](../administration/updates) e [Aggiornamento dell'installazione](../installation/upgrading)
+- [L'interfaccia](./interface#whats-new)
