@@ -24,6 +24,16 @@ public sealed class ChatModelEventRecord
     public string? ForModel { get; set; }
     public int? LoadMs { get; set; }
     public string? InstanceId { get; set; }
+    /// <summary>A successful load of the whole model: <see cref="ModelLoadSignal.Outcome"/> (<see cref="ModelLoadOutcomes"/>).</summary>
+    public string? LoadOutcome { get; set; }
+    /// <summary><see cref="ModelLoadSignal.Choice"/> (<see cref="ModelPlacementChoices"/>).</summary>
+    public string? LoadChoice { get; set; }
+    /// <summary><see cref="ModelLoadSignal.NeededBytes"/>.</summary>
+    public long? LoadNeededBytes { get; set; }
+    /// <summary><see cref="ModelLoadSignal.GpuFit"/> (<see cref="GpuFitClasses"/>).</summary>
+    public string? LoadGpuFit { get; set; }
+    /// <summary><see cref="ModelLoadSignal.UsableGpus"/>.</summary>
+    public int? LoadUsableGpus { get; set; }
 
     public const int ModelLength = 300;
     public const int KindLength = 32;
@@ -32,17 +42,22 @@ public sealed class ChatModelEventRecord
     public const int DetailLength = 4000;
     public const int ScheduleLength = 200;
     public const int InstanceLength = 64;
+    public const int ClassLength = 32;
 
     public static ChatModelEventRecord From(string model, ModelRuntimeEvent entry) => new()
     {
         At = entry.At, Model = Clip(model, ModelLength)!, Kind = Clip(entry.Kind, KindLength)!, Actor = Clip(entry.Actor, ActorLength), Reason = Clip(entry.Reason, ReasonLength),
         Detail = Clip(entry.Detail, DetailLength), Minutes = entry.Minutes, Schedule = Clip(entry.Schedule, ScheduleLength), ForModel = Clip(entry.ForModel, ModelLength),
-        LoadMs = entry.LoadMs, InstanceId = Clip(entry.InstanceId, InstanceLength),
+        LoadMs = entry.LoadMs, InstanceId = Clip(entry.InstanceId, InstanceLength), LoadOutcome = Clip(entry.Signal?.Outcome, ClassLength),
+        LoadChoice = Clip(entry.Signal?.Choice, ClassLength), LoadNeededBytes = entry.Signal?.NeededBytes, LoadGpuFit = Clip(entry.Signal?.GpuFit, ClassLength),
+        LoadUsableGpus = entry.Signal?.UsableGpus,
     };
 
     public ModelRuntimeEvent ToEvent() => new()
     {
         At = At, Kind = Kind, Actor = Actor, Reason = Reason, Detail = Detail, Minutes = Minutes, Schedule = Schedule, ForModel = ForModel, LoadMs = LoadMs, InstanceId = InstanceId,
+        Signal = LoadOutcome is null || LoadChoice is null ? null
+            : new ModelLoadSignal { Outcome = LoadOutcome, Choice = LoadChoice, NeededBytes = LoadNeededBytes, GpuFit = LoadGpuFit, UsableGpus = LoadUsableGpus ?? 0 },
     };
 
     private static string? Clip(string? value, int length) => value is null || value.Length <= length ? value : value[..length];

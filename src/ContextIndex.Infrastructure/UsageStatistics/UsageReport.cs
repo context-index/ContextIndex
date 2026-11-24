@@ -139,6 +139,11 @@ public sealed record UsageState
     public required IReadOnlyList<string> InstalledChatModels { get; init; }
     /// <summary>Installed embedding models (catalog ids).</summary>
     public required IReadOnlyList<string> InstalledEmbeddingModels { get; init; }
+    /// <summary>
+    /// Installed local chat models per placement the administrator chose: <c>automatic</c>, <c>pinned-gpu</c> (pinned to one GPU),
+    /// <c>pinned-cpu</c> (CPU only), <c>plugin</c> (a placement plugin's strategy). Counts only: no model names, no device names or ids.
+    /// </summary>
+    public required IReadOnlyDictionary<string, int> ChatModelPlacements { get; init; }
     /// <summary>Number of approved plugins (no names: there is no official plugin catalog yet).</summary>
     public int ApprovedPlugins { get; init; }
     /// <summary>Request analytics (Monitoring) are on; without them the <c>api.*</c> and <c>mcp.*</c> counters are absent.</summary>

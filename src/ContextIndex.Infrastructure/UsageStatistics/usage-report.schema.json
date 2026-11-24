@@ -66,6 +66,12 @@
         },
         "installedChatModels": { "type": "array", "maxItems": 50, "items": { "type": "string", "pattern": "^[a-z0-9._-]{1,64}$" } },
         "installedEmbeddingModels": { "type": "array", "maxItems": 50, "items": { "type": "string", "pattern": "^[a-z0-9._-]{1,64}$" } },
+        "chatModelPlacements": {
+          "type": "object",
+          "description": "Optional (added within schemas 1 and 2): installed local chat models per placement the administrator chose. Counts only.",
+          "propertyNames": { "enum": ["automatic", "pinned-gpu", "pinned-cpu", "plugin"] },
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
         "approvedPlugins": { "type": "integer", "minimum": 0 },
         "requestAnalytics": { "type": "boolean" }
       }

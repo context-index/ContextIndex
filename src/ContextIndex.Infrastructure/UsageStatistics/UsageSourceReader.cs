@@ -18,7 +18,8 @@ namespace ContextIndex.Infrastructure.UsageStatistics;
 /// <item>Indexing and embeddings: the finished index runs (counts, durations, chunks, embedded chunks and their tokens), the embedding
 /// model from the project's profile.</item>
 /// <item>Chat: the chat usage records (model, status, token counts, tool counts; no question or answer text).</item>
-/// <item>Local models: the model runtime events (loads with their placement) and the audited installs of chat models.</item>
+/// <item>Local models: the model runtime events (loads with their placement and its classes: outcome, choice, needed memory, fit across
+/// GPUs) and the audited installs of chat models.</item>
 /// </list>
 /// Only catalog ids and built-in names are kept; anything else is reduced to a kind (<c>custom</c>, <c>other</c>).
 /// </summary>
@@ -128,14 +129,28 @@ public sealed class UsageSourceReader(ContextIndexDbContext db)
 
         var loads = await db.ChatModelEvents.AsNoTracking()
             .Where(e => e.At >= from && e.At < to && LoadKinds.Contains(e.Kind) && e.InstanceId == null)
-            .Select(e => new { e.At, e.Model, e.Kind, e.Detail })
+            .Select(e => new { e.At, e.Model, e.Kind, e.Detail, e.LoadOutcome, e.LoadChoice, e.LoadNeededBytes, e.LoadGpuFit, e.LoadUsableGpus })
             .ToListAsync(cancellationToken);
         foreach (var e in loads)
         {
             var set = For(e.At);
             var model = UsageClasses.ChatModel(e.Model);
-            if (e.Kind == ModelRuntimeEventKinds.LoadFailed) set.Add(UsageMetrics.ModelLoadFailures, 1, ("model", model));
-            else set.Add(UsageMetrics.ModelLoads, 1, ("device", UsageClasses.LoadDevice(e.Detail)), ("model", model));
+            if (e.Kind == ModelRuntimeEventKinds.LoadFailed)
+            {
+                set.Add(UsageMetrics.ModelLoadFailures, 1, ("model", model));
+                continue;
+            }
+            set.Add(UsageMetrics.ModelLoads, 1, ("device", UsageClasses.LoadDevice(e.Detail)), ("model", model));
+            // Loads recorded before the placement classes existed have none: they add no placement counter.
+            if (e.LoadOutcome is null) continue;
+            var outcome = UsageClasses.LoadOutcome(e.LoadOutcome);
+            var size = UsageClasses.ModelMemory(e.LoadNeededBytes);
+            set.Add(UsageMetrics.ModelLoadPlacements, 1, ("choice", UsageClasses.PlacementChoice(e.LoadChoice)), ("outcome", outcome), ("size", size));
+            if (outcome is not (ModelLoadOutcomes.GpuPartial or ModelLoadOutcomes.CpuNoFit)) continue;
+            var gpus = UsageClasses.GpuCount(e.LoadUsableGpus);
+            set.Add(UsageMetrics.ModelLoadNoSingleGpuFit, 1, ("fit", UsageClasses.FitClass(e.LoadGpuFit)), ("gpus", gpus), ("outcome", outcome), ("size", size));
+            if (UsageClasses.CombinedFit(e.LoadGpuFit) is { } memory)
+                set.Add(UsageMetrics.ModelLoadFitsCombinedGpus, 1, ("gpus", gpus), ("memory", memory), ("outcome", outcome), ("size", size));
         }
 
         var installs = await db.AuditEvents.AsNoTracking()

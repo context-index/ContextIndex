@@ -39,7 +39,7 @@ One JSON document per report, signed with the installation's secret (`X-ContextI
 | `batchId`, `createdAt` | A random report id (a report sent again after a lost answer keeps it) and when the report was built (UTC). |
 | `installationId` | A random id issued by the receiver at the first send (`null` before). |
 | `installation` | Version, channel, operating system, architecture, container, deployment mode (`local`/`central`), management database (`sqlite`/`postgresql`), CPU core class, memory class, GPUs as vendor/kind/memory class (never the model name), users per UI language. |
-| `state` | Number of projects, projects per knowledge database, files/chunks/entities/relations as classes (`0`, `1-9`, … `10m+`), projects per embedding model (catalog ids, `custom`, `none`), installed chat and embedding models (catalog ids, `custom`), number of approved plugins, whether request analytics are on. |
+| `state` | Number of projects, projects per knowledge database, files/chunks/entities/relations as classes (`0`, `1-9`, … `10m+`), projects per embedding model (catalog ids, `custom`, `none`), installed chat and embedding models (catalog ids, `custom`), installed local chat models per placement setting (`chatModelPlacements`: `automatic`, `pinned-gpu`, `pinned-cpu`, `plugin`, counts only), number of approved plugins, whether request analytics are on. |
 | `buckets` | Hourly counters of closed hours (searches by channel and mode, API requests by route group and status class, MCP tool calls, index runs, embedded chunks and tokens per embedding model, chat answers and tokens per catalog model, model loads; see [Hourly counters](#hourly-counters)), hash-chained (`sequence`, `hour`, `previousHash`, `hash`). |
 | `chain` | The client's own check of the stored chain. |
 | `features` | Schema 2 only: the feature usage of a period, see below. |
@@ -67,6 +67,9 @@ else is only its kind, never a model name: chat models `local-custom`, `ollama`,
 | `chat.tokens_per_second` | `le`, `model` | Generation speed histogram (5, 10, 20, 40, 80, inf) |
 | `chat.tools` | `kind` | Tool calls, web searches and answers that searched projects |
 | `ai.model_loads` | `device`, `model` | Local chat model loads by device class |
+| `ai.model_load_placements` | `choice`, `outcome`, `size` | Local chat model loads by placement (below) |
+| `ai.model_load_no_single_gpu_fit` | `fit`, `gpus`, `outcome`, `size` | Loads whose model did not fit the chosen GPU, so layers went to the CPU |
+| `ai.model_load_fits_combined_gpus` | `gpus`, `memory`, `outcome`, `size` | Those of them that no single GPU but the GPUs together would have held |
 | `ai.model_load_failures`, `ai.model_downloads` | `model` | Failed loads and installed chat models |
 
 **Embedding tokens** are the tokens of the inputs the model actually received (prefixes such as `passage: ` included), counted where they
@@ -81,6 +84,24 @@ are known anyway, so counting costs nothing:
 
 Each run stores its count (`ci_index_runs.TokensEmbedded`); runs recorded before the update count 0 and add no counter. Receivers accept
 the new counter without an update: they check the key grammar and value ranges, not a list of metric names.
+
+**Model placement.** Every successful load of a local chat model stores its placement as classes with the load event
+(`ci_chat_model_events`: `LoadOutcome`, `LoadChoice`, `LoadNeededBytes`, `LoadGpuFit`, `LoadUsableGpus`, migration
+`ModelLoadPlacementClasses`); the hourly buckets count only the classes, without the model (the other `ai.*` counters keep their model
+dimension), without device names or ids:
+
+| Dimension | Values |
+|---|---|
+| `choice` | What the administrator chose for the model: `automatic`, `pinned-gpu`, `pinned-cpu` (CPU only), `plugin` (a placement plugin's strategy). |
+| `outcome` | Where the load ended up: `gpu-full` (all layers on one GPU), `gpu-partial` (some layers on one GPU, the rest on the CPU because the model did not fit its free memory), `gpu-partial-limited` (the administrator limited the GPU layers), `cpu-no-fit` (on the CPU because not enough layers fit a GPU), `cpu` (on the CPU for another reason: pinned, GPU acceleration off, no usable GPU, a failed GPU), `gpu-split` (layers split across GPUs by a plugin), `multi-instance` (replicas of a plugin). |
+| `size` | The memory the whole model needs as the placement estimates it (all layers with the key/value caches of its parallel chats, without compute buffers), on the scale of the GPU memory classes and extended above 48 GB: `0-1gb`, `2-3gb`, `4-7gb`, `8-15gb`, `16-23gb`, `24-47gb`, `48-95gb`, `96gb+`, `unknown`. |
+| `gpus` | GPUs the placement could use at the load (probed, supported, not blocked): `0`, `1`, `2`, `3`, `4+`. |
+| `fit` | Where a model that did not fit the chosen GPU would have fitted, on a machine with two or more usable GPUs: `single` (another GPU alone had room, e.g. the model was pinned to a smaller one), `free` (only the free memory of all usable GPUs together), `total` (only their total memory: other models or programs use the rest), `none` (not even all GPUs together); `unknown` with fewer than two usable GPUs or an unknown size. |
+| `memory` | `free` or `total` as in `fit`: only these loads count in `ai.model_load_fits_combined_gpus` (the demand for a split across GPUs). |
+
+Room on a GPU is computed like the automatic placement does: its free (or total) memory minus the reserve (10 %, at least 512 MB) and the
+compute buffers. The free memory is the one the placement was planned with (the GPU probe minus what loaded models reserve). Loads recorded
+before the update have no classes and count only in `ai.model_loads`.
 
 ### Feature usage (`features`, schema 2)
 
@@ -130,9 +151,13 @@ not know). Nothing else is ever counted. Tests check that every page route, MCP 
     "gpus": [{ "vendor": "nvidia", "kind": "discrete", "memory": "8-15gb" }], "uiLanguages": { "de": 1 } },
   "state": { "projects": 3, "projectsByDatabase": { "postgresql": 0, "shared": 0, "sqlite": 3 }, "files": "1k-9k", "chunks": "10k-99k",
     "entities": "10k-99k", "relations": "10k-99k", "embeddingModels": { "multilingual-e5-small": 3 }, "installedChatModels": ["qwen3-4b-q4km"],
-    "installedEmbeddingModels": ["multilingual-e5-small"], "approvedPlugins": 0, "requestAnalytics": true },
+    "installedEmbeddingModels": ["multilingual-e5-small"],
+    "chatModelPlacements": { "automatic": 1, "pinned-cpu": 0, "pinned-gpu": 0, "plugin": 0 }, "approvedPlugins": 0, "requestAnalytics": true },
   "buckets": [{ "sequence": 41, "hour": "2026-11-23T08:00:00Z", "previousHash": "…", "hash": "…",
-    "counters": { "embedding.chunks_embedded{model=multilingual-e5-small}": 120,
+    "counters": { "ai.model_load_fits_combined_gpus{gpus=2,memory=free,outcome=gpu-partial,size=16-23gb}": 1,
+      "ai.model_load_no_single_gpu_fit{fit=free,gpus=2,outcome=gpu-partial,size=16-23gb}": 1,
+      "ai.model_load_placements{choice=automatic,outcome=gpu-partial,size=16-23gb}": 1, "ai.model_loads{device=vulkan-nvidia,model=local-custom}": 1,
+      "embedding.chunks_embedded{model=multilingual-e5-small}": 120,
       "embedding.tokens_embedded{model=multilingual-e5-small}": 31744, "search.requests{channel=ui,mode=hybrid}": 4 } }],
   "chain": { "verified": true },
   "features": {
@@ -167,6 +192,9 @@ not know). Nothing else is ever counted. Tests check that every page route, MCP 
   (same batch id, same hourly buckets) again as schema 1, drops the feature counts of that period and sends schema 1 for 7 days before it
   tries schema 2 again. The administration page says so (*The receiver does not accept feature usage yet …*).
 - **Older apps** keep sending schema 1; the receiver accepts both.
+- **New counters and optional fields within a schema:** receivers check the counter key grammar and value ranges, not a list of metric
+  names, so new counters (such as the model placement counters) are stored without a receiver update. A new optional field of a section
+  (such as `state.chatModelPlacements`) is accepted by every receiver; one that does not know it yet ignores it and stores the rest.
 
 ## Audit
 
