@@ -1,0 +1,232 @@
+---
+title: إشعاراتي
+description: اختر الأحداث التي تصلك عبر كل قناة (داخل التطبيق، البريد الإلكتروني، Telegram، Webhook شخصي)، واربط Telegram، وأرسل رسائل اختبار، واضبط ساعات الهدوء ولغة الرسائل.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**إشعاراتي** هي الصفحة التي يحدد فيها كل مستخدم الأحداث التي تصله وأين تصله: في جرس الإشعارات بواجهة الويب، أو عبر البريد الإلكتروني، أو في Telegram، أو عبر Webhook شخصي. يُعدّ المسؤولون القنوات والإعدادات الافتراضية في صفحة
+[الإشعارات](../administration/notifications)؛ وهنا يضبطها كل مستخدم لنفسه.
+
+افتحها من الشريط الجانبي ضمن **المراقبة ← إشعاراتي** (العنوان `/account/notifications`). تظهر لكل مستخدم سجّل الدخول.
+ويظهر للمسؤولين أيضًا زر <span class="ci-ui" data-key="NavNotifications">الإشعارات</span> في رأس الصفحة، وهو يفتح صفحة الإدارة.
+
+تعرض الصفحة النص <span class="ci-ui" data-key="NtfMySubtitle">اختر الأحداث التي تصلك وأين تصلك. لا ترى إلا أنواع الأحداث المسموح لك بتلقيها.</span>
+
+## الصفحة {#the-page}
+
+<Screenshot
+  name="my-notifications/page"
+  alt="إشعاراتي: أين تتلقى الإشعارات، ومصفوفة الاشتراكات، وساعات الهدوء"
+  marks={[
+    {n: 1, region: 'targets'},
+    {n: 2, region: 'subscriptions'},
+    {n: 3, region: 'quiet'},
+  ]}
+/>
+
+1. [أين تتلقى الإشعارات](#where-you-receive-notifications): وجهاتك لكل قناة، مع أزرار الاختبار.
+2. [الاشتراكات](#subscriptions): أنواع الأحداث التي تتلقاها عبر كل قناة.
+3. [ساعات الهدوء](#quiet-hours)، ومنطقتك الزمنية، ولغة الرسائل.
+
+## أين تتلقى الإشعارات {#where-you-receive-notifications}
+
+<Screenshot
+  name="my-notifications/targets"
+  alt="الوجهات: البريد الإلكتروني وTelegram وداخل التطبيق، مع حالة كل منها وزر إرسال اختبار"
+  marks={[
+    {n: 1, region: 'email'},
+    {n: 2, region: 'telegram'},
+    {n: 3, region: 'inapp'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfTargetsHint">تُرسل رسائل الاختبار إلى وجهاتك فقط.</span>
+
+1. <span class="ci-ui" data-key="Email">البريد الإلكتروني</span>: العنوان المسجّل في الملف التعريفي (<span class="ci-ui" data-key="NtfEmailFromProfile">العنوان المسجّل في الملف التعريفي.</span>) وزر
+   <span class="ci-ui" data-key="NtfSendTest">إرسال اختبار</span>. إذا لم يُعدّ أحد المسؤولين البريد الإلكتروني: <span class="ci-ui" data-key="NtfChannelOff">لم يُعدّها أحد المسؤولين</span>. إذا لم يكن في الملف التعريفي عنوان: <span class="ci-ui" data-key="NtfNoEmail">لا يحتوي الملف التعريفي على عنوان بريد إلكتروني. اطلب من أحد المسؤولين إضافته.</span>
+2. <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span>: راجع [ربط Telegram](#connect-telegram). تظهر <span class="ci-ui" data-key="NtfLockChannel">غير متاح لك</span>
+   عندما يخصّص المسؤول القناة للمسؤولين؛ وتظهر <span class="ci-ui" data-key="NtfChannelOff">لم يُعدّها أحد المسؤولين</span> عندما لا يكون هناك
+   بوت مُعدّ.
+3. <span class="ci-ui" data-key="NtfChannel_inapp">داخل التطبيق</span>: <span class="ci-ui" data-key="NtfInAppHint">تظهر الرسائل الشخصية في جرس الإشعارات؛ ولا تتكرر التنبيهات التي يمكنك رؤيتها هناك.</span> متاحة دائمًا.
+
+تظهر بطاقة رابعة، <span class="ci-ui" data-key="NtfPersonalWebhook">Webhook شخصي</span>، عندما يسمح المسؤول بـ Webhooks الشخصية (راجع
+[أدناه](#personal-webhook)).
+
+بعد <span class="ci-ui" data-key="NtfSendTest">إرسال اختبار</span>: تظهر <span class="ci-msg" data-key="NtfTestSent">أُرسلت رسالة الاختبار.</span> أو <span class="ci-msg">تعذّر إرسال رسالة الاختبار: …</span> مع السبب.
+
+### ربط Telegram {#connect-telegram}
+
+1. ينشئ <span class="ci-ui" data-key="NtfTelegramConnect">ربط Telegram</span> (<span class="ci-ui" data-key="NtfTelegramConnectHint">اربط محادثتك على Telegram برمز لمرة واحدة.</span>)
+   رمزًا. يظل صالحًا لمدة 15 دقيقة (<span class="ci-ui">الرمز صالح حتى ….</span>).
+2. <span class="ci-ui" data-key="NtfTelegramStep1">افتح البوت</span> (يذكر الرابط اسم البوت)، ثم <span class="ci-ui" data-key="NtfTelegramStep2">أرسل إليه هذه الرسالة:</span>
+   `/start <code>`. يفتح <span class="ci-ui" data-key="NtfOpenTelegram">فتح Telegram</span> البوت مع تجهيز الرسالة.
+3. <span class="ci-ui" data-key="NtfTelegramStep3">عُد إلى هنا واختر «تحقق».</span> — يبحث <span class="ci-ui" data-key="NtfTelegramCheck">تحقق</span> عن الرمز ضمن رسائل البوت
+   الأخيرة. ثم تظهر <span class="ci-ui" data-key="NtfTelegramConnectedToast">رُبطت محادثة Telegram.</span> وتعرض البطاقة <span class="ci-ui" data-key="NtfTelegramConnected">مرتبط</span> مع معرّف
+   المحادثة، وزر <span class="ci-ui" data-key="NtfSendTest">إرسال اختبار</span>، وزر <span class="ci-ui" data-key="NtfDisconnect">فصل</span> (<span class="ci-ui" data-key="NtfTelegramDisconnected">فُصلت محادثة Telegram.</span>).
+
+| الرسالة | الحل |
+|---|---|
+| <span class="ci-msg" data-key="Svc_NtfTelegramCodeNotFound">لم يُعثر على الرمز بعد ضمن الرسائل الأخيرة للبوت. أرسله إلى البوت وتحقق مرة أخرى.</span> | أرسل `/start <code>` كما هو تمامًا إلى البوت المذكور في البطاقة، ثم اختر «تحقق». بعد 15 دقيقة، أنشئ رمزًا جديدًا. |
+| <span class="ci-msg" data-key="Svc_NtfTelegramNotConnected">لم تُربط محادثة Telegram بعد.</span> | أجريت اختبارًا قبل الربط: اربطه أولًا. |
+
+### Webhook شخصي {#personal-webhook}
+
+عند السماح بـ Webhooks الشخصية، تتيح لك بطاقة <span class="ci-ui" data-key="NtfPersonalWebhook">Webhook شخصي</span> إرسال إشعاراتك إلى خدمة
+تملكها (قناة محادثة، أو أتمتة):
+
+| الحقل | المعنى |
+|---|---|
+| <span class="ci-ui" data-key="DiagRptName">الاسم</span> | حتى 100 حرف. |
+| <span class="ci-ui" data-key="NtfWebhookUrl">عنوان URL لـ Webhook</span> | عنوان `https` مطلق. بعد حفظه، يُعرض مختصرًا؛ اترك الحقل فارغًا للإبقاء عليه (<span class="ci-ui">محفوظ (…) – اتركه فارغًا للإبقاء عليه</span>). |
+| <span class="ci-ui" data-key="NtfWebhookFormat">التنسيق</span> | <span class="ci-ui" data-key="NtfFormat_generic">JSON عام</span>، أو <span class="ci-ui" data-key="NtfFormat_teams">Microsoft Teams (Workflows)</span>، أو <span class="ci-ui" data-key="NtfFormat_slack">متوافق مع Slack</span>، أو <span class="ci-ui" data-key="NtfFormat_discord">Discord</span>. |
+| <span class="ci-ui" data-key="NtfSigningKey">مفتاح التوقيع (HMAC-SHA256)</span> | اختياري. <span class="ci-ui" data-key="NtfSigningKeyHint">يضيف X-ContextIndex-Signature: sha256=… على "timestamp.body" وX-ContextIndex-Timestamp.</span> لا يُعرض المفتاح المحفوظ مجددًا (<span class="ci-ui" data-key="NtfSecretStored">محفوظ – اتركه فارغًا للإبقاء عليه</span>). |
+
+يؤكد <span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> العملية بالرسالة <span class="ci-ui" data-key="NtfWebhookSaved">حُفظ Webhook.</span> تتوفر لـ Webhook المحفوظ أزرار
+<span class="ci-ui" data-key="NtfSendTest">إرسال اختبار</span>، و<span class="ci-ui" data-key="Edit">تعديل</span>، و<span class="ci-ui" data-key="Delete">حذف</span>، ويطرح الأخير السؤال
+<span class="ci-ui">هل تريد إزالة Webhook …؟</span> — <span class="ci-ui" data-key="NtfDeleteWebhookText">لن تُرسل إليه الرسائل بعد الآن، وتبقى إدخالات سجل التسليم محفوظة.</span> أثناء تعديل ربط ويب محفوظ، يخرج <span class="ci-ui" data-key="Cancel">إلغاء</span> من وضع التعديل دون حفظ.
+
+| الرسالة | السبب والحل |
+|---|---|
+| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">أدخل عنوان URL مطلقًا من نوع https دون اسم مستخدم أو كلمة مرور.</span> | أدخل العنوان كاملًا، مثل `https://hooks.example.com/…`. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">لا يُسمح بعناوين URL لـ Webhook من نوع http غير المشفّر؛ استخدم https أو اطلب من أحد المسؤولين السماح بـ http.</span> | استخدم `https`. |
+| <span class="ci-msg">تعذّر حل اسم المضيف ….</span> | تحقق من اسم المضيف. |
+| <span class="ci-msg">يشير المضيف … إلى عنوان داخلي، ووجهات Webhook الداخلية غير مسموح بها.</span> | تُحظر الوجهات الداخلية ما لم يسمح بها المسؤول. |
+| <span class="ci-msg" data-key="Svc_NtfPersonalWebhooksDisabled">لا يسمح المسؤول بـ Webhooks الشخصية.</span> | اطلب من أحد المسؤولين. |
+| <span class="ci-msg" data-key="Svc_NtfSecretTooLong">يجب ألا يتجاوز السر 512 حرفًا.</span> | استخدم مفتاح توقيع أقصر. |
+
+## الاشتراكات {#subscriptions}
+
+<Screenshot
+  name="my-notifications/matrix"
+  alt="مصفوفة الاشتراكات: إعادة التعيين إلى القيم الافتراضية، وعمود لكل قناة، والمجموعات، وصف لكل نوع حدث"
+  marks={[
+    {n: 1, region: 'reset'},
+    {n: 2, region: 'channels'},
+    {n: 3, region: 'group'},
+    {n: 4, region: 'row'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfSubscriptionsHint">فعّل أنواع الأحداث أو أوقفها لكل قناة. تأتي القيم الافتراضية من المسؤول.</span>
+
+1. يعرض <span class="ci-ui" data-key="NtfResetDefaults">إعادة التعيين إلى القيم الافتراضية</span> طلب تأكيد بالنص <span class="ci-ui" data-key="NtfResetConfirm">تُزال جميع اختياراتك وتسري القيم الافتراضية للمسؤول مجددًا.</span>
+2. عمود لكل قناة: <span class="ci-ui" data-key="NtfChannel_inapp">داخل التطبيق</span>، و<span class="ci-ui" data-key="Email">البريد الإلكتروني</span>، و<span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span>،
+   و<span class="ci-ui" data-key="NtfChannel_webhook">Webhook</span>. تحت الاسم: تظهر <span class="ci-ui">من …</span> عندما ترسل القناة بدءًا من مستوى خطورة
+   معين (مثل *من تحذير*)، أو <span class="ci-ui" data-key="NtfNoTarget">لا توجد وجهة بعد</span> عندما لا تكون لديك وجهة فيها، أو <span class="ci-ui" data-key="NtfChannelOff">لم يُعدّها أحد المسؤولين</span>.
+3. المجموعات: <span class="ci-ui" data-key="AuditChannelSystem">النظام</span>، و<span class="ci-ui" data-key="DiagRptResources">الموارد</span>، و<span class="ci-ui" data-key="NtfGroup_usage">الاستخدام</span>،
+   و<span class="ci-ui" data-key="NtfGroup_ai">نماذج الذكاء الاصطناعي</span>، و<span class="ci-ui" data-key="NavUpdates">التحديثات</span>، و<span class="ci-ui" data-key="NtfGroup_security">الأمان</span>.
+4. صف لكل نوع حدث، مع مربع اختيار لكل قناة.
+
+قد تكون الخلية مقفلة:
+
+| الخلية | المعنى |
+|---|---|
+| <span class="ci-ui" data-key="NtfLockMandatory">مطلوب</span> (مربع الاختيار معطَّل) | جعل المسؤول هذا النوع إلزاميًا على هذه القناة. |
+| `–` (<span class="ci-ui" data-key="NtfLockChannel">غير متاح لك</span>) | القناة مخصّصة للمسؤولين. |
+| مربع الاختيار معطَّل، <span class="ci-ui" data-key="NtfLockPluginUnavailable">غير متاح حاليًا</span> | النوع مصدره مكوّن إضافي غير قابل للاستخدام حاليًا (انظر أدناه). ويبقى اختيارك محفوظًا. |
+
+يحفظ <span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> التغييرات (تعرض <span class="ci-ui">… تغييرات غير محفوظة</span> عددها حتى ذلك الحين) ويؤكد العملية بالرسالة
+<span class="ci-ui" data-key="NtfSaved">حُفظت إعدادات الإشعارات.</span>
+
+### أنواع الأحداث {#event-types}
+
+لا يرى المستخدمون إلا الأنواع المتاحة لهم. تكون معظم الأنواع مخصّصة للمسؤولين فقط افتراضيًا؛ ويمكن للمسؤول إتاحة نوع لجميع
+المستخدمين. تتاح أنواع الفهرسة لكل مستخدم لديه إذن قراءة المشروع.
+
+| مجموعة | أنواع الأحداث | القنوات الافتراضية |
+|---|---|---|
+| <span class="ci-ui" data-key="AuditChannelSystem">النظام</span> | <span class="ci-ui" data-key="NtfType_system_started">بدء تشغيل الخدمة</span>، <span class="ci-ui" data-key="NtfType_system_stopping">إيقاف الخدمة</span> | داخل التطبيق |
+| | <span class="ci-ui" data-key="NtfType_system_crash_recovered">التعافي بعد توقف مفاجئ</span>، <span class="ci-ui" data-key="NotifyDatabaseUnreachable">تعذّر الوصول إلى قاعدة البيانات</span>، <span class="ci-ui" data-key="NtfType_storage_change_failed">فشل تغيير قاعدة بيانات المشروع</span>، <span class="ci-ui" data-key="NotifyConnectorCheckFailed">فشل فحص اتصال PostgreSQL</span> | داخل التطبيق، البريد الإلكتروني |
+| | <span class="ci-ui" data-key="NtfType_storage_large_sqlite">مشروع SQLite كبير</span> | داخل التطبيق |
+| | <span class="ci-ui" data-key="NtfType_indexing_failed">فشلت الفهرسة</span> (جميع مستخدمي المشروع) | داخل التطبيق، البريد الإلكتروني |
+| | <span class="ci-ui" data-key="NtfType_indexing_file_errors">تعذّرت فهرسة ملفات</span>، <span class="ci-ui" data-key="NtfType_index_stale">فهرس قديم</span> (جميع مستخدمي المشروع) | داخل التطبيق |
+| <span class="ci-ui" data-key="DiagRptResources">الموارد</span> | <span class="ci-ui" data-key="HighCpuTitle">ارتفاع استخدام CPU</span>، <span class="ci-ui" data-key="HighMemoryTitle">ارتفاع استخدام الذاكرة</span>، <span class="ci-ui" data-key="NotifyDiskBusy">القرص مشغول</span>، <span class="ci-ui" data-key="NotifyNetworkErrors">أخطاء الشبكة</span>، <span class="ci-ui" data-key="NotifyGpuMemoryHigh">ذاكرة GPU شبه ممتلئة</span>، <span class="ci-ui" data-key="NotifyTemperatureHigh">درجة حرارة مرتفعة</span> | داخل التطبيق |
+| | <span class="ci-ui" data-key="LowDiskTitle">مساحة القرص منخفضة</span> | داخل التطبيق، البريد الإلكتروني |
+| <span class="ci-ui" data-key="NtfGroup_usage">الاستخدام</span> | <span class="ci-ui" data-key="NotifyApiErrorSpike">ارتفاع حاد في أخطاء HTTP API</span>، <span class="ci-ui" data-key="NotifyMcpAuthFailures">طلبات MCP مرفوضة</span>، <span class="ci-ui" data-key="NtfType_usage_rate_limited">بلوغ حدود المعدل</span> | داخل التطبيق |
+| <span class="ci-ui" data-key="NtfGroup_ai">نماذج الذكاء الاصطناعي</span> | <span class="ci-ui" data-key="NotifyEmbeddingUnavailable">نموذج التضمين غير متاح</span>، <span class="ci-ui" data-key="NtfType_ai_model_load_failed">فشل تحميل نموذج الذكاء الاصطناعي</span>، <span class="ci-ui" data-key="NtfType_ai_model_download_finished">اكتمل تنزيل النموذج</span>، <span class="ci-ui" data-key="NtfType_ai_model_download_failed">فشل تنزيل النموذج</span> | داخل التطبيق |
+| | <span class="ci-ui" data-key="NtfType_ai_model_out_of_memory">نفاد الذاكرة لنموذج الذكاء الاصطناعي</span> | داخل التطبيق، البريد الإلكتروني |
+| | <span class="ci-ui" data-key="NtfType_ai_model_loaded">تحميل نموذج الذكاء الاصطناعي</span>، <span class="ci-ui" data-key="NtfType_ai_model_unloaded">إلغاء تحميل نموذج الذكاء الاصطناعي</span>، <span class="ci-ui" data-key="NtfType_ai_model_energy_save_unload">إلغاء تحميل نموذج الذكاء الاصطناعي لتوفير الطاقة</span> | لا شيء (اشترك لتلقيها) |
+| <span class="ci-ui" data-key="NavUpdates">التحديثات</span> | <span class="ci-ui" data-key="NtfType_update_available">يتوفر إصدار جديد</span> | داخل التطبيق، البريد الإلكتروني |
+| <span class="ci-ui" data-key="NtfGroup_security">الأمان</span> | <span class="ci-ui" data-key="NtfType_security_lockout">قفل تسجيل الدخول</span> | داخل التطبيق، البريد الإلكتروني |
+| | <span class="ci-ui" data-key="NtfType_security_api_key_created">إنشاء مفتاح API جديد</span>، <span class="ci-ui" data-key="NtfType_security_admin_change">تغيير إداري</span> | داخل التطبيق |
+
+يمكن للمسؤول تغيير الإعدادات الافتراضية والمستخدمين الذين يتلقون كل نوع؛ وتعرض صفحتك دائمًا الحالة الحالية.
+
+#### أنواع الإشعارات من المكوّنات الإضافية {#plugin-types}
+
+يمكن للمكوّنات الإضافية أن تضيف أنواعًا خاصة بها، ومن أمثلتها ملخص أسبوعي لما وُفِّر من الوحدات النصية. وتُسرد ضمن المجموعة التي يختارها المكوّن
+الإضافي (وهي عادةً <span class="ci-ui" data-key="NtfGroup_plugins">المكوّنات الإضافية</span>) مع اسم المكوّن الإضافي ووصفه والسطر
+<span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">من المكوّن الإضافي</span>، وتشترك فيها كما تشترك في أي
+نوع آخر.
+
+<Screenshot
+  name="plugin-ui/notification-type"
+  alt="نوع إشعار من مكوّن إضافي في صفحة إشعاراتي: اسمه والمكوّن الإضافي الذي جاء منه ووصفه ومربع اختيار لكل قناة"
+/>
+
+ما دام المكوّن الإضافي غير قابل للاستخدام (انتهت صلاحية ترخيصه أو أُزيل الترخيص، أو عطّله أحد المسؤولين أو أزاله)، تبقى أنواعه
+في القائمة مع السبب، ومثال ذلك *غير متاح: لا يسمح ترخيص … بذلك حاليًا. …* ولا يُرسَل منها أي شيء، ولا يمكن تغيير مربعات الاختيار. وتبقى اختياراتك محفوظة وتسري من جديد بمجرد أن يعود
+المكوّن الإضافي قابلًا للاستخدام.
+
+## ساعات الهدوء {#quiet-hours}
+
+<Screenshot
+  name="my-notifications/quiet-hours"
+  alt="ساعات الهدوء: مفتاح التبديل، ومن، وحتى، والمنطقة الزمنية، ولغة الرسائل"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'from'},
+    {n: 3, region: 'until'},
+    {n: 4, region: 'zone'},
+    {n: 5, region: 'language'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NtfQuietHoursHint">خلال ساعات الهدوء تنتظر رسائل البريد الإلكتروني وTelegram وWebhook حتى انتهائها؛ أما الأحداث الحرجة فتُرسل فورًا.</span> لا تتأخر الرسائل داخل التطبيق مطلقًا. تُرسل الرسالة المؤجلة عند انتهاء فترة الهدوء.
+
+1. <span class="ci-ui" data-key="NtfQuietHoursEnabled">استخدام ساعات الهدوء</span>: مفعَّل أو متوقف.
+2. <span class="ci-ui" data-key="NtfQuietFrom">من</span>: وقت البدء (الافتراضي 22:00).
+3. <span class="ci-ui" data-key="NtfQuietUntil">حتى</span>: وقت الانتهاء (الافتراضي 07:00). يمكن أن تمتد الفترة عبر منتصف الليل؛ ويعني تطابق وقتَي البدء والانتهاء عدم وجود ساعات هدوء.
+4. <span class="ci-ui" data-key="NtfTimeZone">المنطقة الزمنية</span>: المنطقة الزمنية للوقتَين. أسفل الحقل: <span class="ci-ui">تُحسب ساعات الهدوء وفق …</span>،
+   أو، ما دامت لم تُحفظ منطقة زمنية (أو كانت المنطقة المحفوظة غير معروفة للخادم)، <span class="ci-ui">لم تُحفظ منطقة زمنية بعد: تُحسب ساعات الهدوء وفق المنطقة الزمنية للخادم، …</span>
+5. <span class="ci-ui" data-key="NtfMessageLanguage">لغة الرسائل</span>: لغة نصوص البريد الإلكتروني وTelegram وWebhook، وهي إحدى لغات
+   الواجهة التسع. <span class="ci-ui" data-key="NtfMessageLanguageHint">يضبطها أيضًا منتقي اللغة في الشريط العلوي.</span>
+
+إذا كانت قيمة ما غير صالحة، يعرض شريط الحفظ <span class="ci-ui" data-key="ValidationProblemsOne">مشكلة واحدة تحتاج إلى انتباهك</span> أو <span class="ci-ui" data-key="ValidationProblemsMany">… مشكلات تحتاج إلى انتباهك</span>؛ وتنقلك نقرة إلى الحقل.
+
+يؤكد <span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> (الخاص بهذا القسم) العملية بالرسالة <span class="ci-ui" data-key="NtfSaved">حُفظت إعدادات الإشعارات.</span>
+
+| الرسالة | الحل |
+|---|---|
+| <span class="ci-msg" data-key="Svc_NtfQuietHoursInvalid">تتطلب ساعات الهدوء وقت بدء ووقت انتهاء بين 00:00 و23:59.</span> | أدخل الوقتَين. |
+| <span class="ci-msg">المنطقة الزمنية '…' غير معروفة.</span> | اختر منطقة زمنية من القائمة. |
+| <span class="ci-msg">اللغة '…' غير معروفة.</span> | اختر لغة من القائمة. |
+
+## رسائل أخرى {#other-messages}
+
+| الرسالة | السبب | الحل |
+|---|---|---|
+| <span class="ci-ui" data-key="NtfLoadFailed">تعذّر تحميل إعدادات الإشعارات.</span> | تعذّرت قراءة قاعدة البيانات. | أعد المحاولة؛ وتحقق من سجل الخادم. |
+| <span class="ci-msg">لم يُعدّ أحد المسؤولين القناة ….</span> | اختبار أو اشتراك في قناة غير مُعدّة. | اطلب من أحد المسؤولين إعدادها. |
+| <span class="ci-msg">القناة '…' غير متاحة لك.</span> | القناة مخصّصة للمسؤولين. | استخدم قناة أخرى. |
+| <span class="ci-msg">لا يمكنك تلقي إشعارات من النوع '…'.</span> | النوع مخصّص للمسؤولين فقط. | اطلب من أحد المسؤولين إتاحته. |
+| <span class="ci-msg">فرض أحد المسؤولين إشعارات من النوع '…' على هذه القناة.</span> | حاولت إيقاف خلية إلزامية. | لا يلزم اتخاذ أي إجراء؛ تظل مفعَّلة. |
+| <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">لا يحتوي الملف التعريفي على عنوان بريد إلكتروني؛ اطلب من أحد المسؤولين إضافته.</span> | اختبار البريد الإلكتروني دون وجود عنوان. | اطلب من أحد المسؤولين. |
+| <span class="ci-msg" data-key="Svc_NtfSignInRequired">سجّل الدخول بحساب مستخدم لإدارة إشعاراتك.</span> | طلب دون مستخدم (مثلًا باستخدام مفتاح لا ينتمي إلى أي مستخدم). | سجّل الدخول. |
+
+## حالات الاستخدام {#use-cases}
+
+- **ما يخص مشاريعي فقط.** أبقِ *فشلت الفهرسة* مفعَّلًا على البريد الإلكتروني وأوقف الأنواع الأخرى.
+- **المناوبة.** اربط Telegram واشترك فيه في *تعذّر الوصول إلى قاعدة البيانات* و*مساحة القرص منخفضة*؛ تظل الأحداث الحرجة
+  تصلك خلال ساعات الهدوء.
+- **قناة فريق.** ينشر Webhook شخصي بتنسيق *Microsoft Teams (Workflows)* أو *متوافق مع Slack* الرسائل في القناة.
+
+## صفحات ذات صلة {#related-pages}
+
+- [الإشعارات](../administration/notifications): القنوات، والإعدادات الافتراضية، والمستخدمون الذين يتلقون الإشعارات، وسجل التسليم (للمسؤولين).
+- [إعدادات المراقبة](../administration/monitoring): العتبات التي تستند إليها تنبيهات الموارد.

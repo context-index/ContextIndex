@@ -1,0 +1,1463 @@
+---
+title: المحادثة
+description: نقاط نهاية المحادثة في واجهة HTTP API الخاصة بـ ContextIndex، مع تفاصيل الوصول والمعلمات وأجسام الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+toc_max_heading_level: 2
+---
+
+محادثة الذكاء الاصطناعي للمستخدم الذي سجّل الدخول: حالة المحادثة والنماذج، والمحادثات، والأسئلة (تُبث الإجابة بتنسيق `text/event-stream`،
+مع كائن [`ChatStreamEvent`](#schema-chatstreamevent) واحد لكل حدث)، وإيقاف الإجابة، والتقييمات، والموافقة الخاصة بالمشروع، والذاكرة، واستخدامك
+لمحادثة الذكاء الاصطناعي. المحادثات خاصة: يحصل المستخدمون الآخرون، بمن فيهم المسؤولون، على `404`. في واجهة الويب:
+[محادثة الذكاء الاصطناعي](../../user-guide/ai-chat) و[استخدامي](../../user-guide/my-usage)؛ ولرموز أخطاء البث:
+[الأخطاء](../errors#chat-stream-codes).
+
+كيفية قراءة هذه الصفحة وأمثلة `curl`: [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/chat/status`](#get-chat-status) | ما إذا كانت المحادثة مفعَّلة، والنماذج القابلة للاختيار (مع مدى توفرها وتحذيرات الموارد وحالة التحميل)، والقيم الافتراضية، والاحتفاظ. | جلسة |
+| [`GET /api/v1/chat/models/states`](#get-chat-models-states) | الحالة المباشرة للنماذج القابلة للاختيار: محمَّل أو قيد التحميل أو غير محمَّل، والإجابات الجارية والمنتظِرة، والمحادثات المتوازية (النماذج التي لم ترها بيئة التشغيل بعد غير محمَّلة). | جلسة |
+| [`GET /api/v1/chat/conversations`](#get-chat-conversations) | محادثات المستدعي، الأحدث تحديثًا أولًا (المحادثات خاصة بمالكها). | جلسة |
+| [`POST /api/v1/chat/conversations`](#post-chat-conversations) | إنشاء محادثة بنطاق (project: مشروع واحد، projects: عدة مشاريع، all: كل مشروع قابل للقراءة)، وأوضاع الإجابة (projectSearch وwebSearch؛ null = الإعدادات الافتراضية للمسؤول)، ونموذج (مفعَّل) اختياري، وخيارات ضمن حدود المسؤول. | جلسة |
+| [`DELETE /api/v1/chat/conversations`](#delete-chat-conversations) | حذف جميع محادثات المستدعي. | جلسة |
+| [`GET /api/v1/chat/conversations/{id}`](#get-chat-conversations-id) | محادثة مع رسائلها وأدلتها واستشهاداتها المتحقَّق منها. تُخفى أدلة المشاريع التي لم يعد بإمكان المستدعي قراءتها. | جلسة |
+| [`PATCH /api/v1/chat/conversations/{id}`](#patch-chat-conversations-id) | إعادة تسمية محادثة أو تغيير نموذجها أو نطاقها أو أوضاع الإجابة (projectSearch وwebSearch) أو خيارات التوليد (لا تتغير الحقول ذات القيمة null؛ ويختار النموذج الفارغ النموذج الافتراضي؛ ويُحدَّد النموذج المختار مسبقًا في المحادثة التالية للمستدعي). | جلسة |
+| [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | حذف محادثة مع جميع رسائلها. | جلسة |
+| [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | اطرح سؤالًا (أو استخدم regenerate=true لاستبدال الإجابة الأخيرة)؛ تُبث الإجابة على هيئة أحداث يرسلها الخادم (started، tool، evidence، web، queued، generating، reasoning، token، consent-required، done \| error). | جلسة |
+| [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | إيقاف الإجابة الجاري توليدها (تُخزَّن الإجابة الجزئية بالحالة stopped). | جلسة |
+| [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | وسم المحادثة بأنها مقروءة: لم تعد إجابتها الأخيرة غير مقروءة (وتتحدّث قائمة المحادثات وشارة المحادثة تبعًا لذلك). | جلسة |
+| [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | ملاحظات ذاكرة المحادثة (Markdown) وما إذا كانت تُقدَّم للنموذج. | جلسة |
+| [`PUT /api/v1/chat/conversations/{id}/memory`](#put-chat-conversations-id-memory) | تشغيل ذاكرة المحادثة أو إيقافها و/أو استبدال محتواها بتنسيق Markdown (يمسحها النص الفارغ). تُستبدل القيم التي تشبه الأسرار قبل الحفظ (redacted=true في الاستجابة)؛ و20,000 حرف كحد أقصى. | جلسة |
+| [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | تصدير ذاكرة المحادثة كملف Markdown. | جلسة |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | قبول الملاحظة التي تقترحها إجابةٌ للذاكرة (بعد سؤال مثل 'تذكّر أن ...'): تُلحَق الملاحظة وتُفعَّل الذاكرة. | جلسة |
+| [`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#delete-chat-conversations-id-messages-messageid-memory-proposal) | تجاهل ملاحظة ذاكرة مقترحة (لا يُخزَّن شيء). | جلسة |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | السماح بطلب وصول مفتوح ('consent-required') (allow=true؛ projectIds: بعض المشاريع المدرجة، وnull أو قيمة فارغة = كل المشاريع القابلة للقراءة؛ once=true: لهذه الإجابة فقط ودون تذكّر القرار) أو رفضه. يعيد السماح التحقق من الأذونات ويحوّل المحادثة إلى 'مشاريعي' بذلك النطاق (السماح مرة واحدة يترك نطاق المحادثة دون تغيير)؛ ثم أجب عن السؤال مجددًا باستخدام consentMessageId في POST .../messages. | جلسة |
+| [`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`](#put-chat-conversations-id-messages-messageid-feedback) | تقييم إجابة بأنها مفيدة ('up') أو غير مفيدة ('down')؛ وتزيل القيمة الفارغة التقييم. | جلسة |
+| [`GET /api/v1/chat/memory`](#get-chat-memory) | ذاكرة المستدعي لكل المحادثات (تُستخدم فقط ما دام أحد المسؤولين يسمح بذاكرة المستخدم). | جلسة |
+| [`PUT /api/v1/chat/memory`](#put-chat-memory) | تشغيل ذاكرة المستدعي لكل المحادثات أو إيقافها و/أو استبدال محتواها بتنسيق Markdown (مع التنقيح، و20,000 حرف كحد أقصى). | جلسة |
+| [`GET /api/v1/chat/memory.md`](#get-chat-memory-md) | تصدير ذاكرة المستدعي لكل المحادثات كملف Markdown. | جلسة |
+| [`GET /api/v1/chat/usage`](#get-chat-usage) | استخدام المستدعي للمحادثة (المحادثات، والأسئلة، والرموز، والرموز في الثانية، وزمن الاستجابة، والأخطاء، والتقييمات، واستدعاءات الأدوات، وعمليات البحث على الويب) حسب النموذج واليوم. | جلسة |
+| [`GET /api/v1/chat/usage.csv`](#get-chat-usage-csv) | استخدام المستدعي للمحادثة حسب اليوم والنموذج بتنسيق CSV (دون نص الأسئلة أو الإجابات). | جلسة |
+
+## `GET /api/v1/chat/status` {#get-chat-status}
+
+ما إذا كانت المحادثة مفعَّلة، والنماذج القابلة للاختيار (مع مدى توفرها وتحذيرات الموارد وحالة التحميل)، والقيم الافتراضية، والاحتفاظ.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ChatStatus`](#schema-chatstatus) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/status"
+```
+
+## `GET /api/v1/chat/models/states` {#get-chat-models-states}
+
+الحالة المباشرة للنماذج القابلة للاختيار: محمَّل أو قيد التحميل أو غير محمَّل، والإجابات الجارية والمنتظِرة، والمحادثات المتوازية (النماذج التي لم ترها بيئة التشغيل بعد غير محمَّلة).
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: خريطة من string إلى [`ModelLoadState`](#schema-modelloadstate) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/models/states"
+```
+
+## `GET /api/v1/chat/conversations` {#get-chat-conversations}
+
+محادثات المستدعي، الأحدث تحديثًا أولًا (المحادثات خاصة بمالكها).
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: مصفوفة من [`ChatConversationSummary`](#schema-chatconversationsummary) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations"
+```
+
+## `POST /api/v1/chat/conversations` {#post-chat-conversations}
+
+إنشاء محادثة بنطاق (project: مشروع واحد، projects: عدة مشاريع، all: كل مشروع قابل للقراءة)، وأوضاع الإجابة (projectSearch وwebSearch؛ null = الإعدادات الافتراضية للمسؤول)، ونموذج (مفعَّل) اختياري، وخيارات ضمن حدود المسؤول.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`CreateConversationRequest`](#schema-createconversationrequest) |
+
+مثال (كل مشروع قابل للقراءة):
+
+```json
+{
+  "title": "Order cancellation",
+  "scopeMode": "all"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `201` | تم الإنشاء | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Order cancellation","scopeMode":"all"}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations"
+```
+
+## `DELETE /api/v1/chat/conversations` {#delete-chat-conversations}
+
+حذف جميع محادثات المستدعي.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`DeletedCount`](#schema-deletedcount) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations"
+```
+
+## `GET /api/v1/chat/conversations/{id}` {#get-chat-conversations-id}
+
+محادثة مع رسائلها وأدلتها واستشهاداتها المتحقَّق منها. تُخفى أدلة المشاريع التي لم يعد بإمكان المستدعي قراءتها.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `PATCH /api/v1/chat/conversations/{id}` {#patch-chat-conversations-id}
+
+إعادة تسمية محادثة أو تغيير نموذجها أو نطاقها أو أوضاع الإجابة (projectSearch وwebSearch) أو خيارات التوليد (لا تتغير الحقول ذات القيمة null؛ ويختار النموذج الفارغ النموذج الافتراضي؛ ويُحدَّد النموذج المختار مسبقًا في المحادثة التالية للمستدعي).
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`UpdateConversationRequest`](#schema-updateconversationrequest) |
+
+مثال (إعادة التسمية):
+
+```json
+{
+  "title": "Order cancellation (refunds)"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PATCH \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Order cancellation (refunds)"}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `DELETE /api/v1/chat/conversations/{id}` {#delete-chat-conversations-id}
+
+حذف محادثة مع جميع رسائلها.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `POST /api/v1/chat/conversations/{id}/messages` {#post-chat-conversations-id-messages}
+
+طرح سؤال (أو regenerate=true: استبدال الإجابة الأخيرة)؛ تُبَث الإجابة على هيئة أحداث مرسَلة من الخادم (started، tool، evidence، web، queued، generating، reasoning، token، consent-required، done | error).
+
+يحمل كل حدث SSE كائن ChatStreamEvent بصيغة JSON. يُخزَّن السؤال أولًا؛ وتُخزَّن الإجابة عند انتهاء البث (وكذلك عند انقطاع اتصال العميل أو إيقافه للبث: تكون الحالة stopped). يحدد uiLanguage (اختياري، رمز من حرفين) لغة الأسئلة القصيرة أو الملتبسة؛ وتُعتمد اللغة التي يطلبها المستخدم للمحادثة. عند استخدام projectSearch، تضيف أدوات المشروع المخصّصة للقراءة فقط بيانات المشروع ([D1]، ...: المشاريع ضمن النطاق والإحصاءات والكيانات والملفات والمقتطفات؛ أحداث tool). عند استخدام showReasoning، تبث النماذج التي تستدل تفكيرها على هيئة أحداث reasoning (ولا يكون أبدًا جزءًا من الإجابة). يتحدد ما تستخدمه الإجابة وفق إعدادات المحادثة: المحادثة العامة (دائمًا)، وprojectSearch (مقاطع المشاريع [P1]، [P2]، ...)، وwebSearch (نتائج الويب [W1]، ... - فقط ما دام أحد المسؤولين قد فعّل البحث في الويب)، وملاحظات الذاكرة ([M1]، [M2]). يُتحقق من الاستشهادات بمقارنتها بما قُدّم إلى النموذج؛ وتُدرج المعرّفات غير المعروفة في invalidCitations. تحمل الرسالة النهائية attribution: مصدر كل فقرة (project، web، memory، model، mixed) مع المشاريع والنطاقات، وملخصًا. من دون projectSearch، لا يُقدَّم إلى النموذج سؤال عن مشاريع المستخدم الخاصة: ينتهي البث بحدث consent-required (طلب وصول يسرد المشاريع القابلة للقراءة وما سيُقرأ) ثم done؛ وبعد POST .../messages/\{messageId\}/consent، يُستخدم consentMessageId للإجابة عن السؤال. الأخطاء التي تحدث قبل بدء البث تكون استجابات مشكلة (404 لمحادثة غير معروفة، 409 لمحادثة معطَّلة / نموذج غير متاح / توليد جارٍ بالفعل، 400 لسؤال غير صالح).
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`AskRequest`](#schema-askrequest) |
+
+مثال (طرح سؤال):
+
+```json
+{
+  "question": "Which tables does the order cancellation write to?",
+  "regenerate": false,
+  "uiLanguage": "en"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `text/event-stream`: [`ChatStreamEvent`](#schema-chatstreamevent) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Which tables does the order cancellation write to?","regenerate":false,"uiLanguage":"en"}' \
+  -N \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages"
+```
+
+## `POST /api/v1/chat/conversations/{id}/stop` {#post-chat-conversations-id-stop}
+
+إيقاف الإجابة الجاري توليدها (تُخزَّن الإجابة الجزئية بالحالة stopped).
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/stop"
+```
+
+## `POST /api/v1/chat/conversations/{id}/viewed` {#post-chat-conversations-id-viewed}
+
+وسم المحادثة بأنها مقروءة: لم تعد إجابتها الأخيرة غير مقروءة (وتتحدّث قائمة المحادثات وشارة المحادثة تبعًا لذلك).
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/viewed"
+```
+
+## `GET /api/v1/chat/conversations/{id}/memory` {#get-chat-conversations-id-memory}
+
+ملاحظات ذاكرة المحادثة (Markdown) وما إذا كانت تُقدَّم للنموذج.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/memory"
+```
+
+## `PUT /api/v1/chat/conversations/{id}/memory` {#put-chat-conversations-id-memory}
+
+تشغيل ذاكرة المحادثة أو إيقافها و/أو استبدال محتواها بتنسيق Markdown (يمسحها النص الفارغ). تُستبدل القيم التي تشبه الأسرار قبل الحفظ (redacted=true في الاستجابة)؛ و20,000 حرف كحد أقصى.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`UpdateMemoryRequest`](#schema-updatememoryrequest) |
+
+مثال (استبدال الذاكرة):
+
+```json
+{
+  "enabled": true,
+  "memory": "- Our main database is PostgreSQL 16.\n- Answer in short bullet points."
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled":true,"memory":"- Our main database is PostgreSQL 16.\n- Answer in short bullet points."}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/memory"
+```
+
+## `GET /api/v1/chat/conversations/{id}/memory.md` {#get-chat-conversations-id-memory-md}
+
+تصدير ذاكرة المحادثة كملف Markdown.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `text/markdown`: string |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/memory.md"
+```
+
+## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal` {#post-chat-conversations-id-messages-messageid-memory-proposal}
+
+قبول الملاحظة التي تقترحها إجابةٌ للذاكرة (بعد سؤال مثل 'تذكّر أن ...'): تُلحَق الملاحظة وتُفعَّل الذاكرة.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+| `messageId` | path | integer (int64) | نعم |  | معرّف الرسالة (الإجابة) داخل المحادثة.<br/>النطاق: من 1 إلى حد الخادم. |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/memory-proposal"
+```
+
+## `DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal` {#delete-chat-conversations-id-messages-messageid-memory-proposal}
+
+تجاهل ملاحظة ذاكرة مقترحة (لا يُخزَّن شيء).
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+| `messageId` | path | integer (int64) | نعم |  | معرّف الرسالة (الإجابة) داخل المحادثة.<br/>النطاق: من 1 إلى حد الخادم. |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/memory-proposal"
+```
+
+## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent` {#post-chat-conversations-id-messages-messageid-consent}
+
+السماح بطلب وصول مفتوح ('consent-required') (allow=true؛ projectIds: بعض المشاريع المدرجة، وnull أو قيمة فارغة = كل المشاريع القابلة للقراءة؛ once=true: لهذه الإجابة فقط ودون تذكّر القرار) أو رفضه. يعيد السماح التحقق من الأذونات ويحوّل المحادثة إلى 'مشاريعي' بذلك النطاق (السماح مرة واحدة يترك نطاق المحادثة دون تغيير)؛ ثم أجب عن السؤال مجددًا باستخدام consentMessageId في POST .../messages.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+| `messageId` | path | integer (int64) | نعم |  | معرّف الرسالة (الإجابة) داخل المحادثة.<br/>النطاق: من 1 إلى حد الخادم. |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`ChatConsentRequest`](#schema-chatconsentrequest) |
+
+مثال (السماح بالبحث في مشروعين):
+
+```json
+{
+  "allow": true,
+  "projectIds": [
+    "shop-backend",
+    "shop-docs"
+  ],
+  "once": false
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"allow":true,"projectIds":["shop-backend","shop-docs"],"once":false}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/consent"
+```
+
+## `PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback` {#put-chat-conversations-id-messages-messageid-feedback}
+
+تقييم إجابة بأنها مفيدة ('up') أو غير مفيدة ('down')؛ وتزيل القيمة الفارغة التقييم.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف المحادثة. |
+| `messageId` | path | integer (int64) | نعم |  | معرّف الرسالة (الإجابة) داخل المحادثة.<br/>النطاق: من 1 إلى حد الخادم. |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`ChatFeedbackRequest`](#schema-chatfeedbackrequest) |
+
+مثال (مفيدة):
+
+```json
+{
+  "feedback": "up"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ChatMessageView`](#schema-chatmessageview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"feedback":"up"}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/feedback"
+```
+
+## `GET /api/v1/chat/memory` {#get-chat-memory}
+
+ذاكرة المستدعي لكل المحادثات (تُستخدم فقط ما دام أحد المسؤولين يسمح بذاكرة المستخدم).
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/memory"
+```
+
+## `PUT /api/v1/chat/memory` {#put-chat-memory}
+
+تشغيل ذاكرة المستدعي لكل المحادثات أو إيقافها و/أو استبدال محتواها بتنسيق Markdown (مع التنقيح، و20,000 حرف كحد أقصى).
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`UpdateMemoryRequest`](#schema-updatememoryrequest) |
+
+مثال (استبدال الذاكرة):
+
+```json
+{
+  "enabled": true,
+  "memory": "- Our main database is PostgreSQL 16.\n- Answer in short bullet points."
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled":true,"memory":"- Our main database is PostgreSQL 16.\n- Answer in short bullet points."}' \
+  "http://127.0.0.1:5184/api/v1/chat/memory"
+```
+
+## `GET /api/v1/chat/memory.md` {#get-chat-memory-md}
+
+تصدير ذاكرة المستدعي لكل المحادثات كملف Markdown.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `text/markdown`: string |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/memory.md"
+```
+
+## `GET /api/v1/chat/usage` {#get-chat-usage}
+
+استخدام المستدعي للمحادثة (المحادثات، والأسئلة، والرموز، والرموز في الثانية، وزمن الاستجابة، والأخطاء، والتقييمات، واستدعاءات الأدوات، وعمليات البحث على الويب) حسب النموذج واليوم.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `range` | query | string | لا | `30d` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `1h`: الساعة الأخيرة<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `365d`: السنة الأخيرة |
+| `model` | query | string | لا |  | نموذج المحادثة هذا فقط (معرّف النموذج). |
+| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ChatUsageReport`](#schema-chatusagereport) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/usage"
+```
+
+## `GET /api/v1/chat/usage.csv` {#get-chat-usage-csv}
+
+استخدام المستدعي للمحادثة حسب اليوم والنموذج بتنسيق CSV (دون نص الأسئلة أو الإجابات).
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `range` | query | string | لا | `30d` | نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).<br/>القيم الشائعة:<br/>- `1h`: الساعة الأخيرة<br/>- `24h`: آخر 24 ساعة<br/>- `7d`: آخر 7 أيام<br/>- `30d`: آخر 30 يومًا<br/>- `90d`: آخر 90 يومًا<br/>- `365d`: السنة الأخيرة |
+| `model` | query | string | لا |  | نموذج المحادثة هذا فقط (معرّف النموذج). |
+| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `text/csv`: string |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/usage.csv"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `AskRequest` {#schema-askrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `question` | string | لا |  |
+| `regenerate` | boolean | لا |  |
+| `uiLanguage` | string، يقبل null | لا |  |
+| `consentMessageId` | integer (int64)، يقبل null | لا |  |
+
+### `ChatAttribution` {#schema-chatattribution}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `origin` | string | نعم |  |
+| `paragraphs` | مصفوفة من [`ChatParagraphAttribution`](#schema-chatparagraphattribution) | لا |  |
+| `projects` | مصفوفة من [`ChatOriginProject`](#schema-chatoriginproject) | لا |  |
+| `domains` | مصفوفة من string | لا |  |
+| `memory` | boolean | لا |  |
+| `projectData` | boolean | لا |  |
+| `modelKnowledge` | boolean | لا |  |
+| `projectSearch` | boolean | لا |  |
+| `webSearch` | boolean | لا |  |
+| `noProjectEvidence` | boolean | لا |  |
+| `noWebResults` | boolean | لا |  |
+
+### `ChatCitation` {#schema-chatcitation}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string | نعم |  |
+| `projectId` | string | نعم |  |
+| `documentId` | integer (int64) | نعم |  |
+| `source` | string | نعم |  |
+| `path` | string | نعم |  |
+| `startLine` | integer (int32) | نعم |  |
+| `endLine` | integer (int32) | نعم |  |
+| `occurrences` | integer (int32) | نعم |  |
+
+### `ChatConsent` {#schema-chatconsent}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `state` | string | لا |  |
+| `reason` | string | لا |  |
+| `projects` | مصفوفة من [`ChatConsentProject`](#schema-chatconsentproject) | لا |  |
+| `access` | مصفوفة من string | لا |  |
+| `allowedProjectIds` | مصفوفة من string | لا |  |
+| `allProjects` | boolean | لا |  |
+| `decidedAt` | string (date-time)، يقبل null | لا |  |
+
+### `ChatConsentProject` {#schema-chatconsentproject}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string | نعم |  |
+| `name` | string | نعم |  |
+
+### `ChatConsentRequest` {#schema-chatconsentrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `allow` | boolean | لا |  |
+| `projectIds` | مصفوفة من string، يقبل null | لا |  |
+| `once` | boolean | لا |  |
+
+### `ChatConversationDetails` {#schema-chatconversationdetails}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `conversation` | [`ChatConversationSummary`](#schema-chatconversationsummary) | نعم |  |
+| `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions) | لا |  |
+| `messages` | مصفوفة من [`ChatMessageView`](#schema-chatmessageview) | لا |  |
+| `modelUnavailable` | boolean | لا |  |
+
+### `ChatConversationSummary` {#schema-chatconversationsummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string (uuid) | نعم |  |
+| `title` | string | نعم |  |
+| `model` | string، يقبل null | نعم |  |
+| `scopeMode` | string | نعم |  |
+| `projectIds` | مصفوفة من string | نعم |  |
+| `createdAt` | string (date-time) | نعم |  |
+| `updatedAt` | string (date-time) | نعم |  |
+| `messageCount` | integer (int32) | نعم |  |
+| `projectSearch` | boolean | لا |  |
+| `webSearch` | boolean | لا |  |
+| `memoryEnabled` | boolean | لا |  |
+| `showReasoning` | boolean | لا |  |
+| `generating` | boolean | لا |  |
+| `lastAnswerStatus` | string، يقبل null | لا |  |
+| `lastAnswerAt` | string (date-time)، يقبل null | لا |  |
+| `unseen` | boolean | لا |  |
+
+### `ChatEvidence` {#schema-chatevidence}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string | نعم |  |
+| `projectId` | string | نعم |  |
+| `projectName` | string، يقبل null | لا |  |
+| `documentId` | integer (int64) | نعم |  |
+| `chunkId` | integer (int64) | لا |  |
+| `source` | string | نعم |  |
+| `path` | string | نعم |  |
+| `title` | string، يقبل null | لا |  |
+| `headingPath` | string، يقبل null | لا |  |
+| `startLine` | integer (int32) | لا |  |
+| `endLine` | integer (int32) | لا |  |
+| `text` | string | نعم |  |
+| `matchedBy` | string | نعم |  |
+| `score` | number (double) | لا |  |
+| `branch` | string، يقبل null | لا |  |
+| `commit` | string، يقبل null | لا |  |
+| `uncommitted` | boolean | لا |  |
+| `reason` | string، يقبل null | لا |  |
+| `estimatedTokens` | integer (int32) | لا |  |
+| `truncated` | boolean | لا |  |
+| `redacted` | boolean | لا |  |
+| `citation` | string | لا |  |
+
+### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `feedback` | string، يقبل null | لا |  |
+
+### `ChatGenerationOptions` {#schema-chatgenerationoptions}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `temperature` | number (double)، يقبل null | لا |  |
+| `maxOutputTokens` | integer (int32)، يقبل null | لا |  |
+| `contextBudgetTokens` | integer (int32)، يقبل null | لا |  |
+| `maxEvidence` | integer (int32)، يقبل null | لا |  |
+| `historyTurns` | integer (int32)، يقبل null | لا |  |
+
+### `ChatLoadReason` {#schema-chatloadreason}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `kind` | string | نعم |  |
+| `idleMinutes` | integer (int32)، يقبل null | لا |  |
+| `schedule` | string، يقبل null | لا |  |
+
+### `ChatMemorySource` {#schema-chatmemorysource}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string | نعم |  |
+| `scope` | string | نعم |  |
+| `text` | string | نعم |  |
+| `estimatedTokens` | integer (int32) | لا |  |
+| `truncated` | boolean | لا |  |
+
+### `ChatMemoryView` {#schema-chatmemoryview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `scope` | string | نعم |  |
+| `enabled` | boolean | لا |  |
+| `memory` | string | لا |  |
+| `updatedAt` | string (date-time)، يقبل null | لا |  |
+| `allowed` | boolean | لا |  |
+| `redacted` | boolean | لا |  |
+| `maxLength` | integer (int32) | لا |  |
+
+### `ChatMessageView` {#schema-chatmessageview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | integer (int64) | نعم |  |
+| `role` | string | نعم |  |
+| `content` | string | نعم |  |
+| `status` | string | نعم |  |
+| `error` | string، يقبل null | لا |  |
+| `model` | string، يقبل null | لا |  |
+| `evidence` | مصفوفة من [`ChatEvidence`](#schema-chatevidence) | لا |  |
+| `citations` | مصفوفة من [`ChatCitation`](#schema-chatcitation) | لا |  |
+| `invalidCitations` | مصفوفة من string | لا |  |
+| `warnings` | مصفوفة من string | لا |  |
+| `projectIds` | مصفوفة من string | لا |  |
+| `webSources` | مصفوفة من [`ChatWebSource`](#schema-chatwebsource) | لا |  |
+| `memory` | مصفوفة من [`ChatMemorySource`](#schema-chatmemorysource) | لا |  |
+| `projectData` | مصفوفة من [`ChatProjectData`](#schema-chatprojectdata) | لا |  |
+| `reasoning` | string، يقبل null | لا |  |
+| `reasoningMs` | integer (int32) | لا |  |
+| `consent` | [`ChatConsent`](#schema-chatconsent)، يقبل null | لا |  |
+| `attribution` | [`ChatAttribution`](#schema-chatattribution)، يقبل null | لا |  |
+| `memoryProposal` | string، يقبل null | لا |  |
+| `feedback` | string، يقبل null | لا |  |
+| `promptTokens` | integer (int32) | لا |  |
+| `completionTokens` | integer (int32) | لا |  |
+| `durationMs` | integer (int32) | لا |  |
+| `firstTokenMs` | integer (int32) | لا |  |
+| `accelerator` | string، يقبل null | لا |  |
+| `createdAt` | string (date-time) | لا |  |
+| `evidenceHidden` | boolean | لا |  |
+| `tokensPerSecond` | number (double) | لا |  |
+
+### `ChatModelAlternative` {#schema-chatmodelalternative}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `ref` | string | نعم |  |
+| `displayName` | string | نعم |  |
+| `state` | string | نعم |  |
+| `running` | integer (int32) | لا |  |
+
+### `ChatModelOption` {#schema-chatmodeloption}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `ref` | string | نعم |  |
+| `displayName` | string | نعم |  |
+| `provider` | string | نعم |  |
+| `available` | boolean | لا |  |
+| `message` | string، يقبل null | لا |  |
+| `contextLength` | integer (int32)، يقبل null | لا |  |
+| `remote` | boolean | لا |  |
+| `resourceWarning` | string، يقبل null | لا |  |
+| `reasoning` | boolean | لا |  |
+| `reasoningSwitch` | boolean | لا |  |
+| `tools` | boolean | لا |  |
+| `load` | [`ModelLoadState`](#schema-modelloadstate)، يقبل null | لا |  |
+
+### `ChatOriginProject` {#schema-chatoriginproject}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string | نعم |  |
+| `name` | string | نعم |  |
+
+### `ChatParagraphAttribution` {#schema-chatparagraphattribution}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `index` | integer (int32) | لا |  |
+| `start` | integer (int32) | لا |  |
+| `length` | integer (int32) | لا |  |
+| `kind` | string | نعم |  |
+| `origin` | string | نعم |  |
+| `citations` | مصفوفة من string | لا |  |
+| `invalidCitations` | مصفوفة من string | لا |  |
+| `projects` | مصفوفة من string | لا |  |
+| `domains` | مصفوفة من string | لا |  |
+| `memory` | boolean | لا |  |
+| `projectData` | boolean | لا |  |
+| `inherited` | boolean | لا |  |
+
+### `ChatProjectData` {#schema-chatprojectdata}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string | نعم |  |
+| `tool` | string | نعم |  |
+| `trigger` | string | لا |  |
+| `projectId` | string، يقبل null | لا |  |
+| `projectName` | string، يقبل null | لا |  |
+| `projectIds` | مصفوفة من string | لا |  |
+| `arguments` | string، يقبل null | لا |  |
+| `subject` | string، يقبل null | لا |  |
+| `text` | string | نعم |  |
+| `resultCount` | integer (int32) | لا |  |
+| `error` | string، يقبل null | لا |  |
+| `durationMs` | integer (int32) | لا |  |
+| `estimatedTokens` | integer (int32) | لا |  |
+| `truncated` | boolean | لا |  |
+| `redacted` | boolean | لا |  |
+
+### `ChatStatus` {#schema-chatstatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `enabled` | boolean | لا |  |
+| `allowedByConfiguration` | boolean | لا |  |
+| `defaultModel` | string، يقبل null | لا |  |
+| `models` | مصفوفة من [`ChatModelOption`](#schema-chatmodeloption) | لا |  |
+| `defaults` | [`ChatGenerationOptions`](#schema-chatgenerationoptions) | لا |  |
+| `contextLength` | integer (int32) | لا |  |
+| `retentionDays` | integer (int32) | لا |  |
+| `warnings` | مصفوفة من string | لا |  |
+| `defaultProjectSearch` | boolean | لا |  |
+| `defaultWebSearch` | boolean | لا |  |
+| `webSearchAvailable` | boolean | لا |  |
+| `webSearchProvider` | string، يقبل null | لا |  |
+| `webSearchHost` | string، يقبل null | لا |  |
+| `preferredModel` | string، يقبل null | لا |  |
+| `preferredShowReasoning` | boolean | لا |  |
+| `limits` | [`ChatUserLimits`](#schema-chatuserlimits) | لا |  |
+| `conversationMemoryAllowed` | boolean | لا |  |
+| `userMemoryAllowed` | boolean | لا |  |
+| `defaultShowReasoning` | boolean | لا |  |
+| `webSearchCanBeEnabled` | boolean | لا |  |
+| `projectTools` | boolean | لا |  |
+| `unloadIdleForRoom` | boolean | لا |  |
+
+### `ChatStreamEvent` {#schema-chatstreamevent}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | string | نعم |  |
+| `conversationId` | string (uuid) | لا |  |
+| `text` | string، يقبل null | لا |  |
+| `evidence` | مصفوفة من [`ChatEvidence`](#schema-chatevidence)، يقبل null | لا |  |
+| `webSources` | مصفوفة من [`ChatWebSource`](#schema-chatwebsource)، يقبل null | لا |  |
+| `projectData` | [`ChatProjectData`](#schema-chatprojectdata)، يقبل null | لا |  |
+| `queuePosition` | integer (int32)، يقبل null | لا |  |
+| `parallelChats` | integer (int32)، يقبل null | لا |  |
+| `ownParallelChats` | boolean، يقبل null | لا |  |
+| `serverLimit` | boolean، يقبل null | لا |  |
+| `loadReason` | [`ChatLoadReason`](#schema-chatloadreason)، يقبل null | لا |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress)، يقبل null | لا |  |
+| `model` | string، يقبل null | لا |  |
+| `projectIds` | مصفوفة من string، يقبل null | لا |  |
+| `warnings` | مصفوفة من string، يقبل null | لا |  |
+| `message` | [`ChatMessageView`](#schema-chatmessageview)، يقبل null | لا |  |
+| `error` | string، يقبل null | لا |  |
+| `code` | string، يقبل null | لا |  |
+| `alternatives` | مصفوفة من [`ChatModelAlternative`](#schema-chatmodelalternative)، يقبل null | لا |  |
+| `consent` | [`ChatConsent`](#schema-chatconsent)، يقبل null | لا |  |
+
+### `ChatUsageDay` {#schema-chatusageday}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `day` | string (date-time) | نعم |  |
+| `questions` | integer (int64) | نعم |  |
+| `promptTokens` | integer (int64) | نعم |  |
+| `completionTokens` | integer (int64) | نعم |  |
+| `errors` | integer (int64) | نعم |  |
+
+### `ChatUsageGroup` {#schema-chatusagegroup}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | string | نعم |  |
+| `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | نعم |  |
+
+### `ChatUsageReport` {#schema-chatusagereport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `range` | string | نعم |  |
+| `from` | string (date-time) | لا |  |
+| `to` | string (date-time) | لا |  |
+| `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | نعم |  |
+| `byUser` | مصفوفة من [`ChatUsageGroup`](#schema-chatusagegroup) | لا |  |
+| `byModel` | مصفوفة من [`ChatUsageGroup`](#schema-chatusagegroup) | لا |  |
+| `byDay` | مصفوفة من [`ChatUsageDay`](#schema-chatusageday) | لا |  |
+| `ownOnly` | boolean | لا |  |
+| `models` | مصفوفة من string | لا |  |
+| `truncated` | boolean | لا |  |
+
+### `ChatUsageTotals` {#schema-chatusagetotals}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `conversations` | integer (int64) | لا |  |
+| `questions` | integer (int64) | لا |  |
+| `promptTokens` | integer (int64) | لا |  |
+| `completionTokens` | integer (int64) | لا |  |
+| `totalTokens` | integer (int64) | لا |  |
+| `tokensPerSecond` | number (double) | لا |  |
+| `averageLatencyMs` | number (double) | لا |  |
+| `p95LatencyMs` | number (double) | لا |  |
+| `averageFirstTokenMs` | number (double) | لا |  |
+| `errors` | integer (int64) | لا |  |
+| `stopped` | integer (int64) | لا |  |
+| `feedbackUp` | integer (int64) | لا |  |
+| `feedbackDown` | integer (int64) | لا |  |
+| `toolCalls` | integer (int64) | لا |  |
+| `webSearches` | integer (int64) | لا |  |
+| `reasoningAnswers` | integer (int64) | لا |  |
+| `users` | integer (int32) | لا |  |
+
+### `ChatUserLimits` {#schema-chatuserlimits}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `maxOutputTokens` | integer (int32) | لا |  |
+| `maxContextBudgetTokens` | integer (int32) | لا |  |
+| `maxEvidence` | integer (int32) | لا |  |
+| `maxHistoryTurns` | integer (int32) | لا |  |
+
+### `ChatWebSource` {#schema-chatwebsource}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string | نعم |  |
+| `url` | string | نعم |  |
+| `domain` | string | نعم |  |
+| `title` | string، يقبل null | لا |  |
+| `snippet` | string، يقبل null | لا |  |
+| `text` | string | نعم |  |
+| `fetched` | boolean | لا |  |
+| `fetchError` | string، يقبل null | لا |  |
+| `provider` | string، يقبل null | لا |  |
+| `estimatedTokens` | integer (int32) | لا |  |
+| `truncated` | boolean | لا |  |
+| `redacted` | boolean | لا |  |
+| `retrievedAt` | string (date-time) | لا |  |
+
+### `CreateConversationRequest` {#schema-createconversationrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `title` | string، يقبل null | لا |  |
+| `model` | string، يقبل null | لا |  |
+| `scopeMode` | string | لا |  |
+| `projectIds` | مصفوفة من string، يقبل null | لا |  |
+| `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions)، يقبل null | لا |  |
+| `projectSearch` | boolean، يقبل null | لا |  |
+| `webSearch` | boolean، يقبل null | لا |  |
+| `showReasoning` | boolean، يقبل null | لا |  |
+
+### `DeletedCount` {#schema-deletedcount}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `deleted` | integer (int32) | نعم |  |
+
+### `ModelLoadProgress` {#schema-modelloadprogress}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `phase` | string | نعم |  |
+| `percent` | integer (int32) | لا |  |
+| `fraction` | number (double) | لا |  |
+| `estimated` | boolean | لا |  |
+| `elapsedSeconds` | number (double) | لا |  |
+| `remainingSeconds` | number (double)، يقبل null | لا |  |
+| `selfTest` | boolean | لا |  |
+| `instanceId` | string، يقبل null | لا |  |
+| `totalLayers` | integer (int32)، يقبل null | لا |  |
+| `gpuLayers` | integer (int32)، يقبل null | لا |  |
+
+### `ModelLoadState` {#schema-modelloadstate}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `state` | string | نعم |  |
+| `running` | integer (int32) | نعم |  |
+| `queued` | integer (int32) | نعم |  |
+| `maxParallel` | integer (int32) | نعم |  |
+| `device` | string، يقبل null | لا |  |
+| `onCpu` | boolean | لا |  |
+| `memoryBytes` | integer (int64)، يقبل null | لا |  |
+| `autoLoad` | boolean، يقبل null | لا |  |
+| `lastLoadMs` | integer (int32)، يقبل null | لا |  |
+| `error` | string، يقبل null | لا |  |
+| `serverRunning` | integer (int32) | لا |  |
+| `serverMaxConcurrent` | integer (int32) | لا |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress)، يقبل null | لا |  |
+
+### `UpdateConversationRequest` {#schema-updateconversationrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `title` | string، يقبل null | لا |  |
+| `model` | string، يقبل null | لا |  |
+| `scopeMode` | string، يقبل null | لا |  |
+| `projectIds` | مصفوفة من string، يقبل null | لا |  |
+| `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions)، يقبل null | لا |  |
+| `projectSearch` | boolean، يقبل null | لا |  |
+| `webSearch` | boolean، يقبل null | لا |  |
+| `showReasoning` | boolean، يقبل null | لا |  |
+
+### `UpdateMemoryRequest` {#schema-updatememoryrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `enabled` | boolean، يقبل null | لا |  |
+| `memory` | string، يقبل null | لا |  |
+
+{/* END GENERATED API REFERENCE */}

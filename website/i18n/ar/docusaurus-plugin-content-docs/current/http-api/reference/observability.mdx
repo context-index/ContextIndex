@@ -1,0 +1,360 @@
+---
+title: قابلية المراقبة
+description: نقاط نهاية قابلية المراقبة في واجهة HTTP API الخاصة بـ ContextIndex، مع تفاصيل الوصول والمعلمات ومحتويات الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+toc_max_heading_level: 2
+---
+
+تصدير OpenTelemetry (نقطة النهاية، والبروتوكول، والترويسات، والفاصل الزمني، ومجموعات المقاييس، والتتبّعات، والسجلات) وإعدادات مخزن السجلات المحلي واختبار الاتصال. تتطلب جلسة مسؤول. قيم الترويسات متاحة للكتابة فقط: يمكن للطلبات تعيينها، وتعرض الاستجابات أسماءها فقط.
+يُسجَّل كل تغيير واختبار في [سجل التدقيق](../../administration/security-and-audit). في واجهة الويب:
+[قابلية المراقبة](../../administration/observability). كيفية قراءة هذه الصفحة: [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/admin/observability`](#get-admin-observability) | إعدادات تصدير بيانات القياس عن بُعد ومخزن السجلات مع حالتها (لا تُرجَع قيم الترويسات أبدًا). | مسؤول |
+| [`PUT /api/v1/admin/observability`](#put-admin-observability) | حفظ الإعدادات؛ تُطبَّق فورًا (يُسجَّل في سجل التدقيق، مع إخفاء قيم الترويسات). headers: القيمة null تُبقي، و"" تُزيل، وأزواج name=value تستبدل. | مسؤول |
+| [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | إرسال إشارة اختبار لكل إشارة محددة إلى نقطة النهاية في الإعدادات المعطاة والإبلاغ عن النجاح أو الخطأ (يُسجَّل في سجل التدقيق). | مسؤول |
+
+## `GET /api/v1/admin/observability` {#get-admin-observability}
+
+إعدادات تصدير بيانات القياس عن بُعد ومخزن السجلات مع حالتها (لا تُرجَع قيم الترويسات أبدًا).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/observability"
+```
+
+## `PUT /api/v1/admin/observability` {#put-admin-observability}
+
+حفظ الإعدادات؛ تُطبَّق فورًا (يُسجَّل في سجل التدقيق، مع إخفاء قيم الترويسات). headers: القيمة null تُبقي، و"" تُزيل، وأزواج name=value تستبدل.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`ObservabilitySaveRequest`](#schema-observabilitysaverequest) |
+
+مثال (Grafana Cloud مع رمز وصول):
+
+```json
+{
+  "settings": {
+    "exportEnabled": true,
+    "endpoint": "https://otlp-gateway-prod-eu-west-2.grafana.net/otlp",
+    "protocol": "http/protobuf",
+    "headerNames": [],
+    "exportIntervalSeconds": 10,
+    "metricsEnabled": true,
+    "metrics": {},
+    "tracesEnabled": true,
+    "traceSampleRatio": 1,
+    "logsEnabled": true,
+    "logMinimumLevel": "Warning",
+    "includeUserNames": false,
+    "localLogs": {
+      "enabled": true,
+      "minimumLevel": "Information",
+      "maxFileSizeMb": 32,
+      "diskFreeWarningMb": 2048,
+      "retention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      },
+      "securityRetention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      }
+    }
+  },
+  "headers": "Authorization=Basic MTIzNDU2OmdsY19leGFtcGxl"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"settings":{"exportEnabled":true,"endpoint":"https://otlp-gateway-prod-eu-west-2.grafana.net/otlp","protocol":"http/protobuf","headerNames":[],"exportIntervalSeconds":10,"metricsEnabled":true,"metrics":{},"tracesEnabled":true,"traceSampleRatio":1,"logsEnabled":true,"logMinimumLevel":"Warning","includeUserNames":false,"localLogs":{"enabled":true,"minimumLevel":"Information","maxFileSizeMb":32,"diskFreeWarningMb":2048,"retention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false},"securityRetention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false}}},"headers":"Authorization=Basic MTIzNDU2OmdsY19leGFtcGxl"}' \
+  "http://127.0.0.1:5184/api/v1/admin/observability"
+```
+
+## `POST /api/v1/admin/observability/test` {#post-admin-observability-test}
+
+إرسال إشارة اختبار لكل إشارة محددة إلى نقطة النهاية في الإعدادات المعطاة والإبلاغ عن النجاح أو الخطأ (يُسجَّل في سجل التدقيق).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`ObservabilityViewTestRequest`](#schema-observabilityviewtestrequest) |
+
+مثال (اختبار مجمِّع محلي):
+
+```json
+{
+  "settings": {
+    "exportEnabled": true,
+    "endpoint": "http://otel-collector:4317",
+    "protocol": "grpc",
+    "headerNames": [],
+    "exportIntervalSeconds": 10,
+    "metricsEnabled": true,
+    "metrics": {},
+    "tracesEnabled": true,
+    "traceSampleRatio": 1,
+    "logsEnabled": false,
+    "logMinimumLevel": "Information",
+    "includeUserNames": false,
+    "localLogs": {
+      "enabled": true,
+      "minimumLevel": "Information",
+      "maxFileSizeMb": 32,
+      "diskFreeWarningMb": 2048,
+      "retention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      },
+      "securityRetention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      }
+    }
+  }
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`TelemetryConnectionTest`](#schema-telemetryconnectiontest) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"settings":{"exportEnabled":true,"endpoint":"http://otel-collector:4317","protocol":"grpc","headerNames":[],"exportIntervalSeconds":10,"metricsEnabled":true,"metrics":{},"tracesEnabled":true,"traceSampleRatio":1,"logsEnabled":false,"logMinimumLevel":"Information","includeUserNames":false,"localLogs":{"enabled":true,"minimumLevel":"Information","maxFileSizeMb":32,"diskFreeWarningMb":2048,"retention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false},"securityRetention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false}}}}' \
+  "http://127.0.0.1:5184/api/v1/admin/observability/test"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | string، يقبل null | لا |  |
+| `title` | string، يقبل null | لا |  |
+| `status` | integer (int32)، يقبل null | لا |  |
+| `detail` | string، يقبل null | لا |  |
+| `instance` | string، يقبل null | لا |  |
+| `errors` | خريطة من string إلى مصفوفة من string | لا |  |
+
+### `LocalLogSettings` {#schema-locallogsettings}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `enabled` | boolean | لا |  |
+| `directory` | string، يقبل null | لا |  |
+| `minimumLevel` | string | لا |  |
+| `maxFileSizeMb` | integer (int32) | لا |  |
+| `diskFreeWarningMb` | integer (int32) | لا |  |
+| `retention` | [`LogRetentionSettings`](#schema-logretentionsettings) | لا |  |
+| `securityRetention` | [`LogRetentionSettings`](#schema-logretentionsettings) | لا |  |
+
+### `LogRetentionSettings` {#schema-logretentionsettings}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `retentionDays` | integer (int32) | لا |  |
+| `maxTotalSizeMb` | integer (int32) | لا |  |
+| `sizeCapAction` | string | لا |  |
+| `autoDeletes` | boolean | لا |  |
+
+### `LogStoreStatus` {#schema-logstorestatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `enabled` | boolean | لا |  |
+| `folder` | string | نعم |  |
+| `configuredFolder` | string | نعم |  |
+| `fallbackActive` | boolean | لا |  |
+| `writable` | boolean | لا |  |
+| `error` | string، يقبل null | لا |  |
+| `freeBytes` | integer (int64)، يقبل null | لا |  |
+| `diskLow` | boolean | لا |  |
+| `streams` | مصفوفة من [`LogStreamStatus`](#schema-logstreamstatus) | نعم |  |
+
+### `LogStreamStatus` {#schema-logstreamstatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `stream` | string | نعم |  |
+| `folder` | string | نعم |  |
+| `activeFile` | string، يقبل null | لا |  |
+| `totalBytes` | integer (int64) | لا |  |
+| `files` | integer (int32) | لا |  |
+| `oldestDay` | string (date)، يقبل null | لا |  |
+| `capReached` | boolean | لا |  |
+| `dropped` | integer (int64) | لا |  |
+
+### `ObservabilitySaveRequest` {#schema-observabilitysaverequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | نعم |  |
+| `headers` | string، يقبل null | نعم |  |
+
+### `ObservabilitySettings` {#schema-observabilitysettings}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `exportEnabled` | boolean | لا |  |
+| `endpoint` | string، يقبل null | لا |  |
+| `protocol` | string، يقبل null | لا |  |
+| `headerNames` | مصفوفة من string | لا |  |
+| `exportIntervalSeconds` | integer (int32) | لا |  |
+| `metricsEnabled` | boolean | لا |  |
+| `metrics` | خريطة من string إلى boolean | لا |  |
+| `tracesEnabled` | boolean | لا |  |
+| `traceSampleRatio` | number (double) | لا |  |
+| `logsEnabled` | boolean | لا |  |
+| `logMinimumLevel` | string | لا |  |
+| `includeUserNames` | boolean | لا |  |
+| `localLogs` | [`LocalLogSettings`](#schema-locallogsettings) | لا |  |
+
+### `ObservabilityView` {#schema-observabilityview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | نعم |  |
+| `export` | [`TelemetryExportStatus`](#schema-telemetryexportstatus) | نعم |  |
+| `logs` | [`LogStoreStatus`](#schema-logstorestatus) | نعم |  |
+| `savedInDashboard` | boolean | نعم |  |
+| `environmentEndpoint` | string، يقبل null | نعم |  |
+| `defaultLogFolder` | string | نعم |  |
+
+### `ObservabilityViewTestRequest` {#schema-observabilityviewtestrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | نعم |  |
+| `headers` | string، يقبل null | نعم |  |
+
+### `TelemetryConnectionTest` {#schema-telemetryconnectiontest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `success` | boolean | نعم |  |
+| `endpoint` | string | نعم |  |
+| `protocol` | string | نعم |  |
+| `signals` | مصفوفة من [`TelemetrySignalTest`](#schema-telemetrysignaltest) | نعم |  |
+| `milliseconds` | number (double) | نعم |  |
+
+### `TelemetryExportStatus` {#schema-telemetryexportstatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `active` | boolean | لا |  |
+| `inactiveReason` | string، يقبل null | لا |  |
+| `endpoint` | string، يقبل null | لا |  |
+| `protocol` | string، يقبل null | لا |  |
+| `source` | string، يقبل null | لا |  |
+| `headerCount` | integer (int32) | لا |  |
+| `metrics` | boolean | لا |  |
+| `traces` | boolean | لا |  |
+| `logs` | boolean | لا |  |
+| `exportIntervalSeconds` | integer (int32) | لا |  |
+| `activeSince` | string (date-time)، يقبل null | لا |  |
+| `lastSuccessAt` | string (date-time)، يقبل null | لا |  |
+| `lastErrorAt` | string (date-time)، يقبل null | لا |  |
+| `lastError` | string، يقبل null | لا |  |
+| `savedInDashboard` | boolean | لا |  |
+
+### `TelemetrySignalTest` {#schema-telemetrysignaltest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `signal` | string | نعم |  |
+| `success` | boolean | نعم |  |
+| `error` | string، يقبل null | نعم |  |
+
+{/* END GENERATED API REFERENCE */}

@@ -1,0 +1,496 @@
+---
+title: مرجع الإعدادات
+description: جميع مفاتيح إعدادات ContextIndex في appsettings.json ومتغيرات البيئة ContextIndex__… مع نوع كل مفتاح وقيمته الافتراضية والقيم المسموح بها وتأثيره.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+تسرد هذه الصفحة **جميع مفاتيح إعدادات** ContextIndex: إعدادات الخادم التي يضبطها مشغّل النظام في `appsettings.json`،
+أو في متغيرات البيئة أو عبر سطر الأوامر، قبل بدء تشغيل الخادم. وهي سياسات النشر التي تحدد مكان حفظ البيانات،
+وقاعدة البيانات المستخدمة، وما يُسمح بتنزيله، وما يُتاح الوصول إليه. أما كل ما يغيّره المسؤول داخل التطبيق أثناء تشغيله، مثل
+الإعدادات الافتراضية للفهرسة أو حدود المراقبة أو قنوات الإشعارات، فيُخزّن في قاعدة البيانات ويُوثَّق في الصفحة
+الخاصة به (مثل [الإعدادات](./settings)).
+
+## كيفية قراءة الإعدادات {#how-configuration-is-read}
+
+يستخدم **خادم الويب** مصادر الإعدادات القياسية في ASP.NET Core، وتتجاوز قيم المصادر اللاحقة قيم المصادر السابقة:
+
+1. `appsettings.json` بجوار البرنامج، ثم `appsettings.<Environment>.json` (`ASPNETCORE_ENVIRONMENT`، وقيمته الافتراضية
+   `Production`)؛
+2. أسرار المستخدم (في بيئة `Development` فقط)؛
+3. متغيرات البيئة؛
+4. وسائط سطر الأوامر (`--ContextIndex:DeploymentMode=Central`).
+
+تقرأ **أداة سطر الأوامر** (`contextindex index`، `search`، `mcp`، …) **متغيرات البيئة فقط** (إضافةً إلى `--data <folder>`)، ولا تقرأ
+`appsettings.json`. لذلك يجب وضع الإعدادات التي يحتاج CLI وخادم MCP إلى مشاركتها مع خادم الويب، وفي مقدمتها دليل البيانات
+وقاعدة البيانات، في متغيرات البيئة.
+
+| الصيغة | مثال |
+|---|---|
+| `appsettings.json` | `{ "ContextIndex": { "Database": { "Provider": "PostgreSql" } } }` |
+| متغير البيئة | `ContextIndex__Database__Provider=PostgreSql` (شرطتان سفليتان لكل `:`؛ في Linux يكون الاسم حساسًا لحالة الأحرف في الصدفة فقط، أما القيمة فلا تتأثر بحالة الأحرف في القيم المنطقية والخيارات) |
+| قائمة | `ContextIndex__AllowedSourceRoots__0=/srv/repos`، `ContextIndex__AllowedSourceRoots__1=/srv/docs` |
+| قائمة كائنات (`…:n:…` أدناه) | `ContextIndex__Plugins__Signing__TrustedPublisherKeys__0__Name=ContextIndex` |
+| سطر الأوامر | `--ContextIndex:Monitoring:Enabled=false` |
+
+تُقرأ الإعدادات عند بدء تشغيل العملية: بعد إجراء أي تغيير، **أعد تشغيل** خادم الويب (وخوادم MCP التي تشغّلها تطبيقات الذكاء الاصطناعي)
+لتطبيقه. في Windows، شغّل CLI بالحساب نفسه الذي تعمل به الخدمة: فحلقة المفاتيح محمية باستخدام DPAPI لهذا الحساب.
+
+كيفية قراءة الجداول: *منطقي* يعني `true` أو `false`؛ و*مدة زمنية* تعني `hh:mm:ss` أو `d.hh:mm:ss` (`1.00:00:00` تعني يومًا واحدًا)؛ و*(لا شيء)*
+تعني أن المفتاح غير مضبوط، ويوضح عمود التأثير ما يُطبَّق عندئذٍ؛ و*(فارغ)* تعني نصًا فارغًا. يجب وضع المفاتيح التي تحتوي على أسرار
+(سلاسل الاتصال وكلمات المرور وأسرار العميل) في متغيرات البيئة أو مخزن أسرار، وعدم وضعها مطلقًا في ملف خاضع
+للتحكم في الإصدارات.
+
+:::info[ما يضبطه ملف appsettings.json المرفق]
+
+يضبط ملف `appsettings.json` المرفق بالإصدار بضعة مفاتيح صراحةً على القيم الواردة في الجداول (`DeploymentMode`، و`RemoteMcp`،
+والقيم الافتراضية لـ`Oidc`، و`Plugins:Enabled`)، إضافةً إلى روابط دعم المشروع (`Support:BuyMeACoffee`، و`Support:Stripe`، و`Support:GitHubSponsors`؛ وتكون `Support:PayPal` فارغة،
+و`Support:PayPalQrCode=true`). تجاوز
+هذه القيم باستخدام متغيرات البيئة بدلًا من تعديل الملف، حتى لا تستبدل الترقية القيم التي ضبطتها.
+
+:::
+
+## عام {#general}
+
+وضع التثبيت وعنوانه ومكان حفظ بياناته.
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:DataDirectory` | نص | (لا شيء) | مجلد قواعد بيانات SQLite والنماذج والمفاتيح والمكوّنات الإضافية ونسخ Git المرآتية والنسخ الاحتياطية ([دليل البيانات](./data-directory)). إذا لم يُضبط: يُستخدم `CONTEXTINDEX_DATA`، وإلا فيُستخدم `%LOCALAPPDATA%\ContextIndex` في Windows، أو `~/Library/Application Support/ContextIndex` في macOS، أو `$XDG_DATA_HOME/contextindex` أو `~/.local/share/contextindex` في Linux. تُوسَّع متغيرات البيئة الموجودة في القيمة. يتبع المسار الافتراضي الحساب الذي تعمل به العملية: اضبطه صراحةً لخدمة Windows أو systemd ([التشغيل بوصفه خدمة](./running-as-a-service#data-directory-of-a-service)). |
+| `ContextIndex:DeploymentMode` | إحدى القيمتين `Local`، `Central` | Local | `Local`: جهاز واحد؛ إذا لم تُضبط عناوين URL، يستمع الخادم على `http://127.0.0.1:5184` فقط، ويُحصر `AllowedHosts` في `localhost;127.0.0.1;[::1]`. `Central`: خادم فريق خلف TLS (ملفات تعريف ارتباط آمنة، وHSTS، وترويسات مُمرَّرة، ومجلدات مصادر ضمن `AllowedSourceRoots` فقط). راجع [الوضع المحلي والوضع المركزي](./deployment-modes). |
+| `ContextIndex:PublicBaseUrl` | نص | (لا شيء) | العنوان الخارجي لخادم مركزي، مثل `https://contextindex.example.org`. يحدد جهة إصدار OAuth ومورد MCP (`<PublicBaseUrl>/mcp`)، ويُستخدم افتراضيًا للروابط في الإشعارات؛ وإذا لم يُضبط، تُستمد هذه القيم من مضيف الطلب. |
+| `ContextIndex:AllowInsecureHttp` | منطقي | `false` | في وضع Central فقط: السماح باستخدام HTTP غير المشفّر. استخدمه فقط خلف وكيل ينهي اتصال TLS. |
+| `ContextIndex:Api:AllowInfrastructureWithApiKeys` | منطقي | `false` | يسمح لمفاتيح API ذات النطاق `admin` بتغيير البنية التحتية لقواعد البيانات: اتصالات قواعد البيانات (الإنشاء والتغيير والحذف والاختبار)، وقاعدة بيانات الإدارة (الاختبار والاختيار)، وقاعدة البيانات الافتراضية للمشاريع الجديدة، وقواعد بيانات المشاريع (النقل والإرجاع والإزالة). عند إيقافه لا يغيّرها إلا جلسات المتصفح الخاصة بالمسؤولين وأداة سطر الأوامر في الوضع المحلي على الخادم، ولا تتأثر القراءة. يُسجَّل أي تغيير في سجل التدقيق عند بدء التشغيل (`settings.infrastructure-api-keys-changed`). |
+| `ContextIndex:AllowedSourceRoots` | قائمة نصوص | (لا شيء) | المجلدات التي يُسمح بتسجيل مجلدات المصادر ضمنها. إذا كانت فارغة: يقبل وضع Local أي مسار محلي على قرص ثابت، ولا يقبل وضع Central أي مسار. لا تُقبل مسارات UNC إلا ضمن جذر UNC محدد صراحةً؛ ويُرفض دليل البيانات دائمًا. |
+
+## قاعدة البيانات {#database}
+
+قاعدة بيانات الإدارة وترقيات مخططها ([قاعدة البيانات](./database)، [الترقية](../installation/upgrading)).
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Database:Provider` | إحدى القيمتين `Sqlite`، `PostgreSql` | Sqlite | قاعدة بيانات الإدارة. عند ضبطه، يتجاوز الاختيار المحدد في إعداد التشغيل الأول وفي [قاعدة البيانات](./database). |
+| `ContextIndex:Database:ConnectionString` | نص | (لا شيء) | PostgreSQL: مطلوب. SQLite: سلسلة اتصال محددة صراحةً بدلًا من `<data>/contextindex.db`. احفظها في متغير بيئة أو مخزن أسرار. |
+| `ContextIndex:Database:Migrations:AutomaticUpgrade` | إحدى القيم `Safe`، `Always`، `Never` | Safe | ما يُسمح لخادم الويب بفعله مع مخطط أقدم. `Safe`: ينشئ قواعد بيانات جديدة، ويرقّي قاعدة بيانات SQLite موجودة بعد إنشاء نسخة احتياطية متحقَّق منها، ويرفض قاعدة بيانات PostgreSQL موجودة حتى تشغيل `contextindex migrate --confirm-backup`. `Always`: يرقّي PostgreSQL أيضًا (تتولى أنت ضمان النسخ الاحتياطية). `Never`: لا يغيّر المخطط إلا `contextindex migrate`. |
+| `ContextIndex:Database:Migrations:BackupDirectory` | نص | (لا شيء) | مجلد النسخ الاحتياطية التي تُنشأ قبل الترقية والنسخ الاحتياطية اليدوية. إذا لم يُضبط: `<data>/backups`. |
+| `ContextIndex:Database:Migrations:LockTimeoutSeconds` | عدد صحيح | 120 | المدة التي تنتظرها عملية حتى تنتهي عملية أخرى من ترقية المخطط (1–3600). |
+
+## قواعد بيانات المشاريع {#storage}
+
+لكل مشروع قاعدة بيانات خاصة به: ملف SQLite، أو قاعدة بيانات PostgreSQL على الخادم المحدد في [اتصالات قواعد البيانات](./database-connections).
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Storage:AllowSharedStorage` | منطقي | `false` | يسمح بإنشاء مشاريع جديدة في جداول المعرفة المشتركة ضمن قاعدة بيانات الإدارة (وضع توافق للخوادم التي لا تستطيع إنشاء مزيد من قواعد البيانات). تعمل المشاريع المشتركة الموجودة في كلتا الحالتين. |
+| `ContextIndex:Storage:SqliteDirectory` | نص | (لا شيء) | مجلد قواعد بيانات المشاريع SQLite. إذا لم يُضبط: `<data>/projects`. |
+| `ContextIndex:Storage:MaxOpenDatabases` | عدد صحيح | 64 | عدد قواعد بيانات المشاريع المفتوحة في الوقت نفسه؛ تُغلق القواعد الأقدم استخدامًا أولًا. |
+| `ContextIndex:Storage:IdleCloseMinutes` | عدد صحيح | 10 | تُغلق قاعدة بيانات المشروع إذا لم تُستخدم طوال هذه المدة (وتُحرَّر الاتصالات وذاكرات التخزين المؤقت والمتجهات). |
+| `ContextIndex:Storage:ConnectorCheckIntervalMinutes` | عدد صحيح | 60 | الفاصل بين عمليات التحقق من اتصال PostgreSQL المحفوظ في [اتصالات قواعد البيانات](./database-connections)؛ يُشعَر المسؤولون عندما يعجز الاتصال عن إنشاء قواعد بيانات المشاريع. الحد الأدنى 5؛ وتوقف القيمة `0` التحقق الدوري. |
+| `ContextIndex:Storage:VectorCacheIdleMinutes` | عدد صحيح | 15 | تُحتفَظ متجهات مشروع SQLite في الذاكرة بعد أول بحث دلالي فيه (أو بعد التهيئة المسبقة عند بدء التشغيل، `ContextIndex:Search:WarmUp`)، وتُحذف من الذاكرة بعد انقضاء هذا العدد من الدقائق دون بحث دلالي (بعد دقيقة واحدة عند ضغط الذاكرة). `0`: تُحتفَظ بها ما دامت قاعدة البيانات مفتوحة. |
+| `ContextIndex:Storage:LargeSqliteProjectChunks` | عدد صحيح | 50000 | يُعدّ مشروع SQLite الذي يحتوي على هذا العدد من المقاطع على الأقل «كبيرًا»: يُوصى باستخدام PostgreSQL مع pgvector. `0`: متوقف. |
+| `ContextIndex:Storage:LargeSqliteProjectSizeMb` | عدد صحيح | 1024 | تُعدّ قاعدة بيانات مشروع SQLite التي يبلغ حجمها هذا المقدار بوحدة MB على الأقل «كبيرة». `0`: متوقف. |
+| `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` | عدد صحيح | 5 | عدد الاتصالات في تجمع الاتصالات لكل قاعدة بيانات مشروع PostgreSQL (يستخدم البحث الهجين ثلاثة اتصالات). تُغلق الاتصالات الخاملة بعد 15 ثانية. |
+| `ContextIndex:Storage:PostgresMaxOpenDatabases` | عدد صحيح | 14 | عدد قواعد بيانات مشاريع PostgreSQL المتصلة في الوقت نفسه. يحدّ هذا العدد، مع حجم تجمع الاتصالات، من اتصالات الخادم: بحد أقصى يساوي هذه القيمة × (حجم تجمع الاتصالات + 1) لكل عملية (14 × 6 = 84). أبقِ مجموع اتصالات جميع العمليات أقل من `max_connections` الخاص بالخادم. |
+| `ContextIndex:Storage:FederatedQueryConcurrency` | عدد صحيح | 32 | عدد قواعد بيانات المشاريع التي يُستعلَم منها بالتوازي في عملية بحث واحدة عبر المشاريع. |
+| `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | عدد صحيح | 30 | المهلة المحددة لقاعدة بيانات مشروع واحدة ضمن بحث عبر المشاريع؛ ويُبلَّغ عن المشاريع الأبطأ بوصفها حالات فشل جزئي. |
+| `ContextIndex:Storage:CatalogRefreshSeconds` | عدد صحيح | 15 | مدة تخزين تعيين المشاريع لقواعد البيانات مؤقتًا (تُطبَّق تغييرات هذه العملية فورًا). |
+
+## تسجيل الدخول والجلسات والوكلاء وحدود المعدل {#security}
+
+يقرأها خادم الويب مباشرةً.
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:RateLimiting:ApiRequestsPerMinute` | عدد صحيح | `ContextIndex:RemoteMcp:RequestsPerMinute` | دلو الرموز (token bucket) لـHTTP API وMCP لكل مفتاح API أو مستخدم أو عنوان عميل: عدد الرموز في الدقيقة. تتلقى الطلبات الإضافية `429`. |
+| `ContextIndex:RateLimiting:ApiBurst` | عدد صحيح | `ApiRequestsPerMinute` (240) | سعة دلو الرموز: عدد الطلبات المسموح بها دفعة واحدة. تستوعب افتراضيًا طلبات دقيقة كاملة؛ وتكون الأولوية للقيمة المحددة صراحةً. |
+| `ContextIndex:RateLimiting:ApiQueueLimit` | عدد صحيح | 20 | عدد الطلبات التي تنتظر رمزًا قبل إرجاع `429`. |
+| `ContextIndex:RateLimiting:AuthPermitLimit` | عدد صحيح | 10 | عدد طلبات POST لكل عنوان عميل خلال `AuthWindow` لنماذج تسجيل الدخول والإعداد (رمز الإعداد) ورمز الاسترداد و*هل نسيت كلمة المرور؟* وإعادة التعيين؛ ويشمل أيضًا الخطوة الثانية لتسجيل الدخول وروابط تسجيل الدخول ونقاط نهاية مفاتيح المرور التي تُتاح دون مصادقة. |
+| `ContextIndex:RateLimiting:AuthWindow` | مدة زمنية | 00:05:00 | الفترة الزمنية لـ`AuthPermitLimit` (`hh:mm:ss`). |
+| `ContextIndex:RateLimiting:InteractiveConcurrency` | عدد صحيح | 4 | عدد عمليات البحث وتحليلات الأثر والتقارير التي يمكن لمستخدم واحد تشغيلها في الوقت نفسه في واجهة الويب. |
+| `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` | عدد صحيح | 30 | عدد الطلبات في الدقيقة لكل مستخدم إلى `/api/v1/admin/plugins` (الموافقة على الملفات وإعادة فحصها). |
+| `ContextIndex:TrustedProxies` | قائمة عناوين IP | (لا شيء) | وضع Central: عناوين الوكلاء التي تُوثَق ترويسات `X-Forwarded-*` الواردة منها. يمنع أي إدخال ليس عنوان IP بدء التشغيل. |
+| `ContextIndex:TrustedNetworks` | قائمة شبكات CIDR | (لا شيء) | وضع Central: شبكات الوكلاء بصيغة CIDR (مثل `10.0.0.0/8`) التي تُوثَق ترويسات `X-Forwarded-*` الواردة منها. يمنع أي إدخال غير صالح بدء التشغيل. |
+| `ContextIndex:Setup:TokenLifetime` | مدة زمنية | 00:30:00 | مدة صلاحية [رمز الإعداد](./password-recovery#the-setup-token) للتشغيل الأول (من دقيقة واحدة إلى 24 ساعة؛ وتُستخدم 30 دقيقة بدلًا من أي قيمة أخرى). الرمز مطلوب دائمًا؛ ولا يوجد مفتاح لتعطيله. |
+| `ContextIndex:Passkeys:ServerDomain` | نص | (لا شيء) | معرّف الطرف المعتمِد لـ[مفاتيح المرور](./sign-in-methods#passkeys-behind-a-reverse-proxy): اسم المضيف الذي ترتبط به (مثل `contextindex.example.com`، أو نطاق أصل مثل `example.com`). يجب أن يكون مضيف الصفحة أو نطاقًا أصلًا له، ولا يجوز أن يكون عنوان IP. إذا لم يُضبط: يُستخدم مضيف `PublicBaseUrl`، وإلا فمضيف الطلب. يؤدي تغييره لاحقًا إلى جعل مفاتيح المرور المسجَّلة غير قابلة للاستخدام. |
+| `ContextIndex:Passkeys:Origins` | قائمة نصوص | (لا شيء) | الأصول التي يُسمح بورود استجابة مفتاح المرور منها (مثل `https://contextindex.example.com`). إذا لم يُضبط: يُستخدم أصل `PublicBaseUrl`، وإلا فأصل الطلب. أدرج كل أصل عندما يكون للتثبيت الواحد عدة أسماء مضيفين. |
+| `ContextIndex:Security:SessionRevalidationInterval` | مدة زمنية | 00:01:00 | الفاصل بين عمليات إعادة التحقق من ملفات تعريف ارتباط تسجيل الدخول وجلسات المتصفح المفتوحة بمقارنتها بقاعدة بيانات المستخدمين (ختم الأمان وحالة التفعيل والدور). صفر أو أقل: القيمة الافتراضية. |
+
+## تسجيل الدخول الموحّد (OpenID Connect) {#oidc}
+
+تسجيل الدخول الخارجي لدى موفّر الهوية في الشركة ([تسجيل الدخول الموحّد](./single-sign-on)).
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Oidc:Enabled` | منطقي | `false` | تسجيل الدخول الخارجي باستخدام OpenID Connect. راجع [تسجيل الدخول الموحّد](./single-sign-on). |
+| `ContextIndex:Oidc:DisplayName` | نص | `Company sign-in` | نص زر تسجيل الدخول. |
+| `ContextIndex:Oidc:Authority` | نص | (لا شيء) | موفّر الهوية (URL جهة الإصدار). يُشترط استخدام HTTPS. |
+| `ContextIndex:Oidc:ClientId` | نص | (لا شيء) | العميل المسجَّل لدى الموفّر (URI إعادة التوجيه `https://<host>/signin-oidc`). |
+| `ContextIndex:Oidc:ClientSecret` | نص | (لا شيء) | سرّ العميل. احفظه في متغير بيئة أو مخزن أسرار. |
+| `ContextIndex:Oidc:Scopes` | قائمة نصوص | `openid`، `profile`، `email` | النطاقات المطلوبة. |
+| `ContextIndex:Oidc:GroupsClaim` | نص | `groups` | المطالبة التي تحمل مجموعات المستخدم (في رمز ID وuserinfo). |
+| `ContextIndex:Oidc:AdministratorGroups` | قائمة نصوص | (لا شيء) | يصبح أعضاء هذه المجموعات مسؤولين (عند كل تسجيل دخول). |
+| `ContextIndex:Oidc:MaintainerGroups` | قائمة نصوص | (لا شيء) | يصبح أعضاء هذه المجموعات مشرفين. لا يدير المشاريع إلا المشرفون والمسؤولون: يحدد الدور الحد الأقصى لكل منح، بما في ذلك منح *إدارة* لمجموعة ([المستخدمون والوصول](./users-and-access#the-role-caps-every-grant)). |
+| `ContextIndex:Oidc:AutoProvisionUsers` | منطقي | `true` | ينشئ مستخدمًا محليًا عند أول تسجيل دخول خارجي (بدور قارئ ما لم تُعيَّن إحدى المجموعات إلى دور آخر). عند إيقافه: لا يمكن تسجيل الدخول إلا للمستخدمين الموجودين مسبقًا لمعرّف الموضوع لدى الموفّر. |
+| `ContextIndex:Oidc:MaxSessionLifetime` | مدة زمنية | 1.00:00:00 | المدة القصوى المطلقة لجلسة بدأت بتسجيل دخول خارجي (`d.hh:mm:ss`)؛ وبعدها يسجّل المستخدم الدخول لدى الموفّر مجددًا، حتى يسري مفعول إزالة المجموعات وتعطيل الحسابات. صفر أو أقل: القيمة الافتراضية. |
+
+## MCP عن بُعد وOAuth {#mcp-and-oauth}
+
+نقطة نهاية MCP عبر HTTP وخادم التفويض المضمّن لعملاء MCP ([عملاء OAuth](./oauth-clients)).
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:RemoteMcp:Enabled` | منطقي | `true` | نقطة نهاية MCP عبر Streamable HTTP التي تتطلب المصادقة على `/mcp`. |
+| `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` | منطقي | `false` | تسجيل عملاء MCP OAuth العموميين دون مصادقة وفق RFC 7591 على `/connect/register` (عناوين URI لإعادة التوجيه عبر الاسترجاع المحلي أو HTTPS فقط). عند التعطيل: يسجّل المسؤولون العملاء ضمن [عملاء OAuth](./oauth-clients). |
+| `ContextIndex:RemoteMcp:RequestsPerMinute` | عدد صحيح | 240 | عدد الطلبات في الدقيقة لكل مفتاح API أو مستخدم أو عنوان عميل لـ HTTP API وMCP (القيمة الافتراضية لـ `RateLimiting:ApiRequestsPerMinute`). |
+| `ContextIndex:OAuth:Enabled` | منطقي | `true` | خادم التفويض OAuth 2.1 المضمّن (`/connect/*`) ورموز حامل OAuth على `/mcp` وAPI القراءة. |
+| `ContextIndex:OAuth:AccessTokenLifetimeMinutes` | عدد صحيح | 60 | مدة صلاحية رمز الوصول (5–1440). |
+| `ContextIndex:OAuth:RefreshTokenLifetimeDays` | عدد صحيح | 14 | مدة صلاحية رمز التحديث (1–365)؛ تُستبدل رموز التحديث عند استخدامها. |
+| `ContextIndex:OAuth:SigningCertificatePath` | نص | (لا شيء) | شهادة PKCS#12 لتوقيع الرموز. عند عدم التعيين: يُنشأ مفتاح RSA مرة واحدة في `<data>/keys` (مشفّر باستخدام Data Protection). |
+| `ContextIndex:OAuth:SigningCertificatePassword` | نص | (لا شيء) | كلمة مرور الشهادة. |
+| `ContextIndex:OAuth:EncryptionCertificatePath` | نص | (لا شيء) | شهادة PKCS#12 لتشفير رموز الوصول (تُستخدم الآلية البديلة نفسها الخاصة بمفتاح التوقيع). |
+| `ContextIndex:OAuth:EncryptionCertificatePassword` | نص | (لا شيء) | كلمة مرور الشهادة. |
+
+## Data Protection وGit {#data-protection-and-git}
+
+حلقة المفاتيح التي تشفّر الأسرار المخزّنة، ونسخ Git المرآتية البعيدة.
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Git:AllowedRemoteHosts` | قائمة نصوص | (لا شيء) | أسماء المضيفين الذين يُسمح باستنساخ نسخ Git المرآتية البعيدة منهم. فارغة: أي مضيف (للمسؤولين فقط). |
+| `ContextIndex:Git:SshCommand` | نص | (لا شيء) | `GIT_SSH_COMMAND` للنسخ المرآتية البعيدة. عند عدم التعيين: `ssh -o BatchMode=yes -o IdentityAgent=none` (دون تمرير وكيل SSH لحساب الخدمة). مثال: `ssh -i /keys/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes`. |
+| `ContextIndex:DataProtection:CertificatePath` | نص | (لا شيء) | شهادة PFX لتشفير حلقة مفاتيح Data Protection عند التخزين (موصى بها على Linux وmacOS؛ يستخدم Windows تقنية DPAPI). |
+| `ContextIndex:DataProtection:CertificatePassword` | نص | (لا شيء) | كلمة مرور الشهادة. |
+
+## البحث {#search}
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Search:WarmUp` | إحدى القيم `Auto` أو `Keyword` أو `Off` | Auto | ما يهيّئه مضيف الويب وخادم MCP العامل عبر stdio (`contextindex mcp`، الذي يشغّله وكلاء البرمجة مع كل جلسة) في الخلفية بعد بدء تشغيلهما، لتجنّب بطء أول بحث بعد بدء التشغيل. `Auto`: بحث بالكلمات المفتاحية في المشاريع المفعَّلة (قواعد بياناتها، وفهارس النص الكامل، والاستعلامات، والكود البرمجي المترجَم) ونماذج تضمين ONNX المحلية التي تستخدمها هذه المشاريع، مع متجهاتها (SQLite: ذاكرة التخزين المؤقت للمتجهات في الذاكرة؛ PostgreSQL: صفحات فهرس pgvector)، ويُحمَّل النموذج ومتجهاته في الوقت نفسه. لا يُحمَّل النموذج إلا على جهاز بذاكرة لا تقل عن 4 GB وتبقى فيه 1 GB متاحة فوق ضعف حجم ملفات النموذج، ولا تُحمَّل متجهاته إلا إذا بقي هذا القدر متاحًا بعد احتسابها أيضًا؛ وإلا فيُنفَّذ جزء الكلمات المفتاحية فقط. لا تُستدعى نماذج خوادم التضمين (Ollama والخوادم المتوافقة مع OpenAI) مطلقًا، ولا يُنزَّل أي شيء. `Keyword`: جزء الكلمات المفتاحية فقط، دون نماذج أو متجهات مطلقًا (للأجهزة ذات الذاكرة المحدودة). `Off`: دون تهيئة مسبقة. لا ينتظر بدء التشغيل ولا الطلبات اكتمالها؛ وتتوقف بعد 3 دقائق، وأي بحث يحتاج إلى شيء لا يزال قيد التحميل يشترك في عملية التحميل نفسها. تُفرَّغ ذاكرة التخزين المؤقت للمتجهات مجددًا بعد `Storage:VectorCacheIdleMinutes`. |
+
+## نماذج التضمين {#embeddings}
+
+تنزيلات نماذج التضمين والعتاد الخاص بها ([النماذج والتضمينات](../user-guide/models-and-embeddings)).
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Models:DownloadBaseUrl` | نص | (لا شيء) | مرآة متوافقة مع Hugging Face لكتالوج نماذج التضمين (`{base}/{organization}/{repository}/resolve/{revision}/{file}`)، مثل وكيل داخلي لملفات الحزم. يُتحقَّق من الملفات باستخدام SHA-256 في جميع الأحوال. |
+| `ContextIndex:Models:ModelSupportUrl` | text | (none) | العنوان الذي يفتحه رابط «طلب دعم هذا النموذج» لنموذج تضمين غير متوافق من Hugging Face، مع طلب معبأ مسبقًا. الافتراضي: تذكرة جديدة في مستودع ContextIndex على GitHub. |
+| `ContextIndex:Embeddings:Acceleration` | إحدى القيم `Auto` أو `Cpu` أو `DirectML` | Auto | الخيار الافتراضي والحد المسموح به لموفّر تضمين ONNX المضمّن في بيئة النشر؛ يختار المسؤولون العتاد لكل نموذج ضمن [النماذج والتضمينات ← العتاد](../user-guide/models-and-embeddings#hardware) (ويُخزَّن الاختيار في قاعدة البيانات). `Auto`: يستخدم الوضع *تلقائي* وحدة GPU منفصلة لكل نموذج fp32 وfp16 و4-bit، ووحدة المعالجة المركزية لنماذج int8 (ويحتفظ الملف التعريفي الذي أُنشئت متجهاته على جهاز آخر بذلك الجهاز). `Cpu`: استخدام CPU فقط، أيًا كان الاختيار في واجهة المستخدم (تُعطَّل خيارات GPU فيها). `DirectML`: يستخدم الخيار *تلقائي* وحدة GPU لكل نموذج (وجهاز CoreML على أجهزة Mac المزوّدة بـ Apple Silicon). يعود دائمًا إلى CPU عند التعذّر. |
+| `ContextIndex:Embeddings:DirectMlFeed` | نص | (لا شيء) | موجز NuGet v3 (عنوان URL لفهرس الخدمة) الذي تُنزَّل منه حزمة DirectML القابلة لإعادة التوزيع عندما يكون إصدار DirectML المضمّن في Windows قديمًا جدًا لدعم التضمينات باستخدام GPU (Windows 10): اتركه فارغًا لاستخدام `https://api.nuget.org/v3/index.json`، أو أدخل عنوان URL لمرآة داخلية، أو `off` لعدم إتاحة التنزيل (تعرض علامة تبويب العتاد حينها أن التضمينات باستخدام GPU تتطلب Windows 11). يجب أن تتطابق الحزمة مع قيمة SHA-512 في كتالوج الموجز. راجع [DirectML على Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10). |
+| `ContextIndex:Embeddings:DeviceId` | عدد صحيح | (لا شيء) | فهرس محوّل DirectML (بترتيب DXGI؛ `0` = محوّل الشاشة الرئيسية) الذي يستخدمه الخيار *تلقائي*؛ فارغ: وحدة GPU المنفصلة ذات أكبر ذاكرة فيديو. تكون الأولوية لوحدة GPU المختارة في واجهة المستخدم. |
+| `ContextIndex:Embeddings:Npu:Enabled` | منطقي | `true` | دعم NPU لنماذج التضمين المحلية: تعني `false` عدم إتاحة NPU. أما استخدام النموذج لوحدة NPU فيحدده الخيار *استخدام NPU* في حدود الموارد. |
+| `ContextIndex:Embeddings:Npu:PrepareTimeoutMinutes` | عدد صحيح | 60 | عدد الدقائق التي يمكن أن يستغرقها تجهيز نموذج لوحدة NPU (الترجمة البرمجية لكل شكل من أشكال المدخلات وفحصه في عملية عاملة) قبل إيقافه. |
+| `ContextIndex:Embeddings:Npu:ProviderLibraries` | خريطة | (لا شيء) | مكتبات مزوّدي التنفيذ في صورة مكوّنات إضافية لـ ONNX Runtime، تُسجَّل حسب اسم المزوّد، مثل `OpenVINOExecutionProvider` = مسار مكتبة المكوّن الإضافي من OpenVINO لوحدات NPU من Intel على Linux. |
+| `ContextIndex:Embeddings:IdleUnloadMinutes` | integer | 15 | يُلغى تحميل نموذج التضمين المحلي (ONNX) المحمَّل بعد هذا العدد من الدقائق دون أي طلب تضمين، ثم يُحمَّل مجددًا عند استخدامه التالي؛ وتكتمل الطلبات الجارية أولًا. `0`: أبدًا؛ والحد الأقصى 10080 (أسبوع). تكون الأولوية للقيمة المضبوطة في [النماذج والتضمينات ← العتاد](../user-guide/models-and-embeddings#idle-unload) (المحفوظة في قاعدة البيانات). |
+| `ContextIndex:Embeddings:ShareGpuWithChat` | boolean | `true` | تتشارك نماذج التضمين المحلية وحدة GPU مع نماذج المحادثة المحلية: يُلغى تحميل نموذج التضمين الخامل عندما يحتاج نموذج محادثة إلى ذاكرة تلك الوحدة، ويُحمَّل نموذج التضمين على المعالج المركزي CPU ما دامت نماذج المحادثة تحتاج إليها. `false`: لا يراعي أحدهما الآخر أبدًا. |
+
+## محادثة الذكاء الاصطناعي والنماذج المحلية {#chat}
+
+سياسة محادثة الذكاء الاصطناعي؛ تُضبط سائر إعداداتها (النماذج، وتوفير الطاقة، وGPU) في واجهة المستخدم ([نماذج الذكاء الاصطناعي المحلية](../user-guide/local-ai-models)).
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Chat:Allowed` | منطقي | `true` | تعطّل القيمة `false` محادثة الذكاء الاصطناعي وإدارة النماذج بالكامل؛ ولا يمكن تفعيل أي منها في واجهة المستخدم. راجع [نماذج الذكاء الاصطناعي المحلية](../user-guide/local-ai-models). |
+| `ContextIndex:Chat:ModelsDirectory` | نص | (لا شيء) | مجلد نماذج المحادثة المحلية (ونتائج الاختبار الذاتي لـ GPU). عند عدم التعيين: `<data>/chat-models`. |
+| `ContextIndex:Chat:DownloadBaseUrl` | نص | (لا شيء) | مرآة متوافقة مع Hugging Face لنماذج المحادثة في الكتالوج. عند تعيينها، لا يمكن تنزيل سوى نماذج الكتالوج (ذات المجاميع الاختبارية المثبّتة). يُسمح بـ HTTP غير المشفّر لمرايا الاسترجاع المحلي فقط. |
+| `ContextIndex:Chat:AllowedDownloadHosts` | قائمة نصوص | (لا شيء) | المضيفون المسموح باستخدامهم للتنزيلات وإعادات التوجيه الخاصة بها: أسماء مطابقة تمامًا أو `*.domain`؛ عبر HTTPS فقط؛ وتُرفض العناوين غير العامة دائمًا. فارغة: `huggingface.co`، و`*.huggingface.co`، و`*.hf.co`. |
+| `ContextIndex:Chat:MaxDownloadBytes` | عدد صحيح | 42949672960 | أكبر ملف نموذج يُسمح بتنزيله (بالبايت؛ 40 GB). |
+| `ContextIndex:Chat:WebSearchAllowed` | منطقي | `true` | تزيل القيمة `false` البحث في الويب من المحادثة بالكامل؛ ولا يمكن للمسؤولين تفعيله. |
+
+## إدخالات إضافية في كتالوج المحادثة {#chat-catalog}
+
+إدخالات الكتالوج التي يديرها المشغّل، مثل النماذج المتاحة عبر مرايا داخلية: `ContextIndex:Chat:AdditionalCatalog:0:Id`، و`…:1:Id` وهكذا، باستخدام حقول الكتالوج المضمّن. الحقول `Id`، و`DisplayName`، و`Provider`، و`Parameters`، و`Quantization`، و`Description`، و`Repository`، و`Revision`، و`FileName`، و`Sha256`، و`SizeBytes`، و`ContextLength`، و`Languages`، و`License`، و`LicenseUrl` مطلوبة.
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Chat:AdditionalCatalog:n:Id` | نص | (لا شيء) | معرّف الكتالوج؛ يُختار النموذج باستخدام `local:<Id>`. |
+| `ContextIndex:Chat:AdditionalCatalog:n:DisplayName` | نص | (لا شيء) | الاسم في الكتالوج. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Provider` | نص | (لا شيء) | الجهة التي درّبت النموذج. |
+| `ContextIndex:Chat:AdditionalCatalog:n:QuantizedBy` | نص | (لا شيء) | الجهة التي أجرت التكميم بصيغة GGUF، إذا كانت غير الموفّر. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Parameters` | نص | (لا شيء) | الحجم، مثل `3B`. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Quantization` | نص | (لا شيء) | مثل `Q4_K_M`. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Description` | نص | (لا شيء) | نص بطاقة الكتالوج. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Repository` | نص | (لا شيء) | `https://huggingface.co/{organization}/{repository}`. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Revision` | نص | (لا شيء) | قيمة SHA الكاملة للإيداع الذي ثُبّت الملف عليه. |
+| `ContextIndex:Chat:AdditionalCatalog:n:FileName` | نص | (لا شيء) | ملف GGUF في المستودع. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Sha256` | نص | (لا شيء) | قيمة SHA-256 للملف؛ يُتحقَّق من التنزيل بمقارنتها. |
+| `ContextIndex:Chat:AdditionalCatalog:n:SizeBytes` | عدد صحيح | 0 | حجم الملف بالبايت. |
+| `ContextIndex:Chat:AdditionalCatalog:n:ContextLength` | عدد صحيح | 0 | طول السياق الذي دُرّب النموذج عليه (بالوحدات النصية). |
+| `ContextIndex:Chat:AdditionalCatalog:n:Languages` | نص | (لا شيء) | اللغات، كما تظهر في الكتالوج. |
+| `ContextIndex:Chat:AdditionalCatalog:n:License` | نص | (لا شيء) | اسم الترخيص. |
+| `ContextIndex:Chat:AdditionalCatalog:n:LicenseUrl` | نص | (لا شيء) | رابط الترخيص. |
+| `ContextIndex:Chat:AdditionalCatalog:n:SpecialLicenseTerms` | منطقي | `false` | يتضمن الترخيص شروطًا تتجاوز شروط التراخيص الشائعة مثل MIT أو Apache 2.0، كقيود الاستخدام مثلًا (تظهر بوضوح في مربع حوار الترخيص). |
+| `ContextIndex:Chat:AdditionalCatalog:n:Layers` | عدد صحيح | 0 | من ملف `config.json` الخاص بالنموذج؛ يُستخدم مع الحقلين التاليين لتقدير الذاكرة فقط. |
+| `ContextIndex:Chat:AdditionalCatalog:n:KeyValueHeads` | عدد صحيح | 0 | رؤوس المفاتيح/القيم. |
+| `ContextIndex:Chat:AdditionalCatalog:n:HeadDimension` | عدد صحيح | 0 | حجم الرأس. |
+| `ContextIndex:Chat:AdditionalCatalog:n:SlidingWindow` | عدد صحيح | 0 | الانتباه بالنافذة المنزلقة: حجم النافذة بالوحدات النصية. |
+| `ContextIndex:Chat:AdditionalCatalog:n:SlidingWindowLayerShare` | عدد | 0 | نسبة الطبقات التي تستخدم النافذة المنزلقة (0–1). |
+| `ContextIndex:Chat:AdditionalCatalog:n:PromptSuffix` | نص | (لا شيء) | نص يُلحق بجولة المستخدم. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Reasoning` | منطقي | `false` | يستدلّ النموذج قبل الإجابة (يمكن عرض تفكيره). |
+| `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | منطقي | `false` | يُفعَّل الاستدلال أو يُعطَّل لكل طلب ضمن الموجّه (`/think`، و`/no_think`). |
+| `ContextIndex:Chat:AdditionalCatalog:n:Tools` | منطقي | `false` | استدعاء الدوال بتنسيق Hermes/Qwen (أدوات المشروع للقراءة فقط). |
+| `ContextIndex:Chat:AdditionalCatalog:n:Vision` | منطقي | (لا شيء) | يقرأ النموذج الصور عبر ملف الإسقاط متعدد الوسائط (`mmproj`): القيمة `true` أو `false` كما تذكر بطاقة النموذج؛ وإذا لم تُضبط فهي غير معروفة. بعد التثبيت يقرأ النموذج الصور متى وُضع ملف الإسقاط بجوار ملف النموذج. |
+| `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | عدد | (لا شيء) | أخذ العينات أثناء الاستدلال: درجة الحرارة. |
+| `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | عدد | (لا شيء) | أخذ العينات أثناء الاستدلال: top-p. |
+| `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | منطقي | `true` | تكرار قاعدة الاستشهاد بالمصادر بعد السؤال. |
+| `ContextIndex:Chat:AdditionalCatalog:n:ChatTemperature` | عدد | (لا شيء) | درجة الحرارة التي يوصي بها المطوّرون للإجابات دون مصادر. |
+| `ContextIndex:Chat:AdditionalCatalog:n:TopP` | عدد | (لا شيء) | قيمة top-p الموصى بها. |
+| `ContextIndex:Chat:AdditionalCatalog:n:TopK` | عدد صحيح | (لا شيء) | قيمة top-k الموصى بها. |
+| `ContextIndex:Chat:AdditionalCatalog:n:MinP` | عدد | (لا شيء) | قيمة min-p الموصى بها. |
+| `ContextIndex:Chat:AdditionalCatalog:n:RepeatPenalty` | عدد | (لا شيء) | عقوبة التكرار الموصى بها. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Recommended` | منطقي | `false` | تمييز النموذج بوصفه الخيار الأول الموصى به. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Notes` | نص | (لا شيء) | ملاحظات إضافية تظهر في الكتالوج. |
+
+## المراقبة {#monitoring}
+
+مراقب الموارد، وتحليلات الطلبات، والتنبيهات، وميزانيات الموارد للأعمال في الخلفية. تبقى جميع البيانات في قاعدة البيانات؛ ولا تُرسَل بيانات القياس عن بُعد إلا إلى نقطة نهاية OpenTelemetry مضبوطة ([قابلية المراقبة](#observability)). تُضبط الحدود الفاصلة ومدد الاحتفاظ في واجهة المستخدم ([إعدادات المراقبة](./monitoring)).
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Monitoring:Enabled` | منطقي | `true` | المفتاح الرئيسي لمراقب الموارد وتحليلات الطلبات والتنبيهات. عند التعطيل: لا تُؤخذ أي عينات ولا يُقيَّم أي شيء، وتعيد واجهات API للمراقبة بيانات فارغة. |
+| `ContextIndex:Monitoring:InstanceName` | نص | (لا شيء) | اسم هذا المثيل في المقاييس المخزّنة. عند عدم التعيين: اسم الجهاز. مفيد عندما تشترك عدة مثيلات مركزية في قاعدة بيانات واحدة. |
+| `ContextIndex:Monitoring:MaxSeriesPerMinute` | عدد صحيح | 5000 | تركيبات الأبعاد المتميزة في الدقيقة في تحليلات الطلبات؛ تُدمج التركيبات الزائدة في `(other)`. |
+| `ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns` | عدد صحيح | (لا شيء) | تشغيلات الفهرسة المتوازية لمشاريع مختلفة (1–16). عند عدم التعيين أو عند تعيين 0: تُستخدم القيمة 2. |
+| `ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent` | عدد | 0 | تتوقف الفهرسة في الخلفية مؤقتًا بين الملفات عندما يتجاوز استخدام عملية ContextIndex لـ CPU هذه القيمة (نسبة مئوية من جميع المعالجات المنطقية). `0`: متوقف. أما *حد استخدام المعالج للفهرسة* في [الإعدادات](./settings) فيحدّ من مؤشرات ترابط الفهرسة. |
+| `ContextIndex:Monitoring:Budgets:IndexingMemoryLimitMb` | عدد صحيح | 0 | تتوقف الفهرسة في الخلفية مؤقتًا بين الملفات عندما تتجاوز مجموعة الذاكرة الفعلية للعملية هذه القيمة بوحدة MB. `0`: متوقف. |
+| `ContextIndex:Monitoring:Budgets:MaxThrottleDelayMs` | عدد صحيح | 2000 | أطول توقف مؤقت لكل ملف عند تجاوز إحدى الميزانيات (تواصل الفهرسة إحراز تقدم دائمًا). |
+| `ContextIndex:Monitoring:SystemMonitor:CollectGpu` | منطقي | `true` | جرد وحدات GPU وNPU من أي شركة مصنّعة واستخدامها وذاكرتها (DXCore وعدادات GPU في Windows، ومكتبة برنامج تشغيل NVIDIA، وDRM وaccel وfdinfo في Linux، وIOKit في macOS). |
+| `ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds` | عدد صحيح | 10 | على Windows: يُستعلَم من مكتبة برنامج تشغيل NVIDIA (درجة الحرارة، والطاقة، وإجمالي الذاكرة) بفاصل لا يقل عن هذه المدة عندما تكون عدادات GPU قد أبلغت عن المحوّل بالفعل (قد تُبقي استعلامات برنامج التشغيل وحدة GPU المنفصلة في الحاسوب المحمول الهجين نشطة). `0`: لا يُستعلَم منها مطلقًا. على Linux، حيث تكون المصدر الوحيد: مع كل عينة. |
+| `ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds` | عدد صحيح | 10 | على Windows: تُقرأ بيانات المحوّل من النواة (درجة حرارة GPU التي تعرضها إدارة المهام) بفاصل لا يقل عن هذه المدة. `0`: لا تُقرأ مطلقًا. |
+| `ContextIndex:Monitoring:SystemMonitor:CollectSensors` | منطقي | `true` | درجات الحرارة (المناطق الحرارية في ACPI على Windows، وhwmon والمناطق الحرارية على Linux). |
+| `ContextIndex:Monitoring:SystemMonitor:IncludeVirtualNetworkInterfaces` | منطقي | `false` | عرض المحوّلات الافتراضية أيضًا (Hyper-V، وWSL، وجسور Docker، ومحوّلات VPN والأنفاق، وveth). لا تُعرض واجهة الاسترجاع المحلي مطلقًا. |
+| `ContextIndex:Monitoring:SystemMonitor:ExcludedNetworkInterfaces` | قائمة نصوص | (لا شيء) | الواجهات المراد إخفاؤها، بالاسم أو الوصف (دون تمييز حالة الأحرف، مع دعم حرفَي البدل `*` و`?`)، مثل `vEthernet*`. |
+
+## قابلية المراقبة {#observability}
+
+يُضبط تصدير OpenTelemetry ومخزن السجلات المحلي ضمن [قابلية المراقبة](./observability)، وتُطبَّق الإعدادات فورًا دون إعادة تشغيل. **الأولوية:** تكون الأولوية للإعدادات المحفوظة في تلك الصفحة؛ وحتى أول حفظ، يُطبَّق قسم `ContextIndex:Observability` أدناه؛ وإذا كانت نقطة النهاية أو البروتوكول أو قائمة الترويسات فارغة، فتُستخدم متغيرات OpenTelemetry القياسية
+([مصادر الإعدادات](./observability#where-the-settings-come-from)).
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Observability:ExportEnabled` | منطقي | `true` | تفعيل تصدير OTLP أو إيقافه. لا يُرسل شيء دون نقطة نهاية. |
+| `ContextIndex:Observability:Endpoint` | نص | (لا شيء) | نقطة نهاية OTLP (gRPC: `http://collector:4317`؛ HTTP: عنوان URL الأساسي). إذا لم تُعيَّن: `OTEL_EXPORTER_OTLP_ENDPOINT`. |
+| `ContextIndex:Observability:Protocol` | أحد الخيارين `grpc`، `http/protobuf` | (لا شيء) | إذا لم يُعيَّن: `OTEL_EXPORTER_OTLP_PROTOCOL`، وإلا فيُستخدم gRPC. |
+| `ContextIndex:Observability:ExportIntervalSeconds` | عدد صحيح | 10 | عدد الثواني بين عمليات تصدير المقاييس (1–60)؛ وقبل أول حفظ، يُستخدم أيضًا `OTEL_METRIC_EXPORT_INTERVAL` (مللي ث). راجع [لوحات المعلومات المباشرة](./observability#live-dashboards). |
+| `ContextIndex:Observability:MetricsEnabled` | منطقي | `true` | تفعيل المقاييس أو إيقافها. |
+| `ContextIndex:Observability:Metrics` | خريطة | كل المجموعات باستثناء `api.keys` | مجموعات المقاييس حسب المعرّف، مثل `ContextIndex__Observability__Metrics__api.keys=true` أو `ContextIndex__Observability__Metrics__system.resources=false`. المجموعات: [المقاييس](./observability#metrics). |
+| `ContextIndex:Observability:TracesEnabled` | منطقي | `true` | تفعيل التتبّعات أو إيقافها. |
+| `ContextIndex:Observability:TraceSampleRatio` | عدد | 1 | نسبة التتبّعات التي تؤخذ منها عينات (0.01–1). |
+| `ContextIndex:Observability:LogsEnabled` | منطقي | `false` | إرسال سجل التطبيق عبر OTLP (بالإضافة إلى مخزن السجلات المحلي). |
+| `ContextIndex:Observability:LogMinimumLevel` | نص | `Information` | أدنى مستوى يُصدَّر عبر OTLP (`Trace` … `Critical`). |
+| `ContextIndex:Observability:IncludeUserNames` | منطقي | `false` | يضيف `user.name` إلى مقاييس HTTP API وMCP والمحادثة. عند إيقافه: معرّفات المشاريع فقط. |
+| `ContextIndex:Observability:LocalLogs:Enabled` | منطقي | `true` | [مخزن السجلات المحلي](./observability#local-log-store) (ملفات JSON Lines). |
+| `ContextIndex:Observability:LocalLogs:Directory` | نص | (لا شيء) | مجلد ملفات السجلات: مجلد محلي أو محرك أقراص معيَّن أو مورد UNC مشترك. إذا لم يُعيَّن: `<data directory>/logs`. |
+| `ContextIndex:Observability:LocalLogs:MinimumLevel` | نص | `Information` | أدنى مستوى يُخزَّن. |
+| `ContextIndex:Observability:LocalLogs:MaxFileSizeMb` | عدد صحيح | 32 | يُدوَّر الملف ويُضغط عند بلوغ هذا الحجم، ومرة واحدة يوميًا على الأقل. |
+| `ContextIndex:Observability:LocalLogs:DiskFreeWarningMb` | عدد صحيح | 2048 | تحذير عندما تقل المساحة الحرة في وحدة التخزين التي تضم مجلد السجلات عن هذه القيمة (MB). `0`: متوقف. |
+| `ContextIndex:Observability:LocalLogs:Retention:RetentionDays` | عدد صحيح | 0 | سجل التطبيق: تُحذف الملفات التي يزيد عمرها على هذا العدد من الأيام. `0`: الاحتفاظ إلى الأبد. |
+| `ContextIndex:Observability:LocalLogs:Retention:MaxTotalSizeMb` | عدد صحيح | 0 | سجل التطبيق: الحد الأقصى للحجم بوحدة MB. `0`: بلا حد أقصى. |
+| `ContextIndex:Observability:LocalLogs:Retention:SizeCapAction` | أحد الخيارين `stop`، `delete-oldest` | `stop` | عند بلوغ الحد الأقصى: إيقاف التخزين وإصدار تحذير، أو حذف أقدم الملفات. |
+| `ContextIndex:Observability:LocalLogs:SecurityRetention:RetentionDays` | عدد صحيح | 0 | الإعداد نفسه لسجل الأمان. |
+| `ContextIndex:Observability:LocalLogs:SecurityRetention:MaxTotalSizeMb` | عدد صحيح | 0 | الإعداد نفسه لسجل الأمان. |
+| `ContextIndex:Observability:LocalLogs:SecurityRetention:SizeCapAction` | أحد الخيارين `stop`، `delete-oldest` | `stop` | الإعداد نفسه لسجل الأمان. |
+
+المتغيرات القياسية التي تُقرأ بوصفها قيمًا احتياطية: `OTEL_EXPORTER_OTLP_ENDPOINT`، `OTEL_EXPORTER_OTLP_PROTOCOL`، `OTEL_EXPORTER_OTLP_HEADERS` (قيمة سرية:
+لا تُمرَّر إلا إلى المُصدِّر)، `OTEL_METRIC_EXPORT_INTERVAL`، `OTEL_SERVICE_NAME` (القيمة الافتراضية `contextindex`)، `OTEL_RESOURCE_ATTRIBUTES`.
+تُشفَّر الترويسات المحفوظة في صفحة قابلية المراقبة باستخدام حلقة مفاتيح Data Protection. يُطبَّق `Logging:LogLevel` أولًا على مخزن السجلات وتصدير السجلات عبر OTLP
+(الاسمان المستعاران لموفّرَي الخدمة هما `LogStore` و`OpenTelemetry`، مثل `Logging:LogStore:LogLevel:Default`).
+
+[البريد الإلكتروني أثناء التطوير](../developer-guide/visual-studio#development-mail-server-maildev). عند تشغيل نسخة Debug في بيئة Development، يوجّه الوضع `capture` كل رسالة صادرة إلى MailDev وقت الإرسال. تبقى إعدادات SMTP وكلمة المرور محفوظة. اختر `saved` للإرسال عبر خادم SMTP المحفوظ أو `off` لإيقاف الإرسال. تتجاهل نسخ Release إعدادات DevMail. عند ضبط DevMail يكون الالتقاط هو الوضع الافتراضي. وإذا لم تُضبط إعدادات DevMail، يستخدم المضيف إعدادات SMTP المحفوظة.
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:DevMail:Mode` | نص | capture | اختر `capture` لصندوق الوارد المحلي أو `saved` لخادم SMTP المحفوظ أو `off` لإيقاف الإرسال. |
+| `ContextIndex:DevMail:AutoStart` | منطقي | `false` | تشغيل MailDev تلقائيًا في وضع الالتقاط. |
+| `ContextIndex:DevMail:SmtpHost` | نص | 127.0.0.1 | مضيف SMTP لخادم البريد للتطوير. |
+| `ContextIndex:DevMail:SmtpPort` | عدد صحيح | 1025 | منفذ SMTP الخاص به. |
+| `ContextIndex:DevMail:WebUrl` | نص | http://127.0.0.1:1080 | صندوق الوارد الخاص به على الويب، ويُذكر في السجل. |
+
+## الإشعارات {#notifications}
+
+تسليم الإشعارات؛ تُضبط القنوات والقواعد في واجهة المستخدم.
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Notifications:Enabled` | منطقي | `true` | تُعطّل القيمة `false` التسليم: لا يعمل الموزّع، وتُسقط الأحداث. تُضبط القنوات والقواعد ضمن [الإشعارات](./notifications). |
+| `ContextIndex:Notifications:TelegramApiBaseUrl` | نص | (لا شيء) | خادم Telegram Bot API مستضاف ذاتيًا. إذا لم يُعيَّن: `https://api.telegram.org`. |
+| `ContextIndex:Notifications:DispatchIntervalSeconds` | عدد صحيح | 5 | الفاصل الزمني بالثواني بين عمليات بحث الموزّع عن عمليات التسليم المستحقة عندما لا تصله أي إشارة (1–300). |
+
+**إعادة تعيين كلمة المرور بالبريد الإلكتروني** إعداد لقناة البريد الإلكتروني يمكن تغييره أثناء التشغيل (*الإدارة ← الإشعارات ← القنوات ← البريد الإلكتروني*، ويوجد أيضًا في
+خطوة البريد الإلكتروني الاختيارية ضمن إعداد التشغيل الأول)، وهو مفعَّل افتراضيًا. لا يظهر خيار *هل نسيت كلمة المرور؟* في صفحة تسجيل الدخول إلا إذا كان هذا الإعداد مفعَّلًا،
+وكانت قناة البريد الإلكتروني مفعَّلة، ونجح إرسال آخر رسالة اختبار باستخدام إعدادات SMTP الحالية، وكان هناك عنوان عام معروف للروابط
+(`ContextIndex:PublicBaseUrl` أو إعدادات الإشعارات). تظل روابط إعادة التعيين صالحة لمدة 30 دقيقة، ولا تعمل إلا مرة واحدة. لا تحتاج رموز الاسترداد إلى أي
+إعداد. راجع [استرداد كلمة المرور](./password-recovery#reset-link-by-e-mail) و[الإشعارات](./notifications#password-reset-by-e-mail).
+
+## المكوّنات الإضافية {#plugins}
+
+المكوّنات الإضافية الخارجية وحزمها ([المكوّنات الإضافية](./plugins)).
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Acceleration:ProviderLibraries` | خريطة | (لا شيء) | مكتبات مزوّدي التنفيذ في ONNX Runtime التي تستخدمها المكوّنات الإضافية للتسريع بدلًا من تثبيت مكتباتها الخاصة، حسب اسم المزوّد، مثل `MIGraphXExecutionProvider` = مسار مزوّد MIGraphX الخاص بـONNX Runtime على Linux. ويجب أن تكون مبنية لإصدار ONNX Runtime الذي يستخدمه هذا الإصدار من ContextIndex. راجع [تسريع NVIDIA](../plugins/nvidia-acceleration) و[تسريع AMD](../plugins/amd-acceleration) و[تسريع Intel](../plugins/intel-acceleration). |
+| `ContextIndex:Acceleration:AllowDownloads` | منطقي | `true` | يجوز للمكوّنات الإضافية للتسريع تنزيل بيئات تشغيل الشركات المصنّعة (CUDA وcuDNN) بطلب من المسؤول. `false`: تستخدم التثبيتات التي لا تتصل بالإنترنت الأرشيفات الموضوعة في دليل البيانات، والمكتبات المُعدّة، ومزوّدي Windows ML المثبّتين مسبقًا. |
+| `ContextIndex:Plugins:Enabled` | منطقي | `true` | يحمّل المكوّنات الإضافية الخارجية من مجلد المكوّنات الإضافية. هذا قرار يُتخذ عند النشر: لا يمكن تبديله في واجهة المستخدم. راجع [المكوّنات الإضافية](./plugins). القيمة `false` لا تحمّل أي مكوّن إضافي. ولا يعمل أي مكوّن إضافي إلا بعد أن يعتمده المسؤول. |
+| `ContextIndex:Plugins:Directory` | نص | (لا شيء) | موقع المكوّنات الإضافية. إذا لم يُعيَّن: `<data>/plugins`؛ ويُفسَّر المسار النسبي نسبةً إلى دليل البيانات. لا تُتَّبع الروابط الرمزية ولا نقاط الوصل. |
+| `ContextIndex:Plugins:ApprovedSha256` | قائمة نصوص | (لا شيء) | قيم تجزئة SHA-256 (بالنظام الست عشري) لتجميعات المكوّنات الإضافية وتبعياتها المعتمدة عبر الإعدادات (للقراءة فقط في واجهة المستخدم). لا تُحمَّل الملفات ذات قيم التجزئة الأخرى مطلقًا ما لم يعتمدها مسؤول. |
+| `ContextIndex:Plugins:RegistrationTimeoutSeconds` | عدد صحيح | 30 | المدة المسموح بها بالثواني لتنفيذ مُنشئ المكوّن الإضافي وتسجيله قبل التخلي عن تفعيله (1–600). |
+| `ContextIndex:Plugins:PackageInstallAvailable` | منطقي | `true` | تثبيت حزم المكوّنات الإضافية وتحديثها في واجهة المستخدم وباستخدام `POST /api/v1/admin/plugins/packages`. اضبطه على `false` لمنع رفع الحزم: توضّح الصفحة عندئذٍ أن تثبيت المكوّنات الإضافية متوقف، وتُرجع نقطة النهاية `409` (`plugin-install-unavailable`). لا تتأثر المكوّنات الإضافية المثبَّتة. |
+| `ContextIndex:Plugins:MaxPackageSizeMegabytes` | عدد صحيح | 64 | أكبر حجم لحزمة مكوّن إضافي (`.cipkg`) يُقبل رفعها (1–512). |
+| `ContextIndex:Plugins:Signing:TrustedPublisherKeys:n:Name` | نص | (فارغ) | يقبل ContextIndex الإضافات التي وقّعها ContextIndex فقط. |
+| `ContextIndex:Plugins:Signing:TrustedPublisherKeys:n:PublicKey` | نص | (فارغ) | مفتاحه العام من نوع ECDSA P-256 أو P-384: بتنسيق SubjectPublicKeyInfo مرمَّز بـ Base64 أو بتنسيق PEM. |
+| `ContextIndex:Plugins:Signing:RequireTrustedSignature` | منطقي | `false` | لا يُسمح بالإضافات غير الموقّعة إلا في بيئة `Development`. |
+| `ContextIndex:Plugins:BuildAttestation:VerifierKeys` | قائمة نصوص | (لا شيء) | مفاتيح عامة للتحقق من البناء أثناء التطوير بصيغة Base64 SPKI أو PEM. تستخدم الإصدارات الرسمية مفتاح التحقق المضمّن. |
+| `ContextIndex:Plugins:Signing:FirstPartyKeyFingerprints` | قائمة نصوص | (لا شيء) | بصمات مفاتيح الناشرين (SHA-256 للمفتاح، 64 حرفًا ست عشريًا؛ وتُتجاهل المسافات والنقطتان) التي تُعدّ حزمها مكوّنات إضافية رسمية، إلى جانب المفتاح الرسمي المضمَّن في الإصدار الرسمي. وتعمل هذه الحزمة ما دامت واجهة API للمكوّنات الإضافية التي تحتاج إليها متوفرة؛ ولا يحظر إصدارًا إلا الكتالوج الموقَّع (انظر [المكوّنات الإضافية](./plugins#version-lockstep)). |
+| `ContextIndex:Plugins:Licensing:AllowOfflineActivation` | منطقي | `false` | يسمح بتفعيل مقاعد المكوّنات الإضافية المرخَّصة دون اتصال (ملفات طلب التفعيل وشهادة المقعد، والتفعيل المحلي للمقاعد المحجوزة). بالاتفاق مع الناشر فقط، للتثبيتات التي لا تملك اتصالًا بالإنترنت؛ ويجب أن يسمح الترخيص بذلك أيضًا. عند تعطيله: تُفعَّل المقاعد عبر الإنترنت. راجع [المكوّنات الإضافية](./plugins#license-seats). |
+| `ContextIndex:Plugins:Licensing:ServiceTimeoutSeconds` | عدد صحيح | 15 | المهلة الزمنية لطلب واحد إلى خدمة الترخيص التابعة للناشر (5–120 ثانية). |
+| `ContextIndex:Plugins:Licensing:ServiceAttempts` | عدد صحيح | 3 | عدد محاولات التفعيل أو التحرير عندما يتعذّر الوصول إلى خدمة الترخيص أو تردّ بالرمز 408 أو 429 أو 5xx (1–5). |
+| `ContextIndex:Plugins:Licensing:ServiceRetryDelayMilliseconds` | عدد صحيح | 1000 | فترة الانتظار الأولى بين المحاولات بالمللي ثانية (تتضاعف في كل مرة مع تفاوت عشوائي؛ وتُقدَّم قيمة `Retry-After` التي ترسلها الخدمة إذا لم تتجاوز 30 ثانية). |
+| `ContextIndex:Plugins:DataStore:DefaultQuotaMegabytes` | عدد صحيح | 256 | الحصة الافتراضية لمخزن بيانات مكوّن إضافي بالميغابايت (1–1048576)؛ ويحدّد المسؤولون حصة أخرى لكل مكوّن إضافي. راجع [بيانات المكوّنات الإضافية](./plugin-data). |
+| `ContextIndex:Plugins:DataStore:DefaultMaxEntries` | عدد صحيح | 100000 | الحد الأقصى الافتراضي لعدد إدخالات مخزن بيانات مكوّن إضافي (1–100000000). |
+| `ContextIndex:Plugins:DataStore:MaxValueKilobytes` | عدد صحيح | 4096 | أكبر قيمة لإدخال واحد في مخزن البيانات بالكيلوبايت (1–16384)؛ ولا يمكن لأي حصة رفعها. |
+| `ContextIndex:Plugins:DataStore:CleanupIntervalMinutes` | عدد صحيح | 60 | عدد الدقائق بين تشغيلين لتنظيف الاحتفاظ الذي يزيل الإدخالات المنتهية الصلاحية من مخزن البيانات (1–1440). |
+| `ContextIndex:Plugins:Catalog:Enabled` | منطقي | (لا شيء) | يفعّل دليل المكوّنات الإضافية الموقَّع (`true`) أو يعطّله (`false`) عبر الإعدادات. إذا لم يُعيَّن: يُطبَّق إعداد المسؤولين (الإدارة ← المكوّنات الإضافية، `PUT /api/v1/admin/plugins/catalog`). وإذا عُيِّن فله الأولوية: يُكتب في قاعدة البيانات (ويُسجَّل في التدقيق باسم `plugin.catalog.settings-configured`)، ويظهر على أنه محدَّد في الإعدادات، ويُرفض أي تغيير له من واجهة المستخدم أو الواجهة البرمجية بالرمز `409` (`plugin-catalog-locked`). راجع [المكوّنات الإضافية](./plugins#plugin-catalog-by-configuration). |
+| `ContextIndex:Plugins:Catalog:Url` | نص | (لا شيء) | عنوان الدليل (`index.json`؛ وتوقيعه `index.json.sig` بجواره)، عبر https فقط. إذا لم يُعيَّن: يُطبَّق إعداد المسؤولين. وإذا عُيِّن فله الأولوية مثل `Catalog:Enabled` ولا يمكن تغييره من واجهة المستخدم أو الواجهة البرمجية. وفي صورة الحاوية الرسمية (`DOTNET_RUNNING_IN_CONTAINER=true`) يأتي العنوان من هذا المفتاح وحده (أو من العنوان الرسمي المدمج متى نُشر): لا يستطيع المسؤولون تعيينه أو تغييره هناك، ويظل تفعيل الدليل أو تعطيله متاحًا. |
+| `ContextIndex:Plugins:Catalog:AllowLoopbackHttp` | منطقي | `false` | للتطوير فقط: يقبل أيضًا عناوين الدليل والتنزيل `http://127.0.0.1` و`http://localhost` و`http://[::1]` (دليل محلي بلا شهادة). يكون مفعّلًا دائمًا في بيئة `Development`، ولا يُفعَّل أبدًا في الحاوية الرسمية. وتُرفض إعادة التوجيه إلى http في كل الأحوال؛ وفي بيئة الإنتاج لا يُقبل إلا https. |
+
+## ContextIndex Cloud {#commerce}
+
+مفتاح الإطلاق لخدمة ContextIndex Cloud: الربط بحساب في ContextIndex Cloud، ومتجر السحابة، والتراخيص المجانية، والتثبيت
+والتجديد التلقائيان للتراخيص ([ContextIndex Cloud](./contextindex-cloud)).
+
+يضبط ملف `appsettings.json` المرفق قيمة `ContextIndex:Commerce:Enabled` على `true` ويتضمن المفتاح العام للتحقق من تراخيص بيئة الإنتاج ضمن `ContextIndex:Commerce:LicenseKeys`. يعرض الجدول القيم التي تُستخدم عند غياب هذين الإعدادين.
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Commerce:Enabled` | منطقي | `false` | يُظهر قسم ContextIndex Cloud ضمن الإدارة ← المكوّنات الإضافية ويتيح واجهة API وواجهة سطر الأوامر الخاصتين به. وتحدد السحابة أيضًا ما يُعرض. عند إيقافه: تجيب نقاط النهاية بالرمز `409`. |
+| `ContextIndex:Commerce:CloudUrl` | نص | `https://account.contextindex.ch` | عنوان HTTPS الأساسي لخدمة ContextIndex Cloud. |
+| `ContextIndex:Commerce:LicenseKeys` | قائمة نصوص | (لا شيء) | المفاتيح العامة التي توقّع بها السحابة التراخيص (SubjectPublicKeyInfo بترميز Base64 أو PEM). يُتحقَّق بها من كتالوج السحابة الموقَّع (لا بمفاتيح ناشري حزم المكوّنات الإضافية)، ويتحقق بها المضيف من تراخيص السحابة. إن كانت فارغة: لا يُوثَق بكتالوج السحابة أبدًا. |
+| `ContextIndex:Commerce:TimeoutSeconds` | عدد صحيح | 30 | المهلة الزمنية لطلب واحد إلى السحابة (من 5 إلى 120 ثانية). |
+| `ContextIndex:Commerce:CheckIntervalMinutes` | عدد صحيح | 60 | عدد المرات التي يتحقق فيها الخادم من تراخيصه: يجدّد تراخيص Personal المجانية التي حان موعدها، ويجلب تراخيص الحساب المرتبط يوميًا (وكل ساعة في أيامها السبعة الأخيرة أو في فترة السماح) (من 5 إلى 1440). |
+
+## التحديثات {#updates}
+
+التحقق الاختياري من التحديثات عبر GitHub Releases ([التحديثات](./updates)).
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Updates:Allowed` | منطقي | `true` | `false`: لا يتوفر التحقق من التحديثات ولا تنزيلها (للتثبيتات المعزولة عن الشبكات أو المُدارة مركزيًا). يظل التحقق نفسه متوقفًا حتى يفعّله مسؤول ضمن [التحديثات](./updates). |
+| `ContextIndex:Updates:Repository` | نص | (لا شيء) | مستودع GitHub (`owner/name`) الذي يُتحقَّق من إصداراته. إذا لم يُعيَّن: المستودع الذي بُني منه الإصدار. |
+| `ContextIndex:Updates:ApiBaseUrl` | نص | `https://api.github.com` | عنوان URL الأساسي لـ GitHub REST API (HTTPS). بالنسبة إلى GitHub Enterprise Server: `https://ghe.example.org/api/v3`. |
+| `ContextIndex:Updates:AllowedDownloadHosts` | قائمة نصوص | `github.com`، `objects.githubusercontent.com`، `release-assets.githubusercontent.com` | المضيفون الذين يمكن تنزيل ملفات الإصدار منهم (بعد عمليات إعادة التوجيه). HTTPS فقط. |
+| `ContextIndex:Updates:MaxDownloadBytes` | عدد صحيح | 1073741824 | أكبر حجم لملف إصدار يُنزَّل (بالبايت؛ 1 GB). |
+| `ContextIndex:Updates:DownloadDirectory` | نص | (لا شيء) | موقع تخزين التنزيلات المتحقَّق منها. إذا لم يُعيَّن: `<data>/updates`. |
+| `ContextIndex:Updates:InAppInstall` | منطقي | `true` | `false`: لا يستطيع المسؤولون تثبيت إصدار من التطبيق ([تثبيت تحديث](./updates#installing-an-update))؛ للتثبيتات المُدارة مركزيًا. ويظل التحقق والتنزيل خاضعين لما يحدده `Allowed`. |
+
+## إحصاءات استخدام مجهولة الهوية {#usage-statistics}
+
+جهة الاستقبال والاحتفاظ المحلي. يتحكم المسؤول من خلال مفتاح التبديل في جمع الإحصاءات ([إحصاءات استخدام مجهولة الهوية](./usage-statistics)).
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:UsageStatistics:Endpoint` | نص | (لا شيء) | عنوان URL الأساسي لجهة استقبال [إحصاءات استخدام مجهولة الهوية](./usage-statistics). إذا لم يُعيَّن: جهة الاستقبال المضمَّنة (في نسخ الإصدار فقط؛ ولا تُستخدم مطلقًا في النسخ المبنية من المصدر). قيمة فارغة أو `off` أو `none`: لا يُرسل شيء مطلقًا. HTTPS فقط (HTTP لعناوين الاسترجاع المحلي). |
+| `ContextIndex:UsageStatistics:RetentionDays` | عدد صحيح | 30 | عدد أيام الاحتفاظ محليًا بمجموعة بيانات ساعة واحدة بعد إرسالها (لا تُرسل مرة أخرى مطلقًا). |
+| `ContextIndex:UsageStatistics:UnsentRetentionDays` | عدد صحيح | 90 | عدد أيام الاحتفاظ بمجموعة بيانات لم تُرسل (مثلًا عندما لا تُضبط جهة استقبال)؛ وتُحذف المجموعات الأقدم دون إرسالها. |
+| `ContextIndex:UsageStatistics:MaxBucketsPerBatch` | عدد صحيح | 168 | عدد مجموعات البيانات الساعية في كل تقرير (أسبوع واحد). |
+| `ContextIndex:UsageStatistics:MaxBatchesPerSend` | عدد صحيح | 10 | عدد التقارير في كل عملية إرسال؛ وتُرسل البيانات المتراكمة في عدة تقارير. |
+
+## صفحة الدعم {#support}
+
+صفحة *دعم ContextIndex*.
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Support:Enabled` | منطقي | `true` | يُظهر صفحة *دعم ContextIndex* وعنصر التنقل الخاص بها لجميع المستخدمين الذين سجّلوا الدخول. تخفيهما القيمة `false`. |
+| `ContextIndex:Support:GitHubSponsors` | نص | (لا شيء) | حساب GitHub Sponsors أو عنوان URL بصيغة `https://github.com/sponsors/…` (زر في صفحة الدعم). تُخفي القيمة الفارغة القناة. |
+| `ContextIndex:Support:PayPal` | نص | (لا شيء) | اسم PayPal.Me أو عنوان URL للتبرع بصيغة `https://paypal.me/…` / `https://www.paypal.com/…` (زر). تُخفي القيمة الفارغة القناة. |
+| `ContextIndex:Support:PayPalQrCode` | منطقي | `false` | يُظهر رمز QR المرفق لـ PayPal في بطاقة على صفحة الدعم، ويعرض رمز QR فقط (دون رابط أو زر)، عندما تكون قيمة `PayPal` فارغة. يكون متوقفًا عند عدم تعيينه؛ ويفعّله ملف `appsettings.json` المرفق. |
+| `ContextIndex:Support:BuyMeACoffee` | نص | (لا شيء) | اسم صفحة Buy Me a Coffee أو عنوان URL الخاص بها (بطاقة QR؛ يُنشأ رمز QR محليًا من الرابط). تُخفي القيمة الفارغة القناة. |
+| `ContextIndex:Support:Stripe` | نص | (لا شيء) | رابط دفع Stripe (`https://buy.stripe.com/…` أو `https://donate.stripe.com/…`؛ بطاقة QR). تُخفي القيمة الفارغة القناة. |
+| `ContextIndex:Support:Sponsors:n:Name` | نص | (فارغ) | راعٍ يُعرض على صفحة الدعم (`n` = 0، 1، …). |
+| `ContextIndex:Support:Sponsors:n:Url` | نص | (لا شيء) | رابط HTTPS اختياري للراعي. |
+| `ContextIndex:Support:Sponsors:n:Tier` | نص | (لا شيء) | `gold` أو `silver` أو `bronze` أو `backer` (القيمة الافتراضية). |
+
+## رابط التوثيق {#documentation}
+
+أيقونة المساعدة (?) في الشريط العلوي وعنصر *التوثيق* في قائمة المستخدم ([الشريط العلوي](../user-guide/interface#the-top-bar)).
+
+| المفتاح | النوع | افتراضي | التأثير |
+|---|---|---|---|
+| `ContextIndex:Documentation:BaseUrl` | نص | `https://context-index.github.io/ContextIndex/` | عنوان موقع التوثيق. تفتح أيقونة المساعدة صفحة الشاشة الحالية بلغة المستخدم (`<BaseUrl>docs/…` بالإنجليزية، و`<BaseUrl>ar/docs/…` بالعربية، وهكذا) في علامة تبويب جديدة، ويفتح *التوثيق* الصفحة الرئيسية للموقع. وفي شبكة بلا اتصال بالإنترنت، اجعله يشير إلى نسخة مستضافة محليًا من الموقع (مبنية من `docs-site/`). وحيث لا يمكن تثبيت المكوّنات الإضافية على هذا الخادم، يفتح الزر <span class="ci-ui" data-key="AccPackSuggestDocsButton">اقرأ الدليل</span> لمكوّن تسريع مقترح توثيق المكوّن في الموقع نفسه. تُخفي القيمة الفارغة الأيقونة والعنصر وهذا الزر. لا يُنزَّل شيء من هذا العنوان: المتصفح وحده يتبع الرابط. |
+
+## متغيرات البيئة وإعدادات المضيف الأخرى {#other-environment-variables}
+
+| المتغير أو المفتاح | التأثير |
+|---|---|
+| `CONTEXTINDEX_DATA` | دليل البيانات عندما لا يُعيَّن `ContextIndex:DataDirectory` (جميع المضيفين، بما في ذلك CLI). |
+| `CONTEXTINDEX_ADMIN_PASSWORD` | CLI: كلمة المرور للأمرين `contextindex create-admin` و`contextindex reset-password` بدلًا من طلب إدخالها تفاعليًا (للبرامج النصية). |
+| `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES` | تمرّر القيمة `true` الإعداد `safe.directory=*` إلى Git، مما يسمح بقراءة المستودعات التي يملكها مستخدم آخر لنظام التشغيل. استخدمه فقط للمستودعات التي تثق بها؛ وهو غير معيَّن في صورة Docker. |
+| `GGML_VK_VISIBLE_DEVICES` | عند تعيينه، يحدد وحدات GPU التي يراها llama.cpp (نماذج المحادثة المحلية) بدلًا من أن يحددها ContextIndex. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` (ومتغيرات `OTEL_*` الأخرى) | قيم احتياطية لـ[تصدير OpenTelemetry](#observability) عندما لا تحدد صفحة قابلية المراقبة ولا `ContextIndex:Observability` نقطة نهاية. إذا لم تُعيَّن نقطة نهاية في أي موضع: لا يغادر الجهاز أي شيء. |
+| `CONTEXTINDEX_TREE_SITTER` | تؤدي القيمة `0` (وكذلك `false` و`off` و`no`) لمضيف الويب وCLI إلى إيقاف [تحليل Tree-sitter](../developer-guide/analyzers#tree-sitter): ويحلّل المحلّل البنيوي تلك اللغات حينها، دون علاقات الاستدعاء. يعرض المسار *الإدارة ← المكوّنات الإضافية ← اللغات المدعومة* المستوى المطبَّق ([المكوّنات الإضافية](./plugins#supported-languages)). |
+| `urls`، `ASPNETCORE_URLS`، `Kestrel:Endpoints:…` | العناوين التي يستمع عليها خادم الويب. دونها، يستمع الوضع المحلي على `http://127.0.0.1:5184`. يحدد `Kestrel:Certificates:Default:Path` شهادة TLS. |
+| `AllowedHosts` | تصفية المضيفين في ASP.NET Core. في الوضع المحلي، تُقيَّد القيمة الافتراضية `*` لتصبح `localhost;127.0.0.1;[::1]` (للحماية من إعادة ربط DNS؛ وتتلقى ترويسات `Host` الأخرى الاستجابة `400`). للوصول إلى نسخة محلية باسم آخر، أدرج الأسماء، مثل `localhost;contextindex.lan`. يستخدم الوضع المركزي القيمة المضبوطة. |
+| `Logging:LogLevel:…` | مستويات السجل، مثل `Logging__LogLevel__ContextIndex=Information`. تسجّل CLI التحذيرات افتراضيًا. |
+| `ASPNETCORE_ENVIRONMENT` | القيمة الافتراضية `Production`. تفعّل القيمة `Development` أسرار المستخدم، وتسمح بجهة إصدار OpenID Connect تستخدم `http://` للتجارب المحلية. |
+
+## أمثلة {#examples}
+
+خادم فريق يستخدم PostgreSQL خلف وكيل عكسي:
+
+```bash
+ContextIndex__DeploymentMode=Central
+ContextIndex__PublicBaseUrl=https://contextindex.example.org
+ContextIndex__AllowInsecureHttp=true            # TLS ends at the proxy
+ContextIndex__TrustedNetworks__0=10.0.0.0/8
+ContextIndex__AllowedSourceRoots__0=/srv/repos
+ContextIndex__Database__Provider=PostgreSql
+ContextIndex__Database__ConnectionString="Host=db;Database=contextindex;Username=contextindex;Password=…"
+urls=http://0.0.0.0:8080
+```
+
+تثبيت معزول عن الشبكات ينزّل النماذج من مرآة داخلية ولا يتصل بـ GitHub مطلقًا:
+
+```json
+{
+  "ContextIndex": {
+    "Models": { "DownloadBaseUrl": "https://artifacts.example.org/huggingface" },
+    "Chat": { "DownloadBaseUrl": "https://artifacts.example.org/huggingface", "WebSearchAllowed": false },
+    "Updates": { "Allowed": false },
+    "UsageStatistics": { "Endpoint": "" }
+  }
+}
+```
+
+## الحفاظ على اكتمال هذه الصفحة {#keeping-this-page-complete}
+
+يتحقق الاختبار `ConfigurationReferenceTests` (`tests/ContextIndex.Web.Tests`) من تطابق جداول المفاتيح مع الكود البرمجي: إذ يجمع
+كل مفاتيح الخيارات المرتبطة بقسم `ContextIndex` باستخدام الانعكاس، بالإضافة إلى المفاتيح التي يقرأها خادم الويب مباشرةً، ويفشل
+عندما لا يكون لأحد المفاتيح صف هنا، أو عندما تختلف القيمة الافتراضية في أحد الصفوف عن الكود، أو عندما يذكر صف مفتاحًا لم يعد موجودًا. ويفشل أيضًا
+عندما يذكر الكود المصدري مفتاحًا بصيغة `ContextIndex:…` غير مدرج هنا. للحصول على صفوف المفاتيح الجديدة بتنسيق هذه الصفحة
+(المفتاح، والنوع والقيم المسموح بها، والقيمة الافتراضية)، شغّله مع تحديد ملف للإخراج:
+
+```bash
+CONTEXTINDEX_CONFIG_REFERENCE_OUT=keys.md dotnet test tests/ContextIndex.Web.Tests --filter ConfigurationReferenceTests
+```
+
+وأضف تأثير كل مفتاح جديد يدويًا.
+
+## صفحات ذات صلة {#related-pages}
+
+- [الإعدادات](./settings): القيم الافتراضية التي يغيّرها المسؤولون أثناء تشغيل التطبيق.
+- [دليل البيانات](./data-directory).
+- [الوضع المحلي والوضع المركزي](./deployment-modes).
+- [تعزيز الأمان](./security-hardening).
+
+## السحابة في بيئة التطوير
+
+استخدم `--DevelopmentCloud` مع مضيف الويب أو Aspire. يختار ملف تعريف التشغيل الافتراضي `off`. عند اختيار `local` أو `dev`، ضع مفتاح الترخيص العام المطابق في الملف المحدّد أو في مخزن أسرار المستخدم لمضيف الويب. يحلّ كل اختيار محل قائمة مفاتيح الترخيص كاملةً.
+
+| `--DevelopmentCloud` | URL | SPKI |
+| --- | --- | --- |
+| `off` | — | — |
+| `local` | `https://127.0.0.1:8790` | `~/.contextindex/dev-keys/cloud-local/licence.public.txt` / `DevelopmentCloudKeys:local` |
+| `dev` | `https://account-dev.contextindex.ch` | `~/.contextindex/dev-keys/cloud/dev.public.txt` / `DevelopmentCloudKeys:dev` |
+| `staging` | `https://account-staging.contextindex.ch` | `MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkAMwK+StbtMBOnNToDm9xqls6+fl5kzXCXJkHK9edGBa6QaPzvI0UFdhPOQqkRfMHhBwubzJ3Oq4BLDtJt5JRw==` |
