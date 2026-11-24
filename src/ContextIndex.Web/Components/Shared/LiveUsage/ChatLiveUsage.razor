@@ -1,0 +1,120 @@
+@using ContextIndex.Infrastructure.LiveUsage
+@using ContextIndex.Modules.Chat.Runtime
+@inherits LiveUsageComponentBase
+@inject IStringLocalizer<SharedResource> L
+@* The live part of a chat model's card (AI models › Loaded models): whether it answers chats now (Breathe, A3; the still mark when it is
+   idle), the device of its placement (the GPU with its vendor's name, each GPU of a plugin's split, the CPU, or the model's own server), the
+   load and memory of that GPU from the system monitor, the process's CPU and the model's memory estimate next to the process's working set.
+   The model's state and placement come from the page's runtime status; the machine's figures from the circuit's live clock. Values a system
+   does not report say so instead of 0. *@
+<section class="ci-clu" data-testid="chat-live-usage" data-model="@Model.Ref" data-state="@State" aria-label="@L["LuTitle"]">
+    <div class="ci-clu-head">
+        <span class="ci-clu-activity" data-testid="chat-live-activity" data-state="@State">
+            @if (State == "answering")
+            {
+                <Breathe Size="16" Label="@L["LuAnswering"]" />
+            }
+            else if (State == "ready")
+            {
+                <Breathe Size="16" Active="false" Label="@L["LuReady"]" />
+            }
+            else
+            {
+                <Breathe Size="16" Active="false" Label="@L["LuIdle"]" />
+            }
+        </span>
+        @if (Devices.Count == 0)
+        {
+            @* Not loaded yet: the device line keeps its place ("–"), so nothing moves when the placement arrives. *@
+            <span class="ci-clu-nodevice" data-testid="live-device-none">–</span>
+        }
+        @foreach (var (device, _) in Devices)
+        {
+            <LiveDeviceMark Device="device" />
+        }
+    </div>
+    @if (Model.Resident)
+    {
+        <dl class="ci-clu-metrics">
+            @if (!Devices.Any(d => d.Device.Kind == LiveDeviceKinds.Gpu))
+            {
+                @* On the CPU or not loaded yet: the GPU row is still there ("–"), so the card keeps its height. *@
+                <div class="ci-clu-wide">
+                    <dt>@L["LuGpuLoad"]</dt>
+                    <dd class="ci-muted" data-testid="live-usage-gpu" data-available="none">–</dd>
+                </div>
+            }
+            @foreach (var (device, match) in Devices.Where(d => d.Device.Kind == LiveDeviceKinds.Gpu))
+            {
+                <div class="ci-clu-wide">
+                    <dt>@(Devices.Count(d => d.Device.Kind == LiveDeviceKinds.Gpu) > 1 ? $"{L["LuGpuLoad"]} · {GpuNames.Short(device.Name)}" : L["LuGpuLoad"].Value)</dt>
+                    @if (match.Metrics is { } gpu)
+                    {
+                        <dd class="ci-clu-num" data-testid="live-usage-gpu" data-available="true" title="@LiveUsageUi.GpuLoad(L, gpu)">@LiveUsageUi.GpuLoad(L, gpu)</dd>
+                    }
+                    else
+                    {
+                        <dd class="ci-muted" data-testid="live-usage-gpu" data-available="false" data-reason="@match.Unavailable"
+                            title="@(LiveUsageUi.UnavailableHint(L, match.Unavailable) ?? (Live is null ? null : LiveUsageUi.Unavailable(L, match.Unavailable)))">@(Live is null ? "–" : LiveUsageUi.Unavailable(L, match.Unavailable))</dd>
+                    }
+                </div>
+            }
+            <div>
+                <dt title="@L["LuProcessCpuHint"]">@L["LuProcessCpu"]</dt>
+                <dd class="ci-clu-num" data-testid="live-usage-cpu" title="@CpuText">@CpuText</dd>
+            </div>
+            <div class="ci-clu-wide">
+                <dt>@L["LuMemory"]</dt>
+                <dd class="ci-clu-num" data-testid="live-usage-memory" title="@MemoryText">@MemoryText</dd>
+            </div>
+        </dl>
+    }
+    else
+    {
+        <p class="ci-help ci-m0" data-testid="live-usage-remote">@L["LuRemoteHint"]</p>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public ModelRuntimeStatus Model { get; set; } = default!;
+
+    /// <summary>answering, ready (loaded, idle) or idle (not loaded).</summary>
+    private string State => Model.Running > 0 || Model.State == ModelRuntimeStates.Generating ? "answering"
+        : Model.State is ModelRuntimeStates.Ready ? "ready"
+        : "idle";
+
+    private static readonly GpuMatch NoMatch = GpuMatch.None(LiveUnavailableReasons.Warmup);
+
+    /// <summary>Where the model runs (one entry; one per GPU of a plugin's split) with the live figures of each GPU.</summary>
+    private IReadOnlyList<(LiveDevice Device, GpuMatch Match)> Devices
+    {
+        get
+        {
+            if (!Model.Resident) return [(new LiveDevice { Kind = LiveDeviceKinds.Server, Provider = Model.Provider, Loaded = true }, NoMatch)];
+            var loaded = Model.State is ModelRuntimeStates.Ready or ModelRuntimeStates.Generating or ModelRuntimeStates.Unloading;
+            if (Model.Placement is not { } placement) return [];
+            if (!placement.UsesGpu) return [(new LiveDevice { Kind = LiveDeviceKinds.Cpu, Loaded = loaded, Threads = placement.Threads > 0 ? placement.Threads : null }, NoMatch)];
+            var shares = placement.Split.Count > 1
+                ? placement.Split.Select(s => (s.DeviceId, (string?)s.DeviceName)).ToList()
+                : [(placement.DeviceId, placement.DeviceName)];
+            return shares.Select(s => Live is { } live ? live.ChatGpu(s.Item1, s.Item2, loaded)
+                : (new LiveDevice { Kind = LiveDeviceKinds.Gpu, Name = s.Item2, Vendor = GpuVendors.OfName(s.Item2), Loaded = loaded }, NoMatch)).ToList();
+        }
+    }
+
+    private string CpuText => Live is not { } live ? "–"
+        : live.System.Unavailable is { } off ? LiveUsageUi.Unavailable(L, off)
+        : live.System.ProcessCpuPercent is { } cpu ? LiveUsageUi.Percent(cpu) : L["LuNotAvailable"];
+
+    private string MemoryText
+    {
+        get
+        {
+            var parts = new List<string>(2);
+            if (Model.Memory is { TotalBytes: > 0 } memory) parts.Add(L["LuMemoryModel", Ui.Bytes(memory.TotalBytes)]);
+            if (Live?.System.ProcessWorkingSetBytes is { } process) parts.Add(L["LuMemoryProcess", Ui.Bytes(process)]);
+            else if (Live?.System.Unavailable is { } off) parts.Add(LiveUsageUi.Unavailable(L, off));
+            return parts.Count == 0 ? "–" : string.Join(" · ", parts);
+        }
+    }
+}

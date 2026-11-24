@@ -1,0 +1,40 @@
+@using ContextIndex.Infrastructure.LiveUsage
+@using ContextIndex.Modules.Chat.Runtime
+@inject IStringLocalizer<SharedResource> L
+@* Where a model runs: a neutral chip icon (drawn by us, Icons.Chip) with the GPU vendor's name as plain text (NVIDIA, AMD, Intel, Apple,
+   Qualcomm) and the GPU's short name; the CPU with its threads; or the model's own server. No vendor logos: their brand guidelines do not
+   allow them here (docs/MODEL-LIVE-USAGE.md). "when next loaded" marks a placement that is planned, not loaded. *@
+<span class="ci-ldm ci-ldm-@Device.Kind" data-testid="@TestId" data-kind="@Device.Kind" data-vendor="@Device.Vendor" data-loaded="@(Device.Loaded ? "true" : "false")"
+      title="@Title">
+    <span class="ci-ldm-icon" aria-hidden="true"><Icon Path="@(Device.Kind == LiveDeviceKinds.Server ? Icons.Server : Icons.Chip)" Size="14" StrokeWidth="2" /></span>
+    @if (Device.Kind == LiveDeviceKinds.Gpu)
+    {
+        @if (GpuVendors.DisplayName(Device.Vendor ?? "") is { Length: > 0 } vendor)
+        {
+            <span class="ci-ldm-vendor" data-testid="live-device-vendor">@vendor</span>
+        }
+        <span class="ci-ldm-name" dir="auto">@ShortName</span>
+    }
+    else if (Device.Kind == LiveDeviceKinds.Server)
+    {
+        <span class="ci-ldm-name">@L["LuServer", Device.Provider ?? ""]</span>
+    }
+    else
+    {
+        <span class="ci-ldm-name">@(Device.Threads is { } threads ? L["LuCpuThreads", threads].Value : L["LuCpu"].Value)</span>
+    }
+    @if (!Device.Loaded && Device.Kind != LiveDeviceKinds.Server)
+    {
+        <span class="ci-ldm-planned" data-testid="live-device-planned">@L["LuNextLoad"]</span>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public LiveDevice Device { get; set; } = default!;
+    [Parameter] public string? TestId { get; set; } = "live-device";
+
+    /// <summary>"RTX 5080" (vendor words are shown separately).</summary>
+    private string ShortName => GpuNames.Short(Device.Name) is { Length: > 0 } name ? name : Device.Name ?? "GPU";
+
+    private string? Title => Device.Kind == LiveDeviceKinds.Gpu ? Device.Name : null;
+}

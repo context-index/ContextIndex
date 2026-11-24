@@ -5707,4 +5707,44 @@
   <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>μη χρησιμοποιήσιμη: η επιτάχυνση GPU είναι απενεργοποιημένη</value></data>
   <data name="Svc_ProfilePrefixTooLong" xml:space="preserve"><value>Τα προθέματα ερώτησης και αποσπάσματος περιορίζονται σε 256 χαρακτήρες το καθένα.</value></data>
   <data name="HfEmbCheck_license_base_Warning" xml:space="preserve"><value>Το αποθετήριο δεν δηλώνει άδεια· το βασικό του μοντέλο {0} έχει άδεια {1}. Διαβάστε την κάρτα του μοντέλου και αποδεχτείτε την άδεια πριν από τη λήψη.</value></data>
+  <data name="LuTitle" xml:space="preserve"><value>Χρήση σε πραγματικό χρόνο</value></data>
+  <data name="LuSectionHint" xml:space="preserve"><value>Τι κάνει τώρα κάθε μοντέλο ενσωματώσεων: ευρετηρίαση ή αναζητήσεις, πού εκτελείται και πόσο απασχολημένο είναι αυτό το υλικό. Ενημερώνεται κάθε δευτερόλεπτο όσο ένα μοντέλο χρησιμοποιείται και σταματά όταν όλα είναι αδρανή ή η καρτέλα είναι κρυφή.</value></data>
+  <data name="LuIdle" xml:space="preserve"><value>Αδρανές</value></data>
+  <data name="LuDisabled" xml:space="preserve"><value>Το προφίλ είναι απενεργοποιημένο</value></data>
+  <data name="LuIndexing" xml:space="preserve"><value>Ευρετηρίαση σε εξέλιξη</value></data>
+  <data name="LuSearching" xml:space="preserve"><value>Απαντά σε αναζητήσεις</value></data>
+  <data name="LuEmbedding" xml:space="preserve"><value>Υπολογισμός διανυσμάτων</value></data>
+  <data name="LuAnswering" xml:space="preserve"><value>Απαντά σε συνομιλίες</value></data>
+  <data name="LuReady" xml:space="preserve"><value>Φορτωμένο, αδρανές</value></data>
+  <data name="LuInUseNow" xml:space="preserve"><value>Σε χρήση τώρα</value></data>
+  <data name="LuDevice" xml:space="preserve"><value>Εκτελείται σε</value></data>
+  <data name="LuCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="LuCpuThreads" xml:space="preserve"><value>CPU · {0} νήματα</value></data>
+  <data name="LuNextLoad" xml:space="preserve"><value>στην επόμενη φόρτωση</value></data>
+  <data name="LuServer" xml:space="preserve"><value>Ο δικός του διακομιστής ({0})</value></data>
+  <data name="LuGpuLoad" xml:space="preserve"><value>Φόρτος GPU</value></data>
+  <data name="LuGpuBusy" xml:space="preserve"><value>{0} απασχολημένη</value></data>
+  <data name="LuGpuMemory" xml:space="preserve"><value>{0} από {1} μνήμης</value></data>
+  <data name="LuNotAvailable" xml:space="preserve"><value>Μη διαθέσιμο σε αυτό το σύστημα</value></data>
+  <data name="LuNotMatchedHint" xml:space="preserve"><value>Η παρακολούθηση συστήματος αναφέρει τις GPU αυτού του μηχανήματος, αλλά καμία δεν μπορεί να ταυτιστεί με αυτήν.</value></data>
+  <data name="LuNoGpuMetricsHint" xml:space="preserve"><value>Αυτό το λειτουργικό σύστημα ή πρόγραμμα οδήγησης δεν αναφέρει φόρτο GPU εδώ (για παράδειγμα macOS ή ένα κοντέινερ).</value></data>
+  <data name="LuMonitoringOff" xml:space="preserve"><value>Η παρακολούθηση συστήματος είναι απενεργοποιημένη</value></data>
+  <data name="LuRemoteHint" xml:space="preserve"><value>Το υλικό του δεν είναι ορατό από εδώ.</value></data>
+  <data name="LuProcessCpu" xml:space="preserve"><value>CPU (διεργασία)</value></data>
+  <data name="LuProcessCpuHint" xml:space="preserve"><value>Ολόκληρη η διεργασία του ContextIndex: όλα τα μοντέλα, η ευρετηρίαση και τα αιτήματα μαζί.</value></data>
+  <data name="LuMemory" xml:space="preserve"><value>Μνήμη</value></data>
+  <data name="LuMemoryModel" xml:space="preserve"><value>μοντέλο ≈ {0} (εκτίμηση)</value></data>
+  <data name="LuMemoryProcess" xml:space="preserve"><value>διεργασία {0} (σύνολο εργασίας)</value></data>
+  <data name="LuDbWrites" xml:space="preserve"><value>Εγγραφές βάσης δεδομένων</value></data>
+  <data name="LuDbWritesValue" xml:space="preserve"><value>{0} γραμμές/s · {1}/s</value></data>
+  <data name="LuDbWritesNone" xml:space="preserve"><value>Καμία αυτή τη στιγμή</value></data>
+  <data name="LuDbWritesHint" xml:space="preserve"><value>Γραμμές ανά δευτερόλεπτο που γράφονται στις βάσεις των έργων που ευρετηριάζουν με αυτό το μοντέλο, και ο εκτιμώμενος όγκος (κείμενο και διανύσματα, χωρίς την επιβάρυνση της βάσης).</value></data>
+  <data name="LuProjects" xml:space="preserve"><value>Έργα που ευρετηριάζουν με αυτό</value></data>
+  <data name="LuSearchesLastMinute" xml:space="preserve"><value>Αναζητήσεις το τελευταίο λεπτό: {0}</value></data>
+  <data name="LuOverall" xml:space="preserve"><value>Όλη η τρέχουσα ευρετηρίαση</value></data>
+  <data name="LuOverallValue" xml:space="preserve"><value>Εκτελέσεις: {0} · {1} ολοκληρώθηκε</value></data>
+  <data name="LuRemaining" xml:space="preserve"><value>απομένουν περίπου {0}</value></data>
+  <data name="LuRemainingUnknown" xml:space="preserve"><value>ο υπολειπόμενος χρόνος δεν είναι ακόμη γνωστός</value></data>
+  <data name="LuNotIndexing" xml:space="preserve"><value>Καμία ευρετηρίαση αυτή τη στιγμή</value></data>
+  <data name="LuRemainingUnderMinute" xml:space="preserve"><value>απομένει λιγότερο από ένα λεπτό</value></data>
 </root>
