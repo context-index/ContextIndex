@@ -44,7 +44,8 @@ jobs:
         # macos-latest runs on Apple Silicon (ARM64); ubuntu-24.04-arm covers Linux ARM64.
         os: [ubuntu-latest, windows-latest, macos-latest, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    # Windows runs the largest suite on the slowest runner (integration ~25 min plus E2E).
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 90 || 60 }}
     services:
       # Service containers are only supported on Linux runners; other OSes skip the PostgreSQL suite.
       postgres:
