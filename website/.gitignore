@@ -4,3 +4,5 @@
 /.docusaurus
 /.cache-loader
 npm-debug.log*
+# The screenshots: a copy or a worktree of the branch docs-screenshots (npm run fetch-screenshots); never part of main
+/screenshots

@@ -57,7 +57,8 @@ At the top of `website/docusaurus.config.ts`:
 | `src/theme/` | One small theme extension: the footer's bottom line |
 | `src/pages/` | The home page |
 | `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Never edit it by hand. |
-| `static/img/docs/` | Written by the screenshot generator: `<name>.<lang>.<theme>.webp` |
+| `screenshots/` | Not in main (ignored by Git): the screenshots, `img/docs/<name>.<lang>.<theme>.webp`, fetched from the branch `docs-screenshots` (see [Where the images live](#where-the-images-live)) |
+| `scripts/` | `fetch-screenshots.mjs` and `check-screenshots.mjs` (see [Where the images live](#where-the-images-live)) |
 | `static/img/brand/` | Copies of the logos from `docs/brand` |
 
 ## Writing pages {#writing-pages}
@@ -107,8 +108,8 @@ import Screenshot from '@site/src/components/Screenshot';
 What it does:
 
 - It renders both theme variants and lets CSS show the one that matches the site's colour mode (`ci-only-light`, `ci-only-dark`).
-- Arabic pages show the Arabic capture; every other language shows the English capture (the product's screenshots exist in English
-  and Arabic only).
+- Every page shows the capture in its own language. A language without this screenshot (or without one of its themes) shows the
+  English capture; English is required for every screenshot.
 - **It checks the marks.** The numbers in the image are drawn by the generator, which also decides which regions are numbered. The
   component compares the page's `marks` with the `marks` of every variant in `screenshots.json` and fails the build when they differ,
   so the numbered list below an image always matches it. The error names both lists, for example
@@ -132,7 +133,9 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 |---|---|
 | `--work <dir>` | Work folder: data directories, clones of the example projects, the raw captures (`docs-captures`). Default `artifacts/docs-screenshots` (ignored by Git). |
 | `--cache <dir>` | Model cache (the embedding model and the chat models, kept between runs). Default `<work>/cache`. |
-| `--site <dir>` | The documentation site. Default `website`: images to `static/img/docs`, sizes and marks to `src/data/screenshots.json`. |
+| `--site <dir>` | The documentation site. Default `website`: sizes and marks to `src/data/screenshots.json`. |
+| `--screenshots <dir>` | The checkout of the branch `docs-screenshots` the images are written to (`<dir>/img/docs`). Default `<site>/screenshots` (`npm run fetch-screenshots -- --worktree`). |
+| `--langs a,b` | Only some of the nine languages (`en`, `de`, `fr`, `es`, `it`, `pt`, `tr`, `el`, `ar`). The images and JSON entries of the other languages are kept. Without the option every language runs. |
 | `--docs-steps a,b` | Only some steps, run in this order: `setup`, `models`, `admin` (the rest of the user guide and the administration, on a copy of the data of `models`), `workspace` (the Workspace part of the user guide, on the data of `models`), `troubleshooting`. `admin` and `workspace` need a work folder in which `models` has run. Without the option every step runs. The captures and the JSON entries of the other steps are kept. |
 | `--reuse-data` | Keep the indexed example projects of the previous run instead of indexing them again (capture and template work). |
 | `--compose-only` | Do not start the app: render the images again from the last captures. `--only setup/,ai-models/card` limits it to names starting with these. |
@@ -147,10 +150,33 @@ What is real:
   failure states are real (for example a PostgreSQL role without CREATEDB). See [Example projects](../about/example-projects.md).
 - PostgreSQL failures use **temporary roles** (`Docs/PostgresFixtures.cs`): nothing is uninstalled, roles of the same name that the tool
   did not create are never touched, everything it creates is dropped afterwards, and the server is never stopped or reconfigured.
-- Every screenshot is taken in English and Arabic, light and dark, in a 1200 × 900 window at device scale factor 2.
+- Every screenshot is taken in the nine languages of the product, light and dark, in a 1200 × 900 window at device scale factor 2.
+  The UI language is switched with the culture cookie, as the language picker does; Arabic is right to left and its markers are
+  mirrored.
+- Several generator processes can run at the same time, each with its own `--work` folder (and so its own data directories) and its
+  own `--langs`: the hosts take free loopback ports, each process has its own browser, the model cache can be shared, the PostgreSQL
+  roles carry a suffix of the work folder (shown without it), and `screenshots.json` is merged under a lock file. Build the tool once
+  (`dotnet build tools/showcase -c Release`) and start the processes from its output, so they do not build at the same time.
 - A screenshot that would show the Windows user name, the user profile path or the work folder is **refused**
   (`Screenshot … would show '…' (a local path or the user name).`). The administrator is `admin` / *Administrator*, as the setup
   suggests; no invented people appear.
+
+### Where the images live {#where-the-images-live}
+
+The images are **not in main**: about 2,000 files (nine languages, two themes) that change with every UI change would make every
+clone heavier. They live on the orphan branch `docs-screenshots`, which holds only `img/docs/<name>.<lang>.<theme>.webp` and a README;
+main keeps `src/data/screenshots.json` (sizes and marks). `website/screenshots/` (ignored by Git) holds them locally:
+
+| Command (in `website/`) | Use |
+|---|---|
+| `npm run fetch-screenshots` | A copy of `img/docs` of the branch, for building and previewing. Fetches the branch from `origin`; uses the local branch when it is ahead. Options: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
+| `npm run fetch-screenshots -- --worktree` | A Git worktree of the branch, for the generator: commit the new images there. |
+| `npm run check-screenshots` | Every image that `screenshots.json` lists is there, and every screenshot has its English images. Runs before every `npm run build`. |
+
+A production build copies the images once to `build/img/docs`, and every language links them there (the static folder would be copied
+into each language's part of the build, nine times). The development server serves `screenshots/` as a static folder. The workflow
+`.github/workflows/docs-site.yml` fetches the branch one commit deep, builds all languages and deploys to GitHub Pages while the
+repository is public.
 
 ### Image types {#image-types}
 
@@ -168,13 +194,14 @@ order; without it, every region is numbered in the order given.
 1. Put the capture code in the scenario: a step method in `Docs/DocsScenario.cs` or in a file of its own in `tools/showcase/Docs/`
    (one file per area keeps parallel work apart), and register the step with one line in `RunAsync`:
    `if (Runs("<step>")) await MyAreaAsync(browser);`.
-2. In the step, start a host, loop over `DocsVariant.All` (en and ar, light and dark), open the page and call `PageAsync` or
+2. In the step, start a host, loop over `DocsVariant.All` (the languages of the run, light and dark), open the page and call `PageAsync` or
    `DetailAsync` with a name `<area>/<shot>`, the regions and the marks. Use `data-testid` attributes or stable selectors for the
    regions.
 3. Run only your step: `--docs-steps <step>`. The generator merges its entries into `src/data/screenshots.json` and leaves the others
    untouched.
 4. Use the image with `<Screenshot name="<area>/<shot>" marks={…} />` and explain every number in a numbered list below it.
-5. Look at all four variants of each image (`static/img/docs/<name>.<lang>.<theme>.webp`) before committing them.
+5. Look at the variants of each image (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) before committing them: the images in
+   `website/screenshots` (branch `docs-screenshots`), `screenshots.json` in main; push the branch first.
 
 For template work, `--compose-only --only <area>/` renders the images again from the captures in seconds. The composition template is
 `tools/showcase/templates/docs/shot.html`, rendered by `Docs/DocsComposer.cs` and encoded as WebP

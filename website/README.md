@@ -19,6 +19,7 @@ them.
 ```bash
 cd website
 npm ci
+npm run fetch-screenshots        # the screenshots (branch docs-screenshots) into website/screenshots; again after they change
 npm run start                    # English, http://127.0.0.1:3000/, reloads on every change
 npm run start -- --locale ar     # one other language (de, fr, es, it, pt, tr, el, ar); Arabic is right-to-left
 ```
@@ -44,7 +45,8 @@ npm run serve                    # http://127.0.0.1:3000/ (German at /de/, Arabi
 | `src/theme/` | One small theme extension: the footer bottom line ("Made with ♥ in Switzerland" and the copyright). |
 | `src/pages/` | The home page. |
 | `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Do not edit by hand. |
-| `static/img/docs/` | Written by the screenshot generator: `<name>.<lang>.<theme>.webp`. |
+| `screenshots/` | Not in main (ignored by Git): the screenshots, fetched from the branch `docs-screenshots` (`img/docs/<name>.<lang>.<theme>.webp`). See "Screenshots". |
+| `scripts/` | `fetch-screenshots.mjs` (the screenshots into `screenshots/`), `check-screenshots.mjs` (before every build: every listed image is there). |
 | `static/img/brand/` | Copies of the logos from `docs/brand`. |
 
 The **License** link of the header and footer opens the published license text, `LICENSE.md` on the repository's main branch
@@ -82,8 +84,8 @@ cause and its solution, readable by users and by new developers.
   `name` is a screenshot of the generator. The images are finished compositions: the numbered highlights are drawn in by the
   generator, which also decides which regions are numbered (`tools/showcase/Docs/DocsScenario.cs`). `marks` repeats those numbers
   for the reader of the source, and the build fails when they differ from `src/data/screenshots.json`, so the numbered list below an
-  image always matches it. The component shows the light or dark variant with the site's colour mode, the Arabic capture on Arabic
-  pages and the English capture in every other language, at the image's own size (narrower when the column is narrower).
+  image always matches it. The component shows the light or dark variant with the site's colour mode and the capture in the
+  page's language (the English capture when that language has none), at the image's own size (narrower when the column is narrower).
 
   A screen the generator does not capture yet gets `pending`: `<Screenshot name="logs/page" pending alt="…" marks={[…]} />`. The
   page then shows nothing in its place (a dashed placeholder with the name and marks in the development server) instead of failing
@@ -98,8 +100,30 @@ are made by the screenshot generator in `tools/showcase` (see `tools/showcase/RE
 dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-admin "Host=127.0.0.1;Port=5432;Username=postgres"
 ```
 
-It writes `static/img/docs` and `src/data/screenshots.json` in light and dark, English and Arabic. `--docs-steps setup` or
-`--docs-steps models` renews one part; `--compose-only` renders the images again from the last captures (template work, no app).
+It writes the images to `screenshots/img/docs` and their sizes and marks to `src/data/screenshots.json`, in light and dark and in the
+nine languages. `--langs de,fr` limits a run to some languages (the others are kept); `--docs-steps setup` or `--docs-steps models`
+renews one part; `--compose-only` renders the images again from the last captures (template work, no app).
+
+**The images are not in main.** They change with every UI change and exist in nine languages and two themes (about 2,000 files), so
+they live on the orphan branch `docs-screenshots` (only `img/docs/<name>.<lang>.<theme>.webp` and a README), and main keeps only
+`src/data/screenshots.json`. `website/screenshots/` (ignored by Git) holds them locally:
+
+```bash
+npm run fetch-screenshots                  # a copy of img/docs of the branch: for building and previewing
+npm run fetch-screenshots -- --worktree    # a Git worktree of the branch: for the generator, commit the images there
+npm run check-screenshots                  # every image that screenshots.json lists is there (runs before every build)
+```
+
+`fetch-screenshots` fetches the branch from `origin` and copies the remote's branch, or the local branch when it is ahead (images
+committed here and not pushed yet). Options: `--remote`, `--branch`, `--depth 1` (shallow, used by CI), `--ref <ref>` (no fetch).
+After a generator run: commit the images in `website/screenshots` (one commit per language is fine) and `src/data/screenshots.json` in
+main; **push `docs-screenshots` first**, then main, so main never lists images the branch does not have.
+
+The production build copies the images once to `build/img/docs` and every language links them there (a static folder would be
+copied into each of the nine language folders of the build); the development server serves `screenshots/` as a static folder.
+`npm run build` stops early when an image is missing (`npm run fetch-screenshots`). The GitHub Pages workflow
+(`.github/workflows/docs-site.yml`) fetches the branch one commit deep, builds all languages and deploys while the repository is
+public.
 
 Three image types, all on the same calm backdrop (the theme's flat page colour with a faint regular grid; one hairline and one soft
 shadow around the window or the component, 40 px on every side; WebP in full colour):
