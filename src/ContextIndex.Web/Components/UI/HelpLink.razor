@@ -1,0 +1,26 @@
+@inherits CultureAwareComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject IStringLocalizer<SharedResource> L
+@* Help (?) in the top bar: opens the documentation page of the current screen (DocumentationLinks) in the user's language in a new tab,
+   or the site's start page for a screen without one. Not rendered without a documentation address (ContextIndex:Documentation:BaseUrl). *@
+@if (Href is { } href)
+{
+    <Button Variant="ButtonVariant.Secondary" IconOnly="true" Icon="@Icons.Help" Href="@href" Target="_blank" Class="@Class"
+            AriaLabel="@($"{L["TopBarHelp"]} {L["ChatOpensInNewTab"]}")" Title="@L["TopBarHelp"]" data-testid="help-link" />
+}
+
+@code {
+    /// <summary>Address of the documentation site; empty or invalid hides the icon.</summary>
+    [Parameter] public string? BaseUrl { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string? Href => DocumentationLinks.For(BaseUrl, Navigation.ToBaseRelativePath(Navigation.Uri), CircuitCulture.UiCulture);
+
+    // The page of the docs follows the screen: re-render when an interactive page changes the address.
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}
