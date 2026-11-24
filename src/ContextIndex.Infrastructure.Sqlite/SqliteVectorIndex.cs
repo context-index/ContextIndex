@@ -186,7 +186,8 @@ public sealed class SqliteVectorIndex
         var maxId = await connection.ExecuteScalarAsync<long>(new CommandDefinition(
             "SELECT COALESCE(MAX(id), 0) FROM kn_embeddings WHERE model_key = @modelKey", new { modelKey }, cancellationToken: cancellationToken));
         var current = state.Snapshot;
-        if (current.Loaded && maxId == current.MaxId && !state.CountDue(time)) return current;
+        if (current.Loaded && maxId == current.MaxId && !state.CountDue(time)) { VectorCacheMetrics.Lookup(hit: true); return current; }
+        VectorCacheMetrics.Lookup(hit: false);
         if (current.Loaded)
         {
             // Another request is already refreshing: keep serving the current snapshot instead of queueing behind it.
@@ -468,4 +469,17 @@ internal sealed class VectorSnapshot
             return new Segment(hashes, floats, bytes, scales);
         }
     }
+}
+
+/// <summary>contextindex.embeddings.cache.*: memory of the in-process vector cache and its hits and misses (SQLite stores).</summary>
+internal static class VectorCacheMetrics
+{
+    private static readonly System.Diagnostics.Metrics.Counter<long> Lookups = ContextIndex.Core.Diagnostics.ContextIndexTelemetry.Meter.CreateCounter<long>(
+        "contextindex.embeddings.cache.lookups", "{lookup}", "Vector cache lookups of semantic searches (hit: served from memory; miss: loaded or refreshed).");
+
+    static VectorCacheMetrics() =>
+        ContextIndex.Core.Diagnostics.ContextIndexTelemetry.Meter.CreateObservableGauge("contextindex.embeddings.cache.memory", () => SqliteVectorIndex.TotalCachedBytes, "By",
+            "Approximate memory of the cached vectors (SQLite stores).");
+
+    public static void Lookup(bool hit) => Lookups.Add(1, new KeyValuePair<string, object?>("contextindex.cache.result", hit ? "hit" : "miss"));
 }

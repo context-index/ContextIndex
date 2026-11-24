@@ -1,5 +1,6 @@
 using System.Net;
 using System.Security.Claims;
+using ContextIndex.Api;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
@@ -44,17 +45,15 @@ public static class AccountEndpoints
             // Failed attempts lock the account, except for direct loopback requests in local mode (the single local
             // administrator cannot be locked out of their own machine; the sign-in rate limit still applies).
             var lockout = !(options.DeploymentMode == DeploymentMode.Local && IsLocalRequest(http));
-            var result = await signIn.PasswordSignInAsync(user, password ?? "", isPersistent: false, lockoutOnFailure: lockout);
+            // The password is the first factor: the second step follows when the account has a second factor (SignInFlow).
+            var result = await signIn.CheckPasswordSignInAsync(user, password ?? "", lockoutOnFailure: lockout);
             if (!result.Succeeded)
             {
                 await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = result.IsLockedOut ? "login.locked-out" : "login.failed", Success = false });
                 return Results.Redirect($"/account/login?error={(result.IsLockedOut ? "locked" : "invalid")}&returnUrl={Uri.EscapeDataString(target)}");
             }
-            user.LastLoginAt = DateTimeOffset.UtcNow;
-            await users.UpdateAsync(user);
-            await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.succeeded" });
-            return Results.LocalRedirect(target);
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+            return Results.LocalRedirect(await SignInFlow.AfterFirstFactorAsync(http, user, "password", target));
+        }).Audited("login.failed").RequireRateLimiting(RateLimiting.AuthPolicy);
 
         account.MapPost("/logout", async (HttpContext http, SignInManager<ApplicationUser> signIn, IAuditLog audit, IAntiforgery antiforgery) =>
         {
@@ -62,35 +61,45 @@ public static class AccountEndpoints
             if (!await antiforgery.IsRequestValidAsync(http)) return Results.BadRequest();
             var name = http.User.Identity?.Name;
             await signIn.SignOutAsync();
-            if (name is not null) await audit.WriteAsync(new AuditEvent { Actor = name, ActorId = http.User.FindFirstValue(ClaimTypes.NameIdentifier), Action = "logout" });
+            if (name is not null) await audit.WriteAsync(new AuditEvent { Actor = name, ActorId = http.User.FindFirstValue(ClaimTypes.NameIdentifier), Action = "login.signed-out" });
             return Results.LocalRedirect("/account/login");
-        });
+        }).Audited("login.signed-out");
 
-        account.MapPost("/setup", async (HttpContext http, SetupService setup, SetupToken token, SignInManager<ApplicationUser> signIn, SetupState state,
-            ContextIndexOptions options, SetupDatabaseResults results, Infrastructure.UsageStatistics.UsageStatisticsService usage, ILoggerFactory loggers,
+        account.MapPost("/setup", async (HttpContext http, SetupService setup, ISetupTokenStore tokens, SignInManager<ApplicationUser> signIn, SetupState state,
+            PasswordRecoveryService recovery, SetupDatabaseResults results, IAuditLog audit, Infrastructure.UsageStatistics.UsageStatisticsService usage, ILoggerFactory loggers,
             [FromForm] string userName, [FromForm] string? displayName, [FromForm] string password, [FromForm] string confirmPassword, [FromForm] string? setupToken,
-            [FromForm] string? usageStatistics) =>
+            [FromForm] string? usageStatistics, [FromForm] string? usageFeatureUsage) =>
         {
             if (!await setup.IsSetupRequiredAsync()) return Results.LocalRedirect("/account/login");
-            if (!SetupTokenNotRequired(http, options) && !token.Matches(setupToken))
-                return Results.Redirect("/account/setup?error=token");
+            // Every first-run setup needs the token (console banner, log or `contextindex setup-token --new`), also on this machine.
+            var candidate = SetupTokenProof.Candidate(http, setupToken);
+            if (await RejectSetupTokenAsync(tokens.Verify(candidate), audit, "administrator form") is { } tokenError)
+                return Results.Redirect("/account/setup?error=" + tokenError);
+            SetupTokenProof.Remember(http, candidate!);
             if (string.IsNullOrWhiteSpace(userName) || userName.Length > 64) return Results.Redirect("/account/setup?error=username");
             if (password != confirmPassword) return Results.Redirect("/account/setup?error=mismatch");
             try
             {
                 var user = await setup.CreateAdministratorAsync(userName, displayName ?? userName, password, null);
                 state.MarkCompleted();
-                // The usage statistics choice of the setup form (pre-selected; an unchecked box is not posted). A failure must not fail the setup.
+                // The usage statistics choices of the setup form (both pre-selected; an unchecked box is not posted). A failure must not fail the setup.
                 try
                 {
-                    await usage.SetEnabledAsync(string.Equals(usageStatistics, "true", StringComparison.OrdinalIgnoreCase), user.UserName!, user.Id, CancellationToken.None);
+                    await usage.SetEnabledAsync(string.Equals(usageStatistics, "true", StringComparison.OrdinalIgnoreCase), user.UserName!, user.Id,
+                        Infrastructure.UsageStatistics.UsageAuditChannels.Setup, CancellationToken.None);
+                    await usage.SetFeatureUsageAsync(string.Equals(usageFeatureUsage, "true", StringComparison.OrdinalIgnoreCase), user.UserName!, user.Id,
+                        Infrastructure.UsageStatistics.UsageAuditChannels.Setup, CancellationToken.None);
                 }
                 catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     loggers.CreateLogger("ContextIndex.Setup").LogWarning(ex, "Storing the usage statistics choice failed");
                 }
-                await signIn.SignInAsync(user, isPersistent: false);
-                return Results.LocalRedirect("/");
+                // Next steps of the wizard: save the recovery codes (required), then optionally set up e-mail.
+                await recovery.RequireNewCodesAsync(user, CancellationToken.None, "first-run setup: the administrator saves the codes in the next step; channel=ui");
+                SetupTokenProof.Forget(http);
+                await signIn.SignInWithClaimsAsync(user, isPersistent: false,
+                    [new Claim(ContextIndexClaims.AuthenticatedAt, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture))]);
+                return Results.LocalRedirect(RecoveryCodeGateMiddleware.PagePath + "?setup=1");
             }
             catch (ValidationException ex)
             {
@@ -103,8 +112,17 @@ public static class AccountEndpoints
                 state.MarkCompleted();
                 return Results.LocalRedirect("/account/login");
             }
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("setup.administrator-created").RequireRateLimiting(RateLimiting.AuthPolicy);
         account.MapSetupDatabaseEndpoints();
+        account.MapPost("/setup/token", async (HttpContext http, SetupService setup, SetupTokenAnnouncer announcer, IAntiforgery antiforgery) =>
+        {
+            if (!await antiforgery.IsRequestValidAsync(http)) return Results.BadRequest();
+            if (!await setup.IsSetupRequiredAsync()) return Results.LocalRedirect("/account/login");
+            return Results.LocalRedirect("/account/setup?token=" + (await announcer.IssueOnRequestAsync(http) ? "issued" : "wait"));
+        }).Audited("setup.token-issued", "setup token").RequireRateLimiting(RateLimiting.AuthPolicy);
+        account.MapRecoveryEndpoints();
+        account.MapSignInMethodEndpoints();
+        account.MapPasskeyEndpoints();
 
         account.MapGet("/external", (HttpContext http, ContextIndexOptions options, string? returnUrl) =>
         {
@@ -143,12 +161,30 @@ public static class AccountEndpoints
         });
     }
 
-    /// <summary>
-    /// The first-run setup token is only skipped in local mode for a direct loopback request (<see cref="IsLocalRequest"/>). In central
-    /// mode a reverse proxy on the same machine could relay remote clients without forwarding headers, so the token is always required.
-    /// </summary>
-    public static bool SetupTokenNotRequired(HttpContext http, ContextIndexOptions options) =>
-        options.DeploymentMode == DeploymentMode.Local && IsLocalRequest(http);
+    /// <summary>The setup page's error code of a setup token check (null: valid); a refused token is audited (<c>setup.token-rejected</c>).</summary>
+    public static async Task<string?> RejectSetupTokenAsync(SetupTokenCheck check, IAuditLog audit, string form)
+    {
+        if (SetupTokenError(check) is not { } error) return null;
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = "?", Action = "setup.token-rejected", Success = false, Target = form,
+            Details = check switch
+            {
+                SetupTokenCheck.Expired => "expired setup token",
+                SetupTokenCheck.Missing => "no setup token is active",
+                _ => "wrong or missing setup token",
+            } + "; channel=ui",
+        });
+        return error;
+    }
+
+    /// <summary>The setup page's error code of a setup token check (null: valid).</summary>
+    public static string? SetupTokenError(SetupTokenCheck check) => check switch
+    {
+        SetupTokenCheck.Valid => null,
+        SetupTokenCheck.Expired => "token-expired",
+        _ => "token",
+    };
 
     /// <summary>
     /// True only for a direct request from this machine to a loopback host name: loopback client address, a loopback

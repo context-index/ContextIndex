@@ -1,6 +1,7 @@
 @page "/admin/updates"
 @attribute [Authorize(Policy = Policies.Administrator)]
 @inherits AppComponentBase
+@using ContextIndex.Core.Auditing
 @using ContextIndex.Infrastructure.Updates
 @using ContextIndex.Core.Versioning
 @inject UpdateService Updates
@@ -26,7 +27,7 @@
         }
         else
         {
-            <Card><Skeleton Lines="6" /></Card>
+            <Card><IndexScan Block="true" Size="40" /></Card>
         }
     }
     else
@@ -150,8 +151,8 @@
                         </dl>
                         @if (download.State == DownloadState.Downloading && download.Version == target.Version)
                         {
-                            <ProgressBar Value="@(download.TotalBytes is > 0 ? 100.0 * download.BytesReceived / download.TotalBytes.Value : null)" Label="@L["UpdDownloadProgress"]"
-                                         TestId="update-download-progress" />
+                            <LogoProgress Value="@(download.TotalBytes is > 0 ? 100.0 * download.BytesReceived / download.TotalBytes.Value : null)" Title="@L["UpdDownloadProgress"]"
+                                          TestId="update-download-progress" />
                             <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Stop" OnClick="CancelDownload">@L["Cancel"]</Button>
                         }
                         else
@@ -293,7 +294,19 @@
         starting = false;
     }
 
-    private void CancelDownload() => Downloads.Cancel();
+    /// <summary>Cancels the download; the request is audited with the administrator who made it (the download reports the cancellation itself).</summary>
+    private async Task CancelDownload()
+    {
+        await TryAsync(() => ExecuteAdminAsync(async (sp, scope, ct) =>
+        {
+            var cancelled = Downloads.Cancel();
+            await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "updates.download-cancel-requested", Target = "updates", Success = cancelled,
+                Details = cancelled ? null : "no download was running",
+            }, ct);
+        }));
+    }
 
     private void OnDownloadChanged(DownloadProgress value) => _ = InvokeAsync(() =>
     {
@@ -350,7 +363,7 @@
 
     private static string VerifyCommands(string repository, string asset) =>
         $"""
-        sha256sum -c SHA256SUMS --ignore-missing
+        sha256sum -c SHA256SUMS.txt --ignore-missing
         gh attestation verify {asset} --repo {repository}
         """;
 }

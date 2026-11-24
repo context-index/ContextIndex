@@ -26,7 +26,8 @@ public sealed class ModelLicenseNotAcceptedException(CatalogModel model)
 /// After a successful download it publishes <see cref="ModelInstalled"/> (the server then queues embedding of pending chunks).
 /// </summary>
 public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, IDataPaths paths, IEmbeddingService embeddings, ContextIndexOptions options,
-    ILogger<ModelDownloadService> logger, IDomainEventPublisher? events = null, IAiModelNotifications? notifications = null)
+    ILogger<ModelDownloadService> logger, IDomainEventPublisher? events = null, IAiModelNotifications? notifications = null,
+    Microsoft.Extensions.DependencyInjection.IServiceScopeFactory? scopes = null)
 {
     private readonly ConcurrentDictionary<string, ModelInstallState> active = new(StringComparer.OrdinalIgnoreCase);
 
@@ -57,7 +58,7 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
         _ = Task.Run(async () =>
         {
             try { await DownloadAsync(model, CancellationToken.None, licenseAccepted: true); }
-            catch (Exception ex) { logger.LogError(ex, "Model download for {Model} failed", model.Id); }
+            catch (Exception ex) { ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("embedding", success: false); logger.LogError(ex, "Model download for {Model} failed", model.Id); }
         });
         return true;
     }
@@ -110,13 +111,18 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
             }
             if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
             Directory.Move(staging, target);
+            // Each outcome is audited before its state is published: whoever sees it (the page, a test) finds the audit entry as well.
+            await AuditAsync("model.download-completed", model.Id, true, $"{model.TotalBytes / 1024 / 1024} MB, checksums verified");
             active[model.Id] = new ModelInstallState(model.Id, true, false, 1, null, done);
             embeddings.Invalidate();
             progress?.Report(1);
             logger.LogInformation("Model {Model} installed in {Directory}", model.Id, target);
+            ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("embedding", success: true);
         }
         catch (Exception ex)
         {
+            await AuditAsync("model.download-failed", model.Id, false, cancellationToken.IsCancellationRequested ? "cancelled"
+                : ex is InvalidDataException or HttpRequestException ? ex.Message : ex.GetType().Name);
             active[model.Id] = new ModelInstallState(model.Id, false, false, 0, ex.Message, 0);
             await DeleteStagingAsync(staging);
             if (notifications is not null && !cancellationToken.IsCancellationRequested)
@@ -127,6 +133,19 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
         }
         if (events is not null) await events.PublishAsync(new ModelInstalled(model.Id), CancellationToken.None);
         if (notifications is not null) await notifications.DownloadFinishedAsync(model.Id, model.TotalBytes, null, CancellationToken.None);
+    }
+
+    /// <summary>Audits the end of a download (the actor is whoever started it: the administrator, or the CLI user).</summary>
+    private async Task AuditAsync(string action, string modelId, bool success, string details)
+    {
+        if (scopes is null) return;
+        try
+        {
+            using var scope = scopes.CreateScope();
+            if (Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetService<ContextIndex.Core.Auditing.IAuditLog>(scope.ServiceProvider) is { } audit)
+                await audit.WriteAsync(new ContextIndex.Core.Auditing.AuditEvent { Action = action, Target = modelId, Success = success, Details = details }, CancellationToken.None);
+        }
+        catch (Exception ex) { logger.LogWarning(ex, "Audit entry {Action} could not be written", action); }
     }
 
     private const int MaxRedirects = 5;

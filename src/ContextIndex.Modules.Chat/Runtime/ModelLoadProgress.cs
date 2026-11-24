@@ -46,6 +46,14 @@ public interface IModelLoadProgress
     /// returns that to llama.cpp, which stops loading.
     /// </summary>
     bool Report(double fraction);
+
+    /// <summary>
+    /// Where the model's layers go, once the placement is known: <paramref name="total"/> transformer layers, <paramref name="onGpu"/> of them
+    /// on the GPU (llama.cpp offloads the last layers; 0: all on the CPU). Shown by the warm-up meter while the weights load.
+    /// </summary>
+    void Layers(int total, int onGpu)
+    {
+    }
 }
 
 /// <summary>
@@ -71,6 +79,10 @@ public sealed record ModelLoadProgress
     public bool SelfTest { get; init; }
     /// <summary>The instance (null: the whole model, several instances combined).</summary>
     public string? InstanceId { get; init; }
+    /// <summary>The model's transformer layers, once the placement is known (null: unknown).</summary>
+    public int? TotalLayers { get; init; }
+    /// <summary>Of <see cref="TotalLayers"/>, the layers placed on the GPU (0: all on the CPU; null: unknown).</summary>
+    public int? GpuLayers { get; init; }
 
     /// <summary>A model's progress from its instances' (loaded one after the other): the mean share, the least advanced phase.</summary>
     public static ModelLoadProgress? Combine(IReadOnlyList<ModelLoadProgress> instances)
@@ -87,6 +99,9 @@ public sealed record ModelLoadProgress
             Percent = ready ? 100 : Math.Min(99, (int)Math.Floor(instances.Average(i => (double)i.Percent))), Estimated = instances.Any(i => i.Estimated),
             ElapsedSeconds = instances.Max(i => i.ElapsedSeconds), SelfTest = instances.Any(i => i.SelfTest),
             RemainingSeconds = ready ? 0 : waiting ? null : instances.Sum(i => i.RemainingSeconds ?? 0),
+            // One placement for the model only when every instance has the same one.
+            TotalLayers = instances.All(i => i.TotalLayers == instances[0].TotalLayers && i.GpuLayers == instances[0].GpuLayers) ? instances[0].TotalLayers : null,
+            GpuLayers = instances.All(i => i.TotalLayers == instances[0].TotalLayers && i.GpuLayers == instances[0].GpuLayers) ? instances[0].GpuLayers : null,
         };
     }
 
@@ -99,7 +114,7 @@ public sealed record ModelLoadProgress
     public static ModelLoadProgress Done(ModelLoadProgress? last, double elapsedSeconds) => new()
     {
         Phase = ModelLoadPhases.Ready, Percent = 100, Fraction = 1, RemainingSeconds = 0, ElapsedSeconds = Math.Max(elapsedSeconds, last?.ElapsedSeconds ?? 0),
-        SelfTest = last?.SelfTest ?? false, InstanceId = last?.InstanceId,
+        SelfTest = last?.SelfTest ?? false, InstanceId = last?.InstanceId, TotalLayers = last?.TotalLayers, GpuLayers = last?.GpuLayers,
     };
 }
 
@@ -130,6 +145,8 @@ public sealed class ModelLoadTracker : IModelLoadProgress
     private bool started;
     private bool selfTest;
     private double shown;
+    private int? totalLayers;
+    private int? gpuLayers;
     // Written by the native thread (lock-free): the phase's highest fraction (as double bits), its ticks, the last publication.
     private long nativeBits;
     private int nativeTicks;
@@ -215,6 +232,17 @@ public sealed class ModelLoadTracker : IModelLoadProgress
         lock (gate) selfTest = true;
     }
 
+    public void Layers(int total, int onGpu)
+    {
+        if (total <= 0) return;
+        lock (gate)
+        {
+            totalLayers = total;
+            gpuLayers = Math.Clamp(onGpu, 0, total);
+        }
+        Publish();
+    }
+
     /// <summary>The model is ready (100 %).</summary>
     public void Complete() => Phase(ModelLoadPhases.Ready);
 
@@ -261,6 +289,7 @@ public sealed class ModelLoadTracker : IModelLoadProgress
                 Phase = phase, Fraction = Math.Round(overall, 4), Percent = phase == ModelLoadPhases.Ready ? 100 : Math.Min(99, (int)Math.Floor(overall * 100 + 1e-6)),
                 Estimated = estimated && phase != ModelLoadPhases.Ready, ElapsedSeconds = Math.Round(elapsed, 1),
                 RemainingSeconds = remaining is { } r ? Math.Round(Math.Max(0, r), 1) : null, SelfTest = selfTest, InstanceId = InstanceId,
+                TotalLayers = totalLayers, GpuLayers = gpuLayers,
             };
         }
     }

@@ -95,7 +95,6 @@
   <data name="Ask_a_question_3a533d7e" xml:space="preserve"><value>Eine Frage stellen</value></data>
   <data name="Ask_a_question_or_6ba5d7f6" xml:space="preserve"><value>Eine Frage stellen (oder regenerate=true: die letzte Antwort ersetzen); die Antwort wird als Server-Sent Events gestreamt (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).</value></data>
   <data name="Audit_events_to_return_771278e2" xml:space="preserve"><value>Zurückzugebende Audit-Ereignisse (neueste zuerst, 1-2000).</value></data>
-  <data name="Audit_log_newest_first_b8e3c9d4" xml:space="preserve"><value>Audit-Protokoll (neueste zuerst).</value></data>
   <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>Authentifiziert, aber Rolle, Projektberechtigung, Sitzung oder CSRF-Header fehlen</value></data>
   <data name="Automatic_d461a493" xml:space="preserve"><value>Automatisch</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>Automatisch (Standard-GPU)</value></data>
@@ -770,9 +769,75 @@ Server protokolliert und mit einer generischen **500** beantwortet.</value></dat
   <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>Nutzungsstatistik ein- oder ausschalten (protokolliert). Aus beendet Erfassung und Versand sofort.</value></data>
   <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>Die ausstehenden Stundenwerte jetzt senden (protokolliert). 409 mit dem Code usage-statistics-disabled oder usage-statistics-no-endpoint.</value></data>
   <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>Die lokale Nutzungsstatistik löschen (gesendete und nicht gesendete Stundenwerte) und eine neue Kette beginnen (protokolliert).</value></data>
+  <data name="Basic_statistics_only_62ec686c" xml:space="preserve"><value>Nur Basisstatistik</value></data>
+  <data name="Include_feature_usage_7612a4c2" xml:space="preserve"><value>Funktionsnutzung einbeziehen</value></data>
+  <data name="Include_feature_usage_in_c7ce3c1f" xml:space="preserve"><value>Funktionsnutzung in die Berichte einbeziehen oder nicht (protokolliert; standardmässig ein). Aus verwirft die Zählungen der Funktionsnutzung sofort; die Basisstatistik läuft weiter.</value></data>
   <data name="Disabled_75081b59" xml:space="preserve"><value>Deaktiviert</value></data>
   <data name="One_project_configuration_folder_00a0a3f2" xml:space="preserve"><value>Eine Projektkonfiguration (Ordnerpfade nur, wenn der Aufrufer das Projekt verwalten darf); die Location eines erstellten Projekts.</value></data>
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>Der Location-Header verweist auf GET /api/v1/monitoring/indexing/runs/{runId}: Status, Zeiten und Live-Fortschritt des Laufs.</value></data>
   <data name="One_reference_query_with_193de5e0" xml:space="preserve"><value>Eine Referenzanfrage mit ihrer letzten Auswertung; die Location einer erstellten Referenzanfrage.</value></data>
   <data name="One_system_webhook_never_4f4fa432" xml:space="preserve"><value>Ein System-Webhook (nie die URL oder Geheimnisse); die Location eines erstellten Webhooks.</value></data>
+  <data name="A_local_OpenTelemetry_Collector_53dbba02" xml:space="preserve"><value>Ein lokaler OpenTelemetry Collector, Header beibehalten</value></data>
+  <data name="A_local_folder_2856f09e" xml:space="preserve"><value>Ein lokaler Ordner</value></data>
+  <data name="A_network_share_6c54db16" xml:space="preserve"><value>Eine Netzwerkfreigabe</value></data>
+  <data name="Absolute_folder_path_local_18594540" xml:space="preserve"><value>Absoluter Ordnerpfad (lokal, verbundenes Laufwerk oder UNC-Freigabe); weglassen für den Standardordner.</value></data>
+  <data name="Application_log_61d83bc0" xml:space="preserve"><value>Anwendungsprotokoll</value></data>
+  <data name="Application_log_files_before_657a706b" xml:space="preserve"><value>Anwendungsprotokolldateien vor einem Tag</value></data>
+  <data name="Background_work_db08291c" xml:space="preserve"><value>Hintergrundarbeit</value></data>
+  <data name="CSV_for_spreadsheets_24d1fd3a" xml:space="preserve"><value>CSV für Tabellenkalkulationen</value></data>
+  <data name="Critical_errors_only_dc996ab7" xml:space="preserve"><value>Nur kritische Fehler</value></data>
+  <data name="Cursor_of_the_newest_6f0c0ea9" xml:space="preserve"><value>Cursor des neuesten bereits angezeigten Eintrags (latest des vorherigen Aufrufs); weglassen für die neueste Datei.</value></data>
+  <data name="Debug_and_above_cf06b014" xml:space="preserve"><value>Debug und höher</value></data>
+  <data name="Delete_log_files_all_40a2ee4d" xml:space="preserve"><value>Protokolldateien löschen (alle oder die Tage vor olderThan) nach der eingegebenen Bestätigung "DELETE"; wird im Audit-Protokoll festgehalten.</value></data>
+  <data name="Download_the_filtered_entries_5cbc878e" xml:space="preserve"><value>Die gefilterten Einträge als JSON Lines (format=jsonl) oder als CSV für Tabellenkalkulationen (format=csv) herunterladen; auditiert.</value></data>
+  <data name="Download_the_whole_log_f934ee6d" xml:space="preserve"><value>Die vollständigen Protokolldateien eines Streams und Tagesbereichs als ZIP herunterladen; auditiert.</value></data>
+  <data name="Entries_per_page_f0d119e8" xml:space="preserve"><value>Einträge pro Seite.</value></data>
+  <data name="Errors_cb702378" xml:space="preserve"><value>Fehler</value></data>
+  <data name="Export_off_defaults_otherwise_6b56f0a3" xml:space="preserve"><value>Export aus (sonst Standardwerte)</value></data>
+  <data name="First_day_yyyy_MM_2456f720" xml:space="preserve"><value>Erster Tag (yyyy-MM-dd, UTC) der Dateien.</value></data>
+  <data name="Folder_sizes_files_oldest_0652f251" xml:space="preserve"><value>Ordner, Grössen, Dateien, ältester Tag, freier Speicherplatz und Warnungen des Protokollspeichers.</value></data>
+  <data name="Full_text_entries_whose_e03de5b0" xml:space="preserve"><value>Volltext: Einträge, deren Meldung, Ausnahme, Kategorie oder Werte diesen Text enthalten (ohne Beachtung der Gross-/Kleinschreibung).</value></data>
+  <data name="Grafana_Cloud_with_an_3a45669b" xml:space="preserve"><value>Grafana Cloud mit einem Zugriffstoken</value></data>
+  <data name="JSON_Lines_one_entry_049123b8" xml:space="preserve"><value>JSON Lines (ein Eintrag pro Zeile)</value></data>
+  <data name="Last_day_yyyy_MM_baea6650" xml:space="preserve"><value>Letzter Tag (yyyy-MM-dd, UTC) der Dateien.</value></data>
+  <data name="Live_tail_entries_after_22dcf897" xml:space="preserve"><value>Live-Verfolgung: Einträge nach dem Cursor 'after' (neueste zuerst) und der Cursor des neuesten Eintrags.</value></data>
+  <data name="Logs_ea2100dc" xml:space="preserve"><value>Protokolle</value></data>
+  <data name="Lowest_level_of_the_24bde2cf" xml:space="preserve"><value>Niedrigste Stufe der Einträge.</value></data>
+  <data name="MCP_53f13ae9" xml:space="preserve"><value>MCP</value></data>
+  <data name="OAuth_27f8943c" xml:space="preserve"><value>OAuth</value></data>
+  <data name="Observability_a37c9310" xml:space="preserve"><value>Observability</value></data>
+  <data name="Only_entries_of_requests_8272b573" xml:space="preserve"><value>Nur Einträge von Anfragen dieses Kanals.</value></data>
+  <data name="Only_entries_of_this_33f30adf" xml:space="preserve"><value>Nur Einträge dieses Benutzers (Benutzer-ID; im Sicherheitsprotokoll auch der Name des Akteurs).</value></data>
+  <data name="Only_entries_of_this_70b9a404" xml:space="preserve"><value>Nur Einträge dieses Traces (W3C-Trace-ID): alles, was eine Anfrage protokolliert hat.</value></data>
+  <data name="Only_entries_of_this_a70fbc80" xml:space="preserve"><value>Nur Einträge dieser ASP.NET Core-Anforderungs-ID.</value></data>
+  <data name="Only_entries_whose_category_c45b12f8" xml:space="preserve"><value>Nur Einträge, deren Kategorie mit diesem Text beginnt.</value></data>
+  <data name="Paging_cursor_older_entries_22bb6160" xml:space="preserve"><value>Paging-Cursor: ältere Einträge nach der Seite, die ihn als next zurückgegeben hat.</value></data>
+  <data name="Save_the_settings_they_cdbad4db" xml:space="preserve"><value>Die Einstellungen speichern; sie gelten sofort (auditiert, Header-Werte maskiert). headers: null behält bei, "" entfernt, name=value-Paare ersetzen.</value></data>
+  <data name="Search_the_stored_log_2a89a260" xml:space="preserve"><value>Die gespeicherten Protokolleinträge durchsuchen, neueste zuerst (next: der Cursor der folgenden Seite).</value></data>
+  <data name="Security_log_audit_events_bd3510d4" xml:space="preserve"><value>Sicherheitsprotokoll (Audit-Ereignisse, Anmeldungen)</value></data>
+  <data name="Send_a_test_signal_a56580ee" xml:space="preserve"><value>Pro ausgewähltem Signal ein Testsignal an den Endpunkt der übergebenen Einstellungen senden und Erfolg oder Fehler melden (auditiert).</value></data>
+  <data name="Send_filtered_entries_or_45b0b2cd" xml:space="preserve"><value>Gefilterte Einträge oder vollständige Dateien als ZIP per E-Mail senden (SMTP aus Administration → Benachrichtigungen, höchstens 10 MB); auditiert.</value></data>
+  <data name="Telemetry_export_and_log_41e769cc" xml:space="preserve"><value>Einstellungen für Telemetrie-Export und Protokollspeicher mit ihrem Zustand (Header-Werte werden nie zurückgegeben).</value></data>
+  <data name="Test_a_local_collector_aac6162a" xml:space="preserve"><value>Einen lokalen Collector testen</value></data>
+  <data name="The_whole_security_log_612426ff" xml:space="preserve"><value>Das gesamte Sicherheitsprotokoll</value></data>
+  <data name="Today_s_errors_1fe3ff98" xml:space="preserve"><value>Heutige Fehler</value></data>
+  <data name="Verify_the_hash_chain_06302ee3" xml:space="preserve"><value>Die Hash-Kette des Sicherheitsprotokolls prüfen (Brüche nennen Datei und Zeile).</value></data>
+  <data name="Web_UI_aadbcf9e" xml:space="preserve"><value>Web-Oberfläche</value></data>
+  <data name="Whether_a_folder_local_f22b5a11" xml:space="preserve"><value>Ob ein Ordner (lokal, verbundenes Laufwerk oder UNC-Freigabe) beschreibbar ist, und sein freier Speicherplatz.</value></data>
+  <data name="Which_log_the_application_c26809c0" xml:space="preserve"><value>Welches Protokoll: das Anwendungsprotokoll oder das Sicherheitsprotokoll.</value></data>
+  <data name="Whole_files_of_a_faab28f4" xml:space="preserve"><value>Vollständige Dateien einer Woche</value></data>
+  <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>Audit-Protokoll (neueste zuerst), filterbar nach Akteur, Aktion, Bereich, Kanal, Ziel und Zeit.</value></data>
+  <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor, target: Teil des Texts (ohne Gross-/Kleinschreibung; actor passt auch genau auf die Benutzer-ID); action: eine Aktion des Katalogs (findet auch Einträge, die vor einer Umbenennung unter ihrem alten Namen gespeichert wurden) oder ein Teil eines Namens; area: user, project, chat, ...; channel: ui|api|mcp|cli|system; from/to: UTC (to ausschliesslich); failuresOnly=true. X-Total-Count enthält die Anzahl der Treffer.</value></data>
+  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Das Audit-Protokoll als CSV (Standard) oder JSON mit den Filtern von GET /admin/audit exportieren (neueste zuerst, höchstens 100'000 Einträge; wird auditiert).</value></data>
+  <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: 0 (Standard) behält Audit-Einträge für immer. Ihr automatisches Löschen einzuschalten oder zu verkürzen braucht die zweite Bestätigung confirmAuditCleanup=true (ohne sie: 400 auf AuditRetentionDays); die Änderung und jede Bereinigung werden auditiert.</value></data>
+  <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>Nur Einträge, deren Akteur diesen Text enthält oder deren Benutzer-ID genau dieser Wert ist.</value></data>
+  <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>Eine Aktion des Katalogs (auch ihr Name vor einer Umbenennung) oder ein Teil eines Aktionsnamens.</value></data>
+  <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>Alle Aktionen eines Bereichs (user, project, chat, ...).</value></data>
+  <data name="Only_entries_that_arrived_8f01cbde" xml:space="preserve"><value>Nur Einträge, die über diesen Kanal kamen.</value></data>
+  <data name="User_interface_493fbaf2" xml:space="preserve"><value>Benutzeroberfläche</value></data>
+  <data name="Command_line_tool_b616e6d2" xml:space="preserve"><value>Befehlszeilenwerkzeug</value></data>
+  <data name="Scheduler_background_services_and_71ada2af" xml:space="preserve"><value>Zeitplaner, Hintergrunddienste und Start</value></data>
+  <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>Nur Einträge, deren Ziel diesen Text enthält.</value></data>
+  <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>Nur fehlgeschlagene Aktionen.</value></data>
+  <data name="Second_confirmation_for_turning_98258682" xml:space="preserve"><value>Zweite Bestätigung, um das automatische Löschen von Audit-Einträgen einzuschalten oder zu verkürzen (AuditRetentionDays).</value></data>
 </root>

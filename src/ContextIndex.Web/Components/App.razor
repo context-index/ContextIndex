@@ -24,6 +24,7 @@
     <link href="@Assets["css/layout.css"]" rel="stylesheet" />
     <link href="@Assets["css/forms.css"]" rel="stylesheet" />
     <link href="@Assets["css/utilities.css"]" rel="stylesheet" />
+    <link href="@Assets["css/motion.css"]" rel="stylesheet" />
     <link href="@Assets["ContextIndex.Web.styles.css"]" rel="stylesheet" />
     @* After the component styles: right-to-left overrides (Arabic). *@
     <link href="@Assets["css/rtl.css"]" rel="stylesheet" />
@@ -33,6 +34,9 @@
 <body>
     <Routes @rendermode="PageRenderMode" />
     <script type="module" src="@Assets["js/ci.js"]"></script>
+    <script src="@Assets["js/motion.js"]"></script>
+    @* Passkeys (WebAuthn): after ci.js, it adds window.ci.passkeys. *@
+    <script type="module" src="@Assets["js/passkeys.js"]"></script>
     <script src="_framework/blazor.web.js"></script>
 </body>
 </html>

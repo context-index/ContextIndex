@@ -69,6 +69,7 @@ public sealed class InstallationBackupService(DataPaths paths, EffectiveDatabase
         var partial = final + ".partial";
         Directory.CreateDirectory(partial);
         RestrictToOwner(partial);
+        var backupStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         var notes = new List<string>();
         try
         {
@@ -110,11 +111,13 @@ public sealed class InstallationBackupService(DataPaths paths, EffectiveDatabase
             await File.WriteAllTextAsync(Path.Combine(partial, ManifestFileName), JsonSerializer.Serialize(manifest, Json), cancellationToken);
             Directory.Move(partial, final);
             logger.LogInformation("Backup {Directory} created and verified ({Files} files)", final, manifest.Files.Count);
+            ContextIndex.Core.Diagnostics.ProductMetrics.Backup(true, System.Diagnostics.Stopwatch.GetElapsedTime(backupStarted).TotalSeconds);
             return new BackupResult(final, manifest);
         }
         catch
         {
             TryDelete(partial);
+            ContextIndex.Core.Diagnostics.ProductMetrics.Backup(false, System.Diagnostics.Stopwatch.GetElapsedTime(backupStarted).TotalSeconds);
             throw;
         }
     }

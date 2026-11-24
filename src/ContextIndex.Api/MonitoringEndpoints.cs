@@ -43,7 +43,7 @@ public static class MonitoringEndpoints
             .Produces<NotificationList>();
         api.MapPost("/notifications/{id:long}/acknowledge", async (HttpContext http, NotificationService notifications, long id) =>
                 Results.Ok(await notifications.AcknowledgeAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
-            .WithSummary("Acknowledge a notification (project alerts: project managers; system alerts: administrators).").Produces<NotificationItem>();
+            .Audited("notifications.acknowledged").WithSummary("Acknowledge a notification (project alerts: project managers; system alerts: administrators).").Produces<NotificationItem>();
 
         api.MapGet("/projects/{projectId}/indexing", async (HttpContext http, IndexingAnalyticsService analytics, string projectId, int? history) =>
                 Results.Ok(await analytics.GetAsync(await http.GetAccessScopeAsync(), projectId, history ?? 50, http.RequestAborted)))
@@ -89,14 +89,14 @@ public static class MonitoringEndpoints
                     new IndexLogQuery { Level = level, Stage = stage, File = file, Text = q }, http.RequestAborted);
                 return Results.File(System.Text.Encoding.UTF8.GetBytes(content), contentType, fileName);
             })
-            .WithSummary("Export the log of an indexing run as JSON or CSV (server paths redacted).")
+            .Audited("indexing.log-exported").WithSummary("Export the log of an indexing run as JSON or CSV (server paths redacted).")
             .Produces<string>(StatusCodes.Status200OK, "application/json", "text/csv");
         api.MapPost("/indexing/runs/{runId:guid}/retry-failed", async (HttpContext http, IndexingLogService logs, Guid runId, bool? fullRebuild) =>
             {
                 var result = await logs.RetryFailedAsync(await http.GetAccessScopeAsync(), runId, fullRebuild ?? false, http.RequestAborted);
                 return Results.Accepted(ApiEndpoints.IndexRunLocation(result.Run.Id), result);
             })
-            .WithSummary("Queue a run that retries the failed files of a run (project managers).")
+            .Audited("indexing.run-queued").WithSummary("Queue a run that retries the failed files of a run (project managers).")
             .Produces<RetryFailedResult>(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
     }
 
@@ -110,7 +110,7 @@ public static class MonitoringEndpoints
                 await settings.SaveAsync(value, scope.DisplayName, scope.UserId, http.RequestAborted);
                 return Results.Ok(value);
             })
-            .WithSummary("Replace the monitoring settings (validated, audited).").Produces<MonitoringSettings>();
+            .Audited("monitoring-settings.updated", "monitoring").WithSummary("Replace the monitoring settings (validated, audited).").Produces<MonitoringSettings>();
 
         admin.MapGet("/dashboard", async (HttpContext http, OperationsService operations) =>
                 Results.Ok(await operations.GetDashboardAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
@@ -160,7 +160,7 @@ public static class MonitoringEndpoints
                     _ => Results.Problem("format must be csv or json.", statusCode: StatusCodes.Status400BadRequest),
                 };
             })
-            .WithSummary("Export aggregated request analytics as CSV or JSON (aggregates only, no individual requests).")
+            .Audited("monitoring.requests-exported").WithSummary("Export aggregated request analytics as CSV or JSON (aggregates only, no individual requests).")
             .Produces<string>(StatusCodes.Status200OK, "text/csv", "application/json");
         admin.MapGet("/mcp", async (HttpContext http, RequestAnalyticsService requests, string? range, DateTimeOffset? from, DateTimeOffset? to, string? groupBy,
                 string? projectId, string? userId, string? apiKeyId, string? clientId, string? transport, int? maxGroups) =>
@@ -196,7 +196,7 @@ public static class MonitoringEndpoints
                     http.RequestAborted);
                 return Results.Created($"/api/v1/admin/monitoring/reference-queries/{created.Id}", created);
             })
-            .WithSummary("Add a reference query (query, expected document path, optional project and mode).").Produces<ReferenceQueryResult>(StatusCodes.Status201Created);
+            .Audited("reference-query.created").WithSummary("Add a reference query (query, expected document path, optional project and mode).").Produces<ReferenceQueryResult>(StatusCodes.Status201Created);
         admin.MapDelete("/reference-queries/{id:long}", async (HttpContext http, SearchQualityService quality, IAuditLog audit, long id) =>
             {
                 if (!await quality.DeleteReferenceQueryAsync(id, http.RequestAborted)) return Results.Problem("Reference query not found.", statusCode: StatusCodes.Status404NotFound);
@@ -205,10 +205,10 @@ public static class MonitoringEndpoints
                     http.RequestAborted);
                 return Results.NoContent();
             })
-            .WithSummary("Delete a reference query.").Produces(StatusCodes.Status204NoContent);
+            .Audited("reference-query.deleted").WithSummary("Delete a reference query.").Produces(StatusCodes.Status204NoContent);
         admin.MapPost("/reference-queries/evaluate", async (HttpContext http, SearchQualityService quality) =>
                 Results.Ok(await quality.EvaluateAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
-            .WithSummary("Run every reference query against the live index (top 10) and store rank and latency.").Produces<ReferenceEvaluationSummary>();
+            .Audited("reference-query.evaluated").WithSummary("Run every reference query against the live index (top 10) and store rank and latency.").Produces<ReferenceEvaluationSummary>();
 
         admin.MapGet("/models", async (HttpContext http, ModelPerformanceService models, bool? check) =>
                 Results.Ok(await models.GetAsync(check ?? false, http.RequestAborted)))
@@ -228,7 +228,7 @@ public static class MonitoringEndpoints
                 if (contentType.StartsWith("text/html", StringComparison.Ordinal)) http.Response.Headers.ContentSecurityPolicy = DiagnosticsHtmlReport.ContentSecurityPolicy + "; sandbox";
                 return Results.File(content, contentType, fileName);
             })
-            .WithSummary("Download a sanitized diagnostics package: format=zip (default: diagnostics.json and CSV files), html (a self-contained report) or pdf (the same report). Identical redaction in every format.")
+            .Audited("diagnostics.exported").WithSummary("Download a sanitized diagnostics package: format=zip (default: diagnostics.json and CSV files), html (a self-contained report) or pdf (the same report). Identical redaction in every format.")
             .Produces<byte[]>(StatusCodes.Status200OK, "application/zip", "text/html", "application/pdf");
         admin.MapPost("/alerts/evaluate", async (HttpContext http, IServiceProvider services) =>
             {
@@ -237,15 +237,15 @@ public static class MonitoringEndpoints
                 await evaluator.EvaluateOnceAsync(http.RequestAborted);
                 return Results.Ok(await services.GetRequiredService<NotificationService>().ListAsync(await http.GetAccessScopeAsync(), false, null, 100, http.RequestAborted));
             })
-            .WithSummary("Evaluate the alert thresholds now and return the open notifications.").Produces<NotificationList>().ProducesProblem(StatusCodes.Status409Conflict);
+            .Audited("monitoring.alerts-evaluated").WithSummary("Evaluate the alert thresholds now and return the open notifications.").Produces<NotificationList>().ProducesProblem(StatusCodes.Status409Conflict);
         admin.MapPost("/retention/run", async (HttpContext http, MonitoringMaintenance maintenance, IAuditLog audit) =>
             {
                 var result = await maintenance.RunAsync(http.RequestAborted);
                 var scope = await http.GetAccessScopeAsync();
-                await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "monitoring.retention-run", Target = "monitoring" }, http.RequestAborted);
+                await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "monitoring.retention-completed", Target = "monitoring" }, http.RequestAborted);
                 return Results.Ok(result);
             })
-            .WithSummary("Apply the monitoring retention now (otherwise daily).").Produces<MonitoringCleanupResult>();
+            .Audited("monitoring.retention-completed").WithSummary("Apply the monitoring retention now (otherwise daily).").Produces<MonitoringCleanupResult>();
     }
 
     private static readonly System.Text.Json.JsonSerializerOptions ExportJson = new(System.Text.Json.JsonSerializerDefaults.Web) { WriteIndented = true };

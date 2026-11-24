@@ -1,0 +1,42 @@
+@page "/account/sign-in-link/confirm"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@inject IStringLocalizer<SharedResource> L
+@* The page a sign-in link opens. Opening it signs nobody in (mail scanners that fetch links use nothing up): the button posts the link,
+   and it works only in the browser that asked for it. *@
+
+<PageTitle>@L["SignInLinkTitle"] · ContextIndex</PageTitle>
+
+<div class="ci-stack ci-stack-sm">
+    <h1>@L["SignInLinkTitle"]</h1>
+</div>
+@if (Error is not null || string.IsNullOrEmpty(Token))
+{
+    <Callout Tone="Tone.Error" Live="true" data-testid="sign-in-link-invalid">@L[Error == "browser" ? "SignInLinkOtherBrowser" : "SignInLinkInvalid"]</Callout>
+    <div class="ci-auth-links">
+        <a href="/account/sign-in-link">@L["SignInLinkRequestNew"]</a>
+        <a href="/account/login">@L["BackToSignIn"]</a>
+    </div>
+}
+else
+{
+    <p class="ci-text-2">@L["SignInLinkConfirmIntro"]</p>
+    <form method="post" action="/account/sign-in-link/confirm" class="ci-stack" data-testid="sign-in-link-confirm-form">
+        <AntiforgeryToken />
+        <input type="hidden" name="token" value="@Token" />
+        <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.ArrowRight" data-testid="sign-in-link-continue">@L["SignInLinkContinue"]</Button>
+    </form>
+}
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromQuery] private string? Token { get; set; }
+    [SupplyParameterFromQuery] private string? Error { get; set; }
+
+    protected override void OnInitialized()
+    {
+        // The link's token is on this response only: never cached, never sent as a referrer (Referrer-Policy: no-referrer).
+        HttpContext.Response.Headers.CacheControl = "no-store";
+    }
+}

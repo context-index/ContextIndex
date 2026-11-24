@@ -15,7 +15,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace ContextIndex.IntegrationTests.Indexing;
 
 /// <summary>
-/// A mixed project indexed with the built-in analyzers: the Tree-sitter languages (TypeScript, Python, Go, Java) get their call graph
+/// A mixed project indexed with the built-in analyzers: the Tree-sitter languages (TypeScript, Vue, Python, Go, Java, Rust, PHP, Ruby, C,
+/// C++, Scala, shell) get their call graph
 /// within and across files, the other languages keep their analyzers, nothing is unresolved, impact analysis follows the calls, and
 /// switching the Tree-sitter analyzer off and on re-analyzes exactly its files.
 /// </summary>
@@ -58,6 +59,26 @@ public sealed class TreeSitterIndexingTests
         Write("java/com/acme/OwnerController.java",
             "package com.acme;\nclass OwnerController {\n    String show(Owner owner) {\n        return owner.getName();\n    }\n}\n");
         Write("android/Main.kt", "package com.acme\nclass Main {\n    fun run() {}\n}\n");
+        Write("web/src/OrderView.vue",
+            "<template><div /></template>\n<script setup lang=\"ts\">\nimport { OrderRepo } from './repo'\nfunction persist(repo: OrderRepo) {\n  repo.save(null as any)\n}\n</script>\n");
+        Write("rust/src/store.rs", "pub struct Store;\n\nimpl Store {\n    pub fn save(&self) {}\n}\n");
+        Write("rust/src/lib.rs", "mod store;\nuse crate::store::Store;\n\npub fn run(s: &Store) {\n    s.save();\n}\n");
+        Write("php/src/Mailer.php", "<?php\nnamespace App;\nclass Mailer {\n    public function send() {}\n}\n");
+        Write("php/src/Shop.php", "<?php\nnamespace App;\nclass Shop {\n    public function notify(Mailer $m) {\n        $m->send();\n    }\n}\n");
+        Write("ruby/lib/ledger.rb", "class Ledger\n  def write; end\nend\n");
+        Write("ruby/lib/cart.rb", "class Cart\n  def add\n    ledger = Ledger.new\n    ledger.write\n  end\nend\n");
+        Write("c/util.c", "int add(int a, int b) { return a + b; }\n");
+        Write("c/main.c", "#include \"util.h\"\nint main(void) { return add(1, 2); }\n");
+        Write("cpp/shape.hpp", "namespace geo {\nclass Shape {\npublic:\n    double area() const { return 0; }\n};\n}\n");
+        Write("cpp/draw.cpp", "#include \"shape.hpp\"\nnamespace geo {\ndouble draw(const Shape& s) { return s.area(); }\n}\n");
+        Write("scala/Greeter.scala", "package app\nclass Greeter {\n  def greet(): String = \"hi\"\n}\n");
+        Write("scala/Main.scala", "package app\nobject Main {\n  def run(g: Greeter): String = g.greet()\n}\n");
+        Write("scripts/lib.sh", "log() {\n  echo \"$@\"\n}\n");
+        Write("scripts/build.sh", "#!/bin/sh\n. ./lib.sh\nbuild() {\n  log building\n}\n");
+        Write("haskell/src/Shop/Tax.hs", "module Shop.Tax (rate) where\n\nrate :: Int -> Int\nrate x = x\n");
+        Write("haskell/src/Shop/Price.hs", "module Shop.Price where\n\nimport Shop.Tax (rate)\n\ngross :: Int -> Int\ngross n = rate n + n\n");
+        Write("julia/src/ops.jl", "add(a, b) = a + b\n");
+        Write("julia/src/Calc.jl", "module Calc\ninclude(\"ops.jl\")\nfunction twice(x)\n    add(x, x)\nend\nend\n");
         Write("backend/Program.cs", "namespace Shop;\npublic static class Program { public static void Main() { } }\n");
         Write("README.md", "# Shop\n");
         return root;
@@ -90,6 +111,17 @@ public sealed class TreeSitterIndexingTests
             "corpus:tree-sitter-calls: function:cmd.server.main -calls-> function:store.new",
             "file: function:store.new -uses-> type:store.store",
             "corpus:tree-sitter-calls: method:com.acme.ownercontroller.show -calls-> method:com.acme.owner.getname",
+            "corpus:tree-sitter-calls: function:web.src.orderview.persist -calls-> method:web.src.repo.orderrepo.save",
+            "corpus:tree-sitter-calls: function:rust.run -calls-> method:store.store.save",
+            "corpus:tree-sitter-calls: method:app.shop.notify -calls-> method:app.mailer.send",
+            "corpus:tree-sitter-calls: method:cart.add -uses-> type:ledger",
+            "corpus:tree-sitter-calls: method:cart.add -calls-> method:ledger.write",
+            "corpus:tree-sitter-calls: function:main -calls-> function:add",
+            "corpus:tree-sitter-calls: function:geo.draw -calls-> method:geo.shape.area",
+            "corpus:tree-sitter-calls: method:app.main.run -calls-> method:app.greeter.greet",
+            "corpus:tree-sitter-calls: function:scripts.build.build -calls-> function:scripts.lib.log",
+            "corpus:tree-sitter-calls: function:shop.price.gross -calls-> function:shop.tax.rate",
+            "corpus:tree-sitter-calls: function:calc.calc.twice -calls-> function:ops.add",
         ];
         Assert.Equal(expected.Order(StringComparer.Ordinal), relations.Where(r => r.Kind is RelationKinds.Calls or RelationKinds.Uses && !r.FromKey.StartsWith("type:shop", StringComparison.Ordinal))
             .Select(r => $"{(r.Origin.StartsWith("corpus:", StringComparison.Ordinal) ? r.Origin : "file")}: {r.FromKey} -{r.Kind}-> {r.ToKey}")
@@ -133,8 +165,8 @@ public sealed class TreeSitterIndexingTests
             TreeSitterRuntime.EnabledOverride = null;
             TreeSitterRuntime.Reset();
             var on = await env.IndexAsync("shop");
-            // The nine TypeScript, Python, Go and Java files are analyzed once more; Kotlin, C# and Markdown keep their fingerprint.
-            Assert.Equal(9, on.FilesChanged);
+            // The 28 files of the Tree-sitter languages are analyzed once more; Kotlin, C# and Markdown keep their fingerprint.
+            Assert.Equal(28, on.FilesChanged);
             var (_, withCalls) = await ReadAsync(env);
             Assert.Contains(withCalls, r => r.FromKey == "method:web.src.service.orderservice.place" && r.ToKey == "method:web.src.repo.orderrepo.save");
             Assert.Equal(0, (await env.IndexAsync("shop")).FilesChanged);
@@ -147,20 +179,35 @@ public sealed class TreeSitterIndexingTests
     }
 
     [Fact]
-    public void Fingerprints_change_only_for_the_files_of_the_tree_sitter_languages()
+    public void Fingerprints_change_only_for_the_code_files_of_the_tree_sitter_and_structural_analyzers()
     {
-        // The previous release: the structural analyzer for every code file, no call graph.
+        // Before Tree-sitter: the structural analyzer 1.0.0 for every code file, no call graph.
         var previous = new AnalyzerRegistry(
-            BuiltInAnalyzers.ContentAnalyzers().Where(a => a is not (TreeSitterCodeAnalyzer or GenericCodeAnalyzer)).Append(new GenericCodeAnalyzer()),
+            BuiltInAnalyzers.ContentAnalyzers().Where(a => a is not (TreeSitterCodeAnalyzer or GenericCodeAnalyzer)).Append(new StructuralVersion("1.0.0")),
             BuiltInAnalyzers.CorpusAnalyzers().Where(a => a is not TreeSitterCallGraphAnalyzer), BuiltInAnalyzers.DiagramParsers(),
             BuiltInAnalyzers.FragmentAnalyzers(), NullLogger<AnalyzerRegistry>.Instance);
         var current = new AnalyzerRegistry(BuiltInAnalyzers.ContentAnalyzers(), BuiltInAnalyzers.CorpusAnalyzers(), BuiltInAnalyzers.DiagramParsers(),
             BuiltInAnalyzers.FragmentAnalyzers(), NullLogger<AnalyzerRegistry>.Instance);
         static SourceFileDescriptor File(string path) => new(path, Path.GetExtension(path), 100, SourceKind.Mixed);
-        foreach (var path in new[] { "a.ts", "a.tsx", "a.js", "a.jsx", "a.mjs", "a.py", "a.java", "a.go" })
+        // Every code file is analyzed once more: Tree-sitter languages (new or version 1.1.0) and structural ones (version 1.1.0).
+        foreach (var path in new[] { "a.ts", "a.tsx", "a.js", "a.py", "a.java", "a.go", "a.rs", "a.rb", "a.php", "a.c", "a.h", "a.cpp", "a.scala", "a.sh", "a.hs", "a.jl",
+                     "a.vue", "a.svelte", "a.kt", "a.swift", "a.lua", "Dockerfile" })
             Assert.NotEqual(previous.FingerprintFor(File(path)), current.FingerprintFor(File(path)));
-        foreach (var path in new[] { "a.kt", "a.rs", "a.rb", "a.php", "a.vue", "a.sh", "Dockerfile", "a.yaml", "a.cs", "a.sql", "a.dart", "a.md" })
+        // Configuration, documentation and the dedicated analyzers keep their fingerprint.
+        foreach (var path in new[] { "a.yaml", "a.json", "a.toml", "a.cs", "a.sql", "a.dart", "a.md" })
             Assert.Equal(previous.FingerprintFor(File(path)), current.FingerprintFor(File(path)));
+    }
+
+    /// <summary>The structural analyzer as an earlier version (its fingerprint), for the files it claims now.</summary>
+    private sealed class StructuralVersion(string version) : IContentAnalyzer
+    {
+        private readonly GenericCodeAnalyzer inner = new();
+        public string Id => inner.Id;
+        public string DisplayName => inner.DisplayName;
+        public string Version => version;
+        public int Priority => inner.Priority;
+        public bool CanAnalyze(SourceFileDescriptor file) => inner.CanAnalyze(file);
+        public Task<DocumentAnalysis> AnalyzeAsync(AnalysisContext context, SourceFile file, CancellationToken cancellationToken) => inner.AnalyzeAsync(context, file, cancellationToken);
     }
 
     private static Task<(IReadOnlyList<EntityRecord> Entities, IReadOnlyList<RelationRecord> Relations)> ReadAsync(TestEnvironment env) =>

@@ -18,12 +18,14 @@ The local AI chat runs on the CPU on macOS (Apple Silicon's CPU is fast; Context
 
 ## 1. Download and verify {#1-download-and-verify}
 
-Download `contextindex-<version>-osx-arm64.tar.gz` and `SHA256SUMS` from the project's GitHub Releases page, then:
+Download `contextindex-<version>-osx-arm64.tar.gz` and `SHA256SUMS.txt` from the project's GitHub Releases page, then:
 
 ```bash
-shasum -a 256 -c SHA256SUMS --ignore-missing
+grep '  contextindex-<version>-osx-arm64.tar.gz$' SHA256SUMS.txt | shasum -a 256 -c
 # contextindex-<version>-osx-arm64.tar.gz: OK
 ```
+
+Recommended: check the signature of `SHA256SUMS.txt` with cosign ([Verify a download](./verify-download#signature)).
 
 ## 2. Extract {#2-extract}
 
@@ -36,7 +38,7 @@ tar -xzf contextindex-<version>-osx-arm64.tar.gz -C ~/Applications/ContextIndex
 
 The binaries are ad-hoc signed but **not notarized**. Files downloaded with a browser carry the quarantine attribute, and Gatekeeper
 refuses to run them (*"ContextIndex.Web" cannot be opened because the developer cannot be verified*, or the native libraries fail to
-load). After checking the download with `SHA256SUMS`, remove the attribute from the whole folder:
+load). After checking the download with `SHA256SUMS.txt`, remove the attribute from the whole folder:
 
 ```bash
 xattr -dr com.apple.quarantine ~/Applications/ContextIndex/contextindex-<version>-osx-arm64

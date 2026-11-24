@@ -53,7 +53,7 @@ public static class ChatEndpoints
                 var created = await service.CreateAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted);
                 return Results.Created($"/api/v1/chat/conversations/{created.Conversation.Id}", created);
             })
-            .WithSummary("Create a conversation with a scope (project: one project, projects: several, all: every readable project), the answer modes " +
+            .Audited("chat.conversation-created").WithSummary("Create a conversation with a scope (project: one project, projects: several, all: every readable project), the answer modes " +
                          "(projectSearch, webSearch; null = the administrator's defaults), an optional (activated) model and options within the administrator's limits.")
             .Produces<ChatConversationDetails>(StatusCodes.Status201Created);
 
@@ -64,7 +64,7 @@ public static class ChatEndpoints
 
         chat.MapPatch("/conversations/{id:guid}", async (HttpContext http, ChatService service, Guid id, UpdateConversationRequest request) =>
                 Results.Ok(await service.UpdateAsync(await http.GetAccessScopeAsync(), id, request, http.RequestAborted)))
-            .WithSummary("Rename a conversation or change its model, scope, answer modes (projectSearch, webSearch) or generation options " +
+            .Audited("chat.conversation-updated").WithSummary("Rename a conversation or change its model, scope, answer modes (projectSearch, webSearch) or generation options " +
                          "(null fields are unchanged; an empty model selects the default; the chosen model is preselected for the caller's next conversation).")
             .Produces<ChatConversationDetails>();
 
@@ -73,11 +73,11 @@ public static class ChatEndpoints
                 await service.DeleteAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
                 return Results.NoContent();
             })
-            .WithSummary("Delete a conversation with all its messages.").Produces(StatusCodes.Status204NoContent);
+            .Audited("chat.conversation-deleted").WithSummary("Delete a conversation with all its messages.").Produces(StatusCodes.Status204NoContent);
 
         chat.MapDelete("/conversations", async (HttpContext http, ChatService service) =>
                 Results.Ok(new DeletedCount(await service.DeleteAllAsync(await http.GetAccessScopeAsync(), http.RequestAborted))))
-            .WithSummary("Delete all conversations of the caller.").Produces<DeletedCount>();
+            .Audited("chat.conversations-deleted").WithSummary("Delete all conversations of the caller.").Produces<DeletedCount>();
 
         chat.MapPost("/conversations/{id:guid}/messages", async (HttpContext http, ChatService service, Guid id, AskRequest request,
                 IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions> json) =>
@@ -109,7 +109,7 @@ public static class ChatEndpoints
                 while (await events.MoveNextAsync()) await WriteAsync(events.Current);
                 return Results.Empty;
             })
-            .WithSummary("Ask a question (or regenerate=true: replace the last answer); the answer streams as server-sent events " +
+            .Audited("chat.question-asked").WithSummary("Ask a question (or regenerate=true: replace the last answer); the answer streams as server-sent events " +
                          "(started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).")
             .WithDescription("Each SSE event carries a JSON ChatStreamEvent. The question is stored first; the answer is stored when the stream ends " +
                              "(also when the client disconnects or stops it: status stopped). uiLanguage (optional, two-letter code) is the language for " +
@@ -132,7 +132,7 @@ public static class ChatEndpoints
                 await service.StopAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
                 return Results.NoContent();
             })
-            .WithSummary("Stop the answer that is being generated (the partial answer is stored with status stopped).")
+            .Audited("chat.answer-stopped").WithSummary("Stop the answer that is being generated (the partial answer is stored with status stopped).")
             .Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status409Conflict);
 
         chat.MapPost("/conversations/{id:guid}/viewed", async (HttpContext http, ChatService service, Guid id) =>
@@ -149,7 +149,7 @@ public static class ChatEndpoints
 
         chat.MapPut("/conversations/{id:guid}/memory", async (HttpContext http, ChatService service, Guid id, UpdateMemoryRequest request) =>
                 Results.Ok(await service.UpdateMemoryAsync(await http.GetAccessScopeAsync(), id, request, http.RequestAborted)))
-            .WithSummary("Switch the conversation's memory on or off and/or replace its Markdown (an empty text clears it). Secret-like values are " +
+            .Audited("chat.memory-updated").WithSummary("Switch the conversation's memory on or off and/or replace its Markdown (an empty text clears it). Secret-like values are " +
                          "replaced before saving (redacted=true in the response); at most 20,000 characters.")
             .Produces<ChatMemoryView>().ProducesProblem(StatusCodes.Status409Conflict);
 
@@ -158,11 +158,11 @@ public static class ChatEndpoints
                 var memory = await service.GetMemoryAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
                 return Results.File(System.Text.Encoding.UTF8.GetBytes(memory.Memory), "text/markdown; charset=utf-8", $"chat-memory-{id:N}.md");
             })
-            .WithSummary("Export the conversation's memory as a Markdown file.").Produces<string>(StatusCodes.Status200OK, "text/markdown");
+            .Audited("chat.memory-exported").WithSummary("Export the conversation's memory as a Markdown file.").Produces<string>(StatusCodes.Status200OK, "text/markdown");
 
         chat.MapPost("/conversations/{id:guid}/messages/{messageId:long}/memory-proposal", async (HttpContext http, ChatService service, Guid id, long messageId) =>
                 Results.Ok(await service.AcceptMemoryProposalAsync(await http.GetAccessScopeAsync(), id, messageId, http.RequestAborted)))
-            .WithSummary("Accept the note an answer proposes for the memory (after a question like 'remember that ...'): it is appended and the memory is switched on.")
+            .Audited("chat.memory-proposal-accepted").WithSummary("Accept the note an answer proposes for the memory (after a question like 'remember that ...'): it is appended and the memory is switched on.")
             .Produces<ChatMemoryView>();
 
         chat.MapDelete("/conversations/{id:guid}/messages/{messageId:long}/memory-proposal", async (HttpContext http, ChatService service, Guid id, long messageId) =>
@@ -170,12 +170,12 @@ public static class ChatEndpoints
                 await service.DismissMemoryProposalAsync(await http.GetAccessScopeAsync(), id, messageId, http.RequestAborted);
                 return Results.NoContent();
             })
-            .WithSummary("Dismiss a proposed memory note (nothing is stored).").Produces(StatusCodes.Status204NoContent);
+            .Audited("chat.memory-proposal-dismissed").WithSummary("Dismiss a proposed memory note (nothing is stored).").Produces(StatusCodes.Status204NoContent);
 
         chat.MapPost("/conversations/{id:guid}/messages/{messageId:long}/consent", async (HttpContext http, ChatService service, Guid id, long messageId,
                 ChatConsentRequest request) =>
                 Results.Ok(await service.ResolveConsentAsync(await http.GetAccessScopeAsync(), id, messageId, request, http.RequestAborted)))
-            .WithSummary("Allow (allow=true; projectIds: some of the listed projects, null or empty = all readable projects; once=true: for this answer " +
+            .Audited("chat.consent-granted").WithSummary("Allow (allow=true; projectIds: some of the listed projects, null or empty = all readable projects; once=true: for this answer " +
                          "only, not remembered) or decline an open access request ('consent-required'). Allowing re-checks the permissions and switches " +
                          "the conversation to 'My projects' with that scope (allowing once leaves the conversation's scope unchanged); then answer the " +
                          "question again with consentMessageId on POST .../messages.")
@@ -184,7 +184,7 @@ public static class ChatEndpoints
         chat.MapPut("/conversations/{id:guid}/messages/{messageId:long}/feedback", async (HttpContext http, ChatService service, Guid id, long messageId,
                 ChatFeedbackRequest request) =>
                 Results.Ok(await service.SetFeedbackAsync(await http.GetAccessScopeAsync(), id, messageId, request, http.RequestAborted)))
-            .WithSummary("Rate an answer as helpful ('up') or not helpful ('down'); an empty value removes the rating.")
+            .Audited("chat.feedback-saved").WithSummary("Rate an answer as helpful ('up') or not helpful ('down'); an empty value removes the rating.")
             .Produces<ChatMessageView>().ProducesProblem(StatusCodes.Status400BadRequest);
 
         chat.MapGet("/memory", async (HttpContext http, ChatService service) =>
@@ -193,7 +193,7 @@ public static class ChatEndpoints
 
         chat.MapPut("/memory", async (HttpContext http, ChatService service, UpdateMemoryRequest request) =>
                 Results.Ok(await service.UpdateUserMemoryAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
-            .WithSummary("Switch the caller's memory for all conversations on or off and/or replace its Markdown (redacted, at most 20,000 characters).")
+            .Audited("chat.memory-updated", "user memory").WithSummary("Switch the caller's memory for all conversations on or off and/or replace its Markdown (redacted, at most 20,000 characters).")
             .Produces<ChatMemoryView>().ProducesProblem(StatusCodes.Status409Conflict);
 
         chat.MapGet("/memory.md", async (HttpContext http, ChatService service) =>
@@ -201,7 +201,7 @@ public static class ChatEndpoints
                 var memory = await service.GetUserMemoryAsync(await http.GetAccessScopeAsync(), http.RequestAborted);
                 return Results.File(System.Text.Encoding.UTF8.GetBytes(memory.Memory), "text/markdown; charset=utf-8", "chat-memory.md");
             })
-            .WithSummary("Export the caller's memory for all conversations as a Markdown file.").Produces<string>(StatusCodes.Status200OK, "text/markdown");
+            .Audited("chat.memory-exported", "user memory").WithSummary("Export the caller's memory for all conversations as a Markdown file.").Produces<string>(StatusCodes.Status200OK, "text/markdown");
 
         chat.MapGet("/usage", async (HttpContext http, ChatAnalyticsService analytics, [FromQuery] string? range, [FromQuery] string? model,
                 [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to) =>
@@ -216,7 +216,7 @@ public static class ChatEndpoints
                 var rows = await analytics.ExportAsync(scope, new ChatUsageQuery { Range = range, From = from, To = to, Model = model, OwnOnly = true }, http.RequestAborted);
                 return Results.File(System.Text.Encoding.UTF8.GetBytes(ChatAnalyticsService.ToCsv(rows, _ => scope.DisplayName)), "text/csv; charset=utf-8", "my-chat-usage.csv");
             })
-            .WithSummary("The caller's own chat usage per day and model as CSV (no question or answer text).").Produces<string>(StatusCodes.Status200OK, "text/csv");
+            .Audited("chat.usage-exported").WithSummary("The caller's own chat usage per day and model as CSV (no question or answer text).").Produces<string>(StatusCodes.Status200OK, "text/csv");
 
         MapAdministration(app);
         return app;
@@ -240,13 +240,13 @@ public static class ChatEndpoints
 
         admin.MapPost("/gpu/retry", async (HttpContext http, ChatAdministrationService service) =>
                 Results.Ok(await service.RetryGpuAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
-            .WithSummary("Retry GPU: forget a remembered GPU failure (failed initialization, failed or slower self-test, device lost) and probe the " +
+            .Audited("chat.gpu-retried").WithSummary("Retry GPU: forget a remembered GPU failure (failed initialization, failed or slower self-test, device lost) and probe the " +
                          "Vulkan devices again; the next model load plans again (audited).")
             .Produces<AccelerationStatus>();
 
         admin.MapPut("/settings", async (HttpContext http, ChatAdministrationService service, SaveChatSettingsRequest request) =>
                 Results.Ok(await service.SaveSettingsAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
-            .WithSummary("Enable the chat; default, activated and per-project models; generation defaults and per-conversation limits, context, CPU/GPU, " +
+            .Audited("chat.settings-changed", "chat").WithSummary("Enable the chat; default, activated and per-project models; generation defaults and per-conversation limits, context, CPU/GPU, " +
                          "concurrency, queue, timeout, retention, memory, web search and endpoint settings (audited). Allowing remote endpoints requires " +
                          "remoteEndpointsConsent=true; enabling web search requires webSearchConsent=true.")
             .Produces<ChatSettings>();
@@ -264,7 +264,7 @@ public static class ChatEndpoints
                 var started = await service.StartDownloadAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted);
                 return Results.Accepted("/api/v1/admin/chat/downloads", started);
             })
-            .WithSummary("Start or resume a download (licenseAccepted=true required; audited). HTTPS from Hugging Face only, SHA-256 verified, atomic installation.")
+            .Audited("chat.model-download-started").WithSummary("Start or resume a download (licenseAccepted=true required; audited). HTTPS from Hugging Face only, SHA-256 verified, atomic installation.")
             .Produces<ChatDownloadProgress>(StatusCodes.Status202Accepted).ProducesProblem(StatusCodes.Status409Conflict);
 
         admin.MapDelete("/downloads/{modelId}", async (HttpContext http, ChatAdministrationService service, string modelId, [FromQuery] bool? discard) =>
@@ -272,25 +272,25 @@ public static class ChatEndpoints
                 await service.CancelDownloadAsync(await http.GetAccessScopeAsync(), modelId, discard ?? false);
                 return Results.NoContent();
             })
-            .WithSummary("Cancel a download (the partial file is kept for a resume) or discard it (discard=true).").Produces(StatusCodes.Status204NoContent);
+            .Audited("chat.model-download-cancelled").WithSummary("Cancel a download (the partial file is kept for a resume) or discard it (discard=true).").Produces(StatusCodes.Status204NoContent);
 
         admin.MapDelete("/models/{modelId}", async (HttpContext http, ChatAdministrationService service, string modelId) =>
             {
                 await service.DeleteModelAsync(await http.GetAccessScopeAsync(), modelId);
                 return Results.NoContent();
             })
-            .WithSummary("Remove an installed model (unloaded first; refused while it generates).").Produces(StatusCodes.Status204NoContent);
+            .Audited("chat.model-deleted").WithSummary("Remove an installed model (unloaded first; refused while it generates).").Produces(StatusCodes.Status204NoContent);
 
         admin.MapPost("/models/{modelId}/verify", async (HttpContext http, ChatAdministrationService service, string modelId) =>
             {
                 var (valid, message) = await service.VerifyModelAsync(await http.GetAccessScopeAsync(), modelId, http.RequestAborted);
                 return Results.Ok(new VerifyResult(valid, message));
             })
-            .WithSummary("Compute the SHA-256 of an installed model; a manually copied catalog file becomes a verified installation.").Produces<VerifyResult>();
+            .Audited("chat.model-verified").WithSummary("Compute the SHA-256 of an installed model; a manually copied catalog file becomes a verified installation.").Produces<VerifyResult>();
 
         admin.MapPut("/models/{model}/device", async (HttpContext http, ChatAdministrationService service, string model, SetModelDeviceRequest request) =>
                 Results.Ok(await service.SetModelDeviceAsync(await http.GetAccessScopeAsync(), Uri.UnescapeDataString(model), request, http.RequestAborted)))
-            .WithSummary("Set one model's own device: null (automatic: the default GPU for all models), \"cpu\" or \"gpu:<stable id>\" of a detected, usable GPU. " +
+            .Audited("chat.model-device-pinned").WithSummary("Set one model's own device: null (automatic: the default GPU for all models), \"cpu\" or \"gpu:<stable id>\" of a detected, usable GPU. " +
                          "Only this model's device changes (its other settings and every other setting stay as stored, also under a concurrent settings " +
                          "save). Validated and audited (chat.model-device-pinned). A loaded model keeps its device until Reload (or its next idle use); " +
                          "applies says when it takes effect.")
@@ -305,7 +305,7 @@ public static class ChatEndpoints
 
         admin.MapPost("/runtime/load", async (HttpContext http, ChatAdministrationService service, LoadModelRequest request) =>
                 Results.Ok(await service.LoadAsync(await http.GetAccessScopeAsync(), request.Model, http.RequestAborted)))
-            .WithSummary("Load a model into memory ahead of the first question, next to the models already loaded (within the number of loaded models and the " +
+            .Audited("chat.model-loaded").WithSummary("Load a model into memory ahead of the first question, next to the models already loaded (within the number of loaded models and the " +
                          "memory budget; idle models may be unloaded to make room). Audited.").Produces<BackendStatus>();
 
         admin.MapPost("/runtime/reload", async (HttpContext http, ChatAdministrationService service, LoadModelRequest request) =>
@@ -313,11 +313,11 @@ public static class ChatEndpoints
                 await service.ReloadAsync(await http.GetAccessScopeAsync(), request.Model, http.RequestAborted);
                 return Results.NoContent();
             })
-            .WithSummary("Load a model again (new settings, a fresh GPU plan); refused with 409 while it generates. Audited.").Produces(StatusCodes.Status204NoContent);
+            .Audited("chat.model-reloaded").WithSummary("Load a model again (new settings, a fresh GPU plan); refused with 409 while it generates. Audited.").Produces(StatusCodes.Status204NoContent);
 
         admin.MapPost("/runtime/eject", async (HttpContext http, ChatAdministrationService service, EjectModelRequest request) =>
                 Results.Ok(await service.EjectAsync(await http.GetAccessScopeAsync(), request)))
-            .WithSummary("Unload one model. It waits for the model's running answers (new questions wait and load it again when automatic loading allows it); " +
+            .Audited("chat.model-unloaded").WithSummary("Unload one model. It waits for the model's running answers (new questions wait and load it again when automatic loading allows it); " +
                          "force=true stops them at once with a clear message. Audited.").Produces<EjectResult>();
 
         admin.MapPost("/runtime/unload", async (HttpContext http, ChatAdministrationService service) =>
@@ -325,7 +325,7 @@ public static class ChatEndpoints
                 await service.UnloadAsync(await http.GetAccessScopeAsync());
                 return Results.NoContent();
             })
-            .WithSummary("Unload every loaded model (each waits for its running answers).").Produces(StatusCodes.Status204NoContent);
+            .Audited("chat.model-unloaded", "all models").WithSummary("Unload every loaded model (each waits for its running answers).").Produces(StatusCodes.Status204NoContent);
 
         admin.MapGet("/huggingface/search", async (HttpContext http, ChatAdministrationService service, [FromQuery] string q) =>
                 Results.Ok(await service.SearchAsync(await http.GetAccessScopeAsync(), q, http.RequestAborted)))
@@ -345,7 +345,7 @@ public static class ChatEndpoints
 
         admin.MapPost("/web-search/test", async (HttpContext http, ChatAdministrationService service, WebSearchSettings settings) =>
                 Results.Ok(await service.TestWebSearchAsync(await http.GetAccessScopeAsync(), settings, http.RequestAborted)))
-            .WithSummary("Test the web search provider with the query \"test\" (the settings need not be saved): JSON format disabled, rate limited, unreachable or the number of results.")
+            .Audited("chat.web-search-tested").WithSummary("Test the web search provider with the query \"test\" (the settings need not be saved): JSON format disabled, rate limited, unreachable or the number of results.")
             .Produces<WebSearchTestResult>();
 
         admin.MapGet("/analytics", async (HttpContext http, ChatAnalyticsService analytics, [FromQuery] string? range, [FromQuery] string? userId, [FromQuery] string? model, [FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to) =>
@@ -357,7 +357,7 @@ public static class ChatEndpoints
                 var rows = await analytics.ExportAsync(await http.GetAccessScopeAsync(), new ChatUsageQuery { Range = range, From = from, To = to, UserId = userId, Model = model }, http.RequestAborted);
                 return Results.File(System.Text.Encoding.UTF8.GetBytes(ChatAnalyticsService.ToCsv(rows)), "text/csv; charset=utf-8", "chat-usage.csv");
             })
-            .WithSummary("Chat usage per day, user and model as CSV.").Produces<string>(StatusCodes.Status200OK, "text/csv");
+            .Audited("chat.analytics-exported").WithSummary("Chat usage per day, user and model as CSV.").Produces<string>(StatusCodes.Status200OK, "text/csv");
 
         admin.MapGet("/huggingface/repository", async (HttpContext http, ChatAdministrationService service, [FromQuery] string repository,
                 [FromQuery] string? revision) =>
@@ -375,7 +375,7 @@ public static class ChatEndpoints
                 await service.SetSecretAsync(await http.GetAccessScopeAsync(), name, request.Value, http.RequestAborted);
                 return Results.NoContent();
             })
-            .WithSummary("Store a secret (huggingface-token for gated repositories; openai-api-key for the OpenAI-compatible endpoint), encrypted; audited without the value.")
+            .Audited("chat.secret-stored").WithSummary("Store a secret (huggingface-token for gated repositories; openai-api-key for the OpenAI-compatible endpoint), encrypted; audited without the value.")
             .Produces(StatusCodes.Status204NoContent);
 
         admin.MapDelete("/secrets/{name}", async (HttpContext http, ChatAdministrationService service, string name) =>
@@ -383,6 +383,6 @@ public static class ChatEndpoints
                 await service.SetSecretAsync(await http.GetAccessScopeAsync(), name, null, http.RequestAborted);
                 return Results.NoContent();
             })
-            .WithSummary("Remove a stored secret.").Produces(StatusCodes.Status204NoContent);
+            .Audited("chat.secret-removed").WithSummary("Remove a stored secret.").Produces(StatusCodes.Status204NoContent);
     }
 }

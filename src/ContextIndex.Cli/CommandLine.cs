@@ -15,7 +15,7 @@ public sealed record ParsedCommand(string? Command, IReadOnlyList<string> Argume
 public static class CommandLine
 {
     private static readonly HashSet<string> Flags = new(StringComparer.Ordinal)
-        { "full", "help", "accept-license", "version", "status", "confirm-backup", "skip-backup", "management-only", "allow-unverified", "json", "no-start" };
+        { "full", "help", "accept-license", "version", "status", "confirm-backup", "skip-backup", "management-only", "allow-unverified", "json", "no-start", "new" };
 
     /// <summary>Usage of <c>projects add</c> (the error of a call without an id); the same folder specification as <see cref="Usage"/>.</summary>
     public const string ProjectsAddUsage =
@@ -25,7 +25,7 @@ public static class CommandLine
     private static readonly Dictionary<string, string[]> CommandOptions = new(StringComparer.Ordinal)
     {
         ["mcp"] = [], ["index"] = ["full"], ["search"] = ["project", "mode", "limit"], ["projects"] = ["name", "schedule", "folder"],
-        ["setup-admin"] = ["display-name", "email"], ["reset-password"] = [], ["unlock"] = [], ["models"] = ["accept-license"],
+        ["setup-admin"] = ["display-name", "email"], ["setup-token"] = ["new"], ["reset-password"] = [], ["reset-sign-in-methods"] = [], ["unlock"] = [], ["models"] = ["accept-license"],
         ["plugins"] = ["allow-unverified"], ["version"] = [], ["migrate"] = ["status", "confirm-backup", "skip-backup"],
         ["backup"] = ["output", "management-only"], ["info"] = ["json"],
         ["service"] = ["web", "name", "account", "user", "no-start"],
@@ -68,8 +68,13 @@ public static class CommandLine
                                                 (Auto|WorkingTree|Ref|RemoteMirror|None).
           projects remove <id>                  Remove a project and its index data (source files are never touched).
           setup-admin [user] [--display-name N] [--email E]   Create the first administrator (password via prompt
-                                                or CONTEXTINDEX_ADMIN_PASSWORD).
-          reset-password <user>                 Reset a user's password (also unlocks the account).
+                                                or CONTEXTINDEX_ADMIN_PASSWORD) and print its 10 recovery codes once.
+          setup-token [--new]                   Where to find the first-run setup token; --new issues a new one (valid 30
+                                                minutes, the previous one stops working) and prints it.
+          reset-password <user>                 Reset a user's password (also unlocks the account and ends its sessions; the
+                                                user saves new recovery codes at the next sign-in).
+          reset-sign-in-methods <user>          Remove a user's second factors and passkeys (also ends its sessions; the user
+                                                saves new recovery codes and sets up a second factor again if one is required).
           unlock <user>                         Clear a sign-in lockout.
           models list|download|verify|delete [model] [--accept-license]
                                                 Manage local embedding models (default: multilingual-e5-small). Models with

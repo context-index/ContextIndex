@@ -1,0 +1,178 @@
+@page "/account/two-factor/setup"
+@layout AuthLayout
+@attribute [Authorize(Policy = Policies.Interactive)]
+@attribute [ExcludeFromInteractiveRouting]
+@using System.Security.Claims
+@using ContextIndex.Modules.Identity.SignIn
+@using ContextIndex.Api
+@inject IStringLocalizer<SharedResource> L
+@inject SignInMethodService Methods
+@inject TwoFactorEnrollmentGate Gate
+@inject ContextIndex.Web.Security.SetupDatabaseResults Results
+@inject ContextIndex.Infrastructure.Configuration.ContextIndexOptions Options
+@* The required setup of a second factor (docs/SECURITY.md, "Sign-in methods"): an administrator requires one and the account has none of an
+   allowed kind (administrators: one besides SMS). Every other page leads here; signing out is the only other way. Shortly after the sign-in
+   no new confirmation is needed, later the current password is asked in the form. *@
+
+<PageTitle>@L["TwoFactorSetupTitle"] · ContextIndex</PageTitle>
+
+<div class="ci-stack ci-stack-sm">
+    <h1>@L["TwoFactorSetupTitle"]</h1>
+    <p class="ci-text-2">@L[required ? "TwoFactorSetupIntro" : "TwoFactorSetupDone"]</p>
+</div>
+
+@if (!required)
+{
+    @if (Done is not null)
+    {
+        <Callout Tone="Tone.Success" Live="true" data-testid="two-factor-setup-done">@L["TwoFactorSetupAdded"]</Callout>
+    }
+    <Button Variant="ButtonVariant.Primary" Href="@ContinueUrl" FullWidth="true" data-testid="two-factor-setup-continue">@L["Continue"]</Button>
+}
+else if (overview is not null)
+{
+    @if (DetailsText is { } details)
+    {
+        <Callout Tone="Tone.Error" Live="true" id="two-factor-setup-error" data-testid="two-factor-setup-error">@details</Callout>
+    }
+    @if (overview.Policy.AllowPasskeys)
+    {
+        <section class="ci-stack" aria-labelledby="setup-passkey" data-testid="two-factor-setup-passkey">
+            <h2 id="setup-passkey" class="ci-h3">@L["SignInKindPasskey"]</h2>
+            <p class="ci-small ci-text-2">@L["PasskeyExplanation"]</p>
+            @if (passkeyIssue is { } issue)
+            {
+                <Callout Tone="Tone.Info" Dense="true" data-testid="passkey-unavailable">@issue</Callout>
+            }
+            else
+            {
+                <div class="ci-field">
+                    <label for="passkey-name" class="ci-label">@L["SignInMethodName"]</label>
+                    <div class="ci-control"><input id="passkey-name" class="ci-input" maxlength="64" placeholder="@L["PasskeyNamePlaceholder"]" /></div>
+                </div>
+                @if (needsPassword)
+                {
+                    <div class="ci-field">
+                        <label for="passkey-password" class="ci-label ci-label-required">@L["CurrentPassword"]</label>
+                        <div class="ci-control"><input id="passkey-password" type="password" class="ci-input" autocomplete="current-password" maxlength="256" /></div>
+                    </div>
+                }
+                <Button Variant="ButtonVariant.Primary" FullWidth="true" Icon="@Icons.Fingerprint" data-ci-passkey-register data-name-field="passkey-name"
+                        data-password-field="@(needsPassword ? "passkey-password" : null)" data-error-target="setup-passkey-error"
+                        data-done-url="@(ContextIndex.Web.Security.SignInFlow.TwoFactorSetupPath + "?done=passkey&returnUrl=" + Uri.EscapeDataString(ContinueUrl))"
+                        data-testid="two-factor-setup-add-passkey">@L["PasskeyAdd"]</Button>
+                <p class="ci-small ci-text-2" id="setup-passkey-error" role="status" aria-live="polite" hidden
+                   data-cancelled="@L["PasskeyCancelled"]" data-failed="@L["PasskeyFailed"]" data-unsupported="@L["PasskeyUnsupportedBrowser"]" data-proof="@L["PasskeyProofRequired"]"></p>
+            }
+        </section>
+    }
+    @if (overview.Policy.AllowAuthenticatorApp && setup is not null)
+    {
+        <section class="ci-stack" aria-labelledby="setup-authenticator" data-testid="two-factor-setup-authenticator">
+            <h2 id="setup-authenticator" class="ci-h3">@L["SignInKindAuthenticator"]</h2>
+            <AuthenticatorSetupView Uri="@AuthenticatorUri" FormattedKey="@setup.FormattedKey" />
+            <form method="post" action="/account/two-factor/setup/authenticator" class="ci-stack" data-testid="two-factor-setup-authenticator-form">
+                <AntiforgeryToken />
+                <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+                <div class="ci-field">
+                    <label for="authenticator-name" class="ci-label">@L["SignInMethodName"]</label>
+                    <div class="ci-control"><input id="authenticator-name" name="name" class="ci-input" maxlength="64" placeholder="@L["AuthenticatorNamePlaceholder"]" /></div>
+                </div>
+                <div class="ci-field">
+                    <label for="authenticator-code" class="ci-label ci-label-required">@L["TwoFactorAuthenticatorCode"]</label>
+                    <div class="ci-control"><input id="authenticator-code" name="code" class="ci-input ci-input-mono" autocomplete="one-time-code" inputmode="numeric"
+                                                    pattern="[0-9 ]{6,7}" required maxlength="7" dir="ltr" /></div>
+                </div>
+                @if (needsPassword)
+                {
+                    <div class="ci-field">
+                        <label for="authenticator-password" class="ci-label ci-label-required">@L["CurrentPassword"]</label>
+                        <div class="ci-control"><input id="authenticator-password" name="currentPassword" type="password" class="ci-input" required autocomplete="current-password" maxlength="256" /></div>
+                    </div>
+                }
+                <Button Type="submit" Variant="ButtonVariant.Primary" FullWidth="true" Icon="@Icons.ShieldCheck" data-testid="two-factor-setup-authenticator-submit">@L["AuthenticatorConfirm"]</Button>
+            </form>
+        </section>
+    }
+    @if (overview.Policy.AllowEmailCodes && overview.EmailCodesAvailable && overview.HasEmailAddress)
+    {
+        <section class="ci-stack" aria-labelledby="setup-email" data-testid="two-factor-setup-email">
+            <h2 id="setup-email" class="ci-h3">@L["SignInKindEmail"]</h2>
+            @if (Step == "email-sent")
+            {
+                <p class="ci-small ci-text-2" data-testid="two-factor-setup-email-sent">@L["EmailCodeSentTo", Target ?? ""]</p>
+                <form method="post" action="/account/two-factor/setup/email/confirm" class="ci-stack">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+                    <div class="ci-field">
+                        <label for="email-code" class="ci-label ci-label-required">@L["TwoFactorReceivedCode"]</label>
+                        <div class="ci-control"><input id="email-code" name="code" class="ci-input ci-input-mono" autocomplete="one-time-code" inputmode="numeric"
+                                                        pattern="[0-9 ]{6,7}" required maxlength="7" dir="ltr" /></div>
+                    </div>
+                    <Button Type="submit" Variant="ButtonVariant.Primary" FullWidth="true" Icon="@Icons.ShieldCheck" data-testid="two-factor-setup-email-confirm">@L["EmailCodeConfirm"]</Button>
+                </form>
+            }
+            else
+            {
+                <p class="ci-small ci-text-2">@L["EmailCodeExplanation"]</p>
+                <form method="post" action="/account/two-factor/setup/email" class="ci-stack">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+                    @if (needsPassword)
+                    {
+                        <div class="ci-field">
+                            <label for="email-password" class="ci-label ci-label-required">@L["CurrentPassword"]</label>
+                            <div class="ci-control"><input id="email-password" name="currentPassword" type="password" class="ci-input" required autocomplete="current-password" maxlength="256" /></div>
+                        </div>
+                    }
+                    <Button Type="submit" Variant="ButtonVariant.Secondary" FullWidth="true" Icon="@Icons.Mail" data-testid="two-factor-setup-email-send">@L["EmailCodeSend"]</Button>
+                </form>
+            }
+        </section>
+    }
+}
+<form method="post" action="/account/logout">
+    <AntiforgeryToken />
+    <p class="ci-help">@L["TwoFactorSetupSignOutHint"] <button type="submit" class="ci-link-button" data-testid="two-factor-setup-sign-out">@L["SignOut"]</button></p>
+</form>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+    [SupplyParameterFromQuery] private string? Done { get; set; }
+    [SupplyParameterFromQuery] private string? Step { get; set; }
+    [SupplyParameterFromQuery] private string? Target { get; set; }
+    [SupplyParameterFromQuery(Name = "details")] private string? DetailsId { get; set; }
+
+    private bool required;
+    private bool needsPassword;
+    private SignInMethodsOverview? overview;
+    private AuthenticatorSetup? setup;
+    private string? passkeyIssue;
+
+    private string ContinueUrl => ContextIndex.Web.Security.AccountEndpoints.SafeReturnUrl(ReturnUrl);
+
+    private string AuthenticatorUri => AuthenticatorApp.Uri(ContextIndex.Web.Security.SignInEnvironment.AuthenticatorIssuer(HttpContext, Options),
+        HttpContext.User.Identity?.Name ?? "", setup!.Key);
+
+    private string? DetailsText => Results.Get(DetailsId) is { Errors.Count: > 0 } details ? string.Join(" ", details.Errors.Select(e => L.Localize(e))) : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The key of the QR code is on this response only.
+        HttpContext.Response.Headers.CacheControl = "no-store";
+        var userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+        Gate.Invalidate(userId);
+        required = await Gate.IsRequiredAsync(userId, HttpContext.RequestAborted);
+        if (!required) return;
+        var scope = (await HttpContext.GetAccessScopeAsync()) with { Channel = "ui" };
+        overview = await Methods.OverviewAsync(scope, HttpContext.RequestAborted);
+        var proof = ContextIndex.Web.Security.SignInFlow.Proof(HttpContext.User, null);
+        needsPassword = Methods.ProofValidUntil(scope, proof) is null;
+        passkeyIssue = ContextIndex.Web.Security.PasskeyEnvironment.Problem(HttpContext, Options) is { } problem
+            ? ContextIndex.Web.Security.PasskeyEnvironment.Describe(L, problem, HttpContext, Options) : null;
+        if (overview.Policy.AllowAuthenticatorApp)
+            // The key becomes a sign-in method only with its first code and a valid confirmation of identity.
+            setup = await Methods.StartAuthenticatorAsync(scope, HttpContext.RequestAborted);
+    }
+}

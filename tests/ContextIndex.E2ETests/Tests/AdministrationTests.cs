@@ -70,9 +70,20 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
         await ExpectSnackbarAsync("Settings saved.");
 
-        // Audited.
+        // Deleting audit entries is off by default and needs a second confirmation.
+        await Expect(Page.GetByLabel("Delete audit entries after (days)")).ToHaveValueAsync("0");
+        await Page.GetByLabel("Delete audit entries after (days)").FillAsync("400");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await ConfirmDialogAsync("Delete audit entries automatically");
+        await ExpectSnackbarAsync("Settings saved.");
+        await Page.GetByLabel("Delete audit entries after (days)").FillAsync("0");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
+        await ExpectSnackbarAsync("Settings saved.");
+
+        // Audited, with old → new values.
         await GotoAsync("/admin/audit");
         await Expect(AuditRows.Filter(new() { HasText = "settings.updated" }).First).ToBeVisibleAsync();
+        await Expect(AuditRows.Filter(new() { HasText = "AuditRetentionDays" }).First).ToContainTextAsync("400");
         await AssertHealthyAsync();
     }
 
@@ -102,8 +113,9 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await Expect(carol).ToContainTextAsync("Reader");
         await Expect(carol).ToContainTextAsync("Active");
 
-        // Without a grant the reader sees no projects.
+        // Without a grant the reader sees no projects. A new user saves the recovery codes first.
         await SwitchUserAsync("carol", "Carol-Password-1");
+        Assert.Equal(10, (await SaveRecoveryCodesAsync()).Count);
         await GotoAsync("/projects");
         await Expect(Page.GetByText("No projects yet.")).ToBeVisibleAsync();
 
@@ -240,6 +252,18 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await Page.GetByRole(AriaRole.Button, new() { Name = "Apply filters" }).ClickAsync();
         await Expect(AuditRows.Filter(new() { HasText = "project.updated" }).First).ToBeVisibleAsync();
         await Expect(AuditRows.Filter(new() { HasText = "auditee" })).ToHaveCountAsync(0);
+
+        // Area and channel: the change made in the user interface, with its old → new value; the export takes the same filters.
+        await Page.GetByLabel("Actor").FillAsync("");
+        await Page.GetByLabel("Area").SelectOptionAsync("project");
+        await Page.GetByLabel("Channel").SelectOptionAsync("ui");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Apply filters" }).ClickAsync();
+        var change = AuditRows.Filter(new() { HasText = "project.updated" }).First;
+        await Expect(change).ToContainTextAsync("User interface");
+        await Expect(change.GetByTestId("audit-details")).ToContainTextAsync("Description");
+        await Expect(change.GetByTestId("audit-details")).ToContainTextAsync("Audited change");
+        await Expect(AuditRows.Filter(new() { HasText = "login." })).ToHaveCountAsync(0);
+        await Expect(Page.GetByTestId("audit-export-csv")).ToHaveAttributeAsync("href", new Regex("format=csv&area=project&channel=ui"));
         await AssertHealthyAsync();
     }
 
@@ -309,7 +333,12 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
 
         // Remote (streamable HTTP): this host's endpoint; the API key comes from an environment variable as a bearer token.
         await Page.GetByRole(AriaRole.Tab, new() { Name = "Remote · HTTP" }).ClickAsync();
-        await Page.GetByRole(AriaRole.Tabpanel).GetByRole(AriaRole.Radio, new() { Name = "Codex CLI", Exact = true }).ClickAsync();
+        // The click returns before the remote panel replaces the local one: choose the client in the remote panel, not again in the
+        // local one (where Codex CLI is already chosen).
+        await Expect(Page.GetByRole(AriaRole.Tabpanel).GetByTestId("mcp-endpoint")).ToBeVisibleAsync();
+        var remoteCodex = Page.GetByRole(AriaRole.Tabpanel).GetByRole(AriaRole.Radio, new() { Name = "Codex CLI", Exact = true });
+        await remoteCodex.ClickAsync();
+        await Expect(remoteCodex).ToBeCheckedAsync();
         var mcpUrl = Server.BaseUrl + "/mcp";
         var remote = Page.GetByTestId("codex-remote-toml");
         var remoteToml = await CopyAndReadClipboardAsync(remote.GetByRole(AriaRole.Button, new() { NameRegex = new Regex("^Copy") }),
@@ -381,6 +410,8 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
         await Page.GetByLabel("Password").FillAsync(password);
         await Page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
         await Page.WaitForURLAsync(url => !url.Contains("/account/login", StringComparison.Ordinal));
+        // New users and users whose password an administrator reset save their recovery codes first.
+        if (Page.Url.Contains("/account/recovery-codes", StringComparison.Ordinal)) await SaveRecoveryCodesAsync();
         await WaitForInteractiveAsync();
     }
 

@@ -207,8 +207,8 @@
   <data name="ActiveFilters" xml:space="preserve"><value>Etkin filtreler</value></data>
   <data name="SizeUnknown" xml:space="preserve"><value>Boyut bu sağlayıcı tarafından bildirilmiyor</value></data>
   <data name="DatabaseSize" xml:space="preserve"><value>Veritabanı boyutu {0}</value></data>
-  <data name="SetupNextSteps" xml:space="preserve"><value>Sonraki adımlar: oturum açın, kod ve dokümantasyon klasörleriyle bir proje ekleyin, ardından kodlama ajanınızı bağlayın.</value></data>
-  <data name="SetupStep" xml:space="preserve"><value>İlk çalıştırma · adım 1 / 2</value></data>
+  <data name="SetupNextSteps" xml:space="preserve"><value>Sonraki adımlar: hesabın kurtarma kodlarını kaydedin, isteğe bağlı olarak e-postayı ayarlayın, ardından kod ve dokümantasyon klasörleriyle bir proje ekleyip kodlama ajanınızı bağlayın.</value></data>
+  <data name="SetupStep" xml:space="preserve"><value>İlk çalıştırma · adım 1/3</value></data>
   <data name="AgoDays" xml:space="preserve"><value>{0} gün önce</value></data>
   <data name="AgoHours" xml:space="preserve"><value>{0} sa önce</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>{0} dk önce</value></data>
@@ -416,7 +416,7 @@
   <data name="SetupTitle" xml:space="preserve"><value>ContextIndex'e hoş geldiniz</value></data>
   <data name="SetupIntro" xml:space="preserve"><value>İlk yönetici hesabını oluşturun. Parola en az 12 karakter olmalıdır.</value></data>
   <data name="SetupToken" xml:space="preserve"><value>Kurulum token'ı</value></data>
-  <data name="SetupTokenHint" xml:space="preserve"><value>Başka bir bilgisayardan kurulum, sunucu günlüğünde yazdırılan tek kullanımlık token'ı gerektirir.</value></data>
+  <data name="SetupTokenHint" xml:space="preserve"><value>Sunucunun konsolundaki veya günlüğündeki kurulum token'ı (yukarıdaki «Kurulum token'ı» bölümüne bakın).</value></data>
   <data name="SetupTokenInvalid" xml:space="preserve"><value>Kurulum token'ı geçersiz.</value></data>
   <data name="PasswordMismatch" xml:space="preserve"><value>Parolalar eşleşmiyor.</value></data>
   <data name="UserNameInvalid" xml:space="preserve"><value>Bir kullanıcı adı girin (en fazla 64 karakter).</value></data>
@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>Yalnızca onaylı bilgi</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# deneme} other {# deneme}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Denetim olayları</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>Denetim saklama süresi (gün)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>Güvenlikle ilgili olaylar: oturum açmalar, izin değişiklikleri, API anahtarları ve yapılandırma.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>Denetim kayıtlarını şu süreden sonra sil (gün)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Her değişiklik ve her dışa aktarma: kim, ne zaman, nasıl, neyin değiştiği (eski → yeni) ve sonuç.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# olay} other {# olay}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>otomatik</value></data>
   <data name="Available" xml:space="preserve"><value>Kullanılabilir</value></data>
@@ -4202,14 +4202,33 @@
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Ayarlardaki dosya türleri</value></data>
   <data name="AnalysisDepth" xml:space="preserve"><value>Analiz</value></data>
   <data name="FileExtensionsAndNames" xml:space="preserve"><value>Uzantılar ve dosya adları</value></data>
-  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Tam (anlamsal)</value></data>
-  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Yapısal</value></data>
-  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Yapılandırma</value></data>
-  <data name="LanguageDepth_Text" xml:space="preserve"><value>Metin</value></data>
-  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Derleyici düzeyinde analiz: türler, üyeler, başvurular ve çağrılar.</value></data>
-  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Tam satırlarıyla bildirimler, içe aktarmalar ve kalıtım; bildirimlere göre bölümler.</value></data>
-  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Anahtar yollarına göre bölümler (ör. services &gt; web).</value></data>
-  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Paragraf ve başlıklara göre bölümler.</value></data>
+  <data name="CodeLevel_Compiler" xml:space="preserve"><value>Derleyici (Roslyn/ScriptDom)</value></data>
+  <data name="CodeLevel_Parser" xml:space="preserve"><value>Dil ayrıştırıcısı</value></data>
+  <data name="CodeLevel_Syntax" xml:space="preserve"><value>Sözdizimsel (Tree-sitter)</value></data>
+  <data name="CodeLevel_Structural" xml:space="preserve"><value>Yapısal</value></data>
+  <data name="CodeLevel_Configuration" xml:space="preserve"><value>Yapılandırma</value></data>
+  <data name="CodeLevel_Text" xml:space="preserve"><value>Metin</value></data>
+  <data name="CodeLevelHint_Compiler" xml:space="preserve"><value>Derleyici ön ucu (C# için Roslyn, T-SQL için ScriptDom): türler, üyeler, başvurular ve çağrılar.</value></data>
+  <data name="CodeLevelHint_Parser" xml:space="preserve"><value>Dile özgü sözcük çözümleyici ve ayrıştırıcı: türler, üyeler, içe aktarmalar ve kalıtım.</value></data>
+  <data name="CodeLevelHint_Syntax" xml:space="preserve"><value>Sözdizimi ağaçları: tam aralıklarıyla bildirimler, içe aktarmalar ve dosya içindeki ve dosyalar arasındaki çağrılar.</value></data>
+  <data name="CodeLevelHint_Structural" xml:space="preserve"><value>Tam satırlarıyla bildirimler, içe aktarmalar ve kalıtım; bildirimlere göre bölümler.</value></data>
+  <data name="CodeLevelHint_Configuration" xml:space="preserve"><value>Anahtar yollarına göre bölümler (ör. services &gt; web).</value></data>
+  <data name="CodeLevelHint_Text" xml:space="preserve"><value>Paragraf ve başlıklara göre bölümler.</value></data>
+  <data name="LanguageAnalyzer" xml:space="preserve"><value>Analizci</value></data>
+  <data name="LanguageFeatures" xml:space="preserve"><value>Çıkarılanlar</value></data>
+  <data name="LanguageFeatureDeclarations" xml:space="preserve"><value>Bildirimler</value></data>
+  <data name="LanguageFeatureImports" xml:space="preserve"><value>İçe aktarmalar</value></data>
+  <data name="LanguageFeatureCalls" xml:space="preserve"><value>Çağrılar</value></data>
+  <data name="LanguageFeatureCrossFileCalls" xml:space="preserve"><value>Dosyalar arası çağrılar</value></data>
+  <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>Yalnızca bölümler</value></data>
+  <data name="TreeSitterActive" xml:space="preserve"><value>Tree-sitter etkin</value></data>
+  <data name="TreeSitterActiveHint" xml:space="preserve"><value>Yerel kitaplık ve {0} dilbilgisi bu makinede yüklendi: sözdizimi düzeyindeki diller sözdizimi ağaçlarıyla analiz edilir.</value></data>
+  <data name="TreeSitterOff" xml:space="preserve"><value>Tree-sitter kapalı</value></data>
+  <data name="TreeSitterOffHint" xml:space="preserve"><value>{0}=0 ayarlı: Tree-sitter desteği olan diller yapısal olarak analiz edilir.</value></data>
+  <data name="TreeSitterUnavailable" xml:space="preserve"><value>Tree-sitter kısmen kullanılamıyor</value></data>
+  <data name="TreeSitterUnavailableHint" xml:space="preserve"><value>Bu makinede {1} dilbilgisinden {0} tanesi yüklendi; dilbilgisi yüklenemeyen diller yapısal olarak analiz edilir (neden, ilgili satırda gösterilir).</value></data>
+  <data name="TreeSitterFallbackOff" xml:space="preserve"><value>Tree-sitter kapatıldı</value></data>
+  <data name="TreeSitterFallbackUnavailable" xml:space="preserve"><value>Tree-sitter yüklenemedi</value></data>
   <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
   <data name="AiRtEnergyOffHint" xml:space="preserve"><value>Enerji tasarrufu, bir süredir kimsenin kullanmadığı modelleri bellekten çıkararak bellek ve enerji kazandırır; gerektiğinde otomatik olarak yeniden yüklenirler.</value></data>
   <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Enerji tasarrufu ayarları</value></data>
@@ -4714,7 +4733,7 @@
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Yalnızca istatistik ve ürünü geliştirmek için kullanılır.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex yerel olarak saat başına sayar ve sayımları günde bir kez tek bir rapor olarak gönderir.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Neler gönderilir</value></data>
-  <data name="UsageStatsWhat" xml:space="preserve"><value>Saatlik sayımlar (moda göre aramalar, alana göre HTTP API istekleri, MCP araç çağrıları, dizinleme çalıştırmaları, sohbet yanıtları ve üretilen token'lar), kullanılan modellerin katalog kimlikleri ve bu kurulumun sınıfları: sürüm, işletim sistemi, işlemci çekirdekleri, bellek, GPU üreticisi ve sınıfı, veritabanı türü, proje sayısı ve dizinlenen dosyaların yaklaşık toplamları.</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Saatlik sayımlar (moda göre aramalar, alana göre HTTP API istekleri, MCP araç çağrıları, dizinleme çalıştırmaları, embedding oluşturulan parçalar ve token'ları, sohbet yanıtları ve üretilen token'lar), kullanılan modellerin katalog kimlikleri ve bu kurulumun sınıfları: sürüm, işletim sistemi, işlemci çekirdekleri, bellek, GPU üreticisi ve sınıfı, veritabanı türü, proje sayısı ve dizinlenen dosyaların yaklaşık toplamları.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Asla gönderilmeyenler</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Kişisel veri, dosya içeriği, proje veya dosya adı, yol, arama sorgusu veya istem, kullanıcı adı gönderilmez. IP adresleri saklanmaz: alıcı bağlantıdan yalnızca ülkeyi ve kıtayı çıkarır.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>Saklanan saatler hash ile zincirlenir ve her rapor imzalanır; bu nedenle saklanan istatistiklerdeki değişiklikler fark edilir. Kaynak kodu herkese açık bir istemci tamamen kurcalamaya dayanıklı yapılamaz; asıl koruma alıcının denetimleridir.</value></data>
@@ -4763,6 +4782,16 @@
   <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Önizlemeyi yenile</value></data>
   <data name="UsageStatsOpen" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>ContextIndex'i geliştirmeye yardımcı olan anonim sayımlar: tam olarak neyin gönderildiğini görün, şimdi gönderin veya kapatın.</value></data>
+  <data name="UsageStatsFeatureUsage" xml:space="preserve"><value>Özellik kullanımını dahil et</value></data>
+  <data name="UsageStatsFeatureUsageHint" xml:space="preserve"><value>Sayfaların, özelliklerin, MCP araçlarının, API alanlarının ve CLI komutlarının ne sıklıkta kullanıldığını sayar. Kapalıyken temel istatistikler sürer ve özellik sayımları hemen silinir.</value></data>
+  <data name="UsageStatsFeatureUsageSetupHint" xml:space="preserve"><value>Önerilir. Hangi sayfaların ve özelliklerin kullanıldığını sayar; tıklama ve içerik yok. Yalnızca kullanım istatistikleri paylaşılıyorsa geçerlidir.</value></data>
+  <data name="UsageStatsFeatureRefused" xml:space="preserve"><value>Alıcı özellik kullanımını henüz kabul etmiyor: raporlar {0} tarihine kadar onsuz gönderilir.</value></data>
+  <data name="UsageStatsFeatureUsageSince" xml:space="preserve"><value>Özellik kullanımının sayıldığı başlangıç</value></data>
+  <data name="UsageStatsFeatureUsageOff" xml:space="preserve"><value>Dahil değil</value></data>
+  <data name="UsageStatsFeatureUsageOn" xml:space="preserve"><value>Özellik kullanımı dahil.</value></data>
+  <data name="UsageStatsFeatureUsageOffDone" xml:space="preserve"><value>Özellik kullanımı artık dahil değil; sayımları silindi.</value></data>
+  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>Özellik kullanımıyla: her sayfanın (kimlik içermeyen adres kalıbı olarak), özelliğin (moda göre arama, yerel veya uzak modelle yapay zekâ sohbeti, gezginler, etki analizi, raporlar, PDF dışa aktarma, tetikleyiciye göre dizinleme çalıştırmaları), MCP aracının, HTTP API alanının ve CLI komutunun ne sıklıkta kullanıldığı, gösterilen hata türleri, oturumların teması ve dili, ayrıca tür ve aralık olarak ayarlar (SSO açık veya kapalı, bildirim kanalı türleri, proje, kullanıcı ve eklenti sayıları).</value></data>
+  <data name="UsageStatsNeverFeatures" xml:space="preserve"><value>Tıklama takibi yok: tıklama konumu yok, oturum kaydı yok, tek tek işlemlerin zamanı yok, kimlik içeren adres yok.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
   <data name="UnlockUser" xml:space="preserve"><value>Kilidi aç</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>{0} kilidini aç</value></data>
@@ -4797,4 +4826,666 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Bir kez izin ver</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Yalnızca bu yanıt için. Sohbet olduğu gibi kalır ve bir dahaki sefere yeniden sorarım.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Erişime bir kez izin verildi · Projeler ({0})</value></data>
+  <data name="NavObservability" xml:space="preserve"><value>Gözlemlenebilirlik</value></data>
+  <data name="NavLogs" xml:space="preserve"><value>Günlükler</value></data>
+  <data name="ObsSubtitle" xml:space="preserve"><value>Metrikleri, izleri ve günlükleri Grafana, Prometheus, Loki, Tempo veya herhangi bir OpenTelemetry arka ucuna gönderin ve incelemeler için yerel bir günlük deposu tutun. Değişiklikler yeniden başlatma gerekmeden hemen uygulanır.</value></data>
+  <data name="ObsOpenLogs" xml:space="preserve"><value>Günlükleri aç</value></data>
+  <data name="ObsExportStatus" xml:space="preserve"><value>Telemetri dışa aktarımı</value></data>
+  <data name="ObsExportActive" xml:space="preserve"><value>Dışa aktarılıyor</value></data>
+  <data name="ObsExportFailing" xml:space="preserve"><value>Dışa aktarım başarısız</value></data>
+  <data name="ObsEndpoint" xml:space="preserve"><value>OTLP uç noktası</value></data>
+  <data name="ObsProtocol" xml:space="preserve"><value>Protokol</value></data>
+  <data name="ObsSource" xml:space="preserve"><value>Yapılandırıldığı yer</value></data>
+  <data name="ObsSourceEnvironment" xml:space="preserve"><value>Ortam (OTEL_EXPORTER_OTLP_ENDPOINT)</value></data>
+  <data name="ObsSourceDashboard" xml:space="preserve"><value>Bu sayfa</value></data>
+  <data name="ObsSignals" xml:space="preserve"><value>Sinyaller</value></data>
+  <data name="ObsLastSuccess" xml:space="preserve"><value>Son başarılı dışa aktarım</value></data>
+  <data name="ObsLastError" xml:space="preserve"><value>Son hata</value></data>
+  <data name="ObsSavedInDashboard" xml:space="preserve"><value>Bu sayfadaki ayarlar geçerlidir. Burada boş bırakılan değerler (uç nokta, protokol, başlıklar) OTEL_EXPORTER_OTLP_* ortam değişkenlerinden alınır.</value></data>
+  <data name="ObsFromConfiguration" xml:space="preserve"><value>Burada henüz kaydedilmiş ayar yok: yapılandırma geçerlidir (ContextIndex:Observability ve OTEL_EXPORTER_OTLP_* ortam değişkenleri). Bu sayfayı kaydetmek yapılandırmayı geçersiz kılar.</value></data>
+  <data name="ObsLogStoreStatus" xml:space="preserve"><value>Günlük deposu</value></data>
+  <data name="ObsLogFolder" xml:space="preserve"><value>Günlük klasörü</value></data>
+  <data name="ObsStreamFacts" xml:space="preserve"><value>{1} dosyada {0}, en eski gün {2}</value></data>
+  <data name="ObsFreeSpace" xml:space="preserve"><value>Boş alan</value></data>
+  <data name="ObsFallbackActive" xml:space="preserve"><value>{0} klasörüne yazılamıyor: klasöre yeniden erişilebilene kadar günlükler varsayılan klasöre yazılır.</value></data>
+  <data name="ObsCapReached" xml:space="preserve"><value>Boyut sınırına ulaşıldı: yeni kayıtlar saklanmıyor (konsola veya hizmet günlüğüne ulaşmaya devam ederler).</value></data>
+  <data name="ObsDiskLow" xml:space="preserve"><value>Günlük klasörünün bulunduğu birimde boş disk alanı az.</value></data>
+  <data name="ObsExportTitle" xml:space="preserve"><value>OpenTelemetry'ye dışa aktarım</value></data>
+  <data name="ObsExportHint" xml:space="preserve"><value>gRPC veya HTTP üzerinden OTLP; örneğin Grafana Cloud, bir OpenTelemetry Collector veya Grafana Alloy'a. Uç nokta olmadan hiçbir şey sunucudan dışarı çıkmaz.</value></data>
+  <data name="ObsExportEnabled" xml:space="preserve"><value>Telemetri gönder</value></data>
+  <data name="ObsExportEnabledHint" xml:space="preserve"><value>Dışa aktarımın tamamını açar veya kapatır; yerel günlük deposu bundan etkilenmez.</value></data>
+  <data name="ObsEndpointHint" xml:space="preserve"><value>gRPC: http://collector:4317. HTTP: temel URL (http://collector:4318 veya Grafana Cloud OTLP URL'si); /v1/metrics, /v1/traces ve /v1/logs eklenir.</value></data>
+  <data name="ObsEndpointEnvHint" xml:space="preserve"><value>Boş: {0} (OTEL_EXPORTER_OTLP_ENDPOINT) kullanılır.</value></data>
+  <data name="ObsProtocolHint" xml:space="preserve"><value>Grafana Cloud HTTP kullanır; collector'lar ve Alloy her ikisini de kabul eder.</value></data>
+  <data name="ObsProtocolAutomatic" xml:space="preserve"><value>Otomatik (OTEL_EXPORTER_OTLP_PROTOCOL veya gRPC)</value></data>
+  <data name="ObsProtocolGrpc" xml:space="preserve"><value>gRPC</value></data>
+  <data name="ObsProtocolHttp" xml:space="preserve"><value>HTTP (protobuf)</value></data>
+  <data name="ObsInterval" xml:space="preserve"><value>Dışa aktarım aralığı</value></data>
+  <data name="ObsIntervalHint" xml:space="preserve"><value>1 ile 60 saniye arası; canlı panolar için 10 sn iyi bir varsayılandır. Daha kısa aralıklar daha fazla ağ trafiğine, Prometheus'ta daha fazla depolamaya ve daha fazla CPU'ya mal olur.</value></data>
+  <data name="ObsIntervalWarning" xml:space="preserve"><value>5 saniyenin altındaki bir aralık; ağ trafiğini, Prometheus veya Grafana Cloud depolamasını ve dışa aktarım için kullanılan CPU'yu katlar. min_refresh_interval düşürülmedikçe Grafana panoları en sık 5 saniyede bir yeniler. Kaydetmek ikinci bir onay ister ve denetim günlüğüne kaydedilir.</value></data>
+  <data name="ObsHeaders" xml:space="preserve"><value>Başlıklar</value></data>
+  <data name="ObsHeadersHint" xml:space="preserve"><value>API anahtarları ve token'lar için (Grafana Cloud: Authorization=Basic …). Şifrelenmiş olarak saklanır ve bir daha asla gösterilmez; yalnızca adları listelenir.</value></data>
+  <data name="ObsNewHeaders" xml:space="preserve"><value>Yeni başlıklar</value></data>
+  <data name="ObsNewHeadersHint" xml:space="preserve"><value>Her satıra bir tane veya virgülle ayrılmış: name=value. Saklanan başlıkları korumak için boş bırakın.</value></data>
+  <data name="ObsRemoveHeaders" xml:space="preserve"><value>Saklanan başlıkları kaldır</value></data>
+  <data name="ObsTestConnection" xml:space="preserve"><value>Bağlantıyı test et</value></data>
+  <data name="ObsTestHint" xml:space="preserve"><value>Seçilen her sinyal için bu formdaki (henüz kaydedilmemiş) değerlerle bir test sinyali gönderir.</value></data>
+  <data name="ObsTestOk" xml:space="preserve"><value>Uç nokta test sinyallerini kabul etti.</value></data>
+  <data name="ObsTestFailed" xml:space="preserve"><value>Test başarısız oldu.</value></data>
+  <data name="ObsTestSignalOk" xml:space="preserve"><value>kabul edildi</value></data>
+  <data name="ObsTestSignalFailed" xml:space="preserve"><value>başarısız</value></data>
+  <data name="ObsTestNoEndpoint" xml:space="preserve"><value>Önce bir uç nokta girin (veya OTEL_EXPORTER_OTLP_ENDPOINT değişkenini ayarlayın).</value></data>
+  <data name="ObsSignalMetrics" xml:space="preserve"><value>Metrikler</value></data>
+  <data name="ObsSignalTraces" xml:space="preserve"><value>İzler</value></data>
+  <data name="ObsSignalLogs" xml:space="preserve"><value>Günlükler</value></data>
+  <data name="ObsMetricsTitle" xml:space="preserve"><value>Metrikler</value></data>
+  <data name="ObsMetricsHint" xml:space="preserve"><value>Nelerin gönderileceğini seçin. Her grup bir bütün olarak açılıp kapatılabilir veya parçalarını seçmek için genişletilebilir. Etiketler düşük kardinalitelidir: proje kimlikleri, modeller, kanallar; asla sorgu metinleri, istemler, dosya içerikleri veya gizli bilgiler değil.</value></data>
+  <data name="ObsMetricsEnabled" xml:space="preserve"><value>Metrik gönder</value></data>
+  <data name="ObsSetsSelected" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="ObsTracesTitle" xml:space="preserve"><value>İzler</value></data>
+  <data name="ObsTracesHint" xml:space="preserve"><value>Web arayüzüne, HTTP API'ye ve MCP'ye yapılan her istek ile her giden HTTP çağrısı için bir span. URL'ler yalnızca rota şablonlarını korur; sorgu dizeleri asla gönderilmez.</value></data>
+  <data name="ObsTracesEnabled" xml:space="preserve"><value>İz gönder</value></data>
+  <data name="ObsSampleRatio" xml:space="preserve"><value>Örneklenen istekler</value></data>
+  <data name="ObsSampleRatioHint" xml:space="preserve"><value>İzlenen isteklerin oranı (%100 = her istek).</value></data>
+  <data name="ObsOtlpLogsTitle" xml:space="preserve"><value>OpenTelemetry'ye günlükler</value></data>
+  <data name="ObsOtlpLogsHint" xml:space="preserve"><value>Uygulama günlüğünü yerel günlük deposuna ek olarak Loki, Seq veya herhangi bir OTLP günlük arka ucuna gönderir. İletilerdeki hassas bilgiler gizlenir.</value></data>
+  <data name="ObsOtlpLogsEnabled" xml:space="preserve"><value>Günlük gönder</value></data>
+  <data name="ObsMinimumLevel" xml:space="preserve"><value>Minimum düzey</value></data>
+  <data name="ObsMinimumLevelHint" xml:space="preserve"><value>Önce yapılandırmadaki günlük düzeyleri (Logging:LogLevel) uygulanır.</value></data>
+  <data name="ObsPrivacyTitle" xml:space="preserve"><value>Gizlilik</value></data>
+  <data name="ObsPrivacyHint" xml:space="preserve"><value>Asla dışa aktarılmaz: gizli bilgiler, API anahtarları, token'lar, sorgu metinleri, istemler, yanıtlar ve dosya içerikleri.</value></data>
+  <data name="ObsIncludeUserNames" xml:space="preserve"><value>Metrik etiketlerinde kullanıcı adları</value></data>
+  <data name="ObsIncludeUserNamesHint" xml:space="preserve"><value>Kapalı: HTTP API ve MCP metrikleri yalnızca proje kimliklerini taşır. Açık: kişileri tanımlayabilecek kullanıcı adını (user.name) da taşır.</value></data>
+  <data name="ObsLogStoreTitle" xml:space="preserve"><value>Yerel günlük deposu</value></data>
+  <data name="ObsLogStoreHint" xml:space="preserve"><value>Sorunları incelemek için diskte yapılandırılmış günlükler (JSON Lines); Günlükler altında aranabilir. Dosyalar her gün veya belirli bir boyutta döndürülür ve sıkıştırılır. Aşağıda bir saklama süresi veya "En eski dosyaları sil" ayarlamadığınız sürece hiçbir şey otomatik olarak silinmez.</value></data>
+  <data name="ObsLogStoreEnabled" xml:space="preserve"><value>Günlükleri sakla</value></data>
+  <data name="ObsLogStoreEnabledHint" xml:space="preserve"><value>Konsol, Windows Event Log ve journald günlüğü her durumda eskisi gibi almaya devam eder.</value></data>
+  <data name="ObsLogFolderHint" xml:space="preserve"><value>Boş: veri dizinindeki günlük klasörü. Yerel bir klasör, eşlenmiş bir sürücü veya bir UNC paylaşımı (\\server\logs\contextindex). Klasöre yazılamıyorsa varsayılan klasör kullanılır ve bir uyarı gösterilir.</value></data>
+  <data name="ObsStoreLevelHint" xml:space="preserve"><value>Bu düzeyin altındaki kayıtlar saklanmaz. Güvenlik kayıtları her zaman saklanır.</value></data>
+  <data name="ObsMaxFileSize" xml:space="preserve"><value>Döndürme boyutu</value></data>
+  <data name="ObsMaxFileSizeHint" xml:space="preserve"><value>Bir dosya bu boyuta ulaştığında ve gece yarısı (UTC) kapatılır ve sıkıştırılır.</value></data>
+  <data name="ObsDiskWarning" xml:space="preserve"><value>Uyarı eşiği</value></data>
+  <data name="ObsDiskWarningHint" xml:space="preserve"><value>Günlük klasörünün bulunduğu birimde, altına düşüldüğünde uyarı verilen boş alan (0 = kapalı).</value></data>
+  <data name="ObsCheckFolder" xml:space="preserve"><value>Klasörü denetle</value></data>
+  <data name="ObsFolderWritable" xml:space="preserve"><value>Yazılabilir, {0} boş</value></data>
+  <data name="ObsFolderNotWritable" xml:space="preserve"><value>Yazılamıyor: {0}</value></data>
+  <data name="ObsAppRetention" xml:space="preserve"><value>Uygulama günlüğü</value></data>
+  <data name="ObsSecurityRetention" xml:space="preserve"><value>Güvenlik günlüğü</value></data>
+  <data name="ObsRetentionDays" xml:space="preserve"><value>Saklama süresi</value></data>
+  <data name="ObsRetentionDaysHint" xml:space="preserve"><value>0 = süresiz sakla (varsayılan). Daha eski dosyalar silinir.</value></data>
+  <data name="ObsSizeCap" xml:space="preserve"><value>Boyut sınırı</value></data>
+  <data name="ObsSizeCapHint" xml:space="preserve"><value>0 = sınır yok (varsayılan).</value></data>
+  <data name="ObsSizeCapAction" xml:space="preserve"><value>Sınıra ulaşıldığında</value></data>
+  <data name="ObsSizeCapActionHint" xml:space="preserve"><value>Varsayılan: yeni kayıtları saklamayı durdur ve uyar; hiçbir şey silinmez.</value></data>
+  <data name="ObsCapStop" xml:space="preserve"><value>Durdur ve uyar</value></data>
+  <data name="ObsCapDeleteOldest" xml:space="preserve"><value>En eski dosyaları sil</value></data>
+  <data name="ObsAutoDeleteWarning" xml:space="preserve"><value>Günlük dosyaları otomatik olarak silinecek. Silinen günlükler geri yüklenemez ve bir incelemede eksik olabilir.</value></data>
+  <data name="ObsShortIntervalConfirmTitle" xml:space="preserve"><value>Her {0} saniyede bir dışa aktarılsın mı?</value></data>
+  <data name="ObsShortIntervalConfirm" xml:space="preserve"><value>{0} saniyelik bir dışa aktarım aralığı; çok daha fazla ağ trafiğine, Prometheus veya Grafana Cloud'da depolamaya ve CPU'ya mal olur. Değişiklik adınızla birlikte denetim günlüğüne kaydedilir.</value></data>
+  <data name="ObsConfirmShortInterval" xml:space="preserve"><value>Kısa aralığı kullan</value></data>
+  <data name="ObsAutoDeleteConfirmTitle" xml:space="preserve"><value>Günlükler otomatik olarak silinsin mi?</value></data>
+  <data name="ObsAutoDeleteConfirm" xml:space="preserve"><value>Bir saklama süresi veya "En eski dosyaları sil" ile günlük dosyaları sorulmadan silinir. Silinen günlükler geri yüklenemez. Değişiklik adınızla birlikte denetim günlüğüne kaydedilir.</value></data>
+  <data name="ObsConfirmAutoDelete" xml:space="preserve"><value>Otomatik olarak sil</value></data>
+  <data name="ObsSaved" xml:space="preserve"><value>Gözlemlenebilirlik ayarları kaydedildi ve uygulandı.</value></data>
+  <data name="ObsLoadFailed" xml:space="preserve"><value>Gözlemlenebilirlik ayarları yüklenemedi.</value></data>
+  <data name="ObsEndpointError" xml:space="preserve"><value>Kimlik bilgisi ve sorgu dizesi içermeyen bir http:// veya https:// URL'si girin.</value></data>
+  <data name="ObsProtocolError" xml:space="preserve"><value>gRPC veya HTTP seçin.</value></data>
+  <data name="ObsHeadersError" xml:space="preserve"><value>Her başlığı name=value biçiminde yazın (adlarda harfler, rakamlar, - _ .; değerlerde satır sonu yok).</value></data>
+  <data name="ObsLogFolderError" xml:space="preserve"><value>Mutlak bir yol girin (örneğin D:\logs, /var/log/contextindex veya \\server\logs).</value></data>
+  <data name="ObsSizeCapError" xml:space="preserve"><value>0 (sınır yok) veya 16 MB ile 1 TB arası ve en az bir dosya.</value></data>
+  <data name="ObsInactiveDisabled" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="ObsInactiveNoEndpoint" xml:space="preserve"><value>Kapalı: uç nokta yok</value></data>
+  <data name="ObsInactiveNothing" xml:space="preserve"><value>Kapalı: hiçbir şey seçilmedi</value></data>
+  <data name="ObsInactiveError" xml:space="preserve"><value>Kapalı: dışa aktarım başlatılamadı (günlüğe bakın)</value></data>
+  <data name="ObsLogStoreOn" xml:space="preserve"><value>Günlükler saklanıyor</value></data>
+  <data name="ObsLogStoreOff" xml:space="preserve"><value>Günlük deposu kapalı.</value></data>
+  <data name="ObsLogStoreNotWritable" xml:space="preserve"><value>Günlük klasörüne yazılamıyor</value></data>
+  <data name="ObsApplicationLog" xml:space="preserve"><value>Uygulama günlüğü</value></data>
+  <data name="ObsSecurityLog" xml:space="preserve"><value>Güvenlik günlüğü</value></data>
+  <data name="LogLevel_Trace" xml:space="preserve"><value>İzleme</value></data>
+  <data name="LogLevel_Critical" xml:space="preserve"><value>Kritik</value></data>
+  <data name="ObsGroup_http" xml:space="preserve"><value>HTTP istekleri</value></data>
+  <data name="ObsGroupHint_http" xml:space="preserve"><value>Web arayüzü, HTTP API, MCP ve OAuth istekleri; kanala, rotaya ve duruma (4xx/5xx) göre, işlenmeyen özel durumlar, giden çağrılar.</value></data>
+  <data name="ObsGroup_api" xml:space="preserve"><value>HTTP API uç noktaları</value></data>
+  <data name="ObsGroupHint_api" xml:space="preserve"><value>API rotası ve proje başına süre ve durum; isteğe bağlı olarak API anahtarı başına.</value></data>
+  <data name="ObsGroup_mcp" xml:space="preserve"><value>MCP araç çağrıları</value></data>
+  <data name="ObsGroupHint_mcp" xml:space="preserve"><value>Araç başına çağrılar, süre ve hatalar; döndürülen token'lar (tahmini).</value></data>
+  <data name="ObsGroup_auth" xml:space="preserve"><value>Oturum açma ve oturumlar</value></data>
+  <data name="ObsGroupHint_auth" xml:space="preserve"><value>Oturum açmalar ve başarısız denemeler, kilitlenmeler, parola ve kurtarma olayları, etkin oturumlar, OAuth token'ları, hız sınırı reddetmeleri.</value></data>
+  <data name="ObsGroup_search" xml:space="preserve"><value>Arama</value></data>
+  <data name="ObsGroupHint_search" xml:space="preserve"><value>Moda göre sorgular, gecikme, sonuçlar ve sonuçsuz aramalar; referans sorgularının puanları.</value></data>
+  <data name="ObsGroup_chat" xml:space="preserve"><value>Yapay zekâ sohbeti</value></data>
+  <data name="ObsGroupHint_chat" xml:space="preserve"><value>Model başına giriş ve çıkış token'ları, saniye başına token, ilk token'a kadar geçen süre, yanıtlar, konuşmalar, pasajlar, onay kararları, model yüklemeleri, yerleşim ve indirmeler.</value></data>
+  <data name="ObsGroup_indexing" xml:space="preserve"><value>Dizinleme</value></data>
+  <data name="ObsGroupHint_indexing" xml:space="preserve"><value>Tetikleyiciye ve duruma göre başlatılan ve tamamlanan çalışmalar, süre ve aşamalar, dosyalar ve parçalar, hatalar, kuyruk, izleme olayları ve hataları.</value></data>
+  <data name="ObsGroup_knowledge" xml:space="preserve"><value>Bilgi boyutu</value></data>
+  <data name="ObsGroupHint_knowledge" xml:space="preserve"><value>Proje başına belgeler, parçalar, varlıklar ve ilişkiler.</value></data>
+  <data name="ObsGroup_embeddings" xml:space="preserve"><value>Embedding'ler</value></data>
+  <data name="ObsGroupHint_embeddings" xml:space="preserve"><value>Saniye ve model başına embedding'ler, toplu iş süresi, hatalar, bekleyen parçalar.</value></data>
+  <data name="ObsGroup_notifications" xml:space="preserve"><value>Bildirimler</value></data>
+  <data name="ObsGroupHint_notifications" xml:space="preserve"><value>Kanal başına (e-posta, Telegram, webhook'lar) gönderilen, yeniden denenen ve başarısız teslimler ile süreleri.</value></data>
+  <data name="ObsGroup_plugins" xml:space="preserve"><value>Eklentiler</value></data>
+  <data name="ObsGroupHint_plugins" xml:space="preserve"><value>Yüklenen ve başarısız olan eklentiler, yüklemeler ve yeniden yüklemeler.</value></data>
+  <data name="ObsGroup_operations" xml:space="preserve"><value>İşlemler</value></data>
+  <data name="ObsGroupHint_operations" xml:space="preserve"><value>Yedeklemeler, veritabanı taşımaları ve kullanım istatistiği raporları.</value></data>
+  <data name="ObsGroup_database" xml:space="preserve"><value>Veritabanı</value></data>
+  <data name="ObsGroupHint_database" xml:space="preserve"><value>Bağlantı havuzları (PostgreSQL), sorgu süresi, veritabanı boyutu.</value></data>
+  <data name="ObsGroup_system" xml:space="preserve"><value>Sistem kaynakları</value></data>
+  <data name="ObsGroupHint_system" xml:space="preserve"><value>CPU (işletim sisteminin izleyicisinde gösterildiği gibi), bellek, varsa GPU, veri dizininin diski, ağ.</value></data>
+  <data name="ObsGroup_process" xml:space="preserve"><value>İşlem ve çalışma zamanı</value></data>
+  <data name="ObsGroupHint_process" xml:space="preserve"><value>Sağlık durumu, çalışma süresi, sürüm, .NET çöp toplama, heap, iş parçacıkları ve özel durumlar.</value></data>
+  <data name="ObsSet_http_server" xml:space="preserve"><value>Gelen istekler</value></data>
+  <data name="ObsSetHint_http_server" xml:space="preserve"><value>Kanala, rotaya ve duruma göre http.server.*; işlenmeyen özel durumlar; Blazor devreleri.</value></data>
+  <data name="ObsSet_http_client" xml:space="preserve"><value>Giden istekler</value></data>
+  <data name="ObsSetHint_http_client" xml:space="preserve"><value>Model sunucularına, Hugging Face'e ve webhook'lara yapılan çağrıların http.client.* metrikleri (sorgu dizeleri olmadan URL'ler).</value></data>
+  <data name="ObsSet_api_endpoints" xml:space="preserve"><value>API rotaları</value></data>
+  <data name="ObsSetHint_api_endpoints" xml:space="preserve"><value>Rota, yöntem ve proje başına süre ve durum.</value></data>
+  <data name="ObsSet_api_keys" xml:space="preserve"><value>API anahtarı başına</value></data>
+  <data name="ObsSetHint_api_keys" xml:space="preserve"><value>API anahtarı kimliği başına istekler (varsayılan olarak kapalı: anahtar başına bir seri).</value></data>
+  <data name="ObsSet_mcp_tools" xml:space="preserve"><value>Araç çağrıları</value></data>
+  <data name="ObsSetHint_mcp_tools" xml:space="preserve"><value>Araç başına hatalarla birlikte mcp.server.operation.duration; döndürülen token'lar.</value></data>
+  <data name="ObsSet_auth_signin" xml:space="preserve"><value>Oturum açmalar ve oturumlar</value></data>
+  <data name="ObsSetHint_auth_signin" xml:space="preserve"><value>Oturum açmalar, başarısız denemeler, kilitlenmeler, parola ve kurtarma olayları, etkin oturumlar.</value></data>
+  <data name="ObsSet_auth_oauth" xml:space="preserve"><value>OAuth token'ları</value></data>
+  <data name="ObsSetHint_auth_oauth" xml:space="preserve"><value>Verilen, yenilenen, iptal edilen ve reddedilen token'lar.</value></data>
+  <data name="ObsSet_auth_ratelimit" xml:space="preserve"><value>Hız sınırları</value></data>
+  <data name="ObsSetHint_auth_ratelimit" xml:space="preserve"><value>Kanal başına 429 ile reddedilen istekler.</value></data>
+  <data name="ObsSet_search_queries" xml:space="preserve"><value>Sorgular</value></data>
+  <data name="ObsSetHint_search_queries" xml:space="preserve"><value>Moda ve kanala göre sorgular, gecikme, sonuçlar, sonuçsuz aramalar.</value></data>
+  <data name="ObsSet_search_quality" xml:space="preserve"><value>Arama kalitesi</value></data>
+  <data name="ObsSetHint_search_quality" xml:space="preserve"><value>Referans sorgularının isabet oranları ve ortalama karşılıklı sırası (MRR).</value></data>
+  <data name="ObsSet_chat_answers" xml:space="preserve"><value>Yanıtlar ve token'lar</value></data>
+  <data name="ObsSetHint_chat_answers" xml:space="preserve"><value>Model başına giriş ve çıkış token'ları, saniye başına token, ilk token'a kadar geçen süre, yanıtlar, konuşmalar, pasajlar.</value></data>
+  <data name="ObsSet_chat_consent" xml:space="preserve"><value>Onay kararları</value></data>
+  <data name="ObsSetHint_chat_consent" xml:space="preserve"><value>Proje erişimine izin verildi, bir kez izin verildi veya reddedildi.</value></data>
+  <data name="ObsSet_chat_models" xml:space="preserve"><value>Modeller</value></data>
+  <data name="ObsSetHint_chat_models" xml:space="preserve"><value>Yüklemeler, bellekten kaldırmalar, hatalar, yükleme süresi, GPU veya CPU yerleşimi ve geri dönüşler, indirmeler.</value></data>
+  <data name="ObsSet_indexing_runs" xml:space="preserve"><value>Çalışmalar</value></data>
+  <data name="ObsSetHint_indexing_runs" xml:space="preserve"><value>Tetikleyiciye ve duruma göre başlatılan ve tamamlanan çalışmalar, süre, aşamalar, etkin ve kuyruktaki çalışmalar.</value></data>
+  <data name="ObsSet_indexing_files" xml:space="preserve"><value>Dosyalar ve parçalar</value></data>
+  <data name="ObsSetHint_indexing_files" xml:space="preserve"><value>İşlenen, değişen, atlanan ve başarısız dosyalar; yazılan ve embedding'i oluşturulan parçalar; hatalar.</value></data>
+  <data name="ObsSet_indexing_watch" xml:space="preserve"><value>İzleme</value></data>
+  <data name="ObsSetHint_indexing_watch" xml:space="preserve"><value>Dizinlemeyi tetikleyen değişiklikler, izleme hataları, izlenmeyen klasörler.</value></data>
+  <data name="ObsSet_knowledge_size" xml:space="preserve"><value>Proje başına</value></data>
+  <data name="ObsSetHint_knowledge_size" xml:space="preserve"><value>Proje başına belgeler, parçalar, varlıklar ve ilişkiler.</value></data>
+  <data name="ObsSet_embeddings_throughput" xml:space="preserve"><value>İşlem hızı</value></data>
+  <data name="ObsSetHint_embeddings_throughput" xml:space="preserve"><value>Model ve amaç başına embedding'ler, toplu iş süresi, hatalar, kuyruk.</value></data>
+  <data name="ObsSet_embeddings_cache" xml:space="preserve"><value>Vektör önbelleği</value></data>
+  <data name="ObsSetHint_embeddings_cache" xml:space="preserve"><value>Depolama bildirdiğinde vektör önbelleğinin bellek kullanımı ve isabetleri.</value></data>
+  <data name="ObsSet_notifications_delivery" xml:space="preserve"><value>Teslimler</value></data>
+  <data name="ObsSetHint_notifications_delivery" xml:space="preserve"><value>Kanal başına gönderilen, yeniden denenen ve başarısız olanlar; teslim süresi.</value></data>
+  <data name="ObsSet_plugins_lifecycle" xml:space="preserve"><value>Eklentiler</value></data>
+  <data name="ObsSetHint_plugins_lifecycle" xml:space="preserve"><value>Yüklenen, başarısız olan, yüklemeler ve yeniden yüklemeler.</value></data>
+  <data name="ObsSet_operations_maintenance" xml:space="preserve"><value>Yedeklemeler ve taşımalar</value></data>
+  <data name="ObsSetHint_operations_maintenance" xml:space="preserve"><value>Yedeklemeler ve süreleri, son başlatmadaki taşımalar, kullanım istatistiği raporları.</value></data>
+  <data name="ObsSet_database_pool" xml:space="preserve"><value>Bağlantı havuzları</value></data>
+  <data name="ObsSetHint_database_pool" xml:space="preserve"><value>PostgreSQL havuzlarının db.client.connection.* metrikleri (SQLite'ta havuz yoktur).</value></data>
+  <data name="ObsSet_database_queries" xml:space="preserve"><value>Sorgular</value></data>
+  <data name="ObsSetHint_database_queries" xml:space="preserve"><value>Bildirdikleri durumda Npgsql ve EF Core komut süresi.</value></data>
+  <data name="ObsSet_database_size" xml:space="preserve"><value>Boyut</value></data>
+  <data name="ObsSetHint_database_size" xml:space="preserve"><value>Yönetim veritabanının boyutu.</value></data>
+  <data name="ObsSet_system_resources" xml:space="preserve"><value>Kaynaklar</value></data>
+  <data name="ObsSetHint_system_resources" xml:space="preserve"><value>system.cpu, system.memory, process.*, hw.gpu (bir GPU bulunduğunda), veri dizini birimi, ağ.</value></data>
+  <data name="ObsSet_process_runtime" xml:space="preserve"><value>İşlem</value></data>
+  <data name="ObsSetHint_process_runtime" xml:space="preserve"><value>Sağlık durumu, çalışma süresi, sürüm ve .NET çalışma zamanı metrikleri (GC, heap, iş parçacıkları, özel durumlar).</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Saklanan günlüklerde arama yapın, onları canlı izleyin ve dışa aktarın. Güvenlik günlüğü oturum açmaları, izin değişikliklerini ve diğer denetim olaylarını içerir.</value></data>
+  <data name="LogsLiveTail" xml:space="preserve"><value>Canlı izle</value></data>
+  <data name="LogsStopTail" xml:space="preserve"><value>Canlı izlemeyi durdur</value></data>
+  <data name="LogsExport" xml:space="preserve"><value>Dışa aktar</value></data>
+  <data name="LogsExportJsonl" xml:space="preserve"><value>JSON Lines</value></data>
+  <data name="LogsExportJsonlHint" xml:space="preserve"><value>Filtrelenen kayıtlar, satır başına bir JSON nesnesi</value></data>
+  <data name="LogsExportCsv" xml:space="preserve"><value>CSV</value></data>
+  <data name="LogsExportCsvHint" xml:space="preserve"><value>Excel ve diğer elektronik tablolar için filtrelenen kayıtlar</value></data>
+  <data name="LogsExportZip" xml:space="preserve"><value>ZIP olarak dosyalar</value></data>
+  <data name="LogsExportZipHint" xml:space="preserve"><value>Seçilen günlerin dosyalarının tamamı</value></data>
+  <data name="LogsEmail" xml:space="preserve"><value>E-postayla gönder</value></data>
+  <data name="LogsDelete" xml:space="preserve"><value>Sil</value></data>
+  <data name="LogsStoreFacts" xml:space="preserve"><value>Klasör {0} · {1} · en eski kayıt {2} · {3} boş ·</value></data>
+  <data name="LogsSettingsLink" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="LogsText" xml:space="preserve"><value>Metin ara</value></data>
+  <data name="LogsMinLevel" xml:space="preserve"><value>Düzey</value></data>
+  <data name="LogsAllLevels" xml:space="preserve"><value>Tüm düzeyler</value></data>
+  <data name="LogsTimeRange" xml:space="preserve"><value>Zaman</value></data>
+  <data name="LogsAllTime" xml:space="preserve"><value>Tüm zamanlar</value></data>
+  <data name="LogsCustomRange" xml:space="preserve"><value>Özel aralık</value></data>
+  <data name="LogsFrom" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="LogsTo" xml:space="preserve"><value>Bitiş</value></data>
+  <data name="LogsMoreFilters" xml:space="preserve"><value>Diğer filtreler</value></data>
+  <data name="LogsCategory" xml:space="preserve"><value>Kategori</value></data>
+  <data name="LogsTraceId" xml:space="preserve"><value>İz kimliği</value></data>
+  <data name="LogsRequestId" xml:space="preserve"><value>İstek kimliği</value></data>
+  <data name="LogsUser" xml:space="preserve"><value>Kullanıcı</value></data>
+  <data name="LogsProject" xml:space="preserve"><value>Proje</value></data>
+  <data name="LogsChannel" xml:space="preserve"><value>Kanal</value></data>
+  <data name="LogsAllChannels" xml:space="preserve"><value>Tüm kanallar</value></data>
+  <data name="LogsChannel_ui" xml:space="preserve"><value>Web arayüzü</value></data>
+  <data name="LogsChannel_api" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="LogsChannel_mcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="LogsChannel_oauth" xml:space="preserve"><value>OAuth</value></data>
+  <data name="LogsChannel_background" xml:space="preserve"><value>Arka plan</value></data>
+  <data name="LogsReset" xml:space="preserve"><value>Filtreleri sıfırla</value></data>
+  <data name="LogsVerifyChain" xml:space="preserve"><value>Bütünlüğü doğrula</value></data>
+  <data name="LogsChainIntact" xml:space="preserve"><value>Güvenlik günlüğü bozulmamış: {0} kayıt denetlendi.</value></data>
+  <data name="LogsChainBroken" xml:space="preserve"><value>Güvenlik günlüğü değiştirilmiş: {0} kayıt eşleşmiyor ({1}).</value></data>
+  <data name="LogsEntries" xml:space="preserve"><value>Kayıtlar</value></data>
+  <data name="LogsLevel" xml:space="preserve"><value>Düzey</value></data>
+  <data name="LogsMessage" xml:space="preserve"><value>İleti</value></data>
+  <data name="LogsNoEntries" xml:space="preserve"><value>Kayıt yok</value></data>
+  <data name="LogsNoEntriesHint" xml:space="preserve"><value>Filtreleri veya zaman aralığını değiştirin.</value></data>
+  <data name="LogsShown" xml:space="preserve"><value>{0} kayıt gösteriliyor</value></data>
+  <data name="LogsTruncated" xml:space="preserve"><value>arama erken durdu; devam etmek için daha eski kayıtları yükleyin</value></data>
+  <data name="LogsLoadOlder" xml:space="preserve"><value>Daha eski kayıtları yükle</value></data>
+  <data name="LogsLoadFailed" xml:space="preserve"><value>Günlükler okunamadı.</value></data>
+  <data name="LogsEntry" xml:space="preserve"><value>Günlük kaydı</value></data>
+  <data name="LogsEvent" xml:space="preserve"><value>Olay</value></data>
+  <data name="LogsHash" xml:space="preserve"><value>Hash</value></data>
+  <data name="LogsFile" xml:space="preserve"><value>Dosya</value></data>
+  <data name="LogsException" xml:space="preserve"><value>Özel durum</value></data>
+  <data name="LogsRelated" xml:space="preserve"><value>İlgili kayıtları göster</value></data>
+  <data name="LogsCopyJson" xml:space="preserve"><value>JSON olarak kopyala</value></data>
+  <data name="LogsEmailTitle" xml:space="preserve"><value>Günlükleri e-postayla gönder</value></data>
+  <data name="LogsEmailHint" xml:space="preserve"><value>Yönetim → Bildirimler altındaki SMTP sunucusuyla gönderilen bir ZIP eki (en fazla 10 MB). Günlüklerdeki hassas bilgiler gizlenir, ancak dosya yolları ve kullanıcı kimlikleri içerebilirler.</value></data>
+  <data name="LogsEmailTo" xml:space="preserve"><value>Alıcı</value></data>
+  <data name="LogsEmailContent" xml:space="preserve"><value>İçerik</value></data>
+  <data name="LogsEmailFiltered" xml:space="preserve"><value>Filtrelenen kayıtlar</value></data>
+  <data name="LogsEmailFiles" xml:space="preserve"><value>Zaman aralığındaki dosyaların tamamı</value></data>
+  <data name="LogsEmailSend" xml:space="preserve"><value>Gönder</value></data>
+  <data name="LogsEmailSent" xml:space="preserve"><value>Gönderildi ({0} ek).</value></data>
+  <data name="LogsDeleteTitle" xml:space="preserve"><value>Günlükleri sil</value></data>
+  <data name="LogsDeleteSecurityTitle" xml:space="preserve"><value>Güvenlik günlüklerini sil</value></data>
+  <data name="LogsDeleteHint" xml:space="preserve"><value>Silinen günlük dosyaları geri yüklenemez. Silme işlemi denetim günlüğüne kaydedilir.</value></data>
+  <data name="LogsDeleteSecurityHint" xml:space="preserve"><value>Silinen güvenlik günlükleri geri yüklenemez. Silme işlemi; aralık, kayıt sayısı ve silinen son kaydın hash değeriyle birlikte denetim günlüğüne kaydedilir.</value></data>
+  <data name="LogsDeleteRange" xml:space="preserve"><value>Ne silinsin</value></data>
+  <data name="LogsDeleteOlder" xml:space="preserve"><value>Belirli bir günden önceki dosyalar</value></data>
+  <data name="LogsDeleteAll" xml:space="preserve"><value>Tümü</value></data>
+  <data name="LogsDeleteBefore" xml:space="preserve"><value>Şu tarihten önceki günlerin dosyalarını sil</value></data>
+  <data name="LogsDeleteType" xml:space="preserve"><value>Onaylamak için {0} yazın</value></data>
+  <data name="LogsDeleteTypeError" xml:space="preserve"><value>Tam olarak {0} yazın.</value></data>
+  <data name="LogsDeleteDateError" xml:space="preserve"><value>Bir gün seçin.</value></data>
+  <data name="LogsDeleteConfirm" xml:space="preserve"><value>Sil</value></data>
+  <data name="LogsDeleteSecondOlder" xml:space="preserve"><value>{0} tarihinden önceki günlerin tüm günlük dosyaları gerçekten silinsin mi?</value></data>
+  <data name="LogsDeleteSecondAll" xml:space="preserve"><value>Bu günlüğün tüm dosyaları gerçekten silinsin mi?</value></data>
+  <data name="LogsDeleted" xml:space="preserve"><value>{1} kayıt içeren {0} dosya silindi.</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>Alan</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>Tüm alanlar</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>Tüm kanallar</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>Kullanıcı arayüzü</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>HTTP API</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>Komut satırı</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>Sistem</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>UTC'ye göre tam günler.</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>şuna değişti</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Denetim kayıtlarını otomatik sil</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>{0} günden eski denetim kayıtları her gün kalıcı olarak silinecek. Bu değişiklik ve her temizlik denetim günlüğüne kaydedilir. Otomatik olarak silinsin mi?</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>0, denetim kayıtlarını süresiz saklar (varsayılan). Silmeyi açmak ikinci bir onay gerektirir.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Denetim kayıtlarını otomatik silmek ikinci bir onay gerektirir: saklama süresinden eski kayıtlar her gün kalıcı olarak silinir.</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>İlk çalıştırma · adım 2/3</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>İlk çalıştırma · adım 3/3 (isteğe bağlı)</value></data>
+  <data name="SetupTokenWhere" xml:space="preserve"><value>Her ilk kurulum tek kullanımlık kurulum token'ını gerektirir. Bu sayfada asla gösterilmez. Şuralarda bulabilirsiniz:</value></data>
+  <data name="SetupTokenConsole" xml:space="preserve"><value>ContextIndex'i başlatan konsol penceresinde veya terminalde (çerçeveli bir duyuru);</value></data>
+  <data name="SetupTokenLog" xml:space="preserve"><value>hizmetin günlüğünde:</value></data>
+  <data name="SetupTokenEventViewer" xml:space="preserve"><value>Windows Olay Görüntüleyicisi → Uygulama → ContextIndex</value></data>
+  <data name="SetupTokenCli" xml:space="preserve"><value>ya da sunucuda yenisini oluşturun:</value></data>
+  <data name="SetupTokenValidUntil" xml:space="preserve"><value>Geçerli token {0} saatine kadar geçerlidir.</value></data>
+  <data name="SetupTokenExpiredNotice" xml:space="preserve"><value>Kurulum token'ının süresi doldu. Yenisini isteyin: konsolda ve günlükte görünür.</value></data>
+  <data name="SetupTokenMissingNotice" xml:space="preserve"><value>Etkin bir kurulum token'ı yok. Bir tane isteyin: konsolda ve günlükte görünür.</value></data>
+  <data name="SetupTokenIssued" xml:space="preserve"><value>Yeni bir kurulum token'ı oluşturuldu. Sunucunun konsoluna veya günlüğüne bakın; önceki token artık çalışmıyor.</value></data>
+  <data name="SetupTokenWait" xml:space="preserve"><value>Bir dakikadan kısa süre önce bir token oluşturuldu. Yenisini istemeden önce biraz bekleyin.</value></data>
+  <data name="SetupTokenRequest" xml:space="preserve"><value>Yeni token iste</value></data>
+  <data name="SetupTokenExpired" xml:space="preserve"><value>Kurulum token'ının süresi doldu. Yenisini isteyip girin.</value></data>
+  <data name="RecoveryCodesTitle" xml:space="preserve"><value>Kurtarma kodları</value></data>
+  <data name="RecoveryCodesIntro" xml:space="preserve"><value>Devam etmeden önce bu 10 kurtarma kodunu kaydedin. Yalnızca şimdi gösterilirler.</value></data>
+  <data name="RecoveryCodesIntroSetup" xml:space="preserve"><value>Yönetici hesabı hazır. Devam etmeden önce 10 kurtarma kodunu kaydedin: yalnızca şimdi gösterilirler.</value></data>
+  <data name="RecoveryCodesExplanation" xml:space="preserve"><value>Parolanızı unutursanız, onu yalnızca bu kodlardan biriyle (her biri bir kez çalışır), bir yönetici aracılığıyla veya sunucuda 'contextindex reset-password' komutuyla sıfırlayabilirsiniz. E-posta ile sıfırlama bağlantısı yalnızca e-posta (SMTP) ayarlandığında vardır.</value></data>
+  <data name="RecoveryCodesSavedCheck" xml:space="preserve"><value>Kurtarma kodlarımı kaydettim</value></data>
+  <data name="RecoveryCodesSignOutHint" xml:space="preserve"><value>Şimdi değil mi?</value></data>
+  <data name="RecoveryCodesConfirmRequired" xml:space="preserve"><value>Kodları kaydettiğinizi onaylayın. Yeni kodlar oluşturuldu; bunları kaydedin.</value></data>
+  <data name="RecoveryCodesOutdated" xml:space="preserve"><value>Bu kodlar değiştirildi (örneğin başka bir sekmede). Bunun yerine bu yeni kodları kaydedin; öncekiler çalışmaz.</value></data>
+  <data name="RecoveryCodesAlreadySaved" xml:space="preserve"><value>Kurtarma kodlarınız kaydedildi. Kullanılmamış kodlar: {0}.</value></data>
+  <data name="RecoveryCodesRegenerateInProfile" xml:space="preserve"><value>Profilinizde istediğiniz zaman yeni bir set oluşturabilirsiniz.</value></data>
+  <data name="RecoveryCodesPrintTitle" xml:space="preserve"><value>ContextIndex kurtarma kodları · {0}</value></data>
+  <data name="RecoveryCodesDownload" xml:space="preserve"><value>İndir (.txt)</value></data>
+  <data name="RecoveryCodesPrint" xml:space="preserve"><value>Yazdır</value></data>
+  <data name="RecoveryCodesDownloaded" xml:space="preserve"><value>Kodları içeren dosya indirildi.</value></data>
+  <data name="RecoveryCodesFileTitle" xml:space="preserve"><value>ContextIndex kurtarma kodları</value></data>
+  <data name="RecoveryCodesFileAccount" xml:space="preserve"><value>Hesap: {0}</value></data>
+  <data name="RecoveryCodesFileCreated" xml:space="preserve"><value>Oluşturulma: {0}</value></data>
+  <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>Her kod bir kez çalışır. Parolanızı mı unuttunuz? Oturum açma sayfasında «Kurtarma kodu kullan» seçeneğini seçin; kullanıcı adınızı, bir kodu ve yeni bir parola girin. Bu kodları parolanızdan ayrı saklayın.</value></data>
+  <data name="PasswordChangedSignIn" xml:space="preserve"><value>Parolanız değiştirildi ve tüm oturumlar sonlandırıldı. Yeni parolayla oturum açın.</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Parolanızı mı unuttunuz?</value></data>
+  <data name="UseRecoveryCode" xml:space="preserve"><value>Kurtarma kodu kullan</value></data>
+  <data name="RecoverTitle" xml:space="preserve"><value>Parolayı kurtarma koduyla sıfırla</value></data>
+  <data name="RecoverIntro" xml:space="preserve"><value>Kullanıcı adınızı, kurtarma kodlarınızdan birini ve yeni bir parola girin. Her kod bir kez çalışır.</value></data>
+  <data name="RecoveryCode" xml:space="preserve"><value>Kurtarma kodu</value></data>
+  <data name="RecoveryCodeHint" xml:space="preserve"><value>10 karakter, örneğin abcde-fgh23 (büyük/küçük harf ve tireler önemli değildir).</value></data>
+  <data name="SetNewPassword" xml:space="preserve"><value>Yeni parolayı belirle</value></data>
+  <data name="RecoverSessionsEnd" xml:space="preserve"><value>Yeni parola belirlemek tüm cihazlarda oturumunuzu kapatır ve bir kilitlemeyi kaldırır.</value></data>
+  <data name="RecoverExternalHint" xml:space="preserve"><value>{0} ile oturum açan hesaplar parolalarını kimlik sağlayıcıda sıfırlar.</value></data>
+  <data name="RecoverNoCodes" xml:space="preserve"><value>Kodunuz kalmadı mı? Bir yönetici parolanızı sıfırlayabilir veya sunucuda 'contextindex reset-password' komutunu çalıştırın.</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>Oturum açmaya dön</value></data>
+  <data name="RecoverInvalid" xml:space="preserve"><value>Kullanıcı adı veya kurtarma kodu geçersiz ya da kod zaten kullanılmış.</value></data>
+  <data name="RecoverExternalAccount" xml:space="preserve"><value>Bu hesap bir kimlik sağlayıcıyla oturum açar: parolayı kimlik sağlayıcınızda sıfırlayın.</value></data>
+  <data name="RecoverThrottled" xml:space="preserve"><value>Bu hesap için çok fazla deneme yapıldı. 15 dakika sonra yeniden deneyin.</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Parolayı e-postayla sıfırla</value></data>
+  <data name="ForgotPasswordIntro" xml:space="preserve"><value>Kullanıcı adınızı veya e-posta adresinizi girin. Yeni bir parola seçmeniz için bir bağlantı alırsınız.</value></data>
+  <data name="UserNameOrEmail" xml:space="preserve"><value>Kullanıcı adı veya e-posta adresi</value></data>
+  <data name="SendResetLink" xml:space="preserve"><value>Bağlantıyı gönder</value></data>
+  <data name="ForgotPasswordLocalOnly" xml:space="preserve"><value>Yalnızca e-posta adresi olan yerel hesaplar bağlantı alır. Kimlik sağlayıcı hesapları parolayı orada sıfırlar.</value></data>
+  <data name="ForgotPasswordSent" xml:space="preserve"><value>Bu ad veya adres için bir hesap varsa, e-posta adresine bir bağlantı gönderdik.</value></data>
+  <data name="ForgotPasswordSentHint" xml:space="preserve"><value>Bağlantı 30 dakika geçerlidir ve bir kez çalışır. Bir şey gelmedi mi? İstenmeyen klasörünü kontrol edin veya bir kurtarma kodu kullanın.</value></data>
+  <data name="ForgotPasswordUnavailable" xml:space="preserve"><value>E-postayla sıfırlama bu sunucuda kullanılamıyor. Bir kurtarma kodu kullanın veya bir yöneticiden parolanızı sıfırlamasını isteyin.</value></data>
+  <data name="ResetPasswordTitle" xml:space="preserve"><value>Yeni parola seçin</value></data>
+  <data name="ResetPasswordIntro" xml:space="preserve"><value>Yeni parolayı iki kez girin. Parola kuralları geçerlidir.</value></data>
+  <data name="ResetLinkInvalid" xml:space="preserve"><value>Bu bağlantı geçersiz, zaten kullanılmış veya süresi dolmuş (bağlantılar 30 dakika geçerlidir).</value></data>
+  <data name="RequestNewLink" xml:space="preserve"><value>Yeni bağlantı iste</value></data>
+  <data name="SetupEmailTitle" xml:space="preserve"><value>E-posta (isteğe bağlı)</value></data>
+  <data name="SetupEmailIntro" xml:space="preserve"><value>Bir SMTP sunucusuyla ContextIndex bildirimleri e-postayla gönderir ve kullanıcılar unutulan parolayı bir bağlantıyla sıfırlayabilir (oturum açma sayfasında «Parolanızı mı unuttunuz?»). Olmadan da kurtarma kodları çalışır.</value></data>
+  <data name="SetupEmailPasswordHint" xml:space="preserve"><value>Bir daha gösterilmez. Kayıtlı bir parolayı korumak için boş bırakın.</value></data>
+  <data name="SetupEmailYourAddress" xml:space="preserve"><value>E-posta adresiniz</value></data>
+  <data name="SetupEmailYourAddressHint" xml:space="preserve"><value>Test iletisini alır ve hesabınıza kaydedilir (bildirimler, parola sıfırlama).</value></data>
+  <data name="SetupEmailTest" xml:space="preserve"><value>Kaydet ve test iletisi gönder</value></data>
+  <data name="SetupEmailSkip" xml:space="preserve"><value>Şimdilik atla</value></data>
+  <data name="SetupEmailLater" xml:space="preserve"><value>E-postayı daha sonra istediğiniz zaman ayarlayabilirsiniz:</value></data>
+  <data name="SetupEmailLaterLink" xml:space="preserve"><value>Yönetim → Bildirimler → Kanallar → E-posta</value></data>
+  <data name="SetupEmailSuccess" xml:space="preserve"><value>Test iletisi {0} adresine gönderildi. E-posta çalışıyor: bildirimler ve «Parolanızı mı unuttunuz?» kullanılabilir.</value></data>
+  <data name="SetupEmailFailed" xml:space="preserve"><value>Test iletisi gönderilemedi: {0}</value></data>
+  <data name="SetupEmailContinue" xml:space="preserve"><value>ContextIndex'e devam et</value></data>
+  <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>E-posta olmadan unutulan parolayı sıfırlamak için tek kullanımlık kodlar.</value></data>
+  <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>Hesabınız bir kimlik sağlayıcıyla oturum açar. Unutulan parolayı orada sıfırlayın; kurtarma kodları kullanılmaz.</value></data>
+  <data name="RecoveryCodesLeft" xml:space="preserve"><value>Kullanılmamış kurtarma kodları: 10 kodun {0} tanesi.</value></data>
+  <data name="RecoveryCodesLow" xml:space="preserve"><value>Yalnızca birkaç kurtarma kodu kaldı. Erişimi kaybetmemek için şimdi yeni bir set oluşturun.</value></data>
+  <data name="RecoveryCodesRegenerateHint" xml:space="preserve"><value>Yeni bir set mevcut tüm kodların yerini alır: eskileri artık çalışmaz.</value></data>
+  <data name="RecoveryCodesRegenerate" xml:space="preserve"><value>Yeni kurtarma kodları oluştur</value></data>
+  <data name="RecoveryCodesNewShownOnce" xml:space="preserve"><value>Yeni kurtarma kodları oluşturuldu; öncekiler artık çalışmıyor. Bunları şimdi kaydedin: yalnızca bir kez gösterilirler.</value></data>
+  <data name="RecoveryCodesDone" xml:space="preserve"><value>Kaydettim</value></data>
+  <data name="EmailResetUnavailableAdmin" xml:space="preserve"><value>E-postayla sıfırlama kullanılamıyor: e-posta (SMTP) ayarlanmamış, son testi başarısız olmuş veya sıfırlama kapatılmış. Kullanıcılar kurtarma kodlarını yine de kullanabilir.</value></data>
+  <data name="EmailResetSmtpSettings" xml:space="preserve"><value>E-posta ayarları</value></data>
+  <data name="RecoveryCodesPending" xml:space="preserve"><value>Kodlar bekliyor</value></data>
+  <data name="RecoveryCodesPendingHint" xml:space="preserve"><value>Kullanıcı bir sonraki oturum açışında yeni bir kurtarma kodu seti kaydeder.</value></data>
+  <data name="RecoveryCodesFew" xml:space="preserve"><value>{0} kod kaldı</value></data>
+  <data name="RegenerateRecoveryCodes" xml:space="preserve"><value>Kurtarma kodlarını yeniden oluştur</value></data>
+  <data name="RegenerateRecoveryCodesFor" xml:space="preserve"><value>{0} için kurtarma kodlarını yeniden oluştur</value></data>
+  <data name="RegenerateRecoveryCodesConfirm" xml:space="preserve"><value>{0} kullanıcısının mevcut kurtarma kodları hemen çalışmayı bırakır. {0} bir sonraki oturum açışında yeni bir set görür ve kaydeder.</value></data>
+  <data name="RecoveryCodesRegenerated" xml:space="preserve"><value>{0} kullanıcısının kurtarma kodları geçersiz kılındı; yenileri bir sonraki oturum açışta gösterilir.</value></data>
+  <data name="NtfEmailPasswordReset" xml:space="preserve"><value>E-postayla parola sıfırlama</value></data>
+  <data name="NtfEmailPasswordResetHint" xml:space="preserve"><value>Oturum açma sayfasındaki «Parolanızı mı unuttunuz?» e-posta adresi olan yerel hesaplara bir bağlantı gönderir. Yalnızca geçerli ayarlarla başarılı bir test iletisinden sonra sunulur.</value></data>
+  <data name="Svc_WrongCurrentPassword" xml:space="preserve"><value>Geçerli parola doğru değil.</value></data>
+  <data name="Svc_RecoveryCodesLocalOnly" xml:space="preserve"><value>Kurtarma kodları yalnızca yerel hesaplar için kullanılabilir; kimlik sağlayıcı hesapları parolalarını orada sıfırlar.</value></data>
+  <data name="MailSentBy" xml:space="preserve"><value>{0} üzerindeki ContextIndex tarafından gönderildi</value></data>
+  <data name="MailLinkFallback" xml:space="preserve"><value>Düğme çalışmazsa bu adresi tarayıcınıza kopyalayın:</value></data>
+  <data name="MailTestReason" xml:space="preserve"><value>Bu iletiyi, bir yönetici bu adrese test iletisi gönderdiği için alıyorsunuz.</value></data>
+  <data name="MailResetSubject" xml:space="preserve"><value>ContextIndex parolanızı sıfırlayın</value></data>
+  <data name="MailResetTitle" xml:space="preserve"><value>Parolanızı sıfırlayın</value></data>
+  <data name="MailResetEyebrow" xml:space="preserve"><value>Hesap güvenliği</value></data>
+  <data name="MailResetPreheader" xml:space="preserve"><value>Yeni bir parola seçin. Bağlantı 30 dakika geçerlidir.</value></data>
+  <data name="MailResetGreeting" xml:space="preserve"><value>Merhaba {0},</value></data>
+  <data name="MailResetBody" xml:space="preserve"><value>Birisi ContextIndex hesabınızın parolasının sıfırlanmasını istedi. Aşağıdaki düğmeyle yeni bir parola seçin.</value></data>
+  <data name="MailResetAccount" xml:space="preserve"><value>Hesap</value></data>
+  <data name="MailResetValidFor" xml:space="preserve"><value>Bağlantı geçerlilik süresi</value></data>
+  <data name="MailResetMinutes" xml:space="preserve"><value>{0} dakika, bir kez</value></data>
+  <data name="MailResetButton" xml:space="preserve"><value>Yeni parola seç</value></data>
+  <data name="MailResetNote" xml:space="preserve"><value>Yeni bir parola belirlemek tüm cihazlarda oturumunuzu kapatır. Bunu siz istemediyseniz bu e-postayı yok sayın: parolanız olduğu gibi kalır.</value></data>
+  <data name="MailResetReason" xml:space="preserve"><value>Bu e-postayı, hesabınız için parola sıfırlama istendiği için alıyorsunuz. Güvenlik e-postaları kapatılamaz.</value></data>
+  <data name="SetupTokenAccepted" xml:space="preserve"><value>Kurulum token'ı bu tarayıcıda kabul edildi: bu alanı boş bırakabilirsiniz.</value></data>
+  <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Parolanızla onaylayın</value></data>
+  <data name="MotionStarting" xml:space="preserve"><value>ContextIndex başlatılıyor…</value></data>
+  <data name="MotionGraphComputing" xml:space="preserve"><value>Graf hesaplanıyor…</value></data>
+  <data name="MotionMoreSources" xml:space="preserve"><value>+{0} daha</value></data>
+  <data name="MotionStepDone" xml:space="preserve"><value>Tamamlandı</value></data>
+  <data name="MotionStepCurrent" xml:space="preserve"><value>Sürüyor</value></data>
+  <data name="MotionStepPending" xml:space="preserve"><value>Başlamadı</value></data>
+  <data name="WarmupGpuLayers" xml:space="preserve"><value>GPU · {0, plural, one {# katman} other {# katman}}</value></data>
+  <data name="WarmupCpuLayers" xml:space="preserve"><value>CPU · {0, plural, one {# katman} other {# katman}}</value></data>
+  <data name="WarmupStepGpu" xml:space="preserve"><value>Katmanları GPU'ya yükleme</value></data>
+  <data name="WarmupStepMemory" xml:space="preserve"><value>Katmanları belleğe yükleme</value></data>
+  <data name="WarmupStepContext" xml:space="preserve"><value>Bağlamı hazırlama</value></data>
+  <data name="WarmupStepSelfTest" xml:space="preserve"><value>GPU'yu test etme</value></data>
+  <data name="ProgressPercent" xml:space="preserve"><value>%{0}</value></data>
+  <data name="WatchActive" xml:space="preserve"><value>Değişiklikler izleniyor</value></data>
+  <data name="McpListening" xml:space="preserve"><value>MCP istemcileri dinleniyor</value></data>
+  <data name="KitMotion" xml:space="preserve"><value>Animasyonlar</value></data>
+  <data name="KitMotionHint" xml:space="preserve"><value>Her animasyonun tek bir anlamı vardır; “Azaltılmış” azaltılmış hareket sürümünü gösterir.</value></data>
+  <data name="KitMotionReduced" xml:space="preserve"><value>Azaltılmış</value></data>
+  <data name="KitMotionA1" xml:space="preserve"><value>Yükleme</value></data>
+  <data name="KitMotionA2" xml:space="preserve"><value>Meşgul düğme</value></data>
+  <data name="KitMotionA3" xml:space="preserve"><value>Canlı / sağlıklı</value></data>
+  <data name="KitMotionA4" xml:space="preserve"><value>Arka plan etkinliği</value></data>
+  <data name="KitMotionA5" xml:space="preserve"><value>Yanıt başlıyor</value></data>
+  <data name="KitMotionA6" xml:space="preserve"><value>Uygulama başlangıcı</value></data>
+  <data name="KitMotionB1" xml:space="preserve"><value>Model düşünüyor</value></data>
+  <data name="KitMotionB2" xml:space="preserve"><value>Getirme</value></data>
+  <data name="KitMotionB3" xml:space="preserve"><value>Graf hesaplama</value></data>
+  <data name="KitMotionB4" xml:space="preserve"><value>Akış</value></data>
+  <data name="KitMotionB5" xml:space="preserve"><value>Veri yükleme</value></data>
+  <data name="KitMotionB6" xml:space="preserve"><value>Yazıyor</value></data>
+  <data name="KitMotionB7" xml:space="preserve"><value>Model yükleme</value></data>
+  <data name="KitMotionB8" xml:space="preserve"><value>İlerleme</value></data>
+  <data name="KitMotionB9" xml:space="preserve"><value>Uzun görev</value></data>
+  <data name="NavSignInMethods" xml:space="preserve"><value>Oturum açma yöntemleri</value></data>
+  <data name="LoginSecondStepExpired" xml:space="preserve"><value>Oturum açma çok uzun sürdü. Yeniden oturum açın.</value></data>
+  <data name="LoginSecondStepThrottled" xml:space="preserve"><value>Çok fazla yanlış kod girildi. 15 dakika bekleyin, ardından yeniden oturum açın.</value></data>
+  <data name="SignInKindPasskey" xml:space="preserve"><value>Geçiş anahtarı</value></data>
+  <data name="SignInKindAuthenticator" xml:space="preserve"><value>Kimlik doğrulayıcı uygulaması</value></data>
+  <data name="SignInKindEmail" xml:space="preserve"><value>E-postayla kod</value></data>
+  <data name="SignInKindSms" xml:space="preserve"><value>SMS ile kod</value></data>
+  <data name="SignInMethodName" xml:space="preserve"><value>Ad (isteğe bağlı)</value></data>
+  <data name="SignInManagedByProvider" xml:space="preserve"><value>Oturum açma işleminiz kimlik sağlayıcınız tarafından yönetiliyor. Geçiş anahtarlarını veya iki adımlı doğrulamayı orada ayarlayın.</value></data>
+  <data name="TwoFactorTitle" xml:space="preserve"><value>İki adımlı doğrulama</value></data>
+  <data name="TwoFactorIntro" xml:space="preserve"><value>{0} için parolanız doğruydu. Oturum açmayı ikinci faktörünüzle onaylayın.</value></data>
+  <data name="TwoFactorUsePasskey" xml:space="preserve"><value>Geçiş anahtarı kullan</value></data>
+  <data name="TwoFactorAuthenticatorCode" xml:space="preserve"><value>Kimlik doğrulayıcı uygulamasındaki kod</value></data>
+  <data name="TwoFactorAuthenticatorHelp" xml:space="preserve"><value>6 hane; uygulama her 30 saniyede yeni bir kod gösterir.</value></data>
+  <data name="TwoFactorReceivedCode" xml:space="preserve"><value>Kod</value></data>
+  <data name="TwoFactorReceivedHelp" xml:space="preserve"><value>6 hane, {0, plural, one {# dakika} other {# dakika}} geçerli, tek kullanımlık.</value></data>
+  <data name="TwoFactorRecoveryHelp" xml:space="preserve"><value>Kaydettiğiniz kurtarma kodlarından biri (xxxxx-xxxxx). Her kod bir kez çalışır.</value></data>
+  <data name="TwoFactorRemember" xml:space="preserve"><value>Bu cihazı {0, plural, one {# gün} other {# gün}} hatırla</value></data>
+  <data name="TwoFactorVerify" xml:space="preserve"><value>Doğrula</value></data>
+  <data name="TwoFactorResend" xml:space="preserve"><value>Yeni kod gönder</value></data>
+  <data name="TwoFactorSendEmail" xml:space="preserve"><value>{0} adresine kod gönder</value></data>
+  <data name="TwoFactorSendSms" xml:space="preserve"><value>{0} numarasına SMS ile kod gönder</value></data>
+  <data name="TwoFactorEmailSent" xml:space="preserve"><value>{0} adresine bir kod gönderildi.</value></data>
+  <data name="TwoFactorSmsSent" xml:space="preserve"><value>{0} numarasına SMS ile bir kod gönderildi.</value></data>
+  <data name="TwoFactorOtherWays" xml:space="preserve"><value>Diğer onay yolları</value></data>
+  <data name="TwoFactorWayAuthenticator" xml:space="preserve"><value>Kimlik doğrulayıcı uygulamasındaki kod</value></data>
+  <data name="TwoFactorWayEmail" xml:space="preserve"><value>{0} adresine e-postayla kod</value></data>
+  <data name="TwoFactorWaySms" xml:space="preserve"><value>{0} numarasına SMS ile kod</value></data>
+  <data name="TwoFactorWayRecoveryCode" xml:space="preserve"><value>Kurtarma kodu kullan</value></data>
+  <data name="TwoFactorNotYou" xml:space="preserve"><value>Siz değil misiniz?</value></data>
+  <data name="TwoFactorCancel" xml:space="preserve"><value>Başka bir hesapla oturum aç</value></data>
+  <data name="TwoFactorInvalid" xml:space="preserve"><value>Kod geçerli değil. Kontrol edip yeniden deneyin.</value></data>
+  <data name="TwoFactorUnavailable" xml:space="preserve"><value>Bu yöntem şu anda kullanılamıyor. Başka bir yöntem seçin veya bir kurtarma kodu kullanın.</value></data>
+  <data name="TwoFactorTooSoon" xml:space="preserve"><value>Az önce bir kod gönderildi. Yeni bir kod istemeden önce {0, plural, one {# saniye} other {# saniye}} bekleyin.</value></data>
+  <data name="TwoFactorTooMany" xml:space="preserve"><value>Çok fazla kod gönderildi. {0, plural, one {# dakika} other {# dakika}} sonra yeniden deneyin veya başka bir yöntem seçin.</value></data>
+  <data name="TwoFactorSendFailed" xml:space="preserve"><value>Kod gönderilemedi. Başka bir yöntem seçin veya bir kurtarma kodu kullanın.</value></data>
+  <data name="PasskeyCancelled" xml:space="preserve"><value>Geçiş anahtarı istemi kapatıldı. Hazır olduğunuzda yeniden deneyin.</value></data>
+  <data name="PasskeyFailed" xml:space="preserve"><value>Geçiş anahtarı doğrulanamadı. Yeniden deneyin veya başka bir yöntem seçin.</value></data>
+  <data name="PasskeyUnsupportedBrowser" xml:space="preserve"><value>Bu tarayıcı geçiş anahtarlarını desteklemiyor.</value></data>
+  <data name="TwoFactorSetupTitle" xml:space="preserve"><value>İki adımlı doğrulamayı ayarla</value></data>
+  <data name="TwoFactorSetupIntro" xml:space="preserve"><value>Bir yönetici hesabınız için ikinci bir faktör gerektiriyor. Devam etmek için bir tane ayarlayın.</value></data>
+  <data name="TwoFactorSetupDone" xml:space="preserve"><value>Hesabınızda gereken ikinci faktör var.</value></data>
+  <data name="TwoFactorSetupAdded" xml:space="preserve"><value>İkinci faktör eklendi. Bundan sonra parolanızdan sonra istenecek.</value></data>
+  <data name="TwoFactorSetupSignOutHint" xml:space="preserve"><value>Ancak ikinci bir faktör ayarladıktan sonra devam edebilirsiniz.</value></data>
+  <data name="AuthenticatorStepInstall" xml:space="preserve"><value>Telefonunuza bir kimlik doğrulayıcı uygulaması yükleyin (örneğin Microsoft Authenticator, Google Authenticator, Aegis veya bir parola yöneticisi).</value></data>
+  <data name="AuthenticatorStepScan" xml:space="preserve"><value>QR kodunu uygulamayla tarayın veya anahtarı elle girin.</value></data>
+  <data name="AuthenticatorStepCode" xml:space="preserve"><value>Onaylamak için uygulamanın gösterdiği 6 haneli kodu girin.</value></data>
+  <data name="AuthenticatorQrLabel" xml:space="preserve"><value>Yeni kimlik doğrulayıcı anahtarının QR kodu</value></data>
+  <data name="AuthenticatorManualKey" xml:space="preserve"><value>Elle giriş için anahtar</value></data>
+  <data name="AuthenticatorManualDetails" xml:space="preserve"><value>Zamana dayalı, 6 hane, her 30 saniyede (SHA-1).</value></data>
+  <data name="AuthenticatorNamePlaceholder" xml:space="preserve"><value>örn. Telefon</value></data>
+  <data name="AuthenticatorConfirm" xml:space="preserve"><value>Onayla ve ekle</value></data>
+  <data name="AuthenticatorAdd" xml:space="preserve"><value>Kimlik doğrulayıcı uygulaması ekle</value></data>
+  <data name="AuthenticatorAdded" xml:space="preserve"><value>Kimlik doğrulayıcı uygulaması eklendi.</value></data>
+  <data name="SecuritySection" xml:space="preserve"><value>Güvenlik</value></data>
+  <data name="SecuritySectionHint" xml:space="preserve"><value>Hesabınızın geçiş anahtarları ve ikinci faktörleri. İkinci faktör parolanızdan sonra istenir; bunun yerine kurtarma kodları her zaman çalışır.</value></data>
+  <data name="SecurityRequiredEveryone" xml:space="preserve"><value>Bir yönetici her hesap için ikinci bir faktör gerektiriyor.</value></data>
+  <data name="SecurityRequiredAdministrators" xml:space="preserve"><value>Bir yönetici, yöneticiler için ikinci bir faktör gerektiriyor (SMS sayılmaz).</value></data>
+  <data name="SecurityTwoStepOn" xml:space="preserve"><value>İki adımlı doğrulama açık: parolanızdan sonra ikinci bir faktör istenir.</value></data>
+  <data name="SecurityTwoStepOff" xml:space="preserve"><value>İki adımlı doğrulama kapalı: yalnızca parolanızla oturum açarsınız.</value></data>
+  <data name="SecurityConfirmIntro" xml:space="preserve"><value>Oturum açma yöntemlerini eklemek, yeniden adlandırmak veya kaldırmak için kimliğinizi doğrulayın.</value></data>
+  <data name="SecurityConfirm" xml:space="preserve"><value>Onayla</value></data>
+  <data name="SecurityConfirmedUntil" xml:space="preserve"><value>Kimlik doğrulandı: değişiklikler şu zamana kadar yapılabilir: {0}.</value></data>
+  <data name="SecurityNoMethods" xml:space="preserve"><value>Henüz geçiş anahtarı veya ikinci faktör yok.</value></data>
+  <data name="SecurityAdded" xml:space="preserve"><value>eklenme: {0}</value></data>
+  <data name="SecurityLastUsed" xml:space="preserve"><value>son kullanım: {0}</value></data>
+  <data name="SecurityRename" xml:space="preserve"><value>Yeniden adlandır</value></data>
+  <data name="SecurityRenameNamed" xml:space="preserve"><value>Yeniden adlandır: {0}</value></data>
+  <data name="SecurityRenamed" xml:space="preserve"><value>Oturum açma yöntemi yeniden adlandırıldı.</value></data>
+  <data name="SecurityRemove" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="SecurityRemoveNamed" xml:space="preserve"><value>Kaldır: {0}</value></data>
+  <data name="SecurityRemoveConfirm" xml:space="preserve"><value>{0} kaldırılsın mı? Artık oturum açmak için kullanılamaz. Hatırlanan cihazlar yeniden ikinci bir faktör ister.</value></data>
+  <data name="SecurityRemoved" xml:space="preserve"><value>Oturum açma yöntemi kaldırıldı.</value></data>
+  <data name="SecurityRememberedDevices" xml:space="preserve"><value>Hatırlanmasını seçtiğiniz cihazlar ikinci adımı {0, plural, one {# güne} other {# güne}} kadar atlar.</value></data>
+  <data name="SecurityForgetDevices" xml:space="preserve"><value>Hatırlanan cihazları unut</value></data>
+  <data name="SecurityDevicesForgotten" xml:space="preserve"><value>Hatırlanan tüm cihazlar yeniden ikinci bir faktör ister.</value></data>
+  <data name="SignInMethodsColumn" xml:space="preserve"><value>Oturum açma yöntemleri</value></data>
+  <data name="SignInMethodsAtProvider" xml:space="preserve"><value>Kimlik sağlayıcıda</value></data>
+  <data name="SignInMethodsPasswordOnly" xml:space="preserve"><value>Yalnızca parola</value></data>
+  <data name="ResetSignInMethods" xml:space="preserve"><value>Oturum açma yöntemlerini sıfırla</value></data>
+  <data name="ResetSignInMethodsFor" xml:space="preserve"><value>Oturum açma yöntemlerini sıfırla: {0}</value></data>
+  <data name="ResetSignInMethodsConfirm" xml:space="preserve"><value>{0} kullanıcısının tüm geçiş anahtarları ve ikinci faktörleri kaldırılsın mı? Oturumları sona erer; bir sonraki oturum açışta yeni kurtarma kodlarını kaydeder ve gerekiyorsa yeniden ikinci bir faktör ayarlar.</value></data>
+  <data name="SignInMethodsReset" xml:space="preserve"><value>{0} kullanıcısının oturum açma yöntemleri sıfırlandı.</value></data>
+  <data name="SignInPolicySubtitle" xml:space="preserve"><value>Yerel hesaplar için iki adımlı doğrulama, geçiş anahtarları ve oturum açma bağlantıları.</value></data>
+  <data name="SignInPolicyRequirement" xml:space="preserve"><value>Kimin ikinci faktöre ihtiyacı var</value></data>
+  <data name="SignInPolicyRequirementHint" xml:space="preserve"><value>Gerekli ikinci faktörü olmayan hesaplar bir sonraki oturum açışta bir tane ayarlar.</value></data>
+  <data name="SignInRequirementOptional" xml:space="preserve"><value>İsteğe bağlı</value></data>
+  <data name="SignInRequirementOptionalHint" xml:space="preserve"><value>Kullanıcılar karar verir. Ayarladıkları ikinci faktör her zaman istenir.</value></data>
+  <data name="SignInRequirementAdministrators" xml:space="preserve"><value>Yöneticiler</value></data>
+  <data name="SignInRequirementAdministratorsHint" xml:space="preserve"><value>Yöneticiler SMS dışında bir ikinci faktör kullanmalıdır.</value></data>
+  <data name="SignInRequirementEveryone" xml:space="preserve"><value>Herkes</value></data>
+  <data name="SignInRequirementEveryoneHint" xml:space="preserve"><value>Her yerel hesap ikinci bir faktör kullanmalıdır.</value></data>
+  <data name="SignInPolicyRememberDays" xml:space="preserve"><value>Cihazları hatırla (gün)</value></data>
+  <data name="SignInPolicyRememberDaysHint" xml:space="preserve"><value>0, "Bu cihazı hatırla" seçeneğini kapatır. En fazla 90 gün.</value></data>
+  <data name="SignInPolicyCoverage" xml:space="preserve"><value>İkinci faktörü olan yerel hesaplar: {0}/{1}.</value></data>
+  <data name="SignInPolicyScope" xml:space="preserve"><value>Yalnızca yerel hesaplar için geçerlidir. Kimlik sağlayıcı hesapları orada oturum açar; API anahtarları ve MCP istemcilerinin OAuth token'ları etkilenmez.</value></data>
+  <data name="SignInPolicyMethods" xml:space="preserve"><value>İzin verilen yöntemler</value></data>
+  <data name="SignInPolicyMethodsHint" xml:space="preserve"><value>Kullanıcıların ayarlayıp kullanabileceği yöntemler. Kurtarma kodları ikinci faktör yerine her zaman kabul edilir.</value></data>
+  <data name="SignInPolicyAuthenticatorHint" xml:space="preserve"><value>Telefondaki bir uygulamanın kodları (TOTP). Çevrimdışı çalışır.</value></data>
+  <data name="SignInPolicyPasskeysHint" xml:space="preserve"><value>Cihazın ekran kilidi veya bir güvenlik anahtarıyla kimlik avına dayanıklı oturum açma. HTTPS veya localhost gerektirir.</value></data>
+  <data name="SignInPolicyEmailHint" xml:space="preserve"><value>E-postayla 6 haneli kodlar, 10 dakika geçerli.</value></data>
+  <data name="SignInPolicyEmailUnavailable" xml:space="preserve"><value>Çalışan bir e-posta gerektirir (Bildirimler'de ayarlanmış ve test edilmiş).</value></data>
+  <data name="SignInPolicySmsHint" xml:space="preserve"><value>En zayıf faktör (SIM kartı değiştirme, araya girme). Yöneticilerin asla tek ikinci faktörü olamaz.</value></data>
+  <data name="SignInPolicyLinks" xml:space="preserve"><value>E-postayla oturum açma bağlantıları</value></data>
+  <data name="SignInPolicyLinksHint" xml:space="preserve"><value>Yalnızca onu isteyen tarayıcıda çalışan tek kullanımlık bir bağlantıyla (15 dakika) parolasız oturum açma.</value></data>
+  <data name="SignInPolicyLinksUnavailable" xml:space="preserve"><value>Çalışan bir e-posta ve bu sunucunun genel adresini gerektirir.</value></data>
+  <data name="SignInPolicySaved" xml:space="preserve"><value>Oturum açma ilkesi kaydedildi.</value></data>
+  <data name="Svc_SignInLocalOnly" xml:space="preserve"><value>Bu hesabın oturum açma yöntemleri kimlik sağlayıcısı tarafından yönetilir.</value></data>
+  <data name="Svc_SignInConfirmIdentity" xml:space="preserve"><value>Önce mevcut parolanız veya bir geçiş anahtarıyla kimliğinizi doğrulayın.</value></data>
+  <data name="Svc_SignInMethodNotAllowed" xml:space="preserve"><value>Bu oturum açma yöntemine bir yönetici izin vermiyor.</value></data>
+  <data name="Svc_SignInSetupExpired" xml:space="preserve"><value>Kurulumun süresi doldu. Yeniden başlayın.</value></data>
+  <data name="Svc_SignInCodeInvalid" xml:space="preserve"><value>Kod geçerli değil. Kontrol edip yeniden deneyin.</value></data>
+  <data name="Svc_SignInCodeThrottled" xml:space="preserve"><value>Çok fazla yanlış kod girildi. 15 dakika sonra yeniden deneyin.</value></data>
+  <data name="Svc_SignInNameInvalid" xml:space="preserve"><value>1-64 karakterlik bir ad girin.</value></data>
+  <data name="Svc_SignInMethodNotFound" xml:space="preserve"><value>Oturum açma yöntemi bulunamadı.</value></data>
+  <data name="Svc_SignInTooMany" xml:space="preserve"><value>Bu türden en fazla {0} yöntem ayarlanabilir.</value></data>
+  <data name="Svc_SignInLastRequiredFactor" xml:space="preserve"><value>Hesabınız için ikinci bir faktör gereklidir: bunu kaldırmadan önce başka bir tane ekleyin.</value></data>
+  <data name="Svc_SignInAdminSmsNotAlone" xml:space="preserve"><value>Yöneticilerin SMS'in yanında başka bir ikinci faktöre (kimlik doğrulayıcı uygulaması, geçiş anahtarı veya e-posta kodu) ihtiyacı vardır.</value></data>
+  <data name="Svc_SignInAlreadySetUp" xml:space="preserve"><value>Bu adres veya numara zaten ayarlı.</value></data>
+  <data name="Svc_SignInEmailUnavailable" xml:space="preserve"><value>Bu sunucuda e-posta çalışmıyor, bu nedenle kodlar e-postayla gönderilemez.</value></data>
+  <data name="Svc_SignInNoEmailAddress" xml:space="preserve"><value>Hesabınızın e-posta adresi yok; bir yöneticiden eklemesini isteyin.</value></data>
+  <data name="Svc_SignInSmsUnavailable" xml:space="preserve"><value>Bu sunucuda SMS ayarlanmamış.</value></data>
+  <data name="Svc_SignInPhoneInvalid" xml:space="preserve"><value>Telefon numarasını uluslararası biçimde girin, örn. +41 79 123 45 67.</value></data>
+  <data name="Svc_SignInCodeTooSoon" xml:space="preserve"><value>Az önce bir kod gönderildi. Yeni bir kod istemeden önce {0} saniye bekleyin.</value></data>
+  <data name="Svc_SignInCodeTooMany" xml:space="preserve"><value>Çok fazla kod gönderildi. {0} dakika sonra yeniden deneyin.</value></data>
+  <data name="Svc_SignInCodeSendFailed" xml:space="preserve"><value>Kod gönderilemedi: {0}</value></data>
+  <data name="Svc_SignInPasskeyFailed" xml:space="preserve"><value>Geçiş anahtarı doğrulanamadı.</value></data>
+  <data name="Svc_SignInRequirementInvalid" xml:space="preserve"><value>Kimin ikinci faktöre ihtiyacı olduğunu seçin: hiç kimse, yöneticiler veya herkes.</value></data>
+  <data name="Svc_SignInRequirementNeedsMethod" xml:space="preserve"><value>İkinci faktörü zorunlu kılmak için en az bir ikinci faktöre izin verin.</value></data>
+  <data name="Svc_SignInSmsNotAlone" xml:space="preserve"><value>SMS izin verilen tek ikinci faktör olamaz: kimlik doğrulayıcı uygulamalarına, geçiş anahtarlarına veya e-posta kodlarına da izin verin.</value></data>
+  <data name="Svc_SmsProviderInvalid" xml:space="preserve"><value>Sağlayıcı yok, Twilio veya bir HTTP ağ geçidi seçin.</value></data>
+  <data name="Svc_SmsTwilioAccountInvalid" xml:space="preserve"><value>Twilio hesap SID'sini girin (AC ile başlar).</value></data>
+  <data name="Svc_SmsTwilioFromInvalid" xml:space="preserve"><value>Göndereni uluslararası biçimde bir telefon numarası veya bir mesajlaşma hizmeti SID'si (MG…) olarak girin.</value></data>
+  <data name="Svc_SmsHttpUrlInvalid" xml:space="preserve"><value>Kullanıcı adı veya parola içermeyen mutlak bir https URL'si girin (http yalnızca bu makine için).</value></data>
+  <data name="Svc_SmsHttpHeaderInvalid" xml:space="preserve"><value>Başlık adı yalnızca harf, rakam, '-' ve '_' içerebilir.</value></data>
+  <data name="Svc_SmsHttpNeedsPlaceholders" xml:space="preserve"><value>URL veya gövde her iki yer tutucuyu da içermelidir: telefon numarası ve metin.</value></data>
+  <data name="Svc_SmsSecretInvalid" xml:space="preserve"><value>Gizli anahtar satır sonu veya denetim karakteri içermemelidir.</value></data>
+  <data name="Svc_SmsTestFailed" xml:space="preserve"><value>Test SMS'i gönderilemedi: {0}</value></data>
+  <data name="SignInWithPasskey" xml:space="preserve"><value>Geçiş anahtarıyla oturum aç</value></data>
+  <data name="PasskeySignInFailed" xml:space="preserve"><value>Geçiş anahtarı oturumunuzu açmadı. Başka bir sunucuya veya hesaba ait olabilir ya da kaldırılmış olabilir. Bunun yerine parolanızla oturum açın.</value></data>
+  <data name="PasskeyUseLocalhost" xml:space="preserve"><value>Geçiş anahtarları IP adresiyle çalışmaz. Kullanmak için ContextIndex'i şu adreste açın: {0}.</value></data>
+  <data name="PasskeyNeedsHostName" xml:space="preserve"><value>Geçiş anahtarları IP adresi değil, ana bilgisayar adı gerektirir. ContextIndex'i alan adıyla HTTPS üzerinden açın.</value></data>
+  <data name="PasskeyWrongHost" xml:space="preserve"><value>Bu sunucunun geçiş anahtarları {0} adresine aittir. Kullanmak için ContextIndex'i bu adreste açın.</value></data>
+  <data name="PasskeyNeedsHttps" xml:space="preserve"><value>Geçiş anahtarları HTTPS gerektirir (veya bu makinede http://localhost). Bir yöneticiden HTTPS'yi ayarlamasını isteyin.</value></data>
+  <data name="PasskeyExplanation" xml:space="preserve"><value>Geçiş anahtarı, cihazınızın ekran kilidiyle (parmak izi, yüz veya PIN) ya da bir güvenlik anahtarıyla oturumunuzu açar. Kimlik avıyla ele geçirilemez ve parola gerektirmez.</value></data>
+  <data name="PasskeyNamePlaceholder" xml:space="preserve"><value>örn. Dizüstü bilgisayar veya YubiKey</value></data>
+  <data name="PasskeyAdd" xml:space="preserve"><value>Geçiş anahtarı ekle</value></data>
+  <data name="PasskeyCreate" xml:space="preserve"><value>Geçiş anahtarını oluştur</value></data>
+  <data name="PasskeyAdded" xml:space="preserve"><value>Geçiş anahtarı eklendi.</value></data>
+  <data name="PasskeyProofRequired" xml:space="preserve"><value>Önce kimliğinizi doğrulayın: mevcut parolanızı doğru girin.</value></data>
+  <data name="SecurityConfirmWithPasskey" xml:space="preserve"><value>Geçiş anahtarıyla onayla</value></data>
+  <data name="EmailCodeAdd" xml:space="preserve"><value>E-postayla kodları ekle</value></data>
+  <data name="EmailCodeAdded" xml:space="preserve"><value>E-postayla kodlar eklendi.</value></data>
+  <data name="EmailCodeConfirm" xml:space="preserve"><value>Onayla ve ekle</value></data>
+  <data name="EmailCodeExplanation" xml:space="preserve"><value>Her oturum açışta hesabınızın e-posta adresine 6 haneli bir kod gönderilir. Önce adresin kodu aldığını onaylayın.</value></data>
+  <data name="EmailCodeNoAddress" xml:space="preserve"><value>E-postayla kodlar için hesabınızda bir e-posta adresi olmalıdır. Bir yöneticiden eklemesini isteyin.</value></data>
+  <data name="EmailCodeSend" xml:space="preserve"><value>Onay kodu gönder</value></data>
+  <data name="EmailCodeSentTo" xml:space="preserve"><value>{0} adresine bir kod gönderildi. Adresi onaylamak için kodu girin.</value></data>
+  <data name="EmailCodeUnavailable" xml:space="preserve"><value>E-postayla kodlar kullanılamıyor: bu sunucuda e-posta çalışmıyor.</value></data>
+  <data name="SignInLinkOffer" xml:space="preserve"><value>Bana e-postayla oturum açma bağlantısı gönder</value></data>
+  <data name="SignInLinkTitle" xml:space="preserve"><value>Bağlantıyla oturum aç</value></data>
+  <data name="SignInLinkIntro" xml:space="preserve"><value>Kullanıcı adınızı veya e-posta adresinizi girin. Bir hesaba aitse, hesabın e-posta adresine bir oturum açma bağlantısı gönderilir.</value></data>
+  <data name="SignInLinkSend" xml:space="preserve"><value>Bağlantıyı gönder</value></data>
+  <data name="SignInLinkSameBrowser" xml:space="preserve"><value>Bağlantıyı bu tarayıcıda açın: bir kez, 15 dakika boyunca çalışır ve başka bir tarayıcıda çalışmaz.</value></data>
+  <data name="SignInLinkSent" xml:space="preserve"><value>Bilgiler e-posta adresi olan bir hesaba aitse, oturum açma bağlantısı yolda.</value></data>
+  <data name="SignInLinkSentHint" xml:space="preserve"><value>E-postayı bu tarayıcıda açın. E-posta gelmedi mi? İstenmeyen klasörünü kontrol edin veya parolanızla oturum açın.</value></data>
+  <data name="SignInLinkUnavailable" xml:space="preserve"><value>Oturum açma bağlantıları bu sunucuda kullanılamıyor. Parolanızla oturum açın.</value></data>
+  <data name="SignInLinkConfirmIntro" xml:space="preserve"><value>E-postanızdaki bağlantıyla oturum açmaya devam edin. Hesabınız için ikinci bir faktör ayarlıysa, sonra o istenir.</value></data>
+  <data name="SignInLinkContinue" xml:space="preserve"><value>Oturum açmaya devam et</value></data>
+  <data name="SignInLinkInvalid" xml:space="preserve"><value>Bu oturum açma bağlantısı geçerli değil: zaten kullanılmış, süresi dolmuş veya eksik. Yeni bir bağlantı isteyin.</value></data>
+  <data name="SignInLinkOtherBrowser" xml:space="preserve"><value>Bu oturum açma bağlantısı başka bir tarayıcıda istendi. Bağlantıyı istediğiniz tarayıcıda açın veya buradan yeni bir bağlantı isteyin.</value></data>
+  <data name="SignInLinkRequestNew" xml:space="preserve"><value>Yeni bağlantı iste</value></data>
+  <data name="SmsCodeAdd" xml:space="preserve"><value>SMS ile kodları ekle</value></data>
+  <data name="SmsCodeAdded" xml:space="preserve"><value>SMS ile kodlar eklendi.</value></data>
+  <data name="SmsCodeConfirm" xml:space="preserve"><value>Onayla ve ekle</value></data>
+  <data name="SmsCodeExplanation" xml:space="preserve"><value>Her oturum açışta telefonunuza SMS ile 6 haneli bir kod gönderilir. SMS en zayıf ikinci faktördür: bir geçiş anahtarını veya kimlik doğrulayıcı uygulamasını tercih edin.</value></data>
+  <data name="SmsCodeSend" xml:space="preserve"><value>Onay kodu gönder</value></data>
+  <data name="SmsCodeSentTo" xml:space="preserve"><value>{0} numarasına SMS ile bir kod gönderildi. Numarayı onaylamak için kodu girin.</value></data>
+  <data name="SmsCodeUnavailable" xml:space="preserve"><value>SMS ile kodlar kullanılamıyor: bu sunucuda çalışan bir SMS sağlayıcısı yok.</value></data>
+  <data name="SmsWeakestHint" xml:space="preserve"><value>SMS en zayıf ikinci faktördür (SIM kartı değiştirme, araya girme). Yöneticilerin SMS'in yanında başka bir faktöre ihtiyacı vardır.</value></data>
+  <data name="SmsPhoneNumber" xml:space="preserve"><value>Cep telefonu numarası</value></data>
+  <data name="SmsPhoneHint" xml:space="preserve"><value>Ülke koduyla uluslararası biçim, örn. +41 79 123 45 67.</value></data>
+  <data name="SmsProviderTitle" xml:space="preserve"><value>SMS sağlayıcısı</value></data>
+  <data name="SmsProviderHint" xml:space="preserve"><value>SMS kodlarını gönderir. SMS ile kodlar ancak geçerli ayarlarla bir test SMS'i başarılı olduktan sonra sunulur.</value></data>
+  <data name="SmsWeakestFactor" xml:space="preserve"><value>SMS en zayıf ikinci faktördür: numaralar ele geçirilebilir (SIM kartı değiştirme) ve mesajlar araya girilerek okunabilir. Varsayılan olarak kapalıdır ve asla yöneticilerin tek ikinci faktörü olamaz.</value></data>
+  <data name="SmsProvider" xml:space="preserve"><value>Sağlayıcı</value></data>
+  <data name="SmsProviderNone" xml:space="preserve"><value>Yok (SMS kapalı)</value></data>
+  <data name="SmsProviderHttp" xml:space="preserve"><value>HTTP ağ geçidi</value></data>
+  <data name="SmsTwilioAccountSid" xml:space="preserve"><value>Hesap SID'si</value></data>
+  <data name="SmsTwilioFrom" xml:space="preserve"><value>Gönderen</value></data>
+  <data name="SmsTwilioFromHint" xml:space="preserve"><value>Bir Twilio telefon numarası (+…) veya bir mesajlaşma hizmeti SID'si (MG…).</value></data>
+  <data name="SmsTwilioToken" xml:space="preserve"><value>Kimlik doğrulama token'ı</value></data>
+  <data name="SmsSecretStored" xml:space="preserve"><value>Şifrelenmiş olarak saklanır. Korumak için boş bırakın.</value></data>
+  <data name="SmsSecretMissing" xml:space="preserve"><value>Henüz saklanmadı.</value></data>
+  <data name="SmsHttpUrl" xml:space="preserve"><value>Ağ geçidi URL'si</value></data>
+  <data name="SmsHttpPlaceholders" xml:space="preserve"><value>Yer tutucular: {0} (telefon numarası) ve {1} (metin) değiştirilir.</value></data>
+  <data name="SmsHttpMethod" xml:space="preserve"><value>Yöntem</value></data>
+  <data name="SmsHttpContentType" xml:space="preserve"><value>İçerik türü</value></data>
+  <data name="SmsHttpAuthHeader" xml:space="preserve"><value>Yetkilendirme başlığı (isteğe bağlı)</value></data>
+  <data name="SmsHttpAuthValue" xml:space="preserve"><value>Başlık değeri</value></data>
+  <data name="SmsHttpBody" xml:space="preserve"><value>İstek gövdesi (isteğe bağlı)</value></data>
+  <data name="SmsTestTo" xml:space="preserve"><value>Test numarası</value></data>
+  <data name="SmsTest" xml:space="preserve"><value>Test SMS'i gönder</value></data>
+  <data name="SmsTestSent" xml:space="preserve"><value>Test SMS'i gönderildi.</value></data>
+  <data name="SmsTestSucceeded" xml:space="preserve"><value>Son test {0}: gönderildi.</value></data>
+  <data name="SmsTestFailed" xml:space="preserve"><value>Son test {0} başarısız oldu: {1}</value></data>
+  <data name="SmsTestRequired" xml:space="preserve"><value>Önce ayarları kaydedin; her değişiklikten sonra SMS ile kodlar sunulmadan önce yeni bir test SMS'i gerekir.</value></data>
+  <data name="MailCodeSubject" xml:space="preserve"><value>ContextIndex oturum açma kodunuz</value></data>
+  <data name="MailCodeTitle" xml:space="preserve"><value>Oturum açma kodunuz</value></data>
+  <data name="MailCodePreheader" xml:space="preserve"><value>Kod {0} dakika geçerlidir ve bir kez çalışır.</value></data>
+  <data name="MailCodeBody" xml:space="preserve"><value>Parolanız doğruydu. ContextIndex'te oturum açmayı tamamlamak için bu kodu girin:</value></data>
+  <data name="MailCodeLabel" xml:space="preserve"><value>Kod</value></data>
+  <data name="MailCodeValidFor" xml:space="preserve"><value>Geçerlilik süresi</value></data>
+  <data name="MailCodeNote" xml:space="preserve"><value>Bu kodu asla paylaşmayın. Az önce oturum açmadıysanız birisi parolanızı biliyor: hemen değiştirin.</value></data>
+  <data name="MailCodeReason" xml:space="preserve"><value>Bu e-postayı, e-postayla kodlar hesabınızın bir oturum açma yöntemi olduğu için alıyorsunuz. Güvenlik e-postaları kapatılamaz.</value></data>
+  <data name="MailVerifySubject" xml:space="preserve"><value>ContextIndex için e-posta adresinizi onaylayın</value></data>
+  <data name="MailVerifyTitle" xml:space="preserve"><value>E-posta adresinizi onaylayın</value></data>
+  <data name="MailVerifyBody" xml:space="preserve"><value>Bu adrese oturum açma kodları almak için bu kodu ContextIndex'e girin:</value></data>
+  <data name="MailVerifyNote" xml:space="preserve"><value>Bunu siz istemediyseniz bu e-postayı yok sayın: hiçbir şey değişmez.</value></data>
+  <data name="MailLinkSubject" xml:space="preserve"><value>ContextIndex oturum açma bağlantınız</value></data>
+  <data name="MailLinkTitle" xml:space="preserve"><value>ContextIndex'te oturum açın</value></data>
+  <data name="MailLinkPreheader" xml:space="preserve"><value>Bağlantı {0} dakika geçerlidir, bir kez ve yalnızca onu isteyen tarayıcıda çalışır.</value></data>
+  <data name="MailLinkBody" xml:space="preserve"><value>Birisi ContextIndex hesabınız için bir oturum açma bağlantısı istedi. Oturum açmak için bağlantıyı aynı tarayıcıda açın.</value></data>
+  <data name="MailLinkButton" xml:space="preserve"><value>Oturum aç</value></data>
+  <data name="MailLinkNote" xml:space="preserve"><value>Bağlantı yalnızca istendiği tarayıcıda çalışır. Bunu siz istemediyseniz bu e-postayı yok sayın.</value></data>
+  <data name="MailLinkReason" xml:space="preserve"><value>Bu e-postayı, hesabınız için bir oturum açma bağlantısı istendiği için alıyorsunuz. Güvenlik e-postaları kapatılamaz.</value></data>
 </root>

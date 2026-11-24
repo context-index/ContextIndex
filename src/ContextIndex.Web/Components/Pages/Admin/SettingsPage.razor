@@ -19,7 +19,7 @@
 
     @if (settings is null)
     {
-        <Card><Skeleton Lines="8" /></Card>
+        <Card><IndexScan Block="true" Size="40" /></Card>
     }
     else
     {
@@ -91,7 +91,7 @@
                 <Checkbox Switch="true" @bind-Value="settings.RecordQueryText" Label="@L["RecordQueryText"]" Description="@L["RecordQueryTextHint"]" Id="settings-record-query-text" />
                 <div class="ci-form-grid" style="--ci-min:150px">
                     <NumberField TValue="int" @bind-Value="settings.UsageRetentionDays" Id="settings-usage-retention-days" Error="@ErrorFor("UsageRetentionDays")" Label="@L["UsageRetentionDays"]" Min="1" Max="3650" />
-                    <NumberField TValue="int" @bind-Value="settings.AuditRetentionDays" Id="settings-audit-retention-days" Error="@ErrorFor("AuditRetentionDays")" Label="@L["AuditRetentionDays"]" Min="30" Max="3650" />
+                    <NumberField TValue="int" @bind-Value="settings.AuditRetentionDays" Id="settings-audit-retention-days" Error="@ErrorFor("AuditRetentionDays")" Label="@L["AuditRetentionDays"]" HelperText="@L["AuditRetentionHint"]" Min="0" Max="3650" />
                     <NumberField TValue="int" @bind-Value="settings.DiagnosticsRetentionDays" Id="settings-diagnostics-retention-days" Error="@ErrorFor("DiagnosticsRetentionDays")" Label="@L["DiagnosticsRetentionDays"]" Min="1" Max="3650" />
                 </div>
                 @* Usage statistics have their own page (the preview of the real report needs room); this is the entry point from Settings. *@
@@ -149,8 +149,12 @@
         {
             await RequireAdministratorAsync();
             Bind(await InBackgroundAsync(ct => SettingsStore.GetAsync(ct)));
+            storedAuditRetentionDays = settings!.AuditRetentionDays;
         });
     }
+
+    /// <summary>The saved audit retention: turning the deletion of audit entries on or shortening it needs a second confirmation.</summary>
+    private int storedAuditRetentionDays;
 
     private void Bind(SystemSettings value)
     {
@@ -176,14 +180,21 @@
         value.DocumentationExtensions = Extensions(documentationExtensions);
         value.CodeExtensions = Extensions(codeExtensions);
         value.GlobalExcludePatterns = Ui.SplitLines(excludePatterns);
+        var confirmAuditCleanup = value.AuditRetentionDays > 0 && (storedAuditRetentionDays == 0 || value.AuditRetentionDays < storedAuditRetentionDays);
+        if (confirmAuditCleanup && !await Confirm.AskAsync(L["AuditCleanupConfirmTitle"], L["AuditCleanupConfirm", value.AuditRetentionDays], L["AuditCleanupConfirmTitle"], L["Cancel"]))
+        {
+            saving = false;
+            return;
+        }
         // Validation errors are keyed by the setting (shown at the field, listed in the summary, focus on the first one).
         if (await TryAsync(async () =>
             {
                 var actor = (await RequireAdministratorAsync()).DisplayName;
-                await SettingsStore.SaveAsync(value, actor, Aborted);
+                await SettingsStore.SaveAsync(value, actor, confirmAuditCleanup, Aborted);
             }, L["SettingsSaved"]))
         {
             Bind(value);
+            storedAuditRetentionDays = value.AuditRetentionDays;
         }
         saving = false;
     }

@@ -1,0 +1,46 @@
+@* A2 Frame sweep (css/motion.css, docs/design-system.md#motion) - a busy button or a short inline wait ("Saving", "Testing the connection",
+   "Searching"): a stroke runs along the open frame over a faint frame. Without Label it is decorative (the button carries aria-busy, the
+   surrounding text says what happens); with Label it is a status region with that text. Mono: one colour (currentColor), for filled buttons.
+   Reduced motion: the static mark. *@
+@if (string.IsNullOrEmpty(Label))
+{
+    <svg class="ci-motion ci-sweep ci-mo-svg @(Mono ? "is-mono" : null) @(Reduced ? "is-reduced" : null) @Class" width="@Size" height="@Size" viewBox="0 0 64 64"
+         aria-hidden="true" focusable="false" data-motion="frame-sweep" data-testid="@TestId">@Mark</svg>
+}
+else
+{
+    <span class="ci-motion ci-sweep-wrap @(Mono ? "is-mono" : null) @Class" role="status" aria-live="polite" data-motion="frame-sweep" data-testid="@TestId">
+        <svg class="ci-sweep ci-mo-svg @(Reduced ? "is-reduced" : null)" width="@Size" height="@Size" viewBox="0 0 64 64" aria-hidden="true" focusable="false">@Mark</svg>
+        <span class="@(ShowLabel ? "ci-mo-label" : "visually-hidden")">@Label</span>
+    </span>
+}
+
+@code {
+    [Parameter] public int Size { get; set; } = 16;
+    /// <summary>What the wait is for; empty: decorative (aria-hidden).</summary>
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool ShowLabel { get; set; } = true;
+    /// <summary>One colour (currentColor) instead of the brand colours.</summary>
+    [Parameter] public bool Mono { get; set; }
+    [Parameter] public bool Reduced { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private RenderFragment Mark => __builder =>
+    {
+        if (MarkGeometry.IsSimplified(Size))
+        {
+            <path class="ci-mo-f g" stroke-width="8" d="@MarkGeometry.FrameSmall" />
+            <path class="ci-mo-f k" stroke-width="8" pathLength="100" d="@MarkGeometry.FrameSmall" />
+            <path class="ci-mo-l" stroke-width="7" d="@MarkGeometry.LineSmall" />
+            <circle class="ci-mo-d" cx="50" cy="32" r="5.5" />
+        }
+        else
+        {
+            <path class="ci-mo-f g" stroke-width="6" d="@MarkGeometry.Frame" />
+            <path class="ci-mo-f k" stroke-width="6" pathLength="100" d="@MarkGeometry.Frame" />
+            <path class="ci-mo-l" stroke-width="4" d="@string.Concat(MarkGeometry.Lines)" />
+            <circle class="ci-mo-d" cx="43" cy="40" r="3.6" />
+        }
+    };
+}

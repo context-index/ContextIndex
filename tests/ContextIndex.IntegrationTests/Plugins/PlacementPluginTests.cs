@@ -224,7 +224,7 @@ public sealed class PlacementPluginTests : IAsyncLifetime
         Assert.Equal(PlacementFallbackReasons.Unlicensed, unlicensed.PlacementFallback!.Reason);
         Assert.Equal("Test placement strategies", unlicensed.PlacementFallback.PluginName);
         Assert.Empty(unlicensed.Placement!.Split);
-        Assert.Contains(await AuditAsync("chat.model-placement-fallback"), a => a.Details!.Contains("is not licensed", StringComparison.Ordinal));
+        Assert.Contains(await AuditAsync("chat.model-placement-fell-back"), a => a.Details!.Contains("is not licensed", StringComparison.Ordinal));
 
         // A valid license for this installation: the split is loaded across both GPUs (layer split, the main GPU, the ratios).
         var instance = (await OverviewAsync()).GetProperty("instanceId").GetString()!;

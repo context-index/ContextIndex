@@ -1,0 +1,4332 @@
+{
+  "annotations" : {
+    "list" : []
+  },
+  "description" : "ContextIndex metrics exported with OpenTelemetry (docs/OBSERVABILITY.md)",
+  "editable" : true,
+  "graphTooltip" : 1,
+  "panels" : [
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 0
+      },
+      "id" : 1,
+      "panels" : [],
+      "title" : "Overview",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {},
+          "unit" : "none"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 4,
+        "w" : 4,
+        "x" : 0,
+        "y" : 1
+      },
+      "id" : 2,
+      "options" : {
+        "colorMode" : "value",
+        "graphMode" : "area",
+        "reduceOptions" : {
+          "calcs" : [
+            "lastNotNull"
+          ],
+          "fields" : "",
+          "values" : false
+        },
+        "textMode" : "auto"
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max by (service_version) (contextindex_build_info{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "{{service_version}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Version",
+      "type" : "stat"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {},
+          "unit" : "s"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 4,
+        "w" : 4,
+        "x" : 4,
+        "y" : 1
+      },
+      "id" : 3,
+      "options" : {
+        "colorMode" : "value",
+        "graphMode" : "area",
+        "reduceOptions" : {
+          "calcs" : [
+            "lastNotNull"
+          ],
+          "fields" : "",
+          "values" : false
+        },
+        "textMode" : "auto"
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max(process_uptime_seconds{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Uptime",
+      "type" : "stat"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "1 healthy, 0.5 degraded, 0 unhealthy",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {},
+          "max" : 1,
+          "min" : 0,
+          "unit" : "none"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 4,
+        "w" : 4,
+        "x" : 8,
+        "y" : 1
+      },
+      "id" : 4,
+      "options" : {
+        "colorMode" : "value",
+        "graphMode" : "area",
+        "reduceOptions" : {
+          "calcs" : [
+            "lastNotNull"
+          ],
+          "fields" : "",
+          "values" : false
+        },
+        "textMode" : "auto"
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "min(contextindex_health_status{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Health",
+      "type" : "stat"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "As the operating system monitor (Task Manager, Activity Monitor, top) shows it",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {},
+          "max" : 1,
+          "min" : 0,
+          "unit" : "percentunit"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 4,
+        "w" : 4,
+        "x" : 12,
+        "y" : 1
+      },
+      "id" : 5,
+      "options" : {
+        "colorMode" : "value",
+        "graphMode" : "area",
+        "reduceOptions" : {
+          "calcs" : [
+            "lastNotNull"
+          ],
+          "fields" : "",
+          "values" : false
+        },
+        "textMode" : "auto"
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max(system_cpu_utilization_ratio{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Host CPU",
+      "type" : "stat"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {},
+          "unit" : "reqps"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 4,
+        "w" : 4,
+        "x" : 16,
+        "y" : 1
+      },
+      "id" : 6,
+      "options" : {
+        "colorMode" : "value",
+        "graphMode" : "area",
+        "reduceOptions" : {
+          "calcs" : [
+            "lastNotNull"
+          ],
+          "fields" : "",
+          "values" : false
+        },
+        "textMode" : "auto"
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(rate(http_server_request_duration_seconds_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Requests/s",
+      "type" : "stat"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {},
+          "unit" : "none"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 4,
+        "w" : 4,
+        "x" : 20,
+        "y" : 1
+      },
+      "id" : 7,
+      "options" : {
+        "colorMode" : "value",
+        "graphMode" : "area",
+        "reduceOptions" : {
+          "calcs" : [
+            "lastNotNull"
+          ],
+          "fields" : "",
+          "values" : false
+        },
+        "textMode" : "auto"
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(contextindex_indexing_runs_active{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Active indexing runs",
+      "type" : "stat"
+    },
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 5
+      },
+      "id" : 8,
+      "panels" : [],
+      "title" : "HTTP requests",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "reqps"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 6
+      },
+      "id" : 9,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_channel) (rate(http_server_request_duration_seconds_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{contextindex_channel}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Requests by channel",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "reqps"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 6
+      },
+      "id" : 10,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_channel, http_response_status_code) (rate(http_server_request_duration_seconds_count{job=~\"$job\", instance=~\"$instance\", http_response_status_code=~\"4..|5..\"}[$__rate_interval]))",
+          "legendFormat" : "{{contextindex_channel}} {{http_response_status_code}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Errors by channel (4xx / 5xx)",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "s"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 6
+      },
+      "id" : 11,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "histogram_quantile(0.95, sum by (le, contextindex_channel) (rate(http_server_request_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "legendFormat" : "{{contextindex_channel}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "p95 latency by channel",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 14
+      },
+      "id" : 12,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(rate(aspnetcore_diagnostics_exceptions_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "ASP.NET Core",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(rate(dotnet_exceptions_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : ".NET (all, handled included)",
+          "range" : true,
+          "refId" : "B"
+        }
+      ],
+      "title" : "Unhandled exceptions",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "reqps"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 14
+      },
+      "id" : 13,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (server_address) (rate(http_client_request_duration_seconds_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{server_address}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Outgoing calls (model servers, Hugging Face, webhooks)",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 14
+      },
+      "id" : 14,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(http_server_active_requests{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "active",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Active requests",
+      "type" : "timeseries"
+    },
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 22
+      },
+      "id" : 15,
+      "panels" : [],
+      "title" : "HTTP API",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "reqps"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 12,
+        "x" : 0,
+        "y" : 23
+      },
+      "id" : 16,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (http_request_method, http_route) (rate(contextindex_api_request_duration_seconds_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{http_request_method}} {{http_route}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "API requests by route",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "s"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 12,
+        "x" : 12,
+        "y" : 23
+      },
+      "id" : 17,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "histogram_quantile(0.95, sum by (le, http_route) (rate(contextindex_api_request_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "legendFormat" : "{{http_route}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "API p95 latency by route",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "reqps"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 12,
+        "x" : 0,
+        "y" : 31
+      },
+      "id" : 18,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (http_response_status_code) (rate(contextindex_api_request_duration_seconds_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{http_response_status_code}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "API status codes",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "reqps"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 12,
+        "x" : 12,
+        "y" : 31
+      },
+      "id" : 19,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_api_key_id, contextindex_channel) (rate(contextindex_api_key_requests_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{contextindex_api_key_id}} {{contextindex_channel}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Requests per API key (if enabled)",
+      "type" : "timeseries"
+    },
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 39
+      },
+      "id" : 20,
+      "panels" : [],
+      "title" : "MCP tool calls",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "reqps"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 40
+      },
+      "id" : 21,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (gen_ai_tool_name) (rate(mcp_server_operation_duration_seconds_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{gen_ai_tool_name}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Tool calls per tool",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "reqps"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 40
+      },
+      "id" : 22,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (gen_ai_tool_name, error_type) (rate(mcp_server_operation_duration_seconds_count{job=~\"$job\", instance=~\"$instance\", error_type!=\"\"}[$__rate_interval]))",
+          "legendFormat" : "{{gen_ai_tool_name}} {{error_type}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Tool errors",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "s"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 40
+      },
+      "id" : 23,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "histogram_quantile(0.95, sum by (le, gen_ai_tool_name) (rate(mcp_server_operation_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "legendFormat" : "{{gen_ai_tool_name}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "p95 duration per tool",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 24,
+        "x" : 0,
+        "y" : 48
+      },
+      "id" : 24,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (gen_ai_tool_name) (rate(contextindex_mcp_tool_tokens_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{gen_ai_tool_name}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Returned tokens (estimated) per tool",
+      "type" : "timeseries"
+    },
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 56
+      },
+      "id" : 25,
+      "panels" : [],
+      "title" : "Sign-in and sessions",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 57
+      },
+      "id" : 26,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_auth_outcome, contextindex_auth_method) (rate(contextindex_auth_signins_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{contextindex_auth_outcome}} {{contextindex_auth_method}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Sign-ins",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {},
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 57
+      },
+      "id" : 27,
+      "options" : {
+        "showHeader" : true
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_audit_action) (increase(contextindex_auth_events_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
+          "legendFormat" : "{{contextindex_audit_action}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Security events (passwords, recovery, unlocks, permissions, API keys)",
+      "type" : "table"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 57
+      },
+      "id" : 28,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum({__name__=~\"aspnetcore_components_circuits?_active.*\", job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "active",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Active sessions (Blazor circuits)",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 65
+      },
+      "id" : 29,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_oauth_event) (rate(contextindex_auth_oauth_tokens_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{contextindex_oauth_event}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "OAuth tokens",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 65
+      },
+      "id" : 30,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_channel) (rate(contextindex_ratelimit_rejections_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{contextindex_channel}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Rate limit rejections (429)",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 65
+      },
+      "id" : 31,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (aspnetcore_identity_sign_in_result) (rate({__name__=~\"aspnetcore_identity_sign_in_check_password_attempts.*\", job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{aspnetcore_identity_sign_in_result}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Lockouts and password checks (ASP.NET Core Identity)",
+      "type" : "timeseries"
+    },
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 73
+      },
+      "id" : 32,
+      "panels" : [],
+      "title" : "Search",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 74
+      },
+      "id" : 33,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_search_mode) (rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{contextindex_search_mode}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Queries by mode",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "max" : 1,
+          "min" : 0,
+          "unit" : "percentunit"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 74
+      },
+      "id" : 34,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\", contextindex_search_outcome=\"empty\"}[$__rate_interval])) / sum(rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "zero results",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Zero-result rate",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "s"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 74
+      },
+      "id" : 35,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "histogram_quantile(0.95, sum by (le, contextindex_search_mode) (rate(contextindex_search_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "legendFormat" : "{{contextindex_search_mode}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "p95 search latency",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 82
+      },
+      "id" : 36,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(rate(contextindex_search_results_sum{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) / sum(rate(contextindex_search_results_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "results",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Average results per search",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "max" : 1,
+          "min" : 0,
+          "unit" : "percentunit"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 82
+      },
+      "id" : 37,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max by (contextindex_search_quality_metric) (contextindex_search_quality_score_ratio{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "{{contextindex_search_quality_metric}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Reference query scores",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 82
+      },
+      "id" : 38,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\", contextindex_search_outcome=\"failed\"}[$__rate_interval]))",
+          "legendFormat" : "failed",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Failed searches",
+      "type" : "timeseries"
+    },
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 90
+      },
+      "id" : 39,
+      "panels" : [],
+      "title" : "AI chat",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "Generated tokens after the first one over the generation time, as the chat analytics computes it",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 91
+      },
+      "id" : 40,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (gen_ai_request_model) (rate(contextindex_chat_generated_tokens_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) / sum by (gen_ai_request_model) (rate(contextindex_chat_generation_time_seconds_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{gen_ai_request_model}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Tokens per second by model",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 91
+      },
+      "id" : 41,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (gen_ai_request_model, gen_ai_token_type) (rate(gen_ai_client_token_usage_sum{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{gen_ai_request_model}} {{gen_ai_token_type}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Tokens in and out by model",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "s"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 91
+      },
+      "id" : 42,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "histogram_quantile(0.95, sum by (le, gen_ai_request_model) (rate(contextindex_chat_time_to_first_token_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "legendFormat" : "{{gen_ai_request_model}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "p95 time to first token",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 99
+      },
+      "id" : 43,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_chat_status) (rate(contextindex_chat_answers_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{contextindex_chat_status}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Answers by status",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 99
+      },
+      "id" : 44,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_channel) (rate(contextindex_chat_conversations_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "new conversations {{contextindex_channel}}",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_chat_consent_decision) (rate(contextindex_chat_consent_decisions_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "consent {{contextindex_chat_consent_decision}}",
+          "range" : true,
+          "refId" : "B"
+        }
+      ],
+      "title" : "Conversations and consent decisions",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 99
+      },
+      "id" : 45,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(rate(contextindex_chat_retrieval_passages_sum{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) / sum(rate(contextindex_chat_retrieval_passages_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "passages",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Retrieved passages per answer (avg)",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {},
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 107
+      },
+      "id" : 46,
+      "options" : {
+        "showHeader" : true
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (gen_ai_request_model, contextindex_model_event) (increase(contextindex_chat_model_events_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
+          "legendFormat" : "",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Model events (loads, unloads, fallbacks, failures)",
+      "type" : "table"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "s"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 107
+      },
+      "id" : 47,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "histogram_quantile(0.95, sum by (le, gen_ai_request_model) (rate(contextindex_chat_model_load_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "legendFormat" : "{{gen_ai_request_model}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "p95 model load time",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {},
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 107
+      },
+      "id" : 48,
+      "options" : {
+        "colorMode" : "value",
+        "graphMode" : "area",
+        "reduceOptions" : {
+          "calcs" : [
+            "lastNotNull"
+          ],
+          "fields" : "",
+          "values" : false
+        },
+        "textMode" : "auto"
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_model_kind, contextindex_outcome) (increase(contextindex_model_download_completed_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
+          "legendFormat" : "{{contextindex_model_kind}} {{contextindex_outcome}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Model downloads",
+      "type" : "stat"
+    },
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 115
+      },
+      "id" : 49,
+      "panels" : [],
+      "title" : "Indexing",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 116
+      },
+      "id" : 50,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(contextindex_indexing_runs_active{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "active",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(contextindex_indexing_runs_queued{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "queued",
+          "range" : true,
+          "refId" : "B"
+        }
+      ],
+      "title" : "Active and queued runs",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 116
+      },
+      "id" : 51,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_project) (rate(contextindex_indexing_files_processed_total{job=~\"$job\", instance=~\"$instance\", contextindex_project=~\"$project\"}[$__rate_interval]))",
+          "legendFormat" : "{{contextindex_project}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Files processed per second",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 116
+      },
+      "id" : 52,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_indexing_chunk_state) (rate(contextindex_indexing_chunks_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{contextindex_indexing_chunk_state}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Chunks written and embedded per second",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {},
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 124
+      },
+      "id" : 53,
+      "options" : {
+        "showHeader" : true
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_indexing_trigger, contextindex_indexing_status) (increase(contextindex_indexing_runs_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
+          "legendFormat" : "",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Runs finished by trigger and status",
+      "type" : "table"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "s"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 124
+      },
+      "id" : 54,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "histogram_quantile(0.95, sum by (le, contextindex_indexing_trigger) (rate(contextindex_indexing_run_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "legendFormat" : "{{contextindex_indexing_trigger}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "p95 run duration by trigger",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "s"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 124
+      },
+      "id" : 55,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_indexing_phase) (rate(contextindex_indexing_phase_duration_seconds_sum{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) / sum by (contextindex_indexing_phase) (rate(contextindex_indexing_phase_duration_seconds_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{contextindex_indexing_phase}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Phase time (avg per run)",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {},
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 132
+      },
+      "id" : 56,
+      "options" : {
+        "showHeader" : true
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_indexing_file_outcome) (increase(contextindex_indexing_files_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
+          "legendFormat" : "{{contextindex_indexing_file_outcome}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Files by outcome",
+      "type" : "table"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 132
+      },
+      "id" : 57,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_indexing_stage) (rate(contextindex_indexing_errors_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{contextindex_indexing_stage}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Errors by stage",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 132
+      },
+      "id" : 58,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_project) (rate(contextindex_indexing_watch_events_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "events {{contextindex_project}}",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_project) (rate(contextindex_indexing_watch_failures_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "failures {{contextindex_project}}",
+          "range" : true,
+          "refId" : "B"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(contextindex_indexing_watch_problems{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "not watched",
+          "range" : true,
+          "refId" : "C"
+        }
+      ],
+      "title" : "Watch events, failures and unwatched folders",
+      "type" : "timeseries"
+    },
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 140
+      },
+      "id" : 59,
+      "panels" : [],
+      "title" : "Knowledge size",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 141
+      },
+      "id" : 60,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_project) (contextindex_knowledge_documents{job=~\"$job\", instance=~\"$instance\", contextindex_project=~\"$project\"})",
+          "legendFormat" : "{{contextindex_project}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Documents per project",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 141
+      },
+      "id" : 61,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_project) (contextindex_knowledge_chunks{job=~\"$job\", instance=~\"$instance\", contextindex_project=~\"$project\"})",
+          "legendFormat" : "{{contextindex_project}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Chunks per project",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 141
+      },
+      "id" : 62,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_project) (contextindex_knowledge_entities{job=~\"$job\", instance=~\"$instance\", contextindex_project=~\"$project\"})",
+          "legendFormat" : "entities {{contextindex_project}}",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_project) (contextindex_knowledge_relations{job=~\"$job\", instance=~\"$instance\", contextindex_project=~\"$project\"})",
+          "legendFormat" : "relations {{contextindex_project}}",
+          "range" : true,
+          "refId" : "B"
+        }
+      ],
+      "title" : "Entities and relations per project",
+      "type" : "timeseries"
+    },
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 149
+      },
+      "id" : 63,
+      "panels" : [],
+      "title" : "Embeddings",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 150
+      },
+      "id" : 64,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_embedding_model, contextindex_embedding_purpose) (rate(contextindex_embeddings_generated_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{contextindex_embedding_model}} {{contextindex_embedding_purpose}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Embeddings per second by model",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 150
+      },
+      "id" : 65,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(contextindex_embeddings_pending{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "pending",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Pending chunks (queue)",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "s"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 150
+      },
+      "id" : 66,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "histogram_quantile(0.95, sum by (le, contextindex_embedding_model) (rate(contextindex_embeddings_batch_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "legendFormat" : "p95 {{contextindex_embedding_model}}",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_embedding_model) (rate(contextindex_embeddings_failures_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "failures {{contextindex_embedding_model}}",
+          "range" : true,
+          "refId" : "B"
+        }
+      ],
+      "title" : "p95 batch duration and failures",
+      "type" : "timeseries"
+    },
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 158
+      },
+      "id" : 67,
+      "panels" : [],
+      "title" : "Notifications, plugins and operations",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 159
+      },
+      "id" : 68,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_notification_channel, contextindex_outcome) (rate(contextindex_notifications_deliveries_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{contextindex_notification_channel}} {{contextindex_outcome}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Notification deliveries",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "s"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 159
+      },
+      "id" : 69,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "histogram_quantile(0.95, sum by (le, contextindex_notification_channel) (rate(contextindex_notifications_delivery_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "legendFormat" : "{{contextindex_notification_channel}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "p95 delivery time (webhooks, e-mail, Telegram)",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 159
+      },
+      "id" : 70,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_plugin_state) (contextindex_plugins_loaded{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "{{contextindex_plugin_state}}",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_outcome) (rate(contextindex_plugins_loads_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "loads {{contextindex_outcome}}",
+          "range" : true,
+          "refId" : "B"
+        }
+      ],
+      "title" : "Plugins",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {},
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 167
+      },
+      "id" : 71,
+      "options" : {
+        "colorMode" : "value",
+        "graphMode" : "area",
+        "reduceOptions" : {
+          "calcs" : [
+            "lastNotNull"
+          ],
+          "fields" : "",
+          "values" : false
+        },
+        "textMode" : "auto"
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_outcome) (increase(contextindex_backups_runs_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
+          "legendFormat" : "{{contextindex_outcome}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Backups",
+      "type" : "stat"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {},
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 167
+      },
+      "id" : 72,
+      "options" : {
+        "colorMode" : "value",
+        "graphMode" : "area",
+        "reduceOptions" : {
+          "calcs" : [
+            "lastNotNull"
+          ],
+          "fields" : "",
+          "values" : false
+        },
+        "textMode" : "auto"
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max by (contextindex_outcome) (contextindex_migrations_last_applied{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "{{contextindex_outcome}}",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max(contextindex_migrations_last_duration_seconds{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "duration (s)",
+          "range" : true,
+          "refId" : "B"
+        }
+      ],
+      "title" : "Migrations at the last start",
+      "type" : "stat"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {},
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 167
+      },
+      "id" : 73,
+      "options" : {
+        "colorMode" : "value",
+        "graphMode" : "area",
+        "reduceOptions" : {
+          "calcs" : [
+            "lastNotNull"
+          ],
+          "fields" : "",
+          "values" : false
+        },
+        "textMode" : "auto"
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (contextindex_outcome) (increase(contextindex_usage_statistics_reports_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
+          "legendFormat" : "{{contextindex_outcome}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Usage statistics reports",
+      "type" : "stat"
+    },
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 175
+      },
+      "id" : 74,
+      "panels" : [],
+      "title" : "Database",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 176
+      },
+      "id" : 75,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (db_client_connection_pool_name, db_client_connection_state) (db_client_connection_count{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "{{db_client_connection_pool_name}} {{db_client_connection_state}}",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (db_client_connection_pool_name) (db_client_connection_max{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "max {{db_client_connection_pool_name}}",
+          "range" : true,
+          "refId" : "B"
+        }
+      ],
+      "title" : "Connection pools (PostgreSQL)",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "s"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 176
+      },
+      "id" : 76,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "histogram_quantile(0.95, sum by (le) (rate({__name__=~\"db_client_(operation|commands)_duration_seconds_bucket\", job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "legendFormat" : "p95",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Query duration p95 (Npgsql)",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "bytes"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 176
+      },
+      "id" : 77,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max(contextindex_database_size_bytes{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "management database",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Database size",
+      "type" : "timeseries"
+    },
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 184
+      },
+      "id" : 78,
+      "panels" : [],
+      "title" : "System resources",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "Host CPU is the value of the operating system monitor",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "max" : 1,
+          "min" : 0,
+          "unit" : "percentunit"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 185
+      },
+      "id" : 79,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max(system_cpu_utilization_ratio{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "host",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max(process_cpu_utilization_ratio{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "ContextIndex",
+          "range" : true,
+          "refId" : "B"
+        }
+      ],
+      "title" : "CPU",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "bytes"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 185
+      },
+      "id" : 80,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (system_memory_state) (system_memory_usage_bytes{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "{{system_memory_state}}",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max(system_memory_limit_bytes{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "total",
+          "range" : true,
+          "refId" : "B"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max(process_memory_usage_bytes{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "ContextIndex",
+          "range" : true,
+          "refId" : "C"
+        }
+      ],
+      "title" : "Memory",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "max" : 1,
+          "min" : 0,
+          "unit" : "percentunit"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 185
+      },
+      "id" : 81,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max by (hw_name) (hw_gpu_utilization_ratio{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "{{hw_name}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "GPU (where available)",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "bytes"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 193
+      },
+      "id" : 82,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max by (hw_name) (hw_gpu_memory_usage_bytes{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "used {{hw_name}}",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max by (hw_name) (hw_gpu_memory_limit_bytes{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "total {{hw_name}}",
+          "range" : true,
+          "refId" : "B"
+        }
+      ],
+      "title" : "GPU memory",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "bytes"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 193
+      },
+      "id" : 83,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (system_filesystem_state) (system_filesystem_usage_bytes{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "{{system_filesystem_state}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Data directory volume",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "Bps"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 193
+      },
+      "id" : 84,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max(contextindex_host_network_receive_bytes_per_second{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "received",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max(contextindex_host_network_send_bytes_per_second{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "sent",
+          "range" : true,
+          "refId" : "B"
+        }
+      ],
+      "title" : "Network and disk",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "celsius"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 201
+      },
+      "id" : 85,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max by (hw_id) (hw_temperature_celsius{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "{{hw_id}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Temperatures",
+      "type" : "timeseries"
+    },
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 209
+      },
+      "id" : 86,
+      "panels" : [],
+      "title" : "Process and .NET runtime",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "bytes"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 210
+      },
+      "id" : 87,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(dotnet_gc_last_collection_heap_size_bytes{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "GC heap",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max(dotnet_process_memory_working_set_bytes{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "working set",
+          "range" : true,
+          "refId" : "B"
+        }
+      ],
+      "title" : "GC heap and working set",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 8,
+        "y" : 210
+      },
+      "id" : 88,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum by (gc_heap_generation) (rate(dotnet_gc_collections_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "{{gc_heap_generation}}",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "GC collections per second",
+      "type" : "timeseries"
+    },
+    {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "short"
+        },
+        "overrides" : []
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 16,
+        "y" : 210
+      },
+      "id" : 89,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(dotnet_thread_pool_thread_count{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "threads",
+          "range" : true,
+          "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(dotnet_thread_pool_queue_length{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "queued work items",
+          "range" : true,
+          "refId" : "B"
+        }
+      ],
+      "title" : "Thread pool",
+      "type" : "timeseries"
+    },
+    {
+      "collapsed" : false,
+      "gridPos" : {
+        "h" : 1,
+        "w" : 24,
+        "x" : 0,
+        "y" : 218
+      },
+      "id" : 90,
+      "panels" : [],
+      "title" : "Logs (Loki)",
+      "type" : "row"
+    },
+    {
+      "datasource" : {
+        "type" : "loki",
+        "uid" : "${loki}"
+      },
+      "description" : "",
+      "gridPos" : {
+        "h" : 10,
+        "w" : 24,
+        "x" : 0,
+        "y" : 219
+      },
+      "id" : 91,
+      "options" : {
+        "enableLogDetails" : true,
+        "showTime" : true,
+        "sortOrder" : "Descending",
+        "wrapLogMessage" : true
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "loki",
+            "uid" : "${loki}"
+          },
+          "expr" : "{service_name=~\"$job\"} | severity_text=~\"(?i)warn.*|error|critical|fatal\"",
+          "refId" : "A"
+        }
+      ],
+      "title" : "Warnings and errors",
+      "type" : "logs"
+    }
+  ],
+  "refresh" : "10s",
+  "schemaVersion" : 39,
+  "tags" : [
+    "contextindex",
+    "opentelemetry"
+  ],
+  "templating" : {
+    "list" : [
+      {
+        "current" : {},
+        "hide" : 0,
+        "label" : "Metrics",
+        "name" : "datasource",
+        "query" : "prometheus",
+        "refresh" : 1,
+        "type" : "datasource"
+      },
+      {
+        "current" : {},
+        "hide" : 0,
+        "label" : "Logs",
+        "name" : "loki",
+        "query" : "loki",
+        "refresh" : 1,
+        "type" : "datasource"
+      },
+      {
+        "allValue" : ".*",
+        "current" : {
+          "text" : "All",
+          "value" : "$__all"
+        },
+        "datasource" : {
+          "type" : "prometheus",
+          "uid" : "${datasource}"
+        },
+        "definition" : "label_values(contextindex_build_info, job)",
+        "hide" : 0,
+        "includeAll" : true,
+        "label" : "Service",
+        "multi" : true,
+        "name" : "job",
+        "query" : {
+          "query" : "label_values(contextindex_build_info, job)",
+          "refId" : "job"
+        },
+        "refresh" : 2,
+        "sort" : 1,
+        "type" : "query"
+      },
+      {
+        "allValue" : ".*",
+        "current" : {
+          "text" : "All",
+          "value" : "$__all"
+        },
+        "datasource" : {
+          "type" : "prometheus",
+          "uid" : "${datasource}"
+        },
+        "definition" : "label_values(contextindex_build_info{job=~\"$job\"}, instance)",
+        "hide" : 0,
+        "includeAll" : true,
+        "label" : "Instance",
+        "multi" : true,
+        "name" : "instance",
+        "query" : {
+          "query" : "label_values(contextindex_build_info{job=~\"$job\"}, instance)",
+          "refId" : "instance"
+        },
+        "refresh" : 2,
+        "sort" : 1,
+        "type" : "query"
+      },
+      {
+        "allValue" : ".*",
+        "current" : {
+          "text" : "All",
+          "value" : "$__all"
+        },
+        "datasource" : {
+          "type" : "prometheus",
+          "uid" : "${datasource}"
+        },
+        "definition" : "label_values(contextindex_knowledge_chunks{job=~\"$job\"}, contextindex_project)",
+        "hide" : 0,
+        "includeAll" : true,
+        "label" : "Project",
+        "multi" : true,
+        "name" : "project",
+        "query" : {
+          "query" : "label_values(contextindex_knowledge_chunks{job=~\"$job\"}, contextindex_project)",
+          "refId" : "project"
+        },
+        "refresh" : 2,
+        "sort" : 1,
+        "type" : "query"
+      }
+    ]
+  },
+  "time" : {
+    "from" : "now-1h",
+    "to" : "now"
+  },
+  "timepicker" : {
+    "refresh_intervals" : [
+      "1s",
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m"
+    ]
+  },
+  "timezone" : "browser",
+  "title" : "ContextIndex",
+  "uid" : "contextindex-overview",
+  "version" : 1
+}

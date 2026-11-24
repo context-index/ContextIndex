@@ -1,0 +1,559 @@
+---
+title: Logs
+description: The Logs endpoints of the ContextIndex HTTP API with access, parameters, request and response bodies, status codes and curl examples.
+toc_max_heading_level: 2
+---
+
+Search, live tail, export, e-mail and deletion of the application log and the security log, and the integrity check of the security
+log's hash chain. Administrator session only. Exports, downloads, e-mails and deletions are recorded in the
+[audit log](../../administration/security-and-audit); a deletion needs the typed confirmation `DELETE`. In the web interface:
+[Logs](../../administration/logs). How to read this page: [API reference](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Summary | Access |
+|---|---|---|
+| [`GET /api/v1/admin/logs`](#get-admin-logs) | Search the stored log entries, newest first (next: the cursor of the following page). | Administrator |
+| [`GET /api/v1/admin/logs/newer`](#get-admin-logs-newer) | Live tail: entries after the cursor 'after' (newest first) and the cursor of the newest entry. | Administrator |
+| [`GET /api/v1/admin/logs/status`](#get-admin-logs-status) | Folder, sizes, files, oldest day, free space and warnings of the log store. | Administrator |
+| [`GET /api/v1/admin/logs/folder-check`](#get-admin-logs-folder-check) | Whether a folder (local, mapped drive or UNC share) is writable, and its free space. | Administrator |
+| [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | Download the filtered entries as JSON Lines (format=jsonl) or CSV for spreadsheets (format=csv); audited. | Administrator |
+| [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | Download the whole log files of a stream and day range as ZIP; audited. | Administrator |
+| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Send filtered entries or whole files by e-mail as a ZIP (SMTP of Administration → Notifications, at most 10 MB); audited. | Administrator |
+| [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | Delete log files (all, or days before olderThan) after the typed confirmation "DELETE"; recorded in the audit log. | Administrator |
+| [`GET /api/v1/admin/logs/security/verify`](#get-admin-logs-security-verify) | Verify the hash chain of the security log (breaks name the file and line). | Administrator |
+
+## `GET /api/v1/admin/logs` {#get-admin-logs}
+
+Search the stored log entries, newest first (next: the cursor of the following page).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `stream` | query | string, one of `app`, `security` | no | `app` | Which log: the application log or the security log.<br/>Allowed values:<br/>- `app`: Application log<br/>- `security`: Security log (audit events, sign-ins) |
+| `text` | query | string | no |  | Full text: entries whose message, exception, category or values contain this text (case-insensitive). |
+| `minLevel` | query | string, one of `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Lowest level of the entries.<br/>Allowed values:<br/>- `Trace`: Everything<br/>- `Debug`: Debug and above<br/>- `Information`: Information and above<br/>- `Warning`: Warnings and errors<br/>- `Error`: Errors<br/>- `Critical`: Critical errors only |
+| `from` | query | string (date-time) | no |  | Start of the time window (ISO 8601, UTC recommended). |
+| `to` | query | string (date-time) | no |  | End of the time window (ISO 8601); default now. |
+| `category` | query | string | no |  | Only entries whose category starts with this text. |
+| `traceId` | query | string | no |  | Only entries of this trace (W3C trace id): everything one request logged. |
+| `requestId` | query | string | no |  | Only entries of this ASP.NET Core request id. |
+| `userId` | query | string | no |  | Only entries of this user (user id; in the security log also the actor name). |
+| `projectId` | query | string | no |  | Only this project (project id). Omit for every project you can access. |
+| `channel` | query | string | no |  | Only entries of requests of this channel.<br/>Common values:<br/>- `ui`: Web UI<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Background work |
+| `cursor` | query | string | no |  | Paging cursor: older entries after the page that returned it as next. |
+| `pageSize` | query | integer (int32) | no | `100` | Entries per page.<br/>Range: 1 to 500. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`LogPage`](#schema-logpage) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs"
+```
+
+## `GET /api/v1/admin/logs/newer` {#get-admin-logs-newer}
+
+Live tail: entries after the cursor 'after' (newest first) and the cursor of the newest entry.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `stream` | query | string, one of `app`, `security` | no | `app` | Which log: the application log or the security log.<br/>Allowed values:<br/>- `app`: Application log<br/>- `security`: Security log (audit events, sign-ins) |
+| `text` | query | string | no |  | Full text: entries whose message, exception, category or values contain this text (case-insensitive). |
+| `minLevel` | query | string, one of `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Lowest level of the entries.<br/>Allowed values:<br/>- `Trace`: Everything<br/>- `Debug`: Debug and above<br/>- `Information`: Information and above<br/>- `Warning`: Warnings and errors<br/>- `Error`: Errors<br/>- `Critical`: Critical errors only |
+| `from` | query | string (date-time) | no |  | Start of the time window (ISO 8601, UTC recommended). |
+| `to` | query | string (date-time) | no |  | End of the time window (ISO 8601); default now. |
+| `category` | query | string | no |  | Only entries whose category starts with this text. |
+| `traceId` | query | string | no |  | Only entries of this trace (W3C trace id): everything one request logged. |
+| `requestId` | query | string | no |  | Only entries of this ASP.NET Core request id. |
+| `userId` | query | string | no |  | Only entries of this user (user id; in the security log also the actor name). |
+| `projectId` | query | string | no |  | Only this project (project id). Omit for every project you can access. |
+| `channel` | query | string | no |  | Only entries of requests of this channel.<br/>Common values:<br/>- `ui`: Web UI<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Background work |
+| `after` | query | string | no |  | Cursor of the newest entry already shown (latest of the previous call); omit for the newest file. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`LogTail`](#schema-logtail) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/newer"
+```
+
+## `GET /api/v1/admin/logs/status` {#get-admin-logs-status}
+
+Folder, sizes, files, oldest day, free space and warnings of the log store.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`LogStoreStatus`](#schema-logstorestatus) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/status"
+```
+
+## `GET /api/v1/admin/logs/folder-check` {#get-admin-logs-folder-check}
+
+Whether a folder (local, mapped drive or UNC share) is writable, and its free space.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `folder` | query | string | no |  | Absolute folder path (local, mapped drive or UNC share); omit for the default folder. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`LogFolderCheck`](#schema-logfoldercheck) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/folder-check"
+```
+
+## `GET /api/v1/admin/logs/export` {#get-admin-logs-export}
+
+Download the filtered entries as JSON Lines (format=jsonl) or CSV for spreadsheets (format=csv); audited.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `stream` | query | string, one of `app`, `security` | no | `app` | Which log: the application log or the security log.<br/>Allowed values:<br/>- `app`: Application log<br/>- `security`: Security log (audit events, sign-ins) |
+| `text` | query | string | no |  | Full text: entries whose message, exception, category or values contain this text (case-insensitive). |
+| `minLevel` | query | string, one of `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` | no |  | Lowest level of the entries.<br/>Allowed values:<br/>- `Trace`: Everything<br/>- `Debug`: Debug and above<br/>- `Information`: Information and above<br/>- `Warning`: Warnings and errors<br/>- `Error`: Errors<br/>- `Critical`: Critical errors only |
+| `from` | query | string (date-time) | no |  | Start of the time window (ISO 8601, UTC recommended). |
+| `to` | query | string (date-time) | no |  | End of the time window (ISO 8601); default now. |
+| `category` | query | string | no |  | Only entries whose category starts with this text. |
+| `traceId` | query | string | no |  | Only entries of this trace (W3C trace id): everything one request logged. |
+| `requestId` | query | string | no |  | Only entries of this ASP.NET Core request id. |
+| `userId` | query | string | no |  | Only entries of this user (user id; in the security log also the actor name). |
+| `projectId` | query | string | no |  | Only this project (project id). Omit for every project you can access. |
+| `channel` | query | string | no |  | Only entries of requests of this channel.<br/>Common values:<br/>- `ui`: Web UI<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Background work |
+| `format` | query | string, one of `jsonl`, `csv` | no | `jsonl` | Export format.<br/>Allowed values:<br/>- `jsonl`: JSON Lines (one entry per line)<br/>- `csv`: CSV for spreadsheets |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/export"
+```
+
+## `GET /api/v1/admin/logs/files` {#get-admin-logs-files}
+
+Download the whole log files of a stream and day range as ZIP; audited.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `stream` | query | string, one of `app`, `security` | no | `app` | Which log: the application log or the security log.<br/>Allowed values:<br/>- `app`: Application log<br/>- `security`: Security log (audit events, sign-ins) |
+| `from` | query | string (date) | no |  | First day (yyyy-MM-dd, UTC) of the files. |
+| `to` | query | string (date) | no |  | Last day (yyyy-MM-dd, UTC) of the files. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/files"
+```
+
+## `POST /api/v1/admin/logs/email` {#post-admin-logs-email}
+
+Send filtered entries or whole files by e-mail as a ZIP (SMTP of Administration → Notifications, at most 10 MB); audited.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`LogMailRequest`](#schema-logmailrequest) |
+
+Example (Today's errors):
+
+```json
+{
+  "to": "ops@example.org",
+  "query": {
+    "stream": "app",
+    "minLevel": "Error",
+    "from": "2026-11-22T00:00:00+00:00"
+  }
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`LogMailResult`](#schema-logmailresult) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"to":"ops@example.org","query":{"stream":"app","minLevel":"Error","from":"2026-11-22T00:00:00+00:00"}}' \
+  "http://127.0.0.1:5184/api/v1/admin/logs/email"
+```
+
+## `POST /api/v1/admin/logs/delete` {#post-admin-logs-delete}
+
+Delete log files (all, or days before olderThan) after the typed confirmation "DELETE"; recorded in the audit log.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`LogDeleteRequest`](#schema-logdeleterequest) |
+
+Example (Application log files before a day):
+
+```json
+{
+  "stream": "app",
+  "olderThan": "2026-01-01",
+  "confirmation": "DELETE"
+}
+```
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`LogDeletionResult`](#schema-logdeletionresult) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"stream":"app","olderThan":"2026-01-01","confirmation":"DELETE"}' \
+  "http://127.0.0.1:5184/api/v1/admin/logs/delete"
+```
+
+## `GET /api/v1/admin/logs/security/verify` {#get-admin-logs-security-verify}
+
+Verify the hash chain of the security log (breaks name the file and line).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role. |
+| Authentication | Browser session (cookie `ContextIndex.Auth`) only: API keys and OAuth tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`SecurityChainReport`](#schema-securitychainreport) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/security/verify"
+```
+
+## Schemas {#schemas}
+
+The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
+
+### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string, nullable | no |  |
+| `title` | string, nullable | no |  |
+| `status` | integer (int32), nullable | no |  |
+| `detail` | string, nullable | no |  |
+| `instance` | string, nullable | no |  |
+| `errors` | map of string to array of string | no |  |
+
+### `LogDeleteRequest` {#schema-logdeleterequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `stream` | string | yes |  |
+| `olderThan` | string (date), nullable | yes |  |
+| `confirmation` | string | yes |  |
+
+### `LogDeletionResult` {#schema-logdeletionresult}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `stream` | string | yes |  |
+| `files` | integer (int32) | yes |  |
+| `entries` | integer (int64) | yes |  |
+| `firstDay` | string (date), nullable | yes |  |
+| `lastDay` | string (date), nullable | yes |  |
+| `lastDeletedHash` | string, nullable | yes |  |
+
+### `LogEntry` {#schema-logentry}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `timestamp` | string (date-time) | no |  |
+| `level` | string | no |  |
+| `category` | string | no |  |
+| `message` | string | no |  |
+| `exception` | string, nullable | no |  |
+| `eventId` | integer (int32) | no |  |
+| `eventName` | string, nullable | no |  |
+| `traceId` | string, nullable | no |  |
+| `spanId` | string, nullable | no |  |
+| `requestId` | string, nullable | no |  |
+| `userId` | string, nullable | no |  |
+| `projectId` | string, nullable | no |  |
+| `channel` | string, nullable | no |  |
+| `scope` | map of string to string | no |  |
+| `action` | string, nullable | no |  |
+| `actor` | string, nullable | no |  |
+| `target` | string, nullable | no |  |
+| `success` | boolean, nullable | no |  |
+| `ipAddress` | string, nullable | no |  |
+| `credential` | string, nullable | no |  |
+| `hash` | string, nullable | no |  |
+| `previousHash` | string, nullable | no |  |
+| `file` | string | no |  |
+| `line` | integer (int64) | no |  |
+
+### `LogFolderCheck` {#schema-logfoldercheck}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `folder` | string | yes |  |
+| `writable` | boolean | yes |  |
+| `problem` | string, nullable | yes |  |
+| `freeBytes` | integer (int64), nullable | yes |  |
+
+### `LogMailRequest` {#schema-logmailrequest}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `to` | string | yes |  |
+| `query` | [`LogQuery`](#schema-logquery), nullable | no |  |
+| `filesStream` | string, nullable | no |  |
+| `filesFrom` | string (date), nullable | no |  |
+| `filesTo` | string (date), nullable | no |  |
+
+### `LogMailResult` {#schema-logmailresult}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `sent` | boolean | yes |  |
+| `error` | string, nullable | yes |  |
+| `attachmentBytes` | integer (int64) | yes |  |
+
+### `LogPage` {#schema-logpage}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `entries` | array of [`LogEntry`](#schema-logentry) | yes |  |
+| `next` | string, nullable | yes |  |
+| `truncated` | boolean | yes |  |
+| `scannedLines` | integer (int64) | yes |  |
+
+### `LogQuery` {#schema-logquery}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `stream` | string | no |  |
+| `text` | string, nullable | no |  |
+| `minLevel` | string, nullable | no |  |
+| `from` | string (date-time), nullable | no |  |
+| `to` | string (date-time), nullable | no |  |
+| `category` | string, nullable | no |  |
+| `traceId` | string, nullable | no |  |
+| `requestId` | string, nullable | no |  |
+| `userId` | string, nullable | no |  |
+| `projectId` | string, nullable | no |  |
+| `channel` | string, nullable | no |  |
+
+### `LogStoreStatus` {#schema-logstorestatus}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | no |  |
+| `folder` | string | yes |  |
+| `configuredFolder` | string | yes |  |
+| `fallbackActive` | boolean | no |  |
+| `writable` | boolean | no |  |
+| `error` | string, nullable | no |  |
+| `freeBytes` | integer (int64), nullable | no |  |
+| `diskLow` | boolean | no |  |
+| `streams` | array of [`LogStreamStatus`](#schema-logstreamstatus) | yes |  |
+
+### `LogStreamStatus` {#schema-logstreamstatus}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `stream` | string | yes |  |
+| `folder` | string | yes |  |
+| `activeFile` | string, nullable | no |  |
+| `totalBytes` | integer (int64) | no |  |
+| `files` | integer (int32) | no |  |
+| `oldestDay` | string (date), nullable | no |  |
+| `capReached` | boolean | no |  |
+| `dropped` | integer (int64) | no |  |
+
+### `LogTail` {#schema-logtail}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `entries` | array of [`LogEntry`](#schema-logentry) | yes |  |
+| `latest` | string, nullable | yes |  |
+
+### `SecurityChainReport` {#schema-securitychainreport}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `entries` | integer (int64) | yes |  |
+| `breaks` | array of string | yes |  |
+| `anchorHash` | string, nullable | yes |  |
+| `intact` | boolean | no |  |
+
+{/* END GENERATED API REFERENCE */}

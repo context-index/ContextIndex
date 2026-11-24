@@ -34,6 +34,15 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
     /// <summary>User the test starts signed in as (null: anonymous).</summary>
     protected virtual (string User, string Password)? DefaultUser => (AppServer.AdminUser, AppServer.AdminPassword);
 
+    /// <summary>
+    /// The browser asks for reduced motion (<see cref="ReducedMotion.Reduce"/>, the default here): the loading animations run their reduced
+    /// versions (css/motion.css: opacity only, or a still mark; no box moves) and base.css cuts transitions short. So no test depends on
+    /// animation timing, an element is never moving when a click waits for it to be "stable", and headless Chromium does not paint the
+    /// endless animations (shimmer, aura, skeleton sheen, progress stripes) frame by frame on the CPU the server shares. Tests of the
+    /// motion itself (<c>MotionTests</c>) ask for full motion.
+    /// </summary>
+    protected virtual ReducedMotion Motion => ReducedMotion.Reduce;
+
     public static string ArtifactsDirectory => Path.Combine(AppContext.BaseDirectory, "playwright-artifacts");
 
     public virtual async ValueTask InitializeAsync()
@@ -57,6 +66,7 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
             Locale = "en-US",
             ViewportSize = new ViewportSize { Width = 1440, Height = 1000 },
             AcceptDownloads = true,
+            ReducedMotion = Motion,
         };
         if (credentials is { } c) options.StorageState = await Fixture.GetStorageStateAsync(Playwright.Browser, c.User, c.Password);
         Context = await Playwright.Browser.NewContextAsync(options);
@@ -132,6 +142,19 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
     }
 
     protected Task WaitForInteractiveAsync() => WaitForInteractiveAsync(Page);
+
+    /// <summary>
+    /// Chooses a UI language in the top bar's language picker and waits until the page has been loaded again in that language and is
+    /// interactive. The option is a link through /culture/set: until the new page replaces it, the old one is still there - and still
+    /// interactive, so waiting for interactivity alone could return at once and the next action would hit the page being replaced.
+    /// </summary>
+    protected async Task SwitchLanguageAsync(string code)
+    {
+        await Page.GetByTestId("language-picker-trigger").ClickAsync();
+        await Page.GetByTestId("language-option-" + code).ClickAsync();
+        await Assertions.Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", code);
+        await WaitForInteractiveAsync();
+    }
 
     protected static Task WaitForInteractiveAsync(IPage page) =>
         page.Locator("#ci-interactive[data-interactive='true']").WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Attached });
@@ -251,6 +274,36 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
     /// <summary>The selected option of the select with the given label (a native select's own text lists all options).</summary>
     protected ILocator SelectedOption(string label, ILocator? scope = null) =>
         (scope ?? Page.Locator("body")).GetByRole(AriaRole.Combobox, new() { Name = label, Exact = true }).Locator("option:checked");
+
+    /// <summary>
+    /// The steps of the first-run setup after the administrator form: save the recovery codes (tick the confirmation, continue), then skip
+    /// the optional e-mail step. Ends on the dashboard. Returns the codes that were shown.
+    /// </summary>
+    protected async Task<IReadOnlyList<string>> CompleteSetupAfterAdministratorAsync()
+    {
+        await Expect(Page).ToHaveURLAsync(new Regex(@"/account/recovery-codes\?setup=1$"));
+        var codes = await Page.GetByTestId("recovery-code").AllTextContentsAsync();
+        await Page.GetByTestId("recovery-codes-saved-check").CheckAsync();
+        await Page.GetByTestId("recovery-codes-continue").ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/account/setup/email$"));
+        await Page.GetByTestId("setup-email-skip").ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex("/$"));
+        return codes;
+    }
+
+    /// <summary>
+    /// Saves the recovery codes a new user (or one whose codes an administrator renewed) has to save first: opens the page when not on it,
+    /// ticks the confirmation and continues. Returns the codes that were shown.
+    /// </summary>
+    protected async Task<IReadOnlyList<string>> SaveRecoveryCodesAsync()
+    {
+        if (!Page.Url.Contains("/account/recovery-codes", StringComparison.Ordinal)) await Page.GotoAsync("/account/recovery-codes");
+        var codes = await Page.GetByTestId("recovery-code").AllTextContentsAsync();
+        await Page.GetByTestId("recovery-codes-saved-check").CheckAsync();
+        await Page.GetByTestId("recovery-codes-continue").ClickAsync();
+        await Page.WaitForURLAsync(url => !url.Contains("/account/recovery-codes", StringComparison.Ordinal));
+        return codes;
+    }
 
     /// <summary>Signs out through the user menu (a form POST with an antiforgery token).</summary>
     protected async Task SignOutAsync()

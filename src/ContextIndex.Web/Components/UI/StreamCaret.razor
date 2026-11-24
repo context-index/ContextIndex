@@ -1,0 +1,13 @@
+@* B4 Stream + glowing caret (css/motion.css, docs/design-system.md#motion) - an answer is streamed: a 2 px accent caret with a soft glow
+   breathes where the text grows (no hard blink) and disappears with the stream; the words that arrived since the last update fade in
+   from a slight blur (StreamText.MarkNew). Decorative: the answer's aria-busy and its text carry the state. Reduced motion: a still caret,
+   no fade. Html is the same caret for Markdown that is rendered as markup. *@
+<span class="ci-caret @(Reduced ? "is-reduced" : null) @Class" aria-hidden="true" data-motion="stream-caret"></span>
+
+@code {
+    /// <summary>The caret as markup, for text rendered as a <see cref="MarkupString"/> (the chat's Markdown).</summary>
+    public const string Html = "<span class=\"ci-caret ci-chat-cursor\" aria-hidden=\"true\" data-motion=\"stream-caret\"></span>";
+
+    [Parameter] public bool Reduced { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

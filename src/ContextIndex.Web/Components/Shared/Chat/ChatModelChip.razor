@@ -7,6 +7,11 @@
     <AssistantMark Size="16" Simplified="true" />
     <span class="ci-chat-model-chip-name" title="@Model.Ref">@Model.DisplayName</span>
     <ModelCapabilityIcons Reasoning="Model.Reasoning" ReasoningSwitch="Model.ReasoningSwitch" Tools="Model.Tools" ThinkOn="ThinkOn" Size="13" />
+    @if (Busy)
+    {
+        @* B6 typing indicator: the model is writing an answer of this conversation. *@
+        <TypingIndicator Size="14" Label="@L["ChatStateAnswering"]" TestId="chat-model-chip-typing" />
+    }
 </span>
 @if (ThinkOn && Model is { Reasoning: true, ReasoningSwitch: true })
 {
@@ -17,4 +22,6 @@
     [Parameter, EditorRequired] public ChatModelOption Model { get; set; } = default!;
     /// <summary>The conversation shows reasoning.</summary>
     [Parameter] public bool ThinkOn { get; set; }
+    /// <summary>The model is writing an answer (the typing indicator after the name).</summary>
+    [Parameter] public bool Busy { get; set; }
 }

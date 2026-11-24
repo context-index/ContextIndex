@@ -90,7 +90,8 @@ Example (Defaults (stored secrets are kept)):
       "enabled": false,
       "port": 587,
       "security": "starttls",
-      "fromName": "ContextIndex"
+      "fromName": "ContextIndex",
+      "allowPasswordReset": true
     },
     "telegram": {
       "enabled": false
@@ -131,7 +132,7 @@ curl -X PUT \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"settings":{"enabled":true,"email":{"enabled":false,"port":587,"security":"starttls","fromName":"ContextIndex"},"telegram":{"enabled":false},"webhooks":{"allowInternalTargets":false,"allowHttp":false,"allowPersonalWebhooks":false,"timeoutSeconds":10},"delivery":{"dedupWindowMinutes":30,"maxPerRecipientPerHour":30,"maxAttempts":6,"retentionDays":30},"channels":{},"types":{}}}' \
+  -d '{"settings":{"enabled":true,"email":{"enabled":false,"port":587,"security":"starttls","fromName":"ContextIndex","allowPasswordReset":true},"telegram":{"enabled":false},"webhooks":{"allowInternalTargets":false,"allowHttp":false,"allowPersonalWebhooks":false,"timeoutSeconds":10},"delivery":{"dedupWindowMinutes":30,"maxPerRecipientPerHour":30,"maxAttempts":6,"retentionDays":30},"channels":{},"types":{}}}' \
   "http://127.0.0.1:5184/api/v1/admin/notifications/settings"
 ```
 
@@ -730,6 +731,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `userName` | string, nullable | no |  |
 | `fromAddress` | string, nullable | no |  |
 | `fromName` | string | no |  |
+| `allowPasswordReset` | boolean | no |  |
 
 ### `NotificationAdminView` {#schema-notificationadminview}
 

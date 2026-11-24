@@ -93,8 +93,7 @@
                 {
                     <div class="ci-stack-xs">
                         <span class="ci-xs">@L["ProjectEmbeddingsEmbedded", EmbeddingUi.Number(context.EmbeddedChunks), EmbeddingUi.Number(context.Chunks)]</span>
-                        <ProgressBar Value="@(100.0 * context.EmbeddedChunks / context.Chunks)" Size="ControlSize.Small" Animated="false"
-                                     Tone="@(context.PendingChunks == 0 ? Tone.Success : Tone.Info)" Label="@L["EmbeddingProgressNamed", context.ProjectName]" />
+                        <LogoProgress Value="@(100.0 * context.EmbeddedChunks / context.Chunks)" Compact="true" Label="@L["EmbeddingProgressNamed", context.ProjectName]" />
                         @if (context.PendingChunks > 0)
                         {
                             <span class="ci-muted ci-xs">@L["ProjectEmbeddingsPending", EmbeddingUi.Number(context.PendingChunks), EmbeddingUi.Estimate(L, context.EstimatedSeconds)]</span>
@@ -150,7 +149,7 @@
                 }
                 else if (previewLoading && preview is null)
                 {
-                    <Skeleton Lines="2" />
+                    <IndexScan Size="20" />
                 }
                 else if (previewError is not null)
                 {

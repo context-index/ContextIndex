@@ -61,7 +61,7 @@ public sealed class UiTextCoverageTests : IAsyncDisposable
         {
             RunId = Guid.NewGuid(), ProjectId = "shop", Phase = IndexPhases.Starting, StartedAt = DateTimeOffset.UtcNow,
         }));
-        Assert.Equal(L["Phase_starting"].Value, cut.Find(".ci-status-line").TextContent.Trim());
+        Assert.Equal(L["Phase_starting"].Value, cut.Find(".ci-progress-phase").TextContent.Trim());
         Assert.DoesNotContain(">starting<", cut.Markup, StringComparison.Ordinal);
     }
 

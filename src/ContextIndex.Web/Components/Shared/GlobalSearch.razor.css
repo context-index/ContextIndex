@@ -163,16 +163,6 @@
 .ci-gs-keys { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-inline-start: auto; }
 .ci-gs-keys > span { display: inline-flex; align-items: center; gap: 3px; }
 .ci-gs-searching { display: inline-flex; align-items: center; gap: 8px; color: var(--ci-text-2); }
-.ci-gs-spinner {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 2px solid var(--ci-border-strong);
-    border-top-color: var(--ci-accent);
-    animation: ci-gs-spin 0.8s linear infinite;
-}
-@keyframes ci-gs-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .ci-gs-spinner { animation: none; } }
 .ci-gs-link { border: 0; background: transparent; padding: 2px 0; color: var(--ci-accent-text); font: inherit; cursor: pointer; text-decoration: underline; }
 
 /* Phones: a full-screen sheet with the field on top. */

@@ -89,7 +89,9 @@ read-only root file system, a separate model volume and read-only source mounts.
 The archives are self-contained (no .NET installation needed). The web host listens on `http://127.0.0.1:5184`; the browser shows the
 first-run setup. The CLI and the local MCP server are in `cli/` (`cli/contextindex mcp`).
 
-**CLI as a .NET tool** (needs the .NET 11 SDK): download the release's `ContextIndex.Cli*.nupkg` files into one folder, then
+**CLI as a .NET tool** (needs the .NET 11 SDK): check the downloads with the release's `SHA256SUMS.txt` and its signature first
+([Verify a download](website/docs/installation/verify-download.md); it also explains the Windows SmartScreen and macOS Gatekeeper
+warnings for the unsigned archives), then download the release's `ContextIndex.Cli*.nupkg` files into one folder, then
 
 ```bash
 dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>   # then: contextindex mcp

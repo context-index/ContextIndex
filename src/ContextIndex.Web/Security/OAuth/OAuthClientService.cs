@@ -74,6 +74,7 @@ public sealed partial class OAuthClientService(IOpenIddictApplicationManager app
         var (name, uris) = Validate(request, allowHttpsOnlyRedirects: false);
         var descriptor = new OpenIddictApplicationDescriptor();
         await applications.PopulateAsync(descriptor, application, cancellationToken);
+        var before = (Name: descriptor.DisplayName, Uris: descriptor.RedirectUris.Select(u => u.ToString()).ToList());
         descriptor.DisplayName = name;
         descriptor.RedirectUris.Clear();
         foreach (var uri in uris) descriptor.RedirectUris.Add(uri);
@@ -81,7 +82,7 @@ public sealed partial class OAuthClientService(IOpenIddictApplicationManager app
         await audit.WriteAsync(new AuditEvent
         {
             Actor = scope.DisplayName, ActorId = scope.UserId, Action = "oauth.client-updated", Target = clientId,
-            Details = "redirect URIs: " + string.Join(" ", uris.Select(u => u.ToString())),
+            Details = AuditChanges.Describe(("DisplayName", before.Name, name), ("RedirectUris", before.Uris, uris.Select(u => u.ToString()).ToList())) ?? "no changes",
         }, cancellationToken);
         return await ToSummaryAsync(application, cancellationToken);
     }

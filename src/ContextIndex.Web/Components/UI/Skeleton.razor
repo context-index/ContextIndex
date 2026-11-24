@@ -1,6 +1,8 @@
 @inject IStringLocalizer<SharedResource> L
-@* Loading placeholder; announces "Loading…" once (role=status). *@
-<div class="ci-skeleton @Class" role="status" aria-live="polite" data-testid="loading">
+@* B5 Skeleton shimmer (css/motion.css, docs/design-system.md#motion) - data loading: tables, reports, analytics and the audit log. Grey
+   placeholder lines of the coming layout with a sheen that sweeps across (in the reading direction); a polite status region announces
+   "Loading…" once. Reduced motion: still grey lines. *@
+<div class="ci-motion ci-skeleton @(Reduced ? "is-reduced" : null) @Class" role="status" aria-live="polite" data-motion="skeleton" data-testid="loading">
     <span class="visually-hidden">@(Label ?? L["Loading"])</span>
     @for (var i = 0; i < Lines; i++)
     {
@@ -13,5 +15,6 @@
     [Parameter] public int Lines { get; set; } = 3;
     [Parameter] public int Height { get; set; } = 14;
     [Parameter] public string? Label { get; set; }
+    [Parameter] public bool Reduced { get; set; }
     [Parameter] public string? Class { get; set; }
 }

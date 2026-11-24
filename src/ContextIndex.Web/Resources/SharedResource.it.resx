@@ -207,8 +207,8 @@
   <data name="ActiveFilters" xml:space="preserve"><value>Filtri attivi</value></data>
   <data name="SizeUnknown" xml:space="preserve"><value>Dimensione non riportata da questo provider</value></data>
   <data name="DatabaseSize" xml:space="preserve"><value>Dimensione del database {0}</value></data>
-  <data name="SetupNextSteps" xml:space="preserve"><value>Prossimi passi: accedere, aggiungere un progetto con le sue cartelle di codice e documentazione, quindi collegare il proprio agente di programmazione.</value></data>
-  <data name="SetupStep" xml:space="preserve"><value>Primo avvio · passaggio 1 di 2</value></data>
+  <data name="SetupNextSteps" xml:space="preserve"><value>Prossimi passi: salvare i codici di recupero dell'account, configurare facoltativamente l'e-mail, quindi aggiungere un progetto con le sue cartelle di codice e documentazione e collegare il proprio agente di programmazione.</value></data>
+  <data name="SetupStep" xml:space="preserve"><value>Primo avvio · passaggio 1 di 3</value></data>
   <data name="AgoDays" xml:space="preserve"><value>{0} g fa</value></data>
   <data name="AgoHours" xml:space="preserve"><value>{0} h fa</value></data>
   <data name="AgoMinutes" xml:space="preserve"><value>{0} min fa</value></data>
@@ -416,7 +416,7 @@
   <data name="SetupTitle" xml:space="preserve"><value>Benvenuto in ContextIndex</value></data>
   <data name="SetupIntro" xml:space="preserve"><value>Creare il primo account amministratore. La password deve contenere almeno 12 caratteri.</value></data>
   <data name="SetupToken" xml:space="preserve"><value>Token di configurazione</value></data>
-  <data name="SetupTokenHint" xml:space="preserve"><value>La configurazione da un altro computer richiede il token monouso riportato nel log del server.</value></data>
+  <data name="SetupTokenHint" xml:space="preserve"><value>Il token di configurazione dalla console o dal log del server (vedi «Token di configurazione» sopra).</value></data>
   <data name="SetupTokenInvalid" xml:space="preserve"><value>Il token di configurazione non è valido.</value></data>
   <data name="PasswordMismatch" xml:space="preserve"><value>Le password non coincidono.</value></data>
   <data name="UserNameInvalid" xml:space="preserve"><value>Inserire un nome utente (max. 64 caratteri).</value></data>
@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>Solo conoscenza approvata</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# tentativo} other {# tentativi}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Eventi di audit</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>Conservazione dell'audit (giorni)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>Eventi rilevanti per la sicurezza: accessi, modifiche dei permessi, chiavi API e configurazione.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>Elimina le voci di audit dopo (giorni)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Ogni modifica e ogni esportazione: chi, quando, come, cosa è cambiato (vecchio → nuovo) e il risultato.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# evento} other {# eventi}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>auto</value></data>
   <data name="Available" xml:space="preserve"><value>Disponibile</value></data>
@@ -4202,14 +4202,33 @@
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Tipi di file nelle impostazioni</value></data>
   <data name="AnalysisDepth" xml:space="preserve"><value>Analisi</value></data>
   <data name="FileExtensionsAndNames" xml:space="preserve"><value>Estensioni e nomi di file</value></data>
-  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Completa (semantica)</value></data>
-  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Strutturale</value></data>
-  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Configurazione</value></data>
-  <data name="LanguageDepth_Text" xml:space="preserve"><value>Testo</value></data>
-  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Analisi a livello di compilatore: tipi, membri, riferimenti e chiamate.</value></data>
-  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Dichiarazioni con righe esatte, import ed ereditarietà; segmenti allineati alle dichiarazioni.</value></data>
-  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Segmenti secondo i percorsi delle chiavi (es. services &gt; web).</value></data>
-  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Segmenti per paragrafi e titoli.</value></data>
+  <data name="CodeLevel_Compiler" xml:space="preserve"><value>Compilatore (Roslyn/ScriptDom)</value></data>
+  <data name="CodeLevel_Parser" xml:space="preserve"><value>Parser del linguaggio</value></data>
+  <data name="CodeLevel_Syntax" xml:space="preserve"><value>Sintattica (Tree-sitter)</value></data>
+  <data name="CodeLevel_Structural" xml:space="preserve"><value>Strutturale</value></data>
+  <data name="CodeLevel_Configuration" xml:space="preserve"><value>Configurazione</value></data>
+  <data name="CodeLevel_Text" xml:space="preserve"><value>Testo</value></data>
+  <data name="CodeLevelHint_Compiler" xml:space="preserve"><value>Front-end di compilatore (Roslyn per C#, ScriptDom per T-SQL): tipi, membri, riferimenti e chiamate.</value></data>
+  <data name="CodeLevelHint_Parser" xml:space="preserve"><value>Lexer e parser propri del linguaggio: tipi, membri, import ed ereditarietà.</value></data>
+  <data name="CodeLevelHint_Syntax" xml:space="preserve"><value>Alberi sintattici: dichiarazioni con i loro intervalli esatti, import e chiamate all'interno dei file e tra file.</value></data>
+  <data name="CodeLevelHint_Structural" xml:space="preserve"><value>Dichiarazioni con righe esatte, import ed ereditarietà; segmenti allineati alle dichiarazioni.</value></data>
+  <data name="CodeLevelHint_Configuration" xml:space="preserve"><value>Segmenti secondo i percorsi delle chiavi (es. services &gt; web).</value></data>
+  <data name="CodeLevelHint_Text" xml:space="preserve"><value>Segmenti per paragrafi e titoli.</value></data>
+  <data name="LanguageAnalyzer" xml:space="preserve"><value>Analizzatore</value></data>
+  <data name="LanguageFeatures" xml:space="preserve"><value>Estrae</value></data>
+  <data name="LanguageFeatureDeclarations" xml:space="preserve"><value>Dichiarazioni</value></data>
+  <data name="LanguageFeatureImports" xml:space="preserve"><value>Import</value></data>
+  <data name="LanguageFeatureCalls" xml:space="preserve"><value>Chiamate</value></data>
+  <data name="LanguageFeatureCrossFileCalls" xml:space="preserve"><value>Chiamate tra file</value></data>
+  <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>Solo segmenti</value></data>
+  <data name="TreeSitterActive" xml:space="preserve"><value>Tree-sitter attivo</value></data>
+  <data name="TreeSitterActiveHint" xml:space="preserve"><value>La libreria nativa e le sue {0} grammatiche sono caricate su questo computer: i linguaggi a livello sintattico vengono analizzati con alberi sintattici.</value></data>
+  <data name="TreeSitterOff" xml:space="preserve"><value>Tree-sitter disattivato</value></data>
+  <data name="TreeSitterOffHint" xml:space="preserve"><value>{0}=0 è impostato: i linguaggi supportati da Tree-sitter vengono analizzati in modo strutturale.</value></data>
+  <data name="TreeSitterUnavailable" xml:space="preserve"><value>Tree-sitter in parte non disponibile</value></data>
+  <data name="TreeSitterUnavailableHint" xml:space="preserve"><value>Su questo computer sono state caricate {0} grammatiche su {1}; i linguaggi la cui grammatica non è stata caricata vengono analizzati in modo strutturale (il motivo è indicato nella loro riga).</value></data>
+  <data name="TreeSitterFallbackOff" xml:space="preserve"><value>Tree-sitter è disattivato</value></data>
+  <data name="TreeSitterFallbackUnavailable" xml:space="preserve"><value>Tree-sitter non è stato caricato</value></data>
   <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
   <data name="AiRtEnergyOffHint" xml:space="preserve"><value>Il risparmio energetico scarica i modelli che nessuno usa da un po&apos; per liberare memoria ed energia; vengono ricaricati automaticamente quando servono.</value></data>
   <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Impostazioni del risparmio energetico</value></data>
@@ -4714,7 +4733,7 @@
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Usate solo per statistiche e per migliorare il prodotto.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex conta localmente per ora e invia i conteggi una volta al giorno in un unico rapporto.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Cosa viene inviato</value></data>
-  <data name="UsageStatsWhat" xml:space="preserve"><value>Conteggi orari (ricerche per modalità, richieste dell'API HTTP per area, chiamate di strumenti MCP, indicizzazioni, risposte della chat e token generati), gli id di catalogo dei modelli in uso e classi di questa installazione: versione, sistema operativo, core del processore, memoria, produttore e classe della GPU, tipo di database, numero di progetti e totali approssimativi dei file indicizzati.</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Conteggi orari (ricerche per modalità, richieste dell'API HTTP per area, chiamate di strumenti MCP, indicizzazioni, chunk con embedding e relativi token, risposte della chat e token generati), gli id di catalogo dei modelli in uso e classi di questa installazione: versione, sistema operativo, core del processore, memoria, produttore e classe della GPU, tipo di database, numero di progetti e totali approssimativi dei file indicizzati.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Cosa non viene mai inviato</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Nessun dato personale, nessun contenuto di file, nessun nome di progetto o di file, nessun percorso, nessuna query di ricerca o prompt, nessun nome utente. Gli indirizzi IP non vengono memorizzati: il ricevitore ricava dalla connessione solo paese e continente.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>Le ore memorizzate sono concatenate tramite hash e ogni rapporto è firmato, quindi le modifiche alle statistiche memorizzate vengono rilevate. Un client il cui codice sorgente è pubblico non può essere reso del tutto a prova di manomissione; la vera protezione sono i controlli del ricevitore.</value></data>
@@ -4763,6 +4782,16 @@
   <data name="UsageStatsRefreshPreview" xml:space="preserve"><value>Aggiorna anteprima</value></data>
   <data name="UsageStatsOpen" xml:space="preserve"><value>Statistiche d'uso</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Conteggi anonimi che aiutano a migliorare ContextIndex: vedi esattamente cosa viene inviato, invia ora o disattiva.</value></data>
+  <data name="UsageStatsFeatureUsage" xml:space="preserve"><value>Includi l'uso delle funzionalità</value></data>
+  <data name="UsageStatsFeatureUsageHint" xml:space="preserve"><value>Conta quante volte vengono usati pagine, funzionalità, strumenti MCP, aree dell'API e comandi della CLI. Disattivato, le statistiche di base continuano e i conteggi delle funzionalità vengono eliminati subito.</value></data>
+  <data name="UsageStatsFeatureUsageSetupHint" xml:space="preserve"><value>Consigliato. Conta quali pagine e funzionalità vengono usate; nessun clic e nessun contenuto. Vale solo se le statistiche d'uso sono condivise.</value></data>
+  <data name="UsageStatsFeatureRefused" xml:space="preserve"><value>Il ricevitore non accetta ancora l'uso delle funzionalità: i report vengono inviati senza fino al {0}.</value></data>
+  <data name="UsageStatsFeatureUsageSince" xml:space="preserve"><value>Uso delle funzionalità contato dal</value></data>
+  <data name="UsageStatsFeatureUsageOff" xml:space="preserve"><value>Non incluso</value></data>
+  <data name="UsageStatsFeatureUsageOn" xml:space="preserve"><value>L'uso delle funzionalità è incluso.</value></data>
+  <data name="UsageStatsFeatureUsageOffDone" xml:space="preserve"><value>L'uso delle funzionalità non è più incluso; i suoi conteggi sono stati eliminati.</value></data>
+  <data name="UsageStatsWhatFeatures" xml:space="preserve"><value>Con l'uso delle funzionalità: quante volte è stata usata ogni pagina (come schema di indirizzo, senza id), funzionalità (ricerca per modalità, chat IA con un modello locale o remoto, esploratori, analisi d'impatto, report, esportazione PDF, indicizzazioni per attivazione), strumento MCP, area dell'API HTTP e comando della CLI, i tipi di errori mostrati, il tema e la lingua delle sessioni, e impostazioni come tipi e intervalli (SSO attivo o no, tipi di canali di notifica, numero di progetti, utenti e plugin).</value></data>
+  <data name="UsageStatsNeverFeatures" xml:space="preserve"><value>Nessun tracciamento dei clic: nessuna posizione dei clic, nessuna registrazione delle sessioni, nessun orario di singole azioni, nessun indirizzo con id.</value></data>
   <data name="NavUsageStatistics" xml:space="preserve"><value>Statistiche di utilizzo</value></data>
   <data name="UnlockUser" xml:space="preserve"><value>Sblocca</value></data>
   <data name="UnlockNamed" xml:space="preserve"><value>Sblocca {0}</value></data>
@@ -4797,4 +4826,666 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Consenti una volta</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Solo per questa risposta. La conversazione resta com'è e te lo chiederò di nuovo la prossima volta.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Accesso consentito una volta · Progetti ({0})</value></data>
+  <data name="NavObservability" xml:space="preserve"><value>Osservabilità</value></data>
+  <data name="NavLogs" xml:space="preserve"><value>Log</value></data>
+  <data name="ObsSubtitle" xml:space="preserve"><value>Inviare metriche, tracce e log a Grafana, Prometheus, Loki, Tempo o qualsiasi backend OpenTelemetry e mantenere un archivio locale dei log per le indagini. Le modifiche si applicano subito, senza riavvio.</value></data>
+  <data name="ObsOpenLogs" xml:space="preserve"><value>Apri i log</value></data>
+  <data name="ObsExportStatus" xml:space="preserve"><value>Esportazione della telemetria</value></data>
+  <data name="ObsExportActive" xml:space="preserve"><value>Esportazione attiva</value></data>
+  <data name="ObsExportFailing" xml:space="preserve"><value>Esportazione non riuscita</value></data>
+  <data name="ObsEndpoint" xml:space="preserve"><value>Endpoint OTLP</value></data>
+  <data name="ObsProtocol" xml:space="preserve"><value>Protocollo</value></data>
+  <data name="ObsSource" xml:space="preserve"><value>Configurato in</value></data>
+  <data name="ObsSourceEnvironment" xml:space="preserve"><value>Ambiente (OTEL_EXPORTER_OTLP_ENDPOINT)</value></data>
+  <data name="ObsSourceDashboard" xml:space="preserve"><value>Questa pagina</value></data>
+  <data name="ObsSignals" xml:space="preserve"><value>Segnali</value></data>
+  <data name="ObsLastSuccess" xml:space="preserve"><value>Ultima esportazione riuscita</value></data>
+  <data name="ObsLastError" xml:space="preserve"><value>Ultimo errore</value></data>
+  <data name="ObsSavedInDashboard" xml:space="preserve"><value>Si applicano le impostazioni di questa pagina. I valori lasciati vuoti qui (endpoint, protocollo, header) provengono dalle variabili d'ambiente OTEL_EXPORTER_OTLP_*.</value></data>
+  <data name="ObsFromConfiguration" xml:space="preserve"><value>Nessuna impostazione ancora salvata qui: si applica la configurazione (ContextIndex:Observability e le variabili d'ambiente OTEL_EXPORTER_OTLP_*). Il salvataggio di questa pagina la sostituisce.</value></data>
+  <data name="ObsLogStoreStatus" xml:space="preserve"><value>Archivio dei log</value></data>
+  <data name="ObsLogFolder" xml:space="preserve"><value>Cartella dei log</value></data>
+  <data name="ObsStreamFacts" xml:space="preserve"><value>{0} in {1} file, giorno più vecchio {2}</value></data>
+  <data name="ObsFreeSpace" xml:space="preserve"><value>Spazio libero</value></data>
+  <data name="ObsFallbackActive" xml:space="preserve"><value>La cartella {0} non è scrivibile: i log vengono scritti nella cartella predefinita finché non torna raggiungibile.</value></data>
+  <data name="ObsCapReached" xml:space="preserve"><value>Il limite di dimensione è stato raggiunto: le nuove voci non vengono memorizzate (continuano ad arrivare alla console o al log del servizio).</value></data>
+  <data name="ObsDiskLow" xml:space="preserve"><value>Poco spazio libero su disco nel volume della cartella dei log.</value></data>
+  <data name="ObsExportTitle" xml:space="preserve"><value>Esportazione verso OpenTelemetry</value></data>
+  <data name="ObsExportHint" xml:space="preserve"><value>OTLP tramite gRPC o HTTP, ad esempio verso Grafana Cloud, un OpenTelemetry Collector o Grafana Alloy. Senza endpoint nulla lascia il server.</value></data>
+  <data name="ObsExportEnabled" xml:space="preserve"><value>Invia telemetria</value></data>
+  <data name="ObsExportEnabledHint" xml:space="preserve"><value>Attiva o disattiva l'intera esportazione; l'archivio locale dei log non ne è interessato.</value></data>
+  <data name="ObsEndpointHint" xml:space="preserve"><value>gRPC: http://collector:4317. HTTP: l'URL di base (http://collector:4318 o l'URL OTLP di Grafana Cloud); vengono aggiunti /v1/metrics, /v1/traces e /v1/logs.</value></data>
+  <data name="ObsEndpointEnvHint" xml:space="preserve"><value>Vuoto: viene usato {0} (OTEL_EXPORTER_OTLP_ENDPOINT).</value></data>
+  <data name="ObsProtocolHint" xml:space="preserve"><value>Grafana Cloud usa HTTP; i collector e Alloy accettano entrambi.</value></data>
+  <data name="ObsProtocolAutomatic" xml:space="preserve"><value>Automatico (OTEL_EXPORTER_OTLP_PROTOCOL o gRPC)</value></data>
+  <data name="ObsProtocolGrpc" xml:space="preserve"><value>gRPC</value></data>
+  <data name="ObsProtocolHttp" xml:space="preserve"><value>HTTP (protobuf)</value></data>
+  <data name="ObsInterval" xml:space="preserve"><value>Intervallo di esportazione</value></data>
+  <data name="ObsIntervalHint" xml:space="preserve"><value>Da 1 a 60 secondi; 10 s è un buon valore predefinito per le dashboard in tempo reale. Intervalli più brevi costano più traffico di rete, più spazio in Prometheus e più CPU.</value></data>
+  <data name="ObsIntervalWarning" xml:space="preserve"><value>Un intervallo inferiore a 5 secondi moltiplica il traffico di rete, lo spazio occupato in Prometheus o Grafana Cloud e la CPU usata per l'esportazione. Grafana aggiorna le dashboard al massimo ogni 5 secondi, a meno che min_refresh_interval non venga ridotto. Il salvataggio richiede una seconda conferma e viene registrato nel registro di audit.</value></data>
+  <data name="ObsHeaders" xml:space="preserve"><value>Header</value></data>
+  <data name="ObsHeadersHint" xml:space="preserve"><value>Per chiavi API e token (Grafana Cloud: Authorization=Basic …). Vengono memorizzati in forma crittografata e mai più mostrati; sono elencati solo i loro nomi.</value></data>
+  <data name="ObsNewHeaders" xml:space="preserve"><value>Nuovi header</value></data>
+  <data name="ObsNewHeadersHint" xml:space="preserve"><value>Uno per riga o separati da virgole: name=value. Lasciare vuoto per mantenere gli header memorizzati.</value></data>
+  <data name="ObsRemoveHeaders" xml:space="preserve"><value>Rimuovi gli header memorizzati</value></data>
+  <data name="ObsTestConnection" xml:space="preserve"><value>Verifica connessione</value></data>
+  <data name="ObsTestHint" xml:space="preserve"><value>Invia un segnale di test per ogni segnale selezionato con i valori di questo modulo (non ancora salvati).</value></data>
+  <data name="ObsTestOk" xml:space="preserve"><value>L'endpoint ha accettato i segnali di test.</value></data>
+  <data name="ObsTestFailed" xml:space="preserve"><value>Il test non è riuscito.</value></data>
+  <data name="ObsTestSignalOk" xml:space="preserve"><value>accettato</value></data>
+  <data name="ObsTestSignalFailed" xml:space="preserve"><value>non riuscito</value></data>
+  <data name="ObsTestNoEndpoint" xml:space="preserve"><value>Inserire prima un endpoint (o impostare OTEL_EXPORTER_OTLP_ENDPOINT).</value></data>
+  <data name="ObsSignalMetrics" xml:space="preserve"><value>Metriche</value></data>
+  <data name="ObsSignalTraces" xml:space="preserve"><value>Tracce</value></data>
+  <data name="ObsSignalLogs" xml:space="preserve"><value>Log</value></data>
+  <data name="ObsMetricsTitle" xml:space="preserve"><value>Metriche</value></data>
+  <data name="ObsMetricsHint" xml:space="preserve"><value>Scegliere cosa inviare. Ogni gruppo può essere attivato per intero oppure aperto per sceglierne le parti. Le etichette hanno bassa cardinalità: id dei progetti, modelli, canali; mai testi delle query, prompt, contenuti dei file o segreti.</value></data>
+  <data name="ObsMetricsEnabled" xml:space="preserve"><value>Invia metriche</value></data>
+  <data name="ObsSetsSelected" xml:space="preserve"><value>{0} di {1}</value></data>
+  <data name="ObsTracesTitle" xml:space="preserve"><value>Tracce</value></data>
+  <data name="ObsTracesHint" xml:space="preserve"><value>Uno span per ogni richiesta dell'interfaccia web, dell'API HTTP e di MCP e per ogni chiamata HTTP in uscita. Gli URL conservano solo il modello di route; le query string non vengono mai inviate.</value></data>
+  <data name="ObsTracesEnabled" xml:space="preserve"><value>Invia tracce</value></data>
+  <data name="ObsSampleRatio" xml:space="preserve"><value>Richieste campionate</value></data>
+  <data name="ObsSampleRatioHint" xml:space="preserve"><value>Quota di richieste tracciate (100% = ogni richiesta).</value></data>
+  <data name="ObsOtlpLogsTitle" xml:space="preserve"><value>Log verso OpenTelemetry</value></data>
+  <data name="ObsOtlpLogsHint" xml:space="preserve"><value>Invia il log dell'applicazione a Loki, Seq o qualsiasi backend di log OTLP, in aggiunta all'archivio locale dei log. I messaggi vengono oscurati nelle parti sensibili.</value></data>
+  <data name="ObsOtlpLogsEnabled" xml:space="preserve"><value>Invia log</value></data>
+  <data name="ObsMinimumLevel" xml:space="preserve"><value>Livello minimo</value></data>
+  <data name="ObsMinimumLevelHint" xml:space="preserve"><value>Si applicano prima i livelli di log della configurazione (Logging:LogLevel).</value></data>
+  <data name="ObsPrivacyTitle" xml:space="preserve"><value>Privacy</value></data>
+  <data name="ObsPrivacyHint" xml:space="preserve"><value>Mai esportati: segreti, chiavi API, token, testi delle query, prompt, risposte e contenuti dei file.</value></data>
+  <data name="ObsIncludeUserNames" xml:space="preserve"><value>Nomi utente nelle etichette delle metriche</value></data>
+  <data name="ObsIncludeUserNamesHint" xml:space="preserve"><value>Disattivato: le metriche dell'API HTTP e di MCP riportano solo gli id dei progetti. Attivato: anche il nome utente (user.name), che può identificare le persone.</value></data>
+  <data name="ObsLogStoreTitle" xml:space="preserve"><value>Archivio locale dei log</value></data>
+  <data name="ObsLogStoreHint" xml:space="preserve"><value>Log strutturati (JSON Lines) su disco per indagare sugli incidenti, consultabili in Log. I file vengono ruotati ogni giorno o al raggiungimento di una dimensione e compressi. Nulla viene eliminato automaticamente, a meno che sotto non si imposti una conservazione o «Elimina i file più vecchi».</value></data>
+  <data name="ObsLogStoreEnabled" xml:space="preserve"><value>Memorizza i log</value></data>
+  <data name="ObsLogStoreEnabledHint" xml:space="preserve"><value>La console, il Windows Event Log e journald ricevono il log come prima in ogni caso.</value></data>
+  <data name="ObsLogFolderHint" xml:space="preserve"><value>Vuoto: la cartella dei log della directory dei dati. Una cartella locale, un'unità mappata o una condivisione UNC (\\server\logs\contextindex). Se non è scrivibile, viene usata la cartella predefinita e viene mostrato un avviso.</value></data>
+  <data name="ObsStoreLevelHint" xml:space="preserve"><value>Le voci al di sotto di questo livello non vengono memorizzate. Le voci di sicurezza vengono sempre memorizzate.</value></data>
+  <data name="ObsMaxFileSize" xml:space="preserve"><value>Ruota a</value></data>
+  <data name="ObsMaxFileSizeHint" xml:space="preserve"><value>Un file viene chiuso e compresso a questa dimensione e a mezzanotte (UTC).</value></data>
+  <data name="ObsDiskWarning" xml:space="preserve"><value>Avvisa sotto</value></data>
+  <data name="ObsDiskWarningHint" xml:space="preserve"><value>Spazio libero del volume della cartella dei log al di sotto del quale viene generato un avviso (0 = disattivato).</value></data>
+  <data name="ObsCheckFolder" xml:space="preserve"><value>Verifica cartella</value></data>
+  <data name="ObsFolderWritable" xml:space="preserve"><value>Scrivibile, {0} liberi</value></data>
+  <data name="ObsFolderNotWritable" xml:space="preserve"><value>Non scrivibile: {0}</value></data>
+  <data name="ObsAppRetention" xml:space="preserve"><value>Log dell'applicazione</value></data>
+  <data name="ObsSecurityRetention" xml:space="preserve"><value>Log di sicurezza</value></data>
+  <data name="ObsRetentionDays" xml:space="preserve"><value>Conserva per</value></data>
+  <data name="ObsRetentionDaysHint" xml:space="preserve"><value>0 = conserva per sempre (predefinito). I file più vecchi vengono eliminati.</value></data>
+  <data name="ObsSizeCap" xml:space="preserve"><value>Limite di dimensione</value></data>
+  <data name="ObsSizeCapHint" xml:space="preserve"><value>0 = nessun limite (predefinito).</value></data>
+  <data name="ObsSizeCapAction" xml:space="preserve"><value>Al raggiungimento del limite</value></data>
+  <data name="ObsSizeCapActionHint" xml:space="preserve"><value>Predefinito: smettere di memorizzare nuove voci e avvisare; nulla viene eliminato.</value></data>
+  <data name="ObsCapStop" xml:space="preserve"><value>Interrompi e avvisa</value></data>
+  <data name="ObsCapDeleteOldest" xml:space="preserve"><value>Elimina i file più vecchi</value></data>
+  <data name="ObsAutoDeleteWarning" xml:space="preserve"><value>I file di log verranno eliminati automaticamente. I log eliminati non possono essere ripristinati e potrebbero mancare in un'indagine.</value></data>
+  <data name="ObsShortIntervalConfirmTitle" xml:space="preserve"><value>Esportare ogni {0} secondi?</value></data>
+  <data name="ObsShortIntervalConfirm" xml:space="preserve"><value>Un intervallo di esportazione di {0} secondi costa molto più traffico di rete, spazio in Prometheus o Grafana Cloud e CPU. La modifica viene registrata nel registro di audit con il proprio nome.</value></data>
+  <data name="ObsConfirmShortInterval" xml:space="preserve"><value>Usa l'intervallo breve</value></data>
+  <data name="ObsAutoDeleteConfirmTitle" xml:space="preserve"><value>Eliminare i log automaticamente?</value></data>
+  <data name="ObsAutoDeleteConfirm" xml:space="preserve"><value>Con una conservazione o «Elimina i file più vecchi», i file di log vengono eliminati senza chiedere conferma. I log eliminati non possono essere ripristinati. La modifica viene registrata nel registro di audit con il proprio nome.</value></data>
+  <data name="ObsConfirmAutoDelete" xml:space="preserve"><value>Elimina automaticamente</value></data>
+  <data name="ObsSaved" xml:space="preserve"><value>Impostazioni di osservabilità salvate e applicate.</value></data>
+  <data name="ObsLoadFailed" xml:space="preserve"><value>Impossibile caricare le impostazioni di osservabilità.</value></data>
+  <data name="ObsEndpointError" xml:space="preserve"><value>Inserire un URL http:// o https:// senza credenziali né query string.</value></data>
+  <data name="ObsProtocolError" xml:space="preserve"><value>Scegliere gRPC o HTTP.</value></data>
+  <data name="ObsHeadersError" xml:space="preserve"><value>Scrivere ogni header come name=value (lettere, cifre, - _ . nei nomi; nessun a capo nei valori).</value></data>
+  <data name="ObsLogFolderError" xml:space="preserve"><value>Inserire un percorso assoluto (ad esempio D:\logs, /var/log/contextindex o \\server\logs).</value></data>
+  <data name="ObsSizeCapError" xml:space="preserve"><value>0 (nessun limite) oppure tra 16 MB e 1 TB, e almeno un file.</value></data>
+  <data name="ObsInactiveDisabled" xml:space="preserve"><value>Disattivato</value></data>
+  <data name="ObsInactiveNoEndpoint" xml:space="preserve"><value>Disattivato: nessun endpoint</value></data>
+  <data name="ObsInactiveNothing" xml:space="preserve"><value>Disattivato: nulla selezionato</value></data>
+  <data name="ObsInactiveError" xml:space="preserve"><value>Disattivato: impossibile avviare l'esportazione (vedere il log)</value></data>
+  <data name="ObsLogStoreOn" xml:space="preserve"><value>Memorizzazione dei log attiva</value></data>
+  <data name="ObsLogStoreOff" xml:space="preserve"><value>L'archivio dei log è disattivato.</value></data>
+  <data name="ObsLogStoreNotWritable" xml:space="preserve"><value>La cartella dei log non è scrivibile</value></data>
+  <data name="ObsApplicationLog" xml:space="preserve"><value>Log dell'applicazione</value></data>
+  <data name="ObsSecurityLog" xml:space="preserve"><value>Log di sicurezza</value></data>
+  <data name="LogLevel_Trace" xml:space="preserve"><value>Trace</value></data>
+  <data name="LogLevel_Critical" xml:space="preserve"><value>Critico</value></data>
+  <data name="ObsGroup_http" xml:space="preserve"><value>Richieste HTTP</value></data>
+  <data name="ObsGroupHint_http" xml:space="preserve"><value>Richieste dell'interfaccia web, dell'API HTTP, di MCP e di OAuth per canale, route e stato (4xx/5xx), eccezioni non gestite, chiamate in uscita.</value></data>
+  <data name="ObsGroup_api" xml:space="preserve"><value>Endpoint dell'API HTTP</value></data>
+  <data name="ObsGroupHint_api" xml:space="preserve"><value>Durata e stato per route API e progetto; facoltativamente per chiave API.</value></data>
+  <data name="ObsGroup_mcp" xml:space="preserve"><value>Chiamate agli strumenti MCP</value></data>
+  <data name="ObsGroupHint_mcp" xml:space="preserve"><value>Chiamate, durata ed errori per strumento; token restituiti (stimati).</value></data>
+  <data name="ObsGroup_auth" xml:space="preserve"><value>Accesso e sessioni</value></data>
+  <data name="ObsGroupHint_auth" xml:space="preserve"><value>Accessi e accessi non riusciti, blocchi, eventi di password e di recupero, sessioni attive, token OAuth, rifiuti per limite di frequenza.</value></data>
+  <data name="ObsGroup_search" xml:space="preserve"><value>Ricerca</value></data>
+  <data name="ObsGroupHint_search" xml:space="preserve"><value>Query per modalità, latenza, risultati e ricerche senza risultati; punteggi delle query di riferimento.</value></data>
+  <data name="ObsGroup_chat" xml:space="preserve"><value>Chat IA</value></data>
+  <data name="ObsGroupHint_chat" xml:space="preserve"><value>Token in ingresso e in uscita per modello, token al secondo, tempo al primo token, risposte, conversazioni, passaggi, decisioni di consenso, caricamenti dei modelli, posizionamento e download.</value></data>
+  <data name="ObsGroup_indexing" xml:space="preserve"><value>Indicizzazione</value></data>
+  <data name="ObsGroupHint_indexing" xml:space="preserve"><value>Esecuzioni avviate e terminate per trigger e stato, durata e fasi, file e chunk, errori, coda, eventi ed errori di monitoraggio.</value></data>
+  <data name="ObsGroup_knowledge" xml:space="preserve"><value>Dimensione della conoscenza</value></data>
+  <data name="ObsGroupHint_knowledge" xml:space="preserve"><value>Documenti, chunk, entità e relazioni per progetto.</value></data>
+  <data name="ObsGroup_embeddings" xml:space="preserve"><value>Embedding</value></data>
+  <data name="ObsGroupHint_embeddings" xml:space="preserve"><value>Embedding al secondo e per modello, durata dei batch, errori, chunk in attesa.</value></data>
+  <data name="ObsGroup_notifications" xml:space="preserve"><value>Notifiche</value></data>
+  <data name="ObsGroupHint_notifications" xml:space="preserve"><value>Consegne inviate, ritentate e non riuscite per canale (e-mail, Telegram, webhook) e relativa durata.</value></data>
+  <data name="ObsGroup_plugins" xml:space="preserve"><value>Plugin</value></data>
+  <data name="ObsGroupHint_plugins" xml:space="preserve"><value>Plugin caricati e non riusciti, caricamenti e ricaricamenti.</value></data>
+  <data name="ObsGroup_operations" xml:space="preserve"><value>Operazioni</value></data>
+  <data name="ObsGroupHint_operations" xml:space="preserve"><value>Backup, migrazioni del database e report delle statistiche d'uso.</value></data>
+  <data name="ObsGroup_database" xml:space="preserve"><value>Database</value></data>
+  <data name="ObsGroupHint_database" xml:space="preserve"><value>Pool di connessioni (PostgreSQL), durata delle query, dimensione del database.</value></data>
+  <data name="ObsGroup_system" xml:space="preserve"><value>Risorse di sistema</value></data>
+  <data name="ObsGroupHint_system" xml:space="preserve"><value>CPU (come la mostra il monitor del sistema operativo), memoria, GPU se disponibile, disco della directory dei dati, rete.</value></data>
+  <data name="ObsGroup_process" xml:space="preserve"><value>Processo e runtime</value></data>
+  <data name="ObsGroupHint_process" xml:space="preserve"><value>Stato, tempo di attività, versione, garbage collection di .NET, heap, thread ed eccezioni.</value></data>
+  <data name="ObsSet_http_server" xml:space="preserve"><value>Richieste in entrata</value></data>
+  <data name="ObsSetHint_http_server" xml:space="preserve"><value>http.server.* per canale, route e stato; eccezioni non gestite; circuiti Blazor.</value></data>
+  <data name="ObsSet_http_client" xml:space="preserve"><value>Richieste in uscita</value></data>
+  <data name="ObsSetHint_http_client" xml:space="preserve"><value>http.client.* delle chiamate ai server dei modelli, a Hugging Face e ai webhook (URL senza query string).</value></data>
+  <data name="ObsSet_api_endpoints" xml:space="preserve"><value>Route API</value></data>
+  <data name="ObsSetHint_api_endpoints" xml:space="preserve"><value>Durata e stato per route, metodo e progetto.</value></data>
+  <data name="ObsSet_api_keys" xml:space="preserve"><value>Per chiave API</value></data>
+  <data name="ObsSetHint_api_keys" xml:space="preserve"><value>Richieste per id della chiave API (disattivato per impostazione predefinita: una serie per chiave).</value></data>
+  <data name="ObsSet_mcp_tools" xml:space="preserve"><value>Chiamate agli strumenti</value></data>
+  <data name="ObsSetHint_mcp_tools" xml:space="preserve"><value>mcp.server.operation.duration per strumento, con gli errori; token restituiti.</value></data>
+  <data name="ObsSet_auth_signin" xml:space="preserve"><value>Accessi e sessioni</value></data>
+  <data name="ObsSetHint_auth_signin" xml:space="preserve"><value>Accessi, accessi non riusciti, blocchi, eventi di password e di recupero, sessioni attive.</value></data>
+  <data name="ObsSet_auth_oauth" xml:space="preserve"><value>Token OAuth</value></data>
+  <data name="ObsSetHint_auth_oauth" xml:space="preserve"><value>Token emessi, rinnovati, revocati e rifiutati.</value></data>
+  <data name="ObsSet_auth_ratelimit" xml:space="preserve"><value>Limiti di frequenza</value></data>
+  <data name="ObsSetHint_auth_ratelimit" xml:space="preserve"><value>Richieste rifiutate con 429 per canale.</value></data>
+  <data name="ObsSet_search_queries" xml:space="preserve"><value>Query</value></data>
+  <data name="ObsSetHint_search_queries" xml:space="preserve"><value>Query per modalità e canale, latenza, risultati, ricerche senza risultati.</value></data>
+  <data name="ObsSet_search_quality" xml:space="preserve"><value>Qualità della ricerca</value></data>
+  <data name="ObsSetHint_search_quality" xml:space="preserve"><value>Tassi di successo e rango reciproco medio delle query di riferimento.</value></data>
+  <data name="ObsSet_chat_answers" xml:space="preserve"><value>Risposte e token</value></data>
+  <data name="ObsSetHint_chat_answers" xml:space="preserve"><value>Token in ingresso e in uscita per modello, token al secondo, tempo al primo token, risposte, conversazioni, passaggi.</value></data>
+  <data name="ObsSet_chat_consent" xml:space="preserve"><value>Decisioni di consenso</value></data>
+  <data name="ObsSetHint_chat_consent" xml:space="preserve"><value>Accesso al progetto consentito, consentito una volta o rifiutato.</value></data>
+  <data name="ObsSet_chat_models" xml:space="preserve"><value>Modelli</value></data>
+  <data name="ObsSetHint_chat_models" xml:space="preserve"><value>Caricamenti, scaricamenti, errori, tempo di caricamento, posizionamento su GPU o CPU e fallback, download.</value></data>
+  <data name="ObsSet_indexing_runs" xml:space="preserve"><value>Esecuzioni</value></data>
+  <data name="ObsSetHint_indexing_runs" xml:space="preserve"><value>Avviate e terminate per trigger e stato, durata, fasi, esecuzioni attive e in coda.</value></data>
+  <data name="ObsSet_indexing_files" xml:space="preserve"><value>File e chunk</value></data>
+  <data name="ObsSetHint_indexing_files" xml:space="preserve"><value>File elaborati, modificati, ignorati e non riusciti; chunk scritti e sottoposti a embedding; errori.</value></data>
+  <data name="ObsSet_indexing_watch" xml:space="preserve"><value>Monitoraggio</value></data>
+  <data name="ObsSetHint_indexing_watch" xml:space="preserve"><value>Modifiche che hanno avviato un'indicizzazione, errori di monitoraggio, cartelle non monitorate.</value></data>
+  <data name="ObsSet_knowledge_size" xml:space="preserve"><value>Per progetto</value></data>
+  <data name="ObsSetHint_knowledge_size" xml:space="preserve"><value>Documenti, chunk, entità e relazioni per progetto.</value></data>
+  <data name="ObsSet_embeddings_throughput" xml:space="preserve"><value>Throughput</value></data>
+  <data name="ObsSetHint_embeddings_throughput" xml:space="preserve"><value>Embedding per modello e scopo, durata dei batch, errori, coda.</value></data>
+  <data name="ObsSet_embeddings_cache" xml:space="preserve"><value>Cache dei vettori</value></data>
+  <data name="ObsSetHint_embeddings_cache" xml:space="preserve"><value>Memoria e hit della cache dei vettori, se lo storage li fornisce.</value></data>
+  <data name="ObsSet_notifications_delivery" xml:space="preserve"><value>Consegne</value></data>
+  <data name="ObsSetHint_notifications_delivery" xml:space="preserve"><value>Inviate, ritentate e non riuscite per canale; tempo di consegna.</value></data>
+  <data name="ObsSet_plugins_lifecycle" xml:space="preserve"><value>Plugin</value></data>
+  <data name="ObsSetHint_plugins_lifecycle" xml:space="preserve"><value>Caricati, non riusciti, caricamenti e ricaricamenti.</value></data>
+  <data name="ObsSet_operations_maintenance" xml:space="preserve"><value>Backup e migrazioni</value></data>
+  <data name="ObsSetHint_operations_maintenance" xml:space="preserve"><value>Backup e relativa durata, migrazioni all'ultimo avvio, report delle statistiche d'uso.</value></data>
+  <data name="ObsSet_database_pool" xml:space="preserve"><value>Pool di connessioni</value></data>
+  <data name="ObsSetHint_database_pool" xml:space="preserve"><value>db.client.connection.* dei pool PostgreSQL (SQLite non ne ha).</value></data>
+  <data name="ObsSet_database_queries" xml:space="preserve"><value>Query</value></data>
+  <data name="ObsSetHint_database_queries" xml:space="preserve"><value>Durata dei comandi di Npgsql ed EF Core, se la forniscono.</value></data>
+  <data name="ObsSet_database_size" xml:space="preserve"><value>Dimensione</value></data>
+  <data name="ObsSetHint_database_size" xml:space="preserve"><value>Dimensione del database di gestione.</value></data>
+  <data name="ObsSet_system_resources" xml:space="preserve"><value>Risorse</value></data>
+  <data name="ObsSetHint_system_resources" xml:space="preserve"><value>system.cpu, system.memory, process.*, hw.gpu (se viene trovata una GPU), volume della directory dei dati, rete.</value></data>
+  <data name="ObsSet_process_runtime" xml:space="preserve"><value>Processo</value></data>
+  <data name="ObsSetHint_process_runtime" xml:space="preserve"><value>Stato, tempo di attività, versione e metriche del runtime .NET (GC, heap, thread, eccezioni).</value></data>
+  <data name="LogsSubtitle" xml:space="preserve"><value>Cercare, seguire ed esportare i log memorizzati. Il log di sicurezza contiene accessi, modifiche dei permessi e altri eventi di audit.</value></data>
+  <data name="LogsLiveTail" xml:space="preserve"><value>Segui in tempo reale</value></data>
+  <data name="LogsStopTail" xml:space="preserve"><value>Interrompi</value></data>
+  <data name="LogsExport" xml:space="preserve"><value>Esporta</value></data>
+  <data name="LogsExportJsonl" xml:space="preserve"><value>JSON Lines</value></data>
+  <data name="LogsExportJsonlHint" xml:space="preserve"><value>Le voci filtrate, un oggetto JSON per riga</value></data>
+  <data name="LogsExportCsv" xml:space="preserve"><value>CSV</value></data>
+  <data name="LogsExportCsvHint" xml:space="preserve"><value>Le voci filtrate per Excel e altri fogli di calcolo</value></data>
+  <data name="LogsExportZip" xml:space="preserve"><value>File come ZIP</value></data>
+  <data name="LogsExportZipHint" xml:space="preserve"><value>I file completi dei giorni scelti</value></data>
+  <data name="LogsEmail" xml:space="preserve"><value>Invia per e-mail</value></data>
+  <data name="LogsDelete" xml:space="preserve"><value>Elimina</value></data>
+  <data name="LogsStoreFacts" xml:space="preserve"><value>Cartella {0} · {1} · voce più vecchia {2} · {3} liberi ·</value></data>
+  <data name="LogsSettingsLink" xml:space="preserve"><value>Impostazioni</value></data>
+  <data name="LogsText" xml:space="preserve"><value>Cerca testo</value></data>
+  <data name="LogsMinLevel" xml:space="preserve"><value>Livello</value></data>
+  <data name="LogsAllLevels" xml:space="preserve"><value>Tutti i livelli</value></data>
+  <data name="LogsTimeRange" xml:space="preserve"><value>Periodo</value></data>
+  <data name="LogsAllTime" xml:space="preserve"><value>Tutto il periodo</value></data>
+  <data name="LogsCustomRange" xml:space="preserve"><value>Intervallo personalizzato</value></data>
+  <data name="LogsFrom" xml:space="preserve"><value>Dal</value></data>
+  <data name="LogsTo" xml:space="preserve"><value>Al</value></data>
+  <data name="LogsMoreFilters" xml:space="preserve"><value>Altri filtri</value></data>
+  <data name="LogsCategory" xml:space="preserve"><value>Categoria</value></data>
+  <data name="LogsTraceId" xml:space="preserve"><value>Id della traccia</value></data>
+  <data name="LogsRequestId" xml:space="preserve"><value>Id della richiesta</value></data>
+  <data name="LogsUser" xml:space="preserve"><value>Utente</value></data>
+  <data name="LogsProject" xml:space="preserve"><value>Progetto</value></data>
+  <data name="LogsChannel" xml:space="preserve"><value>Canale</value></data>
+  <data name="LogsAllChannels" xml:space="preserve"><value>Tutti i canali</value></data>
+  <data name="LogsChannel_ui" xml:space="preserve"><value>Interfaccia web</value></data>
+  <data name="LogsChannel_api" xml:space="preserve"><value>API HTTP</value></data>
+  <data name="LogsChannel_mcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="LogsChannel_oauth" xml:space="preserve"><value>OAuth</value></data>
+  <data name="LogsChannel_background" xml:space="preserve"><value>In background</value></data>
+  <data name="LogsReset" xml:space="preserve"><value>Reimposta filtri</value></data>
+  <data name="LogsVerifyChain" xml:space="preserve"><value>Verifica integrità</value></data>
+  <data name="LogsChainIntact" xml:space="preserve"><value>Il log di sicurezza è integro: {0} voci verificate.</value></data>
+  <data name="LogsChainBroken" xml:space="preserve"><value>Il log di sicurezza è stato modificato: {0} voci non corrispondono ({1}).</value></data>
+  <data name="LogsEntries" xml:space="preserve"><value>Voci</value></data>
+  <data name="LogsLevel" xml:space="preserve"><value>Livello</value></data>
+  <data name="LogsMessage" xml:space="preserve"><value>Messaggio</value></data>
+  <data name="LogsNoEntries" xml:space="preserve"><value>Nessuna voce</value></data>
+  <data name="LogsNoEntriesHint" xml:space="preserve"><value>Modificare i filtri o il periodo.</value></data>
+  <data name="LogsShown" xml:space="preserve"><value>{0} voci mostrate</value></data>
+  <data name="LogsTruncated" xml:space="preserve"><value>la ricerca si è interrotta in anticipo; caricare le voci più vecchie per continuare</value></data>
+  <data name="LogsLoadOlder" xml:space="preserve"><value>Carica voci più vecchie</value></data>
+  <data name="LogsLoadFailed" xml:space="preserve"><value>Impossibile leggere i log.</value></data>
+  <data name="LogsEntry" xml:space="preserve"><value>Voce di log</value></data>
+  <data name="LogsEvent" xml:space="preserve"><value>Evento</value></data>
+  <data name="LogsHash" xml:space="preserve"><value>Hash</value></data>
+  <data name="LogsFile" xml:space="preserve"><value>File</value></data>
+  <data name="LogsException" xml:space="preserve"><value>Eccezione</value></data>
+  <data name="LogsRelated" xml:space="preserve"><value>Mostra voci correlate</value></data>
+  <data name="LogsCopyJson" xml:space="preserve"><value>Copia come JSON</value></data>
+  <data name="LogsEmailTitle" xml:space="preserve"><value>Invia i log per e-mail</value></data>
+  <data name="LogsEmailHint" xml:space="preserve"><value>Un allegato ZIP (al massimo 10 MB) tramite il server SMTP di Amministrazione → Notifiche. I log sono oscurati nelle parti sensibili, ma possono contenere percorsi di file e id utente.</value></data>
+  <data name="LogsEmailTo" xml:space="preserve"><value>A</value></data>
+  <data name="LogsEmailContent" xml:space="preserve"><value>Contenuto</value></data>
+  <data name="LogsEmailFiltered" xml:space="preserve"><value>Voci filtrate</value></data>
+  <data name="LogsEmailFiles" xml:space="preserve"><value>File completi del periodo</value></data>
+  <data name="LogsEmailSend" xml:space="preserve"><value>Invia</value></data>
+  <data name="LogsEmailSent" xml:space="preserve"><value>Inviato (allegato di {0}).</value></data>
+  <data name="LogsDeleteTitle" xml:space="preserve"><value>Elimina log</value></data>
+  <data name="LogsDeleteSecurityTitle" xml:space="preserve"><value>Elimina log di sicurezza</value></data>
+  <data name="LogsDeleteHint" xml:space="preserve"><value>I file di log eliminati non possono essere ripristinati. L'eliminazione viene registrata nel registro di audit.</value></data>
+  <data name="LogsDeleteSecurityHint" xml:space="preserve"><value>I log di sicurezza eliminati non possono essere ripristinati. L'eliminazione viene registrata nel registro di audit con il periodo, il numero di voci e l'hash dell'ultima voce eliminata.</value></data>
+  <data name="LogsDeleteRange" xml:space="preserve"><value>Cosa</value></data>
+  <data name="LogsDeleteOlder" xml:space="preserve"><value>File precedenti a un giorno</value></data>
+  <data name="LogsDeleteAll" xml:space="preserve"><value>Tutto</value></data>
+  <data name="LogsDeleteBefore" xml:space="preserve"><value>Elimina i file dei giorni precedenti al</value></data>
+  <data name="LogsDeleteType" xml:space="preserve"><value>Digitare {0} per confermare</value></data>
+  <data name="LogsDeleteTypeError" xml:space="preserve"><value>Digitare esattamente {0}.</value></data>
+  <data name="LogsDeleteDateError" xml:space="preserve"><value>Scegliere un giorno.</value></data>
+  <data name="LogsDeleteConfirm" xml:space="preserve"><value>Elimina</value></data>
+  <data name="LogsDeleteSecondOlder" xml:space="preserve"><value>Eliminare davvero tutti i file di log dei giorni precedenti al {0}?</value></data>
+  <data name="LogsDeleteSecondAll" xml:space="preserve"><value>Eliminare davvero tutti i file di questo log?</value></data>
+  <data name="LogsDeleted" xml:space="preserve"><value>{0} file con {1} voci eliminati.</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>Area</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>Tutte le aree</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>Tutti i canali</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>Interfaccia utente</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>API HTTP</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>Riga di comando</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>Sistema</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>Giorni interi in UTC.</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>cambiato in</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Eliminare automaticamente le voci di audit</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>Le voci di audit più vecchie di {0} giorni verranno eliminate definitivamente ogni giorno. La modifica e ogni pulizia vengono registrate nel registro di audit. Eliminarle automaticamente?</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>0 conserva le voci di audit per sempre (predefinito). Attivare l'eliminazione richiede una seconda conferma.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>L'eliminazione automatica delle voci di audit richiede una seconda conferma: le voci più vecchie del periodo di conservazione vengono eliminate definitivamente ogni giorno.</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>Primo avvio · passaggio 2 di 3</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>Primo avvio · passaggio 3 di 3 (facoltativo)</value></data>
+  <data name="SetupTokenWhere" xml:space="preserve"><value>Ogni prima configurazione richiede il token di configurazione monouso. Non viene mai mostrato in questa pagina. Si trova:</value></data>
+  <data name="SetupTokenConsole" xml:space="preserve"><value>nella finestra della console o nel terminale che ha avviato ContextIndex (un riquadro);</value></data>
+  <data name="SetupTokenLog" xml:space="preserve"><value>nel log del servizio:</value></data>
+  <data name="SetupTokenEventViewer" xml:space="preserve"><value>Visualizzatore eventi di Windows → Applicazione → ContextIndex</value></data>
+  <data name="SetupTokenCli" xml:space="preserve"><value>oppure generarne uno nuovo sul server:</value></data>
+  <data name="SetupTokenValidUntil" xml:space="preserve"><value>Il token attuale è valido fino alle {0}.</value></data>
+  <data name="SetupTokenExpiredNotice" xml:space="preserve"><value>Il token di configurazione è scaduto. Richiederne uno nuovo: compare nella console e nel log.</value></data>
+  <data name="SetupTokenMissingNotice" xml:space="preserve"><value>Nessun token di configurazione attivo. Richiederne uno: compare nella console e nel log.</value></data>
+  <data name="SetupTokenIssued" xml:space="preserve"><value>È stato generato un nuovo token di configurazione. Controllare la console o il log del server; il token precedente non funziona più.</value></data>
+  <data name="SetupTokenWait" xml:space="preserve"><value>Un token è stato generato meno di un minuto fa. Attendere un momento prima di richiederne un altro.</value></data>
+  <data name="SetupTokenRequest" xml:space="preserve"><value>Richiedi un nuovo token</value></data>
+  <data name="SetupTokenExpired" xml:space="preserve"><value>Il token di configurazione è scaduto. Richiederne uno nuovo e inserirlo.</value></data>
+  <data name="RecoveryCodesTitle" xml:space="preserve"><value>Codici di recupero</value></data>
+  <data name="RecoveryCodesIntro" xml:space="preserve"><value>Salvare questi 10 codici di recupero prima di continuare. Vengono mostrati solo ora.</value></data>
+  <data name="RecoveryCodesIntroSetup" xml:space="preserve"><value>L'account amministratore è pronto. Salvare i suoi 10 codici di recupero prima di continuare: vengono mostrati solo ora.</value></data>
+  <data name="RecoveryCodesExplanation" xml:space="preserve"><value>Se si dimentica la password, la si può reimpostare solo con uno di questi codici (ognuno vale una volta), tramite un amministratore o sul server con il comando 'contextindex reset-password'. Un link via e-mail esiste solo se l'e-mail (SMTP) è configurata.</value></data>
+  <data name="RecoveryCodesSavedCheck" xml:space="preserve"><value>Ho salvato i miei codici di recupero</value></data>
+  <data name="RecoveryCodesSignOutHint" xml:space="preserve"><value>Non ora?</value></data>
+  <data name="RecoveryCodesConfirmRequired" xml:space="preserve"><value>Confermare di aver salvato i codici. Sono stati creati nuovi codici; salvare questi.</value></data>
+  <data name="RecoveryCodesOutdated" xml:space="preserve"><value>Quei codici sono stati sostituiti (ad esempio in un'altra scheda). Salvare invece questi nuovi codici; i precedenti non funzionano.</value></data>
+  <data name="RecoveryCodesAlreadySaved" xml:space="preserve"><value>I codici di recupero sono salvati. Codici non usati: {0}.</value></data>
+  <data name="RecoveryCodesRegenerateInProfile" xml:space="preserve"><value>È possibile creare un nuovo set in qualsiasi momento nel proprio profilo.</value></data>
+  <data name="RecoveryCodesPrintTitle" xml:space="preserve"><value>Codici di recupero ContextIndex · {0}</value></data>
+  <data name="RecoveryCodesDownload" xml:space="preserve"><value>Scarica (.txt)</value></data>
+  <data name="RecoveryCodesPrint" xml:space="preserve"><value>Stampa</value></data>
+  <data name="RecoveryCodesDownloaded" xml:space="preserve"><value>Il file con i codici è stato scaricato.</value></data>
+  <data name="RecoveryCodesFileTitle" xml:space="preserve"><value>Codici di recupero ContextIndex</value></data>
+  <data name="RecoveryCodesFileAccount" xml:space="preserve"><value>Account: {0}</value></data>
+  <data name="RecoveryCodesFileCreated" xml:space="preserve"><value>Creati: {0}</value></data>
+  <data name="RecoveryCodesFileHelp" xml:space="preserve"><value>Ogni codice vale una volta. Password dimenticata? Nella pagina di accesso scegliere «Usa un codice di recupero» e inserire nome utente, un codice e una nuova password. Conservare questi codici separati dalla password.</value></data>
+  <data name="PasswordChangedSignIn" xml:space="preserve"><value>La password è stata cambiata e tutte le sessioni sono state chiuse. Accedere con la nuova password.</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Password dimenticata?</value></data>
+  <data name="UseRecoveryCode" xml:space="preserve"><value>Usa un codice di recupero</value></data>
+  <data name="RecoverTitle" xml:space="preserve"><value>Reimpostare la password con un codice di recupero</value></data>
+  <data name="RecoverIntro" xml:space="preserve"><value>Inserire il nome utente, uno dei codici di recupero e una nuova password. Ogni codice vale una volta.</value></data>
+  <data name="RecoveryCode" xml:space="preserve"><value>Codice di recupero</value></data>
+  <data name="RecoveryCodeHint" xml:space="preserve"><value>10 caratteri, ad esempio abcde-fgh23 (maiuscole e trattini non contano).</value></data>
+  <data name="SetNewPassword" xml:space="preserve"><value>Imposta la nuova password</value></data>
+  <data name="RecoverSessionsEnd" xml:space="preserve"><value>Impostare una nuova password chiude la sessione su tutti i dispositivi e annulla un blocco.</value></data>
+  <data name="RecoverExternalHint" xml:space="preserve"><value>Gli account che accedono con {0} reimpostano la password presso il provider di identità.</value></data>
+  <data name="RecoverNoCodes" xml:space="preserve"><value>Codici esauriti? Un amministratore può reimpostare la password, oppure eseguire 'contextindex reset-password' sul server.</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>Torna all'accesso</value></data>
+  <data name="RecoverInvalid" xml:space="preserve"><value>Il nome utente o il codice di recupero non è valido, oppure il codice è già stato usato.</value></data>
+  <data name="RecoverExternalAccount" xml:space="preserve"><value>Questo account accede tramite un provider di identità: reimpostare la password presso il proprio provider di identità.</value></data>
+  <data name="RecoverThrottled" xml:space="preserve"><value>Troppi tentativi per questo account. Riprovare tra 15 minuti.</value></data>
+  <data name="ForgotPasswordTitle" xml:space="preserve"><value>Reimpostare la password via e-mail</value></data>
+  <data name="ForgotPasswordIntro" xml:space="preserve"><value>Inserire il nome utente o l'indirizzo e-mail. Si riceverà un link per scegliere una nuova password.</value></data>
+  <data name="UserNameOrEmail" xml:space="preserve"><value>Nome utente o indirizzo e-mail</value></data>
+  <data name="SendResetLink" xml:space="preserve"><value>Invia il link</value></data>
+  <data name="ForgotPasswordLocalOnly" xml:space="preserve"><value>Solo gli account locali con un indirizzo e-mail ricevono un link. Gli account di un provider di identità reimpostano la password presso di esso.</value></data>
+  <data name="ForgotPasswordSent" xml:space="preserve"><value>Se esiste un account per questo nome o indirizzo, abbiamo inviato un link al suo indirizzo e-mail.</value></data>
+  <data name="ForgotPasswordSentHint" xml:space="preserve"><value>Il link è valido 30 minuti e funziona una volta. Non è arrivato nulla? Controllare la cartella spam o usare un codice di recupero.</value></data>
+  <data name="ForgotPasswordUnavailable" xml:space="preserve"><value>La reimpostazione via e-mail non è disponibile su questo server. Usare un codice di recupero o chiedere a un amministratore di reimpostare la password.</value></data>
+  <data name="ResetPasswordTitle" xml:space="preserve"><value>Scegli una nuova password</value></data>
+  <data name="ResetPasswordIntro" xml:space="preserve"><value>Inserire due volte la nuova password. Valgono le regole per le password.</value></data>
+  <data name="ResetLinkInvalid" xml:space="preserve"><value>Questo link non è valido, è già stato usato o è scaduto (i link valgono 30 minuti).</value></data>
+  <data name="RequestNewLink" xml:space="preserve"><value>Richiedi un nuovo link</value></data>
+  <data name="SetupEmailTitle" xml:space="preserve"><value>E-mail (facoltativa)</value></data>
+  <data name="SetupEmailIntro" xml:space="preserve"><value>Con un server SMTP ContextIndex invia notifiche via e-mail e gli utenti possono reimpostare una password dimenticata con un link («Password dimenticata?» nella pagina di accesso). Senza di esso i codici di recupero funzionano comunque.</value></data>
+  <data name="SetupEmailPasswordHint" xml:space="preserve"><value>Non viene più mostrata. Lasciare vuoto per mantenere una password salvata.</value></data>
+  <data name="SetupEmailYourAddress" xml:space="preserve"><value>Il proprio indirizzo e-mail</value></data>
+  <data name="SetupEmailYourAddressHint" xml:space="preserve"><value>Riceve il messaggio di prova e viene salvato nel proprio account (notifiche, reimpostazione della password).</value></data>
+  <data name="SetupEmailTest" xml:space="preserve"><value>Salva e invia un messaggio di prova</value></data>
+  <data name="SetupEmailSkip" xml:space="preserve"><value>Salta per ora</value></data>
+  <data name="SetupEmailLater" xml:space="preserve"><value>È possibile configurare l'e-mail in qualsiasi momento più tardi:</value></data>
+  <data name="SetupEmailLaterLink" xml:space="preserve"><value>Amministrazione → Notifiche → Canali → E-mail</value></data>
+  <data name="SetupEmailSuccess" xml:space="preserve"><value>Il messaggio di prova è stato inviato a {0}. L'e-mail funziona: notifiche e «Password dimenticata?» sono disponibili.</value></data>
+  <data name="SetupEmailFailed" xml:space="preserve"><value>Impossibile inviare il messaggio di prova: {0}</value></data>
+  <data name="SetupEmailContinue" xml:space="preserve"><value>Prosegui in ContextIndex</value></data>
+  <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>Codici monouso per reimpostare una password dimenticata senza e-mail.</value></data>
+  <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>L'account accede tramite un provider di identità. Una password dimenticata si reimposta lì; i codici di recupero non vengono usati.</value></data>
+  <data name="RecoveryCodesLeft" xml:space="preserve"><value>Codici di recupero non usati: {0} su 10.</value></data>
+  <data name="RecoveryCodesLow" xml:space="preserve"><value>Restano pochi codici di recupero. Creare subito un nuovo set per non restare senza accesso.</value></data>
+  <data name="RecoveryCodesRegenerateHint" xml:space="preserve"><value>Un nuovo set sostituisce tutti i codici attuali: i vecchi smettono di funzionare.</value></data>
+  <data name="RecoveryCodesRegenerate" xml:space="preserve"><value>Crea nuovi codici di recupero</value></data>
+  <data name="RecoveryCodesNewShownOnce" xml:space="preserve"><value>Sono stati creati nuovi codici di recupero; i precedenti non funzionano più. Salvarli ora: vengono mostrati una sola volta.</value></data>
+  <data name="RecoveryCodesDone" xml:space="preserve"><value>Li ho salvati</value></data>
+  <data name="EmailResetUnavailableAdmin" xml:space="preserve"><value>La reimpostazione via e-mail non è disponibile: l'e-mail (SMTP) non è configurata, l'ultimo test non è riuscito o la reimpostazione è disattivata. Gli utenti possono comunque usare i codici di recupero.</value></data>
+  <data name="EmailResetSmtpSettings" xml:space="preserve"><value>Impostazioni e-mail</value></data>
+  <data name="RecoveryCodesPending" xml:space="preserve"><value>Codici in sospeso</value></data>
+  <data name="RecoveryCodesPendingHint" xml:space="preserve"><value>L'utente salva un nuovo set di codici di recupero al prossimo accesso.</value></data>
+  <data name="RecoveryCodesFew" xml:space="preserve"><value>{0} codici rimasti</value></data>
+  <data name="RegenerateRecoveryCodes" xml:space="preserve"><value>Rigenera i codici di recupero</value></data>
+  <data name="RegenerateRecoveryCodesFor" xml:space="preserve"><value>Rigenera i codici di recupero di {0}</value></data>
+  <data name="RegenerateRecoveryCodesConfirm" xml:space="preserve"><value>Gli attuali codici di recupero di {0} smettono subito di funzionare. {0} vedrà e salverà un nuovo set al prossimo accesso.</value></data>
+  <data name="RecoveryCodesRegenerated" xml:space="preserve"><value>I codici di recupero di {0} sono stati invalidati; i nuovi vengono mostrati al prossimo accesso.</value></data>
+  <data name="NtfEmailPasswordReset" xml:space="preserve"><value>Reimpostazione della password via e-mail</value></data>
+  <data name="NtfEmailPasswordResetHint" xml:space="preserve"><value>«Password dimenticata?» nella pagina di accesso invia un link agli account locali con un indirizzo e-mail. Disponibile solo dopo un messaggio di prova riuscito con le impostazioni attuali.</value></data>
+  <data name="Svc_WrongCurrentPassword" xml:space="preserve"><value>La password attuale non è corretta.</value></data>
+  <data name="Svc_RecoveryCodesLocalOnly" xml:space="preserve"><value>I codici di recupero sono disponibili solo per gli account locali; gli account di un provider di identità reimpostano la password presso di esso.</value></data>
+  <data name="MailSentBy" xml:space="preserve"><value>Inviato da ContextIndex su {0}</value></data>
+  <data name="MailLinkFallback" xml:space="preserve"><value>Se il pulsante non funziona, copiare questo indirizzo nel browser:</value></data>
+  <data name="MailTestReason" xml:space="preserve"><value>Si riceve questo messaggio perché un amministratore ha inviato un messaggio di prova a questo indirizzo.</value></data>
+  <data name="MailResetSubject" xml:space="preserve"><value>Reimpostare la password di ContextIndex</value></data>
+  <data name="MailResetTitle" xml:space="preserve"><value>Reimpostare la password</value></data>
+  <data name="MailResetEyebrow" xml:space="preserve"><value>Sicurezza dell'account</value></data>
+  <data name="MailResetPreheader" xml:space="preserve"><value>Scegliere una nuova password. Il link è valido 30 minuti.</value></data>
+  <data name="MailResetGreeting" xml:space="preserve"><value>Ciao {0},</value></data>
+  <data name="MailResetBody" xml:space="preserve"><value>Qualcuno ha chiesto di reimpostare la password del proprio account ContextIndex. Scegliere una nuova password con il pulsante qui sotto.</value></data>
+  <data name="MailResetAccount" xml:space="preserve"><value>Account</value></data>
+  <data name="MailResetValidFor" xml:space="preserve"><value>Link valido per</value></data>
+  <data name="MailResetMinutes" xml:space="preserve"><value>{0} minuti, una volta</value></data>
+  <data name="MailResetButton" xml:space="preserve"><value>Scegli una nuova password</value></data>
+  <data name="MailResetNote" xml:space="preserve"><value>Impostare una nuova password chiude la sessione su tutti i dispositivi. Se non è stata fatta questa richiesta, ignorare questa e-mail: la password resta invariata.</value></data>
+  <data name="MailResetReason" xml:space="preserve"><value>Si riceve questa e-mail perché è stata richiesta la reimpostazione della password del proprio account. Le e-mail di sicurezza non si possono disattivare.</value></data>
+  <data name="SetupTokenAccepted" xml:space="preserve"><value>Il token di configurazione è stato accettato in questo browser: è possibile lasciare vuoto questo campo.</value></data>
+  <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Confermare con la propria password</value></data>
+  <data name="MotionStarting" xml:space="preserve"><value>Avvio di ContextIndex…</value></data>
+  <data name="MotionGraphComputing" xml:space="preserve"><value>Calcolo del grafo…</value></data>
+  <data name="MotionMoreSources" xml:space="preserve"><value>{0, plural, one {+# altra} other {+# altre}}</value></data>
+  <data name="MotionStepDone" xml:space="preserve"><value>Fatto</value></data>
+  <data name="MotionStepCurrent" xml:space="preserve"><value>In corso</value></data>
+  <data name="MotionStepPending" xml:space="preserve"><value>Non iniziato</value></data>
+  <data name="WarmupGpuLayers" xml:space="preserve"><value>GPU · {0, plural, one {# livello} other {# livelli}}</value></data>
+  <data name="WarmupCpuLayers" xml:space="preserve"><value>CPU · {0, plural, one {# livello} other {# livelli}}</value></data>
+  <data name="WarmupStepGpu" xml:space="preserve"><value>Caricare i livelli sulla GPU</value></data>
+  <data name="WarmupStepMemory" xml:space="preserve"><value>Caricare i livelli in memoria</value></data>
+  <data name="WarmupStepContext" xml:space="preserve"><value>Preparare il contesto</value></data>
+  <data name="WarmupStepSelfTest" xml:space="preserve"><value>Testare la GPU</value></data>
+  <data name="ProgressPercent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="WatchActive" xml:space="preserve"><value>Monitoraggio delle modifiche</value></data>
+  <data name="McpListening" xml:space="preserve"><value>In ascolto dei client MCP</value></data>
+  <data name="KitMotion" xml:space="preserve"><value>Animazioni</value></data>
+  <data name="KitMotionHint" xml:space="preserve"><value>Ogni animazione ha un solo significato; «Ridotta» mostra la sua versione con movimento ridotto.</value></data>
+  <data name="KitMotionReduced" xml:space="preserve"><value>Ridotta</value></data>
+  <data name="KitMotionA1" xml:space="preserve"><value>Caricamento</value></data>
+  <data name="KitMotionA2" xml:space="preserve"><value>Pulsante occupato</value></data>
+  <data name="KitMotionA3" xml:space="preserve"><value>Dal vivo / integro</value></data>
+  <data name="KitMotionA4" xml:space="preserve"><value>Attività in background</value></data>
+  <data name="KitMotionA5" xml:space="preserve"><value>Inizio della risposta</value></data>
+  <data name="KitMotionA6" xml:space="preserve"><value>Avvio dell’app</value></data>
+  <data name="KitMotionB1" xml:space="preserve"><value>Ragionamento del modello</value></data>
+  <data name="KitMotionB2" xml:space="preserve"><value>Recupero</value></data>
+  <data name="KitMotionB3" xml:space="preserve"><value>Calcolo del grafo</value></data>
+  <data name="KitMotionB4" xml:space="preserve"><value>Streaming</value></data>
+  <data name="KitMotionB5" xml:space="preserve"><value>Caricamento dei dati</value></data>
+  <data name="KitMotionB6" xml:space="preserve"><value>Scrittura</value></data>
+  <data name="KitMotionB7" xml:space="preserve"><value>Caricamento del modello</value></data>
+  <data name="KitMotionB8" xml:space="preserve"><value>Avanzamento</value></data>
+  <data name="KitMotionB9" xml:space="preserve"><value>Attività lunga</value></data>
+  <data name="NavSignInMethods" xml:space="preserve"><value>Metodi di accesso</value></data>
+  <data name="LoginSecondStepExpired" xml:space="preserve"><value>L'accesso ha richiesto troppo tempo. Accedere di nuovo.</value></data>
+  <data name="LoginSecondStepThrottled" xml:space="preserve"><value>Troppi codici errati. Attendere 15 minuti, poi accedere di nuovo.</value></data>
+  <data name="SignInKindPasskey" xml:space="preserve"><value>Passkey</value></data>
+  <data name="SignInKindAuthenticator" xml:space="preserve"><value>App di autenticazione</value></data>
+  <data name="SignInKindEmail" xml:space="preserve"><value>Codice via e-mail</value></data>
+  <data name="SignInKindSms" xml:space="preserve"><value>Codice via SMS</value></data>
+  <data name="SignInMethodName" xml:space="preserve"><value>Nome (facoltativo)</value></data>
+  <data name="SignInManagedByProvider" xml:space="preserve"><value>L'accesso è gestito dal provider di identità. Configurare lì le passkey o la verifica in due passaggi.</value></data>
+  <data name="TwoFactorTitle" xml:space="preserve"><value>Verifica in due passaggi</value></data>
+  <data name="TwoFactorIntro" xml:space="preserve"><value>La password per {0} è corretta. Confermare l'accesso con il secondo fattore.</value></data>
+  <data name="TwoFactorUsePasskey" xml:space="preserve"><value>Usa una passkey</value></data>
+  <data name="TwoFactorAuthenticatorCode" xml:space="preserve"><value>Codice dell'app di autenticazione</value></data>
+  <data name="TwoFactorAuthenticatorHelp" xml:space="preserve"><value>6 cifre; l'app mostra un nuovo codice ogni 30 secondi.</value></data>
+  <data name="TwoFactorReceivedCode" xml:space="preserve"><value>Codice</value></data>
+  <data name="TwoFactorReceivedHelp" xml:space="preserve"><value>6 cifre, valido {0, plural, one {# minuto} other {# minuti}}, una sola volta.</value></data>
+  <data name="TwoFactorRecoveryHelp" xml:space="preserve"><value>Uno dei codici di recupero salvati (xxxxx-xxxxx). Ogni codice vale una volta.</value></data>
+  <data name="TwoFactorRemember" xml:space="preserve"><value>Ricorda questo dispositivo per {0, plural, one {# giorno} other {# giorni}}</value></data>
+  <data name="TwoFactorVerify" xml:space="preserve"><value>Verifica</value></data>
+  <data name="TwoFactorResend" xml:space="preserve"><value>Invia un nuovo codice</value></data>
+  <data name="TwoFactorSendEmail" xml:space="preserve"><value>Invia un codice a {0}</value></data>
+  <data name="TwoFactorSendSms" xml:space="preserve"><value>Invia un codice via SMS al {0}</value></data>
+  <data name="TwoFactorEmailSent" xml:space="preserve"><value>È stato inviato un codice a {0}.</value></data>
+  <data name="TwoFactorSmsSent" xml:space="preserve"><value>È stato inviato un codice via SMS al {0}.</value></data>
+  <data name="TwoFactorOtherWays" xml:space="preserve"><value>Altri modi per confermare</value></data>
+  <data name="TwoFactorWayAuthenticator" xml:space="preserve"><value>Codice dell'app di autenticazione</value></data>
+  <data name="TwoFactorWayEmail" xml:space="preserve"><value>Codice via e-mail a {0}</value></data>
+  <data name="TwoFactorWaySms" xml:space="preserve"><value>Codice via SMS al {0}</value></data>
+  <data name="TwoFactorWayRecoveryCode" xml:space="preserve"><value>Usa un codice di recupero</value></data>
+  <data name="TwoFactorNotYou" xml:space="preserve"><value>Non sei tu?</value></data>
+  <data name="TwoFactorCancel" xml:space="preserve"><value>Accedi con un altro account</value></data>
+  <data name="TwoFactorInvalid" xml:space="preserve"><value>Il codice non è valido. Controllarlo e riprovare.</value></data>
+  <data name="TwoFactorUnavailable" xml:space="preserve"><value>Questo metodo non può essere usato al momento. Sceglierne un altro o usare un codice di recupero.</value></data>
+  <data name="TwoFactorTooSoon" xml:space="preserve"><value>È appena stato inviato un codice. Attendere {0, plural, one {# secondo} other {# secondi}} prima di richiederne un altro.</value></data>
+  <data name="TwoFactorTooMany" xml:space="preserve"><value>Sono stati inviati troppi codici. Riprovare tra {0, plural, one {# minuto} other {# minuti}} o scegliere un altro metodo.</value></data>
+  <data name="TwoFactorSendFailed" xml:space="preserve"><value>Impossibile inviare il codice. Scegliere un altro metodo o usare un codice di recupero.</value></data>
+  <data name="PasskeyCancelled" xml:space="preserve"><value>La richiesta della passkey è stata chiusa. Riprovare quando si è pronti.</value></data>
+  <data name="PasskeyFailed" xml:space="preserve"><value>Impossibile verificare la passkey. Riprovare o scegliere un altro metodo.</value></data>
+  <data name="PasskeyUnsupportedBrowser" xml:space="preserve"><value>Questo browser non supporta le passkey.</value></data>
+  <data name="TwoFactorSetupTitle" xml:space="preserve"><value>Configura la verifica in due passaggi</value></data>
+  <data name="TwoFactorSetupIntro" xml:space="preserve"><value>Un amministratore richiede un secondo fattore per l'account. Configurarne uno per continuare.</value></data>
+  <data name="TwoFactorSetupDone" xml:space="preserve"><value>L'account ha il secondo fattore richiesto.</value></data>
+  <data name="TwoFactorSetupAdded" xml:space="preserve"><value>Il secondo fattore è stato aggiunto. D'ora in poi verrà richiesto dopo la password.</value></data>
+  <data name="TwoFactorSetupSignOutHint" xml:space="preserve"><value>È possibile continuare solo dopo aver configurato un secondo fattore.</value></data>
+  <data name="AuthenticatorStepInstall" xml:space="preserve"><value>Installare un'app di autenticazione sul telefono (ad esempio Microsoft Authenticator, Google Authenticator, Aegis o un gestore di password).</value></data>
+  <data name="AuthenticatorStepScan" xml:space="preserve"><value>Scansionare il codice QR con l'app o inserire la chiave manualmente.</value></data>
+  <data name="AuthenticatorStepCode" xml:space="preserve"><value>Inserire il codice a 6 cifre mostrato dall'app per confermare.</value></data>
+  <data name="AuthenticatorQrLabel" xml:space="preserve"><value>Codice QR della nuova chiave di autenticazione</value></data>
+  <data name="AuthenticatorManualKey" xml:space="preserve"><value>Chiave per l'inserimento manuale</value></data>
+  <data name="AuthenticatorManualDetails" xml:space="preserve"><value>Basato sul tempo, 6 cifre, ogni 30 secondi (SHA-1).</value></data>
+  <data name="AuthenticatorNamePlaceholder" xml:space="preserve"><value>ad es. Telefono</value></data>
+  <data name="AuthenticatorConfirm" xml:space="preserve"><value>Conferma e aggiungi</value></data>
+  <data name="AuthenticatorAdd" xml:space="preserve"><value>Aggiungi un'app di autenticazione</value></data>
+  <data name="AuthenticatorAdded" xml:space="preserve"><value>L'app di autenticazione è stata aggiunta.</value></data>
+  <data name="SecuritySection" xml:space="preserve"><value>Sicurezza</value></data>
+  <data name="SecuritySectionHint" xml:space="preserve"><value>Passkey e secondi fattori dell'account. Il secondo fattore viene richiesto dopo la password; in alternativa funzionano sempre i codici di recupero.</value></data>
+  <data name="SecurityRequiredEveryone" xml:space="preserve"><value>Un amministratore richiede un secondo fattore per ogni account.</value></data>
+  <data name="SecurityRequiredAdministrators" xml:space="preserve"><value>Un amministratore richiede un secondo fattore per gli amministratori (l'SMS non vale).</value></data>
+  <data name="SecurityTwoStepOn" xml:space="preserve"><value>La verifica in due passaggi è attiva: dopo la password viene richiesto un secondo fattore.</value></data>
+  <data name="SecurityTwoStepOff" xml:space="preserve"><value>La verifica in due passaggi non è attiva: per accedere basta la password.</value></data>
+  <data name="SecurityConfirmIntro" xml:space="preserve"><value>Confermare la propria identità per aggiungere, rinominare o rimuovere metodi di accesso.</value></data>
+  <data name="SecurityConfirm" xml:space="preserve"><value>Conferma</value></data>
+  <data name="SecurityConfirmedUntil" xml:space="preserve"><value>Identità confermata: le modifiche sono possibili fino a {0}.</value></data>
+  <data name="SecurityNoMethods" xml:space="preserve"><value>Ancora nessuna passkey o secondo fattore.</value></data>
+  <data name="SecurityAdded" xml:space="preserve"><value>aggiunto: {0}</value></data>
+  <data name="SecurityLastUsed" xml:space="preserve"><value>ultimo uso: {0}</value></data>
+  <data name="SecurityRename" xml:space="preserve"><value>Rinomina</value></data>
+  <data name="SecurityRenameNamed" xml:space="preserve"><value>Rinomina {0}</value></data>
+  <data name="SecurityRenamed" xml:space="preserve"><value>Il metodo di accesso è stato rinominato.</value></data>
+  <data name="SecurityRemove" xml:space="preserve"><value>Rimuovi</value></data>
+  <data name="SecurityRemoveNamed" xml:space="preserve"><value>Rimuovi {0}</value></data>
+  <data name="SecurityRemoveConfirm" xml:space="preserve"><value>Rimuovere {0}? Questo metodo non potrà più essere usato per accedere. I dispositivi memorizzati chiederanno di nuovo un secondo fattore.</value></data>
+  <data name="SecurityRemoved" xml:space="preserve"><value>Il metodo di accesso è stato rimosso.</value></data>
+  <data name="SecurityRememberedDevices" xml:space="preserve"><value>I dispositivi che si è scelto di memorizzare saltano il secondo passaggio per un massimo di {0, plural, one {# giorno} other {# giorni}}.</value></data>
+  <data name="SecurityForgetDevices" xml:space="preserve"><value>Dimentica i dispositivi memorizzati</value></data>
+  <data name="SecurityDevicesForgotten" xml:space="preserve"><value>Tutti i dispositivi memorizzati chiedono di nuovo un secondo fattore.</value></data>
+  <data name="SignInMethodsColumn" xml:space="preserve"><value>Metodi di accesso</value></data>
+  <data name="SignInMethodsAtProvider" xml:space="preserve"><value>Presso il provider di identità</value></data>
+  <data name="SignInMethodsPasswordOnly" xml:space="preserve"><value>Solo password</value></data>
+  <data name="ResetSignInMethods" xml:space="preserve"><value>Reimposta i metodi di accesso</value></data>
+  <data name="ResetSignInMethodsFor" xml:space="preserve"><value>Reimposta i metodi di accesso di {0}</value></data>
+  <data name="ResetSignInMethodsConfirm" xml:space="preserve"><value>Rimuovere tutte le passkey e tutti i secondi fattori di {0}? Le sue sessioni terminano; al prossimo accesso salverà nuovi codici di recupero e configurerà di nuovo un secondo fattore, se richiesto.</value></data>
+  <data name="SignInMethodsReset" xml:space="preserve"><value>I metodi di accesso di {0} sono stati reimpostati.</value></data>
+  <data name="SignInPolicySubtitle" xml:space="preserve"><value>Verifica in due passaggi, passkey e link di accesso per gli account locali.</value></data>
+  <data name="SignInPolicyRequirement" xml:space="preserve"><value>Chi deve usare un secondo fattore</value></data>
+  <data name="SignInPolicyRequirementHint" xml:space="preserve"><value>Gli account privi del secondo fattore richiesto ne configurano uno al prossimo accesso.</value></data>
+  <data name="SignInRequirementOptional" xml:space="preserve"><value>Facoltativo</value></data>
+  <data name="SignInRequirementOptionalHint" xml:space="preserve"><value>Decidono gli utenti. Un secondo fattore configurato viene sempre richiesto.</value></data>
+  <data name="SignInRequirementAdministrators" xml:space="preserve"><value>Amministratori</value></data>
+  <data name="SignInRequirementAdministratorsHint" xml:space="preserve"><value>Gli amministratori devono usare un secondo fattore diverso dall'SMS.</value></data>
+  <data name="SignInRequirementEveryone" xml:space="preserve"><value>Tutti</value></data>
+  <data name="SignInRequirementEveryoneHint" xml:space="preserve"><value>Ogni account locale deve usare un secondo fattore.</value></data>
+  <data name="SignInPolicyRememberDays" xml:space="preserve"><value>Ricorda dispositivi (giorni)</value></data>
+  <data name="SignInPolicyRememberDaysHint" xml:space="preserve"><value>0 disattiva "Ricorda questo dispositivo". Al massimo 90 giorni.</value></data>
+  <data name="SignInPolicyCoverage" xml:space="preserve"><value>Account locali con un secondo fattore: {0} su {1}.</value></data>
+  <data name="SignInPolicyScope" xml:space="preserve"><value>Vale solo per gli account locali. Gli account del provider di identità accedono presso di esso; le chiavi API e i token OAuth dei client MCP non sono interessati.</value></data>
+  <data name="SignInPolicyMethods" xml:space="preserve"><value>Metodi consentiti</value></data>
+  <data name="SignInPolicyMethodsHint" xml:space="preserve"><value>Metodi che gli utenti possono configurare e usare. I codici di recupero sono sempre accettati al posto di un secondo fattore.</value></data>
+  <data name="SignInPolicyAuthenticatorHint" xml:space="preserve"><value>Codici di un'app sul telefono (TOTP). Funziona offline.</value></data>
+  <data name="SignInPolicyPasskeysHint" xml:space="preserve"><value>Accesso resistente al phishing con il blocco schermo del dispositivo o una chiave di sicurezza. Richiede HTTPS o localhost.</value></data>
+  <data name="SignInPolicyEmailHint" xml:space="preserve"><value>Codici a 6 cifre via e-mail, validi 10 minuti.</value></data>
+  <data name="SignInPolicyEmailUnavailable" xml:space="preserve"><value>Richiede un'e-mail funzionante (configurata e testata in Notifiche).</value></data>
+  <data name="SignInPolicySmsHint" xml:space="preserve"><value>Il fattore più debole (SIM swapping, intercettazione). Mai l'unico secondo fattore degli amministratori.</value></data>
+  <data name="SignInPolicyLinks" xml:space="preserve"><value>Link di accesso via e-mail</value></data>
+  <data name="SignInPolicyLinksHint" xml:space="preserve"><value>Accesso senza password con un link monouso (15 minuti) che funziona solo nel browser che lo ha richiesto.</value></data>
+  <data name="SignInPolicyLinksUnavailable" xml:space="preserve"><value>Richiede un'e-mail funzionante e un indirizzo pubblico di questo server.</value></data>
+  <data name="SignInPolicySaved" xml:space="preserve"><value>Il criterio di accesso è stato salvato.</value></data>
+  <data name="Svc_SignInLocalOnly" xml:space="preserve"><value>I metodi di accesso di questo account sono gestiti dal suo provider di identità.</value></data>
+  <data name="Svc_SignInConfirmIdentity" xml:space="preserve"><value>Confermare prima la propria identità con la password attuale o una passkey.</value></data>
+  <data name="Svc_SignInMethodNotAllowed" xml:space="preserve"><value>Questo metodo di accesso non è consentito da un amministratore.</value></data>
+  <data name="Svc_SignInSetupExpired" xml:space="preserve"><value>La configurazione è scaduta. Ricominciare.</value></data>
+  <data name="Svc_SignInCodeInvalid" xml:space="preserve"><value>Il codice non è valido. Controllarlo e riprovare.</value></data>
+  <data name="Svc_SignInCodeThrottled" xml:space="preserve"><value>Troppi codici errati. Riprovare tra 15 minuti.</value></data>
+  <data name="Svc_SignInNameInvalid" xml:space="preserve"><value>Inserire un nome di 1-64 caratteri.</value></data>
+  <data name="Svc_SignInMethodNotFound" xml:space="preserve"><value>Metodo di accesso non trovato.</value></data>
+  <data name="Svc_SignInTooMany" xml:space="preserve"><value>È possibile configurare al massimo {0} metodi di questo tipo.</value></data>
+  <data name="Svc_SignInLastRequiredFactor" xml:space="preserve"><value>Per l'account è richiesto un secondo fattore: aggiungerne un altro prima di rimuovere questo.</value></data>
+  <data name="Svc_SignInAdminSmsNotAlone" xml:space="preserve"><value>Gli amministratori hanno bisogno di un altro secondo fattore oltre all'SMS (app di autenticazione, passkey o codice via e-mail).</value></data>
+  <data name="Svc_SignInAlreadySetUp" xml:space="preserve"><value>Questo indirizzo o numero è già configurato.</value></data>
+  <data name="Svc_SignInEmailUnavailable" xml:space="preserve"><value>L'e-mail non funziona su questo server, quindi non è possibile inviare codici via e-mail.</value></data>
+  <data name="Svc_SignInNoEmailAddress" xml:space="preserve"><value>L'account non ha un indirizzo e-mail; chiedere a un amministratore di aggiungerne uno.</value></data>
+  <data name="Svc_SignInSmsUnavailable" xml:space="preserve"><value>L'SMS non è configurato su questo server.</value></data>
+  <data name="Svc_SignInPhoneInvalid" xml:space="preserve"><value>Inserire il numero di telefono in formato internazionale, ad es. +41 79 123 45 67.</value></data>
+  <data name="Svc_SignInCodeTooSoon" xml:space="preserve"><value>È appena stato inviato un codice. Attendere {0} secondi prima di richiederne un altro.</value></data>
+  <data name="Svc_SignInCodeTooMany" xml:space="preserve"><value>Sono stati inviati troppi codici. Riprovare tra {0} minuti.</value></data>
+  <data name="Svc_SignInCodeSendFailed" xml:space="preserve"><value>Impossibile inviare il codice: {0}</value></data>
+  <data name="Svc_SignInPasskeyFailed" xml:space="preserve"><value>Impossibile verificare la passkey.</value></data>
+  <data name="Svc_SignInRequirementInvalid" xml:space="preserve"><value>Scegliere chi deve usare un secondo fattore: nessuno, gli amministratori o tutti.</value></data>
+  <data name="Svc_SignInRequirementNeedsMethod" xml:space="preserve"><value>Consentire almeno un secondo fattore per poterne richiedere uno.</value></data>
+  <data name="Svc_SignInSmsNotAlone" xml:space="preserve"><value>L'SMS non può essere l'unico secondo fattore consentito: consentire anche app di autenticazione, passkey o codici via e-mail.</value></data>
+  <data name="Svc_SmsProviderInvalid" xml:space="preserve"><value>Scegliere nessun provider, Twilio o un gateway HTTP.</value></data>
+  <data name="Svc_SmsTwilioAccountInvalid" xml:space="preserve"><value>Inserire il SID dell'account Twilio (inizia con AC).</value></data>
+  <data name="Svc_SmsTwilioFromInvalid" xml:space="preserve"><value>Inserire il mittente come numero di telefono in formato internazionale o come SID di un servizio di messaggistica (MG…).</value></data>
+  <data name="Svc_SmsHttpUrlInvalid" xml:space="preserve"><value>Inserire un URL https assoluto senza nome utente né password (http solo per questo computer).</value></data>
+  <data name="Svc_SmsHttpHeaderInvalid" xml:space="preserve"><value>Il nome dell'intestazione può contenere solo lettere, cifre, '-' e '_'.</value></data>
+  <data name="Svc_SmsHttpNeedsPlaceholders" xml:space="preserve"><value>L'URL o il corpo devono contenere entrambi i segnaposto: il numero di telefono e il testo.</value></data>
+  <data name="Svc_SmsSecretInvalid" xml:space="preserve"><value>Il segreto non deve contenere interruzioni di riga o caratteri di controllo.</value></data>
+  <data name="Svc_SmsTestFailed" xml:space="preserve"><value>Impossibile inviare l'SMS di prova: {0}</value></data>
+  <data name="SignInWithPasskey" xml:space="preserve"><value>Accedi con una passkey</value></data>
+  <data name="PasskeySignInFailed" xml:space="preserve"><value>L'accesso con la passkey non è riuscito. Potrebbe appartenere a un altro server o account, oppure è stata rimossa. Accedere invece con la password.</value></data>
+  <data name="PasskeyUseLocalhost" xml:space="preserve"><value>Le passkey non funzionano con un indirizzo IP. Aprire ContextIndex all'indirizzo {0} per usarle.</value></data>
+  <data name="PasskeyNeedsHostName" xml:space="preserve"><value>Le passkey richiedono un nome host, non un indirizzo IP. Aprire ContextIndex tramite il suo nome di dominio con HTTPS.</value></data>
+  <data name="PasskeyWrongHost" xml:space="preserve"><value>Le passkey di questo server appartengono a {0}. Aprire ContextIndex a quell'indirizzo per usarle.</value></data>
+  <data name="PasskeyNeedsHttps" xml:space="preserve"><value>Le passkey richiedono HTTPS (o http://localhost su questo computer). Chiedere a un amministratore di configurare HTTPS.</value></data>
+  <data name="PasskeyExplanation" xml:space="preserve"><value>Una passkey consente di accedere con il blocco schermo del dispositivo (impronta digitale, volto o PIN) o con una chiave di sicurezza. Non può essere sottratta tramite phishing e non richiede password.</value></data>
+  <data name="PasskeyNamePlaceholder" xml:space="preserve"><value>ad es. Portatile o YubiKey</value></data>
+  <data name="PasskeyAdd" xml:space="preserve"><value>Aggiungi una passkey</value></data>
+  <data name="PasskeyCreate" xml:space="preserve"><value>Crea la passkey</value></data>
+  <data name="PasskeyAdded" xml:space="preserve"><value>La passkey è stata aggiunta.</value></data>
+  <data name="PasskeyProofRequired" xml:space="preserve"><value>Confermare prima la propria identità: inserire correttamente la password attuale.</value></data>
+  <data name="SecurityConfirmWithPasskey" xml:space="preserve"><value>Conferma con una passkey</value></data>
+  <data name="EmailCodeAdd" xml:space="preserve"><value>Aggiungi codici via e-mail</value></data>
+  <data name="EmailCodeAdded" xml:space="preserve"><value>I codici via e-mail sono stati aggiunti.</value></data>
+  <data name="EmailCodeConfirm" xml:space="preserve"><value>Conferma e aggiungi</value></data>
+  <data name="EmailCodeExplanation" xml:space="preserve"><value>A ogni accesso viene inviato un codice a 6 cifre all'indirizzo e-mail dell'account. Confermare prima che l'indirizzo lo riceve.</value></data>
+  <data name="EmailCodeNoAddress" xml:space="preserve"><value>I codici via e-mail richiedono un indirizzo e-mail nell'account. Chiedere a un amministratore di aggiungerne uno.</value></data>
+  <data name="EmailCodeSend" xml:space="preserve"><value>Invia un codice di conferma</value></data>
+  <data name="EmailCodeSentTo" xml:space="preserve"><value>È stato inviato un codice a {0}. Inserirlo per confermare l'indirizzo.</value></data>
+  <data name="EmailCodeUnavailable" xml:space="preserve"><value>I codici via e-mail non sono disponibili: l'e-mail non funziona su questo server.</value></data>
+  <data name="SignInLinkOffer" xml:space="preserve"><value>Inviami un link di accesso via e-mail</value></data>
+  <data name="SignInLinkTitle" xml:space="preserve"><value>Accedi con un link</value></data>
+  <data name="SignInLinkIntro" xml:space="preserve"><value>Inserire il nome utente o l'indirizzo e-mail. Se appartengono a un account, viene inviato un link di accesso al suo indirizzo e-mail.</value></data>
+  <data name="SignInLinkSend" xml:space="preserve"><value>Invia il link</value></data>
+  <data name="SignInLinkSameBrowser" xml:space="preserve"><value>Aprire il link in questo browser: funziona una volta, per 15 minuti, e non in un altro browser.</value></data>
+  <data name="SignInLinkSent" xml:space="preserve"><value>Se i dati appartengono a un account con indirizzo e-mail, un link di accesso è in arrivo.</value></data>
+  <data name="SignInLinkSentHint" xml:space="preserve"><value>Aprire l'e-mail in questo browser. Nessuna e-mail? Controllare la cartella spam o accedere con la password.</value></data>
+  <data name="SignInLinkUnavailable" xml:space="preserve"><value>I link di accesso non sono disponibili su questo server. Accedere con la password.</value></data>
+  <data name="SignInLinkConfirmIntro" xml:space="preserve"><value>Continuare l'accesso con il link dell'e-mail. Se per l'account è configurato un secondo fattore, verrà richiesto subito dopo.</value></data>
+  <data name="SignInLinkContinue" xml:space="preserve"><value>Continua l'accesso</value></data>
+  <data name="SignInLinkInvalid" xml:space="preserve"><value>Questo link di accesso non è valido: è già stato usato, è scaduto o è incompleto. Richiederne uno nuovo.</value></data>
+  <data name="SignInLinkOtherBrowser" xml:space="preserve"><value>Questo link di accesso è stato richiesto in un altro browser. Aprirlo nel browser in cui è stato richiesto o richiederne uno nuovo qui.</value></data>
+  <data name="SignInLinkRequestNew" xml:space="preserve"><value>Richiedi un nuovo link</value></data>
+  <data name="SmsCodeAdd" xml:space="preserve"><value>Aggiungi codici via SMS</value></data>
+  <data name="SmsCodeAdded" xml:space="preserve"><value>I codici via SMS sono stati aggiunti.</value></data>
+  <data name="SmsCodeConfirm" xml:space="preserve"><value>Conferma e aggiungi</value></data>
+  <data name="SmsCodeExplanation" xml:space="preserve"><value>A ogni accesso viene inviato un codice a 6 cifre via SMS al telefono. L'SMS è il secondo fattore più debole: è preferibile una passkey o un'app di autenticazione.</value></data>
+  <data name="SmsCodeSend" xml:space="preserve"><value>Invia un codice di conferma</value></data>
+  <data name="SmsCodeSentTo" xml:space="preserve"><value>È stato inviato un codice via SMS al {0}. Inserirlo per confermare il numero.</value></data>
+  <data name="SmsCodeUnavailable" xml:space="preserve"><value>I codici via SMS non sono disponibili: nessun provider SMS funziona su questo server.</value></data>
+  <data name="SmsWeakestHint" xml:space="preserve"><value>L'SMS è il secondo fattore più debole (SIM swapping, intercettazione). Gli amministratori hanno bisogno di un altro fattore oltre all'SMS.</value></data>
+  <data name="SmsPhoneNumber" xml:space="preserve"><value>Numero di cellulare</value></data>
+  <data name="SmsPhoneHint" xml:space="preserve"><value>Formato internazionale con prefisso del paese, ad es. +41 79 123 45 67.</value></data>
+  <data name="SmsProviderTitle" xml:space="preserve"><value>Provider SMS</value></data>
+  <data name="SmsProviderHint" xml:space="preserve"><value>Invia i codici SMS. I codici via SMS vengono offerti solo dopo che un SMS di prova con le impostazioni attuali è riuscito.</value></data>
+  <data name="SmsWeakestFactor" xml:space="preserve"><value>L'SMS è il secondo fattore più debole: i numeri possono essere sottratti (SIM swapping) e i messaggi intercettati. È disattivato per impostazione predefinita e non è mai l'unico secondo fattore degli amministratori.</value></data>
+  <data name="SmsProvider" xml:space="preserve"><value>Provider</value></data>
+  <data name="SmsProviderNone" xml:space="preserve"><value>Nessuno (SMS disattivato)</value></data>
+  <data name="SmsProviderHttp" xml:space="preserve"><value>Gateway HTTP</value></data>
+  <data name="SmsTwilioAccountSid" xml:space="preserve"><value>SID dell'account</value></data>
+  <data name="SmsTwilioFrom" xml:space="preserve"><value>Mittente</value></data>
+  <data name="SmsTwilioFromHint" xml:space="preserve"><value>Un numero di telefono Twilio (+…) o il SID di un servizio di messaggistica (MG…).</value></data>
+  <data name="SmsTwilioToken" xml:space="preserve"><value>Token di autenticazione</value></data>
+  <data name="SmsSecretStored" xml:space="preserve"><value>Memorizzato in forma cifrata. Lasciare vuoto per mantenerlo.</value></data>
+  <data name="SmsSecretMissing" xml:space="preserve"><value>Non ancora memorizzato.</value></data>
+  <data name="SmsHttpUrl" xml:space="preserve"><value>URL del gateway</value></data>
+  <data name="SmsHttpPlaceholders" xml:space="preserve"><value>Segnaposto: {0} (il numero di telefono) e {1} (il testo) vengono sostituiti.</value></data>
+  <data name="SmsHttpMethod" xml:space="preserve"><value>Metodo</value></data>
+  <data name="SmsHttpContentType" xml:space="preserve"><value>Tipo di contenuto</value></data>
+  <data name="SmsHttpAuthHeader" xml:space="preserve"><value>Intestazione di autorizzazione (facoltativa)</value></data>
+  <data name="SmsHttpAuthValue" xml:space="preserve"><value>Valore dell'intestazione</value></data>
+  <data name="SmsHttpBody" xml:space="preserve"><value>Corpo della richiesta (facoltativo)</value></data>
+  <data name="SmsTestTo" xml:space="preserve"><value>Numero di prova</value></data>
+  <data name="SmsTest" xml:space="preserve"><value>Invia SMS di prova</value></data>
+  <data name="SmsTestSent" xml:space="preserve"><value>L'SMS di prova è stato inviato.</value></data>
+  <data name="SmsTestSucceeded" xml:space="preserve"><value>Ultimo test {0}: inviato.</value></data>
+  <data name="SmsTestFailed" xml:space="preserve"><value>Ultimo test {0} non riuscito: {1}</value></data>
+  <data name="SmsTestRequired" xml:space="preserve"><value>Salvare prima le impostazioni; ogni modifica richiede un nuovo SMS di prova prima che vengano offerti i codici via SMS.</value></data>
+  <data name="MailCodeSubject" xml:space="preserve"><value>Codice di accesso a ContextIndex</value></data>
+  <data name="MailCodeTitle" xml:space="preserve"><value>Codice di accesso</value></data>
+  <data name="MailCodePreheader" xml:space="preserve"><value>Il codice è valido {0} minuti, una sola volta.</value></data>
+  <data name="MailCodeBody" xml:space="preserve"><value>La password era corretta. Inserire questo codice per completare l'accesso a ContextIndex:</value></data>
+  <data name="MailCodeLabel" xml:space="preserve"><value>Codice</value></data>
+  <data name="MailCodeValidFor" xml:space="preserve"><value>Valido per</value></data>
+  <data name="MailCodeNote" xml:space="preserve"><value>Non condividere mai questo codice. Se non è appena stato effettuato un accesso, qualcuno conosce la password: cambiarla subito.</value></data>
+  <data name="MailCodeReason" xml:space="preserve"><value>Si riceve questa e-mail perché i codici via e-mail sono un metodo di accesso del proprio account. Le e-mail di sicurezza non si possono disattivare.</value></data>
+  <data name="MailVerifySubject" xml:space="preserve"><value>Confermare l'indirizzo e-mail per ContextIndex</value></data>
+  <data name="MailVerifyTitle" xml:space="preserve"><value>Confermare l'indirizzo e-mail</value></data>
+  <data name="MailVerifyBody" xml:space="preserve"><value>Inserire questo codice in ContextIndex per ricevere i codici di accesso a questo indirizzo:</value></data>
+  <data name="MailVerifyNote" xml:space="preserve"><value>Se non è stata fatta questa richiesta, ignorare questa e-mail: non cambia nulla.</value></data>
+  <data name="MailLinkSubject" xml:space="preserve"><value>Link di accesso a ContextIndex</value></data>
+  <data name="MailLinkTitle" xml:space="preserve"><value>Accedere a ContextIndex</value></data>
+  <data name="MailLinkPreheader" xml:space="preserve"><value>Il link è valido {0} minuti, una sola volta, nel browser che lo ha richiesto.</value></data>
+  <data name="MailLinkBody" xml:space="preserve"><value>Qualcuno ha chiesto un link di accesso per il proprio account ContextIndex. Aprirlo nello stesso browser per accedere.</value></data>
+  <data name="MailLinkButton" xml:space="preserve"><value>Accedi</value></data>
+  <data name="MailLinkNote" xml:space="preserve"><value>Il link funziona solo nel browser in cui è stato richiesto. Se non è stato richiesto, ignorare questa e-mail.</value></data>
+  <data name="MailLinkReason" xml:space="preserve"><value>Si riceve questa e-mail perché è stato richiesto un link di accesso per il proprio account. Le e-mail di sicurezza non si possono disattivare.</value></data>
 </root>

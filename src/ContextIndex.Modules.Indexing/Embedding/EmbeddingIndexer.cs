@@ -1,11 +1,14 @@
+using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
+using ContextIndex.Core.Text;
 using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Modules.Indexing.Embedding;
 
-public sealed record EmbeddingRunResult(int Embedded, long Pending, string? Message, bool Degraded);
+/// <param name="Tokens">Tokens sent to the embedding model for the stored vectors (see <see cref="EmbeddingIndexer.EmbedBatchAsync"/>).</param>
+public sealed record EmbeddingRunResult(int Embedded, long Pending, string? Message, bool Degraded, long Tokens = 0);
 
 /// <summary>
 /// Computes missing vectors for a project's chunks. Vectors are cached by (model, text hash), so unchanged
@@ -30,6 +33,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
 
         var total = (int)Math.Min(int.MaxValue, await writer.CountPendingEmbeddingsAsync(provider.ModelKey, projects, cancellationToken));
         var done = 0;
+        long tokens = 0;
         // Local providers that parallelize internally (ONNX) take larger calls; remote servers keep small requests.
         var batchSize = Math.Clamp(provider.PreferredBatchSize, 1, FetchSize);
         var fetchSize = FetchSize - FetchSize % batchSize;
@@ -41,10 +45,10 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             var before = done;
             foreach (var batch in work.Chunk(batchSize))
             {
-                IReadOnlyList<float[]> vectors;
+                EmbeddingCallResult call;
                 try
                 {
-                    vectors = await provider.EmbedAsync(batch.Select(w => w.Text).ToList(), EmbeddingPurpose.Passage, cancellationToken);
+                    call = await EmbedBatchAsync(provider, batch.Select(w => w.Text).ToList(), cancellationToken);
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
@@ -54,18 +58,28 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                 {
                     logger.LogWarning(ex, "Embedding failed for project {Project}", projectId);
                     var remaining = await writer.CountPendingEmbeddingsAsync(provider.ModelKey, projects, cancellationToken);
-                    return new EmbeddingRunResult(done, remaining, $"Embedding failed: {ex.Message}", true);
+                    return new EmbeddingRunResult(done, remaining, $"Embedding failed: {ex.Message}", true, tokens);
                 }
+                var vectors = call.Vectors;
                 if (vectors.Count != batch.Length)
-                    return new EmbeddingRunResult(done, total - done, "Embedding provider returned an unexpected number of vectors.", true);
+                    return new EmbeddingRunResult(done, total - done, "Embedding provider returned an unexpected number of vectors.", true, tokens);
                 var pairs = batch.Zip(vectors, (w, v) => (w.TextHash, v)).ToList();
                 await writer.StoreEmbeddingsAsync(projectId, provider.ModelKey, provider.Dimensions, pairs, cancellationToken);
                 done += batch.Length;
+                tokens += call.Tokens;
                 progress?.Invoke(done, Math.Max(total, done));
             }
             if (done == before) break; // no progress guard
         }
         cancellationToken.ThrowIfCancellationRequested();
-        return new EmbeddingRunResult(done, 0, null, false);
+        return new EmbeddingRunResult(done, 0, null, false, tokens);
     }
+
+    /// <summary>
+    /// Embeds one batch with the tokens sent to the model: the count of the built-in providers (<see cref="ITokenCountingEmbeddingProvider"/>:
+    /// the local tokenizer's ids, or the server's usage field, else an estimate), for other providers (plugins)
+    /// <see cref="EmbeddingText.EstimateTokens"/> of the texts.
+    /// </summary>
+    internal static Task<EmbeddingCallResult> EmbedBatchAsync(IEmbeddingProvider provider, IReadOnlyList<string> texts, CancellationToken cancellationToken) =>
+        EmbeddingTokenCount.EmbedAsync(provider, texts, EmbeddingPurpose.Passage, cancellationToken);
 }

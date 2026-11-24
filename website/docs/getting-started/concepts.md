@@ -177,11 +177,10 @@ backups. See [The data directory](../administration/data-directory).
 `localhost`, `127.0.0.1` and `[::1]`, and any local folder can be indexed.
 
 **Central mode.** A team server: HTTPS behind a reverse proxy (secure cookies, HSTS, forwarded headers from trusted proxies), only
-folders under the configured source roots (`ContextIndex:AllowedSourceRoots`) can be indexed, and the first-run setup always requires
-the setup token. See [Deployment modes](../administration/deployment-modes).
+folders under the configured source roots (`ContextIndex:AllowedSourceRoots`) can be indexed. See [Deployment modes](../administration/deployment-modes).
 
-**Setup token.** A one-time code written to the server log at every start while no user exists. It protects a new installation that
-is reachable from other computers.
+**Setup token.** A one-time code printed to the server's console and log while no user exists, valid for 30 minutes. Every first-run
+setup needs it, also on the same machine, so that only someone with access to the server can create the first administrator.
 
 **Web host and CLI.** The web host (`ContextIndex.Web`) runs the interface, the API, the remote MCP endpoint and the background
 indexing. The CLI (`contextindex`) runs the same functions in a terminal and the local MCP server. Both use the same data directory; a
@@ -249,7 +248,7 @@ Granite) and run by **llama.cpp** inside ContextIndex, on the CPU or on a GPU th
 | Provisioning user | PostgreSQL role with CREATEDB that owns project databases | [Databases and storage](#databases-and-storage) |
 | Relationship | Directed connection between two entities | [Entities, relationships and evidence](#entities-relationships-and-evidence) |
 | Runtime user | Optional PostgreSQL role without CREATEDB for reads and writes | [Databases and storage](#databases-and-storage) |
-| Setup token | One-time code for a remote first-run setup | [Deployment](#deployment) |
+| Setup token | One-time code that the first-run setup always asks for | [Deployment](#deployment) |
 | Source folder | A folder or repository of a project | [Projects and sources](#projects-and-sources) |
 | Sub-project | A project found in a build manifest | [Projects and sources](#projects-and-sources) |
 

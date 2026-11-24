@@ -1,0 +1,11 @@
+/* The motion catalogue: live versions next to the reduced ones (one column each; stacked on phones). */
+.ci-kit-motion { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px 28px; }
+.ci-kit-motion-col { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.ci-kit-motion-head { margin: 0; font-size: var(--ci-text-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ci-text-muted); }
+.ci-kit-motion-col[data-reduced="false"] .ci-kit-motion-head { display: none; }
+.ci-kit-motion-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-width: 0; padding-bottom: 12px; border-bottom: 1px dashed var(--ci-border); }
+.ci-kit-motion-row > :not(.ci-kit-motion-name) { min-width: 0; }
+.ci-kit-motion-name { flex: 0 0 100%; font-size: var(--ci-text-sm); color: var(--ci-text-2); }
+.ci-kit-motion-name b { color: var(--ci-accent-text); margin-inline-end: 6px; }
+.ci-kit-motion-row ::deep .ci-warmup, .ci-kit-motion-row ::deep .ci-sources, .ci-kit-motion-row ::deep .ci-skeleton, .ci-kit-motion-row ::deep .ci-constellation { flex: 1 1 100%; }
+.ci-kit-motion-row ::deep .ci-aura { margin: 10px 12px; flex: 1 1 auto; }

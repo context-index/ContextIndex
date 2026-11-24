@@ -41,9 +41,9 @@ public sealed class ModelLoadProgressUiTests : IAsyncDisposable
         Assert.Equal(("0", "100", "42"), (bar.GetAttribute("aria-valuemin"), bar.GetAttribute("aria-valuemax"), bar.GetAttribute("aria-valuenow")));
         Assert.Equal("Loading Qwen3 1.7B", bar.GetAttribute("aria-label"));
         Assert.Equal("42 %, Loading the weights onto the GPU, about 4 s left", bar.GetAttribute("aria-valuetext"));
-        Assert.Contains("width:42%", One(cut, ".ci-progress-fill").GetAttribute("style"), StringComparison.Ordinal);
-        // A measured load has no moving stripes.
-        Assert.DoesNotContain("ci-progress-run", One(cut, ".ci-progress-fill").ClassName, StringComparison.Ordinal);
+        // Without the placement: the logo progress (B8) fills the frame to the share done.
+        Assert.Equal("logo-progress", bar.GetAttribute("data-motion"));
+        Assert.Contains("--p:42", bar.GetAttribute("style"), StringComparison.Ordinal);
         var root = One(cut, "[data-testid=load]");
         Assert.Equal(("offloading", "42", "false"), (root.GetAttribute("data-phase"), root.GetAttribute("data-percent"), root.GetAttribute("data-estimated")));
 
@@ -57,7 +57,6 @@ public sealed class ModelLoadProgressUiTests : IAsyncDisposable
     {
         var cut = Bar(Progress(30, estimated: true), name: null);
         Assert.Equal("estimated", One(cut, "[data-testid=load-estimated]").TextContent.Trim());
-        Assert.Contains("ci-progress-run", One(cut, ".ci-progress-fill").ClassName, StringComparison.Ordinal);
         Assert.Equal("Loading the model", One(cut, "[role=progressbar]").GetAttribute("aria-label"));
         Assert.Contains("estimated", One(cut, "[role=progressbar]").GetAttribute("aria-valuetext"), StringComparison.Ordinal);
 
@@ -66,6 +65,56 @@ public sealed class ModelLoadProgressUiTests : IAsyncDisposable
         Assert.Empty(All(cut, "[data-testid=load-remaining]"));
         cut.Render(p => p.Add(c => c.Progress, Progress(97, ModelLoadPhases.SelfTest) with { SelfTest = true }));
         Assert.Equal("Testing the GPU (first load only)", One(cut, "[data-testid=load-phase]").TextContent.Trim());
+    }
+
+    [Fact]
+    public void A_load_with_a_known_placement_shows_one_cell_per_layer_cpu_layers_first_and_its_steps()
+    {
+        var cut = Bar(Progress(38, ModelLoadPhases.Offloading) with { TotalLayers = 28, GpuLayers = 24, Fraction = 0.38 });
+        var meter = One(cut, "[role=progressbar]");
+        Assert.Equal(("warmup", "28", "24"), (meter.GetAttribute("data-motion"), meter.GetAttribute("data-layers"), meter.GetAttribute("data-gpu-layers")));
+        Assert.Equal("38", meter.GetAttribute("aria-valuenow"));
+        Assert.EndsWith("GPU · 24 layers, CPU · 4 layers", meter.GetAttribute("aria-valuetext"), StringComparison.Ordinal);
+        var cells = All(cut, ".ci-warmup-cell");
+        Assert.Equal(28, cells.Count);
+        // llama.cpp keeps the first layers on the CPU: 4 violet (hatched) cells, then 24 on the GPU.
+        Assert.Equal(4, cells.Count(c => c.ClassList.Contains("is-cpu")));
+        Assert.True(cells.Take(4).All(c => c.ClassList.Contains("is-cpu")));
+        // 38 % of the weights' band (0-95 %) is 40 % of the layers: 11 of 28 loaded, the newest one marked.
+        Assert.Equal(11, cells.Count(c => c.ClassList.Contains("is-done")));
+        Assert.Equal(10, cells.ToList().FindIndex(c => c.ClassList.Contains("is-new")));
+        Assert.Equal("GPU · 24 layers", One(cut, "[data-testid=load-bar-gpu]").TextContent.Trim());
+        Assert.Equal("CPU · 4 layers", One(cut, "[data-testid=load-bar-cpu]").TextContent.Trim());
+        var steps = All(cut, "[data-testid=load-bar-steps] li");
+        Assert.Equal(["current", "pending"], steps.Select(s => s.GetAttribute("data-state")));
+        Assert.Contains("In progress: Load the layers onto the GPU", steps[0].TextContent, StringComparison.Ordinal);
+        Assert.NotNull(steps[0].QuerySelector(".ci-thinking"));
+
+        cut.Render(p => p.Add(c => c.Progress, Progress(97, ModelLoadPhases.SelfTest) with { SelfTest = true, TotalLayers = 28, GpuLayers = 24 }));
+        Assert.Equal(28, All(cut, ".ci-warmup-cell.is-done").Count);
+        Assert.Equal(["done", "done", "current"], All(cut, "[data-testid=load-bar-steps] li").Select(s => s.GetAttribute("data-state")));
+
+        // All on the CPU: violet cells only, the weights go into memory.
+        cut.Render(p => p.Add(c => c.Progress, Progress(20, ModelLoadPhases.Reading) with { TotalLayers = 28, GpuLayers = 0 }));
+        Assert.Equal(28, All(cut, ".ci-warmup-cell.is-cpu").Count);
+        Assert.Empty(All(cut, "[data-testid=load-bar-gpu]"));
+        Assert.Contains("Load the layers into memory", One(cut, "[data-testid=load-bar-steps] li").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_row_keeps_one_progressbar_and_a_thin_layer_row_of_the_same_size_with_or_without_the_placement()
+    {
+        var cut = context.Render<ModelLoadProgressBar>(p => p.Add(c => c.Progress, Progress(40, ModelLoadPhases.Offloading)).Add(c => c.Row, true).Add(c => c.TestId, "row"));
+        Assert.Single(All(cut, "[role=progressbar]"));
+        Assert.Equal("logo-progress", One(cut, "[role=progressbar]").GetAttribute("data-motion"));
+        Assert.Empty(One(cut, ".ci-load-layers").Children);
+        cut.Render(p => p.Add(c => c.Progress, Progress(40, ModelLoadPhases.Offloading) with { TotalLayers = 28, GpuLayers = 28 }));
+        Assert.Single(All(cut, "[role=progressbar]"));
+        var layers = One(cut, "[data-testid=row-layers]");
+        Assert.Equal("true", layers.GetAttribute("aria-hidden"));
+        Assert.Contains("is-compact", layers.ClassName, StringComparison.Ordinal);
+        Assert.Empty(All(cut, ".ci-warmup-steps"));
+        Assert.Contains("GPU · 28 layers", One(cut, "[role=progressbar]").GetAttribute("aria-valuetext"), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -5,5 +5,4 @@
 .ci-status-warning { color: var(--ci-warning-text); }
 .ci-status-error { color: var(--ci-error-text); }
 .ci-status-neutral { color: var(--ci-text-2); }
-.ci-status-pulse { width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: var(--ci-info); animation: ci-pulse 1.8s infinite; }
-.ci-status ::deep .ci-status-bar { min-width: 120px; }
+

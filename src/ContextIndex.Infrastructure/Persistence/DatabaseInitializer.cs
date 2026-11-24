@@ -24,18 +24,40 @@ public sealed class DatabaseInitializer(IServiceScopeFactory scopeFactory, Schem
             : scope.ServiceProvider.GetService<KnowledgeSchemaPolicy>() ?? KnowledgeSchemaPolicy.NoUpgrades;
         await scope.ServiceProvider.GetRequiredService<IKnowledgeSchemaInitializer>().EnsureSchemaAsync(policy, cancellationToken);
         if (owner == SchemaOwner.McpStdio) return result;
+        await AuditAsync(scope, result);
         var setup = scope.ServiceProvider.GetService<SetupService>();
         if (setup is not null)
         {
+            // The first-run setup token is shown by the web host once it listens (SetupTokenAnnouncer) and by `contextindex setup-token --new`.
             await setup.EnsureRolesAsync();
-            // The one-time setup token belongs to the web host process that serves the setup page.
-            if (owner == SchemaOwner.WebHost && await setup.IsSetupRequiredAsync(cancellationToken))
-            {
-                var token = scope.ServiceProvider.GetRequiredService<SetupToken>();
-                logger.LogWarning("ContextIndex has no users yet. Complete the first-run setup in the browser. " +
-                                  "Setup from a non-local address requires this one-time token: {SetupToken}", token.Value);
-            }
         }
         return result;
+    }
+
+    /// <summary>Audits a schema upgrade (or the creation of a new database) and the backup made before it; never fails the startup.</summary>
+    private async Task AuditAsync(IServiceScope scope, MigrationResult result)
+    {
+        if (result.AppliedNow.Count == 0 && result.Backup is null) return;
+        if (scope.ServiceProvider.GetService<Core.Auditing.IAuditLog>() is not { } audit) return;
+        try
+        {
+            if (result.Backup is { } backup)
+                await audit.WriteAsync(new Core.Auditing.AuditEvent
+                {
+                    Action = "backup.created", Target = Path.GetFileName(backup.Directory),
+                    Details = $"reason: {backup.Manifest.Reason}; files: {backup.Manifest.Files.Count}; directory: {backup.Directory}",
+                }, CancellationToken.None);
+            // A new database is not an upgrade (the first-run setup that follows is audited).
+            if (result.AppliedNow.Count > 0 && !result.Before.IsNew)
+                await audit.WriteAsync(new Core.Auditing.AuditEvent
+                {
+                    Action = "database.schema-upgraded", Target = result.Before.Provider.ToString(),
+                    Details = $"migrations: {result.AppliedNow.Count}; latest: {result.AppliedNow[^1]}",
+                }, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "The schema upgrade could not be audited");
+        }
     }
 }

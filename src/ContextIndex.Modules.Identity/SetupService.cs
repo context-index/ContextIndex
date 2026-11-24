@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Security;
 using ContextIndex.Modules.Projects;
@@ -8,17 +7,33 @@ using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Modules.Identity;
 
-/// <summary>
-/// One-time setup token for first-run administration from non-loopback clients (e.g. Docker).
-/// Printed to the server log only while no user exists.
-/// </summary>
-public sealed class SetupToken
-{
-    public string Value { get; } = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
+/// <summary>A newly issued first-run setup token (the plain value exists only here: the store keeps a hash).</summary>
+public sealed record IssuedSetupToken(string Value, DateTimeOffset IssuedAt, DateTimeOffset ExpiresAt);
 
-    public bool Matches(string? candidate) =>
-        candidate is not null && CryptographicOperations.FixedTimeEquals(
-            System.Text.Encoding.UTF8.GetBytes(candidate.Trim()), System.Text.Encoding.UTF8.GetBytes(Value));
+/// <summary>State of the first-run setup token.</summary>
+public sealed record SetupTokenState(bool Exists, DateTimeOffset? IssuedAt, DateTimeOffset? ExpiresAt, bool Expired);
+
+public enum SetupTokenCheck { Valid, Invalid, Expired, Missing }
+
+/// <summary>
+/// The one-time token that authorizes the first-run setup (docs/SECURITY.md#first-run-setup). Every setup needs it; it expires after a
+/// configurable time (default 30 minutes). Only a hash and the expiry are stored, in the data directory, so that the web host and the
+/// command-line tool (<c>contextindex setup-token --new</c>) share it; the plain token is printed by whoever issues it.
+/// </summary>
+public interface ISetupTokenStore
+{
+    TimeSpan Lifetime { get; }
+
+    /// <summary>Issues a new token (the previous one stops working).</summary>
+    IssuedSetupToken Issue();
+
+    SetupTokenState GetState();
+
+    /// <summary>Checks a candidate in constant time.</summary>
+    SetupTokenCheck Verify(string? candidate);
+
+    /// <summary>Removes the token (first administrator created).</summary>
+    void Revoke();
 }
 
 public sealed class SetupService(
@@ -26,7 +41,8 @@ public sealed class SetupService(
     UserManager<ApplicationUser> users,
     RoleManager<IdentityRole> roles,
     IAuditLog audit,
-    ILogger<SetupService> logger)
+    ILogger<SetupService> logger,
+    ISetupTokenStore? setupTokens = null)
 {
     public async Task<bool> IsSetupRequiredAsync(CancellationToken cancellationToken = default) =>
         !await db.Users.AnyAsync(cancellationToken);
@@ -91,6 +107,17 @@ public sealed class SetupService(
         var role = await users.AddToRoleAsync(user, Roles.Administrator);
         if (!role.Succeeded) throw new InvalidOperationException(Describe(role));
         await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "setup.administrator-created", Target = user.UserName }, cancellationToken);
+        // The setup token is useless from now on: remove it at once.
+        try
+        {
+            setupTokens?.Revoke();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(ex, "The first-run setup token could not be removed (setup is complete, it is no longer accepted)");
+        }
+        await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "setup.completed", Target = user.UserName,
+            Details = "first administrator created; the setup token is no longer valid" }, cancellationToken);
         logger.LogWarning("First-run setup completed: administrator '{User}' created", user.UserName);
         return user;
     }

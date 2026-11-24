@@ -1,7 +1,7 @@
 @using ContextIndex.Modules.Chat
 @using ContextIndex.Modules.Chat.Conversations
 @inject IStringLocalizer<SharedResource> L
-@* The state of a conversation's answer in the conversation list: animated dots while it is written ("Answering…"), a clock while it waits
+@* The state of a conversation's answer in the conversation list: the typing indicator (B6, docs/design-system.md#motion) while it is written ("Answering…"), a clock while it waits
    for a free chat slot ("Waiting for a free slot (position N)"), an accent dot for an answer the owner has not seen yet ("New answer"), and
    distinct icons for an unseen failed, interrupted or stopped answer. Every state has a tooltip and the same words for screen readers (part
    of the link's accessible name); nothing is shown by color alone. Opening the conversation clears the unseen states. *@
@@ -11,7 +11,7 @@
         @switch (Kind)
         {
             case ChatConversationStates.Generating:
-                <span class="ci-chat-conv-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <TypingIndicator Size="16" />
                 break;
             case ChatConversationStates.Queued:
                 <Icon Path="@Icons.Clock" Size="13" StrokeWidth="2" />

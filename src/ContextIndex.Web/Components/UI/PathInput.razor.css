@@ -48,7 +48,5 @@
 .ci-path-state { display: inline-flex; align-items: center; gap: 6px; color: var(--p-fg); font-size: var(--ci-text-sm); font-weight: 600; white-space: nowrap; }
 .ci-path-detail { font-family: var(--ci-font-mono); font-size: var(--ci-text-xs); color: var(--ci-text-muted); white-space: nowrap; }
 .ci-path-message { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; color: var(--p-fg); font-size: var(--ci-text-sm); overflow-wrap: anywhere; }
-.ci-path-spinner { width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ci-spin .8s linear infinite; }
-@keyframes ci-spin { to { transform: rotate(360deg); } }
 .ci-path-help { color: var(--ci-text-muted); }
 .ci-path-message:empty { display: none; }

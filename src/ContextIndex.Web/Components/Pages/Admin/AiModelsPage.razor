@@ -35,7 +35,7 @@
         }
         else
         {
-            <Card><Skeleton Lines="6" /></Card>
+            <Card><IndexScan Block="true" Size="40" /></Card>
         }
     }
     else
@@ -674,20 +674,10 @@
           -v "$(pwd)/searxng:/etc/searxng" searxng/searxng:latest
         """;
 
-    /// <summary>
-    /// The recommended file of a hit (the card's one-click Download): the filter's quantization, else Q4_K_M, when it fits the memory of this
-    /// machine; else the smallest runnable file that fits; else the smallest runnable file. Helper files (draft, MTP, projector) never count.
-    /// </summary>
-    private HfFileVariant? PreferredVariant(HfRepositoryHit hit)
-    {
-        var supported = hit.Variants.Where(v => v.Supported).ToList();
-        long Size(HfFileVariant v) => VariantBytes(hit, v).Bytes ?? long.MaxValue;
-        bool Fits(HfFileVariant v) => hfMemory is not { } memory || VariantBytes(hit, v).Bytes is not { } bytes || ChatModelResources.EstimateBytes(bytes, settings.ContextLength) <= memory;
-        var wanted = string.IsNullOrEmpty(hfQuantization) ? "Q4_K_M" : hfQuantization;
-        return supported.FirstOrDefault(v => string.Equals(v.Quantization, wanted, StringComparison.OrdinalIgnoreCase) && Fits(v))
-               ?? supported.Where(Fits).OrderBy(Size).FirstOrDefault()
-               ?? supported.OrderBy(Size).FirstOrDefault();
-    }
+    /// <summary>The recommended file of a hit (the card's one-click Download): <see cref="HfHitCard.Recommend"/> with the memory of this machine.</summary>
+    private HfFileVariant? PreferredVariant(HfRepositoryHit hit) =>
+        HfHitCard.Recommend(hit.Variants, v => VariantBytes(hit, v).Bytes, bytes => ChatModelResources.EstimateBytes(bytes, settings.ContextLength), hfMemory,
+            string.IsNullOrEmpty(hfQuantization) ? "Q4_K_M" : hfQuantization);
 
     /// <summary>
     /// Tokens per second ≈ weight bytes streamed per second / file size: measured on this machine when a local model answered, else a
@@ -729,7 +719,7 @@
     {
         if (resolving)
         {
-            <Skeleton Lines="4" />
+            <IndexScan Block="true" Size="40" />
         }
         else if (resolved is not null)
         {

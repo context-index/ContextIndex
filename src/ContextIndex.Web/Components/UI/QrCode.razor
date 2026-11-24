@@ -16,8 +16,10 @@
     /// <summary>CSS pixels per module (5: a version 4 code with its quiet zone is 185 px wide).</summary>
     [Parameter] public int ModulePixels { get; set; } = 5;
     [Parameter] public string? Class { get; set; }
+    /// <summary>False for secrets (an authenticator key): the code is not kept in the process-wide cache.</summary>
+    [Parameter] public bool Cache { get; set; } = true;
 
     private int PixelSize => qr.Size * ModulePixels;
 
-    protected override void OnParametersSet() => qr = QrCodes.Create(Value);
+    protected override void OnParametersSet() => qr = QrCodes.Create(Value, Cache);
 }

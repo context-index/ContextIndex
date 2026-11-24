@@ -26,8 +26,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Configuration.Memory;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Trace;
 using Scalar.AspNetCore;
 
 namespace ContextIndex.Web;
@@ -109,6 +107,13 @@ public static class ContextIndexWebHost
             })
             .AddEntityFrameworkStores<ContextIndexDbContext>()
             .AddDefaultTokenProviders();
+        // Password reset links by e-mail are valid 30 minutes (and once: the reset changes the security stamp they are bound to).
+        // Passkeys (docs/SECURITY.md, "Passkeys"): relying party id and origins from ContextIndex:Passkeys or the public address.
+        builder.Services.Configure<IdentityPasskeyOptions>(o => PasskeyEnvironment.Configure(o, options));
+        builder.Services.AddSingleton<PasskeyCeremonies>();
+        // Sign-in links by e-mail are sent in the background (the answer of the request never depends on the account).
+        builder.Services.AddHostedService<ContextIndex.Modules.Identity.SignIn.SignInLinkWorker>();
+        builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = ContextIndex.Modules.Notifications.PasswordResetMailer.LinkLifetime);
         builder.Services.ConfigureApplicationCookie(o =>
         {
             o.Cookie.Name = "ContextIndex.Auth";
@@ -188,10 +193,15 @@ public static class ContextIndexWebHost
         builder.Services.AddCascadingAuthenticationState();
         builder.Services.AddSessionRevalidation(builder.Configuration);
         builder.Services.AddScoped<UiSession>();
+        // Audit actor of UI events (AuditContext): the circuit's signed-in user on the ui channel.
+        builder.Services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler, AuditCircuitHandler>();
         builder.Services.AddScoped<ExternalLogin>();
         builder.Services.AddSingleton<SetupState>();
         builder.Services.AddSingleton<HostRestart>();
         builder.Services.AddSingleton<SetupDatabaseResults>();
+        builder.Services.AddSingleton<SetupEmailResults>();
+        builder.Services.AddSingleton<SetupTokenAnnouncer>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<SetupTokenAnnouncer>());
 
         // ---------------------------------------------------------------- rate limiting
         builder.Services.AddContextIndexRateLimiting(builder.Configuration, options);
@@ -221,6 +231,8 @@ public static class ContextIndexWebHost
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.ToastService>();
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.ConfirmService>();
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.ShellState>();
+        // Per circuit: the theme and UI language of an interactive session are counted once (anonymous usage statistics).
+        builder.Services.AddScoped<ContextIndex.Web.Components.Layout.FeatureUsageSession>();
         builder.Services.AddScoped<ContextIndex.Web.Components.UI.PageVisibility>();
         // Global search in the top bar (docs/design-system.md, "Global search").
         builder.Services.AddSingleton<ContextIndex.Web.QuickSearch.QuickSearchCatalog>();
@@ -250,14 +262,26 @@ public static class ContextIndexWebHost
             ApiProblems.Complete(context.ProblemDetails, context.HttpContext.Response.StatusCode));
         builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
         builder.Services.AddHealthChecks().AddDbContextCheck<ContextIndexDbContext>("database");
-        if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
-        {
-            builder.Services.AddOpenTelemetry()
-                // Requests whose URL carries a secret (Telegram bot token, webhook URLs) are never traced (OutboundTelemetry).
-                .WithTracing(t => t.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation(o => o.FilterHttpRequestMessage = OutboundTelemetry.IsTraced).AddOtlpExporter())
-                .WithMetrics(m => m.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation()
-                    .AddMeter(ContextIndex.Modules.Monitoring.Telemetry.ContextIndexMetrics.MeterName).AddOtlpExporter());
-        }
+        // OpenTelemetry export (docs/OBSERVABILITY.md): configured in Administration → Observability (or ContextIndex:Observability and the
+        // OTEL_EXPORTER_OTLP_* variables) and rebuilt at runtime when the settings change; nothing is exported without an endpoint.
+        builder.Services.AddSingleton<ContextIndex.Web.Observability.OtlpExportHealth>();
+        builder.Services.AddSingleton<ContextIndex.Web.Observability.OtlpLogForwarder>();
+        builder.Services.AddSingleton<ILoggerProvider>(sp => sp.GetRequiredService<ContextIndex.Web.Observability.OtlpLogForwarder>());
+        builder.Services.AddSingleton<ContextIndex.Web.Observability.TelemetryExportManager>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<ContextIndex.Web.Observability.TelemetryExportManager>());
+        builder.Services.AddHostedService<ContextIndex.Web.Observability.TelemetryGaugeRefresher>();
+        builder.Services.AddScoped<ContextIndex.Web.Observability.ObservabilityAdministration>();
+        // Development with the Aspire AppHost: e-mail goes to its MailDev server while no SMTP server is saved (DevelopmentMail).
+        if (DevelopmentMail.Configured(builder.Configuration, builder.Environment)) builder.Services.AddHostedService<DevelopmentMail>();
+        // The persistent log store (JSON Lines under <data>/logs, Administration → Logs); the console and service logs stay as they are.
+        builder.Services.AddSingleton<ContextIndex.Infrastructure.Logging.LogStore>();
+        builder.Services.AddSingleton<ILoggerProvider>(sp => sp.GetRequiredService<ContextIndex.Infrastructure.Logging.LogStore>());
+        // Security entries (audit events) reach the security log at Information even when the configured levels are higher.
+        foreach (var category in ContextIndex.Infrastructure.Logging.LogStore.SecurityCategories)
+            builder.Logging.AddFilter<ContextIndex.Infrastructure.Logging.LogStore>(category, LogLevel.Information);
+        builder.Services.AddSingleton<ContextIndex.Infrastructure.Logging.LogStoreReader>();
+        builder.Services.AddScoped<ContextIndex.Infrastructure.Logging.LogStoreService>();
+        builder.Services.AddHostedService<ContextIndex.Web.Observability.LogStoreSettingsBinder>();
         if (options.DeploymentMode == DeploymentMode.Central)
         {
             builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -334,6 +358,13 @@ public static class ContextIndexWebHost
 
     private static void Configure(WebApplication app, ContextIndexOptions options)
     {
+        // The channel (ui, api, mcp, oauth, health) as a label of the ASP.NET Core request metrics (http.server.request.duration).
+        app.Use((context, next) =>
+        {
+            context.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMetricsTagsFeature>()?.Tags
+                .Add(new("contextindex.channel", ContextIndex.Web.Observability.RequestChannel.Of(context.Request.Path)));
+            return next(context);
+        });
         if (options.DeploymentMode == DeploymentMode.Central) app.UseForwardedHeaders();
         // The HTTP API answers with RFC 7807 problem details in every environment, Development included (the developer exception
         // page would echo stack traces, request headers and cookies): binding errors name the field (400/415), other exceptions
@@ -410,6 +441,8 @@ public static class ContextIndexWebHost
         // Request analytics of /api, /mcp and /connect (route templates only), before authentication and rate limiting so
         // rejected requests are counted.
         app.UseMiddleware<HttpTelemetryMiddleware>();
+        // Feature usage of the anonymous usage statistics: successful API calls per route group (a counter per request, no database write).
+        app.UseMiddleware<FeatureUsageMiddleware>();
         // Inside the telemetry middleware (which starts the response when the endpoint returns): body-less API error statuses
         // (401, 403, 404, 405, ...) get a problem body.
         app.UseWhen(context => ApiProblems.IsApiPath(context.Request.Path), api => api.UseMiddleware<StatusProblemMiddleware>());
@@ -418,9 +451,17 @@ public static class ContextIndexWebHost
         // invalid token/authorization requests during authentication; guessing codes or refresh tokens must be limited too).
         app.UseWhen(RateLimiting.IsAnonymousPolicyEndpoint, limited => limited.UseRateLimiter());
         app.UseAuthentication();
+        // User, channel and project of the request on every log entry of the log store.
+        app.UseMiddleware<ContextIndex.Web.Observability.RequestLogScopeMiddleware>();
+        // The audit actor of the request (user, channel, credential, client address) for every audited action it performs.
+        app.UseMiddleware<AuditContextMiddleware>();
         // After authentication so API/MCP limits are partitioned per API key / user (client address for anonymous requests).
         app.UseWhen(context => !RateLimiting.IsAnonymousPolicyEndpoint(context), limited => limited.UseRateLimiter());
         app.UseAuthorization();
+        // Sessions that still have to save recovery codes reach only the recovery codes page (and sign-out).
+        app.UseMiddleware<RecoveryCodeGateMiddleware>();
+        // Sessions of accounts that must set up a second factor reach only its setup page (and sign-out).
+        app.UseMiddleware<TwoFactorSetupGateMiddleware>();
         app.UseAntiforgery();
 
         app.MapStaticAssets();
@@ -440,6 +481,7 @@ public static class ContextIndexWebHost
                 : $"<meta property=\"csp-nonce\" content=\"{nonce}\" /><script src=\"{http.Request.PathBase}/js/api-docs-csp.js\"></script>{styles}";
         }).RequireAuthorization(Policies.Interactive);
         app.MapContextIndexApi();
+        ContextIndex.Web.Observability.ObservabilityEndpoints.MapObservabilityApi(app);
         if (options.RemoteMcp.Enabled)
         {
             app.MapMcp("/mcp").RequireAuthorization(Policies.KnowledgeRead).RequireRateLimiting("api");
