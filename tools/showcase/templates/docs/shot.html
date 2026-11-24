@@ -8,7 +8,8 @@
     /* The documentation image types (tools/showcase/README.md, "Documentation screenshots"):
          page view    the page in a desktop browser window (title bar, hairline, one soft shadow), cut at a natural boundary or faded out;
          detail view  one component on the backdrop with the same space on every side, one hairline, one soft shadow;
-         annotated    either of them with numbered highlights: a ring held off the content, a badge in the start margin, nothing over text.
+         annotated    either of them with numbered highlights: a ring held off the content, a badge beside its element or in the
+                      start gutter, never over text (markers.js).
        The backdrop is the theme's flat page colour with a faint, regular grid: no glows, nothing that could band or blotch. One frame
        per image: the window or the component itself. Sizes are CSS pixels; the composer renders at 2x and keeps full colour. */
     :root, :root[data-theme="light"] {
@@ -88,6 +89,7 @@
         box-shadow: 0 0 0 2px var(--surface), 0 2px 6px rgba(0, 0, 0, 0.18);
     }
 </style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div id="stage"></div>

@@ -1,0 +1,140 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { MARKER_RADIUS, MAX_DISTANCE, OUTLINE, distanceToBox, placeMarkers, validateMarkers } from "../templates/docs/markers.js";
+
+// Run with: node --test tools/showcase/tests/markers.test.mjs
+const box = (l, t, r, b) => ({ l, t, r, b });
+const stage = box(0, 0, 1000, 700);
+const view = box(40, 40, 960, 660);
+const rendered = points => points.map(p => ({ x: p.x, y: p.y, radius: MARKER_RADIUS }));
+const mirror = b => box(1000 - b.r, b.t, 1000 - b.l, b.b);
+const place = (image, input) => placeMarkers({ image, rtl: false, stage, view, ...input });
+const check = (image, input, points) => validateMarkers({ image, rtl: false, stage, texts: [], ...input, markers: rendered(points) });
+const clearOf = (p, texts) => texts.every(o => distanceToBox(p, o) >= MARKER_RADIUS + OUTLINE);
+
+// A card: rows that start at its padding, one label and one value line each.
+const rows = [0, 1, 2, 3].map(k => box(58, 60 + 50 * k, 900, 100 + 50 * k));
+const rowTexts = rows.flatMap(r => [box(58, r.t, 160, r.t + 16), box(58, r.t + 20, 420, r.t + 38)]);
+
+test("rows of a card share one gutter outside the card, level with their first lines", () => {
+    const { points, problems } = place("card.en.light", { regions: rows, obstacles: rowTexts, cropWidth: 920 });
+    assert.deepEqual(problems, []);
+    assert.equal(new Set(points.map(p => p.x)).size, 1);
+    assert.ok(points[0].x + MARKER_RADIUS + OUTLINE < view.l, "in the margin outside the card");
+    points.forEach((p, i) => assert.ok(p.y >= rows[i].t && p.y <= rows[i].t + 20, `marker ${i + 1} level with its first line`));
+    assert.deepEqual(check("card.en.light", { regions: rows, texts: rowTexts }, points), []);
+});
+
+test("Arabic mirrors the gutter to the right", () => {
+    const regions = rows.map(mirror), texts = rowTexts.map(mirror);
+    const { points, problems } = placeMarkers({ image: "card.ar.dark", rtl: true, stage, view, regions, obstacles: texts, cropWidth: 920 });
+    assert.deepEqual(problems, []);
+    points.forEach(p => assert.ok(p.x - MARKER_RADIUS - OUTLINE > view.r));
+    assert.deepEqual(validateMarkers({ image: "card.ar.dark", rtl: true, stage, regions, texts, markers: rendered(points) }), []);
+    // The English (left) gutter is not the gutter of an Arabic card.
+    const left = points.map(p => ({ x: 1000 - p.x, y: p.y }));
+    assert.ok(validateMarkers({ image: "card.ar.dark", rtl: true, stage, regions, texts, markers: rendered(left) }).length > 0);
+});
+
+test("a short control gets its marker right before it on its line, never over text", () => {
+    const label = box(300, 300, 380, 316), field = box(300, 320, 500, 356);
+    const regions = [box(300, 300, 500, 356)];
+    const neighbour = box(180, 300, 270, 316);
+    const { points, problems } = place("form.en.dark", { regions, obstacles: [label, field, neighbour], lines: [308] });
+    assert.deepEqual(problems, []);
+    const [p] = points;
+    assert.equal(p.y, 308);
+    assert.ok(p.x < 300 && 300 - p.x <= MAX_DISTANCE);
+    assert.ok(clearOf(p, [label, field, neighbour]));
+    assert.deepEqual(check("form.en.dark", { regions, texts: [label, neighbour] }, points), []);
+});
+
+test("no room before: above it, then after it", () => {
+    const regions = [box(300, 300, 340, 340)];
+    const before = box(250, 300, 296, 340);
+    let { points } = place("bar.en.light", { regions, obstacles: [before] });
+    assert.ok(points[0].y < 300 && Math.abs(points[0].x - 320) < 1, "centred above a narrow control");
+    const over = box(250, 250, 400, 298);
+    ({ points } = place("bar.en.light", { regions, obstacles: [before, over] }));
+    assert.ok(points[0].x > 340 && points[0].y > 300 && points[0].y < 340, "after it on its line");
+});
+
+test("a marker is never nearer to another marked element than to its own", () => {
+    // Two fields 12 px apart: right before the second field's label is over the first field's select box.
+    const first = box(100, 100, 300, 160), second = box(312, 100, 512, 160);
+    const pieces = [[box(100, 100, 160, 116), box(100, 124, 300, 160)], [box(312, 100, 380, 116), box(312, 124, 512, 160)]];
+    const { points, problems } = place("fields.en.dark", { regions: [first, second], pieces, obstacles: pieces.flat(), lines: [108, 108] });
+    assert.deepEqual(problems, []);
+    const p = points[1];
+    assert.ok(distanceToBox(p, second) < Math.min(...pieces[0].map(o => distanceToBox(p, o))));
+    // The old misplacement (marker 4 above "Grant" instead of beside "Access level") fails the check.
+    const grant = box(530, 124, 620, 160);
+    const old = validateMarkers({ image: "permissions.en.dark", rtl: false, stage, texts: [], regions: [second, grant],
+        pieces: [pieces[1], [grant]], markers: rendered([{ x: 530, y: 108 }, { x: 640, y: 142 }]) });
+    assert.match(old.join("\n"), /permissions.en.dark: marker 1: nearer to another marked element/);
+});
+
+test("fails with the image and marker number instead of falling back to the image edge", () => {
+    const tiny = box(10, 10, 20, 20);
+    const walls = [box(0, 0, 1000, 8), box(0, 22, 1000, 700), box(0, 0, 8, 700), box(22, 0, 1000, 700)];
+    const { points, problems } = placeMarkers({ image: "full.en.light", rtl: false, stage, view: stage, regions: [tiny], obstacles: walls });
+    assert.equal(points[0], null);
+    assert.match(problems[0], /^full.en.light: marker 1: no free place/);
+    assert.match(place("off.ar.dark", { regions: [box(1100, 20, 1120, 50)] }).problems[0], /^off.ar.dark: marker 1: its element is not in the picture/);
+});
+
+test("the check names markers far from their element, over text, overlapping or outside the image", () => {
+    const regions = [box(400, 100, 500, 150)];
+    assert.match(check("far.en.light", { regions }, [{ x: 20, y: 300 }]).join(), /far.en.light: marker 1: .*px from its element/);
+    assert.deepEqual(check("near.en.light", { regions }, [{ x: 400 - MAX_DISTANCE, y: 120 }]), []);
+    assert.match(check("text.en.light", { regions, texts: [box(360, 110, 380, 126)] }, [{ x: 390, y: 120 }]).join(), /marker 1: covers text/);
+    const two = [box(100, 100, 200, 200), box(120, 100, 220, 200)];
+    assert.match(check("overlap.ar.light", { regions: two }, [{ x: 100, y: 100 }, { x: 124, y: 100 }]).join(), /overlap.ar.light: marker 2: overlaps marker 1/);
+    assert.match(check("clipped.en.dark", { regions: [box(0, 0, 100, 100)] }, [{ x: 5, y: 30 }]).join(), /marker 1: outside the image/);
+    assert.match(check("missing", { regions }, []).join(), /missing: 0 markers rendered for 1/);
+    assert.deepEqual(check("unmarked", { regions: [] }, []), []);
+});
+
+test("the dense top bar keeps every marker beside its own control, in English and Arabic", () => {
+    const regions = [[22, 14, 40, 40], [76, 23.9, 154.3, 20.2], [244.3, 14, 391.3, 40], [649.6, 14, 40, 40], [697.6, 14, 40, 40],
+        [745.6, 14, 78.4, 40], [832, 14, 40, 40], [880, 14, 40, 40]].map(([x, y, w, h]) => box(52 + x, 52 + y, 52 + x + w, 52 + y + h));
+    const texts = [box(130, 76, 290, 96), box(330, 74, 680, 98)];
+    const barStage = box(0, 0, 1056, 172), barView = box(40, 40, 1016, 132);
+    for (const rtl of [false, true]) {
+        const flip = b => rtl ? box(1056 - b.r, b.t, 1056 - b.l, b.b) : b;
+        const input = { image: `topbar.${rtl ? "ar" : "en"}`, rtl, stage: barStage, view: barView, regions: regions.map(flip),
+            obstacles: texts.map(flip), cropWidth: 952 };
+        const { points, problems } = placeMarkers(input);
+        assert.deepEqual(problems, []);
+        points.forEach((p, i) => assert.ok(distanceToBox(p, input.regions[i]) <= MAX_DISTANCE, `marker ${i + 1} beside its control`));
+        assert.deepEqual(validateMarkers({ ...input, texts: input.obstacles, markers: rendered(points) }), []);
+    }
+});
+
+test("a status dot inside a marked list item: the item does not compete, both share the gutter one above the other", () => {
+    const item = box(46, 80, 434, 192), dot = box(77, 93, 86, 102), other = box(46, 192, 434, 243);
+    const texts = [box(66, 90, 76, 104), box(92, 88, 330, 106), box(92, 112, 140, 130), box(92, 136, 400, 180), box(66, 205, 330, 230)];
+    const pieces = [texts.slice(0, 4), [], [texts[4]]];
+    const { points, problems } = placeMarkers({ image: "picker.en.light", rtl: false, stage: box(0, 0, 480, 290), view: box(40, 40, 440, 250),
+        regions: [item, dot, other], pieces, obstacles: texts, lines: [97, 97, 217] });
+    assert.deepEqual(problems, []);
+    assert.equal(points[0].x, points[1].x, "one gutter");
+    assert.ok(Math.abs(points[1].y - 97) < 1, "the dot's marker level with the dot");
+    assert.ok(points[0].y >= item.t && points[0].y <= item.b && Math.abs(points[0].y - points[1].y) >= 28);
+});
+
+test("where every place touches a control, a marker may cover a card's empty part, never its text", () => {
+    // A row of buttons between a card (a large control) and a line of text.
+    const card = box(82, 1300, 360, 1429), cardText = box(100, 1380, 170, 1418);
+    const button = box(212, 1437, 332, 1469), buttonText = box(230, 1445, 315, 1461), sources = box(76, 1437, 207, 1469);
+    const metrics = box(82, 1472, 557, 1488);
+    const input = { image: "answer.en.light", rtl: false, stage: box(0, 0, 700, 1530), view: box(40, 40, 654, 1490),
+        regions: [card, sources, button, metrics], obstacles: [card, cardText, sources, buttonText, metrics],
+        texts: [cardText, buttonText, metrics], pieces: [[card], [sources], [buttonText], [metrics]],
+        textPieces: [[cardText], [], [buttonText], [metrics]], lines: [1399, 1453, 1453, 1480] };
+    const { points } = placeMarkers(input);
+    const p = points[2];
+    assert.ok(p, "the button gets a place");
+    assert.ok(distanceToBox(p, button) <= MAX_DISTANCE);
+    assert.ok(clearOf(p, [cardText, buttonText, metrics]));
+});

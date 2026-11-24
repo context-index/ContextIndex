@@ -56,76 +56,56 @@ and magnifier bindings: `<img data-shot="dashboard">`, `data-theme="other"`, `da
 
 ## Documentation screenshots (`--scenario docs`)
 
-The screenshots of the documentation site (`website/`) come from the same real application, but with **real public projects**
-instead of the invented demo corpus, real local chat models and real failure states:
+The screenshots of the documentation site (`website/`) come from the same real application, with real public example projects, real
+local chat models and real failure states. Every screenshot exists in English and Arabic, light and dark, as
+`website/static/img/docs/<name>.<lang>.<theme>.webp` (WebP quality 0.80, rendered at device scale factor 2), with its size and numbered
+marks in `website/src/data/screenshots.json`.
+
+**Prerequisites:** the .NET SDK of `global.json`; Playwright's Chromium (installed on the first capture run); a model cache for the
+embedding model and the two chat models (`--cache`, about 2 GB, downloaded once); a work folder that is kept between runs (`--work`:
+clones, data directories and the raw captures in `<work>/docs-captures`). `--postgres-admin "<connection string>"` adds the PostgreSQL
+failure screenshots.
 
 ```bash
-dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-admin "Host=127.0.0.1;Port=5432;Username=postgres"
+# all screenshots into website/
+dotnet run --project tools/showcase -c Release -- --scenario docs --work <work> --cache <cache>
+# some steps (setup, models, admin, workspace, troubleshooting) and only some groups
+dotnet run --project tools/showcase -c Release -- --scenario docs --docs-steps workspace --only chat/,projects/list --work <work> --cache <cache>
+# compose again from the captures, without starting the app (optionally into another --site)
+dotnet run --project tools/showcase -c Release -- --scenario docs --compose-only --work <work>
+# check the numbered markers of every image and write nothing
+dotnet run --project tools/showcase -c Release -- --scenario docs --check-markers --work <work>
 ```
 
-| Option | Effect |
-|---|---|
-| `--work <dir>` | Work folder: data directories, clones of the example projects. Default `artifacts/docs-screenshots` (ignored by Git). |
-| `--cache <dir>` | Model cache (embedding model and the chat models, kept between runs). Default `<work>/cache`. |
-| `--site <dir>` | The documentation site. Default `website`: images to `static/img/docs/<name>.<lang>.<theme>.webp`, sizes and numbered marks to `src/data/screenshots.json`. |
-| `--docs-steps setup,models` | Only some parts: `setup` (first-run setup), `models` (the working installation and Local AI models), `admin`, `workspace` (both below) or `troubleshooting` (sign-in page, GPU panel with acceleration off and, with `--postgres-admin`, the connection checks of Database connections; `Docs/ShotsTroubleshooting.cs`). Without the option every step runs, in this order. Other screenshots are kept. |
-| `--docs-steps admin` | The rest of the user guide and the administration pages (`Docs/DocsPartC*.cs`), on a fresh copy (`<work>/data-admin`) of the working installation of `models`, which must have run once in the same work folder. With `--postgres-admin`, temporary roles `docsc_*` give the Database connections page a saved connection; they are dropped afterwards. `CONTEXTINDEX_DOCS_VARIANTS=ar.light,ar.dark,central` limits a run to some variants (the captures of the others are kept). Combine with `--only <prefixes>` to re-render only these images. |
-| `--docs-steps workspace` | The Workspace pages of the user guide (`Docs/DocsWorkspace.cs`), on the working installation of `models` itself (`<work>/data`, which it changes: run it after `admin`). `--only chat/,projects/` captures and composes only those groups. |
-| `--compose-only` | Do not start the app: render the images again from the captures of the last run (`<work>/docs-captures`), for template work. `--only setup/,ai-models/card` limits it to names starting with these. |
-| `--postgres-admin <connection string>` | A PostgreSQL superuser connection (pgvector installed). Without it, the PostgreSQL failure screenshots are skipped. |
-| `--chat-models id,id` | Catalog ids of the chat models. Default `granite-3.3-2b-instruct-q4km` (1.5 GB, the default model) and `qwen2.5-0.5b-instruct-q4km` (0.5 GB, pinned to an integrated GPU when there is one). |
-| `--hash-embeddings` | Offline fallback for the embedding model (not semantic). |
+Every composed image is checked before it is written: each number beside its element (or in the start gutter of its row), never over
+text or another number, never at the image edge. A failure names the image, the number and its region. The capture refuses a
+numbered region that is missing, hidden, zero-size, scrolled out of view or outside the crop, and a table that is cut off at the side.
 
-What it does, in isolated hosts with their own SQLite data directories (`Docs/DocsScenario.cs`):
+**Adding a screenshot:** add `shots.PageAsync` or `shots.DetailAsync` with the name `<area>/<shot>` and its `Regions` to the step's
+capture code (`Docs/DocsScenario.cs`, `Docs/DocsPartC*.cs` or `Docs/DocsWorkspace.cs`); run that step with `--only <area>/<shot>`;
+use it in the page with `<Screenshot name="<area>/<shot>" marks={[{n: 1, region: '…'}, …]} />` followed by a numbered list in the same
+order, in English and in every translation (the site build fails when the marks differ from the image's).
 
-1. **First-run setup, local mode.** The setup page, the PostgreSQL form, a validation error, and with `--postgres-admin` two failing
-   servers: a role without CREATEDB (Test connection, then the refused "Test and use PostgreSQL") and a role that does not see pgvector.
-   Both roles are temporary (`Docs/PostgresFixtures.cs`): nothing is uninstalled, the pgvector rows of `pg_available_extensions` are
-   hidden from one role only through its `search_path`, and the roles and the schema are dropped afterwards. Roles of the same name that
-   the tool did not create are never touched. The server is never stopped or reconfigured.
-2. **First-run setup, central mode** with the database set by configuration: the read-only database step and the setup token field.
-3. **The working installation.** Clones the example projects (`Docs/RealRepositories.cs`: eShop, OpenIddict, MudBlazor, Spring PetClinic,
-   FastAPI, Gin, shallow, at pinned commits), indexes them with the real embedding model, downloads the chat models into the cache
-   once, loads them on this machine's GPUs and asks three real questions at once. Captures: the model card while loading, while
-   answering with a waiting question, idle with the energy-saving countdown, the second (pinned) model, the summary tiles, the GPU panel,
-   the page with its status section, the per-model settings dialog and the model events page.
-4. **The rest of the user guide and the administration** (`--docs-steps admin`, `Docs/DocsPartC.cs` and one file per area): a copy of
-   the working installation, with state created through the real services: REST searches and MCP calls with API keys, index runs, users
-   with role-like names and project grants, notification channels pointing at `example.org` hosts that do not resolve (nothing is
-   sent), OAuth clients, a publisher key, audit entries from real sign-ins. Then every page of indexing, monitoring, reports, the account
-   pages, models and embeddings, the developer pages and the administration, and a short-lived Central-mode host with single sign-on
-   configured for the login page. The instance name is `contextindex-docs` and the machine name is refused like the user name.
-5. **The user guide's Workspace part** (`--docs-steps workspace`, `Docs/DocsWorkspace.cs`), on the working installation of
-   step 3: the interface (sidebar, top bar, global search, menus, collapsed sidebar, phone), Overview, Projects (list, the wizard step by
-   step, the project page, Change database, statistics, usage), Search, Knowledge Explorer, Impact Analysis, the graph explorer, the AI
-   chat (answers with sources, the model picker, a question waiting for a slot, answers in the background, an access request, a model
-   that cannot answer), Release notes and Support. It points the source folders at this work folder's clones, turns energy-saving
-   schedules off, replaces the conversations with real ones and makes real API and MCP calls first. `--only chat/,projects/` captures
-   and composes only those groups.
+**Styles** (`--docs-style`, `templates/docs/styles.css`): `classic` (default, the published look), `aurora` (brand-tinted backdrop
+with film grain, refined window frame with layered shadows, glow rings, raised teal numbers with a white ring, leader lines from gutter
+numbers, frameless parts on a panel), `studio` (paper backdrop with a dot grid, hairline frame, flat numbers) and `spotlight` (aurora
+with everything outside the explained parts dimmed). The marker geometry is the same in every style, so the placement rules and
+`--check-markers` hold for all of them; the new styles also keep every ring at least 4 px inside the picture (a ring whose content
+reaches the edge runs just inside it) and 8 px apart from its neighbours. `--docs-insets projects/list,…` adds zoomed close-ups of the
+small marked controls of those page views under the window; `--docs-format png` writes lossless PNG instead of WebP (for reviews).
 
-Every screenshot is taken in English and Arabic, light and dark, in a 1200 × 900 window at device scale factor 2. The raw captures
-and what the composition needs (region boxes, numbered marks, the boxes of every text run and control) go to `<work>/docs-captures`
-(`Docs/DocsShots.cs`); `Docs/DocsComposer.cs` then renders each one with `templates/docs/shot.html` and encodes it as WebP (quality
-80, full colour: a palette PNG would band the backdrop and the shadows; 80 is about 40 % smaller than 92 with no visible
-difference). The backdrop is the theme's flat page colour with a faint regular grid; the window or the component has one hairline and one soft shadow, with 40 px on every side. The image types:
+```bash
+dotnet run --project tools/showcase -c Release -- --scenario docs --compose-only --work <work> --site <sample-site> --docs-style aurora --docs-format png
+```
 
-| Type | Captured with | Composition |
-|---|---|---|
-| Page view | `PageAsync`: the window from the top of the page, down to the end of the page or of a given element (`until`) | The page in a browser window (title bar with the address, hairline, soft shadow), 1100 CSS pixels wide. `fade`: the window runs off the bottom and fades out where the page goes on. |
-| Detail view | `DetailAsync`: one element, cropped exactly | On the backdrop with 40 px on every side, at the app's own size. `pad`: the element is part of a larger surface and gets a panel of that surface's colour; `focus`: only the part around the marked regions, the cut edges fade out. |
-| Annotated | `Regions` and the numbered `marks` | Up to five marks: a ring 10 px off the region's text and controls (less only where a neighbour is closer) and a light veil over the rest. Six and more: badges only. Badges sit in the start margin (right in Arabic), vertically centred on the first line or control of their region; regions starting in the same column share one badge column, a region further in (a second button in a row) gets its badge right before it, or right after it when there is no room before. Badges never cover text, controls, rings or other badges. |
+**Highlights for explainer videos** (`--docs-highlights <file.json> --out <dir>`, `Docs/DocsHighlights.cs`, `templates/docs/highlight.html`):
+one element of a capture emphasised by a spotlight, a drawn ring, pulsing rings, a glow, a clicking cursor, a camera zoom and its
+number, as 1920 × 1080 frames rendered deterministically (the template draws the frame for a given time; the generator steps the time)
+and encoded with ffmpeg to MP4 (H.264) and WebM (VP9), optionally GIF, plus key frames as PNG. The file format is in the class
+comment of `DocsHighlights`.
 
-The numbered marks are also written to `src/data/screenshots.json`; the site's `<Screenshot>` component fails the build when a page
-declares other numbers.
-
-Local paths: the data directories of the hosts and the clones of the example projects lie in the work folder, usually under the user
-profile. Every capture, in every step, first replaces them in the page's text, field values and tooltips (both slash forms) with
-`D:\ContextIndex\data` and `D:\src` (`Docs/ShownPaths.cs`), so the screenshots show the same neutral paths whatever machine and work
-folder generated them; no drive mapping or special work folder is needed. A screenshot that would still show the user name, the user
-profile path or the work folder is refused.
-
-The administrator is `admin` / *Administrator*, as the setup suggests; no invented people or projects appear. A run takes about 15 to
-20 minutes (most of it indexing).
+`scripts/` holds review helpers (side-by-side gallery, WebP to PNG, crop sheets, region geometry, the text-box test); each file starts
+with its usage. Their output is never committed. The marker geometry tests run with `node --test tools/showcase/tests/markers.test.mjs`.
 
 ## What is real and what is staged
 

@@ -11,6 +11,9 @@ namespace ContextIndex.Showcase
     // Documentation screenshots (website/):
     //   dotnet run --project tools/showcase -c Release -- --scenario docs [--work <dir>] [--cache <dir>] [--site <dir>]
     //       [--postgres-admin <connection string>] [--chat-models id,id] [--docs-steps setup,models,troubleshooting] [--hash-embeddings]
+    //       [--compose-only | --check-markers] [--only setup/,ai-models/card]
+    //       [--docs-style classic|aurora|studio|spotlight] [--docs-insets projects/list,…] [--docs-format webp|png]
+    //       [--docs-highlights <highlights.json> --out <dir>]
     public static class ShowcaseProgram
     {
         public static async Task Main(string[] args)
@@ -62,6 +65,8 @@ namespace ContextIndex.Showcase
         public required string CacheDirectory { get; init; }
         public bool ReuseData { get; init; }
         public bool ComposeOnly { get; init; }
+        /// <summary>Docs scenario: compose every image from the existing captures and check its markers, write nothing (<c>--check-markers</c>).</summary>
+        public bool CheckMarkers { get; init; }
         public bool HashEmbeddings { get; init; }
         public string? Only { get; init; }
         /// <summary>Capture steps to run (dashboard, search, graph, developers, models, chat, arabic); null: all.</summary>
@@ -76,6 +81,14 @@ namespace ContextIndex.Showcase
         public IReadOnlyList<string>? ChatModels { get; init; }
         /// <summary>Docs scenario steps (setup, models); null: all.</summary>
         public IReadOnlySet<string>? DocsSteps { get; init; }
+        /// <summary>Visual style of the documentation screenshots (templates/docs/styles.css): classic (default), aurora, studio, spotlight.</summary>
+        public string DocsStyle { get; init; } = "classic";
+        /// <summary>Screenshot names (prefixes) whose small marked controls get zoomed close-ups under the window (not classic).</summary>
+        public IReadOnlyList<string>? DocsInsets { get; init; }
+        /// <summary>Image format of the documentation screenshots: webp (default, quality 0.80) or png (lossless, for reviews).</summary>
+        public string DocsFormat { get; init; } = "webp";
+        /// <summary>Docs scenario: render the explainer-video highlights of this JSON file (Docs/DocsHighlights.cs) and nothing else.</summary>
+        public string? DocsHighlights { get; init; }
 
         public string CapturesDirectory => Path.Combine(WorkDirectory, "captures");
 
@@ -101,6 +114,7 @@ namespace ContextIndex.Showcase
                 CacheDirectory = Path.GetFullPath(Value("--cache") ?? Path.Combine(work, "cache")),
                 ReuseData = args.Contains("--reuse-data"),
                 ComposeOnly = args.Contains("--compose-only"),
+                CheckMarkers = args.Contains("--check-markers"),
                 HashEmbeddings = args.Contains("--hash-embeddings"),
                 Only = Value("--only"),
                 Steps = Value("--steps")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(),
@@ -109,6 +123,15 @@ namespace ContextIndex.Showcase
                 PostgresAdmin = Value("--postgres-admin"),
                 ChatModels = Value("--chat-models")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
                 DocsSteps = Value("--docs-steps")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(),
+                DocsStyle = Value("--docs-style") is { } docsStyle
+                    ? docsStyle is "classic" or "aurora" or "studio" or "spotlight" ? docsStyle
+                        : throw new ArgumentException("--docs-style must be classic, aurora, studio or spotlight.")
+                    : "classic",
+                DocsInsets = Value("--docs-insets")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                DocsFormat = Value("--docs-format") is { } docsFormat
+                    ? docsFormat is "webp" or "png" ? docsFormat : throw new ArgumentException("--docs-format must be webp or png.")
+                    : "webp",
+                DocsHighlights = Value("--docs-highlights") is { } highlights ? Path.GetFullPath(highlights) : null,
             };
         }
 
