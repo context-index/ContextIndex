@@ -1,24 +1,26 @@
 @using ContextIndex.Modules.Indexing.Coordination
 @inject IStringLocalizer<SharedResource> L
 
-<DataTable Items="Items" Caption="@(Caption ?? L["RecentRuns"])" MinWidth="1080px" TestId="runs-table" IsSelected="r => r.Id == SelectedRunId" Key="r => r.Id"
+<DataTable Items="Items" Caption="@(Caption ?? L["RecentRuns"])" MinWidth="320px" TestId="runs-table" IsSelected="r => r.Id == SelectedRunId" Key="r => r.Id"
            PageSize="PageSize">
+    @* Columns by priority (css/tables.css): status, project, start, failures and the actions always; the trigger and the duration move
+       under the start time and the counts give way as the table's box gets narrower. *@
     <HeaderContent>
         <SortHeader Title="@L["Status"]" SortBy="r => r.Status" />
         @if (ShowProject)
         {
-            <SortHeader Title="@L["Project"]" SortBy="r => r.ProjectId" />
+            <SortHeader Title="@L["Project"]" SortBy="r => r.ProjectId" Class="ci-col-sm" />
         }
-        <SortHeader Title="@L["Trigger"]" SortBy="r => r.Trigger" />
+        <SortHeader Title="@L["Trigger"]" SortBy="r => r.Trigger" Class="ci-col-xl" />
         <SortHeader Title="@L["QueuedAt"]" SortBy="r => r.QueuedAt" />
-        <SortHeader Title="@L["Duration"]" SortBy="r => r.DurationSeconds" />
-        <SortHeader Title="@L["FilesDiscovered"]" SortBy="r => r.FilesDiscovered" Numeric="true" />
-        <SortHeader Title="@L["FilesChangedShort"]" SortBy="r => r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed" Numeric="true" />
+        <SortHeader Title="@L["Duration"]" SortBy="r => r.DurationSeconds" Class="ci-col-lg" />
+        <SortHeader Title="@L["FilesDiscovered"]" SortBy="r => r.FilesDiscovered" Numeric="true" Class="ci-col-lg" />
+        <SortHeader Title="@L["FilesChangedShort"]" SortBy="r => r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed" Numeric="true" Class="ci-col-lg" />
         <SortHeader Title="@L["FilesFailed"]" SortBy="r => r.FilesFailed" Numeric="true" />
-        <SortHeader Title="@L["Entities"]" SortBy="r => r.EntitiesExtracted" Numeric="true" />
-        <SortHeader Title="@L["Relationships"]" SortBy="r => r.RelationsExtracted" Numeric="true" />
-        <SortHeader Title="@L["Embedded"]" SortBy="r => r.ChunksEmbedded" Numeric="true" />
-        <th scope="col">@L["RequestedBy"]</th>
+        <SortHeader Title="@L["Entities"]" SortBy="r => r.EntitiesExtracted" Numeric="true" Class="ci-col-xl" />
+        <SortHeader Title="@L["Relationships"]" SortBy="r => r.RelationsExtracted" Numeric="true" Class="ci-col-xxl" />
+        <SortHeader Title="@L["Embedded"]" SortBy="r => r.ChunksEmbedded" Numeric="true" Class="ci-col-xxl" />
+        <th scope="col" class="ci-col-xxl">@L["RequestedBy"]</th>
         <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
     </HeaderContent>
     <RowTemplate>
@@ -29,17 +31,25 @@
                 {
                     <Badge>@L["FullRebuild"]</Badge>
                 }
+                @if (ShowProject)
+                {
+                    <a href="@Ui.ProjectUrl(context.ProjectId)" class="ci-mono ci-small ci-merge-sm">@context.ProjectId</a>
+                }
             </div>
         </td>
         @if (ShowProject)
         {
-            <td><a href="@Ui.ProjectUrl(context.ProjectId)" class="ci-mono">@context.ProjectId</a></td>
+            <td class="ci-col-sm"><a href="@Ui.ProjectUrl(context.ProjectId)" class="ci-mono">@context.ProjectId</a></td>
         }
-        <td>@TriggerLabel(context.Trigger)</td>
-        <td class="ci-nowrap">@Ui.Date(context.QueuedAt)</td>
-        <td class="ci-nowrap ci-mono">@Durations.Format(L, context.DurationSeconds)</td>
-        <td class="ci-num">@context.FilesDiscovered.ToString("N0")</td>
-        <td class="ci-num"><span title="@ChangeTooltip(context)">@((context.FilesAdded + context.FilesChanged + context.FilesDeleted + context.FilesRenamed).ToString("N0"))</span></td>
+        <td class="ci-col-xl">@TriggerLabel(context.Trigger)</td>
+        <td>
+            <span class="ci-nowrap">@Ui.Date(context.QueuedAt)</span>
+            <div class="ci-cell-sub ci-merge-xl">@TriggerLabel(context.Trigger)</div>
+            <div class="ci-cell-sub ci-merge-lg ci-nowrap ci-mono">@Durations.Format(L, context.DurationSeconds)</div>
+        </td>
+        <td class="ci-nowrap ci-mono ci-col-lg">@Durations.Format(L, context.DurationSeconds)</td>
+        <td class="ci-num ci-col-lg">@context.FilesDiscovered.ToString("N0")</td>
+        <td class="ci-num ci-col-lg"><span title="@ChangeTooltip(context)">@((context.FilesAdded + context.FilesChanged + context.FilesDeleted + context.FilesRenamed).ToString("N0"))</span></td>
         <td class="ci-num">
             @if (context.FilesFailed > 0)
             {
@@ -50,10 +60,10 @@
                 <span>0</span>
             }
         </td>
-        <td class="ci-num">@context.EntitiesExtracted.ToString("N0")</td>
-        <td class="ci-num">@context.RelationsExtracted.ToString("N0")</td>
-        <td class="ci-num"><span title="@L["EmbeddingsPendingCount", context.EmbeddingsPending]">@context.ChunksEmbedded.ToString("N0")</span></td>
-        <td>@(context.RequestedBy ?? "–")</td>
+        <td class="ci-num ci-col-xl">@context.EntitiesExtracted.ToString("N0")</td>
+        <td class="ci-num ci-col-xxl">@context.RelationsExtracted.ToString("N0")</td>
+        <td class="ci-num ci-col-xxl"><span title="@L["EmbeddingsPendingCount", context.EmbeddingsPending]">@context.ChunksEmbedded.ToString("N0")</span></td>
+        <td class="ci-col-xxl"><Truncated Text="@(context.RequestedBy ?? "–")" MaxWidth="16ch" /></td>
         <td class="ci-actions">
             <div class="ci-cluster ci-cluster-end">
                 @if (!string.IsNullOrEmpty(context.Error) || !string.IsNullOrEmpty(context.Summary))
@@ -64,17 +74,19 @@
                         </span>
                     </Tooltip>
                 }
-                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.FileText" Href="@MonitoringUi.RunUrl(context.Id)"
-                        AriaLabel="@L["OpenRunLogOf", context.ProjectId, Ui.Date(context.QueuedAt)]" data-testid="run-log-link">@L["RunLog"]</Button>
-                @if (OnSelect.HasDelegate)
-                {
-                    <Button Size="ControlSize.Small" Variant="@(context.Id == SelectedRunId ? ButtonVariant.Secondary : ButtonVariant.Ghost)" Pressed="@(context.Id == SelectedRunId)"
-                            OnClick="() => OnSelect.InvokeAsync(context)" Icon="@Icons.Filter">@L["ShowDiagnostics"]</Button>
-                }
-                @if (OnCancel.HasDelegate && context.Status is "Queued" or "Running" && (CanCancel?.Invoke(context) ?? true))
-                {
-                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Stop" OnClick="() => OnCancel.InvokeAsync(context)">@L["CancelRun"]</Button>
-                }
+                <RowActions LabelsFrom="xxl" MenuBelow="md" MenuLabel="@L["RunActionsFor", context.ProjectId, Ui.Date(context.QueuedAt)]">
+                    <RowAction Icon="@Icons.FileText" Label="@L["RunLog"]" Href="@MonitoringUi.RunUrl(context.Id)"
+                               AriaLabel="@L["OpenRunLogOf", context.ProjectId, Ui.Date(context.QueuedAt)]" data-testid="run-log-link" />
+                    @if (OnSelect.HasDelegate)
+                    {
+                        <RowAction Icon="@Icons.Filter" Label="@L["ShowDiagnostics"]" Variant="@(context.Id == SelectedRunId ? ButtonVariant.Secondary : ButtonVariant.Ghost)"
+                                   Pressed="@(context.Id == SelectedRunId)" OnClick="() => OnSelect.InvokeAsync(context)" />
+                    }
+                    @if (OnCancel.HasDelegate && context.Status is "Queued" or "Running" && (CanCancel?.Invoke(context) ?? true))
+                    {
+                        <RowAction Icon="@Icons.Stop" Label="@L["CancelRun"]" Variant="ButtonVariant.Danger" OnClick="() => OnCancel.InvokeAsync(context)" />
+                    }
+                </RowActions>
             </div>
         </td>
     </RowTemplate>

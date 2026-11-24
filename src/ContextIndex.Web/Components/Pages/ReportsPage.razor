@@ -96,29 +96,29 @@
         </div>
 
         <Section Title="@L["PerProject"]" Flush="true">
-            <DataTable Items="stats.PerProject" Caption="@L["PerProject"]" MinWidth="1000px" Key="r => r.ProjectId">
+            <DataTable Items="stats.PerProject" Caption="@L["PerProject"]" MinWidth="320px" Key="r => r.ProjectId">
                 <HeaderContent>
                     <SortHeader Title="@L["Project"]" SortBy="r => r.Name" />
                     <SortHeader Title="@L["FilesIndexed"]" SortBy="r => r.Documents" Numeric="true" />
-                    <SortHeader Title="@L["Entities"]" SortBy="r => r.Entities" Numeric="true" />
-                    <SortHeader Title="@L["Relationships"]" SortBy="r => r.Relations" Numeric="true" />
-                    <SortHeader Title="@L["Unresolved"]" SortBy="r => r.UnresolvedRelations" Numeric="true" />
-                    <SortHeader Title="@L["Embeddings"]" SortBy="r => r.EmbeddingCoverage" Numeric="true" />
-                    <SortHeader Title="@L["Content"]" SortBy="r => r.ContentBytes" Numeric="true" />
-                    <SortHeader Title="@L["FailedRuns"]" SortBy="r => r.FailedRuns" Numeric="true" />
-                    <SortHeader Title="@L["FileErrors"]" SortBy="r => r.FileErrors" Numeric="true" />
+                    <SortHeader Title="@L["Entities"]" SortBy="r => r.Entities" Numeric="true" Class="ci-col-md" />
+                    <SortHeader Title="@L["Relationships"]" SortBy="r => r.Relations" Numeric="true" Class="ci-col-xl" />
+                    <SortHeader Title="@L["Unresolved"]" SortBy="r => r.UnresolvedRelations" Numeric="true" Class="ci-col-xxl" />
+                    <SortHeader Title="@L["Embeddings"]" SortBy="r => r.EmbeddingCoverage" Numeric="true" Class="ci-col-lg" />
+                    <SortHeader Title="@L["Content"]" SortBy="r => r.ContentBytes" Numeric="true" Class="ci-col-xl" />
+                    <SortHeader Title="@L["FailedRuns"]" SortBy="r => r.FailedRuns" Numeric="true" Class="ci-col-md" />
+                    <SortHeader Title="@L["FileErrors"]" SortBy="r => r.FileErrors" Numeric="true" Class="ci-col-lg" />
                     <SortHeader Title="@L["LastSuccessfulIndex"]" SortBy="r => r.LastSuccessfulIndex" />
                 </HeaderContent>
                 <RowTemplate>
                     <td><a href="@Ui.ProjectUrl(context.ProjectId)" class="ci-cell-title">@context.Name</a></td>
                     <td class="ci-num">@context.Documents.ToString("N0")</td>
-                    <td class="ci-num">@context.Entities.ToString("N0")</td>
-                    <td class="ci-num">@context.Relations.ToString("N0")</td>
-                    <td class="ci-num">@context.UnresolvedRelations.ToString("N0")</td>
-                    <td class="ci-num">@context.EmbeddingCoverage.ToString("0.0") %</td>
-                    <td class="ci-num">@Ui.Bytes(context.ContentBytes)</td>
-                    <td class="ci-num">@context.FailedRuns</td>
-                    <td class="ci-num">@context.FileErrors</td>
+                    <td class="ci-num ci-col-md">@context.Entities.ToString("N0")</td>
+                    <td class="ci-num ci-col-xl">@context.Relations.ToString("N0")</td>
+                    <td class="ci-num ci-col-xxl">@context.UnresolvedRelations.ToString("N0")</td>
+                    <td class="ci-num ci-nowrap ci-col-lg">@context.EmbeddingCoverage.ToString("0.0") %</td>
+                    <td class="ci-num ci-nowrap ci-col-xl">@Ui.Bytes(context.ContentBytes)</td>
+                    <td class="ci-num ci-col-md">@context.FailedRuns</td>
+                    <td class="ci-num ci-col-lg">@context.FileErrors</td>
                     <td class="ci-nowrap">@Ui.Date(context.LastSuccessfulIndex)</td>
                 </RowTemplate>
                 <EmptyContent><span class="ci-muted">@L["NoProjectsYet"]</span></EmptyContent>
