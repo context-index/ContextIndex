@@ -95,13 +95,14 @@ public sealed class EmbeddingSpeedApiTests(EmbeddingSpeedApiTests.Fixture fixtur
         var models = overview.GetProperty("models").EnumerateArray().ToDictionary(m => m.GetProperty("modelId").GetString()!);
         Assert.Equal(ModelCatalog.Models.Select(m => m.Id), models.Keys);
 
-        // fp16: fastest on the RTX 5080, estimated from the reference measurement; the integrated GPU is a rough estimate.
+        // fp16: fastest on the RTX 5080, estimated from the reference measurement; not allowed on the integrated GPU (GPU resets).
         var fp16 = Devices(models[ModelCatalog.Fp16ModelId]);
         Assert.Equal(["cpu", Nvidia, Amd], fp16.Keys);
         Assert.Equal(Nvidia, models[ModelCatalog.Fp16ModelId].GetProperty("fastest").GetString());
         Assert.True(fp16[Nvidia].GetProperty("fastest").GetBoolean());
         Assert.Equal(EmbeddingSpeedConfidence.Estimated, fp16[Nvidia].GetProperty("confidence").GetString());
-        Assert.Equal(EmbeddingSpeedConfidence.Rough, fp16[Amd].GetProperty("confidence").GetString());
+        Assert.Equal(EmbeddingHardwareReasons.IntegratedFp16, fp16[Amd].GetProperty("reason").GetString());
+        Assert.False(fp16[Amd].GetProperty("available").GetBoolean());
         Assert.True(fp16[Nvidia].GetProperty("typicalSeconds").GetDouble() > 0);
 
         // Server profiles are not listed; the default and the fp16 profile with the device they are to run on.

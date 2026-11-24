@@ -179,6 +179,8 @@ public sealed class DirectMlDownloader(HttpClient http)
     internal const string DownloadManifestName = "download.json";
     private const int MaxJsonBytes = 4 << 20;
     private const int MaxLicenseBytes = 512 << 10;
+    /// <summary>The largest DirectML.dll extracted (18.5 MB in 1.15.4).</summary>
+    private const long MaxDllBytes = 128L << 20;
 
     /// <summary>The verified package's licence and hashes; the package is kept in <paramref name="directory"/> until it is installed or discarded.</summary>
     public async Task<DirectMlDownload> DownloadAsync(string feed, string directory, string architectureFolder, CancellationToken cancellationToken)
@@ -211,7 +213,7 @@ public sealed class DirectMlDownloader(HttpClient http)
         Directory.CreateDirectory(directory);
         var target = Path.Combine(directory, PackageFileName);
         var partial = target + ".partial";
-        var url = new Uri($"{packages.TrimEnd('/')}/{id}/{version}/{id}.{version}.nupkg");
+        var url = RequireHttps(new Uri($"{packages.TrimEnd('/')}/{id}/{version}/{id}.{version}.nupkg"));
         long bytes = 0;
         string actual;
         try
@@ -263,8 +265,9 @@ public sealed class DirectMlDownloader(HttpClient http)
     internal static string ReadPackage(string package, string architectureFolder)
     {
         using var zip = ZipFile.OpenRead(package);
-        if (zip.GetEntry($"bin/{architectureFolder}/{DirectMlRuntime.FileName}") is null)
+        if (zip.GetEntry($"bin/{architectureFolder}/{DirectMlRuntime.FileName}") is not { } dll)
             throw new InvalidDataException($"the package has no {DirectMlRuntime.FileName} for {architectureFolder}");
+        if (dll.Length > MaxDllBytes) throw new InvalidDataException($"{DirectMlRuntime.FileName} is larger than expected");
         var entry = zip.GetEntry(LicenseFile(zip)) ?? throw new InvalidDataException("the package has no licence file");
         if (entry.Length > MaxLicenseBytes) throw new InvalidDataException("the licence file is larger than expected");
         using var reader = new StreamReader(entry.Open(), Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
@@ -300,9 +303,13 @@ public sealed class DirectMlDownloader(HttpClient http)
         return Convert.ToBase64String(await SHA512.HashDataAsync(stream, cancellationToken));
     }
 
+    /// <summary>Feeds are read over HTTPS only (plain HTTP on loopback, a local mirror).</summary>
+    private static Uri RequireHttps(Uri url) =>
+        url.Scheme == Uri.UriSchemeHttps || (url.Scheme == Uri.UriSchemeHttp && url.IsLoopback) ? url : throw new InvalidDataException($"only HTTPS feeds are used ({url})");
+
     private async Task<JsonNode> GetJsonAsync(Uri url, CancellationToken cancellationToken)
     {
-        if (url.Scheme != Uri.UriSchemeHttps && !url.IsLoopback) throw new InvalidDataException($"only HTTPS feeds are used ({url})");
+        RequireHttps(url);
         using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         response.EnsureSuccessStatusCode();
         if (response.Content.Headers.ContentLength is > MaxJsonBytes) throw new InvalidDataException($"{url} is larger than expected");
