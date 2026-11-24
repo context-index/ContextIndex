@@ -75,7 +75,9 @@ async function exportCopy(ref) {
   mkdirSync(target, {recursive: true});
   // git archive | tar -x: only img/docs, no .git, no other files of the branch.
   await new Promise((resolve, reject) => {
-    const archive = spawn('git', ['archive', '--format=tar', ref, 'img/docs'], {cwd: site, stdio: ['ignore', 'pipe', 'inherit']});
+    // From the repository's top: the path is the branch's own (img/docs), not one below website/.
+    const top = git(['rev-parse', '--show-toplevel']);
+    const archive = spawn('git', ['archive', '--format=tar', ref, 'img/docs'], {cwd: top, stdio: ['ignore', 'pipe', 'inherit']});
     const tar = spawn('tar', ['-x', '-f', '-', '-C', target.replaceAll('\\', '/')], {stdio: ['pipe', 'inherit', 'inherit']});
     archive.stdout.pipe(tar.stdin);
     let pending = 2;
