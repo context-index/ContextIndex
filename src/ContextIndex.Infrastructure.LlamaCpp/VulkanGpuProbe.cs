@@ -209,13 +209,13 @@ internal static class VulkanNative
             long? free = null;
             if (best >= 0 && memoryProperties2 is not null && apiVersion >= ((1u << 22) | (1u << 12)) && HasExtension(device, extensions, "VK_EXT_memory_budget"))
                 free = Budget(device, memoryProperties2, best);
-            var (uuid, driverUuid, pci) = properties2 is not null && apiVersion >= ((1u << 22) | (1u << 12))
+            var (uuid, driverUuid, pci, luid) = properties2 is not null && apiVersion >= ((1u << 22) | (1u << 12))
                 ? Identity(device, properties2, HasExtension(device, extensions, "VK_EXT_pci_bus_info"))
-                : (null, null, null);
+                : (null, null, null, null);
             return new GpuDevice
             {
                 Index = index, Name = name.Length == 0 ? $"Vulkan device {index}" : name, Kind = kind, VendorId = vendor, DeviceId = deviceId, DriverVersion = driverVersion, ApiVersion = Version(apiVersion),
-                MemoryBytes = bestSize, FreeMemoryBytes = free, Uuid = uuid, DriverUuid = driverUuid, PciAddress = pci,
+                MemoryBytes = bestSize, FreeMemoryBytes = free, Uuid = uuid, DriverUuid = driverUuid, PciAddress = pci, Luid = luid,
                 // ggml's Vulkan backend requires Vulkan 1.2; software renderers (llvmpipe, SwiftShader) report the CPU type.
                 Supported = apiVersion >= ((1u << 22) | (2u << 12)) && kind != GpuDeviceKind.Cpu,
             };
@@ -254,9 +254,9 @@ internal static class VulkanNative
 
     /// <summary>
     /// VkPhysicalDeviceProperties2 with VkPhysicalDeviceIDProperties chained (and VkPhysicalDevicePCIBusInfoPropertiesEXT when the extension is
-    /// present): the device and driver UUIDs and the PCI address. Never throws (a driver without them reports nulls).
+    /// present): the device and driver UUIDs, the PCI address and, on Windows, the adapter LUID. Never throws (a driver without them reports nulls).
     /// </summary>
-    private static (string? Uuid, string? DriverUuid, string? Pci) Identity(IntPtr device, GetPropertiesFn properties2, bool pciBusInfo)
+    private static (string? Uuid, string? DriverUuid, string? Pci, string? Luid) Identity(IntPtr device, GetPropertiesFn properties2, bool pciBusInfo)
     {
         var properties = Marshal.AllocHGlobal(4096);
         var id = Marshal.AllocHGlobal(256);
@@ -280,6 +280,10 @@ internal static class VulkanNative
             Marshal.Copy(id + 16, bytes, 0, 32);
             var uuid = DeviceIdentity.Hex(bytes.AsSpan(0, 16));
             var driver = DeviceIdentity.Hex(bytes.AsSpan(16, 16));
+            // deviceLUID[8] at 48 (a Windows LUID: LowPart, HighPart), deviceNodeMask at 56, deviceLUIDValid at 60.
+            string? luid = null;
+            if (Marshal.ReadInt32(id, 60) != 0)
+                luid = DeviceIdentity.Luid(((long)Marshal.ReadInt32(id, 52) << 32) | (uint)Marshal.ReadInt32(id, 48));
             string? address = null;
             if (pciBusInfo)
             {
@@ -290,11 +294,11 @@ internal static class VulkanNative
                 var function = (uint)Marshal.ReadInt32(pci, 28);
                 if (domain != 0 || bus != 0 || slot != 0 || function != 0) address = DeviceIdentity.Pci(domain, bus, slot, function);
             }
-            return (uuid, driver, address);
+            return (uuid, driver, address, luid);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            return (null, null, null);
+            return (null, null, null, null);
         }
         finally
         {

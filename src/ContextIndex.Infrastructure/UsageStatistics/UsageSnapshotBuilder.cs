@@ -117,6 +117,7 @@ public sealed class UsageSnapshotBuilder(IServiceProvider services, ILogger<Usag
         // Models installed from Hugging Face count as their class only (never the repository: it can be private or confidential).
         if (HfEmbeddingModels.All.Count > 0) embeddingModels.Add(UsageClasses.HuggingFaceEmbeddingModel);
         embeddingModels.Sort(StringComparer.Ordinal);
+        var hardware = await EmbeddingHardwareAsync(db, cancellationToken);
 
         var state = new UsageState
         {
@@ -130,6 +131,9 @@ public sealed class UsageSnapshotBuilder(IServiceProvider services, ILogger<Usag
             InstalledChatModels = chatModels.ToList(),
             InstalledEmbeddingModels = embeddingModels,
             ChatModelPlacements = placements,
+            EmbeddingDeviceChoices = hardware.Choices,
+            EmbeddingDevices = hardware.Devices,
+            EmbeddingFallbacks = hardware.Fallbacks,
             ApprovedPlugins = await db.PluginApprovals.AsNoTracking().CountAsync(p => p.RevokedAt == null, cancellationToken),
             RequestAnalytics = services.GetService<RequestTelemetry>()?.Enabled ?? false,
         };
@@ -161,6 +165,21 @@ public sealed class UsageSnapshotBuilder(IServiceProvider services, ILogger<Usag
             result[choice]++;
         }
         return result;
+    }
+
+    /// <summary>The hardware classes of the local embedding models in use (every class listed, zero included).</summary>
+    private async Task<EmbeddingHardwareUsageState> EmbeddingHardwareAsync(ContextIndexDbContext db, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await EmbeddingHardwareUsage.CountAsync(services, db, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "Embedding hardware unavailable for the usage statistics");
+            static IReadOnlyDictionary<string, int> Zero(IReadOnlyList<string> keys) => new SortedDictionary<string, int>(keys.ToDictionary(k => k, _ => 0), StringComparer.Ordinal);
+            return new EmbeddingHardwareUsageState(Zero(EmbeddingHardwareUsage.ChoiceClasses), Zero(EmbeddingHardwareUsage.DeviceClasses), Zero(EmbeddingHardwareUsage.FallbackClasses));
+        }
     }
 
     /// <summary>The provider of installed (local llama.cpp) chat models.</summary>

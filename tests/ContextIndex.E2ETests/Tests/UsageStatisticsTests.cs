@@ -66,6 +66,9 @@ public sealed class UsageStatisticsTests(SeededServerFixture fixture, Playwright
         // The placement setting of the installed chat models, as counts per class (no model names).
         await Expect(Page.Locator("[data-testid=usage-preview] code")).ToContainTextAsync("\"chatModelPlacements\"");
         await Expect(Page.Locator("[data-testid=usage-preview] code")).ToContainTextAsync("\"pinned-gpu\": 0");
+        // The hardware of the local embedding models, as counts per class (no profile, model or GPU names).
+        await Expect(Page.Locator("[data-testid=usage-preview] code")).ToContainTextAsync("\"embeddingDeviceChoices\"");
+        await Expect(Page.Locator("[data-testid=usage-preview] code")).ToContainTextAsync("\"embeddingFallbacks\"");
         await Expect(Page.Locator("[data-testid=usage-feature-usage]")).ToBeCheckedAsync();
         await Expect(Page.Locator("[data-testid=usage-chain]")).ToHaveAttributeAsync("data-verified", "true");
 

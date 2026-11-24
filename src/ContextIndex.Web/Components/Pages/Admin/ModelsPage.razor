@@ -90,6 +90,10 @@
                                 {
                                     <p class="ci-m0 ci-xs">@L["ModelInUseBy", string.Join(", ", users.Select(u => u.Profile.DisplayName))]</p>
                                 }
+                                @if (hardware?.Catalog.FirstOrDefault(c => c.ModelId == model.Id) is { } compatibility)
+                                {
+                                    <ModelHardwareCompatibility Compatibility="compatibility" Threads="hardware.CpuThreads" GpuUnavailableReason="@hardware.GpuUnavailableReason" />
+                                }
                             </div>
                             <div class="ci-cluster ci-cluster-end">
                                 @if (state.Downloading)
@@ -230,6 +234,11 @@
         </DataTable>
     </Section>
     </div>
+    </TabPanel>
+    <TabPanel Key="@HardwareTab" Title="@L["EmbeddingTabHardware"]" Icon="@Icons.Chip">
+        <EmbeddingHardwarePanel Overview="hardware" Error="@hardwareError" Refreshing="hardwareRefreshing" Busy="hardwareBusy" LoadResults="hardwareLoads"
+                                OnDefaultChange="DefaultDeviceChangedAsync" OnProfileChange="ProfileDeviceChangedAsync" OnLoad="LoadNowAsync"
+                                OnRefresh="() => LoadHardwareAsync(refresh: true)" />
     </TabPanel>
     <TabPanel Key="@ProjectsTab" Title="@L["EmbeddingTabProjects"]" Icon="@Icons.Folder" Count="@overview?.Projects.Count">
         <Section Title="@L["ProjectEmbeddingsTitle"]" Description="@L["ProjectEmbeddingsHint"]">
@@ -375,6 +384,7 @@
 @code {
     private const string ModelsTab = "models";
     private const string ProjectsTab = "projects";
+    private const string HardwareTab = "hardware";
     private const string OllamaModelExample = "bge-m3";
     private const string OpenAiModelExample = "text-embedding-nomic-embed-text-v1.5";
     private const string OllamaEndpoint = "http://localhost:11434";
@@ -400,6 +410,7 @@
         RefreshStates();
         await LoadProfilesAsync();
         await LoadUsageAsync();
+        await LoadHardwareAsync(refresh: false);
         if (states.Values.Any(s => s.Downloading)) StartPolling();
     }
 
@@ -418,7 +429,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        tab = TabParameter == ProjectsTab ? ProjectsTab : ModelsTab;
+        tab = TabParameter is ProjectsTab or HardwareTab ? TabParameter : ModelsTab;
         search = string.IsNullOrWhiteSpace(SearchParameter) ? null : SearchParameter;
         modelFilter = string.IsNullOrWhiteSpace(ModelParameter) ? null : ModelParameter;
         if (tab == ProjectsTab && overview is null && !overviewLoading) await LoadOverviewAsync();
@@ -433,9 +444,10 @@
 
     private async Task TabChangedAsync(string key)
     {
-        tab = key == ProjectsTab ? ProjectsTab : ModelsTab;
+        tab = key is ProjectsTab or HardwareTab ? key : ModelsTab;
         UpdateUrl();
         if (tab == ProjectsTab) await LoadOverviewAsync();
+        if (tab == HardwareTab) await LoadHardwareAsync(refresh: false);
     }
 
     private Task SearchChangedAsync(string? value)
@@ -706,7 +718,88 @@
         }), L["ProfileDeleted", profile.DisplayName]);
         if (!ok) return;
         Embeddings.Invalidate();
+        await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<EmbeddingHardwareService>().ForgetProfileAsync(profile.Id, scope.DisplayName, ct)));
         await LoadProfilesAsync();
+        await LoadHardwareAsync(refresh: false);
+    }
+
+    // ---- Hardware: where the local models run (default and per profile), gated options, "Load now" ----
+
+    private EmbeddingHardwareOverview? hardware;
+    private string? hardwareError;
+    private bool hardwareRefreshing;
+    private readonly HashSet<string> hardwareBusy = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (bool Ok, string Message)> hardwareLoads = new(StringComparer.Ordinal);
+
+    private async Task LoadHardwareAsync(bool refresh)
+    {
+        hardwareRefreshing = refresh;
+        hardwareError = null;
+        try
+        {
+            hardware = await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingHardwareService>().GetOverviewAsync(scope, refresh, ct));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            hardwareError = L.Localize(ex.Message);
+        }
+        finally
+        {
+            hardwareRefreshing = false;
+        }
+#pragma warning disable BL0012
+        StateHasChanged();
+#pragma warning restore BL0012
+    }
+
+    private Task DefaultDeviceChangedAsync(string device) =>
+        ChangeHardwareAsync(EmbeddingHardwarePanel.DefaultKey, (sp, scope, ct) => sp.Get<EmbeddingHardwareService>().SetDefaultAsync(scope, device, ct));
+
+    private Task ProfileDeviceChangedAsync((string ProfileId, string? Device) change) =>
+        ChangeHardwareAsync(change.ProfileId, (sp, scope, ct) => sp.Get<EmbeddingHardwareService>().SetProfileAsync(scope, change.ProfileId, change.Device, ct));
+
+    private async Task ChangeHardwareAsync(string key, Func<IServiceProvider, AccessScope, CancellationToken, Task<EmbeddingHardwareChangeResult>> change)
+    {
+        hardwareBusy.Add(key);
+        EmbeddingHardwareChangeResult? result = null;
+        await TryAsync(async () => result = await QueryAdminAsync(change));
+        hardwareBusy.Remove(key);
+        if (result is { Changed: true })
+            Toast.Success(result.Applies == EmbeddingHardwareApplies.Reload ? L["EmbHwAppliesReload"] : L["EmbHwAppliesNextUse"]);
+        await LoadHardwareAsync(refresh: false);
+    }
+
+    /// <summary>Loads the profile's model now (a short test embedding, audited like the profile test) and shows where it runs.</summary>
+    private async Task LoadNowAsync(string profileId)
+    {
+        hardwareBusy.Add(profileId);
+        hardwareLoads.Remove(profileId);
+        (bool Ok, string Message) outcome;
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(Aborted);
+            timeout.CancelAfter(TimeSpan.FromSeconds(120));
+            await RequireAdministratorAsync();
+            var provider = await Embeddings.GetProviderAsync(profileId, timeout.Token);
+            if (provider is null) outcome = (false, L["ProfileDisabledOrMissing"]);
+            else if (await provider.CheckAvailabilityAsync(timeout.Token) is { Available: false } unavailable) outcome = (false, unavailable.Message);
+            else
+            {
+                await InBackgroundAsync(ct => provider.EmbedAsync(["ContextIndex embedding test: Bestellung storniert / order cancelled."], EmbeddingPurpose.Query, ct));
+                outcome = (true, (await provider.CheckAvailabilityAsync(timeout.Token)).Message);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !Aborted.IsCancellationRequested)
+        {
+            outcome = (false, ex.Message);
+        }
+        hardwareLoads[profileId] = outcome;
+        hardwareBusy.Remove(profileId);
+        await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+        {
+            Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-profile.tested", Target = profileId, Success = outcome.Ok, Details = outcome.Message,
+        }, ct)));
+        await LoadHardwareAsync(refresh: false);
     }
 
     private async Task TestAsync(EmbeddingProfile profile)

@@ -72,6 +72,24 @@
           "propertyNames": { "enum": ["automatic", "pinned-gpu", "pinned-cpu", "plugin"] },
           "additionalProperties": { "type": "integer", "minimum": 0 }
         },
+        "embeddingDeviceChoices": {
+          "type": "object",
+          "description": "Optional (added within schemas 1 and 2): local embedding profiles in use per hardware choice (following the default or their own). Counts only.",
+          "propertyNames": { "enum": ["default-auto", "default-cpu", "default-gpu", "own-auto", "own-cpu", "own-gpu"] },
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "embeddingDevices": {
+          "type": "object",
+          "description": "Optional (added within schemas 1 and 2): local embedding profiles in use per device class they run on. Counts only; no GPU name or id.",
+          "propertyNames": { "enum": ["cpu", "gpu-nvidia-discrete", "gpu-nvidia-integrated", "gpu-nvidia-other", "gpu-amd-discrete", "gpu-amd-integrated", "gpu-amd-other", "gpu-intel-discrete", "gpu-intel-integrated", "gpu-intel-other", "gpu-other-discrete", "gpu-other-integrated", "gpu-other-other"] },
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "embeddingFallbacks": {
+          "type": "object",
+          "description": "Optional (added within schemas 1 and 2): local embedding profiles that wanted a GPU but do not run on it, per reason class. Counts only.",
+          "propertyNames": { "enum": ["unsupported-os", "no-directml", "no-device", "device-missing", "load-failed", "device-lost", "gpu-memory"] },
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
         "approvedPlugins": { "type": "integer", "minimum": 0 },
         "requestAnalytics": { "type": "boolean" }
       }

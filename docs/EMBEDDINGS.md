@@ -252,6 +252,28 @@ and the [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use
 downloads the model only after an administrator ticks the acceptance box; the CLI and the API require `--accept-license` /
 `acceptLicense=true`. Every acceptance is recorded in the audit log (`model.license-accepted`).
 
+## Hardware: CPU or GPU
+
+Local (ONNX) models run on the CPU or, in Windows builds with DirectML, on a GPU. **Administration → Embedding models → Hardware**
+sets a default for all local models (*Automatic*, *CPU* or one GPU) and, per embedding profile, its own choice; it lists the
+detected GPUs with their DirectML adapter and chat (Vulkan) device, where each profile's model will run (with the reason when not
+on a GPU) and where the loaded model runs now. Options that cannot work here are disabled with the reason; each catalog model
+also shows, before its download, where it could run on this machine (CPU memory, GPU memory needed per GPU). Changes apply
+without a restart. Details: [CONFIGURATION.md](CONFIGURATION.md#gpu-acceleration-windows-optional).
+
+Measured on one laptop (Ryzen AI 9 HX 370 with 12 inference threads, RTX 5080 Laptop GPU, Radeon 890M; 774 passages of 1,000
+characters from this repository's docs; other programs were running, so expect ±20 % between runs;
+`OnnxAccelerationTests.Measure_cpu_and_gpu_throughput` repeats it):
+
+| Model | CPU | RTX 5080 (DirectML) | Radeon 890M (DirectML) |
+|---|---|---|---|
+| multilingual-e5-small int8 | 46–57 chunks/s | 146–160 chunks/s | 12–13 chunks/s |
+| multilingual-e5-small fp16 | 25–32 chunks/s | 320–470 chunks/s | GPU reset ("GPU will not respond") on full batches; the model continues on the CPU |
+
+The int8 models are made for the CPU; a fast discrete GPU still runs them about 3× faster, an integrated GPU about 4× slower. The
+fp16 model is the one *Automatic* puts on a discrete GPU (10–15× the CPU here; the int8 model on the DirectML build's CPU path measured within 10 % of the CPU build). A GPU that fails during embedding is not used
+again for that model until its hardware choice changes; the embedding continues on the CPU.
+
 ## Servers instead of the built-in provider
 
 For GPU servers or models outside the catalog, create a profile with the **Ollama** provider (e.g. `bge-m3`,

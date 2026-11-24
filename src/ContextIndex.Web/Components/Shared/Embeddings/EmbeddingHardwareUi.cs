@@ -1,0 +1,93 @@
+using System.Globalization;
+using ContextIndex.Infrastructure.Embeddings;
+using ContextIndex.Modules.Chat.Runtime;
+using Microsoft.Extensions.Localization;
+
+namespace ContextIndex.Web.Components.Shared.Embeddings;
+
+/// <summary>Localized texts of the embedding hardware: options, placements, reasons and warnings.</summary>
+public static class EmbeddingHardwareUi
+{
+    /// <summary>Why a model runs on the CPU (or not on the chosen GPU), or why an option cannot be chosen.</summary>
+    public static string Reason(IStringLocalizer localizer, string? reason) => reason switch
+    {
+        EmbeddingHardwareReasons.ChosenCpu => localizer["EmbHwReasonChosenCpu"],
+        EmbeddingHardwareReasons.AutoCpu => localizer["EmbHwReasonAutoCpu"],
+        EmbeddingHardwareReasons.ConfigurationCpu => localizer["EmbHwReasonConfigurationCpu"],
+        EmbeddingHardwareReasons.UnsupportedOs => localizer["EmbHwReasonUnsupportedOs"],
+        EmbeddingHardwareReasons.NoDirectMl => localizer["EmbHwReasonNoDirectMl"],
+        EmbeddingHardwareReasons.NoDevice => localizer["EmbHwReasonNoDevice"],
+        EmbeddingHardwareReasons.DeviceMissing => localizer["EmbHwReasonDeviceMissing"],
+        EmbeddingHardwareReasons.LoadFailed => localizer["EmbHwReasonLoadFailed"],
+        EmbeddingHardwareReasons.DeviceLost => localizer["EmbHwReasonDeviceLost"],
+        EmbeddingHardwareReasons.GpuMemory => localizer["EmbHwReasonGpuMemory"],
+        EmbeddingHardwareReasons.AutoNoDiscrete => localizer["EmbHwReasonAutoNoDiscrete"],
+        null or "" => "",
+        _ => reason,
+    };
+
+    /// <summary>Why an option works but is usually slower.</summary>
+    public static string Warning(IStringLocalizer localizer, string? warning) => warning switch
+    {
+        EmbeddingDeviceWarnings.IntegratedGpu => localizer["EmbHwWarningIntegratedGpu"],
+        EmbeddingDeviceWarnings.CpuModel => localizer["EmbHwWarningCpuModel"],
+        EmbeddingDeviceWarnings.UntestedModel => localizer["EmbHwWarningUntestedModel"],
+        null or "" => "",
+        _ => warning,
+    };
+
+    /// <summary>Why no GPU can be chosen at all (the page's notice).</summary>
+    public static string Unavailable(IStringLocalizer localizer, string? reason) => reason switch
+    {
+        EmbeddingHardwareReasons.UnsupportedOs => localizer["EmbHwUnavailableOs"],
+        EmbeddingHardwareReasons.NoDirectMl => localizer["EmbHwUnavailableBuild"],
+        EmbeddingHardwareReasons.ConfigurationCpu => localizer["EmbHwUnavailableConfiguration"],
+        EmbeddingHardwareReasons.NoDevice => localizer["EmbHwUnavailableNoDevice"],
+        _ => Reason(localizer, reason),
+    };
+
+    /// <summary>"RTX 5080 · discrete · 16.0 GB" (integrated GPUs: their own and the shared memory).</summary>
+    public static string Gpu(IStringLocalizer localizer, EmbeddingGpu gpu)
+    {
+        var kind = gpu.Kind switch
+        {
+            GpuDeviceKind.Discrete => localizer["AiGpuKindDiscrete"].Value,
+            GpuDeviceKind.Integrated => localizer["AiGpuKindIntegrated"].Value,
+            GpuDeviceKind.Virtual => localizer["AiGpuKindVirtual"].Value,
+            _ => localizer["AiGpuKindOther"].Value,
+        };
+        var memory = gpu.DiscreteLike || gpu.SharedMemoryBytes == 0
+            ? Ui.Bytes(gpu.DedicatedMemoryBytes)
+            : localizer["EmbHwGpuMemoryShared", Ui.Bytes(gpu.DedicatedMemoryBytes), Ui.Bytes(gpu.SharedMemoryBytes)].Value;
+        return $"{GpuNames.Short(gpu.Name)} · {kind} · {memory}";
+    }
+
+    /// <summary>Where a plan puts the model: "GPU 0: RTX 5080" or "CPU (12 threads)".</summary>
+    public static string Placement(IStringLocalizer localizer, EmbeddingDevicePlan plan, int threads) =>
+        plan.Gpu is { } gpu ? localizer["EmbHwOnGpu", gpu.AdapterIndex, GpuNames.Short(gpu.Name)] : localizer["EmbHwOnCpu", threads];
+
+    /// <summary>Where a loaded model runs.</summary>
+    public static string Running(IStringLocalizer localizer, EmbeddingExecution execution) =>
+        execution.OnGpu ? localizer["EmbHwOnGpu", execution.AdapterIndex ?? 0, GpuNames.Short(execution.DeviceName)] : localizer["EmbHwOnCpu", execution.Threads];
+
+    /// <summary>
+    /// The label of an option: "Automatic (CPU)", "CPU (12 threads)", "RTX 5080 · discrete · 16.0 GB", with the reason when it cannot be chosen.
+    /// </summary>
+    public static string Option(IStringLocalizer localizer, EmbeddingDeviceOption option, int threads, string? automaticNow = null)
+    {
+        var label = option.Choice switch
+        {
+            EmbeddingDeviceChoices.Auto when option.Plan is { } plan => localizer["EmbHwOptionAutoGives", Placement(localizer, plan, threads)].Value,
+            EmbeddingDeviceChoices.Auto when automaticNow is not null => localizer["EmbHwOptionAutoGives", automaticNow].Value,
+            EmbeddingDeviceChoices.Auto => localizer["EmbHwOptionAuto"].Value,
+            EmbeddingDeviceChoices.Cpu => localizer["EmbHwOnCpu", threads].Value,
+            _ => option.Gpu is { } gpu ? localizer["EmbHwOptionGpu", gpu.AdapterIndex, Gpu(localizer, gpu)].Value : option.Choice,
+        };
+        return option.Enabled ? label : $"{label} · {Reason(localizer, option.Reason)}";
+    }
+
+    /// <summary>"16.0 GB" in the UI culture (bytes).</summary>
+    public static string Bytes(long bytes) => Ui.Bytes(bytes);
+
+    public static string Number(int value) => value.ToString("N0", CultureInfo.CurrentCulture);
+}

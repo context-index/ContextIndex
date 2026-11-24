@@ -1,0 +1,4 @@
+/* The hardware choice of local embedding models: the select and the warning of the selected option. */
+.ci-eds { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ci-eds ::deep .ci-select { max-width: 100%; text-overflow: ellipsis; }
+.ci-eds-warning { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--ci-warning-text); overflow-wrap: anywhere; }

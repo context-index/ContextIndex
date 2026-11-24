@@ -72,6 +72,7 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         Context = await Playwright.Browser.NewContextAsync(options);
         Context.SetDefaultTimeout(20_000);
         await Context.Tracing.StartAsync(new TracingStartOptions { Screenshots = true, Snapshots = true, Sources = false });
+        await Context.AddInitScriptAsync(ToastRecorder);
         Page = await Context.NewPageAsync();
         AttachListeners(Page);
     }
@@ -315,16 +316,69 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
     /// <summary>Toast notifications (status and alert live regions) containing the text.</summary>
     protected ILocator Snackbar(string text) => Page.Locator(".ci-toast").Filter(new() { HasText = text });
 
+    private const int SnackbarTimeoutMs = 15_000;
+
+    /// <summary>
+    /// Records every toast the page shows in <c>window.__ciToasts</c> (lower-case text with collapsed whitespace, and whether an
+    /// expectation has matched it). Added to each browser context, so it runs in every document before the page's own scripts.
+    /// </summary>
+    private const string ToastRecorder = """
+        (() => {
+          const log = window.__ciToasts = [];
+          const normalize = s => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+          const record = node => {
+            if (!(node instanceof Element)) return;
+            for (const toast of node.matches('.ci-toast') ? [node] : node.querySelectorAll('.ci-toast'))
+              log.push({ text: normalize(toast.textContent), matched: false });
+          };
+          new MutationObserver(mutations => { for (const m of mutations) for (const n of m.addedNodes) record(n); })
+            .observe(document, { childList: true, subtree: true });
+        })();
+        """;
+
+    /// <summary>
+    /// True once a toast containing the text is visible or was shown since the last expectation that matched it; the matching
+    /// recorded toasts are then marked, so expecting the same message again needs a new toast.
+    /// </summary>
+    private const string ToastShown = """
+        text => {
+          const normalize = s => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+          const log = window.__ciToasts || [];
+          const visible = [...document.querySelectorAll('.ci-toast')].some(t => t.checkVisibility() && normalize(t.textContent).includes(text));
+          if (!visible && !log.some(e => !e.matched && e.text.includes(text))) return false;
+          for (const e of log) if (e.text.includes(text)) e.matched = true;
+          return true;
+        }
+        """;
+
+    /// <summary>
+    /// Expects a toast containing <paramref name="text"/>. Non-error toasts disappear after <c>ToastHost.Lifetime</c> (6 s); a toast
+    /// that was shown and has expired before the expectation polled (the test process stalled under CPU load between the action and
+    /// this call) still counts, because <see cref="ToastRecorder"/> recorded it when it was added to the page.
+    /// </summary>
     protected async Task ExpectSnackbarAsync(string text)
     {
-        try
+        var needle = Regex.Replace(text, @"\s+", " ").Trim().ToLowerInvariant();
+        var until = DateTime.UtcNow.AddMilliseconds(SnackbarTimeoutMs);
+        while (true)
         {
-            await Expect(Snackbar(text).First).ToBeVisibleAsync();
-        }
-        catch (PlaywrightException ex)
-        {
-            var shown = await Page.Locator(".ci-toast").AllInnerTextsAsync();
-            throw new PlaywrightException($"Toast '{text}' not shown. Visible toasts: [{string.Join(" | ", shown)}]. {ex.Message}");
+            try
+            {
+                var remaining = Math.Max(1, (until - DateTime.UtcNow).TotalMilliseconds);
+                await Page.WaitForFunctionAsync(ToastShown, needle, new() { Timeout = (float)remaining, PollingInterval = 100 });
+                return;
+            }
+            catch (PlaywrightException ex) when (ex.Message.Contains("Execution context was destroyed", StringComparison.Ordinal) && DateTime.UtcNow < until)
+            {
+                // A full page load replaced the document: wait in the new one (whose recorder starts with it).
+            }
+            catch (Exception ex) when (ex is PlaywrightException or TimeoutException)
+            {
+                var shown = await Page.Locator(".ci-toast").AllInnerTextsAsync();
+                var recorded = await Page.EvaluateAsync<string[]?>("() => (window.__ciToasts || []).map(e => e.text)");
+                throw new PlaywrightException($"Toast '{text}' not shown. Visible toasts: [{string.Join(" | ", shown)}]. " +
+                                              $"Shown on this page: [{string.Join(" | ", recorded ?? [])}]. {ex.Message}");
+            }
         }
     }
 

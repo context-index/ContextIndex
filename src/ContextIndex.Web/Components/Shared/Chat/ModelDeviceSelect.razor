@@ -14,7 +14,7 @@
         <SelectOption Value="@ModelDevicePins.Cpu">@L["AiPlCpuOnly"]</SelectOption>
         @foreach (var gpu in Devices)
         {
-            <SelectOption Value="@ModelDevicePins.Gpu(gpu)" Disabled="@(!gpu.Supported)">@GpuLabel(gpu)</SelectOption>
+            <SelectOption Value="@ModelDevicePins.Gpu(gpu)" Disabled="@(!gpu.Supported || GpuOff)">@GpuLabel(gpu)</SelectOption>
         }
         @if (MissingPin is { } missing)
         {
@@ -90,6 +90,8 @@
     [Parameter] public EventCallback<string?> OnChange { get; set; }
     [Parameter] public EventCallback OnReload { get; set; }
 
+    private bool GpuOff => Settings.GpuAcceleration == GpuAccelerationModes.Off;
+
     /// <summary>The detected GPU the stored pin names (also a name-only pin of a device that now has the same name).</summary>
     private GpuDevice? Pinned => ModelDevicePins.DeviceIdOf(Device) is { } id ? DeviceIdentity.Find(Devices, id, DeviceName) : null;
 
@@ -117,6 +119,8 @@
         var name = GpuNames.Short(gpu.Name) + (gpu.NameOrdinal > 1 ? $" #{gpu.NameOrdinal}" : "");
         var memory = gpu.FreeMemoryBytes is { } free ? L["AiGpuFree", Ui.Bytes(free)].Value : Ui.Bytes(gpu.MemoryBytes);
         var label = $"{name} · {KindLabel(gpu.Kind)} · {memory}";
+        // GPU acceleration switched off: a GPU cannot be used by any model, so it cannot be chosen either.
+        if (gpu.Supported && GpuOff) return $"{label} · {L["AiDevUnusableGpuOff"].Value}";
         if (gpu.Supported) return label;
         var reason = gpu.Kind == GpuDeviceKind.Cpu ? L["AiDevUnusableSoftware"].Value
             : gpu.ApiVersion is { Length: > 0 } version ? L["AiDevUnusableVulkan", version].Value : L["AiGpuUnsupported"].Value;

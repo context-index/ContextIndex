@@ -322,22 +322,31 @@ public sealed class KnowledgeTools(IServiceProvider services)
         try
         {
             scope = await serviceScope.ServiceProvider.GetRequiredService<IMcpAccessContext>().GetScopeAsync(cancellationToken);
-            if (!scope.IsAuthenticated) throw new McpException("Authentication is required.");
+            if (!scope.IsAuthenticated) throw new McpToolUserException("Authentication is required.", McpToolUserException.Unauthenticated);
             var result = await action(scope with { Channel = "mcp" }, serviceScope.ServiceProvider);
             success = true;
             return result;
         }
+        // Expected errors caused by the request become McpToolUserException: the tool-call filter (McpToolCalls) answers them
+        // as an error result with the message, without the SDK's Error-level "threw an unhandled exception" entry.
         catch (AmbiguousEntityException ex)
         {
-            throw new McpException(ex.Message + " Candidates: " + string.Join(", ", ex.Candidates.Select(c => $"{c.Key} ({c.Kind}, {c.PrimaryLocation.Path}:{c.PrimaryLocation.StartLine})")));
+            throw new McpToolUserException(ex.Message + " Candidates: " + string.Join(", ", ex.Candidates.Select(c => $"{c.Key} ({c.Kind}, {c.PrimaryLocation.Path}:{c.PrimaryLocation.StartLine})")),
+                McpToolUserException.Conflict, ex);
         }
         catch (ValidationException ex)
         {
-            throw new McpException(ex.Message);
+            throw new McpToolUserException(ex.Message, McpToolUserException.Invalid, ex);
         }
         catch (Exception ex) when (ex is NotFoundException or AccessDeniedException or ArgumentException or InvalidOperationException && SafeErrors.IsUserFacing(ex))
         {
-            throw new McpException(ex.Message);
+            throw new McpToolUserException(ex.Message, ex switch
+            {
+                NotFoundException => McpToolUserException.NotFound,
+                AccessDeniedException => McpToolUserException.Forbidden,
+                ArgumentException => McpToolUserException.Invalid,
+                _ => McpToolUserException.Conflict,
+            }, ex);
         }
         catch (Exception ex) when (ex is not (OperationCanceledException or McpException))
         {
