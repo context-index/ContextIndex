@@ -166,6 +166,7 @@ public static class MonitoringUi
         "indexing.watch_failed" => localizer["NotifyIndexingWatchFailed", projectId ?? "–"],
         "embedding.unavailable" => localizer["NotifyEmbeddingUnavailable"],
         "update.available" => localizer["NotifyUpdateAvailable", fallback],
+        "update.security" => localizer["NotifySecurityUpdateAvailable", fallback],
         "database.unreachable" => localizer["NotifyDatabaseUnreachable"],
         "resource.cpu" => localizer["NotifyCpuHigh"],
         "resource.memory" => localizer["NotifyMemoryHigh"],

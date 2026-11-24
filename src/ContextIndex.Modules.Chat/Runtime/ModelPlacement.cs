@@ -137,6 +137,10 @@ public sealed record ResolvedPlacement
     public IInstanceRouter? Router { get; init; }
     public IPlacementStatusProvider? StatusProvider { get; init; }
     public IReadOnlyDictionary<string, string> Settings { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+    /// <summary>The device budgets the plan was made with (the runtime sets them; for the load's <see cref="ModelLoadSignal"/>).</summary>
+    public IReadOnlyList<DeviceBudget> Budgets { get; init; } = [];
+    /// <summary>The model's shape the plan was made with (null: unknown).</summary>
+    public ModelShape? Shape { get; init; }
 
     public bool FromPlugin => PluginId is not null;
 

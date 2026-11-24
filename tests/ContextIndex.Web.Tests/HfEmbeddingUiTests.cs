@@ -1,0 +1,161 @@
+using System.Globalization;
+using ContextIndex.Infrastructure.Embeddings;
+using ContextIndex.Web.Components.Shared.Embeddings;
+using static ContextIndex.Web.Tests.Dom;
+
+namespace ContextIndex.Web.Tests;
+
+/// <summary>
+/// The pieces of the embedding model search (Administration → Embedding models → Hugging Face): a result card (license, breadth, the
+/// tokenizer warning, ONNX exports by precision with estimated sizes, the check button) and the compatibility check list (worst first,
+/// localized from code, level and values, with the English text of the service as fallback).
+/// </summary>
+public sealed class HfEmbeddingUiTests : IAsyncDisposable
+{
+    private readonly BunitContext context = TestHost.Create();
+
+    public HfEmbeddingUiTests()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en");
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+
+    private static Dictionary<string, string> Resources(string code) =>
+        System.Xml.Linq.XDocument.Load(Path.Combine(TestHost.RepositoryRoot(), "src", "ContextIndex.Web", "Resources", code == "en" ? "SharedResource.resx" : $"SharedResource.{code}.resx"))
+            .Root!.Elements("data").ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value") ?? "", StringComparer.Ordinal);
+
+    private static readonly HfEmbeddingHit MiniLm = new("sentence-transformers/all-MiniLM-L6-v2", 120_000_000, 4_100, "apache-2.0", false, null, "sentence-similarity")
+    {
+        LibraryName = "sentence-transformers", ModelType = "bert", Parameters = 22_713_216, Languages = ["en"], HasTokenizer = true, SentenceTransformers = true,
+        OnnxFiles =
+        [
+            new("onnx/model.onnx", "fp32", null, true), new("onnx/model_O4.onnx", "fp16", "O4", true), new("onnx/model_qint8_arm64.onnx", "int8", "arm64", true),
+            new("onnx/model_qint8_avx512.onnx", "int8", "avx512", true), new("openvino/model.onnx", "fp32", null, false),
+        ],
+    };
+
+    [Fact]
+    public void A_result_card_shows_license_breadth_exports_and_opens_the_check()
+    {
+        string? checkedRepo = null;
+        var cut = context.Render<HfEmbeddingHitCard>(p => p.Add(c => c.Hit, MiniLm).Add(c => c.OnCheck, (string id) => checkedRepo = id));
+        Assert.Equal("sentence-transformers/all-MiniLM-L6-v2", One(cut, "[data-testid=hf-emb-hit]").GetAttribute("data-repo"));
+        Assert.Contains("Permissive · apache-2.0", cut.Markup, StringComparison.Ordinal);
+        Assert.Empty(cut.FindAll("[data-testid=hf-emb-no-tokenizer]"));
+        // Exports grouped by precision (int8 first), with sizes estimated from the parameters; unsupported files are not offered.
+        var variants = cut.FindAll("[data-testid=hf-emb-variant]").Select(v => v.TextContent.Trim()).ToList();
+        Assert.Equal(3, variants.Count);
+        Assert.StartsWith("int8 ×2 · ≈ ", variants[0], StringComparison.Ordinal);
+        Assert.StartsWith("fp32 · ≈ ", variants[1], StringComparison.Ordinal);
+        Assert.StartsWith("fp16 · ≈ ", variants[2], StringComparison.Ordinal);
+        One(cut, "[data-testid=hf-emb-check-button]").Click();
+        Assert.Equal(MiniLm.Id, checkedRepo);
+
+        cut.Render(p => p.Add(c => c.Hit, MiniLm with { License = "cc-by-nc-4.0", HasTokenizer = false, Gated = true }).Add(c => c.Installed, true));
+        Assert.Contains("License: cc-by-nc-4.0", cut.Markup, StringComparison.Ordinal);
+        Assert.Equal("No tokenizer.json", One(cut, "[data-testid=hf-emb-no-tokenizer]").TextContent.Trim());
+        Assert.Equal("Installed", One(cut, "[data-testid=hf-emb-installed]").TextContent.Trim());
+        Assert.Contains("Gated", cut.Markup, StringComparison.Ordinal);
+    }
+
+    private static HfCompatibility Compatibility(params HfCheck[] checks) =>
+        new() { Repository = "acme/x", Commit = new string('1', 40), Path = "onnx/model.onnx", Precision = "fp32", Checks = checks };
+
+    [Fact]
+    public void Checks_are_listed_worst_first_with_their_values()
+    {
+        var check = Compatibility(
+            new HfCheck("inputs", HfCheckLevel.Ok, ["input_ids, attention_mask"], "Inputs: input_ids, attention_mask."),
+            new HfCheck("normalize", HfCheckLevel.Info, [], "ContextIndex L2-normalizes every vector."),
+            new HfCheck("tokenizer", HfCheckLevel.Blocked, ["WordLevel", "BPE, Unigram, WordPiece"], "Tokenizer WordLevel is not supported."),
+            new HfCheck("dimensions", HfCheckLevel.Unknown, [], "The vector size is not declared."),
+            new HfCheck("max-tokens", HfCheckLevel.Warning, [], "The maximum input length is not declared."));
+        var cut = context.Render<HfEmbeddingChecks>(p => p.Add(c => c.Check, check));
+        var items = cut.FindAll("[data-testid=hf-emb-check]");
+        Assert.Equal(["Blocked", "Unknown", "Warning", "Ok", "Info"], items.Select(i => i.GetAttribute("data-level")));
+        Assert.Equal("Blocks the download:", items[0].QuerySelector(".visually-hidden")!.TextContent.Trim());
+        Assert.Equal("Tokenizer WordLevel is not supported (supported: BPE, Unigram, WordPiece).", items[0].QuerySelector(".ci-hfe-check-text")!.TextContent.Trim());
+        Assert.Equal("Inputs: input_ids, attention_mask.", items[3].QuerySelector(".ci-hfe-check-text")!.TextContent.Trim());
+        Assert.Contains("is-blocked", items[0].ClassName, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Every_check_the_rules_can_produce_has_a_text_in_every_language()
+    {
+        // Every code and level combination of the rules, collected from evaluations that reach each branch.
+        var produced = HfCheckCatalog.All();
+        Assert.True(produced.Count >= 50, $"only {produced.Count} checks");
+        foreach (var code in new[] { "en", "de", "fr", "it", "es", "pt", "el", "tr", "ar" })
+        {
+            var resources = Resources(code);
+            var missing = produced.Where(c => !resources.ContainsKey(HfEmbeddingChecks.ResourceKey(c))).Select(HfEmbeddingChecks.ResourceKey).Distinct().ToList();
+            Assert.True(missing.Count == 0, $"{code}: missing {string.Join(", ", missing)}");
+        }
+    }
+
+    [Fact]
+    public void Checks_are_shown_in_the_ui_language_and_fall_back_to_the_english_service_text()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
+        var check = Compatibility(
+            new HfCheck("memory", HfCheckLevel.Ok, ["1.2 GB", "16 GB"], "About 1.2 GB of memory needed while embedding (16 GB available)."),
+            new HfCheck("not-a-known-code", HfCheckLevel.Warning, [], "Some new rule the UI does not know yet."));
+        var cut = context.Render<HfEmbeddingChecks>(p => p.Add(c => c.Check, check));
+        Assert.Contains("Etwa 1.2 GB Arbeitsspeicher beim Embedding nötig (16 GB verfügbar).", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("Some new rule the UI does not know yet.", cut.Markup, StringComparison.Ordinal);
+    }
+}
+
+/// <summary>Runs the compatibility rules through their branches and collects every check they produce.</summary>
+internal static class HfCheckCatalog
+{
+    public static IReadOnlyList<HfCheck> All()
+    {
+        var machine = new HfMachine(16L << 30, 100L << 30, System.Runtime.InteropServices.Architecture.X64, true, false, false, 40L << 30);
+        HfEmbeddingRepository Repo(string tokenizer = "WordPiece", string? source = "tokenizer.json", IReadOnlyList<string>? pooling = null,
+            IReadOnlyList<string>? modules = null, bool dims = true, string? prefixSource = "config_sentence_transformers.json", string license = "mit") =>
+            new("acme/m", new string('1', 40), license, null, true)
+            {
+                Tokenizer = new HfRepoFile("tokenizer.json", 1000, null, new string('9', 40)), TokenizerType = tokenizer, TokenizerTypeSource = source,
+                PoolingModes = pooling ?? ["mean"], Modules = modules ?? ["Transformer", "Pooling"], Dimensions = dims ? 384 : null, DimensionsSource = "config.json",
+                MaxSequenceLength = dims ? 512 : null, MaxSequenceLengthSource = "config.json", QueryPrefix = "q: ", PassagePrefix = "p: ", PrefixSource = prefixSource,
+            };
+        HfOnnxVariant Variant(string path, string? sha = "a", long size = 1000) =>
+            new(path, HfEmbeddingNames.Precision(path).Precision, HfEmbeddingNames.Precision(path).Optimization, size, sha is null ? null : new string('a', 64), null, []);
+        OnnxModelInfo Onnx(string[]? inputs = null, string[]? outputs = null, long opset = 14, string? domain = null, long ir = 8, bool complete = true, string[]? external = null)
+        {
+            var opsets = new Dictionary<string, long> { [""] = opset };
+            if (domain is not null) opsets[domain] = 1;
+            return new OnnxModelInfo
+            {
+                IrVersion = ir, Opsets = opsets, Complete = complete, ExternalDataFiles = external ?? [],
+                Inputs = (inputs ?? ["input_ids", "attention_mask"]).Select(n => new OnnxValueInfo(n, 7, [])).ToList(),
+                Outputs = (outputs ?? ["last_hidden_state"]).Select(n => new OnnxValueInfo(n, 1, [])).ToList(),
+            };
+        }
+        var results = new List<HfCompatibility>
+        {
+            HfEmbeddingCompatibility.Evaluate(Repo(), Variant("onnx/model.onnx"), Onnx(), machine, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo() with { HasAccess = false }, Variant("onnx/model.onnx") with { Problem = "not-model-file" }, null, machine, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo(), Variant("onnx/model.onnx") with { Problem = "invalid-name" }, Onnx(inputs: ["input_ids", "pixel_values"]), machine, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo(), Variant("onnx/model.onnx", sha: null) with { Problem = "no-checksum" }, Onnx(inputs: ["attention_mask"], outputs: ["logits"]), machine, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo(), Variant("onnx/model.onnx") with { GitSha1 = new string('b', 40) }, Onnx(opset: 30, external: ["w.bin"]), machine, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo(), Variant("onnx/model.onnx"), Onnx(domain: "ai.onnx.contrib", inputs: ["input_ids", "weight.1"], ir: 3, complete: false), machine, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo(tokenizer: "WordLevel", pooling: ["max"], modules: ["Transformer", "Pooling", "Normalize"], prefixSource: null),
+                Variant("onnx/model_fp16.onnx"), Onnx(), machine with { AvailableMemoryBytes = 1 }, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo(source: "tokenizer_config.json", pooling: ["cls"], dims: false, prefixSource: "family", license: "cc-by-nc-4.0"),
+                Variant("onnx/model_O4.onnx"), Onnx(), machine with { FreeDiskBytes = 1, MaxDownloadBytes = 1 }, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo(modules: ["Transformer", "Pooling", "Dense"]), Variant("onnx/model_qint8_arm64.onnx"), Onnx(), machine, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo(modules: ["Transformer", "Pooling", "Dense"]), Variant("onnx/model_qint8_avx512_vnni.onnx"), null, machine, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo(modules: ["Transformer", "Pooling", "Dense"]), Variant("onnx/model_quint8_avx2.onnx"),
+                Onnx(outputs: ["sentence_embedding"]), machine with { Avx2 = false, AvailableMemoryBytes = 1L << 30 }, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo(tokenizer: null!, pooling: [], modules: []) with { TokenizerType = null }, Variant("onnx/model_quantized.onnx"), null, machine, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo(pooling: ["lasttoken"]) with { Tokenizer = null }, Variant("onnx/model_q4.onnx"), Onnx(), machine, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo(), Variant("onnx/model_weird.onnx"), Onnx(), machine, 4),
+            HfEmbeddingCompatibility.Evaluate(Repo() with { License = null, BaseModel = "acme/base", BaseModelLicense = "mit" }, Variant("onnx/model.onnx"), Onnx(), machine, 4),
+        };
+        return results.SelectMany(r => r.Checks).DistinctBy(c => (c.Code, c.Level)).ToList();
+    }
+}

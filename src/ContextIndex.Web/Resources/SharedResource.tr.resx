@@ -2274,12 +2274,14 @@
   <data name="Svc_PgDatabaseExists" xml:space="preserve"><value>Sunucuda '{0}' adlı bir veritabanı zaten var.</value></data>
   <data name="NavUpdates" xml:space="preserve"><value>Güncellemeler</value></data>
   <data name="NotifyUpdateAvailable" xml:space="preserve"><value>Güncelleme mevcut: {0}</value></data>
+  <data name="NotifySecurityUpdateAvailable" xml:space="preserve"><value>Güvenlik güncellemesi mevcut: {0}</value></data>
   <data name="UpdBadge" xml:space="preserve"><value>Yeni</value></data>
   <data name="UpdSubtitle" xml:space="preserve"><value>Yüklü sürüm, isteğe bağlı güncelleme denetimi ve yükseltme talimatları</value></data>
   <data name="UpdCheckNow" xml:space="preserve"><value>Şimdi denetle</value></data>
   <data name="UpdLoadFailed" xml:space="preserve"><value>Güncelleme durumu yüklenemedi.</value></data>
   <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>Güncelleme denetimleri sunucu yapılandırması tarafından devre dışı bırakılmış (ContextIndex:Updates:Allowed=false). Dışarıya bağlantı kurulmaz.</value></data>
   <data name="UpdAvailable" xml:space="preserve"><value>ContextIndex {0} kullanılabilir. Yüklü: {1}.</value></data>
+  <data name="UpdSecurityAvailable" xml:space="preserve"><value>ContextIndex {0} kullanılabilir ve sürüm notları güvenlik düzeltmeleri içeriyor. Yüklü: {1}. Güncellemeyi yakında planlayın.</value></data>
   <data name="UpdNeverChecked" xml:space="preserve"><value>Henüz denetim çalışmadı. Düzenli denetim etkin; hemen denetlemek için "Şimdi denetle"yi kullanın.</value></data>
   <data name="UpdOffByDefault" xml:space="preserve"><value>Güncelleme denetimi kapalı: siz aşağıdan etkinleştirene veya "Şimdi denetle"ye basana kadar ContextIndex güncellemeler için dışarıya bağlantı kurmaz.</value></data>
   <data name="UpdUpToDate" xml:space="preserve"><value>ContextIndex {0} güncel.</value></data>
@@ -3673,6 +3675,8 @@
   <data name="RnBadgeSecurity" xml:space="preserve"><value>Güvenlik</value></data>
   <data name="RnNoticeTitle" xml:space="preserve"><value>ContextIndex {0} sürümüne güncellendi</value></data>
   <data name="RnNoticeOpen" xml:space="preserve"><value>Yenilikleri görün</value></data>
+  <data name="RnNewSince" xml:space="preserve"><value>Son ziyaretinizden bu yana yenilikler: {0} sonrasındaki sürümlerin notları aşağıda işaretlendi. Yeni sürümler: {1}.</value></data>
+  <data name="RnNewForYou" xml:space="preserve"><value>Sizin için yeni</value></data>
   <data name="RnNoticeDismiss" xml:space="preserve"><value>Güncelleme bildirimini kapat</value></data>
   <data name="RnVersionLinkTitle" xml:space="preserve"><value>Bu sürümün notları</value></data>
   <data name="RnVersionLinkLabel" xml:space="preserve"><value>Sürüm {0}, sürüm notlarını aç</value></data>
@@ -4735,7 +4739,7 @@
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Yalnızca istatistik ve ürünü geliştirmek için kullanılır.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex yerel olarak saat başına sayar ve sayımları günde bir kez tek bir rapor olarak gönderir.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Neler gönderilir</value></data>
-  <data name="UsageStatsWhat" xml:space="preserve"><value>Saatlik sayımlar (moda göre aramalar, alana göre HTTP API istekleri, MCP araç çağrıları, dizinleme çalışmaları, embedding oluşturulan parçalar ve token'ları, sohbet yanıtları ve üretilen token'lar), kullanılan modellerin katalog kimlikleri ve bu kurulumun sınıfları: sürüm, işletim sistemi, işlemci çekirdekleri, bellek, GPU üreticisi ve sınıfı, veritabanı türü, proje sayısı ve dizinlenen dosyaların yaklaşık toplamları.</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Saatlik sayımlar (moda göre aramalar, alana göre HTTP API istekleri, MCP araç çağrıları, dizinleme çalışmaları, embedding oluşturulan parçalar ve token'ları, sohbet yanıtları ve üretilen token'lar, yerleşime ve model boyutu sınıfına göre yerel model yüklemeleri, kaynağa göre embedding modeli indirmeleri: katalog veya Hugging Face, cihaz sınıfına, modele ve hassasiyete göre embedding hızı sınıfları), kullanılan modellerin katalog kimlikleri (Hugging Face'ten bir model yalnızca "huggingface" olarak, asla adıyla değil) ve bu kurulumun sınıfları: sürüm, işletim sistemi, işlemci çekirdekleri, bellek, GPU üreticisi ve sınıfı, yerleşim ayarına göre yerel sohbet modelleri, donanım seçimine, cihaz sınıfına ve geri dönüş nedenine göre yerel embedding modelleri, veritabanı türü, proje sayısı ve dizinlenen dosyaların yaklaşık toplamları.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Asla gönderilmeyenler</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Kişisel veri, dosya içeriği, proje veya dosya adı, yol, arama sorgusu veya istem, kullanıcı adı gönderilmez. IP adresleri saklanmaz: alıcı bağlantıdan yalnızca ülkeyi ve kıtayı çıkarır.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>Saklanan saatler hash ile zincirlenir ve her rapor imzalanır; bu nedenle saklanan istatistiklerdeki değişiklikler fark edilir. Kaynak kodu herkese açık bir istemci tamamen kurcalamaya dayanıklı yapılamaz; asıl koruma alıcının denetimleridir.</value></data>
@@ -5490,4 +5494,257 @@
   <data name="MailLinkButton" xml:space="preserve"><value>Oturum aç</value></data>
   <data name="MailLinkNote" xml:space="preserve"><value>Bağlantı yalnızca istendiği tarayıcıda çalışır. Bunu siz istemediyseniz bu e-postayı yok sayın.</value></data>
   <data name="MailLinkReason" xml:space="preserve"><value>Bu e-postayı, hesabınız için bir oturum açma bağlantısı istendiği için alıyorsunuz. Güvenlik e-postaları kapatılamaz.</value></data>
+  <data name="Svc_HfEmbeddingNotOnnxFile" xml:space="preserve"><value>Deponun bir ONNX dışa aktarımını seçin (deponun kökünde veya onnx/ klasöründe model*.onnx).</value></data>
+  <data name="Svc_HfEmbeddingIncompatible" xml:space="preserve"><value>'{0}' yerleşik ONNX sağlayıcısıyla çalışamaz: {1}</value></data>
+  <data name="Svc_HfEmbeddingTrialFailed" xml:space="preserve"><value>Dosyalar doğrulandı ancak deneme çıkarımı başarısız oldu, bu yüzden model yeniden kaldırıldı: {0}</value></data>
+  <data name="HfEmbTitle" xml:space="preserve"><value>Hugging Face'ten embedding modelleri</value></data>
+  <data name="HfEmbHint" xml:space="preserve"><value>Daha fazla embedding modeli: yerleşik sağlayıcının çalıştırabildiği, Hugging Face'teki ONNX dışa aktarımları. Hugging Face'e yalnızca arama yaptığınızda bağlanılır. Her dosya indirmeden önce denetlenir, commit'ine sabitlenir ve sağlama toplamıyla doğrulanır; kurulumdan sonra bir deneme çıkarımı başarılı olmalıdır.</value></data>
+  <data name="HfEmbOpenSearch" xml:space="preserve"><value>Hugging Face'te model bul</value></data>
+  <data name="HfEmbSearchLabel" xml:space="preserve"><value>Embedding modellerinde ara</value></data>
+  <data name="HfEmbMirrorNote" xml:space="preserve"><value>Bir indirme yansısı yapılandırılmış: dosyalar yansıdan gelir; arama ve denetim huggingface.co'yu kullanır.</value></data>
+  <data name="HfEmbNoneInstalled" xml:space="preserve"><value>Henüz Hugging Face'ten kurulmuş bir model yok.</value></data>
+  <data name="HfEmbInstalledTitle" xml:space="preserve"><value>Hugging Face'ten kurulanlar</value></data>
+  <data name="HfEmbInstalledFacts" xml:space="preserve"><value>{0} boyut · en çok {1} giriş token'ı · pooling {2} · {3}</value></data>
+  <data name="HfEmbPrefixesValue" xml:space="preserve"><value>Sorgu öneki "{0}" · pasaj öneki "{1}"</value></data>
+  <data name="HfEmbTrialOk" xml:space="preserve"><value>Deneme çıkarımı başarılı · {0}</value></data>
+  <data name="HfEmbInstalledToast" xml:space="preserve"><value>{0} kuruldu ve test edildi.</value></data>
+  <data name="HfEmbPausedDetail" xml:space="preserve"><value>{1} içinden {0} saklandı; devam ettirmek indirmenin kaldığı yerden sürdürür.</value></data>
+  <data name="HfEmbVerifying" xml:space="preserve"><value>Sağlama toplamları doğrulanıyor</value></data>
+  <data name="HfEmbTesting" xml:space="preserve"><value>Deneme çıkarımı</value></data>
+  <data name="HfEmbFailed" xml:space="preserve"><value>Başarısız</value></data>
+  <data name="HfEmbProfilesMayUse" xml:space="preserve"><value>aşağıdaki profillere bakın</value></data>
+  <data name="HfEmbPrecision" xml:space="preserve"><value>Hassasiyet</value></data>
+  <data name="HfEmbAnyPrecision" xml:space="preserve"><value>Herhangi bir hassasiyet</value></data>
+  <data name="HfEmbPrecisionInt8" xml:space="preserve"><value>int8 (CPU)</value></data>
+  <data name="HfEmbPrecisionFp32" xml:space="preserve"><value>fp32 (tam hassasiyet)</value></data>
+  <data name="HfEmbPrecisionFp16" xml:space="preserve"><value>fp16 (GPU)</value></data>
+  <data name="HfEmbPrecisionQ4" xml:space="preserve"><value>4 bit</value></data>
+  <data name="HfEmbMaxSize" xml:space="preserve"><value>En büyük dosya (tahmini)</value></data>
+  <data name="HfEmbAnySize" xml:space="preserve"><value>Herhangi bir boyut</value></data>
+  <data name="HfEmbMultilingual" xml:space="preserve"><value>Yalnızca çok dilli modeller</value></data>
+  <data name="HfEmbNoResults" xml:space="preserve"><value>ONNX dışa aktarımı olan hiçbir embedding modeli eşleşmiyor. Başka bir ad veya daha az filtre deneyin.</value></data>
+  <data name="HfEmbMultilingualBadge" xml:space="preserve"><value>Çok dilli</value></data>
+  <data name="HfEmbSentenceTransformersHint" xml:space="preserve"><value>Pooling ve normalleştirme sentence-transformers dosyalarında belirtilir ve indirmeden önce bilinir.</value></data>
+  <data name="HfEmbNoTokenizer" xml:space="preserve"><value>tokenizer.json yok</value></data>
+  <data name="HfEmbModelType" xml:space="preserve"><value>Model türü</value></data>
+  <data name="HfEmbUpdated" xml:space="preserve"><value>Güncellendi</value></data>
+  <data name="HfEmbLanguages" xml:space="preserve"><value>Diller</value></data>
+  <data name="HfEmbFiles" xml:space="preserve"><value>ONNX dosyası</value></data>
+  <data name="HfEmbCheckButton" xml:space="preserve"><value>Uyumluluğu denetle</value></data>
+  <data name="HfEmbGatedHint" xml:space="preserve"><value>Bu depo erişime kapalı: koşullarını Hugging Face'te kabul edin ve Yerel yapay zekâ modelleri › Erişim token'ları altında bir Hugging Face erişim token'ı kaydedin.</value></data>
+  <data name="HfEmbCommit" xml:space="preserve"><value>Sabitlenmiş commit</value></data>
+  <data name="HfEmbTokenizer" xml:space="preserve"><value>Tokenizer</value></data>
+  <data name="HfEmbPooling" xml:space="preserve"><value>Pooling</value></data>
+  <data name="HfEmbPoolingGraph" xml:space="preserve"><value>modelin içinde</value></data>
+  <data name="HfEmbDimensions" xml:space="preserve"><value>Boyutlar</value></data>
+  <data name="HfEmbMaxTokens" xml:space="preserve"><value>En çok giriş token'ı</value></data>
+  <data name="HfEmbModules" xml:space="preserve"><value>sentence-transformers modülleri</value></data>
+  <data name="HfEmbPrefixes" xml:space="preserve"><value>Önekler</value></data>
+  <data name="HfEmbChecking" xml:space="preserve"><value>Depo ve ONNX dosyası denetleniyor…</value></data>
+  <data name="HfEmbChecksTitle" xml:space="preserve"><value>Bu sunucudaki uyumluluk</value></data>
+  <data name="HfEmbCompatible" xml:space="preserve"><value>Uyumlu: yerleşik sağlayıcı bu dosyayı çalıştırabilir.</value></data>
+  <data name="HfEmbCompatibleWithWarnings" xml:space="preserve"><value>Uyumlu, uyarılarla: indirmeden önce okuyun. Hâlâ bilinmeyenleri kurulumdan sonraki deneme çıkarımı netleştirir.</value></data>
+  <data name="HfEmbIncompatible" xml:space="preserve"><value>Uyumlu değil: bu dosya yerleşik sağlayıcıyla çalışamaz (nedenler aşağıda).</value></data>
+  <data name="HfEmbEstimate" xml:space="preserve"><value>İndirme {0} · embedding sırasında yaklaşık {1} bellek · en iyisi: {2}</value></data>
+  <data name="HfEmbDeviceCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="HfEmbDeviceGpu" xml:space="preserve"><value>GPU (DirectML)</value></data>
+  <data name="HfEmbLicenseRequired" xml:space="preserve"><value>{0} lisansı standart bir serbest lisans değil: indirmeden önce okuyun ve kabul edin.</value></data>
+  <data name="HfEmbLevelOk" xml:space="preserve"><value>Tamam</value></data>
+  <data name="HfEmbLevelInfo" xml:space="preserve"><value>Not</value></data>
+  <data name="HfEmbLevelUnknown" xml:space="preserve"><value>Henüz bilinmiyor</value></data>
+  <data name="HfEmbLevelWarning" xml:space="preserve"><value>Uyarı</value></data>
+  <data name="HfEmbLevelBlocked" xml:space="preserve"><value>İndirmeyi engeller</value></data>
+  <data name="HfEmbCheck_access_Blocked" xml:space="preserve"><value>Depo erişime kapalı: koşullarını Hugging Face'te kabul edin ve bir erişim token'ı kaydedin.</value></data>
+  <data name="HfEmbCheck_file_Blocked" xml:space="preserve"><value>'{0}' bir cümle embedding dışa aktarımı değil (deponun kökünde veya onnx/ içinde model*.onnx bekleniyor).</value></data>
+  <data name="HfEmbCheck_file_name_Blocked" xml:space="preserve"><value>'{0}' dosyasının harici veri dosyalarından birinin adı güvenle saklanamaz.</value></data>
+  <data name="HfEmbCheck_checksum_Blocked" xml:space="preserve"><value>Hugging Face bir dosya için sağlama toplamı bildirmiyor: doğrulanamaz.</value></data>
+  <data name="HfEmbCheck_checksum_Ok" xml:space="preserve"><value>Her dosyanın SHA-256 değeri Hugging Face LFS meta verilerinden; indirmeden sonra doğrulanır.</value></data>
+  <data name="HfEmbCheck_checksum_git_Ok" xml:space="preserve"><value>LFS dışındaki küçük dosyalar git blob SHA-1 değeriyle, LFS dosyaları SHA-256 ile doğrulanır.</value></data>
+  <data name="HfEmbCheck_inputs_Unknown" xml:space="preserve"><value>Girişler indirmeden önce okunamadı; deneme çıkarımı bunları denetler.</value></data>
+  <data name="HfEmbCheck_inputs_legacy_Unknown" xml:space="preserve"><value>Eski bir dışa aktarım (IR sürümü &lt; 4) ağırlıklarını giriş olarak listeler; girişler deneme çıkarımında denetlenir.</value></data>
+  <data name="HfEmbCheck_inputs_Blocked" xml:space="preserve"><value>Desteklenmeyen model girişleri: {0} (desteklenenler: input_ids, attention_mask, token_type_ids, position_ids).</value></data>
+  <data name="HfEmbCheck_inputs_missing_Blocked" xml:space="preserve"><value>Modelin input_ids girişi yok.</value></data>
+  <data name="HfEmbCheck_inputs_Ok" xml:space="preserve"><value>Girişler: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Ok" xml:space="preserve"><value>Çıkışlar: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Blocked" xml:space="preserve"><value>Embedding çıkışı yok (last_hidden_state, token_embeddings veya sentence_embedding); modelde olanlar: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Unknown" xml:space="preserve"><value>Çıkışlar indirmeden önce okunamadı; deneme çıkarımı bunları denetler.</value></data>
+  <data name="HfEmbCheck_opset_domain_Blocked" xml:space="preserve"><value>Özel operatör alanları ONNX Runtime uzantıları gerektirir: {0}.</value></data>
+  <data name="HfEmbCheck_opset_Warning" xml:space="preserve"><value>{0} operatör kümesi doğrulanmış {1} sürümünden yeni; bu ONNX Runtime'ın destekleyip desteklemediğini deneme çıkarımı gösterir.</value></data>
+  <data name="HfEmbCheck_opset_Ok" xml:space="preserve"><value>Operatör kümesi {0} (IR sürümü {1}).</value></data>
+  <data name="HfEmbCheck_opset_Unknown" xml:space="preserve"><value>Operatör kümesi indirmeden önce okunamadı; deneme çıkarımı bunu denetler.</value></data>
+  <data name="HfEmbCheck_external_data_Blocked" xml:space="preserve"><value>Graf, depoda yanında bulunmayan ağırlık dosyalarına ihtiyaç duyuyor: {0}.</value></data>
+  <data name="HfEmbCheck_tokenizer_missing_Blocked" xml:space="preserve"><value>Depoda tokenizer.json yok (kök veya onnx/).</value></data>
+  <data name="HfEmbCheck_tokenizer_Unknown" xml:space="preserve"><value>Tokenizer türü okunamadı; deneme çıkarımı bunu denetler.</value></data>
+  <data name="HfEmbCheck_tokenizer_Blocked" xml:space="preserve"><value>{0} tokenizer desteklenmiyor (desteklenenler: {1}).</value></data>
+  <data name="HfEmbCheck_tokenizer_Ok" xml:space="preserve"><value>Tokenizer {0} ({1}).</value></data>
+  <data name="HfEmbCheck_tokenizer_Warning" xml:space="preserve"><value>Tokenizer {0}, {1} içindeki tokenizer sınıfından çıkarıldı.</value></data>
+  <data name="HfEmbCheck_pooling_dense_Warning" xml:space="preserve"><value>Modelde pooling'den sonra bir Dense izdüşümü var; yalnızca ONNX grafı onu içeriyorsa (sentence_embedding çıkışı) kullanılır, bunu deneme çıkarımı denetler.</value></data>
+  <data name="HfEmbCheck_pooling_dense_Blocked" xml:space="preserve"><value>Modelde pooling'den sonra bu ONNX dışa aktarımının içermediği bir Dense izdüşümü var: vektörleri modelinkinden farklı olurdu.</value></data>
+  <data name="HfEmbCheck_pooling_graph_Ok" xml:space="preserve"><value>Pooling grafın içinde (sentence_embedding çıkışı).</value></data>
+  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>Pooling: {0} ({1}).</value></data>
+  <data name="HfEmbCheck_pooling_Blocked" xml:space="preserve"><value>Desteklenmeyen pooling: {0} (desteklenenler: mean, cls, lasttoken).</value></data>
+  <data name="HfEmbCheck_pooling_none_Warning" xml:space="preserve"><value>Pooling yapılandırması yok (sentence-transformers dosyası yok): mean pooling varsayılır. Model kartını kontrol edin.</value></data>
+  <data name="HfEmbCheck_normalize_model_Info" xml:space="preserve"><value>Model vektörlerini normalleştirir; ContextIndex de her vektörü L2 ile normalleştirir.</value></data>
+  <data name="HfEmbCheck_normalize_Info" xml:space="preserve"><value>ContextIndex her vektörü L2 ile normalleştirir (kosinüs benzerliği); normalleştirmesi olmayan modellerde sıralama değişmez.</value></data>
+  <data name="HfEmbCheck_dimensions_Ok" xml:space="preserve"><value>{0} boyut ({1}).</value></data>
+  <data name="HfEmbCheck_dimensions_Unknown" xml:space="preserve"><value>Vektör boyutu belirtilmemiş; deneme çıkarımı bunu belirler.</value></data>
+  <data name="HfEmbCheck_max_tokens_Ok" xml:space="preserve"><value>En çok {0} giriş token'ı ({1}).</value></data>
+  <data name="HfEmbCheck_max_tokens_Warning" xml:space="preserve"><value>En uzun giriş uzunluğu belirtilmemiş: 512 token varsayılır.</value></data>
+  <data name="HfEmbCheck_prefixes_none_Info" xml:space="preserve"><value>Sorgu veya pasaj öneki belirtilmemiş; model kartını kontrol edin (embedding profilinde ayarlanabilirler).</value></data>
+  <data name="HfEmbCheck_prefixes_family_Warning" xml:space="preserve"><value>Model ailesinin önekleri: sorgu "{0}", pasaj "{1}" (profilde düzenlenebilir).</value></data>
+  <data name="HfEmbCheck_prefixes_Ok" xml:space="preserve"><value>config_sentence_transformers.json'dan önekler: sorgu "{0}", pasaj "{1}".</value></data>
+  <data name="HfEmbCheck_size_Blocked" xml:space="preserve"><value>İndirme {0}; en çok {1} izin veriliyor.</value></data>
+  <data name="HfEmbCheck_disk_Blocked" xml:space="preserve"><value>Yeterli boş disk alanı yok: {0} gerekli, {1} kullanılabilir.</value></data>
+  <data name="HfEmbCheck_memory_Blocked" xml:space="preserve"><value>Embedding sırasında yaklaşık {0} bellek gerekli, {1} kullanılabilir.</value></data>
+  <data name="HfEmbCheck_memory_Warning" xml:space="preserve"><value>Embedding sırasında yaklaşık {0} bellek gerekli, {1} kullanılabilir: başka işler için az yer kalır.</value></data>
+  <data name="HfEmbCheck_memory_Ok" xml:space="preserve"><value>Embedding sırasında yaklaşık {0} bellek gerekli ({1} kullanılabilir).</value></data>
+  <data name="HfEmbCheck_device_o4_Warning" xml:space="preserve"><value>Optimum O4 düzeyi: GPU birleştirmeleriyle yarım hassasiyet; CPU'da yavaş olabilir veya yüklenemeyebilir. CPU için model.onnx veya bir int8 dosyasını tercih edin.</value></data>
+  <data name="HfEmbCheck_device_fp16_Info" xml:space="preserve"><value>Yarım hassasiyet: GPU için uygun (Windows'ta DirectML); CPU'da çalışır ama fp32 veya int8'den yavaştır.</value></data>
+  <data name="HfEmbCheck_device_arm64_Warning" xml:space="preserve"><value>ARM64 işlemciler için nicemlenmiş; bu sunucu x64: çalışır, belki daha yavaş veya daha az doğru. Bir AVX2 veya AVX-512 dosyasını tercih edin.</value></data>
+  <data name="HfEmbCheck_device_isa_Warning" xml:space="preserve"><value>{0} için nicemlenmiş; bu CPU'da yok: çalışır, belki daha yavaş. AVX2 dosyasını tercih edin.</value></data>
+  <data name="HfEmbCheck_device_avx2_Warning" xml:space="preserve"><value>AVX2 için nicemlenmiş; bu CPU'da yok: çalışır, belki daha yavaş.</value></data>
+  <data name="HfEmbCheck_device_int8_Ok" xml:space="preserve"><value>8 bit ağırlıklar: CPU'da en iyisi (orada en küçük ve en hızlı).</value></data>
+  <data name="HfEmbCheck_device_q4_Info" xml:space="preserve"><value>4 bit ağırlıklar: küçük indirme; CPU'da genellikle int8'den yavaş.</value></data>
+  <data name="HfEmbCheck_device_fp32_Ok" xml:space="preserve"><value>Tam hassasiyet: CPU'da ve GPU'da çalışır; en büyük dosya.</value></data>
+  <data name="HfEmbCheck_device_Unknown" xml:space="preserve"><value>Hassasiyet dosya adından anlaşılamıyor.</value></data>
+  <data name="HfEmbCheck_license_Ok" xml:space="preserve"><value>Lisans {0} (serbest).</value></data>
+  <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>Lisans {0}: indirmeden önce okuyun ve kabul edin.</value></data>
+  <data name="EmbeddingTabHardware" xml:space="preserve"><value>Donanım</value></data>
+  <data name="EmbHwHint" xml:space="preserve"><value>Yerel (ONNX) embedding modelleri bu makinede, CPU'da veya bir GPU'da çalışır. Tüm modeller için bir varsayılan ve gerektiğinde bir profil için kendi donanımını seçin. Burada çalışamayacak seçenekler nedeniyle birlikte devre dışıdır. Değişiklikler yeniden başlatmadan geçerli olur: yüklü bir model bir sonraki kullanımında yeni donanıma yeniden yüklenir ve süren bir dizinleme orada devam eder.</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>GPU embedding'leri yalnızca Windows'ta bulunan DirectML'i kullanır. Bu işletim sisteminde yerel embedding modelleri CPU'da çalışır.</value></data>
+  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Bu derleme embedding'leri yalnızca CPU'da hesaplar: ONNX Runtime'ında DirectML yoktur. DirectML içeren Windows derlemeleri GPU'yu kullanabilir (docs/CONFIGURATION.md, GPU hızlandırma).</value></data>
+  <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>Kurulum embedding'ler için yalnızca CPU'ya izin veriyor (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
+  <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>DirectML'in kullanabileceği bir GPU bulunamadı, bu nedenle yerel embedding modelleri CPU'da çalışıyor.</value></data>
+  <data name="EmbHwGpus" xml:space="preserve"><value>Algılanan GPU'lar</value></data>
+  <data name="EmbHwGpusHint" xml:space="preserve"><value>DirectML GPU'ları Windows'un bağdaştırıcı sırasına göre numaralandırır; bu sıra sohbet çalışma zamanının (Vulkan) sırasından farklı olabilir, ikisi de gösterilir.</value></data>
+  <data name="EmbHwGpuAdapter" xml:space="preserve"><value>DirectML bağdaştırıcısı {0}</value></data>
+  <data name="EmbHwGpuVulkan" xml:space="preserve"><value>sohbet cihazı {0} (Vulkan)</value></data>
+  <data name="EmbHwGpuNoVulkan" xml:space="preserve"><value>sohbet çalışma zamanı (Vulkan) tarafından bulunamadı</value></data>
+  <data name="EmbHwGpuMemoryShared" xml:space="preserve"><value>{0} + {1} paylaşılan</value></data>
+  <data name="EmbHwNoGpus" xml:space="preserve"><value>GPU algılanmadı.</value></data>
+  <data name="EmbHwDetectAgain" xml:space="preserve"><value>Yeniden algıla</value></data>
+  <data name="EmbHwDefault" xml:space="preserve"><value>Tüm modeller için varsayılan</value></data>
+  <data name="EmbHwDefaultHint" xml:space="preserve"><value>Otomatik, bunun için yapılmış modellerde (fp16 modeli) harici bir GPU, diğerlerinde CPU kullanır. Varsayılan bir GPU olduğunda onu kullanamayan modeller CPU'da çalışır.</value></data>
+  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>şu an {0}</value></data>
+  <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>şu an CPU</value></data>
+  <data name="EmbHwOptionAuto" xml:space="preserve"><value>Otomatik</value></data>
+  <data name="EmbHwOptionAutoGives" xml:space="preserve"><value>Otomatik ({0})</value></data>
+  <data name="EmbHwOptionGpu" xml:space="preserve"><value>GPU {0}: {1}</value></data>
+  <data name="EmbHwOptionInherit" xml:space="preserve"><value>Varsayılan: {0}</value></data>
+  <data name="EmbHwOptionMissing" xml:space="preserve"><value>{0} (algılanmadı)</value></data>
+  <data name="EmbHwOnGpu" xml:space="preserve"><value>GPU {0}: {1}</value></data>
+  <data name="EmbHwOnCpu" xml:space="preserve"><value>CPU ({0, plural, one {# iş parçacığı} other {# iş parçacığı}})</value></data>
+  <data name="EmbHwProfiles" xml:space="preserve"><value>Embedding profilleri</value></data>
+  <data name="EmbHwProfilesHint" xml:space="preserve"><value>Her profil, kendi donanımı yoksa varsayılanı izler. Planlanan: modelinin çalışacağı yer. Şu an çalışıyor: yüklü modelin çalıştığı yer.</value></data>
+  <data name="EmbHwColProfile" xml:space="preserve"><value>Profil</value></data>
+  <data name="EmbHwColHardware" xml:space="preserve"><value>Donanım</value></data>
+  <data name="EmbHwColPlanned" xml:space="preserve"><value>Planlanan</value></data>
+  <data name="EmbHwColRunning" xml:space="preserve"><value>Şu an çalışıyor</value></data>
+  <data name="EmbHwFor" xml:space="preserve"><value>Donanım ({0})</value></data>
+  <data name="EmbHwNotLoaded" xml:space="preserve"><value>Yüklenmedi</value></data>
+  <data name="EmbHwServer" xml:space="preserve"><value>Kendi sunucusunda çalışır ({0}); donanımı orada seçilir.</value></data>
+  <data name="EmbHwLoadNow" xml:space="preserve"><value>Şimdi yükle</value></data>
+  <data name="EmbHwLoadNowNamed" xml:space="preserve"><value>{0} profilini şimdi yükle</value></data>
+  <data name="EmbHwSourceProfile" xml:space="preserve"><value>kendi seçimi</value></data>
+  <data name="EmbHwDetail" xml:space="preserve"><value>Ayrıntı: {0}</value></data>
+  <data name="EmbHwAppliesReload" xml:space="preserve"><value>Kaydedildi. Yüklü model bir sonraki kullanımında taşınır; süren bir dizinleme yeni donanımda devam eder.</value></data>
+  <data name="EmbHwAppliesNextUse" xml:space="preserve"><value>Kaydedildi. Model bir sonraki yüklendiğinde geçerli olur.</value></data>
+  <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>CPU seçildi.</value></data>
+  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Bu model en hızlı CPU'da çalışır; otomatik mod GPU'yu yalnızca bunun için yapılmış modellerde kullanır.</value></data>
+  <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>Yapılandırma yalnızca CPU'ya izin veriyor.</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Windows gerektirir (DirectML).</value></data>
+  <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Bu derlemede kullanılamaz (DirectML yok).</value></data>
+  <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>GPU bulunamadı.</value></data>
+  <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>Seçilen GPU bulunamadı.</value></data>
+  <data name="EmbHwReasonLoadFailed" xml:space="preserve"><value>GPU'ya yükleme başarısız oldu.</value></data>
+  <data name="EmbHwReasonDeviceLost" xml:space="preserve"><value>GPU embedding sırasında başarısız oldu; donanım değiştirilene kadar CPU kullanılır.</value></data>
+  <data name="EmbHwReasonGpuMemory" xml:space="preserve"><value>Bu model için GPU belleği yetersiz.</value></data>
+  <data name="EmbHwReasonAutoNoDiscrete" xml:space="preserve"><value>Otomatik mod yalnızca harici GPU'ları kullanır; tümleşik bir GPU'yu kendiniz seçin.</value></data>
+  <data name="EmbHwWarningIntegratedGpu" xml:space="preserve"><value>Tümleşik GPU: sistem belleğini paylaşır ve genellikle CPU'dan yavaştır.</value></data>
+  <data name="EmbHwWarningCpuModel" xml:space="preserve"><value>Bu model CPU için yapılmıştır (int8): hızlı bir harici GPU yine de daha hızlı olabilir, küçük bir GPU daha yavaştır.</value></data>
+  <data name="EmbHwWarningUntestedModel" xml:space="preserve"><value>Bu model bir GPU'da test edilmedi.</value></data>
+  <data name="EmbHwCompatTitle" xml:space="preserve"><value>Bu makinede</value></data>
+  <data name="EmbHwCompatCpu" xml:space="preserve"><value>CPU: yaklaşık {0} bellek</value></data>
+  <data name="EmbHwCompatGpu" xml:space="preserve"><value>{0}: {2} belleğin yaklaşık {1} kadarı</value></data>
+  <data name="EmbHwCompatGpuNo" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="EmbHwCompatNoGpu" xml:space="preserve"><value>GPU: {0}</value></data>
+  <data name="EmbHwCompatWithDefault" xml:space="preserve"><value>Geçerli varsayılanla şurada çalışır: {0}.</value></data>
+  <data name="EmbSpeedTitle" xml:space="preserve"><value>Beklenen dizinleme hızı</value></data>
+  <data name="EmbSpeedTypicalAverage" xml:space="preserve"><value>{0} parça için süreler: buradaki {1, plural, one {# dizinlenmiş projenin} other {# dizinlenmiş projenin}} ortalaması</value></data>
+  <data name="EmbSpeedTypicalExample" xml:space="preserve"><value>{0} parçalık örnek bir proje için süreler (henüz dizinlenmiş proje yok)</value></data>
+  <data name="EmbSpeedEstimatedValue" xml:space="preserve"><value>≈ {0} parça/s</value></data>
+  <data name="EmbSpeedMeasuredValue" xml:space="preserve"><value>{0} parça/s</value></data>
+  <data name="EmbSpeedConfMeasured" xml:space="preserve"><value>Burada ölçüldü</value></data>
+  <data name="EmbSpeedConfEstimated" xml:space="preserve"><value>Tahmini</value></data>
+  <data name="EmbSpeedConfRough" xml:space="preserve"><value>Kaba tahmin</value></data>
+  <data name="EmbSpeedConfMeasuredHint" xml:space="preserve"><value>Bu makinede dizinleme sırasında ölçüldü ({0} parça).</value></data>
+  <data name="EmbSpeedConfEstimatedHint" xml:space="preserve"><value>Bu modelin benzer donanımdaki bir ölçümünden tahmin edildi ve bu makineye uyarlandı. Burada henüz ölçülmedi.</value></data>
+  <data name="EmbSpeedConfRoughHint" xml:space="preserve"><value>Modelin boyutundan ve cihaz türünden kaba bir tahmin. Burada henüz ölçülmedi.</value></data>
+  <data name="EmbSpeedCalibrated" xml:space="preserve"><value>Diğer modellerin burada bu cihazda ulaştığı hızlara göre düzeltildi.</value></data>
+  <data name="EmbSpeedFastest" xml:space="preserve"><value>En hızlı</value></data>
+  <data name="EmbSpeedCompactOn" xml:space="preserve"><value>{1} üzerinde {0}</value></data>
+  <data name="EmbSpeedNotAvailable" xml:space="preserve"><value>kullanılamaz: {0}</value></data>
+  <data name="EmbSpeedGpuAny" xml:space="preserve"><value>GPU</value></data>
+  <data name="EmbSpeedUnavailable" xml:space="preserve"><value>Beklenen hız kullanılamıyor.</value></data>
+  <data name="EmbSpeedProfilesTitle" xml:space="preserve"><value>Dizinleme hızı</value></data>
+  <data name="EmbSpeedProfilesHint" xml:space="preserve"><value>Her yerel profilin modelinin nerede çalıştığı, orada beklenen hız ve bu makinede dizinleme sırasında orada ölçülen hız. Yeterli parça işlendiğinde ölçüm tahminin yerini alır.</value></data>
+  <data name="EmbSpeedColDevice" xml:space="preserve"><value>Çalıştığı yer</value></data>
+  <data name="EmbSpeedColExpected" xml:space="preserve"><value>Beklenen</value></data>
+  <data name="EmbSpeedColMeasured" xml:space="preserve"><value>Burada ölçülen</value></data>
+  <data name="EmbSpeedColTypical" xml:space="preserve"><value>Tipik proje</value></data>
+  <data name="EmbSpeedFasterOn" xml:space="preserve"><value>{0} üzerinde daha hızlı: {1}</value></data>
+  <data name="EmbSpeedMeasuredChunks" xml:space="preserve"><value>{0} parça üzerinden</value></data>
+  <data name="EmbSpeedMeasuredTooFew" xml:space="preserve"><value>şimdiye kadar yalnızca {0} parça: henüz sayılmıyor</value></data>
+  <data name="EmbSpeedNotMeasured" xml:space="preserve"><value>Henüz ölçülmedi</value></data>
+  <data name="EmbSpeedNoLocalProfiles" xml:space="preserve"><value>Yerel profil yok</value></data>
+  <data name="Svc_EmbeddingHardwareAdminOnly" xml:space="preserve"><value>Embedding modellerinin donanımını yalnızca yöneticiler değiştirebilir.</value></data>
+  <data name="Svc_EmbeddingDeviceInvalid" xml:space="preserve"><value>Algılanan bir GPU için "auto", "cpu" veya "gpu:&lt;id&gt;" seçin.</value></data>
+  <data name="Svc_EmbeddingDeviceNotLocal" xml:space="preserve"><value>Bu makinenin donanımında yalnızca yerel (ONNX) embedding modelleri çalışır; bir sunucunun modelleri o sunucuda seçilen donanımı kullanır.</value></data>
+  <data name="Svc_EmbeddingDeviceNotDetected" xml:space="preserve"><value>'{0}' GPU'su bu makinede algılanmadı.</value></data>
+  <data name="Svc_EmbeddingGpuUnavailable" xml:space="preserve"><value>GPU embedding'leri kullanılamıyor: {0}.</value></data>
+  <data name="Svc_EmbeddingSpeedAdminOnly" xml:space="preserve"><value>Embedding modellerinin beklenen dizinleme hızını yalnızca yöneticiler görebilir.</value></data>
+  <data name="Svc_EmbeddingSpeedModelInvalid" xml:space="preserve"><value>Modeli en fazla 200 karakterlik bir kimlik, en fazla 1 trilyon ağırlık, en fazla 4 TB dosya ve en fazla 65.536 boyutla tanımlayın.</value></data>
+  <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>kullanılamaz: GPU hızlandırma kapalı</value></data>
+  <data name="Svc_ProfilePrefixTooLong" xml:space="preserve"><value>Sorgu ve pasaj önekleri her biri en çok 256 karakterle sınırlıdır.</value></data>
+  <data name="HfEmbCheck_license_base_Warning" xml:space="preserve"><value>Depo bir lisans belirtmiyor; temel modeli {0} {1} lisanslı. İndirmeden önce model kartını okuyun ve lisansı kabul edin.</value></data>
+  <data name="LuTitle" xml:space="preserve"><value>Canlı kullanım</value></data>
+  <data name="LuSectionHint" xml:space="preserve"><value>Her embedding modelinin şu anda ne yaptığı: dizinleme veya arama sorguları, nerede çalıştığı ve o donanımın ne kadar meşgul olduğu. Bir model kullanımdayken her saniye güncellenir; hepsi boştayken veya sekme gizliyken durur.</value></data>
+  <data name="LuIdle" xml:space="preserve"><value>Boşta</value></data>
+  <data name="LuDisabled" xml:space="preserve"><value>Profil kapalı</value></data>
+  <data name="LuIndexing" xml:space="preserve"><value>Dizinleniyor</value></data>
+  <data name="LuSearching" xml:space="preserve"><value>Arama sorgularını yanıtlıyor</value></data>
+  <data name="LuEmbedding" xml:space="preserve"><value>Vektör hesaplıyor</value></data>
+  <data name="LuAnswering" xml:space="preserve"><value>Sohbetleri yanıtlıyor</value></data>
+  <data name="LuReady" xml:space="preserve"><value>Yüklü, boşta</value></data>
+  <data name="LuInUseNow" xml:space="preserve"><value>Şu anda kullanımda</value></data>
+  <data name="LuDevice" xml:space="preserve"><value>Çalıştığı yer</value></data>
+  <data name="LuCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="LuCpuThreads" xml:space="preserve"><value>CPU · {0} iş parçacığı</value></data>
+  <data name="LuNextLoad" xml:space="preserve"><value>bir sonraki yüklemede</value></data>
+  <data name="LuServer" xml:space="preserve"><value>Kendi sunucusu ({0})</value></data>
+  <data name="LuGpuLoad" xml:space="preserve"><value>GPU yükü</value></data>
+  <data name="LuGpuBusy" xml:space="preserve"><value>{0} meşgul</value></data>
+  <data name="LuGpuMemory" xml:space="preserve"><value>{1} belleğin {0} kadarı</value></data>
+  <data name="LuNotAvailable" xml:space="preserve"><value>Bu sistemde kullanılamıyor</value></data>
+  <data name="LuNotMatchedHint" xml:space="preserve"><value>Sistem izleyici bu makinenin GPU'larını bildiriyor, ancak hiçbiri bu GPU olarak ayırt edilemiyor.</value></data>
+  <data name="LuNoGpuMetricsHint" xml:space="preserve"><value>Bu işletim sistemi veya sürücü burada GPU yükü bildirmiyor (örneğin macOS veya bir konteyner).</value></data>
+  <data name="LuMonitoringOff" xml:space="preserve"><value>Sistem izleme kapalı</value></data>
+  <data name="LuRemoteHint" xml:space="preserve"><value>Donanımı buradan görünmüyor.</value></data>
+  <data name="LuProcessCpu" xml:space="preserve"><value>CPU (işlem)</value></data>
+  <data name="LuProcessCpuHint" xml:space="preserve"><value>ContextIndex işleminin tamamı: tüm modeller, dizinleme ve istekler birlikte.</value></data>
+  <data name="LuMemory" xml:space="preserve"><value>Bellek</value></data>
+  <data name="LuMemoryModel" xml:space="preserve"><value>model ≈ {0} (tahmin)</value></data>
+  <data name="LuMemoryProcess" xml:space="preserve"><value>işlem {0} (çalışma kümesi)</value></data>
+  <data name="LuDbWrites" xml:space="preserve"><value>Veritabanı yazmaları</value></data>
+  <data name="LuDbWritesValue" xml:space="preserve"><value>{0} satır/sn · {1}/sn</value></data>
+  <data name="LuDbWritesNone" xml:space="preserve"><value>Şu anda yok</value></data>
+  <data name="LuDbWritesHint" xml:space="preserve"><value>Bu modelle dizinleyen projelerin veritabanlarına saniyede yazılan satırlar ve tahmini veri miktarı (metin ve vektörler, veritabanı ek yükü hariç).</value></data>
+  <data name="LuProjects" xml:space="preserve"><value>Bununla dizinleyen projeler</value></data>
+  <data name="LuSearchesLastMinute" xml:space="preserve"><value>Son dakikadaki arama sorguları: {0}</value></data>
+  <data name="LuOverall" xml:space="preserve"><value>Süren tüm dizinleme</value></data>
+  <data name="LuOverallValue" xml:space="preserve"><value>Çalıştırmalar: {0} · {1} tamamlandı</value></data>
+  <data name="LuRemaining" xml:space="preserve"><value>yaklaşık {0} kaldı</value></data>
+  <data name="LuRemainingUnknown" xml:space="preserve"><value>kalan süre henüz bilinmiyor</value></data>
+  <data name="LuNotIndexing" xml:space="preserve"><value>Şu anda dizinleme yok</value></data>
+  <data name="LuRemainingUnderMinute" xml:space="preserve"><value>bir dakikadan az kaldı</value></data>
 </root>

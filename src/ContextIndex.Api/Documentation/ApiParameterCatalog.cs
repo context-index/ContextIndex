@@ -440,6 +440,7 @@ public static partial class ApiParameterCatalog
             Examples = [new("warning", "Warnings and errors", "warning"), new("error", "Errors only", "error")],
         },
         Flag("all", "Administrators: list the keys of every user instead of only your own."),
+        Flag("refresh", "Detect the GPUs again instead of using the last detection."),
         new()
         {
             Name = "id", In = "path", Routes = ["api/v1/account/api-keys/{id}"], Description = "API key id (id in the key list; not the secret).",
@@ -449,12 +450,41 @@ public static partial class ApiParameterCatalog
         // ------------------------------------------------------------------ administration
         new()
         {
-            Name = "id", In = "path", Routes = ["api/v1/admin/embedding-profiles/{id}"], Description = "Embedding profile id (default is the system default profile).",
+            Name = "id", In = "path", Routes = ["api/v1/admin/embedding-profiles/{id}", "api/v1/admin/embedding-hardware/profiles/{id}"],
+            Description = "Embedding profile id (default is the system default profile).",
             Examples = [new("default", "The default profile", "default"), new("custom", "A custom profile", "bge-m3-1024")],
         },
         new()
         {
             Name = "search", Description = "Filter by project name or id, profile, provider or model.", Examples = [new("model", "Projects of a model", "e5")],
+        },
+        new()
+        {
+            Name = "model", In = "query", Routes = ["api/v1/admin/embedding-speed/estimate"], MaxLength = 200,
+            Description = "Embedding model id: a catalog or installed model alone, or the name of a described model (a Hugging Face repository).",
+            RequiredMessage = "The model is required.",
+            Examples = [new("catalog", "A catalog model", "multilingual-e5-small"), new("described", "A Hugging Face model", "BAAI/bge-small-en-v1.5")],
+        },
+        new()
+        {
+            Name = "parameters", In = "query", Routes = ["api/v1/admin/embedding-speed/estimate"], Minimum = 1,
+            Description = "Weights of a described model (embedding table included).", Examples = [new("small", "33 million weights", 33_400_000)],
+        },
+        new()
+        {
+            Name = "bytes", In = "query", Routes = ["api/v1/admin/embedding-speed/estimate"], Minimum = 0,
+            Description = "Size of a described model's ONNX files in bytes (without the tokenizer).", Examples = [new("small", "About 133 MB", 133_000_000)],
+        },
+        new()
+        {
+            Name = "precision", In = "query", Routes = ["api/v1/admin/embedding-speed/estimate"], MaxLength = 200,
+            Description = "Precision of a described model: int8, q4, fp16 or fp32 (a file name such as model_quantized.onnx works too; unknown counts as fp32).",
+            Examples = [new("int8", "Quantized", "int8"), new("fp16", "Half precision", "fp16")],
+        },
+        new()
+        {
+            Name = "dimensions", In = "query", Routes = ["api/v1/admin/embedding-speed/estimate"], Minimum = 1,
+            Description = "Vector size of a described model (used for the size when weights and bytes are unknown).", Examples = [new("small", "384 dimensions", 384)],
         },
         new()
         {
@@ -747,6 +777,41 @@ public static partial class ApiParameterCatalog
             Name = "name", In = "path", Routes = ["api/v1/admin/chat/secrets/{name}"], Description = "Secret name.",
             Values = [new("huggingface-token", "Access token for gated Hugging Face repositories"), new("openai-api-key", "API key of the OpenAI-compatible endpoint")],
             Examples = [new("huggingface", "Hugging Face token", "huggingface-token")],
+        },
+
+        // ------------------------------------------------------------------ embedding models from Hugging Face
+        new()
+        {
+            Name = "q", Routes = ["api/v1/admin/models/huggingface/*"], Description = "Search text for Hugging Face embedding models (family, author, language); empty lists the most popular ones.",
+            Examples = [new("e5", "E5 family", "multilingual-e5"), new("bge", "BGE family", "bge-small")],
+        },
+        Flag("multilingual", "Only models tagged multilingual or listing at least five languages."),
+        new()
+        {
+            Name = "maxBytes", Description = "Largest estimated size of the smallest ONNX file in bytes (models of unknown size are kept).", Minimum = 1,
+            Examples = [new("500mb", "500 MB", 500_000_000L)],
+        },
+        new()
+        {
+            Name = "precision", Description = "Only repositories with an ONNX file of this precision.",
+            Values = [new("fp32", "Full precision"), new("fp16", "Half precision (GPU)"), new("int8", "8-bit quantized (CPU)"), new("q4", "4-bit weights")],
+            Examples = [new("int8", "8-bit quantized", "int8")],
+        },
+        new()
+        {
+            Name = "file", Description = "Path of the ONNX file in the repository (default: the recommended file).", MaxLength = 300,
+            Examples = [new("int8", "The int8 export", "onnx/model_quantized.onnx")],
+        },
+        new()
+        {
+            Name = "repository", Routes = ["api/v1/admin/models/huggingface/*"], Description = "Hugging Face repository (owner/name).",
+            RequiredMessage = "The repository (owner/name) is required.", MaxLength = 200,
+            Examples = [new("e5", "Xenova/multilingual-e5-small", "Xenova/multilingual-e5-small"), new("minilm", "all-MiniLM-L6-v2", "sentence-transformers/all-MiniLM-L6-v2")],
+        },
+        new()
+        {
+            Name = "id", In = "path", Routes = ["api/v1/admin/models/huggingface/*"], Description = "Id of an embedding model from Hugging Face (hf-…, from the downloads or the installed list).",
+            Examples = [new("model", "A model id", "hf-bge-small-en-v1.5-int8-1a2b3c4d")],
         },
 
         // ------------------------------------------------------------------ notifications

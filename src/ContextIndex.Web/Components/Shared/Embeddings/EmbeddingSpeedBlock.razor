@@ -1,0 +1,95 @@
+@using ContextIndex.Infrastructure.Embeddings
+@using ContextIndex.Modules.Chat.Runtime
+@inject IStringLocalizer<SharedResource> L
+@* The expected indexing speed of one model on this machine: the CPU and every GPU with chunks per second, the time for the typical project of
+   this installation (or an example size), how far the number can be trusted (measured here, estimated from similar hardware, rough) and the
+   fastest device. Devices that cannot run the model here say why instead of showing a speed. An estimate is never shown as a measurement:
+   estimates carry "≈" and their confidence badge. Kept separate so that other model lists (a Hugging Face search) can show it as well; with
+   only a model description, EmbeddingSpeedEstimate loads the speed and renders this block. Compact (a search result): one line with the
+   fastest device, its speed, the time and the confidence. *@
+@if (Compact)
+{
+    var best = Speed.Devices.FirstOrDefault(d => d.Fastest);
+    <p class="ci-esp-compact ci-m0 ci-xs" data-testid="@TestId" data-model="@Speed.ModelId" data-fastest="@(Speed.Fastest ?? "")" data-compact="true">
+        <span class="ci-esp-title">@L["EmbSpeedTitle"]</span>
+        @if (best is not null)
+        {
+            <span data-testid="model-speed-device" data-device="@best.Device" data-confidence="@(best.Confidence ?? "")" data-fastest="true">
+                <span data-testid="model-speed-value">@L["EmbSpeedCompactOn", EmbeddingSpeedUi.Speed(L, best.ChunksPerSecond, best.Confidence == EmbeddingSpeedConfidence.Measured), EmbeddingSpeedUi.Device(L, best)]</span>
+                <span class="ci-muted"> · </span>
+                <span data-testid="model-speed-time" title="@EmbeddingSpeedUi.Typical(L, Speed.TypicalChunks, Speed.TypicalProjects)">@EmbeddingSpeedUi.Duration(L, best.TypicalSeconds)</span>
+            </span>
+            <Badge Tone="@EmbeddingSpeedUi.ConfidenceTone(best.Confidence)" Title="@EmbeddingSpeedUi.ConfidenceHint(L, best)" data-testid="model-speed-confidence">
+                @EmbeddingSpeedUi.Confidence(L, best.Confidence)
+            </Badge>
+        }
+    </p>
+}
+else
+{
+<div class="ci-esp" data-testid="@TestId" data-model="@Speed.ModelId" data-fastest="@(Speed.Fastest ?? "")">
+    <div class="ci-esp-head">
+        <span class="ci-esp-title ci-xs">@L["EmbSpeedTitle"]</span>
+        <span class="ci-muted ci-xs" data-testid="model-speed-typical" data-example="@(Speed.TypicalProjects == 0 ? "true" : "false")">@EmbeddingSpeedUi.Typical(L, Speed.TypicalChunks, Speed.TypicalProjects)</span>
+    </div>
+    <ul class="ci-esp-list ci-xs">
+        @foreach (var device in Speed.Devices)
+        {
+            var measured = device.Confidence == EmbeddingSpeedConfidence.Measured;
+            <li class="ci-esp-row" data-testid="model-speed-device" data-device="@device.Device" data-available="@(device.Available ? "true" : "false")"
+                data-confidence="@(device.Confidence ?? "")" data-fastest="@(device.Fastest ? "true" : "false")" data-reason="@(device.Reason ?? "")">
+                <span class="ci-esp-name" dir="auto">
+                    <Icon Path="@(device.Gpu is null ? Icons.Chip : Icons.Sparkle)" Size="14" StrokeWidth="2" />
+                    <span>@EmbeddingSpeedUi.Device(L, device)</span>
+                </span>
+                @if (device.Available)
+                {
+                    <span class="ci-esp-bar" aria-hidden="true"><span class="@(device.Fastest ? "is-fastest" : null)" style="@($"inline-size:{EmbeddingSpeedUi.Share(device.ChunksPerSecond, fastest).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)}%")"></span></span>
+                    <span class="ci-esp-value">
+                        <span data-testid="model-speed-value">@EmbeddingSpeedUi.Speed(L, device.ChunksPerSecond, measured)</span>
+                        <span class="ci-muted"> · </span>
+                        <span data-testid="model-speed-time">@EmbeddingSpeedUi.Duration(L, device.TypicalSeconds)</span>
+                    </span>
+                    <span class="ci-esp-tags">
+                        <Badge Tone="@EmbeddingSpeedUi.ConfidenceTone(device.Confidence)" Title="@EmbeddingSpeedUi.ConfidenceHint(L, device)" data-testid="model-speed-confidence">
+                            @EmbeddingSpeedUi.Confidence(L, device.Confidence)
+                        </Badge>
+                        @if (device.Fastest && available > 1)
+                        {
+                            <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="model-speed-fastest">@L["EmbSpeedFastest"]</Badge>
+                        }
+                    </span>
+                    <span class="visually-hidden">@EmbeddingSpeedUi.ConfidenceHint(L, device)</span>
+                }
+                else
+                {
+                    <span class="ci-esp-unavailable ci-muted" dir="auto" data-testid="model-speed-unavailable">@L["EmbSpeedNotAvailable", EmbeddingHardwareUi.Reason(L, device.Reason)]</span>
+                }
+            </li>
+        }
+        @if (Speed.GpuUnavailableReason is { } unavailable && Speed.Devices.All(d => d.Gpu is null))
+        {
+            <li class="ci-esp-row" data-testid="model-speed-no-gpu" data-reason="@unavailable">
+                <span class="ci-esp-name"><Icon Path="@Icons.Sparkle" Size="14" StrokeWidth="2" /><span>@L["EmbSpeedGpuAny"]</span></span>
+                <span class="ci-esp-unavailable ci-muted" dir="auto">@L["EmbSpeedNotAvailable", EmbeddingHardwareUi.Reason(L, unavailable)]</span>
+            </li>
+        }
+    </ul>
+</div>
+}
+
+@code {
+    [Parameter, EditorRequired] public EmbeddingModelSpeed Speed { get; set; } = null!;
+    [Parameter] public string TestId { get; set; } = "model-speed";
+    /// <summary>One line: the fastest device only (search results).</summary>
+    [Parameter] public bool Compact { get; set; }
+
+    private double fastest;
+    private int available;
+
+    protected override void OnParametersSet()
+    {
+        fastest = Speed.Devices.Where(d => d.Available).Select(d => d.ChunksPerSecond ?? 0).DefaultIfEmpty(0).Max();
+        available = Speed.Devices.Count(d => d.Available && d.ChunksPerSecond > 0);
+    }
+}

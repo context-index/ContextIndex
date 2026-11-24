@@ -1,4 +1,5 @@
 using System.Diagnostics.Metrics;
+using ContextIndex.Core.Storage;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Indexing.Pipeline;
 using ContextIndex.Modules.Monitoring.Telemetry;
@@ -22,13 +23,14 @@ public sealed class ResourceMonitor : BackgroundService
     private readonly MetricAggregator aggregator;
     private readonly MonitoringOptions options;
     private readonly IIndexingCoordinator? coordinator;
+    private readonly KnowledgeWriteMeter? writes;
     private readonly ILogger<ResourceMonitor> logger;
     private readonly Lock gate = new();
     private readonly Queue<ResourceSnapshot> recent = new();
     private ResourceSnapshot? latest;
 
     public ResourceMonitor(IResourceProbe probe, IMonitoringHostInfo host, IMonitoringSettingsStore settings, MetricAggregator aggregator,
-        MonitoringOptions options, ILogger<ResourceMonitor> logger, IIndexingCoordinator? coordinator = null)
+        MonitoringOptions options, ILogger<ResourceMonitor> logger, IIndexingCoordinator? coordinator = null, KnowledgeWriteMeter? writes = null)
     {
         this.probe = probe;
         this.host = host;
@@ -36,6 +38,7 @@ public sealed class ResourceMonitor : BackgroundService
         this.aggregator = aggregator;
         this.options = options;
         this.coordinator = coordinator;
+        this.writes = writes;
         this.logger = logger;
         active = this;
         _ = Gauges.Value;
@@ -220,6 +223,12 @@ public sealed class ResourceMonitor : BackgroundService
         aggregator.Add(ResourceMetrics.ContainerMemoryUsedBytes, snapshot.Container?.MemoryUsageBytes, at);
         aggregator.Add(ResourceMetrics.ContainerCpuUsageCores, snapshot.Container?.CpuUsageCores, at);
         aggregator.Add(ResourceMetrics.IndexingActiveRuns, coordinator?.RunningRuns.Count ?? 0, at);
+        // The write speed of the knowledge databases only while something is written: a bucket's average is the speed while writing.
+        if (writes?.Rate() is { Writing: true } rate)
+        {
+            aggregator.Add(ResourceMetrics.IndexingDbWriteRowsPerSecond, rate.RowsPerSecond, at);
+            aggregator.Add(ResourceMetrics.IndexingDbWriteBytesPerSecond, rate.BytesPerSecond, at);
+        }
         var handlers = Sampled;
         if (handlers is null) return;
         foreach (var handler in handlers.GetInvocationList().Cast<Action<ResourceSnapshot>>())

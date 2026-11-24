@@ -9,14 +9,17 @@ using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Infrastructure.Embeddings;
 
-/// <summary>Built-in local ONNX provider; hardware acceleration from <c>ContextIndex:Embeddings</c>.</summary>
-public sealed class OnnxEmbeddingProviderFactory(ContextIndexOptions options, ILoggerFactory loggers) : IEmbeddingProviderFactory
+/// <summary>
+/// Built-in local ONNX provider. The hardware comes from the administrators' choices (<see cref="IEmbeddingDevicePlanner"/>) within the
+/// limits of <c>ContextIndex:Embeddings</c>.
+/// </summary>
+public sealed class OnnxEmbeddingProviderFactory(ContextIndexOptions options, ILoggerFactory loggers, IEmbeddingDevicePlanner? planner = null) : IEmbeddingProviderFactory
 {
     public string ProviderId => "onnx";
     public string DisplayName => "Local ONNX model (offline)";
     public IEmbeddingProvider Create(EmbeddingProfile profile, EmbeddingProviderContext context) =>
         new OnnxEmbeddingProvider(profile, context.ModelsDirectory, OnnxEmbeddingProvider.DefaultParallelism, options.Embeddings,
-            loggers.CreateLogger<OnnxEmbeddingProvider>());
+            loggers.CreateLogger<OnnxEmbeddingProvider>(), planner);
 }
 
 public sealed class OllamaEmbeddingProviderFactory(IHttpClientFactory http) : IEmbeddingProviderFactory
@@ -37,7 +40,8 @@ public sealed class OpenAiCompatibleEmbeddingProviderFactory(IHttpClientFactory 
 /// Resolves the embedding provider of a project (per-project override, else the global default) and caches provider
 /// instances per profile. Changing a profile's model changes its model key, so vectors are never mixed.
 /// </summary>
-public sealed class EmbeddingService(IServiceScopeFactory scopeFactory, IEnumerable<IEmbeddingProviderFactory> factories, IDataPaths paths) : IEmbeddingService, IDisposable
+public sealed class EmbeddingService(IServiceScopeFactory scopeFactory, IEnumerable<IEmbeddingProviderFactory> factories, IDataPaths paths, EmbeddingActivity? activity = null)
+    : IEmbeddingService, IDisposable
 {
     private readonly ConcurrentDictionary<string, (string Fingerprint, IEmbeddingProvider Provider)> providers = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, (string? ProfileId, DateTimeOffset At)> projectProfiles = new(StringComparer.Ordinal);
@@ -75,6 +79,9 @@ public sealed class EmbeddingService(IServiceScopeFactory scopeFactory, IEnumera
         return all.Where(p => p.Enabled && (p.IsDefault || used.Contains(p.Id))).Select(p => p.ModelKey).Distinct().ToList();
     }
 
+    /// <summary>The provider instance of a profile when one was created (nothing is created or loaded).</summary>
+    public IEmbeddingProvider? Cached(string profileId) => providers.TryGetValue(profileId, out var entry) ? entry.Provider : null;
+
     public void Invalidate()
     {
         foreach (var entry in providers.Values) (entry.Provider as IDisposable)?.Dispose();
@@ -94,7 +101,8 @@ public sealed class EmbeddingService(IServiceScopeFactory scopeFactory, IEnumera
         IEmbeddingProvider provider;
         try
         {
-            provider = new MeteredEmbeddingProvider(factory.Create(profile, new EmbeddingProviderContext { ModelsDirectory = paths.ModelsDirectory, Services = scope.ServiceProvider }));
+            provider = new MeteredEmbeddingProvider(factory.Create(profile, new EmbeddingProviderContext { ModelsDirectory = paths.ModelsDirectory, Services = scope.ServiceProvider }),
+                profile.Id, activity);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or UriFormatException)
         {

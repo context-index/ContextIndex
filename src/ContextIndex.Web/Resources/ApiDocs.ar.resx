@@ -840,4 +840,46 @@
   <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>فقط السجلات التي يحتوي هدفها على هذا النص.</value></data>
   <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>الإجراءات الفاشلة فقط.</value></data>
   <data name="Second_confirmation_for_turning_98258682" xml:space="preserve"><value>التأكيد الثاني لتفعيل الحذف التلقائي لسجلات التدقيق أو تقصير مدته (AuditRetentionDays).</value></data>
+  <data name="4_bit_weights_d5fc7ac5" xml:space="preserve"><value>أوزان 4 بت</value></data>
+  <data name="8_bit_quantized_CPU_dbfa8fde" xml:space="preserve"><value>مكمّم 8 بت (CPU)</value></data>
+  <data name="A_model_whose_license_db9bd873" xml:space="preserve"><value>نموذج يجب قبول ترخيصه</value></data>
+  <data name="A_repository_at_its_2e2f50e2" xml:space="preserve"><value>مستودع عند الإيداع المثبّت (ملفات ONNX مع الأحجام والمجاميع الاختبارية، والمرمِّز، والتجميع، والأبعاد، والحد الأقصى لطول التسلسل، والبادئات) وفحص توافق ملف ONNX واحد مع المزوّد المدمج على هذا الخادم (الافتراضي: الملف الموصى به).</value></data>
+  <data name="BGE_family_a1faff46" xml:space="preserve"><value>عائلة BGE</value></data>
+  <data name="Cancel_a_download_verified_ce3dd6e3" xml:space="preserve"><value>إلغاء تنزيل (تُحفظ الملفات المتحقق منها والجزئية للاستئناف) أو، مع discard=true، حذف ملفاته الجزئية.</value></data>
+  <data name="Delete_an_embedding_model_42ce065a" xml:space="preserve"><value>حذف نموذج تضمين مثبَّت من Hugging Face (مُدقَّق). تتوقف الملفات الشخصية التي تستخدمه عن إنشاء التضمينات حتى يُثبَّت مجددًا؛ وتُحفظ المتجهات المخزنة حتى تزيل الصيانة غير المستخدمة منها.</value></data>
+  <data name="E5_family_6140a52c" xml:space="preserve"><value>عائلة E5</value></data>
+  <data name="Embedding_models_installed_from_61d2dab7" xml:space="preserve"><value>نماذج التضمين المثبتة من Hugging Face (المستودع، والإيداع المثبّت، والملف، والمجاميع الاختبارية، والتجميع، والأبعاد، والاستدلال التجريبي).</value></data>
+  <data name="Full_precision_55cf8022" xml:space="preserve"><value>دقة كاملة</value></data>
+  <data name="Half_precision_GPU_bb1dda05" xml:space="preserve"><value>نصف دقة (GPU)</value></data>
+  <data name="Id_of_an_embedding_08b2b282" xml:space="preserve"><value>معرّف نموذج تضمين من Hugging Face (hf-…، من التنزيلات أو قائمة النماذج المثبتة).</value></data>
+  <data name="Largest_estimated_size_of_b7a75495" xml:space="preserve"><value>أكبر حجم تقديري لأصغر ملف ONNX بالبايت (تُبقى النماذج ذات الحجم غير المعروف).</value></data>
+  <data name="Only_models_tagged_multilingual_9ac2855a" xml:space="preserve"><value>النماذج الموسومة بمتعددة اللغات أو التي تذكر خمس لغات على الأقل فقط.</value></data>
+  <data name="Only_repositories_with_an_55dcc8e1" xml:space="preserve"><value>المستودعات التي تحتوي على ملف ONNX بهذه الدقة فقط.</value></data>
+  <data name="Running_failed_and_paused_0b27db65" xml:space="preserve"><value>تنزيلات نماذج التضمين من Hugging Face الجارية والفاشلة والمتوقفة مؤقتًا.</value></data>
+  <data name="Search_Hugging_Face_for_9fff5ced" xml:space="preserve"><value>البحث في Hugging Face عن نماذج تضمين ذات تصدير ONNX (feature-extraction وsentence-similarity؛ طلبان صادران عبر HTTPS): مرشحات للغة، ومتعدد اللغات، والترخيص المتساهل، والحجم التقديري، والدقة؛ والترتيب حسب التنزيلات أو الإعجابات أو التحديث.</value></data>
+  <data name="Search_text_for_Hugging_5edfcaf4" xml:space="preserve"><value>نص البحث عن نماذج التضمين في Hugging Face (العائلة، المؤلف، اللغة)؛ إذا كان فارغًا تُعرض الأكثر شعبية.</value></data>
+  <data name="Start_or_resume_downloading_e59ea5c2" xml:space="preserve"><value>بدء (أو استئناف) تنزيل ملف ONNX من مستودع Hugging Face كنموذج تضمين: يُفحص التوافق أولًا (يُرفض إذا تعذّر تشغيله)، ويُثبَّت على الإيداع، ويُتحقق من كل ملف (SHA-256 أو git SHA-1)، ثم يُثبَّت ويُختبر باستدلال تجريبي. يتطلب الترخيص غير المتساهل القياسي licenseAccepted=true (مُدقَّق).</value></data>
+  <data name="The_int8_export_of_aa3624ab" xml:space="preserve"><value>تصدير int8 لـ multilingual-e5-small (MIT، لا يلزم القبول)</value></data>
+  <data name="all_MiniLM_L6_v2_07db4e1f" xml:space="preserve"><value>all-MiniLM-L6-v2</value></data>
+  <data name="Xenova_multilingual_e5_small_48f3ea70" xml:space="preserve"><value>Xenova/multilingual-e5-small</value></data>
+  <data name="Automatic_uses_a_discrete_109eb807" xml:space="preserve"><value>يستخدم الوضع التلقائي وحدة GPU منفصلة للنماذج المصممة لها (نموذج fp16) وإلا المعالج المركزي CPU. وعند اختيار وحدة GPU افتراضيًا، تعمل النماذج التي لا يمكنها استخدامها على CPU. ينتقل النموذج المحمَّل عند استدعاء التضمين التالي دون إعادة تشغيل؛ ويبيّن الحقل applies متى يسري التغيير.</value></data>
+  <data name="Only_options_that_can_7bb34147" xml:space="preserve"><value>لا تُقبل إلا الخيارات التي يمكن أن تعمل لنموذج الملف التعريفي على هذا الجهاز (وإلا 400 مع السبب)؛ وتُرفض ملفات خوادم التضمين (Ollama، المتوافقة مع OpenAI)، إذ يُختار عتادها على الخادم.</value></data>
+  <data name="Set_the_default_hardware_b1de2e62" xml:space="preserve"><value>تعيين العتاد الافتراضي لجميع نماذج التضمين المحلية: "auto" أو "cpu" أو "gpu:&lt;stable id&gt;" لوحدة GPU مكتشفة (مع التحقق والتدقيق).</value></data>
+  <data name="Set_the_hardware_of_5aad820c" xml:space="preserve"><value>تعيين عتاد ملف تضمين محلي واحد: null (اتباع الإعداد الافتراضي) أو "auto" أو "cpu" أو "gpu:&lt;stable id&gt;" (مع التحقق والتدقيق).</value></data>
+  <data name="A_Hugging_Face_model_10941549" xml:space="preserve"><value>نموذج من Hugging Face</value></data>
+  <data name="A_catalog_model_f3d90812" xml:space="preserve"><value>نموذج من الكتالوج</value></data>
+  <data name="Embedding_model_id_a_c2fb192f" xml:space="preserve"><value>معرّف نموذج التضمين: نموذج من الكتالوج أو نموذج مثبَّت وحده، وإلا فاسم نموذج موصوف (مستودع Hugging Face).</value></data>
+  <data name="Expected_indexing_speed_of_f29f9d31" xml:space="preserve"><value>سرعة الفهرسة المتوقعة لكل نموذج في الكتالوج وكل ملف تعريفي محلي على CPU وعلى كل GPU في هذا الجهاز، مع السرعة المقيسة حيث توجد.</value></data>
+  <data name="Expected_indexing_speed_of_8de61686" xml:space="preserve"><value>سرعة الفهرسة المتوقعة لنموذج واحد على كل جهاز هنا: نموذج من الكتالوج بمعرّفه، أو نموذج موصوف بأوزانه وحجمه ودقته وأبعاده.</value></data>
+  <data name="With_model_alone_a_85629163" xml:space="preserve"><value>مع model وحده يُستخدم نموذج من الكتالوج (أو نموذج مثبَّت). أيٌّ من parameters أو bytes أو precision أو dimensions يصف نموذجًا غير مثبَّت (نتيجة بحث في Hugging Face): سرعته تقدير تقريبي من حجمه. لا يُنزَّل شيء ولا يُتصل بأي جهة.</value></data>
+  <data name="Half_precision_45d760b2" xml:space="preserve"><value>نصف الدقة</value></data>
+  <data name="Per_device_chunksPerSecond_the_51661aa5" xml:space="preserve"><value>لكل جهاز: chunksPerSecond (القياس عندما تكون confidence هي measured، وإلا فالتقدير)، وestimatedChunksPerSecond، وmeasuredChunksPerSecond، وconfidence (measured: مقيسة هنا؛ estimated: من قياس مرجعي على عتاد مشابه أو معايَرة بنماذج أخرى قيست هنا؛ rough: من حجم النموذج أو من فئة GPU لم يقسها أحد)، وtypicalSeconds للمشروع النموذجي (متوسط عدد المقاطع في مشاريع هذا التثبيت، وإلا فمثال من 10,000 مقطع)، وfastest. الأجهزة التي لا تستطيع تشغيل النموذج هنا غير متاحة، مع السبب، ولا سرعة لها.</value></data>
+  <data name="Precision_of_a_described_54a5900e" xml:space="preserve"><value>دقة نموذج موصوف: int8 أو q4 أو fp16 أو fp32 (يصلح أيضًا اسم ملف مثل model_quantized.onnx؛ وغير المعروفة تُحتسب fp32).</value></data>
+  <data name="Quantized_18612875" xml:space="preserve"><value>مُكمَّم</value></data>
+  <data name="Size_of_a_described_4b767eed" xml:space="preserve"><value>حجم ملفات ONNX لنموذج موصوف بالبايت (من دون أداة الترميز).</value></data>
+  <data name="Vector_size_of_a_3a173f83" xml:space="preserve"><value>حجم المتجهات لنموذج موصوف (يُستخدم للحجم عندما تكون الأوزان والبايتات غير معروفة).</value></data>
+  <data name="Weights_of_a_described_2096944f" xml:space="preserve"><value>أوزان نموذج موصوف (بما فيها جدول التضمين).</value></data>
+  <data name="Where_the_local_embedding_886a46e9" xml:space="preserve"><value>أين تعمل نماذج التضمين المحلية: دعم GPU في هذا الإصدار، ووحدات GPU المكتشفة، والإعداد الافتراضي، واختيار كل ملف تعريفي وخطته وجهازه الحالي، وأين يمكن أن يعمل كل نموذج في الكتالوج.</value></data>
+  <data name="refresh_true_detects_the_967fdfb6" xml:space="preserve"><value>يكتشف refresh=true وحدات GPU من جديد. يبيّن كل خيار ما إذا كان يمكن أن يعمل هنا (enabled)، وإلا السبب (unsupported-os، no-directml، configuration-cpu، gpu-memory)، وتحذيرًا حيث يعمل لكنه أبطأ عادةً (integrated-gpu، cpu-model، untested-model)، والموضع الذي يمنحه للنموذج. معرّفات GPU معرّفات ثابتة (gpu:&lt;id&gt;)، وهي نفسها في نماذج المحادثة؛ وadapterIndex هو معرّف الجهاز في DirectML.</value></data>
+  <data name="Detect_the_GPUs_again_ff04b882" xml:space="preserve"><value>إعادة اكتشاف وحدات GPU بدلًا من استخدام آخر اكتشاف.</value></data>
 </root>

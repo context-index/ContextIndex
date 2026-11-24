@@ -23,6 +23,9 @@ public sealed class HashEmbeddingProviderFactory : IEmbeddingProviderFactory
     /// </summary>
     public TimeSpan QueryDelay { get; set; }
 
+    /// <summary>Slows every indexing (passage) call by this long, so a run stays observable (live views); zero by default.</summary>
+    public TimeSpan PassageDelay { get; set; }
+
     /// <summary>Completed when a delayed query embedding observed its cancellation (replace it before each test).</summary>
     public TaskCompletionSource QueryCancelled { get; set; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -46,6 +49,9 @@ public sealed class HashEmbeddingProviderFactory : IEmbeddingProviderFactory
                     cancellationToken.ThrowIfCancellationRequested();
                 }
             }
+            if (purpose == EmbeddingPurpose.Passage && factory.PassageDelay is { } passageDelay && passageDelay > TimeSpan.Zero
+                && cancellationToken.WaitHandle.WaitOne(passageDelay))
+                cancellationToken.ThrowIfCancellationRequested();
             var result = inputs.Select(text =>
             {
                 var vector = new float[64];

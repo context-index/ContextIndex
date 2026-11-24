@@ -64,13 +64,30 @@ public sealed partial class AppServer : IAsyncDisposable
     public string BaseUrl => BaseUri.ToString().TrimEnd('/');
     public IServiceProvider Services => factory.Services;
 
-    public static async Task<AppServer> StartAsync(AppServerOptions? options = null)
+    /// <param name="options">Options of the host.</param>
+    /// <param name="populateRoot">
+    /// Fills the new temporary root before the host starts (e.g. with a copy of <see cref="SeededTemplate"/>); not called for an existing
+    /// <see cref="AppServerOptions.DataDirectory"/>.
+    /// </param>
+    public static async Task<AppServer> StartAsync(AppServerOptions? options = null, Action<string>? populateRoot = null)
     {
         options ??= new AppServerOptions();
         var root = options.DataDirectory is null
             ? Path.Combine(Path.GetTempPath(), "ci-e2e-" + Guid.NewGuid().ToString("N")[..10])
             : Path.GetDirectoryName(Path.GetFullPath(options.DataDirectory))!;
         var dataDirectory = options.DataDirectory ?? Path.Combine(root, "data");
+        if (options.DataDirectory is null && populateRoot is not null)
+        {
+            try
+            {
+                populateRoot(root);
+            }
+            catch
+            {
+                try { Directory.Delete(root, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                throw;
+            }
+        }
         Directory.CreateDirectory(dataDirectory);
         var factory = new Factory(dataDirectory, options);
         factory.UseKestrel(k => k.Listen(IPAddress.Loopback, 0));

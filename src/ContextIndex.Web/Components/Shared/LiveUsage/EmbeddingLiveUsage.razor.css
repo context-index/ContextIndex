@@ -1,0 +1,21 @@
+/* A live card part: the activity and the device in one row (wrapping as a whole), the figures as label/value pairs in two columns (one on
+   narrow cards), the progress row of a fixed height. Numbers use tabular figures so a changing value never moves its neighbours. */
+.ci-lu { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px 12px; border: 1px solid var(--ci-border-subtle);
+    border-radius: var(--ci-radius-md); background: var(--ci-surface-2); }
+.ci-lu.is-waiting { min-height: 44px; justify-content: center; }
+.ci-lu-title { font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
+.ci-lu-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
+.ci-lu-activity { display: inline-flex; align-items: center; min-width: 0; font-size: var(--ci-text-sm); font-weight: 600; }
+.ci-lu[data-state="idle"] .ci-lu-activity, .ci-lu[data-state="disabled"] .ci-lu-activity { font-weight: 400; color: var(--ci-text-2); }
+.ci-lu-profile { min-width: 0; font-size: var(--ci-text-sm); color: var(--ci-text-2); overflow-wrap: anywhere; }
+.ci-lu-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin: 0; }
+.ci-lu-metrics > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ci-lu-metrics .ci-lu-wide { grid-column: 1 / -1; }
+.ci-lu-metrics dt { font-size: var(--ci-text-xs); color: var(--ci-text-muted); }
+.ci-lu-metrics dd { margin: 0; font-size: var(--ci-text-sm); min-width: 0; overflow-wrap: anywhere; }
+.ci-lu-num { font-variant-numeric: tabular-nums; }
+.ci-lu-projects { display: inline-flex; flex-wrap: wrap; gap: 2px 8px; margin-inline-start: 6px; }
+.ci-lu-progress { display: flex; flex-direction: column; gap: 4px; min-height: 34px; }
+@media (max-width: 479.98px) {
+    .ci-lu-metrics { grid-template-columns: minmax(0, 1fr); }
+}

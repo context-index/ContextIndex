@@ -1,0 +1,518 @@
+@inherits AppComponentBase
+@using ContextIndex.Core.Auditing
+@using ContextIndex.Infrastructure.Embeddings
+@inject HfEmbeddingDownloadService Hf
+@inject ModelDownloadService ModelFiles
+@inject ContextIndex.Infrastructure.Configuration.ContextIndexOptions Options
+@* Administration → Embedding models: embedding models from Hugging Face. The section lists the installed ones (like catalog models: use in a
+   profile, verify, delete) and running or paused downloads; "Find a model" opens the search (nothing is contacted before). A result opens its
+   repository: facts from the sentence-transformers files, the ONNX exports and the compatibility check of the chosen one on this server.
+   Incompatible files cannot be downloaded (the reason is shown), unknowns are warned; a license that is not standard permissive must be
+   accepted first. *@
+<Section Title="@L["HfEmbTitle"]" Description="@L["HfEmbHint"]" Id="huggingface" data-testid="hf-emb">
+    <div class="ci-stack">
+        @if (!string.IsNullOrWhiteSpace(Options.Models.DownloadBaseUrl))
+        {
+            <Callout Tone="Tone.Neutral" Dense="true">@L["HfEmbMirrorNote"]</Callout>
+        }
+        <div class="ci-cluster">
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Search" OnClick="OpenSearch" data-testid="hf-emb-open">@L["HfEmbOpenSearch"]</Button>
+        </div>
+        @foreach (var download in downloads.Where(d => d.State != HfEmbeddingDownloadStates.Completed))
+        {
+            <div class="ci-hfe-download" data-testid="hf-emb-download" data-model="@download.ModelId" data-state="@download.State">
+                <div class="ci-hfe-download-head">
+                    <span class="ci-hfe-download-name">@download.DisplayName</span>
+                    <StatusChip Kind="@StateKind(download.State)" Label="@StateLabel(download)" />
+                </div>
+                <p class="ci-m0 ci-muted ci-xs ci-mono ci-break">@download.Repository · @download.File @@ @Short(download.Revision)</p>
+                @if (download.State is HfEmbeddingDownloadStates.Downloading or HfEmbeddingDownloadStates.Verifying or HfEmbeddingDownloadStates.Testing)
+                {
+                    <LogoProgress Value="@(download.Fraction * 100)" Label="@L["DownloadProgress"]" Detail="@($"{Ui.Bytes(download.BytesReceived)} / {Ui.Bytes(download.TotalBytes)}")"
+                                  TestId="hf-emb-progress" />
+                }
+                else if (download.State == HfEmbeddingDownloadStates.Paused)
+                {
+                    <p class="ci-m0 ci-small">@L["HfEmbPausedDetail", Ui.Bytes(download.BytesReceived), Ui.Bytes(download.TotalBytes)]</p>
+                }
+                @if (!string.IsNullOrEmpty(download.Error))
+                {
+                    <Callout Tone="Tone.Error" Dense="true" data-testid="hf-emb-download-error">@L.Localize(download.Error)</Callout>
+                }
+                <div class="ci-cluster">
+                    @if (download.State is HfEmbeddingDownloadStates.Downloading or HfEmbeddingDownloadStates.Verifying)
+                    {
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Close" OnClick="() => CancelAsync(download, false)"
+                                data-testid="hf-emb-cancel">@L["Cancel"]</Button>
+                    }
+                    else if (download.State is HfEmbeddingDownloadStates.Paused or HfEmbeddingDownloadStates.Failed)
+                    {
+                        @if (download.Resumable)
+                        {
+                            <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Download" OnClick="() => ResumeAsync(download)"
+                                    data-testid="hf-emb-resume">@L["AiResume"]</Button>
+                        }
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Trash" OnClick="() => CancelAsync(download, true)"
+                                data-testid="hf-emb-discard">@L["AiDiscard"]</Button>
+                    }
+                </div>
+            </div>
+        }
+        @if (installed.Count == 0)
+        {
+            <p class="ci-m0 ci-muted ci-small" data-testid="hf-emb-none">@L["HfEmbNoneInstalled"]</p>
+        }
+        else
+        {
+            <h3 class="ci-hfe-subtitle">@L["HfEmbInstalledTitle"]</h3>
+            @foreach (var model in installed)
+            {
+                <Card Inset="true" @key="model.Id" data-testid="hf-emb-installed-model" data-model="@model.Id">
+                    <div class="ci-hfe-model">
+                        <span class="ci-hfe-model-icon" aria-hidden="true"><Icon Path="@Icons.Cube" /></span>
+                        <div class="ci-stack-xs ci-hfe-model-body">
+                            <div class="ci-cluster">
+                                <h4 class="ci-hfe-model-name">@model.DisplayName</h4>
+                                @if (!model.LicensePermissive)
+                                {
+                                    <Badge Tone="Tone.Warning" Icon="@Icons.Book">@L["LicenseAcceptanceRequired"]</Badge>
+                                }
+                                @if (model.PreferGpu)
+                                {
+                                    <Badge Tone="Tone.Neutral" Variant="BadgeVariant.Outline" Icon="@Icons.Chip">@L["HfEmbDeviceGpu"]</Badge>
+                                }
+                            </div>
+                            <p class="ci-m0 ci-xs ci-muted ci-mono ci-break">
+                                <a href="@($"https://huggingface.co/{model.Repository}")" target="_blank" rel="noopener noreferrer" class="ci-link">@model.Repository</a>
+                                · @model.OnnxPath @@ @Short(model.Revision)
+                            </p>
+                            <p class="ci-m0 ci-xs ci-muted" data-testid="hf-emb-installed-facts">
+                                @L["HfEmbInstalledFacts", model.Dimensions, model.MaxTokens.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), PoolingName(model.Pooling),
+                                    Ui.Bytes(model.TotalBytes)] ·
+                                @L["ModelLicense"] <a href="@model.LicenseUrl" target="_blank" rel="noopener noreferrer" class="ci-link">@model.License</a>
+                            </p>
+                            @if (model.QueryPrefix.Length > 0 || model.PassagePrefix.Length > 0)
+                            {
+                                <p class="ci-m0 ci-xs ci-muted">@L["HfEmbPrefixesValue", model.QueryPrefix, model.PassagePrefix]</p>
+                            }
+                            @if (model.SmokeTest is { Ok: true } test)
+                            {
+                                <p class="ci-m0 ci-xs ci-success-text">@L["HfEmbTrialOk", test.Execution ?? "CPU"]</p>
+                            }
+                            @if (Hardware?.Catalog.FirstOrDefault(c => c.ModelId == model.Id) is { } compatibility)
+                            {
+                                <ModelHardwareCompatibility Compatibility="compatibility" Threads="Hardware.CpuThreads" GpuUnavailableReason="@Hardware.GpuUnavailableReason" />
+                            }
+                            @if (EmbeddingSpeedModel.Find(model.Id) is { } speedModel)
+                            {
+                                @* Installed from Hugging Face: no reference measurement, a rough estimate until indexing measures it here. *@
+                                <EmbeddingSpeedEstimate Model="speedModel" TestId="hf-emb-installed-speed" />
+                            }
+                            @if (verification.TryGetValue(model.Id, out var verified))
+                            {
+                                <Callout Tone="@(verified.Valid ? Tone.Success : Tone.Warning)" Dense="true" Live="true">@verified.Message</Callout>
+                            }
+                        </div>
+                        <div class="ci-cluster ci-cluster-end">
+                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.ShieldCheck" OnClick="() => VerifyAsync(model)"
+                                    Loading="@verifying.Contains(model.Id)">@L["Verify"]</Button>
+                            <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Trash" OnClick="() => DeleteAsync(model)"
+                                    AriaLabel="@L["DeleteModelNamed", model.DisplayName]" data-testid="hf-emb-delete">@L["DeleteModel"]</Button>
+                            <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Icon="@Icons.Play" OnClick="() => UseAsync(model)"
+                                    data-testid="hf-emb-use">@L["UseThisModel"]</Button>
+                        </div>
+                    </div>
+                </Card>
+            }
+        }
+    </div>
+</Section>
+
+<Dialog @bind-Open="searchOpen" Title="@(repository is null ? L["HfEmbOpenSearch"] : repository.Id)" Icon="@Icons.Search" Size="DialogSize.Wide" TestId="hf-emb-dialog">
+    <ChildContent>
+        @if (repository is null)
+        {
+            <div class="ci-stack">
+                <form class="ci-stack-sm" @onsubmit="SearchAsync" role="search" aria-label="@L["HfEmbSearchLabel"]" data-testid="hf-emb-form">
+                    <div class="ci-hfe-search">
+                        <TextField Label="@L["HfEmbSearchLabel"]" @bind-Value="query" Immediate="true" MaxLength="100" Placeholder="multilingual-e5, bge-small, MiniLM"
+                                   data-testid="hf-emb-query" />
+                        <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Search" Loading="searching" data-testid="hf-emb-search">@L["Search"]</Button>
+                    </div>
+                    <details class="ci-hfe-filters" data-testid="hf-emb-filters">
+                        <summary>@L["AiHfFilters"]</summary>
+                        <div class="ci-stack-sm">
+                            <div class="ci-form-grid" style="--ci-min:150px">
+                                <Select TValue="string" Label="@L["AiHfSort"]" @bind-Value="sort" data-testid="hf-emb-sort">
+                                    <SelectOption Value="@("downloads")">@L["AiHfSortDownloads"]</SelectOption>
+                                    <SelectOption Value="@("likes")">@L["AiHfSortLikes"]</SelectOption>
+                                    <SelectOption Value="@("updated")">@L["AiHfSortUpdated"]</SelectOption>
+                                </Select>
+                                <Select TValue="string" Label="@L["AiHfLanguage"]" @bind-Value="language" data-testid="hf-emb-language">
+                                    <SelectOption Value="@("")">@L["AiHfAnyLanguage"]</SelectOption>
+                                    @foreach (var uiLanguage in UiLanguages.All)
+                                    {
+                                        <SelectOption Value="@uiLanguage.Code">@uiLanguage.NativeName</SelectOption>
+                                    }
+                                </Select>
+                                <Select TValue="string" Label="@L["HfEmbPrecision"]" @bind-Value="precision" data-testid="hf-emb-precision">
+                                    <SelectOption Value="@("")">@L["HfEmbAnyPrecision"]</SelectOption>
+                                    <SelectOption Value="@("int8")">@L["HfEmbPrecisionInt8"]</SelectOption>
+                                    <SelectOption Value="@("fp32")">@L["HfEmbPrecisionFp32"]</SelectOption>
+                                    <SelectOption Value="@("fp16")">@L["HfEmbPrecisionFp16"]</SelectOption>
+                                    <SelectOption Value="@("q4")">@L["HfEmbPrecisionQ4"]</SelectOption>
+                                </Select>
+                                <Select TValue="long" Label="@L["HfEmbMaxSize"]" @bind-Value="maxBytes" data-testid="hf-emb-max-size">
+                                    <SelectOption Value="0L">@L["HfEmbAnySize"]</SelectOption>
+                                    @foreach (var size in Sizes)
+                                    {
+                                        <SelectOption Value="size">@Ui.Bytes(size)</SelectOption>
+                                    }
+                                </Select>
+                            </div>
+                            <Checkbox Switch="true" Label="@L["HfEmbMultilingual"]" @bind-Value="multilingual" data-testid="hf-emb-multilingual" />
+                            <Checkbox Switch="true" Label="@L["AiHfPermissive"]" Description="@L["AiHfPermissiveHint"]" @bind-Value="permissive" data-testid="hf-emb-permissive" />
+                        </div>
+                    </details>
+                </form>
+                @if (hits is not null)
+                {
+                    <p class="ci-help ci-m0" role="status" data-testid="hf-emb-count">@L["AiHfFound", hits.Count, found]</p>
+                    @if (hits.Count == 0)
+                    {
+                        <EmptyState Compact="true" Icon="@Icons.Search" Title="@L["HfEmbNoResults"]" />
+                    }
+                    <ul class="ci-hfe-hits" role="list" aria-label="@L["HfEmbSearchLabel"]">
+                        @foreach (var hit in hits)
+                        {
+                            <HfEmbeddingHitCard @key="hit.Id" Hit="hit" Installed="@installed.Any(m => m.Repository == hit.Id)" Checking="@(opening == hit.Id)" OnCheck="OpenRepositoryAsync" ShowSpeed="true" />
+                        }
+                    </ul>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="ci-stack" data-testid="hf-emb-details">
+                <div class="ci-cluster">
+                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.ArrowLeft" OnClick="BackToResults" data-testid="hf-emb-back">@L["Back"]</Button>
+                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.External" Href="@($"https://huggingface.co/{repository.Id}")" Target="_blank">@L["AiHfOpenOnHub"]</Button>
+                </div>
+                @if (!repository.HasAccess)
+                {
+                    <Callout Tone="Tone.Warning" Icon="@Icons.Lock" data-testid="hf-emb-gated">@L["HfEmbGatedHint"]</Callout>
+                }
+                <dl class="ci-hfe-facts" data-testid="hf-emb-facts">
+                    <div><dt>@L["HfEmbCommit"]</dt><dd class="ci-mono">@Short(repository.Commit)</dd></div>
+                    <div><dt>@L["AiLicense"]</dt><dd>@(repository.License ?? "?")</dd></div>
+                    <div><dt>@L["HfEmbModelType"]</dt><dd class="ci-mono">@(repository.ModelType ?? "–")</dd></div>
+                    <div><dt>@L["HfEmbTokenizer"]</dt><dd>@(repository.TokenizerType ?? "–")</dd></div>
+                    <div><dt>@L["HfEmbPooling"]</dt><dd>@(repository.PoolingModes.Count > 0 ? string.Join(" + ", repository.PoolingModes) : "–")</dd></div>
+                    <div><dt>@L["HfEmbDimensions"]</dt><dd>@(repository.Dimensions?.ToString(System.Globalization.CultureInfo.CurrentCulture) ?? "–")</dd></div>
+                    <div><dt>@L["HfEmbMaxTokens"]</dt><dd>@(repository.MaxSequenceLength?.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) ?? "–")</dd></div>
+                    <div><dt>@L["AiHfDownloadsLikes"]</dt><dd>@L["AiHfDownloadsLikesValue", repository.Downloads.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), repository.Likes.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)]</dd></div>
+                    @if (repository.Modules.Count > 0)
+                    {
+                        <div class="ci-hfe-facts-wide"><dt>@L["HfEmbModules"]</dt><dd>@string.Join(" → ", repository.Modules)</dd></div>
+                    }
+                    @if (repository.QueryPrefix is not null || repository.PassagePrefix is not null)
+                    {
+                        <div class="ci-hfe-facts-wide"><dt>@L["HfEmbPrefixes"]</dt><dd>@L["HfEmbPrefixesValue", repository.QueryPrefix ?? "", repository.PassagePrefix ?? ""]</dd></div>
+                    }
+                    @if (repository.Languages.Count > 0)
+                    {
+                        <div class="ci-hfe-facts-wide"><dt>@L["HfEmbLanguages"]</dt><dd>@string.Join(", ", repository.Languages.Take(30))</dd></div>
+                    }
+                </dl>
+                @if (repository.Variants.Count > 0)
+                {
+                    <Select TValue="string" Label="@L["HfEmbFiles"]" Value="selectedFile" ValueChanged="FileChangedAsync" data-testid="hf-emb-file">
+                        @foreach (var variant in repository.Variants.OrderBy(v => v.Problem is null ? 0 : 1).ThenBy(v => HfEmbeddingHitCard.PrecisionOrder(v.Precision)))
+                        {
+                            <SelectOption Value="@variant.Path">@($"{variant.Path} · {variant.Precision}{(variant.Optimization is { } o ? " " + o : "")} · {Ui.Bytes(variant.TotalBytes)}")</SelectOption>
+                        }
+                    </Select>
+                }
+                @if (checking)
+                {
+                    <p class="ci-m0 ci-small ci-muted" role="status">@L["HfEmbChecking"]</p>
+                }
+                else if (check is not null)
+                {
+                    <section class="ci-stack-sm" aria-labelledby="hf-emb-checks-title">
+                        <h3 class="ci-hfe-subtitle" id="hf-emb-checks-title">@L["HfEmbChecksTitle"]</h3>
+                        <Callout Tone="@(!check.Compatible ? Tone.Error : check.HasWarnings ? Tone.Warning : Tone.Success)" Dense="true" Live="true" data-testid="hf-emb-verdict"
+                                 data-compatible="@(check.Compatible ? "true" : "false")">
+                            @(!check.Compatible ? L["HfEmbIncompatible"] : check.HasWarnings ? L["HfEmbCompatibleWithWarnings"] : L["HfEmbCompatible"])
+                        </Callout>
+                        <p class="ci-m0 ci-xs ci-muted">@L["HfEmbEstimate", Ui.Bytes(check.DownloadBytes), Ui.Bytes(check.MemoryBytes), check.Device == "gpu" ? L["HfEmbDeviceGpu"] : L["HfEmbDeviceCpu"]]</p>
+                        <HfEmbeddingChecks Check="check" />
+                        @if (hardwareCheck is not null)
+                        {
+                            <ModelHardwareCompatibility Compatibility="hardwareCheck" Threads="@(Hardware?.CpuThreads ?? OnnxEmbeddingProvider.DefaultParallelism)"
+                                                        GpuUnavailableReason="@Hardware?.GpuUnavailableReason" />
+                            @* The expected speed of the chosen file before its download: a rough estimate from its weights, size and precision. *@
+                            <EmbeddingSpeedEstimate Model="@EmbeddingSpeedModel.Describe(hardwareCheck.ModelId, repository!.Parameters, check.DownloadBytes, check.Precision, repository!.Dimensions)"
+                                                    TestId="hf-emb-check-speed" />
+                        }
+                    </section>
+                    @if (check.Compatible && !repository.Permissive)
+                    {
+                        <div class="ci-stack-xs" data-testid="hf-emb-license">
+                            <p class="ci-m0 ci-small">@L["HfEmbLicenseRequired", repository.License ?? "?"]</p>
+                            <a href="@($"https://huggingface.co/{repository.Id}")" target="_blank" rel="noopener noreferrer" class="ci-link">@L["LicenseOpen", repository.License ?? "?"]</a>
+                            <Checkbox @bind-Value="licenseAccepted" Label="@L["LicenseAccept", repository.License ?? "?"]" data-testid="hf-emb-license-accept" />
+                        </div>
+                    }
+                }
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => searchOpen = false">@L["Close"]</Button>
+        @if (repository is not null && check is not null)
+        {
+            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Download" Loading="starting" OnClick="DownloadAsync" data-testid="hf-emb-download-button"
+                    Disabled="@(!check.Compatible || (!repository.Permissive && !licenseAccepted))">@L["AiHfDownloadVariant", check.Precision, Ui.Bytes(check.DownloadBytes)]</Button>
+        }
+    </Footer>
+</Dialog>
+
+@code {
+    private static readonly long[] Sizes = [100L * 1024 * 1024, 250L * 1024 * 1024, 500L * 1024 * 1024, 1024L * 1024 * 1024, 2048L * 1024 * 1024];
+
+    /// <summary>Opens the profile dialog of the page for an installed model ("Use this model").</summary>
+    [Parameter] public EventCallback<CatalogModel> OnUse { get; set; }
+    /// <summary>A model was installed or removed (the page refreshes its model lists).</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+    /// <summary>The embedding hardware overview of the page: where the installed models can run (the same rules as for catalog models).</summary>
+    [Parameter] public EmbeddingHardwareOverview? Hardware { get; set; }
+
+    private IReadOnlyList<HfEmbeddingManifest> installed = [];
+    private IReadOnlyList<HfEmbeddingDownloadProgress> downloads = [];
+    private readonly Dictionary<string, (bool Valid, string Message)> verification = new(StringComparer.Ordinal);
+    private readonly HashSet<string> verifying = new(StringComparer.Ordinal);
+    private bool searchOpen;
+    private string? query;
+    private string? sort = "downloads";
+    private string? language = "";
+    private string? precision = "";
+    private long maxBytes;
+    private bool multilingual;
+    private bool permissive;
+    private bool searching;
+    private IReadOnlyList<HfEmbeddingHit>? hits;
+    private int found;
+    private string? opening;
+    private HfEmbeddingRepository? repository;
+    private HfCompatibility? check;
+    private EmbeddingModelCompatibility? hardwareCheck;
+    private string? selectedFile;
+    private bool checking;
+    private bool licenseAccepted;
+    private bool starting;
+    private DateTimeOffset lastRender;
+
+    protected override void OnInitialized()
+    {
+        Refresh();
+        Hf.Changed += OnDownloadChanged;
+    }
+
+    protected override void OnDispose()
+    {
+        Hf.Changed -= OnDownloadChanged;
+        base.OnDispose();
+    }
+
+    private void Refresh()
+    {
+        installed = Hf.Installed();
+        downloads = Hf.List();
+    }
+
+    /// <summary>Progress from the download service (any thread): re-rendered at most four times a second, final states at once.</summary>
+    private void OnDownloadChanged(HfEmbeddingDownloadProgress progress)
+    {
+        var final = progress.State is HfEmbeddingDownloadStates.Completed or HfEmbeddingDownloadStates.Failed or HfEmbeddingDownloadStates.Paused;
+        if (!final && DateTimeOffset.UtcNow - lastRender < TimeSpan.FromMilliseconds(250)) return;
+        lastRender = DateTimeOffset.UtcNow;
+        _ = InvokeAsync(async () =>
+        {
+            Refresh();
+            if (progress.State == HfEmbeddingDownloadStates.Completed)
+            {
+                Toast.Success(L["HfEmbInstalledToast", progress.DisplayName]);
+                await OnChanged.InvokeAsync();
+            }
+            StateHasChanged();
+        });
+    }
+
+    private void OpenSearch()
+    {
+        searchOpen = true;
+        repository = null;
+        check = null;
+    }
+
+    private async Task SearchAsync()
+    {
+        searching = true;
+        await TryAsync(async () =>
+        {
+            await RequireAdministratorAsync();
+            var result = await InBackgroundAsync(ct => Hf.SearchAsync(new HfEmbeddingSearchRequest
+            {
+                Query = query ?? "", Sort = sort ?? "downloads", Language = string.IsNullOrEmpty(language) ? null : language, MultilingualOnly = multilingual,
+                PermissiveOnly = permissive, MaxBytes = maxBytes > 0 ? maxBytes : null, Precision = string.IsNullOrEmpty(precision) ? null : precision,
+            }, ct));
+            hits = result.Hits;
+            found = result.Found;
+        });
+        searching = false;
+    }
+
+    private async Task OpenRepositoryAsync(string id)
+    {
+        opening = id;
+        await LoadCheckAsync(id, null);
+        opening = null;
+    }
+
+    private async Task FileChangedAsync(string? file)
+    {
+        if (repository is null || string.IsNullOrEmpty(file)) return;
+        await LoadCheckAsync(repository.Id, file);
+    }
+
+    private async Task LoadCheckAsync(string id, string? file)
+    {
+        checking = true;
+        licenseAccepted = false;
+        await TryAsync(async () =>
+        {
+            await RequireAdministratorAsync();
+            var (details, result) = await InBackgroundAsync(ct => Hf.CheckAsync(id, null, file, ct));
+            repository = details;
+            check = result;
+            selectedFile = result?.Path ?? file;
+            // Where the file can run here, by the rules of the embedding hardware (GPU memory per GPU, precision made for the GPU or the CPU).
+            hardwareCheck = result is null ? null : await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingHardwareService>().GetCompatibilityAsync(scope,
+                HfEmbeddingModels.ModelId(details.Id, result.Path, details.Commit, result.Precision),
+                new EmbeddingModelTraits(result.Device == "gpu", result.DownloadBytes), ct));
+        });
+        checking = false;
+    }
+
+    private void BackToResults()
+    {
+        repository = null;
+        check = null;
+        hardwareCheck = null;
+    }
+
+    private async Task DownloadAsync()
+    {
+        if (repository is null || check is null) return;
+        starting = true;
+        var request = new HfEmbeddingDownloadRequest { Repository = repository.Id, Revision = repository.Commit, File = check.Path, LicenseAccepted = licenseAccepted };
+        var ok = await TryAsync(async () =>
+        {
+            var scope = await RequireAdministratorAsync();
+            await InBackgroundAsync(ct => Hf.StartAsync(request, scope.DisplayName, scope.UserId, ct));
+        }, L["DownloadStarted", repository.Id]);
+        starting = false;
+        if (!ok) return;
+        searchOpen = false;
+        Refresh();
+    }
+
+    private async Task ResumeAsync(HfEmbeddingDownloadProgress download)
+    {
+        await TryAsync(async () =>
+        {
+            var scope = await RequireAdministratorAsync();
+            // The license was accepted when the download was started (the acceptance is in the audit log and the staged metadata).
+            await InBackgroundAsync(ct => Hf.StartAsync(new HfEmbeddingDownloadRequest
+            {
+                Repository = download.Repository, Revision = download.Revision, File = download.File, LicenseAccepted = true,
+            }, scope.DisplayName, scope.UserId, ct));
+        });
+        Refresh();
+    }
+
+    private async Task CancelAsync(HfEmbeddingDownloadProgress download, bool discard)
+    {
+        await TryAsync(async () =>
+        {
+            var scope = await RequireAdministratorAsync();
+            await Hf.CancelAsync(download.ModelId, discard, scope.DisplayName, scope.UserId);
+        });
+        Refresh();
+    }
+
+    private async Task VerifyAsync(HfEmbeddingManifest model)
+    {
+        verifying.Add(model.Id);
+        await TryAsync(async () =>
+        {
+            await RequireAdministratorAsync();
+            verification[model.Id] = await InBackgroundAsync(ct => ModelFiles.VerifyAsync(model.Id, ct));
+            var (valid, message) = verification[model.Id];
+            await ExecuteAdminAsync((sp, scope, ct) => sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.verified", Target = model.Id, Success = valid, Details = message,
+            }, ct));
+        });
+        verifying.Remove(model.Id);
+    }
+
+    private async Task DeleteAsync(HfEmbeddingManifest model)
+    {
+        if (!await Confirm.AskAsync(L["DeleteModel"], L["DeleteModelConfirm", model.DisplayName, Ui.Bytes(model.TotalBytes), L["HfEmbProfilesMayUse"].Value],
+                L["DeleteModel"], L["Cancel"])) return;
+        var ok = await TryAsync(async () =>
+        {
+            var scope = await RequireAdministratorAsync();
+            await Hf.DeleteAsync(model.Id, scope.DisplayName, scope.UserId);
+        }, L["ModelDeleted", model.DisplayName]);
+        if (!ok) return;
+        verification.Remove(model.Id);
+        Refresh();
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task UseAsync(HfEmbeddingManifest model)
+    {
+        if (ModelCatalog.Find(model.Id) is { } catalog) await OnUse.InvokeAsync(catalog);
+    }
+
+    private string StateLabel(HfEmbeddingDownloadProgress download) => download.State switch
+    {
+        HfEmbeddingDownloadStates.Downloading => $"{L["Downloading"]} {(download.Fraction * 100).ToString("0", System.Globalization.CultureInfo.CurrentCulture)} %",
+        HfEmbeddingDownloadStates.Verifying => L["HfEmbVerifying"],
+        HfEmbeddingDownloadStates.Testing => L["HfEmbTesting"],
+        HfEmbeddingDownloadStates.Paused => L["AiPaused"],
+        HfEmbeddingDownloadStates.Failed => L["HfEmbFailed"],
+        _ => L["Installed"],
+    };
+
+    private static StatusKind StateKind(string state) => state switch
+    {
+        HfEmbeddingDownloadStates.Downloading or HfEmbeddingDownloadStates.Verifying or HfEmbeddingDownloadStates.Testing => StatusKind.Running,
+        HfEmbeddingDownloadStates.Paused => StatusKind.Queued,
+        HfEmbeddingDownloadStates.Failed => StatusKind.Failed,
+        _ => StatusKind.Success,
+    };
+
+    private string PoolingName(EmbeddingPooling pooling) => pooling switch
+    {
+        EmbeddingPooling.Cls => "cls",
+        EmbeddingPooling.LastToken => "lasttoken",
+        EmbeddingPooling.SentenceEmbedding => L["HfEmbPoolingGraph"],
+        _ => "mean",
+    };
+
+    private static string Short(string commit) => commit.Length > 12 ? commit[..12] : commit;
+}

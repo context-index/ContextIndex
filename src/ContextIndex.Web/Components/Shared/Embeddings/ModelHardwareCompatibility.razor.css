@@ -1,0 +1,5 @@
+/* Where a catalog model can run on this machine: a compact list under the model's facts. */
+.ci-emc { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ci-emc-title { font-weight: 600; color: var(--ci-text-2); }
+.ci-emc-list { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; padding: 0; list-style: none; }
+.ci-emc-list li { display: inline-flex; align-items: flex-start; gap: 4px; min-width: 0; overflow-wrap: anywhere; }

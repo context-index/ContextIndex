@@ -2274,12 +2274,14 @@
   <data name="Svc_PgDatabaseExists" xml:space="preserve"><value>Υπάρχει ήδη βάση δεδομένων με όνομα '{0}' στον διακομιστή.</value></data>
   <data name="NavUpdates" xml:space="preserve"><value>Ενημερώσεις</value></data>
   <data name="NotifyUpdateAvailable" xml:space="preserve"><value>Διαθέσιμη ενημέρωση: {0}</value></data>
+  <data name="NotifySecurityUpdateAvailable" xml:space="preserve"><value>Διαθέσιμη ενημέρωση ασφαλείας: {0}</value></data>
   <data name="UpdBadge" xml:space="preserve"><value>Νέο</value></data>
   <data name="UpdSubtitle" xml:space="preserve"><value>Εγκατεστημένη έκδοση, προαιρετικός έλεγχος ενημερώσεων και οδηγίες αναβάθμισης</value></data>
   <data name="UpdCheckNow" xml:space="preserve"><value>Έλεγχος τώρα</value></data>
   <data name="UpdLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της κατάστασης ενημερώσεων.</value></data>
   <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>Οι έλεγχοι ενημερώσεων είναι απενεργοποιημένοι από τη διαμόρφωση του διακομιστή (ContextIndex:Updates:Allowed=false). Δεν πραγματοποιείται καμία εξερχόμενη σύνδεση.</value></data>
   <data name="UpdAvailable" xml:space="preserve"><value>Το ContextIndex {0} είναι διαθέσιμο. Εγκατεστημένη: {1}.</value></data>
+  <data name="UpdSecurityAvailable" xml:space="preserve"><value>Το ContextIndex {0} είναι διαθέσιμο και οι σημειώσεις έκδοσης αναφέρουν διορθώσεις ασφαλείας. Εγκατεστημένη: {1}. Προγραμματίστε σύντομα την αναβάθμιση.</value></data>
   <data name="UpdNeverChecked" xml:space="preserve"><value>Δεν έχει εκτελεστεί ακόμη έλεγχος. Ο περιοδικός έλεγχος είναι ενεργοποιημένος· χρησιμοποιήστε την επιλογή «Έλεγχος τώρα» για άμεσο έλεγχο.</value></data>
   <data name="UpdOffByDefault" xml:space="preserve"><value>Ο έλεγχος ενημερώσεων είναι απενεργοποιημένος: το ContextIndex δεν πραγματοποιεί εξερχόμενες συνδέσεις για ενημερώσεις μέχρι να τον ενεργοποιήσετε παρακάτω ή να πατήσετε «Έλεγχος τώρα».</value></data>
   <data name="UpdUpToDate" xml:space="preserve"><value>Το ContextIndex {0} είναι ενημερωμένο.</value></data>
@@ -3673,6 +3675,8 @@
   <data name="RnBadgeSecurity" xml:space="preserve"><value>Ασφάλεια</value></data>
   <data name="RnNoticeTitle" xml:space="preserve"><value>Το ContextIndex ενημερώθηκε στην {0}</value></data>
   <data name="RnNoticeOpen" xml:space="preserve"><value>Δείτε τι νέο υπάρχει</value></data>
+  <data name="RnNewSince" xml:space="preserve"><value>Νέα από την τελευταία σας επίσκεψη: οι σημειώσεις των εκδόσεων μετά την {0} επισημαίνονται παρακάτω. Νέες εκδόσεις: {1}.</value></data>
+  <data name="RnNewForYou" xml:space="preserve"><value>Νέο για εσάς</value></data>
   <data name="RnNoticeDismiss" xml:space="preserve"><value>Κλείσιμο της ειδοποίησης ενημέρωσης</value></data>
   <data name="RnVersionLinkTitle" xml:space="preserve"><value>Σημειώσεις αυτής της έκδοσης</value></data>
   <data name="RnVersionLinkLabel" xml:space="preserve"><value>Έκδοση {0}, άνοιγμα των σημειώσεων έκδοσης</value></data>
@@ -4735,7 +4739,7 @@
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Χρησιμοποιούνται μόνο για στατιστικούς σκοπούς και για τη βελτίωση του προϊόντος.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>Το ContextIndex μετρά τοπικά ανά ώρα και στέλνει τις μετρήσεις μία φορά την ημέρα ως μία αναφορά.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Τι αποστέλλεται</value></data>
-  <data name="UsageStatsWhat" xml:space="preserve"><value>Ωριαίες μετρήσεις (αναζητήσεις ανά λειτουργία, αιτήματα HTTP API ανά περιοχή, κλήσεις εργαλείων MCP, εκτελέσεις ευρετηρίασης, τμήματα με ενσωμάτωση και τα tokens τους, απαντήσεις συνομιλίας και παραγόμενα tokens), τα αναγνωριστικά καταλόγου των μοντέλων που χρησιμοποιούνται και κατηγορίες αυτής της εγκατάστασης: έκδοση, λειτουργικό σύστημα, πυρήνες επεξεργαστή, μνήμη, κατασκευαστής και κατηγορία GPU, τύπος βάσης δεδομένων, αριθμός έργων και κατά προσέγγιση σύνολα ευρετηριασμένων αρχείων.</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Ωριαίες μετρήσεις (αναζητήσεις ανά λειτουργία, αιτήματα HTTP API ανά περιοχή, κλήσεις εργαλείων MCP, εκτελέσεις ευρετηρίασης, τμήματα με ενσωμάτωση και τα tokens τους, απαντήσεις συνομιλίας και παραγόμενα tokens, φορτώσεις τοπικών μοντέλων ανά τοποθέτηση και κατηγορία μεγέθους μοντέλου, λήψεις μοντέλων ενσωματώσεων ανά προέλευση: κατάλογος ή Hugging Face, κατηγορίες ταχύτητας ενσωματώσεων ανά κατηγορία συσκευής, μοντέλο και ακρίβεια), τα αναγνωριστικά καταλόγου των μοντέλων που χρησιμοποιούνται (ένα μοντέλο από το Hugging Face μόνο ως «huggingface», ποτέ με το όνομά του) και κατηγορίες αυτής της εγκατάστασης: έκδοση, λειτουργικό σύστημα, πυρήνες επεξεργαστή, μνήμη, κατασκευαστής και κατηγορία GPU, τοπικά μοντέλα συνομιλίας ανά ρύθμιση τοποθέτησης, τοπικά μοντέλα ενσωματώσεων ανά επιλογή υλικού, κατηγορία συσκευής και αιτία εναλλακτικής λύσης, τύπος βάσης δεδομένων, αριθμός έργων και κατά προσέγγιση σύνολα ευρετηριασμένων αρχείων.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Τι δεν αποστέλλεται ποτέ</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Κανένα προσωπικό δεδομένο, κανένα περιεχόμενο αρχείων, κανένα όνομα έργου ή αρχείου, καμία διαδρομή, κανένα ερώτημα αναζήτησης ή προτροπή, κανένα όνομα χρήστη. Οι διευθύνσεις IP δεν αποθηκεύονται: ο παραλήπτης εξάγει από τη σύνδεση μόνο τη χώρα και την ήπειρο.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>Οι αποθηκευμένες ώρες είναι αλυσιδωμένες με hash και κάθε αναφορά υπογράφεται, οπότε οι αλλαγές στα αποθηκευμένα στατιστικά εντοπίζονται. Ένας πελάτης του οποίου ο πηγαίος κώδικας είναι δημόσιος δεν μπορεί να γίνει πλήρως απαραβίαστος· η πραγματική προστασία είναι οι έλεγχοι του παραλήπτη.</value></data>
@@ -5490,4 +5494,257 @@
   <data name="MailLinkButton" xml:space="preserve"><value>Σύνδεση</value></data>
   <data name="MailLinkNote" xml:space="preserve"><value>Ο σύνδεσμος λειτουργεί μόνο στο πρόγραμμα περιήγησης όπου ζητήθηκε. Αν δεν τον ζητήσατε, αγνοήστε αυτό το email.</value></data>
   <data name="MailLinkReason" xml:space="preserve"><value>Λαμβάνετε αυτό το email επειδή ζητήθηκε σύνδεσμος σύνδεσης για τον λογαριασμό σας. Τα email ασφαλείας δεν μπορούν να απενεργοποιηθούν.</value></data>
+  <data name="Svc_HfEmbeddingNotOnnxFile" xml:space="preserve"><value>Επιλέξτε μια εξαγωγή ONNX του αποθετηρίου (model*.onnx στη ρίζα του αποθετηρίου ή στον φάκελο onnx/).</value></data>
+  <data name="Svc_HfEmbeddingIncompatible" xml:space="preserve"><value>Το «{0}» δεν μπορεί να εκτελεστεί με τον ενσωματωμένο πάροχο ONNX: {1}</value></data>
+  <data name="Svc_HfEmbeddingTrialFailed" xml:space="preserve"><value>Τα αρχεία επαληθεύτηκαν, αλλά η δοκιμαστική εκτέλεση απέτυχε, οπότε το μοντέλο αφαιρέθηκε ξανά: {0}</value></data>
+  <data name="HfEmbTitle" xml:space="preserve"><value>Μοντέλα ενσωματώσεων από το Hugging Face</value></data>
+  <data name="HfEmbHint" xml:space="preserve"><value>Περισσότερα μοντέλα ενσωματώσεων: εξαγωγές ONNX από το Hugging Face που μπορεί να εκτελέσει ο ενσωματωμένος πάροχος. Το Hugging Face επικοινωνείται μόνο όταν κάνετε αναζήτηση. Κάθε αρχείο ελέγχεται πριν από τη λήψη, καρφιτσώνεται στο commit του και επαληθεύεται με το άθροισμα ελέγχου· μετά την εγκατάσταση πρέπει να πετύχει μια δοκιμαστική εκτέλεση.</value></data>
+  <data name="HfEmbOpenSearch" xml:space="preserve"><value>Εύρεση μοντέλου στο Hugging Face</value></data>
+  <data name="HfEmbSearchLabel" xml:space="preserve"><value>Αναζήτηση μοντέλων ενσωματώσεων</value></data>
+  <data name="HfEmbMirrorNote" xml:space="preserve"><value>Έχει ρυθμιστεί καθρέφτης λήψεων: τα αρχεία προέρχονται από τον καθρέφτη· η αναζήτηση και ο έλεγχος χρησιμοποιούν το huggingface.co.</value></data>
+  <data name="HfEmbNoneInstalled" xml:space="preserve"><value>Δεν έχει εγκατασταθεί ακόμη κανένα μοντέλο από το Hugging Face.</value></data>
+  <data name="HfEmbInstalledTitle" xml:space="preserve"><value>Εγκατεστημένα από το Hugging Face</value></data>
+  <data name="HfEmbInstalledFacts" xml:space="preserve"><value>{0} διαστάσεις · έως {1} tokens εισόδου · pooling {2} · {3}</value></data>
+  <data name="HfEmbPrefixesValue" xml:space="preserve"><value>Πρόθεμα ερώτησης «{0}» · πρόθεμα αποσπάσματος «{1}»</value></data>
+  <data name="HfEmbTrialOk" xml:space="preserve"><value>Η δοκιμαστική εκτέλεση πέτυχε · {0}</value></data>
+  <data name="HfEmbInstalledToast" xml:space="preserve"><value>Το {0} εγκαταστάθηκε και δοκιμάστηκε.</value></data>
+  <data name="HfEmbPausedDetail" xml:space="preserve"><value>Διατηρήθηκαν {0} από {1}· η συνέχιση ξεκινά από εκεί όπου σταμάτησε η λήψη.</value></data>
+  <data name="HfEmbVerifying" xml:space="preserve"><value>Επαλήθευση αθροισμάτων ελέγχου</value></data>
+  <data name="HfEmbTesting" xml:space="preserve"><value>Δοκιμαστική εκτέλεση</value></data>
+  <data name="HfEmbFailed" xml:space="preserve"><value>Απέτυχε</value></data>
+  <data name="HfEmbProfilesMayUse" xml:space="preserve"><value>δείτε τα προφίλ παρακάτω</value></data>
+  <data name="HfEmbPrecision" xml:space="preserve"><value>Ακρίβεια</value></data>
+  <data name="HfEmbAnyPrecision" xml:space="preserve"><value>Οποιαδήποτε ακρίβεια</value></data>
+  <data name="HfEmbPrecisionInt8" xml:space="preserve"><value>int8 (CPU)</value></data>
+  <data name="HfEmbPrecisionFp32" xml:space="preserve"><value>fp32 (πλήρης ακρίβεια)</value></data>
+  <data name="HfEmbPrecisionFp16" xml:space="preserve"><value>fp16 (GPU)</value></data>
+  <data name="HfEmbPrecisionQ4" xml:space="preserve"><value>4 bit</value></data>
+  <data name="HfEmbMaxSize" xml:space="preserve"><value>Μεγαλύτερο αρχείο (εκτίμηση)</value></data>
+  <data name="HfEmbAnySize" xml:space="preserve"><value>Οποιοδήποτε μέγεθος</value></data>
+  <data name="HfEmbMultilingual" xml:space="preserve"><value>Μόνο πολύγλωσσα μοντέλα</value></data>
+  <data name="HfEmbNoResults" xml:space="preserve"><value>Κανένα μοντέλο ενσωματώσεων με εξαγωγή ONNX δεν ταιριάζει. Δοκιμάστε άλλο όνομα ή λιγότερα φίλτρα.</value></data>
+  <data name="HfEmbMultilingualBadge" xml:space="preserve"><value>Πολύγλωσσο</value></data>
+  <data name="HfEmbSentenceTransformersHint" xml:space="preserve"><value>Το pooling και η κανονικοποίηση δηλώνονται σε αρχεία sentence-transformers και είναι γνωστά πριν από τη λήψη.</value></data>
+  <data name="HfEmbNoTokenizer" xml:space="preserve"><value>Χωρίς tokenizer.json</value></data>
+  <data name="HfEmbModelType" xml:space="preserve"><value>Τύπος μοντέλου</value></data>
+  <data name="HfEmbUpdated" xml:space="preserve"><value>Ενημερώθηκε</value></data>
+  <data name="HfEmbLanguages" xml:space="preserve"><value>Γλώσσες</value></data>
+  <data name="HfEmbFiles" xml:space="preserve"><value>Αρχείο ONNX</value></data>
+  <data name="HfEmbCheckButton" xml:space="preserve"><value>Έλεγχος συμβατότητας</value></data>
+  <data name="HfEmbGatedHint" xml:space="preserve"><value>Αυτό το αποθετήριο έχει περιορισμένη πρόσβαση: αποδεχτείτε τους όρους του στο Hugging Face και αποθηκεύστε ένα token πρόσβασης Hugging Face στα Τοπικά μοντέλα AI › Tokens πρόσβασης.</value></data>
+  <data name="HfEmbCommit" xml:space="preserve"><value>Καρφιτσωμένο commit</value></data>
+  <data name="HfEmbTokenizer" xml:space="preserve"><value>Tokenizer</value></data>
+  <data name="HfEmbPooling" xml:space="preserve"><value>Pooling</value></data>
+  <data name="HfEmbPoolingGraph" xml:space="preserve"><value>μέσα στο μοντέλο</value></data>
+  <data name="HfEmbDimensions" xml:space="preserve"><value>Διαστάσεις</value></data>
+  <data name="HfEmbMaxTokens" xml:space="preserve"><value>Μέγ. tokens εισόδου</value></data>
+  <data name="HfEmbModules" xml:space="preserve"><value>Λειτουργικές μονάδες sentence-transformers</value></data>
+  <data name="HfEmbPrefixes" xml:space="preserve"><value>Προθέματα</value></data>
+  <data name="HfEmbChecking" xml:space="preserve"><value>Έλεγχος του αποθετηρίου και του αρχείου ONNX του…</value></data>
+  <data name="HfEmbChecksTitle" xml:space="preserve"><value>Συμβατότητα σε αυτόν τον διακομιστή</value></data>
+  <data name="HfEmbCompatible" xml:space="preserve"><value>Συμβατό: ο ενσωματωμένος πάροχος μπορεί να εκτελέσει αυτό το αρχείο.</value></data>
+  <data name="HfEmbCompatibleWithWarnings" xml:space="preserve"><value>Συμβατό, με προειδοποιήσεις: διαβάστε τες πριν από τη λήψη. Ό,τι είναι ακόμη άγνωστο το ξεκαθαρίζει η δοκιμαστική εκτέλεση μετά την εγκατάσταση.</value></data>
+  <data name="HfEmbIncompatible" xml:space="preserve"><value>Μη συμβατό: αυτό το αρχείο δεν μπορεί να εκτελεστεί με τον ενσωματωμένο πάροχο (λόγοι παρακάτω).</value></data>
+  <data name="HfEmbEstimate" xml:space="preserve"><value>Λήψη {0} · περίπου {1} μνήμης κατά τον υπολογισμό ενσωματώσεων · ιδανικό σε: {2}</value></data>
+  <data name="HfEmbDeviceCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="HfEmbDeviceGpu" xml:space="preserve"><value>GPU (DirectML)</value></data>
+  <data name="HfEmbLicenseRequired" xml:space="preserve"><value>Η άδεια {0} δεν είναι τυπική ελαστική άδεια: διαβάστε την και αποδεχτείτε την πριν από τη λήψη.</value></data>
+  <data name="HfEmbLevelOk" xml:space="preserve"><value>Εντάξει</value></data>
+  <data name="HfEmbLevelInfo" xml:space="preserve"><value>Σημείωση</value></data>
+  <data name="HfEmbLevelUnknown" xml:space="preserve"><value>Άγνωστο ακόμη</value></data>
+  <data name="HfEmbLevelWarning" xml:space="preserve"><value>Προειδοποίηση</value></data>
+  <data name="HfEmbLevelBlocked" xml:space="preserve"><value>Εμποδίζει τη λήψη</value></data>
+  <data name="HfEmbCheck_access_Blocked" xml:space="preserve"><value>Το αποθετήριο έχει περιορισμένη πρόσβαση: αποδεχτείτε τους όρους του στο Hugging Face και αποθηκεύστε ένα token πρόσβασης.</value></data>
+  <data name="HfEmbCheck_file_Blocked" xml:space="preserve"><value>Το «{0}» δεν είναι εξαγωγή ενσωματώσεων προτάσεων (αναμένεται model*.onnx στη ρίζα του αποθετηρίου ή στο onnx/).</value></data>
+  <data name="HfEmbCheck_file_name_Blocked" xml:space="preserve"><value>Ένα εξωτερικό αρχείο δεδομένων του «{0}» έχει όνομα που δεν μπορεί να αποθηκευτεί με ασφάλεια.</value></data>
+  <data name="HfEmbCheck_checksum_Blocked" xml:space="preserve"><value>Το Hugging Face δεν αναφέρει άθροισμα ελέγχου για ένα αρχείο: δεν μπορεί να επαληθευτεί.</value></data>
+  <data name="HfEmbCheck_checksum_Ok" xml:space="preserve"><value>SHA-256 κάθε αρχείου από τα μεταδεδομένα LFS του Hugging Face· επαληθεύεται μετά τη λήψη.</value></data>
+  <data name="HfEmbCheck_checksum_git_Ok" xml:space="preserve"><value>Τα μικρά αρχεία εκτός LFS επαληθεύονται με το git blob SHA-1 τους, τα αρχεία LFS με SHA-256.</value></data>
+  <data name="HfEmbCheck_inputs_Unknown" xml:space="preserve"><value>Οι είσοδοι δεν διαβάστηκαν πριν από τη λήψη· τις ελέγχει η δοκιμαστική εκτέλεση.</value></data>
+  <data name="HfEmbCheck_inputs_legacy_Unknown" xml:space="preserve"><value>Μια παλιά εξαγωγή (έκδοση IR &lt; 4) απαριθμεί τα βάρη της ως εισόδους· οι είσοδοι ελέγχονται στη δοκιμαστική εκτέλεση.</value></data>
+  <data name="HfEmbCheck_inputs_Blocked" xml:space="preserve"><value>Μη υποστηριζόμενες είσοδοι μοντέλου: {0} (υποστηρίζονται: input_ids, attention_mask, token_type_ids, position_ids).</value></data>
+  <data name="HfEmbCheck_inputs_missing_Blocked" xml:space="preserve"><value>Το μοντέλο δεν έχει είσοδο input_ids.</value></data>
+  <data name="HfEmbCheck_inputs_Ok" xml:space="preserve"><value>Είσοδοι: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Ok" xml:space="preserve"><value>Έξοδοι: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Blocked" xml:space="preserve"><value>Δεν υπάρχει έξοδος ενσωμάτωσης (last_hidden_state, token_embeddings ή sentence_embedding)· το μοντέλο έχει: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Unknown" xml:space="preserve"><value>Οι έξοδοι δεν διαβάστηκαν πριν από τη λήψη· τις ελέγχει η δοκιμαστική εκτέλεση.</value></data>
+  <data name="HfEmbCheck_opset_domain_Blocked" xml:space="preserve"><value>Οι προσαρμοσμένοι τομείς τελεστών απαιτούν επεκτάσεις του ONNX Runtime: {0}.</value></data>
+  <data name="HfEmbCheck_opset_Warning" xml:space="preserve"><value>Το σύνολο τελεστών {0} είναι νεότερο από το επαληθευμένο {1}· η δοκιμαστική εκτέλεση δείχνει αν αυτό το ONNX Runtime το υποστηρίζει.</value></data>
+  <data name="HfEmbCheck_opset_Ok" xml:space="preserve"><value>Σύνολο τελεστών {0} (έκδοση IR {1}).</value></data>
+  <data name="HfEmbCheck_opset_Unknown" xml:space="preserve"><value>Το σύνολο τελεστών δεν διαβάστηκε πριν από τη λήψη· το ελέγχει η δοκιμαστική εκτέλεση.</value></data>
+  <data name="HfEmbCheck_external_data_Blocked" xml:space="preserve"><value>Ο γράφος χρειάζεται αρχεία βαρών που δεν βρίσκονται δίπλα του στο αποθετήριο: {0}.</value></data>
+  <data name="HfEmbCheck_tokenizer_missing_Blocked" xml:space="preserve"><value>Το αποθετήριο δεν έχει tokenizer.json (ρίζα ή onnx/).</value></data>
+  <data name="HfEmbCheck_tokenizer_Unknown" xml:space="preserve"><value>Ο τύπος tokenizer δεν διαβάστηκε· τον ελέγχει η δοκιμαστική εκτέλεση.</value></data>
+  <data name="HfEmbCheck_tokenizer_Blocked" xml:space="preserve"><value>Ο tokenizer {0} δεν υποστηρίζεται (υποστηρίζονται: {1}).</value></data>
+  <data name="HfEmbCheck_tokenizer_Ok" xml:space="preserve"><value>Tokenizer {0} ({1}).</value></data>
+  <data name="HfEmbCheck_tokenizer_Warning" xml:space="preserve"><value>Tokenizer {0}, που προκύπτει από την κλάση tokenizer στο {1}.</value></data>
+  <data name="HfEmbCheck_pooling_dense_Warning" xml:space="preserve"><value>Το μοντέλο έχει προβολή Dense μετά το pooling· χρησιμοποιείται μόνο αν ο γράφος ONNX την περιλαμβάνει (έξοδος sentence_embedding), κάτι που ελέγχει η δοκιμαστική εκτέλεση.</value></data>
+  <data name="HfEmbCheck_pooling_dense_Blocked" xml:space="preserve"><value>Το μοντέλο έχει προβολή Dense μετά το pooling που αυτή η εξαγωγή ONNX δεν περιλαμβάνει: τα διανύσματά της θα διέφεραν από του μοντέλου.</value></data>
+  <data name="HfEmbCheck_pooling_graph_Ok" xml:space="preserve"><value>Pooling μέσα στον γράφο (έξοδος sentence_embedding).</value></data>
+  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>Pooling: {0} ({1}).</value></data>
+  <data name="HfEmbCheck_pooling_Blocked" xml:space="preserve"><value>Μη υποστηριζόμενο pooling: {0} (υποστηρίζονται: mean, cls, lasttoken).</value></data>
+  <data name="HfEmbCheck_pooling_none_Warning" xml:space="preserve"><value>Δεν υπάρχει ρύθμιση pooling (χωρίς αρχεία sentence-transformers): θεωρείται mean pooling. Ελέγξτε την κάρτα του μοντέλου.</value></data>
+  <data name="HfEmbCheck_normalize_model_Info" xml:space="preserve"><value>Το μοντέλο κανονικοποιεί τα διανύσματά του· το ContextIndex κανονικοποιεί επίσης κάθε διάνυσμα (L2).</value></data>
+  <data name="HfEmbCheck_normalize_Info" xml:space="preserve"><value>Το ContextIndex κανονικοποιεί κάθε διάνυσμα (L2, ομοιότητα συνημιτόνου)· η κατάταξη δεν αλλάζει για μοντέλα χωρίς κανονικοποίηση.</value></data>
+  <data name="HfEmbCheck_dimensions_Ok" xml:space="preserve"><value>{0} διαστάσεις ({1}).</value></data>
+  <data name="HfEmbCheck_dimensions_Unknown" xml:space="preserve"><value>Το μέγεθος των διανυσμάτων δεν δηλώνεται· το προσδιορίζει η δοκιμαστική εκτέλεση.</value></data>
+  <data name="HfEmbCheck_max_tokens_Ok" xml:space="preserve"><value>Το πολύ {0} tokens εισόδου ({1}).</value></data>
+  <data name="HfEmbCheck_max_tokens_Warning" xml:space="preserve"><value>Το μέγιστο μήκος εισόδου δεν δηλώνεται: θεωρούνται 512 tokens.</value></data>
+  <data name="HfEmbCheck_prefixes_none_Info" xml:space="preserve"><value>Δεν δηλώνονται προθέματα ερώτησης ή αποσπάσματος· ελέγξτε την κάρτα του μοντέλου (ορίζονται στο προφίλ ενσωμάτωσης).</value></data>
+  <data name="HfEmbCheck_prefixes_family_Warning" xml:space="preserve"><value>Προθέματα της οικογένειας μοντέλων: ερώτηση «{0}», απόσπασμα «{1}» (επεξεργάσιμα στο προφίλ).</value></data>
+  <data name="HfEmbCheck_prefixes_Ok" xml:space="preserve"><value>Προθέματα από το config_sentence_transformers.json: ερώτηση «{0}», απόσπασμα «{1}».</value></data>
+  <data name="HfEmbCheck_size_Blocked" xml:space="preserve"><value>Η λήψη είναι {0}· επιτρέπονται το πολύ {1}.</value></data>
+  <data name="HfEmbCheck_disk_Blocked" xml:space="preserve"><value>Δεν υπάρχει αρκετός ελεύθερος χώρος: απαιτούνται {0}, διαθέσιμα {1}.</value></data>
+  <data name="HfEmbCheck_memory_Blocked" xml:space="preserve"><value>Απαιτούνται περίπου {0} μνήμης κατά τον υπολογισμό ενσωματώσεων, διαθέσιμα {1}.</value></data>
+  <data name="HfEmbCheck_memory_Warning" xml:space="preserve"><value>Απαιτούνται περίπου {0} μνήμης κατά τον υπολογισμό ενσωματώσεων, διαθέσιμα {1}: λίγος χώρος για άλλη εργασία.</value></data>
+  <data name="HfEmbCheck_memory_Ok" xml:space="preserve"><value>Απαιτούνται περίπου {0} μνήμης κατά τον υπολογισμό ενσωματώσεων ({1} διαθέσιμα).</value></data>
+  <data name="HfEmbCheck_device_o4_Warning" xml:space="preserve"><value>Επίπεδο Optimum O4: μισή ακρίβεια με συγχωνεύσεις GPU· στη CPU μπορεί να είναι αργό ή να μη φορτώνει. Για τη CPU προτιμήστε το model.onnx ή ένα αρχείο int8.</value></data>
+  <data name="HfEmbCheck_device_fp16_Info" xml:space="preserve"><value>Μισή ακρίβεια: κατάλληλη για GPU (DirectML στα Windows)· στη CPU λειτουργεί, αλλά πιο αργά από fp32 ή int8.</value></data>
+  <data name="HfEmbCheck_device_arm64_Warning" xml:space="preserve"><value>Κβαντισμένο για επεξεργαστές ARM64· αυτός ο διακομιστής είναι x64: λειτουργεί, ίσως πιο αργά ή λιγότερο ακριβώς. Προτιμήστε αρχείο AVX2 ή AVX-512.</value></data>
+  <data name="HfEmbCheck_device_isa_Warning" xml:space="preserve"><value>Κβαντισμένο για {0}· αυτή η CPU δεν το διαθέτει: λειτουργεί, ίσως πιο αργά. Προτιμήστε το αρχείο AVX2.</value></data>
+  <data name="HfEmbCheck_device_avx2_Warning" xml:space="preserve"><value>Κβαντισμένο για AVX2· αυτή η CPU δεν το διαθέτει: λειτουργεί, ίσως πιο αργά.</value></data>
+  <data name="HfEmbCheck_device_int8_Ok" xml:space="preserve"><value>Βάρη 8 bit: ιδανικά για CPU (εκεί τα μικρότερα και ταχύτερα).</value></data>
+  <data name="HfEmbCheck_device_q4_Info" xml:space="preserve"><value>Βάρη 4 bit: μικρή λήψη· στη CPU συνήθως πιο αργά από int8.</value></data>
+  <data name="HfEmbCheck_device_fp32_Ok" xml:space="preserve"><value>Πλήρης ακρίβεια: λειτουργεί σε CPU και GPU· το μεγαλύτερο αρχείο.</value></data>
+  <data name="HfEmbCheck_device_Unknown" xml:space="preserve"><value>Η ακρίβεια δεν προκύπτει από το όνομα του αρχείου.</value></data>
+  <data name="HfEmbCheck_license_Ok" xml:space="preserve"><value>Άδεια {0} (ελαστική).</value></data>
+  <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>Άδεια {0}: διαβάστε την και αποδεχτείτε την πριν από τη λήψη.</value></data>
+  <data name="EmbeddingTabHardware" xml:space="preserve"><value>Υλικό</value></data>
+  <data name="EmbHwHint" xml:space="preserve"><value>Τα τοπικά (ONNX) μοντέλα ενσωματώσεων εκτελούνται σε αυτό το μηχάνημα, στη CPU ή σε μια GPU. Επιλέξτε μια προεπιλογή για όλα τα μοντέλα και, όπου χρειάζεται, δικό του υλικό για ένα προφίλ. Οι επιλογές που δεν μπορούν να λειτουργήσουν εδώ είναι απενεργοποιημένες με την αιτία. Οι αλλαγές ισχύουν χωρίς επανεκκίνηση: ένα φορτωμένο μοντέλο φορτώνεται ξανά στο νέο υλικό στην επόμενη χρήση του και μια ευρετηρίαση σε εξέλιξη συνεχίζει εκεί.</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Οι ενσωματώσεις σε GPU χρησιμοποιούν DirectML, που υπάρχει μόνο στα Windows. Σε αυτό το λειτουργικό σύστημα τα τοπικά μοντέλα ενσωματώσεων εκτελούνται στη CPU.</value></data>
+  <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Αυτή η έκδοση υπολογίζει ενσωματώσεις μόνο στη CPU: το ONNX Runtime της δεν περιέχει DirectML. Οι εκδόσεις για Windows με DirectML μπορούν να χρησιμοποιήσουν τη GPU (docs/CONFIGURATION.md, επιτάχυνση GPU).</value></data>
+  <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>Η εγκατάσταση επιτρέπει μόνο τη CPU για ενσωματώσεις (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
+  <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>Δεν βρέθηκε GPU που να μπορεί να χρησιμοποιήσει το DirectML, γι' αυτό τα τοπικά μοντέλα ενσωματώσεων εκτελούνται στη CPU.</value></data>
+  <data name="EmbHwGpus" xml:space="preserve"><value>Εντοπισμένες GPU</value></data>
+  <data name="EmbHwGpusHint" xml:space="preserve"><value>Το DirectML αριθμεί τις GPU με τη σειρά προσαρμογέων των Windows, που μπορεί να διαφέρει από τη σειρά του χρόνου εκτέλεσης της συνομιλίας (Vulkan)· εμφανίζονται και οι δύο.</value></data>
+  <data name="EmbHwGpuAdapter" xml:space="preserve"><value>προσαρμογέας DirectML {0}</value></data>
+  <data name="EmbHwGpuVulkan" xml:space="preserve"><value>συσκευή συνομιλίας {0} (Vulkan)</value></data>
+  <data name="EmbHwGpuNoVulkan" xml:space="preserve"><value>δεν βρέθηκε από τον χρόνο εκτέλεσης της συνομιλίας (Vulkan)</value></data>
+  <data name="EmbHwGpuMemoryShared" xml:space="preserve"><value>{0} + {1} κοινόχρηστα</value></data>
+  <data name="EmbHwNoGpus" xml:space="preserve"><value>Δεν εντοπίστηκε GPU.</value></data>
+  <data name="EmbHwDetectAgain" xml:space="preserve"><value>Εντοπισμός ξανά</value></data>
+  <data name="EmbHwDefault" xml:space="preserve"><value>Προεπιλογή για όλα τα μοντέλα</value></data>
+  <data name="EmbHwDefaultHint" xml:space="preserve"><value>Το Αυτόματο χρησιμοποιεί μια αυτόνομη GPU για μοντέλα φτιαγμένα για αυτήν (το μοντέλο fp16) και τη CPU για τα υπόλοιπα. Με μια GPU ως προεπιλογή, τα μοντέλα που δεν μπορούν να τη χρησιμοποιήσουν εκτελούνται στη CPU.</value></data>
+  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>τώρα {0}</value></data>
+  <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>τώρα η CPU</value></data>
+  <data name="EmbHwOptionAuto" xml:space="preserve"><value>Αυτόματο</value></data>
+  <data name="EmbHwOptionAutoGives" xml:space="preserve"><value>Αυτόματο ({0})</value></data>
+  <data name="EmbHwOptionGpu" xml:space="preserve"><value>GPU {0}: {1}</value></data>
+  <data name="EmbHwOptionInherit" xml:space="preserve"><value>Προεπιλογή: {0}</value></data>
+  <data name="EmbHwOptionMissing" xml:space="preserve"><value>{0} (δεν εντοπίστηκε)</value></data>
+  <data name="EmbHwOnGpu" xml:space="preserve"><value>GPU {0}: {1}</value></data>
+  <data name="EmbHwOnCpu" xml:space="preserve"><value>CPU ({0, plural, one {# νήμα} other {# νήματα}})</value></data>
+  <data name="EmbHwProfiles" xml:space="preserve"><value>Προφίλ ενσωματώσεων</value></data>
+  <data name="EmbHwProfilesHint" xml:space="preserve"><value>Κάθε προφίλ ακολουθεί την προεπιλογή, εκτός αν έχει δικό του υλικό. Προγραμματισμένο: πού θα εκτελεστεί το μοντέλο του. Εκτελείται τώρα: πού εκτελείται το φορτωμένο μοντέλο.</value></data>
+  <data name="EmbHwColProfile" xml:space="preserve"><value>Προφίλ</value></data>
+  <data name="EmbHwColHardware" xml:space="preserve"><value>Υλικό</value></data>
+  <data name="EmbHwColPlanned" xml:space="preserve"><value>Προγραμματισμένο</value></data>
+  <data name="EmbHwColRunning" xml:space="preserve"><value>Εκτελείται τώρα</value></data>
+  <data name="EmbHwFor" xml:space="preserve"><value>Υλικό του {0}</value></data>
+  <data name="EmbHwNotLoaded" xml:space="preserve"><value>Δεν έχει φορτωθεί</value></data>
+  <data name="EmbHwServer" xml:space="preserve"><value>Εκτελείται στον διακομιστή του ({0})· το υλικό του επιλέγεται εκεί.</value></data>
+  <data name="EmbHwLoadNow" xml:space="preserve"><value>Φόρτωση τώρα</value></data>
+  <data name="EmbHwLoadNowNamed" xml:space="preserve"><value>Φόρτωση του {0} τώρα</value></data>
+  <data name="EmbHwSourceProfile" xml:space="preserve"><value>δική του επιλογή</value></data>
+  <data name="EmbHwDetail" xml:space="preserve"><value>Λεπτομέρεια: {0}</value></data>
+  <data name="EmbHwAppliesReload" xml:space="preserve"><value>Αποθηκεύτηκε. Το φορτωμένο μοντέλο μετακινείται στην επόμενη χρήση του· μια ευρετηρίαση σε εξέλιξη συνεχίζει στο νέο υλικό.</value></data>
+  <data name="EmbHwAppliesNextUse" xml:space="preserve"><value>Αποθηκεύτηκε. Ισχύει την επόμενη φορά που θα φορτωθεί το μοντέλο.</value></data>
+  <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>Επιλέχθηκε η CPU.</value></data>
+  <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Αυτό το μοντέλο είναι ταχύτερο στη CPU· η αυτόματη λειτουργία χρησιμοποιεί GPU μόνο για μοντέλα φτιαγμένα για αυτήν.</value></data>
+  <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>Η διαμόρφωση επιτρέπει μόνο τη CPU.</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Απαιτεί Windows (DirectML).</value></data>
+  <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Μη διαθέσιμο σε αυτή την έκδοση (χωρίς DirectML).</value></data>
+  <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>Δεν βρέθηκε GPU.</value></data>
+  <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>Η επιλεγμένη GPU δεν βρέθηκε.</value></data>
+  <data name="EmbHwReasonLoadFailed" xml:space="preserve"><value>Η φόρτωση στη GPU απέτυχε.</value></data>
+  <data name="EmbHwReasonDeviceLost" xml:space="preserve"><value>Η GPU απέτυχε κατά τον υπολογισμό ενσωματώσεων· χρησιμοποιείται η CPU μέχρι να αλλάξει το υλικό.</value></data>
+  <data name="EmbHwReasonGpuMemory" xml:space="preserve"><value>Ανεπαρκής μνήμη GPU για αυτό το μοντέλο.</value></data>
+  <data name="EmbHwReasonAutoNoDiscrete" xml:space="preserve"><value>Η αυτόματη λειτουργία χρησιμοποιεί μόνο αυτόνομες GPU· επιλέξτε μόνοι σας μια ενσωματωμένη GPU.</value></data>
+  <data name="EmbHwWarningIntegratedGpu" xml:space="preserve"><value>Ενσωματωμένη GPU: μοιράζεται τη μνήμη του συστήματος και συνήθως είναι πιο αργή από τη CPU.</value></data>
+  <data name="EmbHwWarningCpuModel" xml:space="preserve"><value>Αυτό το μοντέλο είναι φτιαγμένο για τη CPU (int8): μια γρήγορη αυτόνομη GPU μπορεί παρ' όλα αυτά να είναι ταχύτερη, μια μικρή είναι πιο αργή.</value></data>
+  <data name="EmbHwWarningUntestedModel" xml:space="preserve"><value>Αυτό το μοντέλο δεν έχει δοκιμαστεί σε GPU.</value></data>
+  <data name="EmbHwCompatTitle" xml:space="preserve"><value>Σε αυτό το μηχάνημα</value></data>
+  <data name="EmbHwCompatCpu" xml:space="preserve"><value>CPU: περίπου {0} μνήμης</value></data>
+  <data name="EmbHwCompatGpu" xml:space="preserve"><value>{0}: περίπου {1} από {2}</value></data>
+  <data name="EmbHwCompatGpuNo" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="EmbHwCompatNoGpu" xml:space="preserve"><value>GPU: {0}</value></data>
+  <data name="EmbHwCompatWithDefault" xml:space="preserve"><value>Με την τρέχουσα προεπιλογή εκτελείται σε {0}.</value></data>
+  <data name="EmbSpeedTitle" xml:space="preserve"><value>Αναμενόμενη ταχύτητα ευρετηρίασης</value></data>
+  <data name="EmbSpeedTypicalAverage" xml:space="preserve"><value>Χρόνοι για {0} τμήματα: ο μέσος όρος {1, plural, one {# ευρετηριασμένου έργου} other {# ευρετηριασμένων έργων}} εδώ</value></data>
+  <data name="EmbSpeedTypicalExample" xml:space="preserve"><value>Χρόνοι για ένα παράδειγμα έργου {0} τμημάτων (δεν έχει ευρετηριαστεί ακόμη κανένα έργο)</value></data>
+  <data name="EmbSpeedEstimatedValue" xml:space="preserve"><value>≈ {0} τμήματα/s</value></data>
+  <data name="EmbSpeedMeasuredValue" xml:space="preserve"><value>{0} τμήματα/s</value></data>
+  <data name="EmbSpeedConfMeasured" xml:space="preserve"><value>Μετρήθηκε εδώ</value></data>
+  <data name="EmbSpeedConfEstimated" xml:space="preserve"><value>Εκτίμηση</value></data>
+  <data name="EmbSpeedConfRough" xml:space="preserve"><value>Χονδρική εκτίμηση</value></data>
+  <data name="EmbSpeedConfMeasuredHint" xml:space="preserve"><value>Μετρήθηκε σε αυτόν τον υπολογιστή κατά την ευρετηρίαση ({0} τμήματα).</value></data>
+  <data name="EmbSpeedConfEstimatedHint" xml:space="preserve"><value>Εκτίμηση από μέτρηση αυτού του μοντέλου σε παρόμοιο υλικό, προσαρμοσμένη σε αυτόν τον υπολογιστή. Δεν έχει μετρηθεί ακόμη εδώ.</value></data>
+  <data name="EmbSpeedConfRoughHint" xml:space="preserve"><value>Χονδρική εκτίμηση από το μέγεθος του μοντέλου και το είδος της συσκευής. Δεν έχει μετρηθεί ακόμη εδώ.</value></data>
+  <data name="EmbSpeedCalibrated" xml:space="preserve"><value>Διορθωμένη με βάση τις ταχύτητες που πέτυχαν άλλα μοντέλα εδώ σε αυτή τη συσκευή.</value></data>
+  <data name="EmbSpeedFastest" xml:space="preserve"><value>Ταχύτερη</value></data>
+  <data name="EmbSpeedCompactOn" xml:space="preserve"><value>{0} σε {1}</value></data>
+  <data name="EmbSpeedNotAvailable" xml:space="preserve"><value>μη διαθέσιμη: {0}</value></data>
+  <data name="EmbSpeedGpuAny" xml:space="preserve"><value>GPU</value></data>
+  <data name="EmbSpeedUnavailable" xml:space="preserve"><value>Η αναμενόμενη ταχύτητα δεν είναι διαθέσιμη.</value></data>
+  <data name="EmbSpeedProfilesTitle" xml:space="preserve"><value>Ταχύτητα ευρετηρίασης</value></data>
+  <data name="EmbSpeedProfilesHint" xml:space="preserve"><value>Πού εκτελείται το μοντέλο κάθε τοπικού προφίλ, η αναμενόμενη ταχύτητα εκεί και η ταχύτητα που μετρήθηκε εκεί κατά την ευρετηρίαση σε αυτόν τον υπολογιστή. Μόλις ενσωματωθούν αρκετά τμήματα, η μέτρηση αντικαθιστά την εκτίμηση.</value></data>
+  <data name="EmbSpeedColDevice" xml:space="preserve"><value>Εκτελείται σε</value></data>
+  <data name="EmbSpeedColExpected" xml:space="preserve"><value>Αναμενόμενη</value></data>
+  <data name="EmbSpeedColMeasured" xml:space="preserve"><value>Μετρημένη εδώ</value></data>
+  <data name="EmbSpeedColTypical" xml:space="preserve"><value>Τυπικό έργο</value></data>
+  <data name="EmbSpeedFasterOn" xml:space="preserve"><value>Ταχύτερα σε {0}: {1}</value></data>
+  <data name="EmbSpeedMeasuredChunks" xml:space="preserve"><value>σε {0} τμήματα</value></data>
+  <data name="EmbSpeedMeasuredTooFew" xml:space="preserve"><value>μόνο {0} τμήματα μέχρι τώρα: δεν μετρά ακόμη</value></data>
+  <data name="EmbSpeedNotMeasured" xml:space="preserve"><value>Δεν έχει μετρηθεί ακόμη</value></data>
+  <data name="EmbSpeedNoLocalProfiles" xml:space="preserve"><value>Κανένα τοπικό προφίλ</value></data>
+  <data name="Svc_EmbeddingHardwareAdminOnly" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να αλλάξουν το υλικό των μοντέλων ενσωματώσεων.</value></data>
+  <data name="Svc_EmbeddingDeviceInvalid" xml:space="preserve"><value>Επιλέξτε "auto", "cpu" ή "gpu:&lt;id&gt;" μιας εντοπισμένης GPU.</value></data>
+  <data name="Svc_EmbeddingDeviceNotLocal" xml:space="preserve"><value>Μόνο τα τοπικά (ONNX) μοντέλα ενσωματώσεων εκτελούνται στο υλικό αυτού του μηχανήματος· τα μοντέλα ενός διακομιστή χρησιμοποιούν το υλικό που επιλέγεται σε εκείνον.</value></data>
+  <data name="Svc_EmbeddingDeviceNotDetected" xml:space="preserve"><value>Η GPU '{0}' δεν εντοπίστηκε σε αυτό το μηχάνημα.</value></data>
+  <data name="Svc_EmbeddingGpuUnavailable" xml:space="preserve"><value>Οι ενσωματώσεις σε GPU δεν είναι διαθέσιμες: {0}.</value></data>
+  <data name="Svc_EmbeddingSpeedAdminOnly" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να δουν την αναμενόμενη ταχύτητα ευρετηρίασης των μοντέλων ενσωματώσεων.</value></data>
+  <data name="Svc_EmbeddingSpeedModelInvalid" xml:space="preserve"><value>Περιγράψτε το μοντέλο με αναγνωριστικό έως 200 χαρακτήρες, έως 1 τρισεκατομμύριο βάρη, έως 4 TB αρχείων και έως 65.536 διαστάσεις.</value></data>
+  <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>μη χρησιμοποιήσιμη: η επιτάχυνση GPU είναι απενεργοποιημένη</value></data>
+  <data name="Svc_ProfilePrefixTooLong" xml:space="preserve"><value>Τα προθέματα ερώτησης και αποσπάσματος περιορίζονται σε 256 χαρακτήρες το καθένα.</value></data>
+  <data name="HfEmbCheck_license_base_Warning" xml:space="preserve"><value>Το αποθετήριο δεν δηλώνει άδεια· το βασικό του μοντέλο {0} έχει άδεια {1}. Διαβάστε την κάρτα του μοντέλου και αποδεχτείτε την άδεια πριν από τη λήψη.</value></data>
+  <data name="LuTitle" xml:space="preserve"><value>Χρήση σε πραγματικό χρόνο</value></data>
+  <data name="LuSectionHint" xml:space="preserve"><value>Τι κάνει τώρα κάθε μοντέλο ενσωματώσεων: ευρετηρίαση ή αναζητήσεις, πού εκτελείται και πόσο απασχολημένο είναι αυτό το υλικό. Ενημερώνεται κάθε δευτερόλεπτο όσο ένα μοντέλο χρησιμοποιείται και σταματά όταν όλα είναι αδρανή ή η καρτέλα είναι κρυφή.</value></data>
+  <data name="LuIdle" xml:space="preserve"><value>Αδρανές</value></data>
+  <data name="LuDisabled" xml:space="preserve"><value>Το προφίλ είναι απενεργοποιημένο</value></data>
+  <data name="LuIndexing" xml:space="preserve"><value>Ευρετηρίαση σε εξέλιξη</value></data>
+  <data name="LuSearching" xml:space="preserve"><value>Απαντά σε αναζητήσεις</value></data>
+  <data name="LuEmbedding" xml:space="preserve"><value>Υπολογισμός διανυσμάτων</value></data>
+  <data name="LuAnswering" xml:space="preserve"><value>Απαντά σε συνομιλίες</value></data>
+  <data name="LuReady" xml:space="preserve"><value>Φορτωμένο, αδρανές</value></data>
+  <data name="LuInUseNow" xml:space="preserve"><value>Σε χρήση τώρα</value></data>
+  <data name="LuDevice" xml:space="preserve"><value>Εκτελείται σε</value></data>
+  <data name="LuCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="LuCpuThreads" xml:space="preserve"><value>CPU · {0} νήματα</value></data>
+  <data name="LuNextLoad" xml:space="preserve"><value>στην επόμενη φόρτωση</value></data>
+  <data name="LuServer" xml:space="preserve"><value>Ο δικός του διακομιστής ({0})</value></data>
+  <data name="LuGpuLoad" xml:space="preserve"><value>Φόρτος GPU</value></data>
+  <data name="LuGpuBusy" xml:space="preserve"><value>{0} απασχολημένη</value></data>
+  <data name="LuGpuMemory" xml:space="preserve"><value>{0} από {1} μνήμης</value></data>
+  <data name="LuNotAvailable" xml:space="preserve"><value>Μη διαθέσιμο σε αυτό το σύστημα</value></data>
+  <data name="LuNotMatchedHint" xml:space="preserve"><value>Η παρακολούθηση συστήματος αναφέρει τις GPU αυτού του μηχανήματος, αλλά καμία δεν μπορεί να ταυτιστεί με αυτήν.</value></data>
+  <data name="LuNoGpuMetricsHint" xml:space="preserve"><value>Αυτό το λειτουργικό σύστημα ή πρόγραμμα οδήγησης δεν αναφέρει φόρτο GPU εδώ (για παράδειγμα macOS ή ένα κοντέινερ).</value></data>
+  <data name="LuMonitoringOff" xml:space="preserve"><value>Η παρακολούθηση συστήματος είναι απενεργοποιημένη</value></data>
+  <data name="LuRemoteHint" xml:space="preserve"><value>Το υλικό του δεν είναι ορατό από εδώ.</value></data>
+  <data name="LuProcessCpu" xml:space="preserve"><value>CPU (διεργασία)</value></data>
+  <data name="LuProcessCpuHint" xml:space="preserve"><value>Ολόκληρη η διεργασία του ContextIndex: όλα τα μοντέλα, η ευρετηρίαση και τα αιτήματα μαζί.</value></data>
+  <data name="LuMemory" xml:space="preserve"><value>Μνήμη</value></data>
+  <data name="LuMemoryModel" xml:space="preserve"><value>μοντέλο ≈ {0} (εκτίμηση)</value></data>
+  <data name="LuMemoryProcess" xml:space="preserve"><value>διεργασία {0} (σύνολο εργασίας)</value></data>
+  <data name="LuDbWrites" xml:space="preserve"><value>Εγγραφές βάσης δεδομένων</value></data>
+  <data name="LuDbWritesValue" xml:space="preserve"><value>{0} γραμμές/s · {1}/s</value></data>
+  <data name="LuDbWritesNone" xml:space="preserve"><value>Καμία αυτή τη στιγμή</value></data>
+  <data name="LuDbWritesHint" xml:space="preserve"><value>Γραμμές ανά δευτερόλεπτο που γράφονται στις βάσεις των έργων που ευρετηριάζουν με αυτό το μοντέλο, και ο εκτιμώμενος όγκος (κείμενο και διανύσματα, χωρίς την επιβάρυνση της βάσης).</value></data>
+  <data name="LuProjects" xml:space="preserve"><value>Έργα που ευρετηριάζουν με αυτό</value></data>
+  <data name="LuSearchesLastMinute" xml:space="preserve"><value>Αναζητήσεις το τελευταίο λεπτό: {0}</value></data>
+  <data name="LuOverall" xml:space="preserve"><value>Όλη η τρέχουσα ευρετηρίαση</value></data>
+  <data name="LuOverallValue" xml:space="preserve"><value>Εκτελέσεις: {0} · {1} ολοκληρώθηκε</value></data>
+  <data name="LuRemaining" xml:space="preserve"><value>απομένουν περίπου {0}</value></data>
+  <data name="LuRemainingUnknown" xml:space="preserve"><value>ο υπολειπόμενος χρόνος δεν είναι ακόμη γνωστός</value></data>
+  <data name="LuNotIndexing" xml:space="preserve"><value>Καμία ευρετηρίαση αυτή τη στιγμή</value></data>
+  <data name="LuRemainingUnderMinute" xml:space="preserve"><value>απομένει λιγότερο από ένα λεπτό</value></data>
 </root>

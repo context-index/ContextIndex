@@ -23,6 +23,7 @@ public sealed class TelemetryExportFactory : WebTestFactory
 /// The OpenTelemetry export end to end against an OTLP receiver in the test process: switched on, re-targeted (HTTP → gRPC) and
 /// switched off at runtime through the settings, the test connection, header handling and what never leaves the server.
 /// </summary>
+[Collection(TelemetryExportCollection.Name)]
 public sealed class TelemetryExportTests(TelemetryExportFactory factory) : IClassFixture<TelemetryExportFactory>
 {
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(30);
@@ -172,6 +173,7 @@ public sealed class TelemetryExportTests(TelemetryExportFactory factory) : IClas
 }
 
 /// <summary>Application metrics of real work (an indexing run) reach the receiver, including the gauges refreshed from the database.</summary>
+[Collection(TelemetryExportCollection.Name)]
 public sealed class ApplicationMetricsExportTests(TelemetryExportFactory factory) : IClassFixture<TelemetryExportFactory>
 {
     [Fact]
@@ -200,4 +202,19 @@ public sealed class ApplicationMetricsExportTests(TelemetryExportFactory factory
         off.ExportEnabled = false;
         await store.SaveAsync(off, null, "admin", null);
     }
+}
+
+/// <summary>
+/// The export tests run alone: no other web host of the test process may stop while they wait for exported metrics. Every host
+/// creates its own <c>Microsoft.AspNetCore.Hosting</c> (and Routing, Components, ...) meter through its own meter factory, and the
+/// OpenTelemetry SDK merges instruments with the same meter name, instrument name, unit and description into one metric stream;
+/// when any one of them is disposed (a test class finishing and disposing its factory, an OTLP receiver stopping), the SDK
+/// removes the whole stream, so the instruments of the host under test keep recording into a stream that is never exported
+/// again, until the export is rebuilt. A server process has a single host: the meters the export subscribes to are static
+/// (ContextIndex, System.Runtime, Npgsql, System.Net.*) or owned by that host's meter factory and disposed only at shutdown.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class TelemetryExportCollection
+{
+    public const string Name = "Telemetry export (no other web host may stop meanwhile, not parallel)";
 }

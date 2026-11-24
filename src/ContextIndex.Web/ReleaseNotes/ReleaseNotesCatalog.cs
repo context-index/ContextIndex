@@ -69,6 +69,17 @@ public sealed class ReleaseNotesCatalog : ContextIndex.Modules.Chat.Tools.IRelea
         var dismissed = seen.NoticeDismissedVersion is { } d && SemanticVersion.TryParse(d, out var dismissedVersion) && dismissedVersion >= Installed.Semantic;
         return new WhatsNewEvaluation(unseen, unseen && !dismissed, RecordBaseline: false);
     }
+
+    /// <summary>
+    /// True when <paramref name="release"/> came after <paramref name="seenVersion"/> (the version whose notes the user read last) and is
+    /// at most the installed one: the versions the user has not read yet. The unreleased section of a development build counts as the
+    /// installed version. False without a usable <paramref name="seenVersion"/>.
+    /// </summary>
+    public bool IsNewSince(ChangelogRelease release, string? seenVersion)
+    {
+        if (seenVersion is null || !SemanticVersion.TryParse(seenVersion, out var seen) || Installed.Semantic <= seen) return false;
+        return release.Version is { } version ? version > seen && version <= Installed.Semantic : IsInstalled(release);
+    }
 }
 
 /// <summary>Result of <see cref="ReleaseNotesCatalog.Evaluate"/>.</summary>

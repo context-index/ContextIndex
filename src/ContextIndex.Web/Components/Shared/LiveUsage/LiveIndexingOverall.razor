@@ -1,0 +1,36 @@
+@using ContextIndex.Infrastructure.LiveUsage
+@inherits LiveUsageComponentBase
+@inject IStringLocalizer<SharedResource> L
+@* All running indexing taken together: the number of runs, the combined percent (files and embeddings done of all known, the units of every
+   run's percent on the indexing page) and the time until the slowest run is done at its pace so far ("not known yet" while a run is still
+   scanning). The indexing page passes its own runs (Indexing); the model pages use the live clock. One row of a fixed height. *@
+@if (Current is { } indexing)
+{
+    <div class="ci-lio" data-testid="@TestId" data-running="@(indexing.Running ? "true" : "false")" data-runs="@indexing.Runs">
+        <span class="ci-lio-label">@L["LuOverall"]</span>
+        @if (indexing.Running)
+        {
+            <ProgressBar Value="@indexing.Percent" Size="ControlSize.Small" Animated="false" Tone="Tone.Accent" Label="@L["LuOverall"]"
+                         ValueText="@LiveUsageUi.Overall(L, indexing)" Class="ci-lio-bar" />
+            <span class="ci-help ci-lio-text" data-testid="@($"{TestId}-text")">@LiveUsageUi.Overall(L, indexing)</span>
+        }
+        else
+        {
+            <span class="ci-help ci-lio-text" data-testid="@($"{TestId}-text")">@L["LuNotIndexing"]</span>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>The runs to show (the indexing page's own); null: all running indexing from the live clock.</summary>
+    [Parameter] public LiveIndexing? Indexing { get; set; }
+    [Parameter] public string TestId { get; set; } = "live-indexing-overall";
+
+    private LiveIndexing? Current => Indexing ?? Live?.Indexing;
+
+    protected override void OnInitialized()
+    {
+        // The indexing page renders its own runs on every progress event: no clock needed.
+        if (Indexing is null) base.OnInitialized();
+    }
+}

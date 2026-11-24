@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using ContextIndex.Modules.Chat.Runtime;
 
 namespace ContextIndex.Infrastructure.UsageStatistics;
 
@@ -69,6 +70,12 @@ public static partial class UsageMetrics
     /// servers that return their usage, estimated otherwise (<see cref="ContextIndex.Core.Indexing.EmbeddingTokenSource"/>).
     /// </summary>
     public const string EmbeddingTokens = "embedding.tokens_embedded";
+    /// <summary>
+    /// Measured indexing throughput of local embedding models: one count per hour with at least 64 embedded chunks, model and device class,
+    /// <c>le</c> (chunks per second: <see cref="UsageClasses.ChunksPerSecondBounds"/>, inf), <c>device</c> (<c>cpu</c> or
+    /// <c>gpu-&lt;vendor&gt;-&lt;kind&gt;</c>), <c>model</c> (embedding catalog id or custom), <c>precision</c> (int8, q4, fp16, fp32).
+    /// </summary>
+    public const string EmbeddingThroughput = "embedding.throughput";
     /// <summary>Chat answers: <c>model</c> (chat catalog id, local-custom, ollama, openai-compatible, other), <c>status</c>.</summary>
     public const string ChatAnswers = "chat.answers";
     /// <summary>New chat conversations: <c>model</c>.</summary>
@@ -85,14 +92,48 @@ public static partial class UsageMetrics
     public const string ModelLoads = "ai.model_loads";
     /// <summary>Failed local model loads: <c>model</c>.</summary>
     public const string ModelLoadFailures = "ai.model_load_failures";
+    /// <summary>
+    /// Local model loads by placement: <c>choice</c> (<see cref="UsageClasses.PlacementChoice"/>), <c>outcome</c> (<see cref="UsageClasses.LoadOutcome"/>),
+    /// <c>size</c> (memory the whole model needs, <see cref="UsageClasses.ModelMemory"/>). No model name, no device name.
+    /// </summary>
+    public const string ModelLoadPlacements = "ai.model_load_placements";
+    /// <summary>
+    /// Loads whose model did not fit the chosen single GPU, so layers went to the CPU (<c>outcome</c> <c>gpu-partial</c> or <c>cpu-no-fit</c>):
+    /// <c>fit</c> (<see cref="UsageClasses.FitClass"/>: <c>single</c> another GPU alone had room, <c>free</c> / <c>total</c> only the GPUs
+    /// together, <c>none</c> not even they, <c>unknown</c> fewer than two usable GPUs or an unknown size), <c>gpus</c> (usable GPUs,
+    /// <see cref="UsageClasses.GpuCount"/>), <c>outcome</c>, <c>size</c>.
+    /// </summary>
+    public const string ModelLoadNoSingleGpuFit = "ai.model_load_no_single_gpu_fit";
+    /// <summary>
+    /// Those of <see cref="ModelLoadNoSingleGpuFit"/> that no single GPU but the GPUs together would have held (the demand for a split across
+    /// GPUs): <c>memory</c> (<see cref="UsageClasses.CombinedFit"/>: <c>free</c> the free memory of all usable GPUs together, <c>total</c> only
+    /// their total memory), <c>gpus</c>, <c>outcome</c>, <c>size</c>.
+    /// </summary>
+    public const string ModelLoadFitsCombinedGpus = "ai.model_load_fits_combined_gpus";
     /// <summary>Chat models downloaded and installed: <c>model</c> (catalog id or custom).</summary>
     public const string ModelDownloads = "ai.model_downloads";
+    /// <summary>Embedding models downloaded and installed: <c>source</c> (<c>catalog</c> or <c>huggingface</c>; never a model or repository name).</summary>
+    public const string EmbeddingModelDownloads = "embedding.model_downloads";
+    /// <summary>
+    /// Seconds local embedding models spent embedding for indexing: <c>device</c> (<c>cpu</c> or <c>gpu-&lt;vendor&gt;-&lt;kind&gt;</c>, as
+    /// <see cref="EmbeddingThroughput"/>). Gives the share of indexing time on a GPU vs the CPU; from the same hourly sums as the throughput.
+    /// </summary>
+    public const string EmbeddingIndexingSeconds = "embedding.indexing_seconds";
+    /// <summary>Minutes with index runs side by side, by the most runs in the minute: <c>runs</c> (1, 2, 3, 4+). From the system monitor's minute buckets.</summary>
+    public const string IndexConcurrencyMinutes = "index.concurrency_minutes";
+    /// <summary>
+    /// Minutes with writes into the knowledge databases, by the rows written per second while writing: <c>le</c>
+    /// (<see cref="UsageClasses.WriteRowsPerSecondBounds"/>, inf). From the system monitor's minute buckets.
+    /// </summary>
+    public const string IndexDbWriteMinutes = "index.db_write_minutes";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
     {
+        EmbeddingThroughput,
         ApiRequests, McpToolCalls, McpToolErrors, McpHttpRequests, SearchRequests, SearchFailures, SearchLatency, IndexRuns, IndexRunsFailed,
         IndexDurationMs, IndexFiles, IndexChunks, EmbeddingChunks, EmbeddingTokens, ChatAnswers, ChatConversations, ChatTokensGenerated, ChatPromptTokens,
-        ChatTokensPerSecond, ChatTools, ModelLoads, ModelLoadFailures, ModelDownloads,
+        ChatTokensPerSecond, ChatTools, ModelLoads, ModelLoadFailures, ModelLoadPlacements, ModelLoadNoSingleGpuFit, ModelLoadFitsCombinedGpus, ModelDownloads,
+        EmbeddingModelDownloads, EmbeddingIndexingSeconds, IndexConcurrencyMinutes, IndexDbWriteMinutes,
     };
 
     /// <summary>The key grammar the receiver enforces.</summary>
@@ -191,6 +232,56 @@ public static partial class UsageClasses
         };
     }
 
+    /// <summary>
+    /// The memory a model needs (all layers with the caches of its parallel chats), on the scale of <see cref="GpuMemory"/> so the two compare,
+    /// extended above 48 GB (models that need several GPUs) and with labels of the counter key grammar (<c>0-1gb</c> is <c>&lt;2gb</c>):
+    /// <c>0-1gb</c>, <c>2-3gb</c>, <c>4-7gb</c>, <c>8-15gb</c>, <c>16-23gb</c>, <c>24-47gb</c>, <c>48-95gb</c>, <c>96gb+</c> or <c>unknown</c>.
+    /// </summary>
+    public static string ModelMemory(long? bytes)
+    {
+        if (bytes is not > 0) return "unknown";
+        var gib = Math.Round(bytes.Value / 1024.0 / 1024 / 1024);
+        return gib switch
+        {
+            < 2 => "0-1gb",
+            < 4 => "2-3gb",
+            < 8 => "4-7gb",
+            < 16 => "8-15gb",
+            < 24 => "16-23gb",
+            < 48 => "24-47gb",
+            < 96 => "48-95gb",
+            _ => "96gb+",
+        };
+    }
+
+    /// <summary>A placement choice from the built-in list (<see cref="ModelPlacementChoices"/>), else <c>other</c>.</summary>
+    public static string PlacementChoice(string? choice) => choice is not null && ModelPlacementChoices.All.Contains(choice) ? choice : "other";
+
+    /// <summary>A load outcome from the built-in list (<see cref="ModelLoadOutcomes"/>), else <c>other</c>.</summary>
+    public static string LoadOutcome(string? outcome) => outcome is not null && ModelLoadOutcomes.All.Contains(outcome) ? outcome : "other";
+
+    /// <summary>
+    /// Where a load that did not fit the chosen GPU would have fitted (<see cref="GpuFitClasses"/>: <c>single</c>, <c>free</c>, <c>total</c>,
+    /// <c>none</c>), else <c>unknown</c> (fewer than two usable GPUs, unknown size).
+    /// </summary>
+    public static string FitClass(string? fit) => fit is not null && GpuFitClasses.All.Contains(fit) ? fit : "unknown";
+
+    /// <summary>
+    /// The GPUs together, but no single one, would have held a load that did not fit the chosen GPU: <c>free</c> or <c>total</c>
+    /// (<see cref="GpuFitClasses"/>); null otherwise (not counted as combined).
+    /// </summary>
+    public static string? CombinedFit(string? fit) => fit is GpuFitClasses.Free or GpuFitClasses.Total ? fit : null;
+
+    /// <summary>Usable GPUs at a load: <c>0</c>, <c>1</c>, <c>2</c>, <c>3</c>, <c>4+</c>.</summary>
+    public static string GpuCount(int? gpus) => gpus switch
+    {
+        null or <= 0 => "0",
+        1 => "1",
+        2 => "2",
+        3 => "3",
+        _ => "4+",
+    };
+
     /// <summary>A count as a decade class: <c>0</c>, <c>1-9</c>, <c>10-99</c>, <c>100-999</c>, <c>1k-9k</c>, <c>10k-99k</c>, <c>100k-999k</c>, <c>1m-9m</c>, <c>10m+</c>.</summary>
     public static string Count(long? value) => value switch
     {
@@ -284,11 +375,18 @@ public static partial class UsageClasses
         };
     }
 
-    /// <summary>An embedding model id as a catalog id, or <c>custom</c>.</summary>
+    /// <summary>
+    /// An embedding model id as a catalog id, <c>huggingface</c> for a model installed from Hugging Face (never its repository: names of
+    /// custom or private repositories can be confidential), or <c>custom</c>.
+    /// </summary>
     public static string EmbeddingModel(string? provider, string? model) =>
-        string.Equals(provider, "onnx", StringComparison.OrdinalIgnoreCase) && model is not null && Embeddings.ModelCatalog.Find(model) is { } catalog
-            ? catalog.Id
-            : "custom";
+        !string.Equals(provider, "onnx", StringComparison.OrdinalIgnoreCase) || model is null ? "custom"
+        : Embeddings.HfEmbeddingModels.IsHuggingFaceId(model) ? HuggingFaceEmbeddingModel
+        : Embeddings.ModelCatalog.IsBuiltIn(model) ? Embeddings.ModelCatalog.Find(model)!.Id
+        : "custom";
+
+    /// <summary>The class of every embedding model installed from Hugging Face.</summary>
+    public const string HuggingFaceEmbeddingModel = "huggingface";
 
     /// <summary>
     /// The device class of a model load from the runtime event's placement text ("GPU NVIDIA GeForce …, 36/36 layers, 2 parallel; load 812 ms",
@@ -332,4 +430,20 @@ public static partial class UsageClasses
 
     public static readonly IReadOnlyList<double> SearchLatencyBoundsMs = [50, 100, 250, 500, 1000, 2500];
     public static readonly IReadOnlyList<double> TokensPerSecondBounds = [5, 10, 20, 40, 80];
+
+    /// <summary>Upper bounds of the embedding throughput classes (chunks per second).</summary>
+    public static readonly IReadOnlyList<double> ChunksPerSecondBounds = [2, 5, 10, 20, 50, 100, 200, 500];
+
+    /// <summary>Upper bounds of the database write speed classes (rows per second while writing).</summary>
+    public static readonly IReadOnlyList<double> WriteRowsPerSecondBounds = [10, 100, 1000, 10000];
+
+    /// <summary>The class of the most index runs side by side in a minute: 1, 2, 3 or 4+ (null for none).</summary>
+    public static string? ConcurrentRuns(double runs) => runs switch
+    {
+        < 1 => null,
+        < 2 => "1",
+        < 3 => "2",
+        < 4 => "3",
+        _ => "4+",
+    };
 }

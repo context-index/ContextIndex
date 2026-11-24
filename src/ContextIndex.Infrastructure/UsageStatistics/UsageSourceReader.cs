@@ -17,8 +17,13 @@ namespace ContextIndex.Infrastructure.UsageStatistics;
 /// <item>Searches: the usage events of operation <c>search</c> (mode, channel, success, duration; never the query text).</item>
 /// <item>Indexing and embeddings: the finished index runs (counts, durations, chunks, embedded chunks and their tokens), the embedding
 /// model from the project's profile.</item>
+/// <item>Embedding throughput and the indexing time per device class: the hourly classes the embedding speed recorder stores while the statistics
+/// are on (<see cref="EmbeddingThroughputUsage"/>).</item>
+/// <item>Indexing load: minutes with concurrent index runs and the database write speed while writing, from the system monitor's minute buckets
+/// (<see cref="IndexingLoadUsage"/>; absent while monitoring collection is off).</item>
 /// <item>Chat: the chat usage records (model, status, token counts, tool counts; no question or answer text).</item>
-/// <item>Local models: the model runtime events (loads with their placement) and the audited installs of chat models.</item>
+/// <item>Local models: the model runtime events (loads with their placement and its classes: outcome, choice, needed memory, fit across
+/// GPUs) and the audited installs of chat models and embedding models (by source: catalog or Hugging Face).</item>
 /// </list>
 /// Only catalog ids and built-in names are kept; anything else is reduced to a kind (<c>custom</c>, <c>other</c>).
 /// </summary>
@@ -27,6 +32,8 @@ public sealed class UsageSourceReader(ContextIndexDbContext db)
     private static readonly string[] RequestChannelsRead = [RequestChannels.Api, RequestChannels.Mcp, RequestChannels.McpHttp];
     private static readonly string[] LoadKinds = [ModelRuntimeEventKinds.Loaded, ModelRuntimeEventKinds.AutoLoaded, ModelRuntimeEventKinds.Reloaded, ModelRuntimeEventKinds.LoadFailed];
     public const string ModelInstalledAction = "chat.model-installed";
+    public const string EmbeddingCatalogInstalledAction = "model.download-completed";
+    public const string EmbeddingHuggingFaceInstalledAction = "model.hf-installed";
 
     /// <summary>The counters of every hour in [<paramref name="from"/>, <paramref name="to"/>) (both on hour boundaries).</summary>
     public async Task<Dictionary<DateTimeOffset, UsageCounterSet>> ReadAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken)
@@ -102,6 +109,9 @@ public sealed class UsageSourceReader(ContextIndexDbContext db)
             }
         }
 
+        await EmbeddingThroughputUsage.AddAsync(db, from, to, For, cancellationToken);
+        await IndexingLoadUsage.AddAsync(db, from, to, For, cancellationToken);
+
         var answers = await db.ChatUsage.AsNoTracking()
             .Where(u => u.Timestamp >= from && u.Timestamp < to)
             .Select(u => new
@@ -128,14 +138,28 @@ public sealed class UsageSourceReader(ContextIndexDbContext db)
 
         var loads = await db.ChatModelEvents.AsNoTracking()
             .Where(e => e.At >= from && e.At < to && LoadKinds.Contains(e.Kind) && e.InstanceId == null)
-            .Select(e => new { e.At, e.Model, e.Kind, e.Detail })
+            .Select(e => new { e.At, e.Model, e.Kind, e.Detail, e.LoadOutcome, e.LoadChoice, e.LoadNeededBytes, e.LoadGpuFit, e.LoadUsableGpus })
             .ToListAsync(cancellationToken);
         foreach (var e in loads)
         {
             var set = For(e.At);
             var model = UsageClasses.ChatModel(e.Model);
-            if (e.Kind == ModelRuntimeEventKinds.LoadFailed) set.Add(UsageMetrics.ModelLoadFailures, 1, ("model", model));
-            else set.Add(UsageMetrics.ModelLoads, 1, ("device", UsageClasses.LoadDevice(e.Detail)), ("model", model));
+            if (e.Kind == ModelRuntimeEventKinds.LoadFailed)
+            {
+                set.Add(UsageMetrics.ModelLoadFailures, 1, ("model", model));
+                continue;
+            }
+            set.Add(UsageMetrics.ModelLoads, 1, ("device", UsageClasses.LoadDevice(e.Detail)), ("model", model));
+            // Loads recorded before the placement classes existed have none: they add no placement counter.
+            if (e.LoadOutcome is null) continue;
+            var outcome = UsageClasses.LoadOutcome(e.LoadOutcome);
+            var size = UsageClasses.ModelMemory(e.LoadNeededBytes);
+            set.Add(UsageMetrics.ModelLoadPlacements, 1, ("choice", UsageClasses.PlacementChoice(e.LoadChoice)), ("outcome", outcome), ("size", size));
+            if (outcome is not (ModelLoadOutcomes.GpuPartial or ModelLoadOutcomes.CpuNoFit)) continue;
+            var gpus = UsageClasses.GpuCount(e.LoadUsableGpus);
+            set.Add(UsageMetrics.ModelLoadNoSingleGpuFit, 1, ("fit", UsageClasses.FitClass(e.LoadGpuFit)), ("gpus", gpus), ("outcome", outcome), ("size", size));
+            if (UsageClasses.CombinedFit(e.LoadGpuFit) is { } memory)
+                set.Add(UsageMetrics.ModelLoadFitsCombinedGpus, 1, ("gpus", gpus), ("memory", memory), ("outcome", outcome), ("size", size));
         }
 
         var installs = await db.AuditEvents.AsNoTracking()
@@ -147,6 +171,14 @@ public sealed class UsageSourceReader(ContextIndexDbContext db)
             var id = i.Target is { } target && target.StartsWith("chat-model:", StringComparison.Ordinal) ? target["chat-model:".Length..] : null;
             For(i.Timestamp).Add(UsageMetrics.ModelDownloads, 1, ("model", UsageClasses.ChatModel(id is null ? null : "local:" + id)));
         }
+
+        // Embedding model installations by source (the audited completions of catalog and Hugging Face downloads; no model names).
+        var embeddingInstalls = await db.AuditEvents.AsNoTracking()
+            .Where(a => (a.Action == EmbeddingCatalogInstalledAction || a.Action == EmbeddingHuggingFaceInstalledAction) && a.Success && a.Timestamp >= from && a.Timestamp < to)
+            .Select(a => new { a.Timestamp, a.Action })
+            .ToListAsync(cancellationToken);
+        foreach (var i in embeddingInstalls)
+            For(i.Timestamp).Add(UsageMetrics.EmbeddingModelDownloads, 1, ("source", i.Action == EmbeddingHuggingFaceInstalledAction ? "huggingface" : "catalog"));
         return hours;
     }
 

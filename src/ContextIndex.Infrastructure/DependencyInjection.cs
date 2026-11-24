@@ -114,6 +114,7 @@ public static class DependencyInjection
         services.AddSingleton<ProjectDatabaseLocator>();
         services.AddSingleton<KnowledgeStorePool>();
         services.AddSingleton<KeyDigestCache>(_ => new KeyDigestCache());
+        services.TryAddSingleton<KnowledgeWriteMeter>();
         services.AddSingleton<KnowledgeStoreRouter>();
         services.AddSingleton<IKnowledgeIndexWriter>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());
         services.AddSingleton<IKnowledgeIndexReader>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());
@@ -193,13 +194,28 @@ public static class DependencyInjection
         foreach (var connector in plugins.StartupSourceConnectors) services.AddSingleton(connector);
 
         // Embeddings
+        services.AddSingleton<EmbeddingHardwareStore>();
+        services.TryAddSingleton<IEmbeddingGpuDetector, SystemEmbeddingGpuDetector>();
+        services.AddSingleton<EmbeddingHardwareProbe>();
+        services.AddSingleton<IEmbeddingDevicePlanner, EmbeddingDevicePlanner>();
+        services.AddScoped<EmbeddingHardwareService>();
+        services.AddSingleton<EmbeddingSpeedRecorder>();
+        services.AddScoped<EmbeddingSpeedService>();
+        if (host is ContextIndexHostKind.Web or ContextIndexHostKind.Cli) services.AddHostedService<EmbeddingSpeedFlushService>();
         services.AddSingleton<IEmbeddingProviderFactory, OnnxEmbeddingProviderFactory>();
         services.AddSingleton<IEmbeddingProviderFactory, OllamaEmbeddingProviderFactory>();
         services.AddSingleton<IEmbeddingProviderFactory, OpenAiCompatibleEmbeddingProviderFactory>();
         foreach (var factory in plugins.StartupEmbeddingProviderFactories) services.AddSingleton(factory);
+        services.TryAddSingleton<EmbeddingActivity>();
         services.AddSingleton<EmbeddingService>();
         services.AddSingleton<IEmbeddingService>(sp => sp.GetRequiredService<EmbeddingService>());
         services.AddSingleton<ModelDownloadService>();
+        // The live model cards (in-memory sources only; one shared snapshot per moment).
+        services.TryAddSingleton<LiveUsage.ModelLiveUsageService>();
+        // Embedding models installed from Hugging Face: their manifests make them resolvable like catalog models (profiles, provider, estimates).
+        HfEmbeddingModels.Load(paths.ModelsDirectory);
+        services.AddSingleton<HfEmbeddingClient>();
+        services.AddSingleton<HfEmbeddingDownloadService>();
         services.AddScoped<ProjectEmbeddingService>();
 
         // Modules

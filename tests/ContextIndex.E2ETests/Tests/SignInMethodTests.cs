@@ -93,7 +93,7 @@ public sealed class AuthenticatorAppBrowserTests(SignInMethodsServerFixture fixt
         await setup.GetByTestId("security-authenticator-confirm").ClickAsync();
         await Expect(setup.GetByText("The code is not valid. Check it and try again.").First).ToBeVisibleAsync();
         await setup.GetByLabel("Name (optional)").FillAsync("Pixel");
-        await setup.GetByLabel("Code from the authenticator app").FillAsync(AuthenticatorApp.Code(key, DateTimeOffset.UtcNow.AddSeconds(-30)));
+        await setup.GetByLabel("Code from the authenticator app").FillAsync(await TotpTiming.PreviousStepCodeAsync(key));
         await setup.GetByTestId("security-authenticator-confirm").ClickAsync();
         await ExpectSnackbarAsync("The authenticator app was added.");
         await Expect(section.GetByTestId("security-method-name")).ToHaveTextAsync(["Pixel"]);
@@ -167,7 +167,7 @@ public sealed class AuthenticatorAppBrowserTests(SignInMethodsServerFixture fixt
             await Expect(Page.GetByTestId("two-factor-setup-sign-out")).ToBeVisibleAsync();
             await SignInScreenshots.ShootAsync(Page, "two-factor-setup");
             var key = KeyOf(await Page.GetByTestId("authenticator-key").InnerTextAsync());
-            await Page.GetByLabel("Code from the authenticator app").FillAsync(AuthenticatorApp.Code(key, DateTimeOffset.UtcNow.AddSeconds(-30)));
+            await Page.GetByLabel("Code from the authenticator app").FillAsync(await TotpTiming.PreviousStepCodeAsync(key));
             await Page.GetByTestId("two-factor-setup-authenticator-submit").ClickAsync();
             await Expect(Page.GetByTestId("two-factor-setup-done")).ToBeVisibleAsync();
             await Page.GetByTestId("two-factor-setup-continue").ClickAsync();
@@ -180,6 +180,9 @@ public sealed class AuthenticatorAppBrowserTests(SignInMethodsServerFixture fixt
             await Page.GetByTestId("two-factor-remember").CheckAsync();
             await Page.GetByTestId("two-factor-verify").ClickAsync();
             await Expect(Page).ToHaveURLAsync(new Regex("/$"));
+            // The page's circuit has to be up before the sign-in cookie goes: a WebSocket that starts without the cookie the circuit was
+            // negotiated with is refused (403), and the browser and Blazor report the failed connection on the console.
+            await WaitForInteractiveAsync();
             var cookies = await Context.CookiesAsync();
             await Page.Context.ClearCookiesAsync(new() { Name = "ContextIndex.Auth" });
             await Page.GotoAsync("/account/login");
@@ -302,6 +305,8 @@ public sealed class PasskeyBrowserTests(PasskeyServerFixture fixture, Playwright
             await page.WaitForURLAsync(url => !url.Contains("/account/login", StringComparison.Ordinal));
             await page.GotoAsync("/account/profile");
             await Expect(page.GetByTestId("profile-security")).ToBeVisibleAsync();
+            // The circuit is up before the sign-in cookie goes (see above: otherwise its WebSocket is refused).
+            await WaitForInteractiveAsync(page);
 
             // After the password, the passkey is the second factor.
             await context.ClearCookiesAsync(new() { Name = "ContextIndex.Auth" });
@@ -553,5 +558,20 @@ public sealed class CodeMethodBrowserTests(CodeMethodsServerFixture fixture, Pla
                 }
             }
         }
+    }
+}
+
+/// <summary>
+/// The code of the previous 30-second step (the current one stays free for the next sign-in, a step is accepted once). It is only
+/// valid while the server still counts that step as the previous one, so the code is made at the start of a step: near a step's end
+/// the test waits for the next step, otherwise a slow runner submits it after the boundary, two steps old, and it is refused.
+/// </summary>
+internal static class TotpTiming
+{
+    public static async Task<string> PreviousStepCodeAsync(string key)
+    {
+        var intoStep = DateTimeOffset.UtcNow.ToUnixTimeSeconds() % 30;
+        if (intoStep > 12) await Task.Delay(TimeSpan.FromSeconds(30 - intoStep + 1));
+        return AuthenticatorApp.Code(key, DateTimeOffset.UtcNow.AddSeconds(-30));
     }
 }
