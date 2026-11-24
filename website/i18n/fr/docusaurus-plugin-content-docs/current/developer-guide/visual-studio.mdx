@@ -15,8 +15,8 @@ projet exécutable. Tout ce qui est décrit ici fonctionne aussi en ligne de com
 | .NET Aspire | **Aucune charge de travail nécessaire.** L'AppHost récupère la CLI Aspire correspondante avec `dotnet dnx` à son premier démarrage (accès réseau nécessaire une seule fois ; mise en cache sous `~/.aspire`). |
 | Git | Recommandé : l'indexeur lit l'historique Git, et certains tests sont ignorés en l'absence de la commande `git`. |
 | Docker ou Podman | Uniquement pour le profil Aspire avec PostgreSQL et pour les fichiers Compose. Inutile pour le démarrage normal. |
-| Node.js | **Inutile** pour l'application web : les bibliothèques de l'interface web sont intégrées au dépôt dans `src/ContextIndex.Web/wwwroot/lib`, et le package Playwright des tests de navigateur fournit son propre pilote. Nécessaire (avec `npx`) pour le [serveur de messagerie de développement](#development-mail-server-maildev) de l'AppHost, sauf si vous le désactivez, et pour compiler ce site de documentation dans `website/`. |
-| GPU | Facultatif. L'IA locale utilise le backend Vulkan de llama.cpp sur Windows et Linux x64 avec un pilote GPU à jour ; sans celui-ci, les modèles s'exécutent sur le CPU. |
+| Node.js | **Inutile** pour l'application web : les bibliothèques de l'interface web sont intégrées au dépôt dans `src/ContextIndex.Web/wwwroot/lib`, et le paquet Playwright des tests de navigateur fournit son propre pilote. Nécessaire (avec `npx`) pour le [serveur de messagerie de développement](#development-mail-server-maildev) de l'AppHost, sauf si vous le désactivez, et pour compiler ce site de documentation dans `website/`. |
+| GPU | Facultatif. L'IA locale utilise le backend Vulkan de llama.cpp sous Windows et Linux x64 avec un pilote GPU à jour ; sans celui-ci, les modèles s'exécutent sur le CPU. |
 
 ## La solution {#the-solution}
 
@@ -34,7 +34,7 @@ Le générateur de captures d'écran `tools/showcase` est délibérément **abse
 :::info[Paramètres de compilation importants]
 
 - **Les avertissements sont des erreurs** (`TreatWarningsAsErrors` dans `Directory.Build.props`). Tout nouvel avertissement fait échouer la compilation.
-- **Gestion centralisée des packages** : toutes les versions des packages figurent dans `Directory.Packages.props` ; les fichiers projet référencent les packages
+- **Gestion centralisée des paquets** : toutes les versions des paquets figurent dans `Directory.Packages.props` ; les fichiers projet référencent les paquets
   sans version.
 - Le SDK de plugins, les utilitaires de licence, l'outil de développement de plugins et les exemples de plugins sont également compilés pour `net10.0`, afin que les plugins
   destinés à la version précédente de .NET puissent toujours être compilés. L'application elle-même cible `net11.0`. Ne supprimez pas ces dossiers `bin/*/net10.0`.
@@ -260,7 +260,7 @@ Installez Chromium pour Playwright une seule fois, après une compilation (le sc
 pwsh tests/ContextIndex.E2ETests/bin/Release/net11.0/playwright.ps1 install chromium
 ```
 
-Sur Linux, ajoutez `--with-deps`. En cas d'échec, le test écrit une capture d'écran et une trace dans
+Sous Linux, ajoutez `--with-deps`. En cas d'échec, le test écrit une capture d'écran et une trace dans
 `tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`. `CONTEXTINDEX_E2E_HEADED=1` affiche le navigateur pendant
 l'exécution des tests.
 

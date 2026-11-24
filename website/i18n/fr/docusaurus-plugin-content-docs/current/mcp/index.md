@@ -75,7 +75,7 @@ Le transport HTTP est Streamable HTTP **sans état** :
 ## Ce qu'il ne fait jamais {#what-it-never-does}
 
 - **Aucune écriture.** Aucun outil ne modifie les fichiers sources, la documentation, l'historique Git, l'index, les paramètres, les utilisateurs ou les clés. L'indexation, la
-  configuration des projets et l'administration sont disponibles uniquement dans l'interface web, via HTTP API (avec une session de navigateur) et dans la CLI.
+  configuration des projets et l'administration sont disponibles uniquement dans l'interface web, via l'API HTTP (avec une session de navigateur) et dans la CLI.
 - **Rien en dehors de l'index.** Les outils renvoient ce qui a été indexé. Ils n'ouvrent pas de fichiers arbitraires, n'exécutent pas de commandes et n'accèdent pas au réseau.
 - **Ni chat ni modèles.** MCP n'expose ni le chat IA ni l'administration des modèles.
 - **Aucun secret.** Les résultats ne contiennent jamais de clés d'API, de jetons ou de chaînes de connexion. Les chemins des dossiers sources sur le serveur sont visibles uniquement par
@@ -104,7 +104,7 @@ et `uncommitted` pour les fichiers comportant des modifications locales. Les age
 
 ## Cas d'utilisation {#use-cases}
 
-- **Avant de modifier une table :** « Quels applications, services, tables et déclencheurs peuvent être affectés si je modifie la table Orders ? »
+- **Avant de modifier une table :** « Quelles applications, quels services, quelles tables et quels déclencheurs peuvent être affectés si je modifie la table Orders ? »
   L'agent appelle `analyze_impact` et obtient une réponse regroupée avec les chemins de dépendance, le niveau de certitude et les références aux fichiers et aux lignes.
 - **Prise en main :** « Comment ce dépôt est-il organisé, et qu'est-ce qui dépend du module de facturation ? » → `get_project_structure`,
   `get_architecture_map`, `trace_dependencies`.

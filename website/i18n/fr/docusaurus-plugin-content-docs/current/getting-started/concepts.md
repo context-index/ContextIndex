@@ -26,7 +26,7 @@ Management database: users, roles, permissions, projects, folders, settings, ind
    les **entités** (classes, tables, points de terminaison, …) et les **relations** entre elles.
 4. L'ensemble est stocké dans la **base de connaissances** propre au projet. Les utilisateurs, les paramètres et la liste des projets se trouvent dans la
    **base de données de gestion**.
-5. La **Recherche**, le **graphe de connaissances**, l'**analyse d'impact**, le **Chat IA** et les **Outils MCP** lisent les bases de connaissances des
+5. La **recherche**, le **graphe de connaissances**, l'**analyse d'impact**, le **chat IA** et les **outils MCP** lisent les bases de connaissances des
    projets que vous êtes autorisé à consulter.
 
 ## Projets et sources {#projects-and-sources}
@@ -109,7 +109,7 @@ chemin de clé d'un fichier de configuration. Chaque fragment conserve ses numé
 **Embedding.** Un vecteur de nombres (par exemple 384) qui décrit le sens d'un fragment. Deux textes de sens similaire ont des
 vecteurs similaires, ce qu'exploite la recherche sémantique. Les embeddings sont calculés localement par un **modèle d'embedding**.
 
-**Modèle d'embedding.** Un petit réseau de neurones qui transforme le texte en vecteurs. Le modèle par défaut est **multilingual-e5-small** (environ 135 MB,
+**Modèle d'embedding.** Un petit réseau de neurones qui transforme le texte en vecteurs. Le modèle par défaut est **multilingual-e5-small** (environ 135 Mo,
 rapide sur le CPU) ; les modèles plus volumineux du catalogue offrent une meilleure qualité. Les modèles se téléchargent dans IA → Modèles et embeddings.
 
 **Profil d'embedding.** Le modèle (ou le serveur local d'embedding) qu'un projet utilise. Les vecteurs de différents modèles ne sont jamais mélangés :
@@ -198,7 +198,7 @@ fichier de verrouillage par projet garantit qu'un seul des deux indexe un projet
 **Autorisation de projet** (droit accordé). Accès en lecture ou en gestion à un projet (ou `*` pour tous les projets), accordé à un utilisateur, un rôle ou un groupe du
 fournisseur d'identité.
 
-**Clé d'API.** Une clé en lecture seule (`cix_…`) pour l'HTTP API et le MCP distant, appartenant à un utilisateur et limitée aux projets de cet utilisateur. Révocable.
+**Clé d'API.** Une clé en lecture seule (`cix_…`) pour l'API HTTP et le MCP distant, appartenant à un utilisateur et limitée aux projets de cet utilisateur. Révocable.
 
 **Authentification unique (OIDC).** Connexion avec le fournisseur d'identité de l'entreprise via OpenID Connect, en complément des comptes locaux.
 
@@ -210,7 +210,7 @@ localement via **stdio** (`contextindex mcp`, démarré par l'agent) et à dista
 **Chat IA.** Facultatif, désactivé par défaut. Un modèle de langage local répond aux questions sur vos projets à partir des preuves trouvées par la
 recherche, avec des citations validées.
 
-**Modèle de chat.** Un fichier de modèle de langage au format GGUF, téléchargé depuis le catalogue sélectionné (Qwen3, Gemma 3, Phi-4-mini, IBM
+**Modèle de chat.** Un fichier de modèle de langage au format GGUF, téléchargé depuis le catalogue de modèles sélectionnés (Qwen3, Gemma 3, Phi-4-mini, IBM
 Granite) et exécuté par **llama.cpp** dans ContextIndex, sur le CPU ou sur un GPU via **Vulkan**.
 
 **Épinglage.** L'affectation d'un modèle de chat à un périphérique (un GPU ou uniquement le CPU) à la place du placement automatique.

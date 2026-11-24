@@ -32,7 +32,7 @@ Au-dessus de ces deux sections, la section <span class="ci-ui">Jeton de configur
 :::info[Quand la page de configuration apparaît]
 
 - Uniquement tant qu'aucun utilisateur n'existe. Dès que l'administrateur existe, `/account/setup` vous redirige vers la page de connexion.
-- Jusque-là, toutes les pages de l'interface redirigent vers cette page. L'HTTP API (`/api`), le point de terminaison MCP (`/mcp`), `/health` et les fichiers
+- Jusque-là, toutes les pages de l'interface redirigent vers cette page. L'API HTTP (`/api`), le point de terminaison MCP (`/mcp`), `/health` et les fichiers
   statiques ne sont pas redirigés, ce qui permet aux vérifications de santé de continuer à fonctionner pendant la configuration.
 - L'en-tête de la page affiche <span class="ci-ui">Premier démarrage · étape 1 sur 3</span> et <span class="ci-ui">Bienvenue dans ContextIndex</span> :
   <span class="ci-ui">Créez le premier compte administrateur. Le mot de passe doit comporter au moins 12 caractères.</span>
@@ -172,7 +172,7 @@ Exemple : un rôle sans CREATEDB, sur un serveur sans TLS.
 
 <Screenshot
   name="setup/checks-no-createdb"
-  alt="Résultats de Tester la connexion pour un rôle sans CREATEDB : Privilège de création de base de données est non autorisé"
+  alt="Résultats de Tester la connexion pour un rôle sans CREATEDB : Privilège de création de base de données non autorisé"
 />
 
 Les messages de cet exemple et les mesures à prendre :
@@ -452,7 +452,7 @@ Open /account/setup and enter the token. A new token: 'contextindex setup-token 
 
 | Mode d'exécution de ContextIndex | Où lire le jeton |
 |---|---|
-| Dans un terminal (l'archive de distribution, `dotnet run`) | L'encadré dans ce terminal. |
+| Dans un terminal (l'archive de version, `dotnet run`) | L'encadré dans ce terminal. |
 | En tant que service systemd | `journalctl -u contextindex` |
 | En tant que service Windows | Observateur d'événements → *Journaux Windows → Application*, source `ContextIndex` |
 | Dans Docker | `docker logs <container>` ou `docker compose logs contextindex` |
@@ -484,7 +484,7 @@ configuration](../administration/password-recovery#the-setup-token).
 | <span class="ci-msg">Une erreur inattendue s'est produite.</span> | Une erreur que la page ne peut pas expliquer (détails dans le journal du serveur). | Consultez le journal du serveur ; rechargez la page et réessayez. |
 | Une page d'erreur après de nombreuses tentatives (HTTP 429 Too Many Requests) | Les formulaires de configuration partagent la limite de connexion : 10 tentatives par période de 5 minutes et par adresse client. | Attendez jusqu'à 5 minutes. Les administrateurs peuvent modifier la limite avec `ContextIndex:RateLimiting:AuthPermitLimit` et `AuthWindow`. |
 | La page de connexion s'ouvre à la place de la configuration | Un administrateur existe déjà (peut-être créé dans un autre onglet du navigateur ou avec la CLI). | Connectez-vous. Si personne ne connaît le mot de passe, utilisez `contextindex reset-password <user>` sur le serveur. |
-| Les vérifications PostgreSQL échouent | Consultez le message de la vérification. | [Ce que vérifie Tester la connexion](#what-test-connection-checks), [pgvector n'est pas disponible](../troubleshooting/pgvector-not-available), [Les vérifications de connexion à PostgreSQL échouent](../troubleshooting/postgresql-connection). |
+| Les vérifications PostgreSQL échouent | Consultez le message de la vérification. | [Ce que vérifie Tester la connexion](#what-test-connection-checks), [pgvector n'est pas disponible](../troubleshooting/pgvector-not-available), [Échec des vérifications de connexion à PostgreSQL](../troubleshooting/postgresql-connection). |
 | <span class="ci-msg">La base de gestion est définie par la configuration (appsettings ou variables d'environnement) et ne peut pas être modifiée ici.</span> | La configuration définit la base de données. | [Modifiez la configuration](#when-the-database-is-set-by-configuration) et redémarrez. |
 
 ## Cas d'utilisation {#use-cases}

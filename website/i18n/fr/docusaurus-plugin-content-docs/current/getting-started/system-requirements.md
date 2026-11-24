@@ -3,7 +3,7 @@ title: "Configuration requise"
 description: "Systèmes d'exploitation, processeur, mémoire et disque pour l'indexation et les modèles d'IA locaux, accélération GPU et bases de données facultatives, avec des mesures chiffrées."
 ---
 
-ContextIndex fonctionne sur une machine de développement ordinaire. Seul le programme lui-même est nécessaire : aucune installation de .NET (les archives de distribution
+ContextIndex fonctionne sur une machine de développement ordinaire. Seul le programme lui-même est nécessaire : aucune installation de .NET (les archives de version
 incluent l'environnement d'exécution), aucun serveur de base de données, aucun GPU, aucun Docker ni aucun service cloud. Cette page indique les besoins de chaque composant, avec
 les chiffres mesurés pendant le développement.
 
@@ -13,8 +13,8 @@ les chiffres mesurés pendant le développement.
 |---|---|---|
 | Système d'exploitation | Windows x64, Linux x64 ou ARM64, macOS sur Apple Silicon (voir [ci-dessous](#operating-systems)) | Windows 10/11 x64 ou une distribution Linux x64 récente |
 | Processeur | Tout processeur x64 ou ARM64 | 8 cœurs ou plus pour les grands dépôts et le chat IA local |
-| Mémoire (RAM) | 4 GB pour l'indexation et la recherche | 16 GB avec le chat IA local (modèles 4B) |
-| Disque | Environ 1 GB pour le programme, le modèle d'embedding par défaut et les petits projets | Plusieurs GB par grand dépôt, plus les modèles de chat (0.5 à 5 GB chacun) |
+| Mémoire (RAM) | 4 Go pour l'indexation et la recherche | 16 Go avec le chat IA local (modèles 4B) |
+| Disque | Environ 1 Go pour le programme, le modèle d'embedding par défaut et les petits projets | Plusieurs Go par grand dépôt, plus les modèles de chat (0,5 à 5 Go chacun) |
 | GPU | Aucun | Un GPU avec Vulkan 1.2 et un pilote récent accélère le chat IA local de 5 à 6 fois |
 | Base de données | Aucune (SQLite est intégré) | PostgreSQL 13 ou version ultérieure avec pgvector pour les serveurs d'équipe et les très grands projets |
 | Navigateur | Un navigateur récent | – |
@@ -29,10 +29,10 @@ les chiffres mesurés pendant le développement.
 | macOS sur Apple Silicon | `osx-arm64` (`.tar.gz`) | Compilé et testé en intégration continue |
 | Docker | Image pour `linux/amd64` et `linux/arm64` | Compilé et testé en intégration continue |
 
-Les autres combinaisons (Windows ARM64, Mac Intel, Linux avec musl comme Alpine) ne disposent pas d'archive de distribution. Elles peuvent être compilées à partir des sources
+Les autres combinaisons (Windows ARM64, Mac Intel, Linux avec musl comme Alpine) ne disposent pas d'archive de version. Elles peuvent être compilées à partir des sources
 avec `dotnet publish -r <runtime>` et le SDK .NET 11 ; elles ne sont pas testées.
 
-Les archives de distribution sont **autonomes** : elles contiennent l'environnement d'exécution .NET 11. Une compilation à partir des sources qui n'est pas autonome nécessite
+Les archives de version sont **autonomes** : elles contiennent l'environnement d'exécution .NET 11. Une compilation à partir des sources qui n'est pas autonome nécessite
 l'environnement d'exécution ASP.NET Core 11 sur la machine. La [CLI en tant qu'outil .NET](../cli/index.md#net-tool), facultative, dépend elle aussi du framework : elle
 nécessite le SDK .NET 11 (qui inclut les environnements d'exécution .NET 11 et ASP.NET Core 11 sur lesquels elle s'exécute) et existe pour `win-x64`, `linux-x64`,
 `linux-arm64` et `osx-arm64`.
@@ -44,7 +44,7 @@ Sous Linux, quelques bibliothèques système sont utilisées :
 | ICU | Prise en charge des langues et des cultures dans .NET (toujours) | `libicu*` (installé sur presque toutes les distributions) |
 | Environnement d'exécution OpenMP | Le chat IA local (llama.cpp) | `libgomp1` |
 | Chargeur Vulkan et pilote GPU | Accélération GPU du chat IA local (facultatif) | `libvulkan1` et Mesa ou le pilote NVIDIA |
-| Git | Indexation tenant compte de Git : branches, commits, modifications non validées, refs Git et miroirs distants (facultatif, recommandé) | `git` |
+| Git | Indexation tenant compte de Git : branches, commits, modifications non commitées, refs Git et miroirs distants (facultatif, recommandé) | `git` |
 
 Git est également facultatif sous Windows et macOS. Sans lui, les dossiers sont lus comme de simples dossiers : la page affiche
 <span class="ci-ui">Installez Git et rendez-le disponible dans le PATH pour indexer des refs Git et afficher les informations du dépôt.</span>
@@ -67,41 +67,41 @@ Utilisation du processeur :
 
 ### Indexation et recherche {#indexing-and-search}
 
-Mesures réalisées avec un grand dépôt (dotnet/efcore : 6,386 fichiers, dont 5,530 indexés ; SQLite ; AMD Ryzen AI 9 HX 370 avec 12 cœurs) :
+Mesures réalisées avec un grand dépôt (dotnet/efcore : 6 386 fichiers, dont 5 530 indexés ; SQLite ; AMD Ryzen AI 9 HX 370 avec 12 cœurs) :
 
 | Opération | Durée | Pic de mémoire du processus |
 |---|---|---|
-| Indexation complète, sans modèle d'embedding | 180 à 220 s | 2.0 GB |
-| Exécution incrémentale, sans modification | 11 à 13 s | 0.36 GB |
-| Exécution incrémentale, 10 fichiers C# modifiés | 18 s | 1.2 GB |
-| Calcul des embeddings avec le modèle par défaut (multilingual-e5-small int8) sur le CPU | ≈ 56 fragments/s | 0.8 GB |
+| Indexation complète, sans modèle d'embedding | 180 à 220 s | 2,0 Go |
+| Exécution incrémentale, sans modification | 11 à 13 s | 0,36 Go |
+| Exécution incrémentale, 10 fichiers C# modifiés | 18 s | 1,2 Go |
+| Calcul des embeddings avec le modèle par défaut (multilingual-e5-small int8) sur le CPU | ≈ 56 fragments/s | 0,8 Go |
 
-Comme point de départ pour un serveur : **2 vCPU et 4 GB de RAM** pour des dizaines de milliers de documents et environ 20 utilisateurs simultanés. Il s'agit d'une
+Comme point de départ pour un serveur : **2 vCPU et 4 Go de RAM** pour des dizaines de milliers de documents et environ 20 utilisateurs simultanés. Il s'agit d'une
 estimation, pas d'une mesure à cette échelle ; effectuez des mesures avec vos propres sources avant de dimensionner un serveur d'équipe.
 
 Avec SQLite, les vecteurs d'un projet sont chargés en mémoire lors de la première recherche sémantique : environ un quart de leur taille en flottants (int8),
-par exemple ≈ 90 MB pour 117,000 vecteurs de 768 dimensions. Ils sont libérés après 15 minutes sans recherche sémantique, ou après une
+par exemple ≈ 90 Mo pour 117 000 vecteurs de 768 dimensions. Ils sont libérés après 15 minutes sans recherche sémantique, ou après une
 minute en cas de pression mémoire. Les très grands projets sont mieux adaptés à [PostgreSQL avec pgvector](../installation/postgresql), qui conserve les
 vecteurs dans la base de données.
 
 ### Chat IA local (facultatif) {#local-ai-chat-optional}
 
 Un modèle de langage a besoin de mémoire pour son fichier et son cache de contexte, **en plus de** ContextIndex. Estimations avec le contexte par défaut de
-8,192 tokens :
+8 192 jetons :
 
 | Modèle (catalogue) | Paramètres | Téléchargement | Mémoire avec un contexte de 8k |
 |---|---|---|---|
-| Qwen2.5 0.5B Instruct Q4_K_M | 0.5 B | 0.46 GB | ≈ 1.0 GB |
-| IBM Granite 3.3 2B Instruct Q4_K_M | 2.5 B | 1.44 GB | ≈ 2.5 GB |
-| Qwen3 1.7B Q8_0 | 1.7 B | 1.71 GB | ≈ 3.0 GB |
-| IBM Granite 4.0 Micro Q4_K_M | 3 B | 1.96 GB | ≈ 3.0 GB |
-| Gemma 3 4B Instruct Q4_K_M | 3.9 B | 2.32 GB | ≈ 3.1 GB |
-| Phi-4-mini Instruct Q4_K_M | 3.8 B | 2.32 GB | ≈ 3.8 GB |
-| Qwen3 4B Q4_K_M (recommandé) | 4.0 B | 2.33 GB | ≈ 3.9 GB |
-| Qwen3 8B Q4_K_M | 8.2 B | 4.68 GB | ≈ 6.2 GB |
+| Qwen2.5 0.5B Instruct Q4_K_M | 0,5 B | 0,46 Go | ≈ 1,0 Go |
+| IBM Granite 3.3 2B Instruct Q4_K_M | 2,5 B | 1,44 Go | ≈ 2,5 Go |
+| Qwen3 1.7B Q8_0 | 1,7 B | 1,71 Go | ≈ 3,0 Go |
+| IBM Granite 4.0 Micro Q4_K_M | 3 B | 1,96 Go | ≈ 3,0 Go |
+| Gemma 3 4B Instruct Q4_K_M | 3,9 B | 2,32 Go | ≈ 3,1 Go |
+| Phi-4-mini Instruct Q4_K_M | 3,8 B | 2,32 Go | ≈ 3,8 Go |
+| Qwen3 4B Q4_K_M (recommandé) | 4,0 B | 2,33 Go | ≈ 3,9 Go |
+| Qwen3 8B Q4_K_M | 8,2 B | 4,68 Go | ≈ 6,2 Go |
 
-- **16 GB de RAM** constituent un minimum confortable pour les modèles 4B en plus de ContextIndex lui-même ; Qwen3 8B nécessite 16 GB ou plus.
-- Chaque chat parallèle supplémentaire utilisant un modèle nécessite un cache de contexte supplémentaire (par exemple 0.75 GB pour Qwen3 1.7B à 8,192 tokens).
+- **16 Go de RAM** constituent un minimum confortable pour les modèles 4B en plus de ContextIndex lui-même ; Qwen3 8B nécessite 16 Go ou plus.
+- Chaque chat parallèle supplémentaire utilisant un modèle nécessite un cache de contexte supplémentaire (par exemple 0,75 Go pour Qwen3 1.7B à 8 192 jetons).
 - ContextIndex vérifie la mémoire avant de charger un modèle. Par défaut, les modèles chargés peuvent utiliser **75 %** de la mémoire (paramètre <span class="ci-ui">Budget mémoire pour les modèles</span>,
   de 20 à 95 %), et au maximum 2 modèles sont chargés en même temps. Dans un conteneur, c'est la limite de mémoire du conteneur
   qui compte, et non la mémoire de l'hôte.
@@ -115,20 +115,20 @@ Un GPU n'est **jamais requis**. ContextIndex l'utilise à deux endroits :
 | Composant | Prise en charge du GPU | Sans GPU |
 |---|---|---|
 | **Chat IA local** (llama.cpp) | Vulkan sous **Windows x64 et Linux x64** : GPU NVIDIA, AMD et Intel, dédiés ou intégrés, avec Vulkan 1.2 ou version ultérieure et un pilote récent. Vulkan est fourni avec le pilote GPU ; CUDA et ROCm ne sont pas nécessaires. | La version CPU s'exécute. macOS, ARM64, Linux musl et l'image de conteneur utilisent toujours le CPU. |
-| **Embeddings** (ONNX) | DirectML sous Windows (les archives de distribution Windows, tout GPU DirectX 12 ; Windows 10 nécessite le redistribuable DirectML de Microsoft, installable depuis l'onglet Matériel de *Modèles et embeddings*). CoreML sur les Mac avec Apple Silicon, pas encore vérifié sur du matériel réel. Linux, les Mac Intel et l'image de conteneur : CPU uniquement. | Le CPU. Le modèle d'embedding par défaut (int8) est rapide sur le CPU ; *Automatique* utilise un GPU dédié uniquement pour les modèles conçus pour cela. |
+| **Embeddings** (ONNX) | DirectML sous Windows (les archives de version Windows, tout GPU DirectX 12 ; Windows 10 nécessite le redistribuable DirectML de Microsoft, installable depuis l'onglet Matériel de *Modèles et embeddings*). CoreML sur les Mac avec Apple Silicon, pas encore vérifié sur du matériel réel. Linux, les Mac Intel et l'image de conteneur : CPU uniquement. | Le CPU. Le modèle d'embedding par défaut (int8) est rapide sur le CPU ; *Automatique* utilise un GPU dédié uniquement pour les modèles conçus pour cela. |
 
-Mesures réalisées avec un ordinateur portable de référence (AMD Ryzen AI 9 HX 370, 32 GB, NVIDIA GeForce RTX 5080 Laptop GPU avec 16 GB) :
+Mesures réalisées avec un ordinateur portable de référence (AMD Ryzen AI 9 HX 370, 32 Go, NVIDIA GeForce RTX 5080 Laptop GPU avec 16 Go) :
 
 | Modèle | Génération sur le CPU | Génération sur le GPU | Mémoire vidéo |
 |---|---|---|---|
-| Qwen3 1.7B Q8_0 | 25 à 28 tokens/s | 144 à 156 tokens/s | 2.5 GB |
-| Qwen3 4B Q4_K_M | 21 à 23 tokens/s | 116 tokens/s | 3.3 GB |
-| Qwen3 8B Q4_K_M | 12 à 13 tokens/s | 61 à 63 tokens/s | 5.4 GB |
+| Qwen3 1.7B Q8_0 | 25 à 28 jetons/s | 144 à 156 jetons/s | 2,5 Go |
+| Qwen3 4B Q4_K_M | 21 à 23 jetons/s | 116 jetons/s | 3,3 Go |
+| Qwen3 8B Q4_K_M | 12 à 13 jetons/s | 61 à 63 jetons/s | 5,4 Go |
 
 - **Les GPU intégrés** partagent la mémoire système. Ils ne sont utilisés que lorsqu'aucun GPU dédié n'est utilisable, ou lorsque vous les sélectionnez, et uniquement
   si un bref autotest montre qu'ils atteignent au moins 90 % de la vitesse du CPU. Certains GPU intégrés sont plus lents que le CPU ou rencontrent des erreurs avec leur
   pilote ; ContextIndex continue alors à utiliser le CPU et en indique la raison.
-- **Les petits GPU** (2 à 4 GB) exécutent une partie d'un modèle lorsqu'au moins la moitié de ses couches tiennent dans la mémoire vidéo libre.
+- **Les petits GPU** (2 à 4 Go) exécutent une partie d'un modèle lorsqu'au moins la moitié de ses couches tiennent dans la mémoire vidéo libre.
 - La première réponse après l'installation de ContextIndex ou d'un nouveau pilote est plus lente, une seule fois (environ 13 s mesurées), pendant que le pilote compile ses
   shaders.
 
@@ -138,11 +138,11 @@ Lorsque le GPU n'est pas utilisé alors qu'il est installé, consultez [Le GPU n
 
 | Élément | Taille |
 |---|---|
-| Le programme (archive de distribution, extraite) | Application .NET autonome avec les bibliothèques natives de sa plateforme. L'environnement d'exécution de l'IA locale ajoute de 6 MB (macOS ARM64) à 30 MB (Linux x64) ; le backend GPU Vulkan ajoute 52 MB (Windows x64) ou 55 MB (Linux x64). |
-| Modèle d'embedding par défaut (multilingual-e5-small, int8) | Environ 135 MB à télécharger |
-| Autres modèles d'embedding du catalogue | De 217 MB (EmbeddingGemma 300M) à 2.4 GB (Qwen3-Embedding 0.6B) |
-| Modèles de chat | De 0.46 GB à 4.68 GB chacun (voir le tableau ci-dessus) |
-| Index d'un projet | Dépend des sources et du modèle d'embedding. Mesures : dotnet/efcore avec 5,530 documents et 72,340 fragments (vecteurs à 384 dimensions) = base de données SQLite de **853 MB** ; un projet avec 16,000 documents et 117,000 fragments (vecteurs à 768 dimensions) = **1.4 GB** |
+| Le programme (archive de version, extraite) | Application .NET autonome avec les bibliothèques natives de sa plateforme. L'environnement d'exécution de l'IA locale ajoute de 6 Mo (macOS ARM64) à 30 Mo (Linux x64) ; le backend GPU Vulkan ajoute 52 Mo (Windows x64) ou 55 Mo (Linux x64). |
+| Modèle d'embedding par défaut (multilingual-e5-small, int8) | Environ 135 Mo à télécharger |
+| Autres modèles d'embedding du catalogue | De 217 Mo (EmbeddingGemma 300M) à 2,4 Go (Qwen3-Embedding 0.6B) |
+| Modèles de chat | De 0,46 Go à 4,68 Go chacun (voir le tableau ci-dessus) |
+| Index d'un projet | Dépend des sources et du modèle d'embedding. Mesures : dotnet/efcore avec 5 530 documents et 72 340 fragments (vecteurs à 384 dimensions) = base de données SQLite de **853 Mo** ; un projet avec 16 000 documents et 117 000 fragments (vecteurs à 768 dimensions) = **1,4 Go** |
 | Sauvegardes | Une sauvegarde avant chaque mise à niveau de la base de données et à chaque `contextindex backup` : une copie complète des bases de données SQLite. Les sauvegardes ne sont jamais supprimées automatiquement. |
 
 Tout est stocké dans le [répertoire de données](../administration/data-directory). Assurez-vous que son disque dispose de suffisamment d'espace pour les index, les
@@ -155,9 +155,9 @@ manquant.
 |---|---|---|
 | Installation | Aucune : intégré | PostgreSQL **13 ou version ultérieure** avec l'extension **pgvector** |
 | Rôle | – | Un rôle avec **CREATEDB** (chaque projet dispose de sa propre base de données) |
-| Adapté à | Une machine ; projets jusqu'à environ 50,000 fragments ou 1 GB par base de données de projet | Serveurs d'équipe, nombreux utilisateurs, très grands projets |
+| Adapté à | Une machine ; projets jusqu'à environ 50 000 fragments ou 1 Go par base de données de projet | Serveurs d'équipe, nombreux utilisateurs, très grands projets |
 
-ContextIndex recommande PostgreSQL lorsqu'un projet SQLite dépasse 50,000 fragments ou 1 GB (il l'indique sur la page du projet et
+ContextIndex recommande PostgreSQL lorsqu'un projet SQLite dépasse 50 000 fragments ou 1 Go (il l'indique sur la page du projet et
 en avertit les administrateurs une fois). Consultez [SQLite](../installation/sqlite) et [PostgreSQL avec pgvector](../installation/postgresql).
 
 ## Réseau {#network}

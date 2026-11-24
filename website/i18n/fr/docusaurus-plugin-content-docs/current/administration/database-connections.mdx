@@ -205,7 +205,7 @@ Avec les valeurs par défaut, un processus utilise au maximum 14 bases de donné
 ## Cas d'utilisation {#use-cases}
 
 - **Les grands projets sur PostgreSQL, les autres sur SQLite.** Enregistrez la connexion, conservez SQLite comme valeur par défaut et déplacez les grands projets
-  avec *Changer de base de données*. ContextIndex le suggère : la notification *Projet SQLite volumineux* apparaît à partir de 50,000 fragments ou de 1 GB
+  avec *Changer de base de données*. ContextIndex le suggère : la notification *Projet SQLite volumineux* apparaît à partir de 50 000 fragments ou de 1 Go
   (`ContextIndex:Storage:LargeSqliteProjectChunks`, `LargeSqliteProjectSizeMb`).
 - **Moindre privilège.** Créez un rôle de provisionnement avec `CREATEDB` (sans être superutilisateur) et un rôle d'exécution distinct sans ce privilège.
 - **Un PostgreSQL géré dans le cloud.** Mode TLS Exiger avec validation du certificat, certificat racine du fournisseur dans

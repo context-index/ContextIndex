@@ -1,6 +1,6 @@
 ---
 title: Journaux
-description: Les points de terminaison des journaux de la HTTP API de ContextIndex avec les accès, les paramètres, les corps des requêtes et des réponses, les codes de statut et des exemples curl.
+description: Les points de terminaison des journaux de l'API HTTP de ContextIndex avec les accès, les paramètres, les corps des requêtes et des réponses, les codes de statut et des exemples curl.
 toc_max_heading_level: 2
 ---
 
@@ -19,7 +19,7 @@ de sécurité. Session administrateur uniquement. Les exports, téléchargements
 | [`GET /api/v1/admin/logs/folder-check`](#get-admin-logs-folder-check) | Indique si un dossier (local, lecteur mappé ou partage UNC) est accessible en écriture, ainsi que son espace libre. | Administrateur |
 | [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | Téléchargez les entrées filtrées au format JSON Lines (format=jsonl) ou CSV pour les tableurs (format=csv) ; opération consignée dans le journal d'audit. | Administrateur |
 | [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | Téléchargez les fichiers journaux complets d'un flux et d'une plage de jours au format ZIP ; opération consignée dans le journal d'audit. | Administrateur |
-| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Envoyez les entrées filtrées ou les fichiers complets par e-mail sous forme de ZIP (SMTP de Administration → Notifications, 10 MB au maximum) ; opération consignée dans le journal d'audit. | Administrateur |
+| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | Envoyez les entrées filtrées ou les fichiers complets par e-mail sous forme de ZIP (SMTP de Administration → Notifications, 10 Mo au maximum) ; opération consignée dans le journal d'audit. | Administrateur |
 | [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | Supprimez les fichiers journaux (tous, ou ceux des jours antérieurs à olderThan) après avoir saisi la confirmation « DELETE » ; opération consignée dans le journal d'audit. | Administrateur |
 | [`GET /api/v1/admin/logs/security/verify`](#get-admin-logs-security-verify) | Vérifiez la chaîne de hachage du journal de sécurité (les ruptures indiquent le fichier et la ligne). | Administrateur |
 
@@ -47,7 +47,7 @@ Recherchez les entrées de journal stockées, des plus récentes aux plus ancien
 | `requestId` | query | string | non |  | Uniquement les entrées correspondant à cet identifiant de requête ASP.NET Core. |
 | `userId` | query | string | non |  | Uniquement les entrées de cet utilisateur (identifiant utilisateur ; dans le journal de sécurité, également le nom de l'acteur). |
 | `projectId` | query | string | non |  | Uniquement ce projet (identifiant du projet). Omettez ce paramètre pour inclure tous les projets auxquels vous avez accès. |
-| `channel` | query | string | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui` : Interface web<br/>- `api` : HTTP API<br/>- `mcp` : MCP<br/>- `oauth` : OAuth<br/>- `background` : Travail en arrière-plan |
+| `channel` | query | string | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui` : Interface web<br/>- `api` : API HTTP<br/>- `mcp` : MCP<br/>- `oauth` : OAuth<br/>- `background` : Travail en arrière-plan |
 | `cursor` | query | string | non |  | Curseur de pagination : entrées plus anciennes après la page qui l'a renvoyé dans next. |
 | `pageSize` | query | integer (int32) | non | `100` | Entrées par page.<br/>Plage : 1 à 500. |
 
@@ -93,7 +93,7 @@ Suivi en temps réel : les entrées après le curseur 'after' (des plus récent
 | `requestId` | query | string | non |  | Uniquement les entrées correspondant à cet identifiant de requête ASP.NET Core. |
 | `userId` | query | string | non |  | Uniquement les entrées de cet utilisateur (identifiant utilisateur ; dans le journal de sécurité, également le nom de l'acteur). |
 | `projectId` | query | string | non |  | Uniquement ce projet (identifiant du projet). Omettez ce paramètre pour inclure tous les projets auxquels vous avez accès. |
-| `channel` | query | string | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui` : Interface web<br/>- `api` : HTTP API<br/>- `mcp` : MCP<br/>- `oauth` : OAuth<br/>- `background` : Travail en arrière-plan |
+| `channel` | query | string | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui` : Interface web<br/>- `api` : API HTTP<br/>- `mcp` : MCP<br/>- `oauth` : OAuth<br/>- `background` : Travail en arrière-plan |
 | `after` | query | string | non |  | Curseur de l'entrée la plus récente déjà affichée (latest de l'appel précédent) ; omettez ce paramètre pour utiliser le fichier le plus récent. |
 
 **Réponses**
@@ -200,7 +200,7 @@ Téléchargez les entrées filtrées au format JSON Lines (format=jsonl) ou CSV 
 | `requestId` | query | string | non |  | Uniquement les entrées correspondant à cet identifiant de requête ASP.NET Core. |
 | `userId` | query | string | non |  | Uniquement les entrées de cet utilisateur (identifiant utilisateur ; dans le journal de sécurité, également le nom de l'acteur). |
 | `projectId` | query | string | non |  | Uniquement ce projet (identifiant du projet). Omettez ce paramètre pour inclure tous les projets auxquels vous avez accès. |
-| `channel` | query | string | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui` : Interface web<br/>- `api` : HTTP API<br/>- `mcp` : MCP<br/>- `oauth` : OAuth<br/>- `background` : Travail en arrière-plan |
+| `channel` | query | string | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui` : Interface web<br/>- `api` : API HTTP<br/>- `mcp` : MCP<br/>- `oauth` : OAuth<br/>- `background` : Travail en arrière-plan |
 | `format` | query | string, parmi `jsonl`, `csv` | non | `jsonl` | Format d'export.<br/>Valeurs autorisées :<br/>- `jsonl` : JSON Lines (une entrée par ligne)<br/>- `csv` : CSV pour les tableurs |
 
 **Réponses**
@@ -259,7 +259,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/logs/email` {#post-admin-logs-email}
 
-Envoyez les entrées filtrées ou les fichiers complets par e-mail sous forme de ZIP (SMTP de Administration → Notifications, 10 MB au maximum) ; opération consignée dans le journal d'audit.
+Envoyez les entrées filtrées ou les fichiers complets par e-mail sous forme de ZIP (SMTP de Administration → Notifications, 10 Mo au maximum) ; opération consignée dans le journal d'audit.
 
 | | |
 |---|---|

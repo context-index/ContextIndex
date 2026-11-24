@@ -1,9 +1,9 @@
 ---
 title: "contextindex mcp"
-description: "Le serveur MCP local en lecture seule sur stdio : son fonctionnement, ses prérequis, son démarrage par un agent de développement et la signification de ses messages."
+description: "Le serveur MCP local en lecture seule sur stdio : son fonctionnement, ses prérequis, son démarrage par un agent de programmation et la signification de ses messages."
 ---
 
-`contextindex mcp` exécute le **serveur MCP local** : il utilise le protocole Model Context Protocol sur **stdin et stdout**, afin qu'un agent de développement
+`contextindex mcp` exécute le **serveur MCP local** : il utilise le protocole Model Context Protocol sur **stdin et stdout**, afin qu'un agent de programmation
 (Claude Code, Codex CLI, VS Code, Cursor et d'autres) puisse le démarrer comme processus enfant et interroger l'index local. Il propose le
 même ensemble d'outils que le point de terminaison distant `/mcp` de l'application web, sans connexion réseau, clé d'API ni connexion à un compte.
 
@@ -27,12 +27,12 @@ La commande n'a aucune option propre. En général, vous ne l'exécutez pas vous
 
 Le serveur envoie également des **instructions** au client au démarrage, qui indiquent à l'agent par où commencer :
 
-> ContextIndex fournit des connaissances en lecture seule, étayées par les sources, sur les projets logiciels indexés (documentation, code source, schémas de bases de données
-> et leurs relations). Commencez par search_knowledge ; ouvrez le texte intégral avec get_document ; utilisez get_table_details,
-> get_entity_relationships, trace_dependencies et analyze_impact pour les questions structurelles. Pour les sous-projets, les solutions, les espaces de travail,
-> les modules, les couches et l'organisation d'un projet, appelez get_project_structure (get_project_information répertorie les dossiers sources, pas
-> les sous-projets). Les résultats citent le projet, le chemin et les numéros de ligne. Certitude des relations : vérifiée (prouvée par un analyseur/compilateur),
-> documentée (indiquée dans la documentation), inférée (potentielle ; uniquement lorsque includeInferred=true).
+> ContextIndex provides read-only, source-backed knowledge about indexed software projects (documentation, source code, database
+> schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
+> get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
+> modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
+> sub-projects). Results cite project, path and line numbers. Relationship certainty: verified (proven by a parser/compiler),
+> documented (stated in documentation), inferred (potential; only when includeInferred=true).
 
 ## Prérequis {#requirements}
 
@@ -74,7 +74,7 @@ La forme habituelle, avec `command` et `args` :
   (`startup_timeout_sec` augmente ce délai).
 
 Les extraits de configuration exacts pour chaque client (Claude Code, Codex CLI, VS Code et GitHub Copilot, Cursor et d'autres), pour stdio comme pour HTTP,
-figurent dans [Connecter un agent de développement](../mcp/connect-a-client.md).
+figurent dans [Connecter un agent de programmation](../mcp/connect-a-client.md).
 
 ## Essai manuel {#trying-it-by-hand}
 
@@ -104,6 +104,6 @@ environnement que le client, avec les valeurs de la page *Administration → Bas
 ## Pages connexes {#related-pages}
 
 - [MCP](../mcp/index.md) : MCP local et distant.
-- [Connecter un agent de développement](../mcp/connect-a-client.md) et [Référence des outils](../mcp/tools.md).
+- [Connecter un agent de programmation](../mcp/connect-a-client.md) et [Référence des outils](../mcp/tools.md).
 - [MCP distant sur HTTP](../mcp/remote-mcp.md) : le point de terminaison `/mcp` de l'application web.
 - [Référence de la CLI](./index.md) : configuration, répertoire de données, codes de sortie.

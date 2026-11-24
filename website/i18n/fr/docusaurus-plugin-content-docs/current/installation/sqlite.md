@@ -29,13 +29,13 @@ Le dossier des bases de données des projets peut être déplacé avec `ContextI
 | Recherche par mots-clés | Index plein texte FTS5 (BM25), prenant en compte les identifiants |
 | Recherche sémantique | Recherche exacte sur tous les vecteurs du projet, en mémoire, avec des instructions SIMD |
 | Accès concurrents | Mode WAL : plusieurs lecteurs, un seul processus d'écriture par fichier. Les différents projets sont indexés en parallèle, car chacun possède son propre fichier. |
-| Vecteurs en mémoire | Chargés lors de la première recherche sémantique d'un projet ou par le préchargement au démarrage (`ContextIndex:Search:WarmUp`), au format int8 (environ un quart de leur taille au format float : ≈ 90 MB pour 117,000 vecteurs de 768 dimensions). Libérés après 15 minutes sans recherche sémantique (`ContextIndex:Storage:VectorCacheIdleMinutes`), ou après une minute en cas de pression mémoire. |
+| Vecteurs en mémoire | Chargés lors de la première recherche sémantique d'un projet ou par le préchargement au démarrage (`ContextIndex:Search:WarmUp`), au format int8 (environ un quart de leur taille au format float : ≈ 90 Mo pour 117 000 vecteurs de 768 dimensions). Libérés après 15 minutes sans recherche sémantique (`ContextIndex:Storage:VectorCacheIdleMinutes`), ou après une minute en cas de pression mémoire. |
 
 La première recherche sémantique après un démarrage charge le modèle d'embedding et les vecteurs du projet : quelques secondes pour un projet volumineux ; la
 page de recherche s'affiche immédiatement et indique que la recherche est en cours. L'hôte web prépare les deux en arrière-plan dès son démarrage,
 lorsque la machine dispose de suffisamment de mémoire libre (`ContextIndex:Search:WarmUp`, valeur par défaut `Auto` ; `Keyword` les maintient hors de la mémoire jusqu'à la
 première recherche sémantique, `Off` désactive le préchargement ; consultez la [référence de configuration](../administration/configuration-reference#search)). La première recherche sémantique après une exécution d'indexation reconstruit un cache
-de filtres (environ 0.1 s sur un index volumineux).
+de filtres (environ 0,1 s sur un index volumineux).
 
 ## Croissance de la taille {#how-large-it-grows}
 
@@ -43,8 +43,8 @@ La taille dépend des sources et du modèle d'embedding (plus de dimensions, plu
 
 | Projet | Documents | Fragments | Vecteurs | Base de données |
 |---|---|---|---|---|
-| dotnet/efcore | 5,530 | 72,340 | 384 dimensions (multilingual-e5-small) | 853 MB |
-| Un dépôt volumineux aux contenus variés | 16,000 | 117,000 | 768 dimensions (EmbeddingGemma) | 1.4 GB |
+| dotnet/efcore | 5 530 | 72 340 | 384 dimensions (multilingual-e5-small) | 853 Mo |
+| Un dépôt volumineux aux contenus variés | 16 000 | 117 000 | 768 dimensions (EmbeddingGemma) | 1,4 Go |
 
 Prévoyez suffisamment d'espace libre pour au moins une copie supplémentaire des bases de données : la mise à niveau d'une base SQLite ne s'exécute qu'après une sauvegarde vérifiée, et
 elle est refusée lorsque le disque est trop plein (le message indique l'espace nécessaire).
@@ -52,7 +52,7 @@ elle est refusée lorsque le disque est trop plein (le message indique l'espace 
 ## Quand passer à PostgreSQL {#when-to-use-postgresql-instead}
 
 SQLite convient à une utilisation sur une seule machine et aux projets de petite et moyenne taille. ContextIndex recommande PostgreSQL avec pgvector lorsqu'un
-projet dépasse **50,000 fragments** ou que le fichier de sa base de données dépasse **1 GB** :
+projet dépasse **50 000 fragments** ou que le fichier de sa base de données dépasse **1 Go** :
 
 - la page du projet affiche <span class="ci-ui">Projet volumineux sur SQLite</span> : <span class="ci-ui">Ce projet compte … fragments dans une base SQLite de …. Pour des projets de cette taille, PostgreSQL avec pgvector est recommandé : les vecteurs restent dans la base avec un index HNSW au lieu d'être chargés en mémoire pour la recherche sémantique.</span>
 - les administrateurs reçoivent une notification unique, <span class="ci-ui">Le projet … est volumineux pour SQLite</span>.
@@ -61,7 +61,7 @@ Les seuils sont `ContextIndex:Storage:LargeSqliteProjectChunks` (valeur par déf
 désactive la recommandation).
 
 Autres raisons de choisir PostgreSQL : un serveur d'équipe avec de nombreux utilisateurs simultanés, plusieurs hôtes web, des sauvegardes centralisées d'un serveur de bases de données.
-Le débit de SQLite est limité par le processeur : le calcul exact des scores vectoriels parcourt chaque vecteur du modèle (≈ 5 ms par requête pour 72,000
+Le débit de SQLite est limité par le processeur : le calcul exact des scores vectoriels parcourt chaque vecteur du modèle (≈ 5 ms par requête pour 72 000
 vecteurs), et FTS5 classe chaque fragment correspondant à un terme courant. Mesures effectuées sur l'index efcore : environ 446 requêtes par seconde avec
 20 utilisateurs simultanés (95e percentile à 103 ms).
 

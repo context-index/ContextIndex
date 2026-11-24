@@ -8,7 +8,7 @@ description: La version de l'API et les règles de compatibilité, les limites d
 La version de l'API fait partie du chemin : **`/api/v1`**. C'est la seule version ; le document OpenAPI se trouve à l'adresse `/openapi/v1.json`.
 
 L'API suit les mêmes versions que le produit. ContextIndex respecte la [gestion sémantique des versions](https://semver.org) : une seule version décrit
-l'ensemble du produit, et l'interface web, l'HTTP API, les deux transports MCP, la CLI et l'image de conteneur d'une même compilation portent la même
+l'ensemble du produit, et l'interface web, l'API HTTP, les deux transports MCP, la CLI et l'image de conteneur d'une même compilation portent la même
 version. `GET /api/v1/health` (anonyme) indique la version exécutée par un serveur :
 
 ```json
@@ -17,7 +17,7 @@ version. `GET /api/v1/health` (anonyme) indique la version exécutée par un ser
 
 | Version | Modifications possibles de l'API |
 |---|---|
-| **MAJOR** (`2.0.0`) | Modifications incompatibles de l'HTTP API, des outils MCP, de la configuration ou de l'API des plugins |
+| **MAJOR** (`2.0.0`) | Modifications incompatibles de l'API HTTP, des outils MCP, de la configuration ou de l'API des plugins |
 | **MINOR** (`1.3.0`) | Nouvelles fonctionnalités : nouveaux points de terminaison, nouveaux paramètres facultatifs, nouvelles propriétés de réponse |
 | **PATCH** (`1.2.4`) | Corrections uniquement |
 
@@ -59,7 +59,7 @@ Les limites de débit protègent le serveur contre les scripts incontrôlés et 
 - **Sans limitation :** `GET /api/v1/health`, `/openapi/v1.json`, `/api/docs` et les pages de l'interface web. Les recherches, les analyses d'impact
   et les rapports dans l'interface web s'exécutent au sein de la connexion du navigateur et ont leur propre limite : au maximum 4 à la fois par utilisateur
   (`InteractiveConcurrency`) ; les opérations supplémentaires sont mises en file d'attente et, lorsque celle-ci est pleine, l'interface affiche
-  <span class="ci-msg">Trop d'opérations sont en cours pour votre compte. Veuillez patienter et réessayer.</span>
+  <span class="ci-msg">Too many operations are running for your account. Please wait and try again.</span>
 - **Les modifications** de ces paramètres prennent effet après un redémarrage.
 - Les requêtes rejetées sont comptabilisées dans l'analyse des requêtes (`rateLimited`), voir [Analyse de l'API](../user-guide/api-analytics.mdx).
 
@@ -88,11 +88,11 @@ Les valeurs inférieures au minimum entraînent une réponse `400` ; les valeur
 |---|---|---|---|
 | `GET /api/v1/search` | `page` (à partir de 1), `pageSize` | 10 par page (paramètre système `SearchDefaultPageSize`) | 50 (paramètre système `SearchMaxPageSize`) |
 | `GET /api/v1/entities` | `page`, `pageSize` | 25 | 100 |
-| `GET /api/v1/documents/{id}`, `GET /api/v1/projects/{projectId}/document` | `startLine`, `endLine`, `maxLines` | 400 lignes | 2,000 lignes |
+| `GET /api/v1/documents/{id}`, `GET /api/v1/projects/{projectId}/document` | `startLine`, `endLine`, `maxLines` | 400 lignes | 2 000 lignes |
 | `GET /api/v1/projects/{projectId}/documents` | `offset`, `limit` | 100 | 500 |
 | `GET /api/v1/projects/{projectId}/hierarchy` | `maxDepth`, `maxNodes` | 6 niveaux, 500 sections | – |
 | `GET /api/v1/entities/details` | `limit` (relations par direction) | 50 | – |
-| `GET /api/v1/graph/trace`, `/graph/impact`, `/graph/mermaid` | `depth`, `maxNodes` | 3 niveaux (`GraphDefaultDepth`), 100 nœuds (`GraphDefaultNodeLimit`) | 8 niveaux (`GraphMaxDepth`), 1,000 nœuds (`GraphMaxNodeLimit`) |
+| `GET /api/v1/graph/trace`, `/graph/impact`, `/graph/mermaid` | `depth`, `maxNodes` | 3 niveaux (`GraphDefaultDepth`), 100 nœuds (`GraphDefaultNodeLimit`) | 8 niveaux (`GraphMaxDepth`), 1 000 nœuds (`GraphMaxNodeLimit`) |
 | `GET /api/v1/graph/explorer/…` | `maxNodes`, `maxEdges`, `depth`, `expand` | 1–2 niveaux ; quatre arêtes par nœud | les limites du graphe définies dans les paramètres système ; au maximum 40 valeurs `expand` |
 | `GET /api/v1/indexing/status` | – | les 20 exécutions les plus récentes | – |
 | `GET /api/v1/manage/runs` | `limit` | 50 | – |
@@ -100,11 +100,11 @@ Les valeurs inférieures au minimum entraînent une réponse `400` ; les valeur
 | `GET /api/v1/monitoring/indexing/runs` | `offset`, `limit` | 50 | – |
 | `GET /api/v1/monitoring/indexing/runs/{runId}/log` | `offset`, `limit` | 200 | – |
 | `GET /api/v1/monitoring/notifications` | `limit` | 100 | – |
-| `GET /api/v1/admin/audit` | `limit` | 200 | 2,000 |
+| `GET /api/v1/admin/audit` | `limit` | 200 | 2 000 |
 | `GET /api/v1/admin/notifications/deliveries` | `limit`, `before` | 100 | – |
 | `GET /api/v1/admin/storage/jobs` | `limit` | 50 | – |
 | `GET /api/v1/admin/monitoring/resources/live` | `seconds` | 300 | 900 |
-| `GET /api/v1/reports/statistics` et les rapports | `days` | 30 | 3,660 |
+| `GET /api/v1/reports/statistics` et les rapports | `days` | 30 | 3 660 |
 
 Les paramètres système se modifient dans [Paramètres](../administration/settings.mdx). Les paramètres de chaque point de terminaison, avec leurs valeurs par défaut et leurs
 limites, sont également répertoriés dans `/api/docs`.
@@ -114,12 +114,12 @@ limites, sont également répertoriés dans `/api/docs`.
 | Élément | Limite |
 |---|---|
 | Paramètres de requête répétés (`project`, `kind`, `relationKind`, …) | 50 valeurs par paramètre |
-| Texte de recherche `q` | 1,000 caractères |
-| Corps JSON de l'administration des plugins | 16,384 octets (16 KB) |
-| Fichiers de licence des plugins | 64 KB |
-| Paquets de plugins (`.cipkg`) | `ContextIndex:Plugins:MaxPackageSizeMegabytes`, par défaut 64 MB (1–512) |
-| Notes de mémoire du chat | 20,000 caractères |
-| Tous les autres corps de requête | La limite par défaut du serveur web (30,000,000 octets, environ 28.6 MB) |
+| Texte de recherche `q` | 1 000 caractères |
+| Corps JSON de l'administration des plugins | 16 384 octets (16 Ko) |
+| Fichiers de licence des plugins | 64 Ko |
+| Paquets de plugins (`.cipkg`) | `ContextIndex:Plugins:MaxPackageSizeMegabytes`, par défaut 64 Mo (1–512) |
+| Notes de mémoire du chat | 20 000 caractères |
+| Tous les autres corps de requête | La limite par défaut du serveur web (30 000 000 octets, environ 28,6 Mo) |
 
 Les requêtes plus volumineuses reçoivent une réponse `413`, voir [Erreurs](./errors.md#too-large).
 
@@ -142,6 +142,6 @@ ses informations d'exhaustivité (`truncated`, `depthLimitReached`).
 
 ## Pages connexes {#related-pages}
 
-- [HTTP API](./index.md), [Authentification](./authentication.md), [Erreurs](./errors.md).
+- [API HTTP](./index.md), [Authentification](./authentication.md), [Erreurs](./errors.md).
 - [Référence de configuration](../administration/configuration-reference.mdx) et [Paramètres](../administration/settings.mdx).
 - [Analyse de l'API](../user-guide/api-analytics.mdx) : requêtes, échecs et appels soumis aux limites de débit.

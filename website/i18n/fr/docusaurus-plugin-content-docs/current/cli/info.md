@@ -98,7 +98,7 @@ Plugin API: 1
 ```
 
 Aucune des deux formes ne nécessite de répertoire de données ni de base de données ; toutes deux se terminent avec le code de sortie `0`. La version est identique dans chaque partie d'une installation :
-l'application web, l'HTTP API, les deux transports MCP et la CLI indiquent la même valeur.
+l'application web, l'API HTTP, les deux transports MCP et la CLI indiquent la même valeur.
 
 ## Pages connexes {#related-pages}
 

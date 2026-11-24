@@ -288,7 +288,7 @@ Pour un modèle qui ne peut pas réfléchir, Réfléchir apparaît grisé. Appuy
    autre modèle activé peut réfléchir ; pour les administrateurs, <span class="ci-ui">Obtenir un modèle qui réfléchit (Qwen3)</span> (le catalogue de modèles) ; pour
    les autres, <span class="ci-ui">Demandez à un administrateur d'en ajouter un, par exemple Qwen3.</span>
 
-Les modèles des captures d'écran (Granite 3.3 2B, Qwen2.5 0.5B) ne réfléchissent pas ; les modèles Qwen3 le font. La réflexion utilise jusqu'à un budget de raisonnement (2048 tokens
+Les modèles des captures d'écran (Granite 3.3 2B, Qwen2.5 0.5B) ne réfléchissent pas ; les modèles Qwen3 le font. La réflexion utilise jusqu'à un budget de raisonnement (2048 jetons
 par défaut) en plus de la longueur de la réponse.
 
 ## Lire une réponse {#reading-an-answer}
@@ -551,7 +551,7 @@ réponse</span> lorsque vous avez posé une autre question à la place ; l'expo
 (pour *Autoriser une fois* : l'état `allowed-once`, les projets et l'heure) et inscrite dans le
 [journal d'audit](../administration/security-and-audit) : `chat.consent-granted` avec la décision (`allowed` ou `allowed-once`) et les projets,
 ou `chat.consent-declined`. *Autoriser une fois* est le choix adapté à une seule question sur vos projets dans une conversation par ailleurs générale : la
-réponse les utilise, la conversation les exclut de son périmètre et la prochaine question de ce type entraîne une nouvelle demande. Via HTTP API, les
+réponse les utilise, la conversation les exclut de son périmètre et la prochaine question de ce type entraîne une nouvelle demande. Via l'API HTTP, les
 choix sont `POST …/messages/{messageId}/consent` avec `{"allow": true}` (éventuellement `projectIds`), `{"allow": true, "once": true}` ou
 `{"allow": false}` ([API du chat](../http-api/reference/chat#post-chat-conversations-id-messages-messageid-consent)). Seule la dernière demande peut faire l'objet d'une décision. Un utilisateur
 qui n'a accès à aucun projet voit <span class="ci-ui">Vous n'avez encore accès à aucun projet</span> avec <span class="ci-ui">Ouvrir Projets</span> et
@@ -574,7 +574,7 @@ de code en C#.*
 
 Chacune dispose de <span class="ci-ui">Utiliser ces notes dans les réponses</span> (<span class="ci-ui">Les notes sont transmises au modèle avec chaque question (dans la limite
 du budget de mémoire) et signalées par « Mémoire » là où une réponse les utilise.</span>), des <span class="ci-ui">Notes (Markdown)</span>, de <span
-class="ci-ui">… caractères sur …. Les valeurs ressemblant à des secrets (mots de passe, jetons, clés) sont remplacées lors de l'enregistrement.</span> (20,000 caractères au maximum), de <span
+class="ci-ui">… caractères sur …. Les valeurs ressemblant à des secrets (mots de passe, jetons, clés) sont remplacées lors de l'enregistrement.</span> (20 000 caractères au maximum), de <span
 class="ci-ui">Dernière modification : ….</span>, de <span class="ci-ui">Enregistrer</span> (<span class="ci-ui">Mémoire enregistrée.</span>), de <span class="ci-ui">Exporter au format
 .md</span> et de <span class="ci-ui">Effacer la mémoire</span> (<span class="ci-ui">Toutes les notes de cette mémoire seront supprimées. Cette action est irréversible.</span>).
 
@@ -596,7 +596,7 @@ par défaut</span>.
 
 | Option | Signification | Par défaut |
 |---|---|---|
-| <span class="ci-ui">Température</span> | <span class="ci-ui">Une valeur plus basse donne des réponses plus factuelles et reproductibles.</span> 0 à 2. | 0.2 |
+| <span class="ci-ui">Température</span> | <span class="ci-ui">Une valeur plus basse donne des réponses plus factuelles et reproductibles.</span> 0 à 2. | 0,2 |
 | <span class="ci-ui">Longueur maximale de la réponse (jetons)</span> | De 16 jusqu'à la limite. | 1024 |
 | <span class="ci-ui">Budget de preuves (jetons)</span> | <span class="ci-ui">Quantité de texte source récupéré que le modèle peut lire par question.</span> À partir de 256. | 3000 |
 | <span class="ci-ui">Passages de preuves</span> | Passages récupérés par question, à partir de 1. | 8 |
@@ -647,7 +647,7 @@ Lorsqu'un modèle ne peut pas répondre, la réponse en échec en indique la rai
 | <span class="ci-msg">Le modèle est occupé : … question(s) sont déjà en attente. Réessayez dans un instant.</span> | La **file d'attente est pleine** : par défaut, 8 questions peuvent être en attente par modèle. | Réessayez dans un instant ou choisissez un modèle libre. |
 | <span class="ci-msg">La réponse a pris plus de … secondes et a été arrêtée.</span> | La limite de temps d'une réponse (300 secondes par défaut). | Posez une question plus ciblée, réduisez la longueur de la réponse ou utilisez un modèle plus rapide. |
 | <span class="ci-msg">Un administrateur a déchargé le modèle '…' pendant cette réponse.</span> | Le modèle a été éjecté. | Régénérez la réponse. |
-| <span class="ci-msg">La fenêtre de contexte du modèle est trop petite pour tous les passages récupérés ; les moins bien classés ont été omis.</span> | **Contexte trop long** : la question, l'historique et les sources ne tiennent pas dans la fenêtre de contexte (8192 tokens par défaut). Les échanges précédents sont supprimés en premier, puis les passages les moins bien classés. | Réduisez *Passages de preuves*, *Budget de preuves (jetons)* ou *Échanges précédents dans le prompt*, commencez une nouvelle conversation ou demandez à l'administrateur un contexte plus long. |
+| <span class="ci-msg">La fenêtre de contexte du modèle est trop petite pour tous les passages récupérés ; les moins bien classés ont été omis.</span> | **Contexte trop long** : la question, l'historique et les sources ne tiennent pas dans la fenêtre de contexte (8192 jetons par défaut). Les échanges précédents sont supprimés en premier, puis les passages les moins bien classés. | Réduisez *Passages de preuves*, *Budget de preuves (jetons)* ou *Échanges précédents dans le prompt*, commencez une nouvelle conversation ou demandez à l'administrateur un contexte plus long. |
 | <span class="ci-msg">La réponse a atteint la longueur maximale et est peut-être tronquée ; …</span> | La réponse a atteint la limite de longueur. | Demandez « continuez » ou augmentez la longueur de la réponse. |
 | <span class="ci-msg">La question doit contenir de 1 à 4000 caractères.</span> | | Raccourcissez la question. |
 | <span class="ci-msg">La recherche dans les projets a échoué : …</span> | Une base de données de projet n'a pas répondu. | Consultez la [base de connaissances](./projects#knowledge-database) du projet. |

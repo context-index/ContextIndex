@@ -31,7 +31,7 @@ enregistre également le serveur indiqué sous Connexions aux bases de données,
 L'installation de pgvector sur Windows, Debian/Ubuntu, Red Hat, macOS, Docker et les services cloud gérés est décrite étape par étape sur la page
 [pgvector n'est pas disponible](../troubleshooting/pgvector-not-available#install-pgvector).
 
-## 1. Installez PostgreSQL et pgvector {#1-install-postgresql-and-pgvector}
+## 1. Installer PostgreSQL et pgvector {#1-install-postgresql-and-pgvector}
 
 | Plateforme | PostgreSQL | pgvector |
 |---|---|---|
@@ -44,7 +44,7 @@ L'installation de pgvector sur Windows, Debian/Ubuntu, Red Hat, macOS, Docker et
 
 Remplacez `17` par votre version majeure. Toutes les versions à partir de 13 fonctionnent ; utilisez une version récente.
 
-## 2. Créez les rôles {#2-create-the-roles}
+## 2. Créer les rôles {#2-create-the-roles}
 
 Connectez-vous en tant que superutilisateur (par exemple avec `sudo -u postgres psql`) et exécutez :
 
@@ -69,7 +69,7 @@ Sans utilisateur d'exécution, l'utilisateur de provisionnement fait tout. Un su
 <span class="ci-ui">'postgres' est un superutilisateur (un rôle disposant uniquement de CREATEDB suffit et est plus sûr).</span> ContextIndex n'accorde jamais
 `CREATEDB` ni de droits de superutilisateur à qui que ce soit.
 
-## 3. Autorisez la connexion {#3-allow-the-connection}
+## 3. Autoriser la connexion {#3-allow-the-connection}
 
 Lorsque ContextIndex s'exécute sur une autre machine que PostgreSQL :
 
@@ -98,7 +98,7 @@ Pour un certificat de serveur issu de votre propre autorité de certification, p
 dossier `certificates` du [répertoire de données](../administration/data-directory) et sélectionnez-le comme <span class="ci-ui">Certificat racine</span>. Sinon, le magasin de certificats de confiance du système d'exploitation est utilisé. La configuration au premier démarrage propose les trois modes avec une validation complète
 par rapport au magasin de certificats de confiance du système d'exploitation ; un certificat racine peut être choisi ultérieurement sous Connexions aux bases de données.
 
-## 5. Connectez ContextIndex {#5-connect-contextindex}
+## 5. Connecter ContextIndex {#5-connect-contextindex}
 
 ### Dans la configuration au premier démarrage {#in-the-first-run-setup}
 
@@ -139,7 +139,7 @@ Sous **Administration → Connexions aux bases de données**, l'unique connexion
 
 <span class="ci-ui">Tester la connexion</span> exécute onze vérifications et ne modifie rien sur le serveur. <span class="ci-ui">Autoriser un test de provisionnement</span> crée en plus une base de données temporaire `ci_probe_…`, active pgvector, utilise une table (en tant qu'utilisateur d'exécution)
 et supprime ensuite cette base. <span class="ci-ui">Enregistrer les modifications</span> effectue d'abord un test et refuse d'enregistrer un utilisateur de provisionnement sans CREATEDB.
-Chaque vérification et chaque message avec sa solution : [Échec des vérifications de connexion PostgreSQL](../troubleshooting/postgresql-connection). La page
+Chaque vérification et chaque message avec sa solution : [Échec des vérifications de connexion à PostgreSQL](../troubleshooting/postgresql-connection). La page
 elle-même : [Connexions aux bases de données](../administration/database-connections).
 
 Choisissez ensuite PostgreSQL comme valeur par défaut pour les nouveaux projets dans la section *Nouveaux projets* de la même page, ou pour chaque projet dans l'assistant
@@ -175,9 +175,9 @@ section *Connexions* (<span class="ci-ui">Le serveur peut manquer de connexions<
 - Le trousseau de clés du répertoire de données déchiffre les mots de passe enregistrés : sauvegardez-le avec les exports de base de données. Consultez
   [Sauvegarde et restauration](./backup-and-restore#postgresql).
 
-## Pages associées {#related-pages}
+## Pages connexes {#related-pages}
 
 - [pgvector n'est pas disponible](../troubleshooting/pgvector-not-available)
-- [Échec des vérifications de connexion PostgreSQL](../troubleshooting/postgresql-connection)
+- [Échec des vérifications de connexion à PostgreSQL](../troubleshooting/postgresql-connection)
 - [Docker et Docker Compose](./docker)
 - [Connexions aux bases de données](../administration/database-connections) et [Base de données](../administration/database)

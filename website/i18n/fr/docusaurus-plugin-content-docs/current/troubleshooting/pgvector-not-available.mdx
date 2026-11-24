@@ -85,7 +85,7 @@ Le programme d'installation EDB de PostgreSQL n'inclut pas pgvector ; compilez-
 |---|---|
 | `Cannot open include file: 'postgres.h': No such file or directory` | `PGROOT` est incorrect : il doit désigner le dossier de votre version de PostgreSQL. |
 | `error C2196: case value '4' already used` | Utilisez l'invite de commandes Native Tools **x64**, exécutez `nmake /F Makefile.win clean`, puis relancez la compilation. |
-| `unresolved external symbol float_to_shortest_decimal_bufn` | PostgreSQL 17.0 à 17.2 : mettez à niveau vers la version 17.3 ou ultérieure. |
+| `unresolved external symbol float_to_shortest_decimal_bufn` | PostgreSQL 17,0 à 17.2 : mettez à niveau vers la version 17.3 ou ultérieure. |
 | `Access is denied` | Exécutez l'invite de commandes en tant qu'administrateur. |
 
 ### Debian et Ubuntu (APT) {#debian-and-ubuntu-apt}
@@ -261,4 +261,4 @@ Vérifiez chaque commande avant de l'exécuter et, si possible, exécutez-les d'
 
 - [Configuration au premier démarrage](../getting-started/first-run-setup) : l'étape de configuration de la base de données et ses vérifications.
 - [PostgreSQL avec pgvector](../installation/postgresql) : préparer un serveur pour ContextIndex.
-- [Échec des vérifications de connexion PostgreSQL](./postgresql-connection) : connectivité, authentification, TLS et CREATEDB.
+- [Échec des vérifications de connexion à PostgreSQL](./postgresql-connection) : connectivité, authentification, TLS et CREATEDB.
