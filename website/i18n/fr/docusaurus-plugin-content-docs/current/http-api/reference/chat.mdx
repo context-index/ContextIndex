@@ -1,0 +1,1463 @@
+---
+title: Chat
+description: Les points de terminaison Chat de la HTTP API de ContextIndex avec les accès, les paramètres, les corps des requêtes et des réponses, les codes de statut et des exemples curl.
+toc_max_heading_level: 2
+---
+
+Le chat IA de l'utilisateur connecté : l'état du chat et les modèles, les conversations, les questions (la réponse est diffusée en `text/event-stream`,
+avec un [`ChatStreamEvent`](#schema-chatstreamevent) par événement), l'arrêt d'une réponse, les évaluations, le consentement d'accès aux projets, la mémoire et votre propre
+utilisation du chat. Les conversations sont privées : les autres utilisateurs, y compris les administrateurs, reçoivent `404`. Dans l'interface web :
+[Chat IA](../../user-guide/ai-chat) et [Mon utilisation](../../user-guide/my-usage) ; les codes d'erreur du flux :
+[Erreurs](../errors#chat-stream-codes).
+
+Pour savoir comment lire cette page et les exemples `curl` : [Référence de l'API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Point de terminaison | Résumé | Accès |
+|---|---|---|
+| [`GET /api/v1/chat/status`](#get-chat-status) | Indique si le chat est activé, les modèles sélectionnables (avec leur disponibilité, les avertissements relatifs aux ressources et l'état de chargement), les valeurs par défaut et la rétention. | Session |
+| [`GET /api/v1/chat/models/states`](#get-chat-models-states) | État en temps réel des modèles sélectionnables : chargés, en cours de chargement ou non chargés, réponses en cours et en attente, chats parallèles (les modèles que le moteur d'exécution n'a pas encore vus ne sont pas chargés). | Session |
+| [`GET /api/v1/chat/conversations`](#get-chat-conversations) | Les conversations de l'appelant, de la plus récemment mise à jour à la plus ancienne (les conversations sont privées et réservées à leur propriétaire). | Session |
+| [`POST /api/v1/chat/conversations`](#post-chat-conversations) | Créez une conversation avec un périmètre (project : un projet, projects : plusieurs, all : tous les projets accessibles en lecture), les modes de réponse (projectSearch, webSearch ; null = les valeurs par défaut de l'administrateur), un modèle facultatif (activé) et des options respectant les limites de l'administrateur. | Session |
+| [`DELETE /api/v1/chat/conversations`](#delete-chat-conversations) | Supprimez toutes les conversations de l'appelant. | Session |
+| [`GET /api/v1/chat/conversations/{id}`](#get-chat-conversations-id) | Une conversation avec ses messages, ses preuves et ses citations validées. Les preuves des projets auxquels l'appelant n'a plus accès en lecture sont masquées. | Session |
+| [`PATCH /api/v1/chat/conversations/{id}`](#patch-chat-conversations-id) | Renommez une conversation ou modifiez son modèle, son périmètre, ses modes de réponse (projectSearch, webSearch) ou ses options de génération (les champs à null restent inchangés ; un modèle vide sélectionne le modèle par défaut ; le modèle choisi est présélectionné pour la prochaine conversation de l'appelant). | Session |
+| [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | Supprimez une conversation avec tous ses messages. | Session |
+| [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | Posez une question (ou regenerate=true : remplacez la dernière réponse) ; la réponse est diffusée sous forme d'événements envoyés par le serveur (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Session |
+| [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | Arrêtez la réponse en cours de génération (la réponse partielle est enregistrée avec le statut stopped). | Session |
+| [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Marquez la conversation comme vue : sa dernière réponse n'est plus considérée comme non vue (la liste des conversations et le badge du chat sont mis à jour en conséquence). | Session |
+| [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | Les notes de mémoire de la conversation (Markdown) et une indication précisant si elles sont transmises au modèle. | Session |
+| [`PUT /api/v1/chat/conversations/{id}/memory`](#put-chat-conversations-id-memory) | Activez ou désactivez la mémoire de la conversation et/ou remplacez son contenu Markdown (un texte vide l'efface). Les valeurs ressemblant à des secrets sont remplacées avant l'enregistrement (redacted=true dans la réponse) ; 20,000 caractères au maximum. | Session |
+| [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | Exportez la mémoire de la conversation sous forme de fichier Markdown. | Session |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | Acceptez la note qu'une réponse propose d'ajouter à la mémoire (après une question comme « souvenez-vous que ... ») : elle est ajoutée et la mémoire est activée. | Session |
+| [`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#delete-chat-conversations-id-messages-messageid-memory-proposal) | Rejetez une note de mémoire proposée (rien n'est enregistré). | Session |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Autorisez (allow=true ; projectIds : certains des projets répertoriés, null ou vide = tous les projets accessibles en lecture ; once=true : pour cette réponse uniquement, sans mémorisation) ou refusez une demande d'accès en attente ('consent-required'). L'autorisation entraîne une nouvelle vérification des autorisations et fait passer la conversation à « Mes projets » avec ce périmètre (une autorisation ponctuelle laisse le périmètre de la conversation inchangé) ; demandez ensuite une nouvelle réponse à la question avec consentMessageId sur POST .../messages. | Session |
+| [`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`](#put-chat-conversations-id-messages-messageid-feedback) | Évaluez une réponse comme utile ('up') ou inutile ('down') ; une valeur vide retire l'évaluation. | Session |
+| [`GET /api/v1/chat/memory`](#get-chat-memory) | La mémoire de l'appelant pour toutes les conversations (utilisée uniquement lorsqu'un administrateur autorise la mémoire utilisateur). | Session |
+| [`PUT /api/v1/chat/memory`](#put-chat-memory) | Activez ou désactivez la mémoire de l'appelant pour toutes les conversations et/ou remplacez son contenu Markdown (secrets masqués, 20,000 caractères au maximum). | Session |
+| [`GET /api/v1/chat/memory.md`](#get-chat-memory-md) | Exportez la mémoire de l'appelant pour toutes les conversations sous forme de fichier Markdown. | Session |
+| [`GET /api/v1/chat/usage`](#get-chat-usage) | L'utilisation du chat par l'appelant lui-même (conversations, questions, tokens, tokens par seconde, latence, erreurs, évaluations, appels d'outils, recherches web) par modèle et par jour. | Session |
+| [`GET /api/v1/chat/usage.csv`](#get-chat-usage-csv) | L'utilisation du chat par l'appelant lui-même, par jour et par modèle, au format CSV (sans le texte des questions ni des réponses). | Session |
+
+## `GET /api/v1/chat/status` {#get-chat-status}
+
+Indique si le chat est activé, les modèles sélectionnables (avec leur disponibilité, les avertissements relatifs aux ressources et l'état de chargement), les valeurs par défaut et la rétention.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ChatStatus`](#schema-chatstatus) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/status"
+```
+
+## `GET /api/v1/chat/models/states` {#get-chat-models-states}
+
+État en temps réel des modèles sélectionnables : chargés, en cours de chargement ou non chargés, réponses en cours et en attente, chats parallèles (les modèles que le moteur d'exécution n'a pas encore vus ne sont pas chargés).
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : dictionnaire associant une chaîne à un [`ModelLoadState`](#schema-modelloadstate) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/models/states"
+```
+
+## `GET /api/v1/chat/conversations` {#get-chat-conversations}
+
+Les conversations de l'appelant, de la plus récemment mise à jour à la plus ancienne (les conversations sont privées et réservées à leur propriétaire).
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : tableau de [`ChatConversationSummary`](#schema-chatconversationsummary) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations"
+```
+
+## `POST /api/v1/chat/conversations` {#post-chat-conversations}
+
+Créez une conversation avec un périmètre (project : un projet, projects : plusieurs, all : tous les projets accessibles en lecture), les modes de réponse (projectSearch, webSearch ; null = les valeurs par défaut de l'administrateur), un modèle facultatif (activé) et des options respectant les limites de l'administrateur.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+
+**Corps de la requête** (obligatoire)
+
+| Type de contenu | Schéma |
+|---|---|
+| `application/json` | [`CreateConversationRequest`](#schema-createconversationrequest) |
+
+Exemple (Tous les projets accessibles en lecture) :
+
+```json
+{
+  "title": "Order cancellation",
+  "scopeMode": "all"
+}
+```
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `201` | Créé | `application/json` : [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Order cancellation","scopeMode":"all"}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations"
+```
+
+## `DELETE /api/v1/chat/conversations` {#delete-chat-conversations}
+
+Supprimez toutes les conversations de l'appelant.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`DeletedCount`](#schema-deletedcount) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations"
+```
+
+## `GET /api/v1/chat/conversations/{id}` {#get-chat-conversations-id}
+
+Une conversation avec ses messages, ses preuves et ses citations validées. Les preuves des projets auxquels l'appelant n'a plus accès en lecture sont masquées.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la conversation. |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `PATCH /api/v1/chat/conversations/{id}` {#patch-chat-conversations-id}
+
+Renommez une conversation ou modifiez son modèle, son périmètre, ses modes de réponse (projectSearch, webSearch) ou ses options de génération (les champs à null restent inchangés ; un modèle vide sélectionne le modèle par défaut ; le modèle choisi est présélectionné pour la prochaine conversation de l'appelant).
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la conversation. |
+| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+
+**Corps de la requête** (obligatoire)
+
+| Type de contenu | Schéma |
+|---|---|
+| `application/json` | [`UpdateConversationRequest`](#schema-updateconversationrequest) |
+
+Exemple (Renommage) :
+
+```json
+{
+  "title": "Order cancellation (refunds)"
+}
+```
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X PATCH \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Order cancellation (refunds)"}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `DELETE /api/v1/chat/conversations/{id}` {#delete-chat-conversations-id}
+
+Supprimez une conversation avec tous ses messages.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session du navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la conversation. |
+| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `204` | Aucun contenu | Aucun corps |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `POST /api/v1/chat/conversations/{id}/messages` {#post-chat-conversations-id-messages}
+
+Posez une question (ou, avec regenerate=true, remplacez la dernière réponse) ; la réponse est diffusée sous forme d'événements envoyés par le serveur (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).
+
+Chaque événement SSE contient un objet JSON ChatStreamEvent. La question est enregistrée en premier ; la réponse est enregistrée à la fin du flux (également lorsque le client se déconnecte ou l'arrête : statut stopped). uiLanguage (facultatif, code à deux lettres) définit la langue pour les questions courtes ou ambiguës ; une langue demandée par l'utilisateur est conservée pour la conversation. Avec projectSearch, les outils de projet en lecture seule ajoutent des données de projet ([D1], ... : projets du périmètre, statistiques, entités, fichiers, extraits ; événements tool). Avec showReasoning, les modèles capables de raisonnement diffusent leur réflexion sous forme d'événements reasoning (jamais intégrés à la réponse). Les sources utilisées pour la réponse dépendent de la conversation : chat général (toujours), projectSearch (passages de projets [P1], [P2], ...), webSearch (résultats web [W1], ... - uniquement tant qu'un administrateur a activé la recherche web) et notes de mémoire ([M1], [M2]). Les citations sont validées par rapport aux éléments fournis au modèle ; les identifiants inconnus sont répertoriés dans invalidCitations. Le message final contient l'attribution : l'origine de chaque paragraphe (project, web, memory, model, mixed), avec les projets et les domaines, ainsi qu'un résumé. Sans projectSearch, une question portant sur les propres projets de l'utilisateur n'est pas transmise au modèle : le flux se termine par un événement consent-required (une demande d'accès répertoriant les projets accessibles en lecture et ce qui serait lu), puis done ; après POST .../messages/\{messageId\}/consent, consentMessageId permet d'y répondre. Les erreurs survenant avant le début du flux sont des réponses de problème (404 conversation inconnue, 409 chat désactivé / modèle indisponible / génération déjà en cours, 400 question non valide).
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session de navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la conversation. |
+| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session de navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+
+**Corps de la requête** (obligatoire)
+
+| Type de contenu | Schéma |
+|---|---|
+| `application/json` | [`AskRequest`](#schema-askrequest) |
+
+Exemple (poser une question) :
+
+```json
+{
+  "question": "Which tables does the order cancellation write to?",
+  "regenerate": false,
+  "uiLanguage": "en"
+}
+```
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `text/event-stream` : [`ChatStreamEvent`](#schema-chatstreamevent) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Which tables does the order cancellation write to?","regenerate":false,"uiLanguage":"en"}' \
+  -N \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages"
+```
+
+## `POST /api/v1/chat/conversations/{id}/stop` {#post-chat-conversations-id-stop}
+
+Arrêtez la réponse en cours de génération (la réponse partielle est enregistrée avec le statut stopped).
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session de navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la conversation. |
+| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session de navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `204` | Aucun contenu | Aucun corps |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/stop"
+```
+
+## `POST /api/v1/chat/conversations/{id}/viewed` {#post-chat-conversations-id-viewed}
+
+Marquez la conversation comme vue : sa dernière réponse n'est plus considérée comme non vue (la liste des conversations et le badge du chat sont mis à jour en conséquence).
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session de navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la conversation. |
+| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session de navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `204` | Aucun contenu | Aucun corps |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/viewed"
+```
+
+## `GET /api/v1/chat/conversations/{id}/memory` {#get-chat-conversations-id-memory}
+
+Les notes de mémoire de la conversation (Markdown) et l'indication de leur transmission au modèle.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la conversation. |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/memory"
+```
+
+## `PUT /api/v1/chat/conversations/{id}/memory` {#put-chat-conversations-id-memory}
+
+Activez ou désactivez la mémoire de la conversation et/ou remplacez son contenu Markdown (un texte vide l'efface). Les valeurs ressemblant à des secrets sont remplacées avant l'enregistrement (redacted=true dans la réponse) ; 20,000 caractères au maximum.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session de navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la conversation. |
+| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session de navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+
+**Corps de la requête** (obligatoire)
+
+| Type de contenu | Schéma |
+|---|---|
+| `application/json` | [`UpdateMemoryRequest`](#schema-updatememoryrequest) |
+
+Exemple (remplacer la mémoire) :
+
+```json
+{
+  "enabled": true,
+  "memory": "- Our main database is PostgreSQL 16.\n- Answer in short bullet points."
+}
+```
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled":true,"memory":"- Our main database is PostgreSQL 16.\n- Answer in short bullet points."}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/memory"
+```
+
+## `GET /api/v1/chat/conversations/{id}/memory.md` {#get-chat-conversations-id-memory-md}
+
+Exportez la mémoire de la conversation dans un fichier Markdown.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la conversation. |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `text/markdown` : chaîne |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/memory.md"
+```
+
+## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal` {#post-chat-conversations-id-messages-messageid-memory-proposal}
+
+Acceptez la note qu'une réponse propose d'ajouter à la mémoire (après une question comme « retenez que ... ») : elle est ajoutée à la fin et la mémoire est activée.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session de navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la conversation. |
+| `messageId` | chemin | entier (int64) | oui |  | Identifiant du message (la réponse) dans la conversation.<br/>Plage : de 1 à la limite du serveur. |
+| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session de navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/memory-proposal"
+```
+
+## `DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal` {#delete-chat-conversations-id-messages-messageid-memory-proposal}
+
+Rejetez une note de mémoire proposée (rien n'est enregistré).
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session de navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la conversation. |
+| `messageId` | chemin | entier (int64) | oui |  | Identifiant du message (la réponse) dans la conversation.<br/>Plage : de 1 à la limite du serveur. |
+| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session de navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `204` | Aucun contenu | Aucun corps |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/memory-proposal"
+```
+
+## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent` {#post-chat-conversations-id-messages-messageid-consent}
+
+Acceptez (allow=true ; projectIds : certains des projets répertoriés, null ou vide = tous les projets accessibles en lecture ; once=true : pour cette réponse uniquement, sans mémorisation) ou refusez une demande d'accès en attente ('consent-required'). L'acceptation entraîne une nouvelle vérification des autorisations et fait passer la conversation en mode « Mes projets » avec ce périmètre (une acceptation ponctuelle laisse le périmètre de la conversation inchangé) ; demandez ensuite une nouvelle réponse à la question avec consentMessageId sur POST .../messages.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session de navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la conversation. |
+| `messageId` | chemin | entier (int64) | oui |  | Identifiant du message (la réponse) dans la conversation.<br/>Plage : de 1 à la limite du serveur. |
+| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session de navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+
+**Corps de la requête** (obligatoire)
+
+| Type de contenu | Schéma |
+|---|---|
+| `application/json` | [`ChatConsentRequest`](#schema-chatconsentrequest) |
+
+Exemple (autoriser la recherche dans deux projets) :
+
+```json
+{
+  "allow": true,
+  "projectIds": [
+    "shop-backend",
+    "shop-docs"
+  ],
+  "once": false
+}
+```
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"allow":true,"projectIds":["shop-backend","shop-docs"],"once":false}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/consent"
+```
+
+## `PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback` {#put-chat-conversations-id-messages-messageid-feedback}
+
+Évaluez une réponse comme utile ('up') ou non utile ('down') ; une valeur vide supprime l'évaluation.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session de navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne (uuid) | oui |  | Identifiant de la conversation. |
+| `messageId` | chemin | entier (int64) | oui |  | Identifiant du message (la réponse) dans la conversation.<br/>Plage : de 1 à la limite du serveur. |
+| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session de navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+
+**Corps de la requête** (obligatoire)
+
+| Type de contenu | Schéma |
+|---|---|
+| `application/json` | [`ChatFeedbackRequest`](#schema-chatfeedbackrequest) |
+
+Exemple (Utile) :
+
+```json
+{
+  "feedback": "up"
+}
+```
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ChatMessageView`](#schema-chatmessageview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Accès interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"feedback":"up"}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/feedback"
+```
+
+## `GET /api/v1/chat/memory` {#get-chat-memory}
+
+La mémoire de l'appelant pour toutes les conversations (utilisée uniquement tant qu'un administrateur autorise la mémoire utilisateur).
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Accès interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/memory"
+```
+
+## `PUT /api/v1/chat/memory` {#put-chat-memory}
+
+Activez ou désactivez la mémoire de l'appelant pour toutes les conversations et/ou remplacez son contenu Markdown (expurgé, limité à 20,000 caractères).
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session de navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | en-tête | chaîne, parmi `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session de navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (préremplis ici). |
+
+**Corps de la requête** (obligatoire)
+
+| Type de contenu | Schéma |
+|---|---|
+| `application/json` | [`UpdateMemoryRequest`](#schema-updatememoryrequest) |
+
+Exemple (Remplacer la mémoire) :
+
+```json
+{
+  "enabled": true,
+  "memory": "- Our main database is PostgreSQL 16.\n- Answer in short bullet points."
+}
+```
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Accès interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled":true,"memory":"- Our main database is PostgreSQL 16.\n- Answer in short bullet points."}' \
+  "http://127.0.0.1:5184/api/v1/chat/memory"
+```
+
+## `GET /api/v1/chat/memory.md` {#get-chat-memory-md}
+
+Exportez la mémoire de l'appelant pour toutes les conversations sous forme de fichier Markdown.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `text/markdown` : chaîne |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Accès interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/memory.md"
+```
+
+## `GET /api/v1/chat/usage` {#get-chat-usage}
+
+L'utilisation personnelle du chat par l'appelant (conversations, questions, jetons, jetons par seconde, latence, erreurs, évaluations, appels d'outils, recherches web), par modèle et par jour.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `range` | requête | chaîne | non | `30d` | Période se terminant maintenant (ou fournissez plutôt from et to).<br/>Valeurs courantes :<br/>- `1h` : Dernière heure<br/>- `24h` : Dernières 24 heures<br/>- `7d` : Derniers 7 jours<br/>- `30d` : Derniers 30 jours<br/>- `90d` : Derniers 90 jours<br/>- `365d` : Dernière année |
+| `model` | requête | chaîne | non |  | Uniquement ce modèle de chat (identifiant du modèle). |
+| `from` | requête | chaîne (date-time) | non |  | Début de la période (ISO 8601, UTC recommandé). |
+| `to` | requête | chaîne (date-time) | non |  | Fin de la période (ISO 8601) ; maintenant par défaut. |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ChatUsageReport`](#schema-chatusagereport) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Accès interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/usage"
+```
+
+## `GET /api/v1/chat/usage.csv` {#get-chat-usage-csv}
+
+L'utilisation personnelle du chat par l'appelant, par jour et par modèle, au format CSV (sans le texte des questions ni des réponses).
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Session de navigateur (cookie `ContextIndex.Auth`) uniquement : les clés d'API et les jetons OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `range` | requête | chaîne | non | `30d` | Période se terminant maintenant (ou fournissez plutôt from et to).<br/>Valeurs courantes :<br/>- `1h` : Dernière heure<br/>- `24h` : Dernières 24 heures<br/>- `7d` : Derniers 7 jours<br/>- `30d` : Derniers 30 jours<br/>- `90d` : Derniers 90 jours<br/>- `365d` : Dernière année |
+| `model` | requête | chaîne | non |  | Uniquement ce modèle de chat (identifiant du modèle). |
+| `from` | requête | chaîne (date-time) | non |  | Début de la période (ISO 8601, UTC recommandé). |
+| `to` | requête | chaîne (date-time) | non |  | Fin de la période (ISO 8601) ; maintenant par défaut. |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `text/csv` : chaîne |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non authentifié | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Accès interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/usage.csv"
+```
+
+## Schémas {#schemas}
+
+Les objets JSON des requêtes et des réponses de cette page. Les noms des propriétés sont en `camelCase` ; les propriétés dont la valeur est `null` sont omises des réponses.
+
+### `AskRequest` {#schema-askrequest}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `question` | chaîne | non |  |
+| `regenerate` | booléen | non |  |
+| `uiLanguage` | chaîne, nullable | non |  |
+| `consentMessageId` | entier (int64), nullable | non |  |
+
+### `ChatAttribution` {#schema-chatattribution}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `origin` | chaîne | oui |  |
+| `paragraphs` | tableau de [`ChatParagraphAttribution`](#schema-chatparagraphattribution) | non |  |
+| `projects` | tableau de [`ChatOriginProject`](#schema-chatoriginproject) | non |  |
+| `domains` | tableau de chaînes | non |  |
+| `memory` | booléen | non |  |
+| `projectData` | booléen | non |  |
+| `modelKnowledge` | booléen | non |  |
+| `projectSearch` | booléen | non |  |
+| `webSearch` | booléen | non |  |
+| `noProjectEvidence` | booléen | non |  |
+| `noWebResults` | booléen | non |  |
+
+### `ChatCitation` {#schema-chatcitation}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `projectId` | chaîne | oui |  |
+| `documentId` | entier (int64) | oui |  |
+| `source` | chaîne | oui |  |
+| `path` | chaîne | oui |  |
+| `startLine` | entier (int32) | oui |  |
+| `endLine` | entier (int32) | oui |  |
+| `occurrences` | entier (int32) | oui |  |
+
+### `ChatConsent` {#schema-chatconsent}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `state` | chaîne | non |  |
+| `reason` | chaîne | non |  |
+| `projects` | tableau de [`ChatConsentProject`](#schema-chatconsentproject) | non |  |
+| `access` | tableau de chaînes | non |  |
+| `allowedProjectIds` | tableau de chaînes | non |  |
+| `allProjects` | booléen | non |  |
+| `decidedAt` | chaîne (date-time), nullable | non |  |
+
+### `ChatConsentProject` {#schema-chatconsentproject}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `name` | chaîne | oui |  |
+
+### `ChatConsentRequest` {#schema-chatconsentrequest}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `allow` | booléen | non |  |
+| `projectIds` | tableau de chaînes, nullable | non |  |
+| `once` | booléen | non |  |
+
+### `ChatConversationDetails` {#schema-chatconversationdetails}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `conversation` | [`ChatConversationSummary`](#schema-chatconversationsummary) | oui |  |
+| `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions) | non |  |
+| `messages` | tableau de [`ChatMessageView`](#schema-chatmessageview) | non |  |
+| `modelUnavailable` | booléen | non |  |
+
+### `ChatConversationSummary` {#schema-chatconversationsummary}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne (uuid) | oui |  |
+| `title` | chaîne | oui |  |
+| `model` | chaîne, nullable | oui |  |
+| `scopeMode` | chaîne | oui |  |
+| `projectIds` | tableau de chaînes | oui |  |
+| `createdAt` | chaîne (date-time) | oui |  |
+| `updatedAt` | chaîne (date-time) | oui |  |
+| `messageCount` | entier (int32) | oui |  |
+| `projectSearch` | booléen | non |  |
+| `webSearch` | booléen | non |  |
+| `memoryEnabled` | booléen | non |  |
+| `showReasoning` | booléen | non |  |
+| `generating` | booléen | non |  |
+| `lastAnswerStatus` | chaîne, nullable | non |  |
+| `lastAnswerAt` | chaîne (date-time), nullable | non |  |
+| `unseen` | booléen | non |  |
+
+### `ChatEvidence` {#schema-chatevidence}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `projectId` | chaîne | oui |  |
+| `projectName` | chaîne, nullable | non |  |
+| `documentId` | entier (int64) | oui |  |
+| `chunkId` | entier (int64) | non |  |
+| `source` | chaîne | oui |  |
+| `path` | chaîne | oui |  |
+| `title` | chaîne, nullable | non |  |
+| `headingPath` | chaîne, nullable | non |  |
+| `startLine` | entier (int32) | non |  |
+| `endLine` | entier (int32) | non |  |
+| `text` | chaîne | oui |  |
+| `matchedBy` | chaîne | oui |  |
+| `score` | nombre (double) | non |  |
+| `branch` | chaîne, nullable | non |  |
+| `commit` | chaîne, nullable | non |  |
+| `uncommitted` | booléen | non |  |
+| `reason` | chaîne, nullable | non |  |
+| `estimatedTokens` | entier (int32) | non |  |
+| `truncated` | booléen | non |  |
+| `redacted` | booléen | non |  |
+| `citation` | chaîne | non |  |
+
+### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `feedback` | chaîne, nullable | non |  |
+
+### `ChatGenerationOptions` {#schema-chatgenerationoptions}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `temperature` | nombre (double), nullable | non |  |
+| `maxOutputTokens` | entier (int32), nullable | non |  |
+| `contextBudgetTokens` | entier (int32), nullable | non |  |
+| `maxEvidence` | entier (int32), nullable | non |  |
+| `historyTurns` | entier (int32), nullable | non |  |
+
+### `ChatLoadReason` {#schema-chatloadreason}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `kind` | chaîne | oui |  |
+| `idleMinutes` | entier (int32), nullable | non |  |
+| `schedule` | chaîne, nullable | non |  |
+
+### `ChatMemorySource` {#schema-chatmemorysource}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `scope` | chaîne | oui |  |
+| `text` | chaîne | oui |  |
+| `estimatedTokens` | entier (int32) | non |  |
+| `truncated` | booléen | non |  |
+
+### `ChatMemoryView` {#schema-chatmemoryview}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `scope` | chaîne | oui |  |
+| `enabled` | booléen | non |  |
+| `memory` | chaîne | non |  |
+| `updatedAt` | chaîne (date-time), nullable | non |  |
+| `allowed` | booléen | non |  |
+| `redacted` | booléen | non |  |
+| `maxLength` | entier (int32) | non |  |
+
+### `ChatMessageView` {#schema-chatmessageview}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | entier (int64) | oui |  |
+| `role` | chaîne | oui |  |
+| `content` | chaîne | oui |  |
+| `status` | chaîne | oui |  |
+| `error` | chaîne, nullable | non |  |
+| `model` | chaîne, nullable | non |  |
+| `evidence` | tableau de [`ChatEvidence`](#schema-chatevidence) | non |  |
+| `citations` | tableau de [`ChatCitation`](#schema-chatcitation) | non |  |
+| `invalidCitations` | tableau de chaînes | non |  |
+| `warnings` | tableau de chaînes | non |  |
+| `projectIds` | tableau de chaînes | non |  |
+| `webSources` | tableau de [`ChatWebSource`](#schema-chatwebsource) | non |  |
+| `memory` | tableau de [`ChatMemorySource`](#schema-chatmemorysource) | non |  |
+| `projectData` | tableau de [`ChatProjectData`](#schema-chatprojectdata) | non |  |
+| `reasoning` | chaîne, nullable | non |  |
+| `reasoningMs` | entier (int32) | non |  |
+| `consent` | [`ChatConsent`](#schema-chatconsent), nullable | non |  |
+| `attribution` | [`ChatAttribution`](#schema-chatattribution), nullable | non |  |
+| `memoryProposal` | chaîne, nullable | non |  |
+| `feedback` | chaîne, nullable | non |  |
+| `promptTokens` | entier (int32) | non |  |
+| `completionTokens` | entier (int32) | non |  |
+| `durationMs` | entier (int32) | non |  |
+| `firstTokenMs` | entier (int32) | non |  |
+| `accelerator` | chaîne, nullable | non |  |
+| `createdAt` | chaîne (date-time) | non |  |
+| `evidenceHidden` | booléen | non |  |
+| `tokensPerSecond` | nombre (double) | non |  |
+
+### `ChatModelAlternative` {#schema-chatmodelalternative}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `ref` | chaîne | oui |  |
+| `displayName` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `running` | entier (int32) | non |  |
+
+### `ChatModelOption` {#schema-chatmodeloption}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `ref` | chaîne | oui |  |
+| `displayName` | chaîne | oui |  |
+| `provider` | chaîne | oui |  |
+| `available` | booléen | non |  |
+| `message` | chaîne, nullable | non |  |
+| `contextLength` | entier (int32), nullable | non |  |
+| `remote` | booléen | non |  |
+| `resourceWarning` | chaîne, nullable | non |  |
+| `reasoning` | booléen | non |  |
+| `reasoningSwitch` | booléen | non |  |
+| `tools` | booléen | non |  |
+| `load` | [`ModelLoadState`](#schema-modelloadstate), nullable | non |  |
+
+### `ChatOriginProject` {#schema-chatoriginproject}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `name` | chaîne | oui |  |
+
+### `ChatParagraphAttribution` {#schema-chatparagraphattribution}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `index` | entier (int32) | non |  |
+| `start` | entier (int32) | non |  |
+| `length` | entier (int32) | non |  |
+| `kind` | chaîne | oui |  |
+| `origin` | chaîne | oui |  |
+| `citations` | tableau de chaînes | non |  |
+| `invalidCitations` | tableau de chaînes | non |  |
+| `projects` | tableau de chaînes | non |  |
+| `domains` | tableau de chaînes | non |  |
+| `memory` | booléen | non |  |
+| `projectData` | booléen | non |  |
+| `inherited` | booléen | non |  |
+
+### `ChatProjectData` {#schema-chatprojectdata}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `tool` | chaîne | oui |  |
+| `trigger` | chaîne | non |  |
+| `projectId` | chaîne, nullable | non |  |
+| `projectName` | chaîne, nullable | non |  |
+| `projectIds` | tableau de chaînes | non |  |
+| `arguments` | chaîne, nullable | non |  |
+| `subject` | chaîne, nullable | non |  |
+| `text` | chaîne | oui |  |
+| `resultCount` | entier (int32) | non |  |
+| `error` | chaîne, nullable | non |  |
+| `durationMs` | entier (int32) | non |  |
+| `estimatedTokens` | entier (int32) | non |  |
+| `truncated` | booléen | non |  |
+| `redacted` | booléen | non |  |
+
+### `ChatStatus` {#schema-chatstatus}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `enabled` | booléen | non |  |
+| `allowedByConfiguration` | booléen | non |  |
+| `defaultModel` | chaîne, nullable | non |  |
+| `models` | tableau de [`ChatModelOption`](#schema-chatmodeloption) | non |  |
+| `defaults` | [`ChatGenerationOptions`](#schema-chatgenerationoptions) | non |  |
+| `contextLength` | entier (int32) | non |  |
+| `retentionDays` | entier (int32) | non |  |
+| `warnings` | tableau de chaînes | non |  |
+| `defaultProjectSearch` | booléen | non |  |
+| `defaultWebSearch` | booléen | non |  |
+| `webSearchAvailable` | booléen | non |  |
+| `webSearchProvider` | chaîne, nullable | non |  |
+| `webSearchHost` | chaîne, nullable | non |  |
+| `preferredModel` | chaîne, nullable | non |  |
+| `preferredShowReasoning` | booléen | non |  |
+| `limits` | [`ChatUserLimits`](#schema-chatuserlimits) | non |  |
+| `conversationMemoryAllowed` | booléen | non |  |
+| `userMemoryAllowed` | booléen | non |  |
+| `defaultShowReasoning` | booléen | non |  |
+| `webSearchCanBeEnabled` | booléen | non |  |
+| `projectTools` | booléen | non |  |
+| `unloadIdleForRoom` | booléen | non |  |
+
+### `ChatStreamEvent` {#schema-chatstreamevent}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `type` | chaîne | oui |  |
+| `conversationId` | chaîne (uuid) | non |  |
+| `text` | chaîne, nullable | non |  |
+| `evidence` | tableau de [`ChatEvidence`](#schema-chatevidence), nullable | non |  |
+| `webSources` | tableau de [`ChatWebSource`](#schema-chatwebsource), nullable | non |  |
+| `projectData` | [`ChatProjectData`](#schema-chatprojectdata), nullable | non |  |
+| `queuePosition` | entier (int32), nullable | non |  |
+| `parallelChats` | entier (int32), nullable | non |  |
+| `ownParallelChats` | booléen, nullable | non |  |
+| `serverLimit` | booléen, nullable | non |  |
+| `loadReason` | [`ChatLoadReason`](#schema-chatloadreason), nullable | non |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), nullable | non |  |
+| `model` | chaîne, nullable | non |  |
+| `projectIds` | tableau de chaînes, nullable | non |  |
+| `warnings` | tableau de chaînes, nullable | non |  |
+| `message` | [`ChatMessageView`](#schema-chatmessageview), nullable | non |  |
+| `error` | chaîne, nullable | non |  |
+| `code` | chaîne, nullable | non |  |
+| `alternatives` | tableau de [`ChatModelAlternative`](#schema-chatmodelalternative), nullable | non |  |
+| `consent` | [`ChatConsent`](#schema-chatconsent), nullable | non |  |
+
+### `ChatUsageDay` {#schema-chatusageday}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `day` | chaîne (date-time) | oui |  |
+| `questions` | entier (int64) | oui |  |
+| `promptTokens` | entier (int64) | oui |  |
+| `completionTokens` | entier (int64) | oui |  |
+| `errors` | entier (int64) | oui |  |
+
+### `ChatUsageGroup` {#schema-chatusagegroup}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `key` | chaîne | oui |  |
+| `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | oui |  |
+
+### `ChatUsageReport` {#schema-chatusagereport}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `range` | chaîne | oui |  |
+| `from` | chaîne (date-time) | non |  |
+| `to` | chaîne (date-time) | non |  |
+| `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | oui |  |
+| `byUser` | tableau de [`ChatUsageGroup`](#schema-chatusagegroup) | non |  |
+| `byModel` | tableau de [`ChatUsageGroup`](#schema-chatusagegroup) | non |  |
+| `byDay` | tableau de [`ChatUsageDay`](#schema-chatusageday) | non |  |
+| `ownOnly` | booléen | non |  |
+| `models` | tableau de chaînes | non |  |
+| `truncated` | booléen | non |  |
+
+### `ChatUsageTotals` {#schema-chatusagetotals}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `conversations` | entier (int64) | non |  |
+| `questions` | entier (int64) | non |  |
+| `promptTokens` | entier (int64) | non |  |
+| `completionTokens` | entier (int64) | non |  |
+| `totalTokens` | entier (int64) | non |  |
+| `tokensPerSecond` | nombre (double) | non |  |
+| `averageLatencyMs` | nombre (double) | non |  |
+| `p95LatencyMs` | nombre (double) | non |  |
+| `averageFirstTokenMs` | nombre (double) | non |  |
+| `errors` | entier (int64) | non |  |
+| `stopped` | entier (int64) | non |  |
+| `feedbackUp` | entier (int64) | non |  |
+| `feedbackDown` | entier (int64) | non |  |
+| `toolCalls` | entier (int64) | non |  |
+| `webSearches` | entier (int64) | non |  |
+| `reasoningAnswers` | entier (int64) | non |  |
+| `users` | entier (int32) | non |  |
+
+### `ChatUserLimits` {#schema-chatuserlimits}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `maxOutputTokens` | entier (int32) | non |  |
+| `maxContextBudgetTokens` | entier (int32) | non |  |
+| `maxEvidence` | entier (int32) | non |  |
+| `maxHistoryTurns` | entier (int32) | non |  |
+
+### `ChatWebSource` {#schema-chatwebsource}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `url` | chaîne | oui |  |
+| `domain` | chaîne | oui |  |
+| `title` | chaîne, nullable | non |  |
+| `snippet` | chaîne, nullable | non |  |
+| `text` | chaîne | oui |  |
+| `fetched` | booléen | non |  |
+| `fetchError` | chaîne, nullable | non |  |
+| `provider` | chaîne, nullable | non |  |
+| `estimatedTokens` | entier (int32) | non |  |
+| `truncated` | booléen | non |  |
+| `redacted` | booléen | non |  |
+| `retrievedAt` | chaîne (date-time) | non |  |
+
+### `CreateConversationRequest` {#schema-createconversationrequest}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `title` | chaîne, nullable | non |  |
+| `model` | chaîne, nullable | non |  |
+| `scopeMode` | chaîne | non |  |
+| `projectIds` | tableau de chaînes, nullable | non |  |
+| `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions), nullable | non |  |
+| `projectSearch` | booléen, nullable | non |  |
+| `webSearch` | booléen, nullable | non |  |
+| `showReasoning` | booléen, nullable | non |  |
+
+### `DeletedCount` {#schema-deletedcount}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `deleted` | entier (int32) | oui |  |
+
+### `ModelLoadProgress` {#schema-modelloadprogress}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `phase` | chaîne | oui |  |
+| `percent` | entier (int32) | non |  |
+| `fraction` | nombre (double) | non |  |
+| `estimated` | booléen | non |  |
+| `elapsedSeconds` | nombre (double) | non |  |
+| `remainingSeconds` | nombre (double), nullable | non |  |
+| `selfTest` | booléen | non |  |
+| `instanceId` | chaîne, nullable | non |  |
+| `totalLayers` | entier (int32), nullable | non |  |
+| `gpuLayers` | entier (int32), nullable | non |  |
+
+### `ModelLoadState` {#schema-modelloadstate}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `state` | chaîne | oui |  |
+| `running` | entier (int32) | oui |  |
+| `queued` | entier (int32) | oui |  |
+| `maxParallel` | entier (int32) | oui |  |
+| `device` | chaîne, nullable | non |  |
+| `onCpu` | booléen | non |  |
+| `memoryBytes` | entier (int64), nullable | non |  |
+| `autoLoad` | booléen, nullable | non |  |
+| `lastLoadMs` | entier (int32), nullable | non |  |
+| `error` | chaîne, nullable | non |  |
+| `serverRunning` | entier (int32) | non |  |
+| `serverMaxConcurrent` | entier (int32) | non |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), nullable | non |  |
+
+### `UpdateConversationRequest` {#schema-updateconversationrequest}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `title` | chaîne, nullable | non |  |
+| `model` | chaîne, nullable | non |  |
+| `scopeMode` | chaîne, nullable | non |  |
+| `projectIds` | tableau de chaînes, nullable | non |  |
+| `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions), nullable | non |  |
+| `projectSearch` | booléen, nullable | non |  |
+| `webSearch` | booléen, nullable | non |  |
+| `showReasoning` | booléen, nullable | non |  |
+
+### `UpdateMemoryRequest` {#schema-updatememoryrequest}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `enabled` | booléen, nullable | non |  |
+| `memory` | chaîne, nullable | non |  |
+
+{/* END GENERATED API REFERENCE */}

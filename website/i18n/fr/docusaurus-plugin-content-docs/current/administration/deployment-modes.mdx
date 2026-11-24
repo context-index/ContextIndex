@@ -1,0 +1,165 @@
+---
+title: "Modes Local et Central"
+description: "Une installation personnelle sur une seule machine ou un serveur partagé en équipe : ce que change le mode de déploiement, comment le configurer et comment exécuter le mode Central derrière un proxy inverse."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex fonctionne dans l'un des deux **modes de déploiement**. Le mode se définit uniquement dans la configuration, jamais dans l'interface, et prend effet
+au prochain démarrage :
+
+| Mode | Usage | Configuration |
+|---|---|---|
+| **Local** (par défaut) | Une personne sur son propre ordinateur : le serveur écoute uniquement sur cette machine, et la personne au clavier est considérée comme digne de confiance. | `ContextIndex:DeploymentMode=Local` ou rien |
+| **Central** | Un serveur d'équipe auquel d'autres ordinateurs accèdent par le réseau, généralement derrière un proxy inverse avec HTTPS. | `ContextIndex:DeploymentMode=Central` |
+
+```json title="appsettings.json"
+{
+  "ContextIndex": {
+    "DeploymentMode": "Central",
+    "PublicBaseUrl": "https://contextindex.example.org",
+    "AllowedSourceRoots": [ "/srv/sources" ]
+  }
+}
+```
+
+L'équivalent avec des variables d'environnement (pour Docker et les services) : `ContextIndex__DeploymentMode=Central`,
+`ContextIndex__PublicBaseUrl=https://contextindex.example.org`, `ContextIndex__AllowedSourceRoots__0=/srv/sources`. Toutes les clés sont répertoriées
+dans la [référence de configuration](./configuration-reference).
+
+## Où voir le mode {#where-you-see-the-mode}
+
+<Screenshot
+  name="deployment/central-brand"
+  alt="Le haut de la barre latérale d'une installation en mode Central : le logo et le libellé Centrale · instance d'équipe"
+/>
+
+Le libellé sous le logo dans la barre latérale indique <span class="ci-ui">Instance locale</span> ou <span class="ci-ui">Centrale · instance
+d'équipe</span>. Les administrateurs trouvent également le mode dans **Administration → Diagnostics** :
+
+<Screenshot
+  name="deployment/central-system"
+  alt="Les informations système de Diagnostics en mode Central : mode de déploiement, URL de base publique, MCP distant et connexion externe"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'base-url'},
+    {n: 3, region: 'remote-mcp'},
+    {n: 4, region: 'oidc'},
+  ]}
+/>
+
+1. <span class="ci-ui">Mode de déploiement</span> : `Local` ou `Central`.
+2. <span class="ci-ui">URL de base publique</span> : `ContextIndex:PublicBaseUrl`, ou `–` si cette valeur n'est pas définie.
+3. <span class="ci-ui">MCP distant (Streamable HTTP)</span> : indique si `/mcp` est exposé (`ContextIndex:RemoteMcp:Enabled`) et sa
+   limite, par exemple <span class="ci-ui">Activé · 240 requêtes/minute</span>.
+4. <span class="ci-ui">Connexion externe (OIDC)</span> : <span class="ci-ui">Désactivé</span>, ou <span class="ci-ui">Activé</span>
+   avec le texte du bouton et le fournisseur d'identité (voir [Authentification unique](./single-sign-on)).
+
+Les budgets d'utilisation et de ressources dans **Administration → Paramètres de supervision** commencent eux aussi par le mode, par exemple
+<span class="ci-ui">mode Central · 0 pauses de limitation de l'indexation · …</span>.
+
+## Ce que change le mode {#what-the-mode-changes}
+
+| Domaine | Local | Central |
+|---|---|---|
+| Adresse d'écoute | `http://127.0.0.1:5184`, sauf si une adresse est configurée (`urls`, `ASPNETCORE_URLS` ou `Kestrel:Endpoints:Http:Url`). Le serveur n'est jamais accessible par accident depuis d'autres ordinateurs. | Les adresses configurées. |
+| Noms d'hôte acceptés | `localhost`, `127.0.0.1` et `[::1]` si `AllowedHosts` est vide ou vaut `*` (protection contre le rebinding DNS). | `AllowedHosts` tel qu'il est configuré. |
+| Configuration au premier démarrage | Le [jeton de configuration](../getting-started/first-run-setup#the-setup-token) est requis, y compris dans un navigateur sur la même machine. | Identique. |
+| Échecs de connexion | Les requêtes directes provenant de la même machine ne verrouillent jamais un compte (la personne au clavier ne peut pas se bloquer elle-même). Les requêtes provenant d'autres ordinateurs peuvent le verrouiller. | 5 mots de passe incorrects verrouillent un compte local pendant 15 minutes. |
+| Cookie de connexion | Envoyé sur HTTP et HTTPS. | Marqué *Secure* (HTTPS uniquement), sauf si `ContextIndex:AllowInsecureHttp=true`. |
+| HSTS | Non. | L'en-tête `Strict-Transport-Security` sur les réponses HTTPS. |
+| En-têtes du proxy inverse | Ignorés. | `X-Forwarded-For`, `X-Forwarded-Proto` et `X-Forwarded-Host` provenant de proxies de confiance (voir ci-dessous). |
+| Dossiers sources | Sans `AllowedSourceRoots` : tout dossier sur un disque local fixe de la machine (sauf le répertoire de données). | Uniquement les dossiers sous `AllowedSourceRoots`. Sans racines, aucun dossier local ne peut être indexé. |
+| Mélange de worktrees Git dans un même projet ("Automatique") | Autorisé avec un avertissement. | Bloqué. Voir [Paramètres](./settings). |
+| Assistant de création de projet | <span class="ci-ui">Mode local : dossiers sur cette machine</span> | <span class="ci-ui">Mode central : chemins serveur</span> (<span class="ci-ui">Les chemins désignent des dossiers sur le serveur ContextIndex, pas sur votre ordinateur. Seuls les dossiers situés dans AllowedSourceRoots peuvent être ajoutés.</span>) |
+| Limites de débit de l'API et de MCP | <span class="ci-ui">Mode local : le serveur écoute uniquement sur l'interface de bouclage ; les limites de débit protègent contre les clients locaux qui s'emballent.</span> | <span class="ci-ui">Mode central : les limites de l'API et de MCP s'appliquent par clé d'API, puis par utilisateur, puis par adresse du client.</span> |
+| Serveur OAuth pour les clients MCP distants | Fonctionne sur l'interface de bouclage. | Nécessite `ContextIndex:PublicBaseUrl` (ou une liste `AllowedHosts` explicite), voir ci-dessous. |
+
+Tout le reste est identique dans les deux modes : les mêmes utilisateurs, rôles et autorisations, les mêmes choix de base de données et les mêmes pages.
+
+:::tip[Mode Central avec SQLite]
+
+Le mode Central fonctionne avec SQLite, mais le paquet de diagnostics signale alors <span class="ci-msg">Central mode on SQLite: PostgreSQL is
+recommended for concurrent users and indexing.</span> SQLite autorise une seule exécution d'indexation à la fois ; PostgreSQL en autorise deux par défaut. Voir
+[Base de données](./database) et [PostgreSQL](../installation/postgresql).
+
+:::
+
+## La politique des sources {#the-source-policy}
+
+<Screenshot
+  name="deployment/central-policy"
+  alt="La politique des dossiers sources d'une installation en mode Central : mode, racines sources autorisées, dossiers jamais indexés et hôtes distants autorisés"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'roots'},
+    {n: 3, region: 'denied'},
+    {n: 4, region: 'hosts'},
+  ]}
+/>
+
+**Administration → Diagnostics → Politique des dossiers sources** indique ce que ce serveur est autorisé à indexer :
+
+1. <span class="ci-ui">Mode de déploiement</span>.
+2. <span class="ci-ui">Racines sources autorisées</span> : `ContextIndex:AllowedSourceRoots`. Sans racines, la page indique
+   <span class="ci-ui">tout chemin local fixe (mode local, ContextIndex:AllowedSourceRoots est vide)</span> en mode Local et
+   <span class="ci-msg">Aucune configurée : un serveur central n'indexe aucun dossier local tant que ContextIndex:AllowedSourceRoots n'est pas défini.</span>
+   en mode Central.
+3. <span class="ci-ui">Jamais indexés</span> : le répertoire de données, avec la note <span class="ci-ui">le répertoire de données, ses dossiers
+   parents et ses sous-dossiers</span>.
+4. <span class="ci-ui">Hôtes distants autorisés</span> : `ContextIndex:Git:AllowedRemoteHosts` pour les miroirs Git distants, ou
+   <span class="ci-ui">tout hôte</span>.
+
+Les chemins réseau (UNC) ne sont acceptés que sous une racine qui est elle-même un chemin UNC. Les dossiers enregistrés avant l'application de la politique sont répertoriés
+sur la même page avec la configuration qui permettrait de les autoriser ; voir [Diagnostics](./diagnostics#source-folder-policy).
+
+## Mode Central derrière un proxy inverse {#central-mode-behind-a-reverse-proxy}
+
+La configuration habituelle repose sur un proxy inverse (nginx, Caddy, Traefik, IIS, un répartiteur de charge cloud) qui assure la terminaison HTTPS et transmet les requêtes à ContextIndex
+sur HTTP à une adresse interne.
+
+| Clé | Valeur à définir |
+|---|---|
+| `ContextIndex:DeploymentMode` | `Central` |
+| `ContextIndex:PublicBaseUrl` | L'adresse saisie par les utilisateurs, par exemple `https://contextindex.example.org`. Utilisée pour les métadonnées OAuth des clients MCP distants et comme adresse par défaut des liens dans les notifications. |
+| `ContextIndex:AllowInsecureHttp` | `true` uniquement lorsque TLS se termine au niveau du proxy et que les connexions à ContextIndex lui-même utilisent HTTP non chiffré. |
+| `ContextIndex:TrustedProxies` | Les adresses IP des proxies dont les en-têtes de transfert sont considérés comme fiables, par exemple `[ "10.0.0.5" ]`. |
+| `ContextIndex:TrustedNetworks` | Les réseaux de proxies de confiance en notation CIDR, par exemple `[ "10.0.0.0/8" ]`. |
+| `AllowedHosts` | Le nom d'hôte public, par exemple `contextindex.example.org` (filtrage des hôtes d'ASP.NET Core). |
+| `urls` ou `ASPNETCORE_URLS` | L'adresse interne sur laquelle ContextIndex écoute, par exemple `http://0.0.0.0:8080`. |
+
+Seuls les en-têtes de transfert des proxies de confiance sont pris en compte : l'adresse du client dans le journal d'audit, les limites de débit et le verrouillage à la connexion
+s'appliquent alors au client réel, et non au proxy. Une entrée incorrecte empêche le démarrage avec le message
+<span class="ci-msg">ContextIndex:TrustedProxies: '…' is not an IP address.</span> ou <span class="ci-msg">ContextIndex:TrustedNetworks:
+'…' is not a CIDR network (e.g. 10.0.0.0/8).</span>
+
+### Messages au démarrage {#messages-at-startup}
+
+| Message (journal du serveur) | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | Le mode Central écoute sur `http://` à une adresse réseau sans `AllowInsecureHttp`. | Utilisez HTTPS, ou placez un proxy TLS devant le serveur et définissez `AllowInsecureHttp=true`. |
+| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Le mode Central est utilisé avec le serveur OAuth activé, mais sans `PublicBaseUrl` ni liste `AllowedHosts` explicite. Les points de terminaison OAuth sont refusés. | Définissez `ContextIndex:PublicBaseUrl`. |
+
+Le [paquet de diagnostics](./monitoring#the-diagnostics-package) répertorie également les constats relatifs à la configuration, par exemple
+<span class="ci-msg">Central mode without AllowedSourceRoots: no local source folders can be registered.</span>,
+<span class="ci-msg">AllowInsecureHttp is enabled; make sure a TLS-terminating reverse proxy is in front of the server.</span> et
+<span class="ci-msg">The OAuth server is enabled in central mode without PublicBaseUrl; metadata URLs are derived from requests.</span>
+
+## Cas d'utilisation {#use-cases}
+
+- **Un ordinateur portable de développement.** Conservez le mode par défaut. Rien à configurer ; le serveur est accessible uniquement depuis cette machine, et le chat IA,
+  la recherche et les clients MCP sur la même machine fonctionnent directement.
+- **Une petite équipe sur un seul serveur.** Utilisez le mode Central, PostgreSQL, un proxy inverse avec HTTPS, `PublicBaseUrl` et
+  `AllowedSourceRoots` défini sur le dossier où les dépôts sont extraits. Ajoutez les utilisateurs dans
+  [Utilisateurs et accès](./users-and-access), ou connectez le fournisseur d'identité de l'entreprise avec l'[authentification unique](./single-sign-on).
+- **Docker.** L'image du conteneur s'exécute en mode Local et écoute sur le port 8080 du conteneur (`ASPNETCORE_URLS=http://+:8080`).
+  Le premier administrateur a besoin du jeton de configuration figurant dans le journal du conteneur (`docker compose logs contextindex`), comme pour toute configuration
+  au premier démarrage. Pour une équipe, définissez `ContextIndex__DeploymentMode=Central`. Voir [Docker](../installation/docker).
+
+## Pages connexes {#related-pages}
+
+- [Configuration au premier démarrage](../getting-started/first-run-setup) : le jeton de configuration.
+- [Authentification unique](./single-sign-on).
+- [Renforcement de la sécurité](./security-hardening).
+- [Référence de configuration](./configuration-reference).
+- [Exécution en tant que service](./running-as-a-service) : l'hôte web en tant que service Windows, service systemd ou agent launchd.

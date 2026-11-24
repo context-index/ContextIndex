@@ -1,0 +1,200 @@
+---
+title: "Méthodes de connexion"
+description: "Comptes devant utiliser un second facteur, méthodes autorisées, appareils mémorisés, fournisseur SMS, clés d'accès derrière un proxy inverse et éléments consignés dans le journal d'audit."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Méthodes de connexion** détermine comment les comptes locaux se connectent au-delà de leur mot de passe : vérification en deux étapes avec une application d'authentification, une
+clé d'accès ou un code par e-mail ou SMS, et connexion sans mot de passe avec une clé d'accès ou un lien par e-mail. Ouvrez cette page dans la barre latérale sous
+**Administration → Méthodes de connexion** (adresse `/admin/sign-in`). Seuls les administrateurs la voient. La page indique
+<span class="ci-ui">Vérification en deux étapes, clés d'accès et liens de connexion pour les comptes locaux.</span>
+
+Ce que les utilisateurs voient et font (seconde étape, ajout de méthodes dans leur profil) : [Connexion et sécurité du compte](../user-guide/signing-in).
+
+:::info[Comptes locaux uniquement]
+
+<span class="ci-ui">S'applique uniquement aux comptes locaux. Les comptes du fournisseur d'identité se connectent chez celui-ci ; les clés d'API et les jetons OAuth des clients MCP ne sont pas concernés.</span> Pour les comptes utilisant l'authentification unique, configurez l'authentification multifacteur auprès du fournisseur d'identité.
+
+:::
+
+<Screenshot
+  name="sign-in-methods/page"
+  alt="La page Méthodes de connexion : Enregistrer et Ignorer les modifications, qui doit utiliser un second facteur, les méthodes autorisées et le fournisseur SMS"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'requirement'},
+    {n: 3, region: 'methods'},
+    {n: 4, region: 'sms'},
+  ]}
+/>
+
+1. <span class="ci-ui">Enregistrer</span> et <span class="ci-ui">Ignorer les modifications</span>. Les modifications s'appliquent à l'enregistrement : <span class="ci-ui">La politique de connexion a été enregistrée.</span>
+2. <span class="ci-ui">Qui doit utiliser un second facteur</span> et appareils mémorisés ([ci-dessous](#who-needs-a-second-factor)).
+3. <span class="ci-ui">Méthodes autorisées</span> ([ci-dessous](#allowed-methods)).
+4. <span class="ci-ui">Fournisseur SMS</span> ([ci-dessous](#sms-provider)).
+
+## Les méthodes {#the-methods}
+
+| Méthode | Type | Par défaut | Prérequis |
+|---|---|---|---|
+| <span class="ci-ui">Application d'authentification</span> (TOTP) | second facteur | autorisée | aucun ; fonctionne hors ligne |
+| <span class="ci-ui">Clé d'accès</span> (WebAuthn / FIDO2) | connexion sans mot de passe ou second facteur | autorisée | HTTPS avec un nom d'hôte, ou `http://localhost` ([ci-dessous](#passkeys-behind-a-reverse-proxy)) |
+| <span class="ci-ui">Code par e-mail</span> | second facteur | autorisée | e-mail fonctionnel : configuré et testé avec succès sous [Notifications](./notifications#e-mail-smtp) |
+| <span class="ci-ui">Liens de connexion par e-mail</span> | connexion sans mot de passe (remplace le mot de passe, pas le second facteur) | **désactivée** | e-mail fonctionnel et adresse publique du serveur |
+| <span class="ci-ui">Code par SMS</span> | second facteur | **désactivée** | un [fournisseur SMS](#sms-provider) dont le dernier SMS de test a été envoyé avec succès |
+
+Les **codes de récupération** sont toujours acceptés à la place d'un second facteur et ne peuvent pas être désactivés ([Récupération du mot de passe](./password-recovery)).
+
+## Qui doit utiliser un second facteur {#who-needs-a-second-factor}
+
+<span class="ci-ui">Les comptes sans le second facteur requis en configurent un à leur prochaine connexion.</span>
+
+| Option | Signification |
+|---|---|
+| <span class="ci-ui">Facultatif</span> (par défaut) | <span class="ci-ui">Les utilisateurs décident. Un second facteur qu'ils ont configuré est toujours demandé.</span> |
+| <span class="ci-ui">Administrateurs</span> | <span class="ci-ui">Les administrateurs doivent utiliser un second facteur autre que le SMS.</span> |
+| <span class="ci-ui">Tout le monde</span> | <span class="ci-ui">Chaque compte local doit utiliser un second facteur.</span> |
+
+Un compte sans le facteur requis est dirigé vers <span class="ci-ui">Configurer la vérification en deux étapes</span> à sa prochaine connexion. Tant qu'il
+n'en dispose pas, cette session de navigateur ne donne accès qu'à la page de configuration et à la déconnexion ; l'HTTP API, MCP et les pages interactives renvoient `403` pour cette
+session. Sous les options : <span class="ci-ui">Comptes locaux avec un second facteur : … sur ….</span>
+
+**Pourquoi le SMS ne compte jamais pour les administrateurs.** Le SMS est le facteur le plus faible : les numéros peuvent être détournés (échange de carte SIM) et les messages
+interceptés. Un administrateur a donc toujours besoin d'une application d'authentification, d'une clé d'accès ou de codes par e-mail : il ne peut pas ajouter le SMS
+comme seul facteur ni retirer le dernier facteur autre que le SMS
+(<span class="ci-msg">Les administrateurs ont besoin d'un autre second facteur en plus du SMS (application d'authentification, clé d'accès ou code par e-mail).</span>).
+
+<span class="ci-ui">Mémoriser les appareils (jours)</span> : <span class="ci-ui">0 désactive « Mémoriser cet appareil ». 90 jours au maximum.</span> Valeur par défaut :
+0. Avec une valeur définie, la seconde étape propose <span class="ci-ui">Mémoriser cet appareil pendant … jours</span> : le navigateur omet alors la seconde
+étape pendant cette durée. L'appareil mémorisé est de nouveau ignoré lorsque vous réduisez la valeur ou désactivez cette option, après toute réinitialisation du mot de passe, après une
+réinitialisation des méthodes de l'utilisateur par un administrateur, lorsque l'utilisateur oublie ses appareils mémorisés ou retire un second facteur.
+
+## Méthodes autorisées {#allowed-methods}
+
+<span class="ci-ui">Méthodes que les utilisateurs peuvent configurer et utiliser. Les codes de récupération sont toujours acceptés à la place d'un second facteur.</span>
+
+| Option | Indication |
+|---|---|
+| <span class="ci-ui">Application d'authentification</span> | <span class="ci-ui">Codes d'une application sur le téléphone (TOTP). Fonctionne hors ligne.</span> |
+| <span class="ci-ui">Clé d'accès</span> | <span class="ci-ui">Connexion résistante à l'hameçonnage avec le verrouillage d'écran de l'appareil ou une clé de sécurité. Nécessite HTTPS ou localhost.</span> |
+| <span class="ci-ui">Code par e-mail</span> | <span class="ci-ui">Codes à 6 chiffres par e-mail, valables 10 minutes.</span> Sans e-mail fonctionnel : <span class="ci-ui">Nécessite un e-mail fonctionnel (configuré et testé dans Notifications).</span> avec un lien vers les <span class="ci-ui">Paramètres e-mail</span>. |
+| <span class="ci-ui">Code par SMS</span> | <span class="ci-ui">Le facteur le plus faible (échange de carte SIM, interception). Jamais le seul second facteur des administrateurs.</span> |
+| <span class="ci-ui">Liens de connexion par e-mail</span> | <span class="ci-ui">Connexion sans mot de passe avec un lien à usage unique (15 minutes) qui ne fonctionne que dans le navigateur qui l'a demandé.</span> Sans e-mail fonctionnel ou adresse publique : <span class="ci-ui">Nécessite un e-mail fonctionnel et une adresse publique de ce serveur.</span> |
+
+La désactivation d'un type de méthode empêche immédiatement son utilisation : les méthodes de ce type configurées par les utilisateurs ne sont plus proposées.
+
+| Message | Cause |
+|---|---|
+| <span class="ci-msg">Le SMS ne peut pas être le seul second facteur autorisé : autorisez aussi les applications d'authentification, les clés d'accès ou les codes par e-mail.</span> | Seul le SMS est autorisé. |
+| <span class="ci-msg">Autorisez au moins un second facteur pour pouvoir en exiger un.</span> | Un second facteur est requis, mais aucun type n'est autorisé. |
+
+### Fonctionnement des méthodes {#how-the-methods-work}
+
+| Méthode | Détails |
+|---|---|
+| Application d'authentification | RFC 6238 : HMAC-SHA1, 6 chiffres, intervalles de 30 secondes. Les codes des intervalles précédent, actuel et suivant sont acceptés (±30 secondes de dérive d'horloge), et chaque code ne fonctionne qu'une fois. La clé de 160 bits est stockée chiffrée avec les clés Data Protection de l'installation, n'est jamais réaffichée ni consignée dans le journal d'audit. Le code QR est généré sur le serveur. |
+| Clé d'accès | WebAuthn avec vérification de l'utilisateur obligatoire (verrouillage d'écran, PIN, biométrie) ; seules les clés publiques sont stockées. Les clés d'accès détectables permettent de se connecter sans nom d'utilisateur. Une connexion par clé d'accès est complète : aucun facteur supplémentaire n'est demandé. |
+| Code par e-mail | 6 chiffres aléatoires, valables 10 minutes, à usage unique, au maximum 5 tentatives par code ; un nouveau code remplace le précédent ; au maximum un code toutes les 30 secondes et 5 par tranche de 15 minutes par méthode. Envoyé directement dans la [mise en page des e-mails](./notifications#e-mail-layout), jamais par la file d'envoi des notifications ni son journal de livraison. |
+| Code par SMS | Comme les codes par e-mail, via le fournisseur SMS. Les numéros de téléphone sont stockés au format international (E.164) et confirmés avec un code. |
+| Lien de connexion | Valable 15 minutes, à usage unique, au maximum 3 par compte en 15 minutes. Lié au navigateur qui l'a demandé par une valeur aléatoire dans un cookie HttpOnly ; seules les empreintes sont conservées. Son ouverture affiche uniquement *Poursuivre la connexion*. |
+
+À la seconde étape, les codes incorrects et les échecs de vérification des clés d'accès sont limités à **5 par compte en 15 minutes** ; ensuite, la connexion reprend depuis le début.
+La seconde étape elle-même doit être terminée dans les 10 minutes.
+
+## Fournisseur SMS {#sms-provider}
+
+<span class="ci-ui">Envoie les codes SMS. Les codes par SMS ne sont proposés qu'après la réussite d'un SMS de test avec les paramètres actuels.</span> La page
+répète l'avertissement : <span class="ci-ui">Le SMS est le second facteur le plus faible : les numéros peuvent être détournés (échange de carte SIM) et les messages interceptés. Il est désactivé par défaut et n'est jamais le seul second facteur des administrateurs.</span>
+
+<Screenshot
+  name="sign-in-methods/sms"
+  alt="La section Fournisseur SMS avec Twilio : SID du compte, expéditeur, jeton d'authentification, numéro de test et Envoyer un SMS de test"
+  marks={[
+    {n: 1, region: 'provider'},
+    {n: 2, region: 'account'},
+    {n: 3, region: 'sender'},
+    {n: 4, region: 'token'},
+    {n: 5, region: 'test'},
+    {n: 6, region: 'result'},
+  ]}
+/>
+
+1. <span class="ci-ui">Fournisseur</span> : <span class="ci-ui">Aucun (SMS désactivé)</span>, Twilio ou <span class="ci-ui">Passerelle HTTP</span>.
+2. Twilio : <span class="ci-ui">SID du compte</span> (commence par `AC`).
+3. <span class="ci-ui">Expéditeur</span> : <span class="ci-ui">Un numéro de téléphone Twilio (+…) ou un SID de service de messagerie (MG…).</span>
+4. <span class="ci-ui">Jeton d'authentification</span> : <span class="ci-ui">Stocké chiffré. Laissez vide pour le conserver.</span> (ou <span
+   class="ci-ui">Pas encore stocké.</span>).
+5. <span class="ci-ui">Numéro de test</span> et <span class="ci-ui">Envoyer un SMS de test</span>.
+6. Le dernier test : <span class="ci-ui">Dernier test … : envoyé.</span> ou <span class="ci-ui">Dernier test … : échec (…)</span>
+
+Pour tout autre fournisseur, choisissez <span class="ci-ui">Passerelle HTTP</span> :
+
+| Champ | Signification |
+|---|---|
+| <span class="ci-ui">URL de la passerelle</span> | Une URL `https` absolue (`http` uniquement pour cette machine), sans nom d'utilisateur ni mot de passe. <span class="ci-ui">Espaces réservés :</span> `{to}` <span class="ci-ui">(le numéro de téléphone) et</span> `{message}` <span class="ci-ui">(le texte) sont remplacés.</span> |
+| <span class="ci-ui">Méthode</span> | POST ou GET. |
+| <span class="ci-ui">Type de contenu</span> | `application/json` ou `application/x-www-form-urlencoded`. |
+| <span class="ci-ui">En-tête d'autorisation (facultatif)</span> | Le nom de l'en-tête, par exemple `Authorization`. |
+| <span class="ci-ui">Valeur de l'en-tête</span> | Stockée chiffrée, jamais réaffichée. |
+| <span class="ci-ui">Corps de la requête (facultatif)</span> | Un modèle avec les mêmes espaces réservés. L'URL ou le corps doit contenir les deux. |
+
+<span class="ci-ui">Enregistrez d'abord les paramètres ; chaque modification nécessite un nouveau SMS de test avant que les codes par SMS soient proposés.</span> Un paramètre
+ou un secret modifié est considéré comme non testé. Le jeton d'authentification Twilio et la valeur de l'en-tête sont chiffrés avec les clés Data Protection de l'installation et
+ne sont jamais affichés, renvoyés ni consignés dans le journal d'audit.
+
+| Message | Cause |
+|---|---|
+| <span class="ci-msg">Saisissez le SID du compte Twilio (il commence par AC).</span> | SID du compte manquant ou incorrect. |
+| <span class="ci-msg">Saisissez l'expéditeur sous forme de numéro de téléphone au format international ou de SID de service de messagerie (MG…).</span> | Expéditeur incorrect. |
+| <span class="ci-msg">Saisissez une URL https absolue sans nom d'utilisateur ni mot de passe (http uniquement pour cette machine).</span> | URL de passerelle incorrecte. |
+| <span class="ci-msg">L'URL ou le corps doit contenir les deux espaces réservés : le numéro de téléphone et le texte.</span> | Un espace réservé est manquant. |
+| <span class="ci-msg">Le SMS de test n'a pas pu être envoyé : …</span> | Réponse du fournisseur ; vérifiez les identifiants et l'expéditeur. |
+
+## Clés d'accès derrière un proxy inverse {#passkeys-behind-a-reverse-proxy}
+
+Les clés d'accès sont liées à un **identifiant de partie de confiance** : le nom d'hôte du serveur (ou l'un de ses domaines parents). Les navigateurs les utilisent uniquement dans un contexte
+sécurisé avec un nom d'hôte : HTTPS, ou `http://localhost` sur la machine elle-même. L'adresse locale par défaut `http://127.0.0.1:5184` est une adresse IP ;
+ouvrez donc `http://localhost:5184` sur cette machine.
+
+Sur un serveur d'équipe derrière un proxy qui termine TLS :
+
+1. Définissez `ContextIndex:PublicBaseUrl` (par exemple `https://contextindex.example.com`) : son hôte devient l'identifiant de partie de confiance et son origine devient la seule
+   origine autorisée. Ou définissez explicitement `ContextIndex:Passkeys:ServerDomain` et `ContextIndex:Passkeys:Origins` ; pour plusieurs
+   noms d'hôte d'une même installation, indiquez chaque origine et utilisez leur domaine parent commun comme domaine du serveur. N'utilisez jamais d'adresse IP.
+2. Configurez le proxy pour qu'il transmette `Host` (ou `X-Forwarded-Host`) et `X-Forwarded-Proto`, et ajoutez-le à `ContextIndex:TrustedProxies` ou
+   `TrustedNetworks`, afin que ContextIndex considère la requête comme HTTPS.
+3. Choisissez l'identifiant de partie de confiance **avant** que les utilisateurs enregistrent des clés d'accès. Le modifier ultérieurement rend toutes les clés d'accès enregistrées inutilisables.
+
+Ces paramètres figurent dans la [référence de configuration](./configuration-reference).
+
+## Administration et récupération {#administration-and-recovery}
+
+- [Utilisateurs et accès](./users-and-access) affiche les méthodes de chaque compte local et propose <span class="ci-ui">Réinitialiser les méthodes de connexion</span> :
+  tous les seconds facteurs et toutes les clés d'accès sont retirés, les sessions et les appareils mémorisés sont invalidés, l'utilisateur enregistre de nouveaux codes de récupération à la prochaine
+  connexion et configure à nouveau un second facteur si celui-ci est requis.
+- Lorsque personne ne peut se connecter, `contextindex reset-sign-in-methods <user>` effectue la même opération sur le serveur ([CLI](../cli/users)).
+
+## Audit et notifications {#audit-and-notifications}
+
+Chaque modification enregistrée sur cette page est consignée dans le journal d'audit sous `sign-in.policy-updated`, chaque changement sous la forme `old → new` ; le stockage ou le retrait d'un secret SMS sous
+`sign-in.secret-stored` / `sign-in.secret-removed` (jamais sa valeur) ; un SMS de test sous `sign-in.sms-tested` avec le numéro masqué et le
+résultat. Les connexions consignent leurs facteurs (`login.succeeded`, par exemple `password + totp`, `passkey`, `sign-in link + sms`,
+`password + remembered device`), et chaque modification des méthodes d'un utilisateur est consignée sous `user.sign-in-method-*`, jamais avec un code, une clé ou un
+jeton. Les modifications de politique, les secrets du fournisseur et les réinitialisations déclenchent des notifications aux administrateurs comme les autres modifications administratives. La liste complète :
+[Sécurité et audit](./security-and-audit).
+
+:::note[Plusieurs hôtes web et redémarrages]
+
+Les codes en attente, les confirmations, les liens de connexion et les défis des clés d'accès sont conservés en mémoire dans l'hôte web. Un redémarrage les invalide (les utilisateurs
+demandent un nouveau code ou un nouveau lien). Plusieurs hôtes web derrière un répartiteur de charge nécessitent une affinité de session pour les pages de connexion.
+
+:::
+
+## Pages connexes {#related-pages}
+
+- [Connexion et sécurité du compte](../user-guide/signing-in) : côté utilisateur.
+- [Récupération du mot de passe](./password-recovery).
+- [Utilisateurs et accès](./users-and-access).
+- [Notifications](./notifications) : le canal e-mail utilisé par les codes et les liens.
+- [Renforcement de la sécurité](./security-hardening).

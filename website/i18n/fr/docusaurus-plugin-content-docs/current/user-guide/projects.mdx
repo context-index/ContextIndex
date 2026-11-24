@@ -1,0 +1,757 @@
+---
+title: Projets
+description: La liste des projets, l'assistant Ajouter un projet avec chaque champ et chaque message de validation, et la page du projet avec ses paramètres généraux, dossiers sources, projets liés, base de connaissances (Changer de base de données), structure, exécutions récentes et la page Statistiques et qualité avec l'utilisation et le sélecteur de période.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Un **projet** correspond à une application ou à un domaine de connaissances : un nombre quelconque de **dossiers sources** en lecture seule (code, documentation ou les deux),
+indexés dans une même base de connaissances. La recherche, les explorateurs, le chat IA et les outils MCP travaillent tous sur des projets. Ouvrez
+<span class="ci-ui">Projets</span> dans la barre latérale (adresse `/projects`).
+
+:::info[Qui peut faire quoi]
+
+| | Lecteur | Responsable de maintenance | Administrateur |
+|---|---|---|---|
+| Consulter un projet, ses statistiques et ses exécutions | Projets partagés avec lui | Projets partagés avec lui | Tous |
+| Modifier le nom, la description, le mode d'indexation, les noms des dossiers, les exclusions, la limite de taille des fichiers, les liens ; indexer ; annuler des exécutions | – | Ses projets | Tous |
+| Ajouter ou supprimer des projets, ajouter des dossiers, modifier les chemins des dossiers, les modes Git, les types, les extensions de fichiers, .gitignore et le périmètre ; changer de base de données | – | – | Oui |
+
+Les sources ne sont **jamais modifiées** : ContextIndex se contente de lire les dossiers et d'écrire dans son propre index.
+
+:::
+
+## La liste des projets {#the-project-list}
+
+<Screenshot
+  name="projects/list"
+  alt="La liste des projets avec les six projets d'exemple"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'filter'},
+    {n: 3, region: 'table'},
+    {n: 4, region: 'row-actions'},
+  ]}
+/>
+
+1. <span class="ci-ui">Actualiser</span> recharge la liste ; <span class="ci-ui">Nouveau projet</span> (administrateurs) ouvre
+   l'[assistant](#add-a-project).
+2. <span class="ci-ui">Filtrer les projets</span> : réduit la liste pendant la saisie, selon le nom, l'identifiant ou la description. Sans correspondance : <span
+   class="ci-ui">Aucun projet ne correspond au filtre.</span>
+3. Le tableau (le titre indique le nombre de projets : <span class="ci-ui">6 projets</span>) :
+
+   | Colonne | Contenu |
+   |---|---|
+   | <span class="ci-ui">Nom</span> | Le nom (un lien vers la page du projet), <span class="ci-ui">Désactivé</span> pour un projet désactivé, le début de la description |
+   | <span class="ci-ui">Identifiant</span> | L'identifiant du projet utilisé dans les adresses, l'API et MCP |
+   | <span class="ci-ui">Dossiers sources</span> | Une pastille par dossier avec son nom et l'icône de son type (code, documentation, mixte) ; en pointillés lorsque le dossier est désactivé ; <span class="ci-ui">Aucun dossier</span> lorsqu'il n'y en a pas |
+   | <span class="ci-ui">Fournisseur de base de données</span> | <span class="ci-ui">SQLite</span>, <span class="ci-ui">PostgreSQL</span>, ou <span class="ci-ui">SQLite partagé</span> / <span class="ci-ui">PostgreSQL partagé</span> (en pointillés) pour un projet encore dans la base de données partagée |
+   | <span class="ci-ui">Documents</span>, <span class="ci-ui">Entités</span> | Les fichiers et entités indexés |
+   | <span class="ci-ui">Dernière indexation</span> | La date de fin de la dernière exécution réussie |
+   | <span class="ci-ui">Statut</span> | <span class="ci-ui">Indexation en cours</span> avec une barre de progression pendant une exécution ; sinon, le résultat de la dernière exécution (<span class="ci-ui">Réussie</span>, <span class="ci-ui">Terminée avec des erreurs</span>, <span class="ci-ui">Échec</span>, <span class="ci-ui">En file d'attente</span>, <span class="ci-ui">En cours</span>, <span class="ci-ui">Annulée</span>, <span class="ci-ui">Interrompue</span>) ou <span class="ci-ui">jamais indexé</span> |
+
+4. Les boutons de chaque ligne : ▷ <span class="ci-ui">Indexer maintenant</span> (personnes autorisées à gérer le projet ; désactivé sans dossiers), ✎ <span
+   class="ci-ui">Ouvrir</span>, et 🗑 <span class="ci-ui">Supprimer</span> (administrateurs).
+
+La liste suit l'indexation en direct et se recharge à la fin d'une exécution. **Supprimer** demande <span class="ci-ui">Supprimer le projet « … » et toutes ses
+données d'index ? Les fichiers sources et les dépôts d'origine ne sont jamais modifiés.</span> et confirme <span class="ci-ui">Projet « … » supprimé.
+Les fichiers sources n'ont pas été modifiés.</span> **Indexer maintenant** confirme <span class="ci-ui">Indexation de … mise en file d'attente.</span>
+
+Les lecteurs sans aucun projet voient <span class="ci-ui">Aucun projet pour l'instant.</span> et <span class="ci-msg">Demandez à un administrateur de vous accorder
+l'accès à un projet.</span>
+
+## Ajouter un projet {#add-a-project}
+
+<span class="ci-ui">Nouveau projet</span> (administrateurs) ouvre <span class="ci-ui">Ajouter un projet</span> (`/projects/new`), un assistant en quatre
+étapes : **Détails**, **Sources**, **Indexation** et **Vérification**. Rien n'est enregistré avant la dernière étape.
+
+<Screenshot
+  name="projects/wizard-details"
+  alt="Ajouter un projet, étape Détails : l'indicateur d'étapes, le nom, l'identifiant du projet, la description, la fiche récapitulative et les boutons"
+  marks={[
+    {n: 1, region: 'stepper'},
+    {n: 2, region: 'name'},
+    {n: 3, region: 'id'},
+    {n: 4, region: 'description'},
+    {n: 5, region: 'summary'},
+    {n: 6, region: 'footer'},
+  ]}
+/>
+
+1. **Les étapes**. Vous pouvez ouvrir directement une étape déjà atteinte ; une étape présentant un problème est signalée. Vous ne pouvez pas dépasser une étape dont
+   les valeurs obligatoires sont manquantes.
+2. <span class="ci-ui">Nom</span> (obligatoire, 120 caractères au maximum).
+3. <span class="ci-ui">Identifiant du projet</span> (obligatoire, 63 caractères au maximum) : <span class="ci-ui">Lettres minuscules, chiffres, '-' ou '_'.
+   Ne peut pas être modifié par la suite.</span> Il est renseigné à partir du nom (`Gin (v1.12)` devient `gin-v1-12`) jusqu'à ce que vous le modifiiez vous-même. L'identifiant
+   apparaît dans les adresses, les appels d'API et les outils MCP.
+4. <span class="ci-ui">Description</span> (facultative, 2000 caractères au maximum). Elle apparaît dans les listes et aide le chat IA et les clients MCP
+   à distinguer les projets.
+5. Le **récapitulatif** : le nom et l'identifiant, ainsi que le nombre de dossiers <span class="ci-ui">acceptés</span>, <span class="ci-ui">pas encore
+   vérifiés</span> ou <span class="ci-ui">rejetés</span>. <span class="ci-ui">Chaque dossier est vérifié par rapport à la politique de sources du serveur pendant la
+   saisie.</span>
+6. <span class="ci-ui">Retour</span> et <span class="ci-ui">Suivant</span> ; à la dernière étape, <span class="ci-ui">Créer le projet</span> et
+   <span class="ci-ui">Créer et lancer l'indexation</span>.
+
+### Validation {#validation}
+
+<span class="ci-ui">Suivant</span> et les boutons de création ne sont jamais grisés. Lorsqu'une étape présente des problèmes, ils sont énumérés au-dessus de l'étape,
+chacun sous forme de lien vers son champ, et le curseur se place dans le premier champ concerné :
+
+<Screenshot
+  name="projects/wizard-errors"
+  alt="Suivant sans nom : la liste des problèmes au-dessus de l'étape et les champs signalés"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'step'},
+    {n: 3, region: 'name'},
+    {n: 4, region: 'id'},
+  ]}
+/>
+
+1. La liste des problèmes de cette étape.
+2. L'étape est signalée dans l'indicateur d'étapes.
+3. et 4. Les champs avec leurs messages.
+
+Un identifiant non valide est signalé pendant la saisie ; les valeurs manquantes ne le sont qu'après un échec de <span class="ci-ui">Suivant</span>.
+
+| Champ | Message | Règle |
+|---|---|---|
+| Nom | <span class="ci-msg">Un nom de 1 à 120 caractères est requis.</span> | 1 à 120 caractères |
+| Identifiant du projet | <span class="ci-msg">Utilisez de 1 à 63 lettres minuscules, chiffres, '-' ou '_' (en commençant par une lettre ou un chiffre).</span> | `a-z`, `0-9`, `-`, `_` ; commence par une lettre ou un chiffre |
+| Identifiant du projet | <span class="ci-msg">Un projet avec l'identifiant '…' existe déjà.</span> | Signalé lors de la création du projet |
+| Description | <span class="ci-msg">La description est limitée à 2000 caractères.</span> | |
+| Chemin du dossier | <span class="ci-msg">Saisissez un chemin pour ce dossier ou retirez-le.</span> | Une ligne de dossier vide après un échec de Suivant ; <span class="ci-ui">Retirer le dossier vide</span> la supprime |
+| Nom du dossier | <span class="ci-msg">Utilisez de 1 à 63 lettres minuscules, chiffres, '-' ou '_'.</span> | |
+| Nom du dossier | <span class="ci-msg">Les noms de dossiers doivent être uniques au sein du projet.</span> | |
+| Intervalle | <span class="ci-msg">De 1 à 10 080 minutes (une semaine).</span> | Intervalle personnalisé uniquement |
+| Dossiers | <span class="ci-msg">Un projet peut comporter au maximum 64 dossiers sources.</span> | |
+
+### Étape 2 · Sources {#step-sources}
+
+<Screenshot
+  name="projects/wizard-sources"
+  alt="Étape Sources : la note sur l'emplacement, un dossier de code accepté et un dossier de documentation introuvable"
+  marks={[
+    {n: 1, region: 'location'},
+    {n: 2, region: 'code'},
+    {n: 3, region: 'docs'},
+    {n: 4, region: 'summary'},
+  ]}
+/>
+
+1. <span class="ci-ui">Emplacement des sources</span>. En mode local : <span class="ci-ui">Mode local : dossiers sur cette machine</span> —
+   <span class="ci-ui">Les chemins désignent des dossiers sur la machine qui exécute ContextIndex. Ils sont lus, jamais modifiés.</span> En mode central :
+   <span class="ci-ui">Mode central : chemins serveur</span> — <span class="ci-ui">Les chemins désignent des dossiers sur le serveur ContextIndex, pas sur votre
+   ordinateur. Seuls les dossiers situés dans AllowedSourceRoots peuvent être ajoutés.</span> En dessous figurent les <span class="ci-ui">Racines sources autorisées</span> du
+   serveur, ou <span class="ci-ui">tout chemin local fixe (mode local, ContextIndex:AllowedSourceRoots est vide)</span>.
+2. <span class="ci-ui">Dossiers de code</span> : <span class="ci-ui">C#, SQL, Dart, TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP,
+   Ruby, Swift, C/C++, shell, PowerShell et d'autres, ainsi que les fichiers de configuration et les langages pris en charge par des plugins — analysés en classes,
+   fonctions, imports, tables et déclencheurs.</span> Ce dossier est <span class="ci-ui">Accepté</span> ; le nom suggéré `gin` apparaît
+   à côté de l'état.
+3. <span class="ci-ui">Dossiers de documentation</span> : <span class="ci-ui">Markdown, texte, Mermaid et diagrammes HTML — les exports à plat sont
+   pris en charge.</span> Ce chemin n'existe pas, il est donc <span class="ci-ui">Introuvable</span>.
+4. Le récapitulatif compte les dossiers acceptés et rejetés.
+
+L'assistant commence avec un dossier de code vide et un dossier de documentation vide. <span class="ci-ui">Ajouter un dossier</span> en ajoute à un
+groupe ; un groupe sans dossiers affiche <span class="ci-ui">Aucun dossier dans ce groupe.</span> Un projet n'a besoin d'au moins un dossier que pour
+être **indexé** : <span class="ci-ui">Créer le projet</span> fonctionne aussi sans dossiers.
+
+<Screenshot
+  name="projects/wizard-folder"
+  alt="Une ligne de dossier : le champ du chemin avec son état et son message, et le nom du dossier"
+  marks={[
+    {n: 1, region: 'path'},
+    {n: 2, region: 'state'},
+    {n: 3, region: 'message'},
+    {n: 4, region: 'name'},
+  ]}
+/>
+
+1. <span class="ci-ui">Dossier de code 1 : chemin serveur</span> / <span class="ci-ui">Dossier de documentation 1 : chemin serveur</span> : le chemin absolu
+   tel que le **serveur** le voit (texte indicatif `C:\repos\product\src`, sous Linux et macOS `/srv/repos/product/src`). Le ✕ à la fin
+   retire le dossier.
+2. L'**état**, vérifié 0.4 secondes après l'arrêt de la saisie et lorsque vous quittez le champ :
+
+   | État | Signification |
+   |---|---|
+   | <span class="ci-ui">Non vérifié</span> | Rien n'a été saisi ou la vérification n'a pas encore eu lieu |
+   | <span class="ci-ui">Vérification…</span> | Le serveur vérifie le chemin |
+   | <span class="ci-ui">Accepté</span> | Le dossier existe, est lisible et autorisé |
+   | <span class="ci-ui">Introuvable</span> | Le dossier n'existe pas ou le serveur ne peut pas y accéder |
+   | <span class="ci-ui">Illisible</span> | Un lien ou une jonction dans le chemin ne peut pas être résolu |
+   | <span class="ci-ui">Non autorisé</span> | En dehors des racines sources autorisées, ou dans un emplacement protégé |
+   | <span class="ci-ui">Non valide</span> | Vide après un échec de Suivant, relatif ou contenant des caractères non valides |
+   | <span class="ci-ui">Doublon</span> | Le même dossier deux fois : <span class="ci-ui">Même dossier que '…' : supprimez l'un des deux.</span> (<span class="ci-ui">Supprimer le doublon</span>) |
+   | <span class="ci-ui">Imbriqué</span> | Dans un autre dossier du projet : <span class="ci-ui">Dans le dossier '…' (…) : ses fichiers y sont déjà couverts.</span> Autorisé, mais les fichiers sont indexés deux fois. |
+
+3. Le **message** du serveur (tableau ci-dessous). Lorsqu'un changement de configuration permettrait d'autoriser le dossier, <span class="ci-ui">Copier l'extrait de
+   configuration</span> copie le paramètre destiné à l'administrateur, par exemple `ContextIndex__AllowedSourceRoots__0=D:\repos`.
+4. <span class="ci-ui">Nom du dossier</span> : <span class="ci-ui">Identifiant court utilisé dans les chemins, p. ex. docs</span>. Suggéré à partir de la dernière partie
+   du chemin (`gin`, `docs`, `code-2` si le nom est déjà pris), jusqu'à ce que vous le modifiiez. Il apparaît dans les citations : `gin/code/tree.go:120`.
+
+Les messages de la politique de sources :
+
+| Message | Action à effectuer |
+|---|---|
+| <span class="ci-msg">Un chemin de dossier absolu est requis.</span> | Saisissez le chemin complet. |
+| <span class="ci-msg">Le chemin doit être absolu (tel que vu par le serveur).</span> | `src` ou `..\repo` sont refusés ; saisissez `D:\repos\shop\src` ou `/srv/repos/shop/src`. |
+| <span class="ci-msg">Le chemin contient des caractères non valides.</span> | Retirez les caractères interdits par le système d'exploitation. |
+| <span class="ci-msg">Le dossier n'existe pas ou n'est pas accessible au serveur.</span> | Vérifiez le chemin sur le serveur et assurez-vous que le compte qui exécute ContextIndex peut le lire. |
+| <span class="ci-msg">Le serveur ne peut pas résoudre le chemin : un lien symbolique ou une jonction qu'il contient est rompu ou inaccessible. Réparez le lien ou enregistrez directement son dossier cible.</span> | Réparez le lien ou utilisez le dossier cible. |
+| <span class="ci-msg">Les chemins de périphérique (\\?\…, \\.\…) ne sont pas acceptés. Saisissez le dossier sous forme de chemin de lecteur (C:\…) ou, si c'est autorisé, sous forme de chemin UNC (\\server\share\…).</span> | Utilisez un chemin de lecteur. |
+| <span class="ci-msg">Le dossier ne se trouve dans aucune racine source autorisée de ce serveur. Racines autorisées : …. Pour l'autoriser, un administrateur ajoute une racine à ContextIndex:AllowedSourceRoots, p. ex. …, puis redémarre le serveur.</span> | Utilisez un dossier situé dans une racine, ou ajoutez une racine ([Renforcement de la sécurité](../administration/security-hardening)). |
+| <span class="ci-msg">Les déploiements centraux n'indexent que les dossiers situés sous ContextIndex:AllowedSourceRoots, et aucune racine n'est configurée. Un administrateur doit en ajouter une, p. ex. …, puis redémarrer le serveur.</span> | Configurez les racines. |
+| <span class="ci-msg">Les chemins réseau (UNC) ne sont acceptés que sous une racine UNC explicitement autorisée. …</span> | Ajoutez le partage comme racine. |
+| <span class="ci-msg">Sans racine source configurée, seuls les dossiers situés sur des disques fixes locaux sont acceptés ; ce dossier se trouve sur un lecteur réseau, optique ou inconnu. …</span> | Copiez les fichiers sur un disque local, ou ajoutez le lecteur comme racine. |
+| <span class="ci-msg">Le dossier chevauche le répertoire de données de ContextIndex (…), qui contient les clés, la base de données et les miroirs Git. …</span> | Choisissez un dossier en dehors du [répertoire de données](../administration/data-directory). |
+| <span class="ci-msg">Le dossier chevauche un emplacement protégé de l'installation de ContextIndex (…) …</span> | Choisissez un dossier en dehors de l'installation. |
+| <span class="ci-msg">Le dossier est un lien symbolique ou une jonction qui pointe vers …, en dehors des racines sources autorisées (…). …</span> | Enregistrez un dossier situé dans une racine. |
+
+En bas de l'étape, <span class="ci-ui">Types de fichiers et exclusions</span> :
+
+<Screenshot
+  name="projects/wizard-filetypes"
+  alt="Types de fichiers et exclusions : les extensions par défaut du code et de la documentation, les motifs d'exclusion et Respecter .gitignore"
+/>
+
+- <span class="ci-ui">Types de fichiers de code (par défaut)</span> et <span class="ci-ui">Types de fichiers de documentation (par défaut)</span> : les extensions
+  lues dans les dossiers, définies dans les [paramètres](../administration/settings). <span class="ci-ui">Les plugins approuvés peuvent ajouter d'autres types de
+  fichiers.</span> Vous pourrez ensuite restreindre ces extensions par dossier sur la page du projet.
+- <span class="ci-ui">Motifs d'exclusion</span> : <span class="ci-ui">Un motif de style gitignore par ligne, appliqué à tous les dossiers de ce
+  projet.</span> Par exemple `drafts/` ou `*.generated.cs`.
+- <span class="ci-ui">Respecter .gitignore</span> (activé) : <span class="ci-ui">Les fichiers ignorés par Git ne sont pas indexés.</span>
+- <span class="ci-ui">Ces exclusions globales au système s'appliquent également (Paramètres) :</span> les douze premiers motifs globaux.
+
+<span class="ci-ui">Suivant</span> vérifie chaque chemin qui ne l'a pas encore été et ne poursuit que si aucun dossier n'est rejeté.
+
+### Étape 3 · Indexation {#step-indexing}
+
+<Screenshot
+  name="projects/wizard-indexing"
+  alt="Étape Indexation : la planification, la base de connaissances et le modèle d'embedding"
+  marks={[
+    {n: 1, region: 'schedule'},
+    {n: 2, region: 'database'},
+    {n: 3, region: 'embedding'},
+  ]}
+/>
+
+1. <span class="ci-ui">Planification de l'indexation</span> — <span class="ci-ui">Moment où ContextIndex actualise l'index de ce projet.</span>
+
+   | Choix | Signification |
+   |---|---|
+   | <span class="ci-ui">Valeur par défaut du système</span> | La valeur par défaut des [paramètres](../administration/settings), affichée sous la forme <span class="ci-ui">Actuellement : …</span>. Suit les modifications ultérieures de la valeur par défaut. |
+   | <span class="ci-ui">Manuel</span> | <span class="ci-ui">Uniquement lorsqu'elle est lancée par un utilisateur ou par l'API.</span> |
+   | <span class="ci-ui">À chaque modification</span> | <span class="ci-ui">Surveille les dossiers et réindexe peu après les modifications.</span> |
+   | <span class="ci-ui">Toutes les 1 min</span> | <span class="ci-ui">Incrémentiel · compatible Git</span> : seuls les fichiers modifiés sont relus. |
+   | <span class="ci-ui">Toutes les 5 min</span> | <span class="ci-ui">Recommandé pour les instances partagées</span> |
+   | <span class="ci-ui">Intervalle personnalisé</span> | <span class="ci-ui">Tout intervalle compris entre 1 minute et une semaine.</span> Champ <span class="ci-ui">Intervalle (minutes)</span>, de 1 à 10,080. |
+
+2. <span class="ci-ui">Base de connaissances</span> — <span class="ci-ui">Chaque projet obtient sa propre base de données. PostgreSQL utilise la connexion
+   configurée ; rien ne bascule vers une autre base de données sans votre confirmation.</span>
+
+   | Choix | Signification |
+   |---|---|
+   | <span class="ci-ui">SQLite</span> | <span class="ci-ui">Un fichier SQLite géré dans le répertoire de données ; aucune configuration requise.</span> |
+   | <span class="ci-ui">PostgreSQL</span> | <span class="ci-ui">Une base de données distincte sur le serveur PostgreSQL (pgvector, indexation simultanée).</span> Désactivé sans connexion PostgreSQL : <span class="ci-msg">PostgreSQL nécessite une connexion : un administrateur la configure sous Connexions aux bases de données.</span> Lorsque la connexion n'a réussi aucun test : <span class="ci-msg">La connexion PostgreSQL n'a encore réussi aucun test ; la création du projet la vérifie à nouveau.</span> |
+   | <span class="ci-ui">Base de données partagée</span> | Uniquement avec `ContextIndex:Storage:AllowSharedStorage` : <span class="ci-ui">Mode de compatibilité : les tables partagées de la base de données de gestion.</span> |
+
+   Le choix présélectionné est la valeur par défaut de [Connexions aux bases de données](../administration/database-connections).
+3. <span class="ci-ui">Modèle d'embedding pour ce projet</span> — <span class="ci-ui">L'option « Par défaut » suit le profil par défaut du système. Un autre
+   modèle s'applique uniquement à ce projet et peut être modifié ultérieurement.</span> Les choix sont expliqués dans [Modèles et
+   embeddings](./models-and-embeddings).
+
+### Étape 4 · Vérification {#step-review}
+
+<Screenshot
+  name="projects/wizard-review"
+  alt="Étape Vérification : le récapitulatif de tous les choix, les notes et les boutons de création"
+  marks={[
+    {n: 1, region: 'review'},
+    {n: 2, region: 'notes'},
+    {n: 3, region: 'footer'},
+  ]}
+/>
+
+1. Tous vos choix : nom et identifiant, description, dossiers de code et de documentation (nom · chemin), mode d'indexation, modèle d'embedding et
+   base de données.
+2. Deux notes : <span class="ci-ui">ContextIndex n'analyse pas les dossiers avant l'enregistrement : le nombre de fichiers, les fichiers ignorés et les erreurs sont
+   signalés par la première exécution d'indexation.</span> et <span class="ci-ui">Les sources restent en lecture seule : ContextIndex ne modifie ni ne supprime jamais de fichiers dans
+   ces dossiers.</span>
+3. <span class="ci-ui">Créer le projet</span> l'enregistre ; <span class="ci-ui">Créer et lancer l'indexation</span> (désactivé sans dossiers)
+   met également la première exécution en file d'attente. Les deux ouvrent la page du nouveau projet et confirment <span class="ci-ui">Projet créé. L'indexation a été mise en file
+   d'attente.</span>, <span class="ci-ui">Projet créé avec ses dossiers sources.</span> ou <span class="ci-ui">Projet créé. Ajoutez maintenant des dossiers
+   sources.</span>
+
+Lorsqu'un problème est détecté à la création (un identifiant déjà existant, un dossier rejeté entre-temps), l'assistant ouvre l'étape
+concernée et y énumère le problème.
+
+:::warning[PostgreSQL n'a pas pu fournir la base de données]
+
+Si vous avez choisi PostgreSQL et que le serveur ne peut pas créer la base de données du projet, **rien n'est créé** et l'étape de vérification affiche <span
+class="ci-ui">PostgreSQL n'est pas disponible pour ce projet</span> — <span class="ci-ui">PostgreSQL n'a pas pu provisionner la base de données du
+projet ; le projet n'a donc pas été créé :</span> avec les raisons. <span class="ci-ui">Utiliser SQLite à la place</span> demande <span
+class="ci-ui">Créer plutôt le projet avec sa propre base de données SQLite ? Raison : … Ce choix est consigné dans le journal d'audit ; vous pourrez déplacer le
+projet vers PostgreSQL ultérieurement.</span> Corrigez la connexion dans [Connexions aux bases de données](../administration/database-connections) ou consultez
+[Problèmes de connexion PostgreSQL](../troubleshooting/postgresql-connection).
+
+:::
+
+## La page du projet {#the-project-page}
+
+Un clic sur un projet ouvre sa page (`/projects/<id>`). Les lecteurs voient la même page en lecture seule, avec la note <span
+class="ci-ui">Vous pouvez lire ce projet, mais pas modifier sa configuration.</span>
+
+<Screenshot
+  name="projects/detail"
+  alt="La page du projet FastAPI : en-tête avec les boutons, les quatre chiffres et la section Général"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'actions'},
+    {n: 3, region: 'tiles'},
+    {n: 4, region: 'general'},
+  ]}
+/>
+
+1. Nom, identifiant, base de données (<span class="ci-ui">SQLite</span>, …), <span class="ci-ui">Désactivé</span> lorsque le projet est désactivé, et résultat de
+   la dernière exécution.
+2. Boutons :
+
+   | Bouton | Fonction |
+   |---|---|
+   | <span class="ci-ui">Recherche</span> | La [page de recherche](./search), limitée à ce projet |
+   | <span class="ci-ui">Hiérarchie</span> | La [hiérarchie de la documentation](./knowledge-explorer#documentation-hierarchy) du projet |
+   | <span class="ci-ui">Statistiques et qualité</span> | La [page des statistiques](#statistics-and-quality) |
+   | <span class="ci-ui">Reconstruction complète</span> | Demande <span class="ci-ui">Relire, réanalyser et recalculer les embeddings de chaque fichier de ce projet ? Cela peut prendre un certain temps pour les projets volumineux.</span>, puis met en file d'attente une exécution qui relit tout |
+   | <span class="ci-ui">Indexer maintenant</span> | Met en file d'attente une exécution qui ne lit que ce qui a changé |
+
+   Les deux derniers nécessitent l'autorisation de gestion et au moins un dossier. En présence de modifications non enregistrées, ils demandent d'abord : <span class="ci-ui">Vous avez
+   des modifications non enregistrées. L'indexation utilise la configuration enregistrée.</span> (<span class="ci-ui">Indexer quand même</span>). Pendant une exécution, <span
+   class="ci-ui">Indexation en cours</span> affiche sa progression, avec <span class="ci-ui">Annuler l'exécution</span> pour les personnes autorisées à gérer le projet.
+3. <span class="ci-ui">Documents</span>, <span class="ci-ui">Entités</span>, <span class="ci-ui">Relations</span> (<span
+   class="ci-ui">… non résolues</span>) et <span class="ci-ui">Embeddings</span> (fragments avec embedding / tous les fragments, avec le modèle d'embedding ou <span
+   class="ci-ui">Recherche sémantique désactivée</span>).
+4. [Général](#general).
+
+Les sections suivantes : [Dossiers sources](#source-folders), [Projets liés](#linked-projects), la [barre d'enregistrement](#saving),
+[Base de données de connaissances](#knowledge-database) (pour les personnes autorisées à gérer le projet), [Structure](#structure), <span class="ci-ui">Exécutions récentes</span>
+(les dernières exécutions, avec <span class="ci-ui">Détails de l'indexation</span> vers les [Tâches d'indexation](./indexing-jobs)) et, pour les administrateurs, la
+<span class="ci-ui">Zone de danger</span> avec <span class="ci-ui">Supprimer le projet</span> : <span class="ci-ui">Supprime la configuration du projet
+et ses données indexées. Les dossiers sources et les dépôts sont en lecture seule pour ContextIndex et ne sont jamais modifiés ni supprimés.</span>
+
+### Général {#general}
+
+| Champ | Signification |
+|---|---|
+| <span class="ci-ui">Nom</span> | 1 à 120 caractères. |
+| <span class="ci-ui">Identifiant du projet</span> | Lecture seule : <span class="ci-ui">L'identifiant ne peut pas être modifié.</span> |
+| <span class="ci-ui">Description</span> | Jusqu'à 2000 caractères. |
+| <span class="ci-ui">Mode d'indexation</span> | <span class="ci-ui">Valeur par défaut du système</span> (<span class="ci-ui">Utilise la valeur par défaut des paramètres d'administration.</span>), <span class="ci-ui">Manuel</span>, <span class="ci-ui">Intervalle</span> (<span class="ci-ui">Réindexe périodiquement les fichiers modifiés.</span>) ou <span class="ci-ui">Surveillance</span>. |
+| <span class="ci-ui">Intervalle (minutes)</span> | Uniquement pour Intervalle, de 1 à 10,080. <span class="ci-ui">Vide = valeur par défaut du système</span>. Message : <span class="ci-msg">L'intervalle doit être compris entre 1 et 10080 minutes.</span> |
+| <span class="ci-ui">Activé</span> | Un projet désactivé n'est pas indexé automatiquement et porte la mention <span class="ci-ui">Désactivé</span>. |
+| <span class="ci-ui">Modèle d'embedding pour ce projet</span> | <span class="ci-ui">Changer de modèle recalcule les embeddings du projet lors de la prochaine exécution d'indexation.</span> |
+
+En mode surveillance, un dossier dont les modifications ne peuvent pas être surveillées (par exemple lorsque la limite inotify de Linux est atteinte) ou dont la surveillance
+s'est arrêtée apparaît en haut de la page du projet avec la mention <span class="ci-ui">Les modifications ne sont pas surveillées.</span> et le motif, et les lecteurs
+du projet reçoivent une notification. Voir [Échec de la surveillance des modifications](../troubleshooting/indexing-problems#watch-failed).
+
+Lorsque vous choisissez un autre modèle d'embedding, une note indique les conséquences avant l'enregistrement, par exemple <span class="ci-ui">Passer à … nécessite
+de nouveaux vecteurs pour … fragments de ce projet (≈ … sur cette machine). Les anciens vecteurs sont conservés jusqu'à ce que la maintenance supprime ceux qui ne sont plus utilisés ; d'ici là,
+la recherche sémantique de ce projet ne trouve que les fragments déjà recalculés.</span>, suivi de <span class="ci-ui">L'enregistrement met en file d'attente une exécution d'indexation qui
+les calcule.</span> ou, pour un projet manuel, de <span class="ci-ui">Le projet est indexé manuellement : lancez une exécution d'indexation après
+l'enregistrement.</span> Lorsque tous les fragments ont déjà des vecteurs de ce modèle : <span class="ci-ui">Tous les fragments de ce projet ont déjà des vecteurs de
+… ; le changement ne nécessite aucun recalcul.</span>
+
+### Dossiers sources {#source-folders}
+
+<span class="ci-ui">Les dossiers sont indexés en lecture seule. Supprimer un dossier efface ses données indexées lors de l'enregistrement.</span> Le titre indique le nombre
+de dossiers. Les administrateurs voient d'abord la politique de sources effective (<span class="ci-ui">Racines sources autorisées</span>, et <span
+class="ci-ui">Jamais indexés</span> : <span class="ci-ui">le répertoire de données, ses dossiers parents et ses sous-dossiers</span>), ainsi que <span
+class="ci-ui">Ajouter un dossier</span>. <span class="ci-ui">Actualiser les infos Git</span> relit l'état Git de tous les dossiers.
+
+<Screenshot
+  name="projects/folder"
+  alt="Un dossier source de FastAPI avec tous ses champs et la ligne Git"
+  marks={[
+    {n: 1, region: 'head'},
+    {n: 2, region: 'path'},
+    {n: 3, region: 'name'},
+    {n: 4, region: 'kind'},
+    {n: 5, region: 'git-mode'},
+    {n: 6, region: 'git-ref'},
+    {n: 7, region: 'scope'},
+    {n: 8, region: 'max-size'},
+    {n: 9, region: 'extensions'},
+    {n: 10, region: 'gitignore'},
+    {n: 11, region: 'excludes'},
+    {n: 12, region: 'git'},
+  ]}
+/>
+
+1. Le nom du dossier avec l'icône de son type et <span class="ci-ui">Indexé le …</span> avec la branche et le commit ; <span class="ci-ui">Activé</span>
+   (un dossier désactivé est ignoré lors de l'indexation, ses données sont conservées) ; le bouton 🗑 <span class="ci-ui">Retirer le dossier</span>, qui demande <span
+   class="ci-ui">Retirer le dossier « … » ? Ses données indexées seront supprimées lors de l'enregistrement. Le dossier lui-même n'est pas modifié.</span>
+2. <span class="ci-ui">Chemin absolu</span> : <span class="ci-ui">Tel que vu par le serveur. Le dossier est uniquement lu, jamais modifié.</span>
+   Vérifié comme dans l'assistant ; lorsqu'il est accepté : <span class="ci-ui">Accepté par la politique de sources de ce serveur.</span> Pour un miroir
+   distant, le champ est <span class="ci-ui">URL distante</span> (<span class="ci-ui">https://, ssh://, git@host:path ou file://</span>).
+3. <span class="ci-ui">Nom du dossier</span> (obligatoire).
+4. <span class="ci-ui">Type</span> : <span class="ci-ui">Documentation</span>, <span class="ci-ui">Code</span> ou <span class="ci-ui">Mixte</span>.
+5. <span class="ci-ui">Mode Git</span> :
+
+   | Mode | Signification |
+   |---|---|
+   | <span class="ci-ui">Auto</span> | <span class="ci-ui">Arbre de travail via Git lorsque le dossier est un dépôt.</span> |
+   | <span class="ci-ui">Arbre de travail</span> | <span class="ci-ui">Inclut les modifications locales non commitées (signalées comme telles).</span> |
+   | <span class="ci-ui">Branche / tag / commit</span> | <span class="ci-ui">Contenu commité d'une ref ; l'arbre de travail n'est jamais modifié.</span> |
+   | <span class="ci-ui">Miroir distant</span> | <span class="ci-ui">Miroir bare privé d'un dépôt distant dans le répertoire de données.</span> |
+   | <span class="ci-ui">Système de fichiers uniquement</span> | <span class="ci-ui">Énumération simple des fichiers, même à l'intérieur d'un dépôt.</span> |
+
+6. <span class="ci-ui">Ref Git</span> : la branche, le tag ou le commit pour *Branche / tag / commit* et *Miroir distant* (texte indicatif `main`).
+   Messages : <span class="ci-msg">Une branche, un tag ou un commit est requis pour indexer une ref Git.</span>, <span class="ci-msg">Une branche, un tag ou
+   un commit est requis pour les miroirs distants.</span>, <span class="ci-msg">La ref Git contient des caractères non pris en charge.</span>
+7. <span class="ci-ui">Portée</span> : <span class="ci-ui">locale</span> ou <span class="ci-ui">approuvée</span> — <span class="ci-ui">Approuvée =
+   connaissances centrales et vérifiées</span>. Les recherches et les explorateurs peuvent être limités aux connaissances approuvées.
+8. <span class="ci-ui">Taille de fichier maximale (Ko)</span>, de 1 à 102,400 : les fichiers plus volumineux sont ignorés. <span class="ci-msg">La taille de fichier maximale doit
+   être comprise entre 1 Ko et 100 Mo.</span>
+9. <span class="ci-ui">Extensions incluses</span> : <span class="ci-ui">Vide = valeurs par défaut du type de dossier</span> ; par exemple `.md, .txt,
+   .sql`. Chaque extension devient une étiquette que vous pouvez retirer. <span class="ci-msg">'…' n'est pas une extension de fichier valide (p. ex. .md).</span>
+10. <span class="ci-ui">Respecter .gitignore</span>.
+11. <span class="ci-ui">Motifs d'exclusion</span> : <span class="ci-ui">Un motif de style gitignore par ligne, p. ex. drafts/ ou *.tmp</span>. <span
+    class="ci-msg">Motifs d'exclusion trop nombreux ou trop longs.</span>
+12. **Git** : la branche (ou <span class="ci-ui">HEAD détaché</span>), le commit abrégé, <span class="ci-ui">… fichiers non commités</span> ou
+    <span class="ci-ui">propre</span>, <span class="ci-ui">worktree lié</span>, et <span class="ci-ui">… branches locales · … dépôts distants</span>.
+    Pour un dépôt avec plusieurs worktrees, un tableau les répertorie (<span class="ci-ui">Worktree</span>, <span class="ci-ui">Branche</span>,
+    <span class="ci-ui">Commit</span>). <span class="ci-ui">Pas un dépôt Git (système de fichiers).</span> pour les dossiers ordinaires ; <span
+    class="ci-ui">Pas encore inspecté.</span> avant la première lecture.
+
+Les mainteneurs peuvent modifier le nom, Activé, la taille de fichier maximale et les exclusions ; le reste est en lecture seule pour eux, avec la note <span
+class="ci-ui">Seuls les administrateurs peuvent modifier l'emplacement et le contenu lu (chemin, mode Git, URL distante, ref Git, type, extensions de fichiers,
+.gitignore) et la portée des connaissances.</span>
+
+:::warning[Branches et worktrees du même dépôt]
+
+Lorsque deux dossiers correspondent à des branches ou à des worktrees différents du même dépôt, la section affiche un avertissement : <span class="ci-ui">Les dossiers … sont
+des worktrees ou des branches différents (…) du même dépôt Git. Leurs documents sont mélangés dans ce projet ; filtrez les recherches par branche ou
+utilisez des projets distincts.</span> Si le paramètre *Mélange de worktrees* l'interdit, le message le précise et le projet ne peut pas être enregistré tant que vous
+n'utilisez pas des projets distincts, n'indexez pas l'autre branche avec le mode Git <span class="ci-ui">Branche / tag / commit</span> ou ne désactivez pas un dossier.
+
+:::
+
+### Projets liés {#linked-projects}
+
+<Screenshot
+  name="projects/links"
+  alt="Projets liés avec un nouveau lien en cours d'ajout : le projet et le type de lien"
+  marks={[
+    {n: 1, region: 'add'},
+    {n: 2, region: 'project'},
+    {n: 3, region: 'kind'},
+    {n: 4, region: 'remove'},
+  ]}
+/>
+
+<span class="ci-ui">Les liens permettent la recherche inter-projets et résolvent les références entre applications (p. ex. un client qui appelle un
+backend).</span>
+
+1. <span class="ci-ui">Ajouter un lien</span> (désactivé lorsqu'il n'y a aucun autre projet).
+2. <span class="ci-ui">Projet</span> : le projet lié.
+3. <span class="ci-ui">Type de lien</span> : <span class="ci-ui">Dépend de</span>, <span class="ci-ui">Partage la base de données</span> ou <span
+   class="ci-ui">Associé</span>.
+4. <span class="ci-ui">Retirer le lien</span>.
+
+Sans liens : <span class="ci-ui">Aucun projet lié.</span> Vous pouvez effectuer des recherches dans les projets liés ensemble (<span class="ci-ui">Inclure les projets
+liés</span> sur la [page de recherche](./search#filters)) et ils apparaissent sur la [carte inter-projets](./graph-explorer#cross-project-map) en tant que
+<span class="ci-ui">Lien configuré</span>. Messages : <span class="ci-msg">Un projet ne peut pas être lié à lui-même.</span>, <span class="ci-msg">Projet
+inconnu ou aucune autorisation pour le lier : …</span>
+
+### Enregistrement {#saving}
+
+<Screenshot
+  name="projects/savebar-dirty"
+  alt="La barre d'enregistrement avec Modifications non enregistrées, Ignorer les modifications et Enregistrer"
+  marks={[
+    {n: 1, region: 'state'},
+    {n: 2, region: 'discard'},
+    {n: 3, region: 'save'},
+  ]}
+/>
+
+1. <span class="ci-ui">Modifications non enregistrées</span>, ou <span class="ci-ui">Toutes les modifications sont enregistrées.</span>
+2. <span class="ci-ui">Ignorer les modifications</span> rétablit la configuration enregistrée.
+3. <span class="ci-ui">Enregistrer</span> confirme <span class="ci-ui">Projet enregistré.</span> Les problèmes sont répertoriés au-dessus des sections, chacun avec un lien
+   vers son champ, comme dans l'assistant.
+
+Si vous quittez la page avec des modifications non enregistrées, la question suivante s'affiche : <span class="ci-ui">Vous avez des modifications non enregistrées. Quitter cette page et les abandonner ?</span> (<span
+class="ci-ui">Quitter sans enregistrer</span> / <span class="ci-ui">Rester sur cette page</span>) ; si vous fermez l'onglet du navigateur, celui-ci affiche sa propre
+question.
+
+### Base de données de connaissances {#knowledge-database}
+
+<span class="ci-ui">Emplacement où sont stockés les documents, fragments, faits et vecteurs de ce projet.</span> Affiché à toutes les personnes autorisées à gérer le projet.
+
+<Screenshot
+  name="projects/database"
+  alt="La base de données de connaissances de Gin : fournisseur, état, taille, dernière vérification, indexation, statut de la migration et fichier de la base de données"
+  marks={[
+    {n: 1, region: 'check'},
+    {n: 2, region: 'change'},
+    {n: 3, region: 'provider'},
+    {n: 4, region: 'health'},
+    {n: 5, region: 'size'},
+    {n: 6, region: 'checked'},
+    {n: 7, region: 'indexing'},
+    {n: 8, region: 'migration'},
+    {n: 9, region: 'location'},
+  ]}
+/>
+
+1. <span class="ci-ui">Vérifier la connexion</span> : ouvre et lit immédiatement la base de données.
+2. <span class="ci-ui">Changer de base de données</span> (administrateurs) : voir ci-dessous.
+3. <span class="ci-ui">Fournisseur de base de données</span>.
+4. <span class="ci-ui">État de la base de données</span> : <span class="ci-ui">Non vérifié</span>, <span class="ci-ui">Opérationnelle</span> (l'infobulle indique, par
+   exemple, <span class="ci-ui">Connexion établie et schéma de connaissances lu en … ms.</span>) ou <span class="ci-ui">Indisponible</span> avec le
+   motif : <span class="ci-msg">La base de données n'a pas répondu dans un délai de 30 secondes.</span> ou <span class="ci-msg">La base de données n'a pas pu être ouverte
+   ou lue ; consultez le journal du serveur.</span>
+5. <span class="ci-ui">Taille de la base de données</span> (<span class="ci-ui">· ensemble de la base de données partagée</span> pour une base partagée).
+6. <span class="ci-ui">Dernière vérification de la connexion</span> (<span class="ci-ui">Jamais</span> avant la première).
+7. <span class="ci-ui">État de l'indexation</span>.
+8. <span class="ci-ui">Statut de la migration</span> : <span class="ci-ui">Aucun changement de base de données pour l'instant</span>, ou le dernier changement : <span
+   class="ci-ui">En file d'attente</span>, <span class="ci-ui">En cours</span> et <span class="ci-ui">Validation</span> avec une barre de progression, <span
+   class="ci-ui">Terminé</span>, <span class="ci-ui">Annulé (restauré)</span>, <span class="ci-ui">Annulé</span> ou <span
+   class="ci-ui">Échec</span>, avec son message.
+9. <span class="ci-ui">Fichier ou nom de la base de données</span> (administrateurs).
+
+D'autres notes apparaissent lorsqu'elles s'appliquent :
+
+| Note | Signification |
+|---|---|
+| <span class="ci-ui">Projet volumineux sur SQLite</span> | <span class="ci-ui">Ce projet compte … fragments dans une base SQLite de …. Pour des projets de cette taille, PostgreSQL avec pgvector est recommandé : les vecteurs restent dans la base avec un index HNSW au lieu d'être chargés en mémoire pour la recherche sémantique.</span> Avec <span class="ci-ui">Changer de base de données</span>. |
+| <span class="ci-ui">SQLite a été choisi après l'indisponibilité de PostgreSQL</span> | Le motif du repli enregistré dans l'assistant. |
+| Base de données partagée | <span class="ci-ui">Ce projet utilise encore la base de données partagée de l'installation. Déplacez-le vers sa propre base de données avec Changer de base de données.</span> |
+| Copie partagée | <span class="ci-ui">… documents de ce projet se trouvent encore dans la base de données partagée (conservés après le déplacement).</span> <span class="ci-ui">Supprimer la copie partagée</span> les supprime après la saisie du nom du projet. |
+| <span class="ci-ui">Bases de données précédentes de ce projet</span> | Bases de données utilisées auparavant par le projet, <span class="ci-ui">Retirée</span> ou <span class="ci-ui">Échec</span> : <span class="ci-ui">Réactiver</span> (<span class="ci-ui">Le projet rebascule vers cette base de données. Les modifications indexées depuis son retrait sont reconstruites par une exécution d'indexation.</span>) ou <span class="ci-ui">Supprimer la base de données</span> (<span class="ci-ui">La base de données est supprimée définitivement (fichier SQLite ou base de données PostgreSQL). Cette action est irréversible.</span>). Les deux demandent le nom du projet. |
+
+#### Changer de base de données {#change-database}
+
+<span class="ci-ui">Déplace les connaissances du projet vers une nouvelle base de données. La base de données actuelle reste utilisée jusqu'à la validation de la nouvelle,
+et est conservée ensuite.</span>
+
+<Screenshot
+  name="projects/change-database"
+  alt="La boîte de dialogue Changer de base de données après Cible de la vérification : cible, méthode, plan avec ses chiffres, blocage et avertissement"
+  marks={[
+    {n: 1, region: 'target'},
+    {n: 2, region: 'method'},
+    {n: 3, region: 'check'},
+    {n: 4, region: 'plan'},
+    {n: 5, region: 'blocker'},
+    {n: 6, region: 'warning'},
+    {n: 7, region: 'confirm'},
+  ]}
+/>
+
+1. <span class="ci-ui">Nouvelle base de données</span> : <span class="ci-ui">SQLite</span> (<span class="ci-ui">Un nouveau fichier SQLite géré.</span>) ou
+   <span class="ci-ui">PostgreSQL</span> (<span class="ci-ui">Une nouvelle base de données sur la connexion PostgreSQL.</span>). Le fournisseur différent de
+   celui de la base actuelle est présélectionné.
+2. <span class="ci-ui">Méthode</span> : <span class="ci-ui">Migrer les données existantes</span> (<span class="ci-ui">Copie les documents, fragments, faits,
+   relations, l'état des analyseurs et les vecteurs ; les identifiants sont conservés dans la nouvelle base de données.</span>) ou <span class="ci-ui">Réindexer depuis
+   les sources</span> (<span class="ci-ui">Reconstruit tout à partir des dossiers sources. Les connaissances que les sources actuelles ne peuvent pas reproduire ne sont pas
+   reprises.</span>).
+3. <span class="ci-ui">Cible de la vérification</span> : vérifie la cible et calcule le plan. Modifier la cible ou la méthode supprime le plan.
+4. Le plan : <span class="ci-ui">Base de données actuelle</span>, <span class="ci-ui">Documents</span>, <span class="ci-ui">Fragments</span>, <span
+   class="ci-ui">Relations</span>, <span class="ci-ui">Espace estimé</span> (avec <span class="ci-ui">… libres</span>) et <span
+   class="ci-ui">Durée estimée</span>.
+5. Un **blocage** empêche le changement. Ici, aucune connexion PostgreSQL n'existe : <span class="ci-msg">Aucune connexion PostgreSQL n'est configurée
+   (Administration → Connexions aux bases de données).</span>
+6. <span class="ci-ui">Avant de changer de base de données</span> : les avertissements de ce plan et <span class="ci-ui">Les recherches continuent d'utiliser la
+   base de données actuelle pendant le changement ; l'indexation de ce projet attend qu'il soit terminé.</span>
+7. <span class="ci-ui">J'ai lu l'avertissement et je souhaite déplacer ce projet vers une nouvelle base de données.</span> (uniquement en l'absence de blocage), puis <span
+   class="ci-ui">Continuer</span>.
+
+La deuxième étape, <span class="ci-ui">Seconde confirmation</span>, vous demande de saisir le nom du projet : <span class="ci-ui">Saisissez le nom du projet
+« … » pour lancer le changement. Seuls les administrateurs peuvent le faire ; l'opération est consignée dans le journal d'audit.</span> <span class="ci-ui">Lancer le changement de base de
+données</span> confirme <span class="ci-ui">Le changement de base de données a démarré ; la progression est affichée sur le projet.</span>
+
+| Blocage ou avertissement | Signification |
+|---|---|
+| <span class="ci-msg">Aucune connexion PostgreSQL n'est configurée (Administration → Connexions aux bases de données).</span> | Configurez les [Connexions aux bases de données](../administration/database-connections). |
+| <span class="ci-msg">PostgreSQL : …</span> | Une vérification de la connexion a échoué (par exemple, pgvector est absent : [pgvector n'est pas disponible](../troubleshooting/pgvector-not-available)). |
+| <span class="ci-msg">Un autre changement de base de données de ce projet est déjà en cours.</span> | Attendez qu'il se termine. |
+| <span class="ci-msg">La base de données actuelle ne peut pas être lue ; ses données ne peuvent donc pas être copiées. Utilisez plutôt la réindexation.</span> | Choisissez *Réindexer depuis les sources*. |
+| <span class="ci-msg">Espace disque libre insuffisant pour la nouvelle base de données SQLite (environ … Mo nécessaires, … Mo libres).</span> | Libérez de l'espace disque. |
+| <span class="ci-msg">Le projet n'a aucun dossier source activé à partir duquel reconstruire.</span> | La réindexation nécessite des dossiers. |
+| <span class="ci-msg">Le projet utilise déjà une base de données SQLite dédiée ; le changement la reconstruit dans un nouveau fichier SQLite.</span> | Simple avertissement. |
+| <span class="ci-msg">La connexion PostgreSQL n'est pas chiffrée avec TLS.</span> | Avertissement : envisagez d'utiliser TLS. |
+| <span class="ci-msg">La copie conserve les documents, fragments, faits, relations, l'état des analyseurs et les vecteurs avec leurs identifiants dans la nouvelle base de données. Les identifiants de connaissances figurant dans des liens ou des favoris changent, car ils incluent l'emplacement de la base de données.</span> | Les anciens liens vers des entités peuvent cesser de fonctionner. |
+| <span class="ci-msg">La base de données actuelle reste inchangée jusqu'à la validation de la nouvelle, et n'est pas supprimée automatiquement ensuite.</span> | Supprimez-la ultérieurement sous *Bases de données précédentes*. |
+
+### Structure {#structure}
+
+<Screenshot
+  name="projects/structure"
+  alt="La structure d'eShop : résumé, solution et sous-projets avec leurs badges de type et leurs dépendances"
+  marks={[
+    {n: 1, region: 'map'},
+    {n: 2, region: 'summary'},
+    {n: 3, region: 'container'},
+    {n: 4, region: 'subproject'},
+    {n: 5, region: 'toggle'},
+  ]}
+/>
+
+<span class="ci-ui">Sous-projets trouvés dans les fichiers de build indexés (solutions, fichiers de projet et de paquet) et leurs
+dépendances.</span>
+
+1. <span class="ci-ui">Carte d'architecture</span> : l'[explorateur de graphes](./graph-explorer#architecture-map) de ce projet.
+2. <span class="ci-ui">… sous-projets · … points d'entrée · … projets de test</span>.
+3. Une <span class="ci-ui">Solution</span> ou un <span class="ci-ui">Espace de travail</span> avec son manifeste et <span class="ci-ui">… membres</span>.
+4. Un sous-projet : nom, type (<span class="ci-ui">Web</span>, <span class="ci-ui">Worker</span>, <span class="ci-ui">Console</span>, <span
+   class="ci-ui">Bureau</span>, <span class="ci-ui">Application</span>, <span class="ci-ui">Hôte d'application</span>, <span class="ci-ui">Tests</span>, <span
+   class="ci-ui">Bibliothèque</span>), frameworks cibles, <span class="ci-ui">… fichiers</span>, chemin et <span class="ci-ui">Dépend de</span>.
+5. <span class="ci-ui">Tout afficher (…)</span> / <span class="ci-ui">Afficher moins</span> (12 sont affichés au départ).
+
+Les projets sans manifeste de build affichent <span class="ci-ui">Aucun sous-projet trouvé : aucun fichier de solution, de projet ou de paquet n'est indexé pour ce
+projet.</span>
+
+## Statistiques et qualité {#statistics-and-quality}
+
+<span class="ci-ui">Statistiques et qualité</span> sur la page du projet ouvre `/projects/<id>/statistics` : <span class="ci-ui">Statistiques d'indexation,
+fraîcheur, estimation de réindexation, qualité des connaissances et utilisation de ce projet.</span>
+
+<Screenshot
+  name="projects/statistics"
+  alt="Statistiques et qualité d'eShop : chiffres clés, onglets et onglet Indexation"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'kpis'},
+    {n: 3, region: 'tabs'},
+    {n: 4, region: 'durations'},
+    {n: 5, region: 'estimate'},
+    {n: 6, region: 'embedding'},
+  ]}
+/>
+
+1. <span class="ci-ui">Retour au projet</span> et <span class="ci-ui">Actualiser</span>.
+2. Les chiffres clés : <span class="ci-ui">Fichiers indexés</span> (<span class="ci-ui">… trouvés lors de la dernière analyse · … non pris en charge · … en échec</span>),
+   <span class="ci-ui">Fichiers de documentation / de code</span> (<span class="ci-ui">… autres fichiers</span>), <span class="ci-ui">Taille du contenu</span>
+   (<span class="ci-ui">… fragments · … sections</span>), <span class="ci-ui">Couverture des embeddings</span> (<span class="ci-ui">… sur … fragments
+   vectorisés</span>), <span class="ci-ui">Entités</span> (<span class="ci-ui">… relations · … non résolues</span>) et <span
+   class="ci-ui">Fraîcheur</span> (<span class="ci-ui">dernière exécution : … · … en file d'attente</span>).
+3. Les onglets <span class="ci-ui">Indexation</span>, <span class="ci-ui">Qualité des connaissances</span> et <span class="ci-ui">Utilisation</span>. L'onglet fait
+   partie de l'adresse (`?tab=quality`), ce qui permet à un lien d'ouvrir le même onglet.
+4. <span class="ci-ui">Durées et débit</span> : <span class="ci-ui">Dernière exécution</span>, <span class="ci-ui">Dernière reconstruction complète</span>, <span
+   class="ci-ui">Reconstruction complète moyenne</span>, <span class="ci-ui">Exécution incrémentielle moyenne</span>, <span class="ci-ui">Attente moyenne en file</span>
+   et <span class="ci-ui">Débit</span> (<span class="ci-ui">… fichiers/s · … Mo/s lus · … embeddings/s</span>).
+5. <span class="ci-ui">Estimation de réindexation</span> : <span class="ci-ui">Reconstruction complète estimée</span> (ou <span class="ci-ui">Pas encore assez de
+   données</span>), sa <span class="ci-ui">Base</span>, les documents, les fragments et le mode d'indexation effectif.
+6. <span class="ci-ui">Modèle d'embedding</span> : profil (<span class="ci-ui">Par défaut</span> lorsqu'il suit le profil par défaut), fournisseur, modèle,
+   dimensions, statut et <span class="ci-ui">Embeddings en attente</span>.
+
+Plus bas dans l'onglet Indexation : <span class="ci-ui">Contenu par type</span> (<span class="ci-ui">Documents par type</span>, <span
+class="ci-ui">Entités par type</span>), <span class="ci-ui">Durées des exécutions</span> (<span class="ci-ui">Durée des … dernières exécutions ; attente en file
+empilée au-dessus, reconstructions complètes mises en évidence.</span>) et <span class="ci-ui">Exécutions récentes</span> avec un lien <span class="ci-ui">Journal</span> par
+exécution. Lorsque l'index est ancien, un avertissement indique <span class="ci-ui">L'index est obsolète</span> — <span class="ci-ui">La dernière exécution d'indexation
+réussie a eu lieu ….</span>
+
+### Qualité des connaissances {#knowledge-quality}
+
+<Screenshot
+  name="projects/quality"
+  alt="L'onglet Qualité des connaissances : score de qualité, relations non résolues, références rompues, problèmes de hiérarchie, noms en double et entités non documentées"
+  marks={[
+    {n: 1, region: 'score'},
+    {n: 2, region: 'tiles'},
+  ]}
+/>
+
+1. <span class="ci-ui">Score de qualité</span> : <span class="ci-ui">0–100 : relations résolues, entités documentées, hiérarchie sans problème
+   (indicateur approximatif).</span> Vert à partir de 80, orange à partir de 50.
+2. <span class="ci-ui">Relations non résolues</span> (<span class="ci-ui">… ambiguës · … relations au total</span>), <span
+   class="ci-ui">Références de documents rompues</span>, <span class="ci-ui">Problèmes de hiérarchie</span> (<span class="ci-ui">… parents manquants · …
+   parents ambigus · … numéros en double</span>), <span class="ci-ui">Noms d'entités en double</span> et <span class="ci-ui">Entités non
+   documentées</span> (<span class="ci-ui">sur … entités</span>).
+
+<span class="ci-ui">Non documentée signifie qu'aucune relation de documentation (décrit, mentionne, renvoie à, référence) ne se résout vers l'entité. Par construction,
+chaque entité comporte une citation de sa source.</span> Sous les chiffres : <span class="ci-ui">Cibles non résolues les plus fréquentes</span>,
+références rompues, <span class="ci-ui">Non documentées par type</span> avec des exemples (liens vers les entités) et <span class="ci-ui">Problèmes de hiérarchie
+et doublons</span> (ou <span class="ci-ui">Aucun problème détecté.</span>).
+
+### Utilisation et période {#usage}
+
+<Screenshot
+  name="projects/usage"
+  alt="L'onglet Utilisation : utilisation de l'API et du MCP du projet avec la période"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'totals'},
+    {n: 3, region: 'status'},
+  ]}
+/>
+
+<span class="ci-ui">Utilisation de l'API et du MCP</span> — <span class="ci-ui">Requêtes et appels d'outils pour ce projet (opérations et codes de statut
+uniquement).</span> Aucun nom d'utilisateur ni aucune clé ne sont affichés.
+
+1. La [période](#the-time-range-picker).
+2. Les totaux : <span class="ci-ui">Requêtes</span> (<span class="ci-ui">… par seconde</span>), <span class="ci-ui">Échecs</span>, <span
+   class="ci-ui">Latence P50 / P95</span>, <span class="ci-ui">Taille moyenne des réponses</span> et d'autres indicateurs.
+3. <span class="ci-ui">Codes de statut</span>.
+
+Plus bas figurent les mêmes vues que sur la page [Analyse de l'API](./api-analytics) : évolution des requêtes et des erreurs, tendance de la latence et
+opérations les plus lentes et les plus fréquentes, regroupées par <span class="ci-ui">Opération</span>. En l'absence de requêtes : <span class="ci-ui">Aucune requête sur cette
+période.</span>
+
+#### Le sélecteur de période {#the-time-range-picker}
+
+Le même sélecteur est utilisé sur toutes les pages de supervision.
+
+<Screenshot
+  name="projects/range-custom"
+  alt="Le sélecteur de période avec les périodes prédéfinies et la période personnalisée ouverte"
+  marks={[
+    {n: 1, region: 'presets'},
+    {n: 2, region: 'from'},
+    {n: 3, region: 'until'},
+    {n: 4, region: 'apply'},
+    {n: 5, region: 'hint'},
+  ]}
+/>
+
+1. Les périodes prédéfinies <span class="ci-ui">1 h</span>, <span class="ci-ui">24 h</span> (par défaut), <span class="ci-ui">7 jours</span>, <span
+   class="ci-ui">30 jours</span>, <span class="ci-ui">90 jours</span> et <span class="ci-ui">1 an</span>, et <span class="ci-ui">Personnalisé</span>
+   (<span class="ci-ui">Choisir un début et une fin (date et heure)</span>). Une période prédéfinie supérieure à la durée de conservation des données est désactivée : <span
+   class="ci-ui">Plus long que la conservation de … jours</span>.
+2. <span class="ci-ui">Du</span> et 3. <span class="ci-ui">Au</span> : date et heure. À l'ouverture, Personnalisé reprend la fenêtre de la
+   période prédéfinie actuelle.
+4. <span class="ci-ui">Appliquer</span> ou <span class="ci-ui">Annuler</span>. Une période personnalisée appliquée apparaît sous la forme d'un bouton avec ses dates (un clic
+   permet de la modifier).
+5. <span class="ci-ui">Heures en …. Jusqu'à … jours en arrière (durée de conservation de ces données).</span> Le fuseau horaire est celui du serveur.
+
+| Message | Cause |
+|---|---|
+| <span class="ci-msg">Saisissez une date et une heure.</span> | Un champ est vide ou incomplet. |
+| <span class="ci-msg">La fin doit être postérieure au début.</span> | |
+| <span class="ci-msg">La période peut durer au plus … jours.</span> | La période dépasse la durée de conservation. |
+| <span class="ci-msg">Ces données sont conservées … jours : choisissez un début plus tardif.</span> | Le début précède les données conservées les plus anciennes. |
+| <span class="ci-msg">Le début ne peut pas être dans le futur.</span> | Une fin située dans le futur est ramenée à l'instant présent. |
+
+La période fait partie de l'adresse (`&range=7d`, ou `&from=…&to=…`), de sorte qu'un rechargement ou un lien partagé affiche la même vue. La durée de conservation des données
+se définit dans [Supervision](../administration/monitoring).
+
+## Cas d'utilisation {#use-cases}
+
+- **Un dépôt d'équipe avec de la documentation.** Un projet avec un dossier de code (`src`) et un dossier de documentation (`docs`), mode *Toutes les 5
+  min*, SQLite. L'accès des lecteurs est accordé dans Utilisateurs et accès.
+- **La branche de version à côté de l'arbre de travail.** Un second projet avec le même dossier de dépôt en mode Git *Branche / tag / commit*
+  et la référence `release/2.0` : l'état validé de la branche, sans toucher à l'arbre de travail.
+- **Un backend et son client.** Deux projets liés par *Dépend de* : les recherches avec *Inclure les projets liés* couvrent les deux, et la
+  carte interprojets montre les appels.
+- **Un grand monorepo.** PostgreSQL comme base de données du projet, des exclusions pour le code généré (`**/obj/`, `*.min.js`), et *Changer de base de données* lorsqu'un
+  projet SQLite existant prend de l'ampleur (la note *Projet volumineux sur SQLite*).
+
+## Pages connexes {#related}
+
+- [Tâches d'indexation](./indexing-jobs) : exécutions, journaux et erreurs
+- [Problèmes d'indexation](../troubleshooting/indexing-problems)
+- [Modèles et embeddings](./models-and-embeddings) : modèles d'embedding et profils
+- [Connexions aux bases de données](../administration/database-connections) et [Base de données](../administration/database)
+- [Paramètres](../administration/settings) : types de fichiers par défaut, exclusions et paramètres d'indexation par défaut
