@@ -1,0 +1,211 @@
+---
+title: "التثبيت على Windows"
+description: "تثبيت ContextIndex من أرشيف الإصدار على Windows x64: التنزيل والتحقق والبدء وإضافة CLI إلى PATH والبدء عند تسجيل الدخول والتشغيل كخدمة وجدار الحماية والإعدادات وبرامج تشغيل GPU."
+---
+
+تشرح هذه الصفحة كيفية تثبيت أرشيف الإصدار على **Windows 10 أو 11 (x64)** لاستخدامك الشخصي. لإعداد خادم لفريق، اقرأها مع
+[أوضاع النشر](../administration/deployment-modes).
+
+## المتطلبات {#requirements}
+
+- Windows x64. لا يتوفر أرشيف إصدار لنظام Windows على ARM.
+- لا تحتاج إلى تثبيت .NET؛ إذ يحتوي الأرشيف على بيئة التشغيل.
+- اختياري: [Git for Windows](https://git-scm.com/download/win) ضمن `PATH`، لدعم معلومات Git أثناء الفهرسة (الفروع والإيداعات والتغييرات غير المودَعة
+  ومراجع Git والمرايا البعيدة).
+- اختياري: برنامج تشغيل GPU حديث لتسريع محادثة الذكاء الاصطناعي المحلية باستخدام GPU (راجع [برامج تشغيل GPU](#gpu-drivers)).
+
+## 1. التنزيل والتحقق {#1-download-and-verify}
+
+نزّل `contextindex-<version>-win-x64.zip` و`SHA256SUMS.txt` من صفحة إصدارات المشروع على GitHub. قارن المجموع الاختباري في
+PowerShell:
+
+```powershell
+$expected = (Select-String -Path .\SHA256SUMS.txt -Pattern 'win-x64.zip').Line.Split(' ')[0]
+$actual   = (Get-FileHash .\contextindex-<version>-win-x64.zip -Algorithm SHA256).Hash.ToLower()
+$expected -eq $actual   # True
+```
+
+موصى به: تحقّق من توقيع `SHA256SUMS.txt` باستخدام cosign، ويمكنك أيضًا التحقق من مصدر البناء باستخدام GitHub CLI
+(`gh attestation verify .\contextindex-<version>-win-x64.zip --repo context-index/ContextIndex`)؛ يتوفر كلا الأمرين في
+[التحقق من تنزيل](./verify-download#signature).
+
+## 2. الاستخراج {#2-extract}
+
+استخرج الأرشيف إلى مجلد خاص به، مثلًا ضمن `%LOCALAPPDATA%\Programs`:
+
+```powershell
+$target = "$env:LOCALAPPDATA\Programs\ContextIndex"
+New-Item -ItemType Directory -Force $target | Out-Null
+Expand-Archive .\contextindex-<version>-win-x64.zip -DestinationPath $target
+# result: %LOCALAPPDATA%\Programs\ContextIndex\contextindex-<version>-win-x64\web and \cli
+```
+
+احتفظ بمجلد واحد لكل إصدار: تستخرج [الترقية](./upgrading) الإصدار الجديد بجوار الإصدار القديم، ولا تستبدل أبدًا الملفات قيد التشغيل.
+لا تحتاج إلى صلاحيات المسؤول عند التثبيت ضمن ملفك الشخصي.
+
+## 3. البدء {#3-start}
+
+شغّل مضيف الويب:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
+```
+
+أو انقر نقرًا مزدوجًا على `web\ContextIndex.Web.exe` في مستكشف الملفات. تظهر نافذة وحدة تحكم تعرض السجل:
+
+```text
+info: ContextIndex.Startup[0]
+      ContextIndex data directory: C:\Users\<you>\AppData\Local\ContextIndex; database: Sqlite (default); deployment mode: Local
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5184
+```
+
+افتح **http://127.0.0.1:5184** وأكمل [إعداد التشغيل الأول](../getting-started/first-run-setup). يؤدي إغلاق نافذة وحدة التحكم (أو
+الضغط على <kbd>Ctrl</kbd>+<kbd>C</kbd>) إلى إيقاف ContextIndex؛ وتُوسم تشغيلات الفهرسة الجارية بالحالة <span class="ci-ui">انقطع</span>،
+وتُستأنف الفهرسة بشكل تزايدي عند البدء التالي.
+
+### SmartScreen {#smartscreen}
+
+ملفات Windows التنفيذية غير موقّعة باستخدام Authenticode. عند تشغيل `ContextIndex.Web.exe` من أرشيف نزّلته للمرة الأولى،
+قد يعرض Microsoft Defender SmartScreen رسالة *Windows protected your PC*. تحقّق من التنزيل باستخدام `SHA256SUMS.txt` أولًا، ثم اختر
+*More info* ← *Run anyway*. يمكنك بدلًا من ذلك إزالة علامة التنزيل من الأرشيف قبل استخراجه:
+`Unblock-File .\contextindex-<version>-win-x64.zip`. للاطلاع على Smart App Control والتفاصيل الأخرى، راجع:
+[التحقق من تنزيل](./verify-download#windows-smartscreen).
+
+## 4. إضافة CLI إلى PATH {#4-put-the-cli-on-the-path}
+
+أداة سطر الأوامر هي `cli\contextindex.exe`. أضف المجلد إلى `PATH` الخاص بالمستخدم ليعمل `contextindex` في كل نافذة طرفية،
+ولتتمكن وكلاء البرمجة من تشغيل `contextindex mcp`:
+
+```powershell
+$cli = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\cli"
+[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ";$cli", 'User')
+# open a new terminal, then:
+contextindex info
+```
+
+يطبع `contextindex info` الإصدار ودليل البيانات وقاعدة البيانات والنماذج المثبتة بتنسيق JSON. بعد الترقية، غيّر
+إدخال `PATH` ليشير إلى المجلد الجديد (أو استخدم المسار المطلق في إعدادات MCP).
+
+## 5. البدء تلقائيًا عند تسجيل الدخول {#5-start-automatically-at-sign-in}
+
+لا يحتوي ContextIndex على أيقونة في علبة النظام أو إعداد للبدء التلقائي. استخدم جدولة المهام لتشغيله عند تسجيل الدخول:
+
+```powershell
+$exe = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
+$action  = New-ScheduledTaskAction -Execute $exe -WorkingDirectory (Split-Path $exe)
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName 'ContextIndex' -Action $action -Trigger $trigger -Settings $settings
+```
+
+- يزيل `-ExecutionTimeLimit 0` الحد الافتراضي البالغ ثلاثة أيام، والذي يوقف Windows المهمة بعد انقضائه.
+- تعمل المهمة ضمن حسابك وفي جلستك: يكون دليل البيانات وحلقة المفاتيح وGPU كما هي عند تشغيله
+  يدويًا. تُفتح نافذة وحدة تحكم عند تسجيل الدخول؛ صغّرها.
+- أوقفها باستخدام `Stop-ScheduledTask ContextIndex`، وأزلها باستخدام `Unregister-ScheduledTask ContextIndex`.
+
+## التشغيل كخدمة Windows {#run-as-a-windows-service}
+
+يدعم مضيف الويب التشغيل مباشرةً كخدمة Windows: فهو يُبلغ مدير التحكم بالخدمات بحالته، ويستخدم مجلد
+`ContextIndex.Web.exe` بوصفه جذر المحتوى، ويكتب التحذيرات والأخطاء في سجل الأحداث أيضًا. استخرج الأرشيف إلى
+مجلد على مستوى الجهاز (مثل `C:\Program Files\ContextIndex`)، ثم نفّذ الأمر التالي في PowerShell **بصلاحيات المسؤول**:
+
+```powershell
+& "C:\Program Files\ContextIndex\contextindex-<version>-win-x64\cli\contextindex.exe" service install
+contextindex service status
+```
+
+يسجّل [`contextindex service install`](../cli/service.md) الخدمة `ContextIndex` (نوع البدء *تلقائي (بدء مؤجل)*، والحساب
+*LocalService*، وإعادة التشغيل بعد الإخفاقات)، ويخصص لها دليل البيانات `C:\ProgramData\ContextIndex`، ويسجّل مصدر سجل الأحداث،
+ثم يشغّلها. للاطلاع على التفاصيل والخيارات والتحديثات، راجع: [التشغيل كخدمة](../administration/running-as-a-service.md#windows-service).
+
+| النقطة | السبب |
+|---|---|
+| للخدمة **دليل بيانات خاص بها** | يتبع دليل البيانات الافتراضي الحساب الذي يشغّل العملية. تستخدم الخدمة `C:\ProgramData\ContextIndex`، وليس `%LOCALAPPDATA%\ContextIndex` الخاص بك: لذا يُعد تشغيلها الأول تثبيتًا جديدًا له إعداد التشغيل الأول الخاص به. لاستخدام تثبيتك الحالي، راجع [التثبيت الحالي](../administration/running-as-a-service.md#existing-installation). |
+| حافظ على استخدام الحساب نفسه دائمًا | على Windows، تُحمى حلقة المفاتيح باستخدام DPAPI للحساب الذي يشغّل ContextIndex. لا يستطيع حساب آخر فك تشفيرها: سيحتاج المستخدمون إلى تسجيل الدخول مجددًا، ولن يمكن قراءة كلمات مرور قواعد البيانات المحفوظة أو اتصال PostgreSQL لقاعدة بيانات الإدارة. |
+| شغّل CLI باستخدام دليل بيانات الخدمة | `contextindex --data C:\ProgramData\ContextIndex …`. تحتاج الأوامر التي تتطلب أسرارًا مخزنة إلى حلقة مفاتيح حساب الخدمة؛ استخدم واجهة الويب لتنفيذها. |
+| يجب أن يتمكن حساب الخدمة من قراءة مجلدات المصادر | لا يستطيع *LocalService* قراءة ملفك الشخصي، ويقرأ مشاركات الشبكة دون مصادقة. امنح إذن القراءة (`icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) أو استخدم `--account NetworkService`. |
+| توقّع تشغيل محادثة الذكاء الاصطناعي على CPU | تعمل الخدمات دون جلسة سطح مكتب؛ وغالبًا ما يتعذر استخدام محمّل Vulkan الخاص ببرنامج تشغيل GPU في هذه الحالة (*The Vulkan driver could not be initialized*). |
+| السجلات | تظهر التحذيرات والأخطاء (بما فيها رمز الإعداد الذي يُستخدم مرة واحدة) في عارض الأحداث: *سجلات Windows ← تطبيق*، بالمصدر `ContextIndex`. |
+
+للتثبيت الشخصي، تكون [المهمة المجدولة](#5-start-automatically-at-sign-in) أبسط، وتحافظ على دليل بياناتك وإمكانية استخدام
+GPU.
+
+## جدار الحماية والشبكة {#firewall-and-network}
+
+في الوضع المحلي، يستمع ContextIndex على `127.0.0.1:5184` فقط. لا يمكن الوصول إليه من أجهزة الكمبيوتر الأخرى، ولا يطلب Windows إنشاء
+قاعدة في جدار الحماية.
+
+**منفذ آخر.** شغّله باستخدام `--urls`:
+
+```powershell
+.\ContextIndex.Web.exe --urls http://127.0.0.1:5185
+```
+
+أو عيّن متغير البيئة `ASPNETCORE_URLS`. إذا كان المنفذ مستخدمًا، يفشل البدء ويعرض خادم الويب خطأ *address already in use*؛
+اختر منفذًا آخر.
+
+**الوصول من أجهزة كمبيوتر أخرى.** يحوّل هذا التثبيت الشخصي إلى خادم. يُفضّل إعداد بيئة مناسبة للفريق (الوضع المركزي خلف
+وكيل عكسي مع HTTPS؛ راجع [أوضاع النشر](../administration/deployment-modes)). إذا كنت لا تزال ترغب في تجربته على شبكة
+موثوقة:
+
+1. استمع على جميع الواجهات: `--urls http://0.0.0.0:5184`.
+2. اسمح باسم المضيف الذي يستخدمه الآخرون: في الوضع المحلي، لا يُقبل سوى `localhost` و`127.0.0.1` و`[::1]`، ويؤدي أي اسم مضيف آخر إلى
+   *400 Bad Request*. عيّن `AllowedHosts`، مثلًا `$env:AllowedHosts = 'localhost;127.0.0.1;mypc.lan'`.
+3. اسمح بالمنفذ في جدار الحماية (بصلاحيات المسؤول):
+   `New-NetFirewallRule -DisplayName 'ContextIndex' -Direction Inbound -Protocol TCP -LocalPort 5184 -Action Allow -Profile Private`.
+4. يتطلب إعداد التشغيل الأول رمز الإعداد من وحدة التحكم أو السجل (من أي جهاز كمبيوتر)؛ وتُحتسب محاولات تسجيل الدخول من جهاز كمبيوتر آخر
+   ضمن حد قفل الحساب (تؤدي 5 كلمات مرور خاطئة إلى قفل الحساب لمدة 15 دقيقة).
+
+## إعدادات {#configuration}
+
+الإعدادات غير الموجودة في واجهة الويب هي مفاتيح إعدادات (راجع
+[مرجع الإعدادات](../administration/configuration-reference)). على Windows، عيّنها بوصفها **متغيرات بيئة للمستخدم**، مع استخدام
+`__` فاصلًا:
+
+```powershell
+[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'D:\ContextIndex\data', 'User')
+```
+
+تبقى متغيرات البيئة بعد الترقيات، ويقرؤها مضيف الويب **وكذلك** CLI. يعمل `web\appsettings.json` أيضًا مع مضيف
+الويب، لكنه يُستبدل مع كل إصدار جديد، ولا يقرؤه CLI.
+
+## برامج تشغيل GPU {#gpu-drivers}
+
+تستخدم محادثة الذكاء الاصطناعي المحلية GPU عبر **Vulkan**، الذي يثبّته كل برنامج تشغيل GPU حديث (`C:\Windows\System32\vulkan-1.dll`). ثبّت
+أحدث برنامج تشغيل من الشركة المصنّعة لـGPU لديك (NVIDIA أو AMD أو Intel)؛ لا تحتاج إلى CUDA أو أي SDK آخر. تعرض صفحة **الذكاء الاصطناعي ← نماذج الذكاء الاصطناعي المحلية**
+ما إذا كان GPU مستخدمًا وسبب عدم استخدامه. تلجأ جلسات سطح المكتب البعيد والحسابات التي لا تملك وصولًا إلى GPU إلى CPU. راجع
+[عدم استخدام GPU](../troubleshooting/gpu-not-used).
+
+يدعم أرشيف الإصدار أيضًا إنشاء التضمينات على GPU عبر **DirectML**، على أي GPU يدعم DirectX 12، باستخدام DirectML المضمّن في Windows (Windows 11). على
+Windows 10، يكون إصدار DirectML المضمّن في النظام قديمًا جدًا: توفر صفحة **الذكاء الاصطناعي ← النماذج والتضمينات ← العتاد** حزمة DirectML القابلة لإعادة التوزيع من Microsoft (يُنزّل نحو
+193 MB مرة واحدة من nuget.org أو المرآة التي تستخدمها، ويُحتفظ بنحو 18 MB في دليل البيانات؛ ويتطلب ذلك اتصال HTTPS صادرًا إلى `api.nuget.org`، أو عيّن
+`ContextIndex__Embeddings__DirectMlFeed` إلى `off`). راجع [DirectML على Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10).
+عند أي إخفاق في GPU، يُستخدم CPU بدلًا منه.
+
+## الملفات والمجلدات {#files-and-folders}
+
+| المسار | المحتوى |
+|---|---|
+| `%LOCALAPPDATA%\Programs\ContextIndex\contextindex-<version>-win-x64\` | البرنامج (حيث استخرجته) |
+| `%LOCALAPPDATA%\ContextIndex\` | [دليل البيانات](../administration/data-directory): قواعد البيانات وحلقة المفاتيح والنماذج والنسخ الاحتياطية |
+
+لا يكتب ContextIndex أي إدخالات في سجل Windows أو أي شيء في `Program Files`. راجع [إلغاء التثبيت](./uninstall).
+
+## استكشاف الأخطاء وإصلاحها {#troubleshooting}
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| تُغلق نافذة وحدة التحكم فورًا | خطأ عند بدء التشغيل؛ تختفي الرسالة مع النافذة. | شغّله من نافذة PowerShell لقراءة الخطأ. |
+| *address already in use* | يستخدم برنامج آخر (أو نسخة ثانية من ContextIndex) المنفذ 5184. | أوقف العملية الأخرى أو استخدم `--urls` مع منفذ آخر. |
+| يعرض المتصفح *400 Bad Request* | فُتحت الصفحة باسم مضيف غير `localhost` أو `127.0.0.1` في الوضع المحلي. | استخدم `http://127.0.0.1:5184` أو عيّن `AllowedHosts`. |
+| لا يُتعرّف على `contextindex` | مجلد `cli` غير موجود ضمن `PATH`، أو فُتحت نافذة الطرفية قبل التغيير. | أضفه (الخطوة 4) وافتح نافذة طرفية جديدة. |
+| بعد الانتقال إلى حساب آخر، يجب على الجميع تسجيل الدخول مجددًا ولا تعمل كلمات مرور PostgreSQL المحفوظة | حلقة المفاتيح مرتبطة بحساب Windows (DPAPI). | حافظ على استخدام الحساب نفسه، أو أدخل كلمات المرور مجددًا. راجع [النسخ الاحتياطي والاستعادة](./backup-and-restore#restore-on-another-machine). |
+
+للمزيد: [استكشاف الأخطاء وإصلاحها](../troubleshooting/).
+
+## صفحات ذات صلة {#related-pages}
+
+- [البدء السريع](../getting-started/quick-start)
+- [الترقية](./upgrading)، [النسخ الاحتياطي والاستعادة](./backup-and-restore)، [إلغاء التثبيت](./uninstall)
+- [دليل البيانات](../administration/data-directory)

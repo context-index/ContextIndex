@@ -1,0 +1,884 @@
+---
+title: قواعد بيانات المشاريع
+description: نقاط نهاية قواعد بيانات المشاريع في واجهة HTTP API في ContextIndex، مع تفاصيل الوصول والمعلمات ومحتويات الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+toc_max_heading_level: 2
+---
+
+قاعدة بيانات كل مشروع. إذا كان لديك إذن إدارة على مشروع، يمكنك قراءة حالة قاعدة بياناته والتحقق من الاتصال؛
+ويتطلب نقل مشروع إلى قاعدة بيانات أخرى (التخطيط، والتغيير، والتراجع، وإزالة النسخة المتبقية في قاعدة البيانات المشتركة)
+دور المسؤول. تسرد نقاط النهاية ضمن `/api/v1/admin/storage` جميع قواعد بيانات المشاريع والاتصالات وقاعدة البيانات المخصصة للمشاريع الجديدة
+ومهام الترحيل. في واجهة الويب: [اتصالات قواعد البيانات](../../administration/database-connections).
+
+كيفية قراءة هذه الصفحة وأمثلة `curl`: [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | اتصالات قاعدة البيانات: إعدادات المجمّعات الفعلية (دون كلمات المرور أبدًا)، والاتصالات المستخدمة، وحدود الخادم، وميزانية الاتصالات في أسوأ الحالات. | مسؤول |
+| [`GET /api/v1/admin/storage/defaults`](#get-admin-storage-defaults) | مزوّد قاعدة البيانات للمشاريع الجديدة. | مسؤول |
+| [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | تعيين مزوّد قاعدة البيانات للمشاريع الجديدة (sqlite أو postgresql أو shared في وضع التوافق). | مسؤول |
+| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | قواعد بيانات المشاريع (النشطة، والموقوفة بعد ترحيل، والفاشلة) مع المزوّد والموقع والحالة الصحية. | مسؤول |
+| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | إزالة قاعدة بيانات مشروع موقوفة أو فاشلة نهائيًا (يجب أن يساوي confirmProjectName اسم المشروع). | مسؤول |
+| [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | مهام ترحيل قواعد البيانات وإعادة الفهرسة (الأحدث أولًا). | مسؤول |
+| [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | تقدم تغيير قاعدة البيانات وتقرير التحقق منه وأخطاؤه. | مسؤول |
+| [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | مزوّد قاعدة بيانات المشروع وحالتها الصحية وحجمها وآخر فحص للاتصال وحالة الفهرسة والترحيل (الموقع: للمسؤولين فقط). | جلسة |
+| [`POST /api/v1/manage/projects/{projectId}/storage/check`](#post-manage-projects-projectid-storage-check) | التحقق الآن من الاتصال بقاعدة بيانات المشروع. | جلسة |
+| [`POST /api/v1/manage/projects/{projectId}/storage/plan`](#post-manage-projects-projectid-storage-plan) | التحقق من الهدف، وتقدير الحجم والمدة، وسرد التحذيرات قبل تغيير قاعدة بيانات المشروع. | مسؤول |
+| [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | نقل المشروع إلى قاعدة بيانات جديدة: copy (ترحيل البيانات) أو reindex (إعادة البناء من المصادر)، كمهمة في الخلفية. | مسؤول |
+| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | التراجع إلى قاعدة بيانات موقوفة للمشروع (أو إلى قاعدة البيانات المشتركة إذا كانت قيمة storageId هي null)؛ ويستدرك تشغيل فهرسة ما فات. | مسؤول |
+| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | إزالة الصفوف التي تركها مشروع في قاعدة البيانات المشتركة بعد انتقاله إلى قاعدة بياناته الخاصة. | مسؤول |
+
+## `GET /api/v1/admin/storage/connections` {#get-admin-storage-connections}
+
+اتصالات قاعدة البيانات: إعدادات المجمّعات الفعلية (دون كلمات المرور أبدًا)، والاتصالات المستخدمة، وحدود الخادم، وميزانية الاتصالات في أسوأ الحالات.
+
+PostgreSQL: لكل خادم مجمّعات هذه العملية (قاعدة بيانات الإدارة، وجداول المعرفة المشتركة، وقواعد بيانات المشاريع، ومالك المخطط) مع Max/Min Pool Size، والمهل، والتعدد (multiplexing)، والاتصالات المستخدمة والخاملة (إحصاءات مجمّعات Npgsql)، وmax_connections وsuperuser_reserved_connections وreserved_connections، وجلسات قواعد بيانات ContextIndex حسب التطبيق والحالة (pg_stat_activity). يقارن budgets أسوأ حالة (أحجام المجمّعات x العمليات) بالاتصالات المتاحة؛ ويعني canExceed=true أن اتصالات الخادم قد تنفد. SQLite: ملف قاعدة بيانات الإدارة، ووضع دفتر اليومية (journal mode)، ومهلة الانشغال (busy timeout).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `processes` | query | integer (int32) | لا | `2` | عمليات ContextIndex التي تتصل بالخوادم نفسها (مضيفات الويب، وأوامر CLI الخلفية، وخوادم MCP عبر stdio)؛ ولكل منها مجمّعاتها الخاصة.<br/>النطاق: من 1 إلى 1000. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`DatabaseConnectionsResponse`](#schema-databaseconnectionsresponse) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/connections"
+```
+
+## `GET /api/v1/admin/storage/defaults` {#get-admin-storage-defaults}
+
+مزوّد قاعدة البيانات للمشاريع الجديدة.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/defaults"
+```
+
+## `PUT /api/v1/admin/storage/defaults` {#put-admin-storage-defaults}
+
+تعيين مزوّد قاعدة البيانات للمشاريع الجديدة (sqlite أو postgresql أو shared في وضع التوافق).
+
+تتطلب القيمة postgresql اتصال PostgreSQL المحفوظ؛ وإذا كان دور التهيئة فيه لا يستطيع إنشاء قواعد البيانات (دون CREATEDB) يُرفض الطلب بالرمز 409 مع الرمز create-database-privilege-missing (يمكن أن يحصل كل مشروع على قاعدة بيانات خاصة به).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`ProjectStorageDefaults`](#schema-projectstoragedefaults) |
+
+مثال (تستخدم المشاريع الجديدة SQLite):
+
+```json
+{
+  "defaultProvider": "sqlite"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`StorageDefaultsResponse`](#schema-storagedefaultsresponse) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"defaultProvider":"sqlite"}' \
+  "http://127.0.0.1:5184/api/v1/admin/storage/defaults"
+```
+
+## `GET /api/v1/admin/storage/databases` {#get-admin-storage-databases}
+
+قواعد بيانات المشاريع (النشطة، والموقوفة بعد ترحيل، والفاشلة) مع المزوّد والموقع والحالة الصحية.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: مصفوفة من [`ProjectDatabaseView`](#schema-projectdatabaseview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/databases"
+```
+
+## `DELETE /api/v1/admin/storage/databases/{id}` {#delete-admin-storage-databases-id}
+
+إزالة قاعدة بيانات مشروع موقوفة أو فاشلة نهائيًا (يجب أن يساوي confirmProjectName اسم المشروع).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف قاعدة بيانات المشروع (قيمة id في GET /api/v1/admin/storage/databases). |
+| `confirmProjectName` | query | string | لا |  | اسم المشروع، يُكتب مرة أخرى لتأكيد الإزالة النهائية. |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/databases/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/admin/storage/jobs` {#get-admin-storage-jobs}
+
+مهام ترحيل قواعد البيانات وإعادة الفهرسة (الأحدث أولًا).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `limit` | query | integer (int32) | لا |  | الحد الأقصى لعدد العناصر المُرجَعة.<br/>النطاق: من 1 إلى حد الخادم. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: مصفوفة من [`StorageJobView`](#schema-storagejobview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/jobs"
+```
+
+## `GET /api/v1/admin/storage/jobs/{id}` {#get-admin-storage-jobs-id}
+
+تقدم تغيير قاعدة البيانات وتقرير التحقق منه وأخطاؤه.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | نعم |  | معرّف مهمة التخزين (تغيير قاعدة البيانات أو إعادة الفهرسة). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`StorageJobView`](#schema-storagejobview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/storage/jobs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/manage/projects/{projectId}/storage` {#get-manage-projects-projectid-storage}
+
+مزوّد قاعدة بيانات المشروع وحالتها الصحية وحجمها وآخر فحص للاتصال وحالة الفهرسة والترحيل (الموقع: للمسؤولين فقط).
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/check` {#post-manage-projects-projectid-storage-check}
+
+التحقق الآن من الاتصال بقاعدة بيانات المشروع.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ProjectStorageStatus`](#schema-projectstoragestatus) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/check"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/plan` {#post-manage-projects-projectid-storage-plan}
+
+التحقق من الهدف، وتقدير الحجم والمدة، وسرد التحذيرات قبل تغيير قاعدة بيانات المشروع.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`StoragePlanRequest`](#schema-storageplanrequest) |
+
+مثال (النسخ إلى PostgreSQL):
+
+```json
+{
+  "targetProvider": "postgresql",
+  "method": "copy"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`StorageChangePlan`](#schema-storagechangeplan) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"targetProvider":"postgresql","method":"copy"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/plan"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/change` {#post-manage-projects-projectid-storage-change}
+
+نقل المشروع إلى قاعدة بيانات جديدة: copy (ترحيل البيانات) أو reindex (إعادة البناء من المصادر)، كمهمة في الخلفية.
+
+يتطلب confirmed=true وأن يساوي confirmProjectName اسم المشروع. تظل قاعدة البيانات الأصلية نشطة حتى يُتحقَّق من الجديدة، ويجري التبديل بشكل ذري، وتُتراجَع العملية عند الإخفاق، ولا تُحذف قاعدة البيانات الأصلية تلقائيًا أبدًا.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`StorageChangeRequest`](#schema-storagechangerequest) |
+
+مثال (نسخ البيانات إلى PostgreSQL):
+
+```json
+{
+  "targetProvider": "postgresql",
+  "method": "copy",
+  "confirmed": true,
+  "confirmProjectName": "Shop backend"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `202` | مقبول | `application/json`: [`StorageJobView`](#schema-storagejobview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"targetProvider":"postgresql","method":"copy","confirmed":true,"confirmProjectName":"Shop backend"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/change"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/revert` {#post-manage-projects-projectid-storage-revert}
+
+التراجع إلى قاعدة بيانات موقوفة للمشروع (أو إلى قاعدة البيانات المشتركة إذا كانت قيمة storageId هي null)؛ ويستدرك تشغيل فهرسة ما فات.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`StorageRevertRequest`](#schema-storagerevertrequest) |
+
+مثال (العودة إلى قاعدة بيانات موقوفة):
+
+```json
+{
+  "storageId": "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+  "confirmProjectName": "Shop backend"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"storageId":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","confirmProjectName":"Shop backend"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/revert"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` {#post-manage-projects-projectid-storage-purge-shared-copy}
+
+إزالة الصفوف التي تركها مشروع في قاعدة البيانات المشتركة بعد انتقاله إلى قاعدة بياناته الخاصة.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`StorageConfirmationRequest`](#schema-storageconfirmationrequest) |
+
+مثال (التأكيد باسم المشروع):
+
+```json
+{
+  "confirmProjectName": "Shop backend"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `204` | لا يوجد محتوى | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"confirmProjectName":"Shop backend"}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/purge-shared-copy"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `ConnectionBudget` {#schema-connectionbudget}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `processes` | integer (int32) | نعم |  |
+| `worstCasePerProcess` | integer (int32) | نعم |  |
+| `worstCase` | integer (int32) | نعم |  |
+| `available` | integer (int32)، يقبل null | نعم |  |
+| `canExceed` | boolean | نعم |  |
+
+### `ConnectionPoolView` {#schema-connectionpoolview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `kind` | string | نعم |  |
+| `database` | string، يقبل null | لا |  |
+| `settings` | [`PoolSettingsView`](#schema-poolsettingsview) | نعم |  |
+| `pools` | integer (int32) | لا |  |
+| `worstCase` | integer (int32) | لا |  |
+| `inUse` | integer (int32)، يقبل null | لا |  |
+| `idle` | integer (int32)، يقبل null | لا |  |
+
+### `DatabaseConnectionsReport` {#schema-databaseconnectionsreport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `managementProvider` | string | نعم |  |
+| `sqlite` | [`SqliteDatabaseView`](#schema-sqlitedatabaseview)، يقبل null | لا |  |
+| `servers` | مصفوفة من [`PostgresServerConnections`](#schema-postgresserverconnections) | لا |  |
+| `postgresProjectDatabases` | integer (int32) | لا |  |
+| `postgresMaxOpenDatabases` | integer (int32) | لا |  |
+| `postgresMaxPoolSizePerDatabase` | integer (int32) | لا |  |
+| `poolStatisticsAvailable` | boolean | لا |  |
+| `generatedAt` | string (date-time) | لا |  |
+
+### `DatabaseConnectionsResponse` {#schema-databaseconnectionsresponse}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `connections` | [`DatabaseConnectionsReport`](#schema-databaseconnectionsreport) | نعم |  |
+| `budgets` | خريطة من string إلى [`ConnectionBudget`](#schema-connectionbudget) | نعم |  |
+
+### `KnowledgeCounts` {#schema-knowledgecounts}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `documents` | integer (int64) | لا |  |
+| `chunks` | integer (int64) | لا |  |
+| `sections` | integer (int64) | لا |  |
+| `entities` | integer (int64) | لا |  |
+| `relations` | integer (int64) | لا |  |
+| `resolvedRelations` | integer (int64) | لا |  |
+| `embeddingsByModel` | خريطة من string إلى integer (int64) | لا |  |
+| `contentBytes` | integer (int64) | لا |  |
+| `documentFingerprint` | string | لا |  |
+
+### `PoolSettingsView` {#schema-poolsettingsview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `pooling` | boolean | لا |  |
+| `maxPoolSize` | integer (int32) | لا |  |
+| `minPoolSize` | integer (int32) | لا |  |
+| `connectionTimeoutSeconds` | integer (int32) | لا |  |
+| `commandTimeoutSeconds` | integer (int32) | لا |  |
+| `connectionIdleLifetimeSeconds` | integer (int32) | لا |  |
+| `connectionLifetimeSeconds` | integer (int32) | لا |  |
+| `multiplexing` | boolean | لا |  |
+| `applicationName` | string، يقبل null | لا |  |
+
+### `PostgresServerConnections` {#schema-postgresserverconnections}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `server` | string | نعم |  |
+| `pools` | مصفوفة من [`ConnectionPoolView`](#schema-connectionpoolview) | لا |  |
+| `facts` | [`PostgresServerFacts`](#schema-postgresserverfacts)، يقبل null | لا |  |
+| `error` | string، يقبل null | لا |  |
+| `available` | integer (int32)، يقبل null | لا |  |
+| `worstCasePerProcess` | integer (int32) | لا |  |
+| `contextIndexConnections` | integer (int32)، يقبل null | لا |  |
+| `statesHidden` | boolean | لا |  |
+
+### `PostgresServerFacts` {#schema-postgresserverfacts}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `maxConnections` | integer (int32) | لا |  |
+| `superuserReservedConnections` | integer (int32) | لا |  |
+| `reservedConnections` | integer (int32) | لا |  |
+| `clientConnections` | integer (int32) | لا |  |
+| `activity` | مصفوفة من [`ServerActivityRow`](#schema-serveractivityrow) | لا |  |
+| `version` | string، يقبل null | لا |  |
+
+### `ProjectDatabaseView` {#schema-projectdatabaseview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string (uuid) | نعم |  |
+| `projectId` | string | نعم |  |
+| `provider` | string | نعم |  |
+| `state` | string | نعم |  |
+| `location` | string | نعم |  |
+| `slot` | integer (int32) | لا |  |
+| `fallbackReason` | string، يقبل null | لا |  |
+| `createdAt` | string (date-time) | لا |  |
+| `activatedAt` | string (date-time)، يقبل null | لا |  |
+| `retiredAt` | string (date-time)، يقبل null | لا |  |
+| `retiredReason` | string، يقبل null | لا |  |
+| `lastCheckedAt` | string (date-time)، يقبل null | لا |  |
+| `lastCheckHealthy` | boolean، يقبل null | لا |  |
+| `lastCheckMessage` | string، يقبل null | لا |  |
+
+### `ProjectStorageDefaults` {#schema-projectstoragedefaults}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `defaultProvider` | string | لا |  |
+
+### `ProjectStorageInfo` {#schema-projectstorageinfo}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projectId` | string | نعم |  |
+| `provider` | [`StorageProviderKind`](#schema-storageproviderkind) | لا |  |
+| `layout` | [`StorageLayout`](#schema-storagelayout) | لا |  |
+| `storageId` | string (uuid)، يقبل null | لا |  |
+| `state` | string | لا |  |
+| `fallbackReason` | string، يقبل null | لا |  |
+| `label` | string | لا |  |
+
+### `ProjectStorageStatus` {#schema-projectstoragestatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projectId` | string | نعم |  |
+| `storage` | string | نعم |  |
+| `provider` | string | نعم |  |
+| `layout` | string | نعم |  |
+| `state` | string | نعم |  |
+| `healthy` | boolean، يقبل null | لا |  |
+| `healthMessage` | string، يقبل null | لا |  |
+| `lastCheckedAt` | string (date-time)، يقبل null | لا |  |
+| `sizeBytes` | integer (int64)، يقبل null | لا |  |
+| `location` | string، يقبل null | لا |  |
+| `databaseId` | string (uuid)، يقبل null | لا |  |
+| `fallbackReason` | string، يقبل null | لا |  |
+| `activatedAt` | string (date-time)، يقبل null | لا |  |
+| `schemaVersion` | integer (int32) | لا |  |
+| `indexingRunning` | boolean | لا |  |
+| `lastIndexStatus` | string، يقبل null | لا |  |
+| `lastIndexedAt` | string (date-time)، يقبل null | لا |  |
+| `migration` | [`StorageJobView`](#schema-storagejobview)، يقبل null | لا |  |
+| `sharedCopyDocuments` | integer (int64)، يقبل null | لا |  |
+| `chunks` | integer (int64)، يقبل null | لا |  |
+| `largeSqliteTier` | integer (int32) | لا |  |
+
+### `ServerActivityRow` {#schema-serveractivityrow}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `database` | string | نعم |  |
+| `applicationName` | string | نعم |  |
+| `state` | string | نعم |  |
+| `connections` | integer (int32) | نعم |  |
+
+### `SqliteDatabaseView` {#schema-sqlitedatabaseview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `file` | string، يقبل null | لا |  |
+| `sizeBytes` | integer (int64)، يقبل null | لا |  |
+| `journalMode` | string، يقبل null | لا |  |
+| `busyTimeoutMilliseconds` | integer (int32)، يقبل null | لا |  |
+| `commandTimeoutSeconds` | integer (int32) | لا |  |
+| `projectDatabases` | integer (int32) | لا |  |
+| `projectDirectory` | string، يقبل null | لا |  |
+
+### `StorageChangePlan` {#schema-storagechangeplan}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projectId` | string | نعم |  |
+| `projectName` | string | نعم |  |
+| `current` | [`ProjectStorageInfo`](#schema-projectstorageinfo) | نعم |  |
+| `targetProvider` | string | نعم |  |
+| `method` | string | نعم |  |
+| `canStart` | boolean | لا |  |
+| `blockers` | مصفوفة من string | لا |  |
+| `warnings` | مصفوفة من string | لا |  |
+| `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | نعم |  |
+| `estimatedBytes` | integer (int64) | لا |  |
+| `freeBytes` | integer (int64)، يقبل null | لا |  |
+| `estimatedSeconds` | integer (int32) | لا |  |
+| `embeddingModels` | مصفوفة من string | لا |  |
+
+### `StorageChangeRequest` {#schema-storagechangerequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `targetProvider` | string، يقبل null | لا |  |
+| `method` | string، يقبل null | لا |  |
+| `confirmed` | boolean | لا |  |
+| `confirmProjectName` | string، يقبل null | لا |  |
+
+### `StorageConfirmationRequest` {#schema-storageconfirmationrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `confirmProjectName` | string، يقبل null | نعم |  |
+
+### `StorageDefaultsResponse` {#schema-storagedefaultsresponse}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `defaultProvider` | string | نعم |  |
+| `sharedStorageAllowed` | boolean | نعم |  |
+| `providers` | مصفوفة من string | نعم |  |
+
+### `StorageJobView` {#schema-storagejobview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string (uuid) | نعم |  |
+| `projectId` | string | نعم |  |
+| `method` | string | نعم |  |
+| `status` | string | نعم |  |
+| `targetProvider` | string | نعم |  |
+| `sourceStorageId` | string (uuid)، يقبل null | لا |  |
+| `targetStorageId` | string (uuid) | لا |  |
+| `progress` | integer (int32) | لا |  |
+| `phase` | string، يقبل null | لا |  |
+| `message` | string، يقبل null | لا |  |
+| `error` | string، يقبل null | لا |  |
+| `requestedBy` | string | نعم |  |
+| `createdAt` | string (date-time) | لا |  |
+| `startedAt` | string (date-time)، يقبل null | لا |  |
+| `finishedAt` | string (date-time)، يقبل null | لا |  |
+| `validation` | [`StorageValidationReport`](#schema-storagevalidationreport)، يقبل null | لا |  |
+
+### `StorageLayout` {#schema-storagelayout}
+
+النوع: إحدى القيم `Shared`، `Dedicated`.
+
+### `StoragePlanRequest` {#schema-storageplanrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `targetProvider` | string، يقبل null | نعم |  |
+| `method` | string، يقبل null | نعم |  |
+
+### `StorageProviderKind` {#schema-storageproviderkind}
+
+النوع: إحدى القيم `Sqlite`، `PostgreSql`.
+
+### `StorageRevertRequest` {#schema-storagerevertrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `storageId` | string (uuid)، يقبل null | نعم |  |
+| `confirmProjectName` | string، يقبل null | نعم |  |
+
+### `StorageValidationCheck` {#schema-storagevalidationcheck}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | string | نعم |  |
+| `passed` | boolean | نعم |  |
+| `detail` | string | نعم |  |
+
+### `StorageValidationReport` {#schema-storagevalidationreport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | نعم |  |
+| `target` | [`KnowledgeCounts`](#schema-knowledgecounts) | نعم |  |
+| `checks` | مصفوفة من [`StorageValidationCheck`](#schema-storagevalidationcheck) | لا |  |
+| `passed` | boolean | لا |  |
+
+{/* END GENERATED API REFERENCE */}

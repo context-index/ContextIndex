@@ -1,0 +1,181 @@
+---
+title: تحليلات MCP
+description: استدعاءات أدوات MCP من وكلاء البرمجة وعملاء MCP الآخرين عبر HTTP وstdio - الجلسات النشطة ونقطة نهاية MCP والاستدعاءات والأخطاء وزمن الاستجابة والرموز المقدّرة حسب الأداة والعميل والمستخدم والمشروع.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+تُظهر **تحليلات MCP** ما يفعله عملاء MCP (وكلاء البرمجة ومساعدو IDE وتطبيقات المحادثة) باستخدام ContextIndex: الأدوات التي
+يستدعونها، وتكرار استدعائها، وسرعتها، والأخطاء التي تحدث، وكمية النص التي يتلقونها. وتحصي استدعاءات نقطة نهاية MCP البعيدة
+(`/mcp`، عبر HTTP) وخوادم MCP المحلية التي تُشغَّل باستخدام `contextindex mcp` (stdio) وتستخدم قاعدة البيانات نفسها. لا يُحتفَظ إلا بالبيانات
+المجمّعة: أسماء الأدوات والنتائج الإجمالية والتوقيتات والأحجام، دون الوسيطات أو الموجّهات أو النتائج المُعادة.
+
+افتحها من الشريط الجانبي ضمن **المراقبة ← تحليلات MCP** (العنوان `/monitoring/mcp`). لا تظهر إلا للمسؤولين.
+وتربط [لوحة معلومات العمليات](./operations-dashboard) بهذه الصفحة من بطاقة *استدعاءات MCP (ساعة واحدة)*.
+
+## الصفحة {#the-page}
+
+<Screenshot
+  name="mcp-analytics/page"
+  alt="تحليلات MCP: عوامل التصفية والجلسات ونقطة نهاية MCP والمؤشرات الرئيسية لاستدعاءات الأدوات خلال الساعة الأخيرة"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'sessions'},
+    {n: 3, region: 'totals'},
+  ]}
+/>
+
+1. [عوامل التصفية](#filters).
+2. [الجلسات ونقطة نهاية MCP](#sessions-and-the-mcp-endpoint).
+3. [المؤشرات الرئيسية لاستدعاءات الأدوات](#key-figures)، تليها المخططات و[جدول الأدوات](#tools)
+   و[التفصيلات](#breakdowns).
+
+يتضمن رأس الصفحة <span class="ci-ui">تصدير CSV</span> (العرض الحالي، من
+`GET /api/v1/admin/monitoring/requests/export?format=csv&channel=mcp`) و<span class="ci-ui">تحديث</span>؛ ولا تُحدَّث الصفحة
+تلقائيًا. عند فتحها، تعرض آخر 24 ساعة مع التجميع حسب الأداة؛ وتُظهر لقطات الشاشة الساعة الأخيرة (`?range=1h`).
+
+## عوامل التصفية {#filters}
+
+<Screenshot
+  name="mcp-analytics/filters"
+  alt="عوامل تصفية تحليلات MCP: النطاق الزمني والتجميع حسب وآلية النقل والمستخدم والمشروع ومفتاح API وطريقة المصادقة ومعرّف عميل OAuth وأداة MCP والأزرار"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'group-by'},
+    {n: 3, region: 'transport'},
+    {n: 4, region: 'user'},
+    {n: 5, region: 'project'},
+    {n: 6, region: 'api-key'},
+    {n: 7, region: 'auth-method'},
+    {n: 8, region: 'client'},
+    {n: 9, region: 'tool'},
+    {n: 10, region: 'buttons'},
+  ]}
+/>
+
+| # | عامل التصفية | القيم | التأثير |
+|---|---|---|---|
+| 1 | <span class="ci-ui">النطاق الزمني</span> | نطاقات مسبقة الضبط و<span class="ci-ui">مخصص</span> | الافتراضي <span class="ci-ui">24 ساعة</span>. انظر [النطاق الزمني](./api-analytics#the-time-range). |
+| 2 | <span class="ci-ui">التجميع حسب</span> | <span class="ci-ui">نقطة النهاية / الأداة</span> (الافتراضي: الأداة)، <span class="ci-ui">آلية النقل</span>، <span class="ci-ui">المستخدم</span>، <span class="ci-ui">مفتاح API</span>، <span class="ci-ui">عميل OAuth</span>، <span class="ci-ui">تسمية العميل (مُبلَّغ عنها ذاتيًا)</span>، <span class="ci-ui">المستدعي</span>، <span class="ci-ui">المشروع</span>، <span class="ci-ui">رمز الحالة</span>، <span class="ci-ui">فئة الحالة</span>، <span class="ci-ui">طريقة المصادقة</span> | بُعد التجميع في [الجدول](#tools). |
+| 3 | <span class="ci-ui">آلية النقل</span> | <span class="ci-ui">جميع آليات النقل</span>، <span class="ci-ui">HTTP</span>، <span class="ci-ui">stdio (محلي)</span> | نقطة النهاية البعيدة أو خوادم stdio المحلية. |
+| 4 | <span class="ci-ui">المستخدم</span> | <span class="ci-ui">جميع المستخدمين</span> أو مستخدم واحد | |
+| 5 | <span class="ci-ui">المشروع</span> | <span class="ci-ui">جميع المشاريع</span> أو معرّف مشروع واحد | الاستدعاءات التي حددت هذا المشروع. |
+| 6 | <span class="ci-ui">مفتاح API</span> | <span class="ci-ui">جميع مفاتيح API</span> أو مفتاح واحد | |
+| 7 | <span class="ci-ui">طريقة المصادقة</span> | <span class="ci-ui">جميع الطرق</span>، <span class="ci-ui">مفتاح API</span>، <span class="ci-ui">رمز OAuth</span>، <span class="ci-ui">جلسة المتصفح</span>، <span class="ci-ui">محلي (stdio)</span>، <span class="ci-ui">أخرى</span> | يشير *محلي (stdio)* إلى استدعاءات خادم stdio محلي يعمل بهوية المستخدم المحلي. |
+| 8 | <span class="ci-ui">معرّف عميل OAuth</span> | نص | معرّف عميل OAuth المطابق تمامًا (انظر [عملاء OAuth](../administration/oauth-clients)). |
+| 9 | <span class="ci-ui">أداة MCP (الاسم الدقيق)</span> | نص، مثل `search_knowledge` | هذه الأداة فقط. تسردها صفحة [أدوات MCP](../mcp/tools). |
+| 10 | <span class="ci-ui">تطبيق عوامل التصفية</span>، <span class="ci-ui">مسح عوامل التصفية</span> | | تُطبَّق اختيارات القوائم فورًا، وقيم الحقول النصية عند استخدام <span class="ci-ui">تطبيق عوامل التصفية</span> أو الضغط على Enter. يعيد <span class="ci-ui">مسح عوامل التصفية</span> القيم الافتراضية. |
+
+## الجلسات ونقطة نهاية MCP {#sessions-and-the-mcp-endpoint}
+
+<Screenshot
+  name="mcp-analytics/sessions"
+  alt="جلسات stdio النشطة وعملاء HTTP النشطون وطلبات نقطة نهاية MCP وP95 لنقطة نهاية MCP"
+  marks={[
+    {n: 1, region: 'stdio'},
+    {n: 2, region: 'http'},
+    {n: 3, region: 'endpoint'},
+    {n: 4, region: 'endpoint-latency'},
+  ]}
+/>
+
+| # | المؤشر | ما يعرضه |
+|---|---|---|
+| 1 | <span class="ci-ui">جلسات stdio النشطة</span> | خوادم MCP المحلية التي تستخدم stdio <span class="ci-ui">مع استدعاءات في آخر 5 دقائق</span>. |
+| 2 | <span class="ci-ui">عملاء HTTP النشطون</span> | المستدعون المتميزون المصادَق عليهم الذين أرسلوا طلبات ناجحة إلى `/mcp` في آخر 5 دقائق. لا تحتفظ آلية النقل HTTP بجلسات، لذا يُحصي هذا المؤشر المستدعين، لا الاتصالات. |
+| 3 | <span class="ci-ui">طلبات نقطة نهاية MCP</span> | جميع طلبات HTTP إلى `/mcp` ضمن النطاق (قد يتطلب استدعاء أداة واحد عدة طلبات)، مع <span class="ci-ui">… حالات فشل المصادقة · … خاضعة لتقييد المعدل</span>. |
+| 4 | <span class="ci-ui">P95 لنقطة نهاية MCP</span> | المئين 95 لزمن استجابة نقطة النهاية، مع <span class="ci-ui">معدل الأخطاء …</span>. |
+
+يصف المؤشران 1 و2 دائمًا آخر 5 دقائق، أيًا كان النطاق. ويُخفى المؤشران 3 و4 عند تعيين عامل تصفية *أداة MCP*،
+لأن نقطة النهاية لا تعرف الأدوات. تتوفر تفاصيل طلبات نقطة النهاية في [تحليلات
+API](./api-analytics) ضمن القناة <span class="ci-ui">نقطة نهاية MCP (HTTP)</span>.
+
+## المؤشرات الرئيسية {#key-figures}
+
+<Screenshot
+  name="mcp-analytics/totals"
+  alt="المؤشرات الرئيسية لاستدعاءات الأدوات: الطلبات وحالات الفشل وزمن الاستجابة ومتوسط حجم الاستجابة والاستدعاءات المرفوضة وانتهاء المهلة والإلغاءات والمستدعون المتميزون والرموز المقدّرة"
+  marks={[
+    {n: 1, region: 'requests'},
+    {n: 2, region: 'failures'},
+    {n: 3, region: 'latency'},
+    {n: 4, region: 'payload'},
+    {n: 5, region: 'rejected'},
+    {n: 6, region: 'timeouts'},
+    {n: 7, region: 'callers'},
+    {n: 8, region: 'tokens'},
+  ]}
+/>
+
+المؤشرات من 1 إلى 7 هي مؤشرات [تحليلات الطلبات](./api-analytics#key-figures) نفسها، وتُحتسَب لكل **استدعاء أداة**: حالة الفشل هي استدعاء أداة
+انتهى بخطأ (مثل مستند غير موجود). المؤشر 8:
+
+| # | المؤشر | ما يعرضه |
+|---|---|---|
+| 8 | <span class="ci-ui">الرموز المقدّرة</span> | <span class="ci-ui">الأحرف المُعادة / 4 (تقدير)</span>: تقدير لكمية النص التي أعادتها الأدوات إلى النماذج اللغوية لدى العملاء. هذه قاعدة تقريبية شائعة للنص الإنجليزي، وليست عددًا محسوبًا باستخدام أداة تقسيم النص إلى رموز. |
+
+تلي المؤشرات [المخططات](./api-analytics#charts) نفسها الموجودة في تحليلات API، محسوبة لكل استدعاء أداة.
+
+## الأدوات {#tools}
+
+<Screenshot name="mcp-analytics/tools" alt="جدول الأعلى حسب نقطة النهاية / الأداة: كل أداة MCP مع الاستدعاءات ومعدلها ومعدل الأخطاء ومئينات زمن الاستجابة ومتوسط حجم الاستجابة والرموز المقدّرة" />
+
+يسرد <span class="ci-ui">الأعلى حسب …</span> مجموعات *التجميع حسب*، ويعرض افتراضيًا كل أداة (`search_knowledge` و`find_entities`
+و`get_document` وما إلى ذلك). الأعمدة هي نفسها في [جدول تحليلات API](./api-analytics#the-table)، مع
+<span class="ci-ui">الرموز المقدّرة</span> بدلًا من الطلبات المرفوضة. عند اختيار <span class="ci-ui">تسمية العميل (مُبلَّغ عنها ذاتيًا)</span>
+في *التجميع حسب*، يحمل كل صف عبارة <span class="ci-ui">مُبلَّغ عنه ذاتيًا (غير موثوق)</span>.
+
+## التفصيلات {#breakdowns}
+
+<Screenshot
+  name="mcp-analytics/breakdowns"
+  alt="استدعاءات الأدوات حسب آلية النقل وحسب العميل المصادَق عليه وحسب تسمية العميل وحسب المستخدم وحسب المشروع"
+  marks={[
+    {n: 1, region: 'transport'},
+    {n: 2, region: 'caller'},
+    {n: 3, region: 'client-label'},
+    {n: 4, region: 'user'},
+    {n: 5, region: 'project'},
+  ]}
+/>
+
+خمسة جداول صغيرة للاستدعاءات نفسها، يتضمن كل منها <span class="ci-ui">الطلبات</span> و<span class="ci-ui">معدل الأخطاء</span>
+و<span class="ci-ui">P95</span> و<span class="ci-ui">الرموز (تقديريًا)</span>، مع خمسة صفوف في كل صفحة:
+
+1. <span class="ci-ui">حسب آلية النقل</span>: `http` و`stdio`.
+2. <span class="ci-ui">حسب العميل المصادَق عليه</span>: <span class="ci-ui">عميل OAuth أو مفتاح API (يتحقق منه الخادم).</span>
+   تظهر الصفوف بصيغة <span class="ci-ui">عميل OAuth …</span> أو <span class="ci-ui">مفتاح API …</span> (اسم المفتاح) أو
+   <span class="ci-ui">المستخدم …</span>.
+3. <span class="ci-ui">حسب تسمية العميل</span>: <span class="ci-ui">اسم clientInfo الذي يبلّغ عنه عميل MCP عن نفسه؛ وهو غير متحقَّق منه.</span>،
+   ويحمل علامة <span class="ci-ui">مُبلَّغ عنه ذاتيًا (غير موثوق)</span>. في لقطة الشاشة، سمّى عميلان نفسيهما
+   `coding-agent` و`docs-assistant`. يمكن لأي عميل إرسال أي اسم، لذا لا تبنِ أي قرار عليه أبدًا؛ ويمكن تعطيل تسجيله
+   في [إعدادات المراقبة](../administration/monitoring).
+4. <span class="ci-ui">حسب المستخدم</span>.
+5. <span class="ci-ui">حسب المشروع</span>: المشاريع التي حددتها الاستدعاءات؛ وتظهر <span class="ci-ui">(لا شيء)</span> للاستدعاءات التي تشمل جميع
+   المشاريع.
+
+## الرسائل {#messages}
+
+| الرسالة | السبب | الحل |
+|---|---|---|
+| <span class="ci-msg">تعذّر تحميل التحليلات.</span> | تعذّرت قراءة قاعدة البيانات. | <span class="ci-ui">إعادة المحاولة</span>؛ تحقّق من سجل الخادم. |
+| <span class="ci-ui">لا توجد طلبات في هذه الفترة.</span>، <span class="ci-ui">لا توجد بيانات.</span> | لا توجد استدعاءات أدوات ضمن النطاق أو بعوامل التصفية هذه. | اختر نطاقًا أطول أو <span class="ci-ui">مسح عوامل التصفية</span>. إذا لم تظهر استدعاءات عميل مطلقًا، فتحقّق من اتصاله بهذا الخادم (انظر [توصيل عميل](../mcp/connect-a-client)) ومن تفعيل المراقبة. |
+| كثرة الطلبات <span class="ci-ui">المرفوضة (429، 401/403)</span> | عميل يستخدم مفتاحًا أو رمزًا غير صحيح أو منتهي الصلاحية أو ملغى، أو عميل تجاوز حد المعدل (`ContextIndex:RateLimiting:ApiRequestsPerMinute`؛ وافتراضيًا `ContextIndex:RemoteMcp:RequestsPerMinute`، بمعدل 240 طلبًا في الدقيقة لكل مفتاح API أو مستخدم أو عنوان). | زوّد العميل بمفتاح صالح ([الوصول عبر API](./api-access)) أو رمز صالح؛ وارفع الحد إذا كانت الاستدعاءات مشروعة. |
+
+## حالات الاستخدام {#use-cases}
+
+- **ما الأدوات التي يستخدمها الوكلاء؟** العرض الافتراضي، على مدى <span class="ci-ui">7 أيام</span>: غالبًا ما تعني كثرة استدعاءات `search_knowledge` مع
+  قلة استدعاءات `get_document` أن نتائج البحث تجيب عن السؤال بالفعل.
+- **عميل يستهلك الكثير من الرموز.** رتّب الأدوات حسب <span class="ci-ui">الرموز المقدّرة</span>، ثم صفِّ النتائج حسب مفتاح API الخاص به: يمكن للعميل
+  تقييد نتائج `get_document` الكبيرة باستخدام `maxLines`.
+- **من لا يزال يستخدم الخادم المحلي؟** اختر <span class="ci-ui">stdio (محلي)</span> في <span class="ci-ui">آلية النقل</span> وراجع
+  <span class="ci-ui">جلسات stdio النشطة</span>.
+- **أخطاء أداة واحدة.** أدخل الأداة في <span class="ci-ui">أداة MCP (الاسم الدقيق)</span> واختر التجميع حسب
+  <span class="ci-ui">المشروع</span>.
+
+## صفحات ذات صلة {#related-pages}
+
+- [تحليلات API](./api-analytics): النطاق الزمني والمؤشرات والمخططات المشتركة، وطلبات HTTP لنقطة نهاية MCP.
+- [MCP](../mcp/) و[أدوات MCP](../mcp/tools).
+- [MCP البعيد](../mcp/remote-mcp).
+- [لوحة معلومات العمليات](./operations-dashboard).

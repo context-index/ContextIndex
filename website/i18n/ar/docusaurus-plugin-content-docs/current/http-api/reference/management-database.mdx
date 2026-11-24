@@ -1,0 +1,220 @@
+---
+title: قاعدة بيانات الإدارة
+description: نقاط نهاية قاعدة بيانات الإدارة في واجهة HTTP API الخاصة بـ ContextIndex، مع متطلبات الوصول والمعلمات ومحتويات الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+toc_max_heading_level: 2
+---
+
+قاعدة بيانات المستخدمين والإعدادات والمشاريع: قاعدة البيانات المستخدمة، واختبار قاعدة بيانات أخرى واختيار قاعدة بيانات جديدة يسري استخدامها بعد إعادة التشغيل. يتطلب الوصول جلسة مسؤول. التفاصيل: [قاعدة البيانات](../../administration/database).
+
+كيفية قراءة هذه الصفحة وأمثلة `curl`: [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/admin/database`](#get-admin-database) | قاعدة بيانات الإدارة المستخدمة حاليًا واختيار محفوظ ينتظر إعادة التشغيل (وليس سلسلة اتصال أبدًا). | مسؤول |
+| [`POST /api/v1/admin/database/test`](#post-admin-database-test) | اختبار قاعدة بيانات إدارة: إمكانية الوصول، والدعم، وpgvector، ومع PostgreSQL ما إذا كان الدور قادرًا على إنشاء قواعد البيانات (CREATEDB). | مسؤول |
+| [`PUT /api/v1/admin/database/selection`](#put-admin-database-selection) | اختيار قاعدة بيانات الإدارة (يسري بعد إعادة التشغيل؛ تبدأ قاعدة البيانات الجديدة فارغة ولا يُرحَّل أي شيء). | مسؤول |
+
+## `GET /api/v1/admin/database` {#get-admin-database}
+
+قاعدة بيانات الإدارة المستخدمة حاليًا واختيار محفوظ ينتظر إعادة التشغيل (وليس سلسلة اتصال أبدًا).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/database"
+```
+
+## `POST /api/v1/admin/database/test` {#post-admin-database-test}
+
+اختبار قاعدة بيانات إدارة: إمكانية الوصول، والدعم، وpgvector، ومع PostgreSQL ما إذا كان الدور قادرًا على إنشاء قواعد البيانات (CREATEDB).
+
+success=false مع canCreateDatabases=false وprivilege (الإصلاح ALTER ROLE ... CREATEDB;) عندما لا يستطيع دور PostgreSQL إنشاء قواعد البيانات: يمكن أن يحصل كل مشروع على قاعدة بيانات خاصة به. يُنشئ useSavedConnection=true الاتصال على الخادم من اتصال PostgreSQL المحفوظ (لا تُعاد كلمة المرور أبدًا).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`ManagementDatabaseRequest`](#schema-managementdatabaserequest) |
+
+مثال (PostgreSQL عبر الاتصال المحفوظ):
+
+```json
+{
+  "provider": "postgresql",
+  "useSavedConnection": true,
+  "databaseName": "contextindex"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ManagementDatabaseTestResult`](#schema-managementdatabasetestresult) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"provider":"postgresql","useSavedConnection":true,"databaseName":"contextindex"}' \
+  "http://127.0.0.1:5184/api/v1/admin/database/test"
+```
+
+## `PUT /api/v1/admin/database/selection` {#put-admin-database-selection}
+
+اختيار قاعدة بيانات الإدارة (يسري بعد إعادة التشغيل؛ تبدأ قاعدة البيانات الجديدة فارغة ولا يُرحَّل أي شيء).
+
+لا يُنقل المستخدمون والإعدادات ومفاتيح API والمشاريع والسجل. يُرفض دور PostgreSQL الذي لا يستطيع إنشاء قواعد البيانات بالرمز 409 مع الرمز create-database-privilege-missing؛ وكذلك 409 عندما تكون قاعدة البيانات محددة في الإعدادات.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`ManagementDatabaseRequest`](#schema-managementdatabaserequest) |
+
+مثال (PostgreSQL عبر الاتصال المحفوظ):
+
+```json
+{
+  "provider": "postgresql",
+  "useSavedConnection": true,
+  "databaseName": "contextindex"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ManagementDatabaseView`](#schema-managementdatabaseview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"provider":"postgresql","useSavedConnection":true,"databaseName":"contextindex"}' \
+  "http://127.0.0.1:5184/api/v1/admin/database/selection"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `ManagementDatabaseRequest` {#schema-managementdatabaserequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `provider` | string، يقبل null | لا |  |
+| `useSavedConnection` | boolean | لا |  |
+| `databaseName` | string، يقبل null | لا |  |
+| `connectionString` | string، يقبل null | لا |  |
+
+### `ManagementDatabaseTestResult` {#schema-managementdatabasetestresult}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `success` | boolean | نعم |  |
+| `message` | string | نعم |  |
+| `canCreateDatabases` | boolean، يقبل null | نعم |  |
+| `privilege` | string، يقبل null | نعم |  |
+| `setupFacts` | [`PostgresSetupFacts`](#schema-postgressetupfacts)، يقبل null | لا |  |
+| `pgvectorIssue` | string، يقبل null | لا |  |
+
+### `ManagementDatabaseView` {#schema-managementdatabaseview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `provider` | string | نعم |  |
+| `source` | string | نعم |  |
+| `lockedByConfiguration` | boolean | لا |  |
+| `pendingProvider` | string، يقبل null | لا |  |
+| `pendingSavedAt` | string (date-time)، يقبل null | لا |  |
+| `pendingSavedBy` | string، يقبل null | لا |  |
+| `restartRequired` | boolean | لا |  |
+
+### `PostgresSetupFacts` {#schema-postgressetupfacts}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `majorVersion` | integer (int32) | لا |  |
+| `version` | string | لا |  |
+| `versionText` | string، يقبل null | لا |  |
+| `platform` | string، يقبل null | لا |  |
+| `operatingSystem` | string | لا |  |
+| `distribution` | string، يقبل null | لا |  |
+| `managedService` | string، يقبل null | لا |  |
+| `role` | string، يقبل null | لا |  |
+| `superuser` | boolean | لا |  |
+| `pgvectorStatus` | string | لا |  |
+| `pgvectorVersion` | string، يقبل null | لا |  |
+| `pgvectorTrusted` | boolean، يقبل null | لا |  |
+| `pgvectorInTemplate1` | boolean، يقبل null | لا |  |
+| `host` | string، يقبل null | لا |  |
+| `port` | integer (int32) | لا |  |
+
+{/* END GENERATED API REFERENCE */}

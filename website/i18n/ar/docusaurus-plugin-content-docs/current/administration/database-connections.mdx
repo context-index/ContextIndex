@@ -1,0 +1,219 @@
+---
+title: "اتصالات قواعد البيانات"
+description: "اتصال PostgreSQL الذي يهيّئ قواعد بيانات المشاريع، وقاعدة بيانات المشاريع الجديدة، وقائمة قواعد بيانات المشاريع واستخدام الاتصالات مع حدود الخادم."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+لكل مشروع **قاعدة بيانات مشروع** خاصة به تحتوي على فهرسه. وهي ملف SQLite في دليل البيانات، أو قاعدة بيانات مستقلة على
+خادم PostgreSQL مع pgvector. تحتفظ صفحة **اتصالات قواعد البيانات** باتصال PostgreSQL الوحيد الذي ينشئ قواعد البيانات هذه ويفتحها،
+وتتيح اختيار قاعدة بيانات المشاريع الجديدة وعرض جميع قواعد بيانات المشاريع مع صحتها. افتحها من الشريط الجانبي ضمن
+**الإدارة ← اتصالات قواعد البيانات** (العنوان `/admin/database-connections`). لا يراها إلا المسؤولون. العنوان الفرعي:
+<span class="ci-ui">اتصال PostgreSQL الذي يهيّئ قواعد بيانات المشاريع، وقاعدة بيانات المشاريع الجديدة، وجميع قواعد بيانات المشاريع.</span>
+
+<Screenshot
+  name="database-connections/page"
+  alt="صفحة اتصالات قواعد البيانات: اتصال PostgreSQL وقاعدة بيانات المشاريع الجديدة والرابط إلى قاعدة بيانات الإدارة"
+  marks={[
+    {n: 1, region: 'connection'},
+    {n: 2, region: 'defaults'},
+    {n: 3, region: 'management'},
+  ]}
+/>
+
+1. <span class="ci-ui">اتصال PostgreSQL</span>: الخادم والأدوار وTLS ([أدناه](#the-postgresql-connection)). تعرض الشارة
+   على اليمين <span class="ci-ui">غير مُعدّ</span> أو <span class="ci-ui">لم يُختبر بعد</span> أو <span class="ci-ui">اختُبر …</span> (باللون الأخضر عند نجاح الاختبار الأخير).
+2. <span class="ci-ui">المشاريع الجديدة</span>: <span class="ci-ui">قاعدة البيانات التي يستخدمها معالج المشروع وواجهة API عندما لا يُختار مزوّد.</span> ([أدناه](#new-projects)).
+3. <span class="ci-ui">قاعدة بيانات الإدارة</span>: <span class="ci-ui">يُخزَّن المستخدمون والمشاريع والأذونات والإعدادات والتدقيق والمهام بشكل منفصل عن قواعد بيانات المشاريع.</span> يفتح <span class="ci-ui">إعدادات قاعدة بيانات الإدارة</span>
+   صفحة [قاعدة البيانات](./database).
+
+في أسفل الصفحة: <span class="ci-ui">قواعد بيانات المشاريع</span> و<span class="ci-ui">الاتصالات</span>.
+
+## اتصال PostgreSQL {#the-postgresql-connection}
+
+<span class="ci-ui">إعدادات الخادم وبيانات الاعتماد وTLS المستخدمة لإنشاء قواعد بيانات المشاريع والوصول إليها.</span>
+<span class="ci-ui">يحتفظ ContextIndex باتصال واحد بالضبط لكل نوع من قواعد البيانات. عدّله أو استبدله هنا؛ لا يمكن إنشاء اتصال PostgreSQL ثانٍ.</span>
+
+<Screenshot
+  name="database-connections/form"
+  alt="نموذج اتصال PostgreSQL: المضيف والمنفذ ومستخدم التهيئة وكلمة المرور ومستخدم وقت التشغيل ووضع TLS والتحقق من الشهادة وشهادة الجذر والمهلة وقاعدة بيانات الصيانة واختبار التهيئة والأزرار"
+  marks={[
+    {n: 1, region: 'host'},
+    {n: 2, region: 'port'},
+    {n: 3, region: 'user'},
+    {n: 4, region: 'password'},
+    {n: 5, region: 'runtime-user'},
+    {n: 6, region: 'tls'},
+    {n: 7, region: 'validation'},
+    {n: 8, region: 'root'},
+    {n: 9, region: 'timeout'},
+    {n: 10, region: 'maintenance'},
+    {n: 11, region: 'probe'},
+    {n: 12, region: 'buttons'},
+  ]}
+/>
+
+| # | الحقل | الافتراضي | ملاحظات |
+|---|---|---|---|
+| | <span class="ci-ui">اسم الاتصال</span> | `PostgreSQL` | للقراءة فقط: <span class="ci-ui">يوجد اتصال PostgreSQL واحد بالضبط؛ ويمكنه تهيئة العديد من قواعد بيانات المشاريع.</span> |
+| 1 | <span class="ci-ui">اسم المضيف أو عنوان IP</span> | | مطلوب، بحد أقصى 253 حرفًا. |
+| 2 | <span class="ci-ui">المنفذ</span> | 5432 | 1–65535. |
+| 3 | <span class="ci-ui">مستخدم التهيئة</span> | | <span class="ci-ui">يحتاج إلى CREATEDB؛ ويملك قواعد بيانات المشاريع ومخططاتها.</span> يمكن استخدام مستخدم فائق، لكن لا يُوصى بذلك. |
+| 4 | <span class="ci-ui">كلمة المرور</span> | | <span class="ci-ui">تُخزَّن مشفّرة؛ ولا تُعرض مرة أخرى أبدًا.</span> بعد الحفظ: <span class="ci-ui">•••••• (مخزَّنة)</span> و<span class="ci-ui">اتركه فارغًا للإبقاء على كلمة المرور المخزَّنة. لا تُعرض كلمات المرور المحفوظة مرة أخرى أبدًا.</span> |
+| 5 | <span class="ci-ui">مستخدم وقت التشغيل (موصى به)</span> و<span class="ci-ui">كلمة مرور وقت التشغيل</span> | فارغ | <span class="ci-ui">دور مقيَّد دون CREATEDB لجميع عمليات القراءة والكتابة؛ فارغ = مستخدم التهيئة.</span> يجب أن يختلف عن مستخدم التهيئة. |
+| 6 | <span class="ci-ui">وضع SSL/TLS</span> | <span class="ci-ui">اشتراط</span> | <span class="ci-ui">تفضيل (TLS عند توفره)</span>، <span class="ci-ui">تعطيل (غير مشفّر)</span>. <span class="ci-ui">اشترط TLS للخوادم التي يُوصل إليها عبر شبكة.</span> |
+| 7 | <span class="ci-ui">التحقق من الشهادة</span> | <span class="ci-ui">جهة إصدار الشهادات واسم المضيف</span> | <span class="ci-ui">جهة إصدار الشهادات</span>، <span class="ci-ui">لا شيء (التشفير فقط)</span>. متاح فقط مع اشتراط. |
+| 8 | <span class="ci-ui">شهادة الجذر</span> | <span class="ci-ui">مخزن الثقة في نظام التشغيل</span> | <span class="ci-ui">الشهادات (.crt, .pem, .cer) في مجلد الشهادات ضمن دليل البيانات.</span> |
+| 9 | <span class="ci-ui">مهلة الاتصال</span> | 15 s | 1–300 s. |
+| 10 | <span class="ci-ui">قاعدة بيانات الصيانة</span> | `postgres` | <span class="ci-ui">تُستخدم للفحوصات على مستوى الخادم ولـ CREATE DATABASE (عادةً postgres).</span> |
+| 11 | <span class="ci-ui">السماح باختبار التهيئة</span> | متوقف | <span class="ci-ui">ينشئ الاختبار قاعدة بيانات مؤقتة (ci_probe_…)، ويفعّل pgvector، وينشئ جدولًا ويستخدمه، ثم يزيل قاعدة البيانات مرة أخرى. بدون ذلك لا يُعدَّل الخادم أبدًا.</span> يطلب التأكيد أولًا: <span class="ci-ui">ينشئ الاختبار قاعدة بيانات مؤقتة على الخادم ثم يزيلها. هل تريد المتابعة؟</span> |
+| 12 | الأزرار | | <span class="ci-ui">اختبار الاتصال</span> (القيم في النموذج، دون حفظها)، و<span class="ci-ui">حفظ التغييرات</span>، وبعد الحفظ <span class="ci-ui">إعادة اختبار الاتصال المحفوظ</span> و<span class="ci-ui">إزالة الاتصال</span>. |
+
+تجد شرح أوضاع TLS في [إعداد التشغيل الأول](../getting-started/first-run-setup#tls-modes).
+
+**يُجرى الاختبار قبل الحفظ.** لا يُحفظ اتصال جديد إلا إذا كان مستخدم التهيئة يستطيع إنشاء قواعد بيانات؛ وإلا فتظهر الرسالة
+<span class="ci-msg">لم يتم حفظ اتصال PostgreSQL. لا يستطيع '…' إنشاء قواعد بيانات. يمكن أن يحصل كل مشروع على قاعدة بيانات PostgreSQL
+خاصة به، لذا يحتاج هذا الدور إلى CREATEDB. امنحه هذه الصلاحية باستخدام: ALTER ROLE … CREATEDB;</span> وتوضح الفحوص طريقة الإصلاح. عند الحفظ:
+<span class="ci-ui">تم حفظ اتصال PostgreSQL.</span>
+
+أسفل الأزرار: <span class="ci-ui">آخر فحص … (…): ….</span>، مثلًا *آخر فحص قبل 5 دقائق (تلقائي): جاهز لتجهيز
+قواعد بيانات المشاريع.* (<span class="ci-ui">تلقائي</span> أو <span class="ci-ui">عند الحفظ</span> أو <span class="ci-ui">اختبار يدوي</span>؛ <span class="ci-ui">جاهز لتجهيز قواعد بيانات المشاريع</span> أو <span class="ci-ui">غير جاهز (راجع الفحوص)</span>)، و<span class="ci-ui">يُفحص تلقائيًا كل … دقيقة؛ ويُخطَر المسؤولون عند فشل الفحص.</span> تُضبط الفترة عبر `ContextIndex:Storage:ConnectorCheckIntervalMinutes` (القيمة الافتراضية 60، والحد الأدنى 5)؛ وعند ضبطها على 0:
+<span class="ci-ui">الفحوص التلقائية متوقفة (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</span> يؤدي فشل فحص تلقائي
+إلى إصدار الإشعار *فشل فحص اتصال PostgreSQL* ([الإشعارات](./notifications#event-types)).
+
+### الفحوص {#the-checks}
+
+<Screenshot
+  name="database-connections/checks"
+  alt="فحوص اتصال PostgreSQL المحفوظ: الاتصال وتسجيل الدخول والإصدار وCREATEDB وpgvector وTLS ودور وقت التشغيل وقواعد بيانات المشاريع"
+/>
+
+يعرض كل اختبار الفحوص ونتائجها: إمكانية الوصول، وتسجيل الدخول، والإصدار، وCREATEDB، وpgvector، وملكية المخططات، وTLS، ودور وقت
+التشغيل، وقواعد بيانات المشاريع الحالية، واختبار التهيئة عند السماح به. تجد شرح كل فحص ورسالة في
+[ما الذي يفحصه اختبار الاتصال](../getting-started/first-run-setup#what-test-connection-checks)؛ وشرح حالة غياب pgvector في
+[pgvector غير متاح](../troubleshooting/pgvector-not-available).
+
+### دليل «طريقة الإصلاح» الخاص بـ pgvector {#the-pgvector-how-to-fix-guide}
+
+عندما يكشف الاختبار أن pgvector غير موجود أو لا يمكن تفعيله في قواعد البيانات الجديدة، يظهر دليل قابل للطي بعنوان <span class="ci-ui">طريقة الإصلاح</span> أسفل الفحص الذي فشل:
+
+1. <span class="ci-ui">تم الاكتشاف: PostgreSQL … على ….</span> مع بيان ما إذا كان الدور الذي سجّل الدخول مستخدمًا فائقًا
+   (المعلومات التي اكتشفها الاختبار عن الخادم).
+2. <span class="ci-ui">1. ثبّت pgvector على الخادم</span>، عندما لا يكون pgvector مثبّتًا: علامة تبويب لكل طريقة — Windows،
+   وDebian/Ubuntu، وRHEL/Fedora، وmacOS، وDocker، وخدمة سحابية مُدارة، وطلب المساعدة من مساعد ذكاء اصطناعي — مع عرض
+   <span class="ci-ui">الموصى به لهذا الخادم: …</span> أولًا والأوامر المناسبة لإصدار PostgreSQL المكتشف.
+   ويربط النص <span class="ci-ui">منصات أخرى (FreeBSD وAlpine وconda والبناء من المصدر): راجع ملاحظات تثبيت pgvector:</span>
+   بملف README الخاص بـ pgvector.
+3. <span class="ci-ui">2. فعّله لقواعد بيانات المشاريع الجديدة</span>: <span class="ci-ui">أنشئ الامتداد مرة واحدة بصفتك مستخدمًا فائقًا في قاعدة البيانات template1. تُنسخ كل قاعدة بيانات جديدة من template1 فترثه:</span> مع SQL وأمر `psql`
+   لهذا الخادم واستعلام للتحقق من النتيجة (<span class="ci-ui">تحقّق من النتيجة في template1:</span>). عندما يكون pgvector مثبّتًا
+   لكنه غير قابل للاستخدام: <span class="ci-ui">pgvector … مثبّت على الخادم، لكن قواعد بيانات المشاريع الجديدة لا يمكنها تفعيله بعد: فهو ليس امتدادًا موثوقًا، والدور … ليس مستخدمًا فائقًا، وtemplate1 لا يحتويه.</span>
+4. يعيد <span class="ci-ui">الاختبار مجددًا</span> تشغيل الاختبار.
+
+تجد الخطوات نفسها، مع مزيد من التفاصيل، في [pgvector غير متاح](../troubleshooting/pgvector-not-available).
+
+### إزالة الاتصال {#remove-the-connection}
+
+يعرض <span class="ci-ui">إزالة الاتصال</span> السؤال <span class="ci-ui">هل تريد إزالة اتصال PostgreSQL؟ لا يمكن إزالته إلا عندما لا يستخدم أي مشروع قاعدة بيانات PostgreSQL.</span> ما دامت المشاريع تستخدمه: <span class="ci-msg">ملف تعريف الاتصال مستخدم في … مشروع (…). انقلها إلى قاعدة بيانات أخرى أولًا.</span> بعد الإزالة: <span class="ci-ui">تمت إزالة اتصال PostgreSQL.</span>
+
+## المشاريع الجديدة {#new-projects}
+
+<span class="ci-ui">قاعدة بيانات المشاريع الجديدة</span>:
+
+| الخيار | تلميح |
+|---|---|
+| <span class="ci-ui">SQLite</span> (افتراضي) | <span class="ci-ui">ملف SQLite مُدار في دليل البيانات؛ لا يتطلب إعدادًا.</span> |
+| <span class="ci-ui">PostgreSQL</span> | <span class="ci-ui">قاعدة بيانات منفصلة على خادم PostgreSQL (pgvector، فهرسة متزامنة).</span> معطَّل حتى يُحفظ اتصال يستطيع مستخدمه إنشاء قواعد بيانات. |
+| <span class="ci-ui">قاعدة بيانات مشتركة</span> | <span class="ci-ui">وضع التوافق: الجداول المشتركة في قاعدة بيانات الإدارة.</span> متاح فقط مع `ContextIndex:Storage:AllowSharedStorage=true`؛ وإلا: <span class="ci-ui">قاعدة البيانات المشتركة متاحة للمشاريع الجديدة في وضع التوافق فقط (ContextIndex:Storage:AllowSharedStorage).</span> |
+
+يحفظ <span class="ci-ui">حفظ الإعداد الافتراضي</span> الاختيار (<span class="ci-ui">تم الحفظ.</span>، إجراء التدقيق `storage.defaults-updated`).
+يؤدي اختيار PostgreSQL إلى اختبار الاتصال أولًا. ويظل بإمكانك اختيار قاعدة بيانات أخرى لكل مشروع في معالج المشروع.
+
+## قواعد بيانات المشاريع {#project-databases}
+
+<Screenshot
+  name="database-connections/project-databases"
+  alt="قائمة قواعد بيانات المشاريع مع المزوّد والحالة والملف ووقت الإنشاء والصحة"
+/>
+
+<span class="ci-ui">قواعد البيانات النشطة وقواعد البيانات المحفوظة بعد تغيير أو حذف مشروع.</span>
+
+| العمود | المحتوى |
+|---|---|
+| <span class="ci-ui">المشروع</span> | معرّف المشروع (يفتح المشروع). |
+| <span class="ci-ui">مزوّد قاعدة البيانات</span> | SQLite أو PostgreSQL أو قاعدة بيانات مشتركة. |
+| <span class="ci-ui">الحالة</span> | <span class="ci-ui">نشط</span> أو <span class="ci-ui">قيد التحضير</span> أو <span class="ci-ui">قيد التهيئة</span> أو <span class="ci-ui">موقوفة</span> (محفوظة بعد تغيير قاعدة البيانات أو حذف المشروع) أو <span class="ci-ui">فشل</span>. |
+| <span class="ci-ui">ملف قاعدة البيانات أو اسمها</span> | ملف SQLite أو اسم قاعدة بيانات PostgreSQL. |
+| <span class="ci-ui">تاريخ الإنشاء</span> | وقت إنشائها. |
+| <span class="ci-ui">صحة قاعدة البيانات</span> | <span class="ci-ui">سليم</span> أو <span class="ci-ui">غير متاح</span> (يظهر الخطأ في تلميح) أو <span class="ci-ui">لم يُفحص</span>. |
+
+عند عدم وجود مشاريع: <span class="ci-ui">لا توجد قواعد بيانات مشاريع بعد.</span> يمكنك نقل مشروع إلى قاعدة بيانات أخرى باستخدام *تغيير قاعدة البيانات* في
+صفحة المشروع ([المشاريع](../user-guide/projects)).
+
+## الاتصالات {#connections}
+
+<Screenshot
+  name="database-connections/usage"
+  alt="قسم الاتصالات مع SQLite: ملف قاعدة بيانات الإدارة وحجمه ووضع السجل والمهلات وقواعد بيانات المشاريع SQLite"
+  marks={[
+    {n: 1, region: 'sqlite'},
+    {n: 2, region: 'journal'},
+    {n: 3, region: 'no-postgres'},
+  ]}
+/>
+
+<span class="ci-ui">مجمّعات الاتصال في هذه العملية والاتصالات المستخدمة وحدود الخادم. لا تُعرض كلمات المرور ولا سلاسل الاتصال أبدًا.</span> يُعيد <span class="ci-ui">تحديث</span> قراءتها.
+
+1. <span class="ci-ui">قاعدة بيانات الإدارة SQLite</span>: <span class="ci-ui">الملف</span>، <span class="ci-ui">الحجم</span>،
+   <span class="ci-ui">مهلة الانشغال</span>، <span class="ci-ui">مهلة الأمر</span> و<span class="ci-ui">قواعد بيانات المشاريع SQLite</span> (عددها ومجلدها). <span class="ci-ui">لا يوجد في SQLite حد لاتصالات الخادم. في وضع WAL تواصل عمليات البحث القراءة أثناء كتابة الفهرسة، وتُعاد محاولة قاعدة البيانات المقفلة حتى تنتهي المهلات.</span>
+2. <span class="ci-ui">وضع السجل (Journal)</span>: الوضع المتوقع هو `WAL` (باللون الأخضر)؛ ويُعرض أي وضع آخر باللون الكهرماني.
+3. <span class="ci-ui">لا يُستخدم أي خادم PostgreSQL: قاعدة بيانات الإدارة وقواعد بيانات المشاريع ملفات SQLite.</span>
+
+عند استخدام PostgreSQL، يظهر لكل خادم قسم <span class="ci-ui">خادم PostgreSQL …</span> مع إصداره:
+
+| الجزء | المحتوى |
+|---|---|
+| <span class="ci-ui">عمليات ContextIndex</span> | <span class="ci-ui">مضيفو الويب وأوامر CLI وخوادم MCP عبر stdio المتصلة في الوقت نفسه. لكل عملية مجمّعاتها الخاصة، ويتشارك عملها في الخلفية هذه المجمّعات.</span> أدخل عدد العمليات التي تعمل في الوقت نفسه (1–1000)؛ ويُستخدم هذا العدد لحساب ميزانية الاتصالات أدناه. |
+| البطاقات | <span class="ci-ui">الحد الأقصى للاتصالات</span> (`max_connections`)، <span class="ci-ui">الاتصالات المحجوزة</span>، <span class="ci-ui">الاتصالات المتاحة</span>، <span class="ci-ui">المستخدمة على الخادم</span> (<span class="ci-ui">منها … لـ ContextIndex</span>) و<span class="ci-ui">أسوأ حالة لكل عملية</span>. |
+| <span class="ci-ui">مجمّعات الاتصال</span> | لكل مجمّع (<span class="ci-ui">قاعدة بيانات الإدارة</span>، <span class="ci-ui">جداول المعرفة المشتركة</span>، <span class="ci-ui">قواعد بيانات المشاريع</span>، <span class="ci-ui">مالك المخطط (DDL فقط)</span>): عدد المجمّعات والحجم والمهلات ومدة بقاء الاتصالات الخاملة وتعدد الإرسال واسم التطبيق وعدد الاتصالات قيد الاستخدام / الخاملة وأسوأ حالة. |
+| <span class="ci-ui">جلسات الخادم</span> | <span class="ci-ui">جلسات قواعد بيانات ContextIndex حسب التطبيق والحالة، من جميع العمليات (pg_stat_activity).</span> عند غياب الإذن: <span class="ci-ui">لا يرى هذا الدور حالة جلسات الأدوار الأخرى. امنحه pg_read_all_stats لرؤيتها.</span> |
+
+| الرسالة | حل |
+|---|---|
+| <span class="ci-ui">أسوأ حالة … اتصالًا لـ … عمليات؛ والخادم يقبل ….</span> | لا يلزم اتخاذ أي إجراء. |
+| <span class="ci-ui">قد تنفد اتصالات الخادم</span> — <span class="ci-ui">في أسوأ الحالات تحتاج … عمليات إلى … اتصالًا، لكن الخادم يقبل … فقط (max_connections مطروحًا منه الاتصالات المحجوزة). عندها تفشل الاتصالات الجديدة برسالة «too many clients».</span> | <span class="ci-ui">خفّض Maximum Pool Size في سلسلة اتصال قاعدة بيانات الإدارة (مثلًا Maximum Pool Size=20).</span> / <span class="ci-ui">خفّض ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (حاليًا …) أو ContextIndex:Storage:PostgresMaxOpenDatabases (حاليًا …).</span> / <span class="ci-ui">ارفع max_connections على الخادم (حاليًا …) أو ضع أمامه مجمّع اتصالات مثل PgBouncer.</span> / <span class="ci-ui">شغّل عددًا أقل من عمليات ContextIndex على هذا الخادم في الوقت نفسه.</span> |
+| <span class="ci-ui">… من … اتصالًا متاحًا على الخادم مستخدمة الآن.</span> | عند استخدام 80 % أو أكثر: افحص العملاء الآخرين المتصلين بالخادم. |
+| <span class="ci-ui">تعذّرت قراءة إحصاءات اتصالات الخادم. التفاصيل في سجل الخادم.</span> | افحص سجل الخادم. |
+
+بالإعدادات الافتراضية، تستخدم العملية الواحدة لقواعد بيانات المشاريع بحد أقصى 14 قاعدة بيانات مشروع × (5 اتصالات في المجمّع + 1) = 84 اتصالًا
+(`ContextIndex:Storage:PostgresMaxOpenDatabases` = 14، `PostgresMaxPoolSizePerDatabase` = 5)، ويبقى الإجمالي، مع اتصالات قاعدة بيانات الإدارة، أقل من القيمة الافتراضية
+`max_connections` في PostgreSQL البالغة 100.
+
+## الرسائل والحلول {#messages-and-solutions}
+
+| الرسالة | السبب | حل |
+|---|---|---|
+| <span class="ci-msg">أدخل اسم مضيف أو عنوان IP.</span> | اسم المضيف فارغ أو غير صالح. | |
+| <span class="ci-msg">أدخل اسم دور PostgreSQL صالحًا.</span> | اسم المستخدم غير صالح. | 63 حرفًا بحد أقصى. |
+| <span class="ci-msg">كلمة المرور مطلوبة.</span> | اتصال جديد بلا كلمة مرور. | |
+| <span class="ci-msg">يجب أن يختلف دور وقت التشغيل عن دور التهيئة (أو أن يُترك فارغًا).</span> | المستخدم نفسه في الحالتين. | اترك مستخدم التشغيل فارغًا أو استخدم دورًا آخر. |
+| <span class="ci-msg">اختر ملف شهادة من مجلد الشهادات في دليل البيانات.</span> | ملف الشهادة الجذرية غير موجود. | ضع الملف في `<data>/certificates` وأعد التحميل. |
+| <span class="ci-msg">يجب أن تكون مهلة الاتصال بين 1 و300 ثانية.</span> | | |
+| <span class="ci-msg">أدخل اسم قاعدة بيانات صالحًا.</span> | قاعدة بيانات الصيانة غير صالحة. | |
+| <span class="ci-msg">يوجد بالفعل ملف تعريف اتصال …. عدّله أو استبدله؛ لا يُسمح بملف تعريف ثانٍ.</span> | أنشأ مسؤولان ملفًا في الوقت نفسه. | أعد تحميل الصفحة. |
+| <span class="ci-msg">غيّر شخص آخر ملف تعريف الاتصال. أعد تحميله وطبّق تغييراتك مرة أخرى.</span> | تغيير متزامن. | أعد التحميل. |
+| <span class="ci-msg">يلزم إذن المسؤول لإدارة اتصالات قواعد البيانات.</span> | لست مسؤولًا. | |
+
+## حالات الاستخدام {#use-cases}
+
+- **المشاريع الكبيرة على PostgreSQL والبقية على SQLite.** احفظ الاتصال، وأبقِ SQLite الخيار الافتراضي، وانقل المشاريع الكبيرة
+  باستخدام *تغيير قاعدة البيانات*. يقترح ContextIndex ذلك: يظهر الإشعار *مشروع SQLite كبير* بدءًا من 50,000 مقطع أو 1 GB
+  (`ContextIndex:Storage:LargeSqliteProjectChunks`، `LargeSqliteProjectSizeMb`).
+- **الحد الأدنى من الامتيازات.** أنشئ دور تهيئة لديه `CREATEDB` (من دون امتيازات المستخدم الفائق)، ودور تشغيل منفصلًا من دون هذا الامتياز.
+- **خادم PostgreSQL مُدار في السحابة.** وضع TLS «اشتراط» مع التحقق من صحة الشهادة، والشهادة الجذرية لمزوّد الخدمة في
+  `<data>/certificates`، مع تفعيل pgvector؛ راجع [PostgreSQL](../installation/postgresql).
+
+## صفحات ذات صلة {#related-pages}
+
+- [قاعدة البيانات](./database): قاعدة بيانات الإدارة.
+- [إعداد التشغيل الأول](../getting-started/first-run-setup#what-test-connection-checks): كل فحص وحلّه.
+- [مشكلات اتصال PostgreSQL](../troubleshooting/postgresql-connection).

@@ -1,0 +1,559 @@
+---
+title: السجلات
+description: نقاط نهاية السجلات في واجهة HTTP API الخاصة بـ ContextIndex، مع تفاصيل الوصول والمعلمات وأجسام الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+toc_max_heading_level: 2
+---
+
+البحث في سجل التطبيق وسجل الأمان ومتابعتهما مباشرةً وتصديرهما وإرسالهما بالبريد الإلكتروني وحذفهما، والتحقق من سلامة سلسلة التجزئة
+في سجل الأمان. متاحة لجلسات المسؤول فقط. تُسجَّل عمليات التصدير والتنزيل والإرسال بالبريد الإلكتروني والحذف في
+[سجل التدقيق](../../administration/security-and-audit)؛ ويتطلب الحذف كتابة `DELETE` للتأكيد. في واجهة الويب:
+[السجلات](../../administration/logs). كيفية قراءة هذه الصفحة: [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/admin/logs`](#get-admin-logs) | البحث في إدخالات السجلات المخزَّنة، الأحدث أولًا (next: مؤشر الصفحة التالية). | مسؤول |
+| [`GET /api/v1/admin/logs/newer`](#get-admin-logs-newer) | المتابعة المباشرة: الإدخالات اللاحقة للمؤشر 'after' (الأحدث أولًا) ومؤشر أحدث إدخال. | مسؤول |
+| [`GET /api/v1/admin/logs/status`](#get-admin-logs-status) | المجلد والأحجام والملفات وأقدم يوم والمساحة الحرة وتحذيرات مخزن السجلات. | مسؤول |
+| [`GET /api/v1/admin/logs/folder-check`](#get-admin-logs-folder-check) | ما إذا كان المجلد (محليًا، أو محرك أقراص معيَّنًا، أو مشاركة UNC) قابلًا للكتابة، ومساحته الحرة. | مسؤول |
+| [`GET /api/v1/admin/logs/export`](#get-admin-logs-export) | تنزيل الإدخالات المصفّاة بصيغة JSON Lines (format=jsonl) أو CSV لجداول البيانات (format=csv)؛ يُسجَّل في سجل التدقيق. | مسؤول |
+| [`GET /api/v1/admin/logs/files`](#get-admin-logs-files) | تنزيل ملفات السجلات الكاملة لتدفق ونطاق أيام بصيغة ZIP؛ يُسجَّل في سجل التدقيق. | مسؤول |
+| [`POST /api/v1/admin/logs/email`](#post-admin-logs-email) | إرسال الإدخالات المصفّاة أو الملفات الكاملة بالبريد الإلكتروني بصيغة ZIP (خادم SMTP المحدد في الإدارة ← الإشعارات، بحد أقصى 10 MB)؛ يُسجَّل في سجل التدقيق. | مسؤول |
+| [`POST /api/v1/admin/logs/delete`](#post-admin-logs-delete) | حذف ملفات السجلات (جميعها، أو الأيام السابقة لـ olderThan) بعد كتابة التأكيد "DELETE"؛ يُسجَّل في سجل التدقيق. | مسؤول |
+| [`GET /api/v1/admin/logs/security/verify`](#get-admin-logs-security-verify) | التحقق من سلسلة التجزئة في سجل الأمان (تذكر حالات الانقطاع الملف والسطر). | مسؤول |
+
+## `GET /api/v1/admin/logs` {#get-admin-logs}
+
+البحث في إدخالات السجلات المخزَّنة، الأحدث أولًا (next: مؤشر الصفحة التالية).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `stream` | query | string، إحدى القيم `app`، `security` | لا | `app` | أي سجل: سجل التطبيق أو سجل الأمان.<br/>القيم المسموح بها:<br/>- `app`: سجل التطبيق<br/>- `security`: سجل الأمان (أحداث التدقيق، عمليات تسجيل الدخول) |
+| `text` | query | string | لا |  | نص كامل: الإدخالات التي تحتوي رسالتها أو استثناؤها أو فئتها أو قيمها على هذا النص (دون تمييز حالة الأحرف). |
+| `minLevel` | query | string، إحدى القيم `Trace`، `Debug`، `Information`، `Warning`، `Error`، `Critical` | لا |  | أدنى مستوى للإدخالات.<br/>القيم المسموح بها:<br/>- `Trace`: الكل<br/>- `Debug`: مستوى Debug فما فوق<br/>- `Information`: مستوى Information فما فوق<br/>- `Warning`: التحذيرات والأخطاء<br/>- `Error`: الأخطاء<br/>- `Critical`: الأخطاء الحرجة فقط |
+| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `category` | query | string | لا |  | الإدخالات التي تبدأ فئتها بهذا النص فقط. |
+| `traceId` | query | string | لا |  | إدخالات هذا التتبّع فقط (معرّف تتبّع W3C): كل ما سجّله طلب واحد. |
+| `requestId` | query | string | لا |  | إدخالات معرّف طلب ASP.NET Core هذا فقط. |
+| `userId` | query | string | لا |  | إدخالات هذا المستخدم فقط (معرّف المستخدم؛ وفي سجل الأمان أيضًا اسم الجهة المنفِّذة). |
+| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `channel` | query | string | لا |  | إدخالات طلبات هذه القناة فقط.<br/>القيم الشائعة:<br/>- `ui`: واجهة الويب<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: العمل في الخلفية |
+| `cursor` | query | string | لا |  | مؤشر التقسيم إلى صفحات: الإدخالات الأقدم بعد الصفحة التي أرجعته بوصفه next. |
+| `pageSize` | query | integer (int32) | لا | `100` | عدد الإدخالات في الصفحة.<br/>النطاق: من 1 إلى 500. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`LogPage`](#schema-logpage) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs"
+```
+
+## `GET /api/v1/admin/logs/newer` {#get-admin-logs-newer}
+
+المتابعة المباشرة: الإدخالات اللاحقة للمؤشر 'after' (الأحدث أولًا) ومؤشر أحدث إدخال.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `stream` | query | string، إحدى القيم `app`، `security` | لا | `app` | أي سجل: سجل التطبيق أو سجل الأمان.<br/>القيم المسموح بها:<br/>- `app`: سجل التطبيق<br/>- `security`: سجل الأمان (أحداث التدقيق، عمليات تسجيل الدخول) |
+| `text` | query | string | لا |  | نص كامل: الإدخالات التي تحتوي رسالتها أو استثناؤها أو فئتها أو قيمها على هذا النص (دون تمييز حالة الأحرف). |
+| `minLevel` | query | string، إحدى القيم `Trace`، `Debug`، `Information`، `Warning`، `Error`، `Critical` | لا |  | أدنى مستوى للإدخالات.<br/>القيم المسموح بها:<br/>- `Trace`: الكل<br/>- `Debug`: مستوى Debug فما فوق<br/>- `Information`: مستوى Information فما فوق<br/>- `Warning`: التحذيرات والأخطاء<br/>- `Error`: الأخطاء<br/>- `Critical`: الأخطاء الحرجة فقط |
+| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `category` | query | string | لا |  | الإدخالات التي تبدأ فئتها بهذا النص فقط. |
+| `traceId` | query | string | لا |  | إدخالات هذا التتبّع فقط (معرّف تتبّع W3C): كل ما سجّله طلب واحد. |
+| `requestId` | query | string | لا |  | إدخالات معرّف طلب ASP.NET Core هذا فقط. |
+| `userId` | query | string | لا |  | إدخالات هذا المستخدم فقط (معرّف المستخدم؛ وفي سجل الأمان أيضًا اسم الجهة المنفِّذة). |
+| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `channel` | query | string | لا |  | إدخالات طلبات هذه القناة فقط.<br/>القيم الشائعة:<br/>- `ui`: واجهة الويب<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: العمل في الخلفية |
+| `after` | query | string | لا |  | مؤشر أحدث إدخال معروض بالفعل (latest من الاستدعاء السابق)؛ احذفه للحصول على أحدث ملف. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`LogTail`](#schema-logtail) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/newer"
+```
+
+## `GET /api/v1/admin/logs/status` {#get-admin-logs-status}
+
+المجلد والأحجام والملفات وأقدم يوم والمساحة الحرة وتحذيرات مخزن السجلات.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`LogStoreStatus`](#schema-logstorestatus) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/status"
+```
+
+## `GET /api/v1/admin/logs/folder-check` {#get-admin-logs-folder-check}
+
+ما إذا كان المجلد (محليًا، أو محرك أقراص معيَّنًا، أو مشاركة UNC) قابلًا للكتابة، ومساحته الحرة.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `folder` | query | string | لا |  | المسار المطلق للمجلد (محلي، أو محرك أقراص معيَّن، أو مشاركة UNC)؛ احذفه لاستخدام المجلد الافتراضي. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`LogFolderCheck`](#schema-logfoldercheck) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/folder-check"
+```
+
+## `GET /api/v1/admin/logs/export` {#get-admin-logs-export}
+
+تنزيل الإدخالات المصفّاة بصيغة JSON Lines (format=jsonl) أو CSV لجداول البيانات (format=csv)؛ يُسجَّل في سجل التدقيق.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `stream` | query | string، إحدى القيم `app`، `security` | لا | `app` | أي سجل: سجل التطبيق أو سجل الأمان.<br/>القيم المسموح بها:<br/>- `app`: سجل التطبيق<br/>- `security`: سجل الأمان (أحداث التدقيق، عمليات تسجيل الدخول) |
+| `text` | query | string | لا |  | نص كامل: الإدخالات التي تحتوي رسالتها أو استثناؤها أو فئتها أو قيمها على هذا النص (دون تمييز حالة الأحرف). |
+| `minLevel` | query | string، إحدى القيم `Trace`، `Debug`، `Information`، `Warning`، `Error`، `Critical` | لا |  | أدنى مستوى للإدخالات.<br/>القيم المسموح بها:<br/>- `Trace`: الكل<br/>- `Debug`: مستوى Debug فما فوق<br/>- `Information`: مستوى Information فما فوق<br/>- `Warning`: التحذيرات والأخطاء<br/>- `Error`: الأخطاء<br/>- `Critical`: الأخطاء الحرجة فقط |
+| `from` | query | string (date-time) | لا |  | بداية النافذة الزمنية (ISO 8601، ويوصى بـ UTC). |
+| `to` | query | string (date-time) | لا |  | نهاية النافذة الزمنية (ISO 8601)؛ الافتراضي الآن. |
+| `category` | query | string | لا |  | الإدخالات التي تبدأ فئتها بهذا النص فقط. |
+| `traceId` | query | string | لا |  | إدخالات هذا التتبّع فقط (معرّف تتبّع W3C): كل ما سجّله طلب واحد. |
+| `requestId` | query | string | لا |  | إدخالات معرّف طلب ASP.NET Core هذا فقط. |
+| `userId` | query | string | لا |  | إدخالات هذا المستخدم فقط (معرّف المستخدم؛ وفي سجل الأمان أيضًا اسم الجهة المنفِّذة). |
+| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `channel` | query | string | لا |  | إدخالات طلبات هذه القناة فقط.<br/>القيم الشائعة:<br/>- `ui`: واجهة الويب<br/>- `api`: HTTP API<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: العمل في الخلفية |
+| `format` | query | string، إحدى القيم `jsonl`، `csv` | لا | `jsonl` | تنسيق التصدير.<br/>القيم المسموح بها:<br/>- `jsonl`: JSON Lines (إدخال واحد في كل سطر)<br/>- `csv`: CSV لجداول البيانات |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/export"
+```
+
+## `GET /api/v1/admin/logs/files` {#get-admin-logs-files}
+
+تنزيل ملفات السجلات الكاملة لتدفق ونطاق أيام بصيغة ZIP؛ يُسجَّل في سجل التدقيق.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `stream` | query | string، إحدى القيم `app`، `security` | لا | `app` | أي سجل: سجل التطبيق أو سجل الأمان.<br/>القيم المسموح بها:<br/>- `app`: سجل التطبيق<br/>- `security`: سجل الأمان (أحداث التدقيق، عمليات تسجيل الدخول) |
+| `from` | query | string (date) | لا |  | اليوم الأول (yyyy-MM-dd، UTC) للملفات. |
+| `to` | query | string (date) | لا |  | اليوم الأخير (yyyy-MM-dd، UTC) للملفات. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/files"
+```
+
+## `POST /api/v1/admin/logs/email` {#post-admin-logs-email}
+
+إرسال الإدخالات المصفّاة أو الملفات الكاملة بالبريد الإلكتروني بصيغة ZIP (خادم SMTP المحدد في الإدارة ← الإشعارات، بحد أقصى 10 MB)؛ يُسجَّل في سجل التدقيق.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`LogMailRequest`](#schema-logmailrequest) |
+
+مثال (أخطاء اليوم):
+
+```json
+{
+  "to": "ops@example.org",
+  "query": {
+    "stream": "app",
+    "minLevel": "Error",
+    "from": "2026-11-22T00:00:00+00:00"
+  }
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`LogMailResult`](#schema-logmailresult) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"to":"ops@example.org","query":{"stream":"app","minLevel":"Error","from":"2026-11-22T00:00:00+00:00"}}' \
+  "http://127.0.0.1:5184/api/v1/admin/logs/email"
+```
+
+## `POST /api/v1/admin/logs/delete` {#post-admin-logs-delete}
+
+حذف ملفات السجلات (جميعها، أو الأيام السابقة لـ olderThan) بعد كتابة التأكيد "DELETE"؛ يُسجَّل في سجل التدقيق.
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`LogDeleteRequest`](#schema-logdeleterequest) |
+
+مثال (ملفات سجل التطبيق السابقة ليوم معيّن):
+
+```json
+{
+  "stream": "app",
+  "olderThan": "2026-01-01",
+  "confirmation": "DELETE"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`LogDeletionResult`](#schema-logdeletionresult) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"stream":"app","olderThan":"2026-01-01","confirmation":"DELETE"}' \
+  "http://127.0.0.1:5184/api/v1/admin/logs/delete"
+```
+
+## `GET /api/v1/admin/logs/security/verify` {#get-admin-logs-security-verify}
+
+التحقق من سلسلة التجزئة في سجل الأمان (تذكر حالات الانقطاع الملف والسطر).
+
+| | |
+|---|---|
+| الوصول | مسؤول: دور المسؤول. |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`SecurityChainReport`](#schema-securitychainreport) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/admin/logs/security/verify"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | string، يقبل null | لا |  |
+| `title` | string، يقبل null | لا |  |
+| `status` | integer (int32)، يقبل null | لا |  |
+| `detail` | string، يقبل null | لا |  |
+| `instance` | string، يقبل null | لا |  |
+| `errors` | خريطة من string إلى مصفوفة من string | لا |  |
+
+### `LogDeleteRequest` {#schema-logdeleterequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `stream` | string | نعم |  |
+| `olderThan` | string (date)، يقبل null | نعم |  |
+| `confirmation` | string | نعم |  |
+
+### `LogDeletionResult` {#schema-logdeletionresult}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `stream` | string | نعم |  |
+| `files` | integer (int32) | نعم |  |
+| `entries` | integer (int64) | نعم |  |
+| `firstDay` | string (date)، يقبل null | نعم |  |
+| `lastDay` | string (date)، يقبل null | نعم |  |
+| `lastDeletedHash` | string، يقبل null | نعم |  |
+
+### `LogEntry` {#schema-logentry}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `timestamp` | string (date-time) | لا |  |
+| `level` | string | لا |  |
+| `category` | string | لا |  |
+| `message` | string | لا |  |
+| `exception` | string، يقبل null | لا |  |
+| `eventId` | integer (int32) | لا |  |
+| `eventName` | string، يقبل null | لا |  |
+| `traceId` | string، يقبل null | لا |  |
+| `spanId` | string، يقبل null | لا |  |
+| `requestId` | string، يقبل null | لا |  |
+| `userId` | string، يقبل null | لا |  |
+| `projectId` | string، يقبل null | لا |  |
+| `channel` | string، يقبل null | لا |  |
+| `scope` | خريطة من string إلى string | لا |  |
+| `action` | string، يقبل null | لا |  |
+| `actor` | string، يقبل null | لا |  |
+| `target` | string، يقبل null | لا |  |
+| `success` | boolean، يقبل null | لا |  |
+| `ipAddress` | string، يقبل null | لا |  |
+| `credential` | string، يقبل null | لا |  |
+| `hash` | string، يقبل null | لا |  |
+| `previousHash` | string، يقبل null | لا |  |
+| `file` | string | لا |  |
+| `line` | integer (int64) | لا |  |
+
+### `LogFolderCheck` {#schema-logfoldercheck}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `folder` | string | نعم |  |
+| `writable` | boolean | نعم |  |
+| `problem` | string، يقبل null | نعم |  |
+| `freeBytes` | integer (int64)، يقبل null | نعم |  |
+
+### `LogMailRequest` {#schema-logmailrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `to` | string | نعم |  |
+| `query` | [`LogQuery`](#schema-logquery)، يقبل null | لا |  |
+| `filesStream` | string، يقبل null | لا |  |
+| `filesFrom` | string (date)، يقبل null | لا |  |
+| `filesTo` | string (date)، يقبل null | لا |  |
+
+### `LogMailResult` {#schema-logmailresult}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `sent` | boolean | نعم |  |
+| `error` | string، يقبل null | نعم |  |
+| `attachmentBytes` | integer (int64) | نعم |  |
+
+### `LogPage` {#schema-logpage}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `entries` | مصفوفة من [`LogEntry`](#schema-logentry) | نعم |  |
+| `next` | string، يقبل null | نعم |  |
+| `truncated` | boolean | نعم |  |
+| `scannedLines` | integer (int64) | نعم |  |
+
+### `LogQuery` {#schema-logquery}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `stream` | string | لا |  |
+| `text` | string، يقبل null | لا |  |
+| `minLevel` | string، يقبل null | لا |  |
+| `from` | string (date-time)، يقبل null | لا |  |
+| `to` | string (date-time)، يقبل null | لا |  |
+| `category` | string، يقبل null | لا |  |
+| `traceId` | string، يقبل null | لا |  |
+| `requestId` | string، يقبل null | لا |  |
+| `userId` | string، يقبل null | لا |  |
+| `projectId` | string، يقبل null | لا |  |
+| `channel` | string، يقبل null | لا |  |
+
+### `LogStoreStatus` {#schema-logstorestatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `enabled` | boolean | لا |  |
+| `folder` | string | نعم |  |
+| `configuredFolder` | string | نعم |  |
+| `fallbackActive` | boolean | لا |  |
+| `writable` | boolean | لا |  |
+| `error` | string، يقبل null | لا |  |
+| `freeBytes` | integer (int64)، يقبل null | لا |  |
+| `diskLow` | boolean | لا |  |
+| `streams` | مصفوفة من [`LogStreamStatus`](#schema-logstreamstatus) | نعم |  |
+
+### `LogStreamStatus` {#schema-logstreamstatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `stream` | string | نعم |  |
+| `folder` | string | نعم |  |
+| `activeFile` | string، يقبل null | لا |  |
+| `totalBytes` | integer (int64) | لا |  |
+| `files` | integer (int32) | لا |  |
+| `oldestDay` | string (date)، يقبل null | لا |  |
+| `capReached` | boolean | لا |  |
+| `dropped` | integer (int64) | لا |  |
+
+### `LogTail` {#schema-logtail}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `entries` | مصفوفة من [`LogEntry`](#schema-logentry) | نعم |  |
+| `latest` | string، يقبل null | نعم |  |
+
+### `SecurityChainReport` {#schema-securitychainreport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `entries` | integer (int64) | نعم |  |
+| `breaks` | مصفوفة من string | نعم |  |
+| `anchorHash` | string، يقبل null | نعم |  |
+| `intact` | boolean | لا |  |
+
+{/* END GENERATED API REFERENCE */}

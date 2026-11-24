@@ -1,0 +1,54 @@
+---
+title: النظام
+description: نقطة نهاية النظام في واجهة HTTP API لـ ContextIndex، وهي مسبار التحقق من استمرارية التشغيل /api/v1/health، مع استجابتها ومثال باستخدام curl.
+toc_max_heading_level: 2
+---
+
+مسبار التحقق من استمرارية التشغيل. `GET /api/v1/health` هي نقطة النهاية الوحيدة في API التي لا تتطلب بيانات اعتماد ولا تخضع لحدّ لمعدل الطلبات: استخدمها مع
+موازنات الأحمال وفحوصات صحة الحاويات وأدوات مراقبة توافر الخدمة. تعيد `ok` مع الإصدار ما دام الخادم يعالج الطلبات؛
+ولا تفحص قاعدة البيانات. نقطة نهاية فحص الصحة التي تفحص أيضًا قاعدة بيانات الإدارة هي `/health`، راجع
+[نقطة نهاية فحص الصحة](../../administration/diagnostics#the-health-endpoint).
+
+كيفية قراءة هذه الصفحة وأمثلة `curl`: [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/health`](#get-health) | فحص الحيوية. | عام |
+
+## `GET /api/v1/health` {#get-health}
+
+فحص الحيوية.
+
+| | |
+|---|---|
+| الوصول | عام: لا حاجة إلى بيانات اعتماد. |
+| المصادقة | لا شيء |
+| حد المعدل | لا شيء |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`HealthResponse`](#schema-healthresponse) |
+
+**مثال**
+
+```bash
+curl "http://127.0.0.1:5184/api/v1/health"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `HealthResponse` {#schema-healthresponse}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `status` | string | نعم |  |
+| `product` | string | نعم |  |
+| `version` | string | نعم |  |
+
+{/* END GENERATED API REFERENCE */}

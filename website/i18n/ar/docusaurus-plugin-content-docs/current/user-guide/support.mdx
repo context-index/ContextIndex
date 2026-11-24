@@ -1,0 +1,60 @@
+---
+title: دعم ContextIndex
+description: صفحة تعرض طرق دعم مشروع ContextIndex (التبرعات والرعاة) وكيف يمكن للمسؤولين إخفاؤها أو إعداد روابطها.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+تعرض صفحة **دعم ContextIndex** طرق دعم المشروع الذي يطوّر ContextIndex: روابط التبرع، والرعاة، وطرقًا أخرى للمساعدة. افتح <span class="ci-ui" data-key="NavSupport">دعم ContextIndex</span> في الشريط الجانبي (العنوان `/support`). تظهر الصفحة لكل مستخدم سجّل الدخول، ما لم يعطّلها أحد المسؤولين.
+
+<Screenshot
+  name="support/page"
+  alt="دعم ContextIndex: بطاقتان برمزي QR لخدمة Buy Me a Coffee والدفع بالبطاقة، وزر للرعاية على GitHub، والملاحظة المتعلقة بالروابط، والرعاة، وطرق أخرى للمساعدة"
+  marks={[
+    {n: 1, region: 'qr'},
+    {n: 2, region: 'direct'},
+    {n: 3, region: 'note'},
+    {n: 4, region: 'sponsors'},
+  ]}
+/>
+
+يظهر النص الفرعي <span class="ci-ui" data-key="SupportSubtitle">ContextIndex مجاني الاستخدام، وكوده المصدري متاح للاطلاع. التبرعات والرعايات تُبقي المشروع قيد الصيانة ومستقلًا.</span>
+
+1. <span class="ci-ui" data-key="SupportWaysTitle">طرق الدعم</span>: قنوات الدعم التي تتضمن رمز QR، وتظهر في بطاقات متساوية جنبًا إلى جنب (ومتراصة عموديًا على الهاتف): <span
+   class="ci-ui" data-key="SupportBuyMeACoffee">Buy Me a Coffee</span> (<span class="ci-ui" data-key="SupportBuyMeACoffeeText">اشترِ للقائمين على صيانة المشروع فنجان قهوة.</span>) و<span class="ci-ui" data-key="SupportStripe">الدفع بالبطاقة (Stripe)</span> (<span class="ci-ui" data-key="SupportStripeText">تبرّع بالبطاقة عبر صفحة دفع آمنة من Stripe.</span>). لكل بطاقة رمز QR خاص بها (<span
+   class="ci-ui" data-key="SupportScanQr">امسح الرمز بهاتفك</span>) وزرًا بعنوان <span class="ci-ui" data-key="SupportBuyMeACoffeeButton">اشترِ لي فنجان قهوة</span> أو <span class="ci-ui" data-key="SupportStripeButton">تبرّع بالبطاقة</span>. وبجانبها، تعرض بطاقة <span class="ci-ui" data-key="SupportPayPal">PayPal</span> (<span class="ci-ui" data-key="SupportPayPalText">تبرع لمرة واحدة عبر PayPal.</span>) رمز QR لحساب القائمين على صيانة المشروع في PayPal مع النص <span class="ci-ui" data-key="SupportScanPayPal">امسح الرمز بتطبيق PayPal على هاتفك</span>. **لا تتضمن هذه البطاقة رابطًا أو زرًا**: يفتح رمز QR من PayPal تطبيق PayPal على الهاتف، بينما لا يؤدي في المتصفح إلا إلى صفحة المحفظة في PayPal.
+2. <span class="ci-ui" data-key="SupportMoreWaysTitle">طرق أخرى للدعم</span>: قنوات الدعم التي لا تتضمن رمز QR، وتظهر في صف من الأزرار المتساوية: <span class="ci-ui" data-key="SupportGitHubSponsorsButton">كن راعيًا على GitHub</span> (<span class="ci-ui" data-key="SupportGitHubSponsorsText">رعاية شهرية أو لمرة واحدة عبر GitHub.</span>)، وكذلك <span
+   class="ci-ui" data-key="SupportPayPalButton">تبرّع عبر PayPal</span> بعد إعداد رابط PayPal.
+3. <span class="ci-ui" data-key="SupportExternalNote">تفتح الأزرار موقع المزوّد في علامة تبويب جديدة. لا يرسل ContextIndex أي شيء إلى هذه الخدمات.</span>
+4. <span class="ci-ui" data-key="SponsorsTitle">الرعاة</span>، موزّعون على فئات <span class="ci-ui" data-key="SponsorTier_gold">الرعاة الذهبيون</span> و<span class="ci-ui" data-key="SponsorTier_silver">الرعاة الفضيون</span> و<span
+   class="ci-ui" data-key="SponsorTier_bronze">الرعاة البرونزيون</span> و<span class="ci-ui" data-key="SponsorTier_backer">الداعمون</span>، ويرتبط كل اسم بموقع الراعي عند توفيره. عند عدم وجود رعاة: <span class="ci-ui" data-key="SponsorsEmpty">لا يوجد رعاة بعد، فكن أول راعٍ.</span>
+
+في النهاية: <span class="ci-ui" data-key="SupportOtherWaysTitle">طرق أخرى للمساعدة</span> — <span class="ci-ui" data-key="SupportOtherWaysText">أبلغ عن الأخطاء، أو اقترح ميزات، أو حسّن التوثيق، أو أخبر الآخرين عن ContextIndex.</span>
+
+لا يُحمَّل أي محتوى في الصفحة من الإنترنت. يُنشئ ContextIndex كل رمز QR من الرابط المُعدّ ويرسمه على الصفحة، لذا يؤدي دائمًا إلى الرابط المجاور له؛ ولا تُستخدم أزرار GitHub أو عناصره المصغّرة.
+
+## للمسؤولين {#configuration}
+
+تقرأ الصفحة `ContextIndex:Support` من الإعدادات (`appsettings.json` أو متغيرات البيئة مثل
+`ContextIndex__Support__Enabled=false`):
+
+| المفتاح | المعنى |
+|---|---|
+| `Enabled` | `true` (افتراضي): تظهر الصفحة وعنصرها في الشريط الجانبي لكل مستخدم سجّل الدخول. تخفي القيمة `false` كليهما وجميع الروابط، ولا يعود البحث العام يعرض الصفحة ضمن نتائجه. |
+| `BuyMeACoffee` | اسم صفحة على Buy Me a Coffee، أو عنوان `https://buymeacoffee.com/…` الكامل. تظهر في صورة بطاقة تتضمن رمز QR. افتراضي: صفحة القائمين على صيانة المشروع. |
+| `Stripe` | رابط دفع عبر Stripe (`https://buy.stripe.com/…` أو `https://donate.stripe.com/…`). يظهر في صورة بطاقة تتضمن رمز QR. افتراضي: رابط الدفع للقائمين على صيانة المشروع. |
+| `GitHubSponsors` | اسم مستخدم أو مؤسسة على GitHub، أو عنوان `https://github.com/sponsors/…` الكامل. يظهر في صورة زر. افتراضي: حساب القائم على صيانة المشروع. |
+| `PayPal` | اسم على PayPal.Me، أو عنوان تبرع كامل بصيغة `https://paypal.me/…` أو `https://www.paypal.com/…`. يظهر في صورة زر. القيمة فارغة افتراضيًا. |
+| `PayPalQrCode` | تعرض القيمة `true` (افتراضي) رمز QR لحساب القائمين على صيانة المشروع في PayPal (صورة مرفقة مع ContextIndex) في صورة بطاقة بلا رابط أو زر ما دامت قيمة `PayPal` فارغة. تخفي القيمة `false` البطاقة. عند تعيين قيمة `PayPal`، يظهر الزر بدلًا منها. |
+| `Sponsors` | قائمة من العناصر بصيغة `{ "Name": "…", "Url": "https://…", "Tier": "gold" }`؛ والفئات هي `gold` و`silver` و`bronze` و`backer` (افتراضي). |
+
+تخفي القيمة الفارغة قناة الدعم المقابلة. لا تُقبل إلا عناوين `https` على مضيف المزوّد نفسه؛ وتُستبعد أي قيمة أخرى دون تنبيه. عندما تكون جميع الروابط فارغة، تعرض الصفحة <span class="ci-ui" data-key="SupportNoLinks">ستُنشر روابط التبرع هنا قريبًا. شكرًا لاهتمامك بدعم المشروع!</span> راجع [الإعدادات](../administration/settings) و[مرجع الإعدادات](../administration/configuration-reference).
+
+## صفحات ذات صلة {#related}
+
+- [الواجهة](./interface#the-sidebar)
+- [المساهمة](../developer-guide/contributing)
