@@ -1,0 +1,179 @@
+---
+title: Esplora conoscenza
+description: Trova entità (classi, funzioni, tabelle, funzionalità, endpoint e altro), apri un'entità con le sue relazioni, definizioni, traccia, impatto e diagramma, la vista tabella di una tabella del database, la gerarchia della documentazione e scopri cosa significa la certezza.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Durante l'indicizzazione, ContextIndex estrae le **entità** dal codice e dalla documentazione (applicazioni, funzionalità, servizi, moduli, endpoint,
+classi, interfacce, metodi, funzioni, tabelle, colonne, chiavi, trigger, sezioni della documentazione e altro) e le **relazioni**
+tra di esse: *chiama*, *importa*, *eredita*, *legge*, *scrive*, *descrive*, *menziona* e altre. **Esplora conoscenza** ti permette di
+trovarle e seguirne le relazioni, ciascuna supportata dal riferimento al file e alla riga in cui è stata rilevata.
+
+Apri <span class="ci-ui">Esplora conoscenza</span> nella barra laterale (indirizzo `/explore`).
+
+<Screenshot
+  name="explorer/page"
+  alt="Esplora conoscenza: le classi denominate Owner in Spring PetClinic, le scorciatoie a destra e i risultati"
+  marks={[
+    {n: 1, region: 'find'},
+    {n: 2, region: 'impact'},
+    {n: 3, region: 'hierarchy'},
+    {n: 4, region: 'table'},
+    {n: 5, region: 'results'},
+  ]}
+/>
+
+1. <span class="ci-ui">Trova entità</span>:
+   - <span class="ci-ui">Nome o chiave</span> (<span class="ci-ui">Orders, OrderService, dbo.Orders</span>): una parte del nome o una chiave
+     completa come `table:owners`. Lascia il campo vuoto per elencare le entità per tipo o progetto.
+   - <span class="ci-ui">Nome esatto</span>: solo le entità con esattamente questo nome.
+   - <span class="ci-ui">Solo conoscenza approvata</span> ed <span class="ci-ui">Escludi modifiche non sottoposte a commit</span>, come in
+     [Ricerca](./search#filters).
+   - <span class="ci-ui">Tipi di entità</span> (<span class="ci-ui">Vuoto = tutti i tipi</span>): `application`, `feature`, `service`,
+     `module`, `endpoint`, `class`, `interface`, `record`, `struct`, `enum`, `widget`, `method`, `function`, `table`, `view`, `column`,
+     `trigger`, `procedure` e altri. Un chip premuto è attivo.
+   - <span class="ci-ui">Progetti</span> (<span class="ci-ui">Vuoto = tutti i progetti leggibili</span>), visibile se ci sono più progetti.
+2. <span class="ci-ui">Analisi d'impatto</span>: <span class="ci-ui">Cosa si rompe se cambia una tabella, una classe o una funzionalità? Impatto confermato e possibile sono tenuti separati.</span> con <span class="ci-ui">Apri analisi d'impatto</span>.
+3. <span class="ci-ui">Gerarchia della documentazione</span>: <span class="ci-ui">Capitoli derivati dalla numerazione dei titoli (ad es. 1.2.3) con elementi padre mancanti o ambigui.</span> Scegli il progetto e seleziona <span class="ci-ui">Apri</span>. Vedi [sotto](#documentation-hierarchy).
+4. <span class="ci-ui">Dettagli della tabella</span>: <span class="ci-ui">Colonne, chiavi, indici, trigger, utilizzi e documentazione di una tabella o vista del database.</span> Inserisci il <span class="ci-ui">Nome della tabella</span> (`dbo.Orders`) e seleziona <span class="ci-ui">Apri</span>. Vedi la [vista
+   tabella](#the-table-view).
+5. <span class="ci-ui">Risultati</span>, 25 per pagina (<span class="ci-ui">Pagina …</span> con ‹ ›):
+
+   | Colonna | Contenuto |
+   |---|---|
+   | <span class="ci-ui">Nome</span> | L'entità (un link alla sua pagina), <span class="ci-ui">senza commit</span> quando esiste solo in file con modifiche non sottoposte a commit, un pulsante per la vista tabella per tabelle e viste e il nome qualificato sotto |
+   | <span class="ci-ui">Tipo</span> | `class`, `table`, `method`, … |
+   | <span class="ci-ui">Progetti</span> | Dove è definita |
+   | <span class="ci-ui">Certezza</span> | Su quali basi è nota, vedi [Certezza](#certainty) |
+   | <span class="ci-ui">Definizioni</span> | In quanti punti è definita (una classe parziale, una tabella creata in due script) |
+   | <span class="ci-ui">Posizione</span> | Il file e la riga della prima definizione |
+
+   In assenza di risultati: <span class="ci-ui">Nessuna entità trovata.</span>
+
+La ricerca fa parte dell'indirizzo (`/explore?q=Owner&kind=class&project=spring-petclinic`). <kbd>/</kbd> porta il cursore nel campo
+del nome.
+
+## Certezza {#certainty}
+
+Ogni entità e relazione indica su quali basi è nota. Il badge riporta sempre il testo e non si affida mai al solo colore.
+
+| Certezza | Significato |
+|---|---|
+| <span class="ci-ui">verificato</span> (<span class="ci-ui">Verificato nel codice</span>) | <span class="ci-ui">Dimostrato da un parser o da un compilatore a partire da un artefatto sorgente.</span> |
+| <span class="ci-ui">documentato</span> | <span class="ci-ui">Dichiarato esplicitamente dalla documentazione (tabelle, diagrammi, DDL documentato, collegamenti).</span> |
+| <span class="ci-ui">dedotto</span> | <span class="ci-ui">Derivato euristicamente (corrispondenze di nomi, menzioni nel testo). Solo una relazione potenziale.</span> |
+| <span class="ci-ui">sconosciuto</span> | <span class="ci-ui">Non è stato possibile determinare la destinazione o la natura della relazione.</span> |
+
+Le relazioni dedotte sono nascoste per impostazione predefinita dove potrebbero trarre in inganno; attiva <span class="ci-ui">Includi dedotte</span> per visualizzarle.
+
+## Un'entità {#an-entity}
+
+Un clic su un'entità ne apre la pagina (`/explore/entity?key=…`).
+
+<Screenshot
+  name="explorer/entity"
+  alt="L'entità Owner di Spring PetClinic: tipo, certezza e chiave, i pulsanti, i filtri delle evidenze, le schede e le relazioni"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'actions'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'tabs'},
+    {n: 5, region: 'outgoing'},
+    {n: 6, region: 'incoming'},
+    {n: 7, region: 'definitions'},
+  ]}
+/>
+
+1. Il nome, il tipo, la certezza, il nome qualificato o la chiave e <span class="ci-ui">Progetti: …</span>.
+2. <span class="ci-ui">Copia chiave</span>, <span class="ci-ui">Vista tabella</span> (tabelle e viste) e <span class="ci-ui">Analisi d'impatto</span>.
+3. <span class="ci-ui">Filtri delle evidenze</span>: <span class="ci-ui">Includi dedotte</span>, <span class="ci-ui">Solo conoscenza approvata</span>,
+   <span class="ci-ui">Escludi modifiche non sottoposte a commit</span>.
+4. Le schede <span class="ci-ui">Relazioni</span> (con il relativo numero), <span class="ci-ui">Traccia</span>, <span class="ci-ui">Impatto</span>
+   e <span class="ci-ui">Diagramma</span>.
+5. <span class="ci-ui">In uscita</span>: <span class="ci-ui">Entità da cui questa dipende o a cui punta.</span>
+6. <span class="ci-ui">In entrata</span>: <span class="ci-ui">Entità che fanno riferimento a questa.</span> Ogni relazione riporta la propria <span
+   class="ci-ui">Relazione</span>, l'altra entità (<span class="ci-ui">tra progetti</span> quando si trova in un altro progetto), la propria <span
+   class="ci-ui">Certezza</span>, la propria <span class="ci-ui">Risoluzione</span> e le <span class="ci-ui">Evidenze</span> (file e riga).
+7. <span class="ci-ui">Definizioni</span>: ogni punto in cui è definita l'entità, con certezza, origine, posizione, firma,
+   descrizione e proprietà. <span class="ci-ui">Membri</span> elenca ciò che contiene (i metodi di una classe, le colonne di una
+   tabella) con la rispettiva riga.
+
+Quando le relazioni sono numerose: <span class="ci-ui">Vengono mostrate solo le prime relazioni.</span>
+
+### Traccia, Impatto e Diagramma {#trace-impact-diagram}
+
+| Scheda | Funzione |
+|---|---|
+| <span class="ci-ui">Traccia</span> | Segue le relazioni a partire dall'entità: <span class="ci-ui">Direzione</span> (<span class="ci-ui">A valle (dipende da)</span>, <span class="ci-ui">A monte (usato da)</span>, <span class="ci-ui">Entrambe le direzioni</span>), <span class="ci-ui">Profondità</span>, <span class="ci-ui">Tipi di relazione</span>, <span class="ci-ui">Includi non risolte</span>, poi <span class="ci-ui">Traccia</span>. Il risultato elenca le entità con la rispettiva <span class="ci-ui">Distanza</span>, le relazioni, i <span class="ci-ui">Cicli</span> e i <span class="ci-ui">Riferimenti non risolti</span>. |
+| <span class="ci-ui">Impatto</span> | <span class="ci-ui">Profondità</span>, <span class="ci-ui">Includi dedotte</span> e <span class="ci-ui">Analizza impatto</span>: il [rapporto d'impatto](./impact-analysis#the-report) direttamente qui; <span class="ci-ui">Apri analisi d'impatto</span> apre la pagina completa. |
+| <span class="ci-ui">Diagramma</span> | Direzione e profondità, poi <span class="ci-ui">Visualizza diagramma</span>: un <span class="ci-ui">Grafo delle dipendenze</span> interattivo (<span class="ci-ui">Fare clic su un nodo per aprire l'entità. Le linee tratteggiate indicano relazioni dedotte o non risolte.</span>) e il relativo <span class="ci-ui">Sorgente Mermaid</span> da copiare. Il sorgente è limitato: <span class="ci-ui">Il sorgente Mermaid è limitato a … nodi.</span> |
+
+La profondità massima è impostata da un amministratore ([Impostazioni](../administration/settings), limiti del grafo). Ogni risultato indica se è
+completo: <span class="ci-ui">Completo entro i limiti selezionati.</span>, oppure <span class="ci-ui">Il risultato potrebbe essere incompleto</span> con
+i motivi (<span class="ci-ui">È stato raggiunto il limite di nodi o di profondità.</span>, <span class="ci-ui">… riferimenti non sono stati risolti in entità indicizzate.</span>, <span class="ci-ui">… riferimenti ambigui non sono stati assegnati a un'unica entità.</span>, <span
+class="ci-ui">… relazioni dedotte sono state escluse.</span>, <span class="ci-ui">Sono stati rilevati cicli; ogni ciclo viene mostrato una sola volta.</span>).
+
+### Quando l'entità non viene trovata {#not-found}
+
+| Messaggio | Significato |
+|---|---|
+| <span class="ci-msg">Nessuna entità specificata. Cercarne una in Esplora conoscenza.</span> | L'indirizzo non contiene una chiave. |
+| <span class="ci-msg">Non è stata trovata alcuna entità con questa chiave o questo nome.</span> | Non è indicizzata oppure si trova in un progetto per cui non hai i permessi di lettura. <span class="ci-ui">Cerca entità simili</span> apre Esplora conoscenza con il nome. |
+| <span class="ci-ui">Più entità corrispondono a questo nome.</span> · <span class="ci-ui">… entità corrispondenti. Scegli quella che cerchi:</span> | Un nome usato al posto di una chiave ha restituito più entità; scegline una. |
+
+## La vista tabella {#the-table-view}
+
+<Screenshot
+  name="explorer/table"
+  alt="La tabella owners di Spring PetClinic: colonne con tipi di dati e chiavi, chiavi, utilizzi e documentazione"
+/>
+
+Una tabella o vista del database (`/explore/table?name=owners`) estratta dal codice SQL di un progetto, con:
+
+- <span class="ci-ui">Vista entità</span> e <span class="ci-ui">Analisi d'impatto</span> e i filtri delle evidenze;
+- <span class="ci-ui">Colonne</span>: <span class="ci-ui">Nome</span>, <span class="ci-ui">Tipo di dati</span>, <span class="ci-ui">Nullable</span>
+  (<span class="ci-ui">Sì</span> / <span class="ci-ui">No</span>), <span class="ci-ui">Chiavi</span> (PK <span class="ci-ui">Chiave primaria</span>, FK
+  <span class="ci-ui">Chiave esterna</span>), <span class="ci-ui">Descrizione</span> e <span class="ci-ui">Sorgenti</span>;
+- <span class="ci-ui">Chiavi esterne</span> (con la <span class="ci-ui">Tabella referenziata</span>), <span class="ci-ui">Referenziato da</span>, <span
+  class="ci-ui">Indici</span> e <span class="ci-ui">Trigger</span>;
+- <span class="ci-ui">Usato da</span>: <span class="ci-ui">Codice, SQL e procedure che leggono o scrivono questa tabella.</span>;
+- <span class="ci-ui">Documentazione</span> che la descrive e le sue <span class="ci-ui">Definizioni</span>.
+
+In assenza di corrispondenze: <span class="ci-msg">Nessuna tabella o vista trovata con questo nome.</span> — <span class="ci-msg">La tabella potrebbe non essere ancora indicizzata oppure è definita in un progetto per cui non si dispone dei permessi di lettura.</span>; in assenza di colonne: <span class="ci-ui">Nessuna colonna nota per questa tabella.</span>
+
+## Gerarchia della documentazione {#documentation-hierarchy}
+
+<Screenshot
+  name="explorer/hierarchy"
+  alt="La pagina della gerarchia della documentazione con i suoi parametri"
+/>
+
+La documentazione numerata (`1`, `1.2`, `1.2.3` …) forma capitoli, anche distribuiti tra più file (un'esportazione piatta di una wiki, un file per capitolo). La
+pagina della gerarchia (`/explore/hierarchy?project=…`) ricostruisce questo albero:
+
+- <span class="ci-ui">Progetto</span>, <span class="ci-ui">Prefisso di numerazione</span> (ad esempio `1.2`: solo quel capitolo), <span
+  class="ci-ui">Profondità massima</span> (da 1 a 20), <span class="ci-ui">Includi titoli non numerati</span>, poi <span class="ci-ui">Mostra gerarchia</span>.
+- <span class="ci-ui">Sezioni</span> (<span class="ci-ui">… di … sezioni</span>) in un albero con <span class="ci-ui">Espandi tutto</span> e
+  <span class="ci-ui">Comprimi tutto</span>. <span class="ci-ui">Il capitolo padre è stato trovato in un altro documento.</span> segnala un capitolo padre in
+  un altro file.
+- <span class="ci-ui">Problemi della gerarchia</span>: <span class="ci-ui">padre mancante</span> (`1.2.3` senza `1.2`), <span
+  class="ci-ui">padre ambiguo</span> e <span class="ci-ui">numerazione duplicata</span>, con i <span class="ci-ui">Candidati</span>;
+  oppure <span class="ci-ui">Nessun problema di gerarchia trovato.</span>
+
+I progetti senza titoli numerati mostrano <span class="ci-ui">Nessuna sezione numerata trovata.</span>; quando l'albero è troncato: <span
+class="ci-ui">Non tutte le sezioni sono mostrate. Aumentare la profondità o filtrare per numerazione.</span>
+
+## Casi d'uso {#use-cases}
+
+- **Su cosa interviene questa classe?** Trova `OrderService`, aprila e leggi *In uscita*; usa *Traccia* a valle con profondità 3 per la catena completa.
+- **Chi usa questa tabella?** *Usato da* nella vista tabella oppure *Impatto* sull'entità.
+- **È documentato?** Le relazioni *In entrata* di tipo *descrive* o *menziona* provengono dalla documentazione; il [rapporto
+  sulla qualità](./projects#knowledge-quality) elenca le entità non documentate.
+- **Una struttura dei capitoli ordinata.** La gerarchia della documentazione mostra i capitoli il cui padre è mancante prima che tu pubblichi un'esportazione.
+
+## Pagine correlate {#related}
+
+- [Analisi d'impatto](./impact-analysis)
+- [Esplora architettura e grafi](./graph-explorer): la stessa conoscenza sotto forma di grafi interattivi
+- [Ricerca](./search)

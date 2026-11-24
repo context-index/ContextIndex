@@ -1,0 +1,275 @@
+---
+title: Esplora architettura e grafi
+description: I quattro grafi interattivi (mappa dell'architettura, grafo dei file, grafo della conoscenza, mappa tra progetti), i relativi parametri, la barra degli strumenti, il raggruppamento e i filtri, i controlli e le disposizioni dell'area del grafo, la vista tabella, il pannello delle evidenze, l'espansione dei nodi e l'esportazione Mermaid.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Esplora architettura e grafi** rappresenta ciò che ContextIndex conosce sotto forma di grafi interattivi: come comunicano tra loro le parti di un'applicazione,
+quali file importano altri file, l'intorno di un'entità e le relazioni tra progetti. Ogni linea è supportata da evidenze nelle
+sorgenti. Apri <span class="ci-ui">Esplora architettura e grafi</span> nella barra laterale (indirizzo `/graph`).
+
+<Screenshot
+  name="graph/landing"
+  alt="La pagina iniziale di Esplora architettura e grafi con le quattro viste"
+  marks={[
+    {n: 1, region: 'architecture'},
+    {n: 2, region: 'files'},
+    {n: 3, region: 'knowledge'},
+    {n: 4, region: 'cross'},
+  ]}
+/>
+
+<span class="ci-ui">Esplorare file, architettura, conoscenza e relazioni tra progetti come grafi interattivi, costruiti solo da evidenze indicizzate e supportate dalle sorgenti.</span> Ogni scheda apre una vista tramite <span class="ci-ui">Apri</span>:
+
+1. <span class="ci-ui">Mappa dell'architettura</span>: <span class="ci-ui">Progetti, moduli, servizi, endpoint, worker, punti di ingresso e database, e come comunicano tra loro.</span>
+2. <span class="ci-ui">Grafo dei file</span>: <span class="ci-ui">Directory e file di un progetto con import, riferimenti, chiamate, utilizzo del database e collegamenti alla documentazione.</span>
+3. <span class="ci-ui">Grafo della conoscenza</span>: <span class="ci-ui">L'intorno di un'entità: funzionalità, documentazione, classi, metodi, tabelle, colonne, chiavi, trigger, endpoint e diagrammi.</span>
+4. <span class="ci-ui">Mappa tra progetti</span>: <span class="ci-ui">Progetti nei rispettivi database, collegamenti tra progetti configurati e relazioni risolte tra di essi.</span>
+
+<span class="ci-ui">Ogni relazione rimanda alla propria evidenza (file, righe, certezza). Le relazioni verificate, documentate e dedotte sono disegnate in modo diverso; l'assenza di un arco non dimostra l'assenza di una dipendenza.</span>
+
+## Una vista {#a-view}
+
+<Screenshot
+  name="graph/architecture"
+  alt="La mappa dell'architettura di eShop: schede delle viste, parametri, barra degli strumenti, filtri, area del grafo, pannello delle evidenze e legenda"
+  marks={[
+    {n: 1, region: 'views'},
+    {n: 2, region: 'parameters'},
+    {n: 3, region: 'toolbar'},
+    {n: 4, region: 'filters'},
+    {n: 5, region: 'canvas'},
+    {n: 6, region: 'evidence'},
+    {n: 7, region: 'legend'},
+  ]}
+/>
+
+1. Le quattro viste sotto forma di schede; quella corrente è evidenziata.
+2. I [parametri](#parameters); il grafo viene calcolato sul server con <span class="ci-ui">Mostra grafo</span>.
+3. La [barra degli strumenti](#the-toolbar): ricerca, raggruppamento, filtri, compressione, esportazione, grafo o tabella.
+4. I **filtri** <span class="ci-ui">Tipi</span> e <span class="ci-ui">Progetti</span> (visibile quando ce n'è più di uno): un chip premuto
+   indica che il tipo o il progetto è visibile; un clic lo nasconde.
+5. L'[area del grafo](#canvas-controls).
+6. Il [pannello delle evidenze](#the-evidence-panel): <span class="ci-ui">Selezionare un nodo o una relazione per vederne le evidenze.</span>
+7. La **legenda**: <span class="ci-ui">Arco verificato</span>, <span class="ci-ui">Solo documentato</span>, <span class="ci-ui">Dedotto</span>,
+   <span class="ci-ui">Collegamento tra progetti configurato</span>, <span class="ci-ui">In un ciclo</span>, <span class="ci-ui">Gruppo compresso</span> e
+   <span class="ci-ui">… nodi · … relazioni mostrate</span> (<span class="ci-ui">… nodi · … relazioni nascoste dai filtri</span>).
+
+Sotto la vista: <span class="ci-ui">Calcolato in … ms da … relazioni.</span> Ogni vista ha un link: l'indirizzo contiene la vista e tutti i
+parametri, quindi puoi salvare un grafo nei preferiti e condividerlo.
+
+### Parametri {#parameters}
+
+| Parametro | Viste | Significato |
+|---|---|---|
+| <span class="ci-ui">Progetto</span> | Tutte | Un progetto oppure <span class="ci-ui">Tutti i progetti leggibili</span> (non per il grafo dei file) |
+| <span class="ci-ui">Entità di destinazione</span> | Grafo della conoscenza | La chiave o il nome esatto dell'entità al centro (`table:sales.orders`, `OrderService`) |
+| <span class="ci-ui">Cartella</span>, <span class="ci-ui">File</span> | Grafo dei file | Una cartella (<span class="ci-ui">source/folder (facoltativo)</span>) e un file su cui centrare la vista (<span class="ci-ui">source/path/file.cs (facoltativo)</span>) |
+| <span class="ci-ui">Relazioni del progetto</span> | Mappa tra progetti | <span class="ci-ui">Solo panoramica</span> oppure un progetto di cui elencare le relazioni tra progetti |
+| <span class="ci-ui">Profondità massima</span> | Grafo della conoscenza | Il numero di relazioni da attraversare a partire dall'entità di destinazione (valore predefinito 2) |
+| <span class="ci-ui">Direzione del grafo</span> | Grafo della conoscenza, Grafo dei file | <span class="ci-ui">Entrambe le direzioni</span>, <span class="ci-ui">In uscita</span>, <span class="ci-ui">In entrata</span> |
+| <span class="ci-ui">Certezza minima</span> | Tutte | <span class="ci-ui">verificato</span>, <span class="ci-ui">documentato</span> o <span class="ci-ui">dedotto</span>. Il valore predefinito è *dedotto* per la mappa dell'architettura e la mappa tra progetti, *documentato* per le altre |
+| <span class="ci-ui">Branch</span> | Tutte | <span class="ci-ui">Qualsiasi branch</span> oppure uno dei branch indicizzati |
+| <span class="ci-ui">Nodi max.</span> | Tutte | Da 10 fino al limite impostato dall'amministratore (limiti dei grafi in [Impostazioni](../administration/settings)), a incrementi di 10; valore predefinito 150 o quello configurato |
+| <span class="ci-ui">Includi struttura</span> | Grafo della conoscenza | <span class="ci-ui">Segue anche il contenimento: tabella → colonne, classe → membri.</span> |
+
+Durante il calcolo di un grafo, <span class="ci-ui">Annulla</span> lo interrompe (<span class="ci-ui">Il caricamento del grafo è stato annullato.</span>). Dopo
+le espansioni (vedi sotto), <span class="ci-ui">Reimposta … espansioni</span> ripristina il grafo calcolato.
+
+## La barra degli strumenti {#the-toolbar}
+
+<Screenshot
+  name="graph/toolbar"
+  alt="La barra degli strumenti: Trova nodo, Raggruppa per, Mostra relazioni, Comprimi tutto, Espandi tutto, Esportazione Mermaid e il selettore tra grafo e tabella"
+  marks={[
+    {n: 1, region: 'find'},
+    {n: 2, region: 'group'},
+    {n: 3, region: 'certainty'},
+    {n: 4, region: 'collapse'},
+    {n: 5, region: 'expand'},
+    {n: 6, region: 'mermaid'},
+    {n: 7, region: 'mode'},
+  ]}
+/>
+
+1. <span class="ci-ui">Trova nodo</span> (<span class="ci-ui">Nome, chiave o percorso</span>) e <span class="ci-ui">Trova</span>: le corrispondenze vengono
+   evidenziate, <span class="ci-ui">… corrispondenze</span>.
+2. <span class="ci-ui">Raggruppa per</span>: <span class="ci-ui">Struttura (cartelle, moduli)</span>, <span class="ci-ui">Progetto</span>, <span
+   class="ci-ui">Tipo</span> o <span class="ci-ui">Nessun raggruppamento</span>. I gruppi sono riquadri che racchiudono i rispettivi nodi.
+3. <span class="ci-ui">Mostra relazioni</span>: <span class="ci-ui">Tutte quelle caricate</span>, <span class="ci-ui">Verificate, documentate, dedotte</span>, <span class="ci-ui">Verificate e documentate</span> o <span class="ci-ui">Solo verificate</span>. Questa opzione filtra ciò che è già
+   caricato, senza inviare un'altra richiesta al server.
+4. <span class="ci-ui">Comprimi tutto</span>: ogni gruppo diventa un unico riquadro (<span class="ci-ui">Gruppo compresso</span>), con le relative relazioni
+   combinate.
+5. <span class="ci-ui">Espandi tutto</span>: apre tutti i gruppi compressi.
+6. <span class="ci-ui">Esportazione Mermaid</span>: vedi [sotto](#mermaid-export).
+7. <span class="ci-ui">Grafo</span> o <span class="ci-ui">Tabella</span>.
+
+Il raggruppamento, i filtri e la compressione vengono applicati nel browser e sono istantanei.
+
+## Controlli dell'area del grafo {#canvas-controls}
+
+<Screenshot
+  name="graph/canvas-toolbar"
+  alt="I controlli dell'area del grafo: Riduci zoom, livello di zoom, Aumenta zoom, Adatta alla vista, Ridisponi, Etichette degli archi e il suggerimento per la tastiera"
+  marks={[
+    {n: 1, region: 'zoom-out'},
+    {n: 2, region: 'zoom'},
+    {n: 3, region: 'zoom-in'},
+    {n: 4, region: 'fit'},
+    {n: 5, region: 'relayout'},
+    {n: 6, region: 'labels'},
+    {n: 7, region: 'hint'},
+  ]}
+/>
+
+1. <span class="ci-ui">Riduci zoom</span>, 2. il livello di zoom in percentuale, 3. <span class="ci-ui">Aumenta zoom</span> (anche con la rotellina del mouse).
+4. <span class="ci-ui">Adatta alla vista</span>: mostra l'intero grafo nell'area.
+5. <span class="ci-ui">Ridisponi</span>: dispone nuovamente i nodi.
+6. <span class="ci-ui">Etichette degli archi</span>: scrive la relazione (*chiama*, *importa*, *legge*, …) su ogni linea.
+7. <span class="ci-ui">Frecce per selezionare, Enter per espandere, + / - per lo zoom, 0 per adattare.</span>
+
+Con il mouse: trascina lo sfondo per spostare il grafo, trascina un nodo per spostarlo, fai clic su un nodo o su una linea per selezionarli, fai doppio clic su un nodo per
+espanderlo. Con la tastiera (fai prima clic sull'area del grafo): i tasti freccia spostano la selezione sul nodo più vicino nella direzione scelta, <kbd>Enter</kbd>
+espande il nodo selezionato, <kbd>+</kbd> / <kbd>-</kbd> regolano lo zoom, <kbd>0</kbd> adatta il grafo alla vista, <kbd>Esc</kbd> annulla la selezione.
+
+**Disposizioni.** I grafi con gruppi (la mappa dell'architettura, il grafo dei file, la mappa tra progetti, un grafo della conoscenza con struttura) usano una
+disposizione basata su forze che mantiene vicini i membri di un gruppo. Un grafo della conoscenza senza gruppi viene disposto ad anelli attorno all'entità
+di destinazione. Le posizioni vengono memorizzate per vista e progetto finché rimani nella scheda del browser, quindi tornando a una vista ritrovi la stessa disposizione.
+
+L'area del grafo richiede una finestra ampia; in una finestra stretta compare <span class="ci-ui">Il grafo richiede uno schermo più ampio; le stesse relazioni sono elencate qui sotto.</span> con <span class="ci-ui">Mostra tabella</span>. Se non è possibile avviare l'area del grafo nel browser: <span class="ci-ui">Impossibile avviare l'area del grafo in questo browser; usare la vista tabella.</span>
+
+## La vista tabella {#the-table-view}
+
+<Screenshot
+  name="graph/table"
+  alt="Il grafo della conoscenza della tabella owners nella vista tabella, con un nodo selezionato e le relative evidenze"
+  marks={[
+    {n: 1, region: 'table'},
+    {n: 2, region: 'evidence'},
+  ]}
+/>
+
+1. <span class="ci-ui">Nodi (…)</span> con <span class="ci-ui">Nome</span>, <span class="ci-ui">Tipo</span>, <span class="ci-ui">Gruppo</span>,
+   <span class="ci-ui">Progetto</span>, <span class="ci-ui">Relazioni</span>, <span class="ci-ui">Certezza</span> e <span
+   class="ci-ui">Posizione</span>, poi <span class="ci-ui">Relazioni (…)</span> con <span class="ci-ui">Da</span>, <span
+   class="ci-ui">Relazione</span>, <span class="ci-ui">A</span>, <span class="ci-ui">Numero</span> e certezza. L'entità di destinazione è contrassegnata con <span
+   class="ci-ui">Fuoco</span>. Un clic su un nome lo seleziona, come nell'area del grafo.
+2. Le evidenze dell'elemento selezionato.
+
+Le tabelle mostrano esattamente ciò che appare nell'area del grafo, con colonne ordinabili e 25 righe per pagina; offrono un modo accessibile per esplorare qualsiasi grafo.
+
+## Il pannello delle evidenze {#the-evidence-panel}
+
+<Screenshot
+  name="graph/evidence"
+  alt="Il pannello delle evidenze di un nodo selezionato: dati, relazioni nella vista e azioni"
+/>
+
+Per un **nodo**: il nome e il tipo, il ruolo con il grado di certezza (<span class="ci-ui">Ruolo: …</span>), <span class="ci-ui">Non risolto</span> o <span
+class="ci-ui">Database non disponibile</span> quando pertinente, i dati (<span class="ci-ui">Definito in</span>, <span class="ci-ui">Chiave</span>,
+<span class="ci-ui">Database</span>, <span class="ci-ui">Membri</span>), il contenuto di un gruppo e <span class="ci-ui">Relazioni nella vista (…)</span>. Le azioni:
+
+| Azione | Effetto |
+|---|---|
+| <span class="ci-ui">Espandi in uscita</span> / <span class="ci-ui">Espandi in entrata</span> | Carica nel grafo ulteriori relazioni del nodo (al massimo 40 espansioni: <span class="ci-ui">È possibile espandere al massimo 40 nodi. Reimposta le espansioni o metti a fuoco un nodo.</span>) |
+| <span class="ci-ui">Carica contenuto</span> | Carica i membri di un gruppo (i file di una cartella, i membri di una classe) |
+| <span class="ci-ui">Comprimi gruppo</span> / <span class="ci-ui">Espandi gruppo</span> | Comprime o apre questo gruppo |
+| <span class="ci-ui">Metti a fuoco qui</span> | Rende il nodo il centro di un nuovo grafo |
+| <span class="ci-ui">Apri file</span> | Apre il [documento](./search#the-document-view) in corrispondenza della definizione |
+| <span class="ci-ui">Apri entità</span> | Apre l'entità in [Esplora conoscenza](./knowledge-explorer#an-entity) |
+| <span class="ci-ui">Grafo della conoscenza</span> | Apre il grafo della conoscenza attorno a questo nodo |
+
+Per una **relazione**: <span class="ci-ui">… relazioni</span> combinate in questa linea, indicatori (<span class="ci-ui">Collegamento configurato</span>,
+<span class="ci-ui">tra progetti</span>, <span class="ci-ui">Ciclo</span>, <span class="ci-ui">Aggregato</span>, <span class="ci-ui">Attraversa un confine</span>), <span class="ci-ui">Evidenza più forte: …. Ogni riga qui sotto indica un punto in cui è stata trovata la relazione.</span> e le
+righe delle evidenze con file, righe ed estratto. Un collegamento tra progetti configurato non ha righe: <span class="ci-ui">Un amministratore ha configurato questo collegamento tra progetti; non ha evidenze nelle sorgenti.</span> Se ci sono più righe di quelle elencate: <span class="ci-ui">… ulteriori righe di evidenze non sono elencate.</span>
+
+## Le quattro viste {#the-four-views}
+
+### Mappa dell'architettura {#architecture-map}
+
+Le parti di un'applicazione e il modo in cui comunicano: progetti, moduli (per .NET, i progetti di una soluzione), servizi, endpoint,
+worker, punti di ingresso e database. Le relazioni sono aggregate: una linea tra due moduli rappresenta tutte le chiamate o i riferimenti tra
+i rispettivi membri (<span class="ci-ui">Aggregato</span>). La sezione [Struttura](./projects#structure) di un progetto la apre tramite <span
+class="ci-ui">Mappa dell'architettura</span>. La certezza minima predefinita è *dedotto*, quindi sono visibili anche i collegamenti tra le parti basati sui nomi;
+scegli *verificato* per vedere ciò che il codice dimostra.
+
+### Grafo dei file {#file-graph}
+
+<Screenshot
+  name="graph/files"
+  alt="Il grafo dei file di Gin: parametri, area del grafo con cartelle e file e legenda"
+  marks={[
+    {n: 1, region: 'parameters'},
+    {n: 2, region: 'canvas'},
+    {n: 3, region: 'legend'},
+  ]}
+/>
+
+Directory e file di un progetto (la vista parte dal [progetto corrente](./interface#the-project-switcher)): import, riferimenti, chiamate,
+utilizzo del database e collegamenti alla documentazione tra file. Inserisci una <span class="ci-ui">Cartella</span> per esaminare una parte di un progetto di grandi dimensioni, un
+<span class="ci-ui">File</span> per centrare la vista su di esso. Se non ci sono progetti leggibili: <span class="ci-msg">Nessun progetto leggibile disponibile per il grafo dei file.</span>
+
+### Grafo della conoscenza {#knowledge-graph}
+
+<Screenshot
+  name="graph/knowledge"
+  alt="Il grafo della conoscenza attorno alla tabella owners di Spring PetClinic con la relativa struttura: parametri, note sulla completezza, area del grafo e pannello delle evidenze"
+  marks={[
+    {n: 1, region: 'parameters'},
+    {n: 2, region: 'completeness'},
+    {n: 3, region: 'canvas'},
+    {n: 4, region: 'evidence'},
+  ]}
+/>
+
+L'intorno di un'entità fino alla profondità scelta. Senza un'entità di destinazione: <span class="ci-ui">Ancora nessun grafo</span> — <span class="ci-ui">Inserire la chiave o il nome di un'entità (ad esempio table:sales.orders o OrderService) per esplorarne l'intorno.</span> Quando il nome corrisponde a più
+entità, scegline una dall'elenco.
+
+### Mappa tra progetti {#cross-project-map}
+
+Tutti i tuoi progetti, i [collegamenti](./projects#linked-projects) configurati da un amministratore (tratteggiati, <span class="ci-ui">Collegamento tra progetti configurato</span>) e le relazioni risolte da ContextIndex tra progetti (un client che chiama un endpoint del backend, una tabella condivisa). <span
+class="ci-ui">Relazioni del progetto</span> elenca in dettaglio le relazioni tra progetti di un progetto.
+
+## Completezza {#completeness}
+
+I grafi di grandi dimensioni vengono troncati al raggiungimento dei limiti e l'esploratore lo segnala sopra il grafo:
+
+| Nota | Significato |
+|---|---|
+| <span class="ci-msg">… nodi sono stati omessi al raggiungimento del limite di … nodi. Espandi meno nodi, applica un filtro o aumenta il limite.</span> | Limite *Nodi max.* raggiunto. |
+| <span class="ci-msg">… relazioni sono state omesse (limite di … archi o nodi omessi).</span> | |
+| <span class="ci-msg">È stato raggiunto un limite di scansione lato server per questo progetto di grandi dimensioni; aprire una cartella o mettere a fuoco un file per vedere di più.</span> | Usa *Cartella* o *File*. |
+| <span class="ci-msg">È stato raggiunto il limite di profondità; potrebbero esistere relazioni più distanti.</span> | |
+| <span class="ci-msg">… riferimenti non sono stati risolti in un'entità indicizzata e non vengono mostrati.</span> | |
+| <span class="ci-msg">… relazioni inferite (potenziali) sono escluse; scegli Inferita come certezza minima per esaminarle.</span> | |
+| <span class="ci-msg">… nodi sono nascosti dal filtro per tipo.</span> | |
+| <span class="ci-msg">… cicli di dipendenze rilevati (evidenziati).</span> | I cicli vengono rappresentati con un colore dedicato. |
+| <span class="ci-msg">Impossibile leggere il progetto … (…); la sua parte del grafo è assente.</span> | Il database di un progetto non ha risposto. |
+| <span class="ci-ui">Nulla da mostrare</span> · <span class="ci-ui">I filtri nascondono tutti i nodi, oppure nulla corrisponde ai parametri.</span> | Rendi i filtri meno restrittivi. |
+| <span class="ci-ui">Questa vista dell'esploratore non esiste.</span> | Un indirizzo errato. |
+
+Quando non è possibile calcolare un grafo (file, entità o progetto sconosciuto), il messaggio viene mostrato insieme a <span class="ci-ui">Controllare il progetto, il file o l'entità e riprovare.</span>
+
+## Esportazione Mermaid {#mermaid-export}
+
+<Screenshot
+  name="graph/mermaid"
+  alt="La finestra di esportazione Mermaid con il sorgente del diagramma di flusso, Copia Mermaid e Scarica Mermaid"
+/>
+
+<span class="ci-ui">Diagramma di flusso esattamente di ciò che è mostrato (i gruppi diventano sottografi). Incollarlo in Markdown o in un editor Mermaid.</span> <span
+class="ci-ui">Copia Mermaid</span> lo copia, <span class="ci-ui">Scarica Mermaid</span> lo salva come file.
+
+## Casi d'uso {#use-cases}
+
+- **Familiarizzare con un'applicazione.** Mappa dell'architettura del progetto, raggruppata per struttura: i moduli e le chiamate tra loro.
+- **Orientarsi in una cartella.** Grafo dei file con *Cartella* impostata, *Solo verificate* e *In un ciclo* nella legenda per le importazioni circolari.
+- **Tutto ciò che riguarda una tabella.** Grafo della conoscenza con destinazione `table:orders`, *Includi struttura* per le relative colonne e chiavi.
+- **Documentare il panorama dei sistemi.** Mappa tra progetti, *Esportazione Mermaid*, incolla nel documento di architettura.
+
+## Pagine correlate {#related}
+
+- [Esplora conoscenza](./knowledge-explorer) e [Analisi d'impatto](./impact-analysis)
+- [Progetti](./projects#structure): la struttura di un progetto
+- [Strumenti MCP](../mcp/tools): `get_architecture_map` e `get_cross_project_map` per gli agenti di programmazione

@@ -1,0 +1,125 @@
+---
+title: Report
+description: Statistiche sulla conoscenza, sull'indicizzazione e sull'utilizzo di tutti i progetti o di un singolo progetto per un periodo da 7 a 365 giorni, con report HTML e PDF.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Report** riepiloga ciò che ContextIndex conosce e come viene utilizzato: dimensioni dell'indice, copertura degli embedding, ricerche e chiamate agli strumenti
+MCP, esecuzioni di indicizzazione ed errori sui file, per tutti i progetti o per un singolo progetto, in un dato periodo. Gli stessi dati sono disponibili come pagina HTML
+e come PDF da condividere.
+
+Apri la pagina dalla barra laterale in **Monitoraggio → Report** (indirizzo `/reports`). Ogni utente che ha effettuato l'accesso può visualizzarla, con i progetti che ha il permesso di
+leggere.
+
+## La pagina {#the-page}
+
+<Screenshot
+  name="reports/page"
+  alt="La pagina Report con i pulsanti di esportazione, la selezione del progetto e del periodo, gli indicatori principali, le ricerche al giorno, le ripartizioni e la tabella per progetto"
+  marks={[
+    {n: 1, region: 'export'},
+    {n: 2, region: 'filters'},
+    {n: 3, region: 'tiles'},
+    {n: 4, region: 'searches'},
+    {n: 5, region: 'breakdowns'},
+    {n: 6, region: 'per-project'},
+  ]}
+/>
+
+1. <span class="ci-ui">Apri report HTML</span> apre in una nuova scheda il report relativo alla selezione corrente; <span class="ci-ui">Scarica PDF</span>
+   lo scarica come `contextindex-report-<date>.pdf`. Vedi [Il report HTML e PDF](#the-html-and-pdf-report).
+2. La selezione: <span class="ci-ui">Progetto</span> (<span class="ci-ui">Tutti i progetti</span> o un singolo progetto) e
+   <span class="ci-ui">Periodo</span> (<span class="ci-ui">7 giorni</span>, <span class="ci-ui">30 giorni</span> (predefinito),
+   <span class="ci-ui">90 giorni</span>, <span class="ci-ui">365 giorni</span>). A destra: <span class="ci-ui">Generato …</span>.
+3. Gli [indicatori principali](#key-figures).
+4. <span class="ci-ui">Ricerche al giorno</span>: <span class="ci-ui">Richieste di ricerca al giorno nel periodo selezionato.</span> Passa il puntatore su una barra
+   per visualizzare il conteggio del giorno e la durata media (`Ø …`, in millisecondi, oppure in secondi a partire da un secondo). In assenza di ricerche: <span class="ci-ui">Nessuna ricerca in questo periodo.</span>
+5. Le [ripartizioni](#breakdowns).
+6. <span class="ci-ui">Per progetto</span>: una riga per progetto (vedi [la tabella](#per-project)).
+
+L'indirizzo conserva la selezione: `/reports?project=gin&days=90` apre la pagina per Gin su un periodo di 90 giorni.
+
+## Indicatori principali {#key-figures}
+
+<Screenshot name="reports/tiles" alt="I dodici indicatori principali della pagina Report" />
+
+| Riquadro | Mostra | Periodo |
+|---|---|---|
+| <span class="ci-ui">Progetti</span> | Progetti inclusi nella selezione. | |
+| <span class="ci-ui">File indicizzati</span> | Documenti nell'indice; sotto, <span class="ci-ui">… Markdown · … file sorgente</span>. | |
+| <span class="ci-ui">Sezioni</span> | Sezioni dei documenti; sotto, <span class="ci-ui">… chunk</span> (le porzioni su cui si eseguono le ricerche e per cui si generano gli embedding). | |
+| <span class="ci-ui">Entità</span> | Classi, metodi, tabelle, endpoint e altre entità trovate. | |
+| <span class="ci-ui">Relazioni</span> | Relazioni tra entità; sotto, <span class="ci-ui">… non risolte</span>. | |
+| <span class="ci-ui">Embedding</span> | La percentuale di chunk con un vettore; sotto, chunk con un vettore / tutti i chunk. | |
+| <span class="ci-ui">Richieste di ricerca</span> | Ricerche; sotto, <span class="ci-ui">Ø … ms · p95 … ms</span>. | sì |
+| <span class="ci-ui">Richieste MCP</span> | Chiamate agli strumenti da parte dei client MCP. | sì |
+| <span class="ci-ui">Esecuzioni di indicizzazione</span> | Esecuzioni messe in coda nel periodo; sotto, <span class="ci-ui">… non riuscite</span>. | sì |
+| <span class="ci-ui">Errori sui file</span> | Diagnostiche con livello di gravità *Errore* registrate nel periodo. | sì |
+| <span class="ci-ui">Ultima indicizzazione riuscita</span> | Quanto tempo è trascorso dal completamento dell'ultima esecuzione riuscita (la data è nel suggerimento). | |
+| <span class="ci-ui">Archiviazione</span> | Le dimensioni del database, oppure il tipo di database quando le dimensioni non sono note; il tipo è nel suggerimento. | |
+
+Gli indicatori senza periodo rappresentano lo stato attuale dell'indice.
+
+## Ripartizioni {#breakdowns}
+
+| Pannello | Mostra |
+|---|---|
+| <span class="ci-ui">Documenti per tipo</span> | Documenti per tipo (ad esempio Markdown, C#, Python, SQL). |
+| <span class="ci-ui">Entità per tipo</span> | Entità per tipo. |
+| <span class="ci-ui">Relazioni per certezza</span> | Relazioni per grado di certezza: <span class="ci-ui">verificato</span> (dimostrata da un parser o compilatore), <span class="ci-ui">documentato</span> (dichiarata nella documentazione), <span class="ci-ui">dedotto</span> (ricavata tramite euristiche, solo una relazione potenziale) e <span class="ci-ui">sconosciuto</span>. |
+| <span class="ci-ui">Richieste per canale</span> | Richieste registrate per canale nel periodo: <span class="ci-ui">Interfaccia web</span> (inclusa la Chat IA), <span class="ci-ui">API HTTP</span>, <span class="ci-ui">MCP (agenti IA)</span> e <span class="ci-ui">Riga di comando (CLI)</span>. |
+| <span class="ci-ui">Chiamate agli strumenti MCP</span> | Chiamate MCP per strumento nel periodo. |
+| <span class="ci-ui">Esecuzioni per stato</span> | Esecuzioni del periodo per stato. |
+| <span class="ci-ui">Embedding per modello</span> | Vettori per modello di embedding (spazio vettoriale), inclusi i vettori di un modello precedente non ancora rimossi. |
+
+Un pannello senza dati mostra <span class="ci-ui">Nessun dato.</span>
+
+## Per progetto {#per-project}
+
+| Colonna | Mostra |
+|---|---|
+| <span class="ci-ui">Progetto</span> | Il nome del progetto (link al progetto). |
+| <span class="ci-ui">File indicizzati</span>, <span class="ci-ui">Entità</span>, <span class="ci-ui">Relazioni</span>, <span class="ci-ui">Non risolto</span> | Come negli indicatori principali, per questo progetto. |
+| <span class="ci-ui">Embedding</span> | La copertura degli embedding in percentuale. |
+| <span class="ci-ui">Contenuto</span> | Le dimensioni del testo indicizzato. |
+| <span class="ci-ui">Esecuzioni non riuscite</span> | Esecuzioni del periodo con stato *Non riuscita*. |
+| <span class="ci-ui">Errori sui file</span> | Errori registrati nel periodo. |
+| <span class="ci-ui">Ultima indicizzazione riuscita</span> | Data e ora. |
+
+Puoi ordinare i dati in base a qualsiasi colonna.
+
+## Chi vede cosa {#who-sees-what}
+
+- Ogni indicatore conteggia solo i progetti che hai il permesso di leggere.
+- Utilizzo (ricerche, richieste MCP, canali): se selezioni un progetto, viene mostrato l'utilizzo di quel progetto. Con <span class="ci-ui">Tutti i progetti</span>,
+  gli amministratori vedono tutto l'utilizzo; gli altri utenti vedono l'utilizzo dei progetti che hanno il permesso di leggere e la propria attività.
+- Se selezioni un progetto che non hai il permesso di leggere (ad esempio tramite un vecchio link), viene mostrato l'errore *Il progetto «…» non è stato trovato o non hai
+  accesso ad esso.*
+
+## Il report HTML e PDF {#the-html-and-pdf-report}
+
+Entrambi contengono gli indicatori della selezione corrente (progetto e periodo) e vengono generati dagli stessi dati della pagina:
+
+| Formato | Indirizzo | Note |
+|---|---|---|
+| HTML | `/api/v1/reports/summary.html?days=30&projectId=…` | Si apre in una nuova scheda. La pagina è inerte (senza script, eseguita in una sandbox), quindi puoi salvarla e inoltrarla. |
+| PDF | `/api/v1/reports/summary.pdf?days=30&projectId=…` | Nome del file `contextindex-report-<yyyyMMdd>.pdf`. |
+| JSON | `/api/v1/reports/statistics?days=30&projectId=…` | Gli indicatori per gli script, con una chiave API (vedi [Accesso API](./api-access)). |
+
+`days` è limitato a 1–365 (valore predefinito 30); senza `projectId` vengono inclusi tutti i progetti che hai il permesso di leggere.
+
+## Casi d'uso {#use-cases}
+
+- **Un report mensile sullo stato.** Seleziona <span class="ci-ui">30 giorni</span>, poi <span class="ci-ui">Scarica PDF</span>.
+- **La ricerca semantica è completa?** Controlla <span class="ci-ui">Embedding</span>: se il valore è inferiore al 100 %, alcuni chunk non hanno ancora un vettore. La
+  colonna <span class="ci-ui">Embedding</span> per progetto mostra di quale progetto si tratta; [Processi di indicizzazione](./indexing-jobs) mostra se un'esecuzione
+  sta ancora generando gli embedding.
+- **Quanto lo usano gli agenti?** <span class="ci-ui">Richieste MCP</span> e <span class="ci-ui">Chiamate agli strumenti MCP</span>; dettagli in
+  [Analisi MCP](./mcp-analytics).
+
+## Pagine correlate {#related-pages}
+
+- [Processi di indicizzazione](./indexing-jobs): le esecuzioni su cui si basano gli indicatori di indicizzazione.
+- [Qualità della ricerca](./search-quality) e [Analisi API](./api-analytics): utilizzo in dettaglio (amministratori).
+- [Il mio utilizzo](./my-usage): il tuo utilizzo della chat e di MCP.

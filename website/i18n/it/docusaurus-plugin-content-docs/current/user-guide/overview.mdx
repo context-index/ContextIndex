@@ -1,0 +1,139 @@
+---
+title: Panoramica
+description: La dashboard dopo l'accesso. Il pannello di ricerca, gli indicatori principali, il throughput di indicizzazione, lo stato del sistema, la tabella dei progetti, gli elementi che richiedono attenzione e l'attività recente, con tutti i messaggi e le azioni da eseguire.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+La **Panoramica** è la prima pagina dopo l'accesso: ti offre una vista d'insieme dello stato di tutti i progetti che puoi leggere e il modo più rapido per avviare
+una ricerca. Aprila con <span class="ci-ui">Panoramica</span> in cima alla barra laterale o con il logo (indirizzo `/`).
+
+Tutto ciò che contiene riguarda **i progetti che puoi leggere**: un lettore con accesso a due progetti vede i dati di quei due progetti.
+
+<Screenshot
+  name="overview/page"
+  alt="La Panoramica di un'installazione con sei progetti di esempio"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'summary'},
+    {n: 3, region: 'hero'},
+    {n: 4, region: 'kpis'},
+    {n: 5, region: 'throughput'},
+    {n: 6, region: 'health'},
+    {n: 7, region: 'projects'},
+    {n: 8, region: 'attention'},
+    {n: 9, region: 'activity'},
+  ]}
+/>
+
+1. **Pulsanti**: <span class="ci-ui">Report</span> (report esportabili, vedi [Report](./reports)) per tutti; <span
+   class="ci-ui">Dashboard operativa</span> e <span class="ci-ui">Aggiungi progetto</span> per gli amministratori.
+2. **Riga di riepilogo**: <span class="ci-ui">… progetti · ultima indicizzazione riuscita … · … in corso · … richiedono attenzione</span>.
+3. Il [pannello di ricerca](#the-search-panel).
+4. Gli [indicatori principali](#key-figures).
+5. Il [throughput di indicizzazione](#indexing-throughput).
+6. Lo [stato del sistema](#system-health).
+7. La [tabella dei progetti](#the-project-table).
+8. Gli [elementi che richiedono attenzione](#needs-attention).
+9. L'[attività recente](#recent-activity).
+
+La pagina segue l'indicizzazione in tempo reale: un'esecuzione appena avviata compare subito nella tabella dei progetti e, quando termina, la pagina rilegge
+i dati.
+
+## Il pannello di ricerca {#the-search-panel}
+
+<span class="ci-ui">Fai domande sui tuoi sistemi. Ottieni risposte citate con file e riga.</span> Il campo (<span class="ci-ui">Cerca codice, documentazione, tabelle e funzionalità…</span>) apre la [pagina di ricerca](./search) con le parole che hai inserito in modalità **Ibrida**, indicata dal badge nel
+campo. <span class="ci-ui">Cerca</span> con il campo vuoto apre la pagina di ricerca vuota.
+
+Sotto trovi tre scorciatoie: <span class="ci-ui">Esplorare entità e relazioni</span> ([Esplora conoscenza](./knowledge-explorer)),
+<span class="ci-ui">Analizzare l'impatto di una modifica</span> ([Analisi d'impatto](./impact-analysis)) e <span class="ci-ui">Collegare un agente di programmazione (MCP)</span> ([Integrazioni e MCP](./integrations)).
+
+## Indicatori principali {#key-figures}
+
+| Riquadro | Valore | Riga sottostante |
+|---|---|---|
+| <span class="ci-ui">Progetti</span> | Progetti che puoi leggere; un clic apre l'elenco dei progetti | <span class="ci-ui">… cartelle sorgente</span> |
+| <span class="ci-ui">File indicizzati</span> | Documenti indicizzati | <span class="ci-ui">… documentazione · … file sorgente</span> |
+| <span class="ci-ui">Chunk · embedding</span> | Chunk con un vettore (ricerca semantica) | <span class="ci-ui">… % di … chunk</span> |
+| <span class="ci-ui">Entità</span> | Classi, funzioni, tabelle, funzionalità e altre entità; un clic apre Esplora conoscenza | <span class="ci-ui">… sezioni di documentazione</span> |
+| <span class="ci-ui">Relazioni</span> | Relazioni tra entità | <span class="ci-ui">… % verificate · … % inferite</span>, oppure <span class="ci-ui">ancora nessuna relazione</span> |
+| <span class="ci-ui">Latenza di ricerca p95</span> | Il 95 % delle ricerche degli ultimi 30 giorni ha richiesto meno tempo di questo valore; `–` in assenza di ricerche | <span class="ci-ui">… ricerche in … giorni</span> |
+
+I numeri grandi vengono abbreviati (`12.4k`). Il significato di *verificate* e *inferite* è spiegato nella sezione
+[certezza](./knowledge-explorer#certainty).
+
+## Throughput di indicizzazione {#indexing-throughput}
+
+Una barra per ciascuna delle ultime 24 esecuzioni di indicizzazione di tutti i tuoi progetti (<span class="ci-ui">File modificati per esecuzione · ultime … esecuzioni · tutti i
+progetti che puoi leggere</span>): la parte verde conta i file aggiunti, modificati, eliminati o rinominati (<span
+class="ci-ui">Modificati</span>), la parte rossa i file per cui l'elaborazione non è riuscita (<span class="ci-ui">Non riuscito</span>). Le esecuzioni in corso sono evidenziate.
+Passa il puntatore su una barra per vedere il progetto, l'ora e i conteggi. Le esecuzioni in coda non vengono mostrate.
+
+## Stato del sistema {#system-health}
+
+<Screenshot
+  name="overview/health"
+  alt="Il riquadro Stato del sistema: archivio vettoriale, copertura degli embedding, arretrato degli embedding, esecuzioni di indicizzazione, Git e richieste MCP"
+/>
+
+| Riga | Contenuto | Colore |
+|---|---|---|
+| <span class="ci-ui">Archivio vettoriale</span> | Il provider di archiviazione e <span class="ci-ui">Dimensione del database …</span> (oppure <span class="ci-ui">Dimensione non riportata da questo provider</span>). Qui non vengono mai mostrati i percorsi del server; gli amministratori li trovano in [Diagnostica](../administration/diagnostics). | Verde |
+| <span class="ci-ui">Copertura degli embedding</span> | La percentuale di chunk con un vettore e i modelli di embedding con il rispettivo numero di vettori, oppure <span class="ci-ui">ancora nessun embedding</span> | Verde se completa, blu altrimenti |
+| <span class="ci-ui">Arretrato degli embedding</span> | <span class="ci-ui">Vuoto</span> (<span class="ci-ui">Tutti i chunk indicizzati hanno un embedding.</span>) oppure <span class="ci-ui">… chunk</span> (<span class="ci-ui">Gli embedding vengono creati dopo l'indicizzazione; fino ad allora i risultati semantici sono incompleti.</span>) | Verde / blu |
+| <span class="ci-ui">Esecuzioni di indicizzazione</span> | <span class="ci-ui">… in 30 giorni</span> e <span class="ci-ui">… esecuzioni non riuscite · … errori nei file</span> | Ambra se un'esecuzione non è riuscita |
+| Git | <span class="ci-ui">Disponibile</span> (<span class="ci-ui">Branch, commit e worktree vengono registrati.</span>) oppure <span class="ci-ui">Non disponibile</span> (<span class="ci-ui">Installare Git e renderlo disponibile nel PATH per indicizzare i ref Git e mostrare le informazioni sul repository.</span>) | Verde / ambra |
+| <span class="ci-ui">Richieste MCP</span> | Richieste MCP degli ultimi 30 giorni | Neutro |
+
+In fondo gli amministratori trovano <span class="ci-ui">Apri dashboard operativa</span> e <span class="ci-ui">Apri diagnostica</span>;
+gli altri utenti <span class="ci-ui">Processi di indicizzazione</span>.
+
+## La tabella dei progetti {#the-project-table}
+
+| Colonna | Contenuto |
+|---|---|
+| <span class="ci-ui">Progetto</span> | Il nome (un link alla [pagina del progetto](./projects#the-project-page)) e l'inizio della descrizione, oppure il suo ID |
+| <span class="ci-ui">Sorgenti</span> | Cartelle sorgente: <span class="ci-ui">… codice · … documentazione · … miste</span> |
+| <span class="ci-ui">Branch / worktree</span> | Il branch indicizzato e l'hash breve del commit della prima cartella Git, `–` in assenza di Git |
+| <span class="ci-ui">Stato</span> | <span class="ci-ui">Indicizzazione</span> con la percentuale durante un'esecuzione attiva; altrimenti lo stato dell'ultima esecuzione: indicizzato, parziale (<span class="ci-ui">… non riusciti</span>), non riuscito, in coda, annullato, oppure <span class="ci-ui">mai indicizzato</span> |
+| <span class="ci-ui">Aggiornato</span> | Data e ora dell'ultima indicizzazione riuscita del progetto |
+
+Ordina per una colonna facendo clic sulla sua intestazione. <span class="ci-ui">Gestisci</span> apre l'[elenco dei progetti](./projects).
+
+## Richiede attenzione {#needs-attention}
+
+Fino a sei riquadri sugli elementi che richiedono un intervento, oppure <span class="ci-ui">Al momento nulla richiede attenzione.</span>
+
+| Riquadro | Causa | Azione |
+|---|---|---|
+| <span class="ci-ui">Ultima esecuzione di indicizzazione non riuscita · …</span> | L'ultima esecuzione del progetto non è riuscita o è stata interrotta (il server si è arrestato). Il primo problema viene mostrato sotto, insieme al file. | <span class="ci-ui">Apri processo e riprova</span> apre [Processi di indicizzazione](./indexing-jobs) per il progetto. |
+| <span class="ci-ui">… file non riusciti · …</span> | L'ultima esecuzione è terminata, ma non è stato possibile leggere o analizzare alcuni file. | <span class="ci-ui">Apri processo e riprova</span>. |
+| <span class="ci-ui">… non è ancora stato indicizzato</span> | Un progetto senza alcuna esecuzione: <span class="ci-ui">Avviare una prima esecuzione di indicizzazione per rendere il progetto ricercabile.</span> | <span class="ci-ui">Apri progetto</span>, poi <span class="ci-ui">Indicizza ora</span>. |
+| <span class="ci-ui">… cartelle registrate violano i criteri per le sorgenti e non vengono indicizzate</span> (amministratori) | Cartelle registrate prima dell'applicazione degli attuali [criteri per le sorgenti](../administration/security-hardening), oppure la configurazione è cambiata. Ogni esecuzione le ignora. | <span class="ci-ui">Diagnostica</span>: aggiungi i percorsi radice alla configurazione e riavvia, oppure sposta o rimuovi le cartelle. |
+| <span class="ci-ui">… chunk sono in attesa di embedding</span> | Chunk senza un vettore mentre nessuna esecuzione è attiva: <span class="ci-ui">La ricerca semantica copre solo la parte con embedding finché l'arretrato non viene elaborato.</span> | <span class="ci-ui">Verifica</span> apre [Modelli ed embedding](./models-and-embeddings) (amministratori) oppure Processi di indicizzazione. |
+
+Gli amministratori vedono anche una sezione **Criteri per le cartelle sorgente** sopra gli indicatori principali quando alcune cartelle violano i criteri o quando un server
+centralizzato non ha percorsi radice sorgente consentiti (<span class="ci-msg">Nessuna configurata: un server centralizzato non indicizza alcuna cartella locale finché ContextIndex:AllowedSourceRoots non è impostato.</span>).
+
+## Attività recente {#recent-activity}
+
+Le ultime sei esecuzioni di indicizzazione terminate: l'ora, <span class="ci-ui">… · …</span> (il risultato e il progetto) e <span
+class="ci-ui">… file modificati · … chunk con embedding · …</span> (la durata). Un clic apre l'esecuzione in [Processi di indicizzazione](./indexing-jobs).
+
+## Prima del primo progetto {#first-run}
+
+In assenza di progetti la pagina mostra <span class="ci-ui">Aggiungere il primo progetto</span> al posto dei dati:
+
+- gli amministratori leggono <span class="ci-ui">Registrare cartelle di codice e documentazione. Le sorgenti restano in sola lettura — ContextIndex scrive solo nel proprio indice.</span> con <span class="ci-ui">Aggiungi progetto</span> ([la procedura guidata](./projects#add-a-project)) e <span
+  class="ci-ui">Integrazioni e MCP</span>;
+- gli altri utenti leggono <span class="ci-msg">Non è ancora stato condiviso alcun progetto con te. Chiedi a un amministratore di concederti l'accesso a un progetto.</span>
+
+| Messaggio | Cosa fare |
+|---|---|
+| <span class="ci-msg">Impossibile caricare la panoramica.</span> | Il database non ha risposto. <span class="ci-ui">Riprova</span>; se il problema persiste, un amministratore controlla [Diagnostica](../administration/diagnostics). |
+
+## Pagine correlate {#related}
+
+- [Progetti](./projects): aggiungi, configura e indicizza i progetti
+- [Processi di indicizzazione](./indexing-jobs): esecuzioni, avanzamento ed errori in dettaglio
+- [Dashboard operativa](./operations-dashboard): la vista dell'amministratore sull'intera installazione
