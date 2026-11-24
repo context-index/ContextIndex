@@ -43,6 +43,13 @@ timeout or 5xx response once, reads at most 2 MB and keeps at most 20 releases. 
 With *Notify administrators* on, an available update shows a *New* mark at *Updates* in the navigation and an informational entry in the
 notification bell - administrators only, computed from the cached result (no network).
 
+**Security releases.** When a newer release of the selected channel (the latest one or one in between) has a non-empty
+`Security` section in its GitHub release notes (the `### Security` section of `CHANGELOG.md`, which the release workflow publishes
+as the release body), the update is flagged more prominently: the bell entry is a warning (*Security update available*), the
+*Updates* page shows a warning instead of the information and marks the release with a *Security* badge, and the e-mail,
+Telegram and webhook notification ([NOTIFICATIONS.md](NOTIFICATIONS.md)) has warning severity and the title *Security update: ContextIndex X is
+available*. Nothing else is sent or fetched for this: the flag is read from the notes the check already has.
+
 ## Release notes in the app
 
 *Release notes* (`/release-notes`, every signed-in user; in the user menu, the navigation and behind the version in the sidebar) shows

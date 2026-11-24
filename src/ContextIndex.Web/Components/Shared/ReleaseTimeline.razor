@@ -23,6 +23,10 @@ else
                         {
                             <Badge Tone="Tone.Accent">@L["UpdLatestBadge"]</Badge>
                         }
+                        @if (release.Security)
+                        {
+                            <Badge Tone="Tone.Error" Icon="@Icons.ShieldCheck" data-testid="update-release-security">@L["RnBadgeSecurity"]</Badge>
+                        }
                         @if (release.Prerelease)
                         {
                             <Badge Tone="Tone.Warning">@L["UpdPrereleaseBadge"]</Badge>
