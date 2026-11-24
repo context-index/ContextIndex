@@ -4,7 +4,7 @@ description: "Bu belge sitesinin nasıl derlendiği, yazıldığı ve çevrildi�
 ---
 
 Bu site deponun bir parçasıdır: sayfalar, ekran görüntüleri ve bunları oluşturan araç kodla birlikte sürümlenir; böylece bir ekrandaki
-değişiklik ile belgelerindeki değişiklik tek bir pull request içinde yer alabilir. Bu sayfa, bileşenlerin nasıl çalıştığını açıklar. Yazarlar
+değişiklik ile belgelerindeki değişiklik tek bir çekme isteğinde yer alabilir. Bu sayfa, bileşenlerin nasıl çalıştığını açıklar. Yazarlar
 için kısa sürüm `website/README.md` dosyasındadır.
 
 ## Site {#the-site}
@@ -32,7 +32,7 @@ npm run typecheck                 # TypeScript check of the configuration and co
 ```
 
 Geliştirme sunucusu aynı anda tek bir dil gösterir; derlenen site ise tüm dilleri içerir (Almanca `/de/`, Arapça `/ar/` konumunda …). Her
-commit öncesinde `npm run build -- --locale en` komutunu, pull request öncesinde ise tam derleme için `npm run build` komutunu çalıştırın.
+commit öncesinde `npm run build -- --locale en` komutunu, çekme isteği öncesinde ise tam derleme için `npm run build` komutunu çalıştırın.
 
 ### Yapılandırma {#configuration}
 
@@ -40,7 +40,7 @@ commit öncesinde `npm run build -- --locale en` komutunu, pull request öncesin
 
 | Ayar | Anlamı |
 |---|---|
-| `LICENSE_URL` | Üstbilgi ve altbilgideki **Lisans** bağlantısının hedefi: yayımlanan lisans metni, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
+| `LICENSE_URL` | Üst bilgi ve alt bilgideki **Lisans** bağlantısının hedefi: yayımlanan lisans metni, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
 | `SITE_URL` | Sitenin herkese açık URL'si; ortam değişkeni `DOCS_URL` (önizleme dağıtımı için). |
 | `BASE_URL` | Temel yol; ortam değişkeni `DOCS_BASE_URL`. |
 | `LOCALES` | Diller; `localeConfigs` etiketlerini, HTML dilini (Almanca için `de-CH`) ve yönünü (Arapça için `rtl`) ayarlar. |
@@ -53,8 +53,8 @@ commit öncesinde `npm run build -- --locale en` komutunu, pull request öncesin
 | `sidebars.ts` | Bilgi mimarisi: okuma sırasına göre tüm bölümler ve sayfalar. Yeni sayfalar buraya eklenmelidir. |
 | `i18n/<locale>/` | Çeviriler (bkz. [Sayfaları çevirme](#translating-pages)) |
 | `src/css/custom.css` | Tema: ürünün renk token'ları (açık ve koyu), yazı tipleri, gezinme, tablolar, uyarı kutuları, `ci-ui` ve `ci-msg` stilleri |
-| `src/components/` | `Screenshot` (numaralı işaretlerini denetleyen, temaya ve dile duyarlı ekran görüntüleri) ve `MadeInSwitzerland` (altbilgi satırı) |
-| `src/theme/` | Küçük bir tema uzantısı: altbilginin en alt satırı |
+| `src/components/` | `Screenshot` (numaralı işaretlerini denetleyen, temaya ve dile duyarlı ekran görüntüleri) ve `MadeInSwitzerland` (alt bilgi satırı) |
+| `src/theme/` | Küçük bir tema uzantısı: alt bilginin en alt satırı |
 | `src/pages/` | Ana sayfa |
 | `src/data/screenshots.json` | Ekran görüntüsü oluşturucusu tarafından yazılır: her ekran görüntüsünün boyutu, türü ve numaralı işaretleri. Asla elle düzenlemeyin. |
 | `static/img/docs/` | Ekran görüntüsü oluşturucusu tarafından yazılır: `<name>.<lang>.<theme>.webp` |
@@ -119,7 +119,7 @@ Yaptıkları:
 ## Ekran görüntüsü oluşturucusu {#the-screenshot-generator}
 
 Tüm ekran görüntüleri **gerçek uygulamadan** alınır: `tools/showcase` (çözümün bir parçası değildir), bu deponun derlemesindeki gerçek web
-uygulamasını yeni veri dizinleriyle boş bir geri döngü bağlantı noktasında barındırır, Playwright (Chromium) ile çalıştırır ve görselleri birleştirir.
+uygulamasını yeni veri dizinleriyle, kullanılmayan bir geri döngü (loopback) bağlantı noktasında barındırır, Playwright (Chromium) ile çalıştırır ve görselleri birleştirir.
 İki senaryosu vardır.
 
 ### Belge ekran görüntüleri (`--scenario docs`) {#documentation-screenshots}
@@ -190,7 +190,7 @@ dotnet run --project tools/showcase -c Release
 
 Yedi **uydurma** demo projesini başlangıç verisi olarak ekler (`Corpus/`, `demo-content/`: teknoloji yığını başına üretilen kaynaklar ile elle yazılmış ADR'ler, işletim kılavuzları ve
 kod), bunları dizinler, gerçek REST aramaları ve MCP çağrıları yapar ve panonun, aramanın, grafın, Geliştiriciler sayfasının, modellerin, sohbetin
-ve Arapça bir sayfanın ekran görüntülerini alır. Bu görsellerdeki yapay zekâ sohbeti önceden betiklenmiştir (`ShowcaseChatBackend.cs`, model etiketi "Betiklenmiş demo yanıtları");
+ve Arapça bir sayfanın ekran görüntülerini alır. Bu görsellerdeki yapay zekâ sohbeti önceden betiklenmiştir (`ShowcaseChatBackend.cs`, model etiketi "Scripted demo answers");
 alıntı referansları, gerçek getirme işleminin döndürdüğü metin bölümlerine yönelir.
 
 | Seçenek | Etkisi |
@@ -219,11 +219,11 @@ website/i18n/de/docusaurus-plugin-content-docs/current/getting-started/first-run
 |---|---|
 | `i18n/<locale>/docusaurus-plugin-content-docs/current/…` | Sayfalar |
 | `i18n/<locale>/docusaurus-plugin-content-docs/current.json` | Kenar çubuğu etiketleri |
-| `i18n/<locale>/docusaurus-theme-classic/navbar.json`, `footer.json` | Üstbilgi ve altbilgi |
+| `i18n/<locale>/docusaurus-theme-classic/navbar.json`, `footer.json` | Üst bilgi ve alt bilgi |
 | `i18n/<locale>/code.json` | React bileşenlerinin ve sayfalarının metinleri |
 
 Çevirisi olmayan bir sayfa, ilgili dilde İngilizce gösterilir; böylece bir dil sayfa sayfa tamamlanabilir. Bileşenlerin, gezinme çubuğunun
-veya altbilginin metinlerini değiştirdikten sonra JSON dosyalarını `npm run write-translations -- --locale de` komutuyla yenileyin (mevcut
+veya alt bilginin metinlerini değiştirdikten sonra JSON dosyalarını `npm run write-translations -- --locale de` komutuyla yenileyin (mevcut
 çevirileri korur ve yeni anahtarları İngilizce metinle ekler).
 
 Kurallar:

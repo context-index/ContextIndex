@@ -32,10 +32,10 @@ açtığınız adres kullanılır: sayfayı ajanlarınızın kullanacağı URL �
 <span class="ci-ui">ContextIndex'i bu makinede bir stdio MCP sunucusu olarak çalıştırır. Ağ erişimi ve API anahtarı gerekmez.</span>
 
 1. **<span class="ci-ui">ContextIndex CLI'yi kullanın</span>**: <span class="ci-ui">MCP sunucusu, CLI'nin "mcp" komutu olarak ajanınızın
-   çalıştığı makinede çalışır.</span> <span class="ci-ui">Bu sunucudaki ContextIndex CLI</span> kod bloğu, CLI web ana bilgisayarıyla birlikte
+   çalıştığı makinede çalışır.</span> <span class="ci-ui">Bu sunucudaki ContextIndex CLI</span> kod bloğu, CLI web sunucusuyla birlikte
    kurulmuşsa (yanında, altındaki `cli/` klasöründe veya sürüm arşivinde `web/` klasörünün yanındaki `cli/` klasöründe),
    `contextindex(.exe)` dosyasının tam yolunu gösterir; aksi takdirde yalnızca `contextindex` komutunu (.NET aracı ve
-   konteyner imajının sağladığı, `PATH` üzerindeki komut) ve CLI'nin nasıl kurulacağını belirten bir notu gösterir.
+   kapsayıcı görüntüsünün sağladığı, `PATH` üzerindeki komut) ve CLI'nin nasıl kurulacağını belirten bir notu gösterir.
 2. **<span class="ci-ui">Sunucuyu istemcinize kaydedin</span>**: seçilen istemcinin yapılandırması (aşağıda).
 3. **<span class="ci-ui">Doğrula</span>**: <span class="ci-ui">Ajanınızdan ContextIndex projelerini listelemesini isteyin
    (get_project_information). Çağrı, MCP istek istatistiklerinde görünür.</span>
@@ -93,7 +93,7 @@ claude mcp add --transport http contextindex https://contextindex.example.org/mc
 `.mcp.json` seçeneği, anahtarı `CONTEXTINDEX_API_KEY` ortam değişkeninden okur; böylece dosya, gizli değer olmadan depoya
 kaydedilebilir.
 
-**OAuth ile uzak bağlantı.** Üstbilgiyi eklemeyin:
+**OAuth ile uzak bağlantı.** Üst bilgiyi eklemeyin:
 
 ```bash
 claude mcp add --transport http contextindex https://contextindex.example.org/mcp
@@ -134,7 +134,7 @@ aynı dosyayı okur). Entegrasyonlar ve MCP sayfasının her iki sekmesinde de b
 `~/.codex/config.toml` tablosu. <span class="ci-ui">Codex ~/.codex/config.toml dosyasını, güvenilen bir projede ayrıca .codex/config.toml dosyasını
 okur; Codex IDE uzantısı da aynı dosyayı kullanır. Tabloyu oraya ekleyin veya tabloyu sizin için yazan yukarıdaki komutu çalıştırın.</span>
 
-**Yerel (stdio).** Komut, web ana bilgisayarıyla birlikte kurulan CLI'dir (sürüm arşivinde `web/` klasörünün yanındaki `cli/` klasöründe de bulunur) veya `PATH` üzerindeki `contextindex` komutudur (arşivin `cli/` klasörü ya da
+**Yerel (stdio).** Komut, web sunucusuyla birlikte kurulan CLI'dir (sürüm arşivinde `web/` klasörünün yanındaki `cli/` klasöründe de bulunur) veya `PATH` üzerindeki `contextindex` komutudur (arşivin `cli/` klasörü ya da
 [.NET aracı](../cli/index.md#net-tool)); veri dizini bu kuruluma ait olandır:
 
 ```bash
@@ -273,11 +273,11 @@ bir kez yayımlayın (`dotnet publish src/ContextIndex.Cli -c Release -o <dir>`)
 
 ## Docker'da ContextIndex {#docker}
 
-Konteyner imajı CLI'yi içerir (konteyner içinde `PATH` üzerindeki `contextindex` komutu). Docker ana makinesindeki bir ajanın iki
+Kapsayıcı görüntüsü CLI'yi içerir (kapsayıcı içinde `PATH` üzerindeki `contextindex` komutu). Docker ana makinesindeki bir ajanın iki
 seçeneği vardır:
 
 - **Uzak (önerilen):** yukarıdaki gibi bir API anahtarıyla `http://<host>:<port>/mcp` adresine bağlanın.
-- **Konteyner üzerinden yerel:** ajanın stdio sunucusunu çalışan konteynerin içinde başlatmasını sağlayın. `-T` seçeneği, protokolü
+- **Kapsayıcı üzerinden yerel:** ajanın stdio sunucusunu çalışan kapsayıcının içinde başlatmasını sağlayın. `-T` seçeneği, protokolü
   bozacak olan terminali kapatır; komutu Compose dosyasının bulunduğu klasörde çalıştırın:
 
   ```json
@@ -302,7 +302,7 @@ veya platformun varsayılanını kullanır:
 | macOS | `~/Library/Application Support/ContextIndex` |
 | Linux | `$XDG_DATA_HOME/contextindex`, aksi takdirde `~/.local/share/contextindex` |
 
-Web ana makinesi PostgreSQL kullanıyorsa yerel sunucunun aynı veritabanı ayarlarına ihtiyacı vardır (`ContextIndex__Database__Provider` ve
+Web sunucusu PostgreSQL kullanıyorsa yerel sunucunun aynı veritabanı ayarlarına ihtiyacı vardır (`ContextIndex__Database__Provider` ve
 `ContextIndex__Database__ConnectionString` veya veri dizinindeki `database.json` dosyası). Bkz.
 [Veri dizini](../administration/data-directory.md).
 
@@ -331,27 +331,27 @@ Web ana makinesi PostgreSQL kullanıyorsa yerel sunucunun aynı veritabanı ayar
 
    Yanıt bir olay akışıdır: `event: message`, ardından `data: {"result":{"tools":[…]}, …}`.
 5. Protokolün test aracı olan **MCP Inspector** da her iki aktarım yöntemiyle çalışır (`npx @modelcontextprotocol/inspector`): URL ve
-   `Authorization` üstbilgisiyle *Streamable HTTP* seçeneğini veya `contextindex` komutu ve `mcp` argümanıyla *STDIO* seçeneğini seçin.
+   `Authorization` üst bilgisiyle *Streamable HTTP* seçeneğini veya `contextindex` komutu ve `mcp` bağımsız değişkeniyle *STDIO* seçeneğini seçin.
 
 ## Sorunlar ve çözümler {#problems-and-solutions}
 
 | Sorun | Neden | Çözüm |
 |---|---|---|
-| Yerel sunucu şu mesajla hemen sonlanıyor: <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Veri dizini veya veritabanı boş ya da sunucu başka bir veri dizinine bakıyor. | `ContextIndex__DataDirectory` ayarını kontrol edin. Web ana bilgisayarını bir kez başlatın veya `contextindex migrate` komutunu çalıştırın. |
-| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | CLI, veritabanından daha yeni (örneğin yalnızca CLI güncellendikten sonra). | Yeni web ana bilgisayarını bir kez başlatın (veritabanını yükseltir) veya `contextindex migrate` komutunu çalıştırın; bkz. [contextindex migrate](../cli/migrate.md). |
+| Yerel sunucu şu mesajla hemen sonlanıyor: <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Veri dizini veya veritabanı boş ya da sunucu başka bir veri dizinine bakıyor. | `ContextIndex__DataDirectory` ayarını kontrol edin. Web sunucusunu bir kez başlatın veya `contextindex migrate` komutunu çalıştırın. |
+| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | CLI, veritabanından daha yeni (örneğin yalnızca CLI güncellendikten sonra). | Yeni web sunucusunu bir kez başlatın (veritabanını yükseltir) veya `contextindex migrate` komutunu çalıştırın; bkz. [contextindex migrate](../cli/migrate.md). |
 | Ajan hiçbir proje listelemiyor | Projeler devre dışı, henüz dizinlenmemiş veya sunucu başka bir veri dizinini okuyor (örneğin başka bir kullanıcının `%LOCALAPPDATA%` dizini). | <span class="ci-ui">Yerel sunucu, dizini … konumunda okur</span> metnindeki yolu yapılandırmanızın `env` alanıyla karşılaştırın. |
 | Ajan, başlatma sırasında zaman aşımı bildiriyor | `dotnet run` önce projeyi derler. | Yayımlanmış bir CLI kullanın (bkz. [Kaynak kod çalışma kopyasından](#from-source)). |
 | `command not found` / `'contextindex' is not recognized` | CLI, ajanın `PATH` ortam değişkeninde yer almıyor. | `contextindex(.exe)` dosyasının tam yolunu kullanın. |
-| Uzak: `401 Unauthorized` | API anahtarı eksik, yanlış, süresi dolmuş veya iptal edilmiş ya da OAuth token'ının süresi dolmuş. | Yeni bir anahtar oluşturun; üstbilginin tam olarak `Authorization: Bearer cix_…` veya `X-Api-Key: cix_…` olduğunu kontrol edin. Bkz. [HTTP üzerinden uzak MCP](./remote-mcp.md#errors). |
-| Uzak: `429 Too Many Requests` | Anahtarın veya kullanıcının istek hızı sınırına ulaşıldı. | `Retry-After` değerinde belirtilen saniye kadar bekleyin; bkz. [istek hızı sınırları](./remote-mcp.md#rate-limits). |
+| Uzak: `401 Unauthorized` | API anahtarı eksik, yanlış, süresi dolmuş veya iptal edilmiş ya da OAuth token'ının süresi dolmuş. | Yeni bir anahtar oluşturun; üst bilginin tam olarak `Authorization: Bearer cix_…` veya `X-Api-Key: cix_…` olduğunu kontrol edin. Bkz. [HTTP üzerinden uzak MCP](./remote-mcp.md#errors). |
+| Uzak: `429 Too Many Requests` | Anahtarın veya kullanıcının hız sınırına ulaşıldı. | `Retry-After` değerinde belirtilen saniye kadar bekleyin; bkz. [hız sınırları](./remote-mcp.md#rate-limits). |
 | Uzak: `/mcp` yolunda `404` | Uç nokta kapalı (`ContextIndex:RemoteMcp:Enabled=false`) veya bir proxy yolu iletmiyor. | Uç noktayı açın veya proxy yönlendirmesini düzeltin. |
-| Uzak: `406 Not Acceptable` | İstemci (veya bir test aracı) `text/event-stream` türünü kabul etmiyor. | `Accept: application/json, text/event-stream` üstbilgisini gönderin. |
+| Uzak: `406 Not Acceptable` | İstemci (veya bir test aracı) `text/event-stream` türünü kabul etmiyor. | `Accept: application/json, text/event-stream` üst bilgisini gönderin. |
 | Bir sunucudaki kod örnekleri `http://localhost:…` içeriyor | Sayfa `localhost` üzerinden açılmış. | `ContextIndex:PublicBaseUrl` ayarını tanımlayın veya sayfayı herkese açık adres üzerinden açın. |
 
 ## İlgili sayfalar {#related-pages}
 
 - [MCP](./index.md): yerel ve uzak bağlantı karşılaştırması, sunucunun hiçbir zaman yapmadıkları.
 - [HTTP üzerinden uzak MCP](./remote-mcp.md): API anahtarları, OAuth, sınırlar ve hatalar.
-- [Araç başvuru kılavuzu](./tools.md).
+- [Araç başvurusu](./tools.md).
 - [API Erişimi](../user-guide/api-access.mdx): API anahtarları oluşturma ve iptal etme.
 - [contextindex mcp](../cli/mcp.md).

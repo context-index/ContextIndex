@@ -1,6 +1,6 @@
 ---
 title: Proje yönetimi
-description: Erişim, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle ContextIndex HTTP API proje yönetimi uç noktaları.
+description: Erişim bilgileri, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle ContextIndex HTTP API'nin proje yönetimi uç noktaları.
 toc_max_heading_level: 2
 ---
 
@@ -8,15 +8,15 @@ Projeler oluşturun, değiştirin ve silin, dizinleme çalışmalarını kuyruğ
 ve silmek için yönetici rolü, diğer uç noktalar için projeyi yönetme izni gerekir. Web arayüzündeki karşılığı:
 [Projeler](../../user-guide/projects). Bir çalışmayı kuyruğa alan eksiksiz bir betik: [Dizinlemeyi tetikleme](../../http-api#example-indexing).
 
-Bu sayfanın ve `curl` örneklerinin nasıl okunacağı hakkında: [API başvurusu](../reference).
+Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../reference).
 
 {/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/manage/projects`](#get-manage-projects) | Çağrıyı yapanın görebildiği proje yapılandırmaları (klasör yolları yalnızca çağrıyı yapanın yönetebildiği projeler için gösterilir). | Oturum |
+| [`GET /api/v1/manage/projects`](#get-manage-projects) | Çağrıyı yapan kullanıcının görebildiği proje yapılandırmaları (klasör yolları yalnızca çağrıyı yapan kullanıcının yönetebildiği projeler için gösterilir). | Oturum |
 | [`POST /api/v1/manage/projects`](#post-manage-projects) | Bir proje ve bilgi veritabanını oluşturun. | Yönetici |
-| [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Tek bir projenin yapılandırması (klasör yolları yalnızca çağrıyı yapan projeyi yönetebiliyorsa gösterilir); oluşturulan bir projenin Location değeri. | Oturum |
+| [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Tek bir projenin yapılandırması (klasör yolları yalnızca çağrıyı yapan kullanıcı projeyi yönetebiliyorsa gösterilir); oluşturulan bir projenin Location değeri. | Oturum |
 | [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Bir projeyi güncelleyin (ayarlar, klasörler, bağlantılar). | Oturum |
 | [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Bir projeyi ve dizin verilerini silin (kaynak dosyalara hiçbir zaman dokunulmaz). | Yönetici |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Bir dizinleme çalışmasını kuyruğa alın. | Oturum |
@@ -24,13 +24,13 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı hakkında: [API başvuru
 
 ## `GET /api/v1/manage/projects` {#get-manage-projects}
 
-Çağrıyı yapanın görebildiği proje yapılandırmaları (klasör yolları yalnızca çağrıyı yapanın yönetebildiği projeler için gösterilir).
+Çağrıyı yapan kullanıcının görebildiği proje yapılandırmaları (klasör yolları yalnızca çağrıyı yapan kullanıcının yönetebildiği projeler için gösterilir).
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projedeki izni de denetler ([kim hangi çağrıyı yapabilir](../authentication#who-may-call-what)). |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
 
@@ -38,7 +38,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı hakkında: [API başvuru
 |---|---|---|
 | `200` | Tamam | `application/json`: [`Project`](#schema-project) dizisi |
 | `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -60,8 +60,8 @@ storage=sqlite|postgresql|shared veritabanını seçer (varsayılan: kurulumun v
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
@@ -71,7 +71,7 @@ storage=sqlite|postgresql|shared veritabanını seçer (varsayılan: kurulumun v
 | `fallbackConfirmed` | sorgu | mantıksal | hayır | `false` | PostgreSQL için alınan 409 storage-unavailable yanıtından sonra SQLite kullanımını kabul edin (denetim günlüğüne kaydedilir). |
 | `fallbackReason` | sorgu | dize | hayır |  | PostgreSQL yerine SQLite kullanılmasının nedeni (alternatife geçişle birlikte kaydedilir). |
 | `embeddingModel` | sorgu | dize | hayır |  | Kullanılacak yerleşik embedding modeli (katalog kimliği); henüz hiçbir profil modeli kullanmıyorsa modelin ön ayarlı profili oluşturulur. |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -79,7 +79,7 @@ storage=sqlite|postgresql|shared veritabanını seçer (varsayılan: kurulumun v
 |---|---|
 | `application/json` | [`Project`](#schema-project) |
 
-Örnek (her saat dizinlenen belge klasörü):
+Örnek (Her saat dizinlenen belge klasörü):
 
 ```json
 {
@@ -117,7 +117,7 @@ storage=sqlite|postgresql|shared veritabanını seçer (varsayılan: kurulumun v
 |---|---|---|
 | `201` | Oluşturuldu | `application/json`: [`Project`](#schema-project) |
 | `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -136,19 +136,19 @@ curl -X POST \
 
 ## `GET /api/v1/manage/projects/{id}` {#get-manage-projects-id}
 
-Tek bir projenin yapılandırması (klasör yolları yalnızca çağrıyı yapan projeyi yönetebiliyorsa gösterilir); oluşturulan bir projenin Location değeri.
+Tek bir projenin yapılandırması (klasör yolları yalnızca çağrıyı yapan kullanıcı projeyi yönetebiliyorsa gösterilir); oluşturulan bir projenin Location değeri.
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projedeki izni de denetler ([kim hangi çağrıyı yapabilir](../authentication#who-may-call-what)). |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `id` | yol | dize | evet |  | Proje kimliği (küçük harfli slug). |
+| `id` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad). |
 
 **Yanıtlar**
 
@@ -156,7 +156,7 @@ Tek bir projenin yapılandırması (klasör yolları yalnızca çağrıyı yapan
 |---|---|---|
 | `200` | Tamam | `application/json`: [`Project`](#schema-project) |
 | `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -176,18 +176,18 @@ embeddingProfileId projenin embedding profilini seçer (null: sistem varsayılan
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projedeki izni de denetler ([kim hangi çağrıyı yapabilir](../authentication#who-may-call-what)). |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `id` | yol | dize | evet |  | Proje kimliği (küçük harfli slug). |
+| `id` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad). |
 | `embeddingModel` | sorgu | dize | hayır |  | Kullanılacak yerleşik embedding modeli (katalog kimliği); henüz hiçbir profil modeli kullanmıyorsa modelin ön ayarlı profili oluşturulur. |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -195,7 +195,7 @@ embeddingProfileId projenin embedding profilini seçer (null: sistem varsayılan
 |---|---|
 | `application/json` | [`Project`](#schema-project) |
 
-Örnek (her saat dizinlenen belge klasörü):
+Örnek (Her saat dizinlenen belge klasörü):
 
 ```json
 {
@@ -233,7 +233,7 @@ embeddingProfileId projenin embedding profilini seçer (null: sistem varsayılan
 |---|---|---|
 | `200` | Tamam | `application/json`: [`Project`](#schema-project) |
 | `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -257,15 +257,15 @@ Bir projeyi ve dizin verilerini silin (kaynak dosyalara hiçbir zaman dokunulmaz
 |---|---|
 | Erişim | Yönetici: yönetici rolü. |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `id` | yol | dize | evet |  | Proje kimliği (küçük harfli slug). |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `id` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
@@ -273,7 +273,7 @@ Bir projeyi ve dizin verilerini silin (kaynak dosyalara hiçbir zaman dokunulmaz
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
 | `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -291,21 +291,21 @@ curl -X DELETE \
 
 Bir dizinleme çalışmasını kuyruğa alın.
 
-Location üstbilgisi GET /api/v1/monitoring/indexing/runs/\{runId\} adresini gösterir: çalışmanın durumu, süreleri ve anlık ilerlemesi.
+Location üst bilgisi GET /api/v1/monitoring/indexing/runs/\{runId\} adresini gösterir: çalışmanın durumu, süreleri ve anlık ilerlemesi.
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projedeki izni de denetler ([kim hangi çağrıyı yapabilir](../authentication#who-may-call-what)). |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `id` | yol | dize | evet |  | Proje kimliği (küçük harfli slug). |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `id` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (isteğe bağlı)
 
@@ -313,7 +313,7 @@ Location üstbilgisi GET /api/v1/monitoring/indexing/runs/\{runId\} adresini gö
 |---|---|
 | `application/json` | [`IndexRequest`](#schema-indexrequest), null olabilir |
 
-Örnek (yalnızca değişen dosyaları dizinleyin):
+Örnek (Yalnızca değişen dosyaları dizinleme):
 
 ```json
 {
@@ -327,7 +327,7 @@ Location üstbilgisi GET /api/v1/monitoring/indexing/runs/\{runId\} adresini gö
 |---|---|---|
 | `202` | Kabul Edildi | `application/json`: [`IndexRunSummary`](#schema-indexrunsummary) |
 | `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -349,15 +349,15 @@ Projenin klasörlerinin Git dalı, commit'i, çalışma ağaçları ve commit ed
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projedeki izni de denetler ([kim hangi çağrıyı yapabilir](../authentication#who-may-call-what)). |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
 | Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `id` | yol | dize | evet |  | Proje kimliği (küçük harfli slug). |
+| `id` | yol | dize | evet |  | Proje kimliği (küçük harfli kısa ad). |
 
 **Yanıtlar**
 
@@ -365,7 +365,7 @@ Projenin klasörlerinin Git dalı, commit'i, çalışma ağaçları ve commit ed
 |---|---|---|
 | `200` | Tamam | `application/json`: [`GitFolderInfo`](#schema-gitfolderinfo) dizisi |
 | `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -379,7 +379,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## Şemalar {#schemas}
 
-Bu sayfadaki isteklerin ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
 
 ### `GitFolderInfo` {#schema-gitfolderinfo}
 
@@ -387,7 +387,7 @@ Bu sayfadaki isteklerin ve yanıtların JSON nesneleri. Özellik adları `camelC
 |---|---|---|---|
 | `folder` | dize | evet |  |
 | `revision` | [`SourceRevision`](#schema-sourcerevision) | evet |  |
-| `uncommittedFiles` | tamsayı (int32) | evet |  |
+| `uncommittedFiles` | tam sayı (int32) | evet |  |
 | `worktrees` | [`GitWorktreeInfo`](#schema-gitworktreeinfo) dizisi | evet |  |
 | `localBranches` | dize dizisi | evet |  |
 | `remotes` | dize dizisi | evet |  |
@@ -395,9 +395,9 @@ Bu sayfadaki isteklerin ve yanıtların JSON nesneleri. Özellik adları `camelC
 
 ### `GitMode` {#schema-gitmode}
 
-Bir klasörün nasıl okunduğunu belirtir.
+Bir klasörün nasıl okunduğu.
 
-Tür: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None` değerlerinden biri.
+Tür: şu değerlerden biri: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
 
 ### `GitWorktreeInfo` {#schema-gitworktreeinfo}
 
@@ -427,18 +427,18 @@ Tür: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None` değerlerinden biri.
 | `startedAt` | dize (date-time), null olabilir | hayır |  |
 | `finishedAt` | dize (date-time), null olabilir | hayır |  |
 | `durationSeconds` | sayı (double), null olabilir | hayır |  |
-| `filesDiscovered` | tamsayı (int32) | hayır |  |
-| `filesAdded` | tamsayı (int32) | hayır |  |
-| `filesChanged` | tamsayı (int32) | hayır |  |
-| `filesUnchanged` | tamsayı (int32) | hayır |  |
-| `filesDeleted` | tamsayı (int32) | hayır |  |
-| `filesRenamed` | tamsayı (int32) | hayır |  |
-| `filesFailed` | tamsayı (int32) | hayır |  |
-| `filesSkipped` | tamsayı (int32) | hayır |  |
-| `chunksEmbedded` | tamsayı (int32) | hayır |  |
-| `embeddingsPending` | tamsayı (int32) | hayır |  |
-| `entitiesExtracted` | tamsayı (int32) | hayır |  |
-| `relationsExtracted` | tamsayı (int32) | hayır |  |
+| `filesDiscovered` | tam sayı (int32) | hayır |  |
+| `filesAdded` | tam sayı (int32) | hayır |  |
+| `filesChanged` | tam sayı (int32) | hayır |  |
+| `filesUnchanged` | tam sayı (int32) | hayır |  |
+| `filesDeleted` | tam sayı (int32) | hayır |  |
+| `filesRenamed` | tam sayı (int32) | hayır |  |
+| `filesFailed` | tam sayı (int32) | hayır |  |
+| `filesSkipped` | tam sayı (int32) | hayır |  |
+| `chunksEmbedded` | tam sayı (int32) | hayır |  |
+| `embeddingsPending` | tam sayı (int32) | hayır |  |
+| `entitiesExtracted` | tam sayı (int32) | hayır |  |
+| `relationsExtracted` | tam sayı (int32) | hayır |  |
 | `summary` | dize, null olabilir | hayır |  |
 | `error` | dize, null olabilir | hayır |  |
 | `requestedBy` | dize, null olabilir | hayır |  |
@@ -449,29 +449,29 @@ Tür: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None` değerlerinden biri.
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `queueWaitMs` | sayı (double), null olabilir | hayır |  |
-| `scanMs` | tamsayı (int64) | hayır |  |
-| `readMs` | tamsayı (int64) | hayır |  |
-| `parseMs` | tamsayı (int64) | hayır |  |
-| `storeMs` | tamsayı (int64) | hayır |  |
-| `corpusMs` | tamsayı (int64) | hayır |  |
-| `linkMs` | tamsayı (int64) | hayır |  |
-| `embedMs` | tamsayı (int64) | hayır |  |
-| `bytesRead` | tamsayı (int64) | hayır |  |
-| `cpuTimeMs` | tamsayı (int64) | hayır |  |
+| `scanMs` | tam sayı (int64) | hayır |  |
+| `readMs` | tam sayı (int64) | hayır |  |
+| `parseMs` | tam sayı (int64) | hayır |  |
+| `storeMs` | tam sayı (int64) | hayır |  |
+| `corpusMs` | tam sayı (int64) | hayır |  |
+| `linkMs` | tam sayı (int64) | hayır |  |
+| `embedMs` | tam sayı (int64) | hayır |  |
+| `bytesRead` | tam sayı (int64) | hayır |  |
+| `cpuTimeMs` | tam sayı (int64) | hayır |  |
 | `cpuPercent` | sayı (double), null olabilir | hayır |  |
-| `peakWorkingSetBytes` | tamsayı (int64) | hayır |  |
+| `peakWorkingSetBytes` | tam sayı (int64) | hayır |  |
 | `filesPerSecond` | sayı (double), null olabilir | hayır |  |
 | `embeddingsPerSecond` | sayı (double), null olabilir | hayır |  |
 
 ### `IndexingMode` {#schema-indexingmode}
 
-Tür: `Inherit`, `Manual`, `Interval`, `Watch` değerlerinden biri.
+Tür: şu değerlerden biri: `Inherit`, `Manual`, `Interval`, `Watch`.
 
 ### `KnowledgeScope` {#schema-knowledgescope}
 
 Onaylanmış/merkezi bilgiyi geliştiricilerin yerel çalışma kopyalarından ayırır.
 
-Tür: `Local`, `Approved` değerlerinden biri.
+Tür: şu değerlerden biri: `Local`, `Approved`.
 
 ### `Project` {#schema-project}
 
@@ -482,7 +482,7 @@ Tür: `Local`, `Approved` değerlerinden biri.
 | `description` | dize, null olabilir | hayır |  |
 | `enabled` | mantıksal | hayır |  |
 | `indexingMode` | [`IndexingMode`](#schema-indexingmode) | hayır |  |
-| `intervalMinutes` | tamsayı (int32), null olabilir | hayır |  |
+| `intervalMinutes` | tam sayı (int32), null olabilir | hayır |  |
 | `embeddingProfileId` | dize, null olabilir | hayır |  |
 | `createdAt` | dize (date-time) | hayır |  |
 | `updatedAt` | dize (date-time) | hayır |  |
@@ -499,7 +499,7 @@ Tür: `Local`, `Approved` değerlerinden biri.
 
 ### `ProjectLinkKind` {#schema-projectlinkkind}
 
-Tür: `DependsOn`, `SharesDatabase`, `Related` değerlerinden biri.
+Tür: şu değerlerden biri: `DependsOn`, `SharesDatabase`, `Related`.
 
 ### `SourceFolder` {#schema-sourcefolder}
 
@@ -509,25 +509,25 @@ Salt okunur olarak dizinlenen bir klasör (veya Git referansı).
 |---|---|---|---|
 | `id` | dize (uuid) | hayır |  |
 | `projectId` | dize | hayır |  |
-| `name` | dize | hayır | Belge yollarında kullanılan kısa, proje başına benzersiz bir yol adı; örneğin "docs" veya "backend". |
+| `name` | dize | hayır | Belge yollarında kullanılan kısa, proje başına benzersiz bir kısa ad; örneğin "docs" veya "backend". |
 | `path` | dize | hayır |  |
 | `kind` | [`SourceKind`](#schema-sourcekind) | hayır |  |
 | `enabled` | mantıksal | hayır |  |
 | `includeExtensions` | dize dizisi | hayır | Dahil edilecek dosya uzantıları (başında nokta ile). Boş = SourceKind türündeki SourceFolder.Kind için varsayılanlar. |
-| `excludePatterns` | dize dizisi | hayır | SourceFolder.Path dizesine göre bağıl ek glob dışlama kalıpları (gitignore tarzında). |
+| `excludePatterns` | dize dizisi | hayır | SourceFolder.Path dizesine göre göreli ek glob dışlama kalıpları (gitignore tarzında). |
 | `gitMode` | [`GitMode`](#schema-gitmode) | hayır |  |
 | `gitRef` | dize, null olabilir | hayır | GitMode.Ref / GitMode.RemoteMirror modlarında dizinlenecek dal, etiket veya commit. |
 | `remoteUrl` | dize, null olabilir | hayır | GitMode.RemoteMirror için uzak depo URL'si. |
 | `scope` | [`KnowledgeScope`](#schema-knowledgescope) | hayır |  |
 | `respectGitIgnore` | mantıksal | hayır |  |
-| `maxFileSizeKb` | tamsayı (int32) | hayır |  |
+| `maxFileSizeKb` | tam sayı (int32) | hayır |  |
 | `lastIndexedAt` | dize (date-time), null olabilir | hayır |  |
 | `lastIndexedCommit` | dize, null olabilir | hayır |  |
 | `lastIndexedBranch` | dize, null olabilir | hayır |  |
 
 ### `SourceKind` {#schema-sourcekind}
 
-Tür: `Documentation`, `Code`, `Mixed` değerlerinden biri.
+Tür: şu değerlerden biri: `Documentation`, `Code`, `Mixed`.
 
 ### `SourceRevision` {#schema-sourcerevision}
 

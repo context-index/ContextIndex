@@ -10,7 +10,7 @@ kaynak koddan derleme yapılabilir (`dotnet publish -r osx-x64`, test edilmemiş
 
 - Apple Silicon üzerinde macOS (`osx-arm64`).
 - .NET kurulumu gerekmez: arşiv, çalışma zamanını içerir.
-- İsteğe bağlı: Git destekli dizinleme için Git. macOS, `git` komutunu ilk çalıştırdığınızda Command Line Tools kurulumunu önerir
+- İsteğe bağlı: Git bilgilerini kullanan dizinleme için Git. macOS, `git` komutunu ilk çalıştırdığınızda Command Line Tools kurulumunu önerir
   (`xcode-select --install`); alternatif olarak Homebrew kullanabilirsiniz (`brew install git`).
 
 Yerel yapay zekâ sohbeti macOS'ta CPU üzerinde çalışır (Apple Silicon'ın CPU'su hızlıdır; ContextIndex, işlemleri GPU'lara yalnızca Vulkan üzerinden aktarır, Metal üzerinden aktarmaz).
@@ -19,7 +19,7 @@ Yerel yapay zekâ sohbeti macOS'ta CPU üzerinde çalışır (Apple Silicon'ın 
 (*Apple GPU / Neural Engine*) kullanabilir; bu henüz gerçek donanımda doğrulanmamıştır ve herhangi bir
 hata durumunda CPU'ya geri dönülür.
 
-## 1. İndirme ve doğrulama {#1-download-and-verify}
+## 1. İndirin ve doğrulayın {#1-download-and-verify}
 
 Projenin GitHub Releases sayfasından `contextindex-<version>-osx-arm64.tar.gz` ve `SHA256SUMS.txt` dosyalarını indirin, ardından:
 
@@ -28,9 +28,9 @@ grep '  contextindex-<version>-osx-arm64.tar.gz$' SHA256SUMS.txt | shasum -a 256
 # contextindex-<version>-osx-arm64.tar.gz: OK
 ```
 
-Önerilen: `SHA256SUMS.txt` dosyasının imzasını cosign ile kontrol edin ([İndirilen dosyayı doğrulama](./verify-download#signature)).
+Önerilir: `SHA256SUMS.txt` dosyasının imzasını cosign ile denetleyin ([İndirilen bir dosyayı doğrulama](./verify-download#signature)).
 
-## 2. Arşivi çıkarma {#2-extract}
+## 2. Arşivi açın {#2-extract}
 
 ```bash
 mkdir -p ~/Applications/ContextIndex
@@ -50,7 +50,7 @@ xattr -dr com.apple.quarantine ~/Applications/ContextIndex/contextindex-<version
 Özniteliği yalnızca yürütülebilir dosyadan değil, klasörden kaldırın: yerel kitaplıklar da (ONNX runtime, llama.cpp) bu klasörden yüklenir.
 `curl` veya `gh release download` ile indirilen arşivler karantina özniteliği taşımaz.
 
-## 3. Başlatma {#3-start}
+## 3. Başlatın {#3-start}
 
 ```bash
 ~/Applications/ContextIndex/contextindex-<version>-osx-arm64/web/ContextIndex.Web
@@ -75,7 +75,7 @@ ln -sf ~/Applications/ContextIndex/contextindex-<version>-osx-arm64/cli/contexti
 contextindex info
 ```
 
-## 4. Oturum açıldığında başlatma (launchd) {#4-start-at-login-launchd}
+## 4. Oturum açıldığında başlatın (launchd) {#4-start-at-login-launchd}
 
 ContextIndex'in menü çubuğunda bir öğesi ve kendine ait bir oturum açma öğesi yoktur. Bir başlatma aracısı, oturum açtığınızda uygulamayı başlatır ve durursa yeniden başlatır.
 Arşiv, `/opt/contextindex/current` altındaki bir kurulum için `contrib/launchd/local.contextindex.plist` adlı bir örnek içerir; bu örnek
@@ -110,12 +110,11 @@ launchctl bootout gui/$(id -u)/org.contextindex.web          # stop and unload
 tail -f ~/Library/Logs/ContextIndex.log                       # the log
 ```
 
-Aracı sizin kullanıcı hesabınızla çalışır; dolayısıyla veri dizininizi kullanır ve depolarınızı okuyabilir. launchd, aracıyı `SIGTERM` sinyaliyle durdurur ve ana uygulama
-düzgün biçimde kapanır (devam eden dizinleme çalışmaları *Kesintiye uğradı* durumuyla sona erer); kapanma için 30 saniyenin tamamını tanımak üzere `<key>ExitTimeOut</key><integer>45</integer>` ekleyin.
+Aracı sizin kullanıcı hesabınızla çalışır; dolayısıyla veri dizininizi kullanır ve depolarınızı okuyabilir. launchd, aracıyı `SIGTERM` sinyaliyle durdurur ve barındırıcı düzgün biçimde kapanır (devam eden dizinleme çalışmaları *Kesintiye uğradı* durumuyla sona erer); kapanma için 30 saniyenin tamamını tanımak üzere `<key>ExitTimeOut</key><integer>45</integer>` ekleyin.
 macOS için `contextindex service` komutu yoktur.
 
 launchd, programları asgari bir `PATH` değeriyle başlatır. Git, Homebrew ile kurulduysa plist dosyasına
-`PATH` = `/opt/homebrew/bin:/usr/bin:/bin` içeren bir `EnvironmentVariables` girdisi ekleyin; aksi takdirde Git destekli dizinleme yerine normal klasör dizinlemesi yapılır. Yapılandırma anahtarları da
+`PATH` = `/opt/homebrew/bin:/usr/bin:/bin` içeren bir `EnvironmentVariables` girdisi ekleyin; aksi takdirde Git bilgilerini kullanan dizinleme yerine normal klasör dizinlemesi yapılır. Yapılandırma anahtarları da
 aynı `EnvironmentVariables` sözlüğüne eklenir; örneğin `ContextIndex__DataDirectory`.
 
 ## Klasörler ve izinler {#folders-and-permissions}

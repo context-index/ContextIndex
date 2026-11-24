@@ -9,7 +9,7 @@ Bu sayfa, ContextIndex'te **yerel hesapla** (ContextIndex'te oluşturulan bir ku
 Oturum açma sayfasını, parolanızı unuttuğunuzda yapmanız gerekenleri, kurtarma kodlarını, paroladan sonraki ikinci adımı
 (iki adımlı doğrulama), geçiş anahtarlarını ve oturum açma bağlantılarını, ayrıca profilinizin **Güvenlik** bölümünü açıklar.
 
-Şirket kimlik sağlayıcısına ait hesaplar ([tek oturum açma](../administration/single-sign-on)), sağlayıcıda oturum açar: bu hesapların parolaları,
+Kurumsal kimlik sağlayıcısına ait hesaplar ([tek oturum açma](../administration/single-sign-on)), sağlayıcıda oturum açar: bu hesapların parolaları,
 geçiş anahtarları ve iki adımlı doğrulaması orada yönetilir ve aşağıdaki sayfalar bu hesaplar için geçerli değildir. API anahtarları ve MCP
 istemcilerinin OAuth token'ları da bu sayfadaki hiçbir işlemden etkilenmez: ikinci bir adım olmadan çalışmaya devam ederler.
 
@@ -23,7 +23,7 @@ her sayfa sizi buraya yönlendirir.
 
 <Screenshot
   name="sign-in/page"
-  alt="Oturum açma sayfası: kullanıcı adı ve parola, Geçiş anahtarıyla oturum aç, kurtarma bağlantıları, oturum açma bağlantısı seçeneği ve şirket hesabıyla oturum açma"
+  alt="Oturum açma sayfası: kullanıcı adı ve parola, Geçiş anahtarıyla oturum aç, kurtarma bağlantıları, oturum açma bağlantısı seçeneği ve kurumsal oturum açma"
   marks={[
     {n: 1, region: 'form'},
     {n: 2, region: 'passkey'},
@@ -40,7 +40,7 @@ her sayfa sizi buraya yönlendirir.
 3. <span class="ci-ui">Parolanızı mı unuttunuz?</span> (yalnızca e-posta çalışıyorsa, bkz. [aşağıda](#forgot-password)) ve
    <span class="ci-ui">Kurtarma kodu kullan</span> (her zaman).
 4. <span class="ci-ui">Bana e-postayla oturum açma bağlantısı gönder</span>: yalnızca bir yönetici [oturum açma bağlantılarına](#sign-in-links) izin veriyorsa ve e-posta çalışıyorsa.
-5. Tek oturum açma yapılandırıldığında şirket hesabıyla oturum açma düğmesi.
+5. Tek oturum açma yapılandırıldığında kurumsal oturum açma düğmesi.
 
 Bir form gönderilirken düğmesinde simgenin yerine küçük bir meşgul animasyonu gösterilir; işletim sisteminde *hareketi azalt* açıkken
 sabit bir işaret gösterilir.
@@ -109,7 +109,7 @@ Kod kullanılmış olur. Son kodunuzu kullandıktan sonra ContextIndex bir sonra
 
 <span class="ci-ui">Parolanızı mı unuttunuz?</span> bağlantısı oturum açma sayfasında yalnızca bir yönetici e-postayı (SMTP) ayarlamışsa,
 geçerli ayarlarla gönderilen son test mesajı başarılı olmuşsa, *E-postayla parola sıfırlama* açıksa ve ContextIndex bağlantı için kullanılacak
-genel adresini biliyorsa görünür. Aksi halde bağlantı görünmez; kurtarma kodları çalışmaya devam eder. Yöneticiler nedeni
+genel adresini biliyorsa görünür. Aksi hâlde bağlantı görünmez; kurtarma kodları çalışmaya devam eder. Yöneticiler nedeni
 [Kullanıcılar ve Erişim](../administration/users-and-access#password-reset-by-e-mail-is-not-available) sayfasında görebilir.
 
 <Screenshot

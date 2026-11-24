@@ -30,7 +30,7 @@ mesajın tam metnini arayın veya aşağıdaki belirtilerden başlayın.
 | Yönetim → Veritabanı | [PostgreSQL bağlantı denetimleri başarısız oluyor → Yönetim → Veritabanı](./troubleshooting/postgresql-connection#administration--database-the-management-database) |
 | Yönetim → Tanılama → Kaynak klasör politikası | [Dizinleme sorunları → Kaynak politikası](./troubleshooting/indexing-problems#the-source-policy) |
 
-## Yardım istemeden önce bilgi toplayın {#collect-information-before-asking-for-help}
+## Yardım istemeden önce bilgi toplama {#collect-information-before-asking-for-help}
 
 1. Metin olarak kopyalanmış **mesajın tam metni** (yalnızca ekran görüntüsü değil) ve nerede göründüğü.
 2. **Sürüm**: `contextindex version` (sürüm, çalışma zamanı, platform).

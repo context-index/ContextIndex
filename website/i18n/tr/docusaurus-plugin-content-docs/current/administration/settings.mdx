@@ -86,7 +86,7 @@ ve sayfanın üst kısmındaki özette tüm sorunlar listelenir; özetteki bir k
 | 1 | <span class="ci-ui">Varsayılan dizinleme modu</span> | <span class="ci-ui">Aralık</span> | <span class="ci-ui">Manuel</span>, <span class="ci-ui">Aralık</span>, <span class="ci-ui">İzle</span> | Kendi modu *Sistem varsayılanı* olan her projenin modu. *Manuel*: yalnızca biri bir çalışma başlattığında. *Aralık*: her *Aralık (dakika)* süresinde bir. *İzle*: dosyalar değiştikten kısa süre sonra (*İzleme bekleme süresi* ayarına bakın). |
 | 2 | <span class="ci-ui">Aralık (dakika)</span> | 30 | 1–10080 | Aralık modunda olup kendine ait bir aralığı olmayan projelerin aralığı. |
 | 3 | <span class="ci-ui">İzleme bekleme süresi (saniye)</span> | 5 | 1–600 | İzleme modunda ContextIndex'in bir çalışma başlatmadan önce son dosya değişikliğinden sonra ne kadar bekleyeceği; böylece art arda gelen değişiklikler (bir checkout, bir derleme) tek bir çalışma oluşturur. |
-| 4 | <span class="ci-ui">Yeniden deneme sayısı</span> | 3 | 1–10 | Bir dosyanın okunması veya işlenmesi geçici bir hatayla (başka bir programın kilitlediği dosya, kısa süreli bir G/Ç hatası) başarısız olduğunda kaç kez deneneceği. Bekleme süreleri artar: 0.2, 0.6, 1.8 saniye, … Hâlâ başarısız olan bir dosya, çalışmanın tanılama verilerinde bildirilir. |
+| 4 | <span class="ci-ui">Yeniden deneme sayısı</span> | 3 | 1–10 | Bir dosyanın okunması veya işlenmesi geçici bir hatayla (başka bir programın kilitlediği dosya, kısa süreli bir G/Ç hatası) başarısız olduğunda kaç kez deneneceği. Bekleme süreleri artar: 0,2, 0,6, 1,8 saniye, … Hâlâ başarısız olan bir dosya, çalışmanın tanılama verilerinde bildirilir. |
 | 5 | <span class="ci-ui">Maksimum dosya boyutu (KB)</span> | 2048 | 1–102400 | *Yeni proje* sayfasında **yeni** bir kaynak klasörün başlangıç değeri. Her klasör kendi sınırını korur (proje sayfası, klasör ayarları); daha büyük dosyalar atlanır. Burada değiştirilmesi mevcut klasörleri değiştirmez. |
 | 6 | <span class="ci-ui">Dizinleme CPU sınırı</span> | %50 | %10–100, 5'lik adımlarla | <span class="ci-ui">Dizinlemenin birlikte (tüm projeler) kullanabileceği işlemci iş parçacıklarının payı. Arama, sohbet ve arayüz sınırlanmaz. Varsayılan %50.</span> Alan, bunun bu sunucuda ne anlama geldiğini de gösterir; örneğin <span class="ci-ui">Bu sunucuda: 24 işlemci iş parçacığından 12.</span> Devam eden çalışmalar da dahil olmak üzere hemen uygulanır. |
 | 7 | <span class="ci-ui">Başlangıçta dizinle</span> | açık | açık / kapalı | Sunucu başladığında, etkinleştirilmiş ve manuel modda olmayan her proje için bir çalışma başlatılır (tetikleyici *Başlangıç*). Yeniden başlatmadan önce kuyruğa alınmış çalışmalar her durumda yürütülür. |
@@ -96,7 +96,7 @@ ve sayfanın üst kısmındaki özette tüm sorunlar listelenir; özetteki bir k
 :::info[CPU sınırı nasıl çalışır]
 
 Sınır, aynı anda hesaplama yapabilecek dizinleme iş parçacıklarının sayısıdır: mantıksal işlemci sayısı ile payın çarpımı, en az bir.
-Dizinlemenin CPU'yu yoğun kullanan her bölümü (dosyaları okuma ve analiz etme, çalışma ağaçlarının karmalarını hesaplama, metin bölümlerini
+Dizinlemenin CPU'yu yoğun kullanan her bölümü (dosyaları okuma ve analiz etme, çalışma ağaçlarının özetlerini hesaplama, metin bölümlerini
 token'lara ayırma ve embedding'lerini oluşturma), hesaplama sırasında tüm projeler için ortak olan bu yuvalardan birini kullanır ve normalin
 altında öncelikle çalışır. Aramalar, sohbet ve web arayüzü bunun için hiçbir zaman beklemez. Sürecin tamamını da sınırlamak için yapılandırmanın
 kaynak bütçelerini kullanın
@@ -125,7 +125,7 @@ kaynak bütçelerini kullanın
 | 2 | <span class="ci-ui">Varsayılan sayfa boyutu</span> | 10 | 1–50, en fazla maksimum değer | Bir arama sayı belirtmediğinde sayfa başına sonuç sayısı (arama sayfası, HTTP API, MCP). |
 | 3 | <span class="ci-ui">Maksimum sayfa boyutu</span> | 50 | 1–50 | Bir sayfada bulunabilecek en fazla sonuç sayısı; daha fazla sonuç isteyen isteklere bu kadar sonuç verilir. |
 | – | <span class="ci-ui">Test dosyası sıralama cezası</span> | %10 | %0–50, 0 bunu kapatır | <span class="ci-ui">Bir arama, bir kaynak dosyada tanımlanan bir sembolü adlandırdığında test dosyalarındaki sonuçlar (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) bu oranda daha düşük puan alır; böylece önce tanım gelir. Testlerle ilgili aramalar etkilenmez. 0 bunu kapatır.</span> Ayar: `SearchTestFilePenaltyPercent` (`PUT /api/v1/admin/settings` içinde `searchTestFilePenaltyPercent`). [Tanımlar testlerinden önce](../user-guide/search#definitions-before-tests) bölümüne bakın. |
-| 4 | <span class="ci-ui">Hedef parça boyutu (karakter)</span> | 1200 | 200–8000, 100'lük adımlarla | Analiz araçlarının belgeleri ve kodu metin bölümlerine (parçalara) ayırırken hedeflediği boyut. Her bölüm için bir vektör oluşturulur. |
+| 4 | <span class="ci-ui">Hedef parça boyutu (karakter)</span> | 1200 | 200–8000, 100'lük adımlarla | Analizcilerin belgeleri ve kodu metin bölümlerine (parçalara) ayırırken hedeflediği boyut. Her bölüm için bir vektör oluşturulur. |
 | 5 | <span class="ci-ui">Maksimum parça boyutu (karakter)</span> | 2400 | en az hedef değer, en fazla 16000 | Hiçbir bölüm bundan uzun olmaz. |
 
 <span class="ci-ui">Parça boyutlarını değiştirmek, bir sonraki tam yeniden oluşturmada belgeleri yeniden parçalar ve embedding'lerini yeniden oluşturur.</span> Daha küçük bölümler
@@ -235,7 +235,7 @@ saklama süresi [İzleme ayarları](./monitoring) altında; sohbet konuşmaları
 
 *Dizinleme CPU sınırı* reddedilmez: %10–100 aralığının dışındaki bir değer en yakın sınıra ayarlanır.
 
-## Kullanım örnekleri {#use-cases}
+## Kullanım senaryoları {#use-cases}
 
 - **Sessiz kalması gereken bir dizüstü bilgisayar.** *Dizinleme CPU sınırı* değerini %25'e düşürün ve 60 dakikalık *Aralık* seçin: dizinleme
   fanları hızlandırmadan arka planda çalışır; arama hızlı kalır.
@@ -251,6 +251,6 @@ saklama süresi [İzleme ayarları](./monitoring) altında; sohbet konuşmaları
 ## İlgili sayfalar {#related-pages}
 
 - [Yapılandırma başvurusu](./configuration-reference): sunucu yapılandırması (`appsettings.json`, ortam değişkenleri).
-- [Dizinleme İşleri](../user-guide/indexing-jobs): bu varsayılanların başlattığı çalışmalar.
+- [Dizinleme işleri](../user-guide/indexing-jobs): bu varsayılanların başlattığı çalışmalar.
 - [Anonim kullanım istatistikleri](./usage-statistics).
 - [İzleme ayarları](./monitoring): izleme verilerinin saklanması ve kaynak bütçeleri.

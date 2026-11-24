@@ -4,7 +4,7 @@ description: ContextIndex'in veritabanlarını, modellerini, anahtarlarını, ek
 ---
 
 **Veri dizini**, ContextIndex'in diskte sakladığı her şeyi içerir: yönetim veritabanı (SQLite kullanıldığında), proje veritabanları,
-indirilen modeller, saklanan gizli bilgileri şifreleyen anahtar halkası, eklentiler, Git aynaları ve yedekler. Program klasörü yalnızca
+indirilen modeller, saklanan gizli bilgileri şifreleyen anahtar halkası, eklentiler, Git yansıları ve yedekler. Program klasörü yalnızca
 programı içerir; yükseltme sırasında verilerinize dokunmadan bu klasörü değiştirebilirsiniz.
 
 Yöneticiler yolu [Tanılama](./diagnostics) ve [Veritabanı](./database) sayfalarında görebilir.
@@ -23,7 +23,7 @@ ContextIndex, aşağıdakilerden ayarlanmış olan ilkini kullanır:
 | Windows | `%LOCALAPPDATA%\ContextIndex` (örneğin `C:\Users\<you>\AppData\Local\ContextIndex`) |
 | macOS | `~/Library/Application Support/ContextIndex` |
 | Linux | `$XDG_DATA_HOME/contextindex` veya `XDG_DATA_HOME` ayarlanmadığında `~/.local/share/contextindex` |
-| Docker imajı | `/data` (`ContextIndex__DataDirectory=/data`, bir birim) |
+| Docker görüntüsü | `/data` (`ContextIndex__DataDirectory=/data`, bir birim) |
 
 Yapılandırılmış bir yoldaki ortam değişkenleri genişletilir (`%ProgramData%\ContextIndex`). Klasör yoksa oluşturulur.
 
@@ -99,7 +99,7 @@ Projelerin kaynak klasörleri hiçbir zaman veri dizininin içinde bulunamaz: b�
 
 1. ContextIndex'i durdurun (web sunucusunu ve bir yapay zekâ istemcisinin başlattığı tüm MCP sunucularını).
 2. Yedek oluşturun: `contextindex backup` (veya her şey durdurulmuşken klasörü kopyalayın).
-3. `keys/` dâhil tüm klasörü yeni konuma taşıyın.
+3. `keys/` dahil tüm klasörü yeni konuma taşıyın.
 4. ContextIndex'i çalıştıran hesap ve CLI kullanan kullanıcılar için `ContextIndex__DataDirectory` (veya `CONTEXTINDEX_DATA`) ortam
    değişkenini yeni yola ayarlayın.
 5. ContextIndex'i başlatın ve [Tanılama](./diagnostics) sayfasında yolu kontrol edin.
@@ -115,15 +115,15 @@ klasörüne (veya `--output <dir>` ile belirtilen klasöre) yazar; `contextindex
 <dir>` komutu bir yedeği yeniden denetler. Yedek, `<name>.partial` adıyla yazılır ve yalnızca doğrulamadan sonra yeniden adlandırılır;
 böylece kesintiye uğrayan bir yedekleme hiçbir zaman tamamlanmış bir yedekle karıştırılmaz. PostgreSQL veritabanları ContextIndex
 tarafından hiçbir zaman kopyalanmaz (yedeğin `manifest.json` dosyası bunu belirtir): bunları `pg_dump` ile veya veritabanı hizmetinizin
-yedekleme olanaklarıyla yedekleyin. Modellerin ve Git aynalarının yedeklenmesi gerekmez: yeniden indirilir ve klonlanırlar.
+yedekleme olanaklarıyla yedekleyin. Modellerin ve Git yansılarının yedeklenmesi gerekmez: yeniden indirilir ve klonlanırlar.
 Günlük dosyaları (`logs/` veya [Gözlemlenebilirlik](./observability#local-log-store) sayfasında ayarlanan klasör), `contextindex backup`
-kapsamına girmez: günlüklerin saklanması gerektiğinde, örneğin güvenlik günlüğü için, bu klasörü dosya yedeklerinize dâhil edin.
+kapsamına girmez: günlüklerin saklanması gerektiğinde, örneğin güvenlik günlüğü için, bu klasörü dosya yedeklerinize dahil edin.
 [Yedekleme ve geri yükleme](../installation/backup-and-restore) sayfasına bakın.
 
 ## Disk alanı {#disk-space}
 
 En fazla yer kaplayan bölümler proje veritabanları (dizin ve vektörler, dizinlenen kaynaklarla birlikte büyür), `chat-models/` (model
-başına 0.5 GB ile onlarca GB arası) ve `models/` (embedding modeli başına yaklaşık 0.1 ile 2.3 GB arası) klasörleridir. `logs/` klasörü,
+başına 0,5 GB ile onlarca GB arası) ve `models/` (embedding modeli başına yaklaşık 0,1 ile 2,3 GB arası) klasörleridir. `logs/` klasörü,
 günlük hacmiyle birlikte büyür ve varsayılan olarak hiçbir zaman küçültülmez: bu klasörü, bulunduğu birimin alanı azaldığında da uyarı
 veren [Gözlemlenebilirlik](./observability#the-status-cards) sayfasında izleyin. [İzleme ayarları](./monitoring) sayfası, izleme ve denetim
 verilerinin büyümesini tahmin eder; veri dizininin bulunduğu birimde boş alan tükendiğinde bir uyarı verilir.
@@ -132,5 +132,5 @@ verilerinin büyümesini tahmin eder; veri dizininin bulunduğu birimde boş ala
 
 - [Yapılandırma başvurusu](./configuration-reference): veri dizininin bir bölümünü taşıyan tüm anahtarlar.
 - [Hizmet olarak çalıştırma](./running-as-a-service.md): bir Windows veya systemd hizmetinin veri dizini.
-- [Güvenliği güçlendirme](./security-hardening).
+- [Güvenliği sıkılaştırma](./security-hardening).
 - [Yedekleme ve geri yükleme](../installation/backup-and-restore).

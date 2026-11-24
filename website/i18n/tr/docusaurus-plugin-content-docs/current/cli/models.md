@@ -1,6 +1,6 @@
 ---
 title: "contextindex models"
-description: "Lisans kabulü, aynalar ve çevrimdışı kurulum dahil olmak üzere yerel embedding modellerini komut satırından listeleyin, indirin, doğrulayın ve silin."
+description: "Lisans kabulü, yansılar ve çevrimdışı kurulum dahil olmak üzere yerel embedding modellerini komut satırından listeleyin, indirin, doğrulayın ve silin."
 ---
 
 `contextindex models`, katalogdaki **embedding modellerini** yönetir: anlamsal ve hibrit arama için metni vektörlere dönüştüren
@@ -39,7 +39,7 @@ Her satır şunları içerir: kimlik, (bu veri dizininde) `installed` veya `not 
 köşeli parantez içinde öneri ve lisans. Öneriler şunlardır: `Fast` (en küçük ve en hızlı, varsayılan), `BestQuality` (kaynak kodu için de
 ölçülen en yüksek kalite), `Large` (yüksek kalite, büyük indirme boyutu ve CPU üzerinde yavaş çalışma) ve `None`.
 `needs --accept-license` ile işaretlenmiş modellerin, indirmeden önce kabul edilmesi gereken lisans koşulları vardır. Hangi modelin hangi
-projeye uygun olduğu [Modeller ve embedding'ler](../user-guide/models-and-embeddings.mdx) sayfasında açıklanır.
+projeye uygun olduğu [Modeller ve Embedding'ler](../user-guide/models-and-embeddings.mdx) sayfasında açıklanır.
 
 ## models download {#models-download}
 
@@ -62,13 +62,13 @@ Lisans koşulları olan modeller (şu anda **EmbeddingGemma**, Gemma Kullanım K
 <span class="ci-msg">error: 'embeddinggemma-300m' is licensed under the Gemma Terms of Use (https://ai.google.dev/gemma/terms). Read the
 terms and repeat with --accept-license to accept them.</span> (çıkış kodu `2`)
 
-`--accept-license` kullanıldığında, indirme başlamadan önce kabul bilgisi denetim günlüğüne (`model.license-accepted`, aktör `cli`,
+`--accept-license` kullanıldığında, indirme başlamadan önce kabul bilgisi denetim günlüğüne (`model.license-accepted`, gerçekleştiren `cli`,
 lisans ve URL'si ile birlikte) yazılır.
 
-### Aynalar ve çevrimdışı kurulum {#mirrors-and-offline-installation}
+### Yansılar ve çevrimdışı kurulum {#mirrors-and-offline-installation}
 
 Varsayılan olarak dosyalar, modelin Hugging Face üzerindeki asıl deposundan alınır. Kurumsal ağlarda
-`ContextIndex__Models__DownloadBaseUrl` ayarını, Hugging Face ile uyumlu bir aynayı gösterecek şekilde yapılandırın (aynı yol düzeni:
+`ContextIndex__Models__DownloadBaseUrl` ayarını, Hugging Face ile uyumlu bir yansıyı gösterecek şekilde yapılandırın (aynı yol düzeni:
 `{base}/{organization}/{repository}/resolve/{revision}/{file}`). SHA-256 denetimi her iki durumda da uygulanır.
 
 Ağ erişimi yoksa model dosyalarını (varsayılan model için `model.onnx` ve `tokenizer.json` dosyalarını)
@@ -79,9 +79,9 @@ Ağ erişimi yoksa model dosyalarını (varsayılan model için `model.onnx` ve 
 | Mesaj | Çıkış kodu | Neden ve çözüm |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | Bir katalog kimliği değil. `contextindex models list` komutu katalog kimliklerini gösterir. |
-| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | İndirme (veya ayna) farklı baytlar sağladı. Hiçbir şey kurulmadı; yeniden deneyin, aynayı denetleyin. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | İndirme (veya yansı) farklı baytlar sağladı. Hiçbir şey kurulmadı; yeniden deneyin, yansıyı denetleyin. |
 | <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | Sunucu, kataloğun izin verdiğinden daha fazla veri gönderdi. Hiçbir şey kurulmadı. |
-| `Unhandled exception. System.Net.Http.HttpRequestException: …` | diğer | İndirme sunucusuna bağlantı yok (çevrimdışı, proxy, güvenlik duvarı, yanlış ayna URL'si). Ağı denetleyin veya bir ayna ya da çevrimdışı kurulum kullanın. |
+| `Unhandled exception. System.Net.Http.HttpRequestException: …` | diğer | İndirme sunucusuna bağlantı yok (çevrimdışı, proxy, güvenlik duvarı, yanlış yansı URL'si). Ağı denetleyin veya bir yansı ya da çevrimdışı kurulum kullanın. |
 
 ## models verify {#models-verify}
 
@@ -125,6 +125,6 @@ docker compose exec contextindex contextindex models download
 
 ## İlgili sayfalar {#related-pages}
 
-- [Modeller ve embedding'ler](../user-guide/models-and-embeddings.mdx): model seçimi, profiller ve embedding vektörlerinin yeniden oluşturulması.
+- [Modeller ve Embedding'ler](../user-guide/models-and-embeddings.mdx): model seçimi, profiller ve embedding vektörlerinin yeniden oluşturulması.
 - [Yerel yapay zekâ modelleri](../user-guide/local-ai-models): sohbet modelleri.
 - [contextindex search](./search.md) ve [contextindex index](./index-command.md).

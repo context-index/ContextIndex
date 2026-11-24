@@ -12,7 +12,7 @@ arayüzden değil, `appsettings.json` dosyasında veya ortam değişkenleriyle y
 
 <Screenshot
   name="sso/login"
-  alt="Yerel oturum açma formunun ve altında şirket hesabıyla oturum açma düğmesinin bulunduğu oturum açma sayfası"
+  alt="Yerel oturum açma formunun ve altında Company sign-in düğmesinin bulunduğu oturum açma sayfası"
   marks={[
     {n: 1, region: 'local'},
     {n: 2, region: 'external'},
@@ -33,9 +33,9 @@ ContextIndex'i kimlik sağlayıcısına, yetkilendirme kodu akışını kullanan
 | Yönlendirme URI'si (geri çağrı) | `https://<your server>/signin-oidc`, örneğin `https://contextindex.example.org/signin-oidc` |
 | Yetkilendirme türü | Yetkilendirme kodu (ContextIndex, PKCE kullanır) |
 | Kapsamlar | `openid`, `profile`, `email` (ve sağlayıcınızın gruplar için gerektirdiği diğer kapsamlar) |
-| Beyanlar | `sub`, `name`, `preferred_username`, `email` ve grupları eşleştiriyorsanız grup beyanı |
+| Talepler | `sub`, `name`, `preferred_username`, `email` ve grupları eşleştiriyorsanız grup talebi |
 
-**Kimliği verenin URL'sini** (authority), **istemci kimliğini** ve **istemci sırrını** not edin.
+**Issuer URL'sini** (authority), **istemci kimliğini** ve **istemci gizli bilgisini** not edin.
 
 ## ContextIndex'i yapılandırın {#configure-contextindex}
 
@@ -58,18 +58,18 @@ ContextIndex'i kimlik sağlayıcısına, yetkilendirme kodu akışını kullanan
 }
 ```
 
-İstemci sırrını paylaşılan dosyalarda tutmayın: `ContextIndex__Oidc__ClientSecret` ortam değişkeniyle veya
-sır deponuzda ayarlayın.
+İstemci gizli bilgisini paylaşılan dosyalarda tutmayın: `ContextIndex__Oidc__ClientSecret` ortam değişkeniyle veya
+gizli bilgi deponuzda ayarlayın.
 
 | Anahtar | Varsayılan | Etkisi |
 |---|---|---|
 | `ContextIndex:Oidc:Enabled` | `false` | Tek oturum açmayı etkinleştirir. |
 | `ContextIndex:Oidc:DisplayName` | `Company sign-in` | Oturum açma sayfasındaki düğmenin metni. |
-| `ContextIndex:Oidc:Authority` | – | Sağlayıcının kimliği veren URL'si. Meta verilerine (`/.well-known/openid-configuration`) HTTPS üzerinden erişilebilmelidir. Etkinleştirildiğinde zorunludur. |
+| `ContextIndex:Oidc:Authority` | – | Sağlayıcının issuer URL'si. Meta verilerine (`/.well-known/openid-configuration`) HTTPS üzerinden erişilebilmelidir. Etkinleştirildiğinde zorunludur. |
 | `ContextIndex:Oidc:ClientId` | – | İstemci kimliği. Etkinleştirildiğinde zorunludur. |
-| `ContextIndex:Oidc:ClientSecret` | – | İstemci sırrı. |
+| `ContextIndex:Oidc:ClientSecret` | – | İstemci gizli bilgisi. |
 | `ContextIndex:Oidc:Scopes` | `openid`, `profile`, `email` | İstenen kapsamlar. Listenin tamamını değiştirin (örneğin `groups` kapsamını ekleyin). |
-| `ContextIndex:Oidc:GroupsClaim` | `groups` | Kullanıcının gruplarını listeleyen beyan (ID token'ından veya userinfo uç noktasından). |
+| `ContextIndex:Oidc:GroupsClaim` | `groups` | Kullanıcının gruplarını listeleyen talep (ID token'ından veya userinfo uç noktasından). |
 | `ContextIndex:Oidc:AdministratorGroups` | boş | Bu gruplardan herhangi birinin üyeleri yönetici olur. |
 | `ContextIndex:Oidc:MaintainerGroups` | boş | Bu gruplardan herhangi birinin üyeleri bakımcı olur. |
 | `ContextIndex:Oidc:AutoProvisionUsers` | `true` | Tanınmayan bir kullanıcı ilk kez oturum açtığında hesap oluşturur. `false`: yalnızca zaten bağlı bir hesabı olan kullanıcılar oturum açabilir. |
@@ -78,13 +78,13 @@ sır deponuzda ayarlayın.
 `Enabled` etkin olduğu hâlde `Authority` veya `ClientId` ayarı yoksa sunucu başlatılmaz:
 <span class="ci-msg">ContextIndex:Oidc requires Authority and ClientId when enabled.</span>
 
-Sayfadaki oturum açma formu yalnızca ContextIndex'e ve yapılandırılan yetkili makama gönderim yapabilir (Content-Security-Policy `form-action`).
+Sayfadaki oturum açma formu yalnızca ContextIndex'e ve yapılandırılan yetkili sunucuya (authority) gönderim yapabilir (Content-Security-Policy `form-action`).
 
 ## Oturum açma sırasında olanlar {#what-happens-at-a-sign-in}
 
 1. Düğme, tarayıcıyı kimlik sağlayıcısına yönlendiren `/account/external` yolunu açar.
-2. Kullanıcı orada oturum açtıktan sonra sağlayıcı `/signin-oidc` yoluna geri döner. ContextIndex beyanları okur (userinfo uç noktasından da).
-3. Hesap, **kimliği veren ve özne** (`sub`) bilgileriyle bulunur: başka bir sağlayıcıdaki aynı özne, başka bir kişidir.
+2. Kullanıcı orada oturum açtıktan sonra sağlayıcı `/signin-oidc` yoluna geri döner. ContextIndex talepleri okur (userinfo uç noktasından da).
+3. Hesap, **issuer ve özne** (`sub`) bilgileriyle bulunur: başka bir sağlayıcıdaki aynı özne, başka bir kişidir.
 4. `AutoProvisionUsers` etkinse tanınmayan kullanıcı için bir hesap oluşturulur. Kullanıcı adı; `ext-`, rastgele 8 onaltılık karakter, `-` ve
    `preferred_username` (veya `email` ya da özne) değerinin ilk 32 harf ve rakamından oluşur; örneğin `ext-3f9c0b6e-jdoe`. Görünen ad `name` değerinden, e-posta
    adresi ise `email` değerinden alınır.
@@ -123,14 +123,14 @@ Her başarısızlık, oturum açma sayfasında <span class="ci-msg">Harici oturu
 
 | Denetim eylemi | Neden | Çözüm |
 |---|---|---|
-| `login.external-failed` (*Ayrıntılar* alanında hatayla birlikte) | Sağlayıcıya erişilemiyor, yönlendirme URI'si kayıtlı değil, state veya nonce geçersiz (örneğin oturum açma çok uzun sürdü ya da çerezler engellendi) veya token reddedildi. | Yönlendirme URI'sini, yetkili makamı ve istemci sırrını kontrol edin; sunucu günlüğünü kontrol edin. |
+| `login.external-failed` (*Ayrıntılar* alanında hatayla birlikte) | Sağlayıcıya erişilemiyor, yönlendirme URI'si kayıtlı değil, state veya nonce geçersiz (örneğin oturum açma çok uzun sürdü ya da çerezler engellendi) veya token reddedildi. | Yönlendirme URI'sini, yetkili sunucuyu ve istemci gizli bilgisini kontrol edin; sunucu günlüğünü kontrol edin. |
 | `login.external-denied` | Sağlayıcı `access_denied` yanıtını verdi: kullanıcı iptal etti veya uygulamaya atanmamış. | Sağlayıcıda kullanıcıyı uygulamaya atayın. |
 | `login.external-rejected` — `auto-provisioning disabled` | Tanınmayan bir kullanıcı ve `AutoProvisionUsers=false` ayarı. | Otomatik hesap oluşturmayı etkinleştirin veya önce hesabı bağlayın. |
 | `login.external-rejected` — `user disabled` | Hesap ContextIndex'te devre dışı bırakılmış. | Kullanıcılar ve Erişim sayfasında hesabı etkinleştirin. |
 | `login.external-succeeded` | Başarılı bir oturum açma. | |
 | `user.provisioned-external` | İlk oturum açmada bir hesap oluşturuldu (*Ayrıntılar*: rol). | |
 
-**Yönetim → Tanılama**, düğme metni ve yetkili makamla birlikte <span class="ci-ui">Harici oturum açma (OIDC)</span> bilgisini gösterir;
+**Yönetim → Tanılama**, düğme metni ve yetkili sunucuyla birlikte <span class="ci-ui">Harici oturum açma (OIDC)</span> bilgisini gösterir;
 bu da sunucunun yapılandırmasından ne okuduğunu doğrular. Daha fazla yardım: [Oturum açma sorunları](../troubleshooting/sign-in-problems).
 
 ## Kullanım senaryoları {#use-cases}
@@ -146,4 +146,4 @@ bu da sunucunun yapılandırmasından ne okuduğunu doğrular. Daha fazla yardı
 - [Kullanıcılar ve Erişim](./users-and-access): roller ve grup izinleri.
 - [Yerel ve Merkezi mod](./deployment-modes).
 - [OAuth istemcileri](./oauth-clients): uzak MCP istemcilerinin oturum açması (farklı bir mekanizma: burada ContextIndex yetkilendirme sunucusudur).
-- [Yapılandırma başvuru kaynağı](./configuration-reference).
+- [Yapılandırma başvurusu](./configuration-reference).

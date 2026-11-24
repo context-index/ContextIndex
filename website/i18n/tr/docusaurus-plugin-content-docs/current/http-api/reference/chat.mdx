@@ -1,6 +1,6 @@
 ---
 title: Sohbet
-description: ContextIndex HTTP API sohbet uç noktaları; erişim, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleri.
+description: Erişim bilgileri, parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle ContextIndex HTTP API'nin sohbet uç noktaları.
 toc_max_heading_level: 2
 ---
 
@@ -10,7 +10,7 @@ kullanımınız. Konuşmalar özeldir: yöneticiler dahil diğer kullanıcılar 
 [Yapay zekâ sohbeti](../../user-guide/ai-chat) ve [Kullanımım](../../user-guide/my-usage); akışın hata kodları:
 [Hatalar](../errors#chat-stream-codes).
 
-Bu sayfayı ve `curl` örneklerini okuma kılavuzu: [API başvurusu](../reference).
+Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../reference).
 
 {/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
 
@@ -18,27 +18,27 @@ Bu sayfayı ve `curl` örneklerini okuma kılavuzu: [API başvurusu](../referenc
 |---|---|---|
 | [`GET /api/v1/chat/status`](#get-chat-status) | Sohbetin etkin olup olmadığı, seçilebilir modeller (kullanılabilirlik, kaynak uyarıları ve yüklenme durumuyla birlikte), varsayılanlar ve saklama. | Oturum |
 | [`GET /api/v1/chat/models/states`](#get-chat-models-states) | Seçilebilir modellerin anlık durumu: yüklenmiş, yükleniyor veya yüklenmemiş; devam eden ve bekleyen yanıtlar, paralel sohbetler (çalışma zamanının henüz görmediği modeller yüklenmemiştir). | Oturum |
-| [`GET /api/v1/chat/conversations`](#get-chat-conversations) | İsteği yapan kullanıcının konuşmaları; en son güncellenen ilk sırada (konuşmalar yalnızca sahiplerine özeldir). | Oturum |
+| [`GET /api/v1/chat/conversations`](#get-chat-conversations) | Çağrıyı yapan kullanıcının konuşmaları; en son güncellenen ilk sırada (konuşmalar yalnızca sahiplerine özeldir). | Oturum |
 | [`POST /api/v1/chat/conversations`](#post-chat-conversations) | Bir kapsam (project: tek proje, projects: birden fazla proje, all: okunabilir tüm projeler), yanıt modları (projectSearch, webSearch; null = yöneticinin varsayılanları), isteğe bağlı (etkinleştirilmiş) bir model ve yöneticinin belirlediği sınırlar içindeki seçeneklerle bir konuşma oluşturun. | Oturum |
-| [`DELETE /api/v1/chat/conversations`](#delete-chat-conversations) | İsteği yapan kullanıcının tüm konuşmalarını silin. | Oturum |
-| [`GET /api/v1/chat/conversations/{id}`](#get-chat-conversations-id) | Mesajları, kanıtları ve doğrulanmış kaynak atıflarıyla birlikte bir konuşma. İsteği yapan kullanıcının artık okuyamadığı projelere ait kanıtlar gizlenir. | Oturum |
-| [`PATCH /api/v1/chat/conversations/{id}`](#patch-chat-conversations-id) | Bir konuşmayı yeniden adlandırın veya modelini, kapsamını, yanıt modlarını (projectSearch, webSearch) ya da üretim seçeneklerini değiştirin (null alanlar değiştirilmez; boş bir model varsayılanı seçer; seçilen model, isteği yapan kullanıcının sonraki konuşması için önceden seçilir). | Oturum |
+| [`DELETE /api/v1/chat/conversations`](#delete-chat-conversations) | Çağrıyı yapan kullanıcının tüm konuşmalarını silin. | Oturum |
+| [`GET /api/v1/chat/conversations/{id}`](#get-chat-conversations-id) | Mesajları, kanıtları ve doğrulanmış kaynak atıflarıyla birlikte bir konuşma. Çağrıyı yapan kullanıcının artık okuyamadığı projelere ait kanıtlar gizlenir. | Oturum |
+| [`PATCH /api/v1/chat/conversations/{id}`](#patch-chat-conversations-id) | Bir konuşmayı yeniden adlandırın veya modelini, kapsamını, yanıt modlarını (projectSearch, webSearch) ya da üretim seçeneklerini değiştirin (null alanlar değiştirilmez; boş bir model varsayılanı seçer; seçilen model, çağrıyı yapan kullanıcının sonraki konuşması için önceden seçilir). | Oturum |
 | [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | Bir konuşmayı tüm mesajlarıyla birlikte silin. | Oturum |
-| [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | Bir soru sorun (veya regenerate=true: son yanıtı değiştirin); yanıt, sunucu tarafından gönderilen olaylar olarak aktarılır (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Oturum |
-| [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | Üretilmekte olan yanıtı durdurun (kısmi yanıt, stopped durumuyla saklanır). | Oturum |
-| [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Konuşmayı görülmüş olarak işaretleyin: son yanıtı artık görülmemiş sayılmaz (konuşma listesi ve sohbet rozeti buna göre güncellenir). | Oturum |
+| [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | Bir soru sorun (veya regenerate=true ile son yanıtı değiştirin); yanıt, sunucu tarafından gönderilen olaylar olarak aktarılır (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error). | Oturum |
+| [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | Üretilmekte olan yanıtı durdurun (kısmi yanıt stopped durumuyla kaydedilir). | Oturum |
+| [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Konuşmayı görüldü olarak işaretleyin: son yanıtı artık görülmemiş sayılmaz (konuşma listesi ve sohbet rozeti buna göre güncellenir). | Oturum |
 | [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | Konuşmanın bellek notları (Markdown) ve bunların modele verilip verilmediği. | Oturum |
-| [`PUT /api/v1/chat/conversations/{id}/memory`](#put-chat-conversations-id-memory) | Konuşmanın belleğini açın veya kapatın ve/veya Markdown içeriğini değiştirin (boş metin içeriği temizler). Gizli bilgiye benzeyen değerler kaydetmeden önce değiştirilir (yanıtta redacted=true); en fazla 20,000 karakter. | Oturum |
-| [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | Konuşmanın belleğini Markdown dosyası olarak dışa aktarın. | Oturum |
-| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | Bir yanıtın bellek için önerdiği notu kabul edin ("şunu hatırla ..." gibi bir sorudan sonra): not sona eklenir ve bellek açılır. | Oturum |
-| [`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#delete-chat-conversations-id-messages-messageid-memory-proposal) | Önerilen bir bellek notunu reddedin (hiçbir şey saklanmaz). | Oturum |
-| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Bekleyen bir erişim isteğine ('consent-required') izin verin (allow=true; projectIds: listelenen projelerin bazıları, null veya boş = okunabilir tüm projeler; once=true: yalnızca bu yanıt için, hatırlanmaz) veya isteği reddedin. İzin verildiğinde izinler yeniden denetlenir ve konuşma bu kapsamla "Projelerim" moduna geçirilir (bir defalık izin verildiğinde konuşmanın kapsamı değişmez); ardından POST .../messages isteğinde consentMessageId ile soruyu yeniden yanıtlayın. | Oturum |
-| [`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`](#put-chat-conversations-id-messages-messageid-feedback) | Bir yanıtı yararlı ('up') veya yararlı değil ('down') olarak değerlendirin; boş değer değerlendirmeyi kaldırır. | Oturum |
-| [`GET /api/v1/chat/memory`](#get-chat-memory) | İsteği yapan kullanıcının tüm konuşmalar için belleği (yalnızca bir yönetici kullanıcı belleğine izin verdiği sürece kullanılır). | Oturum |
-| [`PUT /api/v1/chat/memory`](#put-chat-memory) | İsteği yapan kullanıcının tüm konuşmalar için belleğini açın veya kapatın ve/veya Markdown içeriğini değiştirin (gizli bilgiler maskelenir, en fazla 20,000 karakter). | Oturum |
-| [`GET /api/v1/chat/memory.md`](#get-chat-memory-md) | İsteği yapan kullanıcının tüm konuşmalar için belleğini Markdown dosyası olarak dışa aktarın. | Oturum |
-| [`GET /api/v1/chat/usage`](#get-chat-usage) | İsteği yapan kullanıcının model ve gün başına kendi sohbet kullanımı (konuşmalar, sorular, token'lar, saniye başına token sayısı, gecikme, hatalar, değerlendirmeler, araç çağrıları, web aramaları). | Oturum |
-| [`GET /api/v1/chat/usage.csv`](#get-chat-usage-csv) | İsteği yapan kullanıcının gün ve model başına kendi sohbet kullanımı, CSV olarak (soru veya yanıt metni içermez). | Oturum |
+| [`PUT /api/v1/chat/conversations/{id}/memory`](#put-chat-conversations-id-memory) | Konuşmanın belleğini etkinleştirin veya devre dışı bırakın ve/veya Markdown içeriğini değiştirin (boş metin belleği temizler). Gizli bilgiye benzeyen değerler kaydedilmeden önce maskelenir (yanıtta redacted=true); en fazla 20.000 karakter. | Oturum |
+| [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | Konuşmanın belleğini bir Markdown dosyası olarak dışa aktarın. | Oturum |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | Bir yanıtın bellek için önerdiği notu kabul edin ("... olduğunu hatırla" gibi bir sorudan sonra): not belleğin sonuna eklenir ve bellek etkinleştirilir. | Oturum |
+| [`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#delete-chat-conversations-id-messages-messageid-memory-proposal) | Önerilen bir bellek notunu reddedin (hiçbir şey kaydedilmez). | Oturum |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Bekleyen bir erişim isteğine ("consent-required") izin verin (allow=true; projectIds: listelenen projelerden bazıları, null veya boş = okunabilir tüm projeler; once=true: yalnızca bu yanıt için, hatırlanmaz) veya isteği reddedin. İzin verildiğinde izinler yeniden kontrol edilir ve konuşma, belirtilen kapsamla "Projelerim" moduna geçirilir (bir defalık izin verilmesi konuşmanın kapsamını değiştirmez); ardından POST .../messages üzerinde consentMessageId ile soruyu yeniden yanıtlayın. | Oturum |
+| [`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`](#put-chat-conversations-id-messages-messageid-feedback) | Bir yanıtı yararlı ('up') veya yararlı değil ('down') olarak değerlendirin; boş bir değer değerlendirmeyi kaldırır. | Oturum |
+| [`GET /api/v1/chat/memory`](#get-chat-memory) | Çağrıyı yapan kullanıcının tüm konuşmalar için belleği (yalnızca bir yönetici kullanıcı belleğine izin verdiği sürece kullanılır). | Oturum |
+| [`PUT /api/v1/chat/memory`](#put-chat-memory) | Çağrıyı yapan kullanıcının tüm konuşmalar için belleğini açın veya kapatın ve/veya Markdown içeriğini değiştirin (hassas bilgilerden arındırılmış, en fazla 20.000 karakter). | Oturum |
+| [`GET /api/v1/chat/memory.md`](#get-chat-memory-md) | Çağrıyı yapan kullanıcının tüm konuşmalar için belleğini bir Markdown dosyası olarak dışa aktarın. | Oturum |
+| [`GET /api/v1/chat/usage`](#get-chat-usage) | Çağrıyı yapan kullanıcının model ve gün başına kendi sohbet kullanımı (konuşmalar, sorular, token'lar, saniye başına token sayısı, gecikme, hatalar, değerlendirmeler, araç çağrıları, web aramaları). | Oturum |
+| [`GET /api/v1/chat/usage.csv`](#get-chat-usage-csv) | Çağrıyı yapan kullanıcının gün ve model başına kendi sohbet kullanımı, CSV biçiminde (soru veya yanıt metni içermez). | Oturum |
 
 ## `GET /api/v1/chat/status` {#get-chat-status}
 
@@ -46,16 +46,16 @@ Sohbetin etkin olup olmadığı, seçilebilir modeller (kullanılabilirlik, kayn
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ChatStatus`](#schema-chatstatus) |
-| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -74,16 +74,16 @@ Seçilebilir modellerin anlık durumu: yüklenmiş, yükleniyor veya yüklenmemi
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: dize anahtarlarını [`ModelLoadState`](#schema-modelloadstate) değerlerine eşleyen harita |
-| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -98,20 +98,20 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/chat/conversations` {#get-chat-conversations}
 
-İsteği yapan kullanıcının konuşmaları; en son güncellenen ilk sırada (konuşmalar yalnızca sahiplerine özeldir).
+Çağrıyı yapan kullanıcının konuşmaları; en son güncellenen ilk sırada (konuşmalar yalnızca sahiplerine özeldir).
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ChatConversationSummary`](#schema-chatconversationsummary) dizisi |
-| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -130,16 +130,16 @@ Bir kapsam (project: tek proje, projects: birden fazla proje, all: okunabilir t�
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF başlığı | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | başlık | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -161,7 +161,7 @@ Bir kapsam (project: tek proje, projects: birden fazla proje, all: okunabilir t�
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `201` | Oluşturuldu | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
-| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -180,27 +180,27 @@ curl -X POST \
 
 ## `DELETE /api/v1/chat/conversations` {#delete-chat-conversations}
 
-İsteği yapan kullanıcının tüm konuşmalarını silin.
+Çağrıyı yapan kullanıcının tüm konuşmalarını silin.
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF başlığı | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | başlık | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`DeletedCount`](#schema-deletedcount) |
-| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -217,13 +217,13 @@ curl -X DELETE \
 
 ## `GET /api/v1/chat/conversations/{id}` {#get-chat-conversations-id}
 
-Mesajları, kanıtları ve doğrulanmış kaynak atıflarıyla birlikte bir konuşma. İsteği yapan kullanıcının artık okuyamadığı projelere ait kanıtlar gizlenir.
+Mesajları, kanıtları ve doğrulanmış kaynak atıflarıyla birlikte bir konuşma. Çağrıyı yapan kullanıcının artık okuyamadığı projelere ait kanıtlar gizlenir.
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
@@ -236,7 +236,7 @@ Mesajları, kanıtları ve doğrulanmış kaynak atıflarıyla birlikte bir konu
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
-| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -251,21 +251,21 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `PATCH /api/v1/chat/conversations/{id}` {#patch-chat-conversations-id}
 
-Bir konuşmayı yeniden adlandırın veya modelini, kapsamını, yanıt modlarını (projectSearch, webSearch) ya da üretim seçeneklerini değiştirin (null alanlar değiştirilmez; boş bir model varsayılanı seçer; seçilen model, isteği yapan kullanıcının sonraki konuşması için önceden seçilir).
+Bir konuşmayı yeniden adlandırın veya modelini, kapsamını, yanıt modlarını (projectSearch, webSearch) ya da üretim seçeneklerini değiştirin (null alanlar değiştirilmez; boş bir model varsayılanı seçer; seçilen model, çağrıyı yapan kullanıcının sonraki konuşması için önceden seçilir).
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF başlığı | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | Konuşma kimliği. |
-| `X-Requested-With` | başlık | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -286,7 +286,7 @@ Bir konuşmayı yeniden adlandırın veya modelini, kapsamını, yanıt modları
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
-| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -309,24 +309,24 @@ Bir konuşmayı tüm mesajlarıyla birlikte silin.
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF başlığı | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | Konuşma kimliği. |
-| `X-Requested-With` | başlık | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -345,21 +345,21 @@ curl -X DELETE \
 
 Bir soru sorun (veya regenerate=true ile son yanıtı değiştirin); yanıt, sunucu tarafından gönderilen olaylar olarak aktarılır (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).
 
-Her SSE olayı bir JSON ChatStreamEvent taşır. Önce soru kaydedilir; yanıt, akış sona erdiğinde kaydedilir (istemcinin bağlantısı kesildiğinde veya akışı durdurduğunda da kaydedilir: durum stopped olur). uiLanguage (isteğe bağlı, iki harfli kod), kısa veya belirsiz sorular için kullanılacak dildir; kullanıcının istediği dil konuşma boyunca korunur. projectSearch ile salt okunur proje araçları proje verilerini ekler ([D1], ...: kapsamdaki projeler, istatistikler, varlıklar, dosyalar, alıntılar; tool olayları). showReasoning ile akıl yürüten modeller, düşünme süreçlerini reasoning olayları olarak aktarır (bunlar hiçbir zaman yanıtın parçası değildir). Yanıtın kullandığı kaynaklar konuşmaya göre belirlenir: genel sohbet (her zaman), projectSearch (proje metinleri [P1], [P2], ...), webSearch (web sonuçları [W1], ... - yalnızca bir yönetici web aramasını etkinleştirmişken) ve bellek notları ([M1], [M2]). Kaynak atıfları, modele verilen içerikle karşılaştırılarak doğrulanır; bilinmeyen kimlikler invalidCitations alanında listelenir. Son mesaj attribution içerir: her paragrafın kökeni (project, web, memory, model, mixed), ilgili projeler ve alan adları ile bir özet. projectSearch olmadan, kullanıcının kendi projeleriyle ilgili bir soru modele verilmez: akış, bir consent-required olayı (okunabilir projeleri ve okunacak verileri listeleyen bir erişim isteği) ve done ile sona erer; POST .../messages/\{messageId\}/consent sonrasında soru consentMessageId ile yanıtlanır. Akış başlamadan önce oluşan hatalar problem yanıtlarıdır (404 bilinmeyen konuşma, 409 devre dışı sohbet / kullanılamayan model / zaten devam eden bir yanıt üretimi, 400 geçersiz soru).
+Her SSE olayı bir JSON ChatStreamEvent taşır. Önce soru kaydedilir; yanıt, akış sona erdiğinde kaydedilir (istemcinin bağlantısı kesildiğinde veya akışı durdurduğunda da kaydedilir: durum stopped olur). uiLanguage (isteğe bağlı, iki harfli kod), kısa veya belirsiz sorular için kullanılacak dildir; kullanıcının istediği dil konuşma boyunca korunur. projectSearch ile salt okunur proje araçları proje verilerini ekler ([D1], ...: kapsamdaki projeler, istatistikler, varlıklar, dosyalar, alıntılar; tool olayları). showReasoning ile akıl yürüten modeller, düşünme süreçlerini reasoning olayları olarak aktarır (bunlar hiçbir zaman yanıtın parçası değildir). Yanıtın kullandığı kaynaklar konuşmaya göre belirlenir: genel sohbet (her zaman), projectSearch (proje metinleri [P1], [P2], ...), webSearch (web sonuçları [W1], ... - yalnızca bir yönetici web aramasını etkinleştirmişken) ve bellek notları ([M1], [M2]). Kaynak atıfları, modele verilen içerikle karşılaştırılarak doğrulanır; bilinmeyen kimlikler invalidCitations alanında listelenir. Son mesaj attribution içerir: her paragrafın kökeni (project, web, memory, model, mixed), ilgili projeler ve alan adları ile bir özet. projectSearch olmadan, kullanıcının kendi projeleriyle ilgili bir soru modele verilmez: akış, bir consent-required olayı (okunabilir projeleri ve okunacak verileri listeleyen bir erişim isteği) ve done ile sona erer; POST .../messages/\{messageId\}/consent sonrasında soru consentMessageId ile yanıtlanır. Akış başlamadan önce oluşan hatalar sorun yanıtlarıdır (404 bilinmeyen konuşma, 409 devre dışı sohbet / kullanılamayan model / zaten devam eden bir yanıt üretimi, 400 geçersiz soru).
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de kontrol eder ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | Konuşma kimliği. |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -367,7 +367,7 @@ Her SSE olayı bir JSON ChatStreamEvent taşır. Önce soru kaydedilir; yanıt, 
 |---|---|
 | `application/json` | [`AskRequest`](#schema-askrequest) |
 
-Örnek (Bir soru sorun):
+Örnek (Bir soru sorma):
 
 ```json
 {
@@ -379,15 +379,15 @@ Her SSE olayı bir JSON ChatStreamEvent taşır. Önce soru kaydedilir; yanıt, 
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `text/event-stream`: [`ChatStreamEvent`](#schema-chatstreamevent) |
-| `400` | Hatalı İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `403` | Yasak | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `404` | Bulunamadı | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `409` | Çakışma | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `429` | Çok Fazla İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 
 **Örnek**
 
@@ -407,29 +407,29 @@ curl -X POST \
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de kontrol eder ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | Konuşma kimliği. |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Hatalı İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `403` | Yasak | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `404` | Bulunamadı | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `409` | Çakışma | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `429` | Çok Fazla İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 
 **Örnek**
 
@@ -446,28 +446,28 @@ Konuşmayı görüldü olarak işaretleyin: son yanıtı artık görülmemiş sa
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de kontrol eder ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | Konuşma kimliği. |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Hatalı İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `403` | Yasak | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `404` | Bulunamadı | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `429` | Çok Fazla İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 
 **Örnek**
 
@@ -484,9 +484,9 @@ Konuşmanın bellek notları (Markdown) ve bunların modele verilip verilmediği
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de kontrol eder ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
@@ -496,14 +496,14 @@ Konuşmanın bellek notları (Markdown) ve bunların modele verilip verilmediği
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
-| `400` | Hatalı İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `403` | Yasak | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `404` | Bulunamadı | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `429` | Çok Fazla İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 
 **Örnek**
 
@@ -518,17 +518,17 @@ Konuşmanın belleğini etkinleştirin veya devre dışı bırakın ve/veya Mark
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de kontrol eder ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | Konuşma kimliği. |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -536,7 +536,7 @@ Konuşmanın belleğini etkinleştirin veya devre dışı bırakın ve/veya Mark
 |---|---|
 | `application/json` | [`UpdateMemoryRequest`](#schema-updatememoryrequest) |
 
-Örnek (Belleği değiştirin):
+Örnek (Belleği değiştirme):
 
 ```json
 {
@@ -547,15 +547,15 @@ Konuşmanın belleğini etkinleştirin veya devre dışı bırakın ve/veya Mark
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
-| `400` | Hatalı İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `403` | Yasak | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `404` | Bulunamadı | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `409` | Çakışma | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `429` | Çok Fazla İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 
 **Örnek**
 
@@ -574,9 +574,9 @@ Konuşmanın belleğini bir Markdown dosyası olarak dışa aktarın.
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de kontrol eder ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
@@ -586,14 +586,14 @@ Konuşmanın belleğini bir Markdown dosyası olarak dışa aktarın.
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `text/markdown`: dize |
-| `400` | Hatalı İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `403` | Yasak | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `404` | Bulunamadı | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `429` | Çok Fazla İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 
 **Örnek**
 
@@ -608,29 +608,29 @@ Bir yanıtın bellek için önerdiği notu kabul edin ("... olduğunu hatırla" 
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de kontrol eder ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | Konuşma kimliği. |
-| `messageId` | yol | tamsayı (int64) | evet |  | Konuşma içindeki mesajın (yanıtın) kimliği.<br/>Aralık: 1 ile sunucu sınırı arası. |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `messageId` | yol | tam sayı (int64) | evet |  | Konuşma içindeki mesajın (yanıtın) kimliği.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
-| `400` | Hatalı İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `403` | Yasak | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `404` | Bulunamadı | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `429` | Çok Fazla İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 
 **Örnek**
 
@@ -647,29 +647,29 @@ curl -X POST \
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de kontrol eder ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | Konuşma kimliği. |
-| `messageId` | yol | tamsayı (int64) | evet |  | Konuşma içindeki mesajın (yanıtın) kimliği.<br/>Aralık: 1 ile sunucu sınırı arası. |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `messageId` | yol | tam sayı (int64) | evet |  | Konuşma içindeki mesajın (yanıtın) kimliği.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `204` | İçerik Yok | Gövde yok |
-| `400` | Hatalı İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `403` | Yasak | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `404` | Bulunamadı | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `429` | Çok Fazla İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 
 **Örnek**
 
@@ -686,18 +686,18 @@ Bekleyen bir erişim isteğine ("consent-required") izin verin (allow=true; proj
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar, o projedeki izni de kontrol eder ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek hızı sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | Konuşma kimliği. |
-| `messageId` | yol | tamsayı (int64) | evet |  | Konuşma içindeki mesajın (yanıtın) kimliği.<br/>Aralık: 1 ile sunucu sınırı arası. |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `messageId` | yol | tam sayı (int64) | evet |  | Konuşma içindeki mesajın (yanıtın) kimliği.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -705,7 +705,7 @@ Bekleyen bir erişim isteğine ("consent-required") izin verin (allow=true; proj
 |---|---|
 | `application/json` | [`ChatConsentRequest`](#schema-chatconsentrequest) |
 
-Örnek (İki projede arama yapılmasına izin verin):
+Örnek (İki projede aramaya izin verme):
 
 ```json
 {
@@ -720,14 +720,14 @@ Bekleyen bir erişim isteğine ("consent-required") izin verin (allow=true; proj
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
-| `400` | Hatalı İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `403` | Yasak | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `404` | Bulunamadı | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
-| `429` | Çok Fazla İstek | `application/problem+json`: [problem ayrıntıları](../errors#the-format) |
+| `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 
 **Örnek**
 
@@ -746,10 +746,10 @@ Bir yanıtı yararlı ('up') veya yararlı değil ('down') olarak değerlendirin
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar ayrıca o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
@@ -757,7 +757,7 @@ Bir yanıtı yararlı ('up') veya yararlı değil ('down') olarak değerlendirin
 |---|---|---|---|---|---|
 | `id` | yol | dize (uuid) | evet |  | Konuşma kimliği. |
 | `messageId` | yol | tam sayı (int64) | evet |  | Konuşma içindeki mesajın (yanıtın) kimliği.<br/>Aralık: 1 ile sunucu sınırı arası. |
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -775,11 +775,11 @@ Bir yanıtı yararlı ('up') veya yararlı değil ('down') olarak değerlendirin
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ChatMessageView`](#schema-chatmessageview) |
 | `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -801,17 +801,17 @@ curl -X PUT \
 
 | | |
 |---|---| 
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar ayrıca o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
 | `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -829,16 +829,16 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar ayrıca o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| CSRF üstbilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([neden](../authentication#the-csrf-header)) |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `X-Requested-With` | üstbilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu üstbilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durumu değiştiren istekler tam olarak bu üst bilgiyi ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **İstek gövdesi** (zorunlu)
 
@@ -846,7 +846,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 |---|---|
 | `application/json` | [`UpdateMemoryRequest`](#schema-updatememoryrequest) |
 
-Örnek (Belleği değiştirin):
+Örnek (Belleği değiştirme):
 
 ```json
 {
@@ -857,11 +857,11 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
 | `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -884,17 +884,17 @@ curl -X PUT \
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar ayrıca o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `text/markdown`: dize |
 | `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -912,9 +912,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar ayrıca o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
@@ -922,16 +922,16 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 |---|---|---|---|---|---|
 | `range` | sorgu | dize | hayır | `30d` | Şu anda sona eren zaman aralığı (veya bunun yerine from ve to parametrelerini iletin).<br/>Yaygın değerler:<br/>- `1h`: Son saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son yıl |
 | `model` | sorgu | dize | hayır |  | Yalnızca bu sohbet modeli (model kimliği). |
-| `from` | sorgu | dize (tarih-saat) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
-| `to` | sorgu | dize (tarih-saat) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
+| `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `application/json`: [`ChatUsageReport`](#schema-chatusagereport) |
 | `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -949,9 +949,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 | | |
 |---|---|
-| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projeye ait uç noktalar ayrıca o projedeki izni de denetler ([kim neyi çağırabilir](../authentication#who-may-call-what)). |
-| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` alır |
-| İstek sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+| Erişim | Oturum: oturum açmış bir kullanıcı. Bir projenin uç noktaları, o projeye ilişkin izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
 
 **Parametreler**
 
@@ -959,16 +959,16 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 |---|---|---|---|---|---|
 | `range` | sorgu | dize | hayır | `30d` | Şu anda sona eren zaman aralığı (veya bunun yerine from ve to parametrelerini iletin).<br/>Yaygın değerler:<br/>- `1h`: Son saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son yıl |
 | `model` | sorgu | dize | hayır |  | Yalnızca bu sohbet modeli (model kimliği). |
-| `from` | sorgu | dize (tarih-saat) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
-| `to` | sorgu | dize (tarih-saat) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
+| `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
+| `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan olarak şu an. |
 
 **Yanıtlar**
 
-| Durum | Anlam | Gövde |
+| Durum | Anlamı | Gövde |
 |---|---|---|
 | `200` | Tamam | `text/csv`: dize |
 | `400` | Geçersiz İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
-| `401` | Kimlik Doğrulaması Gerekli | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -991,7 +991,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `question` | dize | hayır |  |
 | `regenerate` | mantıksal | hayır |  |
 | `uiLanguage` | dize, null olabilir | hayır |  |
-| `consentMessageId` | tamsayı (int64), null olabilir | hayır |  |
+| `consentMessageId` | tam sayı (int64), null olabilir | hayır |  |
 
 ### `ChatAttribution` {#schema-chatattribution}
 
@@ -1015,12 +1015,12 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 |---|---|---|---|
 | `id` | dize | evet |  |
 | `projectId` | dize | evet |  |
-| `documentId` | tamsayı (int64) | evet |  |
+| `documentId` | tam sayı (int64) | evet |  |
 | `source` | dize | evet |  |
 | `path` | dize | evet |  |
-| `startLine` | tamsayı (int32) | evet |  |
-| `endLine` | tamsayı (int32) | evet |  |
-| `occurrences` | tamsayı (int32) | evet |  |
+| `startLine` | tam sayı (int32) | evet |  |
+| `endLine` | tam sayı (int32) | evet |  |
+| `occurrences` | tam sayı (int32) | evet |  |
 
 ### `ChatConsent` {#schema-chatconsent}
 
@@ -1069,7 +1069,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `projectIds` | dize dizisi | evet |  |
 | `createdAt` | dize (date-time) | evet |  |
 | `updatedAt` | dize (date-time) | evet |  |
-| `messageCount` | tamsayı (int32) | evet |  |
+| `messageCount` | tam sayı (int32) | evet |  |
 | `projectSearch` | mantıksal | hayır |  |
 | `webSearch` | mantıksal | hayır |  |
 | `memoryEnabled` | mantıksal | hayır |  |
@@ -1086,14 +1086,14 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `id` | dize | evet |  |
 | `projectId` | dize | evet |  |
 | `projectName` | dize, null olabilir | hayır |  |
-| `documentId` | tamsayı (int64) | evet |  |
-| `chunkId` | tamsayı (int64) | hayır |  |
+| `documentId` | tam sayı (int64) | evet |  |
+| `chunkId` | tam sayı (int64) | hayır |  |
 | `source` | dize | evet |  |
 | `path` | dize | evet |  |
 | `title` | dize, null olabilir | hayır |  |
 | `headingPath` | dize, null olabilir | hayır |  |
-| `startLine` | tamsayı (int32) | hayır |  |
-| `endLine` | tamsayı (int32) | hayır |  |
+| `startLine` | tam sayı (int32) | hayır |  |
+| `endLine` | tam sayı (int32) | hayır |  |
 | `text` | dize | evet |  |
 | `matchedBy` | dize | evet |  |
 | `score` | sayı (double) | hayır |  |
@@ -1101,7 +1101,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `commit` | dize, null olabilir | hayır |  |
 | `uncommitted` | mantıksal | hayır |  |
 | `reason` | dize, null olabilir | hayır |  |
-| `estimatedTokens` | tamsayı (int32) | hayır |  |
+| `estimatedTokens` | tam sayı (int32) | hayır |  |
 | `truncated` | mantıksal | hayır |  |
 | `redacted` | mantıksal | hayır |  |
 | `citation` | dize | hayır |  |
@@ -1117,17 +1117,17 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `temperature` | sayı (double), null olabilir | hayır |  |
-| `maxOutputTokens` | tamsayı (int32), null olabilir | hayır |  |
-| `contextBudgetTokens` | tamsayı (int32), null olabilir | hayır |  |
-| `maxEvidence` | tamsayı (int32), null olabilir | hayır |  |
-| `historyTurns` | tamsayı (int32), null olabilir | hayır |  |
+| `maxOutputTokens` | tam sayı (int32), null olabilir | hayır |  |
+| `contextBudgetTokens` | tam sayı (int32), null olabilir | hayır |  |
+| `maxEvidence` | tam sayı (int32), null olabilir | hayır |  |
+| `historyTurns` | tam sayı (int32), null olabilir | hayır |  |
 
 ### `ChatLoadReason` {#schema-chatloadreason}
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `kind` | dize | evet |  |
-| `idleMinutes` | tamsayı (int32), null olabilir | hayır |  |
+| `idleMinutes` | tam sayı (int32), null olabilir | hayır |  |
 | `schedule` | dize, null olabilir | hayır |  |
 
 ### `ChatMemorySource` {#schema-chatmemorysource}
@@ -1137,7 +1137,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `id` | dize | evet |  |
 | `scope` | dize | evet |  |
 | `text` | dize | evet |  |
-| `estimatedTokens` | tamsayı (int32) | hayır |  |
+| `estimatedTokens` | tam sayı (int32) | hayır |  |
 | `truncated` | mantıksal | hayır |  |
 
 ### `ChatMemoryView` {#schema-chatmemoryview}
@@ -1150,13 +1150,13 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `updatedAt` | dize (date-time), null olabilir | hayır |  |
 | `allowed` | mantıksal | hayır |  |
 | `redacted` | mantıksal | hayır |  |
-| `maxLength` | tamsayı (int32) | hayır |  |
+| `maxLength` | tam sayı (int32) | hayır |  |
 
 ### `ChatMessageView` {#schema-chatmessageview}
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `id` | tamsayı (int64) | evet |  |
+| `id` | tam sayı (int64) | evet |  |
 | `role` | dize | evet |  |
 | `content` | dize | evet |  |
 | `status` | dize | evet |  |
@@ -1171,15 +1171,15 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `memory` | [`ChatMemorySource`](#schema-chatmemorysource) dizisi | hayır |  |
 | `projectData` | [`ChatProjectData`](#schema-chatprojectdata) dizisi | hayır |  |
 | `reasoning` | dize, null olabilir | hayır |  |
-| `reasoningMs` | tamsayı (int32) | hayır |  |
+| `reasoningMs` | tam sayı (int32) | hayır |  |
 | `consent` | [`ChatConsent`](#schema-chatconsent), null olabilir | hayır |  |
 | `attribution` | [`ChatAttribution`](#schema-chatattribution), null olabilir | hayır |  |
 | `memoryProposal` | dize, null olabilir | hayır |  |
 | `feedback` | dize, null olabilir | hayır |  |
-| `promptTokens` | tamsayı (int32) | hayır |  |
-| `completionTokens` | tamsayı (int32) | hayır |  |
-| `durationMs` | tamsayı (int32) | hayır |  |
-| `firstTokenMs` | tamsayı (int32) | hayır |  |
+| `promptTokens` | tam sayı (int32) | hayır |  |
+| `completionTokens` | tam sayı (int32) | hayır |  |
+| `durationMs` | tam sayı (int32) | hayır |  |
+| `firstTokenMs` | tam sayı (int32) | hayır |  |
 | `accelerator` | dize, null olabilir | hayır |  |
 | `createdAt` | dize (date-time) | hayır |  |
 | `evidenceHidden` | mantıksal | hayır |  |
@@ -1192,7 +1192,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `ref` | dize | evet |  |
 | `displayName` | dize | evet |  |
 | `state` | dize | evet |  |
-| `running` | tamsayı (int32) | hayır |  |
+| `running` | tam sayı (int32) | hayır |  |
 
 ### `ChatModelOption` {#schema-chatmodeloption}
 
@@ -1203,7 +1203,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `provider` | dize | evet |  |
 | `available` | mantıksal | hayır |  |
 | `message` | dize, null olabilir | hayır |  |
-| `contextLength` | tamsayı (int32), null olabilir | hayır |  |
+| `contextLength` | tam sayı (int32), null olabilir | hayır |  |
 | `remote` | mantıksal | hayır |  |
 | `resourceWarning` | dize, null olabilir | hayır |  |
 | `reasoning` | mantıksal | hayır |  |
@@ -1222,9 +1222,9 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `index` | tamsayı (int32) | hayır |  |
-| `start` | tamsayı (int32) | hayır |  |
-| `length` | tamsayı (int32) | hayır |  |
+| `index` | tam sayı (int32) | hayır |  |
+| `start` | tam sayı (int32) | hayır |  |
+| `length` | tam sayı (int32) | hayır |  |
 | `kind` | dize | evet |  |
 | `origin` | dize | evet |  |
 | `citations` | dize dizisi | hayır |  |
@@ -1248,10 +1248,10 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `arguments` | dize, null olabilir | hayır |  |
 | `subject` | dize, null olabilir | hayır |  |
 | `text` | dize | evet |  |
-| `resultCount` | tamsayı (int32) | hayır |  |
+| `resultCount` | tam sayı (int32) | hayır |  |
 | `error` | dize, null olabilir | hayır |  |
-| `durationMs` | tamsayı (int32) | hayır |  |
-| `estimatedTokens` | tamsayı (int32) | hayır |  |
+| `durationMs` | tam sayı (int32) | hayır |  |
+| `estimatedTokens` | tam sayı (int32) | hayır |  |
 | `truncated` | mantıksal | hayır |  |
 | `redacted` | mantıksal | hayır |  |
 
@@ -1264,8 +1264,8 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `defaultModel` | dize, null olabilir | hayır |  |
 | `models` | [`ChatModelOption`](#schema-chatmodeloption) dizisi | hayır |  |
 | `defaults` | [`ChatGenerationOptions`](#schema-chatgenerationoptions) | hayır |  |
-| `contextLength` | tamsayı (int32) | hayır |  |
-| `retentionDays` | tamsayı (int32) | hayır |  |
+| `contextLength` | tam sayı (int32) | hayır |  |
+| `retentionDays` | tam sayı (int32) | hayır |  |
 | `warnings` | dize dizisi | hayır |  |
 | `defaultProjectSearch` | mantıksal | hayır |  |
 | `defaultWebSearch` | mantıksal | hayır |  |
@@ -1292,8 +1292,8 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `evidence` | [`ChatEvidence`](#schema-chatevidence) dizisi, null olabilir | hayır |  |
 | `webSources` | [`ChatWebSource`](#schema-chatwebsource) dizisi, null olabilir | hayır |  |
 | `projectData` | [`ChatProjectData`](#schema-chatprojectdata), null olabilir | hayır |  |
-| `queuePosition` | tamsayı (int32), null olabilir | hayır |  |
-| `parallelChats` | tamsayı (int32), null olabilir | hayır |  |
+| `queuePosition` | tam sayı (int32), null olabilir | hayır |  |
+| `parallelChats` | tam sayı (int32), null olabilir | hayır |  |
 | `ownParallelChats` | mantıksal, null olabilir | hayır |  |
 | `serverLimit` | mantıksal, null olabilir | hayır |  |
 | `loadReason` | [`ChatLoadReason`](#schema-chatloadreason), null olabilir | hayır |  |
@@ -1312,10 +1312,10 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `day` | dize (date-time) | evet |  |
-| `questions` | tamsayı (int64) | evet |  |
-| `promptTokens` | tamsayı (int64) | evet |  |
-| `completionTokens` | tamsayı (int64) | evet |  |
-| `errors` | tamsayı (int64) | evet |  |
+| `questions` | tam sayı (int64) | evet |  |
+| `promptTokens` | tam sayı (int64) | evet |  |
+| `completionTokens` | tam sayı (int64) | evet |  |
+| `errors` | tam sayı (int64) | evet |  |
 
 ### `ChatUsageGroup` {#schema-chatusagegroup}
 
@@ -1343,32 +1343,32 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `conversations` | tamsayı (int64) | hayır |  |
-| `questions` | tamsayı (int64) | hayır |  |
-| `promptTokens` | tamsayı (int64) | hayır |  |
-| `completionTokens` | tamsayı (int64) | hayır |  |
-| `totalTokens` | tamsayı (int64) | hayır |  |
+| `conversations` | tam sayı (int64) | hayır |  |
+| `questions` | tam sayı (int64) | hayır |  |
+| `promptTokens` | tam sayı (int64) | hayır |  |
+| `completionTokens` | tam sayı (int64) | hayır |  |
+| `totalTokens` | tam sayı (int64) | hayır |  |
 | `tokensPerSecond` | sayı (double) | hayır |  |
 | `averageLatencyMs` | sayı (double) | hayır |  |
 | `p95LatencyMs` | sayı (double) | hayır |  |
 | `averageFirstTokenMs` | sayı (double) | hayır |  |
-| `errors` | tamsayı (int64) | hayır |  |
-| `stopped` | tamsayı (int64) | hayır |  |
-| `feedbackUp` | tamsayı (int64) | hayır |  |
-| `feedbackDown` | tamsayı (int64) | hayır |  |
-| `toolCalls` | tamsayı (int64) | hayır |  |
-| `webSearches` | tamsayı (int64) | hayır |  |
-| `reasoningAnswers` | tamsayı (int64) | hayır |  |
-| `users` | tamsayı (int32) | hayır |  |
+| `errors` | tam sayı (int64) | hayır |  |
+| `stopped` | tam sayı (int64) | hayır |  |
+| `feedbackUp` | tam sayı (int64) | hayır |  |
+| `feedbackDown` | tam sayı (int64) | hayır |  |
+| `toolCalls` | tam sayı (int64) | hayır |  |
+| `webSearches` | tam sayı (int64) | hayır |  |
+| `reasoningAnswers` | tam sayı (int64) | hayır |  |
+| `users` | tam sayı (int32) | hayır |  |
 
 ### `ChatUserLimits` {#schema-chatuserlimits}
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `maxOutputTokens` | tamsayı (int32) | hayır |  |
-| `maxContextBudgetTokens` | tamsayı (int32) | hayır |  |
-| `maxEvidence` | tamsayı (int32) | hayır |  |
-| `maxHistoryTurns` | tamsayı (int32) | hayır |  |
+| `maxOutputTokens` | tam sayı (int32) | hayır |  |
+| `maxContextBudgetTokens` | tam sayı (int32) | hayır |  |
+| `maxEvidence` | tam sayı (int32) | hayır |  |
+| `maxHistoryTurns` | tam sayı (int32) | hayır |  |
 
 ### `ChatWebSource` {#schema-chatwebsource}
 
@@ -1383,7 +1383,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `fetched` | mantıksal | hayır |  |
 | `fetchError` | dize, null olabilir | hayır |  |
 | `provider` | dize, null olabilir | hayır |  |
-| `estimatedTokens` | tamsayı (int32) | hayır |  |
+| `estimatedTokens` | tam sayı (int32) | hayır |  |
 | `truncated` | mantıksal | hayır |  |
 | `redacted` | mantıksal | hayır |  |
 | `retrievedAt` | dize (date-time) | hayır |  |
@@ -1405,39 +1405,39 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `deleted` | tamsayı (int32) | evet |  |
+| `deleted` | tam sayı (int32) | evet |  |
 
 ### `ModelLoadProgress` {#schema-modelloadprogress}
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `phase` | dize | evet |  |
-| `percent` | tamsayı (int32) | hayır |  |
+| `percent` | tam sayı (int32) | hayır |  |
 | `fraction` | sayı (double) | hayır |  |
 | `estimated` | mantıksal | hayır |  |
 | `elapsedSeconds` | sayı (double) | hayır |  |
 | `remainingSeconds` | sayı (double), null olabilir | hayır |  |
 | `selfTest` | mantıksal | hayır |  |
 | `instanceId` | dize, null olabilir | hayır |  |
-| `totalLayers` | tamsayı (int32), null olabilir | hayır |  |
-| `gpuLayers` | tamsayı (int32), null olabilir | hayır |  |
+| `totalLayers` | tam sayı (int32), null olabilir | hayır |  |
+| `gpuLayers` | tam sayı (int32), null olabilir | hayır |  |
 
 ### `ModelLoadState` {#schema-modelloadstate}
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `state` | dize | evet |  |
-| `running` | tamsayı (int32) | evet |  |
-| `queued` | tamsayı (int32) | evet |  |
-| `maxParallel` | tamsayı (int32) | evet |  |
+| `running` | tam sayı (int32) | evet |  |
+| `queued` | tam sayı (int32) | evet |  |
+| `maxParallel` | tam sayı (int32) | evet |  |
 | `device` | dize, null olabilir | hayır |  |
 | `onCpu` | mantıksal | hayır |  |
-| `memoryBytes` | tamsayı (int64), null olabilir | hayır |  |
+| `memoryBytes` | tam sayı (int64), null olabilir | hayır |  |
 | `autoLoad` | mantıksal, null olabilir | hayır |  |
-| `lastLoadMs` | tamsayı (int32), null olabilir | hayır |  |
+| `lastLoadMs` | tam sayı (int32), null olabilir | hayır |  |
 | `error` | dize, null olabilir | hayır |  |
-| `serverRunning` | tamsayı (int32) | hayır |  |
-| `serverMaxConcurrent` | tamsayı (int32) | hayır |  |
+| `serverRunning` | tam sayı (int32) | hayır |  |
+| `serverMaxConcurrent` | tam sayı (int32) | hayır |  |
 | `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), null olabilir | hayır |  |
 
 ### `UpdateConversationRequest` {#schema-updateconversationrequest}

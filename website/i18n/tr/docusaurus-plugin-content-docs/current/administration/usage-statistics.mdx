@@ -87,7 +87,7 @@ Alıcı, bağlantıdan ülkeyi ve kıtayı çıkarır ve IP adresini saklamaz.
 
 ### Rapor {#the-report}
 
-Her rapor, kurulumun gizli anahtarıyla imzalanmış tek bir JSON belgesidir (`X-ContextIndex-Signature: v1=…` üstbilgisi, HMAC-SHA-256). JSON
+Her rapor, kurulumun gizli anahtarıyla imzalanmış tek bir JSON belgesidir (`X-ContextIndex-Signature: v1=…` üst bilgisi, HMAC-SHA-256). JSON
 şeması, kaynak kodundaki `src/ContextIndex.Infrastructure/UsageStatistics/usage-report.schema.json` dosyasıdır.
 
 | Bölüm | İçerik |
@@ -172,14 +172,14 @@ ve tahminler gerçek kurulumlara göre uyarlanabilir. İstatistikler kapalıyken
 #### Dizinleme yükü {#indexing-load}
 
 `embedding.indexing_seconds`, `index.concurrency_minutes` ve `index.db_write_minutes`, dizinlemenin bir kuruluma nasıl yük bindirdiğini
-sınıflar halinde belirtir (model kartlarının [anlık kullanım](../user-guide/models-and-embeddings#live-usage) bölümündeki rakamlarla aynıdır).
+sınıflar hâlinde belirtir (model kartlarının [anlık kullanım](../user-guide/models-and-embeddings#live-usage) bölümündeki rakamlarla aynıdır).
 Cihaz sınıfı başına saniyeler, işlem hızıyla aynı saatlik toplamlardan gelir. Dakikalar, sistem izleyicisinin zaten saklanan dakikalık
 gruplarından gelir (dakika içindeki en yüksek eş zamanlı çalışma sayısı; yazma sırasında saniye başına satır sayısı); bu nedenle sistem izleyicisi
 veri toplamadığında bu değerler bulunmaz. Proje, model, GPU, makine veya örnek adı içermez.
 
 #### Model yerleşimi {#model-placement}
 
-Yerel bir sohbet modelinin her başarılı yüklemesinde, yerleşimi yükleme olayıyla birlikte sınıflar halinde saklanır; saatlik gruplar yalnızca
+Yerel bir sohbet modelinin her başarılı yüklemesinde, yerleşimi yükleme olayıyla birlikte sınıflar hâlinde saklanır; saatlik gruplar yalnızca
 sınıfları sayar, modeli ve cihaz adlarını veya kimliklerini içermez:
 
 | Boyut | Değerler |
@@ -200,7 +200,7 @@ ve değer aralıklarını denetler, henüz tanımadıkları alanları yok sayarl
 düşük maliyetli sayaçlardan gelir (her kullanımda veritabanına yazılmaz); her işlem (web sunucusu, stdio MCP sunucusu, CLI komutu), sayımlarını
 beş dakikada bir ve durduğunda yönetim veritabanına kaydeder. Sonraki rapor bu sayımları alır; yanıt kaybolduktan sonra yeniden gönderilen rapor,
 tam olarak aynı bölümü içerir; alıcı raporu onayladığında sayımlar silinir ve yeni bir dönem başlar. Yalnızca yerleşik bir izin listesindeki
-anahtarlar sayılır (en fazla 1,024 anahtar; her biri en fazla 1,000,000,000 ile sınırlıdır).
+anahtarlar sayılır (en fazla 1.024 anahtar; her biri en fazla 1.000.000.000 ile sınırlıdır).
 
 | Alan | İçerik |
 |---|---|
@@ -353,7 +353,7 @@ Gönderim sonuçları:
 | <span class="ci-ui">Gönderilmedi: alıcıya kayıt başarısız oldu; daha sonra yeniden denenecek</span> | İlk bağlantı başarısız oldu. |
 | <span class="ci-ui">Gönderilmedi: alıcı imzayı kabul etmedi; ContextIndex yeniden kaydoluyor</span> | Alıcı artık kurulumu tanımıyor. |
 | <span class="ci-ui">Alıcı bir raporu reddetti (…)</span> | Kalıcı olarak reddedildi (şema, zincir, makullük); yeniden gönderilmez. |
-| <span class="ci-ui">Gönderilmedi (…); saatler saklı kalır ve daha sonra gönderilir</span> | Ağ hatası, zaman aşımı, istek hızı sınırı veya sunucu hatası. |
+| <span class="ci-ui">Gönderilmedi (…); saatler saklı kalır ve daha sonra gönderilir</span> | Ağ hatası, zaman aşımı, hız sınırı veya sunucu hatası. |
 
 ## Önizleme {#the-preview}
 
@@ -371,9 +371,9 @@ gördüklerinizden ibarettir.
   Sunucu çevrimdışıyken hiçbir şey gönderilmez; bir sonraki başarılı rapora kadar her şey yerel olarak bekler.
 - **Bağlantı**: yalnızca HTTPS üzerinden, yalnızca genel adreslere, yönlendirme veya çerez olmadan,
   `ContextIndex-UsageStatistics/1` kullanıcı aracısı ile yapılır. İstemci konum göndermez.
-- **Kayıt**: ilk gönderimde kurulum, alıcıya kaydolur; alıcı bir `installationId` değeri ve bir sır verir; daha sonra her
-  rapor bu sır ile imzalanır (HMAC-SHA-256). Alıcı imzayı artık kabul etmediğinde ContextIndex yeniden kaydolur.
-- **Koruma**: her grubun karması, kendi sayaçlarını ve önceki grubun karmasını kapsar (karma zinciri); kurulumun Data Protection
+- **Kayıt**: ilk gönderimde kurulum, alıcıya kaydolur; alıcı bir `installationId` değeri ve bir gizli anahtar verir; daha sonra her
+  rapor bu gizli anahtarla imzalanır (HMAC-SHA-256). Alıcı imzayı artık kabul etmediğinde ContextIndex yeniden kaydolur.
+- **Koruma**: her grubun hash değeri, kendi sayaçlarını ve önceki grubun hash değerini kapsar (hash zinciri); kurulumun Data Protection
   anahtarlarıyla korunan bir anahtar kullanan yerel HMAC, saklanan gruplardaki değişiklikleri algılar. Kaynak kodu herkese açık olan bir istemci,
   müdahaleye karşı tamamen korunamaz; asıl korumayı alıcının denetimleri (kurulum başına imza, rapor kimliklerinin bir kez sayılması, zincir sürekliliği, makullük ve boyut
   sınırları, katı özellik izin listesi) sağlar.

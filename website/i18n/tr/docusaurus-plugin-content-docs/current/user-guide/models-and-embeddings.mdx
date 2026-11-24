@@ -56,10 +56,10 @@ Kataloğun altında: [embedding profilleri](#embedding-profiles).
 |---|---|---|---|---|---|
 | multilingual-e5-small (int8) | 384 | 512 token | yaklaşık 135 MB | MIT | <span class="ci-ui">En hızlı</span>. Varsayılan. |
 | multilingual-e5-small (fp16, GPU) | 384 | 512 token | yaklaşık 252 MB | MIT | Yalnızca GPU hızlandırması (DirectML) için; CPU üzerinde int8 modeli daha hızlıdır. |
-| EmbeddingGemma 300M (4-bit) | 768 (ayrıca 512, 256, 128) | 2,048 token | yaklaşık 217 MB | Gemma Kullanım Koşulları (kabul edilmesi gerekir) | <span class="ci-ui">En iyi kalite, kod için de</span> |
-| Qwen3-Embedding 0.6B (fp32) | 1,024 (ayrıca 768, 512, 256, 128) | 32,768 token | yaklaşık 2.4 GB | Apache-2.0 | <span class="ci-ui">Yüksek kalite, büyük</span> |
-| BGE-M3 (fp32) | 1,024 | 8,192 token | yaklaşık 2.3 GB | MIT | <span class="ci-ui">Yüksek kalite, büyük</span> |
-| Snowflake Arctic Embed L v2.0 (int8) | 1,024 (ayrıca 256) | 8,192 token | yaklaşık 590 MB | Apache-2.0 | <span class="ci-ui">Yüksek kalite, büyük</span> |
+| EmbeddingGemma 300M (4-bit) | 768 (ayrıca 512, 256, 128) | 2.048 token | yaklaşık 217 MB | Gemma Kullanım Koşulları (kabul edilmesi gerekir) | <span class="ci-ui">En iyi kalite, kod için de</span> |
+| Qwen3-Embedding 0.6B (fp32) | 1.024 (ayrıca 768, 512, 256, 128) | 32.768 token | yaklaşık 2,4 GB | Apache-2.0 | <span class="ci-ui">Yüksek kalite, büyük</span> |
+| BGE-M3 (fp32) | 1.024 | 8.192 token | yaklaşık 2,3 GB | MIT | <span class="ci-ui">Yüksek kalite, büyük</span> |
+| Snowflake Arctic Embed L v2.0 (int8) | 1.024 (ayrıca 256) | 8.192 token | yaklaşık 590 MB | Apache-2.0 | <span class="ci-ui">Yüksek kalite, büyük</span> |
 
 Kartlardaki kalite değerleri, bir değerlendirme kümesinde yapılan ölçümlü karşılaştırmadan gelir (hibrit arama). Hız,
 referans bir CPU'dan türetilmiş, bu makineye yönelik bir tahmindir; gerçek hız CPU'ya ve metinlerin uzunluğuna bağlıdır.
@@ -118,7 +118,7 @@ referans bir CPU'dan türetilmiş, bu makineye yönelik bir tahmindir; gerçek h
   ]}
 />
 
-1. <span class="ci-ui">İndiriliyor: … %.</span>; düğmeler indirme bitene kadar bekler.
+1. <span class="ci-ui">İndiriliyor … %</span>; düğmeler indirme bitene kadar bekler.
 2. İndirilen baytları toplam bayt sayısına göre gösteren ilerleme çubuğu.
 
 Sayfa indirmeyi her saniye takip eder. [Ayarlarda](../administration/settings) <span class="ci-ui">Model indirildikten sonra otomatik dizinle</span>
@@ -130,7 +130,7 @@ tamamlandı* veya *Model indirme başarısız oldu* bildirimlerini oluşturur (b
 |---|---|---|
 | <span class="ci-msg">Bu modelin indirmesi zaten devam ediyor.</span> | İkinci kez başlatma. | Bekleyin. |
 | *Checksum mismatch for …: expected …, got ….* | Dosya aktarım sırasında değişmiş veya bozulmuştur. | Yeniden indirin; proxy'yi veya yansıyı kontrol edin. |
-| *Refusing to follow a redirect to …: only HTTPS from … is allowed.* | İndirme sunucusu, izin verilmeyen bir ana makineye yönlendirmiştir. | Ana makineyi `ContextIndex:Chat:AllowedDownloadHosts` ayarına ekleyin veya bir yansı kullanın. |
+| *Refusing to follow a redirect to …: only HTTPS from … is allowed.* | İndirme sunucusu, izin verilmeyen bir ana bilgisayara yönlendirmiştir. | Ana bilgisayarı `ContextIndex:Chat:AllowedDownloadHosts` ayarına ekleyin veya bir yansı kullanın. |
 | *Refusing to follow a redirect to …: it does not resolve to public addresses only.* | Özel bir ağa yönlendirme. | Dahili bir yansı için `ContextIndex:Models:DownloadBaseUrl` ayarını kullanın. |
 | *Downloading '…' requires accepting its license (…).* | Lisans kabulü gerektiren bir modelin kabul verilmeden indirilmesi. | Lisans iletişim kutusunu kullanın. |
 
@@ -188,7 +188,7 @@ Kabul, lisans ve adresiyle birlikte denetim günlüğüne kaydedilir.
 Henüz indirilmemiş bir model şu metni ekler: <span class="ci-ui">Model henüz yüklü değil. Katalogdan indirin; ardından etkilenen
 projelerin embedding'leri otomatik olarak oluşturulur ("Model indirildikten sonra otomatik dizinle" ayarı).</span>
 <span class="ci-ui">Uygula</span> profili kaydeder (<span class="ci-ui">Embedding profili kaydedildi.</span>) ve embedding'leri yeniden oluşturma seçildiğinde
-<span class="ci-ui">… kuyrukta</span> gösterilir.
+<span class="ci-ui">… dizinleme çalışması kuyruğa alındı.</span> gösterilir.
 
 ## Embedding profilleri {#embedding-profiles}
 
@@ -212,8 +212,7 @@ projelerin embedding'leri otomatik olarak oluşturulur ("Model indirildikten son
 3. <span class="ci-ui">Embedding ilerlemesi</span>: <span class="ci-ui">… / … parça için embedding oluşturuldu · … proje</span>;
    parçalar beklerken <span class="ci-ui">… bekliyor · ≈ …</span> ile birlikte veya <span class="ci-ui">Bu profili kullanan proje yok.</span>
    Parçalar beklerken her 10 saniyede bir yenilenir.
-4. Düğmeler: <span class="ci-ui">Embedding'leri şimdi yeniden oluştur</span> (profilin projeleri için çalışmaları kuyruğa alır; <span class="ci-ui">…
-   kuyrukta</span>), <span class="ci-ui">Test et</span>, <span class="ci-ui">Düzenle</span> ve <span class="ci-ui">Sil</span>
+4. Düğmeler: <span class="ci-ui">Embedding'leri şimdi yeniden oluştur</span> (profilin projeleri için çalışmaları kuyruğa alır; <span class="ci-ui">… dizinleme çalışması kuyruğa alındı.</span>), <span class="ci-ui">Test et</span>, <span class="ci-ui">Düzenle</span> ve <span class="ci-ui">Sil</span>
    (varsayılan profil için geçerli değildir; <span class="ci-ui">"…" embedding profili silinsin mi? Vektörleri bir sonraki dizinleme
    çalışmasında kaldırılır.</span> sorusunu sorar).
 
@@ -227,7 +226,7 @@ Ekran görüntüsü, Ollama sunucusu için ikinci, devre dışı bir profil gös
 
 <Screenshot
   name="embeddings/profile-editor"
-  alt="Kimlik, görünen ad, sağlayıcı, model, boyutlar, girdi token'ları, toplu iş boyutu, revizyon, önekler ve anahtarlarla profil düzenleyicisi"
+  alt="Kimlik, görünen ad, sağlayıcı, model, boyutlar, girdi token'ları, toplu iş boyutu, revizyon, önekler ve açma/kapama seçenekleriyle profil düzenleyicisi"
   marks={[
     {n: 1, region: 'id'},
     {n: 2, region: 'name'},
@@ -344,7 +343,7 @@ GPU embedding'leri, ONNX Runtime'ın ek kurulum gerektirmeyen bir yürütme sağ
 | Windows 11 | DirectML (Windows sürüm arşivleri), herhangi bir DirectX 12 GPU'da, Windows'un DirectML sürümüyle. |
 | Windows 10 (ve DirectML sürümü 1.14.0'dan eski olan Windows 11 sürümleri) | Bu sekmeden Microsoft'un DirectML yeniden dağıtılabilir paketi kurulduktan sonra DirectML ([aşağıda](#directml-on-windows-10)); o zamana kadar CPU. |
 | Apple Silicon üzerinde macOS | CoreML (<span class="ci-ui">Apple GPU / Neural Engine</span>), yalnızca bir yönetici seçtiğinde. **Henüz gerçek donanımda doğrulanmadı**: <span class="ci-ui">CoreML henüz gerçek donanımda doğrulanmadı: yükleme veya embedding başarısız olursa model CPU'da çalışır.</span> |
-| Linux, Intel Mac'ler, konteyner | Yalnızca CPU. GPU için CUDA gerekir; CUDA ek kurulumlar gerektirir ve dahil değildir. |
+| Linux, Intel Mac'ler, kapsayıcı | Yalnızca CPU. GPU için CUDA gerekir; CUDA ek kurulumlar gerektirir ve dahil değildir. |
 
 DirectML içermeyen bir kaynak kod derlemesi <span class="ci-msg">Bu derleme embedding'leri yalnızca CPU'da hesaplar: ONNX Runtime'ı DirectML içermez.</span>
 mesajını gösterir ve GPU seçeneklerini devre dışı bırakır. Varsayılan int8 modeli her platformda CPU'da hızlıdır; bu nedenle kullanılabilir
@@ -470,8 +469,8 @@ Her katalog kartı, indirmeden önce modelin bu makinede nerede çalışabilece�
 5. Rakamların güven düzeyi: <span class="ci-ui">Burada ölçüldü</span>, <span class="ci-ui">Tahmini</span> veya
    <span class="ci-ui">Kaba tahmin</span> ([aşağıda](#expected-indexing-speed)).
 
-Bir dizüstü bilgisayarda ölçülmüştür (Ryzen AI 9 HX 370, RTX 5080 Laptop GPU, Radeon 890M; 1,000 karakterlik 774 metin bölümü; başka programlar da
-çalıştığından çalışmalar arasında ±20 % fark bekleyin):
+Bir dizüstü bilgisayarda ölçülmüştür (Ryzen AI 9 HX 370, RTX 5080 Laptop GPU, Radeon 890M; 1.000 karakterlik 774 metin bölümü; başka programlar da
+çalıştığından çalışmalar arasında ±%20 fark bekleyin):
 
 | Model | CPU | RTX 5080 (DirectML) | Radeon 890M (DirectML) |
 |---|---|---|---|
@@ -486,7 +485,7 @@ int8 modeller CPU için yapılmıştır; hızlı bir harici GPU bunları yine de
 Her katalog kartı ve Donanım sekmesi, yerel bir modelin bu makinede hangi hızda embedding oluşturmasının beklendiğini gösterir
 (<span class="ci-ui">Beklenen dizinleme hızı</span>): CPU'da ve her GPU'da saniye başına parça sayısı, tipik bir proje için süre
 (<span class="ci-ui">… parça için süreler: buradaki … dizinlenmiş projenin ortalaması</span> veya henüz hiçbir proje
-dizinlenmediyse 10,000 parçalık bir örnek) ve <span class="ci-ui">En hızlı</span> cihaz. Modeli burada çalıştıramayan bir GPU için (derlemede DirectML veya CoreML
+dizinlenmediyse 10.000 parçalık bir örnek) ve <span class="ci-ui">En hızlı</span> cihaz. Modeli burada çalıştıramayan bir GPU için (derlemede DirectML veya CoreML
 olmaması, Linux, 1.14.0'dan eski bir DirectML sürümü, `Embeddings:Acceleration = Cpu`, yetersiz GPU belleği, tümleşik GPU'da fp16 modeli)
 hız yerine nedeniyle birlikte <span class="ci-ui">kullanılamaz: …</span> gösterilir.
 
@@ -521,7 +520,7 @@ Aynı rakamlar: `GET /api/v1/admin/embedding-speed` ve `GET /api/v1/admin/embedd
 Model kartları, bir modelin **şu anda** ne yaptığını gösterir: Donanım sekmesinin <span class="ci-ui">Canlı kullanım</span> bölümü (her
 embedding profili için bir kart ve <span class="ci-ui">Süren tüm dizinleme</span>), bir profilin kullandığı modelin her katalog kartı,
 [Yerel yapay zekâ modelleri](./local-ai-models#loaded-models) sayfasındaki <span class="ci-ui">Yüklü modeller</span> kartları ve
-[Dizinleme İşleri](./indexing-jobs) sayfasındaki <span class="ci-ui">Süren tüm dizinleme</span>.
+[Dizinleme işleri](./indexing-jobs) sayfasındaki <span class="ci-ui">Süren tüm dizinleme</span>.
 
 <Screenshot
   name="embeddings/live-usage"
@@ -679,12 +678,11 @@ aksi durumda model tekrar kaldırılır ve nedeni gösterilir.
 … giriş token'ı · pooling … · …</span>) ve önekleriyle listeler. Bu modeller, *Bu modeli kullan*, profil düzenleyicisi ve projelerin model
 seçiminde sunulur; <span class="ci-ui">Doğrula</span> sağlama toplamlarını yeniden hesaplar, *Dosyaları sil* bunları kaldırır. Model anahtarı;
 depoyu, dosyayı ve commit'i belirtir; bu nedenle daha yeni bir commit veya başka bir dosya, başka bir modeldir ve buna geçmek, her model
-değişikliğinde olduğu gibi embedding'leri yeniden oluşturur. Donanım sekmesi bunları katalog modelleri gibi ele alır: yarı hassasiyetli
-dosyalar GPU için hazırlanmıştır.
+değişikliğinde olduğu gibi embedding'leri yeniden oluşturur. Donanım sekmesi bunları katalog modelleri gibi ele alır: yarım duyarlıklı dosyalar GPU için hazırlanmıştır.
 
 <Screenshot
   name="embeddings/hf-installed"
-  alt="Hugging Face'ten kurulan bir embedding modeli; özellikleri, Bu modeli kullan, Sil: model ve arama düğmesi"
+  alt="Hugging Face'ten kurulan bir embedding modeli; özellikleri, Bu modeli kullan, Dosyaları sil ve arama düğmesi"
   marks={[
     {n: 1, region: 'model'},
     {n: 2, region: 'facts'},
@@ -697,34 +695,34 @@ dosyalar GPU için hazırlanmıştır.
 1. Kurulu modelin adı.
 2. Özellikleri: boyutlar, en çok giriş token'ı, pooling, boyut ve nereden geldiği.
 3. <span class="ci-ui">Bu modeli kullan</span> profil düzenleyicisini açar.
-4. <span class="ci-ui">Sil: model</span>.
+4. <span class="ci-ui">Dosyaları sil</span>.
 5. Başka bir model için <span class="ci-ui">Hugging Face'te model bul</span>.
 
 HTTP API aynı olanakları yöneticilere sunar (`/api/v1/admin/models/huggingface/...`, bkz.
-[HTTP API başvuru belgesi](../http-api/reference/administration)); `contextindex models list` kurulu modelleri listeler.
+[HTTP API başvurusu](../http-api/reference/administration)); `contextindex models list` kurulu modelleri listeler.
 
 ## Çevrimdışı kurulum {#offline-installation}
 
 İnternet erişimi olmadan, model dosyalarını kartta belirtilen `<data>/models/<model id>/` klasörüne, orada listelenen dosya adlarıyla
-kopyalayın ve <span class="ci-ui">Doğrula</span> seçeneğini seçin. Hugging Face uyumlu bir ayna (örneğin dahili bir yapıt ara sunucusu),
+kopyalayın ve <span class="ci-ui">Doğrula</span> seçeneğini seçin. Hugging Face uyumlu bir yansı (örneğin dahili bir yapıt ara sunucusu),
 `ContextIndex:Models:DownloadBaseUrl` ayarıyla belirtilebilir; dosyalar her iki durumda da SHA-256 ile doğrulanır.
 
 ## Yapılandırma {#configuration}
 
 | Anahtar | Varsayılan | Etki |
 |---|---|---|
-| `ContextIndex:Models:DownloadBaseUrl` | asıl depo | Katalog indirmeleri için ayna (Hugging Face ile aynı yol düzeni). |
-| `ContextIndex:Chat:AllowedDownloadHosts` | `huggingface.co`, `*.huggingface.co`, `*.hf.co` | İndirmelerin ve yönlendirmelerinin kullanabileceği sunucular (yalnızca HTTPS). |
-| `ContextIndex:Embeddings:Acceleration` | `Auto` | Dağıtımın varsayılanı ve sınırı; model başına donanım [Donanım](#hardware) sekmesinde seçilir. `Auto`: *Otomatik*, GPU için hazırlanmış modellerde (fp16 modeli) ayrık bir GPU, diğerlerinde CPU kullanır. `Cpu`: arayüzde ne seçilirse seçilsin yalnızca CPU (GPU seçenekleri devre dışıdır). `DirectML`: *Otomatik*, her model için GPU kullanır (Apple Silicon içeren bir Mac'te CoreML cihazı). Her zaman CPU'ya geri döner. |
-| `ContextIndex:Embeddings:DirectMlFeed` | nuget.org | Windows 10 üzerinde [DirectML yeniden dağıtılabilir paketinin](#directml-on-windows-10) indirildiği NuGet v3 akışı (hizmet dizini URL'si): nuget.org için boş, dahili bir aynanın URL'si veya indirme sunmamak için `off`. Paket, akışın kataloğundaki SHA-512 ile eşleşmelidir. |
-| `ContextIndex:Embeddings:DeviceId` | boş | *Otomatik* seçeneğinin kullandığı DirectML bağdaştırıcısı (`0` = ana ekranın bağdaştırıcısı); boş: en fazla video belleğine sahip ayrık GPU. Arayüzde seçilen GPU önceliklidir. |
+| `ContextIndex:Models:DownloadBaseUrl` | asıl depo | Katalog indirmeleri için yansı (Hugging Face ile aynı yol düzeni). |
+| `ContextIndex:Chat:AllowedDownloadHosts` | `huggingface.co`, `*.huggingface.co`, `*.hf.co` | İndirmelerin ve yönlendirmelerinin kullanabileceği ana bilgisayarlar (yalnızca HTTPS). |
+| `ContextIndex:Embeddings:Acceleration` | `Auto` | Dağıtımın varsayılanı ve sınırı; model başına donanım [Donanım](#hardware) sekmesinde seçilir. `Auto`: *Otomatik*, GPU için hazırlanmış modellerde (fp16 modeli) harici bir GPU, diğerlerinde CPU kullanır. `Cpu`: arayüzde ne seçilirse seçilsin yalnızca CPU (GPU seçenekleri devre dışıdır). `DirectML`: *Otomatik*, her model için GPU kullanır (Apple Silicon içeren bir Mac'te CoreML cihazı). Her zaman CPU'ya geri döner. |
+| `ContextIndex:Embeddings:DirectMlFeed` | nuget.org | Windows 10 üzerinde [DirectML yeniden dağıtılabilir paketinin](#directml-on-windows-10) indirildiği NuGet v3 akışı (hizmet dizini URL'si): nuget.org için boş, dahili bir yansının URL'si veya indirme sunmamak için `off`. Paket, akışın kataloğundaki SHA-512 ile eşleşmelidir. |
+| `ContextIndex:Embeddings:DeviceId` | boş | *Otomatik* seçeneğinin kullandığı DirectML bağdaştırıcısı (`0` = ana ekranın bağdaştırıcısı); boş: en fazla video belleğine sahip harici GPU. Arayüzde seçilen GPU önceliklidir. |
 
-Tüm anahtarlar: [Yapılandırma başvuru belgesi](../administration/configuration-reference).
+Tüm anahtarlar: [Yapılandırma başvurusu](../administration/configuration-reference).
 
-## Kullanım örnekleri {#use-cases}
+## Kullanım senaryoları {#use-cases}
 
 - **Kaynak kodda daha iyi sonuçlar.** EmbeddingGemma modelini indirin (koşullarını kabul edin), *Sistem varsayılanı yap* ve
-  *Embedding'leri şimdi yeniden oluştur* ile <span class="ci-ui">Bu modeli kullan</span> seçeneğini seçin. İlerlemeyi profil tablosunda veya [Dizinleme İşleri](./indexing-jobs) sayfasında izleyin.
+  *Embedding'leri şimdi yeniden oluştur* ile <span class="ci-ui">Bu modeli kullan</span> seçeneğini seçin. İlerlemeyi profil tablosunda veya [Dizinleme işleri](./indexing-jobs) sayfasında izleyin.
 - **Çok büyük bir depo için daha az depolama alanı.** Daha küçük vektör boyutlarına sahip bir model kullanın ve 256 seçin.
 - **GPU içeren bir embedding sunucusu.** Ollama veya OpenAI uyumlu sağlayıcı, sunucunun adresi ve *Uzak uç noktaya izin ver* ile
   <span class="ci-ui">Yeni profil</span> oluşturun; ardından Projeler sekmesinde atayın.
