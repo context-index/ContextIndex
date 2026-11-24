@@ -157,6 +157,38 @@ public sealed class OnnxAccelerationTests
     }
 
     /// <summary>
+    /// Unload frees the model while calls that run finish on their sessions; the next call loads it again where it is planned. An unloaded
+    /// (or never loaded) model reports false. Runs everywhere with CONTEXTINDEX_TEST_MODEL_DIR.
+    /// </summary>
+    [Fact]
+    public async Task Unload_frees_the_model_after_running_calls_and_the_next_call_loads_it_again()
+    {
+        var dir = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODEL_DIR");
+        Assert.SkipWhen(dir is null || !File.Exists(Path.Combine(dir, "model.onnx")), "Set CONTEXTINDEX_TEST_MODEL_DIR to a folder with model.onnx and tokenizer.json.");
+        var planner = new SwitchingPlanner();
+        using var provider = Provider(dir!, EmbeddingAcceleration.Auto, planner);
+        Assert.False(provider.Unload());
+        var first = await provider.EmbedAsync(["Bestellungen werden nachts archiviert."], EmbeddingPurpose.Query, Ct);
+        Assert.True(provider.Execution.Loaded);
+
+        // Calls running while the model is unloaded complete (reference-counted sessions).
+        var passages = OnnxEmbeddingEquivalenceTests.Passages();
+        var calls = Enumerable.Range(0, 4).Select(_ => Task.Run(() => provider.EmbedAsync(passages, EmbeddingPurpose.Passage, Ct), Ct)).ToList();
+        await Task.Delay(50, Ct);
+        provider.Unload();
+        foreach (var vectors in await Task.WhenAll(calls))
+            Assert.All(vectors, v => Assert.InRange(TensorPrimitives.Norm(v), 0.999f, 1.001f));
+
+        provider.Unload();
+        Assert.False(provider.Execution.Loaded);
+        Assert.Equal("not loaded", provider.ExecutionStatus);
+        Assert.False(provider.Unload());
+        var again = await provider.EmbedAsync(["Bestellungen werden nachts archiviert."], EmbeddingPurpose.Query, Ct);
+        Assert.True(provider.Execution.Loaded);
+        Assert.True(TensorPrimitives.CosineSimilarity(first[0], again[0]) > 0.9999f);
+    }
+
+    /// <summary>
     /// Every GPU of this machine can be chosen by its DirectML adapter index and the model then runs there (needs the fp16 model in
     /// CONTEXTINDEX_TEST_FP16_MODEL_DIR and a DirectML build).
     /// </summary>
