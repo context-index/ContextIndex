@@ -213,6 +213,15 @@ public sealed record GpuMetrics
     public long? SharedMemoryTotalBytes { get; init; }
     public double? TemperatureCelsius { get; init; }
     public double? PowerWatts { get; init; }
+    /// <summary>
+    /// Windows: the adapter LUID of the performance counters ("0x00000000_0x0001b2c3", lower case), the same value DXGI (DirectML) and Vulkan
+    /// report, so a model's GPU is matched to these figures exactly. Null elsewhere. It changes on reboot: never stored.
+    /// </summary>
+    public string? Luid { get; init; }
+    /// <summary>NVIDIA (NVML): the device UUID as 32 lower-case hex digits (Vulkan's <c>deviceUUID</c> of the same GPU).</summary>
+    public string? Uuid { get; init; }
+    /// <summary>Linux (sysfs DRM): the PCI address <c>domain:bus:device.function</c> (Vulkan's <c>VK_EXT_pci_bus_info</c> of the same GPU).</summary>
+    public string? PciAddress { get; init; }
 }
 
 public sealed record GpuEngineMetrics(string Type, double Percent);
@@ -342,6 +351,10 @@ public static class ResourceMetrics
     public const string ProcessThreads = "process.threads";
     public const string ProcessHandles = "process.handles";
     public const string IndexingActiveRuns = "indexing.active_runs";
+    /// <summary>Rows written per second into the knowledge databases (recorded only while something is written: the average of a bucket is the speed while writing).</summary>
+    public const string IndexingDbWriteRowsPerSecond = "indexing.db_write_rows_per_second";
+    /// <summary>Estimated payload written per second into the knowledge databases (bytes; recorded like the rows).</summary>
+    public const string IndexingDbWriteBytesPerSecond = "indexing.db_write_bytes_per_second";
     public const string ContainerMemoryUsedBytes = "container.memory.used_bytes";
     public const string ContainerCpuUsageCores = "container.cpu.usage_cores";
 
@@ -350,6 +363,7 @@ public static class ResourceMetrics
         HostCpuPercent, ProcessCpuPercent, HostCpuFrequencyMhz, HostMemoryUsedPercent, HostMemoryUsedBytes, HostMemoryCachedBytes, HostSwapUsedBytes,
         ProcessWorkingSetBytes, ProcessPrivateBytes, ProcessGcHeapBytes, GpuUtilizationPercent, GpuMemoryUsedBytes, GpuTemperatureCelsius, DiskFreeBytes,
         DiskReadBytesPerSecond, DiskWriteBytesPerSecond, DiskActivePercent, NetworkReceiveBytesPerSecond, NetworkSendBytesPerSecond, NetworkErrorsPerSecond,
-        TemperatureMaxCelsius, ProcessThreads, ProcessHandles, IndexingActiveRuns, ContainerMemoryUsedBytes, ContainerCpuUsageCores,
+        TemperatureMaxCelsius, ProcessThreads, ProcessHandles, IndexingActiveRuns, IndexingDbWriteRowsPerSecond, IndexingDbWriteBytesPerSecond,
+        ContainerMemoryUsedBytes, ContainerCpuUsageCores,
     ];
 }

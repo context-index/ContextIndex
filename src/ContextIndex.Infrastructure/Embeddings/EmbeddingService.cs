@@ -40,7 +40,8 @@ public sealed class OpenAiCompatibleEmbeddingProviderFactory(IHttpClientFactory 
 /// Resolves the embedding provider of a project (per-project override, else the global default) and caches provider
 /// instances per profile. Changing a profile's model changes its model key, so vectors are never mixed.
 /// </summary>
-public sealed class EmbeddingService(IServiceScopeFactory scopeFactory, IEnumerable<IEmbeddingProviderFactory> factories, IDataPaths paths) : IEmbeddingService, IDisposable
+public sealed class EmbeddingService(IServiceScopeFactory scopeFactory, IEnumerable<IEmbeddingProviderFactory> factories, IDataPaths paths, EmbeddingActivity? activity = null)
+    : IEmbeddingService, IDisposable
 {
     private readonly ConcurrentDictionary<string, (string Fingerprint, IEmbeddingProvider Provider)> providers = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, (string? ProfileId, DateTimeOffset At)> projectProfiles = new(StringComparer.Ordinal);
@@ -100,7 +101,8 @@ public sealed class EmbeddingService(IServiceScopeFactory scopeFactory, IEnumera
         IEmbeddingProvider provider;
         try
         {
-            provider = new MeteredEmbeddingProvider(factory.Create(profile, new EmbeddingProviderContext { ModelsDirectory = paths.ModelsDirectory, Services = scope.ServiceProvider }));
+            provider = new MeteredEmbeddingProvider(factory.Create(profile, new EmbeddingProviderContext { ModelsDirectory = paths.ModelsDirectory, Services = scope.ServiceProvider }),
+                profile.Id, activity);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or UriFormatException)
         {
