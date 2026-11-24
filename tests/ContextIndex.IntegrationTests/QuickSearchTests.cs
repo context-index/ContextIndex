@@ -275,8 +275,8 @@ public sealed class QuickSearchTests(QuickSearchTests.Fixture fixture) : IClassF
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
             var german = Items(await fixture.SearchAsync(fixture.AdminId, "cpu limit", [QuickSearchGroups.Pages]), QuickSearchGroups.Pages);
             Assert.Equal("indexing-max-cpu", german[0].FocusId);
-            Assert.Equal("CPU-Limit für die Indexierung", german[0].Title);
-            var byGerman = Items(await fixture.SearchAsync(fixture.AdminId, "indexierung cpu", [QuickSearchGroups.Pages]), QuickSearchGroups.Pages);
+            Assert.Equal("CPU-Limit für die Indizierung", german[0].Title);
+            var byGerman = Items(await fixture.SearchAsync(fixture.AdminId, "indizierung cpu", [QuickSearchGroups.Pages]), QuickSearchGroups.Pages);
             Assert.Equal("indexing-max-cpu", byGerman[0].FocusId);
             // Pages by their English name in the German UI.
             Assert.Contains(Items(await fixture.SearchAsync(fixture.AdminId, "audit", [QuickSearchGroups.Pages]), QuickSearchGroups.Pages), i => i.Href == "/admin/audit");

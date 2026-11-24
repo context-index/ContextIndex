@@ -17,6 +17,7 @@ renders every component in the dark and the light theme side by side.
 | `wwwroot/css/layout.css` | The application shell (sidebar, drawer, top bar), page wrapper, page grids, sign-in card, print rules |
 | `wwwroot/css/forms.css` | Fields, labels, inputs, selects, checkboxes and switches, radios, fieldsets, form grids |
 | `wwwroot/css/utilities.css` | Small layout and text helpers (`ci-stack`, `ci-cluster`, `ci-grid`, `ci-mono`, `ci-muted` …) and the graph explorer's Cytoscape rule |
+| `wwwroot/css/tables.css` | [Responsive tables](#responsive-tables): column priorities (`ci-col-*`), merged values (`ci-merge-*`), cut-off values (`Truncated`) and row actions (`RowActions`), by the width of the table's box |
 | `wwwroot/css/rtl.css` | What logical properties cannot express for right-to-left pages (see [Localization: Right-to-left](./localization.md#right-to-left-arabic)) |
 | `wwwroot/css/motion.css` | The [motion catalogue](#motion): the fifteen loading animations, their reduced-motion versions and the off-screen pause |
 | `wwwroot/js/theme-init.js` | Sets `data-theme` on `<html>` before the first paint (stored choice, else `prefers-color-scheme`), and `ci-rm` under `prefers-reduced-motion` |
@@ -85,7 +86,7 @@ exact pixel sizes. The documentation site uses copies of the lockups in `website
 | Primitives | `Button`, `Icon` (`Icons`), `Badge`, `StatusChip`, `CertaintyBadge`, `Callout`, `Kbd`, `Avatar`, `Card`, `Section`, `PageHeader`, `StatTile`, `ProgressBar` (meters: usage, quality, memory), `Tooltip`, `Highlight` |
 | Motion | `IndexScan`, `FrameSweep`, `Breathe`, `Orbit`, `SparkMorph`, `Assemble`, `ThinkingShimmer`, `SourcesFlyIn`, `Constellation`, `StreamCaret` (`StreamText`), `Skeleton`, `TypingIndicator`, `ModelWarmupMeter`, `LogoProgress`, `AuraBorder` - see [Motion](#motion) |
 | Inputs | `TextField`, `NumberField`, `Select`/`SelectOption`, `Checkbox` (also as a switch), `RadioCards`, `SegmentedControl`, `TabBar`, `Tabs`/`TabPanel`, `FilterChip`, `SearchField`, `PathInput` |
-| Data | `DataTable` with `SortHeader` and `Pagination` (10/25/50), `BarChart`, `LineChart` (`ChartSeries`, `ChartPoint`), `StackedBar` (`StackSegment`), `Sparkline`, `ActivityList` |
+| Data | `DataTable` with `SortHeader` and `Pagination` (10/25/50), `RowActions`/`RowAction` and `Truncated` ([responsive tables](#responsive-tables)), `BarChart`, `LineChart` (`ChartSeries`, `ChartPoint`), `StackedBar` (`StackSegment`), `Sparkline`, `ActivityList` |
 | Code and evidence | `CodeBlock`, `CopyButton`, `SourceRef`, `SearchResultCard`, `EvidencePanel`, `TokenBudgetMeter`, `Stepper` |
 | Graph | `DependencyGraph`: node buttons over SVG edges, certainty styles (verified, documented, inferred, unknown), zoom, fit and pan, a list fallback below 720 px |
 | Overlays and feedback | `Dialog` (native `<dialog>`; sizes `Small`, `Medium`, `Large` and `Wide`, a nearly full-viewport master-detail dialog whose panes scroll on their own, full screen below 900 px), `ConfirmService` with `ConfirmHost`, `ToastService` with `ToastHost`, `Drawer`, `Menu`/`MenuItem` |
@@ -278,11 +279,31 @@ with `sandbox` (no scripts, no same-origin access).
   [Localization](./localization.md)).
 - **Right-to-left.** Logical properties only; directional icons mirror automatically; code, paths, identifiers and table numbers stay
   left-to-right (see [Localization: Right-to-left](./localization.md#right-to-left-arabic)).
-- **Responsive.** The sidebar becomes a drawer below 1024 px; pages must not scroll horizontally at 390 px (wide tables scroll inside
-  their own region).
+- **Responsive.** The sidebar becomes a drawer below 1024 px; pages must not scroll horizontally at 390 px. Tables fit the box they
+  are in from 1200 px on ([responsive tables](#responsive-tables)); scrolling inside a table's own region is the last resort on
+  phones.
 - **Full-bleed pages.** A page whose root has `ci-page-fullbleed` (the AI chat) fills the content area below the top bar without
   padding and scrolls inside its own regions; give scroll containers `position: relative` so that visually hidden texts stay inside
   them.
+
+## Responsive tables {#responsive-tables}
+
+A `DataTable` fits the box it is in: its scroll region is a size container (`css/tables.css`), so columns, long values and row
+actions adapt to the width of the table's box, not of the window: the same table fits a full-width section at 1200 px, a half-width
+card at 1440 px and a phone. `ResponsiveTableTests` (E2E) checks every page with tables at 1200 and 1440 px.
+
+- **Column priority.** Mark less important columns on the header and the row cell with `ci-col-{tier}`: the column is shown only
+  while the box is at least that wide: `sm` 480 px, `md` 640 px, `lg` 860 px (a full-width table at 1200 px), `xl` 1060 px (a
+  full-width table at 1440 px), `xxl` 1240 px. Unmarked columns always show.
+- **Merged values.** `ci-merge-{tier}` shows an element only while the `ci-col-{tier}` columns are hidden, so a hidden column's value
+  moves under another one (`<div class="ci-cell-sub ci-merge-lg">…</div>`) instead of disappearing.
+- **Long values.** `<Truncated Text="…" />` keeps a value on one line, cuts it off with an ellipsis and shows the full text as
+  tooltip; the column narrows before the table grows. Headers wrap between words when the column is squeezed.
+- **Row actions.** `<RowActions>` with `<RowAction Icon Label AriaLabel OnClick|Href />`: buttons in the row, only their icons below
+  `LabelsFrom` (the label stays the accessible name and becomes the tooltip; `Labels="false"`: always icons), one *Actions* menu
+  below `MenuBelow`. Extra attributes (`data-testid`) go to the button in the row only.
+- **MinWidth.** `DataTable MinWidth` is the phone fallback (the table scrolls inside its region below it), not the desktop width:
+  keep it small (320 px) and let the priorities make the table fit.
 
 ## Tests {#tests}
 

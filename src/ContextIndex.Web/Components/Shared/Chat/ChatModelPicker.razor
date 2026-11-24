@@ -314,7 +314,10 @@
 
     private Task TriggerKeyAsync(KeyboardEventArgs args)
     {
-        if (open || args.AltKey && args.Key != "ArrowDown") return Task.CompletedTask;
+        // The focus moves into the list only after the open list has been rendered (a round trip later): Escape pressed in that moment
+        // reaches the button and closes the list as well.
+        if (open) return args.Key == "Escape" ? CloseAsync(true) : Task.CompletedTask;
+        if (args.AltKey && args.Key != "ArrowDown") return Task.CompletedTask;
         return args.Key switch
         {
             "ArrowDown" => OpenAsync(null),

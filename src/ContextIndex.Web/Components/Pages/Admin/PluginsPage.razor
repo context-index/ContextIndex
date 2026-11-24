@@ -260,22 +260,23 @@
         <Section Flush="true" data-testid="analyzer-registry">
             <TitleContent>@L["AnalyzerRegistry"] <Badge>@analyzers.Count</Badge></TitleContent>
             <ChildContent>
-                <DataTable Items="analyzers" Caption="@L["AnalyzerRegistry"]" MinWidth="640px">
+                <DataTable Items="analyzers" Caption="@L["AnalyzerRegistry"]" MinWidth="320px">
                     <HeaderContent>
                         <SortHeader Title="@L["Analyzer"]" SortBy="a => a.DisplayName" />
-                        <SortHeader Title="@L["Type"]" SortBy="a => a.Type" />
-                        <th scope="col">@L["Version"]</th>
-                        <SortHeader Title="@L["Origin"]" SortBy="a => a.Origin" />
+                        <SortHeader Title="@L["Type"]" SortBy="a => a.Type" Class="ci-col-sm" />
+                        <th scope="col" class="ci-col-md">@L["Version"]</th>
+                        <SortHeader Title="@L["Origin"]" SortBy="a => a.Origin" Class="ci-col-md" />
                         <th scope="col">@L["Status"]</th>
                     </HeaderContent>
                     <RowTemplate>
                         <td>
                             <span class="ci-cell-title">@context.DisplayName</span>
-                            <div class="ci-cell-sub ci-mono">@context.Id</div>
+                            <div class="ci-cell-sub ci-mono ci-break">@context.Id</div>
+                            <div class="ci-cell-sub ci-merge-md"><span class="ci-mono">@context.Version</span> · @context.Origin</div>
                         </td>
-                        <td><Badge Mono="true">@context.Type</Badge></td>
-                        <td><span class="ci-mono">@context.Version</span></td>
-                        <td>@context.Origin</td>
+                        <td class="ci-col-sm"><Badge Mono="true">@context.Type</Badge></td>
+                        <td class="ci-col-md"><span class="ci-mono">@context.Version</span></td>
+                        <td class="ci-col-md">@context.Origin</td>
                         <td><StatusChip Kind="@(context.Enabled ? StatusKind.Success : StatusKind.Warning)" Label="@(context.Enabled ? L["Active"] : L["CircuitOpen"])" /></td>
                     </RowTemplate>
                 </DataTable>

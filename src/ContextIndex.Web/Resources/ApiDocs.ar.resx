@@ -99,7 +99,7 @@
   <data name="Automatic_d461a493" xml:space="preserve"><value>تلقائي</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>تلقائي (GPU الافتراضية)</value></data>
   <data name="BGE_M3_e839b222" xml:space="preserve"><value>BGE-M3</value></data>
-  <data name="Back_to_a_retired_e7720517" xml:space="preserve"><value>العودة إلى قاعدة بيانات متقاعدة</value></data>
+  <data name="Back_to_a_retired_e7720517" xml:space="preserve"><value>العودة إلى قاعدة بيانات موقوفة</value></data>
   <data name="Back_to_the_administrator_921b6d6f" xml:space="preserve"><value>العودة إلى الإعدادات الافتراضية للمسؤول.</value></data>
   <data name="Bad_Request_7c41b898" xml:space="preserve"><value>طلب غير صالح</value></data>
   <data name="Being_sent_69f79512" xml:space="preserve"><value>قيد الإرسال</value></data>
@@ -140,7 +140,7 @@
   <data name="Chat_model_id_catalog_881a9455" xml:space="preserve"><value>معرّف نموذج المحادثة (معرّف الكتالوج أو معرّف نموذج مثبَّت).</value></data>
   <data name="Chat_usage_per_day_f59cb0a5" xml:space="preserve"><value>استخدام المحادثة حسب اليوم والمستخدم والنموذج بتنسيق CSV.</value></data>
   <data name="Check_a_folder_path_73b5c3cb" xml:space="preserve"><value>التحقق من مسار مجلد (أو عنوان URL بعيد مع gitMode=RemoteMirror) وفق سياسة المصادر دون حفظ أي شيء.</value></data>
-  <data name="Check_the_bot_token_5c02d082" xml:space="preserve"><value>التحقق من رمز البوت (getMe) وإرسال رسالة اختبار إلى معرّف دردشة (الافتراضي: دردشة المسؤول المتصلة).</value></data>
+  <data name="Check_the_bot_token_5c02d082" xml:space="preserve"><value>التحقق من رمز البوت (getMe) وإرسال رسالة اختبار إلى معرّف محادثة (الافتراضي: محادثة المسؤول المتصلة).</value></data>
   <data name="Check_the_configured_GitHub_d25a14b2" xml:space="preserve"><value>التحقق الآن من وجود إصدارات في مستودع GitHub المُهيَّأ (طلب HTTPS صادر واحد، دون بيانات عن التثبيت؛ يُسجَّل في سجل التدقيق).</value></data>
   <data name="Check_the_connection_to_9c751f83" xml:space="preserve"><value>التحقق الآن من الاتصال بقاعدة بيانات المشروع.</value></data>
   <data name="Check_the_target_estimate_edf8f61e" xml:space="preserve"><value>التحقق من الهدف، وتقدير الحجم والمدة، وسرد التحذيرات قبل تغيير قاعدة بيانات المشروع.</value></data>
@@ -205,7 +205,7 @@
   <data name="Direct_neighbours_only_883e12a3" xml:space="preserve"><value>الجيران المباشرون فقط</value></data>
   <data name="Directories_files_and_their_574541ba" xml:space="preserve"><value>الأدلة والملفات وتبعياتها (مشروع واحد).</value></data>
   <data name="Disabled_default_2ad10491" xml:space="preserve"><value>معطَّل (افتراضي)</value></data>
-  <data name="Disconnect_the_Telegram_chat_07d713ab" xml:space="preserve"><value>فصل دردشة Telegram.</value></data>
+  <data name="Disconnect_the_Telegram_chat_07d713ab" xml:space="preserve"><value>فصل محادثة Telegram.</value></data>
   <data name="Discovered_plugins_with_status_7051d189" xml:space="preserve"><value>المكوّنات الإضافية المكتشَفة مع حالتها وتجزئاتها وتبعياتها وما تضيفه، إضافةً إلى جميع الاعتمادات.</value></data>
   <data name="Dismiss_a_proposed_memory_c8b9187c" xml:space="preserve"><value>تجاهل ملاحظة ذاكرة مقترحة (لا يُخزَّن شيء).</value></data>
   <data name="Distinguishes_approved_central_knowledge_4aaa2148" xml:space="preserve"><value>يميّز المعرفة المعتمدة/المركزية من نسخ العمل المحلية للمطورين.</value></data>
@@ -255,7 +255,7 @@
   <data name="Exactly_one_target_profileId_d3292699" xml:space="preserve"><value>هدف واحد بالضبط: profileId، أو embeddingModel (معرّف نموذج الكتالوج؛ يُنشأ ملف التعريف المُعَد مسبقًا له عند الحاجة)، أو useDefault=true. المشاريع: projectIds، أو allProjects=true مع confirmation="CHANGE ALL" (يغيّر keepOwnProfiles=true المشاريع التي تتبع الافتراضي فقط). يضيف reembed (الافتراضي true) إلى قائمة الانتظار تشغيل فهرسة لكل مشروع متغيِّر فيه مقاطع تفتقر إلى متجهات النموذج الجديد؛ ويُحتفظ بالمتجهات القديمة حتى تزيل الصيانة غير المستخدم منها.</value></data>
   <data name="Expect_a_document_for_467029de" xml:space="preserve"><value>توقُّع مستند لسؤال</value></data>
   <data name="Expected_vector_dimensions_0_9e5be2b1" xml:space="preserve"><value>أبعاد المتجه المتوقعة. 0 = الاكتشاف عند أول استخدام.</value></data>
-  <data name="Explorer_view_to_render_ccf3f2e6" xml:space="preserve"><value>طريقة عرض المستكشف المراد إنشاؤها.</value></data>
+  <data name="Explorer_view_to_render_ccf3f2e6" xml:space="preserve"><value>طريقة عرض المستكشف المراد رسمها.</value></data>
   <data name="Export_aggregated_request_analytics_78cee155" xml:space="preserve"><value>تصدير تحليلات الطلبات المجمَّعة بتنسيق CSV أو JSON (القيم المجمَّعة فقط، دون طلبات فردية).</value></data>
   <data name="Export_format_b8805fda" xml:space="preserve"><value>تنسيق التصدير.</value></data>
   <data name="Export_the_caller_s_dbcb9796" xml:space="preserve"><value>تصدير ذاكرة المستدعي لكل المحادثات كملف Markdown.</value></data>
@@ -472,7 +472,7 @@
   <data name="Payload_Too_Large_59db9cdf" xml:space="preserve"><value>الحمولة كبيرة جدًا</value></data>
   <data name="Per_endpoint_8ac884d0" xml:space="preserve"><value>حسب نقطة النهاية</value></data>
   <data name="Per_status_code_5eee569a" xml:space="preserve"><value>حسب رمز الحالة</value></data>
-  <data name="Permanently_remove_a_retired_816a51e9" xml:space="preserve"><value>إزالة قاعدة بيانات مشروع متقاعدة أو فاشلة نهائيًا (يجب أن يساوي confirmProjectName اسم المشروع).</value></data>
+  <data name="Permanently_remove_a_retired_816a51e9" xml:space="preserve"><value>إزالة قاعدة بيانات مشروع موقوفة أو فاشلة نهائيًا (يجب أن يساوي confirmProjectName اسم المشروع).</value></data>
   <data name="Persisted_configuration_of_an_46a1eac3" xml:space="preserve"><value>الإعدادات المحفوظة لنموذج تضمين.</value></data>
   <data name="PlacementSettingTypes_22c26b48" xml:space="preserve"><value>PlacementSettingTypes.</value></data>
   <data name="Plain_files_Git_is_dc165d8d" xml:space="preserve"><value>ملفات عادية؛ يُتجاهل Git.</value></data>
@@ -491,7 +491,7 @@
   <data name="Project_configurations_visible_to_06101759" xml:space="preserve"><value>إعدادات المشاريع المرئية للمستدعي (مسارات المجلدات فقط للمشاريع التي يمكن للمستدعي إدارتها).</value></data>
   <data name="Project_database_id_id_46d45c11" xml:space="preserve"><value>معرّف قاعدة بيانات المشروع (قيمة id في GET /api/v1/admin/storage/databases).</value></data>
   <data name="Project_databases_666e6f0b" xml:space="preserve"><value>قواعد بيانات المشاريع</value></data>
-  <data name="Project_databases_active_retired_e042eafa" xml:space="preserve"><value>قواعد بيانات المشاريع (النشطة، والمتقاعدة بعد ترحيل، والفاشلة) مع المزوّد والموقع والحالة الصحية.</value></data>
+  <data name="Project_databases_active_retired_e042eafa" xml:space="preserve"><value>قواعد بيانات المشاريع (النشطة، والموقوفة بعد ترحيل، والفاشلة) مع المزوّد والموقع والحالة الصحية.</value></data>
   <data name="Project_details_436170c9" xml:space="preserve"><value>تفاصيل المشروع.</value></data>
   <data name="Project_id_lowercase_slug_3fd8b40b" xml:space="preserve"><value>معرّف المشروع (slug بأحرف صغيرة).</value></data>
   <data name="Project_id_lowercase_slug_87516c92" xml:space="preserve"><value>معرّف المشروع (slug بأحرف صغيرة). كرّره لعدة مشاريع (project=a&amp;project=b)؛ واحذفه لتشمل كل مشروع يمكنك قراءته.</value></data>
@@ -596,7 +596,7 @@
   <data name="Retry_GPU_forget_a_b27101aa" xml:space="preserve"><value>إعادة محاولة GPU: نسيان إخفاق GPU محفوظ (فشل التهيئة، أو فشل الاختبار الذاتي أو بطؤه، أو فقدان الجهاز) وفحص أجهزة Vulkan مجددًا؛ ويعيد التحميل التالي للنموذج التخطيط (يُسجَّل في سجل التدقيق).</value></data>
   <data name="Revoke_an_API_key_6b5588dd" xml:space="preserve"><value>إبطال مفتاح API فورًا.</value></data>
   <data name="Revoke_the_database_approval_6b7bbcac" xml:space="preserve"><value>إبطال الاعتماد المخزَّن في قاعدة البيانات لمكوّن إضافي (حسب SHA-256 لتجميعه الرئيسي) وتعطيله.</value></data>
-  <data name="Roll_back_to_a_ab95a169" xml:space="preserve"><value>التراجع إلى قاعدة بيانات متقاعدة للمشروع (أو إلى قاعدة البيانات المشتركة إذا كانت قيمة storageId هي null)؛ ويستدرك تشغيل فهرسة ما فات.</value></data>
+  <data name="Roll_back_to_a_ab95a169" xml:space="preserve"><value>التراجع إلى قاعدة بيانات موقوفة للمشروع (أو إلى قاعدة البيانات المشتركة إذا كانت قيمة storageId هي null)؛ ويستدرك تشغيل فهرسة ما فات.</value></data>
   <data name="Rows_per_day_row_0d0c5ccd" xml:space="preserve"><value>عدد الصفوف يوميًا، وتقدير حجم الصف، ومدة الاحتفاظ لكل نوع من السجل المخزَّن (تكلفة التخزين لخيارات الاحتفاظ).</value></data>
   <data name="Run_every_reference_query_b8f7819d" xml:space="preserve"><value>تشغيل كل استعلام مرجعي على الفهرس الحي (أفضل 10) وتخزين الترتيب وزمن الاستجابة.</value></data>
   <data name="Running_paused_resumable_failed_d2e4a3e3" xml:space="preserve"><value>التنزيلات الجارية، والمتوقفة مؤقتًا (القابلة للاستئناف)، والفاشلة، والمكتملة.</value></data>
@@ -618,8 +618,8 @@
   <data name="Send_a_test_message_ebc1b4fd" xml:space="preserve"><value>إرسال رسالة تجريبية إلى وجهة المستدعي نفسه على قناة ما.</value></data>
   <data name="Services_and_endpoints_c532363c" xml:space="preserve"><value>الخدمات ونقاط النهاية</value></data>
   <data name="Set_one_model_s_7847ca77" xml:space="preserve"><value>تعيين جهاز خاص بنموذج واحد: null (تلقائي: GPU الافتراضية لكل النماذج)، أو "cpu"، أو "gpu:&lt;stable id&gt;" لـ GPU مكتشَفة وقابلة للاستخدام. لا يتغير سوى جهاز هذا النموذج (تبقى إعداداته الأخرى وكل الإعدادات الأخرى كما هي مخزَّنة، حتى عند حفظ متزامن للإعدادات). يُتحقَّق منه ويُسجَّل في سجل التدقيق (chat.model-device-pinned). يحتفظ النموذج المحمَّل بجهازه حتى Reload (أو استخدامه التالي بعد الخمول)؛ ويبيّن applies متى يسري التغيير.</value></data>
-  <data name="Set_or_with_null_9026f908" xml:space="preserve"><value>تعيين معرّف دردشة Telegram لمستخدم (أو إزالته بـ null)، بعد أن يتحقق منه المسؤول (يُسجَّل في سجل التدقيق).</value></data>
-  <data name="Set_the_chat_id_6e56fcf5" xml:space="preserve"><value>تعيين معرّف الدردشة</value></data>
+  <data name="Set_or_with_null_9026f908" xml:space="preserve"><value>تعيين معرّف محادثة Telegram لمستخدم (أو إزالته بـ null)، بعد أن يتحقق منه المسؤول (يُسجَّل في سجل التدقيق).</value></data>
+  <data name="Set_the_chat_id_6e56fcf5" xml:space="preserve"><value>تعيين معرّف المحادثة</value></data>
   <data name="Set_the_database_provider_3618e2ac" xml:space="preserve"><value>تعيين مزوّد قاعدة البيانات للمشاريع الجديدة (sqlite أو postgresql أو shared في وضع التوافق).</value></data>
   <data name="Set_the_personal_webhook_4196bd31" xml:space="preserve"><value>تعيين Webhook الشخصي (فقط إذا سمح أحد المسؤولين بـ Webhooks الشخصية).</value></data>
   <data name="Several_projects_a030b6c1" xml:space="preserve"><value>عدة مشاريع</value></data>
@@ -722,7 +722,7 @@
   <data name="User_id_29e0fd90" xml:space="preserve"><value>معرّف المستخدم.</value></data>
   <data name="User_key_or_client_cf429c8d" xml:space="preserve"><value>المستخدم أو المفتاح أو العميل</value></data>
   <data name="Users_settings_API_keys_dd90b73c" xml:space="preserve"><value>لا يُنقل المستخدمون والإعدادات ومفاتيح API والمشاريع والسجل. يُرفض دور PostgreSQL الذي لا يستطيع إنشاء قواعد البيانات بالرمز 409 مع الرمز create-database-privilege-missing؛ وكذلك 409 عندما تكون قاعدة البيانات محددة في الإعدادات.</value></data>
-  <data name="Users_with_a_connected_04e9c6ae" xml:space="preserve"><value>المستخدمون الذين لديهم دردشة Telegram متصلة.</value></data>
+  <data name="Users_with_a_connected_04e9c6ae" xml:space="preserve"><value>المستخدمون الذين لديهم محادثة Telegram متصلة.</value></data>
   <data name="Users_with_roles_e43a2803" xml:space="preserve"><value>المستخدمون مع أدوارهم.</value></data>
   <data name="Verified_and_documented_default_549a55b6" xml:space="preserve"><value>متحقَّق منه وموثَّق (افتراضي)</value></data>
   <data name="Verified_facts_and_facts_6d4a37b2" xml:space="preserve"><value>الحقائق المتحقَّق منها والحقائق المذكورة في التوثيق (افتراضي).</value></data>
@@ -766,9 +766,9 @@
   <data name="the_server_limit_1f01fda2" xml:space="preserve"><value>حد الخادم</value></data>
   <data name="Usage_statistics_on_or_2319e047" xml:space="preserve"><value>إحصاءات الاستخدام: مفعّلة أم لا، والمستقبِل، والفترات الساعية المنتظرة والمرسَلة، وفحص السلسلة، وآخر إرسال.</value></data>
   <data name="The_next_report_exactly_efc17ee8" xml:space="preserve"><value>التقرير التالي تمامًا كما سيُرسَل: عدّادات وفئات ومعرّفات كتالوج فقط (بلا أسماء أو مسارات أو استعلامات أو مطالبات).</value></data>
-  <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>تفعيل إحصاءات الاستخدام أو إيقافها (يُسجَّل في التدقيق). الإيقاف يوقف الجمع والإرسال فورًا.</value></data>
-  <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>إرسال الفترات المنتظرة الآن (يُسجَّل في التدقيق). 409 مع الرمز usage-statistics-disabled أو usage-statistics-no-endpoint.</value></data>
-  <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>حذف إحصاءات الاستخدام المحلية (الفترات المرسَلة وغير المرسَلة) وبدء سلسلة جديدة (يُسجَّل في التدقيق).</value></data>
+  <data name="Turn_usage_statistics_on_0e4f1b4e" xml:space="preserve"><value>تفعيل إحصاءات الاستخدام أو إيقافها (يُسجَّل في سجل التدقيق). الإيقاف يوقف الجمع والإرسال فورًا.</value></data>
+  <data name="Send_the_pending_buckets_98c883b1" xml:space="preserve"><value>إرسال الفترات المنتظرة الآن (يُسجَّل في سجل التدقيق). 409 مع الرمز usage-statistics-disabled أو usage-statistics-no-endpoint.</value></data>
+  <data name="Delete_the_local_usage_51241df9" xml:space="preserve"><value>حذف إحصاءات الاستخدام المحلية (الفترات المرسَلة وغير المرسَلة) وبدء سلسلة جديدة (يُسجَّل في سجل التدقيق).</value></data>
   <data name="Basic_statistics_only_62ec686c" xml:space="preserve"><value>الإحصاءات الأساسية فقط</value></data>
   <data name="Include_feature_usage_7612a4c2" xml:space="preserve"><value>تضمين استخدام الميزات</value></data>
   <data name="Include_feature_usage_in_c7ce3c1f" xml:space="preserve"><value>تضمين استخدام الميزات في التقارير أو عدمه (يُسجَّل في سجل التدقيق؛ مفعّل افتراضيًا). عند الإيقاف تُحذف أعداد استخدام الميزات فورًا؛ وتستمر الإحصاءات الأساسية.</value></data>
@@ -787,7 +787,7 @@
   <data name="CSV_for_spreadsheets_24d1fd3a" xml:space="preserve"><value>CSV لجداول البيانات</value></data>
   <data name="Critical_errors_only_dc996ab7" xml:space="preserve"><value>الأخطاء الحرجة فقط</value></data>
   <data name="Cursor_of_the_newest_6f0c0ea9" xml:space="preserve"><value>مؤشر أحدث إدخال معروض بالفعل (latest من الاستدعاء السابق)؛ احذفه للحصول على أحدث ملف.</value></data>
-  <data name="Debug_and_above_cf06b014" xml:space="preserve"><value>التصحيح وما فوقه</value></data>
+  <data name="Debug_and_above_cf06b014" xml:space="preserve"><value>مستوى Debug فما فوق</value></data>
   <data name="Delete_log_files_all_40a2ee4d" xml:space="preserve"><value>حذف ملفات السجلات (جميعها، أو الأيام السابقة لـ olderThan) بعد كتابة التأكيد "DELETE"؛ يُسجَّل في سجل التدقيق.</value></data>
   <data name="Download_the_filtered_entries_5cbc878e" xml:space="preserve"><value>تنزيل الإدخالات المصفّاة بصيغة JSON Lines (format=jsonl) أو CSV لجداول البيانات (format=csv)؛ يُسجَّل في سجل التدقيق.</value></data>
   <data name="Download_the_whole_log_f934ee6d" xml:space="preserve"><value>تنزيل ملفات السجلات الكاملة لتدفق ونطاق أيام بصيغة ZIP؛ يُسجَّل في سجل التدقيق.</value></data>
@@ -816,7 +816,7 @@
   <data name="Search_the_stored_log_2a89a260" xml:space="preserve"><value>البحث في إدخالات السجلات المخزَّنة، الأحدث أولًا (next: مؤشر الصفحة التالية).</value></data>
   <data name="Security_log_audit_events_bd3510d4" xml:space="preserve"><value>سجل الأمان (أحداث التدقيق، عمليات تسجيل الدخول)</value></data>
   <data name="Send_a_test_signal_a56580ee" xml:space="preserve"><value>إرسال إشارة اختبار لكل إشارة محددة إلى نقطة النهاية في الإعدادات المعطاة والإبلاغ عن النجاح أو الخطأ (يُسجَّل في سجل التدقيق).</value></data>
-  <data name="Send_filtered_entries_or_45b0b2cd" xml:space="preserve"><value>إرسال الإدخالات المصفّاة أو الملفات الكاملة بالبريد الإلكتروني بصيغة ZIP (خادم SMTP المحدد في الإدارة → الإشعارات، بحد أقصى 10 MB)؛ يُسجَّل في سجل التدقيق.</value></data>
+  <data name="Send_filtered_entries_or_45b0b2cd" xml:space="preserve"><value>إرسال الإدخالات المصفّاة أو الملفات الكاملة بالبريد الإلكتروني بصيغة ZIP (خادم SMTP المحدد في الإدارة ← الإشعارات، بحد أقصى 10 MB)؛ يُسجَّل في سجل التدقيق.</value></data>
   <data name="Telemetry_export_and_log_41e769cc" xml:space="preserve"><value>إعدادات تصدير بيانات القياس عن بُعد ومخزن السجلات مع حالتها (لا تُرجَع قيم الترويسات أبدًا).</value></data>
   <data name="Test_a_local_collector_aac6162a" xml:space="preserve"><value>اختبار مجمِّع محلي</value></data>
   <data name="The_whole_security_log_612426ff" xml:space="preserve"><value>سجل الأمان بالكامل</value></data>
@@ -827,11 +827,11 @@
   <data name="Which_log_the_application_c26809c0" xml:space="preserve"><value>أي سجل: سجل التطبيق أو سجل الأمان.</value></data>
   <data name="Whole_files_of_a_faab28f4" xml:space="preserve"><value>الملفات الكاملة لأسبوع</value></data>
   <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>سجل التدقيق (الأحدث أولًا)، قابل للتصفية حسب المنفّذ والإجراء والمجال والقناة والهدف والوقت.</value></data>
-  <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor وtarget: جزء من النص (دون تمييز حالة الأحرف؛ يطابق actor أيضًا معرّف المستخدم تمامًا)؛ action: إجراء من الفهرس (يجد أيضًا السجلات المحفوظة باسمه قبل إعادة التسمية) أو جزء من اسم؛ area: user وproject وchat وغيرها؛ channel: ui|api|mcp|cli|system؛ from/to: بتوقيت UTC (to غير شامل)؛ failuresOnly=true. يحتوي X-Total-Count على عدد النتائج المطابقة.</value></data>
-  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>تصدير سجل التدقيق بصيغة CSV (الافتراضية) أو JSON بمرشحات GET /admin/audit (الأحدث أولًا، 100,000 سجل على الأكثر؛ يُسجَّل في التدقيق).</value></data>
-  <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: القيمة 0 (الافتراضية) تحتفظ بسجلات التدقيق إلى الأبد. يتطلب تفعيل حذفها التلقائي أو تقصير مدته التأكيد الثاني confirmAuditCleanup=true (بدونه: 400 على AuditRetentionDays)؛ ويُسجَّل التغيير وكل عملية تنظيف في التدقيق.</value></data>
+  <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor وtarget: جزء من النص (دون تمييز حالة الأحرف؛ يطابق actor أيضًا معرّف المستخدم تمامًا)؛ action: إجراء من كتالوج الإجراءات (يجد أيضًا السجلات المحفوظة باسمه قبل إعادة التسمية) أو جزء من اسم؛ area: user وproject وchat وغيرها؛ channel: ui|api|mcp|cli|system؛ from/to: بتوقيت UTC (to غير شامل)؛ failuresOnly=true. يحتوي X-Total-Count على عدد النتائج المطابقة.</value></data>
+  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>تصدير سجل التدقيق بصيغة CSV (الافتراضية) أو JSON بمرشحات GET /admin/audit (الأحدث أولًا، 100,000 سجل على الأكثر؛ يُسجَّل في سجل التدقيق).</value></data>
+  <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: القيمة 0 (الافتراضية) تحتفظ بسجلات التدقيق إلى الأبد. يتطلب تفعيل حذفها التلقائي أو تقصير مدته التأكيد الثاني confirmAuditCleanup=true (بدونه: 400 على AuditRetentionDays)؛ ويُسجَّل التغيير وكل عملية تنظيف في سجل التدقيق.</value></data>
   <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>فقط السجلات التي يحتوي منفّذها على هذا النص أو التي يساوي معرّف مستخدمها هذه القيمة.</value></data>
-  <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>إجراء من الفهرس (وكذلك اسمه قبل إعادة التسمية) أو جزء من اسم إجراء.</value></data>
+  <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>إجراء من كتالوج الإجراءات (وكذلك اسمه قبل إعادة التسمية) أو جزء من اسم إجراء.</value></data>
   <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>كل إجراءات مجال ما (user وproject وchat وغيرها).</value></data>
   <data name="Only_entries_that_arrived_8f01cbde" xml:space="preserve"><value>فقط السجلات التي وصلت عبر هذه القناة.</value></data>
   <data name="User_interface_493fbaf2" xml:space="preserve"><value>واجهة المستخدم</value></data>

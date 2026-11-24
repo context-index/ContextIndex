@@ -1,3 +1,5 @@
 .ci-page ::deep .ci-project-filter { width: min(320px, 100%); }
 .ci-project-status { min-width: 170px; }
+/* A phone-sized table box (css/tables.css): the status takes the room it needs, so the row actions stay in view. */
+@container ci-table (max-width: 479.98px) { .ci-project-status { min-width: 0; } }
 .ci-page ::deep .ci-danger-icon:hover { color: var(--ci-error-text); }

@@ -12,6 +12,9 @@ public enum ButtonVariant { Primary, Secondary, Ghost, Danger, Inverse, Link }
 
 public enum ControlSize { Small, Medium, Large }
 
+/// <summary>Where a <see cref="RowAction"/> is rendered: as a button in the row, or as an item of the row's menu.</summary>
+public enum RowActionMode { Inline, Menu }
+
 public enum Tone { Neutral, Accent, Info, Success, Warning, Error, Violet }
 
 public enum BadgeVariant { Soft, Outline, Dashed, Solid }

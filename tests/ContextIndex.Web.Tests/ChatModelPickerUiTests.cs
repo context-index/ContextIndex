@@ -211,6 +211,26 @@ public sealed class ChatModelPickerUiTests : IAsyncDisposable
         Assert.Empty(All(cut, "[role=listbox]"));
     }
 
+    /// <summary>
+    /// Regression: the focus moves into the list only after the open list has been rendered. Escape pressed before that reached the button,
+    /// which ignored it while the list was open: the list stayed open, and the next click on the button closed it instead of opening it.
+    /// </summary>
+    [Fact]
+    public void Escape_pressed_on_the_button_while_the_list_is_open_closes_it()
+    {
+        string? chosen = null;
+        var cut = Render(changed: v => chosen = v);
+        Open(cut);
+        Assert.NotEmpty(All(cut, "[role=listbox]"));
+        Do(cut, () => Trigger(cut).KeyDown(new KeyboardEventArgs { Key = "Escape" }));
+        Assert.Empty(All(cut, "[role=listbox]"));
+        Assert.Equal("false", Trigger(cut).GetAttribute("aria-expanded"));
+        Assert.Null(chosen);
+        // The next click opens the list again.
+        Open(cut);
+        Assert.NotEmpty(All(cut, "[role=listbox]"));
+    }
+
     [Theory]
     [InlineData(0, 0, 3, "free", "3/3", "3 of 3 chats free — answers start immediately")]
     [InlineData(1, 0, 3, "free", "2/3", "2 of 3 chats free — answers start immediately")]

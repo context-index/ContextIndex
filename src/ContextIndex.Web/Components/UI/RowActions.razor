@@ -1,0 +1,36 @@
+@inject IStringLocalizer<SharedResource> L
+@* Actions of a table row, inside <td class="ci-actions">: <RowActions><RowAction Icon="…" Label="…" OnClick="…" /></RowActions>.
+   The actions are buttons in the row while the table has room. Below LabelsFrom (a column tier of css/tables.css: md, lg, xl, xxl;
+   null: always) they show only their icons, the label staying their accessible name and becoming their tooltip; below MenuBelow
+   (null: never) one "Actions" menu replaces them. The tiers refer to the width of the table's box, not of the window. *@
+<span class="ci-row-actions @(LabelsFrom is null ? (Labels ? "" : "ci-row-actions-icons") : "ci-row-actions-labels-" + LabelsFrom) @(MenuBelow is null ? "" : "ci-row-actions-menu-" + MenuBelow) @Class"
+      @attributes="AdditionalAttributes">
+    <span class="ci-row-actions-inline">
+        <CascadingValue Value="RowActionMode.Inline" IsFixed="true">@ChildContent</CascadingValue>
+    </span>
+    @if (MenuBelow is not null)
+    {
+        <Menu AriaLabel="@(MenuLabel ?? L["Actions"])" Title="@L["Actions"]" TriggerClass="ci-btn ci-btn-ghost ci-btn-sm ci-btn-icon" Class="ci-row-actions-menu"
+              TestId="@MenuTestId">
+            <Trigger><Icon Path="@Icons.More" Size="14" StrokeWidth="2" /></Trigger>
+            <ChildContent>
+                <CascadingValue Value="RowActionMode.Menu" IsFixed="true">@ChildContent</CascadingValue>
+            </ChildContent>
+        </Menu>
+    }
+</span>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    /// <summary>Labels next to the icons from this tier on (md, lg, xl, xxl); null: <see cref="Labels"/> decides.</summary>
+    [Parameter] public string? LabelsFrom { get; set; }
+    /// <summary>Without <see cref="LabelsFrom"/>: labels always (true) or never (false: icon buttons with the label as tooltip).</summary>
+    [Parameter] public bool Labels { get; set; } = true;
+    /// <summary>One menu instead of the buttons below this tier (md, lg, xl, xxl); null: never.</summary>
+    [Parameter] public string? MenuBelow { get; set; }
+    /// <summary>Accessible name of the menu button, e.g. "Actions for shop" (default "Actions").</summary>
+    [Parameter] public string? MenuLabel { get; set; }
+    [Parameter] public string? MenuTestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

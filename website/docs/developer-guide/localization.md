@@ -173,8 +173,15 @@ Other scripts fall back to the system fonts. Text that is not code or an identif
 - **German**: the informal address ("du", "dein", "dir"; imperatives such as "Wähle", "Speichere"; "du" in lower case) and Swiss
   spelling: never "ß" ("Grösse", "schliessen"). Capitalised "Sie", "Ihr" and "Ihnen" are not allowed anywhere: a sentence that starts
   with "Sie" meaning "they" names its subject instead ("Diese Ordner werden …"), so it cannot read as formal.
-- **The other languages** use the formal register (vous, usted, Lei or impersonal, siz, εσείς; Modern Standard Arabic). `pt` uses
-  European Portuguese vocabulary. **Turkish**: never attach a case suffix to a placeholder; rephrase instead.
+- **Italian** addresses the user with "tu" (imperatives such as "Seleziona", "puoi", "tuo"); labels and instructions on
+  administration pages may use the impersonal infinitive.
+- **French, Spanish, Portuguese, Greek and Turkish** use the formal register (vous, usted, the third person "Selecione"/"pode",
+  εσείς, siz). **Arabic** is Modern Standard Arabic in the masculine singular second person (buttons as verbal nouns: حذف، حفظ).
+  `pt` uses European Portuguese vocabulary. **Turkish**: never attach a case suffix to a placeholder; rephrase instead.
+- Texts the user sends to an AI assistant (suggested chat prompts, the generated pgvector prompt) may address the assistant
+  informally.
+- Punctuation of the language: Spanish `¿…?`, Greek `;` as question mark, Arabic `؟ ؛ ،`, French non-breaking space before
+  `: ; ? !` in the UI texts, "…" where English has it.
 - Keep the terminology of the existing translations (project, source folder, index run, entity, evidence, chunk, embedding …).
 
 ## Adding or changing a text {#adding-or-changing-a-text}
@@ -183,7 +190,9 @@ Other scripts fall back to the system fonts. Text that is not code or an identif
 2. Add the same key, in the same pull request, to **every** `SharedResource.<code>.resx` with the translated text. The tests fail
    when a language misses a key, has an extra key, an empty value or different placeholders.
 3. Use the text in the component through `L["Key"]` or `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Never
-   write English text into markup: `LocalizationTests` fails on it (product and protocol names are on a short allow-list).
+   write English text into markup: `LocalizationTests` fails on it (product and protocol names are on a short allow-list). `TranslationStyleTests`
+   fails when a translation keeps English prose, a language mixes forms of address, or Spanish, Greek or Arabic miss their own
+   question marks (Arabic also its comma and semicolon).
 4. Run the resource checks:
 
    ```bash

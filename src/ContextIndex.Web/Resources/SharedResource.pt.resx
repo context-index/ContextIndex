@@ -714,7 +714,7 @@
   <data name="GlobalExcludePatterns" xml:space="preserve"><value>Padrões de exclusão globais</value></data>
   <data name="Grant" xml:space="preserve"><value>Conceder</value></data>
   <data name="GrantCappedByRole" xml:space="preserve"><value>Efetivo: {0}. A função {1} não permite mais.</value></data>
-  <data name="GrantGroupManageByRole" xml:space="preserve"><value>Só dá gestão aos membros cuja função é Responsável de manutenção ou Administrador; os membros com a função Leitor leem.</value></data>
+  <data name="GrantGroupManageByRole" xml:space="preserve"><value>Só permite gerir aos membros cuja função é Responsável de manutenção ou Administrador; os membros com a função Leitor só podem ler.</value></data>
   <data name="GrantManageCappedHint" xml:space="preserve"><value>A função {0} só permite ler, por isso esta concessão conta como Ler. Eleve a função a Responsável de manutenção para que possa gerir.</value></data>
   <data name="GraphAmbiguousReferences" xml:space="preserve"><value>Não foi possível atribuir {0, plural, one {# referência ambígua} other {# referências ambíguas}} a uma única entidade.</value></data>
   <data name="GraphComplete" xml:space="preserve"><value>Completo dentro dos limites selecionados.</value></data>
@@ -1021,7 +1021,7 @@
   <data name="RunHistory" xml:space="preserve"><value>Fila e histórico de execuções</value></data>
   <data name="RunHistoryHint" xml:space="preserve"><value>Clique numa execução para mostrar o respetivo diagnóstico.</value></data>
   <data name="RunNotCancellable" xml:space="preserve"><value>A execução já não está em curso nem em fila.</value></data>
-  <data name="RunTrace" xml:space="preserve"><value>Rastreio</value></data>
+  <data name="RunTrace" xml:space="preserve"><value>Rastrear</value></data>
   <data name="RunningIndexRuns" xml:space="preserve"><value>Execuções de indexação em curso</value></data>
   <data name="RunsByStatus" xml:space="preserve"><value>Execuções por estado</value></data>
   <data name="Runtime" xml:space="preserve"><value>Ambiente de execução</value></data>
@@ -1594,6 +1594,8 @@
   <data name="RunsShownOfTotal" xml:space="preserve"><value>{0} de {1, plural, one {# execução correspondente mostrada} other {# execuções correspondentes mostradas}} (mais recentes primeiro).</value></data>
   <data name="RunLog" xml:space="preserve"><value>Registo</value></data>
   <data name="OpenRunLogOf" xml:space="preserve"><value>Abrir o registo da execução de {0} ({1})</value></data>
+  <data name="ActionsFor" xml:space="preserve"><value>Ações de {0}</value></data>
+  <data name="RunActionsFor" xml:space="preserve"><value>Ações da execução de {0} ({1})</value></data>
   <data name="IndexingRun" xml:space="preserve"><value>Execução de indexação</value></data>
   <data name="IndexingRunOf" xml:space="preserve"><value>Execução de indexação · {0}</value></data>
   <data name="RunShort" xml:space="preserve"><value>Execução {0}</value></data>
@@ -1602,7 +1604,7 @@
   <data name="RunLoadFailed" xml:space="preserve"><value>Não foi possível carregar a execução.</value></data>
   <data name="QueuedAtBy" xml:space="preserve"><value>colocada em fila {0} por {1}</value></data>
   <data name="ProjectStatistics" xml:space="preserve"><value>Estatísticas e qualidade</value></data>
-  <data name="RetryFailedFiles" xml:space="preserve"><value>Tentar novamente os ficheiros com falha</value></data>
+  <data name="RetryFailedFiles" xml:space="preserve"><value>Repetir ficheiros com falha</value></data>
   <data name="RetryFailedConfirm" xml:space="preserve"><value>Colocar em fila uma execução incremental para este projeto? Os ficheiros que não foi possível ler ou armazenar ({0} com falha nesta execução) são tentados novamente; os ficheiros com erros de análise só são analisados novamente quando forem alterados ou numa reconstrução completa.</value></data>
   <data name="RetryQueuedTitle" xml:space="preserve"><value>Nova tentativa em fila</value></data>
   <data name="RetryQueuedText" xml:space="preserve"><value>{0, plural, one {É tentado novamente # ficheiro que não foi possível ler ou armazenar} other {São tentados novamente # ficheiros que não foi possível ler ou armazenar}}; {1, plural, one {# ficheiro teve erros de análise} other {# ficheiros tiveram erros de análise}}.</value></data>
@@ -1789,7 +1791,7 @@
   <data name="LatencyByChannel" xml:space="preserve"><value>Latência por canal</value></data>
   <data name="TopZeroResultQueries" xml:space="preserve"><value>Consultas sem resultados mais frequentes</value></data>
   <data name="QueryTextNotRecorded" xml:space="preserve"><value>O texto das consultas não é registado</value></data>
-  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Ative "{0}" nas definições do sistema para ver as consultas sem resultados (guardadas apenas durante a retenção configurada).</value></data>
+  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Ative «{0}» nas definições do sistema para ver as consultas sem resultados (guardadas apenas durante a retenção configurada).</value></data>
   <data name="ReferenceQueries" xml:space="preserve"><value>Consultas de referência</value></data>
   <data name="ReferenceQueriesHint" xml:space="preserve"><value>Consultas com o documento que deve ser encontrado; avaliadas em relação ao índice atual (posição entre os 10 primeiros).</value></data>
   <data name="EvaluateNow" xml:space="preserve"><value>Avaliar agora</value></data>
@@ -1813,7 +1815,7 @@
   <data name="LastRank" xml:space="preserve"><value>Última posição</value></data>
   <data name="LastLatency" xml:space="preserve"><value>Última latência</value></data>
   <data name="LastEvaluated" xml:space="preserve"><value>Última avaliação</value></data>
-  <data name="NotInTop10" xml:space="preserve"><value>não está entre os 10 primeiros</value></data>
+  <data name="NotInTop10" xml:space="preserve"><value>fora dos 10 primeiros</value></data>
   <data name="NoReferenceQueries" xml:space="preserve"><value>Ainda não há consultas de referência</value></data>
   <data name="NoReferenceQueriesHint" xml:space="preserve"><value>Adicione consultas que os seus utilizadores fazem, com o documento que esperam, para acompanhar a qualidade da recuperação ao longo do tempo.</value></data>
   <data name="ModelPerformanceSubtitle" xml:space="preserve"><value>Perfis de embedding: cobertura, necessidades de reindexação, débito de indexação, latência das consultas e memória (só de leitura).</value></data>
@@ -1940,7 +1942,7 @@
   <data name="EmbeddingProgressNamed" xml:space="preserve"><value>Progresso dos embeddings de {0}</value></data>
   <data name="ProfileEmbedded" xml:space="preserve"><value>{0} / {1, plural, one {# fragmento com embedding} other {# fragmentos com embedding}} · {2, plural, one {# projeto} other {# projetos}}</value></data>
   <data name="ProfilePendingEstimate" xml:space="preserve"><value>{0} pendentes · ≈ {1}</value></data>
-  <data name="ReembedProfile" xml:space="preserve"><value>Gerar embeddings novamente agora</value></data>
+  <data name="ReembedProfile" xml:space="preserve"><value>Regenerar embeddings</value></data>
   <data name="ReembedProfileNamed" xml:space="preserve"><value>Gerar novamente agora os embeddings dos projetos de {0}</value></data>
   <data name="ReembedQueued" xml:space="preserve"><value>{0, plural, one {# execução de indexação} other {# execuções de indexação}} em fila.</value></data>
   <data name="UseModelTitle" xml:space="preserve"><value>Utilizar {0}</value></data>
@@ -1954,7 +1956,7 @@
   <data name="UseModelUpToDate" xml:space="preserve"><value>Todos os fragmentos já têm vetores deste modelo.</value></data>
   <data name="UseModelVectorsKept" xml:space="preserve"><value>Mudar de modelo cria um novo espaço vetorial, pelo que os projetos afetados têm de voltar a gerar embeddings. Os vetores do modelo anterior são mantidos até a manutenção diária remover os vetores que nenhum perfil utiliza – voltar ao modelo anterior antes disso não requer gerar novos embeddings. Até os novos vetores existirem, a pesquisa semântica destes projetos só encontra fragmentos com novos embeddings; a pesquisa por palavras-chave continua a funcionar.</value></data>
   <data name="ReembedNow" xml:space="preserve"><value>Gerar embeddings novamente agora (colocar em fila execuções de indexação para os projetos afetados)</value></data>
-  <data name="UseModelNotInstalled" xml:space="preserve"><value>O modelo ainda não está instalado. Transfira-o no catálogo; depois, os projetos afetados geram embeddings automaticamente (definição "Indexar automaticamente após a transferência de um modelo").</value></data>
+  <data name="UseModelNotInstalled" xml:space="preserve"><value>O modelo ainda não está instalado. Transfira-o no catálogo; depois, os projetos afetados geram embeddings automaticamente (definição «Indexar automaticamente após a transferência de um modelo»).</value></data>
   <data name="UseModelApply" xml:space="preserve"><value>Aplicar</value></data>
   <data name="EstimateUnknown" xml:space="preserve"><value>desconhecido</value></data>
   <data name="LicenseDialogTitle" xml:space="preserve"><value>Licença de {0}</value></data>
@@ -2102,7 +2104,7 @@
   <data name="SharedDatabaseSizeNote" xml:space="preserve"><value>toda a base de dados partilhada</value></data>
   <data name="SharedStorageDisabledHint" xml:space="preserve"><value>A base de dados partilhada só está disponível para novos projetos em modo de compatibilidade (ContextIndex:Storage:AllowSharedStorage).</value></data>
   <data name="SharedStorageHint" xml:space="preserve"><value>Este projeto ainda utiliza a base de dados partilhada da instalação. Mova-o para a sua própria base de dados com Mudar base de dados.</value></data>
-  <data name="SqliteFallbackRecorded" xml:space="preserve"><value>O SQLite foi escolhido depois de o PostgreSQL não estar disponível</value></data>
+  <data name="SqliteFallbackRecorded" xml:space="preserve"><value>O SQLite foi escolhido porque o PostgreSQL não estava disponível</value></data>
   <data name="StartDatabaseChange" xml:space="preserve"><value>Iniciar mudança de base de dados</value></data>
   <data name="StorageBadgePrefix" xml:space="preserve"><value>Base de dados:</value></data>
   <data name="StorageBadgeTitle" xml:space="preserve"><value>Base de dados: {0}</value></data>
@@ -2278,8 +2280,8 @@
   <data name="UpdLoadFailed" xml:space="preserve"><value>Não foi possível carregar o estado das atualizações.</value></data>
   <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>As verificações de atualizações estão desativadas pela configuração do servidor (ContextIndex:Updates:Allowed=false). Não é estabelecida nenhuma ligação de saída.</value></data>
   <data name="UpdAvailable" xml:space="preserve"><value>O ContextIndex {0} está disponível. Instalada: {1}.</value></data>
-  <data name="UpdNeverChecked" xml:space="preserve"><value>Ainda não foi executada nenhuma verificação. A verificação periódica está ativada; utilize "Verificar agora" para verificar imediatamente.</value></data>
-  <data name="UpdOffByDefault" xml:space="preserve"><value>A verificação de atualizações está desativada: o ContextIndex não estabelece nenhuma ligação de saída para atualizações até a ativar abaixo ou premir "Verificar agora".</value></data>
+  <data name="UpdNeverChecked" xml:space="preserve"><value>Ainda não foi executada nenhuma verificação. A verificação periódica está ativada; utilize «Verificar agora» para verificar imediatamente.</value></data>
+  <data name="UpdOffByDefault" xml:space="preserve"><value>A verificação de atualizações está desativada: o ContextIndex não estabelece nenhuma ligação de saída para atualizações até a ativar abaixo ou premir «Verificar agora».</value></data>
   <data name="UpdUpToDate" xml:space="preserve"><value>O ContextIndex {0} está atualizado.</value></data>
   <data name="UpdInstalled" xml:space="preserve"><value>Versão instalada</value></data>
   <data name="UpdChannel" xml:space="preserve"><value>Canal de versões</value></data>
@@ -2822,7 +2824,7 @@
   <data name="PluginInstanceId" xml:space="preserve"><value>Id da instalação</value></data>
   <data name="PluginInstanceIdCopy" xml:space="preserve"><value>Copiar id da instalação</value></data>
   <data name="PluginInstanceIdHint" xml:space="preserve"><value>Os editores de plugins associam as licenças a este id. Identifica esta instalação do ContextIndex (não o seu hardware) e não é secreto.</value></data>
-  <data name="PluginUnloadPendingTitle" xml:space="preserve"><value>Libertação da memória pendente – é necessário reiniciar para libertar a memória.</value></data>
+  <data name="PluginUnloadPendingTitle" xml:space="preserve"><value>Descarregamento pendente – é necessário reiniciar para libertar a memória.</value></data>
   <data name="PluginUnloadPendingText" xml:space="preserve"><value>Estas versões anteriores de plugins já não são utilizadas, mas o respetivo código continua referenciado (por exemplo, por um thread iniciado pelo plugin); a memória que ocupam é libertada com um reinício: {0}</value></data>
   <data name="PluginState_update-available" xml:space="preserve"><value>Atualização instalada – aprovar para mudar</value></data>
   <data name="PluginVerification_trusted" xml:space="preserve"><value>Editor verificado</value></data>
@@ -3078,10 +3080,10 @@
   <data name="ChatWebPageRead" xml:space="preserve"><value>Página lida</value></data>
   <data name="ChatWebSnippetOnly" xml:space="preserve"><value>Apenas excerto</value></data>
   <data name="ChatSuggestions" xml:space="preserve"><value>Sugestões</value></data>
-  <data name="ChatSuggestOverview" xml:space="preserve"><value>Dá-me uma visão geral de {0}</value></data>
+  <data name="ChatSuggestOverview" xml:space="preserve"><value>Dê-me uma visão geral de {0}</value></data>
   <data name="ChatSuggestErrors" xml:space="preserve"><value>Onde está implementado o tratamento de erros?</value></data>
-  <data name="ChatSuggestAsync" xml:space="preserve"><value>Explica async e await em C#</value></data>
-  <data name="ChatSuggestTest" xml:space="preserve"><value>Escreve um teste unitário para um analisador de datas</value></data>
+  <data name="ChatSuggestAsync" xml:space="preserve"><value>Explique async e await em C#</value></data>
+  <data name="ChatSuggestTest" xml:space="preserve"><value>Escreva um teste unitário para um analisador de datas</value></data>
   <data name="ChatSuggestNews" xml:space="preserve"><value>O que há de novo no .NET 10?</value></data>
   <data name="ChatSuggestFromProjects" xml:space="preserve"><value>Resposta a partir dos seus projetos</value></data>
   <data name="ChatSuggestFromModel" xml:space="preserve"><value>Conhecimento geral</value></data>
@@ -3163,12 +3165,12 @@
   <data name="IndexingMaxCpuThreads" xml:space="preserve"><value>Neste servidor: {0} de {1, plural, one {# thread} other {# threads}} do processador.</value></data>
   <data name="DiskActiveWarning" xml:space="preserve"><value>Aviso de tempo ativo do disco</value></data>
   <data name="DiskFreeAllVolumes" xml:space="preserve"><value>Verificar o espaço livre em todos os volumes</value></data>
-  <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>Aplica o limite de espaço livre a cada volume fixo, não só ao que contém o diretório de dados.</value></data>
+  <data name="DiskFreeAllVolumesHint" xml:space="preserve"><value>Aplica o limiar de espaço livre a cada volume fixo, não só ao que contém o diretório de dados.</value></data>
   <data name="GpuMemoryWarning" xml:space="preserve"><value>Aviso de memória da GPU</value></data>
   <data name="NetworkErrorsWarning" xml:space="preserve"><value>Aviso de erros de rede</value></data>
   <data name="TemperatureWarning" xml:space="preserve"><value>Aviso de temperatura</value></data>
   <data name="PerMinuteUnit" xml:space="preserve"><value>/min</value></data>
-  <data name="ZeroIsOff" xml:space="preserve"><value>0 desativa este aviso.</value></data>
+  <data name="ZeroIsOff" xml:space="preserve"><value>0 desativa este alerta.</value></data>
   <data name="SampleIntervalHint" xml:space="preserve"><value>1 s dá gráficos em direto por segundo (como o Gestor de Tarefas); o monitor do sistema mostra o custo da medição.</value></data>
   <data name="NotifyDiskBusy" xml:space="preserve"><value>Disco ocupado</value></data>
   <data name="NotifyGpuMemoryHigh" xml:space="preserve"><value>Memória da GPU quase cheia</value></data>
@@ -3232,7 +3234,7 @@
   <data name="MonCommitted" xml:space="preserve"><value>Consolidada</value></data>
   <data name="MonSwap" xml:space="preserve"><value>Swap / ficheiro de paginação</value></data>
   <data name="MonSwapNone" xml:space="preserve"><value>Sem espaço de swap configurado</value></data>
-  <data name="MonProcessMemoryValue" xml:space="preserve"><value>conjunto de trabalho {0} · privada {1} · heap GC {2}</value></data>
+  <data name="MonProcessMemoryValue" xml:space="preserve"><value>working set {0} · privada {1} · heap GC {2}</value></data>
   <data name="MonDisksHint" xml:space="preserve"><value>Discos físicos (com o tempo ativo do Gestor de Tarefas) e volumes; o diretório de dados está assinalado.</value></data>
   <data name="MonDiskActiveChart" xml:space="preserve"><value>Tempo ativo do disco mais ocupado</value></data>
   <data name="MonBusiestDisk" xml:space="preserve"><value>Disco mais ocupado</value></data>
@@ -3303,8 +3305,8 @@
   <data name="MonProcessMemoryChart" xml:space="preserve"><value>Memória do ContextIndex</value></data>
   <data name="MonCollectionCost" xml:space="preserve"><value>Custo da monitorização</value></data>
   <data name="MonCollectionCostValue" xml:space="preserve"><value>{0} por medição, a cada {1} s</value></data>
-  <data name="MonHighCpuText" xml:space="preserve"><value>A CPU do computador está a {0} (limite {1}); o ContextIndex usa {2}.</value></data>
-  <data name="MonHighTemperatureText" xml:space="preserve"><value>O sensor mais quente indica {0} (limite {1}).</value></data>
+  <data name="MonHighCpuText" xml:space="preserve"><value>A CPU do computador está a {0} (limiar {1}); o ContextIndex usa {2}.</value></data>
+  <data name="MonHighTemperatureText" xml:space="preserve"><value>O sensor mais quente indica {0} (limiar {1}).</value></data>
   <data name="MonIndicatorOwn" xml:space="preserve"><value>CI {0}</value></data>
   <data name="MonIndicatorOwnName" xml:space="preserve"><value>O ContextIndex usa {0} da CPU.</value></data>
   <data name="MonIndicatorNetworkName" xml:space="preserve"><value>Rede: recebido {0}, enviado {1}.</value></data>
@@ -3341,8 +3343,8 @@
   <data name="ChatToolStatistics" xml:space="preserve"><value>Estatísticas de {0} consultadas</value></data>
   <data name="ChatToolEntities" xml:space="preserve"><value>{0} consultados em {1}</value></data>
   <data name="ChatToolEntitiesAll" xml:space="preserve"><value>{0} consultados em todos os projetos</value></data>
-  <data name="ChatToolFiles" xml:space="preserve"><value>Ficheiros “{0}” pesquisados em {1}</value></data>
-  <data name="ChatToolFilesAll" xml:space="preserve"><value>Ficheiros “{0}” pesquisados em todos os projetos</value></data>
+  <data name="ChatToolFiles" xml:space="preserve"><value>Ficheiros "{0}" pesquisados em {1}</value></data>
+  <data name="ChatToolFilesAll" xml:space="preserve"><value>Ficheiros "{0}" pesquisados em todos os projetos</value></data>
   <data name="ChatToolRead" xml:space="preserve"><value>{0} lido em {1}</value></data>
   <data name="ChatToolReadAll" xml:space="preserve"><value>{0} lido</value></data>
   <data name="ChatToolUnknown" xml:space="preserve"><value>{0} chamado</value></data>
@@ -3358,7 +3360,7 @@
   <data name="ChatWebJsonDisabledTitle" xml:space="preserve"><value>A instância SearXNG bloqueia o formato JSON.</value></data>
   <data name="ChatWebJsonDisabledNote" xml:space="preserve"><value>A maioria das instâncias públicas bloqueia-o. Execute um SearXNG local com search.formats: [html, json] (veja o guia de configuração nas definições do chat) e indique o URL.</value></data>
   <data name="ChatWebAskAdmin" xml:space="preserve"><value>Peça a um administrador para verificar as definições da pesquisa na web.</value></data>
-  <data name="ChatOptionsEffectiveHint" xml:space="preserve"><value>Estes valores valem agora para esta conversa. Os valores “Predefinição” seguem as definições do administrador; altere um valor para usar o seu, dentro dos limites do administrador.</value></data>
+  <data name="ChatOptionsEffectiveHint" xml:space="preserve"><value>Estes valores valem agora para esta conversa. Os valores «Predefinição» seguem as definições do administrador; altere um valor para usar o seu, dentro dos limites do administrador.</value></data>
   <data name="ChatOptionDefault" xml:space="preserve"><value>Predefinição</value></data>
   <data name="ChatOptionCustom" xml:space="preserve"><value>Personalizado</value></data>
   <data name="ChatOptionDefaultValue" xml:space="preserve"><value>Predefinição: {0}</value></data>
@@ -3379,7 +3381,7 @@
   <data name="MyUsageMcpTokensHint" xml:space="preserve"><value>Texto devolvido aos clientes MCP, cerca de 4 caracteres por token</value></data>
   <data name="MyUsageMcpByClient" xml:space="preserve"><value>Por chave de API e cliente OAuth</value></data>
   <data name="MyUsageMcpClient" xml:space="preserve"><value>Chave ou cliente</value></data>
-  <data name="MyUsageMcpSession" xml:space="preserve"><value>Sessão ligada</value></data>
+  <data name="MyUsageMcpSession" xml:space="preserve"><value>Sessão iniciada</value></data>
   <data name="ChatUsageConversations" xml:space="preserve"><value>Conversas</value></data>
   <data name="ChatUsageQuestions" xml:space="preserve"><value>Perguntas</value></data>
   <data name="ChatUsageTokens" xml:space="preserve"><value>Tokens</value></data>
@@ -3404,7 +3406,7 @@
   <data name="ChatUsageByModel" xml:space="preserve"><value>Por modelo</value></data>
   <data name="ChatUsageByUser" xml:space="preserve"><value>Por utilizador</value></data>
   <data name="ChatUsageAllModels" xml:space="preserve"><value>Todos os modelos</value></data>
-  <data name="ChatUsagePeriod" xml:space="preserve"><value>De {0} a {1}. Os dados de uso são mantidos por {2, plural, one {# dia} other {# dias}} (retenção de uso).</value></data>
+  <data name="ChatUsagePeriod" xml:space="preserve"><value>De {0} a {1}. Os dados de uso são mantidos durante {2, plural, one {# dia} other {# dias}} (retenção de uso).</value></data>
   <data name="AiContextWindow" xml:space="preserve"><value>Janela de contexto</value></data>
   <data name="AiHfFilters" xml:space="preserve"><value>Filtros</value></data>
   <data name="AiHfSort" xml:space="preserve"><value>Ordenar por</value></data>
@@ -3450,7 +3452,7 @@
   <data name="AiDefaultShowReasoning" xml:space="preserve"><value>Pensar em novas conversas</value></data>
   <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>O modelo pensa passo a passo antes de responder: melhor para perguntas difíceis, mais lento. Apenas modelos que suportam pensar (por exemplo, Qwen3); o raciocínio aparece num painel recolhível. Os utilizadores alteram isto por conversa.</value></data>
   <data name="AiProjectTools" xml:space="preserve"><value>Ferramentas de projeto</value></data>
-  <data name="AiProjectToolsHint" xml:space="preserve"><value>Com “Os meus projetos”, as respostas podem consultar dados de projeto só de leitura: os projetos no âmbito, estatísticas (ficheiros por tipo, classes, tabelas, ...), entidades, listas de ficheiros e excertos. Cada chamada é autorizada por projeto.</value></data>
+  <data name="AiProjectToolsHint" xml:space="preserve"><value>Com «Os meus projetos», as respostas podem consultar dados de projeto só de leitura: os projetos no âmbito, estatísticas (ficheiros por tipo, classes, tabelas, ...), entidades, listas de ficheiros e excertos. Cada chamada é autorizada por projeto.</value></data>
   <data name="AiProjectToolsDisk" xml:space="preserve"><value>Ler também as pastas de origem no disco</value></data>
   <data name="AiProjectToolsDiskHint" xml:space="preserve"><value>Conta ficheiros de todos os tipos e mostra excertos de ficheiros não indexados: só de leitura, apenas nas pastas locais registadas, com a política de caminhos, ficheiros secretos recusados, no máximo 1 MB por ficheiro.</value></data>
   <data name="AiReasoningBudget" xml:space="preserve"><value>Orçamento para pensar (tokens)</value></data>
@@ -3462,7 +3464,7 @@
   <data name="AiWebGuideStep1" xml:space="preserve"><value>Crie searxng/settings.yml com o formato JSON ativado, o limitador desligado e a sua própria chave secreta:</value></data>
   <data name="AiWebGuideStep2" xml:space="preserve"><value>Inicie o SearXNG vinculado apenas a esta máquina (Docker; qualquer outra instalação também serve):</value></data>
   <data name="AiWebGuideStep3" xml:space="preserve"><value>Verifique se a API JSON responde:</value></data>
-  <data name="AiWebGuideStep4" xml:space="preserve"><value>Introduza http://127.0.0.1:8888 como URL abaixo, clique em “Testar SearXNG”, depois ative a pesquisa na web e guarde.</value></data>
+  <data name="AiWebGuideStep4" xml:space="preserve"><value>Introduza http://127.0.0.1:8888 como URL abaixo, clique em «Testar SearXNG», depois ative a pesquisa na web e guarde.</value></data>
   <data name="Svc_ChatWebSearchJsonDisabled" xml:space="preserve"><value>A instância SearXNG recusou o formato JSON (HTTP 403). A maioria das instâncias públicas bloqueia-o: execute uma instância local com search.formats: [html, json] (veja a configuração da pesquisa na web nas definições do chat).</value></data>
   <data name="Svc_ChatWebSearchRateLimited" xml:space="preserve"><value>A instância SearXNG rejeitou o pedido (HTTP 429, limitador). Para uma instância privada defina server.limiter: false.</value></data>
   <data name="Svc_ChatWebTestOk" xml:space="preserve"><value>O SearXNG responde em formato JSON: {0} resultados para a consulta de teste.</value></data>
@@ -3486,14 +3488,14 @@
   <data name="GsRecentItems" xml:space="preserve"><value>Abertos recentemente</value></data>
   <data name="GsClearRecent" xml:space="preserve"><value>Limpar o histórico</value></data>
   <data name="GsEmptyHint" xml:space="preserve"><value>Pesquise em páginas, definições, projetos, código, símbolos e nas suas conversas.</value></data>
-  <data name="GsNoResults" xml:space="preserve"><value>Sem resultados para «{0}»</value></data>
+  <data name="GsNoResults" xml:space="preserve"><value>Sem resultados para "{0}"</value></data>
   <data name="GsNoResultsHint" xml:space="preserve"><value>Verifique a ortografia ou experimente menos palavras. A página de pesquisa também encontra passagens pelo significado.</value></data>
   <data name="GsSearching" xml:space="preserve"><value>A pesquisar…</value></data>
   <data name="GsResultCount" xml:space="preserve"><value>{0, plural, one {# resultado} other {# resultados}}</value></data>
   <data name="GsResultCountOne" xml:space="preserve"><value>1 resultado</value></data>
   <data name="GsShowAll" xml:space="preserve"><value>Mostrar tudo em {0}</value></data>
   <data name="GsBackToAll" xml:space="preserve"><value>Voltar a todos os resultados</value></data>
-  <data name="GsSeeAllResults" xml:space="preserve"><value>Ver todos os resultados de «{0}»</value></data>
+  <data name="GsSeeAllResults" xml:space="preserve"><value>Ver todos os resultados de "{0}"</value></data>
   <data name="GsKeyMove" xml:space="preserve"><value>mover</value></data>
   <data name="GsKeyOpen" xml:space="preserve"><value>abrir</value></data>
   <data name="GsKeyGroup" xml:space="preserve"><value>grupo seguinte</value></data>
@@ -3537,7 +3539,7 @@
   <data name="AiHfOpenSearch" xml:space="preserve"><value>Encontrar um modelo no Hugging Face</value></data>
   <data name="AiHfDownloadVariant" xml:space="preserve"><value>Transferir {0} · {1}</value></data>
   <data name="AiHfNoGguf" xml:space="preserve"><value>Nenhum ficheiro GGUF — este repositório não pode ser executado localmente.</value></data>
-  <data name="AiHfSearchGguf" xml:space="preserve"><value>Pesquisar “{0}”</value></data>
+  <data name="AiHfSearchGguf" xml:space="preserve"><value>Pesquisar "{0}"</value></data>
   <data name="AiHfExactRam" xml:space="preserve"><value>Ficheiro de {0} (do repositório), ≈ {1} de memória</value></data>
   <data name="AiHfSelectHint" xml:space="preserve"><value>Selecione um resultado para ver os seus ficheiros e detalhes.</value></data>
   <data name="AiHfBack" xml:space="preserve"><value>Voltar aos resultados</value></data>
@@ -3676,11 +3678,11 @@
   <data name="RnVersionLinkLabel" xml:space="preserve"><value>Versão {0}, abrir as notas de versão</value></data>
   <data name="RnInstalledNotesLink" xml:space="preserve"><value>Notas da versão instalada</value></data>
   <data name="AiGpuPlatformInfo" xml:space="preserve"><value>Que sistemas têm aceleração por GPU?</value></data>
-  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>A aceleração por GPU (Vulkan) funciona em Windows e Linux em computadores x64 com um controlador gráfico atual. Em macOS, em dispositivos ARM e na imagem de contentor, os modelos correm no CPU.</value></data>
-  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>A aceleração por GPU não está disponível neste sistema: os modelos correm no CPU. Está disponível em Windows e Linux em computadores x64.</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>A aceleração por GPU (Vulkan) funciona em Windows e Linux em computadores x64 com um controlador gráfico atual. Em macOS, em dispositivos ARM e na imagem de contentor, os modelos correm na CPU.</value></data>
+  <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>A aceleração por GPU não está disponível neste sistema: os modelos correm na CPU. Está disponível em Windows e Linux em computadores x64.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>Digitalize com a app PayPal no telemóvel</value></data>
   <data name="SupportMoreWaysTitle" xml:space="preserve"><value>Outras formas de apoiar</value></data>
-  <data name="SupportBuyMeACoffeeButton" xml:space="preserve"><value>Paga-me um café</value></data>
+  <data name="SupportBuyMeACoffeeButton" xml:space="preserve"><value>Ofereça-me um café</value></data>
   <data name="SupportStripeButton" xml:space="preserve"><value>Doar com cartão</value></data>
   <data name="SupportGitHubSponsorsButton" xml:space="preserve"><value>Patrocinar no GitHub</value></data>
   <data name="SupportPayPalButton" xml:space="preserve"><value>Doar com PayPal</value></data>
@@ -3696,7 +3698,7 @@
   <data name="AiWaitingCount" xml:space="preserve"><value>{0} em espera</value></data>
   <data name="AiStateTitle" xml:space="preserve"><value>{0}: {1} de {2} conversas paralelas em curso, {3} em espera</value></data>
   <data name="AiRtTitle" xml:space="preserve"><value>Modelos carregados</value></data>
-  <data name="AiRtUpdated" xml:space="preserve"><value>Ao vivo · atualizado {0}</value></data>
+  <data name="AiRtUpdated" xml:space="preserve"><value>Em direto · atualizado {0}</value></data>
   <data name="AiRtGenerations" xml:space="preserve"><value>Respostas (todos os modelos)</value></data>
   <data name="AiRtOfValue" xml:space="preserve"><value>{0} de {1}</value></data>
   <data name="AiRtNoneWaiting" xml:space="preserve"><value>ninguém em espera</value></data>
@@ -3766,7 +3768,7 @@
   <data name="AiRtSettings" xml:space="preserve"><value>Execução dos modelos</value></data>
   <data name="AiRtSettingsHint" xml:space="preserve"><value>Quantas respostas correm ao mesmo tempo e quantos modelos ficam carregados. Cada conversa paralela de um modelo precisa da sua própria cache chave/valor para o comprimento do contexto: mais conversas paralelas servem mais pessoas ao mesmo tempo, mas precisam de mais memória.</value></data>
   <data name="AiMaxConcurrentHint" xml:space="preserve"><value>Todos os modelos juntos.</value></data>
-  <data name="AiMaxQueueHint" xml:space="preserve"><value>Por modelo; as perguntas seguintes são recusadas como ocupado.</value></data>
+  <data name="AiMaxQueueHint" xml:space="preserve"><value>Por modelo; as perguntas seguintes são recusadas (modelo ocupado).</value></data>
   <data name="AiRtDefaultParallel" xml:space="preserve"><value>Conversas paralelas por modelo</value></data>
   <data name="AiRtDefaultParallelHint" xml:space="preserve"><value>Cada conversa paralela precisa da sua própria cache para o comprimento do contexto.</value></data>
   <data name="AiRtDefaultParallelCost" xml:space="preserve"><value>Cada conversa paralela adicional precisa de cerca de {0} de memória a mais com {1} tokens (modelo predefinido).</value></data>
@@ -3780,7 +3782,7 @@
   <data name="AiRtEnergySettings" xml:space="preserve"><value>Poupança de energia</value></data>
   <data name="AiRtEnergySettingsHint" xml:space="preserve"><value>Os modelos inativos são descarregados para libertar memória e energia; um modelo que responde nunca é descarregado. Os agendamentos usam o fuso horário do servidor: {0}.</value></data>
   <data name="AiRtEnergyEnable" xml:space="preserve"><value>Descarregar modelos inativos</value></data>
-  <data name="AiRtEnergyEnableHint" xml:space="preserve"><value>Aplicam-se o tempo de inatividade abaixo e os agendamentos. Os modelos com tempo próprio são descarregados após ele mesmo com isto desativado.</value></data>
+  <data name="AiRtEnergyEnableHint" xml:space="preserve"><value>Aplicam-se o tempo de inatividade abaixo e os agendamentos. Os modelos com tempo de inatividade próprio são descarregados após esse tempo, mesmo com esta opção desativada.</value></data>
   <data name="AiRtSchedules" xml:space="preserve"><value>Agendamentos</value></data>
   <data name="AiRtNoSchedules" xml:space="preserve"><value>Nenhum agendamento. Adicione um para descarregar modelos inativos a certas horas, por exemplo todas as noites.</value></data>
   <data name="AiRtFrom" xml:space="preserve"><value>De</value></data>
@@ -3788,14 +3790,14 @@
   <data name="AiRtMinIdle" xml:space="preserve"><value>Inativo pelo menos</value></data>
   <data name="AiRtDays" xml:space="preserve"><value>Dias da semana</value></data>
   <data name="AiRtScheduleEnabled" xml:space="preserve"><value>Ativo</value></data>
-  <data name="AiRtAddNightly" xml:space="preserve"><value>Adicionar noites 20:00–06:00</value></data>
+  <data name="AiRtAddNightly" xml:space="preserve"><value>Adicionar todas as noites 20:00–06:00</value></data>
   <data name="AiRtAddWeekend" xml:space="preserve"><value>Adicionar fins de semana</value></data>
   <data name="AiRtNightly" xml:space="preserve"><value>Todas as noites</value></data>
   <data name="AiRtWeekend" xml:space="preserve"><value>Fins de semana</value></data>
   <data name="AiRtScheduleSummary" xml:space="preserve"><value>{0}, {1}–{2}: os modelos inativos são descarregados após {3} min.</value></data>
   <data name="AiRtScheduleIncomplete" xml:space="preserve"><value>Escolha pelo menos um dia e introduza as horas como HH:mm.</value></data>
   <data name="AiRtPerModel" xml:space="preserve"><value>Por modelo</value></data>
-  <data name="AiRtPerModelHint" xml:space="preserve"><value>Uma linha por modelo com um resumo das suas próprias definições e a memória de que precisa com os seus chats paralelos. Editar abre as definições do modelo; os valores vazios usam as predefinições acima.</value></data>
+  <data name="AiRtPerModelHint" xml:space="preserve"><value>Uma linha por modelo com um resumo das suas próprias definições e a memória de que precisa com as suas conversas paralelas. Editar abre as definições do modelo; os valores vazios usam as predefinições acima.</value></data>
   <data name="AiRtPerModelNone" xml:space="preserve"><value>Ainda não há nenhum modelo instalado ou ativado.</value></data>
   <data name="AiRtCost" xml:space="preserve"><value>≈ {0} com {1, plural, one {# conversa paralela} other {# conversas paralelas}}, {2} por conversa</value></data>
   <data name="AiRtParallel" xml:space="preserve"><value>Conversas paralelas</value></data>
@@ -4140,7 +4142,7 @@
   <data name="Svc_NtfSenderRequired" xml:space="preserve"><value>É necessário um endereço de remetente quando o e-mail está ativado.</value></data>
   <data name="Svc_NtfEmailAddressInvalid" xml:space="preserve"><value>Introduza um endereço de e-mail válido.</value></data>
   <data name="Svc_NtfTooLong" xml:space="preserve"><value>São permitidos no máximo {0} caracteres.</value></data>
-  <data name="Svc_NtfTelegramBotNameInvalid" xml:space="preserve"><value>O nome do bot só pode conter letras, algarismos e '_'.</value></data>
+  <data name="Svc_NtfTelegramBotNameInvalid" xml:space="preserve"><value>O nome do bot só pode conter letras, dígitos e '_'.</value></data>
   <data name="Svc_NtfTelegramTokenInvalid" xml:space="preserve"><value>O token do bot tem um formato inesperado (esperado: 123456789:AA...).</value></data>
   <data name="Svc_NtfTelegramTokenRequired" xml:space="preserve"><value>É necessário um token do bot quando o Telegram está ativado.</value></data>
   <data name="Svc_NtfTelegramChatIdInvalid" xml:space="preserve"><value>Um ID de chat do Telegram é um número (grupos e canais começam por -) ou o @nome de um canal público.</value></data>
@@ -4148,7 +4150,7 @@
   <data name="Svc_NtfTelegramCodeNotFound" xml:space="preserve"><value>O código ainda não foi encontrado nas mensagens recentes do bot. Envie-o ao bot e verifique novamente.</value></data>
   <data name="Svc_NtfUnknownChannel" xml:space="preserve"><value>Canal desconhecido '{0}'.</value></data>
   <data name="Svc_NtfUnknownType" xml:space="preserve"><value>Tipo de evento desconhecido '{0}'.</value></data>
-  <data name="Svc_NtfSeverityInvalid" xml:space="preserve"><value>A gravidade tem de ser informação, aviso ou crítico.</value></data>
+  <data name="Svc_NtfSeverityInvalid" xml:space="preserve"><value>A gravidade tem de ser info, warning ou critical.</value></data>
   <data name="Svc_NtfSecretTooLong" xml:space="preserve"><value>Os segredos estão limitados a 512 caracteres.</value></data>
   <data name="Svc_NtfSettingsRequired" xml:space="preserve"><value>Faltam as definições.</value></data>
   <data name="Svc_NtfWebhookUrlInvalid" xml:space="preserve"><value>Introduza um URL https absoluto sem nome de utilizador nem palavra-passe.</value></data>
@@ -4159,7 +4161,7 @@
   <data name="Svc_NtfWebhookNotFound" xml:space="preserve"><value>O webhook não foi encontrado.</value></data>
   <data name="Svc_NtfWebhookNotConfigured" xml:space="preserve"><value>Não está configurado nenhum webhook pessoal.</value></data>
   <data name="Svc_NtfPersonalWebhooksDisabled" xml:space="preserve"><value>Os webhooks pessoais não são permitidos por um administrador.</value></data>
-  <data name="Svc_NtfHeaderNameInvalid" xml:space="preserve"><value>O nome do cabeçalho só pode conter letras, algarismos e '-' e não pode ser um cabeçalho padrão.</value></data>
+  <data name="Svc_NtfHeaderNameInvalid" xml:space="preserve"><value>O nome do cabeçalho só pode conter letras, dígitos e '-' e não pode ser um cabeçalho padrão.</value></data>
   <data name="Svc_NtfHeaderValueInvalid" xml:space="preserve"><value>O valor do cabeçalho não pode conter quebras de linha nem caracteres de controlo.</value></data>
   <data name="Svc_NtfLanguageInvalid" xml:space="preserve"><value>Idioma desconhecido '{0}'.</value></data>
   <data name="Svc_NtfChannelNotConfigured" xml:space="preserve"><value>O canal {0} não está configurado por um administrador.</value></data>
@@ -4211,16 +4213,16 @@
   <data name="CodeLevelHint_Compiler" xml:space="preserve"><value>Front-end de compilador (Roslyn para C#, ScriptDom para T-SQL): tipos, membros, referências e chamadas.</value></data>
   <data name="CodeLevelHint_Parser" xml:space="preserve"><value>Analisadores léxico e sintático próprios da linguagem: tipos, membros, importações e herança.</value></data>
   <data name="CodeLevelHint_Syntax" xml:space="preserve"><value>Árvores sintáticas: declarações com os seus intervalos exatos, importações e chamadas dentro dos ficheiros e entre eles.</value></data>
-  <data name="CodeLevelHint_Structural" xml:space="preserve"><value>Declarações com as linhas exatas, importações e herança; segmentos alinhados com as declarações.</value></data>
-  <data name="CodeLevelHint_Configuration" xml:space="preserve"><value>Segmentos segundo os caminhos das chaves (p. ex. services &gt; web).</value></data>
-  <data name="CodeLevelHint_Text" xml:space="preserve"><value>Segmentos por parágrafos e títulos.</value></data>
+  <data name="CodeLevelHint_Structural" xml:space="preserve"><value>Declarações com as linhas exatas, importações e herança; fragmentos alinhados com as declarações.</value></data>
+  <data name="CodeLevelHint_Configuration" xml:space="preserve"><value>Fragmentos segundo os caminhos das chaves (p. ex. services &gt; web).</value></data>
+  <data name="CodeLevelHint_Text" xml:space="preserve"><value>Fragmentos por parágrafos e títulos.</value></data>
   <data name="LanguageAnalyzer" xml:space="preserve"><value>Analisador</value></data>
-  <data name="LanguageFeatures" xml:space="preserve"><value>Extrai</value></data>
+  <data name="LanguageFeatures" xml:space="preserve"><value>Extraído</value></data>
   <data name="LanguageFeatureDeclarations" xml:space="preserve"><value>Declarações</value></data>
   <data name="LanguageFeatureImports" xml:space="preserve"><value>Importações</value></data>
   <data name="LanguageFeatureCalls" xml:space="preserve"><value>Chamadas</value></data>
   <data name="LanguageFeatureCrossFileCalls" xml:space="preserve"><value>Chamadas entre ficheiros</value></data>
-  <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>Apenas segmentos</value></data>
+  <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>Apenas fragmentos</value></data>
   <data name="TreeSitterActive" xml:space="preserve"><value>Tree-sitter ativo</value></data>
   <data name="TreeSitterActiveHint" xml:space="preserve"><value>A biblioteca nativa e as suas {0} gramáticas foram carregadas neste computador: as linguagens do nível sintático são analisadas com árvores sintáticas.</value></data>
   <data name="TreeSitterOff" xml:space="preserve"><value>Tree-sitter desligado</value></data>
@@ -4243,7 +4245,7 @@
   <data name="AiRtRuleNever" xml:space="preserve"><value>Nunca é descarregado (definição própria)</value></data>
   <data name="AiRtRuleOwn" xml:space="preserve"><value>Tempo próprio: descarregado após {0} min sem uso</value></data>
   <data name="AiRtRuleInherits" xml:space="preserve"><value>Usa o valor predefinido: descarregado após {0} min sem uso</value></data>
-  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>Usa o valor predefinido: descarregado após {0} min sem uso e nos horários</value></data>
+  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>Usa o valor predefinido: descarregado após {0} min sem uso e nos agendamentos</value></data>
   <data name="AiRtRuleInheritsOff" xml:space="preserve"><value>Usa o valor predefinido: a poupança de energia está desativada e o modelo fica carregado</value></data>
   <data name="ChatPhaseQueuedSlot" xml:space="preserve"><value>À espera de um lugar de conversa livre em {0} (posição {1})</value></data>
   <data name="ChatQueueOneAtATime" xml:space="preserve"><value>Este modelo responde a uma conversa de cada vez.</value></data>
@@ -4383,7 +4385,7 @@
   <data name="DiagnosticsPdf" xml:space="preserve"><value>Relatório PDF</value></data>
   <data name="DiagnosticsPdfHint" xml:space="preserve"><value>O mesmo relatório para imprimir ou anexar</value></data>
   <data name="RetentionResourceHistory" xml:space="preserve"><value>Histórico de recursos</value></data>
-  <data name="RetentionTiersHint" xml:space="preserve"><value>As amostras (a cada segundo por omissão) ficam uma hora em memória e são guardadas por minuto; os agregados horários e diários mantêm durante mais tempo a média, o mínimo, o máximo e o percentil 95. Os intervalos longos são lidos dos agregados.</value></data>
+  <data name="RetentionTiersHint" xml:space="preserve"><value>As amostras (a cada segundo por predefinição) ficam uma hora em memória e são guardadas por minuto; os agregados horários e diários mantêm durante mais tempo a média, o mínimo, o máximo e o percentil 95. Os intervalos longos são lidos dos agregados.</value></data>
   <data name="DayRollupRetention" xml:space="preserve"><value>Agregados diários</value></data>
   <data name="RetentionRequestAnalytics" xml:space="preserve"><value>Análises de API e MCP</value></data>
   <data name="RetentionRecords" xml:space="preserve"><value>Registos</value></data>
@@ -4411,7 +4413,7 @@
   <data name="StorageItem_audit" xml:space="preserve"><value>Registo de auditoria</value></data>
   <data name="StorageItem_chat_usage" xml:space="preserve"><value>Registos de utilização do chat de IA</value></data>
   <data name="StorageItem_chat_conversations" xml:space="preserve"><value>Conversas do chat de IA</value></data>
-  <data name="RetentionResultTiers" xml:space="preserve"><value>Removidos {0, plural, one {# valor por minuto} other {# valores por minuto}}, {1, plural, one {# agregado horário} other {# agregados horários}} e {2, plural, one {# diário} other {# diários}}, {3, plural, one {# notificação} other {# notificações}} e {4, plural, one {# execução de indexação} other {# execuções de indexação}}; {5, plural, one {limpo # texto de pesquisa} other {limpos # textos de pesquisa}}.</value></data>
+  <data name="RetentionResultTiers" xml:space="preserve"><value>Removidos {0, plural, one {# intervalo por minuto} other {# intervalos por minuto}}, {1, plural, one {# agregado horário} other {# agregados horários}} e {2, plural, one {# diário} other {# diários}}, {3, plural, one {# notificação} other {# notificações}} e {4, plural, one {# execução de indexação} other {# execuções de indexação}}; {5, plural, one {limpo # texto de consulta} other {limpos # textos de consultas}}.</value></data>
   <data name="DiagRptTitle" xml:space="preserve"><value>Relatório de diagnóstico do ContextIndex</value></data>
   <data name="DiagRptGenerated" xml:space="preserve"><value>Gerado em {0}</value></data>
   <data name="DiagRptRedactionNote" xml:space="preserve"><value>Não contém segredos, tokens, cadeias de ligação, endpoints de embeddings, conteúdos de documentos nem textos de pesquisa. Os caminhos do servidor são substituídos por marcadores como &lt;project/folder&gt;, &lt;data&gt;, &lt;home&gt; e &lt;path&gt;.</value></data>
@@ -4439,7 +4441,7 @@
   <data name="DiagRptNoFindings" xml:space="preserve"><value>Não foram encontrados problemas de configuração.</value></data>
   <data name="DiagRptSystemSettings" xml:space="preserve"><value>Definições do sistema</value></data>
   <data name="DiagRptMonitoringSettings" xml:space="preserve"><value>Definições de monitorização</value></data>
-  <data name="DiagRptEmbeddingProfiles" xml:space="preserve"><value>Perfis de embeddings</value></data>
+  <data name="DiagRptEmbeddingProfiles" xml:space="preserve"><value>Perfis de embedding</value></data>
   <data name="DiagRptEmbeddingProviders" xml:space="preserve"><value>Fornecedores de embeddings</value></data>
   <data name="DiagRptDatabase" xml:space="preserve"><value>Base de dados</value></data>
   <data name="DiagRptReachable" xml:space="preserve"><value>Acessível</value></data>
@@ -4488,7 +4490,7 @@
   <data name="AiMaxBackgroundAnswersHint" xml:space="preserve"><value>Quantas respostas um utilizador pode ter a ser escritas ao mesmo tempo. Continuam em segundo plano enquanto o utilizador abre outra conversa, começa uma nova ou sai da página; cada uma continua à espera de um lugar de conversa livre no seu modelo.</value></data>
   <data name="Svc_ChatTooManyAnswers" xml:space="preserve"><value>Já tem {0} resposta(s) a ser escrita(s). Aguarde até que uma termine ou pare uma e pergunte novamente.</value></data>
   <data name="Svc_ChatAnswerInterrupted" xml:space="preserve"><value>O servidor foi reiniciado enquanto esta resposta estava a ser escrita. A parte escrita até então é mantida; regenere a resposta para obter uma completa.</value></data>
-  <data name="AiDevAutomaticFollows" xml:space="preserve"><value>Automático (segue a configuração global: {0})</value></data>
+  <data name="AiDevAutomaticFollows" xml:space="preserve"><value>Automático (segue a definição global: {0})</value></data>
   <data name="AiDevDefaultCpuOff" xml:space="preserve"><value>CPU, a aceleração por GPU está desligada</value></data>
   <data name="AiDevDefaultCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="AiDevFor" xml:space="preserve"><value>Dispositivo de {0}</value></data>
@@ -4506,8 +4508,8 @@
   <data name="AiGpuDefaultsLegend" xml:space="preserve"><value>Predefinições para todos os modelos: aceleração por GPU</value></data>
   <data name="AiGpuDefaultDevice" xml:space="preserve"><value>GPU predefinida para modelos em Automático</value></data>
   <data name="AiGpuDefaultDeviceHint" xml:space="preserve"><value>Para usar outra GPU num modelo, escolha-a no cartão desse modelo.</value></data>
-  <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>A GPU «{0}» não é detetada neste servidor: escolha Automático, Apenas CPU ou uma GPU detetada.</value></data>
-  <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>A GPU «{0}» não consegue executar modelos ({1}): escolha outro dispositivo.</value></data>
+  <data name="Svc_ChatDeviceNotDetected" xml:space="preserve"><value>A GPU '{0}' não é detetada neste servidor: escolha Automático, Apenas CPU ou uma GPU detetada.</value></data>
+  <data name="Svc_ChatDeviceUnusable" xml:space="preserve"><value>A GPU '{0}' não consegue executar modelos ({1}): escolha outro dispositivo.</value></data>
   <data name="AiGpuReason_no_system_memory" xml:space="preserve"><value>GPU integrada: pouca memória do sistema livre (usa a memória do sistema; o limite é a memória do sistema livre, não a memória visível para a GPU).</value></data>
   <data name="AiRtModelSearch" xml:space="preserve"><value>Pesquisar modelos</value></data>
   <data name="AiRtModelFilter" xml:space="preserve"><value>Mostrar modelos</value></data>
@@ -4570,7 +4572,7 @@
   <data name="AiEvtKind_unloaded_schedule" xml:space="preserve"><value>Descarregado por um agendamento</value></data>
   <data name="AiEvtKind_unloaded_room" xml:space="preserve"><value>Descarregado para dar lugar</value></data>
   <data name="AiEvtKind_refused" xml:space="preserve"><value>Pergunta recusada</value></data>
-  <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>Plugin de posicionamento não usado</value></data>
+  <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>Plugin de colocação não usado</value></data>
   <data name="AiEvtKind_device_pin_fallback" xml:space="preserve"><value>Dispositivo fixado não usado</value></data>
   <data name="DbConnUsage" xml:space="preserve"><value>Ligações</value></data>
   <data name="DbConnUsageHint" xml:space="preserve"><value>Pools de ligações deste processo, as ligações em uso e os limites do servidor. As palavras-passe e as cadeias de ligação nunca são mostradas.</value></data>
@@ -4622,7 +4624,7 @@
   <data name="DbPoolProjects" xml:space="preserve"><value>Bases de dados de projetos</value></data>
   <data name="DbPoolSchemaOwner" xml:space="preserve"><value>Proprietário do esquema (apenas DDL)</value></data>
   <data name="DatabaseSwitchProjectsHint" xml:space="preserve"><value>As bases de conhecimento dos projetos são separadas: cada projeto pode ser movido mais tarde entre SQLite e PostgreSQL com «Mudar base de dados» na página do projeto.</value></data>
-  <data name="DbCreateDbRequiredHint" xml:space="preserve"><value>A função PostgreSQL precisa de CREATEDB: cada projeto pode ter a sua própria base de dados. «Testar ligação» verifica-o e, sem ele, a gravação é recusada.</value></data>
+  <data name="DbCreateDbRequiredHint" xml:space="preserve"><value>A função PostgreSQL precisa de CREATEDB: cada projeto pode ter a sua própria base de dados. «Testar ligação» verifica-o e, sem ele, não é possível guardar.</value></data>
   <data name="DbMigrateData" xml:space="preserve"><value>Migrar os dados existentes de {0} para {1}</value></data>
   <data name="FeatureNotAvailable" xml:space="preserve"><value>Esta funcionalidade não está disponível de momento.</value></data>
   <data name="ConnectorCreateDbRequired" xml:space="preserve"><value>O PostgreSQL ainda não pode ser usado para novos projetos: cada projeto pode ter a sua própria base de dados, por isso o utilizador de aprovisionamento precisa de CREATEDB. Conceda-o (veja a verificação CREATEDB) e teste novamente.</value></data>
@@ -4632,21 +4634,21 @@
   <data name="ConnectorCheckSchedule" xml:space="preserve"><value>Verificada automaticamente a cada {0, plural, one {# minuto} other {# minutos}}; os administradores são notificados quando uma verificação falha.</value></data>
   <data name="ConnectorCheckScheduleOff" xml:space="preserve"><value>As verificações automáticas estão desligadas (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</value></data>
   <data name="ConnectorTriggerScheduled" xml:space="preserve"><value>automática</value></data>
-  <data name="ConnectorTriggerSave" xml:space="preserve"><value>ao gravar</value></data>
+  <data name="ConnectorTriggerSave" xml:space="preserve"><value>ao guardar</value></data>
   <data name="ConnectorTriggerManual" xml:space="preserve"><value>teste manual</value></data>
   <data name="NotifyConnectorCheckFailed" xml:space="preserve"><value>Falha na verificação da ligação PostgreSQL</value></data>
   <data name="NtfType_storage_connector_check_failed" xml:space="preserve"><value>Falha na verificação da ligação PostgreSQL</value></data>
   <data name="NtfTitle_storage_connector_check_failed" xml:space="preserve"><value>Falha na verificação da ligação PostgreSQL ({0})</value></data>
-  <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} Não é possível criar novas bases de dados de projeto PostgreSQL até isto ser corrigido (Administração → Ligações a bases de dados).</value></data>
+  <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} Não é possível criar novas bases de dados de projeto PostgreSQL até isto ser corrigido (Administração → Ligações de base de dados).</value></data>
   <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · Base de dados</value></data>
   <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · Administrador</value></data>
   <data name="SetupDatabaseCurrent" xml:space="preserve"><value>Os utilizadores, definições e projetos são guardados em {0}.</value></data>
-  <data name="SetupDatabaseNote" xml:space="preserve"><value>O SQLite é a opção predefinida e recomendada para uma só máquina; não precisa de dados. Escolha agora: mudar a base de dados de gestão mais tarde começa com uma base vazia.</value></data>
+  <data name="SetupDatabaseNote" xml:space="preserve"><value>O SQLite é a opção predefinida e recomendada para uma só máquina; não requer nenhuma configuração. Escolha agora: mudar a base de dados de gestão mais tarde começa com uma base vazia.</value></data>
   <data name="SetupDatabaseConfigured" xml:space="preserve"><value>A base de dados é definida pela configuração (appsettings ou variáveis de ambiente): {0}.</value></data>
   <data name="SetupUsePostgres" xml:space="preserve"><value>Usar PostgreSQL em alternativa</value></data>
   <data name="SetupUseSqlite" xml:space="preserve"><value>Usar SQLite (predefinido)</value></data>
   <data name="SetupBackToSqlite" xml:space="preserve"><value>Voltar ao SQLite</value></data>
-  <data name="SetupPostgresHint" xml:space="preserve"><value>PostgreSQL com pgvector num servidor. O utilizador precisa de CREATEDB, porque cada projeto pode ter a sua própria base de dados. Só pode continuar se todas as verificações passarem; a ligação também é guardada em Ligações a bases de dados.</value></data>
+  <data name="SetupPostgresHint" xml:space="preserve"><value>PostgreSQL com pgvector num servidor. O utilizador precisa de CREATEDB, porque cada projeto pode ter a sua própria base de dados. Só pode continuar se todas as verificações passarem; a ligação também é guardada em Ligações de base de dados.</value></data>
   <data name="SetupPasswordAgain" xml:space="preserve"><value>Introduza novamente a palavra-passe: nunca é devolvida ao navegador.</value></data>
   <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Testar e usar PostgreSQL</value></data>
   <data name="SetupPostgresRefused" xml:space="preserve"><value>O PostgreSQL não foi selecionado: primeiro todas as verificações abaixo têm de passar (corrija os itens com falha ou não permitidos).</value></data>
@@ -4724,8 +4726,8 @@
   <data name="PgvPromptPgvectorAvailable" xml:space="preserve"><value>instalado (versão {0}), mas as novas bases de dados não o podem ativar</value></data>
   <data name="PgvPromptTemplate" xml:space="preserve"><value>- pgvector ativado em template1: {0}</value></data>
   <data name="PgvPromptGoal" xml:space="preserve"><value>Objetivo: instalar o pgvector e ativá-lo em template1 para que as novas bases de dados o herdem.</value></data>
-  <data name="PgvPromptAsk" xml:space="preserve"><value>Dá-me comandos passo a passo para exatamente esta configuração. Não alteres outras definições do servidor, pergunta-me antes de qualquer ação destrutiva (como reiniciar, eliminar ou substituir) e nunca me peças palavras-passe.</value></data>
-  <data name="PgvPromptVerify" xml:space="preserve"><value>Por fim, explica como verificar o resultado em template1 e numa nova base de dados com:</value></data>
+  <data name="PgvPromptAsk" xml:space="preserve"><value>Dê-me comandos passo a passo para exatamente esta configuração. Não altere outras definições do servidor, pergunte-me antes de qualquer ação destrutiva (como reiniciar, eliminar ou substituir) e nunca me peça palavras-passe.</value></data>
+  <data name="PgvPromptVerify" xml:space="preserve"><value>Por fim, explique como verificar o resultado em template1 e numa nova base de dados com:</value></data>
   <data name="UsageStatsTitle" xml:space="preserve"><value>Estatísticas de utilização anónimas</value></data>
   <data name="UsageStatsSubtitle" xml:space="preserve"><value>Contagens anónimas que ajudam a melhorar o ContextIndex. Pode ver exatamente o que é enviado e desativá-lo a qualquer momento.</value></data>
   <data name="UsageStatsSetupOption" xml:space="preserve"><value>Partilhar estatísticas de utilização anónimas</value></data>
@@ -4742,7 +4744,7 @@
   <data name="UsageStatsPreviewHint" xml:space="preserve"><value>Este é o JSON real que o próximo envio transmite. A hora em curso é adicionada quando terminar.</value></data>
   <data name="UsageStatsBackToSetup" xml:space="preserve"><value>Voltar à configuração</value></data>
   <data name="UsageStatsEnable" xml:space="preserve"><value>Recolher e enviar estatísticas de utilização anónimas</value></data>
-  <data name="UsageStatsEnableHint" xml:space="preserve"><value>Desativado para imediatamente a recolha e o envio. As estatísticas já guardadas ficam até as eliminar.</value></data>
+  <data name="UsageStatsEnableHint" xml:space="preserve"><value>Ao desativar, a recolha e o envio param de imediato. As estatísticas já guardadas ficam até as eliminar.</value></data>
   <data name="UsageStatsDisabledNote" xml:space="preserve"><value>As estatísticas de utilização estão desativadas: nada é recolhido nem enviado.</value></data>
   <data name="UsageStatsStatusTitle" xml:space="preserve"><value>Estado</value></data>
   <data name="UsageStatsReceiver" xml:space="preserve"><value>Recetor</value></data>
@@ -4783,7 +4785,7 @@
   <data name="UsageStatsOpen" xml:space="preserve"><value>Estatísticas de utilização</value></data>
   <data name="UsageStatsSettingsHint" xml:space="preserve"><value>Contagens anónimas que ajudam a melhorar o ContextIndex: veja exatamente o que é enviado, envie agora ou desative.</value></data>
   <data name="UsageStatsFeatureUsage" xml:space="preserve"><value>Incluir a utilização de funcionalidades</value></data>
-  <data name="UsageStatsFeatureUsageHint" xml:space="preserve"><value>Conta quantas vezes são utilizadas páginas, funcionalidades, ferramentas MCP, áreas da API e comandos da CLI. Desativado, as estatísticas básicas continuam e as contagens das funcionalidades são eliminadas de imediato.</value></data>
+  <data name="UsageStatsFeatureUsageHint" xml:space="preserve"><value>Conta quantas vezes são utilizadas páginas, funcionalidades, ferramentas MCP, áreas da API e comandos da CLI. Se estiver desativado, as estatísticas básicas mantêm-se e as contagens das funcionalidades são eliminadas de imediato.</value></data>
   <data name="UsageStatsFeatureUsageSetupHint" xml:space="preserve"><value>Recomendado. Conta que páginas e funcionalidades são utilizadas; sem cliques nem conteúdo. Só se aplica se as estatísticas de utilização forem partilhadas.</value></data>
   <data name="UsageStatsFeatureRefused" xml:space="preserve"><value>O recetor ainda não aceita a utilização de funcionalidades: os relatórios são enviados sem ela até {0}.</value></data>
   <data name="UsageStatsFeatureUsageSince" xml:space="preserve"><value>Utilização de funcionalidades contada desde</value></data>
@@ -4902,7 +4904,7 @@
   <data name="ObsLogStoreEnabledHint" xml:space="preserve"><value>A consola, o Windows Event Log e o journald continuam a receber o registo como antes, em qualquer caso.</value></data>
   <data name="ObsLogFolderHint" xml:space="preserve"><value>Vazio: a pasta de registos do diretório de dados. Uma pasta local, uma unidade mapeada ou uma partilha UNC (\\server\logs\contextindex). Se não for possível escrever nela, é utilizada a pasta predefinida e é mostrado um aviso.</value></data>
   <data name="ObsStoreLevelHint" xml:space="preserve"><value>As entradas abaixo deste nível não são armazenadas. As entradas de segurança são sempre armazenadas.</value></data>
-  <data name="ObsMaxFileSize" xml:space="preserve"><value>Rodar aos</value></data>
+  <data name="ObsMaxFileSize" xml:space="preserve"><value>Rodar ao atingir</value></data>
   <data name="ObsMaxFileSizeHint" xml:space="preserve"><value>Um ficheiro é fechado e comprimido ao atingir este tamanho e à meia-noite (UTC).</value></data>
   <data name="ObsDiskWarning" xml:space="preserve"><value>Avisar abaixo de</value></data>
   <data name="ObsDiskWarningHint" xml:space="preserve"><value>Espaço livre do volume da pasta de registos abaixo do qual é emitido um aviso (0 = desativado).</value></data>
@@ -4957,7 +4959,7 @@
   <data name="ObsGroup_chat" xml:space="preserve"><value>Chat de IA</value></data>
   <data name="ObsGroupHint_chat" xml:space="preserve"><value>Tokens de entrada e de saída por modelo, tokens por segundo, tempo até ao primeiro token, respostas, conversas, passagens, decisões de consentimento, carregamentos de modelos, colocação e transferências.</value></data>
   <data name="ObsGroup_indexing" xml:space="preserve"><value>Indexação</value></data>
-  <data name="ObsGroupHint_indexing" xml:space="preserve"><value>Execuções iniciadas e concluídas por trigger e estado, duração e fases, ficheiros e fragmentos, erros, fila, eventos e falhas de monitorização.</value></data>
+  <data name="ObsGroupHint_indexing" xml:space="preserve"><value>Execuções iniciadas e concluídas por acionador e estado, duração e fases, ficheiros e fragmentos, erros, fila, eventos e falhas de monitorização.</value></data>
   <data name="ObsGroup_knowledge" xml:space="preserve"><value>Volume de conhecimento</value></data>
   <data name="ObsGroupHint_knowledge" xml:space="preserve"><value>Documentos, fragmentos, entidades e relações por projeto.</value></data>
   <data name="ObsGroup_embeddings" xml:space="preserve"><value>Embeddings</value></data>
@@ -5001,7 +5003,7 @@
   <data name="ObsSet_chat_models" xml:space="preserve"><value>Modelos</value></data>
   <data name="ObsSetHint_chat_models" xml:space="preserve"><value>Carregamentos, descarregamentos da memória, falhas, tempo de carregamento, colocação em GPU ou CPU e alternativas, transferências.</value></data>
   <data name="ObsSet_indexing_runs" xml:space="preserve"><value>Execuções</value></data>
-  <data name="ObsSetHint_indexing_runs" xml:space="preserve"><value>Iniciadas e concluídas por trigger e estado, duração, fases, execuções ativas e em fila.</value></data>
+  <data name="ObsSetHint_indexing_runs" xml:space="preserve"><value>Iniciadas e concluídas por acionador e estado, duração, fases, execuções ativas e em fila.</value></data>
   <data name="ObsSet_indexing_files" xml:space="preserve"><value>Ficheiros e fragmentos</value></data>
   <data name="ObsSetHint_indexing_files" xml:space="preserve"><value>Ficheiros processados, alterados, ignorados e com falha; fragmentos escritos e com embeddings; erros.</value></data>
   <data name="ObsSet_indexing_watch" xml:space="preserve"><value>Monitorização</value></data>
@@ -5122,12 +5124,12 @@
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Eliminar automaticamente as entradas de auditoria requer uma segunda confirmação: as entradas mais antigas do que o período de retenção são eliminadas definitivamente todos os dias.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>Primeira execução · passo 2 de 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>Primeira execução · passo 3 de 3 (opcional)</value></data>
-  <data name="SetupTokenWhere" xml:space="preserve"><value>Cada primeira configuração precisa do token de configuração de utilização única. Nunca é mostrado nesta página. Encontra-o:</value></data>
-  <data name="SetupTokenConsole" xml:space="preserve"><value>na janela de consola ou no terminal que iniciou o ContextIndex (um quadro);</value></data>
+  <data name="SetupTokenWhere" xml:space="preserve"><value>Cada primeira configuração precisa do token de configuração de utilização única. Nunca é mostrado nesta página. Pode encontrá-lo:</value></data>
+  <data name="SetupTokenConsole" xml:space="preserve"><value>na janela de consola ou no terminal que iniciou o ContextIndex (numa faixa com moldura);</value></data>
   <data name="SetupTokenLog" xml:space="preserve"><value>no registo do serviço:</value></data>
   <data name="SetupTokenEventViewer" xml:space="preserve"><value>Visualizador de Eventos do Windows → Aplicação → ContextIndex</value></data>
   <data name="SetupTokenCli" xml:space="preserve"><value>ou emita um novo no servidor:</value></data>
-  <data name="SetupTokenValidUntil" xml:space="preserve"><value>O token atual é válido até às {0}.</value></data>
+  <data name="SetupTokenValidUntil" xml:space="preserve"><value>O token atual é válido até {0}.</value></data>
   <data name="SetupTokenExpiredNotice" xml:space="preserve"><value>O token de configuração expirou. Peça um novo: aparece na consola e no registo.</value></data>
   <data name="SetupTokenMissingNotice" xml:space="preserve"><value>Não há nenhum token de configuração ativo. Peça um: aparece na consola e no registo.</value></data>
   <data name="SetupTokenIssued" xml:space="preserve"><value>Foi emitido um novo token de configuração. Veja a consola ou o registo do servidor; o token anterior deixou de funcionar.</value></data>
@@ -5158,7 +5160,7 @@
   <data name="RecoverTitle" xml:space="preserve"><value>Repor a palavra-passe com um código de recuperação</value></data>
   <data name="RecoverIntro" xml:space="preserve"><value>Introduza o nome de utilizador, um dos seus códigos de recuperação e uma nova palavra-passe. Cada código funciona uma vez.</value></data>
   <data name="RecoveryCode" xml:space="preserve"><value>Código de recuperação</value></data>
-  <data name="RecoveryCodeHint" xml:space="preserve"><value>10 carateres, por exemplo abcde-fgh23 (maiúsculas e hífenes não importam).</value></data>
+  <data name="RecoveryCodeHint" xml:space="preserve"><value>10 caracteres, por exemplo abcde-fgh23 (maiúsculas e hífenes não importam).</value></data>
   <data name="SetNewPassword" xml:space="preserve"><value>Definir a nova palavra-passe</value></data>
   <data name="RecoverSessionsEnd" xml:space="preserve"><value>Definir uma nova palavra-passe termina a sessão em todos os dispositivos e levanta um bloqueio.</value></data>
   <data name="RecoverExternalHint" xml:space="preserve"><value>As contas que iniciam sessão com {0} repõem a palavra-passe no fornecedor de identidade.</value></data>
@@ -5242,14 +5244,14 @@
   <data name="WarmupStepContext" xml:space="preserve"><value>Preparar o contexto</value></data>
   <data name="WarmupStepSelfTest" xml:space="preserve"><value>Testar a GPU</value></data>
   <data name="ProgressPercent" xml:space="preserve"><value>{0} %</value></data>
-  <data name="WatchActive" xml:space="preserve"><value>A vigiar alterações</value></data>
+  <data name="WatchActive" xml:space="preserve"><value>A monitorizar alterações</value></data>
   <data name="McpListening" xml:space="preserve"><value>À escuta de clientes MCP</value></data>
   <data name="KitMotion" xml:space="preserve"><value>Animações</value></data>
   <data name="KitMotionHint" xml:space="preserve"><value>Cada animação tem um único significado; «Reduzida» mostra a sua versão com movimento reduzido.</value></data>
   <data name="KitMotionReduced" xml:space="preserve"><value>Reduzida</value></data>
   <data name="KitMotionA1" xml:space="preserve"><value>Carregamento</value></data>
   <data name="KitMotionA2" xml:space="preserve"><value>Botão ocupado</value></data>
-  <data name="KitMotionA3" xml:space="preserve"><value>Em direto / saudável</value></data>
+  <data name="KitMotionA3" xml:space="preserve"><value>Em direto / em bom estado</value></data>
   <data name="KitMotionA4" xml:space="preserve"><value>Atividade em segundo plano</value></data>
   <data name="KitMotionA5" xml:space="preserve"><value>Início da resposta</value></data>
   <data name="KitMotionA6" xml:space="preserve"><value>Arranque da aplicação</value></data>
@@ -5355,7 +5357,7 @@
   <data name="SignInRequirementEveryone" xml:space="preserve"><value>Todos</value></data>
   <data name="SignInRequirementEveryoneHint" xml:space="preserve"><value>Todas as contas locais têm de usar um segundo fator.</value></data>
   <data name="SignInPolicyRememberDays" xml:space="preserve"><value>Memorizar dispositivos (dias)</value></data>
-  <data name="SignInPolicyRememberDaysHint" xml:space="preserve"><value>0 desativa "Memorizar este dispositivo". No máximo, 90 dias.</value></data>
+  <data name="SignInPolicyRememberDaysHint" xml:space="preserve"><value>0 desativa «Memorizar este dispositivo». No máximo, 90 dias.</value></data>
   <data name="SignInPolicyCoverage" xml:space="preserve"><value>Contas locais com segundo fator: {0} de {1}.</value></data>
   <data name="SignInPolicyScope" xml:space="preserve"><value>Aplica-se apenas a contas locais. As contas do fornecedor de identidade iniciam sessão nesse fornecedor; as chaves de API e os tokens OAuth dos clientes MCP não são afetados.</value></data>
   <data name="SignInPolicyMethods" xml:space="preserve"><value>Métodos permitidos</value></data>
@@ -5396,7 +5398,7 @@
   <data name="Svc_SmsTwilioAccountInvalid" xml:space="preserve"><value>Introduza o SID da conta Twilio (começa por AC).</value></data>
   <data name="Svc_SmsTwilioFromInvalid" xml:space="preserve"><value>Introduza o remetente como número de telefone em formato internacional ou como SID de um serviço de mensagens (MG…).</value></data>
   <data name="Svc_SmsHttpUrlInvalid" xml:space="preserve"><value>Introduza um URL https absoluto sem nome de utilizador nem palavra-passe (http apenas para esta máquina).</value></data>
-  <data name="Svc_SmsHttpHeaderInvalid" xml:space="preserve"><value>O nome do cabeçalho só pode conter letras, algarismos, '-' e '_'.</value></data>
+  <data name="Svc_SmsHttpHeaderInvalid" xml:space="preserve"><value>O nome do cabeçalho só pode conter letras, dígitos, '-' e '_'.</value></data>
   <data name="Svc_SmsHttpNeedsPlaceholders" xml:space="preserve"><value>O URL ou o corpo têm de conter os dois marcadores de posição: o número de telefone e o texto.</value></data>
   <data name="Svc_SmsSecretInvalid" xml:space="preserve"><value>O segredo não pode conter quebras de linha nem caracteres de controlo.</value></data>
   <data name="Svc_SmsTestFailed" xml:space="preserve"><value>Não foi possível enviar o SMS de teste: {0}</value></data>
@@ -5446,7 +5448,7 @@
   <data name="SmsPhoneHint" xml:space="preserve"><value>Formato internacional com indicativo do país, p. ex., +41 79 123 45 67.</value></data>
   <data name="SmsProviderTitle" xml:space="preserve"><value>Fornecedor de SMS</value></data>
   <data name="SmsProviderHint" xml:space="preserve"><value>Envia os códigos SMS. Os códigos por SMS só são disponibilizados depois de um SMS de teste com as definições atuais ter sido bem-sucedido.</value></data>
-  <data name="SmsWeakestFactor" xml:space="preserve"><value>O SMS é o segundo fator mais fraco: os números podem ser tomados (troca de cartão SIM) e as mensagens intercetadas. Está desativado por predefinição e nunca é o único segundo fator dos administradores.</value></data>
+  <data name="SmsWeakestFactor" xml:space="preserve"><value>O SMS é o segundo fator mais fraco: os números podem ser usurpados (troca de cartão SIM) e as mensagens intercetadas. Está desativado por predefinição e nunca é o único segundo fator dos administradores.</value></data>
   <data name="SmsProvider" xml:space="preserve"><value>Fornecedor</value></data>
   <data name="SmsProviderNone" xml:space="preserve"><value>Nenhum (SMS desativado)</value></data>
   <data name="SmsProviderHttp" xml:space="preserve"><value>Gateway HTTP</value></data>
