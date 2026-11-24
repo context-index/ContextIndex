@@ -92,9 +92,12 @@ public sealed class PasswordResetEmailTests
         var events = await scope.ServiceProvider.GetRequiredService<IIdentityDb>().AuditEvents.AsNoTracking().ToListAsync();
         Assert.Contains(events, e => e.Action == "notifications.email-tested" && e.Success);
         Assert.Contains(events, e => e.Action == "notifications.email-tested" && !e.Success);
-        Assert.Contains(events, e => e.Action == "notifications.settings-updated" && e.Details!.Contains("email.allowPasswordReset: true -> false", StringComparison.Ordinal));
+        // One entry per SMTP test: the specific one, not also the generic test-send entry.
+        Assert.Equal(2, events.Count(e => e.Action == "notifications.email-tested"));
+        Assert.DoesNotContain(events, e => e.Action == "notifications.test-sent" && e.Target == NotificationChannels.Email);
+        Assert.Contains(events, e => e.Action == "notifications.settings-updated" && e.Details!.Contains("email.allowPasswordReset: true → false", StringComparison.Ordinal));
         Assert.Contains(events, e => e.Action == "notifications.settings-updated"
-                                     && e.Details!.Contains("email.fromAddress: contextindex@example.com -> other@example.com", StringComparison.Ordinal));
+                                     && e.Details!.Contains("email.fromAddress: contextindex@example.com → other@example.com", StringComparison.Ordinal));
     }
 
     [Fact]

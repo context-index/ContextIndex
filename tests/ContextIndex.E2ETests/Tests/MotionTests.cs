@@ -203,6 +203,56 @@ public sealed class MotionTests(AssistantServerFixture fixture, PlaywrightFixtur
     }
 
     [Fact]
+    public async Task The_logs_live_tail_breathes_and_the_observability_export_says_it_is_live_or_failing()
+    {
+        await GotoAsync("/admin/logs");
+        await Expect(Page.GetByTestId("logs-live")).ToHaveCountAsync(0);
+        await Page.GetByTestId("logs-tail").ClickAsync();
+        var live = Page.GetByTestId("logs-live");
+        await Expect(live).ToHaveAttributeAsync("data-motion", "breathe");
+        await Expect(live).ToHaveAttributeAsync("data-state", "live");
+        await Expect(live).ToContainTextAsync("Live tail");
+        await Page.GetByTestId("logs-tail").ClickAsync();
+        await Expect(live).ToHaveCountAsync(0);
+
+        await GotoAsync("/admin/observability");
+        var state = Page.GetByTestId("obs-export-state");
+        await Expect(state).ToBeVisibleAsync();
+        // Not exporting here: a still status chip; while it exports without errors it is the breathing mark (A3).
+        var motion = await state.GetAttributeAsync("data-motion");
+        Assert.True(motion is null or "breathe", $"unexpected export state {motion}");
+        await AssertHealthyAsync();
+    }
+
+    [Fact]
+    public async Task A_sign_in_form_turns_its_button_busy_until_the_next_page_arrives()
+    {
+        await SwitchUserAsync(null, null);
+        await Page.GotoAsync("/account/login");
+        await Page.Locator("#userName").FillAsync(AppServer.AdminUser);
+        await Page.Locator("#password").FillAsync("not-the-password");
+        // The post goes to a hidden frame, so this page stays and shows what the user sees until the next page arrives.
+        await Page.EvaluateAsync("""
+            () => {
+                const sink = document.createElement('iframe');
+                sink.name = 'ci-test-sink';
+                sink.hidden = true;
+                document.body.append(sink);
+                document.querySelector('.ci-auth-card form').target = 'ci-test-sink';
+            }
+            """);
+        var submit = Page.Locator(".ci-auth-card form button[type=submit]").First;
+        await Expect(submit).Not.ToHaveAttributeAsync("aria-busy", "true");
+        await submit.ClickAsync();
+        await Expect(submit).ToHaveAttributeAsync("aria-busy", "true");
+        await Expect(submit.Locator("[data-motion=frame-sweep]")).ToBeAttachedAsync();
+        Assert.Contains("is-mono", await submit.Locator("[data-motion=frame-sweep]").GetAttributeAsync("class"));
+        // A real submission: the next page has a fresh, idle button.
+        await Page.GotoAsync("/account/login");
+        await Expect(Page.Locator(".ci-auth-card form button[type=submit]").First).Not.ToHaveAttributeAsync("aria-busy", "true");
+    }
+
+    [Fact]
     public async Task Pages_show_the_index_scan_and_data_views_the_skeleton_while_they_load()
     {
         await GotoAsync("/");

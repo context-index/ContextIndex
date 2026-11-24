@@ -93,6 +93,7 @@ public sealed class NotificationDispatcher(
     internal async Task<DeliveryResult> DeliverAsync(INotificationsDb db, NotificationDelivery delivery, CancellationToken cancellationToken)
     {
         DeliveryResult result;
+        var deliveryStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -131,7 +132,15 @@ public sealed class NotificationDispatcher(
             delivery.LastError = result.Error;
             logger.LogWarning("Notification delivery {Id} ({Type}, {Channel}) failed: {Error}", delivery.Id, delivery.EventType, delivery.Channel, result.Error);
         }
+        ContextIndex.Core.Diagnostics.ProductMetrics.Delivery(delivery.Channel, delivery.Status, System.Diagnostics.Stopwatch.GetElapsedTime(deliveryStarted).TotalSeconds);
         await db.SaveChangesAsync(CancellationToken.None);
+        if (delivery.Status == DeliveryStatus.Failed)
+            await AuditAsync(new Core.Auditing.AuditEvent
+            {
+                Actor = Core.Auditing.AuditActor.System.Actor, Action = "notifications.delivery-failed", Success = false,
+                Target = delivery.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                Details = $"type: {delivery.EventType}; channel: {delivery.Channel}; to: {delivery.Target}; attempts: {delivery.Attempts}; error: {result.Error}",
+            });
         return result;
     }
 
@@ -156,8 +165,26 @@ public sealed class NotificationDispatcher(
         var cutoff = now.AddDays(-settings.Delivery.RetentionDays);
         await using var scope = scopeFactory.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<INotificationsDb>();
-        return await db.NotificationDeliveries
+        var deleted = await db.NotificationDeliveries
             .Where(d => d.CreatedAt < cutoff && (d.Status == DeliveryStatus.Sent || d.Status == DeliveryStatus.Failed || d.Status == DeliveryStatus.Suppressed))
             .ExecuteDeleteAsync(cancellationToken);
+        if (deleted > 0)
+            await AuditAsync(new Core.Auditing.AuditEvent
+            {
+                Actor = Core.Auditing.AuditActor.System.Actor, Action = "notifications.deliveries-pruned", Target = "deliveries",
+                Details = $"deleted: {deleted}; older than {settings.Delivery.RetentionDays} days",
+            });
+        return deleted;
+    }
+
+    /// <summary>Writes a system audit entry; a failing audit log never stops the delivery loop.</summary>
+    private async Task AuditAsync(Core.Auditing.AuditEvent auditEvent)
+    {
+        try
+        {
+            await using var scope = scopeFactory.CreateAsyncScope();
+            if (scope.ServiceProvider.GetService<Core.Auditing.IAuditLog>() is { } audit) await audit.WriteAsync(auditEvent, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { logger.LogWarning(ex, "Audit entry {Action} could not be written", auditEvent.Action); }
     }
 }

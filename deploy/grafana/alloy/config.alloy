@@ -1,0 +1,36 @@
+// Grafana Alloy instead of the OpenTelemetry Collector (same ports, same destinations). Without Docker:
+//   alloy run deploy/grafana/alloy/config.alloy
+// The destinations below are Prometheus, Loki and Tempo on this machine. For Grafana Cloud, use one otelcol.exporter.otlphttp with the
+// stack's OTLP endpoint and otelcol.auth.basic (instance id and access token) for all three signals.
+otelcol.receiver.otlp "default" {
+  grpc { endpoint = "0.0.0.0:4317" }
+  http { endpoint = "0.0.0.0:4318" }
+  output {
+    metrics = [otelcol.processor.batch.default.input]
+    logs    = [otelcol.processor.batch.default.input]
+    traces  = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  output {
+    metrics = [otelcol.exporter.otlphttp.prometheus.input]
+    logs    = [otelcol.exporter.otlphttp.loki.input]
+    traces  = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+otelcol.exporter.otlphttp "prometheus" {
+  client { endpoint = "http://localhost:9090/api/v1/otlp" }
+}
+
+otelcol.exporter.otlphttp "loki" {
+  client { endpoint = "http://localhost:3100/otlp" }
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "localhost:14317"
+    tls { insecure = true }
+  }
+}

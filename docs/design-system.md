@@ -150,8 +150,8 @@ in plain CSS and SVG (SMIL only for `Orbit` and `SparkMorph`), in `wwwroot/css/m
 | # | Component | Meaning | Where |
 |---|---|---|---|
 | A1 | `IndexScan` | Generic loading: the index lines draw in | Page and section loading (`Block`), the first load after sign-in (`Routes` *Authorizing*), more lines of a document, a download being verified |
-| A2 | `FrameSweep` | Busy button / short inline wait | `Button Loading` (mono, in the button's colour), path checks, the global search's *Searching*, the chat's queue, model load and tool lookups |
-| A3 | `Breathe` | Live / healthy | System monitor live view, a project in watch mode (*Watching for changes*), the remote MCP endpoint (*Listening for MCP clients*) |
+| A2 | `FrameSweep` | Busy button / short inline wait | `Button Loading` (mono, in the button's colour; also the log e-mail, exports and sign-in methods), the submit button of the static account pages after a post (sign-in, two-factor, sign-in link, recovery, setup: `js/motion.js` copies the layout's `#ci-busy-mark`), path checks, the global search's *Searching*, the chat's queue, model load and tool lookups |
+| A3 | `Breathe` | Live / healthy | System monitor live view, the Logs live tail, Observability *Exporting*, a project in watch mode (*Watching for changes*), the remote MCP endpoint (*Listening for MCP clients*) |
 | A4 | `Orbit` | Background activity | `StatusChip Running` (indexing runs, also scheduled ones; model instances loading) |
 | A5 | `SparkMorph` | An answer starts | The avatar of the answer being written: the brand dot turns into the assistant's sparkle, then pulses |
 | A6 | `Assemble` | App start | The first-run setup while the server restarts with the chosen database |

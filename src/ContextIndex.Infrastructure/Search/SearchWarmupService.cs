@@ -123,7 +123,7 @@ public sealed class SearchWarmupService(
         var groups = new Dictionary<string, (OnnxEmbeddingProvider Provider, List<string> Projects)>(StringComparer.Ordinal);
         foreach (var project in projects)
         {
-            if (await embeddings.GetProviderForProjectAsync(project, cancellationToken) is not OnnxEmbeddingProvider provider) continue;
+            if (MeteredEmbeddingProvider.Unwrap(await embeddings.GetProviderForProjectAsync(project, cancellationToken)) is not OnnxEmbeddingProvider provider) continue;
             if (!groups.TryGetValue(provider.ModelKey, out var group)) groups[provider.ModelKey] = group = (provider, []);
             group.Projects.Add(project);
         }

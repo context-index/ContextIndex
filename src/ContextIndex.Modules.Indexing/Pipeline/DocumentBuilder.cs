@@ -112,7 +112,7 @@ public static partial class DocumentBuilder
             BuildSearchText(title, chunk.HeadingPath, chunk.Text, ordinal == 0 ? path : null),
             EmbeddingText.Hash(embeddingText),
             chunk.HeadingPath,
-            Math.Max(1, embeddingText.Length / 4));
+            EmbeddingText.EstimateTokens(embeddingText));
     }
 
     /// <summary>

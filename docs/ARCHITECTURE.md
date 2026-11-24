@@ -40,9 +40,10 @@ src/
    only after a complete scan; renames are detected by content hash (embeddings are reused).
 3. **Analysis** — applicable analyzers run in isolation (timeouts, circuit breaker); fenced code blocks and HTML blocks are routed to
    fragment analyzers (SQL, Mermaid, HTML). Corpus analyzers (Roslyn) re-run over a folder when any of its files changed.
-   Each analyzer reports entities, relations (with certainty), sections and chunks with exact line ranges. Languages without a
-   dedicated analyzer (TypeScript, Python, Java, Go, Rust, ...) are handled by the structural `code` analyzer and configuration
-   formats by the `config` analyzer; the supported languages and the depth of each are listed in [ANALYZERS.md](ANALYZERS.md).
+   Each analyzer reports entities, relations (with certainty), sections and chunks with exact line ranges. Languages with a
+   Tree-sitter grammar (TypeScript, Python, Java, Go, Rust, C/C++, ...) are handled by the `tree-sitter` analyzer and their calls across
+   files by the `tree-sitter-calls` corpus analyzer, the other languages (Kotlin, Swift, PowerShell, ...) by the structural `code`
+   analyzer, which is also the Tree-sitter analyzer's fallback, and configuration formats by the `config` analyzer; the supported languages and the depth of each are listed in [ANALYZERS.md](ANALYZERS.md).
    The C# corpus analyzer is incremental (`IIncrementalCorpusAnalyzer`): it still compiles every file of the folder, but after a
    change it extracts facts again only for the changed files and the files that name a changed declaration. It compares the
    previous and current *declaration surface* (signatures, attributes, field initializers; no bodies, comments or whitespace):

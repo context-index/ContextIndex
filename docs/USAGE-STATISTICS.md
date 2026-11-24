@@ -40,9 +40,47 @@ One JSON document per report, signed with the installation's secret (`X-ContextI
 | `installationId` | A random id issued by the receiver at the first send (`null` before). |
 | `installation` | Version, channel, operating system, architecture, container, deployment mode (`local`/`central`), management database (`sqlite`/`postgresql`), CPU core class, memory class, GPUs as vendor/kind/memory class (never the model name), users per UI language. |
 | `state` | Number of projects, projects per knowledge database, files/chunks/entities/relations as classes (`0`, `1-9`, … `10m+`), projects per embedding model (catalog ids, `custom`, `none`), installed chat and embedding models (catalog ids, `custom`), number of approved plugins, whether request analytics are on. |
-| `buckets` | Hourly counters of closed hours (searches by channel and mode, API requests by route group and status class, MCP tool calls, index runs, chat answers and tokens per catalog model, model loads), hash-chained (`sequence`, `hour`, `previousHash`, `hash`). |
+| `buckets` | Hourly counters of closed hours (searches by channel and mode, API requests by route group and status class, MCP tool calls, index runs, embedded chunks and tokens per embedding model, chat answers and tokens per catalog model, model loads; see [Hourly counters](#hourly-counters)), hash-chained (`sequence`, `hour`, `previousHash`, `hash`). |
 | `chain` | The client's own check of the stored chain. |
 | `features` | Schema 2 only: the feature usage of a period, see below. |
+
+### Hourly counters (`buckets[].counters`)
+
+A counter key is `metric{dimension=value,…}` (dimensions sorted by name); names and values are lowercase ASCII from built-in lists
+(`src/ContextIndex.Infrastructure/UsageStatistics/UsageMetrics.cs`), zero counts are omitted. Model dimensions are catalog ids; anything
+else is only its kind, never a model name: chat models `local-custom`, `ollama`, `openai-compatible`, `other`; embedding models `custom`
+(also Ollama, OpenAI-compatible and plugin providers) or `none`. Index runs count in the hour they finished.
+
+| Metric | Dimensions | Counts |
+|---|---|---|
+| `api.requests` | `group`, `status` | HTTP API requests by route group and status class |
+| `mcp.tool_calls`, `mcp.tool_errors` | `tool`, `transport` | MCP tool calls and failed ones |
+| `mcp.http_requests` | `status` | HTTP requests to the MCP endpoint |
+| `search.requests`, `search.failures` | `channel`, `mode` | Searches and failed searches |
+| `search.latency` | `le`, `mode` | Search latency histogram (ms: 50, 100, 250, 500, 1000, 2500, inf) |
+| `index.runs` | `trigger` | Finished index runs |
+| `index.runs_failed`, `index.duration_ms`, `index.files_processed`, `index.chunks_written` | none | Failed runs, summed run time, files added/changed/renamed/deleted, chunks written |
+| `embedding.chunks_embedded` | `model` | Chunks embedded by the runs |
+| `embedding.tokens_embedded` | `model` | Tokens sent to the embedding model for those chunks (below) |
+| `chat.answers` | `model`, `status` | Chat answers |
+| `chat.conversations`, `chat.tokens_generated`, `chat.prompt_tokens` | `model` | New conversations, generated and prompt tokens |
+| `chat.tokens_per_second` | `le`, `model` | Generation speed histogram (5, 10, 20, 40, 80, inf) |
+| `chat.tools` | `kind` | Tool calls, web searches and answers that searched projects |
+| `ai.model_loads` | `device`, `model` | Local chat model loads by device class |
+| `ai.model_load_failures`, `ai.model_downloads` | `model` | Failed loads and installed chat models |
+
+**Embedding tokens** are the tokens of the inputs the model actually received (prefixes such as `passage: ` included), counted where they
+are known anyway, so counting costs nothing:
+
+| Provider | Source of the count |
+|---|---|
+| Local ONNX models (`onnx`) | Exact: the length of the token ids after truncation to the profile's *maximum input tokens*, special tokens included (padding of GPU batches is not counted). The ids are the ones computed for the inference; nothing is tokenized twice. |
+| Ollama | `prompt_eval_count` of the `/api/embed` answer. |
+| OpenAI-compatible servers | `usage.prompt_tokens` of the `/v1/embeddings` answer, else `usage.total_tokens`. |
+| Servers without a (positive) usage field, plugin providers | Estimated like the chunks' stored token estimate: about four characters per token of every input as sent. The server may truncate further, so the estimate can be higher than what it processed. |
+
+Each run stores its count (`ci_index_runs.TokensEmbedded`); runs recorded before the update count 0 and add no counter. Receivers accept
+the new counter without an update: they check the key grammar and value ranges, not a list of metric names.
 
 ### Feature usage (`features`, schema 2)
 
@@ -70,11 +108,11 @@ not know). Nothing else is ever counted. Tests check that every page route, MCP 
 
 | Category | Counted when | Names |
 |---|---|---|
-| `page:` | A page is opened (interactive navigation or a server-rendered page; the prerendering of an interactive page is not counted twice; a query string or fragment change is not a new page). | `/`, `/account/api-keys`, `/account/consent`, `/account/denied`, `/account/login`, `/account/notifications`, `/account/profile`, `/account/setup`, `/account/setup/usage-statistics`, `/account/usage`, `/admin/ai-models`, `/admin/ai-models/events`, `/admin/audit`, `/admin/database`, `/admin/database-connections`, `/admin/diagnostics`, `/admin/models`, `/admin/monitoring`, `/admin/notifications`, `/admin/oauth-clients`, `/admin/plugins`, `/admin/settings`, `/admin/updates`, `/admin/usage-statistics`, `/admin/users`, `/chat`, `/chat/{conversationid}`, `/developers`, `/documents/{id}`, `/error`, `/error/{statuscode}`, `/explore`, `/explore/entity`, `/explore/hierarchy`, `/explore/table`, `/graph`, `/graph/{view}`, `/impact`, `/indexing`, `/indexing/runs/{runid}`, `/monitoring/api`, `/monitoring/chat`, `/monitoring/mcp`, `/monitoring/models`, `/monitoring/search`, `/monitoring/system`, `/operations`, `/projects`, `/projects/new`, `/projects/{id}`, `/projects/{id}/statistics`, `/release-notes`, `/reports`, `/search`, `/support`, `/ui-kit` |
+| `page:` | A page is opened (interactive navigation or a server-rendered page; the prerendering of an interactive page is not counted twice; a query string or fragment change is not a new page). | `/`, `/account/api-keys`, `/account/consent`, `/account/denied`, `/account/login`, `/account/notifications`, `/account/profile`, `/account/setup`, `/account/setup/usage-statistics`, `/account/usage`, `/admin/ai-models`, `/admin/ai-models/events`, `/admin/audit`, `/admin/database`, `/admin/database-connections`, `/admin/diagnostics`, `/admin/logs`, `/admin/models`, `/admin/monitoring`, `/admin/notifications`, `/admin/oauth-clients`, `/admin/observability`, `/admin/plugins`, `/admin/settings`, `/admin/updates`, `/admin/usage-statistics`, `/admin/users`, `/chat`, `/chat/{conversationid}`, `/developers`, `/documents/{id}`, `/error`, `/error/{statuscode}`, `/explore`, `/explore/entity`, `/explore/hierarchy`, `/explore/table`, `/graph`, `/graph/{view}`, `/impact`, `/indexing`, `/indexing/runs/{runid}`, `/monitoring/api`, `/monitoring/chat`, `/monitoring/mcp`, `/monitoring/models`, `/monitoring/search`, `/monitoring/system`, `/operations`, `/projects`, `/projects/new`, `/projects/{id}`, `/projects/{id}/statistics`, `/release-notes`, `/reports`, `/search`, `/support`, `/ui-kit` |
 | `feature:` | A feature is used from the web UI, the HTTP API or the CLI (MCP clients are counted per tool instead). | `search.hybrid`, `search.keyword`, `search.semantic`, `search.none` (search by the mode actually used), `quick-search` (Ctrl+K), `document.open`, `knowledge-explorer.entity`, `knowledge-explorer.dependencies`, `knowledge-explorer.table`, `impact-analysis`, `graph-explorer.files`, `graph-explorer.architecture`, `graph-explorer.knowledge`, `graph-explorer.cross-project`, `chat.local` (an answer of a model run by ContextIndex), `chat.remote` (Ollama or an OpenAI-compatible endpoint; never the model name), `report.html`, `report.pdf` (PDF export), `index.manual`, `index.schedule`, `index.watch`, `index.startup`, `index.api`, `index.cli`, `index.configuration-change`, `index.storage-migration` (finished index runs by trigger) |
 | `mcp:` | A built-in MCP tool is called (stdio and HTTP). | `analyze_impact`, `find_entities`, `get_architecture_map`, `get_cross_project_map`, `get_document`, `get_document_hierarchy`, `get_entity_relationships`, `get_file_dependencies`, `get_impact_diagram`, `get_indexing_status`, `get_project_information`, `get_project_structure`, `get_table_details`, `search_knowledge`, `trace_dependencies` |
 | `api:` | A successful (2xx/3xx) HTTP API call, by the route group of the matched endpoint's template (never the URL). | `account`, `admin`, `chat`, `document`, `documents`, `entities`, `graph`, `health`, `hierarchy`, `indexing`, `manage`, `monitoring`, `projects`, `reports`, `search`, `tables` |
-| `cli:` | A CLI command that opens the database runs (the name only, never its arguments; `version` and `service` are not counted). | `backup`, `index`, `info`, `mcp`, `migrate`, `models`, `plugins`, `projects`, `reset-password`, `search`, `setup-admin`, `unlock` |
+| `cli:` | A CLI command that opens the database runs (the name only, never its arguments; `version` and `service` are not counted). | `backup`, `index`, `info`, `mcp`, `migrate`, `models`, `plugins`, `projects`, `reset-password`, `reset-sign-in-methods`, `search`, `setup-admin`, `unlock` |
 | `error:` | The web UI shows an error, by kind (never the message). | `validation`, `not-found`, `access-denied`, `ambiguous`, `rejected` (another refusal by ContextIndex), `unexpected` |
 | `theme:` | An interactive session starts, by its theme. | `dark`, `light` |
 | `language:` | An interactive session starts, by its UI language. | `ar`, `de`, `el`, `en`, `es`, `fr`, `it`, `pt`, `tr` |
@@ -94,7 +132,8 @@ not know). Nothing else is ever counted. Tests check that every page route, MCP 
     "entities": "10k-99k", "relations": "10k-99k", "embeddingModels": { "multilingual-e5-small": 3 }, "installedChatModels": ["qwen3-4b-q4km"],
     "installedEmbeddingModels": ["multilingual-e5-small"], "approvedPlugins": 0, "requestAnalytics": true },
   "buckets": [{ "sequence": 41, "hour": "2026-11-23T08:00:00Z", "previousHash": "…", "hash": "…",
-    "counters": { "search.requests{channel=ui,mode=hybrid}": 4 } }],
+    "counters": { "embedding.chunks_embedded{model=multilingual-e5-small}": 120,
+      "embedding.tokens_embedded{model=multilingual-e5-small}": 31744, "search.requests{channel=ui,mode=hybrid}": 4 } }],
   "chain": { "verified": true },
   "features": {
     "from": "2026-11-22T14:03:40Z",

@@ -74,11 +74,14 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     /// <summary>True once this instance initialized the native runtime (tests assert that startup and status calls never do).</summary>
     public bool NativeRuntimeTouched { get; private set; }
 
-    /// <summary>Total memory available to the process (physical memory or the container limit).</summary>
-    public static long AvailableMemoryBytes => GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
-
-    /// <summary>The system memory for the integrated-GPU cap and the memory budget (replaceable in tests).</summary>
+    /// <summary>The system memory for the integrated-GPU cap, the memory budget and the memory check before a load (replaceable in tests).</summary>
     public Func<SystemMemory> SystemMemoryProvider { get; set; } = SystemMemory.Current;
+
+    /// <summary>
+    /// Total memory available to the process (physical memory or the container limit), read from <see cref="SystemMemoryProvider"/> so that
+    /// the check before a load and the placement planner see the same machine.
+    /// </summary>
+    public long AvailableMemoryBytes => SystemMemoryProvider().TotalBytes;
 
     public SystemMemory Memory() => SystemMemoryProvider();
 

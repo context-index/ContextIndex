@@ -37,7 +37,7 @@ public static class UsageStatisticsEndpoints
                 var scope = await http.GetAccessScopeAsync();
                 return Results.Ok(await service.SetEnabledAsync(request.Enabled, scope.DisplayName, scope.UserId, UsageAuditChannels.Api, http.RequestAborted));
             })
-            .WithSummary("Turn usage statistics on or off (audited). Off stops collecting and sending at once.")
+            .Audited("usage-statistics.enabled", "usage statistics").WithSummary("Turn usage statistics on or off (audited). Off stops collecting and sending at once.")
             .Produces<UsageStatisticsStatus>();
 
         usage.MapPut("/feature-usage", async (HttpContext http, UsageStatisticsService service, UsageStatisticsFeatureUsageRequest request) =>
@@ -45,7 +45,7 @@ public static class UsageStatisticsEndpoints
                 var scope = await http.GetAccessScopeAsync();
                 return Results.Ok(await service.SetFeatureUsageAsync(request.Enabled, scope.DisplayName, scope.UserId, UsageAuditChannels.Api, http.RequestAborted));
             })
-            .WithSummary("Include feature usage in the reports or not (audited; on by default). Off discards the feature usage counts at once; the basic statistics continue.")
+            .Audited("usage-statistics.feature-usage-enabled", "usage statistics").WithSummary("Include feature usage in the reports or not (audited; on by default). Off discards the feature usage counts at once; the basic statistics continue.")
             .Produces<UsageStatisticsStatus>();
 
         usage.MapPost("/send", async (HttpContext http, UsageStatisticsService service) =>
@@ -61,7 +61,7 @@ public static class UsageStatisticsEndpoints
                         extensions: new Dictionary<string, object?> { ["code"] = ex.Code });
                 }
             })
-            .WithSummary("Send the pending buckets now (audited). 409 with the code usage-statistics-disabled or usage-statistics-no-endpoint.")
+            .Audited("usage-statistics.sent", "usage statistics").WithSummary("Send the pending buckets now (audited). 409 with the code usage-statistics-disabled or usage-statistics-no-endpoint.")
             .Produces<UsageStatisticsStatus>();
 
         usage.MapDelete("/data", async (HttpContext http, UsageStatisticsService service) =>
@@ -70,7 +70,7 @@ public static class UsageStatisticsEndpoints
                 await service.DeleteLocalDataAsync(scope.DisplayName, scope.UserId, UsageAuditChannels.Api, http.RequestAborted);
                 return Results.NoContent();
             })
-            .WithSummary("Delete the local usage statistics (sent and unsent buckets) and start a new chain (audited).")
+            .Audited("usage-statistics.deleted", "usage statistics").WithSummary("Delete the local usage statistics (sent and unsent buckets) and start a new chain (audited).")
             .Produces(StatusCodes.Status204NoContent);
         return app;
     }

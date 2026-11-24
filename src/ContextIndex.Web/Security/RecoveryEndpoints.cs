@@ -42,7 +42,7 @@ public static class RecoveryEndpoints
             if (!await recovery.ConfirmAsync(userId, batch, http.RequestAborted))
                 return Results.LocalRedirect(RecoveryCodeGateMiddleware.PagePath + "?error=outdated&" + query);
             return Results.LocalRedirect(setup == "1" ? SetupEmailPath : AccountEndpoints.SafeReturnUrl(returnUrl));
-        }).RequireAuthorization(Modules.Identity.Policies.Interactive);
+        }).Audited("user.recovery-codes-saved").RequireAuthorization(Modules.Identity.Policies.Interactive);
 
         // A new password with a recovery code (local accounts).
         account.MapPost("/recover", async (PasswordRecoveryService recovery, SetupDatabaseResults results, HttpContext http, IAuditLog audit, [FromForm] string? userName,
@@ -63,7 +63,7 @@ public static class RecoveryEndpoints
                 PasswordRecoveryOutcome.PasswordRejected => Results.LocalRedirect(RecoverPath + "?error=password&details=" + results.Add(new SetupDatabaseEntry { Errors = result.Errors })),
                 _ => Results.LocalRedirect(RecoverPath + "?error=invalid"),
             };
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("user.recovery-code-used").RequireRateLimiting(RateLimiting.AuthPolicy);
 
         // "Forgot password?": the same answer whether an account exists or not.
         account.MapPost("/forgot-password", async (HttpContext http, PasswordResetMailer mailer, ContextIndexOptions options, IAuditLog audit,
@@ -76,7 +76,7 @@ public static class RecoveryEndpoints
                 await audit.WriteAsync(new AuditEvent { Actor = Short(nameOrEmail), Action = "user.password-reset-requested", Success = false,
                     Details = "password reset by e-mail is not available (e-mail not set up, not tested or switched off); nothing sent; channel=ui" });
             return Results.LocalRedirect(ForgotPath + (queued ? "?sent=1" : "?error=unavailable"));
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("user.password-reset-requested").RequireRateLimiting(RateLimiting.AuthPolicy);
 
         // The e-mail link's form.
         account.MapPost("/reset-password", async (PasswordRecoveryService recovery, SetupDatabaseResults results, HttpContext http, IAuditLog audit,
@@ -96,7 +96,7 @@ public static class RecoveryEndpoints
                 PasswordRecoveryOutcome.PasswordRejected => Results.LocalRedirect(again + "&error=password&details=" + results.Add(new SetupDatabaseEntry { Errors = result.Errors })),
                 _ => Results.LocalRedirect(ResetPath + "?error=invalid"),
             };
-        }).RequireRateLimiting(RateLimiting.AuthPolicy);
+        }).Audited("user.password-reset-by-email").RequireRateLimiting(RateLimiting.AuthPolicy);
 
         // First-run setup, optional e-mail step: save the SMTP settings and send a test message (or skip).
         account.MapPost("/setup/email", async (HttpContext http, NotificationAdminService notifications, NotificationSettingsStore store, SetupEmailResults results,
@@ -150,7 +150,7 @@ public static class RecoveryEndpoints
                 entry = entry with { Errors = [ex.Message] };
             }
             return Results.LocalRedirect(SetupEmailPath + "?result=" + results.Add(entry));
-        }).RequireAuthorization(Modules.Identity.Policies.Administrator);
+        }).Audited("notifications.settings-updated", "setup e-mail").RequireAuthorization(Modules.Identity.Policies.Administrator);
     }
 
     /// <summary>

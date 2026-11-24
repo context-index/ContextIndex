@@ -98,6 +98,43 @@ public sealed class CliTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task Commands_that_change_state_are_audited_as_the_operating_system_user_on_the_cli_channel()
+    {
+        var sources = Path.Combine(data, "..", Path.GetFileName(data) + "-audited");
+        Directory.CreateDirectory(sources);
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(sources, "readme.md"), "# Audited from the command line\n", TestContext.Current.CancellationToken);
+            foreach (var arguments in new[]
+                     {
+                         new[] { "projects", "add", "cli-audited", "--folder", $"docs={Path.GetFullPath(sources)};git=none;kind=documentation" },
+                         ["index", "cli-audited"], ["backup", "--management-only"],
+                     })
+            {
+                var result = await CliRunner.RunAsync(data, null, arguments);
+                Assert.True(result.ExitCode == 0, string.Join(" ", arguments) + ": " + result.Error);
+            }
+            var rows = new List<(string Actor, string? ActorId, string? Channel, string Action)>();
+            await using (var connection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(data, "contextindex.db")};Pooling=False"))
+            {
+                await connection.OpenAsync(TestContext.Current.CancellationToken);
+                await using var command = connection.CreateCommand();
+                command.CommandText = "SELECT Actor, ActorId, Channel, Action FROM ci_audit_events ORDER BY Id";
+                await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
+                while (await reader.ReadAsync(TestContext.Current.CancellationToken))
+                    rows.Add((reader.GetString(0), reader.IsDBNull(1) ? null : reader.GetString(1), reader.IsDBNull(2) ? null : reader.GetString(2), reader.GetString(3)));
+            }
+            var expected = "cli:" + Environment.UserName;
+            foreach (var action in new[] { "project.created", "indexing.run-queued", "indexing.run-finished", "backup.created" })
+                Assert.Contains(rows, r => r.Action == action && r.Actor == expected && r.Channel == "cli" && r.ActorId is null);
+        }
+        finally
+        {
+            TestPaths.TryDeleteDirectory(sources);
+        }
+    }
+
     [Theory]
     [InlineData("docs=/tmp;colour=red", "unknown part 'colour='")]
     [InlineData("docs=/tmp;code", "'code' must look like key=value")]

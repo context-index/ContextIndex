@@ -64,6 +64,11 @@ public static partial class UsageMetrics
     public const string IndexChunks = "index.chunks_written";
     /// <summary>Chunks embedded: <c>model</c> (embedding catalog id or custom).</summary>
     public const string EmbeddingChunks = "embedding.chunks_embedded";
+    /// <summary>
+    /// Tokens sent to the embedding model for those chunks: <c>model</c> (as <see cref="EmbeddingChunks"/>). Exact for local ONNX models and
+    /// servers that return their usage, estimated otherwise (<see cref="ContextIndex.Core.Indexing.EmbeddingTokenSource"/>).
+    /// </summary>
+    public const string EmbeddingTokens = "embedding.tokens_embedded";
     /// <summary>Chat answers: <c>model</c> (chat catalog id, local-custom, ollama, openai-compatible, other), <c>status</c>.</summary>
     public const string ChatAnswers = "chat.answers";
     /// <summary>New chat conversations: <c>model</c>.</summary>
@@ -86,7 +91,7 @@ public static partial class UsageMetrics
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
     {
         ApiRequests, McpToolCalls, McpToolErrors, McpHttpRequests, SearchRequests, SearchFailures, SearchLatency, IndexRuns, IndexRunsFailed,
-        IndexDurationMs, IndexFiles, IndexChunks, EmbeddingChunks, ChatAnswers, ChatConversations, ChatTokensGenerated, ChatPromptTokens,
+        IndexDurationMs, IndexFiles, IndexChunks, EmbeddingChunks, EmbeddingTokens, ChatAnswers, ChatConversations, ChatTokensGenerated, ChatPromptTokens,
         ChatTokensPerSecond, ChatTools, ModelLoads, ModelLoadFailures, ModelDownloads,
     };
 

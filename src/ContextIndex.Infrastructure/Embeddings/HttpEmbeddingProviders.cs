@@ -1,12 +1,18 @@
 using System.Net.Http.Json;
 using System.Numerics.Tensors;
 using System.Text.Json;
+using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Text;
 
 namespace ContextIndex.Infrastructure.Embeddings;
 
 /// <summary>Shared logic for HTTP embedding servers. Endpoints must be loopback unless the profile explicitly allows remote hosts.</summary>
-public abstract class HttpEmbeddingProviderBase : IEmbeddingProvider
+/// <remarks>
+/// Token counts (<see cref="EmbedCountingTokensAsync"/>): the usage the server returns for the request when it returns one (a positive
+/// number), otherwise <see cref="EmbeddingText.EstimateTokens"/> of every input as sent (prefix included, after the 8,000-character cut).
+/// </remarks>
+public abstract class HttpEmbeddingProviderBase : ITokenCountingEmbeddingProvider
 {
     protected HttpEmbeddingProviderBase(EmbeddingProfile profile, HttpClient client, string defaultEndpoint)
     {
@@ -32,7 +38,7 @@ public abstract class HttpEmbeddingProviderBase : IEmbeddingProvider
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             cts.CancelAfter(TimeSpan.FromSeconds(10));
-            var vectors = await EmbedCoreAsync(["availability check"], cts.Token);
+            var (vectors, _) = await EmbedCoreAsync(["availability check"], cts.Token);
             return vectors.Count == 1 ? new EmbeddingAvailability(true, $"{Endpoint} reachable.") : new EmbeddingAvailability(false, "Unexpected response.");
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException or JsonException)
@@ -41,11 +47,14 @@ public abstract class HttpEmbeddingProviderBase : IEmbeddingProvider
         }
     }
 
-    public async Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken) =>
+        (await EmbedCountingTokensAsync(inputs, purpose, cancellationToken)).Vectors;
+
+    public async Task<EmbeddingCallResult> EmbedCountingTokensAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
     {
         var prefix = purpose == EmbeddingPurpose.Query ? Profile.QueryPrefix : Profile.PassagePrefix;
         var prepared = inputs.Select(i => (prefix ?? "") + (i.Length > 8000 ? i[..8000] : i)).ToList();
-        var vectors = await EmbedCoreAsync(prepared, cancellationToken);
+        var (vectors, usage) = await EmbedCoreAsync(prepared, cancellationToken);
         if (vectors.Count != inputs.Count) throw new InvalidDataException("The embedding server returned an unexpected number of vectors.");
         foreach (var vector in vectors)
         {
@@ -55,39 +64,56 @@ public abstract class HttpEmbeddingProviderBase : IEmbeddingProvider
             var norm = TensorPrimitives.Norm(vector);
             if (norm > 0) TensorPrimitives.Divide(vector, norm, vector);
         }
-        return vectors;
+        return usage is > 0
+            ? new EmbeddingCallResult(vectors, usage.Value, EmbeddingTokenSource.Provider)
+            : new EmbeddingCallResult(vectors, prepared.Sum(t => (long)EmbeddingText.EstimateTokens(t)), EmbeddingTokenSource.Estimate);
     }
 
-    protected abstract Task<IReadOnlyList<float[]>> EmbedCoreAsync(IReadOnlyList<string> inputs, CancellationToken cancellationToken);
+    /// <summary>The vectors in input order and the input tokens the server reports for the request (null when it reports none).</summary>
+    protected abstract Task<(IReadOnlyList<float[]> Vectors, long? Tokens)> EmbedCoreAsync(IReadOnlyList<string> inputs, CancellationToken cancellationToken);
+
+    /// <summary>A positive integer at <paramref name="path"/> of the answer (for example <c>usage.prompt_tokens</c>), else null.</summary>
+    protected static long? UsageTokens(JsonElement root, params string[] path)
+    {
+        var element = root;
+        foreach (var name in path)
+            if (element.ValueKind != JsonValueKind.Object || !element.TryGetProperty(name, out element)) return null;
+        return element.ValueKind == JsonValueKind.Number && element.TryGetInt64(out var value) && value > 0 ? value : null;
+    }
 }
 
-/// <summary>Ollama <c>/api/embed</c> (e.g. bge-m3, nomic-embed-text, mxbai-embed-large).</summary>
+/// <summary>Ollama <c>/api/embed</c> (e.g. bge-m3, nomic-embed-text, mxbai-embed-large); tokens from <c>prompt_eval_count</c>.</summary>
 public sealed class OllamaEmbeddingProvider(EmbeddingProfile profile, HttpClient client)
     : HttpEmbeddingProviderBase(profile, client, "http://127.0.0.1:11434")
 {
-    protected override async Task<IReadOnlyList<float[]>> EmbedCoreAsync(IReadOnlyList<string> inputs, CancellationToken cancellationToken)
+    protected override async Task<(IReadOnlyList<float[]> Vectors, long? Tokens)> EmbedCoreAsync(IReadOnlyList<string> inputs, CancellationToken cancellationToken)
     {
         using var response = await Client.PostAsJsonAsync(new Uri(Endpoint, "/api/embed"), new { model = Profile.Model, input = inputs, truncate = true }, cancellationToken);
         response.EnsureSuccessStatusCode();
         using var document = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
-        return document.RootElement.GetProperty("embeddings").EnumerateArray()
+        var vectors = document.RootElement.GetProperty("embeddings").EnumerateArray()
             .Select(v => v.EnumerateArray().Select(x => x.GetSingle()).ToArray()).ToList();
+        return (vectors, UsageTokens(document.RootElement, "prompt_eval_count"));
     }
 }
 
-/// <summary>OpenAI-compatible <c>/v1/embeddings</c> servers running locally (LM Studio, llama.cpp server, vLLM, LocalAI).</summary>
+/// <summary>
+/// OpenAI-compatible <c>/v1/embeddings</c> servers running locally (LM Studio, llama.cpp server, vLLM, LocalAI); tokens from
+/// <c>usage.prompt_tokens</c>, else <c>usage.total_tokens</c> (a server that answers with zeros is estimated).
+/// </summary>
 public sealed class OpenAiCompatibleEmbeddingProvider(EmbeddingProfile profile, HttpClient client)
     : HttpEmbeddingProviderBase(profile, client, "http://127.0.0.1:1234")
 {
-    protected override async Task<IReadOnlyList<float[]>> EmbedCoreAsync(IReadOnlyList<string> inputs, CancellationToken cancellationToken)
+    protected override async Task<(IReadOnlyList<float[]> Vectors, long? Tokens)> EmbedCoreAsync(IReadOnlyList<string> inputs, CancellationToken cancellationToken)
     {
         var path = Endpoint.AbsolutePath.TrimEnd('/').EndsWith("/v1", StringComparison.Ordinal) ? "embeddings" : "v1/embeddings";
         var baseUri = Endpoint.AbsoluteUri.EndsWith('/') ? Endpoint : new Uri(Endpoint.AbsoluteUri + "/");
         using var response = await Client.PostAsJsonAsync(new Uri(baseUri, path), new { model = Profile.Model, input = inputs }, cancellationToken);
         response.EnsureSuccessStatusCode();
         using var document = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
-        return document.RootElement.GetProperty("data").EnumerateArray()
+        var vectors = document.RootElement.GetProperty("data").EnumerateArray()
             .OrderBy(d => d.TryGetProperty("index", out var i) ? i.GetInt32() : 0)
             .Select(d => d.GetProperty("embedding").EnumerateArray().Select(x => x.GetSingle()).ToArray()).ToList();
+        return (vectors, UsageTokens(document.RootElement, "usage", "prompt_tokens") ?? UsageTokens(document.RootElement, "usage", "total_tokens"));
     }
 }

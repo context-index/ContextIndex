@@ -100,6 +100,8 @@ public sealed class IndexingCoordinator(
                     queued.FullRebuild = true;
                     await db.SaveChangesAsync(cancellationToken);
                 }
+                // A user's request that a queued run absorbs is still that user's action; the system's own triggers are not repeated.
+                if (!IndexRunAudit.IsSystemTrigger(trigger)) await AuditAsync(scope, IndexRunAudit.Queued(queued, merged: true), cancellationToken);
                 return queued;
             }
             var run = new IndexRun { ProjectId = projectId, Trigger = trigger, FullRebuild = fullRebuild, RequestedBy = requestedBy };
@@ -107,6 +109,7 @@ public sealed class IndexingCoordinator(
             await db.SaveChangesAsync(cancellationToken);
             await queue.Writer.WriteAsync(run.Id, cancellationToken);
             await PublishAsync(scope, new IndexRunQueued(run), cancellationToken);
+            await AuditAsync(scope, IndexRunAudit.Queued(run, merged: false), cancellationToken);
             logger.LogInformation("Queued indexing run {RunId} for {Project} ({Trigger}, full={Full})", run.Id, projectId, trigger, fullRebuild);
             return run;
         }
@@ -121,6 +124,11 @@ public sealed class IndexingCoordinator(
         if (running.TryGetValue(runId, out var cts))
         {
             await cts.CancelAsync();
+            if (running.ContainsKey(runId) && runningProjects.FirstOrDefault(p => p.Value == runId).Key is { } runningProject)
+            {
+                using var auditScope = scopeFactory.CreateScope();
+                await AuditAsync(auditScope, IndexRunAudit.Cancelled(runId, runningProject, running: true), cancellationToken);
+            }
             return true;
         }
         using var scope = scopeFactory.CreateScope();
@@ -131,6 +139,7 @@ public sealed class IndexingCoordinator(
         run.FinishedAt = DateTimeOffset.UtcNow;
         run.Summary = "Cancelled before start.";
         await db.SaveChangesAsync(cancellationToken);
+        await AuditAsync(scope, IndexRunAudit.Cancelled(runId, run.ProjectId, running: false), cancellationToken);
         return true;
     }
 
@@ -167,6 +176,7 @@ public sealed class IndexingCoordinator(
             }
             var queued = await db.IndexRuns.Where(r => r.Status == IndexRunStatus.Queued).OrderBy(r => r.QueuedAt).ToListAsync(stoppingToken);
             await db.SaveChangesAsync(stoppingToken);
+            foreach (var run in stale) await AuditAsync(scope, IndexRunAudit.Finished(run), stoppingToken);
             foreach (var run in queued) await queue.Writer.WriteAsync(run.Id, stoppingToken);
 
             if (!options.EnableBackgroundScheduling) return;
@@ -251,6 +261,7 @@ public sealed class IndexingCoordinator(
             run.FinishedAt = DateTimeOffset.UtcNow;
             await db.SaveChangesAsync(CancellationToken.None);
             await PublishAsync(scope, new IndexRunCompleted(run), CancellationToken.None);
+            await AuditAsync(scope, IndexRunAudit.Finished(run), CancellationToken.None);
             logger.LogInformation("Indexing run {RunId} for {Project} finished: {Status}. {Summary}", run.Id, run.ProjectId, run.Status, run.Summary);
         }
         finally
@@ -346,6 +357,7 @@ public sealed class IndexingCoordinator(
                         // A buffer overflow only loses events (the scan catches up); any other error stops the watcher: report it and set
                         // the watchers up again at the next scheduler cycle.
                         if (error is InternalBufferOverflowException) return;
+                        ContextIndex.Core.Diagnostics.ProductMetrics.WatchFailure(projectId);
                         watchProblems[projectId] = new WatchProblem(projectId, folderName,
                             ServiceMessages.Format(ServiceMessages.WatchStopped, folderName, error?.Message ?? "unknown error"), DateTimeOffset.UtcNow);
                         watchersDirty = true;
@@ -356,6 +368,7 @@ public sealed class IndexingCoordinator(
                 catch (Exception ex) when (ex is ArgumentException or IOException or PlatformNotSupportedException or UnauthorizedAccessException)
                 {
                     logger.LogWarning(ex, "Cannot watch folder {Folder} of {Project}", folder.Path, project.Id);
+                    ContextIndex.Core.Diagnostics.ProductMetrics.WatchFailure(project.Id);
                     problems[project.Id] = new WatchProblem(project.Id, folder.Name, WatchSetupMessage(folder.Name, ex), DateTimeOffset.UtcNow);
                 }
             }
@@ -383,6 +396,7 @@ public sealed class IndexingCoordinator(
     private void FireDebounced(string projectId)
     {
         if (debounce.TryRemove(projectId, out var timer)) timer.Dispose();
+        ContextIndex.Core.Diagnostics.ProductMetrics.WatchEvent(projectId);
         _ = Task.Run(async () =>
         {
             try { await EnqueueAsync(projectId, IndexTrigger.Watch, false, "watcher"); }
@@ -451,6 +465,13 @@ public sealed class IndexingCoordinator(
 
     private static Task PublishAsync<T>(IServiceScope scope, T domainEvent, CancellationToken cancellationToken) where T : IDomainEvent =>
         scope.ServiceProvider.GetService<IDomainEventPublisher>()?.PublishAsync(domainEvent, cancellationToken) ?? Task.CompletedTask;
+
+    /// <summary>Writes an indexing audit entry; a failing audit log is logged and never fails or blocks the run.</summary>
+    private async Task AuditAsync(IServiceScope scope, Core.Auditing.AuditEvent auditEvent, CancellationToken cancellationToken)
+    {
+        try { await IndexRunAudit.WriteAsync(scope.ServiceProvider, auditEvent, cancellationToken); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { logger.LogWarning(ex, "Audit entry {Action} could not be written", auditEvent.Action); }
+    }
 
     public override void Dispose()
     {

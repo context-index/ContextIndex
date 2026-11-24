@@ -30,6 +30,8 @@ public sealed class UsageRecorder : IUsageRecorder
     public void Record(UsageEvent usageEvent)
     {
         if (usageEvent.Detail?.Length > 500) usageEvent.Detail = usageEvent.Detail[..500];
+        if (usageEvent.Operation is "search" or "quick_search")
+            ContextIndex.Core.Diagnostics.ProductMetrics.Search(usageEvent.Mode, usageEvent.Channel, usageEvent.Success, usageEvent.ResultCount, usageEvent.DurationMs / 1000.0);
         channel.Writer.TryWrite(usageEvent);
     }
 }

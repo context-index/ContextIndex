@@ -81,6 +81,7 @@ public sealed partial class HttpTelemetryMiddleware(RequestDelegate next, Reques
             DurationMs = Stopwatch.GetElapsedTime(started).TotalMilliseconds,
             ProjectId = endpoint is null || !authenticated ? null : ProjectOf(context),
             UserId = authenticated ? user.FindFirstValue(ClaimTypes.NameIdentifier) : null,
+            UserName = authenticated && ContextIndex.Core.Diagnostics.TelemetryLabels.IncludeUserNames ? user.Identity?.Name : null,
             ApiKeyId = authenticated ? user.FindFirstValue(ContextIndexClaims.ApiKeyId) : null,
             ClientId = authenticated ? user.FindFirstValue(OAuthClientIdClaim) : null,
             AuthMethod = authenticated ? user.FindFirstValue(ContextIndexClaims.AuthMethod) ?? "other" : null,

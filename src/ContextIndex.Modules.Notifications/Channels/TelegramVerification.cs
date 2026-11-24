@@ -85,7 +85,7 @@ public sealed class TelegramVerification(
             var db = scope.ServiceProvider.GetRequiredService<INotificationsDb>();
             var now = time.GetUtcNow();
             var pending = await db.NotificationUserSettings.Where(s => s.TelegramCodeHash != null && s.TelegramCodeExpiresAt > now).ToListAsync(cancellationToken);
-            var connected = new List<(string ChatId, string Culture)>();
+            var connected = new List<(string ChatId, string Culture, string UserId)>();
             foreach (var update in updates)
             {
                 if (update.Text is not { } text || update.ChatId.Length == 0) continue;
@@ -101,12 +101,18 @@ public sealed class TelegramVerification(
                 match.TelegramCodeHash = null;
                 match.TelegramCodeExpiresAt = null;
                 match.UpdatedAt = now;
-                connected.Add((update.ChatId, match.Language ?? "en"));
+                connected.Add((update.ChatId, match.Language ?? "en", match.UserId));
                 logger.LogInformation("Telegram chat connected for user {UserId}", match.UserId);
             }
             await db.SaveChangesAsync(cancellationToken);
             await settingsStore.SetTelegramOffsetAsync(updates.Max(u => u.UpdateId) + 1, cancellationToken);
-            foreach (var (chatId, culture) in connected)
+            if (scope.ServiceProvider.GetService<Core.Auditing.IAuditLog>() is { } audit)
+                foreach (var (chatId, _, userId) in connected)
+                    await audit.WriteAsync(new Core.Auditing.AuditEvent
+                    {
+                        Action = "notifications.telegram-linked", Target = userId, Details = $"chat: {chatId}; the user sent the one-time code to the bot",
+                    }, cancellationToken);
+            foreach (var (chatId, culture, _) in connected)
             {
                 var text = localizer.Text(culture, NotificationTextKeys.TelegramConnected, "ContextIndex: this chat now receives your notifications.");
                 await client.SendMessageAsync(token, chatId, TelegramText.Escape(text), cancellationToken);

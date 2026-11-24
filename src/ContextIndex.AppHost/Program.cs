@@ -1,11 +1,36 @@
 // Optional .NET Aspire orchestration for ContextIndex.
 //  - Default ("sqlite" profile): runs the web host with SQLite and the Aspire dashboard. No Docker required.
 //  - "postgres" profile (ContextIndex:UsePostgres=true): adds a PostgreSQL + pgvector container (requires Docker/Podman).
+//  - MailDev (https://github.com/maildev/maildev): a development mail server started with npx (requires Node.js; no Docker). Its SMTP
+//    port (1025) and web UI (1080) are endpoints in the dashboard; the web host sends e-mail to it (ContextIndex:DevMail, development only).
+//    Turn it off with ContextIndex:DevMail=false.
+using System.Globalization;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 // Registered by path (Aspire 17, Aspire.Hosting.Dotnet); the AppHost builds the web host when it starts.
 var web = builder.AddDotnetProject("contextindex", Path.Combine(builder.AppHostDirectory, "..", "ContextIndex.Web", "ContextIndex.Web.csproj"))
-    .WithEnvironment("ContextIndex__DataDirectory", Path.Combine(builder.AppHostDirectory, ".data"));
+    .WithEnvironment("ContextIndex__DataDirectory", Path.Combine(builder.AppHostDirectory, ".data"))
+    // The Aspire dashboard receives the logs too (its endpoint comes from OTEL_EXPORTER_OTLP_ENDPOINT, set by Aspire). Settings saved under
+    // Administration → Observability override this.
+    .WithEnvironment("ContextIndex__Observability__LogsEnabled", "true");
+
+if (!string.Equals(builder.Configuration["ContextIndex:DevMail"], "false", StringComparison.OrdinalIgnoreCase))
+{
+    const int smtpPort = 1025;
+    const int webPort = 1080;
+    // npx runs the pinned MailDev release from npm (downloaded once into the npm cache). On Windows npx is a .cmd script.
+    var maildev = builder.AddExecutable("maildev", OperatingSystem.IsWindows() ? "npx.cmd" : "npx", builder.AppHostDirectory,
+            "--yes", "maildev@2.2.1", "--smtp", smtpPort.ToString(CultureInfo.InvariantCulture), "--web", webPort.ToString(CultureInfo.InvariantCulture),
+            "--ip", "127.0.0.1", "--web-ip", "127.0.0.1")
+        .WithEndpoint(port: smtpPort, targetPort: smtpPort, scheme: "tcp", name: "smtp", isProxied: false)
+        .WithHttpEndpoint(port: webPort, targetPort: webPort, name: "web", isProxied: false)
+        .ExcludeFromManifest();
+    web.WithEnvironment("ContextIndex__DevMail__SmtpHost", "127.0.0.1")
+        .WithEnvironment("ContextIndex__DevMail__SmtpPort", smtpPort.ToString(CultureInfo.InvariantCulture))
+        .WithEnvironment("ContextIndex__DevMail__WebUrl", "http://127.0.0.1:" + webPort.ToString(CultureInfo.InvariantCulture))
+        .WaitFor(maildev);
+}
 
 if (string.Equals(builder.Configuration["ContextIndex:UsePostgres"], "true", StringComparison.OrdinalIgnoreCase))
 {

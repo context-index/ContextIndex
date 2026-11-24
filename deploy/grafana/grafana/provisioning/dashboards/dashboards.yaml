@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: ContextIndex
+    folder: ContextIndex
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

@@ -587,6 +587,11 @@
         {
             await RequireAdministratorAsync();
             verification[modelId] = await InBackgroundAsync(ct => Downloads.VerifyAsync(modelId, ct));
+            var (valid, message) = verification[modelId];
+            await ExecuteAdminAsync((sp, scope, ct) => sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.verified", Target = modelId, Success = valid, Details = message,
+            }, ct));
         });
         verifying.Remove(modelId);
     }
@@ -668,11 +673,12 @@
             if (profile.Provider != "onnx" && string.IsNullOrWhiteSpace(profile.Endpoint)) throw new ArgumentException(L["EndpointRequired"]);
             await ExecuteAdminAsync(async (sp, scope, ct) =>
             {
+                var before = isNew ? null : await sp.Get<IEmbeddingProfileStore>().GetAsync(profile.Id, ct);
                 await sp.Get<IEmbeddingProfileStore>().SaveAsync(profile, ct);
                 await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
                 {
                     Actor = scope.DisplayName, ActorId = scope.UserId, Action = isNew ? "embedding-profile.created" : "embedding-profile.updated",
-                    Target = profile.Id, Details = profile.ModelKey,
+                    Target = profile.Id, Details = ContextIndex.Infrastructure.Settings.ConfigurationAudit.DescribeChanges(before, profile) ?? "no changes",
                 }, ct);
             });
             Embeddings.Invalidate();
@@ -732,6 +738,13 @@
         finally
         {
             testing.Remove(profile.Id);
+            // The test reaches the profile's provider (possibly a remote endpoint): audited with its outcome.
+            if (tests.TryGetValue(profile.Id, out var outcome))
+                await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<IAuditLog>().WriteAsync(new AuditEvent
+                {
+                    Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-profile.tested", Target = profile.Id, Success = outcome.Ok,
+                    Details = outcome.Message,
+                }, ct)));
         }
     }
 
@@ -817,7 +830,7 @@
             queued = await sp.Get<EmbeddingModelUsageService>().EnqueueAsync(profileUsage.ProjectIds, scope.DisplayName, ct);
             await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
             {
-                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-profile.reembed", Target = profileUsage.Profile.Id,
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "embedding-profile.reembed-queued", Target = profileUsage.Profile.Id,
                 Details = string.Join(", ", profileUsage.ProjectIds),
             }, ct);
         }));
@@ -884,7 +897,7 @@
                 await sp.Get<IAuditLog>().WriteAsync(new AuditEvent
                 {
                     Actor = scope.DisplayName, ActorId = scope.UserId, Action = previous is null ? "embedding-profile.created" : "embedding-profile.updated",
-                    Target = profile.Id, Details = $"{profile.ModelKey}{(profile.IsDefault ? " (default)" : "")}",
+                    Target = profile.Id, Details = ContextIndex.Infrastructure.Settings.ConfigurationAudit.DescribeChanges(previous, profile) ?? "no changes",
                 }, ct);
             });
             Embeddings.Invalidate();

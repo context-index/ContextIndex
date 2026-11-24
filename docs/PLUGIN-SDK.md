@@ -205,7 +205,7 @@ Register in `Register`: `registration.AddModelPlacementStrategy(strategy)` (a de
    fails the activation with "implements placement contract N"), the id and the settings schema. The strategy appears in every local
    model's *Placement* field with its fields; ids must be unique among the active plugins.
 2. **Selection** per model (*Local AI models → Model runtime → per model → Placement*): stored as `placementStrategy` and
-   `placementSettings` with the model's runtime settings, validated against your schema, audited (`chat.model-placement-strategy`).
+   `placementSettings` with the model's runtime settings, validated against your schema, audited (`chat.model-placement-strategy-changed`).
 3. **Planning**, before every load of the model (first question, *Load*, *Reload*, a reload after changed settings): the host builds the
    `PlacementRequest`, calls `PlanAsync` on the thread pool with the time limit, and validates the plan (known and usable devices, 2-8
    distinct devices with positive ratios and the main device among them for a split, 1-8 instances, no GPU targets while GPU acceleration is
@@ -225,7 +225,7 @@ Use `ContextIndex.Plugins.Licensing` as in the licensed sample ([LICENSING.md](L
 `EnsureLicensedAsync` at the start of `PlanAsync` (it throws `PluginWorkRefusedException` without a usable license). The host passes the
 latest status your plugin reported (`PlacementContext.License`) and does not call a plugin that registered a license check and reports an
 unusable license. In every one of these cases the model is loaded with the **automatic placement**, the reason is logged, audited
-(`chat.model-placement-fallback`), recorded in the model's events and shown on the model card - *Plugin X unavailable / is not licensed /
+(`chat.model-placement-fell-back`), recorded in the model's events and shown on the model card - *Plugin X unavailable / is not licensed /
 failed / did not answer in time / returned an invalid placement / its placement could not be loaded: using automatic placement*:
 
 | Case | Reason code |
