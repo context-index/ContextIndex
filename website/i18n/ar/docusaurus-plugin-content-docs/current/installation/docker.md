@@ -1,0 +1,275 @@
+---
+title: "Docker وDocker Compose"
+description: "شغّل ContextIndex في حاوية: الصورة وملفات Compose لـ SQLite وPostgreSQL مع pgvector، وكل متغيرات .env، ودور PostgreSQL المخصص، والمنافذ ووحدات التخزين والمصادر والنماذج والنسخ الاحتياطية والمشكلات."
+---
+
+تشغّل صورة الحاوية مضيف الويب (الواجهة وAPI وMCP البعيد والفهرسة في الخلفية)، وتتضمن CLI. يحتوي المستودع على أربعة
+ملفات Compose:
+
+| الملف | الاستخدام |
+|---|---|
+| `compose.release.yaml` | صورة **منشورة** بإصدار محدد، مع SQLite وإعدادات لتعزيز الأمان (نظام ملفات جذر للقراءة فقط، ومن دون قدرات). للاستخدام اليومي. |
+| `compose.release.postgres.yaml` | ملف يُطبّق فوق `compose.release.yaml`: يضيف PostgreSQL مع pgvector، ودورًا مخصصًا للتطبيق. |
+| `compose.yaml` | الصورة **المبنية من المصدر** (`docker/Dockerfile`)، مع SQLite. للتطوير والاختبارات. |
+| `compose.postgres.yaml` | ملف يُطبّق فوق `compose.yaml`: يضيف PostgreSQL مع pgvector. |
+
+تربط ملفات PostgreSQL الإضافية برنامج التهيئة النصي `docker/postgres/initdb/10-contextindex.sh` من المستودع: أبقِ مجلد `docker/`
+بجوار ملفات Compose. أسهل طريقة لوضع جميع الملفات في أماكنها الصحيحة هي استخدام أرشيف المصدر للإصدار (أو
+استنساخ المستودع عند وسم الإصدار).
+
+## الصورة {#the-image}
+
+| الخاصية | القيمة |
+|---|---|
+| الاسم | `ghcr.io/<owner>/contextindex`، بالوسوم `X.Y.Z` (و`X.Y` و`latest` لأحدث إصدار مستقر؛ لا تستخدم ملفات Compose الوسم `latest` أبدًا) |
+| المنصات | `linux/amd64`، `linux/arm64` |
+| الأساس | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04)، مثبّت ببصمة المحتوى |
+| المستخدم | المستخدم `app` الذي لا يملك صلاحيات root (UID 1654) |
+| المنفذ | `8080` داخل الحاوية (`ASPNETCORE_URLS=http://+:8080`) |
+| البيانات | وحدة التخزين `/data` (`ContextIndex__DataDirectory=/data`) |
+| الوضع | `ContextIndex__DeploymentMode=Local` |
+| الحزم | `git` و`curl` (لفحص السلامة) و`libgomp1` (لمحادثة الذكاء الاصطناعي المحلية) |
+| فحص السلامة | `curl -fsS http://localhost:8080/health` كل 30 ثانية |
+| CLI | `contextindex` (`/usr/local/bin/contextindex`)، مع مجلد البيانات نفسه |
+
+تعمل محادثة الذكاء الاصطناعي المحلية **على CPU** داخل الحاوية: لا تحتوي الصورة على محمّل Vulkan أو برنامج تشغيل GPU، ولا يُدعم
+تمرير GPU إلى الحاوية. تعمل التضمينات على CPU أيضًا.
+
+تحقّق من الصورة المنشورة قبل استخدامها (اختياري):
+
+```bash
+gh attestation verify oci://ghcr.io/<owner>/contextindex:<version> --repo <owner>/<repository>
+cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
+  --certificate-identity-regexp '^https://github.com/<owner>/<repository>/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+## SQLite: `compose.release.yaml` {#sqlite-composereleaseyaml}
+
+### 1. ملف `.env` {#1-the-env-file}
+
+أنشئ `.env` بجوار ملفات Compose. لا تودعه في Git أبدًا.
+
+```bash title=".env"
+CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_VERSION=<version>
+# CONTEXTINDEX_PORT=5184
+```
+
+### 2. ربط مصادرك {#2-mount-your-sources}
+
+عدّل `volumes` في خدمة `contextindex` واربط كل مجلد تريد فهرسته **للقراءة فقط** ضمن `/sources`:
+
+```yaml
+    volumes:
+      - contextindex-data:/data
+      - contextindex-models:/data/models
+      - /home/me/src/shop:/sources/shop:ro
+      - /home/me/docs:/sources/docs:ro
+```
+
+بعد ذلك، سجّل **المسارات داخل الحاوية** (`/sources/shop`) في ContextIndex، وليس مسارات المضيف.
+
+### 3. التشغيل {#3-start}
+
+```bash
+docker compose -f compose.release.yaml up -d
+docker compose -f compose.release.yaml logs contextindex        # the one-time setup token
+```
+
+افتح **http://127.0.0.1:5184**. تصل الطلبات إلى الحاوية عبر ربط المنافذ في Docker، لذلك لا تُعدّ محلية أبدًا:
+يطلب إعداد التشغيل الأول رمز الإعداد، كما يحدث في كل إعداد تشغيل أول. انسخه من اللافتة المؤطّرة أو من سطر السجل
+`ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)`. تظل صلاحيته سارية لمدة 30 دقيقة؛ للحصول على
+رمز جديد: اختر <span class="ci-ui">طلب رمز جديد</span> في صفحة الإعداد، أو استخدم
+`docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` (يتوقف الرمز السابق عن العمل). راجع
+[رمز الإعداد](../getting-started/first-run-setup#the-setup-token).
+
+أو أنشئ حساب المسؤول داخل الحاوية، من دون المتصفح:
+
+```bash
+docker compose -f compose.release.yaml exec contextindex contextindex setup-admin admin
+```
+
+### 4. تنزيل نموذج التضمين {#4-download-the-embedding-model}
+
+من الواجهة (الذكاء الاصطناعي ← النماذج والتضمينات)، أو:
+
+```bash
+docker compose -f compose.release.yaml exec contextindex contextindex models download
+```
+
+تُخزَّن النماذج في وحدة تخزين خاصة بها، `contextindex-models`، لذلك تبقى محفوظة عند إعادة تعيين وحدة تخزين البيانات وعند الترقية.
+
+### ما يضبطه ملف الإصدار {#what-the-release-file-sets}
+
+| إعداد | القيمة | السبب |
+|---|---|---|
+| `ports` | `127.0.0.1:${CONTEXTINDEX_PORT:-5184}:8080` | النشر على واجهة الاسترجاع المحلية للمضيف فقط. |
+| `volumes` | `contextindex-data:/data`، `contextindex-models:/data/models` | تبقى البيانات والنماذج محفوظة. |
+| `read_only: true`، `tmpfs: /tmp` | | نظام ملفات الجذر للقراءة فقط؛ تُوجَّه عمليات الكتابة إلى `/data` و`/tmp`. |
+| `security_opt: no-new-privileges:true`، `cap_drop: ALL` | | لا تصعيد للصلاحيات، ولا قدرات Linux. |
+| `restart: unless-stopped`، `stop_grace_period: 30s` | | إعادة التشغيل بعد التعطّل أو إعادة تشغيل النظام؛ مهلة 30 ثانية للإنهاء السليم. |
+| فحص السلامة | `/health`، بفاصل زمني 30 ثانية وفترة بدء 60 ثانية | |
+
+:::danger[المنافذ: لا تنشر على جميع الواجهات عن طريق الخطأ أبدًا]
+
+داخل الحاوية، يستمع الخادم على جميع واجهات الحاوية (وهذا مطلوب لنشر المنافذ). يحدد ربط المنافذ ما يكشفه **المضيف**:
+ينشر `docker run -p 8080:8080 …` خدمة ContextIndex على **جميع** واجهات المضيف،
+وتتجاوز قواعد جدار الحماية الخاصة بـ Docker جدران حماية المضيف مثل `ufw`. اربط دائمًا بواجهة الاسترجاع المحلية (`-p 127.0.0.1:5184:8080`)، كما تفعل ملفات Compose،
+وضع وكيلًا عكسيًا يدعم HTTPS أمام الخدمة لاستخدامها ضمن فريق.
+
+:::
+
+## PostgreSQL: `compose.release.postgres.yaml` {#postgresql-composereleasepostgresyaml}
+
+يضيف الملف الإضافي خدمة `postgres` (صورة `pgvector/pgvector` الرسمية، بالإصدار `0.8.7-pg17`، مثبّتة ببصمة المحتوى)، ويوجّه
+قاعدة بيانات الإدارة في ContextIndex إليها.
+
+### ملف `.env` {#the-env-file}
+
+```bash title=".env"
+CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_VERSION=<version>
+CONTEXTINDEX_DB_PASSWORD=<random password of the application role>
+CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser postgres>
+```
+
+ولّد كلمتَي المرور، باستخدام `openssl rand -hex 24` مثلًا. كلتاهما مطلوبة: يرفض Compose بدء التشغيل من دونهما
+(`Set CONTEXTINDEX_DB_PASSWORD in .env`، `Set CONTEXTINDEX_DB_SUPERUSER_PASSWORD in .env`).
+
+| المتغير | القيمة الافتراضية | المعنى |
+|---|---|---|
+| `CONTEXTINDEX_IMAGE` | – (مطلوب) | اسم الصورة، مثل `ghcr.io/<owner>/contextindex` |
+| `CONTEXTINDEX_VERSION` | – (مطلوب) | إصدار محدد صراحةً، ولا تستخدم `latest` أبدًا |
+| `CONTEXTINDEX_PORT` | `5184` | المنفذ على واجهة الاسترجاع المحلية للمضيف |
+| `CONTEXTINDEX_DB_PASSWORD` | – (مطلوب) | كلمة مرور **دور التطبيق** الذي يتصل ContextIndex باستخدامه |
+| `CONTEXTINDEX_DB_SUPERUSER_PASSWORD` | – (مطلوب) | كلمة مرور المستخدم الفائق `postgres`، للإدارة فقط (`psql` و`pg_dump`)؛ لا يستخدمها ContextIndex أبدًا |
+| `CONTEXTINDEX_DB_USER` | `contextindex` | اسم دور التطبيق |
+| `CONTEXTINDEX_DB_RUNTIME_USER`، `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | غير محددَين (معلّقان في الملف) | دور اختياري لوقت التشغيل من دون CREATEDB (انظر أدناه) |
+
+### التشغيل {#start}
+
+```bash
+F="-f compose.release.yaml -f compose.release.postgres.yaml"
+docker compose $F up -d
+docker compose $F logs contextindex          # the setup token
+```
+
+ينتظر ContextIndex حتى يجتاز PostgreSQL فحص السلامة. يعرض إعداد التشغيل الأول خطوة قاعدة البيانات للقراءة فقط:
+<span class="ci-msg">تُحدَّد قاعدة البيانات عبر الإعدادات (appsettings أو متغيرات البيئة): PostgreSQL + pgvector.</span>
+(راجع [إعداد التشغيل الأول](../getting-started/first-run-setup#when-the-database-is-set-by-configuration)).
+
+### ما ينشئه برنامج التهيئة النصي {#what-the-init-script-creates}
+
+يعمل `docker/postgres/initdb/10-contextindex.sh` **مرة واحدة** بصلاحيات المستخدم الفائق عندما يهيّئ PostgreSQL وحدة تخزين **فارغة**:
+
+1. دور التطبيق `contextindex` (أو `CONTEXTINDEX_DB_USER`): بصلاحيّتَي `LOGIN CREATEDB`، **من دون** صلاحيات المستخدم الفائق أو `CREATEROLE` أو
+   صلاحيات النسخ المتماثل أو `BYPASSRLS`، وبكلمة المرور `CONTEXTINDEX_DB_PASSWORD`؛
+2. pgvector في `template1`، بحيث يتوفر في كل قاعدة بيانات مشروع تُنشأ لاحقًا؛
+3. قاعدة بيانات الإدارة `contextindex`، يملكها دور التطبيق، مع pgvector؛
+4. عند تحديد `CONTEXTINDEX_DB_RUNTIME_PASSWORD`: دور لوقت التشغيل (`contextindex_runtime` أو `CONTEXTINDEX_DB_RUNTIME_USER`)، بصلاحية `LOGIN` فقط.
+
+يرفض البرنامج النصي العمل إذا كان دور التطبيق هو نفسه المستخدم الفائق، أو كانت كلمتا المرور متطابقتين، أو احتوى الاسم على أحرف غير
+`a-z` و`0-9` و`_` (بحد أقصى 63 حرفًا، وألّا يبدأ برقم). يمكنك أيضًا تقديم كلمات المرور عبر ملفات
+(`CONTEXTINDEX_DB_PASSWORD_FILE`، وأسرار Docker). لا يغيّر تعديل المتغيرات لاحقًا أي شيء: لا يعمل البرنامج النصي مجددًا على
+وحدة تخزين موجودة.
+
+:::info[وحدات التخزين المنشأة قبل إضافة الدور المخصص]
+
+لا تحتوي وحدات التخزين المنشأة بملفات Compose السابقة على دور للتطبيق: يتصل ContextIndex فيها بصفته المستخدم الفائق `contextindex`.
+وتظل تعمل. لنقلها إلى دور منفصل للتطبيق، اتبع
+[الترقية ← PostgreSQL في Docker: الانتقال إلى دور مخصص للتطبيق](./upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role).
+
+:::
+
+### قواعد بيانات المشاريع على PostgreSQL {#project-databases-on-postgresql}
+
+يضبط الملف الإضافي قاعدة بيانات **الإدارة** فقط. تحصل المشاريع الجديدة على قواعد بيانات SQLite في `/data` إلى أن تحفظ خادم PostgreSQL
+ضمن **الإدارة ← اتصالات قواعد البيانات**:
+
+| الحقل | القيمة |
+|---|---|
+| <span class="ci-ui">اسم المضيف أو عنوان IP</span> | `postgres` (اسم الخدمة في شبكة Compose) |
+| <span class="ci-ui">المنفذ</span> | `5432` |
+| <span class="ci-ui">مستخدم التهيئة</span> | `contextindex` (دور التطبيق) |
+| <span class="ci-ui">كلمة المرور</span> | `CONTEXTINDEX_DB_PASSWORD` |
+| <span class="ci-ui">مستخدم وقت التشغيل (موصى به)</span> | `contextindex_runtime` إذا أنشأته، وإلا فاتركه فارغًا |
+| <span class="ci-ui">وضع SSL/TLS</span> | <span class="ci-ui">تعطيل (غير مشفّر)</span>: تبقى حركة البيانات داخل شبكة Compose |
+| <span class="ci-ui">قاعدة بيانات الصيانة</span> | `postgres` |
+
+اختر <span class="ci-ui">اختبار الاتصال</span>: ينبغي أن يعرض كل فحص <span class="ci-ui">متحقَّق منه</span> (يعرض TLS
+<span class="ci-ui">غير معروف – لم يُختبر</span> عند تعطيل TLS). ثم اختر PostgreSQL ليكون الخيار الافتراضي للمشاريع الجديدة في
+الصفحة نفسها. راجع [PostgreSQL مع pgvector](./postgresql) و[فشل فحوص اتصال PostgreSQL](../troubleshooting/postgresql-connection).
+
+لا يُنشر منفذ PostgreSQL على المضيف. أدِر الخادم عبر الحاوية:
+
+```bash
+docker compose $F exec postgres psql -U postgres -d contextindex
+```
+
+## من المصدر: `compose.yaml` {#from-source-composeyaml}
+
+```bash
+docker compose up --build -d                                              # SQLite
+docker compose -f compose.yaml -f compose.postgres.yaml up --build -d     # PostgreSQL (the same .env variables for the database)
+docker compose logs contextindex                                          # the setup token
+```
+
+يبني `compose.yaml` الملف `docker/Dockerfile` في الصورة `contextindex:local` وينشرها على `127.0.0.1:5184`. لا يتضمن
+خيارات لتعزيز الأمان أو وحدة تخزين منفصلة للنماذج؛ استخدمه للتطوير والاختبارات.
+
+## المصادر وGit {#sources-and-git}
+
+- اربط المصادر **للقراءة فقط** (`:ro`) وسجّل المسارات داخل الحاوية (`/sources/...`).
+- يرفض Git المستودعات التي تعود ملكية ملفاتها إلى مستخدم غير مستخدم الحاوية (UID 1654)، ويعرض "dubious ownership". عندئذٍ
+  يُقرأ مجلد شجرة العمل كملفات عادية (من دون فروع أو إيداعات أو مؤشرات للتغييرات غير المودَعة). شغّل الحاوية باستخدام
+  UID المالك (`user: "1000:1000"` في الخدمة)، أو أضف، **للمستودعات الموثوقة فقط**،
+  `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` إلى `environment` الخاص بالخدمة. لا تضبطه الصورة.
+- يحتاج وضع المراقبة إلى أحداث نظام الملفات من المضيف. في Docker Desktop (Windows وmacOS)، قد لا تنقل عمليات الربط المباشر هذه الأحداث بموثوقية؛ استخدم
+  وضع *فاصل زمني* هناك.
+
+## الإعدادات {#configuration}
+
+تُحدَّد مفاتيح الإعدادات كمتغيرات بيئة لخدمة `contextindex`، باستخدام `__` فاصلًا:
+
+```yaml
+    environment:
+      ContextIndex__DeploymentMode: Local
+      ContextIndex__Chat__Allowed: "false"          # example: remove the AI chat
+```
+
+يرى CLI داخل الحاوية (`docker compose exec contextindex contextindex …`) المتغيرات نفسها. لاستخدام أسماء مضيف غير
+`localhost` و`127.0.0.1` في وضع Local، اضبط `AllowedHosts`. يعمل خادم الفريق في وضع Central خلف وكيل عكسي: راجع
+[أوضاع النشر](../administration/deployment-modes).
+
+## الترقيات والنسخ الاحتياطية والتحديثات {#upgrades-backups-and-updates}
+
+- **الترقية:** اضبط `CONTEXTINDEX_VERSION` على الإصدار الجديد، ثم نفّذ `pull` و`up -d`. تُنسخ SQLite احتياطيًا وتُرقّى عند بدء التشغيل؛
+  أما PostgreSQL فيحتاج أولًا إلى `pg_dump` و`contextindex migrate --confirm-backup`. راجع [الترقية](./upgrading#docker).
+- **النسخ الاحتياطي:** يكتب `docker compose -f compose.release.yaml exec contextindex contextindex backup` نسخة احتياطية متحقَّقًا منها في
+  `/data/backups`؛ انسخها إلى خارج الحاوية باستخدام `docker compose -f compose.release.yaml cp contextindex:/data/backups ./backups`. راجع
+  [النسخ الاحتياطي والاستعادة](./backup-and-restore#docker).
+- تعرض **الإدارة ← التحديثات** الإصدارات الجديدة، لكن لا يمكنها تنزيلها داخل الحاوية (إذ تكتشف وجود الحاوية)؛ تتولى أنت دائمًا
+  إجراء التحديث باستخدام الأوامر أعلاه. لا يملك ContextIndex وصولًا إلى مقبس Docker.
+
+## استكشاف الأخطاء وإصلاحها {#troubleshooting}
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` أو `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | المتغير غير موجود في `.env`. | أضفه؛ يجب أن يكون الملف بجوار ملفات Compose (أو استخدم `--env-file`). |
+| <span class="ci-msg">رمز الإعداد غير صالح.</span> | استُبدل الرمز بآخر أحدث، أو أُدخل بشكل غير صحيح. | انسخ أحدث رمز من السجل، أو أصدر رمزًا: `docker compose $F exec contextindex contextindex setup-token --new`. |
+| <span class="ci-msg">انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا وأدخله.</span> | مضى على إصدار الرمز أكثر من 30 دقيقة. | اختر <span class="ci-ui">طلب رمز جديد</span> في صفحة الإعداد وانسخه من السجل. |
+| `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` في سجل `postgres` | كلمتا المرور متطابقتان. | اختر كلمتَي مرور مختلفتين، وأزل وحدة التخزين (`docker volume rm <project>_contextindex-postgres`، فقط إذا كانت جديدة وفارغة)، ثم ابدأ مجددًا. |
+| يظل ContextIndex ينتظر `postgres` إلى ما لا نهاية | فشل برنامج التهيئة النصي، لذلك لا ينجح فحص السلامة أبدًا. | نفّذ `docker compose $F logs postgres`؛ وصحّح المتغيرات؛ تترك التهيئة الفاشلة وحدة تخزين غير مكتملة، فأزلها. |
+| يمنع تغيير `CONTEXTINDEX_DB_PASSWORD` اتصال ContextIndex | ضُبطت كلمة مرور الدور مرة واحدة عند التهيئة. | غيّرها في PostgreSQL أيضًا: `ALTER ROLE contextindex PASSWORD '…'` (بصفتك `postgres`)، ثم أعد التشغيل. |
+| لا يُفهرَس مجلد مربوط | المجلد غير مربوط، أو مساره داخل الحاوية خاطئ، أو لا يملك UID 1654 إذن القراءة. | افحص `volumes`، وسجّل `/sources/...`، وتحقّق من الأذونات. |
+| معلومات Git مفقودة لمستودع | فحص الملكية في Git. | راجع [المصادر وGit](#sources-and-git). |
+| *400 Bad Request* | فُتح تحت اسم مضيف آخر في وضع Local. | استخدم `http://127.0.0.1:5184` أو اضبط `AllowedHosts`. |
+
+للمزيد: [استكشاف الأخطاء وإصلاحها](../troubleshooting/).
+
+## صفحات ذات صلة {#related-pages}
+
+- [إعداد التشغيل الأول](../getting-started/first-run-setup)
+- [PostgreSQL مع pgvector](./postgresql)
+- [الترقية](./upgrading)، [النسخ الاحتياطي والاستعادة](./backup-and-restore)، [إلغاء التثبيت](./uninstall)

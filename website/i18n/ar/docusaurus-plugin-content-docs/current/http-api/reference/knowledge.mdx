@@ -1,0 +1,1126 @@
+---
+title: المعرفة
+description: نقاط نهاية المعرفة في واجهة HTTP API الخاصة بـ ContextIndex، مع تفاصيل الوصول والمعلمات وأجسام الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+toc_max_heading_level: 2
+---
+
+وصول للقراءة فقط إلى المعرفة المفهرسة: البحث والمستندات والتسلسل الهرمي للتوثيق والكيانات وتفاصيل الجداول وتتبّعات التبعيات وتحليل الأثر ومخططات Mermaid والمشاريع وحالة فهرستها. تقبل نقاط النهاية هذه مفاتيح API ورموز وصول OAuth، بالإضافة إلى جلسة المتصفح؛ وتستخدمها البرامج النصية ومهام CI والأدوات الأخرى. أمثلة تطبيقية: [واجهة HTTP API](../../http-api#examples). الميزات نفسها في واجهة الويب: [البحث](../../user-guide/search) و[مستكشف المعرفة](../../user-guide/knowledge-explorer) و[تحليل الأثر](../../user-guide/impact-analysis).
+
+كيفية قراءة هذه الصفحة وأمثلة `curl`: [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/search`](#get-search) | بحث هجين أو بالكلمات المفتاحية أو دلالي في مشروع واحد أو عدة مشاريع (project=a&project=b) أو كل المشاريع المتاحة. | قراءة |
+| [`GET /api/v1/documents/{id}`](#get-documents-id) | قراءة مستند (التقسيم إلى صفحات حسب نطاق الأسطر). | قراءة |
+| [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | قراءة مستند حسب المشروع والمسار. | قراءة |
+| [`GET /api/v1/projects/{projectId}/documents`](#get-projects-projectid-documents) | سرد المستندات المفهرسة لمشروع. | قراءة |
+| [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | التسلسل الهرمي للتوثيق مع اكتشاف العناصر الأصل المفقودة/الملتبسة. | قراءة |
+| [`GET /api/v1/entities`](#get-entities) | البحث عن الكيانات حسب الاسم والنوع. | قراءة |
+| [`GET /api/v1/entities/details`](#get-entities-details) | تعريفات الكيانات وعلاقاتها المباشرة. | قراءة |
+| [`GET /api/v1/tables/{name}`](#get-tables-name) | تفاصيل موحَّدة للجدول/العرض. | قراءة |
+| [`GET /api/v1/graph/trace`](#get-graph-trace) | اجتياز التبعيات متعدد المستويات. | قراءة |
+| [`GET /api/v1/graph/impact`](#get-graph-impact) | تحليل الأثر (العناصر المعتمِدة في الاتجاه الأعلى مع المسارات ودرجة اليقين ومدى الاكتمال). | قراءة |
+| [`GET /api/v1/graph/mermaid`](#get-graph-mermaid) | مخطط علاقات Mermaid. | قراءة |
+| [`GET /api/v1/projects`](#get-projects) | المشاريع المتاحة مع إحصاءاتها. | قراءة |
+| [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | تفاصيل المشروع. | قراءة |
+| [`GET /api/v1/indexing/status`](#get-indexing-status) | حالة الفهرسة والتشغيلات الأخيرة. | قراءة |
+
+## `GET /api/v1/search` {#get-search}
+
+بحث هجين أو بالكلمات المفتاحية أو دلالي في مشروع واحد أو عدة مشاريع (project=a&project=b) أو كل المشاريع المتاحة.
+
+الوضع الافتراضي hybrid، و10 نتائج في الصفحة (50 كحد أقصى). يُتحقَّق من صلاحية الوصول إلى كل مشروع ويُبحث فيه ضمن قاعدة بياناته الخاصة (SQLite أو PostgreSQL)؛ وتُدمج ترتيبات قواعد البيانات المختلفة دون مقارنة الدرجات غير المتوافقة. تتضمن النتائج المشروع والتخزين والاستشهاد والمسار ونطاق الأسطر ومقتطفًا موجزًا؛ واجلب النص الكامل عبر /documents. يسرد failedProjects المشاريع التي تعذّر البحث في قاعدة بياناتها (نتيجة جزئية). يدمج collapseDuplicates=true المقاطع النصية المتطابقة من مشاريع مختلفة.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ أو `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ أو جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `q` | query | string | نعم |  | نص البحث: كلمات أو عبارة أو معرّف أو رمز خطأ. يجمع البحث الهجين بين تطابقات الكلمات المفتاحية (النص الكامل) والتطابقات الدلالية (التضمين). |
+| `mode` | query | string، إحدى القيم `hybrid`، `keyword`، `semantic` | لا | `hybrid` | طريقة العثور على النتائج.<br/>القيم المسموح بها:<br/>- `hybrid`: البحث بالكلمات المفتاحية والبحث الدلالي معًا (دمج الترتيب التبادلي)؛ ويُستخدم البحث بالكلمات المفتاحية بديلًا عند عدم توفر نموذج تضمين.<br/>- `keyword`: البحث في النص الكامل فقط (الكلمات المطابقة تمامًا، والمعرّفات، ورموز الأخطاء)؛ لا حاجة إلى نموذج تضمين.<br/>- `semantic`: تشابه التضمين فقط (المعنى، وإعادة الصياغة، واللغات الأخرى). |
+| `project` | query | مصفوفة من string | لا |  | معرّف المشروع (slug بأحرف صغيرة). كرّره لعدة مشاريع (project=a&project=b)؛ واحذفه لتشمل كل مشروع يمكنك قراءته. |
+| `kind` | query | مصفوفة من string | لا |  | أنواع المستندات المراد تضمينها (كرّر المعلمة لعدة أنواع)، مثل markdown وcsharp وsql وtypescript وyaml.<br/>القيم الشائعة:<br/>- `markdown`: توثيق Markdown<br/>- `csharp`: ملفات C# المصدرية<br/>- `sql`: نصوص SQL البرمجية والمخططات<br/>- `typescript`: ملفات TypeScript المصدرية |
+| `branch` | query | string | لا |  | المحتوى المفهرس من فرع Git هذا فقط (تُحتسب الحقائق إذا كان مستند دليل واحد على الأقل من هذا الفرع). |
+| `pathPrefix` | query | string | لا |  | المستندات التي يبدأ مسارها (source/relative/path) بهذه البادئة فقط. |
+| `includeLinked` | query | boolean | لا | `false` | البحث أيضًا في المشاريع المرتبطة من المشاريع المطلوبة (تبعيات المشاريع الموثَّقة). |
+| `approvedOnly` | query | boolean | لا | `false` | الأدلة من مجلدات المصادر المعتمدة (المُدارة مركزيًا) فقط؛ وتُتجاهل نسخ العمل المحلية. |
+| `committedOnly` | query | boolean | لا | `false` | الأدلة من محتوى Git المودَع فقط؛ وتُتجاهل التغييرات غير المودَعة في نسخ العمل. |
+| `page` | query | integer (int32) | لا | `1` | صفحة النتائج، بدءًا من 1.<br/>النطاق: من 1 إلى حد الخادم. |
+| `pageSize` | query | integer (int32) | لا | `10` | عدد النتائج في الصفحة (الافتراضي 10، و50 كحد أقصى افتراضيًا). يُطبَّق حد الخادم (إعدادات النظام)؛ وتُخفَّض القيم الأكبر إليه.<br/>النطاق: من 1 إلى 50. |
+| `collapseDuplicates` | query | boolean | لا | `false` | دمج المقاطع النصية المتطابقة الموجودة في عدة مشاريع في نتيجة واحدة. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`SearchResponse`](#schema-searchresponse) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/search?q=how%20are%20orders%20cancelled"
+```
+
+## `GET /api/v1/documents/{id}` {#get-documents-id}
+
+قراءة مستند (التقسيم إلى صفحات حسب نطاق الأسطر).
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ أو `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ أو جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `id` | path | integer (int64) | نعم |  | معرّف المستند (documentId في نتائج البحث).<br/>النطاق: من 1 إلى حد الخادم. |
+| `startLine` | query | integer (int32) | لا | `1` | أول سطر يُرجَع (يبدأ الترقيم من 1).<br/>النطاق: من 1 إلى حد الخادم. |
+| `endLine` | query | integer (int32) | لا |  | آخر سطر يُرجَع (ضمنًا). احذفه لقراءة maxLines سطرًا بدءًا من startLine.<br/>النطاق: من 1 إلى حد الخادم. |
+| `maxLines` | query | integer (int32) | لا | `400` | عدد الأسطر في الصفحة عند حذف endLine (الافتراضي 400، و2000 كحد أقصى).<br/>النطاق: من 1 إلى 2000. |
+| `outline` | query | boolean | لا | `false` | تضمين المخطط التفصيلي للمستند (العناوين مع أرقام الأسطر). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`DocumentContent`](#schema-documentcontent) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/1042"
+```
+
+## `GET /api/v1/projects/{projectId}/document` {#get-projects-projectid-document}
+
+قراءة مستند حسب المشروع والمسار.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ أو `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ أو جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `path` | query | string | نعم |  | مسار المستند: source/relative/path أو relative/path داخل المشروع. |
+| `startLine` | query | integer (int32) | لا | `1` | أول سطر يُرجَع (يبدأ الترقيم من 1).<br/>النطاق: من 1 إلى حد الخادم. |
+| `endLine` | query | integer (int32) | لا |  | آخر سطر يُرجَع (ضمنًا). احذفه لقراءة maxLines سطرًا بدءًا من startLine.<br/>النطاق: من 1 إلى حد الخادم. |
+| `maxLines` | query | integer (int32) | لا | `400` | عدد الأسطر في الصفحة عند حذف endLine (الافتراضي 400، و2000 كحد أقصى).<br/>النطاق: من 1 إلى 2000. |
+| `outline` | query | boolean | لا | `false` | تضمين المخطط التفصيلي للمستند (العناوين مع أرقام الأسطر). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`DocumentContent`](#schema-documentcontent) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/document?path=docs%2Farchitecture%2Forders.md"
+```
+
+## `GET /api/v1/projects/{projectId}/documents` {#get-projects-projectid-documents}
+
+سرد المستندات المفهرسة لمشروع.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ أو `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ أو جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `sourceId` | query | string (uuid) | لا |  | مستندات مجلد المصدر هذا فقط (معرّف المجلد في إعدادات المشروع). |
+| `pathPrefix` | query | string | لا |  | المستندات التي يبدأ مسارها (source/relative/path) بهذه البادئة فقط. |
+| `kind` | query | string | لا |  | المستندات من هذا النوع فقط، مثل markdown أو csharp أو sql. |
+| `offset` | query | integer (int32) | لا | `0` | عدد العناصر المراد تخطيها (التقسيم إلى صفحات).<br/>النطاق: من 0 إلى حد الخادم. |
+| `limit` | query | integer (int32) | لا | `100` | عدد المستندات في الصفحة (500 كحد أقصى).<br/>النطاق: من 1 إلى 500. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: مصفوفة من [`DocumentSummary`](#schema-documentsummary) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/documents"
+```
+
+## `GET /api/v1/projects/{projectId}/hierarchy` {#get-projects-projectid-hierarchy}
+
+التسلسل الهرمي للتوثيق مع اكتشاف العناصر الأصل المفقودة/الملتبسة.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ أو `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ أو جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+| `documentId` | query | integer (int64) | لا |  | التسلسل الهرمي أسفل هذا المستند فقط.<br/>النطاق: من 1 إلى حد الخادم. |
+| `numberingPrefix` | query | string | لا |  | الأقسام التي يبدأ ترقيمها بهذه البادئة فقط (مثل 3.2 للفصل 3.2 وما دونه). |
+| `includeUnnumbered` | query | boolean | لا | `false` | تضمين الأقسام غير المرقَّمة أيضًا. |
+| `maxDepth` | query | integer (int32) | لا | `6` | أعمق مستوى في التسلسل الهرمي يُرجَع.<br/>النطاق: من 1 إلى حد الخادم. |
+| `maxNodes` | query | integer (int32) | لا | `500` | الحد الأقصى للأقسام في التسلسل الهرمي.<br/>النطاق: من 1 إلى حد الخادم. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`HierarchyResponse`](#schema-hierarchyresponse) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/hierarchy"
+```
+
+## `GET /api/v1/entities` {#get-entities}
+
+البحث عن الكيانات حسب الاسم والنوع.
+
+تُبقي branch وapprovedOnly وcommittedOnly فقط الكيانات التي لها تعريف واحد على الأقل من مستند مطابق (فرع Git، أو مجلد مصدر معتمد، أو محتوى مودَع). تحمل المواقع scope وbranch وcommit وuncommitted.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ أو `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ أو جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `name` | query | string | لا |  | اسم الكيان أو جزء منه (exact=true: الاسم كاملًا). |
+| `kind` | query | مصفوفة من string | لا |  | أنواع الكيانات المراد تضمينها (كرّر المعلمة لعدة أنواع)، مثل table وview وclass وinterface وmethod وendpoint وfeature.<br/>القيم الشائعة:<br/>- `table`: جداول قاعدة البيانات<br/>- `class`: الأصناف<br/>- `method`: التوابع والدوال<br/>- `endpoint`: نقاط نهاية HTTP<br/>- `feature`: الميزات الموثَّقة |
+| `project` | query | مصفوفة من string | لا |  | معرّف المشروع (slug بأحرف صغيرة). كرّره لعدة مشاريع (project=a&project=b)؛ واحذفه لتشمل كل مشروع يمكنك قراءته. |
+| `exact` | query | boolean | لا | `false` | مطابقة الاسم كاملًا بدلًا من جزء منه. |
+| `page` | query | integer (int32) | لا | `1` | صفحة النتائج، بدءًا من 1.<br/>النطاق: من 1 إلى حد الخادم. |
+| `pageSize` | query | integer (int32) | لا | `25` | عدد الكيانات في الصفحة.<br/>النطاق: من 1 إلى 100. |
+| `branch` | query | string | لا |  | المحتوى المفهرس من فرع Git هذا فقط (تُحتسب الحقائق إذا كان مستند دليل واحد على الأقل من هذا الفرع). |
+| `approvedOnly` | query | boolean | لا | `false` | الأدلة من مجلدات المصادر المعتمدة (المُدارة مركزيًا) فقط؛ وتُتجاهل نسخ العمل المحلية. |
+| `committedOnly` | query | boolean | لا | `false` | الأدلة من محتوى Git المودَع فقط؛ وتُتجاهل التغييرات غير المودَعة في نسخ العمل. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`EntitySearchResponse`](#schema-entitysearchresponse) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/entities"
+```
+
+## `GET /api/v1/entities/details` {#get-entities-details}
+
+تعريفات الكيانات وعلاقاتها المباشرة.
+
+تُستخدم افتراضيًا الحقائق المتحقَّق منها والموثَّقة؛ ويغيّر ذلك minimumCertainty=verified|documented|inferred (أو includeInferred=true). تصفّي branch وapprovedOnly وcommittedOnly الحقائق حسب مستندات أدلتها: تُحتسب الحقيقة إذا اجتاز مستند دليل واحد على الأقل، ولا تُرجَع إلا الأدلة المجتازة. تحمل مواقع الأدلة scope (local/approved) وbranch وcommit وuncommitted؛ وتُوسَم النتائج المدعومة بأدلة غير مودَعة أو محلية فقط بـ uncommittedOnly / localOnly.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ أو `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ أو جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `key` | query | string | نعم |  | مفتاح الكيان (قيمة key في نتائج /entities، مثل table:sales.orders) أو اسم كيان غير ملتبس. |
+| `project` | query | مصفوفة من string | لا |  | معرّف المشروع (slug بأحرف صغيرة). كرّره لعدة مشاريع (project=a&project=b)؛ واحذفه لتشمل كل مشروع يمكنك قراءته. |
+| `includeInferred` | query | boolean | لا | `false` | استخدام الحقائق المستنتَجة أيضًا (اصطلاحات التسمية، والتطابقات غير المحلولة). مكافئ لـ minimumCertainty=inferred. |
+| `limit` | query | integer (int32) | لا | `50` | الحد الأقصى للعلاقات في كل اتجاه.<br/>النطاق: من 1 إلى حد الخادم. |
+| `branch` | query | string | لا |  | المحتوى المفهرس من فرع Git هذا فقط (تُحتسب الحقائق إذا كان مستند دليل واحد على الأقل من هذا الفرع). |
+| `approvedOnly` | query | boolean | لا | `false` | الأدلة من مجلدات المصادر المعتمدة (المُدارة مركزيًا) فقط؛ وتُتجاهل نسخ العمل المحلية. |
+| `committedOnly` | query | boolean | لا | `false` | الأدلة من محتوى Git المودَع فقط؛ وتُتجاهل التغييرات غير المودَعة في نسخ العمل. |
+| `minimumCertainty` | query | string، إحدى القيم `verified`، `documented`، `inferred` | لا | `documented` | أدنى درجة يقين للحقائق المستخدمة.<br/>القيم المسموح بها:<br/>- `verified`: الحقائق المتحقَّق منها من الشيفرة أو المخطط فقط (الرموز المحلولة، والمفاتيح الخارجية).<br/>- `documented`: الحقائق المتحقَّق منها والحقائق المذكورة في التوثيق (افتراضي).<br/>- `inferred`: الحقائق المستنتَجة أيضًا (اصطلاحات التسمية، والقواعد الاستدلالية)؛ يتجاوز includeInferred. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`EntityDetails`](#schema-entitydetails) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/entities/details?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/tables/{name}` {#get-tables-name}
+
+تفاصيل موحَّدة للجدول/العرض.
+
+تُستخدم افتراضيًا الحقائق المتحقَّق منها والموثَّقة؛ ويغيّر ذلك minimumCertainty=verified|documented|inferred (أو includeInferred=true). تصفّي branch وapprovedOnly وcommittedOnly الحقائق حسب مستندات أدلتها: تُحتسب الحقيقة إذا اجتاز مستند دليل واحد على الأقل، ولا تُرجَع إلا الأدلة المجتازة. تحمل مواقع الأدلة scope (local/approved) وbranch وcommit وuncommitted؛ وتُوسَم النتائج المدعومة بأدلة غير مودَعة أو محلية فقط بـ uncommittedOnly / localOnly.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ أو `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ أو جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `name` | path | string | نعم |  | اسم الجدول أو العرض، مع المخطط اختياريًا. |
+| `project` | query | مصفوفة من string | لا |  | معرّف المشروع (slug بأحرف صغيرة). كرّره لعدة مشاريع (project=a&project=b)؛ واحذفه لتشمل كل مشروع يمكنك قراءته. |
+| `includeInferred` | query | boolean | لا | `false` | استخدام الحقائق المستنتَجة أيضًا (اصطلاحات التسمية، والتطابقات غير المحلولة). مكافئ لـ minimumCertainty=inferred. |
+| `branch` | query | string | لا |  | المحتوى المفهرس من فرع Git هذا فقط (تُحتسب الحقائق إذا كان مستند دليل واحد على الأقل من هذا الفرع). |
+| `approvedOnly` | query | boolean | لا | `false` | الأدلة من مجلدات المصادر المعتمدة (المُدارة مركزيًا) فقط؛ وتُتجاهل نسخ العمل المحلية. |
+| `committedOnly` | query | boolean | لا | `false` | الأدلة من محتوى Git المودَع فقط؛ وتُتجاهل التغييرات غير المودَعة في نسخ العمل. |
+| `minimumCertainty` | query | string، إحدى القيم `verified`، `documented`، `inferred` | لا | `documented` | أدنى درجة يقين للحقائق المستخدمة.<br/>القيم المسموح بها:<br/>- `verified`: الحقائق المتحقَّق منها من الشيفرة أو المخطط فقط (الرموز المحلولة، والمفاتيح الخارجية).<br/>- `documented`: الحقائق المتحقَّق منها والحقائق المذكورة في التوثيق (افتراضي).<br/>- `inferred`: الحقائق المستنتَجة أيضًا (اصطلاحات التسمية، والقواعد الاستدلالية)؛ يتجاوز includeInferred. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`TableDetails`](#schema-tabledetails) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/tables/sales.orders"
+```
+
+## `GET /api/v1/graph/trace` {#get-graph-trace}
+
+اجتياز التبعيات متعدد المستويات.
+
+تُستخدم افتراضيًا الحقائق المتحقَّق منها والموثَّقة؛ ويغيّر ذلك minimumCertainty=verified|documented|inferred (أو includeInferred=true). تصفّي branch وapprovedOnly وcommittedOnly الحقائق حسب مستندات أدلتها: تُحتسب الحقيقة إذا اجتاز مستند دليل واحد على الأقل، ولا تُرجَع إلا الأدلة المجتازة. تحمل مواقع الأدلة scope (local/approved) وbranch وcommit وuncommitted؛ وتُوسَم النتائج المدعومة بأدلة غير مودَعة أو محلية فقط بـ uncommittedOnly / localOnly.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ أو `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ أو جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `key` | query | string | نعم |  | مفتاح الكيان (قيمة key في نتائج /entities، مثل table:sales.orders) أو اسم كيان غير ملتبس. |
+| `direction` | query | string، إحدى القيم `downstream`، `upstream`، `both` | لا | `downstream` | اتجاه اجتياز العلاقات.<br/>القيم المسموح بها:<br/>- `downstream`: ما يعتمد عليه الكيان (الاستدعاءات، والقراءات، والمراجع).<br/>- `upstream`: ما يعتمد على الكيان (المستدعون، والقارئون).<br/>- `both`: كلا الاتجاهين. |
+| `depth` | query | integer (int32) | لا |  | مستويات العلاقات المراد تتبعها من نقطة البداية (الافتراضي 3 للتتبعات، و1-2 في المستكشف). يُطبَّق حد الخادم (إعدادات النظام)؛ وتُخفَّض القيم الأكبر إليه.<br/>النطاق: من 1 إلى 8. |
+| `relationKind` | query | مصفوفة من string | لا |  | العلاقات من هذه الأنواع فقط (كرّر المعلمة)، مثل calls وreads وwrites وreferences وforeign_key وdepends_on.<br/>القيم الشائعة:<br/>- `calls`: استدعاءات التوابع<br/>- `reads`: القراءة من الجداول أو العروض<br/>- `writes`: الكتابة إلى الجداول<br/>- `references`: مراجع الأنواع والرموز<br/>- `foreign_key`: المفاتيح الخارجية بين الجداول<br/>- `depends_on`: التبعيات المصرَّح بها |
+| `includeInferred` | query | boolean | لا | `false` | استخدام الحقائق المستنتَجة أيضًا (اصطلاحات التسمية، والتطابقات غير المحلولة). مكافئ لـ minimumCertainty=inferred. |
+| `includeUnresolved` | query | boolean | لا | `false` | تتبُّع العلاقات التي تعذّر ربط هدفها بكيان أيضًا. |
+| `maxNodes` | query | integer (int32) | لا |  | الحد الأقصى للعقد في النتيجة. يُطبَّق حد الخادم (إعدادات النظام)؛ وتُخفَّض القيم الأكبر إليه.<br/>النطاق: من 1 إلى 1000. |
+| `project` | query | مصفوفة من string | لا |  | معرّف المشروع (slug بأحرف صغيرة). كرّره لعدة مشاريع (project=a&project=b)؛ واحذفه لتشمل كل مشروع يمكنك قراءته. |
+| `branch` | query | string | لا |  | المحتوى المفهرس من فرع Git هذا فقط (تُحتسب الحقائق إذا كان مستند دليل واحد على الأقل من هذا الفرع). |
+| `approvedOnly` | query | boolean | لا | `false` | الأدلة من مجلدات المصادر المعتمدة (المُدارة مركزيًا) فقط؛ وتُتجاهل نسخ العمل المحلية. |
+| `committedOnly` | query | boolean | لا | `false` | الأدلة من محتوى Git المودَع فقط؛ وتُتجاهل التغييرات غير المودَعة في نسخ العمل. |
+| `minimumCertainty` | query | string، إحدى القيم `verified`، `documented`، `inferred` | لا | `documented` | أدنى درجة يقين للحقائق المستخدمة.<br/>القيم المسموح بها:<br/>- `verified`: الحقائق المتحقَّق منها من الشيفرة أو المخطط فقط (الرموز المحلولة، والمفاتيح الخارجية).<br/>- `documented`: الحقائق المتحقَّق منها والحقائق المذكورة في التوثيق (افتراضي).<br/>- `inferred`: الحقائق المستنتَجة أيضًا (اصطلاحات التسمية، والقواعد الاستدلالية)؛ يتجاوز includeInferred. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`GraphResult`](#schema-graphresult) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/trace?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/graph/impact` {#get-graph-impact}
+
+تحليل الأثر (العناصر المعتمِدة في الاتجاه الأعلى مع المسارات ودرجة اليقين ومدى الاكتمال).
+
+تُستخدم افتراضيًا الحقائق المتحقَّق منها والموثَّقة؛ ويغيّر ذلك minimumCertainty=verified|documented|inferred (أو includeInferred=true). تصفّي branch وapprovedOnly وcommittedOnly الحقائق حسب مستندات أدلتها: تُحتسب الحقيقة إذا اجتاز مستند دليل واحد على الأقل، ولا تُرجَع إلا الأدلة المجتازة. تحمل مواقع الأدلة scope (local/approved) وbranch وcommit وuncommitted؛ وتُوسَم النتائج المدعومة بأدلة غير مودَعة أو محلية فقط بـ uncommittedOnly / localOnly.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ أو `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ أو جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `key` | query | string | نعم |  | مفتاح الكيان (قيمة key في نتائج /entities، مثل table:sales.orders) أو اسم كيان غير ملتبس. |
+| `depth` | query | integer (int32) | لا |  | مستويات العلاقات المراد تتبعها من نقطة البداية (الافتراضي 3 للتتبعات، و1-2 في المستكشف). يُطبَّق حد الخادم (إعدادات النظام)؛ وتُخفَّض القيم الأكبر إليه.<br/>النطاق: من 1 إلى 8. |
+| `includeInferred` | query | boolean | لا | `false` | استخدام الحقائق المستنتَجة أيضًا (اصطلاحات التسمية، والتطابقات غير المحلولة). مكافئ لـ minimumCertainty=inferred. |
+| `maxNodes` | query | integer (int32) | لا |  | الحد الأقصى للعقد في النتيجة. يُطبَّق حد الخادم (إعدادات النظام)؛ وتُخفَّض القيم الأكبر إليه.<br/>النطاق: من 1 إلى 1000. |
+| `diagram` | query | boolean | لا | `false` | إرجاع مخطط Mermaid للأثر أيضًا. |
+| `project` | query | مصفوفة من string | لا |  | معرّف المشروع (slug بأحرف صغيرة). كرّره لعدة مشاريع (project=a&project=b)؛ واحذفه لتشمل كل مشروع يمكنك قراءته. |
+| `branch` | query | string | لا |  | المحتوى المفهرس من فرع Git هذا فقط (تُحتسب الحقائق إذا كان مستند دليل واحد على الأقل من هذا الفرع). |
+| `approvedOnly` | query | boolean | لا | `false` | الأدلة من مجلدات المصادر المعتمدة (المُدارة مركزيًا) فقط؛ وتُتجاهل نسخ العمل المحلية. |
+| `committedOnly` | query | boolean | لا | `false` | الأدلة من محتوى Git المودَع فقط؛ وتُتجاهل التغييرات غير المودَعة في نسخ العمل. |
+| `minimumCertainty` | query | string، إحدى القيم `verified`، `documented`، `inferred` | لا | `documented` | أدنى درجة يقين للحقائق المستخدمة.<br/>القيم المسموح بها:<br/>- `verified`: الحقائق المتحقَّق منها من الشيفرة أو المخطط فقط (الرموز المحلولة، والمفاتيح الخارجية).<br/>- `documented`: الحقائق المتحقَّق منها والحقائق المذكورة في التوثيق (افتراضي).<br/>- `inferred`: الحقائق المستنتَجة أيضًا (اصطلاحات التسمية، والقواعد الاستدلالية)؛ يتجاوز includeInferred. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ImpactReport`](#schema-impactreport) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/impact?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/graph/mermaid` {#get-graph-mermaid}
+
+مخطط علاقات Mermaid.
+
+تُستخدم افتراضيًا الحقائق المتحقَّق منها والموثَّقة؛ ويغيّر ذلك minimumCertainty=verified|documented|inferred (أو includeInferred=true). تصفّي branch وapprovedOnly وcommittedOnly الحقائق حسب مستندات أدلتها: تُحتسب الحقيقة إذا اجتاز مستند دليل واحد على الأقل، ولا تُرجَع إلا الأدلة المجتازة. تحمل مواقع الأدلة scope (local/approved) وbranch وcommit وuncommitted؛ وتُوسَم النتائج المدعومة بأدلة غير مودَعة أو محلية فقط بـ uncommittedOnly / localOnly.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ أو `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ أو جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `key` | query | string | نعم |  | مفتاح الكيان (قيمة key في نتائج /entities، مثل table:sales.orders) أو اسم كيان غير ملتبس. |
+| `direction` | query | string، إحدى القيم `upstream`، `downstream`، `both` | لا | `upstream` | اتجاه اجتياز العلاقات.<br/>القيم المسموح بها:<br/>- `upstream`: ما يعتمد على الكيان (افتراضي).<br/>- `downstream`: ما يعتمد عليه الكيان.<br/>- `both`: كلا الاتجاهين. |
+| `depth` | query | integer (int32) | لا |  | مستويات العلاقات المراد تتبعها من نقطة البداية (الافتراضي 3 للتتبعات، و1-2 في المستكشف). يُطبَّق حد الخادم (إعدادات النظام)؛ وتُخفَّض القيم الأكبر إليه.<br/>النطاق: من 1 إلى 8. |
+| `includeInferred` | query | boolean | لا | `false` | استخدام الحقائق المستنتَجة أيضًا (اصطلاحات التسمية، والتطابقات غير المحلولة). مكافئ لـ minimumCertainty=inferred. |
+| `project` | query | مصفوفة من string | لا |  | معرّف المشروع (slug بأحرف صغيرة). كرّره لعدة مشاريع (project=a&project=b)؛ واحذفه لتشمل كل مشروع يمكنك قراءته. |
+| `branch` | query | string | لا |  | المحتوى المفهرس من فرع Git هذا فقط (تُحتسب الحقائق إذا كان مستند دليل واحد على الأقل من هذا الفرع). |
+| `approvedOnly` | query | boolean | لا | `false` | الأدلة من مجلدات المصادر المعتمدة (المُدارة مركزيًا) فقط؛ وتُتجاهل نسخ العمل المحلية. |
+| `committedOnly` | query | boolean | لا | `false` | الأدلة من محتوى Git المودَع فقط؛ وتُتجاهل التغييرات غير المودَعة في نسخ العمل. |
+| `minimumCertainty` | query | string، إحدى القيم `verified`، `documented`، `inferred` | لا | `documented` | أدنى درجة يقين للحقائق المستخدمة.<br/>القيم المسموح بها:<br/>- `verified`: الحقائق المتحقَّق منها من الشيفرة أو المخطط فقط (الرموز المحلولة، والمفاتيح الخارجية).<br/>- `documented`: الحقائق المتحقَّق منها والحقائق المذكورة في التوثيق (افتراضي).<br/>- `inferred`: الحقائق المستنتَجة أيضًا (اصطلاحات التسمية، والقواعد الاستدلالية)؛ يتجاوز includeInferred. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `text/plain`: string |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/mermaid?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/projects` {#get-projects}
+
+المشاريع المتاحة مع إحصاءاتها.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ أو `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ أو جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: مصفوفة من [`ProjectInformation`](#schema-projectinformation) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects"
+```
+
+## `GET /api/v1/projects/{projectId}` {#get-projects-projectid}
+
+تفاصيل المشروع.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ أو `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ أو جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | path | string | نعم |  | معرّف المشروع (slug بأحرف صغيرة، وهو المعرّف المعروض ضمن المشاريع). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ProjectInformation`](#schema-projectinformation) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend"
+```
+
+## `GET /api/v1/indexing/status` {#get-indexing-status}
+
+حالة الفهرسة والتشغيلات الأخيرة.
+
+| | |
+|---|---|
+| الوصول | القراءة: أي مستدعٍ مصادَق عليه. لا تظهر إلا المشاريع التي يُسمح للمستدعي بقراءتها؛ ويُرجع أي مشروع آخر `404`. |
+| المصادقة | مفتاح API في `X-Api-Key`؛ أو `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ أو جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`IndexingStatus`](#schema-indexingstatus) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/indexing/status"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `DiagnosticSummary` {#schema-diagnosticsummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | integer (int64) | نعم |  |
+| `runId` | string (uuid) | نعم |  |
+| `projectId` | string | نعم |  |
+| `path` | string، يقبل null | نعم |  |
+| `stage` | string | نعم |  |
+| `component` | string، يقبل null | نعم |  |
+| `severity` | string | نعم |  |
+| `message` | string | نعم |  |
+| `line` | integer (int32)، يقبل null | نعم |  |
+| `attempts` | integer (int32) | نعم |  |
+| `createdAt` | string (date-time) | نعم |  |
+
+### `DocumentContent` {#schema-documentcontent}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `document` | [`DocumentSummary`](#schema-documentsummary) | نعم |  |
+| `startLine` | integer (int32) | لا |  |
+| `endLine` | integer (int32) | لا |  |
+| `totalLines` | integer (int32) | لا |  |
+| `truncated` | boolean | لا |  |
+| `nextStartLine` | integer (int32)، يقبل null | لا |  |
+| `content` | string | نعم |  |
+| `outline` | مصفوفة من [`OutlineItem`](#schema-outlineitem)، يقبل null | لا |  |
+
+### `DocumentSummary` {#schema-documentsummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `documentId` | integer (int64) | نعم |  |
+| `projectId` | string | نعم |  |
+| `source` | string | نعم |  |
+| `path` | string | نعم |  |
+| `title` | string | نعم |  |
+| `kind` | string | نعم |  |
+| `numbering` | string، يقبل null | لا |  |
+| `language` | string، يقبل null | لا |  |
+| `lineCount` | integer (int32) | لا |  |
+| `sizeBytes` | integer (int64) | لا |  |
+| `branch` | string، يقبل null | لا |  |
+| `commit` | string، يقبل null | لا |  |
+| `uncommitted` | boolean | لا |  |
+| `scope` | string | لا |  |
+| `indexedAt` | string (date-time) | لا |  |
+| `modifiedAt` | string (date-time)، يقبل null | لا |  |
+| `analysisStatus` | string | لا |  |
+
+### `DuplicateLocation` {#schema-duplicatelocation}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projectId` | string | نعم |  |
+| `source` | string | نعم |  |
+| `path` | string | نعم |  |
+| `startLine` | integer (int32) | نعم |  |
+| `documentId` | integer (int64) | نعم |  |
+
+### `EntityDefinition` {#schema-entitydefinition}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `location` | [`EntityLocation`](#schema-entitylocation) | نعم |  |
+| `signature` | string، يقبل null | لا |  |
+| `description` | string، يقبل null | لا |  |
+| `properties` | خريطة من string إلى string، يقبل null | لا |  |
+| `origin` | string | لا |  |
+
+### `EntityDetails` {#schema-entitydetails}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `entity` | [`EntitySummary`](#schema-entitysummary) | نعم |  |
+| `definitions` | مصفوفة من [`EntityDefinition`](#schema-entitydefinition) | لا |  |
+| `outgoing` | مصفوفة من [`RelationshipItem`](#schema-relationshipitem) | لا |  |
+| `incoming` | مصفوفة من [`RelationshipItem`](#schema-relationshipitem) | لا |  |
+| `children` | مصفوفة من [`EntitySummary`](#schema-entitysummary) | لا |  |
+| `truncated` | boolean | لا |  |
+| `notes` | مصفوفة من string | لا |  |
+
+### `EntityLocation` {#schema-entitylocation}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `documentId` | integer (int64) | نعم |  |
+| `projectId` | string | نعم |  |
+| `source` | string | نعم |  |
+| `path` | string | نعم |  |
+| `startLine` | integer (int32) | نعم |  |
+| `endLine` | integer (int32) | نعم |  |
+| `certainty` | string | نعم |  |
+| `scope` | string | لا | افتراضي: `local`. |
+| `branch` | string، يقبل null | لا |  |
+| `commit` | string، يقبل null | لا |  |
+| `uncommitted` | boolean | لا | القيمة الافتراضية: `false`. |
+
+### `EntitySearchResponse` {#schema-entitysearchresponse}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `items` | مصفوفة من [`EntitySummary`](#schema-entitysummary) | نعم |  |
+| `hasMore` | boolean | نعم |  |
+
+### `EntitySummary` {#schema-entitysummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | string | نعم |  |
+| `kind` | string | نعم |  |
+| `name` | string | نعم |  |
+| `qualifiedName` | string، يقبل null | لا |  |
+| `projects` | مصفوفة من string | نعم |  |
+| `primaryLocation` | [`EntityLocation`](#schema-entitylocation) | نعم |  |
+| `definitions` | integer (int32) | لا |  |
+| `certainty` | string | نعم |  |
+| `uncommittedOnly` | boolean | لا |  |
+| `localOnly` | boolean | لا |  |
+
+### `GraphCompleteness` {#schema-graphcompleteness}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `truncated` | boolean | لا |  |
+| `unresolvedReferences` | integer (int32) | لا |  |
+| `ambiguousReferences` | integer (int32) | لا |  |
+| `excludedInferredEdges` | integer (int32) | لا |  |
+| `cyclesDetected` | boolean | لا |  |
+| `notes` | مصفوفة من string | لا |  |
+| `isComplete` | boolean | لا |  |
+
+### `GraphEdge` {#schema-graphedge}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `from` | string | نعم |  |
+| `to` | string | نعم |  |
+| `kind` | string | نعم |  |
+| `certainty` | string | نعم |  |
+| `resolution` | string | نعم |  |
+| `evidence` | [`EntityLocation`](#schema-entitylocation) | نعم |  |
+| `crossProject` | boolean | لا |  |
+| `uncommittedOnly` | boolean | لا |  |
+| `localOnly` | boolean | لا |  |
+
+### `GraphNode` {#schema-graphnode}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | string | نعم |  |
+| `kind` | string | نعم |  |
+| `name` | string | نعم |  |
+| `projects` | مصفوفة من string | لا |  |
+| `distance` | integer (int32) | لا |  |
+| `resolved` | boolean | لا |  |
+| `location` | [`EntityLocation`](#schema-entitylocation)، يقبل null | لا |  |
+| `uncommittedOnly` | boolean | لا |  |
+| `localOnly` | boolean | لا |  |
+
+### `GraphResult` {#schema-graphresult}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `root` | [`GraphNode`](#schema-graphnode) | نعم |  |
+| `direction` | string | نعم |  |
+| `depth` | integer (int32) | لا |  |
+| `nodes` | مصفوفة من [`GraphNode`](#schema-graphnode) | لا |  |
+| `edges` | مصفوفة من [`GraphEdge`](#schema-graphedge) | لا |  |
+| `cycles` | مصفوفة من مصفوفة من string | لا |  |
+| `unresolvedEdges` | مصفوفة من [`GraphEdge`](#schema-graphedge) | لا |  |
+| `completeness` | [`GraphCompleteness`](#schema-graphcompleteness) | نعم |  |
+| `includedCertainty` | string | لا |  |
+
+### `HierarchyIssue` {#schema-hierarchyissue}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | string | نعم |  |
+| `sectionId` | integer (int64) | نعم |  |
+| `path` | string | نعم |  |
+| `numbering` | string، يقبل null | نعم |  |
+| `message` | string | نعم |  |
+| `candidates` | مصفوفة من string | نعم |  |
+
+### `HierarchyNode` {#schema-hierarchynode}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `sectionId` | integer (int64) | نعم |  |
+| `documentId` | integer (int64) | نعم |  |
+| `path` | string | نعم |  |
+| `numbering` | string، يقبل null | لا |  |
+| `title` | string | نعم |  |
+| `level` | integer (int32) | لا |  |
+| `startLine` | integer (int32) | لا |  |
+| `endLine` | integer (int32) | لا |  |
+| `parentResolution` | string | لا |  |
+| `issues` | مصفوفة من string | لا |  |
+| `children` | مصفوفة من [`HierarchyNode`](#schema-hierarchynode) | لا |  |
+
+### `HierarchyResponse` {#schema-hierarchyresponse}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projectId` | string | نعم |  |
+| `roots` | مصفوفة من [`HierarchyNode`](#schema-hierarchynode) | لا |  |
+| `issues` | مصفوفة من [`HierarchyIssue`](#schema-hierarchyissue) | لا |  |
+| `totalSections` | integer (int32) | لا |  |
+| `returnedNodes` | integer (int32) | لا |  |
+| `truncated` | boolean | لا |  |
+| `note` | string | لا |  |
+
+### `ImpactGroup` {#schema-impactgroup}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `kind` | string | نعم |  |
+| `count` | integer (int32) | نعم |  |
+| `items` | مصفوفة من [`ImpactItem`](#schema-impactitem) | نعم |  |
+
+### `ImpactItem` {#schema-impactitem}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `entity` | [`GraphNode`](#schema-graphnode) | نعم |  |
+| `distance` | integer (int32) | لا |  |
+| `pathCertainty` | string | نعم |  |
+| `pathUncommitted` | boolean | لا |  |
+| `explanation` | string | نعم |  |
+| `path` | مصفوفة من [`GraphEdge`](#schema-graphedge) | لا |  |
+
+### `ImpactReport` {#schema-impactreport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `target` | [`GraphNode`](#schema-graphnode) | نعم |  |
+| `includedParts` | مصفوفة من [`GraphNode`](#schema-graphnode) | لا |  |
+| `affectedProjects` | مصفوفة من string | لا |  |
+| `groups` | مصفوفة من [`ImpactGroup`](#schema-impactgroup) | لا |  |
+| `unresolvedEdges` | مصفوفة من [`GraphEdge`](#schema-graphedge) | لا |  |
+| `cycles` | مصفوفة من مصفوفة من string | لا |  |
+| `completeness` | [`GraphCompleteness`](#schema-graphcompleteness) | نعم |  |
+| `includedCertainty` | string | لا |  |
+| `mermaid` | string، يقبل null | لا |  |
+| `disclaimer` | string | لا |  |
+
+### `IndexProgress` {#schema-indexprogress}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `runId` | string (uuid) | نعم |  |
+| `projectId` | string | نعم |  |
+| `phase` | string | نعم |  |
+| `currentSource` | string، يقبل null | لا |  |
+| `currentFile` | string، يقبل null | لا |  |
+| `filesTotal` | integer (int32) | لا |  |
+| `filesProcessed` | integer (int32) | لا |  |
+| `embeddingsTotal` | integer (int32) | لا |  |
+| `embeddingsDone` | integer (int32) | لا |  |
+| `errors` | integer (int32) | لا |  |
+| `startedAt` | string (date-time) | لا |  |
+| `updatedAt` | string (date-time) | لا |  |
+| `percent` | number (double) | لا |  |
+
+### `IndexRunSummary` {#schema-indexrunsummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string (uuid) | نعم |  |
+| `projectId` | string | نعم |  |
+| `status` | string | نعم |  |
+| `trigger` | string | نعم |  |
+| `fullRebuild` | boolean | لا |  |
+| `queuedAt` | string (date-time) | لا |  |
+| `startedAt` | string (date-time)، يقبل null | لا |  |
+| `finishedAt` | string (date-time)، يقبل null | لا |  |
+| `durationSeconds` | number (double)، يقبل null | لا |  |
+| `filesDiscovered` | integer (int32) | لا |  |
+| `filesAdded` | integer (int32) | لا |  |
+| `filesChanged` | integer (int32) | لا |  |
+| `filesUnchanged` | integer (int32) | لا |  |
+| `filesDeleted` | integer (int32) | لا |  |
+| `filesRenamed` | integer (int32) | لا |  |
+| `filesFailed` | integer (int32) | لا |  |
+| `filesSkipped` | integer (int32) | لا |  |
+| `chunksEmbedded` | integer (int32) | لا |  |
+| `embeddingsPending` | integer (int32) | لا |  |
+| `entitiesExtracted` | integer (int32) | لا |  |
+| `relationsExtracted` | integer (int32) | لا |  |
+| `summary` | string، يقبل null | لا |  |
+| `error` | string، يقبل null | لا |  |
+| `requestedBy` | string، يقبل null | لا |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings)، يقبل null | لا |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `queueWaitMs` | number (double)، يقبل null | لا |  |
+| `scanMs` | integer (int64) | لا |  |
+| `readMs` | integer (int64) | لا |  |
+| `parseMs` | integer (int64) | لا |  |
+| `storeMs` | integer (int64) | لا |  |
+| `corpusMs` | integer (int64) | لا |  |
+| `linkMs` | integer (int64) | لا |  |
+| `embedMs` | integer (int64) | لا |  |
+| `bytesRead` | integer (int64) | لا |  |
+| `cpuTimeMs` | integer (int64) | لا |  |
+| `cpuPercent` | number (double)، يقبل null | لا |  |
+| `peakWorkingSetBytes` | integer (int64) | لا |  |
+| `filesPerSecond` | number (double)، يقبل null | لا |  |
+| `embeddingsPerSecond` | number (double)، يقبل null | لا |  |
+
+### `IndexingStatus` {#schema-indexingstatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projects` | مصفوفة من [`ProjectIndexingStatus`](#schema-projectindexingstatus) | لا |  |
+| `recentRuns` | مصفوفة من [`IndexRunSummary`](#schema-indexrunsummary) | لا |  |
+
+### `OutlineItem` {#schema-outlineitem}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `numbering` | string، يقبل null | نعم |  |
+| `title` | string | نعم |  |
+| `level` | integer (int32) | نعم |  |
+| `startLine` | integer (int32) | نعم |  |
+| `endLine` | integer (int32) | نعم |  |
+
+### `ProjectFailure` {#schema-projectfailure}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projectId` | string | نعم |  |
+| `reason` | string | نعم |  |
+
+### `ProjectFolderInfo` {#schema-projectfolderinfo}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string (uuid) | نعم |  |
+| `name` | string | نعم |  |
+| `kind` | string | نعم |  |
+| `enabled` | boolean | لا |  |
+| `path` | string، يقبل null | لا |  |
+| `gitMode` | string | نعم |  |
+| `gitRef` | string، يقبل null | لا |  |
+| `scope` | string | لا |  |
+| `lastIndexedAt` | string (date-time)، يقبل null | لا |  |
+| `lastIndexedBranch` | string، يقبل null | لا |  |
+| `lastIndexedCommit` | string، يقبل null | لا |  |
+
+### `ProjectIndexingStatus` {#schema-projectindexingstatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projectId` | string | نعم |  |
+| `running` | boolean | لا |  |
+| `progress` | [`IndexProgress`](#schema-indexprogress)، يقبل null | لا |  |
+| `lastRun` | [`IndexRunSummary`](#schema-indexrunsummary)، يقبل null | لا |  |
+| `lastSuccessfulRun` | [`IndexRunSummary`](#schema-indexrunsummary)، يقبل null | لا |  |
+| `queuedRuns` | integer (int32) | لا |  |
+| `documents` | integer (int64) | لا |  |
+| `embeddedChunks` | integer (int64) | لا |  |
+| `chunks` | integer (int64) | لا |  |
+| `unresolvedRelations` | integer (int64) | لا |  |
+| `recentProblems` | مصفوفة من [`DiagnosticSummary`](#schema-diagnosticsummary) | لا |  |
+
+### `ProjectInformation` {#schema-projectinformation}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string | نعم |  |
+| `name` | string | نعم |  |
+| `description` | string، يقبل null | لا |  |
+| `enabled` | boolean | لا |  |
+| `indexingMode` | string | لا |  |
+| `folders` | مصفوفة من [`ProjectFolderInfo`](#schema-projectfolderinfo) | لا |  |
+| `linkedProjects` | مصفوفة من string | لا |  |
+| `documents` | integer (int64) | لا |  |
+| `chunks` | integer (int64) | لا |  |
+| `entities` | integer (int64) | لا |  |
+| `relations` | integer (int64) | لا |  |
+| `unresolvedRelations` | integer (int64) | لا |  |
+| `embeddedChunks` | integer (int64) | لا |  |
+| `documentsByKind` | خريطة من string إلى integer (int64) | لا |  |
+| `entitiesByKind` | خريطة من string إلى integer (int64) | لا |  |
+| `relationsByCertainty` | خريطة من string إلى integer (int64) | لا |  |
+| `lastIndexedAt` | string (date-time)، يقبل null | لا |  |
+| `lastRunStatus` | string، يقبل null | لا |  |
+| `embeddingModel` | string، يقبل null | لا |  |
+| `storage` | string، يقبل null | لا |  |
+| `subProjects` | [`SubProjectsSummary`](#schema-subprojectssummary)، يقبل null | لا |  |
+
+### `RelatedEntitySummary` {#schema-relatedentitysummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `key` | string | نعم |  |
+| `kind` | string | نعم |  |
+| `name` | string | نعم |  |
+| `projectId` | string | نعم |  |
+| `documentId` | integer (int64) | نعم |  |
+| `location` | string | نعم |  |
+| `relations` | مصفوفة من string | نعم |  |
+
+### `RelationshipItem` {#schema-relationshipitem}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `kind` | string | نعم |  |
+| `direction` | string | نعم |  |
+| `otherKey` | string | نعم |  |
+| `otherName` | string، يقبل null | لا |  |
+| `otherKind` | string، يقبل null | لا |  |
+| `certainty` | string | نعم |  |
+| `resolution` | string | نعم |  |
+| `evidence` | [`EntityLocation`](#schema-entitylocation) | نعم |  |
+| `description` | string، يقبل null | لا |  |
+| `crossProject` | boolean | لا |  |
+| `uncommittedOnly` | boolean | لا |  |
+| `localOnly` | boolean | لا |  |
+
+### `SearchResponse` {#schema-searchresponse}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `query` | string | نعم |  |
+| `modeRequested` | string | نعم |  |
+| `modeUsed` | string | نعم |  |
+| `page` | integer (int32) | لا |  |
+| `pageSize` | integer (int32) | لا |  |
+| `totalResults` | integer (int32) | لا |  |
+| `hasMore` | boolean | لا |  |
+| `projectsSearched` | مصفوفة من string | لا |  |
+| `results` | مصفوفة من [`SearchResultItem`](#schema-searchresultitem) | لا |  |
+| `relatedEntities` | مصفوفة من [`RelatedEntitySummary`](#schema-relatedentitysummary) | لا |  |
+| `warnings` | مصفوفة من string | لا |  |
+| `elapsedMs` | integer (int64) | لا |  |
+| `projects` | مصفوفة من [`SearchedProject`](#schema-searchedproject) | لا |  |
+| `failedProjects` | مصفوفة من [`ProjectFailure`](#schema-projectfailure) | لا |  |
+| `partial` | boolean | لا |  |
+
+### `SearchResultItem` {#schema-searchresultitem}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `documentId` | integer (int64) | نعم |  |
+| `chunkId` | integer (int64) | نعم |  |
+| `projectId` | string | نعم |  |
+| `source` | string | نعم |  |
+| `path` | string | نعم |  |
+| `title` | string | نعم |  |
+| `kind` | string | نعم |  |
+| `headingPath` | string، يقبل null | لا |  |
+| `startLine` | integer (int32) | لا |  |
+| `endLine` | integer (int32) | لا |  |
+| `excerpt` | string | نعم |  |
+| `excerptStartLine` | integer (int32) | لا |  |
+| `excerptEndLine` | integer (int32) | لا |  |
+| `score` | number (double) | لا |  |
+| `matchedBy` | string | نعم |  |
+| `branch` | string، يقبل null | لا |  |
+| `commit` | string، يقبل null | لا |  |
+| `uncommitted` | boolean | لا |  |
+| `scope` | string | لا |  |
+| `otherMatchesInDocument` | integer (int32) | لا |  |
+| `projectName` | string، يقبل null | لا |  |
+| `storage` | string، يقبل null | لا |  |
+| `citation` | string، يقبل null | لا |  |
+| `alsoFoundIn` | مصفوفة من [`DuplicateLocation`](#schema-duplicatelocation) | لا |  |
+
+### `SearchedProject` {#schema-searchedproject}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string | نعم |  |
+| `name` | string، يقبل null | لا |  |
+| `storage` | string، يقبل null | لا |  |
+| `status` | string | نعم |  |
+| `error` | string، يقبل null | لا |  |
+
+### `SubProjectBrief` {#schema-subprojectbrief}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | string | نعم |  |
+| `type` | string | نعم |  |
+| `ecosystem` | string | نعم |  |
+
+### `SubProjectsSummary` {#schema-subprojectssummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `count` | integer (int32) | لا |  |
+| `items` | مصفوفة من [`SubProjectBrief`](#schema-subprojectbrief) | لا |  |
+| `hint` | string | لا |  |
+
+### `TableColumnInfo` {#schema-tablecolumninfo}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | string | نعم |  |
+| `dataType` | string، يقبل null | لا |  |
+| `nullable` | boolean، يقبل null | لا |  |
+| `primaryKey` | boolean | لا |  |
+| `foreignKey` | boolean | لا |  |
+| `references` | string، يقبل null | لا |  |
+| `description` | string، يقبل null | لا |  |
+| `sources` | مصفوفة من string | لا |  |
+
+### `TableDetails` {#schema-tabledetails}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `table` | [`EntitySummary`](#schema-entitysummary) | نعم |  |
+| `definitions` | مصفوفة من [`EntityDefinition`](#schema-entitydefinition) | لا |  |
+| `columns` | مصفوفة من [`TableColumnInfo`](#schema-tablecolumninfo) | لا |  |
+| `foreignKeys` | مصفوفة من [`RelationshipItem`](#schema-relationshipitem) | لا |  |
+| `referencedBy` | مصفوفة من [`RelationshipItem`](#schema-relationshipitem) | لا |  |
+| `indexes` | مصفوفة من [`RelationshipItem`](#schema-relationshipitem) | لا |  |
+| `triggers` | مصفوفة من [`RelationshipItem`](#schema-relationshipitem) | لا |  |
+| `usedBy` | مصفوفة من [`RelationshipItem`](#schema-relationshipitem) | لا |  |
+| `documentation` | مصفوفة من [`RelationshipItem`](#schema-relationshipitem) | لا |  |
+| `notes` | مصفوفة من string | لا |  |
+
+{/* END GENERATED API REFERENCE */}

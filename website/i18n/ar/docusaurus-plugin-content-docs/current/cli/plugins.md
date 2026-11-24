@@ -1,0 +1,135 @@
+---
+title: "contextindex plugins"
+description: "عرض حزم المكوّنات الإضافية وتثبيتها وتحديثها وإلغاء تثبيتها من سطر الأوامر، مع التحقق نفسه وسياسة التوقيع نفسها وسجل التدقيق نفسه كما في الإدارة ← المكوّنات الإضافية."
+---
+
+ينفّذ `contextindex plugins` عمليات الحزم المتاحة في *الإدارة ← المكوّنات الإضافية* للمشغّلين الذين لديهم وصول إلى الخادم، مع التحقق نفسه وسياسة التوقيع نفسها وسجل التدقيق نفسه. وهو مفيد عند نشر الحزم باستخدام البرامج النصية، أو عندما لا ترغب في رفعها عبر المتصفح.
+
+```text
+contextindex plugins [list]
+contextindex plugins install <package.cipkg> [--allow-unverified]
+contextindex plugins uninstall <plugin-id>
+```
+
+أي أمر فرعي آخر، أو وسيطة مفقودة، يؤدي إلى طباعة <span class="ci-msg">error: Usage: contextindex plugins list | install
+&lt;package.cipkg&gt; [--allow-unverified] | uninstall &lt;plugin-id&gt;</span> (رمز الخروج `2`).
+
+:::danger[تعمل المكوّنات الإضافية بأذونات ContextIndex]
+
+المكوّن الإضافي هو شيفرة .NET تعمل داخل ContextIndex، وتتمتع بوصوله إلى مجلد البيانات وقاعدة البيانات والمصادر. ثبّت الحزم من الناشرين الذين تثق بهم فقط. لا يؤدي التثبيت أبدًا إلى تشغيل المكوّن الإضافي؛ فهو لا يعمل إلا بعد **اعتماده** من قِبل مسؤول ضمن *الإدارة ← المكوّنات الإضافية*.
+
+:::
+
+## plugins list {#plugins-list}
+
+```text
+Plugin loading: disabled (ContextIndex__Plugins__Enabled=true); directory: /srv/contextindex/plugins
+Installation id: fc535d39-c8b6-4e56-88a7-157cc5ab74f3
+acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.Proto.dll
+```
+
+- السطر 1: ما إذا كان تحميل المكوّنات الإضافية مفعَّلًا. إن لم يكن كذلك، يعرض السطر المتغير الذي يفعّله. ثم يعرض مجلد المكوّنات الإضافية.
+- `Installation id`: معرّف هذا التثبيت الذي ترتبط به المكوّنات الإضافية المرخّصة.
+- سطر واحد لكل حزمة مكوّن إضافي: معرّف المكوّن الإضافي وإصداره و**حالته** والتحقق من الناشر والمسار داخل مجلد المكوّنات الإضافية.
+- عند عدم وجود حزم: <span class="ci-msg">No plugins installed.</span>
+
+| الحالة | المعنى |
+|---|---|
+| `blocked-by-configuration` | تحميل المكوّنات الإضافية متوقف (`ContextIndex:Plugins:Enabled = false`). |
+| `not-approved` | مثبَّت، بانتظار اعتماد مسؤول. |
+| `changed` | يوجد ملف يختلف عن الملف المعتمد؛ راجع المكوّن الإضافي واعتمده مجددًا. |
+| `approved` | معتمد، لكنه لم يُحمَّل بعد. |
+| `active` | محمَّل وقيد التشغيل. |
+| `failed` | فشل التحميل أو التسجيل؛ يعرض تطبيق الويب السبب. |
+| `requires-restart` | يسري التفعيل أو التعطيل بعد إعادة التشغيل. |
+| `update-available` | تم تثبيت إصدار جديد؛ يستمر الإصدار النشط في العمل حتى اعتماد الإصدار الجديد. |
+
+| الناشر | المعنى |
+|---|---|
+| `trusted <publisher>` | موقَّع بمفتاح ناشر موثوق به. |
+| `untrusted` | موقَّع، لكن بمفتاح لا يثق به هذا التثبيت. |
+| `unsigned` | بلا توقيع. |
+| `invalid` | التوقيع لا يطابق الحزمة. |
+| `no manifest` | ليس حزمة تحتوي على ملف بيان (مثل تجميعة منفردة). |
+
+## plugins install {#plugins-install}
+
+يثبّت حزمة `.cipkg`، أو **يحدّث** مكوّنًا إضافيًا مثبَّتًا إلى إصدار الحزمة.
+
+| الوسيطة / الخيار | التأثير |
+|---|---|
+| `<package.cipkg>` | مسار ملف الحزمة (تُحدَّد المسارات النسبية انطلاقًا من المجلد الحالي). |
+| `--allow-unverified` | قبول حزمة غير موقَّعة أو موقَّعة بمفتاح لا يثق به هذا التثبيت، ما لم يشترط الخادم توقيعات موثوقة (`ContextIndex:Plugins:Signing:RequireTrustedSignature`). |
+
+تُفحَص الحزمة تمامًا كما تُفحَص عند رفعها في تطبيق الويب: حد الحجم، وملف البيان، ومطابقة SHA-256 لكل ملف مع ملف البيان، ووجود تجميعة مكوّن إضافي واحدة في جذر الحزمة بمعرّف ثابت يطابق ملف البيان، والتوافق مع هذا الإصدار من ContextIndex، وتوقيع الناشر. ثم تُنقَل الملفات إلى `<plugins>/<plugin-id>/`. يعرض تطبيق الويب قيد التشغيل الحزمة فورًا، دون إعادة تشغيل.
+
+المخرجات عند النجاح:
+
+```text
+installed: acme.proto 1.2.0
+Publisher: trusted 'Acme Corp', key 1a2b …
+SHA-256: 3f…
+Acme Proto 1.2.0 was installed. Review and approve it to activate it.
+Approve it under Administration → Plugins; it runs only after the approval.
+```
+
+الكلمة الأولى هي النتيجة: `installed` أو `updated` (مع `(was <version>)`) أو `unchanged`
+(<span class="ci-msg">This exact package is already installed.</span>). عند تحديث مكوّن إضافي نشط، تكون الرسالة
+<span class="ci-msg">Version &lt;new&gt; was installed. Version &lt;old&gt; stays active until you approve the update; approving switches
+without a restart.</span> تليها تحذيرات على stderr، مثل <span class="ci-msg">warning: Another copy of this plugin is in the
+plugins directory (&lt;path&gt;); remove it so that only one version can be approved.</span>
+
+### أخطاء التثبيت {#install-errors}
+
+جميعها برمز الخروج `2`؛ وتُسجَّل الحزمة المرفوضة في سجل التدقيق.
+
+| الرسالة | السبب والحل |
+|---|---|
+| <span class="ci-msg">error: '&lt;path&gt;' does not exist.</span> | مسار الملف غير صحيح. |
+| <span class="ci-msg">error: Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.</span> | اضبط `ContextIndex__Plugins__Enabled=true` لكلٍّ من CLI **و**تطبيق الويب. |
+| <span class="ci-msg">error: Validation failed: package: The package is not signed. Trust the publisher's key or allow unverified packages under Administration → Plugins first.</span> | حزمة غير موقَّعة. وثّق الناشر، أو اسمح بالحزم غير المتحقق منها، أو استخدم `--allow-unverified`. |
+| <span class="ci-msg">… The package is signed by an untrusted publisher key &lt;fingerprint&gt;. …</span> | كما سبق، لكن لتوقيع بمفتاح غير معروف. |
+| <span class="ci-msg">… Only packages signed by a trusted publisher can be installed (ContextIndex:Plugins:Signing:RequireTrustedSignature). …</span> | لا يقبل الخادم سوى التوقيعات الموثوقة؛ لن يفيد `--allow-unverified`. |
+| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | عُدِّلت الحزمة أو تعرضت للتلف. احصل عليها مجددًا من الناشر. |
+| <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | يحتاج المكوّن الإضافي إلى إصدار آخر من API المكوّنات الإضافية أو من ContextIndex. |
+| <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | ملف تالف أو كبير جدًا. |
+| <span class="ci-msg">… The manifest lists '&lt;file&gt;', which is not in the package.</span>، <span class="ci-msg">'&lt;file&gt;' does not match the SHA-256 in the manifest.</span>، <span class="ci-msg">'&lt;file&gt;' is in the package but not listed in the manifest's files.</span> | الحزمة لا تطابق ملف البيان الخاص بها. |
+| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> وفحوصات التجميعة الأخرى | حزمة المكوّن الإضافي غير صالحة؛ تواصل مع الناشر. |
+| <span class="ci-msg">… The folder for this plugin id already exists in the plugins directory and does not contain this plugin. Remove it first.</span> | يوجد مجلد لا يخص المكوّن الإضافي ويحمل معرّفه، مما يعيق التثبيت. |
+
+## plugins uninstall {#plugins-uninstall}
+
+يلغي اعتمادات المكوّن الإضافي، ويعطّله، وينقل مجلده إلى خارج مجلد المكوّنات الإضافية. يُحتفَظ بترخيصه وبياناته المحمية، لذا فإن إعادة تثبيته تستعيد المكوّن الإضافي بترخيصه.
+
+| المخرجات | المعنى |
+|---|---|
+| <span class="ci-msg">The plugin was removed and deactivated without a restart. Its license and protected data are kept.</span> | تم. |
+| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | أعد تشغيل تطبيق الويب لإلغاء تحميله. |
+
+| الخطأ (رمز الخروج `2`) | السبب |
+|---|---|
+| <span class="ci-msg">error: No installed plugin has this id.</span> | المعرّف غير صحيح؛ يعرض `plugins list` المعرّفات. |
+| <span class="ci-msg">error: This plugin lies directly in the plugins directory (not in its own folder); remove its files manually.</span> | مكوّن إضافي نُسخ يدويًا إلى جذر المجلد. |
+| <span class="ci-msg">error: The folder '&lt;folder&gt;' also contains other plugins (&lt;path&gt;); remove the files manually.</span> | عدة مكوّنات إضافية تتشارك مجلدًا. |
+
+## أمثلة {#examples}
+
+```bash
+export ContextIndex__Plugins__Enabled=true
+contextindex plugins install ./acme-proto-1.2.0.cipkg
+contextindex plugins list
+contextindex plugins uninstall acme.proto
+```
+
+PowerShell:
+
+```powershell
+$env:ContextIndex__Plugins__Enabled = "true"
+contextindex plugins install .\acme-proto-1.2.0.cipkg
+```
+
+## صفحات ذات صلة {#related-pages}
+
+- [المكوّنات الإضافية](../administration/plugins.mdx): الاعتماد والناشرون الموثوق بهم والتراخيص في تطبيق الويب.
+- [SDK المكوّنات الإضافية](../developer-guide/plugin-sdk.md): إنشاء الحزم وتوقيعها (لمطوّري المكوّنات الإضافية المخوّلين).
+- [مرجع CLI](./index.md).

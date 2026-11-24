@@ -1,0 +1,209 @@
+---
+title: الفهرسة
+description: نقاط نهاية الفهرسة في واجهة HTTP API لـ ContextIndex، مع تفاصيل الوصول والمعلمات وأجسام الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+toc_max_heading_level: 2
+---
+
+تشغيلات الفهرسة الأخيرة وتشخيصات الفهرسة للمشاريع التي يمكنك إدارتها، وإلغاء تشغيل. تجد العرض التفصيلي لتشغيل
+مع بيانات توقيته وسجله في مجموعة [المراقبة](./monitoring)؛ وفي واجهة الويب:
+[مهام الفهرسة](../../user-guide/indexing-jobs).
+
+كيفية قراءة هذه الصفحة وأمثلة `curl`: [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/manage/runs`](#get-manage-runs) | تشغيلات الفهرسة الأخيرة للمشاريع التي يمكن للمستدعي إدارتها. | جلسة |
+| [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | إلغاء تشغيل فهرسة في قائمة الانتظار أو قيد التنفيذ. | جلسة |
+| [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | تشخيص الفهرسة (لكل ملف ومرحلة) للمشاريع التي يمكن للمستدعي إدارتها، قابل للتصفية حسب المشروع والتشغيل والخطورة. | جلسة |
+
+## `GET /api/v1/manage/runs` {#get-manage-runs}
+
+تشغيلات الفهرسة الأخيرة للمشاريع التي يمكن للمستدعي إدارتها.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `limit` | query | integer (int32) | لا |  | الحد الأقصى لعدد العناصر المُرجَعة.<br/>النطاق: من 1 إلى حد الخادم. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: مصفوفة من [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/manage/runs"
+```
+
+## `POST /api/v1/manage/runs/{runId}/cancel` {#post-manage-runs-runid-cancel}
+
+إلغاء تشغيل فهرسة في قائمة الانتظار أو قيد التنفيذ.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `runId` | path | string (uuid) | نعم |  | معرّف تشغيل الفهرسة. |
+| `X-Requested-With` | header | string، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `202` | مقبول | بلا متن |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/cancel"
+```
+
+## `GET /api/v1/manage/runs/diagnostics` {#get-manage-runs-diagnostics}
+
+تشخيص الفهرسة (لكل ملف ومرحلة) للمشاريع التي يمكن للمستدعي إدارتها، قابل للتصفية حسب المشروع والتشغيل والخطورة.
+
+| | |
+|---|---|
+| الوصول | جلسة: مستخدم سجّل الدخول. تتحقق نقاط النهاية الخاصة بمشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`) فقط: تحصل مفاتيح API ورموز OAuth على `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | في | النوع | مطلوب | افتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | query | string | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `runId` | query | string (uuid) | لا |  | معرّف تشغيل الفهرسة. |
+| `severity` | query | string | لا |  | الحد الأدنى لخطورة التشخيصات المُرجَعة.<br/>القيم الشائعة:<br/>- `info`: جميع التشخيصات.<br/>- `warning`: التحذيرات والأخطاء.<br/>- `error`: الأخطاء فقط. |
+| `offset` | query | integer (int32) | لا | `0` | عدد العناصر المراد تخطيها (التقسيم إلى صفحات).<br/>النطاق: من 0 إلى حد الخادم. |
+| `limit` | query | integer (int32) | لا |  | الحد الأقصى لعدد العناصر المُرجَعة.<br/>النطاق: من 1 إلى حد الخادم. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`DiagnosticsResponse`](#schema-diagnosticsresponse) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/diagnostics"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `DiagnosticSummary` {#schema-diagnosticsummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | integer (int64) | نعم |  |
+| `runId` | string (uuid) | نعم |  |
+| `projectId` | string | نعم |  |
+| `path` | string، يقبل null | نعم |  |
+| `stage` | string | نعم |  |
+| `component` | string، يقبل null | نعم |  |
+| `severity` | string | نعم |  |
+| `message` | string | نعم |  |
+| `line` | integer (int32)، يقبل null | نعم |  |
+| `attempts` | integer (int32) | نعم |  |
+| `createdAt` | string (date-time) | نعم |  |
+
+### `DiagnosticsResponse` {#schema-diagnosticsresponse}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `total` | integer (int32) | نعم |  |
+| `items` | مصفوفة من [`DiagnosticSummary`](#schema-diagnosticsummary) | نعم |  |
+
+### `IndexRunSummary` {#schema-indexrunsummary}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | string (uuid) | نعم |  |
+| `projectId` | string | نعم |  |
+| `status` | string | نعم |  |
+| `trigger` | string | نعم |  |
+| `fullRebuild` | boolean | لا |  |
+| `queuedAt` | string (date-time) | لا |  |
+| `startedAt` | string (date-time)، يقبل null | لا |  |
+| `finishedAt` | string (date-time)، يقبل null | لا |  |
+| `durationSeconds` | number (double)، يقبل null | لا |  |
+| `filesDiscovered` | integer (int32) | لا |  |
+| `filesAdded` | integer (int32) | لا |  |
+| `filesChanged` | integer (int32) | لا |  |
+| `filesUnchanged` | integer (int32) | لا |  |
+| `filesDeleted` | integer (int32) | لا |  |
+| `filesRenamed` | integer (int32) | لا |  |
+| `filesFailed` | integer (int32) | لا |  |
+| `filesSkipped` | integer (int32) | لا |  |
+| `chunksEmbedded` | integer (int32) | لا |  |
+| `embeddingsPending` | integer (int32) | لا |  |
+| `entitiesExtracted` | integer (int32) | لا |  |
+| `relationsExtracted` | integer (int32) | لا |  |
+| `summary` | string، يقبل null | لا |  |
+| `error` | string، يقبل null | لا |  |
+| `requestedBy` | string، يقبل null | لا |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings)، يقبل null | لا |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `queueWaitMs` | number (double)، يقبل null | لا |  |
+| `scanMs` | integer (int64) | لا |  |
+| `readMs` | integer (int64) | لا |  |
+| `parseMs` | integer (int64) | لا |  |
+| `storeMs` | integer (int64) | لا |  |
+| `corpusMs` | integer (int64) | لا |  |
+| `linkMs` | integer (int64) | لا |  |
+| `embedMs` | integer (int64) | لا |  |
+| `bytesRead` | integer (int64) | لا |  |
+| `cpuTimeMs` | integer (int64) | لا |  |
+| `cpuPercent` | number (double)، يقبل null | لا |  |
+| `peakWorkingSetBytes` | integer (int64) | لا |  |
+| `filesPerSecond` | number (double)، يقبل null | لا |  |
+| `embeddingsPerSecond` | number (double)، يقبل null | لا |  |
+
+{/* END GENERATED API REFERENCE */}

@@ -1,76 +1,72 @@
 ---
 title: تشغيل ContextIndex من Visual Studio
-description: الحل، والمشاريع المطلوب تشغيلها، وملفات تعريف التشغيل والمنافذ، و.NET Aspire، ومجلد البيانات، والمقارنة بين Debug وRelease، ومجموعات الاختبارات الأربع.
+description: الحل البرمجي، والمشاريع التي ينبغي بدء تشغيلها، وملفات تعريف التشغيل والمنافذ، و.NET Aspire، ومجلد البيانات، والمقارنة بين Debug وRelease، ومجموعات الاختبارات الأربع.
 ---
 
-توجّه هذه الصفحة المطوّر الجديد من استنساخ المستودع إلى تشغيل ContextIndex في Visual Studio، وتشرح وظيفة كل مشروع
-قابل للتشغيل. ويمكن أيضًا تنفيذ كل ما يرد هنا من سطر الأوامر؛ وتُعرض الأوامر المكافئة بجانب كل خطوة.
+ترشدك هذه الصفحة بصفتك مطورًا جديدًا من استنساخ المستودع إلى تشغيل ContextIndex في Visual Studio، وتشرح وظيفة كل مشروع قابل لبدء التشغيل. ويمكنك تنفيذ كل ما ورد هنا من سطر الأوامر أيضًا؛ إذ تَرِد الأوامر المكافئة بجوار كل خطوة.
 
 ## المتطلبات الأساسية {#prerequisites}
 
 | المتطلب | الإصدار والملاحظات |
 |---|---|
-| .NET SDK | **11.0.100** أو نطاق ميزات أحدث من 11.0. يثبّت `global.json` الإصدار `11.0.100` مع `rollForward: latestFeature` ومن دون إصدارات تجريبية. تحقّق باستخدام `dotnet --list-sdks`. |
-| بيئة التطوير المتكاملة | **Visual Studio 2026** مع حمل العمل *ASP.NET وتطوير الويب*. يعمل أيضًا VS Code مع C# Dev Kit، وكذلك JetBrains Rider. |
-| .NET Aspire | **لا حاجة إلى حمل عمل.** يجلب AppHost إصدار Aspire CLI المطابق باستخدام `dotnet dnx` عند تشغيله لأول مرة (يلزم الوصول إلى الشبكة مرة واحدة؛ ويُخزَّن مؤقتًا ضمن `~/.aspire`). |
-| Git | موصى به: يقرأ المفهرس سجل Git، وتُتخطّى بعض الاختبارات عند غياب الأمر `git`. |
-| Docker أو Podman | مطلوب فقط لملف تعريف Aspire الذي يستخدم PostgreSQL ولملفات Compose. لا حاجة إليه للتشغيل العادي. |
-| Node.js | **غير مطلوب.** مكتبات واجهة الويب مضمّنة في `src/ContextIndex.Web/wwwroot/lib`، وتتضمن حزمة Playwright الخاصة باختبارات المتصفح برنامج التشغيل الخاص بها. (يُستخدم Node فقط لبناء موقع التوثيق هذا، في `website/`.) |
-| GPU | اختياري. يستخدم الذكاء الاصطناعي المحلي الواجهة الخلفية Vulkan في llama.cpp على Windows وLinux x64 مع برنامج تشغيل GPU حديث؛ وفي غيابه، تعمل النماذج على CPU. |
+| .NET SDK | **11.0.100** أو نطاق ميزات أحدث ضمن 11.0. يثبّت `global.json` الإصدار `11.0.100` مع `rollForward: latestFeature` ومن دون إصدارات تجريبية. تحقّق باستخدام `dotnet --list-sdks`. |
+| بيئة التطوير المتكاملة | **Visual Studio 2026** مع حمل العمل *تطوير ASP.NET والويب*. ويمكنك أيضًا استخدام VS Code مع C# Dev Kit أو JetBrains Rider. |
+| .NET Aspire | **لا حاجة إلى حمل عمل.** يجلب AppHost إصدار Aspire CLI المطابق باستخدام `dotnet dnx` عند بدء تشغيله لأول مرة (يلزم الوصول إلى الشبكة مرة واحدة؛ ويُخزَّن مؤقتًا ضمن `~/.aspire`). |
+| Git | موصى به: يقرأ المفهرس سجل Git، وتتخطى بعض الاختبارات التنفيذ في غياب الأمر `git`. |
+| Docker أو Podman | مطلوب فقط لملف تعريف Aspire الذي يستخدم PostgreSQL ولملفات Compose. لا يلزم لبدء التشغيل العادي. |
+| Node.js | **غير مطلوب** لتطبيق الويب: مكتبات واجهة الويب مضمَّنة في `src/ContextIndex.Web/wwwroot/lib`، وحزمة Playwright لاختبارات المتصفح تأتي ببرنامج التشغيل الخاص بها. وهو مطلوب (مع `npx`) لتشغيل [خادم بريد التطوير](#development-mail-server-maildev) الخاص بـAppHost، ما لم تعطّله، ولبناء موقع التوثيق هذا في `website/`. |
+| GPU | اختياري. يستخدم الذكاء الاصطناعي المحلي الواجهة الخلفية Vulkan في llama.cpp على Windows وLinux x64 مع برنامج تشغيل GPU حديث؛ ومن دونه تعمل النماذج على CPU. |
 
-## الحل {#the-solution}
+## الحل البرمجي {#the-solution}
 
-افتح **`ContextIndex.sln`** في جذر المستودع. مجلدات الحل هي:
+افتح **`ContextIndex.sln`** في جذر المستودع. مجلدات الحل البرمجي:
 
 | المجلد | المشاريع |
 |---|---|
-| `src` | التطبيق: `ContextIndex.Web` (المضيف)، و`ContextIndex.Core`، و`ContextIndex.Analyzers`، والوحدات `ContextIndex.Modules.*` (Projects, Indexing, Knowledge, Identity, Reports, Monitoring, Chat, Notifications)، والبنية التحتية `ContextIndex.Infrastructure`، و`.Sqlite`، و`.PostgreSql`، و`.LlamaCpp`، و`ContextIndex.Mcp`، و`ContextIndex.Api`، و`ContextIndex.Cli`، و`ContextIndex.AppHost`، و`ContextIndex.Plugins.Sdk`، و`ContextIndex.Plugins.Licensing` |
-| `tests` | `ContextIndex.UnitTests`، و`ContextIndex.IntegrationTests`، و`ContextIndex.Web.Tests`، و`ContextIndex.E2ETests`، و`ContextIndex.TestIdentityProvider` (أداة مساعدة للاختبارات، وليست مجموعة اختبارات) |
-| `tools` | `ContextIndex.PluginDevTool` (أداة مطوّري الإضافات `contextindex-plugin-dev`) |
-| `samples` | `ContextIndex.Samples.ProtoAnalyzer`، و`ContextIndex.Samples.LicensedAnalyzer` (أمثلة على الإضافات) |
+| `src` | التطبيق: `ContextIndex.Web` (المضيف)، و`ContextIndex.Core`، و`ContextIndex.Analyzers`، والوحدات `ContextIndex.Modules.*` (المشاريع، والفهرسة، والمعرفة، والهوية، والتقارير، والمراقبة، والمحادثة، والإشعارات)، والبنية التحتية `ContextIndex.Infrastructure`، و`.Sqlite`، و`.PostgreSql`، و`.LlamaCpp`، و`ContextIndex.Mcp`، و`ContextIndex.Api`، و`ContextIndex.Cli`، و`ContextIndex.AppHost`، و`ContextIndex.Plugins.Sdk`، و`ContextIndex.Plugins.Licensing` |
+| `tests` | `ContextIndex.UnitTests`، و`ContextIndex.IntegrationTests`، و`ContextIndex.Web.Tests`، و`ContextIndex.E2ETests`، و`ContextIndex.TestIdentityProvider` (أداة مساعدة للاختبارات، وليس مجموعة اختبارات) |
+| `tools` | `ContextIndex.PluginDevTool` (أداة مطوري المكوّنات الإضافية `contextindex-plugin-dev`) |
+| `samples` | `ContextIndex.Samples.ProtoAnalyzer`، و`ContextIndex.Samples.LicensedAnalyzer` (أمثلة على المكوّنات الإضافية) |
 
-مولّد لقطات الشاشة `tools/showcase` **غير مدرج** في الحل عمدًا؛ ويُشغَّل باستخدام `dotnet run --project tools/showcase`.
+مولّد لقطات الشاشة `tools/showcase` **غير مضمَّن** في الحل البرمجي عن قصد؛ ويُشغَّل باستخدام `dotnet run --project tools/showcase`.
 
 :::info[إعدادات البناء المهمة]
 
-- **تُعامل التحذيرات كأخطاء** (`TreatWarningsAsErrors` في `Directory.Build.props`). يؤدي أي تحذير جديد إلى فشل البناء.
-- **إدارة الحزم المركزية**: يوجد إصدار كل حزمة في `Directory.Packages.props`؛ وتشير ملفات المشاريع إلى الحزم
-  من دون تحديد إصداراتها.
-- تُبنى أيضًا حزمة SDK للإضافات، وأدوات الترخيص المساعدة، وأداة مطوّري الإضافات، والإضافات النموذجية لاستهداف `net10.0`، كي تظل الإضافات
-  الخاصة بإصدار .NET السابق قابلة للتجميع. يستهدف التطبيق نفسه `net11.0`. لا تحذف مجلدات `bin/*/net10.0` هذه.
-- استعد الأدوات المحلية مرة واحدة: `dotnet tool restore` (يثبّت `dotnet-ef` لعمليات ترحيل قاعدة البيانات).
+- **تُعامل التحذيرات بوصفها أخطاء** (`TreatWarningsAsErrors` في `Directory.Build.props`). يؤدي ظهور تحذير جديد إلى فشل البناء.
+- **إدارة الحزم المركزية**: تُحدَّد إصدارات جميع الحزم في `Directory.Packages.props`؛ وتشير ملفات المشاريع إلى الحزم من دون تحديد إصداراتها.
+- يُبنى أيضًا SDK المكوّنات الإضافية، وأدوات الترخيص المساعدة، وأداة مطوري المكوّنات الإضافية، وأمثلة المكوّنات الإضافية لاستهداف `net10.0`، حتى يظل تجميع المكوّنات الإضافية لإصدار .NET السابق ممكنًا. أما التطبيق نفسه فيستهدف `net11.0`. لا تحذف مجلدات `bin/*/net10.0` هذه.
+- استعد الأدوات المحلية مرة واحدة: `dotnet tool restore` (يثبّت `dotnet-ef` لعمليات الترحيل).
 
 :::
 
-## أي مشروع يجب تشغيله {#which-project-to-start}
+## أي مشروع تبدأ تشغيله {#which-project-to-start}
 
-| الهدف | مشروع بدء التشغيل | ملف تعريف التشغيل | ما يتم تشغيله |
+| الهدف | مشروع بدء التشغيل | ملف تعريف التشغيل | ما يبدأ تشغيله |
 |---|---|---|---|
-| العمل على التطبيق | **ContextIndex.Web** (الافتراضي) | `ContextIndex (local)` | تطبيق الويب على `http://127.0.0.1:5184`، مع المتصفح |
+| العمل على التطبيق | **ContextIndex.Web** (الافتراضي) | `ContextIndex (local)` | تطبيق الويب على `http://127.0.0.1:5184`، مع فتح المتصفح |
 | الأمر نفسه مع HTTPS | ContextIndex.Web | `ContextIndex (local, https)` | `https://localhost:7184` و`http://127.0.0.1:5184` |
-| عرض السجلات والتتبعات والمقاييس في لوحة معلومات | **ContextIndex.AppHost** | `Aspire (SQLite)` | لوحة معلومات Aspire وتطبيق الويب |
-| الأمر نفسه على PostgreSQL | ContextIndex.AppHost | `Aspire (PostgreSQL + pgvector, requires Docker)` | حاوية PostgreSQL مع pgvector أيضًا |
-| أداة سطر الأوامر | **ContextIndex.Cli** | - (لا يوجد ملف تعريف) | `contextindex` مع الوسيطات التي تحددها |
-| خادم MCP المحلي (stdio) | ContextIndex.Cli | - | `contextindex mcp` |
+| عرض السجلات والتتبّعات والمقاييس في لوحة معلومات؛ واستقبال البريد الإلكتروني في صندوق وارد محلي | **ContextIndex.AppHost** | `Aspire (SQLite)` | لوحة معلومات Aspire وMailDev وتطبيق الويب |
+| الأمر نفسه على PostgreSQL | ContextIndex.AppHost | `Aspire (PostgreSQL + pgvector, requires Docker)` | بالإضافة إلى حاوية PostgreSQL مع pgvector |
+| أداة سطر الأوامر | **ContextIndex.Cli** | – (بلا ملف تعريفي) | `contextindex` مع الوسيطات التي تُدخلها |
+| خادم MCP المحلي (stdio) | ContextIndex.Cli | – | `contextindex mcp` |
 
-`ContextIndex.Web` هو أول مشروع في الحل، لذلك يشغّله Visual Studio افتراضيًا. لتغييره، انقر بزر الفأرة الأيمن على أحد المشاريع
-→ **تعيين كمشروع بدء التشغيل**، ثم اختر ملف التعريف من القائمة المنسدلة بجوار زر التشغيل.
+`ContextIndex.Web` هو المشروع الأول في الحل البرمجي، لذا يبدأ Visual Studio تشغيله افتراضيًا. لتغييره، انقر بزر الماوس الأيمن على مشروع
+← **تعيين كمشروع بدء التشغيل**، ثم اختر الملف التعريفي من القائمة المنسدلة بجوار زر البدء.
 
 :::tip[تكوينان جاهزان لبدء التشغيل]
 
-يحدّد `ContextIndex.slnLaunch` ملفّي تعريف لتشغيل عدة مشاريع يظهران في قائمة التشغيل المنسدلة:
-**ContextIndex (web, SQLite)** (تطبيق الويب مع ملف التعريف `ContextIndex (local)`) و**ContextIndex (Aspire)** (AppHost مع
+يحدّد `ContextIndex.slnLaunch` ملفّي تعريف تشغيل متعددَي المشاريع يظهران في قائمة البدء المنسدلة:
+**ContextIndex (web, SQLite)** (تطبيق الويب مع ملفه التعريفي `ContextIndex (local)`) و**ContextIndex (Aspire)** (AppHost مع
 `Aspire (SQLite)`).
 
 :::
 
 ### ContextIndex.Web {#contextindexweb}
 
-مضيف كل ما يراه المستخدم: واجهة Blazor، وHTTP API ضمن `/api/v1` مع مرجعها على `/api/docs`، ونقطة نهاية
-MCP البعيدة `/mcp`، و`/health`، والفهرسة في الخلفية.
+يستضيف كل ما يراه المستخدم: واجهة Blazor، وHTTP API ضمن `/api/v1` مع توثيقه المرجعي على `/api/docs`، ونقطة نهاية MCP البعيدة `/mcp`، و`/health`، والفهرسة في الخلفية.
 
-يضبط ملفّا التعريف `ASPNETCORE_ENVIRONMENT=Development` ويفتحان المتصفح. اضغط **F5** (مع مصحّح الأخطاء) أو **Ctrl+F5**
-(من دونه). يعرض التشغيل الأول [إعداد التشغيل الأول](../getting-started/first-run-setup): لا يلزم رمز إعداد عند استخدام `127.0.0.1`.
+يضبط كلا الملفين التعريفيين `ASPNETCORE_ENVIRONMENT=Development` ويفتحان المتصفح. اضغط **F5** (مع مصحح الأخطاء) أو **Ctrl+F5**
+(من دونه). يعرض بدء التشغيل الأول [إعداد التشغيل الأول](../getting-started/first-run-setup): انسخ رمز الإعداد من اللافتة المؤطَّرة في نافذة وحدة التحكم (أو سجل وحدة التحكم للمورد `web` في لوحة معلومات Aspire).
 
 سطر الأوامر:
 
@@ -78,26 +74,26 @@ MCP البعيدة `/mcp`، و`/health`، والفهرسة في الخلفية.
 dotnet run --project src/ContextIndex.Web
 ```
 
-حتى من دون ملف تعريف تشغيل، يظل التطبيق يستمع على `http://127.0.0.1:5184`: ففي الوضع المحلي، يرتبط بهذا العنوان ما لم يُضبط عنوان URL
+من دون ملف تعريف تشغيل، يظل التطبيق يستمع على `http://127.0.0.1:5184`: ففي الوضع المحلي يرتبط بهذا العنوان كلما لم يُضبط URL
 (`urls` أو `ASPNETCORE_URLS` أو `Kestrel:Endpoints:Http:Url`).
 
 ### ContextIndex.AppHost (.NET Aspire) {#contextindexapphost-net-aspire}
 
-تنسيق التشغيل الاختياري عبر Aspire. يشغّل مشروع الويب و**لوحة معلومات Aspire** بما تتضمنه من سجلات وتتبعات ومقاييس
-(يرسل ContextIndex بيانات OpenTelemetry عند ضبط `OTEL_EXPORTER_OTLP_ENDPOINT`، وهو ما يفعله Aspire).
+تنسيق التشغيل الاختياري عبر Aspire. يبدأ تشغيل مشروع الويب، و**لوحة معلومات Aspire** بما تتضمنه من سجلات وتتبّعات ومقاييس، وخادم بريد التطوير [MailDev](#development-mail-server-maildev). يضبط Aspire المتغير `OTEL_EXPORTER_OTLP_ENDPOINT`، ويضبط AppHost أيضًا
+`ContextIndex__Observability__LogsEnabled=true`، لذا تستقبل لوحة المعلومات تتبّعات مضيف الويب ومقاييسه **وسجلاته**. تتجاوز الإعدادات المحفوظة ضمن [الإدارة ← قابلية المراقبة](../administration/observability#where-the-settings-come-from) هذه القيم (مثلًا للإرسال إلى حزمة Grafana محلية بدلًا منها).
 
-| ملف التعريف | لوحة المعلومات | ملاحظات |
+| الملف التعريفي | لوحة المعلومات | ملاحظات |
 |---|---|---|
-| `Aspire (SQLite)` | `https://localhost:17184` (http `15184`) | لا حاجة إلى Docker. |
+| `Aspire (SQLite)` | `https://localhost:17184` (http `15184`) | لا يتطلب Docker. |
 | `Aspire (PostgreSQL + pgvector, requires Docker)` | نفسها | يضبط `ContextIndex__UsePostgres=true`: يضيف حاوية `pgvector/pgvector:pg17` مع وحدة تخزين البيانات `contextindex-postgres` وقاعدة بيانات `contextindex`، ويمرّر الاتصال إلى تطبيق الويب. |
 
 - يظل تطبيق الويب نفسه يستجيب على `http://127.0.0.1:5184`.
-- تستخدم عمليات تشغيل Aspire **مجلد بيانات خاصًا بها**، وهو `src/ContextIndex.AppHost/.data` (يتجاهله Git)، ولذلك لا تختلط أبدًا
-  بتثبيتك العادي.
-- عند استخدام PostgreSQL، تُحدَّد قاعدة البيانات من خلال التكوين: يعرض إعداد التشغيل الأول خطوة قاعدة البيانات
+- تستخدم تشغيلات Aspire **مجلد بيانات خاصًا بها**، وهو `src/ContextIndex.AppHost/.data` (يتجاهله Git)، لذا لا تختلط بياناتها أبدًا ببيانات تثبيتك العادي.
+- عند استخدام PostgreSQL، تُحدَّد قاعدة البيانات بالتكوين: يعرض إعداد التشغيل الأول خطوة قاعدة البيانات
   [للقراءة فقط](../getting-started/first-run-setup#when-the-database-is-set-by-configuration).
 - تستخدم لوحة المعلومات HTTPS: امنح الثقة لشهادة التطوير مرة واحدة باستخدام `dotnet dev-certs https --trust`.
-- المنافذ الأخرى لملفات التعريف: `21184` (نقطة نهاية OTLP للوحة المعلومات) و`22184` (خدمة الموارد الخاصة بها).
+- المنافذ الأخرى للملفين التعريفيين: `21184` (نقطة نهاية OTLP للوحة المعلومات) و`22184` (خدمة الموارد الخاصة بها).
+- يستمع MailDev على `127.0.0.1:1025` (SMTP) و`http://127.0.0.1:1080` (صندوق الوارد الخاص به)؛ انظر [أدناه](#development-mail-server-maildev).
 
 سطر الأوامر:
 
@@ -105,12 +101,28 @@ dotnet run --project src/ContextIndex.Web
 dotnet run --project src/ContextIndex.AppHost --launch-profile "Aspire (SQLite)"
 ```
 
+#### خادم بريد التطوير (MailDev) {#development-mail-server-maildev}
+
+يبدأ AppHost تشغيل [MailDev](https://github.com/maildev/maildev) بوصفه موردًا قابلًا للتنفيذ (`npx --yes maildev@2.2.1`، من دون Docker)، فيعمل البريد الإلكتروني مباشرة أثناء التطوير: تصل الإشعارات، ورسالة الاختبار، ورسائل إعادة تعيين كلمة المرور وتسجيل الدخول، ورسائل السجلات كلها إلى صندوق وارد محلي واحد بدلًا من صندوق بريد فعلي.
+
+- يتطلب **Node.js** (مع `npx`) على `PATH`. ينزّل بدء التشغيل الأول MailDev إلى ذاكرة npm المؤقتة.
+- تعرض لوحة المعلومات نقطتَي النهاية الخاصتين به: **smtp** (`127.0.0.1:1025`) و**web** (`http://127.0.0.1:1080`، صندوق الوارد). وتستمع كلتاهما على عنوان الاسترجاع المحلي فقط.
+- يمرّر AppHost المتغيرات `ContextIndex__DevMail__SmtpHost` و`ContextIndex__DevMail__SmtpPort` و`ContextIndex__DevMail__WebUrl` إلى مضيف الويب، الذي ينتظر بدء تشغيل MailDev. وفي بيئة **تطوير**، يوجّه مضيف الويب بعد ذلك إعدادات البريد الإلكتروني ضمن
+  [الإدارة ← الإشعارات](../administration/notifications) إلى MailDev (SMTP عادي، والمرسل `contextindex@example.test`) **فقط ما دام لم يُحفَظ خادم SMTP**: لا تُغيَّر أبدًا الإعدادات التي تحدّد خادمًا. ويوضح السجل الخادم الذي يستخدمه البريد الإلكتروني.
+- من دون Node.js، يفشل بدء تشغيل المورد `maildev` ويظل مضيف الويب ينتظره. استبعد MailDev باستخدام
+  `ContextIndex:DevMail=false`:
+
+  ```bash
+  dotnet run --project src/ContextIndex.AppHost -- --ContextIndex:DevMail=false
+  ```
+
+خارج بيئة التطوير، لا يكون للمفاتيح `ContextIndex:DevMail:*` أي تأثير.
+
 ### ContextIndex.Cli وخادم MCP عبر stdio {#contextindexcli-and-the-mcp-stdio-server}
 
-تعمل أداة سطر الأوامر `contextindex` مباشرةً على مجلد البيانات وقاعدة البيانات، داخل العملية نفسها؛ ولا تتصل بتطبيق ويب
-قيد التشغيل. تقرأ تكوينها من متغيرات البيئة ومن `--data`، وليس من `appsettings.json`.
+تعمل أداة سطر الأوامر `contextindex` مباشرة على مجلد البيانات وقاعدة البيانات، ضمن العملية نفسها؛ ولا تتواصل مع تطبيق ويب قيد التشغيل. وتقرأ تكوينها من متغيرات البيئة و`--data`، وليس من `appsettings.json`.
 
-في Visual Studio، اضبط الوسيطات ضمن **المشروع → خصائص ContextIndex.Cli → تصحيح الأخطاء → فتح واجهة ملفات تعريف تشغيل تصحيح الأخطاء →
+في Visual Studio، اضبط الوسيطات ضمن **المشروع ← خصائص ContextIndex.Cli ← تصحيح ← فتح واجهة ملفات تعريف تشغيل التصحيح ←
 وسيطات سطر الأوامر**، مثل `info` أو `search "token validation" --mode hybrid`.
 
 ```bash
@@ -118,9 +130,7 @@ dotnet run --project src/ContextIndex.Cli -- help
 dotnet run --project src/ContextIndex.Cli -- info
 ```
 
-**خادم MCP المحلي** هو أمر CLI المسمّى `contextindex mcp`. يستخدم Model Context Protocol عبر stdin وstdout (وتُرسل السجلات
-إلى stderr)، ويفتح الفهرس **للقراءة فقط** ولا يغيّر المخطط أبدًا. أما `ContextIndex.Mcp` نفسه فهو مكتبة أصناف تحتوي على الأدوات؛
-ويستخدمه كلٌّ من خادم stdio ونقطة نهاية `/mcp` في تطبيق الويب. يشغّله وكيل برمجة على النحو التالي:
+**خادم MCP المحلي** هو أمر CLI المسمّى `contextindex mcp`. يتواصل باستخدام Model Context Protocol عبر stdin وstdout (وتُرسَل السجلات إلى stderr)، ويفتح الفهرس **للقراءة فقط** ولا يغيّر مخطط قاعدة البيانات أبدًا. أما `ContextIndex.Mcp` نفسه فهو مكتبة أصناف تضم الأدوات؛ ويستخدمها كل من خادم stdio ونقطة نهاية `/mcp` في تطبيق الويب. يبدأ وكيل برمجة تشغيله على النحو التالي:
 
 ```json
 {
@@ -144,41 +154,39 @@ dotnet run --project tests/ContextIndex.TestIdentityProvider
 ```
 
 يستمع على `http://127.0.0.1:5199`، ويتوقع وجود ContextIndex على `http://127.0.0.1:5184/signin-oidc`، ويطبع الإعدادات المطلوب ضبطها في
-ContextIndex (`ContextIndex__Oidc__Enabled=true`، والجهة المصدرة، ومعرّف العميل، وسرّ العميل)، ويتعرّف على المستخدمين `alice` و`bob` و`carol` و
-`dave` (كلمة المرور = اسم المستخدم).
+ContextIndex (`ContextIndex__Oidc__Enabled=true`، وعنوان الجهة المصدرة، ومعرّف العميل وسرّه)، ويتضمن المستخدمين `alice` و`bob` و`carol` و`dave` (كلمة المرور = اسم المستخدم).
 
 ## المنافذ في لمحة {#ports-at-a-glance}
 
-| المنفذ | الجهة التي تستخدمه | موضع تعريفه |
+| المنفذ | مستخدَم بواسطة | معرَّف في |
 |---|---|---|
-| `127.0.0.1:5184` | تطبيق الويب (HTTP) | ملفات تعريف تشغيل الويب؛ وهو أيضًا المنفذ الافتراضي المضمّن في الوضع المحلي |
-| `localhost:7184` | تطبيق الويب (HTTPS) | ملف التعريف `ContextIndex (local, https)` |
+| `127.0.0.1:5184` | تطبيق الويب (HTTP) | ملفات تعريف تشغيل الويب؛ وهو أيضًا الافتراضي المدمج في الوضع المحلي |
+| `localhost:7184` | تطبيق الويب (HTTPS) | الملف التعريفي `ContextIndex (local, https)` |
 | `localhost:17184` / `15184` | لوحة معلومات Aspire (HTTPS / HTTP) | ملفات تعريف تشغيل AppHost |
-| `21184`, `22184` | نقطة نهاية OTLP وخدمة الموارد في Aspire | ملفات تعريف تشغيل AppHost |
-| `127.0.0.1:5199` | موفّر الهوية للاختبار | الإعداد الافتراضي الخاص به |
+| `21184`، `22184` | نقطة نهاية OTLP وخدمة الموارد في Aspire | ملفات تعريف تشغيل AppHost |
+| `127.0.0.1:1025`، `127.0.0.1:1080` | SMTP وصندوق الوارد في MailDev (خادم بريد التطوير) | `src/ContextIndex.AppHost/Program.cs` |
+| `127.0.0.1:5199` | موفّر هوية الاختبار | قيمته الافتراضية |
 
 ## مجلد البيانات {#the-data-directory}
 
-يحتفظ ContextIndex بقواعد بياناته ونماذجه ومفاتيحه وإضافاته في مجلد واحد. ويُختار وفق الترتيب التالي:
+يحتفظ ContextIndex بقواعد بياناته ونماذجه ومفاتيحه ومكوّناته الإضافية في مجلد واحد. ويُختار وفق هذا الترتيب:
 
 1. قيمة التكوين `ContextIndex:DataDirectory` (متغير البيئة `ContextIndex__DataDirectory`، أو `--data` لأداة
-   CLI)؛ وتُستبدل `%VARIABLES%` الواردة فيها بقيمها؛
+   CLI)؛ وتُستبدَل `%VARIABLES%` فيها بقيمها؛
 2. متغير البيئة `CONTEXTINDEX_DATA`؛
 3. القيمة الافتراضية للمنصة:
 
-| المنصة | القيمة الافتراضية |
+| المنصة | افتراضي |
 |---|---|
 | Windows | `%LOCALAPPDATA%\ContextIndex` |
 | macOS | `~/Library/Application Support/ContextIndex` |
 | Linux | `$XDG_DATA_HOME/contextindex`، وإلا `~/.local/share/contextindex` |
 
-تستخدم بنيتا Debug وRelease مجلد البيانات **نفسه**؛ ويستخدم Aspire وحده مجلدًا خاصًا به (`src/ContextIndex.AppHost/.data`).
+تستخدم بنيتا Debug وRelease مجلد البيانات **نفسه**؛ ولا يستخدم مجلدًا خاصًا به إلا Aspire (`src/ContextIndex.AppHost/.data`).
 
 :::warning[احتفظ ببيانات التطوير منفصلة]
 
-إذا كنت تستخدم ContextIndex أيضًا للعمل الفعلي على الجهاز نفسه، فخصّص مجلدًا لعمليات تشغيل التطوير. أضف متغير
-بيئة إلى ملف تعريف التشغيل في `src/ContextIndex.Web/Properties/launchSettings.json` (لا تسجّل هذا التغيير في المستودع)، أو اضبطه
-للصدفة:
+إذا كنت تستخدم ContextIndex أيضًا للعمل الفعلي على الجهاز نفسه، فخصّص مجلدًا مستقلًا لتشغيلات التطوير. أضف متغير بيئة إلى ملف تعريف التشغيل في `src/ContextIndex.Web/Properties/launchSettings.json` (لا تُدرج التغيير في التزام Git)، أو اضبطه لجلسة سطر الأوامر:
 
 ```json
 "environmentVariables": {
@@ -191,19 +199,16 @@ ContextIndex (`ContextIndex__Oidc__Enabled=true`، والجهة المصدرة،
 
 ## Debug أم Release {#debug-or-release}
 
-لا تتضمن ملفات المشاريع إعدادات خاصة بـ Debug أو Release؛ ويكمن الاختلاف في تحسينات المترجم ومصحّح الأخطاء.
+لا تحتوي ملفات المشاريع على إعدادات خاصة بـDebug أو Release؛ ويكمن الفرق في تحسينات المترجم ومصحح الأخطاء.
 
-- **Debug مع إرفاق مصحّح الأخطاء (F5)** أبطأ بكثير عند فهرسة المستودعات الكبيرة: إذ تستغرق الاستثناءات عند طرحها أول مرة، وعمليات تحميل الوحدات،
-  وأدوات التشخيص وقتًا، كما أن الشيفرة غير محسّنة. استخدمه لتنفيذ الشيفرة خطوةً بخطوة.
-- **Release** للاستخدام اليومي والقياسات ولقطات الشاشة: `dotnet build -c Release`، أو بدّل التكوين في شريط الأدوات.
+- **Debug مع إرفاق مصحح الأخطاء (F5)** أبطأ بكثير عند فهرسة المستودعات الكبيرة: تستغرق الاستثناءات عند طرحها لأول مرة، وتحميل الوحدات، وأدوات التشخيص وقتًا، كما أن الرمز غير محسَّن. استخدمه للتنقل في الرمز خطوة بخطوة.
+- **Release** للاستخدام اليومي والقياسات ولقطات الشاشة: `dotnet build -c Release`، أو بدّل التكوين من شريط الأدوات.
   تستخدم برامج التحقق النصية والتكامل المستمر تكوين Release للبناء.
-- يتجاوز `ASPNETCORE_ENVIRONMENT=Development` (الذي تضبطه ملفات التعريف) صفحات الأخطاء المبسّطة في الواجهة، فتظهر الاستثناءات
-  مع تفاصيلها. وتستجيب HTTP API بتفاصيل المشكلات في جميع البيئات.
+- يتجاوز `ASPNETCORE_ENVIRONMENT=Development` (الذي تضبطه الملفات التعريفية) صفحات الأخطاء المبسَّطة في الواجهة، فتظهر الاستثناءات بتفاصيلها. ويستجيب HTTP API بتفاصيل المشكلة في كل البيئات.
 
 ## الاختبارات {#tests}
 
-تستخدم مجموعات الاختبارات الأربع **xUnit v3** على **Microsoft.Testing.Platform** (`global.json`). وتظهر في Visual Studio ضمن **مستكشف
-الاختبارات** بعد البناء. من سطر الأوامر، ابنِ الحل مرة واحدة ثم شغّل كل مجموعة:
+تستخدم مجموعات الاختبارات الأربع **xUnit v3** على **Microsoft.Testing.Platform** (`global.json`). وتظهر في **مستكشف الاختبارات** في Visual Studio بعد البناء. من سطر الأوامر، نفّذ البناء مرة واحدة ثم شغّل كل مجموعة:
 
 ```bash
 dotnet build ContextIndex.sln -c Release
@@ -215,30 +220,30 @@ dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
 
 | مجموعة الاختبارات | ما تختبره | ملاحظات |
 |---|---|---|
-| `ContextIndex.UnitTests` | المحلّلات (C# وSQL وMarkdown واللغات الأخرى) | يجب ألا تشير إلى EF Core: تعتمد اختبارات محلّل C# على تعذّر حلّ أنواع EF. |
-| `ContextIndex.IntegrationTests` | الوحدات، والبحث، وMCP (بما في ذلك خادم stdio الفعلي)، وGit، والإضافات، ومستند OpenAPI، ومدى الصلة | تشغّل CLI وأداة مطوّري الإضافات كعمليات فرعية. |
-| `ContextIndex.Web.Tests` | مكوّنات Blazor باستخدام bUnit | سريعة، ولا تستخدم متصفحًا. |
-| `ContextIndex.E2ETests` | تطبيق الويب الفعلي في Chromium باستخدام Playwright | يشغّل كل صنف اختبارات خادمًا خاصًا به على منفذ استرجاع محلي متاح، مع مجلد بيانات مؤقت. |
+| `ContextIndex.UnitTests` | المحلّلات (C# وSQL وMarkdown واللغات الأخرى) | يجب ألا تتضمن مرجعًا إلى EF Core؛ إذ تعتمد اختبارات محلّل C# على تعذّر حلّ مراجع أنواع EF. |
+| `ContextIndex.IntegrationTests` | الوحدات، والبحث، وMCP (بما في ذلك خادم stdio الفعلي)، وGit، والمكوّنات الإضافية، ومستند OpenAPI، ومدى صلة النتائج | تشغّل CLI وأداة مطوّر المكوّنات الإضافية كعمليتين فرعيتين. |
+| `ContextIndex.Web.Tests` | مكوّنات Blazor باستخدام bUnit | سريعة، ولا تحتاج إلى متصفح. |
+| `ContextIndex.E2ETests` | تطبيق الويب الفعلي في Chromium باستخدام Playwright | تبدأ كل فئة اختبارات خادمًا خاصًا بها على منفذ استرجاع محلي متاح، مع مجلد بيانات مؤقت. |
 
-لتنفيذ كل شيء دفعةً واحدة: `pwsh ./scripts/verify.ps1` (في Windows PowerShell 5.1:
-`powershell -ExecutionPolicy Bypass -File scripts\verify.ps1`) أو `bash scripts/verify.sh`. تستعيد هذه البرامج النصية الأدوات، وتبني بتكوين Release،
-وتشغّل مجموعات الاختبارات. اضبط `CONTEXTINDEX_SKIP_E2E=1` لتخطّي اختبارات المتصفح.
+لتشغيل الكل دفعة واحدة: `pwsh ./scripts/verify.ps1` (في Windows PowerShell 5.1:
+`powershell -ExecutionPolicy Bypass -File scripts\verify.ps1`) أو `bash scripts/verify.sh`. تستعيد هذه البرامج النصية الأدوات، وتنفّذ البناء بتكوين Release،
+وتشغّل مجموعات الاختبارات. اضبط `CONTEXTINDEX_SKIP_E2E=1` لتجاوز اختبارات المتصفح.
 
 ### اختبارات المتصفح (E2E) {#browser-tests-e2e}
 
-ثبّت Chromium من أجل Playwright مرة واحدة، بعد البناء (يوجد البرنامج النصي ضمن مخرجات البناء ويتطلب PowerShell 7):
+ثبّت Chromium الخاص بـPlaywright مرة واحدة بعد البناء (يوجد البرنامج النصي ضمن مخرجات البناء ويتطلب PowerShell 7):
 
 ```bash
 pwsh tests/ContextIndex.E2ETests/bin/Release/net11.0/playwright.ps1 install chromium
 ```
 
-على Linux، أضف `--with-deps`. عند الفشل، يكتب الاختبار لقطة شاشة وملف تتبّع في
-`tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`. يعرض `CONTEXTINDEX_E2E_HEADED=1` المتصفح أثناء
+على Linux، أضف `--with-deps`. عند فشل أحد الاختبارات، يحفظ لقطة شاشة وتتبّعًا في
+`tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/`. يتيح `CONTEXTINDEX_E2E_HEADED=1` إظهار المتصفح أثناء
 تشغيل الاختبارات.
 
 ### اختبارات PostgreSQL {#postgresql-tests}
 
-تُتخطّى الاختبارات التي تتطلب PostgreSQL ما لم يحتوِ `CONTEXTINDEX_TEST_POSTGRES` على سلسلة اتصال. ويَرِد سبب **التخطّي** بالنص
+تُتجاوز الاختبارات التي تحتاج إلى PostgreSQL ما لم يحتوِ `CONTEXTINDEX_TEST_POSTGRES` على سلسلة اتصال. ويظهر سبب التجاوز بالنص
 `Set CONTEXTINDEX_TEST_POSTGRES to a PostgreSQL (pgvector) connection string to run PostgreSQL tests.`
 
 ```powershell
@@ -246,17 +251,17 @@ $env:CONTEXTINDEX_TEST_POSTGRES = "Host=127.0.0.1;Port=5432;Database=contextinde
 dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
 ```
 
-يحتاج المستخدم إلى صلاحية CREATEDB، ويجب أن يكون قادرًا على تفعيل pgvector (راجع [pgvector غير متاح](../troubleshooting/pgvector-not-available)).
-ينشئ كل صنف اختبارات قاعدة بيانات خاصة به باسم `ci_test_<random>` ويحذفها بعد ذلك. لتشغيل خادم محلي في Docker:
+يحتاج المستخدم إلى صلاحية CREATEDB، ويجب أن يتمكن من تفعيل pgvector (راجع [pgvector غير متاح](../troubleshooting/pgvector-not-available)).
+تنشئ كل فئة اختبارات قاعدة بيانات خاصة بها باسم `ci_test_<random>` ثم تحذفها بعد الانتهاء. لتشغيل خادم محلي في Docker:
 `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=<password> pgvector/pgvector:pg17`.
 
-### إعدادات الاختبار الاختيارية الأخرى {#other-opt-in-test-settings}
+### إعدادات اختيارية أخرى للاختبارات {#other-opt-in-test-settings}
 
 | المتغير | التأثير |
 |---|---|
 | `CONTEXTINDEX_TEST_POSTGRES_ADMIN` | اتصال بصلاحيات المستخدم الفائق لاختبارات الموصل والأدوار. |
-| `CONTEXTINDEX_TEST_MODEL_DIR` | مجلد يحتوي على `model.onnx` و`tokenizer.json` الخاصين بـ multilingual-e5-small: يشغّل الاختبارات باستخدام نموذج التضمين الفعلي. |
-| `CONTEXTINDEX_TEST_GPU=1` مع `CONTEXTINDEX_TEST_REASONING_MODELS_DIR` | يشغّل اختبارات GPU ونماذج المحادثة الفعلية. |
+| `CONTEXTINDEX_TEST_MODEL_DIR` | مجلد يحتوي على `model.onnx` و`tokenizer.json` لنموذج multilingual-e5-small؛ يتيح تشغيل الاختبارات باستخدام نموذج التضمين الفعلي. |
+| `CONTEXTINDEX_TEST_GPU=1` مع `CONTEXTINDEX_TEST_REASONING_MODELS_DIR` | يشغّل الاختبارات الفعلية لـGPU ونماذج المحادثة. |
 | `CONTEXTINDEX_E2E_SCREENSHOTS=<dir>` | يشغّل اختبارات لقطات الشاشة. |
 
 تحمل اختبارات الأداء السمة `Category=Performance`. استبعدها باستخدام `-- --filter-not-trait "Category=Performance"`.
@@ -265,15 +270,17 @@ dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
 
 | المشكلة | الحل |
 |---|---|
-| `A compatible .NET SDK was not found` / أخطاء `global.json` | ثبّت .NET 11 SDK (الإصدار 11.0.100 أو أحدث). يجب أن يكون إصدار Visual Studio داعمًا لـ .NET 11. |
-| يفشل البناء بسبب تحذير | تُعامل التحذيرات كأخطاء عمدًا: أصلح التحذير. |
-| المنفذ 5184 مستخدم بالفعل | توجد نسخة أخرى من ContextIndex قيد التشغيل (ربما نسخة مثبّتة، أو جلسة تصحيح أخطاء سابقة). أوقفها، أو شغّل هذه النسخة بعنوان URL آخر: `dotnet run --project src/ContextIndex.Web -- --urls http://127.0.0.1:5285`. |
-| يحذّر المتصفح بشأن الشهادة على `https://localhost:7184` أو لوحة معلومات Aspire | شغّل `dotnet dev-certs https --trust` مرة واحدة. |
-| يفشل ملف تعريف Aspire الذي يستخدم PostgreSQL | يجب أن يكون Docker (أو Podman) قيد التشغيل. لا يحتاج ملف تعريف SQLite إلى أيٍّ منهما. |
-| يتوقف تشغيل Aspire الأول عن الاستجابة | ينزّل Aspire CLI مرة واحدة؛ ويلزم الوصول إلى الشبكة. |
-| تفشل اختبارات E2E برسالة "Executable doesn't exist" | ثبّت Chromium باستخدام أمر `playwright.ps1` أعلاه (للتكوين الذي بنيته). |
-| تُتخطّى اختبارات PostgreSQL | هذا متوقع في غياب `CONTEXTINDEX_TEST_POSTGRES`. |
-| الفهرسة بطيئة جدًا أثناء استخدام مصحّح الأخطاء | استخدم Release أو Ctrl+F5 (من دون مصحّح أخطاء). |
+| `A compatible .NET SDK was not found` / أخطاء `global.json` | ثبّت .NET 11 SDK (الإصدار 11.0.100 أو أحدث). يجب أن يكون إصدار Visual Studio داعمًا لـ.NET 11. |
+| يفشل البناء بسبب تحذير | تُعامل التحذيرات كأخطاء عمدًا؛ أصلح التحذير. |
+| المنفذ 5184 قيد الاستخدام بالفعل | هناك نسخة أخرى من ContextIndex قيد التشغيل (ربما نسخة مثبّتة أو جلسة سابقة لتصحيح الأخطاء). أوقفها، أو شغّل هذه النسخة باستخدام URL آخر: `dotnet run --project src/ContextIndex.Web -- --urls http://127.0.0.1:5285`. |
+| يعرض المتصفح تحذيرًا بشأن الشهادة على `https://localhost:7184` أو لوحة معلومات Aspire | شغّل `dotnet dev-certs https --trust` مرة واحدة. |
+| يفشل ملف تعريف PostgreSQL في Aspire | يجب أن يكون Docker (أو Podman) قيد التشغيل. لا يحتاج ملف تعريف SQLite إلى أيٍّ منهما. |
+| يتوقف تشغيل Aspire الأول عن الاستجابة | يُنزّل Aspire CLI مرة واحدة؛ ويحتاج إلى الوصول إلى الشبكة. |
+| يفشل المورد `maildev` ولا يبدأ مضيف الويب | يحتاج MailDev إلى Node.js مع توفّر `npx` على `PATH`. ثبّت Node.js، أو شغّل AppHost باستخدام `--ContextIndex:DevMail=false`. |
+| لا يصل البريد الإلكتروني إلى MailDev | يوجد خادم SMTP محفوظ بالفعل ضمن *الإدارة ← الإشعارات*؛ ولا يملأ MailDev إلا الإعدادات الفارغة. امسح الخادم من هناك (أو استخدم صندوق البريد الخاص بالخادم المحفوظ). |
+| تفشل اختبارات E2E مع الرسالة "Executable doesn't exist" | ثبّت Chromium باستخدام أمر `playwright.ps1` أعلاه (للتكوين الذي بنيته). |
+| تُتجاوز اختبارات PostgreSQL | هذا متوقع في غياب `CONTEXTINDEX_TEST_POSTGRES`. |
+| الفهرسة بطيئة جدًا عند تشغيلها تحت مصحّح الأخطاء | استخدم Release أو Ctrl+F5 (دون مصحّح أخطاء). |
 
 ## صفحات ذات صلة {#related-pages}
 
