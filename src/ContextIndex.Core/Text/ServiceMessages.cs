@@ -118,6 +118,7 @@ public static class ServiceMessages
     public const string SettingsExtensionInvalid = "'{0}' is not a valid extension.";
     public const string SettingsTooManyExcludes = "Too many exclusion patterns.";
     public const string ProfileIdRequired = "A profile id of 1-64 characters is required.";
+    public const string ProfilePrefixTooLong = "The query and passage prefixes are limited to 256 characters each.";
     public const string ProfileProviderModelRequired = "Provider and model are required.";
     public const string ProfileBatchSizeRange = "The batch size must be between 1 and 256.";
     public const string ProfileMaxTokensRange = "The maximum input tokens must be between 16 and 8192.";
@@ -406,6 +407,9 @@ public static class ServiceMessages
     public const string ChatDownloadFailed = "The download failed: {0}";
     public const string ChatDownloadMirrorCatalogOnly = "A download mirror is configured: only catalog models can be downloaded (custom repositories need the Hugging Face API).";
     public const string ChatHuggingFaceUnavailable = "Hugging Face could not be reached: {0}";
+    public const string HfEmbeddingNotOnnxFile = "Choose an ONNX export of the repository (model*.onnx in the repository root or the onnx/ folder).";
+    public const string HfEmbeddingIncompatible = "'{0}' cannot run with the built-in ONNX provider: {1}";
+    public const string HfEmbeddingTrialFailed = "The files were verified, but the trial inference failed, so the model was removed again: {0}";
     public const string ChatHfTokenInvalid = "The Hugging Face token has an unexpected format (expected hf_...).";
     public const string ChatLimitsBelowDefaults = "The limits for conversations must not be lower than the defaults.";
     public const string ChatWebProviderUnknown = "Unknown web search provider.";

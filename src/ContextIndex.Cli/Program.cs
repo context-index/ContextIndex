@@ -366,6 +366,10 @@ static async Task<int> ModelsAsync(IServiceProvider services, ParsedCommand pars
                 Console.WriteLine($"{m.Id}  {(state.Installed ? "installed" : "not installed")}  {m.TotalBytes / 1024 / 1024} MB  {m.DisplayName}  " +
                                   $"[{m.Recommendation}; {m.License}{(m.RequiresLicenseAcceptance ? ", needs --accept-license" : "")}]");
             }
+            // Models installed from Hugging Face (Administration > Embedding models): listed with their source; installed through the web UI or the API.
+            foreach (var hf in HfEmbeddingModels.Manifests)
+                Console.WriteLine($"{hf.Id}  installed  {hf.TotalBytes / 1024 / 1024} MB  {hf.DisplayName}  " +
+                                  $"[Hugging Face {hf.Repository}@{hf.Revision[..12]} {hf.OnnxPath}; {hf.Dimensions} dimensions; {hf.License}]");
             return 0;
         case "download":
             var model = ModelCatalog.Find(modelId) ?? throw new ArgumentException($"Unknown model '{modelId}'.");
@@ -424,7 +428,7 @@ static async Task<int> InfoAsync(IServiceProvider services)
         pluginApi = ContextIndex.Core.Plugins.PluginSdk.ApiVersion,
         dataDirectory = paths.DataDirectory, database = composition.Provider.ToString(), databaseSource = composition.Source,
         connection = DatabaseBootstrap.Redact(composition.ConnectionString), projects = projects.Count,
-        models = ModelCatalog.Models.Select(m => new { id = m.Id, displayName = m.DisplayName, installed = downloads.GetState(m.Id).Installed }),
+        models = ModelCatalog.Available.Select(m => new { id = m.Id, displayName = m.DisplayName, installed = downloads.GetState(m.Id).Installed }),
     }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
     return 0;
 }

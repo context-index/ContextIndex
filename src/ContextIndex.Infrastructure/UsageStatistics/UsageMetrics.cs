@@ -112,6 +112,8 @@ public static partial class UsageMetrics
     public const string ModelLoadFitsCombinedGpus = "ai.model_load_fits_combined_gpus";
     /// <summary>Chat models downloaded and installed: <c>model</c> (catalog id or custom).</summary>
     public const string ModelDownloads = "ai.model_downloads";
+    /// <summary>Embedding models downloaded and installed: <c>source</c> (<c>catalog</c> or <c>huggingface</c>; never a model or repository name).</summary>
+    public const string EmbeddingModelDownloads = "embedding.model_downloads";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -119,6 +121,7 @@ public static partial class UsageMetrics
         ApiRequests, McpToolCalls, McpToolErrors, McpHttpRequests, SearchRequests, SearchFailures, SearchLatency, IndexRuns, IndexRunsFailed,
         IndexDurationMs, IndexFiles, IndexChunks, EmbeddingChunks, EmbeddingTokens, ChatAnswers, ChatConversations, ChatTokensGenerated, ChatPromptTokens,
         ChatTokensPerSecond, ChatTools, ModelLoads, ModelLoadFailures, ModelLoadPlacements, ModelLoadNoSingleGpuFit, ModelLoadFitsCombinedGpus, ModelDownloads,
+        EmbeddingModelDownloads,
     };
 
     /// <summary>The key grammar the receiver enforces.</summary>
@@ -360,11 +363,18 @@ public static partial class UsageClasses
         };
     }
 
-    /// <summary>An embedding model id as a catalog id, or <c>custom</c>.</summary>
+    /// <summary>
+    /// An embedding model id as a catalog id, <c>huggingface</c> for a model installed from Hugging Face (never its repository: names of
+    /// custom or private repositories can be confidential), or <c>custom</c>.
+    /// </summary>
     public static string EmbeddingModel(string? provider, string? model) =>
-        string.Equals(provider, "onnx", StringComparison.OrdinalIgnoreCase) && model is not null && Embeddings.ModelCatalog.Find(model) is { } catalog
-            ? catalog.Id
-            : "custom";
+        !string.Equals(provider, "onnx", StringComparison.OrdinalIgnoreCase) || model is null ? "custom"
+        : Embeddings.HfEmbeddingModels.IsHuggingFaceId(model) ? HuggingFaceEmbeddingModel
+        : Embeddings.ModelCatalog.IsBuiltIn(model) ? Embeddings.ModelCatalog.Find(model)!.Id
+        : "custom";
+
+    /// <summary>The class of every embedding model installed from Hugging Face.</summary>
+    public const string HuggingFaceEmbeddingModel = "huggingface";
 
     /// <summary>
     /// The device class of a model load from the runtime event's placement text ("GPU NVIDIA GeForce …, 36/36 layers, 2 parallel; load 812 ms",

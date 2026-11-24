@@ -841,6 +841,28 @@ server and answered with a generic **500**.</value></data>
   <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>Only entries whose target contains this text.</value></data>
   <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>Only failed actions.</value></data>
   <data name="Second_confirmation_for_turning_98258682" xml:space="preserve"><value>Second confirmation for turning on or shortening the automatic deletion of audit entries (AuditRetentionDays).</value></data>
+  <data name="4_bit_weights_d5fc7ac5" xml:space="preserve"><value>4-bit weights</value></data>
+  <data name="8_bit_quantized_CPU_dbfa8fde" xml:space="preserve"><value>8-bit quantized (CPU)</value></data>
+  <data name="A_model_whose_license_db9bd873" xml:space="preserve"><value>A model whose license must be accepted</value></data>
+  <data name="A_repository_at_its_2e2f50e2" xml:space="preserve"><value>A repository at its pinned commit (ONNX files with sizes and checksums, tokenizer, pooling, dimensions, maximum sequence length, prompts) and the compatibility check of one ONNX file with the built-in provider on this server (default: the recommended file).</value></data>
+  <data name="BGE_family_a1faff46" xml:space="preserve"><value>BGE family</value></data>
+  <data name="Cancel_a_download_verified_ce3dd6e3" xml:space="preserve"><value>Cancel a download (verified and partial files are kept for a resume) or, with discard=true, delete its partial files.</value></data>
+  <data name="Delete_an_embedding_model_42ce065a" xml:space="preserve"><value>Delete an embedding model installed from Hugging Face (audited). Profiles that use it stop embedding until it is installed again; stored vectors are kept until maintenance removes unused ones.</value></data>
+  <data name="E5_family_6140a52c" xml:space="preserve"><value>E5 family</value></data>
+  <data name="Embedding_models_installed_from_61d2dab7" xml:space="preserve"><value>Embedding models installed from Hugging Face (repository, pinned commit, file, checksums, pooling, dimensions, trial inference).</value></data>
+  <data name="Full_precision_55cf8022" xml:space="preserve"><value>Full precision</value></data>
+  <data name="Half_precision_GPU_bb1dda05" xml:space="preserve"><value>Half precision (GPU)</value></data>
+  <data name="Id_of_an_embedding_08b2b282" xml:space="preserve"><value>Id of an embedding model from Hugging Face (hf-…, from the downloads or the installed list).</value></data>
+  <data name="Largest_estimated_size_of_b7a75495" xml:space="preserve"><value>Largest estimated size of the smallest ONNX file in bytes (models of unknown size are kept).</value></data>
+  <data name="Only_models_tagged_multilingual_9ac2855a" xml:space="preserve"><value>Only models tagged multilingual or listing at least five languages.</value></data>
+  <data name="Only_repositories_with_an_55dcc8e1" xml:space="preserve"><value>Only repositories with an ONNX file of this precision.</value></data>
+  <data name="Running_failed_and_paused_0b27db65" xml:space="preserve"><value>Running, failed and paused downloads of embedding models from Hugging Face.</value></data>
+  <data name="Search_Hugging_Face_for_9fff5ced" xml:space="preserve"><value>Search Hugging Face for embedding models with an ONNX export (feature-extraction and sentence-similarity; two outbound HTTPS requests): filters for language, multilingual, permissive license, estimated size and precision; sort by downloads, likes or updated.</value></data>
+  <data name="Search_text_for_Hugging_5edfcaf4" xml:space="preserve"><value>Search text for Hugging Face embedding models (family, author, language); empty lists the most popular ones.</value></data>
+  <data name="Start_or_resume_downloading_e59ea5c2" xml:space="preserve"><value>Start (or resume) downloading an ONNX file of a Hugging Face repository as an embedding model: checked for compatibility first (refused when it cannot run), pinned to the commit, every file verified (SHA-256 or git SHA-1), then installed and tested with a trial inference. A license that is not standard permissive needs licenseAccepted=true (audited).</value></data>
+  <data name="The_int8_export_of_aa3624ab" xml:space="preserve"><value>The int8 export of multilingual-e5-small (MIT, no acceptance needed)</value></data>
+  <data name="all_MiniLM_L6_v2_07db4e1f" xml:space="preserve"><value>all-MiniLM-L6-v2</value></data>
+  <data name="Xenova_multilingual_e5_small_48f3ea70" xml:space="preserve"><value>Xenova/multilingual-e5-small</value></data>
   <data name="Automatic_uses_a_discrete_109eb807" xml:space="preserve"><value>Automatic uses a discrete GPU for models made for it (the fp16 model) and the CPU otherwise. With a GPU as default, models that cannot use it run on the CPU. A loaded model moves at its next embedding call without a restart; applies says when the change takes effect.</value></data>
   <data name="Only_options_that_can_7bb34147" xml:space="preserve"><value>Only options that can work for the profile's model on this machine are accepted (400 with the reason otherwise); profiles of embedding servers (Ollama, OpenAI-compatible) are refused, their hardware is chosen on the server.</value></data>
   <data name="Set_the_default_hardware_b1de2e62" xml:space="preserve"><value>Set the default hardware of all local embedding models: "auto", "cpu" or "gpu:&lt;stable id&gt;" of a detected GPU (validated and audited).</value></data>

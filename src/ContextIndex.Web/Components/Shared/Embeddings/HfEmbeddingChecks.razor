@@ -1,0 +1,46 @@
+@using ContextIndex.Infrastructure.Embeddings
+@inject IStringLocalizer<SharedResource> L
+@* The compatibility checks of one ONNX file, worst first: what blocks the download, what is not known before it (the trial inference after the
+   installation decides), warnings, then the facts that were checked. Every line says what was found and where (localized from the check's
+   code, level and values; the English text of the service when a translation is missing). *@
+<ul class="ci-hfe-checks" role="list" aria-label="@L["HfEmbChecksTitle"]" data-testid="hf-emb-checks">
+    @foreach (var check in Check.Checks.OrderByDescending(c => Rank(c.Level)))
+    {
+        <li class="ci-hfe-check is-@check.Level.ToString().ToLowerInvariant()" data-testid="hf-emb-check" data-code="@check.Code" data-level="@check.Level">
+            <span class="ci-hfe-check-icon" aria-hidden="true"><Icon Path="@IconOf(check.Level)" Size="14" /></span>
+            <span class="visually-hidden">@L[$"HfEmbLevel{check.Level}"]: </span>
+            <span class="ci-hfe-check-text">@Text(check)</span>
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public HfCompatibility Check { get; set; } = default!;
+
+    private static int Rank(HfCheckLevel level) => level switch
+    {
+        HfCheckLevel.Blocked => 4,
+        HfCheckLevel.Unknown => 3,
+        HfCheckLevel.Warning => 2,
+        HfCheckLevel.Info => 0,
+        _ => 1,
+    };
+
+    private static string IconOf(HfCheckLevel level) => level switch
+    {
+        HfCheckLevel.Blocked => Icons.Ban,
+        HfCheckLevel.Warning => Icons.Warning,
+        HfCheckLevel.Unknown => Icons.Clock,
+        HfCheckLevel.Info => Icons.Info,
+        _ => Icons.Check,
+    };
+
+    /// <summary>The localized message (<c>HfEmbCheck_{code}_{level}</c> with the check's values), else the service's English text.</summary>
+    private string Text(HfCheck check)
+    {
+        var text = L[ResourceKey(check), check.Args.Cast<object>().ToArray()];
+        return text.ResourceNotFound ? check.Message : text.Value;
+    }
+
+    internal static string ResourceKey(HfCheck check) => $"HfEmbCheck_{check.Code.Replace('-', '_')}_{check.Level}";
+}

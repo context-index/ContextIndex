@@ -1,0 +1,88 @@
+@using ContextIndex.Infrastructure.Embeddings
+@inject IStringLocalizer<SharedResource> L
+@* One Hugging Face search hit of the embedding model search: the repository, its license, task and breadth (multilingual, languages), the
+   popularity and the ONNX exports by precision (estimated sizes from the parameter count when the Hub knows it). "Check" opens the repository's
+   files and the compatibility check of its recommended export; a repository without tokenizer.json says so already here. *@
+<li class="ci-hfe-hit" data-testid="hf-emb-hit" data-repo="@Hit.Id">
+    <div class="ci-hfe-hit-head">
+        <span class="ci-hfe-hit-name ci-mono">@Hit.Id</span>
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.External" Href="@($"https://huggingface.co/{Hit.Id}")" Target="_blank"
+                AriaLabel="@($"{L["AiHfOpenOnHub"]}: {Hit.Id}")" Title="@L["AiHfOpenOnHub"]" />
+    </div>
+    <div class="ci-hfe-badges">
+        @if (Installed)
+        {
+            <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="hf-emb-installed">@L["AiInstalled"]</Badge>
+        }
+        @if (Hit.Permissive)
+        {
+            <Badge Tone="Tone.Success" Icon="@Icons.Check" Title="@Hit.License">@L["AiHfPermissiveBadge", Hit.License ?? ""]</Badge>
+        }
+        else
+        {
+            <Badge Tone="Tone.Warning" Variant="BadgeVariant.Outline" Icon="@Icons.Book" Title="@L["AiHfRestrictedHint"]">@L["AiLicenseValue", Hit.License ?? "?"]</Badge>
+        }
+        @if (Hit.Gated)
+        {
+            <Badge Tone="Tone.Warning" Icon="@Icons.Lock">@L["AiGated"]</Badge>
+        }
+        @if (Hit.Multilingual)
+        {
+            <Badge Tone="Tone.Accent" Icon="@Icons.Globe">@L["HfEmbMultilingualBadge"]</Badge>
+        }
+        @if (Hit.SentenceTransformers)
+        {
+            <Badge Tone="Tone.Neutral" Variant="BadgeVariant.Outline" Title="@L["HfEmbSentenceTransformersHint"]">@SentenceTransformersName</Badge>
+        }
+        @if (!Hit.HasTokenizer)
+        {
+            <Badge Tone="Tone.Error" Variant="BadgeVariant.Outline" Icon="@Icons.Ban" data-testid="hf-emb-no-tokenizer">@L["HfEmbNoTokenizer"]</Badge>
+        }
+    </div>
+    <dl class="ci-hfe-specs">
+        <div><dt>@L["AiHfDownloadsLikes"]</dt><dd>@L["AiHfDownloadsLikesValue", Hit.Downloads.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), Hit.Likes.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)]</dd></div>
+        <div><dt>@L["AiParameters"]</dt><dd>@Params(Hit.Parameters)</dd></div>
+        <div><dt>@L["HfEmbModelType"]</dt><dd class="ci-mono">@(Hit.ModelType ?? "–")</dd></div>
+        <div><dt>@L["HfEmbUpdated"]</dt><dd>@(Hit.LastModified?.ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture) ?? "–")</dd></div>
+        @if (Hit.Languages.Count > 0)
+        {
+            <div class="ci-hfe-specs-wide"><dt>@L["HfEmbLanguages"]</dt><dd>@string.Join(", ", Hit.Languages.Take(12))@(Hit.Languages.Count > 12 ? $" +{Hit.Languages.Count - 12}" : "")</dd></div>
+        }
+    </dl>
+    <ul class="ci-hfe-variants" role="list" aria-label="@L["HfEmbFiles"]">
+        @foreach (var group in Hit.OnnxFiles.Where(f => f.Supported).GroupBy(f => f.Precision).OrderBy(g => PrecisionOrder(g.Key)))
+        {
+            var estimate = HfEmbeddingNames.EstimateBytes(Hit.Parameters, group.Key);
+            <li>
+                <Badge Mono="true" Variant="BadgeVariant.Outline" Title="@string.Join(", ", group.Select(f => f.Path))" data-testid="hf-emb-variant">
+                    @group.Key@(group.Count() > 1 ? $" ×{group.Count()}" : "")@(estimate is { } bytes ? " · ≈ " + Ui.Bytes(bytes) : "")
+                </Badge>
+            </li>
+        }
+    </ul>
+    <div class="ci-hfe-actions">
+        <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" Loading="Checking" OnClick="() => OnCheck.InvokeAsync(Hit.Id)"
+                data-testid="hf-emb-check-button">@L["HfEmbCheckButton"]</Button>
+    </div>
+</li>
+
+@code {
+    /// <summary>The library name (a product name, not translated).</summary>
+    private const string SentenceTransformersName = "sentence-transformers";
+
+    [Parameter, EditorRequired] public HfEmbeddingHit Hit { get; set; } = default!;
+    /// <summary>An export of this repository is installed.</summary>
+    [Parameter] public bool Installed { get; set; }
+    /// <summary>The repository's details are being loaded.</summary>
+    [Parameter] public bool Checking { get; set; }
+    [Parameter] public EventCallback<string> OnCheck { get; set; }
+
+    internal static int PrecisionOrder(string precision) => precision switch
+    {
+        "int8" => 0, "uint8" => 1, "fp32" => 2, "fp16" => 3, "q4" => 4, "q4f16" => 5, "bnb4" => 6, _ => 7,
+    };
+
+    private static string Params(long? parameters) => parameters is { } p
+        ? p >= 1_000_000_000 ? (p / 1e9).ToString("0.#", System.Globalization.CultureInfo.CurrentCulture) + "B" : (p / 1e6).ToString("0", System.Globalization.CultureInfo.CurrentCulture) + "M"
+        : "–";
+}

@@ -417,13 +417,9 @@ public sealed class EmbeddingHardwareService(
                 Options = local ? EmbeddingHardwareResolver.Options(environment, profile.Model) : [],
             });
         }
-        var catalog = ModelCatalog.Models.Select(model => new EmbeddingModelCompatibility
-        {
-            ModelId = model.Id, Installed = Installed(model.Id), DownloadBytes = model.TotalBytes, CpuMemoryBytes = 2 * model.TotalBytes,
-            GpuMemoryBytes = EmbeddingHardwareResolver.GpuMemoryNeeded(model.TotalBytes), GpuRecommended = model.PreferGpu,
-            WithDefault = EmbeddingHardwareResolver.Resolve(environment, settings.Default, EmbeddingDeviceSource.Default, model.Id),
-            Options = EmbeddingHardwareResolver.Options(environment, model.Id),
-        }).ToList();
+        // The built-in models and those installed from Hugging Face.
+        var catalog = ModelCatalog.Available.Select(model => Compatibility(environment, settings, model.Id, new EmbeddingModelTraits(model.PreferGpu, model.TotalBytes),
+            Installed(model.Id))).ToList();
         return new EmbeddingHardwareOverview
         {
             Default = settings.Default, DefaultDeviceName = settings.DefaultDeviceName, GpuSelectable = environment.GpuSelectable,
@@ -433,6 +429,27 @@ public sealed class EmbeddingHardwareService(
             DefaultOptions = EmbeddingHardwareResolver.Options(environment, null), Catalog = catalog,
         };
     }
+
+    /// <summary>
+    /// Where a model that is not installed yet can run here: a Hugging Face export before its download (its size and whether its precision
+    /// is made for the GPU), with the same rules as the catalog models.
+    /// </summary>
+    public async Task<EmbeddingModelCompatibility> GetCompatibilityAsync(AccessScope scope, string modelId, EmbeddingModelTraits traits, CancellationToken cancellationToken)
+    {
+        RequireAdministrator(scope);
+        var environment = await probe.GetAsync(false, cancellationToken);
+        var settings = await store.GetAsync(cancellationToken);
+        return Compatibility(environment, settings, modelId, traits, Installed(modelId));
+    }
+
+    private static EmbeddingModelCompatibility Compatibility(EmbeddingHardwareEnvironment environment, EmbeddingHardwareSettings settings, string modelId,
+        EmbeddingModelTraits traits, bool installed) => new()
+    {
+        ModelId = modelId, Installed = installed, DownloadBytes = traits.Bytes, CpuMemoryBytes = 2 * traits.Bytes,
+        GpuMemoryBytes = EmbeddingHardwareResolver.GpuMemoryNeeded(traits.Bytes), GpuRecommended = traits.GpuRecommended,
+        WithDefault = EmbeddingHardwareResolver.Resolve(environment, settings.Default, EmbeddingDeviceSource.Default, modelId, traits),
+        Options = EmbeddingHardwareResolver.Options(environment, modelId, traits),
+    };
 
     private bool Installed(string modelId)
     {

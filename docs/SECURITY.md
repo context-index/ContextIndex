@@ -615,6 +615,13 @@ The list is generated from `AuditActions` (`CONTEXTINDEX_UPDATE_AUDIT_DOCS=1` wi
 | `model.download-failed` | An embedding model download failed. |
 | `model.verified` | The files of an embedding model were verified. |
 | `model.deleted` | The files of an embedding model were deleted. |
+| `model.hf-license-accepted` | The license of an embedding model from Hugging Face was accepted (repository, license). |
+| `model.hf-download-started` | The download of an embedding model from Hugging Face was started (repository, pinned commit, ONNX file, size). |
+| `model.hf-download-cancelled` | A download of an embedding model from Hugging Face was cancelled (verified and partial files kept for a resume). |
+| `model.hf-download-discarded` | A download of an embedding model from Hugging Face was cancelled and its partial files deleted. |
+| `model.hf-download-failed` | A download of an embedding model from Hugging Face failed (checksum, size, network, or the trial inference after the installation). |
+| `model.hf-installed` | An embedding model from Hugging Face was downloaded, verified, installed and passed the trial inference. |
+| `model.hf-deleted` | An embedding model installed from Hugging Face was deleted. |
 
 **embedding-profile**
 

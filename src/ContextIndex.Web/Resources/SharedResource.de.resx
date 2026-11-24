@@ -4739,7 +4739,7 @@
   <data name="UsageStatsPurpose" xml:space="preserve"><value>Wird nur für Statistiken und zur Verbesserung des Produkts verwendet.</value></data>
   <data name="UsageStatsHow" xml:space="preserve"><value>ContextIndex zählt lokal pro Stunde und sendet die Zählungen einmal am Tag als einen Bericht.</value></data>
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Was gesendet wird</value></data>
-  <data name="UsageStatsWhat" xml:space="preserve"><value>Stündliche Zählungen (Suchen nach Modus, HTTP-API-Anfragen nach Bereich, MCP-Toolaufrufe, Indizierungsläufe, eingebettete Chunks und ihre Tokens, Chat-Antworten und erzeugte Tokens, Ladevorgänge lokaler Modelle nach Platzierung und Grössenklasse des Modells, Klassen der Embedding-Geschwindigkeit pro Geräteklasse, Modell und Genauigkeit), die Katalog-IDs der verwendeten Modelle und Klassen dieser Installation: Version, Betriebssystem, Prozessorkerne, Arbeitsspeicher, GPU-Hersteller und -Klasse, lokale Chat-Modelle pro Platzierungseinstellung, lokale Embedding-Modelle pro Hardware-Wahl, Geräteklasse und Grund eines Rückfalls, Datenbanktyp, Anzahl der Projekte und ungefähre Summen der indizierten Dateien.</value></data>
+  <data name="UsageStatsWhat" xml:space="preserve"><value>Stündliche Zählungen (Suchen nach Modus, HTTP-API-Anfragen nach Bereich, MCP-Toolaufrufe, Indizierungsläufe, eingebettete Chunks und ihre Tokens, Chat-Antworten und erzeugte Tokens, Ladevorgänge lokaler Modelle nach Platzierung und Grössenklasse des Modells, Downloads von Embedding-Modellen nach Quelle: Katalog oder Hugging Face, Klassen der Embedding-Geschwindigkeit pro Geräteklasse, Modell und Genauigkeit), die Katalog-IDs der verwendeten Modelle (ein Modell von Hugging Face nur als „huggingface“, nie mit seinem Namen) und Klassen dieser Installation: Version, Betriebssystem, Prozessorkerne, Arbeitsspeicher, GPU-Hersteller und -Klasse, lokale Chat-Modelle pro Platzierungseinstellung, lokale Embedding-Modelle pro Hardware-Wahl, Geräteklasse und Grund eines Rückfalls, Datenbanktyp, Anzahl der Projekte und ungefähre Summen der indizierten Dateien.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Was nie gesendet wird</value></data>
   <data name="UsageStatsNever" xml:space="preserve"><value>Keine personenbezogenen Daten, keine Dateiinhalte, keine Projekt- oder Dateinamen, keine Pfade, keine Suchanfragen oder Prompts, keine Benutzernamen. IP-Adressen werden nicht gespeichert: Der Empfänger leitet aus der Verbindung nur Land und Kontinent ab.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>Gespeicherte Stunden sind per Hash verkettet und jeder Bericht ist signiert, daher werden Änderungen an der gespeicherten Statistik erkannt. Ein Client mit öffentlichem Quellcode lässt sich nicht vollständig manipulationssicher machen; der eigentliche Schutz sind die Prüfungen des Empfängers.</value></data>
@@ -5494,6 +5494,121 @@
   <data name="MailLinkButton" xml:space="preserve"><value>Anmelden</value></data>
   <data name="MailLinkNote" xml:space="preserve"><value>Der Link funktioniert nur in dem Browser, in dem er angefordert wurde. Wenn du ihn nicht angefordert hast, ignoriere diese E-Mail.</value></data>
   <data name="MailLinkReason" xml:space="preserve"><value>Du erhältst diese E-Mail, weil für dein Konto ein Anmeldelink angefordert wurde. Sicherheits-E-Mails lassen sich nicht abbestellen.</value></data>
+  <data name="Svc_HfEmbeddingNotOnnxFile" xml:space="preserve"><value>Wähle einen ONNX-Export des Repositorys (model*.onnx im Stammverzeichnis des Repositorys oder im Ordner onnx/).</value></data>
+  <data name="Svc_HfEmbeddingIncompatible" xml:space="preserve"><value>„{0}“ kann mit dem eingebauten ONNX-Provider nicht laufen: {1}</value></data>
+  <data name="Svc_HfEmbeddingTrialFailed" xml:space="preserve"><value>Die Dateien wurden geprüft, aber der Probelauf ist fehlgeschlagen, deshalb wurde das Modell wieder entfernt: {0}</value></data>
+  <data name="HfEmbTitle" xml:space="preserve"><value>Embedding-Modelle von Hugging Face</value></data>
+  <data name="HfEmbHint" xml:space="preserve"><value>Weitere Embedding-Modelle: ONNX-Exporte von Hugging Face, die der eingebaute Provider ausführen kann. Hugging Face wird nur kontaktiert, wenn du suchst. Jede Datei wird vor dem Download geprüft, auf ihren Commit festgelegt und per Prüfsumme verifiziert; nach der Installation muss ein Probelauf gelingen.</value></data>
+  <data name="HfEmbOpenSearch" xml:space="preserve"><value>Modell auf Hugging Face finden</value></data>
+  <data name="HfEmbSearchLabel" xml:space="preserve"><value>Embedding-Modelle suchen</value></data>
+  <data name="HfEmbMirrorNote" xml:space="preserve"><value>Ein Download-Mirror ist konfiguriert: Die Dateien kommen vom Mirror; Suche und Prüfung verwenden huggingface.co.</value></data>
+  <data name="HfEmbNoneInstalled" xml:space="preserve"><value>Noch kein Modell von Hugging Face installiert.</value></data>
+  <data name="HfEmbInstalledTitle" xml:space="preserve"><value>Von Hugging Face installiert</value></data>
+  <data name="HfEmbInstalledFacts" xml:space="preserve"><value>{0} Dimensionen · bis {1} Eingabetokens · Pooling {2} · {3}</value></data>
+  <data name="HfEmbPrefixesValue" xml:space="preserve"><value>Präfix für Anfragen „{0}“ · Präfix für Passagen „{1}“</value></data>
+  <data name="HfEmbTrialOk" xml:space="preserve"><value>Probelauf bestanden · {0}</value></data>
+  <data name="HfEmbInstalledToast" xml:space="preserve"><value>{0} installiert und getestet.</value></data>
+  <data name="HfEmbPausedDetail" xml:space="preserve"><value>{0} von {1} behalten; Fortsetzen macht dort weiter, wo der Download stehen geblieben ist.</value></data>
+  <data name="HfEmbVerifying" xml:space="preserve"><value>Prüfsummen werden geprüft</value></data>
+  <data name="HfEmbTesting" xml:space="preserve"><value>Probelauf</value></data>
+  <data name="HfEmbFailed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
+  <data name="HfEmbProfilesMayUse" xml:space="preserve"><value>siehe die Profile unten</value></data>
+  <data name="HfEmbPrecision" xml:space="preserve"><value>Genauigkeit</value></data>
+  <data name="HfEmbAnyPrecision" xml:space="preserve"><value>Beliebige Genauigkeit</value></data>
+  <data name="HfEmbPrecisionInt8" xml:space="preserve"><value>int8 (CPU)</value></data>
+  <data name="HfEmbPrecisionFp32" xml:space="preserve"><value>fp32 (volle Genauigkeit)</value></data>
+  <data name="HfEmbPrecisionFp16" xml:space="preserve"><value>fp16 (GPU)</value></data>
+  <data name="HfEmbPrecisionQ4" xml:space="preserve"><value>4-Bit</value></data>
+  <data name="HfEmbMaxSize" xml:space="preserve"><value>Grösste Datei (geschätzt)</value></data>
+  <data name="HfEmbAnySize" xml:space="preserve"><value>Beliebige Grösse</value></data>
+  <data name="HfEmbMultilingual" xml:space="preserve"><value>Nur mehrsprachige Modelle</value></data>
+  <data name="HfEmbNoResults" xml:space="preserve"><value>Kein Embedding-Modell mit ONNX-Export passt. Versuche einen anderen Namen oder weniger Filter.</value></data>
+  <data name="HfEmbMultilingualBadge" xml:space="preserve"><value>Mehrsprachig</value></data>
+  <data name="HfEmbSentenceTransformersHint" xml:space="preserve"><value>Pooling und Normalisierung sind in sentence-transformers-Dateien angegeben und vor dem Download bekannt.</value></data>
+  <data name="HfEmbNoTokenizer" xml:space="preserve"><value>Kein tokenizer.json</value></data>
+  <data name="HfEmbModelType" xml:space="preserve"><value>Modelltyp</value></data>
+  <data name="HfEmbUpdated" xml:space="preserve"><value>Aktualisiert</value></data>
+  <data name="HfEmbLanguages" xml:space="preserve"><value>Sprachen</value></data>
+  <data name="HfEmbFiles" xml:space="preserve"><value>ONNX-Datei</value></data>
+  <data name="HfEmbCheckButton" xml:space="preserve"><value>Kompatibilität prüfen</value></data>
+  <data name="HfEmbGatedHint" xml:space="preserve"><value>Dieses Repository ist zugangsbeschränkt: Akzeptiere seine Bedingungen auf Hugging Face und hinterlege ein Hugging-Face-Zugriffstoken unter Lokale KI-Modelle › Zugriffstoken.</value></data>
+  <data name="HfEmbCommit" xml:space="preserve"><value>Festgelegter Commit</value></data>
+  <data name="HfEmbTokenizer" xml:space="preserve"><value>Tokenizer</value></data>
+  <data name="HfEmbPooling" xml:space="preserve"><value>Pooling</value></data>
+  <data name="HfEmbPoolingGraph" xml:space="preserve"><value>im Modell</value></data>
+  <data name="HfEmbDimensions" xml:space="preserve"><value>Dimensionen</value></data>
+  <data name="HfEmbMaxTokens" xml:space="preserve"><value>Max. Eingabetokens</value></data>
+  <data name="HfEmbModules" xml:space="preserve"><value>sentence-transformers-Module</value></data>
+  <data name="HfEmbPrefixes" xml:space="preserve"><value>Präfixe</value></data>
+  <data name="HfEmbChecking" xml:space="preserve"><value>Repository und ONNX-Datei werden geprüft …</value></data>
+  <data name="HfEmbChecksTitle" xml:space="preserve"><value>Kompatibilität auf diesem Server</value></data>
+  <data name="HfEmbCompatible" xml:space="preserve"><value>Kompatibel: Der eingebaute Provider kann diese Datei ausführen.</value></data>
+  <data name="HfEmbCompatibleWithWarnings" xml:space="preserve"><value>Kompatibel, mit Warnungen: Lies sie vor dem Download. Was noch unbekannt ist, klärt der Probelauf nach der Installation.</value></data>
+  <data name="HfEmbIncompatible" xml:space="preserve"><value>Nicht kompatibel: Diese Datei kann mit dem eingebauten Provider nicht laufen (Gründe unten).</value></data>
+  <data name="HfEmbEstimate" xml:space="preserve"><value>Download {0} · etwa {1} Arbeitsspeicher beim Embedding · am besten auf der {2}</value></data>
+  <data name="HfEmbDeviceCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="HfEmbDeviceGpu" xml:space="preserve"><value>GPU (DirectML)</value></data>
+  <data name="HfEmbLicenseRequired" xml:space="preserve"><value>Die Lizenz {0} ist keine übliche freizügige Lizenz: Lies sie und akzeptiere sie vor dem Download.</value></data>
+  <data name="HfEmbLevelOk" xml:space="preserve"><value>OK</value></data>
+  <data name="HfEmbLevelInfo" xml:space="preserve"><value>Hinweis</value></data>
+  <data name="HfEmbLevelUnknown" xml:space="preserve"><value>Noch unbekannt</value></data>
+  <data name="HfEmbLevelWarning" xml:space="preserve"><value>Warnung</value></data>
+  <data name="HfEmbLevelBlocked" xml:space="preserve"><value>Verhindert den Download</value></data>
+  <data name="HfEmbCheck_access_Blocked" xml:space="preserve"><value>Das Repository ist zugangsbeschränkt: Akzeptiere seine Bedingungen auf Hugging Face und hinterlege ein Zugriffstoken.</value></data>
+  <data name="HfEmbCheck_file_Blocked" xml:space="preserve"><value>„{0}“ ist kein Satz-Embedding-Export (erwartet: model*.onnx im Stammverzeichnis des Repositorys oder in onnx/).</value></data>
+  <data name="HfEmbCheck_file_name_Blocked" xml:space="preserve"><value>Eine externe Datendatei von „{0}“ hat einen Namen, der nicht sicher gespeichert werden kann.</value></data>
+  <data name="HfEmbCheck_checksum_Blocked" xml:space="preserve"><value>Hugging Face meldet für eine Datei keine Prüfsumme: Die Datei kann nicht verifiziert werden.</value></data>
+  <data name="HfEmbCheck_checksum_Ok" xml:space="preserve"><value>SHA-256 jeder Datei aus den LFS-Metadaten von Hugging Face; nach dem Download geprüft.</value></data>
+  <data name="HfEmbCheck_checksum_git_Ok" xml:space="preserve"><value>Kleine Dateien ausserhalb von LFS werden über ihren git-Blob-SHA-1 geprüft, LFS-Dateien über SHA-256.</value></data>
+  <data name="HfEmbCheck_inputs_Unknown" xml:space="preserve"><value>Die Eingaben konnten vor dem Download nicht gelesen werden; der Probelauf prüft sie.</value></data>
+  <data name="HfEmbCheck_inputs_legacy_Unknown" xml:space="preserve"><value>Ein alter Export (IR-Version &lt; 4) führt seine Gewichte als Eingaben auf; die Eingaben werden beim Probelauf geprüft.</value></data>
+  <data name="HfEmbCheck_inputs_Blocked" xml:space="preserve"><value>Nicht unterstützte Modelleingaben: {0} (unterstützt: input_ids, attention_mask, token_type_ids, position_ids).</value></data>
+  <data name="HfEmbCheck_inputs_missing_Blocked" xml:space="preserve"><value>Das Modell hat keine Eingabe input_ids.</value></data>
+  <data name="HfEmbCheck_inputs_Ok" xml:space="preserve"><value>Eingaben: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Ok" xml:space="preserve"><value>Ausgaben: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Blocked" xml:space="preserve"><value>Keine Embedding-Ausgabe (last_hidden_state, token_embeddings oder sentence_embedding); das Modell hat: {0}.</value></data>
+  <data name="HfEmbCheck_outputs_Unknown" xml:space="preserve"><value>Die Ausgaben konnten vor dem Download nicht gelesen werden; der Probelauf prüft sie.</value></data>
+  <data name="HfEmbCheck_opset_domain_Blocked" xml:space="preserve"><value>Eigene Operator-Domänen brauchen ONNX-Runtime-Erweiterungen: {0}.</value></data>
+  <data name="HfEmbCheck_opset_Warning" xml:space="preserve"><value>Operator-Set {0} ist neuer als das geprüfte {1}; der Probelauf zeigt, ob diese ONNX Runtime es unterstützt.</value></data>
+  <data name="HfEmbCheck_opset_Ok" xml:space="preserve"><value>Operator-Set {0} (IR-Version {1}).</value></data>
+  <data name="HfEmbCheck_opset_Unknown" xml:space="preserve"><value>Das Operator-Set konnte vor dem Download nicht gelesen werden; der Probelauf prüft es.</value></data>
+  <data name="HfEmbCheck_external_data_Blocked" xml:space="preserve"><value>Der Graph braucht Gewichtsdateien, die im Repository nicht neben ihm liegen: {0}.</value></data>
+  <data name="HfEmbCheck_tokenizer_missing_Blocked" xml:space="preserve"><value>Das Repository hat kein tokenizer.json (Stammverzeichnis oder onnx/).</value></data>
+  <data name="HfEmbCheck_tokenizer_Unknown" xml:space="preserve"><value>Der Tokenizer-Typ konnte nicht gelesen werden; der Probelauf prüft ihn.</value></data>
+  <data name="HfEmbCheck_tokenizer_Blocked" xml:space="preserve"><value>Tokenizer {0} wird nicht unterstützt (unterstützt: {1}).</value></data>
+  <data name="HfEmbCheck_tokenizer_Ok" xml:space="preserve"><value>Tokenizer {0} ({1}).</value></data>
+  <data name="HfEmbCheck_tokenizer_Warning" xml:space="preserve"><value>Tokenizer {0}, abgeleitet aus der Tokenizer-Klasse in {1}.</value></data>
+  <data name="HfEmbCheck_pooling_dense_Warning" xml:space="preserve"><value>Das Modell hat nach dem Pooling eine Dense-Projektion; sie wird nur verwendet, wenn der ONNX-Graph sie enthält (Ausgabe sentence_embedding), was der Probelauf prüft.</value></data>
+  <data name="HfEmbCheck_pooling_dense_Blocked" xml:space="preserve"><value>Das Modell hat nach dem Pooling eine Dense-Projektion, die dieser ONNX-Export nicht enthält: Seine Vektoren würden von denen des Modells abweichen.</value></data>
+  <data name="HfEmbCheck_pooling_graph_Ok" xml:space="preserve"><value>Pooling im Graphen (Ausgabe sentence_embedding).</value></data>
+  <data name="HfEmbCheck_pooling_Ok" xml:space="preserve"><value>Pooling: {0} ({1}).</value></data>
+  <data name="HfEmbCheck_pooling_Blocked" xml:space="preserve"><value>Nicht unterstütztes Pooling: {0} (unterstützt: mean, cls, lasttoken).</value></data>
+  <data name="HfEmbCheck_pooling_none_Warning" xml:space="preserve"><value>Keine Pooling-Konfiguration (keine sentence-transformers-Dateien): Mean-Pooling wird angenommen. Prüfe die Modellkarte.</value></data>
+  <data name="HfEmbCheck_normalize_model_Info" xml:space="preserve"><value>Das Modell normalisiert seine Vektoren; ContextIndex normalisiert jeden Vektor ebenfalls (L2).</value></data>
+  <data name="HfEmbCheck_normalize_Info" xml:space="preserve"><value>ContextIndex normalisiert jeden Vektor (L2, Kosinus-Ähnlichkeit); die Rangfolge bleibt bei Modellen ohne Normalisierung gleich.</value></data>
+  <data name="HfEmbCheck_dimensions_Ok" xml:space="preserve"><value>{0} Dimensionen ({1}).</value></data>
+  <data name="HfEmbCheck_dimensions_Unknown" xml:space="preserve"><value>Die Vektorgrösse ist nicht angegeben; der Probelauf ermittelt sie.</value></data>
+  <data name="HfEmbCheck_max_tokens_Ok" xml:space="preserve"><value>Höchstens {0} Eingabetokens ({1}).</value></data>
+  <data name="HfEmbCheck_max_tokens_Warning" xml:space="preserve"><value>Die maximale Eingabelänge ist nicht angegeben: 512 Tokens werden angenommen.</value></data>
+  <data name="HfEmbCheck_prefixes_none_Info" xml:space="preserve"><value>Keine Präfixe für Anfragen oder Passagen angegeben; prüfe die Modellkarte (sie lassen sich im Embedding-Profil setzen).</value></data>
+  <data name="HfEmbCheck_prefixes_family_Warning" xml:space="preserve"><value>Präfixe der Modellfamilie: Anfrage „{0}“, Passage „{1}“ (im Profil änderbar).</value></data>
+  <data name="HfEmbCheck_prefixes_Ok" xml:space="preserve"><value>Präfixe aus config_sentence_transformers.json: Anfrage „{0}“, Passage „{1}“.</value></data>
+  <data name="HfEmbCheck_size_Blocked" xml:space="preserve"><value>Der Download umfasst {0}; erlaubt sind höchstens {1}.</value></data>
+  <data name="HfEmbCheck_disk_Blocked" xml:space="preserve"><value>Nicht genug freier Speicherplatz: {0} nötig, {1} verfügbar.</value></data>
+  <data name="HfEmbCheck_memory_Blocked" xml:space="preserve"><value>Etwa {0} Arbeitsspeicher beim Embedding nötig, {1} verfügbar.</value></data>
+  <data name="HfEmbCheck_memory_Warning" xml:space="preserve"><value>Etwa {0} Arbeitsspeicher beim Embedding nötig, {1} verfügbar: wenig Platz für andere Arbeit.</value></data>
+  <data name="HfEmbCheck_memory_Ok" xml:space="preserve"><value>Etwa {0} Arbeitsspeicher beim Embedding nötig ({1} verfügbar).</value></data>
+  <data name="HfEmbCheck_device_o4_Warning" xml:space="preserve"><value>Optimum-Stufe O4: halbe Genauigkeit mit GPU-Fusionen; auf der CPU kann sie langsam sein oder nicht laden. Für die CPU besser model.onnx oder eine int8-Datei.</value></data>
+  <data name="HfEmbCheck_device_fp16_Info" xml:space="preserve"><value>Halbe Genauigkeit: für die GPU geeignet (DirectML unter Windows); auf der CPU läuft sie, aber langsamer als fp32 oder int8.</value></data>
+  <data name="HfEmbCheck_device_arm64_Warning" xml:space="preserve"><value>Für ARM64-Prozessoren quantisiert; dieser Server ist x64: Die Datei läuft, möglicherweise langsamer oder ungenauer. Besser eine AVX2- oder AVX-512-Datei.</value></data>
+  <data name="HfEmbCheck_device_isa_Warning" xml:space="preserve"><value>Für {0} quantisiert; dieser CPU fehlt es: Die Datei läuft, möglicherweise langsamer. Besser die AVX2-Datei.</value></data>
+  <data name="HfEmbCheck_device_avx2_Warning" xml:space="preserve"><value>Für AVX2 quantisiert; dieser CPU fehlt es: Die Datei läuft, möglicherweise langsamer.</value></data>
+  <data name="HfEmbCheck_device_int8_Ok" xml:space="preserve"><value>8-Bit-Gewichte: am besten auf der CPU (dort am kleinsten und schnellsten).</value></data>
+  <data name="HfEmbCheck_device_q4_Info" xml:space="preserve"><value>4-Bit-Gewichte: kleiner Download; auf der CPU meist langsamer als int8.</value></data>
+  <data name="HfEmbCheck_device_fp32_Ok" xml:space="preserve"><value>Volle Genauigkeit: läuft auf CPU und GPU; die grösste Datei.</value></data>
+  <data name="HfEmbCheck_device_Unknown" xml:space="preserve"><value>Die Genauigkeit lässt sich aus dem Dateinamen nicht ablesen.</value></data>
+  <data name="HfEmbCheck_license_Ok" xml:space="preserve"><value>Lizenz {0} (freizügig).</value></data>
+  <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>Lizenz {0}: Lies sie und akzeptiere sie vor dem Download.</value></data>
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>Hardware</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>Lokale (ONNX) Embedding-Modelle laufen auf diesem Rechner, auf der CPU oder einer GPU. Wähle einen Standard für alle Modelle und, wo nötig, eigene Hardware für ein Profil. Optionen, die hier nicht funktionieren, sind mit dem Grund deaktiviert. Änderungen gelten ohne Neustart: Ein geladenes Modell wird bei seiner nächsten Verwendung auf der neuen Hardware neu geladen, und ein laufender Indexlauf geht dort weiter.</value></data>
   <data name="EmbHwUnavailableOs" xml:space="preserve"><value>GPU-Embeddings nutzen DirectML, das es nur unter Windows gibt. Auf diesem Betriebssystem laufen lokale Embedding-Modelle auf der CPU.</value></data>
@@ -5589,4 +5704,6 @@
   <data name="Svc_EmbeddingSpeedAdminOnly" xml:space="preserve"><value>Nur Administratoren können die erwartete Indexierungsgeschwindigkeit von Embedding-Modellen sehen.</value></data>
   <data name="Svc_EmbeddingSpeedModelInvalid" xml:space="preserve"><value>Beschreibe das Modell mit einer ID von höchstens 200 Zeichen, bis zu 1 Billion Gewichten, bis zu 4 TB Dateien und bis zu 65.536 Dimensionen.</value></data>
   <data name="AiDevUnusableGpuOff" xml:space="preserve"><value>nicht nutzbar: GPU-Beschleunigung ist aus</value></data>
+  <data name="Svc_ProfilePrefixTooLong" xml:space="preserve"><value>Die Präfixe für Anfragen und Passagen sind auf je 256 Zeichen begrenzt.</value></data>
+  <data name="HfEmbCheck_license_base_Warning" xml:space="preserve"><value>Das Repository gibt keine Lizenz an; sein Basismodell {0} steht unter {1}. Lies die Modellkarte und akzeptiere die Lizenz vor dem Download.</value></data>
 </root>
