@@ -51,7 +51,8 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
     /// <exception cref="ModelLicenseNotAcceptedException">The license must be accepted first.</exception>
     public bool StartDownload(string modelId, bool licenseAccepted = false)
     {
-        var model = ModelCatalog.Find(modelId) ?? throw new ArgumentException($"Unknown model '{modelId}'.");
+        // Models from Hugging Face are (re)installed by HfEmbeddingDownloadService (checked, with their manifest), never here.
+        var model = (ModelCatalog.IsBuiltIn(modelId) ? ModelCatalog.Find(modelId) : null) ?? throw new ArgumentException($"Unknown model '{modelId}'.");
         if (model.RequiresLicenseAcceptance && !licenseAccepted) throw new ModelLicenseNotAcceptedException(model);
         if (active.TryGetValue(model.Id, out var state) && state.Downloading) return false;
         active[model.Id] = new ModelInstallState(model.Id, false, true, 0, null, 0);
@@ -66,6 +67,7 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
     /// <exception cref="ModelLicenseNotAcceptedException">The model's license must be accepted first.</exception>
     public async Task DownloadAsync(CatalogModel model, CancellationToken cancellationToken, IProgress<double>? progress = null, bool licenseAccepted = false)
     {
+        if (!ModelCatalog.IsBuiltIn(model.Id)) throw new ArgumentException($"'{model.Id}' is not a built-in model; models from Hugging Face are installed by their own download.");
         if (model.RequiresLicenseAcceptance && !licenseAccepted) throw new ModelLicenseNotAcceptedException(model);
         var target = Path.Combine(paths.ModelsDirectory, ModelCatalog.SafeDirectoryName(model.Id));
         var staging = target + ".download-" + Guid.NewGuid().ToString("N")[..8];
@@ -199,6 +201,7 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
         if (!Directory.Exists(directory)) return false;
         Directory.Delete(directory, recursive: true);
         active.TryRemove(model.Id, out _);
+        HfEmbeddingModels.Remove(model.Id);
         logger.LogInformation("Model {Model} deleted from {Directory}", model.Id, directory);
         return true;
     }

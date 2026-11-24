@@ -5494,4 +5494,7 @@
   <data name="MailLinkButton" xml:space="preserve"><value>Iniciar sessão</value></data>
   <data name="MailLinkNote" xml:space="preserve"><value>A ligação só funciona no navegador onde foi pedida. Se não a pediu, ignore este e-mail.</value></data>
   <data name="MailLinkReason" xml:space="preserve"><value>Recebe este e-mail porque foi pedida uma ligação de início de sessão para a sua conta. Os e-mails de segurança não podem ser desativados.</value></data>
+  <data name="Svc_HfEmbeddingNotOnnxFile" xml:space="preserve"><value>Escolha uma exportação ONNX do repositório (model*.onnx na raiz do repositório ou na pasta onnx/).</value></data>
+  <data name="Svc_HfEmbeddingIncompatible" xml:space="preserve"><value>"{0}" não pode ser executado com o fornecedor ONNX integrado: {1}</value></data>
+  <data name="Svc_HfEmbeddingTrialFailed" xml:space="preserve"><value>Os ficheiros foram verificados, mas a inferência de teste falhou, pelo que o modelo foi removido novamente: {0}</value></data>
 </root>

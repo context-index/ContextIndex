@@ -840,4 +840,26 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>Yalnızca hedefi bu metni içeren kayıtlar.</value></data>
   <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>Yalnızca başarısız eylemler.</value></data>
   <data name="Second_confirmation_for_turning_98258682" xml:space="preserve"><value>Denetim kayıtlarının otomatik silinmesini açmak veya kısaltmak için ikinci onay (AuditRetentionDays).</value></data>
+  <data name="4_bit_weights_d5fc7ac5" xml:space="preserve"><value>4 bit ağırlıklar</value></data>
+  <data name="8_bit_quantized_CPU_dbfa8fde" xml:space="preserve"><value>8 bit nicemlenmiş (CPU)</value></data>
+  <data name="A_model_whose_license_db9bd873" xml:space="preserve"><value>Lisansı kabul edilmesi gereken bir model</value></data>
+  <data name="A_repository_at_its_2e2f50e2" xml:space="preserve"><value>Sabitlenmiş commit'teki bir depo (boyut ve sağlama toplamlarıyla ONNX dosyaları, tokenizer, pooling, boyutlar, en uzun dizi uzunluğu, önekler) ve bir ONNX dosyasının bu sunucudaki yerleşik sağlayıcıyla uyumluluk denetimi (varsayılan: önerilen dosya).</value></data>
+  <data name="BGE_family_a1faff46" xml:space="preserve"><value>BGE ailesi</value></data>
+  <data name="Cancel_a_download_verified_ce3dd6e3" xml:space="preserve"><value>Bir indirmeyi iptal eder (doğrulanmış ve kısmi dosyalar devam etmek için saklanır) veya discard=true ile kısmi dosyalarını siler.</value></data>
+  <data name="Delete_an_embedding_model_42ce065a" xml:space="preserve"><value>Hugging Face'ten kurulmuş bir embedding modelini siler (denetlenir). Onu kullanan profiller yeniden kurulana kadar embedding üretmez; saklanan vektörler, bakım kullanılmayanları kaldırana kadar tutulur.</value></data>
+  <data name="E5_family_6140a52c" xml:space="preserve"><value>E5 ailesi</value></data>
+  <data name="Embedding_models_installed_from_61d2dab7" xml:space="preserve"><value>Hugging Face'ten kurulmuş embedding modelleri (depo, sabitlenmiş commit, dosya, sağlama toplamları, pooling, boyutlar, deneme çıkarımı).</value></data>
+  <data name="Full_precision_55cf8022" xml:space="preserve"><value>Tam hassasiyet</value></data>
+  <data name="Half_precision_GPU_bb1dda05" xml:space="preserve"><value>Yarım hassasiyet (GPU)</value></data>
+  <data name="Id_of_an_embedding_08b2b282" xml:space="preserve"><value>Hugging Face'ten bir embedding modelinin kimliği (hf-…, indirmelerden veya kurulu listesinden).</value></data>
+  <data name="Largest_estimated_size_of_b7a75495" xml:space="preserve"><value>En küçük ONNX dosyasının bayt cinsinden tahmini en büyük boyutu (boyutu bilinmeyen modeller listede kalır).</value></data>
+  <data name="Only_models_tagged_multilingual_9ac2855a" xml:space="preserve"><value>Yalnızca çok dilli olarak etiketlenmiş veya en az beş dil belirten modeller.</value></data>
+  <data name="Only_repositories_with_an_55dcc8e1" xml:space="preserve"><value>Yalnızca bu hassasiyette bir ONNX dosyası olan depolar.</value></data>
+  <data name="Running_failed_and_paused_0b27db65" xml:space="preserve"><value>Hugging Face'ten embedding modellerinin süren, başarısız ve duraklatılmış indirmeleri.</value></data>
+  <data name="Search_Hugging_Face_for_9fff5ced" xml:space="preserve"><value>Hugging Face'te ONNX dışa aktarımı olan embedding modellerini arar (feature-extraction ve sentence-similarity; iki giden HTTPS isteği): dil, çok dilli, serbest lisans, tahmini boyut ve hassasiyet filtreleri; indirme, beğeni veya güncellemeye göre sıralama.</value></data>
+  <data name="Search_text_for_Hugging_5edfcaf4" xml:space="preserve"><value>Hugging Face embedding modelleri için arama metni (aile, yazar, dil); boş bırakılırsa en popüler olanlar listelenir.</value></data>
+  <data name="Start_or_resume_downloading_e59ea5c2" xml:space="preserve"><value>Bir Hugging Face deposundaki ONNX dosyasının embedding modeli olarak indirilmesini başlatır (veya sürdürür): önce uyumluluk denetlenir (çalışamıyorsa reddedilir), commit'e sabitlenir, her dosya doğrulanır (SHA-256 veya git SHA-1), ardından kurulur ve bir deneme çıkarımıyla test edilir. Standart serbest olmayan bir lisans licenseAccepted=true gerektirir (denetlenir).</value></data>
+  <data name="The_int8_export_of_aa3624ab" xml:space="preserve"><value>multilingual-e5-small'un int8 dışa aktarımı (MIT, kabul gerekmez)</value></data>
+  <data name="all_MiniLM_L6_v2_07db4e1f" xml:space="preserve"><value>all-MiniLM-L6-v2</value></data>
+  <data name="Xenova_multilingual_e5_small_48f3ea70" xml:space="preserve"><value>Xenova/multilingual-e5-small</value></data>
 </root>

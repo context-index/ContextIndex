@@ -206,7 +206,7 @@ public sealed class ProjectEmbeddingService(
         choices.AddRange(all.Select(p => FromProfile(p, EmbeddingChoiceKeys.Profile(p.Id), EmbeddingChoiceKind.Profile, p.Id)));
         if (!includeCatalogModels) return choices;
         // Installed models first (selectable), then the ones to download; catalog order otherwise.
-        foreach (var (model, state) in ModelCatalog.Models.Select(m => (m, downloads.GetState(m.Id))).OrderByDescending(m => m.Item2.Installed))
+        foreach (var (model, state) in ModelCatalog.Available.Select(m => (m, downloads.GetState(m.Id))).OrderByDescending(m => m.Item2.Installed))
         {
             if (all.Any(p => UsesModel(p, model))) continue;
             var preset = PresetProfile(model, all);

@@ -5494,4 +5494,7 @@
   <data name="MailLinkButton" xml:space="preserve"><value>تسجيل الدخول</value></data>
   <data name="MailLinkNote" xml:space="preserve"><value>لا يعمل الرابط إلا في المتصفح الذي طُلب منه. إذا لم تطلبه، فتجاهل هذه الرسالة.</value></data>
   <data name="MailLinkReason" xml:space="preserve"><value>تتلقى هذه الرسالة لأنه طُلب رابط تسجيل دخول لحسابك. لا يمكن إيقاف رسائل الأمان.</value></data>
+  <data name="Svc_HfEmbeddingNotOnnxFile" xml:space="preserve"><value>اختر تصدير ONNX للمستودع (model*.onnx في جذر المستودع أو في المجلد onnx/).</value></data>
+  <data name="Svc_HfEmbeddingIncompatible" xml:space="preserve"><value>لا يمكن تشغيل '{0}' بمزوّد ONNX المدمج: {1}</value></data>
+  <data name="Svc_HfEmbeddingTrialFailed" xml:space="preserve"><value>تم التحقق من الملفات، لكن الاستدلال التجريبي فشل، لذا أُزيل النموذج مجددًا: {0}</value></data>
 </root>

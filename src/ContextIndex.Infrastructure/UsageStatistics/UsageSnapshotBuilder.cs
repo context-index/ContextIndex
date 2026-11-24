@@ -114,6 +114,8 @@ public sealed class UsageSnapshotBuilder(IServiceProvider services, ILogger<Usag
                     logger.LogDebug(ex, "Embedding model state unavailable");
                 }
             }
+        // Models installed from Hugging Face count as their class only (never the repository: it can be private or confidential).
+        if (HfEmbeddingModels.All.Count > 0) embeddingModels.Add(UsageClasses.HuggingFaceEmbeddingModel);
         embeddingModels.Sort(StringComparer.Ordinal);
 
         var state = new UsageState
