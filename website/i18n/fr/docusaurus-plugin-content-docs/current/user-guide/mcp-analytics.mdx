@@ -1,0 +1,179 @@
+---
+title: Analyse MCP
+description: Les appels d'outils MCP des agents de programmation et des autres clients MCP, via HTTP et stdio - sessions actives, point de terminaison MCP, appels, erreurs, latence et jetons estimés par outil, client, utilisateur et projet.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Analyse MCP** montre ce que les clients MCP (agents de programmation, assistants d'IDE, applications de chat) font avec ContextIndex : quels outils ils
+appellent, à quelle fréquence, avec quelle rapidité, quelles erreurs ils rencontrent et quelle quantité de texte ils reçoivent. Elle comptabilise les appels du point de terminaison MCP distant
+(`/mcp`, HTTP) et des serveurs MCP locaux démarrés avec `contextindex mcp` (stdio) qui utilisent la même base de données. Seules des données agrégées sont
+conservées : noms des outils, résultats d'exécution, durées et tailles, jamais les arguments, les prompts ou les résultats renvoyés.
+
+Ouvrez cette page dans la barre latérale sous **Supervision → Analyse MCP** (adresse `/monitoring/mcp`). Seuls les administrateurs y ont accès. Le
+[Tableau de bord d'exploitation](./operations-dashboard) propose un lien vers cette page depuis sa tuile *Appels MCP (1 h)*.
+
+## La page {#the-page}
+
+<Screenshot
+  name="mcp-analytics/page"
+  alt="Analyse MCP : les filtres, les sessions et le point de terminaison MCP, ainsi que les indicateurs clés des appels d'outils de la dernière heure"
+  marks={[
+    {n: 1, region: 'filters'},
+    {n: 2, region: 'sessions'},
+    {n: 3, region: 'totals'},
+  ]}
+/>
+
+1. Les [filtres](#filters).
+2. Les [sessions et le point de terminaison MCP](#sessions-and-the-mcp-endpoint).
+3. Les [indicateurs clés des appels d'outils](#key-figures), suivis des graphiques, du [tableau des outils](#tools) et des
+   [répartitions](#breakdowns).
+
+L'en-tête comporte <span class="ci-ui">Exporter en CSV</span> (la vue actuelle, via
+`GET /api/v1/admin/monitoring/requests/export?format=csv&channel=mcp`) et <span class="ci-ui">Actualiser</span> ; la page ne
+s'actualise pas automatiquement. Elle s'ouvre sur les dernières 24 heures avec un regroupement par outil ; les captures d'écran présentent la dernière heure (`?range=1h`).
+
+## Filtres {#filters}
+
+<Screenshot
+  name="mcp-analytics/filters"
+  alt="Les filtres de l'Analyse MCP : plage de temps, regroupement, transport, utilisateur, projet, clé d'API, méthode d'authentification, ID du client OAuth, outil MCP et boutons"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'group-by'},
+    {n: 3, region: 'transport'},
+    {n: 4, region: 'user'},
+    {n: 5, region: 'project'},
+    {n: 6, region: 'api-key'},
+    {n: 7, region: 'auth-method'},
+    {n: 8, region: 'client'},
+    {n: 9, region: 'tool'},
+    {n: 10, region: 'buttons'},
+  ]}
+/>
+
+| # | Filtre | Valeurs | Effet |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Plage de temps</span> | Plages prédéfinies et <span class="ci-ui">Personnalisé</span> | Par défaut <span class="ci-ui">24 h</span>. Voir [La plage de temps](./api-analytics#the-time-range). |
+| 2 | <span class="ci-ui">Regrouper par</span> | <span class="ci-ui">Point de terminaison / outil</span> (par défaut : l'outil), <span class="ci-ui">Transport</span>, <span class="ci-ui">Utilisateur</span>, <span class="ci-ui">Clé d'API</span>, <span class="ci-ui">Client OAuth</span>, <span class="ci-ui">Libellé du client (autodéclaré)</span>, <span class="ci-ui">Appelant</span>, <span class="ci-ui">Projet</span>, <span class="ci-ui">Code de statut</span>, <span class="ci-ui">Classe de statut</span>, <span class="ci-ui">Méthode d'authentification</span> | La dimension du [tableau](#tools). |
+| 3 | <span class="ci-ui">Transport</span> | <span class="ci-ui">Tous les transports</span>, <span class="ci-ui">HTTP</span>, <span class="ci-ui">stdio (local)</span> | Le point de terminaison distant ou les serveurs stdio locaux. |
+| 4 | <span class="ci-ui">Utilisateur</span> | <span class="ci-ui">Tous les utilisateurs</span> ou un utilisateur | |
+| 5 | <span class="ci-ui">Projet</span> | <span class="ci-ui">Tous les projets</span> ou un ID de projet | Les appels qui ont indiqué ce projet. |
+| 6 | <span class="ci-ui">Clé d'API</span> | <span class="ci-ui">Toutes les clés d'API</span> ou une clé | |
+| 7 | <span class="ci-ui">Méthode d'authentification</span> | <span class="ci-ui">Toutes les méthodes</span>, <span class="ci-ui">Clé d'API</span>, <span class="ci-ui">Jeton OAuth</span>, <span class="ci-ui">Session du navigateur</span>, <span class="ci-ui">Local (stdio)</span>, <span class="ci-ui">Autre</span> | *Local (stdio)* correspond aux appels d'un serveur stdio local, qui s'exécute sous l'identité de l'utilisateur local. |
+| 8 | <span class="ci-ui">ID du client OAuth</span> | Texte | L'ID exact d'un client OAuth (voir [Clients OAuth](../administration/oauth-clients)). |
+| 9 | <span class="ci-ui">Outil MCP (nom exact)</span> | Texte, par exemple `search_knowledge` | Uniquement cet outil. La page [Outils MCP](../mcp/tools) en fournit la liste. |
+| 10 | <span class="ci-ui">Appliquer les filtres</span>, <span class="ci-ui">Effacer les filtres</span> | | Les listes s'appliquent immédiatement, les champs de texte avec <span class="ci-ui">Appliquer les filtres</span> ou la touche Entrée. <span class="ci-ui">Effacer les filtres</span> rétablit les valeurs par défaut. |
+
+## Sessions et point de terminaison MCP {#sessions-and-the-mcp-endpoint}
+
+<Screenshot
+  name="mcp-analytics/sessions"
+  alt="Sessions stdio actives, clients HTTP actifs, requêtes au point de terminaison MCP et P95 du point de terminaison MCP"
+  marks={[
+    {n: 1, region: 'stdio'},
+    {n: 2, region: 'http'},
+    {n: 3, region: 'endpoint'},
+    {n: 4, region: 'endpoint-latency'},
+  ]}
+/>
+
+| # | Indicateur | Contenu |
+|---|---|---|
+| 1 | <span class="ci-ui">Sessions stdio actives</span> | Serveurs MCP stdio locaux <span class="ci-ui">avec des appels au cours des 5 dernières minutes</span>. |
+| 2 | <span class="ci-ui">Clients HTTP actifs</span> | Appelants authentifiés distincts de `/mcp` ayant effectué des requêtes réussies au cours des 5 dernières minutes. Le transport HTTP ne conserve aucune session : cet indicateur compte donc les appelants, pas les connexions. |
+| 3 | <span class="ci-ui">Requêtes au point de terminaison MCP</span> | Toutes les requêtes HTTP vers `/mcp` sur la plage de temps (un appel d'outil peut correspondre à plusieurs requêtes), avec <span class="ci-ui">… échecs d'authentification · … limitées en débit</span>. |
+| 4 | <span class="ci-ui">P95 du point de terminaison MCP</span> | Le 95e percentile du temps de réponse du point de terminaison, avec son <span class="ci-ui">Taux d'erreur …</span>. |
+
+Les indicateurs 1 et 2 décrivent toujours les 5 dernières minutes, quelle que soit la plage de temps. Les indicateurs 3 et 4 sont masqués lorsque le filtre *Outil MCP* est
+renseigné, car le point de terminaison ne connaît pas les outils. Le détail des requêtes au point de terminaison se trouve sur [Analyse de
+l'API](./api-analytics), avec le canal <span class="ci-ui">Point de terminaison MCP (HTTP)</span>.
+
+## Indicateurs clés {#key-figures}
+
+<Screenshot
+  name="mcp-analytics/totals"
+  alt="Les indicateurs clés des appels d'outils : requêtes, échecs, latence, taille moyenne des réponses, rejets, délais d'attente dépassés et annulations, appelants distincts, jetons estimés"
+  marks={[
+    {n: 1, region: 'requests'},
+    {n: 2, region: 'failures'},
+    {n: 3, region: 'latency'},
+    {n: 4, region: 'payload'},
+    {n: 5, region: 'rejected'},
+    {n: 6, region: 'timeouts'},
+    {n: 7, region: 'callers'},
+    {n: 8, region: 'tokens'},
+  ]}
+/>
+
+Les indicateurs 1 à 7 sont ceux de l'[analyse des requêtes](./api-analytics#key-figures), comptabilisés par **appel d'outil** : un échec est un appel
+d'outil qui s'est terminé par une erreur (par exemple, un document qui n'existe pas). Indicateur 8 :
+
+| # | Indicateur | Contenu |
+|---|---|---|
+| 8 | <span class="ci-ui">Jetons estimés</span> | <span class="ci-ui">Caractères renvoyés / 4 (une estimation)</span> : la quantité approximative de texte que les outils ont renvoyée aux modèles de langage des clients. Il s'agit d'une règle approximative courante pour les textes en anglais, pas d'un décompte effectué par un tokenizer. |
+
+Sous les indicateurs figurent les mêmes [graphiques](./api-analytics#charts) que sur Analyse de l'API, par appel d'outil.
+
+## Outils {#tools}
+
+<Screenshot name="mcp-analytics/tools" alt="Le tableau Principaux par Point de terminaison / outil : chaque outil MCP avec les appels, le débit, le taux d'erreur, les percentiles de latence, la taille moyenne des réponses et les jetons estimés" />
+
+<span class="ci-ui">Principaux par …</span> répertorie les groupes de *Regrouper par*, par défaut chaque outil (`search_knowledge`, `find_entities`,
+`get_document`, etc.). Les colonnes sont celles du [tableau Analyse de l'API](./api-analytics#the-table), avec
+<span class="ci-ui">Jetons estimés</span> à la place des requêtes rejetées. Lorsque *Regrouper par* est défini sur <span class="ci-ui">Libellé du client (autodéclaré)</span>, chaque ligne porte la mention <span class="ci-ui">autodéclaré (non fiable)</span>.
+
+## Répartitions {#breakdowns}
+
+<Screenshot
+  name="mcp-analytics/breakdowns"
+  alt="Les appels d'outils par transport, par client authentifié, par libellé du client, par utilisateur et par projet"
+  marks={[
+    {n: 1, region: 'transport'},
+    {n: 2, region: 'caller'},
+    {n: 3, region: 'client-label'},
+    {n: 4, region: 'user'},
+    {n: 5, region: 'project'},
+  ]}
+/>
+
+Cinq petits tableaux présentent les mêmes appels, chacun avec <span class="ci-ui">Requêtes</span>, <span class="ci-ui">Taux d'erreur</span>,
+<span class="ci-ui">P95</span> et <span class="ci-ui">Jetons (estimés)</span>, à raison de cinq lignes par page :
+
+1. <span class="ci-ui">Par transport</span> : `http` et `stdio`.
+2. <span class="ci-ui">Par client authentifié</span> : <span class="ci-ui">Client OAuth ou clé d'API (vérifiés par le serveur).</span>
+   Les lignes affichent <span class="ci-ui">Client OAuth …</span>, <span class="ci-ui">Clé d'API …</span> (le nom de la clé) ou
+   <span class="ci-ui">Utilisateur …</span>.
+3. <span class="ci-ui">Par libellé du client</span> : <span class="ci-ui">Le nom clientInfo que le client MCP déclare lui-même ; il n'est pas vérifié.</span>, avec la mention <span class="ci-ui">autodéclaré (non fiable)</span>. Dans la capture d'écran, deux clients se sont nommés
+   `coding-agent` et `docs-assistant`. Tout client peut envoyer n'importe quel nom : ne fondez donc jamais une décision sur celui-ci ; son enregistrement peut être
+   désactivé dans les [paramètres de supervision](../administration/monitoring).
+4. <span class="ci-ui">Par utilisateur</span>.
+5. <span class="ci-ui">Par projet</span> : les projets indiqués dans les appels ; <span class="ci-ui">(aucun)</span> pour les appels portant sur tous les
+   projets.
+
+## Messages {#messages}
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg">Les analyses n'ont pas pu être chargées.</span> | La base de données n'a pas pu être lue. | <span class="ci-ui">Réessayer</span> ; consultez le journal du serveur. |
+| <span class="ci-ui">Aucune requête sur cette période.</span>, <span class="ci-ui">Aucune donnée.</span> | Aucun appel d'outil sur la plage de temps ou avec ces filtres. | Choisissez une plage plus longue ou <span class="ci-ui">Effacer les filtres</span>. Si les appels d'un client n'apparaissent jamais : vérifiez qu'il se connecte à ce serveur (voir [Connecter un client](../mcp/connect-a-client)) et que la supervision est activée. |
+| De nombreuses requêtes <span class="ci-ui">Rejetées (429, 401/403)</span> | Un client dont la clé ou le jeton est incorrect, expiré ou révoqué, ou un client qui dépasse la limite de débit (`ContextIndex:RateLimiting:ApiRequestsPerMinute` ; par défaut `ContextIndex:RemoteMcp:RequestsPerMinute`, 240 requêtes par minute et par clé d'API, utilisateur ou adresse). | Fournissez au client une clé ([Accès API](./api-access)) ou un jeton valide ; augmentez la limite si les appels sont légitimes. |
+
+## Cas d'utilisation {#use-cases}
+
+- **Quels outils les agents utilisent-ils ?** La vue par défaut, sur <span class="ci-ui">7 jours</span> : des appels fréquents à `search_knowledge` avec
+  peu d'appels à `get_document` signifient souvent que les résultats de recherche répondent déjà à la question.
+- **Un client gourmand en jetons.** Triez les outils par <span class="ci-ui">Jetons estimés</span>, puis filtrez sur sa clé d'API : le client peut limiter les résultats volumineux de
+  `get_document` avec `maxLines`.
+- **Qui utilise encore le serveur local ?** <span class="ci-ui">Transport</span> <span class="ci-ui">stdio (local)</span> et
+  <span class="ci-ui">Sessions stdio actives</span>.
+- **Erreurs d'un outil.** Saisissez l'outil dans <span class="ci-ui">Outil MCP (nom exact)</span> et regroupez par
+  <span class="ci-ui">Projet</span>.
+
+## Pages connexes {#related-pages}
+
+- [Analyse de l'API](./api-analytics) : la plage de temps, les indicateurs et les graphiques communs, ainsi que les requêtes HTTP du point de terminaison MCP.
+- [MCP](../mcp/) et [Outils MCP](../mcp/tools).
+- [MCP distant](../mcp/remote-mcp).
+- [Tableau de bord d'exploitation](./operations-dashboard).

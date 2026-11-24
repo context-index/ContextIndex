@@ -1,0 +1,149 @@
+---
+title: "Authentification unique (OpenID Connect)"
+description: "Connexion avec le fournisseur d'identité de l'entreprise : clés de configuration, URI de redirection, correspondance entre groupes et rôles, création automatique des comptes, durée de vie des sessions et marche à suivre en cas d'échec de connexion."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex permet aux utilisateurs de se connecter avec un fournisseur d'identité **OpenID Connect** externe (Microsoft Entra ID, Keycloak, Okta, Auth0,
+Google Workspace, Authentik, ADFS et autres). Les comptes locaux continuent de fonctionner en parallèle. L'authentification unique se configure dans
+`appsettings.json` ou avec des variables d'environnement, et non dans l'interface, et prend effet après un redémarrage. Elle est surtout utile en
+[mode Central](./deployment-modes).
+
+<Screenshot
+  name="sso/login"
+  alt="La page de connexion avec le formulaire de connexion locale et le bouton de connexion d'entreprise en dessous"
+  marks={[
+    {n: 1, region: 'local'},
+    {n: 2, region: 'external'},
+  ]}
+/>
+
+1. Le formulaire de connexion locale (<span class="ci-ui">Nom d'utilisateur</span>, <span class="ci-ui">Mot de passe</span>, <span class="ci-ui">Se connecter</span>) :
+   pour les comptes locaux, même lorsque l'authentification unique est activée.
+2. Le bouton du fournisseur d'identité, dont le texte est défini par `ContextIndex:Oidc:DisplayName` (par défaut `Company sign-in`). Il s'affiche uniquement
+   lorsque l'authentification unique est activée.
+
+## Configurer le fournisseur d'identité {#configure-the-identity-provider}
+
+Enregistrez ContextIndex auprès du fournisseur d'identité en tant qu'**application web** (client confidentiel) utilisant le flux de code d'autorisation :
+
+| Paramètre chez le fournisseur | Valeur |
+|---|---|
+| URI de redirection (rappel) | `https://<your server>/signin-oidc`, par exemple `https://contextindex.example.org/signin-oidc` |
+| Type d'octroi | Code d'autorisation (ContextIndex utilise PKCE) |
+| Portées | `openid`, `profile`, `email` (et celles dont votre fournisseur a besoin pour les groupes) |
+| Revendications | `sub`, `name`, `preferred_username`, `email`, et la revendication des groupes si vous établissez une correspondance avec les groupes |
+
+Notez l'**URL de l'émetteur** (autorité), l'**identifiant client** et le **secret client**.
+
+## Configurer ContextIndex {#configure-contextindex}
+
+```json title="appsettings.json"
+{
+  "ContextIndex": {
+    "DeploymentMode": "Central",
+    "PublicBaseUrl": "https://contextindex.example.org",
+    "Oidc": {
+      "Enabled": true,
+      "DisplayName": "Sign in with Contoso",
+      "Authority": "https://login.example.org/realms/team",
+      "ClientId": "contextindex",
+      "ClientSecret": "<from the identity provider>",
+      "GroupsClaim": "groups",
+      "AdministratorGroups": [ "contextindex-admins" ],
+      "MaintainerGroups": [ "contextindex-maintainers" ]
+    }
+  }
+}
+```
+
+Ne placez pas le secret client dans des fichiers partagés : définissez-le avec la variable d'environnement `ContextIndex__Oidc__ClientSecret` ou dans votre
+magasin de secrets.
+
+| Clé | Valeur par défaut | Effet |
+|---|---|---|
+| `ContextIndex:Oidc:Enabled` | `false` | Active l'authentification unique. |
+| `ContextIndex:Oidc:DisplayName` | `Company sign-in` | Le texte du bouton sur la page de connexion. |
+| `ContextIndex:Oidc:Authority` | – | L'URL de l'émetteur du fournisseur. Ses métadonnées (`/.well-known/openid-configuration`) doivent être accessibles en HTTPS. Obligatoire lorsque l'authentification unique est activée. |
+| `ContextIndex:Oidc:ClientId` | – | L'identifiant client. Obligatoire lorsque l'authentification unique est activée. |
+| `ContextIndex:Oidc:ClientSecret` | – | Le secret client. |
+| `ContextIndex:Oidc:Scopes` | `openid`, `profile`, `email` | Les portées demandées. Remplacez la liste entière (par exemple pour ajouter `groups`). |
+| `ContextIndex:Oidc:GroupsClaim` | `groups` | La revendication qui répertorie les groupes de l'utilisateur (provenant du jeton d'identité ou du point de terminaison userinfo). |
+| `ContextIndex:Oidc:AdministratorGroups` | vide | Les membres de l'un de ces groupes deviennent administrateurs. |
+| `ContextIndex:Oidc:MaintainerGroups` | vide | Les membres de l'un de ces groupes deviennent mainteneurs. |
+| `ContextIndex:Oidc:AutoProvisionUsers` | `true` | Crée un compte lors de la première connexion d'un utilisateur inconnu. `false` : seuls les utilisateurs ayant déjà un compte lié peuvent se connecter. |
+| `ContextIndex:Oidc:MaxSessionLifetime` | `1.00:00:00` (24 heures) | Durée de vie absolue d'une session ouverte avec l'authentification unique (format `d.hh:mm:ss`). Passé ce délai, l'utilisateur se connecte à nouveau auprès du fournisseur. Zéro ou moins : valeur par défaut. |
+
+Si `Enabled` est activé mais que `Authority` ou `ClientId` n'est pas défini, le serveur ne démarre pas :
+<span class="ci-msg">ContextIndex:Oidc requires Authority and ClientId when enabled.</span>
+
+Le formulaire de connexion de la page ne peut envoyer de données qu'à ContextIndex et à l'autorité configurée (Content-Security-Policy `form-action`).
+
+## Déroulement d'une connexion {#what-happens-at-a-sign-in}
+
+1. Le bouton ouvre `/account/external`, qui redirige le navigateur vers le fournisseur d'identité.
+2. Après la connexion auprès du fournisseur, celui-ci redirige vers `/signin-oidc`. ContextIndex lit les revendications (également depuis le point de terminaison userinfo).
+3. Le compte est recherché par **émetteur et sujet** (`sub`) : le même sujet chez un autre fournisseur correspond à une autre personne.
+4. Un utilisateur inconnu obtient un compte lorsque `AutoProvisionUsers` est activé. Son nom d'utilisateur se compose de `ext-`, de 8 caractères hexadécimaux aléatoires, de `-` et
+   des 32 premières lettres et chiffres de `preferred_username` (ou de `email`, ou du sujet), par exemple `ext-3f9c0b6e-jdoe` ; le nom d'affichage provient de `name`, l'adresse e-mail
+   de `email`.
+5. Le **rôle est défini à chaque connexion** à partir des groupes : un groupe de `AdministratorGroups` → Administrateur, sinon un groupe de
+   `MaintainerGroups` → Mainteneur, sinon Lecteur. Les noms des groupes sont comparés sans tenir compte de la casse.
+6. Les groupes de l'utilisateur sont conservés dans la session, ce qui permet d'appliquer les [attributions aux groupes](./users-and-access#project-permissions). Le rôle les plafonne :
+   une attribution Gérer à un groupe permet uniquement aux membres ayant le rôle Mainteneur (ou Administrateur) de gérer ; les membres ayant le rôle Lecteur peuvent lire
+   ([Le rôle plafonne chaque attribution](./users-and-access#the-role-caps-every-grant)). Pour permettre à une personne de gérer, ajoutez-la à un groupe de
+   `MaintainerGroups`.
+
+:::warning[Le fournisseur détermine le rôle]
+
+Un rôle que vous modifiez sur [Utilisateurs et accès](./users-and-access) pour un compte d'authentification unique est remplacé à la connexion suivante. Modifiez plutôt
+l'appartenance aux groupes chez le fournisseur. Pour bloquer l'accès d'une personne, désactivez son compte dans ContextIndex (l'accès est refusé même si le
+fournisseur autorise la connexion de l'utilisateur) ou retirez-la chez le fournisseur.
+
+:::
+
+Les comptes d'authentification unique portent le badge <span class="ci-ui">externe</span> sur Utilisateurs et accès et n'ont ni mot de passe ni
+bouton <span class="ci-ui">Réinitialiser le mot de passe</span>.
+
+## Sessions {#sessions}
+
+| Session | Durée de vie |
+|---|---|
+| Compte local | 8 heures, renouvelées pendant l'utilisation de l'interface. |
+| Authentification unique | Identique, mais au maximum `MaxSessionLifetime` (par défaut 24 heures) après la connexion auprès du fournisseur. L'utilisateur doit ensuite se reconnecter, ce qui permet de prendre en compte les appartenances aux groupes supprimées et les comptes désactivés chez le fournisseur. |
+
+Chaque session est revérifiée toutes les minutes (`ContextIndex:Security:SessionRevalidationInterval`, par défaut `00:01:00`) : la désactivation d'un
+utilisateur, la modification de son rôle ou la réinitialisation de son mot de passe met fin à ses sessions ouvertes.
+
+## Messages et solutions {#messages-and-solutions}
+
+Chaque échec ramène à la page de connexion avec le message <span class="ci-msg">La connexion externe a échoué ou n'est pas autorisée.</span> Le
+[journal d'audit](./security-and-audit) en indique la raison :
+
+| Action d'audit | Cause | Solution |
+|---|---|---|
+| `login.external-failed` (avec l'erreur dans *Détails*) | Le fournisseur est inaccessible, l'URI de redirection n'est pas enregistrée, l'état ou le nonce est invalide (par exemple, la connexion a pris trop de temps ou les cookies sont bloqués), ou le jeton a été rejeté. | Vérifiez l'URI de redirection, l'autorité et le secret client ; consultez le journal du serveur. |
+| `login.external-denied` | Le fournisseur a répondu `access_denied` : l'utilisateur a annulé ou n'est pas affecté à l'application. | Affectez l'utilisateur à l'application chez le fournisseur. |
+| `login.external-rejected` — `auto-provisioning disabled` | Un utilisateur inconnu et `AutoProvisionUsers=false`. | Activez la création automatique des comptes ou liez d'abord le compte. |
+| `login.external-rejected` — `user disabled` | Le compte est désactivé dans ContextIndex. | Activez-le sur Utilisateurs et accès. |
+| `login.external-succeeded` | Une connexion réussie. | |
+| `user.provisioned-external` | Un compte a été créé lors de la première connexion (*Détails* : le rôle). | |
+
+**Administration → Diagnostics** affiche <span class="ci-ui">Connexion externe (OIDC)</span> avec le texte du bouton et l'autorité,
+ce qui confirme les valeurs lues par le serveur dans sa configuration. Pour obtenir de l'aide supplémentaire : [Problèmes de connexion](../troubleshooting/sign-in-problems).
+
+## Cas d'utilisation {#use-cases}
+
+- **Toute personne disposant d'un compte d'entreprise peut lire.** Laissez `AutoProvisionUsers` activé et attribuez au groupe de tous les employés (ou à *Tous les projets*
+  pour le rôle Lecteur) l'autorisation Lire sur [Utilisateurs et accès](./users-and-access#project-permissions).
+- **Administrateurs par groupe.** Placez les administrateurs ContextIndex dans un groupe chez le fournisseur et indiquez ce groupe dans
+  `AdministratorGroups`. Conservez un administrateur local au cas où le fournisseur serait inaccessible.
+- **Uniquement les personnes invitées.** Définissez `AutoProvisionUsers=false`.
+
+## Pages connexes {#related-pages}
+
+- [Utilisateurs et accès](./users-and-access) : rôles et attributions aux groupes.
+- [Modes Local et Central](./deployment-modes).
+- [Clients OAuth](./oauth-clients) : connexion des clients MCP distants (un mécanisme différent : ContextIndex y joue le rôle de serveur d'autorisation).
+- [Référence de configuration](./configuration-reference).

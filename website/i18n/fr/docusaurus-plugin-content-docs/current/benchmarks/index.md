@@ -1,0 +1,17 @@
+---
+title: "Tests de performance"
+description: "Performances de l'indexation, de la recherche et de l'IA locale (à venir)."
+---
+
+:::info[Cette page est en cours de rédaction]
+
+Elle fait partie du plan de documentation et sera complétée lors d'une étape ultérieure.
+
+:::
+
+## Ce que cette page couvrira {#what-this-page-will-cover}
+
+- Débit d'indexation sur des projets publics réels
+- Latence et pertinence de la recherche
+- Débit de l'IA locale en tokens par seconde sur CPU et GPU
+- Comment reproduire les mesures
