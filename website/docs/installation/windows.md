@@ -124,8 +124,7 @@ starts it. Details, the options and updates: [Running as a service](../administr
 | The service has its **own data directory** | The default data directory belongs to the account that runs the process. The service uses `C:\ProgramData\ContextIndex`, not your `%LOCALAPPDATA%\ContextIndex`: its first start is a new installation with its own first-run setup. To serve your existing installation, see [Existing installation](../administration/running-as-a-service.md#existing-installation). |
 | Keep the same account for good | On Windows the key ring is protected with DPAPI for the account that runs ContextIndex. Another account cannot decrypt it: users have to sign in again, and the saved database passwords and the PostgreSQL connection of the management database cannot be read. |
 | Run the CLI with the service's data directory | `contextindex --data C:\ProgramData\ContextIndex …`. Commands that need stored secrets need the service account's key ring; use the web interface for them. |
-| Source folders must be readable by the service account | *LocalService* cannot read your user profile and reads network shares anonymously. Grant read access (`icacls D:
-epos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) or use `--account NetworkService`. |
+| Source folders must be readable by the service account | *LocalService* cannot read your user profile and reads network shares anonymously. Grant read access (`icacls D:epos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) or use `--account NetworkService`. |
 | Expect the AI chat on the CPU | Services run without a desktop session; the GPU driver's Vulkan loader often cannot be used there (*The Vulkan driver could not be initialized*). |
 | Logs | Warnings and errors (including the one-time setup token) in the Event Viewer: *Windows Logs → Application*, source `ContextIndex`. |
 

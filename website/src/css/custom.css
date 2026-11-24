@@ -584,3 +584,9 @@ kbd {
     animation: none !important;
   }
 }
+
+/* Right-to-left pages: code, UI labels, messages and English words inside Arabic text keep their own direction
+   (otherwise "/admin/settings" shows as "admin/settings/" and English sentences end with ".use"). */
+[dir='rtl'] :is(code, .ci-ui, .ci-msg, em) {
+  unicode-bidi: plaintext;
+}
