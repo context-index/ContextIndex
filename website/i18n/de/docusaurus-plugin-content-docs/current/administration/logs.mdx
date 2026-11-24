@@ -1,0 +1,258 @@
+---
+title: "Protokolle"
+description: "Durchsuche, verfolge, exportiere, versende und lösche die gespeicherten Anwendungs- und Sicherheitsprotokolle, prüfe die Integrität des Sicherheitsprotokolls und untersuche einen Vorfall."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Protokolle** zeigt das Protokoll, das ContextIndex auf dem Datenträger führt. Damit lässt sich ein Vorfall nachträglich direkt auf dem Server und
+ohne weitere Tools untersuchen. Öffne die Seite in der Seitenleiste unter **Administration → Protokolle** (Adresse `/admin/logs`). Nur Administratoren sehen sie.
+Untertitel: <span class="ci-ui">Gespeicherte Protokolle durchsuchen, verfolgen und exportieren. Das Sicherheitsprotokoll enthält Anmeldungen, Berechtigungsänderungen und weitere
+Audit-Ereignisse.</span>
+
+Der Protokollspeicher ist standardmässig eingeschaltet; Ordner, Stufe, Rotation und Grenzen werden unter [Observability](./observability#local-log-store) festgelegt.
+Die Konsole, das Windows-Ereignisprotokoll (bei Ausführung als Dienst) und journald (unter systemd) erhalten das Protokoll ebenfalls, unabhängig von diesen Einstellungen.
+
+<Screenshot
+  name="logs/page"
+  alt="Die Seite Protokolle: die Aktionen, die Registerkarten für Anwendungs- und Sicherheitsprotokoll, die Filter, die Einträge und die Anzahl mit Ältere Einträge laden"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'table'},
+    {n: 5, region: 'footer'},
+  ]}
+/>
+
+1. <span class="ci-ui">Live verfolgen</span>, <span class="ci-ui">Exportieren</span>, <span class="ci-ui">Per E-Mail senden</span> und
+   <span class="ci-ui">Löschen</span> ([weiter unten](#live-tail)).
+2. <span class="ci-ui">Anwendungsprotokoll</span> und <span class="ci-ui">Sicherheitsprotokoll</span> ([die beiden Protokolle](#the-two-logs)). Unter den
+   Registerkarten: der Ordner, die Grösse des Protokolls, sein ältester Eintrag und der freie Speicherplatz (<span class="ci-ui">Ordner … · … · ältester Eintrag … · …
+   frei</span>), mit einem Link zu den <span class="ci-ui">Einstellungen</span>. Wenn der Protokollspeicher ausgeschaltet ist: <span class="ci-msg">Der Protokollspeicher ist
+   ausgeschaltet.</span>
+3. Die Filter ([weiter unten](#filters)).
+4. <span class="ci-ui">Einträge</span>, die neuesten zuerst: <span class="ci-ui">Zeit</span> (in der Zeitzone des Servers), <span class="ci-ui">Stufe</span>,
+   <span class="ci-ui">Kategorie</span> (ihre letzten beiden Teile) und <span class="ci-ui">Meldung</span> (bei Audit-Einträgen: Aktion, Akteur und
+   Meldung). Klicke auf eine Meldung, um den Eintrag zu öffnen ([weiter unten](#an-entry)).
+5. <span class="ci-ui">… Einträge angezeigt</span> und <span class="ci-ui">Ältere Einträge laden</span>, wenn weitere vorhanden sind.
+
+## Die beiden Protokolle {#the-two-logs}
+
+| Protokoll | Inhalt |
+|---|---|
+| <span class="ci-ui">Anwendungsprotokoll</span> | Alles, was der Server ab der *Mindeststufe* des Speichers protokolliert (Standard: Information): Indizierung, Suche, Chat, Laden von Modellen, Plugins, Fehler mit ihren Ausnahmen. |
+| <span class="ci-ui">Sicherheitsprotokoll</span> | Jedes [Audit-Ereignis](./security-and-audit) (Anmeldungen und fehlgeschlagene Anmeldungen, Sperrungen und Entsperrungen, Änderungen an Passwörtern und Wiederherstellungscodes, Rollen- und Berechtigungsänderungen, Ereignisse zu API-Schlüsseln und OAuth-Token, Einrichtungsereignisse, Einstellungsänderungen) und die Meldungen von ASP.NET Core Identity. Wird immer gespeichert, unabhängig von der Mindeststufe. Jeder Eintrag enthält die Aktion, den Akteur, das Ziel, das Ergebnis und die Clientadresse. |
+
+Das Sicherheitsprotokoll ist ein separater Datenstrom mit eigenen Grenzen und einer **Hash-Kette**: Jede Zeile enthält den Hash der vorherigen Zeile
+(`prev`) und ihren eigenen SHA-256-Hash (`hash`). Eine geänderte, entfernte oder umsortierte Zeile unterbricht somit die Kette. Das Audit-Protokoll in der Datenbank bleibt die
+Referenz; jedes Audit-Ereignis entspricht einem Eintrag im Sicherheitsprotokoll.
+
+## Filter {#filters}
+
+<Screenshot
+  name="logs/filters"
+  alt="Die Filter der Seite Protokolle mit geöffnetem Bereich Weitere Filter: Text suchen, Stufe, Zeit, Kategorie, Trace-ID, Benutzer, Projekt, Kanal, Suche und Filter zurücksetzen"
+  marks={[
+    {n: 1, region: 'text'},
+    {n: 2, region: 'level'},
+    {n: 3, region: 'time'},
+    {n: 4, region: 'more'},
+    {n: 5, region: 'channel'},
+    {n: 6, region: 'buttons'},
+  ]}
+/>
+
+1. <span class="ci-ui">Text suchen</span>: ein Teil der Meldung, der Ausnahme oder eines anderen Feldes.
+2. <span class="ci-ui">Stufe</span>: <span class="ci-ui">Alle Stufen</span> oder eine Mindeststufe (Trace, Debug, Information, Warning, Error,
+   Critical).
+3. <span class="ci-ui">Zeit</span>: 1 h, 24 h (Standard), 7 Tage, 30 Tage, <span class="ci-ui">Gesamter Zeitraum</span> oder <span class="ci-ui">Eigener
+   Zeitraum</span> mit <span class="ci-ui">Von</span> und <span class="ci-ui">Bis</span>.
+4. <span class="ci-ui">Weitere Filter</span>: <span class="ci-ui">Kategorie</span> (zum Beispiel `ContextIndex.Modules.Indexing`),
+   <span class="ci-ui">Trace-ID</span> (eine Anfrage), <span class="ci-ui">Benutzer</span> (die Benutzer-ID) und <span class="ci-ui">Projekt</span>
+   (die Projekt-ID).
+5. <span class="ci-ui">Kanal</span>: <span class="ci-ui">Web-Oberfläche</span>, <span class="ci-ui">HTTP-API</span>, <span class="ci-ui">MCP</span>,
+   <span class="ci-ui">OAuth</span> oder <span class="ci-ui">Hintergrund</span> (Zeitplaner, Indizierung, Wartung).
+6. <span class="ci-ui">Suche</span> wendet die Filter an, <span class="ci-ui">Filter zurücksetzen</span> leert sie.
+
+Die Suche lädt niemals ein ganzes Protokoll in den Arbeitsspeicher: Dateien werden von der neuesten zur ältesten gelesen, Dateien von Tagen ausserhalb des Zeitraums werden übersprungen und die
+Einträge werden fortlaufend verarbeitet. Eine Suche endet, sobald ihr Scan-Budget erreicht ist (etwa drei Millionen Zeilen oder acht Sekunden); bei der Anzahl steht dann
+<span class="ci-ui">die Suche wurde vorzeitig beendet; lade ältere Einträge, um fortzufahren</span>. Ohne Treffer: <span class="ci-ui">Keine
+Einträge</span> – <span class="ci-ui">Ändere die Filter oder den Zeitraum.</span> Wenn die Dateien nicht gelesen werden können:
+<span class="ci-msg">Die Protokolle konnten nicht gelesen werden.</span> mit einer Schaltfläche zum erneuten Versuchen.
+
+## Ein Eintrag {#an-entry}
+
+<Screenshot
+  name="logs/entry"
+  alt="Ein im Seitenbereich geöffneter Protokolleintrag: seine Felder, die Meldung, die Ausnahme mit dem Stacktrace und die Schaltflächen Zugehörige Einträge anzeigen und Als JSON kopieren"
+  marks={[
+    {n: 1, region: 'facts'},
+    {n: 2, region: 'message'},
+    {n: 3, region: 'exception'},
+    {n: 4, region: 'related'},
+  ]}
+/>
+
+1. Die Felder: Zeit in UTC (und in der Zeitzone des Servers), Stufe, Kategorie, Ereignis, Trace-ID, Anfrage-ID, Benutzer, Projekt, Kanal, bei Audit-Einträgen
+   Aktion, Akteur, Ziel, Ergebnis und IP-Adresse, die übrigen Scope-Werte, beim Sicherheitsprotokoll der Hash sowie die Datei und die Zeile,
+   aus der der Eintrag gelesen wurde.
+2. <span class="ci-ui">Meldung</span>.
+3. <span class="ci-ui">Ausnahme</span>: die Ausnahme mit ihrem Stacktrace, sofern vorhanden.
+4. <span class="ci-ui">Zugehörige Einträge anzeigen</span> listet alle Einträge mit derselben Trace-ID auf (alles, was dieselbe Anfrage protokolliert hat);
+   <span class="ci-ui">Als JSON kopieren</span> kopiert den Eintrag in seiner gespeicherten Form.
+
+## Live verfolgen {#live-tail}
+
+<span class="ci-ui">Live verfolgen</span> fügt alle 2 Sekunden neue Einträge hinzu, die den Filtern entsprechen, die neuesten oben, mit einer „live“-Anzeige.
+<span class="ci-ui">Verfolgung stoppen</span> beendet die Verfolgung.
+
+## Exportieren {#export}
+
+<span class="ci-ui">Exportieren</span> lädt Folgendes herunter:
+
+| Auswahl | Was du erhältst |
+|---|---|
+| <span class="ci-ui">JSON Lines</span> | <span class="ci-ui">Die gefilterten Einträge, ein JSON-Objekt pro Zeile</span> – für Tools. |
+| <span class="ci-ui">CSV</span> | <span class="ci-ui">Die gefilterten Einträge für Excel und andere Tabellenkalkulationen</span>. Zellen, die mit einem Formelzeichen beginnen, werden neutralisiert. |
+| <span class="ci-ui">Dateien als ZIP</span> | <span class="ci-ui">Die vollständigen Dateien der gewählten Tage</span> des aktuellen Protokolls in ihrer gespeicherten Form (Zeitraum der Filter). |
+
+## Per E-Mail senden {#send-by-e-mail}
+
+<Screenshot
+  name="logs/email-dialog"
+  alt="Der Dialog Protokolle per E-Mail senden: der Empfänger, die Auswahl zwischen gefilterten Einträgen und vollständigen Dateien sowie Senden"
+  marks={[
+    {n: 1, region: 'to'},
+    {n: 2, region: 'content'},
+    {n: 3, region: 'send'},
+  ]}
+/>
+
+<span class="ci-ui">Ein ZIP-Anhang (höchstens 10 MB) über den SMTP-Server unter Administration → Benachrichtigungen. Protokolle sind bereinigt, können aber
+Dateipfade und Benutzer-IDs enthalten.</span>
+
+1. <span class="ci-ui">An</span>: der Empfänger, zum Beispiel die Person, die den Vorfall untersucht.
+2. <span class="ci-ui">Inhalt</span>: <span class="ci-ui">Gefilterte Einträge</span> oder <span class="ci-ui">Vollständige Dateien des
+   Zeitraums</span>.
+3. <span class="ci-ui">Senden</span>: <span class="ci-msg">Gesendet (Anhang …).</span> oder der Grund, weshalb die E-Mail nicht gesendet wurde:
+
+| Meldung | Lösung |
+|---|---|
+| <span class="ci-msg">E-mail is not configured (Administration → Notifications).</span> | Richte den E-Mail-Kanal unter [Benachrichtigungen](./notifications) ein. |
+| <span class="ci-msg">The attachment would be … MB; at most 10 MB can be sent. Narrow the filters or the time range.</span> | Grenze die Filter ein oder verwende *Exportieren* und teile die Datei auf anderem Weg. |
+| <span class="ci-msg">The e-mail address is invalid.</span> | Korrigiere die Adresse. |
+
+## Löschen {#delete}
+
+<Screenshot
+  name="logs/delete-dialog"
+  alt="Der Dialog Protokolle löschen: Dateien vor einem Tag oder alles, der Tag, das Feld zur Eingabe von DELETE und die Schaltfläche Löschen"
+  marks={[
+    {n: 1, region: 'range'},
+    {n: 2, region: 'before'},
+    {n: 3, region: 'confirm'},
+    {n: 4, region: 'delete'},
+  ]}
+/>
+
+<span class="ci-ui">Löschen</span> löscht Dateien des Protokolls auf der aktuellen Registerkarte: <span class="ci-ui">Gelöschte Protokolldateien lassen sich nicht
+wiederherstellen. Das Löschen wird im Audit-Protokoll festgehalten.</span>
+
+1. <span class="ci-ui">Was</span>: <span class="ci-ui">Dateien vor einem Tag</span> oder <span class="ci-ui">Alles</span>.
+2. <span class="ci-ui">Dateien der Tage löschen vor</span>: der erste Tag, der behalten werden soll (Vorschlag: vor 30 Tagen).
+3. <span class="ci-ui">Zur Bestätigung DELETE eingeben</span>: Die Schaltfläche bleibt deaktiviert, bis `DELETE` exakt eingegeben wurde.
+4. <span class="ci-ui">Löschen</span> fragt ein zweites Mal nach (<span class="ci-ui">Wirklich alle Protokolldateien der Tage vor … löschen?</span>
+   oder <span class="ci-ui">Wirklich alle Protokolldateien dieses Protokolls löschen?</span>) und meldet dann <span class="ci-msg">… Dateien mit … Einträgen
+   gelöscht.</span>
+
+Beim Sicherheitsprotokoll heisst der Dialog <span class="ci-ui">Sicherheitsprotokolle löschen</span>: <span class="ci-ui">Gelöschte Sicherheitsprotokolle lassen sich nicht
+wiederherstellen. Das Löschen wird im Audit-Protokoll festgehalten, mit Zeitraum, Anzahl der Einträge und dem Hash des letzten gelöschten
+Eintrags.</span> Dieser Audit-Eintrag ist zugleich der erste Eintrag des neuen Sicherheitsprotokolls. Damit beginnt die Kette wieder an einem dokumentierten Punkt. Das
+Löschen von Protokollen berührt niemals das Audit-Protokoll in der Datenbank.
+
+Nichts wird automatisch gelöscht, solange kein Administrator eine Aufbewahrungsfrist oder *Älteste Dateien löschen* unter
+[Observability](./observability#local-log-store) aktiviert. Dafür ist eine eigene zweite Bestätigung erforderlich.
+
+## Das Sicherheitsprotokoll prüfen {#verify-integrity}
+
+<Screenshot
+  name="logs/security"
+  alt="Die Registerkarte Sicherheitsprotokoll: Audit-Einträge, die Schaltfläche Integrität prüfen und das Ergebnis, dass das Protokoll intakt ist"
+  marks={[
+    {n: 1, region: 'tab'},
+    {n: 2, region: 'verify'},
+    {n: 3, region: 'result'},
+  ]}
+/>
+
+1. Die Registerkarte <span class="ci-ui">Sicherheitsprotokoll</span>.
+2. <span class="ci-ui">Integrität prüfen</span> berechnet den Hash jeder Zeile neu und vergleicht ihn mit der Kette.
+3. Das Ergebnis: <span class="ci-msg">Das Sicherheitsprotokoll ist intakt: … Einträge geprüft.</span> oder <span class="ci-msg">Das Sicherheitsprotokoll wurde
+   verändert: … Einträge stimmen nicht überein (…).</span> mit Datei und Zeile der ersten Unterbrechungen.
+
+Eine Unterbrechung bedeutet, dass eine Zeile ausserhalb von ContextIndex bearbeitet, entfernt oder umsortiert wurde (oder eine Datei beschädigt wurde). Sichere eine Kopie der Dateien
+(*Dateien als ZIP*), bevor du etwas anderes unternimmst, und vergleiche die Einträge rund um die Unterbrechung mit dem [Audit-Protokoll](./security-and-audit).
+
+## Der Protokollspeicher auf dem Datenträger {#the-log-store-on-disk}
+
+| | |
+|---|---|
+| Ordner | Standardmässig `<data directory>/logs/` oder der unter [Observability](./observability#local-log-store) festgelegte Ordner (lokal, zugeordnetes Laufwerk oder UNC-Freigabe). Das Sicherheitsprotokoll liegt im Unterordner `security/`. |
+| Dateien | `contextindex-yyyyMMdd-NNN.jsonl` (Anwendung) und `security/security-yyyyMMdd-NNN.jsonl`; jede Datei enthält Einträge eines UTC-Tages. |
+| Rotation | Um Mitternacht (UTC) und bei *Rotieren bei* (Standard: 32 MB); geschlossene Dateien werden zu `.jsonl.gz` komprimiert. |
+| Format | JSON Lines, ein Objekt pro Eintrag: `ts` (UTC), `level`, `category`, `message`, `exception`, `eventId`, `eventName`, `traceId`, `spanId`, `requestId`, `userId` (oder `anonymous`), `projectId`, `channel` (ui, api, mcp, oauth, background) und weitere Scope-Werte in `scope`; im Sicherheitsprotokoll zusätzlich `prev` und `hash`. |
+| Bereinigung | Meldungen, Ausnahmen und Werte werden bereinigt (API-Schlüssel, Bearer- und Basic-Anmeldedaten, Passwörter in Verbindungszeichenfolgen, Token-ähnliche Abfrageparameter); Geheimnisse werden von vornherein nicht protokolliert. |
+| Schreiben | Über eine begrenzte Warteschlange in einem einzelnen Hintergrundthread: Die Protokollierung wartet niemals auf den Datenträger. |
+| Grenzen | Standardmässig **unbegrenzt** aufbewahrt, ohne Grössenbegrenzung: nur Rotation und Komprimierung. Aufbewahrung, Grössenbegrenzung und die Aktion beim Erreichen der Grenze werden pro Protokoll unter [Observability](./observability#local-log-store) festgelegt; beim Erreichen einer Grenze wird standardmässig die Speicherung angehalten und gewarnt. |
+| Probleme | Bei einem nicht beschreibbaren Ordner wird mit einer Warnung auf den Standardordner zurückgegriffen (erneuter Versuch jede Minute); ein voller Speicher und wenig freier Speicherplatz lösen Warnungen in der Benachrichtigungsglocke aus. |
+
+Nimm den Protokollordner in deine Sicherungen auf, wenn Protokolle aufbewahrt werden müssen; [Das Datenverzeichnis](./data-directory) führt ihn auf.
+
+## Einen Vorfall untersuchen {#investigating-an-incident}
+
+1. Öffne **Protokolle**, wähle den Zeitraum des Vorfalls und <span class="ci-ui">Warnung</span> als Stufe.
+2. Öffne einen Fehler: Die Ausnahme, die Trace-ID der Anfrage, der Benutzer und das Projekt werden angezeigt. <span class="ci-ui">Zugehörige
+   Einträge anzeigen</span> listet auf, was diese Anfrage vor dem Fehler protokolliert hat.
+3. Filtere im **Sicherheitsprotokoll** nach Benutzer oder Text (`login.failed`), um Anmeldungen, Sperrungen und administrative Änderungen zu sehen;
+   <span class="ci-ui">Integrität prüfen</span> bestätigt, dass das Protokoll nicht verändert wurde.
+4. Exportiere die Einträge (CSV für eine Tabellenkalkulation, JSON Lines für Tools) oder sende sie per E-Mail an die Person, die den Vorfall untersucht.
+5. Wenn Traces exportiert werden ([Observability](./observability)), suche dieselbe Trace-ID in Tempo oder Grafana Cloud, um die Zeitabläufe jedes
+   Schritts zu sehen.
+
+## Lokaler Protokollspeicher oder Grafana Loki {#local-log-store-or-grafana-loki}
+
+| | Lokaler Protokollspeicher | Grafana Loki |
+|---|---|---|
+| Einrichtung | Integriert, standardmässig eingeschaltet | Ein Loki-Server oder Grafana Cloud und *Protokolle senden* unter [Observability](./observability#logs-to-opentelemetry) |
+| Funktioniert offline, ohne weitere Server | Ja | Nein |
+| Suche | Pro Instanz, fortlaufende Suche mit Filtern | LogQL über mehrere Instanzen, Label-Indizes, schnell bei grossen Datenmengen |
+| Aufbewahrung und Speicherung | Dateien in einem Ordner oder einer Freigabe, Rotation, Komprimierung, optionale Grenzen | Aufbewahrung in Loki, Objektspeicher (S3, MinIO) |
+| Sicherheitsprotokoll mit Hash-Kette, Löschen mit Bestätigung durch Texteingabe, E-Mail-Export | Ja | Nicht integriert |
+| Korrelation | Trace-ID-Filter | Trace-ID-Links zu Tempo, Dashboards und Warnmeldungen |
+
+Beide können gemeinsam betrieben werden: der lokale Speicher für Untersuchungen direkt auf dem Server (und Installationen ohne Netzwerkverbindung), Loki für zentrale Suche,
+Alarmierung und Korrelation mit Metriken und Traces über mehrere Instanzen hinweg.
+
+## Audit {#audit}
+
+Jeder Export, Download, E-Mail-Versand und jede Löschung wird im [Audit-Protokoll](./security-and-audit) mit Benutzer, Kanal und Filtern festgehalten
+(Textfilter werden benannt, ihr Inhalt wird nicht wiedergegeben):
+
+| Aktion | Erfasst |
+|---|---|
+| `logs.exported` | Als JSON Lines oder CSV exportierte Einträge. |
+| `logs.downloaded` | Als ZIP heruntergeladene vollständige Dateien eines Tagesbereichs. |
+| `logs.emailed` | Per E-Mail gesendete Einträge oder Dateien: Empfänger, Grösse, Filter; ein abgelehnter E-Mail-Versand mit dem Grund. |
+| `logs.deleted` | Gelöschte Anwendungsprotokolldateien: Zeitraum, Dateien, Einträge. |
+| `logs.security-deleted` | Gelöschte Sicherheitsprotokolldateien: Zeitraum, Dateien, Einträge und der Hash des letzten gelöschten Eintrags. |
+
+Wie bei anderen administrativen Änderungen werden Administratoren auch über Löschungen benachrichtigt. Die HTTP API ist unter `/api/v1/admin/logs` verfügbar (Suche, `newer`,
+`status`, `folder-check`, `export`, `files`, `email`, `delete`, `security/verify`): siehe die [API-Referenz](../http-api/reference/logs).
+
+## Verwandte Seiten {#related-pages}
+
+- [Observability](./observability): die Einstellungen des Protokollspeichers und der Export an OpenTelemetry-Backends.
+- [Sicherheit & Audit](./security-and-audit): das Audit-Protokoll in der Datenbank.
+- [Diagnose](./diagnostics) und das [Diagnosepaket](./monitoring#the-diagnostics-package) für den Support.
+- [Das Datenverzeichnis](./data-directory).

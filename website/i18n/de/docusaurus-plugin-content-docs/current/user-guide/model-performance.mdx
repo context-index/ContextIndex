@@ -1,0 +1,94 @@
+---
+title: Modell-Leistung
+description: Abdeckung, ausstehende Chunks, Embedding-Durchsatz, Abfragelatenz, Verfügbarkeit und Speicher jedes Embedding-Profils sowie die Vektoren nicht mehr verwendeter Modelle.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Modell-Leistung** zeigt, wie die Embedding-Modelle arbeiten: für welchen Anteil der Projekte jedes Profils Embeddings vorliegen, wie schnell
+bei Indizierungsläufen Embeddings erstellt wurden, wie schnell semantische Suchen beantwortet wurden, ob jedes Modell verfügbar ist und wie viel Arbeitsspeicher und Speicherplatz die Modelle belegen.
+Die Seite dient nur zum Lesen; Modelle und Profile werden unter [Modelle & Embeddings](./models-and-embeddings) geändert.
+
+Öffne die Seite in der Seitenleiste unter **KI → Modell-Leistung** (Adresse `/monitoring/models`). Nur Administratoren sehen sie. Auf der Seite
+steht <span class="ci-ui">Embedding-Profile: Abdeckung, nötige Neuindizierung, Durchsatz, Abfragelatenz und Speicher (nur lesend).</span>
+
+:::note[Chatmodelle]
+
+Diese Seite behandelt die Embedding-Modelle der Suche. Die Sprachmodelle des [KI-Chats](./ai-chat) zeigen ihre aktuellen Werte unter
+[Lokale KI-Modelle](./local-ai-models) und ihren Verlauf der Lade- und Entladevorgänge unter [Modellereignisse](./local-ai-models#model-events); ihre
+Token-Nutzung findest du unter [KI-Chat-Analyse](./chat-analytics).
+
+:::
+
+## Die Seite {#the-page}
+
+<Screenshot
+  name="model-performance/page"
+  alt="Modell-Leistung nach Verfügbarkeit prüfen: die Schaltflächen, die vier Kacheln, die Tabelle der Embedding-Profile und die Vektoren nicht verwendeter Modelle"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'tiles'},
+    {n: 3, region: 'profiles'},
+    {n: 4, region: 'inactive'},
+  ]}
+/>
+
+1. Die Schaltflächen:
+   - <span class="ci-ui">Verfügbarkeit prüfen</span> fragt den Anbieter jedes aktivierten Profils, ob er funktioniert (das ONNX-Modell kann
+     geladen werden, der Server antwortet), und füllt die Spalte *Verfügbarkeit*;
+   - <span class="ci-ui">Aktualisieren</span> liest die Werte erneut, ohne die Prüfung durchzuführen;
+   - <span class="ci-ui">Embedding-Modelle verwalten</span> öffnet [Modelle & Embeddings](./models-and-embeddings).
+2. Die [Kacheln](#tiles).
+3. Die Tabelle der [Embedding-Profile](#the-profiles).
+4. <span class="ci-ui">Vektoren nicht verwendeter Modelle</span>: <span class="ci-ui">Gespeicherte Vektoren von Modellen, die kein Profil mehr verwendet; die tägliche Wartung entfernt sie.</span> Ein Balken pro Modellschlüssel mit der Anzahl der Vektoren oder <span class="ci-ui">Keine Vektoren nicht verwendeter Modelle.</span>
+
+Unten steht: <span class="ci-ui">Prozessinterne ONNX-Modelle teilen sich den Prozessspeicher; der Arbeitssatz enthält sie. Der Durchsatz stammt aus Indizierungsläufen, die Latenz aus semantischen und hybriden Suchen.</span>
+
+## Kacheln {#tiles}
+
+| Kachel | Zeigt |
+|---|---|
+| <span class="ci-ui">Embedding-Profile</span> | Die Anzahl der Profile; darunter <span class="ci-ui">… mit ausstehenden Chunks</span>. |
+| <span class="ci-ui">ContextIndex-Speicher</span> | Den Arbeitssatz des ContextIndex-Prozesses; <span class="ci-ui">Prozessinterne Modelle teilen sich diesen Speicher</span>. |
+| <span class="ci-ui">Embedding-Worker</span> | Die Anzahl der Texte, für die die lokale ONNX-Laufzeit gleichzeitig Embeddings erstellt: die Hälfte der logischen Prozessoren, zwischen 1 und 16. Darunter <span class="ci-ui">Beschleunigung: …</span>, der Wert von `ContextIndex:Embeddings:Acceleration` (`Auto`, `Cpu` oder `DirectML`). |
+| <span class="ci-ui">Modelle</span> | Die Grösse des Modellordners auf dem Datenträger. |
+
+## Die Profile {#the-profiles}
+
+| Spalte | Zeigt |
+|---|---|
+| <span class="ci-ui">Profil</span> | Name und ID, die Kennzeichnungen <span class="ci-ui">Standard</span> und <span class="ci-ui">Deaktiviert</span> sowie <span class="ci-ui">Projekte: …</span> oder <span class="ci-ui">Kein Projekt verwendet dieses Profil.</span> |
+| <span class="ci-ui">Modell</span> | Anbieter · Modell, darunter den Modellschlüssel (den Vektorraum). |
+| <span class="ci-ui">Dimensionen</span> | Die Vektorgrösse; `–`, solange sie bei der ersten Verwendung ermittelt wird. |
+| <span class="ci-ui">Verfügbarkeit</span> | <span class="ci-ui">Nicht geprüft</span> bis zu <span class="ci-ui">Verfügbarkeit prüfen</span>; danach <span class="ci-ui">Verfügbar</span> oder <span class="ci-ui">Nicht verfügbar</span> mit der Meldung des Anbieters (auch als Tooltip). Deaktivierte Profile werden nicht geprüft. |
+| <span class="ci-ui">Embedding-Abdeckung</span> | Den Anteil der Chunks der Projekte, die einen Vektor des Modells dieses Profils haben, mit <span class="ci-ui">… von … Chunks eingebettet</span> und, wenn Chunks warten, der Kennzeichnung <span class="ci-ui">… ausstehend</span>. |
+| <span class="ci-ui">Embeddings/s</span> | Die Anzahl der Chunks, für die pro Sekunde Embedding-Zeit Embeddings erstellt wurden, über die Indizierungsläufe der letzten 30 Tage der Projekte des Profils. Ohne solche Läufe bleibt die Spalte leer. |
+| <span class="ci-ui">Abfragelatenz</span> | <span class="ci-ui">Ø … · P95 …</span> der erfolgreichen semantischen und hybriden Suchen der letzten 30 Tage in den Projekten des Profils, mit <span class="ci-ui">… Abfragen</span>. |
+| <span class="ci-ui">Modelldateien</span> | Die Grösse des Modellordners (nur lokale ONNX-Modelle). |
+
+Ein Projekt zählt zu dem Profil, das es ausgewählt hat, oder zum Standardprofil, wenn es keines ausgewählt hat.
+
+## Meldungen {#messages}
+
+| Meldung | Ursache | Lösung |
+|---|---|---|
+| <span class="ci-ui">Nicht verfügbar</span> mit einer Meldung des Anbieters | Die ONNX-Dateien fehlen oder sind beschädigt, oder der Server antwortet nicht. | Wähle für ein Katalogmodell <span class="ci-ui">Prüfen</span> oder lade es unter Modelle & Embeddings erneut herunter; prüfe bei einem Server, ob er am Endpunkt des Profils läuft. |
+| *The availability check timed out.* | Der Anbieter hat nicht rechtzeitig geantwortet. | Prüfe den Server und das Netzwerk. |
+| *The availability check failed.* | Beim Anbieter ist ein Fehler aufgetreten (siehe Serverprotokoll). | Prüfe die Einstellungen des Profils mit <span class="ci-ui">Testen</span> unter Modelle & Embeddings. |
+| <span class="ci-ui">Die Modell-Leistung konnte nicht geladen werden.</span> | Die Datenbank konnte nicht gelesen werden. | Versuche es erneut; prüfe das Serverprotokoll. |
+| <span class="ci-ui">Keine Embedding-Profile.</span> | Es gibt kein Profil. | Erstelle eines unter Modelle & Embeddings. |
+
+## Anwendungsfälle {#use-cases}
+
+- **Nach einem Modellwechsel.** Verfolge die *Embedding-Abdeckung* des neuen Profils, bis die Kennzeichnung *ausstehend* verschwindet; bis dahin ist die semantische
+  Suche in diesen Projekten unvollständig.
+- **Lohnt sich ein grösseres Modell?** Vergleiche *Embeddings/s* (Indizierungszeit) und *Abfragelatenz* zweier Profile, die für unterschiedliche
+  Projekte verwendet werden.
+- **Speicherplatz.** *Vektoren nicht verwendeter Modelle* zeigt, was die nächste Wartung nach einem Wechsel freigibt; wechselst du vorher zurück, müssen keine
+  neuen Embeddings erstellt werden.
+
+## Verwandte Seiten {#related-pages}
+
+- [Modelle & Embeddings](./models-and-embeddings): Katalog, Profile, erneutes Erstellen von Embeddings.
+- [Suchqualität](./search-quality): wie gut die Suchergebnisse sind.
+- [Indizierungsjobs](./indexing-jobs): die Läufe, auf denen der Durchsatz beruht.

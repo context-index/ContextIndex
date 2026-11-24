@@ -1,0 +1,304 @@
+---
+title: "Upgrade"
+description: "ContextIndex auf eine neue Version aktualisieren: die Migrationsrichtlinie, Backups, das Vorgehen für jede Installationsart, die Übertragung der PostgreSQL-Rolle in Docker, das Zurücksetzen, unterbrochene Upgrades und alle Ablehnungsmeldungen."
+---
+
+Ein Upgrade ersetzt das **Programm** und behält die **Daten** bei. Die neue Version aktualisiert bei Bedarf das Schema der Datenbanken,
+aber nie ohne Backup: SQLite-Datenbanken werden automatisch gesichert und die Backups überprüft; PostgreSQL-Datenbanken musst du
+zuerst selbst sichern. Ein Downgrade wird nie versucht: Eine ältere Version lehnt eine Datenbank ab, die eine neuere Version aktualisiert hat.
+
+## Vor jedem Upgrade {#before-every-upgrade}
+
+1. **Lies die Versionshinweise** (`CHANGELOG.md` im Archiv oder **Versionshinweise** in der Navigation der Oberfläche), um manuelle Schritte zu prüfen.
+2. **Prüfe, was sich ändern wird:** mit der CLI der **neuen** Version:
+
+   ```bash
+   contextindex migrate status
+   ```
+
+   ```text
+   ContextIndex <version>
+   Management database (Sqlite): upgrade required
+     applied migrations: <n>, latest known: <migration>
+     pending: <migration>, <migration>
+   ```
+
+   Der Zustand ist einer von `up to date`, `upgrade required`, `new (not initialized)` oder `NEWER than this version` (dann lautet der Exitcode
+   2: Die Datenbank gehört zu einer neueren Version). Wenn die Verwaltungsdatenbank auf dem aktuellen Stand ist, listet der Befehl auch die
+   Projektdatenbanken mit einer alten Wissensschema-Version auf.
+3. **Erstelle ein Backup**: `contextindex backup` für SQLite; `pg_dump` für PostgreSQL. Siehe [Backup und Wiederherstellung](./backup-and-restore).
+
+## Die Migrationsrichtlinie {#the-migration-policy}
+
+Nur zwei Prozesse ändern ein Schema: der **Webhost** beim Start und `contextindex migrate`. Jeder andere Befehl sowie der lokale MCP-Server
+verweigert die Arbeit mit einer Datenbank mit altem Schema.
+
+| Prozess | Neue, leere Datenbank | Bestehende Datenbank, älteres Schema | Datenbank einer neueren Version |
+|---|---|---|---|
+| Webhost, `AutomaticUpgrade=Safe` (Standard) | erstellt | SQLite: nach einem überprüften Backup aktualisiert. PostgreSQL: **abgelehnt** mit Anweisungen | abgelehnt |
+| Webhost, `AutomaticUpgrade=Always` | erstellt | aktualisiert; PostgreSQL ohne Backup durch ContextIndex (deine Verantwortung, wird protokolliert) | abgelehnt |
+| Webhost, `AutomaticUpgrade=Never` | abgelehnt (`migrate` ausführen) | abgelehnt (`migrate` ausführen) | abgelehnt |
+| `contextindex migrate` | erstellt | SQLite: nach einem überprüften Backup aktualisiert (`--skip-backup` zum Überspringen). PostgreSQL: erfordert `--confirm-backup` | abgelehnt |
+| Andere CLI-Befehle (`index`, `search`, `projects`, `setup-admin`, `models`, `info`, …) | erstellt | **abgelehnt** | abgelehnt |
+| Lokaler MCP-Server (`contextindex mcp`) | **abgelehnt** | **abgelehnt** | abgelehnt |
+
+Der Schlüssel lautet `ContextIndex:Database:Migrations:AutomaticUpgrade` (Umgebungsvariable
+`ContextIndex__Database__Migrations__AutomaticUpgrade`). Zwei weitere Schlüssel desselben Abschnitts: `BackupDirectory` (Standard
+`<data>/backups`) und `LockTimeoutSeconds` (Standard `120`, wie lange ein Prozess wartet, während ein anderer das Schema ändert).
+
+**So läuft ein Upgrade ab:**
+
+1. Der Schemazustand wird gelesen. Migrationen, die dieser Version unbekannt sind (von einer neueren Version geschrieben), stoppen jeden Prozess.
+2. Eine Sperre wird gesetzt (SQLite: eine Sperrdatei `<database>.schema.lock`; PostgreSQL: eine Advisory-Sperre). Andere Prozesse warten.
+3. SQLite: Eine konsistente Kopie der Datenbank, des Schlüsselbunds und von `database.json` wird nach
+   `<backups>/<timestamp>-pre-upgrade-<version>/` geschrieben, zunächst als `.partial`, und nach der Überprüfung umbenannt (Integritätsprüfung und Migrationsverlauf).
+   **Ohne überprüftes Backup wird das Upgrade nicht ausgeführt**, auch wenn der Datenträger zu voll ist; die Fehlermeldung gibt an, wie viel Speicherplatz
+   benötigt wird.
+4. Eine Migrationssperre, die von einem zuvor abgebrochenen Upgrade zurückgelassen wurde, wird entfernt.
+5. Die Migrationen werden angewendet, jede in einer eigenen Transaktion, und das Ergebnis wird überprüft.
+
+**Projektdatenbanken** folgen beim Öffnen denselben Regeln: Ein älteres Wissensschema wird nur durch den Webhost oder
+`contextindex migrate` aktualisiert (SQLite-Dateien nach dem Kopieren nach `<data>/projects/backups/`, PostgreSQL-Datenbanken nur mit `--confirm-backup` oder
+`AutomaticUpgrade=Always`), jeweils in einer Transaktion. Eine Projektdatenbank einer neueren Version macht nur dieses Projekt nicht verfügbar; die Datenbank
+wird nie verändert.
+
+### Wissensschema-Version 2: Stichwortsuche auf PostgreSQL {#knowledge-schema-version-2}
+
+Version 2 des Wissensschemas ist aktuell. Diese Version ändert nur **PostgreSQL**-Projektdatenbanken (und die gemeinsamen Wissenstabellen einer
+PostgreSQL-Verwaltungsdatenbank): Die Stichwortsuche tokenisiert und gewichtet dort jetzt genau wie SQLite (Tokens von FTS5 und BM25), siehe
+[Stichwortsuche auf PostgreSQL](../administration/database#keyword-search-on-postgresql).
+
+- **PostgreSQL** benötigt das übliche bestätigte Upgrade: Erstelle ein Backup, dann führe `contextindex migrate --confirm-backup` aus (oder
+  verwende `AutomaticUpgrade=Always`), wie [unten](#postgresql-direct-installation-or-server) beschrieben. Bis dahin lehnt der Webhost die älteren
+  Datenbanken ab und die bisherige Version funktioniert weiterhin.
+- Der Schritt **fügt nur zwei Spalten hinzu**, ist daher schnell und hält keine lange Sperre. Anschliessend befüllt der Server die bestehenden Chunks im
+  Hintergrund, 1,000 pro Transaktion, und erstellt den neuen Index nebenläufig. Die Suche funktioniert durchgehend: Die Stichwortsuche verwendet weiterhin die
+  bisherige Spalte, bis das Nachbefüllen abgeschlossen ist. Ein unterbrochenes Nachbefüllen wird bei den noch leeren Chunks fortgesetzt.
+- **SQLite**-Datenbanken vermerken Version 2 ohne Änderungen und ohne Backup-Kopie.
+- Ausser pgvector wird keine Erweiterung benötigt.
+
+### Analyzer-Änderungen: Tree-sitter {#tree-sitter-re-analysis}
+
+Ein Upgrade mit einer neuen Analyzer-Version analysiert die Dateien dieses Analyzers beim nächsten Indizierungslauf eines Projekts erneut (die Analyzer-Version ist
+Teil des Fingerabdrucks jedes Dokuments); manuell ist nichts zu tun, und die Entitätsschlüssel bleiben gleich, sodass Links, gespeicherte Suchen und MCP-Clients
+weiterhin funktionieren.
+
+- **Tree-sitter (erste Version):** TypeScript-, JavaScript-, Python-, Java- und Go-Dateien werden mit Syntaxbäumen analysiert und ihre Aufrufe
+  dem Graphen hinzugefügt ([Analyzer: Tree-sitter](../developer-guide/analyzers#tree-sitter)). Der nächste Indizierungslauf analysiert diese Dateien noch einmal
+  und erstellt den Aufrufgraphen jedes Quellordners; lokale Funktionen, die fälschlicherweise auf Dateiebene gemeldet wurden, verschwinden. Sonst wird nichts
+  erneut analysiert.
+- **Tree-sitter für alle Sprachen** (Analyzer `tree-sitter` und `tree-sitter-calls` 1.1.0, struktureller Analyzer `code` 1.1.0): Rust,
+  PHP, Ruby, C, C++, Scala, Shell-Skripte und die Skripte von Vue- und Svelte-Komponenten werden ebenfalls mit Syntaxbäumen analysiert, und
+  Haskell (`.hs`) und Julia (`.jl`) kommen als neue Sprachen hinzu. Der nächste Indizierungslauf eines Projekts analysiert jede Codedatei noch einmal, auch die der
+  Sprachen, die weiterhin strukturell analysiert werden (Kotlin, Swift, PowerShell, Lua, ...: Korrekturen für verschachtelte Generics und Annotationen); Konfigurationsdateien,
+  Dokumentation, C#, SQL und Dart behalten ihren Fingerabdruck. Deklarationen, die nur aufgrund fehlerhafter Zeilenmuster gefunden wurden (innerhalb von
+  Zeichenfolgen, lokale Funktionen), verschwinden, und Methoden, die die Muster übersehen haben, erscheinen. Revision 5 der Standardwerte fügt `.hs` und `.jl` einmalig zu den gespeicherten
+  Codedateiendungen hinzu (eine Liste, die ein Administrator mit dieser Version gespeichert hat, wird nicht erneut geändert), sodass der nächste Indizierungslauf eines Codeordners auch
+  dessen Haskell- und Julia-Dateien indiziert. Release-Archive werden durch die neun neuen Grammatiken pro Plattform gepackt um etwa 4 bis 5 MB grösser.
+- **Um die bisherige Analyse beizubehalten**, setze `CONTEXTINDEX_TREE_SITTER=0` für den Webhost und die CLI (der nächste Indizierungslauf analysiert diese
+  Dateien dann noch einmal strukturell). *Administration → Plugins → Unterstützte Sprachen* zeigt die geltende Stufe
+  ([Plugins](../administration/plugins#supported-languages)).
+
+## Direkte Installation mit SQLite {#direct-installation-with-sqlite}
+
+Dies ist die standardmässige lokale Installation (Windows, Linux, macOS).
+
+1. **Stoppe** ContextIndex: den Webhost und jeden `contextindex`-Befehl oder MCP-Server, der dasselbe Datenverzeichnis verwendet (schliesse die Sitzung
+   deines Coding-Agenten).
+2. **Erstelle ein Backup** (empfohlen; der Webhost erstellt vor dem Upgrade auch ein eigenes Backup): `contextindex backup`.
+3. **Installiere die neue Version neben der alten**: Entpacke das Archiv in einen neuen Ordner. Entpacke es nie über die laufende
+   Installation.
+4. **Stelle alles auf den neuen Ordner um**: die geplante Aufgabe, den Windows-Dienst (`sc.exe config ContextIndex binPath= …`, siehe
+   [Als Dienst ausführen](../administration/running-as-a-service.md#windows-service)), den `current`-Link der systemd-Unit oder den Launch-Agenten; den `PATH`-Eintrag oder symbolischen Link der
+   CLI; den Befehl in deiner MCP-Client-Konfiguration. Wenn du die CLI als [.NET-Tool](../cli/index.md#net-tool) verwendest, aktualisiere sie auf dieselbe
+   Version aus den Paketen des neuen Releases (in einen eigenen Ordner heruntergeladen):
+   `dotnet tool update -g ContextIndex.Cli --version <new version> --source <folder>`. Tool und Webhost müssen dieselbe Version haben:
+   Eine ältere oder neuere CLI lehnt die Datenbank ab.
+5. **Starte den neuen Webhost.** Er sichert, überprüft und aktualisiert die Datenbanken und protokolliert dies:
+
+   ```text
+   info: ContextIndex.Infrastructure.Persistence.SchemaMigrator[0]
+         Verified pre-upgrade backup: <data>/backups/<yyyyMMddTHHmmssZ>-pre-upgrade-<version>
+   info: ContextIndex.Infrastructure.Persistence.SchemaMigrator[0]
+         Applying <n> database migration(s): <migration>, …
+   ```
+
+   Oder führe zuerst `contextindex migrate` mit der neuen CLI aus und starte dann den Webhost.
+6. Behalte den alten Ordner, bis du sicher bist; damit kannst du zurückkehren (siehe [Zurücksetzen](#rollback)).
+
+Unter Linux mit der Verzeichnisstruktur der [Serverinstallation](./linux#3-install-as-a-server-systemd-system-service):
+
+```bash
+sudo tar -xzf contextindex-<new>-linux-x64.tar.gz -C /opt/contextindex
+sudo systemctl stop contextindex
+sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex backup
+sudo ln -sfn /opt/contextindex/contextindex-<new>-linux-x64 /opt/contextindex/current
+sudo systemctl start contextindex
+sudo journalctl -u contextindex -f
+```
+
+## PostgreSQL: direkte Installation oder Server {#postgresql-direct-installation-or-server}
+
+ContextIndex kann PostgreSQL nicht sichern. Deshalb aktualisiert der Webhost eine PostgreSQL-Datenbank standardmässig **nicht**; er verweigert den Start
+und sagt dir, was zu tun ist, während die bisherige Version mit der unveränderten Datenbank weiter funktioniert.
+
+1. **Stoppe alle ContextIndex-Prozesse**, die die Datenbank verwenden.
+2. **Sichere** die Verwaltungsdatenbank und jede Projektdatenbank. Ihre Namen sind unter Administration → Datenbankverbindungen
+   → Projektdatenbanken aufgeführt, oder:
+
+   ```bash
+   psql -U contextindex -d postgres -Atc "select datname from pg_database where datname like 'ci_%'"
+   pg_dump -U contextindex -Fc -f contextindex.dump contextindex
+   pg_dump -U contextindex -Fc -f ci_orders_3f2a9c1b07.dump ci_orders_3f2a9c1b07     # once per project database
+   ```
+
+   Sichere auch den Schlüsselbund und `database.json`: `contextindex backup --management-only` kopiert beides und vermerkt, dass die PostgreSQL-Daten
+   nicht enthalten sind.
+3. **Führe das Upgrade aus** mit der CLI der neuen Version:
+
+   ```bash
+   contextindex migrate --confirm-backup
+   ```
+
+4. **Starte** den neuen Webhost.
+
+Bei verwalteten Datenbanken mit zeitpunktbezogener Wiederherstellung kann anstelle von Schritt 3 `ContextIndex__Database__Migrations__AutomaticUpgrade=Always` gesetzt werden.
+
+### Mehrere Instanzen oder Orchestratoren {#several-instances-or-orchestrators}
+
+- Führe die Migration **einmal** als separaten Schritt aus, bevor die neuen Webhosts ausgerollt werden (zum Beispiel als Kubernetes-Job oder Bereitstellungsschritt
+  mit dem neuen Image, das `contextindex migrate --confirm-backup` ausführt), und setze auf den Webhosts `AutomaticUpgrade=Never`.
+- Während eines rollierenden Updates verwenden alte und neue Instanzen kurzzeitig dieselbe Datenbank. Ein Release mit einer nicht abwärtskompatiblen Migration weist
+  in seinen Versionshinweisen darauf hin; stoppe dann vor der Migration alle alten Instanzen.
+- **Das Zurücksetzen eines Images setzt die Datenbank nicht zurück.** Stelle das Backup wieder her und starte dann die alte Version.
+
+## Docker {#docker}
+
+### SQLite (`compose.release.yaml`) {#sqlite-composereleaseyaml}
+
+```bash
+docker compose -f compose.release.yaml exec contextindex contextindex backup   # optional manual backup into the data volume
+# set CONTEXTINDEX_VERSION in .env to the new version (an explicit version, never "latest")
+docker compose -f compose.release.yaml pull
+docker compose -f compose.release.yaml up -d                                   # recreates the container; the volumes are kept
+docker compose -f compose.release.yaml logs contextindex                       # shows the backup and the applied migrations
+```
+
+### PostgreSQL (`compose.release.yaml` + `compose.release.postgres.yaml`) {#postgresql-composereleaseyaml--composereleasepostgresyaml}
+
+```bash
+F="-f compose.release.yaml -f compose.release.postgres.yaml"
+docker compose $F stop contextindex
+# back up every database (the superuser is postgres on volumes created with the current files, contextindex on older ones)
+docker compose $F exec -T postgres psql -U postgres -d postgres -Atc "select datname from pg_database where datname = 'contextindex' or datname like 'ci_%'"
+docker compose $F exec -T postgres pg_dump -U postgres -Fc contextindex > contextindex-pre-upgrade.dump   # repeat for every ci_* database
+# set CONTEXTINDEX_VERSION in .env to the new version
+docker compose $F pull
+docker compose $F run --rm --entrypoint contextindex contextindex migrate --confirm-backup
+docker compose $F up -d
+```
+
+Bewahre die Dumps ausserhalb der Docker-Volumes auf.
+
+### PostgreSQL in Docker: zu einer dedizierten Anwendungsrolle wechseln {#postgresql-in-docker-switch-to-a-dedicated-application-role}
+
+Die aktuellen Compose-Overlays erstellen beim Initialisieren eines PostgreSQL-Volumes eine **dedizierte Anwendungsrolle** (siehe
+[Docker](./docker#what-the-init-script-creates)): ContextIndex verbindet sich als `contextindex` mit `CREATEDB`, aber ohne Superuser-Rechte,
+und der Superuser `postgres` hat ein eigenes Passwort (`CONTEXTINDEX_DB_SUPERUSER_PASSWORD`).
+
+Volumes, die **vor** dieser Änderung erstellt wurden, funktionieren weiterhin, aber dort verbindet sich ContextIndex noch als Superuser `contextindex` (der
+Bootstrap-Superuser des Images; PostgreSQL kann ihm das Superuser-Recht nicht entziehen, und Initialisierungsskripte werden auf einem bestehenden Volume nie ausgeführt). Die
+Prüfung <span class="ci-ui">Recht zum Anlegen von Datenbanken</span> der gespeicherten Verbindung zeigt dann
+<span class="ci-ui">'contextindex' ist ein Superuser (eine Rolle mit nur CREATEDB genügt und ist sicherer).</span> Um ein solches Volume auf eine
+separate Anwendungsrolle umzustellen, zum Beispiel `contextindex_app`:
+
+```bash
+F="-f compose.release.yaml -f compose.release.postgres.yaml"     # from source: F="-f compose.yaml -f compose.postgres.yaml"
+docker compose $F stop contextindex
+# 1. Back up every database first (pg_dump as above, with -U contextindex).
+# 2. The application role (a new, different password) and pgvector in template1, as the existing superuser:
+docker compose $F exec -T -e APP_PASSWORD='<new application password>' postgres psql -U contextindex -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+\getenv app_password APP_PASSWORD
+CREATE ROLE contextindex_app LOGIN CREATEDB NOSUPERUSER NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD :'app_password';
+\connect template1
+CREATE EXTENSION IF NOT EXISTS vector;
+SQL
+# 3. Hand the management database and every project database (ci_*) to it, with everything ContextIndex created in them.
+#    With a runtime role in the saved PostgreSQL connection add: -v runtime_user=<runtime role>
+for db in $(docker compose $F exec -T postgres psql -U contextindex -d postgres -Atc "SELECT datname FROM pg_database WHERE datname = 'contextindex' OR datname LIKE 'ci\_%'"); do
+  docker compose $F exec -T postgres psql -U contextindex -d "$db" -v ON_ERROR_STOP=1 -v new_owner=contextindex_app < docker/postgres/transfer-ownership.sql
+done
+```
+
+Danach:
+
+1. Setze in `.env`: `CONTEXTINDEX_DB_USER=contextindex_app`, `CONTEXTINDEX_DB_PASSWORD=<new application password>` und
+   `CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<the previous CONTEXTINDEX_DB_PASSWORD>` (der Superuser `contextindex` behält sein Passwort; die
+   Variable wird nur beim Initialisieren eines Volumes gelesen).
+2. Starte erneut: `docker compose $F up -d`.
+3. Bearbeite die gespeicherte PostgreSQL-Verbindung (**Administration → Datenbankverbindungen**): <span class="ci-ui">Bereitstellungsbenutzer</span>
+   `contextindex_app` mit dem neuen Passwort, dann <span class="ci-ui">Gespeicherte Verbindung erneut testen</span>. Alle Prüfungen sind erfolgreich, und der
+   Superuser-Hinweis verschwindet.
+4. Ändere optional das Passwort des Superusers (`ALTER ROLE contextindex PASSWORD '…'`), da ContextIndex es bisher kannte.
+
+`docker/postgres/transfer-ownership.sql` überträgt die Datenbank, ihre Tabellen, Views, Sequenzen, Funktionen, Typen und Schemas (nicht die
+Objekte von Erweiterungen wie pgvector) und kann gefahrlos erneut ausgeführt werden.
+
+## Zurücksetzen {#rollback}
+
+Das Zurücksetzen stellt den Zustand vor dem Upgrade wieder her; Änderungen nach dem Upgrade gehen verloren. Die alte Version lehnt eine aktualisierte
+Datenbank ab (<span class="ci-msg">The management database was upgraded by a newer ContextIndex version: …</span>), deshalb muss zuerst das Backup
+wiederhergestellt werden.
+
+**SQLite (direkt oder Docker):** Stoppe jeden Prozess und stelle dann aus dem Backup-Ordner wieder her
+(`<data>/backups/<timestamp>-pre-upgrade-<version>`):
+
+```bash
+contextindex backup verify <backup-folder>          # hashes and SQLite integrity; works with the new or the old version
+cp <backup-folder>/management/contextindex.db <data>/contextindex.db
+rm -f <data>/contextindex.db-wal <data>/contextindex.db-shm
+cp -r <backup-folder>/keys/. <data>/keys/            # only if the key ring changed or was lost
+cp <backup-folder>/database.json <data>/             # if present
+# project databases from a manual backup: cp <backup-folder>/projects/*.db <data>/projects/ (and remove their -wal/-shm files)
+```
+
+Später aktualisierte Projektdatenbanken haben eigene Kopien unter `<data>/projects/backups/<name>.v<version>.<timestamp>.db`. Starte dann die
+alte Version (Docker: Setze `CONTEXTINDEX_VERSION` zurück und führe `docker compose up -d` aus).
+
+**PostgreSQL:** Stoppe jeden Prozess, stelle die Dumps wieder her (`pg_restore --clean --if-exists -d contextindex contextindex.dump`, entsprechend für
+jede Projektdatenbank), stelle bei Bedarf `keys/` und `database.json` wieder her und starte dann die alte Version.
+
+## Unterbrochene Upgrades {#interrupted-upgrades}
+
+| Unterbrechung | Zustand | Was zu tun ist |
+|---|---|---|
+| Während des Backups | Ein Ordner `<name>.partial` im Backup-Ordner; die Datenbank ist unverändert | Starte erneut; lösche den `.partial`-Ordner. |
+| Nach dem Backup, während der Migration | Jede Migration ist eine Transaktion: Die Datenbank befindet sich auf dem Stand der letzten abgeschlossenen Migration | Starte erneut; die veraltete Migrationssperre wird automatisch entfernt und ein neues Backup wird erstellt. |
+| Während des Upgrades einer Projektdatenbank | Die Transaktion wurde zurückgerollt: Die bisherige Version ist intakt | Starte erneut. |
+| Der Prozess wurde beendet, während er die Schemasperre hielt | Das Betriebssystem oder der Server gibt die Sperre frei | Starte erneut. |
+
+## Meldungen {#messages}
+
+| Meldung | Wer sie anzeigt | Lösung |
+|---|---|---|
+| <span class="ci-msg">The PostgreSQL management database needs an upgrade to this ContextIndex version (…; pending migrations: …). ContextIndex cannot back up PostgreSQL itself: back up the database (pg_dump -Fc), then run 'contextindex migrate --confirm-backup' (Docker: docker compose run --rm --entrypoint contextindex contextindex migrate --confirm-backup), or set ContextIndex:Database:Migrations:AutomaticUpgrade=Always if backups are guaranteed otherwise. The previous version keeps working with the unchanged database.</span> | Webhost beim Start | [Vorgehen für PostgreSQL](#postgresql-direct-installation-or-server) |
+| <span class="ci-msg">Pending migrations: …. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | `contextindex migrate` | Erstelle ein Backup und füge dann `--confirm-backup` hinzu. |
+| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). Ordinary commands never upgrade an existing database: run 'contextindex migrate' (or start the web host) first.</span> | Andere CLI-Befehle | Führe `contextindex migrate` aus oder starte den Webhost einmal. |
+| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | Lokaler MCP-Server | Meistens: Der Agent startet weiterhin die **neue** CLI, während der Webhost der alten Version läuft, oder umgekehrt. Starte den neuen Webhost einmal. |
+| <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Lokaler MCP-Server | Der MCP-Server verwendet ein anderes Datenverzeichnis als der Webhost (setze `ContextIndex__DataDirectory` in der MCP-Konfiguration), oder ContextIndex wurde noch nie gestartet. |
+| <span class="ci-msg">The database schema needs an upgrade (pending migrations: …), and automatic migrations are disabled (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.</span> | Webhost mit `AutomaticUpgrade=Never` | Führe `contextindex migrate` aus. |
+| <span class="ci-msg">The management database was upgraded by a newer ContextIndex version: it contains migrations this version (…) does not know (…). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Jeder Prozess einer älteren Version | Verwende die neuere Version oder [setze zurück](#rollback). |
+| <span class="ci-msg">The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | Jeder Prozess | Die Verbindung verweist auf eine Datenbank einer anderen Anwendung. Verwende eine leere Datenbank. |
+| `error: project '…' (…): …` und `… project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.` | `contextindex migrate` | Bei den genannten Projektdatenbanken ist ein Fehler aufgetreten (nicht erreichbar, neuer, ungültig): Beachte die jeweilige Meldung. |
+
+## Versionshinweise zum Laufzeitwechsel {#release-notes-of-the-runtime-change}
+
+ContextIndex läuft auf **.NET 11** (zuvor auf .NET 10). Die Release-Archive enthalten die Laufzeitumgebung, deshalb ändert sich auf deinem
+Rechner nichts. Das Container-Image wechselte von Ubuntu 24.04 auf Ubuntu 26.04 (`mcr.microsoft.com/dotnet/aspnet:11.0`) und läuft weiterhin als UID
+1654 auf Port 8080 mit `/data`; Volumes und `.env`-Dateien müssen nicht geändert werden. Builds aus dem Quellcode benötigen das .NET 11 SDK.
+
+## Verwandte Seiten {#related-pages}
+
+- [Backup und Wiederherstellung](./backup-and-restore)
+- [contextindex migrate](../cli/migrate) und [contextindex backup](../cli/backup)
+- [Updates](../administration/updates): die Update-Prüfung in der Oberfläche

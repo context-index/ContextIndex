@@ -1,0 +1,187 @@
+---
+title: "Einen Download überprüfen"
+description: "Prüfe, ob ein ContextIndex-Download genau die Datei ist, die von der Release-Pipeline erstellt wurde: die SHA-256-Prüfsumme, die schlüssellose Signatur von SHA256SUMS.txt, die Build-Herkunft, die Signatur des Docker-Images sowie die Warnungen von SmartScreen und Gatekeeper."
+---
+
+Jedes ContextIndex-Release auf [GitHub](https://github.com/context-index/ContextIndex/releases) enthält alles, was du brauchst, um zu prüfen, ob eine
+Datei genau diejenige ist, die von der Release-Pipeline des Projekts erstellt wurde:
+
+| Datei / Prüfung | Was damit nachgewiesen wird |
+|---|---|
+| `SHA256SUMS.txt` | Die SHA-256-Prüfsumme jeder Datei des Releases (Archive, `.nupkg`-Pakete, SBOMs). |
+| `SHA256SUMS.txt.sigstore.json` | Eine schlüssellose [Sigstore](https://www.sigstore.dev/)-Signatur von `SHA256SUMS.txt`, erstellt von der Release-Pipeline von `context-index/ContextIndex`. |
+| Build-Herkunft (`gh attestation verify`) | Welches Repository, welcher Workflow und welcher Commit die jeweilige Datei erstellt haben. |
+| Signatur des Container-Images (`cosign verify`) | Das Image `ghcr.io/context-index/contextindex` wurde von derselben Pipeline hochgeladen und signiert, anhand seines Digests. |
+
+Die Programme von ContextIndex sind **nicht mit einem kostenpflichtigen Codesignaturzertifikat signiert** (keine Windows-Authenticode-Signatur, keine Apple Developer ID
+und keine Beglaubigung). Das ist eine bewusste Entscheidung für ein kostenloses Produkt; das Programm funktioniert in beiden Fällen gleich. Die sichtbare Folge ist eine
+Warnung von Windows SmartScreen oder macOS Gatekeeper, wenn du ein Programm aus einem heruntergeladenen Archiv zum ersten Mal startest
+([siehe unten](#windows-smartscreen)). Die Prüfungen auf dieser Seite ersetzen das Vertrauen, das dir ein Zertifikat geben würde.
+
+Die Befehle verwenden Version `0.9.0` als Beispiel; verwende die Version, die du heruntergeladen hast.
+
+## 1. Nur von der Release-Seite herunterladen {#download}
+
+Lade die Dateien von `https://github.com/context-index/ContextIndex/releases` zusammen mit `SHA256SUMS.txt` (und für Schritt 3
+`SHA256SUMS.txt.sigstore.json`) in einen gemeinsamen Ordner herunter. Verwende keine Kopien von anderen Websites oder Spiegelservern.
+
+## 2. Prüfsumme überprüfen {#checksum}
+
+Die Prüfsumme zeigt, dass die Datei nach der Erstellung des Releases weder verändert noch beschädigt wurde. `SHA256SUMS.txt` enthält eine Zeile pro Datei:
+`<sha256>  <file name>`.
+
+**Windows** (PowerShell 5.1 oder 7), im Downloadordner:
+
+```powershell
+Get-Content .\SHA256SUMS.txt | ForEach-Object {
+    $hash, $name = $_ -split '  ', 2
+    if (Test-Path -LiteralPath $name) {
+        $actual = (Get-FileHash -LiteralPath $name -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($actual -eq $hash) { "OK        $name" } else { "MISMATCH  $name  - do not use this file" }
+    }
+}
+```
+
+Nur eine Datei:
+
+```powershell
+Get-FileHash .\contextindex-0.9.0-win-x64.zip -Algorithm SHA256   # compare with the line of that file in SHA256SUMS.txt
+```
+
+**macOS** (Terminal), im Downloadordner:
+
+```bash
+grep '  contextindex-0.9.0-osx-arm64.tar.gz$' SHA256SUMS.txt | shasum -a 256 -c
+# contextindex-0.9.0-osx-arm64.tar.gz: OK
+```
+
+**Linux**, im Downloadordner (prüft jede heruntergeladene Datei und überspringt diejenigen, die du nicht heruntergeladen hast):
+
+```bash
+sha256sum -c SHA256SUMS.txt --ignore-missing
+# contextindex-0.9.0-linux-x64.tar.gz: OK
+```
+
+Jede andere Ausgabe als `OK` (oder `MISMATCH` in PowerShell) bedeutet: Lösche die Datei und lade sie erneut von der Release-Seite herunter. Falls die Prüfsumme weiterhin
+nicht übereinstimmt, verwende die Datei nicht und [melde das Problem](../developer-guide/contributing#reporting-vulnerabilities).
+
+## 3. Signatur von SHA256SUMS.txt überprüfen (empfohlen) {#signature}
+
+Eine Prüfsumme allein beweist nur, dass die Datei mit `SHA256SUMS.txt` übereinstimmt. Die Signatur beweist, dass `SHA256SUMS.txt` selbst von der
+Release-Pipeline des Repositorys erstellt wurde. Zusammen decken beide Prüfungen daher jede Datei des Releases ab. Die Signatur ist *schlüssellos*: Sie wurde mit einem
+kurzlebigen Zertifikat erstellt, das für den GitHub Actions-Workflow-Lauf ausgestellt wurde, und ist im öffentlichen Transparenzprotokoll von Sigstore verzeichnet
+([Rekor](https://search.sigstore.dev/)). Es gibt keinen Projektschlüssel, den du herunterladen oder dem du vertrauen musst.
+
+Installiere [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 3.0 oder neuer (zum Beispiel mit `brew install cosign` oder mit der
+Binärdatei für deine Plattform aus den [cosign-Releases](https://github.com/sigstore/cosign/releases)) und führe dann im Downloadordner Folgendes aus:
+
+```bash
+cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json \
+  --certificate-identity-regexp '^https://github\.com/context-index/ContextIndex/\.github/workflows/release\.yml@refs/(heads/main|heads/release/[0-9]+\.[0-9]+|tags/v[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+)$' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+# Verified OK
+```
+
+Windows PowerShell:
+
+```powershell
+cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
+  --certificate-identity-regexp '^https://github\.com/context-index/ContextIndex/\.github/workflows/release\.yml@refs/(heads/main|heads/release/[0-9]+\.[0-9]+|tags/v[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+)$' `
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Was die Identität bedeutet: ausschliesslich der Workflow `.github/workflows/release.yml` des Repositorys `context-index/ContextIndex`, gestartet von
+`main`, von einem Wartungsbranch `release/X.Y` oder durch ein Vorabversions-Tag `vX.Y.Z-…`, signiert von GitHub Actions (dem OIDC-Aussteller). Eine
+Signatur aus einem anderen Repository, Fork, Workflow oder Branch besteht die Prüfung nicht. Führe anschliessend [Schritt 2](#checksum) aus: Eine Datei, die mit einer korrekt
+signierten `SHA256SUMS.txt` übereinstimmt, ist die Datei, die von der Pipeline erstellt wurde.
+
+Optional mit der [GitHub CLI](https://cli.github.com/): Der Build-Herkunftsnachweis nennt das Repository, den Workflow und den genauen Commit:
+
+```bash
+gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/ContextIndex
+```
+
+## Windows SmartScreen {#windows-smartscreen}
+
+Wenn du `web\ContextIndex.Web.exe` oder `cli\contextindex.exe` aus dem Windows-Archiv zum ersten Mal startest, zeigt Windows möglicherweise Folgendes an:
+
+> **Windows protected your PC**
+> Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.
+> App: ContextIndex.Web.exe · Publisher: Unknown publisher
+
+Das passiert, weil das Programm keine Authenticode-Signatur hat und SmartScreen noch nicht bekannt ist; es handelt sich nicht um einen Malware-Fund. Fahre nur fort,
+wenn du das Archiv von der Release-Seite heruntergeladen hast **und** die Prüfsumme (und idealerweise die Signatur) erfolgreich überprüft wurde:
+
+- Klicke auf **Weitere Informationen** und dann auf **Trotzdem ausführen** (einmal pro Programm und Version), oder
+- besser noch vor dem Entpacken: Rechtsklick auf die `.zip`-Datei → **Eigenschaften** → **Zulassen** aktivieren → **OK** (PowerShell:
+  `Unblock-File .\contextindex-0.9.0-win-x64.zip`). Die entpackten Dateien tragen dann keine Markierung „aus dem Internet heruntergeladen“, und
+  SmartScreen fragt nicht für jedes Programm nach.
+
+Wenn **Smart App Control** aktiviert ist (Windows 11), können unsignierte Programme ohne Schaltfläche *Trotzdem ausführen* blockiert werden. Verwende
+stattdessen das [.NET-Tool](#net-tool) oder das [Docker-Image](#docker-image); das Abschalten von Smart App Control betrifft das gesamte System und wird
+nicht allein für ContextIndex empfohlen.
+
+## macOS Gatekeeper {#macos-gatekeeper}
+
+Die Programme im Archiv `osx-arm64` sind ad hoc signiert (wie von Apple Silicon verlangt), aber nicht von Apple beglaubigt. Wenn das Archiv über einen Browser
+heruntergeladen wurde, markiert macOS es als unter Quarantäne gestellt. Beim Start von `web/ContextIndex.Web` oder `cli/contextindex` erscheint eine Meldung wie diese:
+
+> **"contextindex" Not Opened** - Apple could not verify "contextindex" is free of malware that may harm your Mac or compromise your
+> privacy. (Older versions: *"contextindex" cannot be opened because the developer cannot be verified.*)
+
+Fahre erst fort, nachdem die Prüfsumme (und idealerweise die Signatur) erfolgreich überprüft wurde. Entferne die Quarantänemarkierung einmalig vom entpackten Ordner:
+
+```bash
+xattr -dr com.apple.quarantine ~/Applications/contextindex-0.9.0-osx-arm64
+```
+
+Alternativ nach dem ersten blockierten Start: **Systemeinstellungen → Datenschutz & Sicherheit → Dennoch öffnen** (macOS 15 und neuer; bei älteren
+Versionen Rechtsklick auf das Programm → **Öffnen**). Das Archiv enthält viele native Bibliotheken, daher ist der Befehl `xattr` der praktische Weg.
+Dateien, die mit `curl` oder `gh release download` heruntergeladen werden, werden nicht unter Quarantäne gestellt. Mehr zu macOS: [macOS](./macos#gatekeeper-and-quarantine).
+
+## Linux {#linux}
+
+Es erscheint keine Meldung; das System prüft keine Signaturen. Überprüfe die Prüfsumme (und die Signatur) trotzdem, bevor du das Archiv entpackst.
+
+## .NET-Tool {#net-tool}
+
+Die CLI als .NET-Tool (`ContextIndex.Cli*.nupkg`, [CLI-Installation](../cli/index.md#net-tool)) wird weder von SmartScreen noch von
+Gatekeeper geprüft und zeigt keine Warnung: Sie wird über `dotnet` ausgeführt (ohne eigene unsignierte ausführbare Datei), und die Pakete haben keine NuGet-Signatur.
+Überprüfe die heruntergeladenen `.nupkg`-Dateien mit [Schritt 2](#checksum) und [Schritt 3](#signature) (die Dateien sind in `SHA256SUMS.txt` aufgeführt) und
+installiere sie anschliessend **nur** aus diesem Ordner:
+
+```bash
+dotnet tool install -g ContextIndex.Cli --version 0.9.0 --source ./contextindex-0.9.0
+```
+
+`--source <folder>` stellt sicher, dass kein gleichnamiges Paket aus einem anderen Feed stammt; die Pakete werden nicht auf nuget.org veröffentlicht.
+
+## Docker-Image {#docker-image}
+
+Das Image `ghcr.io/context-index/contextindex` wird anhand seines Digests signiert (die Versionshinweise nennen das Tag und den Digest). Docker selbst zeigt
+keine Warnung an und prüft die Signatur nicht. Überprüfe sie daher, bevor du eine neue Version verwendest:
+
+```bash
+cosign verify ghcr.io/context-index/contextindex@sha256:<digest from the release notes> \
+  --certificate-identity-regexp '^https://github\.com/context-index/ContextIndex/\.github/workflows/release\.yml@refs/(heads/main|heads/release/[0-9]+\.[0-9]+|tags/v[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+)$' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+gh attestation verify oci://ghcr.io/context-index/contextindex:0.9.0 --repo context-index/ContextIndex   # optional: build provenance
+```
+
+Prüfe nach `docker compose … pull`, ob das Tag, das du ausführst, auf den überprüften Digest verweist:
+
+```bash
+docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/contextindex:0.9.0
+```
+
+## Was die Prüfungen dir nicht sagen {#limits}
+
+Die Prüfungen beweisen, dass eine Datei oder ein Image unverändert ist und von der Release-Pipeline von `context-index/ContextIndex` aus einem Commit des
+Repositorys erstellt wurde. Die Prüfungen sind keine Sicherheitsüberprüfung des Codes. Wie Releases erstellt und freigegeben werden:
+[Mitwirken und Releases](../developer-guide/contributing#checksums-and-signatures).
+
+## Weiterführende Seiten {#related-pages}
+
+- [Installation](./index.md): die Dateien eines Releases.
+- [Windows](./windows), [Linux](./linux), [macOS](./macos), [Docker](./docker).
+- [Updates](../administration/updates): Der integrierte Download prüft die Prüfsumme, aber nicht die Signatur.

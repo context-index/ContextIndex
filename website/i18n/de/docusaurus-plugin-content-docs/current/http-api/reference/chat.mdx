@@ -1,0 +1,1463 @@
+---
+title: Chat
+description: Die Chat-Endpunkte der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+toc_max_heading_level: 2
+---
+
+Der KI-Chat des angemeldeten Benutzers: Chat-Status und Modelle, Unterhaltungen, Fragen (die Antwort wird als `text/event-stream` gestreamt,
+ein [`ChatStreamEvent`](#schema-chatstreamevent) pro Ereignis), Stoppen einer Antwort, Bewertungen, Zustimmung zum Projektzugriff, Gedächtnis und deine eigene Chat-Nutzung.
+Unterhaltungen sind privat: Andere Benutzer, einschliesslich Administratoren, erhalten `404`. In der Weboberfläche:
+[KI-Chat](../../user-guide/ai-chat) und [Meine Nutzung](../../user-guide/my-usage); die Fehlercodes des Streams:
+[Fehler](../errors#chat-stream-codes).
+
+So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpunkt | Zusammenfassung | Zugriff |
+|---|---|---|
+| [`GET /api/v1/chat/status`](#get-chat-status) | Ob der Chat aktiviert ist, die auswählbaren Modelle (mit Verfügbarkeit, Ressourcenwarnungen und Ladezustand), Standardwerte und Aufbewahrung. | Sitzung |
+| [`GET /api/v1/chat/models/states`](#get-chat-models-states) | Aktueller Zustand der auswählbaren Modelle: geladen, im Ladevorgang oder nicht geladen, laufende und wartende Antworten, parallele Chats (Modelle, die die Laufzeit noch nicht gesehen hat, sind nicht geladen). | Sitzung |
+| [`GET /api/v1/chat/conversations`](#get-chat-conversations) | Die Unterhaltungen des Aufrufers, zuletzt aktualisierte zuerst (Unterhaltungen sind nur für ihren Besitzer sichtbar). | Sitzung |
+| [`POST /api/v1/chat/conversations`](#post-chat-conversations) | Erstelle eine Unterhaltung mit einem Geltungsbereich (project: ein Projekt, projects: mehrere, all: jedes lesbare Projekt), den Antwortmodi (projectSearch, webSearch; null = die Standardwerte des Administrators), einem optionalen (aktivierten) Modell und Optionen innerhalb der vom Administrator festgelegten Grenzen. | Sitzung |
+| [`DELETE /api/v1/chat/conversations`](#delete-chat-conversations) | Lösche alle Unterhaltungen des Aufrufers. | Sitzung |
+| [`GET /api/v1/chat/conversations/{id}`](#get-chat-conversations-id) | Eine Unterhaltung mit ihren Nachrichten, Belegen und validierten Quellenangaben. Belege aus Projekten, die der Aufrufer nicht mehr lesen darf, werden ausgeblendet. | Sitzung |
+| [`PATCH /api/v1/chat/conversations/{id}`](#patch-chat-conversations-id) | Benenne eine Unterhaltung um oder ändere ihr Modell, ihren Geltungsbereich, ihre Antwortmodi (projectSearch, webSearch) oder Generierungsoptionen (Felder mit null bleiben unverändert; ein leeres Modell wählt das Standardmodell; das gewählte Modell wird für die nächste Unterhaltung des Aufrufers vorausgewählt). | Sitzung |
+| [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | Lösche eine Unterhaltung mit allen ihren Nachrichten. | Sitzung |
+| [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | Stelle eine Frage (oder ersetze mit regenerate=true die letzte Antwort); die Antwort wird als Server-Sent Events gestreamt (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Sitzung |
+| [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | Stoppe die Antwort, die gerade generiert wird (die Teilantwort wird mit dem Status stopped gespeichert). | Sitzung |
+| [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Markiere die Unterhaltung als gesehen: Ihre letzte Antwort gilt nicht mehr als ungesehen (die Unterhaltungsliste und der Chat-Indikator werden entsprechend aktualisiert). | Sitzung |
+| [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | Die Gedächtnisnotizen der Unterhaltung (Markdown) und ob sie dem Modell übergeben werden. | Sitzung |
+| [`PUT /api/v1/chat/conversations/{id}/memory`](#put-chat-conversations-id-memory) | Schalte das Gedächtnis der Unterhaltung ein oder aus und/oder ersetze seinen Markdown-Inhalt (ein leerer Text leert es). Werte, die wie Geheimnisse aussehen, werden vor dem Speichern ersetzt (redacted=true in der Antwort); höchstens 20,000 Zeichen. | Sitzung |
+| [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | Exportiere das Gedächtnis der Unterhaltung als Markdown-Datei. | Sitzung |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | Übernimm die Notiz, die eine Antwort für das Gedächtnis vorschlägt (nach einer Frage wie „Merke dir, dass ...“): Die Notiz wird angehängt und das Gedächtnis eingeschaltet. | Sitzung |
+| [`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#delete-chat-conversations-id-messages-messageid-memory-proposal) | Verwirf eine vorgeschlagene Gedächtnisnotiz (es wird nichts gespeichert). | Sitzung |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Erlaube eine offene Zugriffsanfrage (allow=true; projectIds: einige der aufgeführten Projekte, null oder leer = alle lesbaren Projekte; once=true: nur für diese Antwort, wird nicht gespeichert) oder lehne sie ab („consent-required“). Beim Erlauben werden die Berechtigungen erneut geprüft und die Unterhaltung mit diesem Geltungsbereich auf „Meine Projekte“ umgestellt (bei einmaligem Erlauben bleibt der Geltungsbereich der Unterhaltung unverändert); lass die Frage anschliessend erneut beantworten, mit consentMessageId bei POST .../messages. | Sitzung |
+| [`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`](#put-chat-conversations-id-messages-messageid-feedback) | Bewerte eine Antwort als hilfreich („up“) oder nicht hilfreich („down“); ein leerer Wert entfernt die Bewertung. | Sitzung |
+| [`GET /api/v1/chat/memory`](#get-chat-memory) | Das Gedächtnis des Aufrufers für alle Unterhaltungen (wird nur verwendet, solange ein Administrator das Benutzergedächtnis erlaubt). | Sitzung |
+| [`PUT /api/v1/chat/memory`](#put-chat-memory) | Schalte das Gedächtnis des Aufrufers für alle Unterhaltungen ein oder aus und/oder ersetze seinen Markdown-Inhalt (geschwärzt, höchstens 20,000 Zeichen). | Sitzung |
+| [`GET /api/v1/chat/memory.md`](#get-chat-memory-md) | Exportiere das Gedächtnis des Aufrufers für alle Unterhaltungen als Markdown-Datei. | Sitzung |
+| [`GET /api/v1/chat/usage`](#get-chat-usage) | Die eigene Chat-Nutzung des Aufrufers (Unterhaltungen, Fragen, Token, Token pro Sekunde, Latenz, Fehler, Bewertungen, Tool-Aufrufe, Websuchen) pro Modell und Tag. | Sitzung |
+| [`GET /api/v1/chat/usage.csv`](#get-chat-usage-csv) | Die eigene Chat-Nutzung des Aufrufers pro Tag und Modell als CSV (ohne Frage- oder Antworttexte). | Sitzung |
+
+## `GET /api/v1/chat/status` {#get-chat-status}
+
+Ob der Chat aktiviert ist, die auswählbaren Modelle (mit Verfügbarkeit, Ressourcenwarnungen und Ladezustand), Standardwerte und Aufbewahrung.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatStatus`](#schema-chatstatus) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/status"
+```
+
+## `GET /api/v1/chat/models/states` {#get-chat-models-states}
+
+Aktueller Zustand der auswählbaren Modelle: geladen, im Ladevorgang oder nicht geladen, laufende und wartende Antworten, parallele Chats (Modelle, die die Laufzeit noch nicht gesehen hat, sind nicht geladen).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: Zuordnung von Zeichenfolgen zu [`ModelLoadState`](#schema-modelloadstate) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/models/states"
+```
+
+## `GET /api/v1/chat/conversations` {#get-chat-conversations}
+
+Die Unterhaltungen des Aufrufers, zuletzt aktualisierte zuerst (Unterhaltungen sind nur für ihren Besitzer sichtbar).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: Array von [`ChatConversationSummary`](#schema-chatconversationsummary) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations"
+```
+
+## `POST /api/v1/chat/conversations` {#post-chat-conversations}
+
+Erstelle eine Unterhaltung mit einem Geltungsbereich (project: ein Projekt, projects: mehrere, all: jedes lesbare Projekt), den Antwortmodi (projectSearch, webSearch; null = die Standardwerte des Administrators), einem optionalen (aktivierten) Modell und Optionen innerhalb der vom Administrator festgelegten Grenzen.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`CreateConversationRequest`](#schema-createconversationrequest) |
+
+Beispiel (Jedes lesbare Projekt):
+
+```json
+{
+  "title": "Order cancellation",
+  "scopeMode": "all"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `201` | Erstellt | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Order cancellation","scopeMode":"all"}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations"
+```
+
+## `DELETE /api/v1/chat/conversations` {#delete-chat-conversations}
+
+Lösche alle Unterhaltungen des Aufrufers.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`DeletedCount`](#schema-deletedcount) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations"
+```
+
+## `GET /api/v1/chat/conversations/{id}` {#get-chat-conversations-id}
+
+Eine Unterhaltung mit ihren Nachrichten, Belegen und validierten Quellenangaben. Belege aus Projekten, die der Aufrufer nicht mehr lesen darf, werden ausgeblendet.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | ja |  | ID der Unterhaltung. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `PATCH /api/v1/chat/conversations/{id}` {#patch-chat-conversations-id}
+
+Benenne eine Unterhaltung um oder ändere ihr Modell, ihren Geltungsbereich, ihre Antwortmodi (projectSearch, webSearch) oder Generierungsoptionen (Felder mit null bleiben unverändert; ein leeres Modell wählt das Standardmodell; das gewählte Modell wird für die nächste Unterhaltung des Aufrufers vorausgewählt).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | ja |  | ID der Unterhaltung. |
+| `X-Requested-With` | header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`UpdateConversationRequest`](#schema-updateconversationrequest) |
+
+Beispiel (Umbenennen):
+
+```json
+{
+  "title": "Order cancellation (refunds)"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X PATCH \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Order cancellation (refunds)"}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `DELETE /api/v1/chat/conversations/{id}` {#delete-chat-conversations-id}
+
+Lösche eine Unterhaltung mit allen ihren Nachrichten.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | ja |  | ID der Unterhaltung. |
+| `X-Requested-With` | header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `POST /api/v1/chat/conversations/{id}/messages` {#post-chat-conversations-id-messages}
+
+Stelle eine Frage (oder ersetze mit regenerate=true die letzte Antwort); die Antwort wird als Server-Sent Events gestreamt (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).
+
+Jedes SSE-Ereignis enthält ein JSON-Objekt vom Typ ChatStreamEvent. Die Frage wird zuerst gespeichert; die Antwort wird gespeichert, wenn der Stream endet (auch wenn der Client die Verbindung trennt oder den Stream stoppt: Status stopped). uiLanguage (optional, zweistelliger Code) legt die Sprache für kurze oder mehrdeutige Fragen fest; eine vom Benutzer gewünschte Sprache wird für die Unterhaltung beibehalten. Mit projectSearch ergänzen die schreibgeschützten Projekt-Tools Projektdaten ([D1], ...: Projekte im Geltungsbereich, Statistiken, Entitäten, Dateien, Auszüge; tool-Ereignisse). Mit showReasoning streamen Modelle mit Reasoning-Funktion ihre Überlegungen als reasoning-Ereignisse (diese sind nie Teil der Antwort). Welche Quellen die Antwort nutzt, richtet sich nach der Unterhaltung: allgemeiner Chat (immer), projectSearch (Projektpassagen [P1], [P2], ...), webSearch (Webergebnisse [W1], ... – nur solange ein Administrator die Websuche aktiviert hat) und Gedächtnisnotizen ([M1], [M2]). Quellenangaben werden anhand der dem Modell bereitgestellten Inhalte geprüft; unbekannte IDs werden unter invalidCitations aufgeführt. Die abschliessende Nachricht enthält attribution: die Herkunft jedes Absatzes (project, web, memory, model, mixed) mit Projekten und Domains sowie eine Zusammenfassung. Ohne projectSearch wird eine Frage zu den eigenen Projekten des Benutzers nicht an das Modell weitergegeben: Der Stream endet mit einem consent-required-Ereignis (einer Zugriffsanfrage, die die lesbaren Projekte und die zu lesenden Inhalte auflistet) und done; nach POST .../messages/\{messageId\}/consent wird die Frage mit consentMessageId beantwortet. Fehler vor dem Start des Streams werden als Problemantworten zurückgegeben (404 unbekannte Unterhaltung, 409 deaktivierter Chat / nicht verfügbares Modell / bereits laufende Generierung, 400 ungültige Frage).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
+| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`AskRequest`](#schema-askrequest) |
+
+Beispiel (Eine Frage stellen):
+
+```json
+{
+  "question": "Which tables does the order cancellation write to?",
+  "regenerate": false,
+  "uiLanguage": "en"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `text/event-stream`: [`ChatStreamEvent`](#schema-chatstreamevent) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Which tables does the order cancellation write to?","regenerate":false,"uiLanguage":"en"}' \
+  -N \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages"
+```
+
+## `POST /api/v1/chat/conversations/{id}/stop` {#post-chat-conversations-id-stop}
+
+Stoppe die Antwort, die gerade generiert wird (die Teilantwort wird mit dem Status stopped gespeichert).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
+| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/stop"
+```
+
+## `POST /api/v1/chat/conversations/{id}/viewed` {#post-chat-conversations-id-viewed}
+
+Markiere die Unterhaltung als gesehen: Ihre letzte Antwort gilt nicht mehr als ungesehen (die Unterhaltungsliste und der Chat-Badge werden entsprechend aktualisiert).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
+| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/viewed"
+```
+
+## `GET /api/v1/chat/conversations/{id}/memory` {#get-chat-conversations-id-memory}
+
+Die Gedächtnisnotizen der Unterhaltung (Markdown) und die Angabe, ob diese an das Modell weitergegeben werden.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/memory"
+```
+
+## `PUT /api/v1/chat/conversations/{id}/memory` {#put-chat-conversations-id-memory}
+
+Schalte das Gedächtnis der Unterhaltung ein oder aus und/oder ersetze seinen Markdown-Inhalt (ein leerer Text löscht den Inhalt). Werte, die wie Geheimnisse aussehen, werden vor dem Speichern ersetzt (redacted=true in der Antwort); höchstens 20,000 Zeichen.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
+| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`UpdateMemoryRequest`](#schema-updatememoryrequest) |
+
+Beispiel (Das Gedächtnis ersetzen):
+
+```json
+{
+  "enabled": true,
+  "memory": "- Our main database is PostgreSQL 16.\n- Answer in short bullet points."
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled":true,"memory":"- Our main database is PostgreSQL 16.\n- Answer in short bullet points."}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/memory"
+```
+
+## `GET /api/v1/chat/conversations/{id}/memory.md` {#get-chat-conversations-id-memory-md}
+
+Exportiere das Gedächtnis der Unterhaltung als Markdown-Datei.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `text/markdown`: string |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/memory.md"
+```
+
+## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal` {#post-chat-conversations-id-messages-messageid-memory-proposal}
+
+Übernimm die Notiz, die eine Antwort für das Gedächtnis vorschlägt (nach einer Frage wie „merke dir, dass ...“): Die Notiz wird angehängt und das Gedächtnis eingeschaltet.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
+| `messageId` | Pfad | integer (int64) | ja |  | ID der Nachricht (der Antwort) innerhalb der Unterhaltung.<br/>Bereich: 1 bis zum Serverlimit. |
+| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/memory-proposal"
+```
+
+## `DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal` {#delete-chat-conversations-id-messages-messageid-memory-proposal}
+
+Verwirf eine vorgeschlagene Gedächtnisnotiz (es wird nichts gespeichert).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
+| `messageId` | Pfad | integer (int64) | ja |  | ID der Nachricht (der Antwort) innerhalb der Unterhaltung.<br/>Bereich: 1 bis zum Serverlimit. |
+| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Antwortinhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/memory-proposal"
+```
+
+## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent` {#post-chat-conversations-id-messages-messageid-consent}
+
+Erlaube (allow=true; projectIds: einige der aufgeführten Projekte, null oder leer = alle lesbaren Projekte; once=true: nur für diese Antwort, wird nicht gespeichert) oder lehne eine offene Zugriffsanfrage ab („consent-required“). Beim Erlauben werden die Berechtigungen erneut geprüft und die Unterhaltung mit diesem Geltungsbereich auf „Meine Projekte“ umgestellt (bei einmaliger Erlaubnis bleibt der Geltungsbereich der Unterhaltung unverändert); lasse die Frage anschliessend mit consentMessageId über POST .../messages erneut beantworten.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` mit der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
+| `messageId` | Pfad | integer (int64) | ja |  | ID der Nachricht (der Antwort) innerhalb der Unterhaltung.<br/>Bereich: 1 bis zum Serverlimit. |
+| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`ChatConsentRequest`](#schema-chatconsentrequest) |
+
+Beispiel (Das Durchsuchen zweier Projekte erlauben):
+
+```json
+{
+  "allow": true,
+  "projectIds": [
+    "shop-backend",
+    "shop-docs"
+  ],
+  "once": false
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatConversationDetails`](#schema-chatconversationdetails) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht authentifiziert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Zugriff verweigert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"allow":true,"projectIds":["shop-backend","shop-docs"],"once":false}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/consent"
+```
+
+## `PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback` {#put-chat-conversations-id-messages-messageid-feedback}
+
+Bewerte eine Antwort als hilfreich ('up') oder nicht hilfreich ('down'); ein leerer Wert entfernt die Bewertung.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standard | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | string (uuid) | ja |  | ID der Unterhaltung. |
+| `messageId` | Pfad | integer (int64) | ja |  | ID der Nachricht (der Antwort) innerhalb der Unterhaltung.<br/>Bereich: 1 bis zum Serverlimit. |
+| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+
+**Anfragetext** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`ChatFeedbackRequest`](#schema-chatfeedbackrequest) |
+
+Beispiel (Hilfreich):
+
+```json
+{
+  "feedback": "up"
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Antworttext |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatMessageView`](#schema-chatmessageview) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"feedback":"up"}' \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages/128/feedback"
+```
+
+## `GET /api/v1/chat/memory` {#get-chat-memory}
+
+Das Gedächtnis des aufrufenden Benutzers für alle Unterhaltungen (wird nur verwendet, solange ein Administrator das Benutzergedächtnis zulässt).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Antworttext |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/memory"
+```
+
+## `PUT /api/v1/chat/memory` {#put-chat-memory}
+
+Aktiviere oder deaktiviere das Gedächtnis des aufrufenden Benutzers für alle Unterhaltungen und/oder ersetze dessen Markdown-Inhalt (geschwärzt, höchstens 20,000 Zeichen).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standard | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | string, einer von `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browsersitzung: Zustandsändernde Anfragen müssen genau diesen Header und Wert senden (hier vorausgefüllt). |
+
+**Anfragetext** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`UpdateMemoryRequest`](#schema-updatememoryrequest) |
+
+Beispiel (Gedächtnis ersetzen):
+
+```json
+{
+  "enabled": true,
+  "memory": "- Our main database is PostgreSQL 16.\n- Answer in short bullet points."
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Antworttext |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatMemoryView`](#schema-chatmemoryview) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled":true,"memory":"- Our main database is PostgreSQL 16.\n- Answer in short bullet points."}' \
+  "http://127.0.0.1:5184/api/v1/chat/memory"
+```
+
+## `GET /api/v1/chat/memory.md` {#get-chat-memory-md}
+
+Exportiere das Gedächtnis des aufrufenden Benutzers für alle Unterhaltungen als Markdown-Datei.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Antworttext |
+|---|---|---|
+| `200` | OK | `text/markdown`: string |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/memory.md"
+```
+
+## `GET /api/v1/chat/usage` {#get-chat-usage}
+
+Die eigene Chat-Nutzung des aufrufenden Benutzers (Unterhaltungen, Fragen, Token, Token pro Sekunde, Latenz, Fehler, Bewertungen, Tool-Aufrufe, Websuchen) pro Modell und Tag.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standard | Beschreibung |
+|---|---|---|---|---|---|
+| `range` | Abfrage | string | nein | `30d` | Zeitfenster, das jetzt endet (oder übergib stattdessen from und to).<br/>Übliche Werte:<br/>- `1h`: Letzte Stunde<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `365d`: Letztes Jahr |
+| `model` | Abfrage | string | nein |  | Nur dieses Chat-Modell (Modell-ID). |
+| `from` | Abfrage | string (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
+| `to` | Abfrage | string (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+
+**Antworten**
+
+| Status | Bedeutung | Antworttext |
+|---|---|---|
+| `200` | OK | `application/json`: [`ChatUsageReport`](#schema-chatusagereport) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/usage"
+```
+
+## `GET /api/v1/chat/usage.csv` {#get-chat-usage-csv}
+
+Die eigene Chat-Nutzung des aufrufenden Benutzers pro Tag und Modell als CSV (ohne Frage- oder Antworttext).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer. Endpunkte eines Projekts prüfen auch die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | Nur Browsersitzung (Cookie `ContextIndex.Auth`): API-Schlüssel und OAuth-Token erhalten `403` |
+| Anfragelimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standard | Beschreibung |
+|---|---|---|---|---|---|
+| `range` | Abfrage | string | nein | `30d` | Zeitfenster, das jetzt endet (oder übergib stattdessen from und to).<br/>Übliche Werte:<br/>- `1h`: Letzte Stunde<br/>- `24h`: Letzte 24 Stunden<br/>- `7d`: Letzte 7 Tage<br/>- `30d`: Letzte 30 Tage<br/>- `90d`: Letzte 90 Tage<br/>- `365d`: Letztes Jahr |
+| `model` | Abfrage | string | nein |  | Nur dieses Chat-Modell (Modell-ID). |
+| `from` | Abfrage | string (date-time) | nein |  | Beginn des Zeitfensters (ISO 8601, UTC empfohlen). |
+| `to` | Abfrage | string (date-time) | nein |  | Ende des Zeitfensters (ISO 8601); standardmässig jetzt. |
+
+**Antworten**
+
+| Status | Bedeutung | Antworttext |
+|---|---|---|
+| `200` | OK | `text/csv`: string |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/chat/usage.csv"
+```
+
+## Schemata {#schemas}
+
+Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
+
+### `AskRequest` {#schema-askrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `question` | Zeichenfolge | nein |  |
+| `regenerate` | boolesch | nein |  |
+| `uiLanguage` | Zeichenfolge, null zulässig | nein |  |
+| `consentMessageId` | Ganzzahl (int64), null zulässig | nein |  |
+
+### `ChatAttribution` {#schema-chatattribution}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `origin` | Zeichenfolge | ja |  |
+| `paragraphs` | Array von [`ChatParagraphAttribution`](#schema-chatparagraphattribution) | nein |  |
+| `projects` | Array von [`ChatOriginProject`](#schema-chatoriginproject) | nein |  |
+| `domains` | Array von Zeichenfolgen | nein |  |
+| `memory` | boolesch | nein |  |
+| `projectData` | boolesch | nein |  |
+| `modelKnowledge` | boolesch | nein |  |
+| `projectSearch` | boolesch | nein |  |
+| `webSearch` | boolesch | nein |  |
+| `noProjectEvidence` | boolesch | nein |  |
+| `noWebResults` | boolesch | nein |  |
+
+### `ChatCitation` {#schema-chatcitation}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `documentId` | Ganzzahl (int64) | ja |  |
+| `source` | Zeichenfolge | ja |  |
+| `path` | Zeichenfolge | ja |  |
+| `startLine` | Ganzzahl (int32) | ja |  |
+| `endLine` | Ganzzahl (int32) | ja |  |
+| `occurrences` | Ganzzahl (int32) | ja |  |
+
+### `ChatConsent` {#schema-chatconsent}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `state` | Zeichenfolge | nein |  |
+| `reason` | Zeichenfolge | nein |  |
+| `projects` | Array von [`ChatConsentProject`](#schema-chatconsentproject) | nein |  |
+| `access` | Array von Zeichenfolgen | nein |  |
+| `allowedProjectIds` | Array von Zeichenfolgen | nein |  |
+| `allProjects` | boolesch | nein |  |
+| `decidedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+
+### `ChatConsentProject` {#schema-chatconsentproject}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `name` | Zeichenfolge | ja |  |
+
+### `ChatConsentRequest` {#schema-chatconsentrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `allow` | boolesch | nein |  |
+| `projectIds` | Array von Zeichenfolgen, null zulässig | nein |  |
+| `once` | boolesch | nein |  |
+
+### `ChatConversationDetails` {#schema-chatconversationdetails}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `conversation` | [`ChatConversationSummary`](#schema-chatconversationsummary) | ja |  |
+| `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions) | nein |  |
+| `messages` | Array von [`ChatMessageView`](#schema-chatmessageview) | nein |  |
+| `modelUnavailable` | boolesch | nein |  |
+
+### `ChatConversationSummary` {#schema-chatconversationsummary}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge (uuid) | ja |  |
+| `title` | Zeichenfolge | ja |  |
+| `model` | Zeichenfolge, null zulässig | ja |  |
+| `scopeMode` | Zeichenfolge | ja |  |
+| `projectIds` | Array von Zeichenfolgen | ja |  |
+| `createdAt` | Zeichenfolge (date-time) | ja |  |
+| `updatedAt` | Zeichenfolge (date-time) | ja |  |
+| `messageCount` | Ganzzahl (int32) | ja |  |
+| `projectSearch` | boolesch | nein |  |
+| `webSearch` | boolesch | nein |  |
+| `memoryEnabled` | boolesch | nein |  |
+| `showReasoning` | boolesch | nein |  |
+| `generating` | boolesch | nein |  |
+| `lastAnswerStatus` | Zeichenfolge, null zulässig | nein |  |
+| `lastAnswerAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `unseen` | boolesch | nein |  |
+
+### `ChatEvidence` {#schema-chatevidence}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `projectName` | Zeichenfolge, null zulässig | nein |  |
+| `documentId` | Ganzzahl (int64) | ja |  |
+| `chunkId` | Ganzzahl (int64) | nein |  |
+| `source` | Zeichenfolge | ja |  |
+| `path` | Zeichenfolge | ja |  |
+| `title` | Zeichenfolge, null zulässig | nein |  |
+| `headingPath` | Zeichenfolge, null zulässig | nein |  |
+| `startLine` | Ganzzahl (int32) | nein |  |
+| `endLine` | Ganzzahl (int32) | nein |  |
+| `text` | Zeichenfolge | ja |  |
+| `matchedBy` | Zeichenfolge | ja |  |
+| `score` | Zahl (double) | nein |  |
+| `branch` | Zeichenfolge, null zulässig | nein |  |
+| `commit` | Zeichenfolge, null zulässig | nein |  |
+| `uncommitted` | boolesch | nein |  |
+| `reason` | Zeichenfolge, null zulässig | nein |  |
+| `estimatedTokens` | Ganzzahl (int32) | nein |  |
+| `truncated` | boolesch | nein |  |
+| `redacted` | boolesch | nein |  |
+| `citation` | Zeichenfolge | nein |  |
+
+### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `feedback` | Zeichenfolge, null zulässig | nein |  |
+
+### `ChatGenerationOptions` {#schema-chatgenerationoptions}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `temperature` | Zahl (double), null zulässig | nein |  |
+| `maxOutputTokens` | Ganzzahl (int32), null zulässig | nein |  |
+| `contextBudgetTokens` | Ganzzahl (int32), null zulässig | nein |  |
+| `maxEvidence` | Ganzzahl (int32), null zulässig | nein |  |
+| `historyTurns` | Ganzzahl (int32), null zulässig | nein |  |
+
+### `ChatLoadReason` {#schema-chatloadreason}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `kind` | Zeichenfolge | ja |  |
+| `idleMinutes` | Ganzzahl (int32), null zulässig | nein |  |
+| `schedule` | Zeichenfolge, null zulässig | nein |  |
+
+### `ChatMemorySource` {#schema-chatmemorysource}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `scope` | Zeichenfolge | ja |  |
+| `text` | Zeichenfolge | ja |  |
+| `estimatedTokens` | Ganzzahl (int32) | nein |  |
+| `truncated` | boolesch | nein |  |
+
+### `ChatMemoryView` {#schema-chatmemoryview}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `scope` | Zeichenfolge | ja |  |
+| `enabled` | boolesch | nein |  |
+| `memory` | Zeichenfolge | nein |  |
+| `updatedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `allowed` | boolesch | nein |  |
+| `redacted` | boolesch | nein |  |
+| `maxLength` | Ganzzahl (int32) | nein |  |
+
+### `ChatMessageView` {#schema-chatmessageview}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Ganzzahl (int64) | ja |  |
+| `role` | Zeichenfolge | ja |  |
+| `content` | Zeichenfolge | ja |  |
+| `status` | Zeichenfolge | ja |  |
+| `error` | Zeichenfolge, null zulässig | nein |  |
+| `model` | Zeichenfolge, null zulässig | nein |  |
+| `evidence` | Array von [`ChatEvidence`](#schema-chatevidence) | nein |  |
+| `citations` | Array von [`ChatCitation`](#schema-chatcitation) | nein |  |
+| `invalidCitations` | Array von Zeichenfolgen | nein |  |
+| `warnings` | Array von Zeichenfolgen | nein |  |
+| `projectIds` | Array von Zeichenfolgen | nein |  |
+| `webSources` | Array von [`ChatWebSource`](#schema-chatwebsource) | nein |  |
+| `memory` | Array von [`ChatMemorySource`](#schema-chatmemorysource) | nein |  |
+| `projectData` | Array von [`ChatProjectData`](#schema-chatprojectdata) | nein |  |
+| `reasoning` | Zeichenfolge, null zulässig | nein |  |
+| `reasoningMs` | Ganzzahl (int32) | nein |  |
+| `consent` | [`ChatConsent`](#schema-chatconsent), null zulässig | nein |  |
+| `attribution` | [`ChatAttribution`](#schema-chatattribution), null zulässig | nein |  |
+| `memoryProposal` | Zeichenfolge, null zulässig | nein |  |
+| `feedback` | Zeichenfolge, null zulässig | nein |  |
+| `promptTokens` | Ganzzahl (int32) | nein |  |
+| `completionTokens` | Ganzzahl (int32) | nein |  |
+| `durationMs` | Ganzzahl (int32) | nein |  |
+| `firstTokenMs` | Ganzzahl (int32) | nein |  |
+| `accelerator` | Zeichenfolge, null zulässig | nein |  |
+| `createdAt` | Zeichenfolge (date-time) | nein |  |
+| `evidenceHidden` | boolesch | nein |  |
+| `tokensPerSecond` | Zahl (double) | nein |  |
+
+### `ChatModelAlternative` {#schema-chatmodelalternative}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `ref` | Zeichenfolge | ja |  |
+| `displayName` | Zeichenfolge | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `running` | Ganzzahl (int32) | nein |  |
+
+### `ChatModelOption` {#schema-chatmodeloption}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `ref` | Zeichenfolge | ja |  |
+| `displayName` | Zeichenfolge | ja |  |
+| `provider` | Zeichenfolge | ja |  |
+| `available` | boolesch | nein |  |
+| `message` | Zeichenfolge, null zulässig | nein |  |
+| `contextLength` | Ganzzahl (int32), null zulässig | nein |  |
+| `remote` | boolesch | nein |  |
+| `resourceWarning` | Zeichenfolge, null zulässig | nein |  |
+| `reasoning` | boolesch | nein |  |
+| `reasoningSwitch` | boolesch | nein |  |
+| `tools` | boolesch | nein |  |
+| `load` | [`ModelLoadState`](#schema-modelloadstate), null zulässig | nein |  |
+
+### `ChatOriginProject` {#schema-chatoriginproject}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `name` | Zeichenfolge | ja |  |
+
+### `ChatParagraphAttribution` {#schema-chatparagraphattribution}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `index` | Ganzzahl (int32) | nein |  |
+| `start` | Ganzzahl (int32) | nein |  |
+| `length` | Ganzzahl (int32) | nein |  |
+| `kind` | Zeichenfolge | ja |  |
+| `origin` | Zeichenfolge | ja |  |
+| `citations` | Array von Zeichenfolgen | nein |  |
+| `invalidCitations` | Array von Zeichenfolgen | nein |  |
+| `projects` | Array von Zeichenfolgen | nein |  |
+| `domains` | Array von Zeichenfolgen | nein |  |
+| `memory` | boolesch | nein |  |
+| `projectData` | boolesch | nein |  |
+| `inherited` | boolesch | nein |  |
+
+### `ChatProjectData` {#schema-chatprojectdata}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `tool` | Zeichenfolge | ja |  |
+| `trigger` | Zeichenfolge | nein |  |
+| `projectId` | Zeichenfolge, null zulässig | nein |  |
+| `projectName` | Zeichenfolge, null zulässig | nein |  |
+| `projectIds` | Array von Zeichenfolgen | nein |  |
+| `arguments` | Zeichenfolge, null zulässig | nein |  |
+| `subject` | Zeichenfolge, null zulässig | nein |  |
+| `text` | Zeichenfolge | ja |  |
+| `resultCount` | Ganzzahl (int32) | nein |  |
+| `error` | Zeichenfolge, null zulässig | nein |  |
+| `durationMs` | Ganzzahl (int32) | nein |  |
+| `estimatedTokens` | Ganzzahl (int32) | nein |  |
+| `truncated` | boolesch | nein |  |
+| `redacted` | boolesch | nein |  |
+
+### `ChatStatus` {#schema-chatstatus}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `enabled` | boolesch | nein |  |
+| `allowedByConfiguration` | boolesch | nein |  |
+| `defaultModel` | Zeichenfolge, null zulässig | nein |  |
+| `models` | Array von [`ChatModelOption`](#schema-chatmodeloption) | nein |  |
+| `defaults` | [`ChatGenerationOptions`](#schema-chatgenerationoptions) | nein |  |
+| `contextLength` | Ganzzahl (int32) | nein |  |
+| `retentionDays` | Ganzzahl (int32) | nein |  |
+| `warnings` | Array von Zeichenfolgen | nein |  |
+| `defaultProjectSearch` | boolesch | nein |  |
+| `defaultWebSearch` | boolesch | nein |  |
+| `webSearchAvailable` | boolesch | nein |  |
+| `webSearchProvider` | Zeichenfolge, null zulässig | nein |  |
+| `webSearchHost` | Zeichenfolge, null zulässig | nein |  |
+| `preferredModel` | Zeichenfolge, null zulässig | nein |  |
+| `preferredShowReasoning` | boolesch | nein |  |
+| `limits` | [`ChatUserLimits`](#schema-chatuserlimits) | nein |  |
+| `conversationMemoryAllowed` | boolesch | nein |  |
+| `userMemoryAllowed` | boolesch | nein |  |
+| `defaultShowReasoning` | boolesch | nein |  |
+| `webSearchCanBeEnabled` | boolesch | nein |  |
+| `projectTools` | boolesch | nein |  |
+| `unloadIdleForRoom` | boolesch | nein |  |
+
+### `ChatStreamEvent` {#schema-chatstreamevent}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `type` | Zeichenfolge | ja |  |
+| `conversationId` | Zeichenfolge (uuid) | nein |  |
+| `text` | Zeichenfolge, null zulässig | nein |  |
+| `evidence` | Array von [`ChatEvidence`](#schema-chatevidence), null zulässig | nein |  |
+| `webSources` | Array von [`ChatWebSource`](#schema-chatwebsource), null zulässig | nein |  |
+| `projectData` | [`ChatProjectData`](#schema-chatprojectdata), null zulässig | nein |  |
+| `queuePosition` | Ganzzahl (int32), null zulässig | nein |  |
+| `parallelChats` | Ganzzahl (int32), null zulässig | nein |  |
+| `ownParallelChats` | boolesch, null zulässig | nein |  |
+| `serverLimit` | boolesch, null zulässig | nein |  |
+| `loadReason` | [`ChatLoadReason`](#schema-chatloadreason), null zulässig | nein |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), null zulässig | nein |  |
+| `model` | Zeichenfolge, null zulässig | nein |  |
+| `projectIds` | Array von Zeichenfolgen, null zulässig | nein |  |
+| `warnings` | Array von Zeichenfolgen, null zulässig | nein |  |
+| `message` | [`ChatMessageView`](#schema-chatmessageview), null zulässig | nein |  |
+| `error` | Zeichenfolge, null zulässig | nein |  |
+| `code` | Zeichenfolge, null zulässig | nein |  |
+| `alternatives` | Array von [`ChatModelAlternative`](#schema-chatmodelalternative), null zulässig | nein |  |
+| `consent` | [`ChatConsent`](#schema-chatconsent), null zulässig | nein |  |
+
+### `ChatUsageDay` {#schema-chatusageday}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `day` | Zeichenfolge (date-time) | ja |  |
+| `questions` | Ganzzahl (int64) | ja |  |
+| `promptTokens` | Ganzzahl (int64) | ja |  |
+| `completionTokens` | Ganzzahl (int64) | ja |  |
+| `errors` | Ganzzahl (int64) | ja |  |
+
+### `ChatUsageGroup` {#schema-chatusagegroup}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja |  |
+| `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | ja |  |
+
+### `ChatUsageReport` {#schema-chatusagereport}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `range` | Zeichenfolge | ja |  |
+| `from` | Zeichenfolge (date-time) | nein |  |
+| `to` | Zeichenfolge (date-time) | nein |  |
+| `totals` | [`ChatUsageTotals`](#schema-chatusagetotals) | ja |  |
+| `byUser` | Array von [`ChatUsageGroup`](#schema-chatusagegroup) | nein |  |
+| `byModel` | Array von [`ChatUsageGroup`](#schema-chatusagegroup) | nein |  |
+| `byDay` | Array von [`ChatUsageDay`](#schema-chatusageday) | nein |  |
+| `ownOnly` | boolesch | nein |  |
+| `models` | Array von Zeichenfolgen | nein |  |
+| `truncated` | boolesch | nein |  |
+
+### `ChatUsageTotals` {#schema-chatusagetotals}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `conversations` | Ganzzahl (int64) | nein |  |
+| `questions` | Ganzzahl (int64) | nein |  |
+| `promptTokens` | Ganzzahl (int64) | nein |  |
+| `completionTokens` | Ganzzahl (int64) | nein |  |
+| `totalTokens` | Ganzzahl (int64) | nein |  |
+| `tokensPerSecond` | Zahl (double) | nein |  |
+| `averageLatencyMs` | Zahl (double) | nein |  |
+| `p95LatencyMs` | Zahl (double) | nein |  |
+| `averageFirstTokenMs` | Zahl (double) | nein |  |
+| `errors` | Ganzzahl (int64) | nein |  |
+| `stopped` | Ganzzahl (int64) | nein |  |
+| `feedbackUp` | Ganzzahl (int64) | nein |  |
+| `feedbackDown` | Ganzzahl (int64) | nein |  |
+| `toolCalls` | Ganzzahl (int64) | nein |  |
+| `webSearches` | Ganzzahl (int64) | nein |  |
+| `reasoningAnswers` | Ganzzahl (int64) | nein |  |
+| `users` | Ganzzahl (int32) | nein |  |
+
+### `ChatUserLimits` {#schema-chatuserlimits}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `maxOutputTokens` | Ganzzahl (int32) | nein |  |
+| `maxContextBudgetTokens` | Ganzzahl (int32) | nein |  |
+| `maxEvidence` | Ganzzahl (int32) | nein |  |
+| `maxHistoryTurns` | Ganzzahl (int32) | nein |  |
+
+### `ChatWebSource` {#schema-chatwebsource}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `url` | Zeichenfolge | ja |  |
+| `domain` | Zeichenfolge | ja |  |
+| `title` | Zeichenfolge, null zulässig | nein |  |
+| `snippet` | Zeichenfolge, null zulässig | nein |  |
+| `text` | Zeichenfolge | ja |  |
+| `fetched` | boolesch | nein |  |
+| `fetchError` | Zeichenfolge, null zulässig | nein |  |
+| `provider` | Zeichenfolge, null zulässig | nein |  |
+| `estimatedTokens` | Ganzzahl (int32) | nein |  |
+| `truncated` | boolesch | nein |  |
+| `redacted` | boolesch | nein |  |
+| `retrievedAt` | Zeichenfolge (date-time) | nein |  |
+
+### `CreateConversationRequest` {#schema-createconversationrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `title` | Zeichenfolge, null zulässig | nein |  |
+| `model` | Zeichenfolge, null zulässig | nein |  |
+| `scopeMode` | Zeichenfolge | nein |  |
+| `projectIds` | Array von Zeichenfolgen, null zulässig | nein |  |
+| `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions), null zulässig | nein |  |
+| `projectSearch` | boolesch, null zulässig | nein |  |
+| `webSearch` | boolesch, null zulässig | nein |  |
+| `showReasoning` | boolesch, null zulässig | nein |  |
+
+### `DeletedCount` {#schema-deletedcount}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `deleted` | Ganzzahl (int32) | ja |  |
+
+### `ModelLoadProgress` {#schema-modelloadprogress}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `phase` | Zeichenfolge | ja |  |
+| `percent` | Ganzzahl (int32) | nein |  |
+| `fraction` | Zahl (double) | nein |  |
+| `estimated` | boolesch | nein |  |
+| `elapsedSeconds` | Zahl (double) | nein |  |
+| `remainingSeconds` | Zahl (double), null zulässig | nein |  |
+| `selfTest` | boolesch | nein |  |
+| `instanceId` | Zeichenfolge, null zulässig | nein |  |
+| `totalLayers` | Ganzzahl (int32), null zulässig | nein |  |
+| `gpuLayers` | Ganzzahl (int32), null zulässig | nein |  |
+
+### `ModelLoadState` {#schema-modelloadstate}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `state` | Zeichenfolge | ja |  |
+| `running` | Ganzzahl (int32) | ja |  |
+| `queued` | Ganzzahl (int32) | ja |  |
+| `maxParallel` | Ganzzahl (int32) | ja |  |
+| `device` | Zeichenfolge, null zulässig | nein |  |
+| `onCpu` | boolesch | nein |  |
+| `memoryBytes` | Ganzzahl (int64), null zulässig | nein |  |
+| `autoLoad` | boolesch, null zulässig | nein |  |
+| `lastLoadMs` | Ganzzahl (int32), null zulässig | nein |  |
+| `error` | Zeichenfolge, null zulässig | nein |  |
+| `serverRunning` | Ganzzahl (int32) | nein |  |
+| `serverMaxConcurrent` | Ganzzahl (int32) | nein |  |
+| `loadProgress` | [`ModelLoadProgress`](#schema-modelloadprogress), null zulässig | nein |  |
+
+### `UpdateConversationRequest` {#schema-updateconversationrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `title` | Zeichenfolge, null zulässig | nein |  |
+| `model` | Zeichenfolge, null zulässig | nein |  |
+| `scopeMode` | Zeichenfolge, null zulässig | nein |  |
+| `projectIds` | Array von Zeichenfolgen, null zulässig | nein |  |
+| `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions), null zulässig | nein |  |
+| `projectSearch` | boolesch, null zulässig | nein |  |
+| `webSearch` | boolesch, null zulässig | nein |  |
+| `showReasoning` | boolesch, null zulässig | nein |  |
+
+### `UpdateMemoryRequest` {#schema-updatememoryrequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `enabled` | boolesch, null zulässig | nein |  |
+| `memory` | Zeichenfolge, null zulässig | nein |  |
+
+{/* END GENERATED API REFERENCE */}
