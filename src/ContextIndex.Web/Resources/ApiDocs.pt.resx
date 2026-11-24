@@ -95,7 +95,6 @@
   <data name="Ask_a_question_3a533d7e" xml:space="preserve"><value>Fazer uma pergunta</value></data>
   <data name="Ask_a_question_or_6ba5d7f6" xml:space="preserve"><value>Fazer uma pergunta (ou regenerate=true: substituir a última resposta); a resposta é transmitida como server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done | error).</value></data>
   <data name="Audit_events_to_return_771278e2" xml:space="preserve"><value>Eventos de auditoria a devolver (mais recentes primeiro, 1-2000).</value></data>
-  <data name="Audit_log_newest_first_b8e3c9d4" xml:space="preserve"><value>Registo de auditoria (mais recentes primeiro).</value></data>
   <data name="Authenticated_but_the_role_ca1b845e" xml:space="preserve"><value>Autenticado, mas falta a função, a permissão no projeto, a sessão ou o cabeçalho CSRF</value></data>
   <data name="Automatic_d461a493" xml:space="preserve"><value>Automático</value></data>
   <data name="Automatic_default_GPU_351fcb3b" xml:space="preserve"><value>Automático (GPU predefinida)</value></data>
@@ -778,4 +777,19 @@ servidor e respondidos com um **500** genérico.</value></data>
   <data name="The_Location_header_points_fbbd762f" xml:space="preserve"><value>O cabeçalho Location aponta para GET /api/v1/monitoring/indexing/runs/{runId}: o estado, os tempos e o progresso em direto da execução.</value></data>
   <data name="One_reference_query_with_193de5e0" xml:space="preserve"><value>Uma consulta de referência com a sua última avaliação; a Location de uma consulta de referência criada.</value></data>
   <data name="One_system_webhook_never_4f4fa432" xml:space="preserve"><value>Um webhook do sistema (nunca o URL nem os segredos); a Location de um webhook criado.</value></data>
+  <data name="Audit_log_newest_first_365ce810" xml:space="preserve"><value>Registo de auditoria (mais recentes primeiro), filtrável por ator, ação, área, canal, alvo e hora.</value></data>
+  <data name="actor_target_part_of_d645a0b4" xml:space="preserve"><value>actor, target: parte do texto (sem distinção de maiúsculas; actor também corresponde exatamente ao id do utilizador); action: uma ação do catálogo (também encontra entradas guardadas com o nome anterior a uma mudança de nome) ou parte de um nome; area: user, project, chat, ...; channel: ui|api|mcp|cli|system; from/to: UTC (to exclusivo); failuresOnly=true. X-Total-Count contém o número de resultados.</value></data>
+  <data name="Export_the_audit_log_151143e3" xml:space="preserve"><value>Exporta o registo de auditoria em CSV (predefinição) ou JSON com os filtros de GET /admin/audit (mais recentes primeiro, no máximo 100 000 entradas; auditado).</value></data>
+  <data name="AuditRetentionDays_0_the_default_17deb4ae" xml:space="preserve"><value>AuditRetentionDays: 0 (predefinição) mantém as entradas de auditoria para sempre. Ativar a sua eliminação automática, ou encurtá-la, requer a segunda confirmação confirmAuditCleanup=true (sem ela: 400 em AuditRetentionDays); a alteração e cada limpeza são auditadas.</value></data>
+  <data name="Only_entries_whose_actor_0643975b" xml:space="preserve"><value>Apenas entradas cujo ator contém este texto ou cujo id de utilizador é este valor.</value></data>
+  <data name="A_catalog_action_also_269d74ee" xml:space="preserve"><value>Uma ação do catálogo (também o seu nome antes de uma mudança de nome) ou parte do nome de uma ação.</value></data>
+  <data name="Every_action_of_an_234dafba" xml:space="preserve"><value>Todas as ações de uma área (user, project, chat, ...).</value></data>
+  <data name="Only_entries_that_arrived_8f01cbde" xml:space="preserve"><value>Apenas entradas que chegaram por este canal.</value></data>
+  <data name="User_interface_493fbaf2" xml:space="preserve"><value>Interface do utilizador</value></data>
+  <data name="MCP_53f13ae9" xml:space="preserve"><value>MCP</value></data>
+  <data name="Command_line_tool_b616e6d2" xml:space="preserve"><value>Ferramenta de linha de comandos</value></data>
+  <data name="Scheduler_background_services_and_71ada2af" xml:space="preserve"><value>Agendador, serviços em segundo plano e arranque</value></data>
+  <data name="Only_entries_whose_target_83ffe516" xml:space="preserve"><value>Apenas entradas cujo alvo contém este texto.</value></data>
+  <data name="Only_failed_actions_6b18f309" xml:space="preserve"><value>Apenas ações falhadas.</value></data>
+  <data name="Second_confirmation_for_turning_98258682" xml:space="preserve"><value>Segunda confirmação para ativar ou encurtar a eliminação automática das entradas de auditoria (AuditRetentionDays).</value></data>
 </root>

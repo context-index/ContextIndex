@@ -68,7 +68,7 @@ public sealed class AuthenticatorAppBrowserTests(SignInMethodsServerFixture fixt
         var store = sp.GetRequiredService<SignInPolicyStore>();
         var policy = (await store.GetAsync()).Clone();
         change(policy);
-        await store.SaveAsync(policy, "e2e", null, "test");
+        await store.SaveAsync(policy, "e2e", null);
     });
 
     [Fact]
@@ -314,8 +314,8 @@ public sealed class PasskeyBrowserTests(PasskeyServerFixture fixture, Playwright
             var audit = await Server.WithScopeAsync(async sp => await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
                 sp.GetRequiredService<IIdentityDb>().AuditEvents.Where(e => e.Target == "pia" || e.Actor == "pia")));
             Assert.Contains(audit, e => e.Action == "user.sign-in-method-added" && e.Details!.Contains("kind=passkey; name=Laptop", StringComparison.Ordinal));
-            Assert.Contains(audit, e => e.Action == "login.succeeded" && e.Details == "factors: passkey; channel=ui");
-            Assert.Contains(audit, e => e.Action == "login.succeeded" && e.Details == "factors: password + passkey; channel=ui");
+            Assert.Contains(audit, e => e.Action == "login.succeeded" && e.Details == "factors: passkey");
+            Assert.Contains(audit, e => e.Action == "login.succeeded" && e.Details == "factors: password + passkey");
             Assert.Contains(audit, e => e.Action == "user.reauthenticated" && e.Details!.Contains("passkey", StringComparison.Ordinal));
 
             // Rename and remove the passkey (stored by ASP.NET Core Identity).
@@ -413,7 +413,7 @@ public sealed class CodeMethodBrowserTests(CodeMethodsServerFixture fixture, Pla
         var policy = (await store.GetAsync()).Clone();
         policy.AllowSms = sms;
         policy.AllowSignInLinks = links;
-        await store.SaveAsync(policy, "e2e", null, "test");
+        await store.SaveAsync(policy, "e2e", null);
     });
 
     private async Task PasswordAsync(string user, string password)

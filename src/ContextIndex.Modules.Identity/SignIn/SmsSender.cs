@@ -111,7 +111,7 @@ public sealed class SmsAdministration(SignInPolicyStore policies, ISmsSender sen
         await audit.WriteAsync(new AuditEvent
         {
             Actor = scope.DisplayName, ActorId = scope.UserId, Action = "sign-in.sms-tested", Target = sms.Provider, Success = result.Success,
-            Details = $"test SMS to {PhoneNumbers.Mask(number)}" + (result.Success ? "" : ": " + result.Error) + $"; channel={scope.Channel}",
+            Details = $"test SMS to {PhoneNumbers.Mask(number)}" + (result.Success ? "" : ": " + result.Error) + $"",
         }, cancellationToken);
         return result;
     }
@@ -120,6 +120,6 @@ public sealed class SmsAdministration(SignInPolicyStore policies, ISmsSender sen
     public async Task SetSecretAsync(AccessScope scope, string name, string? value, CancellationToken cancellationToken)
     {
         if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.AdministratorRequired);
-        await policies.SetSecretAsync(name, value, scope.DisplayName, scope.UserId, scope.Channel ?? "ui", cancellationToken);
+        await policies.SetSecretAsync(name, value, scope.DisplayName, scope.UserId, cancellationToken);
     }
 }

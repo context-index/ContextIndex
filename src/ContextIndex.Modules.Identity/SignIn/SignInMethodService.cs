@@ -36,7 +36,7 @@ public sealed record SignInMethodCounts(int AuthenticatorApps, int Passkeys, int
 /// <summary>
 /// Sign-in methods of local accounts (docs/SECURITY.md, "Sign-in methods"): users add, rename and remove their second factors and passkeys
 /// after confirming their identity (current password, a passkey, or a sign-in within the last minutes), administrators see and reset them.
-/// Accounts of an identity provider have none (managed there). Every change is audited (<c>user.sign-in-method-*</c>) with the channel.
+/// Accounts of an identity provider have none (managed there). Every change and every refusal is audited (<c>user.sign-in-method-*</c>).
 /// </summary>
 public sealed class SignInMethodService(
     IIdentityDb db,
@@ -96,27 +96,31 @@ public sealed class SignInMethodService(
     {
         var user = await RequireUserAsync(scope);
         if (!UserService.PasswordChangeThrottle.Allows(user.Id, DateTimeOffset.UtcNow))
+        {
+            await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = user.Id, Action = "user.reauthentication-failed", Target = user.UserName,
+                Success = false, Details = "too many wrong current passwords (5 in 15 minutes)" }, cancellationToken);
             throw ValidationException.For("confirmPassword", ServiceMessages.PasswordChangeThrottled);
+        }
         if (!await users.CheckPasswordAsync(user, password ?? ""))
         {
             UserService.PasswordChangeThrottle.RecordFailure(user.Id, DateTimeOffset.UtcNow);
             await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = user.Id, Action = "user.reauthentication-failed", Target = user.UserName,
-                Success = false, Details = $"wrong current password; channel={scope.Channel}" }, cancellationToken);
+                Success = false, Details = "wrong current password" }, cancellationToken);
             throw ValidationException.For("confirmPassword", ServiceMessages.WrongCurrentPassword);
         }
         UserService.PasswordChangeThrottle.Reset(user.Id);
-        return await IssueAsync(user, "current password", scope.Channel ?? "ui", cancellationToken);
+        return await IssueAsync(user, "current password", cancellationToken);
     }
 
     /// <summary>A token after a passkey confirmed the identity (the web host verified the assertion for <paramref name="user"/>).</summary>
-    public Task<(string Token, DateTimeOffset ValidUntil)> ConfirmedWithPasskeyAsync(ApplicationUser user, string channel, CancellationToken cancellationToken) =>
-        IssueAsync(user, "passkey", channel, cancellationToken);
+    public Task<(string Token, DateTimeOffset ValidUntil)> ConfirmedWithPasskeyAsync(ApplicationUser user, CancellationToken cancellationToken) =>
+        IssueAsync(user, "passkey", cancellationToken);
 
-    private async Task<(string Token, DateTimeOffset ValidUntil)> IssueAsync(ApplicationUser user, string with, string channel, CancellationToken cancellationToken)
+    private async Task<(string Token, DateTimeOffset ValidUntil)> IssueAsync(ApplicationUser user, string with, CancellationToken cancellationToken)
     {
         var token = reauthentication.Issue(user.Id);
         await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "user.reauthenticated", Target = user.UserName,
-            Details = $"identity confirmed with the {with} for changes of the sign-in methods ({(int)ReauthenticationTokens.Lifetime.TotalMinutes} minutes); channel={channel}" },
+            Details = $"identity confirmed with the {with} for changes of the sign-in methods ({(int)ReauthenticationTokens.Lifetime.TotalMinutes} minutes)" },
             cancellationToken);
         return (token, reauthentication.Now + ReauthenticationTokens.Lifetime);
     }
@@ -146,7 +150,10 @@ public sealed class SignInMethodService(
     }
 
     /// <summary>Confirms the pending authenticator key with its first code and stores it (encrypted). Audited.</summary>
-    public async Task<SignInMethodInfo> AddAuthenticatorAsync(AccessScope scope, SignInProof? proof, string? name, string? code, CancellationToken cancellationToken)
+    public Task<SignInMethodInfo> AddAuthenticatorAsync(AccessScope scope, SignInProof? proof, string? name, string? code, CancellationToken cancellationToken) =>
+        RefusalsAsync(scope, "user.sign-in-method-add-failed", SignInMethodKinds.Totp, () => AddAuthenticatorCoreAsync(scope, proof, name, code, cancellationToken), cancellationToken);
+
+    private async Task<SignInMethodInfo> AddAuthenticatorCoreAsync(AccessScope scope, SignInProof? proof, string? name, string? code, CancellationToken cancellationToken)
     {
         var user = await RequireUserAsync(scope);
         RequireProof(user, proof);
@@ -158,8 +165,6 @@ public sealed class SignInMethodService(
         if (AuthenticatorApp.Verify(key, code, 0, DateTimeOffset.UtcNow) is not { } step)
         {
             SecondFactorService.Throttle.RecordFailure(user.Id, DateTimeOffset.UtcNow);
-            await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = user.Id, Action = "user.sign-in-method-add-failed", Target = user.UserName,
-                Success = false, Details = $"kind={SignInMethodKinds.Totp}; the first code was wrong; channel={scope.Channel}" }, cancellationToken);
             throw ValidationException.For("code", ServiceMessages.SignInCodeInvalid);
         }
         var method = new UserSignInMethod
@@ -177,7 +182,10 @@ public sealed class SignInMethodService(
     // ------------------------------------------------------------------ e-mail and SMS codes
 
     /// <summary>Sends a code to the account's e-mail address to set up e-mail codes. Returns the masked address.</summary>
-    public async Task<string> StartEmailAsync(AccessScope scope, SignInProof? proof, string culture, CancellationToken cancellationToken)
+    public Task<string> StartEmailAsync(AccessScope scope, SignInProof? proof, string culture, CancellationToken cancellationToken) =>
+        RefusalsAsync(scope, "user.sign-in-method-add-failed", SignInMethodKinds.Email, () => StartEmailCoreAsync(scope, proof, culture, cancellationToken), cancellationToken);
+
+    private async Task<string> StartEmailCoreAsync(AccessScope scope, SignInProof? proof, string culture, CancellationToken cancellationToken)
     {
         var user = await RequireUserAsync(scope);
         RequireProof(user, proof);
@@ -192,7 +200,10 @@ public sealed class SignInMethodService(
     }
 
     /// <summary>Sends a code by SMS to <paramref name="phoneNumber"/> to set up SMS codes. Returns the masked number.</summary>
-    public async Task<string> StartSmsAsync(AccessScope scope, SignInProof? proof, string? phoneNumber, string culture, CancellationToken cancellationToken)
+    public Task<string> StartSmsAsync(AccessScope scope, SignInProof? proof, string? phoneNumber, string culture, CancellationToken cancellationToken) =>
+        RefusalsAsync(scope, "user.sign-in-method-add-failed", SignInMethodKinds.Sms, () => StartSmsCoreAsync(scope, proof, phoneNumber, culture, cancellationToken), cancellationToken);
+
+    private async Task<string> StartSmsCoreAsync(AccessScope scope, SignInProof? proof, string? phoneNumber, string culture, CancellationToken cancellationToken)
     {
         var user = await RequireUserAsync(scope);
         RequireProof(user, proof);
@@ -220,7 +231,7 @@ public sealed class SignInMethodService(
         {
             Actor = scope.DisplayName, ActorId = user.Id, Action = "user.verification-code-sent", Target = user.UserName, Success = result.Success,
             Details = $"kind={kind}; to {(kind == SignInMethodKinds.Sms ? PhoneNumbers.Mask(target) : EmailMask.Mask(target))}" +
-                      (result.Success ? "" : "; sending failed: " + result.Error) + $"; channel={scope.Channel}",
+                      (result.Success ? "" : "; sending failed: " + result.Error),
         }, cancellationToken);
         if (!result.Success)
         {
@@ -233,7 +244,10 @@ public sealed class SignInMethodService(
     /// Confirms the code sent by <see cref="StartEmailAsync"/> or <see cref="StartSmsAsync"/> and stores the method. The code was sent only after a
     /// confirmation of identity, so it proves both the identity and the address. Audited.
     /// </summary>
-    public async Task<SignInMethodInfo> AddCodeMethodAsync(AccessScope scope, string kind, string? name, string? code, CancellationToken cancellationToken)
+    public Task<SignInMethodInfo> AddCodeMethodAsync(AccessScope scope, string kind, string? name, string? code, CancellationToken cancellationToken) =>
+        RefusalsAsync(scope, "user.sign-in-method-add-failed", kind, () => AddCodeMethodCoreAsync(scope, kind, name, code, cancellationToken), cancellationToken);
+
+    private async Task<SignInMethodInfo> AddCodeMethodCoreAsync(AccessScope scope, string kind, string? name, string? code, CancellationToken cancellationToken)
     {
         if (kind is not (SignInMethodKinds.Email or SignInMethodKinds.Sms)) throw ValidationException.For("kind", ServiceMessages.SignInMethodNotAllowed);
         var user = await RequireUserAsync(scope);
@@ -245,8 +259,6 @@ public sealed class SignInMethodService(
         if (!codes.Verify(key, code, out var target) || target is null)
         {
             SecondFactorService.Throttle.RecordFailure(user.Id, DateTimeOffset.UtcNow);
-            await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = user.Id, Action = "user.sign-in-method-add-failed", Target = user.UserName,
-                Success = false, Details = $"kind={kind}; wrong verification code; channel={scope.Channel}" }, cancellationToken);
             throw ValidationException.For("code", ServiceMessages.SignInCodeInvalid);
         }
         if (kind == SignInMethodKinds.Sms && await users.IsInRoleAsync(user, Roles.Administrator) && !await HasStrongFactorAsync(user.Id, cancellationToken))
@@ -262,7 +274,10 @@ public sealed class SignInMethodService(
     // ------------------------------------------------------------------ passkeys (stored by ASP.NET Core Identity)
 
     /// <summary>Stores a passkey the web host verified (attestation) for <paramref name="user"/>; audited.</summary>
-    public async Task<SignInMethodInfo> AddPasskeyAsync(AccessScope scope, ApplicationUser user, UserPasskeyInfo passkey, string? name, CancellationToken cancellationToken)
+    public Task<SignInMethodInfo> AddPasskeyAsync(AccessScope scope, ApplicationUser user, UserPasskeyInfo passkey, string? name, CancellationToken cancellationToken) =>
+        RefusalsAsync(scope, "user.sign-in-method-add-failed", SignInMethodKinds.Passkey, () => AddPasskeyCoreAsync(scope, user, passkey, name, cancellationToken), cancellationToken);
+
+    private async Task<SignInMethodInfo> AddPasskeyCoreAsync(AccessScope scope, ApplicationUser user, UserPasskeyInfo passkey, string? name, CancellationToken cancellationToken)
     {
         if (user.ExternalProvider is not null) throw ValidationException.For("user", ServiceMessages.SignInLocalOnly);
         await RequireAllowedAsync(SignInMethodKinds.Passkey, cancellationToken);
@@ -276,7 +291,10 @@ public sealed class SignInMethodService(
 
     // ------------------------------------------------------------------ rename, remove
 
-    public async Task RenameAsync(AccessScope scope, SignInProof? proof, string kind, string id, string? name, CancellationToken cancellationToken)
+    public Task RenameAsync(AccessScope scope, SignInProof? proof, string kind, string id, string? name, CancellationToken cancellationToken) =>
+        RefusalsAsync(scope, "user.sign-in-method-change-failed", kind, () => RenameCoreAsync(scope, proof, kind, id, name, cancellationToken), cancellationToken);
+
+    private async Task RenameCoreAsync(AccessScope scope, SignInProof? proof, string kind, string id, string? name, CancellationToken cancellationToken)
     {
         var user = await RequireUserAsync(scope);
         RequireProof(user, proof);
@@ -298,14 +316,17 @@ public sealed class SignInMethodService(
             await db.SaveChangesAsync(cancellationToken);
         }
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = user.Id, Action = "user.sign-in-method-renamed", Target = user.UserName,
-            Details = $"kind={kind}; name: {old} -> {label}; channel={scope.Channel}" }, cancellationToken);
+            Details = $"kind={kind}; " + AuditChanges.Describe(("name", old, label)) }, cancellationToken);
     }
 
     /// <summary>
     /// Removes a method. Refused when it is the last second factor the policy requires of the account, or the last factor besides SMS of an
     /// administrator. Devices remembered for the second step are forgotten. Audited.
     /// </summary>
-    public async Task RemoveAsync(AccessScope scope, SignInProof? proof, string kind, string id, CancellationToken cancellationToken)
+    public Task RemoveAsync(AccessScope scope, SignInProof? proof, string kind, string id, CancellationToken cancellationToken) =>
+        RefusalsAsync(scope, "user.sign-in-method-change-failed", kind, () => RemoveCoreAsync(scope, proof, kind, id, cancellationToken), cancellationToken);
+
+    private async Task RemoveCoreAsync(AccessScope scope, SignInProof? proof, string kind, string id, CancellationToken cancellationToken)
     {
         var user = await RequireUserAsync(scope);
         RequireProof(user, proof);
@@ -348,7 +369,7 @@ public sealed class SignInMethodService(
         await users.UpdateAsync(user);
         gate.Invalidate(user.Id);
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = user.Id, Action = "user.sign-in-method-removed", Target = user.UserName,
-            Details = $"kind={kind}; name={name}; methods: {Describe(before)} -> {Describe(after)}; remembered devices forgotten; channel={scope.Channel}" }, cancellationToken);
+            Details = $"kind={kind}; name={name}; " + AuditChanges.Describe(("methods", Describe(before), Describe(after))) + "; remembered devices forgotten" }, cancellationToken);
     }
 
     /// <summary>Devices remembered for the second step must use a second factor again. Audited.</summary>
@@ -358,7 +379,7 @@ public sealed class SignInMethodService(
         user.RememberedDevicesValidFrom = DateTimeOffset.UtcNow;
         await users.UpdateAsync(user);
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = user.Id, Action = "user.remembered-devices-forgotten", Target = user.UserName,
-            Details = $"every remembered device asks for the second factor again; channel={scope.Channel}" }, cancellationToken);
+            Details = "every remembered device asks for the second factor again" }, cancellationToken);
     }
 
     // ------------------------------------------------------------------ administrators
@@ -374,7 +395,7 @@ public sealed class SignInMethodService(
     public async Task<SignInPolicy> SavePolicyAsync(AccessScope scope, SignInPolicy policy, CancellationToken cancellationToken)
     {
         if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.AdministratorRequired);
-        return await policies.SaveAsync(policy, scope.DisplayName, scope.UserId, scope.Channel ?? "ui", cancellationToken);
+        return await policies.SaveAsync(policy, scope.DisplayName, scope.UserId, cancellationToken);
     }
 
     /// <summary>Local accounts and how many of them have a second factor of an allowed kind (the policy page).</summary>
@@ -411,11 +432,11 @@ public sealed class SignInMethodService(
     {
         if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.AdministratorRequired);
         var user = await users.FindByIdAsync(userId) ?? throw new NotFoundException(ServiceMessages.UserNotFound);
-        await ResetCoreAsync(user, scope.DisplayName, scope.UserId, scope.Channel ?? "ui", "by an administrator", cancellationToken);
+        await ResetCoreAsync(user, scope.DisplayName, scope.UserId, "by an administrator", cancellationToken);
     }
 
     /// <summary>The reset of <see cref="ResetForUserAsync"/> (also <c>contextindex reset-sign-in-methods</c>).</summary>
-    public async Task ResetCoreAsync(ApplicationUser user, string actor, string? actorId, string channel, string reason, CancellationToken cancellationToken)
+    public async Task ResetCoreAsync(ApplicationUser user, string actor, string? actorId, string reason, CancellationToken cancellationToken)
     {
         if (user.ExternalProvider is not null) throw ValidationException.For("user", ServiceMessages.SignInLocalOnly);
         var before = await SignInFactors.CountsAsync(db, user.Id, cancellationToken);
@@ -430,21 +451,40 @@ public sealed class SignInMethodService(
         resolver.Invalidate(user.Id);
         gate.Invalidate(user.Id);
         await audit.WriteAsync(new AuditEvent { Actor = actor, ActorId = actorId, Action = "user.sign-in-methods-reset", Target = user.UserName,
-            Details = $"{reason}; methods: {Describe(before)} -> none; sessions and remembered devices ended; new recovery codes at the next sign-in; channel={channel}" },
+            Details = $"{reason}; " + AuditChanges.Describe(("methods", Describe(before), "none")) + "; sessions and remembered devices ended; new recovery codes at the next sign-in" },
             cancellationToken);
     }
 
     // ------------------------------------------------------------------ helpers
 
+    /// <summary>Runs a change; a refusal (validation, unknown method) is audited as <paramref name="action"/> with its reason, then rethrown.</summary>
+    private async Task<T> RefusalsAsync<T>(AccessScope scope, string action, string kind, Func<Task<T>> work, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await work();
+        }
+        catch (Exception ex) when (ex is ValidationException or NotFoundException)
+        {
+            var reason = ex is ValidationException validation ? string.Join(" ", validation.Errors.SelectMany(e => e.Value).Distinct()) : ex.Message;
+            await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = action, Target = scope.DisplayName, Success = false,
+                Details = $"kind={kind}; {reason}" }, cancellationToken);
+            throw;
+        }
+    }
+
+    private Task RefusalsAsync(AccessScope scope, string action, string kind, Func<Task> work, CancellationToken cancellationToken) =>
+        RefusalsAsync(scope, action, kind, async () => { await work(); return true; }, cancellationToken);
+
     internal static string Describe(SignInMethodCounts counts) => counts.Total == 0 ? "none"
         : string.Join(", ", new[] { ("passkeys", counts.Passkeys), ("authenticator apps", counts.AuthenticatorApps), ("e-mail", counts.EmailCodes), ("sms", counts.Sms) }
-            .Where(c => c.Item2 > 0).Select(c => $"{c.Item1}={c.Item2}"));
+            .Where(c => c.Item2 > 0).Select(c => $"{c.Item1} {c.Item2}"));
 
     private async Task AddedAsync(AccessScope scope, ApplicationUser user, string kind, string name, string? target, CancellationToken cancellationToken)
     {
         gate.Invalidate(user.Id);
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = user.Id, Action = "user.sign-in-method-added", Target = user.UserName,
-            Details = $"kind={kind}; name={name}" + (target is null ? "" : "; to " + target) + $"; channel={scope.Channel}" }, cancellationToken);
+            Details = $"kind={kind}; name={name}" + (target is null ? "" : "; to " + target) + $"" }, cancellationToken);
     }
 
     private async Task<UserSignInMethod> FindAsync(ApplicationUser user, string kind, string id, CancellationToken cancellationToken)

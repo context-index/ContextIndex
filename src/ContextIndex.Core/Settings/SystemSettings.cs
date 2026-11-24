@@ -39,7 +39,10 @@ public sealed class SystemSettings
     public int DefaultsRevision { get; set; }
 
     /// <summary>Current revision of the built-in defaults.</summary>
-    public const int CurrentDefaultsRevision = 3;
+    public const int CurrentDefaultsRevision = 5;
+
+    /// <summary>Extensions of the languages added in defaults revision 5 (Haskell and Julia, analyzed with Tree-sitter).</summary>
+    public static readonly IReadOnlyList<string> RevisionFiveCodeExtensions = [".hs", ".jl"];
 
     /// <summary>The exclusion of every <c>packages/</c> folder in the defaults up to revision 2 (replaced in revision 3).</summary>
     public const string LegacyPackagesPattern = "packages/";
@@ -81,8 +84,8 @@ public sealed class SystemSettings
     /// Brings settings stored by an earlier version up to the current built-in defaults. Revision 1 (language support) adds
     /// the new code extensions and exclusion patterns to the stored lists, revision 2 (project structure) the build manifests,
     /// revision 3 narrows <see cref="LegacyPackagesPattern"/> to <see cref="NuGetPackageFoldersPattern"/> in an exclusion list that is
-    /// still exactly the previous default (a list an administrator changed in any way is kept as it is). Values an administrator
-    /// chose are kept and nothing they added is removed; idempotent.
+    /// still exactly the previous default (a list an administrator changed in any way is kept as it is), revision 4 adds the Haskell
+    /// and Julia extensions. Values an administrator chose are kept and nothing they added is removed; idempotent.
     /// </summary>
     public SystemSettings UpgradeDefaults()
     {
@@ -100,6 +103,11 @@ public sealed class SystemSettings
             GlobalExcludePatterns.RemoveAll(p => p == LegacyPackagesPattern);
             GlobalExcludePatterns.Insert(Math.Min(index, GlobalExcludePatterns.Count), NuGetPackageFoldersPattern);
         }
+        // Revision 4: audit entries are never deleted automatically unless an administrator turns the cleanup on (with a second
+        // confirmation); the earlier default of 365 days was not such a choice.
+        if (DefaultsRevision < 4) AuditRetentionDays = 0;
+        // Revision 5: Haskell (.hs) and Julia (.jl) source files.
+        if (DefaultsRevision < 5) AddMissing(CodeExtensions, RevisionFiveCodeExtensions);
         DefaultsRevision = Math.Max(DefaultsRevision, CurrentDefaultsRevision);
         return this;
 
@@ -128,7 +136,11 @@ public sealed class SystemSettings
     /// <summary>Store query text in usage metrics. Off by default for privacy; only counts and timings are kept.</summary>
     public bool RecordQueryText { get; set; }
     public int UsageRetentionDays { get; set; } = 90;
-    public int AuditRetentionDays { get; set; } = 365;
+    /// <summary>
+    /// Days after which audit entries are deleted by the daily maintenance; 0 (the default) keeps them forever. Turning the cleanup on
+    /// or shortening it needs a second confirmation and is audited (settings.updated), every cleanup as well (audit.purged).
+    /// </summary>
+    public int AuditRetentionDays { get; set; }
     public int DiagnosticsRetentionDays { get; set; } = 30;
 
     public int GraphDefaultDepth { get; set; } = 3;

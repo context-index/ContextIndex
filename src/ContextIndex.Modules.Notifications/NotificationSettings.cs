@@ -271,7 +271,7 @@ public sealed class NotificationSettingsStore(IServiceScopeFactory scopeFactory,
         }
     }
 
-    /// <summary>Validates, stores and audits the settings (the audit lists the changed sections, never secrets).</summary>
+    /// <summary>Validates, stores and audits the settings (old → new of every changed value; secrets are not part of the settings).</summary>
     public async Task<NotificationSettings> SaveAsync(NotificationSettings settings, string actor, string? actorId, CancellationToken cancellationToken = default)
     {
         settings.Validate();
@@ -290,9 +290,10 @@ public sealed class NotificationSettingsStore(IServiceScopeFactory scopeFactory,
         await db.SaveChangesAsync(cancellationToken);
         current = settings.Clone();
         loadedAt = DateTimeOffset.UtcNow;
-        var changed = Changes(previous, settings);
-        if (changed.Count > 0 && scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
-            await audit.WriteAsync(new AuditEvent { Actor = actor, ActorId = actorId, Action = "notifications.settings-updated", Target = Key, Details = string.Join(", ", changed) },
+        // Old → new of every changed value (secrets are stored separately and audited as stored or removed, never with their values).
+        var changed = AuditChanges.DescribeJson(JsonSerializer.Serialize(previous, NotificationJson.Options), json);
+        if (changed is not null && scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
+            await audit.WriteAsync(new AuditEvent { Actor = actor, ActorId = actorId, Action = "notifications.settings-updated", Target = Key, Details = changed },
                 cancellationToken);
         return current;
     }
@@ -412,40 +413,6 @@ public sealed class NotificationSettingsStore(IServiceScopeFactory scopeFactory,
         }
         await db.SaveChangesAsync(cancellationToken);
     }
-
-    private static List<string> Changes(NotificationSettings before, NotificationSettings after)
-    {
-        var changed = new List<string>();
-        void Compare(string name, object? a, object? b)
-        {
-            if (JsonSerializer.Serialize(a, NotificationJson.Options) != JsonSerializer.Serialize(b, NotificationJson.Options)) changed.Add(name);
-        }
-        Compare("enabled", before.Enabled, after.Enabled);
-        Compare("publicBaseUrl", before.PublicBaseUrl, after.PublicBaseUrl);
-        // The e-mail settings field by field, old -> new (the password is a separate secret and never part of them).
-        foreach (var (name, a, b) in new (string, object?, object?)[]
-                 {
-                     ("enabled", before.Email.Enabled, after.Email.Enabled), ("host", before.Email.Host, after.Email.Host), ("port", before.Email.Port, after.Email.Port),
-                     ("security", before.Email.Security, after.Email.Security), ("userName", before.Email.UserName, after.Email.UserName),
-                     ("fromAddress", before.Email.FromAddress, after.Email.FromAddress), ("fromName", before.Email.FromName, after.Email.FromName),
-                     ("allowPasswordReset", before.Email.AllowPasswordReset, after.Email.AllowPasswordReset),
-                 })
-            if (!Equals(a, b)) changed.Add($"email.{name}: {Show(a)} -> {Show(b)}");
-        Compare("telegram", before.Telegram, after.Telegram);
-        Compare("webhooks", before.Webhooks, after.Webhooks);
-        Compare("delivery", before.Delivery, after.Delivery);
-        Compare("channels", before.Channels, after.Channels);
-        Compare("types", before.Types, after.Types);
-        return changed;
-    }
-
-    private static string Show(object? value) => value switch
-    {
-        null => "(none)",
-        bool flag => flag ? "true" : "false",
-        string text when text.Length > 80 => text[..80] + "…",
-        _ => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? "",
-    };
 
     private static NotificationSettings Parse(string? json)
     {

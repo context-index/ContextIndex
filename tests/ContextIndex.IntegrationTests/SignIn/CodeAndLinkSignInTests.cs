@@ -129,7 +129,7 @@ public sealed class CodeAndLinkSignInTests
         var audit = await AuditAsync(factory);
         Assert.Contains(audit, e => e.Action == "user.verification-code-sent" && e.ActorId == id && e.Details!.Contains("kind=email; to e•••@example.com", StringComparison.Ordinal));
         Assert.Contains(audit, e => e.Action == "login.code-sent" && e.ActorId == id && e.Success);
-        Assert.Contains(audit, e => e.Action == "login.succeeded" && e.ActorId == id && e.Details == "factors: password + email; channel=ui");
+        Assert.Contains(audit, e => e.Action == "login.succeeded" && e.ActorId == id && e.Details == "factors: password + email");
         Assert.All(audit, e => Assert.DoesNotContain(code, e.Details ?? "", StringComparison.Ordinal));
     }
 
@@ -186,8 +186,8 @@ public sealed class CodeAndLinkSignInTests
         Assert.Contains(audit, e => e.Action == "login.link-requested" && !e.Success && e.Details!.StartsWith("no enabled local account", StringComparison.Ordinal));
         Assert.Contains(audit, e => e.Action == "login.link-requested" && e.Success && e.ActorId == id);
         Assert.Contains(audit, e => e.Action == "login.link-failed" && e.Details!.StartsWith("the link was opened in another browser", StringComparison.Ordinal));
-        Assert.Contains(audit, e => e.Action == "login.succeeded" && e.ActorId == id && e.Details == "factors: sign-in link; channel=ui");
-        Assert.Contains(audit, e => e.Action == "login.succeeded" && e.ActorId == id && e.Details == "factors: sign-in link + totp; channel=ui");
+        Assert.Contains(audit, e => e.Action == "login.succeeded" && e.ActorId == id && e.Details == "factors: sign-in link");
+        Assert.Contains(audit, e => e.Action == "login.succeeded" && e.ActorId == id && e.Details == "factors: sign-in link + totp");
         Assert.All(audit, e => Assert.DoesNotContain(token, e.Details ?? "", StringComparison.Ordinal));
     }
 
@@ -299,7 +299,7 @@ public sealed class CodeAndLinkSignInTests
         var bad = (await store.GetAsync()).Clone();
         bad.Sms.HttpUrl = "http://sms.example.com/send";
         bad.Sms.HttpBody = null;
-        var error = await Assert.ThrowsAsync<ValidationException>(() => store.SaveAsync(bad, "test", null, "test"));
+        var error = await Assert.ThrowsAsync<ValidationException>(() => store.SaveAsync(bad, "test", null));
         Assert.Contains("sms.httpUrl", error.Errors.Keys);
     }
 }

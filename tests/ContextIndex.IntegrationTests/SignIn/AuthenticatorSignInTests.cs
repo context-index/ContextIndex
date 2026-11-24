@@ -50,7 +50,8 @@ public sealed class AuthenticatorSignInTests
         Assert.Contains(audit, e => e.Action == "user.sign-in-method-added" && e.Details!.Contains("kind=totp; name=Phone", StringComparison.Ordinal));
         Assert.Contains(audit, e => e.Action == "login.first-factor-succeeded" && e.ActorId == id);
         Assert.Contains(audit, e => e.Action == "login.second-factor-failed" && e.ActorId == id && !e.Success && e.Details!.StartsWith("kind=totp", StringComparison.Ordinal));
-        Assert.Contains(audit, e => e.Action == "login.succeeded" && e.ActorId == id && e.Details == "factors: password + totp; channel=ui");
+        Assert.Contains(audit, e => e.Action == "login.succeeded" && e.ActorId == id && e.Details == "factors: password + totp" && e.Channel == "ui"
+                                    && e.IpAddress == "203.0.113.10");
         Assert.All(audit, e => Assert.DoesNotContain(code, e.Details ?? "", StringComparison.Ordinal));
     }
 
@@ -128,9 +129,11 @@ public sealed class AuthenticatorSignInTests
         Assert.Contains(audit, e => e.Action == "user.reauthentication-failed" && e.ActorId == id && !e.Success);
         Assert.Contains(audit, e => e.Action == "user.reauthenticated" && e.ActorId == id && e.Details!.Contains("current password", StringComparison.Ordinal));
         Assert.Contains(audit, e => e.Action == "user.sign-in-method-add-failed" && e.ActorId == id);
-        Assert.Contains(audit, e => e.Action == "user.sign-in-method-renamed" && e.Details!.Contains("name:  -> Work phone", StringComparison.Ordinal));
-        Assert.Contains(audit, e => e.Action == "user.sign-in-method-removed" && e.Details!.Contains("authenticator apps=1 -> none", StringComparison.Ordinal));
-        Assert.Contains(audit, e => e.Action == "user.sign-in-method-removed" && e.Details!.Contains("channel=test", StringComparison.Ordinal));
+        Assert.Contains(audit, e => e.Action == "user.sign-in-method-renamed" && e.Details!.Contains("name: (none) → Work phone", StringComparison.Ordinal));
+        Assert.Contains(audit, e => e.Action == "user.sign-in-method-removed" && e.Details!.Contains("methods: authenticator apps 1 → none", StringComparison.Ordinal));
+        // Refusals are audited with their reason; channel and client address come from the audit context, not the details.
+        Assert.Contains(audit, e => e.Action == "user.sign-in-method-change-failed" && !e.Success && e.Details!.StartsWith("kind=totp; ", StringComparison.Ordinal));
+        Assert.DoesNotContain(audit, e => e.Details?.Contains("channel=", StringComparison.Ordinal) == true && e.Action.Contains("sign-in", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -185,7 +188,7 @@ public sealed class AuthenticatorSignInTests
         Assert.Contains("data-testid=\"two-factor-remember\"", await client.GetStringAsync("/account/two-factor"), StringComparison.Ordinal);
         Assert.Equal("/", await SecondStepAsync(client, "totp", AuthenticatorApp.Code(key, DateTimeOffset.UtcNow.AddSeconds(30)), remember: true));
         Assert.Equal("/", await PasswordAsync(client, "yara", WebTestFactory.UserPassword));
-        Assert.Contains(await AuditAsync(factory, "login.succeeded"), e => e.ActorId == id && e.Details == "factors: password + remembered device; channel=ui");
+        Assert.Contains(await AuditAsync(factory, "login.succeeded"), e => e.ActorId == id && e.Details == "factors: password + remembered device");
         // Another browser is not remembered.
         Assert.StartsWith("/account/two-factor", await PasswordAsync(Client(factory, "203.0.113.15"), "yara", WebTestFactory.UserPassword), StringComparison.Ordinal);
 
@@ -212,7 +215,7 @@ public sealed class AuthenticatorSignInTests
         using (var scope = factory.Services.CreateScope())
             await scope.ServiceProvider.GetRequiredService<SignInMethodService>().SavePolicyAsync(await ScopeAsync(factory, adminId),
                 new SignInPolicy { Requirement = TwoFactorRequirement.Everyone }, CancellationToken.None);
-        Assert.Contains(await AuditAsync(factory, "sign-in.policy-updated"), e => e.ActorId == adminId && e.Details == "requirement: optional -> everyone; channel=test");
+        Assert.Contains(await AuditAsync(factory, "sign-in.policy-updated"), e => e.ActorId == adminId && e.Details == "requirement: optional → everyone");
 
         var client = Client(factory);
         Assert.Equal("/", await PasswordAsync(client, "zoe", WebTestFactory.UserPassword));
@@ -281,7 +284,7 @@ public sealed class AuthenticatorSignInTests
         }
         var reset = Assert.Single(await AuditAsync(factory, "user.sign-in-methods-reset"));
         Assert.Equal("abel", reset.Target);
-        Assert.Equal("by an administrator; methods: authenticator apps=2 -> none; sessions and remembered devices ended; new recovery codes at the next sign-in; channel=test",
+        Assert.Equal("by an administrator; methods: authenticator apps 2 → none; sessions and remembered devices ended; new recovery codes at the next sign-in",
             reset.Details);
         // The password alone signs in again, and the recovery codes come first.
         var client = Client(factory);

@@ -506,8 +506,8 @@
   <data name="ApprovedOnly" xml:space="preserve"><value>Solo conoscenza approvata</value></data>
   <data name="AttemptsCount" xml:space="preserve"><value>{0, plural, one {# tentativo} other {# tentativi}}</value></data>
   <data name="AuditEvents" xml:space="preserve"><value>Eventi di audit</value></data>
-  <data name="AuditRetentionDays" xml:space="preserve"><value>Conservazione dell'audit (giorni)</value></data>
-  <data name="AuditSubtitle" xml:space="preserve"><value>Eventi rilevanti per la sicurezza: accessi, modifiche dei permessi, chiavi API e configurazione.</value></data>
+  <data name="AuditRetentionDays" xml:space="preserve"><value>Elimina le voci di audit dopo (giorni)</value></data>
+  <data name="AuditSubtitle" xml:space="preserve"><value>Ogni modifica e ogni esportazione: chi, quando, come, cosa è cambiato (vecchio → nuovo) e il risultato.</value></data>
   <data name="AuditTotal" xml:space="preserve"><value>{0, plural, one {# evento} other {# eventi}}</value></data>
   <data name="AutoDetect" xml:space="preserve"><value>auto</value></data>
   <data name="Available" xml:space="preserve"><value>Disponibile</value></data>
@@ -4202,14 +4202,33 @@
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Tipi di file nelle impostazioni</value></data>
   <data name="AnalysisDepth" xml:space="preserve"><value>Analisi</value></data>
   <data name="FileExtensionsAndNames" xml:space="preserve"><value>Estensioni e nomi di file</value></data>
-  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Completa (semantica)</value></data>
-  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Strutturale</value></data>
-  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Configurazione</value></data>
-  <data name="LanguageDepth_Text" xml:space="preserve"><value>Testo</value></data>
-  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Analisi a livello di compilatore: tipi, membri, riferimenti e chiamate.</value></data>
-  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Dichiarazioni con righe esatte, import ed ereditarietà; segmenti allineati alle dichiarazioni.</value></data>
-  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Segmenti secondo i percorsi delle chiavi (es. services &gt; web).</value></data>
-  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Segmenti per paragrafi e titoli.</value></data>
+  <data name="CodeLevel_Compiler" xml:space="preserve"><value>Compilatore (Roslyn/ScriptDom)</value></data>
+  <data name="CodeLevel_Parser" xml:space="preserve"><value>Parser del linguaggio</value></data>
+  <data name="CodeLevel_Syntax" xml:space="preserve"><value>Sintattica (Tree-sitter)</value></data>
+  <data name="CodeLevel_Structural" xml:space="preserve"><value>Strutturale</value></data>
+  <data name="CodeLevel_Configuration" xml:space="preserve"><value>Configurazione</value></data>
+  <data name="CodeLevel_Text" xml:space="preserve"><value>Testo</value></data>
+  <data name="CodeLevelHint_Compiler" xml:space="preserve"><value>Front-end di compilatore (Roslyn per C#, ScriptDom per T-SQL): tipi, membri, riferimenti e chiamate.</value></data>
+  <data name="CodeLevelHint_Parser" xml:space="preserve"><value>Lexer e parser propri del linguaggio: tipi, membri, import ed ereditarietà.</value></data>
+  <data name="CodeLevelHint_Syntax" xml:space="preserve"><value>Alberi sintattici: dichiarazioni con i loro intervalli esatti, import e chiamate all'interno dei file e tra file.</value></data>
+  <data name="CodeLevelHint_Structural" xml:space="preserve"><value>Dichiarazioni con righe esatte, import ed ereditarietà; segmenti allineati alle dichiarazioni.</value></data>
+  <data name="CodeLevelHint_Configuration" xml:space="preserve"><value>Segmenti secondo i percorsi delle chiavi (es. services &gt; web).</value></data>
+  <data name="CodeLevelHint_Text" xml:space="preserve"><value>Segmenti per paragrafi e titoli.</value></data>
+  <data name="LanguageAnalyzer" xml:space="preserve"><value>Analizzatore</value></data>
+  <data name="LanguageFeatures" xml:space="preserve"><value>Estrae</value></data>
+  <data name="LanguageFeatureDeclarations" xml:space="preserve"><value>Dichiarazioni</value></data>
+  <data name="LanguageFeatureImports" xml:space="preserve"><value>Import</value></data>
+  <data name="LanguageFeatureCalls" xml:space="preserve"><value>Chiamate</value></data>
+  <data name="LanguageFeatureCrossFileCalls" xml:space="preserve"><value>Chiamate tra file</value></data>
+  <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>Solo segmenti</value></data>
+  <data name="TreeSitterActive" xml:space="preserve"><value>Tree-sitter attivo</value></data>
+  <data name="TreeSitterActiveHint" xml:space="preserve"><value>La libreria nativa e le sue {0} grammatiche sono caricate su questo computer: i linguaggi a livello sintattico vengono analizzati con alberi sintattici.</value></data>
+  <data name="TreeSitterOff" xml:space="preserve"><value>Tree-sitter disattivato</value></data>
+  <data name="TreeSitterOffHint" xml:space="preserve"><value>{0}=0 è impostato: i linguaggi supportati da Tree-sitter vengono analizzati in modo strutturale.</value></data>
+  <data name="TreeSitterUnavailable" xml:space="preserve"><value>Tree-sitter in parte non disponibile</value></data>
+  <data name="TreeSitterUnavailableHint" xml:space="preserve"><value>Su questo computer sono state caricate {0} grammatiche su {1}; i linguaggi la cui grammatica non è stata caricata vengono analizzati in modo strutturale (il motivo è indicato nella loro riga).</value></data>
+  <data name="TreeSitterFallbackOff" xml:space="preserve"><value>Tree-sitter è disattivato</value></data>
+  <data name="TreeSitterFallbackUnavailable" xml:space="preserve"><value>Tree-sitter non è stato caricato</value></data>
   <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
   <data name="AiRtEnergyOffHint" xml:space="preserve"><value>Il risparmio energetico scarica i modelli che nessuno usa da un po&apos; per liberare memoria ed energia; vengono ricaricati automaticamente quando servono.</value></data>
   <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Impostazioni del risparmio energetico</value></data>
@@ -4807,6 +4826,20 @@
   <data name="ChatConsentAllowOnce" xml:space="preserve"><value>Consenti una volta</value></data>
   <data name="ChatConsentAllowOnceHint" xml:space="preserve"><value>Solo per questa risposta. La conversazione resta com'è e te lo chiederò di nuovo la prossima volta.</value></data>
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Accesso consentito una volta · Progetti ({0})</value></data>
+  <data name="AuditArea" xml:space="preserve"><value>Area</value></data>
+  <data name="AuditAllAreas" xml:space="preserve"><value>Tutte le aree</value></data>
+  <data name="AuditAllChannels" xml:space="preserve"><value>Tutti i canali</value></data>
+  <data name="AuditChannelUi" xml:space="preserve"><value>Interfaccia utente</value></data>
+  <data name="AuditChannelApi" xml:space="preserve"><value>API HTTP</value></data>
+  <data name="AuditChannelMcp" xml:space="preserve"><value>MCP</value></data>
+  <data name="AuditChannelCli" xml:space="preserve"><value>Riga di comando</value></data>
+  <data name="AuditChannelSystem" xml:space="preserve"><value>Sistema</value></data>
+  <data name="AuditDatesUtc" xml:space="preserve"><value>Giorni interi in UTC.</value></data>
+  <data name="AuditChangedTo" xml:space="preserve"><value>cambiato in</value></data>
+  <data name="AuditCleanupConfirmTitle" xml:space="preserve"><value>Eliminare automaticamente le voci di audit</value></data>
+  <data name="AuditCleanupConfirm" xml:space="preserve"><value>Le voci di audit più vecchie di {0} giorni verranno eliminate definitivamente ogni giorno. La modifica e ogni pulizia vengono registrate nel registro di audit. Eliminarle automaticamente?</value></data>
+  <data name="AuditRetentionHint" xml:space="preserve"><value>0 conserva le voci di audit per sempre (predefinito). Attivare l'eliminazione richiede una seconda conferma.</value></data>
+  <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>L'eliminazione automatica delle voci di audit richiede una seconda conferma: le voci più vecchie del periodo di conservazione vengono eliminate definitivamente ogni giorno.</value></data>
   <data name="SetupStepCodes" xml:space="preserve"><value>Primo avvio · passaggio 2 di 3</value></data>
   <data name="SetupStepEmail" xml:space="preserve"><value>Primo avvio · passaggio 3 di 3 (facoltativo)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>Ogni prima configurazione richiede il token di configurazione monouso. Non viene mai mostrato in questa pagina. Si trova:</value></data>

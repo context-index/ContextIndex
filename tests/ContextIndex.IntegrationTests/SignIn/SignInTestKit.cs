@@ -29,7 +29,7 @@ internal static class SignInTestKit
         var store = factory.Services.GetRequiredService<SignInPolicyStore>();
         var policy = (await store.GetAsync()).Clone();
         change(policy);
-        await store.SaveAsync(policy, "test", null, "test");
+        await store.SaveAsync(policy, "test", null);
     }
 
     /// <summary>Adds an authenticator app confirmed with the code of the previous step (so the current step's code still signs in). Returns the key.</summary>

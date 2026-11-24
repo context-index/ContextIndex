@@ -195,6 +195,8 @@ public static class ContextIndexWebHost
         builder.Services.AddCascadingAuthenticationState();
         builder.Services.AddSessionRevalidation(builder.Configuration);
         builder.Services.AddScoped<UiSession>();
+        // Audit actor of UI events (AuditContext): the circuit's signed-in user on the ui channel.
+        builder.Services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler, AuditCircuitHandler>();
         builder.Services.AddScoped<ExternalLogin>();
         builder.Services.AddSingleton<SetupState>();
         builder.Services.AddSingleton<HostRestart>();
@@ -432,6 +434,8 @@ public static class ContextIndexWebHost
         // invalid token/authorization requests during authentication; guessing codes or refresh tokens must be limited too).
         app.UseWhen(RateLimiting.IsAnonymousPolicyEndpoint, limited => limited.UseRateLimiter());
         app.UseAuthentication();
+        // The audit actor of the request (user, channel, credential, client address) for every audited action it performs.
+        app.UseMiddleware<AuditContextMiddleware>();
         // After authentication so API/MCP limits are partitioned per API key / user (client address for anonymous requests).
         app.UseWhen(context => !RateLimiting.IsAnonymousPolicyEndpoint(context), limited => limited.UseRateLimiter());
         app.UseAuthorization();

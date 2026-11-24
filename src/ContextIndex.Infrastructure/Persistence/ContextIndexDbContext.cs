@@ -226,6 +226,8 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(a => a.Target).HasMaxLength(512);
             e.Property(a => a.IpAddress).HasMaxLength(64);
             e.Property(a => a.Details).HasMaxLength(2000);
+            e.Property(a => a.Channel).HasMaxLength(16);
+            e.Property(a => a.Credential).HasMaxLength(128);
             e.HasIndex(a => a.Timestamp);
             e.HasIndex(a => a.Action);
         });

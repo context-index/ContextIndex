@@ -105,7 +105,7 @@
   an account exists, how many codes it has left or which code matched. A code works once (claimed atomically). Wrong codes are limited
   to 5 per account name in 15 minutes and by the sign-in rate limit per client address. The new password follows the password rules,
   checked before the code. Using a code sets the password, ends a lockout and every session of the account (security stamp), and is
-  audited as `user.recovery_code_used` (never the code); administrators are notified like for other account changes. After the last
+  audited as `user.recovery-code-used` (never the code); administrators are notified like for other account changes. After the last
   code the user gets a new set at the next sign-in.
 - Users regenerate their codes in their profile with the current password (wrong passwords count like those of password changes);
   the profile shows how many unused codes are left and warns at two or fewer. Administrators regenerate a user's codes under
@@ -177,7 +177,7 @@ profile says the sign-in is managed by the provider. API keys and OAuth tokens o
   codes by e-mail, an administrator cannot add SMS as their only factor and cannot remove their last factor besides SMS.
 - **Allowed methods** (authenticator app, passkeys, code by e-mail, code by SMS, sign-in links). SMS can never be the only allowed second
   factor. Disallowing a kind stops its use at once (set-up methods of that kind are no longer offered).
-- Every saved change is audited as `sign-in.policy-updated` with each change as `old -> new`.
+- Every saved change is audited as `sign-in.policy-updated` with each change as `old → new`.
 
 ### Authenticator apps (TOTP)
 
@@ -233,14 +233,11 @@ profile says the sign-in is managed by the provider. API keys and OAuth tokens o
   every second factor and passkey is removed, the sessions and remembered devices end (security stamp), the user saves new recovery codes
   at the next sign-in (the rule for credentials reset by an administrator) and sets up a second factor again if one is required.
   `contextindex reset-sign-in-methods <user>` does the same on the server (needs access to the data directory) when nobody can sign in.
-- Audited (who, when, IP, channel; never a code, key, token or secret): `login.first-factor-succeeded`, `login.succeeded` (with the factors,
-  e.g. `password + totp`, `passkey`, `sign-in link + sms`, `password + remembered device`), `login.second-factor-failed`,
-  `login.second-factor-cancelled`, `login.recovery-code-used`, `login.code-sent`, `login.link-requested`, `login.link-failed`,
-  `login.failed` (passkey), `user.reauthenticated`, `user.reauthentication-failed`, `user.verification-code-sent`,
-  `user.sign-in-method-added`, `user.sign-in-method-add-failed`, `user.sign-in-method-renamed`, `user.sign-in-method-removed` (methods
-  `old -> new`), `user.remembered-devices-forgotten`, `user.sign-in-methods-reset` (methods `old -> none`), `sign-in.policy-updated`,
-  `sign-in.secret-stored`, `sign-in.secret-removed`, `sign-in.sms-tested`. Policy changes, provider secrets and resets notify administrators
-  like other administrative changes.
+- Audited with who, when, channel and client address (from the audit context; never a code, key, token or secret), every refusal with its
+  reason: `login.*` (`login.succeeded` names the factors, e.g. `password + totp`, `passkey`, `sign-in link + sms`,
+  `password + remembered device`), `user.reauthenticated`, `user.sign-in-method-*` (changes as `old → new`), `user.sign-in-methods-reset`
+  and `sign-in.*` - see the [list of audited actions](#audit). Policy changes, provider secrets and resets notify administrators like other
+  administrative changes.
 - Pending codes, confirmations, link tokens and passkey challenges live in the memory of the web host: a restart ends them (request a new
   code or link). Several web hosts behind a load balancer need sticky sessions for the sign-in pages.
 
@@ -309,17 +306,428 @@ that were scoped only to that project are revoked); the audit log is kept. Index
 
 ## Audit
 
-Security-relevant events (sign-in success/failure/lockout, external sign-in failures, setup, user/permission changes, API key
-creation/revocation, OAuth client changes, consent granted/denied, authorization codes and tokens issued, token revocation and
-rejected refreshes, project changes, database connector changes and tests, project database provisioning, SQLite fallback confirmations, database
-changes, rollbacks and removals, system settings and embedding-profile changes, plugin approvals, revocations, loads and load
-failures, model downloads, monitoring settings changes, reference query changes, diagnostics package downloads and manual
-monitoring retention runs, `contextindex unlock` and `reset-password`, the setup token and every recovery code and password
-reset action, see [Forgotten passwords](#forgotten-passwords)) are written to the audit log
-(UI: *Administration → Audit log*, API: `GET /api/v1/admin/audit`) and to the structured application log. Configuration entries
-(`settings.updated`, `embedding-profile.created`/`.updated`) record who made the change and what changed (`Setting: old → new`,
-list items as `+added`/`-removed`), whether made in the UI or through the HTTP API. Credentials in endpoint URLs are redacted;
-unchanged saves are not logged.
+**Every action that changes state is audited**, whoever performs it (users, administrators, the system and its scheduler) and however it
+arrives (user interface, HTTP API, MCP, CLI). Security-relevant reads are audited too: exports and downloads of data (audit log, diagnostics
+package, request analytics, indexing logs, chat memory and usage, reports). Each entry records:
+
+- **who:** the user's name and id; the credential when it is not a sign-in session (`apikey:<id>`, `oauth:<client id>`); `system` for the
+  scheduler, background services and startup; `cli:<operating-system user>` for the command-line tool;
+- **when:** the time in UTC;
+- **how:** the channel (`ui`, `api`, `mcp`, `cli`, `system`) and the client address where available;
+- **what:** the action (`area.action`, past tense) and its target;
+- **change:** old → new values (`Setting: old → new`, list items as `+added`/`-removed`); secrets are never written (only `***` or
+  whether they were set), user info in URLs is removed, and a last masking step replaces the value of every secret-like name
+  (password, secret, token, API key, private key, credentials, connection string) whatever the writer passed;
+- **result:** success or failure, with the reason of a failure.
+
+Content is never audited: no code, search queries, chat questions, answers, titles or memory text (only that a memory or a title changed). The
+setup token and every recovery code and password reset action are audited as well (see [Forgotten passwords](#forgotten-passwords)); no
+token, code or password is ever written.
+
+How it works: entry points set the actor once (`AuditContext`: the HTTP pipeline per request, the Blazor circuit per UI event, the CLI per
+command); services write the entries with their old → new values (`AuditChanges`); every state-changing HTTP endpoint is marked
+`.Audited("area.action")`, and when a request wrote no entry (a refused or failed request, a service without its own entry) the endpoint
+guard writes that action with the caller, the route values and the outcome. Refused administrative requests are audited as
+`access.denied`.
+
+**Coverage guard** (`Audit/AuditGuardTests`): the test enumerates every endpoint of the running application and fails when a POST, PUT,
+PATCH or DELETE endpoint has neither `.Audited(...)` nor an allow-list entry with its reason (read-only previews and checks, the OAuth
+protocol endpoints that audit every outcome themselves, the MCP transport, the conversation "viewed" marker). It also checks that the
+security-relevant downloads are audited, that every MCP tool is read-only, that every CLI command is audited or explained (`service`
+registers the web host with the operating system and opens no database), that every action written anywhere in the code is in the catalog
+(`AuditActions`) and that the list below matches the catalog.
+
+**Not audited** (no change of shared data or permissions): reads (search, documents, graph, statistics), per-user display state (the
+"viewed" marker of a conversation, "what's new" notices), telemetry and request analytics (they are their own records), monitoring rollups,
+the health monitor of database connections, the notifications that alerts raise or resolve (they are the record), and the creation of a new,
+empty management database (the setup that follows is audited).
+
+**Viewing and export:** *Administration → Audit log* filters by actor, action, area, channel, target and time (UTC days) and shows old → new
+values; API: `GET /api/v1/admin/audit` (same filters, `X-Total-Count`), `GET /api/v1/admin/audit/export?format=csv|json` (audited as
+`audit.exported`). Entries are also written to the structured application log.
+
+**Retention:** audit entries are never deleted automatically by default (`AuditRetentionDays` = 0). Turning the deletion on, or
+shortening it, needs a second confirmation (a confirmation dialog in the UI, `confirmAuditCleanup=true` in the API); the change is audited
+(`settings.updated`) and every cleanup as well (`audit.purged`, with the number of entries and the cutoff). Installations upgraded from a
+version that deleted entries after 365 days keep them from now on.
+
+### Audited actions
+
+The list is generated from `AuditActions` (`CONTEXTINDEX_UPDATE_AUDIT_DOCS=1` with `AuditGuardTests` rewrites it).
+
+<!-- audit-actions:start -->
+
+**login**
+
+| Action | Records |
+|---|---|
+| `login.succeeded` | A user signed in (the factors: password, passkey or sign-in link, and the second factor or a remembered device). |
+| `login.failed` | A sign-in failed (unknown user, wrong password, disabled account, a passkey that could not be verified). |
+| `login.first-factor-succeeded` | The password or a sign-in link was correct; the second step follows. |
+| `login.second-factor-failed` | The second step failed (wrong, used or expired code, a passkey that could not be verified, too many attempts); never the code. |
+| `login.second-factor-cancelled` | A user cancelled the second step (signed in as someone else). |
+| `login.recovery-code-used` | A recovery code replaced the second factor in a sign-in (the code is never recorded). |
+| `login.code-sent` | A sign-in code was sent by e-mail or SMS (masked address or number), or not sent and why; never the code. |
+| `login.link-requested` | A sign-in link by e-mail was requested; sent, not sent or limited per account (the link is never recorded). |
+| `login.link-failed` | A sign-in link was refused (unknown, used or expired, or opened in another browser than the one that asked for it). |
+| `login.locked-out` | An account was locked after repeated failed sign-ins. |
+| `login.signed-out` | A user signed out. |
+| `login.external-succeeded` | A user signed in through the external identity provider. |
+| `login.external-failed` | An external sign-in failed. |
+| `login.external-denied` | An external sign-in was refused (account disabled or not allowed). |
+| `login.external-rejected` | An external sign-in was rejected (issuer or claims not accepted). |
+
+**access**
+
+| Action | Records |
+|---|---|
+| `access.denied` | An administrative endpoint refused a caller without administrator permission. |
+
+**setup**
+
+| Action | Records |
+|---|---|
+| `setup.administrator-created` | The first administrator was created during setup. |
+| `setup.completed` | The first-run setup was completed. |
+| `setup.token-issued` | A one-time setup token was issued (web host start or contextindex setup-token --new); the token is never recorded. |
+| `setup.token-issue-refused` | Issuing a new setup token was refused. |
+| `setup.token-rejected` | A setup request with a missing, wrong or expired setup token was rejected. |
+| `setup.email-skipped` | The e-mail step of the first-run setup was skipped. |
+
+**user**
+
+| Action | Records |
+|---|---|
+| `user.created` | A user was created (role). |
+| `user.updated` | A user was changed (display name, e-mail, role, enabled: old → new). |
+| `user.deleted` | A user was deleted. |
+| `user.password-reset` | An administrator or the CLI reset a user's password. |
+| `user.password-changed` | A user changed their own password. |
+| `user.password-change-failed` | A user's own password change failed (wrong current password or policy). |
+| `user.unlocked` | A locked account was unlocked. |
+| `user.provisioned-external` | A user was created on first external sign-in. |
+| `user.external-issuer-bound` | An existing user was bound to the external identity provider. |
+| `user.language-changed` | A user changed the language of the interface and of their notifications. |
+| `user.email-changed` | A user's e-mail address was changed. |
+| `user.password-reset-requested` | A password reset by e-mail was requested (the link is never recorded). |
+| `user.password-reset-by-email` | A password was reset with an e-mailed link. |
+| `user.password-reset-link-failed` | A password reset link was refused (invalid, expired or already used). |
+| `user.recovery-code-used` | A password was reset with a recovery code (the code is never recorded). |
+| `user.recovery-code-failed` | A recovery code was refused. |
+| `user.recovery-codes-generated` | Recovery codes were generated. |
+| `user.recovery-codes-saved` | A user confirmed that the recovery codes are saved. |
+| `user.recovery-codes-save-failed` | Confirming the saved recovery codes failed. |
+| `user.recovery-codes-regenerated` | A user's recovery codes were regenerated (the old ones no longer work). |
+| `user.recovery-codes-regenerate-failed` | Regenerating recovery codes failed. |
+| `user.recovery-codes-invalidated` | A user's recovery codes were invalidated. |
+| `user.reauthenticated` | A user confirmed their identity (current password or passkey) for changes of their sign-in methods. |
+| `user.reauthentication-failed` | Confirming the identity failed (wrong current password, too many attempts, a passkey that could not be verified). |
+| `user.verification-code-sent` | A code to confirm a new e-mail address or phone number for sign-in codes was sent (masked); never the code. |
+| `user.sign-in-method-added` | A user added a sign-in method (passkey, authenticator app, codes by e-mail or SMS: kind, name, masked target); never a key. |
+| `user.sign-in-method-add-failed` | Adding a sign-in method was refused (wrong first code, no confirmation of identity, not allowed, verification failed). |
+| `user.sign-in-method-renamed` | A sign-in method was renamed (name: old → new). |
+| `user.sign-in-method-removed` | A sign-in method was removed (methods: old → new); remembered devices are forgotten. |
+| `user.sign-in-method-change-failed` | Renaming or removing a sign-in method was refused (e.g. the last second factor the policy requires). |
+| `user.remembered-devices-forgotten` | A user made every remembered device ask for the second factor again. |
+| `user.sign-in-methods-reset` | An administrator or the CLI removed every second factor and passkey of a user (methods: old → none); sessions end. |
+
+**permission**
+
+| Action | Records |
+|---|---|
+| `permission.granted` | A project permission was granted or changed (old → new level). |
+| `permission.revoked` | A project permission was revoked. |
+
+**apikey**
+
+| Action | Records |
+|---|---|
+| `apikey.created` | An API key was created (projects, expiry); the secret is never recorded. |
+| `apikey.revoked` | An API key was revoked. |
+
+**sign-in**
+
+| Action | Records |
+|---|---|
+| `sign-in.policy-updated` | The sign-in policy was changed (second factor requirement, allowed methods, remembered devices, SMS provider: old → new). |
+| `sign-in.secret-stored` | An SMS provider secret (Twilio auth token, gateway header value) was stored; the value is never recorded. |
+| `sign-in.secret-removed` | An SMS provider secret was removed. |
+| `sign-in.sms-tested` | A test SMS was sent with the provider settings (masked number), with the outcome. |
+
+**oauth**
+
+| Action | Records |
+|---|---|
+| `oauth.client-created` | An administrator registered an OAuth client. |
+| `oauth.client-registered` | A client registered itself (dynamic client registration). |
+| `oauth.client-updated` | An OAuth client was changed (old → new). |
+| `oauth.client-deleted` | An OAuth client was deleted. |
+| `oauth.consent-granted` | A user allowed an OAuth client to access ContextIndex. |
+| `oauth.consent-denied` | A user denied an OAuth client's request. |
+| `oauth.code-issued` | An authorization code was issued. |
+| `oauth.token-issued` | An access token was issued. |
+| `oauth.token-rejected` | A token request was rejected. |
+| `oauth.token-revoked` | A token was revoked. |
+
+**project**
+
+| Action | Records |
+|---|---|
+| `project.created` | A project was created (folders, schedule, embedding profile, storage). |
+| `project.updated` | A project was changed (name, description, folders, links, schedule, filters, embedding profile: old → new). |
+| `project.deleted` | A project and its index data were deleted (source files are never touched). |
+| `project.access-removed` | The permission grants of a deleted project were removed. |
+| `project.embedding-changed` | The embedding profile of a project was changed (old → new). |
+| `project.embedding-bulk-changed` | The embedding profile of several projects was changed at once. |
+| `project.storage.provisioned` | The database of a project was created. |
+| `project.storage.fallback-confirmed` | SQLite was confirmed as the fallback when PostgreSQL could not provision a project database. |
+| `project.storage.shared` | A project was placed in the shared database. |
+| `project.storage.retired` | The database of a project was retired. |
+| `project.storage.change-started` | A change of a project's database was started. |
+| `project.storage.changed` | A change of a project's database completed. |
+| `project.storage.change-failed` | A change of a project's database failed (the project stays on its previous database). |
+| `project.storage.reverted` | A project was switched back to its previous database. |
+| `project.storage.database-deleted` | A retired project database was deleted. |
+| `project.storage.shared-copy-removed` | The copy of a project in the shared database was removed. |
+
+**indexing**
+
+| Action | Records |
+|---|---|
+| `indexing.run-queued` | An indexing run was queued (trigger: manual, API, schedule, watcher, startup, configuration change, CLI; full rebuild; retry of failed files). |
+| `indexing.run-cancelled` | An indexing run was cancelled. |
+| `indexing.run-finished` | An indexing run finished (status, trigger, files, duration). |
+| `indexing.log-exported` | *(read)* The log of an indexing run was exported (JSON or CSV). |
+
+**reference-query**
+
+| Action | Records |
+|---|---|
+| `reference-query.created` | A reference query for the search quality evaluation was added. |
+| `reference-query.deleted` | A reference query was deleted. |
+| `reference-query.evaluated` | The reference queries were evaluated and the results stored. |
+
+**monitoring-settings**
+
+| Action | Records |
+|---|---|
+| `monitoring-settings.updated` | The monitoring settings were changed (old → new). |
+
+**monitoring**
+
+| Action | Records |
+|---|---|
+| `monitoring.retention-completed` | An administrator deleted monitoring data older than the retention periods. |
+| `monitoring.alerts-evaluated` | An administrator evaluated the alert rules (may raise or resolve notifications). |
+| `monitoring.requests-exported` | *(read)* The API or MCP request analytics were exported (CSV or JSON). |
+
+**diagnostics**
+
+| Action | Records |
+|---|---|
+| `diagnostics.exported` | *(read)* The diagnostics package was downloaded. |
+
+**reports**
+
+| Action | Records |
+|---|---|
+| `reports.summary-exported` | *(read)* The summary report was downloaded (HTML or PDF). |
+
+**maintenance**
+
+| Action | Records |
+|---|---|
+| `maintenance.retention-completed` | The daily maintenance deleted data older than the retention periods (counts per kind; audit entries are never deleted automatically). |
+
+**audit**
+
+| Action | Records |
+|---|---|
+| `audit.exported` | *(read)* The audit log was exported (CSV or JSON). |
+| `audit.purged` | An administrator deleted audit entries older than a date (opt-in, confirmed twice). |
+
+**settings**
+
+| Action | Records |
+|---|---|
+| `settings.updated` | The system settings were changed (old → new). |
+
+**storage**
+
+| Action | Records |
+|---|---|
+| `storage.defaults-updated` | The default database of new projects was changed (old → new). |
+
+**database**
+
+| Action | Records |
+|---|---|
+| `database.selection-saved` | The management database was selected (takes effect after a restart). |
+| `database.selection-refused` | A management database selection was refused. |
+| `database.connection-tested` | A management database connection was tested (setup or administration). |
+| `database.schema-upgraded` | The management database schema was upgraded (startup or CLI migrate). |
+
+**database-connector**
+
+| Action | Records |
+|---|---|
+| `database-connector.created` | A PostgreSQL connector was created. |
+| `database-connector.updated` | A PostgreSQL connector was changed (old → new; the password only as changed). |
+| `database-connector.removed` | A PostgreSQL connector was removed. |
+| `database-connector.save-refused` | Saving a PostgreSQL connector was refused. |
+| `database-connector.tested` | A PostgreSQL connector was tested. |
+| `database-connector.tested-with-probe` | A PostgreSQL connector was tested including a provisioning probe. |
+
+**backup**
+
+| Action | Records |
+|---|---|
+| `backup.created` | A backup of the installation was created (manual or before an upgrade). |
+
+**model**
+
+| Action | Records |
+|---|---|
+| `model.license-accepted` | The license of an embedding model was accepted. |
+| `model.download-started` | The download of an embedding model was started. |
+| `model.download-completed` | An embedding model was downloaded and verified. |
+| `model.download-failed` | An embedding model download failed. |
+| `model.verified` | The files of an embedding model were verified. |
+| `model.deleted` | The files of an embedding model were deleted. |
+
+**embedding-profile**
+
+| Action | Records |
+|---|---|
+| `embedding-profile.created` | An embedding profile was created. |
+| `embedding-profile.updated` | An embedding profile was changed (old → new). |
+| `embedding-profile.deleted` | An embedding profile was deleted. |
+| `embedding-profile.tested` | An embedding profile was tested against its provider. |
+| `embedding-profile.reembed-queued` | Re-embedding with a profile was queued for its projects. |
+
+**chat**
+
+| Action | Records |
+|---|---|
+| `chat.conversation-created` | A chat conversation was created (model, scope). |
+| `chat.conversation-updated` | A conversation's settings were changed (model, projects, web search, reasoning, options: old → new; a new title only as changed). |
+| `chat.conversation-deleted` | A conversation was deleted. |
+| `chat.conversations-deleted` | A user deleted all their conversations. |
+| `chat.question-asked` | A question was sent or an answer regenerated (model, no text). |
+| `chat.answer-stopped` | A running answer was stopped. |
+| `chat.consent-granted` | A user allowed the chat to search additional projects (always or once). |
+| `chat.consent-declined` | A user declined a chat project-access request. |
+| `chat.feedback-saved` | A user rated an answer (rating only). |
+| `chat.memory-updated` | The memory of a conversation or of the user was changed or cleared (no text). |
+| `chat.memory-proposal-accepted` | A proposed memory entry was accepted. |
+| `chat.memory-proposal-dismissed` | A proposed memory entry was dismissed. |
+| `chat.memory-exported` | *(read)* The memory of a conversation or of the user was exported. |
+| `chat.usage-exported` | *(read)* A user exported their chat usage (CSV). |
+| `chat.analytics-exported` | *(read)* An administrator exported the chat analytics (CSV). |
+| `chat.settings-changed` | The chat settings were changed (old → new). |
+| `chat.remote-endpoints-consented` | An administrator consented to send questions and excerpts to model endpoints on other machines. |
+| `chat.web-search-consented` | An administrator consented to send questions to the web search provider. |
+| `chat.web-search-tested` | The web search provider was tested. |
+| `chat.secret-stored` | A chat secret (Hugging Face token, OpenAI key) was stored; the value is never recorded. |
+| `chat.secret-removed` | A chat secret was removed. |
+| `chat.gpu-retried` | An administrator retried the GPU after a failure. |
+| `chat.model-license-accepted` | The license of a chat model was accepted. |
+| `chat.model-download-started` | The download of a chat model was started. |
+| `chat.model-download-cancelled` | A chat model download was cancelled (partial file kept). |
+| `chat.model-download-discarded` | A chat model download was cancelled and its partial file deleted. |
+| `chat.model-download-failed` | A chat model download failed. |
+| `chat.model-installed` | A chat model was downloaded and verified. |
+| `chat.model-deleted` | An installed chat model was deleted. |
+| `chat.model-verified` | A chat model file was verified. |
+| `chat.model-loaded` | A chat model was loaded. |
+| `chat.model-auto-loaded` | A chat model was loaded automatically. |
+| `chat.model-reloaded` | A chat model was reloaded. |
+| `chat.model-load-failed` | Loading a chat model failed. |
+| `chat.model-unloaded` | A chat model was unloaded (by an administrator, idle timeout, energy-saving schedule or to make room). |
+| `chat.model-eject-requested` | Ejecting a chat model was requested while answers were running. |
+| `chat.model-device-pinned` | A chat model was pinned to a device (old → new). |
+| `chat.model-device-pin-fell-back` | A pinned device could not be used; the model was placed automatically. |
+| `chat.model-placement-fell-back` | The preferred placement of a chat model could not be used. |
+| `chat.model-placement-strategy-changed` | The placement strategy of chat models was changed. |
+
+**plugin**
+
+| Action | Records |
+|---|---|
+| `plugin.approved` | A plugin was approved. |
+| `plugin.revoked` | A plugin approval was revoked. |
+| `plugin.loaded` | A plugin was loaded. |
+| `plugin.load-failed` | Loading a plugin failed. |
+| `plugin.unloaded` | A plugin was unloaded. |
+| `plugin.restart-required` | A plugin change takes effect after a restart. |
+| `plugin.update-rolled-back` | A plugin update was rolled back. |
+| `plugin.rescanned` | The plugin directory was rescanned. |
+| `plugin.reindex-requested` | Re-indexing of all projects was requested after a plugin change. |
+| `plugin.package.installed` | A plugin package was installed. |
+| `plugin.package.updated` | A plugin package was updated. |
+| `plugin.package.unchanged` | A plugin package upload contained the installed version. |
+| `plugin.package.rejected` | A plugin package was rejected (signature, policy or content). |
+| `plugin.package.uninstalled` | A plugin package was uninstalled. |
+| `plugin.license.uploaded` | A plugin license was uploaded. |
+| `plugin.license.removed` | A plugin license was removed. |
+| `plugin.publisher-key.added` | A publisher key was trusted. |
+| `plugin.publisher-key.removed` | A publisher key was removed. |
+| `plugin.package-policy.changed` | The plugin package policy (unsigned packages) was changed (old → new). |
+
+**notifications**
+
+| Action | Records |
+|---|---|
+| `notifications.settings-updated` | The notification channels and policies were changed (old → new; secrets only as changed). |
+| `notifications.secret-stored` | A notification secret (SMTP password, bot token) was stored; the value is never recorded. |
+| `notifications.secret-removed` | A notification secret was removed. |
+| `notifications.test-sent` | A test notification was sent (Telegram, webhook or a user's own channel; failures with the reason; the SMTP test is notifications.email-tested). |
+| `notifications.email-tested` | The SMTP settings were tested with a message (setup or administration), with the outcome. |
+| `notifications.webhook-created` | A webhook was created (system or personal). |
+| `notifications.webhook-updated` | A webhook was changed (old → new; the secret only as changed). |
+| `notifications.webhook-deleted` | A webhook was deleted. |
+| `notifications.telegram-set` | An administrator set a user's Telegram chat. |
+| `notifications.telegram-removed` | A Telegram chat was disconnected. |
+| `notifications.telegram-code-created` | A user created a Telegram link code. |
+| `notifications.telegram-linked` | A user connected their Telegram chat. |
+| `notifications.preferences-saved` | A user changed their notification subscriptions (old → new). |
+| `notifications.preferences-reset` | A user reset their notification subscriptions to the defaults. |
+| `notifications.my-settings-saved` | A user changed their notification settings (quiet hours, time zone, language: old → new). |
+| `notifications.acknowledged` | A notification was acknowledged. |
+| `notifications.delivery-retried` | An administrator retried a failed delivery. |
+| `notifications.delivery-failed` | A notification delivery failed permanently (channel, reason). |
+| `notifications.deliveries-pruned` | Old notification deliveries were deleted. |
+
+**updates**
+
+| Action | Records |
+|---|---|
+| `updates.checked` | The update check ran (by an administrator or the scheduler). |
+| `updates.settings-changed` | The update settings were changed (old → new). |
+| `updates.download-started` | The download of a release was started. |
+| `updates.download-verified` | A downloaded release was verified. |
+| `updates.download-failed` | A release download failed. |
+| `updates.download-cancelled` | A release download was cancelled. |
+| `updates.download-cancel-requested` | An administrator requested cancelling the release download. |
+
+**usage-statistics**
+
+| Action | Records |
+|---|---|
+| `usage-statistics.enabled` | Anonymous usage statistics were switched on. |
+| `usage-statistics.disabled` | Anonymous usage statistics were switched off. |
+| `usage-statistics.sent` | The usage statistics report was sent. |
+| `usage-statistics.deleted` | The local usage statistics data was deleted. |
+| `usage-statistics.feature-usage-enabled` | Counting which features are used was switched on in the usage statistics. |
+| `usage-statistics.feature-usage-disabled` | Counting which features are used was switched off in the usage statistics. |
+| `usage-statistics.registered` | The installation registered with the usage statistics receiver. |
+| `usage-statistics.registration-failed` | Registering with the usage statistics receiver failed. |
+| `usage-statistics.send-failed` | Sending the usage statistics report failed. |
+| `usage-statistics.pruned` | Usage statistics data older than its retention was deleted. |
+
+Renamed actions (older entries keep the old name; filters find both): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
+
+<!-- audit-actions:end -->
 
 ## Monitoring data
 
@@ -471,7 +879,7 @@ Regression tests per area (integration tests in `tests/ContextIndex.IntegrationT
 | Source policy, Git hardening, read-only sources | `SourcePolicyTests`, `Git/GitHardeningTests`, `Git/GitSourceTests`, `IndexingRobustnessTests`, `Indexing/IndexingLeaseAndReadOnlyTests` |
 | MCP read-only tools | `Mcp/McpHttpProtocolTests`, `Mcp/McpStdioProtocolTests` |
 | Plugins | `PluginLoaderTests`, `PluginIntegrityTests`, `Indexing/SecureDefaultsTests` |
-| Key ring protection, secrets in logs, audit | `DataProtectionKeyTests`, `OAuth/SecretLoggingTests`, `Audit/AuditCoverageTests`, `Audit/ConfigurationAuditTests` |
+| Key ring protection, secrets in logs, audit | `DataProtectionKeyTests`, `OAuth/SecretLoggingTests`, `Audit/AuditCoverageTests`, `Audit/AuditGuardTests` (coverage guard), `Audit/ConfigurationAuditTests` |
 | Outbound connections (models, embeddings) | `OutboundConnectionTests`, `Indexing/SecureDefaultsTests` |
 | Project deletion, indexing lease | `IndexingRobustnessTests`, `Indexing/IndexingLeaseAndReadOnlyTests` |
 | AI chat: isolation, authorization, citations, prompt injection, redaction, downloads (SSRF, redirects, path traversal, checksums, resume), remote-endpoint consent | `Chat/ChatPipelineTests`, `Chat/ChatDownloadTests`, `Chat/ChatRagUnitTests`, `Chat/ChatConcurrencyTests`, `OpenApi/OpenApiDocumentTests`, `Web.Tests/ChatUiTests` |

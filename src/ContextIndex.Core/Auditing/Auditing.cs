@@ -1,17 +1,42 @@
 namespace ContextIndex.Core.Auditing;
 
-/// <summary>Security-relevant event (logins, permission changes, key management, configuration).</summary>
+/// <summary>
+/// One audited action: every state change (by users, administrators, the system and its scheduler, the HTTP API, MCP and the CLI) and
+/// the security-relevant reads (exports, downloads). <see cref="AuditActions"/> lists every action; the audit log fills the actor,
+/// channel, credential and client address from <see cref="AuditContext"/> when the writer leaves them empty, and masks secrets.
+/// </summary>
 public sealed class AuditEvent
 {
     public long Id { get; set; }
+    /// <summary>When the action happened (UTC).</summary>
     public DateTimeOffset Timestamp { get; set; } = DateTimeOffset.UtcNow;
+    /// <summary>Who: the user name, "system" or "cli:&lt;operating-system user&gt;".</summary>
     public string Actor { get; set; } = "";
+    /// <summary>The user id (null for the system and the CLI).</summary>
     public string? ActorId { get; set; }
+    /// <summary>"area.action" in the past tense (see <see cref="AuditActions"/>).</summary>
     public string Action { get; set; } = "";
     public string? Target { get; set; }
     public bool Success { get; set; } = true;
     public string? IpAddress { get; set; }
+    /// <summary>Old → new values of a change (secrets masked), or the reason of a failure. Never content (code, queries, chat messages).</summary>
     public string? Details { get; set; }
+    /// <summary>How the action arrived: ui, api, mcp, cli or system (<see cref="AuditChannels"/>); null for entries written before the channel was recorded.</summary>
+    public string? Channel { get; set; }
+    /// <summary>The credential other than a sign-in session: "apikey:&lt;id&gt;" or "oauth:&lt;client id&gt;"; null otherwise.</summary>
+    public string? Credential { get; set; }
+}
+
+/// <summary>The channels of <see cref="AuditEvent.Channel"/>.</summary>
+public static class AuditChannels
+{
+    public const string Ui = "ui";
+    public const string Api = "api";
+    public const string Mcp = "mcp";
+    public const string Cli = "cli";
+    public const string System = "system";
+
+    public static readonly IReadOnlyList<string> All = [Ui, Api, Mcp, Cli, System];
 }
 
 public interface IAuditLog

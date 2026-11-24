@@ -168,43 +168,24 @@ public sealed class SignInPolicy
 
     private static string? Trim(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    /// <summary>The changed settings as "name: old -> new" (the audit; never secrets: they are not part of the policy).</summary>
-    public static List<string> Changes(SignInPolicy before, SignInPolicy after)
-    {
-        var changed = new List<string>();
-        void Compare(string name, object? a, object? b)
-        {
-            var x = Format(a);
-            var y = Format(b);
-            if (!string.Equals(x, y, StringComparison.Ordinal)) changed.Add($"{name}: {x} -> {y}");
-        }
-        Compare("requirement", before.Requirement, after.Requirement);
-        Compare("allowAuthenticatorApp", before.AllowAuthenticatorApp, after.AllowAuthenticatorApp);
-        Compare("allowPasskeys", before.AllowPasskeys, after.AllowPasskeys);
-        Compare("allowEmailCodes", before.AllowEmailCodes, after.AllowEmailCodes);
-        Compare("allowSms", before.AllowSms, after.AllowSms);
-        Compare("allowSignInLinks", before.AllowSignInLinks, after.AllowSignInLinks);
-        Compare("rememberDeviceDays", before.RememberDeviceDays, after.RememberDeviceDays);
-        Compare("sms.provider", before.Sms.Provider, after.Sms.Provider);
-        Compare("sms.twilioAccountSid", before.Sms.TwilioAccountSid, after.Sms.TwilioAccountSid);
-        Compare("sms.twilioFrom", before.Sms.TwilioFrom, after.Sms.TwilioFrom);
-        Compare("sms.httpUrl", before.Sms.HttpUrl, after.Sms.HttpUrl);
-        Compare("sms.httpMethod", before.Sms.HttpMethod, after.Sms.HttpMethod);
-        Compare("sms.httpContentType", before.Sms.HttpContentType, after.Sms.HttpContentType);
-        Compare("sms.httpBody", before.Sms.HttpBody is null ? null : "(" + before.Sms.HttpBody.Length + " characters)",
-            after.Sms.HttpBody is null ? null : "(" + after.Sms.HttpBody.Length + " characters)");
-        Compare("sms.httpAuthHeader", before.Sms.HttpAuthHeader, after.Sms.HttpAuthHeader);
-        return changed;
-    }
-
-    private static string Format(object? value) => value switch
-    {
-        null => "(none)",
-        bool b => b ? "true" : "false",
-        TwoFactorRequirement r => r.ToString().ToLowerInvariant(),
-        IFormattable f => f.ToString(null, System.Globalization.CultureInfo.InvariantCulture),
-        _ => value.ToString() ?? "(none)",
-    };
+    /// <summary>The changed settings as "name: old → new; …" (AuditChanges: the audit's format and masking; secrets are not part of the policy), or null.</summary>
+    public static string? Changes(SignInPolicy before, SignInPolicy after) => AuditChanges.Describe(
+        ("requirement", before.Requirement.ToString().ToLowerInvariant(), after.Requirement.ToString().ToLowerInvariant()),
+        ("allowAuthenticatorApp", before.AllowAuthenticatorApp, after.AllowAuthenticatorApp),
+        ("allowPasskeys", before.AllowPasskeys, after.AllowPasskeys),
+        ("allowEmailCodes", before.AllowEmailCodes, after.AllowEmailCodes),
+        ("allowSms", before.AllowSms, after.AllowSms),
+        ("allowSignInLinks", before.AllowSignInLinks, after.AllowSignInLinks),
+        ("rememberDeviceDays", before.RememberDeviceDays, after.RememberDeviceDays),
+        ("sms.provider", before.Sms.Provider, after.Sms.Provider),
+        ("sms.twilioAccountSid", before.Sms.TwilioAccountSid, after.Sms.TwilioAccountSid),
+        ("sms.twilioFrom", before.Sms.TwilioFrom, after.Sms.TwilioFrom),
+        ("sms.httpUrl", before.Sms.HttpUrl, after.Sms.HttpUrl),
+        ("sms.httpMethod", before.Sms.HttpMethod, after.Sms.HttpMethod),
+        ("sms.httpContentType", before.Sms.HttpContentType, after.Sms.HttpContentType),
+        ("sms.httpBody", before.Sms.HttpBody is null ? null : $"({before.Sms.HttpBody.Length} characters)",
+            after.Sms.HttpBody is null ? null : $"({after.Sms.HttpBody.Length} characters)"),
+        ("sms.httpAuthHeader", before.Sms.HttpAuthHeader, after.Sms.HttpAuthHeader));
 }
 
 internal static class SignInJson
@@ -304,8 +285,8 @@ public sealed class SignInPolicyStore(IServiceScopeFactory scopeFactory, ISignIn
         }
     }
 
-    /// <summary>Validates, stores and audits the policy (<c>sign-in.policy-updated</c> with every change as old -> new).</summary>
-    public async Task<SignInPolicy> SaveAsync(SignInPolicy policy, string actor, string? actorId, string channel, CancellationToken cancellationToken = default)
+    /// <summary>Validates, stores and audits the policy (<c>sign-in.policy-updated</c> with every change as old → new).</summary>
+    public async Task<SignInPolicy> SaveAsync(SignInPolicy policy, string actor, string? actorId, CancellationToken cancellationToken = default)
     {
         policy = policy.Clone();
         policy.Validate();
@@ -324,11 +305,10 @@ public sealed class SignInPolicyStore(IServiceScopeFactory scopeFactory, ISignIn
         await db.SaveChangesAsync(cancellationToken);
         current = policy.Clone();
         loadedAt = DateTimeOffset.UtcNow;
-        var changes = SignInPolicy.Changes(previous, policy);
-        if (changes.Count > 0)
+        if (SignInPolicy.Changes(previous, policy) is { } changes)
             await scope.ServiceProvider.GetRequiredService<IAuditLog>().WriteAsync(new AuditEvent
             {
-                Actor = actor, ActorId = actorId, Action = "sign-in.policy-updated", Target = Key, Details = string.Join("; ", changes) + "; channel=" + channel,
+                Actor = actor, ActorId = actorId, Action = "sign-in.policy-updated", Target = Key, Details = changes,
             }, cancellationToken);
         Changed?.Invoke();
         return current;
@@ -352,7 +332,7 @@ public sealed class SignInPolicyStore(IServiceScopeFactory scopeFactory, ISignIn
     }
 
     /// <summary>Stores (or with null/empty removes) a provider secret, encrypted; audited without the value. A new secret has not been tested.</summary>
-    public async Task SetSecretAsync(string name, string? value, string actor, string? actorId, string channel, CancellationToken cancellationToken = default)
+    public async Task SetSecretAsync(string name, string? value, string actor, string? actorId, CancellationToken cancellationToken = default)
     {
         if (!SignInSecrets.IsKnown(name)) throw new ArgumentException("Unknown secret.", nameof(name));
         value = string.IsNullOrEmpty(value) ? null : value.Trim();
@@ -378,7 +358,7 @@ public sealed class SignInPolicyStore(IServiceScopeFactory scopeFactory, ISignIn
         await scope.ServiceProvider.GetRequiredService<IAuditLog>().WriteAsync(new AuditEvent
         {
             Actor = actor, ActorId = actorId, Action = value is null ? "sign-in.secret-removed" : "sign-in.secret-stored", Target = name,
-            Details = (value is null ? "removed" : "stored (encrypted; the value is not logged)") + "; channel=" + channel,
+            Details = (value is null ? "removed" : "stored (encrypted; the value is not logged)"),
         }, cancellationToken);
     }
 

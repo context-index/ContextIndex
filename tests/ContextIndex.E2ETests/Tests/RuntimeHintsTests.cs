@@ -363,7 +363,8 @@ public sealed class RuntimeHintsTests(ModelRuntimeServerFixture fixture, Playwri
         await Expect(rows.Locator($"[data-kind]:not([data-kind={ModelRuntimeEventKinds.Ejected}])")).ToHaveCountAsync(0, new() { Timeout = 20_000 });
         await Expect(rows.First).ToContainTextAsync("Unloaded by admin");
         var total = await rows.CountAsync();
-        await Expect(Page.GetByTestId("model-events-total")).ToHaveTextAsync($"{total} events");
+        // ICU plural: "1 event", "2 events" (how many ejects the stored history holds depends on which tests of the class ran before).
+        await Expect(Page.GetByTestId("model-events-total")).ToHaveTextAsync(total == 1 ? "1 event" : $"{total} events");
 
         // All models.
         await Page.GetByTestId("model-events-kind").SelectOptionAsync("");
