@@ -19,6 +19,9 @@ public sealed partial class DocsPartC
     /// <summary>A project whose full rebuild embeds long enough for the live states (about 10,000 chunks).</summary>
     private const string FeaturesRebuildProject = "mudblazor";
 
+    /// <summary>A second project rebuilt right after it, so the indexing runs last long enough for all four variants.</summary>
+    private const string FeaturesSecondProject = "openiddict-core";
+
     /// <summary>The catalog model whose card shows compatibility, speed and live usage (the default model of the installation).</summary>
     private const string FeaturesCatalogModel = "multilingual-e5-small";
 
@@ -104,7 +107,7 @@ public sealed partial class DocsPartC
         var state = await page.Context.StorageStateAsync();
         var pages = new Dictionary<DocsVariant, IPage>();
         var contexts = new List<IBrowserContext>();
-        Guid runId = default;
+        Guid runId = default, secondRunId = default;
         try
         {
             foreach (var variant in DocsVariant.All)
@@ -113,72 +116,63 @@ public sealed partial class DocsPartC
                 contexts.Add(context);
                 pages[variant] = await context.NewPageAsync();
             }
-            log($"  full rebuild of {FeaturesRebuildProject} (live usage)");
+            log($"  full rebuilds of {FeaturesRebuildProject} and {FeaturesSecondProject} (live usage)");
             var coordinator = host.Services.GetRequiredService<IIndexingCoordinator>();
             runId = (await coordinator.EnqueueAsync(FeaturesRebuildProject, IndexTrigger.Manual, true, DocsScenario.AdminDisplayName)).Id;
+            secondRunId = (await coordinator.EnqueueAsync(FeaturesSecondProject, IndexTrigger.Manual, true, DocsScenario.AdminDisplayName)).Id;
+            var card = $"[data-testid=model-entry][data-model='{FeaturesCatalogModel}']";
 
-            // The Hardware tab once the live usage shows the run embedding.
+            // All four variants at once, the short-lived states first: all running indexing, the card's live usage, then the Hardware tab.
             await Task.WhenAll(pages.Select(async p =>
             {
-                await GotoAsync(p.Value, "/admin/models?tab=hardware");
-                await p.Value.Locator("[data-testid=embedding-live-usage] [data-testid=live-usage-progress][data-running=true]").First
-                    .WaitForAsync(new() { Timeout = 180_000 });
-            }));
-            await Task.Delay(1500);
-            foreach (var (variant, live) in pages)
-            {
-                await SettleAsync(live);
-                await PageAsync(live, variant, "embeddings/hardware", "/admin/models?tab=hardware", new Regions
+                var (variant, live) = (p.Key, p.Value);
+                try
                 {
-                    { "gpus", "section:has([data-testid=embedding-hardware-refresh])" },
-                    { "default", "[data-testid=embedding-default-device]" },
-                    { "profiles", "[data-testid=embedding-hardware-profiles]" },
-                    { "live", "[data-testid=embedding-live-usage]" },
-                    { "speeds", "[data-testid=embedding-speed-profiles]" },
-                }, until: "[data-testid=embedding-speed-profiles]", below: 40);
-            }
-
-            // The catalog card of the model that embeds: its live usage.
-            var card = $"[data-testid=model-entry][data-model='{FeaturesCatalogModel}']";
-            foreach (var (variant, live) in pages)
-            {
-                await GotoAsync(live, "/admin/models");
-                if (await live.Locator($"{card} [data-testid=live-usage-progress][data-running=true]").CountAsync() == 0)
-                {
-                    try { await live.Locator($"{card} [data-testid=live-usage-progress][data-running=true]").WaitForAsync(new() { Timeout = 20_000 }); }
-                    catch (TimeoutException)
+                    await GotoAsync(live, "/indexing");
+                    await live.Locator("[data-testid=indexing-overall][data-running=true]").WaitForAsync(new() { Timeout = 120_000 });
+                    await live.WaitForTimeoutAsync(1200);
+                    await DetailAsync(live, variant, "indexing/all-running", "[data-testid=indexing-now]", new Regions
                     {
-                        log($"    embeddings/live-usage [{variant}]: the run is no longer embedding; the previous capture is kept");
-                        continue;
-                    }
+                        { "overall", "[data-testid=indexing-overall] .ci-lio-bar" },
+                        { "overall-text", "[data-testid=indexing-overall-text]" },
+                        { "run", "[data-testid=index-progress] .ci-progress-line" },
+                    });
                 }
-                await SettleAsync(live);
-                await DetailAsync(live, variant, "embeddings/live-usage", $"{card} [data-testid=live-usage]", new Regions
-                {
-                    { "activity", "[data-testid=live-usage-activity]" },
-                    { "device", "union:[data-testid=live-usage-gpu], [data-testid=live-usage-cpu]" },
-                    { "memory", "[data-testid=live-usage-memory]" },
-                    { "projects", "[data-testid=live-usage-projects]" },
-                    { "progress", "[data-testid=live-usage-progress]" },
-                }, pad: PanelPad);
-            }
+                catch (TimeoutException) { log($"    indexing/all-running [{variant}]: no run in progress; the previous capture is kept"); }
 
-            // The Indexing page: all running indexing above the run.
-            foreach (var (variant, live) in pages)
-            {
-                await GotoAsync(live, "/indexing");
-                if (await live.Locator("[data-testid=indexing-overall][data-running=true]").CountAsync() == 0)
+                try
                 {
-                    log($"    indexing/all-running [{variant}]: the run has ended; the previous capture is kept");
-                    continue;
+                    await GotoAsync(live, "/admin/models");
+                    await live.Locator($"{card} [data-testid=live-usage-progress][data-running=true]").WaitForAsync(new() { Timeout = 120_000 });
+                    await SettleAsync(live);
+                    await DetailAsync(live, variant, "embeddings/live-usage", $"{card} [data-testid=live-usage]", new Regions
+                    {
+                        { "activity", "[data-testid=live-usage-activity]" },
+                        { "device", "union:[data-testid=live-usage-gpu], [data-testid=live-usage-cpu]" },
+                        { "memory", "[data-testid=live-usage-memory]" },
+                        { "projects", "[data-testid=live-usage-projects]" },
+                        { "progress", "[data-testid=live-usage-progress]" },
+                    }, pad: PanelPad);
                 }
-                await DetailAsync(live, variant, "indexing/all-running", "[data-testid=indexing-now]", new Regions
+                catch (TimeoutException) { log($"    embeddings/live-usage [{variant}]: nothing embedding; the previous capture is kept"); }
+
+                try
                 {
-                    { "overall", "[data-testid=indexing-overall] .ci-lio-bar" },
-                    { "overall-text", "[data-testid=indexing-overall-text]" },
-                    { "run", "[data-testid=index-progress] .ci-progress-line" },
-                });
-            }
+                    await GotoAsync(live, "/admin/models?tab=hardware");
+                    await live.Locator("[data-testid=embedding-live-usage] [data-testid=live-usage-progress][data-running=true]").First
+                        .WaitForAsync(new() { Timeout = 120_000 });
+                    await SettleAsync(live);
+                    await PageAsync(live, variant, "embeddings/hardware", "/admin/models?tab=hardware", new Regions
+                    {
+                        { "gpus", "section:has([data-testid=embedding-hardware-refresh])" },
+                        { "default", "[data-testid=embedding-default-device]" },
+                        { "profiles", "[data-testid=embedding-hardware-profiles]" },
+                        { "live", "[data-testid=embedding-live-usage]" },
+                        { "speeds", "[data-testid=embedding-speed-profiles]" },
+                    }, until: "[data-testid=embedding-speed-profiles]", below: 40);
+                }
+                catch (TimeoutException) { log($"    embeddings/hardware [{variant}]: nothing embedding; the previous capture is kept"); }
+            }));
         }
         catch (TimeoutException)
         {
@@ -189,6 +183,7 @@ public sealed partial class DocsPartC
             foreach (var context in contexts) await context.DisposeAsync();
         }
         if (runId != default) await UserGuideWaitForRunAsync(runId, TimeSpan.FromMinutes(30));
+        if (secondRunId != default) await UserGuideWaitForRunAsync(secondRunId, TimeSpan.FromMinutes(30));
     }
 
     // ------------------------------------------------------------------ catalog card: compatibility and expected speed
