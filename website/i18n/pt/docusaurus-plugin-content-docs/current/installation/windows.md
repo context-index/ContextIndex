@@ -1,17 +1,17 @@
 ---
 title: "Instalar no Windows"
-description: "Instale o ContextIndex a partir do ficheiro compactado da versão no Windows x64: transferir, verificar, iniciar, adicionar a CLI ao PATH, iniciar no início de sessão, executar como serviço, firewall, configuração e controladores da GPU."
+description: "Instale o ContextIndex a partir do arquivo da versão no Windows x64: transferir, verificar, iniciar, adicionar a CLI ao PATH, iniciar no início de sessão, executar como serviço, firewall, configuração e controladores da GPU."
 ---
 
-Esta página descreve a instalação a partir do ficheiro compactado da versão no **Windows 10 ou 11 (x64)** para uso pessoal. Para um servidor de equipa, leia-a em conjunto com
+Esta página descreve a instalação a partir do arquivo da versão no **Windows 10 ou 11 (x64)** para uso pessoal. Para um servidor de equipa, leia-a em conjunto com
 [Modos de implementação](../administration/deployment-modes).
 
 ## Requisitos {#requirements}
 
-- Windows x64. Não existe um ficheiro compactado da versão para Windows em ARM.
-- Não é necessário instalar o .NET: o ficheiro compactado contém o runtime.
-- Opcional: [Git for Windows](https://git-scm.com/download/win) no `PATH`, para indexação com suporte para Git (branches, commits, alterações não
-  confirmadas, referências Git, espelhos remotos).
+- Windows x64. Não existe um arquivo da versão para Windows em ARM.
+- Não é necessário instalar o .NET: o arquivo contém o runtime.
+- Opcional: [Git for Windows](https://git-scm.com/download/win) no `PATH`, para indexação com suporte para Git (branches, commits, alterações sem
+  commit, referências Git, espelhos remotos).
 - Opcional: um controlador de GPU atualizado para aceleração por GPU do Chat de IA local (consulte [Controladores da GPU](#gpu-drivers)).
 
 ## 1. Transferir e verificar {#1-download-and-verify}
@@ -31,7 +31,7 @@ Recomendado: verifique a assinatura de `SHA256SUMS.txt` com cosign e, opcionalme
 
 ## 2. Extrair {#2-extract}
 
-Extraia o ficheiro compactado para uma pasta própria, por exemplo em `%LOCALAPPDATA%\Programs`:
+Extraia o arquivo para uma pasta própria, por exemplo em `%LOCALAPPDATA%\Programs`:
 
 ```powershell
 $target = "$env:LOCALAPPDATA\Programs\ContextIndex"
@@ -45,7 +45,7 @@ Não são necessários direitos de administrador ao instalar no seu próprio per
 
 ## 3. Iniciar {#3-start}
 
-Inicie o anfitrião Web:
+Inicie o anfitrião web:
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
@@ -61,15 +61,15 @@ info: Microsoft.Hosting.Lifetime[14]
 ```
 
 Abra **http://127.0.0.1:5184** e conclua a [configuração inicial](../getting-started/first-run-setup). Fechar a janela de consola (ou
-premir <kbd>Ctrl</kbd>+<kbd>C</kbd>) para o ContextIndex; as execuções de indexação em curso são marcadas como <span class="ci-ui">Interrompida</span> e o
+premir <kbd>Ctrl</kbd>+<kbd>C</kbd>) termina o ContextIndex; as execuções de indexação em curso são marcadas como <span class="ci-ui">Interrompida</span> e o
 arranque seguinte continua de forma incremental.
 
 ### SmartScreen {#smartscreen}
 
-Os binários do Windows não têm assinatura Authenticode. Ao iniciar `ContextIndex.Web.exe` pela primeira vez a partir de um ficheiro compactado transferido,
-o Microsoft Defender SmartScreen pode apresentar *Windows protected your PC*. Verifique primeiro a transferência com `SHA256SUMS.txt` e, em seguida, escolha
-*More info* → *Run anyway*. Em alternativa, remova a marca de transferência do ficheiro compactado antes de o extrair:
-`Unblock-File .\contextindex-<version>-win-x64.zip`. Smart App Control e os restantes detalhes:
+Os binários do Windows não têm assinatura Authenticode. Ao iniciar `ContextIndex.Web.exe` pela primeira vez a partir de um arquivo transferido,
+o Microsoft Defender SmartScreen pode apresentar *O Windows protegeu o seu PC*. Verifique primeiro a transferência com `SHA256SUMS.txt` e, em seguida, escolha
+*Mais informações* → *Executar mesmo assim*. Em alternativa, remova a marca de transferência do arquivo antes de o extrair:
+`Unblock-File .\contextindex-<version>-win-x64.zip`. O Controlo Inteligente de Aplicações e os restantes detalhes:
 [Verificar uma transferência](./verify-download#windows-smartscreen).
 
 ## 4. Adicionar a CLI ao PATH {#4-put-the-cli-on-the-path}
@@ -106,8 +106,8 @@ Register-ScheduledTask -TaskName 'ContextIndex' -Action $action -Trigger $trigge
 
 ## Executar como serviço do Windows {#run-as-a-windows-service}
 
-O anfitrião Web é executado nativamente como serviço do Windows: comunica o seu estado ao Gestor de Controlo de Serviços, utiliza a pasta de
-`ContextIndex.Web.exe` como raiz de conteúdo e também escreve avisos e erros no Registo de Eventos. Extraia o ficheiro compactado para uma
+O anfitrião web é executado nativamente como serviço do Windows: comunica o seu estado ao Gestor de Controlo de Serviços, utiliza a pasta de
+`ContextIndex.Web.exe` como raiz de conteúdo e também escreve avisos e erros no Registo de Eventos. Extraia o arquivo para uma
 pasta acessível a todo o computador (por exemplo, `C:\Program Files\ContextIndex`) e, em seguida, num PowerShell **com privilégios elevados**:
 
 ```powershell
@@ -115,7 +115,7 @@ pasta acessível a todo o computador (por exemplo, `C:\Program Files\ContextInde
 contextindex service status
 ```
 
-[`contextindex service install`](../cli/service.md) regista o serviço `ContextIndex` (arranque *Automatic (Delayed Start)*, conta
+[`contextindex service install`](../cli/service.md) regista o serviço `ContextIndex` (arranque *Automático (Início Atrasado)*, conta
 *LocalService*, reinício após falhas), atribui-lhe o diretório de dados `C:\ProgramData\ContextIndex`, regista a origem do Registo de Eventos e
 inicia-o. Detalhes, opções e atualizações: [Executar como serviço](../administration/running-as-a-service.md#windows-service).
 
@@ -123,10 +123,11 @@ inicia-o. Detalhes, opções e atualizações: [Executar como serviço](../admin
 |---|---|
 | O serviço tem o seu **próprio diretório de dados** | O diretório de dados predefinido pertence à conta que executa o processo. O serviço utiliza `C:\ProgramData\ContextIndex`, não o seu `%LOCALAPPDATA%\ContextIndex`: o primeiro arranque é uma nova instalação com a sua própria configuração inicial. Para disponibilizar a sua instalação existente, consulte [Instalação existente](../administration/running-as-a-service.md#existing-installation). |
 | Mantenha sempre a mesma conta | No Windows, o conjunto de chaves é protegido com DPAPI para a conta que executa o ContextIndex. Outra conta não o consegue desencriptar: os utilizadores têm de iniciar sessão novamente, e não é possível ler as palavras-passe das bases de dados guardadas nem a ligação PostgreSQL da base de dados de gestão. |
-| Execute a CLI com o diretório de dados do serviço | `contextindex --data C:\ProgramData\ContextIndex …`. Os comandos que precisam de segredos guardados necessitam do conjunto de chaves da conta do serviço; utilize a interface Web para esses comandos. |
-| As pastas de origem têm de poder ser lidas pela conta do serviço | *LocalService* não consegue ler o seu perfil de utilizador e lê partilhas de rede de forma anónima. Conceda acesso de leitura (`icacls D:epos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) ou utilize `--account NetworkService`. |
+| Execute a CLI com o diretório de dados do serviço | `contextindex --data C:\ProgramData\ContextIndex …`. Os comandos que precisam de segredos guardados necessitam do conjunto de chaves da conta do serviço; utilize a interface web para esses comandos. |
+| As pastas de origem têm de poder ser lidas pela conta do serviço | *LocalService* não consegue ler o seu perfil de utilizador e lê partilhas de rede de forma anónima. Conceda acesso de leitura (`icacls D:
+epos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) ou utilize `--account NetworkService`. |
 | Conte com o Chat de IA na CPU | Os serviços são executados sem uma sessão de ambiente de trabalho; muitas vezes, o carregador Vulkan do controlador da GPU não pode ser utilizado nesse contexto (*The Vulkan driver could not be initialized*). |
-| Registos | Avisos e erros (incluindo o token de configuração de utilização única) no Visualizador de Eventos: *Windows Logs → Application*, origem `ContextIndex`. |
+| Registos | Avisos e erros (incluindo o token de configuração de utilização única) no Visualizador de Eventos: *Registos do Windows → Aplicação*, origem `ContextIndex`. |
 
 Para uma instalação pessoal, a [tarefa agendada](#5-start-automatically-at-sign-in) é mais simples e mantém o seu diretório de dados e a
 GPU.
@@ -143,7 +144,7 @@ regra de firewall.
 ```
 
 ou defina a variável de ambiente `ASPNETCORE_URLS`. Se a porta estiver ocupada, o arranque falha com um erro *address already in use* do
-servidor Web; escolha outra porta.
+servidor web; escolha outra porta.
 
 **Acesso a partir de outros computadores.** Isto transforma uma instalação pessoal num servidor. Prefira uma configuração de equipa adequada (modo Central por trás de um
 proxy inverso com HTTPS, consulte [Modos de implementação](../administration/deployment-modes)). Se, ainda assim, pretender experimentar numa rede de
@@ -159,7 +160,7 @@ confiança:
 
 ## Configuração {#configuration}
 
-As definições que não estão na interface Web são chaves de configuração (consulte a
+As definições que não estão na interface web são chaves de configuração (consulte a
 [referência de configuração](../administration/configuration-reference)). No Windows, defina-as como **variáveis de ambiente do utilizador**, com
 `__` como separador:
 
@@ -167,8 +168,8 @@ As definições que não estão na interface Web são chaves de configuração (
 [Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'D:\ContextIndex\data', 'User')
 ```
 
-As variáveis de ambiente mantêm-se após as atualizações e são lidas pelo anfitrião Web **e** pela CLI. `web\appsettings.json` também funciona para o anfitrião
-Web, mas é substituído a cada nova versão, e a CLI não o lê.
+As variáveis de ambiente mantêm-se após as atualizações e são lidas pelo anfitrião web **e** pela CLI. `web\appsettings.json` também funciona para o anfitrião
+web, mas é substituído a cada nova versão, e a CLI não o lê.
 
 ## Controladores da GPU {#gpu-drivers}
 
@@ -177,7 +178,7 @@ o controlador atual do fabricante da sua GPU (NVIDIA, AMD ou Intel); não é nec
 se a GPU é utilizada e, caso não seja, porquê. As sessões de Ambiente de Trabalho Remoto e as contas sem acesso à GPU recorrem à CPU. Consulte
 [A GPU não é utilizada](../troubleshooting/gpu-not-used).
 
-O ficheiro compactado da versão também permite gerar embeddings numa GPU através de **DirectML**, em qualquer GPU DirectX 12, com o DirectML do Windows (Windows 11). No
+O arquivo da versão também permite gerar embeddings numa GPU através de **DirectML**, em qualquer GPU DirectX 12, com o DirectML do Windows (Windows 11). No
 Windows 10, o DirectML do sistema é demasiado antigo: **IA → Modelos e embeddings → Hardware** disponibiliza o redistribuível DirectML da Microsoft (cerca de
 193 MB transferidos uma única vez de nuget.org ou do seu espelho, cerca de 18 MB mantidos no diretório de dados; HTTPS de saída para `api.nuget.org`, ou defina
 `ContextIndex__Embeddings__DirectMlFeed` como `off`). Consulte [DirectML no Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10).
@@ -207,5 +208,5 @@ Mais: [Resolução de problemas](../troubleshooting/).
 ## Páginas relacionadas {#related-pages}
 
 - [Início rápido](../getting-started/quick-start)
-- [Atualizar](./upgrading), [Cópia de segurança e restauro](./backup-and-restore), [Desinstalar](./uninstall)
+- [Atualização](./upgrading), [Cópia de segurança e restauro](./backup-and-restore), [Desinstalar](./uninstall)
 - [O diretório de dados](../administration/data-directory)

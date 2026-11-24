@@ -12,7 +12,7 @@ mais lentas. Esta página explica cada motivo e o que fazer.
 
 :::info[Só o chat de IA utiliza a GPU]
 
-A indexação, a pesquisa e os embeddings para pesquisa semântica são executados na CPU nos ficheiros de distribuição das versões e na imagem de contentor. Os
+A indexação, a pesquisa e os embeddings para pesquisa semântica são executados na CPU nos arquivos das versões e na imagem de contentor. Os
 embeddings na GPU (DirectML) só existem nas compilações para Windows feitas com `-p:ContextIndexDirectML=true`; consulte [Embeddings na GPU](#embeddings-on-the-gpu).
 
 :::
@@ -64,8 +64,8 @@ Outros locais onde o dispositivo é apresentado:
 
 - **Cartões dos modelos** (Modelos carregados): a linha do dispositivo (por exemplo, `RTX 5080 · 25/25 layers` ou `CPU` com um ícone de aviso cuja descrição apresenta
   o motivo), a linha da memória (`RAM ≈ …`, `VRAM … (measured)`) e uma faixa quando uma GPU fixada não é utilizada.
-- **Respostas da conversa**: as métricas de uma resposta apresentam <span class="ci-ui">GPU · …</span> ou <span class="ci-ui">CPU</span>.
-- **Eventos dos modelos** (IA → Modelos de IA locais → eventos): cada carregamento regista a atribuição, por exemplo, `GPU RTX 5080, 25/25 layers` ou
+- **Respostas do chat**: as métricas de uma resposta apresentam <span class="ci-ui">GPU · …</span> ou <span class="ci-ui">CPU</span>.
+- **Eventos dos modelos** (IA → Modelos de IA locais → eventos): cada carregamento regista a colocação, por exemplo, `GPU RTX 5080, 25/25 layers` ou
   `CPU (no-loader)`.
 - **Notificações**: <span class="ci-ui">O modelo é executado em ….</span> quando um modelo foi carregado.
 
@@ -76,8 +76,8 @@ disso, o painel apresenta <span class="ci-ui">As GPUs são detetadas quando o ch
 
 | Sistema | Aceleração por GPU |
 |---|---|
-| Windows x64, ficheiro de distribuição da versão | **sim** (Vulkan) |
-| Linux x64 (glibc), ficheiro de distribuição da versão | **sim** (Vulkan) |
+| Windows x64, arquivo da versão | **sim** (Vulkan) |
+| Linux x64 (glibc), arquivo da versão | **sim** (Vulkan) |
 | macOS (Apple Silicon) | não: é executada a versão para CPU (o ContextIndex só transfere processamento para as GPU através de Vulkan, não de Metal) |
 | Linux ARM64, Windows ARM64, Linux musl (Alpine) | não: não existe uma versão Vulkan do runtime para estes sistemas |
 | A imagem Docker | não: a imagem não tem carregador Vulkan nem controlador de GPU; o acesso direto à GPU não é suportado |
@@ -106,7 +106,7 @@ Não é necessário CUDA, ROCm nem um SDK: o Vulkan é incluído no controlador 
 | <span class="ci-msg">Nem uma única camada cabe na memória de vídeo livre.</span> | Outros programas utilizam a memória de vídeo, ou o modelo e o seu contexto são demasiado grandes. | Feche programas que utilizem intensivamente a GPU (jogos, outras ferramentas de IA, navegadores com muitos separadores), escolha um modelo mais pequeno ou um comprimento de contexto menor. |
 | <span class="ci-msg">Menos de metade do modelo cabe na memória de vídeo livre; isso raramente é mais rápido do que a CPU.</span> | Só caberiam algumas camadas; o ContextIndex precisa de pelo menos metade das camadas para transferir parcialmente o processamento para a GPU. | Faça o indicado acima, ou force um número com <span class="ci-ui">Camadas na GPU</span> e compare a velocidade. |
 | <span class="ci-msg">GPU integrada: pouca memória do sistema livre (usa a memória do sistema; o limite é a memória do sistema livre, não a memória visível para a GPU).</span> | Uma GPU integrada partilha a memória do sistema. O ContextIndex reserva 20 % da memória (pelo menos 2 GB) para o sistema e utiliza apenas o resto da memória **livre**. | Feche programas para libertar memória, utilize um modelo mais pequeno ou utilize a GPU dedicada. |
-| <span class="ci-msg">Não foi possível carregar a versão Vulkan do llama.cpp; corre a versão para CPU.</span> | Faltam os ficheiros Vulkan do runtime (`runtimes/<rid>/native/vulkan/` junto do programa), ou uma das suas dependências (o carregador Vulkan). | Reinstale completamente o ficheiro de distribuição da versão; instale o controlador. |
+| <span class="ci-msg">Não foi possível carregar a versão Vulkan do llama.cpp; corre a versão para CPU.</span> | Faltam os ficheiros Vulkan do runtime (`runtimes/<rid>/native/vulkan/` junto do programa), ou uma das suas dependências (o carregador Vulkan). | Reinstale completamente o arquivo da versão; instale o controlador. |
 | <span class="ci-msg">O backend Vulkan do llama.cpp não conseguiu inicializar a GPU.</span> | O Vulkan deteta a GPU, mas o llama.cpp não, por exemplo, porque `GGML_VK_VISIBLE_DEVICES` a oculta. | Remova ou corrija `GGML_VK_VISIBLE_DEVICES`; atualize o controlador. |
 | <span class="ci-msg">O carregamento do modelo na GPU falhou (muitas vezes pouca memória de vídeo); corre na CPU.</span> | O carregamento na GPU falhou. A falha fica memorizada para esta GPU, que o llama.cpp deixa então de detetar neste processo. | Liberte memória de vídeo ou atualize o controlador e, em seguida, selecione <span class="ci-ui">Tentar a GPU novamente</span>. Algumas GPU integradas falham com o respetivo controlador (observado: uma AMD Radeon 890M com `ErrorExtensionNotPresent`). |
 | <span class="ci-msg">O autoteste da GPU falhou neste dispositivo.</span> | A resposta curta de teste na GPU falhou. | Atualize o controlador e, em seguida, selecione <span class="ci-ui">Tentar a GPU novamente</span>. |
@@ -151,7 +151,7 @@ A GPU tem de estar acessível ao processo que executa o ContextIndex:
 | Serviço de sistema Linux | O utilizador do serviço não tem acesso aos nós de dispositivo da GPU (`/dev/dri/*`). | Adicione o utilizador aos grupos `render` e `video` (`SupplementaryGroups=render video` na unidade). |
 | Linux por SSH sem ecrã | O Vulkan funciona sem ecrã; o utilizador precisa de acesso a `/dev/dri`. | Como acima. |
 | Máquinas virtuais | Uma VM normalmente só tem uma GPU virtual ou por software. | Configure o acesso direto à GPU na VM, ou utilize a CPU. |
-| Docker | A imagem não tem GPU. | Utilize um ficheiro de distribuição da versão no anfitrião para obter aceleração por GPU. |
+| Docker | A imagem não tem GPU. | Utilize um arquivo da versão no anfitrião para obter aceleração por GPU. |
 
 ## Portáteis com duas GPU, várias GPU {#laptops-with-two-gpus-several-gpus}
 
@@ -160,7 +160,7 @@ A GPU tem de estar acessível ao processo que executa o ContextIndex:
   operativo ou do controlador podem atribuir `ContextIndex.Web.exe` à GPU de poupança de energia; defina-o como *Elevado desempenho*.
 - **Um dispositivo por modelo.** Para utilizar duas GPU, fixe cada modelo na sua própria GPU (cartão do modelo → <span class="ci-ui">Dispositivo</span>). A fixação é
   guardada pela identidade da GPU, não pela sua posição, e mantém-se após atualizações do controlador.
-- **Uma GPU fixada que não pode ser utilizada** nunca bloqueia o modelo: este recorre à atribuição automática, o cartão apresenta
+- **Uma GPU fixada que não pode ser utilizada** nunca bloqueia o modelo: este recorre à colocação automática, o cartão apresenta
   <span class="ci-ui">Fixado em …, a correr em …</span> ou <span class="ci-ui">Fixado em …, mas não pode ser usado agora</span> com o
   motivo, e os eventos dos modelos registam <span class="ci-ui">Dispositivo fixado não usado</span>. Consulte
   [Dispositivo](../user-guide/local-ai-models#device).
@@ -174,18 +174,18 @@ A GPU tem de estar acessível ao processo que executa o ContextIndex:
 | A primeira resposta após instalar o ContextIndex ou um novo controlador demora cerca de 13 s mais | O controlador compila os shaders do llama.cpp uma vez por tipo de quantização e guarda-os em cache. |
 | <span class="ci-ui">Camadas na GPU</span> apresenta menos camadas do que o total | As restantes são executadas na CPU. Liberte memória de vídeo, utilize um modelo mais pequeno ou um contexto mais curto. |
 | Uma GPU integrada é pouco mais rápida do que a CPU | As GPU integradas partilham a largura de banda da memória com a CPU. O autoteste só mantém a GPU se esta atingir 90 % da velocidade da CPU. |
-| Os prompts muito curtos começam ligeiramente mais tarde na GPU | Cada resposta cria o seu próprio contexto, o que demora cerca de 0.2 a 0.3 s mais na GPU. |
+| Os prompts muito curtos começam ligeiramente mais tarde na GPU | Cada resposta cria o seu próprio contexto, o que demora cerca de 0,2 a 0,3 s mais na GPU. |
 | Várias conversas em simultâneo são individualmente mais lentas | As conversas em paralelo partilham a GPU; no total, produzem mais tokens por segundo (medido: cerca de 13 % mais para duas conversas em paralelo). |
 
 Valores de referência: [Requisitos do sistema → GPU](../getting-started/system-requirements#gpu-optional).
 
 ## Embeddings na GPU {#embeddings-on-the-gpu}
 
-Os embeddings para pesquisa semântica são calculados pelo runtime ONNX. Nos ficheiros de distribuição das versões e na imagem, são executados **na CPU** em
+Os embeddings para pesquisa semântica são calculados pelo runtime ONNX. Nos arquivos das versões e na imagem, são executados **na CPU** em
 todas as plataformas; o modelo predefinido (multilingual-e5-small, int8) é, de qualquer forma, mais rápido aí (cerca de 56 fragmentos por segundo num portátil
 com 12 núcleos).
 
-Os ficheiros de distribuição das versões para Windows (e as compilações feitas com `-p:ContextIndexDirectML=true`) podem utilizar uma GPU através de DirectML para o modelo fp16 do catálogo
+Os arquivos das versões para Windows (e as compilações feitas com `-p:ContextIndexDirectML=true`) podem utilizar uma GPU através de DirectML para o modelo fp16 do catálogo
 (`multilingual-e5-small-fp16`, *Apenas para aceleração por GPU (DirectML)*): cerca de 240 fragmentos por segundo numa GPU RTX 5080 para portátil. Definições:
 
 | Chave | Predefinição | Significado |

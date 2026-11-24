@@ -3,7 +3,7 @@ title: "contextindex search"
 description: "Pesquisar no índice a partir da linha de comandos: modos, filtro de projeto, número de resultados, formato de saída e avisos."
 ---
 
-`contextindex search` executa a mesma pesquisa que a página de pesquisa da aplicação Web e `GET /api/v1/search`, diretamente no índice local. É
+`contextindex search` executa a mesma pesquisa que a página de pesquisa da aplicação web e `GET /api/v1/search`, diretamente no índice local. É
 útil para verificar um índice num terminal ou num script sem iniciar sessão.
 
 ```text
@@ -15,9 +15,9 @@ contextindex search <query> [--project <id>] [--mode hybrid|keyword|semantic] [-
 | `<query>` | obrigatório | O texto da pesquisa. Várias palavras formam uma única consulta (`search order status` pesquisa «order status»); coloque-a entre aspas para preservar os caracteres da shell. |
 | `--project <id>` | todos os projetos | Pesquisa num projeto. A CLI lê todos os projetos (atua como leitor local). |
 | `--mode <mode>` | `hybrid` | `hybrid` (combinação de palavras-chave e embeddings), `keyword` (apenas texto completo) ou `semantic` (apenas embeddings). |
-| `--limit <n>` | `10` | Resultados a apresentar: o tamanho da primeira página, limitado ao intervalo de 1 … até ao tamanho máximo de página configurado (*Definições*, predefinição `50`). Se não for um número: `10`. |
+| `--limit <n>` | `10` | Resultados a apresentar: o tamanho da primeira página, limitado ao intervalo entre 1 e o tamanho máximo de página configurado (*Definições*, predefinição `50`). Se não for um número: `10`. |
 
-Só é apresentada a primeira página; não existe opção de paginação. Os filtros da aplicação Web e da API (tipos, branch, prefixo do caminho,
+Só é apresentada a primeira página; não existe opção de paginação. Os filtros da aplicação web e da API (tipos, branch, prefixo do caminho,
 apenas aprovados, apenas com commit) não estão disponíveis aqui.
 
 ## Saída {#output}

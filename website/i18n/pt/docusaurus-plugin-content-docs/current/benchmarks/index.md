@@ -3,7 +3,7 @@ title: "Testes de desempenho"
 description: "Desempenho da indexação, da pesquisa e da IA local (em breve)."
 ---
 
-:::info[Esta página está a ser redigida]
+:::info[Esta página está a ser escrita]
 
 Faz parte do plano de documentação e será concluída numa etapa posterior.
 
@@ -13,5 +13,5 @@ Faz parte do plano de documentação e será concluída numa etapa posterior.
 
 - Débito de indexação em projetos públicos reais
 - Latência e relevância da pesquisa
-- Tokens por segundo da IA local em CPUs e GPUs
+- Tokens por segundo da IA local em CPUs e GPU
 - Como reproduzir as medições

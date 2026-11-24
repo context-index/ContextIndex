@@ -1,6 +1,6 @@
 ---
-title: Configuração da primeira execução
-description: O token de configuração, a base de dados e o primeiro administrador, os códigos de recuperação e o passo opcional de e-mail. Cada campo, cada verificação e cada mensagem da configuração da primeira execução.
+title: Configuração inicial
+description: O token de configuração, a base de dados e o primeiro administrador, os códigos de recuperação e o passo opcional de e-mail. Cada campo, cada verificação e cada mensagem da configuração inicial.
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -17,7 +17,7 @@ A maioria das instalações só precisa do token e de uma palavra-passe: o SQLit
 
 <Screenshot
   name="setup/page"
-  alt="A página de configuração da primeira execução: o passo da base de dados com SQLite e o passo do administrador"
+  alt="A página de configuração inicial: o passo da base de dados com SQLite e o passo do administrador"
   marks={[
     {n: 1, region: 'database'},
     {n: 2, region: 'administrator'},
@@ -181,7 +181,7 @@ As mensagens neste exemplo e o que fazer:
 |---|---|---|
 | <span class="ci-ui">TLS</span> | <span class="ci-msg">O servidor não negociou TLS: a ligação não está encriptada. Ative o ssl no servidor ou utilize o modo TLS require.</span> | Não impede a continuação. Para um servidor remoto, ative `ssl = on` em `postgresql.conf` com um certificado e escolha <span class="ci-ui">Exigir</span>. Com <span class="ci-ui">Desativar (sem encriptação)</span>, a verificação apresenta <span class="ci-ui">O TLS está desativado para este perfil: as credenciais e os dados circulam sem encriptação.</span> |
 | <span class="ci-ui">Privilégio de criação de bases de dados</span> | <span class="ci-msg">'ctxdocs_user' não pode criar bases de dados. Conceda o privilégio com: ALTER ROLE "ctxdocs_user" CREATEDB;</span> | Execute a instrução indicada como superutilizador e teste novamente. |
-| <span class="ci-ui">pgvector em novas bases de dados</span> | <span class="ci-msg">O pgvector não é uma extensão fidedigna neste servidor: só um superutilizador a pode ativar. Instale-a em template1 (as novas bases de dados herdam-na) ou marque-a como fidedigna.</span> | Consulte [pgvector não está disponível](../troubleshooting/pgvector-not-available#enable-pgvector-for-new-databases-template1). |
+| <span class="ci-ui">pgvector em novas bases de dados</span> | <span class="ci-msg">O pgvector não é uma extensão fidedigna neste servidor: só um superutilizador a pode ativar. Instale-a em template1 (as novas bases de dados herdam-na) ou marque-a como fidedigna.</span> | Consulte [O pgvector não está disponível](../troubleshooting/pgvector-not-available#enable-pgvector-for-new-databases-template1). |
 | <span class="ci-ui">Privilégios de esquema e de migração</span> | <span class="ci-msg">Sem CREATEDB, esta função não pode ser proprietária das bases de dados de projetos nem do respetivo esquema.</span> | Resolvido em conjunto com CREATEDB. |
 
 :::tip[Uma função para o ContextIndex]
@@ -216,7 +216,7 @@ guardado e a página apresenta o motivo acima das verificações:
 3. A verificação a corrigir, com a instrução que a resolve.
 
 Se o problema for o **pgvector**, a verificação <span class="ci-ui">pgvector disponível</span> apresenta
-<span class="ci-msg">A extensão pgvector não está instalada no servidor. Instale o pacote pgvector para esta versão do PostgreSQL.</span> A página [pgvector não está disponível](../troubleshooting/pgvector-not-available) explica a instalação em cada
+<span class="ci-msg">A extensão pgvector não está instalada no servidor. Instale o pacote pgvector para esta versão do PostgreSQL.</span> A página [O pgvector não está disponível](../troubleshooting/pgvector-not-available) explica a instalação em cada
 plataforma.
 
 ### Depois de escolher PostgreSQL: o reinício automático {#after-choosing-postgresql-the-automatic-restart}
@@ -397,7 +397,7 @@ E-mail</span>. A opção de ignorar este passo fica registada no registo de audi
 
 O token de configuração protege uma nova instalação: sem ele, qualquer pessoa (ou programa) que acedesse primeiro à página poderia criar o
 administrador. **Todas as configurações precisam dele**, nos modos Local e Central, mesmo num navegador na mesma máquina. Nunca é mostrado numa página
-Web; a página de configuração indica apenas onde encontrá-lo.
+web; a página de configuração indica apenas onde encontrá-lo.
 
 <Screenshot
   name="setup/token"
@@ -410,7 +410,7 @@ Web; a página de configuração indica apenas onde encontrá-lo.
 />
 
 1. <span class="ci-ui">Cada primeira configuração precisa do token de configuração de utilização única. Nunca é mostrado nesta página. Pode encontrá-lo:</span> na
-   janela da consola ou no terminal que iniciou o ContextIndex (num quadro); no registo do serviço (`journalctl -u contextindex`,
+   janela da consola ou no terminal que iniciou o ContextIndex (num painel emoldurado); no registo do serviço (`journalctl -u contextindex`,
    <span class="ci-ui">Visualizador de Eventos do Windows → Aplicação → ContextIndex</span>, `docker logs <container>`); ou emita um novo no
    servidor com `contextindex setup-token --new`.
 2. <span class="ci-ui">O token atual é válido até ….</span> Caso contrário, <span class="ci-ui">O token de configuração expirou. Peça um
@@ -433,7 +433,7 @@ O campo do token nos formulários:
 Todos os formulários da página o pedem: o passo de criação do administrador, cada teste de PostgreSQL e <span class="ci-ui">Usar SQLite (predefinido)</span>.
 Depois de ser aceite uma vez, este navegador pode deixar o campo vazio durante o resto da configuração.
 
-**Onde encontrá-lo.** Ao iniciar, o ContextIndex apresenta um quadro na consola:
+**Onde encontrá-lo.** Ao iniciar, o ContextIndex apresenta um painel emoldurado na consola:
 
 ```text
 +-----------------------------------------------------------------------+
@@ -452,7 +452,7 @@ Open /account/setup and enter the token. A new token: 'contextindex setup-token 
 
 | O ContextIndex é executado | Leia o token com |
 |---|---|
-| Num terminal (o ficheiro de distribuição da versão, `dotnet run`) | O quadro nesse terminal. |
+| Num terminal (o arquivo da versão, `dotnet run`) | O painel emoldurado nesse terminal. |
 | Como serviço systemd | `journalctl -u contextindex` |
 | Como serviço do Windows | Visualizador de Eventos → *Registos do Windows → Aplicação*, origem `ContextIndex` |
 | Em Docker | `docker logs <container>` ou `docker compose logs contextindex` |
@@ -480,11 +480,11 @@ configuração](../administration/password-recovery#the-setup-token).
 | <span class="ci-msg">Introduza um nome de utilizador (máx. 64 caracteres).</span> | O nome de utilizador está vazio ou tem mais de 64 caracteres. | Introduza um nome de utilizador mais curto. |
 | <span class="ci-msg">Passwords must be at least 12 characters.</span> | A palavra-passe é demasiado curta. | Utilize pelo menos 12 caracteres. |
 | <span class="ci-msg">Passwords must use at least 4 different characters.</span> | Por exemplo, `aaaaaaaaaaaa`. | Utilize pelo menos quatro caracteres diferentes. |
-| <span class="ci-msg">Username '…' is invalid, can only contain letters or digits.</span> | O nome de utilizador contém um espaço ou outro caráter não permitido. | Utilize apenas letras, algarismos e `- . _ @ +`. |
+| <span class="ci-msg">Username '…' is invalid, can only contain letters or digits.</span> | O nome de utilizador contém um espaço ou outro carácter não permitido. | Utilize apenas letras, algarismos e `- . _ @ +`. |
 | <span class="ci-msg">Ocorreu um erro inesperado.</span> | Um erro que a página não consegue explicar (detalhes no registo do servidor). | Consulte o registo do servidor; recarregue a página e tente novamente. |
 | Uma página de erro após muitas tentativas (HTTP 429 Too Many Requests) | Os formulários de configuração partilham o limite de início de sessão: 10 tentativas por 5 minutos e por endereço de cliente. | Aguarde até 5 minutos. Os administradores podem alterar o limite com `ContextIndex:RateLimiting:AuthPermitLimit` e `AuthWindow`. |
 | Abre-se a página de início de sessão em vez da configuração | Já existe um administrador (talvez criado noutro separador do navegador ou com a CLI). | Inicie sessão. Se ninguém souber a palavra-passe, utilize `contextindex reset-password <user>` no servidor. |
-| As verificações de PostgreSQL falham | Consulte a mensagem da verificação. | [O que a opção Testar ligação verifica](#what-test-connection-checks), [O pgvector não está disponível](../troubleshooting/pgvector-not-available), [As verificações da ligação a PostgreSQL falham](../troubleshooting/postgresql-connection). |
+| As verificações de PostgreSQL falham | Consulte a mensagem da verificação. | [O que verifica a opção Testar ligação](#what-test-connection-checks), [O pgvector não está disponível](../troubleshooting/pgvector-not-available), [As verificações da ligação PostgreSQL falham](../troubleshooting/postgresql-connection). |
 | <span class="ci-msg">A base de dados de gestão é definida pela configuração (appsettings ou variáveis de ambiente) e não pode ser alterada aqui.</span> | A configuração define a base de dados. | [Altere a configuração](#when-the-database-is-set-by-configuration) e reinicie. |
 
 ## Casos de utilização {#use-cases}

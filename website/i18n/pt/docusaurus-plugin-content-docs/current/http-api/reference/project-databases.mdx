@@ -1,6 +1,6 @@
 ---
-title: Bases de dados dos projetos
-description: Os endpoints de bases de dados dos projetos da HTTP API do ContextIndex com acesso, parâmetros, corpos de pedido e resposta, códigos de estado e exemplos de curl.
+title: Bases de dados de projeto
+description: Os endpoints de bases de dados de projeto da HTTP API do ContextIndex com acesso, parâmetros, corpos de pedido e resposta, códigos de estado e exemplos de curl.
 toc_max_heading_level: 2
 ---
 
@@ -15,25 +15,25 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 
 | Endpoint | Resumo | Acesso |
 |---|---|---|
-| [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | Ligações de base de dados: definições efetivas dos pools (nunca palavras-passe), ligações em utilização, limites do servidor e orçamento de ligações no pior caso. | Administrador |
+| [`GET /api/v1/admin/storage/connections`](#get-admin-storage-connections) | Ligações à base de dados: definições efetivas dos pools (nunca palavras-passe), ligações em uso, os limites do servidor e o orçamento de ligações no pior caso. | Administrador |
 | [`GET /api/v1/admin/storage/defaults`](#get-admin-storage-defaults) | O fornecedor de base de dados dos novos projetos. | Administrador |
 | [`PUT /api/v1/admin/storage/defaults`](#put-admin-storage-defaults) | Definir o fornecedor de base de dados dos novos projetos (sqlite, postgresql ou shared no modo de compatibilidade). | Administrador |
-| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Bases de dados dos projetos (ativas, desativadas após uma migração, com falha) com fornecedor, localização e estado de funcionamento. | Administrador |
-| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Remover permanentemente uma base de dados de projeto desativada ou com falha (confirmProjectName tem de ser igual ao nome do projeto). | Administrador |
+| [`GET /api/v1/admin/storage/databases`](#get-admin-storage-databases) | Bases de dados de projeto (ativas, retiradas após uma migração, com falha) com fornecedor, localização e estado. | Administrador |
+| [`DELETE /api/v1/admin/storage/databases/{id}`](#delete-admin-storage-databases-id) | Remover permanentemente uma base de dados de projeto retirada ou com falha (confirmProjectName tem de ser igual ao nome do projeto). | Administrador |
 | [`GET /api/v1/admin/storage/jobs`](#get-admin-storage-jobs) | Migrações de bases de dados e tarefas de reindexação (mais recentes primeiro). | Administrador |
-| [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | Progresso, relatório de validação e erros de uma alteração de base de dados. | Administrador |
-| [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Fornecedor de base de dados, estado de funcionamento, tamanho, última verificação da ligação, estado de indexação e migração de um projeto (localização: apenas administradores). | Sessão |
+| [`GET /api/v1/admin/storage/jobs/{id}`](#get-admin-storage-jobs-id) | Progresso, relatório de validação e erros de uma alteração da base de dados. | Administrador |
+| [`GET /api/v1/manage/projects/{projectId}/storage`](#get-manage-projects-projectid-storage) | Fornecedor da base de dados, estado, tamanho, última verificação de ligação, estado da indexação e da migração de um projeto (localização: apenas administradores). | Sessão |
 | [`POST /api/v1/manage/projects/{projectId}/storage/check`](#post-manage-projects-projectid-storage-check) | Verificar agora a ligação à base de dados do projeto. | Sessão |
-| [`POST /api/v1/manage/projects/{projectId}/storage/plan`](#post-manage-projects-projectid-storage-plan) | Verificar o destino, estimar o tamanho e a duração e listar os avisos antes de alterar a base de dados do projeto. | Administrador |
-| [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Mover o projeto para uma nova base de dados: copiar (migrar dados) ou reindexar (reconstruir a partir das origens), como tarefa em segundo plano. | Administrador |
-| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Reverter para uma base de dados desativada do projeto (ou para a base de dados partilhada quando storageId é null); uma execução de indexação coloca os dados em dia. | Administrador |
-| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Remover as linhas que um projeto deixou na base de dados partilhada depois de ser movido para a sua própria base de dados. | Administrador |
+| [`POST /api/v1/manage/projects/{projectId}/storage/plan`](#post-manage-projects-projectid-storage-plan) | Verificar o destino, estimar o tamanho e a duração e listar avisos antes de alterar a base de dados do projeto. | Administrador |
+| [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Mover o projeto para uma nova base de dados: copy (migrar os dados) ou reindex (reconstruir a partir das origens), como tarefa em segundo plano. | Administrador |
+| [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Reverter para uma base de dados retirada do projeto (ou para a base de dados partilhada quando storageId é null); uma execução de indexação recupera o atraso. | Administrador |
+| [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Remover as linhas que um projeto deixou na base de dados partilhada depois de passar para a sua própria base de dados. | Administrador |
 
 ## `GET /api/v1/admin/storage/connections` {#get-admin-storage-connections}
 
-Ligações de base de dados: definições efetivas dos pools (nunca palavras-passe), ligações em utilização, limites do servidor e orçamento de ligações no pior caso.
+Ligações à base de dados: definições efetivas dos pools (nunca palavras-passe), ligações em uso, os limites do servidor e o orçamento de ligações no pior caso.
 
-PostgreSQL: por servidor, os pools deste processo (base de dados de gestão, tabelas de conhecimento partilhadas, bases de dados dos projetos, proprietário do esquema) com Max/Min Pool Size, tempos limite, multiplexagem e ligações em utilização e inativas (estatísticas dos pools Npgsql), max_connections, superuser_reserved_connections e reserved_connections, e as sessões das bases de dados do ContextIndex por aplicação e estado (pg_stat_activity). budgets compara o pior caso (tamanhos dos pools x processos) com as ligações disponíveis; canExceed=true significa que o servidor pode ficar sem ligações disponíveis. SQLite: o ficheiro da base de dados de gestão, o modo de journal e o tempo limite de espera por desbloqueio.
+PostgreSQL: por servidor, os pools deste processo (base de dados de gestão, tabelas de conhecimento partilhadas, bases de dados de projeto, proprietário do esquema) com Max/Min Pool Size, tempos limite, multiplexagem e as ligações em uso e inativas (estatísticas de pool do Npgsql), max_connections, superuser_reserved_connections e reserved_connections, e as sessões das bases de dados do ContextIndex por aplicação e estado (pg_stat_activity). budgets compara o pior caso (tamanhos dos pools x processos) com as ligações disponíveis; canExceed=true significa que o servidor pode ficar sem ligações. SQLite: o ficheiro da base de dados de gestão, o modo de journal e o busy timeout.
 
 | | |
 |---|---|
@@ -99,7 +99,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 Definir o fornecedor de base de dados dos novos projetos (sqlite, postgresql ou shared no modo de compatibilidade).
 
-postgresql exige a ligação PostgreSQL guardada; quando a respetiva função de aprovisionamento não pode criar bases de dados (sem CREATEDB), o pedido é recusado com 409 e o código create-database-privilege-missing (cada projeto pode ter a sua própria base de dados).
+postgresql requer a ligação do PostgreSQL guardada; se a respetiva função de aprovisionamento não puder criar bases de dados (sem CREATEDB), o pedido é recusado com 409 e o código create-database-privilege-missing (cada projeto pode ter a sua própria base de dados).
 
 | | |
 |---|---|
@@ -112,7 +112,7 @@ postgresql exige a ligação PostgreSQL guardada; quando a respetiva função de
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -153,7 +153,7 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/storage/databases` {#get-admin-storage-databases}
 
-Bases de dados dos projetos (ativas, desativadas após uma migração, com falha) com fornecedor, localização e estado de funcionamento.
+Bases de dados de projeto (ativas, retiradas após uma migração, com falha) com fornecedor, localização e estado.
 
 | | |
 |---|---|
@@ -165,7 +165,7 @@ Bases de dados dos projetos (ativas, desativadas após uma migração, com falha
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para incluir todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
 
 **Respostas**
 
@@ -188,7 +188,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `DELETE /api/v1/admin/storage/databases/{id}` {#delete-admin-storage-databases-id}
 
-Remover permanentemente uma base de dados de projeto desativada ou com falha (confirmProjectName tem de ser igual ao nome do projeto).
+Remover permanentemente uma base de dados de projeto retirada ou com falha (confirmProjectName tem de ser igual ao nome do projeto).
 
 | | |
 |---|---|
@@ -203,7 +203,7 @@ Remover permanentemente uma base de dados de projeto desativada ou com falha (co
 |---|---|---|---|---|---|
 | `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID da base de dados do projeto (id em GET /api/v1/admin/storage/databases). |
 | `confirmProjectName` | consulta | cadeia de caracteres | não |  | O nome do projeto, introduzido novamente para confirmar a remoção permanente. |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -240,8 +240,8 @@ Migrações de bases de dados e tarefas de reindexação (mais recentes primeiro
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para incluir todos os projetos a que pode aceder. |
-| `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: 1 até ao limite do servidor. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
 
@@ -264,7 +264,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/storage/jobs/{id}` {#get-admin-storage-jobs-id}
 
-Progresso, relatório de validação e erros de uma alteração de base de dados.
+Progresso, relatório de validação e erros de uma alteração da base de dados.
 
 | | |
 |---|---|
@@ -276,7 +276,7 @@ Progresso, relatório de validação e erros de uma alteração de base de dados
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID da tarefa de armazenamento (alteração de base de dados ou reindexação). |
+| `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID da tarefa de armazenamento (alteração da base de dados ou reindexação). |
 
 **Respostas**
 
@@ -299,7 +299,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/manage/projects/{projectId}/storage` {#get-manage-projects-projectid-storage}
 
-Fornecedor de base de dados, estado de funcionamento, tamanho, última verificação da ligação, estado de indexação e migração de um projeto (localização: apenas administradores).
+Fornecedor da base de dados, estado, tamanho, última verificação de ligação, estado da indexação e da migração de um projeto (localização: apenas administradores).
 
 | | |
 |---|---|
@@ -311,7 +311,7 @@ Fornecedor de base de dados, estado de funcionamento, tamanho, última verifica�
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
 
 **Respostas**
 
@@ -347,8 +347,8 @@ Verificar agora a ligação à base de dados do projeto.
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -373,7 +373,7 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/plan` {#post-manage-projects-projectid-storage-plan}
 
-Verificar o destino, estimar o tamanho e a duração e listar os avisos antes de alterar a base de dados do projeto.
+Verificar o destino, estimar o tamanho e a duração e listar avisos antes de alterar a base de dados do projeto.
 
 | | |
 |---|---|
@@ -386,8 +386,8 @@ Verificar o destino, estimar o tamanho e a duração e listar os avisos antes de
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -429,9 +429,9 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/change` {#post-manage-projects-projectid-storage-change}
 
-Mover o projeto para uma nova base de dados: copiar (migrar os dados) ou reindexar (reconstruir a partir das origens), como tarefa em segundo plano.
+Mover o projeto para uma nova base de dados: copy (migrar os dados) ou reindex (reconstruir a partir das origens), como tarefa em segundo plano.
 
-Requer confirmed=true e confirmProjectName igual ao nome do projeto. A base de dados original permanece ativa até que a nova seja validada, a mudança é atómica, as falhas revertem a operação e a base de dados original nunca é eliminada automaticamente.
+Requer confirmed=true e confirmProjectName igual ao nome do projeto. A base de dados original permanece ativa até a nova ser validada, a mudança é atómica, as falhas são revertidas e a base de dados original nunca é eliminada automaticamente.
 
 | | |
 |---|---|
@@ -444,8 +444,8 @@ Requer confirmed=true e confirmProjectName igual ao nome do projeto. A base de d
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -469,7 +469,7 @@ Exemplo (Copiar os dados para PostgreSQL):
 | Estado | Significado | Corpo |
 |---|---|---|
 | `202` | Aceite | `application/json`: [`StorageJobView`](#schema-storagejobview) |
-| `400` | Pedido incorreto | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -489,7 +489,7 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/revert` {#post-manage-projects-projectid-storage-revert}
 
-Reverter para uma base de dados desativada do projeto (ou para a base de dados partilhada quando storageId é null); uma execução de indexação atualiza os dados em falta.
+Reverter para uma base de dados retirada do projeto (ou para a base de dados partilhada quando storageId é null); uma execução de indexação recupera o atraso.
 
 | | |
 |---|---|
@@ -502,8 +502,8 @@ Reverter para uma base de dados desativada do projeto (ou para a base de dados p
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -525,7 +525,7 @@ Exemplo (Voltar a uma base de dados desativada):
 | Estado | Significado | Corpo |
 |---|---|---|
 | `204` | Sem conteúdo | Sem corpo |
-| `400` | Pedido incorreto | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -545,7 +545,7 @@ curl -X POST \
 
 ## `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` {#post-manage-projects-projectid-storage-purge-shared-copy}
 
-Remover as linhas que um projeto deixou na base de dados partilhada após a mudança para a sua própria base de dados.
+Remover as linhas que um projeto deixou na base de dados partilhada depois de passar para a sua própria base de dados.
 
 | | |
 |---|---|
@@ -558,8 +558,8 @@ Remover as linhas que um projeto deixou na base de dados partilhada após a muda
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID apresentado em Projetos). |
-| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e valor (pré-preenchidos aqui). |
+| `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -580,7 +580,7 @@ Exemplo (Confirmar com o nome do projeto):
 | Estado | Significado | Corpo |
 |---|---|---|
 | `204` | Sem conteúdo | Sem corpo |
-| `400` | Pedido incorreto | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -600,7 +600,7 @@ curl -X POST \
 
 ## Esquemas {#schemas}
 
-Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades seguem a convenção `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades usam `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
 
 ### `ConnectionBudget` {#schema-connectionbudget}
 
@@ -630,7 +630,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 |---|---|---|---|
 | `managementProvider` | cadeia de caracteres | sim |  |
 | `sqlite` | [`SqliteDatabaseView`](#schema-sqlitedatabaseview), anulável | não |  |
-| `servers` | matriz de [`PostgresServerConnections`](#schema-postgresserverconnections) | não |  |
+| `servers` | array de [`PostgresServerConnections`](#schema-postgresserverconnections) | não |  |
 | `postgresProjectDatabases` | inteiro (int32) | não |  |
 | `postgresMaxOpenDatabases` | inteiro (int32) | não |  |
 | `postgresMaxPoolSizePerDatabase` | inteiro (int32) | não |  |
@@ -642,7 +642,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `connections` | [`DatabaseConnectionsReport`](#schema-databaseconnectionsreport) | sim |  |
-| `budgets` | mapa de cadeia de caracteres para [`ConnectionBudget`](#schema-connectionbudget) | sim |  |
+| `budgets` | mapa de cadeias de caracteres para [`ConnectionBudget`](#schema-connectionbudget) | sim |  |
 
 ### `KnowledgeCounts` {#schema-knowledgecounts}
 
@@ -654,7 +654,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `entities` | inteiro (int64) | não |  |
 | `relations` | inteiro (int64) | não |  |
 | `resolvedRelations` | inteiro (int64) | não |  |
-| `embeddingsByModel` | mapa de cadeia de caracteres para inteiro (int64) | não |  |
+| `embeddingsByModel` | mapa de cadeias de caracteres para inteiros (int64) | não |  |
 | `contentBytes` | inteiro (int64) | não |  |
 | `documentFingerprint` | cadeia de caracteres | não |  |
 
@@ -677,7 +677,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `server` | cadeia de caracteres | sim |  |
-| `pools` | matriz de [`ConnectionPoolView`](#schema-connectionpoolview) | não |  |
+| `pools` | array de [`ConnectionPoolView`](#schema-connectionpoolview) | não |  |
 | `facts` | [`PostgresServerFacts`](#schema-postgresserverfacts), anulável | não |  |
 | `error` | cadeia de caracteres, anulável | não |  |
 | `available` | inteiro (int32), anulável | não |  |
@@ -693,7 +693,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `superuserReservedConnections` | inteiro (int32) | não |  |
 | `reservedConnections` | inteiro (int32) | não |  |
 | `clientConnections` | inteiro (int32) | não |  |
-| `activity` | matriz de [`ServerActivityRow`](#schema-serveractivityrow) | não |  |
+| `activity` | array de [`ServerActivityRow`](#schema-serveractivityrow) | não |  |
 | `version` | cadeia de caracteres, anulável | não |  |
 
 ### `ProjectDatabaseView` {#schema-projectdatabaseview}
@@ -790,13 +790,13 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `targetProvider` | cadeia de caracteres | sim |  |
 | `method` | cadeia de caracteres | sim |  |
 | `canStart` | booleano | não |  |
-| `blockers` | matriz de cadeias de caracteres | não |  |
-| `warnings` | matriz de cadeias de caracteres | não |  |
+| `blockers` | array de cadeias de caracteres | não |  |
+| `warnings` | array de cadeias de caracteres | não |  |
 | `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | sim |  |
 | `estimatedBytes` | inteiro (int64) | não |  |
 | `freeBytes` | inteiro (int64), anulável | não |  |
 | `estimatedSeconds` | inteiro (int32) | não |  |
-| `embeddingModels` | matriz de cadeias de caracteres | não |  |
+| `embeddingModels` | array de cadeias de caracteres | não |  |
 
 ### `StorageChangeRequest` {#schema-storagechangerequest}
 
@@ -819,7 +819,7 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 |---|---|---|---|
 | `defaultProvider` | cadeia de caracteres | sim |  |
 | `sharedStorageAllowed` | booleano | sim |  |
-| `providers` | matriz de cadeias de caracteres | sim |  |
+| `providers` | array de cadeias de caracteres | sim |  |
 
 ### `StorageJobView` {#schema-storagejobview}
 
@@ -878,7 +878,7 @@ Tipo: um de `Sqlite`, `PostgreSql`.
 |---|---|---|---|
 | `source` | [`KnowledgeCounts`](#schema-knowledgecounts) | sim |  |
 | `target` | [`KnowledgeCounts`](#schema-knowledgecounts) | sim |  |
-| `checks` | matriz de [`StorageValidationCheck`](#schema-storagevalidationcheck) | não |  |
+| `checks` | array de [`StorageValidationCheck`](#schema-storagevalidationcheck) | não |  |
 | `passed` | booleano | não |  |
 
 {/* END GENERATED API REFERENCE */}

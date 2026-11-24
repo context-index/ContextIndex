@@ -233,7 +233,7 @@ limita cada concessão: Gerir só tem efeito para responsáveis de manutenção 
 |---|---|---|
 | 1 | <span class="ci-ui">Projeto</span> | <span class="ci-ui">Todos os projetos (*)</span> (predefinição) ou um projeto, apresentado como `Name (id)`. Todos os projetos inclui os projetos criados posteriormente. |
 | 2 | <span class="ci-ui">Tipo de titular</span> | <span class="ci-ui">Utilizador</span>, <span class="ci-ui">Função</span> ou <span class="ci-ui">Grupo</span>. |
-| 3 | Titular | Utilizador: uma conta (`user name (display name)`). Função: Responsável de manutenção ou Leitor (os administradores não precisam de concessões). Grupo: o nome do grupo tal como é enviado pelo fornecedor de identidade, com a indicação <span class="ci-ui">Nome do grupo do fornecedor de identidade (claim groups).</span>, no máximo 256 carateres. |
+| 3 | Titular | Utilizador: uma conta (`user name (display name)`). Função: Responsável de manutenção ou Leitor (os administradores não precisam de concessões). Grupo: o nome do grupo tal como é enviado pelo fornecedor de identidade, com a indicação <span class="ci-ui">Nome do grupo do fornecedor de identidade (claim groups).</span>, no máximo 256 caracteres. |
 | 4 | <span class="ci-ui">Nível de acesso</span> | <span class="ci-ui">Ler</span> ou <span class="ci-ui">Gerir</span> (Gerir inclui Ler). Com Gerir, uma nota avisa quando a concessão não permitirá gerir: para um utilizador Leitor ou para a função Leitor, <span class="ci-ui">A função Leitor só permite ler, por isso esta concessão conta como Ler. Eleve a função a Responsável de manutenção para que possa gerir.</span>; para um grupo, <span class="ci-ui">Só permite gerir aos membros cuja função é Responsável de manutenção ou Administrador; os membros com a função Leitor só podem ler.</span> |
 | 5 | <span class="ci-ui">Conceder</span> | Ativado quando é escolhido um titular. Em seguida, <span class="ci-ui">Permissão concedida.</span> Conceder novamente o mesmo projeto ao mesmo titular altera o nível. |
 | 6 | A lista | <span class="ci-ui">Projeto</span>, <span class="ci-ui">Tipo de titular</span>, <span class="ci-ui">Titular</span>, <span class="ci-ui">Nível de acesso</span>, <span class="ci-ui">Criado</span> e <span class="ci-ui">Revogar</span>. Uma concessão limitada pela função apresenta o nível concedido a cinzento e o nível efetivo por baixo, por exemplo, <span class="ci-ui">Efetivo: Ler. A função Leitor não permite mais.</span>; uma concessão Gerir a um grupo apresenta <span class="ci-ui">Só permite gerir aos membros cuja função é Responsável de manutenção ou Administrador; os membros com a função Leitor só podem ler.</span> |
@@ -269,7 +269,7 @@ grupos do fornecedor de identidade:
 | Leitor | lê | **apenas lê** |
 
 **Exemplo.** O grupo `ops` tem uma concessão Gerir no projeto `shop`. Ada pertence a `ops` e a sua função é Responsável de manutenção: gere `shop`
-(definições, pastas, exclusões, indexação). Ben também pertence a `ops`, mas a sua função é Leitor: lê `shop` (pesquisa, explorador, conversa, API,
+(definições, pastas, exclusões, indexação). Ben também pertence a `ops`, mas a sua função é Leitor: lê `shop` (pesquisa, explorador, chat, API,
 MCP) e não pode alterá-lo nem iniciar a indexação nesse projeto.
 
 A página mostra isto onde é relevante:
@@ -310,12 +310,12 @@ fica sem alguém que o possa gerir.
 | Mensagem | Causa | Solução |
 |---|---|---|
 | <span class="ci-msg">Não pode desativar nem despromover a sua própria conta.</span> | Editou a sua própria conta e desmarcou *Ativado* ou escolheu outra função. | Peça a outro administrador. |
-| <span class="ci-msg">É necessário, pelo menos, um administrador ativado.</span> | A alteração deixaria de haver administradores ativados. | Torne primeiro outra conta administradora. |
+| <span class="ci-msg">É necessário, pelo menos, um administrador ativado.</span> | Com a alteração, deixaria de haver administradores ativados. | Torne primeiro outra conta administradora. |
 | <span class="ci-msg">Não pode eliminar a sua própria conta.</span> | | Peça a outro administrador. |
 | <span class="ci-msg">É necessário, pelo menos, um administrador.</span> | Tentou eliminar o último administrador. | Crie primeiro outro administrador. |
 | `Passwords must be at least 12 characters.` / `Passwords must use at least 4 different characters.` | A palavra-passe não cumpre uma regra (apresentada no campo da palavra-passe). | Utilize uma palavra-passe mais longa. |
 | `Username '…' is already taken.` | O nome de utilizador já existe. | Escolha outro nome de utilizador. |
-| <span class="ci-msg">É necessário um titular.</span> | Não foi escolhido nenhum utilizador, função ou grupo, ou o nome do grupo tem mais de 256 carateres. | Escolha um titular. |
+| <span class="ci-msg">É necessário um titular.</span> | Não foi escolhido nenhum utilizador, função ou grupo, ou o nome do grupo tem mais de 256 caracteres. | Escolha um titular. |
 | <span class="ci-msg">Utilizador desconhecido.</span> / <span class="ci-msg">Função desconhecida.</span> | O utilizador foi entretanto eliminado, ou foi enviada uma função inválida (API). | Recarregue a página. |
 | <span class="ci-msg">É necessária permissão de administrador.</span> | O pedido não provém de um administrador. | Inicie sessão como administrador. |
 

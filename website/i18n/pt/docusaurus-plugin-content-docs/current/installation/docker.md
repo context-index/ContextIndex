@@ -3,7 +3,7 @@ title: "Docker e Docker Compose"
 description: "Execute o ContextIndex num contentor: a imagem, os ficheiros Compose para SQLite e PostgreSQL com pgvector, todas as variáveis .env, a função dedicada do PostgreSQL, portas, volumes, origens, modelos, cópias de segurança e problemas."
 ---
 
-A imagem do contentor executa o anfitrião Web (interface, API, MCP remoto, indexação em segundo plano) e contém a CLI. O repositório tem quatro
+A imagem do contentor executa o anfitrião web (interface, API, MCP remoto, indexação em segundo plano) e contém a CLI. O repositório tem quatro
 ficheiros Compose:
 
 | Ficheiro | Utilização |
@@ -14,7 +14,7 @@ ficheiros Compose:
 | `compose.postgres.yaml` | Sobreposição para `compose.yaml`: PostgreSQL com pgvector. |
 
 As sobreposições do PostgreSQL montam o script de inicialização `docker/postgres/initdb/10-contextindex.sh` do repositório: mantenha a pasta `docker/`
-junto dos ficheiros Compose. A forma mais simples de obter todos os ficheiros no local certo é usar o pacote de código-fonte da versão (ou um
+junto dos ficheiros Compose. A forma mais simples de obter todos os ficheiros no local certo é usar o arquivo do código-fonte da versão (ou um
 clone do repositório na tag da versão).
 
 ## A imagem {#the-image}
@@ -28,11 +28,11 @@ clone do repositório na tag da versão).
 | Porta | `8080` no contentor (`ASPNETCORE_URLS=http://+:8080`) |
 | Dados | o volume `/data` (`ContextIndex__DataDirectory=/data`) |
 | Modo | `ContextIndex__DeploymentMode=Local` |
-| Pacotes | `git`, `curl` (verificação de estado), `libgomp1` (conversa de IA local) |
+| Pacotes | `git`, `curl` (verificação de estado), `libgomp1` (chat de IA local) |
 | Verificação de estado | `curl -fsS http://localhost:8080/health` a cada 30 s |
 | CLI | `contextindex` (`/usr/local/bin/contextindex`), com o mesmo diretório de dados |
 
-A conversa de IA local é executada **na CPU** no contentor: a imagem não inclui um carregador Vulkan nem um controlador de GPU, e a passagem direta da GPU não é
+O chat de IA local é executado **na CPU** no contentor: a imagem não inclui um carregador Vulkan nem um controlador de GPU, e a passagem direta da GPU não é
 suportada. Os embeddings também são executados na CPU.
 
 Verifique uma imagem publicada antes de a utilizar (opcional):
@@ -78,7 +78,7 @@ docker compose -f compose.release.yaml logs contextindex        # the one-time s
 ```
 
 Abra **http://127.0.0.1:5184**. Os pedidos chegam ao contentor através do mapeamento de portas do Docker, pelo que nunca são considerados locais: a
-configuração inicial pede o token de configuração, como acontece em todas as configurações iniciais. Copie-o do aviso emoldurado ou da linha de registo
+configuração inicial pede o token de configuração, como acontece em todas as configurações iniciais. Copie-o do painel emoldurado ou da linha de registo
 `ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)`. É válido durante 30 minutos; para obter um novo
 token: <span class="ci-ui">Pedir um novo token</span> na página de configuração, ou
 `docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` (o token anterior deixa de funcionar). Consulte
@@ -178,7 +178,7 @@ volume existente.
 
 Os volumes criados com ficheiros Compose anteriores não têm uma função da aplicação: nesses volumes, o ContextIndex estabelece ligação como superutilizador `contextindex`.
 Continuam a funcionar. Para os passar para uma função da aplicação separada, siga
-[Atualização → PostgreSQL no Docker: mudar para uma função dedicada à aplicação](./upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role).
+[Atualização → PostgreSQL no Docker: mudar para uma função de aplicação dedicada](./upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role).
 
 :::
 
@@ -199,7 +199,7 @@ em **Administração → Ligações de base de dados**:
 
 Selecione <span class="ci-ui">Testar ligação</span>: todas as verificações devem apresentar <span class="ci-ui">Verificado</span> (TLS apresenta
 <span class="ci-ui">Desconhecido – não testado</span> com TLS desativado). Depois, escolha PostgreSQL como predefinição para novos projetos na mesma
-página. Consulte [PostgreSQL com pgvector](./postgresql) e [As verificações de ligação ao PostgreSQL falham](../troubleshooting/postgresql-connection).
+página. Consulte [PostgreSQL com pgvector](./postgresql) e [As verificações da ligação PostgreSQL falham](../troubleshooting/postgresql-connection).
 
 A porta do PostgreSQL não é publicada no anfitrião. Administre o servidor através do contentor:
 
@@ -222,10 +222,10 @@ opções de reforço de segurança nem um volume separado para modelos; utilize-
 
 - Monte as origens **só de leitura** (`:ro`) e registe os caminhos do contentor (`/sources/...`).
 - O Git recusa repositórios cujos ficheiros pertencem a um utilizador diferente do utilizador do contentor (UID 1654), «dubious ownership». Nesse caso, uma
-  pasta da árvore de trabalho é lida como ficheiros simples (sem branches, commits ou indicadores de alterações não submetidas). Execute o contentor com o
-  UID do proprietário (`user: "1000:1000"` no serviço) ou, **apenas para repositórios de confiança**, adicione
+  pasta da árvore de trabalho é lida como ficheiros simples (sem branches, commits ou indicadores de alterações sem commit). Execute o contentor com o
+  UID do proprietário (`user: "1000:1000"` no serviço) ou, **apenas para repositórios fidedignos**, adicione
   `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` ao `environment` do serviço. A imagem não o define.
-- O modo Monitorizar precisa de eventos do sistema de ficheiros do anfitrião. No Docker Desktop (Windows, macOS), as montagens de associação podem não os fornecer de forma fiável; utilize
+- O modo Monitorizar precisa de eventos do sistema de ficheiros do anfitrião. No Docker Desktop (Windows, macOS), os bind mounts podem não os fornecer de forma fiável; utilize
   aí o modo *Intervalo*.
 
 ## Configuração {#configuration}
@@ -272,4 +272,4 @@ Mais: [Resolução de problemas](../troubleshooting/).
 
 - [Configuração inicial](../getting-started/first-run-setup)
 - [PostgreSQL com pgvector](./postgresql)
-- [Atualização](./upgrading), [Cópia de segurança e restauro](./backup-and-restore), [Desinstalação](./uninstall)
+- [Atualização](./upgrading), [Cópia de segurança e restauro](./backup-and-restore), [Desinstalar](./uninstall)

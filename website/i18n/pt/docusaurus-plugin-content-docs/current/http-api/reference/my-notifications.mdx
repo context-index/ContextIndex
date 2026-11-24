@@ -1,6 +1,6 @@
 ---
 title: As minhas notificações
-description: Os endpoints de As minhas notificações da HTTP API do ContextIndex com acesso, parâmetros, corpos dos pedidos e das respostas, códigos de estado e exemplos de curl.
+description: Os endpoints do grupo «As minhas notificações» da HTTP API do ContextIndex com acesso, parâmetros, corpos dos pedidos e das respostas, códigos de estado e exemplos de curl.
 toc_max_heading_level: 2
 ---
 
@@ -14,20 +14,20 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 
 | Endpoint | Resumo | Acesso |
 |---|---|---|
-| [`GET /api/v1/account/notifications`](#get-account-notifications) | A matriz de subscrições de quem faz o pedido (apenas os tipos de evento que pode receber), os canais e os destinos. | Sessão |
+| [`GET /api/v1/account/notifications`](#get-account-notifications) | A matriz de subscrições do autor do pedido (apenas os tipos de evento que pode receber), canais e destinos. | Sessão |
 | [`PUT /api/v1/account/notifications/preferences`](#put-account-notifications-preferences) | Ativar ou desativar tipos de evento por canal. 403 para tipos reservados a administradores; 400 para canais indisponíveis ou obrigatórios. | Sessão |
-| [`DELETE /api/v1/account/notifications/preferences`](#delete-account-notifications-preferences) | Repor as predefinições do administrador. | Sessão |
-| [`PUT /api/v1/account/notifications/settings`](#put-account-notifications-settings) | Horário de silêncio (minutos após a meia-noite, fuso horário) e idioma das mensagens. | Sessão |
-| [`POST /api/v1/account/notifications/telegram/code`](#post-account-notifications-telegram-code) | Um código de utilização única (15 minutos) para enviar ao bot; a resposta contém a ligação t.me. | Sessão |
-| [`POST /api/v1/account/notifications/telegram/verify`](#post-account-notifications-telegram-verify) | Procurar agora o código nas mensagens recentes do bot (também é feito em segundo plano a cada 10 segundos). | Sessão |
-| [`DELETE /api/v1/account/notifications/telegram`](#delete-account-notifications-telegram) | Desligar a conversa do Telegram. | Sessão |
+| [`DELETE /api/v1/account/notifications/preferences`](#delete-account-notifications-preferences) | Regressar às predefinições do administrador. | Sessão |
+| [`PUT /api/v1/account/notifications/settings`](#put-account-notifications-settings) | Horas de silêncio (minutos após a meia-noite, fuso horário) e o idioma das mensagens. | Sessão |
+| [`POST /api/v1/account/notifications/telegram/code`](#post-account-notifications-telegram-code) | Um código de utilização única (15 minutos) a enviar ao bot; a resposta contém a ligação t.me. | Sessão |
+| [`POST /api/v1/account/notifications/telegram/verify`](#post-account-notifications-telegram-verify) | Procurar agora o código entre as mensagens recentes do bot (também é feito em segundo plano a cada 10 segundos). | Sessão |
+| [`DELETE /api/v1/account/notifications/telegram`](#delete-account-notifications-telegram) | Desligar o chat do Telegram. | Sessão |
 | [`PUT /api/v1/account/notifications/webhook`](#put-account-notifications-webhook) | Definir o webhook pessoal (apenas quando um administrador permite webhooks pessoais). | Sessão |
 | [`DELETE /api/v1/account/notifications/webhook`](#delete-account-notifications-webhook) | Remover o webhook pessoal. | Sessão |
-| [`POST /api/v1/account/notifications/test`](#post-account-notifications-test) | Enviar uma mensagem de teste para o destino de quem faz o pedido num canal. | Sessão |
+| [`POST /api/v1/account/notifications/test`](#post-account-notifications-test) | Enviar uma mensagem de teste para o destino do próprio autor do pedido num canal. | Sessão |
 
 ## `GET /api/v1/account/notifications` {#get-account-notifications}
 
-A matriz de subscrições de quem faz o pedido (apenas os tipos de evento que pode receber), os canais e os destinos.
+A matriz de subscrições do autor do pedido (apenas os tipos de evento que pode receber), canais e destinos.
 
 | | |
 |---|---|
@@ -68,7 +68,7 @@ Ativar ou desativar tipos de evento por canal. 403 para tipos reservados a admin
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -112,7 +112,7 @@ curl -X PUT \
 
 ## `DELETE /api/v1/account/notifications/preferences` {#delete-account-notifications-preferences}
 
-Repor as predefinições do administrador.
+Regressar às predefinições do administrador.
 
 | | |
 |---|---|
@@ -125,7 +125,7 @@ Repor as predefinições do administrador.
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -149,7 +149,7 @@ curl -X DELETE \
 
 ## `PUT /api/v1/account/notifications/settings` {#put-account-notifications-settings}
 
-Horário de silêncio (minutos após a meia-noite, fuso horário) e idioma das mensagens.
+Horas de silêncio (minutos após a meia-noite, fuso horário) e o idioma das mensagens.
 
 | | |
 |---|---|
@@ -162,7 +162,7 @@ Horário de silêncio (minutos após a meia-noite, fuso horário) e idioma das m
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -205,7 +205,7 @@ curl -X PUT \
 
 ## `POST /api/v1/account/notifications/telegram/code` {#post-account-notifications-telegram-code}
 
-Um código de utilização única (15 minutos) para enviar ao bot; a resposta contém a ligação t.me.
+Um código de utilização única (15 minutos) a enviar ao bot; a resposta contém a ligação t.me.
 
 | | |
 |---|---|
@@ -218,7 +218,7 @@ Um código de utilização única (15 minutos) para enviar ao bot; a resposta co
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -242,7 +242,7 @@ curl -X POST \
 
 ## `POST /api/v1/account/notifications/telegram/verify` {#post-account-notifications-telegram-verify}
 
-Procurar agora o código nas mensagens recentes do bot (também é feito em segundo plano a cada 10 segundos).
+Procurar agora o código entre as mensagens recentes do bot (também é feito em segundo plano a cada 10 segundos).
 
 | | |
 |---|---|
@@ -255,7 +255,7 @@ Procurar agora o código nas mensagens recentes do bot (também é feito em segu
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -279,7 +279,7 @@ curl -X POST \
 
 ## `DELETE /api/v1/account/notifications/telegram` {#delete-account-notifications-telegram}
 
-Desligar a conversa do Telegram.
+Desligar o chat do Telegram.
 
 | | |
 |---|---|
@@ -292,7 +292,7 @@ Desligar a conversa do Telegram.
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -329,7 +329,7 @@ Definir o webhook pessoal (apenas quando um administrador permite webhooks pesso
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 
@@ -390,7 +390,7 @@ Remover o webhook pessoal.
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
@@ -414,7 +414,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/account/notifications/test` {#post-account-notifications-test}
 
-Enviar uma mensagem de teste para o destino de quem faz o pedido num canal.
+Enviar uma mensagem de teste para o destino do próprio autor do pedido num canal.
 
 | | |
 |---|---|
@@ -427,7 +427,7 @@ Enviar uma mensagem de teste para o destino de quem faz o pedido num canal.
 
 | Nome | Em | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `X-Requested-With` | cabeçalho | string, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchidos aqui). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um de `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Corpo do pedido** (obrigatório)
 

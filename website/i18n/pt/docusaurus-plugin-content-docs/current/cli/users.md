@@ -16,7 +16,7 @@ contextindex unlock <user>
 ```
 
 Como todos os comandos, aceitam `--data <folder>` para indicar o diretório de dados ([Referência da CLI](./index.md)). Execute-os com a conta que
-executa o anfitrião Web, usando o respetivo diretório de dados: caso contrário, alteram outra instalação, possivelmente vazia.
+executa o anfitrião web, usando o respetivo diretório de dados: caso contrário, alteram outra instalação, possivelmente vazia.
 
 ## Palavras-passe {#passwords}
 
@@ -27,13 +27,13 @@ definida; caso contrário, pedem-na no terminal sem a apresentar (Backspace func
   characters):</span>. A palavra-passe é pedida **uma vez**; não há confirmação, por isso escreva com cuidado.
 - Quando a entrada é redirecionada (um script, um pipe, `docker compose exec -T`), não há pedido de introdução e o comando termina com
   <span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span>
-- As regras da palavra-passe são as mesmas da aplicação Web: pelo menos **12 caracteres** com pelo menos **4 caracteres diferentes**; não
+- As regras da palavra-passe são as mesmas da aplicação web: pelo menos **12 caracteres** com pelo menos **4 caracteres diferentes**; não
   são exigidas classes de caracteres. Pode usar uma frase-passe longa.
 
 :::warning[Mantenha a palavra-passe fora do histórico e dos registos]
 
 Uma variável de ambiente definida na linha de comandos fica no histórico da shell. Prefira o pedido de introdução em sessões interativas; nos scripts,
-leia o valor de um repositório de segredos e remova a variável depois.
+leia o valor de um cofre de segredos e remova a variável depois.
 
 :::
 
@@ -66,15 +66,15 @@ If you forget your password, you can reset it only with one of these codes (each
 A reset link by e-mail exists only when e-mail (SMTP) is set up under Administration > Notifications.
 ```
 
-Depois, a aplicação Web apresenta a página de início de sessão em vez da página de configuração; o token de configuração deixa de ser necessário. Nos scripts, guarde os códigos
-no seu repositório de segredos em vez de num registo de compilação.
+Depois, a aplicação web apresenta a página de início de sessão em vez da página de configuração; o token de configuração deixa de ser necessário. Nos scripts, guarde os códigos
+no seu cofre de segredos em vez de num registo de compilação.
 
 :::info[O que a configuração no navegador também teria pedido]
 
 `setup-admin` cria apenas a conta. As outras opções da configuração inicial mantêm as predefinições: a base de dados é a que a
 [configuração](./index.md#the-database) seleciona (SQLite no diretório de dados, salvo configuração em contrário), e as restantes definições são
 alteradas mais tarde em *Administração*. Para usar PostgreSQL desde o início, defina `ContextIndex__Database__Provider` e
-`ContextIndex__Database__ConnectionString` tanto para a CLI como para a aplicação Web antes de executar `setup-admin`.
+`ContextIndex__Database__ConnectionString` tanto para a CLI como para a aplicação web antes de executar `setup-admin`.
 
 :::
 
@@ -104,7 +104,7 @@ Apresenta ou renova o **token de configuração** de utilização única de uma 
 | Comando | Efeito |
 |---|---|
 | `contextindex setup-token` | Indica se um token é válido: <span class="ci-msg">A setup token is valid until ….</span>, <span class="ci-msg">The last setup token has expired.</span> ou <span class="ci-msg">No setup token has been issued yet.</span>, e onde o servidor o apresenta. Apenas o hash é guardado, pelo que o próprio token não pode voltar a ser apresentado. |
-| `contextindex setup-token --new` | Emite um novo token e apresenta-o na mesma faixa com moldura que o servidor (com o endereço de configuração quando `ContextIndex:PublicBaseUrl` está definido). O token anterior deixa de funcionar. Registado na auditoria como `setup.token-issued` (nunca o valor). |
+| `contextindex setup-token --new` | Emite um novo token e apresenta-o no mesmo painel emoldurado que o servidor (com o endereço de configuração quando `ContextIndex:PublicBaseUrl` está definido). O token anterior deixa de funcionar. Registado na auditoria como `setup.token-issued` (nunca o valor). |
 
 ```bash
 sudo -u contextindex contextindex setup-token --new --data /var/lib/contextindex   # Linux service
@@ -118,7 +118,7 @@ docker compose exec contextindex contextindex setup-token --new                 
 ## reset-password {#reset-password}
 
 Define uma nova palavra-passe para um utilizador local, **remove um bloqueio** e repõe o contador de tentativas falhadas de início de sessão. As sessões existentes do utilizador são
-terminadas (o selo de segurança muda), e a reposição fica registada no registo de auditoria (`user.password-reset`, autor `cli`).
+terminadas (o carimbo de segurança muda), e a reposição fica registada no registo de auditoria (`user.password-reset`, autor `cli`).
 
 Saída: <span class="ci-msg">Password reset; the account is unlocked and existing sessions are signed out.</span> Para uma conta local,
 também <span class="ci-msg">At the next sign-in the user saves a new set of recovery codes (the old ones no longer work).</span> Os segundos
@@ -127,7 +127,7 @@ fatores e as chaves de acesso mantêm-se; consulte [reset-sign-in-methods](#rese
 | Mensagem | Código de saída | Causa |
 |---|---|---|
 | <span class="ci-msg">error: Usage: contextindex reset-password &lt;user&gt;</span> | `2` | Falta o nome de utilizador. |
-| <span class="ci-msg">error: User not found.</span> | `2` | Não existe nenhum utilizador com este nome de utilizador (o nome de utilizador, não o nome apresentado nem o e-mail). |
+| <span class="ci-msg">error: User not found.</span> | `2` | Não existe nenhum utilizador com este nome de utilizador (o nome de utilizador, não o nome a apresentar nem o e-mail). |
 | <span class="ci-msg">error: Passwords must be at least 12 characters.</span> | `2` | A nova palavra-passe infringe uma regra de palavra-passe (várias regras são apresentadas numa única linha). |
 
 ```bash
@@ -146,7 +146,7 @@ Remove-Item Env:CONTEXTINDEX_ADMIN_PASSWORD
 ## reset-sign-in-methods {#reset-sign-in-methods}
 
 O último recurso quando um utilizador perdeu todos os segundos fatores (telemóvel, chave de segurança) **e** os códigos de recuperação, e nenhum administrador pode fazê-lo na
-interface ([Repor métodos de início de sessão](../administration/users-and-access#reset-sign-in-methods)). Remove todas as chaves de acesso e todos os segundos
+interface ([Repor os métodos de início de sessão](../administration/users-and-access#reset-sign-in-methods)). Remove todas as chaves de acesso e todos os segundos
 fatores de uma conta local, termina as suas sessões e remove os dispositivos memorizados; no início de sessão seguinte, o utilizador guarda novos códigos de recuperação e configura
 novamente um segundo fator, caso seja obrigatório. A palavra-passe não é alterada. Registado na auditoria como `user.sign-in-methods-reset`.
 
@@ -163,7 +163,7 @@ required.</span>
 ## unlock {#unlock}
 
 Remove um **bloqueio de início de sessão** sem alterar a palavra-passe. Após 5 tentativas falhadas de início de sessão, uma conta fica bloqueada durante 15 minutos; `unlock`
-termina esse bloqueio de imediato e repõe o contador. Registado no registo de auditoria como `user.unlocked`. Na interface Web, os administradores fazem o
+termina esse bloqueio de imediato e repõe o contador. Registado no registo de auditoria como `user.unlocked`. Na interface web, os administradores fazem o
 mesmo com o botão [Desbloquear](../administration/users-and-access.mdx#unlock-an-account) de uma conta bloqueada.
 
 Saída: <span class="ci-msg">User '&lt;user&gt;' unlocked.</span> O comando também é bem-sucedido quando a conta não estava bloqueada.

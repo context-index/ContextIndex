@@ -13,7 +13,7 @@ consulta o ContextIndex em vez de ler os seus ficheiros um a um.
 | 1. Compreender o que é o ContextIndex e o que faz com os seus ficheiros | [O que é o ContextIndex?](./getting-started/what-is-contextindex) | 3 minutos |
 | 2. Verificar se a sua máquina é adequada | [Requisitos do sistema](./getting-started/system-requirements) | 2 minutos |
 | 3. Transferir, iniciar, criar o administrador, indexar um projeto, pesquisar, ligar um agente | [Início rápido](./getting-started/quick-start) | 5 a 10 minutos mais a indexação |
-| 4. A página de configuração em detalhe: SQLite ou PostgreSQL, o token de configuração | [Configuração na primeira execução](./getting-started/first-run-setup) | quando necessário |
+| 4. A página de configuração em detalhe: SQLite ou PostgreSQL, o token de configuração | [Configuração inicial](./getting-started/first-run-setup) | quando necessário |
 | 5. Conhecer os termos usados em toda a documentação: projetos, pastas de origem, fragmentos, embeddings, entidades | [Conceitos e glossário](./getting-started/concepts) | 5 minutos |
 
 ## Qual a instalação? {#which-installation}

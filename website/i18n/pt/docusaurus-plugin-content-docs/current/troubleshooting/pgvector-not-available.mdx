@@ -68,7 +68,7 @@ instalação. Os comandos seguem o [README do pgvector](https://github.com/pgvec
 O instalador EDB do PostgreSQL não inclui o pgvector; compile-o a partir do código-fonte com as ferramentas Microsoft C++.
 
 1. Instale as [ferramentas de compilação C++ do Visual Studio](https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line?view=msvc-170#download-and-install-the-tools)
-   (a carga de trabalho **Desenvolvimento para ambiente de trabalho com C++**) e o [Git](https://git-scm.com/).
+   (a carga de trabalho **Desktop development with C++**) e o [Git](https://git-scm.com/).
 2. Abra **x64 Native Tools Command Prompt for VS** *como administrador* (menu Iniciar → clique com o botão direito do rato → Executar como administrador).
 3. Compile e instale:
 
@@ -136,7 +136,7 @@ Utilize a imagem oficial do pgvector em vez da imagem simples `postgres`; é o m
 docker pull pgvector/pgvector:pg19
 ```
 
-Escolha a etiqueta da sua versão principal (`pg17`, `pg18`, `pg19`, …). O próprio `compose.postgres.yaml` do ContextIndex utiliza
+Escolha a tag da sua versão principal (`pg17`, `pg18`, `pg19`, …). O próprio `compose.postgres.yaml` do ContextIndex utiliza
 `pgvector/pgvector:0.8.7-pg17`, fixado pelo digest. Mantenha o
 volume de dados ao mudar um contentor existente para esta imagem e utilize a mesma versão principal.
 
