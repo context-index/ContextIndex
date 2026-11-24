@@ -229,6 +229,8 @@ public sealed partial class DocsPartC
         await page.Locator("[data-testid=monitor-cpu]").WaitForAsync();
         // A few live samples for the charts of the last minutes.
         await SettleAsync(page, 3000);
+        // Range, view and Pause on one row, as in English (Greek wraps the last two below the range: no room for Pause's number).
+        var window = await shots.FitRowAsync(page, "[data-testid=time-range]", "[data-testid=pause-live]", "system-monitor/page");
         await PageAsync(page, variant, "system-monitor/page", "/monitoring/system", new Regions
         {
             { "range", "[data-testid=time-range]" },
@@ -238,6 +240,7 @@ public sealed partial class DocsPartC
             { "kpis", "[data-testid=resource-kpis]" },
             { "sections", ".ci-mon-nav" },
         }, until: ".ci-mon-nav", below: 220, fade: true);
+        await DocsShots.RestoreWindowAsync(page, window);
 
         // Pause the live view: the values stand still while the sections are captured.
         await page.Locator("[data-testid=pause-live]").ClickAsync();
