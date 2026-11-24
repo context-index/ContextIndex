@@ -297,6 +297,7 @@ public static class DependencyInjection
         if (host == ContextIndexHostKind.Web) services.AddHostedService<MaintenanceService>();
         // Security-relevant audit events also raise notifications (lockouts, API keys, administrative changes).
         services.TryAddScoped<AuditLog>();
+        services.TryAddScoped<Auditing.AuditLogQuery>();
         services.Replace(ServiceDescriptor.Scoped<IAuditLog, NotifyingAuditLog>());
         return new ContextIndexComposition(options, paths, database, plugins, providers);
     }

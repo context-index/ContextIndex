@@ -106,8 +106,8 @@ public sealed class RoleCeilingHttpTests : IClassFixture<RoleCeilingHttpTests.Fi
         Assert.Equal(("Manage", "Manage", GrantCeiling.MemberRole), (group.Level, group.EffectiveLevel, group.Ceiling));
 
         var audit = await scope.ServiceProvider.GetRequiredService<IIdentityDb>().AuditEvents.AsNoTracking()
-            .Where(a => a.Action == "user.updated" && a.Details!.Contains("role=Reader")).Select(a => a.Details).ToListAsync(TestContext.Current.CancellationToken);
-        Assert.Contains(audit, d => d!.Contains("manage grants capped at read=1", StringComparison.Ordinal));
+            .Where(a => a.Action == "user.updated" && a.Details!.Contains("Role: ") && a.Details!.Contains("→ Reader")).Select(a => a.Details).ToListAsync(TestContext.Current.CancellationToken);
+        Assert.Contains(audit, d => d!.Contains("manage grants capped at read: 1", StringComparison.Ordinal));
 
         // Raising the role again restores management (no grant was changed).
         await users.UpdateAsync(WebTestFactory.Admin, id, "restored", null, true, Roles.Maintainer, CancellationToken.None);

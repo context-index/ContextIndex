@@ -384,7 +384,8 @@ public sealed partial class PluginAdministrationService(
             foreach (var e in events)
                 db.AuditEvents.Add(new AuditEvent
                 {
-                    Timestamp = e.Timestamp, Actor = "system", Action = e.Action, Target = Limit(e.Target, 512), Success = e.Success, Details = Limit(e.Details, 2000),
+                    Timestamp = e.Timestamp, Actor = "system", Channel = AuditChannels.System, Action = e.Action, Target = Limit(e.Target, 512), Success = e.Success,
+                    Details = Limit(AuditChanges.MaskDetails(e.Details) ?? "", 2000),
                 });
             await db.SaveChangesAsync(cancellationToken);
         }

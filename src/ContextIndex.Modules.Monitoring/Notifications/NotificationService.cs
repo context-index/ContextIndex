@@ -82,7 +82,8 @@ public sealed class NotificationCenter
 /// to their recipient only. A new alert, and an alert whose severity rises, is also published to the notification system
 /// (e-mail, Telegram, webhooks; docs/NOTIFICATIONS.md) - the thresholds stay the monitoring thresholds.
 /// </summary>
-public sealed class NotificationService(IMonitoringDb db, NotificationCenter center, INotificationPublisher? publisher = null)
+public sealed class NotificationService(IMonitoringDb db, NotificationCenter center, INotificationPublisher? publisher = null,
+    Core.Auditing.IAuditLog? audit = null)
 {
     public Task RaiseAsync(string key, string kind, string severity, string title, string message, string? projectId, CancellationToken cancellationToken) =>
         RaiseAsync(key, kind, severity, title, message, projectId, null, cancellationToken);
@@ -174,6 +175,12 @@ public sealed class NotificationService(IMonitoringDb db, NotificationCenter cen
         notification.AcknowledgedBy ??= Limit(scope.DisplayName, 256);
         if (notification.UserId is not null) notification.ResolvedAt ??= notification.AcknowledgedAt;
         await db.SaveChangesAsync(cancellationToken);
+        if (audit is not null)
+            await audit.WriteAsync(new Core.Auditing.AuditEvent
+            {
+                Actor = scope.DisplayName, ActorId = scope.UserId, Action = "notifications.acknowledged", Target = id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                Details = $"kind: {notification.Kind}" + (notification.ProjectId is null ? "" : $"; project: {notification.ProjectId}"),
+            }, cancellationToken);
         return ToItem(notification);
     }
 

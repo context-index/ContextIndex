@@ -130,11 +130,30 @@ public static class AdminCommands
         var options = services.GetRequiredService<ContextIndexOptions>();
         if (parsed.Value("output") is { } output) options.Database.Migrations.BackupDirectory = output;
         var result = await backups.CreateAsync("manual", status.Applied, projectFiles, CancellationToken.None);
+        await AuditBackupAsync(services, result);
         Console.WriteLine($"Backup created and verified: {result.Directory}");
         Console.WriteLine($"  {result.Manifest.Files.Count} file(s); management database included: {(result.Manifest.IncludesManagementDatabase ? "yes" : "no")}; " +
                           $"SQLite project databases: {projectFiles.Count}");
         foreach (var note in result.Manifest.Notes) Console.WriteLine("note: " + note);
         Console.WriteLine("The backup contains the Data Protection key ring (secrets): store it as securely as the data directory.");
         return 0;
+    }
+
+    /// <summary>Audits a manual backup (cli:&lt;user&gt;); a database that cannot record it (older schema) only gets a warning.</summary>
+    private static async Task AuditBackupAsync(IServiceProvider services, BackupResult result)
+    {
+        try
+        {
+            using var scope = services.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<Core.Auditing.IAuditLog>().WriteAsync(new Core.Auditing.AuditEvent
+            {
+                Action = "backup.created", Target = Path.GetFileName(result.Directory),
+                Details = $"reason: {result.Manifest.Reason}; files: {result.Manifest.Files.Count}; directory: {result.Directory}",
+            });
+        }
+        catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException or System.Data.Common.DbException)
+        {
+            Console.Error.WriteLine("warning: the backup could not be recorded in the audit log: " + ex.Message);
+        }
     }
 }

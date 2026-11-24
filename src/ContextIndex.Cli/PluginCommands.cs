@@ -13,7 +13,7 @@ public static class PluginCommands
 {
     public const string Usage = "Usage: contextindex plugins list | install <package.cipkg> [--allow-unverified] | uninstall <plugin-id>";
 
-    private static AccessScope Scope => AccessScope.LocalAdministrator("cli") with { DisplayName = "cli" };
+    private static AccessScope Scope => CliIdentity.Administrator;
 
     public static async Task<int> RunAsync(IServiceProvider services, ParsedCommand parsed)
     {

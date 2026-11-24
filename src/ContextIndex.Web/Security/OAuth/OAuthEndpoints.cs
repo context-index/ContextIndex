@@ -55,15 +55,15 @@ public static class OAuthEndpoints
             {
                 var created = await clients.CreateAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted);
                 return Results.Created($"/api/v1/admin/oauth-clients/{Uri.EscapeDataString(created.ClientId)}", created);
-            }).WithSummary("Register a public OAuth client (PKCE, authorization code + refresh token, read-only scope).").Produces<OAuthClientSummary>(StatusCodes.Status201Created);
+            }).Audited("oauth.client-created").WithSummary("Register a public OAuth client (PKCE, authorization code + refresh token, read-only scope).").Produces<OAuthClientSummary>(StatusCodes.Status201Created);
         admin.MapPut("/{clientId}", async (HttpContext http, OAuthClientService clients, string clientId, OAuthClientRequest request) =>
             Results.Ok(await clients.UpdateAsync(await http.GetAccessScopeAsync(), clientId, request, http.RequestAborted)))
-            .WithSummary("Update a client's display name and redirect URIs.").Produces<OAuthClientSummary>();
+            .Audited("oauth.client-updated").WithSummary("Update a client's display name and redirect URIs.").Produces<OAuthClientSummary>();
         admin.MapDelete("/{clientId}", async (HttpContext http, OAuthClientService clients, string clientId) =>
             {
                 await clients.DeleteAsync(await http.GetAccessScopeAsync(), clientId, http.RequestAborted);
                 return Results.NoContent();
-            }).WithSummary("Delete a client and revoke its consents and tokens.").Produces(StatusCodes.Status204NoContent);
+            }).Audited("oauth.client-deleted").WithSummary("Delete a client and revoke its consents and tokens.").Produces(StatusCodes.Status204NoContent);
     }
 
     // ------------------------------------------------------------------ authorization endpoint (passthrough)
