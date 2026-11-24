@@ -130,7 +130,9 @@ for Claude Code, Codex CLI, any JSON-configured client and a source checkout (lo
 | `get_indexing_status` | running/last runs, pending embeddings, recent problems | `projectId` (optional) |
 
 Errors (unknown entity, ambiguous name with candidate keys, missing access, invalid arguments) are returned as tool results with
-`isError: true`.
+`isError: true`. These expected errors are logged at Information without a stack trace and counted in the MCP analytics as failed
+calls with the status the HTTP API uses for the same error (400, 401, 403, 404 or 409); only unexpected server errors are logged at
+Error with the stack trace (status 500, generic message to the client).
 
 **Which tool for structure questions.** "Does X have sub-projects?", "which projects are in the solution?", "what are the modules or
 layers?", "what depends on Y?" and "how is X organized?" are answered by `get_project_structure` (compact and token-efficient); the

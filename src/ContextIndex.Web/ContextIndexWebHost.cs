@@ -218,7 +218,7 @@ public static class ContextIndexWebHost
             })
             .WithHttpTransport(o => o.Stateless = true)
             .WithTools<KnowledgeTools>(KnowledgeTools.Json)
-            .WithContextIndexTelemetry("http");
+            .WithContextIndexToolCalls("http");
 
         // ---------------------------------------------------------------- UI, API docs, localization, health, telemetry
         // Plural-aware: counts in the resources select their form by the UI language's plural rules (docs/LOCALIZATION.md).

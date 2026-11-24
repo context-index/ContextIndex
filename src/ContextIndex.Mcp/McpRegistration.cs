@@ -25,7 +25,7 @@ public static class McpRegistration
             })
             .WithStdioServerTransport()
             .WithTools<KnowledgeTools>(KnowledgeTools.Json)
-            .WithContextIndexTelemetry("stdio");
+            .WithContextIndexToolCalls("stdio");
         return services;
     }
 }
