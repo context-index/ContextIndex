@@ -62,6 +62,11 @@ public sealed record GpuDevice
     public string? DriverUuid { get; init; }
     /// <summary>The PCI address <c>domain:bus:device.function</c> (<c>VK_EXT_pci_bus_info</c>), when the driver reports it.</summary>
     public string? PciAddress { get; init; }
+    /// <summary>
+    /// The Windows adapter LUID (<c>deviceLUID</c> when the driver marks it valid; <see cref="DeviceIdentity.Luid"/> format): the same value
+    /// DXGI and Direct3D report for the adapter, so DirectML adapters are matched to this device by it. It changes on reboot: never stored.
+    /// </summary>
+    public string? Luid { get; init; }
     /// <summary>1 for the first device with this name without UUID and PCI address, 2 for the second, ...: tells identical cards apart then.</summary>
     public int NameOrdinal { get; init; } = 1;
 
@@ -127,6 +132,10 @@ public static class DeviceIdentity
             return d with { NameOrdinal = ordinal };
         }).ToList();
     }
+
+    /// <summary>A Windows LUID as "0x0000000a_0x0001b2c3" (high part, low part; lower case), as Windows' GPU performance counters name adapters.</summary>
+    public static string Luid(long value) =>
+        string.Create(CultureInfo.InvariantCulture, $"0x{(uint)(value >> 32):x8}_0x{(uint)value:x8}");
 
     /// <summary>"0000:01:00.0".</summary>
     public static string Pci(uint domain, uint bus, uint device, uint function) =>

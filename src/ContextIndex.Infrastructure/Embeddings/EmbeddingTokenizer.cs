@@ -20,10 +20,13 @@ public interface IEmbeddingTokenizer
 /// <summary>Loads the tokenizer of a model from a Hugging Face <c>tokenizer.json</c>.</summary>
 public static class EmbeddingTokenizer
 {
+    /// <summary>The tokenizer model types (<c>model.type</c> of <c>tokenizer.json</c>) with an implementation.</summary>
+    public static readonly IReadOnlySet<string> SupportedModelTypes = new HashSet<string>(StringComparer.Ordinal) { "Unigram", "BPE", "WordPiece" };
+
     /// <summary>
     /// Selects the implementation from the tokenizer model type: <c>Unigram</c> (SentencePiece Unigram, XLM-RoBERTa family:
-    /// multilingual-e5, bge-m3, snowflake-arctic-embed-l-v2.0) or <c>BPE</c> (SentencePiece BPE with byte fallback such as
-    /// Gemma, or byte-level BPE such as Qwen).
+    /// multilingual-e5, bge-m3, snowflake-arctic-embed-l-v2.0), <c>BPE</c> (SentencePiece BPE with byte fallback such as
+    /// Gemma, or byte-level BPE such as Qwen) or <c>WordPiece</c> (BERT family: bge, MiniLM, gte, MPNet).
     /// </summary>
     public static IEmbeddingTokenizer Load(string tokenizerJsonPath)
     {
@@ -35,6 +38,7 @@ public static class EmbeddingTokenizer
         {
             "Unigram" => UnigramTokenizer.FromJson(root),
             "BPE" => BpeTokenizer.FromJson(root),
+            "WordPiece" => WordPieceTokenizer.FromJson(root),
             _ => throw new InvalidDataException($"Unsupported tokenizer model type '{type ?? "(none)"}' in {Path.GetFileName(tokenizerJsonPath)}."),
         };
     }

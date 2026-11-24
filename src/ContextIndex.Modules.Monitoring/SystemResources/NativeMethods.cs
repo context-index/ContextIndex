@@ -238,6 +238,7 @@ internal sealed class Nvml
     private readonly MemoryFn memory;
     private readonly TemperatureFn temperature;
     private readonly PowerFn? power;
+    private readonly NameFn? uuid;
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int PowerFn(IntPtr device, out uint milliwatts);
 
@@ -251,6 +252,8 @@ internal sealed class Nvml
         temperature = Get<TemperatureFn>(library, "nvmlDeviceGetTemperature");
         // Optional (not every driver/board reports power).
         power = NativeLibrary.TryGetExport(library, "nvmlDeviceGetPowerUsage", out var powerExport) ? Marshal.GetDelegateForFunctionPointer<PowerFn>(powerExport) : null;
+        // The UUID matches the GPU to Vulkan's deviceUUID (the device a chat or embedding model runs on).
+        uuid = NativeLibrary.TryGetExport(library, "nvmlDeviceGetUUID", out var uuidExport) ? Marshal.GetDelegateForFunctionPointer<NameFn>(uuidExport) : null;
     }
 
     /// <summary>Loads and initializes NVML, or returns null (no NVIDIA driver, unsupported platform or initialization error).</summary>
@@ -294,10 +297,27 @@ internal sealed class Nvml
             list.Add(new GpuMetrics
             {
                 Name = deviceName, Source = "nvml", UtilizationPercent = load, TemperatureCelsius = celsius, PowerWatts = watts,
-                MemoryUsedBytes = hasMemory ? (long)m.Used : null, MemoryTotalBytes = hasMemory ? (long)m.Total : null,
+                MemoryUsedBytes = hasMemory ? (long)m.Used : null, MemoryTotalBytes = hasMemory ? (long)m.Total : null, Uuid = UuidOf(device),
             });
         }
         return list;
+    }
+
+    private string? UuidOf(IntPtr device)
+    {
+        if (uuid is null) return null;
+        var buffer = new byte[96];
+        return uuid(device, buffer, (uint)buffer.Length) == 0 ? NormalizeUuid(System.Text.Encoding.ASCII.GetString(buffer).TrimEnd('\0')) : null;
+    }
+
+    /// <summary>"GPU-8c5f1e2a-…" → 32 lower-case hex digits (Vulkan's deviceUUID format), else null.</summary>
+    internal static string? NormalizeUuid(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        var value = text.Trim();
+        if (value.StartsWith("GPU-", StringComparison.OrdinalIgnoreCase) || value.StartsWith("MIG-", StringComparison.OrdinalIgnoreCase)) value = value[4..];
+        var hex = value.Replace("-", "", StringComparison.Ordinal).ToLowerInvariant();
+        return hex.Length == 32 && hex.All(char.IsAsciiHexDigit) ? hex : null;
     }
 
     private static T Get<T>(IntPtr library, string export) where T : Delegate =>

@@ -139,6 +139,26 @@ public sealed record UsageState
     public required IReadOnlyList<string> InstalledChatModels { get; init; }
     /// <summary>Installed embedding models (catalog ids).</summary>
     public required IReadOnlyList<string> InstalledEmbeddingModels { get; init; }
+    /// <summary>
+    /// Installed local chat models per placement the administrator chose: <c>automatic</c>, <c>pinned-gpu</c> (pinned to one GPU),
+    /// <c>pinned-cpu</c> (CPU only), <c>plugin</c> (a placement plugin's strategy). Counts only: no model names, no device names or ids.
+    /// </summary>
+    public required IReadOnlyDictionary<string, int> ChatModelPlacements { get; init; }
+    /// <summary>
+    /// Local embedding profiles in use (enabled; the default or assigned to a project) per hardware choice: <c>default-auto</c>,
+    /// <c>default-cpu</c>, <c>default-gpu</c> (following the default) or <c>own-auto</c>, <c>own-cpu</c>, <c>own-gpu</c> (the profile's own choice).
+    /// </summary>
+    public required IReadOnlyDictionary<string, int> EmbeddingDeviceChoices { get; init; }
+    /// <summary>
+    /// The same profiles per device they run on (the loaded model, else where it will run): <c>cpu</c> or <c>gpu-&lt;vendor&gt;-&lt;kind&gt;</c>
+    /// (vendor <c>nvidia</c>, <c>amd</c>, <c>intel</c>, <c>other</c>; kind <c>discrete</c>, <c>integrated</c>, <c>other</c>). No GPU name or id.
+    /// </summary>
+    public required IReadOnlyDictionary<string, int> EmbeddingDevices { get; init; }
+    /// <summary>
+    /// The same profiles that wanted a GPU but do not run on it, per reason class: <c>unsupported-os</c>, <c>no-directml</c>, <c>no-device</c>,
+    /// <c>device-missing</c>, <c>load-failed</c>, <c>device-lost</c>, <c>gpu-memory</c>.
+    /// </summary>
+    public required IReadOnlyDictionary<string, int> EmbeddingFallbacks { get; init; }
     /// <summary>Number of approved plugins (no names: there is no official plugin catalog yet).</summary>
     public int ApprovedPlugins { get; init; }
     /// <summary>Request analytics (Monitoring) are on; without them the <c>api.*</c> and <c>mcp.*</c> counters are absent.</summary>

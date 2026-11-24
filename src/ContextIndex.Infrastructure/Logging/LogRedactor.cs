@@ -26,13 +26,36 @@ public static partial class LogRedactor
         return false;
     }
 
-    /// <summary>A structured value: removed when its name denotes a secret (SetupToken, Password, ApiKey, …), otherwise redacted like text.</summary>
-    public static string RedactValue(string name, string? value) =>
-        SensitiveName().IsMatch(name) ? SecretRedactor.Placeholder : Redact(value);
+    /// <summary>Stored instead of a text whose redaction did not finish in time (twice): the entry is kept, the text never stored unchecked.</summary>
+    public const string Unchecked = "[REDACTED: the text could not be checked for secrets in time]";
 
-    public static string Redact(string? text)
+    /// <summary>A structured value: removed when its name denotes a secret (SetupToken, Password, ApiKey, …), otherwise redacted like text.</summary>
+    public static string RedactValue(string name, string? value) => IsSensitiveName(name) ? SecretRedactor.Placeholder : Redact(value);
+
+    public static string Redact(string? text) => string.IsNullOrEmpty(text) ? text ?? "" : Guarded(text, RedactPatterns);
+
+    /// <summary>A name check that does not finish in time counts as sensitive: the value is removed.</summary>
+    private static bool IsSensitiveName(string name)
     {
-        if (string.IsNullOrEmpty(text)) return text ?? "";
+        try { return SensitiveName().IsMatch(name); }
+        catch (RegexMatchTimeoutException) { return true; }
+    }
+
+    /// <summary>
+    /// Runs a redaction whose patterns have a match timeout. A timeout is mostly a stalled thread (a long garbage collection pause, an
+    /// overloaded host), so the redaction runs once more; when that times out as well, the text is replaced by <see cref="Unchecked"/>.
+    /// So an entry is never dropped for it, and its text is never stored without the check.
+    /// </summary>
+    internal static string Guarded(string text, Func<string, string> redact)
+    {
+        try { return redact(text); }
+        catch (RegexMatchTimeoutException) { }
+        try { return redact(text); }
+        catch (RegexMatchTimeoutException) { return Unchecked; }
+    }
+
+    private static string RedactPatterns(string text)
+    {
         var result = SecretRedactor.Redact(text, out _);
         result = Authorization().Replace(result, m => m.Groups["scheme"].Value + " " + SecretRedactor.Placeholder);
         result = UrlCredentials().Replace(result, "://" + SecretRedactor.Placeholder + "@");

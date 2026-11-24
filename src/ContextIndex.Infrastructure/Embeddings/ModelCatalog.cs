@@ -256,7 +256,14 @@ public static class ModelCatalog
 
     public const string Fp16ModelId = "multilingual-e5-small-fp16";
 
-    public static CatalogModel? Find(string id) => Models.FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase));
+    /// <summary>A built-in model, or a model installed from Hugging Face (<see cref="HfEmbeddingModels"/>).</summary>
+    public static CatalogModel? Find(string id) => Models.FirstOrDefault(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase)) ?? HfEmbeddingModels.Find(id);
+
+    /// <summary>The built-in models followed by the models installed from Hugging Face.</summary>
+    public static IReadOnlyList<CatalogModel> Available => [.. Models, .. HfEmbeddingModels.All];
+
+    /// <summary>A model of the built-in catalog (not one installed from Hugging Face).</summary>
+    public static bool IsBuiltIn(string? id) => id is not null && Models.Any(m => string.Equals(m.Id, id, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Download URL of a model file, from the upstream repository or a mirror with the same path layout.</summary>
     public static string DownloadUrl(CatalogModel model, ModelFile file, string? mirrorBaseUrl = null)

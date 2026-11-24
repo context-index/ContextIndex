@@ -212,10 +212,26 @@ public static class ApiRequestExamples
                 Repository = "Qwen/Qwen2.5-7B-Instruct-GGUF", FileName = "qwen2.5-7b-instruct-q4_k_m.gguf", Revision = "main", LicenseAccepted = true,
             }),
         ],
+        [typeof(ContextIndex.Infrastructure.Embeddings.HfEmbeddingDownloadRequest)] =
+        [
+            new("int8", "The int8 export of multilingual-e5-small (MIT, no acceptance needed)", new ContextIndex.Infrastructure.Embeddings.HfEmbeddingDownloadRequest
+            {
+                Repository = "Xenova/multilingual-e5-small", File = "onnx/model_quantized.onnx", Revision = "main",
+            }),
+            new("license", "A model whose license must be accepted", new ContextIndex.Infrastructure.Embeddings.HfEmbeddingDownloadRequest
+            {
+                Repository = "onnx-community/embeddinggemma-300m-ONNX", File = "onnx/model_q4.onnx", LicenseAccepted = true,
+            }),
+        ],
         [typeof(SetModelDeviceRequest)] =
         [
             new("automatic", "Automatic (default GPU)", new SetModelDeviceRequest(null)),
             new("cpu", "CPU only", new SetModelDeviceRequest("cpu")),
+        ],
+        [typeof(SetEmbeddingDeviceRequest)] =
+        [
+            new("automatic", "Automatic", new SetEmbeddingDeviceRequest("auto")),
+            new("cpu", "CPU only", new SetEmbeddingDeviceRequest("cpu")),
         ],
         [typeof(LoadModelRequest)] = [new("model", "Load a model", new LoadModelRequest("qwen2.5-7b-instruct-q4_k_m"))],
         [typeof(EjectModelRequest)] =

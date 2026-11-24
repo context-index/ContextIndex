@@ -1,0 +1,44 @@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Embeddings
+@* The expected indexing speed of a model given only by its description (EmbeddingSpeedModel.Describe: a Hugging Face search result or
+   repository with its weights, file size, precision and dimensions; or EmbeddingSpeedModel.Find for an installed model). Loads the estimate
+   (administrators; nothing is downloaded or contacted) and shows EmbeddingSpeedBlock. The extension point of model searches. *@
+@if (speed is { } value)
+{
+    <EmbeddingSpeedBlock Speed="value" TestId="@TestId" Compact="Compact" />
+}
+else if (failed)
+{
+    <span class="ci-muted ci-xs" data-testid="@(TestId + "-error")">@L["EmbSpeedUnavailable"]</span>
+}
+else
+{
+    <span class="ci-muted ci-xs" role="status" data-testid="@(TestId + "-loading")">@L["InProgress"]</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public EmbeddingSpeedModel Model { get; set; } = null!;
+    [Parameter] public string TestId { get; set; } = "model-speed";
+    /// <summary>One line with the fastest device (search results).</summary>
+    [Parameter] public bool Compact { get; set; }
+
+    private EmbeddingSpeedModel? loaded;
+    private EmbeddingModelSpeed? speed;
+    private bool failed;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Model == loaded) return;
+        loaded = Model;
+        speed = null;
+        failed = false;
+        try
+        {
+            speed = await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingSpeedService>().EstimateAsync(scope, Model, ct));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            failed = true;
+        }
+    }
+}

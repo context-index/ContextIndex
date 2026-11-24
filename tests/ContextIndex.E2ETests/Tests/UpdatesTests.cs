@@ -33,7 +33,8 @@ public sealed class UpdatesServerFixture : ServerFixture
             [
                 new ReleaseInfo("v" + NewerVersion, NewerVersion, "ContextIndex " + NewerVersion, false, DateTimeOffset.UtcNow.AddDays(-1),
                     "https://github.com/acme/contextindex/releases/tag/v" + NewerVersion,
-                    "## Added\n\n- Faster search\n\n<script>window.__pwned = true</script>\n\n[evil](javascript:window.__pwned=true)", []),
+                    "## Added\n\n- Faster search\n\n<script>window.__pwned = true</script>\n\n[evil](javascript:window.__pwned=true)\n\n## Security\n\n- Fixed a path traversal.",
+                    []),
             ],
         };
         await app.WithScopeAsync(async sp =>
@@ -64,6 +65,9 @@ public sealed class UpdatesTests(UpdatesServerFixture fixture, PlaywrightFixture
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Updates", Level = 1 })).ToBeVisibleAsync();
         await Expect(Page.Locator("[data-testid=update-availability]")).ToHaveAttributeAsync("data-state", "available");
         await Expect(Page.Locator("[data-testid=update-availability]")).ToContainTextAsync($"ContextIndex {UpdatesServerFixture.NewerVersion} is available");
+        // Its notes have a Security section: a warning instead of the information, and a badge on the release.
+        await Expect(Page.GetByTestId("update-security")).ToContainTextAsync("security fixes");
+        await Expect(Page.GetByTestId("update-release-security")).ToHaveTextAsync("Security");
         await Expect(Page.Locator("[data-testid=installed-version]")).ToHaveTextAsync(ProductInfo.Current.Version);
         await Expect(Page.Locator("[data-testid=update-latest]")).ToHaveTextAsync(UpdatesServerFixture.NewerVersion);
         // A development build is marked as such.

@@ -1,0 +1,62 @@
+@using ContextIndex.Infrastructure.Embeddings
+@using ContextIndex.Modules.Chat.Runtime
+@inject IStringLocalizer<SharedResource> L
+@* The hardware of local embedding models (the default of all models or one profile's own choice): automatic, the CPU and every detected GPU.
+   Options that cannot work here (this build or operating system, the configuration, too little GPU memory for the model) are listed disabled
+   with the reason; the selected option's warning (an integrated GPU, a model made for the CPU) is shown below. A stored GPU that is not
+   detected now stays selectable as "(not detected)". *@
+<div class="ci-eds" data-testid="@TestId" data-value="@(Value ?? "")">
+    <Select TValue="string" Label="@Label" HideLabel="HideLabel" Value="@(Value ?? "")" ValueChanged="ChangeAsync" Disabled="Busy" data-testid="embedding-device-select">
+        @if (InheritLabel is not null)
+        {
+            <SelectOption Value="@("")">@InheritLabel</SelectOption>
+        }
+        @foreach (var option in Options)
+        {
+            <SelectOption Value="@option.Choice" Disabled="@(!option.Enabled)">@EmbeddingHardwareUi.Option(L, option, Threads, AutomaticNow)</SelectOption>
+        }
+        @if (MissingChoice is { } missing)
+        {
+            <SelectOption Value="@missing">@L["EmbHwOptionMissing", DeviceName ?? missing]</SelectOption>
+        }
+    </Select>
+    @if (Selected is { Warning: { } warning })
+    {
+        <p class="ci-eds-warning ci-xs" role="note" data-testid="embedding-device-warning">
+            <Icon Path="@Icons.Warning" Size="14" StrokeWidth="2" />
+            <span>@EmbeddingHardwareUi.Warning(L, warning)</span>
+        </p>
+    }
+</div>
+
+@code {
+    /// <summary>The options (<see cref="EmbeddingHardwareResolver.Options"/>), each enabled only where it can work.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<EmbeddingDeviceOption> Options { get; set; } = [];
+    /// <summary>The stored choice: "auto", "cpu", "gpu:&lt;id&gt;"; null follows the default (with <see cref="InheritLabel"/>).</summary>
+    [Parameter] public string? Value { get; set; }
+    /// <summary>The name of a stored GPU (shown when it is not detected).</summary>
+    [Parameter] public string? DeviceName { get; set; }
+    /// <summary>The option that follows the default ("Default: Automatic"); null: no such option (the default itself).</summary>
+    [Parameter] public string? InheritLabel { get; set; }
+    /// <summary>The default's choice: while the value follows it, its warning for this model is shown.</summary>
+    [Parameter] public string? InheritedChoice { get; set; }
+    /// <summary>What automatic means now (the default's select, where no model is known).</summary>
+    [Parameter] public string? AutomaticNow { get; set; }
+    [Parameter] public int Threads { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool HideLabel { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public string TestId { get; set; } = "embedding-device";
+    /// <summary>The new choice; null follows the default.</summary>
+    [Parameter] public EventCallback<string?> OnChange { get; set; }
+
+    private EmbeddingDeviceOption? Selected => Options.FirstOrDefault(o => o.Choice == (Value ?? InheritedChoice));
+
+    private string? MissingChoice => EmbeddingDeviceChoices.DeviceIdOf(Value) is not null && Options.All(o => o.Choice != Value) ? Value : null;
+
+    private Task ChangeAsync(string? value)
+    {
+        var next = string.IsNullOrEmpty(value) ? null : value;
+        return next == Value ? Task.CompletedTask : OnChange.InvokeAsync(next);
+    }
+}

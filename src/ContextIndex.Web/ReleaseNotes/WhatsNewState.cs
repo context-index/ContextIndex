@@ -25,6 +25,13 @@ public sealed class WhatsNewState(AuthenticationStateProvider authentication, IS
 
     public bool ShowNotice { get; private set; }
 
+    /// <summary>
+    /// The version whose release notes the user had read last when this circuit loaded the state, while the installed version is newer
+    /// (null otherwise). Kept for the circuit after the notes are opened, so the release notes page keeps marking the versions that are
+    /// new to the user (<see cref="ReleaseNotesCatalog.IsNewSince"/>); the next circuit starts from the stored, now current, version.
+    /// </summary>
+    public string? NewSince { get; private set; }
+
     /// <summary>The installed version as shown ("0.9.0-beta.1", "0.9.0-dev+0123456789ab").</summary>
     public string InstalledVersion => catalog.Installed.Version;
 
@@ -49,15 +56,17 @@ public sealed class WhatsNewState(AuthenticationStateProvider authentication, IS
                 return;
             }
             var id = userId;
-            var evaluation = await CircuitWork.RunAsync(async ct =>
+            var (evaluation, seenVersion) = await CircuitWork.RunAsync(async ct =>
             {
                 await using var scope = scopes.CreateAsyncScope();
                 var store = scope.ServiceProvider.GetRequiredService<IReleaseNotesSeenStore>();
-                var result = catalog.Evaluate(await store.GetAsync(id, ct));
+                var seen = await store.GetAsync(id, ct);
+                var result = catalog.Evaluate(seen);
                 if (result.RecordBaseline) await store.MarkSeenAsync(id, catalog.InstalledKey, ct);
-                return result;
+                return (result, seen?.SeenVersion);
             }, cancellationToken);
             loaded = true;
+            NewSince = evaluation.HasUnseen ? seenVersion : null;
             Apply(evaluation.HasUnseen, evaluation.ShowNotice);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -132,6 +141,7 @@ public sealed class WhatsNewState(AuthenticationStateProvider authentication, IS
             {
                 userId = null;
                 loaded = false;
+                NewSince = null;
                 Apply(unseen: false, notice: false);
             }
             finally

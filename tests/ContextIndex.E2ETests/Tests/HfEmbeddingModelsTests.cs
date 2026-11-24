@@ -1,0 +1,115 @@
+using ContextIndex.E2ETests.Infrastructure;
+using ContextIndex.Infrastructure.Chat;
+using ContextIndex.IntegrationTests.Embeddings.HuggingFace;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http;
+using static Microsoft.Playwright.Assertions;
+
+namespace ContextIndex.E2ETests.Tests;
+
+/// <summary>A server whose Hugging Face connections go to a simulated Hub with a real tiny ONNX embedding model (no internet).</summary>
+public sealed class HfEmbeddingServerFixture : ServerFixture
+{
+    public FakeEmbeddingHub Hub { get; } = new();
+
+    protected override AppServerOptions Options => new()
+    {
+        ConfigureServices = services =>
+        {
+            services.AddHttpClient(HuggingFaceClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Hub);
+            services.Configure<HttpClientFactoryOptions>(HuggingFaceClient.HttpClientName, o => o.HttpMessageHandlerBuilderActions.Add(b => b.PrimaryHandler = Hub));
+        },
+    };
+}
+
+/// <summary>
+/// Administration → Embedding models → Hugging Face: search, the repository's facts and compatibility check (an incompatible file cannot be
+/// downloaded and says why), download with progress, the installed model with its facts, "Use this model" (a profile), removal.
+/// </summary>
+public sealed class HfEmbeddingModelsTests(HfEmbeddingServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<HfEmbeddingServerFixture>(fixture, playwright), IClassFixture<HfEmbeddingServerFixture>
+{
+    private ILocator Section => Page.GetByTestId("hf-emb");
+    private ILocator SearchDialog => Page.GetByTestId("hf-emb-dialog");
+
+    [Fact]
+    public async Task A_model_is_found_checked_downloaded_used_and_removed()
+    {
+        await GotoAsync("/admin/models");
+        await Expect(Section).ToContainTextAsync("Embedding models from Hugging Face");
+        await Expect(Section.GetByTestId("hf-emb-none")).ToBeVisibleAsync();
+        // Nothing is contacted before the administrator searches.
+        Assert.Empty(Fixture.Hub.Requests);
+
+        await Section.GetByTestId("hf-emb-open").ClickAsync();
+        await SearchDialog.GetByTestId("hf-emb-query").FillAsync("tiny");
+        await SearchDialog.GetByTestId("hf-emb-search").ClickAsync();
+        var hit = SearchDialog.GetByTestId("hf-emb-hit").And(Page.Locator($"[data-repo='{FakeEmbeddingHub.Repository}']"));
+        await Expect(hit).ToBeVisibleAsync();
+        await Expect(hit).ToContainTextAsync("Permissive · mit");
+        await Expect(hit).ToContainTextAsync("sentence-transformers");
+        // The expected indexing speed of a search result: one line, a rough estimate from its size (never shown as measured).
+        await Expect(hit.Locator("[data-testid=hf-emb-hit-speed] [data-testid=model-speed-device]")).ToHaveAttributeAsync("data-confidence", "rough");
+        await Expect(hit.GetByTestId("hf-emb-hit-speed")).ToContainTextAsync("Rough estimate");
+        await ScreenshotAsync(SearchDialog, "embedding-hf-search");
+        await hit.GetByTestId("hf-emb-check-button").ClickAsync();
+
+        // The repository's facts and the recommended file's check.
+        var details = SearchDialog.GetByTestId("hf-emb-details");
+        await Expect(details.GetByTestId("hf-emb-facts")).ToContainTextAsync("WordPiece");
+        await Expect(details.GetByTestId("hf-emb-facts")).ToContainTextAsync("mean");
+        await Expect(details.GetByTestId("hf-emb-facts")).ToContainTextAsync("query: ");
+        await Expect(details.GetByTestId("hf-emb-verdict")).ToHaveAttributeAsync("data-compatible", "true");
+        await Expect(details.Locator("[data-testid=hf-emb-check][data-code=outputs]")).ToContainTextAsync("last_hidden_state");
+
+        // An incompatible file: the reason, no download.
+        await details.GetByTestId("hf-emb-file").SelectOptionAsync("onnx/model_logits.onnx");
+        await Expect(details.GetByTestId("hf-emb-verdict")).ToHaveAttributeAsync("data-compatible", "false");
+        await Expect(details.Locator("[data-testid=hf-emb-check][data-level=Blocked]")).ToContainTextAsync("logits");
+        await Expect(SearchDialog.GetByTestId("hf-emb-download-button")).ToBeDisabledAsync();
+        await ScreenshotAsync(SearchDialog, "embedding-hf-incompatible");
+
+        await details.GetByTestId("hf-emb-file").SelectOptionAsync("onnx/model.onnx");
+        await Expect(details.GetByTestId("hf-emb-verdict")).ToHaveAttributeAsync("data-compatible", "true");
+        // The chosen file's expected speed on every device before the download: rough estimates.
+        var checkSpeed = details.GetByTestId("hf-emb-check-speed");
+        await Expect(checkSpeed.Locator("[data-testid=model-speed-device][data-device=cpu]")).ToHaveAttributeAsync("data-confidence", "rough");
+        await Expect(checkSpeed).ToContainTextAsync("Expected indexing speed");
+        await ScreenshotAsync(SearchDialog, "embedding-hf-check");
+        await SearchDialog.GetByTestId("hf-emb-download-button").ClickAsync();
+        await Expect(SearchDialog).ToBeHiddenAsync();
+
+        // Installed like a catalog model: facts, trial inference, "Use this model".
+        var installed = Section.GetByTestId("hf-emb-installed-model");
+        await Expect(installed).ToHaveCountAsync(1, new() { Timeout = 30_000 });
+        await Expect(installed.GetByTestId("hf-emb-installed-facts")).ToContainTextAsync("8 dimensions");
+        await Expect(installed).ToContainTextAsync("Trial inference passed · CPU");
+        await Expect(installed.Locator("[data-testid=hf-emb-installed-speed] [data-testid=model-speed-device][data-device=cpu]"))
+            .ToHaveAttributeAsync("data-confidence", "rough");
+        await Expect(installed).ToContainTextAsync(FakeEmbeddingHub.Repository);
+        await ScreenshotAsync(Section, "embedding-hf-installed");
+        await installed.GetByTestId("hf-emb-use").ClickAsync();
+        var use = Page.GetByTestId("use-model-dialog");
+        await Expect(use).ToBeVisibleAsync();
+        await use.GetByRole(AriaRole.Button, new() { Name = "Apply" }).ClickAsync();
+        await Expect(Page.GetByTestId("profile-table")).ToContainTextAsync(FakeEmbeddingHub.Commit[..12]);
+
+        await installed.GetByTestId("hf-emb-delete").ClickAsync();
+        await ConfirmDialogAsync("Delete files");
+        await Expect(Section.GetByTestId("hf-emb-installed-model")).ToHaveCountAsync(0);
+        await AssertHealthyAsync();
+    }
+
+    /// <summary>Documentation screenshots (light and dark) when CONTEXTINDEX_E2E_SCREENSHOTS names a folder.</summary>
+    private async Task ScreenshotAsync(ILocator target, string name)
+    {
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is not { Length: > 0 } directory) return;
+        foreach (var theme in new[] { "light", "dark" })
+        {
+            await Page.EvaluateAsync("t => window.ci.theme.set(t)", theme);
+            await Page.WaitForTimeoutAsync(300);
+            await target.ScreenshotAsync(new() { Path = Path.Combine(directory, $"{name}-{theme}.png") });
+        }
+        await Page.EvaluateAsync("t => window.ci.theme.set(t)", "light");
+    }
+}

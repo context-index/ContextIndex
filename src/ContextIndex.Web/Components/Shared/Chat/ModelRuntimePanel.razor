@@ -142,6 +142,9 @@
                         }
                     </div>
 
+                    @* Live: answering now (or idle), the device with its vendor, that GPU's load and memory, the process's CPU and memory. *@
+                    <ChatLiveUsage Model="model" Snapshot="LiveSnapshot" />
+
                     @if (model.LastError is { } error)
                     {
                         <Callout Tone="Tone.Error" Dense="true" Icon="@Icons.ErrorCircle" data-testid="runtime-error">@L.Localize(error)</Callout>
@@ -447,6 +450,8 @@
     [Parameter] public RenderFragment<ModelRuntimeStatus>? DeviceEditor { get; set; }
     /// <summary>Each card links to the full list of the model's stored events (administrators).</summary>
     [Parameter] public bool ShowAllEvents { get; set; }
+    /// <summary>A fixed live snapshot for the cards' live part (tests, previews); null: the circuit's live clock.</summary>
+    [Parameter] public ContextIndex.Infrastructure.LiveUsage.LiveUsageSnapshot? LiveSnapshot { get; set; }
 
     /// <summary>
     /// Opens a model's own settings editor on this page with the given field focused (model, field id); null: links go to the field's anchor.
