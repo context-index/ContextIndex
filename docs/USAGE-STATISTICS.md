@@ -7,7 +7,7 @@ report can contain.
 
 - **Where:** *Administration → Usage statistics* (`/admin/usage-statistics`); chosen in the first-run setup (*Share anonymous usage
   statistics* and *Include feature usage*, both pre-selected). An installation that never made a choice counts as on.
-- **Receiver:** release builds send to `https://usage.contextindex.ch` (`ContextIndex:UsageStatistics:Endpoint` overrides it; an empty
+- **Receiver:** release builds send to the built-in receiver (`UsageStatisticsDefaults.Endpoint`; `ContextIndex:UsageStatistics:Endpoint` overrides it; an empty
   value turns sending off; builds from source never use the built-in receiver).
 - **When:** once a day (the first send 5 to 30 minutes after the start), retried with back-off; nothing is sent while the server is offline,
   everything waits locally until the next successful report.
