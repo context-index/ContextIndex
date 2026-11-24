@@ -302,7 +302,9 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
         await Expect(options.First).ToHaveAttributeAsync("data-ref", FakeChatBackend.Model);
         await Expect(options.First.GetByTestId("chat-model-default-badge")).ToHaveTextAsync("Default");
         await Expect(Page.GetByTestId("chat-model-list").Locator("[role=option][aria-selected=true]")).ToHaveCountAsync(1);
+        // Closing is a round trip: until the list is gone, a click on the button would close it instead of opening it.
         await Page.Keyboard.PressAsync("Escape");
+        await Expect(Page.GetByTestId("chat-model-popover")).ToHaveCountAsync(0);
         await ChooseModelAsync(FakeChatBackend.Second);
         await AskAsync("Which model answers?");
         await AnsweredAsync();
@@ -393,6 +395,42 @@ public sealed class ChatTests(ChatServerFixture fixture, PlaywrightFixture playw
         await Expect(Page.GetByTestId("chat-stop")).ToBeVisibleAsync();
         await Page.GetByTestId("chat-stop").ClickAsync();
         await AnsweredAsync("stopped");
+        await Expect(Page.GetByTestId("chat-answer")).ToHaveCountAsync(1);
+        await Expect(Page.GetByTestId("chat-question")).ToHaveCountAsync(1);
+        await AssertHealthyAsync();
+    }
+
+    /// <summary>
+    /// Regression: the Stop button shows as soon as Send or Regenerate is pressed, but the answer can only be stopped once the question is
+    /// stored. Stop pressed before that was lost (the answer ran to its end; seen on two cores under load), or ended the start with an error.
+    /// The start is held here, so the click lands in that moment: the answer is stopped as soon as it has started and stored as stopped.
+    /// </summary>
+    [Fact]
+    public async Task Stop_pressed_while_the_answer_is_starting_stops_it()
+    {
+        await GotoAsync("/chat");
+        await AskAsync("slow: which tables store orders?");
+        await Expect(Page.GetByTestId("chat-stop")).ToBeVisibleAsync();
+        await Page.GetByTestId("chat-stop").ClickAsync();
+        await AnsweredAsync("stopped");
+
+        var backend = Server.Services.GetServices<IChatBackend>().OfType<FakeChatBackend>().Single();
+        var start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        backend.HoldStart = start;
+        try
+        {
+            await Answer.GetByTestId("chat-regenerate").ClickAsync();
+            await Expect(Page.GetByTestId("chat-stop")).ToBeVisibleAsync();
+            await Page.GetByTestId("chat-stop").ClickAsync();
+        }
+        finally
+        {
+            backend.HoldStart = null;
+            start.TrySetResult();
+        }
+        await AnsweredAsync("stopped");
+        await Expect(Answer).ToContainTextAsync("Stopped");
+        await Expect(Answer).Not.ToContainTextAsync("step60");
         await Expect(Page.GetByTestId("chat-answer")).ToHaveCountAsync(1);
         await Expect(Page.GetByTestId("chat-question")).ToHaveCountAsync(1);
         await AssertHealthyAsync();
