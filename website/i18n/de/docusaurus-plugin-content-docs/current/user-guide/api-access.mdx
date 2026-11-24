@@ -1,0 +1,167 @@
+---
+title: "API-Zugriff"
+description: "Persönliche, schreibgeschützte API-Schlüssel für die HTTP API und Remote-MCP-Clients: Erstellung, Beschränkung auf Projekte, Ablauf, das einmalig angezeigte Geheimnis, die Schlüsselliste und Widerruf."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Unter **API-Zugriff** erstellst du deine persönlichen **API-Schlüssel**. Mit einem Schlüssel kann ein Tool, ein Skript oder ein MCP-Client auf einem anderen Rechner
+ContextIndex in deinem Namen verwenden: Er durchsucht und liest die Projekte, die du lesen darfst. Schlüssel sind **schreibgeschützt**: Sie können niemals ein Projekt,
+eine Einstellung oder einen Benutzer ändern und erhalten niemals Einblick in Serverpfade.
+
+Öffne die Seite in der Seitenleiste unter **Entwickler → API-Zugriff** (Adresse `/account/api-keys`). Jeder angemeldete Benutzer hat diese Seite und sieht
+seine eigenen Schlüssel; Administratoren können auch die Schlüssel aller Benutzer sehen. Die Schaltfläche <span class="ci-ui">Integrationen & MCP</span> im
+Kopfbereich öffnet die [Einrichtungsanleitung für Agenten](./integrations).
+
+<Screenshot
+  name="api-access/page"
+  alt="Die Seite API-Schlüssel: das Formular zum Erstellen eines Schlüssels und die Schlüsselliste"
+  marks={[
+    {n: 1, region: 'create'},
+    {n: 2, region: 'list'},
+  ]}
+/>
+
+1. <span class="ci-ui">API-Schlüssel erstellen</span>: Name, Projekte und Ablauf eines neuen Schlüssels. Siehe [Schlüssel erstellen](#creating-a-key).
+2. <span class="ci-ui">API-Schlüssel</span>: deine Schlüssel mit ihrem Status. Siehe [Die Schlüsselliste](#the-key-list).
+
+Die Seite trägt den Titel <span class="ci-ui">API-Schlüssel</span>: <span class="ci-ui">Persönliche, schreibgeschützte Schlüssel für die HTTP-API und Remote-MCP-Clients.</span>
+
+## Schlüssel erstellen {#creating-a-key}
+
+<span class="ci-ui">API-Schlüssel sind schreibgeschützt. Damit authentifizieren sich Tools, Skripte und MCP-Clients (X-Api-Key oder Authorization: Bearer).</span>
+
+<Screenshot
+  name="api-access/create"
+  alt="Das Formular zum Erstellen eines API-Schlüssels: Name, Projekte, Ablauf und die Schaltfläche API-Schlüssel erstellen"
+  marks={[
+    {n: 1, region: 'name'},
+    {n: 2, region: 'projects'},
+    {n: 3, region: 'expiry'},
+    {n: 4, region: 'create'},
+  ]}
+/>
+
+| # | Feld | Werte | Wirkung |
+|---|---|---|---|
+| 1 | <span class="ci-ui">Name</span> | Erforderlich, 1–100 Zeichen (Platzhalter <span class="ci-ui">z. B. Claude Code auf meinem Laptop</span>) | Nur für dich: Damit unterscheidest du die Schlüssel in der Liste, unter [Meine Nutzung](./my-usage) und im Audit-Protokoll. Benenne den Client und den Rechner. |
+| 2 | <span class="ci-ui">Projekte</span> | Ein Kontrollkästchen pro Projekt, das du lesen darfst | <span class="ci-ui">Leer = dieselben Projekte, die du lesen darfst (bei jeder Anfrage geprüft).</span> Wenn Projekte ausgewählt sind, kann der Schlüssel nur diese lesen, auch wenn du weitere lesen darfst. |
+| 3 | <span class="ci-ui">Ablauf</span> | <span class="ci-ui">Läuft in 30 Tagen ab</span>, <span class="ci-ui">Läuft in 90 Tagen ab</span> (Standard), <span class="ci-ui">Läuft in 180 Tagen ab</span>, <span class="ci-ui">Läuft in 365 Tagen ab</span>, <span class="ci-ui">Läuft nie ab</span> | Nach diesem Datum funktioniert der Schlüssel nicht mehr; er bleibt mit dem Status <span class="ci-ui">Abgelaufen</span> in der Liste. |
+| 4 | <span class="ci-ui">API-Schlüssel erstellen</span> | | Aktiviert, sobald ein Name eingegeben wurde. Erstellt den Schlüssel und zeigt sein Geheimnis an. |
+
+:::tip[Beschränke Schlüssel auf das, was sie benötigen]
+
+Ein Schlüssel ohne ausgewählte Projekte folgt deinen Berechtigungen: Wenn dir ein Administrator Zugriff auf ein neues Projekt gibt, kann der Schlüssel es ebenfalls lesen.
+Wähle für einen CI-Job oder ein gemeinsam genutztes Tool nur die benötigten Projekte aus und lege einen Ablauf fest.
+
+:::
+
+### Das Geheimnis wird einmal angezeigt {#the-secret}
+
+<Screenshot
+  name="api-access/secret"
+  alt="Der Dialog API-Schlüssel erstellt: Warnung, Geheimnis, Schlüssel kopieren und Ich habe den Schlüssel gespeichert"
+  marks={[
+    {n: 1, region: 'warning'},
+    {n: 2, region: 'secret'},
+    {n: 3, region: 'copy'},
+    {n: 4, region: 'stored'},
+  ]}
+/>
+
+Nach <span class="ci-ui">API-Schlüssel erstellen</span> öffnet sich der Dialog <span class="ci-ui">API-Schlüssel erstellt</span>:
+
+1. <span class="ci-ui">Kopiere den Schlüssel jetzt. Er wird nur einmal angezeigt und kann nicht wiederhergestellt werden.</span>
+2. Das Geheimnis: `cix_`, gefolgt von 43 zufälligen Zeichen. Darunter: <span class="ci-ui">Sende ihn als Header X-Api-Key oder Authorization:
+   Bearer &lt;Schlüssel&gt;. Bewahre ihn in einem Secret Store oder einer Umgebungsvariablen auf.</span>
+3. <span class="ci-ui">Schlüssel kopieren</span> kopiert ihn in die Zwischenablage.
+4. <span class="ci-ui">Ich habe den Schlüssel gespeichert</span> schliesst den Dialog. Escape schliesst ihn nicht, damit das Geheimnis nicht versehentlich verloren geht.
+
+ContextIndex speichert nur einen SHA-256-Hash des Geheimnisses und dessen erste 12 Zeichen (das **Präfix**, zum Beispiel `cix_Ab3dE6gH`). Niemand,
+auch kein Administrator, kann das Geheimnis erneut anzeigen. Ein verlorenes Geheimnis kann nicht wiederhergestellt werden: Widerrufe den Schlüssel und erstelle einen neuen.
+
+## Die Schlüsselliste {#the-key-list}
+
+<Screenshot
+  name="api-access/list"
+  alt="Die Liste der API-Schlüssel mit Schaltern, Präfix, Projekten, Status und der Schaltfläche Widerrufen"
+  marks={[
+    {n: 1, region: 'toggles'},
+    {n: 2, region: 'prefix'},
+    {n: 3, region: 'projects'},
+    {n: 4, region: 'status'},
+    {n: 5, region: 'revoke'},
+  ]}
+/>
+
+1. Die Schalter: <span class="ci-ui">Schlüssel aller Benutzer anzeigen</span> (nur für Administratoren; ergänzt die Spalte <span class="ci-ui">Besitzer</span>
+   mit dem Benutzernamen) und <span class="ci-ui">Widerrufene anzeigen</span> (widerrufene Schlüssel sind standardmässig ausgeblendet).
+2. <span class="ci-ui">Präfix</span>: die ersten 12 Zeichen des Geheimnisses. Vergleiche es mit dem Anfang des Schlüssels in einem Client, um
+   festzustellen, welchen Schlüssel er verwendet.
+3. <span class="ci-ui">Projekte</span>: die Projekte, auf die der Schlüssel beschränkt ist, oder <span class="ci-ui">Alle Projekte, auf die du Zugriff hast</span>.
+4. <span class="ci-ui">Status</span>: <span class="ci-ui">Aktiv</span>, <span class="ci-ui">Abgelaufen</span> oder
+   <span class="ci-ui">Widerrufen</span> (das Widerrufsdatum als Tooltip).
+5. <span class="ci-ui">Widerrufen</span>: wird für Schlüssel angezeigt, die nicht widerrufen sind.
+
+Die weiteren Spalten: <span class="ci-ui">Name</span>, <span class="ci-ui">Erstellt</span>, <span class="ci-ui">Zuletzt verwendet</span> (eine
+relative Zeitangabe oder <span class="ci-ui">Nie verwendet</span>; wird höchstens alle fünf Minuten aktualisiert) und
+<span class="ci-ui">Läuft ab</span> (ein Datum oder <span class="ci-ui">Nie</span>). Nach *Name*, *Erstellt*, *Zuletzt verwendet* und *Läuft ab* kann
+sortiert werden. Ohne Schlüssel: <span class="ci-ui">Noch keine API-Schlüssel.</span>
+
+### Schlüssel widerrufen {#revoking-a-key}
+
+<span class="ci-ui">Widerrufen</span> fragt <span class="ci-ui">API-Schlüssel „…“ (…) widerrufen? Clients, die ihn verwenden, verlieren sofort den Zugriff.</span>
+und bestätigt mit <span class="ci-ui">API-Schlüssel „…“ widerrufen.</span> Die nächste Anfrage mit dem Schlüssel wird abgewiesen. Ein widerrufener Schlüssel kann nicht
+erneut aktiviert werden; er bleibt mit <span class="ci-ui">Widerrufene anzeigen</span> sichtbar. Du kannst deine eigenen Schlüssel widerrufen; Administratoren können
+jeden Schlüssel widerrufen (mit <span class="ci-ui">Schlüssel aller Benutzer anzeigen</span>). Das Erstellen und Widerrufen von Schlüsseln wird im
+[Audit-Protokoll](../administration/security-and-audit) aufgezeichnet (`apikey.created`, `apikey.revoked`).
+
+## Schlüssel verwenden {#using-a-key}
+
+Sende den Schlüssel bei jeder Anfrage in einem von zwei Headern:
+
+```http
+X-Api-Key: cix_…
+Authorization: Bearer cix_…
+```
+
+| Wo | Wie |
+|---|---|
+| Remote-MCP-Clients | Die Konfigurationen unter [Integrationen & MCP](./integrations#remote-http) enthalten den Header bereits. |
+| HTTP API | `curl -H "X-Api-Key: $CONTEXTINDEX_API_KEY" "<base URL>/api/v1/search?q=…"`, siehe [HTTP API](../http-api). |
+| Die interaktive [API-Dokumentation](./api-docs) | Wähle im Authentifizierungsbereich **Bearer** und füge den Schlüssel ein. |
+
+Ein Schlüssel handelt mit **deinen aktuellen Berechtigungen**: Wenn sich deine Rolle ändert, du den Zugriff auf ein Projekt verlierst oder dein Konto
+deaktiviert wird, wirkt sich das entsprechend auf den Schlüssel aus. Wenn ein Benutzer gelöscht wird, werden alle seine Schlüssel widerrufen. Anfragen pro Schlüssel unterliegen einer Ratenbegrenzung (`ContextIndex:RateLimiting:ApiRequestsPerMinute`, siehe die
+[Konfigurationsreferenz](../administration/configuration-reference)).
+
+## Meldungen und Lösungen {#messages-and-solutions}
+
+| Meldung | Ursache | Lösung |
+|---|---|---|
+| <span class="ci-msg">Ein Name mit 1–100 Zeichen ist erforderlich.</span> | Der Name ist leer oder zu lang. | Gib einen kürzeren Namen ein. |
+| <span class="ci-msg">Die Gültigkeit muss zwischen 1 und 3650 Tagen liegen.</span> | Nur über die API: eine Gültigkeitsdauer ausserhalb des Bereichs. | Wähle 1–3650 Tage oder keine Gültigkeitsdauer. |
+| <span class="ci-msg">Unbekannte(s) Projekt(e): …</span> | Ein Projekt wurde gelöscht, während das Formular geöffnet war, oder eine falsche ID wurde über die API gesendet. | Lade die Seite neu und wähle erneut aus. |
+| <span class="ci-msg">Du kannst Schlüssel nur auf Projekte beschränken, die du lesen darfst.</span> | Ein Projekt, das du nicht lesen darfst, wurde ausgewählt (über die API). | Wähle nur Projekte aus, die du lesen darfst. |
+| <span class="ci-msg">API-Schlüssel können nur von angemeldeten Benutzern erstellt werden.</span> | Ein Schlüssel wurde verwendet, um einen weiteren Schlüssel zu erstellen. | Erstelle Schlüssel im Browser, während du angemeldet bist. |
+| <span class="ci-msg">Nur Administratoren können Schlüssel für andere Benutzer erstellen.</span> | Ein Schlüssel für einen anderen Benutzer wurde über die API angefordert. | Wende dich an einen Administrator. |
+| <span class="ci-msg">Du kannst diesen Schlüssel nicht widerrufen.</span> | Schlüssel eines anderen Benutzers, ohne Administratorrechte. | Wende dich an den Besitzer oder einen Administrator. |
+| <span class="ci-msg">API-Schlüssel nicht gefunden.</span> | Kein Schlüssel hat diese ID (eine falsche ID wurde über die API gesendet). | Lade die Seite neu. |
+| Ein Client erhält `401` (*Invalid, expired or revoked API key.*) | Falscher, unvollständiger, widerrufener oder abgelaufener Schlüssel. | Kopiere den gesamten Schlüssel erneut oder erstelle einen neuen. |
+| Ein Client erhält `401` (*The API key owner is disabled.*) | Das Konto des Besitzers wurde deaktiviert. | Ein Administrator aktiviert das Konto, oder der Client verwendet den Schlüssel eines anderen Benutzers. |
+| Ein Client erhält `403` | Der Endpunkt benötigt eine Browsersitzung (Schlüssel sind schreibgeschützt), oder der Schlüssel darf das Projekt nicht lesen. | Verwende zur Verwaltung den Browser; erstelle einen Schlüssel mit dem Projekt. |
+
+## Anwendungsfälle {#use-cases}
+
+- **Claude Code auf deinem Laptop mit Zugriff auf den Teamserver.** Name *Claude Code auf meinem Laptop*, keine Projekte, 90 Tage. Füge den Schlüssel in
+  den Befehl unter [Integrationen & MCP](./integrations#remote-http) ein.
+- **Ein nächtlicher CI-Job.** Name *CI-Pipeline (nur lesend)*, wähle die beiden Projekte aus, die er durchsucht, 365 Tage. Speichere den Schlüssel als CI-Geheimnis.
+- **Ein Schlüssel wurde offengelegt.** Widerrufe ihn sofort (der Client verliert mit der nächsten Anfrage den Zugriff) und erstelle einen neuen.
+- **Einen Schlüssel finden, den niemand verwendet.** Sortiere nach *Zuletzt verwendet*: Schlüssel mit *Nie verwendet* oder einem alten Datum können widerrufen werden.
+
+## Verwandte Seiten {#related-pages}
+
+- [Integrationen & MCP](./integrations): direkt kopierbare Client-Konfigurationen.
+- [API-Dokumentation](./api-docs) und [HTTP API → Authentifizierung](../http-api/authentication).
+- [OAuth-Clients](../administration/oauth-clients): Anmeldung ohne Schlüssel für MCP-Clients, die OAuth unterstützen.
+- [Meine Nutzung](./my-usage): wofür deine Schlüssel verwendet wurden.

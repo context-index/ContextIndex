@@ -1,0 +1,165 @@
+---
+title: "Local- und Central-Modus"
+description: "Eine persönliche Installation auf einem Rechner oder ein gemeinsam genutzter Team-Server: Was der Betriebsmodus ändert, wie du ihn konfigurierst und wie du den Central-Modus hinter einem Reverse Proxy betreibst."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex läuft in einem von zwei **Betriebsmodi**. Der Modus wird ausschliesslich über die Konfiguration festgelegt, nie über die Oberfläche, und wird
+beim nächsten Start wirksam:
+
+| Modus | Für | Konfiguration |
+|---|---|---|
+| **Local** (Standard) | Eine Person am eigenen Computer: Der Server nimmt nur auf diesem Rechner Verbindungen entgegen, und der Person an der Tastatur wird vertraut. | `ContextIndex:DeploymentMode=Local` oder keine Angabe |
+| **Central** | Ein Team-Server, den andere Computer über das Netzwerk erreichen, üblicherweise hinter einem Reverse Proxy mit HTTPS. | `ContextIndex:DeploymentMode=Central` |
+
+```json title="appsettings.json"
+{
+  "ContextIndex": {
+    "DeploymentMode": "Central",
+    "PublicBaseUrl": "https://contextindex.example.org",
+    "AllowedSourceRoots": [ "/srv/sources" ]
+  }
+}
+```
+
+Dasselbe mit Umgebungsvariablen (für Docker und Dienste): `ContextIndex__DeploymentMode=Central`,
+`ContextIndex__PublicBaseUrl=https://contextindex.example.org`, `ContextIndex__AllowedSourceRoots__0=/srv/sources`. Jeder Schlüssel ist
+in der [Konfigurationsreferenz](./configuration-reference) aufgeführt.
+
+## Wo du den Modus siehst {#where-you-see-the-mode}
+
+<Screenshot
+  name="deployment/central-brand"
+  alt="Der obere Bereich der Seitenleiste einer Central-Installation: das Logo und die Beschriftung Zentral · Team-Instanz"
+/>
+
+Die Beschriftung unter dem Logo in der Seitenleiste lautet <span class="ci-ui">Lokale Instanz</span> oder <span class="ci-ui">Zentral · Team-Instanz</span>.
+Administratoren finden den Modus auch unter **Administration → Diagnose**:
+
+<Screenshot
+  name="deployment/central-system"
+  alt="Die Systemdaten der Diagnose im Central-Modus: Betriebsmodus, öffentliche Basis-URL, Remote-MCP und externe Anmeldung"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'base-url'},
+    {n: 3, region: 'remote-mcp'},
+    {n: 4, region: 'oidc'},
+  ]}
+/>
+
+1. <span class="ci-ui">Betriebsmodus</span>: `Local` oder `Central`.
+2. <span class="ci-ui">Öffentliche Basis-URL</span>: `ContextIndex:PublicBaseUrl` oder `–`, wenn keine festgelegt ist.
+3. <span class="ci-ui">Remote-MCP (Streamable HTTP)</span>: ob `/mcp` bereitgestellt wird (`ContextIndex:RemoteMcp:Enabled`) und welches
+   Limit gilt, zum Beispiel <span class="ci-ui">Aktiviert · 240 Anfragen/Minute</span>.
+4. <span class="ci-ui">Externe Anmeldung (OIDC)</span>: <span class="ci-ui">Deaktiviert</span> oder <span class="ci-ui">Aktiviert</span>
+   mit dem Schaltflächentext und dem Identitätsanbieter (siehe [Single Sign-on](./single-sign-on)).
+
+Die Angaben zu Nutzungs- und Ressourcenbudgets unter **Administration → Überwachungseinstellungen** beginnen ebenfalls mit dem Modus, zum Beispiel
+<span class="ci-ui">Modus Central · 0 Drosselungspausen der Indizierung · …</span>.
+
+## Was der Modus ändert {#what-the-mode-changes}
+
+| Bereich | Local | Central |
+|---|---|---|
+| Überwachte Adresse | `http://127.0.0.1:5184`, sofern keine Adresse konfiguriert ist (`urls`, `ASPNETCORE_URLS` oder `Kestrel:Endpoints:Http:Url`). Der Server ist nie versehentlich von anderen Computern aus erreichbar. | Die konfigurierten Adressen. |
+| Akzeptierte Hostnamen | `localhost`, `127.0.0.1` und `[::1]`, wenn `AllowedHosts` leer oder `*` ist (Schutz vor DNS-Rebinding). | `AllowedHosts` wie konfiguriert. |
+| Ersteinrichtung | Das [Einrichtungs-Token](../getting-started/first-run-setup#the-setup-token) ist erforderlich, auch in einem Browser auf demselben Rechner. | Dasselbe. |
+| Fehlgeschlagene Anmeldungen | Direkte Anfragen vom selben Rechner sperren ein Konto nie (die Person an der Tastatur kann sich nicht selbst aussperren). Anfragen von anderen Computern können es sperren. | 5 falsche Passwörter sperren ein lokales Konto für 15 Minuten. |
+| Anmelde-Cookie | Wird über HTTP und HTTPS gesendet. | Als *Secure* markiert (nur HTTPS), ausser wenn `ContextIndex:AllowInsecureHttp=true` gesetzt ist. |
+| HSTS | Nein. | Der Header `Strict-Transport-Security` in HTTPS-Antworten. |
+| Reverse-Proxy-Header | Werden ignoriert. | `X-Forwarded-For`, `X-Forwarded-Proto` und `X-Forwarded-Host` von vertrauenswürdigen Proxys (siehe unten). |
+| Quellordner | Ohne `AllowedSourceRoots`: jeder Ordner auf einem lokalen Festplattenlaufwerk des Rechners (ausser dem Datenverzeichnis). | Nur Ordner unterhalb von `AllowedSourceRoots`. Ohne Stammordner kann kein lokaler Ordner indiziert werden. |
+| Mischen von Git-Worktrees in einem Projekt („Automatisch“) | Zulassen und warnen. | Blockieren. Siehe [Einstellungen](./settings). |
+| Projektassistent | <span class="ci-ui">Lokaler Modus: Ordner auf diesem Rechner</span> | <span class="ci-ui">Zentraler Modus: Serverpfade</span> (<span class="ci-ui">Pfade sind Ordner auf dem ContextIndex-Server, nicht auf deinem Computer. Nur Ordner innerhalb von AllowedSourceRoots können hinzugefügt werden.</span>) |
+| Ratenbegrenzungen für API und MCP | <span class="ci-ui">Lokaler Modus: Der Server nimmt nur über Loopback Verbindungen entgegen; Ratenbegrenzungen schützen vor ausser Kontrolle geratenen lokalen Clients.</span> | <span class="ci-ui">Zentraler Modus: API- und MCP-Limits gelten pro API-Schlüssel, dann pro Benutzer und dann pro Client-Adresse.</span> |
+| OAuth-Server für Remote-MCP-Clients | Funktioniert über Loopback. | Benötigt `ContextIndex:PublicBaseUrl` (oder eine explizite `AllowedHosts`-Liste), siehe unten. |
+
+Alles andere ist in beiden Modi gleich: dieselben Benutzer, Rollen und Berechtigungen, dieselbe Auswahl an Datenbanken und dieselben Seiten.
+
+:::tip[Central-Modus mit SQLite]
+
+Der Central-Modus funktioniert mit SQLite, aber das Diagnosepaket meldet dann <span class="ci-msg">Central mode on SQLite: PostgreSQL is
+recommended for concurrent users and indexing.</span> SQLite erlaubt einen Indizierungslauf gleichzeitig; PostgreSQL standardmässig zwei. Siehe
+[Datenbank](./database) und [PostgreSQL](../installation/postgresql).
+
+:::
+
+## Die Quellrichtlinie {#the-source-policy}
+
+<Screenshot
+  name="deployment/central-policy"
+  alt="Die Richtlinie für Quellordner einer Central-Installation: Modus, erlaubte Quell-Stammordner, nie indizierte Ordner und erlaubte Remote-Hosts"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'roots'},
+    {n: 3, region: 'denied'},
+    {n: 4, region: 'hosts'},
+  ]}
+/>
+
+**Administration → Diagnose → Richtlinie für Quellordner** zeigt, was dieser Server indizieren darf:
+
+1. <span class="ci-ui">Betriebsmodus</span>.
+2. <span class="ci-ui">Erlaubte Quell-Stammordner</span>: `ContextIndex:AllowedSourceRoots`. Ohne Stammordner steht dort
+   <span class="ci-ui">jeder lokale Festplattenpfad (lokaler Modus, ContextIndex:AllowedSourceRoots ist leer)</span> im Local-Modus und
+   <span class="ci-msg">Keine konfiguriert: Ein zentraler Server indiziert keinen lokalen Ordner, bis ContextIndex:AllowedSourceRoots gesetzt ist.</span>
+   im Central-Modus.
+3. <span class="ci-ui">Nie indiziert</span>: das Datenverzeichnis, mit dem Hinweis <span class="ci-ui">das Datenverzeichnis, seine übergeordneten Ordner
+   und seine Unterordner</span>.
+4. <span class="ci-ui">Erlaubte Remote-Hosts</span>: `ContextIndex:Git:AllowedRemoteHosts` für entfernte Git-Spiegel oder
+   <span class="ci-ui">jeder Host</span>.
+
+Netzwerkpfade (UNC) werden nur unterhalb eines Stammordners akzeptiert, der selbst ein UNC-Pfad ist. Ordner, die vor Anwendung der Richtlinie registriert wurden, sind
+auf derselben Seite mit der Konfiguration aufgeführt, die sie zulassen würde; siehe [Diagnose](./diagnostics#source-folder-policy).
+
+## Central-Modus hinter einem Reverse Proxy {#central-mode-behind-a-reverse-proxy}
+
+Die übliche Einrichtung besteht aus einem Reverse Proxy (nginx, Caddy, Traefik, IIS, ein Cloud-Load-Balancer), der HTTPS terminiert und Anfragen
+über HTTP an eine interne Adresse von ContextIndex weiterleitet.
+
+| Schlüssel | Einzustellender Wert |
+|---|---|
+| `ContextIndex:DeploymentMode` | `Central` |
+| `ContextIndex:PublicBaseUrl` | Die Adresse, die Benutzer eingeben, zum Beispiel `https://contextindex.example.org`. Wird für die OAuth-Metadaten von Remote-MCP-Clients und als Standardadresse für Links in Benachrichtigungen verwendet. |
+| `ContextIndex:AllowInsecureHttp` | `true` nur dann, wenn TLS am Proxy endet und ContextIndex selbst über unverschlüsseltes HTTP erreicht wird. |
+| `ContextIndex:TrustedProxies` | IP-Adressen der Proxys, deren Weiterleitungsheadern vertraut wird, zum Beispiel `[ "10.0.0.5" ]`. |
+| `ContextIndex:TrustedNetworks` | Netzwerke vertrauenswürdiger Proxys in CIDR-Notation, zum Beispiel `[ "10.0.0.0/8" ]`. |
+| `AllowedHosts` | Der öffentliche Hostname, zum Beispiel `contextindex.example.org` (Hostfilterung von ASP.NET Core). |
+| `urls` oder `ASPNETCORE_URLS` | Die interne Adresse, auf der ContextIndex Verbindungen entgegennimmt, zum Beispiel `http://0.0.0.0:8080`. |
+
+Nur Weiterleitungsheader vertrauenswürdiger Proxys werden angewendet: Die Client-Adresse im Audit-Protokoll, die Ratenbegrenzungen und die Anmeldesperre
+beziehen sich dann auf den tatsächlichen Client und nicht auf den Proxy. Ein ungültiger Eintrag bricht den Start mit
+<span class="ci-msg">ContextIndex:TrustedProxies: '…' is not an IP address.</span> oder <span class="ci-msg">ContextIndex:TrustedNetworks:
+'…' is not a CIDR network (e.g. 10.0.0.0/8).</span> ab.
+
+### Meldungen beim Start {#messages-at-startup}
+
+| Meldung (Serverprotokoll) | Ursache | Lösung |
+|---|---|---|
+| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | Der Central-Modus nimmt ohne `AllowInsecureHttp` Verbindungen über `http://` auf einer Netzwerkadresse entgegen. | Stelle HTTPS bereit oder schalte einen TLS-Proxy davor und setze `AllowInsecureHttp=true`. |
+| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Central-Modus mit aktiviertem OAuth-Server, aber weder `PublicBaseUrl` noch eine explizite `AllowedHosts`-Liste ist festgelegt. Die OAuth-Endpunkte werden nicht bereitgestellt. | Setze `ContextIndex:PublicBaseUrl`. |
+
+Das [Diagnosepaket](./monitoring#the-diagnostics-package) führt auch Konfigurationsbefunde auf, zum Beispiel
+<span class="ci-msg">Central mode without AllowedSourceRoots: no local source folders can be registered.</span>,
+<span class="ci-msg">AllowInsecureHttp is enabled; make sure a TLS-terminating reverse proxy is in front of the server.</span> und
+<span class="ci-msg">The OAuth server is enabled in central mode without PublicBaseUrl; metadata URLs are derived from requests.</span>
+
+## Anwendungsfälle {#use-cases}
+
+- **Ein Entwickler-Laptop.** Behalte die Standardeinstellung bei. Es ist keine Konfiguration nötig; der Server ist nur von diesem Rechner aus erreichbar, und der KI-Chat,
+  die Suche und MCP-Clients auf demselben Rechner funktionieren direkt.
+- **Ein kleines Team auf einem Server.** Central-Modus, PostgreSQL, ein Reverse Proxy mit HTTPS, `PublicBaseUrl` und
+  `AllowedSourceRoots`, das auf den Ordner gesetzt ist, in dem die Repositorys ausgecheckt sind. Füge die Benutzer unter
+  [Benutzer & Zugriff](./users-and-access) hinzu oder verbinde den Identitätsanbieter des Unternehmens über [Single Sign-on](./single-sign-on).
+- **Docker.** Das Container-Image läuft im Local-Modus und nimmt Verbindungen auf Port 8080 des Containers entgegen (`ASPNETCORE_URLS=http://+:8080`).
+  Der erste Administrator benötigt das Einrichtungs-Token aus dem Container-Protokoll (`docker compose logs contextindex`), wie bei jeder
+  Ersteinrichtung. Setze für ein Team `ContextIndex__DeploymentMode=Central`. Siehe [Docker](../installation/docker).
+
+## Verwandte Seiten {#related-pages}
+
+- [Ersteinrichtung](../getting-started/first-run-setup): das Einrichtungs-Token.
+- [Single Sign-on](./single-sign-on).
+- [Sicherheitshärtung](./security-hardening).
+- [Konfigurationsreferenz](./configuration-reference).
+- [Als Dienst ausführen](./running-as-a-service): der Webhost als Windows-Dienst, systemd-Dienst oder launchd-Agent.

@@ -1,0 +1,365 @@
+---
+title: "Anmeldung und Kontosicherheit"
+description: "Die Anmeldeseite, vergessene Passwörter, Wiederherstellungscodes, zweistufige Verifizierung mit Passkeys, Authenticator-Apps und Codes, Anmeldelinks und der Bereich Sicherheit deines Profils."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Diese Seite richtet sich an alle, die sich mit einem **lokalen Konto** bei ContextIndex anmelden (einem Benutzernamen und einem Passwort, die in ContextIndex erstellt wurden).
+Die Seite erklärt die Anmeldeseite, was du tun kannst, wenn du dein Passwort vergessen hast, die Wiederherstellungscodes, den zweiten Schritt nach dem Passwort
+(zweistufige Verifizierung), Passkeys und Anmeldelinks sowie den Bereich **Sicherheit** deines Profils.
+
+Konten eines Unternehmensidentitätsanbieters ([Single Sign-on](../administration/single-sign-on)) melden sich beim Anbieter an: Passwort,
+Passkeys und zweistufige Verifizierung werden dort verwaltet, und die folgenden Seiten gelten für diese Konten nicht. API-Schlüssel und die OAuth-Token von MCP-Clients
+sind ebenfalls von nichts auf dieser Seite betroffen: Diese funktionieren weiterhin ohne zweiten Schritt.
+
+Administratoren entscheiden, welche Methoden erlaubt sind und wer einen zweiten Faktor verwenden muss: [Anmeldemethoden](../administration/sign-in-methods).
+Die Möglichkeiten, wieder Zugriff auf ein Konto zu erhalten, für Benutzer und Administratoren: [Passwortwiederherstellung](../administration/password-recovery).
+
+## Die Anmeldeseite {#the-sign-in-page}
+
+Die Anmeldeseite ist `/account/login`: <span class="ci-ui">Melde dich bei deinem Wissensarbeitsbereich an.</span> Jede Seite leitet dich dorthin weiter, wenn du
+nicht angemeldet bist.
+
+<Screenshot
+  name="sign-in/page"
+  alt="Die Anmeldeseite: Benutzername und Passwort, Mit Passkey anmelden, die Wiederherstellungslinks, die Option für einen Anmeldelink und die Unternehmensanmeldung"
+  marks={[
+    {n: 1, region: 'form'},
+    {n: 2, region: 'passkey'},
+    {n: 3, region: 'recovery-links'},
+    {n: 4, region: 'sign-in-link'},
+    {n: 5, region: 'sso'},
+  ]}
+/>
+
+1. <span class="ci-ui">Benutzername</span> (nicht der Anzeigename oder die E-Mail-Adresse), <span class="ci-ui">Passwort</span> und
+   <span class="ci-ui">Anmelden</span>.
+2. <span class="ci-ui">Mit Passkey anmelden</span>: nur wenn ein Administrator Passkeys erlaubt **und** die verwendete Adresse diese unterstützt
+   (HTTPS oder `http://localhost` auf dem Rechner selbst; siehe [Passkeys](#passkeys)). Ein Benutzername ist nicht erforderlich.
+3. <span class="ci-ui">Passwort vergessen?</span> (nur solange E-Mail funktioniert, siehe [unten](#forgot-password)) und
+   <span class="ci-ui">Wiederherstellungscode verwenden</span> (immer).
+4. <span class="ci-ui">Anmeldelink per E-Mail senden</span>: nur wenn ein Administrator [Anmeldelinks](#sign-in-links) erlaubt und E-Mail funktioniert.
+5. Die Schaltfläche für die Unternehmensanmeldung, wenn Single Sign-on konfiguriert ist.
+
+Während ein Formular gesendet wird, zeigt die zugehörige Schaltfläche statt ihres Symbols eine kleine Aktivitätsanimation an; wenn im Betriebssystem
+*Bewegung reduzieren* aktiviert ist, erscheint ein unbewegtes Zeichen.
+
+| Meldung | Bedeutung |
+|---|---|
+| <span class="ci-msg">Ungültiger Benutzername oder ungültiges Passwort.</span> | Das Passwort ist falsch, der Benutzername existiert nicht oder das Konto ist deaktiviert (in allen drei Fällen erscheint dieselbe Antwort). |
+| <span class="ci-msg">Das Konto ist nach zu vielen Fehlversuchen vorübergehend gesperrt.</span> | 5 falsche Passwörter in Folge; warte 15 Minuten oder bitte einen Administrator, das Konto zu entsperren. |
+| <span class="ci-msg">Die Anmeldung hat zu lange gedauert. Melde dich erneut an.</span> | Der zweite Schritt wurde nicht innerhalb von 10 Minuten abgeschlossen. |
+| <span class="ci-msg">Zu viele falsche Codes. Warte 15 Minuten und melde dich dann erneut an.</span> | 5 falsche Codes im zweiten Schritt. |
+| <span class="ci-msg">Dein Passwort wurde geändert und alle Sitzungen wurden beendet. Melde dich mit dem neuen Passwort an.</span> | Erscheint nach dem Zurücksetzen mit einem Wiederherstellungscode oder einem E-Mail-Link. |
+
+Weitere Ursachen und Lösungen: [Anmeldeprobleme](../troubleshooting/sign-in-problems).
+
+## Passwort vergessen? {#forgot-your-password}
+
+Es gibt vier Möglichkeiten, wieder Zugriff zu erhalten. Welche davon verfügbar sind, hängt vom Server ab:
+
+| Möglichkeit | Voraussetzung | Wo |
+|---|---|---|
+| Ein **Wiederherstellungscode** | Einer deiner 10 gespeicherten Codes. Für lokale Konten immer verfügbar. | <span class="ci-ui">Wiederherstellungscode verwenden</span> ([unten](#reset-with-a-recovery-code)) |
+| Ein **Link zum Zurücksetzen per E-Mail** | E-Mail wurde von einem Administrator eingerichtet und getestet, und in deinem Konto ist eine E-Mail-Adresse hinterlegt. | <span class="ci-ui">Passwort vergessen?</span> ([unten](#forgot-password)) |
+| Ein **Administrator** | Ein anderer Administrator, der sich anmelden kann. | [Benutzer & Zugriff](../administration/users-and-access#reset-a-password) |
+| Der **Server** | Zugriff auf den Server, auf dem ContextIndex läuft. | [`contextindex reset-password`](../cli/users#reset-password) |
+
+Jede dieser Möglichkeiten legt ein neues Passwort fest, hebt eine Sperrung auf und meldet das Konto auf allen Geräten ab.
+
+### Mit einem Wiederherstellungscode zurücksetzen {#reset-with-a-recovery-code}
+
+<span class="ci-ui">Wiederherstellungscode verwenden</span> öffnet <span class="ci-ui">Passwort mit einem Wiederherstellungscode zurücksetzen</span>
+(`/account/recover`): <span class="ci-ui">Gib deinen Benutzernamen, einen deiner Wiederherstellungscodes und ein neues Passwort ein. Jeder Code gilt
+einmal.</span>
+
+<Screenshot
+  name="sign-in/recover"
+  alt="Passwort mit einem Wiederherstellungscode zurücksetzen: Benutzername, Wiederherstellungscode, neues Passwort, Bestätigung und die Schaltfläche"
+  marks={[
+    {n: 1, region: 'user-name'},
+    {n: 2, region: 'code'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'confirm'},
+    {n: 5, region: 'submit'},
+  ]}
+/>
+
+1. <span class="ci-ui">Benutzername</span>.
+2. <span class="ci-ui">Wiederherstellungscode</span>: <span class="ci-ui">10 Zeichen, zum Beispiel abcde-fgh23 (Gross-/Kleinschreibung und Bindestriche spielen keine
+   Rolle).</span>
+3. <span class="ci-ui">Neues Passwort</span>: <span class="ci-ui">Mindestens 12 Zeichen mit mindestens 4 unterschiedlichen Zeichen.</span>
+4. <span class="ci-ui">Passwort bestätigen</span>.
+5. <span class="ci-ui">Neues Passwort festlegen</span>. Danach öffnet sich die Anmeldeseite mit
+   <span class="ci-msg">Dein Passwort wurde geändert und alle Sitzungen wurden beendet. Melde dich mit dem neuen Passwort an.</span>
+
+Der Code ist verbraucht. Nach deinem letzten Code zeigt ContextIndex bei deiner nächsten Anmeldung einen neuen Satz an.
+
+| Meldung | Ursache |
+|---|---|
+| <span class="ci-msg">Der Benutzername oder der Wiederherstellungscode ist ungültig, oder der Code wurde bereits verwendet.</span> | Falscher Benutzername, falsch eingegebener oder bereits verwendeter Code. Aus Sicherheitsgründen gibt die Antwort nicht an, welcher Fall vorliegt. |
+| <span class="ci-msg">Zu viele Versuche für dieses Konto. Versuche es in 15 Minuten wieder.</span> | 5 falsche Codes für diesen Benutzernamen innerhalb von 15 Minuten. |
+| <span class="ci-msg">Dieses Konto meldet sich über einen Identitätsanbieter an: Setze das Passwort bei deinem Identitätsanbieter zurück.</span> | Single-Sign-on-Konten haben keine Wiederherstellungscodes. |
+| <span class="ci-msg">Die Passwörter stimmen nicht überein.</span> | Die Bestätigung weicht ab (der Code wird nicht geprüft und bleibt gültig). |
+
+<span class="ci-ui">Keine Codes mehr? Ein Administrator kann dein Passwort zurücksetzen, oder führe auf dem Server 'contextindex reset-password' aus.</span>
+
+### Passwort vergessen? {#forgot-password}
+
+Der Link <span class="ci-ui">Passwort vergessen?</span> erscheint auf der Anmeldeseite nur, wenn ein Administrator E-Mail (SMTP) eingerichtet hat,
+die letzte Testnachricht mit den aktuellen Einstellungen erfolgreich war, *Zurücksetzen des Passworts per E-Mail* aktiviert ist und ContextIndex seine öffentliche Adresse
+für den Link kennt. Andernfalls fehlt der Link; Wiederherstellungscodes funktionieren weiterhin. Administratoren sehen den Grund unter
+[Benutzer & Zugriff](../administration/users-and-access#password-reset-by-e-mail-is-not-available).
+
+<Screenshot
+  name="sign-in/forgot-password"
+  alt="Passwort per E-Mail zurücksetzen: das Feld für Benutzername oder E-Mail-Adresse, Link senden und der Link für Wiederherstellungscodes"
+  marks={[
+    {n: 1, region: 'name-or-email'},
+    {n: 2, region: 'send'},
+    {n: 3, region: 'links'},
+  ]}
+/>
+
+1. <span class="ci-ui">Benutzername oder E-Mail-Adresse</span>.
+2. <span class="ci-ui">Link senden</span>. Die Antwort ist immer dieselbe:
+   <span class="ci-ui">Falls für diesen Namen oder diese Adresse ein Konto existiert, haben wir einen Link an seine E-Mail-Adresse gesendet.</span>
+   <span class="ci-ui">Der Link ist 30 Minuten gültig und funktioniert einmal. Nichts angekommen? Prüfe den Spam-Ordner oder verwende einen Wiederherstellungscode.</span>
+3. <span class="ci-ui">Zurück zur Anmeldung</span> und <span class="ci-ui">Wiederherstellungscode verwenden</span>.
+
+<span class="ci-ui">Nur lokale Konten mit E-Mail-Adresse erhalten einen Link. Konten eines Identitätsanbieters setzen das Passwort
+dort zurück.</span> Es werden höchstens 3 Links pro Konto und Stunde gesendet; die E-Mail ist in deiner Benachrichtigungssprache verfasst.
+
+Der Link öffnet <span class="ci-ui">Neues Passwort wählen</span> (`/account/reset-password`): Gib das neue Passwort zweimal ein und wähle
+<span class="ci-ui">Neues Passwort festlegen</span>. Ein Link, der bereits verwendet wurde, abgelaufen ist oder zu einem älteren Passwort gehört, zeigt
+<span class="ci-msg">Dieser Link ist ungültig, wurde bereits verwendet oder ist abgelaufen (Links gelten 30 Minuten).</span> mit
+<span class="ci-ui">Neuen Link anfordern</span> an.
+
+## Wiederherstellungscodes {#recovery-codes}
+
+Jedes lokale Konto hat **10 Wiederherstellungscodes**, jeweils im Format `xxxxx-xxxxx` und jeweils einmal verwendbar. Diese sind die einzige Möglichkeit, ein
+vergessenes Passwort ohne E-Mail und ohne Administrator zurückzusetzen, und ersetzen den zweiten Schritt, wenn du dein Telefon oder deinen Passkey verloren hast.
+
+### Codes speichern {#saving-the-codes}
+
+Du siehst einen neuen Satz (`/account/recovery-codes`) in folgenden Fällen:
+
+- nach der Ersteinrichtung (der erste Administrator, <span class="ci-ui">Ersteinrichtung · Schritt 2 von 3</span>);
+- bei deiner ersten Anmeldung, wenn ein Administrator dein Konto erstellt hat;
+- nachdem ein Administrator deine Codes neu erstellt, dein Passwort zurückgesetzt oder deine Anmeldemethoden zurückgesetzt hat oder `contextindex reset-password` ausgeführt wurde;
+- nachdem du deinen letzten Code verwendet hast;
+- bei der ersten Anmeldung nach dem Upgrade auf eine Version mit Wiederherstellungscodes.
+
+Bis du bestätigst, kannst du mit dieser Browsersitzung nur diese Seite und <span class="ci-ui">Abmelden</span> erreichen: Andere Seiten führen hierher zurück, und
+die HTTP API und MCP antworten für die Sitzung mit `403` (API-Schlüssel und OAuth-Token funktionieren weiterhin).
+
+<Screenshot
+  name="sign-in/recovery-codes"
+  alt="Die Seite mit den Wiederherstellungscodes: die Erklärung, die zehn Codes, Kopieren, Herunterladen und Drucken, die Bestätigung und Weiter"
+  marks={[
+    {n: 1, region: 'explanation'},
+    {n: 2, region: 'codes'},
+    {n: 3, region: 'actions'},
+    {n: 4, region: 'confirm'},
+    {n: 5, region: 'continue'},
+  ]}
+/>
+
+1. <span class="ci-ui">Speichere diese 10 Wiederherstellungscodes, bevor du weitermachst. Die Codes werden nur jetzt angezeigt.</span> und warum diese wichtig sind.
+2. Die zehn Codes.
+3. <span class="ci-ui">Kopieren</span>, <span class="ci-ui">Herunterladen (.txt)</span> (eine Datei `contextindex-recovery-codes-<user>.txt` mit dem
+   Konto, dem Datum, einer kurzen Erklärung und den Codes) und <span class="ci-ui">Drucken</span>.
+4. <span class="ci-ui">Ich habe meine Wiederherstellungscodes gespeichert</span>.
+5. <span class="ci-ui">Weiter</span>. Ohne Häkchen: <span class="ci-msg">Bestätige, dass du die Codes gespeichert hast. Es wurden neue Codes
+   erstellt; speichere diese.</span>
+
+Bei jedem Aufruf zeigt die Seite einen **neuen** Satz an, und der vorherige ungespeicherte Satz funktioniert nicht mehr. Wenn du inzwischen Codes in einem anderen Tab gespeichert hast,
+meldet die Seite <span class="ci-msg">Diese Codes wurden ersetzt (zum Beispiel in einem anderen Tab). Speichere stattdessen diese neuen Codes; die früheren
+funktionieren nicht.</span>
+
+:::tip[Wo du die Codes aufbewahren solltest]
+
+In einem Passwortmanager (möglichst nicht neben dem Passwort im selben Eintrag) oder auf Papier. Jeder, der deinen Benutzernamen und
+einen Code kennt, kann ein neues Passwort für dein Konto festlegen.
+
+:::
+
+## Zweistufige Verifizierung {#two-step-verification}
+
+Wenn dein Konto einen **zweiten Faktor** hat, reicht das richtige Passwort nicht aus: Danach erscheint die Seite <span class="ci-ui">Zweistufige Verifizierung</span>
+(`/account/two-factor`). <span class="ci-ui">Dein Passwort für … war korrekt. Bestätige die Anmeldung mit deinem zweiten
+Faktor.</span> Dafür hast du 10 Minuten Zeit.
+
+<Screenshot
+  name="sign-in/two-factor"
+  alt="Zweistufige Verifizierung: Passkey verwenden, der Code aus der Authenticator-App, Dieses Gerät merken, Bestätigen und die anderen Wege zur Bestätigung"
+  marks={[
+    {n: 1, region: 'passkey'},
+    {n: 2, region: 'code'},
+    {n: 3, region: 'remember'},
+    {n: 4, region: 'verify'},
+    {n: 5, region: 'other-ways'},
+  ]}
+/>
+
+1. <span class="ci-ui">Passkey verwenden</span>, wenn du einen hast.
+2. Der Code der ausgewählten Methode: <span class="ci-ui">Code aus der Authenticator-App</span> (<span class="ci-ui">6 Ziffern; die App
+   zeigt alle 30 Sekunden einen neuen Code.</span>) oder ein Code per E-Mail oder SMS nach <span class="ci-ui">Code an … senden</span>
+   (<span class="ci-ui">6 Ziffern, 10 Minuten gültig, einmal verwendbar.</span>).
+3. <span class="ci-ui">Dieses Gerät … Tage merken</span>: nur wenn ein Administrator dies erlaubt. Dieser Browser überspringt dann den zweiten
+   Schritt für die angegebene Anzahl Tage.
+4. <span class="ci-ui">Bestätigen</span>.
+5. <span class="ci-ui">Andere Wege zur Bestätigung</span>: deine anderen Methoden und immer <span class="ci-ui">Wiederherstellungscode verwenden</span>.
+   <span class="ci-ui">Mit einem anderen Konto anmelden</span> bricht die Anmeldung ab.
+
+Ein hier verwendeter Wiederherstellungscode wird verbraucht, genau wie beim Zurücksetzen des Passworts. Eine Methode, deren Übertragungsweg gestört ist (der Mailserver ist ausgefallen), wird weiterhin
+angeboten und weist darauf hin: <span class="ci-msg">Der Code konnte nicht gesendet werden. Wähle eine andere Methode oder verwende einen Wiederherstellungscode.</span>
+
+| Meldung | Ursache |
+|---|---|
+| <span class="ci-msg">Der Code ist ungültig. Prüfe ihn und versuche es erneut.</span> | Falscher, bereits verwendeter oder abgelaufener Code. Prüfe bei Authenticator-Codes die Uhrzeit deines Telefons. |
+| <span class="ci-msg">Gerade wurde ein Code gesendet. Warte … Sekunden, bevor du einen weiteren anforderst.</span> | Ein Code pro 30 Sekunden. |
+| <span class="ci-msg">Es wurden zu viele Codes gesendet. Versuche es in … Minuten erneut oder wähle eine andere Methode.</span> | Höchstens 5 Codes pro 15 Minuten und Methode. |
+| <span class="ci-msg">Diese Methode kann gerade nicht verwendet werden. Wähle eine andere oder verwende einen Wiederherstellungscode.</span> | Ein Administrator hat die Methode untersagt oder ihr Übertragungsweg ist nicht eingerichtet. |
+| <span class="ci-msg">Der Passkey konnte nicht geprüft werden. Versuche es erneut oder wähle eine andere Methode.</span> | Der Passkey gehört zu einem anderen Konto oder Server, oder die Prüfung ist fehlgeschlagen. |
+
+Nach 5 falschen Codes innerhalb von 15 Minuten beginnt die Anmeldung auf der Anmeldeseite von vorn.
+
+### Wenn ein zweiter Faktor erforderlich ist {#when-a-second-factor-is-required}
+
+Ein Administrator kann einen zweiten Faktor für Administratoren oder für alle verlangen. Ein Konto ohne zweiten Faktor sieht dann
+<span class="ci-ui">Zweistufige Verifizierung einrichten</span> (`/account/two-factor/setup`) nach dem Passwort:
+<span class="ci-ui">Ein Administrator verlangt für dein Konto einen zweiten Faktor. Richte einen ein, um fortzufahren.</span> Bis dahin kannst du mit dieser Sitzung
+nur diese Seite und <span class="ci-ui">Abmelden</span> erreichen.
+
+<Screenshot
+  name="sign-in/two-factor-setup"
+  alt="Zweistufige Verifizierung einrichten: der Passkey-Bereich, die Authenticator-App mit ihrem QR-Code und der Code per E-Mail"
+  marks={[
+    {n: 1, region: 'passkey'},
+    {n: 2, region: 'authenticator'},
+    {n: 3, region: 'qr'},
+    {n: 4, region: 'code'},
+    {n: 5, region: 'email'},
+  ]}
+/>
+
+1. <span class="ci-ui">Passkey</span>: ein Name (optional) und <span class="ci-ui">Passkey hinzufügen</span>.
+2. <span class="ci-ui">Authenticator-App</span>: Installiere eine App (zum Beispiel Microsoft Authenticator, Google Authenticator, Aegis oder einen
+   Passwortmanager).
+3. Der QR-Code und der <span class="ci-ui">Schlüssel für die manuelle Eingabe</span> (<span class="ci-ui">Zeitbasiert, 6 Ziffern, alle 30 Sekunden
+   (SHA-1).</span>).
+4. <span class="ci-ui">Code aus der Authenticator-App</span> und <span class="ci-ui">Bestätigen und hinzufügen</span>: Die App wird erst
+   mit ihrem ersten richtigen Code als Methode hinzugefügt.
+5. <span class="ci-ui">Code per E-Mail</span>: <span class="ci-ui">Bestätigungscode senden</span>, dann den Code eingeben. Wird nur angeboten, wenn
+   E-Mail funktioniert und dein Konto eine E-Mail-Adresse hat.
+
+Kurz nach der Anmeldung ist keine weitere Bestätigung nötig; später fragen die Formulare nach deinem <span class="ci-ui">Aktuelles Passwort</span>.
+Administratoren benötigen einen anderen Faktor als SMS. Danach: <span class="ci-ui">Der zweite Faktor wurde hinzugefügt. Ab jetzt wird er nach
+deinem Passwort abgefragt.</span>
+
+## Passkeys {#passkeys}
+
+<span class="ci-ui">Ein Passkey meldet dich mit der Bildschirmsperre deines Geräts (Fingerabdruck, Gesicht oder PIN) oder einem Sicherheitsschlüssel an. Er kann nicht durch Phishing erlangt werden und braucht kein Passwort.</span> Ein Passkey ermöglicht eine vollständige Anmeldung: Mit einem Passkey wird kein weiterer Faktor abgefragt. Du kannst ihn auch als
+zweiten Schritt nach dem Passwort verwenden.
+
+Browser bieten Passkeys nur in einem **sicheren Kontext mit einem Hostnamen** an:
+
+| Du öffnest ContextIndex unter | Passkeys |
+|---|---|
+| `https://contextindex.example.com` | funktionieren |
+| `http://localhost:5184` auf dem Rechner selbst | funktionieren |
+| `http://127.0.0.1:5184` (der lokale Standard) | nicht mit einer IP-Adresse: <span class="ci-msg">Passkeys funktionieren nicht mit einer IP-Adresse. Öffne ContextIndex unter http://localhost:5184, um sie zu verwenden.</span> |
+| `http://…` mit einem anderen Hostnamen | <span class="ci-msg">Passkeys brauchen HTTPS (oder http://localhost auf diesem Rechner). Bitte einen Administrator, HTTPS einzurichten.</span> |
+| Einem anderen Namen als dem, an den die Passkeys gebunden sind | <span class="ci-msg">Die Passkeys dieses Servers gehören zu …. Öffne ContextIndex unter dieser Adresse, um sie zu verwenden.</span> |
+
+Wo Passkeys nicht funktionieren können, hat die Anmeldeseite keine Passkey-Schaltfläche, und die anderen Seiten erklären, was du stattdessen verwenden kannst.
+
+## Anmeldelinks {#sign-in-links}
+
+Wenn ein Administrator diese erlaubt, öffnet <span class="ci-ui">Anmeldelink per E-Mail senden</span> die Seite <span class="ci-ui">Mit einem Link anmelden</span>
+(`/account/sign-in-link`): Gib deinen <span class="ci-ui">Benutzername oder E-Mail-Adresse</span> ein und wähle
+<span class="ci-ui">Link senden</span>. Die Antwort lautet immer <span class="ci-ui">Falls die Angaben zu einem Konto mit E-Mail-Adresse gehören, ist ein Anmeldelink unterwegs.</span>
+
+- Der Link funktioniert **einmal**, für **15 Minuten** und **nur in dem Browser, in dem er angefordert wurde**. Ein weitergeleiteter oder in einem anderen
+  Browser geöffneter Link zeigt <span class="ci-msg">Dieser Anmeldelink wurde in einem anderen Browser angefordert. Öffne ihn in dem Browser, in dem du ihn angefordert hast,
+  oder fordere hier einen neuen an.</span>
+- Das Öffnen des Links meldet dich noch nicht an: Die Seite zeigt <span class="ci-ui">Anmeldung fortsetzen</span> an (damit Mail-Scanner, die
+  Links öffnen, nichts verbrauchen).
+- Der Link ersetzt das Passwort, nicht den zweiten Faktor: <span class="ci-ui">Ist für dein Konto ein zweiter Faktor eingerichtet, wird er als Nächstes abgefragt.</span>
+- Höchstens 3 Links pro Konto in 15 Minuten. Ein bereits verwendeter oder abgelaufener Link: <span class="ci-msg">Dieser Anmeldelink ist ungültig: Er wurde bereits verwendet, ist abgelaufen oder unvollständig. Fordere einen neuen an.</span>
+
+## Dein Profil: Sicherheit und Wiederherstellungscodes {#your-profile}
+
+Öffne das Benutzermenü oben rechts → **Profil** (`/account/profile`). Neben <span class="ci-ui">Passwort ändern</span> findest du zwei
+Abschnitte für lokale Konten.
+
+### Wiederherstellungscodes im Profil {#recovery-codes-in-the-profile}
+
+<Screenshot
+  name="profile/recovery-codes"
+  alt="Der Abschnitt Wiederherstellungscodes im Profil: unbenutzte Codes, die Warnung bei wenigen verbleibenden Codes, das Passwortfeld und Neue Wiederherstellungscodes erstellen"
+  marks={[
+    {n: 1, region: 'left'},
+    {n: 2, region: 'warning'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'create'},
+  ]}
+/>
+
+1. <span class="ci-ui">Unbenutzte Wiederherstellungscodes: … von 10.</span>
+2. Bei zwei oder weniger: <span class="ci-ui">Es sind nur noch wenige Wiederherstellungscodes übrig. Erstelle jetzt einen neuen Satz, damit du dich nicht aussperrst.</span>
+3. <span class="ci-ui">Mit deinem Passwort bestätigen</span>: <span class="ci-ui">Ein neuer Satz ersetzt alle aktuellen Codes: Die alten funktionieren
+   nicht mehr.</span> Falsche Passwörter werden wie bei einer Passwortänderung gezählt (5 innerhalb von 15 Minuten).
+4. <span class="ci-ui">Neue Wiederherstellungscodes erstellen</span>: zeigt den neuen Satz einmalig mit Kopieren, Herunterladen und Drucken an; speichere ihn und wähle dann
+   <span class="ci-ui">Ich habe sie gespeichert</span>.
+
+### Sicherheit: Passkeys und zweite Faktoren {#security}
+
+<span class="ci-ui">Passkeys und zweite Faktoren deines Kontos. Ein zweiter Faktor wird nach deinem Passwort abgefragt; Wiederherstellungscodes funktionieren
+stattdessen immer.</span>
+
+<Screenshot
+  name="profile/security"
+  alt="Der Abschnitt Sicherheit im Profil: die Identitätsbestätigung, die Liste der Methoden mit Umbenennen und Entfernen, die Schaltflächen zum Hinzufügen und Gemerkte Geräte vergessen"
+  marks={[
+    {n: 1, region: 'confirm'},
+    {n: 2, region: 'methods'},
+    {n: 3, region: 'method-actions'},
+    {n: 4, region: 'add'},
+    {n: 5, region: 'devices'},
+  ]}
+/>
+
+1. **Bestätige zuerst deine Identität**: <span class="ci-ui">Bestätige deine Identität, um Anmeldemethoden hinzuzufügen, umzubenennen oder zu entfernen.</span> Gib unter
+   <span class="ci-ui">Aktuelles Passwort</span> dein Passwort ein und wähle <span class="ci-ui">Bestätigen</span> oder <span class="ci-ui">Mit Passkey
+   bestätigen</span>. Direkt nach einer Anmeldung (10 Minuten) ist dies nicht nötig. Danach: <span class="ci-ui">Identität bestätigt: Änderungen sind
+   bis … möglich.</span> (10 Minuten).
+2. Deine Methoden: Art, Name, die maskierte Adresse oder Nummer, Zeitpunkt des Hinzufügens und der letzten Verwendung. Wenn keine vorhanden sind:
+   <span class="ci-ui">Noch keine Passkeys oder zweiten Faktoren.</span>
+3. <span class="ci-ui">Umbenennen</span> und <span class="ci-ui">Entfernen</span> (<span class="ci-ui">… entfernen? Diese Methode kann dann nicht mehr zur Anmeldung
+   verwendet werden. Gemerkte Geräte fragen wieder nach einem zweiten Faktor.</span>). Du kannst den letzten von der Richtlinie vorgeschriebenen zweiten Faktor nicht entfernen:
+   <span class="ci-msg">Für dein Konto ist ein zweiter Faktor erforderlich: Füge einen weiteren hinzu, bevor du diesen entfernst.</span>
+4. <span class="ci-ui">Passkey hinzufügen</span>, <span class="ci-ui">Authenticator-App hinzufügen</span>, <span class="ci-ui">Codes per E-Mail
+   hinzufügen</span>, <span class="ci-ui">Codes per SMS hinzufügen</span>: nur die Arten, die ein Administrator erlaubt und die auf diesem Server funktionieren.
+5. <span class="ci-ui">Gemerkte Geräte vergessen</span>: jeder gemerkte Browser fragt erneut nach dem zweiten Faktor. Wird nur angezeigt, wenn
+   das Merken von Geräten erlaubt ist.
+
+So fügst du die einzelnen Methoden hinzu:
+
+| Methode | Schritte | Hinweise |
+|---|---|---|
+| <span class="ci-ui">Passkey</span> | Ein Name (optional, <span class="ci-ui">z. B. Laptop oder YubiKey</span>), <span class="ci-ui">Passkey erstellen</span>, danach die Aufforderung des Browsers. | Erfordert HTTPS oder `http://localhost`. Mehrere pro Konto möglich. |
+| <span class="ci-ui">Authenticator-App</span> | Scanne den QR-Code (oder gib den Schlüssel ein), gib den ersten <span class="ci-ui">Code aus der Authenticator-App</span> ein und wähle <span class="ci-ui">Bestätigen und hinzufügen</span>. | Funktioniert offline. Der Schlüssel wird verschlüsselt gespeichert und nie wieder angezeigt. |
+| <span class="ci-ui">Code per E-Mail</span> | Wähle <span class="ci-ui">Bestätigungscode senden</span>, um einen Code an die Adresse deines Kontos zu senden, gib den Code ein und füge die Methode hinzu. | Erfordert funktionierenden E-Mail-Versand und eine E-Mail-Adresse in deinem Konto (<span class="ci-ui">Für Codes per E-Mail braucht dein Konto eine E-Mail-Adresse. Bitte einen Administrator, eine hinzuzufügen.</span>). |
+| <span class="ci-ui">Code per SMS</span> | <span class="ci-ui">Mobilnummer</span> im internationalen Format (<span class="ci-ui">+41 79 123 45 67</span>), <span class="ci-ui">Bestätigungscode senden</span>, Code eingeben. | <span class="ci-ui">SMS ist der schwächste zweite Faktor (SIM-Swapping, Abfangen). Administratoren brauchen neben SMS einen weiteren Faktor.</span> |
+
+Bis zu 10 Methoden pro Art. Jede Änderung wird im [Audit-Protokoll](../administration/security-and-audit) erfasst, niemals mit einem Code oder einem Schlüssel.
+
+## Weiterführende Seiten {#related-pages}
+
+- [Passwortwiederherstellung](../administration/password-recovery): alle Wege zurück in ein Konto, für Administratoren.
+- [Anmeldemethoden](../administration/sign-in-methods): was Administratoren erlauben und vorschreiben.
+- [Anmeldeprobleme](../troubleshooting/sign-in-problems).
+- [Single Sign-on](../administration/single-sign-on).

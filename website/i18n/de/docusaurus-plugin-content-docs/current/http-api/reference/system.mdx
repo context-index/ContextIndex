@@ -1,0 +1,54 @@
+---
+title: System
+description: "Der System-Endpunkt der ContextIndex HTTP API, die Liveness-Prüfung /api/v1/health, mit Antwort und einem curl-Beispiel."
+toc_max_heading_level: 2
+---
+
+Die Liveness-Prüfung. `GET /api/v1/health` ist der einzige Endpunkt der API ohne Anmeldedaten und ohne Ratenbegrenzung: Verwende ihn für
+Lastverteiler, Container-Zustandsprüfungen und Verfügbarkeitsmonitore. Er antwortet mit `ok` und der Version, solange der Server Anfragen verarbeitet;
+die Datenbank wird dabei nicht geprüft. Die Zustandsprüfung, die auch die Verwaltungsdatenbank prüft, ist `/health`, siehe
+[Der Health-Endpunkt](../../administration/diagnostics#the-health-endpoint).
+
+Hinweise zum Lesen dieser Seite und der `curl`-Beispiele: [API-Referenz](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpunkt | Zusammenfassung | Zugriff |
+|---|---|---|
+| [`GET /api/v1/health`](#get-health) | Liveness-Prüfung. | Öffentlich |
+
+## `GET /api/v1/health` {#get-health}
+
+Liveness-Prüfung.
+
+| | |
+|---|---|
+| Zugriff | Öffentlich: keine Anmeldedaten erforderlich. |
+| Authentifizierung | Keine |
+| Ratenbegrenzung | Keine |
+
+**Antworten**
+
+| Status | Bedeutung | Antwortinhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`HealthResponse`](#schema-healthresponse) |
+
+**Beispiel**
+
+```bash
+curl "http://127.0.0.1:5184/api/v1/health"
+```
+
+## Schemas {#schemas}
+
+Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
+
+### `HealthResponse` {#schema-healthresponse}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `status` | Zeichenfolge | ja |  |
+| `product` | Zeichenfolge | ja |  |
+| `version` | Zeichenfolge | ja |  |
+
+{/* END GENERATED API REFERENCE */}

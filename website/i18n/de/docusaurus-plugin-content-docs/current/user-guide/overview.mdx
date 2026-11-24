@@ -1,0 +1,138 @@
+---
+title: Übersicht
+description: Das Dashboard nach der Anmeldung. Das Suchfeld, die Kennzahlen, der Indizierungsdurchsatz, der Systemzustand, die Projekttabelle, der Handlungsbedarf und die letzten Aktivitäten, mit jeder Meldung und den erforderlichen Schritten.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Die **Übersicht** ist die erste Seite nach der Anmeldung: ein Blick auf den Zustand aller Projekte, die du lesen kannst, und der schnellste Weg zu
+einer Suche. Öffne sie über <span class="ci-ui">Übersicht</span> oben in der Seitenleiste oder über das Logo (Adresse `/`).
+
+Alle Angaben darauf beziehen sich auf **die Projekte, die du lesen kannst**: Ein Leser mit Zugriff auf zwei Projekte sieht die Zahlen dieser beiden Projekte.
+
+<Screenshot
+  name="overview/page"
+  alt="Die Übersicht einer Installation mit sechs Beispielprojekten"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'summary'},
+    {n: 3, region: 'hero'},
+    {n: 4, region: 'kpis'},
+    {n: 5, region: 'throughput'},
+    {n: 6, region: 'health'},
+    {n: 7, region: 'projects'},
+    {n: 8, region: 'attention'},
+    {n: 9, region: 'activity'},
+  ]}
+/>
+
+1. **Schaltflächen**: <span class="ci-ui">Berichte</span> (exportierbare Berichte, siehe [Berichte](./reports)) für alle; <span
+   class="ci-ui">Betriebsübersicht</span> und <span class="ci-ui">Projekt hinzufügen</span> für Administratoren.
+2. **Zusammenfassungszeile**: <span class="ci-ui">… Projekte · letzte erfolgreiche Indizierung … · … laufend · … erfordern Aufmerksamkeit</span>.
+3. Das [Suchfeld](#the-search-panel).
+4. Die [Kennzahlen](#key-figures).
+5. Der [Indizierungsdurchsatz](#indexing-throughput).
+6. Der [Systemzustand](#system-health).
+7. Die [Projekttabelle](#the-project-table).
+8. Der [Handlungsbedarf](#needs-attention).
+9. Die [letzten Aktivitäten](#recent-activity).
+
+Die Seite verfolgt die Indizierung live: Ein gestarteter Lauf erscheint sofort in der Projekttabelle, und nach dem Ende eines Laufs liest die Seite ihre
+Zahlen erneut ein.
+
+## Das Suchfeld {#the-search-panel}
+
+<span class="ci-ui">Frage nach deinen Systemen. Antworten mit Datei und Zeile.</span> Das Feld (<span class="ci-ui">Code, Dokumentation, Tabellen und Features durchsuchen…</span>) öffnet die [Suchseite](./search) mit deinen Suchbegriffen im Modus **Hybrid**, der als Kennzeichnung im
+Feld erscheint. <span class="ci-ui">Suche</span> bei leerem Feld öffnet die leere Suchseite.
+
+Darunter befinden sich drei Direktzugriffe: <span class="ci-ui">Entitäten und Beziehungen erkunden</span> ([Wissens-Explorer](./knowledge-explorer)),
+<span class="ci-ui">Auswirkungen einer Änderung analysieren</span> ([Auswirkungsanalyse](./impact-analysis)) und <span class="ci-ui">Coding-Agenten verbinden (MCP)</span> ([Integrationen & MCP](./integrations)).
+
+## Kennzahlen {#key-figures}
+
+| Kachel | Wert | Zeile darunter |
+|---|---|---|
+| <span class="ci-ui">Projekte</span> | Projekte, die du lesen kannst; ein Klick öffnet die Projektliste | <span class="ci-ui">… Quellordner</span> |
+| <span class="ci-ui">Indizierte Dateien</span> | Indizierte Dokumente | <span class="ci-ui">… Dokumentation · … Quelldateien</span> |
+| <span class="ci-ui">Chunks · Embeddings</span> | Chunks mit einem Vektor (semantische Suche) | <span class="ci-ui">… % von … Chunks</span> |
+| <span class="ci-ui">Entitäten</span> | Klassen, Funktionen, Tabellen, Features und andere Entitäten; ein Klick öffnet den Wissens-Explorer | <span class="ci-ui">… Dokumentabschnitte</span> |
+| <span class="ci-ui">Beziehungen</span> | Beziehungen zwischen Entitäten | <span class="ci-ui">… % verifiziert · … % abgeleitet</span> oder <span class="ci-ui">noch keine Beziehungen</span> |
+| <span class="ci-ui">Suchlatenz p95</span> | 95 % der Suchen der letzten 30 Tage waren schneller als dieser Wert; `–` ohne Suchen | <span class="ci-ui">… Suchen in … Tagen</span> |
+
+Grosse Zahlen werden abgekürzt (`12.4k`). Was *verifiziert* und *abgeleitet* bedeuten, wird unter
+[Gewissheit](./knowledge-explorer#certainty) erklärt.
+
+## Indizierungsdurchsatz {#indexing-throughput}
+
+Ein Balken pro Indizierungslauf für die letzten 24 Läufe aller deiner Projekte (<span class="ci-ui">Geänderte Dateien pro Lauf · letzte … Läufe · alle lesbaren Projekte</span>): Der grüne Teil zählt die hinzugefügten, geänderten, gelöschten oder umbenannten Dateien (<span
+class="ci-ui">Geändert</span>), der rote Teil die fehlgeschlagenen Dateien (<span class="ci-ui">Fehler</span>). Ein aktiver Lauf ist hervorgehoben.
+Bewege den Mauszeiger über einen Balken, um das Projekt, den Zeitpunkt und die Zahlen zu sehen. Eingereihte Läufe werden nicht angezeigt.
+
+## Systemzustand {#system-health}
+
+<Screenshot
+  name="overview/health"
+  alt="Die Karte zum Systemzustand: Vektorspeicher, Embedding-Abdeckung, Embedding-Rückstand, Indizierungsläufe, Git und MCP-Anfragen"
+/>
+
+| Zeile | Anzeige | Farbe |
+|---|---|---|
+| <span class="ci-ui">Vektorspeicher</span> | Der Speicheranbieter und <span class="ci-ui">Datenbankgrösse …</span> (oder <span class="ci-ui">Grösse wird von diesem Anbieter nicht gemeldet</span>). Serverpfade werden hier nie angezeigt; Administratoren finden sie unter [Diagnose](../administration/diagnostics). | Grün |
+| <span class="ci-ui">Embedding-Abdeckung</span> | Der Anteil der Chunks mit einem Vektor und die Embedding-Modelle mit ihrer jeweiligen Anzahl an Vektoren oder <span class="ci-ui">noch keine Embeddings</span> | Grün bei vollständiger Abdeckung, sonst blau |
+| <span class="ci-ui">Embedding-Rückstand</span> | <span class="ci-ui">Leer</span> (<span class="ci-ui">Alle indizierten Chunks haben Embeddings.</span>) oder <span class="ci-ui">… Chunks</span> (<span class="ci-ui">Embeddings werden nach der Indizierung erzeugt; semantische Treffer sind bis dahin unvollständig.</span>) | Grün / blau |
+| <span class="ci-ui">Indizierungsläufe</span> | <span class="ci-ui">… in 30 Tagen</span> und <span class="ci-ui">… fehlgeschlagene Läufe · … Dateifehler</span> | Bernsteinfarben, wenn ein Lauf fehlgeschlagen ist |
+| Git | <span class="ci-ui">Verfügbar</span> (<span class="ci-ui">Branches, Commits und Worktrees werden erfasst.</span>) oder <span class="ci-ui">Nicht verfügbar</span> (<span class="ci-ui">Installiere Git und stelle es im PATH bereit, um Git-Referenzen zu indizieren und Repository-Informationen anzuzeigen.</span>) | Grün / bernsteinfarben |
+| <span class="ci-ui">MCP-Anfragen</span> | MCP-Anfragen der letzten 30 Tage | Neutral |
+
+Unten finden Administratoren <span class="ci-ui">Betriebsübersicht öffnen</span> und <span class="ci-ui">Diagnose öffnen</span>;
+andere Benutzer <span class="ci-ui">Indizierungsjobs</span>.
+
+## Die Projekttabelle {#the-project-table}
+
+| Spalte | Anzeige |
+|---|---|
+| <span class="ci-ui">Projekt</span> | Der Name (ein Link zur [Projektseite](./projects#the-project-page)) und der Anfang der Beschreibung oder die ID |
+| <span class="ci-ui">Quellen</span> | <span class="ci-ui">… Code · … Doku · … gemischt</span> als Aufteilung der Quellordner |
+| <span class="ci-ui">Branch / Worktree</span> | Der indizierte Branch und die kurze Commit-ID des ersten Git-Ordners, `–` ohne Git |
+| <span class="ci-ui">Status</span> | <span class="ci-ui">Indizierung</span> mit dem Prozentsatz während eines aktiven Laufs; sonst der letzte Lauf: indiziert, teilweise (<span class="ci-ui">… fehlgeschlagen</span>), fehlgeschlagen, eingereiht, abgebrochen oder <span class="ci-ui">nie indiziert</span> |
+| <span class="ci-ui">Aktualisiert</span> | Wann das Projekt zuletzt erfolgreich indiziert wurde |
+
+Sortiere nach einer Spalte, indem du auf ihre Überschrift klickst. <span class="ci-ui">Verwalten</span> öffnet die [Projektliste](./projects).
+
+## Handlungsbedarf {#needs-attention}
+
+Bis zu sechs Karten mit Handlungsbedarf oder <span class="ci-ui">Derzeit erfordert nichts Aufmerksamkeit.</span>
+
+| Karte | Ursache | Aktion |
+|---|---|---|
+| <span class="ci-ui">Letzter Indizierungslauf fehlgeschlagen · …</span> | Der letzte Lauf des Projekts ist fehlgeschlagen oder wurde unterbrochen (der Server wurde beendet). Das erste Problem wird darunter mit der Datei angezeigt. | <span class="ci-ui">Job öffnen und erneut versuchen</span> öffnet die [Indizierungsjobs](./indexing-jobs) für das Projekt. |
+| <span class="ci-ui">… Dateien fehlgeschlagen · …</span> | Der letzte Lauf wurde abgeschlossen, aber einige Dateien konnten nicht gelesen oder analysiert werden. | <span class="ci-ui">Job öffnen und erneut versuchen</span>. |
+| <span class="ci-ui">… wurde noch nicht indiziert</span> | Ein Projekt ohne bisherigen Lauf: <span class="ci-ui">Starte einen ersten Indizierungslauf, damit das Projekt durchsuchbar wird.</span> | <span class="ci-ui">Projekt öffnen</span>, dann <span class="ci-ui">Jetzt indizieren</span>. |
+| <span class="ci-ui">… registrierte Ordner verletzen die Quellrichtlinie und werden nicht indiziert</span> (Administratoren) | Ordner, die registriert wurden, bevor die aktuelle [Quellrichtlinie](../administration/security-hardening) galt, oder deren Konfiguration sich geändert hat. Jeder Lauf überspringt diese Ordner. | <span class="ci-ui">Diagnose</span>: Füge die Stammverzeichnisse zur Konfiguration hinzu und starte neu, oder verschiebe oder entferne die Ordner. |
+| <span class="ci-ui">… Chunks warten auf Embeddings</span> | Chunks ohne Vektor, während kein Lauf aktiv ist: <span class="ci-ui">Die semantische Suche umfasst nur den eingebetteten Teil, bis der Rückstand abgearbeitet ist.</span> | <span class="ci-ui">Prüfen</span> öffnet [Modelle & Embeddings](./models-and-embeddings) (Administratoren) oder die Indizierungsjobs. |
+
+Administratoren sehen ausserdem über den Kennzahlen einen Abschnitt **Richtlinie für Quellordner**, wenn Ordner gegen die Richtlinie verstossen oder wenn ein zentraler
+Server keine erlaubten Quellstammverzeichnisse hat (<span class="ci-msg">Keine konfiguriert: Ein zentraler Server indiziert keinen lokalen Ordner, bis ContextIndex:AllowedSourceRoots gesetzt ist.</span>).
+
+## Letzte Aktivitäten {#recent-activity}
+
+Die letzten sechs abgeschlossenen Indizierungsläufe: der Zeitpunkt, <span class="ci-ui">… · …</span> (das Ergebnis und das Projekt) und <span
+class="ci-ui">… Dateien geändert · … Chunks eingebettet · …</span> (die Dauer). Ein Klick öffnet den Lauf unter [Indizierungsjobs](./indexing-jobs).
+
+## Vor dem ersten Projekt {#first-run}
+
+Ohne Projekt zeigt die Seite <span class="ci-ui">Füge dein erstes Projekt hinzu</span> anstelle der Zahlen:
+
+- Administratoren lesen <span class="ci-ui">Registriere Code- und Dokumentationsordner. Die Quellen bleiben schreibgeschützt — ContextIndex schreibt nur in seinen eigenen Index.</span> mit <span class="ci-ui">Projekt hinzufügen</span> ([der Assistent](./projects#add-a-project)) und <span
+  class="ci-ui">Integrationen & MCP</span>;
+- andere Benutzer lesen <span class="ci-msg">Es wurden noch keine Projekte für dich freigegeben. Bitte eine Administratorin oder einen Administrator um Zugriff.</span>
+
+| Meldung | Was du tun kannst |
+|---|---|
+| <span class="ci-msg">Die Übersicht konnte nicht geladen werden.</span> | Die Datenbank hat nicht geantwortet. <span class="ci-ui">Erneut versuchen</span>; falls das Problem weiterhin besteht, prüft ein Administrator die [Diagnose](../administration/diagnostics). |
+
+## Verwandte Seiten {#related}
+
+- [Projekte](./projects): Projekte hinzufügen, konfigurieren und indizieren
+- [Indizierungsjobs](./indexing-jobs): Läufe, Fortschritt und Fehler im Detail
+- [Betriebsübersicht](./operations-dashboard): die Sicht des Administrators auf die gesamte Installation

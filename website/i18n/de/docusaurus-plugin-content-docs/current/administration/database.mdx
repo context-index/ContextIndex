@@ -1,0 +1,179 @@
+---
+title: "Datenbank"
+description: "Die Verwaltungsdatenbank: SQLite oder PostgreSQL, was ein Wechsel bedeutet, die gespeicherte Verbindung, der Platzhalter für die Migration, der Neustart und jede Meldung der Seite."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+ContextIndex verwendet zwei Arten von Datenbanken:
+
+- die **Verwaltungsdatenbank**: Benutzer, Berechtigungen, Projekte und deren Einstellungen, API-Schlüssel, Einstellungen, das Audit-Protokoll, Überwachungsdaten
+  und Jobs;
+- eine **Projektdatenbank** pro Projekt mit dessen Index (Dateien, Chunks, Vektoren, Wissensgraph), verwaltet unter
+  [Datenbankverbindungen](./database-connections) und auf der jeweiligen Projektseite.
+
+Diese Seite behandelt die **Verwaltungsdatenbank**. Öffne sie in der Seitenleiste unter **Administration → Datenbank** (Adresse
+`/admin/database`). Nur Administratoren sehen sie. Untertitel: <span class="ci-ui">Wähle, wo ContextIndex Index, Benutzer und Einstellungen speichert.</span> Die Auswahl erfolgt üblicherweise einmalig bei der [Ersteinrichtung](../getting-started/first-run-setup).
+
+<Screenshot
+  name="database/page"
+  alt="Die Seite Datenbank: die Warnung, dass ein Wechsel eine Migration ist, die Anbieterauswahl, die Schaltflächen und die aktuelle Datenbank"
+  marks={[
+    {n: 1, region: 'warning'},
+    {n: 2, region: 'provider'},
+    {n: 3, region: 'buttons'},
+    {n: 4, region: 'current'},
+  ]}
+/>
+
+1. <span class="ci-ui">Ein Wechsel ist eine Migration, kein fliegender Wechsel</span>: <span class="ci-ui">Wähle sorgfältig, wenn du ContextIndex einrichtest. Ein späterer Wechsel der Verwaltungsdatenbank überträgt keine Benutzer, Einstellungen, API-Schlüssel, Projekte, Verläufe oder anderen Verwaltungsdaten: Die neue Datenbank beginnt leer, und der Wechsel wird nach einem Neustart wirksam.</span> – <span class="ci-ui">Die Wissensdatenbanken der Projekte sind davon getrennt: Jedes Projekt kann später mit „Datenbank wechseln“ auf seiner Projektseite zwischen SQLite und PostgreSQL verschoben werden.</span>
+2. <span class="ci-ui">Anbieter</span>: <span class="ci-ui">SQLite</span> (<span class="ci-ui">Standard, lokal, kein Server nötig.</span>) oder <span class="ci-ui">PostgreSQL</span> (<span class="ci-ui">Zentrale Option mit pgvector; benötigt einen Server.</span>).
+3. <span class="ci-ui">Verbindung testen</span> und <span class="ci-ui">Auswahl speichern</span>.
+4. <span class="ci-ui">Aktuelle Datenbank</span> ([unten](#current-database)).
+
+## Aktuelle Datenbank {#current-database}
+
+| Angabe | Anzeige |
+|---|---|
+| <span class="ci-ui">Anbieter</span> | SQLite oder PostgreSQL. |
+| <span class="ci-ui">Konfiguriert durch</span> | <span class="ci-ui">Standard (SQLite im Datenverzeichnis)</span>, <span class="ci-ui">Administratorauswahl (database.json)</span> oder <span class="ci-ui">Konfiguration (appsettings / Umgebung)</span>. |
+| <span class="ci-ui">Verbindungszeichenfolge</span> | Mit ersetztem Passwort. Für die standardmässige SQLite-Datenbank: die Datei `contextindex.db` im Datenverzeichnis. |
+| <span class="ci-ui">Datenverzeichnis</span> | Siehe [Das Datenverzeichnis](./data-directory). |
+
+Nach einer gespeicherten Auswahl, die noch nicht aktiv ist: <span class="ci-ui">… wurde am … von … ausgewählt; die Auswahl wird nach einem Neustart wirksam.</span>
+
+## PostgreSQL auswählen {#choose-postgresql}
+
+<Screenshot
+  name="database/postgres-selected"
+  alt="PostgreSQL ausgewählt: die deaktivierte Option zur Migration vorhandener Daten, der CREATEDB-Hinweis, die Verbindungsquelle und der Datenbankname"
+  marks={[
+    {n: 1, region: 'migrate'},
+    {n: 2, region: 'createdb'},
+    {n: 3, region: 'source'},
+    {n: 4, region: 'connection'},
+  ]}
+/>
+
+1. <span class="ci-ui">Vorhandene Daten von SQLite nach PostgreSQL migrieren</span> (oder umgekehrt), mit
+   <span class="ci-ui">Diese Funktion ist derzeit nicht verfügbar.</span> Diese Option erscheint, sobald sich der ausgewählte Anbieter vom
+   aktuellen unterscheidet, und ist immer deaktiviert: Das Übertragen der Verwaltungsdaten zwischen Datenbanksystemen ist noch nicht verfügbar. Ein Wechsel
+   beginnt daher mit einer **leeren** Verwaltungsdatenbank.
+2. <span class="ci-ui">Die PostgreSQL-Rolle braucht CREATEDB: Jedes Projekt kann eine eigene Datenbank erhalten. „Verbindung testen“ prüft das, ohne das Recht wird das Speichern abgelehnt.</span>
+3. <span class="ci-ui">Verbindung</span>, wenn unter [Datenbankverbindungen](./database-connections) ein PostgreSQL-Server gespeichert ist:
+   - <span class="ci-ui">Gespeicherte Verbindung verwenden: host:port</span> – <span class="ci-ui">… aus Datenbankverbindungen, Rolle …. Das gespeicherte Passwort bleibt auf dem Server.</span> (die Standardeinstellung);
+   - <span class="ci-ui">Verbindungszeichenfolge manuell eingeben</span> – <span class="ci-ui">Beliebiger PostgreSQL-Server mit pgvector, auch mit anderen Zugangsdaten.</span>
+
+   Ohne gespeicherten Server: <span class="ci-ui">Keine gespeicherte PostgreSQL-Verbindung</span> – <span class="ci-ui">Speichere den Server einmal unter Datenbankverbindungen, um ihn hier ohne erneute Passworteingabe auszuwählen – oder gib unten eine Verbindungszeichenfolge ein.</span> mit
+   <span class="ci-ui">Gespeicherte Verbindung anlegen</span>.
+4. Bei Verwendung der gespeicherten Verbindung: <span class="ci-ui">Name der Verwaltungsdatenbank</span> (Standard `contextindex`, höchstens 63 Zeichen):
+   <span class="ci-ui">Datenbank für die Verwaltungsdaten auf dem gespeicherten Server (die Migrationen legen sie an, falls sie fehlt). Die Verbindung nutzt den gespeicherten Bereitstellungsbenutzer; für den Neustart wird eine verschlüsselte Kopie gespeichert – speichere also erneut, nachdem du das Passwort der Verbindung geändert hast.</span> Bei manueller Eingabe: <span class="ci-ui">Verbindungszeichenfolge</span>, zum Beispiel
+   `Host=db;Database=contextindex;Username=contextindex;Password=…` (die Schaltfläche mit dem Augensymbol blendet sie ein oder aus).
+
+Für SQLite kann die Verbindungszeichenfolge leer bleiben: <span class="ci-ui">Leer = contextindex.db im Datenverzeichnis</span>.
+
+## Testen, speichern und neu starten {#test-save-and-restart}
+
+1. **Verbindung testen** stellt mit den eingegebenen Werten eine Verbindung her und meldet das Ergebnis in der Sprache der Benutzeroberfläche, zum Beispiel
+   <span class="ci-msg">SQLite … mit FTS5.</span> oder <span class="ci-msg">PostgreSQL … mit pgvector ….</span>; ein Fehler wird
+   wie bei den [Verbindungsprüfungen](../troubleshooting/postgresql-connection#administration--database-the-management-database) erklärt (ein voller
+   Server, ein Server, der gerade startet, ein falsches Passwort, …), statt den unverarbeiteten Fehler des Datenbanktreibers anzuzeigen. Bei PostgreSQL wird auch gemeldet, ob die Rolle
+   Datenbanken anlegen kann: <span class="ci-msg">'…' kann Datenbanken anlegen (CREATEDB), wie es Projektdatenbanken erfordern.</span> oder
+   <span class="ci-msg">'…' kann keine Datenbanken anlegen. Jedes Projekt kann eine eigene PostgreSQL-Datenbank erhalten, daher braucht diese Rolle CREATEDB. Erteile das Recht mit: ALTER ROLE … CREATEDB;</span>
+   Wenn der Test feststellt, dass pgvector fehlt, erscheint unter dem Ergebnis die Anleitung <span class="ci-ui">So behebst du es</span>: siehe
+   [die pgvector-Anleitung](./database-connections#the-pgvector-how-to-fix-guide).
+2. **Auswahl speichern** fragt <span class="ci-ui">Verwaltungsdatenbank auf … umstellen? Nach dem Neustart beginnt ContextIndex mit einer leeren Verwaltungsdatenbank: Benutzer, Einstellungen, API-Schlüssel, Projekte und Verläufe werden nicht übertragen.</span> Die Auswahl wird verschlüsselt in
+   `database.json` im Datenverzeichnis gespeichert und bestätigt: <span class="ci-ui">Auswahl gespeichert. Starte ContextIndex neu und indiziere danach alle Projekte neu – vorhandene Daten werden nicht migriert.</span> (Audit-Aktion `database.selection-saved`).
+3. **Starte** ContextIndex **neu**. Beim Start verwendet ContextIndex die neue Datenbank (eine leere PostgreSQL-Datenbank erhält ihr Schema), und die
+   [Ersteinrichtung](../getting-started/first-run-setup) fordert erneut dazu auf, einen Administrator anzulegen.
+
+Ein nicht erreichbarer Server wird beim Speichern nicht abgelehnt: Der Fehler wird beim Neustart gemeldet. Eine PostgreSQL-Rolle ohne CREATEDB wird abgelehnt (Audit-Aktion
+`database.selection-refused`).
+
+:::danger[Bevor du wechselst]
+
+Aus der aktuellen Verwaltungsdatenbank wird nichts übernommen: Benutzer, Berechtigungen, API-Schlüssel, Projekte, Einstellungen, Audit-Protokoll und Überwachungsverlauf.
+Exportiere, was du benötigst, oder behalte das alte Datenverzeichnis. Bei einem späteren Wechsel zurück zum vorherigen Anbieter werden dessen alte Daten nur dann wiedergefunden,
+wenn diese Datenbank noch existiert.
+
+:::
+
+## Wenn die Datenbank durch die Konfiguration festgelegt ist {#when-the-database-is-set-by-configuration}
+
+Wenn `ContextIndex:Database:Provider` (oder eine Verbindungszeichenfolge) in `appsettings.json` oder über Umgebungsvariablen festgelegt ist, zeigt die Seite
+<span class="ci-ui">Die Datenbank ist per Konfiguration (appsettings oder Umgebungsvariablen) festgelegt und kann hier nicht geändert werden.</span> an, und
+alle Bedienelemente sind deaktiviert. Ändere stattdessen die Konfiguration und starte ContextIndex neu:
+
+```bash
+ContextIndex__Database__Provider=PostgreSql
+ContextIndex__Database__ConnectionString="Host=db;Database=contextindex;Username=contextindex;Password=…"
+```
+
+`ContextIndex:Database:Migrations:AutomaticUpgrade` legt fest, ob der Server das Schema einer vorhandenen Datenbank selbstständig aktualisiert
+(`Safe`, die Standardeinstellung: SQLite nach einer überprüften Sicherung, PostgreSQL nie; `Always`; `Never`). Siehe [Aktualisieren](../installation/upgrading)
+und die [Konfigurationsreferenz](./configuration-reference).
+
+## Stichwortsuche mit PostgreSQL {#keyword-search-on-postgresql}
+
+Seit Version 2 des Wissensschemas findet und bewertet eine PostgreSQL-Projektdatenbank Stichwörter **genau wie eine SQLite-Datenbank**: dieselben Chunks,
+in derselben Reihenfolge, mit denselben BM25-Werten. Ein Projekt kann daher zwischen SQLite und PostgreSQL verschoben werden, ohne dass sich die Ergebnisse der Stichwortsuche
+und der hybriden Suche ändern. Das gilt für die Projektdatenbanken und für die gemeinsam genutzten Wissenstabellen einer PostgreSQL-Verwaltungsdatenbank.
+
+- **Token.** ContextIndex zerlegt Chunks und Suchanfragen selbst in Token, so wie der FTS5-Tokenizer von SQLite (`unicode61 remove_diacritics 2`):
+  Ein Token ist eine Folge von Buchstaben, Ziffern und ähnlichen Zeichen; alle anderen Zeichen trennen Token. Gross- und Kleinschreibung werden vereinheitlicht, und lateinische Buchstaben
+  verlieren ihre diakritischen Zeichen (`Müller` → `muller`, `Café` → `cafe`). ContextIndex speichert das Ergebnis als `tsvector` mit den Positionen
+  (`kn_chunks.search_vector`, GIN-Index) und der Anzahl der Token (`search_tokens`). Der eigene Textsuchparser von PostgreSQL wird nicht mehr verwendet:
+  Dieser behielt `System.Text.Json`, Pfade, URLs, E-Mail-Adressen und Versionsnummern als einzelne Wörter bei (`json` fand
+  `System.Text.Json` nicht), entfernte `<string>` als HTML-Tag, behielt diakritische Zeichen bei und wandelte in einer Datenbank mit dem Gebietsschema `C`
+  Nicht-ASCII-Buchstaben nicht in Kleinbuchstaben um (`привет` fand `Привет` nicht).
+- **Rangfolge.** BM25 von FTS5 pro Suchbegriff (exakte Begriffshäufigkeiten, IDF von FTS5, k1 = 1.2, b = 0.75, die Anzahl der Token des Chunks im Verhältnis zum
+  Datenbankdurchschnitt). Ein Begriff mit einem Unterstrich ist eine Phrase (`customer_id`), die Präfixsuche beginnt bei vier Zeichen, und die
+  camelCase- und snake_case-Bestandteile von Bezeichnern werden von beiden Suchsystemen indiziert. Die hybride Suche führt die Rangfolgen der Stichwortsuche und der semantischen Suche anhand der
+  Rangposition zusammen, sodass gleiche Stichwortrangfolgen gleiche hybride Ergebnisse liefern.
+- **Keine Erweiterung** ausser pgvector ist erforderlich (kein `unaccent`).
+
+Gemessen an einem Testkorpus mit 4,000 Chunks (Fliesstext, Codebezeichner, Namen mit Punkten, Pfade, deutsche, französische, polnische, russische und japanische
+Wörter; 34 Suchanfragen; PostgreSQL 18.6 auf demselben Rechner):
+
+| PostgreSQL-Stichwortsuche | Vorher (Schemaversion 1) | Jetzt (Schemaversion 2) |
+|---|---:|---:|
+| Top 10 identisch mit SQLite (Reihenfolge und Chunks) | 2 von 34 Suchanfragen | 34 von 34 (Werte gleich) |
+| Durchschnittliche Überschneidung der Top 10 mit SQLite | 29.7 % | 100 % |
+| Gleiches erstes Ergebnis wie SQLite | 9 von 34 | 34 von 34 |
+| Suchanfragen ohne Ergebnis, für die SQLite Ergebnisse liefert | 6 (`muller`, `cafe`, `Привет`, `istanbul`, `v2.3.1`, `Deserialize`) | 0 |
+| Latenz bei aufgewärmtem Cache p50 / p95 (60 Ergebnisse) | 15–16 / 23–27 ms | 11–20 / 31–36 ms |
+
+SQLite beantwortet dieselben Suchanfragen in 2–3 / 8–11 ms. Die exakten Begriffshäufigkeiten verursachen beim 95. Perzentil einen etwas höheren Aufwand.
+
+**Die Aktualisierung.** Eine vorhandene PostgreSQL-Datenbank benötigt die bestätigte Aktualisierung: Erstelle eine Sicherung und führe dann `contextindex migrate
+--confirm-backup` aus (oder setze `AutomaticUpgrade=Always`), siehe [Aktualisieren](../installation/upgrading#knowledge-schema-version-2). Dieser
+Schritt fügt nur die beiden Spalten hinzu und ändert damit nur den Katalog: kein Neuschreiben der Tabelle, keine lange Sperre. Der Server befüllt danach die vorhandenen Chunks
+im Hintergrund, 1,000 pro Transaktion (Lese- und Schreibzugriffe sowie andere Prozesse laufen weiter; eine unterbrochene Nachbefüllung wird fortgesetzt), erstellt den GIN-Index
+mit `CREATE INDEX CONCURRENTLY` und führt `ANALYZE` aus. Bis zum Abschluss verwendet die Stichwortsuche weiterhin die bisherige Spalte mit der neuen
+Rangfolge, sodass die Suche durchgehend funktioniert. Eine leere Datenbank erhält den Index sofort. SQLite-Datenbanken vermerken Version 2 ohne weitere Änderung.
+
+## Meldungen und Lösungen {#messages-and-solutions}
+
+| Meldung | Ursache | Lösung |
+|---|---|---|
+| <span class="ci-msg">Eine Verbindungszeichenfolge ist erforderlich.</span> | PostgreSQL mit manueller Verbindung und leerem Feld. | Gib die Verbindungszeichenfolge ein oder verwende die gespeicherte Verbindung. |
+| <span class="ci-msg">Die Verwaltungsdatenbank wurde nicht geändert. '…' kann keine Datenbanken anlegen. …</span> | Der Rolle fehlt CREATEDB. | Führe `ALTER ROLE … CREATEDB;` als Superuser aus und speichere dann erneut. |
+| <span class="ci-msg">Die Verwaltungsdatenbank ist durch die Konfiguration festgelegt (appsettings oder Umgebungsvariablen) und kann hier nicht geändert werden.</span> | Siehe oben. | Ändere die Konfiguration. |
+| <span class="ci-msg">Gib eine Verbindungszeichenfolge ein oder verwende die gespeicherte PostgreSQL-Verbindung mit einem Datenbanknamen.</span> | Weder eine Verbindungszeichenfolge noch ein Datenbankname wurde angegeben. | Gib eine der beiden Angaben ein. |
+| <span class="ci-msg">Die gespeicherte Verbindung kann nur für PostgreSQL verwendet werden.</span> | API-Anfrage mit SQLite und der gespeicherten Verbindung. | |
+| <span class="ci-ui">PostgreSQL ist nicht Teil dieser Installation. Stelle die PostgreSQL-Provider-Assembly mit dem Host bereit, um es zu aktivieren.</span> | Ein Build ohne PostgreSQL-Anbieter. | Verwende die Standardpakete. |
+| Die Verbindungsfehler des Tests (Host nicht gefunden, Authentifizierung fehlgeschlagen, pgvector fehlt …) | | Siehe [Was „Verbindung testen“ prüft](../getting-started/first-run-setup#what-test-connection-checks), [PostgreSQL-Verbindung](../troubleshooting/postgresql-connection) und [pgvector ist nicht verfügbar](../troubleshooting/pgvector-not-available). |
+
+## Anwendungsfälle {#use-cases}
+
+- **Vom Testbetrieb zum Teamserver.** Richte den Teamserver von Anfang an mit PostgreSQL ein (Ersteinrichtung) und lege die Projekte
+  dort neu an; ein Wechsel der bestehenden Installation würde ohnehin mit einer leeren Datenbank beginnen.
+- **Grosse Projekte auf SQLite.** Behalte die Verwaltungsdatenbank bei und verschiebe nur die grossen Projekte mit *Datenbank wechseln* auf
+  deren Projektseite nach PostgreSQL; siehe [Datenbankverbindungen](./database-connections).
+
+## Weiterführende Seiten {#related-pages}
+
+- [Datenbankverbindungen](./database-connections): der PostgreSQL-Server für Projektdatenbanken.
+- [Ersteinrichtung](../getting-started/first-run-setup).
+- [SQLite](../installation/sqlite) und [PostgreSQL](../installation/postgresql).
+- [Sichern und Wiederherstellen](../installation/backup-and-restore).

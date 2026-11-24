@@ -1,0 +1,1130 @@
+---
+title: Wissen
+description: Die Knowledge-Endpunkte der ContextIndex HTTP API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+toc_max_heading_level: 2
+---
+
+Lesezugriff auf das indizierte Wissen: Suche, Dokumente, die Dokumentationshierarchie, Entitäten, Tabellendetails, Abhängigkeits-Traces,
+Auswirkungsanalyse, Mermaid-Diagramme, die Projekte und ihr Indizierungsstatus. Diese Endpunkte akzeptieren API-Schlüssel und OAuth-Zugriffstoken sowie
+die Browsersitzung; Skripte, CI-Jobs und andere Tools verwenden sie. Ausgearbeitete Beispiele: [HTTP API](../../http-api#examples). Dieselben
+Funktionen in der Weboberfläche: [Suche](../../user-guide/search), [Wissens-Explorer](../../user-guide/knowledge-explorer) und
+[Auswirkungsanalyse](../../user-guide/impact-analysis).
+
+Hinweise zum Lesen dieser Seite und der `curl`-Beispiele: [API-Referenz](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpunkt | Zusammenfassung | Zugriff |
+|---|---|---|
+| [`GET /api/v1/search`](#get-search) | Hybride, Stichwort- oder semantische Suche in einem, mehreren (project=a&project=b) oder allen zugänglichen Projekten. | Lesen |
+| [`GET /api/v1/documents/{id}`](#get-documents-id) | Ein Dokument lesen (seitenweise nach Zeilenbereichen). | Lesen |
+| [`GET /api/v1/projects/{projectId}/document`](#get-projects-projectid-document) | Ein Dokument anhand von Projekt und Pfad lesen. | Lesen |
+| [`GET /api/v1/projects/{projectId}/documents`](#get-projects-projectid-documents) | Indizierte Dokumente eines Projekts auflisten. | Lesen |
+| [`GET /api/v1/projects/{projectId}/hierarchy`](#get-projects-projectid-hierarchy) | Dokumentationshierarchie mit Erkennung fehlender oder mehrdeutiger übergeordneter Elemente. | Lesen |
+| [`GET /api/v1/entities`](#get-entities) | Entitäten anhand von Name und Art finden. | Lesen |
+| [`GET /api/v1/entities/details`](#get-entities-details) | Entitätsdefinitionen und direkte Beziehungen. | Lesen |
+| [`GET /api/v1/tables/{name}`](#get-tables-name) | Zusammengeführte Details zu Tabellen und Sichten. | Lesen |
+| [`GET /api/v1/graph/trace`](#get-graph-trace) | Abhängigkeiten über mehrere Ebenen verfolgen. | Lesen |
+| [`GET /api/v1/graph/impact`](#get-graph-impact) | Auswirkungsanalyse (abhängige Elemente in vorgelagerter Richtung mit Pfaden, Gewissheit und Vollständigkeit). | Lesen |
+| [`GET /api/v1/graph/mermaid`](#get-graph-mermaid) | Mermaid-Beziehungsdiagramm. | Lesen |
+| [`GET /api/v1/projects`](#get-projects) | Zugängliche Projekte mit Statistiken. | Lesen |
+| [`GET /api/v1/projects/{projectId}`](#get-projects-projectid) | Projektdetails. | Lesen |
+| [`GET /api/v1/indexing/status`](#get-indexing-status) | Indizierungsstatus und letzte Indizierungsläufe. | Lesen |
+
+## `GET /api/v1/search` {#get-search}
+
+Hybride, Stichwort- oder semantische Suche in einem, mehreren (project=a&project=b) oder allen zugänglichen Projekten.
+
+Standardmodus hybrid, 10 Ergebnisse pro Seite (maximal 50). Für jedes Projekt wird der Zugriff autorisiert und die Suche in seiner eigenen Datenbank (SQLite oder PostgreSQL) ausgeführt; die Ranglisten verschiedener Datenbanken werden zusammengeführt, ohne inkompatible Bewertungen zu vergleichen. Ergebnisse enthalten Projekt, Speicher, Quellenangabe, Pfad, Zeilenbereich und einen kompakten Auszug; der vollständige Text lässt sich über /documents abrufen. failedProjects listet Projekte auf, deren Datenbank nicht durchsucht werden konnte (Teilergebnis). collapseDuplicates=true führt identische Passagen aus verschiedenen Projekten zusammen.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `q` | query | string | ja |  | Suchtext: Wörter, eine Wortgruppe, ein Bezeichner oder ein Fehlercode. Die hybride Suche kombiniert Stichworttreffer (Volltext) und semantische Treffer (Embedding). |
+| `mode` | query | string, einer von `hybrid`, `keyword`, `semantic` | nein | `hybrid` | Wie Ergebnisse gefunden werden.<br/>Zulässige Werte:<br/>- `hybrid`: Stichwortsuche und semantische Suche kombiniert (Reciprocal Rank Fusion); fällt auf die Stichwortsuche zurück, wenn kein Embedding-Modell verfügbar ist.<br/>- `keyword`: Nur Volltextsuche (exakte Wörter, Bezeichner, Fehlercodes); kein Embedding-Modell erforderlich.<br/>- `semantic`: Nur Embedding-Ähnlichkeit (Bedeutung, Umschreibungen, andere Sprachen). |
+| `project` | query | Array von string | nein |  | Projekt-ID (Slug in Kleinbuchstaben). Für mehrere Projekte wiederholen (project=a&project=b); weglassen, um jedes Projekt zu durchsuchen, das du lesen darfst. |
+| `kind` | query | Array von string | nein |  | Einzuschliessende Dokumentarten (für mehrere wiederholen), zum Beispiel markdown, csharp, sql, typescript, yaml.<br/>Häufige Werte:<br/>- `markdown`: Markdown-Dokumentation<br/>- `csharp`: C#-Quelldateien<br/>- `sql`: SQL-Skripte und -Schemas<br/>- `typescript`: TypeScript-Quelldateien |
+| `branch` | query | string | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten zählen, wenn mindestens ein Belegdokument aus dem Branch stammt). |
+| `pathPrefix` | query | string | nein |  | Nur Dokumente, deren Pfad (source/relative/path) mit diesem Präfix beginnt. |
+| `includeLinked` | query | boolean | nein | `false` | Auch die Projekte durchsuchen, die von den angefragten Projekten aus verknüpft sind (dokumentierte Projektabhängigkeiten). |
+| `approvedOnly` | query | boolean | nein | `false` | Nur Belege aus genehmigten (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
+| `committedOnly` | query | boolean | nein | `false` | Nur Belege aus committeten Git-Inhalten; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
+| `page` | query | integer (int32) | nein | `1` | Ergebnisseite, beginnend bei 1.<br/>Bereich: 1 bis zum Serverlimit. |
+| `pageSize` | query | integer (int32) | nein | `10` | Ergebnisse pro Seite (standardmässig 10, standardmässig höchstens 50). Das Serverlimit (Systemeinstellungen) gilt; grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 50. |
+| `collapseDuplicates` | query | boolean | nein | `false` | Identische Passagen, die in mehreren Projekten gefunden werden, zu einem Ergebnis zusammenführen. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`SearchResponse`](#schema-searchresponse) |
+| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/search?q=how%20are%20orders%20cancelled"
+```
+
+## `GET /api/v1/documents/{id}` {#get-documents-id}
+
+Ein Dokument lesen (seitenweise nach Zeilenbereichen).
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | path | integer (int64) | ja |  | Dokument-ID (documentId in den Suchergebnissen).<br/>Bereich: 1 bis zum Serverlimit. |
+| `startLine` | query | integer (int32) | nein | `1` | Erste zurückzugebende Zeile (Zählung ab 1).<br/>Bereich: 1 bis zum Serverlimit. |
+| `endLine` | query | integer (int32) | nein |  | Letzte zurückzugebende Zeile (einschliesslich). Weglassen, um maxLines Zeilen ab startLine zu lesen.<br/>Bereich: 1 bis zum Serverlimit. |
+| `maxLines` | query | integer (int32) | nein | `400` | Zeilen pro Seite, wenn endLine weggelassen wird (standardmässig 400, höchstens 2000).<br/>Bereich: 1 bis 2000. |
+| `outline` | query | boolean | nein | `false` | Die Dokumentgliederung einschliessen (Überschriften mit Zeilennummern). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`DocumentContent`](#schema-documentcontent) |
+| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/documents/1042"
+```
+
+## `GET /api/v1/projects/{projectId}/document` {#get-projects-projectid-document}
+
+Ein Dokument anhand von Projekt und Pfad lesen.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | path | string | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+| `path` | query | string | ja |  | Dokumentpfad: source/relative/path oder relative/path innerhalb des Projekts. |
+| `startLine` | query | integer (int32) | nein | `1` | Erste zurückzugebende Zeile (Zählung ab 1).<br/>Bereich: 1 bis zum Serverlimit. |
+| `endLine` | query | integer (int32) | nein |  | Letzte zurückzugebende Zeile (einschliesslich). Weglassen, um maxLines Zeilen ab startLine zu lesen.<br/>Bereich: 1 bis zum Serverlimit. |
+| `maxLines` | query | integer (int32) | nein | `400` | Zeilen pro Seite, wenn endLine weggelassen wird (standardmässig 400, höchstens 2000).<br/>Bereich: 1 bis 2000. |
+| `outline` | query | boolean | nein | `false` | Die Dokumentgliederung einschliessen (Überschriften mit Zeilennummern). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`DocumentContent`](#schema-documentcontent) |
+| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/document?path=docs%2Farchitecture%2Forders.md"
+```
+
+## `GET /api/v1/projects/{projectId}/documents` {#get-projects-projectid-documents}
+
+Indizierte Dokumente eines Projekts auflisten.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | path | string | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+| `sourceId` | query | string (uuid) | nein |  | Nur Dokumente dieses Quellordners (Ordner-ID aus der Projektkonfiguration). |
+| `pathPrefix` | query | string | nein |  | Nur Dokumente, deren Pfad (source/relative/path) mit diesem Präfix beginnt. |
+| `kind` | query | string | nein |  | Nur Dokumente dieser Art, zum Beispiel markdown, csharp oder sql. |
+| `offset` | query | integer (int32) | nein | `0` | Anzahl der zu überspringenden Einträge (Seitennavigation).<br/>Bereich: 0 bis zum Serverlimit. |
+| `limit` | query | integer (int32) | nein | `100` | Dokumente pro Seite (höchstens 500).<br/>Bereich: 1 bis 500. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: Array von [`DocumentSummary`](#schema-documentsummary) |
+| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/documents"
+```
+
+## `GET /api/v1/projects/{projectId}/hierarchy` {#get-projects-projectid-hierarchy}
+
+Dokumentationshierarchie mit Erkennung fehlender oder mehrdeutiger übergeordneter Elemente.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | path | string | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+| `documentId` | query | integer (int64) | nein |  | Nur die Hierarchie unterhalb dieses Dokuments.<br/>Bereich: 1 bis zum Serverlimit. |
+| `numberingPrefix` | query | string | nein |  | Nur Abschnitte, deren Nummerierung mit diesem Präfix beginnt (zum Beispiel 3.2 für Kapitel 3.2 und darunter). |
+| `includeUnnumbered` | query | boolean | nein | `false` | Auch Abschnitte ohne Nummerierung einschliessen. |
+| `maxDepth` | query | integer (int32) | nein | `6` | Tiefste zurückzugebende Hierarchieebene.<br/>Bereich: 1 bis zum Serverlimit. |
+| `maxNodes` | query | integer (int32) | nein | `500` | Maximale Anzahl von Abschnitten in der Hierarchie.<br/>Bereich: 1 bis zum Serverlimit. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`HierarchyResponse`](#schema-hierarchyresponse) |
+| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend/hierarchy"
+```
+
+## `GET /api/v1/entities` {#get-entities}
+
+Entitäten anhand von Name und Art finden.
+
+branch, approvedOnly und committedOnly beschränken die Ergebnisse auf Entitäten mit mindestens einer Definition aus einem passenden Dokument (Git-Branch, genehmigter Quellordner, committeter Inhalt). Fundstellen enthalten scope, branch, commit und uncommitted.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `name` | query | string | nein |  | Name der Entität oder ein Teil davon (exact=true: der vollständige Name). |
+| `kind` | query | Array von string | nein |  | Einzuschliessende Entitätsarten (für mehrere wiederholen), zum Beispiel table, view, class, interface, method, endpoint, feature.<br/>Häufige Werte:<br/>- `table`: Datenbanktabellen<br/>- `class`: Klassen<br/>- `method`: Methoden und Funktionen<br/>- `endpoint`: HTTP-Endpunkte<br/>- `feature`: Dokumentierte Funktionen |
+| `project` | query | Array von string | nein |  | Projekt-ID (Slug in Kleinbuchstaben). Für mehrere Projekte wiederholen (project=a&project=b); weglassen, um jedes Projekt zu durchsuchen, das du lesen darfst. |
+| `exact` | query | boolean | nein | `false` | Den vollständigen Namen statt eines Teils davon abgleichen. |
+| `page` | query | integer (int32) | nein | `1` | Ergebnisseite, beginnend bei 1.<br/>Bereich: 1 bis zum Serverlimit. |
+| `pageSize` | query | integer (int32) | nein | `25` | Entitäten pro Seite.<br/>Bereich: 1 bis 100. |
+| `branch` | query | string | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten zählen, wenn mindestens ein Belegdokument aus dem Branch stammt). |
+| `approvedOnly` | query | boolean | nein | `false` | Nur Belege aus genehmigten (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
+| `committedOnly` | query | boolean | nein | `false` | Nur Belege aus committeten Git-Inhalten; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`EntitySearchResponse`](#schema-entitysearchresponse) |
+| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/entities"
+```
+
+## `GET /api/v1/entities/details` {#get-entities-details}
+
+Entitätsdefinitionen und direkte Beziehungen.
+
+Standardmässig werden verifizierte und dokumentierte Fakten verwendet; minimumCertainty=verified|documented|inferred (oder includeInferred=true) ändert dies. branch, approvedOnly und committedOnly filtern Fakten anhand ihrer Belegdokumente: Ein Fakt zählt, wenn mindestens ein Belegdokument die Filterkriterien erfüllt, und nur Belege, die diese erfüllen, werden zurückgegeben. Belegfundstellen enthalten scope (local/approved), branch, commit und uncommitted; Ergebnisse, die nur durch nicht committete oder lokale Belege gestützt werden, sind mit uncommittedOnly / localOnly gekennzeichnet.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; ein anderes Projekt antwortet mit `404`. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, andernfalls pro Benutzer, andernfalls pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `key` | query | string | ja |  | Entitätsschlüssel (key in den /entities-Ergebnissen, etwa table:sales.orders) oder ein eindeutiger Entitätsname. |
+| `project` | query | Array von string | nein |  | Projekt-ID (Slug in Kleinbuchstaben). Für mehrere Projekte wiederholen (project=a&project=b); weglassen, um jedes Projekt zu durchsuchen, das du lesen darfst. |
+| `includeInferred` | query | boolean | nein | `false` | Auch abgeleitete Fakten verwenden (Namenskonventionen, nicht aufgelöste Treffer). Entspricht minimumCertainty=inferred. |
+| `limit` | query | integer (int32) | nein | `50` | Maximale Anzahl von Beziehungen pro Richtung.<br/>Bereich: 1 bis zum Serverlimit. |
+| `branch` | query | string | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten zählen, wenn mindestens ein Belegdokument aus dem Branch stammt). |
+| `approvedOnly` | query | boolean | nein | `false` | Nur Belege aus genehmigten (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
+| `committedOnly` | query | boolean | nein | `false` | Nur Belege aus committeten Git-Inhalten; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
+| `minimumCertainty` | query | string, einer von `verified`, `documented`, `inferred` | nein | `documented` | Mindestgewissheit der zu verwendenden Fakten.<br/>Zulässige Werte:<br/>- `verified`: Nur anhand von Code oder Schema verifizierte Fakten (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und in der Dokumentation genannte Fakten (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); überschreibt includeInferred. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`EntityDetails`](#schema-entitydetails) |
+| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/entities/details?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/tables/{name}` {#get-tables-name}
+
+Zusammengeführte Details zu Tabellen und Views.
+
+Standardmässig werden verifizierte und dokumentierte Fakten verwendet; minimumCertainty=verified|documented|inferred (oder includeInferred=true) ändert dies. branch, approvedOnly und committedOnly filtern Fakten anhand ihrer Belegdokumente: Ein Fakt wird berücksichtigt, wenn mindestens ein Belegdokument die Filter erfüllt, und nur Belege, die die Filter erfüllen, werden zurückgegeben. Belegstellen enthalten Geltungsbereich (local/approved), Branch, Commit und uncommitted; Ergebnisse, die ausschliesslich durch nicht committete oder lokale Belege gestützt werden, sind mit uncommittedOnly / localOnly gekennzeichnet.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; bei einem anderen Projekt wird `404` zurückgegeben. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `name` | Pfad | Zeichenfolge | ja |  | Name der Tabelle oder View, optional mit Schema. |
+| `project` | Abfrage | Array von Zeichenfolgen | nein |  | Projekt-ID (Slug in Kleinbuchstaben). Für mehrere Projekte wiederholen (project=a&project=b); weglassen, um alle Projekte einzubeziehen, die du lesen darfst. |
+| `includeInferred` | Abfrage | boolesch | nein | `false` | Auch abgeleitete Fakten verwenden (Namenskonventionen, nicht aufgelöste Zuordnungen). Entspricht minimumCertainty=inferred. |
+| `branch` | Abfrage | Zeichenfolge | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten werden berücksichtigt, wenn mindestens ein Belegdokument aus dem Branch stammt). |
+| `approvedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus freigegebenen (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
+| `committedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus committeten Git-Inhalten; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
+| `minimumCertainty` | Abfrage | Zeichenfolge, einer der Werte `verified`, `documented`, `inferred` | nein | `documented` | Mindestgewissheit der zu verwendenden Fakten.<br/>Zulässige Werte:<br/>- `verified`: Nur Fakten, die anhand von Code oder Schema verifiziert wurden (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und Fakten, die in der Dokumentation angegeben sind (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); hat Vorrang vor includeInferred. |
+
+**Antworten**
+
+| Status | Bedeutung | Antwortinhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`TableDetails`](#schema-tabledetails) |
+| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/tables/sales.orders"
+```
+
+## `GET /api/v1/graph/trace` {#get-graph-trace}
+
+Abhängigkeiten über mehrere Ebenen verfolgen.
+
+Standardmässig werden verifizierte und dokumentierte Fakten verwendet; minimumCertainty=verified|documented|inferred (oder includeInferred=true) ändert dies. branch, approvedOnly und committedOnly filtern Fakten anhand ihrer Belegdokumente: Ein Fakt wird berücksichtigt, wenn mindestens ein Belegdokument die Filter erfüllt, und nur Belege, die die Filter erfüllen, werden zurückgegeben. Belegstellen enthalten Geltungsbereich (local/approved), Branch, Commit und uncommitted; Ergebnisse, die ausschliesslich durch nicht committete oder lokale Belege gestützt werden, sind mit uncommittedOnly / localOnly gekennzeichnet.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; bei einem anderen Projekt wird `404` zurückgegeben. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `key` | Abfrage | Zeichenfolge | ja |  | Entitätsschlüssel (key in /entities-Ergebnissen, etwa table:sales.orders) oder ein eindeutiger Entitätsname. |
+| `direction` | Abfrage | Zeichenfolge, einer der Werte `downstream`, `upstream`, `both` | nein | `downstream` | Richtung, in der Beziehungen verfolgt werden.<br/>Zulässige Werte:<br/>- `downstream`: Wovon die Entität abhängt (Aufrufe, Lesezugriffe, Referenzen).<br/>- `upstream`: Was von der Entität abhängt (Aufrufer, lesende Komponenten).<br/>- `both`: Beide Richtungen. |
+| `depth` | Abfrage | Ganzzahl (int32) | nein |  | Anzahl der Beziehungsebenen, die vom Ausgangspunkt aus verfolgt werden (standardmässig 3 für Traces, 1-2 im Explorer). Das Serverlimit (Systemeinstellungen) gilt; grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 8. |
+| `relationKind` | Abfrage | Array von Zeichenfolgen | nein |  | Nur Beziehungen dieser Arten (wiederholen), beispielsweise calls, reads, writes, references, foreign_key, depends_on.<br/>Häufige Werte:<br/>- `calls`: Methodenaufrufe<br/>- `reads`: Lesezugriffe auf Tabellen oder Views<br/>- `writes`: Schreibzugriffe auf Tabellen<br/>- `references`: Typ- und Symbolreferenzen<br/>- `foreign_key`: Fremdschlüssel zwischen Tabellen<br/>- `depends_on`: Deklarierte Abhängigkeiten |
+| `includeInferred` | Abfrage | boolesch | nein | `false` | Auch abgeleitete Fakten verwenden (Namenskonventionen, nicht aufgelöste Zuordnungen). Entspricht minimumCertainty=inferred. |
+| `includeUnresolved` | Abfrage | boolesch | nein | `false` | Auch Beziehungen verfolgen, deren Ziel keiner Entität zugeordnet werden konnte. |
+| `maxNodes` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl von Knoten im Ergebnis. Das Serverlimit (Systemeinstellungen) gilt; grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 1000. |
+| `project` | Abfrage | Array von Zeichenfolgen | nein |  | Projekt-ID (Slug in Kleinbuchstaben). Für mehrere Projekte wiederholen (project=a&project=b); weglassen, um alle Projekte einzubeziehen, die du lesen darfst. |
+| `branch` | Abfrage | Zeichenfolge | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten werden berücksichtigt, wenn mindestens ein Belegdokument aus dem Branch stammt). |
+| `approvedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus freigegebenen (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
+| `committedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus committeten Git-Inhalten; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
+| `minimumCertainty` | Abfrage | Zeichenfolge, einer der Werte `verified`, `documented`, `inferred` | nein | `documented` | Mindestgewissheit der zu verwendenden Fakten.<br/>Zulässige Werte:<br/>- `verified`: Nur Fakten, die anhand von Code oder Schema verifiziert wurden (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und Fakten, die in der Dokumentation angegeben sind (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); hat Vorrang vor includeInferred. |
+
+**Antworten**
+
+| Status | Bedeutung | Antwortinhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`GraphResult`](#schema-graphresult) |
+| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/trace?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/graph/impact` {#get-graph-impact}
+
+Auswirkungsanalyse (abhängige Elemente in Upstream-Richtung mit Pfaden, Gewissheit und Vollständigkeit).
+
+Standardmässig werden verifizierte und dokumentierte Fakten verwendet; minimumCertainty=verified|documented|inferred (oder includeInferred=true) ändert dies. branch, approvedOnly und committedOnly filtern Fakten anhand ihrer Belegdokumente: Ein Fakt wird berücksichtigt, wenn mindestens ein Belegdokument die Filter erfüllt, und nur Belege, die die Filter erfüllen, werden zurückgegeben. Belegstellen enthalten Geltungsbereich (local/approved), Branch, Commit und uncommitted; Ergebnisse, die ausschliesslich durch nicht committete oder lokale Belege gestützt werden, sind mit uncommittedOnly / localOnly gekennzeichnet.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; bei einem anderen Projekt wird `404` zurückgegeben. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `key` | Abfrage | Zeichenfolge | ja |  | Entitätsschlüssel (key in /entities-Ergebnissen, etwa table:sales.orders) oder ein eindeutiger Entitätsname. |
+| `depth` | Abfrage | Ganzzahl (int32) | nein |  | Anzahl der Beziehungsebenen, die vom Ausgangspunkt aus verfolgt werden (standardmässig 3 für Traces, 1-2 im Explorer). Das Serverlimit (Systemeinstellungen) gilt; grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 8. |
+| `includeInferred` | Abfrage | boolesch | nein | `false` | Auch abgeleitete Fakten verwenden (Namenskonventionen, nicht aufgelöste Zuordnungen). Entspricht minimumCertainty=inferred. |
+| `maxNodes` | Abfrage | Ganzzahl (int32) | nein |  | Maximale Anzahl von Knoten im Ergebnis. Das Serverlimit (Systemeinstellungen) gilt; grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 1000. |
+| `diagram` | Abfrage | boolesch | nein | `false` | Zusätzlich ein Mermaid-Diagramm der Auswirkungen zurückgeben. |
+| `project` | Abfrage | Array von Zeichenfolgen | nein |  | Projekt-ID (Slug in Kleinbuchstaben). Für mehrere Projekte wiederholen (project=a&project=b); weglassen, um alle Projekte einzubeziehen, die du lesen darfst. |
+| `branch` | Abfrage | Zeichenfolge | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten werden berücksichtigt, wenn mindestens ein Belegdokument aus dem Branch stammt). |
+| `approvedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus freigegebenen (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
+| `committedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus committeten Git-Inhalten; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
+| `minimumCertainty` | Abfrage | Zeichenfolge, einer der Werte `verified`, `documented`, `inferred` | nein | `documented` | Mindestgewissheit der zu verwendenden Fakten.<br/>Zulässige Werte:<br/>- `verified`: Nur Fakten, die anhand von Code oder Schema verifiziert wurden (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und Fakten, die in der Dokumentation angegeben sind (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); hat Vorrang vor includeInferred. |
+
+**Antworten**
+
+| Status | Bedeutung | Antwortinhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ImpactReport`](#schema-impactreport) |
+| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/impact?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/graph/mermaid` {#get-graph-mermaid}
+
+Mermaid-Beziehungsdiagramm.
+
+Standardmässig werden verifizierte und dokumentierte Fakten verwendet; minimumCertainty=verified|documented|inferred (oder includeInferred=true) ändert dies. branch, approvedOnly und committedOnly filtern Fakten anhand ihrer Belegdokumente: Ein Fakt wird berücksichtigt, wenn mindestens ein Belegdokument die Filter erfüllt, und nur Belege, die die Filter erfüllen, werden zurückgegeben. Belegstellen enthalten Geltungsbereich (local/approved), Branch, Commit und uncommitted; Ergebnisse, die ausschliesslich durch nicht committete oder lokale Belege gestützt werden, sind mit uncommittedOnly / localOnly gekennzeichnet.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; bei einem anderen Projekt wird `404` zurückgegeben. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `key` | Abfrage | Zeichenfolge | ja |  | Entitätsschlüssel (key in /entities-Ergebnissen, etwa table:sales.orders) oder ein eindeutiger Entitätsname. |
+| `direction` | Abfrage | Zeichenfolge, einer der Werte `upstream`, `downstream`, `both` | nein | `upstream` | Richtung, in der Beziehungen verfolgt werden.<br/>Zulässige Werte:<br/>- `upstream`: Was von der Entität abhängt (Standard).<br/>- `downstream`: Wovon die Entität abhängt.<br/>- `both`: Beide Richtungen. |
+| `depth` | Abfrage | Ganzzahl (int32) | nein |  | Anzahl der Beziehungsebenen, die vom Ausgangspunkt aus verfolgt werden (standardmässig 3 für Traces, 1-2 im Explorer). Das Serverlimit (Systemeinstellungen) gilt; grössere Werte werden darauf reduziert.<br/>Bereich: 1 bis 8. |
+| `includeInferred` | Abfrage | boolesch | nein | `false` | Auch abgeleitete Fakten verwenden (Namenskonventionen, nicht aufgelöste Zuordnungen). Entspricht minimumCertainty=inferred. |
+| `project` | Abfrage | Array von Zeichenfolgen | nein |  | Projekt-ID (Slug in Kleinbuchstaben). Für mehrere Projekte wiederholen (project=a&project=b); weglassen, um alle Projekte einzubeziehen, die du lesen darfst. |
+| `branch` | Abfrage | Zeichenfolge | nein |  | Nur Inhalte, die aus diesem Git-Branch indiziert wurden (Fakten werden berücksichtigt, wenn mindestens ein Belegdokument aus dem Branch stammt). |
+| `approvedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus freigegebenen (zentral verwalteten) Quellordnern; lokale Arbeitskopien werden ignoriert. |
+| `committedOnly` | Abfrage | boolesch | nein | `false` | Nur Belege aus committeten Git-Inhalten; nicht committete Änderungen in Arbeitskopien werden ignoriert. |
+| `minimumCertainty` | Abfrage | Zeichenfolge, einer der Werte `verified`, `documented`, `inferred` | nein | `documented` | Mindestgewissheit der zu verwendenden Fakten.<br/>Zulässige Werte:<br/>- `verified`: Nur Fakten, die anhand von Code oder Schema verifiziert wurden (aufgelöste Symbole, Fremdschlüssel).<br/>- `documented`: Verifizierte Fakten und Fakten, die in der Dokumentation angegeben sind (Standard).<br/>- `inferred`: Auch abgeleitete Fakten (Namenskonventionen, Heuristiken); hat Vorrang vor includeInferred. |
+
+**Antworten**
+
+| Status | Bedeutung | Antwortinhalt |
+|---|---|---|
+| `200` | OK | `text/plain`: Zeichenfolge |
+| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/graph/mermaid?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/projects` {#get-projects}
+
+Zugängliche Projekte mit Statistiken.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; bei einem anderen Projekt wird `404` zurückgegeben. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Antwortinhalt |
+|---|---|---|
+| `200` | OK | `application/json`: Array von [`ProjectInformation`](#schema-projectinformation) |
+| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects"
+```
+
+## `GET /api/v1/projects/{projectId}` {#get-projects-projectid}
+
+Projektdetails.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; bei einem anderen Projekt wird `404` zurückgegeben. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben, die unter Projekte angezeigte ID). |
+
+**Antworten**
+
+| Status | Bedeutung | Antwortinhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectInformation`](#schema-projectinformation) |
+| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/projects/shop-backend"
+```
+
+## `GET /api/v1/indexing/status` {#get-indexing-status}
+
+Indizierungsstatus und letzte Indizierungsläufe.
+
+| | |
+|---|---|
+| Zugriff | Lesen: jeder authentifizierte Aufrufer. Nur Projekte, die der Aufrufer lesen darf, sind sichtbar; bei einem anderen Projekt wird `404` zurückgegeben. |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`) |
+| Ratenbegrenzung | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | In | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen, um alle Projekte einzubeziehen, auf die du zugreifen darfst. |
+
+**Antworten**
+
+| Status | Bedeutung | Antwortinhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexingStatus`](#schema-indexingstatus) |
+| `400` | Bad Request | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/indexing/status"
+```
+
+## Schemata {#schemas}
+
+Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen sind in `camelCase` geschrieben; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
+
+### `DiagnosticSummary` {#schema-diagnosticsummary}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Ganzzahl (int64) | ja |  |
+| `runId` | Zeichenfolge (uuid) | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `path` | Zeichenfolge, null zulässig | ja |  |
+| `stage` | Zeichenfolge | ja |  |
+| `component` | Zeichenfolge, null zulässig | ja |  |
+| `severity` | Zeichenfolge | ja |  |
+| `message` | Zeichenfolge | ja |  |
+| `line` | Ganzzahl (int32), null zulässig | ja |  |
+| `attempts` | Ganzzahl (int32) | ja |  |
+| `createdAt` | Zeichenfolge (date-time) | ja |  |
+
+### `DocumentContent` {#schema-documentcontent}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `document` | [`DocumentSummary`](#schema-documentsummary) | ja |  |
+| `startLine` | Ganzzahl (int32) | nein |  |
+| `endLine` | Ganzzahl (int32) | nein |  |
+| `totalLines` | Ganzzahl (int32) | nein |  |
+| `truncated` | Wahrheitswert | nein |  |
+| `nextStartLine` | Ganzzahl (int32), null zulässig | nein |  |
+| `content` | Zeichenfolge | ja |  |
+| `outline` | Array von [`OutlineItem`](#schema-outlineitem), null zulässig | nein |  |
+
+### `DocumentSummary` {#schema-documentsummary}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `documentId` | Ganzzahl (int64) | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `source` | Zeichenfolge | ja |  |
+| `path` | Zeichenfolge | ja |  |
+| `title` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `numbering` | Zeichenfolge, null zulässig | nein |  |
+| `language` | Zeichenfolge, null zulässig | nein |  |
+| `lineCount` | Ganzzahl (int32) | nein |  |
+| `sizeBytes` | Ganzzahl (int64) | nein |  |
+| `branch` | Zeichenfolge, null zulässig | nein |  |
+| `commit` | Zeichenfolge, null zulässig | nein |  |
+| `uncommitted` | Wahrheitswert | nein |  |
+| `scope` | Zeichenfolge | nein |  |
+| `indexedAt` | Zeichenfolge (date-time) | nein |  |
+| `modifiedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `analysisStatus` | Zeichenfolge | nein |  |
+
+### `DuplicateLocation` {#schema-duplicatelocation}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `source` | Zeichenfolge | ja |  |
+| `path` | Zeichenfolge | ja |  |
+| `startLine` | Ganzzahl (int32) | ja |  |
+| `documentId` | Ganzzahl (int64) | ja |  |
+
+### `EntityDefinition` {#schema-entitydefinition}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `location` | [`EntityLocation`](#schema-entitylocation) | ja |  |
+| `signature` | Zeichenfolge, null zulässig | nein |  |
+| `description` | Zeichenfolge, null zulässig | nein |  |
+| `properties` | Zuordnung von Zeichenfolgen zu Zeichenfolgen, null zulässig | nein |  |
+| `origin` | Zeichenfolge | nein |  |
+
+### `EntityDetails` {#schema-entitydetails}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `entity` | [`EntitySummary`](#schema-entitysummary) | ja |  |
+| `definitions` | Array von [`EntityDefinition`](#schema-entitydefinition) | nein |  |
+| `outgoing` | Array von [`RelationshipItem`](#schema-relationshipitem) | nein |  |
+| `incoming` | Array von [`RelationshipItem`](#schema-relationshipitem) | nein |  |
+| `children` | Array von [`EntitySummary`](#schema-entitysummary) | nein |  |
+| `truncated` | Wahrheitswert | nein |  |
+| `notes` | Array von Zeichenfolgen | nein |  |
+
+### `EntityLocation` {#schema-entitylocation}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `documentId` | Ganzzahl (int64) | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `source` | Zeichenfolge | ja |  |
+| `path` | Zeichenfolge | ja |  |
+| `startLine` | Ganzzahl (int32) | ja |  |
+| `endLine` | Ganzzahl (int32) | ja |  |
+| `certainty` | Zeichenfolge | ja |  |
+| `scope` | Zeichenfolge | nein | Standardwert: `local`. |
+| `branch` | Zeichenfolge, null zulässig | nein |  |
+| `commit` | Zeichenfolge, null zulässig | nein |  |
+| `uncommitted` | Wahrheitswert | nein | Standardwert: `false`. |
+
+### `EntitySearchResponse` {#schema-entitysearchresponse}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `items` | Array von [`EntitySummary`](#schema-entitysummary) | ja |  |
+| `hasMore` | Wahrheitswert | ja |  |
+
+### `EntitySummary` {#schema-entitysummary}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `name` | Zeichenfolge | ja |  |
+| `qualifiedName` | Zeichenfolge, null zulässig | nein |  |
+| `projects` | Array von Zeichenfolgen | ja |  |
+| `primaryLocation` | [`EntityLocation`](#schema-entitylocation) | ja |  |
+| `definitions` | Ganzzahl (int32) | nein |  |
+| `certainty` | Zeichenfolge | ja |  |
+| `uncommittedOnly` | Wahrheitswert | nein |  |
+| `localOnly` | Wahrheitswert | nein |  |
+
+### `GraphCompleteness` {#schema-graphcompleteness}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `truncated` | Wahrheitswert | nein |  |
+| `unresolvedReferences` | Ganzzahl (int32) | nein |  |
+| `ambiguousReferences` | Ganzzahl (int32) | nein |  |
+| `excludedInferredEdges` | Ganzzahl (int32) | nein |  |
+| `cyclesDetected` | Wahrheitswert | nein |  |
+| `notes` | Array von Zeichenfolgen | nein |  |
+| `isComplete` | Wahrheitswert | nein |  |
+
+### `GraphEdge` {#schema-graphedge}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `from` | Zeichenfolge | ja |  |
+| `to` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `certainty` | Zeichenfolge | ja |  |
+| `resolution` | Zeichenfolge | ja |  |
+| `evidence` | [`EntityLocation`](#schema-entitylocation) | ja |  |
+| `crossProject` | Wahrheitswert | nein |  |
+| `uncommittedOnly` | Wahrheitswert | nein |  |
+| `localOnly` | Wahrheitswert | nein |  |
+
+### `GraphNode` {#schema-graphnode}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `name` | Zeichenfolge | ja |  |
+| `projects` | Array von Zeichenfolgen | nein |  |
+| `distance` | Ganzzahl (int32) | nein |  |
+| `resolved` | Wahrheitswert | nein |  |
+| `location` | [`EntityLocation`](#schema-entitylocation), null zulässig | nein |  |
+| `uncommittedOnly` | Wahrheitswert | nein |  |
+| `localOnly` | Wahrheitswert | nein |  |
+
+### `GraphResult` {#schema-graphresult}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `root` | [`GraphNode`](#schema-graphnode) | ja |  |
+| `direction` | Zeichenfolge | ja |  |
+| `depth` | Ganzzahl (int32) | nein |  |
+| `nodes` | Array von [`GraphNode`](#schema-graphnode) | nein |  |
+| `edges` | Array von [`GraphEdge`](#schema-graphedge) | nein |  |
+| `cycles` | Array von Arrays von Zeichenfolgen | nein |  |
+| `unresolvedEdges` | Array von [`GraphEdge`](#schema-graphedge) | nein |  |
+| `completeness` | [`GraphCompleteness`](#schema-graphcompleteness) | ja |  |
+| `includedCertainty` | Zeichenfolge | nein |  |
+
+### `HierarchyIssue` {#schema-hierarchyissue}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `type` | Zeichenfolge | ja |  |
+| `sectionId` | Ganzzahl (int64) | ja |  |
+| `path` | Zeichenfolge | ja |  |
+| `numbering` | Zeichenfolge, null zulässig | ja |  |
+| `message` | Zeichenfolge | ja |  |
+| `candidates` | Array von Zeichenfolgen | ja |  |
+
+### `HierarchyNode` {#schema-hierarchynode}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `sectionId` | Ganzzahl (int64) | ja |  |
+| `documentId` | Ganzzahl (int64) | ja |  |
+| `path` | Zeichenfolge | ja |  |
+| `numbering` | Zeichenfolge, null zulässig | nein |  |
+| `title` | Zeichenfolge | ja |  |
+| `level` | Ganzzahl (int32) | nein |  |
+| `startLine` | Ganzzahl (int32) | nein |  |
+| `endLine` | Ganzzahl (int32) | nein |  |
+| `parentResolution` | Zeichenfolge | nein |  |
+| `issues` | Array von Zeichenfolgen | nein |  |
+| `children` | Array von [`HierarchyNode`](#schema-hierarchynode) | nein |  |
+
+### `HierarchyResponse` {#schema-hierarchyresponse}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `roots` | Array von [`HierarchyNode`](#schema-hierarchynode) | nein |  |
+| `issues` | Array von [`HierarchyIssue`](#schema-hierarchyissue) | nein |  |
+| `totalSections` | Ganzzahl (int32) | nein |  |
+| `returnedNodes` | Ganzzahl (int32) | nein |  |
+| `truncated` | Wahrheitswert | nein |  |
+| `note` | Zeichenfolge | nein |  |
+
+### `ImpactGroup` {#schema-impactgroup}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `kind` | Zeichenfolge | ja |  |
+| `count` | Ganzzahl (int32) | ja |  |
+| `items` | Array von [`ImpactItem`](#schema-impactitem) | ja |  |
+
+### `ImpactItem` {#schema-impactitem}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `entity` | [`GraphNode`](#schema-graphnode) | ja |  |
+| `distance` | Ganzzahl (int32) | nein |  |
+| `pathCertainty` | Zeichenfolge | ja |  |
+| `pathUncommitted` | Wahrheitswert | nein |  |
+| `explanation` | Zeichenfolge | ja |  |
+| `path` | Array von [`GraphEdge`](#schema-graphedge) | nein |  |
+
+### `ImpactReport` {#schema-impactreport}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `target` | [`GraphNode`](#schema-graphnode) | ja |  |
+| `includedParts` | Array von [`GraphNode`](#schema-graphnode) | nein |  |
+| `affectedProjects` | Array von Zeichenfolgen | nein |  |
+| `groups` | Array von [`ImpactGroup`](#schema-impactgroup) | nein |  |
+| `unresolvedEdges` | Array von [`GraphEdge`](#schema-graphedge) | nein |  |
+| `cycles` | Array von Arrays von Zeichenfolgen | nein |  |
+| `completeness` | [`GraphCompleteness`](#schema-graphcompleteness) | ja |  |
+| `includedCertainty` | Zeichenfolge | nein |  |
+| `mermaid` | Zeichenfolge, null zulässig | nein |  |
+| `disclaimer` | Zeichenfolge | nein |  |
+
+### `IndexProgress` {#schema-indexprogress}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `runId` | Zeichenfolge (uuid) | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `phase` | Zeichenfolge | ja |  |
+| `currentSource` | Zeichenfolge, null zulässig | nein |  |
+| `currentFile` | Zeichenfolge, null zulässig | nein |  |
+| `filesTotal` | Ganzzahl (int32) | nein |  |
+| `filesProcessed` | Ganzzahl (int32) | nein |  |
+| `embeddingsTotal` | Ganzzahl (int32) | nein |  |
+| `embeddingsDone` | Ganzzahl (int32) | nein |  |
+| `errors` | Ganzzahl (int32) | nein |  |
+| `startedAt` | Zeichenfolge (date-time) | nein |  |
+| `updatedAt` | Zeichenfolge (date-time) | nein |  |
+| `percent` | Zahl (double) | nein |  |
+
+### `IndexRunSummary` {#schema-indexrunsummary}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge (uuid) | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `status` | Zeichenfolge | ja |  |
+| `trigger` | Zeichenfolge | ja |  |
+| `fullRebuild` | Wahrheitswert | nein |  |
+| `queuedAt` | Zeichenfolge (date-time) | nein |  |
+| `startedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `finishedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `durationSeconds` | Zahl (double), null zulässig | nein |  |
+| `filesDiscovered` | Ganzzahl (int32) | nein |  |
+| `filesAdded` | Ganzzahl (int32) | nein |  |
+| `filesChanged` | Ganzzahl (int32) | nein |  |
+| `filesUnchanged` | Ganzzahl (int32) | nein |  |
+| `filesDeleted` | Ganzzahl (int32) | nein |  |
+| `filesRenamed` | Ganzzahl (int32) | nein |  |
+| `filesFailed` | Ganzzahl (int32) | nein |  |
+| `filesSkipped` | Ganzzahl (int32) | nein |  |
+| `chunksEmbedded` | Ganzzahl (int32) | nein |  |
+| `embeddingsPending` | Ganzzahl (int32) | nein |  |
+| `entitiesExtracted` | Ganzzahl (int32) | nein |  |
+| `relationsExtracted` | Ganzzahl (int32) | nein |  |
+| `summary` | Zeichenfolge, null zulässig | nein |  |
+| `error` | Zeichenfolge, null zulässig | nein |  |
+| `requestedBy` | Zeichenfolge, null zulässig | nein |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), null zulässig | nein |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `queueWaitMs` | Zahl (double), null zulässig | nein |  |
+| `scanMs` | Ganzzahl (int64) | nein |  |
+| `readMs` | Ganzzahl (int64) | nein |  |
+| `parseMs` | Ganzzahl (int64) | nein |  |
+| `storeMs` | Ganzzahl (int64) | nein |  |
+| `corpusMs` | Ganzzahl (int64) | nein |  |
+| `linkMs` | Ganzzahl (int64) | nein |  |
+| `embedMs` | Ganzzahl (int64) | nein |  |
+| `bytesRead` | Ganzzahl (int64) | nein |  |
+| `cpuTimeMs` | Ganzzahl (int64) | nein |  |
+| `cpuPercent` | Zahl (double), null zulässig | nein |  |
+| `peakWorkingSetBytes` | Ganzzahl (int64) | nein |  |
+| `filesPerSecond` | Zahl (double), null zulässig | nein |  |
+| `embeddingsPerSecond` | Zahl (double), null zulässig | nein |  |
+
+### `IndexingStatus` {#schema-indexingstatus}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projects` | Array von [`ProjectIndexingStatus`](#schema-projectindexingstatus) | nein |  |
+| `recentRuns` | Array von [`IndexRunSummary`](#schema-indexrunsummary) | nein |  |
+
+### `OutlineItem` {#schema-outlineitem}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `numbering` | Zeichenfolge, null zulässig | ja |  |
+| `title` | Zeichenfolge | ja |  |
+| `level` | Ganzzahl (int32) | ja |  |
+| `startLine` | Ganzzahl (int32) | ja |  |
+| `endLine` | Ganzzahl (int32) | ja |  |
+
+### `ProjectFailure` {#schema-projectfailure}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `reason` | Zeichenfolge | ja |  |
+
+### `ProjectFolderInfo` {#schema-projectfolderinfo}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge (uuid) | ja |  |
+| `name` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `enabled` | Wahrheitswert | nein |  |
+| `path` | Zeichenfolge, null zulässig | nein |  |
+| `gitMode` | Zeichenfolge | ja |  |
+| `gitRef` | Zeichenfolge, null zulässig | nein |  |
+| `scope` | Zeichenfolge | nein |  |
+| `lastIndexedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `lastIndexedBranch` | Zeichenfolge, null zulässig | nein |  |
+| `lastIndexedCommit` | Zeichenfolge, null zulässig | nein |  |
+
+### `ProjectIndexingStatus` {#schema-projectindexingstatus}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `running` | Wahrheitswert | nein |  |
+| `progress` | [`IndexProgress`](#schema-indexprogress), null zulässig | nein |  |
+| `lastRun` | [`IndexRunSummary`](#schema-indexrunsummary), null zulässig | nein |  |
+| `lastSuccessfulRun` | [`IndexRunSummary`](#schema-indexrunsummary), null zulässig | nein |  |
+| `queuedRuns` | Ganzzahl (int32) | nein |  |
+| `documents` | Ganzzahl (int64) | nein |  |
+| `embeddedChunks` | Ganzzahl (int64) | nein |  |
+| `chunks` | Ganzzahl (int64) | nein |  |
+| `unresolvedRelations` | Ganzzahl (int64) | nein |  |
+| `recentProblems` | Array von [`DiagnosticSummary`](#schema-diagnosticsummary) | nein |  |
+
+### `ProjectInformation` {#schema-projectinformation}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `name` | Zeichenfolge | ja |  |
+| `description` | Zeichenfolge, null zulässig | nein |  |
+| `enabled` | Wahrheitswert | nein |  |
+| `indexingMode` | Zeichenfolge | nein |  |
+| `folders` | Array von [`ProjectFolderInfo`](#schema-projectfolderinfo) | nein |  |
+| `linkedProjects` | Array von Zeichenfolgen | nein |  |
+| `documents` | Ganzzahl (int64) | nein |  |
+| `chunks` | Ganzzahl (int64) | nein |  |
+| `entities` | Ganzzahl (int64) | nein |  |
+| `relations` | Ganzzahl (int64) | nein |  |
+| `unresolvedRelations` | Ganzzahl (int64) | nein |  |
+| `embeddedChunks` | Ganzzahl (int64) | nein |  |
+| `documentsByKind` | Zuordnung von Zeichenfolgen zu Ganzzahlen (int64) | nein |  |
+| `entitiesByKind` | Zuordnung von Zeichenfolgen zu Ganzzahlen (int64) | nein |  |
+| `relationsByCertainty` | Zuordnung von Zeichenfolgen zu Ganzzahlen (int64) | nein |  |
+| `lastIndexedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `lastRunStatus` | Zeichenfolge, null zulässig | nein |  |
+| `embeddingModel` | Zeichenfolge, null zulässig | nein |  |
+| `storage` | Zeichenfolge, null zulässig | nein |  |
+| `subProjects` | [`SubProjectsSummary`](#schema-subprojectssummary), null zulässig | nein |  |
+
+### `RelatedEntitySummary` {#schema-relatedentitysummary}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `key` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `name` | Zeichenfolge | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `documentId` | Ganzzahl (int64) | ja |  |
+| `location` | Zeichenfolge | ja |  |
+| `relations` | Array von Zeichenfolgen | ja |  |
+
+### `RelationshipItem` {#schema-relationshipitem}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `kind` | Zeichenfolge | ja |  |
+| `direction` | Zeichenfolge | ja |  |
+| `otherKey` | Zeichenfolge | ja |  |
+| `otherName` | Zeichenfolge, null zulässig | nein |  |
+| `otherKind` | Zeichenfolge, null zulässig | nein |  |
+| `certainty` | Zeichenfolge | ja |  |
+| `resolution` | Zeichenfolge | ja |  |
+| `evidence` | [`EntityLocation`](#schema-entitylocation) | ja |  |
+| `description` | Zeichenfolge, null zulässig | nein |  |
+| `crossProject` | Wahrheitswert | nein |  |
+| `uncommittedOnly` | Wahrheitswert | nein |  |
+| `localOnly` | Wahrheitswert | nein |  |
+
+### `SearchResponse` {#schema-searchresponse}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `query` | Zeichenfolge | ja |  |
+| `modeRequested` | Zeichenfolge | ja |  |
+| `modeUsed` | Zeichenfolge | ja |  |
+| `page` | Ganzzahl (int32) | nein |  |
+| `pageSize` | Ganzzahl (int32) | nein |  |
+| `totalResults` | Ganzzahl (int32) | nein |  |
+| `hasMore` | Wahrheitswert | nein |  |
+| `projectsSearched` | Array von Zeichenfolgen | nein |  |
+| `results` | Array von [`SearchResultItem`](#schema-searchresultitem) | nein |  |
+| `relatedEntities` | Array von [`RelatedEntitySummary`](#schema-relatedentitysummary) | nein |  |
+| `warnings` | Array von Zeichenfolgen | nein |  |
+| `elapsedMs` | Ganzzahl (int64) | nein |  |
+| `projects` | Array von [`SearchedProject`](#schema-searchedproject) | nein |  |
+| `failedProjects` | Array von [`ProjectFailure`](#schema-projectfailure) | nein |  |
+| `partial` | Wahrheitswert | nein |  |
+
+### `SearchResultItem` {#schema-searchresultitem}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `documentId` | Ganzzahl (int64) | ja |  |
+| `chunkId` | Ganzzahl (int64) | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `source` | Zeichenfolge | ja |  |
+| `path` | Zeichenfolge | ja |  |
+| `title` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `headingPath` | Zeichenfolge, null zulässig | nein |  |
+| `startLine` | Ganzzahl (int32) | nein |  |
+| `endLine` | Ganzzahl (int32) | nein |  |
+| `excerpt` | Zeichenfolge | ja |  |
+| `excerptStartLine` | Ganzzahl (int32) | nein |  |
+| `excerptEndLine` | Ganzzahl (int32) | nein |  |
+| `score` | Zahl (double) | nein |  |
+| `matchedBy` | Zeichenfolge | ja |  |
+| `branch` | Zeichenfolge, null zulässig | nein |  |
+| `commit` | Zeichenfolge, null zulässig | nein |  |
+| `uncommitted` | Wahrheitswert | nein |  |
+| `scope` | Zeichenfolge | nein |  |
+| `otherMatchesInDocument` | Ganzzahl (int32) | nein |  |
+| `projectName` | Zeichenfolge, null zulässig | nein |  |
+| `storage` | Zeichenfolge, null zulässig | nein |  |
+| `citation` | Zeichenfolge, null zulässig | nein |  |
+| `alsoFoundIn` | Array von [`DuplicateLocation`](#schema-duplicatelocation) | nein |  |
+
+### `SearchedProject` {#schema-searchedproject}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge | ja |  |
+| `name` | Zeichenfolge, null zulässig | nein |  |
+| `storage` | Zeichenfolge, null zulässig | nein |  |
+| `status` | Zeichenfolge | ja |  |
+| `error` | Zeichenfolge, null zulässig | nein |  |
+
+### `SubProjectBrief` {#schema-subprojectbrief}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `name` | Zeichenfolge | ja |  |
+| `type` | Zeichenfolge | ja |  |
+| `ecosystem` | Zeichenfolge | ja |  |
+
+### `SubProjectsSummary` {#schema-subprojectssummary}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `count` | Ganzzahl (int32) | nein |  |
+| `items` | Array von [`SubProjectBrief`](#schema-subprojectbrief) | nein |  |
+| `hint` | Zeichenfolge | nein |  |
+
+### `TableColumnInfo` {#schema-tablecolumninfo}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `name` | Zeichenfolge | ja |  |
+| `dataType` | Zeichenfolge, null zulässig | nein |  |
+| `nullable` | Wahrheitswert, null zulässig | nein |  |
+| `primaryKey` | Wahrheitswert | nein |  |
+| `foreignKey` | Wahrheitswert | nein |  |
+| `references` | Zeichenfolge, null zulässig | nein |  |
+| `description` | Zeichenfolge, null zulässig | nein |  |
+| `sources` | Array von Zeichenfolgen | nein |  |
+
+### `TableDetails` {#schema-tabledetails}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `table` | [`EntitySummary`](#schema-entitysummary) | ja |  |
+| `definitions` | Array von [`EntityDefinition`](#schema-entitydefinition) | nein |  |
+| `columns` | Array von [`TableColumnInfo`](#schema-tablecolumninfo) | nein |  |
+| `foreignKeys` | Array von [`RelationshipItem`](#schema-relationshipitem) | nein |  |
+| `referencedBy` | Array von [`RelationshipItem`](#schema-relationshipitem) | nein |  |
+| `indexes` | Array von [`RelationshipItem`](#schema-relationshipitem) | nein |  |
+| `triggers` | Array von [`RelationshipItem`](#schema-relationshipitem) | nein |  |
+| `usedBy` | Array von [`RelationshipItem`](#schema-relationshipitem) | nein |  |
+| `documentation` | Array von [`RelationshipItem`](#schema-relationshipitem) | nein |  |
+| `notes` | Array von Zeichenfolgen | nein |  |
+
+{/* END GENERATED API REFERENCE */}
