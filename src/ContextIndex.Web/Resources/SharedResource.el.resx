@@ -220,12 +220,12 @@
   <data name="DurMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
   <data name="DurLatencySeconds" xml:space="preserve"><value>{0} δευτ.</value></data>
   <data name="Why" xml:space="preserve"><value>Γιατί</value></data>
-  <data name="VectorStore" xml:space="preserve"><value>Χώρος αποθήκευσης διανυσμάτων</value></data>
+  <data name="VectorStore" xml:space="preserve"><value>Αποθήκη διανυσμάτων</value></data>
   <data name="Value" xml:space="preserve"><value>Τιμή</value></data>
   <data name="UserMenuFor" xml:space="preserve"><value>Μενού λογαριασμού για {0}</value></data>
   <data name="Updated" xml:space="preserve"><value>Ενημερώθηκε</value></data>
   <data name="TryAgain" xml:space="preserve"><value>Δοκιμάστε ξανά</value></data>
-  <data name="SystemHealth" xml:space="preserve"><value>Κατάσταση υγείας συστήματος</value></data>
+  <data name="SystemHealth" xml:space="preserve"><value>Υγεία συστήματος</value></data>
   <data name="SwitchToLightTheme" xml:space="preserve"><value>Μετάβαση σε φωτεινό θέμα</value></data>
   <data name="SwitchToDarkTheme" xml:space="preserve"><value>Μετάβαση σε σκοτεινό θέμα</value></data>
   <data name="SwitchProject" xml:space="preserve"><value>Αλλαγή έργου</value></data>
@@ -570,7 +570,7 @@
   <data name="DangerZone" xml:space="preserve"><value>Επικίνδυνη ζώνη</value></data>
   <data name="DataDirectory" xml:space="preserve"><value>Κατάλογος δεδομένων</value></data>
   <data name="DataType" xml:space="preserve"><value>Τύπος δεδομένων</value></data>
-  <data name="DatabaseHealth" xml:space="preserve"><value>Κατάσταση υγείας βάσης δεδομένων</value></data>
+  <data name="DatabaseHealth" xml:space="preserve"><value>Υγεία βάσης δεδομένων</value></data>
   <data name="DatabaseLocked" xml:space="preserve"><value>Η βάση δεδομένων ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος) και δεν μπορεί να αλλάξει εδώ.</value></data>
   <data name="DatabaseProvider" xml:space="preserve"><value>Πάροχος βάσης δεδομένων</value></data>
   <data name="DatabaseSelectionSaved" xml:space="preserve"><value>Η επιλογή αποθηκεύτηκε. Επανεκκινήστε το ContextIndex και, στη συνέχεια, ευρετηριάστε ξανά όλα τα έργα – τα υπάρχοντα δεδομένα δεν μεταφέρονται.</value></data>
@@ -583,12 +583,12 @@
   <data name="DefaultSearchMode" xml:space="preserve"><value>Προεπιλεγμένη λειτουργία αναζήτησης</value></data>
   <data name="Definitions" xml:space="preserve"><value>Ορισμοί</value></data>
   <data name="DeleteNamed" xml:space="preserve"><value>Διαγραφή {0}</value></data>
-  <data name="DeleteProfileConfirm" xml:space="preserve"><value>Διαγραφή του προφίλ ενσωματώσεων "{0}"; Τα διανύσματά του αφαιρούνται στην επόμενη εκτέλεση ευρετηρίασης.</value></data>
+  <data name="DeleteProfileConfirm" xml:space="preserve"><value>Διαγραφή του προφίλ ενσωματώσεων «{0}»; Τα διανύσματά του αφαιρούνται στην επόμενη εκτέλεση ευρετηρίασης.</value></data>
   <data name="DeleteProject" xml:space="preserve"><value>Διαγραφή έργου</value></data>
-  <data name="DeleteProjectConfirm" xml:space="preserve"><value>Διαγραφή του έργου "{0}" και όλων των δεδομένων ευρετηρίου του; Τα αρχικά αρχεία πηγών και τα αποθετήρια δεν αγγίζονται ποτέ.</value></data>
+  <data name="DeleteProjectConfirm" xml:space="preserve"><value>Διαγραφή του έργου «{0}» και όλων των δεδομένων ευρετηρίου του; Τα αρχικά αρχεία πηγών και τα αποθετήρια δεν αγγίζονται ποτέ.</value></data>
   <data name="DeleteProjectHint" xml:space="preserve"><value>Αφαιρεί τη διαμόρφωση του έργου και τα ευρετηριασμένα δεδομένα του. Οι φάκελοι πηγών και τα αποθετήρια είναι μόνο για ανάγνωση για το ContextIndex και δεν τροποποιούνται ούτε διαγράφονται ποτέ.</value></data>
   <data name="DeleteProjectNamed" xml:space="preserve"><value>Διαγραφή έργου {0}</value></data>
-  <data name="DeleteUserConfirm" xml:space="preserve"><value>Διαγραφή του χρήστη "{0}"; Τα κλειδιά API του ανακαλούνται.</value></data>
+  <data name="DeleteUserConfirm" xml:space="preserve"><value>Διαγραφή του χρήστη «{0}»; Τα κλειδιά API του ανακαλούνται.</value></data>
   <data name="DependencyGraphOf" xml:space="preserve"><value>Γράφος εξαρτήσεων του {0}</value></data>
   <data name="DeploymentMode" xml:space="preserve"><value>Λειτουργία ανάπτυξης</value></data>
   <data name="Depth" xml:space="preserve"><value>Βάθος</value></data>
@@ -636,7 +636,7 @@
   <data name="EditProfile" xml:space="preserve"><value>Επεξεργασία προφίλ ενσωματώσεων</value></data>
   <data name="EditUser" xml:space="preserve"><value>Επεξεργασία χρήστη</value></data>
   <data name="ElapsedMs" xml:space="preserve"><value>{0} ms</value></data>
-  <data name="Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
   <data name="Embedded" xml:space="preserve"><value>Με ενσωμάτωση</value></data>
   <data name="EmbeddingModelsSubtitle" xml:space="preserve"><value>Τοπικά μοντέλα ενσωματώσεων και μοντέλα σε διακομιστή για σημασιολογική αναζήτηση.</value></data>
   <data name="EmbeddingProfile" xml:space="preserve"><value>Προφίλ ενσωματώσεων</value></data>
@@ -782,7 +782,7 @@
   <data name="IntervalMinutes" xml:space="preserve"><value>Διάστημα (λεπτά)</value></data>
   <data name="IntervalMinutesHint" xml:space="preserve"><value>Κενό = προεπιλογή συστήματος</value></data>
   <data name="IpAddress" xml:space="preserve"><value>Διεύθυνση IP</value></data>
-  <data name="KeyRevoked" xml:space="preserve"><value>Το κλειδί API "{0}" ανακλήθηκε.</value></data>
+  <data name="KeyRevoked" xml:space="preserve"><value>Το κλειδί API «{0}» ανακλήθηκε.</value></data>
   <data name="Keys" xml:space="preserve"><value>Κλειδιά</value></data>
   <data name="KindCode" xml:space="preserve"><value>Κώδικας</value></data>
   <data name="KindDocumentation" xml:space="preserve"><value>Τεκμηρίωση</value></data>
@@ -928,11 +928,11 @@
   <data name="ProcessUptime" xml:space="preserve"><value>Χρόνος λειτουργίας</value></data>
   <data name="Processors" xml:space="preserve"><value>Επεξεργαστές</value></data>
   <data name="Profile" xml:space="preserve"><value>Προφίλ</value></data>
-  <data name="ProfileDeleted" xml:space="preserve"><value>Το προφίλ "{0}" διαγράφηκε.</value></data>
+  <data name="ProfileDeleted" xml:space="preserve"><value>Το προφίλ «{0}» διαγράφηκε.</value></data>
   <data name="ProfileDisabledOrMissing" xml:space="preserve"><value>Το προφίλ είναι απενεργοποιημένο ή δεν υπάρχει.</value></data>
   <data name="ProfileFacts" xml:space="preserve"><value>{0} διαστάσεις · {1} tokens · παρτίδα {2}</value></data>
   <data name="ProfileId" xml:space="preserve"><value>Id προφίλ</value></data>
-  <data name="ProfileIdExists" xml:space="preserve"><value>Υπάρχει ήδη προφίλ με id "{0}".</value></data>
+  <data name="ProfileIdExists" xml:space="preserve"><value>Υπάρχει ήδη προφίλ με id «{0}».</value></data>
   <data name="ProfileIdHint" xml:space="preserve"><value>Πεζά λατινικά γράμματα, ψηφία, '-', '_' ή '.'</value></data>
   <data name="ProfileIdInvalid" xml:space="preserve"><value>Το id προφίλ μπορεί να περιέχει μόνο γράμματα, ψηφία, '-', '_' και '.'.</value></data>
   <data name="ProfileSaved" xml:space="preserve"><value>Το προφίλ ενσωματώσεων αποθηκεύτηκε.</value></data>
@@ -940,11 +940,11 @@
   <data name="ProfileTestResult" xml:space="preserve"><value>{0} · δείγμα ενσωμάτωσης με {1} διαστάσεις</value></data>
   <data name="ProjectAccess" xml:space="preserve"><value>Πρόσβαση σε έργα</value></data>
   <data name="ProjectCreated" xml:space="preserve"><value>Το έργο δημιουργήθηκε. Στη συνέχεια, προσθέστε φακέλους πηγών.</value></data>
-  <data name="ProjectDeleted" xml:space="preserve"><value>Το έργο "{0}" διαγράφηκε. Τα αρχεία πηγών δεν αγγίχτηκαν.</value></data>
+  <data name="ProjectDeleted" xml:space="preserve"><value>Το έργο «{0}» διαγράφηκε. Τα αρχεία πηγών δεν αγγίχτηκαν.</value></data>
   <data name="ProjectId" xml:space="preserve"><value>Id έργου</value></data>
   <data name="ProjectIdHint" xml:space="preserve"><value>Πεζά λατινικά γράμματα, ψηφία, '-' ή '_'. Δεν μπορεί να αλλάξει αργότερα.</value></data>
   <data name="ProjectIdImmutable" xml:space="preserve"><value>Το id δεν μπορεί να αλλάξει.</value></data>
-  <data name="ProjectNotFound" xml:space="preserve"><value>Το έργο "{0}" δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</value></data>
+  <data name="ProjectNotFound" xml:space="preserve"><value>Το έργο «{0}» δεν βρέθηκε ή δεν έχετε πρόσβαση σε αυτό.</value></data>
   <data name="ProjectPermissions" xml:space="preserve"><value>Δικαιώματα έργων</value></data>
   <data name="ProjectPermissionsHint" xml:space="preserve"><value>Παραχωρήστε πρόσβαση ανάγνωσης ή διαχείρισης ανά έργο (ή * για όλα τα έργα) σε χρήστες, ρόλους ή ομάδες του παρόχου ταυτότητας. Ο ρόλος ενός χρήστη θέτει το ανώτατο όριο κάθε παραχώρησης: η διαχείριση ισχύει μόνο για συντηρητές και για αναγνώστες ισχύει ως ανάγνωση, και μέσω ομάδων.</value></data>
   <data name="ProjectReadOnly" xml:space="preserve"><value>Μπορείτε να διαβάσετε αυτό το έργο, αλλά όχι να αλλάξετε τη διαμόρφωσή του.</value></data>
@@ -985,7 +985,7 @@
   <data name="RemoteUrlHint" xml:space="preserve"><value>https://, ssh://, git@host:path ή file://</value></data>
   <data name="Remove" xml:space="preserve"><value>Αφαίρεση</value></data>
   <data name="RemoveFolder" xml:space="preserve"><value>Αφαίρεση φακέλου</value></data>
-  <data name="RemoveFolderConfirm" xml:space="preserve"><value>Αφαίρεση του φακέλου "{0}"; Τα ευρετηριασμένα δεδομένα του διαγράφονται κατά την αποθήκευση. Ο ίδιος ο φάκελος δεν αγγίζεται.</value></data>
+  <data name="RemoveFolderConfirm" xml:space="preserve"><value>Αφαίρεση του φακέλου «{0}»; Τα ευρετηριασμένα δεδομένα του διαγράφονται κατά την αποθήκευση. Ο ίδιος ο φάκελος δεν αγγίζεται.</value></data>
   <data name="RemoveLink" xml:space="preserve"><value>Αφαίρεση σύνδεσης</value></data>
   <data name="RenderDiagram" xml:space="preserve"><value>Απόδοση διαγράμματος</value></data>
   <data name="ReportsSubtitle" xml:space="preserve"><value>Στατιστικά γνώσης, ευρετηρίασης και χρήσης· εξαγωγή ως HTML ή PDF.</value></data>
@@ -999,12 +999,12 @@
   <data name="RestoreDefaults" xml:space="preserve"><value>Επαναφορά προεπιλογών</value></data>
   <data name="RestoreDefaultsConfirm" xml:space="preserve"><value>Φόρτωση των προεπιλεγμένων τιμών στη φόρμα; Τίποτα δεν αποθηκεύεται μέχρι να κάνετε κλικ στην Αποθήκευση.</value></data>
   <data name="Result" xml:space="preserve"><value>Αποτέλεσμα</value></data>
-  <data name="ResultsSummary" xml:space="preserve"><value>{0, plural, one {# αποτέλεσμα} other {# αποτελέσματα}} για "{1}"</value></data>
+  <data name="ResultsSummary" xml:space="preserve"><value>{0, plural, one {# αποτέλεσμα} other {# αποτελέσματα}} για «{1}»</value></data>
   <data name="ReviewedPluginHash" xml:space="preserve"><value>&lt;SHA-256 του ελεγμένου συγκροτήματος προσθέτου&gt;</value></data>
   <data name="Revision" xml:space="preserve"><value>Αναθεώρηση</value></data>
   <data name="RevisionHint" xml:space="preserve"><value>Μέρος της ταυτότητας του διανυσματικού χώρου</value></data>
   <data name="Revoke" xml:space="preserve"><value>Ανάκληση</value></data>
-  <data name="RevokeKeyConfirm" xml:space="preserve"><value>Ανάκληση του κλειδιού API "{0}" ({1}…); Οι πελάτες που το χρησιμοποιούν χάνουν αμέσως την πρόσβαση.</value></data>
+  <data name="RevokeKeyConfirm" xml:space="preserve"><value>Ανάκληση του κλειδιού API «{0}» ({1}…); Οι πελάτες που το χρησιμοποιούν χάνουν αμέσως την πρόσβαση.</value></data>
   <data name="RevokeKeyNamed" xml:space="preserve"><value>Ανάκληση {0}</value></data>
   <data name="RevokePermissionConfirm" xml:space="preserve"><value>Ανάκληση του δικαιώματος του {0} στο {1};</value></data>
   <data name="Revoked" xml:space="preserve"><value>Ανακλήθηκε</value></data>
@@ -1232,7 +1232,7 @@
   <data name="PluginApprovalNoFile" xml:space="preserve"><value>Δεν υπάρχει αντίστοιχο αρχείο στον κατάλογο προσθέτων.</value></data>
   <data name="PluginNoApprovals" xml:space="preserve"><value>Κανένα πρόσθετο δεν είναι εγκεκριμένο.</value></data>
   <data name="PluginApproveTitle" xml:space="preserve"><value>Έγκριση προσθέτου</value></data>
-  <data name="PluginConfirmIdLabel" xml:space="preserve"><value>Πληκτρολογήστε το id του προσθέτου "{0}" για επιβεβαίωση</value></data>
+  <data name="PluginConfirmIdLabel" xml:space="preserve"><value>Πληκτρολογήστε το id του προσθέτου «{0}» για επιβεβαίωση</value></data>
   <data name="PluginConfirmIdHint" xml:space="preserve"><value>Η έγκριση καλύπτει ακριβώς τα hash που εμφανίζονται παραπάνω.</value></data>
   <data name="PluginApprovalNote" xml:space="preserve"><value>Σημείωση (προαιρετικά, π.χ. αναφορά ελέγχου)</value></data>
   <data name="PluginApproveAndActivate" xml:space="preserve"><value>Έγκριση και ενεργοποίηση</value></data>
@@ -1284,7 +1284,7 @@
   <data name="WorktreeMixingAutomatic" xml:space="preserve"><value>Αυτόματα (τρέχουσα: {0})</value></data>
   <data name="WorktreeMixingWarn" xml:space="preserve"><value>Να επιτρέπεται με προειδοποίηση</value></data>
   <data name="WorktreeMixingBlock" xml:space="preserve"><value>Αποκλεισμός</value></data>
-  <data name="WorktreeMixingBlocked" xml:space="preserve"><value>Οι φάκελοι {0} είναι διαφορετικά worktrees ή κλάδοι ({1}) του ίδιου αποθετηρίου Git. Αυτός ο διακομιστής αποκλείει την ανάμειξή τους σε ένα έργο: το έργο δεν μπορεί να αποθηκευτεί και δεν ευρετηριάζεται. Χρησιμοποιήστε χωριστά έργα, ευρετηριάστε τον άλλο κλάδο με λειτουργία Git "Ref" ή απενεργοποιήστε έναν από τους φακέλους.</value></data>
+  <data name="WorktreeMixingBlocked" xml:space="preserve"><value>Οι φάκελοι {0} είναι διαφορετικά worktrees ή κλάδοι ({1}) του ίδιου αποθετηρίου Git. Αυτός ο διακομιστής αποκλείει την ανάμειξή τους σε ένα έργο: το έργο δεν μπορεί να αποθηκευτεί και δεν ευρετηριάζεται. Χρησιμοποιήστε χωριστά έργα, ευρετηριάστε τον άλλο κλάδο με λειτουργία Git «Ref» ή απενεργοποιήστε έναν από τους φακέλους.</value></data>
   <data name="Svc_ProjectIdInvalid" xml:space="preserve"><value>Χρησιμοποιήστε 1-63 πεζά λατινικά γράμματα, ψηφία, '-' ή '_' (με αρχικό γράμμα ή ψηφίο).</value></data>
   <data name="Svc_ProjectNameRequired" xml:space="preserve"><value>Απαιτείται όνομα 1-120 χαρακτήρων.</value></data>
   <data name="Svc_ProjectDescriptionTooLong" xml:space="preserve"><value>Η περιγραφή περιορίζεται σε 2000 χαρακτήρες.</value></data>
@@ -1469,12 +1469,12 @@
   <data name="SampledAt" xml:space="preserve"><value>Δείγμα {0}</value></data>
   <data name="AutoRefreshOn" xml:space="preserve"><value>αυτόματη ανανέωση κάθε {0} s (σε παύση όσο η καρτέλα είναι κρυφή)</value></data>
   <data name="AutoRefreshOff" xml:space="preserve"><value>η αυτόματη ανανέωση είναι σε παύση</value></data>
-  <data name="HostCpu" xml:space="preserve"><value>CPU κεντρικού υπολογιστή</value></data>
+  <data name="HostCpu" xml:space="preserve"><value>CPU συστήματος</value></data>
   <data name="ProcessCpu" xml:space="preserve"><value>CPU του ContextIndex</value></data>
   <data name="ProcessCpuHint" xml:space="preserve"><value>Ποσοστό όλων των λογικών επεξεργαστών</value></data>
   <data name="CoresSummary" xml:space="preserve"><value>{0, plural, one {# φυσικός} other {# φυσικοί}} · {1, plural, one {# λογικός πυρήνας} other {# λογικοί πυρήνες}}</value></data>
-  <data name="HostMemory" xml:space="preserve"><value>Μνήμη κεντρικού υπολογιστή</value></data>
-  <data name="HostMemoryUsed" xml:space="preserve"><value>Χρησιμοποιούμενη μνήμη κεντρικού υπολογιστή</value></data>
+  <data name="HostMemory" xml:space="preserve"><value>Μνήμη συστήματος</value></data>
+  <data name="HostMemoryUsed" xml:space="preserve"><value>Χρησιμοποιούμενη μνήμη συστήματος</value></data>
   <data name="ProcessMemory" xml:space="preserve"><value>Μνήμη του ContextIndex</value></data>
   <data name="GcHeapHint" xml:space="preserve"><value>Διαχειριζόμενος σωρός {0}</value></data>
   <data name="DiskFree" xml:space="preserve"><value>Ελεύθερος χώρος δίσκου</value></data>
@@ -1496,7 +1496,7 @@
   <data name="ResourceHistoryResolution" xml:space="preserve"><value>Ένα σημείο ανά {0} · εγκατάσταση {1}.</value></data>
   <data name="ResourceHistoryLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση του ιστορικού πόρων.</value></data>
   <data name="ContainerMemory" xml:space="preserve"><value>Μνήμη κοντέινερ</value></data>
-  <data name="DiskThroughput" xml:space="preserve"><value>Ρυθμαπόδοση δίσκου (κεντρικός υπολογιστής)</value></data>
+  <data name="DiskThroughput" xml:space="preserve"><value>Ρυθμαπόδοση δίσκου (σύστημα)</value></data>
   <data name="DiskThroughputUnavailable" xml:space="preserve"><value>Δεν υπάρχουν δείγματα ρυθμαπόδοσης δίσκου (δεν είναι διαθέσιμα σε όλες τις πλατφόρμες).</value></data>
   <data name="DiskRead" xml:space="preserve"><value>Ανάγνωση</value></data>
   <data name="DiskWrite" xml:space="preserve"><value>Εγγραφή</value></data>
@@ -1507,8 +1507,8 @@
   <data name="PhysicalCores" xml:space="preserve"><value>Φυσικοί πυρήνες</value></data>
   <data name="LogicalCores" xml:space="preserve"><value>Λογικοί πυρήνες</value></data>
   <data name="Architecture" xml:space="preserve"><value>Αρχιτεκτονική</value></data>
-  <data name="HostTotal" xml:space="preserve"><value>Σύνολο κεντρικού υπολογιστή</value></data>
-  <data name="HostAvailable" xml:space="preserve"><value>Διαθέσιμη στον κεντρικό υπολογιστή</value></data>
+  <data name="HostTotal" xml:space="preserve"><value>Σύνολο συστήματος</value></data>
+  <data name="HostAvailable" xml:space="preserve"><value>Διαθέσιμη στο σύστημα</value></data>
   <data name="ProcessWorkingSet" xml:space="preserve"><value>Σύνολο εργασίας διεργασίας</value></data>
   <data name="ProcessPrivateBytes" xml:space="preserve"><value>Ιδιωτικά bytes διεργασίας</value></data>
   <data name="GcHeap" xml:space="preserve"><value>Διαχειριζόμενος σωρός</value></data>
@@ -1516,7 +1516,7 @@
   <data name="DiskAndStorage" xml:space="preserve"><value>Δίσκος και αποθηκευτικός χώρος</value></data>
   <data name="DataVolume" xml:space="preserve"><value>Τόμος καταλόγου δεδομένων</value></data>
   <data name="Capacity" xml:space="preserve"><value>Χωρητικότητα</value></data>
-  <data name="HostDiskIo" xml:space="preserve"><value>I/O δίσκου κεντρικού υπολογιστή</value></data>
+  <data name="HostDiskIo" xml:space="preserve"><value>I/O δίσκου συστήματος</value></data>
   <data name="ProcessDiskIo" xml:space="preserve"><value>I/O διεργασίας</value></data>
   <data name="DatabaseIndexSize" xml:space="preserve"><value>Μέγεθος βάσης δεδομένων και ευρετηρίου</value></data>
   <data name="ContainerLimits" xml:space="preserve"><value>Όρια κοντέινερ</value></data>
@@ -1622,7 +1622,7 @@
   <data name="PhaseTimingsHint" xml:space="preserve"><value>Χρόνος που δαπανήθηκε σε κάθε φάση της διοχέτευσης.</value></data>
   <data name="PhaseScanMs" xml:space="preserve"><value>Σάρωση</value></data>
   <data name="PhaseReadMs" xml:space="preserve"><value>Ανάγνωση</value></data>
-  <data name="PhaseParseMs" xml:space="preserve"><value>Συντακτική ανάλυση και ανάλυση</value></data>
+  <data name="PhaseParseMs" xml:space="preserve"><value>Parsing και ανάλυση</value></data>
   <data name="PhaseStoreMs" xml:space="preserve"><value>Αποθήκευση</value></data>
   <data name="PhaseCorpusMs" xml:space="preserve"><value>Ανάλυση σώματος κειμένων</value></data>
   <data name="PhaseLinkMs" xml:space="preserve"><value>Σύνδεση</value></data>
@@ -1751,7 +1751,7 @@
   <data name="AllAuthMethods" xml:space="preserve"><value>Όλες οι μέθοδοι</value></data>
   <data name="AuthMethodCookie" xml:space="preserve"><value>Συνεδρία προγράμματος περιήγησης</value></data>
   <data name="AuthMethodApiKey" xml:space="preserve"><value>Κλειδί API</value></data>
-  <data name="AuthMethodOAuth" xml:space="preserve"><value>Token πρόσβασης OAuth</value></data>
+  <data name="AuthMethodOAuth" xml:space="preserve"><value>Token OAuth</value></data>
   <data name="AuthMethodLocal" xml:space="preserve"><value>Τοπικά (stdio)</value></data>
   <data name="AuthMethodOther" xml:space="preserve"><value>Άλλη</value></data>
   <data name="CallerUser" xml:space="preserve"><value>Χρήστης {0}</value></data>
@@ -1791,7 +1791,7 @@
   <data name="LatencyByChannel" xml:space="preserve"><value>Καθυστέρηση ανά κανάλι</value></data>
   <data name="TopZeroResultQueries" xml:space="preserve"><value>Συχνότερα ερωτήματα χωρίς αποτελέσματα</value></data>
   <data name="QueryTextNotRecorded" xml:space="preserve"><value>Το κείμενο των ερωτημάτων δεν καταγράφεται</value></data>
-  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Ενεργοποιήστε την επιλογή "{0}" στις ρυθμίσεις συστήματος για να βλέπετε τα ερωτήματα χωρίς αποτελέσματα (διατηρούνται μόνο για τη διαμορφωμένη περίοδο διατήρησης).</value></data>
+  <data name="QueryTextNotRecordedHint" xml:space="preserve"><value>Ενεργοποιήστε την επιλογή «{0}» στις ρυθμίσεις συστήματος για να βλέπετε τα ερωτήματα χωρίς αποτελέσματα (διατηρούνται μόνο για τη διαμορφωμένη περίοδο διατήρησης).</value></data>
   <data name="ReferenceQueries" xml:space="preserve"><value>Ερωτήματα αναφοράς</value></data>
   <data name="ReferenceQueriesHint" xml:space="preserve"><value>Ερωτήματα μαζί με το έγγραφο που πρέπει να βρεθεί· αξιολογούνται έναντι του ζωντανού ευρετηρίου (κατάταξη στα 10 πρώτα).</value></data>
   <data name="EvaluateNow" xml:space="preserve"><value>Αξιολόγηση τώρα</value></data>
@@ -1811,7 +1811,7 @@
   <data name="ReferenceEvaluationDone" xml:space="preserve"><value>Τα ερωτήματα αναφοράς αξιολογήθηκαν.</value></data>
   <data name="DeleteReferenceQuery" xml:space="preserve"><value>Διαγραφή ερωτήματος αναφοράς {0}</value></data>
   <data name="DeleteReferenceQueryTitle" xml:space="preserve"><value>Διαγραφή ερωτήματος αναφοράς</value></data>
-  <data name="DeleteReferenceQueryConfirm" xml:space="preserve"><value>Διαγραφή του ερωτήματος αναφοράς "{0}";</value></data>
+  <data name="DeleteReferenceQueryConfirm" xml:space="preserve"><value>Διαγραφή του ερωτήματος αναφοράς «{0}»;</value></data>
   <data name="LastRank" xml:space="preserve"><value>Τελευταία κατάταξη</value></data>
   <data name="LastLatency" xml:space="preserve"><value>Τελευταία καθυστέρηση</value></data>
   <data name="LastEvaluated" xml:space="preserve"><value>Τελευταία αξιολόγηση</value></data>
@@ -1862,8 +1862,8 @@
   <data name="AlertThresholds" xml:space="preserve"><value>Όρια ειδοποιήσεων</value></data>
   <data name="AlertThresholdsHint" xml:space="preserve"><value>Αξιολογούνται κάθε λεπτό· οι ειδοποιήσεις επιλύονται αυτόματα όταν η συνθήκη πάψει να ισχύει.</value></data>
   <data name="AlertsEnabled" xml:space="preserve"><value>Έκδοση ειδοποιήσεων</value></data>
-  <data name="CpuWarning" xml:space="preserve"><value>CPU κεντρικού υπολογιστή (μέσος όρος 5 λεπτών)</value></data>
-  <data name="MemoryWarning" xml:space="preserve"><value>Μνήμη κεντρικού υπολογιστή</value></data>
+  <data name="CpuWarning" xml:space="preserve"><value>CPU συστήματος (μέσος όρος 5 λεπτών)</value></data>
+  <data name="MemoryWarning" xml:space="preserve"><value>Μνήμη συστήματος</value></data>
   <data name="DiskFreeWarning" xml:space="preserve"><value>Ελεύθερος χώρος δίσκου κάτω από</value></data>
   <data name="ApiErrorRateWarning" xml:space="preserve"><value>Ποσοστό σφαλμάτων HTTP API (15 λεπ.)</value></data>
   <data name="ApiErrorMinimumRequests" xml:space="preserve"><value>Ελάχιστα αιτήματα για το ποσοστό σφαλμάτων</value></data>
@@ -1946,7 +1946,7 @@
   <data name="ReembedProfileNamed" xml:space="preserve"><value>Δημιουργία νέων ενσωματώσεων για τα έργα του {0} τώρα</value></data>
   <data name="ReembedQueued" xml:space="preserve"><value>{0, plural, one {Τέθηκε σε αναμονή # εκτέλεση ευρετηρίασης.} other {Τέθηκαν σε αναμονή # εκτελέσεις ευρετηρίασης.}}</value></data>
   <data name="UseModelTitle" xml:space="preserve"><value>Χρήση του {0}</value></data>
-  <data name="UseModelProfileNote" xml:space="preserve"><value>Δημιουργεί ή ενημερώνει το προφίλ ενσωματώσεων "{0}" με τις ρυθμίσεις του μοντέλου (προτροπές εργασιών, pooling, μήκος εισόδου). Τα έργα το χρησιμοποιούν όταν είναι η προεπιλογή ή όταν επιλέγεται στη σελίδα του έργου.</value></data>
+  <data name="UseModelProfileNote" xml:space="preserve"><value>Δημιουργεί ή ενημερώνει το προφίλ ενσωματώσεων «{0}» με τις ρυθμίσεις του μοντέλου (προτροπές εργασιών, pooling, μήκος εισόδου). Τα έργα το χρησιμοποιούν όταν είναι η προεπιλογή ή όταν επιλέγεται στη σελίδα του έργου.</value></data>
   <data name="UseModelDimensions" xml:space="preserve"><value>Μέγεθος διανύσματος</value></data>
   <data name="UseModelDimensionsHint" xml:space="preserve"><value>Τα μικρότερα διανύσματα απαιτούν λιγότερο αποθηκευτικό χώρο και αναζητούνται γρηγορότερα με ελαφρώς χαμηλότερη ποιότητα· κάθε μέγεθος είναι ξεχωριστός διανυσματικός χώρος.</value></data>
   <data name="UseModelSetDefault" xml:space="preserve"><value>Ορισμός ως προεπιλογής συστήματος (όλα τα έργα χωρίς δικό τους προφίλ)</value></data>
@@ -1956,7 +1956,7 @@
   <data name="UseModelUpToDate" xml:space="preserve"><value>Όλα τα τμήματα έχουν ήδη διανύσματα αυτού του μοντέλου.</value></data>
   <data name="UseModelVectorsKept" xml:space="preserve"><value>Η αλλαγή μοντέλου δημιουργεί νέο διανυσματικό χώρο, οπότε τα επηρεαζόμενα έργα πρέπει να λάβουν νέες ενσωματώσεις. Τα διανύσματα του προηγούμενου μοντέλου διατηρούνται μέχρι η ημερήσια συντήρηση να αφαιρέσει τα διανύσματα που δεν χρησιμοποιεί κανένα προφίλ – η επιστροφή στο προηγούμενο μοντέλο πριν από αυτό δεν απαιτεί νέες ενσωματώσεις. Μέχρι να υπάρξουν τα νέα διανύσματα, η σημασιολογική αναζήτηση σε αυτά τα έργα βρίσκει μόνο τα τμήματα με νέες ενσωματώσεις· η αναζήτηση με λέξεις-κλειδιά συνεχίζει να λειτουργεί.</value></data>
   <data name="ReembedNow" xml:space="preserve"><value>Νέες ενσωματώσεις τώρα (θέτει σε αναμονή εκτελέσεις ευρετηρίασης για τα επηρεαζόμενα έργα)</value></data>
-  <data name="UseModelNotInstalled" xml:space="preserve"><value>Το μοντέλο δεν έχει εγκατασταθεί ακόμη. Κάντε λήψη του από τον κατάλογο· στη συνέχεια, τα επηρεαζόμενα έργα λαμβάνουν αυτόματα ενσωματώσεις (ρύθμιση "Αυτόματη ευρετηρίαση μετά από λήψη μοντέλου").</value></data>
+  <data name="UseModelNotInstalled" xml:space="preserve"><value>Το μοντέλο δεν έχει εγκατασταθεί ακόμη. Κάντε λήψη του από τον κατάλογο· στη συνέχεια, τα επηρεαζόμενα έργα λαμβάνουν αυτόματα ενσωματώσεις (ρύθμιση «Αυτόματη ευρετηρίαση μετά από λήψη μοντέλου»).</value></data>
   <data name="UseModelApply" xml:space="preserve"><value>Εφαρμογή</value></data>
   <data name="EstimateUnknown" xml:space="preserve"><value>άγνωστο</value></data>
   <data name="LicenseDialogTitle" xml:space="preserve"><value>Άδεια του {0}</value></data>
@@ -2046,7 +2046,7 @@
   <data name="MigrationDowntimeHint" xml:space="preserve"><value>Οι αναζητήσεις συνεχίζουν να χρησιμοποιούν την τρέχουσα βάση δεδομένων κατά την αλλαγή· η ευρετηρίαση αυτού του έργου αναμένει μέχρι να ολοκληρωθεί.</value></data>
   <data name="MigrationFirstConfirmation" xml:space="preserve"><value>Έχω διαβάσει την προειδοποίηση και θέλω να μεταφέρω αυτό το έργο σε νέα βάση δεδομένων.</value></data>
   <data name="MigrationMethod" xml:space="preserve"><value>Μέθοδος</value></data>
-  <data name="MigrationSecondConfirmation" xml:space="preserve"><value>Πληκτρολογήστε το όνομα του έργου "{0}" για να ξεκινήσει η αλλαγή. Μόνο οι διαχειριστές μπορούν να το κάνουν αυτό· καταγράφεται στο αρχείο ελέγχου.</value></data>
+  <data name="MigrationSecondConfirmation" xml:space="preserve"><value>Πληκτρολογήστε το όνομα του έργου «{0}» για να ξεκινήσει η αλλαγή. Μόνο οι διαχειριστές μπορούν να το κάνουν αυτό· καταγράφεται στο αρχείο ελέγχου.</value></data>
   <data name="MigrationSecondConfirmationTitle" xml:space="preserve"><value>Δεύτερη επιβεβαίωση</value></data>
   <data name="MigrationStatus" xml:space="preserve"><value>Κατάσταση μετάβασης</value></data>
   <data name="MigrationWarningTitle" xml:space="preserve"><value>Πριν αλλάξετε τη βάση δεδομένων</value></data>
@@ -2113,7 +2113,7 @@
   <data name="StorageSharedPostgreSql" xml:space="preserve"><value>Κοινόχρηστη PostgreSQL</value></data>
   <data name="StorageSharedSqlite" xml:space="preserve"><value>Κοινόχρηστη SQLite</value></data>
   <data name="StorageSqlite" xml:space="preserve"><value>SQLite</value></data>
-  <data name="SystemTrustStore" xml:space="preserve"><value>Χώρος αποθήκευσης αξιόπιστων πιστοποιητικών του λειτουργικού συστήματος</value></data>
+  <data name="SystemTrustStore" xml:space="preserve"><value>Αποθήκη πιστοποιητικών του λειτουργικού συστήματος</value></data>
   <data name="TargetDatabase" xml:space="preserve"><value>Νέα βάση δεδομένων</value></data>
   <data name="TargetPostgreSqlHint" xml:space="preserve"><value>Νέα βάση δεδομένων στη σύνδεση PostgreSQL.</value></data>
   <data name="TargetSqliteHint" xml:space="preserve"><value>Νέο διαχειριζόμενο αρχείο SQLite.</value></data>
@@ -2280,8 +2280,8 @@
   <data name="UpdLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της κατάστασης ενημερώσεων.</value></data>
   <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>Οι έλεγχοι ενημερώσεων είναι απενεργοποιημένοι από τη διαμόρφωση του διακομιστή (ContextIndex:Updates:Allowed=false). Δεν πραγματοποιείται καμία εξερχόμενη σύνδεση.</value></data>
   <data name="UpdAvailable" xml:space="preserve"><value>Το ContextIndex {0} είναι διαθέσιμο. Εγκατεστημένη: {1}.</value></data>
-  <data name="UpdNeverChecked" xml:space="preserve"><value>Δεν έχει εκτελεστεί ακόμη έλεγχος. Ο περιοδικός έλεγχος είναι ενεργοποιημένος· χρησιμοποιήστε την επιλογή "Έλεγχος τώρα" για άμεσο έλεγχο.</value></data>
-  <data name="UpdOffByDefault" xml:space="preserve"><value>Ο έλεγχος ενημερώσεων είναι απενεργοποιημένος: το ContextIndex δεν πραγματοποιεί εξερχόμενες συνδέσεις για ενημερώσεις μέχρι να τον ενεργοποιήσετε παρακάτω ή να πατήσετε "Έλεγχος τώρα".</value></data>
+  <data name="UpdNeverChecked" xml:space="preserve"><value>Δεν έχει εκτελεστεί ακόμη έλεγχος. Ο περιοδικός έλεγχος είναι ενεργοποιημένος· χρησιμοποιήστε την επιλογή «Έλεγχος τώρα» για άμεσο έλεγχο.</value></data>
+  <data name="UpdOffByDefault" xml:space="preserve"><value>Ο έλεγχος ενημερώσεων είναι απενεργοποιημένος: το ContextIndex δεν πραγματοποιεί εξερχόμενες συνδέσεις για ενημερώσεις μέχρι να τον ενεργοποιήσετε παρακάτω ή να πατήσετε «Έλεγχος τώρα».</value></data>
   <data name="UpdUpToDate" xml:space="preserve"><value>Το ContextIndex {0} είναι ενημερωμένο.</value></data>
   <data name="UpdInstalled" xml:space="preserve"><value>Εγκατεστημένη έκδοση</value></data>
   <data name="UpdChannel" xml:space="preserve"><value>Κανάλι εκδόσεων</value></data>
@@ -2302,8 +2302,8 @@
   <data name="UpdResult" xml:space="preserve"><value>Αποτέλεσμα</value></data>
   <data name="UpdResultOk" xml:space="preserve"><value>Επιτυχής ({0} εκδόσεις)</value></data>
   <data name="UpdNextCheck" xml:space="preserve"><value>Επόμενος περιοδικός έλεγχος</value></data>
-  <data name="UpdDue" xml:space="preserve"><value>Οφειλόμενος</value></data>
-  <data name="UpdNoPeriodicCheck" xml:space="preserve"><value>Απενεργοποιημένος</value></data>
+  <data name="UpdDue" xml:space="preserve"><value>Εκκρεμεί</value></data>
+  <data name="UpdNoPeriodicCheck" xml:space="preserve"><value>Ανενεργός</value></data>
   <data name="UpdRepository" xml:space="preserve"><value>Αποθετήριο</value></data>
   <data name="UpdPrivacyHint" xml:space="preserve"><value>Ο έλεγχος στέλνει ένα αίτημα HTTPS στο GitHub Releases API αυτού του αποθετηρίου. Δεν περιέχει δεδομένα έργων, χρηστών ή εγκατάστασης.</value></data>
   <data name="UpdSettings" xml:space="preserve"><value>Ρυθμίσεις ελέγχου ενημερώσεων</value></data>
@@ -2488,7 +2488,7 @@
   <data name="GxRole_database" xml:space="preserve"><value>Βάση δεδομένων</value></data>
   <data name="GxRole_client" xml:space="preserve"><value>Πελάτης</value></data>
   <data name="GxRole_feature" xml:space="preserve"><value>Λειτουργία</value></data>
-  <data name="GxRole_realtime" xml:space="preserve"><value>Κόμβος πραγματικού χρόνου (hub)</value></data>
+  <data name="GxRole_realtime" xml:space="preserve"><value>Hub πραγματικού χρόνου</value></data>
   <data name="GxCount_documents" xml:space="preserve"><value>Έγγραφα</value></data>
   <data name="GxCount_entities" xml:space="preserve"><value>Οντότητες</value></data>
   <data name="GxCount_relations" xml:space="preserve"><value>Σχέσεις</value></data>
@@ -2661,7 +2661,7 @@
   <data name="AiHuggingFaceHint" xml:space="preserve"><value>Αναζητήστε αποθετήρια GGUF, ανοίξτε ένα αποθετήριο ή επικολλήστε σύνδεσμο προς αρχείο .gguf. Η αναθεώρηση καρφιτσώνεται και το SHA-256 ελέγχεται· λαμβάνονται μόνο μεμονωμένα αρχεία .gguf και δεν εκτελείται τίποτα.</value></data>
   <data name="AiSearchHuggingFace" xml:space="preserve"><value>Αναζήτηση στο Hugging Face</value></data>
   <data name="AiHitMeta" xml:space="preserve"><value>{0} λήψεις · άδεια {1}</value></data>
-  <data name="AiGated" xml:space="preserve"><value>Περιορισμένης πρόσβασης</value></data>
+  <data name="AiGated" xml:space="preserve"><value>Περιορισμένο</value></data>
   <data name="AiRepositoryOrLink" xml:space="preserve"><value>Αποθετήριο ή σύνδεσμος αρχείου</value></data>
   <data name="AiRepositoryOrLinkHint" xml:space="preserve"><value>organization/name, https://huggingface.co/organization/name ή …/resolve/&lt;revision&gt;/&lt;file&gt;.gguf</value></data>
   <data name="AiOpen" xml:space="preserve"><value>Άνοιγμα</value></data>
@@ -2716,7 +2716,7 @@
   <data name="AiRemoteConsentTitle" xml:space="preserve"><value>Να επιτρέπονται απομακρυσμένα τελικά σημεία μοντέλων;</value></data>
   <data name="AiRemoteConsentText" xml:space="preserve"><value>Οι ερωτήσεις όλων των χρηστών και τα αποσπάσματα από τις πηγές των έργων τους που ανακτήθηκαν θα αποστέλλονται στα διαμορφωμένα τελικά σημεία. Επιτρέψτε το μόνο για τελικά σημεία που λειτουργείτε ή εμπιστεύεστε, και μόνο μέσω HTTPS.</value></data>
   <data name="AiRemoteConsentCheck" xml:space="preserve"><value>Κατανοώ ότι αποσπάσματα πηγών θα φεύγουν από αυτόν τον διακομιστή.</value></data>
-  <data name="AiAllowRemoteConfirm" xml:space="preserve"><value>Να επιτρέπεται</value></data>
+  <data name="AiAllowRemoteConfirm" xml:space="preserve"><value>Να επιτραπεί</value></data>
   <data name="AiSettingsSaved" xml:space="preserve"><value>Οι ρυθμίσεις αποθηκεύτηκαν.</value></data>
   <data name="AiSecrets" xml:space="preserve"><value>Tokens πρόσβασης</value></data>
   <data name="AiSecretsHint" xml:space="preserve"><value>Αποθηκεύονται κρυπτογραφημένα· δεν εμφανίζονται ποτέ ξανά και δεν εισάγονται ποτέ σε προτροπές.</value></data>
@@ -2846,13 +2846,13 @@
   <data name="PluginPublishersEmpty" xml:space="preserve"><value>Δεν υπάρχουν ακόμη αξιόπιστα κλειδιά εκδοτών.</value></data>
   <data name="PluginPublisherOfficialEmpty" xml:space="preserve"><value>Δεν υπάρχει ενσωματωμένο επίσημο κλειδί εκδότη σε αυτήν την έκδοση (βλ. docs/PLUGINS.md).</value></data>
   <data name="PluginPublisherAdd" xml:space="preserve"><value>Ορισμός κλειδιού εκδότη ως αξιόπιστου</value></data>
-  <data name="PluginPublisherTrust" xml:space="preserve"><value>Ορισμός αυτού του κλειδιού ως αξιόπιστου</value></data>
+  <data name="PluginPublisherTrust" xml:space="preserve"><value>Εμπιστοσύνη στο κλειδί</value></data>
   <data name="PluginPublisherTrustWarning" xml:space="preserve"><value>Τα πακέτα που είναι υπογεγραμμένα με αξιόπιστο κλειδί εμφανίζονται ως επαληθευμένα. Ορίζετε ως αξιόπιστα μόνο κλειδιά των οποίων το αποτύπωμα επιβεβαιώσατε με τον εκδότη μέσω δεύτερου καναλιού.</value></data>
   <data name="PluginPublisherName" xml:space="preserve"><value>Όνομα εκδότη</value></data>
   <data name="PluginPublisherKey" xml:space="preserve"><value>Δημόσιο κλειδί (PEM ή Base64)</value></data>
   <data name="PluginPublisherComputed" xml:space="preserve"><value>Αποτύπωμα αυτού του κλειδιού:</value></data>
   <data name="PluginPublisherExpected" xml:space="preserve"><value>Αποτύπωμα από τον εκδότη</value></data>
-  <data name="PluginPublisherExpectedHint" xml:space="preserve"><value>Αποκτήθηκε μέσω δεύτερου καναλιού (τηλέφωνο, υπογεγραμμένο e-mail, ιστότοπος). Πρέπει να αντιστοιχεί ακριβώς στο κλειδί· τα κενά και οι άνω-κάτω τελείες αγνοούνται.</value></data>
+  <data name="PluginPublisherExpectedHint" xml:space="preserve"><value>Αποκτήθηκε μέσω δεύτερου καναλιού (τηλέφωνο, υπογεγραμμένο email, ιστότοπος). Πρέπει να αντιστοιχεί ακριβώς στο κλειδί· τα κενά και οι άνω-κάτω τελείες αγνοούνται.</value></data>
   <data name="PluginPublisherNote" xml:space="preserve"><value>Σημείωση (προαιρετικά)</value></data>
   <data name="PluginPublisherAddedBy" xml:space="preserve"><value>Προστέθηκε από τον χρήστη {0} στις {1}</value></data>
   <data name="PluginPublisherSource_official" xml:space="preserve"><value>Ενσωματωμένο</value></data>
@@ -2882,7 +2882,7 @@
   <data name="PluginLicenseState_unchecked" xml:space="preserve"><value>Δεν έχει ελεγχθεί ακόμη</value></data>
   <data name="PluginLicenseHostSignature_trusted" xml:space="preserve"><value>Υπογεγραμμένη από αξιόπιστο εκδότη</value></data>
   <data name="PluginLicenseHostSignature_invalid" xml:space="preserve"><value>Η υπογραφή δεν επαληθεύεται</value></data>
-  <data name="PluginLicenseHostSignature_unknown" xml:space="preserve"><value>Το κλειδί υπογραφής δεν βρίσκεται στον χώρο αποθήκευσης αξιόπιστων κλειδιών</value></data>
+  <data name="PluginLicenseHostSignature_unknown" xml:space="preserve"><value>Το κλειδί υπογραφής δεν βρίσκεται στην αποθήκη αξιόπιστων κλειδιών</value></data>
   <data name="PluginLicenseDegraded" xml:space="preserve"><value>Οι λειτουργίες που απαιτούν άδεια χρήσης είναι απενεργοποιημένες· τα υπάρχοντα δεδομένα και τα αποτελέσματα του ευρετηρίου διατηρούνται.</value></data>
   <data name="PluginLicenseLicensee" xml:space="preserve"><value>Κάτοχος άδειας</value></data>
   <data name="PluginLicenseValidUntil" xml:space="preserve"><value>Ισχύει έως</value></data>
@@ -2967,7 +2967,7 @@
   <data name="ProjectEmbeddingsNothingChanges" xml:space="preserve"><value>Δεν αλλάζει τίποτα: τα έργα χρησιμοποιούν ήδη αυτό το μοντέλο.</value></data>
   <data name="ProjectEmbeddingsReembedEstimate" xml:space="preserve"><value>{0, plural, one {# τμήμα χρειάζεται} other {# τμήματα χρειάζονται}} νέα διανύσματα – εκτίμηση ≈ {1} σε αυτόν τον υπολογιστή, περίπου {2} επιπλέον αποθηκευτικού χώρου διανυσμάτων.</value></data>
   <data name="ProjectEmbeddingsUpToDate" xml:space="preserve"><value>Όλα τα τμήματα αυτών των έργων έχουν ήδη διανύσματα αυτού του μοντέλου· δεν χρειάζονται νέες ενσωματώσεις.</value></data>
-  <data name="ProjectEmbeddingsProfileCreated" xml:space="preserve"><value>Το προφίλ "{0}" δημιουργείται από τις προκαθορισμένες ρυθμίσεις του μοντέλου.</value></data>
+  <data name="ProjectEmbeddingsProfileCreated" xml:space="preserve"><value>Το προφίλ «{0}» δημιουργείται από τις προκαθορισμένες ρυθμίσεις του μοντέλου.</value></data>
   <data name="ProjectEmbeddingsApply" xml:space="preserve"><value>Αλλαγή μοντέλου</value></data>
   <data name="ProjectEmbeddingsConfirmTitle" xml:space="preserve"><value>Επιβεβαίωση: αλλαγή όλων των έργων</value></data>
   <data name="ProjectEmbeddingsConfirmText" xml:space="preserve"><value>{0, plural, one {# έργο μεταβαίνει} other {# έργα μεταβαίνουν}} στο {1}. Δημιουργούνται νέες ενσωματώσεις για {2, plural, one {# τμήμα} other {# τμήματα}} (≈ {3}). Μέχρι τότε, η σημασιολογική αναζήτηση σε αυτά τα έργα είναι ελλιπής.</value></data>
@@ -3158,7 +3158,7 @@
   <data name="DbEnterConnectionString" xml:space="preserve"><value>Χειροκίνητη εισαγωγή συμβολοσειράς σύνδεσης</value></data>
   <data name="DbEnterConnectionStringHint" xml:space="preserve"><value>Οποιοσδήποτε διακομιστής PostgreSQL με pgvector, και με άλλα διαπιστευτήρια.</value></data>
   <data name="DbManagementDatabaseName" xml:space="preserve"><value>Όνομα βάσης δεδομένων διαχείρισης</value></data>
-  <data name="DbManagementDatabaseNameHint" xml:space="preserve"><value>Βάση δεδομένων για τα δεδομένα διαχείρισης στον αποθηκευμένο διακομιστή (δημιουργείται από τις μεταναστεύσεις αν δεν υπάρχει). Η σύνδεση χρησιμοποιεί τον αποθηκευμένο χρήστη παροχής· για την επανεκκίνηση αποθηκεύεται κρυπτογραφημένο αντίγραφο, οπότε αποθηκεύστε ξανά αφού αλλάξετε τον κωδικό πρόσβασης της σύνδεσης.</value></data>
+  <data name="DbManagementDatabaseNameHint" xml:space="preserve"><value>Βάση δεδομένων για τα δεδομένα διαχείρισης στον αποθηκευμένο διακομιστή (δημιουργείται από τις μεταβάσεις αν δεν υπάρχει). Η σύνδεση χρησιμοποιεί τον αποθηκευμένο χρήστη παροχής· για την επανεκκίνηση αποθηκεύεται κρυπτογραφημένο αντίγραφο, οπότε αποθηκεύστε ξανά αφού αλλάξετε τον κωδικό πρόσβασης της σύνδεσης.</value></data>
   <data name="DbNoSavedConnectionTitle" xml:space="preserve"><value>Δεν υπάρχει αποθηκευμένη σύνδεση PostgreSQL</value></data>
   <data name="DbNoSavedConnection" xml:space="preserve"><value>Αποθηκεύστε τον διακομιστή μία φορά στις Συνδέσεις βάσεων δεδομένων για να τον επιλέγετε εδώ χωρίς να εισάγετε ξανά τον κωδικό πρόσβασης – ή εισαγάγετε παρακάτω μια συμβολοσειρά σύνδεσης.</value></data>
   <data name="DbCreateSavedConnection" xml:space="preserve"><value>Δημιουργία αποθηκευμένης σύνδεσης</value></data>
@@ -3171,7 +3171,7 @@
   <data name="TemperatureWarning" xml:space="preserve"><value>Προειδοποίηση θερμοκρασίας</value></data>
   <data name="PerMinuteUnit" xml:space="preserve"><value>/λεπτό</value></data>
   <data name="ZeroIsOff" xml:space="preserve"><value>Το 0 απενεργοποιεί αυτή την προειδοποίηση.</value></data>
-  <data name="SampleIntervalHint" xml:space="preserve"><value>Το 1 δευτ. δίνει ζωντανά γραφήματα ανά δευτερόλεπτο (όπως η Διαχείριση εργασιών)· η οθόνη συστήματος δείχνει το κόστος της μέτρησης.</value></data>
+  <data name="SampleIntervalHint" xml:space="preserve"><value>Το 1 δευτ. δίνει ζωντανά γραφήματα ανά δευτερόλεπτο (όπως η Διαχείριση εργασιών)· η Παρακολούθηση συστήματος δείχνει το κόστος της δειγματοληψίας.</value></data>
   <data name="NotifyDiskBusy" xml:space="preserve"><value>Δίσκος απασχολημένος</value></data>
   <data name="NotifyGpuMemoryHigh" xml:space="preserve"><value>Μνήμη GPU σχεδόν γεμάτη</value></data>
   <data name="NotifyNetworkErrors" xml:space="preserve"><value>Σφάλματα δικτύου</value></data>
@@ -3219,7 +3219,7 @@
   <data name="MonCores" xml:space="preserve"><value>Πυρήνες</value></data>
   <data name="MonCpuModes" xml:space="preserve"><value>Χρόνος CPU ανά λειτουργία</value></data>
   <data name="MonCpuModesValue" xml:space="preserve"><value>χρήστης {0} · πυρήνας {1} · διακοπές {2}</value></data>
-  <data name="MonIoWaitSteal" xml:space="preserve"><value>αναμονή Ε/Ε {0} · steal {1}</value></data>
+  <data name="MonIoWaitSteal" xml:space="preserve"><value>αναμονή I/O {0} · steal {1}</value></data>
   <data name="MonTimeBased" xml:space="preserve"><value>βάσει χρόνου</value></data>
   <data name="MonProcessesThreads" xml:space="preserve"><value>Διεργασίες · νήματα · δείκτες</value></data>
   <data name="MonProcessesThreadsValue" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
@@ -3356,8 +3356,8 @@
   <data name="ChatOriginData" xml:space="preserve"><value>Δεδομένα έργου</value></data>
   <data name="ChatOriginDataHint" xml:space="preserve"><value>Ακριβείς αριθμοί και λίστες που αναζήτησαν εργαλεία μόνο ανάγνωσης στο ευρετήριο των έργων σας</value></data>
   <data name="ChatWebSetup" xml:space="preserve"><value>Ρύθμιση αναζήτησης στον ιστό</value></data>
-  <data name="ChatWebSetupHint" xml:space="preserve"><value>Η αναζήτηση στον ιστό δεν έχει ρυθμιστεί ακόμη. Οι διαχειριστές την ενεργοποιούν με ένα στιγμιότυπο SearXNG στις ρυθμίσεις συνομιλίας.</value></data>
-  <data name="ChatWebJsonDisabledTitle" xml:space="preserve"><value>Το στιγμιότυπο SearXNG αποκλείει τη μορφή JSON.</value></data>
+  <data name="ChatWebSetupHint" xml:space="preserve"><value>Η αναζήτηση στον ιστό δεν έχει ρυθμιστεί ακόμη. Οι διαχειριστές την ενεργοποιούν με μια εγκατάσταση SearXNG στις ρυθμίσεις συνομιλίας.</value></data>
+  <data name="ChatWebJsonDisabledTitle" xml:space="preserve"><value>Η εγκατάσταση SearXNG αποκλείει τη μορφή JSON.</value></data>
   <data name="ChatWebJsonDisabledNote" xml:space="preserve"><value>Οι περισσότερες δημόσιες εγκαταστάσεις τη μπλοκάρουν. Εκτελέστε ένα τοπικό SearXNG με search.formats: [html, json] (δείτε τον οδηγό ρύθμισης στις ρυθμίσεις συνομιλίας) και εισαγάγετε τη διεύθυνσή του.</value></data>
   <data name="ChatWebAskAdmin" xml:space="preserve"><value>Ζητήστε από έναν διαχειριστή να ελέγξει τις ρυθμίσεις αναζήτησης στον ιστό.</value></data>
   <data name="ChatOptionsEffectiveHint" xml:space="preserve"><value>Αυτές οι τιμές ισχύουν τώρα για αυτή τη συνομιλία. Οι τιμές «Προεπιλογή» ακολουθούν τις ρυθμίσεις του διαχειριστή· αλλάξτε μια τιμή για να χρησιμοποιήσετε τη δική σας, εντός των ορίων του διαχειριστή.</value></data>
@@ -3367,7 +3367,7 @@
   <data name="ChatOptionLimit" xml:space="preserve"><value>όριο: {0}</value></data>
   <data name="ChatOptionReset" xml:space="preserve"><value>Επαναφορά στην προεπιλογή</value></data>
   <data name="ChatOptionsResetAll" xml:space="preserve"><value>Επαναφορά όλων στις προεπιλογές</value></data>
-  <data name="ChatOptionsContext" xml:space="preserve"><value>Παράθυρο συμφραζομένων του μοντέλου: {0} tokens (προτροπή και απάντηση).</value></data>
+  <data name="ChatOptionsContext" xml:space="preserve"><value>Παράθυρο περιβάλλοντος του μοντέλου: {0} tokens (προτροπή και απάντηση).</value></data>
   <data name="ChatOptionOn" xml:space="preserve"><value>Ενεργό</value></data>
   <data name="ChatOptionOff" xml:space="preserve"><value>Ανενεργό</value></data>
   <data name="NavChatAnalytics" xml:space="preserve"><value>Αναλυτικά συνομιλίας AI</value></data>
@@ -3407,7 +3407,7 @@
   <data name="ChatUsageByUser" xml:space="preserve"><value>Ανά χρήστη</value></data>
   <data name="ChatUsageAllModels" xml:space="preserve"><value>Όλα τα μοντέλα</value></data>
   <data name="ChatUsagePeriod" xml:space="preserve"><value>Από {0} έως {1}. Τα δεδομένα χρήσης διατηρούνται για {2, plural, one {# ημέρα} other {# ημέρες}} (διατήρηση χρήσης).</value></data>
-  <data name="AiContextWindow" xml:space="preserve"><value>Παράθυρο συμφραζομένων</value></data>
+  <data name="AiContextWindow" xml:space="preserve"><value>Παράθυρο περιβάλλοντος</value></data>
   <data name="AiHfFilters" xml:space="preserve"><value>Φίλτρα</value></data>
   <data name="AiHfSort" xml:space="preserve"><value>Ταξινόμηση κατά</value></data>
   <data name="AiHfSortDownloads" xml:space="preserve"><value>Λήψεις</value></data>
@@ -3452,8 +3452,8 @@
   <data name="AiDefaultShowReasoning" xml:space="preserve"><value>Σκέψη σε νέες συνομιλίες</value></data>
   <data name="AiDefaultShowReasoningHint" xml:space="preserve"><value>Το μοντέλο σκέφτεται βήμα προς βήμα πριν απαντήσει: καλύτερο για δύσκολες ερωτήσεις, πιο αργό. Μόνο μοντέλα που υποστηρίζουν σκέψη (για παράδειγμα Qwen3)· η σκέψη εμφανίζεται σε πλαίσιο που αναπτύσσεται. Οι χρήστες το αλλάζουν ανά συνομιλία.</value></data>
   <data name="AiProjectTools" xml:space="preserve"><value>Εργαλεία έργου</value></data>
-  <data name="AiProjectToolsHint" xml:space="preserve"><value>Με τα «Τα έργα μου», οι απαντήσεις μπορούν να αναζητούν δεδομένα έργου μόνο για ανάγνωση: τα έργα στο εύρος, στατιστικά (αρχεία ανά τύπο, κλάσεις, πίνακες, ...), οντότητες, λίστες αρχείων και αποσπάσματα. Κάθε κλήση εξουσιοδοτείται ανά έργο.</value></data>
-  <data name="AiProjectToolsDisk" xml:space="preserve"><value>Ανάγνωση και των φακέλων πηγής στον δίσκο</value></data>
+  <data name="AiProjectToolsHint" xml:space="preserve"><value>Με τη λειτουργία «Τα έργα μου», οι απαντήσεις μπορούν να αναζητούν δεδομένα έργου μόνο για ανάγνωση: τα έργα στο εύρος, στατιστικά (αρχεία ανά τύπο, κλάσεις, πίνακες, ...), οντότητες, λίστες αρχείων και αποσπάσματα. Κάθε κλήση εξουσιοδοτείται ανά έργο.</value></data>
+  <data name="AiProjectToolsDisk" xml:space="preserve"><value>Ανάγνωση και των φακέλων πηγών στον δίσκο</value></data>
   <data name="AiProjectToolsDiskHint" xml:space="preserve"><value>Μετρά αρχεία όλων των τύπων και δείχνει αποσπάσματα μη ευρετηριασμένων αρχείων: μόνο ανάγνωση, μόνο μέσα στους καταχωρισμένους τοπικούς φακέλους, με πολιτική διαδρομών, άρνηση μυστικών αρχείων, έως 1 MB ανά αρχείο.</value></data>
   <data name="AiReasoningBudget" xml:space="preserve"><value>Προϋπολογισμός σκέψης (tokens)</value></data>
   <data name="AiReasoningBudgetHint" xml:space="preserve"><value>Επιπλέον tokens που μπορεί να χρησιμοποιήσει ένα μοντέλο για σκέψη όταν η Σκέψη είναι ενεργή</value></data>
@@ -3465,8 +3465,8 @@
   <data name="AiWebGuideStep2" xml:space="preserve"><value>Εκκινήστε το SearXNG δεσμευμένο μόνο σε αυτό το μηχάνημα (Docker· λειτουργεί και κάθε άλλη εγκατάσταση):</value></data>
   <data name="AiWebGuideStep3" xml:space="preserve"><value>Ελέγξτε ότι απαντά το API JSON:</value></data>
   <data name="AiWebGuideStep4" xml:space="preserve"><value>Εισαγάγετε http://127.0.0.1:8888 ως διεύθυνση παρακάτω, πατήστε «Δοκιμή SearXNG», ενεργοποιήστε την αναζήτηση στον ιστό και αποθηκεύστε.</value></data>
-  <data name="Svc_ChatWebSearchJsonDisabled" xml:space="preserve"><value>Το στιγμιότυπο SearXNG απέρριψε τη μορφή JSON (HTTP 403). Οι περισσότερες δημόσιες εγκαταστάσεις τη μπλοκάρουν: εκτελέστε μια τοπική με search.formats: [html, json] (δείτε τη ρύθμιση αναζήτησης στον ιστό στις ρυθμίσεις συνομιλίας).</value></data>
-  <data name="Svc_ChatWebSearchRateLimited" xml:space="preserve"><value>Το στιγμιότυπο SearXNG απέρριψε το αίτημα (HTTP 429, limiter). Για ιδιωτική εγκατάσταση ορίστε server.limiter: false.</value></data>
+  <data name="Svc_ChatWebSearchJsonDisabled" xml:space="preserve"><value>Η εγκατάσταση SearXNG απέρριψε τη μορφή JSON (HTTP 403). Οι περισσότερες δημόσιες εγκαταστάσεις τη μπλοκάρουν: εκτελέστε μια τοπική με search.formats: [html, json] (δείτε τη ρύθμιση αναζήτησης στον ιστό στις ρυθμίσεις συνομιλίας).</value></data>
+  <data name="Svc_ChatWebSearchRateLimited" xml:space="preserve"><value>Η εγκατάσταση SearXNG απέρριψε το αίτημα (HTTP 429, limiter). Για ιδιωτική εγκατάσταση ορίστε server.limiter: false.</value></data>
   <data name="Svc_ChatWebTestOk" xml:space="preserve"><value>Το SearXNG απαντά σε μορφή JSON: {0} αποτελέσματα για το δοκιμαστικό ερώτημα.</value></data>
   <data name="Svc_ChatWebTestNoResults" xml:space="preserve"><value>Το SearXNG απαντά σε μορφή JSON αλλά δεν επέστρεψε αποτελέσματα για το δοκιμαστικό ερώτημα· ελέγξτε τις μηχανές αναζήτησής του.</value></data>
   <data name="Svc_ChatWebTestUnreachable" xml:space="preserve"><value>Το SearXNG στο {0} δεν είναι προσβάσιμο: {1}</value></data>
@@ -3480,7 +3480,7 @@
   <data name="GsGroupActions" xml:space="preserve"><value>Ενέργειες</value></data>
   <data name="GsGroupCode" xml:space="preserve"><value>Κώδικας και τεκμηρίωση</value></data>
   <data name="GsGroupEntities" xml:space="preserve"><value>Οντότητες και σύμβολα</value></data>
-  <data name="GsGroupConversations" xml:space="preserve"><value>Συνομιλίες chat</value></data>
+  <data name="GsGroupConversations" xml:space="preserve"><value>Συνομιλίες AI</value></data>
   <data name="GsGroupModels" xml:space="preserve"><value>Μοντέλα</value></data>
   <data name="GsGroupUsers" xml:space="preserve"><value>Χρήστες</value></data>
   <data name="GsGroupFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αναζήτηση σε αυτή την ομάδα αυτή τη στιγμή· τα υπόλοιπα αποτελέσματα είναι πλήρη.</value></data>
@@ -3510,7 +3510,7 @@
   <data name="GsNotIndexed" xml:space="preserve"><value>Δεν έχει ευρετηριαστεί ακόμη</value></data>
   <data name="GsUpdatedAt" xml:space="preserve"><value>Ενημερώθηκε {0}</value></data>
   <data name="GsCreatedAt" xml:space="preserve"><value>Δημιουργήθηκε {0}</value></data>
-  <data name="GsChatModel" xml:space="preserve"><value>Μοντέλο chat</value></data>
+  <data name="GsChatModel" xml:space="preserve"><value>Μοντέλο συνομιλίας</value></data>
   <data name="GsEmbeddingModel" xml:space="preserve"><value>Μοντέλο ενσωματώσεων</value></data>
   <data name="GsVersion" xml:space="preserve"><value>Έκδοση {0}</value></data>
   <data name="GsOAuthDynamic" xml:space="preserve"><value>Καταχωρίστηκε δυναμικά</value></data>
@@ -3609,7 +3609,7 @@
   <data name="ChatOnGpu" xml:space="preserve"><value>GPU · {0}</value></data>
   <data name="ChatOnCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="AiGpuReason_off" xml:space="preserve"><value>Η επιτάχυνση GPU είναι απενεργοποιημένη στις ρυθμίσεις.</value></data>
-  <data name="AiGpuReason_no_backend" xml:space="preserve"><value>Αυτή η πλατφόρμα δεν έχει backend GPU: επιταχύνονται μόνο Windows και Linux σε x64· macOS, ARM64 και η εικόνα container εκτελούνται στη CPU.</value></data>
+  <data name="AiGpuReason_no_backend" xml:space="preserve"><value>Αυτή η πλατφόρμα δεν έχει backend GPU: επιταχύνονται μόνο Windows και Linux σε x64· macOS, ARM64 και η εικόνα κοντέινερ εκτελούνται στη CPU.</value></data>
   <data name="AiGpuReason_no_loader" xml:space="preserve"><value>Δεν βρέθηκε πρόγραμμα οδήγησης Vulkan: εγκαταστήστε ή ενημερώστε το πρόγραμμα οδήγησης της GPU (περιλαμβάνει Vulkan).</value></data>
   <data name="AiGpuReason_probe_failed" xml:space="preserve"><value>Δεν ήταν δυνατή η αρχικοποίηση του προγράμματος οδήγησης Vulkan (πρόβλημα οδηγού, απομακρυσμένη επιφάνεια εργασίας ή λογαριασμός υπηρεσίας χωρίς πρόσβαση στη GPU).</value></data>
   <data name="AiGpuReason_no_device" xml:space="preserve"><value>Καμία GPU που να μπορεί να χρησιμοποιήσει το llama.cpp (καμία, λογισμικό απόδοσης ή παλαιότερη από Vulkan 1.2).</value></data>
@@ -3678,7 +3678,7 @@
   <data name="RnVersionLinkLabel" xml:space="preserve"><value>Έκδοση {0}, άνοιγμα των σημειώσεων έκδοσης</value></data>
   <data name="RnInstalledNotesLink" xml:space="preserve"><value>Σημειώσεις της εγκατεστημένης έκδοσης</value></data>
   <data name="AiGpuPlatformInfo" xml:space="preserve"><value>Ποια συστήματα έχουν επιτάχυνση GPU;</value></data>
-  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>Η επιτάχυνση GPU (Vulkan) λειτουργεί σε Windows και Linux σε υπολογιστές x64 με ενημερωμένο πρόγραμμα οδήγησης γραφικών. Σε macOS, σε συσκευές ARM και στην εικόνα container τα μοντέλα εκτελούνται στη CPU.</value></data>
+  <data name="AiGpuPlatformSupport" xml:space="preserve"><value>Η επιτάχυνση GPU (Vulkan) λειτουργεί σε Windows και Linux σε υπολογιστές x64 με ενημερωμένο πρόγραμμα οδήγησης γραφικών. Σε macOS, σε συσκευές ARM και στην εικόνα κοντέινερ τα μοντέλα εκτελούνται στη CPU.</value></data>
   <data name="AiGpuPlatformUnsupported" xml:space="preserve"><value>Η επιτάχυνση GPU δεν είναι διαθέσιμη σε αυτό το σύστημα: τα μοντέλα εκτελούνται στη CPU. Είναι διαθέσιμη σε Windows και Linux σε υπολογιστές x64.</value></data>
   <data name="SupportScanPayPal" xml:space="preserve"><value>Σαρώστε με την εφαρμογή PayPal στο κινητό σας</value></data>
   <data name="SupportMoreWaysTitle" xml:space="preserve"><value>Περισσότεροι τρόποι υποστήριξης</value></data>
@@ -3691,7 +3691,7 @@
   <data name="AiStateReady" xml:space="preserve"><value>Φορτωμένο</value></data>
   <data name="AiStateUnloading" xml:space="preserve"><value>Αποφόρτωση</value></data>
   <data name="AiStateFailed" xml:space="preserve"><value>Η φόρτωση απέτυχε</value></data>
-  <data name="AiStateExternal" xml:space="preserve"><value>Εξωτερικό endpoint</value></data>
+  <data name="AiStateExternal" xml:space="preserve"><value>Εξωτερικό τελικό σημείο</value></data>
   <data name="AiStateNotLoaded" xml:space="preserve"><value>Μη φορτωμένο</value></data>
   <data name="AiBusyChats" xml:space="preserve"><value>απασχολημένο: {0, plural, one {# συνομιλία} other {# συνομιλίες}}</value></data>
   <data name="AiIdle" xml:space="preserve"><value>αδρανές</value></data>
@@ -3707,14 +3707,14 @@
   <data name="AiRtAutoLoadOff" xml:space="preserve"><value>Η αυτόματη φόρτωση είναι ανενεργή</value></data>
   <data name="AiRtMemory" xml:space="preserve"><value>Μνήμη για μοντέλα</value></data>
   <data name="AiRtMemoryValue" xml:space="preserve"><value>{0} δεσμευμένα από {1}</value></data>
-  <data name="AiRtMemoryOf" xml:space="preserve"><value>προϋπολογισμός από {0} μνήμης</value></data>
+  <data name="AiRtMemoryOf" xml:space="preserve"><value>προϋπολογισμός μνήμης {0}</value></data>
   <data name="AiRtEnergy" xml:space="preserve"><value>Εξοικονόμηση ενέργειας</value></data>
   <data name="AiRtEnergyOff" xml:space="preserve"><value>Ανενεργή: τα μοντέλα μένουν φορτωμένα μέχρι να αφαιρεθούν</value></data>
   <data name="AiRtEnergyOn" xml:space="preserve"><value>Ενεργή: τα αδρανή μοντέλα αποφορτώνονται μετά από {0} λεπτά</value></data>
   <data name="AiRtScheduleActive" xml:space="preserve"><value>Το πρόγραμμα {0} είναι ενεργό έως {1}</value></data>
   <data name="AiRtScheduleNext" xml:space="preserve"><value>Επόμενο πρόγραμμα: {0} στις {1}</value></data>
   <data name="AiRtTimeZone" xml:space="preserve"><value>Ζώνη ώρας του διακομιστή: {0} ({1})</value></data>
-  <data name="AiRtSystem" xml:space="preserve"><value>Φόρτος του μηχανήματος</value></data>
+  <data name="AiRtSystem" xml:space="preserve"><value>Φόρτος μηχανήματος</value></data>
   <data name="AiRtProcessCpu" xml:space="preserve"><value>CPU του ContextIndex {0}</value></data>
   <data name="AiRtSystemCpu" xml:space="preserve"><value>CPU συστήματος {0}</value></data>
   <data name="AiRtGpu" xml:space="preserve"><value>GPU {0}</value></data>
@@ -3776,7 +3776,7 @@
   <data name="AiRtBudget" xml:space="preserve"><value>Προϋπολογισμός μνήμης για μοντέλα</value></data>
   <data name="AiRtBudgetHint" xml:space="preserve"><value>{0} από {1}: τα φορτωμένα μοντέλα δεσμεύουν εκεί την εκτιμώμενη μνήμη τους.</value></data>
   <data name="AiRtAutoLoad" xml:space="preserve"><value>Αυτόματη φόρτωση μοντέλων όταν χρειάζονται</value></data>
-  <data name="AiRtAutoLoadHint" xml:space="preserve"><value>Ένα μη φορτωμένο μοντέλο φορτώνεται για την ερώτηση που το χρειάζεται. Ανενεργό: ζητείται από τα άτομα να επικοινωνήσουν με έναν διαχειριστή.</value></data>
+  <data name="AiRtAutoLoadHint" xml:space="preserve"><value>Ένα μη φορτωμένο μοντέλο φορτώνεται για την ερώτηση που το χρειάζεται. Ανενεργό: ζητείται από τους χρήστες να επικοινωνήσουν με έναν διαχειριστή.</value></data>
   <data name="AiRtMakeRoom" xml:space="preserve"><value>Αποφόρτωση αδρανών μοντέλων για χώρο</value></data>
   <data name="AiRtMakeRoomHint" xml:space="preserve"><value>Απενεργοποιημένο: ένα μοντέλο που δεν χωρά δίπλα στα φορτωμένα απορρίπτεται και τα φορτωμένα μοντέλα παραμένουν. Ενεργοποιήστε το όταν εναλλάσσεστε μεταξύ περισσότερων μοντέλων από όσα χωρούν στη μνήμη: τότε αποφορτώνεται το αδρανές μοντέλο που χρησιμοποιήθηκε λιγότερο πρόσφατα. Ένα μοντέλο που απαντά ή έχει ερωτήσεις σε αναμονή δεν αποφορτώνεται ποτέ.</value></data>
   <data name="AiRtEnergySettings" xml:space="preserve"><value>Εξοικονόμηση ενέργειας</value></data>
@@ -3788,7 +3788,7 @@
   <data name="AiRtFrom" xml:space="preserve"><value>Από</value></data>
   <data name="AiRtTo" xml:space="preserve"><value>Έως</value></data>
   <data name="AiRtMinIdle" xml:space="preserve"><value>Αδρανές τουλάχιστον</value></data>
-  <data name="AiRtDays" xml:space="preserve"><value>Ημέρες της εβδομάδας</value></data>
+  <data name="AiRtDays" xml:space="preserve"><value>Ημέρες</value></data>
   <data name="AiRtScheduleEnabled" xml:space="preserve"><value>Ενεργό</value></data>
   <data name="AiRtAddNightly" xml:space="preserve"><value>Προσθήκη νύχτας 20:00–06:00</value></data>
   <data name="AiRtAddWeekend" xml:space="preserve"><value>Προσθήκη Σαββατοκύριακων</value></data>
@@ -3807,12 +3807,12 @@
   <data name="AiRtOn" xml:space="preserve"><value>Ενεργό</value></data>
   <data name="AiRtOff" xml:space="preserve"><value>Ανενεργό</value></data>
   <data name="AiRtModelIdle" xml:space="preserve"><value>Δικός του χρόνος αδράνειας</value></data>
-  <data name="AiRtNeverUnloadLabel" xml:space="preserve"><value>Ποτέ αποφόρτωση</value></data>
+  <data name="AiRtNeverUnloadLabel" xml:space="preserve"><value>Χωρίς αποφόρτωση</value></data>
   <data name="AiRtIgnoreSchedules" xml:space="preserve"><value>Χωρίς αποφόρτωση από προγράμματα</value></data>
-  <data name="ChatIssueSwitch" xml:space="preserve"><value>Μοντέλα που μπορείτε να χρησιμοποιήσετε τώρα</value></data>
+  <data name="ChatIssueSwitch" xml:space="preserve"><value>Μοντέλα διαθέσιμα τώρα</value></data>
   <data name="ChatIssueUse" xml:space="preserve"><value>Χρήση {0}</value></data>
   <data name="ChatIssueNoAlternative" xml:space="preserve"><value>Αυτή τη στιγμή δεν υπάρχει άλλο διαθέσιμο μοντέλο. Δοκιμάστε αργότερα.</value></data>
-  <data name="ChatIssueOpenModels" xml:space="preserve"><value>Άνοιγμα Τοπικά μοντέλα AI</value></data>
+  <data name="ChatIssueOpenModels" xml:space="preserve"><value>Άνοιγμα τοπικών μοντέλων AI</value></data>
   <data name="ChatIssueNotLoadedTitle" xml:space="preserve"><value>Αυτό το μοντέλο δεν είναι φορτωμένο</value></data>
   <data name="ChatIssueNoRoomTitle" xml:space="preserve"><value>Δεν υπάρχει αρκετή μνήμη για αυτό το μοντέλο</value></data>
   <data name="ChatIssueLoadFailedTitle" xml:space="preserve"><value>Το μοντέλο δεν μπόρεσε να φορτωθεί</value></data>
@@ -3839,24 +3839,24 @@
   <data name="NavNotifications" xml:space="preserve"><value>Ειδοποιήσεις</value></data>
   <data name="NavMyNotifications" xml:space="preserve"><value>Οι ειδοποιήσεις μου</value></data>
   <data name="NtfAll" xml:space="preserve"><value>Όλα</value></data>
-  <data name="NtfAdminSubtitle" xml:space="preserve"><value>E-mail, Telegram και webhooks για ειδοποιήσεις κινδύνου και συμβάντα: κανάλια, ποιος λαμβάνει τι και το αρχείο παραδόσεων.</value></data>
+  <data name="NtfAdminSubtitle" xml:space="preserve"><value>Email, Telegram και webhooks για ειδοποιήσεις κινδύνου και συμβάντα: κανάλια, ποιος λαμβάνει τι και το αρχείο παραδόσεων.</value></data>
   <data name="NtfMySubtitle" xml:space="preserve"><value>Επιλέξτε ποια συμβάντα σάς φτάνουν και πού. Βλέπετε μόνο τους τύπους συμβάντων που επιτρέπεται να λαμβάνετε.</value></data>
   <data name="NtfLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων ειδοποιήσεων.</value></data>
   <data name="NtfDisabledHint" xml:space="preserve"><value>Οι ειδοποιήσεις είναι απενεργοποιημένες: τα συμβάντα δεν παραδίδονται σε κανένα κανάλι, εκτός από τις ειδοποιήσεις στο καμπανάκι ειδοποιήσεων.</value></data>
   <data name="NtfQueued" xml:space="preserve"><value>{0} σε αναμονή</value></data>
-  <data name="NtfFailed24h" xml:space="preserve"><value>{0} απέτυχαν σε 24 h</value></data>
+  <data name="NtfFailed24h" xml:space="preserve"><value>{0} απέτυχαν σε 24 ώρες</value></data>
   <data name="NtfTabChannels" xml:space="preserve"><value>Κανάλια</value></data>
   <data name="NtfTabTypes" xml:space="preserve"><value>Τύποι συμβάντων</value></data>
   <data name="NtfTabLog" xml:space="preserve"><value>Αρχείο παραδόσεων</value></data>
   <data name="NtfGeneral" xml:space="preserve"><value>Γενικά</value></data>
   <data name="NtfGeneralHint" xml:space="preserve"><value>Η δημόσια διεύθυνση κάνει τους συνδέσμους στα μηνύματα ενεργούς. Τα μηνύματα περιέχουν μόνο τίτλους και συνδέσμους, ποτέ περιεχόμενο έργων ή μυστικά.</value></data>
   <data name="NtfEnabled" xml:space="preserve"><value>Παράδοση ειδοποιήσεων</value></data>
-  <data name="NtfEnabledHint" xml:space="preserve"><value>Απενεργοποιημένο: δεν αποστέλλεται τίποτα μέσω e-mail, Telegram, webhooks ή ως προσωπικά μηνύματα εντός της εφαρμογής.</value></data>
+  <data name="NtfEnabledHint" xml:space="preserve"><value>Απενεργοποιημένο: δεν αποστέλλεται τίποτα μέσω email, Telegram, webhooks ή ως προσωπικά μηνύματα εντός της εφαρμογής.</value></data>
   <data name="NtfPublicBaseUrl" xml:space="preserve"><value>Δημόσια διεύθυνση του ContextIndex</value></data>
   <data name="NtfPublicBaseUrlHint" xml:space="preserve"><value>Για παράδειγμα https://contextindex.example.com. Κενό: η ρυθμισμένη τιμή ContextIndex:PublicBaseUrl· χωρίς αυτήν, τα μηνύματα δεν έχουν συνδέσμους.</value></data>
-  <data name="NtfEmailSection" xml:space="preserve"><value>E-mail (SMTP)</value></data>
+  <data name="NtfEmailSection" xml:space="preserve"><value>Email (SMTP)</value></data>
   <data name="NtfEmailHint" xml:space="preserve"><value>Τα μηνύματα αποστέλλονται μέσω του διακομιστή SMTP σας με ένα τμήμα HTML και ένα τμήμα απλού κειμένου, στη γλώσσα κάθε παραλήπτη.</value></data>
-  <data name="NtfEmailEnabled" xml:space="preserve"><value>Αποστολή e-mail</value></data>
+  <data name="NtfEmailEnabled" xml:space="preserve"><value>Αποστολή email</value></data>
   <data name="NtfSmtpHost" xml:space="preserve"><value>Διακομιστής SMTP</value></data>
   <data name="NtfSmtpPort" xml:space="preserve"><value>Θύρα</value></data>
   <data name="NtfSmtpSecurity" xml:space="preserve"><value>Ασφάλεια σύνδεσης</value></data>
@@ -3873,8 +3873,8 @@
   <data name="NtfSecretWriteOnly" xml:space="preserve"><value>Αποθηκεύεται κρυπτογραφημένο. Δεν εμφανίζεται ποτέ ξανά και δεν επιστρέφεται από το API.</value></data>
   <data name="NtfRemoveSecret" xml:space="preserve"><value>Αφαίρεση του αποθηκευμένου μυστικού</value></data>
   <data name="NtfTestRecipient" xml:space="preserve"><value>Παραλήπτης δοκιμής</value></data>
-  <data name="NtfTestRecipientDefault" xml:space="preserve"><value>Η δική σας διεύθυνση e-mail</value></data>
-  <data name="NtfSendTestEmail" xml:space="preserve"><value>Αποστολή δοκιμαστικού e-mail</value></data>
+  <data name="NtfTestRecipientDefault" xml:space="preserve"><value>Η δική σας διεύθυνση email</value></data>
+  <data name="NtfSendTestEmail" xml:space="preserve"><value>Αποστολή δοκιμαστικού email</value></data>
   <data name="NtfTelegramSection" xml:space="preserve"><value>Telegram</value></data>
   <data name="NtfTelegramHint" xml:space="preserve"><value>Ένα bot του Telegram στέλνει τα μηνύματα μέσω HTTPS. Οι χρήστες συνδέουν τη συνομιλία τους με έναν κωδικό μίας χρήσης ή ένας διαχειριστής εισάγει το αναγνωριστικό συνομιλίας.</value></data>
   <data name="NtfTelegramEnabled" xml:space="preserve"><value>Αποστολή μηνυμάτων Telegram</value></data>
@@ -3977,7 +3977,7 @@
   <data name="NtfTargets" xml:space="preserve"><value>Πού λαμβάνετε ειδοποιήσεις</value></data>
   <data name="NtfTargetsHint" xml:space="preserve"><value>Τα δοκιμαστικά μηνύματα αποστέλλονται μόνο στους δικούς σας προορισμούς.</value></data>
   <data name="NtfChannelOff" xml:space="preserve"><value>Δεν έχει ρυθμιστεί από διαχειριστή</value></data>
-  <data name="NtfNoEmail" xml:space="preserve"><value>Το προφίλ σας δεν έχει διεύθυνση e-mail. Ζητήστε από έναν διαχειριστή να προσθέσει μία.</value></data>
+  <data name="NtfNoEmail" xml:space="preserve"><value>Το προφίλ σας δεν έχει διεύθυνση email. Ζητήστε από έναν διαχειριστή να προσθέσει μία.</value></data>
   <data name="NtfEmailFromProfile" xml:space="preserve"><value>Η διεύθυνση του προφίλ σας.</value></data>
   <data name="NtfSendTest" xml:space="preserve"><value>Αποστολή δοκιμής</value></data>
   <data name="NtfTelegramConnected" xml:space="preserve"><value>Συνδεδεμένο</value></data>
@@ -4004,7 +4004,7 @@
   <data name="NtfUnsaved" xml:space="preserve"><value>{0, plural, one {# μη αποθηκευμένη αλλαγή} other {# μη αποθηκευμένες αλλαγές}}</value></data>
   <data name="NtfResetConfirm" xml:space="preserve"><value>Όλες οι επιλογές σας αφαιρούνται και ισχύουν ξανά οι προεπιλογές του διαχειριστή.</value></data>
   <data name="NtfQuietHours" xml:space="preserve"><value>Ώρες ησυχίας</value></data>
-  <data name="NtfQuietHoursHint" xml:space="preserve"><value>Κατά τις ώρες ησυχίας, τα μηνύματα e-mail, Telegram και webhook αναμένουν μέχρι το τέλος τους· τα κρίσιμα συμβάντα αποστέλλονται αμέσως.</value></data>
+  <data name="NtfQuietHoursHint" xml:space="preserve"><value>Κατά τις ώρες ησυχίας, τα μηνύματα email, Telegram και webhook αναμένουν μέχρι το τέλος τους· τα κρίσιμα συμβάντα αποστέλλονται αμέσως.</value></data>
   <data name="NtfQuietHoursEnabled" xml:space="preserve"><value>Χρήση ωρών ησυχίας</value></data>
   <data name="NtfQuietFrom" xml:space="preserve"><value>Από</value></data>
   <data name="NtfQuietUntil" xml:space="preserve"><value>Έως</value></data>
@@ -4013,7 +4013,7 @@
   <data name="NtfTimeZoneServerDefault" xml:space="preserve"><value>Δεν έχει αποθηκευτεί ζώνη ώρας: οι ώρες ησυχίας υπολογίζονται στη ζώνη ώρας του διακομιστή, {0}.</value></data>
   <data name="NtfPersonalItem" xml:space="preserve"><value>Για εσάς</value></data>
   <data name="NtfOpenLink" xml:space="preserve"><value>Άνοιγμα</value></data>
-  <data name="NtfRateLimitedWarning" xml:space="preserve"><value>Αιτήματα με περιορισμό ρυθμού (15 min)</value></data>
+  <data name="NtfRateLimitedWarning" xml:space="preserve"><value>Αιτήματα με περιορισμό ρυθμού (15 λεπ.)</value></data>
   <data name="NtfRateLimitedWarningHint" xml:space="preserve"><value>Πλήθος αιτημάτων API και MCP που απορρίπτονται από τα όρια ρυθμού και προκαλούν ειδοποίηση (0 = ανενεργό).</value></data>
   <data name="NtfOpenInApp" xml:space="preserve"><value>Άνοιγμα στο ContextIndex</value></data>
   <data name="NtfEmailFooter" xml:space="preserve"><value>Λαμβάνετε αυτό το μήνυμα λόγω των ρυθμίσεων ειδοποιήσεών σας στο ContextIndex.</value></data>
@@ -4028,7 +4028,7 @@
   <data name="NtfGroup_updates" xml:space="preserve"><value>Ενημερώσεις</value></data>
   <data name="NtfGroup_security" xml:space="preserve"><value>Ασφάλεια</value></data>
   <data name="NtfChannel_inapp" xml:space="preserve"><value>Εντός εφαρμογής</value></data>
-  <data name="NtfChannel_email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="NtfChannel_email" xml:space="preserve"><value>Email</value></data>
   <data name="NtfChannel_telegram" xml:space="preserve"><value>Telegram</value></data>
   <data name="NtfChannel_webhook" xml:space="preserve"><value>Webhook</value></data>
   <data name="NtfFormat_generic" xml:space="preserve"><value>Γενικό JSON</value></data>
@@ -4047,7 +4047,7 @@
   <data name="NtfBody_system_started" xml:space="preserve"><value>Η υπηρεσία εκτελείται.</value></data>
   <data name="NtfType_system_stopping" xml:space="preserve"><value>Η υπηρεσία τερματίζεται</value></data>
   <data name="NtfTitle_system_stopping" xml:space="preserve"><value>Το ContextIndex τερματίζεται</value></data>
-  <data name="NtfBody_system_stopping" xml:space="preserve"><value>Ζητήθηκε από την υπηρεσία να τερματιστεί.</value></data>
+  <data name="NtfBody_system_stopping" xml:space="preserve"><value>Ζητήθηκε τερματισμός της υπηρεσίας.</value></data>
   <data name="NtfType_system_crash_recovered" xml:space="preserve"><value>Ανάκαμψη μετά από απρόσμενη διακοπή</value></data>
   <data name="NtfTitle_system_crash_recovered" xml:space="preserve"><value>Το ContextIndex ανέκαμψε από απρόσμενη διακοπή</value></data>
   <data name="NtfBody_system_crash_recovered" xml:space="preserve"><value>Η προηγούμενη εκτέλεση δεν τερματίστηκε κανονικά. Οι εκτελέσεις ευρετηρίασης που διακόπηκαν συνεχίζονται αυτόματα.</value></data>
@@ -4068,7 +4068,7 @@
   <data name="NtfBody_indexing_file_errors" xml:space="preserve"><value>Η τελευταία εκτέλεση ευρετηρίασης ολοκληρώθηκε με {1, plural, one {# αρχείο που απέτυχε· θα επιχειρηθεί} other {# αρχεία που απέτυχαν· θα επιχειρηθούν}} ξανά στην επόμενη εκτέλεση.</value></data>
   <data name="NtfType_index_stale" xml:space="preserve"><value>Παρωχημένο ευρετήριο</value></data>
   <data name="NtfTitle_index_stale" xml:space="preserve"><value>Το ευρετήριο του {0} είναι παρωχημένο</value></data>
-  <data name="NtfBody_index_stale" xml:space="preserve"><value>Η τελευταία επιτυχής εκτέλεση ευρετηρίασης είναι παλαιότερη από το ρυθμισμένο όριο (ηλικία: {1} h).</value></data>
+  <data name="NtfBody_index_stale" xml:space="preserve"><value>Η τελευταία επιτυχής εκτέλεση ευρετηρίασης είναι παλαιότερη από το ρυθμισμένο όριο (ηλικία: {1} ώρες).</value></data>
   <data name="NtfType_resource_cpu" xml:space="preserve"><value>Υψηλή χρήση CPU</value></data>
   <data name="NtfTitle_resource_cpu" xml:space="preserve"><value>Υψηλή χρήση CPU</value></data>
   <data name="NtfBody_resource_cpu" xml:space="preserve"><value>Η CPU του κεντρικού υπολογιστή είχε μέσο όρο {0}% σε 5 λεπτά (όριο {1}%). Διεργασία ContextIndex: {2}%.</value></data>
@@ -4083,7 +4083,7 @@
   <data name="NtfBody_resource_disk_active" xml:space="preserve"><value>Ο δίσκος {0} ήταν ενεργός το {1}% του χρόνου σε 5 λεπτά (όριο {2}%).</value></data>
   <data name="NtfType_resource_network_errors" xml:space="preserve"><value>Σφάλματα δικτύου</value></data>
   <data name="NtfTitle_resource_network_errors" xml:space="preserve"><value>Σφάλματα δικτύου</value></data>
-  <data name="NtfBody_resource_network_errors" xml:space="preserve"><value>Η διασύνδεση {0} ανέφερε {1} σφάλματα ανά λεπτό σε 5 λεπτά (όριο {2}).</value></data>
+  <data name="NtfBody_resource_network_errors" xml:space="preserve"><value>Η διεπαφή {0} ανέφερε {1} σφάλματα ανά λεπτό σε 5 λεπτά (όριο {2}).</value></data>
   <data name="NtfType_resource_gpu_memory" xml:space="preserve"><value>Η μνήμη GPU έχει σχεδόν γεμίσει</value></data>
   <data name="NtfTitle_resource_gpu_memory" xml:space="preserve"><value>Η μνήμη GPU έχει σχεδόν γεμίσει</value></data>
   <data name="NtfBody_resource_gpu_memory" xml:space="preserve"><value>{0}: χρησιμοποιείται το {1}% της αποκλειστικής μνήμης (όριο {2}%).</value></data>
@@ -4138,9 +4138,9 @@
   <data name="Svc_NtfBaseUrlInvalid" xml:space="preserve"><value>Η δημόσια διεύθυνση πρέπει να είναι απόλυτη διεύθυνση URL http ή https χωρίς παραμέτρους ερωτήματος.</value></data>
   <data name="Svc_NtfSmtpSecurityInvalid" xml:space="preserve"><value>Επιλέξτε καμία, STARTTLS ή TLS ως ασφάλεια σύνδεσης.</value></data>
   <data name="Svc_NtfSmtpHostInvalid" xml:space="preserve"><value>Το όνομα του διακομιστή SMTP δεν είναι έγκυρο.</value></data>
-  <data name="Svc_NtfSmtpHostRequired" xml:space="preserve"><value>Απαιτείται διακομιστής SMTP όταν το e-mail είναι ενεργοποιημένο.</value></data>
-  <data name="Svc_NtfSenderRequired" xml:space="preserve"><value>Απαιτείται διεύθυνση αποστολέα όταν το e-mail είναι ενεργοποιημένο.</value></data>
-  <data name="Svc_NtfEmailAddressInvalid" xml:space="preserve"><value>Εισαγάγετε μια έγκυρη διεύθυνση e-mail.</value></data>
+  <data name="Svc_NtfSmtpHostRequired" xml:space="preserve"><value>Απαιτείται διακομιστής SMTP όταν το email είναι ενεργοποιημένο.</value></data>
+  <data name="Svc_NtfSenderRequired" xml:space="preserve"><value>Απαιτείται διεύθυνση αποστολέα όταν το email είναι ενεργοποιημένο.</value></data>
+  <data name="Svc_NtfEmailAddressInvalid" xml:space="preserve"><value>Εισαγάγετε μια έγκυρη διεύθυνση email.</value></data>
   <data name="Svc_NtfTooLong" xml:space="preserve"><value>Επιτρέπονται το πολύ {0} χαρακτήρες.</value></data>
   <data name="Svc_NtfTelegramBotNameInvalid" xml:space="preserve"><value>Το όνομα του bot μπορεί να περιέχει μόνο γράμματα, ψηφία και '_'.</value></data>
   <data name="Svc_NtfTelegramTokenInvalid" xml:space="preserve"><value>Το token του bot έχει μη αναμενόμενη μορφή (αναμενόταν 123456789:AA...).</value></data>
@@ -4150,7 +4150,7 @@
   <data name="Svc_NtfTelegramCodeNotFound" xml:space="preserve"><value>Ο κωδικός δεν βρέθηκε ακόμη στα πρόσφατα μηνύματα του bot. Στείλτε τον στο bot και ελέγξτε ξανά.</value></data>
   <data name="Svc_NtfUnknownChannel" xml:space="preserve"><value>Άγνωστο κανάλι '{0}'.</value></data>
   <data name="Svc_NtfUnknownType" xml:space="preserve"><value>Άγνωστος τύπος συμβάντος '{0}'.</value></data>
-  <data name="Svc_NtfSeverityInvalid" xml:space="preserve"><value>Η σοβαρότητα πρέπει να είναι πληροφορία, προειδοποίηση ή κρίσιμο.</value></data>
+  <data name="Svc_NtfSeverityInvalid" xml:space="preserve"><value>Η σοβαρότητα πρέπει να είναι info, warning ή critical.</value></data>
   <data name="Svc_NtfSecretTooLong" xml:space="preserve"><value>Τα μυστικά περιορίζονται σε 512 χαρακτήρες.</value></data>
   <data name="Svc_NtfSettingsRequired" xml:space="preserve"><value>Λείπουν οι ρυθμίσεις.</value></data>
   <data name="Svc_NtfWebhookUrlInvalid" xml:space="preserve"><value>Εισαγάγετε απόλυτη διεύθυνση URL https χωρίς όνομα χρήστη ή κωδικό πρόσβασης.</value></data>
@@ -4170,7 +4170,7 @@
   <data name="Svc_NtfMandatory" xml:space="preserve"><value>Οι ειδοποιήσεις τύπου '{0}' έχουν οριστεί ως υποχρεωτικές σε αυτό το κανάλι από διαχειριστή.</value></data>
   <data name="Svc_NtfQuietHoursInvalid" xml:space="preserve"><value>Οι ώρες ησυχίας χρειάζονται έναρξη και λήξη μεταξύ 00:00 και 23:59.</value></data>
   <data name="Svc_NtfTimeZoneInvalid" xml:space="preserve"><value>Άγνωστη ζώνη ώρας '{0}'.</value></data>
-  <data name="Svc_NtfNoEmailAddress" xml:space="preserve"><value>Το προφίλ σας δεν έχει διεύθυνση e-mail· ζητήστε από έναν διαχειριστή να προσθέσει μία.</value></data>
+  <data name="Svc_NtfNoEmailAddress" xml:space="preserve"><value>Το προφίλ σας δεν έχει διεύθυνση email· ζητήστε από έναν διαχειριστή να προσθέσει μία.</value></data>
   <data name="Svc_NtfTestFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποστολή του δοκιμαστικού μηνύματος: {0}</value></data>
   <data name="Svc_NtfDeliveryNotFound" xml:space="preserve"><value>Η παράδοση δεν βρέθηκε.</value></data>
   <data name="Svc_NtfDeliveryNotRetryable" xml:space="preserve"><value>Μόνο αποτυχημένες, κατεσταλμένες ή υπό επανάληψη παραδόσεις μπορούν να αποσταλούν ξανά.</value></data>
@@ -4194,9 +4194,9 @@
   <data name="StructureTypeWeb" xml:space="preserve"><value>Web</value></data>
   <data name="StructureTypeWorker" xml:space="preserve"><value>Worker</value></data>
   <data name="StructureTypeConsole" xml:space="preserve"><value>Κονσόλα</value></data>
-  <data name="StructureTypeDesktop" xml:space="preserve"><value>Επιφάνεια εργασίας</value></data>
+  <data name="StructureTypeDesktop" xml:space="preserve"><value>Desktop</value></data>
   <data name="StructureTypeApp" xml:space="preserve"><value>Εφαρμογή</value></data>
-  <data name="StructureTypeAppHost" xml:space="preserve"><value>Κεντρικός υπολογιστής εφαρμογής</value></data>
+  <data name="StructureTypeAppHost" xml:space="preserve"><value>Host εφαρμογής</value></data>
   <data name="StructureTypeTest" xml:space="preserve"><value>Δοκιμές</value></data>
   <data name="StructureTypeLibrary" xml:space="preserve"><value>Βιβλιοθήκη</value></data>
   <data name="SupportedLanguages" xml:space="preserve"><value>Υποστηριζόμενες γλώσσες</value></data>
@@ -4234,7 +4234,7 @@
   <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
   <data name="AiRtEnergyOffHint" xml:space="preserve"><value>Η εξοικονόμηση ενέργειας αφαιρεί από τη μνήμη τα μοντέλα που δεν χρησιμοποίησε κανείς για λίγο, ώστε να ελευθερωθούν μνήμη και ενέργεια· φορτώνονται ξανά αυτόματα όταν χρειαστούν.</value></data>
   <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Ρυθμίσεις εξοικονόμησης ενέργειας</value></data>
-  <data name="AiRtEnergyOnRule" xml:space="preserve"><value>Ενεργή: τα αδρανή μοντέλα αφαιρούνται μετά από {0} λεπτά{1}</value></data>
+  <data name="AiRtEnergyOnRule" xml:space="preserve"><value>Ενεργή: τα αδρανή μοντέλα αποφορτώνονται μετά από {0} λεπτά{1}</value></data>
   <data name="AiRtEnergyEditLabel" xml:space="preserve"><value>Επεξεργασία των ρυθμίσεων εξοικονόμησης ενέργειας</value></data>
   <data name="AiRtOneSlotHint" xml:space="preserve"><value>Μόνο 1 συνομιλία κάθε φορά: τα άλλα αιτήματα, δικά σας ή άλλων χρηστών, περιμένουν στην ουρά.</value></data>
   <data name="AiRtIncreaseParallel" xml:space="preserve"><value>Αύξηση παράλληλων συνομιλιών</value></data>
@@ -4242,17 +4242,17 @@
   <data name="AiRtEnergyRuleLabel" xml:space="preserve"><value>Εξοικονόμηση ενέργειας για αυτό το μοντέλο</value></data>
   <data name="AiRtEnergyModelEdit" xml:space="preserve"><value>Αλλαγή για αυτό το μοντέλο</value></data>
   <data name="AiRtEnergyModelEditLabel" xml:space="preserve"><value>Αλλαγή εξοικονόμησης ενέργειας για {0}</value></data>
-  <data name="AiRtRuleNever" xml:space="preserve"><value>Δεν αφαιρείται ποτέ (δική του ρύθμιση)</value></data>
-  <data name="AiRtRuleOwn" xml:space="preserve"><value>Δικός του χρόνος: αφαιρείται μετά από {0} λεπτά αδράνειας</value></data>
-  <data name="AiRtRuleInherits" xml:space="preserve"><value>Ακολουθεί την προεπιλογή: αφαιρείται μετά από {0} λεπτά αδράνειας</value></data>
-  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>Ακολουθεί την προεπιλογή: αφαιρείται μετά από {0} λεπτά αδράνειας και στα χρονοδιαγράμματα</value></data>
+  <data name="AiRtRuleNever" xml:space="preserve"><value>Δεν αποφορτώνεται ποτέ (δική του ρύθμιση)</value></data>
+  <data name="AiRtRuleOwn" xml:space="preserve"><value>Δικός του χρόνος: αποφορτώνεται μετά από {0} λεπτά αδράνειας</value></data>
+  <data name="AiRtRuleInherits" xml:space="preserve"><value>Ακολουθεί την προεπιλογή: αποφορτώνεται μετά από {0} λεπτά αδράνειας</value></data>
+  <data name="AiRtRuleInheritsSchedules" xml:space="preserve"><value>Ακολουθεί την προεπιλογή: αποφορτώνεται μετά από {0} λεπτά αδράνειας και στα προγράμματα</value></data>
   <data name="AiRtRuleInheritsOff" xml:space="preserve"><value>Ακολουθεί την προεπιλογή: η εξοικονόμηση ενέργειας είναι ανενεργή, το μοντέλο μένει φορτωμένο</value></data>
   <data name="ChatPhaseQueuedSlot" xml:space="preserve"><value>Αναμονή για ελεύθερη θέση συνομιλίας στο {0} (θέση {1})</value></data>
   <data name="ChatQueueOneAtATime" xml:space="preserve"><value>Αυτό το μοντέλο απαντά σε μία συνομιλία κάθε φορά.</value></data>
   <data name="ChatQueueIncrease" xml:space="preserve"><value>Αύξηση παράλληλων συνομιλιών</value></data>
   <data name="ChatQueueAskAdmin" xml:space="preserve"><value>Ζητήστε από τον διαχειριστή σας να επιτρέψει περισσότερες παράλληλες συνομιλίες.</value></data>
-  <data name="ChatPhaseLoadingEnergyIdle" xml:space="preserve"><value>Φόρτωση του μοντέλου … είχε αφαιρεθεί για εξοικονόμηση ενέργειας μετά από {0} λεπτά αδράνειας</value></data>
-  <data name="ChatPhaseLoadingEnergySchedule" xml:space="preserve"><value>Φόρτωση του μοντέλου … είχε αφαιρεθεί για εξοικονόμηση ενέργειας ({0})</value></data>
+  <data name="ChatPhaseLoadingEnergyIdle" xml:space="preserve"><value>Φόρτωση του μοντέλου … είχε αποφορτωθεί για εξοικονόμηση ενέργειας μετά από {0} λεπτά αδράνειας</value></data>
+  <data name="ChatPhaseLoadingEnergySchedule" xml:space="preserve"><value>Φόρτωση του μοντέλου … είχε αποφορτωθεί για εξοικονόμηση ενέργειας ({0})</value></data>
   <data name="ChatOriginReleaseNotes" xml:space="preserve"><value>Σημειώσεις έκδοσης</value></data>
   <data name="ChatOriginReleaseNotesHint" xml:space="preserve"><value>Οι σημειώσεις έκδοσης της εγκατεστημένης έκδοσης του ContextIndex</value></data>
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Αναζητήθηκαν οι σημειώσεις έκδοσης</value></data>
@@ -4267,13 +4267,13 @@
   <data name="ModelPickerUnloading" xml:space="preserve"><value>Αποφόρτωση…</value></data>
   <data name="ModelPickerFailed" xml:space="preserve"><value>Απέτυχε: {0}</value></data>
   <data name="ModelPickerFailedNoReason" xml:space="preserve"><value>Η φόρτωση απέτυχε</value></data>
-  <data name="ModelPickerEndpoint" xml:space="preserve"><value>Εκτελείται σε εξωτερικό endpoint ({0})</value></data>
+  <data name="ModelPickerEndpoint" xml:space="preserve"><value>Εκτελείται σε εξωτερικό τελικό σημείο ({0})</value></data>
   <data name="ModelPickerNotLoadedAuto" xml:space="preserve"><value>Μη φορτωμένο — φορτώνεται αυτόματα όταν στείλετε</value></data>
   <data name="ModelPickerNotLoadedManual" xml:space="preserve"><value>Μη φορτωμένο — η αυτόματη φόρτωση είναι απενεργοποιημένη</value></data>
   <data name="ModelPickerAbout" xml:space="preserve"><value>περίπου {0}</value></data>
   <data name="ModelPickerSingleSlot" xml:space="preserve"><value>1 συνομιλία τη φορά</value></data>
   <data name="ModelPickerSlotsAfterLoad" xml:space="preserve"><value>{0, plural, one {# συνομιλία} other {# συνομιλίες}} ταυτόχρονα μόλις φορτωθεί</value></data>
-  <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>Φορτώνεται πρώτα (περίπου {0} δ) και μετά απαντά</value></data>
+  <data name="ModelPickerLoadsFirstTime" xml:space="preserve"><value>Φορτώνεται πρώτα (περίπου {0} δευτ.) και μετά απαντά</value></data>
   <data name="ModelPickerLoadsFirst" xml:space="preserve"><value>Φορτώνεται πρώτα και μετά απαντά</value></data>
   <data name="ModelPickerManual" xml:space="preserve"><value>Πρέπει πρώτα να το φορτώσει ένας διαχειριστής</value></data>
   <data name="ModelPickerLoadingWait" xml:space="preserve"><value>Οι απαντήσεις ξεκινούν μόλις ολοκληρωθεί η φόρτωση</value></data>
@@ -4287,7 +4287,7 @@
   <data name="ModelPickerSingleFree" xml:space="preserve"><value>Ελεύθερο — οι απαντήσεις ξεκινούν αμέσως (1 συνομιλία τη φορά)</value></data>
   <data name="ModelPickerFree" xml:space="preserve"><value>{0} από {1} συνομιλίες ελεύθερες — οι απαντήσεις ξεκινούν αμέσως</value></data>
   <data name="ModelPickerThinksAlways" xml:space="preserve"><value>Σκέφτεται πάντα</value></data>
-  <data name="ModelPickerTools" xml:space="preserve"><value>Μπορεί να χρησιμοποιεί δεδομένα του έργου</value></data>
+  <data name="ModelPickerTools" xml:space="preserve"><value>Πρόσβαση σε δεδομένα έργου</value></data>
   <data name="ModelPickerUnavailable" xml:space="preserve"><value>Μη διαθέσιμο</value></data>
   <data name="ModelPickerFreeNow" xml:space="preserve"><value>Ελεύθερο τώρα: {0}</value></data>
   <data name="ModelPickerFreeNowHint" xml:space="preserve"><value>Αυτό το μοντέλο απαντά αμέσως — μεταβείτε σε αυτό</value></data>
@@ -4317,13 +4317,13 @@
   <data name="AiPlPinnedGpu" xml:space="preserve"><value>Καρφιτσωμένο: {0}</value></data>
   <data name="AiPlStrategyBadge" xml:space="preserve"><value>Τοποθέτηση: {0}</value></data>
   <data name="AiPlChangePlacement" xml:space="preserve"><value>Αλλαγή τοποθέτησης</value></data>
-  <data name="AiPlPinFallback" xml:space="preserve"><value>Καρφιτσωμένο στη {0}, αλλά δεν μπορεί να χρησιμοποιηθεί τώρα: {1}</value></data>
+  <data name="AiPlPinFallback" xml:space="preserve"><value>Καρφιτσωμένο στο {0}, αλλά δεν μπορεί να χρησιμοποιηθεί τώρα: {1}</value></data>
   <data name="AiPlChangeDevice" xml:space="preserve"><value>Αλλαγή συσκευής</value></data>
   <data name="AiPlPinnedShort" xml:space="preserve"><value>καρφιτσωμένο</value></data>
   <data name="AiPlInstances" xml:space="preserve"><value>Στιγμιότυπα ({0})</value></data>
   <data name="AiPlInstanceChats" xml:space="preserve"><value>{0} από {1} συνομιλίες</value></data>
   <data name="AiPlInstanceShare" xml:space="preserve"><value>{0} % των ερωτήσεων</value></data>
-  <data name="AiPlInstanceSpeed" xml:space="preserve"><value>{0} tokens/δ</value></data>
+  <data name="AiPlInstanceSpeed" xml:space="preserve"><value>{0} tokens/s</value></data>
   <data name="AiPlFallback_unavailable" xml:space="preserve"><value>Το πρόσθετο {0} δεν είναι διαθέσιμο: χρησιμοποιείται αυτόματη τοποθέτηση.</value></data>
   <data name="AiPlFallback_unlicensed" xml:space="preserve"><value>Το πρόσθετο {0} δεν έχει άδεια: χρησιμοποιείται αυτόματη τοποθέτηση.</value></data>
   <data name="AiPlFallback_failed" xml:space="preserve"><value>Το πρόσθετο {0} απέτυχε: χρησιμοποιείται αυτόματη τοποθέτηση.</value></data>
@@ -4340,13 +4340,13 @@
   <data name="ModelLoadPhase_queued" xml:space="preserve"><value>Αναμονή για φόρτωση</value></data>
   <data name="ModelLoadPhase_reading" xml:space="preserve"><value>Ανάγνωση του αρχείου του μοντέλου</value></data>
   <data name="ModelLoadPhase_offloading" xml:space="preserve"><value>Φόρτωση των βαρών στη GPU</value></data>
-  <data name="ModelLoadPhase_creating_context" xml:space="preserve"><value>Προετοιμασία του πλαισίου</value></data>
+  <data name="ModelLoadPhase_creating_context" xml:space="preserve"><value>Προετοιμασία του περιβάλλοντος</value></data>
   <data name="ModelLoadPhase_self_test" xml:space="preserve"><value>Δοκιμή της GPU (μόνο στην πρώτη φόρτωση)</value></data>
   <data name="ModelLoadPhase_ready" xml:space="preserve"><value>Έτοιμο</value></data>
   <data name="ModelLoadPercent" xml:space="preserve"><value>{0} %</value></data>
   <data name="ModelLoadEstimated" xml:space="preserve"><value>εκτίμηση</value></data>
   <data name="ModelLoadEstimatedHint" xml:space="preserve"><value>Το llama.cpp δεν ανέφερε πρόοδο: εκτίμηση από τη διάρκεια της τελευταίας φόρτωσης ή το μέγεθος του αρχείου.</value></data>
-  <data name="ModelLoadRemainingSeconds" xml:space="preserve"><value>απομένουν περίπου {0} δ</value></data>
+  <data name="ModelLoadRemainingSeconds" xml:space="preserve"><value>απομένουν περίπου {0} δευτ.</value></data>
   <data name="ModelLoadRemainingMinutes" xml:space="preserve"><value>απομένουν περίπου {0} λεπτά</value></data>
   <data name="ModelLoadLabel" xml:space="preserve"><value>Φόρτωση του μοντέλου</value></data>
   <data name="ModelLoadLabelNamed" xml:space="preserve"><value>Φόρτωση του {0}</value></data>
@@ -4368,13 +4368,13 @@
   <data name="RangeErrorTooLong" xml:space="preserve"><value>Το διάστημα μπορεί να είναι έως {0, plural, one {# ημέρα} other {# ημέρες}}.</value></data>
   <data name="RangeErrorBeforeRetention" xml:space="preserve"><value>Τα δεδομένα αυτά διατηρούνται {0, plural, one {# ημέρα} other {# ημέρες}}: επιλέξτε μεταγενέστερη αρχή.</value></data>
   <data name="RangeErrorFuture" xml:space="preserve"><value>Η αρχή δεν μπορεί να είναι στο μέλλον.</value></data>
-  <data name="ResolutionRawSamples" xml:space="preserve"><value>Ακατέργαστα δείγματα (κάθε {0} δ)</value></data>
+  <data name="ResolutionRawSamples" xml:space="preserve"><value>Ακατέργαστα δείγματα (κάθε {0} δευτ.)</value></data>
   <data name="ResolutionMinuteAverages" xml:space="preserve"><value>Μέσοι όροι ανά λεπτό</value></data>
   <data name="ResolutionHourlyAverages" xml:space="preserve"><value>Ωριαίοι μέσοι όροι</value></data>
   <data name="ResolutionDailyAverages" xml:space="preserve"><value>Ημερήσιοι μέσοι όροι</value></data>
   <data name="ResolutionDailyTotals" xml:space="preserve"><value>Ημερήσια σύνολα</value></data>
   <data name="ResolutionDay" xml:space="preserve"><value>ημέρα</value></data>
-  <data name="ResourceHistoryRange" xml:space="preserve"><value>{0} – {1} · {2} · παρουσία {3}</value></data>
+  <data name="ResourceHistoryRange" xml:space="preserve"><value>{0} – {1} · {2} · εγκατάσταση {3}</value></data>
   <data name="ChartPointRange" xml:space="preserve"><value>ελάχ. {0} · μέγ. {1}</value></data>
   <data name="ChartPointP95" xml:space="preserve"><value>p95 {0}</value></data>
   <data name="DiagnosticsOtherFormats" xml:space="preserve"><value>Άλλες μορφές</value></data>
@@ -4387,7 +4387,7 @@
   <data name="RetentionResourceHistory" xml:space="preserve"><value>Ιστορικό πόρων</value></data>
   <data name="RetentionTiersHint" xml:space="preserve"><value>Τα δείγματα (κάθε δευτερόλεπτο από προεπιλογή) μένουν μία ώρα στη μνήμη και αποθηκεύονται ανά λεπτό· οι ωριαίες και ημερήσιες συγκεντρώσεις διατηρούν μέσο όρο, ελάχιστο, μέγιστο και 95ο εκατοστημόριο για περισσότερο. Τα μεγάλα διαστήματα διαβάζονται από τις συγκεντρώσεις.</value></data>
   <data name="DayRollupRetention" xml:space="preserve"><value>Ημερήσιες συγκεντρώσεις</value></data>
-  <data name="RetentionRequestAnalytics" xml:space="preserve"><value>Αναλύσεις API και MCP</value></data>
+  <data name="RetentionRequestAnalytics" xml:space="preserve"><value>Αναλυτικά στοιχεία API και MCP</value></data>
   <data name="RetentionRecords" xml:space="preserve"><value>Εγγραφές</value></data>
   <data name="DayRollupRetentionError" xml:space="preserve"><value>Εισαγάγετε τουλάχιστον τη διατήρηση των ωριαίων συγκεντρώσεων και έως 3650 ημέρες.</value></data>
   <data name="StorageEstimateTitle" xml:space="preserve"><value>Εκτιμώμενος χώρος</value></data>
@@ -4404,19 +4404,19 @@
   <data name="StorageItem_resource_minute" xml:space="preserve"><value>Ιστορικό πόρων · ανά λεπτό</value></data>
   <data name="StorageItem_resource_hour" xml:space="preserve"><value>Ιστορικό πόρων · ωριαίες συγκεντρώσεις</value></data>
   <data name="StorageItem_resource_day" xml:space="preserve"><value>Ιστορικό πόρων · ημερήσιες συγκεντρώσεις</value></data>
-  <data name="StorageItem_requests_minute" xml:space="preserve"><value>Αναλύσεις API και MCP · ανά λεπτό</value></data>
-  <data name="StorageItem_requests_hour" xml:space="preserve"><value>Αναλύσεις API και MCP · ωριαίες συγκεντρώσεις</value></data>
-  <data name="StorageItem_requests_day" xml:space="preserve"><value>Αναλύσεις API και MCP · ημερήσιες συγκεντρώσεις</value></data>
+  <data name="StorageItem_requests_minute" xml:space="preserve"><value>Αναλυτικά στοιχεία API και MCP · ανά λεπτό</value></data>
+  <data name="StorageItem_requests_hour" xml:space="preserve"><value>Αναλυτικά στοιχεία API και MCP · ωριαίες συγκεντρώσεις</value></data>
+  <data name="StorageItem_requests_day" xml:space="preserve"><value>Αναλυτικά στοιχεία API και MCP · ημερήσιες συγκεντρώσεις</value></data>
   <data name="StorageItem_usage" xml:space="preserve"><value>Συμβάντα χρήσης (αναζητήσεις, κλήσεις API και MCP)</value></data>
   <data name="StorageItem_indexRuns" xml:space="preserve"><value>Εκτελέσεις ευρετηρίασης με τα διαγνωστικά τους</value></data>
   <data name="StorageItem_notifications" xml:space="preserve"><value>Ειδοποιήσεις</value></data>
   <data name="StorageItem_audit" xml:space="preserve"><value>Αρχείο ελέγχου</value></data>
-  <data name="StorageItem_chat_usage" xml:space="preserve"><value>Εγγραφές χρήσης της συνομιλίας ΤΝ</value></data>
-  <data name="StorageItem_chat_conversations" xml:space="preserve"><value>Συνομιλίες ΤΝ</value></data>
-  <data name="RetentionResultTiers" xml:space="preserve"><value>Αφαιρέθηκαν {0, plural, one {# τιμή ανά λεπτό} other {# τιμές ανά λεπτό}}, {1, plural, one {# ωριαία} other {# ωριαίες}} και {2, plural, one {# ημερήσια συγκέντρωση} other {# ημερήσιες συγκεντρώσεις}}, {3, plural, one {# ειδοποίηση} other {# ειδοποιήσεις}} και {4, plural, one {# εκτέλεση ευρετηρίασης} other {# εκτελέσεις ευρετηρίασης}}· {5, plural, one {διαγράφηκε # κείμενο ερωτήματος} other {διαγράφηκαν # κείμενα ερωτημάτων}}.</value></data>
+  <data name="StorageItem_chat_usage" xml:space="preserve"><value>Εγγραφές χρήσης της συνομιλίας AI</value></data>
+  <data name="StorageItem_chat_conversations" xml:space="preserve"><value>Συνομιλίες AI</value></data>
+  <data name="RetentionResultTiers" xml:space="preserve"><value>Αφαιρέθηκαν {0, plural, one {# διάστημα ανά λεπτό} other {# διαστήματα ανά λεπτό}}, {1, plural, one {# ωριαία} other {# ωριαίες}} και {2, plural, one {# ημερήσια συγκέντρωση} other {# ημερήσιες συγκεντρώσεις}}, {3, plural, one {# ειδοποίηση} other {# ειδοποιήσεις}} και {4, plural, one {# εκτέλεση ευρετηρίασης} other {# εκτελέσεις ευρετηρίασης}}· {5, plural, one {διαγράφηκε # κείμενο ερωτήματος} other {διαγράφηκαν # κείμενα ερωτημάτων}}.</value></data>
   <data name="DiagRptTitle" xml:space="preserve"><value>Αναφορά διαγνωστικών ContextIndex</value></data>
   <data name="DiagRptGenerated" xml:space="preserve"><value>Δημιουργήθηκε {0}</value></data>
-  <data name="DiagRptRedactionNote" xml:space="preserve"><value>Δεν περιέχει μυστικά, διακριτικά, συμβολοσειρές σύνδεσης, τελικά σημεία embedding, περιεχόμενα εγγράφων ή κείμενα ερωτημάτων. Οι διαδρομές του διακομιστή αντικαθίστανται από δεσμευτικά θέσης όπως &lt;project/folder&gt;, &lt;data&gt;, &lt;home&gt; και &lt;path&gt;.</value></data>
+  <data name="DiagRptRedactionNote" xml:space="preserve"><value>Δεν περιέχει μυστικά, tokens, συμβολοσειρές σύνδεσης, τελικά σημεία ενσωματώσεων, περιεχόμενα εγγράφων ή κείμενα ερωτημάτων. Οι διαδρομές του διακομιστή αντικαθίστανται από σύμβολα κράτησης θέσης όπως &lt;project/folder&gt;, &lt;data&gt;, &lt;home&gt; και &lt;path&gt;.</value></data>
   <data name="DiagRptContents" xml:space="preserve"><value>Περιεχόμενα</value></data>
   <data name="DiagRptSummary" xml:space="preserve"><value>Σύνοψη</value></data>
   <data name="DiagRptSystem" xml:space="preserve"><value>Σύστημα</value></data>
@@ -4425,7 +4425,7 @@
   <data name="DiagRptIndexing" xml:space="preserve"><value>Ευρετηρίαση</value></data>
   <data name="DiagRptAlerts" xml:space="preserve"><value>Ειδοποιήσεις</value></data>
   <data name="DiagRptResources" xml:space="preserve"><value>Πόροι</value></data>
-  <data name="DiagRptAiRuntime" xml:space="preserve"><value>Περιβάλλον ΤΝ και GPU</value></data>
+  <data name="DiagRptAiRuntime" xml:space="preserve"><value>Περιβάλλον εκτέλεσης AI και GPU</value></data>
   <data name="DiagRptPlugins" xml:space="preserve"><value>Πρόσθετα</value></data>
   <data name="DiagRptRecentErrors" xml:space="preserve"><value>Πρόσφατα σφάλματα</value></data>
   <data name="DiagRptVersion" xml:space="preserve"><value>Έκδοση</value></data>
@@ -4441,8 +4441,8 @@
   <data name="DiagRptNoFindings" xml:space="preserve"><value>Δεν βρέθηκαν προβλήματα διαμόρφωσης.</value></data>
   <data name="DiagRptSystemSettings" xml:space="preserve"><value>Ρυθμίσεις συστήματος</value></data>
   <data name="DiagRptMonitoringSettings" xml:space="preserve"><value>Ρυθμίσεις παρακολούθησης</value></data>
-  <data name="DiagRptEmbeddingProfiles" xml:space="preserve"><value>Προφίλ embedding</value></data>
-  <data name="DiagRptEmbeddingProviders" xml:space="preserve"><value>Πάροχοι embedding</value></data>
+  <data name="DiagRptEmbeddingProfiles" xml:space="preserve"><value>Προφίλ ενσωματώσεων</value></data>
+  <data name="DiagRptEmbeddingProviders" xml:space="preserve"><value>Πάροχοι ενσωματώσεων</value></data>
   <data name="DiagRptDatabase" xml:space="preserve"><value>Βάση δεδομένων</value></data>
   <data name="DiagRptReachable" xml:space="preserve"><value>Προσβάσιμη</value></data>
   <data name="DiagRptDatabaseSize" xml:space="preserve"><value>Μέγεθος βάσης</value></data>
@@ -4531,7 +4531,7 @@
   <data name="AiRtSumNever" xml:space="preserve"><value>δεν αποφορτώνεται ποτέ</value></data>
   <data name="AiRtSumAutoOn" xml:space="preserve"><value>φορτώνεται αυτόματα</value></data>
   <data name="AiRtSumAutoOff" xml:space="preserve"><value>χωρίς αυτόματη φόρτωση</value></data>
-  <data name="AiRtSumNoSchedules" xml:space="preserve"><value>χωρίς χρονοδιαγράμματα</value></data>
+  <data name="AiRtSumNoSchedules" xml:space="preserve"><value>χωρίς προγράμματα</value></data>
   <data name="AiRtSumDefaults" xml:space="preserve"><value>Προεπιλογές</value></data>
   <data name="AiPlPinUnusable" xml:space="preserve"><value>Καρφιτσωμένο στο {0}, αλλά δεν μπορεί να χρησιμοποιηθεί τώρα</value></data>
   <data name="AiPinReason_load_failed" xml:space="preserve"><value>Η φόρτωση του μοντέλου σε αυτή τη GPU απέτυχε (συχνά λίγη μνήμη γραφικών).</value></data>
@@ -4543,7 +4543,7 @@
   <data name="AiEventsSubtitle" xml:space="preserve"><value>Κάθε φόρτωση, αποφόρτωση, αποτυχία και εναλλακτική λύση των τοπικών μοντέλων, πρώτα τα πιο πρόσφατα. {0}</value></data>
   <data name="AiEventsKeptDays" xml:space="preserve"><value>Τα συμβάντα παλαιότερα από {0, plural, one {# ημέρα} other {# ημέρες}} διαγράφονται.</value></data>
   <data name="AiEventsKeptForever" xml:space="preserve"><value>Τα συμβάντα διατηρούνται μόνιμα (Διαγραφή συμβάντων μοντέλων παλαιότερων από: Ποτέ).</value></data>
-  <data name="AiEventsBack" xml:space="preserve"><value>Τοπικά μοντέλα ΤΝ</value></data>
+  <data name="AiEventsBack" xml:space="preserve"><value>Τοπικά μοντέλα AI</value></data>
   <data name="AiEventsFilters" xml:space="preserve"><value>Φιλτράρισμα συμβάντων</value></data>
   <data name="AiEventsKind" xml:space="preserve"><value>Συμβάν</value></data>
   <data name="AiEventsEvent" xml:space="preserve"><value>Τι συνέβη</value></data>
@@ -4569,7 +4569,7 @@
   <data name="AiEvtKind_ejected" xml:space="preserve"><value>Αποφορτώθηκε από διαχειριστή</value></data>
   <data name="AiEvtKind_ejected_forced" xml:space="preserve"><value>Αποφορτώθηκε, οι απαντήσεις διακόπηκαν</value></data>
   <data name="AiEvtKind_unloaded_idle" xml:space="preserve"><value>Αποφορτώθηκε λόγω αδράνειας</value></data>
-  <data name="AiEvtKind_unloaded_schedule" xml:space="preserve"><value>Αποφορτώθηκε από χρονοδιάγραμμα</value></data>
+  <data name="AiEvtKind_unloaded_schedule" xml:space="preserve"><value>Αποφορτώθηκε από πρόγραμμα</value></data>
   <data name="AiEvtKind_unloaded_room" xml:space="preserve"><value>Αποφορτώθηκε για να γίνει χώρος</value></data>
   <data name="AiEvtKind_refused" xml:space="preserve"><value>Η ερώτηση απορρίφθηκε</value></data>
   <data name="AiEvtKind_placement_fallback" xml:space="preserve"><value>Το πρόσθετο τοποθέτησης δεν χρησιμοποιήθηκε</value></data>
@@ -4627,7 +4627,7 @@
   <data name="DbCreateDbRequiredHint" xml:space="preserve"><value>Ο ρόλος PostgreSQL χρειάζεται CREATEDB: κάθε έργο μπορεί να έχει τη δική του βάση. Ο «Έλεγχος σύνδεσης» το ελέγχει και χωρίς αυτό η αποθήκευση απορρίπτεται.</value></data>
   <data name="DbMigrateData" xml:space="preserve"><value>Μεταφορά υπαρχόντων δεδομένων από {0} σε {1}</value></data>
   <data name="FeatureNotAvailable" xml:space="preserve"><value>Αυτή η λειτουργία δεν είναι διαθέσιμη προς το παρόν.</value></data>
-  <data name="ConnectorCreateDbRequired" xml:space="preserve"><value>Το PostgreSQL δεν μπορεί ακόμη να χρησιμοποιηθεί για νέα έργα: κάθε έργο μπορεί να έχει τη δική του βάση, άρα ο χρήστης παροχής χρειάζεται CREATEDB. Παραχωρήστε το (δείτε τον έλεγχο CREATEDB) και δοκιμάστε ξανά.</value></data>
+  <data name="ConnectorCreateDbRequired" xml:space="preserve"><value>Η PostgreSQL δεν μπορεί ακόμη να χρησιμοποιηθεί για νέα έργα: κάθε έργο μπορεί να έχει τη δική του βάση, άρα ο χρήστης παροχής χρειάζεται CREATEDB. Παραχωρήστε το (δείτε τον έλεγχο CREATEDB) και δοκιμάστε ξανά.</value></data>
   <data name="ConnectorLastCheck" xml:space="preserve"><value>Τελευταίος έλεγχος {0} ({1}): {2}.</value></data>
   <data name="ConnectorLastCheckPassed" xml:space="preserve"><value>έτοιμο για παροχή βάσεων έργων</value></data>
   <data name="ConnectorLastCheckFailed" xml:space="preserve"><value>δεν είναι έτοιμο (δείτε τους ελέγχους)</value></data>
@@ -4643,22 +4643,22 @@
   <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · Βάση δεδομένων</value></data>
   <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · Διαχειριστής</value></data>
   <data name="SetupDatabaseCurrent" xml:space="preserve"><value>Οι χρήστες, οι ρυθμίσεις και τα έργα αποθηκεύονται σε {0}.</value></data>
-  <data name="SetupDatabaseNote" xml:space="preserve"><value>Το SQLite είναι η προεπιλογή και συνιστάται για έναν υπολογιστή· δεν χρειάζεται στοιχεία. Επιλέξτε τώρα: η μεταγενέστερη αλλαγή της βάσης διαχείρισης ξεκινά με κενή βάση.</value></data>
+  <data name="SetupDatabaseNote" xml:space="preserve"><value>Η SQLite είναι η προεπιλογή και συνιστάται για έναν υπολογιστή· δεν χρειάζεται στοιχεία. Επιλέξτε τώρα: η μεταγενέστερη αλλαγή της βάσης διαχείρισης ξεκινά με κενή βάση.</value></data>
   <data name="SetupDatabaseConfigured" xml:space="preserve"><value>Η βάση δεδομένων ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος): {0}.</value></data>
   <data name="SetupUsePostgres" xml:space="preserve"><value>Χρήση PostgreSQL αντί αυτού</value></data>
   <data name="SetupUseSqlite" xml:space="preserve"><value>Χρήση SQLite (προεπιλογή)</value></data>
-  <data name="SetupBackToSqlite" xml:space="preserve"><value>Επιστροφή στο SQLite</value></data>
+  <data name="SetupBackToSqlite" xml:space="preserve"><value>Επιστροφή στη SQLite</value></data>
   <data name="SetupPostgresHint" xml:space="preserve"><value>PostgreSQL με pgvector σε διακομιστή. Ο χρήστης χρειάζεται CREATEDB, επειδή κάθε έργο μπορεί να έχει τη δική του βάση. Μπορείτε να συνεχίσετε μόνο αν περάσουν όλοι οι έλεγχοι· η σύνδεση αποθηκεύεται και στις Συνδέσεις βάσεων δεδομένων.</value></data>
   <data name="SetupPasswordAgain" xml:space="preserve"><value>Εισαγάγετε ξανά τον κωδικό: δεν επιστρέφεται ποτέ στο πρόγραμμα περιήγησης.</value></data>
   <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Έλεγχος και χρήση PostgreSQL</value></data>
-  <data name="SetupPostgresRefused" xml:space="preserve"><value>Το PostgreSQL δεν επιλέχθηκε: πρώτα πρέπει να περάσουν όλοι οι παρακάτω έλεγχοι (διορθώστε όσα σημειώνονται ως αποτυχημένα ή μη επιτρεπτά).</value></data>
+  <data name="SetupPostgresRefused" xml:space="preserve"><value>Η PostgreSQL δεν επιλέχθηκε: πρώτα πρέπει να περάσουν όλοι οι παρακάτω έλεγχοι (διορθώστε όσα σημειώνονται ως αποτυχημένα ή μη επιτρεπτά).</value></data>
   <data name="SetupRestartingTitle" xml:space="preserve"><value>Επανεκκίνηση με τη νέα βάση δεδομένων</value></data>
   <data name="SetupRestarting" xml:space="preserve"><value>Το ContextIndex επανεκκινείται και δημιουργεί τη βάση διαχείρισης. Η σελίδα συνεχίζει με τον λογαριασμό διαχειριστή μόλις είναι έτοιμη.</value></data>
   <data name="SetupRestartingContinue" xml:space="preserve"><value>Συνέχεια</value></data>
   <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>Ο '{0}' δεν μπορεί να δημιουργήσει βάσεις δεδομένων. Κάθε έργο μπορεί να έχει τη δική του βάση PostgreSQL, άρα ο ρόλος χρειάζεται CREATEDB. Παραχωρήστε το με: ALTER ROLE {1} CREATEDB;</value></data>
   <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>Ο '{0}' μπορεί να δημιουργεί βάσεις δεδομένων (CREATEDB), όπως απαιτούν οι βάσεις έργων.</value></data>
   <data name="Svc_ConnectorNotSaved" xml:space="preserve"><value>Η σύνδεση PostgreSQL δεν αποθηκεύτηκε. {0}</value></data>
-  <data name="Svc_StorageDefaultPostgresRefused" xml:space="preserve"><value>Το PostgreSQL δεν μπορεί να είναι η προεπιλογή για νέα έργα. {0}</value></data>
+  <data name="Svc_StorageDefaultPostgresRefused" xml:space="preserve"><value>Η PostgreSQL δεν μπορεί να είναι η προεπιλογή για νέα έργα. {0}</value></data>
   <data name="Svc_ManagementDatabaseNotSaved" xml:space="preserve"><value>Η βάση δεδομένων διαχείρισης δεν άλλαξε. {0}</value></data>
   <data name="Svc_ManagementDatabaseLocked" xml:space="preserve"><value>Η βάση διαχείρισης ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος) και δεν μπορεί να αλλάξει εδώ.</value></data>
   <data name="Svc_ManagementDatabaseProviderUnknown" xml:space="preserve"><value>Άγνωστος πάροχος βάσης δεδομένων '{0}'. Χρησιμοποιήστε sqlite ή postgresql.</value></data>
@@ -4669,7 +4669,7 @@
   <data name="PgvRoleSuperuser" xml:space="preserve"><value>Ο ρόλος {0} είναι υπερχρήστης.</value></data>
   <data name="PgvRoleNotSuperuser" xml:space="preserve"><value>Ο ρόλος {0} δεν είναι υπερχρήστης.</value></data>
   <data name="PgvStepInstall" xml:space="preserve"><value>1. Εγκατάσταση του pgvector στον διακομιστή</value></data>
-  <data name="PgvStepInstallHint" xml:space="preserve"><value>Το pgvector δεν έχει εγκατασταθεί ακόμη σε αυτόν τον διακομιστή. Εγκαταστήστε το πακέτο για το PostgreSQL {0} με τον ίδιο τρόπο που εγκαταστάθηκε ο ίδιος ο διακομιστής:</value></data>
+  <data name="PgvStepInstallHint" xml:space="preserve"><value>Το pgvector δεν έχει εγκατασταθεί ακόμη σε αυτόν τον διακομιστή. Εγκαταστήστε το πακέτο για την PostgreSQL {0} με τον ίδιο τρόπο που εγκαταστάθηκε ο ίδιος ο διακομιστής:</value></data>
   <data name="PgvRecommended" xml:space="preserve"><value>Προτείνεται για αυτόν τον διακομιστή: {0}</value></data>
   <data name="PgvMethodsLabel" xml:space="preserve"><value>Μέθοδος εγκατάστασης</value></data>
   <data name="PgvOtherPlatforms" xml:space="preserve"><value>Άλλες πλατφόρμες (FreeBSD, Alpine, conda, μεταγλώττιση από τον πηγαίο κώδικα): δείτε τις σημειώσεις εγκατάστασης του pgvector:</value></data>
@@ -4689,18 +4689,18 @@
   <data name="PgvTabMacos" xml:space="preserve"><value>macOS (Homebrew)</value></data>
   <data name="PgvTabDocker" xml:space="preserve"><value>Docker</value></data>
   <data name="PgvTabCloud" xml:space="preserve"><value>Διαχειριζόμενο cloud</value></data>
-  <data name="PgvTabAi" xml:space="preserve"><value>Ρωτήστε έναν βοηθό ΤΝ</value></data>
+  <data name="PgvTabAi" xml:space="preserve"><value>Ρωτήστε έναν βοηθό AI</value></data>
   <data name="PgvWinStep1" xml:space="preserve"><value>Εγκαταστήστε τα εργαλεία μεταγλώττισης C++: στο Visual Studio Installer (Visual Studio ή τα δωρεάν Build Tools for Visual Studio) επιλέξτε τον φόρτο εργασίας "Desktop development with C++". Πρέπει επίσης να είναι εγκατεστημένο το Git.</value></data>
   <data name="PgvWinStep2" xml:space="preserve"><value>Ανοίξτε το "x64 Native Tools Command Prompt for VS" από το μενού Έναρξη ως διαχειριστής (δεξί κλικ, Εκτέλεση ως διαχειριστής).</value></data>
-  <data name="PgvWinStep3" xml:space="preserve"><value>Εκτελέστε αυτές τις εντολές. Το PGROOT είναι ο φάκελος εγκατάστασης του PostgreSQL (εμφανίζεται η προεπιλογή του προγράμματος εγκατάστασης EDB):</value></data>
-  <data name="PgvWinStep4" xml:space="preserve"><value>Το PostgreSQL δεν χρειάζεται επανεκκίνηση. Συνεχίστε με το βήμα 2.</value></data>
+  <data name="PgvWinStep3" xml:space="preserve"><value>Εκτελέστε αυτές τις εντολές. Το PGROOT είναι ο φάκελος εγκατάστασης της PostgreSQL (εμφανίζεται η προεπιλογή του προγράμματος εγκατάστασης EDB):</value></data>
+  <data name="PgvWinStep4" xml:space="preserve"><value>Η PostgreSQL δεν χρειάζεται επανεκκίνηση. Συνεχίστε με το βήμα 2.</value></data>
   <data name="PgvReleaseTag" xml:space="preserve"><value>Το {0} είναι η έκδοση του pgvector που ήταν τρέχουσα όταν δημιουργήθηκε αυτή η έκδοση του ContextIndex· μπορεί να υπάρχει νεότερη ετικέτα (δείτε το README του pgvector).</value></data>
   <data name="PgvWinTrouble" xml:space="preserve"><value>Αν η μεταγλώττιση αποτύχει με "Cannot open include file: 'postgres.h'", ελέγξτε το PGROOT. Με "error C2196", χρησιμοποιήστε τη γραμμή εντολών x64, εκτελέστε nmake /F Makefile.win clean και επαναλάβετε. Με "Access is denied", ανοίξτε τη γραμμή εντολών ως διαχειριστής.</value></data>
-  <data name="PgvDebianHint" xml:space="preserve"><value>Το πακέτο προέρχεται από το αποθετήριο APT του PostgreSQL (PGDG). Ρυθμίστε το όπως περιγράφεται εκεί και μετά εκτελέστε:</value></data>
-  <data name="PgvRhelHint" xml:space="preserve"><value>Το πακέτο προέρχεται από το αποθετήριο Yum του PostgreSQL. Ρυθμίστε το για τη διανομή σας όπως περιγράφεται εκεί και μετά εκτελέστε:</value></data>
-  <data name="PgvMacHint" xml:space="preserve"><value>Με το PostgreSQL του Homebrew:</value></data>
+  <data name="PgvDebianHint" xml:space="preserve"><value>Το πακέτο προέρχεται από το αποθετήριο APT της PostgreSQL (PGDG). Ρυθμίστε το όπως περιγράφεται εκεί και μετά εκτελέστε:</value></data>
+  <data name="PgvRhelHint" xml:space="preserve"><value>Το πακέτο προέρχεται από το αποθετήριο Yum της PostgreSQL. Ρυθμίστε το για τη διανομή σας όπως περιγράφεται εκεί και μετά εκτελέστε:</value></data>
+  <data name="PgvMacHint" xml:space="preserve"><value>Με την PostgreSQL του Homebrew:</value></data>
   <data name="PgvMacNote" xml:space="preserve"><value>Το pgvector του Homebrew υποστηρίζει μόνο τις νεότερες εκδόσεις PostgreSQL του Homebrew, και το Postgres.app περιλαμβάνει ήδη το pgvector. Διαφορετικά, μεταγλωττίστε το από τον πηγαίο κώδικα:</value></data>
-  <data name="PgvDockerHint" xml:space="preserve"><value>Χρησιμοποιήστε την εικόνα pgvector/pgvector:pg{0} αντί για postgres:{0}. Είναι η επίσημη εικόνα του PostgreSQL με το pgvector και εκτελείται με τον ίδιο τρόπο με τον ίδιο τόμο δεδομένων. Όπου έχει σημασία, επιλέξτε την ετικέτα της έκδοσης Debian της εικόνας σας (για παράδειγμα pg{0}-trixie ή pg{0}-bookworm).</value></data>
+  <data name="PgvDockerHint" xml:space="preserve"><value>Χρησιμοποιήστε την εικόνα pgvector/pgvector:pg{0} αντί για postgres:{0}. Είναι η επίσημη εικόνα της PostgreSQL με το pgvector και εκτελείται με τον ίδιο τρόπο με τον ίδιο τόμο δεδομένων. Όπου έχει σημασία, επιλέξτε την ετικέτα της έκδοσης Debian της εικόνας σας (για παράδειγμα pg{0}-trixie ή pg{0}-bookworm).</value></data>
   <data name="PgvDockerCompose" xml:space="preserve"><value>Στο Docker Compose, αλλάξτε την εικόνα:</value></data>
   <data name="PgvCloudHint" xml:space="preserve"><value>Οι διαχειριζόμενες υπηρεσίες PostgreSQL περιλαμβάνουν το pgvector. Επιτρέψτε ή ενεργοποιήστε την επέκταση στις ρυθμίσεις του παρόχου και μετά δημιουργήστε την με τον χρήστη διαχειριστή της υπηρεσίας:</value></data>
   <data name="PgvCloudAzure" xml:space="preserve"><value>Azure Database for PostgreSQL: προσθέστε το VECTOR στην παράμετρο διακομιστή azure.extensions.</value></data>
@@ -4709,13 +4709,13 @@
   <data name="PgvCloudSupabase" xml:space="preserve"><value>Supabase: ενεργοποιήστε το "vector" στο Database, Extensions.</value></data>
   <data name="PgvCloudNeon" xml:space="preserve"><value>Neon: διαθέσιμο· δημιουργήστε το με το παρακάτω SQL.</value></data>
   <data name="PgvCloudNote" xml:space="preserve"><value>Αν η υπηρεσία δεν επιτρέπει αλλαγές στο template1, ρωτήστε την υποστήριξή της πώς γίνεται διαθέσιμο το pgvector σε νέες βάσεις δεδομένων.</value></data>
-  <data name="PgvAiIntro" xml:space="preserve"><value>Αντιγράψτε αυτό το prompt σε έναν βοηθό ΤΝ. Περιγράφει αυτόν τον διακομιστή και ζητά εντολές βήμα προς βήμα:</value></data>
-  <data name="PgvAiPromptTitle" xml:space="preserve"><value>Prompt</value></data>
+  <data name="PgvAiIntro" xml:space="preserve"><value>Αντιγράψτε αυτήν την προτροπή σε έναν βοηθό AI. Περιγράφει αυτόν τον διακομιστή και ζητά εντολές βήμα προς βήμα:</value></data>
+  <data name="PgvAiPromptTitle" xml:space="preserve"><value>Προτροπή</value></data>
   <data name="PgvAiAdvice" xml:space="preserve"><value>Χρησιμοποιήστε ένα σύγχρονο, ικανό μοντέλο βοηθού γενικής χρήσης (ένα μεγάλο μοντέλο αιχμής· για έναν πράκτορα που εκτελεί εντολές στον διακομιστή, ένα με χρήση εργαλείων). Τα μικρά τοπικά μοντέλα (περίπου κάτω από 14B παραμέτρους, όπως τα μοντέλα 4B που εκτελεί τοπικά το ContextIndex) δεν είναι αξιόπιστα για εντολές διαχείρισης διακομιστή. Μην επικολλάτε ποτέ κωδικούς πρόσβασης στη συνομιλία.</value></data>
   <data name="PgvOsUnknown" xml:space="preserve"><value>ένα άγνωστο λειτουργικό σύστημα</value></data>
   <data name="PgvUnknown" xml:space="preserve"><value>άγνωστο</value></data>
-  <data name="PgvPromptIntro" xml:space="preserve"><value>Χρειάζομαι βοήθεια για να εγκαταστήσω την επέκταση pgvector του PostgreSQL για το ContextIndex.</value></data>
-  <data name="PgvPromptCheck" xml:space="preserve"><value>Η δοκιμή σύνδεσης του ContextIndex αναφέρει: "{0}"</value></data>
+  <data name="PgvPromptIntro" xml:space="preserve"><value>Χρειάζομαι βοήθεια για να εγκαταστήσω την επέκταση pgvector της PostgreSQL για το ContextIndex.</value></data>
+  <data name="PgvPromptCheck" xml:space="preserve"><value>Η δοκιμή σύνδεσης του ContextIndex αναφέρει: «{0}»</value></data>
   <data name="PgvPromptFacts" xml:space="preserve"><value>Η ρύθμισή μου:</value></data>
   <data name="PgvPromptVersion" xml:space="preserve"><value>- Έκδοση PostgreSQL: {0}</value></data>
   <data name="PgvPromptOs" xml:space="preserve"><value>- Λειτουργικό σύστημα του διακομιστή βάσης δεδομένων: {0}</value></data>
@@ -4737,7 +4737,7 @@
   <data name="UsageStatsWhatTitle" xml:space="preserve"><value>Τι αποστέλλεται</value></data>
   <data name="UsageStatsWhat" xml:space="preserve"><value>Ωριαίες μετρήσεις (αναζητήσεις ανά λειτουργία, αιτήματα HTTP API ανά περιοχή, κλήσεις εργαλείων MCP, εκτελέσεις ευρετηρίασης, τμήματα με ενσωμάτωση και τα tokens τους, απαντήσεις συνομιλίας και παραγόμενα tokens), τα αναγνωριστικά καταλόγου των μοντέλων που χρησιμοποιούνται και κατηγορίες αυτής της εγκατάστασης: έκδοση, λειτουργικό σύστημα, πυρήνες επεξεργαστή, μνήμη, κατασκευαστής και κατηγορία GPU, τύπος βάσης δεδομένων, αριθμός έργων και κατά προσέγγιση σύνολα ευρετηριασμένων αρχείων.</value></data>
   <data name="UsageStatsNeverTitle" xml:space="preserve"><value>Τι δεν αποστέλλεται ποτέ</value></data>
-  <data name="UsageStatsNever" xml:space="preserve"><value>Κανένα προσωπικό δεδομένο, κανένα περιεχόμενο αρχείων, κανένα όνομα έργου ή αρχείου, καμία διαδρομή, κανένα ερώτημα αναζήτησης ή prompt, κανένα όνομα χρήστη. Οι διευθύνσεις IP δεν αποθηκεύονται: ο παραλήπτης εξάγει από τη σύνδεση μόνο τη χώρα και την ήπειρο.</value></data>
+  <data name="UsageStatsNever" xml:space="preserve"><value>Κανένα προσωπικό δεδομένο, κανένα περιεχόμενο αρχείων, κανένα όνομα έργου ή αρχείου, καμία διαδρομή, κανένα ερώτημα αναζήτησης ή προτροπή, κανένα όνομα χρήστη. Οι διευθύνσεις IP δεν αποθηκεύονται: ο παραλήπτης εξάγει από τη σύνδεση μόνο τη χώρα και την ήπειρο.</value></data>
   <data name="UsageStatsHonesty" xml:space="preserve"><value>Οι αποθηκευμένες ώρες είναι αλυσιδωμένες με hash και κάθε αναφορά υπογράφεται, οπότε οι αλλαγές στα αποθηκευμένα στατιστικά εντοπίζονται. Ένας πελάτης του οποίου ο πηγαίος κώδικας είναι δημόσιος δεν μπορεί να γίνει πλήρως απαραβίαστος· η πραγματική προστασία είναι οι έλεγχοι του παραλήπτη.</value></data>
   <data name="UsageStatsPreviewLink" xml:space="preserve"><value>Προεπισκόπηση της επόμενης αναφοράς</value></data>
   <data name="UsageStatsPreviewTitle" xml:space="preserve"><value>Επόμενη αναφορά (προεπισκόπηση)</value></data>
@@ -4801,23 +4801,23 @@
   <data name="CliOnPathHint" xml:space="preserve"><value>Δεν βρέθηκε CLI δίπλα σε αυτόν τον διακομιστή, οπότε οι εντολές καλούν το contextindex από το PATH. Εγκαταστήστε το CLI ως εργαλείο .NET (τα πακέτα ContextIndex.Cli της έκδοσης, βλ. DEPLOYMENT.md) ή αντικαταστήστε το contextindex με τη διαδρομή του cli/contextindex από το αρχείο της έκδοσης.</value></data>
   <data name="Svc_PgTooManyClients" xml:space="preserve"><value>Ο διακομιστής {0} δεν δέχεται άλλη σύνδεση: έχει εξαντληθεί το όριο συνδέσεων του διακομιστή (max_connections) ή αυτού του ρόλου (CONNECTION LIMIT). Κλείστε αδρανείς συνδέσεις ή αυξήστε το όριο και δοκιμάστε ξανά.</value></data>
   <data name="Svc_PgNotAcceptingConnections" xml:space="preserve"><value>Ο διακομιστής {0} δεν δέχεται συνδέσεις αυτή τη στιγμή (ξεκινά, τερματίζεται ή βρίσκεται σε ανάκτηση). Δοκιμάστε ξανά σε λίγο.</value></data>
-  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση με {0}. Ελέγξτε το όνομα κεντρικού υπολογιστή, τη θύρα, το τείχος προστασίας και ότι το PostgreSQL ακούει σε αυτή τη διεύθυνση.</value></data>
+  <data name="Svc_PgCannotConnect" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση με {0}. Ελέγξτε το όνομα host, τη θύρα, το τείχος προστασίας και ότι η PostgreSQL ακούει σε αυτή τη διεύθυνση.</value></data>
   <data name="Svc_PgCheckIncomplete" xml:space="preserve"><value>Ο έλεγχος σύνδεσης δεν επιβεβαίωσε όλες τις απαιτήσεις.</value></data>
   <data name="Svc_DbPgWithVector" xml:space="preserve"><value>PostgreSQL {0} με pgvector {1}.</value></data>
-  <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>Το PostgreSQL {0} είναι προσβάσιμο, αλλά η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή.</value></data>
-  <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>Το PostgreSQL {0} διαθέτει το pgvector {1}, αλλά αυτός ο ρόλος δεν επιτρέπεται να το ενεργοποιήσει. Ζητήστε από έναν διαχειριστή βάσης δεδομένων να εκτελέσει: CREATE EXTENSION vector;</value></data>
+  <data name="Svc_DbPgVectorNotInstalled" xml:space="preserve"><value>Η PostgreSQL {0} είναι προσβάσιμη, αλλά η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή.</value></data>
+  <data name="Svc_DbPgVectorNotPermitted" xml:space="preserve"><value>Η PostgreSQL {0} διαθέτει το pgvector {1}, αλλά αυτός ο ρόλος δεν επιτρέπεται να το ενεργοποιήσει. Ζητήστε από έναν διαχειριστή βάσης δεδομένων να εκτελέσει: CREATE EXTENSION vector;</value></data>
   <data name="Svc_DbPgVectorWillBeEnabled" xml:space="preserve"><value>PostgreSQL {0}· το pgvector {1} είναι διαθέσιμο και θα ενεργοποιηθεί κατά την προετοιμασία της βάσης δεδομένων.</value></data>
   <data name="Svc_DbDatabaseCreatedOnStart" xml:space="preserve"><value>Η βάση δεδομένων '{0}' δεν υπάρχει ακόμη και θα δημιουργηθεί κατά την εκκίνηση του ContextIndex. {1}</value></data>
   <data name="Svc_DbConnectionStringInvalid" xml:space="preserve"><value>Η συμβολοσειρά σύνδεσης δεν είναι έγκυρη: {0}</value></data>
   <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} με FTS5.</value></data>
-  <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>Στο SQLite {0} λείπει το FTS5 (αναζήτηση πλήρους κειμένου), που απαιτεί το ContextIndex.</value></data>
+  <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>Στη SQLite {0} λείπει το FTS5 (αναζήτηση πλήρους κειμένου), που απαιτεί το ContextIndex.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Δεν είναι δυνατό το άνοιγμα της βάσης δεδομένων SQLite: {0}</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Εκκίνηση</value></data>
   <data name="WatchProblemTitle" xml:space="preserve"><value>Οι αλλαγές δεν παρακολουθούνται.</value></data>
   <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του {0} απέτυχε</value></data>
   <data name="NtfType_indexing_watch_failed" xml:space="preserve"><value>Αποτυχία παρακολούθησης αλλαγών</value></data>
   <data name="NtfTitle_indexing_watch_failed" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του {0} απέτυχε</value></data>
-  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} Το έργο είναι σε λειτουργία παρακολούθησης: ξεκινήστε τη δημιουργία ευρετηρίου χειροκίνητα για να ληφθούν οι αλλαγές, μέχρι να λειτουργήσει ξανά η παρακολούθηση.</value></data>
+  <data name="NtfBody_indexing_watch_failed" xml:space="preserve"><value>{1} Το έργο είναι σε λειτουργία παρακολούθησης: ξεκινήστε την ευρετηρίαση χειροκίνητα για να ληφθούν οι αλλαγές, μέχρι να λειτουργήσει ξανά η παρακολούθηση.</value></data>
   <data name="Svc_WatchLimitReached" xml:space="preserve"><value>Ο φάκελος '{0}' δεν μπορεί να παρακολουθείται για αλλαγές: έχει εξαντληθεί το όριο του λειτουργικού συστήματος για την παρακολούθηση αρχείων (Linux: αυξήστε τα fs.inotify.max_user_watches και fs.inotify.max_user_instances). Μέχρι να παρακολουθείται, οι αλλαγές ευρετηριάζονται με χειροκίνητες εκτελέσεις.</value></data>
   <data name="Svc_WatchSetupFailed" xml:space="preserve"><value>Ο φάκελος '{0}' δεν μπορεί να παρακολουθείται για αλλαγές: {1}</value></data>
   <data name="Svc_WatchStopped" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του φακέλου '{0}' σταμάτησε: {1}</value></data>
@@ -4830,7 +4830,7 @@
   <data name="ChatConsentAllowedOnceSummary" xml:space="preserve"><value>Επιτράπηκε η πρόσβαση μία φορά · Έργα ({0})</value></data>
   <data name="NavObservability" xml:space="preserve"><value>Παρατηρησιμότητα</value></data>
   <data name="NavLogs" xml:space="preserve"><value>Αρχεία καταγραφής</value></data>
-  <data name="ObsSubtitle" xml:space="preserve"><value>Αποστείλετε μετρήσεις, ίχνη και αρχεία καταγραφής στο Grafana, Prometheus, Loki, Tempo ή σε οποιοδήποτε backend OpenTelemetry και διατηρήστε μια τοπική αποθήκη αρχείων καταγραφής για διερευνήσεις. Οι αλλαγές ισχύουν αμέσως, χωρίς επανεκκίνηση.</value></data>
+  <data name="ObsSubtitle" xml:space="preserve"><value>Στείλτε μετρήσεις, ίχνη και αρχεία καταγραφής στο Grafana, Prometheus, Loki, Tempo ή σε οποιοδήποτε backend OpenTelemetry και διατηρήστε μια τοπική αποθήκη αρχείων καταγραφής για διερευνήσεις. Οι αλλαγές ισχύουν αμέσως, χωρίς επανεκκίνηση.</value></data>
   <data name="ObsOpenLogs" xml:space="preserve"><value>Άνοιγμα αρχείων καταγραφής</value></data>
   <data name="ObsExportStatus" xml:space="preserve"><value>Εξαγωγή τηλεμετρίας</value></data>
   <data name="ObsExportActive" xml:space="preserve"><value>Εξαγωγή σε εξέλιξη</value></data>
@@ -4881,7 +4881,7 @@
   <data name="ObsSignalTraces" xml:space="preserve"><value>Ίχνη</value></data>
   <data name="ObsSignalLogs" xml:space="preserve"><value>Αρχεία καταγραφής</value></data>
   <data name="ObsMetricsTitle" xml:space="preserve"><value>Μετρήσεις</value></data>
-  <data name="ObsMetricsHint" xml:space="preserve"><value>Επιλέξτε τι αποστέλλεται. Κάθε ομάδα μπορεί να ενεργοποιηθεί συνολικά ή να αναπτυχθεί για να επιλέξετε τα μέρη της. Οι ετικέτες έχουν χαμηλή πληθικότητα: αναγνωριστικά έργων, μοντέλα, κανάλια· ποτέ κείμενα ερωτημάτων, prompts, περιεχόμενα αρχείων ή μυστικά.</value></data>
+  <data name="ObsMetricsHint" xml:space="preserve"><value>Επιλέξτε τι αποστέλλεται. Κάθε ομάδα μπορεί να ενεργοποιηθεί συνολικά ή να αναπτυχθεί για να επιλέξετε τα μέρη της. Οι ετικέτες έχουν χαμηλή πληθικότητα: αναγνωριστικά έργων, μοντέλα, κανάλια· ποτέ κείμενα ερωτημάτων, προτροπές, περιεχόμενα αρχείων ή μυστικά.</value></data>
   <data name="ObsMetricsEnabled" xml:space="preserve"><value>Αποστολή μετρήσεων</value></data>
   <data name="ObsSetsSelected" xml:space="preserve"><value>{0} από {1}</value></data>
   <data name="ObsTracesTitle" xml:space="preserve"><value>Ίχνη</value></data>
@@ -4895,7 +4895,7 @@
   <data name="ObsMinimumLevel" xml:space="preserve"><value>Ελάχιστο επίπεδο</value></data>
   <data name="ObsMinimumLevelHint" xml:space="preserve"><value>Πρώτα ισχύουν τα επίπεδα καταγραφής της διαμόρφωσης (Logging:LogLevel).</value></data>
   <data name="ObsPrivacyTitle" xml:space="preserve"><value>Απόρρητο</value></data>
-  <data name="ObsPrivacyHint" xml:space="preserve"><value>Δεν εξάγονται ποτέ: μυστικά, κλειδιά API, tokens, κείμενα ερωτημάτων, prompts, απαντήσεις και περιεχόμενα αρχείων.</value></data>
+  <data name="ObsPrivacyHint" xml:space="preserve"><value>Δεν εξάγονται ποτέ: μυστικά, κλειδιά API, tokens, κείμενα ερωτημάτων, προτροπές, απαντήσεις και περιεχόμενα αρχείων.</value></data>
   <data name="ObsIncludeUserNames" xml:space="preserve"><value>Ονόματα χρηστών στις ετικέτες μετρήσεων</value></data>
   <data name="ObsIncludeUserNamesHint" xml:space="preserve"><value>Απενεργοποιημένο: οι μετρήσεις του HTTP API και του MCP περιέχουν μόνο αναγνωριστικά έργων. Ενεργοποιημένο: επίσης το όνομα χρήστη (user.name), που μπορεί να ταυτοποιήσει πρόσωπα.</value></data>
   <data name="ObsLogStoreTitle" xml:space="preserve"><value>Τοπική αποθήκη αρχείων καταγραφής</value></data>
@@ -4939,7 +4939,7 @@
   <data name="ObsInactiveNoEndpoint" xml:space="preserve"><value>Ανενεργό: χωρίς τελικό σημείο</value></data>
   <data name="ObsInactiveNothing" xml:space="preserve"><value>Ανενεργό: δεν έχει επιλεγεί τίποτα</value></data>
   <data name="ObsInactiveError" xml:space="preserve"><value>Ανενεργό: δεν ήταν δυνατή η έναρξη της εξαγωγής (δείτε το αρχείο καταγραφής)</value></data>
-  <data name="ObsLogStoreOn" xml:space="preserve"><value>Αποθήκευση αρχείων καταγραφής ενεργή</value></data>
+  <data name="ObsLogStoreOn" xml:space="preserve"><value>Αποθήκευση ενεργή</value></data>
   <data name="ObsLogStoreOff" xml:space="preserve"><value>Η αποθήκη αρχείων καταγραφής είναι ανενεργή.</value></data>
   <data name="ObsLogStoreNotWritable" xml:space="preserve"><value>Δεν είναι δυνατή η εγγραφή στον φάκελο αρχείων καταγραφής</value></data>
   <data name="ObsApplicationLog" xml:space="preserve"><value>Αρχείο καταγραφής εφαρμογής</value></data>
@@ -4965,7 +4965,7 @@
   <data name="ObsGroup_embeddings" xml:space="preserve"><value>Ενσωματώσεις</value></data>
   <data name="ObsGroupHint_embeddings" xml:space="preserve"><value>Ενσωματώσεις ανά δευτερόλεπτο και μοντέλο, διάρκεια παρτίδων, αποτυχίες, τμήματα σε αναμονή.</value></data>
   <data name="ObsGroup_notifications" xml:space="preserve"><value>Ειδοποιήσεις</value></data>
-  <data name="ObsGroupHint_notifications" xml:space="preserve"><value>Παραδόσεις που στάλθηκαν, επαναλήφθηκαν και απέτυχαν ανά κανάλι (e-mail, Telegram, webhooks) και η διάρκειά τους.</value></data>
+  <data name="ObsGroupHint_notifications" xml:space="preserve"><value>Παραδόσεις που στάλθηκαν, επαναλήφθηκαν και απέτυχαν ανά κανάλι (email, Telegram, webhooks) και η διάρκειά τους.</value></data>
   <data name="ObsGroup_plugins" xml:space="preserve"><value>Πρόσθετα</value></data>
   <data name="ObsGroupHint_plugins" xml:space="preserve"><value>Πρόσθετα που φορτώθηκαν και απέτυχαν, φορτώσεις και επαναφορτώσεις.</value></data>
   <data name="ObsGroup_operations" xml:space="preserve"><value>Λειτουργίες</value></data>
@@ -4974,8 +4974,8 @@
   <data name="ObsGroupHint_database" xml:space="preserve"><value>Δεξαμενές συνδέσεων (PostgreSQL), διάρκεια ερωτημάτων, μέγεθος βάσης δεδομένων.</value></data>
   <data name="ObsGroup_system" xml:space="preserve"><value>Πόροι συστήματος</value></data>
   <data name="ObsGroupHint_system" xml:space="preserve"><value>CPU (όπως την εμφανίζει η παρακολούθηση του λειτουργικού συστήματος), μνήμη, GPU όπου υπάρχει, δίσκος του καταλόγου δεδομένων, δίκτυο.</value></data>
-  <data name="ObsGroup_process" xml:space="preserve"><value>Διεργασία και runtime</value></data>
-  <data name="ObsGroupHint_process" xml:space="preserve"><value>Κατάσταση υγείας, χρόνος λειτουργίας, έκδοση, συλλογή απορριμμάτων .NET, heap, νήματα και εξαιρέσεις.</value></data>
+  <data name="ObsGroup_process" xml:space="preserve"><value>Διεργασία και περιβάλλον εκτέλεσης</value></data>
+  <data name="ObsGroupHint_process" xml:space="preserve"><value>Κατάσταση υγείας, χρόνος λειτουργίας, έκδοση, συλλογή απορριμμάτων .NET, σωρός, νήματα και εξαιρέσεις.</value></data>
   <data name="ObsSet_http_server" xml:space="preserve"><value>Εισερχόμενα αιτήματα</value></data>
   <data name="ObsSetHint_http_server" xml:space="preserve"><value>http.server.* ανά κανάλι, διαδρομή και κατάσταση· μη χειριζόμενες εξαιρέσεις· κυκλώματα Blazor.</value></data>
   <data name="ObsSet_http_client" xml:space="preserve"><value>Εξερχόμενα αιτήματα</value></data>
@@ -5001,7 +5001,7 @@
   <data name="ObsSet_chat_consent" xml:space="preserve"><value>Αποφάσεις συναίνεσης</value></data>
   <data name="ObsSetHint_chat_consent" xml:space="preserve"><value>Πρόσβαση στο έργο επιτράπηκε, επιτράπηκε μία φορά ή απορρίφθηκε.</value></data>
   <data name="ObsSet_chat_models" xml:space="preserve"><value>Μοντέλα</value></data>
-  <data name="ObsSetHint_chat_models" xml:space="preserve"><value>Φορτώσεις, εκφορτώσεις, αποτυχίες, χρόνος φόρτωσης, τοποθέτηση σε GPU ή CPU και εναλλακτικές λύσεις, λήψεις.</value></data>
+  <data name="ObsSetHint_chat_models" xml:space="preserve"><value>Φορτώσεις, αποφορτώσεις, αποτυχίες, χρόνος φόρτωσης, τοποθέτηση σε GPU ή CPU και εναλλακτικές λύσεις, λήψεις.</value></data>
   <data name="ObsSet_indexing_runs" xml:space="preserve"><value>Εκτελέσεις</value></data>
   <data name="ObsSetHint_indexing_runs" xml:space="preserve"><value>Έναρξη και ολοκλήρωση ανά έναυσμα και κατάσταση, διάρκεια, φάσεις, ενεργές εκτελέσεις και εκτελέσεις σε αναμονή.</value></data>
   <data name="ObsSet_indexing_files" xml:space="preserve"><value>Αρχεία και τμήματα</value></data>
@@ -5021,7 +5021,7 @@
   <data name="ObsSet_operations_maintenance" xml:space="preserve"><value>Αντίγραφα ασφαλείας και μεταβάσεις</value></data>
   <data name="ObsSetHint_operations_maintenance" xml:space="preserve"><value>Αντίγραφα ασφαλείας και η διάρκειά τους, μεταβάσεις κατά την τελευταία εκκίνηση, αναφορές στατιστικών χρήσης.</value></data>
   <data name="ObsSet_database_pool" xml:space="preserve"><value>Δεξαμενές συνδέσεων</value></data>
-  <data name="ObsSetHint_database_pool" xml:space="preserve"><value>db.client.connection.* των δεξαμενών PostgreSQL (το SQLite δεν έχει).</value></data>
+  <data name="ObsSetHint_database_pool" xml:space="preserve"><value>db.client.connection.* των δεξαμενών PostgreSQL (η SQLite δεν έχει).</value></data>
   <data name="ObsSet_database_queries" xml:space="preserve"><value>Ερωτήματα</value></data>
   <data name="ObsSetHint_database_queries" xml:space="preserve"><value>Διάρκεια εντολών του Npgsql και του EF Core, όπου την αναφέρουν.</value></data>
   <data name="ObsSet_database_size" xml:space="preserve"><value>Μέγεθος</value></data>
@@ -5029,7 +5029,7 @@
   <data name="ObsSet_system_resources" xml:space="preserve"><value>Πόροι</value></data>
   <data name="ObsSetHint_system_resources" xml:space="preserve"><value>system.cpu, system.memory, process.*, hw.gpu (όταν εντοπιστεί GPU), τόμος καταλόγου δεδομένων, δίκτυο.</value></data>
   <data name="ObsSet_process_runtime" xml:space="preserve"><value>Διεργασία</value></data>
-  <data name="ObsSetHint_process_runtime" xml:space="preserve"><value>Κατάσταση υγείας, χρόνος λειτουργίας, έκδοση και οι μετρήσεις του runtime .NET (GC, heap, νήματα, εξαιρέσεις).</value></data>
+  <data name="ObsSetHint_process_runtime" xml:space="preserve"><value>Κατάσταση υγείας, χρόνος λειτουργίας, έκδοση και οι μετρήσεις του περιβάλλοντος εκτέλεσης .NET (GC, σωρός, νήματα, εξαιρέσεις).</value></data>
   <data name="LogsSubtitle" xml:space="preserve"><value>Αναζητήστε, παρακολουθήστε και εξαγάγετε τα αποθηκευμένα αρχεία καταγραφής. Το αρχείο καταγραφής ασφαλείας περιέχει συνδέσεις, αλλαγές δικαιωμάτων και άλλα συμβάντα ελέγχου.</value></data>
   <data name="LogsLiveTail" xml:space="preserve"><value>Ζωντανή παρακολούθηση</value></data>
   <data name="LogsStopTail" xml:space="preserve"><value>Διακοπή παρακολούθησης</value></data>
@@ -5040,7 +5040,7 @@
   <data name="LogsExportCsvHint" xml:space="preserve"><value>Οι φιλτραρισμένες καταχωρίσεις για Excel και άλλα υπολογιστικά φύλλα</value></data>
   <data name="LogsExportZip" xml:space="preserve"><value>Αρχεία ως ZIP</value></data>
   <data name="LogsExportZipHint" xml:space="preserve"><value>Τα πλήρη αρχεία των επιλεγμένων ημερών</value></data>
-  <data name="LogsEmail" xml:space="preserve"><value>Αποστολή με e-mail</value></data>
+  <data name="LogsEmail" xml:space="preserve"><value>Αποστολή με email</value></data>
   <data name="LogsDelete" xml:space="preserve"><value>Διαγραφή</value></data>
   <data name="LogsStoreFacts" xml:space="preserve"><value>Φάκελος {0} · {1} · παλαιότερη καταχώριση {2} · {3} ελεύθερα ·</value></data>
   <data name="LogsSettingsLink" xml:space="preserve"><value>Ρυθμίσεις</value></data>
@@ -5085,7 +5085,7 @@
   <data name="LogsException" xml:space="preserve"><value>Εξαίρεση</value></data>
   <data name="LogsRelated" xml:space="preserve"><value>Εμφάνιση σχετικών καταχωρίσεων</value></data>
   <data name="LogsCopyJson" xml:space="preserve"><value>Αντιγραφή ως JSON</value></data>
-  <data name="LogsEmailTitle" xml:space="preserve"><value>Αποστολή αρχείων καταγραφής με e-mail</value></data>
+  <data name="LogsEmailTitle" xml:space="preserve"><value>Αποστολή αρχείων καταγραφής με email</value></data>
   <data name="LogsEmailHint" xml:space="preserve"><value>Ένα συνημμένο ZIP (έως 10 MB) μέσω του διακομιστή SMTP από Διαχείριση → Ειδοποιήσεις. Τα ευαίσθητα στοιχεία αποκρύπτονται, αλλά τα αρχεία καταγραφής μπορεί να περιέχουν διαδρομές αρχείων και αναγνωριστικά χρηστών.</value></data>
   <data name="LogsEmailTo" xml:space="preserve"><value>Προς</value></data>
   <data name="LogsEmailContent" xml:space="preserve"><value>Περιεχόμενο</value></data>
@@ -5143,7 +5143,7 @@
   <data name="RecoveryCodesSavedCheck" xml:space="preserve"><value>Έχω αποθηκεύσει τους κωδικούς ανάκτησής μου</value></data>
   <data name="RecoveryCodesSignOutHint" xml:space="preserve"><value>Όχι τώρα;</value></data>
   <data name="RecoveryCodesConfirmRequired" xml:space="preserve"><value>Επιβεβαιώστε ότι αποθηκεύσατε τους κωδικούς. Δημιουργήθηκαν νέοι κωδικοί· αποθηκεύστε αυτούς.</value></data>
-  <data name="RecoveryCodesOutdated" xml:space="preserve"><value>Αυτοί οι κωδικοί αντικαταστάθηκαν (για παράδειγμα σε άλλη καρτέλα). Αποθηκεύστε αντί γι' αυτούς αυτούς τους νέους κωδικούς· οι προηγούμενοι δεν λειτουργούν.</value></data>
+  <data name="RecoveryCodesOutdated" xml:space="preserve"><value>Αυτοί οι κωδικοί αντικαταστάθηκαν (για παράδειγμα σε άλλη καρτέλα). Αποθηκεύστε στη θέση τους αυτούς τους νέους κωδικούς· οι προηγούμενοι δεν λειτουργούν.</value></data>
   <data name="RecoveryCodesAlreadySaved" xml:space="preserve"><value>Οι κωδικοί ανάκτησής σας έχουν αποθηκευτεί. Αχρησιμοποίητοι κωδικοί: {0}.</value></data>
   <data name="RecoveryCodesRegenerateInProfile" xml:space="preserve"><value>Μπορείτε να δημιουργήσετε νέο σύνολο οποιαδήποτε στιγμή στο προφίλ σας.</value></data>
   <data name="RecoveryCodesPrintTitle" xml:space="preserve"><value>Κωδικοί ανάκτησης ContextIndex · {0}</value></data>
@@ -5164,7 +5164,7 @@
   <data name="SetNewPassword" xml:space="preserve"><value>Ορισμός νέου κωδικού πρόσβασης</value></data>
   <data name="RecoverSessionsEnd" xml:space="preserve"><value>Ο ορισμός νέου κωδικού πρόσβασης σας αποσυνδέει από όλες τις συσκευές και άρει ένα κλείδωμα.</value></data>
   <data name="RecoverExternalHint" xml:space="preserve"><value>Οι λογαριασμοί που συνδέονται με {0} επαναφέρουν τον κωδικό πρόσβασης στον πάροχο ταυτότητας.</value></data>
-  <data name="RecoverNoCodes" xml:space="preserve"><value>Δεν έχετε άλλους κωδικούς; Ένας διαχειριστής μπορεί να επαναφέρει τον κωδικό πρόσβασης, ή εκτελέστε 'contextindex reset-password' στον διακομιστή.</value></data>
+  <data name="RecoverNoCodes" xml:space="preserve"><value>Δεν έχετε άλλους κωδικούς; Ένας διαχειριστής μπορεί να επαναφέρει τον κωδικό πρόσβασής σας ή να εκτελέσει 'contextindex reset-password' στον διακομιστή.</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>Επιστροφή στη σύνδεση</value></data>
   <data name="RecoverInvalid" xml:space="preserve"><value>Το όνομα χρήστη ή ο κωδικός ανάκτησης δεν είναι έγκυρος ή ο κωδικός έχει ήδη χρησιμοποιηθεί.</value></data>
   <data name="RecoverExternalAccount" xml:space="preserve"><value>Αυτός ο λογαριασμός συνδέεται μέσω παρόχου ταυτότητας: επαναφέρετε τον κωδικό πρόσβασης στον πάροχο ταυτότητάς σας.</value></data>
@@ -5241,7 +5241,7 @@
   <data name="WarmupCpuLayers" xml:space="preserve"><value>CPU · {0, plural, one {# επίπεδο} other {# επίπεδα}}</value></data>
   <data name="WarmupStepGpu" xml:space="preserve"><value>Φόρτωση των επιπέδων στη GPU</value></data>
   <data name="WarmupStepMemory" xml:space="preserve"><value>Φόρτωση των επιπέδων στη μνήμη</value></data>
-  <data name="WarmupStepContext" xml:space="preserve"><value>Προετοιμασία του πλαισίου</value></data>
+  <data name="WarmupStepContext" xml:space="preserve"><value>Προετοιμασία του περιβάλλοντος</value></data>
   <data name="WarmupStepSelfTest" xml:space="preserve"><value>Έλεγχος της GPU</value></data>
   <data name="ProgressPercent" xml:space="preserve"><value>{0} %</value></data>
   <data name="WatchActive" xml:space="preserve"><value>Παρακολούθηση αλλαγών</value></data>
@@ -5357,7 +5357,7 @@
   <data name="SignInRequirementEveryone" xml:space="preserve"><value>Όλοι</value></data>
   <data name="SignInRequirementEveryoneHint" xml:space="preserve"><value>Κάθε τοπικός λογαριασμός πρέπει να χρησιμοποιεί δεύτερο παράγοντα.</value></data>
   <data name="SignInPolicyRememberDays" xml:space="preserve"><value>Απομνημόνευση συσκευών (ημέρες)</value></data>
-  <data name="SignInPolicyRememberDaysHint" xml:space="preserve"><value>Το 0 απενεργοποιεί την "Απομνημόνευση αυτής της συσκευής". Έως 90 ημέρες.</value></data>
+  <data name="SignInPolicyRememberDaysHint" xml:space="preserve"><value>Το 0 απενεργοποιεί την «Απομνημόνευση αυτής της συσκευής». Έως 90 ημέρες.</value></data>
   <data name="SignInPolicyCoverage" xml:space="preserve"><value>Τοπικοί λογαριασμοί με δεύτερο παράγοντα: {0} από {1}.</value></data>
   <data name="SignInPolicyScope" xml:space="preserve"><value>Ισχύει μόνο για τοπικούς λογαριασμούς. Οι λογαριασμοί του παρόχου ταυτότητας συνδέονται εκεί· τα κλειδιά API και τα tokens OAuth των πελατών MCP δεν επηρεάζονται.</value></data>
   <data name="SignInPolicyMethods" xml:space="preserve"><value>Επιτρεπόμενες μέθοδοι</value></data>
@@ -5405,7 +5405,7 @@
   <data name="SignInWithPasskey" xml:space="preserve"><value>Σύνδεση με κλειδί πρόσβασης</value></data>
   <data name="PasskeySignInFailed" xml:space="preserve"><value>Το κλειδί πρόσβασης δεν σας συνέδεσε. Ίσως ανήκει σε άλλον διακομιστή ή λογαριασμό ή έχει αφαιρεθεί. Συνδεθείτε με τον κωδικό πρόσβασης.</value></data>
   <data name="PasskeyUseLocalhost" xml:space="preserve"><value>Τα κλειδιά πρόσβασης δεν λειτουργούν με διεύθυνση IP. Ανοίξτε το ContextIndex στη διεύθυνση {0} για να τα χρησιμοποιήσετε.</value></data>
-  <data name="PasskeyNeedsHostName" xml:space="preserve"><value>Τα κλειδιά πρόσβασης χρειάζονται όνομα κεντρικού υπολογιστή, όχι διεύθυνση IP. Ανοίξτε το ContextIndex με το όνομα τομέα του μέσω HTTPS.</value></data>
+  <data name="PasskeyNeedsHostName" xml:space="preserve"><value>Τα κλειδιά πρόσβασης χρειάζονται όνομα host, όχι διεύθυνση IP. Ανοίξτε το ContextIndex με το όνομα τομέα του μέσω HTTPS.</value></data>
   <data name="PasskeyWrongHost" xml:space="preserve"><value>Τα κλειδιά πρόσβασης αυτού του διακομιστή ανήκουν στο {0}. Ανοίξτε το ContextIndex σε αυτή τη διεύθυνση για να τα χρησιμοποιήσετε.</value></data>
   <data name="PasskeyNeedsHttps" xml:space="preserve"><value>Τα κλειδιά πρόσβασης χρειάζονται HTTPS (ή http://localhost σε αυτόν τον υπολογιστή). Ζητήστε από διαχειριστή να ρυθμίσει HTTPS.</value></data>
   <data name="PasskeyExplanation" xml:space="preserve"><value>Ένα κλειδί πρόσβασης σας συνδέει με το κλείδωμα οθόνης της συσκευής σας (δακτυλικό αποτύπωμα, πρόσωπο ή PIN) ή με ένα κλειδί ασφαλείας. Δεν υποκλέπτεται με phishing και δεν χρειάζεται κωδικό πρόσβασης.</value></data>
@@ -5435,7 +5435,7 @@
   <data name="SignInLinkContinue" xml:space="preserve"><value>Συνέχεια σύνδεσης</value></data>
   <data name="SignInLinkInvalid" xml:space="preserve"><value>Αυτός ο σύνδεσμος σύνδεσης δεν είναι έγκυρος: έχει ήδη χρησιμοποιηθεί, έχει λήξει ή είναι ελλιπής. Ζητήστε νέο.</value></data>
   <data name="SignInLinkOtherBrowser" xml:space="preserve"><value>Αυτός ο σύνδεσμος σύνδεσης ζητήθηκε σε άλλο πρόγραμμα περιήγησης. Ανοίξτε τον στο πρόγραμμα περιήγησης όπου τον ζητήσατε ή ζητήστε νέο εδώ.</value></data>
-  <data name="SignInLinkRequestNew" xml:space="preserve"><value>Αίτημα νέου συνδέσμου</value></data>
+  <data name="SignInLinkRequestNew" xml:space="preserve"><value>Αίτηση νέου συνδέσμου</value></data>
   <data name="SmsCodeAdd" xml:space="preserve"><value>Προσθήκη κωδικών μέσω SMS</value></data>
   <data name="SmsCodeAdded" xml:space="preserve"><value>Οι κωδικοί μέσω SMS προστέθηκαν.</value></data>
   <data name="SmsCodeConfirm" xml:space="preserve"><value>Επιβεβαίωση και προσθήκη</value></data>
@@ -5455,7 +5455,7 @@
   <data name="SmsTwilioAccountSid" xml:space="preserve"><value>SID λογαριασμού</value></data>
   <data name="SmsTwilioFrom" xml:space="preserve"><value>Αποστολέας</value></data>
   <data name="SmsTwilioFromHint" xml:space="preserve"><value>Ένας αριθμός τηλεφώνου Twilio (+…) ή SID υπηρεσίας μηνυμάτων (MG…).</value></data>
-  <data name="SmsTwilioToken" xml:space="preserve"><value>Token ελέγχου ταυτότητας</value></data>
+  <data name="SmsTwilioToken" xml:space="preserve"><value>Auth token</value></data>
   <data name="SmsSecretStored" xml:space="preserve"><value>Αποθηκεύεται κρυπτογραφημένο. Αφήστε το κενό για να διατηρηθεί.</value></data>
   <data name="SmsSecretMissing" xml:space="preserve"><value>Δεν έχει αποθηκευτεί ακόμη.</value></data>
   <data name="SmsHttpUrl" xml:space="preserve"><value>URL πύλης</value></data>
