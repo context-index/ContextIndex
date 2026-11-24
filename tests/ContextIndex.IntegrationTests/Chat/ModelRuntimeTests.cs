@@ -41,6 +41,8 @@ public sealed class FakeResidentBackend : IChatBackend, IResidentModelBackend
     public long VramBytes { get; set; } = 6L << 30;
     /// <summary>The model's shape (for the GPU room check; null: unknown).</summary>
     public ModelShape? Shape { get; set; }
+    /// <summary>Where an automatic load ends up (null: the "CPU"), e.g. partly on a GPU.</summary>
+    public ModelPlacement? AutomaticPlacement { get; set; }
     /// <summary>Instance key (<c>name</c> or <c>name#id</c>) → the most generations it ran at the same time.</summary>
     public ConcurrentDictionary<string, int> MaxRunningInstance { get; } = new(StringComparer.Ordinal);
     /// <summary>Instance key → generations it answered.</summary>
@@ -174,6 +176,7 @@ public sealed class FakeResidentBackend : IChatBackend, IResidentModelBackend
                     RamBytes = WeightBytes / 10, ContextLength = 4096, Threads = 4, InstanceId = instanceId,
                     Split = target.Shares.Select(s => new PlacementShare(s.Device.StableId, s.Device.Name, s.Ratio, (long)(VramBytes * s.Ratio))).ToList(),
                 };
+            if (target.Kind == ContextIndex.Core.Plugins.PlacementKinds.Automatic && AutomaticPlacement is { } automatic) return automatic with { InstanceId = instanceId };
             return new ModelPlacement
             {
                 Backend = GpuBackends.Cpu, RamBytes = WeightBytes + SlotBytes, ContextLength = 4096, Threads = 4, InstanceId = instanceId, Pinned = target.Pinned,
