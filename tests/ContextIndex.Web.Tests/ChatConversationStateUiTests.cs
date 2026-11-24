@@ -24,7 +24,7 @@ public sealed class ChatConversationStateUiTests : IAsyncDisposable
         context.Render<ChatConversationState>(p => p.Add(c => c.Kind, kind).Add(c => c.QueuePosition, position));
 
     [Theory]
-    [InlineData(ChatConversationStates.Generating, null, "Answering…", ".ci-chat-conv-dots")]
+    [InlineData(ChatConversationStates.Generating, null, "Answering…", ".ci-typing")]
     [InlineData(ChatConversationStates.Queued, 2, "Waiting for a free slot (position 2)", "svg.ci-icon")]
     [InlineData(ChatConversationStates.Unseen, null, "New answer", ".ci-chat-conv-dot")]
     [InlineData(ChatConversationStates.Failed, null, "Answer failed", "svg.ci-icon")]

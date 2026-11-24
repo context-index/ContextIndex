@@ -1,0 +1,53 @@
+@inject IStringLocalizer<SharedResource> L
+@* B2 Sources fly in (css/motion.css, docs/design-system.md#motion) - retrieval: under the status line ("Searching the indexed sources",
+   "Reading 4 sources", with the typing indicator) each source the search returned lands as a small card - it rises 8 px and fades in once,
+   when it arrives (@key per source; never a loop). Real sources only: the cards later become the answer's source list. The status line
+   is a polite status region with the text; the cards are a list. Long names are cut with an ellipsis (the full name is the tooltip).
+   Reduced motion: the cards simply appear. *@
+<div class="ci-motion ci-sources @(Reduced ? "is-reduced" : null) @Class" data-motion="sources" data-testid="@TestId">
+    <p class="ci-sources-status" role="status" data-testid="@StatusTestId">
+        <TypingIndicator Size="18" Reduced="Reduced" />@Status
+    </p>
+    @if (Sources.Count > 0)
+    {
+        <ul class="ci-sources-list" role="list" aria-label="@L["ChatSourcesTitle"]" data-testid="sources-fly-in">
+            @for (var i = 0; i < Math.Min(Sources.Count, Max); i++)
+            {
+                var source = Sources[i];
+                <li class="ci-sources-card" @key="source.Id" style="@($"--i:{Math.Min(i, 6)}")" title="@source.Title" data-source="@source.Id">
+                    <span class="ci-sources-ic @(source.Kind == MotionSourceKind.Web ? "is-web" : null)" aria-hidden="true"><Icon Path="@IconOf(source.Kind)" Size="12" StrokeWidth="2" /></span>
+                    <span class="ci-sources-name @(source.Kind == MotionSourceKind.Code ? "ci-mono" : null)">@source.Name</span>
+                    @if (!string.IsNullOrEmpty(source.Meta))
+                    {
+                        <span class="ci-sources-meta ci-ltr">@source.Meta</span>
+                    }
+                </li>
+            }
+            @if (Sources.Count > Max)
+            {
+                <li class="ci-sources-more">@L["MotionMoreSources", Sources.Count - Max]</li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    /// <summary>The status in words ("Searching the indexed sources", "Reading 4 sources").</summary>
+    [Parameter, EditorRequired] public string Status { get; set; } = "";
+    /// <summary>The sources retrieved so far, in their order.</summary>
+    [Parameter] public IReadOnlyList<MotionSource> Sources { get; set; } = [];
+    /// <summary>Cards shown at most ("+ n more" after them).</summary>
+    [Parameter] public int Max { get; set; } = 6;
+    [Parameter] public bool Reduced { get; set; }
+    [Parameter] public string? StatusTestId { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private static string IconOf(MotionSourceKind kind) => kind switch
+    {
+        MotionSourceKind.Web => Icons.Globe,
+        MotionSourceKind.Data => Icons.Database,
+        MotionSourceKind.Memory => Icons.Book,
+        _ => Icons.File,
+    };
+}

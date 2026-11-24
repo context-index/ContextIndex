@@ -22,8 +22,8 @@
     <div id="plugin-upload-status" aria-live="polite">
         @if (busy)
         {
-            <ProgressBar Value="@(total == 0 ? null : (double)sent / total)" Label="@L["PluginUploadProgress", fileName ?? "", Ui.Bytes(sent), Ui.Bytes(total)]"
-                         ValueText="@(total == 0 ? null : $"{100.0 * sent / total:0}%")" TestId="plugin-upload-progress" />
+            <LogoProgress Value="@(total == 0 ? null : 100.0 * sent / total)" Detail="@L["PluginUploadProgress", fileName ?? "", Ui.Bytes(sent), Ui.Bytes(total)]"
+                          Label="@L["PluginUploadProgress", fileName ?? "", Ui.Bytes(sent), Ui.Bytes(total)]" TestId="plugin-upload-progress" />
             @if (total > 0 && sent >= total)
             {
                 <span class="ci-small ci-text-2">@L["PluginUploadValidating"]</span>

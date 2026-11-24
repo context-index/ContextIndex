@@ -1,0 +1,54 @@
+@inject IStringLocalizer<SharedResource> L
+@* B3 Constellation (css/motion.css, docs/design-system.md#motion) - a graph is being computed: the knowledge explorer, an impact analysis,
+   a trace or a diagram. A question node (violet) connects to the passages it finds: edges draw, nodes light up, the graph rests and fades
+   (one registered number is the clock of every edge and node, so the graph always forms completely). An illustration of the work, not
+   data. A polite status region with its text. Reduced motion: the graph fully drawn and still. Mirrored on right-to-left pages. *@
+<div class="ci-motion ci-constellation @(Reduced ? "is-reduced" : null) @Class" role="status" aria-live="polite" data-motion="constellation"
+     data-testid="@TestId" @attributes="AdditionalAttributes">
+    <svg viewBox="0 0 240 82" aria-hidden="true" focusable="false">
+        @foreach (var (from, to, _) in Edges)
+        {
+            <path class="e0" d="@Line(from, to)" />
+        }
+        @for (var i = 1; i < Nodes.Length; i++)
+        {
+            <circle class="n0" cx="@Nodes[i].X" cy="@Nodes[i].Y" r="4.2" />
+        }
+        <g class="lit">
+            @foreach (var (from, to, at) in Edges)
+            {
+                <path class="e" pathLength="1" style="@($"--d:{at}")" d="@Line(from, to)" />
+            }
+            @for (var i = 1; i < Nodes.Length; i++)
+            {
+                <circle class="n" style="@($"--d:{Nodes[i].At}")" cx="@Nodes[i].X" cy="@Nodes[i].Y" r="4.2" />
+            }
+        </g>
+        <circle class="n q" cx="@Nodes[0].X" cy="@Nodes[0].Y" r="5.5" />
+    </svg>
+    <span class="@(ShowLabel ? "ci-mo-label" : "visually-hidden")">@(Label ?? L["MotionGraphComputing"])</span>
+</div>
+
+@code {
+    /// <summary>What is computed; default "Computing the graph…".</summary>
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool ShowLabel { get; set; } = true;
+    [Parameter] public bool Reduced { get; set; }
+    [Parameter] public string? TestId { get; set; } = "loading";
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    // Integer coordinates and invariant time strings: SVG attributes and custom properties must not follow the UI culture ("0,45").
+    private static readonly (string X, string Y, string At)[] Nodes =
+    [
+        ("22", "40", "0"), ("78", "16", ".45"), ("92", "44", ".55"), ("70", "66", ".65"), ("146", "26", "1.05"),
+        ("152", "58", "1.15"), ("206", "12", "1.5"), ("222", "44", "1.6"), ("194", "70", "1.7"),
+    ];
+
+    private static readonly (int From, int To, string At)[] Edges =
+    [
+        (0, 1, ".1"), (0, 2, ".2"), (0, 3, ".3"), (1, 4, ".7"), (2, 4, ".75"), (2, 5, ".8"), (4, 6, "1.15"), (5, 7, "1.25"), (5, 8, "1.35"),
+    ];
+
+    private static string Line(int from, int to) => $"M{Nodes[from].X} {Nodes[from].Y}L{Nodes[to].X} {Nodes[to].Y}";
+}

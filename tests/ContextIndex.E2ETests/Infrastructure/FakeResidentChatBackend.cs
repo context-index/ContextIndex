@@ -64,7 +64,7 @@ public sealed class FakeResidentChatBackend : IChatBackend, IResidentModelBacken
 
     /// <summary>How long a load takes (150 ms by default).</summary>
     public TimeSpan LoadDuration { get; set; } = TimeSpan.FromMilliseconds(150);
-    /// <summary>The load reports llama.cpp-like progress: alpha offloads to its "GPU", beta reads on the "CPU" (ticks every 40 ms); false: none.</summary>
+    /// <summary>The load reports llama.cpp-like progress and placement: alpha offloads 24 of 28 layers to its "GPU", beta reads all on the "CPU" (ticks every 40 ms); false: none.</summary>
     public bool ReportProgress { get; set; }
 
     /// <summary>A model pinned to the CPU or a GPU runs there (the placement says it is the pin); other targets use the model's usual device.</summary>
@@ -72,6 +72,8 @@ public sealed class FakeResidentChatBackend : IChatBackend, IResidentModelBacken
     {
         if (ReportProgress && load.Progress is { } progress)
         {
+            // The placement as llama.cpp would plan it: alpha has 28 layers, 24 of them on the "GPU"; beta keeps all on the CPU.
+            progress.Layers(28, load.Model.Name == "alpha" ? 24 : 0);
             progress.Phase(load.Model.Name == "alpha" ? ModelLoadPhases.Offloading : ModelLoadPhases.Reading);
             var watch = System.Diagnostics.Stopwatch.StartNew();
             while (watch.Elapsed < LoadDuration)

@@ -1,0 +1,118 @@
+@using System.Globalization
+@inject IStringLocalizer<SharedResource> L
+@* B8 Logo progress (css/motion.css, docs/design-system.md#motion) - determinate progress: downloads (models, updates), uploads, indexing,
+   re-embedding, migrations, backups. The open frame is the track and fills with the share done; the index lines light up at one and two
+   thirds, the dot lands at 100 %. role="progressbar" with aria-valuenow and the same words as the visible text (title, detail and
+   percent: never the motion alone). Without a value (not measurable) the mark shows the index scan (A1) and the bar has no value.
+   Layouts: default (mark, text, large percent), Compact (a 16 px pill for chips and rows), Bare (the mark only, the text is elsewhere).
+   Progress is information: it keeps updating under reduced motion, without the easing. *@
+<div class="ci-motion ci-logo-progress @(Compact ? "is-compact" : Bare ? "is-bare" : null) @(Reduced ? "is-reduced" : null) @Class" role="progressbar"
+     aria-label="@(Label ?? Title ?? L["Progress"])" aria-valuemin="@(Value is null ? null : "0")" aria-valuemax="@(Value is null ? null : "100")"
+     aria-valuenow="@(Value is null ? null : Rounded.ToString(CultureInfo.InvariantCulture))" aria-valuetext="@(ValueText ?? (Value is null ? L["InProgress"].Value : PercentText))"
+     style="@(Value is null ? null : $"--p:{Rounded.ToString(CultureInfo.InvariantCulture)}")" data-motion="logo-progress"
+     data-value="@(Value is null ? null : Rounded.ToString(CultureInfo.InvariantCulture))" data-testid="@TestId">
+    @if (Value is null)
+    {
+        <svg class="ci-mo-svg ci-scan" width="@MarkSize" height="@MarkSize" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            @if (Small)
+            {
+                <path class="ci-mo-f" stroke-width="8" d="@MarkGeometry.FrameSmall" />
+                <path class="ci-mo-l g" stroke-width="7" d="@MarkGeometry.LineSmall" />
+                <path class="ci-mo-l k k1" stroke-width="7" pathLength="100" d="@MarkGeometry.LineSmall" />
+                <circle class="ci-mo-d" cx="50" cy="32" r="5.5" />
+            }
+            else
+            {
+                <path class="ci-mo-f" stroke-width="6" d="@MarkGeometry.Frame" />
+                <path class="ci-mo-l g" stroke-width="4" d="@string.Concat(MarkGeometry.Lines)" />
+                @for (var i = 0; i < MarkGeometry.Lines.Count; i++)
+                {
+                    <path class="@($"ci-mo-l k k{i + 1}")" stroke-width="4" pathLength="100" d="@MarkGeometry.Lines[i]" />
+                }
+                <circle class="ci-mo-d" cx="43" cy="40" r="3.6" />
+            }
+        </svg>
+    }
+    else
+    {
+        <svg class="ci-mo-svg" width="@MarkSize" height="@MarkSize" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            @if (Small)
+            {
+                <path class="ci-mo-f g" stroke-width="8" d="@MarkGeometry.FrameSmall" />
+                <path class="ci-mo-f k" stroke-width="8" pathLength="100" d="@MarkGeometry.FrameSmall" />
+                <path class="ci-mo-l l2" stroke-width="7" d="@MarkGeometry.LineSmall" />
+                <circle class="ci-mo-d" cx="50" cy="32" r="5.5" />
+            }
+            else
+            {
+                <path class="ci-mo-f g" stroke-width="6" d="@MarkGeometry.Frame" />
+                <path class="ci-mo-f k" stroke-width="6" pathLength="100" d="@MarkGeometry.Frame" />
+                @for (var i = 0; i < MarkGeometry.Lines.Count; i++)
+                {
+                    <path class="@($"ci-mo-l l{i + 1}")" stroke-width="4" d="@MarkGeometry.Lines[i]" />
+                }
+                <circle class="ci-mo-d" cx="43" cy="40" r="3.6" />
+            }
+        </svg>
+    }
+    @if (!Bare)
+    {
+        @if (Compact)
+        {
+            @if (!string.IsNullOrEmpty(Title))
+            {
+                <span class="ci-logo-progress-title-compact">@Title</span>
+            }
+        }
+        else if (!string.IsNullOrEmpty(Title) || !string.IsNullOrEmpty(Detail) || DetailContent is not null)
+        {
+            <span class="ci-logo-progress-text">
+                @if (!string.IsNullOrEmpty(Title))
+                {
+                    <span class="ci-logo-progress-title" dir="auto">@Title</span>
+                }
+                @if (!string.IsNullOrEmpty(Detail))
+                {
+                    <span class="ci-logo-progress-detail" dir="auto">@Detail</span>
+                }
+                @DetailContent
+            </span>
+        }
+        @if (ShowPercent && Value is not null)
+        {
+            <span class="ci-logo-progress-pct ci-ltr" data-testid="@(TestId is null ? null : $"{TestId}-percent")">@PercentText</span>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>Percent 0-100, or null when the progress cannot be measured.</summary>
+    [Parameter] public double? Value { get; set; }
+    /// <summary>Accessible name of the bar (default: <see cref="Title"/>, else "Progress").</summary>
+    [Parameter] public string? Label { get; set; }
+    /// <summary>The bar's value in words (default "42 %").</summary>
+    [Parameter] public string? ValueText { get; set; }
+    /// <summary>The visible first line ("Downloading the embedding model").</summary>
+    [Parameter] public string? Title { get; set; }
+    /// <summary>The visible second line ("bge-small-en-v1.5 · 120 of 640 MB").</summary>
+    [Parameter] public string? Detail { get; set; }
+    [Parameter] public RenderFragment? DetailContent { get; set; }
+    [Parameter] public bool ShowPercent { get; set; } = true;
+    /// <summary>A pill with the 16 px mark (chips, rows, the model chip).</summary>
+    [Parameter] public bool Compact { get; set; }
+    /// <summary>The mark only (the surrounding text says what progresses).</summary>
+    [Parameter] public bool Bare { get; set; }
+    /// <summary>Mark size in pixels (default 44; 16 when compact).</summary>
+    [Parameter] public int? Size { get; set; }
+    [Parameter] public bool Reduced { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private int MarkSize => Size ?? (Compact ? 16 : 44);
+
+    private bool Small => MarkGeometry.IsSimplified(MarkSize);
+
+    private int Rounded => (int)Math.Floor(Math.Clamp(Value ?? 0, 0, 100));
+
+    private string PercentText => L["ProgressPercent", Rounded].Value;
+}

@@ -6,7 +6,7 @@
                 <RedirectToLogin />
             </NotAuthorized>
             <Authorizing>
-                <ProgressBar Label="@L["Loading"]" />
+                <IndexScan Block="true" Size="40" />
             </Authorizing>
         </AuthorizeRouteView>
         <FocusOnNavigate RouteData="routeData" Selector="h1" />

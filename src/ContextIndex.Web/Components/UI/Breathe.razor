@@ -1,0 +1,40 @@
+@* A3 Breathe (css/motion.css, docs/design-system.md#motion) - live or healthy: watch mode active, the System monitor's live view, the MCP
+   endpoint listening. The mark's dot breathes and sends out one soft ring per beat (1.6 s, the rhythm of the assistant's sparkle). Always
+   with its text (visible, or for screen readers only); Active="false" shows the still mark (paused, stopped). Not a live region: it marks
+   a lasting state, the surrounding page announces changes. Reduced motion: the dot only dims and returns. *@
+<span class="ci-motion ci-breathe @(Active ? null : "is-idle") @(Reduced ? "is-reduced" : null) @Class" data-motion="breathe" data-state="@(Active ? "live" : "idle")"
+      data-testid="@TestId" @attributes="AdditionalAttributes">
+    <svg class="ci-mo-svg" width="@Size" height="@Size" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        @if (MarkGeometry.IsSimplified(Size))
+        {
+            <path class="ci-mo-f" stroke-width="8" d="@MarkGeometry.FrameSmall" />
+            <path class="ci-mo-l" stroke-width="7" d="@MarkGeometry.LineSmall" />
+            <circle class="rp" cx="50" cy="32" r="5.5" stroke-width="1.8" />
+            <circle class="ci-mo-d" cx="50" cy="32" r="5.5" />
+        }
+        else
+        {
+            <path class="ci-mo-f" stroke-width="6" d="@MarkGeometry.Frame" />
+            <path class="ci-mo-l" stroke-width="4" d="@string.Concat(MarkGeometry.Lines)" />
+            <circle class="rp" cx="43" cy="40" r="3.6" stroke-width="1.2" />
+            <circle class="ci-mo-d" cx="43" cy="40" r="3.6" />
+        }
+    </svg>
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <span class="@(ShowLabel ? "ci-mo-label" : "visually-hidden")">@Label</span>
+    }
+</span>
+
+@code {
+    [Parameter] public int Size { get; set; } = 16;
+    /// <summary>The state in words ("Watching for changes", "Live").</summary>
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool ShowLabel { get; set; } = true;
+    /// <summary>The state is live (false: the still mark).</summary>
+    [Parameter] public bool Active { get; set; } = true;
+    [Parameter] public bool Reduced { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

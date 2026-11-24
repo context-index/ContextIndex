@@ -4916,4 +4916,37 @@
   <data name="MailResetReason" xml:space="preserve"><value>Λαμβάνετε αυτό το email επειδή ζητήθηκε επαναφορά κωδικού πρόσβασης για τον λογαριασμό σας. Τα email ασφαλείας δεν μπορούν να απενεργοποιηθούν.</value></data>
   <data name="SetupTokenAccepted" xml:space="preserve"><value>Το token ρύθμισης έγινε δεκτό σε αυτό το πρόγραμμα περιήγησης: μπορείτε να αφήσετε το πεδίο κενό.</value></data>
   <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>Επιβεβαίωση με τον κωδικό πρόσβασής σας</value></data>
+  <data name="MotionStarting" xml:space="preserve"><value>Εκκίνηση του ContextIndex…</value></data>
+  <data name="MotionGraphComputing" xml:space="preserve"><value>Υπολογισμός του γράφου…</value></data>
+  <data name="MotionMoreSources" xml:space="preserve"><value>+{0} ακόμη</value></data>
+  <data name="MotionStepDone" xml:space="preserve"><value>Ολοκληρώθηκε</value></data>
+  <data name="MotionStepCurrent" xml:space="preserve"><value>Σε εξέλιξη</value></data>
+  <data name="MotionStepPending" xml:space="preserve"><value>Δεν ξεκίνησε</value></data>
+  <data name="WarmupGpuLayers" xml:space="preserve"><value>GPU · {0, plural, one {# επίπεδο} other {# επίπεδα}}</value></data>
+  <data name="WarmupCpuLayers" xml:space="preserve"><value>CPU · {0, plural, one {# επίπεδο} other {# επίπεδα}}</value></data>
+  <data name="WarmupStepGpu" xml:space="preserve"><value>Φόρτωση των επιπέδων στη GPU</value></data>
+  <data name="WarmupStepMemory" xml:space="preserve"><value>Φόρτωση των επιπέδων στη μνήμη</value></data>
+  <data name="WarmupStepContext" xml:space="preserve"><value>Προετοιμασία του πλαισίου</value></data>
+  <data name="WarmupStepSelfTest" xml:space="preserve"><value>Έλεγχος της GPU</value></data>
+  <data name="ProgressPercent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="WatchActive" xml:space="preserve"><value>Παρακολούθηση αλλαγών</value></data>
+  <data name="McpListening" xml:space="preserve"><value>Αναμονή για πελάτες MCP</value></data>
+  <data name="KitMotion" xml:space="preserve"><value>Εφέ κίνησης</value></data>
+  <data name="KitMotionHint" xml:space="preserve"><value>Κάθε κίνηση έχει μία σημασία· το «Μειωμένη» δείχνει την εκδοχή της για μειωμένη κίνηση.</value></data>
+  <data name="KitMotionReduced" xml:space="preserve"><value>Μειωμένη</value></data>
+  <data name="KitMotionA1" xml:space="preserve"><value>Φόρτωση</value></data>
+  <data name="KitMotionA2" xml:space="preserve"><value>Κουμπί σε εξέλιξη</value></data>
+  <data name="KitMotionA3" xml:space="preserve"><value>Ζωντανά / υγιές</value></data>
+  <data name="KitMotionA4" xml:space="preserve"><value>Δραστηριότητα στο παρασκήνιο</value></data>
+  <data name="KitMotionA5" xml:space="preserve"><value>Έναρξη απάντησης</value></data>
+  <data name="KitMotionA6" xml:space="preserve"><value>Εκκίνηση εφαρμογής</value></data>
+  <data name="KitMotionB1" xml:space="preserve"><value>Συλλογισμός του μοντέλου</value></data>
+  <data name="KitMotionB2" xml:space="preserve"><value>Ανάκτηση</value></data>
+  <data name="KitMotionB3" xml:space="preserve"><value>Υπολογισμός γράφου</value></data>
+  <data name="KitMotionB4" xml:space="preserve"><value>Ροή</value></data>
+  <data name="KitMotionB5" xml:space="preserve"><value>Φόρτωση δεδομένων</value></data>
+  <data name="KitMotionB6" xml:space="preserve"><value>Πληκτρολόγηση</value></data>
+  <data name="KitMotionB7" xml:space="preserve"><value>Φόρτωση μοντέλου</value></data>
+  <data name="KitMotionB8" xml:space="preserve"><value>Πρόοδος</value></data>
+  <data name="KitMotionB9" xml:space="preserve"><value>Μεγάλη εργασία</value></data>
 </root>

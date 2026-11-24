@@ -1,0 +1,19 @@
+@using System.Globalization
+@* B9 Aura border (css/motion.css, docs/design-system.md#motion) - a long task: an agent answer that works through several steps, a report
+   being generated. A slow accent-to-violet light travels round the content once the task has run for Delay seconds (a CSS delay: no timer,
+   nothing re-rendered); while inactive it is a plain wrapper. The costliest animation (it repaints a ring and a blurred glow every frame): one at a time, long tasks only. Drawn
+   outside the content box, so switching it on or off never moves the layout; the wrapper stays in the DOM either way, so the content is
+   never re-created. Decorative: the content says what happens. Reduced motion: a still gradient ring without the glow. *@
+<div class="@(Active ? "ci-motion ci-aura is-active" : "ci-aura") @(Reduced ? "is-reduced" : null) @Class" style="@(Active ? $"--ci-aura-delay:{Delay.ToString("0.##", CultureInfo.InvariantCulture)}s" : null)"
+     data-motion="aura" data-state="@(Active ? "active" : "idle")" data-testid="@TestId">@ChildContent</div>
+
+@code {
+    /// <summary>The long task runs (the light appears after <see cref="Delay"/>).</summary>
+    [Parameter] public bool Active { get; set; }
+    /// <summary>Seconds the task runs before the light appears (short tasks never show it).</summary>
+    [Parameter] public double Delay { get; set; } = 8;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool Reduced { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

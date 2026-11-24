@@ -1,0 +1,119 @@
+@using System.Globalization
+@inject IStringLocalizer<SharedResource> L
+@* B7 Model warm-up meter (css/motion.css, docs/design-system.md#motion) - a local model loads: one cell per transformer layer, filled in load
+   order and coloured by where the layer goes - the accent for layers on the GPU, violet and hatched for layers kept on the CPU (llama.cpp
+   keeps the first layers on the CPU and offloads the last ones). Real placement data only: the caller shows LogoProgress (B8) when the
+   layer counts are unknown. The legend names both devices with their layer counts and the percent; the phase list marks each step done,
+   in progress (typing indicator) or not started, in words for screen readers. role="progressbar" with the same words. Reduced motion: the
+   newest cell does not flash. *@
+<div class="ci-motion ci-warmup @(Compact ? "is-compact" : null) @(Reduced ? "is-reduced" : null) @Class" role="@(Decorative ? null : "progressbar")"
+     aria-label="@(Decorative ? null : Label)" aria-valuemin="@(Decorative ? null : "0")" aria-valuemax="@(Decorative ? null : "100")"
+     aria-valuenow="@(Decorative ? null : Percent.ToString(CultureInfo.InvariantCulture))" aria-valuetext="@(Decorative ? null : ValueText ?? Legend)"
+     aria-hidden="@(Decorative ? "true" : null)" data-motion="warmup" data-layers="@TotalLayers" data-gpu-layers="@GpuCount" data-filled="@Filled" data-testid="@TestId">
+    <div class="ci-warmup-grid" style="@($"--ci-warmup-cols:{Columns}")" aria-hidden="true">
+        @for (var i = 0; i < TotalLayers; i++)
+        {
+            var cpu = i < CpuCount;
+            <i class="@CellClass(i, cpu)"></i>
+        }
+    </div>
+    @if (!Compact)
+    {
+        <div class="ci-warmup-legend">
+            @if (GpuCount > 0)
+            {
+                <span data-testid="@Part("gpu")"><i class="ci-warmup-swatch" aria-hidden="true"></i>@L["WarmupGpuLayers", GpuCount]</span>
+            }
+            @if (CpuCount > 0)
+            {
+                <span data-testid="@Part("cpu")"><i class="ci-warmup-swatch is-cpu" aria-hidden="true"></i>@L["WarmupCpuLayers", CpuCount]</span>
+            }
+        </div>
+        @if (Steps.Count > 0)
+        {
+            <ol class="ci-warmup-steps" data-testid="@Part("steps")">
+                @foreach (var step in Steps)
+                {
+                    <li class="@StepClass(step.State)" data-state="@step.State.ToString().ToLowerInvariant()">
+                        @switch (step.State)
+                        {
+                            case WarmupStepState.Done:
+                                <span class="ci-warmup-step-icon is-done" aria-hidden="true"><Icon Path="@Icons.Check" Size="13" StrokeWidth="2.4" /></span>
+                                break;
+                            case WarmupStepState.Current:
+                                <span class="ci-warmup-step-icon" aria-hidden="true"><TypingIndicator Size="14" Reduced="Reduced" /></span>
+                                break;
+                            default:
+                                <span class="ci-warmup-step-icon" aria-hidden="true"><span class="ci-warmup-step-ring"></span></span>
+                                break;
+                        }
+                        <span class="visually-hidden">@StateText(step.State): </span>
+                        @if (step.State == WarmupStepState.Current)
+                        {
+                            <ThinkingShimmer Text="@step.Text" Reduced="Reduced" />
+                        }
+                        else
+                        {
+                            <span>@step.Text</span>
+                        }
+                    </li>
+                }
+            </ol>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>Transformer layers of the model (one cell each).</summary>
+    [Parameter, EditorRequired] public int TotalLayers { get; set; }
+    /// <summary>Layers placed on the GPU (0: all on the CPU).</summary>
+    [Parameter] public int GpuLayers { get; set; }
+    /// <summary>Share of the layers loaded, 0..1 (the weights' part of the load).</summary>
+    [Parameter] public double Loaded { get; set; }
+    /// <summary>The whole load in percent, for the bar's value.</summary>
+    [Parameter] public int Percent { get; set; }
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string? ValueText { get; set; }
+    [Parameter] public IReadOnlyList<WarmupStep> Steps { get; set; } = [];
+    /// <summary>One thin row of cells only (a model card's fixed-height row); the legend's words are in the bar's value text.</summary>
+    [Parameter] public bool Compact { get; set; }
+    /// <summary>Hidden from assistive technology: another element is the progress bar of this load.</summary>
+    [Parameter] public bool Decorative { get; set; }
+    [Parameter] public bool Reduced { get; set; }
+    [Parameter] public string? TestId { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private int GpuCount => Math.Clamp(GpuLayers, 0, TotalLayers);
+
+    private int CpuCount => TotalLayers - GpuCount;
+
+    private int Filled => TotalLayers <= 0 ? 0 : (int)Math.Floor(Math.Clamp(Loaded, 0, 1) * TotalLayers + 1e-9);
+
+    /// <summary>Balanced rows of at most 24 cells (28 layers: 2 rows of 14); compact: one row.</summary>
+    private int Columns => Compact || TotalLayers <= 24 ? Math.Max(1, TotalLayers) : (int)Math.Ceiling(TotalLayers / Math.Ceiling(TotalLayers / 24.0));
+
+    /// <summary>"GPU · 24 layers, CPU · 4 layers" (the devices of the layers in words).</summary>
+    public string Legend => string.Join(", ", new[]
+    {
+        GpuCount > 0 ? L["WarmupGpuLayers", GpuCount].Value : null, CpuCount > 0 ? L["WarmupCpuLayers", CpuCount].Value : null,
+    }.Where(t => t is not null));
+
+    private string CellClass(int index, bool cpu) =>
+        "ci-warmup-cell" + (cpu ? " is-cpu" : "") + (index < Filled ? " is-done" : "") + (index == Filled - 1 && Filled < TotalLayers ? " is-new" : "");
+
+    private static string StepClass(WarmupStepState state) => state switch
+    {
+        WarmupStepState.Done => "is-done",
+        WarmupStepState.Current => "is-now",
+        _ => "is-pending",
+    };
+
+    private string StateText(WarmupStepState state) => state switch
+    {
+        WarmupStepState.Done => L["MotionStepDone"].Value,
+        WarmupStepState.Current => L["MotionStepCurrent"].Value,
+        _ => L["MotionStepPending"].Value,
+    };
+
+    private string? Part(string name) => TestId is null ? null : $"{TestId}-{name}";
+}

@@ -4916,4 +4916,37 @@
   <data name="MailResetReason" xml:space="preserve"><value>تتلقى هذه الرسالة لأنه طُلبت إعادة تعيين كلمة المرور لحسابك. لا يمكن إيقاف رسائل الأمان.</value></data>
   <data name="SetupTokenAccepted" xml:space="preserve"><value>تم قبول رمز الإعداد في هذا المتصفح: يمكنك ترك هذا الحقل فارغًا.</value></data>
   <data name="RecoveryCodesPasswordLabel" xml:space="preserve"><value>التأكيد بكلمة المرور الخاصة بك</value></data>
+  <data name="MotionStarting" xml:space="preserve"><value>جارٍ تشغيل ContextIndex…</value></data>
+  <data name="MotionGraphComputing" xml:space="preserve"><value>جارٍ حساب الرسم البياني…</value></data>
+  <data name="MotionMoreSources" xml:space="preserve"><value>+{0} أخرى</value></data>
+  <data name="MotionStepDone" xml:space="preserve"><value>تم</value></data>
+  <data name="MotionStepCurrent" xml:space="preserve"><value>قيد التنفيذ</value></data>
+  <data name="MotionStepPending" xml:space="preserve"><value>لم يبدأ</value></data>
+  <data name="WarmupGpuLayers" xml:space="preserve"><value>GPU · {0, plural, zero {# طبقة} one {طبقة واحدة} two {طبقتان} few {# طبقات} many {# طبقة} other {# طبقة}}</value></data>
+  <data name="WarmupCpuLayers" xml:space="preserve"><value>CPU · {0, plural, zero {# طبقة} one {طبقة واحدة} two {طبقتان} few {# طبقات} many {# طبقة} other {# طبقة}}</value></data>
+  <data name="WarmupStepGpu" xml:space="preserve"><value>تحميل الطبقات على GPU</value></data>
+  <data name="WarmupStepMemory" xml:space="preserve"><value>تحميل الطبقات في الذاكرة</value></data>
+  <data name="WarmupStepContext" xml:space="preserve"><value>تجهيز السياق</value></data>
+  <data name="WarmupStepSelfTest" xml:space="preserve"><value>اختبار GPU</value></data>
+  <data name="ProgressPercent" xml:space="preserve"><value>{0} %</value></data>
+  <data name="WatchActive" xml:space="preserve"><value>تتم مراقبة التغييرات</value></data>
+  <data name="McpListening" xml:space="preserve"><value>يستمع إلى عملاء MCP</value></data>
+  <data name="KitMotion" xml:space="preserve"><value>الرسوم المتحركة</value></data>
+  <data name="KitMotionHint" xml:space="preserve"><value>لكل رسم متحرك معنى واحد؛ يعرض «مخفف» نسخته للحركة المخففة.</value></data>
+  <data name="KitMotionReduced" xml:space="preserve"><value>مخفف</value></data>
+  <data name="KitMotionA1" xml:space="preserve"><value>التحميل</value></data>
+  <data name="KitMotionA2" xml:space="preserve"><value>زر قيد العمل</value></data>
+  <data name="KitMotionA3" xml:space="preserve"><value>مباشر / سليم</value></data>
+  <data name="KitMotionA4" xml:space="preserve"><value>نشاط في الخلفية</value></data>
+  <data name="KitMotionA5" xml:space="preserve"><value>بدء الإجابة</value></data>
+  <data name="KitMotionA6" xml:space="preserve"><value>بدء التطبيق</value></data>
+  <data name="KitMotionB1" xml:space="preserve"><value>تفكير النموذج</value></data>
+  <data name="KitMotionB2" xml:space="preserve"><value>الاسترجاع</value></data>
+  <data name="KitMotionB3" xml:space="preserve"><value>حساب الرسم البياني</value></data>
+  <data name="KitMotionB4" xml:space="preserve"><value>البث</value></data>
+  <data name="KitMotionB5" xml:space="preserve"><value>تحميل البيانات</value></data>
+  <data name="KitMotionB6" xml:space="preserve"><value>الكتابة</value></data>
+  <data name="KitMotionB7" xml:space="preserve"><value>تحميل النموذج</value></data>
+  <data name="KitMotionB8" xml:space="preserve"><value>التقدم</value></data>
+  <data name="KitMotionB9" xml:space="preserve"><value>مهمة طويلة</value></data>
 </root>

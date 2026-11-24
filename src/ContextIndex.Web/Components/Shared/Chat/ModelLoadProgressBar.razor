@@ -1,27 +1,40 @@
 @using ContextIndex.Modules.Chat.Runtime
 @inject IStringLocalizer<SharedResource> L
 @* The progress of a model load (chat answer, "Loaded models" panel): the percent, the phase, "estimated" when llama.cpp reported no progress,
-   the remaining time, and the design system's ProgressBar (role progressbar, aria-valuenow, aria-valuetext with the same words). Screen
-   readers hear the load only at 25, 50, 75 and 100 % (a polite live region), not at every update. The bar's width eases; reduced motion
-   removes the easing and the stripes of an estimate. Numbers stay left to right in Arabic. *@
-<div class="ci-load @(Compact ? "ci-load-compact" : null) @Class" data-testid="@TestId" data-phase="@Progress.Phase" data-percent="@Progress.Percent"
-     data-estimated="@(Progress.Estimated ? "true" : "false")">
-    <div class="ci-load-head">
-        <span class="ci-load-percent" data-testid="@($"{TestId}-percent")"><bdi>@PercentText(Progress.Percent)</bdi></span>
-        @if (!Compact)
-        {
-            <span class="ci-load-phase" title="@PhaseText" data-testid="@($"{TestId}-phase")">@PhaseText</span>
-        }
-        @if (Progress.Estimated)
-        {
-            <span class="ci-load-estimated" title="@L["ModelLoadEstimatedHint"]" data-testid="@($"{TestId}-estimated")">@L["ModelLoadEstimated"]</span>
-        }
-        @if (!Compact && RemainingText is { } remaining)
-        {
-            <span class="ci-load-remaining" data-testid="@($"{TestId}-remaining")">@remaining</span>
-        }
-    </div>
-    <ProgressBar Value="@Progress.Percent" Label="@Label" ValueText="@ValueText" Size="ControlSize.Small" Animated="@(Progress.Estimated)" TestId="@($"{TestId}-bar")" />
+   the remaining time, and the motion catalogue's progress (docs/design-system.md#motion): the model warm-up meter (B7, one cell per layer,
+   GPU or CPU) once the load knows where the layers go, else the logo progress (B8). One element is the progress bar (role progressbar,
+   aria-valuenow, aria-valuetext with the same words). Screen readers hear the load only at 25, 50, 75 and 100 % (a polite live region), not
+   at every update. Row (a model card's fixed-height row) and Compact (an instance row) keep one line plus a thin layer row of the same
+   height whether or not the placement is known, so nothing moves. Numbers stay left to right in Arabic. *@
+<div class="ci-load @(Compact ? "ci-load-compact" : null) @(Row ? "ci-load-row" : null) @Class" data-testid="@TestId" data-phase="@Progress.Phase" data-percent="@Progress.Percent"
+     data-estimated="@(Progress.Estimated ? "true" : "false")" data-layers="@Progress.TotalLayers">
+    @if (Compact || Row)
+    {
+        <div class="ci-load-head">
+            <LogoProgress Value="@Progress.Percent" Bare="true" Size="16" Label="@Label" ValueText="@ValueText" TestId="@($"{TestId}-bar")" />
+            @Head
+        </div>
+        <div class="ci-load-layers">
+            @if (Layers is { } layers)
+            {
+                <ModelWarmupMeter TotalLayers="layers.Total" GpuLayers="layers.Gpu" Loaded="Loaded" Percent="Progress.Percent" Label="@Label" Compact="true" Decorative="true"
+                                  TestId="@($"{TestId}-layers")" />
+            }
+        </div>
+    }
+    else if (Layers is { } layers)
+    {
+        <div class="ci-load-head">@Head</div>
+        <ModelWarmupMeter TotalLayers="layers.Total" GpuLayers="layers.Gpu" Loaded="Loaded" Percent="Progress.Percent" Label="@Label" ValueText="@ValueText"
+                          Steps="Steps(layers.Gpu > 0)" TestId="@($"{TestId}-bar")" />
+    }
+    else
+    {
+        <div class="ci-load-head">
+            <LogoProgress Value="@Progress.Percent" Bare="true" Size="36" Label="@Label" ValueText="@ValueText" TestId="@($"{TestId}-bar")" />
+            @Head
+        </div>
+    }
     @if (Announce)
     {
         <span class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-testid="@($"{TestId}-announce")">@announcement</span>
@@ -34,6 +47,8 @@
     [Parameter] public string? ModelName { get; set; }
     /// <summary>Percent and bar only (an instance row).</summary>
     [Parameter] public bool Compact { get; set; }
+    /// <summary>One line in a row of a fixed height (a model's card): the phase shortened rather than wrapped.</summary>
+    [Parameter] public bool Row { get; set; }
     /// <summary>Announce 25, 50, 75 and 100 % to screen readers.</summary>
     [Parameter] public bool Announce { get; set; } = true;
     [Parameter] public string TestId { get; set; } = "model-load-progress";
@@ -50,6 +65,56 @@
         announcement = reached == 100 ? L["ModelLoadAnnounceDone"].Value : L["ModelLoadAnnounce", PercentText(reached)].Value;
     }
 
+    private RenderFragment Head => __builder =>
+    {
+        <span class="ci-load-percent" data-testid="@($"{TestId}-percent")"><bdi>@PercentText(Progress.Percent)</bdi></span>
+        @if (!Compact)
+        {
+            <span class="ci-load-phase" title="@PhaseText" data-testid="@($"{TestId}-phase")">@PhaseText</span>
+        }
+        @if (Progress.Estimated)
+        {
+            <span class="ci-load-estimated" title="@L["ModelLoadEstimatedHint"]" data-testid="@($"{TestId}-estimated")">@L["ModelLoadEstimated"]</span>
+        }
+        @if (!Compact && RemainingText is { } remaining)
+        {
+            <span class="ci-load-remaining" data-testid="@($"{TestId}-remaining")">@remaining</span>
+        }
+    };
+
+    /// <summary>Where the layers go (from the load's placement), or null while it is unknown.</summary>
+    private (int Total, int Gpu)? Layers => Progress.TotalLayers is > 0 and var total && Progress.GpuLayers is { } gpu ? (total, Math.Clamp(gpu, 0, total)) : null;
+
+    /// <summary>The share of the layers loaded: the weights' band of the bar (ModelLoadTracker.Band), full once the weights are in.</summary>
+    private double Loaded
+    {
+        get
+        {
+            if (Progress.Phase == ModelLoadPhases.Queued) return 0;
+            if (ModelLoadPhases.Order(Progress.Phase) > ModelLoadPhases.Order(ModelLoadPhases.Offloading)) return 1;
+            var (_, end) = ModelLoadTracker.Band(Progress.Phase, Progress.SelfTest);
+            return end <= 0 ? 0 : Math.Clamp(Progress.Fraction / end, 0, 1);
+        }
+    }
+
+    /// <summary>The load's steps in their order: the weights (onto the GPU, or into memory), the context, the GPU self-test of a first load.</summary>
+    private IReadOnlyList<WarmupStep> Steps(bool gpu)
+    {
+        var steps = new List<(string Phase, string Text)>
+        {
+            (gpu ? ModelLoadPhases.Offloading : ModelLoadPhases.Reading, gpu ? L["WarmupStepGpu"].Value : L["WarmupStepMemory"].Value),
+            (ModelLoadPhases.CreatingContext, L["WarmupStepContext"].Value),
+        };
+        // With the self-test the context is prepared first, then the GPU is tested (the bands of ModelLoadTracker).
+        if (gpu && Progress.SelfTest) steps.Add((ModelLoadPhases.SelfTest, L["WarmupStepSelfTest"].Value));
+        var current = Progress.Phase;
+        var index = current == ModelLoadPhases.Ready ? steps.Count
+            : current == ModelLoadPhases.Queued ? -1
+            : steps.FindIndex(s => s.Phase == current) is >= 0 and var found ? found
+            : current is ModelLoadPhases.Reading or ModelLoadPhases.Offloading ? 0 : -1;
+        return steps.Select((s, i) => new WarmupStep(s.Text, i < index ? WarmupStepState.Done : i == index ? WarmupStepState.Current : WarmupStepState.Pending)).ToList();
+    }
+
     private string PercentText(int percent) => L["ModelLoadPercent", percent].Value;
 
     private string PhaseText => L["ModelLoadPhase_" + Progress.Phase.Replace('-', '_')].Value;
@@ -60,8 +125,16 @@
         : seconds < 60 ? L["ModelLoadRemainingSeconds", Math.Max(1, (int)Math.Ceiling(seconds))].Value
         : L["ModelLoadRemainingMinutes", (int)Math.Ceiling(seconds / 60)].Value;
 
+    /// <summary>"GPU · 24 layers, CPU · 4 layers" once the placement is known.</summary>
+    private string LayersText => Layers is { } layers
+        ? string.Join(", ", new[]
+        {
+            layers.Gpu > 0 ? L["WarmupGpuLayers", layers.Gpu].Value : null, layers.Total - layers.Gpu > 0 ? L["WarmupCpuLayers", layers.Total - layers.Gpu].Value : null,
+        }.Where(t => t is not null))
+        : "";
+
     private string ValueText => string.Join(", ", new[]
     {
-        PercentText(Progress.Percent), PhaseText, Progress.Estimated ? L["ModelLoadEstimated"].Value : null, RemainingText,
+        PercentText(Progress.Percent), PhaseText, Progress.Estimated ? L["ModelLoadEstimated"].Value : null, RemainingText, LayersText,
     }.Where(t => !string.IsNullOrEmpty(t)));
 }

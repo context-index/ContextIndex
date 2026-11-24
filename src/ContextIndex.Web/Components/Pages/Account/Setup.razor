@@ -23,6 +23,8 @@
 {
     @* The host restarts with the chosen database; wait for the new one (another boot id), then continue with the setup. *@
     <div class="ci-stack ci-stack-sm" data-testid="setup-restarting" aria-live="polite">
+        @* A6 Assemble (app start, docs/design-system.md#motion): the mark builds itself while the server starts again. *@
+        <Assemble Size="72" Label="@L["SetupRestartingTitle"]" ShowLabel="false" Class="is-start" />
         <h1>@L["SetupRestartingTitle"]</h1>
         <p class="ci-text-2">@L["SetupRestarting"]</p>
         <p class="ci-help"><a href="/account/setup">@L["SetupRestartingContinue"]</a></p>
