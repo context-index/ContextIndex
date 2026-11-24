@@ -126,7 +126,7 @@ namespace ContextIndex.Showcase
                 DocsStyle = Value("--docs-style") is { } docsStyle
                     ? docsStyle is "classic" or "aurora" or "studio" or "spotlight" ? docsStyle
                         : throw new ArgumentException("--docs-style must be classic, aurora, studio or spotlight.")
-                    : "classic",
+                    : "aurora",
                 DocsInsets = Value("--docs-insets")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
                 DocsFormat = Value("--docs-format") is { } docsFormat
                     ? docsFormat is "webp" or "png" ? docsFormat : throw new ArgumentException("--docs-format must be webp or png.")

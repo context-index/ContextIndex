@@ -105,10 +105,11 @@ public sealed class DocsShots
             var marked = new List<Crop>();
             foreach (var (region, regionSelector) in regions ?? [])
             {
-                IsUnion(regionSelector, out var selector);
-                if ((marks ?? [region]).Contains(region))
-                    foreach (var part in await element.Locator(selector).AllAsync())
-                        marked.Add(await MeasureAsync(part));
+                var union = IsUnion(regionSelector, out var selector);
+                if (!(marks ?? [region]).Contains(region) || await element.Locator(selector).CountAsync() == 0) continue;
+                // A region is its first match; a union all of them.
+                foreach (var part in union ? await element.Locator(selector).AllAsync() : [element.Locator(selector).First])
+                    marked.Add(await MeasureAsync(part));
             }
             if (marked.Count > 0)
             {
@@ -420,6 +421,13 @@ public sealed class DocsShots
                     }
                     add(box, el);
                 }
+                // The numbers and bullets of lists that hang outside their box.
+                for (const li of root.querySelectorAll('li')) {
+                    const s = getComputedStyle(li);
+                    if (s.display !== 'list-item' || s.listStyleType === 'none' || s.listStylePosition !== 'outside') continue;
+                    const b = li.getBoundingClientRect(), w = 1.6 * parseFloat(s.fontSize), h = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.4;
+                    add(new DOMRect(s.direction === 'rtl' ? b.right : b.left - w, b.top, w, h), li);
+                }
                 // Small drawn shapes without text: chips, slot squares, bars, dots (a border or a background of their own).
                 for (const el of root.querySelectorAll('*')) {
                     if (el.childElementCount > 0) continue;
@@ -491,6 +499,12 @@ public sealed class DocsShots
         e => {
             const r = e.getBoundingClientRect();
             let l = r.left, t = r.top, rt = r.right, b = r.bottom;
+            // A list whose numbers or bullets hang outside its box: the region includes them (a ring must not cut through them).
+            const ls = getComputedStyle(e);
+            if (e.matches('ol, ul') && ls.listStylePosition === 'outside' && ls.listStyleType !== 'none') {
+                const hang = Math.max(0, 1.8 * parseFloat(ls.fontSize) - parseFloat(ls.paddingInlineStart || '0'));
+                if (ls.direction === 'rtl') rt += hang; else l -= hang;
+            }
             for (let p = e.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
                 const s = getComputedStyle(p);
                 if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
@@ -590,6 +604,13 @@ public sealed class DocsShots
                 if (!node.textContent.trim() || !node.parentElement) continue;
                 range.selectNodeContents(node);
                 for (const r of range.getClientRects()) add(r.left, r.top, r.width, r.height, node.parentElement);
+            }
+            // The numbers and bullets of lists that hang outside their box (::marker is not a text node).
+            for (const li of root.querySelectorAll('li')) {
+                const s = getComputedStyle(li);
+                if (s.display !== 'list-item' || s.listStyleType === 'none' || s.listStylePosition !== 'outside') continue;
+                const b = li.getBoundingClientRect(), w = 1.6 * parseFloat(s.fontSize), h = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.4;
+                add(s.direction === 'rtl' ? b.right : b.left - w, b.top, w, h, li);
             }
             const measure = document.createElement('canvas').getContext('2d');
             const px = v => parseFloat(v) || 0;
