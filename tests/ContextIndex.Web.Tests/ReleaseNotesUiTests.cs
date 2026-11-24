@@ -358,6 +358,70 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task The_versions_since_the_last_read_notes_are_marked_and_opened_until_the_next_visit()
+    {
+        UseCatalog(Development);
+        store.Rows["user-1"] = new ReleaseNotesSeen("0.8.0", null, DateTimeOffset.UtcNow);
+
+        var cut = RenderPage();
+
+        // Unreleased (the installed development build) and 0.9.0-beta.1 came after 0.8.0; 0.8.0 itself was read already.
+        cut.WaitForAssertion(() => Assert.Equal("New since your last visit: the notes of the versions after v0.8.0 are marked below. New versions: 2.",
+            One(cut, "[data-testid=rn-new-since]").TextContent.Trim()), Wait);
+        Assert.Equal(["Unreleased", "0.9.0-beta.1"],
+            All(cut, "[data-testid=rn-release]").Where(r => r.QuerySelector("[data-testid=rn-new-for-you]") is not null).Select(r => r.GetAttribute("data-version")));
+        Assert.Equal("New for you", One(cut, "[data-testid=rn-release][data-version=Unreleased] [data-testid=rn-new-for-you]").TextContent.Trim());
+        // A new version's technical changes are open without a click.
+        Assert.Equal("true", One(cut, "[data-testid=rn-release][data-version=Unreleased] [data-testid=rn-all-changes]").GetAttribute("aria-expanded"));
+        Assert.NotNull(One(cut, "[data-testid=rn-release][data-version=Unreleased]").QuerySelector("[data-testid=rn-changes]"));
+
+        // Opening the page records the installed version as read; the marks stay for this visit.
+        await StoredAsync(r => r.SeenVersion == "0.9.0-dev");
+        Assert.NotNull(One(cut, "[data-testid=rn-new-since]"));
+
+        // The next visit (a new circuit) has nothing new.
+        await using var next = TestHost.Create();
+        next.Services.AddLogging();
+        next.Services.AddSingleton<IReleaseNotesSeenStore>(store);
+        next.Services.AddSingleton<INewerReleaseSource>(newer);
+        next.Services.AddSingleton<AuthenticationStateProvider>(authentication);
+        next.Services.AddScoped<WhatsNewState>();
+        next.Services.AddSingleton(new ReleaseNotesCatalog(Changelog, Development));
+        next.Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        var again = next.Render<ReleaseNotesPage>(p => p.AddCascadingValue(authentication.SignIn("user-1", administrator: false)));
+        await next.Services.GetRequiredService<WhatsNewState>().LoadAsync(CancellationToken.None);
+        again.WaitForAssertion(() => Assert.Equal(3, All(again, "[data-testid=rn-release]").Count), Wait);
+        Assert.Empty(All(again, "[data-testid=rn-new-since]"));
+        Assert.Empty(All(again, "[data-testid=rn-new-for-you]"));
+        Assert.Equal("false", One(again, "[data-testid=rn-release][data-version=Unreleased] [data-testid=rn-all-changes]").GetAttribute("aria-expanded"));
+    }
+
+    [Theory]
+    [InlineData("0.8.0", new[] { "0.9.0-beta.1" })]
+    [InlineData("0.7.0", new[] { "0.9.0-beta.1", "0.8.0" })]
+    [InlineData("0.9.0-beta.1", new string[0])]
+    [InlineData("not-a-version", new string[0])]
+    public void New_versions_are_those_after_the_last_read_up_to_the_installed_one(string seen, string[] expected)
+    {
+        var catalog = new ReleaseNotesCatalog(Changelog, Beta);
+        Assert.Equal(expected, catalog.Releases.Where(r => catalog.IsNewSince(r, seen)).Select(r => r.Label));
+        Assert.DoesNotContain(catalog.Releases, r => catalog.IsNewSince(r, null));
+    }
+
+    [Theory]
+    [InlineData("de", "Neu seit deinem letzten Besuch: Die Hinweise zu den Versionen nach v0.8.0 sind unten markiert. Neue Versionen: 1.", "Neu für dich")]
+    [InlineData("pt", "Novidades desde a sua última visita: as notas das versões posteriores a v0.8.0 estão assinaladas abaixo. Novas versões: 1.", "Novo para si")]
+    public void The_new_version_marks_are_localized(string language, string summary, string badge)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        UseCatalog(Beta);
+        store.Rows["user-1"] = new ReleaseNotesSeen("0.8.0", null, DateTimeOffset.UtcNow);
+        var cut = RenderPage();
+        cut.WaitForAssertion(() => Assert.Equal(summary, One(cut, "[data-testid=rn-new-since]").TextContent.Trim()), Wait);
+        Assert.Equal(badge, One(cut, "[data-testid=rn-new-for-you]").TextContent.Trim());
+    }
+
+    [Fact]
     public async Task Dismissing_the_notice_keeps_the_badge_until_the_notes_are_opened()
     {
         UseCatalog(Beta);

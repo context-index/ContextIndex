@@ -40,7 +40,14 @@
             }
             else if (status.UpdateAvailable && status.Latest is { } latest)
             {
-                <Callout Tone="Tone.Info" Icon="@Icons.Download">@L["UpdAvailable", latest.Version, status.Installed.Version]</Callout>
+                @if (status.SecurityUpdate)
+                {
+                    <Callout Tone="Tone.Warning" Icon="@Icons.ShieldCheck" data-testid="update-security">@L["UpdSecurityAvailable", latest.Version, status.Installed.Version]</Callout>
+                }
+                else
+                {
+                    <Callout Tone="Tone.Info" Icon="@Icons.Download">@L["UpdAvailable", latest.Version, status.Installed.Version]</Callout>
+                }
             }
             else if (check is null)
             {
@@ -265,7 +272,8 @@
         {
             var scope = await RequireAdministratorAsync();
             Bind(await Updates.CheckNowAsync(scope.DisplayName, scope.UserId, Aborted));
-            announcement = status!.UpdateAvailable && status.Latest is { } latest ? L["UpdAvailable", latest.Version, status.Installed.Version]
+            announcement = status!.UpdateAvailable && status.Latest is { } latest
+                ? L[status.SecurityUpdate ? "UpdSecurityAvailable" : "UpdAvailable", latest.Version, status.Installed.Version]
                 : status.LastCheck is { Success: false } failed ? ErrorText(failed) : L["UpdUpToDate", status.Installed.Version];
         });
         checking = false;

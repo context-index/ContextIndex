@@ -94,7 +94,7 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         "area.action", "contextindex.running", "database.json", "download.json", "email.host", "email.password", "email.port", "email.security",
         "instance.id", "knowledge.read", "notifications.telegram.offset", "plugins.packages.allow-unverified", "requests.day", "requests.hour",
         "requests.minute", "resource.day", "resource.hour", "resource.minute", "setup-connector.json", "storage.defaults", "storage.installation-id",
-        "telegram.token", "text-embedding-nomic-embed-text-v1.5", "update.available", "updates.state", "usage-statistics.state", "monitoring.rollups",
+        "telegram.token", "text-embedding-nomic-embed-text-v1.5", "update.available", "update.security", "updates.state", "usage-statistics.state", "monitoring.rollups",
         "notifications.email.last-test", "sign-in.sms.last-test",
         // Observability: the encrypted headers row, metric label names and an OAuth event prefix of the metrics.
         "observability.secret.headers", "user.name", "oauth.token-",
