@@ -9,9 +9,10 @@ namespace ContextIndex.Analyzers.Code;
 
 /// <summary>
 /// Structure-aware analyzer for the programming, script and build languages without a dedicated analyzer: TypeScript,
-/// JavaScript, Vue, Svelte, Python, Java, Kotlin, Scala, Groovy, Go, Rust, PHP, Ruby, Swift, C, C++, C# scripts, shell,
+/// JavaScript, Vue, Svelte, Python, Java, Kotlin, Scala, Groovy, Go, Rust, PHP, Ruby, Swift, C, C++, C# scripts, shell, Haskell, Julia,
 /// PowerShell, Lua, Perl, GraphQL, Terraform, Dockerfile, Makefile, CMake and Windows batch files
-/// (<see cref="SourceLanguages"/>; extensionless scripts by their shebang).
+/// (<see cref="SourceLanguages"/>; extensionless scripts by their shebang). For the languages with a Tree-sitter grammar it is the
+/// fallback of <see cref="ContextIndex.Analyzers.Code.TreeSitter.TreeSitterCodeAnalyzer"/> (per file, or for all files when the native library does not load).
 /// </summary>
 /// <remarks>
 /// <para>A lexer masks comments and string literals (<see cref="CodeScanner"/>); declaration patterns per language
@@ -44,8 +45,8 @@ public sealed class GenericCodeAnalyzer : IContentAnalyzer
     internal GenericCodeAnalyzer(Func<string, bool> claimedElsewhere) => this.claimedElsewhere = claimedElsewhere;
 
     public string Id => AnalyzerId;
-    public string DisplayName => "Source code (structural: TypeScript, Python, Java, Go, Rust, ...)";
-    public string Version => "1.0.0";
+    public string DisplayName => "Source code (structural: Kotlin, Swift, PowerShell, Lua, ...; the Tree-sitter fallback)";
+    public string Version => "1.1.0";
     /// <summary>Below the dedicated analyzers (100), above plain text (10); no file is claimed by both.</summary>
     public int Priority => 50;
 
@@ -117,7 +118,7 @@ public sealed class GenericCodeAnalyzer : IContentAnalyzer
     /// Vue/Svelte single-file components: keeps only the lines of the &lt;script&gt; blocks for the code analysis (other lines
     /// become empty, so line numbers stay exact) and reports the template, script and style blocks as sections.
     /// </summary>
-    private static string ComponentScript(string[] lines, List<CodeDeclaration> blocks)
+    internal static string ComponentScript(string[] lines, List<CodeDeclaration> blocks)
     {
         var result = new string[lines.Length];
         Array.Fill(result, "");
@@ -134,7 +135,17 @@ public sealed class GenericCodeAnalyzer : IContentAnalyzer
                 open = tag.Groups["tag"].Value.ToLowerInvariant();
                 openLine = i + 1;
                 depth = 0;
-                if (open == "template") depth = 1;
+                if (open == "template")
+                {
+                    // Nested <template> elements; the block may close on its own line (<template><div /></template>).
+                    depth = Regex.Matches(trimmed, @"<template\b", RegexOptions.IgnoreCase).Count - Regex.Matches(trimmed, @"</template\s*>", RegexOptions.IgnoreCase).Count;
+                    if (depth <= 0)
+                    {
+                        blocks.Add(Block(open, openLine, openLine, lines));
+                        open = null;
+                    }
+                    continue;
+                }
                 var closesHere = trimmed.Contains("</" + open, StringComparison.OrdinalIgnoreCase);
                 if (closesHere && open != "template")
                 {

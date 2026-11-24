@@ -199,7 +199,7 @@ public sealed class WebLanguageTests
         foreach (var path in new[] { "a.ts", "a.tsx", "a.js", "a.mjs", "a.vue", "a.py", "a.java", "a.kt", "a.go", "a.rs", "a.php", "a.rb", "a.swift", "a.c", "a.h", "a.cpp", "a.csx", "a.sh", "a.ps1", "a.lua", "Dockerfile", "Makefile", "CMakeLists.txt", "scripts/deploy" })
             Assert.True(analyzer.CanAnalyze(new SourceFileDescriptor(path, System.IO.Path.GetExtension(path), 1, SourceKind.Code)), path);
         Assert.Equal("code", analyzer.Id);
-        Assert.Equal("1.0.0", analyzer.Version);
+        Assert.Equal("1.1.0", analyzer.Version);
         Assert.Equal(50, analyzer.Priority);
     }
 }
