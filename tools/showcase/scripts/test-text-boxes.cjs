@@ -15,9 +15,10 @@ const { chromium } = require(path.resolve(process.argv[3]));
         <input type="password" style="position:absolute;left:10px;top:140px;width:200px" value="secret">
         <div style="position:absolute;left:10px;top:180px;height:20px;overflow:hidden;width:100px"><div style="height:40px"></div>hidden</div>
         <select style="position:absolute;left:300px;top:60px"><option>Choice one</option></select>
+        <span style="position:absolute;left:300px;top:120px;width:80px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">A very long model name that is cut off</span>
     </body>`);
     console.log(JSON.stringify(await page.evaluate(([f, crop]) => (0, eval)(f)(document.body, crop), [script, [0, 0, 800, 600]])));
-    console.log("expected: Hello world, abc, the right-aligned placeholder, the password dots and the select text; nothing for 'hidden'");
+    console.log("expected: Hello world, abc, the right-aligned placeholder, the password dots, the select text, the cut-off name ending at x 380 (not beyond); nothing for 'hidden'");
     await browser.close();
 })().catch(e => {
     console.error(e.message);

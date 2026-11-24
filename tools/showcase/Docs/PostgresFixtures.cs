@@ -14,43 +14,55 @@ namespace ContextIndex.Showcase.Docs;
 /// </summary>
 public sealed class PostgresFixtures : IAsyncDisposable
 {
-    public const string NoCreateDbRole = "ctxdocs_user";
-    public const string NoPgvectorRole = "ctxdocs_owner";
-    private const string ShadowSchema = "ctxdocs_hide_pgvector";
+    // As the pages show them. On the server each name carries the run's suffix (ShownPaths.RunSuffix): generators running at the same
+    // time in other work folders use the same server. The captures show the names without it (ShownPaths.ShowAs).
+    public const string NoCreateDbRoleShown = "ctxdocs_user";
+    public const string NoPgvectorRoleShown = "ctxdocs_owner";
+    private const string ShadowSchemaShown = "ctxdocs_hide_pgvector";
+
+    public string NoCreateDbRole => $"{NoCreateDbRoleShown}_{suffix}";
+    public string NoPgvectorRole => $"{NoPgvectorRoleShown}_{suffix}";
+    private string ShadowSchema => $"{ShadowSchemaShown}_{suffix}";
     private const string Marker = "Temporary role of the ContextIndex documentation screenshots (tools/showcase); safe to drop.";
 
     private readonly NpgsqlConnectionStringBuilder admin;
     private readonly Action<string> log;
+    private readonly string suffix;
 
-    private PostgresFixtures(NpgsqlConnectionStringBuilder admin, Action<string> log)
+    private PostgresFixtures(NpgsqlConnectionStringBuilder admin, Action<string> log, string suffix)
     {
         this.admin = admin;
         this.log = log;
+        this.suffix = suffix;
     }
+
+    /// <summary>The names on the server and as the pages show them.</summary>
+    public IEnumerable<(string Actual, string Shown)> Names =>
+        [(NoCreateDbRole, NoCreateDbRoleShown), (NoPgvectorRole, NoPgvectorRoleShown), (ShadowSchema, ShadowSchemaShown)];
 
     public string Host => admin.Host ?? "127.0.0.1";
     public int Port => admin.Port;
 
-    public static async Task<PostgresFixtures> CreateAsync(string adminConnectionString, Action<string> log)
+    public static async Task<PostgresFixtures> CreateAsync(string adminConnectionString, string suffix, Action<string> log)
     {
         var builder = new NpgsqlConnectionStringBuilder(adminConnectionString) { Database = "postgres", Pooling = false };
-        var fixtures = new PostgresFixtures(builder, log);
+        var fixtures = new PostgresFixtures(builder, log, suffix);
         await fixtures.DropAsync();
         await fixtures.ExecuteAsync($"""
-            CREATE ROLE {NoCreateDbRole} LOGIN NOCREATEDB NOSUPERUSER;
-            CREATE ROLE {NoPgvectorRole} LOGIN CREATEDB NOSUPERUSER;
-            COMMENT ON ROLE {NoCreateDbRole} IS '{Marker}';
-            COMMENT ON ROLE {NoPgvectorRole} IS '{Marker}';
-            CREATE SCHEMA {ShadowSchema};
-            CREATE VIEW {ShadowSchema}.pg_available_extensions AS
+            CREATE ROLE {fixtures.NoCreateDbRole} LOGIN NOCREATEDB NOSUPERUSER;
+            CREATE ROLE {fixtures.NoPgvectorRole} LOGIN CREATEDB NOSUPERUSER;
+            COMMENT ON ROLE {fixtures.NoCreateDbRole} IS '{Marker}';
+            COMMENT ON ROLE {fixtures.NoPgvectorRole} IS '{Marker}';
+            CREATE SCHEMA {fixtures.ShadowSchema};
+            CREATE VIEW {fixtures.ShadowSchema}.pg_available_extensions AS
                 SELECT * FROM pg_catalog.pg_available_extensions WHERE name <> 'vector';
-            CREATE VIEW {ShadowSchema}.pg_available_extension_versions AS
+            CREATE VIEW {fixtures.ShadowSchema}.pg_available_extension_versions AS
                 SELECT * FROM pg_catalog.pg_available_extension_versions WHERE name <> 'vector';
-            GRANT USAGE ON SCHEMA {ShadowSchema} TO {NoPgvectorRole};
-            GRANT SELECT ON ALL TABLES IN SCHEMA {ShadowSchema} TO {NoPgvectorRole};
-            ALTER ROLE {NoPgvectorRole} IN DATABASE postgres SET search_path = {ShadowSchema}, pg_catalog, public;
+            GRANT USAGE ON SCHEMA {fixtures.ShadowSchema} TO {fixtures.NoPgvectorRole};
+            GRANT SELECT ON ALL TABLES IN SCHEMA {fixtures.ShadowSchema} TO {fixtures.NoPgvectorRole};
+            ALTER ROLE {fixtures.NoPgvectorRole} IN DATABASE postgres SET search_path = {fixtures.ShadowSchema}, pg_catalog, public;
             """);
-        log($"  PostgreSQL {builder.Host}:{builder.Port}: temporary roles {NoCreateDbRole} and {NoPgvectorRole} created");
+        log($"  PostgreSQL {builder.Host}:{builder.Port}: temporary roles {fixtures.NoCreateDbRole} and {fixtures.NoPgvectorRole} created");
         return fixtures;
     }
 

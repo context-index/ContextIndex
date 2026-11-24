@@ -12,7 +12,7 @@ namespace ContextIndex.Showcase.Docs;
 
 /// <summary>
 /// <c>--scenario docs</c>: the screenshots of the documentation site (website/), taken from the real application in light and dark,
-/// English and Arabic. Three isolated hosts run one after the other, each with a fresh SQLite data directory in the work folder:
+/// in the nine UI languages (<see cref="DocsVariant.Languages"/>; <c>--langs</c> limits a run to some of them). Three isolated hosts run one after the other, each with a fresh SQLite data directory in the work folder:
 /// <list type="number">
 /// <item>First-run setup (no user yet): the database step with SQLite and, with <c>--postgres-admin</c>, PostgreSQL attempts that fail
 /// the CREATEDB and the pgvector checks (temporary roles, see <see cref="PostgresFixtures"/>); the administrator step.</item>
@@ -53,6 +53,8 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             Environment.MachineName,
         };
         var captures = Path.Combine(options.WorkDirectory, "docs-captures");
+        if (options.Languages is { } languages) DocsVariant.Limit(languages);
+        log($"Languages: {string.Join(", ", DocsVariant.All.Select(v => v.Language).Distinct())}");
         if (options.DocsHighlights is not null)
         {
             await new DocsHighlights(options, captures, log).RunAsync();
@@ -64,7 +66,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             return;
         }
         // Every step's captures show the data directories and the clones as ShownPaths' neutral paths; the forbidden texts catch the rest.
-        shots = new DocsShots(captures, log, new ShownPaths(options.WorkDirectory, options.RepositoryRoot), forbidden);
+        shots = new DocsShots(captures, log, new ShownPaths(options.WorkDirectory, options.RepositoryRoot, options.CacheDirectory), forbidden);
 
         log("Installing Chromium for Playwright (no-op when present)");
         if (Microsoft.Playwright.Program.Main(["install", "chromium"]) != 0) throw new InvalidOperationException("playwright install chromium failed");
@@ -97,7 +99,10 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
     {
         log("First-run setup (local mode, SQLite)");
         await using var host = await StartAsync("data-setup");
-        await using var postgres = options.PostgresAdmin is { } admin ? await PostgresFixtures.CreateAsync(admin, log) : null;
+        await using var postgres = options.PostgresAdmin is { } admin
+            ? await PostgresFixtures.CreateAsync(admin, ShownPaths.RunSuffix(options.WorkDirectory), log)
+            : null;
+        foreach (var (actual, shown) in postgres?.Names ?? []) shots.Paths.ShowAs(actual, shown);
         // Every first-run setup needs the one-time token of the console banner, also on this machine: the forms that post get it.
         var tokens = host.Services.GetRequiredService<ISetupTokenStore>();
         var token = ((tokens as ContextIndex.Infrastructure.Setup.SetupTokenFile)?.ReusableFromThisProcess() ?? tokens.Issue()).Value;
@@ -165,11 +170,11 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
 
             if (postgres is null) continue;
             // CREATEDB missing: the test lists the checks; "Test and use PostgreSQL" is refused.
-            await FillPostgresAsync(page, postgres.Host, postgres.Port, PostgresFixtures.NoCreateDbRole, "contextindex", token);
+            await FillPostgresAsync(page, postgres.Host, postgres.Port, postgres.NoCreateDbRole, "contextindex", token);
             await SubmitAsync(page, "test");
             await page.Locator("[data-testid=connector-checks]").WaitForAsync();
             await shots.DetailAsync(page, variant, "setup/checks-no-createdb", "[data-testid=connector-checks]", pad: CardPad);
-            await FillPostgresAsync(page, postgres.Host, postgres.Port, PostgresFixtures.NoCreateDbRole, "contextindex", token);
+            await FillPostgresAsync(page, postgres.Host, postgres.Port, postgres.NoCreateDbRole, "contextindex", token);
             await SubmitAsync(page, "postgresql");
             await page.Locator("[data-testid=setup-postgres-refused]").WaitForAsync();
             await shots.DetailAsync(page, variant, "setup/postgres-refused", "[data-testid=setup-database]", new Regions
@@ -180,7 +185,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             }, pad: CardPad, focus: true);
 
             // pgvector missing (hidden from this role only): the troubleshooting page.
-            await FillPostgresAsync(page, postgres.Host, postgres.Port, PostgresFixtures.NoPgvectorRole, "contextindex", token);
+            await FillPostgresAsync(page, postgres.Host, postgres.Port, postgres.NoPgvectorRole, "contextindex", token);
             await SubmitAsync(page, "test");
             await page.Locator("[data-testid=connector-checks]").WaitForAsync();
             await shots.DetailAsync(page, variant, "setup/checks-no-pgvector", "[data-testid=connector-checks]", new Regions
@@ -481,7 +486,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
 
             // Answering: three questions at once for a model with two parallel chats: two run, one waits.
             log("  asking three questions at once");
-            await using var chatContext = await NewContextAsync(browser, host, DocsVariant.All[0], state);
+            await using var chatContext = await NewContextAsync(browser, host, DocsVariant.English, state);
             // A first, short chat creates the user's chat settings. (Three first conversations started at the same moment by a new user
             // collide on creating them: UNIQUE constraint on ci_chat_user_settings.UserId.)
             var warmUp = await chatContext.NewPageAsync();
@@ -689,7 +694,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         {
             BaseURL = host.BaseUrl,
             StorageState = storageState,
-            Locale = variant.Language == "ar" ? "ar" : "en-US",
+            Locale = variant.Locale,
             TimezoneId = "Europe/Zurich",
             ColorScheme = variant.Theme == "dark" ? ColorScheme.Dark : ColorScheme.Light,
             // Narrower than the README captures: wide panels stay readable in the documentation's text column.

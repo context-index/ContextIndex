@@ -6,7 +6,36 @@ namespace ContextIndex.Showcase.Docs;
 /// <summary>A language and theme the documentation screenshots are taken in.</summary>
 public sealed record DocsVariant(string Language, string Theme)
 {
-    public static readonly IReadOnlyList<DocsVariant> All = [new("en", "light"), new("en", "dark"), new("ar", "light"), new("ar", "dark")];
+    /// <summary>
+    /// The UI languages of the documentation screenshots: the nine languages of the product and of the site (website/docusaurus.config.ts),
+    /// English first. Arabic is the only right-to-left one.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Languages = ["en", "de", "fr", "es", "it", "pt", "tr", "el", "ar"];
+
+    private static IReadOnlyList<DocsVariant> all = Of(Languages);
+
+    /// <summary>The variants of this run: every language (or the <c>--langs</c> of the run) in light and dark.</summary>
+    public static IReadOnlyList<DocsVariant> All => all;
+
+    /// <summary>The English light variant: the browser context of actions that type into or click English labels (sign-ins, set-ups).</summary>
+    public static DocsVariant English { get; } = new("en", "light");
+
+    /// <summary>Limits the run to some languages (<c>--langs de,fr</c>); the captures of the other languages are kept.</summary>
+    public static void Limit(IReadOnlyCollection<string> languages)
+    {
+        var unknown = languages.Where(l => !Languages.Contains(l)).ToArray();
+        if (unknown.Length > 0) throw new ArgumentException($"--langs: unknown language(s) {string.Join(", ", unknown)}; known: {string.Join(", ", Languages)}.");
+        all = Of(Languages.Where(languages.Contains));
+    }
+
+    private static DocsVariant[] Of(IEnumerable<string> languages) => languages.SelectMany(l => new[] { new DocsVariant(l, "light"), new DocsVariant(l, "dark") }).ToArray();
+
+    /// <summary>Right-to-left (Arabic): the page has <c>dir="rtl"</c>, the composition mirrors the markers.</summary>
+    public bool RightToLeft => Language == "ar";
+
+    /// <summary>The browser locale of the variant's contexts (number and date formats of the client, <c>navigator.language</c>).</summary>
+    public string Locale => Language switch { "en" => "en-US", "pt" => "pt-PT", _ => Language };
+
     public override string ToString() => $"{Language}.{Theme}";
 }
 
@@ -47,6 +76,9 @@ public sealed class DocsShots
         forbidden = forbiddenTexts.Where(t => t.Length >= 4).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         manifest = Load(captureDirectory);
     }
+
+    /// <summary>The local paths and run-specific texts every capture replaces (<see cref="ShownPaths.ShowAs"/>).</summary>
+    public ShownPaths Paths => paths;
 
     public static string ManifestPath(string captureDirectory) => Path.Combine(captureDirectory, "manifest.json");
 
@@ -89,6 +121,15 @@ public sealed class DocsShots
         var viewport = await page.EvaluateAsync<double[]>("() => [window.innerWidth, window.innerHeight, document.documentElement.scrollWidth, document.documentElement.scrollHeight]");
         var box = await MeasureAsync(element);
         var fullPage = box.Height > viewport[1];
+        if (!fullPage && (box.Y < -0.5 || box.Bottom > viewport[1] + 0.5))
+        {
+            // Not wholly in the window after scrolling it into view (a longer translation makes the element taller than the room below
+            // the page header): its top at the window's top; a full-page clip when it still does not fit.
+            await element.EvaluateAsync("e => e.scrollIntoView({ block: 'start', inline: 'nearest' })");
+            await page.WaitForTimeoutAsync(150);
+            box = await MeasureAsync(element);
+            fullPage = box.Y < -0.5 || box.Bottom > viewport[1] + 0.5;
+        }
         if (fullPage)
         {
             // Taller than the viewport: measure at scroll position 0 and clip a full-page screenshot in page coordinates.
@@ -381,23 +422,29 @@ public sealed class DocsShots
             (root, crop) => {
                 const out = [];
                 // Is this box of the element really on the picture: not hidden, not transparent (itself or an ancestor), not clipped
-                // away by an ancestor that hides its overflow (collapsed panels, popovers, scrolled lists)?
+                // away by an ancestor that hides its overflow (collapsed panels, popovers, scrolled lists)? Returns the part that is
+                // on the picture (clipped by those ancestors: the visible part of a text cut off with an ellipsis), or null.
                 const shown = (el, r) => {
-                    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
-                    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+                    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
+                    let l = r.left, t = r.top, right = r.right, b = r.bottom;
+                    // From the element itself: a text's own box may clip it (a name cut off with an ellipsis, a visually hidden label).
+                    for (let p = el; p && p !== document.body; p = p.parentElement) {
                         const s = getComputedStyle(p);
                         if (s.overflowX === 'visible' && s.overflowY === 'visible' && s.clipPath === 'none') continue;
                         const c = p.getBoundingClientRect();
-                        if (r.right <= c.left || r.left >= c.right || r.bottom <= c.top || r.top >= c.bottom) return false;
+                        if (right <= c.left || l >= c.right || b <= c.top || t >= c.bottom) return null;
+                        if (s.overflowX !== 'visible') { l = Math.max(l, c.left); right = Math.min(right, c.right); }
+                        if (s.overflowY !== 'visible') { t = Math.max(t, c.top); b = Math.min(b, c.bottom); }
                     }
-                    return true;
+                    return { left: l, top: t, width: right - l, height: b - t };
                 };
                 const add = (r, el) => {
                     if (r.width < 2 || r.height < 2) return; // visually hidden text (1 px, clipped) is not on the picture
                     const x = r.left - crop[0], y = r.top - crop[1];
                     if (x + r.width < 0 || y + r.height < 0 || x > crop[2] || y > crop[3]) return;
-                    if (!shown(el, r)) return;
-                    out.push([x, y, r.width, r.height].map(v => Math.round(v * 10) / 10));
+                    const v = shown(el, r);
+                    if (!v || v.width < 2 || v.height < 2) return;
+                    out.push([v.left - crop[0], v.top - crop[1], v.width, v.height].map(n => Math.round(n * 10) / 10));
                 };
                 const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
                 const range = document.createRange();
@@ -461,7 +508,7 @@ public sealed class DocsShots
         entry["file"] = file;
         entry["width"] = Round(crop.Width);
         entry["height"] = Round(crop.Height);
-        entry["rtl"] = variant.Language == "ar";
+        entry["rtl"] = variant.RightToLeft;
         entry["boxes"] = boxes;
         entry["framed"] = framed;
         entry["marks"] = new JsonArray(numbered.Select(m => (JsonNode)m).ToArray());
@@ -580,22 +627,28 @@ public sealed class DocsShots
     internal const string TextBoxesScript = """
         (root, crop) => {
             const out = [];
+            // The part of a text box that is on the picture: clipped by every ancestor that hides its overflow (a name cut off with
+            // an ellipsis ends where the ellipsis is drawn, not where the whole text would end), or null.
             const shown = (el, r) => {
-                if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+                if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
+                let l = r.left, t = r.top, right = r.right, b = r.bottom;
                 for (let p = el; p && p !== document.body; p = p.parentElement) {
                     const s = getComputedStyle(p);
                     if (s.overflowX === 'visible' && s.overflowY === 'visible' && s.clipPath === 'none') continue;
                     const c = p.getBoundingClientRect();
-                    if (r.right <= c.left || r.left >= c.right || r.bottom <= c.top || r.top >= c.bottom) return false;
+                    if (right <= c.left || l >= c.right || b <= c.top || t >= c.bottom) return null;
+                    if (s.overflowX !== 'visible') { l = Math.max(l, c.left); right = Math.min(right, c.right); }
+                    if (s.overflowY !== 'visible') { t = Math.max(t, c.top); b = Math.min(b, c.bottom); }
                 }
-                return true;
+                return { left: l, top: t, width: right - l, height: b - t };
             };
             const add = (l, t, w, h, el) => {
                 if (w < 1 || h < 1) return;
                 const x = l - crop[0], y = t - crop[1];
                 if (x + w < 0 || y + h < 0 || x > crop[2] || y > crop[3]) return;
-                if (!shown(el, { left: l, top: t, right: l + w, bottom: t + h })) return;
-                out.push([x, y, w, h].map(v => Math.round(v * 10) / 10));
+                const v = shown(el, { left: l, top: t, right: l + w, bottom: t + h });
+                if (!v || v.width < 1 || v.height < 1) return;
+                out.push([v.left - crop[0], v.top - crop[1], v.width, v.height].map(n => Math.round(n * 10) / 10));
             };
             const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
             const range = document.createRange();

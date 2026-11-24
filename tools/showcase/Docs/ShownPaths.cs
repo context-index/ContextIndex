@@ -7,8 +7,10 @@ namespace ContextIndex.Showcase.Docs;
 /// field values and tooltips with <see cref="DataDirectory"/> and <see cref="SourcesRoot"/> before it is taken, in every step, so
 /// the screenshots show the same neutral paths whatever machine and work folder generated them. Source files of the checkout in a stack
 /// trace (an error entry of the logs) are shown as a release build with deterministic source paths shows them (<see cref="BuildRoot"/>).
+/// The model cache (<c>--cache</c>, often outside the work folder and shared by several runs) is shown as the data directory's
+/// <c>chat-models</c> and <c>models</c> folders, where an installation keeps them (a log entry of a model that failed to load names it).
 /// </summary>
-public sealed class ShownPaths(string workDirectory, string? repositoryRoot = null)
+public sealed class ShownPaths(string workDirectory, string? repositoryRoot = null, string? cacheDirectory = null)
 {
     /// <summary>The data directory as the screenshots show it.</summary>
     public const string DataDirectory = @"D:\ContextIndex\data";
@@ -24,7 +26,7 @@ public sealed class ShownPaths(string workDirectory, string? repositoryRoot = nu
     /// matched; a data directory is matched with its suffix (<c>data-admin</c>), the rest of a path (<c>\gin\docs</c>) is kept.
     /// </summary>
     public Task ApplyAsync(IPage page) => page.EvaluateAsync("""
-        ([work, data, sources, checkout, build]) => {
+        ([work, data, sources, checkout, build, aliases, cache]) => {
             const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             const pathOf = p => p.replace(/[\\/]+$/, '').split(/[\\/]/).map(esc).join('[\\\\/]');
             const root = pathOf(work);
@@ -32,8 +34,12 @@ public sealed class ShownPaths(string workDirectory, string? repositoryRoot = nu
                 [new RegExp(root + '[\\\\/]data(?:-[A-Za-z0-9]+)*(?![\\w-])', 'gi'), () => data],
                 [new RegExp(root + '[\\\\/]repos(?![\\w-])', 'gi'), () => sources],
             ];
+            // The model cache: its chat-models and models folders as the data directory's.
+            if (cache) rules.unshift([new RegExp(pathOf(cache) + '(?![\\w-])', 'gi'), () => data]);
             // A source file of the checkout (a stack trace): /_ and the rest of its path with forward slashes.
             if (checkout) rules.push([new RegExp(pathOf(checkout) + '((?:[\\\\/][^\\s\\\\/:"\']+)*)', 'gi'), (_, rest) => build + rest.replace(/\\/g, '/')]);
+            // Run-specific texts shown as their usual form (a fallback port, a role name with the run's suffix): longest first.
+            for (const [from, to] of aliases) rules.push([new RegExp(esc(from), 'g'), () => to]);
             const swap = t => { for (const [from, to] of rules) t = t.replace(from, to); return t; };
             const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
             while (walker.nextNode()) {
@@ -48,5 +54,31 @@ public sealed class ShownPaths(string workDirectory, string? repositoryRoot = nu
                 if (s !== p) e.setAttribute('placeholder', s);
             }
         }
-        """, new[] { Path.GetFullPath(workDirectory), DataDirectory, SourcesRoot, repositoryRoot is null ? "" : Path.GetFullPath(repositoryRoot), BuildRoot });
+        """, new object[]
+        {
+            Path.GetFullPath(workDirectory), DataDirectory, SourcesRoot, repositoryRoot is null ? "" : Path.GetFullPath(repositoryRoot), BuildRoot,
+            aliases.OrderByDescending(a => a.Key.Length).Select(a => new[] { a.Key, a.Value }).ToArray(),
+            cacheDirectory is null ? "" : Path.GetFullPath(cacheDirectory),
+        });
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> aliases = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Shows a text of this run as its usual form in every later capture: things that differ only because several generator processes
+    /// run at once (the OTLP receiver on another port than 4317, the temporary PostgreSQL roles with the run's suffix). <see cref="Hide"/>
+    /// ends it.
+    /// </summary>
+    public void ShowAs(string actual, string shown)
+    {
+        if (actual != shown) aliases[actual] = shown;
+    }
+
+    public void Hide(string actual) => aliases.TryRemove(actual, out _);
+
+    /// <summary>
+    /// A short suffix of this generator run, the same for every run in the same work folder: names on shared servers (PostgreSQL roles)
+    /// that must not collide with a generator running at the same time in another work folder.
+    /// </summary>
+    public static string RunSuffix(string workDirectory) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Path.GetFullPath(workDirectory).ToLowerInvariant())))[..6].ToLowerInvariant();
 }

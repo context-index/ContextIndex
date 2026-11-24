@@ -30,8 +30,13 @@ public sealed partial class DocsPartC
     /// <summary>Password of the seeded accounts and roles (a throw-away data directory on a loopback port).</summary>
     private const string AdminSeedPassword = "Docs-Example-Password-7";
 
-    private const string AdminProvisioningRole = "docsc_provisioner";
-    private const string AdminRuntimeRole = "docsc_runtime";
+    private const string AdminProvisioningRoleShown = "docsc_provisioner";
+    private const string AdminRuntimeRoleShown = "docsc_runtime";
+
+    // The roles on the server carry the run's suffix (generators running at the same time in other work folders use the same server);
+    // the pages show them without it (ShownPaths.ShowAs).
+    private string AdminProvisioningRole => $"{AdminProvisioningRoleShown}_{ShownPaths.RunSuffix(options.WorkDirectory)}";
+    private string AdminRuntimeRole => $"{AdminRuntimeRoleShown}_{ShownPaths.RunSuffix(options.WorkDirectory)}";
     private const string AdminRoleMarker = "Temporary role of the ContextIndex documentation screenshots (tools/showcase, part C); safe to drop.";
 
     private bool adminPostgresConnector;
@@ -133,6 +138,8 @@ public sealed partial class DocsPartC
             COMMENT ON ROLE {AdminRuntimeRole} IS '{AdminRoleMarker}';
             """);
         log($"    PostgreSQL {admin.Host}:{admin.Port}: temporary roles {AdminProvisioningRole} and {AdminRuntimeRole} created");
+        shots.Paths.ShowAs(AdminProvisioningRole, AdminProvisioningRoleShown);
+        shots.Paths.ShowAs(AdminRuntimeRole, AdminRuntimeRoleShown);
         await host.WithScopeAsync(async sp =>
         {
             var connectors = sp.GetRequiredService<DatabaseConnectorService>();
@@ -165,7 +172,7 @@ public sealed partial class DocsPartC
         new(options.PostgresAdmin!) { Database = "postgres", Pooling = false };
 
     /// <summary>Drops the roles of an earlier run; refuses to touch a role of the same name that this tool did not create.</summary>
-    private static async Task AdminDropTemporaryRolesAsync(NpgsqlConnectionStringBuilder admin)
+    private async Task AdminDropTemporaryRolesAsync(NpgsqlConnectionStringBuilder admin)
     {
         await using (var connection = new NpgsqlConnection(admin.ConnectionString))
         {
@@ -593,7 +600,7 @@ public sealed partial class DocsPartC
         {
             BaseURL = target.BaseUrl,
             StorageState = storageState,
-            Locale = variant.Language == "ar" ? "ar" : "en-US",
+            Locale = variant.Locale,
             TimezoneId = "Europe/Zurich",
             ColorScheme = variant.Theme == "dark" ? ColorScheme.Dark : ColorScheme.Light,
             ViewportSize = new ViewportSize { Width = DocsShots.ViewportWidth, Height = DocsShots.ViewportHeight },
