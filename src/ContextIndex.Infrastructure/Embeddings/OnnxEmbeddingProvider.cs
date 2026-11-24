@@ -773,6 +773,24 @@ public sealed class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvider, IDi
         return value;
     }
 
+    /// <summary>
+    /// Unloads the model to free its memory: the current sessions are retired (calls that run on them finish, and the sessions are disposed
+    /// after the last one), and the next call loads the model again where it is planned. Returns false when it was not loaded.
+    /// </summary>
+    public bool Unload()
+    {
+        lock (loadLock)
+        {
+            if (disposed || current is not { } sessions) return false;
+            Retire(sessions);
+            Volatile.Write(ref current, null);
+            Volatile.Write(ref loaded, false);
+            Volatile.Write(ref execution, new EmbeddingExecution());
+        }
+        logger.LogInformation("Embedding model {Model} was unloaded; it is loaded again at its next use.", profile.Model);
+        return true;
+    }
+
     /// <remarks>Sessions still used by a running call are disposed when that call ends.</remarks>
     public void Dispose()
     {
