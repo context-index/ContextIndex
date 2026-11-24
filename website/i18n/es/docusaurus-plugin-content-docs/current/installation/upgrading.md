@@ -92,7 +92,7 @@ siguen funcionando.
   Haskell (`.hs`) y Julia (`.jl`) se incorporan como nuevos lenguajes. La siguiente ejecución de un proyecto vuelve a analizar todos los archivos de código, incluidos los de los
   lenguajes que mantienen el análisis estructural (Kotlin, Swift, PowerShell, Lua, ...: correcciones de genéricos anidados y anotaciones); los archivos de configuración,
   la documentación, C#, SQL y Dart conservan su huella. Desaparecen las declaraciones que solo se habían encontrado por errores en los patrones de línea (dentro de
-  cadenas, funciones locales) y aparecen métodos que los patrones no habían detectado. La revisión 5 de Predeterminados añade `.hs` y `.jl` una sola vez a las extensiones de código
+  cadenas, funciones locales) y aparecen métodos que los patrones no habían detectado. La revisión 5 de los valores predeterminados añade `.hs` y `.jl` una sola vez a las extensiones de código
   almacenadas (una lista que un administrador haya guardado con esta versión no se vuelve a modificar), por lo que la siguiente ejecución de una carpeta de código también
   indexa sus archivos Haskell y Julia. Los archivos de versión aumentan aproximadamente entre 4 y 5 MB comprimidos por plataforma debido a las nueve gramáticas nuevas.
 - **Para conservar el análisis anterior**, establezca `CONTEXTINDEX_TREE_SITTER=0` para el host web y la CLI (la siguiente ejecución volverá a analizar estos
@@ -200,16 +200,16 @@ docker compose $F up -d
 
 Guarde los volcados fuera de los volúmenes de Docker.
 
-### PostgreSQL en Docker: cambiar a un rol específico para la aplicación {#postgresql-in-docker-switch-to-a-dedicated-application-role}
+### PostgreSQL en Docker: cambiar a un rol dedicado para la aplicación {#postgresql-in-docker-switch-to-a-dedicated-application-role}
 
-Los archivos de superposición actuales de Compose crean un **rol específico para la aplicación** cuando se inicializa un volumen de PostgreSQL (consulte
+Los archivos complementarios actuales de Compose crean un **rol dedicado para la aplicación** cuando se inicializa un volumen de PostgreSQL (consulte
 [Docker](./docker#what-the-init-script-creates)): ContextIndex se conecta como `contextindex` con `CREATEDB`, pero sin privilegios de superusuario,
 y el superusuario `postgres` tiene su propia contraseña (`CONTEXTINDEX_DB_SUPERUSER_PASSWORD`).
 
 Los volúmenes creados **antes** de este cambio siguen funcionando, pero en ellos ContextIndex sigue conectándose como el superusuario `contextindex` (el
 superusuario inicial de la imagen; PostgreSQL no permite retirarle el privilegio de superusuario y los scripts de inicialización nunca se ejecutan en un volumen existente). En ese caso, la
 comprobación <span class="ci-ui">Privilegio de creación de bases de datos</span> de la conexión guardada muestra
-<span class="ci-ui">«contextindex» es un superusuario (un rol con solo CREATEDB es suficiente y más seguro).</span> Para cambiar un volumen de este tipo a un
+<span class="ci-ui">'contextindex' es un superusuario (un rol con solo CREATEDB es suficiente y más seguro).</span> Para cambiar un volumen de este tipo a un
 rol independiente para la aplicación, por ejemplo `contextindex_app`:
 
 ```bash
@@ -247,7 +247,7 @@ objetos de extensiones como pgvector) y puede volver a ejecutarse de forma segur
 ## Reversión {#rollback}
 
 Una reversión restaura el estado anterior a la actualización; se pierden los cambios realizados después de la actualización. La versión anterior rechaza una base de datos
-actualizada (<span class="ci-msg">La base de datos de gestión se actualizó con una versión más reciente de ContextIndex: …</span>), por lo que primero hay que restaurar la copia
+actualizada (<span class="ci-msg">The management database was upgraded by a newer ContextIndex version: …</span>), por lo que primero hay que restaurar la copia
 de seguridad.
 
 **SQLite (instalación directa o Docker):** detenga todos los procesos y después restaure desde la carpeta de la copia de seguridad
@@ -281,14 +281,14 @@ cada base de datos de proyecto), restaure `keys/` y `database.json` si es necesa
 
 | Mensaje | Quién lo muestra | Solución |
 |---|---|---|
-| <span class="ci-msg">La base de datos de gestión PostgreSQL necesita una actualización para esta versión de ContextIndex (…; migraciones pendientes: …). ContextIndex no puede hacer copias de seguridad de PostgreSQL por sí mismo: haga una copia de seguridad de la base de datos (pg_dump -Fc) y después ejecute «contextindex migrate --confirm-backup» (Docker: docker compose run --rm --entrypoint contextindex contextindex migrate --confirm-backup), o establezca ContextIndex:Database:Migrations:AutomaticUpgrade=Always si las copias de seguridad están garantizadas por otros medios. La versión anterior sigue funcionando con la base de datos sin modificar.</span> | Host web al iniciarse | [Procedimiento para PostgreSQL](#postgresql-direct-installation-or-server) |
-| <span class="ci-msg">Migraciones pendientes: …. ContextIndex no puede hacer copias de seguridad de las bases de datos PostgreSQL. Haga una copia de seguridad de la base de datos de gestión y de las bases de datos de proyecto (pg_dump -Fc) y después repita con --confirm-backup.</span> | `contextindex migrate` | Haga una copia de seguridad y después añada `--confirm-backup`. |
-| <span class="ci-msg">El esquema de la base de datos es anterior a esta versión de ContextIndex (…; migraciones pendientes: …). Los comandos normales nunca actualizan una base de datos existente: ejecute primero «contextindex migrate» (o inicie el host web).</span> | Otros comandos de la CLI | Ejecute `contextindex migrate` o inicie el host web una vez. |
-| <span class="ci-msg">El esquema de la base de datos es anterior a esta versión de ContextIndex (…; migraciones pendientes: …). El servidor MCP stdio nunca actualiza bases de datos: inicie el host web o ejecute «contextindex migrate».</span> | Servidor MCP local | Lo habitual: el agente sigue iniciando la **nueva** CLI mientras se ejecuta el host web de la versión anterior, o al revés. Inicie el nuevo host web una vez. |
-| <span class="ci-msg">ContextIndex no está inicializado en este directorio de datos o base de datos. Inicie el host web una vez o ejecute «contextindex migrate»; el servidor MCP stdio nunca crea ni modifica una base de datos.</span> | Servidor MCP local | El servidor MCP utiliza un directorio de datos distinto al del host web (establezca `ContextIndex__DataDirectory` en la configuración de MCP), o ContextIndex nunca se ha iniciado. |
-| <span class="ci-msg">El esquema de la base de datos necesita una actualización (migraciones pendientes: …) y las migraciones automáticas están desactivadas (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Ejecute primero «contextindex migrate».</span> | Host web con `AutomaticUpgrade=Never` | Ejecute `contextindex migrate`. |
-| <span class="ci-msg">La base de datos de gestión se actualizó con una versión más reciente de ContextIndex: contiene migraciones que esta versión (…) desconoce (…). No se admite volver a una versión anterior. Instale de nuevo la versión más reciente o restaure la copia de seguridad realizada antes de la actualización (consulte docs/UPGRADING.md, «Reversión»).</span> | Todos los procesos de una versión anterior | Utilice la versión más reciente o [revierta la actualización](#rollback). |
-| <span class="ci-msg">La base de datos configurada contiene tablas, pero no tiene un historial de migraciones de ContextIndex. Utilice una base de datos vacía o la base de datos de una instalación de ContextIndex.</span> | Todos los procesos | La conexión apunta a una base de datos de otra aplicación. Utilice una base de datos vacía. |
+| <span class="ci-msg">The PostgreSQL management database needs an upgrade to this ContextIndex version (…; pending migrations: …). ContextIndex cannot back up PostgreSQL itself: back up the database (pg_dump -Fc), then run 'contextindex migrate --confirm-backup' (Docker: docker compose run --rm --entrypoint contextindex contextindex migrate --confirm-backup), or set ContextIndex:Database:Migrations:AutomaticUpgrade=Always if backups are guaranteed otherwise. The previous version keeps working with the unchanged database.</span> | Host web al iniciarse | [Procedimiento para PostgreSQL](#postgresql-direct-installation-or-server) |
+| <span class="ci-msg">Pending migrations: …. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | `contextindex migrate` | Haga una copia de seguridad y después añada `--confirm-backup`. |
+| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). Ordinary commands never upgrade an existing database: run 'contextindex migrate' (or start the web host) first.</span> | Otros comandos de la CLI | Ejecute `contextindex migrate` o inicie el host web una vez. |
+| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | Servidor MCP local | Lo habitual: el agente sigue iniciando la **nueva** CLI mientras se ejecuta el host web de la versión anterior, o al revés. Inicie el nuevo host web una vez. |
+| <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Servidor MCP local | El servidor MCP utiliza un directorio de datos distinto al del host web (establezca `ContextIndex__DataDirectory` en la configuración de MCP), o ContextIndex nunca se ha iniciado. |
+| <span class="ci-msg">The database schema needs an upgrade (pending migrations: …), and automatic migrations are disabled (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.</span> | Host web con `AutomaticUpgrade=Never` | Ejecute `contextindex migrate`. |
+| <span class="ci-msg">The management database was upgraded by a newer ContextIndex version: it contains migrations this version (…) does not know (…). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Todos los procesos de una versión anterior | Utilice la versión más reciente o [revierta la actualización](#rollback). |
+| <span class="ci-msg">The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | Todos los procesos | La conexión apunta a una base de datos de otra aplicación. Utilice una base de datos vacía. |
 | `error: project '…' (…): …` y `… project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.` | `contextindex migrate` | Se han producido errores en las bases de datos de proyecto indicadas (inaccesibles, más recientes, no válidas): consulte el mensaje de cada una. |
 
 ## Notas de la versión sobre el cambio del entorno de ejecución {#release-notes-of-the-runtime-change}

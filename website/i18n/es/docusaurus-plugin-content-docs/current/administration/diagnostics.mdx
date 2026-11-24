@@ -43,7 +43,7 @@ estado</span>, que abre `/health` en una pestaña nueva.
 | <span class="ci-ui">Tiempo de actividad</span> | El tiempo que lleva en ejecución el proceso del servidor. |
 | <span class="ci-ui">Memoria</span> | La memoria del proceso (conjunto de trabajo) y de su montón administrado (`GC`). |
 | <span class="ci-ui">Procesadores</span> | Los procesadores lógicos que puede utilizar el proceso. |
-| <span class="ci-ui">Modo de implementación</span> | `Local` o `Central` ([Modos Local y Central](./deployment-modes)). |
+| <span class="ci-ui">Modo de implementación</span> | `Local` o `Central` ([Modos local y central](./deployment-modes)). |
 | <span class="ci-ui">URL base pública</span> | `ContextIndex:PublicBaseUrl` o `–`. |
 | <span class="ci-ui">MCP remoto (Streamable HTTP)</span> | Habilitado o Deshabilitado, con <span class="ci-ui">… solicitudes/minuto</span>. |
 | <span class="ci-ui">Inicio de sesión externo (OIDC)</span> | Deshabilitado, o Habilitado con el texto del botón y la autoridad ([Inicio de sesión único](./single-sign-on)). |
@@ -67,30 +67,29 @@ estado</span>, que abre `/health` en una pestaña nueva.
 
 Las reglas efectivas para las carpetas de origen: el modo de implementación, <span class="ci-ui">Raíces de origen permitidas</span>,
 <span class="ci-ui">Nunca se indexa</span> (el directorio de datos, sus carpetas primarias y sus subcarpetas) y
-<span class="ci-ui">Hosts remotos permitidos</span>. Las reglas se explican en [Modos Local y Central](./deployment-modes#the-source-policy).
+<span class="ci-ui">Hosts remotos permitidos</span>. Las reglas se explican en [Modos local y central](./deployment-modes#the-source-policy).
 
 Cuando todas las carpetas registradas cumplen la directiva: <span class="ci-ui">Todas las carpetas registradas cumplen la directiva de orígenes.</span>
 
 En caso contrario, una advertencia las enumera: <span class="ci-ui">… carpetas registradas infringen la directiva de orígenes y no se indexan</span> —
-<span class="ci-ui">Estas carpetas se registraron antes de que se aplicara la directiva actual (por ejemplo, antes de actualizar a 1.0) o de que
-cambiara la configuración. Cada ejecución de indexación las omite e informa de un error. Añada las raíces indicadas a continuación a la configuración y reinicie el
-servidor, o mueva o quite las carpetas.</span> La tabla muestra <span class="ci-ui">Proyecto</span>, <span class="ci-ui">Nombre de la
-carpeta</span>, <span class="ci-ui">Ruta</span>, <span class="ci-ui">Motivo y solución</span> y <span class="ci-ui">Último informe de
-indexación</span> (<span class="ci-ui">aún no hay ejecuciones</span> antes de la siguiente ejecución).
+<span class="ci-ui">Estas carpetas se registraron antes de que se aplicara la directiva actual (por ejemplo, antes de actualizar a la versión 1.0)
+o la configuración cambió. Cada ejecución de indexación las omite y notifica un error. Añada las raíces siguientes a la configuración y reinicie el servidor, o mueva o quite las carpetas.</span> La tabla muestra <span class="ci-ui">Proyecto</span>, <span class="ci-ui">Nombre de
+carpeta</span>, <span class="ci-ui">Ruta</span>, <span class="ci-ui">Motivo y solución</span> y <span class="ci-ui">Última notificación
+de la indexación</span> (<span class="ci-ui">aún no hay ejecuciones</span> antes de la siguiente ejecución).
 
 Debajo de la tabla, <span class="ci-ui">Configuración que permite las carpetas</span> proporciona las listas completas en formato `appsettings.json` y como
 <span class="ci-ui">Variables de entorno</span> (<span class="ci-ui">Listas completas que incluyen las raíces ya configuradas
-(las matrices de configuración se combinan por índice). Utilice uno de los formatos y, a continuación, reinicie el servidor.</span>). Si la configuración no puede
+(las matrices de configuración se combinan por índice). Use una de las formas y, después, reinicie el servidor.</span>). Si la configuración no puede
 permitir una ubicación, se muestra <span class="ci-ui">La configuración no puede permitir esta ubicación: cambie la
 ruta de la carpeta o quite la carpeta.</span>
 
 | Motivo (extracto) | Solución |
 |---|---|
 | <span class="ci-msg">La carpeta no está dentro de una raíz de origen permitida de este servidor. …</span> | Añada una raíz a `ContextIndex:AllowedSourceRoots` o mueva la carpeta. |
-| <span class="ci-msg">Las implementaciones Central solo indexan carpetas dentro de ContextIndex:AllowedSourceRoots y no hay raíces configuradas. …</span> | Configure al menos una raíz. |
+| <span class="ci-msg">Las implementaciones centrales solo indexan carpetas bajo ContextIndex:AllowedSourceRoots, y no hay raíces configuradas. …</span> | Configure al menos una raíz. |
 | <span class="ci-msg">Sin raíces de origen configuradas, solo se aceptan carpetas en unidades fijas locales; esta carpeta está en una unidad de red, óptica o desconocida. …</span> | Añada la carpeta (o su recurso compartido) como raíz. |
-| <span class="ci-msg">Las rutas de red (UNC) solo se aceptan dentro de una raíz UNC permitida explícitamente. …</span> | Añada el recurso compartido como raíz UNC. |
-| <span class="ci-msg">La carpeta es un enlace simbólico o un punto de unión que se resuelve en …, que está fuera de las raíces de origen permitidas (…). …</span> | Registre una carpeta dentro de una raíz o permita el destino del enlace. |
+| <span class="ci-msg">Las rutas de red (UNC) solo se aceptan bajo una raíz UNC permitida explícitamente. …</span> | Añada el recurso compartido como raíz UNC. |
+| <span class="ci-msg">La carpeta es un vínculo simbólico o una unión que se resuelve en …, que está fuera de las raíces de origen permitidas (…). …</span> | Registre una carpeta dentro de una raíz o permita el destino del enlace. |
 | <span class="ci-msg">La carpeta se solapa con el directorio de datos de ContextIndex (…), que contiene las claves, la base de datos y las réplicas de Git. …</span> | Elija una carpeta fuera del directorio de datos. |
 | <span class="ci-msg">El host remoto … no está en la lista de hosts remotos permitidos de este servidor (…). …</span> | Añada el host a `ContextIndex:Git:AllowedRemoteHosts`. |
 
@@ -119,4 +118,4 @@ pensado para equilibradores de carga, comprobaciones de estado de Docker y siste
 
 - [Configuración de supervisión](./monitoring): el paquete de diagnóstico, la retención y las alertas.
 - [El directorio de datos](./data-directory).
-- [Modos Local y Central](./deployment-modes).
+- [Modos local y central](./deployment-modes).

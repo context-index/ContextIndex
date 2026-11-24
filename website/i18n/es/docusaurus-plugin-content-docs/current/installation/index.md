@@ -14,7 +14,7 @@ cambios en todo el sistema: el programa es una carpeta y todo lo que almacena se
 | Su propia estación de trabajo con Linux | [Linux](./installation/linux) | SQLite | Local |
 | Un Mac con Apple Silicon | [macOS](./installation/macos) | SQLite | Local |
 | Una prueba rápida, o si suele utilizar contenedores | [Docker](./installation/docker) | SQLite | Local |
-| Un servidor para un equipo | [Linux](./installation/linux) con un servicio de systemd, o [Docker](./installation/docker) con la configuración superpuesta de PostgreSQL | [PostgreSQL con pgvector](./installation/postgresql) | [Central](./administration/deployment-modes) |
+| Un servidor para un equipo | [Linux](./installation/linux) con un servicio de systemd, o [Docker](./installation/docker) con el archivo complementario de PostgreSQL | [PostgreSQL con pgvector](./installation/postgresql) | [Central](./administration/deployment-modes) |
 
 Todas las instalaciones ofrecen las mismas funciones. La aceleración por GPU del chat de IA local solo está disponible en los archivos de versión para
 Windows x64 y Linux x64 (consulte [Requisitos del sistema](./getting-started/system-requirements#gpu-optional)).
@@ -51,7 +51,7 @@ Cada versión incluye estos archivos:
 | `contextindex-<version>-linux-arm64.tar.gz` | Linux ARM64 |
 | `contextindex-<version>-osx-arm64.tar.gz` | macOS en Apple Silicon |
 | `SHA256SUMS.txt` | La suma de comprobación SHA-256 de cada archivo de la versión |
-| `SHA256SUMS.txt.sigstore.json` | La firma sin claves de Sigstore de `SHA256SUMS.txt` |
+| `SHA256SUMS.txt.sigstore.json` | La firma sin clave de Sigstore de `SHA256SUMS.txt` |
 | `*.spdx.json` | Listas de materiales de software (SPDX 2.3) |
 | `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | La CLI como herramienta de .NET: un paquete de referencia más un paquete por plataforma (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Opcional, para equipos con el SDK de .NET 11; consulte [Referencia de la CLI](../cli/index.md#net-tool) |
 | `ContextIndex.Plugins.Sdk.<version>.nupkg` | El SDK de plugins (solo para desarrolladores de plugins) |
@@ -78,7 +78,7 @@ bibliotecas nativas y los plugins se cargan desde la carpeta, por lo que debe ma
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-El proceso de publicación de versiones firma `SHA256SUMS.txt` sin claves mediante Sigstore, y cada archivo cuenta con una atestación de procedencia de la compilación.
+El flujo de publicación de versiones firma `SHA256SUMS.txt` sin clave mediante Sigstore, y cada archivo cuenta con una certificación de procedencia de la compilación.
 [Verificar una descarga](./installation/verify-download) incluye los comandos para Windows, macOS y Linux, la comprobación de la firma con cosign, la
 herramienta de .NET y la imagen de Docker:
 
@@ -109,7 +109,7 @@ inicie por primera vez (consulte [Windows](./installation/windows#smartscreen)).
 
 - [Windows](./installation/windows), [Linux](./installation/linux), [macOS](./installation/macos): el archivo de versión, el inicio, la ejecución en segundo plano, el cortafuegos,
   los controladores de GPU.
-- [Docker y Docker Compose](./installation/docker): la imagen, los archivos de Compose, las variables de `.env`, la configuración superpuesta de PostgreSQL.
-- [Verificar una descarga](./installation/verify-download): sumas de comprobación, la firma sin claves, la procedencia de la compilación, SmartScreen y Gatekeeper.
+- [Docker y Docker Compose](./installation/docker): la imagen, los archivos de Compose, las variables de `.env`, el archivo complementario de PostgreSQL.
+- [Verificar una descarga](./installation/verify-download): sumas de comprobación, la firma sin clave, la procedencia de la compilación, SmartScreen y Gatekeeper.
 - [SQLite](./installation/sqlite) y [PostgreSQL con pgvector](./installation/postgresql): las bases de datos.
-- [Actualización](./installation/upgrading), [Copia de seguridad y restauración](./installation/backup-and-restore), [Desinstalación](./installation/uninstall).
+- [Actualización](./installation/upgrading), [Copia de seguridad y restauración](./installation/backup-and-restore), [Desinstalar](./installation/uninstall).

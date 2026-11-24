@@ -64,9 +64,9 @@ referencia; cada evento de auditoría corresponde a una entrada del registro de 
 />
 
 1. <span class="ci-ui">Buscar texto</span>: una parte del mensaje, de la excepción o de otro campo.
-2. <span class="ci-ui">Nivel</span>: <span class="ci-ui">Todos los niveles</span> o un mínimo (Rastrear, Depuración, Información, Advertencia, Error,
+2. <span class="ci-ui">Nivel</span>: <span class="ci-ui">Todos los niveles</span> o un mínimo (Seguimiento, Depuración, Información, Advertencia, Error,
    Crítico).
-3. <span class="ci-ui">Hora</span>: 1 h, 24 h (de forma predeterminada), 7 días, 30 días, <span class="ci-ui">Todo el periodo</span> o <span class="ci-ui">Periodo
+3. <span class="ci-ui">Hora</span>: 1 h, 24 h (de forma predeterminada), 7 días, 30 días, <span class="ci-ui">Todo el periodo</span> o <span class="ci-ui">Intervalo
    personalizado</span> con <span class="ci-ui">Desde</span> y <span class="ci-ui">Hasta</span>.
 4. <span class="ci-ui">Más filtros</span>: <span class="ci-ui">Categoría</span> (por ejemplo, `ContextIndex.Modules.Indexing`),
    <span class="ci-ui">Id de traza</span> (una solicitud), <span class="ci-ui">Usuario</span> (el id de usuario) y <span class="ci-ui">Proyecto</span>
@@ -129,19 +129,19 @@ entradas</span> – <span class="ci-ui">Cambie los filtros o el periodo.</span> 
   ]}
 />
 
-<span class="ci-ui">Un archivo ZIP adjunto (como máximo 10 MB) mediante el servidor SMTP de Administración → Notificaciones. Se ocultan los datos sensibles de los registros, pero estos pueden
-contener rutas de archivos e ids de usuario.</span>
+<span class="ci-ui">Un adjunto ZIP (10 MB como máximo) con el servidor SMTP de Administración → Notificaciones. Los registros están depurados, pero pueden contener rutas de archivos e id de
+usuarios.</span>
 
 1. <span class="ci-ui">Para</span>: el destinatario, por ejemplo, la persona que investiga.
 2. <span class="ci-ui">Contenido</span>: <span class="ci-ui">Entradas filtradas</span> o <span class="ci-ui">Archivos completos del
    periodo</span>.
-3. <span class="ci-ui">Enviar</span>: <span class="ci-msg">Enviado (… adjunto).</span>, o el motivo por el que no se ha enviado:
+3. <span class="ci-ui">Enviar</span>: <span class="ci-msg">Enviado (adjunto de …).</span>, o el motivo por el que no se ha enviado:
 
 | Mensaje | Solución |
 |---|---|
-| <span class="ci-msg">El correo electrónico no está configurado (Administración → Notificaciones).</span> | Configure el canal de correo electrónico en [Notificaciones](./notifications). |
-| <span class="ci-msg">El archivo adjunto ocuparía … MB; se pueden enviar como máximo 10 MB. Restrinja los filtros o el periodo.</span> | Restrinja los filtros o utilice *Exportar* y comparta el archivo de otra forma. |
-| <span class="ci-msg">La dirección de correo electrónico no es válida.</span> | Corrija la dirección. |
+| <span class="ci-msg">E-mail is not configured (Administration → Notifications).</span> | Configure el canal de correo electrónico en [Notificaciones](./notifications). |
+| <span class="ci-msg">The attachment would be … MB; at most 10 MB can be sent. Narrow the filters or the time range.</span> | Restrinja los filtros o utilice *Exportar* y comparta el archivo de otra forma. |
+| <span class="ci-msg">The e-mail address is invalid.</span> | Corrija la dirección. |
 
 ## Eliminar {#delete}
 
@@ -157,18 +157,17 @@ contener rutas de archivos e ids de usuario.</span>
 />
 
 <span class="ci-ui">Eliminar</span> elimina los archivos del registro de la pestaña actual: <span class="ci-ui">Los archivos de registro eliminados no se pueden
-restaurar. La eliminación se registra en el registro de auditoría.</span>
+restaurar. La eliminación queda registrada en el registro de auditoría.</span>
 
 1. <span class="ci-ui">Qué</span>: <span class="ci-ui">Archivos anteriores a un día</span> o <span class="ci-ui">Todo</span>.
 2. <span class="ci-ui">Eliminar los archivos de los días anteriores a</span>: el primer día que se conservará (se propone: hace 30 días).
 3. <span class="ci-ui">Escriba DELETE para confirmar</span>: el botón permanece desactivado hasta que se escriba `DELETE` exactamente.
-4. <span class="ci-ui">Eliminar</span> solicita una segunda confirmación (<span class="ci-ui">¿Eliminar realmente todos los archivos de registro de los días anteriores a …?</span>
+4. <span class="ci-ui">Eliminar</span> solicita una segunda confirmación (<span class="ci-ui">¿Eliminar realmente todos los archivos de registro de los días anteriores al …?</span>
    o <span class="ci-ui">¿Eliminar realmente todos los archivos de este registro?</span>) y después informa: <span class="ci-msg">… archivos con … entradas
    eliminados.</span>
 
 Para el registro de seguridad, el cuadro de diálogo es <span class="ci-ui">Eliminar registros de seguridad</span>: <span class="ci-ui">Los registros de seguridad eliminados no se pueden
-restaurar. La eliminación se registra en el registro de auditoría con el periodo, el número de entradas y el hash de la última entrada
-eliminada.</span> Esa entrada de auditoría también es la primera entrada del nuevo registro de seguridad, por lo que la cadena vuelve a empezar desde un punto registrado. La
+restaurar. La eliminación queda registrada en el registro de auditoría con el periodo, el número de entradas y el hash de la última entrada eliminada.</span> Esa entrada de auditoría también es la primera entrada del nuevo registro de seguridad, por lo que la cadena vuelve a empezar desde un punto registrado. La
 eliminación de registros nunca afecta al registro de auditoría de la base de datos.
 
 No se elimina nada automáticamente a menos que un administrador active la retención o *Eliminar los archivos más antiguos* en
@@ -224,7 +223,7 @@ Incluya la carpeta de registros en sus copias de seguridad cuando deba conservar
 
 | | Almacén local de registros | Grafana Loki |
 |---|---|---|
-| Configuración inicial | Integrada, activada de forma predeterminada | Un servidor Loki o Grafana Cloud, y *Enviar registros* en [Observabilidad](./observability#logs-to-opentelemetry) |
+| Puesta en marcha | Integrado, activado de forma predeterminada | Un servidor Loki o Grafana Cloud, y *Enviar registros* en [Observabilidad](./observability#logs-to-opentelemetry) |
 | Funciona sin conexión, sin otros servidores | Sí | No |
 | Búsqueda | Por instancia, búsqueda con lectura progresiva y filtros | LogQL entre instancias, índices de etiquetas, rapidez con grandes volúmenes |
 | Retención y almacenamiento | Archivos en una carpeta o recurso compartido, rotación, compresión, límites opcionales | Retención de Loki, almacenamiento de objetos (S3, MinIO) |

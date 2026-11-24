@@ -65,9 +65,9 @@ de las consultas.
 
 | # | Indicador | Qué muestra | Qué le indica |
 |---|---|---|---|
-| 1 | <span class="ci-ui">Búsquedas</span> | Todas las búsquedas del intervalo, con <span class="ci-ui">… falló</span> (búsquedas que terminaron con un error) | |
+| 1 | <span class="ci-ui">Búsquedas</span> | Todas las búsquedas del intervalo, con <span class="ci-ui">… con errores</span> (búsquedas que terminaron con un error) | |
 | 2 | <span class="ci-ui">Sin resultados</span> | Búsquedas completadas correctamente que no encontraron nada y su proporción | Los usuarios buscan algo que no está indexado o emplean palabras que no aparecen en los documentos. Consulte las [consultas sin resultados](#query-text). |
-| 3 | <span class="ci-ui">Baja confianza</span> | <span class="ci-ui">… de las búsquedas híbridas cuyo mejor resultado procedía de un solo sistema de recuperación</span> | En una búsqueda híbrida, la búsqueda por palabras clave y la semántica coinciden en el mejor resultado cuando este es sólido. Cuando solo una de ellas lo encuentra, el resultado ofrece menos certeza: a menudo se trata de un nombre poco habitual (solo palabras clave) o de una pregunta vaga (solo semántica). |
+| 3 | <span class="ci-ui">Baja confianza</span> | <span class="ci-ui">… de las búsquedas híbridas cuyo mejor resultado procedía de un solo recuperador</span> | En una búsqueda híbrida, la búsqueda por palabras clave y la semántica coinciden en el mejor resultado cuando este es sólido. Cuando solo una de ellas lo encuentra, el resultado ofrece menos certeza: a menudo se trata de un nombre poco habitual (solo palabras clave) o de una pregunta vaga (solo semántica). |
 | 4 | <span class="ci-ui">Degradadas</span> | <span class="ci-ui">La búsqueda semántica no estaba disponible</span>: búsquedas atendidas con un modo menos potente que el solicitado | El modelo de embeddings no estaba disponible o falló, por lo que una búsqueda híbrida o semántica recurrió a las palabras clave. Consulte [Modelos y embeddings](./models-and-embeddings). |
 
 ## Texto de las consultas {#query-text}
@@ -75,8 +75,8 @@ de las consultas.
 El texto de las consultas solo se registra cuando un administrador activa <span class="ci-ui">Registrar el texto de las búsquedas</span> en la
 [configuración](../administration/settings) (<span class="ci-ui">Desactivado de forma predeterminada: solo se guardan recuentos y tiempos.</span>). Hasta
 entonces, el panel muestra <span class="ci-ui">El texto de las consultas no se registra</span> —
-<span class="ci-ui">Active «Registrar el texto de las búsquedas» en la configuración del sistema para ver las consultas sin resultados (se conservan solo durante el
-periodo de retención configurado).</span> con un enlace a <span class="ci-ui">Configuración</span>.
+<span class="ci-ui">Habilite «Record search query text» en la configuración del sistema para ver las consultas sin resultados (solo se conservan
+durante la retención configurada).</span> con un enlace a <span class="ci-ui">Configuración</span>.
 
 El texto de las consultas registrado se elimina una vez transcurrido el número de días indicado en <span class="ci-ui">Texto de consultas registrado</span> de la [configuración de
 supervisión](../administration/monitoring) (7 de forma predeterminada, 1–365); los recuentos se conservan. Solo tienen texto las búsquedas realizadas mientras el interruptor está
@@ -84,8 +84,8 @@ activado. En las capturas de pantalla está activado, por lo que se enumeran las
 
 ## Consultas de referencia {#reference-queries}
 
-<span class="ci-ui">Consultas con el documento que debería encontrarse; evaluadas con el índice actual (posición entre los
-10 primeros).</span>
+<span class="ci-ui">Consultas con el documento que debería encontrarse; se evalúan contra el índice actual (posición dentro
+de los 10 primeros).</span>
 
 <Screenshot
   name="search-quality/reference"
@@ -133,8 +133,8 @@ Las operaciones de añadir y eliminar consultas de referencia se registran en el
 |---|---|---|
 | <span class="ci-msg">Introduzca la consulta.</span> | *Consulta* está vacío. | Introduzca la consulta. |
 | <span class="ci-msg">Introduzca la ruta del documento que debería encontrarse.</span> | *Ruta del documento esperado* está vacío. | Introduzca la ruta tal como aparece en los resultados de búsqueda. |
-| <span class="ci-msg">La consulta debe contener 1-500 caracteres.</span>, <span class="ci-msg">La ruta esperada debe contener 1-512 caracteres.</span> | Un valor es demasiado largo. | Acórtelo. |
-| <span class="ci-msg">Se admiten como máximo 200 consultas de referencia.</span> | El conjunto está completo. | Elimine las consultas que ya no necesite. |
+| <span class="ci-msg">The query must contain 1-500 characters.</span>, <span class="ci-msg">The expected path must contain 1-512 characters.</span> | Un valor es demasiado largo. | Acórtelo. |
+| <span class="ci-msg">At most 200 reference queries are supported.</span> | El conjunto está completo. | Elimine las consultas que ya no necesite. |
 | <span class="ci-msg">Consulta de referencia no encontrada.</span> | Otra persona la ha eliminado entretanto. | No es necesario hacer nada. |
 | <span class="ci-ui">Aún no hay consultas de referencia</span> — <span class="ci-ui">Añada consultas que hacen sus usuarios, con el documento que esperan, para seguir la calidad de la recuperación a lo largo del tiempo.</span> | El conjunto está vacío. | Añada las preguntas que hacen realmente sus usuarios. |
 

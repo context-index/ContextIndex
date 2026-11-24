@@ -34,7 +34,7 @@ superior. Solo los administradores pueden verlo.
 3. <span class="ci-ui">Pausar</span> / <span class="ci-ui">Reanudar</span> (solo en directo): detiene la actualización en directo para que pueda leer los
    valores; las muestras tomadas mientras tanto se conservan y *Reanudar* vuelve a mostrar la ventana completa. <span class="ci-ui">Configuración</span>, a su
    lado, abre la [configuración de supervisión](../administration/monitoring).
-4. La línea de estado: <span class="ci-ui">Muestra tomada …</span> seguido de <span class="ci-ui">en directo, una muestra cada … s (en pausa mientras
+4. La línea de estado: <span class="ci-ui">Muestra tomada …</span> seguido de <span class="ci-ui">en directo, una medición cada … s (en pausa mientras
    esta pestaña está oculta)</span>, <span class="ci-ui">vista en directo en pausa</span> o <span class="ci-ui">historial guardado</span>. El punto es
    verde mientras la vista en directo está en funcionamiento.
 5. Las tarjetas, cada una con la tendencia del último minuto y un enlace a su sección:
@@ -57,10 +57,10 @@ supervisión](../administration/monitoring):
 
 | Advertencia | Cuándo |
 |---|---|
-| <span class="ci-ui">Uso elevado de CPU</span> — <span class="ci-msg">La CPU del equipo está al … (umbral …); ContextIndex utiliza … de ella.</span> | La CPU alcanza o supera el umbral de CPU (90 % de forma predeterminada). |
+| <span class="ci-ui">Uso elevado de CPU</span> — <span class="ci-msg">La CPU del ordenador está al … (umbral …); ContextIndex usa ….</span> | La CPU alcanza o supera el umbral de CPU (90 % de forma predeterminada). |
 | <span class="ci-ui">Uso elevado de memoria</span> — <span class="ci-msg">La memoria del host está al … (umbral …).</span> | La memoria alcanza o supera el umbral de memoria (90 % de forma predeterminada). |
-| <span class="ci-ui">Poco espacio en disco</span> — <span class="ci-msg">Solo queda libre … del volumen de datos (umbral …).</span> | El espacio libre del volumen que contiene el directorio de datos es igual o inferior al umbral (10 % de forma predeterminada). |
-| <span class="ci-ui">Casi se ha alcanzado el límite de memoria del contenedor</span> — <span class="ci-msg">El contenedor utiliza … de su límite de ….</span> | En un contenedor, la memoria alcanza o supera el umbral de memoria respecto a su límite. |
+| <span class="ci-ui">Poco espacio en disco</span> — <span class="ci-msg">Solo queda libre un … del volumen de datos (umbral …).</span> | El espacio libre del volumen que contiene el directorio de datos es igual o inferior al umbral (10 % de forma predeterminada). |
+| <span class="ci-ui">Casi se ha alcanzado el límite de memoria del contenedor</span> — <span class="ci-msg">El contenedor usa … de su límite de ….</span> | En un contenedor, la memoria alcanza o supera el umbral de memoria respecto a su límite. |
 | <span class="ci-ui">Temperatura elevada</span> — <span class="ci-msg">El sensor más caliente indica … (umbral …).</span> | Hay un umbral de temperatura configurado (desactivado de forma predeterminada) y se alcanza. |
 
 Estas advertencias describen la muestra mostrada. El servidor evalúa las alertas (notificaciones a los administradores) por separado: consulte
@@ -84,15 +84,15 @@ Estas advertencias describen la muestra mostrada. El servidor evalúa las alerta
    y <span class="ci-ui">Frecuencia</span> (la frecuencia actual, con <span class="ci-ui">base …</span> cuando se conoce). El
    subtítulo de la sección es el modelo del procesador.
 2. <span class="ci-ui">Uso de CPU</span>: una barra dividida entre ContextIndex, otros programas e <span class="ci-ui">Inactivo</span>, con
-   la nota <span class="ci-ui">Otros programas = todo el ordenador menos ContextIndex. Todos los valores son proporciones del tiempo de procesador, tal como
-   los muestra el Administrador de tareas (la frecuencia no cuenta).</span>
+   la nota <span class="ci-ui">Otros programas = todo el ordenador menos ContextIndex. Todos los valores son proporciones del tiempo de procesador, como los
+   muestra el Administrador de tareas (la frecuencia de reloj no cuenta).</span>
 3. <span class="ci-ui">Uso de CPU: todo el ordenador y ContextIndex</span> durante el intervalo de tiempo, con el umbral de alerta de CPU representado por la
    línea <span class="ci-ui">Umbral de advertencia</span>.
 4. <span class="ci-ui">Procesadores lógicos</span>: una tarjeta por procesador lógico, cuyo relleno y color reflejan su carga, con su número
    y valor (y su frecuencia en la información emergente cuando se conoce).
-5. Los datos: <span class="ci-ui">Modelo</span>, <span class="ci-ui">Núcleos</span> (<span class="ci-ui">… núcleos físicos · … núcleos
-   lógicos</span>), <span class="ci-ui">Frecuencia máxima</span>, <span class="ci-ui">Tiempo de CPU por modo</span> (<span class="ci-ui">usuario …
-   · kernel … · interrupciones …</span>, en Linux también <span class="ci-ui">espera de E/S … · tiempo robado …</span>),
+5. Los datos: <span class="ci-ui">Modelo</span>, <span class="ci-ui">Núcleos</span> (<span class="ci-ui">… núcleos físicos ·
+   … lógicos</span>), <span class="ci-ui">Frecuencia máxima</span>, <span class="ci-ui">Tiempo de CPU por modo</span> (<span class="ci-ui">usuario …
+   · núcleo … · interrupciones …</span>, en Linux también <span class="ci-ui">espera de E/S … · robo …</span>),
    <span class="ci-ui">Procesos · hilos · identificadores</span>, <span class="ci-ui">Carga media (1 · 5 · 15 min)</span> (Linux y
    macOS), <span class="ci-ui">Tiempo de actividad del sistema</span>, <span class="ci-ui">Arquitectura</span>, <span class="ci-ui">Sistema
    operativo</span> y <span class="ci-ui">Entorno de ejecución</span>.
@@ -136,8 +136,8 @@ las filas de procesos tal como se muestran, cada una redondeada hacia abajo a 0.
 2. <span class="ci-ui">Memoria: en uso y caché disponible</span>, apiladas, en GB.
 3. Los datos: <span class="ci-ui">Total del host</span>, <span class="ci-ui">En uso</span>, <span class="ci-ui">Disponible en el host</span>,
    <span class="ci-ui">En caché (según el sistema)</span>, <span class="ci-ui">Libre</span>, <span class="ci-ui">Confirmado</span>
-   (memoria comprometida respecto a su límite), <span class="ci-ui">Swap / archivo de paginación</span> (o <span class="ci-ui">No hay espacio de swap
-   configurado</span>) y <span class="ci-ui">ContextIndex</span> (<span class="ci-ui">espacio de trabajo … · privada … · montón del GC
+   (memoria comprometida respecto a su límite), <span class="ci-ui">Swap / archivo de paginación</span> (o <span class="ci-ui">No hay espacio de
+   intercambio configurado</span>) y <span class="ci-ui">ContextIndex</span> (<span class="ci-ui">espacio de trabajo … · privada … · montón GC
    …</span>).
 
 ## Discos {#disks}
@@ -166,7 +166,7 @@ las filas de procesos tal como se muestran, cada una redondeada hacia abajo a 0.
    disco</span>, <span class="ci-ui">Capacidad</span> y <span class="ci-ui">Sistema de archivos</span>.
 4. <span class="ci-ui">E/S del proceso</span> de ContextIndex (<span class="ci-ui">Lectura … · escritura …</span>), el
    <span class="ci-ui">Proveedor de base de datos</span> y el <span class="ci-ui">Tamaño de la base de datos y del índice</span> (<span class="ci-ui">Este proveedor no
-   informa del tamaño</span> cuando la base de datos no puede proporcionarlo).
+   indica el tamaño</span> cuando la base de datos no puede proporcionarlo).
 
 ## Red {#network}
 
@@ -217,7 +217,7 @@ Los adaptadores virtuales (Hyper-V, WSL, puentes de Docker, VPN y adaptadores de
    <span class="ci-ui">Potencia</span>.
 
 En Windows, sin la biblioteca del controlador de NVIDIA, la nota indica <span class="ci-ui">La temperatura y la potencia requieren la biblioteca del controlador
-del fabricante (NVIDIA: se instala con el controlador); los contadores de GPU de Windows no las proporcionan.</span> Sin cifras de GPU, la sección
+del fabricante (NVIDIA: se instala con el controlador); los contadores de GPU de Windows no las ofrecen.</span> Sin cifras de GPU, la sección
 muestra <span class="ci-ui">No hay métricas de GPU</span> con <span class="ci-ui">No se encontró ninguna GPU.</span> o <span class="ci-ui">No disponible:
 …</span> y el motivo (por ejemplo, en macOS o con `ContextIndex:Monitoring:SystemMonitor:CollectGpu=false`). Estas son las
 cifras del sistema operativo; la página de los [modelos de IA locales](./local-ai-models#the-gpu-vulkan-panel) muestra si
@@ -235,7 +235,7 @@ nunca).
 muestra el <span class="ci-ui">Sensor más caliente</span>; la tabla incluye <span class="ci-ui">Nombre</span>, <span class="ci-ui">Origen</span>
 (`acpi`, `hwmon`, `thermal` o el origen de la GPU), <span class="ci-ui">Temperatura</span> (resaltada cuando está a 5 °C o menos del
 valor crítico) y <span class="ci-ui">Crítico</span>. En Windows: <span class="ci-ui">Windows informa de las zonas térmicas ACPI de la placa base;
-no corresponden necesariamente a la temperatura de los núcleos de la CPU.</span>
+no son necesariamente la temperatura de los núcleos de la CPU.</span>
 
 Si no hay sensores, la sección indica <span class="ci-ui">No hay sensores de temperatura</span> y el motivo; suele ocurrir en macOS, en un contenedor o
 en un equipo Windows sin zonas térmicas ACPI. `ContextIndex:Monitoring:SystemMonitor:CollectSensors=false` los desactiva.
@@ -245,7 +245,7 @@ en un equipo Windows sin zonas térmicas ACPI. `ContextIndex:Monitoring:SystemMo
 Solo cuando ContextIndex se ejecuta en un grupo de control de Linux (Docker, Podman, Kubernetes, systemd): <span class="ci-ui">ContextIndex se ejecuta en un
 grupo de control de Linux (contenedor). Sus límites se muestran junto a los del host; las demás secciones muestran todo el host.</span> Los
 datos: <span class="ci-ui">Versión de cgroup</span>, <span class="ci-ui">Límite de CPU</span> y <span class="ci-ui">Límite de memoria</span>
-(cada uno con <span class="ci-ui">… (host: …)</span>, o <span class="ci-ui">Ilimitado</span>), <span class="ci-ui">CPU utilizada por el
+(cada uno con <span class="ci-ui">… (host: …)</span>, o <span class="ci-ui">Ilimitado</span>), <span class="ci-ui">CPU usada por el
 contenedor</span>, <span class="ci-ui">Memoria del contenedor</span> y <span class="ci-ui">Procesos e hilos</span>, con la nota
 <span class="ci-ui">Dentro de un contenedor no suelen verse las temperaturas, los demás procesos ni los discos del host.</span>
 
@@ -272,7 +272,7 @@ contenedor</span>, <span class="ci-ui">Memoria del contenedor</span> y <span cla
    <span class="ci-ui">Tiempo de pausa del GC</span> (con la tasa de asignación), <span class="ci-ui">E/S del proceso</span>,
    <span class="ci-ui">Tiempo de actividad</span>, <span class="ci-ui">Id de proceso</span>, <span class="ci-ui">Versión</span> y
    <span class="ci-ui">Ejecuciones de indexación activas</span> (cada una con su proyecto y progreso, y un enlace a la ejecución).
-3. <span class="ci-ui">Coste de la supervisión</span>: <span class="ci-ui">… por muestra, cada … s</span> — el tiempo que tardó en tomarse la última
+3. <span class="ci-ui">Coste de la supervisión</span>: <span class="ci-ui">… por medición, cada … s</span> — el tiempo que tardó en tomarse la última
    muestra. Con una muestra por segundo, son unos pocos milisegundos, muy por debajo del uno por ciento de un procesador.
 
 ## Intervalo de tiempo e historial {#time-range-and-history}

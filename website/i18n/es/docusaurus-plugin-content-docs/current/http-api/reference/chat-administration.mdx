@@ -17,22 +17,22 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 |---|---|---|
 | [`GET /api/v1/admin/chat/models`](#get-admin-chat-models) | Catálogo (repositorios fijados, revisiones, SHA-256, licencias, estimaciones de memoria, compatibilidad), modelos instalados, descargas, estado del entorno de ejecución y configuración. | Administrador |
 | [`GET /api/v1/admin/chat/health`](#get-admin-chat-health) | Entorno de ejecución compartido: generaciones en curso y en cola, modelo cargado, biblioteca nativa, último rendimiento y errores por proveedor. | Administrador |
-| [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Reintentar la GPU: olvidar un fallo de GPU registrado (error de inicialización, autoprueba fallida o más lenta, pérdida del dispositivo) y volver a sondear los dispositivos Vulkan; la siguiente carga de un modelo vuelve a planificarse (auditado). | Administrador |
-| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Habilitar el chat; modelos predeterminados, activados y por proyecto; valores predeterminados de generación y límites por conversación, contexto, CPU/GPU, concurrencia, cola, tiempo de espera, retención, memoria, búsqueda web y configuración de endpoints (auditado). Permitir endpoints remotos requiere remoteEndpointsConsent=true; habilitar la búsqueda web requiere webSearchConsent=true. | Administrador |
+| [`POST /api/v1/admin/chat/gpu/retry`](#post-admin-chat-gpu-retry) | Reintentar la GPU: olvidar un fallo de GPU recordado (inicialización fallida, autoprueba fallida o más lenta, dispositivo perdido) y volver a sondear los dispositivos Vulkan; la siguiente carga de modelo vuelve a planificar (auditado). | Administrador |
+| [`PUT /api/v1/admin/chat/settings`](#put-admin-chat-settings) | Habilitar el chat; modelos predeterminado, activados y por proyecto; valores predeterminados de generación y límites por conversación, contexto, CPU/GPU, simultaneidad, cola, tiempo de espera, retención, memoria, búsqueda web y configuración de endpoints (auditado). Permitir endpoints remotos requiere remoteEndpointsConsent=true; habilitar la búsqueda web requiere webSearchConsent=true. | Administrador |
 | [`POST /api/v1/admin/chat/downloads/resolve`](#post-admin-chat-downloads-resolve) | Resolver un id del catálogo, un archivo de repositorio o un enlace de Hugging Face en el commit fijado, el tamaño, el SHA-256 y la licencia (se muestran antes de aceptar la licencia). | Administrador |
 | [`GET /api/v1/admin/chat/downloads`](#get-admin-chat-downloads) | Descargas en curso, en pausa (reanudables), con error y completadas. | Administrador |
 | [`POST /api/v1/admin/chat/downloads`](#post-admin-chat-downloads) | Iniciar o reanudar una descarga (requiere licenseAccepted=true; auditado). Solo HTTPS desde Hugging Face, SHA-256 verificado, instalación atómica. | Administrador |
 | [`DELETE /api/v1/admin/chat/downloads/{modelId}`](#delete-admin-chat-downloads-modelid) | Cancelar una descarga (el archivo parcial se conserva para reanudarla) o descartarla (discard=true). | Administrador |
 | [`DELETE /api/v1/admin/chat/models/{modelId}`](#delete-admin-chat-models-modelid) | Eliminar un modelo instalado (primero se descarga de memoria; se rechaza mientras está generando). | Administrador |
 | [`POST /api/v1/admin/chat/models/{modelId}/verify`](#post-admin-chat-models-modelid-verify) | Calcular el SHA-256 de un modelo instalado; un archivo del catálogo copiado manualmente se convierte en una instalación verificada. | Administrador |
-| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | Establecer el dispositivo propio de un modelo: null (automático: la GPU predeterminada para todos los modelos), «cpu» o «gpu:&lt;stable id>» de una GPU detectada y utilizable. Solo cambia el dispositivo de este modelo (su configuración restante y todos los demás ajustes se mantienen tal como están almacenados, incluso si se guarda la configuración simultáneamente). Validado y auditado (chat.model-device-pinned). Un modelo cargado conserva su dispositivo hasta Recargar (o su siguiente uso tras quedar inactivo); applies indica cuándo surte efecto. | Administrador |
-| [`GET /api/v1/admin/chat/runtime`](#get-admin-chat-runtime) | Estado en tiempo real del entorno de ejecución compartido: generaciones y cola (de todos los modelos y por modelo), modelos cargados con su estado, dispositivo y capas, memoria (reservada, presupuesto, memoria de vídeo), chats en paralelo, tokens por segundo actuales y de la última generación, tiempo de actividad e inactividad, tiempo hasta la descarga de memoria por inactividad, ahorro de energía con la zona horaria del servidor y la siguiente programación, carga de CPU y GPU del equipo y eventos recientes de cada modelo. | Administrador |
-| [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Cargar un modelo en memoria antes de la primera pregunta, junto a los modelos ya cargados (dentro del límite de modelos cargados y del presupuesto de memoria; los modelos inactivos pueden descargarse de memoria para hacer sitio). Auditado. | Administrador |
+| [`PUT /api/v1/admin/chat/models/{model}/device`](#put-admin-chat-models-model-device) | Establecer el dispositivo propio de un modelo: null (automático: la GPU predeterminada para todos los modelos), «cpu» o «gpu:&lt;stable id>» de una GPU detectada y utilizable. Solo cambia el dispositivo de este modelo (sus demás ajustes y toda la configuración restante se mantienen tal como están almacenados, también si se guarda la configuración simultáneamente). Validado y auditado (chat.model-device-pinned). Un modelo cargado conserva su dispositivo hasta Reload (o hasta su siguiente uso tras inactividad); applies indica cuándo surte efecto. | Administrador |
+| [`GET /api/v1/admin/chat/runtime`](#get-admin-chat-runtime) | Estado en directo del entorno de ejecución compartido: generaciones y cola (todos los modelos y por modelo), modelos cargados con su estado, dispositivo y capas, memoria (reservada, presupuesto, memoria de vídeo), chats en paralelo, tokens por segundo actuales y últimos, tiempo de actividad y de inactividad, el tiempo de inactividad tras el que se descargan de memoria, el ahorro de energía con la zona horaria del servidor y la próxima programación, la carga de CPU y GPU del equipo y los eventos recientes de cada modelo. | Administrador |
+| [`POST /api/v1/admin/chat/runtime/load`](#post-admin-chat-runtime-load) | Cargar un modelo en memoria antes de la primera pregunta, junto a los modelos ya cargados (dentro del número de modelos cargados y del presupuesto de memoria; los modelos inactivos pueden descargarse de memoria para dejar sitio). Auditado. | Administrador |
 | [`POST /api/v1/admin/chat/runtime/reload`](#post-admin-chat-runtime-reload) | Volver a cargar un modelo (nueva configuración, un nuevo plan de GPU); se rechaza con 409 mientras está generando. Auditado. | Administrador |
-| [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Descargar de memoria un modelo. Espera a que terminen las respuestas en curso del modelo (las nuevas preguntas esperan y vuelven a cargarlo cuando la carga automática lo permite); force=true las detiene de inmediato con un mensaje claro. Auditado. | Administrador |
+| [`POST /api/v1/admin/chat/runtime/eject`](#post-admin-chat-runtime-eject) | Descargar de memoria un modelo. Espera a que terminen las respuestas en curso del modelo (las preguntas nuevas esperan y vuelven a cargarlo cuando la carga automática lo permite); force=true las detiene de inmediato con un mensaje claro. Auditado. | Administrador |
 | [`POST /api/v1/admin/chat/runtime/unload`](#post-admin-chat-runtime-unload) | Descargar de memoria todos los modelos cargados (cada uno espera a que terminen sus respuestas en curso). | Administrador |
 | [`GET /api/v1/admin/chat/huggingface/search`](#get-admin-chat-huggingface-search) | Buscar repositorios GGUF en Hugging Face (una solicitud HTTPS saliente). | Administrador |
-| [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Buscar modelos GGUF en Hugging Face con filtros: parámetros (miles de millones), cuantización, tamaño del archivo, cabida en la memoria de este equipo, licencia permisiva, idioma, tarea de chat/instruct; ordenar por descargas, me gusta, actualización o tendencia (una solicitud HTTPS saliente). | Administrador |
+| [`GET /api/v1/admin/chat/huggingface/models`](#get-admin-chat-huggingface-models) | Buscar en Hugging Face modelos GGUF con filtros: parámetros (miles de millones), cuantización, tamaño de archivo, si cabe en la memoria de este equipo, licencia permisiva, idioma, tarea chat/instruct; ordenar por descargas, valoraciones, actualización o tendencia (una solicitud HTTPS saliente). | Administrador |
 | [`POST /api/v1/admin/chat/web-search/test`](#post-admin-chat-web-search-test) | Probar el proveedor de búsqueda web con la consulta «test» (no es necesario guardar la configuración): formato JSON deshabilitado, frecuencia limitada, inaccesible o el número de resultados. | Administrador |
 | [`GET /api/v1/admin/chat/analytics`](#get-admin-chat-analytics) | Analítica del chat de todos los usuarios: totales, por usuario, por modelo y por día (sin el texto de preguntas ni respuestas). | Administrador |
 | [`GET /api/v1/admin/chat/analytics.csv`](#get-admin-chat-analytics-csv) | Uso del chat por día, usuario y modelo en CSV. | Administrador |
@@ -99,7 +99,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/gpu/retry` {#post-admin-chat-gpu-retry}
 
-Reintentar la GPU: olvidar un fallo de GPU registrado (error de inicialización, autoprueba fallida o más lenta, pérdida del dispositivo) y volver a sondear los dispositivos Vulkan; la siguiente carga de un modelo vuelve a planificarse (auditado).
+Reintentar la GPU: olvidar un fallo de GPU recordado (inicialización fallida, autoprueba fallida o más lenta, dispositivo perdido) y volver a sondear los dispositivos Vulkan; la siguiente carga de modelo vuelve a planificar (auditado).
 
 | | |
 |---|---|
@@ -136,7 +136,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/settings` {#put-admin-chat-settings}
 
-Habilitar el chat; modelos predeterminados, activados y por proyecto; valores predeterminados de generación y límites por conversación, contexto, CPU/GPU, concurrencia, cola, tiempo de espera, retención, memoria, búsqueda web y configuración de endpoints (auditado). Permitir endpoints remotos requiere remoteEndpointsConsent=true; habilitar la búsqueda web requiere webSearchConsent=true.
+Habilitar el chat; modelos predeterminado, activados y por proyecto; valores predeterminados de generación y límites por conversación, contexto, CPU/GPU, simultaneidad, cola, tiempo de espera, retención, memoria, búsqueda web y configuración de endpoints (auditado). Permitir endpoints remotos requiere remoteEndpointsConsent=true; habilitar la búsqueda web requiere webSearchConsent=true.
 
 | | |
 |---|---|
@@ -514,7 +514,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/chat/models/{model}/device` {#put-admin-chat-models-model-device}
 
-Establezca el dispositivo específico de un modelo: null (selección automática: la GPU predeterminada para todos los modelos), «cpu» o «gpu:&lt;stable id>» de una GPU detectada y utilizable. Solo cambia el dispositivo de este modelo (el resto de su configuración y todos los demás ajustes se mantienen tal como están almacenados, incluso si se guarda la configuración simultáneamente). Se valida y se registra en la auditoría (chat.model-device-pinned). Un modelo cargado conserva su dispositivo hasta que se use Recargar (o hasta su siguiente uso tras un periodo de inactividad); applies indica cuándo surte efecto.
+Establecer el dispositivo propio de un modelo: null (automático: la GPU predeterminada para todos los modelos), «cpu» o «gpu:&lt;stable id>» de una GPU detectada y utilizable. Solo cambia el dispositivo de este modelo (sus demás ajustes y toda la configuración restante se mantienen tal como están almacenados, también si se guarda la configuración simultáneamente). Validado y auditado (chat.model-device-pinned). Un modelo cargado conserva su dispositivo hasta Reload (o hasta su siguiente uso tras inactividad); applies indica cuándo surte efecto.
 
 | | |
 |---|---|
@@ -566,7 +566,7 @@ curl -X PUT \
 
 ## `GET /api/v1/admin/chat/runtime` {#get-admin-chat-runtime}
 
-Estado en tiempo real del entorno de ejecución compartido: generaciones y cola (de todos los modelos y por modelo), modelos cargados con su estado, dispositivo y capas, memoria (reservada, presupuesto, memoria de vídeo), chats en paralelo, tokens por segundo actuales y de la última generación, tiempo de actividad e inactividad, tiempo de inactividad antes de la descarga de memoria, ahorro de energía con la zona horaria del servidor y la próxima programación, carga de la CPU y la GPU del equipo, y eventos recientes de cada modelo.
+Estado en directo del entorno de ejecución compartido: generaciones y cola (todos los modelos y por modelo), modelos cargados con su estado, dispositivo y capas, memoria (reservada, presupuesto, memoria de vídeo), chats en paralelo, tokens por segundo actuales y últimos, tiempo de actividad y de inactividad, el tiempo de inactividad tras el que se descargan de memoria, el ahorro de energía con la zona horaria del servidor y la próxima programación, la carga de CPU y GPU del equipo y los eventos recientes de cada modelo.
 
 | | |
 |---|---|
@@ -594,7 +594,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/admin/chat/runtime/load` {#post-admin-chat-runtime-load}
 
-Cargue un modelo en memoria antes de la primera pregunta, junto con los modelos ya cargados (dentro del límite de modelos cargados y del presupuesto de memoria; los modelos inactivos pueden descargarse de memoria para liberar espacio). Se registra en la auditoría.
+Cargar un modelo en memoria antes de la primera pregunta, junto a los modelos ya cargados (dentro del número de modelos cargados y del presupuesto de memoria; los modelos inactivos pueden descargarse de memoria para dejar sitio). Auditado.
 
 | | |
 |---|---|
@@ -700,7 +700,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/chat/runtime/eject` {#post-admin-chat-runtime-eject}
 
-Descargue un modelo de memoria. Espera a que terminen las respuestas en curso del modelo (las nuevas preguntas esperan y vuelven a cargarlo cuando la carga automática lo permite); force=true las detiene de inmediato con un mensaje claro. Se registra en la auditoría.
+Descargar de memoria un modelo. Espera a que terminen las respuestas en curso del modelo (las preguntas nuevas esperan y vuelven a cargarlo cuando la carga automática lo permite); force=true las detiene de inmediato con un mensaje claro. Auditado.
 
 | | |
 |---|---|
@@ -809,7 +809,7 @@ Buscar repositorios GGUF en Hugging Face (una solicitud HTTPS saliente).
 
 | Estado | Significado | Cuerpo |
 |---|---|---|
-| `200` | OK | `application/json`: matriz de [`HfRepositoryHit`](#schema-hfrepositoryhit) |
+| `200` | OK | `application/json`: array de [`HfRepositoryHit`](#schema-hfrepositoryhit) |
 | `400` | Bad Request | `application/problem+json`: [detalles del problema](../errors#the-format) |
 | `401` | Unauthorized | `application/problem+json`: [detalles del problema](../errors#the-format) |
 | `403` | Forbidden | `application/problem+json`: [detalles del problema](../errors#the-format) |
@@ -825,7 +825,7 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `GET /api/v1/admin/chat/huggingface/models` {#get-admin-chat-huggingface-models}
 
-Busque modelos GGUF en Hugging Face con filtros: parámetros (miles de millones), cuantización, tamaño del archivo, si cabe en la memoria de este equipo, licencia permisiva, idioma, tarea de chat/seguimiento de instrucciones; ordene por descargas, valoraciones, fecha de actualización o tendencias (una solicitud HTTPS saliente).
+Buscar en Hugging Face modelos GGUF con filtros: parámetros (miles de millones), cuantización, tamaño de archivo, si cabe en la memoria de este equipo, licencia permisiva, idioma, tarea chat/instruct; ordenar por descargas, valoraciones, actualización o tendencia (una solicitud HTTPS saliente).
 
 | | |
 |---|---|
@@ -839,11 +839,11 @@ Busque modelos GGUF en Hugging Face con filtros: parámetros (miles de millones)
 |---|---|---|---|---|---|
 | `q` | consulta | string | sí |  | Texto de búsqueda para Hugging Face (familia de modelos, tamaño, autor). |
 | `sort` | consulta | string | no | `downloads` | Orden de los resultados de Hugging Face.<br/>Valores habituales:<br/>- `downloads`: Más descargados primero<br/>- `likes`: Más valorados primero<br/>- `updated`: Actualizados recientemente primero |
-| `minParams` | consulta | number (double) | no |  | Tamaño mínimo del modelo en miles de millones de parámetros.<br/>Intervalo: de 0 a el límite del servidor. |
-| `maxParams` | consulta | number (double) | no |  | Tamaño máximo del modelo en miles de millones de parámetros.<br/>Intervalo: de 0 a el límite del servidor. |
+| `minParams` | consulta | number (double) | no |  | Tamaño mínimo del modelo en miles de millones de parámetros.<br/>Intervalo: 0 al límite del servidor. |
+| `maxParams` | consulta | number (double) | no |  | Tamaño máximo del modelo en miles de millones de parámetros.<br/>Intervalo: 0 al límite del servidor. |
 | `quantization` | consulta | string | no |  | Solo archivos con esta cuantización (tipo GGUF). |
 | `fitsInMemory` | consulta | boolean | no | `false` | Solo modelos cuyo archivo cabe en la memoria libre (RAM o VRAM) de este servidor. |
-| `maxFileBytes` | consulta | integer (int64) | no |  | Tamaño máximo de archivo en bytes.<br/>Intervalo: de 1 a el límite del servidor. |
+| `maxFileBytes` | consulta | integer (int64) | no |  | Tamaño máximo de archivo en bytes.<br/>Intervalo: 1 al límite del servidor. |
 | `permissiveOnly` | consulta | boolean | no | `false` | Solo modelos con licencia permisiva (Apache-2.0, MIT, ...). |
 | `language` | consulta | string | no |  | Solo modelos etiquetados con este idioma (ISO 639-1). |
 | `task` | consulta | string | no |  | Solo modelos para esta tarea de Hugging Face. |

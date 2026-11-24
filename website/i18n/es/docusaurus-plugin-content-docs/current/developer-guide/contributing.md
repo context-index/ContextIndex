@@ -11,7 +11,7 @@ página y esos archivos difieren, prevalecen los archivos.
 
 ## Licencia y acuerdo de contribución {#license-and-contributor-agreement}
 
-ContextIndex Core se distribuye bajo la **ContextIndex Source Available License (CISAL) 1.0**. Es de código disponible; **no** es una
+ContextIndex Core se distribuye bajo la **ContextIndex Source Available License (CISAL) 1.0**. Es de código fuente disponible; **no** es una
 licencia aprobada por la OSI. Lea `LICENSE.md` antes de contribuir.
 
 :::warning[No se incorpora ninguna contribución sin un acuerdo aceptado]
@@ -123,7 +123,7 @@ compilación llevan la misma versión.
   compilación del contenedor lo excluye) pasan `-p:SourceRevisionId=<sha>`. Solo cuenta el `.git` del propio repositorio: un ZIP con el código fuente extraído dentro de
   otro repositorio Git se compila como `X.Y.Z-dev` sin commit.
 - El proceso también pasa `ContextIndexBuildTimestamp` (la fecha y hora del commit, para que las recompilaciones sean reproducibles) y `ContextIndexRepository`
-  (`owner/name`, utilizado por la comprobación opcional de actualizaciones). Las compilaciones de desarrollo muestran la fecha y hora del archivo del ensamblado, indicadas como «(fecha y hora del archivo)».
+  (`owner/name`, utilizado por la comprobación opcional de actualizaciones). Las compilaciones de desarrollo muestran la fecha y hora del archivo del ensamblado, indicadas como «(file time)».
 - `AssemblyVersion` es `MAJOR.0.0.0` para los ensamblados del producto; los ensamblados del contrato de plugins (`ContextIndex.Plugins.Sdk`,
   `ContextIndex.Core`) utilizan en su lugar la **versión de la API de plugins** (`ContextIndexPluginApiVersion`), de modo que los plugins siguen enlazándose entre las distintas
   versiones del producto. `FileVersion` es `MAJOR.MINOR.PATCH.0`; `InformationalVersion` es la versión SemVer completa con el commit.
@@ -211,7 +211,7 @@ flowchart LR
 | prerelease | `prerelease` (revisores obligatorios) | después de **Aprobar** | `contents`, `packages`, `id-token`, `attestations: write` |
 | release | `release` (revisores obligatorios) | después de **Aprobar** en una ejecución de *promote* independiente | los mismos |
 
-La publicación solo se realiza cuando se cumplen **todas** estas condiciones; de lo contrario, la ejecución se detiene después de la fase de pruebas y es una **ejecución de prueba**: *Ejecución de prueba* no está
+La publicación solo se realiza cuando se cumplen **todas** estas condiciones; de lo contrario, la ejecución se detiene después de la fase de pruebas y es una **ejecución de prueba**: *Dry run* no está
 marcada, la variable del repositorio `RELEASE_PUBLISHING_ENABLED` es `true` y uno de los revisores obligatorios aprueba el despliegue.
 
 Una ejecución se inicia con **Ejecutar flujo de trabajo** en la pestaña Acciones (siempre para las betas y las promociones) o enviando una etiqueta de versión preliminar `vX.Y.Z-PRE`
@@ -221,11 +221,11 @@ Una ejecución se inicia con **Ejecutar flujo de trabajo** en la pestaña Accion
 
 1. **Notas de la versión.** En una solicitud de incorporación de cambios a `main`, mueva las entradas de `## [Unreleased]` de `CHANGELOG.md` a
    `## [0.9.0-beta.2] - YYYY-MM-DD`, con `### Highlights` en primer lugar; destaque las migraciones y los pasos manuales de actualización. Fusione la solicitud.
-2. **Inicie el flujo de publicación**: *Acciones → Flujo de publicación de versiones → Ejecutar flujo de trabajo* con *Usar flujo de trabajo de* `main` (o `release/X.Y` para una corrección urgente),
-   *acción* `prerelease`, *versión* `0.9.0-beta.2`, *commit* vacío (el último commit de la rama) o un commit anterior de esa rama, y *Ejecución de prueba*
-   sin marcar. La ejecución aparece como «Versión preliminar 0.9.0-beta.2».
+2. **Inicie el flujo de publicación**: *Acciones → Release pipeline → Ejecutar flujo de trabajo* con *Usar flujo de trabajo de* `main` (o `release/X.Y` para una corrección urgente),
+   *action* `prerelease`, *version* `0.9.0-beta.2`, *commit* vacío (el último commit de la rama) o un commit anterior de esa rama, y *Dry run*
+   sin marcar. La ejecución aparece como «Prerelease 0.9.0-beta.2».
 3. **La fase test se ejecuta automáticamente**: el plan; toda la CI sobre ese commit; los archivos de distribución autocontenidos de las cuatro plataformas (cada uno debe
-   indicar la versión); el paquete del SDK de plugins; los paquetes de la CLI como herramienta de .NET (trabajo *Probar · Paquetes de la CLI como herramienta de .NET*: se empaquetan, se comprueban mediante
+   indicar la versión); el paquete del SDK de plugins; los paquetes de la CLI como herramienta de .NET (trabajo *Test · CLI .NET tool packages*: se empaquetan, se comprueban mediante
    `scripts/release/check-cli-tool-packages.py`, se instalan únicamente a partir de estos paquetes y se ejecutan); las SBOM en formato SPDX; la imagen de contenedor (se compila, se comprueban la versión y el uso de un usuario no root, y se analiza con
    Trivy; los hallazgos corregibles de gravedad alta o crítica provocan un fallo). A continuación, se genera `SHA256SUMS.txt` para todos los artefactos, se comprueba que enumere exactamente
    la versión completa (`scripts/release/check-checksums.py`), se firma sin clave con cosign (`SHA256SUMS.txt.sigstore.json`) y se
@@ -247,7 +247,7 @@ El prefijo de `Directory.Build.props` se mantiene (`0.9.0` abarca todas las vers
 
 1. **Notas de la versión estable (obligatorias).** En una solicitud de incorporación de cambios a la rama, añada `## [0.9.0] - YYYY-MM-DD`, con lo más destacado en primer lugar; puede
    resumir las betas. El plan falla si falta esta sección.
-2. **Inicie la promoción**: *Ejecutar flujo de trabajo* desde `main` (o la rama `release/X.Y` de la beta), *acción* `promote`, *versión*
+2. **Inicie la promoción**: *Ejecutar flujo de trabajo* desde `main` (o la rama `release/X.Y` de la beta), *action* `promote`, *version*
    `v0.9.0-beta.2` (la etiqueta de la beta).
 3. **La fase test verifica la beta y después vuelve a compilarla y probarla.** La beta existe y es una versión preliminar publicada, su commit está en la rama,
    `v0.9.0` aún no existe (o apunta al mismo commit tras una ejecución fallida), la sección `## [0.9.0]` existe, los artefactos de la beta están
@@ -293,9 +293,9 @@ se creó.
 | `latest`, `X.Y` y *Versión más reciente* solo se actualizan para la versión más reciente (según el orden de versiones) | `plan.sh`, `github-release.sh` |
 | La sección del registro de cambios no está vacía y comienza con `### Highlights` cuando contiene aspectos destacados | `scripts/release/changelog-notes.sh` |
 | Una versión publicada en GitHub nunca se modifica; el borrador de una ejecución fallida se sustituye | `scripts/release/github-release.sh` |
-| Solo se promueve una beta publicada cuyos artefactos e imagen incluyan las sumas de comprobación, las firmas y la procedencia de compilación de este repositorio | *Probar · Verificar la beta* |
+| Solo se promueve una beta publicada cuyos artefactos e imagen incluyan las sumas de comprobación, las firmas y la procedencia de compilación de este repositorio | *Test · verify the beta* |
 | `SHA256SUMS.txt` enumera todos los artefactos con su SHA-256, sin que falte ni sobre ninguno, y la versión está completa (4 archivos de distribución, paquete del SDK, paquetes de la herramienta CLI y una SBOM para cada uno) | `scripts/release/check-checksums.py`: en la fase de pruebas, de nuevo en el trabajo de publicación, sobre los artefactos adjuntos del borrador antes de publicarlo (`github-release.sh`) y sobre la beta antes de una promoción |
-| `SHA256SUMS.txt` y la imagen (por digest) se firman sin clave y se verifican en la misma ejecución con la identidad que comprueban los usuarios; una firma incorrecta hace fallar la ejecución antes de que se publique nada | `scripts/release/sigstore.sh`, *Probar · SHA256SUMS.txt y su firma sin clave*, los trabajos de publicación |
+| `SHA256SUMS.txt` y la imagen (por digest) se firman sin clave y se verifican en la misma ejecución con la identidad que comprueban los usuarios; una firma incorrecta hace fallar la ejecución antes de que se publique nada | `scripts/release/sigstore.sh`, *Test · SHA256SUMS.txt and its keyless signature*, los trabajos de publicación |
 | Todos los programas, paquetes e imágenes compilados indican la versión que se publica | `build-artifact.sh`, los trabajos del SDK y de la imagen |
 | Una sola publicación simultánea por etiqueta | `concurrency` del flujo de trabajo y del trabajo |
 
@@ -311,7 +311,7 @@ artefactos adjuntos difieran de los firmados.
 
 ### Ejecuciones de prueba {#dry-runs}
 
-En GitHub: *Ejecutar flujo de trabajo* con **Ejecución de prueba** marcada ejecuta toda la fase de pruebas y se detiene; hasta que `RELEASE_PUBLISHING_ENABLED` sea `true`, todas las
+En GitHub: *Ejecutar flujo de trabajo* con **Dry run** marcado ejecuta toda la fase de pruebas y se detiene; hasta que `RELEASE_PUBLISHING_ENABLED` sea `true`, todas las
 ejecuciones son de prueba. En local, nada sale del equipo:
 
 ```bash
@@ -371,7 +371,7 @@ trabajos de publicación (después de la versión de GitHub, `dotnet nuget push`
 Hasta entonces, los usuarios los instalan con `--source <folder>`.
 
 La guía del usuario, con comandos para Windows, macOS y Linux, SmartScreen y Gatekeeper, la herramienta de .NET y Docker, está en
-[Verificar una descarga](../installation/verify-download); el cuerpo de cada versión repite los comandos con el digest de la imagen. Para los responsables del mantenimiento:
+[Verificar una descarga](../installation/verify-download); el cuerpo de cada versión repite los comandos con el digest de la imagen. Para los responsables de mantenimiento:
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing
@@ -413,7 +413,7 @@ documentadas (no se utiliza firma de código de pago; en su lugar se utilizan su
 
 ### Embeddings en GPU en los archivos de versión {#gpu-embeddings-in-the-release-archives}
 
-Qué incluye cada archivo comprimido (decisión del responsable: embeddings en GPU siempre que funcionen sin instalaciones adicionales):
+Qué incluye cada archivo comprimido (decisión del propietario: embeddings en GPU siempre que funcionen sin instalaciones adicionales):
 
 | Archivo comprimido | ONNX Runtime | Embeddings en GPU |
 |---|---|---|
@@ -442,7 +442,7 @@ DirectML 1.0/1.1; Windows 11 21H2, 1.4. La pestaña Hardware lee la versión de 
 
 1. *Descargar* (`POST /api/v1/admin/embedding-hardware/directml/download`, con registro de auditoría `embedding-hardware.directml-downloaded`): el paquete
    `Microsoft.AI.DirectML` 1.15.4 (la versión con la que se compila ONNX Runtime 1.24.4, unos 193 MB) procede del origen de NuGet
-   (`ContextIndex:Embeddings:DirectMlFeed`, nuget.org de forma predeterminada; un espejo interno, o `off`). Su SHA-512 se lee de la entrada del catálogo del origen
+   (`ContextIndex:Embeddings:DirectMlFeed`, nuget.org de forma predeterminada; una réplica interna, o `off`). Su SHA-512 se lee de la entrada del catálogo del origen
    (en nuget.org también debe coincidir con el hash fijado), se calcula el hash de la descarga mientras se escribe y se elimina si no coincide.
    La licencia se lee del paquete y se devuelve junto con su SHA-256; el paquete queda a la espera en `<data>/native/directml/download`.
 2. *Instalar* (`POST …/directml/install` con `licenseAccepted` y el `licenseSha256` que se mostró; con registro de auditoría
@@ -488,7 +488,7 @@ Alternativas comprobadas: el proveedor de ejecución del plugin WebGPU (versión
 para el modelo fp16; conviene volver a probarlo cuando deje de ser una versión preliminar, también permitiría utilizar una GPU en Linux sin CUDA), CUDA/TensorRT (varios cientos de
 MB y CUDA/cuDNN instalados por el usuario) y Windows ML (requiere Windows 11 24H2 y Windows App SDK).
 
-### Seguridad del pipeline {#security-of-the-pipeline}
+### Seguridad del flujo de publicación {#security-of-the-pipeline}
 
 - **Las solicitudes de incorporación de cambios de forks nunca llegan a la publicación.** `release.yml` no tiene ningún desencadenante `pull_request`; `ci.yml` ejecuta las solicitudes de incorporación de cambios con un token de solo lectura
   y sin secretos. `scripts/ci/check-workflows.py` (CI) exige que se cumpla esto y rechaza las acciones sin fijar, la ausencia de `permissions` en el nivel superior,
@@ -503,27 +503,27 @@ MB y CUDA/cuDNN instalados por el usuario) y Windows ML (requiere Windows 11 24H
   repositorio privado de firmas con `PERSONAL_ACCESS_TOKEN`). Cualquier otro flujo de trabajo con `pull_request_target` no supera la comprobación.
   `scripts/ci/test-check-workflows.py` (CI) demuestra que el `cla.yml` real la supera y que cada cambio prohibido falla.
 - **Las credenciales tienen un ámbito limitado a cada trabajo**: el token de nivel superior tiene `contents: read`; solo los trabajos de versión preliminar y de versión, en entornos
-  protegidos, obtienen permisos de escritura. Un trabajo de la etapa de pruebas, *Prueba · SHA256SUMS.txt y su firma sin clave*, obtiene `id-token: write` y
-  nada más: el token OIDC es todo lo que necesita una firma sin clave, y firmar en la etapa de pruebas permite que una ejecución de prueba también firme y verifique. Se ejecuta
+  protegidos, obtienen permisos de escritura. Un trabajo de la fase de pruebas, *Test · SHA256SUMS.txt and its keyless signature*, obtiene `id-token: write` y
+  nada más: el token OIDC es todo lo que necesita una firma sin clave, y firmar en la fase de pruebas permite que una ejecución de prueba también firme y verifique. Se ejecuta
   en el entorno `test` (sus reglas de despliegue solo admiten `main`, `release/*` y `v*`), no utiliza secretos almacenados y no publica nada;
   se niega a firmar si la identidad de la ejecución no coincide con la documentada. `scripts/ci/check-workflows.py` permite
   `id-token: write` fuera de los entornos protegidos solo para un trabajo de este tipo (sin ningún otro permiso de escritura, entorno `test`, sin secretos,
-  `cosign sign-blob` y `cosign verify-blob`), y `scripts/ci/test-check-workflows.py` demuestra que cada ampliación falla. El pipeline de
-  versiones no utiliza secretos almacenados: GHCR, las atestaciones y cosign utilizan `GITHUB_TOKEN` y la
+  `cosign sign-blob` y `cosign verify-blob`), y `scripts/ci/test-check-workflows.py` demuestra que cada ampliación falla. El flujo de publicación de
+  versiones no utiliza secretos almacenados: GHCR, las certificaciones y cosign utilizan `GITHUB_TOKEN` y la
   identidad OIDC del flujo de trabajo (el único secreto, `PERSONAL_ACCESS_TOKEN`, pertenece a la comprobación del acuerdo de contribución).
 - **Sin secretos en los registros**, sin inyección de scripts (las entradas llegan a los scripts como variables de entorno validadas), extracciones del repositorio sin credenciales
   persistentes, acciones de terceros fijadas a SHA de commit completos con la versión en un comentario.
 - **Se distribuye lo que se ha probado**: los archivos publicados son los que se han compilado y probado antes en la misma ejecución; la imagen se sube desde la caché de compilación de la
-  etapa de pruebas y se comprueba de nuevo antes de atestarla y firmarla.
+  fase de pruebas y se comprueba de nuevo antes de certificarla y firmarla.
 - **Cadena de suministro**: las imágenes base y la imagen de PostgreSQL de `compose.release.postgres.yaml` están fijadas por digest;
   `scripts/ci/check-vulnerable-packages.sh` hace fallar la CI ante avisos de seguridad de NuGet de gravedad alta o crítica; PDFsharp-MigraDoc se mantiene en la línea 6.2.x con licencia MIT
   (6.5 y posteriores tienen licencia AGPL), y Dependabot ignora las versiones más recientes.
 
 | Flujo de trabajo | Desencadenante | Finalidad |
 |---|---|---|
-| `ci.yml` | push a `main` / `feature/**`, solicitudes de incorporación de cambios, manual, `workflow_call` | Compilación y todas las baterías de pruebas en cuatro plataformas, imagen de Docker y Compose, política de flujos de trabajo, paquetes vulnerables, autocomprobación de los scripts de versión, empaquetado del SDK, paquetes de herramientas de la CLI (empaquetar, comprobar, instalar desde los paquetes y ejecutar; en el trabajo *Dependencias, scripts de versión, paquete del SDK de plugins*). También actúa como control de CI de la etapa de pruebas. |
+| `ci.yml` | push a `main` / `feature/**`, solicitudes de incorporación de cambios, manual, `workflow_call` | Compilación y todas las conjuntos de pruebas en cuatro plataformas, imagen de Docker y Compose, política de flujos de trabajo, paquetes vulnerables, autocomprobación de los scripts de versión, empaquetado del SDK, paquetes de herramientas de la CLI (empaquetar, comprobar, instalar desde los paquetes y ejecutar; en el trabajo *Dependencies, release scripts, plugin SDK package*). También actúa como control de CI de la fase de pruebas. |
 | `codeql.yml` | push y solicitudes de incorporación de cambios a `main`, semanal | CodeQL C#; los resultados solo se envían al análisis de código cuando `CODE_SCANNING_ENABLED` es `true`; de lo contrario, se conservan como el artefacto `codeql-csharp-sarif`. |
-| `release.yml` | *Ejecutar flujo de trabajo*, push de una etiqueta de versión preliminar | El pipeline de versiones. |
+| `release.yml` | *Ejecutar flujo de trabajo*, push de una etiqueta de versión preliminar | El flujo de publicación de versiones. |
 | `cla.yml` | solicitudes de incorporación de cambios, comentarios | La [comprobación del CCA](#the-cca-check). |
 | Dependabot | semanal | NuGet, GitHub Actions, digests de Dockerfile y Compose (solo solicitudes de incorporación de cambios). |
 
@@ -531,22 +531,22 @@ No hay ningún flujo de trabajo de compilación nocturna ni de otro tipo program
 
 ## Configuración inicial cuando el repositorio se haga público {#one-time-setup}
 
-Para el propietario del repositorio, en la interfaz web de GitHub (*Configuración* requiere el rol de administrador). Hasta el paso 7, cada ejecución del pipeline de versiones sigue siendo
-una simulación.
+Para el propietario del repositorio, en la interfaz web de GitHub (*Configuración* requiere el rol de administrador). Hasta el paso 7, cada ejecución del flujo de publicación de versiones sigue siendo
+una ejecución de prueba.
 
 1. **Conjunto de reglas de ramas** `all-branches-pull-requests-only` (*Configuración → Reglas → Conjuntos de reglas → Nuevo conjunto de reglas de ramas*), *Activo*, lista de excepciones
    vacía, destinos *Incluir todas las ramas* y *Excluir por patrón* `dependabot/**`. Reglas: *Restringir eliminaciones*; *Exigir una solicitud de incorporación de cambios
-   antes de fusionar* con *Aprobaciones obligatorias* **0 mientras haya un único mantenedor** (GitHub nunca permite que los autores aprueben su propia solicitud de
-   incorporación de cambios), **1** en cuanto haya un segundo mantenedor (entonces también *Descartar aprobaciones obsoletas*, *Exigir la aprobación del último
+   antes de fusionar* con *Aprobaciones obligatorias* **0 mientras haya un único responsable de mantenimiento** (GitHub nunca permite que los autores aprueben su propia solicitud de
+   incorporación de cambios), **1** en cuanto haya un segundo responsable de mantenimiento (entonces también *Descartar aprobaciones obsoletas*, *Exigir la aprobación del último
    push que se pueda revisar*, *Exigir la resolución de conversaciones*); *Exigir que se superen las comprobaciones de estado* con *Exigir que las ramas estén actualizadas* y las comprobaciones
    `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (macos-latest)`, `Build & test (ubuntu-24.04-arm)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
    profile)` (una comprobación solo se ofrece después de haberse ejecutado una vez); *Bloquear los pushes forzados*. No exija `CodeQL (C#)` en todas las
    ramas (solo se ejecuta para las solicitudes de incorporación de cambios a `main`).
-   Una lista de excepciones vacía significa que las reglas se aplican a todo el mundo, incluido el propietario. Si un mantenedor único queda bloqueado, añada al propietario *solo para solicitudes
+   Una lista de excepciones vacía significa que las reglas se aplican a todo el mundo, incluido el propietario. Si un único responsable de mantenimiento queda bloqueado, añada al propietario *solo para solicitudes
    de incorporación de cambios*, nunca *Siempre*.
 2. **Conjunto de reglas de etiquetas** `release-tags` para `v*`: *Restringir actualizaciones*, *Restringir eliminaciones*, *Bloquear los pushes forzados*; deje *Restringir creaciones*
-   sin marcar (el pipeline crea etiquetas con `GITHUB_TOKEN`). Excepción: el propietario, *Siempre*, únicamente para eliminar una etiqueta errónea que nunca se haya
+   sin marcar (el flujo de publicación crea etiquetas con `GITHUB_TOKEN`). Excepción: el propietario, *Siempre*, únicamente para eliminar una etiqueta errónea que nunca se haya
    publicado.
 3. **Configuración de Acciones**: *Permisos del flujo de trabajo* **Permisos de lectura del contenido del repositorio y de los paquetes**; *Permitir que GitHub Actions cree y
    apruebe solicitudes de incorporación de cambios* sin marcar; la aprobación más estricta para los flujos de trabajo de solicitudes de incorporación de cambios desde forks de colaboradores externos; solo ejecutores alojados
@@ -554,11 +554,11 @@ una simulación.
    de versiones; los ejecutores alojados en GitHub se descartan después de cada trabajo.
 4. **Seguridad del código**: alertas y actualizaciones de seguridad de Dependabot, análisis de secretos con protección de push, análisis de código; después, la variable
    del repositorio `CODE_SCANNING_ENABLED` = `true`.
-5. **Entornos** `test` (sin revisores), `prerelease` y `release` (revisores obligatorios: el propietario y, más adelante, los mantenedores; *Impedir
-   la autorrevisión* desactivado mientras haya un único mantenedor; los administradores **no** pueden eludir las reglas), cada uno limitado a las ramas `main` y
+5. **Entornos** `test` (sin revisores), `prerelease` y `release` (revisores obligatorios: el propietario y, más adelante, los responsables de mantenimiento; *Impedir
+   la autorrevisión* desactivado mientras haya un único responsable de mantenimiento; los administradores **no** pueden eludir las reglas), cada uno limitado a las ramas `main` y
    `release/*` y a la etiqueta `v*`. Créelos **antes** del paso 7: GitHub crea sin avisar un entorno sin protección cuando un flujo de trabajo hace referencia a
    uno que no existe.
-6. **Simulación**: *Ejecutar flujo de trabajo*, `prerelease`, la siguiente versión beta, *Simulación* marcado; la fase de pruebas debe aparecer en verde.
+6. **Ejecución de prueba**: *Ejecutar flujo de trabajo*, `prerelease`, la siguiente versión beta, *Dry run* marcado; la fase de pruebas debe aparecer en verde.
 7. **Habilitar la publicación**: la variable del repositorio `RELEASE_PUBLISHING_ENABLED` = `true`.
 8. **Primera beta** ([Publicar una beta](#publishing-a-beta)): `v0.9.0-beta.1`.
 9. **GHCR** después de la primera beta: haga público el paquete `ghcr.io/<owner>/contextindex`, vincúlelo al repositorio y conceda al
@@ -568,12 +568,12 @@ una simulación.
 
 ## Notificar vulnerabilidades {#reporting-vulnerabilities}
 
-Notifique las vulnerabilidades de forma privada a los mantenedores (consulte la política de seguridad del repositorio) en lugar de abrir una incidencia pública.
+Notifique las vulnerabilidades de forma privada a los responsables de mantenimiento (consulte la política de seguridad del repositorio) en lugar de abrir una incidencia pública.
 
 ## Páginas relacionadas {#related-pages}
 
 - [Pruebas](./testing.md)
 - [Migraciones de bases de datos](./database-migrations.md)
 - [SDK de plugins](./plugin-sdk.md) (desarrolladores de plugins autorizados)
-- [Actualizar a una nueva versión](../installation/upgrading.md)
+- [Actualización](../installation/upgrading.md)
 - [Actualizaciones](../administration/updates.mdx)

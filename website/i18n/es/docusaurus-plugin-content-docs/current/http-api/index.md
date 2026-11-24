@@ -72,8 +72,8 @@ El documento declara tres esquemas de seguridad y cada operación enumera los es
 
 | Esquema | Tipo | Aceptado por |
 |---|---|---|
-| `ApiKey` | encabezado `X-Api-Key` | Endpoints de conocimiento y del explorador del grafo |
-| `Bearer` | `Authorization: Bearer cix_…` (los tokens de acceso OAuth utilizan el mismo encabezado) | Endpoints de conocimiento y del explorador del grafo |
+| `ApiKey` | encabezado `X-Api-Key` | Endpoints de conocimiento y del explorador de grafos |
+| `Bearer` | `Authorization: Bearer cix_…` (los tokens de acceso OAuth utilizan el mismo encabezado) | Endpoints de conocimiento y del explorador de grafos |
 | `Cookie` | la cookie de sesión del navegador `ContextIndex.Auth` | Todos los endpoints protegidos; el único esquema de los endpoints de gestión y administración |
 
 `GET /api/v1/health` no tiene ningún requisito de seguridad. Cada operación también indica quién puede invocarla y su límite de solicitudes en las extensiones
@@ -88,7 +88,7 @@ o token OAuth); «Sesión» significa una sesión del navegador con sesión inic
 |---|---|---|---|
 | [Sistema](./http-api/reference/system) | `GET /api/v1/health` | Anónimo | Sonda de actividad: `{"status": "ok", "product": "ContextIndex", "version": "…"}` |
 | [Conocimiento](./http-api/reference/knowledge) | `/api/v1/search`, `/documents/{id}`, `/projects`, `/projects/{projectId}`, `/projects/{projectId}/document`, `/projects/{projectId}/documents`, `/projects/{projectId}/hierarchy`, `/entities`, `/entities/details`, `/tables/{name}`, `/graph/trace`, `/graph/impact`, `/graph/mermaid`, `/indexing/status` | Lectura | Búsqueda, lectura de documentos, búsqueda de entidades, detalles de tablas, rastreos de dependencias, análisis de impacto, diagramas Mermaid, estadísticas de proyectos y estado de indexación |
-| [Explorador del grafo](./http-api/reference/graph-explorer) | `/api/v1/graph/explorer/files`, `/architecture`, `/knowledge`, `/cross-project`, `/{view}/mermaid` | Lectura | Los grafos acotados del [Explorador del grafo](../user-guide/graph-explorer.mdx) |
+| [Explorador de grafos](./http-api/reference/graph-explorer) | `/api/v1/graph/explorer/files`, `/architecture`, `/knowledge`, `/cross-project`, `/{view}/mermaid` | Lectura | Los grafos acotados del [Explorador de grafos](../user-guide/graph-explorer.mdx) |
 | [Gestión de proyectos](./http-api/reference/project-management) | `/api/v1/manage/projects…` | Sesión | Crear, modificar y eliminar proyectos, poner en cola ejecuciones de indexación y consultar el estado de Git de las carpetas |
 | [Indexación](./http-api/reference/indexing) | `/api/v1/manage/runs…` | Sesión | Ejecuciones recientes, cancelación de una ejecución y diagnóstico de indexación |
 | [Bases de datos de proyecto](./http-api/reference/project-databases) | `/api/v1/manage/projects/{projectId}/storage…`, `/api/v1/admin/storage…` | Sesión | La base de datos de un proyecto: estado, comprobación de la conexión y traslado a otra base de datos |

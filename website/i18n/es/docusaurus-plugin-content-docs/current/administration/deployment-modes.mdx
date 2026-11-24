@@ -79,13 +79,13 @@ Todo lo demás es igual en ambos modos: los mismos usuarios, roles y permisos, l
 
 :::tip[Modo central con SQLite]
 
-El modo central funciona con SQLite, pero en ese caso el paquete de diagnóstico indica <span class="ci-msg">Modo central con SQLite: se
-recomienda PostgreSQL para usuarios e indexación simultáneos.</span> SQLite permite una ejecución de indexación a la vez; PostgreSQL, dos de forma predeterminada. Consulte
+El modo central funciona con SQLite, pero en ese caso el paquete de diagnóstico indica <span class="ci-msg">Central mode on SQLite:
+PostgreSQL is recommended for concurrent users and indexing.</span> SQLite permite una ejecución de indexación a la vez; PostgreSQL, dos de forma predeterminada. Consulte
 [Base de datos](./database) y [PostgreSQL](../installation/postgresql).
 
 :::
 
-## La directiva de origen {#the-source-policy}
+## La directiva de orígenes {#the-source-policy}
 
 <Screenshot
   name="deployment/central-policy"
@@ -106,7 +106,7 @@ recomienda PostgreSQL para usuarios e indexación simultáneos.</span> SQLite pe
    <span class="ci-msg">Ninguna configurada: un servidor central no indexa ninguna carpeta local hasta que se establezca ContextIndex:AllowedSourceRoots.</span>
    en modo central.
 3. <span class="ci-ui">Nunca se indexa</span>: el directorio de datos, con la nota <span class="ci-ui">el directorio de datos, sus carpetas
-   superiores y sus subcarpetas</span>.
+   primarias y sus subcarpetas</span>.
 4. <span class="ci-ui">Hosts remotos permitidos</span>: `ContextIndex:Git:AllowedRemoteHosts` para las réplicas remotas de Git, o
    <span class="ci-ui">cualquier host</span>.
 
@@ -130,20 +130,20 @@ por HTTP a una dirección interna.
 
 Solo se aplican los encabezados de reenvío de proxies de confianza: de este modo, la dirección del cliente en el registro de auditoría, los límites de solicitudes y el bloqueo de inicio de sesión
 corresponden al cliente real, no al proxy. Una entrada no válida impide el inicio y muestra
-<span class="ci-msg">ContextIndex:TrustedProxies: «…» no es una dirección IP.</span> o <span class="ci-msg">ContextIndex:TrustedNetworks:
-«…» no es una red CIDR (p. ej., 10.0.0.0/8).</span>
+<span class="ci-msg">ContextIndex:TrustedProxies: '…' is not an IP address.</span> o <span class="ci-msg">ContextIndex:TrustedNetworks:
+'…' is not a CIDR network (e.g. 10.0.0.0/8).</span>
 
 ### Mensajes al iniciar {#messages-at-startup}
 
 | Mensaje (registro del servidor) | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">El modo central sirve HTTP sin cifrar en una dirección que no es de bucle local. Utilice HTTPS o un proxy inverso que termine TLS (y establezca ContextIndex:AllowInsecureHttp=true solo detrás de un proxy de este tipo).</span> | El modo central escucha en `http://` en una dirección de red sin `AllowInsecureHttp`. | Sirva HTTPS o sitúe un proxy TLS delante y establezca `AllowInsecureHttp=true`. |
-| <span class="ci-msg">El servidor de autorización OAuth no está disponible: en modo central, su emisor y su recurso no deben obtenerse del encabezado Host de la solicitud. Configure ContextIndex:PublicBaseUrl (o una lista explícita de AllowedHosts) y reinicie el servidor.</span> | Modo central con el servidor OAuth habilitado, pero sin `PublicBaseUrl` ni una lista explícita de `AllowedHosts`. Se rechazan las solicitudes a los endpoints OAuth. | Establezca `ContextIndex:PublicBaseUrl`. |
+| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | El modo central escucha en `http://` en una dirección de red sin `AllowInsecureHttp`. | Sirva HTTPS o sitúe un proxy TLS delante y establezca `AllowInsecureHttp=true`. |
+| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Modo central con el servidor OAuth habilitado, pero sin `PublicBaseUrl` ni una lista explícita de `AllowedHosts`. Se rechazan las solicitudes a los endpoints OAuth. | Establezca `ContextIndex:PublicBaseUrl`. |
 
 El [paquete de diagnóstico](./monitoring#the-diagnostics-package) también enumera los problemas de configuración detectados, por ejemplo
-<span class="ci-msg">Modo central sin AllowedSourceRoots: no se pueden registrar carpetas de origen locales.</span>,
-<span class="ci-msg">AllowInsecureHttp está habilitado; asegúrese de que haya un proxy inverso que termine TLS delante del servidor.</span> y
-<span class="ci-msg">El servidor OAuth está habilitado en modo central sin PublicBaseUrl; las URL de metadatos se derivan de las solicitudes.</span>
+<span class="ci-msg">Central mode without AllowedSourceRoots: no local source folders can be registered.</span>,
+<span class="ci-msg">AllowInsecureHttp is enabled; make sure a TLS-terminating reverse proxy is in front of the server.</span> y
+<span class="ci-msg">The OAuth server is enabled in central mode without PublicBaseUrl; metadata URLs are derived from requests.</span>
 
 ## Casos de uso {#use-cases}
 

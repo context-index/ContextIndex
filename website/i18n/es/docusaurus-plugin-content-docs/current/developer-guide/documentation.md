@@ -149,7 +149,7 @@ Qué es real:
   no haya creado, todo lo que crea se elimina después y el servidor nunca se detiene ni se reconfigura.
 - Cada captura de pantalla se toma en inglés y árabe, en modo claro y oscuro, en una ventana de 1200 × 900 con un factor de escala del dispositivo de 2.
 - Una captura de pantalla que fuera a mostrar el nombre de usuario de Windows, la ruta del perfil del usuario o la carpeta de trabajo se **rechaza**
-  (`Screenshot … would show '…' (a local path or the user name).`). El administrador es `admin` / *Administrador*, como sugiere la configuración
+  (`Screenshot … would show '…' (a local path or the user name).`). El administrador es `admin` / *Administrator*, como sugiere la configuración
   inicial; no aparecen personas inventadas.
 
 ### Tipos de imagen {#image-types}
@@ -190,7 +190,7 @@ dotnet run --project tools/showcase -c Release
 
 Carga siete proyectos de demostración **inventados** (`Corpus/`, `demo-content/`: archivos fuente generados para cada pila tecnológica, además de ADR, manuales de operaciones y
 código escritos a mano), los indexa, realiza búsquedas REST y llamadas MCP reales y captura el panel, la búsqueda, el grafo, la página Desarrolladores, los modelos, el chat
-y una página en árabe. El Chat de IA de estas imágenes sigue un guion (`ShowcaseChatBackend.cs`, etiqueta del modelo «Respuestas de demostración predefinidas»); sus
+y una página en árabe. El chat de IA de estas imágenes sigue un guion (`ShowcaseChatBackend.cs`, etiqueta del modelo «Scripted demo answers»); sus
 citas apuntan a los pasajes que devolvió la recuperación real.
 
 | Opción | Efecto |

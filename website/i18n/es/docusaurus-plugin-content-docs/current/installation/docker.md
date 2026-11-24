@@ -156,7 +156,7 @@ docker compose $F logs contextindex          # the setup token
 ```
 
 ContextIndex espera hasta que PostgreSQL esté en buen estado. La configuración inicial muestra el paso de la base de datos en modo de solo lectura:
-<span class="ci-msg">La base de datos se establece mediante la configuración (appsettings o variables de entorno): PostgreSQL + pgvector.</span>
+<span class="ci-msg">La base de datos está fijada por la configuración (appsettings o variables de entorno): PostgreSQL + pgvector.</span>
 (consulte [Configuración inicial](../getting-started/first-run-setup#when-the-database-is-set-by-configuration)).
 
 ### Qué crea el script de inicialización {#what-the-init-script-creates}
@@ -178,7 +178,7 @@ volumen existente.
 
 Los volúmenes creados con archivos de Compose anteriores no tienen un rol para la aplicación: en ellos ContextIndex se conecta como el superusuario `contextindex`.
 Siguen funcionando. Para migrarlos a un rol independiente para la aplicación, siga
-[Actualización → PostgreSQL en Docker: cambie a un rol dedicado para la aplicación](./upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role).
+[Actualización → PostgreSQL en Docker: cambiar a un rol dedicado para la aplicación](./upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role).
 
 :::
 
@@ -199,7 +199,7 @@ en **Administración → Conexiones de base de datos**:
 
 Seleccione <span class="ci-ui">Probar conexión</span>: todas las comprobaciones deberían mostrar <span class="ci-ui">Verificado</span> (TLS muestra
 <span class="ci-ui">Desconocido – sin probar</span> cuando TLS está deshabilitado). A continuación, elija PostgreSQL como opción predeterminada para los nuevos proyectos en la misma
-página. Consulte [PostgreSQL con pgvector](./postgresql) y [Fallan las comprobaciones de conexión a PostgreSQL](../troubleshooting/postgresql-connection).
+página. Consulte [PostgreSQL con pgvector](./postgresql) y [Fallan las comprobaciones de la conexión PostgreSQL](../troubleshooting/postgresql-connection).
 
 El puerto de PostgreSQL no se publica en el host. Administre el servidor a través del contenedor:
 
@@ -239,7 +239,7 @@ Las claves de configuración son variables de entorno del servicio `contextindex
 ```
 
 La CLI del contenedor (`docker compose exec contextindex contextindex …`) ve las mismas variables. Para nombres de host distintos de
-`localhost` y `127.0.0.1` en modo Local, establezca `AllowedHosts`. Un servidor de equipo se ejecuta en modo Central detrás de un proxy inverso: consulte
+`localhost` y `127.0.0.1` en modo local, establezca `AllowedHosts`. Un servidor de equipo se ejecuta en modo central detrás de un proxy inverso: consulte
 [Modos de implementación](../administration/deployment-modes).
 
 ## Actualizaciones de versión, copias de seguridad y actualizaciones {#upgrades-backups-and-updates}
@@ -252,7 +252,7 @@ La CLI del contenedor (`docker compose exec contextindex contextindex …`) ve l
 - **Administración → Actualizaciones** muestra las nuevas versiones, pero no puede descargarlas en un contenedor (detecta el contenedor); la actualización
   siempre debe realizarla usted con los comandos anteriores. ContextIndex no tiene acceso al socket de Docker.
 
-## Resolución de problemas {#troubleshooting}
+## Solución de problemas {#troubleshooting}
 
 | Síntoma | Causa | Solución |
 |---|---|---|
@@ -264,12 +264,12 @@ La CLI del contenedor (`docker compose exec contextindex contextindex …`) ve l
 | Cambiar `CONTEXTINDEX_DB_PASSWORD` impide que ContextIndex se conecte | La contraseña del rol se estableció una sola vez durante la inicialización. | Cámbiela también en PostgreSQL: `ALTER ROLE contextindex PASSWORD '…'` (como `postgres`) y después reinicie. |
 | Una carpeta montada no se indexa | No está montada, la ruta del contenedor es incorrecta o el UID 1654 no tiene permiso de lectura. | Compruebe los `volumes`, registre `/sources/...` y compruebe los permisos. |
 | Falta información de Git para un repositorio | Comprobación de propiedad de Git. | Consulte [Orígenes y Git](#sources-and-git). |
-| *400 Bad Request* | Se ha abierto con otro nombre de host en modo Local. | Utilice `http://127.0.0.1:5184` o establezca `AllowedHosts`. |
+| *400 Bad Request* | Se ha abierto con otro nombre de host en modo local. | Utilice `http://127.0.0.1:5184` o establezca `AllowedHosts`. |
 
-Más información: [Resolución de problemas](../troubleshooting/).
+Más información: [Solución de problemas](../troubleshooting/).
 
 ## Páginas relacionadas {#related-pages}
 
 - [Configuración inicial](../getting-started/first-run-setup)
 - [PostgreSQL con pgvector](./postgresql)
-- [Actualización](./upgrading), [Copia de seguridad y restauración](./backup-and-restore), [Desinstalación](./uninstall)
+- [Actualización](./upgrading), [Copia de seguridad y restauración](./backup-and-restore), [Desinstalar](./uninstall)

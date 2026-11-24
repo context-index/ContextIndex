@@ -33,7 +33,7 @@ los clientes OAuth solo se muestra a los administradores.
 5. <span class="ci-ui">Herramientas MCP</span>: todas las herramientas que puede invocar un agente. Consulte [Herramientas MCP](#mcp-tools).
 
 La página se titula <span class="ci-ui">Conecte sus agentes de programación</span>, con el subtítulo <span class="ci-ui">Proporcione a los agentes compatibles con MCP
-contexto preciso y con citas, sin permitirles modificar sus repositorios.</span>
+un contexto preciso y con citas, sin permitirles tocar sus repositorios.</span>
 
 :::info[¿Local o remoto: cuál elegir?]
 
@@ -62,14 +62,13 @@ contexto preciso y con citas, sin permitirles modificar sus repositorios.</span>
 
 1. <span class="ci-ui">Cliente</span>: la configuración que se mostrará en el paso 2: <span class="ci-ui">Claude Code</span> (predeterminado),
    <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">Cualquier cliente MCP (JSON)</span> o <span class="ci-ui">Desde el código fuente (dotnet run)</span>.
-2. <span class="ci-ui">Usar la CLI de ContextIndex</span>: <span class="ci-ui">El servidor MCP se ejecuta mediante el comando «mcp» de la CLI, en el
-   equipo donde se ejecuta su agente.</span> El cuadro <span class="ci-ui">CLI de ContextIndex en este servidor</span> muestra la ruta completa de la
+2. <span class="ci-ui">Usar la CLI de ContextIndex</span>: <span class="ci-ui">El servidor MCP se ejecuta como el comando «mcp» de la CLI, en el equipo
+   donde se ejecuta su agente.</span> El cuadro <span class="ci-ui">CLI de ContextIndex en este servidor</span> muestra la ruta completa de la
    CLI que se instala con la aplicación web: junto a ella, en su subcarpeta `cli/`, o en la carpeta `cli/` situada junto a `web/` en el
    archivo de versión (`cli/contextindex`, `cli\contextindex.exe` en Windows). Los comandos de los pasos siguientes usan esa ruta, por lo que funcionan
    sin que la CLI esté en el `PATH`. Cuando no se encuentra ninguna CLI en esas ubicaciones (la herramienta .NET, la imagen de contenedor), el cuadro muestra solo `contextindex`
-   con la nota <span class="ci-ui">No se ha encontrado ninguna CLI junto a este servidor, por lo que los comandos invocan contextindex desde el PATH. Instale la
-   CLI como herramienta .NET (los paquetes ContextIndex.Cli de la versión; consulte DEPLOYMENT.md), o sustituya contextindex por la ruta de
-   cli/contextindex del archivo de versión.</span> ([Dónde obtenerla](../cli/index.md#where-to-get-it)).
+   con la nota <span class="ci-ui">No se encontró ninguna CLI junto a este servidor, por lo que los comandos llaman a contextindex desde el PATH. Instale la CLI
+   como herramienta de .NET (los paquetes ContextIndex.Cli de la versión, consulte DEPLOYMENT.md) o sustituya contextindex por la ruta de cli/contextindex del archivo de la versión.</span> ([Dónde obtenerla](../cli/index.md#where-to-get-it)).
 3. <span class="ci-ui">Registrar el servidor en su cliente</span>: la configuración del cliente seleccionado (consulte la tabla siguiente).
 4. <span class="ci-ui">Verificar</span>: <span class="ci-ui">Pida a su agente que enumere los proyectos de ContextIndex (get_project_information). La
    llamada aparece en las estadísticas de solicitudes MCP.</span>
@@ -123,7 +122,7 @@ la inicia, que puede ser distinto del que utiliza la aplicación web (por ejempl
 |---|---|
 | <span class="ci-ui">Claude Code</span> | El comando `claude mcp add --transport http contextindex <endpoint> --header "Authorization: Bearer cix_YOUR_API_KEY"` (cuadro *bash / PowerShell*) y una entrada equivalente de tipo `http` en `.mcp.json` cuyo encabezado lee la clave de la variable de entorno `CONTEXTINDEX_API_KEY` (`Bearer ${CONTEXTINDEX_API_KEY}`). |
 | <span class="ci-ui">VS Code</span> | `.vscode/mcp.json` con una entrada `contextindex-api-key` (VS Code solicita la clave una vez, como contraseña) y el servidor `contextindex` de tipo `http`. |
-| <span class="ci-ui">Codex CLI</span> | El comando `codex mcp add contextindex --url <endpoint> --bearer-token-env-var CONTEXTINDEX_API_KEY` y la misma tabla de `~/.codex/config.toml` con `url` y `bearer_token_env_var = "CONTEXTINDEX_API_KEY"`, con la indicación <span class="ci-ui">Codex lee la clave de API de la variable de entorno CONTEXTINDEX_API_KEY y la envía como token de portador, por lo que la clave nunca se guarda en config.toml. Defina la variable en el entorno desde el que se inicia Codex.</span> |
+| <span class="ci-ui">Codex CLI</span> | El comando `codex mcp add contextindex --url <endpoint> --bearer-token-env-var CONTEXTINDEX_API_KEY` y la misma tabla de `~/.codex/config.toml` con `url` y `bearer_token_env_var = "CONTEXTINDEX_API_KEY"`, con la indicación <span class="ci-ui">Codex lee la clave de API de la variable de entorno CONTEXTINDEX_API_KEY y la envía como token bearer, de modo que la clave nunca se guarda en config.toml. Defina la variable en el entorno que inicia Codex.</span> |
 | <span class="ci-ui">Cursor</span> | `.cursor/mcp.json` con el endpoint y el encabezado `Authorization: Bearer cix_YOUR_API_KEY`. |
 
 :::warning[No incluya la clave en el repositorio]
@@ -156,11 +155,11 @@ Cuando el endpoint remoto está deshabilitado, la pestaña comienza con la adver
 2. <span class="ci-ui">Administrar claves de API</span> abre [Acceso a la API](./api-access); los administradores también disponen de <span class="ci-ui">Clientes OAuth</span>.
 
 La nota debajo de la lista dice <span class="ci-ui">Los secretos se muestran una sola vez, al crear una clave. Las claves son de solo lectura: no pueden cambiar
-la configuración de los proyectos ni ver las rutas del servidor.</span>
+la configuración de los proyectos ni ver rutas del servidor.</span>
 
 ## API HTTP {#http-api}
 
-<span class="ci-ui">La API REST de este servidor (búsqueda, documentos, el grafo de conocimiento y más). El documento OpenAPI describe todos los
+<span class="ci-ui">La API REST de este servidor (búsqueda, documentos, grafo de conocimiento y más). El documento OpenAPI describe todos los
 endpoints.</span>
 
 <Screenshot

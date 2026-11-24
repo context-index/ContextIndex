@@ -12,8 +12,8 @@ página explica cómo averiguar por qué una ejecución no ha hecho lo que esper
 |---|---|
 | **Supervisión → Trabajos de indexación** | <span class="ci-ui">Indexando ahora</span> (progreso en tiempo real: archivos, embeddings, errores), <span class="ci-ui">Estado del proyecto</span>, <span class="ci-ui">Cola e historial de ejecuciones</span> (<span class="ci-ui">Haga clic en una ejecución para mostrar su diagnóstico.</span>) y <span class="ci-ui">Diagnóstico de indexación</span>. |
 | La página del proyecto | <span class="ci-ui">Ejecuciones recientes</span>, <span class="ci-ui">Indexar ahora</span>, <span class="ci-ui">Reconstrucción completa</span>, advertencias sobre las carpetas. |
-| El Resumen | Elementos que requieren atención, como <span class="ci-ui">La última ejecución de indexación falló · …</span>, <span class="ci-ui">… archivos fallaron · …</span>, <span class="ci-ui">… aún no se ha indexado</span>, <span class="ci-ui">… fragmentos están pendientes de embeddings</span>, con <span class="ci-ui">Abrir trabajo y reintentar</span>. |
-| Notificaciones | <span class="ci-ui">La indexación de … falló</span>, <span class="ci-ui">… archivos de … fallaron</span>, <span class="ci-ui">El índice de … está desactualizado</span>, <span class="ci-ui">Modelo de embeddings «…» no disponible</span>. |
+| El Resumen | Elementos que requieren atención, como <span class="ci-ui">La última ejecución de indexación falló · …</span>, <span class="ci-ui">… archivos con errores · …</span>, <span class="ci-ui">… aún no se ha indexado</span>, <span class="ci-ui">… fragmentos están esperando embeddings</span>, con <span class="ci-ui">Abrir trabajo y reintentar</span>. |
+| Notificaciones | <span class="ci-ui">Error en la indexación de …</span>, <span class="ci-ui">Han fallado … archivos de …</span>, <span class="ci-ui">El índice de … está desactualizado</span>, <span class="ci-ui">Modelo de embeddings '…' no disponible</span>. |
 | El registro del servidor | Problemas de supervisión de archivos, disponibilidad de Git y todo lo demás que no esté vinculado a una ejecución concreta. |
 
 :::tip[Los diagnósticos de información están ocultos de forma predeterminada]
@@ -31,10 +31,10 @@ seleccione una ejecución en el historial (la lista pasa entonces a mostrar los 
 | <span class="ci-ui">En cola</span> | En espera: hay otra ejecución del mismo proyecto, demasiadas ejecuciones simultáneas u otro proceso está indexando el proyecto. | Espere. Consulte [Permanece en cola](#stays-queued). |
 | <span class="ci-ui">En ejecución</span> | En curso; la fase indica en qué punto: <span class="ci-ui">Examinando</span>, <span class="ci-ui">Indexando archivos</span>, <span class="ci-ui">Analizando código</span>, <span class="ci-ui">Vinculando</span>, <span class="ci-ui">Generando embeddings</span>. | – |
 | <span class="ci-ui">Correcto</span> | Se ha leído todo; puede haber advertencias. | – |
-| <span class="ci-ui">Completado con errores</span> | Se pueden realizar búsquedas en el proyecto, pero al menos un archivo o una carpeta ha fallado. Una carpeta rechazada por la directiva de origen o que no existe en el disco también da lugar a este estado, a menudo con *0 archivos fallidos*. | Abra el diagnóstico de la ejecución; en la siguiente ejecución se vuelve a intentar procesar los archivos fallidos. |
+| <span class="ci-ui">Completado con errores</span> | Se pueden realizar búsquedas en el proyecto, pero al menos un archivo o una carpeta ha fallado. Una carpeta rechazada por la directiva de origen o que no existe en el disco también da lugar a este estado, a menudo con *0 failed*. | Abra el diagnóstico de la ejecución; en la siguiente ejecución se vuelve a intentar procesar los archivos fallidos. |
 | <span class="ci-ui">Error</span> | La ejecución se ha detenido con un error (se muestra como error de la ejecución y como diagnóstico de la etapa *run*). | Lea el error; corríjalo; <span class="ci-ui">Indexar ahora</span>. |
-| <span class="ci-ui">Cancelado</span> | Cancelada por un usuario (*Cancelada.* o *Cancelada antes de iniciarse.* si estaba en cola) o porque se ha eliminado el proyecto. | – |
-| <span class="ci-ui">Interrumpido</span> | ContextIndex se ha detenido durante la ejecución (*Interrumpida por un reinicio de la aplicación.*). | Nada: la siguiente ejecución continúa de forma incremental; con <span class="ci-ui">Indexar al iniciar</span> se inicia automáticamente. |
+| <span class="ci-ui">Cancelado</span> | Cancelada por un usuario (*Cancelled.* o *Cancelled before start.* si estaba en cola) o porque se ha eliminado el proyecto. | – |
+| <span class="ci-ui">Interrumpido</span> | ContextIndex se ha detenido durante la ejecución (*Interrupted by an application restart.*). | Nada: la siguiente ejecución continúa de forma incremental; con <span class="ci-ui">Indexar al iniciar</span> se inicia automáticamente. |
 
 El resumen de una ejecución indica, por ejemplo, `12 added, 3 changed, 0 renamed, 1 deleted, 5402 unchanged, 0 failed; 17 unresolved
 relations; 340 chunks embedded` (con `, … pending` cuando aún faltan embeddings).
@@ -50,19 +50,19 @@ la ejecución informa de un error:
 
 | Motivo | Causa | Solución |
 |---|---|---|
-| *la carpeta se solapa con el directorio de datos de ContextIndex, que nunca se indexa.* | La carpeta es el directorio de datos, está dentro de él o es una carpeta superior. | Elija una carpeta fuera del directorio de datos. |
-| *la carpeta se solapa con una ubicación protegida de la instalación de ContextIndex, que nunca se indexa.* | La carpeta del programa, una base de datos fuera del directorio de datos, copias de seguridad o certificados. | Elija otra carpeta. |
-| *las implementaciones centrales solo indexan carpetas bajo ContextIndex:AllowedSourceRoots y no hay ninguna raíz configurada.* | Modo Central sin raíces de origen. | Un administrador debe configurar `ContextIndex:AllowedSourceRoots` y reiniciar el servidor. |
-| *la carpeta no está dentro de una raíz de origen permitida (ContextIndex:AllowedSourceRoots).* | La carpeta está fuera de todas las raíces configuradas. | Añada una raíz (por ejemplo, `ContextIndex__AllowedSourceRoots__1=/srv/docs`) y reinicie, o mueva la carpeta. |
-| *la carpeta es un enlace cuyo destino está fuera de las raíces de origen permitidas (ContextIndex:AllowedSourceRoots).* | Un enlace simbólico o una unión apunta fuera de las raíces. | Registre el destino dentro de una raíz o añada el destino como raíz. |
-| *las rutas de red (UNC) solo se aceptan bajo una raíz UNC permitida explícitamente (ContextIndex:AllowedSourceRoots).* | `\\server\share\…` sin una raíz coincidente. | Añada el recurso compartido como raíz (`ContextIndex__AllowedSourceRoots__2=\\fileserver\docs`). |
-| *la carpeta no está en una unidad fija local y no hay raíces de origen (ContextIndex:AllowedSourceRoots) configuradas.* | Windows, modo Local: una unidad de red, óptica o desconocida. | Añada la unidad o la carpeta como raíz, o copie los archivos de origen a una unidad local. |
-| *el host remoto no está permitido (ContextIndex:Git:AllowedRemoteHosts).* | Una réplica remota en un host que no figura en la lista. | Añada el host a `ContextIndex:Git:AllowedRemoteHosts`. |
-| *no se aceptan rutas de dispositivo (\\?\…, \\.\…). …* | Una ruta de dispositivo de Windows. | Introduzca una ruta de unidad (`C:\…`) o una ruta UNC. |
-| *el servidor no puede resolver la ruta: un enlace simbólico o una unión de la ruta está roto o no es accesible. …* | Un enlace roto en la ruta. | Corrija el enlace o registre su destino directamente. |
+| *the folder overlaps the ContextIndex data directory, which is never indexed.* | La carpeta es el directorio de datos, está dentro de él o es una carpeta superior. | Elija una carpeta fuera del directorio de datos. |
+| *the folder overlaps a protected location of the ContextIndex installation, which is never indexed.* | La carpeta del programa, una base de datos fuera del directorio de datos, copias de seguridad o certificados. | Elija otra carpeta. |
+| *central deployments index only folders under ContextIndex:AllowedSourceRoots, and no roots are configured.* | Modo central sin raíces de origen. | Un administrador debe configurar `ContextIndex:AllowedSourceRoots` y reiniciar el servidor. |
+| *the folder is not inside an allowed source root (ContextIndex:AllowedSourceRoots).* | La carpeta está fuera de todas las raíces configuradas. | Añada una raíz (por ejemplo, `ContextIndex__AllowedSourceRoots__1=/srv/docs`) y reinicie, o mueva la carpeta. |
+| *the folder is a link whose target is outside the allowed source roots (ContextIndex:AllowedSourceRoots).* | Un enlace simbólico o una unión apunta fuera de las raíces. | Registre el destino dentro de una raíz o añada el destino como raíz. |
+| *network (UNC) paths are only accepted under an explicitly allowed UNC root (ContextIndex:AllowedSourceRoots).* | `\\server\share\…` sin una raíz coincidente. | Añada el recurso compartido como raíz (`ContextIndex__AllowedSourceRoots__2=\\fileserver\docs`). |
+| *the folder is not on a local fixed drive and no source roots (ContextIndex:AllowedSourceRoots) are configured.* | Windows, modo local: una unidad de red, óptica o desconocida. | Añada la unidad o la carpeta como raíz, o copie los archivos de origen a una unidad local. |
+| *the remote host is not allowed (ContextIndex:Git:AllowedRemoteHosts).* | Una réplica remota en un host que no figura en la lista. | Añada el host a `ContextIndex:Git:AllowedRemoteHosts`. |
+| *device paths (\\?\…, \\.\…) are not accepted. …* | Una ruta de dispositivo de Windows. | Introduzca una ruta de unidad (`C:\…`) o una ruta UNC. |
+| *the path cannot be resolved by the server: a symbolic link or junction in it is broken or not accessible. …* | Un enlace roto en la ruta. | Corrija el enlace o registre su destino directamente. |
 
 Las raíces se leen al iniciar: reinicie después de cambiarlas. **Administración → Diagnóstico → Directiva de carpetas de origen** enumera todas las
-carpetas registradas que incumplen la directiva (<span class="ci-ui">… carpetas registradas incumplen la directiva de origen y no se
+carpetas registradas que incumplen la directiva (<span class="ci-ui">… carpetas registradas infringen la directiva de orígenes y no se
 indexan</span>) junto con la entrada de configuración que permitiría indexarlas. Las ubicaciones que ninguna configuración puede permitir muestran
 <span class="ci-ui">La configuración no puede permitir esta ubicación: cambie la ruta de la carpeta o quite la carpeta.</span>
 
@@ -78,7 +78,7 @@ indexan</span>) junto con la entrada de configuración que permitiría indexarla
 
 Al guardar una carpeta, se comprueba la ruta: <span class="ci-msg">La carpeta no existe o el servidor no puede acceder a ella.</span>
 Recuerde que la ruta está **en el servidor** (en Docker: la ruta dentro del contenedor, `/sources/...`). ContextIndex no examina la carpeta
-antes de que la guarde: <span class="ci-ui">ContextIndex no examina las carpetas antes de guardar: los recuentos de archivos, los archivos omitidos y los errores se
+antes de que la guarde: <span class="ci-ui">ContextIndex no examina las carpetas antes de guardar: el número de archivos, los archivos omitidos y los errores se
 notifican en la primera ejecución de indexación.</span>
 
 ### Git {#git}
@@ -86,13 +86,13 @@ notifican en la primera ejecución de indexación.</span>
 | Mensaje | Causa | Solución |
 |---|---|---|
 | `Git is not installed or not on PATH.`, o en el registro `Git is not available; Git-aware indexing falls back to file-system enumeration.` | Falta Git. Las carpetas del árbol de trabajo se leen como carpetas normales; las carpetas con una referencia de Git o una réplica remota no se pueden leer. | Instale Git y añádalo al `PATH` de la cuenta que ejecuta ContextIndex (también para servicios y agentes de inicio). |
-| No aparecen la rama, el commit ni los indicadores de cambios sin confirmar de un repositorio | Git rechaza el repositorio porque pertenece a otro usuario (*propiedad dudosa*); la carpeta se lee como archivos normales. | Ejecute ContextIndex como propietario o, para los repositorios de confianza, establezca `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true`. |
+| No aparecen la rama, el commit ni los indicadores de cambios sin confirmar de un repositorio | Git rechaza el repositorio porque pertenece a otro usuario (*dubious ownership*); la carpeta se lee como archivos normales. | Ejecute ContextIndex como propietario o, para los repositorios de confianza, establezca `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true`. |
 | `Git ref '<ref>' was not found: …` | La rama, la etiqueta o el commit no existe (o Git ha rechazado el repositorio; consulte más arriba). | Corrija la referencia; obténgala en el repositorio. |
 | `'<path>' is no longer a Git working tree.` | La carpeta `.git` se ha quitado o movido. | Corrija el repositorio o establezca el modo Git en <span class="ci-ui">Solo sistema de archivos</span>. |
 | `Cloning the remote mirror failed: …` | URL incorrecta, sin conexión de red o fallo de autenticación. ContextIndex nunca solicita credenciales (no muestra solicitudes interactivas ni utiliza un agente SSH). | Use una URL sin credenciales incorporadas, configure una clave SSH con `ContextIndex:Git:SshCommand` (por ejemplo, `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`) y permita el host. |
 | `Fetching the remote mirror failed; indexing the last fetched state: …` (advertencia) | No se ha podido acceder al repositorio remoto en esta ocasión. | Se indexa el último estado obtenido; corrija la conexión de red o las credenciales. |
 | `git … exceeded <n> s.` | Git ha tardado más de 5 minutos (enumeración) o 30 minutos (clonación u obtención). | Compruebe el repositorio y la conexión de red; los repositorios muy grandes pueden requerir una primera clonación manual. |
-| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Dos carpetas son worktrees o ramas diferentes del mismo repositorio y la opción <span class="ci-ui">Mezcla de worktrees/ramas de un mismo repositorio en un proyecto</span> lo bloquea (de forma predeterminada en modo Central). | Coloque cada worktree en su propio proyecto, indexe la otra rama como una instantánea (modo Git <span class="ci-ui">Rama / etiqueta / commit</span>) o deshabilite una carpeta. |
+| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Dos carpetas son worktrees o ramas diferentes del mismo repositorio y la opción <span class="ci-ui">Mezcla de worktrees/ramas de un mismo repositorio en un proyecto</span> lo bloquea (de forma predeterminada en modo central). | Coloque cada worktree en su propio proyecto, indexe la otra rama como una instantánea (modo Git <span class="ci-ui">Rama / etiqueta / commit</span>) o deshabilite una carpeta. |
 
 ## Archivos que faltan en el índice {#files-that-are-missing-from-the-index}
 
@@ -105,7 +105,7 @@ La mayoría de las exclusiones son intencionadas y no generan mensajes. Comprué
 | `.gitignore` | Con <span class="ci-ui">Respetar .gitignore</span> (activado de forma predeterminada), los archivos ignorados por Git no se indexan. Los archivos bajo seguimiento se indexan aunque coincidan con `.gitignore`. | Desactive esta opción para la carpeta si necesita los archivos ignorados. |
 | Demasiado grande | Los archivos que superan el <span class="ci-ui">Tamaño máximo de archivo (KB)</span> de la carpeta (2048 KB de forma predeterminada, como máximo 100 MB) se omiten sin generar un diagnóstico. Un archivo que crezca hasta superar el límite se quita del índice en la siguiente ejecución. | Aumente el límite de la carpeta. |
 | Un archivo con secretos | **Nunca** se indexan `.env` y `.env.*` (excepto plantillas como `.env.example`), claves y certificados (`.pem`, `.key`, `.pfx`, `.p12`, …), archivos de credenciales (`credentials.json`, `.npmrc`, `.pypirc`, `nuget.config`, `kubeconfig`, …), cualquier archivo bajo `.ssh/ .gnupg/ .aws/ .azure/ .kube/ .m2/` y archivos de configuración con *secret* en el nombre. | No es configurable, por diseño. |
-| Binario o generado | *Archivo binario omitido.* (un byte NUL o muchos caracteres de control al principio) y *Archivo generado omitido.* (marcadores como `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) son diagnósticos de información. | No es configurable. |
+| Binario o generado | *Skipped binary file.* (un byte NUL o muchos caracteres de control al principio) y *Skipped generated file.* (marcadores como `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) son diagnósticos de información. | No es configurable. |
 | Un enlace simbólico | No se siguen los enlaces ni los puntos de reanálisis dentro de una carpeta. Se omiten los submódulos de Git. | Registre el destino del enlace o el submódulo como una carpeta independiente. |
 | Todavía no se ha indexado | La programación es <span class="ci-ui">Manual</span> o aún no ha transcurrido el siguiente intervalo. | <span class="ci-ui">Indexar ahora</span>. |
 
@@ -123,10 +123,10 @@ Los embeddings se calculan después de indexar los archivos. Los problemas en es
 | `Embedding model unavailable: Model files for '<model>' are not installed. …` | El modelo nunca se ha descargado o se ha eliminado. | Descárguelo en IA → Modelos y embeddings, o mediante `contextindex models download <model>`. Los proyectos se vuelven a indexar automáticamente tras la descarga. |
 | `Embedding failed: …` | El modelo ha fallado al procesar un lote (por ejemplo, por falta de memoria). | Lea el mensaje; reduzca la carga de otros procesos; vuelva a indexar. |
 | `<endpoint> is not reachable or the model '<model>' is not available: …` | Un servidor externo de embeddings (Ollama o compatible con OpenAI) no está disponible. | Inícielo o cambie el perfil. |
-| <span class="ci-ui">Modelo de embeddings «…» no disponible</span>: *La búsqueda semántica recurre a la búsqueda por palabras clave y no se generan embeddings para los fragmentos nuevos.* | Lo mismo, como notificación. | Igual que arriba. |
+| <span class="ci-ui">Modelo de embeddings '…' no disponible</span>: *La búsqueda semántica recurre a la búsqueda por palabras clave y no se generan embeddings para los fragmentos nuevos.* | Lo mismo, como notificación. | Igual que arriba. |
 
-Al cambiar el modelo o el perfil de un proyecto, se vuelven a generar los embeddings de todo el proyecto en su siguiente ejecución (<span class="ci-ui">Al cambiar el modelo, se vuelven a generar los embeddings del
-proyecto en la siguiente ejecución de indexación.</span>); nunca se mezclan vectores de modelos diferentes.
+Al cambiar el modelo o el perfil de un proyecto, se vuelven a generar los embeddings de todo el proyecto en su siguiente ejecución (<span class="ci-ui">Cambiar el modelo vuelve a generar los embeddings del proyecto
+en la siguiente ejecución de indexación.</span>); nunca se mezclan vectores de modelos diferentes.
 
 ## Permanece en cola {#stays-queued}
 
@@ -192,11 +192,11 @@ Si una carpeta de un proyecto en modo de supervisión no se puede supervisar o s
 anteriores solo lo escribían en el registro y los cambios dejaban de indexarse sin aviso):
 
 - La **página del proyecto** muestra la advertencia <span class="ci-ui">Los cambios no se supervisan.</span> con el motivo, por ejemplo,
-  <span class="ci-msg">No se pueden supervisar los cambios de la carpeta «…»: se ha alcanzado el límite de supervisión de archivos del sistema operativo (Linux: aumente
-  fs.inotify.max_user_watches y fs.inotify.max_user_instances). Hasta que se supervise, los cambios se indexan mediante ejecuciones manuales.</span>, o
-  <span class="ci-msg">No se pueden supervisar los cambios de la carpeta «…»: …</span> y <span class="ci-msg">Se ha detenido la supervisión de
-  cambios de la carpeta «…»: …</span> con el error del sistema operativo.
-- La **notificación** <span class="ci-ui">Error al supervisar cambios en …</span> (tipo `indexing.watch_failed`, advertencia, dirigida a los lectores del
+  <span class="ci-msg">La carpeta '…' no se puede supervisar: se ha alcanzado el límite de supervisiones de archivos del sistema operativo (Linux: aumente
+  fs.inotify.max_user_watches y fs.inotify.max_user_instances). Hasta que se supervise, los cambios se indexan con ejecuciones manuales.</span>, o
+  <span class="ci-msg">La carpeta '…' no se puede supervisar: …</span> y <span class="ci-msg">Se detuvo la supervisión de cambios
+  de la carpeta '…': …</span> con el error del sistema operativo.
+- La **notificación** <span class="ci-ui">Error al supervisar los cambios de …</span> (tipo `indexing.watch_failed`, advertencia, dirigida a los lectores del
   proyecto): <span class="ci-ui">… El proyecto está en modo de supervisión: inicie la indexación manualmente para recoger los cambios hasta que la supervisión vuelva a
   funcionar.</span> Se resuelve automáticamente cuando la carpeta vuelve a supervisarse.
 - Un supervisor que se haya detenido se vuelve a configurar en el siguiente ciclo del programador, por lo que los problemas transitorios se resuelven por sí solos.

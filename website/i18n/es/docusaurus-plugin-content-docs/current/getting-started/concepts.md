@@ -1,6 +1,6 @@
 ---
 title: "Conceptos y glosario"
-description: "Proyectos, carpetas de origen, ejecuciones de indexación, fragmentos, embeddings, entidades, relaciones y su certeza, bases de datos de gestión y de conocimiento, modos Local y Central, MCP: qué significa cada término en ContextIndex."
+description: "Proyectos, carpetas de origen, ejecuciones de indexación, fragmentos, embeddings, entidades, relaciones y su certeza, bases de datos de gestión y de conocimiento, modos local y central, MCP: qué significa cada término en ContextIndex."
 ---
 
 Esta página explica los términos utilizados en todo ContextIndex y en esta documentación. Lea la primera sección una vez; utilice el
@@ -26,7 +26,7 @@ Management database: users, roles, permissions, projects, folders, settings, ind
    **entidades** (clases, tablas, endpoints, …) y las **relaciones** entre ellas.
 4. Todo esto se almacena en la **base de datos de conocimiento** propia del proyecto. Los usuarios, la configuración y la lista de proyectos se encuentran en la
    **base de datos de gestión**.
-5. **Buscar**, el **Grafo de conocimiento**, el **análisis de impacto**, el **Chat de IA** y las **Herramientas MCP** leen las bases de datos de conocimiento de los
+5. La **búsqueda**, el **grafo de conocimiento**, el **análisis de impacto**, el **chat de IA** y las **herramientas MCP** leen las bases de datos de conocimiento de los
    proyectos para los que usted tiene permiso de lectura.
 
 ## Proyectos y orígenes {#projects-and-sources}
@@ -46,7 +46,7 @@ ruta del servidor, no de su equipo). Cada carpeta tiene un **nombre de carpeta**
 | <span class="ci-ui">Mixto</span> | Ambos |
 
 Los tipos de archivo se pueden cambiar por carpeta (<span class="ci-ui">Extensiones incluidas</span>, <span class="ci-ui">Patrones
-excluidos</span>, <span class="ci-ui">Tamaño máximo de archivo (KB)</span>, <span class="ci-ui">Respetar .gitignore</span>) y globalmente en
+de exclusión</span>, <span class="ci-ui">Tamaño máximo de archivo (KB)</span>, <span class="ci-ui">Respetar .gitignore</span>) y globalmente en
 Administración → Configuración. Los archivos con secretos (`.env`, claves, certificados, archivos de credenciales) nunca se indexan.
 
 **Modo Git.** Cómo se lee una carpeta que es un repositorio Git:
@@ -163,7 +163,7 @@ base de datos propia. Lo utilizan los proyectos creados antes de que existieran 
 
 **Conexión de base de datos.** El único servidor PostgreSQL guardado (Administración → Conexiones de base de datos), que crea y abre las
 bases de datos PostgreSQL de los proyectos. Tiene un **usuario de aprovisionamiento** (necesita `CREATEDB`; es propietario de las bases de datos de los proyectos y de su esquema) y un
-**usuario de ejecución** opcional (sin `CREATEDB`; lee y escribe).
+**usuario en tiempo de ejecución** opcional (sin `CREATEDB`; lee y escribe).
 
 **pgvector.** La extensión de PostgreSQL que almacena vectores y permite buscarlos mediante un índice HNSW. Es obligatoria en PostgreSQL.
 
@@ -173,10 +173,10 @@ copias de seguridad. Consulte [El directorio de datos](../administration/data-di
 
 ## Implementación {#deployment}
 
-**Modo Local** (el predeterminado). Una instalación personal: el host web solo escucha en `127.0.0.1:5184`, solo acepta los nombres de host
+**Modo local** (el predeterminado). Una instalación personal: el host web solo escucha en `127.0.0.1:5184`, solo acepta los nombres de host
 `localhost`, `127.0.0.1` y `[::1]`, y se puede indexar cualquier carpeta local.
 
-**Modo Central.** Un servidor de equipo: HTTPS detrás de un proxy inverso (cookies seguras, HSTS, encabezados reenviados por proxies de confianza); solo
+**Modo central.** Un servidor de equipo: HTTPS detrás de un proxy inverso (cookies seguras, HSTS, encabezados reenviados por proxies de confianza); solo
 se pueden indexar las carpetas situadas bajo las raíces de origen configuradas (`ContextIndex:AllowedSourceRoots`). Consulte [Modos de implementación](../administration/deployment-modes).
 
 **Token de configuración.** Un código de un solo uso que se muestra en la consola y en el registro del servidor mientras no exista ningún usuario, válido durante 30 minutos. Toda
@@ -194,14 +194,14 @@ archivo de bloqueo por proyecto garantiza que solo uno de ellos indexe un proyec
 |---|---|
 | <span class="ci-ui">Administrador</span> | Acceso completo, incluidos usuarios, configuración y todos los proyectos. |
 | <span class="ci-ui">Mantenedor</span> | Administra los proyectos con una concesión de administración; lee los proyectos concedidos. |
-| <span class="ci-ui">Lector</span> | Lee los proyectos concedidos; solo administra un proyecto mediante una concesión de administración a uno de sus grupos del proveedor de identidades. |
+| <span class="ci-ui">Lector</span> | Lee los proyectos concedidos; solo administra un proyecto mediante una concesión de administración a uno de sus grupos del proveedor de identidad. |
 
 **Permiso de proyecto** (concesión). Acceso de lectura o administración a un proyecto (o `*` para todos los proyectos) para un usuario, un rol o un grupo del
-proveedor de identidades.
+proveedor de identidad.
 
 **Clave de API.** Una clave de solo lectura (`cix_…`) para la API HTTP y MCP remoto, propiedad de un usuario y limitada a los proyectos de ese usuario. Se puede revocar.
 
-**Inicio de sesión único (OIDC).** Inicio de sesión con el proveedor de identidades de la empresa mediante OpenID Connect, además de las cuentas locales.
+**Inicio de sesión único (OIDC).** Inicio de sesión con el proveedor de identidad de la empresa mediante OpenID Connect, además de las cuentas locales.
 
 ## IA {#ai}
 
@@ -223,7 +223,7 @@ Granite) y ejecutado por **llama.cpp** dentro de ContextIndex, en la CPU o en un
 | Analizador | Interpreta un tipo de archivo y extrae fragmentos y entidades | [Indexación](#indexing) |
 | Clave de API | Clave `cix_…` de solo lectura para la API y MCP remoto | [Usuarios y acceso](#users-and-access) |
 | Aprobado (ámbito) | Contenido central y revisado de una carpeta | [Proyectos y orígenes](#projects-and-sources) |
-| Modo Central | Modo de servidor de equipo con HTTPS | [Implementación](#deployment) |
+| Modo central | Modo de servidor de equipo con HTTPS | [Implementación](#deployment) |
 | Certeza | verificado, documentado, inferido, desconocido | [Entidades, relaciones y evidencias](#entities-relationships-and-evidence) |
 | Fragmento | Sección de un documento que se puede buscar y citar | [Documentos, fragmentos y embeddings](#documents-chunks-and-embeddings) |
 | Directorio de datos | Carpeta local con bases de datos, claves y modelos | [Bases de datos y almacenamiento](#databases-and-storage) |
@@ -239,7 +239,7 @@ Granite) y ejecutado por **llama.cpp** dentro de ContextIndex, en la CPU o en un
 | Ejecución de indexación | Una pasada por las carpetas de un proyecto | [Indexación](#indexing) |
 | Anillo de claves | Claves en `keys/` que cifran secretos y cookies | [Bases de datos y almacenamiento](#databases-and-storage) |
 | Base de datos de conocimiento | Base de datos propia de un proyecto | [Bases de datos y almacenamiento](#databases-and-storage) |
-| Modo Local | Modo personal, solo mediante la interfaz de bucle local | [Implementación](#deployment) |
+| Modo local | Modo personal, solo mediante la interfaz de bucle local | [Implementación](#deployment) |
 | Base de datos de gestión | Usuarios, configuración, proyectos, ejecuciones | [Bases de datos y almacenamiento](#databases-and-storage) |
 | MCP | Interfaz de herramientas para agentes de programación | [IA](#ai) |
 | pgvector | Extensión de PostgreSQL para vectores | [Bases de datos y almacenamiento](#databases-and-storage) |
@@ -247,7 +247,7 @@ Granite) y ejecutado por **llama.cpp** dentro de ContextIndex, en la CPU o en un
 | Vínculo entre proyectos | Dependencia documentada entre proyectos | [Proyectos y orígenes](#projects-and-sources) |
 | Usuario de aprovisionamiento | Rol de PostgreSQL con CREATEDB que es propietario de las bases de datos de los proyectos | [Bases de datos y almacenamiento](#databases-and-storage) |
 | Relación | Conexión dirigida entre dos entidades | [Entidades, relaciones y evidencias](#entities-relationships-and-evidence) |
-| Usuario de ejecución | Rol opcional de PostgreSQL sin CREATEDB para lecturas y escrituras | [Bases de datos y almacenamiento](#databases-and-storage) |
+| Usuario en tiempo de ejecución | Rol opcional de PostgreSQL sin CREATEDB para lecturas y escrituras | [Bases de datos y almacenamiento](#databases-and-storage) |
 | Token de configuración | Código de un solo uso que siempre se solicita en la configuración inicial | [Implementación](#deployment) |
 | Carpeta de origen | Una carpeta o un repositorio de un proyecto | [Proyectos y orígenes](#projects-and-sources) |
 | Subproyecto | Un proyecto encontrado en un manifiesto de compilación | [Proyectos y orígenes](#projects-and-sources) |
