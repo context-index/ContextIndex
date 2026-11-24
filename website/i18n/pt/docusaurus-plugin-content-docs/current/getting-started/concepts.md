@@ -86,7 +86,7 @@ nome). A <span class="ci-ui">Reconstrução completa</span> volta a ler e a anal
 | Modo | Quando começa uma execução |
 |---|---|
 | <span class="ci-ui">Manual</span> | Apenas quando iniciada por um utilizador ou pela API. |
-| <span class="ci-ui">Intervalo</span> | Indexa novamente os ficheiros alterados de forma periódica (de 30 em 30 minutos na configuração inicial). |
+| <span class="ci-ui">Intervalo</span> | Indexa novamente os ficheiros alterados de forma periódica (por predefinição, de 30 em 30 minutos). |
 | <span class="ci-ui">Monitorizar</span> | Monitoriza as pastas e indexa novamente pouco depois de ocorrerem alterações. |
 | <span class="ci-ui">Predefinição do sistema</span> | Usa a predefinição das definições de administração. |
 
@@ -125,7 +125,7 @@ palavras-chave encontra-os; a pesquisa semântica não os encontra enquanto os s
 |---|---|
 | Palavras-chave | Palavras e identificadores no texto (ordenação BM25). Encontra nomes exatos. |
 | Semântico | Vetores próximos do vetor da sua pergunta. Encontra texto com o mesmo significado, expresso por outras palavras ou noutra língua. |
-| Híbrido (predefinição) | Ambos, combinados numa única ordenação (fusão por classificação recíproca). |
+| Híbrido (predefinição) | Ambos, combinados numa única ordenação (fusão por posição recíproca). |
 
 ## Entidades, relações e evidências {#entities-relationships-and-evidence}
 
@@ -173,7 +173,7 @@ cópias de segurança. Consulte [O diretório de dados](../administration/data-d
 
 ## Implementação {#deployment}
 
-**Modo Local** (a predefinição). Uma instalação pessoal: o anfitrião Web escuta apenas em `127.0.0.1:5184`, aceita apenas os nomes de anfitrião
+**Modo Local** (a predefinição). Uma instalação pessoal: o anfitrião web escuta apenas em `127.0.0.1:5184`, aceita apenas os nomes de anfitrião
 `localhost`, `127.0.0.1` e `[::1]`, e qualquer pasta local pode ser indexada.
 
 **Modo Central.** Um servidor de equipa: HTTPS por trás de um proxy inverso (cookies seguros, HSTS, cabeçalhos reencaminhados de proxies de confiança); apenas
@@ -182,7 +182,7 @@ as pastas sob as raízes de origem configuradas (`ContextIndex:AllowedSourceRoot
 **Token de configuração.** Um código de utilização única apresentado na consola e no registo do servidor enquanto não existir nenhum utilizador, válido durante 30 minutos. Todas as
 configurações iniciais precisam dele, mesmo na própria máquina, para que apenas alguém com acesso ao servidor possa criar o primeiro administrador.
 
-**Anfitrião Web e CLI.** O anfitrião Web (`ContextIndex.Web`) executa a interface, a API, o endpoint MCP remoto e a indexação em
+**Anfitrião web e CLI.** O anfitrião web (`ContextIndex.Web`) executa a interface, a API, o endpoint MCP remoto e a indexação em
 segundo plano. A CLI (`contextindex`) executa as mesmas funções num terminal e o servidor MCP local. Ambos usam o mesmo diretório de dados; um
 ficheiro de bloqueio por projeto garante que apenas um deles indexa um projeto de cada vez.
 
@@ -211,10 +211,10 @@ localmente através de **stdio** (`contextindex mcp`, iniciado pelo agente) e re
 **Chat de IA.** Opcional, desativado por predefinição. Um modelo de linguagem local responde a perguntas sobre os seus projetos a partir das evidências que a
 pesquisa encontra, com citações validadas.
 
-**Modelo de conversa.** Um ficheiro de modelo de linguagem no formato GGUF, transferido do catálogo com curadoria (Qwen3, Gemma 3, Phi-4-mini, IBM
+**Modelo de chat.** Um ficheiro de modelo de linguagem no formato GGUF, transferido do catálogo com curadoria (Qwen3, Gemma 3, Phi-4-mini, IBM
 Granite) e executado pelo **llama.cpp** dentro do ContextIndex, na CPU ou numa GPU através de **Vulkan**.
 
-**Fixação.** Atribuição de um modelo de conversa a um dispositivo (uma GPU ou apenas a CPU) em vez da atribuição automática.
+**Fixação.** Atribuição de um modelo de chat a um dispositivo (uma GPU ou apenas a CPU) em vez da colocação automática.
 
 ## Glossário {#glossary}
 

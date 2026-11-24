@@ -9,7 +9,7 @@ import Screenshot from '@site/src/components/Screenshot';
 histórico de todas as execuções, e os problemas registados pelo indexador. Cada execução tem uma página própria com os seus tempos e o registo completo.
 
 Abra a página na barra lateral em **Monitorização → Tarefas de indexação** (endereço `/indexing`). Todos os utilizadores com sessão iniciada podem aceder-lhe, mas apenas para os
-projetos que podem ler. Os botões para iniciar ou cancelar uma execução aparecem apenas nos projetos que o utilizador pode gerir (responsáveis pela manutenção do
+projetos que podem ler. Os botões para iniciar ou cancelar uma execução aparecem apenas nos projetos que o utilizador pode gerir (responsáveis de manutenção do
 projeto e administradores).
 
 :::info[O que é uma execução]
@@ -185,7 +185,7 @@ tabelas. O endereço `/indexing?project=eshop` abre a página filtrada para um p
 
 | Estado | Significado |
 |---|---|
-| <span class="ci-ui">Em fila</span> | À espera de uma vaga. Por predefinição, há duas execuções de projetos diferentes ativas em simultâneo, tanto com SQLite como com PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, consulte a [referência de configuração](../administration/configuration-reference)). Cancelar uma execução em fila termina-a de imediato com o resumo "Cancelled before start." |
+| <span class="ci-ui">Em fila</span> | À espera de um lugar livre. Por predefinição, há duas execuções de projetos diferentes ativas em simultâneo, tanto com SQLite como com PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, consulte a [referência de configuração](../administration/configuration-reference)). Cancelar uma execução em fila termina-a de imediato com o resumo "Cancelled before start." |
 | <span class="ci-ui">Em execução</span> | Ativa; consulte [A indexar agora](#indexing-now). |
 | <span class="ci-ui">Concluída com êxito</span> | Terminou sem erros. |
 | <span class="ci-ui">Concluída com erros</span> | Terminou, mas alguns ficheiros ou passos tiveram erros. O índice pode ser utilizado; os ficheiros com falha estão listados no diagnóstico e no registo da execução. |
@@ -264,7 +264,7 @@ As fases são `scan` (listagem das pastas), `read`, `parse`/`analyze`, `store`, 
    - <span class="ci-ui">Débito</span>: <span class="ci-ui">… ficheiros/s</span> e <span class="ci-ui">… embeddings/s</span>;
    - <span class="ci-ui">CPU e memória</span>: a utilização da CPU pelo processo durante a execução, com <span class="ci-ui">pico … · lidos …</span>
      (pico de memória, bytes lidos dos ficheiros alterados). O tempo de CPU é o do processo inteiro, pelo que inclui trabalho em simultâneo (pesquisas,
-     conversas).
+     chat).
 3. <span class="ci-ui">Tempos por fase (ms)</span>: <span class="ci-ui">Tempo despendido em cada fase do pipeline.</span> —
    <span class="ci-ui">Análise de pastas</span>, <span class="ci-ui">Leitura</span>, <span class="ci-ui">Parsing e análise</span>,
    <span class="ci-ui">Armazenamento</span>, <span class="ci-ui">Análise do corpus</span>, <span class="ci-ui">Ligação</span> e
@@ -324,7 +324,7 @@ com a ligação <span class="ci-ui">Abrir a execução em fila</span>.
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">Não pode gerir este projeto.</span> | Indexar agora, cancelar ou repetir num projeto que apenas pode ler. | Contacte um responsável pela manutenção do projeto ou um administrador. |
+| <span class="ci-msg">Não pode gerir este projeto.</span> | Indexar agora, cancelar ou repetir num projeto que apenas pode ler. | Contacte um responsável de manutenção do projeto ou um administrador. |
 | <span class="ci-msg">A execução já não está em curso nem em fila.</span> | A execução terminou antes de o pedido de cancelamento chegar. | Não é necessário fazer nada. |
 | <span class="ci-ui">Execução não encontrada</span> — <span class="ci-ui">A execução não existe (ou já não existe) ou pertence a um projeto que não pode ler.</span> | Uma ligação antiga (a execução foi eliminada com o seu histórico) ou um projeto ao qual não tem acesso. | <span class="ci-ui">Tarefas de indexação</span> regressa à lista. |
 | <span class="ci-msg">Não foi possível carregar a execução.</span> | Não foi possível ler a base de dados. | Tente novamente; verifique o registo do servidor. |

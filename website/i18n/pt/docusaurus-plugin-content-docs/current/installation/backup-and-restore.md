@@ -1,5 +1,5 @@
 ---
-title: "Cópias de segurança e restauro"
+title: "Cópia de segurança e restauro"
 description: "O que incluir nas cópias de segurança, contextindex backup e backup verify, dumps de PostgreSQL, volumes Docker, cópias de segurança agendadas e restauro na mesma máquina ou noutra."
 ---
 
@@ -14,7 +14,7 @@ chaves de API, definições, definições de projetos, registo de auditoria** e 
 | Bases de dados de conhecimento dos projetos | SQLite `<data>/projects/*.db`, ou bases de dados PostgreSQL `ci_<project>_<hash>` | SQLite: **sim**. PostgreSQL: **não** |
 | Conjunto de chaves | `<data>/keys/` | **sim**. Desencripta `database.json`, as palavras-passe guardadas das bases de dados, as chaves de assinatura OAuth e os cookies de início de sessão. |
 | Seleção da base de dados | `<data>/database.json` (cadeia de ligação encriptada) | **sim** |
-| Modelos de embedding e de conversa | `<data>/models`, `<data>/chat-models` | não: podem ser transferidos novamente |
+| Modelos de embedding e de chat | `<data>/models`, `<data>/chat-models` | não: podem ser transferidos novamente |
 | Plugins, espelhos Git, relatórios | `<data>/plugins`, `git-mirrors`, `reports` | não: são reproduzíveis |
 | Dados dos plugins (relógio da licença e outros valores dos plugins; existe uma segunda cópia na base de dados de gestão) | `<data>/plugin-data` | não |
 | O certificado PFX do conjunto de chaves, se tiver configurado um (Linux, macOS) | Onde quer que `ContextIndex:DataProtection:CertificatePath` aponte | não: guarde-o com as cópias de segurança |
@@ -87,7 +87,7 @@ outro local de armazenamento.
 30 2 * * * contextindex env ContextIndex__DataDirectory=/var/lib/contextindex /opt/contextindex/current/cli/contextindex backup --output /srv/backups/contextindex
 ```
 
-**Windows (Programador de Tarefas, como utilizador que executa o ContextIndex):**
+**Windows (Agendador de Tarefas, como utilizador que executa o ContextIndex):**
 
 ```powershell
 $cli = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\cli\contextindex.exe"
@@ -208,7 +208,7 @@ contextindex info --data /tmp/ci-restore-test     # after copying a backup into 
 
 ## Páginas relacionadas {#related-pages}
 
-- [Atualizar](./upgrading)
+- [Atualização](./upgrading)
 - [contextindex backup](../cli/backup)
 - [O diretório de dados](../administration/data-directory)
 - [Desinstalar](./uninstall)

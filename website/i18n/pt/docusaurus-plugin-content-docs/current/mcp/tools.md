@@ -81,7 +81,7 @@ devolvida.
 
 | Argumento | Tipo | Predefinição | Efeito |
 |---|---|---|---|
-| `branch` | string | – | Apenas factos com evidências de documentos indexados a partir deste branch Git. |
+| `branch` | string | – | Apenas factos com evidências de documentos indexados a partir desta branch Git. |
 | `approvedOnly` | boolean | `false` | Apenas factos com evidências de pastas de origem aprovadas (centrais); as cópias de trabalho locais são excluídas. |
 | `committedOnly` | boolean | `false` | Apenas factos com evidências de conteúdo com commit; as alterações locais sem commit são excluídas. |
 
@@ -126,7 +126,7 @@ conhecimento revisto passam `approvedOnly=true` e/ou `committedOnly=true`.
 | `completeness` | `truncated`, `nodeLimit`, `edgeLimit`, `omittedNodes`, `omittedEdges`, `filteredNodes`, `depthLimitReached`, `scanLimitReached`, `unresolvedReferences`, `excludedInferred`, `cyclesDetected`, `notes`, `isComplete` |
 | `includedCertainty` | Os níveis de certeza utilizados |
 | `projects`, `failedProjects`, `partial` | Os projetos incluídos (`id`, `name`, `storage`, `status`: `searched` ou `failed`), aqueles cuja base de dados falhou e se o resultado é parcial |
-| `nodeKinds`, `relationKinds`, `branches` | Os tipos e os branches presentes (para filtragem) |
+| `nodeKinds`, `relationKinds`, `branches` | Os tipos e as branches presentes (para filtragem) |
 | `elapsedMs`, `generation` | Duração e geração do índice a partir da qual o resultado foi construído |
 
 ### Limites {#limits}
@@ -149,10 +149,10 @@ administradores (consulte [Definições](../administration/settings.mdx)).
 
 ## search_knowledge {#search_knowledge}
 
-> Pesquise documentação e código-fonte indexados (pesquisa híbrida por palavras-chave + semântica por predefinição) num, em vários ou em todos os projetos acessíveis, mesmo
-> quando utilizam bases de dados diferentes. Cada resultado indica o projeto de origem (projectId, projectName), a origem, o caminho, os números exatos das
-> linhas e uma citação; failedProjects lista os projetos cuja base de dados não pôde ser pesquisada (resultado parcial). Utilize get_document para
-> obter o texto completo. As consultas podem estar em qualquer idioma suportado pelo modelo de embedding (por exemplo, inglês, alemão, francês, italiano).
+> Search indexed documentation and source code (hybrid keyword + semantic by default) in one, several or all accessible projects, even
+> when they use different databases. Every result names its originating project (projectId, projectName), source, path, exact line
+> numbers and a citation; failedProjects lists projects whose database could not be searched (partial result). Use get_document for
+> full text. Queries may be in any language supported by the embedding model (e.g. English, German, French, Italian).
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
@@ -162,7 +162,7 @@ administradores (consulte [Definições](../administration/settings.mdx)).
 | `page` | integer | `1` | Numeração a partir de 1. |
 | `pageSize` | integer | `10` | Limitado ao intervalo 1–50 (o máximo configurado). |
 | `documentKinds` | string[] | – | Por exemplo, `markdown`, `text`, `csharp`, `sql`, `dart`, `html`, `svg`, `mermaid`. |
-| `branch` | string | – | Apenas documentos indexados a partir deste branch Git. |
+| `branch` | string | – | Apenas documentos indexados a partir desta branch Git. |
 | `pathPrefix` | string | – | Apenas caminhos que comecem por este prefixo (`docs/` ou `source/docs/`; são aceites barras invertidas). |
 | `includeLinkedProjects` | boolean | `false` | Pesquisar também os projetos ligados a partir dos selecionados. |
 | `approvedOnly` | boolean | `false` | Apenas origens aprovadas (centrais). |
@@ -202,8 +202,8 @@ the request.</span>
 
 ## get_document {#get_document}
 
-> Leia um documento indexado (por documentId ou projectId + path) com paginação por intervalos de linhas. O conteúdo é devolvido exatamente como foi indexado, com a
-> linha inicial numerada a partir de 1.
+> Read an indexed document (by documentId, or projectId + path) with line-range paging. Content is returned exactly as indexed with its
+> 1-based start line.
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
@@ -221,12 +221,12 @@ the request.</span>
 `level`, `startLine`, `endLine`).
 
 Erros: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
-<span class="ci-msg">O documento não foi encontrado ou não tem acesso ao mesmo.</span>
+<span class="ci-msg">The document was not found or you do not have access to it.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}
 
-> Hierarquia da documentação derivada de títulos numerados (por exemplo, 1.2.3) e da estrutura dos documentos, com deteção de elementos ascendentes em falta ou ambíguos.
-> Não é um grafo de dependências de código.
+> Documentation hierarchy derived from numbered headings (e.g. 1.2.3) and document structure, with missing/ambiguous parent detection.
+> Not a code dependency graph.
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
@@ -246,8 +246,8 @@ exemplo, `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span c
 
 ## get_table_details {#get_table_details}
 
-> Detalhes consolidados de uma tabela/vista de base de dados: colunas, chaves primárias/estrangeiras, índices, triggers, código e SQL que a leem ou nela escrevem, e
-> documentação — cada um com proveniência da origem (scope, branch, commit, uncommitted) e certeza.
+> Consolidated database table/view details: columns, primary/foreign keys, indexes, triggers, code and SQL that read or write it, and
+> documentation — each with source provenance (scope, branch, commit, uncommitted) and certainty.
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
@@ -264,8 +264,8 @@ exemplo, `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span c
 
 ## find_entities {#find_entities}
 
-> Encontre entidades técnicas (tabelas, colunas, triggers, procedimentos, classes, métodos, endpoints, funcionalidades, serviços, ...) por nome.
-> As localizações incluem scope (local/approved), branch, commit e uncommitted; as entidades definidas apenas em ficheiros sem commit são assinaladas com
+> Find technical entities (tables, columns, triggers, procedures, classes, methods, endpoints, features, services, ...) by name.
+> Locations carry scope (local/approved), branch, commit and uncommitted; entities defined only in uncommitted files are labelled
 > uncommittedOnly.
 
 | Argumento | Tipo | Predefinição | Regras |
@@ -283,16 +283,16 @@ funcionalidade, serviço, módulo, endpoint, classes … tabelas, colunas … do
 
 ## get_entity_relationships {#get_entity_relationships}
 
-> As definições de uma entidade e as suas relações diretas de entrada/saída com grau de certeza (verified, documented, inferred, unknown) e
-> localizações das evidências (âmbito, branch, commit, alterações sem commit). Apenas verificadas e documentadas, a menos que includeInferred ou
-> minimumCertainty=inferred esteja definido.
+> An entity's definitions and its direct incoming/outgoing relationships with certainty (verified, documented, inferred, unknown) and
+> evidence locations (scope, branch, commit, uncommitted). Verified and documented only unless includeInferred or
+> minimumCertainty=inferred is set.
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
 | `entity` | string | **obrigatório** | Chave ou nome; consulte [Chaves de entidade](#entity-keys). |
 | `projectIds` | string[] | todos os projetos com acesso de leitura | |
-| `includeInferred` | booleano | `false` | Com este argumento, as referências não resolvidas também são listadas. |
-| `limit` | inteiro | `50` | Relações por direção, limitado a 1–500. |
+| `includeInferred` | boolean | `false` | Com este argumento, as referências não resolvidas também são listadas. |
+| `limit` | integer | `50` | Relações por direção, limitado a 1–500. |
 | `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulte acima. |
 
 **Resultado.** `entity` (resumo), `definitions[]`, `outgoing[]`, `incoming[]` (relações), `children[]` (entidades contidas, como as
@@ -300,19 +300,19 @@ colunas de uma tabela), `truncated` (mais relações do que `limit`) e `notes[]`
 
 ## trace_dependencies {#trace_dependencies}
 
-> Percurso de dependências a vários níveis a partir de uma entidade: a jusante (aquilo de que depende), a montante (aquilo que depende dela) ou ambos. Limitado,
-> determinístico, com deteção de ciclos e notas sobre a completude. As arestas sustentadas apenas por alterações locais sem commit são assinaladas como
+> Multi-level dependency traversal from an entity: downstream (what it depends on), upstream (what depends on it) or both. Bounded,
+> deterministic, with cycle detection and completeness notes. Edges backed only by uncommitted local changes are labelled
 > uncommittedOnly.
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
 | `entity` | string | **obrigatório** | Chave ou nome. |
 | `direction` | string | `downstream` | `downstream` (também `outgoing`), `upstream` (também `incoming`, `reverse`) ou `both`. |
-| `depth` | inteiro | `3` | Limitado a 1–8. |
+| `depth` | integer | `3` | Limitado a 1–8. |
 | `relationKinds` | string[] | todos | Por exemplo, `calls`, `reads`, `writes`, `foreign_key`, `references`, `depends_on`. |
-| `includeInferred` | booleano | `false` | |
-| `includeUnresolved` | booleano | `false` | Adiciona referências não resolvidas como nós. |
-| `maxNodes` | inteiro | `100` | Limitado a 1–1000. |
+| `includeInferred` | boolean | `false` | |
+| `includeUnresolved` | boolean | `false` | Adiciona referências não resolvidas como nós. |
+| `maxNodes` | integer | `100` | Limitado a 1–1000. |
 | `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulte acima. |
 
 **Resultado.** `root` (nó), `direction`, `depth` (conforme aplicada), `nodes[]`, `edges[]`, `cycles[]` (listas de chaves), `unresolvedEdges[]`
@@ -320,18 +320,18 @@ colunas de uma tabela), `truncated` (mais relações do que `limit`) e `notes[]`
 
 ## analyze_impact {#analyze_impact}
 
-> Que aplicações, serviços, classes, endpoints, tabelas, triggers, procedimentos, funcionalidades e documentos podem ser afetados pela alteração de uma
-> entidade. Agrupados por tipo, com caminhos de dependência, o grau de certeza da ligação mais fraca, evidências e uma avaliação explícita da completude. Relações
-> inferidas apenas a pedido; os elementos alcançados apenas através de alterações locais sem commit são assinalados como pathUncommitted.
+> Which applications, services, classes, endpoints, tables, triggers, procedures, features and documents may be affected by changing an
+> entity. Grouped by kind with dependency paths, weakest-link certainty, evidence and an explicit completeness assessment. Inferred
+> relationships only on request; items reached only through uncommitted local changes are labelled pathUncommitted.
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
 | `entity` | string | **obrigatório** | Chave ou nome, por exemplo `table:dbo.orders` ou `Orders`. |
 | `projectIds` | string[] | todos os projetos com acesso de leitura | |
-| `depth` | inteiro | `3` | Limitado a 1–8. |
-| `includeInferred` | booleano | `false` | |
-| `maxNodes` | inteiro | `100` | Entidades afetadas, limitado a 1–1000. |
-| `includeDiagram` | booleano | `false` | Devolve também um diagrama Mermaid em `mermaid`. |
+| `depth` | integer | `3` | Limitado a 1–8. |
+| `includeInferred` | boolean | `false` | |
+| `maxNodes` | integer | `100` | Entidades afetadas, limitado a 1–1000. |
+| `includeDiagram` | boolean | `false` | Devolve também um diagrama Mermaid em `mermaid`. |
 | `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulte acima. |
 
 Uma alteração a uma entidade também altera as suas partes: a análise começa pela entidade **e** pelas partes que contém (as colunas de uma tabela, os
@@ -345,14 +345,14 @@ source-backed evidence only. Absence of a result does not prove absence of a dep
 
 ## get_impact_diagram {#get_impact_diagram}
 
-> Fluxograma Mermaid do grafo de relações de uma entidade (linha contínua = verificada/documentada, linha pontilhada = inferida/não resolvida).
+> Mermaid flowchart of an entity's relationship graph (solid = verified/documented, dotted = inferred/unresolved).
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
 | `entity` | string | **obrigatório** | Chave ou nome. |
 | `direction` | string | `upstream` | `upstream`, `downstream` ou `both` (tenha em atenção a predefinição diferente). |
-| `depth` | inteiro | `3` | Limitado a 1–8. |
-| `includeInferred` | booleano | `false` | |
+| `depth` | integer | `3` | Limitado a 1–8. |
+| `includeInferred` | boolean | `false` | |
 | `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulte acima. |
 
 **Resultado.** Texto-fonte Mermaid (não JSON), por exemplo:
@@ -369,20 +369,20 @@ flowchart LR
 
 ## get_project_structure {#get_project_structure}
 
-> A estrutura de um projeto: os seus subprojetos (os projetos de uma solução .NET, pacotes de áreas de trabalho npm/pnpm/yarn, pacotes
-> Dart/Flutter, módulos Go, crates Cargo, módulos Maven/Gradle, pacotes Python) com tipo (web, worker, consola, ambiente de trabalho, aplicação, biblioteca,
-> teste), framework de destino, caminho e contagens de ficheiros; dependências entre projetos (dependsOn/usedBy); pontos de entrada; projetos de teste;
-> soluções e áreas de trabalho com os seus membros e pastas de solução; uma árvore de pastas compacta com ficheiros indexados por tipo; e as pastas de
-> origem configuradas no ContextIndex. […] Os factos provêm dos manifestos de compilação indexados (.sln/.slnx, .csproj, package.json,
-> pubspec.yaml, go.mod/go.work, Cargo.toml, pom.xml, settings.gradle, pyproject.toml) e são verificados. Limitado e eficiente no uso de tokens;
-> adicione includePackages para obter os pacotes externos com as respetivas versões.
+> The structure of a project: its sub-projects (the projects of a .NET solution, npm/pnpm/yarn workspace packages, Dart/Flutter
+> packages, Go modules, Cargo crates, Maven/Gradle modules, Python packages) with type (web, worker, console, desktop, app, library,
+> test), target framework, path and file counts; project-to-project dependencies (dependsOn/usedBy); entry points; test projects;
+> solutions and workspaces with their members and solution folders; a compact folder tree with indexed files per kind; and the source
+> folders configured in ContextIndex. […] Facts come from the indexed build manifests (.sln/.slnx, .csproj, package.json,
+> pubspec.yaml, go.mod/go.work, Cargo.toml, pom.xml, settings.gradle, pyproject.toml) and are verified. Bounded and token-efficient;
+> add includePackages for the external packages with versions.
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
 | `projectId` | string | todos os projetos com acesso de leitura (no máximo 10) | ID ou nome. |
-| `depth` | inteiro | `2` | Profundidade da árvore de pastas, 0–4; `0` omite-a. |
-| `includePackages` | booleano | `false` | Lista os pacotes externos de cada subprojeto com as respetivas versões (caso contrário, apenas as contagens). |
-| `maxNodes` | inteiro | `200` | Subprojetos e nós de pastas por projeto, 1–1000. |
+| `depth` | integer | `2` | Profundidade da árvore de pastas, 0–4; `0` omite-a. |
+| `includePackages` | boolean | `false` | Lista os pacotes externos de cada subprojeto com as respetivas versões (caso contrário, apenas as contagens). |
+| `maxNodes` | integer | `200` | Subprojetos e nós de pastas por projeto, 1–1000. |
 
 **Resultado.** `projects[]` e `notes[]` (por exemplo <span class="ci-msg">Only the first 10 of 12 readable projects are described; pass
 projectId for another one.</span>). Por projeto: `projectId`, `projectName`, `subProjectCount`, `solutions[]` (`key`, `name`, `kind`:
@@ -407,10 +407,10 @@ grafo, juntamente com serviços, controladores e acesso a dados.
 
 ## get_project_information {#get_project_information}
 
-> Sem projectId: lista os projetos acessíveis com estatísticas. Com projectId: pastas de origem, branch/commit Git, ligações a outros
-> projetos, estatísticas de documentos/entidades/relações, modelo de embedding e um breve resumo subProjects (nomes e tipos dos
-> subprojetos encontrados nos manifestos de compilação). As pastas de origem configuradas não são os subprojetos do projeto: para obter subprojetos,
-> soluções, módulos, dependências entre eles e a estrutura de pastas, chame get_project_structure.
+> Without projectId: list accessible projects with statistics. With projectId: source folders, Git branch/commit, links to other
+> projects, document/entity/relationship statistics, embedding model and a short subProjects summary (names and types of the
+> sub-projects found in build manifests). The configured source folders are not the project's sub-projects: for sub-projects,
+> solutions, modules, dependencies between them and the folder structure call get_project_structure.
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
@@ -424,7 +424,7 @@ grafo, juntamente com serviços, controladores e acesso a dados.
 
 ## get_indexing_status {#get_indexing_status}
 
-> Estado da indexação: tarefas em execução com progresso, últimas execuções (bem-sucedidas), embeddings pendentes, relações não resolvidas e problemas recentes.
+> Indexing state: running jobs with progress, last (successful) runs, pending embeddings, unresolved relationships and recent problems.
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
@@ -439,18 +439,18 @@ e `timings` (durações das etapas em milissegundos, bytes lidos, tempo e percen
 
 ## get_architecture_map {#get_architecture_map}
 
-> Mapa da arquitetura de um ou mais projetos sob a forma de grafo: aplicações, módulos (pastas de nível superior e os subprojetos dos manifestos de
-> compilação), serviços, workers, controladores de API com os respetivos endpoints, pontos de entrada, acesso a dados, objetos de base de dados e funcionalidades, com
-> a comunicação entre eles (relações agregadas com contagens e evidências). As funções são assinaladas como verified (tipo base da framework
-> resolvido), documented ou inferred (convenção de nomes); crossBoundary assinala a comunicação entre módulos ou projetos. Limitado; os módulos
-> grandes são recolhidos (passe os respetivos IDs em expand). Para obter uma lista compacta de subprojetos, das suas dependências, pontos de entrada e testes, utilize
+> Architecture map of one or more projects as a graph: applications, modules (top-level folders and the sub-projects from build
+> manifests), services, workers, API controllers with their endpoints, entry points, data access, database objects and features, with
+> the communication between them (aggregated relations with counts and evidence). Roles are labelled verified (resolved framework base
+> type), documented or inferred (naming convention); crossBoundary marks communication between modules or projects. Bounded; large
+> modules are collapsed (pass their ids in expand). For a compact list of sub-projects, their dependencies, entry points and tests use
 > get_project_structure.
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
 | `projectIds` | string[] | todos os projetos com acesso de leitura | |
 | `expand` | string[] | – | IDs dos nós de módulos ou grupos a abrir, provenientes de um resultado anterior (por exemplo `m:shop/backend`). |
-| `maxNodes` | inteiro | `150` | Limitado a 1–1000. |
+| `maxNodes` | integer | `150` | Limitado a 1–1000. |
 | `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulte acima. |
 
 **Resultado.** Um [grafo do explorador](#shared-objects) com `view: "architecture"`. Os nós dos módulos incluem `role`, `roleCertainty`
@@ -458,16 +458,16 @@ e `timings` (durações das etapas em milissegundos, bytes lidos, tempo e percen
 
 ## get_file_dependencies {#get_file_dependencies}
 
-> Dependências de um ficheiro ao nível dos ficheiros: os ficheiros de que depende (importações, referências, chamadas, herança, mapeamentos, ligações de documentação),
-> os objetos de base de dados que lê ou nos quais escreve, e os ficheiros e projetos ligados que dependem dele. Cada aresta agrega relações entre entidades
-> com uma contagem e a sua evidência mais forte (caminho, linhas, grau de certeza).
+> File-level dependencies of one file: the files it depends on (imports, references, calls, inheritance, mappings, documentation links),
+> the database objects it reads or writes, and the files and linked projects that depend on it. Every edge aggregates entity relations
+> with a count and its strongest evidence (path, lines, certainty).
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
 | `projectId` | string | **obrigatório** | |
 | `path` | string | **obrigatório** | `source/path`, um caminho ou uma chave de documento. |
-| `direction` | string | `both` | `both`, `outgoing` (também `downstream`) ou `incoming` (também `upstream`). Caso contrário: <span class="ci-msg">direction tem de ser both, outgoing ou incoming.</span> |
-| `maxNodes` | inteiro | `150` | Limitado a 1–1000. |
+| `direction` | string | `both` | `both`, `outgoing` (também `downstream`) ou `incoming` (também `upstream`). Caso contrário: <span class="ci-msg">direction must be both, outgoing or incoming.</span> |
+| `maxNodes` | integer | `150` | Limitado a 1–1000. |
 | `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulte acima. |
 
 **Resultado.** Um [grafo do explorador](#shared-objects) com `view: "files"` e `focusId` (o nó do ficheiro, por exemplo
@@ -475,10 +475,10 @@ e `timings` (durações das etapas em milissegundos, bytes lidos, tempo e percen
 
 ## get_cross_project_map {#get_cross_project_map}
 
-> Mapa entre projetos: os projetos com acesso de leitura (cada um na sua própria base de dados), as ligações configuradas entre os projetos e as relações que o
-> componente de ligação resolveu de um projeto para outro, agregadas por par de projetos e tipo. Com focusProjectId, as relações entre projetos
-> desse projeto são listadas entidade a entidade. As entidades de projetos diferentes nunca são fundidas; as resoluções apenas pelo nome e as correspondências
-> de contratos de endpoints são inferidas.
+> Cross-project map: the readable projects (each in its own database), the project links configured between them and the relations the
+> linker resolved from one project into another, aggregated per project pair and kind. With focusProjectId the cross-project relations
+> of that project are listed entity by entity. Entities of different projects are never merged; name-only resolutions and endpoint
+> contract matches are inferred.
 
 | Argumento | Tipo | Predefinição | Regras |
 |---|---|---|---|
@@ -498,7 +498,7 @@ Os argumentos inválidos e o conhecimento em falta são devolvidos como **result
 
 | Mensagem | Causa |
 |---|---|
-| <span class="ci-msg">Nenhuma entidade indexada corresponde a '…'.</span> | Nenhuma entidade com esta chave ou nome (nos projetos com acesso de leitura, após a aplicação dos filtros). |
+| <span class="ci-msg">No indexed entity matches '…'.</span> | Nenhuma entidade com esta chave ou nome (nos projetos com acesso de leitura, após a aplicação dos filtros). |
 | <span class="ci-msg">'…' matches N entities. Use one of the keys. Candidates: …</span> | Nome ambíguo; consulte [Chaves de entidade](#entity-keys). |
 | <span class="ci-msg">An entity key or name of 1-512 characters is required.</span> | `entity` vazio ou demasiado longo. |
 | <span class="ci-msg">Project '…' was not found or you do not have access to it.</span> | Projeto desconhecido, desativado ou sem acesso de leitura. |
@@ -506,10 +506,10 @@ Os argumentos inválidos e o conhecimento em falta são devolvidos como **result
 | <span class="ci-msg">Mode must be hybrid, keyword or semantic.</span> | `mode` inválido. |
 | <span class="ci-msg">Pagination is limited to the first 1000 results; refine the query.</span> | `page` demasiado avançado. |
 | <span class="ci-msg">direction must be downstream, upstream or both.</span> | `direction` inválido (`trace_dependencies`, `get_impact_diagram`). |
-| <span class="ci-msg">direction tem de ser both, outgoing ou incoming.</span> | `direction` inválido (`get_file_dependencies`). |
-| <span class="ci-msg">minimumCertainty tem de ser verified, documented ou inferred.</span> | `minimumCertainty` inválido. |
+| <span class="ci-msg">direction must be both, outgoing or incoming.</span> | `direction` inválido (`get_file_dependencies`). |
+| <span class="ci-msg">minimumCertainty must be verified, documented or inferred.</span> | `minimumCertainty` inválido. |
 | <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> | `get_document` sem um documento. |
-| <span class="ci-msg">O documento não foi encontrado ou não tem acesso ao mesmo.</span> | Documento desconhecido ou sem acesso de leitura. |
+| <span class="ci-msg">The document was not found or you do not have access to it.</span> | Documento desconhecido ou sem acesso de leitura. |
 | <span class="ci-msg">Authentication is required.</span> | A conta de quem efetuou a chamada tornou-se inutilizável (por exemplo, bloqueada) enquanto a credencial continuava a ser aceite. |
 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> | Um erro inesperado do servidor; os detalhes constam apenas do registo do servidor. |
 
@@ -542,6 +542,6 @@ Os agentes ou prompts escritos para o servidor stdio do protótipo, escrito manu
 ## Páginas relacionadas {#related-pages}
 
 - [MCP](./index.md) e [Ligar um agente de programação](./connect-a-client.md).
-- [MCP remoto através de HTTP](./remote-mcp.md): autenticação, limites e erros HTTP.
+- [MCP remoto por HTTP](./remote-mcp.md): autenticação, limites e erros HTTP.
 - [Conceitos](../getting-started/concepts.md): projetos, origens, entidades e relações.
 - [HTTP API](../http-api/index.md): o mesmo conhecimento através de REST.

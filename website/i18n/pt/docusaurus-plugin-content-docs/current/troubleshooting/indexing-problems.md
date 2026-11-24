@@ -31,7 +31,7 @@ de *informação*: selecione uma execução no histórico (a lista passa então 
 | <span class="ci-ui">Em fila</span> | A aguardar: outra execução do mesmo projeto, demasiadas execuções em simultâneo ou outro processo está a indexar o projeto. | Aguarde. Consulte [Fica em fila](#stays-queued). |
 | <span class="ci-ui">Em execução</span> | Em curso; a fase indica em que ponto: <span class="ci-ui">Análise de pastas</span>, <span class="ci-ui">Indexação de ficheiros</span>, <span class="ci-ui">Análise de código</span>, <span class="ci-ui">Ligação</span>, <span class="ci-ui">Geração de embeddings</span>. | – |
 | <span class="ci-ui">Concluída com êxito</span> | Tudo foi lido; podem existir avisos. | – |
-| <span class="ci-ui">Concluída com erros</span> | É possível pesquisar no projeto, mas ocorreu uma falha em pelo menos um ficheiro ou pasta. Uma pasta rejeitada pela política de origens ou inexistente no disco também resulta neste estado, muitas vezes com *0 failed* ficheiros. | Abra o diagnóstico da execução; a execução seguinte tenta novamente os ficheiros que falharam. |
+| <span class="ci-ui">Concluída com erros</span> | É possível pesquisar no projeto, mas ocorreu uma falha em pelo menos um ficheiro ou pasta. Uma pasta rejeitada pela política de origens ou inexistente no disco também resulta neste estado, muitas vezes com *0 failed* no resumo. | Abra o diagnóstico da execução; a execução seguinte tenta novamente os ficheiros que falharam. |
 | <span class="ci-ui">Falhou</span> | A execução parou com um erro (apresentado como erro da execução e como diagnóstico da etapa *run*). | Leia o erro; corrija-o; <span class="ci-ui">Indexar agora</span>. |
 | <span class="ci-ui">Cancelada</span> | Cancelada por um utilizador (*Cancelled.* ou *Cancelled before start.* no caso de uma execução em fila) ou porque o projeto foi eliminado. | – |
 | <span class="ci-ui">Interrompida</span> | O ContextIndex parou durante a execução (*Interrupted by an application restart.*). | Nada: a execução seguinte continua de forma incremental; com <span class="ci-ui">Indexar no arranque</span>, inicia-se automaticamente. |
@@ -85,8 +85,8 @@ indicados pela primeira execução de indexação.</span>
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| `Git is not installed or not on PATH.` ou, no registo, `Git is not available; Git-aware indexing falls back to file-system enumeration.` | O Git não está instalado. As pastas da árvore de trabalho são lidas como pastas simples; as pastas com uma ref Git ou um espelho remoto não podem ser lidas. | Instale o Git e adicione-o ao `PATH` da conta que executa o ContextIndex (também para serviços e agentes de arranque). |
-| Sem indicadores de branch, commit ou alterações sem commit num repositório | O Git recusa o repositório porque pertence a outro utilizador (*dubious ownership*); a pasta é lida como ficheiros simples. | Execute o ContextIndex como proprietário ou, para repositórios de confiança, defina `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true`. |
+| `Git is not installed or not on PATH.` ou, no registo, `Git is not available; Git-aware indexing falls back to file-system enumeration.` | O Git não está instalado. As pastas da árvore de trabalho são lidas como pastas simples; as pastas com uma ref Git ou um espelho remoto não podem ser lidas. | Instale o Git e adicione-o ao `PATH` da conta que executa o ContextIndex (também para serviços e agentes de lançamento). |
+| Sem indicadores de branch, commit ou alterações sem commit num repositório | O Git recusa o repositório porque pertence a outro utilizador (*dubious ownership*); a pasta é lida como ficheiros simples. | Execute o ContextIndex como proprietário ou, para repositórios fidedignos, defina `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true`. |
 | `Git ref '<ref>' was not found: …` | A branch, tag ou commit não existe (ou o Git recusou o repositório; consulte acima). | Corrija a ref; obtenha-a para o repositório. |
 | `'<path>' is no longer a Git working tree.` | A pasta `.git` foi removida ou movida. | Corrija o repositório ou defina o modo Git como <span class="ci-ui">Apenas sistema de ficheiros</span>. |
 | `Cloning the remote mirror failed: …` | URL incorreto, sem rede ou falha de autenticação. O ContextIndex nunca pede credenciais (sem pedidos interativos, sem agente SSH). | Utilize um URL sem credenciais incorporadas, configure uma chave SSH com `ContextIndex:Git:SshCommand` (por exemplo, `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`) e permita o anfitrião. |
@@ -103,9 +103,9 @@ A maioria das exclusões é intencional e não gera mensagens. Verifique-as por 
 | A extensão não está incluída | Pastas de documentação: `.md .markdown .txt .html .htm .mmd .mermaid .svg` e `.sql`. Pastas de código: as extensões de código e configuração das linguagens suportadas, mais `.md .markdown .txt`. `.xml`, `.pdf`, `.docx`, `.rst` e `.adoc` não estão incluídas por predefinição. A lista <span class="ci-ui">Incluir extensões</span> de uma pasta substitui completamente as predefinições. | Administração → Definições: <span class="ci-ui">Extensões de ficheiros de documentação</span>, <span class="ci-ui">Extensões de ficheiros de código</span>; ou a lista da pasta; ou o tipo de pasta <span class="ci-ui">Misto</span>. |
 | Um padrão de exclusão corresponde | Os <span class="ci-ui">Padrões de exclusão globais</span> excluem `.git/ .vs/ .idea/ .vscode/ bin/ obj/ node_modules/ build/ dist/ out/ target/ coverage/ vendor/ .venv/ __pycache__/` e outros, além de ficheiros gerados e de bloqueio (`*.min.js`, `*.g.cs`, `*.Designer.cs`, `*.lock`, `package-lock.json`, `go.sum`, …). | Remova o padrão em Definições ou verifique os <span class="ci-ui">Padrões de exclusão</span> da pasta. |
 | `.gitignore` | Com <span class="ci-ui">Respeitar .gitignore</span> (ativado por predefinição), os ficheiros ignorados pelo Git não são indexados. Os ficheiros controlados pelo Git são indexados mesmo quando correspondem a `.gitignore`. | Desative a opção para a pasta se precisar dos ficheiros ignorados. |
-| Demasiado grande | Os ficheiros maiores do que o <span class="ci-ui">Tamanho máximo do ficheiro (KB)</span> da pasta (2,048 KB por predefinição, no máximo 100 MB) são ignorados sem diagnóstico. Um ficheiro que ultrapasse o limite é removido do índice na execução seguinte. | Aumente o limite da pasta. |
+| Demasiado grande | Os ficheiros maiores do que o <span class="ci-ui">Tamanho máximo do ficheiro (KB)</span> da pasta (2 048 KB por predefinição, no máximo 100 MB) são ignorados sem diagnóstico. Um ficheiro que ultrapasse o limite é removido do índice na execução seguinte. | Aumente o limite da pasta. |
 | Um ficheiro com segredos | `.env` e `.env.*` (exceto modelos como `.env.example`), chaves e certificados (`.pem`, `.key`, `.pfx`, `.p12`, …), ficheiros de credenciais (`credentials.json`, `.npmrc`, `.pypirc`, `nuget.config`, `kubeconfig`, …), tudo o que estiver em `.ssh/ .gnupg/ .aws/ .azure/ .kube/ .m2/` e ficheiros de configuração com *secret* no nome **nunca** são indexados. | Não configurável, por conceção. |
-| Binário ou gerado | *Skipped binary file.* (um byte NUL ou muitos carateres de controlo no início) e *Skipped generated file.* (marcadores como `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) são diagnósticos de informação. | Não configurável. |
+| Binário ou gerado | *Skipped binary file.* (um byte NUL ou muitos caracteres de controlo no início) e *Skipped generated file.* (marcadores como `<auto-generated`, `@generated`, `Code generated by`, `DO NOT EDIT`) são diagnósticos de informação. | Não configurável. |
 | Uma ligação simbólica | As ligações e os pontos de reanálise dentro de uma pasta não são seguidos. Os submódulos Git são ignorados. | Registe o destino da ligação ou o submódulo como uma pasta própria. |
 | Ainda não indexado | O agendamento é <span class="ci-ui">Manual</span> ou o intervalo seguinte ainda não chegou. | <span class="ci-ui">Indexar agora</span>. |
 
@@ -146,9 +146,9 @@ Não existe um limite de tempo para uma execução completa, mas as suas partes 
 (`Analyzer '<id>' is disabled for this run after repeated failures.`, apresentado como <span class="ci-ui">Em pausa (falhas repetidas)</span>);
 os comandos Git param após 5 ou 30 minutos.
 
-- **A primeira execução de um repositório grande** demora minutos (medido: cerca de 3 minutos para 5,500 ficheiros sem embeddings), mais o tempo de geração dos
+- **A primeira execução de um repositório grande** demora minutos (medido: cerca de 3 minutos para 5 500 ficheiros sem embeddings), mais o tempo de geração dos
   embeddings. As execuções posteriores leem apenas as alterações.
-- **O limite de CPU**: a indexação utiliza, no máximo, o <span class="ci-ui">Limite de CPU da indexação</span> (por predefinição, 50 % dos threads do processador,
+- **O limite de CPU**: a indexação utiliza, no máximo, o <span class="ci-ui">Limite de CPU da indexação</span> (por predefinição, 50 % das threads do processador,
   Administração → Definições). Aumente-o para uma indexação mais rápida numa máquina em que não trabalhe.
 - **Soluções C# grandes**: o código C# muito grande é analisado apenas ao nível da sintaxe (`C# corpus too large for semantic analysis …`), o que é mais rápido.
 - **Cancele** uma execução com <span class="ci-ui">Cancelar execução</span> no histórico de execuções; esta para no ficheiro seguinte.
@@ -159,7 +159,7 @@ os comandos Git param após 5 ou 30 minutos.
 |---|---|---|
 | `SqliteException: SQLite Error 13: 'database or disk is full'.` | A unidade do diretório de dados está cheia. | Liberte espaço (as cópias de segurança antigas em `<data>/backups` nunca são eliminadas automaticamente). |
 | `SQLite Error 5: 'database is locked'.` | Outro programa mantém o ficheiro da base de dados bloqueado (ferramenta de cópia de segurança, antivírus, cliente de sincronização). | Exclua o diretório de dados desses programas. |
-| `The PostgreSQL knowledge database of project '<id>' is unavailable. It was not replaced by another database; check the database server and the connection profile.` | Não é possível aceder ao servidor PostgreSQL ou a ligação guardada está incorreta. | [As verificações da ligação ao PostgreSQL falham](./postgresql-connection). |
+| `The PostgreSQL knowledge database of project '<id>' is unavailable. It was not replaced by another database; check the database server and the connection profile.` | Não é possível aceder ao servidor PostgreSQL ou a ligação guardada está incorreta. | [As verificações da ligação PostgreSQL falham](./postgresql-connection). |
 | `The PostgreSQL database of project '<id>' cannot be opened: no PostgreSQL connection profile is configured.` | A ligação em Ligações de base de dados foi removida. | Guarde-a novamente. |
 | `Too many PostgreSQL project databases are in use at the same time; try again shortly (ContextIndex:Storage:PostgresMaxOpenDatabases).` | Todos os lugares disponíveis para bases de dados estiveram ocupados durante um minuto. | Tente novamente; aumente o limite dentro do [orçamento de ligações](../installation/postgresql#the-connection-budget). |
 | `The knowledge database <db> has schema version <n>, written by a newer ContextIndex version; …` | A base de dados do projeto foi atualizada por uma versão mais recente. | Volte a utilizar a versão mais recente ou restaure a cópia de segurança. |
@@ -178,7 +178,7 @@ os comandos Git param após 5 ou 30 minutos.
 As execuções da CLI aparecem no histórico de execuções da interface web, mas sem progresso em tempo real. Quando o anfitrião web arranca enquanto uma execução da CLI
 ainda está em curso, marca essa execução como Interrompida.
 
-## O modo de monitorização não reage {#watch-mode-does-not-react}
+## O modo Monitorizar não reage {#watch-mode-does-not-react}
 
 - Apenas são monitorizadas as pastas com o modo Git Automático, Árvore de trabalho ou Apenas sistema de ficheiros; **as refs Git e os espelhos remotos nunca são monitorizados**
   (seguem o intervalo).
@@ -225,4 +225,4 @@ Manual. A faixa <span class="ci-ui">… pode estar desatualizado</span> signific
 - [Tarefas de indexação](../user-guide/indexing-jobs)
 - [Projetos](../user-guide/projects)
 - [Definições](../administration/settings)
-- [A GPU não é utilizada](./gpu-not-used), [As verificações da ligação ao PostgreSQL falham](./postgresql-connection)
+- [A GPU não é utilizada](./gpu-not-used), [As verificações da ligação PostgreSQL falham](./postgresql-connection)

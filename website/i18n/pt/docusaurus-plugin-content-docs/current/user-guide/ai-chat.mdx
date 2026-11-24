@@ -1,13 +1,13 @@
 ---
 title: Chat de IA
-description: Faça perguntas sobre os seus projetos ou qualquer outro assunto, com respostas de um modelo local e citações. Conversas, a área de composição, Geral / Os meus projetos / Web, o âmbito da pesquisa, o seletor de modelos e os seus estados em tempo real, Pensar, dados do projeto, citações e origens, notas de memória, pedidos de acesso, opções, respostas que continuam em segundo plano, copiar, gerar novamente, exportar e cada erro com a respetiva solução.
+description: Faça perguntas sobre os seus projetos ou qualquer outro assunto, com respostas de um modelo local e citações. Conversas, a área de composição, Geral / Os meus projetos / Web, o âmbito da pesquisa, o seletor de modelos e os seus estados em tempo real, Pensar, dados do projeto, citações e fontes, notas de memória, pedidos de acesso, opções, respostas que continuam em segundo plano, copiar, gerar novamente, exportar e cada erro com a respetiva solução.
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
 
 O **Chat de IA** responde a perguntas em linguagem corrente. Pergunte sobre o seu próprio código e documentação, e a resposta é redigida a partir das
 passagens que o ContextIndex encontra nos seus projetos, com uma citação para cada afirmação. Pergunte sobre qualquer outro assunto, e responde como qualquer assistente.
-O modelo é executado **no seu servidor** com llama.cpp: as perguntas, as origens e as respostas nunca saem da máquina (a menos que um administrador adicione um
+O modelo é executado **no seu servidor** com llama.cpp: as perguntas, as fontes e as respostas nunca saem da máquina (a menos que um administrador adicione um
 modelo externo ou pesquisa na web; ambos estão claramente assinalados).
 
 Abra <span class="ci-ui">Chat de IA</span> na barra lateral (endereço `/chat`, uma conversa em `/chat/<id>`).
@@ -40,7 +40,7 @@ o chat indica-o no topo:
 1. As suas [conversas](#conversations).
 2. O [cabeçalho](#the-header) da conversa aberta.
 3. A sua pergunta, com a respetiva hora.
-4. A [resposta](#reading-an-answer), com as respetivas citações e origens.
+4. A [resposta](#reading-an-answer), com as respetivas citações e fontes.
 5. A [área de composição](#the-composer): de onde vem a resposta, Pensar, o modelo e a sua pergunta.
 
 ## Fazer uma pergunta {#asking}
@@ -61,7 +61,7 @@ Enquanto a resposta é escrita, o assistente mostra o que está a fazer, e a res
 | <span class="ci-ui">A pensar</span> | Um modelo capaz de pensar raciocina primeiro (consulte [Pensar](#think)). |
 | <span class="ci-ui">A escrever a resposta</span> | A resposta está a ser escrita. |
 
-Cada fase tem a sua própria animação: um brilho percorre *A pensar*, entra um cartão por origem enquanto as origens são pesquisadas e lidas, e um
+Cada fase tem a sua própria animação: um brilho percorre *A pensar*, entra um cartão por fonte enquanto as fontes são pesquisadas e lidas, e um
 cursor de texto luminoso acompanha as palavras mais recentes, que surgem gradualmente enquanto a resposta é escrita. Uma resposta que utiliza ferramentas do projeto durante mais de 8 segundos ganha um
 anel discreto à sua volta. Com *reduzir movimento* ativado no seu sistema operativo, as animações ficam estáticas: texto simples, os cartões limitam-se a aparecer, um
 cursor de texto imóvel e um anel sem brilho ([Animações e movimento reduzido](./interface#reduced-motion)).
@@ -587,7 +587,7 @@ de código em C#.*
 
 Cada uma tem <span class="ci-ui">Utilizar estas notas nas respostas</span> (<span class="ci-ui">As notas são fornecidas ao modelo com cada pergunta (dentro
 do orçamento de memória) e apresentadas como «Memória» onde uma resposta as utiliza.</span>), as <span class="ci-ui">Notas (Markdown)</span>, <span
-class="ci-ui">… de … caracteres. Os valores semelhantes a segredos (palavras-passe, tokens, chaves) são substituídos ao guardar.</span> (no máximo 20,000 caracteres), <span
+class="ci-ui">… de … caracteres. Os valores semelhantes a segredos (palavras-passe, tokens, chaves) são substituídos ao guardar.</span> (no máximo 20 000 caracteres), <span
 class="ci-ui">Última alteração: ….</span>, <span class="ci-ui">Guardar</span> (<span class="ci-ui">Memória guardada.</span>), <span class="ci-ui">Exportar como
 .md</span> e <span class="ci-ui">Limpar memória</span> (<span class="ci-ui">Todas as notas desta memória são eliminadas. Esta ação não pode ser anulada.</span>).
 

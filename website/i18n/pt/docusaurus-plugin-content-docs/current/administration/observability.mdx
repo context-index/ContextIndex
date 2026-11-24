@@ -155,7 +155,7 @@ amostrados</span> (1–100 %, predefinição 100 %; amostragem proporcional base
 
 <span class="ci-ui">Envia o registo da aplicação para o Loki, o Seq ou qualquer backend de registos OTLP, além do armazenamento local de registos. As mensagens são
 expurgadas.</span> <span class="ci-ui">Enviar registos</span> (desativado por predefinição) e <span class="ci-ui">Nível mínimo</span> (predefinição
-Information). <span class="ci-ui">Aplicam-se primeiro os níveis de registo da configuração (Logging:LogLevel).</span>
+Informação). <span class="ci-ui">Aplicam-se primeiro os níveis de registo da configuração (Logging:LogLevel).</span>
 
 ### Privacidade {#privacy}
 
@@ -203,7 +203,7 @@ a CPU, por exemplo, apresenta o valor do Gestor de Tarefas, do Monitor de Ativid
 | <span class="ci-ui">Pedidos HTTP</span> (de entrada, de saída) | `http.server.request.duration`, `http.server.active_requests`, `aspnetcore.diagnostics.exceptions` (não tratadas), `contextindex.requests`, `contextindex.request.duration`; de saída `http.client.request.duration` | `contextindex.channel` (ui, api, mcp, oauth, health), `http.route`, `http.response.status_code`; `server.address` |
 | <span class="ci-ui">Endpoints da API HTTP</span> (rotas da API, por chave de API) | `contextindex.api.request.duration`; `contextindex.api.key.requests` | `http.request.method`, `http.route`, `http.response.status_code`, `contextindex.project`, `user.name`\*; `contextindex.api_key.id` |
 | <span class="ci-ui">Chamadas de ferramentas MCP</span> | `mcp.server.operation.duration` (contagem, duração, `error.type`), `contextindex.mcp.tool.tokens` | `gen_ai.tool.name`, `mcp.method.name`, `network.transport`, `contextindex.project`, `user.name`\* |
-| <span class="ci-ui">Início de sessão e sessões</span> (inícios de sessão e sessões, tokens OAuth, limites de taxa) | `contextindex.auth.signins`, `contextindex.auth.events` (alterações e reposições de palavras-passe, códigos de recuperação, desbloqueios, eventos de permissões, chaves de API e configuração), métricas do Identity e dos circuitos Blazor; `contextindex.auth.oauth.tokens`; `contextindex.ratelimit.rejections`, `aspnetcore.rate_limiting.*` | resultado, método, `contextindex.audit.action`; `contextindex.oauth.event`; canal |
+| <span class="ci-ui">Início de sessão e sessões</span> (inícios de sessão e sessões, tokens OAuth, limites de pedidos) | `contextindex.auth.signins`, `contextindex.auth.events` (alterações e reposições de palavras-passe, códigos de recuperação, desbloqueios, eventos de permissões, chaves de API e configuração), métricas do Identity e dos circuitos Blazor; `contextindex.auth.oauth.tokens`; `contextindex.ratelimit.rejections`, `aspnetcore.rate_limiting.*` | resultado, método, `contextindex.audit.action`; `contextindex.oauth.event`; canal |
 | <span class="ci-ui">Pesquisa</span> (consultas, qualidade da pesquisa) | `contextindex.search.queries`, `contextindex.search.duration`, `contextindex.search.results`; `contextindex.search.quality.score` | modo, canal, resultado (ok, empty, failed); `contextindex.search.quality.metric` (hit_at_1, hit_at_3, hit_at_10, mrr) |
 | <span class="ci-ui">Chat de IA</span> (respostas e tokens, decisões de consentimento, modelos) | `gen_ai.client.token.usage`, `gen_ai.client.operation.duration`, `contextindex.chat.time_to_first_token`, `contextindex.chat.generated_tokens` e `contextindex.chat.generation.time` (os tokens por segundo correspondem à razão entre as respetivas taxas), `contextindex.chat.answers`, `contextindex.chat.conversations`, `contextindex.chat.retrieval.passages`, `contextindex.chat.tool_calls`; `contextindex.chat.consent.decisions`; `contextindex.chat.model.events`, `contextindex.chat.model.load.duration`, `contextindex.model.download.completed` | `gen_ai.request.model`, `gen_ai.token.type`, estado, canal; allowed, allowed-once, declined; modelo, evento, tipo, resultado |
 | <span class="ci-ui">Indexação</span> (execuções, ficheiros e fragmentos, vigilância) | `contextindex.indexing.runs.started`, `contextindex.indexing.runs`, `contextindex.indexing.run.duration`, `contextindex.indexing.phase.duration`, `contextindex.indexing.runs.active`, `contextindex.indexing.runs.queued`; `contextindex.indexing.files.processed`, `contextindex.indexing.files`, `contextindex.indexing.chunks`, `contextindex.indexing.errors`; `contextindex.indexing.watch.events`, `.failures`, `.problems` | projeto, acionador, estado, fase; resultado, etapa |
@@ -214,7 +214,7 @@ a CPU, por exemplo, apresenta o valor do Gestor de Tarefas, do Monitor de Ativid
 | <span class="ci-ui">Operações</span> | `contextindex.backups.runs`, `contextindex.backups.duration`, `contextindex.migrations.last_applied`, `contextindex.migrations.last_duration`, `contextindex.usage_statistics.reports` | resultado |
 | <span class="ci-ui">Base de dados</span> (pools de ligações, consultas, tamanho) | `db.client.connection.count` (utilizadas, inativas), `db.client.connection.max` (pools do PostgreSQL; o SQLite não tem); duração dos comandos do Npgsql e do EF Core; `contextindex.database.size` | pool, estado |
 | <span class="ci-ui">Recursos do sistema</span> | `system.cpu.utilization`, `process.cpu.utilization`, `system.memory.usage`, `system.memory.limit`, `process.memory.usage`, `system.filesystem.usage`/`.limit` (volume do diretório de dados), `hw.gpu.utilization`, `hw.gpu.memory.usage`/`.limit`, `hw.temperature` (quando uma GPU ou um sensor os comunica), `contextindex.host.network.*`, `contextindex.host.disk.active` | `hw.id`, `hw.name`, estado, ponto de montagem |
-| <span class="ci-ui">Processo e runtime</span> | `process.uptime`, `contextindex.build.info` (versão), `contextindex.health.status` (1, 0.5, 0), o medidor do runtime .NET (`dotnet.gc.*`, `dotnet.process.*`, `dotnet.thread_pool.*`, `dotnet.exceptions`) | `service.version` |
+| <span class="ci-ui">Processo e runtime</span> | `process.uptime`, `contextindex.build.info` (versão), `contextindex.health.status` (1; 0,5; 0), o medidor do runtime .NET (`dotnet.gc.*`, `dotnet.process.*`, `dotnet.thread_pool.*`, `dotnet.exceptions`) | `service.version` |
 
 \* apenas com <span class="ci-ui">Nomes de utilizador nas etiquetas das métricas</span>. Os indicadores que precisam da base de dados (fila, volume de conhecimento, embeddings
 pendentes, tamanho da base de dados, estado de funcionamento, qualidade da pesquisa, plugins) são atualizados a cada 15 segundos, e apenas enquanto as métricas são exportadas. As métricas da API
@@ -241,16 +241,16 @@ O repositório inclui uma configuração pronta do Grafana em `deploy/grafana/`:
 
 | Ficheiro | Conteúdo |
 |---|---|
-| `contextindex-dashboard.json` | O painel: uma linha por grupo de métricas (vista geral, HTTP, API, MCP, início de sessão, pesquisa, conversa, indexação, dimensão do conhecimento, embeddings, notificações/plugins/operações, base de dados, recursos do sistema, runtime .NET, registos), variáveis de origem de dados para métricas (Prometheus, métricas do Grafana Cloud ou Mimir) e registos (Loki), filtros por serviço (`job`), instância e projeto, uma atualização a cada 10 s com opções de 1 s, 5 s e 10 s. |
+| `contextindex-dashboard.json` | O painel: uma linha por grupo de métricas (vista geral, HTTP, API, MCP, início de sessão, pesquisa, chat, indexação, dimensão do conhecimento, embeddings, notificações/plugins/operações, base de dados, recursos do sistema, runtime .NET, registos), variáveis de origem de dados para métricas (Prometheus, métricas do Grafana Cloud ou Mimir) e registos (Loki), filtros por serviço (`job`), instância e projeto, uma atualização a cada 10 s com opções de 1 s, 5 s e 10 s. |
 | `docker-compose.yaml` | Um OpenTelemetry Collector, Prometheus, Loki, Tempo e Grafana com as origens de dados e o painel provisionados. |
 | `otel-collector.yaml`, `prometheus.yaml`, `loki.yaml`, `tempo.yaml` | Os respetivos ficheiros de configuração (o Loki pode guardar os seus dados em S3 ou MinIO, consulte `loki.yaml`). |
 | `alloy/config.alloy` | Uma configuração do Grafana Alloy que substitui o Collector. |
 
-Importe o painel para qualquer Grafana através de **Painéis → Novo → Importar** e escolha as origens de dados.
+Importe o painel para qualquer Grafana através de **Dashboards → New → Import** e escolha as origens de dados.
 
 ### Grafana Cloud (plano gratuito) {#grafana-cloud}
 
-1. No portal do Grafana Cloud, abra a sua stack → **OpenTelemetry** → *Configurar*: anote o endpoint OTLP
+1. No portal do Grafana Cloud, abra a sua stack → **OpenTelemetry** → *Configure*: anote o endpoint OTLP
    (`https://otlp-gateway-<region>.grafana.net/otlp`) e o ID da instância, e crie um token de acesso.
 2. Em **Administração → Observabilidade**: <span class="ci-ui">Endpoint OTLP</span> = esse URL, <span class="ci-ui">Protocolo</span>
    <span class="ci-ui">HTTP (protobuf)</span>, <span class="ci-ui">Novos cabeçalhos</span> `Authorization=Basic <base64 of "instanceId:token">`,
@@ -267,13 +267,13 @@ docker compose -f deploy/grafana/docker-compose.yaml up -d
 ```
 
 O Collector recebe OTLP nas portas 4317 (gRPC) e 4318 (HTTP) e encaminha as métricas para o Prometheus (o seu recetor OTLP), os registos para o Loki e
-os rastos para o Tempo. Defina o endpoint `http://<host>:4317` com gRPC (ou `http://<host>:4318` com HTTP) nesta página e abra o Grafana em
+os rastreios para o Tempo. Defina o endpoint `http://<host>:4317` com gRPC (ou `http://<host>:4318` com HTTP) nesta página e abra o Grafana em
 `http://<host>:3000` (primeiro início de sessão `admin` / `admin`; altere a palavra-passe). Os dados são guardados em volumes com nome. O Grafana Alloy pode
 substituir o Collector (`deploy/grafana/alloy/config.alloy`).
 
 ### Sem Docker {#without-docker}
 
-Instale o Prometheus, o Loki, o Tempo e o Grafana como serviços (pacotes ou ficheiros compactados das versões de cada projeto) com os ficheiros de configuração
+Instale o Prometheus, o Loki, o Tempo e o Grafana como serviços (pacotes ou arquivos das versões de cada projeto) com os ficheiros de configuração
 de `deploy/grafana` e execute uma das opções:
 
 ```bash
@@ -288,13 +288,13 @@ O ContextIndex também pode enviar **diretamente** para um backend, sem um Colle
 
 | Backend | Endpoint | Protocolo | Sinais |
 |---|---|---|---|
-| Prometheus | `http://prometheus:9090/api/v1/otlp` | HTTP | apenas métricas (desative os rastos e os registos) |
+| Prometheus | `http://prometheus:9090/api/v1/otlp` | HTTP | apenas métricas (desative os rastreios e os registos) |
 | Loki | `http://loki:3100/otlp` | HTTP | apenas registos |
 
 ### O painel do Aspire {#aspire}
 
 Em desenvolvimento, o AppHost do .NET Aspire define `OTEL_EXPORTER_OTLP_ENDPOINT` e `ContextIndex__Observability__LogsEnabled=true`, pelo que o seu
-painel mostra os rastos, as métricas e os registos do anfitrião web sem ser necessário aceder a esta página; as definições guardadas aqui prevalecem sobre essa configuração. Consulte
+painel mostra os rastreios, as métricas e os registos do anfitrião web sem ser necessário aceder a esta página; as definições guardadas aqui prevalecem sobre essa configuração. Consulte
 [Executar a partir do Visual Studio](../developer-guide/visual-studio#contextindexapphost-net-aspire).
 
 ## Armazenamento local de registos {#local-log-store}
@@ -323,7 +323,7 @@ ao atingirem um tamanho e comprimidos. Nada é eliminado automaticamente, a meno
    ou uma partilha UNC (`\\server\logs\contextindex`). Se não for possível escrever nela, é utilizada a pasta predefinida e é mostrado um
    aviso.</span> O caminho tem de ser absoluto: <span class="ci-msg">Introduza um caminho absoluto (por exemplo `D:\logs`,
    `/var/log/contextindex` ou `\\server\logs`).</span>
-3. <span class="ci-ui">Nível mínimo</span> (predefinição: Information): <span class="ci-ui">As entradas abaixo deste nível não são armazenadas.
+3. <span class="ci-ui">Nível mínimo</span> (predefinição: Informação): <span class="ci-ui">As entradas abaixo deste nível não são armazenadas.
    As entradas de segurança são sempre armazenadas.</span>
 4. <span class="ci-ui">Rodar ao atingir</span> (1–1024 MB, predefinição: 32): <span class="ci-ui">Um ficheiro é fechado e comprimido ao atingir este tamanho e
    à meia-noite (UTC).</span>
@@ -338,7 +338,7 @@ Cada registo tem três limites:
 
 | Campo | Predefinição | Significado |
 |---|---|---|
-| <span class="ci-ui">Manter durante</span> | 0 | <span class="ci-ui">0 = manter para sempre (predefinição). Os ficheiros mais antigos são eliminados.</span> (0–36,500 dias) |
+| <span class="ci-ui">Manter durante</span> | 0 | <span class="ci-ui">0 = manter para sempre (predefinição). Os ficheiros mais antigos são eliminados.</span> (0–36 500 dias) |
 | <span class="ci-ui">Limite de tamanho</span> | 0 | <span class="ci-ui">0 = sem limite (predefinição).</span> Caso contrário, de 16 MB a 1 TB e, pelo menos, um ficheiro. |
 | <span class="ci-ui">Quando o limite é atingido</span> | <span class="ci-ui">Parar e avisar</span> | <span class="ci-ui">Predefinição: deixar de armazenar novas entradas e avisar; nada é eliminado.</span> <span class="ci-ui">Eliminar os ficheiros mais antigos</span> elimina os ficheiros mais antigos em alternativa. |
 

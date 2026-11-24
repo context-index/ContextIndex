@@ -1,6 +1,6 @@
 ---
 title: "Arquitetura"
-description: "O monólito modular: os projetos e as suas dependências, o encaminhamento do armazenamento, o pipeline de indexação, a pesquisa e o grafo, o ambiente de execução de conversa, MCP, a HTTP API e o anfitrião de plugins."
+description: "O monólito modular: os projetos e as suas dependências, o encaminhamento do armazenamento, o pipeline de indexação, a pesquisa e o grafo, o ambiente de execução do chat, MCP, a HTTP API e o anfitrião de plugins."
 ---
 
 O ContextIndex é um **monólito modular** ao estilo da Clean Architecture: um SDK de plugins e um núcleo de domínio sem dependências, módulos
@@ -18,22 +18,22 @@ continuem a compilar ([SDK de plugins](./plugin-sdk.md)).
 
 | Projeto | Camada | Responsabilidade |
 |---|---|---|
-| `ContextIndex.Plugins.Sdk` | Contratos | Contratos de plugins (analisadores, analisadores sintáticos de diagramas, conectores de origem, fornecedores de embeddings, posicionamento de modelos), o modelo de análise, o manifesto, SemVer. Sem dependências. |
+| `ContextIndex.Plugins.Sdk` | Contratos | Contratos de plugins (analisadores, analisadores sintáticos de diagramas, conectores de origem, fornecedores de embeddings, colocação de modelos), o modelo de análise, o manifesto, SemVer. Sem dependências. |
 | `ContextIndex.Plugins.Licensing` | Contratos | Utilitários para plugins licenciados (ficheiros de licença, assinaturas, proteção contra o recuo do relógio). |
 | `ContextIndex.Core` | Domínio | Modelo de domínio, portas (interfaces como `IKnowledgeIndexReader`), eventos de domínio, versão do produto (`ProductInfo`), o analisador sintático do registo de alterações. Reencaminha os contratos de plugins para o SDK. |
 | `ContextIndex.Analyzers` | Domínio | Os analisadores incorporados: Markdown, texto, HTML/SVG, Mermaid, SQL, C# (Roslyn), Dart, o analisador Tree-sitter e o respetivo grafo de chamadas, o analisador estrutural de código, configurações e manifestos de compilação ([Analisadores e linguagens](./analyzers.md)). |
 | `ContextIndex.Modules.Projects` | Módulo | Projetos, pastas de origem, ligações entre projetos: validação, auditoria, eventos. |
 | `ContextIndex.Modules.Indexing` | Módulo | O pipeline de indexação, a deteção de alterações, o registo de analisadores, o componente de ligação, embeddings, o coordenador (fila e agendador). |
 | `ContextIndex.Modules.Knowledge` | Módulo | Pesquisa, documentos, hierarquia, travessia do grafo, análise de impacto, tabelas, o explorador de grafos. |
-| `ContextIndex.Modules.Identity` | Módulo | Utilizadores, funções, permissões de projeto, chaves de API, âmbitos de acesso, auditoria, configuração da primeira execução. |
+| `ContextIndex.Modules.Identity` | Módulo | Utilizadores, funções, permissões de projeto, chaves de API, âmbitos de acesso, auditoria, configuração inicial. |
 | `ContextIndex.Modules.Reports` | Módulo | Métricas de utilização, estatísticas, relatórios HTML e PDF. |
 | `ContextIndex.Modules.Monitoring` | Módulo | Monitor de recursos, análise de pedidos e de MCP, registos de indexação, qualidade da pesquisa, alertas, agregações. |
-| `ContextIndex.Modules.Chat` | Módulo | Chat de IA: conversas, o pipeline RAG, ferramentas de projeto, pesquisa na Web, o ambiente de execução partilhado de modelos, o catálogo de modelos. |
+| `ContextIndex.Modules.Chat` | Módulo | Chat de IA: conversas, o pipeline RAG, ferramentas de projeto, pesquisa na web, o ambiente de execução partilhado de modelos, o catálogo de modelos. |
 | `ContextIndex.Modules.Notifications` | Módulo | Catálogo de eventos, subscrições e permissões, o expedidor da caixa de saída, canais de e-mail, Telegram, webhook e na aplicação. |
-| `ContextIndex.Infrastructure` | Infraestrutura | O contexto EF Core e a base de dados de gestão, definições, o publicador de eventos, Git, conectores, fornecedores de embeddings, o ambiente de execução de plugins, encaminhamento do armazenamento, os backends dos endpoints de conversa, atualizações, estatísticas de utilização. |
+| `ContextIndex.Infrastructure` | Infraestrutura | O contexto EF Core e a base de dados de gestão, definições, o publicador de eventos, Git, conectores, fornecedores de embeddings, o ambiente de execução de plugins, encaminhamento do armazenamento, os backends dos endpoints de chat, atualizações, estatísticas de utilização. |
 | `ContextIndex.Infrastructure.Sqlite` | Infraestrutura | SQLite: o armazenamento de conhecimento (FTS5, pesquisa vetorial SIMD dentro do processo) e as migrações EF Core do fornecedor SQLite. |
 | `ContextIndex.Infrastructure.PostgreSql` | Infraestrutura | PostgreSQL: o armazenamento de conhecimento (`tsvector`, pgvector HNSW), o conector do servidor e as migrações EF Core do fornecedor PostgreSQL. |
-| `ContextIndex.Infrastructure.LlamaCpp` | Infraestrutura | Modelos GGUF de conversa locais com llama.cpp através de LLamaSharp; o ambiente de execução nativo é carregado na primeira geração, nunca no arranque. |
+| `ContextIndex.Infrastructure.LlamaCpp` | Infraestrutura | Modelos de chat GGUF locais com llama.cpp através de LLamaSharp; o ambiente de execução nativo é carregado na primeira geração, nunca no arranque. |
 | `ContextIndex.Api` | Parte do anfitrião | A HTTP API com versões (APIs mínimas) e o respetivo documento OpenAPI ([HTTP API](../http-api/index.md)). |
 | `ContextIndex.Mcp` | Parte do anfitrião | As ferramentas MCP só de leitura (`KnowledgeTools`), utilizadas por ambos os transportes ([MCP](../mcp/index.md)). |
 | `ContextIndex.Web` | Anfitrião | Interface Blazor Server, a API, o endpoint MCP remoto, autenticação, trabalho em segundo plano. |
@@ -101,21 +101,21 @@ tipo de anfitrião (`ContextIndexHostKind`):
 |---|---|---|
 | `Web` | `ContextIndex.Web` | Tudo, mais os serviços em segundo plano (abaixo). |
 | `Cli` | `contextindex <command>` | Os módulos dentro do processo, **sem** agendamento em segundo plano: `contextindex index` executa o pipeline diretamente. |
-| `McpStdio` | `contextindex mcp` | Consulta só de leitura. O servidor MCP local nunca cria nem atualiza um esquema ([Migrações de bases de dados](./database-migrations.md#who-applies-migrations)). |
+| `McpStdio` | `contextindex mcp` | Consulta só de leitura. O servidor MCP local nunca cria nem atualiza um esquema ([Migrações da base de dados](./database-migrations.md#who-applies-migrations)). |
 
-### Trabalho em segundo plano no anfitrião Web {#background-work-in-the-web-host}
+### Trabalho em segundo plano no anfitrião web {#background-work-in-the-web-host}
 
-Apenas o anfitrião Web executa serviços alojados:
+Apenas o anfitrião web executa serviços alojados:
 
 | Serviço | Finalidade |
 |---|---|
 | `IndexingCoordinator` | Fila durável de indexação (persistida como execuções), coalescência, o agendador por intervalos, observadores do sistema de ficheiros com debounce, recuperação de execuções interrompidas no arranque. Executa duas execuções de indexação ao mesmo tempo por predefinição (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, no máximo 16): os projetos têm as suas próprias bases de dados, pelo que diferentes projetos são indexados em paralelo. |
 | `StorageJobRunner` | Tarefas de transferência de um projeto para outra base de dados e de reindexação. |
-| `DatabaseConnectorHealthMonitor`, `FirstRunConnectorImport` | Estado da ligação PostgreSQL guardada; importação de uma ligação fornecida na configuração da primeira execução. |
+| `DatabaseConnectorHealthMonitor`, `FirstRunConnectorImport` | Estado da ligação PostgreSQL guardada; importação de uma ligação fornecida na configuração inicial. |
 | `NotificationDispatcher` | A caixa de saída durável `ci_notification_deliveries`, com novas tentativas e espera progressiva. |
 | `ResourceMonitor`, `AlertEvaluator`, `MetricRollupService`, `TelemetryFlushService` | Recursos do sistema, alertas, agregações de métricas e telemetria de pedidos/MCP. |
 | `UsageFlushService`, `UsageStatisticsBackgroundService` | Métricas de utilização; as estatísticas anónimas de utilização. |
-| `ChatRuntimeMaintenanceService`, `ModelEventFlushService` | Poupança de energia e manutenção dos modelos de conversa carregados; o registo de eventos dos modelos. |
+| `ChatRuntimeMaintenanceService`, `ModelEventFlushService` | Poupança de energia e manutenção dos modelos de chat carregados; o registo de eventos dos modelos. |
 | `UpdateCheckBackgroundService` | A verificação opcional de atualizações. |
 | `MaintenanceService` | Manutenção diária da retenção. |
 | `PluginAuditFlushService`, `ServiceLifecycleNotifier` | Eventos de plugins registados antes de a base de dados estar pronta; notificações de início e paragem do serviço. |
@@ -144,7 +144,7 @@ todos os cliques desse utilizador. Por isso, as páginas nunca executam trabalho
 Uma **base de dados de gestão** (SQLite ou PostgreSQL, uma por instalação) contém utilizadores, funções, permissões, chaves de API, dados OAuth
 (OpenIddict), projetos, pastas de origem, ligações entre projetos, execuções de indexação, diagnóstico, auditoria, utilização, definições, aprovações de plugins, o
 perfil do conector de base de dados, as atribuições de bases de dados por projeto e as tarefas de armazenamento. O seu esquema é versionado por migrações EF Core
-([Migrações de bases de dados](./database-migrations.md)).
+([Migrações da base de dados](./database-migrations.md)).
 
 O **conhecimento do projeto** (documentos, fragmentos, secções, entidades, relações, vetores) reside numa base de dados por projeto: um ficheiro SQLite
 gerido em `<data>/projects`, ou uma base de dados PostgreSQL aprovisionada através da única ligação PostgreSQL guardada. Os projetos criados
@@ -189,7 +189,7 @@ A escolha entre ambos, a ligação, o aprovisionamento e a transferência de pro
 ## O pipeline de indexação {#the-indexing-pipeline}
 
 `IndexingPipeline` (`ContextIndex.Modules.Indexing/Pipeline`) transforma os ficheiros das pastas de origem de um projeto em conhecimento. Uma
-concessão por projeto (`ProjectIndexLease`) garante que um projeto é indexado por uma única execução de cada vez, incluindo entre o anfitrião Web e a CLI.
+concessão por projeto (`ProjectIndexLease`) garante que um projeto é indexado por uma única execução de cada vez, incluindo entre o anfitrião web e a CLI.
 
 ```mermaid
 flowchart LR
@@ -272,7 +272,7 @@ limites de profundidade e de nós.
 
 O explorador (`/graph` na interface, `/api/v1/graph/explorer/…`, as ferramentas MCP `get_architecture_map`, `get_file_dependencies` e
 `get_cross_project_map`) é construído apenas a partir de factos indexados e sustentados pelo código de origem. As suas vistas estão descritas no guia do utilizador
-([Explorador de grafos](../user-guide/graph-explorer.mdx)); o funcionamento interno:
+([Explorador de arquitetura e grafos](../user-guide/graph-explorer.mdx)); o funcionamento interno:
 
 - **Os identificadores dos nós** incluem o projeto e são estáveis: `e:{project}|{entity key}` (entidades), `f:{project}/{source}/{path}` (ficheiros), `d:…`
   (diretórios), `s:…` (pastas de origem), `m:…` (módulos), `p:{project}` (projetos). As entidades de projetos diferentes nunca são combinadas,
@@ -286,8 +286,8 @@ O explorador (`/graph` na interface, `/api/v1/graph/explorer/…`, as ferramenta
 - **Autorização.** Cada projeto solicitado é autorizado individualmente e lido da sua própria base de dados; as relações com projetos que o
   chamador não pode ler aparecem como referências não resolvidas. Os projetos com falhas são listados em `failedProjects`; os restantes continuam a ser devolvidos.
 - **Limites.** `depth`, `maxNodes` (predefinição de 150, no máximo o limite de nós do grafo configurado) e `maxEdges` (predefinição de quatro por nó) são limitados
-  pelos limites do grafo nas definições; são expandidos, no máximo, 40 nós por pedido. Em cada pedido, o grafo de ficheiros lista, no máximo, 20,000 ficheiros e
-  analisa as dependências de, no máximo, 600; cada vista lê, no máximo, 30,000 chaves de entidades e 60,000 linhas de relações; o mapa de arquitetura
+  pelos limites do grafo nas definições; são expandidos, no máximo, 40 nós por pedido. Em cada pedido, o grafo de ficheiros lista, no máximo, 20 000 ficheiros e
+  analisa as dependências de, no máximo, 600; cada vista lê, no máximo, 30 000 chaves de entidades e 60 000 linhas de relações; o mapa de arquitetura
   mantém, no máximo, 400 componentes por projeto. Quando um limite é atingido, o resultado indica-o (`truncated`, `omittedNodes`, `omittedEdges`,
   `scanLimitReached`, notas).
 - **Sem estado e com cache.** O pedido contém o estado completo da vista (as ligações podem ser partilhadas). Os ciclos são detetados no grafo
@@ -297,7 +297,7 @@ O explorador (`/graph` na interface, `/api/v1/graph/explorer/…`, as ferramenta
   alternativa acessível completa e substitui a área de desenho abaixo de 720 px.
 
 `tests/ContextIndex.IntegrationTests/Performance/GraphExplorerPerformanceTests.cs` verifica cada vista com um projeto sintético de
-4,000 ficheiros (4,000 classes, 20,000 métodos, 40,000 chamadas).
+4 000 ficheiros (4 000 classes, 20 000 métodos, 40 000 chamadas).
 
 ## O ambiente de execução do chat {#the-chat-runtime}
 
@@ -328,7 +328,7 @@ flowchart LR
   notas de versão também são ferramentas. O modelo não pode executar código, comandos ou consultas, abrir ligações ou alterar ficheiros.
 - **`ChatModelRuntime`** (`Runtime/`) é o único ambiente de execução partilhado do processo. Mantém o estado por modelo: gerações paralelas por modelo
   e um limite global do servidor, uma fila por modelo, vários modelos residentes dentro de um orçamento de memória, carregamento automático, descarregamento da memória do modelo inativo
-  utilizado há mais tempo quando permitido, poupança de energia, progresso do carregamento e registo de eventos do modelo. Antes de cada carregamento, a alocação é
+  utilizado há mais tempo quando permitido, poupança de energia, progresso do carregamento e registo de eventos do modelo. Antes de cada carregamento, a colocação é
   resolvida (`ModelPlacementResolver`): a GPU fixada ou a CPU, caso contrário a escolha automática; um plugin `model-placement` pode planear uma
   divisão por camadas ou várias réplicas ([SDK de plugins](./plugin-sdk.md)).
 - **Backends** que implementam `IChatBackend`: `LlamaCppChatBackend` (`ContextIndex.Infrastructure.LlamaCpp`, ficheiros GGUF no processo, CPU ou
@@ -349,16 +349,16 @@ pergunta volta a verificar as permissões do projeto.
 | Transporte | Anfitrião | Acesso |
 |---|---|---|
 | stdio | `contextindex mcp` (`AddContextIndexMcpStdio`) | O leitor local: o índice nesta máquina, só de leitura, nunca altera o esquema. |
-| Streamable HTTP | `/mcp` no anfitrião Web | Chaves de API ou tokens de acesso OAuth; aplicam-se as permissões de projeto do chamador. |
+| Streamable HTTP | `/mcp` no anfitrião web | Chaves de API ou tokens de acesso OAuth; aplicam-se as permissões de projeto do chamador. |
 
-As ferramentas, os seus parâmetros e resultados: [Referência de ferramentas](../mcp/tools.md); ligação de clientes: [Ligar um agente de programação](../mcp/connect-a-client.md).
+As ferramentas, os seus parâmetros e resultados: [Referência das ferramentas](../mcp/tools.md); ligação de clientes: [Ligar um agente de programação](../mcp/connect-a-client.md).
 
 ## A HTTP API {#the-http-api}
 
 `ContextIndex.Api` mapeia a API com versões em `/api/v1` como APIs mínimas (`ApiEndpoints.cs` e um ficheiro por área), valida
 parâmetros, devolve erros no formato de detalhes de problemas (`ApiProblems.cs`) e descreve-se num documento OpenAPI (`/openapi/v1.json`, a
 referência traduzida em `/api/docs`). A autenticação (cookie de sessão, chave de API, token bearer OAuth) e a regra CSRF são tratadas pelo anfitrião
-Web (`src/ContextIndex.Web/Security`). Consulte [HTTP API](../http-api/index.md).
+web (`src/ContextIndex.Web/Security`). Consulte [HTTP API](../http-api/index.md).
 
 ## O anfitrião de plugins {#the-plugin-host}
 
@@ -371,7 +371,7 @@ Os plugins estão desativados por predefinição. A parte do anfitrião encontra
 | `PluginLoader` | Carrega um plugin aprovado a partir de bytes verificados para o seu próprio contexto de carregamento descarregável. |
 | `PluginRuntime` | Gere os plugins carregados. As contribuições dos analisadores (analisadores de conteúdo, corpus e fragmentos, analisadores sintáticos de diagramas) são publicadas no `AnalyzerRegistry` como instantâneos imutáveis e podem ser ativadas e desativadas durante a execução; os conectores de origem e os fornecedores de embeddings tornam-se serviços de injeção de dependências no arranque, pelo que os plugins que os disponibilizam entram em vigor após um reinício. |
 | `PluginPackageInstaller`, `PluginLicenseService`, `PluginAdministrationService` | Instalação, atualização e remoção de pacotes, licenças de plugins licenciados, a API de administração. |
-| `PluginPlacementStrategySource` | Estratégias de alocação de modelos dos plugins ativos para o ambiente de execução do chat. |
+| `PluginPlacementStrategySource` | Estratégias de colocação de modelos dos plugins ativos para o ambiente de execução do chat. |
 
 As execuções dos plugins são isoladas por tempos limite e disjuntores; os plugins continuam a ser executados com as permissões do ContextIndex, pelo que só pode ser
 aprovado código de confiança. Desenvolvimento de plugins: [SDK de plugins](./plugin-sdk.md) (apenas programadores autorizados). Aprovação: [Plugins](../administration/plugins.mdx).
@@ -382,7 +382,7 @@ Emita um evento através de `INotificationPublisher` (`ContextIndex.Core.Notific
 `NotificationEventTypes`, `NotificationCatalog` e aos recursos `NtfType_` / `NtfTitle_` / `NtfBody_` nos nove idiomas
 ([Localização](./localization.md)). A publicação nunca lança exceções.
 
-O ambiente de execução dos modelos de IA utiliza `IAiModelNotifications` (registado em todos os anfitriões; sem efeito fora do anfitrião Web):
+O ambiente de execução dos modelos de IA utiliza `IAiModelNotifications` (registado em todos os anfitriões; sem efeito fora do anfitrião web):
 
 | Método | Tipo de evento |
 |---|---|
@@ -396,9 +396,9 @@ O ambiente de execução dos modelos de IA utiliza `IAiModelNotifications` (regi
 | `InstanceLoadedAsync`, `InstanceUnloadedAsync`, `InstanceLoadFailedAsync`, `InstanceEnergySaveUnloadAsync` | os mesmos tipos, por instância do modelo |
 
 - Os métodos que têm em conta a instância colocam o identificador da instância do modelo em `NotificationEvent.Data` (`model`, `instance`). O núcleo tem uma instância por
-  modelo (`0`); as réplicas de um plugin de alocação acrescentam «(instância N)» ao texto e são desduplicadas por instância.
-- Passe identificadores ou nomes de apresentação dos modelos, nomes de dispositivos e motivos curtos sem caminhos de ficheiros, prompts ou segredos; os textos são limitados a uma linha de
-  120 carateres. A chave de desduplicação é tipo + modelo, pelo que um modelo que falhe repetidamente é comunicado uma vez por janela.
+  modelo (`0`); as réplicas de um plugin de colocação acrescentam «(instância N)» ao texto e são desduplicadas por instância.
+- Passe identificadores ou nomes a apresentar dos modelos, nomes de dispositivos e motivos curtos sem caminhos de ficheiros, prompts ou segredos; os textos são limitados a uma linha de
+  120 caracteres. A chave de desduplicação é tipo + modelo, pelo que um modelo que falhe repetidamente é comunicado uma vez por janela.
 - O ambiente de execução envia as suas notificações em segundo plano: uma notificação lenta ou com falhas nunca atrasa nem faz falhar um carregamento, um descarregamento da memória ou uma
   resposta. Os modelos de endpoint (Ollama, compatíveis com OpenAI) não ocupam memória no servidor e não originam notificações.
 
@@ -407,8 +407,8 @@ Os canais, as permissões e as definições de entrega são temas de administra�
 ## Páginas relacionadas {#related-pages}
 
 - [Analisadores e linguagens](./analyzers.md)
-- [Migrações de bases de dados](./database-migrations.md)
+- [Migrações da base de dados](./database-migrations.md)
 - [Testes](./testing.md)
 - [Executar a partir do Visual Studio](./visual-studio)
 - [SDK de plugins](./plugin-sdk.md)
-- [Referência de ferramentas MCP](../mcp/tools.md) e [HTTP API](../http-api/index.md)
+- [Referência das ferramentas MCP](../mcp/tools.md) e [HTTP API](../http-api/index.md)

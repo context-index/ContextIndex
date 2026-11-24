@@ -26,7 +26,7 @@ A página de início de sessão é `/account/login`. Todas as páginas da interf
 />
 
 1. A mensagem da última tentativa (consulte [as mensagens](#the-messages)).
-2. <span class="ci-ui">Nome de utilizador</span>: até 64 caracteres. Não é o nome de apresentação nem o endereço de e-mail.
+2. <span class="ci-ui">Nome de utilizador</span>: até 64 caracteres. Não é o nome a apresentar nem o endereço de e-mail.
 3. <span class="ci-ui">Palavra-passe</span>: até 256 caracteres.
 4. <span class="ci-ui">Iniciar sessão</span>.
 5. O botão de início de sessão da empresa. Só é apresentado quando o início de sessão único está configurado; o texto é definido pelo administrador
@@ -42,7 +42,7 @@ ou ficar inativo durante 8 horas. (A opção *Memorizar este dispositivo* no seg
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">Nome de utilizador ou palavra-passe inválidos.</span> | A palavra-passe está errada, **ou** o nome de utilizador não existe, **ou** a conta está desativada. Por segurança, as três situações apresentam a mesma mensagem. | Verifique o nome de utilizador (não o nome de apresentação) e a disposição do teclado. Um administrador pode ver em **Utilizadores e acesso** se a conta existe e está com o estado <span class="ci-ui">Ativo</span> ou <span class="ci-ui">Desativado</span>. |
+| <span class="ci-msg">Nome de utilizador ou palavra-passe inválidos.</span> | A palavra-passe está errada, **ou** o nome de utilizador não existe, **ou** a conta está desativada. Por segurança, as três situações apresentam a mesma mensagem. | Verifique o nome de utilizador (não o nome a apresentar) e a disposição do teclado. Um administrador pode ver em **Utilizadores e acesso** se a conta existe e está com o estado <span class="ci-ui">Ativo</span> ou <span class="ci-ui">Desativado</span>. |
 | <span class="ci-msg">A conta está temporariamente bloqueada após demasiadas tentativas falhadas.</span> | 5 palavras-passe erradas consecutivas: a conta fica bloqueada durante 15 minutos. Durante o bloqueio, mesmo a palavra-passe correta apresenta esta mensagem. | Aguarde 15 minutos ou peça a um administrador para [a desbloquear](#locked-out). |
 | <span class="ci-msg">O início de sessão externo falhou ou não é permitido.</span> | O início de sessão da empresa falhou ou foi recusado. | Consulte [Início de sessão da empresa (OIDC)](#company-sign-in-oidc). |
 | <span class="ci-msg">O início de sessão demorou demasiado. Inicie sessão novamente.</span> | O segundo passo ([verificação em dois passos](#two-step-verification)) não foi concluído no prazo de 10 minutos ou o servidor reiniciou entretanto. | Inicie sessão novamente. |
@@ -99,7 +99,7 @@ docker compose -f compose.release.yaml exec contextindex contextindex reset-pass
 
 :::warning[Execute a CLI com o diretório de dados e a conta do servidor]
 
-A CLI altera a base de dados do diretório de dados que utiliza. Execute-a com o mesmo utilizador que o anfitrião Web (no Windows, o conjunto de chaves está associado à
+A CLI altera a base de dados do diretório de dados que utiliza. Execute-a com o mesmo utilizador que o anfitrião web (no Windows, o conjunto de chaves está associado à
 conta), com o mesmo `ContextIndex__DataDirectory` e as mesmas variáveis da base de dados; caso contrário, altera outra instalação, possivelmente
 vazia (<span class="ci-msg">error: User not found.</span>).
 
@@ -170,8 +170,8 @@ Um telemóvel novo, uma chave de segurança perdida, um endereço de e-mail que 
 | Não existe o botão <span class="ci-ui">Iniciar sessão com uma chave de acesso</span> | As chaves de acesso não são permitidas, ou o endereço não é um contexto seguro com um nome de anfitrião. | Abra o ContextIndex por HTTPS ou em `http://localhost:5184` na própria máquina. |
 | <span class="ci-msg">As chaves de acesso não funcionam com um endereço IP. Abra o ContextIndex em … para as utilizar.</span> | Aberto em `http://127.0.0.1:5184`. | Use o endereço indicado na mensagem (`http://localhost:5184`). |
 | <span class="ci-msg">As chaves de acesso precisam de HTTPS (ou http://localhost nesta máquina). Peça a um administrador que configure HTTPS.</span> | `http://` simples com um nome de anfitrião. | HTTPS através de um proxy inverso ([Métodos de início de sessão](../administration/sign-in-methods#passkeys-behind-a-reverse-proxy)). |
-| <span class="ci-msg">As chaves de acesso deste servidor pertencem a …. Abra o ContextIndex nesse endereço para as utilizar.</span> | A página foi aberta com um nome de anfitrião diferente do identificador da parte confiante. | Use o endereço indicado ou (administradores) corrija `ContextIndex:Passkeys` / `PublicBaseUrl` antes de os utilizadores registarem chaves de acesso. |
-| <span class="ci-msg">A chave de acesso não iniciou a sua sessão. Pode pertencer a outro servidor ou conta, ou foi removida. Inicie sessão com a sua palavra-passe.</span> | A chave de acesso foi removida, pertence a outra instalação ou o identificador da parte confiante foi alterado. | Inicie sessão com a palavra-passe e adicione novamente a chave de acesso. |
+| <span class="ci-msg">As chaves de acesso deste servidor pertencem a …. Abra o ContextIndex nesse endereço para as utilizar.</span> | A página foi aberta com um nome de anfitrião diferente do identificador da entidade confiadora. | Use o endereço indicado ou (administradores) corrija `ContextIndex:Passkeys` / `PublicBaseUrl` antes de os utilizadores registarem chaves de acesso. |
+| <span class="ci-msg">A chave de acesso não iniciou a sua sessão. Pode pertencer a outro servidor ou conta, ou foi removida. Inicie sessão com a sua palavra-passe.</span> | A chave de acesso foi removida, pertence a outra instalação ou o identificador da entidade confiadora foi alterado. | Inicie sessão com a palavra-passe e adicione novamente a chave de acesso. |
 | <span class="ci-msg">O pedido da chave de acesso foi fechado. Tente novamente quando estiver pronto.</span> | A caixa de diálogo do navegador foi cancelada. | Tente novamente. |
 
 ## Ligações de início de sessão {#sign-in-links}
@@ -260,9 +260,9 @@ Outros factos que explicam comportamentos inesperados:
 
 | Mensagem ou sintoma | Solução |
 |---|---|
-| <span class="ci-msg">O token de configuração é inválido.</span> | Qualquer configuração requer o token de utilização única, mesmo na própria máquina. Copie o token **mais recente** da mensagem de destaque na consola ou do registo (`ContextIndex has no users yet. First-run setup token: …`); pedir um novo token substitui o anterior. |
+| <span class="ci-msg">O token de configuração é inválido.</span> | Qualquer configuração requer o token de utilização única, mesmo na própria máquina. Copie o token **mais recente** do painel emoldurado na consola ou do registo (`ContextIndex has no users yet. First-run setup token: …`); pedir um novo token substitui o anterior. |
 | <span class="ci-msg">O token de configuração expirou. Peça um novo e introduza-o.</span> | Os tokens são válidos durante 30 minutos. Selecione <span class="ci-ui">Pedir um novo token</span> (o novo aparece na consola e no registo) ou execute `contextindex setup-token --new` no servidor com a conta que o executa. |
-| Sem token no registo | Consulte o local onde o servidor escreve: o terminal, `journalctl -u contextindex`, o Registo de Eventos do Windows (*Application*, origem `ContextIndex`), `docker logs`. Ou emita um com `contextindex setup-token --new`. [O token de configuração](../getting-started/first-run-setup#the-setup-token). |
+| Sem token no registo | Consulte o local onde o servidor escreve: o terminal, `journalctl -u contextindex`, o Registo de Eventos do Windows (*Aplicação*, origem `ContextIndex`), `docker logs`. Ou emita um com `contextindex setup-token --new`. [O token de configuração](../getting-started/first-run-setup#the-setup-token). |
 | A página de início de sessão abre em vez da configuração | Já existe um administrador (criado noutro separador ou com `contextindex setup-admin`). Inicie sessão ou reponha a palavra-passe com a CLI. |
 | A configuração aparece novamente apesar de ter criado um administrador | O ContextIndex está agora a utilizar outro diretório de dados ou outra base de dados (outra conta, outro `ContextIndex__DataDirectory`, um novo volume Docker). Volte a configurá-lo para utilizar o original. |
 

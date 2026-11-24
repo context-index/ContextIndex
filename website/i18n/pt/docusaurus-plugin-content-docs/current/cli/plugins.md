@@ -19,7 +19,7 @@ Qualquer outro subcomando, ou a falta de um argumento, apresenta <span class="ci
 :::danger[Os plugins são executados com as permissões do ContextIndex]
 
 Um plugin é código .NET executado dentro do ContextIndex, com o seu acesso ao diretório de dados, à base de dados e às origens. Instale
-apenas pacotes de publicadores em quem confia. A instalação nunca executa um plugin: este só é executado depois de um administrador o ter **aprovado** em
+apenas pacotes de editores em quem confia. A instalação nunca executa um plugin: este só é executado depois de um administrador o ter **aprovado** em
 *Administração → Plugins*.
 
 :::
@@ -34,7 +34,7 @@ acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.P
 
 - Linha 1: indica se o carregamento de plugins está ativado. Quando não está, a linha mostra a variável que o ativa. Segue-se o diretório de plugins.
 - `Installation id`: o identificador desta instalação, ao qual os plugins licenciados estão associados.
-- Uma linha por pacote de plugin: identificador do plugin, versão, **estado**, verificação do publicador e caminho no diretório de plugins.
+- Uma linha por pacote de plugin: identificador do plugin, versão, **estado**, verificação do editor e caminho no diretório de plugins.
 - Sem pacotes: <span class="ci-msg">No plugins installed.</span>
 
 | Estado | Significado |
@@ -44,13 +44,13 @@ acme.proto  1.2.0  not-approved  publisher: trusted Acme Corp  acme.proto/Acme.P
 | `changed` | Um ficheiro difere do que foi aprovado: reveja e aprove novamente. |
 | `approved` | Aprovado, mas ainda não carregado. |
 | `active` | Carregado e em execução. |
-| `failed` | O carregamento ou o registo falhou; a aplicação Web mostra o motivo. |
+| `failed` | O carregamento ou o registo falhou; a aplicação web mostra o motivo. |
 | `requires-restart` | A ativação ou desativação produz efeito após um reinício. |
 | `update-available` | Está instalada uma nova versão; a versão ativa continua em execução até a nova versão ser aprovada. |
 
-| Publicador | Significado |
+| Editor | Significado |
 |---|---|
-| `trusted <publisher>` | Assinado com uma chave de publicador fidedigna. |
+| `trusted <publisher>` | Assinado com uma chave de editor fidedigna. |
 | `untrusted` | Assinado, mas com uma chave em que esta instalação não confia. |
 | `unsigned` | Sem assinatura. |
 | `invalid` | A assinatura não corresponde ao pacote. |
@@ -65,9 +65,9 @@ Instala um pacote `.cipkg` ou **atualiza** um plugin instalado para a versão do
 | `<package.cipkg>` | Caminho do ficheiro do pacote (os caminhos relativos são resolvidos em relação à pasta atual). |
 | `--allow-unverified` | Aceita um pacote não assinado ou assinado por uma chave que não é fidedigna para esta instalação, a menos que o servidor exija assinaturas fidedignas (`ContextIndex:Plugins:Signing:RequireTrustedSignature`). |
 
-O pacote é verificado exatamente como um carregamento na aplicação Web: limite de tamanho, manifesto, SHA-256 de cada ficheiro face ao manifesto,
+O pacote é verificado exatamente como um carregamento na aplicação web: limite de tamanho, manifesto, SHA-256 de cada ficheiro face ao manifesto,
 um único assembly de plugin na raiz do pacote com um identificador constante que corresponde ao manifesto, compatibilidade com este ContextIndex e
-assinatura do publicador. Em seguida, os ficheiros são movidos para `<plugins>/<plugin-id>/`. Uma aplicação Web em execução mostra o pacote imediatamente, sem
+assinatura do editor. Em seguida, os ficheiros são movidos para `<plugins>/<plugin-id>/`. Uma aplicação web em execução mostra o pacote imediatamente, sem
 reiniciar.
 
 Saída em caso de êxito:
@@ -93,15 +93,15 @@ Todos com código de saída `2`; um pacote rejeitado é registado no registo de 
 | Mensagem | Causa e solução |
 |---|---|
 | <span class="ci-msg">error: '&lt;path&gt;' does not exist.</span> | Caminho de ficheiro incorreto. |
-| <span class="ci-msg">error: Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.</span> | Defina `ContextIndex__Plugins__Enabled=true` para a CLI **e** para a aplicação Web. |
-| <span class="ci-msg">error: Validation failed: package: The package is not signed. Trust the publisher's key or allow unverified packages under Administration → Plugins first.</span> | Pacote não assinado. Confie no publicador, permita pacotes não verificados ou utilize `--allow-unverified`. |
+| <span class="ci-msg">error: Plugin loading is disabled (ContextIndex:Plugins:Enabled = false). Enable it in the deployment configuration first.</span> | Defina `ContextIndex__Plugins__Enabled=true` para a CLI **e** para a aplicação web. |
+| <span class="ci-msg">error: Validation failed: package: The package is not signed. Trust the publisher's key or allow unverified packages under Administration → Plugins first.</span> | Pacote não assinado. Confie no editor, permita pacotes não verificados ou utilize `--allow-unverified`. |
 | <span class="ci-msg">… The package is signed by an untrusted publisher key &lt;fingerprint&gt;. …</span> | Como acima, para uma assinatura com uma chave desconhecida. |
 | <span class="ci-msg">… Only packages signed by a trusted publisher can be installed (ContextIndex:Plugins:Signing:RequireTrustedSignature). …</span> | O servidor aceita apenas assinaturas fidedignas; `--allow-unverified` não resolve. |
-| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | O pacote foi alterado ou está danificado. Obtenha-o novamente junto do publicador. |
+| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | O pacote foi alterado ou está danificado. Obtenha-o novamente junto do editor. |
 | <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | O plugin necessita de outra versão da API de plugins ou do ContextIndex. |
 | <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | Um ficheiro danificado ou demasiado grande. |
 | <span class="ci-msg">… The manifest lists '&lt;file&gt;', which is not in the package.</span>, <span class="ci-msg">'&lt;file&gt;' does not match the SHA-256 in the manifest.</span>, <span class="ci-msg">'&lt;file&gt;' is in the package but not listed in the manifest's files.</span> | O pacote não corresponde ao respetivo manifesto. |
-| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> e as restantes verificações de assemblies | Não é um pacote de plugin válido; contacte o publicador. |
+| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> e as restantes verificações de assemblies | Não é um pacote de plugin válido; contacte o editor. |
 | <span class="ci-msg">… The folder for this plugin id already exists in the plugins directory and does not contain this plugin. Remove it first.</span> | Uma pasta alheia com o identificador do plugin está a impedir a instalação. |
 
 ## plugins uninstall {#plugins-uninstall}
@@ -112,7 +112,7 @@ mantidos, pelo que a reinstalação restaura um plugin licenciado.
 | Saída | Significado |
 |---|---|
 | <span class="ci-msg">The plugin was removed and deactivated without a restart. Its license and protected data are kept.</span> | Concluído. |
-| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Reinicie a aplicação Web para o descarregar da memória. |
+| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Reinicie a aplicação web para o descarregar da memória. |
 
 | Erro (código de saída `2`) | Causa |
 |---|---|
@@ -138,6 +138,6 @@ contextindex plugins install .\acme-proto-1.2.0.cipkg
 
 ## Páginas relacionadas {#related-pages}
 
-- [Plugins](../administration/plugins.mdx): aprovação, publicadores fidedignos e licenças na aplicação Web.
+- [Plugins](../administration/plugins.mdx): aprovação, editores fidedignos e licenças na aplicação web.
 - [SDK de plugins](../developer-guide/plugin-sdk.md): criação e assinatura de pacotes (programadores de plugins autorizados).
 - [Referência da CLI](./index.md).

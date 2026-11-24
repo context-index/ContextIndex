@@ -145,7 +145,7 @@ apresenta sobretudo tamanhos, latências, versões, números de linha e carimbos
   da esquerda para a direita (`direction: ltr; unicode-bidi: isolate`). Acrescente `ci-ltr` a outros elementos que não devam ser reordenados. Os excertos
   de pesquisa e as linhas dos documentos usam `unicode-bidi: plaintext`, para que cada linha assuma a direção do seu próprio texto.
 - **Sem espaçamento entre letras** no texto árabe: separaria as letras ligadas. `css/rtl.css` define `letter-spacing: 0` para
-  tudo exceto código e `ci-mono`, e linhas ligeiramente mais altas. O logótipo tipográfico «ContextIndex» mantém-se em carateres latinos e conserva o seu espaçamento.
+  tudo exceto código e `ci-mono`, e linhas ligeiramente mais altas. O logótipo tipográfico «ContextIndex» mantém-se em caracteres latinos e conserva o seu espaçamento.
 - **Os gráficos e os grafos** mantêm os eixos e a disposição da esquerda para a direita; as legendas, barras de ferramentas e etiquetas seguem a página.
 
 `css/rtl.css` contém apenas o que as propriedades lógicas não conseguem expressar. É carregado após os estilos com âmbito limitado aos componentes.
@@ -154,7 +154,7 @@ apresenta sobretudo tamanhos, latências, versões, números de linha e carimbos
 
 Os tipos de letra estão alojados localmente em `src/ContextIndex.Web/wwwroot/fonts` (SIL Open Font License 1.1, ficheiros de licença `OFL-*.txt`); a
 interface não carrega nada de um serviço de tipos de letra. `css/fonts.css` declara-os com um `unicode-range`, pelo que o navegador transfere um subconjunto
-apenas quando uma página contém os respetivos carateres.
+apenas quando uma página contém os respetivos caracteres.
 
 | Tipo de letra | Subconjuntos | Utilização |
 |---|---|---|
@@ -178,7 +178,7 @@ Os outros sistemas de escrita recorrem aos tipos de letra do sistema. O texto qu
 - **Francês, espanhol, português, grego e turco** usam o registo formal (vous, usted, a terceira pessoa «Selecione»/«pode»,
   εσείς, siz). **Árabe** usa o árabe-padrão moderno na segunda pessoa do singular masculino (botões com nomes verbais: حذف، حفظ).
   `pt` usa vocabulário do português europeu. **Turco**: nunca acrescente um sufixo de caso a um marcador de posição; reformule a frase.
-- Os textos que o utilizador envia a um assistente de IA (prompts sugeridos para conversas, o prompt gerado para pgvector) podem dirigir-se ao assistente
+- Os textos que o utilizador envia a um assistente de IA (prompts sugeridos no chat, o prompt gerado para o pgvector) podem dirigir-se ao assistente
   de forma informal.
 - Pontuação do idioma: espanhol `¿…?`, grego `;` como ponto de interrogação, árabe `؟ ؛ ،`, francês com espaço inseparável antes de
   `: ; ? !` nos textos da interface, «…» onde o inglês o utiliza.
@@ -216,7 +216,7 @@ tradução. Consulte [A referência da API](#the-api-reference).
    licença.
 4. Para um idioma da direita para a esquerda, verifique as [regras da direita para a esquerda](#right-to-left-arabic) e amplie `css/rtl.css` se necessário.
    As exceções de formatação (algarismos, calendário) devem ser colocadas em `UiLanguages.FormattingCulture`.
-5. Atualize as expectativas de `LanguageTests` (a lista de idiomas, os nomes nativos e as bandeiras) e execute os testes Web e E2E.
+5. Atualize as expectativas de `LanguageTests` (a lista de idiomas, os nomes nativos e as bandeiras) e execute os testes web e E2E.
 6. O site de documentação tem a sua própria lista de idiomas (`LOCALES` em `website/docusaurus.config.ts`); consulte
    [Traduzir páginas](./documentation.md#translating-pages).
 
@@ -252,4 +252,4 @@ A referência da API em `/api/docs` (Scalar) segue o idioma da interface do pedi
 - [Sistema de design](./design-system.md): tokens, componentes e regras da interface.
 - [Documentação e capturas de ecrã](./documentation.md): o site de documentação e as suas traduções.
 - [Testes](./testing.md): executar os conjuntos de testes.
-- [Contribuir e publicar versões](./contributing.md).
+- [Contribuições e versões](./contributing.md).
