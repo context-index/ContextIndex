@@ -1,0 +1,266 @@
+using static ContextIndex.Web.Tests.Dom;
+using AngleSharp.Dom;
+using System.Globalization;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Web.Components.Layout;
+using ContextIndex.Web.Components.UI;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.Web.Tests;
+
+/// <summary>
+/// The Help icon of the top bar and the Documentation entry of the user menu (<see cref="DocumentationLinks"/>): every mapped docs page
+/// exists in <c>website/docs</c>, every screen with the top bar has a page, the address follows the screen and the UI language, and an
+/// empty <c>ContextIndex:Documentation:BaseUrl</c> hides both.
+/// </summary>
+public sealed class DocumentationLinksTests : IAsyncDisposable
+{
+    private const string Site = DocumentationOptions.DefaultBaseUrl;
+
+    private readonly BunitContext context = TestHost.Create();
+    private readonly CultureInfo previousUi = CultureInfo.CurrentUICulture;
+    private readonly CultureInfo previous = CultureInfo.CurrentCulture;
+
+    private static string DocsRoot => Path.Combine(TestHost.RepositoryRoot(), "website", "docs");
+
+    /// <summary>Screens with the top bar that have no page of their own: the help opens the start page of the site.</summary>
+    private static readonly string[] WithoutPage = ["/ui-kit"];
+
+    public static TheoryData<string> MappedPages() => new(DocumentationLinks.Pages.Select(p => p.Page).Distinct());
+
+    // ------------------------------------------------------------------ the map against the docs site
+
+    [Theory]
+    [MemberData(nameof(MappedPages))]
+    public void Every_mapped_page_exists_in_the_docs_site(string page)
+    {
+        var candidates = new[] { page + ".md", page + ".mdx", Path.Combine(page, "index.md"), Path.Combine(page, "index.mdx") }
+            .Select(c => Path.Combine(DocsRoot, c.Replace('/', Path.DirectorySeparatorChar)))
+            .ToList();
+        var file = candidates.FirstOrDefault(File.Exists);
+        Assert.True(file is not null, $"No docs page for '{page}': expected one of {string.Join(", ", candidates)}");
+
+        // The address is the file's path: a "slug:" or "id:" in the front matter would move the page away from the link.
+        var frontMatter = Regex.Match(File.ReadAllText(file), @"\A---\r?\n(.*?)\r?\n---", RegexOptions.Singleline);
+        Assert.True(frontMatter.Success, $"{file} has no front matter");
+        Assert.DoesNotMatch(new Regex(@"^(slug|id)\s*:", RegexOptions.Multiline), frontMatter.Groups[1].Value);
+    }
+
+    [Fact]
+    public void Every_entry_of_the_side_navigation_has_a_docs_page()
+    {
+        var missing = NavCatalog.Sections.SelectMany(s => s.Entries).Where(e => DocumentationLinks.Find(e.Href) is null).Select(e => e.Href).ToList();
+        Assert.True(missing.Count == 0, "Side navigation entries without a docs page in DocumentationLinks.Pages: " + string.Join(", ", missing));
+    }
+
+    [Fact]
+    public void Every_screen_with_the_top_bar_has_a_docs_page()
+    {
+        // The routable components of the web interface except the sign-in, setup and error pages (AuthLayout: no top bar).
+        var routes = typeof(MainLayout).Assembly.GetTypes()
+            .Where(t => t.GetCustomAttribute<LayoutAttribute>()?.LayoutType != typeof(AuthLayout))
+            .SelectMany(t => t.GetCustomAttributes<RouteAttribute>())
+            .Select(r => Regex.Replace(r.Template, @"\{[^}]+\}", "x"))
+            .Distinct()
+            .ToList();
+        Assert.Contains("/admin/models", routes);
+        var missing = routes.Where(r => DocumentationLinks.Find(r) is null && !WithoutPage.Contains(r)).ToList();
+        Assert.True(missing.Count == 0, "Screens without a docs page in DocumentationLinks.Pages: " + string.Join(", ", missing));
+        Assert.All(WithoutPage, r => Assert.Contains(r, routes));
+    }
+
+    [Fact]
+    public void More_specific_routes_come_before_their_parents()
+    {
+        // The first match wins: "admin/database-connections" must not be shadowed by a route it starts with.
+        var pages = DocumentationLinks.Pages;
+        for (var i = 0; i < pages.Count; i++)
+            for (var j = i + 1; j < pages.Count; j++)
+                Assert.False(pages[i].Owns(pages[j].Route), $"'{pages[j].Route}' is below '{pages[i].Route}', which comes first: it never matches");
+        Assert.Equal(pages.Count, pages.Select(p => p.Route).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+    }
+
+    // ------------------------------------------------------------------ addresses
+
+    [Theory]
+    [InlineData("", "en", "https://context-index.github.io/ContextIndex/docs/user-guide/overview")]
+    [InlineData("admin/models", "en", "https://context-index.github.io/ContextIndex/docs/user-guide/models-and-embeddings")]
+    [InlineData("admin/models?tab=catalog#profiles", "de", "https://context-index.github.io/ContextIndex/de/docs/user-guide/models-and-embeddings")]
+    [InlineData("projects/7/statistics", "ar", "https://context-index.github.io/ContextIndex/ar/docs/user-guide/projects")]
+    [InlineData("search?q=order", "fr", "https://context-index.github.io/ContextIndex/fr/docs/user-guide/search")]
+    [InlineData("documents/42", "it", "https://context-index.github.io/ContextIndex/it/docs/user-guide/search")]
+    [InlineData("chat/0b9c4b8e-3b7f-4a52-9f43-1d7a2f6e0c11", "es", "https://context-index.github.io/ContextIndex/es/docs/user-guide/ai-chat")]
+    [InlineData("admin/users", "pt", "https://context-index.github.io/ContextIndex/pt/docs/administration/users-and-access")]
+    [InlineData("admin/settings", "el", "https://context-index.github.io/ContextIndex/el/docs/administration/settings")]
+    [InlineData("monitoring/system", "tr", "https://context-index.github.io/ContextIndex/tr/docs/user-guide/system-monitor")]
+    [InlineData("admin/database-connections", "en", "https://context-index.github.io/ContextIndex/docs/administration/database-connections")]
+    [InlineData("admin/database", "en", "https://context-index.github.io/ContextIndex/docs/administration/database")]
+    [InlineData("ui-kit", "en", "https://context-index.github.io/ContextIndex/")]
+    [InlineData("ui-kit", "de", "https://context-index.github.io/ContextIndex/de/")]
+    public void The_address_follows_the_screen_and_the_language(string path, string culture, string expected) =>
+        Assert.Equal(expected, DocumentationLinks.For(Site, path, CultureInfo.GetCultureInfo(culture)));
+
+    [Theory]
+    [InlineData("https://docs.example.org", "https://docs.example.org/de/docs/user-guide/projects")]
+    [InlineData("https://docs.example.org/contextindex", "https://docs.example.org/contextindex/de/docs/user-guide/projects")]
+    [InlineData("  https://docs.example.org/contextindex//?x=1#top ", "https://docs.example.org/contextindex/de/docs/user-guide/projects")]
+    [InlineData("http://intranet.local:8080/docs-mirror/", "http://intranet.local:8080/docs-mirror/de/docs/user-guide/projects")]
+    public void Any_base_address_works_with_or_without_a_trailing_slash(string baseUrl, string expected) =>
+        Assert.Equal(expected, DocumentationLinks.For(baseUrl, "projects", CultureInfo.GetCultureInfo("de-CH")));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("docs.example.org")]
+    [InlineData("/docs")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("ftp://docs.example.org/")]
+    public void Without_a_valid_base_address_there_is_no_link(string? baseUrl)
+    {
+        Assert.Null(DocumentationLinks.For(baseUrl, "projects", CultureInfo.GetCultureInfo("en")));
+        Assert.Null(DocumentationLinks.StartPage(baseUrl, CultureInfo.GetCultureInfo("en")));
+    }
+
+    [Fact]
+    public void The_default_is_the_project_site_and_an_empty_value_turns_it_off()
+    {
+        Assert.Equal("https://context-index.github.io/ContextIndex/", new ContextIndexOptions().Documentation.BaseUrl);
+
+        var options = new ContextIndexOptions();
+        new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["ContextIndex:Documentation:BaseUrl"] = "" }).Build()
+            .GetSection(ContextIndexOptions.SectionName).Bind(options);
+        Assert.Equal("", options.Documentation.BaseUrl);
+        Assert.Null(DocumentationLinks.For(options.Documentation.BaseUrl, "projects", CultureInfo.GetCultureInfo("en")));
+    }
+
+    // ------------------------------------------------------------------ the Help icon
+
+    [Theory]
+    [InlineData("admin/models", "en", "https://context-index.github.io/ContextIndex/docs/user-guide/models-and-embeddings",
+        "Help: documentation for this page", "(opens in a new tab)")]
+    [InlineData("projects", "de", "https://context-index.github.io/ContextIndex/de/docs/user-guide/projects",
+        "Hilfe: Dokumentation zu dieser Seite", "(öffnet in einem neuen Tab)")]
+    [InlineData("chat", "ar", "https://context-index.github.io/ContextIndex/ar/docs/user-guide/ai-chat",
+        "المساعدة: توثيق هذه الصفحة", "(يُفتح في علامة تبويب جديدة)")]
+    [InlineData("admin/users", "pt", "https://context-index.github.io/ContextIndex/pt/docs/administration/users-and-access",
+        "Ajuda: documentação desta página", "(abre num novo separador)")]
+    public void Help_icon_opens_the_page_of_the_screen_in_a_new_tab(string path, string culture, string href, string title, string newTab)
+    {
+        UseCulture(culture);
+        Navigate(path);
+        var cut = context.Render<HelpLink>(p => p.Add(c => c.BaseUrl, Site));
+
+        var link = One(cut, "a[data-testid=help-link]");
+        Assert.Equal(href, link.GetAttribute("href"));
+        Assert.Equal("_blank", link.GetAttribute("target"));
+        Assert.Equal("noopener noreferrer", link.GetAttribute("rel"));
+        Assert.Equal(title, link.GetAttribute("title"));
+        Assert.Equal($"{title} {newTab}", link.GetAttribute("aria-label"));
+        // Looks like the theme toggle next to it: a secondary icon button with the question mark (the glyph is not mirrored in Arabic).
+        Assert.Contains("ci-btn-secondary", link.ClassName, StringComparison.Ordinal);
+        Assert.Contains("ci-btn-icon", link.ClassName, StringComparison.Ordinal);
+        Assert.Equal(Icons.Help, One(cut, "a[data-testid=help-link] svg path").GetAttribute("d"));
+    }
+
+    [Fact]
+    public void Help_icon_follows_the_navigation()
+    {
+        UseCulture("en");
+        Navigate("search");
+        var cut = context.Render<HelpLink>(p => p.Add(c => c.BaseUrl, Site));
+        Assert.Equal(Site + "docs/user-guide/search", One(cut, "a[data-testid=help-link]").GetAttribute("href"));
+
+        Navigate("admin/audit");
+        cut.WaitForAssertion(() =>
+            Assert.Equal(Site + "docs/administration/security-and-audit", One(cut, "a[data-testid=help-link]").GetAttribute("href")));
+
+        Navigate("ui-kit");
+        cut.WaitForAssertion(() => Assert.Equal(Site, One(cut, "a[data-testid=help-link]").GetAttribute("href")));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("not a url")]
+    public void Help_icon_is_hidden_without_a_documentation_address(string? baseUrl)
+    {
+        UseCulture("en");
+        Navigate("projects");
+        var cut = context.Render<HelpLink>(p => p.Add(c => c.BaseUrl, baseUrl));
+        Assert.Empty(All(cut, "[data-testid=help-link]"));
+        Assert.Equal("", cut.Markup.Trim());
+    }
+
+    // ------------------------------------------------------------------ the user menu
+
+    [Theory]
+    [InlineData("en", "https://context-index.github.io/ContextIndex/", "Documentation")]
+    [InlineData("de", "https://context-index.github.io/ContextIndex/de/", "Dokumentation")]
+    [InlineData("ar", "https://context-index.github.io/ContextIndex/ar/", "التوثيق")]
+    [InlineData("tr", "https://context-index.github.io/ContextIndex/tr/", "Dokümantasyon")]
+    public void User_menu_opens_the_documentation_start_page(string culture, string href, string label)
+    {
+        UseCulture(culture);
+        var cut = context.Render<UserMenu>(p => p.Add(c => c.UserName, "alice").Add(c => c.DocumentationBaseUrl, Site));
+        One(cut, "[data-testid=user-menu]").Click();
+
+        var entry = One(cut, "a[data-testid=menu-documentation]");
+        Assert.Equal(href, entry.GetAttribute("href"));
+        Assert.Equal("_blank", entry.GetAttribute("target"));
+        Assert.Equal("noopener noreferrer", entry.GetAttribute("rel"));
+        Assert.Equal("menuitem", entry.GetAttribute("role"));
+        Assert.Equal(label, entry.QuerySelector(".ci-menu-item-text > span")!.ChildNodes[0].TextContent.Trim());
+        Assert.NotNull(entry.QuerySelector(".ci-sr-only"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void User_menu_has_no_documentation_entry_without_an_address(string? baseUrl)
+    {
+        UseCulture("en");
+        var cut = context.Render<UserMenu>(p => p.Add(c => c.UserName, "alice").Add(c => c.DocumentationBaseUrl, baseUrl));
+        One(cut, "[data-testid=user-menu]").Click();
+        Assert.NotEmpty(All(cut, "[data-testid=menu-release-notes]"));
+        Assert.Empty(All(cut, "[data-testid=menu-documentation]"));
+    }
+
+    // ------------------------------------------------------------------ the top bar
+
+    [Fact]
+    public void Top_bar_shows_the_help_icon_between_the_theme_and_the_user_menu()
+    {
+        UseCulture("en");
+        context.Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+        Navigate("admin/models");
+        var cut = context.Render<TopBar>(p => p.Add(c => c.Crumbs, [new Crumb("AI"), new Crumb("Models")]).Add(c => c.UserName, "alice")
+            .Add(c => c.DocumentationBaseUrl, Site));
+        var tools = One(cut, ".ci-topbar-tools").Children.Select(e => e.GetAttribute("data-testid") ?? e.ClassName).ToList();
+        var help = tools.IndexOf("help-link");
+        Assert.True(help > tools.IndexOf("theme-toggle") && help >= 0, string.Join(", ", tools));
+        Assert.Equal(Site + "docs/user-guide/models-and-embeddings", One(cut, "[data-testid=help-link]").GetAttribute("href"));
+
+        var hidden = context.Render<TopBar>(p => p.Add(c => c.Crumbs, [new Crumb("AI")]).Add(c => c.UserName, "alice").Add(c => c.DocumentationBaseUrl, ""));
+        Assert.Empty(All(hidden, "[data-testid=help-link]"));
+    }
+
+    private void Navigate(string path) => context.Services.GetRequiredService<NavigationManager>().NavigateTo("http://localhost/" + path);
+
+    private static void UseCulture(string code)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(code);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        CultureInfo.CurrentUICulture = previousUi;
+        CultureInfo.CurrentCulture = previous;
+        await context.DisposeAsync();
+    }
+}

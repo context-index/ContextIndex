@@ -1,6 +1,6 @@
 @inject IStringLocalizer<SharedResource> L
 @* Signed-in user: profile, API keys, the developers page (the API's URL and docs, MCP), release notes ("What's new", with a dot after an
-   upgrade) and sign-out (POST with an antiforgery token). *@
+   upgrade), the documentation site (new tab) and sign-out (POST with an antiforgery token). *@
 <Menu AriaLabel="@(HasNews ? L["UserMenuForWithNews", UserName] : L["UserMenuFor", UserName])" Title="@UserName" TestId="user-menu" TriggerClass="ci-user-trigger">
     <Trigger>
         <span class="ci-user-avatar">
@@ -33,6 +33,12 @@
                 }
             </span>
         </MenuItem>
+        @if (DocumentationStart is { } documentation)
+        {
+            <MenuItem Href="@documentation" Icon="@Icons.Book" target="_blank" rel="noopener noreferrer" data-testid="menu-documentation">
+                @L["UserMenuDocumentation"]<span class="ci-sr-only"> @L["ChatOpensInNewTab"]</span>
+            </MenuItem>
+        }
         <MenuItem Type="submit" Icon="@Icons.Logout" form="ci-logout-form">@L["SignOut"]</MenuItem>
     </ChildContent>
 </Menu>
@@ -46,4 +52,8 @@
     [Parameter] public string? Role { get; set; }
     /// <summary>The release notes of the installed version are not opened yet: a dot on the avatar and "New" at the menu entry.</summary>
     [Parameter] public bool HasNews { get; set; }
+    /// <summary>Address of the documentation site: an entry that opens its start page in the user's language (new tab); empty: no entry.</summary>
+    [Parameter] public string? DocumentationBaseUrl { get; set; }
+
+    private string? DocumentationStart => DocumentationLinks.StartPage(DocumentationBaseUrl, System.Globalization.CultureInfo.CurrentUICulture);
 }
