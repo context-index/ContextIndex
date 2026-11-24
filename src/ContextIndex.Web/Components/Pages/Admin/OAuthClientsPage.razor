@@ -46,7 +46,6 @@
                 <DataTable Items="clients" Caption="@L["OAuthRegisteredClients"]" MinWidth="320px" Loading="loading">
                     <HeaderContent>
                         <SortHeader Title="@L["DisplayName"]" SortBy="c => c.DisplayName" />
-                        <SortHeader Title="@L["OAuthClientId"]" SortBy="c => c.ClientId" Class="ci-col-md" />
                         <th scope="col">@L["OAuthRedirectUris"]</th>
                         <SortHeader Title="@L["Created"]" SortBy="c => c.CreatedAt" Class="ci-col-lg" />
                         <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
@@ -58,9 +57,8 @@
                             {
                                 <Badge Tone="Tone.Warning" Variant="BadgeVariant.Dashed">@L["OAuthDynamicClient"]</Badge>
                             }
-                            <div class="ci-cell-sub ci-merge-md"><Truncated Text="@context.ClientId" Mono="true" /></div>
+                            <div class="ci-cell-sub"><Truncated Text="@context.ClientId" Mono="true" /></div>
                         </td>
-                        <td class="ci-col-md"><Truncated Text="@context.ClientId" Mono="true" MaxWidth="24ch" Class="ci-small" /></td>
                         <td>
                             @foreach (var uri in context.RedirectUris)
                             {
