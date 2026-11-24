@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Explainer highlight</title>
+<link rel="stylesheet" href="../_showcase.css">
+<link rel="stylesheet" href="styles.css">
+<style>
+    /* One frame of an explainer-video highlight (Docs/DocsHighlights.cs): the composed documentation picture (shot.html without
+       numbers, in an iframe) seen through a camera, with one element emphasised. Every moving part is a pure function of the time
+       given to window.renderAt(t), so the frames are deterministic. The frame is 960 x 540 CSS px, rendered at 2x (1920 x 1080). */
+    html, body { margin: 0; width: 960px; height: 540px; overflow: hidden; }
+    #frame { position: relative; width: 960px; height: 540px; overflow: hidden; isolation: isolate; background: var(--backdrop, var(--bg)); }
+    .hl-badge, .cursor, .caption { z-index: 3; }
+    #frame .grain { z-index: 0; }
+    #world { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; z-index: 1; background: transparent; }
+    #fx { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: visible; }
+    .hl-badge {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        width: 30px; height: 30px;
+        margin: -15px 0 0 -15px;
+        border-radius: 999px;
+        background: var(--badge-gloss, none), var(--badge-fill);
+        color: var(--badge-ink);
+        font: 700 16px/1 "Inter", system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
+        box-shadow: 0 0 0 2.5px var(--badge-ring), 0 3px 6px rgba(6, 40, 36, 0.25), 0 8px 18px -4px rgba(11, 127, 112, 0.55);
+    }
+    .cursor { position: absolute; width: 26px; height: 32px; margin: -2px 0 0 -3px; transform-origin: 3px 2px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+    .caption {
+        position: absolute;
+        left: 50%;
+        bottom: 26px;
+        transform: translateX(-50%);
+        padding: 9px 16px;
+        border-radius: 12px;
+        background: rgba(15, 20, 32, 0.82);
+        color: #fff;
+        font: 500 15px/1.3 "Inter", "Noto Sans Arabic", system-ui, sans-serif;
+        white-space: nowrap;
+        box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(8px);
+    }
+    :root[data-theme="dark"] .caption { background: rgba(242, 244, 248, 0.92); color: #0F1420; }
+</style>
+</head>
+<body>
+<div id="frame"><div class="grain"></div><iframe id="world" scrolling="no"></iframe><svg id="fx"></svg></div>
+<script type="module" src="highlight.js"></script>
+</body>
+</html>
