@@ -1,0 +1,205 @@
+---
+title: "Sign-in methods"
+description: "Who needs a second factor, which methods are allowed, remembered devices, the SMS provider, passkeys behind a reverse proxy, and what is audited."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Sign-in methods** decides how local accounts sign in beyond their password: two-step verification with an authenticator app, a
+passkey, or a code by e-mail or SMS, and passwordless sign-in with a passkey or a link by e-mail. Open it in the sidebar under
+**Administration → Sign-in methods** (address `/admin/sign-in`). Only administrators see it. The page reads
+<span class="ci-ui">Two-step verification, passkeys and sign-in links for local accounts.</span>
+
+What users see and do (the second step, adding methods in their profile): [Signing in and account security](../user-guide/signing-in).
+
+:::info[Local accounts only]
+
+<span class="ci-ui">Applies to local accounts only. Accounts of the identity provider sign in there; API keys and OAuth tokens of MCP
+clients are not affected.</span> For single sign-on accounts, configure multi-factor authentication at the identity provider.
+
+:::
+
+<Screenshot
+  name="sign-in-methods/page"
+  pending
+  alt="The Sign-in methods page: Save and Discard changes, who needs a second factor, the allowed methods and the SMS provider"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'requirement'},
+    {n: 3, region: 'methods'},
+    {n: 4, region: 'sms'},
+  ]}
+/>
+
+1. <span class="ci-ui">Save</span> and <span class="ci-ui">Discard changes</span>. Changes apply when saved: <span class="ci-ui">The sign-in
+   policy was saved.</span>
+2. <span class="ci-ui">Who needs a second factor</span> and remembered devices ([below](#who-needs-a-second-factor)).
+3. <span class="ci-ui">Allowed methods</span> ([below](#allowed-methods)).
+4. <span class="ci-ui">SMS provider</span> ([below](#sms-provider)).
+
+## The methods {#the-methods}
+
+| Method | Kind | Default | Needs |
+|---|---|---|---|
+| <span class="ci-ui">Authenticator app</span> (TOTP) | second factor | allowed | nothing; works offline |
+| <span class="ci-ui">Passkey</span> (WebAuthn / FIDO2) | sign-in without a password, or second factor | allowed | HTTPS with a host name, or `http://localhost` ([below](#passkeys-behind-a-reverse-proxy)) |
+| <span class="ci-ui">Code by e-mail</span> | second factor | allowed | working e-mail: set up and successfully tested under [Notifications](./notifications#e-mail-smtp) |
+| <span class="ci-ui">Sign-in links by e-mail</span> | sign-in without a password (replaces the password, not the second factor) | **off** | working e-mail and a public address of the server |
+| <span class="ci-ui">Code by SMS</span> | second factor | **off** | an [SMS provider](#sms-provider) whose last test SMS succeeded |
+
+**Recovery codes** are always accepted instead of a second factor and cannot be turned off ([Password recovery](./password-recovery)).
+
+## Who needs a second factor {#who-needs-a-second-factor}
+
+<span class="ci-ui">Accounts without a required second factor set one up at their next sign-in.</span>
+
+| Option | Meaning |
+|---|---|
+| <span class="ci-ui">Optional</span> (default) | <span class="ci-ui">Users decide. A second factor they set up is always asked.</span> |
+| <span class="ci-ui">Administrators</span> | <span class="ci-ui">Administrators must use a second factor other than SMS.</span> |
+| <span class="ci-ui">Everyone</span> | <span class="ci-ui">Every local account must use a second factor.</span> |
+
+An account without a required factor is guided to <span class="ci-ui">Set up two-step verification</span> at its next sign-in. Until it
+has one, that browser session reaches only the setup page and sign-out; the HTTP API, MCP and the interactive pages answer `403` for the
+session. Below the options: <span class="ci-ui">Local accounts with a second factor: … of ….</span>
+
+**Why SMS never counts for administrators.** SMS is the weakest factor: numbers can be taken over (SIM swapping) and messages
+intercepted. An administrator therefore always needs an authenticator app, a passkey or codes by e-mail: an administrator cannot add SMS
+as the only factor and cannot remove the last factor besides SMS
+(<span class="ci-msg">Administrators need another second factor (authenticator app, passkey or e-mail code) besides SMS.</span>).
+
+<span class="ci-ui">Remember devices (days)</span>: <span class="ci-ui">0 turns "Remember this device" off. At most 90 days.</span> Default
+0. With a value, the second step offers <span class="ci-ui">Remember this device for … days</span>: the browser then skips the second
+step for that time. The remembered device is ignored again when you lower or turn off the value, after any password reset, after an
+administrator reset of the user's methods, when the user forgets their remembered devices or removes a second factor.
+
+## Allowed methods {#allowed-methods}
+
+<span class="ci-ui">Methods users may set up and use. Recovery codes are always accepted instead of a second factor.</span>
+
+| Switch | Hint |
+|---|---|
+| <span class="ci-ui">Authenticator app</span> | <span class="ci-ui">Codes of an app on the phone (TOTP). Works offline.</span> |
+| <span class="ci-ui">Passkey</span> | <span class="ci-ui">Phishing-resistant sign-in with the device's screen lock or a security key. Needs HTTPS or localhost.</span> |
+| <span class="ci-ui">Code by e-mail</span> | <span class="ci-ui">6-digit codes by e-mail, valid 10 minutes.</span> Without working e-mail: <span class="ci-ui">Needs working e-mail (set up and tested in Notifications).</span> with a link to the <span class="ci-ui">E-mail settings</span>. |
+| <span class="ci-ui">Code by SMS</span> | <span class="ci-ui">The weakest factor (SIM swapping, interception). Never the only second factor of administrators.</span> |
+| <span class="ci-ui">Sign-in links by e-mail</span> | <span class="ci-ui">Passwordless sign-in with a single-use link (15 minutes) that works only in the browser that asked for it.</span> Without working e-mail or a public address: <span class="ci-ui">Needs working e-mail and a public address of this server.</span> |
+
+Turning a kind off stops its use at once: methods of that kind that users set up are no longer offered.
+
+| Message | Cause |
+|---|---|
+| <span class="ci-msg">SMS cannot be the only allowed second factor: allow authenticator apps, passkeys or e-mail codes as well.</span> | Only SMS is allowed. |
+| <span class="ci-msg">Allow at least one second factor to require one.</span> | A second factor is required, but no kind is allowed. |
+
+### How the methods work {#how-the-methods-work}
+
+| Method | Details |
+|---|---|
+| Authenticator app | RFC 6238: HMAC-SHA1, 6 digits, 30-second steps. The codes of the previous, current and next step are accepted (±30 seconds of clock drift), and each code works once. The 160-bit key is stored encrypted with the installation's Data Protection keys, never shown again and never audited. The QR code is generated on the server. |
+| Passkey | WebAuthn with user verification required (screen lock, PIN, biometrics); only public keys are stored. Discoverable passkeys sign in without a user name. A passkey sign-in is complete: no further factor is asked. |
+| Code by e-mail | 6 random digits, valid 10 minutes, used once, at most 5 guesses per code; a new code replaces the previous one; at most one code per 30 seconds and 5 per 15 minutes per method. Sent directly in the [e-mail layout](./notifications#e-mail-layout), never through the notification outbox or its delivery log. |
+| Code by SMS | Like codes by e-mail, through the SMS provider. Phone numbers are stored in international format (E.164) and confirmed with a code. |
+| Sign-in link | Valid 15 minutes, used once, at most 3 per account in 15 minutes. Bound to the browser that asked for it with a random value in an HttpOnly cookie; only hashes are kept. Opening it only shows *Continue signing in*. |
+
+In the second step, wrong codes and failed passkey checks are limited to **5 per account in 15 minutes**; then the sign-in starts over.
+The second step itself must be completed within 10 minutes.
+
+## SMS provider {#sms-provider}
+
+<span class="ci-ui">Sends SMS codes. Codes by SMS are offered only after a test SMS with the current settings succeeded.</span> The page
+repeats the warning: <span class="ci-ui">SMS is the weakest second factor: numbers can be taken over (SIM swapping) and messages
+intercepted. It is off by default and never the only second factor of administrators.</span>
+
+<Screenshot
+  name="sign-in-methods/sms"
+  pending
+  alt="The SMS provider section with Twilio: account SID, sender, auth token, the test number and Send test SMS"
+  marks={[
+    {n: 1, region: 'provider'},
+    {n: 2, region: 'account'},
+    {n: 3, region: 'sender'},
+    {n: 4, region: 'token'},
+    {n: 5, region: 'test'},
+    {n: 6, region: 'result'},
+  ]}
+/>
+
+1. <span class="ci-ui">Provider</span>: <span class="ci-ui">None (SMS off)</span>, Twilio or <span class="ci-ui">HTTP gateway</span>.
+2. Twilio: <span class="ci-ui">Account SID</span> (starts with `AC`).
+3. <span class="ci-ui">Sender</span>: <span class="ci-ui">A Twilio phone number (+…) or a messaging service SID (MG…).</span>
+4. <span class="ci-ui">Auth token</span>: <span class="ci-ui">Stored encrypted. Leave empty to keep it.</span> (or <span
+   class="ci-ui">Not stored yet.</span>).
+5. <span class="ci-ui">Test number</span> and <span class="ci-ui">Send test SMS</span>.
+6. The last test: <span class="ci-ui">Last test …: sent.</span> or <span class="ci-ui">Last test … failed: …</span>
+
+For any other provider, choose <span class="ci-ui">HTTP gateway</span>:
+
+| Field | Meaning |
+|---|---|
+| <span class="ci-ui">Gateway URL</span> | An absolute `https` URL (`http` only for this machine), without user name or password. <span class="ci-ui">Placeholders:</span> `{to}` <span class="ci-ui">(the phone number) and</span> `{message}` <span class="ci-ui">(the text) are replaced.</span> |
+| <span class="ci-ui">Method</span> | POST or GET. |
+| <span class="ci-ui">Content type</span> | `application/json` or `application/x-www-form-urlencoded`. |
+| <span class="ci-ui">Authorization header (optional)</span> | The header name, for example `Authorization`. |
+| <span class="ci-ui">Header value</span> | Stored encrypted, never shown again. |
+| <span class="ci-ui">Request body (optional)</span> | A template with the same placeholders. The URL or the body must contain both. |
+
+<span class="ci-ui">Save the settings first; every change needs a new test SMS before codes by SMS are offered.</span> A changed setting
+or secret counts as untested. The Twilio auth token and the header value are encrypted with the installation's Data Protection keys and
+are never shown, returned or audited.
+
+| Message | Cause |
+|---|---|
+| <span class="ci-msg">Enter the Twilio account SID (it starts with AC).</span> | Missing or wrong account SID. |
+| <span class="ci-msg">Enter the sender as a phone number in international format or a messaging service SID (MG…).</span> | Wrong sender. |
+| <span class="ci-msg">Enter an absolute https URL without user name or password (http only for this machine).</span> | Wrong gateway URL. |
+| <span class="ci-msg">The URL or the body must contain both placeholders: the phone number and the text.</span> | A placeholder is missing. |
+| <span class="ci-msg">The test SMS could not be sent: …</span> | The provider's answer; check the credentials and the sender. |
+
+## Passkeys behind a reverse proxy {#passkeys-behind-a-reverse-proxy}
+
+Passkeys are bound to a **relying party id**: the host name of the server (or a parent domain of it). Browsers use them only in a secure
+context with a host name: HTTPS, or `http://localhost` on the machine itself. The local default `http://127.0.0.1:5184` is an IP address,
+so open `http://localhost:5184` there.
+
+On a team server behind a TLS-terminating proxy:
+
+1. Set `ContextIndex:PublicBaseUrl` (for example `https://contextindex.example.com`): the relying party id becomes its host and the only
+   allowed origin its origin. Or set `ContextIndex:Passkeys:ServerDomain` and `ContextIndex:Passkeys:Origins` explicitly; for several
+   host names of one installation, list every origin and use their common parent domain as the server domain. Never an IP address.
+2. Let the proxy forward `Host` (or `X-Forwarded-Host`) and `X-Forwarded-Proto`, and list it in `ContextIndex:TrustedProxies` or
+   `TrustedNetworks`, so that ContextIndex sees the request as HTTPS.
+3. Choose the relying party id **before** users register passkeys. Changing it later makes every registered passkey unusable.
+
+The settings are in the [configuration reference](./configuration-reference).
+
+## Administration and recovery {#administration-and-recovery}
+
+- [Users & Access](./users-and-access) shows each local account's methods and offers <span class="ci-ui">Reset sign-in methods</span>:
+  every second factor and passkey is removed, the sessions and remembered devices end, the user saves new recovery codes at the next
+  sign-in and sets up a second factor again if one is required.
+- When nobody can sign in, `contextindex reset-sign-in-methods <user>` does the same on the server ([CLI](../cli/users)).
+
+## Audit and notifications {#audit-and-notifications}
+
+Every saved change of this page is audited as `sign-in.policy-updated`, each change as `old → new`; storing or removing an SMS secret as
+`sign-in.secret-stored` / `sign-in.secret-removed` (never the value); a test SMS as `sign-in.sms-tested` with the masked number and the
+result. Sign-ins record their factors (`login.succeeded`, for example `password + totp`, `passkey`, `sign-in link + sms`,
+`password + remembered device`), and every change of a user's methods is audited as `user.sign-in-method-*`, never with a code, key or
+token. Policy changes, provider secrets and resets notify administrators like other administrative changes. The full list:
+[Security & Audit](./security-and-audit).
+
+:::note[Several web hosts and restarts]
+
+Pending codes, confirmations, sign-in links and passkey challenges are kept in the memory of the web host. A restart ends them (users
+request a new code or link). Several web hosts behind a load balancer need sticky sessions for the sign-in pages.
+
+:::
+
+## Related pages {#related-pages}
+
+- [Signing in and account security](../user-guide/signing-in): the user's side.
+- [Password recovery](./password-recovery).
+- [Users & Access](./users-and-access).
+- [Notifications](./notifications): the e-mail channel the codes and links use.
+- [Security hardening](./security-hardening).
