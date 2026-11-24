@@ -1549,6 +1549,7 @@ Type: one of `Sunday`, `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `
 | `uuid` | string, nullable | no |  |
 | `driverUuid` | string, nullable | no |  |
 | `pciAddress` | string, nullable | no |  |
+| `luid` | string, nullable | no |  |
 | `nameOrdinal` | integer (int32) | no |  |
 | `stableId` | string | no |  |
 | `vendor` | string | no |  |
@@ -1728,6 +1729,16 @@ Type: one of `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `totalLayers` | integer (int32), nullable | no |  |
 | `gpuLayers` | integer (int32), nullable | no |  |
 
+### `ModelLoadSignal` {#schema-modelloadsignal}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `outcome` | string | yes |  |
+| `choice` | string | yes |  |
+| `neededBytes` | integer (int64), nullable | no |  |
+| `gpuFit` | string, nullable | no |  |
+| `usableGpus` | integer (int32) | no |  |
+
 ### `ModelLoadState` {#schema-modelloadstate}
 
 | Property | Type | Required | Description |
@@ -1794,6 +1805,7 @@ Type: one of `Other`, `Integrated`, `Discrete`, `Virtual`, `Cpu`.
 | `forModel` | string, nullable | no |  |
 | `loadMs` | integer (int32), nullable | no |  |
 | `instanceId` | string, nullable | no |  |
+| `signal` | [`ModelLoadSignal`](#schema-modelloadsignal), nullable | no |  |
 
 ### `ModelRuntimeOverride` {#schema-modelruntimeoverride}
 
