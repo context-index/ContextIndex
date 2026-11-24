@@ -54,7 +54,7 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
             var name = shot["name"]!.GetValue<string>();
             var language = shot["language"]!.GetValue<string>();
             var theme = shot["theme"]!.GetValue<string>();
-            var relative = $"img/docs/{Path.ChangeExtension(shot["file"]!.GetValue<string>(), ".webp")}";
+            var relative = $"img/docs/{Path.ChangeExtension(shot["file"]!.GetValue<string>(), "." + options.DocsFormat)}";
             var file = Path.Combine(options.SiteDirectory, "static", relative.Replace('/', Path.DirectorySeparatorChar));
             written.Add(Path.GetFullPath(file));
 
@@ -69,7 +69,8 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
             {
                 var size = Math.Max(1000, (int)Math.Ceiling(shot["height"]!.GetValue<double>()) + 200);
                 await page.SetViewportSizeAsync(1200, Math.Min(size, 6000));
-                await page.GotoAsync($"{Composer.Origin}/templates/docs/shot.html?key={Uri.EscapeDataString(key)}");
+                var insets = options.DocsInsets?.Any(o => name.StartsWith(o, StringComparison.Ordinal)) == true ? "&insets=1" : "";
+                await page.GotoAsync($"{Composer.Origin}/templates/docs/shot.html?key={Uri.EscapeDataString(key)}&style={options.DocsStyle}{insets}");
                 await page.WaitForFunctionAsync("() => document.body.dataset.ready === 'true' || document.body.dataset.error", null,
                     new() { Timeout = 30_000 });
                 if (await page.Locator("body").GetAttributeAsync("data-error") is { } error)
@@ -98,7 +99,7 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
                 // Full colour, encoded as WebP (quality 80) by the same Chromium: smooth backdrops and shadows stay smooth (a palette
                 // PNG bands or blotches them). Quality 80 is about 40 % smaller than 92 with no visible difference in UI text, lines or
                 // shadows at device scale factor 2; every screenshot is kept, details included.
-                var optimized = Convert.FromBase64String(await page.EvaluateAsync<string>("""
+                var optimized = options.DocsFormat == "png" ? png : Convert.FromBase64String(await page.EvaluateAsync<string>("""
                     async png => {
                         const image = new Image();
                         image.src = 'data:image/png;base64,' + png;

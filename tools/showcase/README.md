@@ -86,6 +86,24 @@ capture code (`Docs/DocsScenario.cs`, `Docs/DocsPartC*.cs` or `Docs/DocsWorkspac
 use it in the page with `<Screenshot name="<area>/<shot>" marks={[{n: 1, region: '…'}, …]} />` followed by a numbered list in the same
 order, in English and in every translation (the site build fails when the marks differ from the image's).
 
+**Styles** (`--docs-style`, `templates/docs/styles.css`): `classic` (default, the published look), `aurora` (brand-tinted backdrop
+with film grain, refined window frame with layered shadows, glow rings, raised teal numbers with a white ring, leader lines from gutter
+numbers, frameless parts on a panel), `studio` (paper backdrop with a dot grid, hairline frame, flat numbers) and `spotlight` (aurora
+with everything outside the explained parts dimmed). The marker geometry is the same in every style, so the placement rules and
+`--check-markers` hold for all of them; the new styles also keep every ring at least 4 px inside the picture (a ring whose content
+reaches the edge runs just inside it) and 8 px apart from its neighbours. `--docs-insets projects/list,…` adds zoomed close-ups of the
+small marked controls of those page views under the window; `--docs-format png` writes lossless PNG instead of WebP (for reviews).
+
+```bash
+dotnet run --project tools/showcase -c Release -- --scenario docs --compose-only --work <work> --site <sample-site> --docs-style aurora --docs-format png
+```
+
+**Highlights for explainer videos** (`--docs-highlights <file.json> --out <dir>`, `Docs/DocsHighlights.cs`, `templates/docs/highlight.html`):
+one element of a capture emphasised by a spotlight, a drawn ring, pulsing rings, a glow, a clicking cursor, a camera zoom and its
+number, as 1920 × 1080 frames rendered deterministically (the template draws the frame for a given time; the generator steps the time)
+and encoded with ffmpeg to MP4 (H.264) and WebM (VP9), optionally GIF, plus key frames as PNG. The file format is in the class
+comment of `DocsHighlights`.
+
 `scripts/` holds review helpers (side-by-side gallery, WebP to PNG, crop sheets, region geometry, the text-box test); each file starts
 with its usage. Their output is never committed. The marker geometry tests run with `node --test tools/showcase/tests/markers.test.mjs`.
 

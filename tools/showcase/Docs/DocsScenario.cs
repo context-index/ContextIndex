@@ -46,6 +46,11 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         reposRoot = Path.Combine(options.WorkDirectory, "repos");
         var forbidden = new List<string> { Environment.UserName, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), options.WorkDirectory };
         var captures = Path.Combine(options.WorkDirectory, "docs-captures");
+        if (options.DocsHighlights is not null)
+        {
+            await new DocsHighlights(options, captures, log).RunAsync();
+            return;
+        }
         if (options.ComposeOnly || options.CheckMarkers)
         {
             await new DocsComposer(options, captures, log).RunAsync();
