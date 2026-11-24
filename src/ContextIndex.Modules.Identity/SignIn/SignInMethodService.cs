@@ -51,7 +51,8 @@ public sealed class SignInMethodService(
     ISmsSender sms,
     TwoFactorEnrollmentGate gate,
     PasswordRecoveryService recovery,
-    AccessScopeResolver resolver)
+    AccessScopeResolver resolver,
+    AccountThrottles throttles)
 {
     public const int MaxNameLength = 64;
     /// <summary>Methods per kind and user.</summary>
@@ -95,7 +96,7 @@ public sealed class SignInMethodService(
     public async Task<(string Token, DateTimeOffset ValidUntil)> ConfirmPasswordAsync(AccessScope scope, string? password, CancellationToken cancellationToken)
     {
         var user = await RequireUserAsync(scope);
-        if (!UserService.PasswordChangeThrottle.Allows(user.Id, DateTimeOffset.UtcNow))
+        if (!throttles.CurrentPassword.Allows(user.Id, DateTimeOffset.UtcNow))
         {
             await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = user.Id, Action = "user.reauthentication-failed", Target = user.UserName,
                 Success = false, Details = "too many wrong current passwords (5 in 15 minutes)" }, cancellationToken);
@@ -103,12 +104,12 @@ public sealed class SignInMethodService(
         }
         if (!await users.CheckPasswordAsync(user, password ?? ""))
         {
-            UserService.PasswordChangeThrottle.RecordFailure(user.Id, DateTimeOffset.UtcNow);
+            throttles.CurrentPassword.RecordFailure(user.Id, DateTimeOffset.UtcNow);
             await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = user.Id, Action = "user.reauthentication-failed", Target = user.UserName,
                 Success = false, Details = "wrong current password" }, cancellationToken);
             throw ValidationException.For("confirmPassword", ServiceMessages.WrongCurrentPassword);
         }
-        UserService.PasswordChangeThrottle.Reset(user.Id);
+        throttles.CurrentPassword.Reset(user.Id);
         return await IssueAsync(user, "current password", cancellationToken);
     }
 
@@ -161,10 +162,10 @@ public sealed class SignInMethodService(
         await RequireRoomAsync(user, SignInMethodKinds.Totp, cancellationToken);
         var label = NormalizeName(name);
         var key = pendingKeys.Get(user.Id) ?? throw ValidationException.For("code", ServiceMessages.SignInSetupExpired);
-        if (!SecondFactorService.Throttle.Allows(user.Id, DateTimeOffset.UtcNow)) throw ValidationException.For("code", ServiceMessages.SignInCodeThrottled);
+        if (!throttles.SecondFactor.Allows(user.Id, DateTimeOffset.UtcNow)) throw ValidationException.For("code", ServiceMessages.SignInCodeThrottled);
         if (AuthenticatorApp.Verify(key, code, 0, DateTimeOffset.UtcNow) is not { } step)
         {
-            SecondFactorService.Throttle.RecordFailure(user.Id, DateTimeOffset.UtcNow);
+            throttles.SecondFactor.RecordFailure(user.Id, DateTimeOffset.UtcNow);
             throw ValidationException.For("code", ServiceMessages.SignInCodeInvalid);
         }
         var method = new UserSignInMethod
@@ -253,12 +254,12 @@ public sealed class SignInMethodService(
         var user = await RequireUserAsync(scope);
         await RequireAllowedAsync(kind, cancellationToken);
         await RequireRoomAsync(user, kind, cancellationToken);
-        if (!SecondFactorService.Throttle.Allows(user.Id, DateTimeOffset.UtcNow)) throw ValidationException.For("code", ServiceMessages.SignInCodeThrottled);
+        if (!throttles.SecondFactor.Allows(user.Id, DateTimeOffset.UtcNow)) throw ValidationException.For("code", ServiceMessages.SignInCodeThrottled);
         var key = OneTimeCodeStore.Key(VerifyPurpose, user.Id, kind);
         if (codes.PendingTarget(key) is null) throw ValidationException.For("code", ServiceMessages.SignInSetupExpired);
         if (!codes.Verify(key, code, out var target) || target is null)
         {
-            SecondFactorService.Throttle.RecordFailure(user.Id, DateTimeOffset.UtcNow);
+            throttles.SecondFactor.RecordFailure(user.Id, DateTimeOffset.UtcNow);
             throw ValidationException.For("code", ServiceMessages.SignInCodeInvalid);
         }
         if (kind == SignInMethodKinds.Sms && await users.IsInRoleAsync(user, Roles.Administrator) && !await HasStrongFactorAsync(user.Id, cancellationToken))

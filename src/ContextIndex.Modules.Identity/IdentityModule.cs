@@ -29,6 +29,8 @@ public static class IdentityModule
         services.TryAddScoped<UserService>();
         services.TryAddScoped<PasswordRecoveryService>();
         services.TryAddSingleton<RecoveryCodeGate>();
+        // Limits of failed attempts per account, kept per host.
+        services.TryAddSingleton<AccountThrottles>();
         // Sign-in methods (docs/SECURITY.md, "Sign-in methods"): the policy, second factors, codes and confirmations of identity.
         services.TryAddSingleton<SignIn.SignInPolicyStore>();
         services.TryAddSingleton<SignIn.TwoFactorEnrollmentGate>();

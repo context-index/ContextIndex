@@ -128,19 +128,20 @@ public sealed partial class UpdateDownloadService(IHttpClientFactory httpClientF
             File.Move(partial, target, overwrite: true);
             partial = null;
             await File.WriteAllTextAsync(target + ".sha256", $"{hash}  {asset.Name}\n", CancellationToken.None);
-            Set(Progress with { State = DownloadState.Verified, BytesReceived = asset.SizeBytes, Sha256 = hash, Path = target, UpdatedAt = time.GetUtcNow() });
+            // Each outcome is audited before it is published (whoever sees the state finds the audit entry as well).
             await AuditAsync(actor, actorId, "updates.download-verified", $"{asset.Name} sha256 {hash}", true);
+            Set(Progress with { State = DownloadState.Verified, BytesReceived = asset.SizeBytes, Sha256 = hash, Path = target, UpdatedAt = time.GetUtcNow() });
         }
         catch (OperationCanceledException)
         {
-            Set(Progress with { State = DownloadState.Cancelled, Error = null, UpdatedAt = time.GetUtcNow() });
             await AuditAsync(actor, actorId, "updates.download-cancelled", asset.Name, true);
+            Set(Progress with { State = DownloadState.Cancelled, Error = null, UpdatedAt = time.GetUtcNow() });
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException or TimeoutException)
         {
             logger.LogWarning("Update download of {Asset} failed: {Error}", asset.Name, ex.Message);
-            Set(Progress with { State = DownloadState.Failed, Error = ex.Message, UpdatedAt = time.GetUtcNow() });
             await AuditAsync(actor, actorId, "updates.download-failed", $"{asset.Name}: {ex.Message}", false);
+            Set(Progress with { State = DownloadState.Failed, Error = ex.Message, UpdatedAt = time.GetUtcNow() });
         }
         finally
         {

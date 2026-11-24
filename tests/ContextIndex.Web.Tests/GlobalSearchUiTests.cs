@@ -43,13 +43,40 @@ public sealed class GlobalSearchUiTests : IAsyncDisposable
     /// <summary>Canned database groups; the code group can be held until the query is cancelled.</summary>
     private sealed class FakeSource : IQuickSearchSource
     {
+        private readonly object signal = new();
+
         public ConcurrentQueue<(string Query, string[] Groups, CancellationToken Token)> Calls { get; } = new();
         public volatile bool HoldCode;
+
+        /// <summary>
+        /// The first call that matches, waiting until it is made. The queries run on the thread pool, and a call that renders nothing (a held
+        /// code group) does not make a bUnit wait check again: a bUnit wait for it checked once, before the call, and then waited for a render
+        /// that never came.
+        /// </summary>
+        public (string Query, string[] Groups, CancellationToken Token) WaitForCall(Func<(string Query, string[] Groups, CancellationToken Token), bool> match)
+        {
+            var deadline = DateTime.UtcNow + Wait;
+            lock (signal)
+            {
+                while (true)
+                {
+                    foreach (var call in Calls)
+                        if (match(call)) return call;
+                    var left = deadline - DateTime.UtcNow;
+                    if (left <= TimeSpan.Zero || !Monitor.Wait(signal, left))
+                        Assert.Fail($"No matching search call within {Wait}; calls: {string.Join(", ", Calls.Select(c => $"'{c.Query}' [{string.Join(",", c.Groups)}]"))}");
+                }
+            }
+        }
 
         public async Task<IReadOnlyList<QuickSearchGroupResult>> SearchAsync(AccessScope scope, string? query, IReadOnlyCollection<string> groups, int limit,
             CancellationToken cancellationToken)
         {
-            Calls.Enqueue((query ?? "", groups.ToArray(), cancellationToken));
+            lock (signal)
+            {
+                Calls.Enqueue((query ?? "", groups.ToArray(), cancellationToken));
+                Monitor.PulseAll(signal);
+            }
             if (HoldCode && groups.Contains(QuickSearchGroups.Code)) await Task.Delay(Timeout.Infinite, cancellationToken);
             return groups.Where(g => QuickSearchService.MayView(scope, g)).Select(g => Matching(Result(g, limit), query ?? "")).ToList();
         }
@@ -257,13 +284,12 @@ public sealed class GlobalSearchUiTests : IAsyncDisposable
         var cut = Render();
         Input(cut).Focus();
         Input(cut).Input("o");
-        cut.WaitForAssertion(() => Assert.Contains(source.Calls, c => c.Query == "o" && c.Groups.Contains(QuickSearchGroups.Code)), Wait);
-        var first = source.Calls.First(c => c.Query == "o" && c.Groups.Contains(QuickSearchGroups.Code));
+        var first = source.WaitForCall(c => c.Query == "o" && c.Groups.Contains(QuickSearchGroups.Code));
         Assert.False(first.Token.IsCancellationRequested);
 
         Input(cut).Input("or");
         cut.WaitForAssertion(() => Assert.True(first.Token.IsCancellationRequested), Wait);
-        cut.WaitForAssertion(() => Assert.Contains(source.Calls, c => c.Query == "or" && c.Groups.Contains(QuickSearchGroups.Code)), Wait);
+        source.WaitForCall(c => c.Query == "or" && c.Groups.Contains(QuickSearchGroups.Code));
         // Every query of "o" was cancelled; the fast groups of "or" are shown while its code group is still running.
         Assert.All(source.Calls.Where(c => c.Query == "o"), c => Assert.True(c.Token.IsCancellationRequested));
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-group=entities] [role=option]")), Wait);

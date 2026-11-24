@@ -111,6 +111,8 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
             }
             if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
             Directory.Move(staging, target);
+            // Each outcome is audited before its state is published: whoever sees it (the page, a test) finds the audit entry as well.
+            await AuditAsync("model.download-completed", model.Id, true, $"{model.TotalBytes / 1024 / 1024} MB, checksums verified");
             active[model.Id] = new ModelInstallState(model.Id, true, false, 1, null, done);
             embeddings.Invalidate();
             progress?.Report(1);
@@ -119,17 +121,16 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
         }
         catch (Exception ex)
         {
+            await AuditAsync("model.download-failed", model.Id, false, cancellationToken.IsCancellationRequested ? "cancelled"
+                : ex is InvalidDataException or HttpRequestException ? ex.Message : ex.GetType().Name);
             active[model.Id] = new ModelInstallState(model.Id, false, false, 0, ex.Message, 0);
             await DeleteStagingAsync(staging);
             if (notifications is not null && !cancellationToken.IsCancellationRequested)
                 // Local I/O errors can name server paths: only checksum/size and HTTP errors are passed on as the reason.
                 await notifications.DownloadFailedAsync(model.Id, ex is InvalidDataException or HttpRequestException ? ex.Message : "The download failed; see the server log.",
                     null, CancellationToken.None);
-            await AuditAsync("model.download-failed", model.Id, false, cancellationToken.IsCancellationRequested ? "cancelled"
-                : ex is InvalidDataException or HttpRequestException ? ex.Message : ex.GetType().Name);
             throw;
         }
-        await AuditAsync("model.download-completed", model.Id, true, $"{model.TotalBytes / 1024 / 1024} MB, checksums verified");
         if (events is not null) await events.PublishAsync(new ModelInstalled(model.Id), CancellationToken.None);
         if (notifications is not null) await notifications.DownloadFinishedAsync(model.Id, model.TotalBytes, null, CancellationToken.None);
     }
