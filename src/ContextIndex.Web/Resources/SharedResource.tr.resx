@@ -4202,14 +4202,33 @@
   <data name="SupportedLanguagesSettingsLink" xml:space="preserve"><value>Ayarlardaki dosya türleri</value></data>
   <data name="AnalysisDepth" xml:space="preserve"><value>Analiz</value></data>
   <data name="FileExtensionsAndNames" xml:space="preserve"><value>Uzantılar ve dosya adları</value></data>
-  <data name="LanguageDepth_Semantic" xml:space="preserve"><value>Tam (anlamsal)</value></data>
-  <data name="LanguageDepth_Structural" xml:space="preserve"><value>Yapısal</value></data>
-  <data name="LanguageDepth_Configuration" xml:space="preserve"><value>Yapılandırma</value></data>
-  <data name="LanguageDepth_Text" xml:space="preserve"><value>Metin</value></data>
-  <data name="LanguageDepthHint_Semantic" xml:space="preserve"><value>Derleyici düzeyinde analiz: türler, üyeler, başvurular ve çağrılar.</value></data>
-  <data name="LanguageDepthHint_Structural" xml:space="preserve"><value>Tam satırlarıyla bildirimler, içe aktarmalar ve kalıtım; bildirimlere göre bölümler.</value></data>
-  <data name="LanguageDepthHint_Configuration" xml:space="preserve"><value>Anahtar yollarına göre bölümler (ör. services &gt; web).</value></data>
-  <data name="LanguageDepthHint_Text" xml:space="preserve"><value>Paragraf ve başlıklara göre bölümler.</value></data>
+  <data name="CodeLevel_Compiler" xml:space="preserve"><value>Derleyici (Roslyn/ScriptDom)</value></data>
+  <data name="CodeLevel_Parser" xml:space="preserve"><value>Dil ayrıştırıcısı</value></data>
+  <data name="CodeLevel_Syntax" xml:space="preserve"><value>Sözdizimsel (Tree-sitter)</value></data>
+  <data name="CodeLevel_Structural" xml:space="preserve"><value>Yapısal</value></data>
+  <data name="CodeLevel_Configuration" xml:space="preserve"><value>Yapılandırma</value></data>
+  <data name="CodeLevel_Text" xml:space="preserve"><value>Metin</value></data>
+  <data name="CodeLevelHint_Compiler" xml:space="preserve"><value>Derleyici ön ucu (C# için Roslyn, T-SQL için ScriptDom): türler, üyeler, başvurular ve çağrılar.</value></data>
+  <data name="CodeLevelHint_Parser" xml:space="preserve"><value>Dile özgü sözcük çözümleyici ve ayrıştırıcı: türler, üyeler, içe aktarmalar ve kalıtım.</value></data>
+  <data name="CodeLevelHint_Syntax" xml:space="preserve"><value>Sözdizimi ağaçları: tam aralıklarıyla bildirimler, içe aktarmalar ve dosya içindeki ve dosyalar arasındaki çağrılar.</value></data>
+  <data name="CodeLevelHint_Structural" xml:space="preserve"><value>Tam satırlarıyla bildirimler, içe aktarmalar ve kalıtım; bildirimlere göre bölümler.</value></data>
+  <data name="CodeLevelHint_Configuration" xml:space="preserve"><value>Anahtar yollarına göre bölümler (ör. services &gt; web).</value></data>
+  <data name="CodeLevelHint_Text" xml:space="preserve"><value>Paragraf ve başlıklara göre bölümler.</value></data>
+  <data name="LanguageAnalyzer" xml:space="preserve"><value>Analizci</value></data>
+  <data name="LanguageFeatures" xml:space="preserve"><value>Çıkarılanlar</value></data>
+  <data name="LanguageFeatureDeclarations" xml:space="preserve"><value>Bildirimler</value></data>
+  <data name="LanguageFeatureImports" xml:space="preserve"><value>İçe aktarmalar</value></data>
+  <data name="LanguageFeatureCalls" xml:space="preserve"><value>Çağrılar</value></data>
+  <data name="LanguageFeatureCrossFileCalls" xml:space="preserve"><value>Dosyalar arası çağrılar</value></data>
+  <data name="LanguageFeatureChunksOnly" xml:space="preserve"><value>Yalnızca bölümler</value></data>
+  <data name="TreeSitterActive" xml:space="preserve"><value>Tree-sitter etkin</value></data>
+  <data name="TreeSitterActiveHint" xml:space="preserve"><value>Yerel kitaplık ve {0} dilbilgisi bu makinede yüklendi: sözdizimi düzeyindeki diller sözdizimi ağaçlarıyla analiz edilir.</value></data>
+  <data name="TreeSitterOff" xml:space="preserve"><value>Tree-sitter kapalı</value></data>
+  <data name="TreeSitterOffHint" xml:space="preserve"><value>{0}=0 ayarlı: Tree-sitter desteği olan diller yapısal olarak analiz edilir.</value></data>
+  <data name="TreeSitterUnavailable" xml:space="preserve"><value>Tree-sitter kısmen kullanılamıyor</value></data>
+  <data name="TreeSitterUnavailableHint" xml:space="preserve"><value>Bu makinede {1} dilbilgisinden {0} tanesi yüklendi; dilbilgisi yüklenemeyen diller yapısal olarak analiz edilir (neden, ilgili satırda gösterilir).</value></data>
+  <data name="TreeSitterFallbackOff" xml:space="preserve"><value>Tree-sitter kapatıldı</value></data>
+  <data name="TreeSitterFallbackUnavailable" xml:space="preserve"><value>Tree-sitter yüklenemedi</value></data>
   <!-- Runtime follow-ups: one-slot and energy-saving hints, queue and loading reasons in the chat, release notes in the chat -->
   <data name="AiRtEnergyOffHint" xml:space="preserve"><value>Enerji tasarrufu, bir süredir kimsenin kullanmadığı modelleri bellekten çıkararak bellek ve enerji kazandırır; gerektiğinde otomatik olarak yeniden yüklenirler.</value></data>
   <data name="AiRtEnergySettingsLink" xml:space="preserve"><value>Enerji tasarrufu ayarları</value></data>
