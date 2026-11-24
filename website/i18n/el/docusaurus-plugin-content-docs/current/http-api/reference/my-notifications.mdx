@@ -1,0 +1,616 @@
+---
+title: Οι ειδοποιήσεις μου
+description: Τα τελικά σημεία «Οι ειδοποιήσεις μου» του HTTP API του ContextIndex με πρόσβαση, παραμέτρους, σώματα αιτημάτων και αποκρίσεων, κωδικούς κατάστασης και παραδείγματα curl.
+toc_max_heading_level: 2
+---
+
+Οι δικές σας ρυθμίσεις ειδοποιήσεων: ποιοι τύποι συμβάντων σάς αποστέλλονται μέσω ποιου καναλιού, οι ώρες ησυχίας και η γλώσσα των μηνυμάτων, η σύνδεση
+Telegram, ένα προσωπικό webhook και δοκιμαστικά μηνύματα. Κάθε χρήστης αλλάζει μόνο τις δικές του ρυθμίσεις. Στη διεπαφή ιστού:
+[Οι ειδοποιήσεις μου](../../user-guide/my-notifications).
+
+Πώς να διαβάσετε αυτή τη σελίδα και τα παραδείγματα `curl`: [Αναφορά API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Τελικό σημείο | Σύνοψη | Πρόσβαση |
+|---|---|---|
+| [`GET /api/v1/account/notifications`](#get-account-notifications) | Ο πίνακας συνδρομών του καλούντος (μόνο τύποι συμβάντων που μπορεί να λαμβάνει ο καλών), κανάλια και προορισμοί. | Συνεδρία |
+| [`PUT /api/v1/account/notifications/preferences`](#put-account-notifications-preferences) | Ενεργοποίηση ή απενεργοποίηση τύπων συμβάντων ανά κανάλι. 403 για τύπους που προορίζονται αποκλειστικά για διαχειριστές· 400 για μη διαθέσιμα ή υποχρεωτικά κανάλια. | Συνεδρία |
+| [`DELETE /api/v1/account/notifications/preferences`](#delete-account-notifications-preferences) | Επιστροφή στις προεπιλογές του διαχειριστή. | Συνεδρία |
+| [`PUT /api/v1/account/notifications/settings`](#put-account-notifications-settings) | Ώρες ησυχίας (λεπτά μετά τα μεσάνυχτα, ζώνη ώρας) και η γλώσσα των μηνυμάτων. | Συνεδρία |
+| [`POST /api/v1/account/notifications/telegram/code`](#post-account-notifications-telegram-code) | Ένας κωδικός μίας χρήσης (15 λεπτά) για αποστολή στο bot· η απάντηση περιέχει τον σύνδεσμο t.me. | Συνεδρία |
+| [`POST /api/v1/account/notifications/telegram/verify`](#post-account-notifications-telegram-verify) | Αναζήτηση του κωδικού στα πρόσφατα μηνύματα του bot τώρα (γίνεται επίσης στο παρασκήνιο κάθε 10 δευτερόλεπτα). | Συνεδρία |
+| [`DELETE /api/v1/account/notifications/telegram`](#delete-account-notifications-telegram) | Αποσύνδεση της συνομιλίας Telegram. | Συνεδρία |
+| [`PUT /api/v1/account/notifications/webhook`](#put-account-notifications-webhook) | Ορισμός του προσωπικού webhook (μόνο όταν ένας διαχειριστής επιτρέπει προσωπικά webhooks). | Συνεδρία |
+| [`DELETE /api/v1/account/notifications/webhook`](#delete-account-notifications-webhook) | Αφαίρεση του προσωπικού webhook. | Συνεδρία |
+| [`POST /api/v1/account/notifications/test`](#post-account-notifications-test) | Αποστολή δοκιμαστικού μηνύματος στον δικό του προορισμό του καλούντος σε ένα κανάλι. | Συνεδρία |
+
+## `GET /api/v1/account/notifications` {#get-account-notifications}
+
+Ο πίνακας συνδρομών του καλούντος (μόνο τύποι συμβάντων που μπορεί να λαμβάνει ο καλών), κανάλια και προορισμοί.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα στο συγκεκριμένο έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -b "$CONTEXTINDEX_COOKIE" \
+  "http://127.0.0.1:5184/api/v1/account/notifications"
+```
+
+## `PUT /api/v1/account/notifications/preferences` {#put-account-notifications-preferences}
+
+Ενεργοποίηση ή απενεργοποίηση τύπων συμβάντων ανά κανάλι. 403 για τύπους που προορίζονται αποκλειστικά για διαχειριστές· 400 για μη διαθέσιμα ή υποχρεωτικά κανάλια.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα στο συγκεκριμένο έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | πίνακας στοιχείων [`PreferenceChange`](#schema-preferencechange) |
+
+Παράδειγμα (Αποτυχημένες εκτελέσεις ευρετηρίασης μέσω email):
+
+```json
+[
+  {
+    "type": "indexing.failed",
+    "channel": "email",
+    "enabled": true
+  }
+]
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '[{"type":"indexing.failed","channel":"email","enabled":true}]' \
+  "http://127.0.0.1:5184/api/v1/account/notifications/preferences"
+```
+
+## `DELETE /api/v1/account/notifications/preferences` {#delete-account-notifications-preferences}
+
+Επιστροφή στις προεπιλογές του διαχειριστή.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα στο συγκεκριμένο έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/preferences"
+```
+
+## `PUT /api/v1/account/notifications/settings` {#put-account-notifications-settings}
+
+Ώρες ησυχίας (λεπτά μετά τα μεσάνυχτα, ζώνη ώρας) και η γλώσσα των μηνυμάτων.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα στο συγκεκριμένο έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`MySettingsUpdate`](#schema-mysettingsupdate) |
+
+Παράδειγμα (Ώρες ησυχίας 22:00-07:00 στο Βερολίνο):
+
+```json
+{
+  "quietHoursStart": 22,
+  "quietHoursEnd": 7,
+  "timeZoneId": "Europe/Berlin",
+  "language": "de"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"quietHoursStart":22,"quietHoursEnd":7,"timeZoneId":"Europe/Berlin","language":"de"}' \
+  "http://127.0.0.1:5184/api/v1/account/notifications/settings"
+```
+
+## `POST /api/v1/account/notifications/telegram/code` {#post-account-notifications-telegram-code}
+
+Ένας κωδικός μίας χρήσης (15 λεπτά) για αποστολή στο bot· η απάντηση περιέχει τον σύνδεσμο t.me.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα στο συγκεκριμένο έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`TelegramCode`](#schema-telegramcode) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/telegram/code"
+```
+
+## `POST /api/v1/account/notifications/telegram/verify` {#post-account-notifications-telegram-verify}
+
+Αναζήτηση του κωδικού στα πρόσφατα μηνύματα του bot τώρα (γίνεται επίσης στο παρασκήνιο κάθε 10 δευτερόλεπτα).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που μεταβάλλουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή της (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`TelegramVerifyResult`](#schema-telegramverifyresult) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/telegram/verify"
+```
+
+## `DELETE /api/v1/account/notifications/telegram` {#delete-account-notifications-telegram}
+
+Αποσύνδεση της συνομιλίας Telegram.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που μεταβάλλουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή της (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/telegram"
+```
+
+## `PUT /api/v1/account/notifications/webhook` {#put-account-notifications-webhook}
+
+Ορισμός του προσωπικού webhook (μόνο όταν ένας διαχειριστής επιτρέπει προσωπικά webhooks).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που μεταβάλλουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή της (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`WebhookRequest`](#schema-webhookrequest) |
+
+Παράδειγμα (Κανάλι Microsoft Teams, προειδοποιήσεις και σφάλματα):
+
+```json
+{
+  "name": "Ops channel",
+  "url": "https://example.webhook.office.com/webhookb2/abc",
+  "format": "teams",
+  "eventTypes": [
+    "indexing.failed"
+  ],
+  "minSeverity": "warning",
+  "language": "en",
+  "enabled": true
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ops channel","url":"https://example.webhook.office.com/webhookb2/abc","format":"teams","eventTypes":["indexing.failed"],"minSeverity":"warning","language":"en","enabled":true}' \
+  "http://127.0.0.1:5184/api/v1/account/notifications/webhook"
+```
+
+## `DELETE /api/v1/account/notifications/webhook` {#delete-account-notifications-webhook}
+
+Αφαίρεση του προσωπικού webhook.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που μεταβάλλουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή της (προσυμπληρωμένες εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`MyNotificationsView`](#schema-mynotificationsview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/notifications/webhook"
+```
+
+## `POST /api/v1/account/notifications/test` {#post-account-notifications-test}
+
+Αποστολή δοκιμαστικού μηνύματος στον δικό του προορισμό του καλούντος σε ένα κανάλι.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: συνδεδεμένος χρήστης. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα πρόσβασης στο συγκεκριμένο έργο ([ποιος μπορεί να καλέσει τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Μόνο Συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`): τα Κλειδιά API και τα Tokens OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([Γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που μεταβάλλουν την κατάσταση πρέπει να αποστέλλουν ακριβώς αυτή την κεφαλίδα και την τιμή της (προσυμπληρωμένες εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`TestRequest`](#schema-testrequest) |
+
+Παράδειγμα (Δοκιμαστικό email σε μια διεύθυνση):
+
+```json
+{
+  "channel": "email",
+  "to": "ops@example.com"
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | Εντάξει | `application/json`: [`NotificationTestResult`](#schema-notificationtestresult) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"channel":"email","to":"ops@example.com"}' \
+  "http://127.0.0.1:5184/api/v1/account/notifications/test"
+```
+
+## Σχήματα {#schemas}
+
+Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων σε αυτή τη σελίδα. Τα ονόματα των ιδιοτήτων ακολουθούν τη μορφή `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
+
+### `MyChannelView` {#schema-mychannelview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `channel` | συμβολοσειρά | ναι |  |
+| `allowed` | λογική τιμή | ναι |  |
+| `configured` | λογική τιμή | ναι |  |
+| `hasTarget` | λογική τιμή | ναι |  |
+| `minSeverity` | συμβολοσειρά | ναι |  |
+
+### `MyNotificationsView` {#schema-mynotificationsview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `userId` | συμβολοσειρά | ναι |  |
+| `email` | συμβολοσειρά, με δυνατότητα τιμής null | όχι |  |
+| `isAdministrator` | λογική τιμή | όχι |  |
+| `telegram` | [`MyTelegramView`](#schema-mytelegramview) | ναι |  |
+| `personalWebhooksAllowed` | λογική τιμή | όχι |  |
+| `webhook` | [`WebhookView`](#schema-webhookview), με δυνατότητα τιμής null | όχι |  |
+| `quietHoursStart` | ακέραιος (int32), με δυνατότητα τιμής null | όχι |  |
+| `quietHoursEnd` | ακέραιος (int32), με δυνατότητα τιμής null | όχι |  |
+| `timeZoneId` | συμβολοσειρά, με δυνατότητα τιμής null | όχι |  |
+| `language` | συμβολοσειρά, με δυνατότητα τιμής null | όχι |  |
+| `channels` | πίνακας από [`MyChannelView`](#schema-mychannelview) | όχι |  |
+| `types` | πίνακας από [`SubscriptionRow`](#schema-subscriptionrow) | όχι |  |
+
+### `MySettingsUpdate` {#schema-mysettingsupdate}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `quietHoursStart` | ακέραιος (int32), με δυνατότητα τιμής null | όχι |  |
+| `quietHoursEnd` | ακέραιος (int32), με δυνατότητα τιμής null | όχι |  |
+| `timeZoneId` | συμβολοσειρά, με δυνατότητα τιμής null | όχι |  |
+| `language` | συμβολοσειρά, με δυνατότητα τιμής null | όχι |  |
+
+### `MyTelegramView` {#schema-mytelegramview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `available` | λογική τιμή | ναι |  |
+| `botUsername` | συμβολοσειρά, με δυνατότητα τιμής null | ναι |  |
+| `connected` | λογική τιμή | ναι |  |
+| `chatId` | συμβολοσειρά, με δυνατότητα τιμής null | ναι |  |
+| `verifiedAt` | συμβολοσειρά (date-time), με δυνατότητα τιμής null | ναι |  |
+| `verifiedBy` | συμβολοσειρά, με δυνατότητα τιμής null | ναι |  |
+| `codeExpiresAt` | συμβολοσειρά (date-time), με δυνατότητα τιμής null | ναι |  |
+
+### `NotificationTestResult` {#schema-notificationtestresult}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `success` | λογική τιμή | ναι |  |
+| `error` | συμβολοσειρά, με δυνατότητα τιμής null | ναι |  |
+| `deliveryId` | ακέραιος (int64), με δυνατότητα τιμής null | ναι |  |
+| `detail` | συμβολοσειρά, με δυνατότητα τιμής null | όχι |  |
+
+### `PreferenceChange` {#schema-preferencechange}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `type` | συμβολοσειρά | ναι |  |
+| `channel` | συμβολοσειρά | ναι |  |
+| `enabled` | λογική τιμή | ναι |  |
+
+### `SubscriptionCell` {#schema-subscriptioncell}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `channel` | συμβολοσειρά | ναι |  |
+| `subscribed` | λογική τιμή | ναι |  |
+| `default` | λογική τιμή | ναι |  |
+| `lock` | συμβολοσειρά, με δυνατότητα τιμής null | ναι |  |
+
+### `SubscriptionRow` {#schema-subscriptionrow}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `type` | συμβολοσειρά | ναι |  |
+| `group` | συμβολοσειρά | ναι |  |
+| `typicalSeverity` | συμβολοσειρά | ναι |  |
+| `scope` | συμβολοσειρά | ναι |  |
+| `cells` | πίνακας από [`SubscriptionCell`](#schema-subscriptioncell) | ναι |  |
+
+### `TelegramCode` {#schema-telegramcode}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `code` | συμβολοσειρά | ναι |  |
+| `botUsername` | συμβολοσειρά | ναι |  |
+| `link` | συμβολοσειρά | ναι |  |
+| `expiresAt` | συμβολοσειρά (date-time) | ναι |  |
+
+### `TelegramVerifyResult` {#schema-telegramverifyresult}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `view` | [`MyNotificationsView`](#schema-mynotificationsview) | ναι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+
+### `TestRequest` {#schema-testrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `channel` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `to` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `WebhookRequest` {#schema-webhookrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `name` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `url` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `format` | συμβολοσειρά | όχι |  |
+| `secretHeaderName` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `secretHeaderValue` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `signingKey` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `eventTypes` | πίνακας συμβολοσειρών, με δυνατότητα null | όχι |  |
+| `minSeverity` | συμβολοσειρά | όχι |  |
+| `language` | συμβολοσειρά | όχι |  |
+| `enabled` | λογική τιμή | όχι |  |
+
+### `WebhookView` {#schema-webhookview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά (uuid) | ναι |  |
+| `name` | συμβολοσειρά | ναι |  |
+| `display` | συμβολοσειρά | ναι |  |
+| `format` | συμβολοσειρά | ναι |  |
+| `secretHeaderName` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `hasSecretHeader` | λογική τιμή | όχι |  |
+| `hasSigningKey` | λογική τιμή | όχι |  |
+| `eventTypes` | πίνακας συμβολοσειρών | όχι |  |
+| `minSeverity` | συμβολοσειρά | όχι |  |
+| `language` | συμβολοσειρά | όχι |  |
+| `enabled` | λογική τιμή | όχι |  |
+| `personal` | λογική τιμή | όχι |  |
+| `createdAt` | συμβολοσειρά (date-time) | όχι |  |
+| `lastSuccessAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `lastFailureAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `lastError` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+{/* END GENERATED API REFERENCE */}

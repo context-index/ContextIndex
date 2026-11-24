@@ -1,0 +1,207 @@
+---
+title: "Γρήγορη εκκίνηση"
+description: "Από τη λήψη έως την πρώτη αναζήτηση και τον πρώτο συνδεδεμένο πράκτορα προγραμματισμού: λήψη, εκκίνηση, δημιουργία διαχειριστή, ευρετηρίαση έργου, αναζήτηση, σύνδεση μέσω MCP."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Αυτή η σελίδα ακολουθεί τη συντομότερη διαδρομή: το συμπιεσμένο αρχείο της έκδοσης στο δικό σας σύστημα, SQLite, τοπική λειτουργία. Τα βήματα διαρκούν περίπου πέντε λεπτά·
+η ευρετηρίαση διαρκεί περισσότερο για μεγάλα αποθετήρια (λίγα δευτερόλεπτα για ένα μικρό, περίπου τρία λεπτά για ένα αποθετήριο με 6.000 αρχεία).
+Για το Docker, δείτε [Docker και Docker Compose](../installation/docker)· για όλες τις λεπτομέρειες κάθε πλατφόρμας, δείτε [Εγκατάσταση](../installation/).
+
+## 1. Λήψη {#1-download}
+
+Πραγματοποιήστε λήψη του συμπιεσμένου αρχείου για το σύστημά σας από τη σελίδα **GitHub Releases** του έργου, μαζί με το αρχείο `SHA256SUMS.txt`:
+
+| Σύστημα | Συμπιεσμένο αρχείο |
+|---|---|
+| Windows x64 | `contextindex-<version>-win-x64.zip` |
+| Linux x64 | `contextindex-<version>-linux-x64.tar.gz` |
+| Linux ARM64 | `contextindex-<version>-linux-arm64.tar.gz` |
+| macOS (Apple Silicon) | `contextindex-<version>-osx-arm64.tar.gz` |
+
+Ελέγξτε τη λήψη (προαιρετικό, συνιστάται):
+
+```bash
+sha256sum -c SHA256SUMS.txt --ignore-missing      # Linux; macOS: grep '  <archive>$' SHA256SUMS.txt | shasum -a 256 -c
+```
+
+```powershell
+# Windows: compare with the line of your archive in SHA256SUMS.txt
+Get-FileHash .\contextindex-<version>-win-x64.zip -Algorithm SHA256
+```
+
+Η υπογραφή του `SHA256SUMS.txt`, η εικόνα Docker και οι προειδοποιήσεις SmartScreen και Gatekeeper: [Επαλήθευση λήψης](../installation/verify-download).
+
+## 2. Αποσυμπίεση και εκκίνηση {#2-extract-and-start}
+
+Αποσυμπιέστε το αρχείο σε έναν φάκελο της επιλογής σας. Περιέχει έναν φάκελο, `contextindex-<version>-<platform>`, με τους υποφακέλους `web/` (το σύστημα
+φιλοξενίας ιστού) και `cli/` (το εργαλείο γραμμής εντολών και τον τοπικό διακομιστή MCP).
+
+```powershell
+# Windows (PowerShell)
+Expand-Archive .\contextindex-<version>-win-x64.zip -DestinationPath $env:LOCALAPPDATA\Programs
+& "$env:LOCALAPPDATA\Programs\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
+```
+
+```bash
+# Linux
+tar -xzf contextindex-<version>-linux-x64.tar.gz -C ~/.local/opt   # create the folder first: mkdir -p ~/.local/opt
+~/.local/opt/contextindex-<version>-linux-x64/web/ContextIndex.Web
+```
+
+```bash
+# macOS: remove the download quarantine first (the binaries are not notarized)
+tar -xzf contextindex-<version>-osx-arm64.tar.gz -C ~/Applications
+xattr -dr com.apple.quarantine ~/Applications/contextindex-<version>-osx-arm64
+~/Applications/contextindex-<version>-osx-arm64/web/ContextIndex.Web
+```
+
+Στο Linux, εγκαταστήστε το `libgomp1` μία φορά, εάν θέλετε να χρησιμοποιήσετε αργότερα την τοπική Συνομιλία AI (`sudo apt install libgomp1`).
+
+Το τερματικό εμφανίζει πού αποθηκεύονται τα δεδομένα και πού ακούει ο διακομιστής:
+
+```text
+info: ContextIndex.Startup[0]
+      ContextIndex data directory: C:\Users\<you>\AppData\Local\ContextIndex; database: Sqlite (default); deployment mode: Local
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5184
+
++-----------------------------------------------------------------------+
+| ContextIndex first-run setup                                          |
+|                                                                       |
+| Setup token:  7KQ2M-W9XRT-H4NPC-3VD8F                                 |
+| Valid until:  2026-11-24 14:30:00 +01:00 (30 minutes)                 |
+| Setup page:   http://127.0.0.1:5184/account/setup                     |
+|                                                                       |
+| Enter the token on the setup page. A new token: 'Request a new token' |
+| on the setup page, or run: contextindex setup-token --new             |
++-----------------------------------------------------------------------+
+```
+
+Το πλαίσιο εμφανίζει το **Token ρύθμισης** μίας χρήσης που χρειάζεστε στο επόμενο βήμα (το παραπάνω token είναι παράδειγμα). Ισχύει για 30
+λεπτά· η σελίδα ρύθμισης μπορεί να ζητήσει νέο.
+
+Κρατήστε το παράθυρο ανοιχτό: το κλείσιμό του διακόπτει τη λειτουργία του ContextIndex. Για εκτέλεση στο παρασκήνιο ή κατά την εκκίνηση, δείτε τη σελίδα της πλατφόρμας σας στην ενότητα
+[Εγκατάσταση](../installation/).
+
+## 3. Δημιουργία διαχειριστή {#3-create-the-administrator}
+
+Ανοίξτε τη διεύθυνση **http://127.0.0.1:5184** στο πρόγραμμα περιήγησής σας. Κάθε σελίδα ανοίγει τη ρύθμιση πρώτης εκτέλεσης μέχρι να δημιουργηθεί ο πρώτος διαχειριστής.
+
+<Screenshot
+  name="setup/page"
+  alt="Η σελίδα ρύθμισης πρώτης εκτέλεσης: το βήμα της βάσης δεδομένων με SQLite και το βήμα του διαχειριστή"
+  marks={[
+    {n: 1, region: 'database'},
+    {n: 2, region: 'administrator'},
+  ]}
+/>
+
+1. **Βάση δεδομένων**: διατηρήστε την SQLite. Δεν χρειάζεται να εισαγάγετε τίποτα.
+2. **Διαχειριστής**: διατηρήστε το όνομα χρήστη `admin`, εισαγάγετε δύο φορές έναν κωδικό πρόσβασης τουλάχιστον 12 χαρακτήρων (με τουλάχιστον 4 διαφορετικούς
+   χαρακτήρες), αντιγράψτε το <span class="ci-ui">Token ρύθμισης</span> από το τερματικό και επιλέξτε
+   <span class="ci-ui">Δημιουργία διαχειριστή</span>.
+
+Στη συνέχεια, αποθηκεύστε τους 10 **Κωδικοί ανάκτησης** του διαχειριστή (πραγματοποιήστε λήψη, αντιγραφή ή εκτύπωσή τους: είναι ο τρόπος να αποκτήσετε ξανά πρόσβαση εάν ξεχάσετε τον κωδικό
+πρόσβασης) και ρυθμίστε το e-mail ή παραλείψτε αυτό το βήμα. Έχετε συνδεθεί και βλέπετε την Επισκόπηση.
+Κάθε πεδίο και μήνυμα αυτής της σελίδας: [Ρύθμιση πρώτης εκτέλεσης](./first-run-setup).
+
+## 4. Λήψη του μοντέλου ενσωματώσεων (για σημασιολογική αναζήτηση) {#4-download-the-embedding-model-for-semantic-search}
+
+Η αναζήτηση με λέξεις-κλειδιά λειτουργεί χωρίς μοντέλο. Για σημασιολογική και υβριδική αναζήτηση, πραγματοποιήστε μία φορά λήψη του προεπιλεγμένου μοντέλου ενσωματώσεων:
+
+1. Ανοίξτε την επιλογή **Τεχνητή νοημοσύνη → Μοντέλα & ενσωματώσεις** στην πλοήγηση.
+2. Στον κατάλογο μοντέλων, επιλέξτε <span class="ci-ui">Λήψη</span> για το **multilingual-e5-small** (περίπου 135 MB· το αρχείο επαληθεύεται
+   με SHA-256).
+
+Κάντε το πριν από την ευρετηρίαση: για τα έργα που ευρετηριάζονται μετά τη λήψη, οι ενσωματώσεις δημιουργούνται αμέσως. Για τα έργα που ευρετηριάστηκαν νωρίτερα,
+οι ενσωματώσεις δημιουργούνται αυτόματα κατά την επόμενη εκτέλεση ευρετηρίασης μετά τη λήψη (ρύθμιση <span class="ci-ui">Αυτόματη ευρετηρίαση μετά τη λήψη
+μοντέλου</span>, ενεργοποιημένη από προεπιλογή).
+
+## 5. Προσθήκη έργου και ευρετηρίασή του {#5-add-a-project-and-index-it}
+
+1. Ανοίξτε την ενότητα **Έργα** και επιλέξτε <span class="ci-ui">Νέο έργο</span>. Ο οδηγός έχει τέσσερα βήματα:
+   <span class="ci-ui">Στοιχεία</span>, <span class="ci-ui">Πηγές</span>, <span class="ci-ui">Ευρετηρίαση</span> και
+   <span class="ci-ui">Έλεγχος</span>.
+2. **Στοιχεία**: ένα <span class="ci-ui">Id έργου</span> (πεζά γράμματα, ψηφία, `-` ή `_`· δεν μπορεί να αλλάξει αργότερα) και ένα
+   <span class="ci-ui">Όνομα</span>.
+3. **Πηγές**: στην περιοχή <span class="ci-ui">Φάκελοι κώδικα</span> ή <span class="ci-ui">Φάκελοι τεκμηρίωσης</span>, επιλέξτε
+   <span class="ci-ui">Προσθήκη φακέλου</span> και εισαγάγετε ένα <span class="ci-ui">Όνομα φακέλου</span> (ένα σύντομο αναγνωριστικό όπως `src` ή `docs`)
+   και την <span class="ci-ui">Απόλυτη διαδρομή</span> ενός φακέλου σε αυτό το σύστημα, για παράδειγμα `C:\src\my-service` ή
+   `/home/me/src/my-service`. Ένα αποθετήριο Git αναγνωρίζεται αυτόματα. Ο φάκελος διαβάζεται μόνο, δεν τροποποιείται ποτέ.
+4. **Ευρετηρίαση**: διατηρήστε το χρονοδιάγραμμα <span class="ci-ui">Προεπιλογή συστήματος</span> (με τις αρχικές ρυθμίσεις, κάθε 30 λεπτά, μόνο τα αρχεία που έχουν αλλάξει)
+   ή επιλέξτε <span class="ci-ui">Σε κάθε αλλαγή</span> για ευρετηρίαση λίγο μετά από κάθε αλλαγή.
+5. **Έλεγχος**: επιλέξτε <span class="ci-ui">Δημιουργία και έναρξη ευρετηρίασης</span>.
+
+Παρακολουθήστε την πρόοδο στην ενότητα **Παρακολούθηση → Εργασίες ευρετηρίασης**: τα αρχεία, οι ενσωματώσεις και τα σφάλματα καταμετρώνται σε πραγματικό χρόνο. Όταν η εκτέλεση εμφανίζει
+<span class="ci-ui">Ολοκληρώθηκε</span>, μπορείτε να κάνετε αναζήτηση στο έργο. Η ένδειξη <span class="ci-ui">Ολοκληρώθηκε με σφάλματα</span> σημαίνει ότι μπορείτε να κάνετε
+αναζήτηση, αλλά δεν ήταν δυνατή η ανάγνωση ορισμένων αρχείων ή φακέλων: τα διαγνωστικά αναφέρουν ποια είναι αυτά (δείτε
+[Προβλήματα ευρετηρίασης](../troubleshooting/indexing-problems)).
+
+## 6. Αναζήτηση {#6-search}
+
+Ανοίξτε την ενότητα **Αναζήτηση**, πληκτρολογήστε μια ερώτηση ή ένα όνομα, για παράδειγμα `how is an order cancelled` ή `OrderStatus`, και πατήστε Enter. Τα αποτελέσματα
+εμφανίζουν το έργο, το αρχείο, τους αριθμούς γραμμών και ένα απόσπασμα· επιλέξτε ένα για να διαβάσετε το έγγραφο. Η υβριδική αναζήτηση (η προεπιλογή) συνδυάζει
+αναζήτηση με λέξεις-κλειδιά και σημασιολογική αναζήτηση. Δείτε [Αναζήτηση](../user-guide/search).
+
+## 7. Σύνδεση του πράκτορα προγραμματισμού σας (MCP) {#7-connect-your-coding-agent-mcp}
+
+Ο πράκτορας προγραμματισμού σας εκκινεί ο ίδιος τον τοπικό διακομιστή MCP του ContextIndex (`contextindex mcp`, stdio) και διαβάζει το ίδιο ευρετήριο. Το σύστημα φιλοξενίας ιστού δεν
+χρειάζεται να εκτελείται για αυτό, αλλά διατηρεί το ευρετήριο ενημερωμένο.
+
+Ανοίξτε την ενότητα **Προγραμματιστές → Ενοποιήσεις & MCP**. Η καρτέλα <span class="ci-ui">Τοπικά · stdio</span> εμφανίζει έτοιμα αποσπάσματα κώδικα με τη διαδρομή του
+καταλόγου δεδομένων σας. Χρησιμοποιήστε την **απόλυτη διαδρομή** του `cli/contextindex` (`cli\contextindex.exe` στα Windows) στον φάκελο που αποσυμπιέσατε.
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport stdio contextindex -- /path/to/contextindex-<version>-linux-x64/cli/contextindex mcp
+```
+
+**Οποιοδήποτε πρόγραμμα-πελάτης MCP** (`.mcp.json`, `claude_desktop_config.json`, Cursor):
+
+```json
+{
+  "mcpServers": {
+    "contextindex": {
+      "command": "C:\\Users\\<you>\\AppData\\Local\\Programs\\contextindex-<version>-win-x64\\cli\\contextindex.exe",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+**VS Code** (`.vscode/mcp.json`):
+
+```json
+{
+  "servers": {
+    "contextindex": { "type": "stdio", "command": "/path/to/cli/contextindex", "args": ["mcp"] }
+  }
+}
+```
+
+Εάν ο κατάλογος δεδομένων σας δεν είναι ο προεπιλεγμένος (για παράδειγμα, επειδή ορίσατε το `ContextIndex__DataDirectory`), διαβιβάστε τον και στον διακομιστή:
+`--env ContextIndex__DataDirectory=<folder>` για το Claude Code ή `"env": { "ContextIndex__DataDirectory": "<folder>" }` στα
+αρχεία JSON.
+
+**Ελέγξτε το:** ζητήστε από τον πράκτορά σας *«Χρησιμοποιήστε το ContextIndex: ποια έργα γνωρίζετε;»*. Καλεί το εργαλείο `get_project_information` και παραθέτει
+το έργο σας. Από εδώ και στο εξής, μπορεί να κάνει αναζήτηση στον κώδικα και στην τεκμηρίωσή σας, να εντοπίζει εξαρτήσεις και να αναλύει τις επιπτώσεις μιας αλλαγής.
+
+:::tip[Απομακρυσμένοι πράκτορες]
+
+Ένας πράκτορας σε άλλον υπολογιστή συνδέεται μέσω HTTP στη διεύθυνση `http(s)://<host>/mcp` με κλειδί API (**Προγραμματιστές → Πρόσβαση API**) ή OAuth.
+Η καρτέλα <span class="ci-ui">Απομακρυσμένα · HTTP</span> της ίδιας σελίδας περιέχει τα αποσπάσματα κώδικα. Δείτε [Σύνδεση προγράμματος-πελάτη](../mcp/connect-a-client).
+
+:::
+
+## Τι ακολουθεί; {#what-next}
+
+| Στόχος | Σελίδα |
+|---|---|
+| Εκτέλεση του ContextIndex στο παρασκήνιο ή κατά την εκκίνηση | [Windows](../installation/windows), [Linux](../installation/linux), [macOS](../installation/macos) |
+| Κατανόηση έργων, φακέλων, τμημάτων και του γράφου | [Έννοιες και γλωσσάρι](./concepts) |
+| Υποβολή ερωτήσεων σε συνομιλία με τοπικό μοντέλο | [Τοπικά μοντέλα AI](../user-guide/local-ai-models), [Συνομιλία AI](../user-guide/ai-chat) |
+| Ρύθμιση διακομιστή για ομάδα | [Λειτουργίες ανάπτυξης](../administration/deployment-modes), [PostgreSQL με pgvector](../installation/postgresql) |
+| Δημιουργία αντιγράφου ασφαλείας της εγκατάστασής σας | [Δημιουργία αντιγράφων ασφαλείας και επαναφορά](../installation/backup-and-restore) |
