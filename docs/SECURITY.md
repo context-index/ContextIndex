@@ -539,7 +539,7 @@ The list is generated from `AuditActions` (`CONTEXTINDEX_UPDATE_AUDIT_DOCS=1` wi
 | `notifications.settings-updated` | The notification channels and policies were changed (old → new; secrets only as changed). |
 | `notifications.secret-stored` | A notification secret (SMTP password, bot token) was stored; the value is never recorded. |
 | `notifications.secret-removed` | A notification secret was removed. |
-| `notifications.test-sent` | A test notification was sent (e-mail, Telegram, webhook or a user's own channel; failures with the reason). |
+| `notifications.test-sent` | A test notification was sent (Telegram, webhook or a user's own channel; failures with the reason; the SMTP test is notifications.email-tested). |
 | `notifications.email-tested` | The SMTP settings were tested with a message (setup or administration), with the outcome. |
 | `notifications.webhook-created` | A webhook was created (system or personal). |
 | `notifications.webhook-updated` | A webhook was changed (old → new; the secret only as changed). |

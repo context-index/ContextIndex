@@ -14,8 +14,9 @@ namespace ContextIndex.Modules.Notifications;
 public sealed class NotificationTestSender(INotificationsDb db, DeliveryExecutor executor, INotificationTextLocalizer localizer, TimeProvider time,
     IAuditLog? audit = null)
 {
+    /// <param name="audited">False when the caller writes its own, more specific audit entry (the SMTP test: notifications.email-tested).</param>
     public async Task<NotificationTestResult> SendAsync(string channel, string? userId, Guid? webhookId, string target, string culture, string link,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, bool audited = true)
     {
         var now = time.GetUtcNow();
         var delivery = new NotificationDelivery
@@ -48,7 +49,8 @@ public sealed class NotificationTestSender(INotificationsDb db, DeliveryExecutor
         delivery.LastError = result.Error;
         await db.SaveChangesAsync(CancellationToken.None);
         // Every test send (administrators and users, every channel) is audited with its target and outcome; the caller comes from the context.
-        if (audit is not null)
+        // The SMTP test of the administration writes its own entry (notifications.email-tested) instead.
+        if (audited && audit is not null)
             await audit.WriteAsync(new AuditEvent
             {
                 Action = "notifications.test-sent", Target = channel, Success = result.Success,
@@ -135,7 +137,8 @@ public sealed class NotificationAdminService(
         if (string.IsNullOrWhiteSpace(address)) throw new InvalidOperationException(ServiceMessages.NtfNoEmailAddress);
         if (!NotificationSettings.IsEmail(address))
             throw new ValidationException(new Dictionary<string, string[]> { ["to"] = [ServiceMessages.NtfEmailAddressInvalid] });
-        var result = await tester.SendAsync(NotificationChannels.Email, null, null, address, await LanguageAsync(scope, cancellationToken), "/admin/notifications", cancellationToken);
+        var result = await tester.SendAsync(NotificationChannels.Email, null, null, address, await LanguageAsync(scope, cancellationToken), "/admin/notifications", cancellationToken,
+            audited: false);
         // "Forgot password?" is offered only while the last test with the current settings succeeded.
         await settingsStore.RecordEmailTestAsync(settings.Email, result.Success, result.Error, CancellationToken.None);
         await audit.WriteAsync(new AuditEvent
