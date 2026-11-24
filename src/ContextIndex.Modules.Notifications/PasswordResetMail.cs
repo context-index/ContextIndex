@@ -44,13 +44,11 @@ public sealed class PasswordResetMailer(
     EmailSender email,
     INotificationTextLocalizer localizer,
     ILogger<PasswordResetMailer> logger,
+    AccountThrottles throttles,
     NotificationInstance? instance = null)
 {
     public const string ResetPath = "/account/reset-password";
     public static readonly TimeSpan LinkLifetime = TimeSpan.FromMinutes(30);
-
-    /// <summary>Reset e-mails per account: 3 per hour.</summary>
-    internal static readonly AttemptThrottle PerAccount = new(3, TimeSpan.FromHours(1));
 
     private readonly Channel<PasswordResetRequest> queue = Channel.CreateBounded<PasswordResetRequest>(
         new BoundedChannelOptions(200) { FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true });
@@ -110,13 +108,13 @@ public sealed class PasswordResetMailer(
         foreach (var user in recipients)
         {
             var now = DateTimeOffset.UtcNow;
-            if (!PerAccount.Allows(user.Id, now))
+            if (!throttles.PasswordResetMails.Allows(user.Id, now))
             {
                 await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "user.password-reset-requested", Success = false,
                     IpAddress = request.IpAddress, Details = "limit reached (3 e-mails per hour); nothing sent" }, cancellationToken);
                 continue;
             }
-            PerAccount.RecordFailure(user.Id, now);
+            throttles.PasswordResetMails.RecordFailure(user.Id, now);
             var token = await users.GeneratePasswordResetTokenAsync(user);
             var link = $"{request.BaseUrl}{ResetPath}?user={Uri.EscapeDataString(user.Id)}&token={Uri.EscapeDataString(token)}";
             var culture = await notifications.NotificationUserSettings.AsNoTracking().Where(s => s.UserId == user.Id).Select(s => s.Language)

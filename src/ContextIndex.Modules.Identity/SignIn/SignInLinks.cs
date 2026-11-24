@@ -24,13 +24,10 @@ public enum SignInLinkOutcome { Accepted, Invalid, OtherBrowser }
 /// browser; only its hash is kept with the link), so a forwarded or intercepted link does not work elsewhere. At most 3 links per account in
 /// 15 minutes. Only hashes of links are kept, in memory. If a second factor is set up, it is still asked after the link.
 /// </summary>
-public sealed class SignInLinks(IServiceScopeFactory scopes, ILogger<SignInLinks> logger, TimeProvider? clock = null)
+public sealed class SignInLinks(IServiceScopeFactory scopes, ILogger<SignInLinks> logger, AccountThrottles throttles, TimeProvider? clock = null)
 {
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(15);
     public const string ConfirmPath = "/account/sign-in-link/confirm";
-
-    /// <summary>Links per account: 3 in 15 minutes.</summary>
-    internal static readonly AttemptThrottle PerAccount = new(3, TimeSpan.FromMinutes(15));
 
     private sealed record Pending(string UserId, byte[] NonceHash, DateTimeOffset Expires);
 
@@ -84,13 +81,13 @@ public sealed class SignInLinks(IServiceScopeFactory scopes, ILogger<SignInLinks
         foreach (var user in recipients)
         {
             var now = time.GetUtcNow();
-            if (!PerAccount.Allows(user.Id, now))
+            if (!throttles.SignInLinks.Allows(user.Id, now))
             {
                 await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.link-requested", Target = user.UserName, Success = false,
                     IpAddress = request.IpAddress, Channel = AuditChannels.Ui, Details = "limit reached (3 links in 15 minutes); nothing sent" }, cancellationToken);
                 continue;
             }
-            PerAccount.RecordFailure(user.Id, now);
+            throttles.SignInLinks.RecordFailure(user.Id, now);
             var token = Issue(user.Id, request.NonceHash);
             var result = await mailer.SendLinkAsync(user, user.Email!, $"{request.BaseUrl}{ConfirmPath}?token={Uri.EscapeDataString(token)}", request.Culture, cancellationToken);
             if (!result.Success) pending.TryRemove(Key(token), out _);

@@ -18,13 +18,20 @@ public sealed class SearchQualityRollupTests
     private static readonly string[] Channels = ["mcp", "mcp", "api", "ui", "cli", SearchQualityService.EvaluationChannel];
     private static readonly string?[] Modes = ["hybrid", "hybrid", "keyword", "semantic", null];
 
+    /// <summary>
+    /// The clock of every pass and report (both take it as a parameter): a fixed afternoon (UTC), far from the grace period after midnight
+    /// in which the last day is not closed yet. With the real clock, which days are rolled up depended on the time of the test run: right
+    /// after UTC midnight one day fewer.
+    /// </summary>
+    private static readonly DateTimeOffset Now = new(2026, 6, 17, 15, 42, 7, TimeSpan.Zero);
+
     [Theory]
     [InlineData(TestDatabase.Sqlite)]
     [InlineData(TestDatabase.PostgreSql)]
     public async Task The_report_from_the_rollups_is_identical_to_the_report_from_the_events(TestDatabase database)
     {
         await using var env = await TestEnvironment.CreateAsync(database: database);
-        var now = DateTimeOffset.UtcNow;
+        var now = Now;
         var today = SearchQualityRollups.StartOf(SearchQualityRollups.DayOf(now));
         await AddAsync(env, Seed(now, days: 130, perDay: 60, seed: 3));
 
@@ -51,8 +58,7 @@ public sealed class SearchQualityRollupTests
         // A late write into a rolled-up day (yesterday): the next pass sees the difference and rebuilds the day.
         await AddAsync(env, [Search(today.AddDays(-1).AddHours(13), "api", "keyword", 333), Search(today.AddDays(-1).AddHours(14), "mcp", null, 12_345)]);
         var verify = (await rollups.RunOnceAsync(Ct, now)).Search!;
-        // (Yesterday is rolled up unless the test runs within the grace period after UTC midnight.)
-        if (now - today > SearchQualityRollups.Grace) Assert.True(verify.DaysBuilt >= 1);
+        Assert.True(verify.DaysBuilt >= 1);
         await AssertSameAsync(env, ranges, expectRollups: true);
 
         // The usage retention removes the events before a cutoff in the middle of a day: reports stay identical at once (that day is
@@ -78,7 +84,7 @@ public sealed class SearchQualityRollupTests
     public async Task New_days_are_added_as_they_close_and_no_search_means_no_rollup(TestDatabase database)
     {
         await using var env = await TestEnvironment.CreateAsync(database: database);
-        var now = DateTimeOffset.UtcNow;
+        var now = Now;
         var rollups = env.Services.GetRequiredService<MetricRollupService>();
         // No searches at all: nothing to roll up, the pass completes.
         Assert.True((await rollups.RunOnceAsync(Ct, now)).Search!.Complete);

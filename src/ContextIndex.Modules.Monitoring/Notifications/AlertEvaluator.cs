@@ -46,7 +46,17 @@ public sealed class AlertEvaluator(
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
             catch (Exception ex) { logger.LogWarning(ex, "Alert evaluation failed"); }
         }
-        while (await timer.WaitForNextTickAsync(stoppingToken));
+        while (await WaitAsync(timer, stoppingToken));
+    }
+
+    /// <summary>
+    /// The next tick, or false once the service is stopped: stopping ends the loop instead of failing it. A failed background service of a
+    /// host that is not shutting down stops the whole host (stopping only this service, as a test does, did that).
+    /// </summary>
+    private static async Task<bool> WaitAsync(PeriodicTimer timer, CancellationToken cancellationToken)
+    {
+        try { return await timer.WaitForNextTickAsync(cancellationToken); }
+        catch (OperationCanceledException) { return false; }
     }
 
     /// <summary>Evaluates every alert now; waits for an evaluation that is already running.</summary>

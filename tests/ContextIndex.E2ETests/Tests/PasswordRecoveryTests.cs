@@ -173,18 +173,22 @@ public sealed class PasswordRecoveryBrowserTests(ServerFixture fixture, Playwrig
         await RecoveryScreenshots.ShootAsync(Page, "login-recovery-links");
         await Page.GetByTestId("login-use-recovery-code").ClickAsync();
         await Expect(Page).ToHaveURLAsync(new Regex("/account/recover$"));
-        await Page.GetByLabel("User name").FillAsync("nora");
-        await Page.GetByLabel("Recovery code").FillAsync("aaaaa-bbbbb");
-        await Page.GetByLabel("New password").FillAsync("Nora-Recovered-456");
-        await Page.GetByLabel("Confirm password").FillAsync("Nora-Recovered-456");
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Set the new password" }).ClickAsync();
+        // The link is an enhanced navigation: the address changes before the new page is in the document. The fields are looked up in the
+        // recovery form, not on the whole page: "User name" also found the sign-in form still shown, the user name went there, and the
+        // page update emptied it (the form was then not sent: the field is required).
+        var form = Page.GetByTestId("recover-form");
+        await form.GetByLabel("User name").FillAsync("nora");
+        await form.GetByLabel("Recovery code").FillAsync("aaaaa-bbbbb");
+        await form.GetByLabel("New password").FillAsync("Nora-Recovered-456");
+        await form.GetByLabel("Confirm password").FillAsync("Nora-Recovered-456");
+        await form.GetByRole(AriaRole.Button, new() { Name = "Set the new password" }).ClickAsync();
         await Expect(Page.GetByTestId("recover-error")).ToHaveTextAsync("The user name or the recovery code is not valid, or the code was already used.");
         await RecoveryScreenshots.ShootAsync(Page, "recover-error");
-        await Page.GetByLabel("User name").FillAsync("nora");
-        await Page.GetByLabel("Recovery code").FillAsync(codes[2].ToUpperInvariant());
-        await Page.GetByLabel("New password").FillAsync("Nora-Recovered-456");
-        await Page.GetByLabel("Confirm password").FillAsync("Nora-Recovered-456");
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Set the new password" }).ClickAsync();
+        await form.GetByLabel("User name").FillAsync("nora");
+        await form.GetByLabel("Recovery code").FillAsync(codes[2].ToUpperInvariant());
+        await form.GetByLabel("New password").FillAsync("Nora-Recovered-456");
+        await form.GetByLabel("Confirm password").FillAsync("Nora-Recovered-456");
+        await form.GetByRole(AriaRole.Button, new() { Name = "Set the new password" }).ClickAsync();
         await Expect(Page.GetByTestId("login-password-changed")).ToBeVisibleAsync();
         await Page.GetByLabel("User name").FillAsync("nora");
         await Page.GetByLabel("Password").FillAsync("Nora-Recovered-456");
