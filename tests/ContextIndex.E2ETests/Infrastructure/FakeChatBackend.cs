@@ -33,8 +33,17 @@ public sealed partial class FakeChatBackend : IChatBackend
             new ChatModelOption { Ref = Thinker, DisplayName = "Reasoning test model", Provider = Provider, Available = true, Reasoning = true },
         ]);
 
-    public Task<ModelAvailability> CheckAsync(ChatModelRef model, ChatSettings settings, CancellationToken cancellationToken) =>
-        Task.FromResult(model.Name is "echo" or "second" or "thinker" ? ModelAvailability.Yes : new ModelAvailability(false, "unknown"));
+    /// <summary>
+    /// Set by a test that acts while an answer is being started: the availability check (part of the start, before the question is stored)
+    /// waits until the task completes (after 30 s without release the start fails).
+    /// </summary>
+    public TaskCompletionSource? HoldStart { get; set; }
+
+    public async Task<ModelAvailability> CheckAsync(ChatModelRef model, ChatSettings settings, CancellationToken cancellationToken)
+    {
+        if (HoldStart is { } hold) await hold.Task.WaitAsync(TimeSpan.FromSeconds(30), CancellationToken.None);
+        return model.Name is "echo" or "second" or "thinker" ? ModelAvailability.Yes : new ModelAvailability(false, "unknown");
+    }
 
     public ChatModelCapabilities Capabilities(ChatModelRef model) =>
         model.Name == "thinker" ? new ChatModelCapabilities(Reasoning: true, ReasoningSwitch: false, Tools: false) : ChatModelCapabilities.None;
