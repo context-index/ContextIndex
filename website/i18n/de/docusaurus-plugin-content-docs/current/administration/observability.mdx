@@ -7,7 +7,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Observability** verbindet ContextIndex mit den Überwachungswerkzeugen, die du bereits betreibst. Es sendet **Metriken**, **Traces** und **Protokolle** über
 OTLP (das OpenTelemetry-Protokoll, gRPC oder HTTP) an ein beliebiges OpenTelemetry-Backend: Grafana Cloud, einen OpenTelemetry Collector oder Grafana
-Alloy vor Prometheus, Loki und Tempo, das .NET Aspire-Dashboard, Seq und weitere. Auf derselben Seite konfigurierst du den **lokalen
+Alloy vor Prometheus, Loki und Tempo, das .NET-Aspire-Dashboard, Seq und weitere. Auf derselben Seite konfigurierst du den **lokalen
 Protokollspeicher**, also die Protokolldateien auf dem Datenträger, die [Protokolle](./logs) durchsucht.
 
 Öffne die Seite in der Seitenleiste unter **Administration → Observability** (Adresse `/admin/observability`). Nur Administratoren sehen die Seite.
@@ -223,16 +223,16 @@ Das Repository enthält eine fertige Grafana-Einrichtung unter `deploy/grafana/`
 
 | Datei | Inhalt |
 |---|---|
-| `contextindex-dashboard.json` | Das Dashboard: eine Zeile pro Metrikgruppe (Übersicht, HTTP, API, MCP, Anmeldung, Suche, Chat, Indizierung, Wissensumfang, Embeddings, Benachrichtigungen/Plugins/Betrieb, Datenbank, Systemressourcen, .NET-Laufzeit, Protokolle), Datenquellenvariablen für Metriken (Prometheus, Grafana Cloud-Metriken oder Mimir) und Protokolle (Loki), Filter für Dienst (`job`), Instanz und Projekt, eine Aktualisierung alle 10 s mit 1 s, 5 s und 10 s zur Auswahl. |
+| `contextindex-dashboard.json` | Das Dashboard: eine Zeile pro Metrikgruppe (Übersicht, HTTP, API, MCP, Anmeldung, Suche, Chat, Indizierung, Wissensumfang, Embeddings, Benachrichtigungen/Plugins/Betrieb, Datenbank, Systemressourcen, .NET-Laufzeit, Protokolle), Datenquellenvariablen für Metriken (Prometheus, Grafana-Cloud-Metriken oder Mimir) und Protokolle (Loki), Filter für Dienst (`job`), Instanz und Projekt, eine Aktualisierung alle 10 s mit 1 s, 5 s und 10 s zur Auswahl. |
 | `docker-compose.yaml` | Ein OpenTelemetry Collector, Prometheus, Loki, Tempo und Grafana mit vorkonfigurierten Datenquellen und dem Dashboard. |
 | `otel-collector.yaml`, `prometheus.yaml`, `loki.yaml`, `tempo.yaml` | Die zugehörigen Konfigurationsdateien (Loki kann seine Daten auf S3 oder MinIO speichern, siehe `loki.yaml`). |
-| `alloy/config.alloy` | Eine Grafana Alloy-Konfiguration, die den Collector ersetzt. |
+| `alloy/config.alloy` | Eine Grafana-Alloy-Konfiguration, die den Collector ersetzt. |
 
 Importiere das Dashboard in eine beliebige Grafana-Instanz über **Dashboards → Neu → Importieren** und wähle die Datenquellen.
 
 ### Grafana Cloud (kostenloser Tarif) {#grafana-cloud}
 
-1. Öffne im Grafana Cloud-Portal deinen Stack → **OpenTelemetry** → *Konfigurieren*: Notiere den OTLP-Endpunkt
+1. Öffne im Grafana-Cloud-Portal deinen Stack → **OpenTelemetry** → *Konfigurieren*: Notiere den OTLP-Endpunkt
    (`https://otlp-gateway-<region>.grafana.net/otlp`) und die Instanz-ID und erstelle ein Zugriffstoken.
 2. Unter **Administration → Observability**: <span class="ci-ui">OTLP-Endpunkt</span> = diese URL, <span class="ci-ui">Protokoll</span>
    <span class="ci-ui">HTTP (protobuf)</span>, <span class="ci-ui">Neue Header</span> `Authorization=Basic <base64 of "instanceId:token">`,
@@ -351,10 +351,10 @@ festgehalten, und Administratoren werden wie bei anderen administrativen Änderu
 | `observability.connection-tested` | Ein Test: Endpunkt, Protokoll und das Ergebnis pro Signal. |
 | `logs.auto-delete-enabled` | Das automatische Löschen von Protokolldateien wurde aktiviert (zweimal bestätigt). |
 
-Die HTTP API verwendet `GET` und `PUT /api/v1/admin/observability` sowie `POST /api/v1/admin/observability/test`
+Die HTTP-API verwendet `GET` und `PUT /api/v1/admin/observability` sowie `POST /api/v1/admin/observability/test`
 ([API-Referenz](../http-api/reference/observability)); auch dort können Header-Werte nur geschrieben werden.
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Protokolle](./logs): gespeicherte Protokolle durchsuchen, exportieren, per E-Mail versenden und löschen; das Sicherheitsprotokoll.
 - [Überwachungseinstellungen](./monitoring): die integrierte Überwachung, deren Aufbewahrung und Warnmeldungen.

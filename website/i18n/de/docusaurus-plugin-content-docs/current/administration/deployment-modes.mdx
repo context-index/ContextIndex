@@ -1,6 +1,6 @@
 ---
 title: "Local- und Central-Modus"
-description: "Eine persönliche Installation auf einem Rechner oder ein gemeinsam genutzter Team-Server: Was der Betriebsmodus ändert, wie du ihn konfigurierst und wie du den Central-Modus hinter einem Reverse Proxy betreibst."
+description: "Eine persönliche Installation auf einem Rechner oder ein gemeinsam genutzter Teamserver: Was der Betriebsmodus ändert, wie du ihn konfigurierst und wie du den Central-Modus hinter einem Reverse Proxy betreibst."
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
@@ -11,7 +11,7 @@ beim nächsten Start wirksam:
 | Modus | Für | Konfiguration |
 |---|---|---|
 | **Local** (Standard) | Eine Person am eigenen Computer: Der Server nimmt nur auf diesem Rechner Verbindungen entgegen, und der Person an der Tastatur wird vertraut. | `ContextIndex:DeploymentMode=Local` oder keine Angabe |
-| **Central** | Ein Team-Server, den andere Computer über das Netzwerk erreichen, üblicherweise hinter einem Reverse Proxy mit HTTPS. | `ContextIndex:DeploymentMode=Central` |
+| **Central** | Ein Teamserver, den andere Computer über das Netzwerk erreichen, üblicherweise hinter einem Reverse Proxy mit HTTPS. | `ContextIndex:DeploymentMode=Central` |
 
 ```json title="appsettings.json"
 {
@@ -62,7 +62,7 @@ Die Angaben zu Nutzungs- und Ressourcenbudgets unter **Administration → Überw
 
 | Bereich | Local | Central |
 |---|---|---|
-| Überwachte Adresse | `http://127.0.0.1:5184`, sofern keine Adresse konfiguriert ist (`urls`, `ASPNETCORE_URLS` oder `Kestrel:Endpoints:Http:Url`). Der Server ist nie versehentlich von anderen Computern aus erreichbar. | Die konfigurierten Adressen. |
+| Adresse, auf der der Server lauscht | `http://127.0.0.1:5184`, sofern keine Adresse konfiguriert ist (`urls`, `ASPNETCORE_URLS` oder `Kestrel:Endpoints:Http:Url`). Der Server ist nie versehentlich von anderen Computern aus erreichbar. | Die konfigurierten Adressen. |
 | Akzeptierte Hostnamen | `localhost`, `127.0.0.1` und `[::1]`, wenn `AllowedHosts` leer oder `*` ist (Schutz vor DNS-Rebinding). | `AllowedHosts` wie konfiguriert. |
 | Ersteinrichtung | Das [Einrichtungs-Token](../getting-started/first-run-setup#the-setup-token) ist erforderlich, auch in einem Browser auf demselben Rechner. | Dasselbe. |
 | Fehlgeschlagene Anmeldungen | Direkte Anfragen vom selben Rechner sperren ein Konto nie (die Person an der Tastatur kann sich nicht selbst aussperren). Anfragen von anderen Computern können es sperren. | 5 falsche Passwörter sperren ein lokales Konto für 15 Minuten. |
@@ -128,7 +128,7 @@ Die übliche Einrichtung besteht aus einem Reverse Proxy (nginx, Caddy, Traefik,
 | `AllowedHosts` | Der öffentliche Hostname, zum Beispiel `contextindex.example.org` (Hostfilterung von ASP.NET Core). |
 | `urls` oder `ASPNETCORE_URLS` | Die interne Adresse, auf der ContextIndex Verbindungen entgegennimmt, zum Beispiel `http://0.0.0.0:8080`. |
 
-Nur Weiterleitungsheader vertrauenswürdiger Proxys werden angewendet: Die Client-Adresse im Audit-Protokoll, die Ratenbegrenzungen und die Anmeldesperre
+Nur Weiterleitungsheader vertrauenswürdiger Proxys werden angewendet: Die Clientadresse im Audit-Protokoll, die Ratenbegrenzungen und die Anmeldesperre
 beziehen sich dann auf den tatsächlichen Client und nicht auf den Proxy. Ein ungültiger Eintrag bricht den Start mit
 <span class="ci-msg">ContextIndex:TrustedProxies: '…' is not an IP address.</span> oder <span class="ci-msg">ContextIndex:TrustedNetworks:
 '…' is not a CIDR network (e.g. 10.0.0.0/8).</span> ab.

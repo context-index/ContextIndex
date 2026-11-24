@@ -1,6 +1,6 @@
 ---
 title: Sicherheitshärtung
-description: Eine Checkliste für den Betrieb von ContextIndex als Teamserver - TLS und Proxys, Anmeldung, Quellen, Datenbankrollen mit minimalen Berechtigungen, Geheimnisse und der Schlüsselbund, ausgehende Verbindungen, Plugins, Überwachung und Audit.
+description: Eine Checkliste für den Betrieb von ContextIndex als Teamserver – TLS und Proxys, Anmeldung, Quellen, Datenbankrollen mit minimalen Berechtigungen, Geheimnisse und der Schlüsselbund, ausgehende Verbindungen, Plugins, Überwachung und Audit.
 ---
 
 ContextIndex ist auf einem einzelnen Rechner standardmässig sicher: Im Local-Modus lauscht es nur auf `127.0.0.1`, stellt keine ausgehenden Verbindungen her,
@@ -14,7 +14,7 @@ einige bewusste Entscheidungen. Diese Seite enthält die Checkliste; die verlink
 | Netzwerk | Im Local-Modus bindet sich ContextIndex an `127.0.0.1:5184` und akzeptiert nur die `Host`-Namen `localhost`, `127.0.0.1` und `[::1]` (Schutz vor DNS-Rebinding). Im Central-Modus kommen HSTS, sichere Cookies und die Verarbeitung weitergeleiteter Header ausschliesslich von vertrauenswürdigen Proxys hinzu. |
 | Antworten | Sicherheitsheader auf jeder Seite: eine Content-Security-Policy, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`; `Cache-Control: no-store` für die API und MCP; Fehler ohne Stacktraces. |
 | Konten | Passwörter mit mindestens 12 Zeichen, mit PBKDF2 gehasht; ein Konto wird nach 5 fehlgeschlagenen Anmeldungen für 15 Minuten gesperrt (direkte Anmeldungen vom lokalen Rechner im Local-Modus unterliegen einer Ratenbegrenzung, führen aber nie zu einer Sperre). Sitzungen gelten für 8 Stunden mit gleitender Verlängerung und werden jede Minute mit der Benutzerdatenbank abgeglichen (`ContextIndex:Security:SessionRevalidationInterval`). Wird ein Benutzer deaktiviert oder werden seine Berechtigungen herabgestuft, enden seine Sitzungen daher innerhalb dieses Zeitraums. Optionale zweite Faktoren (Authenticator-App, Passkey, Code per E-Mail oder SMS) sowie passwortlose Passkeys und Anmeldelinks, mit einer Richtlinie, die einen zweiten Faktor verlangen kann ([Anmeldemethoden](./sign-in-methods)). |
-| Erster Start | Jede Ersteinrichtung erfordert einen einmaligen Einrichtungs-Token, der nur in der Konsole und im Protokoll des Servers ausgegeben wird, 30 Minuten gültig ist, als Hash gespeichert und gelöscht wird, sobald der erste Administrator existiert. Es gibt keinen Schalter zum Deaktivieren ([Passwortwiederherstellung](./password-recovery#the-setup-token)). |
+| Erster Start | Jede Ersteinrichtung erfordert ein einmaliges Einrichtungs-Token, das nur in der Konsole und im Protokoll des Servers ausgegeben wird, 30 Minuten gültig ist, als Hash gespeichert und gelöscht wird, sobald der erste Administrator existiert. Es gibt keinen Schalter zum Deaktivieren ([Passwortwiederherstellung](./password-recovery#the-setup-token)). |
 | Vergessene Passwörter | 10 einmalige Wiederherstellungscodes pro lokalem Konto (als Hashes gespeichert), ein Link zum Zurücksetzen per E-Mail nur bei nachweislich funktionierendem E-Mail-Versand, Zurücksetzen durch Administratoren und über die Befehlszeile auf dem Server. Antworten geben nie preis, ob ein Konto existiert ([Passwortwiederherstellung](./password-recovery)). |
 | Ratenbegrenzungen | Anmeldung, Einrichtung, Wiederherstellungscodes, Zurücksetzen des Passworts, zweiter Schritt und Anmeldelinks: 10 Versuche pro 5 Minuten und Adresse; falsche Wiederherstellungscodes und Codes für den zweiten Schritt zusätzlich 5 pro Konto in 15 Minuten. API und MCP: ein Token-Bucket pro API-Schlüssel, Benutzer oder Adresse (standardmässig 240 pro Minute). Suchen, Auswirkungsanalysen und Berichte in der Benutzeroberfläche: 4 gleichzeitig pro Benutzer. Abgelehnte Anfragen erhalten `429` mit `Retry-After`. |
 | Zugriff | Der Projektzugriff wird verweigert, solange er nicht gewährt wurde, und bei jeder Abfrage geprüft; unbekannte und nicht zugängliche Projekte erscheinen gleich. API-Schlüssel und OAuth-Tokens erlauben nur Lesezugriff und niemals Zugriff auf die Administration. |
@@ -47,7 +47,7 @@ einige bewusste Entscheidungen. Diese Seite enthält die Checkliste; die verlink
   Relying-Party-ID (`PublicBaseUrl` oder `ContextIndex:Passkeys`) fest, bevor Benutzer Passkeys registrieren.
 - Richte E-Mail ein und teste den Versand ([Benachrichtigungen](./notifications#e-mail-smtp)), damit Benutzer vergessene Passwörter selbst zurücksetzen können. Sorge dafür, dass es mindestens
   zwei Administratoren gibt, die ihre Wiederherstellungscodes gespeichert haben ([Passwortwiederherstellung](./password-recovery)).
-- Schliesse die Ersteinrichtung direkt nach der Installation ab: Bis dahin ist der Einrichtungs-Token im Serverprotokoll der Schlüssel zur Installation.
+- Schliesse die Ersteinrichtung direkt nach der Installation ab: Bis dahin ist das Einrichtungs-Token im Serverprotokoll der Schlüssel zur Installation.
 - Halte `ContextIndex:Oidc:MaxSessionLifetime` kurz genug, damit entfernte Gruppenmitgliedschaften wirksam werden (standardmässig ein Tag).
 - Lass `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` deaktiviert und registriere MCP-Clients ausdrücklich
   ([OAuth-Clients](./oauth-clients)).
@@ -95,7 +95,7 @@ einige bewusste Entscheidungen. Diese Seite enthält die Checkliste; die verlink
 ### Plugins {#plugins}
 
 - Lass `ContextIndex:Plugins:Enabled` deaktiviert, solange du kein Plugin benötigst: Plugins laufen im ContextIndex-Prozess mit dessen Berechtigungen.
-- Genehmige Plugins anhand ihres Hashs und setze `ContextIndex:Plugins:Signing:RequireTrustedSignature=true` mit den Schlüsseln deiner Herausgeber
+- Gib Plugins anhand ihres Hashs frei und setze `ContextIndex:Plugins:Signing:RequireTrustedSignature=true` mit den Schlüsseln deiner Herausgeber
   ([Plugins](./plugins)).
 
 ### Überwachung und Audit {#monitoring-and-audit}
@@ -107,7 +107,7 @@ einige bewusste Entscheidungen. Diese Seite enthält die Checkliste; die verlink
 - Lass *Text von Suchanfragen speichern* deaktiviert, solange du es nicht benötigst: Suchanfragen können sensible Begriffe enthalten.
 - Halte ContextIndex aktuell: Aktiviere die Updateprüfung oder verfolge die Veröffentlichungen ([Updates](./updates)).
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Local- und Central-Modus](./deployment-modes).
 - [Konfigurationsreferenz](./configuration-reference).

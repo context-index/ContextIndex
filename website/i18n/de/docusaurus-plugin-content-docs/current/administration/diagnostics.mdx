@@ -43,7 +43,7 @@ womit du `/health` in einem neuen Tab öffnest.
 | <span class="ci-ui">Laufzeit</span> | Wie lange der Serverprozess läuft. |
 | <span class="ci-ui">Arbeitsspeicher</span> | Den Arbeitsspeicher des Prozesses (Working Set) und seines verwalteten Heaps (`GC`). |
 | <span class="ci-ui">Prozessoren</span> | Die logischen Prozessoren, die der Prozess verwenden darf. |
-| <span class="ci-ui">Betriebsmodus</span> | `Local` oder `Central` ([Modi Local und Central](./deployment-modes)). |
+| <span class="ci-ui">Betriebsmodus</span> | `Local` oder `Central` ([Local- und Central-Modus](./deployment-modes)). |
 | <span class="ci-ui">Öffentliche Basis-URL</span> | `ContextIndex:PublicBaseUrl` oder `–`. |
 | <span class="ci-ui">Remote-MCP (Streamable HTTP)</span> | Aktiviert oder deaktiviert, mit <span class="ci-ui">… Anfragen/Minute</span>. |
 | <span class="ci-ui">Externe Anmeldung (OIDC)</span> | Deaktiviert oder aktiviert mit dem Schaltflächentext und der Authority ([Single Sign-on](./single-sign-on)). |
@@ -67,7 +67,7 @@ womit du `/health` in einem neuen Tab öffnest.
 
 Die wirksamen Regeln für Quellordner: der Betriebsmodus, <span class="ci-ui">Erlaubte Quell-Stammordner</span>,
 <span class="ci-ui">Nie indiziert</span> (das Datenverzeichnis, seine übergeordneten Ordner und seine Unterordner) und
-<span class="ci-ui">Erlaubte Remote-Hosts</span>. Die Regeln werden unter [Modi Local und Central](./deployment-modes#the-source-policy) erläutert.
+<span class="ci-ui">Erlaubte Remote-Hosts</span>. Die Regeln werden unter [Local- und Central-Modus](./deployment-modes#the-source-policy) erläutert.
 
 Wenn jeder registrierte Ordner den Regeln entspricht: <span class="ci-ui">Alle registrierten Ordner entsprechen der Quellrichtlinie.</span>
 
@@ -115,8 +115,8 @@ ist für Load Balancer, Docker-Healthchecks und Überwachungssysteme vorgesehen.
   gegen die Richtlinie verstossen.
 - **„Git-Referenzen werden nicht indiziert.“** Prüfe den Eintrag Git: <span class="ci-ui">Nicht verfügbar</span> bedeutet, dass Git im PATH des Servers fehlt.
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
-- [Überwachungseinstellungen](./monitoring): das Diagnosepaket, Aufbewahrung und Warnmeldungen.
+- [Überwachungseinstellungen](./monitoring): das Diagnosepaket, Aufbewahrung und Warnungen.
 - [Das Datenverzeichnis](./data-directory).
-- [Modi Local und Central](./deployment-modes).
+- [Local- und Central-Modus](./deployment-modes).

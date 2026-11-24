@@ -1,11 +1,11 @@
 ---
 title: API-Analyse
-description: Jede Anfrage an die HTTP API, den MCP-Endpunkt und den OAuth-Server, aggregiert – Gesamtzahlen, Fehlerquote, Latenzperzentile, Statuscodes und die langsamsten Endpunkte, mit Filtern, der gemeinsamen Zeitraumauswahl und dem CSV- und JSON-Export.
+description: Jede Anfrage an die HTTP-API, den MCP-Endpunkt und den OAuth-Server, aggregiert – Gesamtzahlen, Fehlerquote, Latenzperzentile, Statuscodes und die langsamsten Endpunkte, mit Filtern, der gemeinsamen Zeitraumauswahl und dem CSV- und JSON-Export.
 ---
 
 import Screenshot from '@site/src/components/Screenshot';
 
-Die **API-Analyse** zeigt, wie die HTTP API dieser Installation genutzt wird: wie viele Anfragen eingehen, wie viele fehlschlagen oder abgewiesen werden,
+Die **API-Analyse** zeigt, wie die HTTP-API dieser Installation genutzt wird: wie viele Anfragen eingehen, wie viele fehlschlagen oder abgewiesen werden,
 wie schnell sie beantwortet werden und welche Endpunkte, Benutzer, API-Schlüssel oder OAuth-Clients sie verursachen. Es werden nur aggregierte Daten aufbewahrt: keine URLs
 mit ihren Abfrageparametern, keine Anfrage- oder Antwortinhalte, keine Geheimnisse, Token, IP-Adressen oder User-Agents.
 
@@ -33,7 +33,7 @@ Diese Seite erklärt auch zwei Bestandteile, die andere Überwachungsseiten eben
 3. Der angezeigte Zeitraum und Kanal: <span class="ci-ui">… – … · HTTP-API</span>.
 4. Die [Kennzahlen](#key-figures), gefolgt von den [Diagrammen](#charts) und der [Tabelle](#the-table).
 
-Die Seite öffnet sich mit den letzten 24 Stunden der HTTP API, gruppiert nach Endpunkt. Die Screenshots zeigen die letzte Stunde (`?range=1h`), mit
+Die Seite öffnet sich mit den letzten 24 Stunden der HTTP-API, gruppiert nach Endpunkt. Die Screenshots zeigen die letzte Stunde (`?range=1h`), mit
 einem Punkt pro Minute.
 
 ## Filter {#filters}
@@ -58,7 +58,7 @@ einem Punkt pro Minute.
 | # | Filter | Werte | Wirkung |
 |---|---|---|---|
 | 1 | <span class="ci-ui">Zeitraum</span> | Voreinstellungen und <span class="ci-ui">Eigener Zeitraum</span> | Siehe [Der Zeitraum](#the-time-range). Standard: <span class="ci-ui">24 Std.</span>. |
-| 2 | <span class="ci-ui">Kanal</span> | <span class="ci-ui">HTTP-API</span> (Standard), <span class="ci-ui">MCP-Endpunkt (HTTP)</span>, <span class="ci-ui">OAuth-Server</span> | Welche Anfragen: die HTTP API (`/api`), die HTTP-Anfragen an den MCP-Endpunkt (`/mcp`: Authentifizierung, Ratenbegrenzungen, Transportfehler; die Tool-Aufrufe selbst findest du in der [MCP-Analyse](./mcp-analytics)) oder der OAuth-Autorisierungsserver (`/connect`). |
+| 2 | <span class="ci-ui">Kanal</span> | <span class="ci-ui">HTTP-API</span> (Standard), <span class="ci-ui">MCP-Endpunkt (HTTP)</span>, <span class="ci-ui">OAuth-Server</span> | Welche Anfragen: die HTTP-API (`/api`), die HTTP-Anfragen an den MCP-Endpunkt (`/mcp`: Authentifizierung, Ratenbegrenzungen, Transportfehler; die Tool-Aufrufe selbst findest du in der [MCP-Analyse](./mcp-analytics)) oder der OAuth-Autorisierungsserver (`/connect`). |
 | 3 | <span class="ci-ui">Gruppieren nach</span> | <span class="ci-ui">Endpunkt / Tool</span> (Standard), <span class="ci-ui">Statuscode</span>, <span class="ci-ui">Statusklasse</span>, <span class="ci-ui">Benutzer</span>, <span class="ci-ui">API-Schlüssel</span>, <span class="ci-ui">OAuth-Client</span>, <span class="ci-ui">Aufrufer</span>, <span class="ci-ui">Projekt</span>, <span class="ci-ui">Anmeldeverfahren</span>, <span class="ci-ui">Instanz</span> | Die Dimension der [Tabelle](#the-table) und von *Langsamste nach*. *Statusklasse* ist `2xx`, `4xx`, `5xx` und so weiter. *Aufrufer* ist der authentifizierte Aufrufer: der OAuth-Client, andernfalls der API-Schlüssel, andernfalls der Benutzer. *Instanz* trennt die Prozesse, wenn mehrere in dieselbe Datenbank schreiben. |
 | 4 | <span class="ci-ui">Benutzer</span> | <span class="ci-ui">Alle Benutzer</span> oder ein Benutzer | Nur die Anfragen dieses Benutzers. |
 | 5 | <span class="ci-ui">Projekt</span> | <span class="ci-ui">Alle Projekte</span> oder eine Projekt-ID | Nur die Anfragen, deren Route oder Abfrage dieses Projekt angibt. |
@@ -66,7 +66,7 @@ einem Punkt pro Minute.
 | 7 | <span class="ci-ui">Anmeldeverfahren</span> | <span class="ci-ui">Alle Verfahren</span>, <span class="ci-ui">Browsersitzung</span>, <span class="ci-ui">API-Schlüssel</span>, <span class="ci-ui">OAuth-Token</span>, <span class="ci-ui">Sonstige</span> | Wie die Anfrage authentifiziert wurde. |
 | 8 | <span class="ci-ui">OAuth-Client-ID</span> | Text | Nur die Anfragen mit einem Zugriffstoken dieses OAuth-Clients (die genaue Client-ID). |
 | 9 | <span class="ci-ui">Endpunkt (Routenvorlage)</span> | Text, zum Beispiel `GET /api/v1/search` | Nur dieser Endpunkt. Die Analyse speichert die Routen**vorlage** mit der Methode (`GET /api/v1/projects/{projectId}`), nicht die URL; Anfragen, die keiner Route entsprechen, sind `(unmatched)`. |
-| 10 | <span class="ci-ui">Filter anwenden</span>, <span class="ci-ui">Filter zurücksetzen</span> | | Die Auswahllisten und der Zeitraum werden sofort angewendet; die beiden Textfelder mit <span class="ci-ui">Filter anwenden</span> oder Enter. <span class="ci-ui">Filter zurücksetzen</span> stellt die Standardwerte wieder her (24 h, HTTP API, nach Endpunkt, kein Filter). |
+| 10 | <span class="ci-ui">Filter anwenden</span>, <span class="ci-ui">Filter zurücksetzen</span> | | Die Auswahllisten und der Zeitraum werden sofort angewendet; die beiden Textfelder mit <span class="ci-ui">Filter anwenden</span> oder Enter. <span class="ci-ui">Filter zurücksetzen</span> stellt die Standardwerte wieder her (24 h, HTTP-API, nach Endpunkt, kein Filter). |
 
 Nur der Zeitraum bleibt in der Adresse erhalten; die anderen Filter beginnen wieder mit ihren Standardwerten, wenn die Seite erneut geöffnet wird.
 
@@ -240,4 +240,4 @@ dieselben aggregierten Daten wie die Seite, niemals Anfrageinhalte.
 - [Betriebsübersicht](./operations-dashboard): die letzte Stunde von API und MCP auf einen Blick.
 - [API-Zugriff](./api-access): die API-Schlüssel.
 - [Überwachungseinstellungen](../administration/monitoring): Aufbewahrung, Schwellen und Erfassung.
-- [HTTP API](../http-api/).
+- [HTTP-API](../http-api/).

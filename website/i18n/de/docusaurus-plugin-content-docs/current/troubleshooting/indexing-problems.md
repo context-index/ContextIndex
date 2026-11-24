@@ -1,5 +1,5 @@
 ---
-title: "Probleme bei der Indizierung"
+title: "Indizierungsprobleme"
 description: "Indizierungsläufe, die fehlschlagen, mit Fehlern enden, hängen bleiben, eingereiht bleiben oder Dateien auslassen: wo du die Gründe findest, was die einzelnen Meldungen zu Quellrichtlinie, Git, Dateizugriff, Embeddings und Datenbanken bedeuten und was du tun kannst."
 ---
 
@@ -18,8 +18,8 @@ Seite erklärt, wie du herausfindest, warum ein Lauf nicht das erwartete Ergebni
 
 :::tip[Info-Diagnosen sind standardmässig ausgeblendet]
 
-Die Diagnoseliste beginnt mit <span class="ci-ui">Mindestschweregrad</span> = Warnung. Übersprungene Dateien (binär, generiert) sind *Info*-
-Diagnosen: Wähle einen Lauf in der Historie aus (die Liste wechselt dann zu Info), oder setze den Mindestschweregrad auf
+Die Diagnoseliste beginnt mit <span class="ci-ui">Mindestschweregrad</span> = Warnung. Übersprungene Dateien (binär, generiert) sind *Info*-Diagnosen:
+Wähle einen Lauf in der Historie aus (die Liste wechselt dann zu Info), oder setze den Mindestschweregrad auf
 <span class="ci-ui">Info</span>.
 
 :::
@@ -52,16 +52,16 @@ der Lauf meldet einen Fehler:
 |---|---|---|
 | *the folder overlaps the ContextIndex data directory, which is never indexed.* | Der Ordner ist das Datenverzeichnis, liegt darin oder ist ihm übergeordnet. | Wähle einen Ordner ausserhalb des Datenverzeichnisses. |
 | *the folder overlaps a protected location of the ContextIndex installation, which is never indexed.* | Der Programmordner, eine Datenbank ausserhalb des Datenverzeichnisses, Backups oder Zertifikate. | Wähle einen anderen Ordner. |
-| *central deployments index only folders under ContextIndex:AllowedSourceRoots, and no roots are configured.* | Modus Central ohne konfigurierte Quellwurzeln. | Ein Administrator konfiguriert `ContextIndex:AllowedSourceRoots` und startet den Server neu. |
-| *the folder is not inside an allowed source root (ContextIndex:AllowedSourceRoots).* | Der Ordner liegt ausserhalb aller konfigurierten Quellwurzeln. | Füge eine Quellwurzel hinzu (zum Beispiel `ContextIndex__AllowedSourceRoots__1=/srv/docs`) und starte neu, oder verschiebe den Ordner. |
-| *the folder is a link whose target is outside the allowed source roots (ContextIndex:AllowedSourceRoots).* | Ein symbolischer Link oder eine Junction verweist auf ein Ziel ausserhalb der Quellwurzeln. | Registriere das Ziel innerhalb einer Quellwurzel, oder füge das Ziel als Quellwurzel hinzu. |
-| *network (UNC) paths are only accepted under an explicitly allowed UNC root (ContextIndex:AllowedSourceRoots).* | `\\server\share\…` ohne passende Quellwurzel. | Füge die Netzwerkfreigabe als Quellwurzel hinzu (`ContextIndex__AllowedSourceRoots__2=\\fileserver\docs`). |
-| *the folder is not on a local fixed drive and no source roots (ContextIndex:AllowedSourceRoots) are configured.* | Windows, Modus Local: ein Netzlaufwerk, ein optisches oder ein unbekanntes Laufwerk. | Füge das Laufwerk oder den Ordner als Quellwurzel hinzu, oder kopiere die Quellen auf ein lokales Laufwerk. |
+| *central deployments index only folders under ContextIndex:AllowedSourceRoots, and no roots are configured.* | Central-Modus ohne konfigurierte Quell-Stammordner. | Ein Administrator konfiguriert `ContextIndex:AllowedSourceRoots` und startet den Server neu. |
+| *the folder is not inside an allowed source root (ContextIndex:AllowedSourceRoots).* | Der Ordner liegt ausserhalb aller konfigurierten Quell-Stammordner. | Füge einen Quell-Stammordner hinzu (zum Beispiel `ContextIndex__AllowedSourceRoots__1=/srv/docs`) und starte neu, oder verschiebe den Ordner. |
+| *the folder is a link whose target is outside the allowed source roots (ContextIndex:AllowedSourceRoots).* | Ein symbolischer Link oder eine Junction verweist auf ein Ziel ausserhalb der Quell-Stammordner. | Registriere das Ziel innerhalb eines Quell-Stammordners, oder füge das Ziel als Quell-Stammordner hinzu. |
+| *network (UNC) paths are only accepted under an explicitly allowed UNC root (ContextIndex:AllowedSourceRoots).* | `\\server\share\…` ohne passenden Quell-Stammordner. | Füge die Netzwerkfreigabe als Quell-Stammordner hinzu (`ContextIndex__AllowedSourceRoots__2=\\fileserver\docs`). |
+| *the folder is not on a local fixed drive and no source roots (ContextIndex:AllowedSourceRoots) are configured.* | Windows, Local-Modus: ein Netzlaufwerk, ein optisches oder ein unbekanntes Laufwerk. | Füge das Laufwerk oder den Ordner als Quell-Stammordner hinzu, oder kopiere die Quellen auf ein lokales Laufwerk. |
 | *the remote host is not allowed (ContextIndex:Git:AllowedRemoteHosts).* | Ein Remote-Spiegel auf einem Host, der nicht aufgeführt ist. | Füge den Host zu `ContextIndex:Git:AllowedRemoteHosts` hinzu. |
 | *device paths (\\?\…, \\.\…) are not accepted. …* | Ein Windows-Gerätepfad. | Gib einen Laufwerkspfad (`C:\…`) oder einen UNC-Pfad ein. |
 | *the path cannot be resolved by the server: a symbolic link or junction in it is broken or not accessible. …* | Ein defekter Link im Pfad. | Repariere den Link, oder registriere sein Ziel direkt. |
 
-Die Quellwurzeln werden beim Start gelesen: Starte nach Änderungen neu. **Administration → Diagnose → Richtlinie für Quellordner** listet alle
+Die Quell-Stammordner werden beim Start gelesen: Starte nach Änderungen neu. **Administration → Diagnose → Richtlinie für Quellordner** listet alle
 registrierten Ordner auf, die gegen die Richtlinie verstossen (<span class="ci-ui">… registrierte Ordner verletzen die Quellrichtlinie und werden nicht
 indiziert</span>), zusammen mit dem Konfigurationseintrag, der sie erlauben würde. Bei Orten, die keine Konfiguration erlauben kann, steht
 <span class="ci-ui">Die Konfiguration kann diesen Ort nicht erlauben: Ändere den Ordnerpfad oder entferne den Ordner.</span>
@@ -73,7 +73,7 @@ indiziert</span>), zusammen mit dem Konfigurationseintrag, der sie erlauben wür
 | `No source connector can read folder '<name>'.` | Der Ordner existiert auf dem Server nicht mehr (gelöscht, umbenannt, ein Laufwerk oder eine Netzwerkfreigabe ist nicht eingebunden, ein Docker-Volume ist nicht eingebunden), oder sein Git-Modus benötigt Git, und Git ist nicht installiert. | Stelle den Ordner wieder her oder binde ihn ein, korrigiere seinen Pfad, oder installiere Git. Der bestehende Index des Ordners bleibt erhalten. |
 | `Scanning '<name>' failed after <n> attempt(s): <message>` | Das Auflisten des Ordners ist nach den Wiederholungsversuchen fehlgeschlagen (standardmässig 3). | Lies die enthaltene Meldung (unten). |
 | `Cannot read directory '<path>': Access to the path '…' is denied.` (Warnung) | Keine Leseberechtigung für einen Unterordner. | Gib dem Konto, unter dem ContextIndex läuft, Lesezugriff. Solange ein Scan unvollständig ist, werden fehlende Dateien **nicht** aus dem Index entfernt: `The scan was incomplete; <n> missing file(s) were kept in the index for safety.` |
-| `Could not read file: …` (Fehler, mit der Anzahl der Versuche) | Eine Datei konnte nicht gelesen werden, zum Beispiel weil ein anderes Programm sie gesperrt hat oder die Berechtigung fehlt. Ihre vorherige Version bleibt durchsuchbar. | Korrigiere die Berechtigung; der nächste Lauf versucht es erneut. |
+| `Could not read file: …` (Fehler, mit der Anzahl der Versuche) | Eine Datei konnte nicht gelesen werden, zum Beispiel weil ein anderes Programm sie gesperrt hat oder die Berechtigung fehlt. Die vorherige Version der Datei bleibt durchsuchbar. | Korrigiere die Berechtigung; der nächste Lauf versucht es erneut. |
 | `The project has no enabled source folders.` | Alle Ordner sind deaktiviert, oder es gibt keine. | Füge einen Ordner hinzu oder aktiviere einen (<span class="ci-ui">Füge mindestens einen Quellordner hinzu, um dieses Projekt zu indizieren.</span>). |
 
 Beim Speichern eines Ordners wird der Pfad geprüft: <span class="ci-msg">Der Ordner existiert nicht oder ist für den Server nicht zugänglich.</span>
@@ -92,7 +92,7 @@ der erste Indizierungslauf.</span>
 | `Cloning the remote mirror failed: …` | Falsche URL, kein Netzwerk oder fehlgeschlagene Authentifizierung. ContextIndex fragt nie nach Zugangsdaten (keine Eingabeaufforderungen, kein SSH-Agent). | Verwende eine URL ohne eingebettete Zugangsdaten, konfiguriere einen SSH-Schlüssel mit `ContextIndex:Git:SshCommand` (zum Beispiel `ssh -i /keys/deploy -o IdentitiesOnly=yes -o BatchMode=yes`), und erlaube den Host. |
 | `Fetching the remote mirror failed; indexing the last fetched state: …` (Warnung) | Das Remote-Repository war diesmal nicht erreichbar. | Der zuletzt abgerufene Stand wird indiziert; behebe das Netzwerkproblem oder korrigiere die Zugangsdaten. |
 | `git … exceeded <n> s.` | Git hat länger als 5 Minuten (Auflisten) oder 30 Minuten (Klonen oder Abrufen) benötigt. | Prüfe das Repository und das Netzwerk; bei sehr grossen Repositorys kann ein erster manueller Klonvorgang nötig sein. |
-| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Zwei Ordner sind unterschiedliche Worktrees oder Branches desselben Repositorys, und die Einstellung <span class="ci-ui">Worktrees/Branches eines Repositorys in einem Projekt mischen</span> blockiert dies (Standard im Modus Central). | Lege jeden Worktree in einem eigenen Projekt ab, indiziere den anderen Branch als Momentaufnahme (Git-Modus <span class="ci-ui">Branch / Tag / Commit</span>), oder deaktiviere einen Ordner. |
+| `Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.` | Zwei Ordner sind unterschiedliche Worktrees oder Branches desselben Repositorys, und die Einstellung <span class="ci-ui">Worktrees/Branches eines Repositorys in einem Projekt mischen</span> blockiert dies (Standard im Central-Modus). | Lege jeden Worktree in einem eigenen Projekt ab, indiziere den anderen Branch als Momentaufnahme (Git-Modus <span class="ci-ui">Branch / Tag / Commit</span>), oder deaktiviere einen Ordner. |
 
 ## Dateien, die im Index fehlen {#files-that-are-missing-from-the-index}
 

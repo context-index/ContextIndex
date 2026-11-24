@@ -33,7 +33,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-index/ContextIndex   # optional: build provenance
 ```
 
-Empfohlen: Prüfe die Signatur von `SHA256SUMS.txt` mit cosign ([Download überprüfen](./verify-download#signature)).
+Empfohlen: Prüfe die Signatur von `SHA256SUMS.txt` mit cosign ([Einen Download überprüfen](./verify-download#signature)).
 
 ## 2. Für den eigenen Gebrauch installieren {#2-install-for-your-own-use}
 
@@ -211,7 +211,7 @@ server {
 ```
 
 Wähle anschliessend PostgreSQL ([PostgreSQL mit pgvector](./postgresql)) und konfiguriere Single Sign-on sowie Projektberechtigungen. Einzelheiten zum
-Central-Modus findest du unter [Bereitstellungsmodi](../administration/deployment-modes) und [Sicherheitshärtung](../administration/security-hardening).
+Central-Modus findest du unter [Betriebsmodi](../administration/deployment-modes) und [Sicherheitshärtung](../administration/security-hardening).
 
 ## Git-Repositorys anderer Benutzer {#git-repositories-of-other-users}
 
@@ -262,5 +262,5 @@ Mehr dazu: [Fehlerbehebung](../troubleshooting/).
 ## Verwandte Seiten {#related-pages}
 
 - [Docker und Docker Compose](./docker)
-- [Aktualisieren](./upgrading), [Sichern und Wiederherstellen](./backup-and-restore), [Deinstallieren](./uninstall)
-- [Bereitstellungsmodi](../administration/deployment-modes)
+- [Upgrade](./upgrading), [Sicherung und Wiederherstellung](./backup-and-restore), [Deinstallation](./uninstall)
+- [Betriebsmodi](../administration/deployment-modes)

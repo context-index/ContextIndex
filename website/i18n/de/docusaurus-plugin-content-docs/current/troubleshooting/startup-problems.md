@@ -35,8 +35,8 @@ Auswahl: `default`, `database.json` (bei der Einrichtung gewählt) oder `configu
 | `ContextIndex:Oidc requires Authority and ClientId when enabled.` | Single Sign-on ist aktiviert, aber unvollständig konfiguriert. | Vervollständige `ContextIndex:Oidc` oder deaktiviere es. |
 | `ContextIndex:TrustedProxies: '…' is not an IP address.` / `ContextIndex:TrustedNetworks: '…' is not a CIDR network (e.g. 10.0.0.0/8).` | Ein ungültiger Proxy-Eintrag. | Korrigiere ihn. |
 | `Couldn't find a valid ICU package installed on the system.` | Linux ohne ICU. | Installiere das ICU-Paket der Distribution. |
-| *Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).* (kritisch, der Start wird fortgesetzt) | Der Modus Central lauscht über HTTP auf einer Netzwerkadresse. | Schalte einen TLS-Reverse-Proxy davor; die Anmeldung funktioniert im Modus Central nicht über unverschlüsseltes HTTP. |
-| Eine Warnung, dass der OAuth-Aussteller aus dem Host-Header der Anfrage übernommen würde (Modus Central) | Weder `PublicBaseUrl` noch explizite `AllowedHosts` sind festgelegt. Die MCP-Anmeldung über das Netzwerk (OAuth) antwortet dann mit *503*. | Setze `ContextIndex:PublicBaseUrl` (oder `AllowedHosts`) und starte neu. |
+| *Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).* (kritisch, der Start wird fortgesetzt) | Der Central-Modus lauscht über HTTP auf einer Netzwerkadresse. | Schalte einen TLS-Reverse-Proxy davor; die Anmeldung funktioniert im Central-Modus nicht über unverschlüsseltes HTTP. |
+| Eine Warnung, dass der OAuth-Aussteller aus dem Host-Header der Anfrage übernommen würde (Central-Modus) | Weder `PublicBaseUrl` noch explizite `AllowedHosts` sind festgelegt. Die Remote-MCP-Anmeldung (OAuth) antwortet dann mit *503*. | Setze `ContextIndex:PublicBaseUrl` (oder `AllowedHosts`) und starte neu. |
 
 Berechtigungsfehler für das Datenverzeichnis (*Access to the path … is denied*) bedeuten, dass das Konto, unter dem ContextIndex läuft, nicht
 in sein Datenverzeichnis schreiben kann: Korrigiere den Eigentümer und die Berechtigungen oder setze `ContextIndex__DataDirectory` auf einen Ordner, der dem Konto gehört.
@@ -45,16 +45,16 @@ in sein Datenverzeichnis schreiben kann: Korrigiere den Eigentümer und die Bere
 
 | Symptom | Ursache | Lösung |
 |---|---|---|
-| *This site can't be reached* von einem anderen Computer aus | Der Modus Local lauscht nur auf `127.0.0.1`. | Verwende den Rechner selbst oder einen SSH-Tunnel (`ssh -L 5184:127.0.0.1:5184 server`) oder richte einen Server ein ([Bereitstellungsmodi](../administration/deployment-modes)). |
-| *400 Bad Request* | Der Modus Local akzeptiert nur `localhost`, `127.0.0.1` und `[::1]` als Hostnamen. | Verwende `http://127.0.0.1:5184` oder setze `AllowedHosts`. |
+| *This site can't be reached* von einem anderen Computer aus | Der Local-Modus lauscht nur auf `127.0.0.1`. | Verwende den Rechner selbst oder einen SSH-Tunnel (`ssh -L 5184:127.0.0.1:5184 server`) oder richte einen Server ein ([Betriebsmodi](../administration/deployment-modes)). |
+| *400 Bad Request* | Der Local-Modus akzeptiert nur `localhost`, `127.0.0.1` und `[::1]` als Hostnamen. | Verwende `http://127.0.0.1:5184` oder setze `AllowedHosts`. |
 | Docker: Die Seite ist nicht erreichbar | Der Port ist auf `127.0.0.1` des **Hosts** veröffentlicht; von einem anderen Computer aus ist er absichtlich nicht erreichbar. Oder der Container ist noch nicht betriebsbereit. | `docker compose ps` (Zustand), `docker compose logs contextindex`. |
 | Die Seite lädt, reagiert hinter einem Proxy aber nicht auf Eingaben | Der Proxy leitet keine WebSocket-Verbindungen weiter. | Konfiguriere WebSocket-Upgrades (Header `Upgrade` und `Connection`). Siehe [Linux](../installation/linux#a-team-server-central-mode-behind-a-reverse-proxy). |
-| Jede Seite zeigt die Einrichtung | In **diesem** Datenverzeichnis und der zugehörigen Datenbank ist kein Benutzer vorhanden. | Prüfe die erste Protokollzeile; siehe [Anmeldeprobleme → Einrichtung beim ersten Start](./sign-in-problems#the-first-run-setup). |
+| Jede Seite zeigt die Einrichtung | In **diesem** Datenverzeichnis und der zugehörigen Datenbank ist kein Benutzer vorhanden. | Prüfe die erste Protokollzeile; siehe [Anmeldeprobleme → Die Ersteinrichtung](./sign-in-problems#the-first-run-setup). |
 
 `/health` antwortet ohne Anmeldung und ist die richtige Adresse für die Überwachung und Zustandsprüfungen von Containern.
 
 ## Verwandte Seiten {#related-pages}
 
-- [Aktualisieren](../installation/upgrading)
+- [Upgrade](../installation/upgrading)
 - [Installation unter Windows](../installation/windows), [Linux](../installation/linux), [macOS](../installation/macos), [Docker](../installation/docker)
 - [Das Datenverzeichnis](../administration/data-directory)

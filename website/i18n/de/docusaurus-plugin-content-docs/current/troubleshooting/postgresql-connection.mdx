@@ -1,5 +1,5 @@
 ---
-title: "Prüfungen der PostgreSQL-Verbindung schlagen fehl"
+title: "PostgreSQL-Verbindungsprüfungen schlagen fehl"
 description: "Jede Prüfung eines PostgreSQL-Verbindungstests, jede angezeigte Meldung, ihre Ursache und Lösung: Erreichbarkeit, Anmeldung, Version, TLS, CREATEDB, pgvector, die Laufzeitrolle, Projektdatenbanken und der Bereitstellungstest."
 ---
 
@@ -295,7 +295,7 @@ der Benutzeroberfläche:
 | <span class="ci-msg">PostgreSQL … ist erreichbar, aber die Erweiterung pgvector ist auf dem Server nicht installiert.</span> | [Installiere pgvector](./pgvector-not-available#install-pgvector). |
 | <span class="ci-msg">PostgreSQL … stellt pgvector … bereit, aber diese Rolle darf es nicht aktivieren. Bitte einen Datenbankadministrator, Folgendes auszuführen: CREATE EXTENSION vector;</span> | Als Superuser in dieser Datenbank (oder vor ihrer Erstellung in `template1`): `CREATE EXTENSION vector;` |
 | <span class="ci-msg">'…' kann keine Datenbanken anlegen. Jedes Projekt kann eine eigene PostgreSQL-Datenbank erhalten, daher braucht diese Rolle CREATEDB. Erteile das Recht mit: ALTER ROLE "…" CREATEDB;</span> | Erteile CREATEDB; ohne dieses Recht wird das Speichern verweigert. |
-| Die Verbindungsmeldungen der obigen Prüfungen, zum Beispiel <span class="ci-msg">Die Anmeldung für '…' ist fehlgeschlagen: Prüfe Benutzername und Passwort (und pg_hba.conf für diese Client-Adresse).</span>, <span class="ci-msg">Der Server … nimmt keine weitere Verbindung an: …</span> oder <span class="ci-msg">Die Verbindung zu … wurde abgelehnt: Auf diesem Port lauscht kein PostgreSQL-Server.</span> | Dieselben Ursachen wie unter [Authentifizierung](#2-authentication) und [Serververbindung](#1-server-connectivity). Frühere Versionen zeigten hier die unverarbeitete englische Fehlermeldung des Datenbanktreibers. |
+| Die Verbindungsmeldungen der obigen Prüfungen, zum Beispiel <span class="ci-msg">Die Anmeldung für '…' ist fehlgeschlagen: Prüfe Benutzername und Passwort (und pg_hba.conf für diese Client-Adresse).</span>, <span class="ci-msg">Der Server … nimmt keine weitere Verbindung an: …</span> oder <span class="ci-msg">Die Verbindung zu … wurde abgelehnt: Auf diesem Port lauscht kein PostgreSQL-Server.</span> | Dieselben Ursachen wie unter [Anmeldung](#2-authentication) und [Erreichbarkeit](#1-server-connectivity). Frühere Versionen zeigten hier die unverarbeitete englische Fehlermeldung des Datenbanktreibers. |
 | <span class="ci-msg">Die Verbindungszeichenfolge ist ungültig: …</span> | Eine fehlerhaft formatierte Verbindungszeichenfolge. | Korrigiere sie (`Host=…;Port=5432;Database=…;Username=…;Password=…`). |
 
 ## Auf dem Server überprüfen {#verify-on-the-server}

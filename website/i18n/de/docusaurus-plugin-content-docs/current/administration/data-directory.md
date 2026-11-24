@@ -58,7 +58,7 @@ leere Installation sehen.
 | `projects/` | Eine SQLite-Datenbank pro Projekt (`ContextIndex:Storage:SqliteDirectory` ändert den Speicherort). Projekte mit PostgreSQL haben ihre Datenbank stattdessen auf dem Server. |
 | `models/` | Die Embedding-Modelle, ein Ordner pro Modell (`model.onnx`, `tokenizer.json`, …). |
 | `chat-models/` | Die lokalen Chat-Modelle (GGUF-Dateien) und die Ergebnisse des GPU-Selbsttests (`.gpu-selftest.json`); `ContextIndex:Chat:ModelsDirectory` ändert den Speicherort. |
-| `keys/` | Der Data Protection-Schlüsselbund und die generierten OAuth-Signatur- und Verschlüsselungsschlüssel. **Geheim.** |
+| `keys/` | Der Data-Protection-Schlüsselbund und die generierten OAuth-Signatur- und Verschlüsselungsschlüssel. **Geheim.** |
 | `certificates/` | Stammzertifikate, auf die Datenbankverbindungen über den Dateinamen verweisen können ([Datenbankverbindungen](./database-connections), TLS). |
 | `plugins/` | Installierte Plugins (`ContextIndex:Plugins:Directory` ändert den Speicherort); `plugin-native/` enthält ihre nativen Bibliotheken. |
 | `git-mirrors/` | Klone entfernter Git-Repositorys, aus denen Projekte lesen. |
@@ -89,7 +89,7 @@ Kanalgeheimnisse erneut eingegeben werden. Sichere `keys/` zusammen mit den Date
 Auf anderen Betriebssystemen als Windows macht ContextIndex das Datenverzeichnis und `keys/` beim Erstellen oder
 Öffnen ausschliesslich für ihren Eigentümer zugänglich (Modus `0700`); ein Ordner, der dem Prozess nicht gehört (ein eingebundenes Volume), behält die vom Betreiber vergebenen Berechtigungen. Unter Windows erbt der Standardordner
 die Berechtigungen von `%LOCALAPPDATA%` (nur der Benutzer); ein Dienstkonto benötigt ein Datenverzeichnis, für das
-dieses Konto Vollzugriff hat. `contextindex service install` erstellt `%ProgramData%\ContextIndex` mit Zugriff ausschliesslich für SYSTEM, Administrators und das
+dieses Konto Vollzugriff hat. `contextindex service install` erstellt `%ProgramData%\ContextIndex` mit Zugriff ausschliesslich für SYSTEM, Administratoren und das
 Dienstkonto.
 
 Quellordner von Projekten dürfen niemals innerhalb des Datenverzeichnisses liegen: Ein solcher Ordner wird abgelehnt.
@@ -124,7 +124,7 @@ Modell) und `models/` (etwa 0.1 bis 2.3 GB pro Embedding-Modell). `logs/` wächs
 Behalte den Ordner unter [Observability](./observability#the-status-cards) im Blick; dort wird auch gewarnt, wenn der Speicherplatz auf dem zugehörigen Volume knapp wird. [Überwachungseinstellungen](./monitoring) schätzt das Wachstum der
 Überwachungs- und Audit-Daten, und eine Warnung weist darauf hin, wenn dem Volume des Datenverzeichnisses der freie Speicherplatz ausgeht.
 
-## Weiterführende Seiten {#related-pages}
+## Verwandte Seiten {#related-pages}
 
 - [Konfigurationsreferenz](./configuration-reference): alle Schlüssel, die den Speicherort eines Teils des Datenverzeichnisses ändern.
 - [Als Dienst ausführen](./running-as-a-service.md): das Datenverzeichnis eines Windows- oder systemd-Dienstes.

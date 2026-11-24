@@ -69,7 +69,7 @@ contextindex-<version>-<platform>/
 └── VERSION
 ```
 
-Die Archive sind **eigenständig ausführbar** (sie enthalten die .NET 11-Laufzeit; es muss nichts zusätzlich installiert werden) und **bestehen aus mehreren Dateien**: Die
+Die Archive sind **eigenständig ausführbar** (sie enthalten die .NET-11-Laufzeit; es muss nichts zusätzlich installiert werden) und **bestehen aus mehreren Dateien**: Die
 nativen Bibliotheken und Plugins werden aus dem Ordner geladen. Halte deshalb den Ordner zusammen.
 
 ### Überprüfe den Download {#verify-the-download}
@@ -79,7 +79,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
 `SHA256SUMS.txt` wird von der Release-Pipeline schlüssellos mit Sigstore signiert, und jede Datei hat eine Attestierung ihrer Build-Herkunft.
-[Download überprüfen](./installation/verify-download) enthält die Befehle für Windows, macOS und Linux sowie die Signaturprüfung mit cosign, das
+[Einen Download überprüfen](./installation/verify-download) enthält die Befehle für Windows, macOS und Linux sowie die Signaturprüfung mit cosign, das
 .NET-Tool und das Docker-Image:
 
 ```bash
@@ -91,7 +91,7 @@ gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-ind
 Die macOS-Binärdateien sind ad hoc signiert, aber nicht notarisiert: macOS blockiert sie, bis du das Quarantäneattribut entfernst (siehe
 [macOS](./installation/macos#gatekeeper-and-quarantine)). Die Windows-Binärdateien sind nicht mit Authenticode signiert: Windows SmartScreen kann eine Warnung anzeigen, wenn du
 sie zum ersten Mal startest (siehe [Windows](./installation/windows#smartscreen)). Beide Warnungen werden unter
-[Download überprüfen](./installation/verify-download#windows-smartscreen) erklärt.
+[Einen Download überprüfen](./installation/verify-download#windows-smartscreen) erklärt.
 
 :::
 
@@ -101,7 +101,7 @@ sie zum ersten Mal startest (siehe [Windows](./installation/windows#smartscreen)
 2. Starte den Webhost und öffne `http://127.0.0.1:5184`.
 3. Schliesse die [Ersteinrichtung](./getting-started/first-run-setup) ab: Wähle die Datenbank und erstelle den Administrator.
 4. Optional: Lade das Embedding-Modell (KI → Modelle & Embeddings) für die semantische Suche herunter.
-5. Füge Projekte hinzu, indiziere sie und verbinde deine Programmieragenten ([Schnellstart](./getting-started/quick-start)).
+5. Füge Projekte hinzu, indiziere sie und verbinde deine Coding-Agenten ([Schnellstart](./getting-started/quick-start)).
 6. Für den dauerhaften Einsatz: Führe ContextIndex [als Dienst](./administration/running-as-a-service) (`contextindex service install` unter
    Windows und Linux) oder bei der Anmeldung aus und plane [Backups](./installation/backup-and-restore).
 
@@ -110,6 +110,6 @@ sie zum ersten Mal startest (siehe [Windows](./installation/windows#smartscreen)
 - [Windows](./installation/windows), [Linux](./installation/linux), [macOS](./installation/macos): das Release-Archiv, Start, Ausführung im Hintergrund, Firewall,
   GPU-Treiber.
 - [Docker und Docker Compose](./installation/docker): das Image, die Compose-Dateien, die `.env`-Variablen, das PostgreSQL-Overlay.
-- [Download überprüfen](./installation/verify-download): Prüfsummen, schlüssellose Signatur, Build-Herkunft, SmartScreen und Gatekeeper.
+- [Einen Download überprüfen](./installation/verify-download): Prüfsummen, schlüssellose Signatur, Build-Herkunft, SmartScreen und Gatekeeper.
 - [SQLite](./installation/sqlite) und [PostgreSQL mit pgvector](./installation/postgresql): die Datenbanken.
 - [Upgrade](./installation/upgrading), [Sicherung und Wiederherstellung](./installation/backup-and-restore), [Deinstallation](./installation/uninstall).
